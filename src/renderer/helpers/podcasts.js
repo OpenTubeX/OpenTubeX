@@ -5,6 +5,7 @@ import { withRequestTimeout } from '../../sharedUtils.js'
 
 const SEARCH_URL = 'https://itunes.apple.com/search'
 const SEARCH_LIMIT = 25
+const MAX_FOUND_EPISODES = 200
 const FETCH_TIMEOUT_MS = 15_000
 const CHAPTERS_FETCH_TIMEOUT_MS = 10_000
 /** Chapter files list a few kilobytes of text, so anything this large is not one */
@@ -15,6 +16,7 @@ const MAX_CHAPTER_TITLE_LENGTH = 200
 /**
  * @typedef {{ feedUrl: string, title: string, author: string, artwork: string | null }} PodcastSearchResult
  * @typedef {{ startSeconds: number, endSeconds?: number, title: string, image?: string }} PodcastChapter
+ * @typedef {import('./rssFeeds.js').RssFeedItem} PodcastEpisode
  */
 
 /**
@@ -243,21 +245,98 @@ export function parseApplePodcastSearch(response) {
 }
 
 /**
+ * Reads the episodes of an Apple Podcasts search response, like the items of
+ * their feeds.
+ * @param {unknown} response
+ * @returns {PodcastEpisode[]}
+ */
+export function parseApplePodcastEpisodes(response) {
+  const results = /** @type {{ results?: unknown }} */ (response)?.results
+  if (!Array.isArray(results)) throw new Error('Not a podcast search response')
+  const text = (/** @type {unknown} */ value) => typeof value === 'string' ? value.trim() : ''
+  /** @type {Map<string, PodcastEpisode>} */
+  const episodes = new Map()
+  for (const result of results) {
+    const url = webUrl(result?.episodeUrl)
+    const feedUrl = webUrl(result?.feedUrl)
+    const title = text(result?.trackName)
+    if (!url || !feedUrl || !title || episodes.has(url)) continue
+    const published = Date.parse(result.releaseDate)
+    const duration = Math.round(result.trackTimeMillis / 1000)
+    episodes.set(url, {
+      id: text(result.episodeGuid) || url,
+      url,
+      title,
+      author: text(result.collectionName),
+      thumbnail: webUrl(result.artworkUrl600) ?? webUrl(result.artworkUrl160) ?? '',
+      published: Number.isNaN(published) ? null : published,
+      feedUrl,
+      ...(duration > 0 ? { duration } : {}),
+      enclosure: true
+    })
+  }
+  return [...episodes.values()]
+}
+
+/** The episodes that searches found last, by their files' addresses @type {Map<string, PodcastEpisode>} */
+const foundEpisodes = new Map()
+
+/**
+ * An episode that a search found, whose feed usually isn't followed, for the
+ * details that its media file lacks.
+ * @param {string} url
+ * @returns {PodcastEpisode | null}
+ */
+export function findSearchedPodcastEpisode(url) {
+  const href = webUrl(url)
+  return (href && foundEpisodes.get(href)) || null
+}
+
+/**
+ * Searches the episodes of the Apple Podcasts directory.
+ * @param {string} query
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<PodcastEpisode[]>}
+ */
+export async function searchPodcastEpisodes(query, signal) {
+  const episodes = parseApplePodcastEpisodes(await requestApplePodcastSearch('podcastEpisode', query, signal))
+  for (const episode of episodes) {
+    foundEpisodes.delete(episode.url)
+    foundEpisodes.set(episode.url, episode)
+  }
+  for (const url of foundEpisodes.keys()) {
+    if (foundEpisodes.size <= MAX_FOUND_EPISODES) break
+    foundEpisodes.delete(url)
+  }
+  return episodes
+}
+
+/**
  * Searches the Apple Podcasts directory, which needs no account or key.
  * @param {string} query
  * @param {AbortSignal} [signal]
  * @returns {Promise<PodcastSearchResult[]>}
  */
 export async function searchPodcasts(query, signal) {
+  return parseApplePodcastSearch(await requestApplePodcastSearch('podcast', query, signal))
+}
+
+/**
+ * @param {'podcast' | 'podcastEpisode'} entity
+ * @param {string} query
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<unknown>}
+ */
+async function requestApplePodcastSearch(entity, query, signal) {
   const url = new URL(SEARCH_URL)
-  url.search = new URLSearchParams({ media: 'podcast', entity: 'podcast', limit: String(SEARCH_LIMIT), term: query }).toString()
+  url.search = new URLSearchParams({ media: 'podcast', entity, limit: String(SEARCH_LIMIT), term: query }).toString()
   const response = await appFetch(url.href, {
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
     signal: withRequestTimeout(signal, FETCH_TIMEOUT_MS)
   })
   if (!response.ok) throw new Error(`Podcast search returned HTTP ${response.status}`)
-  return parseApplePodcastSearch(await response.json())
+  return response.json()
 }
 
 /**

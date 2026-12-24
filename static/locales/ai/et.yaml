@@ -3492,6 +3492,10 @@ Search Filters:
   Including results for: "Sisaldab tulemusi päringule {query}"
   Search only for: "Otsi ainult {query}"
   Did you mean: "Kas mõtlesite {query}?"
+  Included Platforms: Kaasatud platvormid
+  Still Searching: "Otsing veel kestab: {platforms}"
+  Prioritize:
+    Newest: Uusimad
 
 Storage Startup Error:
   Title: "Rakenduse andmeid ei saanud laadida"
@@ -3951,3 +3955,5 @@ Search Bar:
   Videos Added to Queue: '{count} video lisati järjekorda | {count} videot lisati järjekorda'
   Videos Failed to Load: '{count} videot ei õnnestunud laadida ja see jäeti välja | {count} videot ei õnnestunud laadida ja need jäeti välja'
   Opened Videos in Background Tabs: '{count} video avati taustal vahelehel | {count} videot avati taustal vahelehtedel'
+  Search Platform: Otsi platvormilt {platform} või ava aadress
+  Search All Platforms: Otsi kõigilt platvormidelt või ava aadress

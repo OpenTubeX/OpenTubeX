@@ -3619,6 +3619,10 @@ Search Filters:
   Including results for: "Sono inclusi i risultati per {query}"
   Search only for: "Cerca solo {query}"
   Did you mean: "Forse cercavi {query}?"
+  Included Platforms: Piattaforme incluse
+  Still Searching: "Ricerca ancora in corso: {platforms}"
+  Prioritize:
+    Newest: Più recenti
 
 Storage Startup Error:
   Title: "Impossibile caricare i dati dell’app"
@@ -3639,6 +3643,8 @@ Search Bar:
   Videos Added to Queue: '{count} video aggiunto alla coda | {count} di video aggiunti alla coda | {count} video aggiunti alla coda'
   Videos Failed to Load: 'Impossibile caricare {count} video, che è stato escluso | Impossibile caricare {count} di video, che sono stati esclusi | Impossibile caricare {count} video, che sono stati esclusi'
   Opened Videos in Background Tabs: '{count} video aperto in una scheda in background | {count} di video aperti in schede in background | {count} video aperti in schede in background'
+  Search Platform: Cerca su {platform} o vai all'URL
+  Search All Platforms: Cerca su tutte le piattaforme o vai all'URL
 
 Native Permissions:
   Local Network Denied: "L’autorizzazione per i dispositivi nelle vicinanze è stata negata."

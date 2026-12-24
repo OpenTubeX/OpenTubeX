@@ -119,6 +119,7 @@ export class SleepTimer extends shaka.ui.SettingsMenu {
     this.cancelButton_ = this.createOption_(() => i18n.global.t('Video.Player.Sleep Timer.Cancel timer'), () => {
       this.events_.dispatchEvent(new CustomEvent('cancelSleepTimer'))
     })
+    this.cancelButton_.role = 'menuitem'
     this.cancelButton_.classList.add('sleep-timer-cancel')
 
     this.eventManager.listen(events, 'localeChanged', () => {
@@ -225,6 +226,7 @@ export class SleepTimer extends shaka.ui.SettingsMenu {
    */
   createOption_(getLabel, onClick) {
     const button = document.createElement('button')
+    button.role = 'menuitemradio'
     const label = document.createElement('span')
     button.appendChild(label)
     this.menu.appendChild(button)
@@ -291,7 +293,7 @@ export class SleepTimer extends shaka.ui.SettingsMenu {
       const isSelected = button === selectedButton
       const label = button.querySelector('span')
       label.classList.toggle('shaka-chosen-item', isSelected)
-      button.ariaSelected = isSelected ? 'true' : 'false'
+      button.ariaChecked = String(isSelected)
 
       if (isSelected) {
         button.appendChild(this.checkmarkIcon_)

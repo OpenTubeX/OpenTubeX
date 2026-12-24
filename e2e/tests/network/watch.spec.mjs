@@ -1269,6 +1269,10 @@ test.describe('watch page', () => {
     await actions.evaluate((element) => {
       const sponsorBlockNotice = element.cloneNode(false)
       sponsorBlockNotice.className = 'skippedSegmentsWrapper'
+      // The styles of the real notices only apply to elements of their component.
+      const noticeScope = [...document.styleSheets].flatMap(sheet => [...sheet.cssRules])
+        .map(rule => /\.skippedSegmentsWrapper\[(data-v-\w+)\]/.exec(rule.selectorText)?.[1]).find(Boolean)
+      sponsorBlockNotice.setAttribute(noticeScope, '')
       element.parentElement.append(sponsorBlockNotice)
     })
     const sponsorBlockNotice = page.locator('.skippedSegmentsWrapper')
@@ -1843,14 +1847,14 @@ test.describe('custom Shorts player', () => {
     expect(menuBox.x).toBeGreaterThanOrEqual(playerBox.x)
     expect(menuBox.x + menuBox.width).toBeLessThanOrEqual(playerBox.x + playerBox.width)
 
-    const fullWindowMenuButton = overflowMenu.getByRole('button', {
+    const fullWindowMenuButton = overflowMenu.getByRole('menuitemcheckbox', {
       name: /Full window/i
     })
     await fullWindowMenuButton.click()
     await expect(player).toHaveClass(/fullWindow/)
 
     await moreOptions.click()
-    const exitFullWindowMenuButton = overflowMenu.getByRole('button', {
+    const exitFullWindowMenuButton = overflowMenu.getByRole('menuitemcheckbox', {
       name: /Exit full window/i
     })
     await expect(exitFullWindowMenuButton).toBeVisible()
@@ -1861,7 +1865,7 @@ test.describe('custom Shorts player', () => {
     expect(await page.evaluate(() => document.fullscreenElement === null)).toBe(true)
 
     await moreOptions.click()
-    const videoInfoMenuButton = overflowMenu.getByRole('button', {
+    const videoInfoMenuButton = overflowMenu.getByRole('menuitem', {
       name: 'Video information'
     })
     await expect(videoInfoMenuButton).toBeVisible()
@@ -1933,7 +1937,7 @@ test.describe('custom Shorts player', () => {
     await page.mouse.move(menuBounds.x + menuBounds.width / 2, menuBounds.y + menuBounds.height / 2)
     await menuButton.evaluate(button => button.click())
     await expect(overflowMenu).toBeVisible()
-    await expect(overflowMenu.getByRole('button', { name: /Autoplay/ })).toHaveCount(0)
+    await expect(overflowMenu.locator('.autoplay-toggle')).toHaveCount(0)
 
     const video = player.locator('video')
     await expect.poll(() => video.evaluate(element => element.duration))

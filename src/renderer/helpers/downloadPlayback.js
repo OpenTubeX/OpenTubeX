@@ -108,15 +108,21 @@ export function localEpisodeDownloadIds(downloads) {
   return newest
 }
 
-export async function refreshDownloadRecords(api, store) {
-  const records = await api.ytDlpListDownloads()
+/**
+ * Checks whether the files of downloads still exist, and updates the store.
+ * @param {object} api
+ * @param {import('vuex').Store} store
+ * @param {number[]} [ids] the only downloads to check, all by default
+ */
+export async function refreshDownloadRecords(api, store, ids) {
+  const records = await api.ytDlpListDownloads(ids)
   for (const download of records) store.commit('upsertYtDlpDownload', download)
   return records
 }
 
 /** Refresh availability on selection, then play the chosen file with the platform's player. */
 export async function playDownloadedFile(downloadId, selectedFile, { refreshDownloads, playNative, navigate, fileNotFound }) {
-  const download = (await refreshDownloads()).find(record => record.id === downloadId)
+  const download = (await refreshDownloads([downloadId])).find(record => record.id === downloadId)
   const file = download && isDownloadPlaybackSupported(download)
     ? download.files?.find(file => file.available && playsDownloadFile(download, file) && (
         !selectedFile || (selectedFile.path ? file.path === selectedFile.path : file.videoId === selectedFile.videoId)

@@ -3,6 +3,7 @@ import { watch } from 'vue'
 
 import i18n from '../../../i18n/index'
 import { PlayerIcons } from '../../../../constants'
+import { setPressed } from '../../../helpers/player/toggleState'
 import { appendMenuSwitch } from './menuSwitch'
 
 export class VoiceOverTranslationButton extends shaka.ui.Element {
@@ -78,7 +79,7 @@ export class VoiceOverTranslationButton extends shaka.ui.Element {
     // Only `On` and `Off` become a switch, not the actions before them.
     this.menuSwitch_.setShown(this.state_.value === 'ready')
     this.button_.ariaLabel = `${label}: ${stateLabel}`
-    this.button_.ariaPressed = this.enabled_.value ? 'true' : 'false'
+    setPressed(this.button_, this.enabled_.value)
     this.button_.classList.toggle('voice-over-translation-loading', this.state_.value === 'loading')
   }
 

@@ -188,8 +188,8 @@ class Settings {
       }))
     }, async (videoIds) => {
       // Checking every saved mark reads a history record per mark, so that
-      // only happens once the list is full and eviction would otherwise drop
-      // recent marks; saved marks were checked when they arrived.
+      // only happens once the list evicts marks, which would otherwise drop
+      // recent ones; saved marks were checked when they arrived.
       await history.ensureIndexAsync({ fieldName: 'videoId' })
       const historyById = {}
       // NeDB checks each candidate against every ID in $in. Small indexed
@@ -579,7 +579,8 @@ class History {
           return { query: { videoId: migratedRecord.videoId }, update: migratedRecord, options: { upsert: true, returnUpdatedDocs: true } }
         }))
         throwHistoryUpdateError(results)
-        updatedRecords.push(...results.map(result => result.affectedDocuments))
+        // One by one, as spreading a very large history into a call throws
+        for (const result of results) updatedRecords.push(result.affectedDocuments)
       }
 
       let seenVideos = null

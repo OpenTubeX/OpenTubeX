@@ -419,14 +419,14 @@ test('shows the audio-track player and custom visualizer for YouTube Music track
 
   await player.hover()
   await player.getByRole('button', { name: 'More settings' }).click({ force: true })
-  const visualizerToggle = player.getByRole('button', { name: 'Music visualizer', exact: true })
+  const visualizerToggle = player.getByRole('menuitemcheckbox', { name: 'Music visualizer', exact: true })
   await expect(visualizerToggle).toBeVisible()
-  await expect(visualizerToggle).toHaveAttribute('aria-pressed', 'true')
+  await expect(visualizerToggle).toHaveAttribute('aria-checked', 'true')
   await visualizerToggle.click()
-  await expect(visualizerToggle).toHaveAttribute('aria-pressed', 'false')
+  await expect(visualizerToggle).toHaveAttribute('aria-checked', 'false')
   await expect(canvas).toBeHidden()
   await visualizerToggle.click()
-  await expect(visualizerToggle).toHaveAttribute('aria-pressed', 'true')
+  await expect(visualizerToggle).toHaveAttribute('aria-checked', 'true')
   await expect(canvas).toBeVisible()
   await page.keyboard.press('Escape')
 
@@ -764,7 +764,7 @@ test('repeats an A-B range and manages it from the player menu', async ({ app, p
 
   await player.hover()
   await player.getByRole('button', { name: 'More settings' }).click({ force: true })
-  await player.getByRole('button', { name: /^Set repeat start/ }).click()
+  await player.getByRole('menuitem', { name: /^Set repeat start/ }).click()
 
   await expect(player.locator('.abRepeatRange')).toHaveCount(0)
   const abRepeatPopup = player.locator('.valueChangePopup')
@@ -781,12 +781,12 @@ test('repeats an A-B range and manages it from the player menu', async ({ app, p
 
   await player.hover()
   await player.getByRole('button', { name: 'More settings' }).click({ force: true })
-  const pendingRangeClearAction = player.getByRole('button', { name: /^Clear A-B repeat range/ })
+  const pendingRangeClearAction = player.getByRole('menuitem', { name: /^Clear A-B repeat range/ })
   await expect(pendingRangeClearAction).toBeVisible()
   await pendingRangeClearAction.click()
   await expect(player.locator('.shaka-overflow-menu:not(.shaka-hidden)')).toBeVisible()
   await expect(player.locator('.abRepeatMarker')).toHaveCount(0)
-  await player.getByRole('button', { name: /^Set repeat start/ }).click()
+  await player.getByRole('menuitem', { name: /^Set repeat start/ }).click()
 
   await video.evaluate((element) => { element.currentTime = 4 })
   await page.keyboard.press('Shift+B')
@@ -797,10 +797,10 @@ test('repeats an A-B range and manages it from the player menu', async ({ app, p
   await video.evaluate((element) => { element.currentTime = 6.25 })
   await player.hover()
   await player.getByRole('button', { name: 'More settings' }).click({ force: true })
-  await expect(player.getByRole('button', { name: /^Clear A-B repeat range/ })).toBeVisible()
+  await expect(player.getByRole('menuitem', { name: /^Clear A-B repeat range/ })).toBeVisible()
   await expect(player.locator('.ab-repeat-button .shaka-current-selection-span'))
     .toHaveText('A 0:05.25')
-  await expect(player.getByRole('button', { name: /^Set repeat end/ })).toBeVisible()
+  await expect(player.getByRole('menuitem', { name: /^Set repeat end/ })).toBeVisible()
   const overflowMenu = player.locator('.shaka-overflow-menu:not(.shaka-hidden)')
   const loopAction = overflowMenu.locator('.loop-button')
   const abRepeatAction = overflowMenu.locator('.ab-repeat-button')
@@ -829,13 +829,13 @@ test('repeats an A-B range and manages it from the player menu', async ({ app, p
 
   await abRepeatAction.click()
   await expect(overflowMenu).toBeVisible()
-  await expect(abRepeatAction).toHaveAttribute('aria-pressed', 'false')
+  await expect(abRepeatAction).toHaveAttribute('aria-checked', 'false')
   await expect(abRepeatAction).toHaveAccessibleName('Resume A-B repeat')
   await expect(loopAction).not.toBeVisible()
 
   await abRepeatAction.click()
   await expect(overflowMenu).toBeVisible()
-  await expect(abRepeatAction).toHaveAttribute('aria-pressed', 'true')
+  await expect(abRepeatAction).toHaveAttribute('aria-checked', 'true')
   await expect(abRepeatAction).toHaveAccessibleName('Pause A-B repeat')
   await expect(loopAction).not.toBeVisible()
   await page.keyboard.press('Escape')
@@ -924,27 +924,27 @@ test('repeats an A-B range and manages it from the player menu', async ({ app, p
   await video.evaluate(element => element.pause())
   await player.hover()
   await player.getByRole('button', { name: 'More settings' }).click({ force: true })
-  const clearAction = player.getByRole('button', { name: /^Clear A-B repeat range/ })
+  const clearAction = player.getByRole('menuitem', { name: /^Clear A-B repeat range/ })
   await expect(clearAction).toBeVisible()
   const clearMenu = player.locator('.shaka-overflow-menu:not(.shaka-hidden)')
   await scrollPlayerMenuToBottom(clearMenu)
   await page.keyboard.press('Shift+X')
   await expect(player.locator('.shaka-overflow-menu:not(.shaka-hidden)')).toBeVisible()
   await expect(clearAction).not.toBeVisible()
-  await expect(player.getByRole('button', { name: /^Set repeat start/ })).toBeVisible()
+  await expect(player.getByRole('menuitem', { name: /^Set repeat start/ })).toBeVisible()
   await expect(clearMenu.locator('.loop-button')).toBeVisible()
   await expect(player.locator('.abRepeatMarker')).toHaveCount(0)
   await expect(player.locator('.abRepeatRange')).toHaveCount(0)
   await expectPlayerMenuScrollState(clearMenu, false)
 
-  await player.getByRole('button', { name: /^Set repeat start/ }).click()
+  await player.getByRole('menuitem', { name: /^Set repeat start/ }).click()
   await expect(player.locator('.abRepeatMarker')).toHaveCount(1)
   await openMockedVideo(page, 'aqz-KE-bpKQ')
   await expect(player.locator('.abRepeatMarker')).toHaveCount(0)
   await player.hover()
   await player.getByRole('button', { name: 'More settings' }).click({ force: true })
-  await expect(player.getByRole('button', { name: /^Set repeat start/ })).toBeVisible()
-  await expect(player.getByRole('button', { name: /^Clear A-B repeat range/ })).not.toBeVisible()
+  await expect(player.getByRole('menuitem', { name: /^Set repeat start/ })).toBeVisible()
+  await expect(player.getByRole('menuitem', { name: /^Clear A-B repeat range/ })).not.toBeVisible()
 })
 
 test('keeps the loop menu entry for an A-B range while the A-B repeat entry is hidden', async ({ app, page }) => {
@@ -969,9 +969,9 @@ test('keeps the loop menu entry for an A-B range while the A-B repeat entry is h
   await expect(overflowMenu.locator('.ab-repeat-button')).toHaveCount(0)
   const loopAction = overflowMenu.locator('.loop-button')
   await expect(loopAction).toBeVisible()
-  await expect(loopAction).toHaveAttribute('aria-pressed', 'true')
+  await expect(loopAction).toHaveAttribute('aria-checked', 'true')
   await loopAction.click()
-  await expect(loopAction).toHaveAttribute('aria-pressed', 'false')
+  await expect(loopAction).toHaveAttribute('aria-checked', 'false')
 })
 
 test('loops a chapter from the chapters panel with A-B repeat', async ({ app, page }) => {
@@ -1080,7 +1080,7 @@ test('keeps the B repeat marker visible and interactive at the end', async ({ ap
   })
   await player.hover()
   await openPlayerOptions(player)
-  await player.getByRole('button', { name: /^Set repeat start/ }).click()
+  await player.getByRole('menuitem', { name: /^Set repeat start/ }).click()
   await video.evaluate(async (element) => {
     element.currentTime = element.duration - 0.1
     await element.play()
@@ -1088,7 +1088,7 @@ test('keeps the B repeat marker visible and interactive at the end', async ({ ap
   await expect.poll(() => video.evaluate(element => element.ended)).toBe(true)
   await player.hover()
   await openPlayerOptions(player)
-  await player.getByRole('button', { name: /^Set repeat end/ }).click()
+  await player.getByRole('menuitem', { name: /^Set repeat end/ }).click()
 
   for (const zoom of [1, 1.25]) {
     await page.evaluate(zoom => window.ftElectron.setZoomFactor(zoom), zoom)
@@ -1108,6 +1108,30 @@ test('keeps the B repeat marker visible and interactive at the end', async ({ ap
     })).toBe(true)
     await marker.click({ trial: true })
   }
+})
+
+test('a finger moves an A-B repeat marker', async ({ app, page }) => {
+  const touch = await page.context().newCDPSession(page)
+  await touch.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 })
+  await mockPlayableWatchPage(app, page)
+  const video = await openMockedVideo(page)
+  const player = page.locator('.ftVideoPlayer')
+  await video.evaluate(element => {
+    element.pause()
+    element.currentTime = 5
+  })
+  await page.keyboard.press('Shift+A')
+  const marker = player.locator('.abRepeatMarkerA')
+  await expect(marker).toBeVisible()
+  const label = await marker.getAttribute('aria-label')
+  const bounds = await marker.boundingBox()
+  const point = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, x: point.x + 60 }] })
+  await expect(player).toHaveClass(/abRepeatDragging/)
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(player).not.toHaveClass(/abRepeatDragging/)
+  await expect(marker).not.toHaveAttribute('aria-label', label)
 })
 
 test('repeats an A-B range when point B is at the end of the video', async ({ app, page }) => {
@@ -1318,7 +1342,7 @@ test.describe('with seek history enabled', () => {
     await openOverflowMenu()
     await seekHistoryButton.click()
     await expect(entryLabels).toHaveText(['0:27 · Ending', `${clickedTimestamp} · Opening`])
-    await expect(entries.first()).toHaveAttribute('aria-selected', 'true')
+    await expect(entries.first()).toHaveAttribute('aria-checked', 'true')
     await page.keyboard.press('Escape')
 
     // Reopening the menu updates how long ago each place was left.

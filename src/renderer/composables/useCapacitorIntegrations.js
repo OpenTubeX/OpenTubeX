@@ -91,7 +91,7 @@ export function useCapacitorIntegrations({
     ])
     return playDownloadedFile(id, null, {
       // A download that cannot be looked up is reported like a missing one.
-      refreshDownloads: () => refreshDownloadRecords(ytDlp, store).catch(error => {
+      refreshDownloads: ids => refreshDownloadRecords(ytDlp, store, ids).catch(error => {
         console.error('Failed to read the downloads', error)
         return []
       }),

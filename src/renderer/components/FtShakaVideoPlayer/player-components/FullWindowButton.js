@@ -3,6 +3,7 @@ import shaka from 'shaka-player'
 import i18n from '../../../i18n/index'
 import { KeyboardShortcuts, PlayerIcons } from '../../../../constants'
 import { addKeyboardShortcutToActionTitle } from '../../../helpers/utils'
+import { setPressed } from '../../../helpers/player/toggleState'
 import { appendMenuSwitch } from './menuSwitch'
 
 export class FullWindowButton extends shaka.ui.Element {
@@ -83,7 +84,7 @@ export class FullWindowButton extends shaka.ui.Element {
       KeyboardShortcuts.VIDEO_PLAYER.GENERAL.FULLWINDOW
     )
     this.nameSpan_.textContent = this.button_.ariaLabel = newLabel
-    this.button_.ariaPressed = this.fullWindowEnabled_ ? 'true' : 'false'
+    setPressed(this.button_, this.fullWindowEnabled_)
   }
 
   /** @override */

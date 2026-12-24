@@ -36,6 +36,10 @@ const SEARCH_PATHS = /** @type {Partial<Record<PlatformSearchType, string>>} */ 
   videos: '/search/video',
   channels: '/search/channel'
 })
+/** The filters of the video search, by those of `searchFilters.js` */
+const SEARCH_SORTS = /** @type {Record<string, string | undefined>} */ ({ popularity: 'views', date: 'date' })
+const SEARCH_DATES = /** @type {Record<string, string | undefined>} */ ({ today: 'today', week: 'this-week', month: 'this-month', year: 'this-year' })
+const SEARCH_DURATIONS = /** @type {Record<string, string | undefined>} */ ({ '-4': 'short', '20-': 'long' })
 const COUNT_SUFFIXES = /** @type {Record<string, number>} */ ({ k: 1e3, m: 1e6, b: 1e9 })
 
 /**
@@ -520,15 +524,24 @@ async function getLatestItems(fetcher, channel, signal) {
  * @param {PlatformSearchType} type
  * @param {string | null} continuation
  * @param {AbortSignal} [signal]
+ * @param {import('./types.js').PlatformSearchOptions} [options]
  * @returns {Promise<PlatformPage>}
  */
-async function search(fetcher, query, type, continuation, signal) {
+async function search(fetcher, query, type, continuation, signal, options) {
   const path = SEARCH_PATHS[type]
   const page = pageNumber(continuation)
   const terms = query.trim()
   if (!path || page === null || !terms) return emptyPage()
   const url = new URL(path, ORIGIN)
   url.searchParams.set('q', terms)
+  if (type === 'videos') {
+    const sort = SEARCH_SORTS[options?.sort ?? '']
+    const date = SEARCH_DATES[options?.time ?? '']
+    const duration = SEARCH_DURATIONS[options?.duration ?? '']
+    if (sort) url.searchParams.set('sort', sort)
+    if (date) url.searchParams.set('date', date)
+    if (duration) url.searchParams.set('duration', duration)
+  }
   if (page > 1) url.searchParams.set('page', String(page))
   const html = await request(fetcher, url.href, signal)
   if (html === null) return emptyPage()
@@ -541,7 +554,6 @@ async function search(fetcher, query, type, continuation, signal) {
 /** @type {Platform} */
 const rumble = {
   ...getPlatformMetadata(PLATFORM),
-  searchTypes: ['videos', 'channels'],
   parseChannelUrl,
   // Rumble's playlists aren't supported
   getChannel,

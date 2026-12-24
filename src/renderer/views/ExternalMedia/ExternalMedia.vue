@@ -577,6 +577,7 @@
               class="watchVideo externalMediaDescription"
               :description="descriptionHtml"
               :tags="metadata.tags"
+              :tag-platform="followableCreatorChannel?.platform ?? null"
               :license="metadata.license"
               :always-expanded="phonePanelsEnabled"
               :expanded="descriptionMode === 'expanded'"
@@ -807,7 +808,7 @@ import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpe
 import { useMediaPagePlaylist } from '../../composables/useMediaPagePlaylist'
 import { useMediaPlaylistSaving } from '../../composables/useMediaPlaylistSaving'
 import { useAutoplayInterruption } from '../../composables/useAutoplayInterruption'
-import { fetchPodcastChapters, isMediaFileTitle, toMediaChapters, withMediaFileMetadata } from '../../helpers/podcasts'
+import { fetchPodcastChapters, findSearchedPodcastEpisode, isMediaFileTitle, toMediaChapters, withMediaFileMetadata } from '../../helpers/podcasts'
 import { findRssFeedMediaItem, isRssFeedMediaUrl, markRssFeedItemsAsSeen, normalizeHttpUrl, rssFeedCacheLoaded, rssFeedItems } from '../../helpers/rssFeeds'
 import { findMediaFileFeedUrl, getRssFeedLinkAttributes } from '../../helpers/rssFeedLinks'
 import {
@@ -2433,7 +2434,7 @@ function keepPlaybackStateForReload() {
 
 /**
  * Media files, such as podcast episodes, take their title and cover from their
- * feed, or from the history once they left it.
+ * feed, from the search that found them, or from the history once they left it.
  * @param {string} url
  * @param {import('../../../main/ytDlpPlayback').YtDlpPlaybackInfo} mediaInfo
  */
@@ -2443,8 +2444,9 @@ function withMediaFileMetadataFor(url, mediaInfo) {
   // that the cached feed no longer has the details of, see MAX_DETAILED_RSS_ITEMS
   const savedDescription = typeof entry?.description === 'string' && entry.description !== '' ? entry.description : undefined
   const feedItem = findRssFeedMediaItem(url)
-  if (feedItem) {
-    const { item, feed } = feedItem
+  const item = feedItem?.item ?? findSearchedPodcastEpisode(url)
+  if (item) {
+    const feed = feedItem?.feed
     return withMediaFileMetadata(mediaInfo, {
       title: item.title,
       creator: feed?.title || item.author,

@@ -83,7 +83,7 @@ function createSearch (backend, { searchResults = [], missingMetadata = async ()
     processedQuery: { get value () { return state.query.value.trim() } },
     sessionSearchHistory: { value: history },
     minimumViews: { value: minimumViews },
-    platform: { value: undefined },
+    YOUTUBE: 'youtube',
     visibleResults: { get value () { return withoutLowViewSearchResults(state.shownResults.value, minimumViews) } },
     searchPlatform: { value: 'youtube' },
     backendPreference: { value: backend },

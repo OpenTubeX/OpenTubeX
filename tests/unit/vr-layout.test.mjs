@@ -109,13 +109,13 @@ const EXPECTED_MESH = {
   indices: [0, 1, 2, 2, 1, 3],
 }
 
-test('reads the left eye and the mesh of side-by-side MP4 and WebM streams', async () => {
+test('reads the eyes and the mesh of side-by-side MP4 and WebM streams', async () => {
   for (const segment of [mp4InitSegment({ stereoMode: 2, mesh: true }), webmInitSegment({ stereoMode: 1, mesh: true })]) {
     const pending = readVrLayout(segment.buffer)
     // The player voids WebM Projection elements right after reading them
     voidWebmProjection(segment)
     const layout = await pending
-    assert.deepEqual(layout.eye, [0, 0, 0.5, 1])
+    assert.deepEqual(layout.eyes, [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]])
     assert.deepEqual(layout.mesh, EXPECTED_MESH)
   }
 })
@@ -124,7 +124,7 @@ test('mono streams without a mesh fill the frame, and other segments have no lay
   // WebM's StereoMode defaults to mono
   for (const segment of [mp4InitSegment({ stereoMode: 0 }), webmInitSegment({})]) {
     const layout = await readVrLayout(segment)
-    assert.deepEqual(layout.eye, [0, 0, 1, 1])
+    assert.deepEqual(layout.eyes, [[0, 0, 1, 1], [0, 0, 1, 1]])
     assert.equal(layout.mesh, null)
   }
 

@@ -1515,6 +1515,7 @@ const customActions = {
   ),
   // Applied right away, so a quick second choice in a list starts from the first
   updateDisabledPlatforms: ({ commit, state }, value) => updateOrderedSetting(commit, state, 'disabledPlatforms', value),
+  updateSearchExcludedSources: ({ commit, state }, value) => updateOrderedSetting(commit, state, 'searchExcludedSources', value),
   updateSubscriptionTabs: ({ commit, state }, value) => updateOrderedSetting(
     commit,
     state,

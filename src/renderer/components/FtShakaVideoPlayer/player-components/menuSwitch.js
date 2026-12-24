@@ -12,7 +12,7 @@ const MenuSwitchIcons = defineComponent({
 
 /**
  * Adds the switch that the player menu's list shows for a toggle, after its
- * label. It follows the state the button reports through `aria-pressed` or
+ * label. It follows the state the button reports through `aria-checked` or
  * `ft-active`, and the tiles and the control bar hide it.
  *
  * The button carries `ft-menu-switch-shown` while the switch shows, so the

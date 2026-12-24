@@ -76,10 +76,11 @@ export async function readLocalChat({ url }) {
 
 /** @param {number} seconds */
 function toDownloadTime(seconds) {
-  const whole = Math.floor(seconds)
+  const milliseconds = Math.round(seconds * 1000)
+  const whole = Math.floor(milliseconds / 1000)
   const pad = value => String(value).padStart(2, '0')
-  const fraction = Math.round((seconds - whole) * 1000)
-  return `${Math.floor(whole / 3600)}:${pad(Math.floor(whole / 60) % 60)}:${pad(whole % 60)}${fraction > 0 && fraction < 1000 ? `.${String(fraction).padStart(3, '0')}` : ''}`
+  const fraction = milliseconds % 1000
+  return `${Math.floor(whole / 3600)}:${pad(Math.floor(whole / 60) % 60)}:${pad(whole % 60)}${fraction > 0 ? `.${String(fraction).padStart(3, '0')}` : ''}`
 }
 
 /**

@@ -5,6 +5,8 @@ import vm from 'node:vm'
 import { nextTick, ref, shallowReactive, watch } from 'vue'
 
 import { CHANNEL_HANDLE_REGEX } from '../../src/renderer/helpers/feed-metadata.js'
+import { getAvailableSearchSettings } from '../../src/renderer/helpers/searchPlatforms.js'
+import { defaultSearchSettings, getSearchRouteQuery } from '../../src/searchSettings.js'
 
 const source = readFileSync(new URL('../../src/renderer/components/TopNav/TopNav.vue', import.meta.url), 'utf8')
 const code = source.slice(source.indexOf('async function getSearchDestination('), source.indexOf('async function goToSearch('))
@@ -12,18 +14,20 @@ const code = source.slice(source.indexOf('async function getSearchDestination(')
 function topNav() {
   const dispatched = []
   const resolved = []
-  const searchSettings = ref({ prioritize: 'relevance', time: '', type: 'all', duration: '', features: [] })
+  const searchSettings = ref(defaultSearchSettings('youtube'))
   const api = vm.runInNewContext(`${code}\n;({ getSearchResultHref, getSearchDestination })`, {
     ref,
     shallowReactive,
     watch,
     searchSettings,
     CHANNEL_HANDLE_REGEX,
+    getAvailableSearchSettings,
+    getSearchRouteQuery,
     console,
     supportsYtDlp: false,
     shouldOpenExternalMediaUrl: () => false,
     store: {
-      getters: {},
+      getters: { getDisabledPlatforms: [] },
       dispatch: async (action, url) => {
         dispatched.push(url)
         return { urlType: 'video', videoId: 'dQw4w9WgXcQ' }

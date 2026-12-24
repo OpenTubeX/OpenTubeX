@@ -128,8 +128,9 @@ const capacitor = {
   ytDlpCancelDownload: id => native.control({ id, action: 'cancel' }).then(result => result.ok),
   ytDlpControlDownload: (id, action, value) => native.control({ id, action, value }).then(result => result.ok),
   ytDlpQueueAction: action => native.queue({ action, configuration: configuration() }).then(result => result.ok),
-  async ytDlpListDownloads() {
-    const { downloads } = await native.list()
+  /** @param {number[]} [ids] The only downloads to list and to check the files of, all by default */
+  async ytDlpListDownloads(ids) {
+    const { downloads } = await native.list({ ids })
     // Downloads saved by the previous AVFoundation implementation only stored
     // their payload. Rebuild their arguments with the shared parser on resume.
     if (process.env.IS_IOS) {
@@ -147,7 +148,7 @@ const capacitor = {
       }
       if (Object.keys(resumeArguments).length > 0 || Object.keys(failedResumeArguments).length > 0) {
         await native.configure({ configuration: configuration(), resumeArguments, failedResumeArguments })
-        return (await native.list()).downloads
+        return (await native.list({ ids })).downloads
       }
     }
     return downloads

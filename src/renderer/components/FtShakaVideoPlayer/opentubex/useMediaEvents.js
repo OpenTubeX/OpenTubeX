@@ -14,6 +14,7 @@ import { playMedia } from './playMedia'
  *   controlIcons: import('./useControlStateIcons').ControlStateIcons,
  *   endedScreen: import('./useEndedScreen').EndedScreen,
  *   fullscreenOrientation: import('./useFullscreenOrientation').FullscreenOrientation,
+ *   idleRefreshRate: import('./useAndroidIdleRefreshRate').AndroidIdleRefreshRate,
  *   mediaSession: import('./useMediaSession').MediaSession,
  *   miniPlayerButtons: import('./useMiniPlayerButtons').MiniPlayerButtons,
  *   paidPromotionBadge: import('./usePaidPromotion').PaidPromotion,
@@ -65,6 +66,7 @@ export function useMediaEvents({
   controlIcons,
   endedScreen,
   fullscreenOrientation,
+  idleRefreshRate,
   mediaSession,
   miniPlayerButtons,
   paidPromotionBadge,
@@ -102,6 +104,7 @@ export function useMediaEvents({
   function handleRateChange() {
     mediaSession.syncMediaSessionPosition()
     controlIcons.syncPlaybackRateToggleState()
+    idleRefreshRate.syncIdleRefreshRate()
   }
 
   function handlePlay() {

@@ -3,6 +3,7 @@ import { h, render, watch } from 'vue'
 import { Icon } from '@iconify/vue/offline'
 import { currentIconPack } from '../../../icons/iconPackState'
 import { resolveIconifyId } from '../../../icons/resolveIconifyId'
+import { setPressed } from '../../../helpers/player/toggleState'
 import { appendMenuSwitch } from './menuSwitch'
 
 /**
@@ -119,7 +120,7 @@ export class BooleanSettingButton extends shaka.ui.Element {
     this.currentStateValue_.textContent = this.value_.value ? enabledLabel : disabledLabel
     this.currentStateSizer_.textContent = this.value_.value ? disabledLabel : enabledLabel
     this.button_.ariaLabel = label
-    this.button_.ariaPressed = this.value_.value ? 'true' : 'false'
+    setPressed(this.button_, this.value_.value)
   }
 
   /** @private */

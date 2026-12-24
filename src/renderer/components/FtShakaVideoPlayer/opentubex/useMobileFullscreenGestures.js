@@ -201,10 +201,14 @@ export function useMobileFullscreenGestures({
   let mobileControlSuppressClickUntil = 0
   let mobileSurfaceSuppressTouchEndUntil = 0
   let mobileAdjustmentTouchEnd = false
-  // Shaka stops its idle timer for touchmoves until a touchend restarts it
+  // Shaka stops its idle timer for a moving touch until its end restarts it
   let mobileShakaTouchMoved = false
-  // A tap hid the controls, which Shaka shows again for any touchend
+  // A tap hid the controls, so its touchend must not show them again
   let mobileSurfaceTapHidControls = false
+  // Whether the controls showed when the last touch started, `null` once its
+  // click used it or another pointer followed
+  /** @type {boolean | null} */
+  let controlsShownAtTouchStart = null
   let mobileGestureTouchCancelled = false
   let mobileTitleSuppressClickUntil = 0
   /** @type {{ pointerId: number, startX: number, startY: number, startTime: number, blocked: boolean } | null} */
@@ -237,6 +241,8 @@ export function useMobileFullscreenGestures({
   }
 
   function startMobileFullscreenGesture(event) {
+    // Shaka shows the controls for the end of a touch, before its click
+    controlsShownAtTouchStart = event.pointerType === 'touch' ? areControlsShown() : null
     if (mobileMiniPlayerDismissSettling.value || mobileMiniPlayerSkipSettling) return
     if (event.pointerType === 'touch' && !event.isPrimary) {
       cancelMobileFullscreenGesture()
@@ -660,9 +666,9 @@ export function useMobileFullscreenGestures({
           springBackMobileFullscreenSwipe()
           return
         }
-        // Restart Shaka's touchmove-stopped idle timer with the fullscreen
-        // delay, without invoking the surface-tap handler on its child.
-        getContainer()?.dispatchEvent(new Event('touchend'))
+        // Restart Shaka's idle timer, which the moving touch stopped, with the
+        // fullscreen delay.
+        getControls()?.showUI()
         if (haptic) lightHaptic()
       } catch (error) {
         console.warn('Fullscreen gesture failed', error)
@@ -989,29 +995,44 @@ export function useMobileFullscreenGestures({
     feedback.style.opacity = displayedSeconds ? '1' : '0'
   }
 
-  // Shaka reveals its controls for any touch movement over the player. A side
-  // swipe adjustment shows only its own indicator instead.
-  function handleMobilePlayerTouchMove(event) {
-    if (!mobileFullscreenGesture || mobileFullscreenGesture.action === 'disabled' || mobileFullscreenGesture.seeking) {
+  /**
+   * Whether a gesture already handled the touch that ends with this event.
+   * Compares the input time, so that a busy main thread cannot let the end of
+   * an already handled tap reach Shaka.
+   * @param {PointerEvent | TouchEvent} event
+   */
+  function isTouchEndHandled(event) {
+    return isMobilePlayer() && (mobileGestureTouchCancelled || event.timeStamp < mobileSurfaceSuppressTouchEndUntil)
+  }
+
+  /**
+   * Shaka reveals its controls for any touch that moves over the player or
+   * ends on it. A side swipe adjustment shows only its own indicator instead,
+   * and taps toggle the controls themselves.
+   * @param {PointerEvent} event the move or the end of a touch
+   * @returns {boolean} whether Shaka must leave it alone
+   */
+  function ignoresMobilePointer(event) {
+    if (event.type === 'pointermove') {
+      if (mobileFullscreenGesture && mobileFullscreenGesture.action !== 'disabled' && !mobileFullscreenGesture.seeking) return true
       // This movement stops Shaka's idle timer, so its touch end must restart it.
       mobileAdjustmentTouchEnd = false
       mobileShakaTouchMoved = true
-      return
+      return false
     }
-    event.stopImmediatePropagation()
+    if (isTouchEndHandled(event)) return true
+    mobileShakaTouchMoved = false
+    return false
   }
 
+  // Canceling the touchend cancels the click that would follow, which Shaka
+  // takes for a tap.
   function handleMobilePlayerTouchEnd(event) {
-    // Shaka gets this touchend, or the synthetic one below unless it never saw the touch move
-    mobileShakaTouchMoved = false
-    // Compare the input time so a busy main thread cannot let the touchend of
-    // an already handled tap reach Shaka's own surface toggle.
-    if (
-      !isMobilePlayer() ||
-      (!mobileGestureTouchCancelled && event.timeStamp >= mobileSurfaceSuppressTouchEndUntil)
-    ) {
+    if (!isTouchEndHandled(event)) {
+      handleStoppedPlayerTouchEnd()
       return
     }
+    mobileShakaTouchMoved = false
 
     mobileSurfaceSuppressTouchEndUntil = 0
     const adjustmentTouchEnd = mobileAdjustmentTouchEnd
@@ -1026,27 +1047,25 @@ export function useMobileFullscreenGestures({
     mobileAdjustmentTouchEnd = adjustmentTouchEnd && mobileGestureTouchCancelled
     event.preventDefault()
     event.stopImmediatePropagation()
-    // An adjustment never let Shaka see its touchmoves, so the idle timer is
-    // still running and notifying Shaka would reveal the controls. Hidden
-    // controls need no idle timer, and Shaka would cancel their fade.
+    // An adjustment never let Shaka see its movement, so the idle timer is
+    // still running and showUI() would reveal the controls. Hidden controls
+    // need no idle timer, and showUI() would cancel their fade.
     if (adjustmentTouchEnd || hidControls) return
-    // Shaka's surface-tap handler is on the child controls container. Notify
-    // only the player container so its touchmove-stopped idle timer resumes.
-    getContainer()?.dispatchEvent(new Event('touchend'))
+    getControls()?.showUI()
   }
 
-  // For a touchend that the player stops before this composable handles it,
+  // Shaka keeps the controls shown when it saw a touch move, but not its end,
   // such as after a canceled playback speed hold.
   function handleStoppedPlayerTouchEnd() {
     const moved = mobileShakaTouchMoved
     mobileShakaTouchMoved = false
-    // The gesture suppressed this touchend, not the synthetic one
     mobileSurfaceSuppressTouchEndUntil = 0
-    // Without a touchend after its touchmoves, Shaka keeps the controls shown
-    if (moved) getContainer()?.dispatchEvent(new Event('touchend'))
+    if (moved) getControls()?.showUI()
   }
 
   function handleMobilePlayerSurfaceClick(event) {
+    const controlsShown = controlsShownAtTouchStart ?? areControlsShown()
+    controlsShownAtTouchStart = null
     if (isMobilePlayer() && isSwipeControlTarget(event.target) && performance.now() < mobileControlSuppressClickUntil) {
       mobileControlSuppressClickUntil = 0
       event.preventDefault()
@@ -1062,7 +1081,7 @@ export function useMobileFullscreenGestures({
       return true
     }
     mobilePlayerSuppressClickUntil = 0
-    queueMobilePlayerSurfaceTap(!areControlsShown(), getMobileTapDirection(event.clientX), event.timeStamp)
+    queueMobilePlayerSurfaceTap(!controlsShown, getMobileTapDirection(event.clientX), event.timeStamp)
     return true
   }
 
@@ -1145,7 +1164,7 @@ export function useMobileFullscreenGestures({
     touch.lifted = true
     const touches = [...tap.touches.values()]
     const point = tap.valid ? getTwoFingerTapPoint(touches, event.timeStamp - tap.startTime) : null
-    // Shaka would toggle its controls for the touchend of each finger.
+    // Shaka would show its controls for the end of each finger's touch.
     if (point) mobileSurfaceSuppressTouchEndUntil = performance.now() + 350
     if (touches.some(({ lifted }) => !lifted)) return
 
@@ -1217,8 +1236,8 @@ export function useMobileFullscreenGestures({
     getMobileTapDirection,
     handleMobilePlayerSurfaceClick,
     handleMobilePlayerTouchEnd,
-    handleMobilePlayerTouchMove,
     handleStoppedPlayerTouchEnd,
+    ignoresMobilePointer,
     invalidateMobileTwoFingerTap,
     isMobileTwoFingerTapCandidate,
     getMobileSwipeStyle,

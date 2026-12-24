@@ -705,8 +705,8 @@ export function createStaticDataURL(path) {
 }
 
 /**
- * @param {{prioritize? : string, time?: string, duration?: string, features: string[]}?} filtersA
- * @param {{prioritize? : string, time?: string, duration?: string, features: string[]}?} filtersB
+ * @param {{platform?: string, prioritize? : string, time?: string, duration?: string, features: string[]}?} filtersA
+ * @param {{platform?: string, prioritize? : string, time?: string, duration?: string, features: string[]}?} filtersB
  * @returns {boolean}
  */
 export function searchFiltersMatch(filtersA, filtersB) {

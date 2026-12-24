@@ -3630,6 +3630,10 @@ Search Filters:
   Including results for: "{query} bilaketaren emaitzak barne"
   Search only for: "Bilatu {query} soilik"
   Did you mean: "{query} esan nahi zenuen?"
+  Included Platforms: Sartutako plataformak
+  Still Searching: "Oraindik bilatzen: {platforms}"
+  Prioritize:
+    Newest: Berrienak
 
 Storage Startup Error:
   Title: "Ezin izan dira aplikazioaren datuak kargatu"
@@ -3650,6 +3654,8 @@ Search Bar:
   Videos Added to Queue: 'Bideo {count} ilarara gehitu da | {count} bideo ilarara gehitu dira'
   Videos Failed to Load: 'Ezin izan da bideo {count} kargatu eta kanpoan utzi da | Ezin izan dira {count} bideo kargatu eta kanpoan utzi dira'
   Opened Videos in Background Tabs: 'Bideo {count} atzeko planoko fitxa batean ireki da | {count} bideo atzeko planoko fitxetan ireki dira'
+  Search Platform: Bilatu {platform} plataforman / Joan URLra
+  Search All Platforms: Bilatu plataforma guztietan / Joan URLra
 
 Native Permissions:
   Local Network Denied: "Inguruko gailuetarako baimena ukatu da."

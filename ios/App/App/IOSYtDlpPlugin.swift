@@ -398,6 +398,8 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
     ].map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
 
     private let exports = DispatchQueue(label: "org.opentubex.ytdlp.export", qos: .userInitiated)
+    /// The exports that wait for others in `exports`, by download. Pausing or cancelling one takes it out.
+    private var waitingExports: [Int: UUID] = [:]
     private var records: [Int: [String: Any]] = [:]
     private var nextId = 0
     private var running: Set<Int> = []
@@ -985,9 +987,8 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         let reference = records[id]?["folder"] as? String ?? ""
         let videoId = records[id]?["videoId"] as? String ?? ""
         let interrupted = ["pausing", "cancelled"].contains(records[id]?["status"] as? String ?? "")
-        // Serialize exports so concurrent downloads cannot select the same name.
         // Keep the job running until rollback and staging cleanup have finished.
-        exports.async {
+        let work: () -> Void = {
             var failure: Error?
             var completed = false
             if !interrupted {
@@ -1058,11 +1059,29 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
                 self.startNext()
             }
         }
+        guard case .success = result, !interrupted else {
+            // Without files to export, it doesn't wait for the exports of other downloads.
+            DispatchQueue.global(qos: .userInitiated).async(execute: work)
+            return
+        }
+        // Serialize exports so concurrent downloads cannot select the same name.
+        let token = UUID()
+        waitingExports[id] = token
+        exports.async {
+            let waited = DispatchQueue.main.sync { () -> Bool in
+                guard self.waitingExports[id] == token else { return false }
+                self.waitingExports[id] = nil
+                return true
+            }
+            if waited { work() }
+        }
     }
 
     @objc func list(_ call: CAPPluginCall) {
         if onMain({ self.list(call) }) { return }
-        for id in records.keys where records[id]?["status"] as? String == "completed" {
+        // The page can ask for some downloads only, as checking the files of all can take a while.
+        let ids = (call.getArray("ids") as? [Int])?.filter { records[$0] != nil } ?? Array(records.keys)
+        for id in ids where records[id]?["status"] as? String == "completed" {
             guard let record = records[id], var files = record["files"] as? [[String: Any]] else { continue }
             let imported = record["imported"] as? Bool == true
             let opened = reachFiles(record)
@@ -1086,7 +1105,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
             records[id]?["availableDestinationCount"] = available
             records[id]?["availability"] = available == counted.count ? "available" : available == 0 ? "missing" : "partial"
         }
-        call.resolve(["downloads": records.keys.sorted().compactMap { sharedRecord($0) }])
+        call.resolve(["downloads": ids.sorted().compactMap { sharedRecord($0) }])
     }
 
     private func control(_ id: Int, _ action: String, _ value: Int = 0) -> Bool {
@@ -1099,6 +1118,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
             if active { try? Data().write(to: controlFile(for: id)) }
             records[id]?["status"] = action == "pause" && active ? "pausing" : action == "pause" ? "paused" : "cancelled"
             if action == "cancel" && !active { try? FileManager.default.removeItem(at: folder(for: id)) }
+            if waitingExports.removeValue(forKey: id) != nil { finish(id, result: .failure(CancellationError())) }
         case "resume":
             guard status == "paused" else { return false }
             records[id]?["status"] = "queued"

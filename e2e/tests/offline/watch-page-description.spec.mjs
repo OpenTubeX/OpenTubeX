@@ -45,7 +45,7 @@ test.describe('watch page', () => {
 
     await expandControl.click()
     await expect(tags.locator('.videoTagLink')).toHaveText(['first tag', 'second tag'])
-    await expect(tags.locator('.videoTagLink').first()).toHaveAttribute('href', /\/search\/first%20tag/)
+    await expect(tags.locator('.videoTagLink').first()).toHaveAttribute('href', /\/search\/first%20tag\?.*platform=youtube/)
     await expect(description.locator('.descriptionScroll')).toHaveCSS('overflow-anchor', 'none')
     expect(await descriptionText.evaluate((element, tagsElement) => (
       Boolean(element.compareDocumentPosition(tagsElement) & Node.DOCUMENT_POSITION_FOLLOWING)

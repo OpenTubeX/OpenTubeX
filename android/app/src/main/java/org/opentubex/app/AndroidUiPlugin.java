@@ -374,6 +374,15 @@ public class AndroidUiPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void setIdleRefreshRateEnabled(PluginCall call) {
+        boolean enabled = Boolean.TRUE.equals(call.getBoolean("enabled", false));
+        getActivity().runOnUiThread(() -> {
+            ((MainActivity) getActivity()).setIdleRefreshRateEnabled(enabled);
+            call.resolve();
+        });
+    }
+
+    @PluginMethod
     public void setPageScrollbarsHidden(PluginCall call) {
         boolean hidden = Boolean.TRUE.equals(call.getBoolean("hidden", false));
         getActivity().runOnUiThread(() -> {

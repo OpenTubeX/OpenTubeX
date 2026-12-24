@@ -3636,6 +3636,10 @@ Search Filters:
   Including results for: "Inniheldur niðurstöður fyrir {query}"
   Search only for: "Leita aðeins að {query}"
   Did you mean: "Áttirðu við {query}?"
+  Included Platforms: Vettvangar í leitinni
+  Still Searching: "Leit stendur enn yfir: {platforms}"
+  Prioritize:
+    Newest: Nýjast
 
 Storage Startup Error:
   Title: "Ekki tókst að hlaða gögnum forritsins"
@@ -3656,6 +3660,8 @@ Search Bar:
   Videos Added to Queue: '{count} myndskeiði bætt í biðröð | {count} myndskeiðum bætt í biðröð'
   Videos Failed to Load: 'Ekki tókst að hlaða {count} myndskeiði og því var sleppt | Ekki tókst að hlaða {count} myndskeiðum og þeim var sleppt'
   Opened Videos in Background Tabs: '{count} myndskeið opnað í bakgrunnsflipa | {count} myndskeið opnuð í bakgrunnsflipum'
+  Search Platform: Leita á {platform} / Fara á slóð
+  Search All Platforms: Leita á öllum vettvöngum / Fara á slóð
 
 Native Permissions:
   Local Network Denied: "Leyfi fyrir nálæg tæki var hafnað."

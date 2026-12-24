@@ -4,36 +4,38 @@ import test from 'node:test'
 import vm from 'node:vm'
 
 const bundle = readFileSync(new URL('../../node_modules/shaka-player/dist/shaka-player.ui-es2021.js', import.meta.url), 'utf8')
-test('shipped bundle uses the delay for movement, touch, keyboard and seeking', () => {
+
+test('shipped bundle uses the delay for input and seeking', () => {
+  // Controls#onUserInput_ and Controls#setSeeking, whose names change with every Shaka release
+  const [onUserInput] = bundle.match(/function [\w$]+\(a,b=!1,c=!1\)\{[^}]*playingInterfaceHideDelay[^}]*\}/)
+  const [setSeeking] = bundle.match(/[\w$]+\(a\)\{\(this\.[\w$]+=\s*a\)[^}]*playingInterfaceHideDelay[^}]*\}/)
+  const [, tickAfter] = setSeeking.match(/\.([\w$]+)\(Number\(/)
+
   const scheduled = []
-  const timer = { stop() {}, tickAfter: seconds => scheduled.push(seconds), aa: seconds => scheduled.push(seconds) }
-  const container = { classList: { remove() {} }, dataset: {} }
-  const move = vm.runInNewContext(`(${bundle.match(/function kQ\(a,b\)\{[\s\S]*?\}(?=function DQ\()/)[0]})`, { lQ() {}, tQ() {} })
-  const seek = vm.runInNewContext(`({${bundle.match(/ei\(a\)\{\(this\.O=\s*a\)[\s\S]*?\}/)[0]}})`).ei
-  const controls = {
-    videoContainer_: container,
-    controlsContainer_: container,
-    mouseStillTimer_: timer,
-    hideSettingsMenusTimer_: timer,
-    computeOpacity() {},
-    isOpaque: () => true,
-    i: container,
-    l: container,
-    V: timer,
-    $: timer,
-    Fa: () => true,
-  }
+  // Stands in for every element, timer, and method of the controls
+  const part = Object.assign(() => true, {
+    classList: { remove() {} },
+    dataset: {},
+    stop() {},
+    [tickAfter]: seconds => scheduled.push(seconds),
+  })
+  const controls = new Proxy({}, { get: () => part, set: () => true })
+  const helpers = Object.fromEntries([...onUserInput.matchAll(/([\w$]+)\(a\)/g)].map(([, name]) => [name, () => {}]))
+  const input = vm.runInNewContext(`(${onUserInput})`, { ...helpers, Number })
+  const seek = Object.values(vm.runInNewContext(`({${setSeeking}})`, { Number }))[0]
+
   for (const delay of [undefined, '7.5']) {
-    if (delay === undefined) delete container.dataset.playingInterfaceHideDelay
-    else container.dataset.playingInterfaceHideDelay = delay
-    for (const type of ['mousemove', 'touchend', 'wheel', 'keyup']) {
-      controls.lastTouchEventTime_ = controls.X = null
-      move(controls, { type })
-      assert.equal(scheduled.pop(), delay === undefined ? 3 : Number(delay))
+    if (delay === undefined) delete part.dataset.playingInterfaceHideDelay
+    else part.dataset.playingInterfaceHideDelay = delay
+    for (const mouseMoved of [true, false]) {
+      input(controls, mouseMoved)
+      assert.deepEqual(scheduled.splice(0), [delay === undefined ? 3 : Number(delay)])
     }
+    // The controls stay until a moving finger is lifted
+    input(controls, false, true)
     seek.call(controls, true)
-    assert.equal(scheduled.length, 0)
+    assert.deepEqual(scheduled, [])
     seek.call(controls, false)
-    assert.equal(scheduled.pop(), delay === undefined ? 3 : Number(delay))
+    assert.deepEqual(scheduled.splice(0), [delay === undefined ? 3 : Number(delay)])
   }
 })

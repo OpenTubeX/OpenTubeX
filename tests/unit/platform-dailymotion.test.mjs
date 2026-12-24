@@ -210,3 +210,15 @@ test('loads a playlist with a page of its videos, and finds no unknown ones', as
   assert.deepEqual(await dailymotion.getPlaylist(fetch, 'xmissing', null), { playlist: null, page: { results: [], continuation: null } })
   assert.deepEqual(await dailymotion.getPlaylist(fetch, '../user', null), { playlist: null, page: { results: [], continuation: null } })
 })
+
+test('sends the search filters that Dailymotion takes for videos, and none for users', async () => {
+  const { fetch, requests } = fakeFetch(() => Response.json({ list: [], has_more: false }))
+  const options = { sort: 'date', time: 'week', duration: 'three_to_twenty_mins' }
+  await dailymotion.search(fetch, 'news', 'videos', null, undefined, options)
+  const params = requests[0].url.searchParams
+  assert.deepEqual([params.get('sort'), params.get('longer_than'), params.get('shorter_than')], ['recent', '3', '20'])
+  assert.ok(Math.abs(Number(params.get('created_after')) - (Date.now() / 1000 - 7 * 86400)) < 60)
+  await dailymotion.search(fetch, 'news', 'channels', null, undefined, options)
+  await dailymotion.search(fetch, 'news', 'videos', null, undefined, { sort: 'relevance', time: '', duration: '' })
+  for (const { url } of requests.slice(1)) assert.deepEqual([...url.searchParams.keys()].sort(), ['fields', 'limit', 'page', 'search'])
+})

@@ -206,13 +206,13 @@
 
 /*
   An active entry is readable at a glance, without going over its value. Toggles
-  say so through `aria-pressed`, expandable entries through `aria-expanded`,
+  say so through `aria-checked`, expandable entries through `aria-expanded`,
   and entries that are active without either state mark themselves with
   `ft-active`. Submenu entries are hidden while their submenu is open, and
   Shaka leaves them expanded when the overflow menu closes over the submenu.
 */
-:deep(.shaka-overflow-menu.ft-menu-grid > button[aria-pressed='true']),
-:deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button)[aria-pressed='true']),
+:deep(.shaka-overflow-menu.ft-menu-grid > button[aria-checked='true']),
+:deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button)[aria-checked='true']),
 :deep(.shaka-overflow-menu.ft-menu-grid > button[aria-expanded='true']:not([aria-haspopup='true'])),
 :deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button)[aria-expanded='true']:not([aria-haspopup='true'])),
 :deep(.shaka-overflow-menu.ft-menu-grid > button.ft-active),
@@ -220,25 +220,13 @@
   background: color-mix(in srgb, var(--primary-color) 32%, transparent);
 }
 
-:deep(.shaka-overflow-menu.ft-menu-grid > button[aria-pressed='true']:hover),
-:deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button)[aria-pressed='true']:hover),
+:deep(.shaka-overflow-menu.ft-menu-grid > button[aria-checked='true']:hover),
+:deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button)[aria-checked='true']:hover),
 :deep(.shaka-overflow-menu.ft-menu-grid > button[aria-expanded='true']:not([aria-haspopup='true']):hover),
 :deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button)[aria-expanded='true']:not([aria-haspopup='true']):hover),
 :deep(.shaka-overflow-menu.ft-menu-grid > button.ft-active:hover),
 :deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button).ft-active:hover) {
   background: color-mix(in srgb, var(--primary-color) 48%, transparent);
-}
-
-/*
-  Shaka marks the entries of the caption style as pressed whenever they are
-  available, and the entries of a menu group show their value anyway.
-*/
-:deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button)[aria-haspopup='true']) {
-  background: rgb(255 255 255 / 7%);
-}
-
-:deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button)[aria-haspopup='true']:is(:hover, :focus-visible)) {
-  background: rgb(255 255 255 / 20%);
 }
 
 /* The entries of menu groups are laid out like the options of submenus, all one size. */
@@ -356,7 +344,7 @@
   or `Off`, a little smaller to suit the rows. The menu is always dark, so the
   switch takes light colors rather than the theme's, apart from the accent of
   a switch that is on. The tiles keep the text. The switch follows the state
-  the button reports through `aria-pressed` or, for theatre mode, `ft-active`.
+  the button reports through `aria-checked` or, for theatre mode, `ft-active`.
 */
 :deep(.ft-menu-switch) {
   --ft-menu-switch-width: 34px;
@@ -419,26 +407,26 @@
 }
 
 :deep(.ft-menu-switch-on-icon),
-:deep(button:is([aria-pressed='true'], .ft-active) .ft-menu-switch-off-icon) {
+:deep(button:is([aria-checked='true'], .ft-active) .ft-menu-switch-off-icon) {
   display: none;
 }
 
-:deep(button:is([aria-pressed='true'], .ft-active) .ft-menu-switch-on-icon) {
+:deep(button:is([aria-checked='true'], .ft-active) .ft-menu-switch-on-icon) {
   display: block;
 }
 
-:deep(button:is([aria-pressed='true'], .ft-active) .ft-menu-switch) {
+:deep(button:is([aria-checked='true'], .ft-active) .ft-menu-switch) {
   border-color: var(--toggle-checked-track-color, var(--accent-color));
   background-color: var(--toggle-checked-track-color, var(--accent-color));
 }
 
-:deep(button:is([aria-pressed='true'], .ft-active) .ft-menu-switch-thumb) {
+:deep(button:is([aria-checked='true'], .ft-active) .ft-menu-switch-thumb) {
   background-color: var(--toggle-checked-thumb-color, var(--accent-thumb-color, var(--text-with-accent-color)));
   color: var(--toggle-checked-track-color, var(--accent-color));
   translate: calc(var(--ft-menu-switch-width) - var(--ft-menu-switch-height));
 }
 
-:deep(button:is([aria-pressed='true'], .ft-active):dir(rtl) .ft-menu-switch-thumb) {
+:deep(button:is([aria-checked='true'], .ft-active):dir(rtl) .ft-menu-switch-thumb) {
   translate: calc(var(--ft-menu-switch-height) - var(--ft-menu-switch-width));
 }
 
@@ -764,7 +752,7 @@
   padding-inline-start: 0;
 }
 
-:deep(.ab-repeat-button[aria-pressed='true'] .shaka-ui-icon) {
+:deep(.ab-repeat-button[aria-checked='true'] .shaka-ui-icon) {
   color: var(--primary-color);
 }
 

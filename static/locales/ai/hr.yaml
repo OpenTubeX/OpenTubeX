@@ -3570,6 +3570,8 @@ Search Bar:
   Videos Added to Queue: '{count} videozapis dodan je u red | {count} videozapisa dodana su u red | {count} videozapisa dodano je u red'
   Videos Failed to Load: '{count} videozapis nije se mogao učitati pa je izostavljen | {count} videozapisa nisu se mogla učitati pa su izostavljena | {count} videozapisa nije se moglo učitati pa su izostavljeni'
   Opened Videos in Background Tabs: '{count} videozapis otvoren je u kartici u pozadini | {count} videozapisa otvorena su u karticama u pozadini | {count} videozapisa otvoreno je u karticama u pozadini'
+  Search Platform: Pretraži {platform} / Idi na URL
+  Search All Platforms: Pretraži sve platforme / Idi na URL
 Theme Discovery:
   Discover Themes: "Otkrij teme"
   Refresh: "Osvježi"
@@ -3664,6 +3666,10 @@ Search Filters:
   Including results for: "Uključujući rezultate za {query}"
   Search only for: "Traži samo {query}"
   Did you mean: "Jeste li mislili {query}?"
+  Included Platforms: Uključene platforme
+  Still Searching: "Pretraživanje još traje: {platforms}"
+  Prioritize:
+    Newest: Najnovije
 
 Storage Startup Error:
   Title: "Nije moguće učitati podatke aplikacije"

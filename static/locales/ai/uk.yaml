@@ -3537,6 +3537,8 @@ Search Bar:
   Videos Added to Queue: '{count} відео додано до черги | {count} відео додано до черги | {count} відео додано до черги'
   Videos Failed to Load: 'Не вдалося завантажити {count} відео, його пропущено | Не вдалося завантажити {count} відео, їх пропущено | Не вдалося завантажити {count} відео, їх пропущено'
   Opened Videos in Background Tabs: '{count} відео відкрито у фоновій вкладці | {count} відео відкрито у фонових вкладках | {count} відео відкрито у фонових вкладках'
+  Search Platform: Пошук у {platform} / Перейти по URL
+  Search All Platforms: Пошук на всіх платформах / Перейти по URL
 Theme Discovery:
   Discover Themes: "Знайти теми"
   Refresh: "Оновити"
@@ -3631,6 +3633,10 @@ Search Filters:
   Including results for: "Включно з результатами для {query}"
   Search only for: "Шукати лише {query}"
   Did you mean: "Можливо, ви мали на увазі {query}?"
+  Included Platforms: Включені платформи
+  Still Searching: "Пошук ще триває: {platforms}"
+  Prioritize:
+    Newest: Найновіші
 
 Storage Startup Error:
   Title: "Не вдалося завантажити дані застосунку"

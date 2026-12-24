@@ -1014,10 +1014,11 @@ test.describe('new subscriptions feed', () => {
     await expect(relaunched.page.getByText('Locally marked post', { exact: true })).toHaveCount(0)
     await expect(relaunched.page.getByText('Fetched unseen video', { exact: true })).toBeVisible()
     await expect(relaunched.page.getByText('Fetched after sync', { exact: true })).toHaveCount(0)
+    // The saved list may exceed the limit of the uploads until it evicts its oldest marks
     expect(await relaunched.page.evaluate(() => {
       const store = window.$store
       return [...store.getters.getSubscriptionSeenVideos.byId.values()].length
-    })).toBe(10000)
+    })).toBe(olderMarks.length + marks.length)
   })
 
   test.describe('with notifications about new entries', () => {

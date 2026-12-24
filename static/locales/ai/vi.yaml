@@ -3553,6 +3553,8 @@ Search Bar:
   Videos Added to Queue: 'Đã thêm {count} video vào hàng đợi'
   Videos Failed to Load: 'Không thể tải {count} video nên đã bỏ qua'
   Opened Videos in Background Tabs: 'Đã mở {count} video trong các thẻ nền'
+  Search Platform: Tìm trên {platform} / Đi đến URL
+  Search All Platforms: Tìm trên tất cả nền tảng / Đi đến URL
 Theme Discovery:
   Discover Themes: "Khám phá giao diện"
   Refresh: "Làm mới"
@@ -3647,6 +3649,10 @@ Search Filters:
   Including results for: "Bao gồm kết quả cho {query}"
   Search only for: "Chỉ tìm kiếm {query}"
   Did you mean: "Có phải bạn muốn tìm {query}?"
+  Included Platforms: Nền tảng được bao gồm
+  Still Searching: "Vẫn đang tìm: {platforms}"
+  Prioritize:
+    Newest: Mới nhất
 
 Storage Startup Error:
   Title: "Không thể tải dữ liệu ứng dụng"

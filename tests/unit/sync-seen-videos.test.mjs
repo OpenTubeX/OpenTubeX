@@ -19,6 +19,8 @@ import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 import { createSerialQueue } from '../../src/serialQueue.js'
 
 const source = await readFile(new URL('../../src/renderer/store/modules/subscription-cache.js', import.meta.url), 'utf8')
+/** The most marks a saved list has. The next one evicts down to the limit. */
+const FULL_LIST_SIZE = seenData.MAX_SUBSCRIPTION_SEEN_VIDEOS + seenMarks.SEEN_MARKS_EVICTION_MARGIN
 const seenVideos = { ...seenSync, ...seenData, ...postData, ...seenMarks, ...seenState }
 
 test('marking a community post as seen records a durable mark for sync', async () => {
@@ -520,7 +522,7 @@ test('watched marks are removed before applying the cap while partial and live e
 
 test('persistence prunes watched marks from saved and stale incoming data before capping', async () => {
   const { db, Settings } = await settingsFixture([{ videoId: 'watched', isWatched: true }])
-  const marks = Array.from({ length: 10001 }, (_, index) => ({ videoId: `video-${index}`, seenAt: index + 1 }))
+  const marks = Array.from({ length: FULL_LIST_SIZE }, (_, index) => ({ videoId: `video-${index}`, seenAt: index + 1 }))
   await db.settings.insertAsync({
     _id: 'subscriptionSeenVideos',
     value: JSON.stringify([
@@ -530,8 +532,9 @@ test('persistence prunes watched marks from saved and stale incoming data before
   const changes = await Settings.mergeSeenVideos([{ videoId: 'watched', seenAt: 30000 }])
   const retained = await savedVideoMarks(db)
   assert.equal(retained.length, 10000)
-  assert.ok(!retained.some(mark => ['watched', 'video-0'].includes(mark.videoId)))
-  assert.deepEqual(changes.removals.map(mark => mark.videoId).sort(), ['video-0', 'watched'])
+  const evicted = marks.slice(0, seenMarks.SEEN_MARKS_EVICTION_MARGIN).map(mark => mark.videoId)
+  assert.ok(!retained.some(mark => ['watched', ...evicted].includes(mark.videoId)))
+  assert.deepEqual(changes.removals.map(mark => mark.videoId).sort(), [...evicted, 'watched'].sort())
   assert.deepEqual(changes.upserts, [])
 })
 
@@ -791,6 +794,30 @@ for (const timeWatched of [1000, 2000]) {
   })
 }
 
+test('a restart keeps the oldest unseen mark of a full list for the next sync', async () => {
+  const { db, Settings } = await settingsFixture([{ videoId: 'watched', isWatched: true }])
+  const marks = Array.from({ length: seenData.MAX_SUBSCRIPTION_SEEN_VIDEOS }, (_, index) => ({
+    videoId: `stored-${index}`, seenAt: 1000 + index, isMembersOnly: false,
+  }))
+  marks[0] = { videoId: 'reversed', seenAt: 1000, unseenAt: 1000, isMembersOnly: false }
+  marks[5000] = { videoId: 'watched', seenAt: 6000, isMembersOnly: false }
+  await db.settings.insertAsync({ _id: 'subscriptionSeenVideos', value: JSON.stringify(marks) })
+  await Settings.mergeSeenVideos({ videos: [{ videoId: 'clicked' }] })
+
+  const { value } = await db.settings.findOneAsync({ _id: 'subscriptionSeenVideos' })
+  const document = createEmptySyncDocument()
+  await seenVideos.syncSubscriptionSeenVideos(new EncryptedSyncAdapter(document), {
+    state: {
+      settings: { subscriptionSeenVideos: seenState.seenMarksState(seenData.SEEN_VIDEO_MARKS, value) },
+      history: { historyCacheById: { watched: { videoId: 'watched', isWatched: true } }, historyCacheSorted: [] },
+    },
+    dispatch: async () => {},
+  })
+  const uploaded = document.seenVideos.map(mark => mark.videoId)
+  assert.equal(uploaded.length, seenData.MAX_SUBSCRIPTION_SEEN_VIDEOS)
+  assert.ok(uploaded.includes('reversed') && uploaded.includes('clicked') && !uploaded.includes('watched'))
+})
+
 test('a later seen action prevents an old reverse mark from clearing watched history', async () => {
   const document = createEmptySyncDocument()
   const client = new EncryptedSyncAdapter(document)
@@ -821,9 +848,9 @@ test('a later seen action prevents an old reverse mark from clearing watched his
   assert.equal(document.seenVideos[0].unseenAt, 2000)
 })
 
-test('marking one video seen reads history for that video only until the list is full', async () => {
+test('marking one video seen reads history for that video only until the list evicts marks', async () => {
   const marks = count => Array.from({ length: count }, (_, index) => ({ videoId: `stored-${index}`, seenAt: 1000 + index }))
-  for (const [stored, expected] of [[300, 1], [seenData.MAX_SUBSCRIPTION_SEEN_VIDEOS, seenData.MAX_SUBSCRIPTION_SEEN_VIDEOS + 1]]) {
+  for (const [stored, expected] of [[300, 1], [seenData.MAX_SUBSCRIPTION_SEEN_VIDEOS, 1], [FULL_LIST_SIZE, FULL_LIST_SIZE + 1]]) {
     const { db, Settings } = await settingsFixture()
     await db.settings.insertAsync({ _id: 'subscriptionSeenVideos', value: JSON.stringify(marks(stored)) })
     let queried = 0
@@ -836,6 +863,10 @@ test('marking one video seen reads history for that video only until the list is
     assert.equal(queried, expected)
     assert.ok(JSON.parse(await db.settings.findOneAsync({ _id: 'subscriptionSeenVideos' }).then(saved => saved.value))
       .some(entry => entry.videoId === 'clicked'))
+    // Eviction makes room for more marks, so a full list doesn't read the whole history for each one.
+    queried = 0
+    await Settings.mergeSeenVideos({ videos: [{ videoId: 'next' }] })
+    assert.equal(queried, 1)
   }
 })
 
@@ -886,7 +917,7 @@ test('merges read the saved list again after another write or a failed save', as
 
 test('changes of a merge at the cap evict the oldest mark from windows like from the saved list', async () => {
   const { db, Settings } = await settingsFixture([{ videoId: 'watched', isWatched: true }])
-  const stored = Array.from({ length: seenData.MAX_SUBSCRIPTION_SEEN_VIDEOS }, (_, index) => ({
+  const stored = Array.from({ length: FULL_LIST_SIZE }, (_, index) => ({
     videoId: `stored-${String(index).padStart(5, '0')}`, seenAt: 1000 + index, isMembersOnly: false,
   }))
   stored[5000] = { videoId: 'watched', seenAt: 9000, isMembersOnly: false }
@@ -896,16 +927,19 @@ test('changes of a merge at the cap evict the oldest mark from windows like from
     seenMarks.applySeenMarkChanges(seenData.SEEN_VIDEO_MARKS, shown, await Settings.mergeSeenVideos({ videos: [{ videoId }] }))
   }
   const saved = await savedVideoMarks(db)
-  assert.equal(saved.length, seenData.MAX_SUBSCRIPTION_SEEN_VIDEOS)
-  // The watched video left first, then the oldest mark.
-  assert.ok(!saved.some(entry => ['watched', 'stored-00000'].includes(entry.videoId)))
-  assert.ok(saved.some(entry => entry.videoId === 'stored-00001'))
+  // The second mark only adds itself.
+  assert.equal(saved.length, seenData.MAX_SUBSCRIPTION_SEEN_VIDEOS + 1)
+  // The watched video left first, then the oldest marks.
+  const evicted = stored.slice(0, seenMarks.SEEN_MARKS_EVICTION_MARGIN).map(entry => entry.videoId)
+  assert.ok(!saved.some(entry => ['watched', ...evicted].includes(entry.videoId)))
+  assert.ok(saved.some(entry => entry.videoId === stored[evicted.length].videoId))
   assert.deepEqual([...shown.values()].sort((a, b) => a.videoId.localeCompare(b.videoId)), saved)
 })
 
 test('post merges parse the saved list once, report only their changes and evict like the saved list', async () => {
   const { db, Settings } = await settingsFixture()
-  const stored = Array.from({ length: postData.MAX_SUBSCRIPTION_SEEN_POSTS }, (_, index) => ({
+  const margin = seenMarks.SEEN_MARKS_EVICTION_MARGIN
+  const stored = Array.from({ length: postData.MAX_SUBSCRIPTION_SEEN_POSTS + margin }, (_, index) => ({
     postId: `stored-${String(index).padStart(5, '0')}`, seenAt: 1000 + index,
   }))
   await db.settings.insertAsync({ _id: 'subscriptionSeenPosts', value: JSON.stringify(stored) })
@@ -918,17 +952,16 @@ test('post merges parse the saved list once, report only their changes and evict
     return marks
   }
   const shown = seenMarks.indexSeenMarks(postData.SEEN_POST_MARKS, stored)
-  for (const postId of ['first', 'second']) {
+  for (const [postId, evicted] of [['first', margin + 1], ['second', 0]]) {
     const changes = await Settings.mergeSeenPosts({ posts: [{ postId }] })
     assert.deepEqual(changes.upserts.map(entry => entry.postId), [postId])
-    assert.equal(changes.removals.length, 1)
+    assert.deepEqual(changes.removals.map(entry => entry.postId), stored.slice(0, evicted).map(entry => entry.postId))
     seenMarks.applySeenMarkChanges(postData.SEEN_POST_MARKS, shown, changes)
   }
   assert.equal(indexed, 1)
   const saved = JSON.parse((await db.settings.findOneAsync({ _id: 'subscriptionSeenPosts' })).value)
     .sort((a, b) => a.postId.localeCompare(b.postId))
-  assert.equal(saved.length, postData.MAX_SUBSCRIPTION_SEEN_POSTS)
-  assert.ok(!saved.some(entry => ['stored-00000', 'stored-00001'].includes(entry.postId)))
+  assert.equal(saved.length, postData.MAX_SUBSCRIPTION_SEEN_POSTS + 1)
   assert.deepEqual([...shown.values()].sort((a, b) => a.postId.localeCompare(b.postId)), saved)
 
   // Another write replaces the saved list, which the next merge reads again.

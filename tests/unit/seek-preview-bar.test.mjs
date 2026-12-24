@@ -85,7 +85,7 @@ function fixture() {
     window,
     document: {},
     THUMB_SIZE: 12,
-    MouseEvent: class { constructor(type) { this.type = type } },
+    PointerEvent: class { constructor(type) { this.type = type } },
     shaka: {
       ui: { SeekBar, Controls: { registerSeekBar: value => { factory = value } } },
       util: { FakeEvent: class { constructor(type, init) { Object.assign(this, { type }, init) } } },
@@ -184,7 +184,7 @@ test('with the filmstrip turned off, drags and swipes keep the single thumbnail'
   store.getters.getShowSeekBarFilmstrip = false
   bar.filmstrip.element = { getBoundingClientRect: () => ({ top: 0, height: 50, bottom: 50 }) }
   bar.onChangeStart()
-  controls.listeners.get('window:mousemove')({ clientX: 304, clientY: 0 })
+  controls.listeners.get('window:pointermove')({ clientX: 304, clientY: 0 })
   drag(20)
   assert.equal(bar.filmstrip.time, null)
   drag(25)
@@ -193,7 +193,7 @@ test('with the filmstrip turned off, drags and swipes keep the single thumbnail'
 
   controls.timePreview.style.visibility = 'visible'
   preview(20, true)
-  assert.equal(bar.bar.events.at(-1).type, 'mousemove', 'Swipes still show the seek bar time and thumbnail')
+  assert.equal(bar.bar.events.at(-1).type, 'pointermove', 'Swipes still show the seek bar time and thumbnail')
   assert.equal(bar.filmstrip.time, null)
   preview(null, true)
   assert.equal(controls.timePreview.style.visibility, 'hidden', 'The thumbnail hides when the swipe ends')
@@ -202,7 +202,7 @@ test('with the filmstrip turned off, drags and swipes keep the single thumbnail'
 test('a mouse drag from anywhere on the track shows the filmstrip and keeps the controls up', () => {
   const { bar, controls, drag } = fixture()
   const press = () => {
-    controls.listeners.get('mousedown')()
+    controls.listeners.get('pointerdown')({ pointerType: 'mouse' })
     bar.onChangeStart()
   }
   // Shaka has already moved the thumb to the pressed spot, so only the drag counts.
@@ -277,7 +277,7 @@ test('pulling up starts precise seeking from the last dragged time, not a pendin
       return Promise.resolve()
     },
   })
-  const move = (clientX, clientY) => controls.listeners.get('window:mousemove')({ clientX, clientY })
+  const move = (clientX, clientY) => controls.listeners.get('window:pointermove')({ clientX, clientY })
   bar.onChangeStart()
   move(204, 100)
   drag(10)
@@ -307,7 +307,7 @@ test('dragging back below the strip returns to seeking at the bar scale', async 
     pixelsPerSecond: 50,
     element: { getBoundingClientRect: () => ({ top: 0, height: 50, bottom: 50 }) },
   })
-  const move = (clientX, clientY) => controls.listeners.get('window:mousemove')({ clientX, clientY })
+  const move = (clientX, clientY) => controls.listeners.get('window:pointermove')({ clientX, clientY })
   bar.onChangeStart()
   move(304, 100)
   drag(20)

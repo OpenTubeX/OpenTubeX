@@ -28,7 +28,7 @@ test('enabling family friendly results searches again instead of keeping unrestr
       showFamilyFriendlyOnly: { value: false },
       apiUsed: { value: apiUsed },
       processedQuery: { value: 'query' },
-      getRouteSearchSettings: () => ({}),
+      pageSettings: { value: {} },
       route: { query: {} },
       checkSearchCache: payload => searches.push(payload.query),
     })

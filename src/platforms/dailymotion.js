@@ -3,6 +3,7 @@ import { loadChannelWithPage } from './channelWithPage.js'
 import { count, decodeEntities, emptyPage, httpsUrl, removeAll, siteUrl, text, unixTimestamp } from './normalize.js'
 import { platformRequest } from './request.js'
 import { getPlatformMetadata } from './routes.js'
+import { searchDurationMinutes, searchTimeStart } from './searchFilters.js'
 
 /**
  * Dailymotion, through its public REST API. Users are the channels,
@@ -284,10 +285,24 @@ async function getChannel(fetch, id, signal) {
   return parseUser(await request(fetch, `/user/${encodeURIComponent(id)}`, { fields: USER_FIELDS }, signal))
 }
 
+/**
+ * @param {import('./types.js').PlatformSearchOptions} [options]
+ * @returns {Record<string, string>}
+ */
+function searchFilterParams({ sort, time, duration } = {}) {
+  const start = searchTimeStart(time)
+  const minutes = searchDurationMinutes(duration)
+  return {
+    ...(sort === 'date' ? { sort: 'recent' } : sort === 'popularity' ? { sort: 'visited' } : {}),
+    ...(start === null ? {} : { created_after: String(Math.floor(start / 1000)) }),
+    ...(minutes?.min ? { longer_than: String(minutes.min) } : {}),
+    ...(minutes?.max ? { shorter_than: String(minutes.max) } : {})
+  }
+}
+
 /** @type {Platform} */
 const dailymotion = {
   ...getPlatformMetadata(PLATFORM),
-  searchTypes: ['videos', 'channels'],
   parseChannelUrl,
   getChannel,
 
@@ -323,10 +338,10 @@ const dailymotion = {
   },
 
   // Searching playlists needs an account, and longer terms are rejected
-  search(fetch, query, type, continuation, signal) {
+  search(fetch, query, type, continuation, signal, options) {
     const terms = typeof query === 'string' ? query.trim() : ''
     if (!terms || terms.length > 150) return Promise.resolve(emptyPage())
-    if (type === 'videos') return listPage(fetch, '/videos', { search: terms, fields: VIDEO_FIELDS }, continuation, videoResult, signal)
+    if (type === 'videos') return listPage(fetch, '/videos', { search: terms, fields: VIDEO_FIELDS, ...searchFilterParams(options) }, continuation, videoResult, signal)
     if (type === 'channels') return listPage(fetch, '/users', { search: terms, fields: USER_FIELDS }, continuation, userResult, signal)
     return Promise.resolve(emptyPage())
   },

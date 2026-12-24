@@ -114,7 +114,7 @@ public final class YtDlpPlugin extends Plugin {
         run(call, () -> downloads().add(call.getObject("payload"), call.getArray("args"), call.getObject("configuration"), call.getData().optLong("retryDownloadId", -1L),
             call.getData().optInt("partLimit", 1)));
     }
-    @PluginMethod public void list(PluginCall call) { run(call, () -> new JSONObject().put("downloads", downloads().list())); }
+    @PluginMethod public void list(PluginCall call) { run(call, () -> new JSONObject().put("downloads", downloads().list(call.getArray("ids")))); }
     @PluginMethod public void control(PluginCall call) {
         run(call, () -> new JSONObject().put("ok", downloads().control(call.getData().optLong("id", -1L), call.getString("action", ""), call.getInt("value", 0))));
     }

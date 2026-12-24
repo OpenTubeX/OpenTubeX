@@ -31,6 +31,24 @@ import { withLock } from './locks.js'
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
+
+/**
+ * The collection as devices store it. Versions from before searches on other
+ * platforms were saved would take them for searches on YouTube, and upload them
+ * as such. They ignore `platformEntries` and drop it from the collection, which
+ * the next sync of a device that has the searches puts back.
+ * @param {SearchHistorySync} sync
+ */
+function toCollection({ entries, removals, clearedAt }) {
+  const platformEntries = entries.filter(entry => entry.searchSettings.platform !== undefined)
+  return {
+    entries: entries.filter(entry => entry.searchSettings.platform === undefined),
+    ...(platformEntries.length > 0 ? { platformEntries } : {}),
+    removals,
+    clearedAt,
+  }
+}
+
 const isTime = (/** @type {unknown} */ value) => typeof value === 'number' && Number.isFinite(value) && value > 0
 const compareText = (/** @type {string} */ a, /** @type {string} */ b) => a < b ? -1 : a > b ? 1 : 0
 
@@ -103,7 +121,7 @@ function compareSameUse(a, b) {
  * Combines the searches, removals and clears of devices, which any of them may
  * hold: the newest use of each search, unless a later removal or clear, or the
  * retention period, hides it.
- * @param {unknown[]} values Collections, or this device's searches with its removals
+ * @param {unknown[]} values Collections, see `toCollection`, or this device's searches with its removals
  * @param {number | null} [cutoff] Searches last made before it have expired
  * @returns {SearchHistorySync}
  */
@@ -117,7 +135,7 @@ export function mergeSearchHistorySync(values, cutoff = null) {
     if (!isRecord(value)) continue
     if (isTime(value.clearedAt)) clearedAt = Math.max(clearedAt, /** @type {number} */ (value.clearedAt))
     addRemovals(removals, value.removals)
-    for (const entry of Array.isArray(value.entries) ? value.entries : []) {
+    for (const entry of [value.entries, value.platformEntries].flatMap(list => Array.isArray(list) ? list : [])) {
       const search = syncedSearch(entry)
       if (!search) continue
       const key = getSearchHistoryEntryKeyFromEntry(/** @type {any} */ (search))
@@ -398,7 +416,7 @@ export const searchHistorySyncMarks = createSearchHistorySyncMarks(typeof localS
  * Merges this device's search history with the synced one. The searches the
  * removals hide go on this device too, and the merged collection keeps the
  * removals so devices that sync later remove them as well.
- * @param {{ getSearchHistory: () => Promise<unknown>, putSearchHistory: (value: SearchHistorySync) => Promise<void> }} client
+ * @param {{ getSearchHistory: () => Promise<unknown>, putSearchHistory: (value: ReturnType<typeof toCollection>) => Promise<void> }} client
  * @param {{ dispatch: (type: string, payload?: unknown) => Promise<any> }} store
  * @param {{ dataScope: string | null, marksScope: string, cutoff: number | null, marks?: ReturnType<typeof createSearchHistorySyncMarks>, handlers: { find: () => Promise<any[]> } }} options
  *   `dataScope` is the profile data the sync merges, `marksScope` its
@@ -428,6 +446,6 @@ export async function syncSearchHistory(client, store, { dataScope, marksScope, 
   // So does the upload, with the marks of those removals.
   const sent = marks.read(marksScope)
   const merged = mergeSearchHistorySync([applied, sent], cutoff)
-  if (!isSameSearchHistorySync(merged, remote)) await client.putSearchHistory(merged)
+  if (!isSameSearchHistorySync(merged, remote)) await client.putSearchHistory(toCollection(merged))
   return { merged, sent }
 }

@@ -62,7 +62,7 @@ test.describe('remembered auto-translation', () => {
     const captionsMenu = await openCaptionsMenu(page)
     await captionsMenu.getByRole('button', { name: 'Auto-translate' }).click()
     await attachScreenshot('auto-translate menu')
-    await page.locator('.ft-caption-translation-options').getByRole('button', { name: 'German', exact: true }).click()
+    await page.locator('.ft-caption-translation-options').getByRole('menuitemradio', { name: 'German', exact: true }).click()
     await expect.poll(() => activeTextTrack(video)).toMatch(TRANSLATED_LABEL)
     await expect.poll(() => storedSetting(page, 'autoTranslatedCaptionLocale')).toBe('de')
 
@@ -279,9 +279,9 @@ test.describe('secondary captions', () => {
     await settleMenuZoom(player)
     const secondaryMenu = player.locator('.ft-caption-secondary-menu')
     const options = secondaryMenu.locator('.ft-caption-secondary-options')
-    await expect(options.getByRole('button', { name: 'Off', exact: true })).toHaveAttribute('aria-selected', 'true')
+    await expect(options.getByRole('menuitemradio', { name: 'Off', exact: true })).toHaveAttribute('aria-checked', 'true')
     // The main track isn't offered a second time
-    await expect(options.getByRole('button')).toHaveText(['Off', 'German'])
+    await expect(options.getByRole('menuitemradio')).toHaveText(['Off', 'German'])
 
     // A short list keeps the height of the settings menu like the other submenus instead of stretching it
     const overflowMenu = player.locator('.shaka-overflow-menu')
@@ -294,8 +294,8 @@ test.describe('secondary captions', () => {
     // A short list is centered below the header like the other submenus
     const [optionsBounds, firstBounds, lastBounds] = await Promise.all([
       options.boundingBox(),
-      options.getByRole('button').first().boundingBox(),
-      options.getByRole('button').last().boundingBox(),
+      options.getByRole('menuitemradio').first().boundingBox(),
+      options.getByRole('menuitemradio').last().boundingBox(),
     ])
     const tilesCenterY = (firstBounds.y + lastBounds.y + lastBounds.height) / 2
     expect(Math.abs(tilesCenterY - (optionsBounds.y + optionsBounds.height / 2))).toBeLessThan(2)
@@ -318,7 +318,7 @@ test.describe('secondary captions', () => {
     await expect(overflowMenu.locator(':scope > .shaka-caption-button')).toBeHidden()
 
     await captionsMenu.getByRole('button', { name: 'Secondary Captions', exact: true }).click()
-    await options.getByRole('button', { name: 'German', exact: true }).click()
+    await options.getByRole('menuitemradio', { name: 'German', exact: true }).click()
     await expect(captionsMenu).toBeVisible()
     await expect(secondaryCaption).toHaveText('Original caption (de)')
     await expect(mainCaption).toHaveText('Original caption (en)')
@@ -346,8 +346,8 @@ test.describe('secondary captions', () => {
 
     const nextCaptionsMenu = await openCaptionsMenu(page)
     await nextCaptionsMenu.getByRole('button', { name: 'Secondary Captions', exact: true }).click()
-    await expect(options.getByRole('button', { name: 'German', exact: true })).toHaveAttribute('aria-selected', 'true')
-    await options.getByRole('button', { name: 'Off', exact: true }).click()
+    await expect(options.getByRole('menuitemradio', { name: 'German', exact: true })).toHaveAttribute('aria-checked', 'true')
+    await options.getByRole('menuitemradio', { name: 'Off', exact: true }).click()
     await expect(secondaryCaption).toHaveCount(0)
     await expect.poll(() => storedSetting(page, 'secondaryCaptionLocale')).toBe('')
   })
@@ -366,7 +366,7 @@ test.describe('secondary captions beside a translation', () => {
     await expect(secondaryButton).toHaveCount(0)
 
     await captionsMenu.getByRole('button', { name: 'Auto-translate' }).click()
-    await page.locator('.ft-caption-translation-options').getByRole('button', { name: 'German', exact: true }).click()
+    await page.locator('.ft-caption-translation-options').getByRole('menuitemradio', { name: 'German', exact: true }).click()
     await expect.poll(() => activeTextTrack(video)).toMatch(TRANSLATED_LABEL)
     await expect(captionsMenu).toBeVisible()
     await expect(secondaryButton).toBeVisible()

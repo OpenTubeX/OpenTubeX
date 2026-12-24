@@ -2,6 +2,7 @@ import shaka from 'shaka-player'
 
 import i18n from '../../../i18n/index'
 import { PlayerIcons } from '../../../../constants'
+import { setPressed } from '../../../helpers/player/toggleState'
 import { appendMenuSwitch } from './menuSwitch'
 
 export class AutoplayToggle extends shaka.ui.Element {
@@ -86,7 +87,7 @@ export class AutoplayToggle extends shaka.ui.Element {
 
     this.currentState_.textContent = this.localization.resolve(this.autoplayEnabled_ ? 'ON' : 'OFF')
 
-    this.button_.setAttribute('aria-pressed', String(this.autoplayEnabled_))
+    setPressed(this.button_, this.autoplayEnabled_)
     this.button_.ariaLabel = this.autoplayEnabled_ ? i18n.global.t('Video.Player.Autoplay is on') : i18n.global.t('Video.Player.Autoplay is off')
   }
 

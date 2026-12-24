@@ -366,7 +366,33 @@ function longestHold(positions) {
   return longest
 }
 
-async function assertRecordedEntry(remote, scale, trigger, diagnostics = {}) {
+/**
+ * Tells whether the video on the page held a frame at least as long as the
+ * recording because the host starved the emulator: the page presented no new
+ * frame for that time, and its decoder had run dry for most of it. The
+ * picture-in-picture window then shows what the page plays. A window that is
+ * stuck on an old picture holds it while the page presents new frames.
+ * @param {number} seconds the hold in the recording
+ * @param {{ recordStartedAt: number, triggerAtMs: number, videoGaps: any, cpu: any }} diagnostics
+ */
+function heldByStarvedHost(seconds, { recordStartedAt, triggerAtMs, videoGaps, cpu }) {
+  const steal = cpu.samples.filter(([at]) => at >= triggerAtMs).map(row => row[cpu.columns.indexOf('steal')])
+  if (steal.reduce((sum, value) => sum + value, 0) < steal.length * 20) return false
+  const buffering = []
+  let since = null
+  for (const { type, at } of videoGaps.mediaEvents) {
+    if (type === 'waiting') since ??= at
+    else if (type === 'playing' && since !== null) { buffering.push([since, at]); since = null }
+  }
+  if (since !== null) buffering.push([since, Infinity])
+  return videoGaps.stalls.some(({ at, gap }) => {
+    const buffered = buffering.reduce((sum, [from, to]) => sum + Math.max(0, Math.min(to, at + gap) - Math.max(from, at)), 0)
+    // The recording is sampled at 15 fps and the frames arrive unevenly.
+    return at + gap >= recordStartedAt + triggerAtMs && gap >= seconds * 1000 - 150 && buffered >= gap / 2
+  })
+}
+
+async function assertRecordedEntry(remote, scale, trigger, diagnostics) {
   const directory = await mkdtemp(join(tmpdir(), 'opentubex-pip-entry-'))
   const path = join(directory, 'entry.mp4')
   let recordingBytes
@@ -429,13 +455,21 @@ async function assertRecordedEntry(remote, scale, trigger, diagnostics = {}) {
       JSON.stringify({ pageFrame, duration: Number(duration.toFixed(3)), enteredAt, ...diagnostics }))
     assert.ok(inline.length > 15, `the recording shows the inline video's moving box: ${inline.length} frames`)
     assert.ok(entry.length > 15, `the recording shows the PiP video's moving box: ${entry.length} frames`)
+    // Entering must not interrupt playback, which would hold a frame however
+    // long the device takes to draw.
+    const interruptions = diagnostics.videoGaps.mediaEvents.filter(({ type, at }) =>
+      at >= diagnostics.recordStartedAt + diagnostics.triggerAtMs && ['pause', 'seeking', 'emptied', 'loadstart', 'ratechange'].includes(type))
+    assert.deepEqual(interruptions, [], 'native PiP entry must not pause, seek or reload the video')
     // Legacy Android's window animation and a busy software-rendered emulator
     // hold frames in inline playback too. Catch the reported half-second
     // static-frame stall: a hold during entry that inline playback on the same
     // device did not show.
     const inlineHold = longestHold(inline)
     const entryHold = longestHold(entry)
-    assert.ok(entryHold.seconds <= Math.max(0.35, inlineHold.seconds + 0.15),
+    const smooth = entryHold.seconds <= Math.max(0.35, inlineHold.seconds + 0.15)
+    const starved = !smooth && heldByStarvedHost(entryHold.seconds, diagnostics)
+    if (starved) console.log(`The host starved the emulator, whose video ran dry for ${entryHold.seconds.toFixed(3)}s during native PiP entry`)
+    assert.ok(smooth || starved,
       `native PiP froze a video frame for ${entryHold.seconds.toFixed(3)}s at ${entryHold.at.toFixed(3)}s ` +
       `(enteredAt=${enteredAt.toFixed(3)}s, offset=${(entryHold.at - enteredAt).toFixed(3)}s), ` +
       `while inline playback held one for at most ${inlineHold.seconds.toFixed(3)}s at ${inlineHold.at.toFixed(3)}s; ` +

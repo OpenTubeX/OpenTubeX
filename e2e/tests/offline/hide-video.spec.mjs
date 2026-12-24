@@ -32,9 +32,9 @@ test('hides the video without interrupting playback, and only in its own tab', a
 
   await player.hover()
   await openPlayerOptions(player)
-  await expect(menuToggle).toHaveAttribute('aria-pressed', 'false')
+  await expect(menuToggle).toHaveAttribute('aria-checked', 'false')
   await menuToggle.click()
-  await expect(menuToggle).toHaveAttribute('aria-pressed', 'true')
+  await expect(menuToggle).toHaveAttribute('aria-checked', 'true')
   await expect(video).toHaveCSS('visibility', 'hidden')
 
   // The same stream keeps playing, so the audio is not interrupted.

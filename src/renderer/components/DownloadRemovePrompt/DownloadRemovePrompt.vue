@@ -57,7 +57,7 @@ async function remove(option) {
   if (await ytDlp.ytDlpRemoveDownload(id, option === 'permanent')) {
     store.commit('removeYtDlpDownload', id)
   } else {
-    const refreshed = (await refreshDownloadRecords(ytDlp, store)).find(record => record.id === id)
+    const refreshed = (await refreshDownloadRecords(ytDlp, store, [id])).find(record => record.id === id)
     const filesRemain = ['available', 'partial'].includes(refreshed?.availability)
     showToast({ message: filesRemain ? t('Downloads.Remove File Failed') : t('Downloads.File Not Found'), icon: ['fas', 'circle-exclamation'] })
   }

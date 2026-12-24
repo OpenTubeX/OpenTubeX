@@ -193,9 +193,24 @@
   flex: none;
 }
 
+.searchFiltersButton.alwaysShown {
+  display: block;
+}
+
+.searchFiltersButton.filterChanged :deep(.iconButton) {
+  color: var(--primary-color);
+}
+
 .searchControlButton :deep(.iconButton) {
   inline-size: var(--phone-touch-target, 48px);
   block-size: var(--phone-touch-target, 48px);
+}
+
+/* As wide as the header that hides the search bar behind a button or its text */
+@container route (inline-size <= 680px) {
+  .searchFiltersButton {
+    display: block;
+  }
 }
 
 /* Beside the title on phones, rather than on a row of their own */

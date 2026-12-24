@@ -61,6 +61,11 @@ export class CaptionSelection extends shaka.ui.TextSelection {
     super(parent, controls)
     this.localFile_ = localFile
 
+    // Entries that open a submenu have no state of their own, so mark this one
+    // while captions show. Shaka reports every change on the controls.
+    this.eventManager.listen(controls, 'captionselectionupdated', () => this.updateActive_())
+    this.updateActive_()
+
     if (this.isSubMenu) {
       // Shaka rebuilds the language choices and tries to focus a hidden item
       // on every submenu transition. Track and locale events already keep the
@@ -286,6 +291,7 @@ export class CaptionSelection extends shaka.ui.TextSelection {
       for (const choice of choices) {
         const button = document.createElement('button')
         button.type = 'button'
+        button.role = 'menuitemradio'
         const label = document.createElement('span')
         label.textContent = choice.label
         button.appendChild(label)
@@ -324,7 +330,7 @@ export class CaptionSelection extends shaka.ui.TextSelection {
       const label = button.querySelector(':scope > span')
       const selected = isSelected(choice.value)
       label.classList.toggle('shaka-chosen-item', selected)
-      button.ariaSelected = selected ? 'true' : 'false'
+      button.ariaChecked = String(selected)
       button.querySelector(':scope > .shaka-ui-icon.shaka-chosen-item')?.remove()
       if (selected) {
         const checkmark = new shaka.ui.Icon(
@@ -459,6 +465,11 @@ export class CaptionSelection extends shaka.ui.TextSelection {
     if (!this.menu.classList.contains('shaka-hidden')) {
       clampOverlayScrollTop(this.choices_, this.choices_.querySelector(':scope > button:last-of-type'))
     }
+  }
+
+  /** @private */
+  updateActive_() {
+    this.button.classList.toggle('ft-active', (this.player.getTextTracks() ?? []).some(track => track.active))
   }
 
   /** @private */

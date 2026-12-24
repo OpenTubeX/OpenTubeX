@@ -1,3 +1,4 @@
+import { watch } from 'vue'
 import { isMostReplayed } from '../../../helpers/player/videoPopularity'
 import store from '../../../store/index'
 
@@ -20,6 +21,7 @@ export function useSeekBarPreview({
   t,
   container,
   video,
+  isActiveTab,
   isLive,
   videoLayoutReady,
   getPlayer,
@@ -76,7 +78,7 @@ export function useSeekBarPreview({
     // need to look it up again on every one of these very frequent events.
     const seekBarContainer = event.currentTarget
     // A drag shows the title for the seek bar's value instead.
-    if (!seekBarContainer || !getPlayer() || playbackState.seekBarMouseDown) return
+    if (!seekBarContainer || !getPlayer() || playbackState.seekBarPointerId !== null) return
 
     const rect = seekBarContainer.getBoundingClientRect()
     if (rect.width === 0) return
@@ -185,33 +187,45 @@ export function useSeekBarPreview({
     // Keys that move the bar send an input event. Others, such as a held seek
     // shortcut while the bar has the focus, keep adding up.
     if (event.type === 'keydown') return
-    // Leaving the bar without scrubbing it, such as when the D-pad moves on during a held seek, keeps that seek.
-    if (event.type === 'blur' && !playbackState.seekBarMouseDown && !playbackState.resumeAutoplayAfterSeek) return
     playbackState.accumulatedSeekSeconds = 0
     seeking.pendingSeek.value = null
     if (event.type === 'pointerdown') return
     if (!event.target.matches('.shaka-seek-bar') || event.target.disabled) return
     // Shaka's range control writes currentTime directly. A newer timeline
     // action must supersede a chapter seek queued before metadata was ready.
-    if (event.type === 'mousedown') playbackState.seekBarMouseDown = true
-    if (event.type === 'mousedown' || event.type === 'touchstart') {
+    seeking.rememberSeekPosition(Number(event.target.value), true)
+  }
+
+  /** @type {HTMLInputElement | null} */
+  let draggedSeekBar = null
+
+  /**
+   * Follows a drag of the seek bar. Shaka captures the pointer for the bar, so
+   * the bar gets every event of the drag, and Shaka has set its value by then.
+   * @param {PointerEvent | FocusEvent} event
+   */
+  function handleSeekBarDrag(event) {
+    const seekBar = event.currentTarget
+    if (event.type === 'pointerdown') {
+      // Shaka only starts dragging then too
+      if (seekBar.disabled || event.button !== 0 || playbackState.seekBarPointerId !== null || !getUi().getControls().isOpaque()) return
+      playbackState.seekBarPointerId = event.pointerId
+      draggedSeekBar = seekBar
       setSeekHistoryJump(null)
       // Shaka pauses while scrubbing, which cancels native autoplay before
       // the first frame. Remember that intent until the interaction ends.
       playbackState.resumeAutoplayAfterSeek = video.value.autoplay && !videoLayoutReady.value && !playbackState.initialAutoplayCanceled
+    } else if (event.type === 'blur' ? playbackState.seekBarPointerId === null : event.pointerId !== playbackState.seekBarPointerId) {
+      // Leaving the bar without scrubbing it, such as when the D-pad moves on during a held seek, keeps that seek.
+      return
     }
-    seeking.rememberSeekPosition(Number(event.target.value), true)
-    if (event.type === 'touchend' || event.type === 'touchcancel' || event.type === 'blur') {
-      playbackState.seekBarMouseDown = false
+    playbackState.accumulatedSeekSeconds = 0
+    seeking.pendingSeek.value = null
+    seeking.rememberSeekPosition(Number(seekBar.value), true)
+    if (event.type !== 'pointerdown' && event.type !== 'pointermove') {
+      playbackState.seekBarPointerId = null
       restoreSeekAutoplay()
     }
-  }
-
-  function handleSeekBarMouseChange(event) {
-    if (!playbackState.seekBarMouseDown) return
-    if (event.type === 'mouseup') playbackState.seekBarMouseDown = false
-    seeking.rememberSeekPosition(getUi().getControls().getDisplayTime(), true)
-    if (event.type === 'mouseup') restoreSeekAutoplay()
   }
 
   function restoreSeekAutoplay() {
@@ -223,11 +237,17 @@ export function useSeekBarPreview({
     }
   }
 
-  function handleSeekBarWindowBlur() {
-    if (!playbackState.seekBarMouseDown) return
-    // End Shaka's drag even when the mouse release happens outside the window.
+  function endSeekBarDrag() {
+    if (playbackState.seekBarPointerId === null) return
+    // End Shaka's drag even when the release happens outside the window or tab.
     container.value?.querySelector('.shaka-seek-bar')?.blur()
   }
+
+  // Shaka pauses during a drag. Resume before the mini player looks for a video
+  // that still plays, or leaving the tab pauses this one for good.
+  watch(isActiveTab, active => {
+    if (!active) endSeekBarDrag()
+  }, { flush: 'sync' })
 
   function setupChapterPreview() {
     if (!container.value) return
@@ -240,18 +260,17 @@ export function useSeekBarPreview({
       seekBarContainer.addEventListener(event, handleSeekBarInput, true)
     }
     const seekBar = seekBarContainer.querySelector('.shaka-seek-bar')
+    // Rebuilt controls ended the drag of their previous bar, see SeekPreviewBar.release().
+    if (playbackState.seekBarPointerId !== null && draggedSeekBar !== seekBar) {
+      playbackState.seekBarPointerId = null
+      restoreSeekAutoplay()
+    }
     if (seekBar) {
       // Run after Shaka updates its value; it stops propagation for these events.
-      for (const event of ['mousedown', 'touchstart', 'touchmove', 'touchend', 'touchcancel', 'blur']) {
-        seekBar.removeEventListener(event, handleSeekBarInput)
-        seekBar.addEventListener(event, handleSeekBarInput)
+      for (const event of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture', 'blur']) {
+        seekBar.removeEventListener(event, handleSeekBarDrag)
+        seekBar.addEventListener(event, handleSeekBarDrag)
       }
-      seekBar.removeEventListener('mouseup', handleSeekBarMouseChange)
-      seekBar.addEventListener('mouseup', handleSeekBarMouseChange)
-    }
-    for (const event of ['mousemove', 'mouseup']) {
-      document.removeEventListener(event, handleSeekBarMouseChange)
-      document.addEventListener(event, handleSeekBarMouseChange)
     }
     seekBarContainer.removeEventListener('mousemove', handleSeekBarMouseMove)
     seekBarContainer.addEventListener('mousemove', handleSeekBarMouseMove)
@@ -282,8 +301,7 @@ export function useSeekBarPreview({
     seekBarTooltipLabels,
     fitChapterPreview,
     updateSeekBarTooltip,
-    handleSeekBarMouseChange,
-    handleSeekBarWindowBlur,
+    endSeekBarDrag,
     setupChapterPreview,
     setupSeekBarTooltip,
     releaseChapterPreview,

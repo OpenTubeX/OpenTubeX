@@ -6,6 +6,7 @@ import { ROTATION_LABELS } from '../player-components/VideoRotationSelection'
 import { isRendered as isElementRendered } from '../../../helpers/rendered'
 import { turnVideoRotation } from '../../../helpers/player/videoRotation'
 import { matchesKeyboardShortcut } from '../../../helpers/keyboardShortcuts'
+import { isMenuTarget, moveMenuFocus } from '../../../helpers/player/menuFocus'
 import { AB_REPEAT_VALUE_CHANGE_ICON } from './useAbRepeat'
 import { playMedia } from './playMedia'
 
@@ -288,6 +289,17 @@ export function useKeyboardShortcuts({
     }
   }
 
+  /**
+   * Shaka moves the focus through its menus with the arrow keys as a list. Move
+   * it by position instead, since tiles and options can share a row.
+   * @param {KeyboardEvent} event
+   * @returns {boolean} whether Shaka must leave the key alone
+   */
+  function handleMenuKey(event) {
+    // The D-pad moves by position everywhere, see gamepadNavigation.js
+    return store.getters.getTelevision || moveMenuFocus(event)
+  }
+
   /** @param {EventTarget | null} target */
   function isVideoOrSeekBar(target) {
     return target === container.value || (target instanceof Element && target.matches('.shaka-seek-bar') && container.value?.contains(target))
@@ -393,6 +405,10 @@ export function useKeyboardShortcuts({
     if (!getUi() || !getPlayer()) {
       return
     }
+    // An open menu moved its focus with the key
+    if (event.defaultPrevented && isMenuTarget(event.target)) {
+      return
+    }
     // Playing, pausing or seeking from the video puts the controls that Back showed away again.
     if (tvOverlayRequested.value && event.target === container.value && !['Escape', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
       tvOverlayRequested.value = false
@@ -415,7 +431,9 @@ export function useKeyboardShortcuts({
     // Notice buttons, such as Retry now or Play now, and the note markers on the
     // seek bar activate like other buttons
     if ((isSpaceKey(event) || event.key === 'Enter') && event.target instanceof Element &&
-      event.target.closest('.streamRecoveryNotice button, .skippedSegment button, .timestampNoteMarker')) {
+      (event.target.closest('.streamRecoveryNotice button, .skippedSegment button, .timestampNoteMarker') ||
+        // So do menu entries
+        (event.target.closest('button') && isMenuTarget(event.target)))) {
       return
     }
 
@@ -870,6 +888,7 @@ export function useKeyboardShortcuts({
     handleTemporaryPlaybackRateFocusLoss,
     handleTemporaryPlaybackRateVisibilityChange,
     handleGamepadAction,
+    handleMenuKey,
     trackNavigationKeysOwner,
     keyboardShortcutHandler,
   }

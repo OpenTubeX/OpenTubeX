@@ -285,6 +285,7 @@ import { useTextTranslation } from '../../composables/useTextTranslation'
 
 import store from '../../store/index'
 import { isRendered } from '../../helpers/rendered'
+import { fitSearchSettings, getSearchRouteQuery } from '../../../searchSettings.js'
 
 const props = defineProps({
   /** HTML, e.g. parsed text runs from the local API. Plain text has to be escaped. */
@@ -299,6 +300,11 @@ const props = defineProps({
   tags: {
     type: Array,
     default: () => [],
+  },
+  /** The platform that the tags search, or null for the one the tab searches */
+  tagPlatform: {
+    type: String,
+    default: 'youtube'
   },
   license: {
     type: String,
@@ -457,7 +463,11 @@ const { tabId: injectedTabId, isTabPresented } = useTabContext()
 const tabId = injectedTabId ?? 'web'
 
 const hideSearchBar = computed(() => store.getters.getHideSearchBar)
-const searchSettings = computed(() => store.getters.getSearchSettings(tabId))
+// Tags search the platform of the video, whichever the tab searches
+const searchSettings = computed(() => {
+  const settings = store.getters.getSearchSettings(tabId)
+  return getSearchRouteQuery(fitSearchSettings(settings, props.tagPlatform ?? settings.platform))
+})
 
 let hasMeasured = false
 

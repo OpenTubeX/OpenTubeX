@@ -90,6 +90,8 @@ Search Bar:
   Videos Added to Queue: '{count} videoposnetek dodan v čakalno vrsto | {count} videoposnetka dodana v čakalno vrsto | {count} videoposnetki dodani v čakalno vrsto | {count} videoposnetkov dodanih v čakalno vrsto'
   Videos Failed to Load: '{count} videoposnetka ni bilo mogoče naložiti, zato je bil izpuščen | {count} videoposnetkov ni bilo mogoče naložiti, zato sta bila izpuščena | {count} videoposnetkov ni bilo mogoče naložiti, zato so bili izpuščeni | {count} videoposnetkov ni bilo mogoče naložiti, zato so bili izpuščeni'
   Opened Videos in Background Tabs: '{count} videoposnetek odprt v zavihku v ozadju | {count} videoposnetka odprta v zavihkih v ozadju | {count} videoposnetki odprti v zavihkih v ozadju | {count} videoposnetkov odprtih v zavihkih v ozadju'
+  Search Platform: Išči na {platform}/pojdi na URL naslov
+  Search All Platforms: Išči na vseh platformah/pojdi na URL naslov
 Search character limit: Iskalna poizvedba presega omejitev {searchCharacterLimit} znakov
 Search Listing:
   Label:
@@ -113,6 +115,10 @@ Search Filters:
   Features:
     360 Video: 360-stopinjski videoposnetek
   Clear Filters: Ponastavi filtre
+  Included Platforms: Vključene platforme
+  Still Searching: "Iskanje še poteka: {platforms}"
+  Prioritize:
+    Newest: Najnovejše
 Stats:
   Left of daily limit: "Še {duration} od vaše dnevne omejitve {limit}"
   Daily limit reached: "Dnevna omejitev {limit} je dosežena"

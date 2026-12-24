@@ -330,6 +330,8 @@ test('uses panoramic HLS for a YouTube mesh video', async ({ app, page }) => {
     window.__vrPaused = true
     window.__vrPlayCalls = 0
     window.__vrPauseCalls = 0
+    // Shaka ignores clicks on a video that hasn't loaded, which the mocked manifest never does.
+    Object.defineProperty(element, 'duration', { configurable: true, get: () => 30 })
     Object.defineProperty(element, 'paused', { configurable: true, get: () => window.__vrPaused })
     element.play = () => {
       window.__vrPlayCalls++

@@ -213,7 +213,7 @@ export function useCommandPalette({
       import('../helpers/downloadPlayback')
     ])
     return playDownloadedFile(id, file, {
-      refreshDownloads: () => refreshDownloadRecords(ytDlp, store),
+      refreshDownloads: ids => refreshDownloadRecords(ytDlp, store, ids),
       playNative: (id, path) => ytDlp.ytDlpPlayDownload(id, path),
       navigate: navigateFromCommandPalette,
       fileNotFound: () => showToast({ message: t('Downloads.File Not Found'), icon: ['fas', 'circle-exclamation'] }),

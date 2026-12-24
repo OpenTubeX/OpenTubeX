@@ -153,7 +153,7 @@ test.describe('watch page', () => {
     await moreOptions.click()
     await expect(overflowMenu.locator(':scope > button').first())
       .toHaveAccessibleName('Video information')
-    await overflowMenu.getByRole('button', { name: 'Video information' }).click()
+    await overflowMenu.getByRole('menuitem', { name: 'Video information' }).click()
     await expect(auxPanel).toHaveClass(/shortsAuxPanelOpen/)
 
     await auxPanel.getByRole('button', { name: /Save channel setting/i }).click()
@@ -265,7 +265,7 @@ test.describe('watch page', () => {
     await setPlayerFullscreen(page, true)
     await player.locator('.shortsFullscreenVideoSpace').hover({ force: true })
     await moreOptions.click()
-    await overflowMenu.getByRole('button', { name: 'Video information' }).click()
+    await overflowMenu.getByRole('menuitem', { name: 'Video information' }).click()
     await expect(player.locator('.fullscreenMetadataOverlay.open')).toBeVisible()
 
     // Cover reopening the menu after playback controls have auto-hidden.
@@ -391,7 +391,7 @@ test.describe('fullscreen captions', () => {
 
     const player = page.locator('.ftVideoPlayer')
     await player.evaluate(element => {
-      for (const className of ['shaka-text-container', 'shaka-speech-to-text-container']) {
+      for (const className of ['shaka-text-container', 'shaka-vr-text-mirror']) {
         if (element.querySelector(`.${className}`)) continue
 
         const captions = document.createElement('div')
@@ -401,7 +401,7 @@ test.describe('fullscreen captions', () => {
     })
 
     const captionContainers = player.locator(
-      '.shaka-text-container, .shaka-speech-to-text-container'
+      '.shaka-text-container, .shaka-vr-text-mirror'
     )
     await expect(captionContainers).toHaveCount(2)
     const getFontSizes = () => captionContainers.evaluateAll(elements => {

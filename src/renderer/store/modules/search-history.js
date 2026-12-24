@@ -38,13 +38,14 @@ const getters = {
     return state.searchHistoryEntries
   },
 
-  getLatestMatchingSearchHistoryEntries: (state) => (query) => {
+  // `accepts` leaves entries out before they count towards the limit
+  getLatestMatchingSearchHistoryEntries: (state) => (query, accepts = () => true) => {
     const matches = []
     const lowerCaseQuery = query.toLowerCase()
 
     // Changes replace the array, so scan the raw entries.
     for (const entry of toRaw(state.searchHistoryEntries)) {
-      if (searchHistoryEntryMatches(entry, query, lowerCaseQuery)) {
+      if (searchHistoryEntryMatches(entry, query, lowerCaseQuery) && accepts(entry)) {
         matches.push(entry)
 
         if (matches.length === MIXED_SEARCH_HISTORY_ENTRIES_DISPLAY_LIMIT) {

@@ -99,8 +99,9 @@ test('keeps a download whose files could not all be moved to the trash', async (
 
   assert.equal(existsSync(trashableFile), false)
   assert.equal(existsSync(lockedFile), true)
-  const record = (await downloads.handleYtDlpListDownloads(event)).find(record => record.id === 403)
-  assert.equal(record?.availability, 'partial')
+  // Listing by ID checks only that download, and skips the ones that are gone
+  const listed = await downloads.handleYtDlpListDownloads(event, [403, 999999])
+  assert.deepEqual(listed.map(record => [record.id, record.availability]), [[403, 'partial']])
   assert.deepEqual(broadcasts, [])
 })
 

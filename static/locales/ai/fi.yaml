@@ -3544,6 +3544,8 @@ Search Bar:
   Videos Added to Queue: '{count} video lisättiin jonoon | {count} videota lisättiin jonoon'
   Videos Failed to Load: '{count} videota ei voitu ladata, joten se jätettiin pois | {count} videota ei voitu ladata, joten ne jätettiin pois'
   Opened Videos in Background Tabs: '{count} video avattiin taustavälilehdessä | {count} videota avattiin taustavälilehdissä'
+  Search Platform: Hae alustalta {platform} / Mene osoitteeseen
+  Search All Platforms: Hae kaikilta alustoilta / Mene osoitteeseen
 Theme Discovery:
   Discover Themes: "Löydä teemoja"
   Refresh: "Päivitä"
@@ -3638,6 +3640,10 @@ Search Filters:
   Including results for: "Sisältää tuloksia haulle {query}"
   Search only for: "Hae vain {query}"
   Did you mean: "Tarkoititko {query}?"
+  Included Platforms: Mukana olevat alustat
+  Still Searching: "Haetaan yhä: {platforms}"
+  Prioritize:
+    Newest: Uusimmat
 
 Storage Startup Error:
   Title: "Sovelluksen tietoja ei voitu ladata"

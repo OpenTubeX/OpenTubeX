@@ -3499,6 +3499,8 @@ Search Bar:
   Videos Added to Queue: '{count} видео добавлено в очередь | {count} видео добавлены в очередь | {count} видео добавлено в очередь'
   Videos Failed to Load: 'Не удалось загрузить {count} видео, оно пропущено | Не удалось загрузить {count} видео, они пропущены | Не удалось загрузить {count} видео, они пропущены'
   Opened Videos in Background Tabs: '{count} видео открыто в фоновой вкладке | {count} видео открыты в фоновых вкладках | {count} видео открыто в фоновых вкладках'
+  Search Platform: Поиск в {platform} / Перейти по адресу
+  Search All Platforms: Поиск на всех платформах / Перейти по адресу
 Theme Discovery:
   Discover Themes: "Найти темы"
   Refresh: "Обновить"
@@ -3598,6 +3600,10 @@ Search Filters:
   Including results for: "Включая результаты по запросу {query}"
   Search only for: "Искать только {query}"
   Did you mean: "Возможно, вы имели в виду {query}?"
+  Included Platforms: Включённые платформы
+  Still Searching: "Поиск ещё идёт: {platforms}"
+  Prioritize:
+    Newest: Сначала новые
 
 Storage Startup Error:
   Title: "Не удалось загрузить данные приложения"

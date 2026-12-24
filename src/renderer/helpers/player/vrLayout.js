@@ -9,10 +9,11 @@ import { readWebmVideoLayout } from './webmProjection.js'
  */
 
 /**
- * How a VR video's frames hold the view: the part of each frame that the left
- * eye fills, as `[x, y, width, height]` from the top left, and the mesh that
- * maps it onto the sphere, if the stream has one. `key` identifies the layout.
- * @typedef {{ eye: number[], mesh: VrMesh | null, key: string }} VrLayout
+ * How a VR video's frames hold the views: the parts of each frame that the
+ * left and the right eye fill, as `[x, y, width, height]` from the top left,
+ * and the mesh that maps them onto the sphere, if the stream has one. `key`
+ * identifies the layout.
+ * @typedef {{ eyes: [number[], number[]], mesh: VrMesh | null, key: string }} VrLayout
  */
 
 // MP4 `st3d` stereo modes, in the order of the specification
@@ -52,11 +53,26 @@ export function readVrLayout(data) {
 
   const eye = metadata.eye ?? [0, 0, 1, 1]
   const mesh = metadata.mesh
-  return (async () => ({
-    eye,
-    mesh: mesh && decodeMeshes(await inflate(mesh)),
-    key: `${eye.join()}:${mesh ? [...mesh.subarray(0, 12)].join() : ''}`
-  }))()
+  return (async () => {
+    const meshes = mesh && await inflate(mesh)
+    // Shaka draws both eyes with one mesh, so the right eye shows the left
+    // view when it has a mesh of its own.
+    const sharesMesh = meshes === null || [...findBoxes(meshes, 0, meshes.length, 'mesh')].length < 2
+    return {
+      eyes: [eye, sharesMesh ? getOtherEye(eye) : eye],
+      mesh: meshes && decodeMeshes(meshes),
+      key: `${eye.join()}:${mesh ? [...mesh.subarray(0, 12)].join() : ''}`
+    }
+  })()
+}
+
+/**
+ * The part of the frame beside or below the one of an eye, or the same part
+ * when the eye fills the frame.
+ * @param {number[]} eye
+ */
+function getOtherEye([x, y, width, height]) {
+  return [1 - width - x, 1 - height - y, width, height]
 }
 
 /**

@@ -3631,6 +3631,10 @@ Search Filters:
   Including results for: "En ur lakaat disoc'hoù evit {query}"
   Search only for: "Klask {query} hepken"
   Did you mean: "Ha soñjal a raes e {query}?"
+  Included Platforms: Savennoù enkorfet
+  Still Searching: "O klask c'hoazh: {platforms}"
+  Prioritize:
+    Newest: Nevesañ
 
 Storage Startup Error:
   Title: "N'eus ket bet gallet kargañ roadennoù an arload"
@@ -3651,6 +3655,8 @@ Search Bar:
   Videos Added to Queue: '{count} video ouzhpennet d''al lost | {count} video ouzhpennet d''al lost | {count} video ouzhpennet d''al lost | {count} a videoioù ouzhpennet d''al lost | {count} video ouzhpennet d''al lost'
   Videos Failed to Load: 'N''haller ket kargañ {count} video, lezet eo bet a-gostez | N''haller ket kargañ {count} video, lezet int bet a-gostez | N''haller ket kargañ {count} video, lezet int bet a-gostez | N''haller ket kargañ {count} a videoioù, lezet int bet a-gostez | N''haller ket kargañ {count} video, lezet int bet a-gostez'
   Opened Videos in Background Tabs: '{count} video digoret en un ivinell drekleur | {count} video digoret en ivinelloù drekleur | {count} video digoret en ivinelloù drekleur | {count} a videoioù digoret en ivinelloù drekleur | {count} video digoret en ivinelloù drekleur'
+  Search Platform: Klask war {platform} / Mont betek un URL
+  Search All Platforms: Klask war an holl savennoù / Mont betek un URL
 
 Native Permissions:
   Local Network Denied: "Nac’het eo bet an aotre evit an trevnadoù tost."

@@ -180,7 +180,7 @@ patchedDependencies:
   '@capawesome/capacitor-screen-orientation@8.0.4': 553715b02413090d0d1cbc8d8039e31bb714f0400012f82362e21353299af217
   '@material/material-color-utilities@0.4.0': b1ce5dea9a31733ac3ddd4b236a80185e050df5f98e48bb7fd93f8ccf3f58378
   '@vue/runtime-dom@3.5.47': c11499c5818b597097473fcaf1e7e2caa13fcca21f9a4a10cbc0b1158c70ea8a
-  shaka-player@5.3.8: 074bf82d9b738f01ab53e06fb5fb4ddb43c8b7dddc9659d6984b7fa3d81b1e4f
+  shaka-player@5.4.0: 1fafea3bcfce980466712d0f22e5c85f9d458eeff7a3981755b374d86fd87746
   vue-sonner@2.0.9: e778efa69ee00b0c8683a067150b163d9f7b135c2c8d68f9124c6d0fe033a14d
   youtubei.js@18.3.0: a9fe40e42a52bffaa3e3b835cf47769ab183a32ecb37f15c930588ccca3a05b8
 
@@ -354,8 +354,8 @@ importers:
         specifier: ^2.0.0
         version: 2.0.0
       shaka-player:
-        specifier: ^5.3.8
-        version: 5.3.8(patch_hash=074bf82d9b738f01ab53e06fb5fb4ddb43c8b7dddc9659d6984b7fa3d81b1e4f)
+        specifier: ^5.4.0
+        version: 5.4.0(patch_hash=1fafea3bcfce980466712d0f22e5c85f9d458eeff7a3981755b374d86fd87746)
       string-argv:
         specifier: ^0.4.0
         version: 0.4.0
@@ -4110,8 +4110,8 @@ packages:
     resolution: {integrity: sha512-pgRc4hJ4/sNjWCSS9AmnS40x3bNMDTknHgL5UaMBTMyJnU90EgWh1Rz+MC9eFu4BuN/UwZjKQuY/1v3rM7HMfg==}
     engines: {node: '>= 0.4'}
 
-  shaka-player@5.3.8:
-    resolution: {integrity: sha512-P+6ypXX+xNJYLEB4JdZuivqnqwxkTqZ4y+LM5UoUr9Yam1t/P9OC0/aMA0o3xWwNFLXbu6Y0NkDbbs/+Tb3I2w==}
+  shaka-player@5.4.0:
+    resolution: {integrity: sha512-Tgf52Nh+ui9rdRC47Noqeb/ii2bUYQl3WoqgqvJgpEnBkaUftScqAY37JYOGu8uXdGXGqaamCnpE9/opR+jdnA==}
     engines: {node: '>=18'}
 
   shebang-command@2.0.0:
@@ -8608,7 +8608,7 @@ snapshots:
       gopd: 1.2.0
       has-property-descriptors: 1.0.2
 
-  shaka-player@5.3.8(patch_hash=074bf82d9b738f01ab53e06fb5fb4ddb43c8b7dddc9659d6984b7fa3d81b1e4f): {}
+  shaka-player@5.4.0(patch_hash=1fafea3bcfce980466712d0f22e5c85f9d458eeff7a3981755b374d86fd87746): {}
 
   shebang-command@2.0.0:
     dependencies:

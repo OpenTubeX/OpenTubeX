@@ -99,6 +99,8 @@ export class SeekHistoryMenu extends shaka.ui.SettingsMenu {
       const { position, leftAt } = entries[entryIndex]
       const button = document.createElement('button')
       button.classList.add('seek-history-entry')
+      button.role = 'menuitemradio'
+      button.ariaChecked = String(entryIndex === index)
       button.dataset.position = String(position)
 
       const label = document.createElement('span')
@@ -112,7 +114,6 @@ export class SeekHistoryMenu extends shaka.ui.SettingsMenu {
 
       if (entryIndex === index) {
         label.classList.add('shaka-chosen-item')
-        button.ariaSelected = 'true'
         button.appendChild(this.checkmarkIcon_)
       }
 

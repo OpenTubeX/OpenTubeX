@@ -31,6 +31,7 @@ function controls({ props = {}, overflow = false, controlBarButtons = DEFAULT_CO
     isDoubleClickForFullscreenEnabled: () => true,
     hasTouchScreen: () => false,
     TrackLabelFormat: {},
+    CAPTION_FONT_FAMILIES: {},
     CAPTION_FONT_SCALE_FACTORS: [],
     volumeBoostPossible: false,
     removeFromArrayIfExists(array, item) {
