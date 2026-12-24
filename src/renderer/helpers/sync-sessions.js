@@ -374,6 +374,25 @@ function putSharedSession(sessions, session) {
 }
 
 /**
+ * A desktop that could not save a moved tab has it in both windows. The one
+ * that it moved to is newer.
+ * @param {object[]} sessions
+ */
+function withUniqueTabs(sessions) {
+  const owners = new Map()
+  for (const session of sessions) {
+    for (const { id } of session.tabs ?? []) {
+      if (!owners.has(id) || (session.updatedAt ?? 0) > (owners.get(id).updatedAt ?? 0)) owners.set(id, session)
+    }
+  }
+  const isOwned = session => tab => tab.id === undefined || owners.get(tab.id) === session
+  if (sessions.every(session => session.tabs?.every(isOwned(session)) !== false)) return sessions
+  return sessions
+    .map(session => ({ ...session, tabs: session.tabs.filter(isOwned(session)) }))
+    .filter(session => session.tabs.length > 0)
+}
+
+/**
  * @param {object[]} sessions
  * @param {object[]} base the shared set
  * @returns {object[]} the whole set that a device with these sessions shows
@@ -508,7 +527,7 @@ export function mergeSyncSessions({
   let shared = remote.shared
   let sessionsToApply = clone(deviceSessions)
   if (mode === 'shared') {
-    const localSet = [...local, ...normalizeSessions(unopenedSessions)]
+    const localSet = withUniqueTabs([...local, ...normalizeSessions(unopenedSessions)])
     // The set another device shared replaces this device's tabs, also newer ones
     const previousShared = previous?.mode === 'shared' ? previous.shared : null
     shared = localModeChanged && previous?.mode !== 'shared'

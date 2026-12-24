@@ -2978,7 +2978,7 @@ export class TabManager {
 
   /**
    * Return the portable session state used by encrypted sync.
-   * @returns {{ sessionId: string, updatedAt: number, activeTabId: string | null, groups: object[], tabs: Array<{ id: string, url: string }> }}
+   * @returns {{ sessionId: string, updatedAt: number, activeTabId: string | null, groups: object[], tabs: Array<{ id: string, url: string, title: string, history?: object[], historyIndex?: number }> }}
    */
   getSyncSession() {
     this._resolveSessionTimestamp()

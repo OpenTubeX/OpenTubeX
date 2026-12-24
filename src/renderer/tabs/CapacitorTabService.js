@@ -333,7 +333,9 @@ export class CapacitorTabService {
       return false
     }
 
-    this.sessionUpdatedAt = Number.isFinite(synced.updatedAt) ? synced.updatedAt : Date.now()
+    // Tabs changed here are newer than the synced session
+    const keepsChanges = previous.tabs.some(tab => !tab.isIncognito && isChangedSince(tab))
+    this.sessionUpdatedAt = Number.isFinite(synced.updatedAt) && !keepsChanges ? synced.updatedAt : Date.now()
     this.persist()
     return true
   }

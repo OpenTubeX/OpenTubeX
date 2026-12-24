@@ -892,22 +892,27 @@ test('tabs opened since a sync read the open ones stay open, active and saved', 
 })
 
 test('a page opened in a tab since a sync read it stays, and other pages follow the sync', async t => {
-  const { apply, managers: [first, second], tab } = await createSyncingWindows(t, { first: ['a', 'b', 'closed', 'moved'], second: ['c'] })
-  const readTabs = [tab('a'), { ...tab('b'), url: 'app://bundle/index.html#/notes' }, tab('closed'), tab('moved'), tab('c')]
+  const { apply, managers: [first, second, third], tab } = await createSyncingWindows(t, {
+    first: ['a', 'b', 'closed', 'moved'], second: ['c'], third: ['d']
+  })
+  const readTabs = [tab('a'), { ...tab('b'), url: 'app://bundle/index.html#/notes' }, tab('closed'), tab('moved'), tab('c'), tab('d')]
   first.tabs.get('b').url = 'app://bundle/index.html#/notes'
   first.updateTabRoute('closed', { path: '/playlists' })
   first.updateTabRoute('moved', { path: '/playlists' })
   first.activateTab('a')
   first.updateTabRoute('a', { path: '/stats' })
-  assert.equal(await apply({ first: ['b', 'a'], second: ['c', 'moved'] }, readTabs), true)
+  assert.equal(await apply({ first: ['b', 'a'], second: ['c', 'moved'], third: ['d'] }, readTabs), true)
   assert.deepEqual(Array.from(first.tabs.values(), ({ id, url }) => [id, url]), [
     ['b', 'app://bundle/index.html#/history'], ['a', 'app://bundle/index.html#/stats'],
     // Closed on another device, but in use here
     ['closed', 'app://bundle/index.html#/playlists']
   ])
   assert.equal(first.activeTabId, 'a')
-  assert.deepEqual([...second.tabs.keys()], ['c', 'moved'])
-  assert.deepEqual([first, second].map(manager => manager.getSyncSession().updatedAt === 5), [false, true])
+  // Moved on another device, with the page opened here
+  assert.deepEqual(Array.from(second.tabs.values(), ({ id, url }) => [id, url]), [
+    ['c', 'app://bundle/index.html#/history'], ['moved', 'app://bundle/index.html#/playlists']
+  ])
+  assert.deepEqual([first, second, third].map(manager => manager.getSyncSession().updatedAt === 5), [false, false, true])
 })
 
 test('a sync that waited for a tab move does nothing once tabs are off', async t => {
@@ -957,11 +962,25 @@ test('a tab that the user moves during a sync moves after it', async t => {
   assert.deepEqual(openTabs(), [['first', ['a', 'b']], ['second', ['c']]])
 })
 
-test('a tab whose new window could not be saved stays where it was', async t => {
-  const { apply, openTabs } = await createSyncingWindows(t, { first: ['a'], second: ['b', 'kept'] })
-  t.mock.method(tabSession, 'replaceAll', () => Promise.reject(new Error('Disk full')))
-  assert.equal(await apply({ first: ['a'], new: ['b'] }), false)
-  assert.deepEqual(openTabs(), [['first', ['a']], ['second', ['b', 'kept']]])
+test('windows keep their tabs until those are saved in the windows they moved to', async t => {
+  const { apply, openTabs } = await createSyncingWindows(t, { first: ['a'], second: ['b', 'kept'], third: ['c'] })
+  const replaceAll = t.mock.method(tabSession, 'replaceAll', () => Promise.reject(new Error('Disk full')))
+  assert.equal(await apply({ second: ['b', 'kept'], third: ['c', 'a'] }), false)
+  assert.deepEqual(openTabs(), [['first', ['a']], ['second', ['b', 'kept']], ['third', ['c', 'a']]])
+  replaceAll.mock.restore()
+  assert.equal(await apply({ second: ['b', 'kept'], third: ['c', 'a'] }), true)
+  assert.deepEqual(openTabs(), [['second', ['b', 'kept']], ['third', ['c', 'a']]])
+})
+
+test('a sync that waited for a tab move does nothing once its window is closed', async t => {
+  const { apply, managers: [first, second, third], openTabs } = await createSyncingWindows(t, { first: ['a'], second: ['b', 'c'], third: ['d'] })
+  const moving = TabManager.moveTabToWindow('b', 3, second)
+  const applying = apply({ new: ['e'] })
+  first.browserWindow.destroy()
+  third.markTabMounted('b', third.tabs.get('b').mountRevision)
+  await moving
+  assert.equal(await applying, false)
+  assert.deepEqual(openTabs(), [['second', ['c']], ['third', ['d', 'b']]])
 })
 
 for (const initialization of ['creation', 'restore', 'sync replacement']) {

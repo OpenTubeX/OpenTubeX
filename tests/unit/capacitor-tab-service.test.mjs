@@ -310,8 +310,9 @@ test('tabs opened, and pages opened in a tab, since a sync read them stay', asyn
   const readTabs = service.getSyncSessions()[0].tabs
   const openedId = await service.createTab('/history', 'Opened')
   const apply = (route, tabs) => service.applySyncSessions([{
-    sessionId: 'window', activeTabId: 'tab-a', tabs: [{ id: 'tab-a', url: `app://bundle/index.html#${route}`, title: route }]
+    sessionId: 'window', updatedAt: 5, activeTabId: 'tab-a', tabs: [{ id: 'tab-a', url: `app://bundle/index.html#${route}`, title: route }]
   }], tabs)
+  const isNewer = () => service.getSyncSessions()[0].updatedAt > 5
   assert.equal(await apply('/home', readTabs), true)
   assert.deepEqual(store.getters.getTabs.map(tab => tab.id), ['tab-a', openedId])
   assert.equal(store.getters.getActiveTabId, openedId)
@@ -319,6 +320,8 @@ test('tabs opened, and pages opened in a tab, since a sync read them stay', asyn
   const page = () => store.getters.getTabById('tab-a').route.fullPath
   assert.equal(await apply('/stats', readTabs.map(tab => ({ ...tab, url: 'app://bundle/index.html#/notes' }))), true)
   assert.equal(page(), '/home')
+  // Newer than the synced session, so an older change of another device doesn't replace it
+  assert.equal(isNewer(), true)
   assert.equal(await apply('/stats', readTabs), true)
   assert.equal(page(), '/stats')
 })
