@@ -18,7 +18,7 @@ const POLYFILLED_FUNCTION = /^(?:rgba?|oklch)$/i
 const POPOVER_OPEN = /(?<!\\):popover-open\b/
 const LINEAR_EASING = /(?<![\w-])linear\(/i
 // Combined with other conditions, it could be false without linear(), too.
-const NO_LINEAR_EASING_QUERY = /^not\s*\(\s*(?:transition|animation)-timing-function\s*:\s*linear\([^()]*\)\s*\)$/i
+const NO_LINEAR_EASING_QUERY = /^not\s+\(\s*(?:transition|animation)-timing-function\s*:\s*linear\([^()]*\)\s*\)$/i
 // The queries of CSS if(), as Sass has a function of the same name.
 const CSS_IF = /(?<![\w-])if\(\s*(?:not\s+)?\(*(?:style|media|supports)\(/i
 const NEEDS_PRECEDING_FALLBACK = new RegExp(`(?<![\\w-])subgrid(?![\\w-])|\\d(?:\\.\\d+)?r?cap(?![\\w-])|${LINEAR_EASING.source}|${CSS_IF.source}`, 'i')
