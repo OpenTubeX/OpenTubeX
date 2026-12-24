@@ -2662,6 +2662,9 @@ onMounted(async () => {
   player.addEventListener('loaded', audioGains.updateActiveAudioId)
   player.addEventListener('variantchanged', audioGains.updateActiveAudioId)
   player.addEventListener('adaptation', audioGains.updateActiveAudioId)
+  // The other quality can have another frame rate.
+  player.addEventListener('variantchanged', idleRefreshRate.syncIdleRefreshRate)
+  player.addEventListener('adaptation', idleRefreshRate.syncIdleRefreshRate)
   player.addEventListener('loaded', () => releasePlaybackStartup())
   player.addEventListener('variantchanged', qualitySelection.emitChosenQuality)
   player.addEventListener('loaded', audioTracks.handleAudioTrackChanged)
