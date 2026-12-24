@@ -107,8 +107,8 @@ const availableSources = computed(() => getSearchSources(store.getters, t))
 const includedIds = computed(() => availableSources.value.map(({ id }) => id).filter(id => !store.getters.getSearchExcludedSources.includes(id)))
 /** The sources the search on screen started with */
 const searchedIds = shallowRef([])
-// Without those turned off since, such as podcasts together with the RSS feeds
-const sources = computed(() => availableSources.value.filter(({ id }) => searchedIds.value.includes(id)))
+// Without those left out or turned off since, such as podcasts together with the RSS feeds
+const sources = computed(() => availableSources.value.filter(({ id }) => searchedIds.value.includes(id) && includedIds.value.includes(id)))
 
 /** @type {import('vue').ShallowRef<import('../../../platforms/mergedSearch').MergedSearchState>} */
 const state = shallowRef({ results: [], loading: true, pending: [], errors: new Map(), hasMore: false, progress: 0 })
@@ -129,7 +129,7 @@ function startSearch() {
   search = createMergedSearch({
     sources: createSearchSources(searchedIds.value, props.query, props.type).map(({ id, search }) => ({
       id,
-      // Sources turned off since get no more requests, also when a failed one is tried again
+      // Those get no more requests, also when a failed one is tried again
       search: async (continuation, signal) => sources.value.some(source => source.id === id)
         ? await search(continuation, signal)
         : { results: [], continuation: null }
