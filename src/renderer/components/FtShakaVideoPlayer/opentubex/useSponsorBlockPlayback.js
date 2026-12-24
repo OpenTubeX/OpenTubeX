@@ -386,7 +386,6 @@ export function useSponsorBlockPlayback({
     }
 
     emit('sponsorblock-info-change', detail)
-    events.dispatchEvent(new CustomEvent('sponsorBlockInfoStateChanged', { detail }))
   }
 
   function toggleSponsorBlockInfo() {
