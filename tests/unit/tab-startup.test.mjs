@@ -824,7 +824,7 @@ test('applied sessions open the pages of the mobile apps, keep other windows, an
 
 // Windows with these tabs, of which the first syncs
 async function createSyncingWindows(t, windows) {
-  const open = (manager, ...ids) => ids.forEach(id => manager.createTab({ id, route: '/history' }))
+  const open = (manager, ...ids) => ids.forEach(id => manager.createTab({ id, route: '/history', title: id }))
   const managers = Object.entries(windows).map(([sessionId, ids], index) => {
     const manager = createManager(t, sessionId, index + 1)
     open(manager, ...ids)
@@ -873,17 +873,21 @@ test('tabs that another device moved to a synced window leave their previous one
 })
 
 test('tabs opened since a sync read the open ones stay open, active and saved', async t => {
-  const { apply, managers, open, openTabs } = await createSyncingWindows(t, { first: ['a', 'closed'], second: ['b'], third: ['c'] })
-  const readTabIds = ['a', 'closed', 'b', 'c']
+  const { apply, managers, open, openTabs } = await createSyncingWindows(t, { first: ['a', 'closed'], second: ['b'], third: ['c'], fourth: ['d'] })
+  const readTabIds = ['a', 'closed', 'b', 'c', 'd']
   open(managers[1], 'during download')
-  const applying = apply({ first: ['a'], new: ['b'], third: ['c'] }, readTabIds)
+  open(managers[2], 'saved')
+  await managers[2]._saveSession()
+  const applying = apply({ first: ['a'], new: ['b'], third: ['c'], fourth: ['d'] }, readTabIds)
   open(managers[0], 'during apply')
   assert.equal(await applying, true)
-  assert.deepEqual(openTabs(), [['first', ['a', 'during apply']], ['new', ['b', 'during download']], ['third', ['c']]])
-  assert.deepEqual(managers.map(manager => manager.activeTabId), ['during apply', 'during download', 'c'])
+  assert.deepEqual(openTabs(), [
+    ['first', ['a', 'during apply']], ['new', ['b', 'during download']], ['third', ['c', 'saved']], ['fourth', ['d']]
+  ])
+  assert.deepEqual(managers.map(manager => manager.activeTabId), ['during apply', 'during download', 'saved', 'd'])
   assert.deepEqual(tabSession.all.map(({ sessionId, tabs }) => [sessionId, tabs.map(tab => tab.id)]), openTabs())
   // They are newer than the synced sessions, so an older change of another device doesn't close them
-  assert.deepEqual(managers.map(manager => manager.getSyncSession().updatedAt === 5), [false, false, true])
+  assert.deepEqual(managers.map(manager => manager.getSyncSession().updatedAt === 5), [false, false, false, true])
 })
 
 for (const [name, synced, expected] of [

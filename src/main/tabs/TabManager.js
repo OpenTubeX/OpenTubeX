@@ -3072,7 +3072,6 @@ export class TabManager {
     this.claimSyncSession(sessionData.sessionId)
     // The synced tabs may replace this window's from here on, so it keeps the synced session
     this._sessionIdBeforeSyncClaim = null
-    let keepsOpenedTabs = false
     try {
       const restoreNavigationHistory = await getStoredRememberTabNavigationHistory()
       this._restoreTabGroups(sessionData.groups)
@@ -3163,7 +3162,7 @@ export class TabManager {
       const localTabs = [...removedTabs].filter(tab => (
         (tab.isIncognito || isLiveAutoplayTab(tab) || isOpenedSince(tab)) && !this._deferredCloseTabIds.has(tab.id)
       ))
-      keepsOpenedTabs = localTabs.some(tab => isOpenedSince(tab) && !tab.isIncognito && !isLiveAutoplayTab(tab))
+      const keepsOpenedTabs = localTabs.some(tab => isOpenedSince(tab) && !tab.isIncognito && !isLiveAutoplayTab(tab))
       if (localTabs.length > 0) {
         const keptTabIds = new Set([...syncedTabs.keys(), ...localTabs.map(tab => tab.id)])
         for (const tab of localTabs) {
@@ -3210,7 +3209,8 @@ export class TabManager {
       }
 
       this.sessionId = sessionData.sessionId
-      this.sessionUpdatedAt = Number.isFinite(sessionData.updatedAt)
+      // Tabs opened here are a newer change than the synced session
+      this.sessionUpdatedAt = Number.isFinite(sessionData.updatedAt) && !keepsOpenedTabs
         ? sessionData.updatedAt
         : Date.now()
 
@@ -3230,8 +3230,7 @@ export class TabManager {
 
       return this.tabs.size > 0
     } finally {
-      // Tabs opened here are a newer change than the synced session
-      this._updateSessionTimestamp(!keepsOpenedTabs)
+      this._updateSessionTimestamp(true)
       this._sessionPersistenceDisabled = false
     }
   }
