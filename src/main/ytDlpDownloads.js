@@ -293,6 +293,29 @@ async function getTemporaryDownloadFolderSize(folder) {
 }
 
 /**
+ * Whether a path names a temporary folder with the file that the app writes
+ * into each one it makes, which also proves it after the download folder changed.
+ * @param {unknown} folder
+ * @returns {Promise<boolean>}
+ */
+async function isOwnedTemporaryDownloadFolder(folder) {
+  if (typeof folder !== 'string' || !isAbsolute(folder) || resolve(folder) !== folder ||
+    !basename(folder).replace(/^\./, '').startsWith(TEMPORARY_FOLDER_PREFIX)) return false
+  try {
+    return (await lstat(folder)).isDirectory() && (await lstat(join(folder, TEMPORARY_FOLDER_OWNER_FILE))).isFile()
+  } catch {
+    return false
+  }
+}
+
+/** @param {unknown} folder */
+async function deleteTemporaryDownloadFolder(folder) {
+  if (isTemporaryDownloadFolderPath(folder, await getDownloadFolder()) || await isOwnedTemporaryDownloadFolder(folder)) {
+    await rm(/** @type {string} */ (folder), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+  }
+}
+
+/**
  * Deletes the partial files of a download that will not continue.
  * @param {YtDlpDownloadStatus} record
  */
@@ -300,9 +323,7 @@ function discardTemporaryDownloadFolder(record) {
   const folder = record.temporaryFolder
   delete record.temporaryFolder
   if (folder === undefined) return
-  getDownloadFolder()
-    .then(downloadFolder => isTemporaryDownloadFolderPath(folder, downloadFolder) &&
-      rm(folder, { recursive: true, force: true }))
+  deleteTemporaryDownloadFolder(folder)
     .catch(error => console.warn('Could not remove temporary download folder', error))
 }
 
@@ -773,12 +794,10 @@ export async function getYtDlpDownloadPaths() {
  * which no start could find anymore once the download history is gone.
  */
 export async function discardUnfinishedYtDlpDownloads() {
+  await loadDownloadRecords()
   await shutdownYtDlpDownloads()
-  const downloadFolder = await getDownloadFolder()
-  await Promise.all([...downloadRecords.values()].map(async ({ temporaryFolder }) => {
-    if (!isTemporaryDownloadFolderPath(temporaryFolder, downloadFolder)) return
-    await rm(temporaryFolder, { recursive: true, force: true })
-  }))
+    .catch(error => console.warn('Could not save download history', error))
+  await Promise.all([...downloadRecords.values()].map(record => deleteTemporaryDownloadFolder(record.temporaryFolder)))
 }
 
 /**

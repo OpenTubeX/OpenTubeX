@@ -193,6 +193,8 @@ enum FactoryReset {
         // WebKit has its data open in processes of its own.
         WKWebsiteDataStore.default().removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast) {
             erase()
+            // Not at the next launch, as the share extension can queue new actions until then.
+            empty(ShareActionStore.directory)
             UserDefaults.standard.set(true, forKey: pendingKey)
             UserDefaults.standard.synchronize()
             WidgetCenter.shared.reloadAllTimelines()
@@ -206,17 +208,22 @@ enum FactoryReset {
         if UserDefaults.standard.bool(forKey: pendingKey) { erase() }
     }
 
+    /// Keeps the folder itself, which belongs to iOS or is excluded from backups.
+    private static func empty(_ directory: URL?) {
+        guard let directory else { return }
+        for entry in (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? [] {
+            try? FileManager.default.removeItem(at: entry)
+        }
+    }
+
     private static func erase() {
         let manager = FileManager.default
         let library = manager.urls(for: .libraryDirectory, in: .userDomainMask)[0]
-        let directories = ["Application Support", "Caches", "Cookies", "HTTPStorages", "WebKit"]
-            .map { library.appendingPathComponent($0, isDirectory: true) }
-        for directory in directories + [manager.temporaryDirectory, HomeWidgetStore.directory, ShareActionStore.directory].compactMap({ $0 }) {
-            // The folders themselves belong to iOS or keep their exclusion from backups.
-            for entry in (try? manager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? [] {
-                try? manager.removeItem(at: entry)
-            }
+        for name in ["Application Support", "Caches", "Cookies", "HTTPStorages", "WebKit"] {
+            empty(library.appendingPathComponent(name, isDirectory: true))
         }
+        empty(manager.temporaryDirectory)
+        empty(HomeWidgetStore.directory)
         if let file = ShareActionStore.configurationFile { try? manager.removeItem(at: file) }
         if let identifier = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: identifier) }
         SecretStorage.deleteKey()

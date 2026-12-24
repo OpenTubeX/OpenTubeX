@@ -39,8 +39,7 @@ function deleteDatabase(name) {
     const request = indexedDB.deleteDatabase(name)
     request.onsuccess = resolve
     request.onerror = () => reject(request.error)
-    // The deletion continues once the other tab that has the database open closes it.
-    request.onblocked = resolve
+    request.onblocked = () => reject(new Error(`Another tab has the database ${name} open`))
   })
 }
 
@@ -54,10 +53,11 @@ async function eraseBrowserData() {
   localStorage.clear()
 }
 
-/** Deletes the web app's data and starts it again. */
+/**
+ * Deletes the web app's data and starts it again. After a failure, the request
+ * stays in this tab, so that reloading the page tries again.
+ */
 export async function finishBrowserFactoryReset() {
-  // First, so a failure cannot repeat on every reload
-  sessionStorage.removeItem(PENDING_KEY)
   // The previous page's library worker holds this lock until it ends, see src/datastores/sqliteWorker.js
   await navigator.locks.request('opentubex-library', { signal: AbortSignal.timeout(10_000) }, eraseBrowserData)
   sessionStorage.clear()

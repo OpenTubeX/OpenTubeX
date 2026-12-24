@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
-import { mkdir, mkdtemp, readdir, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, mkdtemp, readdir, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 
+import { desktopDatastorePaths } from '../../src/datastores/sqliteNode.js'
 import { finishFactoryReset, scheduleFactoryReset } from '../../src/main/factoryReset.js'
 
 async function createFolders(t) {
@@ -28,7 +29,7 @@ test('a factory reset empties the profile folder at the next start only', async 
 
   await scheduleFactoryReset(profile, [])
   assert.equal(await readFile(path.join(profile, 'settings.sqlite'), 'utf8'), 'settings')
-  finishFactoryReset(profile)
+  assert.deepEqual(finishFactoryReset(profile), [])
   assert.deepEqual(await readdir(profile), ['lockfile'])
 
   // Data saved since stays at later starts.
@@ -47,6 +48,10 @@ test('a factory reset keeps the files that the user saved in the profile folder'
   await writeFile(path.join(profile, 'song.m4a'), 'song')
   await writeFile(path.join(profile, 'history.sqlite'), 'history')
   await writeFile(path.join(outside, 'other.mp4'), 'other')
+  // Folders for screenshots and backups can be the profile folder itself.
+  for (const name of ['screenshot.png', 'opentubex-scheduled-backup.zip', 'app-icon.png', 'app-icon-0123456789abcdef.png', 'tray-icon.png']) {
+    await writeFile(path.join(profile, name), name)
+  }
 
   // Pickers can return the path behind a link to the profile folder.
   await scheduleFactoryReset(linkedProfile, [
@@ -54,19 +59,43 @@ test('a factory reset keeps the files that the user saved in the profile folder'
   ])
   finishFactoryReset(linkedProfile)
 
-  assert.deepEqual((await readdir(profile)).sort(), ['Videos', 'song.m4a'])
+  assert.deepEqual((await readdir(profile)).sort(), ['Videos', 'opentubex-scheduled-backup.zip', 'screenshot.png', 'song.m4a'])
   assert.equal(await readFile(video, 'utf8'), 'video')
   assert.deepEqual(await readdir(outside), ['other.mp4'])
 })
 
-test('a factory reset deletes a library that a link moved to another drive, but nothing beside it', { skip: process.platform === 'win32' }, async t => {
+test('a factory reset empties a library that a link moved to another drive, and keeps using it', { skip: process.platform === 'win32' }, async t => {
   const { profile, outside } = await createFolders(t)
-  for (const name of ['history.db', 'history.sqlite', 'history.sqlite-wal', 'photo.jpg']) await writeFile(path.join(outside, name), name)
+  for (const name of ['history.db', 'history.db~', 'history.db.retired', 'history.sqlite', 'history.sqlite-wal', 'photo.jpg']) {
+    await writeFile(path.join(outside, name), name)
+  }
   await symlink(path.join(outside, 'history.db'), path.join(profile, 'history.db'))
+  // The app resolves the library's place before the reset runs.
+  const { filename } = desktopDatastorePaths(profile, 'history')
 
   await scheduleFactoryReset(profile, [])
   finishFactoryReset(profile)
 
-  assert.deepEqual(await readdir(profile), [])
   assert.deepEqual(await readdir(outside), ['photo.jpg'])
+  // Later starts find the data of the first one after the reset.
+  assert.equal(desktopDatastorePaths(profile, 'history').filename, filename)
+})
+
+test('a factory reset reports what it could not delete, and does not run again', { skip: process.platform === 'win32' || process.getuid() === 0 }, async t => {
+  const { profile } = await createFolders(t)
+  const locked = path.join(profile, 'locked')
+  await mkdir(locked)
+  await writeFile(path.join(locked, 'file'), 'data')
+  await writeFile(path.join(profile, 'settings.sqlite'), 'settings')
+  await chmod(locked, 0o500)
+
+  await scheduleFactoryReset(profile, [])
+  const undeletedPaths = finishFactoryReset(profile)
+  await chmod(locked, 0o700)
+  assert.deepEqual(undeletedPaths, [locked])
+  assert.deepEqual(await readdir(profile), ['locked'])
+
+  await writeFile(path.join(profile, 'settings.sqlite'), 'new settings')
+  assert.deepEqual(finishFactoryReset(profile), [])
+  assert.deepEqual((await readdir(profile)).sort(), ['locked', 'settings.sqlite'])
 })

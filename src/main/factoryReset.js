@@ -1,7 +1,7 @@
 // @ts-check
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { realpath } from 'node:fs/promises'
-import { dirname, isAbsolute, join, relative, sep } from 'node:path'
+import { isAbsolute, join, relative, sep } from 'node:path'
 
 import { desktopDatastorePaths } from '../datastores/sqliteNode.js'
 import { writeFileAtomic } from './writeFileAtomic.js'
@@ -11,6 +11,10 @@ const MARKER = 'factory-reset-pending.json'
 
 // Chromium keeps other instances out of the profile folder with these while the app runs.
 const INSTANCE_LOCK_ENTRIES = ['SingletonCookie', 'SingletonLock', 'SingletonSocket', 'lockfile']
+
+// Screenshots, thumbnails and backups that the user saved in the profile folder
+// itself. The app's own files there have other types, apart from its icons.
+const SAVED_FILE = /^(?!app-icon|tray-icon).+\.(?:avif|jpe?g|png|webp|zip)$/i
 
 /**
  * The profile folder's entries that hold the given files or folders.
@@ -43,24 +47,29 @@ export async function scheduleFactoryReset(userDataPath, savedPaths) {
   await writeFileAtomic(join(userDataPath, MARKER), JSON.stringify(keptEntries))
 }
 
-/** @param {string} path */
-function remove(path) {
-  try {
-    // Windows refuses to delete files that a process of the previous run or a virus scanner still has open.
-    rmSync(path, { force: true, recursive: true, maxRetries: 10, retryDelay: 100 })
-  } catch (error) {
-    console.error(`Could not delete ${path} for the factory reset`, error)
-  }
-}
-
 /**
  * Deletes the app's data if the previous run asked for it. Runs before
  * anything opens the data, and only in the instance that owns the profile.
  * @param {string} userDataPath
+ * @returns {string[]} what could not be deleted. A later start does not try
+ *   again, as it would also delete what the user saved since.
  */
 export function finishFactoryReset(userDataPath) {
   const marker = join(userDataPath, MARKER)
-  if (!existsSync(marker)) return
+  if (!existsSync(marker)) return []
+
+  /** @type {string[]} */
+  const undeletedPaths = []
+  /** @param {string} path */
+  function remove(path) {
+    try {
+      // Windows refuses to delete files that a process of the previous run or a virus scanner still has open.
+      rmSync(path, { force: true, recursive: true, maxRetries: 10, retryDelay: 100 })
+    } catch (error) {
+      console.error(`Could not delete ${path} for the factory reset`, error)
+      undeletedPaths.push(path)
+    }
+  }
 
   let keptEntries
   try {
@@ -70,21 +79,22 @@ export function finishFactoryReset(userDataPath) {
     // Without the list, the reset could delete the user's files.
     console.error('Could not read the factory reset request', error)
     remove(marker)
-    return
+    return [userDataPath]
   }
 
   const kept = new Set([...keptEntries, ...INSTANCE_LOCK_ENTRIES, MARKER])
-  for (const entry of readdirSync(userDataPath)) {
-    if (kept.has(entry)) continue
-    if (entry.endsWith('.db')) {
-      // A library that a link moved to another drive lives beside the link's target.
-      const { legacy, filename } = desktopDatastorePaths(userDataPath, entry.slice(0, -'.db'.length))
-      if (dirname(filename) !== userDataPath) {
-        for (const path of [filename, `${filename}-wal`, `${filename}-shm`, legacy]) remove(path)
-      }
+  for (const entry of readdirSync(userDataPath, { withFileTypes: true })) {
+    if (kept.has(entry.name) || (entry.isFile() && SAVED_FILE.test(entry.name))) continue
+    if (entry.isSymbolicLink() && entry.name.endsWith('.db')) {
+      // The library lives beside the target of a link to another drive. The
+      // link stays, as the new library belongs there too.
+      const { legacy, filename } = desktopDatastorePaths(userDataPath, entry.name.slice(0, -'.db'.length))
+      for (const path of [filename, `${filename}-wal`, `${filename}-shm`, legacy, `${legacy}~`, `${legacy}.retired`]) remove(path)
+      continue
     }
-    remove(join(userDataPath, entry))
+    remove(join(userDataPath, entry.name))
   }
   // Last, so that a start interrupted meanwhile finishes the reset.
   remove(marker)
+  return undeletedPaths
 }

@@ -145,10 +145,21 @@ if (process.argv.includes('--version')) {
   if (process.env.NODE_ENV !== 'development' && !app.requestSingleInstanceLock()) {
     app.exit()
   } else {
-    finishFactoryReset(app.getPath('userData'))
+    const undeletedPaths = finishFactoryReset(app.getPath('userData'))
     baseHandlers.loadDatastores()
     runApp()
+    if (undeletedPaths.length > 0) app.whenReady().then(() => showIncompleteFactoryReset(undeletedPaths))
   }
+}
+
+/** @param {string[]} undeletedPaths */
+async function showIncompleteFactoryReset(undeletedPaths) {
+  const t = await getMainTranslator()
+  await dialog.showMessageBox({
+    type: 'warning',
+    message: t('Settings.Storage Settings.Cleanup Failed'),
+    detail: undeletedPaths.join('\n')
+  })
 }
 
 function printHelp() {
@@ -2132,16 +2143,14 @@ function runApp() {
 
   /** Restarts the app, which deletes its data before it opens it again. */
   async function factoryReset() {
-    const savedPaths = [
+    // First, as a live recording that ends now becomes one of the user's files.
+    await discardUnfinishedYtDlpDownloads()
+    await scheduleFactoryReset(userDataPath, [
       ...Object.values(await readSettings(['ytDlpDownloadFolderPath', 'thumbnailFolderPath', 'screenshotFolderPath', 'scheduledBackupFolderPath'])),
       ...await getYtDlpDownloadPaths()
-    ]
-    await scheduleFactoryReset(userDataPath, savedPaths)
-    // Shortcuts and partial downloads outside the profile folder would outlive the reset.
-    const results = await Promise.allSettled([discardUnfinishedYtDlpDownloads(), appIcon.set(null)])
-    for (const result of results) {
-      if (result.status === 'rejected') console.error('Could not clean up for the factory reset', result.reason)
-    }
+    ])
+    // Shortcuts outside the profile folder would keep pointing to an icon in it.
+    await appIcon.set(null).catch(error => console.error('Could not restore the app icon', error))
     relaunch()
     return true
   }

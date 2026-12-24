@@ -32,6 +32,10 @@ const cancelledFolder = join(userData, '.opentubex-download-cancelled')
 const elsewhereFolder = join(userData, 'elsewhere', '.opentubex-download-elsewhere')
 await mkdir(cancelledFolder)
 await mkdir(elsewhereFolder, { recursive: true })
+// Paused before the user chose another download folder
+const earlierFolder = join(userData, 'earlier', '.opentubex-download-earlier')
+await mkdir(earlierFolder, { recursive: true })
+await writeFile(join(earlierFolder, '.opentubex-owner'), String(await exitedPid()))
 // `link/..` names the download folder lexically, but the folder above the link's target on disk
 const linkTarget = join(userData, 'elsewhere', 'target')
 const linkedFolder = join(userData, 'elsewhere', '.opentubex-download-linked')
@@ -63,6 +67,7 @@ await writeFile(join(userData, 'downloads.json'), JSON.stringify([
   pausedRecord(2, cancelledFolder),
   pausedRecord(3, elsewhereFolder),
   pausedRecord(4, `${join(userData, 'link')}/../.opentubex-download-linked`),
+  pausedRecord(5, earlierFolder),
   queuedRecord,
 ]))
 const event = { senderFrame: { url: 'app://bundle/index.html' }, sender: { isFocused: () => true } }
@@ -144,10 +149,12 @@ test('cancelling a paused download deletes only its own partial files', async ()
   downloads.handleYtDlpCancelDownload(event, 2)
   downloads.handleYtDlpCancelDownload(event, 3)
   downloads.handleYtDlpCancelDownload(event, 4)
-  for (const deadline = Date.now() + 5000; existsSync(cancelledFolder) && Date.now() < deadline;) {
+  downloads.handleYtDlpCancelDownload(event, 5)
+  for (const deadline = Date.now() + 5000; (existsSync(cancelledFolder) || existsSync(earlierFolder)) && Date.now() < deadline;) {
     await new Promise(resolve => setTimeout(resolve, 10))
   }
   assert.equal(existsSync(cancelledFolder), false)
+  assert.equal(existsSync(earlierFolder), false)
   assert.equal(existsSync(elsewhereFolder), true)
   assert.equal(existsSync(linkedFolder), true)
 })

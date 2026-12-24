@@ -387,15 +387,26 @@ public class AndroidStoragePlugin extends Plugin {
      */
     @PluginMethod
     public void factoryReset(PluginCall call) {
+        // A canceled download deletes the file it is still saving to the user's folder.
+        beforeFactoryReset("cancel the downloads", () -> YtDlpDownloads.get(getContext()).cancelAllAndWait());
         // Launchers keep the chosen icon and what the widgets last showed.
-        try {
-            AppIconPlugin.reset(getContext());
-            HomeWidgets.clear(getContext());
-        } catch (Exception error) {
-            Log.w("OpenTubeXStorage", "Unable to reset the launcher icon and widgets", error);
-        }
+        beforeFactoryReset("clear the widgets", () -> HomeWidgets.clear(getContext()));
+        beforeFactoryReset("reset the launcher icon", () -> AppIconPlugin.reset(getContext()));
         if (!getContext().getSystemService(ActivityManager.class).clearApplicationUserData()) {
             call.reject("Unable to delete the app data");
+        }
+    }
+
+    private interface Step {
+        void run() throws Exception;
+    }
+
+    /** Runs a step whose failure must not keep the data from being deleted. */
+    private static void beforeFactoryReset(String action, Step step) {
+        try {
+            step.run();
+        } catch (Exception error) {
+            Log.w("OpenTubeXStorage", "Unable to " + action + " before the factory reset", error);
         }
     }
 

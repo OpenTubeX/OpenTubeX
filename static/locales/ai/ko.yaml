@@ -1828,7 +1828,7 @@ Settings:
     Live Reminders Description: 알림을 요청한 예정된 실시간 스트림과 프리미어입니다.
     Factory Reset: "초기화"
     Factory Reset Description: "이 기기의 모든 설정, 프로필, 구독, 재생목록, 기록, 로그인 정보, 캐시, 완료되지 않은 다운로드를 삭제하여 OpenTubeX를 처음 실행했을 때의 상태로 되돌립니다."
-    Factory Reset Confirmation: "OpenTubeX를 초기화하고 이 기기에 있는 모든 데이터를 삭제하시겠습니까?"
+    Factory Reset Confirmation: "OpenTubeX를 초기화하고 이 기기에 있는 OpenTubeX의 모든 데이터를 삭제하시겠습니까?"
     Factory Reset Warning: "이 작업은 되돌릴 수 없으므로 데이터를 보관하려면 먼저 백업을 내보내세요. 완료된 다운로드, 저장한 다른 파일, 동기화 서버의 데이터는 유지됩니다."
     Factory Reset Closing Hint: "완료되면 OpenTubeX가 종료됩니다. 다시 열어 새로 시작하세요."
   Subscription Settings:

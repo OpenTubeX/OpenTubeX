@@ -1630,7 +1630,7 @@ Settings:
     Live Reminders Description: Jakinarazpena jasotzea eskatu duzun zuzeneko emanaldi eta estreinaldi programatuak.
     Factory Reset: "Fabrikako egoerara berrezarri"
     Factory Reset Description: "Gailu honetako ezarpen, profil, harpidetza, erreprodukzio-zerrenda, historia, saio-hasiera, cache eta amaitu gabeko deskarga guztiak ezabatzen ditu, OpenTubeX lehen aldian bezala hasteko."
-    Factory Reset Confirmation: "OpenTubeX berrezarri eta gailu honetako datu guztiak ezabatu?"
+    Factory Reset Confirmation: "OpenTubeX berrezarri eta gailu honetan dituen datu guztiak ezabatu?"
     Factory Reset Warning: "Hau ezin da desegin; beraz, esportatu lehenik babeskopia bat datuak gorde nahi badituzu. Amaitutako deskargak, gordetako beste fitxategiak eta sinkronizazio-zerbitzariko datuak mantentzen dira."
     Factory Reset Closing Hint: "OpenTubeX itxi egiten da ondoren. Ireki berriro hutsetik hasteko."
   Subscription Settings:
