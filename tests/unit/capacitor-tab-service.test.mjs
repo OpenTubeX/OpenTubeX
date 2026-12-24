@@ -240,6 +240,106 @@ for (const action of ['openSyncedSession', 'applySyncSessions']) {
   })
 }
 
+test('applied sessions keep unchanged pages mounted, load the others once selected, and follow each change', async t => {
+  let session = createLoadedSession()
+  session = addCapacitorTab(session, createCapacitorTab(WATCH_ROUTE, 'Video', 'tab-b'), false, 'end')
+  session = completeCapacitorTabMount(session, 'tab-b', 1)
+  session.closedTabs = [createCapacitorTab(WATCH_ROUTE, 'Closed video', 'closed')]
+  const store = createStore(session)
+  const service = new CapacitorTabService(createRouter(), store, createNavigation(store, true))
+  t.after(() => service.dispose())
+  const synced = (id, route) => ({ id, url: `app://bundle/index.html#${route}`, title: id })
+  const windows = tabs => [
+    { sessionId: 'other', activeTabId: 'x', tabs: [synced('x', '/stats')] },
+    { sessionId: 'shown', activeTabId: 'tab-a', tabs }
+  ]
+  // The first window of a new set, and that one from then on
+  assert.equal(await service.applySyncSessions(windows([synced('tab-a', '/home')]).reverse()), true)
+  assert.equal(service.getSyncSessions()[0].sessionId, 'shown')
+  assert.equal(store.getters.getTabById('tab-a').loadState, 'loaded')
+  assert.deepEqual(store.getters.getClosedTabs.map(tab => tab.id), ['closed'])
+
+  assert.equal(await service.applySyncSessions(windows([synced('tab-a', '/home'), synced('tab-c', '/history')])), true)
+  assert.deepEqual(store.getters.getTabs.map(tab => [tab.id, tab.loadState]), [['tab-a', 'loaded'], ['tab-c', 'unloaded']])
+
+  // The store follows applied pages only under another revision, and mounts them only under a newer one
+  let { syncedNavigationRevision, mountRevision } = store.getters.getTabById('tab-a')
+  for (const route of ['/stats', '/history']) {
+    assert.equal(await service.applySyncSessions(windows([synced('tab-a', route)])), true)
+    const tab = store.getters.getTabById('tab-a')
+    assert.equal(tab.route.fullPath, route)
+    assert.equal(tab.loadState, 'mounting')
+    assert.ok(tab.syncedNavigationRevision > syncedNavigationRevision)
+    assert.ok(tab.mountRevision > mountRevision);
+    ({ syncedNavigationRevision, mountRevision } = tab)
+    service.markTabMounted('tab-a', mountRevision)
+  }
+})
+
+test('the saved session always names the shared window its tabs come from', async t => {
+  const writes = []
+  t.mock.method(globalThis.localStorage, 'setItem', (_key, value) => writes.push(JSON.parse(value)))
+  const store = createStore(createLoadedSession())
+  const navigation = createNavigation(store, true)
+  const service = new CapacitorTabService(createRouter(), store, navigation)
+  t.after(() => service.dispose())
+  const windows = ids => ids.map(id => ({
+    sessionId: `window of ${id}`, activeTabId: id, tabs: [{ id, url: 'app://bundle/index.html#/stats', title: id }]
+  }))
+
+  // Phones that never named their window find it by its tabs
+  assert.equal(await service.applySyncSessions(windows(['tab-x', 'tab-a'])), true)
+  assert.equal(service.getSyncSessions()[0].sessionId, 'window of tab-a')
+
+  // The app may stop while the first page of another window opens, which may also fail
+  navigation.requestPresentation = async () => { service.persist(); return false }
+  assert.equal(await service.applySyncSessions(windows(['tab-x'])), false)
+  service.persist()
+  assert.deepEqual(writes.map(({ syncSessionId, tabs }) => [syncSessionId, tabs.map(tab => tab.id)]).slice(-2), [
+    ['window of tab-x', ['tab-x']],
+    ['window of tab-a', ['tab-a']],
+  ])
+})
+
+test('tabs opened, and pages opened in a tab, since a sync read them stay', async t => {
+  let session = createLoadedSession()
+  session = addCapacitorTab(session, createCapacitorTab(WATCH_ROUTE, 'Closed elsewhere', 'closed'), false, 'end')
+  const store = createStore(session)
+  const service = new CapacitorTabService(createRouter(), store, createNavigation(store, true))
+  t.after(() => service.dispose())
+  const readTabs = service.getSyncSessions()[0].tabs
+  const openedId = await service.createTab('/history', 'Opened')
+  const apply = (route, tabs) => service.applySyncSessions([{
+    sessionId: 'window', updatedAt: 5, activeTabId: 'tab-a', tabs: [{ id: 'tab-a', url: `app://bundle/index.html#${route}`, title: route }]
+  }], tabs)
+  const isNewer = () => service.getSyncSessions()[0].updatedAt > 5
+  assert.equal(await apply('/home', readTabs), true)
+  assert.deepEqual(store.getters.getTabs.map(tab => tab.id), ['tab-a', openedId])
+  assert.equal(store.getters.getActiveTabId, openedId)
+
+  const page = () => store.getters.getTabById('tab-a').route.fullPath
+  assert.equal(await apply('/stats', readTabs.map(tab => ({ ...tab, url: 'app://bundle/index.html#/notes' }))), true)
+  assert.equal(page(), '/home')
+  // Newer than the synced session, so an older change of another device doesn't replace it
+  assert.equal(isNewer(), true)
+  assert.equal(await apply('/stats', readTabs), true)
+  assert.equal(page(), '/stats')
+})
+
+test('opening the tabs of another device loads only the last one', async t => {
+  const store = createStore(createLoadedSession())
+  const service = new CapacitorTabService(createRouter(), store, createNavigation(store, true))
+  t.after(() => service.dispose())
+  const tabs = ['/history', '/stats', '/home'].map((route, index) => ({ id: `synced-${index}`, url: `https://localhost${route}`, title: route, isPinned: index === 0 }))
+  assert.equal(await service.openSyncedSession({ tabs }), true)
+  assert.deepEqual(store.getters.getTabs.map(tab => [tab.title, tab.isPinned, tab.loadState]), [
+    ['/history', true, 'unloaded'],
+    ['Home', false, 'loaded'],
+    ['/stats', false, 'unloaded'],
+    ['/home', false, 'mounting'],
+  ])
+})
+
 test('mobile incognito tabs stay out of saved, synced and closed tabs', async t => {
   const writes = []
   t.mock.method(globalThis.localStorage, 'setItem', (_key, value) => writes.push(JSON.parse(value)))

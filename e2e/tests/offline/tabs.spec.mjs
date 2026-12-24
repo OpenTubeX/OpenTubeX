@@ -295,7 +295,8 @@ test.describe('tab bar', () => {
             .map(tab => tab.id === retainedTabIds[0]
               ? {
                   ...tab,
-                  url: 'app://bundle/#/playlists',
+                  // As the mobile apps write it
+                  url: 'https://localhost/playlists',
                   title: 'Playlists',
                   groupId: 'remote-research-group'
                 }

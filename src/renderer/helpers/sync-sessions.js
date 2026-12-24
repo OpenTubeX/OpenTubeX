@@ -21,6 +21,7 @@ export function getSyncTabRoute(value) {
     if ((url.pathname === '/' || url.pathname === '/index.html') && url.hash.startsWith('#/')) {
       return url.hash.slice(1)
     }
+    if (url.pathname === '/index.html') return '/'
     return `${url.pathname}${url.search}${url.hash}`
   } catch {
     return '/'
@@ -267,6 +268,138 @@ function claimLegacyDesktopSessions(document, deviceId, platform) {
   return claimed
 }
 
+/** The page of a synced tab, whose URL each platform writes differently. */
+function tabPage(url) {
+  const route = new URL(getSyncTabRoute(url), 'https://opentubex.invalid')
+  route.searchParams.delete('oneTimeTimestamp')
+  const decode = value => {
+    try {
+      return decodeURIComponent(value)
+    } catch {
+      return value
+    }
+  }
+  return [decode(route.pathname), Array.from(route.searchParams), decode(route.hash)]
+}
+
+/**
+ * The parts of shared sessions that the user changes. Which tabs are loaded,
+ * their history with its scroll positions, their titles in the device's
+ * language, and the order of the windows differ between devices, and would
+ * make every sync look like a change.
+ */
+function sharedSessionsContent(sessions) {
+  return sessions
+    .map(session => ({
+      sessionId: session?.sessionId,
+      activeTabId: session?.activeTabId ?? null,
+      groups: session?.groups ?? [],
+      tabs: (session?.tabs ?? []).map(tab => ({
+        id: tab?.id,
+        page: tabPage(tab?.url),
+        isPinned: tab?.isPinned === true,
+        color: tab?.color ?? null,
+        groupId: tab?.groupId ?? null,
+      })),
+    }))
+    .sort((a, b) => String(a.sessionId).localeCompare(String(b.sessionId)))
+}
+
+function areSharedSessionsEqual(left, right) {
+  return areJsonValuesEqual(sharedSessionsContent(left), sharedSessionsContent(right))
+}
+
+/**
+ * The session of a set that has the same ID, or that has one of its tabs.
+ * @param {object[]} sessions
+ * @param {{ sessionId?: string, tabs: { id: string }[] }} session
+ */
+export function findSharedSession(sessions, { sessionId, tabs }) {
+  const tabIds = new Set(tabs.map(tab => tab.id))
+  return sessions.find(session => session.sessionId === sessionId) ??
+    sessions.find(session => session.tabs?.some(tab => tabIds.has(tab.id)))
+}
+
+/**
+ * The mobile apps show one session, and don't know tab groups and colors. This
+ * returns it with those from the shared set it came from.
+ * @param {object[]} sessions
+ * @param {object[]} base the shared set
+ * @returns {object | null} `null` when nothing is missing or it isn't from this set
+ */
+function restoreSharedSession(sessions, base) {
+  const [session] = sessions
+  if (sessions.length !== 1 || !Array.isArray(session?.tabs) || Array.isArray(session.groups)) return null
+
+  // Earlier versions of the mobile apps don't name the session they show
+  const target = session.sessionId === 'mobile'
+    ? findSharedSession(base, session)
+    : base.find(({ sessionId }) => sessionId === session.sessionId)
+  // Alone and without groups there, too, nothing is missing
+  if (!target || (base.length === 1 && !Array.isArray(target.groups))) return null
+
+  const baseTabs = new Map((target.tabs ?? []).map(tab => [tab.id, tab]))
+  const tabs = session.tabs.map(tab => {
+    const known = baseTabs.get(tab.id)
+    if (!known) return tab
+    const { history, historyIndex, ...rest } = known
+    const isSamePage = areJsonValuesEqual(tabPage(known.url), tabPage(tab.url))
+    return {
+      ...(isSamePage ? known : rest),
+      ...tab,
+      ...(isSamePage && { url: known.url }),
+      // Pinned tabs leave their group
+      ...(tab.isPinned === true && { groupId: null }),
+    }
+  })
+  return { ...target, ...session, sessionId: target.sessionId, tabs }
+}
+
+/**
+ * Replaces a session of a shared set, or adds it. A tab is only in one window,
+ * so its tabs leave the others.
+ * @param {object[]} sessions
+ * @param {object} session
+ */
+function putSharedSession(sessions, session) {
+  const tabIds = new Set(session.tabs.map(tab => tab.id))
+  const result = sessions.map(item => {
+    if (item.sessionId === session.sessionId) return session
+    return item.tabs?.some(tab => tabIds.has(tab.id))
+      ? { ...item, tabs: item.tabs.filter(tab => !tabIds.has(tab.id)) }
+      : item
+  })
+  if (!result.includes(session)) result.push(session)
+  return result.filter(item => item.tabs?.length > 0)
+}
+
+/**
+ * @param {object[]} sessions
+ * @param {object[]} base the shared set
+ * @returns {object[]} the whole set that a device with these sessions shows
+ */
+function restoreSharedSessions(sessions, base) {
+  const session = restoreSharedSession(sessions, base)
+  return session === null ? sessions : putSharedSession(base, session)
+}
+
+/**
+ * @param {object[]} sessions this device's
+ * @param {object[]} remote
+ * @param {object[] | null} previous the shared set of the last sync, if shared tabs were on then
+ */
+function mergeSharedSessions(sessions, remote, previous) {
+  if (previous === null) return remote.length > 0 ? remote : sessions
+
+  const local = restoreSharedSessions(sessions, previous)
+  if (areSharedSessionsEqual(local, previous)) return remote
+  if (areSharedSessionsEqual(remote, previous)) return local
+  if (latestSessionUpdate(remote) > latestSessionUpdate(sessions)) return remote
+  // The windows a phone doesn't show may have changed since, and its own may be closed
+  const shown = restoreSharedSession(sessions, remote) ?? restoreSharedSession(sessions, previous)
+  return shown === null ? local : putSharedSession(remote, shown)
+}
+
 function mergeSessions(local, remote, previous) {
   if (previous === null) return remote.length > 0 ? remote : local
 
@@ -281,6 +414,8 @@ function mergeSessions(local, remote, previous) {
 
 export function mergeSyncSessions({
   localSessions,
+  // A desktop's saved windows that aren't open, which only belong to a shared set
+  unopenedSessions = [],
   remoteValue,
   previousValue = null,
   deviceId,
@@ -371,10 +506,16 @@ export function mergeSyncSessions({
   }
 
   let shared = remote.shared
+  let sessionsToApply = clone(deviceSessions)
   if (mode === 'shared') {
+    const localSet = [...local, ...normalizeSessions(unopenedSessions)]
+    // The set another device shared replaces this device's tabs, also newer ones
+    const previousShared = previous?.mode === 'shared' ? previous.shared : null
     shared = localModeChanged && previous?.mode !== 'shared'
-      ? local
-      : mergeSessions(local, remote.shared, previous?.shared ?? null)
+      ? localSet
+      : mergeSharedSessions(localSet, restoreSharedSessions(remote.shared, previousShared ?? []), previousShared)
+    // Applying a set the device already shows would only disturb its tabs
+    sessionsToApply = areSharedSessionsEqual(restoreSharedSessions(localSet, shared), shared) ? localSet : clone(shared)
   }
 
   const document = {
@@ -388,7 +529,7 @@ export function mergeSyncSessions({
 
   return {
     document,
-    sessionsToApply: mode === 'shared' ? clone(shared) : clone(deviceSessions),
+    sessionsToApply,
     otherDeviceSessions,
     mode,
   }

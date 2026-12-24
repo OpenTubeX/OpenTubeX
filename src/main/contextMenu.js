@@ -602,7 +602,8 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
             click: async () => {
               await TabManager.moveTabsToNewWindow(
                 contextMenuTabs.map(tab => tab.id),
-                () => createWindow({ replaceMainWindow: false, withoutTabs: true })
+                () => createWindow({ replaceMainWindow: false, withoutTabs: true }),
+                manager
               ).catch(error => {
                 console.error('Failed to move tabs to a new window:', error)
               })
@@ -616,7 +617,7 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
                 return
               }
               for (const tab of contextMenuTabs) {
-                await TabManager.moveTabToWindow(tab.id, windowId)
+                await TabManager.moveTabToWindow(tab.id, windowId, manager)
               }
             }
           }))

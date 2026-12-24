@@ -2,8 +2,10 @@
 import { IpcChannels } from '../../constants.js'
 import { handleTrusted, onTrusted } from '../ipc.js'
 import { TabManager } from './TabManager.js'
-import { replaceAllTabSessions } from './TabSessionStore.js'
+import { getStoredRememberTabNavigationHistory } from './tabPreferences.js'
+import { loadUnopenedSyncSessions, replaceAllTabSessions } from './TabSessionStore.js'
 import { isYtDlpMediaUrl } from '../../ytDlpArguments.js'
+import { getSyncTabRoute } from '../../renderer/helpers/sync-sessions.js'
 
 /**
  * @param {object} [options]
@@ -40,12 +42,18 @@ export async function setupTabsIPC(options = {}) {
   }, null)
 
   // Every window's tab URLs, so only app windows may read them
-  handleTrusted(IpcChannels.TABS_GET_SYNC_SESSIONS, (event) => {
+  handleTrusted(IpcChannels.TABS_GET_SYNC_SESSIONS, async (event, includeUnopened) => {
     if (!getManager(event)) return []
-    return Array.from(TabManager.getAll(), manager => manager.getSyncSession())
+    const unopened = includeUnopened === true
+      ? await loadUnopenedSyncSessions(
+          () => Array.from(TabManager.getAll(), manager => manager.sessionId),
+          await getStoredRememberTabNavigationHistory()
+        )
+      : []
+    return [...Array.from(TabManager.getAll(), manager => manager.getSyncSession()), ...unopened]
   }, [])
 
-  handleTrusted(IpcChannels.TABS_APPLY_SYNC_SESSIONS, async (event, sessions) => {
+  handleTrusted(IpcChannels.TABS_APPLY_SYNC_SESSIONS, async (event, sessions, tabsRead) => {
     const manager = getManager(event)
     // Sync pauses without tabs
     if (!manager || !Array.isArray(sessions) || sessions.length === 0 || !TabManager.areTabsEnabled()) return false
@@ -57,10 +65,30 @@ export async function setupTabsIPC(options = {}) {
       Array.isArray(session.tabs) &&
       session.tabs.length > 0 &&
       session.tabs.every(tab => tab && typeof tab.url === 'string')
-    ))
+    )).map(session => ({
+      ...session,
+      // The mobile apps have other URLs, which open the landing page here
+      tabs: session.tabs.map(tab => ({ ...tab, url: `${manager.rootAppUrl}#${getSyncTabRoute(tab.url)}` }))
+    }))
     if (validSessions.length === 0) return false
 
+    // Moves that start from here on wait for `runSyncApply`
+    while (TabManager.isMovingTabs) await TabManager.whenTabMovesSettled()
+    if (!TabManager.areTabsEnabled() || manager.browserWindow.isDestroyed()) return false
     const liveManagers = Array.from(TabManager.getAll())
+    const readTabs = new Map((Array.isArray(tabsRead)
+      ? tabsRead.filter(tab => typeof tab?.id === 'string')
+      : liveManagers.flatMap(liveManager => liveManager.getSyncSession().tabs)
+    ).map(({ id, url }) => [id, url]))
+    /** The sessions with the pages that the user opened in their tabs since then, also in tabs that move */
+    const withOpenedPages = sessions => {
+      const openedPages = new Map(Array.from(TabManager.getAll()).flatMap(liveManager => liveManager.getSyncSession().tabs)
+        .filter(tab => readTabs.has(tab.id) && readTabs.get(tab.id) !== tab.url)
+        .map(({ id, url, title, history, historyIndex }) => [id, { url, title, history, historyIndex }]))
+      return sessions.map(session => session.tabs.some(tab => openedPages.has(tab.id))
+        ? { ...session, updatedAt: Date.now(), tabs: session.tabs.map(tab => ({ ...tab, ...openedPages.get(tab.id) })) }
+        : session)
+    }
     const remaining = new Map(validSessions.map(session => [session.sessionId, session]))
     const assignments = new Map()
 
@@ -69,6 +97,16 @@ export async function setupTabsIPC(options = {}) {
       if (matching) {
         assignments.set(liveManager, matching)
         remaining.delete(liveManager.sessionId)
+      }
+    }
+    // Another device may have moved all of a window's tabs to a new one
+    const syncedTabIds = new Set(validSessions.flatMap(session => session.tabs.map(tab => tab.id)))
+    for (const liveManager of liveManagers) {
+      if (assignments.has(liveManager)) continue
+      const moved = Array.from(remaining.values()).find(session => session.tabs.some(tab => liveManager.tabs.has(tab.id)))
+      if (moved && liveManager.getSyncSession().tabs.every(tab => syncedTabIds.has(tab.id) || !readTabs.has(tab.id))) {
+        assignments.set(liveManager, moved)
+        remaining.delete(moved.sessionId)
       }
     }
     if (!assignments.has(manager) && remaining.size > 0) {
@@ -80,26 +118,65 @@ export async function setupTabsIPC(options = {}) {
     // Claim every session before the first replacement awaits, so a window
     // that opens meanwhile, such as a reopened closed window, takes none of
     // them, and no window saves its current tabs to the session it now has.
-    for (const [liveManager, session] of assignments) liveManager.claimSyncSession(session.sessionId)
+    // The other windows keep theirs, but don't save tabs that are about to move.
+    for (const liveManager of liveManagers) {
+      liveManager.claimSyncSession(assignments.get(liveManager)?.sessionId ?? liveManager.sessionId)
+    }
     // Turning tabs off or on meanwhile waits, so every window takes its session
     return TabManager.runSyncApply(async () => {
+      const assignedManagers = new Map(Array.from(assignments, ([liveManager, session]) => [session.sessionId, liveManager]))
+      // Windows that got no synced session stay open, and keep the tabs that aren't in one
+      const otherManagers = liveManagers.filter(liveManager => !assignments.has(liveManager))
       try {
-        for (const [liveManager, session] of assignments) {
-          await liveManager.replaceFromSyncData(session)
+        // First, so that all windows change or none
+        if (!await replaceAllTabSessions([
+          ...withOpenedPages(validSessions).map(session => {
+            const liveManager = assignedManagers.get(session.sessionId)
+            if (!liveManager) return session
+            const { activeTabId, bounds, tabs } = liveManager.getSessionData()
+            const keptTabs = tabs.filter(tab => !syncedTabIds.has(tab.id) && readTabs.get(tab.id) !== tab.url)
+            return {
+              ...session,
+              tabs: [...session.tabs, ...keptTabs],
+              ...(keptTabs.some(tab => tab.id === activeTabId) && { activeTabId }),
+              ...(bounds && { bounds })
+            }
+          }),
+          ...otherManagers.map(liveManager => {
+            const session = liveManager.getSessionData()
+            return { sessionId: liveManager.sessionId, ...session, tabs: session.tabs.filter(tab => !syncedTabIds.has(tab.id)) }
+          }).filter(session => session.tabs.length > 0)
+        ])) return false
+
+        const restoreNavigationHistory = await getStoredRememberTabNavigationHistory()
+        // The user reopened a window that tabs were about to move to. The next sync finds it open
+        if (Array.from(TabManager.getAll()).some(liveManager => !liveManagers.includes(liveManager) &&
+          validSessions.some(session => session.sessionId === liveManager.sessionId))) return false
+
+        // All at once, so the user can't open a page in a tab that has left one window and not reached the other
+        const shownSessions = withOpenedPages(validSessions)
+        for (const session of shownSessions) {
+          await assignedManagers.get(session.sessionId)
+            ?.replaceFromSyncData(session, { readTabs, syncedTabIds, restoreNavigationHistory })
         }
+        for (const liveManager of otherManagers) liveManager.removeTabsMovedBySync(syncedTabIds)
+
+        // With what the user changed since the first save, and without the windows closed since then
+        const openManagers = Array.from(TabManager.getAll()).filter(liveManager => !liveManager.browserWindow.isDestroyed())
+        const openSessionIds = new Set([...assignedManagers.keys(), ...openManagers.map(liveManager => liveManager.sessionId)])
+        return await replaceAllTabSessions([
+          ...openManagers.map(liveManager => ({ sessionId: liveManager.sessionId, ...liveManager.getSessionData() }))
+            .filter(session => session.tabs.length > 0),
+          ...shownSessions.filter(session => !openSessionIds.has(session.sessionId))
+        ])
       } finally {
-        // A failed replacement would otherwise keep holding the later windows' saves
-        for (const liveManager of assignments.keys()) liveManager.releaseSyncSessionClaim()
+        for (const liveManager of liveManagers) {
+          // A failed replacement would otherwise keep holding the later windows' saves
+          liveManager.releaseSyncSessionClaim()
+          // What the claim held, and what a failed save left out
+          if (!liveManager.browserWindow.isDestroyed()) liveManager._scheduleSessionSave()
+        }
       }
-      const localBounds = new Map(Array.from(assignments, ([liveManager, session]) => (
-        [session.sessionId, liveManager._getCurrentBounds()]
-      )))
-      return replaceAllTabSessions(validSessions.map(session => ({
-        ...session,
-        ...(localBounds.get(session.sessionId) && {
-          bounds: localBounds.get(session.sessionId)
-        })
-      })))
     })
   }, false)
 
@@ -351,7 +428,7 @@ export async function setupTabsIPC(options = {}) {
 
     let moved = 0
     for (const tabId of new Set(tabIds)) {
-      if (typeof tabId === 'string' && manager.tabs.has(tabId) && await TabManager.moveTabToWindow(tabId, targetWindowId)) {
+      if (typeof tabId === 'string' && manager.tabs.has(tabId) && await TabManager.moveTabToWindow(tabId, targetWindowId, manager)) {
         moved += 1
       }
     }

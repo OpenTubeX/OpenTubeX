@@ -249,6 +249,19 @@ body {
   --switch-touch-height: 36px;
 }
 
+/* WebViews before Chromium 113 lack linear(). An invalid easing drops the
+   whole transition or animation that uses it. */
+@supports not (transition-timing-function: linear(0, 1)) {
+  body {
+    --motion-fast-spatial: 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9);
+    --motion-default-spatial: 450ms cubic-bezier(0.38, 1.21, 0.22, 1);
+    --motion-slow-spatial: 650ms cubic-bezier(0.39, 1.29, 0.35, 0.98);
+    --motion-fast-effects: 150ms cubic-bezier(0.31, 0.94, 0.34, 1);
+    --motion-default-effects: 250ms cubic-bezier(0.34, 0.8, 0.34, 1);
+    --motion-slow-effects: 350ms cubic-bezier(0.34, 0.88, 0.34, 1);
+  }
+}
+
 :root {
   /* The UI Density setting scales the spacing of lists, cards, menus, the side
      navigation and Settings. App.vue sets it from UI_DENSITY_SCALES; Default

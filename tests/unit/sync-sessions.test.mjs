@@ -305,6 +305,151 @@ test('an explicit shared mode mirrors the newest shared session set', () => {
   assert.deepEqual(result.sessionsToApply, [session('desktop-new', 5)])
 })
 
+// A desktop with two windows, and the phone that shows the tabs of the first
+function createSharedDevices() {
+  const url = route => `app://bundle/index.html#${route}`
+  const tab = (id, route, extra) => ({
+    id, url: url(route), title: id, isPinned: false, color: null, groupId: null, automaticallyUnloaded: false, isUnloaded: true, ...extra
+  })
+  const desktop = [
+    {
+      sessionId: 'win-1',
+      updatedAt: 10,
+      activeTabId: 'a',
+      groups: [{ id: 'g', name: 'Research', color: 'blue' }],
+      tabs: [tab('a', '/watch/a', { color: 'red', isUnloaded: false }), tab('b', '/search/x%20y?type=video', { groupId: 'g' })],
+    },
+    { sessionId: 'win-2', updatedAt: 9, activeTabId: 'c', groups: [], tabs: [tab('c', '/history')] },
+  ]
+  const phoneTab = (id, route, extra) => ({ id, url: `https://localhost${route}`, title: id, isPinned: false, ...extra })
+  const phone = [{ sessionId: 'win-1', updatedAt: 20, activeTabId: 'a', tabs: [phoneTab('a', '/watch/a'), phoneTab('b', '/search/x%20y?type=video')] }]
+  const shared = { version: 1, mode: 'shared', devices: {}, shared: desktop, deletedSessions: {} }
+  const sync = (platform, localSessions, remoteValue, previousValue = shared) => mergeSyncSessions({
+    localSessions, remoteValue, previousValue, deviceId: platform, platform, preferredMode: 'shared',
+  })
+  return { desktop, phone, phoneTab, shared, sync, tab }
+}
+
+test('an unchanged phone keeps the shared windows, groups and colors, and applies nothing', () => {
+  const { phone, shared, sync } = createSharedDevices()
+  const result = sync('mobile', phone, shared)
+  assert.deepEqual(result.document.shared, shared.shared)
+  assert.deepEqual(result.sessionsToApply, phone)
+
+  // A phone that updates the app still names its tabs like before
+  const updated = sync('mobile', [{ ...phone[0], sessionId: 'mobile' }], shared)
+  assert.deepEqual(updated.document.shared, shared.shared)
+})
+
+test('tabs a phone opens, closes and changes keep the groups, colors and other windows of the shared set', () => {
+  const { desktop, phone, phoneTab, shared, sync, tab } = createSharedDevices()
+  phone[0].tabs = [phoneTab('b', '/channel/b', { isPinned: true }), phoneTab('new', '/home')]
+  phone[0].activeTabId = 'new'
+  const { document, sessionsToApply } = sync('mobile', phone, shared)
+  assert.deepEqual(document.shared[1], desktop[1])
+  assert.deepEqual(document.shared[0].groups, desktop[0].groups)
+  assert.equal(document.shared[0].activeTabId, 'new')
+  assert.deepEqual(document.shared[0].tabs.map(({ id, groupId, isPinned }) => ({ id, groupId, isPinned })), [
+    // Pinned tabs leave their group, like on desktop
+    { id: 'b', groupId: null, isPinned: true },
+    { id: 'new', groupId: undefined, isPinned: false },
+  ])
+  assert.equal(getSyncTabRoute(document.shared[0].tabs[0].url), '/channel/b')
+  assert.deepEqual(sessionsToApply, phone)
+
+  // While the desktop used its second window
+  const other = { ...desktop[1], updatedAt: 15, activeTabId: 'd', tabs: [tab('d', '/stats')] }
+  const concurrent = sync('mobile', phone, { ...shared, shared: [desktop[0], other] })
+  assert.deepEqual(concurrent.document.shared, [document.shared[0], other])
+
+  // A phone with an earlier version uploads only its own tabs
+  const onDesktop = sync('desktop', desktop, { ...document, shared: [{ ...phone[0], sessionId: 'mobile' }] })
+  assert.deepEqual(onDesktop.sessionsToApply.map(session => session.sessionId), ['win-1', 'win-2'])
+  assert.deepEqual(onDesktop.sessionsToApply[0].groups, desktop[0].groups)
+})
+
+test('a tab that a desktop moved stays in one window when a phone changes the window it left', () => {
+  const { desktop, phone, phoneTab, shared, sync, tab } = createSharedDevices()
+  const [first, second] = desktop
+  phone[0].tabs[0] = phoneTab('a', '/watch/other')
+  const merge = remote => sync('mobile', phone, { ...shared, shared: remote }).document.shared
+    .map(({ sessionId, tabs }) => [sessionId, tabs.map(({ id, url }) => `${id} ${getSyncTabRoute(url)}`)])
+  const shown = ['win-1', ['a /watch/other', 'b /search/x%20y?type=video']]
+
+  // The desktop moved a tab to its other window, which it also uses otherwise
+  const other = { ...second, updatedAt: 15, tabs: [tab('b', '/search/x%20y?type=video'), tab('d', '/stats')] }
+  assert.deepEqual(merge([{ ...first, tabs: [first.tabs[0]] }, other]), [shown, ['win-2', ['d /stats']]])
+  // Then it closed the window
+  assert.deepEqual(merge([other]), [['win-2', ['d /stats']], shown])
+})
+
+test('saved windows that are not open belong to the shared set, but not to the tabs of their device', () => {
+  const { desktop: [opened, unopened], shared } = createSharedDevices()
+  const merge = remoteValue => mergeSyncSessions({
+    localSessions: [opened],
+    unopenedSessions: [unopened],
+    remoteValue,
+    previousValue: shared,
+    deviceId: 'desktop',
+    platform: 'desktop',
+    preferredMode: 'shared',
+  })
+  const { document, sessionsToApply } = merge(shared)
+  assert.deepEqual(document.shared, shared.shared)
+  assert.deepEqual(sessionsToApply, shared.shared)
+  assert.deepEqual(document.devices.desktop.sessions, [opened])
+
+  // Another device turned shared tabs off meanwhile
+  const separate = merge({ ...shared, mode: 'separate' })
+  assert.equal(separate.mode, 'separate')
+  assert.deepEqual(separate.document.devices.desktop.sessions, [opened])
+  assert.deepEqual(separate.sessionsToApply, [opened])
+})
+
+test('a phone keeps the other windows of a set from a desktop without tab groups', () => {
+  const { desktop, phone, phoneTab, shared, sync } = createSharedDevices()
+  const ungrouped = { ...shared, shared: desktop.map(({ groups, ...item }) => item) }
+  phone[0].tabs.push(phoneTab('new', '/home'))
+  const { document } = sync('mobile', phone, ungrouped, ungrouped)
+  assert.deepEqual(document.shared.map(item => item.tabs.map(({ id }) => id)), [['a', 'b', 'new'], ['c']])
+})
+
+test('shared tabs settle while each device loads other tabs and orders its windows differently', () => {
+  const { desktop, shared, sync } = createSharedDevices()
+  const other = structuredClone(desktop).reverse()
+  other[1].tabs[0].isUnloaded = true
+  other[1].tabs[1].isUnloaded = false
+  other[0].tabs[0].title = 'Verlauf'
+  const devices = [structuredClone(desktop), other]
+  const previous = [shared, shared]
+  let remote = shared
+  for (let round = 0; round < 6; round++) {
+    const device = round % 2
+    const result = sync('desktop', devices[device], remote, previous[device])
+    assert.equal(result.sessionsToApply.length, 2)
+    assert.deepEqual(result.sessionsToApply, devices[device], 'nothing to apply')
+    assert.deepEqual(result.document.shared, shared.shared, 'nothing to upload')
+    previous[device] = remote = result.document
+  }
+})
+
+test('a device takes over the tabs of the device that turned shared tabs on, even with newer tabs of its own', () => {
+  const { desktop, shared, sync } = createSharedDevices()
+  const local = [{ ...session('desktop', 50), groups: [] }]
+  const separate = { ...shared, mode: 'separate', shared: [] }
+  const result = mergeSyncSessions({
+    localSessions: local,
+    remoteValue: shared,
+    previousValue: separate,
+    deviceId: 'desktop',
+    platform: 'desktop',
+    preferredMode: 'separate',
+  })
+  assert.equal(result.mode, 'shared')
+  assert.deepEqual(result.sessionsToApply, desktop)
+  assert.deepEqual(sync('desktop', result.sessionsToApply, result.document, result.document).document.shared, desktop)
+})
+
 test('switching to shared mode publishes the local tabs intentionally', () => {
   const previous = {
     version: 1,

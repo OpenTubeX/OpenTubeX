@@ -30,19 +30,22 @@ export const tabs = {
 
   /**
    * Get all open windows as portable session snapshots for encrypted sync.
+   * @param {boolean} [includeUnopened] also the saved sessions without a window
    * @returns {Promise<Array>}
    */
-  getSyncSessions: () => {
-    return ipcRenderer.invoke(IpcChannels.TABS_GET_SYNC_SESSIONS)
+  getSyncSessions: (includeUnopened = false) => {
+    return ipcRenderer.invoke(IpcChannels.TABS_GET_SYNC_SESSIONS, includeUnopened)
   },
 
   /**
    * Apply portable session snapshots received through encrypted sync.
    * @param {Array} sessions
+   * @param {Array<{ id: string, url: string }>} [readTabs] the tabs that the sessions are based on, from
+   *   `getSyncSessions`. The user opened other tabs, and other pages in these, since then, so they stay
    * @returns {Promise<boolean>}
    */
-  applySyncSessions: (sessions) => {
-    return ipcRenderer.invoke(IpcChannels.TABS_APPLY_SYNC_SESSIONS, sessions)
+  applySyncSessions: (sessions, readTabs) => {
+    return ipcRenderer.invoke(IpcChannels.TABS_APPLY_SYNC_SESSIONS, sessions, readTabs)
   },
 
   /**

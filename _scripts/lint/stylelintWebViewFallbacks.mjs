@@ -4,6 +4,7 @@
 // - relative colors (Chrome 119), whose origin is usually a custom property
 // - rules naming :popover-open (Chrome 114), even inside :is()
 // - subgrid (Chrome 117) and cap units (Chrome 118)
+// - linear() easings (Chrome 113) and if() (Chrome 137)
 import stylelint from 'stylelint'
 
 const RELATIVE_COLOR = /\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(\s*from\s/gi
@@ -15,7 +16,12 @@ const RELATIVE_COLOR_TEST = /\(\s*color\s*:\s*(?:light-dark\(\s*)?(?:rgba?|hsla?
 const POLYFILLED_FUNCTION = /^(?:rgba?|oklch)$/i
 // The native pseudo-class, not the popover polyfill's escaped class.
 const POPOVER_OPEN = /(?<!\\):popover-open\b/
-const NEEDS_PRECEDING_FALLBACK = /(?<![\w-])subgrid(?![\w-])|\d(?:\.\d+)?r?cap(?![\w-])/i
+const LINEAR_EASING = /(?<![\w-])linear\(/i
+// Combined with other conditions, it could be false without linear(), too.
+const NO_LINEAR_EASING_QUERY = /^not\s+\(\s*(?:transition|animation)-timing-function\s*:\s*linear\([^()]*\)\s*\)$/i
+// The queries of CSS if(), as Sass has a function of the same name.
+const CSS_IF = /(?<![\w-])if\(\s*(?:not\s+)?\(*(?:style|media|supports)\(/i
+const NEEDS_PRECEDING_FALLBACK = new RegExp(`(?<![\\w-])subgrid(?![\\w-])|\\d(?:\\.\\d+)?r?cap(?![\\w-])|${LINEAR_EASING.source}|${CSS_IF.source}`, 'i')
 
 /**
  * The @supports block around a node that requires relative colors, such as
@@ -217,7 +223,7 @@ popoverOpenRule.messages = popoverOpenMessages
 
 const precedingFallbackName = 'opentubex/preceding-fallback'
 const precedingFallbackMessages = stylelint.utils.ruleMessages(precedingFallbackName, {
-  rejected: prop => `WebViews before Chrome 118 drop subgrid and cap units. Declare ${prop} before it with a value they support.`
+  rejected: prop => `Older WebViews drop linear() (before Chrome 113), subgrid (117), cap units (118) and if() (137). Declare ${prop} before it with a value they support.`
 })
 
 /** @type {import('stylelint').Rule} */
@@ -235,8 +241,39 @@ const precedingFallbackRule = primary => (root, result) => {
 precedingFallbackRule.ruleName = precedingFallbackName
 precedingFallbackRule.messages = precedingFallbackMessages
 
+const linearEasingName = 'opentubex/linear-easing-fallback'
+const linearEasingMessages = stylelint.utils.ruleMessages(linearEasingName, {
+  rejected: prop => `WebViews before Chrome 113 drop every transition and animation that uses ${prop}. Declare it with a cubic-bezier() in @supports not (transition-timing-function: linear(0, 1)) after it, under the same selector.`
+})
+
+/** @type {import('stylelint').Rule} */
+const linearEasingRule = primary => (root, result) => {
+  if (!stylelint.utils.validateOptions(result, linearEasingName, { actual: primary, possible: [true] })) return
+  const isFallbackBlock = node => node.type === 'atrule' && node.name === 'supports' && NO_LINEAR_EASING_QUERY.test(node.params)
+  /** Easings that still need a fallback, by property and the rules around them */
+  const missing = new Map()
+  root.walkDecls(/^--/, decl => {
+    const scope = [decl.prop]
+    let isFallback = false
+    for (let node = decl.parent; node && node.type !== 'root'; node = node.parent) {
+      if (isFallbackBlock(node)) isFallback = true
+      else scope.push(node.type === 'atrule' ? `@${node.name} ${node.params}` : node.selector)
+    }
+    const key = JSON.stringify(scope)
+    if (LINEAR_EASING.test(decl.value)) missing.set(key, [...missing.get(key) ?? [], decl])
+    // Only a later declaration overrides the easing
+    else if (isFallback && !CSS_IF.test(decl.value)) missing.delete(key)
+  })
+  for (const decl of [...missing.values()].flat()) {
+    stylelint.utils.report({ ruleName: linearEasingName, result, node: decl, message: linearEasingMessages.rejected(decl.prop), word: decl.prop })
+  }
+}
+linearEasingRule.ruleName = linearEasingName
+linearEasingRule.messages = linearEasingMessages
+
 export default [
   stylelint.createPlugin(relativeColorName, relativeColorRule),
   stylelint.createPlugin(popoverOpenName, popoverOpenRule),
   stylelint.createPlugin(precedingFallbackName, precedingFallbackRule),
+  stylelint.createPlugin(linearEasingName, linearEasingRule),
 ]

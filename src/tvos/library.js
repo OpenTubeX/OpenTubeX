@@ -10,6 +10,7 @@ import { isExternalMediaHistoryId } from '../renderer/helpers/externalMediaHisto
 import { setDataScope } from '../datastores/handlers/dataScope.js'
 import { dataScopeLoading } from '../renderer/helpers/sync-data-scope.js'
 import { refreshSubscriptionFeed } from '../renderer/helpers/subscriptionFeedRefresh.js'
+import { getSubscriptionsForFeed } from '../renderer/helpers/subscription-channels'
 import { subscribeToChannel, unsubscribeFromChannel } from '../renderer/helpers/channel-subscriptions.js'
 import { ToastEventBus } from '../renderer/helpers/utils'
 import { hasReachedWatchedThreshold, isHistoryEntryWatched } from '../history.js'
@@ -187,14 +188,29 @@ export async function unsubscribe({ id }) {
 }
 
 /**
+ * When an empty feed last loaded each channel. The app asks for the feed again
+ * with every change, so channels that failed to load wait before the next try.
+ * @type {Map<string, number>}
+ */
+const triedChannels = new Map()
+const RETRY_CHANNEL_MS = 5 * 60_000
+
+/**
  * The newest videos of the subscribed channels, from the cache the other apps
  * keep. With `refresh`, loads the channels first, like the Refresh button.
  * @param {{ refresh?: boolean }} input
  */
 export async function feed({ refresh = false }) {
-  const cached = store.getters.getSubscriptionVideosFeed
-  if (refresh || cached.videos.length === 0) {
-    await refreshSubscriptionFeed('videos', { t })
+  const emptyChannelIds = store.getters.getSubscriptionVideosFeed.videos.length > 0
+    ? []
+    : getSubscriptionsForFeed(store.getters.getActiveFeedSubscriptions, 'videos').map(channel => channel.id)
+  // Channels that loaded without any videos are in the cache, too
+  const isUnloaded = emptyChannelIds.some(id => !store.getters.getVideoCache[id]?.videos &&
+    Date.now() - (triedChannels.get(id) ?? -Infinity) >= RETRY_CHANNEL_MS)
+  if (refresh || isUnloaded) {
+    const result = await refreshSubscriptionFeed('videos', { t })
+    // null when another refresh was still running
+    if (result !== null) for (const id of emptyChannelIds) triedChannels.set(id, Date.now())
   }
   const { videos } = store.getters.getSubscriptionVideosFeed
   return {

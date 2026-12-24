@@ -125,7 +125,7 @@ async function main() {
 
   for (const check of [
     () => validatePullRequestTemplate(body),
-    () => validateReleaseNoteRequirement(body, files.map(({ filename }) => filename)),
+    () => validateReleaseNoteRequirement(body, files.filter(({ status }) => status !== 'removed').map(({ filename }) => filename)),
     () => validateReleaseNotes(event, files),
   ]) {
     try {

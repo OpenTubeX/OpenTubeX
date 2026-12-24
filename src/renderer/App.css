@@ -146,15 +146,6 @@
   padding-block-start: var(--app-safe-area-inset-top);
 }
 
-/* WebViews before Chromium 113 lack the motion tokens' linear() easing, which
-   would invalidate every transition declaration that uses these. */
-@supports not (transition-timing-function: linear(0, 1)) {
-  .app {
-    --mobile-nav-reveal-motion: 280ms cubic-bezier(0.2, 0, 0, 1);
-    --mobile-nav-hide-motion: 220ms cubic-bezier(0.4, 0, 1, 1);
-  }
-}
-
 .app.capacitorTabs {
   padding-inline: var(--safe-area-inset-inline-start) var(--safe-area-inset-inline-end);
 }
@@ -450,6 +441,12 @@
   --mobile-fullscreen-swipe-settle: 400ms linear(0, 0.062, 0.191, 0.337, 0.475, 0.594, 0.692, 0.769, 0.829, 0.874, 0.908, 0.934, 0.952, 0.966, 0.976, 0.983, 0.988, 0.991, 0.994, 0.996, 1);
 
   transition: translate var(--mobile-fullscreen-swipe-settle), scale var(--mobile-fullscreen-swipe-settle);
+}
+
+@supports not (transition-timing-function: linear(0, 1)) {
+  .appMobilePlayer .app :deep(.ftVideoPlayer.mobileFullscreenSwipeSettling > :is(.player, .countdownPoster, .musicAudioSurface)) {
+    --mobile-fullscreen-swipe-settle: 400ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
 }
 /* stylelint-enable selector-max-compound-selectors */
 

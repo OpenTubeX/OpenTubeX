@@ -97,6 +97,12 @@
     ft-loader-spin 4666ms linear infinite;
 }
 
+@supports not (animation-timing-function: linear(0, 1)) {
+  .activeIndicator {
+    --loader-spring: cubic-bezier(0.39, 1.29, 0.35, 0.98);
+  }
+}
+
 .inline .activeIndicator {
   inset: 0;
 }

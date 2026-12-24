@@ -420,14 +420,13 @@ async function resolvePlatformChannelInfo(key, { platform, id }) {
     // that look up their items' channels don't load it before they need it
     const { getPlatform } = await import('../../platforms/index')
     const channel = await getPlatform(platform).getChannel(getPlatformFetch(platform), id)
-
-    if (channel === null) {
-      resolvedChannels.set(key, null)
-      return null
+    // The channel's page may have loaded its details in the meantime.
+    if (resolvedChannels.has(key)) {
+      return resolvedChannels.get(key)
     }
 
-    const info = { name: channel.name, thumbnail: channel.avatar ?? '' }
-    resolvedChannels.set(key, info)
+    const info = channel && { name: channel.name, thumbnail: channel.avatar ?? '' }
+    cacheResolvedChannel(key, info)
     return info
   } catch (error) {
     console.error(`Failed to fetch the channel info for ${key}:`, error)

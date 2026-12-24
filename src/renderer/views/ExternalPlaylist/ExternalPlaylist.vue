@@ -102,7 +102,7 @@
 </template>
 
 <script setup>
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { FtIcon } from '@opentubex/icons'
@@ -143,9 +143,14 @@ const channelRoute = computed(() => playlist.value?.channelId
   : null)
 
 let loadGeneration = 0
+/** @type {AbortController | null} */
+let loadController = null
 
 async function loadPlaylist() {
   const generation = ++loadGeneration
+  loadController?.abort()
+  const controller = new AbortController()
+  loadController = controller
   isLoading.value = true
   // A page of the previous playlist may still be loading
   loadingMore.value = false
@@ -163,7 +168,7 @@ async function loadPlaylist() {
   setTabTitle(platform.value.name, { placeholder: true })
   const pageRoute = route.fullPath
   try {
-    const result = await platform.value.getPlaylist(getPlatformFetch(platform.value.id), playlistId.value, null)
+    const result = await platform.value.getPlaylist(getPlatformFetch(platform.value.id), playlistId.value, null, controller.signal)
     if (generation !== loadGeneration) return
     playlist.value = result.playlist
     notFound.value = result.playlist === null
@@ -189,7 +194,7 @@ async function loadMore() {
   loadingMore.value = true
   pageError.value = false
   try {
-    const result = await platform.value.getPlaylist(getPlatformFetch(platform.value.id), playlistId.value, continuation.value)
+    const result = await platform.value.getPlaylist(getPlatformFetch(platform.value.id), playlistId.value, continuation.value, loadController?.signal)
     if (generation !== loadGeneration) return
     results.value = [...results.value, ...result.page.results]
     continuation.value = result.page.continuation
@@ -201,6 +206,11 @@ async function loadMore() {
     if (generation === loadGeneration) loadingMore.value = false
   }
 }
+
+onBeforeUnmount(() => {
+  loadGeneration++
+  loadController?.abort()
+})
 
 watch([() => route.query.platform, () => route.query.id], loadPlaylist, { immediate: true })
 </script>
