@@ -125,7 +125,8 @@ export function createPlatformLiveNotifier({
     // already announced and announce them all again.
     const saved = /** @type {{ known: Record<string, string[]> } | undefined} */ (
       await readJsonState(file, `${platform} live notification state`, hasKnownStreams))
-    known = saved?.known ?? {}
+    // Turning notifications off meanwhile cleared the streams, which the saved ones must not bring back
+    known ??= saved?.known ?? {}
     return /** @type {Record<string, string[]>} */ (known)
   }
 
