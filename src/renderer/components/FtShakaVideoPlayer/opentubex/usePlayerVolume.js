@@ -58,7 +58,15 @@ export function usePlayerVolume({
 
   /** The last volume above 0 that the viewer settled on, which unmuting at volume 0 restores. */
   let audibleVolume = 1
-  let wasMuted = false
+
+  /** The volume and mute that updateVolume last handled. The video differs from it while a volumechange is still to come. */
+  let handledState = { volume: 1, muted: false }
+
+  /**
+   * The output device that the volume belongs to.
+   * @type {string | null}
+   */
+  let volumeDevice = null
 
   /**
    * Imported or synced settings aren't range-checked, so keep the step within the slider's range.
@@ -97,8 +105,11 @@ export function usePlayerVolume({
   function updateVolume() {
     const video_ = video.value
     const muted = video_.muted || video_.volume === 0
-    const unmuted = wasMuted && !video_.muted
-    wasMuted = video_.muted
+    const unmuted = handledState.muted && !video_.muted
+    // Changes made before the volumechange arrives share it, so a mute can come with the device's volume
+    const setForDevice = video_.volume === deviceVolume && video_.muted === handledState.muted
+    deviceVolume = null
+    handledState = { volume: video_.volume, muted: video_.muted }
     shortsControls.shortsMuted.value = muted
     scrollMiniPlayer.scrollMiniVolume.value = muted ? 0 : video_.volume
 
@@ -108,8 +119,6 @@ export function usePlayerVolume({
       playerStats.stats.volume = (video_.volume * 100).toFixed(1)
     }
 
-    const setForDevice = video_.volume === deviceVolume
-    deviceVolume = null
     const sponsorBlockVolumeChange = !setForDevice && sponsorBlock.sponsorBlockMuteController.handleVolumeChange()
     if (!setForDevice) {
       sponsorBlock.skippedSponsorBlockSegments.value
@@ -148,7 +157,7 @@ export function usePlayerVolume({
     }
 
     // Turning the volume down to 0 mutes, so remember the volume that unmuting restores
-    setRememberedPlayerVolume(video_.volume || audibleVolume, muted, audioOutputDevice.value)
+    setRememberedPlayerVolume(video_.volume || audibleVolume, muted, volumeDevice)
   }
 
   /**
@@ -162,14 +171,14 @@ export function usePlayerVolume({
       return
     }
 
+    volumeDevice = audioOutputDevice.value
     let volume = store.getters.getDefaultVolume
     let muted = volume === 0
     if (store.getters.getRememberVolume) {
-      const device = audioOutputDevice.value
-      const remembered = getRememberedPlayerVolume(device)
+      const remembered = getRememberedPlayerVolume(volumeDevice)
       if (remembered !== null) ({ volume, muted } = remembered)
       // Also remember a device's first volume, so that changing another device's doesn't affect it
-      setRememberedPlayerVolume(volume, muted, device)
+      setRememberedPlayerVolume(volume, muted, volumeDevice)
       refreshAudioOutputDevice()
     }
     if (volume > 0) audibleVolume = volume
@@ -183,33 +192,43 @@ export function usePlayerVolume({
 
     videoElement.volume = volume
     videoElement.muted = muted
-    wasMuted = muted
-    initialVolumeState = { volume: videoElement.volume, muted: videoElement.muted }
+    handledState = { volume: videoElement.volume, muted: videoElement.muted }
+    initialVolumeState = handledState
     initialVolumeApplied = true
     emit('volume-updated', videoElement.muted ? 0 : videoElement.volume)
   }
 
-  // Also runs shortly after the first video of a session opens, once the device is known
-  watch(audioOutputDevice, device => {
+  function applyDeviceVolume() {
     const video_ = video.value
-    if (!initialVolumeApplied || !video_ || isMobilePlayer() || !store.getters.getRememberVolume) return
+    if (!initialVolumeApplied || !video_ || isMobilePlayer()) return
 
-    const remembered = getRememberedPlayerVolume(device)
+    // The viewer's last change still belongs to the previous device, so let updateVolume save it first
+    if (video_.volume !== handledState.volume || video_.muted !== handledState.muted) {
+      video_.addEventListener('volumechange', applyDeviceVolume, { once: true })
+      return
+    }
+
+    volumeDevice = audioOutputDevice.value
+    if (!store.getters.getRememberVolume) return
+
+    const remembered = getRememberedPlayerVolume(volumeDevice)
     if (remembered === null || remembered.volume === 0) return
-    const muted = video_.muted && !sponsorBlock.sponsorBlockMuteController.isMutedBySponsorBlock()
-    // If the viewer just changed the mute, its volumechange is still to come and will look like it was set for the device
-    setRememberedPlayerVolume(remembered.volume, video_.muted === wasMuted ? remembered.muted : muted, device)
+    setRememberedPlayerVolume(remembered.volume, remembered.muted, volumeDevice)
 
     // Only the volume follows the device. A muted video stays muted, and one that the viewer unmuted
     // stays audible, even if the channel's volume is 0, which only mutes new videos.
     const volume = savedChannelVolume.value || remembered.volume
     audibleVolume = volume
     if (volume === video_.volume) return
+    const muted = video_.muted && !sponsorBlock.sponsorBlockMuteController.isMutedBySponsorBlock()
     initialVolumeState = { volume, muted }
     deviceVolume = volume
     video_.volume = volume
     emit('volume-updated', muted ? 0 : volume)
-  })
+  }
+
+  // Also runs shortly after the first video of a session opens, once the device is known
+  watch(audioOutputDevice, applyDeviceVolume)
 
   // Retained Shorts players share the page's value with the other players
   onActivated(() => {

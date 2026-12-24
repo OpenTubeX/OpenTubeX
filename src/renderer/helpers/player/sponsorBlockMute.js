@@ -4,11 +4,15 @@ export function createSponsorBlockMuteController({ getMuted, setMuted }) {
   let mutedBeforeSponsorBlock = false
   let overridden = false
   let pendingMutedValue = null
-  // Whether the mute that the last volumechange reported came from SponsorBlock rather than the viewer
+  // Whether the element's current mute came from SponsorBlock rather than the viewer
   let mutedBySponsorBlock = false
 
   function applyMuted(muted) {
     if (getMuted() === muted) {
+      // The viewer undid the opposite change before its volumechange, which then never arrives
+      if (pendingMutedValue !== muted) {
+        pendingMutedValue = null
+      }
       return
     }
 
@@ -48,8 +52,10 @@ export function createSponsorBlockMuteController({ getMuted, setMuted }) {
 
   function handleVolumeChange() {
     const muted = getMuted()
-    if (pendingMutedValue !== null && muted === pendingMutedValue) {
-      pendingMutedValue = null
+    const isPendingChange = muted === pendingMutedValue
+    // Otherwise the viewer changed it back, so a later change to that value is the viewer's too
+    pendingMutedValue = null
+    if (isPendingChange) {
       mutedBySponsorBlock = muted
       return true
     }
@@ -107,8 +113,7 @@ export function createSponsorBlockMuteController({ getMuted, setMuted }) {
   return {
     enforceMuted,
     handleVolumeChange,
-    /** Whether the element's mute came from SponsorBlock, also before its volumechange arrives. */
-    isMutedBySponsorBlock: () => mutedBySponsorBlock || pendingMutedValue === true,
+    isMutedBySponsorBlock: () => mutedBySponsorBlock,
     reset,
     setSourceActive,
     setSourceSuppressed,

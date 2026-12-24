@@ -28,7 +28,10 @@ export async function refreshAudioOutputDevice() {
   try {
     if (!listening) {
       listening = true
-      window.ftElectron.handleAudioOutputDeviceChanged(name => { device.value = name })
+      window.ftElectron.handleAudioOutputDeviceChanged(name => {
+        latestRefresh++
+        device.value = name
+      })
       navigator.mediaDevices.addEventListener('devicechange', refreshAudioOutputDevice)
     }
     // The main process only knows the device on Linux
