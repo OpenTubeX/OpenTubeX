@@ -113,7 +113,6 @@
 
 .text.allowNewlines {
   white-space: pre-wrap;
-  inline-size: 55vi;
 }
 
 .tooltip {

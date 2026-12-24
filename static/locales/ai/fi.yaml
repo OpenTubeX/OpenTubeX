@@ -1532,8 +1532,10 @@ Settings:
     Downloaded Media: Seuratut ladatut mediatiedostot
     Storage Breakdown: Tallennustilan erittely
     Shown Total: Näytetty yhteensä
+    Everything Else: Kaikki muu
     Calculating: Lasketaan…
     Not Available: Tarkkaa kokoa ei ole saatavilla
+    Included In Category: Sisältyy kohtaan ”{category}”
     At Least: Vähintään {size}
     Failed To Read Storage: Joidenkin kohteiden kokoa ei voitu lukea
     Downloaded Media Description: Video-, ääni- ja tekstitystiedostot, joita lataushistoria seuraa edelleen.
@@ -1550,12 +1552,10 @@ Settings:
     Delete Partial Files Confirmation: Poistetaanko epäonnistuneiden latausten osittaiset tiedostot?
     Delete Partial Files Effect: Epäonnistuneet lataukset pysyvät Lataukset-sivulla ja alkavat alusta, kun niitä yritetään uudelleen. Jonossa olevat, keskeytetyt ja käynnissä olevat lataukset säilyttävät tiedostonsa.
     Replaceable Caches: "Väliaikaiset tiedot"
-    Application Caches: Sovelluksen välimuistit
     Browser Caches: Selaimen välimuistit
     Browser Caches Hint: Chromiumin HTTP-, GPU-, koodi-, varjostin-, service worker- ja sanastovälimuistit.
+    Other Browser Caches Hint: Chromiumin GPU-, koodi-, varjostin-, service worker- ja sanastovälimuistit.
     Clear Android Cache Confirmation: Tyhjennetäänkö Androidin selaimen välimuisti?
-    Stored App Data: Tallennetut sovellustiedot
-    Included In App Data: Sisältyy yllä näkyviin sovellustietoihin
     Browser Runtime Data: Selaimen ajonaikaiset tiedot
     Browser Runtime Data Hint: Chromiumin istunto- ja paikallinen tallennustila, evästeet, tietosuoja- ja verkkotila sekä kaatumistiedostot.
     Download Tools: Lataustyökalut

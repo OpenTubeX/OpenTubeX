@@ -1531,8 +1531,10 @@ Settings:
     Downloaded Media: 追跡中のダウンロード済みメディア
     Storage Breakdown: ストレージの内訳
     Shown Total: 表示項目の合計
+    Everything Else: その他すべて
     Calculating: 計算中…
     Not Available: 正確なサイズを取得できません
+    Included In Category: "「{category}」に含まれます"
     At Least: '{size}以上'
     Failed To Read Storage: 一部のストレージサイズを読み取れませんでした
     Downloaded Media Description: ダウンロード履歴で追跡している動画、音声、字幕ファイルです。
@@ -1549,12 +1551,10 @@ Settings:
     Delete Partial Files Confirmation: 失敗したダウンロードの部分ファイルを削除しますか？
     Delete Partial Files Effect: 失敗したダウンロードは「ダウンロード」ページに残り、再試行すると最初からやり直します。待機中、一時停止中、実行中のダウンロードはファイルを保持します。
     Replaceable Caches: "一時データ"
-    Application Caches: アプリのキャッシュ
     Browser Caches: ブラウザーのキャッシュ
     Browser Caches Hint: ChromiumのHTTP、GPU、コード、シェーダー、Service Worker、辞書の各キャッシュです。
+    Other Browser Caches Hint: ChromiumのGPU、コード、シェーダー、Service Worker、辞書の各キャッシュです。
     Clear Android Cache Confirmation: Android のブラウザーキャッシュを消去しますか？
-    Stored App Data: 保存済みのアプリデータ
-    Included In App Data: 上に表示されたアプリデータに含まれます
     Browser Runtime Data: ブラウザーの実行時データ
     Browser Runtime Data Hint: Chromiumのセッション、ローカルストレージ、Cookie、プライバシーとネットワークの状態、クラッシュファイルです。
     Download Tools: ダウンロードツール

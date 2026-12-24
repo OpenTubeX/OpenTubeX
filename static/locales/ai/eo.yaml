@@ -1620,8 +1620,10 @@ Settings:
     Downloaded Media: Spurataj elŝutitaj aŭdvidaĵoj
     Storage Breakdown: Disigo de konservejo
     Shown Total: Montrita sumo
+    Everything Else: Ĉio alia
     Calculating: Kalkulado…
     Not Available: Ĝusta grandeco ne disponeblas
+    Included In Category: Inkluzivita en “{category}”
     At Least: Almenaŭ {size}
     Failed To Read Storage: Kelkaj konservaj grandecoj ne povis esti legitaj
     Downloaded Media Description: Video-, son- kaj subtekstaj dosieroj, kiujn la elŝuta historio ankoraŭ spuras.
@@ -1638,12 +1640,10 @@ Settings:
     Delete Partial Files Confirmation: Ĉu forigi la partajn dosierojn de malsukcesintaj elŝutoj?
     Delete Partial Files Effect: Malsukcesintaj elŝutoj restas sur la paĝo de elŝutoj kaj rekomencas kiam oni reprovas ilin. Vicigitaj, paŭzigitaj kaj kurantaj elŝutoj konservas siajn dosierojn.
     Replaceable Caches: "Provizoraj datumoj"
-    Application Caches: Kaŝmemoroj de la aplikaĵo
     Browser Caches: Retumilaj kaŝmemoroj
     Browser Caches Hint: Kaŝmemoroj de Chromium por HTTP, GPU, kodo, ombrigiloj, service workers kaj vortaroj.
+    Other Browser Caches Hint: Kaŝmemoroj de Chromium por GPU, kodo, ombrigiloj, service workers kaj vortaroj.
     Clear Android Cache Confirmation: Ĉu viŝi la retumilan kaŝmemoron de Android?
-    Stored App Data: Konservitaj datumoj de la aplikaĵo
-    Included In App Data: Inkluzivita en la supraj datumoj de la aplikaĵo
     Browser Runtime Data: Rultempaj datumoj de la retumilo
     Browser Runtime Data Hint: Seancaj kaj lokaj konservejoj, kuketoj, privatecaj kaj retaj statoj kaj kolapsaj dosieroj de Chromium.
     Download Tools: Elŝutiloj

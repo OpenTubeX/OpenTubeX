@@ -1766,8 +1766,10 @@ Settings:
     Downloaded Media: Nagevolgde afgelaaide media
     Storage Breakdown: Bergingsuiteensetting
     Shown Total: Getoonde totaal
+    Everything Else: Alles anders
     Calculating: Bereken…
     Not Available: Presiese grootte nie beskikbaar nie
+    Included In Category: Ingesluit in “{category}”
     At Least: Ten minste {size}
     Failed To Read Storage: Sommige bergingsgroottes kon nie gelees word nie
     Downloaded Media Description: Video-, oudio- en onderskriflêers wat die aflaaigeskiedenis steeds naspoor.
@@ -1784,12 +1786,10 @@ Settings:
     Delete Partial Files Confirmation: Vee die gedeeltelike lêers van mislukte aflaaie uit?
     Delete Partial Files Effect: Mislukte aflaaie bly op die Aflaaie-blad en begin van voor af wanneer hulle herprobeer word. Aflaaie in die tou, gepouseerde en lopende aflaaie hou hulle lêers.
     Replaceable Caches: "Tydelike data"
-    Application Caches: Toepkasse
     Browser Caches: Blaaierkasse
     Browser Caches Hint: Chromium se HTTP-, GPU-, kode-, skadu-, service-worker- en woordeboekkasse.
+    Other Browser Caches Hint: Chromium se GPU-, kode-, skadu-, service-worker- en woordeboekkasse.
     Clear Android Cache Confirmation: Wis Android se blaaierkas?
-    Stored App Data: Gestoorde toepdata
-    Included In App Data: Ingesluit in toepdata hierbo
     Browser Runtime Data: Blaaierlooptyddata
     Browser Runtime Data Hint: Chromium se sessie- en plaaslike berging, koekies, privaatheids- en netwerkstatus, en omvallêers.
     Download Tools: Aflaaigereedskap

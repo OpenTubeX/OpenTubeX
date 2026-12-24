@@ -1532,8 +1532,10 @@ Settings:
     Downloaded Media: Registrerte nedlastede medier
     Storage Breakdown: Lagringsoversikt
     Shown Total: Vist totalt
+    Everything Else: Alt annet
     Calculating: Beregner…
     Not Available: Nøyaktig størrelse er ikke tilgjengelig
+    Included In Category: Inkludert i «{category}»
     At Least: Minst {size}
     Failed To Read Storage: Enkelte lagringsstørrelser kunne ikke leses
     Downloaded Media Description: Video-, lyd- og undertekstfiler som fortsatt er registrert i nedlastingshistorikken.
@@ -1550,12 +1552,10 @@ Settings:
     Delete Partial Files Confirmation: Vil du slette delfilene til mislykkede nedlastinger?
     Delete Partial Files Effect: Mislykkede nedlastinger blir liggende på siden Nedlastinger og starter på nytt når de prøves igjen. Nedlastinger i kø, på pause og i gang beholder filene sine.
     Replaceable Caches: "Midlertidige data"
-    Application Caches: Hurtigbuffere for programmet
     Browser Caches: Hurtigbuffere for nettleseren
     Browser Caches Hint: Chromiums hurtigbuffere for HTTP, GPU, kode, shadere, service workers og ordlister.
+    Other Browser Caches Hint: Chromiums hurtigbuffere for GPU, kode, shadere, service workers og ordlister.
     Clear Android Cache Confirmation: Tømme Androids nettleserbuffer?
-    Stored App Data: Lagrede programdata
-    Included In App Data: Inkludert i appdataene ovenfor
     Browser Runtime Data: Kjøretidsdata for nettleseren
     Browser Runtime Data Hint: Chromiums øktlagring og lokale lagringsdata, informasjonskapsler, personvern- og nettverkstilstand samt krasjfiler.
     Download Tools: Nedlastingsverktøy

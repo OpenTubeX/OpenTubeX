@@ -1534,8 +1534,10 @@ Settings:
     Downloaded Media: Skráðir niðurhalaðir miðlar
     Storage Breakdown: Sundurliðun geymslu
     Shown Total: Sýnd heildarstærð
+    Everything Else: Allt annað
     Calculating: Reikna út…
     Not Available: Nákvæm stærð er ekki tiltæk
+    Included In Category: Innifalið í „{category}“
     At Least: Að minnsta kosti {size}
     Failed To Read Storage: Ekki tókst að lesa sumar geymslustærðir
     Downloaded Media Description: Myndbands-, hljóð- og skjátextaskrár sem niðurhalsferillinn skráir enn.
@@ -1552,12 +1554,10 @@ Settings:
     Delete Partial Files Confirmation: Eyða hlutaskrám niðurhala sem mistókust?
     Delete Partial Files Effect: Niðurhöl sem mistókust haldast á síðunni Niðurhal og byrja upp á nýtt við endurtekna tilraun. Niðurhöl í biðröð, í bið og í gangi halda skrám sínum.
     Replaceable Caches: "Tímabundin gögn"
-    Application Caches: Skyndiminni forritsins
     Browser Caches: Skyndiminni vafrans
     Browser Caches Hint: HTTP-, GPU-, kóða-, skyggingar-, þjónustuvinnu- og orðabókarskyndiminni Chromium.
+    Other Browser Caches Hint: GPU-, kóða-, skyggingar-, þjónustuvinnu- og orðabókarskyndiminni Chromium.
     Clear Android Cache Confirmation: Hreinsa skyndiminni Android-vafrans?
-    Stored App Data: Geymd forritsgögn
-    Included In App Data: Innifalið í forritsgögnunum hér að ofan
     Browser Runtime Data: Keyrslugögn vafrans
     Browser Runtime Data Hint: Setugeymsla og staðbundin geymsla Chromium, vefkökur, persónuverndar- og netkerfisstaða og hrunskrár.
     Download Tools: Niðurhalsverkfæri

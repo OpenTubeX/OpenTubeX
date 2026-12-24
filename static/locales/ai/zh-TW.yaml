@@ -1532,8 +1532,10 @@ Settings:
     Downloaded Media: 追蹤中的已下載媒體
     Storage Breakdown: 儲存空間明細
     Shown Total: 顯示項目總計
+    Everything Else: 其他所有內容
     Calculating: 正在計算…
     Not Available: 無法取得確切大小
+    Included In Category: 已包含在「{category}」中
     At Least: 至少 {size}
     Failed To Read Storage: 無法讀取部分儲存空間大小
     Downloaded Media Description: 下載記錄仍在追蹤的影片、音訊和字幕檔案。
@@ -1550,12 +1552,10 @@ Settings:
     Delete Partial Files Confirmation: 要刪除失敗下載的部分檔案嗎？
     Delete Partial Files Effect: 失敗的下載會保留在「下載」頁面，重試時會從頭開始。排隊中、已暫停和進行中的下載會保留其檔案。
     Replaceable Caches: "暫存資料"
-    Application Caches: 應用程式快取
     Browser Caches: 瀏覽器快取
     Browser Caches Hint: Chromium 的 HTTP、GPU、程式碼、著色器、Service Worker 和字典快取。
+    Other Browser Caches Hint: Chromium 的 GPU、程式碼、著色器、Service Worker 和字典快取。
     Clear Android Cache Confirmation: 清除 Android 的瀏覽器快取？
-    Stored App Data: 已儲存的應用程式資料
-    Included In App Data: 已包含在上方顯示的應用程式資料中
     Browser Runtime Data: 瀏覽器執行階段資料
     Browser Runtime Data Hint: Chromium 的工作階段儲存空間與本機儲存空間、Cookie、隱私權與網路狀態，以及當機檔案。
     Download Tools: 下載工具

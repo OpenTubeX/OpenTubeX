@@ -1553,8 +1553,10 @@ Settings:
     Downloaded Media: İzlənən endirilmiş media
     Storage Breakdown: Yaddaş istifadəsinin bölgüsü
     Shown Total: Göstərilən cəmi
+    Everything Else: Qalan hər şey
     Calculating: Hesablanır…
     Not Available: Dəqiq ölçü mövcud deyil
+    Included In Category: "“{category}” bölməsinə daxildir"
     At Least: Ən azı {size}
     Failed To Read Storage: Bəzi yaddaş ölçülərini oxumaq mümkün olmadı
     Downloaded Media Description: Endirmə tarixçəsində hələ də izlənən video, səs və titr faylları.
@@ -1571,12 +1573,10 @@ Settings:
     Delete Partial Files Confirmation: Uğursuz endirmələrin qismən faylları silinsin?
     Delete Partial Files Effect: Uğursuz endirmələr Endirmələr səhifəsində qalır və təkrar cəhd ediləndə yenidən başlayır. Növbədəki, dayandırılmış və davam edən endirmələr fayllarını saxlayır.
     Replaceable Caches: "Müvəqqəti məlumatlar"
-    Application Caches: Tətbiq keşləri
     Browser Caches: Brauzer keşləri
     Browser Caches Hint: Chromium HTTP, GPU, kod, şeyder, xidmət işçisi və lüğət keşləri.
+    Other Browser Caches Hint: Chromium GPU, kod, şeyder, xidmət işçisi və lüğət keşləri.
     Clear Android Cache Confirmation: Android brauzer keşi təmizlənsin?
-    Stored App Data: Saxlanmış tətbiq məlumatları
-    Included In App Data: Yuxarıdakı tətbiq məlumatlarına daxildir
     Browser Runtime Data: Brauzerin işləmə məlumatları
     Browser Runtime Data Hint: Chromium sessiya və yerli yaddaşı, kukiləri, məxfilik və şəbəkə vəziyyəti və qəza faylları.
     Download Tools: Endirmə alətləri

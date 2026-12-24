@@ -1525,8 +1525,10 @@ Settings:
     Downloaded Media: Проследявани изтеглени файлове
     Storage Breakdown: Разпределение на хранилището
     Shown Total: Показано общо
+    Everything Else: Всичко останало
     Calculating: Изчисляване…
     Not Available: Точният размер не е наличен
+    Included In Category: Включено в „{category}“
     At Least: Поне {size}
     Failed To Read Storage: Размерът на някои данни в хранилището не можа да бъде прочетен
     Downloaded Media Description: Файлове с видеоклипове, аудио и субтитри, които все още се проследяват в хронологията на изтеглянията.
@@ -1543,12 +1545,10 @@ Settings:
     Delete Partial Files Confirmation: Да се изтрият ли частичните файлове на неуспешните изтегляния?
     Delete Partial Files Effect: Неуспешните изтегляния остават на страницата „Изтегляния“ и започват отначало при повторен опит. Изтеглянията на опашката, на пауза и в изпълнение запазват файловете си.
     Replaceable Caches: "Временни данни"
-    Application Caches: Кешове на приложението
     Browser Caches: Кешове на браузъра
     Browser Caches Hint: Кешовете на Chromium за HTTP, GPU, код, шейдъри, service-worker и речници.
+    Other Browser Caches Hint: Кешовете на Chromium за GPU, код, шейдъри, service-worker и речници.
     Clear Android Cache Confirmation: Да се изчисти ли кешът на браузъра на Android?
-    Stored App Data: Съхранени данни на приложението
-    Included In App Data: Включено в данните на приложението по-горе
     Browser Runtime Data: Данни от работата на браузъра
     Browser Runtime Data Hint: Сесийното и локалното хранилище, бисквитките, състоянието на поверителността и мрежата и файловете от сривове на Chromium.
     Download Tools: Инструменти за изтегляне

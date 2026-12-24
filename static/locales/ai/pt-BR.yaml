@@ -1484,8 +1484,10 @@ Settings:
     Downloaded Media: Conteúdo de mídia baixado registrado
     Storage Breakdown: Detalhes do armazenamento
     Shown Total: Total apresentado
+    Everything Else: Todo o resto
     Calculating: Calculando…
     Not Available: Tamanho exato indisponível
+    Included In Category: Incluído em “{category}”
     At Least: Pelo menos {size}
     Failed To Read Storage: Não foi possível ler alguns tamanhos de armazenamento
     Downloaded Media Description: Arquivos de vídeo, áudio e legendas ainda registrados no histórico de downloads.
@@ -1502,12 +1504,10 @@ Settings:
     Delete Partial Files Confirmation: Excluir os arquivos parciais dos downloads com falha?
     Delete Partial Files Effect: Downloads com falha permanecem na página «Downloads» e recomeçam do início em uma nova tentativa. Downloads na fila, pausados e em andamento mantêm seus arquivos.
     Replaceable Caches: "Dados temporários"
-    Application Caches: Caches do aplicativo
     Browser Caches: Caches do navegador
     Browser Caches Hint: Caches HTTP, de GPU, código, shaders, service workers e dicionários do Chromium.
+    Other Browser Caches Hint: Caches de GPU, código, shaders, service workers e dicionários do Chromium.
     Clear Android Cache Confirmation: Limpar o cache do aplicativo Android?
-    Stored App Data: Dados salvos do aplicativo
-    Included In App Data: Incluído nos dados do aplicativo mostrados acima
     Browser Runtime Data: Dados de execução do navegador
     Browser Runtime Data Hint: Armazenamento local e de sessão, cookies, estado de privacidade e de rede e arquivos de falhas do Chromium.
     Download Tools: Ferramentas de download

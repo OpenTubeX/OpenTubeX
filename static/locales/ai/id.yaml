@@ -1532,8 +1532,10 @@ Settings:
     Downloaded Media: Media unduhan yang dilacak
     Storage Breakdown: Rincian penyimpanan
     Shown Total: Total yang ditampilkan
+    Everything Else: Lainnya
     Calculating: Menghitung…
     Not Available: Ukuran persis tidak tersedia
+    Included In Category: Termasuk dalam “{category}”
     At Least: Setidaknya {size}
     Failed To Read Storage: Beberapa ukuran penyimpanan tidak dapat dibaca
     Downloaded Media Description: Berkas video, audio, dan takarir yang masih dilacak oleh riwayat unduhan.
@@ -1550,12 +1552,10 @@ Settings:
     Delete Partial Files Confirmation: Hapus berkas parsial unduhan yang gagal?
     Delete Partial Files Effect: Unduhan gagal tetap ada di halaman Unduhan dan dimulai dari awal saat dicoba ulang. Unduhan yang antre, dijeda, dan sedang berjalan tetap menyimpan berkasnya.
     Replaceable Caches: "Data sementara"
-    Application Caches: Cache aplikasi
     Browser Caches: Cache peramban
     Browser Caches Hint: Cache HTTP, GPU, kode, shader, service worker, dan kamus Chromium.
+    Other Browser Caches Hint: Cache GPU, kode, shader, service worker, dan kamus Chromium.
     Clear Android Cache Confirmation: Hapus cache browser Android?
-    Stored App Data: Data aplikasi tersimpan
-    Included In App Data: Termasuk dalam data aplikasi di atas
     Browser Runtime Data: Data waktu jalan peramban
     Browser Runtime Data Hint: Penyimpanan sesi dan lokal, kuki, status privasi dan jaringan, serta berkas crash Chromium.
     Download Tools: Alat unduhan

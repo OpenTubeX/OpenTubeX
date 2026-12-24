@@ -1570,8 +1570,10 @@ Settings:
     Downloaded Media: Улічаныя спампаваныя медыяфайлы
     Storage Breakdown: Размеркаванне сховішча
     Shown Total: Паказаная сума
+    Everything Else: Усё астатняе
     Calculating: Вылічэнне…
     Not Available: Дакладны памер недаступны
+    Included In Category: Уключана ў «{category}»
     At Least: Не менш за {size}
     Failed To Read Storage: Не ўдалося прачытаць памер некаторых даных у сховішчы
     Downloaded Media Description: Файлы відэа, аўдыя і субцітраў, якія ўсё яшчэ ўлічваюцца ў гісторыі спампоўванняў.
@@ -1588,12 +1590,10 @@ Settings:
     Delete Partial Files Confirmation: Выдаліць частковыя файлы няўдалых спампоўванняў?
     Delete Partial Files Effect: Няўдалыя спампоўванні застаюцца на старонцы «Спампоўванні» і пачынаюцца нанова пры паўторнай спробе. Спампоўванні ў чарзе, прыпыненыя і актыўныя захоўваюць свае файлы.
     Replaceable Caches: "Часовыя даныя"
-    Application Caches: Кэшы праграмы
     Browser Caches: Кэшы браўзера
     Browser Caches Hint: Кэшы HTTP, GPU, кода, шэйдараў, сэрвіс-воркераў і слоўнікаў Chromium.
+    Other Browser Caches Hint: Кэшы GPU, кода, шэйдараў, сэрвіс-воркераў і слоўнікаў Chromium.
     Clear Android Cache Confirmation: Ачысціць кэш браўзера Android?
-    Stored App Data: Захаваныя даныя праграмы
-    Included In App Data: Уключана ў даныя праграмы, паказаныя вышэй
     Browser Runtime Data: Працоўныя даныя браўзера
     Browser Runtime Data Hint: Сеансавыя і лакальныя сховішчы Chromium, cookie, стан прыватнасці і сеткі, а таксама файлы збояў.
     Download Tools: Інструменты спампоўвання

@@ -1761,8 +1761,10 @@ Settings:
     Downloaded Media: Spremljane prenesene predstavnostne datoteke
     Storage Breakdown: Razčlenitev shrambe
     Shown Total: Prikazana skupna velikost
+    Everything Else: Vse drugo
     Calculating: Izračunavanje…
     Not Available: Natančna velikost ni na voljo
+    Included In Category: Vključeno v »{category}«
     At Least: Vsaj {size}
     Failed To Read Storage: Nekaterih velikosti shrambe ni bilo mogoče prebrati
     Downloaded Media Description: Datoteke videoposnetkov, zvoka in podnapisov, ki so še zabeležene v zgodovini prenosov.
@@ -1779,12 +1781,10 @@ Settings:
     Delete Partial Files Confirmation: Želite izbrisati delne datoteke neuspelih prenosov?
     Delete Partial Files Effect: Neuspeli prenosi ostanejo na strani Prenosi in se ob ponovnem poskusu začnejo znova. Prenosi v čakalni vrsti, začasno ustavljeni in tekoči prenosi obdržijo svoje datoteke.
     Replaceable Caches: "Začasni podatki"
-    Application Caches: Predpomnilniki aplikacije
     Browser Caches: Predpomnilniki brskalnika
     Browser Caches Hint: Chromiumovi predpomnilniki HTTP, GPU, kode, senčilnikov, service-workerjev in slovarjev.
+    Other Browser Caches Hint: Chromiumovi predpomnilniki GPU, kode, senčilnikov, service-workerjev in slovarjev.
     Clear Android Cache Confirmation: Počistiti predpomnilnik brskalnika Android?
-    Stored App Data: Shranjeni podatki aplikacije
-    Included In App Data: Vključeno v zgoraj prikazane podatke aplikacije
     Browser Runtime Data: Izvajalni podatki brskalnika
     Browser Runtime Data Hint: Chromiumova shramba sej in lokalna shramba, piškotki, stanje zasebnosti in omrežja ter datoteke zrušitev.
     Download Tools: Orodja za prenos

@@ -1547,8 +1547,10 @@ Settings:
     Downloaded Media: Bijgehouden gedownloade media
     Storage Breakdown: Verdeling van opslag
     Shown Total: Weergegeven totaal
+    Everything Else: Al het andere
     Calculating: Berekenen…
     Not Available: Exacte grootte niet beschikbaar
+    Included In Category: Opgenomen in ‘{category}’
     At Least: Minstens {size}
     Failed To Read Storage: Sommige opslaggroottes kunnen niet worden gelezen
     Downloaded Media Description: Video-, audio- en ondertitelingsbestanden die nog in de downloadgeschiedenis worden bijgehouden.
@@ -1565,12 +1567,10 @@ Settings:
     Delete Partial Files Confirmation: De gedeeltelijke bestanden van mislukte downloads verwijderen?
     Delete Partial Files Effect: Mislukte downloads blijven op de pagina Downloads en beginnen opnieuw wanneer ze opnieuw worden geprobeerd. Downloads in de wachtrij, gepauzeerde en lopende downloads behouden hun bestanden.
     Replaceable Caches: "Tijdelijke gegevens"
-    Application Caches: Appcaches
     Browser Caches: Browsercaches
     Browser Caches Hint: HTTP-, GPU-, code-, shader-, serviceworker- en woordenboekcaches van Chromium.
+    Other Browser Caches Hint: GPU-, code-, shader-, serviceworker- en woordenboekcaches van Chromium.
     Clear Android Cache Confirmation: Browsercache van Android wissen?
-    Stored App Data: Opgeslagen appgegevens
-    Included In App Data: Opgenomen in de appgegevens hierboven
     Browser Runtime Data: Runtimegegevens van browser
     Browser Runtime Data Hint: Sessie- en lokale opslag, cookies, privacy- en netwerkstatus en crashbestanden van Chromium.
     Download Tools: Downloadtools

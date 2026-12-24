@@ -1750,8 +1750,10 @@ Settings:
     Downloaded Media: Atsisiųstų medijos failų apskaita
     Storage Breakdown: Saugyklos naudojimas
     Shown Total: Rodoma iš viso
+    Everything Else: Visa kita
     Calculating: Skaičiuojama…
     Not Available: Tikslaus dydžio nustatyti nepavyko
+    Included In Category: Įtraukta į „{category}“
     At Least: Bent {size}
     Failed To Read Storage: Kai kurių saugyklos dalių dydžių nepavyko nuskaityti
     Downloaded Media Description: Vaizdo įrašų, garso ir subtitrų failai, kuriuos vis dar seka atsisiuntimų istorija.
@@ -1768,12 +1770,10 @@ Settings:
     Delete Partial Files Confirmation: Ištrinti nepavykusių atsisiuntimų dalinius failus?
     Delete Partial Files Effect: Nepavykę atsisiuntimai lieka atsisiuntimų puslapyje ir pakartotinai bandant prasideda iš naujo. Eilėje esantys, pristabdyti ir vykstantys atsisiuntimai išsaugo savo failus.
     Replaceable Caches: "Laikinieji duomenys"
-    Application Caches: Programos podėliai
     Browser Caches: Naršyklės podėliai
     Browser Caches Hint: Chromium HTTP, GPU, kodo, šešėliavimo programų, paslaugų modulio ir žodynų podėliai.
+    Other Browser Caches Hint: Chromium GPU, kodo, šešėliavimo programų, paslaugų modulio ir žodynų podėliai.
     Clear Android Cache Confirmation: Išvalyti „Android“ programos podėlį?
-    Stored App Data: Išsaugoti programos duomenys
-    Included In App Data: Įtraukta į anksčiau parodytus programos duomenis
     Browser Runtime Data: Naršyklės vykdymo duomenys
     Browser Runtime Data Hint: Chromium seanso ir vietinė saugykla, slapukai, privatumo bei tinklo būsena ir strigčių failai.
     Download Tools: Atsisiuntimo įrankiai

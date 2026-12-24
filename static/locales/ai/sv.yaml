@@ -1531,8 +1531,10 @@ Settings:
     Downloaded Media: Spårade nedladdade medier
     Storage Breakdown: Fördelning av lagringsutrymme
     Shown Total: Visad totalsumma
+    Everything Else: Allt annat
     Calculating: Beräknar…
     Not Available: Exakt storlek är inte tillgänglig
+    Included In Category: Ingår i ”{category}”
     At Least: Minst {size}
     Failed To Read Storage: Vissa lagringsstorlekar kunde inte läsas
     Downloaded Media Description: Video-, ljud- och undertextfiler som fortfarande spåras av nedladdningshistoriken.
@@ -1549,12 +1551,10 @@ Settings:
     Delete Partial Files Confirmation: Ta bort delfilerna för misslyckade nedladdningar?
     Delete Partial Files Effect: Misslyckade nedladdningar finns kvar på sidan Nedladdningar och börjar om när de provas igen. Nedladdningar i kö, pausade och pågående nedladdningar behåller sina filer.
     Replaceable Caches: "Tillfälliga data"
-    Application Caches: Appens cacheminnen
     Browser Caches: Webbläsarens cacheminnen
     Browser Caches Hint: Chromiums cacheminnen för HTTP, GPU, kod, shaders, service workers och ordlistor.
+    Other Browser Caches Hint: Chromiums cacheminnen för GPU, kod, shaders, service workers och ordlistor.
     Clear Android Cache Confirmation: Rensa Androids webbläsarcache?
-    Stored App Data: Lagrade appdata
-    Included In App Data: Ingår i appdata som visas ovan
     Browser Runtime Data: Webbläsarens körningsdata
     Browser Runtime Data Hint: Chromiums sessionslagring och lokala lagring, kakor, integritets- och nätverksstatus samt kraschfiler.
     Download Tools: Nedladdningsverktyg

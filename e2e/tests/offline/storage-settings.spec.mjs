@@ -25,6 +25,18 @@ test.use({
   }
 })
 
+/**
+ * The parts of the storage chart in order, each with its key, size, and percentage
+ * @param {import('@playwright/test').Locator} breakdown
+ */
+function chartSizes(breakdown) {
+  return breakdown.locator('[data-chart-item]').evaluateAll(items => items.map(item => [
+    item.dataset.chartItem,
+    item.querySelector('.storageLegendValue strong').textContent,
+    item.querySelector('.storageLegendPercentage').textContent
+  ]))
+}
+
 test('calculates storage usage only after the Storage tab opens', async ({ app, page }) => {
   await app.electronApp.evaluate(({ ipcMain }, channel) => {
     globalThis.__storageUsageReadCount = 0
@@ -75,7 +87,7 @@ test('calculates storage usage only after the Storage tab opens', async ({ app, 
     .toHaveAttribute('aria-selected', 'true')
 })
 
-test('keeps unavailable storage categories visible and marks the total as partial', async ({ app, page }) => {
+test('lists storage of unknown size and marks the total as partial', async ({ app, page }) => {
   await app.electronApp.evaluate(({ ipcMain }, channels) => {
     ipcMain.removeHandler(channels.STORAGE_GET_USAGE)
     ipcMain.handle(channels.STORAGE_GET_USAGE, () => ({
@@ -89,14 +101,12 @@ test('keeps unavailable storage categories visible and marks the total as partia
   const storage = await goToSettingsSection(page, 'storage')
   const breakdown = storage.locator('.storageBreakdown')
   await expect(breakdown.locator('.storageTotal')).toContainText('At least 1 KiB')
-  await expect(breakdown.locator('li')).toHaveText([
-    'Application cachesAt least 1 KiB100%',
-    'Browser cachesExact size unavailable',
-    'Stored app dataExact size unavailable',
-    'Download toolsExact size unavailable',
-    'Browser runtime dataExact size unavailable',
-    'Other profile filesExact size unavailable'
+  await expect.poll(() => chartSizes(breakdown)).toEqual([
+    ['tab-images', '1 KiB', '100%'],
+    ['everything-else', 'Exact size unavailable', '']
   ])
+  await breakdown.locator('li').last().getByRole('button').hover()
+  await expect(page.getByRole('tooltip')).toContainText('Saved channels: Exact size unavailable')
 })
 
 test('moves storage controls into one searchable category', async ({ app, attachScreenshot, page }) => {
@@ -185,22 +195,25 @@ test('moves storage controls into one searchable category', async ({ app, attach
   await expect(storage.getByRole('heading', { name: 'Storage breakdown' })).toHaveCount(0)
   await expect(breakdown).toHaveAttribute('aria-label', /Storage breakdown/)
   await expect(breakdown.locator('.storageTotal')).toContainText('100 MiB')
-  await expect(breakdown.locator('li')).toHaveText([
-    'Tracked downloaded media20 MiB20%',
-    'Application caches10 MiB10%',
-    'Browser caches15 MiB15%',
-    'Stored app data36 MiB36%',
-    'Download tools4 MiB4%',
-    'Browser runtime data5 MiB5%',
-    'Other profile files10 MiB10%'
+  // The largest parts by size, then all others in one item that lists them
+  await expect.poll(() => chartSizes(breakdown)).toEqual([
+    ['downloads', '20 MiB', '20%'],
+    ['playlists', '10 MiB', '10%'],
+    ['http-cache', '10 MiB', '10%'],
+    ['other-profile-files', '10 MiB', '10%'],
+    ['video-metadata', '8 MiB', '8%'],
+    ['watch-history', '8 MiB', '8%'],
+    ['browser-caches', '5 MiB', '5%'],
+    ['everything-else', '29 MiB', '29%']
   ])
-  await expect(breakdown.locator('.storageBarSegment')).toHaveCount(7)
+  await expect(breakdown.locator('.storageBarSegment')).toHaveCount(8)
   await attachScreenshot('storage settings overview')
 
-  const otherFiles = breakdown.locator('li').filter({ hasText: 'Other profile files' })
-  await otherFiles.getByRole('button').focus()
-  await otherFiles.getByRole('button').hover()
-  await expect(page.getByRole('tooltip').filter({ hasText: 'Backups, temporary files' })).toBeVisible()
+  const everythingElse = breakdown.locator('li').last()
+  await everythingElse.getByRole('button').focus()
+  await everythingElse.getByRole('button').hover()
+  await expect(page.getByRole('tooltip')).toContainText('Browser runtime data: 5 MiB')
+  await expect(page.getByRole('tooltip')).toContainText('Subscriptions and profiles: 2 MiB')
 
   const settingsContent = page.locator('.settingsContent')
   await settingsContent.evaluate(element => { element.scrollTop = 80 })
@@ -598,10 +611,10 @@ test('lists the downloaded language models on their own and deletes them', async
 
   const storage = await goToSettingsSection(page, 'storage')
   const breakdown = storage.locator('.storageBreakdown')
-  await expect(breakdown.locator('li').filter({ hasText: /^(?:Language models|Browser runtime data)/ })).toHaveText([
-    'Language models2 MiB40%',
-    'Browser runtime data3 MiB60%'
-  ])
+  await expect.poll(() => chartSizes(breakdown)).toEqual(expect.arrayContaining([
+    ['browser-runtime', '3 MiB', '60%'],
+    ['language-models', '2 MiB', '40%']
+  ]))
   const languageModels = storage.locator('.storageItem').filter({
     has: page.getByRole('heading', { name: 'Language models', exact: true })
   })

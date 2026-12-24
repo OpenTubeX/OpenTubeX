@@ -1532,8 +1532,10 @@ Settings:
     Downloaded Media: İzlenen indirilmiş medya
     Storage Breakdown: Depolama dökümü
     Shown Total: Gösterilen toplam
+    Everything Else: Diğer her şey
     Calculating: Hesaplanıyor…
     Not Available: Tam boyut kullanılamıyor
+    Included In Category: "“{category}” içine dahildir"
     At Least: En az {size}
     Failed To Read Storage: Bazı depolama boyutları okunamadı
     Downloaded Media Description: İndirme geçmişinin hâlâ izlediği video, ses ve alt yazı dosyaları.
@@ -1550,12 +1552,10 @@ Settings:
     Delete Partial Files Confirmation: Başarısız indirmelerin kısmi dosyaları silinsin mi?
     Delete Partial Files Effect: Başarısız indirmeler İndirilenler sayfasında kalır ve yeniden denendiğinde baştan başlar. Sıradaki, duraklatılmış ve devam eden indirmeler dosyalarını korur.
     Replaceable Caches: "Geçici veriler"
-    Application Caches: Uygulama önbellekleri
     Browser Caches: Tarayıcı önbellekleri
     Browser Caches Hint: Chromium'un HTTP, GPU, kod, gölgelendirici, service worker ve sözlük önbellekleri.
+    Other Browser Caches Hint: Chromium'un GPU, kod, gölgelendirici, service worker ve sözlük önbellekleri.
     Clear Android Cache Confirmation: Android'in tarayıcı önbelleği temizlensin mi?
-    Stored App Data: Saklanan uygulama verileri
-    Included In App Data: Yukarıda gösterilen uygulama verilerine dahildir
     Browser Runtime Data: Tarayıcı çalışma zamanı verileri
     Browser Runtime Data Hint: Chromium'un oturum ve yerel depolama verileri, çerezleri, gizlilik ve ağ durumu ile kilitlenme dosyaları.
     Download Tools: İndirme araçları

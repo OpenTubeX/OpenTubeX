@@ -1557,8 +1557,10 @@ Settings:
     Downloaded Media: கண்காணிக்கப்படும் பதிவிறக்கிய ஊடகம்
     Storage Breakdown: சேமிப்பக விவரம்
     Shown Total: காட்டப்பட்ட மொத்தம்
+    Everything Else: மற்ற அனைத்தும்
     Calculating: கணக்கிடப்படுகிறது…
     Not Available: சரியான அளவு கிடைக்கவில்லை
+    Included In Category: "“{category}” இல் சேர்க்கப்பட்டுள்ளது"
     At Least: குறைந்தது {size}
     Failed To Read Storage: சில சேமிப்பக அளவுகளைப் படிக்க முடியவில்லை
     Downloaded Media Description: பதிவிறக்க வரலாறு இன்னும் கண்காணிக்கும் காணொளி, ஒலி மற்றும் துணைத்தலைப்புக் கோப்புகள்.
@@ -1575,12 +1577,10 @@ Settings:
     Delete Partial Files Confirmation: தோல்வியடைந்த பதிவிறக்கங்களின் பகுதிக் கோப்புகளை நீக்கவா?
     Delete Partial Files Effect: தோல்வியடைந்த பதிவிறக்கங்கள் பதிவிறக்கங்கள் பக்கத்தில் இருக்கும்; மீண்டும் முயலும்போது தொடக்கத்திலிருந்து தொடங்கும். வரிசையில் உள்ள, இடைநிறுத்தப்பட்ட மற்றும் இயங்கும் பதிவிறக்கங்கள் தங்கள் கோப்புகளை வைத்திருக்கும்.
     Replaceable Caches: "தற்காலிகத் தரவு"
-    Application Caches: செயலித் தேக்ககங்கள்
     Browser Caches: உலாவித் தேக்ககங்கள்
     Browser Caches Hint: Chromium-இன் HTTP, GPU, நிரல், shader, service-worker மற்றும் அகராதித் தேக்ககங்கள்.
+    Other Browser Caches Hint: Chromium-இன் GPU, நிரல், shader, service-worker மற்றும் அகராதித் தேக்ககங்கள்.
     Clear Android Cache Confirmation: Android உலாவித் தேக்ககத்தை அழிக்கவா?
-    Stored App Data: சேமித்த செயலித் தரவு
-    Included In App Data: மேலே காட்டப்பட்ட செயலித் தரவில் சேர்க்கப்பட்டுள்ளது
     Browser Runtime Data: உலாவி இயக்கநேரத் தரவு
     Browser Runtime Data Hint: Chromium-இன் அமர்வு மற்றும் உள்ளகச் சேமிப்பகம், குக்கீகள், தனியுரிமை மற்றும் பிணைய நிலை, செயலிழப்புக் கோப்புகள்.
     Download Tools: பதிவிறக்கக் கருவிகள்

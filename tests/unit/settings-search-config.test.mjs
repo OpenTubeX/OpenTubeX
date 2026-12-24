@@ -215,8 +215,8 @@ test('settings search results retain their source tab', () => {
   assert.equal(searchHistory.length, 1)
   assert.equal(findSettingsSearchTab(searchHistory[0]), 'data')
 
-  const applicationCaches = values.find(({ label }) => label === 'Application caches')
-  assert.equal(findSettingsSearchTab(applicationCaches), 'storage')
+  const browserCaches = values.find(({ label }) => label === 'Browser caches')
+  assert.equal(findSettingsSearchTab(browserCaches), 'storage')
 })
 
 test('distraction free search results open the tab of their setting', () => {

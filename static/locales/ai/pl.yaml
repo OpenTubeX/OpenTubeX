@@ -1034,8 +1034,10 @@ Settings:
     Downloaded Media: Śledzone pobrane multimedia
     Storage Breakdown: Podział zajętego miejsca
     Shown Total: Wyświetlana suma
+    Everything Else: Wszystko inne
     Calculating: Obliczanie…
     Not Available: Dokładny rozmiar jest niedostępny
+    Included In Category: Uwzględniono w kategorii „{category}”
     At Least: Co najmniej {size}
     Failed To Read Storage: Nie udało się odczytać rozmiaru części danych
     Downloaded Media Description: Pliki filmów, dźwięku i napisów nadal uwzględnione w historii pobierania.
@@ -1052,12 +1054,10 @@ Settings:
     Delete Partial Files Confirmation: Usunąć pliki częściowe nieudanych pobrań?
     Delete Partial Files Effect: Nieudane pobrania pozostają na stronie „Pobrane” i zaczynają się od nowa po ponownej próbie. Pobrania oczekujące, wstrzymane i trwające zachowują swoje pliki.
     Replaceable Caches: "Dane tymczasowe"
-    Application Caches: Pamięci podręczne aplikacji
     Browser Caches: Pamięci podręczne przeglądarki
     Browser Caches Hint: Pamięci podręczne HTTP, GPU, kodu, modułów cieniujących, skryptów service worker i słowników Chromium.
+    Other Browser Caches Hint: Pamięci podręczne GPU, kodu, modułów cieniujących, skryptów service worker i słowników Chromium.
     Clear Android Cache Confirmation: Wyczyścić pamięć podręczną przeglądarki Androida?
-    Stored App Data: Zapisane dane aplikacji
-    Included In App Data: Uwzględniono w danych aplikacji pokazanych powyżej
     Browser Runtime Data: Dane środowiska przeglądarki
     Browser Runtime Data Hint: Dane sesji i pamięci lokalnej Chromium, ciasteczka, stan prywatności i sieci oraz pliki awarii.
     Download Tools: Narzędzia do pobierania

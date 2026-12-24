@@ -1532,8 +1532,10 @@ Settings:
     Downloaded Media: Erregistratutako deskargatutako multimedia
     Storage Breakdown: Biltegiratzearen banaketa
     Shown Total: Erakutsitakoa guztira
+    Everything Else: Gainerako guztia
     Calculating: Kalkulatzen…
     Not Available: Tamaina zehatza ez dago erabilgarri
+    Included In Category: "“{category}” atalean sartuta"
     At Least: Gutxienez {size}
     Failed To Read Storage: Ezin izan dira biltegiratze-tamaina batzuk irakurri
     Downloaded Media Description: Deskargen historian oraindik erregistratuta dauden bideo-, audio- eta azpititulu-fitxategiak.
@@ -1550,12 +1552,10 @@ Settings:
     Delete Partial Files Confirmation: Huts egindako deskargen fitxategi partzialak ezabatu?
     Delete Partial Files Effect: Huts egindako deskargak Deskargak orrian geratzen dira eta hasieratik hasten dira berriro saiatzean. Ilaran dauden, pausatutako eta martxan dauden deskargek fitxategiak mantentzen dituzte.
     Replaceable Caches: "Aldi baterako datuak"
-    Application Caches: Aplikazioaren cacheak
     Browser Caches: Arakatzailearen cacheak
     Browser Caches Hint: Chromium-en HTTP, GPU, kode, itzaldura, service worker eta hiztegi cacheak.
+    Other Browser Caches Hint: Chromium-en GPU, kode, itzaldura, service worker eta hiztegi cacheak.
     Clear Android Cache Confirmation: Android-en arakatzailearen cachea garbitu?
-    Stored App Data: Gordetako aplikazio-datuak
-    Included In App Data: Goian erakutsitako aplikazio-datuetan sartuta
     Browser Runtime Data: Arakatzailearen exekuzio-datuak
     Browser Runtime Data Hint: Chromium-en saio- eta biltegiratze lokala, cookieak, pribatutasun- eta sare-egoera eta hutsegite-fitxategiak.
     Download Tools: Deskarga-tresnak

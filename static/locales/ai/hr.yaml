@@ -1534,8 +1534,10 @@ Settings:
     Downloaded Media: Evidentirane preuzete medijske datoteke
     Storage Breakdown: Raščlamba prostora za pohranu
     Shown Total: Prikazana ukupna veličina
+    Everything Else: Sve ostalo
     Calculating: Izračunavanje…
     Not Available: Točna veličina nije dostupna
+    Included In Category: Uključeno u „{category}”
     At Least: Najmanje {size}
     Failed To Read Storage: Neke veličine pohranjenih podataka nije bilo moguće očitati
     Downloaded Media Description: Datoteke videozapisa, zvuka i titlova koje se još evidentiraju u povijesti preuzimanja.
@@ -1552,12 +1554,10 @@ Settings:
     Delete Partial Files Confirmation: Izbrisati djelomične datoteke neuspjelih preuzimanja?
     Delete Partial Files Effect: Neuspjela preuzimanja ostaju na stranici Preuzimanja i počinju ispočetka pri ponovnom pokušaju. Preuzimanja u redu čekanja, pauzirana i ona koja su u tijeku zadržavaju svoje datoteke.
     Replaceable Caches: "Privremeni podaci"
-    Application Caches: Predmemorije aplikacije
     Browser Caches: Predmemorije preglednika
     Browser Caches Hint: Chromiumove predmemorije za HTTP, GPU, kôd, sjenčare, servisne radnike i rječnike.
+    Other Browser Caches Hint: Chromiumove predmemorije za GPU, kôd, sjenčare, servisne radnike i rječnike.
     Clear Android Cache Confirmation: Očistiti predmemoriju preglednika Androida?
-    Stored App Data: Pohranjeni podaci aplikacije
-    Included In App Data: Uključeno u gore prikazane podatke aplikacije
     Browser Runtime Data: Podaci preglednika tijekom rada
     Browser Runtime Data Hint: Chromiumova pohrana sesije i lokalna pohrana, kolačići, stanje privatnosti i mreže te datoteke rušenja.
     Download Tools: Alati za preuzimanje

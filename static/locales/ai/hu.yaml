@@ -1531,8 +1531,10 @@ Settings:
     Downloaded Media: Nyilvántartott letöltött média
     Storage Breakdown: Tárhely részletezése
     Shown Total: Megjelenített összeg
+    Everything Else: Minden más
     Calculating: Számítás…
     Not Available: A pontos méret nem érhető el
+    Included In Category: A(z) „{category}” része
     At Least: Legalább {size}
     Failed To Read Storage: Egyes tárhelyméretek nem olvashatók
     Downloaded Media Description: A letöltési előzményekben még nyilvántartott videó-, hang- és feliratfájlok.
@@ -1549,12 +1551,10 @@ Settings:
     Delete Partial Files Confirmation: Törli a sikertelen letöltések részleges fájljait?
     Delete Partial Files Effect: A sikertelen letöltések a Letöltések oldalon maradnak, és újrapróbálkozáskor elölről kezdődnek. A várakozó, szüneteltetett és futó letöltések megtartják a fájljaikat.
     Replaceable Caches: "Ideiglenes adatok"
-    Application Caches: Alkalmazás gyorsítótárai
     Browser Caches: Böngésző gyorsítótárai
     Browser Caches Hint: A Chromium HTTP-, GPU-, kód-, shader-, service worker- és szótár-gyorsítótárai.
+    Other Browser Caches Hint: A Chromium GPU-, kód-, shader-, service worker- és szótár-gyorsítótárai.
     Clear Android Cache Confirmation: Törli az Android böngésző-gyorsítótárát?
-    Stored App Data: Tárolt alkalmazásadatok
-    Included In App Data: A fent megjelenített alkalmazásadatok része
     Browser Runtime Data: Böngésző futásidejű adatai
     Browser Runtime Data Hint: A Chromium munkamenet- és helyi tárhelye, sütijei, adatvédelmi és hálózati állapota, valamint összeomlási fájljai.
     Download Tools: Letöltőeszközök
