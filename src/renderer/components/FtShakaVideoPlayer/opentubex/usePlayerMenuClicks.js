@@ -7,6 +7,7 @@ import { NORMAL_PLAYBACK_RATE, normalizePlaybackRate } from './usePlaybackRate'
  *   networkQuality: import('./useNetworkQualityLimit').NetworkQualityLimit,
  *   playbackSpeed: import('./usePlayerPlaybackRate').PlayerPlaybackRate,
  *   qualitySelection: import('./useQualitySelection').QualitySelection,
+ *   unseenVideo: import('./useUnseenVideo').UnseenVideo,
  *   videoPlaybackRateInterval: import('vue').ComputedRef<number>,
  * }} options
  */
@@ -21,6 +22,7 @@ export function usePlayerMenuClicks({
   networkQuality,
   playbackSpeed,
   qualitySelection,
+  unseenVideo,
   videoPlaybackRateInterval,
 }) {
   /**
@@ -133,6 +135,8 @@ export function usePlayerMenuClicks({
           return
         }
 
+        unseenVideo.keepPickedQuality()
+
         // Variant changes don't report auto, so report it here
         if (getPlayer().getConfiguration().abr.enabled) {
           emit('video-quality-updated', 'auto')
@@ -144,7 +148,7 @@ export function usePlayerMenuClicks({
 
         if (quality !== null) {
           networkQuality.networkQualityLimitOverridden.value = true
-          // The variant change skips qualities within the network quality limit
+          // The variant change skips qualities within the network quality limit and of videos nobody sees
           emit('video-quality-updated', quality)
           emit('video-quality-user-set', quality)
         }

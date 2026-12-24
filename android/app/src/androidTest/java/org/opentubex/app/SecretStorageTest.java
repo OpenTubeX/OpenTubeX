@@ -8,7 +8,6 @@ import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 import android.util.Base64;
 import androidx.test.platform.app.InstrumentationRegistry;
-import androidx.work.Data;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
@@ -106,16 +105,14 @@ public class SecretStorageTest {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         SharedPreferences preferences = context.getSharedPreferences("subscription-refresh", Context.MODE_PRIVATE);
         WorkManager workManager = WorkManager.getInstance(context);
-        String schedule = SubscriptionRefreshScheduler.uniqueName("videos");
+        String schedule = SubscriptionRefreshScheduler.WORK_NAME;
         String original = SubscriptionRefreshConfiguration.read(context);
         String appSecret = SecretStorage.encrypt("app secret");
         String appAlias = SecretStorage.alias;
         String testAlias = "settings-secrets-test";
         KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
         keyStore.load(null);
-        OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(SubscriptionRefreshWorker.class)
-            .setInputData(new Data.Builder().putString(SubscriptionRefreshWorker.FEED_TYPE_INPUT, "videos").build())
-            .build();
+        OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(SubscriptionRefreshWorker.class).build();
         try {
             SubscriptionRefreshConfiguration.save(context, new JSONObject()
                 .put("intervals", new JSONObject().put("videos", 1800000))

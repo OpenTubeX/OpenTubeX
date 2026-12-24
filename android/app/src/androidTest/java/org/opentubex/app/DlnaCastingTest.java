@@ -354,13 +354,14 @@ public class DlnaCastingTest {
                 while (actions.size() < expectedActions.size() && System.nanoTime() < actionsDeadline) Thread.sleep(50);
                 assertEquals(expectedActions, actions);
                 assertEquals("true", evaluate(webView, "document.querySelector('video').paused"));
-                awaitScreenWake(scenario, true);
+                awaitScreenOffAllowed(scenario);
                 try (android.os.ParcelFileDescriptor state = InstrumentationRegistry.getInstrumentation().getUiAutomation(android.app.UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES).executeShellCommand("dumpsys power")) {
                     String power = new String(readBody(new android.os.ParcelFileDescriptor.AutoCloseInputStream(state)), StandardCharsets.UTF_8);
                     assertTrue("Paused local playback must leave a cast-owned CPU wake lock", power.contains(context.getPackageName() + ":dlna-cast"));
                 }
                 if (privateInstance) {
                     scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED);
+                    assertEquals("The page keeps running to control the cast", "\"visible\"", evaluate(webView, "document.visibilityState"));
                     Thread.sleep(16_000);
                     try (android.os.ParcelFileDescriptor state = InstrumentationRegistry.getInstrumentation().getUiAutomation(android.app.UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES).executeShellCommand("dumpsys power")) {
                         String power = new String(readBody(new android.os.ParcelFileDescriptor.AutoCloseInputStream(state)), StandardCharsets.UTF_8);
@@ -413,7 +414,7 @@ public class DlnaCastingTest {
                 try { finished.getResponseCode(); fail("Cast relay still listening after Stop casting"); }
                 catch (IOException expected) {} finally { finished.disconnect(); }
                 evaluate(webView, "document.querySelector('video').pause();true");
-                awaitScreenWake(scenario, false);
+                awaitScreenOffAllowed(scenario);
                 try (android.os.ParcelFileDescriptor state = InstrumentationRegistry.getInstrumentation().getUiAutomation(android.app.UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES).executeShellCommand("dumpsys power")) {
                     String power = new String(readBody(new android.os.ParcelFileDescriptor.AutoCloseInputStream(state)), StandardCharsets.UTF_8);
                     // The wake-lock history also contains locks that were released.
@@ -585,16 +586,17 @@ public class DlnaCastingTest {
         return output.toByteArray();
     }
 
-    private static void awaitScreenWake(ActivityScenario<MainActivity> scenario, boolean expected) throws Exception {
+    /** The cast's own service keeps it going, so the screen may turn off during and after it. */
+    private static void awaitScreenOffAllowed(ActivityScenario<MainActivity> scenario) throws Exception {
         AtomicReference<Boolean> awake = new AtomicReference<>();
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
         do {
             scenario.onActivity(activity -> awake.set((activity.getWindow().getAttributes().flags &
                 android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) != 0));
-            if (awake.get() == expected) return;
+            if (!awake.get()) return;
             Thread.sleep(100);
         } while (System.nanoTime() < deadline);
-        assertEquals("Cast must retain screen wake while local video is paused and release it on stop", expected, awake.get());
+        fail("The screen must be able to turn off while the local video is paused");
     }
 
     private static String evaluate(WebView view, String script) throws Exception {

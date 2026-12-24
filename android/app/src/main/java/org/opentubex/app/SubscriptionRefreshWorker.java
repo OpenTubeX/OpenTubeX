@@ -35,8 +35,8 @@ import java.util.function.Consumer;
 
 public final class SubscriptionRefreshWorker extends Worker {
     private static final String LOG_TAG = "OpenTubeXFetch";
-    static final String FEED_TYPE_INPUT = "feedType";
-    private static final long MAXIMUM_BATCH_MILLIS = 5 * 60 * 1000;
+    // WorkManager stops workers after ten minutes. The rest continues with the next run.
+    private static final long MAXIMUM_BATCH_MILLIS = 8 * 60 * 1000;
     private static final int FETCH_CONCURRENCY = 4;
     private static final String SHORTS_PREFERENCES = "subscription-refresh-shorts";
     private static final String CHANNELS_WITHOUT_SHORTS = "channelsWithoutShorts";
@@ -56,6 +56,9 @@ public final class SubscriptionRefreshWorker extends Worker {
     static void removeRendererActiveListener(Consumer<Boolean> listener) {
         STATE.removeActiveListener(listener);
     }
+
+    /** How the refresh of one feed type ended. An unfinished one continues from its checkpoint. */
+    private enum Outcome { REFRESHED, FAILED, UNFINISHED, CANCELLED }
 
     @FunctionalInterface
     interface ProfileCompletionWriter {
@@ -185,26 +188,59 @@ public final class SubscriptionRefreshWorker extends Worker {
 
     private Result doScheduledWork() {
         Context context = getApplicationContext();
-        if (AppVisibility.isVisible()) return Result.success();
         // Android freezes the hidden app between jobs, so a server may have closed
         // kept-alive connections unseen. Requests would reuse their relay tunnels
         // and wait for replies that never come, so close the ones idle for a while.
-        AndroidProxy.closeStaleTunnels(AndroidProxyRelay.clock.getAsLong());
-        String feedType = getInputData().getString(FEED_TYPE_INPUT);
-        if (feedType == null) return Result.failure();
+        if (!AppVisibility.isVisible()) AndroidProxy.closeStaleTunnels(AndroidProxyRelay.clock.getAsLong());
 
-        List<SubscriptionRefreshConfiguration.Feed> feeds =
-            SubscriptionRefreshConfiguration.findFeeds(context, feedType);
+        List<SubscriptionRefreshConfiguration.Feed> feeds = SubscriptionRefreshConfiguration.readFeeds(context);
         if (feeds == null) return Result.retry();
-        if (feeds.isEmpty()) return Result.success();
+        if (AppVisibility.isVisible()) {
+            SubscriptionRefreshScheduler.skipDueTypes(context, feeds);
+            return Result.success();
+        }
+
+        String token = UUID.randomUUID().toString();
+        // The app still refreshes on its own
+        if (!SubscriptionRefreshCoordinator.begin(token)) return Result.retry();
+
+        try {
+            long batchStartedAt = SystemClock.elapsedRealtime();
+            boolean cancelled = false;
+            for (String feedType : SubscriptionRefreshScheduler.dueTypes(context, feeds)) {
+                // The settings can change during a refresh, such as to another API server.
+                feeds = SubscriptionRefreshConfiguration.readFeeds(context);
+                if (feeds == null) return Result.retry();
+                List<SubscriptionRefreshConfiguration.Feed> typeFeeds = SubscriptionRefreshConfiguration.ofType(feeds, feedType);
+                if (typeFeeds.isEmpty()) continue;
+                // Cancelling the notification skips the types that would have followed, too,
+                // also when the user cancels right as one of them finishes.
+                cancelled |= SubscriptionRefreshCoordinator.isCancelled(token);
+                Outcome outcome = cancelled ? Outcome.CANCELLED : refresh(context, token, typeFeeds, feedType, batchStartedAt);
+                if (outcome == Outcome.UNFINISHED) break;
+                if (outcome == Outcome.FAILED) SubscriptionRefreshScheduler.onFailed(context, feedType);
+                else SubscriptionRefreshScheduler.onRefreshed(context, feeds, feedType);
+                cancelled |= outcome == Outcome.CANCELLED;
+            }
+        } finally {
+            completeWorker(context, token);
+            SubscriptionRefreshScheduler.reconcile(context);
+        }
+        return Result.success();
+    }
+
+    private Outcome refresh(
+        Context context,
+        String token,
+        List<SubscriptionRefreshConfiguration.Feed> feeds,
+        String feedType,
+        long batchStartedAt
+    ) {
         SubscriptionRefreshConfiguration.Feed feed = feeds.get(0);
         Set<String> channelIds = new LinkedHashSet<>();
         for (SubscriptionRefreshConfiguration.Feed profileFeed : feeds) {
             channelIds.addAll(profileFeed.channelIds);
         }
-
-        String token = UUID.randomUUID().toString();
-        if (!SubscriptionRefreshCoordinator.begin(token)) return Result.retry();
 
         SubscriptionRefreshCoordinator.update(token, feedType, 0);
         int completed = 0;
@@ -236,7 +272,6 @@ public final class SubscriptionRefreshWorker extends Worker {
             completed = checkpoint.completed;
             failed = checkpoint.failed;
             failedProfileIds.addAll(checkpoint.failedProfileIds);
-            long batchStartedAt = SystemClock.elapsedRealtime();
             // A periodic job may recreate the process while the app is closed, where
             // Android does not allow starting WorkManager's foreground service. Keep
             // the durable work owned by JobScheduler and make its progress visible
@@ -267,7 +302,7 @@ public final class SubscriptionRefreshWorker extends Worker {
                     boolean withoutShorts = channelsWithoutShorts != null && channelsWithoutShorts.contains(nextChannelId);
                     fetching.add(fetches.submit(() -> SubscriptionRefreshHttpClient.fetch(feed, nextChannelId, withoutShorts)));
                 }
-                if (fetching.isEmpty()) return Result.retry();
+                if (fetching.isEmpty()) return Outcome.UNFINISHED;
                 Future<JSONObject> fetch = fetching.remove();
                 String channelId = orderedChannelIds.get(index);
                 List<String> profileIds = targetProfileIds(feeds, channelId);
@@ -277,16 +312,16 @@ public final class SubscriptionRefreshWorker extends Worker {
                     if (SubscriptionRefreshCoordinator.isCancelled(token)) {
                         recordPendingRetryFailures(context, feeds, feedType, pendingRetryFailures);
                         checkpoint.clear();
-                        return Result.success();
+                        return Outcome.CANCELLED;
                     }
-                    if (isStopped()) return Result.retry();
+                    if (isStopped()) return Outcome.UNFINISHED;
                     try {
                         payload = fetch.get(1, TimeUnit.SECONDS);
                     } catch (TimeoutException waiting) {
                         // Check for cancellation again while the request runs.
                     } catch (InterruptedException error) {
                         Thread.currentThread().interrupt();
-                        return Result.retry();
+                        return Outcome.UNFINISHED;
                     } catch (ExecutionException error) {
                         if (error.getCause() instanceof Error fatal) throw fatal;
                         fetchError = error.getCause() instanceof Exception cause ? cause : error;
@@ -378,12 +413,12 @@ public final class SubscriptionRefreshWorker extends Worker {
             if (SubscriptionRefreshCoordinator.isCancelled(token)) {
                 recordPendingRetryFailures(context, feeds, feedType, pendingRetryFailures);
                 checkpoint.clear();
-                return Result.success();
+                return Outcome.CANCELLED;
             }
-            if (isStopped()) return Result.retry();
+            if (isStopped()) return Outcome.UNFINISHED;
             if (failed > 0 && completed == 0 && !channelIds.isEmpty()) {
                 checkpoint.clear();
-                return Result.retry();
+                return Outcome.FAILED;
             }
 
             long completionTimestamp = System.currentTimeMillis();
@@ -416,9 +451,9 @@ public final class SubscriptionRefreshWorker extends Worker {
                     );
                 }
             );
-            if (!completionFailedProfileIds.isEmpty()) return Result.retry();
+            if (!completionFailedProfileIds.isEmpty()) return Outcome.FAILED;
             checkpoint.clear();
-            return Result.success();
+            return Outcome.REFRESHED;
         } catch (Exception error) {
             List<String> profileIds = new ArrayList<>();
             for (SubscriptionRefreshConfiguration.Feed profileFeed : feeds) {
@@ -432,11 +467,10 @@ public final class SubscriptionRefreshWorker extends Worker {
                 "Android background worker",
                 error
             );
-            return Result.retry();
+            return Outcome.FAILED;
         } finally {
             // Abandoned requests fail once their thread is interrupted or times out.
             fetches.shutdownNow();
-            completeWorker(context, token);
         }
     }
 

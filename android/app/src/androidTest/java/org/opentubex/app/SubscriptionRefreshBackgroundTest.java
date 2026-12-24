@@ -216,9 +216,8 @@ public class SubscriptionRefreshBackgroundTest {
                     .put(new JSONObject().put("id", customProfile).put("channels", new JSONObject().put("videos", new JSONArray(channelIds.subList(0, 3))))));
             SubscriptionRefreshConfiguration.save(context, configuration);
 
-            androidx.work.OneTimeWorkRequest request = new androidx.work.OneTimeWorkRequest.Builder(SubscriptionRefreshWorker.class)
-                .setInputData(new androidx.work.Data.Builder().putString(SubscriptionRefreshWorker.FEED_TYPE_INPUT, "videos").build())
-                .build();
+            makeDue(context, "videos");
+            androidx.work.OneTimeWorkRequest request = new androidx.work.OneTimeWorkRequest.Builder(SubscriptionRefreshWorker.class).build();
             androidx.work.WorkManager workManager = androidx.work.WorkManager.getInstance(context);
             workManager.enqueue(request).getResult().get();
             long deadline = android.os.SystemClock.elapsedRealtime() + 30000;
@@ -259,6 +258,7 @@ public class SubscriptionRefreshBackgroundTest {
             java.net.ProxySelector.setDefault(original);
             if (savedConfiguration == null) preferences.edit().remove("configuration").remove("encryptedConfiguration").commit();
             else SubscriptionRefreshConfiguration.save(context, new JSONObject(savedConfiguration));
+            SubscriptionRefreshScheduler.reconcile(context);
             for (String profileId : List.of(allProfile, customProfile)) {
                 for (String slot : new String[] { "completion", "failure", "UCa", "UCb", "UCc", "UCd", "UCe", "UCf", "UCg", "UCh", "UCb\nfailure", "UCh\nfailure" }) {
                     File file = new File(results, slotName(profileId + "\nvideos\n" + slot) + ".json");
@@ -326,9 +326,8 @@ public class SubscriptionRefreshBackgroundTest {
                 .put("profiles", new JSONArray()
                     .put(new JSONObject().put("id", profileId).put("channels", new JSONObject().put("videos", new JSONArray(channelIds))))));
 
-            androidx.work.OneTimeWorkRequest request = new androidx.work.OneTimeWorkRequest.Builder(SubscriptionRefreshWorker.class)
-                .setInputData(new androidx.work.Data.Builder().putString(SubscriptionRefreshWorker.FEED_TYPE_INPUT, "videos").build())
-                .build();
+            makeDue(context, "videos");
+            androidx.work.OneTimeWorkRequest request = new androidx.work.OneTimeWorkRequest.Builder(SubscriptionRefreshWorker.class).build();
             androidx.work.WorkManager workManager = androidx.work.WorkManager.getInstance(context);
             workManager.enqueue(request).getResult().get();
             long deadline = android.os.SystemClock.elapsedRealtime() + 30000;
@@ -348,10 +347,102 @@ public class SubscriptionRefreshBackgroundTest {
             java.net.ProxySelector.setDefault(original);
             if (savedConfiguration == null) preferences.edit().remove("configuration").remove("encryptedConfiguration").commit();
             else SubscriptionRefreshConfiguration.save(context, new JSONObject(savedConfiguration));
+            SubscriptionRefreshScheduler.reconcile(context);
             for (String slot : new String[] { "completion", "failure", "UCa", "UCb", "UCc", "UCa\nfailure" }) {
                 File file = new File(results, slotName(profileId + "\nvideos\n" + slot) + ".json");
                 if (file.exists()) SubscriptionRefreshResultStore.acknowledge(context, SubscriptionRefreshResultStore.readId(file));
                 new File(results, slotName(profileId + "\nvideos\n" + slot) + ".fingerprint").delete();
+            }
+        }
+    }
+
+    @Test
+    public void oneRunRefreshesEveryDueFeedTypeAndSchedulesTheNext() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        assertFalse(AppVisibility.isVisible());
+        String profileId = "background-test-types-" + UUID.randomUUID();
+        List<String> requests = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+        AtomicReference<JSONObject> changedConfiguration = new AtomicReference<>();
+        android.content.SharedPreferences preferences = context.getSharedPreferences("subscription-refresh", Context.MODE_PRIVATE);
+        String savedConfiguration = SubscriptionRefreshConfiguration.read(context);
+        File results = new File(context.getFilesDir(), "subscription-refresh-results");
+        java.net.ProxySelector original = java.net.ProxySelector.getDefault();
+        androidx.work.WorkManager workManager = androidx.work.WorkManager.getInstance(context);
+        try (ServerSocket server = new ServerSocket(0, 16, java.net.InetAddress.getByName("127.0.0.1"))) {
+            java.net.ProxySelector.setDefault(new java.net.ProxySelector() {
+                @Override public List<java.net.Proxy> select(java.net.URI uri) {
+                    return "127.0.0.1".equals(uri.getHost()) ? List.of(java.net.Proxy.NO_PROXY) : original.select(uri);
+                }
+                @Override public void connectFailed(java.net.URI uri, java.net.SocketAddress address, java.io.IOException error) {
+                    original.connectFailed(uri, address, error);
+                }
+            });
+            new Thread(() -> {
+                while (!server.isClosed()) {
+                    try (Socket connection = server.accept()) {
+                        java.io.BufferedReader input = new java.io.BufferedReader(new java.io.InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8));
+                        String path = input.readLine().split(" ")[1];
+                        for (String line; (line = input.readLine()) != null && !line.isEmpty();) {}
+                        requests.add(path);
+                        // The user switches to another server while the first type refreshes
+                        if (path.startsWith("/videos/")) SubscriptionRefreshConfiguration.save(context, changedConfiguration.get());
+                        String body = "<feed xmlns=\"http://www.w3.org/2005/Atom\"></feed>";
+                        // The videos fail
+                        connection.getOutputStream().write((path.startsWith("/videos/")
+                            ? "HTTP/1.1 500 Internal Server Error\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                            : "HTTP/1.1 200 OK\r\nContent-Type: application/atom+xml\r\nContent-Length: " + body.length() + "\r\nConnection: close\r\n\r\n" + body
+                        ).getBytes(StandardCharsets.US_ASCII));
+                    } catch (java.io.IOException ignored) {
+                        // The refresh records a failed request itself.
+                    }
+                }
+            }).start();
+            JSONObject intervals = new JSONObject();
+            JSONObject feedRequests = new JSONObject();
+            JSONObject channels = new JSONObject();
+            for (String type : List.of("videos", "live", "posts")) {
+                intervals.put(type, type.equals("posts") ? 86400000 : 1800000);
+                channels.put(type, new JSONArray().put("UCa"));
+                feedRequests.put(type, new JSONArray().put(new JSONObject()
+                    .put("format", "rss").put("url", "http://127.0.0.1:" + server.getLocalPort() + "/" + type + "/%CHANNEL%")));
+            }
+            JSONObject configuration = new JSONObject().put("intervals", intervals).put("requests", feedRequests)
+                .put("profiles", new JSONArray().put(new JSONObject().put("id", profileId).put("channels", channels)));
+            JSONObject changed = new JSONObject(configuration.toString());
+            changed.getJSONObject("requests").getJSONArray("live").getJSONObject(0)
+                .put("url", "http://127.0.0.1:" + server.getLocalPort() + "/new-live/%CHANNEL%");
+            changedConfiguration.set(changed);
+            SubscriptionRefreshConfiguration.save(context, configuration);
+            SubscriptionRefreshScheduler.reconcile(context);
+            makeDue(context, "videos", "live");
+
+            long startedAt = System.currentTimeMillis();
+            androidx.work.OneTimeWorkRequest request = new androidx.work.OneTimeWorkRequest.Builder(SubscriptionRefreshWorker.class).build();
+            workManager.enqueue(request).getResult().get();
+            long deadline = android.os.SystemClock.elapsedRealtime() + 30000;
+            androidx.work.WorkInfo info;
+            while (!(info = workManager.getWorkInfoById(request.getId()).get()).getState().isFinished()) {
+                assertTrue("the refresh finishes", android.os.SystemClock.elapsedRealtime() < deadline);
+                Thread.sleep(100);
+            }
+            assertEquals(androidx.work.WorkInfo.State.SUCCEEDED, info.getState());
+            assertEquals("only the due types are refreshed, the failed channel twice",
+                List.of("/videos/UCa", "/videos/UCa", "/new-live/UCa"), new java.util.ArrayList<>(requests));
+            assertEquals("completion", savedResult(results, profileId + "\nlive\ncompletion").getString("kind"));
+
+            List<androidx.work.WorkInfo> scheduled = workManager.getWorkInfosForUniqueWork(SubscriptionRefreshScheduler.WORK_NAME).get();
+            assertEquals("one job runs them all", 1, scheduled.size());
+            long wait = scheduled.get(0).getNextScheduleTimeMillis() - startedAt;
+            assertTrue("the failed type is retried before the next refresh: " + wait, wait >= 15 * 60000 && wait < 20 * 60000);
+        } finally {
+            java.net.ProxySelector.setDefault(original);
+            if (savedConfiguration == null) preferences.edit().remove("configuration").remove("encryptedConfiguration").commit();
+            else SubscriptionRefreshConfiguration.save(context, new JSONObject(savedConfiguration));
+            SubscriptionRefreshScheduler.reconcile(context);
+            for (String slot : new String[] { "videos\nUCa\nfailure", "videos\nfailure", "live\nUCa", "live\ncompletion" }) {
+                File file = new File(results, slotName(profileId + "\n" + slot) + ".json");
+                if (file.exists()) SubscriptionRefreshResultStore.acknowledge(context, SubscriptionRefreshResultStore.readId(file));
+                new File(results, slotName(profileId + "\n" + slot) + ".fingerprint").delete();
             }
         }
     }
@@ -383,6 +474,14 @@ public class SubscriptionRefreshBackgroundTest {
             }
             new File(results, slotName(slot) + ".fingerprint").delete();
         }
+    }
+
+    /** Lets the next run refresh these feed types. */
+    private static void makeDue(Context context, String... feedTypes) {
+        android.content.SharedPreferences.Editor editor =
+            context.getSharedPreferences("subscription-refresh-due", Context.MODE_PRIVATE).edit();
+        for (String type : feedTypes) editor.putLong("due-" + type, 1).remove("retry-delay-" + type);
+        editor.commit();
     }
 
     private static String slotName(String slot) {

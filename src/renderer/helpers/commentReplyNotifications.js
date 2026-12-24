@@ -475,7 +475,10 @@ async function checkThreads() {
   // Watches expire from when the check started, so a reply found after one
   // ran out during the check still keeps it watched.
   const startedAt = Date.now()
-  for (const key of loadThreads(startedAt)) {
+  const watched = loadThreads(startedAt)
+  // Without those that expired, as Android's periodic job ends with the last one
+  watchedComments.value = watched
+  for (const key of watched) {
     if (!isCommentWatchingEnabled()) return
     // Reloaded for each thread, as comments watched meanwhile change the list.
     const thread = loadThreads(startedAt).find(item => isSameWatchedComment(item, key))
@@ -545,10 +548,12 @@ async function checkThreads() {
 
 /**
  * Whether Android checks while the app is hidden or closed, which it does when
- * it may refresh subscriptions then.
+ * it may refresh subscriptions then and there are comments to check. Each check
+ * of a closed app loads a renderer.
  */
 function checksWhileClosed() {
-  return isAndroid && isCommentWatchingEnabled() && store.getters.getEnableClosedAppSubscriptionRefresh
+  return isAndroid && watchedComments.value.length > 0 && isCommentWatchingEnabled() &&
+    store.getters.getEnableClosedAppSubscriptionRefresh
 }
 
 let activeCheck = null
@@ -567,12 +572,13 @@ function checkOnce() {
  * while the Android app is closed.
  */
 export async function checkCommentRepliesInBackground() {
-  if (!checksWhileClosed()) {
-    setPeriodicBackgroundTask('commentReplies', false)
-    return
+  watchedComments.value = loadThreads()
+  if (checksWhileClosed()) {
+    await migrateAndroidWatchedComments()
+    await checkOnce()
   }
-  await migrateAndroidWatchedComments()
-  await checkOnce()
+  // The check can also end the last watch
+  if (!checksWhileClosed()) setPeriodicBackgroundTask('commentReplies', false)
 }
 
 /**
@@ -585,6 +591,7 @@ export function startCommentReplyNotifications() {
   let stopped = false
   let timer = null
   let lastCheck = 0
+  watchedComments.value = loadThreads()
   // Also cancels the native checks of earlier versions, whether or not comments are watched.
   // Each check retries it after a failure.
   migrateAndroidWatchedComments()

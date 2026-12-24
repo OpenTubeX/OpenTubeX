@@ -18,6 +18,10 @@ public final class DlnaCastService extends Service {
     private PowerManager.WakeLock cpu;
     private WifiManager.WifiLock wifi;
 
+    static boolean isRunning() {
+        return running != null;
+    }
+
     static synchronized void start(Context context, DlnaMediaServer server) {
         pendingRelay = server;
         try { context.startForegroundService(new Intent(context, DlnaCastService.class)); }
@@ -40,6 +44,7 @@ public final class DlnaCastService extends Service {
     @Override public void onCreate() {
         super.onCreate();
         running = this;
+        CastService.onRunningChanged();
         OpenTubeXNotificationChannels.createAll(this);
         cpu = ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, getPackageName() + ":dlna-cast");
         cpu.setReferenceCounted(false);
@@ -63,6 +68,7 @@ public final class DlnaCastService extends Service {
 
     @Override public void onDestroy() {
         running = null;
+        CastService.onRunningChanged();
         synchronized (DlnaCastService.class) {
             if (pendingRelay == relay) pendingRelay = null;
         }

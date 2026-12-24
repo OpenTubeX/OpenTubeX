@@ -10,10 +10,11 @@ import com.getcapacitor.CapacitorWebView;
 
 import java.lang.ref.WeakReference;
 
-/** Keep media playback, active refreshes and syncs out of Chromium's hidden-page freezer. */
+/** Keep media playback, casts, active refreshes and syncs out of Chromium's hidden-page freezer. */
 public final class SubscriptionRefreshWebView extends CapacitorWebView {
     private static WeakReference<SubscriptionRefreshWebView> activeView = new WeakReference<>(null);
     private static boolean playbackActive;
+    private static boolean castActive;
     private static boolean syncActive;
 
     private boolean refreshActive;
@@ -64,6 +65,13 @@ public final class SubscriptionRefreshWebView extends CapacitorWebView {
         updateActiveView();
     }
 
+    /** The page controls the cast, and rewrites the playlists of some, also with the screen off. */
+    static void setCastActive(boolean active) {
+        if (castActive == active) return;
+        castActive = active;
+        updateActiveView();
+    }
+
     static void setSyncActive(boolean active) {
         if (syncActive == active) return;
         syncActive = active;
@@ -76,7 +84,7 @@ public final class SubscriptionRefreshWebView extends CapacitorWebView {
     }
 
     private boolean keepRunning() {
-        return refreshActive || playbackActive || syncActive;
+        return refreshActive || playbackActive || castActive || syncActive;
     }
 
     private void updateVisibility() {

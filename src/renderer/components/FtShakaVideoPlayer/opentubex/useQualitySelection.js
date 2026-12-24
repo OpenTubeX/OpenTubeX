@@ -84,11 +84,15 @@ export function useQualitySelection({
    * @param {number | null} [options.clearBufferSafeMargin] replaces the buffered media after this many
    *   seconds with the new quality, instead of playing all of it first
    * @param {string} [options.language] the audio language to keep when the audio has no label
+   * @param {boolean} [options.keepActiveAudio] changes only the video, without touching the audio
    */
-  function setDashQuality(quality, audioBandwidth, label, { keepActiveQuality = false, clearBufferSafeMargin = null, language } = {}) {
+  function setDashQuality(quality, audioBandwidth, label, { keepActiveQuality = false, clearBufferSafeMargin = null, language, keepActiveAudio = false } = {}) {
     let variants = getPlayer().getVariantTracks()
 
-    if (label) {
+    if (keepActiveAudio) {
+      const audioId = variants.find(variant => variant.active)?.audioId
+      variants = variants.filter(variant => variant.audioId === audioId)
+    } else if (label) {
       variants = variants.filter(variant => variant.label === label)
     } else if (language && variants.some(variant => variant.language === language)) {
       variants = variants.filter(variant => variant.language === language)
@@ -347,7 +351,7 @@ export function useQualitySelection({
   function emitChosenQuality() {
     // A retained Short that is hidden must not change the quality of the one that is shown
     if (shortsNavigationSuspended.value) return
-    if (props.format === 'legacy' || getPlayer().getConfiguration().abr.enabled) {
+    if (props.format === 'legacy' || getPlayer().getConfiguration().abr.enabled || networkQuality.playsLowestVideo.value) {
       return
     }
 

@@ -44,7 +44,7 @@ export function useAndroidIdleRefreshRate({
 
   function pictureFits() {
     // Without a moving picture, only the page changes.
-    if (playerPaused.value || musicAudio.audioOnlyMedia.value || videoHidden.value) return true
+    if (playerPaused.value || musicAudio.audioPlayerMode.value || videoHidden.value) return true
     const player = getPlayer()
     const frameRate = props.format === 'legacy'
       ? activeLegacyFormat.value?.fps
@@ -54,7 +54,7 @@ export function useAndroidIdleRefreshRate({
     return fitsIdleRefreshRate(frameRate * (video.value?.playbackRate || player?.getPlaybackRate()))
   }
 
-  watch([isActiveTab, hasLoaded, playerPaused, activeLegacyFormat, musicAudio.audioOnlyMedia, videoHidden],
+  watch([isActiveTab, hasLoaded, playerPaused, activeLegacyFormat, musicAudio.audioPlayerMode, videoHidden],
     syncIdleRefreshRate, { immediate: true })
   onBeforeUnmount(() => allowAndroidIdleRefreshRate(id, false))
 

@@ -139,6 +139,7 @@ function fixture(existing = true) {
   })
   const hasPlaybackPosition = { value: false }
   const handleSeeking = runInNewContext(`${seekingHandler}; handleSeeking`, connectPlayerScope({
+    hasLoaded: { value: false },
     mediaFrameLoaded: false,
     startPositionSeekPending: false,
     seekRevealsFrame: false,

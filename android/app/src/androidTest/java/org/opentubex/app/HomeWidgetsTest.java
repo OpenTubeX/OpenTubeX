@@ -3,10 +3,14 @@ package org.opentubex.app;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import android.appwidget.AppWidgetHost;
 import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.ParcelFileDescriptor;
+import android.os.Process;
 
 import android.webkit.WebView;
 import androidx.test.core.app.ActivityScenario;
@@ -18,9 +22,12 @@ import com.getcapacitor.PluginCall;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.io.FileInputStream;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -30,6 +37,13 @@ import java.util.concurrent.atomic.AtomicReference;
 
 @RunWith(AndroidJUnit4.class)
 public class HomeWidgetsTest {
+    private final List<AppWidgetHost> hosts = new ArrayList<>();
+
+    @After
+    public void removeWidgets() {
+        for (AppWidgetHost host : hosts) host.deleteHost();
+    }
+
     private static final String STORE = "document.querySelector('#app')?.__vue_app__?.config.globalProperties.$store";
 
     @Test
@@ -57,6 +71,11 @@ public class HomeWidgetsTest {
             skipTutorial(scenario);
             evaluate(scenario, "void " + STORE + ".dispatch('updateHistory', { videoId: 'jNQXAC9IVRw', title: 'Me at the zoo', " +
                 "author: 'jawed', lengthSeconds: 19, watchProgress: 7.5, timeWatched: Date.now(), isWatched: false, type: 'video' })");
+            // The data waits for a widget, so that playback doesn't write it every few seconds.
+            // Adding one shows it right away.
+            AppWidgetHost host = new AppWidgetHost(context, 1);
+            hosts.add(host);
+            addWidget(context, host, ContinueWatchingWidgetProvider.class);
             HomeWidgets.Video video = awaitFirstVideo(context, "jNQXAC9IVRw");
             assertEquals("Me at the zoo", video.title());
             assertEquals("jawed", video.author());
@@ -73,6 +92,59 @@ public class HomeWidgetsTest {
             await(scenario, "location.hash === '#/subscriptions'");
             evaluate(scenario, "void " + STORE + ".dispatch('removeFromHistory', 'jNQXAC9IVRw')");
             awaitFirstVideo(context, null);
+        }
+    }
+
+    @Test
+    public void dataWithoutAWidgetWaitsWhileTheAppIsOpenButNotOnceItIsCleared() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        Map<String, Long> saved = HomeWidgets.watchTime(context);
+        try {
+            HomeWidgets.setWatchTime(context, Map.of());
+            AppVisibility.setVisible(true);
+            HomeWidgets.setWatchTime(context, Map.of("2026-03-03", 10L));
+            assertEquals("it waits for a widget", Map.of(), HomeWidgets.watchTime(context));
+            HomeWidgets.saveWaiting().join();
+            assertEquals(Map.of("2026-03-03", 10L), HomeWidgets.watchTime(context));
+
+            HomeWidgets.setWatchTime(context, Map.of("2026-03-03", 20L));
+            HomeWidgets.setWatchTime(context, Map.of());
+            assertEquals("cleared statistics are deleted at once", Map.of(), HomeWidgets.watchTime(context));
+            HomeWidgets.saveWaiting().join();
+            assertEquals("and don't come back", Map.of(), HomeWidgets.watchTime(context));
+
+            // As when the app leaves the screen, after which the renderer can send a last change
+            AppVisibility.setVisible(false);
+            HomeWidgets.saveWaiting().join();
+            HomeWidgets.setWatchTime(context, Map.of("2026-03-03", 30L));
+            assertEquals("the hidden app saves right away", Map.of("2026-03-03", 30L), HomeWidgets.watchTime(context));
+            HomeWidgets.setWatchTime(context, Map.of("2026-03-03", 31L));
+            assertEquals("but only once a minute", Map.of("2026-03-03", 30L), HomeWidgets.watchTime(context));
+        } finally {
+            HomeWidgets.setWatchTime(context, saved);
+            AppVisibility.setVisible(false);
+            HomeWidgets.saveWaiting().join();
+        }
+    }
+
+    @Test
+    public void aWidgetIsDrawnAgainWhenItsDataIsStoredMeanwhile() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        Map<String, Long> saved = HomeWidgets.watchTime(context);
+        List<Map<String, Long>> drawn = new ArrayList<>();
+        try {
+            HomeWidgets.setWatchTime(context, Map.of("2026-03-03", 10L));
+            HomeWidgets.saveWaiting().join();
+            HomeWidgets.draw(() -> {
+                Map<String, Long> read = HomeWidgets.watchTime(context);
+                // Newer data is stored, and drawn by its own thread, before this drawing shows
+                if (drawn.isEmpty()) HomeWidgets.setWatchTime(context, Map.of());
+                drawn.add(read);
+            });
+            assertEquals("the older data is never drawn last", List.of(Map.of("2026-03-03", 10L), Map.of()), drawn);
+        } finally {
+            HomeWidgets.setWatchTime(context, saved);
+            HomeWidgets.saveWaiting().join();
         }
     }
 
@@ -151,6 +223,17 @@ public class HomeWidgetsTest {
         assertEquals(1, HomeWidgets.rows(height(110)));
         assertEquals(2, HomeWidgets.rows(height(180)));
         assertEquals(HomeWidgets.MAX_VIDEOS, HomeWidgets.rows(height(800)));
+    }
+
+    /** Puts a widget on a home screen of this test. */
+    private static void addWidget(Context context, AppWidgetHost host, Class<?> provider) throws Exception {
+        try (ParcelFileDescriptor output = InstrumentationRegistry.getInstrumentation().getUiAutomation()
+                .executeShellCommand("appwidget grantbind --package " + context.getPackageName() + " --user " + Process.myUid() / 100000);
+             FileInputStream input = new FileInputStream(output.getFileDescriptor())) {
+            while (input.read() != -1) {} // Until the command ends
+        }
+        assertTrue(AppWidgetManager.getInstance(context)
+            .bindAppWidgetIdIfAllowed(host.allocateAppWidgetId(), new ComponentName(context, provider)));
     }
 
     private static void skipTutorial(ActivityScenario<MainActivity> scenario) throws Exception {
