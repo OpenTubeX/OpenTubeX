@@ -260,10 +260,14 @@ export function usePlayerVolume({
     const volume = savedChannelVolume.value || remembered.volume
     audibleVolume = volume
     if (video_.volume === volume) return
-    // Turned down to 0 is muted, too. Otherwise, Shaka's volume bar would restore the previous device's volume.
-    const isSilent = video_.volume === 0
-    if (isSilent) video_.muted = true
-    const muted = isSilent || (video_.muted && !sponsorBlock.sponsorBlockMuteController.isMutedBySponsorBlock())
+    const isMutedBySponsorBlock = video_.muted && sponsorBlock.sponsorBlockMuteController.isMutedBySponsorBlock()
+    if (video_.volume === 0) {
+      // While SponsorBlock mutes, only the volume of 0 shows that the viewer muted as well
+      if (isMutedBySponsorBlock) return
+      // Otherwise, Shaka's volume bar would restore the previous device's volume
+      video_.muted = true
+    }
+    const muted = video_.muted && !isMutedBySponsorBlock
     initialVolumeState = { volume, muted }
     handledState = { volume, muted: video_.muted }
     video_.volume = volume
@@ -273,11 +277,12 @@ export function usePlayerVolume({
 
   // Also runs shortly after the first video of a session opens, once the device is known. A Short that was
   // swiped away waits until the viewer returns, as the page would take its volume for the shown Short's.
-  // The device or its volume can have changed by then.
+  // The device or its volume can have changed by then. On the same device, a channel's volume only applies
+  // to new videos, so that the viewer's changes stay.
   watch([audioOutputDevice, shortsNavigationSuspended], () => {
     if (shortsNavigationSuspended.value) {
       volumeChosen = false
-    } else {
+    } else if (audioOutputDevice.value !== volumeDevice || savedChannelVolume.value === null) {
       applyDeviceVolume()
     }
   })
