@@ -1,6 +1,7 @@
 <template>
   <div
     v-if="floating"
+    ref="controlsRoot"
     class="phoneTabActionBar capacitorTabSelectionFloating"
     @keydown.esc="onEscape"
   >
@@ -224,6 +225,16 @@ watch(() => [actions.value, props.busy], async () => {
   refocusToolbar = false
   if (document.activeElement === document.body) {
     toolbar.value?.querySelector('button:enabled')?.focus({ preventScroll: true })
+  }
+})
+
+// A focused button also goes away when its action moves between the toolbar and More, or no
+// longer applies. This runs before the render, while that button still has focus.
+watch([toolbarActions, menuActions], async () => {
+  if (refocusToolbar || !controlsRoot.value?.contains(document.activeElement)) return
+  await nextTick()
+  if (document.activeElement === document.body) {
+    moreButton.value?.focus({ preventScroll: true })
   }
 })
 
