@@ -216,16 +216,18 @@ export function useVideoPointerGestures({
    * @returns {boolean} whether Shaka must leave the pointer alone
    */
   function ignoresShakaPointer(event) {
+    const target = event.target instanceof Element ? event.target : null
+    // Notices keep their own interactions without revealing the controls.
+    if (target?.closest('.skippedSegmentsWrapper')) return true
+    if (event.pointerType !== 'touch' && isOutsideShortsVideoSpace(event)) {
+      container.value.classList.remove('no-cursor')
+      getUi()?.getControls().getControlsContainer().removeAttribute('shown')
+      return true
+    }
     // Reading, scrolling or rearranging the side docks leaves the player controls
-    // hidden: only activity over the video reveals them. Notices keep their own
-    // interactions without revealing them too.
-    if (event.target instanceof Element && event.target.closest('.fullscreenDockSheet, .skippedSegmentsWrapper')) return true
+    // hidden: only activity over the video reveals them.
+    if (target?.closest('.fullscreenDockSheet')) return true
     if (event.pointerType !== 'touch') {
-      if (isOutsideShortsVideoSpace(event)) {
-        container.value.classList.remove('no-cursor')
-        getUi()?.getControls().getControlsContainer().removeAttribute('shown')
-        return true
-      }
       // Shaka reveals the controls for mouse movement, so reveal all of them.
       if (gestures.seekOnlyControls.value) gestures.showAllControls()
       return false

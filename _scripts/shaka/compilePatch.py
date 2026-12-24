@@ -48,6 +48,13 @@ def patch_state(patch):
     return hashlib.sha256(read(patch).encode()).hexdigest() if os.path.exists(patch) else 'no patch'
 
 
+def check_patch(patch, state, work):
+    """Stop unless the repository's patch is the one that the work directory's sources are based on."""
+    if read(state) != patch_state(patch):
+        sys.exit(f'{os.path.relpath(patch, ROOT)} changed since {work} last matched it, use a new directory and '
+                 'move your changes there')
+
+
 def prepare(work, version, patch):
     """Clone Shaka twice, one copy with our changes, and install what its build needs."""
     src, base = os.path.join(work, 'src'), os.path.join(work, 'base')
@@ -206,9 +213,7 @@ def main(work):
         sys.exit(f'The setup of {work} did not finish, use a new directory')
     if version != json.loads(read(os.path.join(src, 'package.json')))['version']:
         sys.exit(f'{src} is not Shaka {version}, use a new directory')
-    if read(state) != patch_state(patch):
-        sys.exit(f'{os.path.relpath(patch, ROOT)} changed since {work} last matched it, use a new directory and '
-                 'move your changes there')
+    check_patch(patch, state, work)
 
     # pnpm unpacks the published package without our patch
     shutil.rmtree(package, ignore_errors=True)
@@ -234,6 +239,8 @@ def main(work):
         shutil.copyfile(os.path.join(src, path), os.path.join(package, path))
     if os.path.exists(patch):
         run('git', 'apply', '--include=*.d.ts', patch, cwd=package)
+    # Compiling takes a while, in which a pull or another checkout can replace the patch
+    check_patch(patch, state, work)
     run('pnpm', 'patch-commit', package)
     write(state, patch_state(patch))
     print(f'Updated {os.path.relpath(patch, ROOT)}: {len(changed)} source files')
