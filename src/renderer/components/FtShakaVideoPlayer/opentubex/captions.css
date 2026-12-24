@@ -27,6 +27,18 @@
   font-family: var(--app-font-family) !important;
 }
 
+/*
+  Shaka sets the weight of every cue inline, where the system's Bold Text setting can't reach
+  it. Repeating its two weights here adds the adjustment (see `postcssFontWeight.js`).
+*/
+:deep(:is(.shaka-text-container, .shaka-vr-text-mirror) [style*='font-weight: 400']) {
+  font-weight: 400 !important;
+}
+
+:deep(:is(.shaka-text-container, .shaka-vr-text-mirror) [style*='font-weight: 700']) {
+  font-weight: 700 !important;
+}
+
 :deep(.shaka-text-container .shaka-text-wrapper:not(.ft-cue-structured, .ft-cue-own-background)),
 :deep(.shaka-text-container [translate='no']),
 :deep(.shaka-vr-text-mirror [translate='no']) {
