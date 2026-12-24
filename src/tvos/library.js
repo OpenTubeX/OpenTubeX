@@ -186,15 +186,23 @@ export async function unsubscribe({ id }) {
   return await unsubscribeFromChannel(activeProfile(), id, t)
 }
 
+/** Channels that an empty feed already loaded, also those that failed or have no videos */
+const triedChannels = new Set()
+
 /**
  * The newest videos of the subscribed channels, from the cache the other apps
  * keep. With `refresh`, loads the channels first, like the Refresh button.
  * @param {{ refresh?: boolean }} input
  */
 export async function feed({ refresh = false }) {
-  const cached = store.getters.getSubscriptionVideosFeed
-  if (refresh || cached.videos.length === 0) {
-    await refreshSubscriptionFeed('videos', { t })
+  const channelIds = store.getters.getActiveFeedSubscriptions.map(channel => channel.id)
+  // The app asks again with every change, so a feed that stays empty loads once
+  const isUnloaded = store.getters.getSubscriptionVideosFeed.videos.length === 0 &&
+    channelIds.some(id => !triedChannels.has(id) && !store.getters.getVideoCache[id]?.videos)
+  if (refresh || isUnloaded) {
+    const result = await refreshSubscriptionFeed('videos', { t })
+    // null when another refresh was still running
+    if (result !== null) for (const id of channelIds) triedChannels.add(id)
   }
   const { videos } = store.getters.getSubscriptionVideosFeed
   return {
