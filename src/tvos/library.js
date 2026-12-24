@@ -187,8 +187,13 @@ export async function unsubscribe({ id }) {
   return await unsubscribeFromChannel(activeProfile(), id, t)
 }
 
-/** Channels that an empty feed already loaded, also those that failed or have no videos */
-const triedChannels = new Set()
+/**
+ * When an empty feed last loaded each channel. The app asks for the feed again
+ * with every change, so channels that failed to load wait before the next try.
+ * @type {Map<string, number>}
+ */
+const triedChannels = new Map()
+const RETRY_CHANNEL_MS = 5 * 60_000
 
 /**
  * The newest videos of the subscribed channels, from the cache the other apps
@@ -196,14 +201,16 @@ const triedChannels = new Set()
  * @param {{ refresh?: boolean }} input
  */
 export async function feed({ refresh = false }) {
-  const channelIds = getSubscriptionsForFeed(store.getters.getActiveFeedSubscriptions, 'videos').map(channel => channel.id)
-  // The app asks again with every change, so a feed that stays empty loads once
-  const isUnloaded = store.getters.getSubscriptionVideosFeed.videos.length === 0 &&
-    channelIds.some(id => !triedChannels.has(id) && !store.getters.getVideoCache[id]?.videos)
+  const emptyChannelIds = store.getters.getSubscriptionVideosFeed.videos.length > 0
+    ? []
+    : getSubscriptionsForFeed(store.getters.getActiveFeedSubscriptions, 'videos').map(channel => channel.id)
+  // Channels that loaded without any videos are in the cache, too
+  const isUnloaded = emptyChannelIds.some(id => !store.getters.getVideoCache[id]?.videos &&
+    Date.now() - (triedChannels.get(id) ?? -Infinity) >= RETRY_CHANNEL_MS)
   if (refresh || isUnloaded) {
     const result = await refreshSubscriptionFeed('videos', { t })
     // null when another refresh was still running
-    if (result !== null) for (const id of channelIds) triedChannels.add(id)
+    if (result !== null) for (const id of emptyChannelIds) triedChannels.set(id, Date.now())
   }
   const { videos } = store.getters.getSubscriptionVideosFeed
   return {
