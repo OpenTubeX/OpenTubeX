@@ -127,7 +127,7 @@ export function usePlayerVolume({
     const muted = video_.muted || video_.volume === 0
     const unmuted = handledState.muted && !video_.muted
     const isNewState = hasNewState(video_)
-    const isNewVolume = video_.volume !== handledState.volume
+    const previousVolume = handledState.volume
     handledState = { volume: video_.volume, muted: video_.muted }
     shortsControls.shortsMuted.value = muted
     scrollMiniPlayer.scrollMiniVolume.value = muted ? 0 : video_.volume
@@ -162,7 +162,11 @@ export function usePlayerVolume({
 
     if (isMobilePlayer()) return
 
-    if (isNewVolume) volumeChosen = !muted
+    if (video_.volume !== previousVolume) {
+      // After a drag to 0, Shaka's volume bar mutes and restores the volume from before
+      const isRestored = previousVolume === 0 && video_.muted
+      volumeChosen = video_.volume > 0 && !isRestored
+    }
 
     // At volume 0, Shaka's mute button only unmutes, or jumps to full volume if its volume bar didn't mute
     if (video_.volume === 0 && !video_.muted) {
@@ -255,8 +259,11 @@ export function usePlayerVolume({
     // stays audible, even if the channel's volume is 0, which only mutes new videos.
     const volume = savedChannelVolume.value || remembered.volume
     audibleVolume = volume
-    if (video_.volume === 0 || video_.volume === volume) return
-    const muted = video_.muted && !sponsorBlock.sponsorBlockMuteController.isMutedBySponsorBlock()
+    if (video_.volume === volume) return
+    // Turned down to 0 is muted, too. Otherwise, Shaka's volume bar would restore the previous device's volume.
+    const isSilent = video_.volume === 0
+    if (isSilent) video_.muted = true
+    const muted = isSilent || (video_.muted && !sponsorBlock.sponsorBlockMuteController.isMutedBySponsorBlock())
     initialVolumeState = { volume, muted }
     handledState = { volume, muted: video_.muted }
     video_.volume = volume
@@ -266,8 +273,13 @@ export function usePlayerVolume({
 
   // Also runs shortly after the first video of a session opens, once the device is known. A Short that was
   // swiped away waits until the viewer returns, as the page would take its volume for the shown Short's.
+  // The device or its volume can have changed by then.
   watch([audioOutputDevice, shortsNavigationSuspended], () => {
-    if (!shortsNavigationSuspended.value && audioOutputDevice.value !== volumeDevice) applyDeviceVolume()
+    if (shortsNavigationSuspended.value) {
+      volumeChosen = false
+    } else {
+      applyDeviceVolume()
+    }
   })
 
   // Retained Shorts players share the page's value with the other players
