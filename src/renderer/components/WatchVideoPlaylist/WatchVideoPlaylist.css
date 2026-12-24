@@ -423,7 +423,7 @@
 }
 
 /* The overlay scrollbars follow the rows inside the scroller. */
-.playlistItem:nth-last-child(1 of .playlistItem) {
+.playlistItem:nth-last-child(1 of :is(.playlistItem, .playlistItemsSpace)) {
   margin-block-end: calc(16px * var(--ui-density));
   border-end-start-radius: var(--shape-corner-large-increased);
   border-end-end-radius: var(--shape-corner-large-increased);

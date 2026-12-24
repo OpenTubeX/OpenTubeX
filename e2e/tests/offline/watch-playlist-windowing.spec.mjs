@@ -71,7 +71,7 @@ async function expectFilledViewport(scroller) {
       // The last row keeps a margin below it
       reachesBottom: visible.length > 0 && visible.at(-1).bounds.bottom >= bottom - 20,
       mounted: visible.every(({ row }) => row.querySelector('.ft-list-video') !== null),
-      windowed: rows.length < 700,
+      windowed: rows.length < 500,
     }
   })).toEqual({ startsAtTop: true, reachesBottom: true, mounted: true, windowed: true })
 }

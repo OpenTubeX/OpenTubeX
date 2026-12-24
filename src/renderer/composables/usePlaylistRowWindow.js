@@ -1,33 +1,81 @@
-import { computed, nextTick, onBeforeUnmount, shallowRef, watch } from 'vue'
-
-import { restoreOverlayScrollTop } from '../helpers/overlayScrollbars'
+import { computed, onBeforeUnmount, shallowRef, watch } from 'vue'
 
 // Playlists up to this length render every row.
 const MAX_FULLY_RENDERED_ROWS = 400
 // Rows render well before they come into view, at least this far and twice the list's height.
 const MIN_RENDER_DISTANCE = 1600
-/** The block size of a row that has not been shown yet, with the gap to the next one (FtListVideoNumbered.css, WatchVideoPlaylist.css) */
-export const PLACEHOLDER_ROW_SIZE = 42
+// How many more rows than the margin stay on each side while scrolling, and from how many on they are trimmed
+const KEPT_ROWS = 100
+const TRIMMED_ROWS = 200
+// The gap below a row (WatchVideoPlaylist.css)
+const ROW_GAP = 2
+// A row that has not been shown yet (.placeholder in FtListVideoNumbered.css), with its gap
+const PLACEHOLDER_ROW_SIZE = 40 + ROW_GAP
 
 /**
  * Renders only the rows around the visible ones of a long list. Even distant
  * rows that are empty shells cost a component, observers and layout each, which
- * adds up over thousands of videos. Blank space stands in for the other rows at
- * the size of an empty shell, so rendering more of them moves nothing.
+ * adds up over thousands of videos. Blank space stands in for the other rows, at
+ * the size they last had or that of an empty shell, so rows that come and go
+ * move nothing.
  *
  * The scroller holds the rows as direct children and has the index of the first
  * one as `data-first-row`.
  * @param {object} options
  * @param {import('vue').Ref<object[]>} options.items
+ * @param {(item: object) => string} options.getKey
  * @param {import('vue').Ref<HTMLElement | null>} options.scroller
  * @param {string} options.rowSelector
  * @param {() => number} options.currentIndex the row a new list shows
  * @param {() => number} options.margin how many rows to render on each side
  * @param {() => boolean} options.isFrozen whether the rendered rows must stay as they are
  */
-export function usePlaylistRowWindow({ items, scroller, rowSelector, currentIndex, margin, isFrozen }) {
+export function usePlaylistRowWindow({ items, getKey, scroller, rowSelector, currentIndex, margin, isFrozen }) {
   const range = shallowRef({ start: 0, end: 0 })
   const isPartlyRendered = computed(() => range.value.end - range.value.start < items.value.length)
+  /** The sizes that rendered rows last had, with their gaps. Always read together with `range`, which changes after it. @type {Map<string, number>} */
+  const rowSizes = new Map()
+  /** The items whose rows are in the DOM, which can still be behind `items` and `range` @type {object[]} */
+  let renderedItems = []
+  watch([items, range], () => {
+    renderedItems = items.value.slice(range.value.start, range.value.end)
+  }, { flush: 'post' })
+
+  /** @param {number} index */
+  function rowSize(index) {
+    return rowSizes.get(getKey(items.value[index])) ?? PLACEHOLDER_ROW_SIZE
+  }
+
+  /**
+   * @param {number} start
+   * @param {number} end
+   */
+  function sizeOfRows(start, end) {
+    let size = 0
+    for (let index = start; index < end; index++) size += rowSize(index)
+    return size
+  }
+
+  const spaceBefore = computed(() => sizeOfRows(0, range.value.start))
+  const spaceAfter = computed(() => sizeOfRows(range.value.end, items.value.length))
+
+  /**
+   * @param {number} index
+   * @returns {number} the height the row had before it left the DOM, or 0
+   */
+  function rememberedRowHeight(index) {
+    const size = rowSizes.get(getKey(items.value[index]))
+    return size === undefined ? 0 : size - ROW_GAP
+  }
+
+  function rememberRowSizes() {
+    const rows = rowElements()
+    if (rows.length !== renderedItems.length) return
+    rows.forEach((row, index) => {
+      const { height } = row.getBoundingClientRect()
+      if (height > 0) rowSizes.set(getKey(renderedItems[index]), height + ROW_GAP)
+    })
+  }
 
   /**
    * @param {number} start
@@ -37,7 +85,10 @@ export function usePlaylistRowWindow({ items, scroller, rowSelector, currentInde
     const { length } = items.value
     start = Math.max(0, start)
     end = Math.min(length, end)
-    if (start !== range.value.start || end !== range.value.end) range.value = { start, end }
+    if (start === range.value.start && end === range.value.end) return
+    // Without blank space on either side, no size is needed
+    if (end - start < length) rememberRowSizes()
+    range.value = { start, end }
   }
 
   /** @param {number} index */
@@ -55,10 +106,12 @@ export function usePlaylistRowWindow({ items, scroller, rowSelector, currentInde
   }, { flush: 'sync', immediate: true })
 
   /**
-   * Renders a row and the ones around it, before the next DOM update.
+   * Renders a row and the ones around it, before the next DOM update. Not
+   * during a drag, which ends when its row leaves.
    * @param {number} index
    */
   function renderRow(index) {
+    if (isFrozen()) return
     const { length } = items.value
     const { start, end } = range.value
     if (index < 0 || index >= length || end - start === length) return
@@ -109,27 +162,53 @@ export function usePlaylistRowWindow({ items, scroller, rowSelector, currentInde
     const renderedTop = rows[0].getBoundingClientRect().top
     const renderedBottom = rows.at(-1).getBoundingClientRect().bottom
 
-    if (view.bottom < renderedTop || view.top > renderedBottom) {
-      // Jumped past the rendered rows, such as by dragging the scrollbar
-      const index = Math.max(0, Math.min(length - 1, view.bottom < renderedTop
-        ? start - Math.ceil((renderedTop - view.top) / PLACEHOLDER_ROW_SIZE)
-        : end + Math.floor((view.top - renderedBottom) / PLACEHOLDER_ROW_SIZE)))
+    // Jumped past the rendered rows, such as by dragging the scrollbar
+    if (view.bottom < renderedTop) {
+      let index = start
+      for (let top = renderedTop; index > 0 && top > view.top; top -= rowSize(index)) index--
       renderAround(index)
-      // The rows left behind can have been taller than their blank space.
-      nextTick(() => {
-        const row = rowElement(index)
-        if (!row) return
-        const distance = row.getBoundingClientRect().top - parent.getBoundingClientRect().top
-        if (Math.abs(distance) > PLACEHOLDER_ROW_SIZE) restoreOverlayScrollTop(parent, parent.scrollTop + distance)
-      })
+      return
+    }
+    if (view.top > renderedBottom) {
+      let index = end
+      for (let bottom = renderedBottom; index < length - 1 && bottom + rowSize(index) < view.top; index++) bottom += rowSize(index)
+      renderAround(Math.min(index, length - 1))
       return
     }
 
     const distance = Math.max(MIN_RENDER_DISTANCE, view.height * 2)
-    setRange(
-      view.top - renderedTop < distance ? start - margin() : start,
-      renderedBottom - view.bottom < distance ? end + margin() : end
-    )
+    const rowsAbove = countRowsAbove(rows, view.top)
+    const rowsBelow = rows.length - countRowsAbove(rows, view.bottom)
+    const kept = margin() + KEPT_ROWS
+    const trimmed = margin() + TRIMMED_ROWS
+    let nextStart = start
+    let nextEnd = end
+    if (view.top - renderedTop < distance) nextStart -= margin()
+    else if (rowsAbove > trimmed && !rows.slice(0, rowsAbove - kept).some(isInUse)) nextStart += rowsAbove - kept
+    if (renderedBottom - view.bottom < distance) nextEnd += margin()
+    else if (rowsBelow > trimmed && !rows.slice(kept - rowsBelow).some(isInUse)) nextEnd -= rowsBelow - kept
+    setRange(nextStart, nextEnd)
+  }
+
+  /**
+   * @param {HTMLElement[]} rows
+   * @param {number} y
+   * @returns {number} how many of the rows end above the position
+   */
+  function countRowsAbove(rows, y) {
+    let low = 0
+    let high = rows.length
+    while (low < high) {
+      const middle = (low + high) >> 1
+      if (rows[middle].getBoundingClientRect().bottom > y) high = middle
+      else low = middle + 1
+    }
+    return low
+  }
+
+  /** @param {HTMLElement} row */
+  function isInUse(row) {
+    return row.contains(document.activeElement) || row.querySelector('[aria-expanded="true"], [role="dialog"]') !== null
   }
 
   /** @param {Event} event */
@@ -145,5 +224,5 @@ export function usePlaylistRowWindow({ items, scroller, rowSelector, currentInde
   }, { immediate: true })
   onBeforeUnmount(stopListening)
 
-  return { range, renderRow, renderVisibleRows, rowElement, rowElements, firstRow }
+  return { range, spaceBefore, spaceAfter, rememberedRowHeight, renderRow, renderVisibleRows, rowElement, rowElements, firstRow }
 }

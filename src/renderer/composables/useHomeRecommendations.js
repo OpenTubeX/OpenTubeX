@@ -24,8 +24,12 @@ function recommendationExploration() {
 
 // Saved copies and cards can lack the music mark that the history entry,
 // learning record, or another saved copy of the same video keeps.
-const savedMusicIds = computed(() => new Set(store.getters.getAllPlaylists
-  .flatMap(playlist => toRaw(playlist.videos).filter(isMusicVideo).map(video => video.videoId))))
+const savedMusicIds = computed(() => {
+  // Metadata repairs edit the saved videos in place
+  store.getters.getPlaylistMetadataVersion // eslint-disable-line no-unused-expressions
+  return new Set(store.getters.getAllPlaylists
+    .flatMap(playlist => toRaw(playlist.videos).filter(isMusicVideo).map(video => video.videoId)))
+})
 // Live streams that are music, which lists do not mark.
 const liveMusicIds = shallowRef(new Set())
 function isHiddenMusic(video) {

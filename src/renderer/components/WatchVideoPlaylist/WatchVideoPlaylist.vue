@@ -243,10 +243,10 @@
               v-if="renderedRange.start > 0"
               key="rowsBefore"
               class="playlistItemsSpace"
-              :style="{ blockSize: `${renderedRange.start * PLACEHOLDER_ROW_SIZE}px` }"
+              :style="{ blockSize: `${spaceBefore}px` }"
             />
             <FtListVideoNumbered
-              v-for="{ item, index } in renderedRows"
+              v-for="{ item, index, height } in renderedRows"
               :key="playlistItemKey(item)"
               ref="playlistItem"
               class="playlistItem"
@@ -270,6 +270,7 @@
               :is-video-dragging="isVideoDragging"
               appearance="watchPlaylistItem"
               nested-scroller
+              :initial-shell-height="height"
               :initial-visible-state="Math.abs(index - currentVideoIndexZeroBased) < 4 || (scrollTargetIndex >= 0 && Math.abs(index - scrollTargetIndex) < 4)"
               @move-video-up="moveVideoUp"
               @move-video-down="moveVideoDown"
@@ -282,7 +283,7 @@
               v-if="renderedRange.end < playlistItems.length"
               key="rowsAfter"
               class="playlistItemsSpace"
-              :style="{ blockSize: `${(playlistItems.length - renderedRange.end) * PLACEHOLDER_ROW_SIZE}px` }"
+              :style="{ blockSize: `${spaceAfter}px` }"
             />
           </component>
           <WatchPanelSyncButton
@@ -366,7 +367,7 @@ import { isRendered } from '../../helpers/rendered'
 import { updateScrollFade } from '../../helpers/scrollFade'
 import { usePlaybackFollow } from '../../composables/usePlaybackFollow'
 import { usePanelSize } from '../../composables/usePanelSize'
-import { PLACEHOLDER_ROW_SIZE, usePlaylistRowWindow } from '../../composables/usePlaylistRowWindow'
+import { usePlaylistRowWindow } from '../../composables/usePlaylistRowWindow'
 
 const props = defineProps({
   playlistId: {
@@ -1703,8 +1704,19 @@ function shufflePlaylistItems() {
 const playlistItemsWrapper = useTemplateRef('playlistItemsWrapper')
 const playlistScroller = computed(() => playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value ?? null)
 
-const { range: renderedRange, renderRow, renderVisibleRows, rowElement, rowElements, firstRow } = usePlaylistRowWindow({
+const {
+  range: renderedRange,
+  spaceBefore,
+  spaceAfter,
+  rememberedRowHeight,
+  renderRow,
+  renderVisibleRows,
+  rowElement,
+  rowElements,
+  firstRow,
+} = usePlaylistRowWindow({
   items: playlistItems,
+  getKey: playlistItemKey,
   scroller: playlistScroller,
   rowSelector: '.playlistItem',
   currentIndex: () => currentVideoIndexZeroBased.value,
@@ -1716,8 +1728,11 @@ const { range: renderedRange, renderRow, renderVisibleRows, rowElement, rowEleme
 const renderedRows = computed(() => {
   const { start, end } = renderedRange.value
   // Metadata repairs edit the saved videos in place, which only the rendered rows follow
-  return playlistItems.value.slice(start, end)
-    .map((item, offset) => ({ item: isUserPlaylist.value ? reactive(item) : item, index: start + offset }))
+  return playlistItems.value.slice(start, end).map((item, offset) => ({
+    item: isUserPlaylist.value ? reactive(item) : item,
+    index: start + offset,
+    height: rememberedRowHeight(start + offset),
+  }))
 })
 
 /** The list's height from the panel's resize handle, shared by later playlists */
@@ -2020,6 +2035,11 @@ function scrollToCurrentVideo() {
 }
 
 function centerCurrentVideo() {
+  // The list stays under a dragged row and centers once it is dropped
+  if (isVideoDragging.value) {
+    needsInitialCenter.value = true
+    return
+  }
   followingCurrentVideo.value = true
   renderRow(currentVideoIndexZeroBased.value)
   nextTick(() => {
@@ -2037,6 +2057,10 @@ function centerCurrentVideo() {
     })
   })
 }
+
+watch(isVideoDragging, dragging => {
+  if (!dragging && needsInitialCenter.value) centerCurrentVideo()
+}, { flush: 'post' })
 
 function pausePlayer() {
   emit('pause-player')

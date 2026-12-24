@@ -220,6 +220,11 @@ const props = defineProps({
   nestedScroller: {
     type: Boolean,
     default: false
+  },
+  /** The height the row had before its list stopped rendering it, or 0 */
+  initialShellHeight: {
+    type: Number,
+    default: 0
   }
 })
 
@@ -290,7 +295,7 @@ if (!props.initialVisibleState) {
 // Long playlists release distant rows to measured shells. Mounted rows would
 // otherwise accumulate while scrolling and slow down every style update.
 const row = useTemplateRef('row')
-const shellHeight = ref(0)
+const shellHeight = ref(props.initialShellHeight)
 const thumbnailSizeSetting = inject(thumbnailSizeSettingKey, 'thumbnailSize')
 // Playlist page rows show 60% of the list thumbnail width. Watch page rows set their own.
 provide(thumbnailSizesKey, computed(() => getThumbnailListSizes(store.state.settings[thumbnailSizeSetting], 0.6)))
