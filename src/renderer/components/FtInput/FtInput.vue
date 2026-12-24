@@ -173,6 +173,9 @@
         :aria-label="actionButtonLabel"
         :title="actionButtonLabel"
         @click="handleClick"
+        @mousedown.middle.prevent
+        @mouseup.middle.prevent
+        @auxclick.middle="handleActionAuxClick"
       >
         <FtIcon
           class="buttonIcon"
@@ -781,6 +784,16 @@ function handleClick(event, dataListIndex = getDataListIndex(searchState.keyboar
 
   emit('input', query)
   emit('click', query, { event, dataListIndex, dataListProperty })
+}
+
+/**
+ * Like Ctrl/Cmd+click, a middle-click on the search button searches in a new
+ * tab. The button prevents `mousedown`, which starts autoscroll on Windows,
+ * and `mouseup`, which pastes the selected text into the focused field on Linux.
+ * @param {MouseEvent} event
+ */
+function handleActionAuxClick(event) {
+  if (props.isSearch) handleClick(event)
 }
 
 function handleNativeClick(event) {
