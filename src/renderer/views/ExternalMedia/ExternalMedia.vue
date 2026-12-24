@@ -1034,7 +1034,8 @@ const defaultViewingMode = computed(() => {
   const mode = store.getters.getDefaultViewingMode
   return process.env.IS_CAPACITOR && (process.env.IS_IOS || !mode.startsWith('fullscreen')) ? 'default' : mode
 })
-// Back while media loads in full window, or portrait on Android, starts it inline.
+// Back while media loads in full window, or portrait on Android, starts it
+// inline, also when it loads again after an error.
 const leftFullWindow = ref(false)
 const startsInFullWindow = computed(() => !autoplaysInBackground.value && !leftFullWindow.value &&
   defaultViewingMode.value.startsWith('fullwindow'))
@@ -2710,7 +2711,6 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   attemptUsedCookies.value = useCookies
   drmError.value = false
   loading.value = true
-  leftFullWindow.value = false
   errorMessage.value = ''
   info.value = null
   source.value = null
@@ -2849,6 +2849,7 @@ watch([() => route.query.url, () => route.query.downloadId, () => route.query.do
   queuedAutoplay.value = takeQueuedPlayback(tabId, route.fullPath)
   pausedForRecovery.value = false
   streamedUrl = null
+  leftFullWindow.value = false
   loadMedia(url)
 }, { immediate: true })
 // Media that parental control kept from loading loads once it allows it

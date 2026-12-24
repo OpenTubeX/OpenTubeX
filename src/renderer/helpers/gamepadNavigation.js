@@ -1,5 +1,6 @@
 import { gamepadInputLast } from './gamepadInput'
 import { focusWithRemote, isTextField } from './focusWithRemote'
+import { isUnderFullWindowCover } from './player/fullWindowPage'
 import { isRendered } from './rendered'
 import { finishTvRowGlides } from './tvRowScroll'
 
@@ -904,7 +905,8 @@ export function activateGamepadFocus({ remote = false } = {}) {
   if (
     !(activeElement instanceof HTMLElement) ||
     activeElement === document.body ||
-    !isVisible(activeElement)
+    !isVisible(activeElement) ||
+    isUnderFullWindowCover(activeElement)
   ) {
     return moveGamepadFocus('down', { remote })
   }

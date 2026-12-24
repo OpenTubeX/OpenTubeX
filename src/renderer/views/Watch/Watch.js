@@ -786,10 +786,10 @@ export default defineComponent({
     defaultInterval: function () {
       return this.$store.getters.getDefaultInterval
     },
-    /** The rest of the page is ready, but the player waits for the streams it should play. */
+    /** The rest of the page is ready, but the player waits for its streams or the position it resumes from. */
     streamPlaceholderShown: function () {
-      return !this.isLoading && !this.errorMessage && (!this.isUpcoming || this.playabilityStatus === 'OK') &&
-        (this.ytDlpStreamsPending || (this.vrStreamsPending && !this.isYtDlpPlaybackRequested()))
+      return !this.isLoading && this.playerStreamsPending && !this.errorMessage &&
+        (!this.isUpcoming || this.playabilityStatus === 'OK')
     },
     // The placeholder of a video that starts in full window covers the
     // window, so the page around the player never shows while it loads. The

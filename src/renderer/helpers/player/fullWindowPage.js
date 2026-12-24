@@ -48,6 +48,19 @@ export function uncoverPage(owner) {
 }
 
 /**
+ * Whether the placeholder of a loading video hides an element, unlike a toast
+ * or dialog above it. What it hides can keep or get the focus.
+ * @param {Element} element
+ */
+export function isUnderFullWindowCover(element) {
+  const cover = document.querySelector('.fullWindowCover')
+  if (cover === null || cover.contains(element)) return false
+  const { left, top, width, height } = element.getBoundingClientRect()
+  const visible = document.elementFromPoint(left + width / 2, top + height / 2)
+  return visible === null || cover.contains(visible)
+}
+
+/**
  * Lets the placeholder of a video that starts in full window (`.fullWindowCover`)
  * cover the page until its player does. Back or Escape leaves it, as no player
  * handles them yet.
@@ -60,6 +73,10 @@ export function createFullWindowCover(tabId) {
 
   /** @param {KeyboardEvent} event */
   function handleKeydown(event) {
+    if ((event.key === 'Enter' || event.key === ' ') && event.target instanceof Element && isUnderFullWindowCover(event.target)) {
+      event.preventDefault()
+      return
+    }
     // Dialogs and other layers above the cover close first.
     if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing ||
       document.documentElement.classList.contains('appModalBackdrop')) return
