@@ -2,7 +2,7 @@ import { computed, onBeforeUnmount, ref, toRaw, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import store from '../store/index'
-import { savedVideoRoute } from '../helpers/externalMediaHistory'
+import { getExternalMediaHistoryId, savedVideoRoute } from '../helpers/externalMediaHistory'
 import { hasReachedWatchedThreshold } from '../helpers/history'
 import { normalizeRemoveWatchedVideosThreshold } from '../helpers/playlist-preferences-sync'
 import { fillMissingPlaylistVideoDurations, getPlaylistSortOrder, getSortedPlaylistItems, isDurationSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../helpers/playlists'
@@ -179,12 +179,16 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
   // Like on the watch page, the entries of a playlist set to Music Mode play in
   // it. A profile switch replaces the playlists, but the entry that already
   // plays keeps its mode, so its speed doesn't change. An entry opened until
-  // they load has no playlist yet, and gets its mode once they do.
+  // they load has no playlist yet, and gets its mode once they do. A route from
+  // the navigation history can name a playlist that the entry has since left.
   let musicModeEntry = null
   watch([() => `${route.query.playlistId ?? ''}\n${playlistItemId.value ?? ''}\n${route.query.url}`, () => store.getters.getPlaylistsReady], ([entry, ready]) => {
     if (entry === musicModeEntry) return
     musicModeEntry = ready || route.query.playlistType !== 'user' ? entry : null
-    store.commit('setTabMusicModePlaylist', { tabId: sessionTabId, playlist: playlist.value })
+    // The page's own ID still names the previous media here.
+    const videoId = getExternalMediaHistoryId(route.query.url)
+    const listed = playlist.value?.videos.some(item => item.videoId === videoId)
+    store.commit('setTabMusicModePlaylist', { tabId: sessionTabId, playlist: listed ? playlist.value : null })
   }, { immediate: true })
   onBeforeUnmount(() => store.commit('endTabMusicModePlaylist', sessionTabId))
 
