@@ -2965,6 +2965,9 @@ Tab Organizer:
   Unpin: 固定を解除
   Load: 読み込む
   Unload: 解放
+  Reload: 再読み込み
+  Reopen: 開き直す
+  Incognito: シークレット
   Unload All: すべて解放
   Close All: すべて閉じる
   Ungroup: グループから外す

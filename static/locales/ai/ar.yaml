@@ -2960,10 +2960,13 @@ Tab Organizer:
   Move To Group: نقل علامات التبويب المحددة إلى المجموعة
   Choose Group: اختر مجموعة
   Ungrouped: غير مجمعة
-  Pin: دبوس
+  Pin: تثبيت
   Unpin: إزالة التثبيت
-  Load: حمولة
+  Load: تحميل
   Unload: تفريغ
+  Reload: إعادة تحميل
+  Reopen: إعادة فتح
+  Incognito: تخفٍ
   Unload All: تفريغ الكل
   Close All: إغلاق الكل
   Ungroup: فك التجميع

@@ -2846,6 +2846,9 @@ Tab Organizer:
   Unpin: Unpin
   Load: Load
   Unload: Unload
+  Reload: Reload
+  Reopen: Reopen
+  Incognito: Incognito
   Unload All: Unload All
   Close All: Close All
   Ungroup: Ungroup

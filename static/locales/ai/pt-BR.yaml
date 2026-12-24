@@ -10,10 +10,10 @@ Close Confirmation:
 Confirmations:
   Settings Hint: Pode reativar esta confirmação em Configurações → Geral → Confirmar antes de…
 Unload Multiple Tabs Confirmation:
-  Title: Baixar várias guias da memória?
-  Message: Esta ação baixará {count} guia da memória. | Esta ação baixará {count} guias da memória.
-  Unload Tabs: Baixar {count} guia | Baixar {count} guias
-Tabs Unloaded To Free Memory: Para liberar memória, foi baixada {count} guia que você não usou recentemente | Para liberar memória, foram baixadas {count} de guias que você não usou recentemente | Para liberar memória, foram baixadas {count} guias que você não usou recentemente
+  Title: Descarregar várias guias da memória?
+  Message: Esta ação descarregará {count} guia da memória. | Esta ação descarregará {count} guias da memória.
+  Unload Tabs: Descarregar {count} guia | Descarregar {count} guias
+Tabs Unloaded To Free Memory: Para liberar memória, foi descarregada {count} guia que você não usou recentemente | Para liberar memória, foram descarregadas {count} de guias que você não usou recentemente | Para liberar memória, foram descarregadas {count} guias que você não usou recentemente
 Resize Tab Bar: Redimensionar barra de guias
 Resize Panel: Redimensionar painel
 Find in page: Localizar na página
@@ -675,7 +675,7 @@ Settings:
       Closing Window: Fechar uma janela com várias guias
       Closing Tabs: Fechar várias guias
       Loading Tabs: Carregar várias guias
-      Unloading Tabs: Baixar várias guias
+      Unloading Tabs: Descarregar várias guias
       Refreshing All Feeds: Atualizar muitas inscrições
       Quitting With Running Downloads: 'Sair ou reiniciar com downloads em andamento'
     Remember Tab Navigation History: "Lembrar o histórico de voltar e avançar das abas"
@@ -2842,8 +2842,8 @@ Context Menu:
   Reload Tabs: Recarregar guias
   Load Tab: Carregar guia
   Load Tabs: Carregar guias
-  Unload Tab: Baixar guia
-  Unload Tabs: Baixar guias
+  Unload Tab: Descarregar guia
+  Unload Tabs: Descarregar guias
   Unload Tabs Failed: "Não foi possível descarregar as abas selecionadas."
   Move Tab to Window: Mover guia para a janela
   Move Tabs to Window: Mover guias para a janela
@@ -2918,8 +2918,11 @@ Tab Organizer:
   Pin: Afixar
   Unpin: Desafixar
   Load: Carregar
-  Unload: Baixar
-  Unload All: Baixar todos
+  Unload: Liberar
+  Reload: Recarregar
+  Reopen: Reabrir
+  Incognito: Anônima
+  Unload All: Descarregar todos
   Close All: Fechar todos
   Ungroup: Desagrupar
   Group Name: Nome do grupo
@@ -2936,7 +2939,7 @@ Tab Organizer:
   Select Tab: Selecionar {title}
   Active: Ativo
   Pinned: Afixado
-  Unloaded: Baixado
+  Unloaded: Descarregado
   Playing: Em reprodução
   Close Tab: Fechar {title}
   No Open Results: Nenhuma guia aberta corresponde a esta pesquisa.

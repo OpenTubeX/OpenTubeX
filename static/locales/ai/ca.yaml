@@ -3510,7 +3510,10 @@ Tab Organizer:
   Pin: Fixa
   Unpin: Deixa de fixar
   Load: Carrega
-  Unload: Descarrega
+  Unload: Allibera
+  Reload: Recarrega
+  Reopen: Torna a obrir
+  Incognito: Incògnit
   Unload All: Descarrega-ho tot
   Close All: Tanca-ho tot
   Ungroup: Desagrupa

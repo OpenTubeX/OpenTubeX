@@ -3050,7 +3050,10 @@ Tab Organizer:
   Pin: Fastgør
   Unpin: Frigør
   Load: Indlæs
-  Unload: Frigør fra hukommelsen
+  Unload: Frigør RAM
+  Reload: Genindlæs
+  Reopen: Genåbn
+  Incognito: Inkognito
   Unload All: Frigør alle fra hukommelsen
   Close All: Luk alle
   Ungroup: Fjern fra gruppe

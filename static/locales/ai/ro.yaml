@@ -2969,7 +2969,10 @@ Tab Organizer:
   Pin: Fixează
   Unpin: Anulează fixarea
   Load: Încarcă
-  Unload: Descarcă din memorie
+  Unload: Eliberează
+  Reload: Reîncarcă
+  Reopen: Redeschide
+  Incognito: Incognito
   Unload All: Descarcă totul din memorie
   Close All: Închide tot
   Ungroup: Degrupează

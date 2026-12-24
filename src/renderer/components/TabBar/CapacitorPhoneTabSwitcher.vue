@@ -514,52 +514,55 @@
             />
             <div
               v-else-if="activeView === 'open'"
-              class="capacitorPhoneTabBottomActions"
+              class="phoneTabActionBar capacitorPhoneTabBottomActions"
             >
+              <div class="phoneTabActionGroup">
+                <button
+                  type="button"
+                  class="phoneTabAction"
+                  :aria-label="t('New Incognito Tab')"
+                  :title="t('New Incognito Tab')"
+                  @click="createIncognitoTab"
+                >
+                  <FtIcon
+                    :icon="['fas', 'user-secret']"
+                    aria-hidden="true"
+                  />
+                  <span class="phoneTabActionLabel">{{ t('Tab Organizer.Incognito') }}</span>
+                </button>
+                <button
+                  v-if="closedTabs.length > 0"
+                  type="button"
+                  class="phoneTabAction"
+                  :aria-label="t('KeyboardShortcutPrompt.Reopen Closed Tab')"
+                  :aria-description="t('Tab Organizer.Recently Closed Hint')"
+                  :title="t('KeyboardShortcutPrompt.Reopen Closed Tab')"
+                  @pointerdown="reopenHold.start"
+                  @pointermove="reopenHold.move"
+                  @pointerup="reopenHold.cancel"
+                  @pointercancel="reopenHold.cancel"
+                  @pointerleave="reopenHold.cancel"
+                  @contextmenu.prevent="reopenHold.contextMenu"
+                  @keydown="reopenHold.keydown"
+                  @click="reopenHold.click($event, () => restoreClosedTab())"
+                >
+                  <FtIcon
+                    :icon="['fas', 'clock-rotate-left']"
+                    aria-hidden="true"
+                  />
+                  <span class="phoneTabActionLabel">{{ t('Tab Organizer.Reopen') }}</span>
+                </button>
+              </div>
               <button
                 type="button"
-                class="capacitorPhoneTabSecondaryAction capacitorPhoneTabNewIncognito"
-                :aria-label="t('New Incognito Tab')"
-                :title="t('New Incognito Tab')"
-                @click="createIncognitoTab"
-              >
-                <FtIcon
-                  :icon="['fas', 'user-secret']"
-                  aria-hidden="true"
-                />
-              </button>
-              <button
-                v-if="closedTabs.length > 0"
-                type="button"
-                class="capacitorPhoneTabSecondaryAction capacitorPhoneTabReopen"
-                :aria-label="t('KeyboardShortcutPrompt.Reopen Closed Tab')"
-                :aria-description="t('Tab Organizer.Recently Closed Hint')"
-                :title="t('KeyboardShortcutPrompt.Reopen Closed Tab')"
-                @pointerdown="reopenHold.start"
-                @pointermove="reopenHold.move"
-                @pointerup="reopenHold.cancel"
-                @pointercancel="reopenHold.cancel"
-                @pointerleave="reopenHold.cancel"
-                @contextmenu.prevent="reopenHold.contextMenu"
-                @keydown="reopenHold.keydown"
-                @click="reopenHold.click($event, () => restoreClosedTab())"
-              >
-                <FtIcon
-                  :icon="['fas', 'clock-rotate-left']"
-                  aria-hidden="true"
-                />
-              </button>
-              <button
-                type="button"
-                class="capacitorPhoneTabFab"
-                :aria-label="t('New Tab')"
-                :title="t('New Tab')"
+                class="phoneTabAction phoneTabPrimaryAction capacitorPhoneTabFab"
                 @click="createTab"
               >
                 <FtIcon
                   :icon="['fas', 'plus']"
                   aria-hidden="true"
                 />
+                <span class="phoneTabActionLabel">{{ t('New Tab') }}</span>
               </button>
             </div>
             <CapacitorTabActionsMenu
@@ -1727,4 +1730,5 @@ onBeforeUnmount(() => {
 
 <style scoped src="./CapacitorPhoneTabSwitcherButton.css" />
 
+<style scoped src="./CapacitorPhoneTabActionBar.css" />
 <style scoped src="./CapacitorPhoneTabSwitcher.css" />
