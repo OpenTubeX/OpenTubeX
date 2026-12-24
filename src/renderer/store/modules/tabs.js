@@ -4,6 +4,7 @@ import { DEFAULT_VIDEO_ZOOM } from '../../helpers/player/videoZoom'
 import { sanitizeVideoRotation } from '../../helpers/player/videoRotation'
 import { DEFAULT_VOLUME_BOOST } from '../../helpers/player/volumeBoost'
 import { reconcilePendingTabOrder } from '../../tabs/pendingTabOrder'
+import { isPlayerRoutePath } from '../../tabs/playerDockDestination'
 import { tabs as platformTabs } from '../../platform/tabs'
 import { cloneRoute, normalizeRoute } from '../../tabs/routes'
 import { normalizeTabBarPosition } from '../../constants/tabBarPosition'
@@ -58,6 +59,14 @@ const state = {
   /** @type {Record<string, { videoId: string, value: number }>} */
   videoRotationByTabId: {},
   musicModeByTabId: {},
+  /**
+   * The playlist set to Music Mode that each tab plays, and whether it still
+   * plays in it, as the player's toggle changes only this until the tab leaves
+   * the playlist and returns to its own choice. A profile switch clears the ID,
+   * see `forgetMusicModePlaylists`.
+   * @type {Record<string, { playlistId: string | null, enabled: boolean }>}
+   */
+  musicModePlaylistByTabId: {},
   skipSilenceByTabId: {}
 }
 
@@ -84,7 +93,7 @@ const getters = {
     const rotation = state.videoRotationByTabId[tabId]
     return rotation?.videoId === videoId ? rotation.value : 0
   },
-  getTabMusicMode: (state) => (tabId) => state.musicModeByTabId[tabId] ?? false,
+  getTabMusicMode: (state) => (tabId) => state.musicModePlaylistByTabId[tabId]?.enabled ?? state.musicModeByTabId[tabId] ?? false,
   getTabs: (state) => state.tabs,
   getTabGroups: (state) => state.groups,
   getClosedTabs: (state) => state.closedTabs,
@@ -239,6 +248,11 @@ const mutations = {
         delete state.musicModeByTabId[tabId]
       }
     }
+    for (const tabId of Object.keys(state.musicModePlaylistByTabId)) {
+      if (tabId !== 'web' && !incomingIds.has(tabId)) {
+        delete state.musicModePlaylistByTabId[tabId]
+      }
+    }
   },
 
   setPresentedTab(state, tabId) {
@@ -387,7 +401,44 @@ const mutations = {
   },
 
   setTabMusicMode(state, { tabId, value }) {
-    state.musicModeByTabId[tabId] = value === true
+    const playlist = state.musicModePlaylistByTabId[tabId]
+    if (playlist) {
+      playlist.enabled = value === true
+    } else {
+      state.musicModeByTabId[tabId] = value === true
+    }
+  },
+
+  /**
+   * Set for each video a tab starts, so that a playlist set to Music Mode plays
+   * in it, and the tab returns to its own choice after the playlist.
+   * @param {any} state
+   * @param {{ tabId: string, playlist: { _id: string, musicMode?: boolean } | null | undefined }} payload the user playlist the video plays from
+   */
+  setTabMusicModePlaylist(state, { tabId, playlist }) {
+    if (playlist?.musicMode !== true) {
+      delete state.musicModePlaylistByTabId[tabId]
+    } else if (state.musicModePlaylistByTabId[tabId]?.playlistId !== playlist._id) {
+      state.musicModePlaylistByTabId[tabId] = { playlistId: playlist._id, enabled: true }
+    }
+  },
+
+  /**
+   * Another profile's playlists can have the same IDs, such as its Favorites,
+   * and don't take over the choice. What plays keeps its mode.
+   */
+  forgetMusicModePlaylists(state) {
+    for (const playlist of Object.values(state.musicModePlaylistByTabId)) playlist.playlistId = null
+  },
+
+  /**
+   * Ends the playlist's Music Mode when a player page closes. While the tab
+   * still shows a player page, such as after a reload or for the playlist's
+   * next entry on the other page, that page sets its own.
+   */
+  endTabMusicModePlaylist(state, tabId) {
+    const tab = state.tabs.find(tab => tab.id === tabId)
+    if (!tab || !isPlayerRoutePath(tab.route.path)) delete state.musicModePlaylistByTabId[tabId]
   },
 
   setTabSkipSilence(state, { tabId, value }) {

@@ -97,6 +97,7 @@ test('Play in Background starts its video in the mini player without waiting for
     checkIfTimestamp() {},
     checkIfPlaylist() {},
     applyPlaylistAudioOnly() {},
+    applyPlaylistMusicMode() {},
     setViewingModeOnRouteChange() {},
     getVideoInformationLocal: async () => {},
   })

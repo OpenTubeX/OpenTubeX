@@ -506,6 +506,7 @@ export const SYNC_SETTING_LABELS = {
   playlistPreferences: 'Playlists',
   playlistWatchedThresholds: 'Playlists',
   playlistAudioOnly: 'Playlists',
+  playlistMusicMode: 'Playlists',
   subscriptionFeedAutoRefreshInterval: 'Settings.Subscription Settings.Videos Auto Refresh Interval',
   subscriptionFeedsRefreshedTogether: 'Settings.Subscription Settings.Refresh These Feeds Together',
   subscriptionGroups: [

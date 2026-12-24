@@ -23,7 +23,7 @@ getSyncableSettingKeys`,
     NON_SYNCABLE_SETTINGS,
     settingTraits,
     SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY: 'subscriptionChannelSettings',
-    PLAYLIST_PREFERENCES_SYNC_KEYS: ['playlistPreferences', 'playlistWatchedThresholds', 'playlistAudioOnly'],
+    PLAYLIST_PREFERENCES_SYNC_KEYS: ['playlistPreferences', 'playlistWatchedThresholds', 'playlistAudioOnly', 'playlistMusicMode'],
   }
 )
 

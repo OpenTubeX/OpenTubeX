@@ -1270,9 +1270,11 @@ export default defineComponent({
       // A profile switch reloads the playlists, so a video opened meanwhile missed its user playlist
       if (ready && this.onMountedRun && this.isUserPlaylistRequested && !this.watchingPlaylist) {
         this.checkIfPlaylist()
+        this.applyPlaylistMusicMode()
         // Streams that arrive later fall back to video formats when they have no audio ones
         if (this.playerStreamsPending) {
           this.applyPlaylistAudioOnly()
+          this.initializePlaybackRate()
         } else if (this.selectedUserPlaylist?.audioOnly === true && this.audioFormatAvailable) {
           this.formatBeforeBackground = null
           this.activeFormat = 'audio'
@@ -1485,6 +1487,7 @@ export default defineComponent({
   },
   beforeUnmount: function () {
     this.fullWindowCover.hide()
+    this.$store.commit('endTabMusicModePlaylist', this.tabId ?? 'web')
     // A load still in progress must not go on after the tab closes, and a
     // player still waiting for its turn must leave the queue
     this.videoLoadGeneration++
@@ -1674,9 +1677,19 @@ export default defineComponent({
       // A mini player or Play in Background shows the video without a player yet
       if (this.hasBeenPresented) this.loadingInBackground = false
 
+      // A profile switch reloads the playlists, one of which can start its
+      // videos in Music Mode. The video still plays when they fail to load.
+      if (this.isUserPlaylistRequested && !this.userPlaylistsReady) {
+        await this.$store.dispatch('ensurePlaylistsLoaded').catch(error => {
+          console.error('Failed to read the playlists', error)
+        })
+        if (!this.isCurrentVideoLoad(loadGeneration, requestedVideoId)) { return }
+      }
+
       this.checkIfTimestamp()
       this.checkIfPlaylist()
       this.applyPlaylistAudioOnly()
+      this.applyPlaylistMusicMode()
       this.setViewingModeOnRouteChange()
 
       switch (this.backendPreference) {
@@ -1860,6 +1873,7 @@ export default defineComponent({
 
       this.checkIfPlaylist()
       this.applyPlaylistAudioOnly()
+      this.applyPlaylistMusicMode()
 
       // this has to be below checkIfPlaylist() as theatrePossible needs to know if there is a playlist or not
       this.setViewingModeOnFirstLoad()
