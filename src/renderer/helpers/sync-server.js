@@ -2216,8 +2216,8 @@ export async function syncSessions(client, store, previous = null, { accountClie
 
   const shown = merged.mode === 'shared' ? [...local, ...unopened] : local
   if (!metadataEquals(shown, merged.sessionsToApply) && merged.sessionsToApply.length > 0) {
-    const readTabIds = allLocal.flatMap(session => session.tabs.map(tab => tab.id))
-    const applied = await tabs.applySyncSessions(merged.sessionsToApply, readTabIds)
+    const readTabs = allLocal.flatMap(session => session.tabs.map(({ id, url }) => ({ id, url })))
+    const applied = await tabs.applySyncSessions(merged.sessionsToApply, readTabs)
     // Desktop applies none once tabs are off, which pauses sync below
     if (!applied && store.getters.getTabsEnabled) throw new Error('Failed to apply synced tab sessions')
   }

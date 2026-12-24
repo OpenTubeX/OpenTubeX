@@ -272,8 +272,7 @@ export class CapacitorTabService {
       activeTabId: tabs.some(tab => tab.id === session.activeTabId) ? session.activeTabId : tabs[0]?.id ?? null,
       tabs: tabs.map(tab => ({
         id: tab.id,
-        // Desktop versions before this one only open their own kind of URL
-        url: `app://bundle/index.html#${tab.route.fullPath}`,
+        url: syncTabUrl(tab),
         title: tab.title,
         isPinned: tab.isPinned,
       })),
@@ -282,20 +281,24 @@ export class CapacitorTabService {
 
   /**
    * @param {object[]} sessions
-   * @param {string[]} [readTabIds] the open tabs that the sessions are based on. Others stay open
+   * @param {{ id: string, url: string }[]} [readTabs] the tabs that the sessions are based on, from
+   *   `getSyncSessions`. The user opened other tabs, and other pages in these, since then, so they stay
    */
-  async applySyncSessions(sessions, readTabIds) {
+  async applySyncSessions(sessions, readTabs) {
     if (!this.tabsEnabled) return false
     const synced = this.findShownSession(sessions)
     if (!synced) return false
 
     const previous = this.currentSession()
     const previousTabs = new Map(previous.tabs.map(tab => [tab.id, tab]))
+    const readUrls = new Map(readTabs?.map(tab => [tab.id, tab.url]))
+    const isChangedSince = tab => readTabs !== undefined && readUrls.get(tab.id) !== syncTabUrl(tab)
     const tabs = new Map(synced.tabs.map(tab => {
       const route = this.router.resolve(getSyncTabRoute(tab.url))
       const title = normalizeLegacyTabTitle(tab.title)
       const isPinned = tab.isPinned === true
       const current = previousTabs.get(tab.id)
+      if (current && isChangedSince(current)) return [tab.id, { ...current, isPinned }]
       // Unchanged pages stay as they are, also mounted ones
       if (current?.route.fullPath === route.fullPath) return [tab.id, { ...current, title: title || current.title, isPinned }]
       return [tab.id, {
@@ -307,11 +310,12 @@ export class CapacitorTabService {
         ...(current && { mountRevision: current.mountRevision, refreshKey: current.refreshKey + 1 }),
       }]
     }))
-    // The synced session cannot close incognito tabs and those opened while the sync ran, nor pull the user out of one
-    const localTabs = previous.tabs.filter(tab => !tabs.has(tab.id) &&
-      (tab.isIncognito || (readTabIds !== undefined && !readTabIds.includes(tab.id))))
+    // The synced session cannot close incognito tabs and those changed while the sync ran, nor pull the user out of one
+    const staysHere = tab => tab.isIncognito || isChangedSince(tab)
+    const localTabs = previous.tabs.filter(tab => !tabs.has(tab.id) && staysHere(tab))
     const syncedActiveTabId = tabs.has(synced.activeTabId) ? synced.activeTabId : synced.tabs[0].id
-    const activeTabId = localTabs.some(tab => tab.id === previous.activeTabId) ? previous.activeTabId : syncedActiveTabId
+    const previousActiveTab = previousTabs.get(previous.activeTabId)
+    const activeTabId = previousActiveTab && staysHere(previousActiveTab) ? previous.activeTabId : syncedActiveTabId
     const session = loadCapacitorTab({
       ...previous,
       tabs: [...tabs.values(), ...localTabs].sort((a, b) => Number(b.isPinned === true) - Number(a.isPinned === true)),
@@ -732,6 +736,11 @@ export class CapacitorTabService {
     this.disabledSession = null
     this.initialized = false
   }
+}
+
+/** Desktop versions before this one only open their own kind of URL. */
+function syncTabUrl(tab) {
+  return `app://bundle/index.html#${tab.route.fullPath}`
 }
 
 function singleTabSession(session, tabId = session.activeTabId) {

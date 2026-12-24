@@ -842,8 +842,9 @@ async function createSyncingWindows(t, windows) {
   return {
     managers,
     open,
-    apply: (sessions, readTabIds) => handlers.get(IpcChannels.TABS_APPLY_SYNC_SESSIONS)(sender, Object.entries(sessions)
-      .map(([sessionId, ids]) => ({ sessionId, updatedAt: 5, activeTabId: ids[0], tabs: ids.map(tab) })), readTabIds),
+    tab,
+    apply: (sessions, readTabs) => handlers.get(IpcChannels.TABS_APPLY_SYNC_SESSIONS)(sender, Object.entries(sessions)
+      .map(([sessionId, ids]) => ({ sessionId, updatedAt: 5, activeTabId: ids[0], tabs: ids.map(tab) })), readTabs),
     openTabs: () => Array.from(TabManager.getAll()).filter(manager => managers.includes(manager))
       .map(manager => [manager.sessionId, [...manager.tabs.keys()]]),
   }
@@ -873,12 +874,12 @@ test('tabs that another device moved to a synced window leave their previous one
 })
 
 test('tabs opened since a sync read the open ones stay open, active and saved', async t => {
-  const { apply, managers, open, openTabs } = await createSyncingWindows(t, { first: ['a', 'closed'], second: ['b'], third: ['c'], fourth: ['d'] })
-  const readTabIds = ['a', 'closed', 'b', 'c', 'd']
+  const { apply, managers, open, openTabs, tab } = await createSyncingWindows(t, { first: ['a', 'closed'], second: ['b'], third: ['c'], fourth: ['d'] })
+  const readTabs = ['a', 'closed', 'b', 'c', 'd'].map(tab)
   open(managers[1], 'during download')
   open(managers[2], 'saved')
   await managers[2]._saveSession()
-  const applying = apply({ first: ['a'], new: ['b'], third: ['c'], fourth: ['d'] }, readTabIds)
+  const applying = apply({ first: ['a'], new: ['b'], third: ['c'], fourth: ['d'] }, readTabs)
   open(managers[0], 'during apply')
   assert.equal(await applying, true)
   assert.deepEqual(openTabs(), [
@@ -888,6 +889,37 @@ test('tabs opened since a sync read the open ones stay open, active and saved', 
   assert.deepEqual(tabSession.all.map(({ sessionId, tabs }) => [sessionId, tabs.map(tab => tab.id)]), openTabs())
   // They are newer than the synced sessions, so an older change of another device doesn't close them
   assert.deepEqual(managers.map(manager => manager.getSyncSession().updatedAt === 5), [false, false, false, true])
+})
+
+test('a page opened in a tab since a sync read it stays, and other pages follow the sync', async t => {
+  const { apply, managers: [first, second], tab } = await createSyncingWindows(t, { first: ['a', 'b', 'closed', 'moved'], second: ['c'] })
+  const readTabs = [tab('a'), { ...tab('b'), url: 'app://bundle/index.html#/notes' }, tab('closed'), tab('moved'), tab('c')]
+  first.tabs.get('b').url = 'app://bundle/index.html#/notes'
+  first.updateTabRoute('closed', { path: '/playlists' })
+  first.updateTabRoute('moved', { path: '/playlists' })
+  first.activateTab('a')
+  first.updateTabRoute('a', { path: '/stats' })
+  assert.equal(await apply({ first: ['b', 'a'], second: ['c', 'moved'] }, readTabs), true)
+  assert.deepEqual(Array.from(first.tabs.values(), ({ id, url }) => [id, url]), [
+    ['b', 'app://bundle/index.html#/history'], ['a', 'app://bundle/index.html#/stats'],
+    // Closed on another device, but in use here
+    ['closed', 'app://bundle/index.html#/playlists']
+  ])
+  assert.equal(first.activeTabId, 'a')
+  assert.deepEqual([...second.tabs.keys()], ['c', 'moved'])
+  assert.deepEqual([first, second].map(manager => manager.getSyncSession().updatedAt === 5), [false, true])
+})
+
+test('a sync that waited for a tab move does nothing once tabs are off', async t => {
+  t.after(() => TabManager.setTabsSetting('enableMobileTabs', true))
+  const { apply, managers: [first, second] } = await createSyncingWindows(t, { first: ['a'], second: ['b', 'c'] })
+  const moving = TabManager.moveTabToWindow('b', 1, second)
+  const applying = apply({ first: ['a', 'b'], second: ['c', 'new'] })
+  TabManager.setTabsSetting('enableMobileTabs', false)
+  first.markTabMounted('b', first.tabs.get('b')?.mountRevision)
+  await moving
+  assert.equal(await applying, false)
+  assert.deepEqual([first, second].flatMap(manager => manager.getSyncSession().tabs.map(tab => tab.id)).sort(), ['a', 'b', 'c'])
 })
 
 for (const [name, synced, expected] of [

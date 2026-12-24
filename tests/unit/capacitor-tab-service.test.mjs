@@ -301,19 +301,26 @@ test('the saved session always names the shared window its tabs come from', asyn
   ])
 })
 
-test('a tab opened since a sync read the open ones stays open and active', async t => {
+test('tabs opened, and pages opened in a tab, since a sync read them stay', async t => {
   let session = createLoadedSession()
   session = addCapacitorTab(session, createCapacitorTab(WATCH_ROUTE, 'Closed elsewhere', 'closed'), false, 'end')
   const store = createStore(session)
   const service = new CapacitorTabService(createRouter(), store, createNavigation(store, true))
   t.after(() => service.dispose())
-  const readTabIds = service.getSyncSessions()[0].tabs.map(tab => tab.id)
+  const readTabs = service.getSyncSessions()[0].tabs
   const openedId = await service.createTab('/history', 'Opened')
-  assert.equal(await service.applySyncSessions([{
-    sessionId: 'window', activeTabId: 'tab-a', tabs: [{ id: 'tab-a', url: 'app://bundle/index.html#/home', title: 'Home' }]
-  }], readTabIds), true)
+  const apply = (route, tabs) => service.applySyncSessions([{
+    sessionId: 'window', activeTabId: 'tab-a', tabs: [{ id: 'tab-a', url: `app://bundle/index.html#${route}`, title: route }]
+  }], tabs)
+  assert.equal(await apply('/home', readTabs), true)
   assert.deepEqual(store.getters.getTabs.map(tab => tab.id), ['tab-a', openedId])
   assert.equal(store.getters.getActiveTabId, openedId)
+
+  const page = () => store.getters.getTabById('tab-a').route.fullPath
+  assert.equal(await apply('/stats', readTabs.map(tab => ({ ...tab, url: 'app://bundle/index.html#/notes' }))), true)
+  assert.equal(page(), '/home')
+  assert.equal(await apply('/stats', readTabs), true)
+  assert.equal(page(), '/stats')
 })
 
 test('opening the tabs of another device loads only the last one', async t => {

@@ -357,9 +357,10 @@ export class TabManager {
    * Move tabs into a window opened for them.
    * @param {string[]} tabIds
    * @param {() => Promise<import('electron').BrowserWindow>} openWindow Opens a window without tabs
+   * @param {TabManager} [source] the window to move them from, if they are still there
    * @returns {Promise<number>} The number of moved tabs
    */
-  static async moveTabsToNewWindow(tabIds, openWindow) {
+  static async moveTabsToNewWindow(tabIds, openWindow, source) {
     const browserWindow = await openWindow()
     const target = TabManager.getForWindow(browserWindow.id)
     let moved = 0
@@ -367,7 +368,7 @@ export class TabManager {
     // shouldn't also cover the new renderer's startup.
     if (target && await withTimeoutFallback(target._rendererReadyPromise.then(() => true), TAB_TRANSFER_MOUNT_TIMEOUT_MS, false)) {
       for (const tabId of tabIds) {
-        if (await TabManager.moveTabToWindow(tabId, browserWindow.id)) moved += 1
+        if (await TabManager.moveTabToWindow(tabId, browserWindow.id, source)) moved += 1
       }
     }
     // A link can open in the window while the tabs move, so it may not be empty
@@ -394,7 +395,7 @@ export class TabManager {
   /**
    * @param {string} tabId
    * @param {number} targetWindowId
-   * @param {TabManager} [source]
+   * @param {TabManager} [source] the window to move it from, if it is still there
    * @returns {Promise<boolean>} whether the tab moved
    */
   static async moveTabToWindow(tabId, targetWindowId, source) {
@@ -3062,10 +3063,13 @@ export class TabManager {
    * Existing tab objects stay alive so their mounted renderer state is not
    * discarded when another device only adds, removes, or selects a tab.
    * @param {object} sessionData
-   * @param {Set<string>} [knownTabIds] the tabs that the session may close, or all
+   * @param {object} [sync]
+   * @param {Map<string, string>} [sync.readTabs] the URLs of the tabs that the session is based on.
+   *   The user opened other tabs, and other pages in these, since then, so they stay
+   * @param {Set<string>} [sync.syncedTabIds] the tabs of all synced sessions
    * @returns {Promise<boolean>}
    */
-  async replaceFromSyncData(sessionData, knownTabIds) {
+  async replaceFromSyncData(sessionData, { readTabs, syncedTabIds } = {}) {
     if (!sessionData || !Array.isArray(sessionData.tabs) || sessionData.tabs.length === 0) {
       return false
     }
@@ -3078,6 +3082,9 @@ export class TabManager {
       const previousTabs = this.tabs
       const syncedTabs = new Map()
       const removedTabs = new Set(previousTabs.values())
+      /** Tabs that the user opened, or opened a page in, since the sync read them */
+      const changedTabs = new Set(Array.from(previousTabs.values())
+        .filter(tab => readTabs !== undefined && readTabs.get(tab.id) !== stripOneTimeTimestampFromUrl(tab.url)))
 
       for (const tabData of sessionData.tabs) {
         const syncedId = typeof tabData.id === 'string' && tabData.id.length > 0
@@ -3088,7 +3095,7 @@ export class TabManager {
         if (tab) {
           removedTabs.delete(tab)
           const nextUrl = stripOneTimeTimestampFromUrl(tabData.url)
-          if (tab.url !== nextUrl) {
+          if (tab.url !== nextUrl && !changedTabs.has(tab)) {
             const previewFileName = tab.previewFileName
             const avatarFileName = tab.avatarFileName
             tab.url = nextUrl
@@ -3117,7 +3124,7 @@ export class TabManager {
             })
           }
           const syncedTitle = normalizeLegacyTabTitle(tabData.title)
-          if (syncedTitle.trim().length > 0) {
+          if (syncedTitle.trim().length > 0 && !changedTabs.has(tab)) {
             tab.title = syncedTitle
           }
           tab.isPinned = tabData.isPinned === true
@@ -3155,14 +3162,12 @@ export class TabManager {
       this.tabs = syncedTabs
       restoreTabPlacementOpeners(this.tabs, sessionData.tabs)
 
-      // Incognito tabs, those that play live streams on their own, and those opened
+      // Incognito tabs, those that play live streams on their own, and those changed
       // while the sync ran aren't synced, so the remote session cannot close them.
       // Ones already closing still close.
-      const isOpenedSince = tab => knownTabIds !== undefined && !knownTabIds.has(tab.id) && !syncedTabs.has(tab.id)
-      const localTabs = [...removedTabs].filter(tab => (
-        (tab.isIncognito || isLiveAutoplayTab(tab) || isOpenedSince(tab)) && !this._deferredCloseTabIds.has(tab.id)
+      const localTabs = [...removedTabs].filter(tab => !this._deferredCloseTabIds.has(tab.id) && (
+        tab.isIncognito || isLiveAutoplayTab(tab) || (changedTabs.has(tab) && !syncedTabIds?.has(tab.id))
       ))
-      const keepsOpenedTabs = localTabs.some(tab => isOpenedSince(tab) && !tab.isIncognito && !isLiveAutoplayTab(tab))
       if (localTabs.length > 0) {
         const keptTabIds = new Set([...syncedTabs.keys(), ...localTabs.map(tab => tab.id)])
         for (const tab of localTabs) {
@@ -3209,14 +3214,16 @@ export class TabManager {
       }
 
       this.sessionId = sessionData.sessionId
-      // Tabs opened here are a newer change than the synced session
-      this.sessionUpdatedAt = Number.isFinite(sessionData.updatedAt) && !keepsOpenedTabs
+      // Tabs changed here are newer than the synced session
+      const keepsChanges = Array.from(changedTabs)
+        .some(tab => this.tabs.has(tab.id) && !tab.isIncognito && !isLiveAutoplayTab(tab))
+      this.sessionUpdatedAt = Number.isFinite(sessionData.updatedAt) && !keepsChanges
         ? sessionData.updatedAt
         : Date.now()
 
-      // Another device's selection does not pull the user out of an incognito tab or a new one
+      // Another device's selection does not pull the user out of an incognito tab or one changed meanwhile
       const activeTab = this.tabs.get(this.activeTabId)
-      const nextActiveTabId = activeTab && (activeTab.isIncognito || isOpenedSince(activeTab))
+      const nextActiveTabId = activeTab && (activeTab.isIncognito || changedTabs.has(activeTab))
         ? this.activeTabId
         : this.tabs.has(sessionData.activeTabId)
           ? sessionData.activeTabId

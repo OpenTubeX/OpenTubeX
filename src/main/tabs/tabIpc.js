@@ -49,7 +49,7 @@ export async function setupTabsIPC(options = {}) {
     return [...Array.from(TabManager.getAll(), manager => manager.getSyncSession()), ...unopened]
   }, [])
 
-  handleTrusted(IpcChannels.TABS_APPLY_SYNC_SESSIONS, async (event, sessions, readTabIds) => {
+  handleTrusted(IpcChannels.TABS_APPLY_SYNC_SESSIONS, async (event, sessions, tabsRead) => {
     const manager = getManager(event)
     // Sync pauses without tabs
     if (!manager || !Array.isArray(sessions) || sessions.length === 0 || !TabManager.areTabsEnabled()) return false
@@ -70,11 +70,12 @@ export async function setupTabsIPC(options = {}) {
 
     // Moves that start from here on wait for `runSyncApply`
     while (TabManager.isMovingTabs) await TabManager.whenTabMovesSettled()
+    if (!TabManager.areTabsEnabled()) return false
     const liveManagers = Array.from(TabManager.getAll())
-    // The user opened any other tab since the sync read them, so no device closed it
-    const knownTabIds = new Set(Array.isArray(readTabIds)
-      ? readTabIds
-      : liveManagers.flatMap(liveManager => Array.from(liveManager.tabs.keys())))
+    const readTabs = new Map((Array.isArray(tabsRead)
+      ? tabsRead.filter(tab => typeof tab?.id === 'string')
+      : liveManagers.flatMap(liveManager => liveManager.getSyncSession().tabs)
+    ).map(({ id, url }) => [id, url]))
     const remaining = new Map(validSessions.map(session => [session.sessionId, session]))
     const assignments = new Map()
 
@@ -90,7 +91,7 @@ export async function setupTabsIPC(options = {}) {
     for (const liveManager of liveManagers) {
       if (assignments.has(liveManager)) continue
       const moved = Array.from(remaining.values()).find(session => session.tabs.some(tab => liveManager.tabs.has(tab.id)))
-      if (moved && liveManager.getSyncSession().tabs.every(tab => syncedTabIds.has(tab.id) || !knownTabIds.has(tab.id))) {
+      if (moved && liveManager.getSyncSession().tabs.every(tab => syncedTabIds.has(tab.id) || !readTabs.has(tab.id))) {
         assignments.set(liveManager, moved)
         remaining.delete(moved.sessionId)
       }
@@ -109,7 +110,7 @@ export async function setupTabsIPC(options = {}) {
     return TabManager.runSyncApply(async () => {
       try {
         for (const [liveManager, session] of assignments) {
-          await liveManager.replaceFromSyncData(session, knownTabIds)
+          await liveManager.replaceFromSyncData(session, { readTabs, syncedTabIds })
         }
       } finally {
         // A failed replacement would otherwise keep holding the later windows' saves
