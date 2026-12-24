@@ -2167,7 +2167,8 @@ export async function syncSessions(client, store, previous = null, { accountClie
 
   // Windows with only incognito tabs have nothing to share, and other devices cannot apply an empty session.
   // A device with only those keeps its synced tabs as they were.
-  const allLocal = await tabs.getSyncSessions()
+  // A shared set also has the sessions that no window of this device shows yet, which would otherwise count as closed.
+  const allLocal = await tabs.getSyncSessions(store.state.settings.syncServerSharedTabs)
   const local = allLocal.filter(session => session.tabs.length > 0)
   if (allLocal.length > 0 && local.length === 0) return null
   const remote = await client.getSessions()

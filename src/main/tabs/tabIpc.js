@@ -2,8 +2,9 @@
 import { IpcChannels } from '../../constants.js'
 import { handleTrusted, onTrusted } from '../ipc.js'
 import { TabManager } from './TabManager.js'
-import { replaceAllTabSessions } from './TabSessionStore.js'
+import { loadUnopenedSyncSessions, replaceAllTabSessions } from './TabSessionStore.js'
 import { isYtDlpMediaUrl } from '../../ytDlpArguments.js'
+import { getSyncTabRoute } from '../../renderer/helpers/sync-sessions.js'
 
 /**
  * @param {object} [options]
@@ -40,9 +41,12 @@ export async function setupTabsIPC(options = {}) {
   }, null)
 
   // Every window's tab URLs, so only app windows may read them
-  handleTrusted(IpcChannels.TABS_GET_SYNC_SESSIONS, (event) => {
+  handleTrusted(IpcChannels.TABS_GET_SYNC_SESSIONS, async (event, includeUnopened) => {
     if (!getManager(event)) return []
-    return Array.from(TabManager.getAll(), manager => manager.getSyncSession())
+    const unopened = includeUnopened === true
+      ? await loadUnopenedSyncSessions(() => Array.from(TabManager.getAll(), manager => manager.sessionId))
+      : []
+    return [...Array.from(TabManager.getAll(), manager => manager.getSyncSession()), ...unopened]
   }, [])
 
   handleTrusted(IpcChannels.TABS_APPLY_SYNC_SESSIONS, async (event, sessions) => {
@@ -57,7 +61,11 @@ export async function setupTabsIPC(options = {}) {
       Array.isArray(session.tabs) &&
       session.tabs.length > 0 &&
       session.tabs.every(tab => tab && typeof tab.url === 'string')
-    ))
+    )).map(session => ({
+      ...session,
+      // The mobile apps have other URLs, which open the landing page here
+      tabs: session.tabs.map(tab => ({ ...tab, url: `${manager.rootAppUrl}#${getSyncTabRoute(tab.url)}` }))
+    }))
     if (validSessions.length === 0) return false
 
     const liveManagers = Array.from(TabManager.getAll())
@@ -94,12 +102,17 @@ export async function setupTabsIPC(options = {}) {
       const localBounds = new Map(Array.from(assignments, ([liveManager, session]) => (
         [session.sessionId, liveManager._getCurrentBounds()]
       )))
-      return replaceAllTabSessions(validSessions.map(session => ({
+      // Windows that got no synced session stay open, and keep their tabs
+      const otherWindows = Array.from(TabManager.getAll())
+        .filter(liveManager => !assignments.has(liveManager))
+        .map(liveManager => ({ sessionId: liveManager.sessionId, ...liveManager.getSessionData() }))
+        .filter(session => session.tabs.length > 0)
+      return replaceAllTabSessions([...validSessions.map(session => ({
         ...session,
         ...(localBounds.get(session.sessionId) && {
           bounds: localBounds.get(session.sessionId)
         })
-      })))
+      })), ...otherWindows])
     })
   }, false)
 

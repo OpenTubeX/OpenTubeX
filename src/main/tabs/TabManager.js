@@ -2952,7 +2952,13 @@ export class TabManager {
   _buildSyncSession() {
     // With the hidden tabs, so a session read while tabs turn off or on is never missing them
     const tabs = this._tabsWithHidden()
-      .filter(tab => !tab.isIncognito && !isLiveAutoplayTab(tab) && !this._deferredCloseTabIds.has(tab.id))
+      .filter(tab => (
+        // Its previous window still has it until its page has moved
+        tab.isTransferStaged !== true &&
+        !tab.isIncognito &&
+        !isLiveAutoplayTab(tab) &&
+        !this._deferredCloseTabIds.has(tab.id)
+      ))
       .map(tab => ({
         id: tab.id,
         url: stripOneTimeTimestampFromUrl(tab.url),

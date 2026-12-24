@@ -12,7 +12,7 @@ import { getSyncTabRoute } from '../helpers/sync-sessions'
  * @typedef {object} TabsPlatform
  * @property {(listener: (state: object) => void) => () => void} onStateUpdated
  * @property {() => Promise<object | null>} getState `null` when the store keeps its own state
- * @property {(options: { route?: string, url?: string, title?: string, makeActive?: boolean, isIncognito?: boolean }) => Promise<unknown>} create
+ * @property {(options: { route?: string, url?: string, title?: string, isPinned?: boolean, makeActive?: boolean, isIncognito?: boolean }) => Promise<unknown>} create
  *   resolves to the new tab or its ID, or `null` when no tab was opened
  * @property {(tabId: string) => void} activate
  * @property {(tabIds: string[]) => boolean} setSelected whether the platform keeps a tab selection
@@ -128,6 +128,7 @@ const electron = {
       if (!await window.ftElectron.tabs.create({
         route: getSyncTabRoute(tab.url),
         title: tab.title ?? '',
+        isPinned: tab.isPinned === true,
         makeActive: index === session.tabs.length - 1,
       })) return false
     }

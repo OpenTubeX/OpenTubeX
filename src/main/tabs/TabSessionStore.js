@@ -45,6 +45,27 @@ export async function loadAllTabSessions() {
 }
 
 /**
+ * The saved sessions without an open window, as tab sync sends them. Synced
+ * sessions beyond this device's windows wait here for the next start, and so
+ * do those whose windows are still opening.
+ * @param {() => Iterable<string>} getOpenSessionIds
+ */
+export async function loadUnopenedSyncSessions(getOpenSessionIds) {
+  const sessions = await loadAllTabSessions()
+  const openSessionIds = new Set(getOpenSessionIds())
+  return sessions
+    .filter(({ sessionId, tabs }) => !openSessionIds.has(sessionId) && Array.isArray(tabs))
+    // Window bounds and preview files stay on this device
+    .map(({ sessionId, updatedAt, activeTabId, groups, tabs }) => ({
+      sessionId,
+      updatedAt,
+      activeTabId,
+      groups: groups ?? [],
+      tabs: tabs.map(({ previewFileName, previewCapturedAt, previewFilter, avatarFileName, avatarSourceUrl, skipSilence, ...tab }) => tab)
+    }))
+}
+
+/**
  * Save a single window's tab session to the tab session datastore.
  * @param {string} sessionId
  * @param {TabSessionData} sessionData

@@ -30,10 +30,11 @@ export const tabs = {
 
   /**
    * Get all open windows as portable session snapshots for encrypted sync.
+   * @param {boolean} [includeUnopened] also the saved sessions without a window
    * @returns {Promise<Array>}
    */
-  getSyncSessions: () => {
-    return ipcRenderer.invoke(IpcChannels.TABS_GET_SYNC_SESSIONS)
+  getSyncSessions: (includeUnopened = false) => {
+    return ipcRenderer.invoke(IpcChannels.TABS_GET_SYNC_SESSIONS, includeUnopened)
   },
 
   /**

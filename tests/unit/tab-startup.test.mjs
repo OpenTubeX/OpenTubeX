@@ -23,7 +23,10 @@ const hooks = registerHooks({
           saved: null,
           cleared: [],
           async save(id, data) { this.saved = structuredClone(data); },
-          async clear(id) { this.cleared.push(id); }
+          async clear(id) { this.cleared.push(id); },
+          all: [],
+          async loadAll() { return structuredClone(this.all); },
+          async replaceAll(sessions) { this.all = structuredClone(sessions); }
         };
       `)
       }
@@ -786,6 +789,34 @@ test('turning tabs off during a synced replacement waits for it, then hides the 
   assert.deepEqual(manager.getSessionData().tabs.map(tab => tab.id), ['tab-0', 'tab-1', 'tab-2'])
 })
 
+test('applied sessions open the pages of the mobile apps, keep other windows, and wait for a window until the next start', async t => {
+  const first = createManager(t, 'first', 1)
+  const second = createManager(t, 'second', 2)
+  first.createTab({ route: '/history' })
+  second.createTab({ route: '/stats' })
+  t.after(() => { tabSession.all = [] })
+  const handlers = await setupIpc(t, [first, second])
+  const sender = { senderFrame: APP_FRAME, sender: first.browserWindow.webContents }
+  const tab = { title: 'Video', previewFileName: 'local.jpg', previewCapturedAt: 1 }
+  assert.equal(await handlers.get(IpcChannels.TABS_APPLY_SYNC_SESSIONS)(sender, [
+    { sessionId: 'first', updatedAt: 5, activeTabId: 'phone', tabs: [{ ...tab, id: 'phone', url: 'https://localhost/watch/video?list=PL1' }] },
+    { sessionId: 'third', updatedAt: 6, activeTabId: 'other', tabs: [{ ...tab, id: 'other', url: 'app://bundle/index.html#/notes' }] },
+  ]), true)
+  assert.equal(first.tabs.get('phone').route.fullPath, '/watch/video?list=PL1')
+  assert.deepEqual(tabSession.all.map(session => session.sessionId), ['first', 'third', 'second'])
+
+  assert.equal((await handlers.get(IpcChannels.TABS_GET_SYNC_SESSIONS)(sender)).length, 2)
+  const synced = await handlers.get(IpcChannels.TABS_GET_SYNC_SESSIONS)(sender, true)
+  assert.deepEqual(synced.map(session => session.sessionId), ['first', 'second', 'third'])
+  assert.deepEqual(synced[2], {
+    sessionId: 'third',
+    updatedAt: 6,
+    activeTabId: 'other',
+    groups: [],
+    tabs: [{ id: 'other', url: 'app://bundle/index.html#/notes', title: 'Video' }],
+  })
+})
+
 for (const initialization of ['creation', 'restore', 'sync replacement']) {
   test(`local session metadata preserves synchronized timestamps after ${initialization}`, async t => {
     t.mock.timers.enable({ apis: ['setTimeout'] })
@@ -852,8 +883,8 @@ test('extracted IPC handlers keep tab commands scoped to the sender window', asy
   assert.equal(created.route.path, '/stats')
   assert.equal(first.tabs.has(created.id), true)
   assert.equal(second.tabs.has(created.id), false)
-  assert.equal(handlers.get(IpcChannels.TABS_GET_SYNC_SESSIONS)(sender).length, 2)
-  assert.deepEqual(handlers.get(IpcChannels.TABS_GET_SYNC_SESSIONS)({ senderFrame: APP_FRAME, sender: {} }), [])
+  assert.equal((await handlers.get(IpcChannels.TABS_GET_SYNC_SESSIONS)(sender)).length, 2)
+  assert.deepEqual(await handlers.get(IpcChannels.TABS_GET_SYNC_SESSIONS)({ senderFrame: APP_FRAME, sender: {} }), [])
   // A frame of the window that shows another page reads no tab URLs
   const foreign = { senderFrame: { url: 'https://example.com/' }, sender: first.browserWindow.webContents }
   assert.deepEqual(handlers.get(IpcChannels.TABS_GET_SYNC_SESSIONS)(foreign), [])
