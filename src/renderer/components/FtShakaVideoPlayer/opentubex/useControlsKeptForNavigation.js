@@ -1,3 +1,5 @@
+import store from '../../../store/index'
+
 /** @param {EventTarget | null} target */
 export function isFullscreenDockTarget(target) {
   return target instanceof Element && target.closest('.fullscreenDockSheet') !== null
@@ -6,6 +8,7 @@ export function isFullscreenDockTarget(target) {
 /**
  * Keeps the controls shown while keys, a TV remote or a gamepad move the focus through them, and remembers a focus that a closing full screen panel took away.
  * @param {import('./playerContext').PlayerContext & {
+ *   fullscreenPanels: import('./useFullscreenPanels').FullscreenPanels,
  *   gestures: import('./useMobileGestures').MobileGestures,
  *   playerInterface: import('./usePlayerInterface').PlayerInterface,
  *   scrollMiniPlayer: ReturnType<typeof import('./useScrollMiniPlayer').useScrollMiniPlayer>,
@@ -14,6 +17,7 @@ export function isFullscreenDockTarget(target) {
  */
 export function useControlsKeptForNavigation({
   container,
+  fullscreenPanels,
   gestures,
   playerInterface,
   scrollMiniPlayer,
@@ -29,13 +33,28 @@ export function useControlsKeptForNavigation({
   let controlsKeptForNavigation = false
 
   /**
+   * Whether an element is one of Shaka's controls, or of the fullscreen actions
+   * beside them, which show and hide with them.
+   * @param {EventTarget | null} target
+   */
+  function isInControls(target) {
+    return target instanceof Node && (
+      container.value?.querySelector('.shaka-controls-container')?.contains(target) ||
+      fullscreenPanels.fullscreenActionsElement.value?.contains(target)
+    ) === true
+  }
+
+  /**
    * Shaka keeps its controls shown while the keyboard moves the focus among
-   * them, but it sees no keys from gamepads. Their focus is visible, though.
+   * them, but it sees no keys from gamepads, and not the focus on the fullscreen
+   * actions. Their focus is visible, though. So is one that a pointer gives the
+   * seek bar or the volume slider after a key press, but the app hides it.
    * @param {EventTarget | null} target
    */
   function keepControlsShownForNavigation(target) {
     const controlsContainer = container.value?.querySelector('.shaka-controls-container')
-    if (!(target instanceof Element) || !controlsContainer?.contains(target) || !target.matches(':focus-visible')) {
+    if (!(target instanceof Element) || controlsContainer == null || !isInControls(target) ||
+      store.getters.getOutlinesHidden || !target.matches(':focus-visible')) {
       return
     }
     // Controls that only show the seek bar after a seek must show the focused one.
@@ -50,13 +69,9 @@ export function useControlsKeptForNavigation({
     controlsKeptForNavigation = true
   }
 
-  /** @param {FocusEvent} event */
-  function releaseControlsKeptForNavigation(event) {
+  function releaseControlsKeptForNavigation() {
     const controlsContainer = container.value?.querySelector('.shaka-controls-container')
-    if (!controlsKeptForNavigation || controlsContainer == null ||
-      (event.relatedTarget instanceof Node && controlsContainer.contains(event.relatedTarget))) {
-      return
-    }
+    if (controlsContainer == null) return
     controlsKeptForNavigation = false
     if (controlsContainer.classList.contains('shaka-keyboard-navigation') && !tvOverlayRequested.value) {
       // Lets them fade like after the pointer leaves.
@@ -79,23 +94,41 @@ export function useControlsKeptForNavigation({
   /** @param {FocusEvent} event */
   function handlePlayerFocusOut(event) {
     scrollMiniPlayer.handleScrollMiniPlayerLeave(event)
-    releaseControlsKeptForNavigation(event)
+    if (controlsKeptForNavigation && !isInControls(event.relatedTarget)) releaseControlsKeptForNavigation()
     if (event.relatedTarget === null && isFullscreenDockTarget(event.target)) fullscreenDockFocusLost = true
   }
 
-  function clearFullscreenDockFocusLost() {
+  /** @param {KeyboardEvent} event */
+  function handleWindowKeyDown(event) {
     fullscreenDockFocusLost = false
+    if (event.key === 'Tab' && !event.ctrlKey && !event.altKey && !event.metaKey) letTabReachHiddenControls()
+  }
+
+  function handleWindowPointerDown() {
+    fullscreenDockFocusLost = false
+    // Shaka ends the navigation when a mouse moves, but not for a tap.
+    if (container.value?.querySelector('.shaka-controls-container.shaka-keyboard-navigation')) releaseControlsKeptForNavigation()
   }
 
   /**
-   * Reading, scrolling or rearranging the side docks leaves the player controls
-   * hidden: only activity over the video reveals them, so keep the movement from
-   * Shaka. Shaka hides the cursor in its whole container while the pointer
-   * rests, so show it again here.
-   * @param {MouseEvent} event
+   * Shaka shows its controls once one of them gets the focus. The hidden control
+   * row can't take it (controlBar.css), so Tab would skip the whole row. Leave
+   * it transparent, but focusable, until the browser has moved the focus.
    */
-  function handleFullscreenDockMouseMove(event) {
-    event.stopPropagation()
+  function letTabReachHiddenControls() {
+    const controlRow = container.value?.querySelector('.shaka-controls-container:not([shown]) .shaka-controls-button-panel')
+    if (!(controlRow instanceof HTMLElement)) return
+    controlRow.style.visibility = 'visible'
+    controlRow.style.transition = 'none'
+    setTimeout(() => {
+      controlRow.style.visibility = ''
+      controlRow.style.transition = ''
+    })
+  }
+
+  // Shaka hides the cursor in its whole container while the pointer rests, and
+  // movement over the docks doesn't reach it (useVideoPointerGestures.js).
+  function showFullscreenDockCursor() {
     container.value?.classList.remove('no-cursor')
   }
 
@@ -103,8 +136,9 @@ export function useControlsKeptForNavigation({
     handlePlayerFocusIn,
     getControlsKeptForNavigation: () => controlsKeptForNavigation,
     handlePlayerFocusOut,
-    clearFullscreenDockFocusLost,
-    handleFullscreenDockMouseMove,
+    handleWindowKeyDown,
+    handleWindowPointerDown,
+    showFullscreenDockCursor,
   }
 }
 

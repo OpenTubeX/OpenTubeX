@@ -6,9 +6,6 @@
     class="skippedSegmentsWrapper shaka-no-propagation"
     @pointerdown.stop
     @touchstart.stop
-    @touchmove.stop
-    @touchend.stop
-    @mousemove.stop
     @focusin.stop
     @click.stop
   >

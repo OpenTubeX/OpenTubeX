@@ -417,7 +417,7 @@ test('loop controls update on changes without polling an idle player', { tag: '@
   for (const enabled of [true, false]) {
     await video.evaluate((element, enabled) => { element.loop = enabled }, enabled)
     await expect.poll(() => buttons.evaluateAll((elements, enabled) => elements.every(element => (
-      element.getAttribute('aria-pressed') === String(enabled)
+      element.getAttribute(element.role === 'menuitemcheckbox' ? 'aria-checked' : 'aria-pressed') === String(enabled)
     )), enabled)).toBe(true)
   }
 

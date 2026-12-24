@@ -1,4 +1,5 @@
 import shaka from 'shaka-player'
+import { setPressed } from '../../../helpers/player/toggleState'
 import { NORMAL_PLAYBACK_RATE } from './usePlaybackRate'
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
@@ -83,7 +84,7 @@ export function useControlStateIcons({ container, video, playbackEnded, getPlaye
   function syncPipToggleState(active) {
     window.requestAnimationFrame(() => {
       container.value?.querySelectorAll('.shaka-pip-button').forEach((button) => {
-        button.ariaPressed = active ? 'true' : 'false'
+        setPressed(button, active)
       })
     })
   }

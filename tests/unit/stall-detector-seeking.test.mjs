@@ -5,15 +5,23 @@ import vm from 'node:vm'
 
 const bundle = readFileSync(new URL('../../node_modules/shaka-player/dist/shaka-player.ui-es2021.js', import.meta.url), 'utf8')
 
-// StallDetector's poll (bn), the StallDetector itself (Zm) and
-// MediaElementImplementation#isSeekProgressing and #shouldBeMakingProgress (en)
-const start = bundle.indexOf('function bn(a){')
-const end = bundle.indexOf('var $m=', start)
+// From StallDetector's poll, the only code that reads mozParsedFrames, to the end
+// of MediaElementImplementation. The names change with every Shaka release.
+const start = bundle.lastIndexOf('function ', bundle.indexOf('mozParsedFrames'))
+const code = bundle.slice(start, bundle.indexOf('HTMLMediaElement.HAVE_NOTHING', start)).replace(/function [\w$]+\([^)]*\)\{[^{}]*$/, '')
+const [, pollName] = code.match(/^function ([\w$]+)\(a\)/)
+const [, detectorName] = code.match(/var ([\w$]+)=class\{constructor\(a,b,c\)/)
+const [, implementationName, eventManagerName] = code.match(/var ([\w$]+)=class\{constructor\(a,b\)\{[^}]*?new ([\w$]+);/)
+const [, getBufferedInfoName] = code.match(/of ([\w$]+)\(b\)\)/)
 const clock = { now: 0 }
-const { poll, StallDetector } = vm.runInNewContext(`${bundle.slice(start, end)}\n({ poll: bn, StallDetector: Zm })`, {
-  Date: { now: () => clock.now * 1000 },
-  Al: buffered => buffered,
-})
+const { poll, StallDetector, MediaElementImplementation } = vm.runInNewContext(
+  `${code}\n({ poll: ${pollName}, StallDetector: ${detectorName}, MediaElementImplementation: ${implementationName} })`,
+  {
+    Date: { now: () => clock.now * 1000 },
+    [getBufferedInfoName]: buffered => buffered,
+    [eventManagerName]: function () { return new Proxy({}, { get: () => () => {} }) },
+  }
+)
 
 function createPlayer() {
   const video = {
@@ -27,7 +35,7 @@ function createPlayer() {
   }
   const stalls = []
   // Breaks the stall like Shaka's default stallSkip, which seeks again
-  const detector = new StallDetector({ h: video, j: false }, 1, () => {
+  const detector = new StallDetector(new MediaElementImplementation(video, () => video.playbackRate), 1, () => {
     stalls.push(clock.now)
     video.currentTime += 0.1
   })

@@ -2,7 +2,7 @@
 
 /* Shaka renders the style of the captions settings, this only fits them to the app and the player. */
 :deep(.shaka-text-container),
-:deep(.shaka-speech-to-text-container) {
+:deep(.shaka-vr-text-mirror) {
   /* Shaka's font sizes scale this size, which shrinks along with small players. */
   font-size: var(--caption-font-size, 20px) !important;
 
@@ -20,7 +20,7 @@
   style change anywhere in the app restyle that element's whole subtree. The fonts that
   YouTube's styled captions pick (`youtubeTimedText.js`) are kept too.
 */
-.captionsUseAppFont :deep(:is(.shaka-text-container, .shaka-speech-to-text-container, :is(.shaka-text-container, .shaka-speech-to-text-container) *)[style*='font-family']:not(
+.captionsUseAppFont :deep(:is(.shaka-text-container, .shaka-vr-text-mirror, :is(.shaka-text-container, .shaka-vr-text-mirror) *)[style*='font-family']:not(
   [style*='Courier New'], [style*='Times New Roman'], [style*='Deja Vu Sans Mono'], [style*='PT Sans Caption'],
   [style*='Comic Sans MS'], [style*='Monotype Corsiva'], [style*='Carrois Gothic SC']
 )) {
@@ -29,7 +29,7 @@
 
 :deep(.shaka-text-container .shaka-text-wrapper:not(.ft-cue-structured, .ft-cue-own-background)),
 :deep(.shaka-text-container [translate='no']),
-:deep(.shaka-speech-to-text-container [translate='no']) {
+:deep(.shaka-vr-text-mirror [translate='no']) {
   border-radius: calc(4px * var(--ui-roundness));
   box-decoration-break: clone;
 }

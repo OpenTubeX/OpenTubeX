@@ -4,6 +4,7 @@ import { FtIcon } from '@opentubex/icons'
 
 import i18n from '../../../i18n/index'
 import { addOverlayScrollbars, clampOverlayScrollTop, removeOverlayScrollbars, restoreOverlayScrollTop } from '../../../helpers/overlayScrollbars'
+import { trapTabKey } from '../../../helpers/focusTrap'
 import { goBackOnEmptyClicks } from '../../../helpers/player/emptyMenuClicks'
 import { markMenuTransition } from '../../../helpers/player/menuTransitions'
 
@@ -101,6 +102,13 @@ export class CaptionTiming extends shaka.ui.Element {
       })
     })
     this.eventManager.listen(this.menu_, 'click', event => event.stopPropagation())
+    // Shaka closes its menus with Tab, but the arrow keys belong to the number
+    // field here, so Tab moves between the field and the buttons.
+    this.eventManager.listen(this.menu_, 'keydown', event => {
+      if (event.key !== 'Tab') return
+      event.stopPropagation()
+      trapTabKey(event, this.menu_)
+    })
     const goBack = () => {
       this.menu_.classList.add('shaka-hidden')
       captionMenu.classList.remove('shaka-hidden')

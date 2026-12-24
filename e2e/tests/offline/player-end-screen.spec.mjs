@@ -58,9 +58,9 @@ async function seekTimelineToEnd(page) {
   await expect(page.locator('.shaka-seek-bar')).toBeEnabled()
   await page.locator('.shaka-seek-bar').evaluate(input => {
     const rect = input.getBoundingClientRect()
-    const mouse = { bubbles: true, clientX: rect.right, clientY: rect.top + rect.height / 2 }
-    input.dispatchEvent(new MouseEvent('mousedown', mouse))
-    input.dispatchEvent(new MouseEvent('mouseup', mouse))
+    const mouse = { bubbles: true, pointerId: 1, pointerType: 'mouse', clientX: rect.right, clientY: rect.top + rect.height / 2 }
+    input.dispatchEvent(new PointerEvent('pointerdown', mouse))
+    input.dispatchEvent(new PointerEvent('pointerup', mouse))
   })
 }
 

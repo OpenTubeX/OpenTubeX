@@ -85,6 +85,9 @@ export class QualitySelection extends shaka.ui.ResolutionSelection {
 
   /** @private */
   updateCodecTiles_() {
+    // The app has an audio format of its own
+    this.menu.querySelector('.shaka-audio-only-button')?.remove()
+
     const tracks = this.player.isAudioOnly() ? [] : this.getTracks_()
     const codecs = [...new Set(tracks.map(track => getCodecFamily(track.codecs)))]
 
@@ -123,6 +126,8 @@ export class QualitySelection extends shaka.ui.ResolutionSelection {
     for (const track of codecTracks) {
       const button = document.createElement('button')
       button.classList.add('explicit-resolution')
+      button.role = 'menuitemradio'
+      button.ariaChecked = String(track === selectedTrack)
       this.eventManager.listen(button, 'click', () => {
         this.player.configure({ abr: { enabled: false } })
         this.player.selectVideoTrack(track, this.controls.getConfig().clearBufferOnQualityChange)
@@ -141,7 +146,6 @@ export class QualitySelection extends shaka.ui.ResolutionSelection {
       }
 
       if (track === selectedTrack) {
-        button.ariaSelected = 'true'
         span.classList.add('shaka-chosen-item')
         const checkmark = new shaka.ui.Icon(null, PlayerIcons.DONE_FILLED).getSvgElement()
         checkmark.classList.add('shaka-chosen-item')
@@ -165,7 +169,7 @@ export class QualitySelection extends shaka.ui.ResolutionSelection {
 
     // Shaka focuses its chosen tile after rebuilding the menu
     if (focusedTile) {
-      /** @type {HTMLElement} */ (this.menu.querySelector('[aria-selected="true"]') ?? this.codecSwitcher_.querySelector('[aria-pressed="true"]'))?.focus()
+      /** @type {HTMLElement} */ (this.menu.querySelector('.explicit-resolution[aria-checked="true"]') ?? this.codecSwitcher_.querySelector('[aria-pressed="true"]'))?.focus()
     }
   }
 

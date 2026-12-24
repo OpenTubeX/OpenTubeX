@@ -66,10 +66,10 @@ for (const usePlayerMenuGrid of [true]) {
         await expect.poll(() => video.evaluate(element => element.ui.getControls().getPlayer().getTextTracks().some(track => track.active))).toBe(true)
         await page.locator('.ftVideoPlayer').hover()
         await openPlayerOptions(page)
-        await expect(page.locator('.shaka-caption-button')).toHaveAttribute('aria-pressed', 'true')
+        await expect(page.locator('.shaka-caption-button')).toHaveClass(/ft-active/)
         await openCaptionLanguages(page.locator('.ftVideoPlayer'))
         await page.locator('.shaka-turn-captions-off-button').click()
-        await expect(page.locator('.shaka-caption-button')).toHaveAttribute('aria-pressed', 'false')
+        await expect(page.locator('.shaka-caption-button')).not.toHaveClass(/ft-active/)
         await expect.poll(() => video.evaluate(element => element.ui.getControls().getPlayer().getTextTracks().some(track => track.active))).toBe(false)
       } finally {
         await watch.dispose()

@@ -132,7 +132,7 @@
     "qrcode": "^1.5.4",
     "quickjs-emscripten-core": "^0.32.0",
     "sax": "^2.0.0",
-    "shaka-player": "^5.3.8",
+    "shaka-player": "^5.4.0",
     "string-argv": "^0.4.0",
     "swiper": "^14.5.0",
     "vue": "^3.5.47",

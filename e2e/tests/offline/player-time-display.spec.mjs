@@ -156,7 +156,7 @@ test('portrait mobile controls keep captions and PiP in settings when the row is
     await expect.poll(() => panel.locator('.shaka-spacer').evaluate(element => element.getBoundingClientRect().width)).toBeLessThan(1)
     await openPlayerOptions(player)
     const menu = player.locator('.shaka-overflow-menu')
-    await expect(menu.getByRole('button', { name: 'Captions' })).toBeVisible()
+    await expect(menu.getByRole('menuitem', { name: 'Captions' })).toBeVisible()
     await expect(menu.locator('.shaka-pip-button')).toBeVisible()
     await openCaptionLanguages(player)
     await expect(player.locator('.shaka-text-languages')).toBeVisible()

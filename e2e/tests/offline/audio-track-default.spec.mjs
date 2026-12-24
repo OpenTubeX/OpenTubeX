@@ -88,9 +88,11 @@ for (const [format, quality] of [['dash', '180'], ['audio', 'auto']]) {
 #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="en-US",NAME="American English - original",YT-EXT-AUDIO-CONTENT-ID="en-US.4",DEFAULT=NO,AUTOSELECT=YES,URI="en.m3u8"`)
       await expect.poll(() => getActiveAudioLanguage(player)).toBe('en-US')
       await openPlayerOptions(player)
-      await player.locator('.shaka-overflow-menu').getByRole('button', { name: 'Audio Tracks' }).click()
-      await player.locator('.audio-tracks').getByRole('menuitemradio', { name: 'العربية - dubbed-auto' }).click()
+      await player.locator('.shaka-overflow-menu').getByRole('menuitem', { name: 'Audio Tracks' }).click()
+      await player.locator('.audio-tracks').getByRole('menuitemradio', { name: 'العربية - dubbed-auto' }).press('Space')
       await expect.poll(() => getActiveAudioLanguage(player)).toBe('ar')
+      // Rebuilding the list must not drop the focus before the menu hands it back
+      await expect(player.locator('.audio-track-button')).toBeFocused()
 
       if (format === 'audio') {
         const watch = await page.evaluateHandle(findWatchComponent)
@@ -142,7 +144,7 @@ const TRACKS_WITH_DUB = `#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="ar",
 
 async function pickAudioTrack(player, name) {
   await openPlayerOptions(player)
-  await player.locator('.shaka-overflow-menu').getByRole('button', { name: 'Audio Tracks' }).click()
+  await player.locator('.shaka-overflow-menu').getByRole('menuitem', { name: 'Audio Tracks' }).click()
   await player.locator('.audio-tracks').getByRole('menuitemradio', { name }).click()
 }
 

@@ -181,7 +181,7 @@ test.describe('caption timing in grid menus', () => {
     await expect.poll(offset).toBe(1.5)
     await openCaptionLanguages(player)
     await captionsMenu.getByRole('button', { name: 'Auto-translate', exact: true }).click()
-    await player.locator('.ft-caption-translation-menu').getByRole('button', { name: 'German', exact: true }).click()
+    await player.locator('.ft-caption-translation-menu').getByRole('menuitemradio', { name: 'German', exact: true }).click()
     await expect.poll(offset).toBe(1.5)
     await video.evaluate(element => { element.currentTime = 7 })
     // The mocked translation service prefixes each line with the language

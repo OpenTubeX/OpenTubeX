@@ -73,6 +73,7 @@ test('the audio track menu constructs Intl.DisplayNames once per rebuild', () =>
   const backButton = new FakeElement()
   const menu = Object.assign(new FakeElement(), {
     querySelector: selector => selector === '.shaka-back-to-overflow-button' ? backButton : null,
+    contains: () => false,
   })
   const updateAudioTracks = vm.runInNewContext(`(function () {${body}\n})`, {
     Intl: counting.Intl,

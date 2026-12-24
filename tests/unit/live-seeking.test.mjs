@@ -61,7 +61,7 @@ function absoluteSeekFixture(props) {
     props,
     isLive: { value: props.isLive !== false },
     abRepeatEnabled: { value: false },
-    ui: { getControls: () => ({ isSeeking: () => false }) },
+    ui: { getControls: () => ({ isSeeking: () => false, isOpaque: () => true }) },
     player: { seekRange: () => ({ start: 0, end: 30 }) },
     seekingIsPossible: { value: seekingAllowed },
     enableTimestampNotes: { value: false },
@@ -72,7 +72,7 @@ function absoluteSeekFixture(props) {
     hasLoaded: { value: true },
     loadGeneration: 0,
     pendingMetadataSeek: null,
-    seekBarMouseDown: false,
+    seekBarPointerId: null,
     resumeAutoplayAfterSeek: false,
     initialAutoplayCanceled: false,
     pendingFormatSwitchState: null,
@@ -99,13 +99,19 @@ function absoluteSeekFixture(props) {
       setPlaybackState() {}
     },
   }
-  const functions = ['pause', 'setFormatSwitchPaused', 'setCurrentTime', 'rememberSeekPosition', 'registerMediaSessionHandlers', 'handleSeekBarInput', 'handleSeekBarMouseChange', 'restoreSeekAutoplay', 'handleCanPlay'].map(name => {
+  const functions = ['pause', 'setFormatSwitchPaused', 'setCurrentTime', 'rememberSeekPosition', 'registerMediaSessionHandlers', 'handleSeekBarInput', 'handleSeekBarDrag', 'restoreSeekAutoplay', 'handleCanPlay'].map(name => {
     const match = source.match(new RegExp(`^function ${name}\\([^]*?\\n}`, 'm'))
     assert.ok(match, `missing ${name}`)
     return match[0]
   }).join('\n')
-  const api = vm.runInNewContext(`${functions}\nregisterMediaSessionHandlers();\n({ pause, setCurrentTime, handleSeekBarInput, handleSeekBarMouseChange, handleCanPlay })`, connectPlayerScope(state))
-  return { state, ...api }
+  const api = vm.runInNewContext(`${functions}\nregisterMediaSessionHandlers();\n({ pause, setCurrentTime, handleSeekBarInput, handleSeekBarDrag, handleCanPlay })`, connectPlayerScope(state))
+  const seekBar = { disabled: false, value: '0' }
+  /** Moves the thumb like Shaka, which handles each event of a drag first */
+  const drag = (type, value) => {
+    if (value !== undefined) seekBar.value = String(value)
+    api.handleSeekBarDrag({ type, button: 0, pointerId: 1, currentTarget: seekBar })
+  }
+  return { state, drag, ...api }
 }
 
 for (const props of [
@@ -244,12 +250,12 @@ test('retains a queued seek when a timeline pointer interaction is canceled', ()
 })
 
 test('a held seek shortcut on the focused seek bar keeps its pending target until the bar is used', () => {
-  const { state, handleSeekBarInput } = absoluteSeekFixture({ isLive: false })
+  const { state, drag, handleSeekBarInput } = absoluteSeekFixture({ isLive: false })
   state.pendingSeek.value = { time: 25, live: false }
   handleSeekBarInput({ type: 'keydown', target: { matches: () => true } })
   assert.deepEqual(state.pendingSeek.value, { time: 25, live: false })
   // The D-pad moving on from the bar, without scrubbing it, keeps the seek too.
-  handleSeekBarInput({ type: 'blur', target: { matches: () => true } })
+  drag('blur')
   assert.deepEqual(state.pendingSeek.value, { time: 25, live: false })
   handleSeekBarInput({ type: 'pointerdown', target: { matches: () => true } })
   assert.equal(state.pendingSeek.value, null)
@@ -271,28 +277,29 @@ test('retains a first timeline seek when data is ready but canplay has not fired
   assert.equal(state.pendingMetadataSeek, 5)
 })
 
-test('a mouse drag retains the latest timeline value and consumes its release', () => {
-  const { state, handleSeekBarInput, handleSeekBarMouseChange } = absoluteSeekFixture({ isLive: false })
+test('a drag retains the latest timeline value and consumes its release', () => {
+  const { state, drag } = absoluteSeekFixture({ isLive: false })
   state.videoLayoutReady.value = false
   state.video.value.readyState = 1
-  handleSeekBarInput({ type: 'mousedown', target: { matches: () => true, value: '5' } })
-  state.ui = { getControls: () => ({ isSeeking: () => false, getDisplayTime: () => 15 }) }
-  handleSeekBarMouseChange({ type: 'mousemove' })
+  drag('pointerdown', 5)
+  drag('pointermove', 15)
   assert.equal(state.pendingMetadataSeek, 15)
-  assert.equal(state.seekBarMouseDown, true)
-  handleSeekBarMouseChange({ type: 'mouseup' })
+  assert.equal(state.seekBarPointerId, 1)
+  drag('pointerup')
   assert.equal(state.pendingMetadataSeek, 15)
-  assert.equal(state.seekBarMouseDown, false)
+  assert.equal(state.seekBarPointerId, null)
+  // The browser releases the capture afterwards
+  drag('lostpointercapture', 20)
+  assert.equal(state.pendingMetadataSeek, 15)
 })
 
 test('a timeline release after playback is ready is not replayed on canplay', () => {
-  const { state, handleSeekBarInput, handleSeekBarMouseChange, handleCanPlay } = absoluteSeekFixture({ isLive: false })
-  state.ui = { getControls: () => ({ isSeeking: () => false, getDisplayTime: () => 15 }) }
-  handleSeekBarInput({ type: 'mousedown', target: { matches: () => true, value: '15' } })
+  const { state, drag, handleCanPlay } = absoluteSeekFixture({ isLive: false })
+  drag('pointerdown', 15)
   // Shaka applies the seek before this release handler runs.
   state.video.value.currentTime = 15
   state.video.value.readyState = 1
-  handleSeekBarMouseChange({ type: 'mouseup' })
+  drag('pointerup')
   assert.equal(state.pendingMetadataSeek, null)
   state.video.value.currentTime = 15.2
   state.video.value.readyState = 4
@@ -300,33 +307,29 @@ test('a timeline release after playback is ready is not replayed on canplay', ()
   assert.equal(state.video.value.currentTime, 15.2)
 })
 
-for (const endEvent of ['mouseup', 'touchend', 'blur']) {
+for (const endEvent of ['pointerup', 'blur']) {
   test(`a startup timeline seek restores pending autoplay on ${endEvent}`, () => {
-    const { state, handleSeekBarInput, handleSeekBarMouseChange } = absoluteSeekFixture({ isLive: false })
+    const { state, drag } = absoluteSeekFixture({ isLive: false })
     state.video.value.autoplay = true
     state.videoLayoutReady.value = false
-    state.ui = { getControls: () => ({ isSeeking: () => false, getDisplayTime: () => 5 }) }
-    const target = { matches: () => true, value: '5' }
-    handleSeekBarInput({ type: endEvent.startsWith('touch') ? 'touchstart' : 'mousedown', target })
+    drag('pointerdown', 5)
     // The first frame may become ready while the pointer is still held down.
     state.videoLayoutReady.value = true
-    if (endEvent === 'mouseup') handleSeekBarMouseChange({ type: endEvent })
-    else handleSeekBarInput({ type: endEvent, target })
+    drag(endEvent)
     assert.equal(state.playCalls, 1)
     // A second release must not override a later pause.
-    handleSeekBarInput({ type: 'blur', target })
+    drag('blur')
     assert.equal(state.playCalls, 1)
   })
 }
 
 for (const [autoplay, ready] of [[false, false], [true, true]]) {
   test(`timeline seeking preserves paused playback with autoplay=${autoplay}, ready=${ready}`, () => {
-    const { state, handleSeekBarInput, handleSeekBarMouseChange } = absoluteSeekFixture({ isLive: false })
+    const { state, drag } = absoluteSeekFixture({ isLive: false })
     state.video.value.autoplay = autoplay
     state.videoLayoutReady.value = ready
-    state.ui = { getControls: () => ({ isSeeking: () => false, getDisplayTime: () => 5 }) }
-    handleSeekBarInput({ type: 'mousedown', target: { matches: () => true, value: '5' } })
-    handleSeekBarMouseChange({ type: 'mouseup' })
+    drag('pointerdown', 5)
+    drag('pointerup')
     assert.equal(state.playCalls, 0)
   })
 }
@@ -334,15 +337,14 @@ for (const [autoplay, ready] of [[false, false], [true, true]]) {
 for (const action of ['pause', 'stop', 'exposed pause']) {
   for (const duringSeek of [false, true]) {
     test(`${action === 'exposed pause' ? 'An exposed pause' : `A Media Session ${action}`} ${duringSeek ? 'during' : 'before'} startup seeking cancels pending autoplay`, () => {
-      const { state, pause, handleSeekBarInput, handleSeekBarMouseChange } = absoluteSeekFixture({ isLive: false })
+      const { state, pause, drag } = absoluteSeekFixture({ isLive: false })
       const requestPause = action === 'exposed pause' ? pause : state.handlers[action]
       state.video.value.autoplay = true
       state.videoLayoutReady.value = false
-      state.ui = { getControls: () => ({ isSeeking: () => false, getDisplayTime: () => 5 }) }
       if (!duringSeek) requestPause()
-      handleSeekBarInput({ type: 'mousedown', target: { matches: () => true, value: '5' } })
+      drag('pointerdown', 5)
       if (duringSeek) requestPause()
-      handleSeekBarMouseChange({ type: 'mouseup' })
+      drag('pointerup')
       assert.equal(state.playCalls, 0)
     })
   }

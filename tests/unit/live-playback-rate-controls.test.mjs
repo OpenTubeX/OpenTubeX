@@ -31,6 +31,7 @@ function controls(props, overflow = false, quickBar = true, playerIsLive = props
     isDoubleClickForFullscreenEnabled: () => true,
     hasTouchScreen: () => false,
     TrackLabelFormat: {},
+    CAPTION_FONT_FAMILIES: {},
     volumeBoostPossible: false,
     removeFromArrayIfExists(array, item) {
       const index = array.indexOf(item)

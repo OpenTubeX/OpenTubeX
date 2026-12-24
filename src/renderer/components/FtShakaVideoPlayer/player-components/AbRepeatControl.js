@@ -4,6 +4,7 @@ import { watch } from 'vue'
 import i18n from '../../../i18n/index'
 import { localizeAndAddKeyboardShortcutToActionTitle } from '../../../helpers/utils'
 import { formatAbRepeatTimestamp } from '../../../helpers/player/abRepeat'
+import { setPressed } from '../../../helpers/player/toggleState'
 import { scheduleOverflowMenuScrollClamp } from './overflowMenu'
 
 export const AB_REPEAT_ICON = Object.freeze({
@@ -187,19 +188,19 @@ export class AbRepeatControl extends shaka.ui.Element {
 
     if (validationMessage.value) {
       this.currentState_.textContent = validationMessage.value
-      this.button_.removeAttribute('aria-pressed')
+      setPressed(this.button_, null)
     } else if (valid) {
       this.currentState_.textContent = `${startLabel}–${endLabel}`
-      this.button_.ariaPressed = enabled.value ? 'true' : 'false'
+      setPressed(this.button_, enabled.value)
     } else if (startLabel) {
       this.currentState_.textContent = `A ${startLabel}`
-      this.button_.removeAttribute('aria-pressed')
+      setPressed(this.button_, null)
     } else if (endLabel) {
       this.currentState_.textContent = `B ${endLabel}`
-      this.button_.removeAttribute('aria-pressed')
+      setPressed(this.button_, null)
     } else {
       this.currentState_.textContent = i18n.global.t('Video.Player.A-B Repeat.Off')
-      this.button_.removeAttribute('aria-pressed')
+      setPressed(this.button_, null)
     }
 
     const clearAction = i18n.global.t('Video.Player.A-B Repeat.Clear Range')

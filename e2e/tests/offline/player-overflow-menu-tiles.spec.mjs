@@ -45,6 +45,46 @@ test('playback speed menu offers common presets and a slider finer than the inte
   await expect.poll(playbackRate).toBe(3)
 })
 
+test('the arrow keys move through menu tiles by position and leave the playback alone', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  await openMockedVideo(page)
+  const player = page.locator(`${activeTab} .ftVideoPlayer`)
+  const menu = player.locator('.shaka-overflow-menu')
+  const playback = () => player.locator('video').evaluate(({ currentTime, volume }) => ({ currentTime, volume }))
+  await player.locator('video').evaluate((element) => {
+    element.pause()
+    element.volume = 0.5
+  })
+  await openPlayerOptions(player)
+  const before = await playback()
+
+  const tiles = menu.locator(':scope > button:visible')
+  await tiles.first().focus()
+  const press = async (key) => {
+    const focusedTile = () => page.evaluate(() => {
+      const { left, top, width, height } = document.activeElement.getBoundingClientRect()
+      return { x: left + width / 2, y: top + height / 2 }
+    })
+    const from = await focusedTile()
+    await page.keyboard.press(key)
+    const to = await focusedTile()
+    return { x: Math.sign(Math.round(to.x - from.x)), y: Math.sign(Math.round(to.y - from.y)) }
+  }
+  expect(await press('ArrowRight')).toEqual({ x: 1, y: 0 })
+  expect(await press('ArrowDown')).toEqual({ x: 0, y: 1 })
+  expect(await press('ArrowUp')).toEqual({ x: 0, y: -1 })
+  expect(await press('ArrowLeft')).toEqual({ x: -1, y: 0 })
+  await expect(tiles.first()).toBeFocused()
+  expect(await playback()).toEqual(before)
+
+  // Shaka turns the toggles of its menus into menu items, which report their state differently
+  const loop = menu.locator('.loop-button')
+  await expect(loop).toHaveRole('menuitemcheckbox')
+  await expect(loop).toHaveAttribute('aria-checked', 'false')
+  await loop.press('Enter')
+  await expect(loop).toHaveAttribute('aria-checked', 'true')
+})
+
 test.describe('phone options sheet', () => {
   test('keeps two rows inline and spaces out larger tiles in full window', { tag: '@scale' }, async ({ app, page, uiScale }) => {
     await page.evaluate(() => window.$store.dispatch('updateReducedMotion', 'on'))
