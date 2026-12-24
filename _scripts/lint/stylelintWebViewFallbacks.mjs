@@ -221,7 +221,7 @@ popoverOpenRule.messages = popoverOpenMessages
 
 const precedingFallbackName = 'opentubex/preceding-fallback'
 const precedingFallbackMessages = stylelint.utils.ruleMessages(precedingFallbackName, {
-  rejected: prop => `WebViews from Chrome 111 drop subgrid, cap units, linear() and if(). Declare ${prop} before it with a value they support.`
+  rejected: prop => `Older WebViews drop linear() (before Chrome 113), subgrid (117), cap units (118) and if() (137). Declare ${prop} before it with a value they support.`
 })
 
 /** @type {import('stylelint').Rule} */
