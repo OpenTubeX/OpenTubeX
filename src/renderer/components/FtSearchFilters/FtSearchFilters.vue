@@ -17,69 +17,36 @@
 
     <div class="filterGroups">
       <FtFilterChips
-        v-if="platforms.length > 1"
-        v-model="platform"
-        :title="t('Subscriptions.Platforms.Platform')"
-        :labels="platforms.map(value => getSearchPlatformName(value, t))"
-        :values="platforms"
-        :icons="platforms.map(getSearchPlatformIcon)"
-        class="searchFilterGroup"
-      />
-      <FtFilterChips
-        v-if="platform === ALL_PLATFORMS"
-        v-model="includedSources"
-        multiple
-        :title="t('Search Filters.Included Platforms')"
-        :labels="sources.map(source => source.name)"
-        :values="sources.map(source => source.id)"
-        :icons="sources.map(source => source.icon)"
-        class="searchFilterGroup"
-      />
-      <FtFilterChips
-        v-if="types.length > 1"
-        v-model="type"
-        :title="t('Search Filters.Type.Type')"
-        :labels="types.map(value => labels.type[value])"
-        :values="types"
-        :icons="types.map(value => SEARCH_TYPE_ICONS[value])"
-        class="searchFilterGroup"
-      />
-      <FtFilterChips
-        v-if="filters.durations.length > 0"
-        v-model="duration"
-        :title="t('Search Filters.Duration.Duration')"
-        :labels="durationLabels"
-        :values="['', ...filters.durations]"
-        class="searchFilterGroup"
-      />
-      <FtFilterChips
-        v-if="filters.times"
-        v-model="time"
-        :title="t('Search Filters.Time.Time')"
-        :labels="[t('Search Filters.Time.Any Time'), ...SEARCH_TIMES.map(value => labels.time[value])]"
-        :values="['', ...SEARCH_TIMES]"
-        class="searchFilterGroup"
-      />
-      <FtFilterChips
-        v-if="filters.features && supportsFeatureFilters"
-        v-model="features"
-        multiple
-        :title="t('Search Filters.Features.Features')"
-        :labels="FEATURE_VALUES.map(value => labels.features[value])"
-        :values="FEATURE_VALUES"
-        :icons="FEATURE_ICONS"
-        class="searchFilterGroup"
-      />
-      <FtFilterChips
-        v-if="filters.sorts.length > 1"
-        v-model="prioritize"
-        :title="t('Search Filters.Prioritize.Prioritize')"
-        :labels="filters.sorts.map(value => labels.prioritize[value])"
-        :values="filters.sorts"
-        :icons="filters.sorts.map(value => PRIORITIZE_ICONS[value])"
+        v-for="group in groups"
+        :key="group.name"
+        v-model="models[group.name].value"
+        :multiple="group.multiple"
+        :title="group.title"
+        :labels="group.labels"
+        :values="group.values"
+        :icons="group.icons"
         class="searchFilterGroup"
       />
     </div>
+    <!-- YouTube takes the most filters. Room for them on every platform keeps
+         the dialog in place when the platform changes. -->
+    <template
+      v-if="platform !== YOUTUBE"
+      #reserve
+    >
+      <div class="filterGroups">
+        <FtFilterChips
+          v-for="group in getFilterGroups(YOUTUBE, YOUTUBE_DEFAULTS.type)"
+          :key="group.name"
+          :model-value="YOUTUBE_DEFAULTS[group.name]"
+          :multiple="group.multiple"
+          :title="group.title"
+          :labels="group.labels"
+          :values="group.values"
+          :icons="group.icons"
+        />
+      </div>
+    </template>
     <template #footer>
       <FtButtonGroup>
         <FtButton
@@ -121,7 +88,8 @@ import {
   fitSearchSettings,
   getSearchFilters,
   getSearchTypes,
-  hasSearchFilters
+  hasSearchFilters,
+  YOUTUBE
 } from '../../../searchSettings.js'
 import { SEARCH_TIMES } from '../../../platforms/searchFilters.js'
 
@@ -154,6 +122,8 @@ const FEATURE_ICONS = [
   ['fas', 'location-dot']
 ]
 
+const YOUTUBE_DEFAULTS = defaultSearchSettings(YOUTUBE)
+
 const PRIORITIZE_ICONS = {
   relevance: ['fas', 'bullseye'],
   popularity: ['fas', 'fire'],
@@ -178,12 +148,6 @@ function filterModel(name) {
   })
 }
 
-const prioritize = filterModel('prioritize')
-const time = filterModel('time')
-const type = filterModel('type')
-const duration = filterModel('duration')
-const features = filterModel('features')
-
 const platforms = computed(() => getSearchPlatforms(store.getters.getDisabledPlatforms))
 const platform = computed({
   get: () => settings.value.platform,
@@ -192,13 +156,6 @@ const platform = computed({
     store.commit('setLastSearchPlatform', value)
   }
 })
-
-const types = computed(() => getSearchTypes(platform.value))
-const filters = computed(() => getSearchFilters(platform.value, type.value))
-const durationLabels = computed(() => [
-  t('Search Filters.Duration.All Durations'),
-  ...filters.value.durations.map(value => getSearchDurationLabel(value, t, locale.value))
-])
 
 // Yattee servers ignore the feature filters
 const supportsFeatureFilters = computed(() => store.getters.getBackendPreference !== 'yattee')
@@ -213,6 +170,95 @@ const includedSources = computed({
     ...sources.value.map(({ id }) => id).filter(id => !included.includes(id))
   ])
 })
+
+const models = {
+  platform,
+  type: filterModel('type'),
+  includedSources,
+  duration: filterModel('duration'),
+  time: filterModel('time'),
+  prioritize: filterModel('prioritize'),
+  features: filterModel('features')
+}
+
+/**
+ * The filters to show for a platform and type. The ones that fewer platforms
+ * take come later, so that the others keep their place when the platform changes.
+ * @param {string} platform
+ * @param {string} type
+ * @returns {{ name: keyof typeof models, title: string, values: readonly string[], labels: string[], icons?: string[][], multiple?: boolean }[]}
+ */
+function getFilterGroups(platform, type) {
+  const types = getSearchTypes(platform)
+  const { durations, times, sorts, features } = getSearchFilters(platform, type)
+  const groups = []
+  if (platforms.value.length > 1) {
+    groups.push({
+      name: 'platform',
+      title: t('Subscriptions.Platforms.Platform'),
+      values: platforms.value,
+      labels: platforms.value.map(value => getSearchPlatformName(value, t)),
+      icons: platforms.value.map(getSearchPlatformIcon)
+    })
+  }
+  if (types.length > 1) {
+    groups.push({
+      name: 'type',
+      title: t('Search Filters.Type.Type'),
+      values: types,
+      labels: types.map(value => labels.value.type[value]),
+      icons: types.map(value => SEARCH_TYPE_ICONS[value])
+    })
+  }
+  if (platform === ALL_PLATFORMS) {
+    groups.push({
+      name: 'includedSources',
+      multiple: true,
+      title: t('Search Filters.Included Platforms'),
+      values: sources.value.map(source => source.id),
+      labels: sources.value.map(source => source.name),
+      icons: sources.value.map(source => source.icon)
+    })
+  }
+  if (durations.length > 0) {
+    groups.push({
+      name: 'duration',
+      title: t('Search Filters.Duration.Duration'),
+      values: ['', ...durations],
+      labels: [t('Search Filters.Duration.All Durations'), ...durations.map(value => getSearchDurationLabel(value, t, locale.value))]
+    })
+  }
+  if (times) {
+    groups.push({
+      name: 'time',
+      title: t('Search Filters.Time.Time'),
+      values: ['', ...SEARCH_TIMES],
+      labels: [t('Search Filters.Time.Any Time'), ...SEARCH_TIMES.map(value => labels.value.time[value])]
+    })
+  }
+  if (sorts.length > 1) {
+    groups.push({
+      name: 'prioritize',
+      title: t('Search Filters.Prioritize.Prioritize'),
+      values: sorts,
+      labels: sorts.map(value => labels.value.prioritize[value]),
+      icons: sorts.map(value => PRIORITIZE_ICONS[value])
+    })
+  }
+  if (features && supportsFeatureFilters.value) {
+    groups.push({
+      name: 'features',
+      multiple: true,
+      title: t('Search Filters.Features.Features'),
+      values: FEATURE_VALUES,
+      labels: FEATURE_VALUES.map(value => labels.value.features[value]),
+      icons: FEATURE_ICONS
+    })
+  }
+  return groups
+}
+
+const groups = computed(() => getFilterGroups(settings.value.platform, settings.value.type))
 
 function hideSearchFilters() {
   store.dispatch('hideSearchFilters')

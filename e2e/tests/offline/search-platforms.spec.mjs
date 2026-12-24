@@ -113,6 +113,25 @@ test('the filters dialog searches the chosen platform with the filters it takes,
   expect(requests.youtube).toHaveLength(0)
 })
 
+test('the filters dialog on phones does not scroll past the filters of a platform that takes fewer', async ({ app, page }) => {
+  await setWindowSize(app, page, { width: 375, height: 700 })
+  await page.evaluate(() => window.$store.dispatch('showSearchFilters'))
+  const scroller = filters(page).locator('.promptContentScroller')
+  await expect(scroller).toHaveAttribute('data-overlayscrollbars-viewport')
+  await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
+  await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+
+  // The dialog keeps the size that YouTube's filters need, which must not become empty scroll space
+  const height = await filters(page).evaluate(card => card.offsetHeight)
+  await group(page, 'Platform').locator('input[value="twitch"]').evaluate(input => input.click())
+  await expect(group(page, 'Features')).toHaveCount(0)
+  await expect.poll(() => scroller.evaluate(element => ({
+    scrollTop: element.scrollTop,
+    overflows: element.scrollHeight > element.clientHeight + 1
+  }))).toEqual({ scrollTop: 0, overflows: false })
+  expect(await filters(page).evaluate(card => card.offsetHeight)).toBe(height)
+})
+
 test('the search history opens searches on the platform they ran on', async ({ page }) => {
   const requests = await mockSearches(page)
   await search(page, 'chess')

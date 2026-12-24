@@ -16,7 +16,7 @@
    the prompt's full width. */
 @media (width > 600px) and (height > 600px) {
   :global(.promptCard.slim.searchFiltersCard:not(.autosize)) {
-    max-inline-size: min(70%, 720px);
+    max-inline-size: min(95%, 720px);
     margin-inline: auto;
     inset-inline: 0;
   }
