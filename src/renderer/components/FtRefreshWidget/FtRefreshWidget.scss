@@ -186,6 +186,15 @@
   }
 }
 
+// Shortened beside the tabs, its last update can take two lines
+@media only screen and (width > 680px) {
+  [data-status-mode='date'] .floatingRefreshSection.embedded.subscriptionsHeaderRefreshWidget > .lastRefreshTimestamp {
+    font-size: 12px;
+    line-height: 1.2;
+    text-align: start;
+  }
+}
+
 @media only screen and (width <= 680px) {
   .floatingRefreshSection,
   .floatingRefreshSection.sideNavOpen,
