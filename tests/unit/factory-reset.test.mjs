@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict'
+import { mkdir, mkdtemp, readdir, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import test from 'node:test'
+
+import { finishFactoryReset, scheduleFactoryReset } from '../../src/main/factoryReset.js'
+
+async function createFolders(t) {
+  const root = await realpath(await mkdtemp(path.join(tmpdir(), 'opentubex-factory-reset-')))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const profile = path.join(root, 'profile')
+  const outside = path.join(root, 'outside')
+  await Promise.all([profile, outside].map(folder => mkdir(folder)))
+  return { root, profile, outside }
+}
+
+test('a factory reset empties the profile folder at the next start only', async t => {
+  const { profile } = await createFolders(t)
+  await writeFile(path.join(profile, 'settings.sqlite'), 'settings')
+  await mkdir(path.join(profile, 'Local Storage', 'leveldb'), { recursive: true })
+  await writeFile(path.join(profile, 'Local Storage', 'leveldb', 'CURRENT'), 'data')
+  // This instance holds the profile while the reset runs.
+  await writeFile(path.join(profile, 'lockfile'), '')
+
+  finishFactoryReset(profile)
+  assert.deepEqual((await readdir(profile)).sort(), ['Local Storage', 'lockfile', 'settings.sqlite'])
+
+  await scheduleFactoryReset(profile, [])
+  assert.equal(await readFile(path.join(profile, 'settings.sqlite'), 'utf8'), 'settings')
+  finishFactoryReset(profile)
+  assert.deepEqual(await readdir(profile), ['lockfile'])
+
+  // Data saved since stays at later starts.
+  await writeFile(path.join(profile, 'settings.sqlite'), 'new settings')
+  finishFactoryReset(profile)
+  assert.deepEqual((await readdir(profile)).sort(), ['lockfile', 'settings.sqlite'])
+})
+
+test('a factory reset keeps the files that the user saved in the profile folder', async t => {
+  const { root, profile, outside } = await createFolders(t)
+  const linkedProfile = path.join(root, 'linked-profile')
+  await symlink(profile, linkedProfile, 'junction')
+  await mkdir(path.join(profile, 'Videos', 'Channel'), { recursive: true })
+  const video = path.join(profile, 'Videos', 'Channel', 'video.mp4')
+  await writeFile(video, 'video')
+  await writeFile(path.join(profile, 'song.m4a'), 'song')
+  await writeFile(path.join(profile, 'history.sqlite'), 'history')
+  await writeFile(path.join(outside, 'other.mp4'), 'other')
+
+  // Pickers can return the path behind a link to the profile folder.
+  await scheduleFactoryReset(linkedProfile, [
+    video, path.join(linkedProfile, 'song.m4a'), path.join(outside, 'other.mp4'), profile, root, '', undefined, path.join(profile, 'gone.mp4')
+  ])
+  finishFactoryReset(linkedProfile)
+
+  assert.deepEqual((await readdir(profile)).sort(), ['Videos', 'song.m4a'])
+  assert.equal(await readFile(video, 'utf8'), 'video')
+  assert.deepEqual(await readdir(outside), ['other.mp4'])
+})
+
+test('a factory reset deletes a library that a link moved to another drive, but nothing beside it', { skip: process.platform === 'win32' }, async t => {
+  const { profile, outside } = await createFolders(t)
+  for (const name of ['history.db', 'history.sqlite', 'history.sqlite-wal', 'photo.jpg']) await writeFile(path.join(outside, name), name)
+  await symlink(path.join(outside, 'history.db'), path.join(profile, 'history.db'))
+
+  await scheduleFactoryReset(profile, [])
+  finishFactoryReset(profile)
+
+  assert.deepEqual(await readdir(profile), [])
+  assert.deepEqual(await readdir(outside), ['photo.jpg'])
+})

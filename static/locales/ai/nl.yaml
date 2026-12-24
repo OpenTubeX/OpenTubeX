@@ -1643,6 +1643,11 @@ Settings:
     Tab Sessions Description: De geopende tabbladen die OpenTubeX bij de volgende start herstelt, en de onlangs gesloten tabbladen die je opnieuw kunt openen.
     Live Reminders: Herinneringen voor livestreams
     Live Reminders Description: Geplande livestreams en premières waarvoor je een melding hebt gevraagd.
+    Factory Reset: "Fabrieksinstellingen herstellen"
+    Factory Reset Description: "Verwijdert alle instellingen, profielen, abonnementen, afspeellijsten, geschiedenissen, aanmeldingen, caches en onvoltooide downloads op dit apparaat, zodat OpenTubeX start zoals de eerste keer."
+    Factory Reset Confirmation: "OpenTubeX herstellen en al zijn gegevens op dit apparaat verwijderen?"
+    Factory Reset Warning: "Dit kan niet ongedaan worden gemaakt, dus exporteer eerst een back-up als je je gegevens wilt behouden. Voltooide downloads, andere bestanden die je hebt opgeslagen en gegevens op een synchronisatieserver blijven behouden."
+    Factory Reset Closing Hint: "OpenTubeX wordt daarna gesloten. Open het opnieuw om opnieuw te beginnen."
   Subscription Settings:
     Advanced: Geavanceerd
     Pin Header While Scrolling: "Paginakop vastzetten tijdens scrollen"
@@ -2273,6 +2278,8 @@ Settings:
       Enable Sync: "andere apparaten, telefoon, computer, synchroniseren"
     Data Settings:
       Export backup: "overzetten naar nieuw apparaat, gegevens opslaan, back-up"
+    Storage Settings:
+      Factory Reset: "alles wissen, alle gegevens verwijderen, opnieuw beginnen"
   Turn On Above: Schakel ‘{setting}’ hierboven in om dit te wijzigen.
 Tutorial:
   Skip: Overslaan

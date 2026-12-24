@@ -1826,6 +1826,11 @@ Settings:
     Tab Sessions Description: OpenTubeX가 다음 시작 시 복원하는 열린 탭과 다시 열 수 있는 최근에 닫은 탭입니다.
     Live Reminders: 실시간 스트림 알림
     Live Reminders Description: 알림을 요청한 예정된 실시간 스트림과 프리미어입니다.
+    Factory Reset: "초기화"
+    Factory Reset Description: "이 기기의 모든 설정, 프로필, 구독, 재생목록, 기록, 로그인 정보, 캐시, 완료되지 않은 다운로드를 삭제하여 OpenTubeX를 처음 실행했을 때의 상태로 되돌립니다."
+    Factory Reset Confirmation: "OpenTubeX를 초기화하고 이 기기에 있는 모든 데이터를 삭제하시겠습니까?"
+    Factory Reset Warning: "이 작업은 되돌릴 수 없으므로 데이터를 보관하려면 먼저 백업을 내보내세요. 완료된 다운로드, 저장한 다른 파일, 동기화 서버의 데이터는 유지됩니다."
+    Factory Reset Closing Hint: "완료되면 OpenTubeX가 종료됩니다. 다시 열어 새로 시작하세요."
   Subscription Settings:
     Advanced: 고급
     Pin Header While Scrolling: "스크롤할 때 페이지 헤더 고정"
@@ -2497,6 +2502,8 @@ Settings:
       Enable Sync: "다른 기기, 휴대폰, 컴퓨터"
     Data Settings:
       Export backup: "새 기기로 이전, 기기 변경, 데이터 저장, 백업"
+    Storage Settings:
+      Factory Reset: "모두 지우기, 모든 데이터 삭제, 공장 초기화, 새로 시작"
   Turn On Above: 이 설정을 변경하려면 위에서 ‘{setting}’ 설정을 켜세요.
 Tutorial:
   Skip: 건너뛰기

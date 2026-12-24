@@ -1628,6 +1628,11 @@ Settings:
     Tab Sessions Description: An ivinelloù digor a vez assavet gant OpenTubeX el loc'hadenn da-heul, hag ar re serret nevez zo a c'hallit addigeriñ.
     Live Reminders: Kounadurioù ar skignadoù war-eeun
     Live Reminders Description: Ar skignadoù war-eeun hag ar rakskignadennoù steuniet ho peus goulennet bezañ kemennet diwar o fenn.
+    Factory Reset: "Adderaouekaat evel nevez"
+    Factory Reset Description: "Dilemel a ra an holl arventennoù, profiloù, koumanantoù, rolloù-videoioù, istorioù, kennaskoù, krubuilhoù ha pellgargadennoù n'int ket echu war ar benveg-mañ, evit ma loc'ho OpenTubeX evel ar wech kentañ."
+    Factory Reset Confirmation: "Adderaouekaat OpenTubeX ha dilemel e holl roadennoù war ar benveg-mañ?"
+    Factory Reset Warning: "N'haller ket dizober kement-se, setu ezporzhit ur gwareziñ da gentañ ma fell deoc'h mirout ho roadennoù. Chom a ra ar pellgargadennoù echu, ar restroù all enrollet ganeoc'h hag ar roadennoù war ur servijer goubredañ."
+    Factory Reset Closing Hint: "Serriñ a ra OpenTubeX goude. Digorit anezhañ en-dro evit adkregiñ adalek ar penn-kentañ."
   Subscription Settings:
     Advanced: Araokaet
     Pin Header While Scrolling: "Spilhennañ talbenn ar bajenn en ur ruilhal"
@@ -2239,6 +2244,8 @@ Settings:
       Enable Sync: "trobarzhelloù all, pellgomzer, urzhiataer"
     Data Settings:
       Export backup: "dilec'hiañ war ur benveg nevez, enrollañ ar roadennoù, gwarediñ"
+    Storage Settings:
+      Factory Reset: "diverkañ pep tra, dilemel an holl roadennoù, adkregiñ"
   Turn On Above: Enaouit «{setting}» a-us evit cheñch an dra-se.
 Tutorial:
   Skip: "Lammat"

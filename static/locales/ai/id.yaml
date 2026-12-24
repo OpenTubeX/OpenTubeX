@@ -1628,6 +1628,11 @@ Settings:
     Tab Sessions Description: Tab terbuka yang dipulihkan OpenTubeX saat dimulai berikutnya, dan tab yang baru saja ditutup yang dapat Anda buka kembali.
     Live Reminders: Pengingat siaran langsung
     Live Reminders Description: Siaran langsung dan penayangan perdana terjadwal yang Anda minta untuk diberi tahu.
+    Factory Reset: "Setel ulang ke setelan pabrik"
+    Factory Reset Description: "Menghapus semua setelan, profil, langganan, daftar putar, riwayat, proses masuk, cache, dan unduhan belum selesai di perangkat ini, sehingga OpenTubeX dimulai seperti pertama kali."
+    Factory Reset Confirmation: "Setel ulang OpenTubeX dan hapus semua datanya di perangkat ini?"
+    Factory Reset Warning: "Tindakan ini tidak dapat diurungkan, jadi ekspor cadangan terlebih dahulu jika ingin menyimpan data Anda. Unduhan yang selesai, berkas lain yang Anda simpan, dan data di server sinkronisasi tetap ada."
+    Factory Reset Closing Hint: "OpenTubeX akan ditutup setelahnya. Buka lagi untuk memulai dari awal."
   Subscription Settings:
     Advanced: Lanjutan
     Pin Header While Scrolling: "Sematkan Header Halaman saat Menggulir"
@@ -2238,6 +2243,8 @@ Settings:
       Enable Sync: "perangkat lain, ponsel, HP, komputer"
     Data Settings:
       Export backup: "pindah ke perangkat baru, simpan data, cadangan"
+    Storage Settings:
+      Factory Reset: "hapus semuanya, hapus semua data, mulai dari awal"
   Turn On Above: Nyalakan "{setting}" di atas untuk mengubah ini.
 Tutorial:
   Skip: Lewati

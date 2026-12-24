@@ -1,7 +1,8 @@
 import { DBActions, IpcChannels } from '../../../src/constants.js'
-import { access, mkdir, writeFile } from 'node:fs/promises'
+import { access, mkdir, readdir, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { expect, goToSettingsSection, openNewWindowFromTabBar, setWindowSize, test, waitForAppReady } from '../../helpers/app.mjs'
+import { choosePickerPaths, expect, goToSettingsSection, launchApp, openNewWindowFromTabBar, setWindowSize, test, waitForAppReady } from '../../helpers/app.mjs'
 
 test.use({
   seed: {
@@ -676,6 +677,74 @@ test.describe('clearing playlists', () => {
       .toEqual([expect.not.objectContaining({ lastViewedPlaylistId: expect.anything() })])
     // Quick bookmarks need a target that exists, without restarting the app.
     expect(await page.evaluate(() => window.$store.getters.getQuickBookmarkTargetPlaylistId)).toBe('favorites')
+  })
+})
+
+test.describe('factory reset', () => {
+  const partialFolder = path.join(tmpdir(), `opentubex-download-factory-reset-${process.pid}-${Date.now()}`)
+  test.use({
+    seed: {
+      settings: { currentLocale: 'en-US' },
+      playlists: [{ _id: 'factory-reset-playlist', playlistName: 'Reset me', protected: false, createdAt: 1, lastUpdatedAt: 1, videos: [] }],
+      searchHistory: [{ _id: 'saved search', lastUpdatedAt: 1 }],
+      downloads: [{
+        id: 1,
+        videoId: 'aaaaaaaaaaa',
+        playlistId: '',
+        playlistKey: '',
+        title: 'Paused video',
+        thumbnail: '',
+        mode: 'video',
+        template: '',
+        status: 'paused',
+        queuePosition: 1,
+        percent: 50,
+        speed: null,
+        eta: null,
+        destination: null,
+        destinations: [],
+        temporaryFolder: partialFolder,
+        errorMessage: null
+      }]
+    }
+  })
+
+  test('starts like the first time without data or partial downloads, but keeps saved videos', async ({ app, page }) => {
+    await mkdir(partialFolder)
+    await writeFile(path.join(partialFolder, 'video.mp4.part'), 'partial')
+    // Portable builds can have their downloads beside the app data.
+    const videoFolder = path.join(app.userDataDir, 'Videos')
+    await mkdir(videoFolder)
+    await writeFile(path.join(videoFolder, 'video.mp4'), 'video')
+    await choosePickerPaths(app, page, { ytDlpDownloadFolderPath: videoFolder })
+    await app.electronApp.evaluate(({ app, webContents }) => {
+      // Parallel Xvfb workers share window focus. This test covers the reset, not the IPC focus guard.
+      for (const contents of webContents.getAllWebContents()) {
+        Object.defineProperty(contents, 'isFocused', { value: () => true })
+      }
+      // The test starts the app again itself.
+      app.relaunch = () => true
+    })
+
+    const storage = await goToSettingsSection(page, 'storage')
+    await storage.getByRole('button', { name: 'Factory reset' }).click()
+    const closed = app.electronApp.waitForEvent('close')
+    await page.getByRole('dialog', { name: 'Reset OpenTubeX and delete all its data on this device?' })
+      .getByRole('button', { name: 'Factory reset' })
+      .click()
+    await closed
+    expect(await access(partialFolder).then(() => true, () => false)).toBe(false)
+
+    Object.assign(app, await launchApp(app.userDataDir))
+    await expect(app.page.locator('.tutorialOverlay')).toBeVisible()
+    expect(await app.page.evaluate(() => ({
+      playlists: window.$store.getters.getAllPlaylists.map(playlist => playlist.playlistName),
+      searches: window.$store.getters.getSearchHistoryEntries.length,
+      downloadFolder: window.$store.getters.getYtDlpDownloadFolderPath
+    }))).toEqual({ playlists: expect.not.arrayContaining(['Reset me']), searches: 0, downloadFolder: '' })
+    expect(await readdir(videoFolder)).toEqual(['video.mp4'])
+    // The reset also turned the close confirmation back on, which would keep the app open after the test.
+    await app.page.evaluate(() => window.ftElectron.dbSettings(2, { _id: 'confirmCloseApp', value: false }))
   })
 })
 

@@ -1154,6 +1154,8 @@ Settings:
       Enable Sync: other devices, phone, computer
     Data Settings:
       Export backup: move to a new device, save data
+    Storage Settings:
+      Factory Reset: erase everything, delete all data, wipe, start over
   Reset Setting to Default: Reset this setting to its default
   Profile Setting: 'Only used by {profile}. Select to use the shared value instead.'
   Experimental Badge: Experimental
@@ -2417,6 +2419,11 @@ Settings:
     Live Reminders Description: Scheduled live streams and premieres you asked to be notified about.
     Cleanup Complete: Storage cleanup finished
     Cleanup Failed: Storage cleanup failed
+    Factory Reset: Factory reset
+    Factory Reset Description: Deletes all settings, profiles, subscriptions, playlists, histories, sign-ins, caches, and unfinished downloads on this device, so OpenTubeX starts like the first time.
+    Factory Reset Confirmation: Reset OpenTubeX and delete all its data on this device?
+    Factory Reset Warning: This cannot be undone, so export a backup first if you want to keep your data. Finished downloads, other files you saved, and data on a sync server stay.
+    Factory Reset Closing Hint: OpenTubeX closes afterward. Open it again to start fresh.
   Subscription Settings:
     Subscription Settings: Subscription
     Advanced: Advanced

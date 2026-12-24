@@ -758,6 +758,30 @@ export async function shutdownYtDlpDownloads() {
 }
 
 /**
+ * The files of every listed download, including those the user added.
+ * @returns {Promise<string[]>}
+ */
+export async function getYtDlpDownloadPaths() {
+  await loadDownloadRecords()
+  return [...downloadRecords.values()].flatMap(record => [
+    record.destination, record.chatFile, ...record.destinations ?? [], ...record.subtitleFiles ?? []
+  ].filter(path => typeof path === 'string'))
+}
+
+/**
+ * Stops all downloads until the next start and deletes their partial files,
+ * which no start could find anymore once the download history is gone.
+ */
+export async function discardUnfinishedYtDlpDownloads() {
+  await shutdownYtDlpDownloads()
+  const downloadFolder = await getDownloadFolder()
+  await Promise.all([...downloadRecords.values()].map(async ({ temporaryFolder }) => {
+    if (!isTemporaryDownloadFolderPath(temporaryFolder, downloadFolder)) return
+    await rm(temporaryFolder, { recursive: true, force: true })
+  }))
+}
+
+/**
  * @param {import('electron').IpcMainInvokeEvent} event
  * @param {YtDlpDownloadPayload} incomingPayload
  * @param {boolean} automaticDownloadAuthorized

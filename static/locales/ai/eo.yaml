@@ -1716,6 +1716,11 @@ Settings:
     Tab Sessions Description: La malfermitaj langetoj, kiujn OpenTubeX restarigas ĉe la sekva lanĉo, kaj la lastatempe fermitaj, kiujn vi povas remalfermi.
     Live Reminders: Memorigoj pri tujelsendoj
     Live Reminders Description: Planitaj tujelsendoj kaj premieroj, pri kiuj vi petis sciigon.
+    Factory Reset: "Restarigo al la komenca stato"
+    Factory Reset Description: "Forigas ĉiujn agordojn, profilojn, abonojn, ludlistojn, historiojn, ensalutojn, kaŝmemorojn kaj nefinitajn elŝutojn sur ĉi tiu aparato, por ke OpenTubeX startu kiel la unuan fojon."
+    Factory Reset Confirmation: "Ĉu restarigi OpenTubeX kaj forigi ĉiujn ĝiajn datumojn sur ĉi tiu aparato?"
+    Factory Reset Warning: "Tio ne estas malfarebla, do unue elportu savkopion, se vi volas konservi viajn datumojn. Finitaj elŝutoj, aliaj dosieroj konservitaj de vi kaj datumoj sur sinkroniga servilo restas."
+    Factory Reset Closing Hint: "OpenTubeX poste fermiĝas. Malfermu ĝin denove por rekomenci."
   Subscription Settings:
     Advanced: Altnivela
     Pin Header While Scrolling: "Fiksi la paĝokapon dum rulumado"
@@ -2329,6 +2334,8 @@ Settings:
       Enable Sync: "aliaj aparatoj, telefono, komputilo"
     Data Settings:
       Export backup: "translokiĝi al nova aparato, savkopio, konservi datumojn"
+    Storage Settings:
+      Factory Reset: "viŝi ĉion, forigi ĉiujn datumojn, rekomenci"
   Turn On Above: Ŝaltu "{setting}" supre por ŝanĝi ĉi tion.
 Tutorial:
   Skip: Preterlasi

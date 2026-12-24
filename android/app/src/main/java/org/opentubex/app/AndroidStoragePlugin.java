@@ -2,10 +2,12 @@ package org.opentubex.app;
 
 import android.content.Context;
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.util.AtomicFile;
 import android.util.Base64;
+import android.util.Log;
 import androidx.activity.result.ActivityResult;
 import androidx.documentfile.provider.DocumentFile;
 import com.getcapacitor.JSObject;
@@ -377,6 +379,24 @@ public class AndroidStoragePlugin extends Plugin {
         JSObject result = new JSObject();
         result.put("cleared", cleared);
         call.resolve(result);
+    }
+
+    /**
+     * Deletes all app data like Clear storage in Android's settings, which also
+     * cancels the background work and ends the app, so this only settles if it fails.
+     */
+    @PluginMethod
+    public void factoryReset(PluginCall call) {
+        // Launchers keep the chosen icon and what the widgets last showed.
+        try {
+            AppIconPlugin.reset(getContext());
+            HomeWidgets.clear(getContext());
+        } catch (Exception error) {
+            Log.w("OpenTubeXStorage", "Unable to reset the launcher icon and widgets", error);
+        }
+        if (!getContext().getSystemService(ActivityManager.class).clearApplicationUserData()) {
+            call.reject("Unable to delete the app data");
+        }
     }
 
     static AndroidStorage.Usage getUsage(Context context) {

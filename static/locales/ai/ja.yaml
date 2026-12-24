@@ -1627,6 +1627,11 @@ Settings:
     Tab Sessions Description: 次回の起動時に OpenTubeX が復元する開いているタブと、再び開ける最近閉じたタブです。
     Live Reminders: ライブ配信のリマインダー
     Live Reminders Description: 通知を受け取るよう設定した、予定されているライブ配信とプレミア公開です。
+    Factory Reset: "初期状態にリセット"
+    Factory Reset Description: "このデバイス上のすべての設定、プロフィール、登録チャンネル、プレイリスト、履歴、ログイン情報、キャッシュ、未完了のダウンロードを削除し、OpenTubeX を初回起動時の状態に戻します。"
+    Factory Reset Confirmation: "OpenTubeX をリセットして、このデバイス上のデータをすべて削除しますか？"
+    Factory Reset Warning: "この操作は元に戻せません。データを残したい場合は、先にバックアップをエクスポートしてください。完了したダウンロード、保存したその他のファイル、同期サーバー上のデータは残ります。"
+    Factory Reset Closing Hint: "完了すると OpenTubeX は終了します。もう一度開くと、最初から始められます。"
   Subscription Settings:
     Advanced: 詳細設定
     Pin Header While Scrolling: "スクロール中にページのヘッダーを固定"
@@ -2236,6 +2241,8 @@ Settings:
       Enable Sync: "他のデバイス, スマホ, パソコン"
     Data Settings:
       Export backup: "機種変更, 新しいデバイスに移行, データ保存, バックアップ"
+    Storage Settings:
+      Factory Reset: "すべて消去, 全データを削除, 初期化, 最初からやり直す"
   Turn On Above: 変更するには、上の「{setting}」をオンにしてください。
 Tutorial:
   Skip: スキップ

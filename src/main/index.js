@@ -52,7 +52,7 @@ import { createPlatformLiveNotifier, normalizeLiveConfiguration } from './platfo
 import { getTwitchLiveAutoplayRoute } from '../twitchFollows'
 import { parseTwitchChannelLogin } from '../twitchUrls'
 import { isLiveAutoplayTab } from './tabs/tabRoutes'
-import { getRunningYtDlpDownloadCount, isYtDlpStoryboardUrl, getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders, refreshYtDlpDownloadQueue, restoreYtDlpDownloadQueue, shutdownYtDlpDownloads } from './ytDlp'
+import { discardUnfinishedYtDlpDownloads, getRunningYtDlpDownloadCount, getYtDlpDownloadPaths, isYtDlpStoryboardUrl, getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders, refreshYtDlpDownloadQueue, restoreYtDlpDownloadQueue, shutdownYtDlpDownloads } from './ytDlp'
 import { applyYtDlpPlaybackCacheSettings } from './ytDlpPlaybackCache'
 import { generatePoToken, mintPoTokenFromAttestation } from './poTokenGenerator'
 import { disableSpellChecker } from './spellChecker'
@@ -77,6 +77,7 @@ import { setupVideoMetadataCacheIpc } from './videoMetadataCache'
 import { setupRemovedVideosIpc } from './removedVideos'
 import { setupDockMedia } from './dockMedia'
 import { setupStorageIpc } from './storage'
+import { finishFactoryReset, scheduleFactoryReset } from './factoryReset'
 import {
   createKdeWaylandWindowStateBackend,
   isWaylandPlatform as detectWaylandPlatform,
@@ -144,6 +145,7 @@ if (process.argv.includes('--version')) {
   if (process.env.NODE_ENV !== 'development' && !app.requestSingleInstanceLock()) {
     app.exit()
   } else {
+    finishFactoryReset(app.getPath('userData'))
     baseHandlers.loadDatastores()
     runApp()
   }
@@ -2077,7 +2079,7 @@ function runApp() {
     getAppUrl: (path, query) => createAppRouteUrl(ROOT_APP_URL, path, query)
   })
 
-  setupStorageIpc()
+  setupStorageIpc({ factoryReset })
 
   setupSubscriptionAutoRefreshIpc({ backgroundSubscriptions, updateBackgroundSubscriptionVisibility })
 
@@ -2126,6 +2128,22 @@ function runApp() {
 
     isQuitConfirmed = true
     app.quit()
+  }
+
+  /** Restarts the app, which deletes its data before it opens it again. */
+  async function factoryReset() {
+    const savedPaths = [
+      ...Object.values(await readSettings(['ytDlpDownloadFolderPath', 'thumbnailFolderPath', 'screenshotFolderPath', 'scheduledBackupFolderPath'])),
+      ...await getYtDlpDownloadPaths()
+    ]
+    await scheduleFactoryReset(userDataPath, savedPaths)
+    // Shortcuts and partial downloads outside the profile folder would outlive the reset.
+    const results = await Promise.allSettled([discardUnfinishedYtDlpDownloads(), appIcon.set(null)])
+    for (const result of results) {
+      if (result.status === 'rejected') console.error('Could not clean up for the factory reset', result.reason)
+    }
+    relaunch()
+    return true
   }
 
   onTrusted(IpcChannels.RELAUNCH_REQUEST, () => relaunch())

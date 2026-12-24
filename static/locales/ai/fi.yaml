@@ -1628,6 +1628,11 @@ Settings:
     Tab Sessions Description: Avoimet välilehdet, jotka OpenTubeX palauttaa seuraavalla käynnistyskerralla, sekä viimeksi suljetut, jotka voit avata uudelleen.
     Live Reminders: Suorien lähetysten muistutukset
     Live Reminders Description: Ajastetut suorat lähetykset ja ensilähetykset, joista pyysit ilmoituksen.
+    Factory Reset: "Tehdasasetusten palautus"
+    Factory Reset Description: "Poistaa tältä laitteelta kaikki asetukset, profiilit, tilaukset, soittolistat, historiatiedot, kirjautumiset, välimuistit ja keskeneräiset lataukset, jotta OpenTubeX käynnistyy kuin ensimmäisellä kerralla."
+    Factory Reset Confirmation: "Palautetaanko OpenTubeX alkutilaan ja poistetaanko kaikki sen tiedot tältä laitteelta?"
+    Factory Reset Warning: "Tätä ei voi kumota, joten vie ensin varmuuskopio, jos haluat säilyttää tietosi. Valmiit lataukset, muut tallentamasi tiedostot ja synkronointipalvelimen tiedot säilyvät."
+    Factory Reset Closing Hint: "OpenTubeX sulkeutuu tämän jälkeen. Avaa se uudelleen aloittaaksesi alusta."
   Subscription Settings:
     Advanced: Lisäasetukset
     Pin Header While Scrolling: "Kiinnitä sivun otsikkoalue vierittäessä"
@@ -2240,6 +2245,8 @@ Settings:
       Enable Sync: "muut laitteet, puhelin, tietokone"
     Data Settings:
       Export backup: "siirto uuteen laitteeseen, varmuuskopio, tallenna tiedot"
+    Storage Settings:
+      Factory Reset: "tyhjennä kaikki, poista kaikki tiedot, aloita alusta"
   Turn On Above: Voit muuttaa tätä, kun otat yllä asetuksen ”{setting}” käyttöön.
 Tutorial:
   Skip: Ohita

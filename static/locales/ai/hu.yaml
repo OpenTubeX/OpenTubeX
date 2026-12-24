@@ -1627,6 +1627,11 @@ Settings:
     Tab Sessions Description: A megnyitott lapok, amelyeket az OpenTubeX a következő indításkor visszaállít, és a nemrég bezártak, amelyeket újra megnyithatsz.
     Live Reminders: Élő közvetítések emlékeztetői
     Live Reminders Description: Ütemezett élő közvetítések és premierek, amelyekről értesítést kértél.
+    Factory Reset: "Visszaállítás gyári állapotra"
+    Factory Reset Description: "Törli az összes beállítást, profilt, feliratkozást, lejátszási listát, előzményt, bejelentkezést, gyorsítótárat és befejezetlen letöltést erről az eszközről, így az OpenTubeX úgy indul, mint először."
+    Factory Reset Confirmation: "Visszaállítja az OpenTubeXet, és törli az összes adatát erről az eszközről?"
+    Factory Reset Warning: "Ez nem vonható vissza, ezért előbb exportáljon biztonsági mentést, ha meg szeretné tartani az adatait. A befejezett letöltések, az egyéb mentett fájlok és a szinkronizálási kiszolgálón lévő adatok megmaradnak."
+    Factory Reset Closing Hint: "Az OpenTubeX ezután bezárul. Nyissa meg újra a tiszta kezdéshez."
   Subscription Settings:
     Advanced: Speciális
     Pin Header While Scrolling: "Oldalfejléc rögzítése görgetéskor"
@@ -2236,6 +2241,8 @@ Settings:
       Enable Sync: "más eszközök, telefon, számítógép"
     Data Settings:
       Export backup: "átköltözés új eszközre, adatok mentése, biztonsági mentés"
+    Storage Settings:
+      Factory Reset: "minden törlése, összes adat törlése, újrakezdés"
   Turn On Above: A módosításhoz kapcsolja be fent a(z) „{setting}” beállítást.
 Tutorial:
   Skip: Kihagyás

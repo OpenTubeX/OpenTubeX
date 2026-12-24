@@ -43,6 +43,13 @@ enum SecretStorage {
         return key
     }
 
+    /// Makes everything encrypted so far unreadable.
+    static func deleteKey() {
+        lock.lock()
+        defer { lock.unlock() }
+        SecItemDelete(query as CFDictionary)
+    }
+
     /// The nonce, ciphertext and tag, in Base64.
     static func encrypt(_ text: String) throws -> String {
         guard let combined = try AES.GCM.seal(Data(text.utf8), using: key()).combined else { throw CryptoKitError.incorrectParameterSize }

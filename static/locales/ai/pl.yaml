@@ -1130,6 +1130,11 @@ Settings:
     Tab Sessions Description: Otwarte karty, które OpenTubeX przywraca przy następnym uruchomieniu, oraz ostatnio zamknięte karty, które można ponownie otworzyć.
     Live Reminders: Przypomnienia o transmisjach na żywo
     Live Reminders Description: Zaplanowane transmisje na żywo i premiery, o których chcesz otrzymać powiadomienie.
+    Factory Reset: "Przywracanie ustawień fabrycznych"
+    Factory Reset Description: "Usuwa wszystkie ustawienia, profile, subskrypcje, playlisty, historie, logowania, pamięci podręczne i niedokończone pobierania z tego urządzenia, dzięki czemu OpenTubeX uruchomi się jak za pierwszym razem."
+    Factory Reset Confirmation: "Zresetować OpenTubeX i usunąć wszystkie jego dane z tego urządzenia?"
+    Factory Reset Warning: "Tej operacji nie można cofnąć, więc najpierw wyeksportuj kopię zapasową, jeśli chcesz zachować swoje dane. Ukończone pobierania, inne zapisane przez Ciebie pliki i dane na serwerze synchronizacji pozostaną."
+    Factory Reset Closing Hint: "OpenTubeX zamknie się po zakończeniu. Otwórz go ponownie, aby zacząć od nowa."
   Subscription Settings:
     Advanced: Zaawansowane
     Pin Header While Scrolling: "Przypnij nagłówek strony podczas przewijania"
@@ -1668,6 +1673,8 @@ Settings:
       Enable Sync: "inne urządzenia, telefon, komputer, synchronizacja"
     Data Settings:
       Export backup: "przeniesienie na nowe urządzenie, zapisanie danych, kopia zapasowa"
+    Storage Settings:
+      Factory Reset: "wymaż wszystko, usuń wszystkie dane, zacznij od nowa"
   Return YouTube Dislike Settings:
     Enable Return YouTube Dislike Description: "Pokazuje szacowaną liczbę łapek w dół z projektu Return YouTube Dislike."
   Turn On Above: Aby to zmienić, włącz powyżej „{setting}”.

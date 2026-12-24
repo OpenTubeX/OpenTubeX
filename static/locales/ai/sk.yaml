@@ -1627,6 +1627,11 @@ Settings:
     Tab Sessions Description: Otvorené karty, ktoré OpenTubeX obnoví pri ďalšom spustení, a nedávno zavreté karty, ktoré môžete znova otvoriť.
     Live Reminders: Pripomienky živých prenosov
     Live Reminders Description: Naplánované živé prenosy a premiéry, na ktoré ste chceli byť upozornení.
+    Factory Reset: "Obnovenie továrenských nastavení"
+    Factory Reset Description: "Odstráni všetky nastavenia, profily, odbery, zoznamy videí, histórie, prihlásenia, vyrovnávacie pamäte a nedokončené sťahovania v tomto zariadení, takže sa OpenTubeX spustí ako prvýkrát."
+    Factory Reset Confirmation: "Obnoviť OpenTubeX a odstrániť všetky jeho údaje v tomto zariadení?"
+    Factory Reset Warning: "Túto akciu nemožno vrátiť späť, preto najprv exportujte zálohu, ak si chcete údaje ponechať. Dokončené sťahovania, ďalšie súbory, ktoré ste uložili, a údaje na synchronizačnom serveri zostanú zachované."
+    Factory Reset Closing Hint: "OpenTubeX sa potom zatvorí. Otvorte ho znova a začnite od začiatku."
   Subscription Settings:
     Advanced: Rozšírené
     Pin Header While Scrolling: "Pripnúť hlavičku stránky pri posúvaní"
@@ -2236,6 +2241,8 @@ Settings:
       Enable Sync: "iné zariadenia, telefón, počítač, synchronizácia"
     Data Settings:
       Export backup: "presun na nové zariadenie, uložiť údaje, záloha"
+    Storage Settings:
+      Factory Reset: "vymazať všetko, odstrániť všetky údaje, začať odznova"
   Turn On Above: Ak to chcete zmeniť, zapnite vyššie „{setting}“.
 Tutorial:
   Skip: Preskočiť
