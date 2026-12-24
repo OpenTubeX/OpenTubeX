@@ -14,6 +14,7 @@ function loadUi(platform, ScreenOrientation, SettingsLauncher, globals) {
     OrientationType: { LANDSCAPE: 'landscape' },
     ScreenOrientation,
     SettingsLauncher,
+    navigator: { userAgent: '' },
     performance,
     ...globals,
   })
@@ -81,13 +82,14 @@ test('fullscreen uses the known aspect ratio before video dimensions arrive', as
 test('a turn that fullscreen requested is told apart from the user turning the device', async () => {
   let now = 0
   const orientation = { type: 'portrait-primary' }
-  const load = () => loadUi('ios', { lock: async () => {}, unlock: async () => {} }, undefined, {
+  const load = userAgent => loadUi('ios', { lock: async () => {}, unlock: async () => {} }, undefined, {
+    navigator: { userAgent },
     performance: { now: () => now },
     screen: { orientation },
   })
 
   // Leaving before the screen has turned to landscape: that turn still arrives.
-  const phone = load()
+  const phone = load('Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X)')
   await phone.setLandscapeOrientation(true)
   now += 300
   await phone.setLandscapeOrientation(false)
@@ -96,12 +98,11 @@ test('a turn that fullscreen requested is told apart from the user turning the d
   now += 1000
   assert.equal(phone.isRequestedTurnPending(), false, 'Later turns come from the user')
 
-  // An iPad ignores the lock, so turning it back right away must end fullscreen.
-  const tablet = load()
-  orientation.type = 'landscape-primary'
+  // Only the user turns an iPad, also while a lock that it ignores is set or freed.
+  const tablet = load('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)')
   await tablet.setLandscapeOrientation(true)
-  assert.equal(tablet.isRequestedTurnPending(), false, 'The screen already has this orientation')
-  orientation.type = 'portrait-primary'
+  assert.equal(tablet.isRequestedTurnPending(), false)
+  orientation.type = 'landscape-primary'
   await tablet.setLandscapeOrientation(false)
-  assert.equal(tablet.isRequestedTurnPending(), false, 'The lock did not hold the screen')
+  assert.equal(tablet.isRequestedTurnPending(), false)
 })

@@ -20,6 +20,11 @@ export function isLandscapeLocked() {
 const REQUESTED_TURN_MS = 1500
 let requestedTurnUntil = 0
 
+// iPads keep their own orientation whatever the app requests, see
+// AppDelegate.swift, so only the user turns them. Their web view identifies
+// itself as a Mac.
+const isIPad = /ipad|macintosh/i.test(navigator.userAgent)
+
 /**
  * Whether an orientation event can come from a turn that the app requested,
  * also from one that a newer request has replaced, rather than from the user
@@ -35,10 +40,11 @@ export function isRequestedTurnPending() {
  */
 function requestOrientation(orientation, type) {
   const current = globalThis.screen?.orientation?.type ?? ''
-  // iPads ignore the lock, so freeing it only turns a screen that it holds.
-  const canTurn = isRequestedTurnPending() || (orientation
+  // Large Android screens can ignore the lock too, so freeing it only turns a
+  // screen that it holds.
+  const canTurn = !isIPad && (isRequestedTurnPending() || (orientation
     ? !current.startsWith(orientation)
-    : lockedOrientation !== null && current.startsWith(lockedOrientation))
+    : lockedOrientation !== null && current.startsWith(lockedOrientation)))
   lockedOrientation = orientation
   const request = orientation
     ? ScreenOrientation.lock({ type: type ?? (orientation === 'landscape' ? OrientationType.LANDSCAPE : OrientationType.PORTRAIT) })
