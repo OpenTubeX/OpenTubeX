@@ -232,15 +232,36 @@ test.describe('with a quick bookmark playlist', () => {
     }
   })
 
-  test('the playlist prompt on a TV starts on the first playlist instead of the search', async ({ page }) => {
+  test('the playlist pickers on a TV start on the first playlist instead of the search', async ({ page }) => {
     await goTo(page, 'history')
     await useTelevision(page)
-    await page.evaluate(() => window.$store.dispatch('showAddToPlaylistPromptForManyVideos', {
-      videos: [{ videoId: 'jNQXAC9IVRw', title: 'Remote control test video', author: 'Test Channel', lengthSeconds: 60 }]
-    }))
-    const first = page.locator('.playlists-container .playlist-selector-container .ft-playlist-selector').first()
-    await expect(first).toBeFocused()
+
+    // Save in a held video's menu
+    await page.locator('.ft-list-video .title').first().focus()
+    await page.keyboard.down('Enter')
+    await page.keyboard.down('Enter')
+    await page.keyboard.up('Enter')
+    await page.locator('.mobileLinkActions').getByRole('menuitem', { name: 'Save, Add to Playlist' }).focus()
     await page.keyboard.press('Enter')
-    await expect(first).toHaveClass(/\bselected\b/)
+    const row = page.locator('.addToPlaylistDropdown').getByRole('option').first()
+    await expect(row).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(row).toHaveAttribute('aria-selected', 'true')
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.addToPlaylistDropdown')).toHaveCount(0)
+
+    // The prompt for several videos, also after creating a playlist from it
+    await page.evaluate(() => window.$store.dispatch('showAddToPlaylistPromptForManyVideos', {
+      videos: ['aaaaaaaaaaa', 'bbbbbbbbbbb'].map(videoId => ({ videoId, title: videoId, author: 'Test Channel', lengthSeconds: 60 }))
+    }))
+    const first = page.locator('.playlists-container .ft-playlist-selector').first()
+    await expect(first).toBeFocused()
+    await page.getByRole('button', { name: 'Create New Playlist' }).focus()
+    await page.keyboard.press('Enter')
+    await page.locator('.playlistNameInput input').fill('Created on a TV')
+    await page.getByRole('button', { name: 'Create', exact: true }).focus()
+    await page.keyboard.press('Enter')
+    await expect(first).toContainText('Created on a TV')
+    await expect(first).toBeFocused()
   })
 })

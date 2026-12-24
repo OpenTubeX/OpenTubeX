@@ -416,6 +416,21 @@ const searchBar = useTemplateRef('searchBar')
 const playlistsContainer = useTemplateRef('playlistsContainer')
 
 /**
+ * User might want to search first if they have many playlists. A TV remote
+ * starts on the first playlist instead, as typing a search takes it many presses.
+ */
+function focusStart() {
+  const firstPlaylist = store.getters.getTelevision
+    ? playlistsContainer.value?.querySelector('.playlist-selector-container:not(.disabled) .ft-playlist-selector')
+    : null
+  if (firstPlaylist) {
+    firstPlaylist.focus()
+  } else {
+    searchBar.value?.focus()
+  }
+}
+
+/**
  * Keeps the prompt from shrinking and jumping while search results filter the playlists.
  * @type {import('vue').Ref<number | null>}
  */
@@ -471,9 +486,7 @@ watch(allPlaylistsLength, (val, oldVal) => {
   if (val > oldVal) {
     // Only move focus back to search input when a playlist was added,
     // to allow searching for and deselecting the new created playlist more easily.
-    nextTick(() => {
-      searchBar.value?.focus()
-    })
+    nextTick(focusStart)
   }
 })
 
@@ -485,9 +498,7 @@ watch(showingCreatePlaylistPrompt, (val) => {
     // Only care when CreatePlaylistPrompt hidden
     // Shift focus from button to prevent unwanted click event
     // due to enter key press in CreatePlaylistPrompt
-    nextTick(() => {
-      searchBar.value?.focus()
-    })
+    nextTick(focusStart)
   }
 })
 
@@ -622,18 +633,7 @@ const updateQueryDebounce = debounce(/** @param {string} query_ */(query_) => {
 onMounted(() => {
   window.addEventListener('resize', releaseSearchMinHeight)
 
-  // User might want to search first if they have many playlists. A TV remote
-  // starts on the first playlist instead, as typing a search takes it many presses.
-  nextTick(() => {
-    const firstPlaylist = store.getters.getTelevision
-      ? playlistsContainer.value?.querySelector('.playlist-selector-container:not(.disabled) .ft-playlist-selector')
-      : null
-    if (firstPlaylist) {
-      firstPlaylist.focus()
-    } else {
-      searchBar.value?.focus()
-    }
-  })
+  nextTick(focusStart)
 })
 
 onBeforeUnmount(() => {

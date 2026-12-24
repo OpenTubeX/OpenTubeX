@@ -505,7 +505,8 @@ function handleIconClick(e, isRightOrLongClick = false, trigger = null) {
         if (!settingsOverlayActive.value || !dropdownShown.value) return
         // Place the menu first: focusing it where it overflows would scroll the page to it.
         keepDropdownInViewport()
-        dropdown.value?.focus({ preventScroll: true })
+        const start = dropdown.value?.querySelector('[autofocus]') ?? dropdown.value
+        start?.focus({ preventScroll: true })
       })
     }
   } else {

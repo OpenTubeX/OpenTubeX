@@ -96,6 +96,7 @@
               :data-label="action.label"
               :disabled="action.enabled === false"
               :aria-haspopup="action.submenu ? 'menu' : undefined"
+              :data-television-focus="action.televisionFocus || undefined"
               @click="runMobileContextAction(action)"
             >
               <FtRetryImage
