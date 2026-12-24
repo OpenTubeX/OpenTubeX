@@ -1,5 +1,25 @@
 // @ts-check
 
+/** @type {boolean | null} */
+let containersHoldFixed = null
+
+/**
+ * Whether query containers hold their fixed descendants, as layout containment
+ * does. Older engines, such as Android's WebView 124, apply it to them.
+ */
+function queryContainersHoldFixed() {
+  if (containersHoldFixed === null) {
+    const container = document.createElement('div')
+    container.style.cssText = 'container-type: inline-size; position: absolute; inline-size: 1px; visibility: hidden'
+    const child = container.appendChild(document.createElement('div'))
+    child.style.cssText = 'position: fixed; inset: 0'
+    document.body.append(container)
+    containersHoldFixed = child.getBoundingClientRect().width <= 1
+    container.remove()
+  }
+  return containersHoldFixed
+}
+
 /**
  * Marks the page as covered by a full window player, or by the placeholder of
  * one that loads. Styles and other components follow the classes. Each cover
@@ -10,6 +30,9 @@ export function coverPage(owner) {
   document.body.dataset.playerFullWindowOwner = owner
   document.body.classList.add('playerFullWindow')
   document.documentElement.classList.add('appPlayerFullWindow')
+  // Android's rotation fullscreen already escapes the page's container in a popover.
+  document.body.classList.toggle('playerFullWindowContained',
+    queryContainersHoldFixed() && document.querySelector('.videoLayout[popover]') === null)
 }
 
 /**
@@ -19,7 +42,7 @@ export function coverPage(owner) {
 export function uncoverPage(owner) {
   if (document.body.dataset.playerFullWindowOwner !== owner) return false
   delete document.body.dataset.playerFullWindowOwner
-  document.body.classList.remove('playerFullWindow')
+  document.body.classList.remove('playerFullWindow', 'playerFullWindowContained')
   document.documentElement.classList.remove('appPlayerFullWindow')
   return true
 }
