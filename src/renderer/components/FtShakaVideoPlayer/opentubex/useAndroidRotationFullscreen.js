@@ -1,7 +1,7 @@
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { androidRotationFullscreenHandoffs } from '../../../helpers/player/androidFullscreen'
 import store from '../../../store/index'
-import { isLandscapeLocked, lockScreenOrientation, setLandscapeOrientation } from '../../../helpers/capacitorUi'
+import { isLandscapeLocked, isRequestedTurnPending, lockScreenOrientation, setLandscapeOrientation } from '../../../helpers/capacitorUi'
 import {
   observeAndroidDisplayRotation,
   observeAndroidDeviceRotation,
@@ -75,6 +75,8 @@ export function useAndroidRotationFullscreen({
   function handleAndroidRotation(landscape) {
     if (!isActiveTab.value || !getUi() || !getFullWindowListenerReady() || touchControlsLock.touchControlsLocked.value) return
     if (pictureInPictureActive.value || fullscreenOrientation.getAndroidFullscreenEntering()) return
+    // Fullscreen turns the screen itself, which must not toggle it again. Physical rotation is current.
+    if (!store.getters.getFullscreenRotationIgnoresSystemLock && isRequestedTurnPending()) return
     // The screen keeps the orientation that the Rotate Screen button chose.
     if (fullscreenOrientation.chosenFullscreenOrientation.value && (androidRotationFullscreen || presentation.isNativeFullscreenActive())) return
     if (!landscape) {
