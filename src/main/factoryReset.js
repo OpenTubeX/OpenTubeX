@@ -1,5 +1,5 @@
 // @ts-check
-import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { realpath } from 'node:fs/promises'
 import { isAbsolute, join, relative, sep } from 'node:path'
 
@@ -13,8 +13,10 @@ const MARKER = 'factory-reset-pending.json'
 const INSTANCE_LOCK_ENTRIES = ['SingletonCookie', 'SingletonLock', 'SingletonSocket', 'lockfile']
 
 // Screenshots, thumbnails and backups that the user saved in the profile folder
-// itself. The app's own files there have other types, apart from its icons.
-const SAVED_FILE = /^(?!app-icon|tray-icon).+\.(?:avif|jpe?g|png|webp|zip)$/i
+// itself. The app's own files there have other types, apart from the icons of
+// appIcon.js and tray.js.
+const SAVED_FILE = /\.(?:avif|gif|jpe?g|jxl|png|webp|zip)$/i
+const APP_ICON_FILE = /^(?:app-icon(?:-[\da-f]{16})?|tray-icon|tray-iconTemplate)\.png$/
 
 /**
  * The profile folder's entries that hold the given files or folders.
@@ -73,7 +75,13 @@ export function finishFactoryReset(userDataPath) {
 
   let keptEntries
   try {
-    keptEntries = JSON.parse(readFileSync(marker, 'utf8'))
+    const request = readFileSync(marker, 'utf8')
+    if (request === '') {
+      // Finished by an earlier start that could not delete the marker
+      remove(marker)
+      return []
+    }
+    keptEntries = JSON.parse(request)
     if (!Array.isArray(keptEntries)) throw new TypeError('Expected a list of entries')
   } catch (error) {
     // Without the list, the reset could delete the user's files.
@@ -84,7 +92,7 @@ export function finishFactoryReset(userDataPath) {
 
   const kept = new Set([...keptEntries, ...INSTANCE_LOCK_ENTRIES, MARKER])
   for (const entry of readdirSync(userDataPath, { withFileTypes: true })) {
-    if (kept.has(entry.name) || (entry.isFile() && SAVED_FILE.test(entry.name))) continue
+    if (kept.has(entry.name) || (entry.isFile() && SAVED_FILE.test(entry.name) && !APP_ICON_FILE.test(entry.name))) continue
     if (entry.isSymbolicLink() && entry.name.endsWith('.db')) {
       // The library lives beside the target of a link to another drive. The
       // link stays, as the new library belongs there too.
@@ -94,7 +102,14 @@ export function finishFactoryReset(userDataPath) {
     }
     remove(join(userDataPath, entry.name))
   }
-  // Last, so that a start interrupted meanwhile finishes the reset.
+  // Last, so that a start interrupted meanwhile finishes the reset. Emptied
+  // first: if the marker can't be deleted, a later start would otherwise delete
+  // what the user saved since.
+  try {
+    writeFileSync(marker, '')
+  } catch (error) {
+    console.error('Could not finish the factory reset request', error)
+  }
   remove(marker)
   return undeletedPaths
 }

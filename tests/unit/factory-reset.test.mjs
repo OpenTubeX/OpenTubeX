@@ -49,7 +49,9 @@ test('a factory reset keeps the files that the user saved in the profile folder'
   await writeFile(path.join(profile, 'history.sqlite'), 'history')
   await writeFile(path.join(outside, 'other.mp4'), 'other')
   // Folders for screenshots and backups can be the profile folder itself.
-  for (const name of ['screenshot.png', 'opentubex-scheduled-backup.zip', 'app-icon.png', 'app-icon-0123456789abcdef.png', 'tray-icon.png']) {
+  const saved = ['app-icon-example.png', 'opentubex-scheduled-backup.zip', 'screenshot.jxl', 'screenshot.png']
+  const icons = ['app-icon.png', 'app-icon-0123456789abcdef.png', 'tray-icon.png', 'tray-iconTemplate.png']
+  for (const name of [...saved, ...icons]) {
     await writeFile(path.join(profile, name), name)
   }
 
@@ -59,7 +61,7 @@ test('a factory reset keeps the files that the user saved in the profile folder'
   ])
   finishFactoryReset(linkedProfile)
 
-  assert.deepEqual((await readdir(profile)).sort(), ['Videos', 'opentubex-scheduled-backup.zip', 'screenshot.png', 'song.m4a'])
+  assert.deepEqual((await readdir(profile)).sort(), ['Videos', ...saved, 'song.m4a'].sort())
   assert.equal(await readFile(video, 'utf8'), 'video')
   assert.deepEqual(await readdir(outside), ['other.mp4'])
 })
@@ -98,4 +100,18 @@ test('a factory reset reports what it could not delete, and does not run again',
   await writeFile(path.join(profile, 'settings.sqlite'), 'new settings')
   assert.deepEqual(finishFactoryReset(profile), [])
   assert.deepEqual((await readdir(profile)).sort(), ['locked', 'settings.sqlite'])
+})
+
+test('a factory reset whose request cannot be deleted does not run again', { skip: process.platform === 'win32' || process.getuid() === 0 }, async t => {
+  const { profile } = await createFolders(t)
+  await scheduleFactoryReset(profile, [])
+  // Files in a read-only folder can change, but not go.
+  await chmod(profile, 0o500)
+  const undeletedPaths = finishFactoryReset(profile)
+  await chmod(profile, 0o700)
+  assert.equal(undeletedPaths.length, 1)
+
+  await writeFile(path.join(profile, 'settings.sqlite'), 'new settings')
+  assert.deepEqual(finishFactoryReset(profile), [])
+  assert.deepEqual(await readdir(profile), ['settings.sqlite'])
 })
