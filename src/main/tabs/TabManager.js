@@ -3067,9 +3067,10 @@ export class TabManager {
    * @param {Map<string, string>} [sync.readTabs] the URLs of the tabs that the session is based on.
    *   The user opened other tabs, and other pages in these, since then, so they stay
    * @param {Set<string>} [sync.syncedTabIds] the tabs of all synced sessions
+   * @param {boolean} [sync.restoreNavigationHistory] with it, the window changes at once, without waiting for the setting
    * @returns {Promise<boolean>}
    */
-  async replaceFromSyncData(sessionData, { readTabs, syncedTabIds } = {}) {
+  async replaceFromSyncData(sessionData, { readTabs, syncedTabIds, restoreNavigationHistory } = {}) {
     if (!sessionData || !Array.isArray(sessionData.tabs) || sessionData.tabs.length === 0) {
       return false
     }
@@ -3077,7 +3078,7 @@ export class TabManager {
     // The synced tabs may replace this window's from here on, so it keeps the synced session
     this._sessionIdBeforeSyncClaim = null
     try {
-      const restoreNavigationHistory = await getStoredRememberTabNavigationHistory()
+      restoreNavigationHistory ??= await getStoredRememberTabNavigationHistory()
       this._restoreTabGroups(sessionData.groups)
       const previousTabs = this.tabs
       const syncedTabs = new Map()
@@ -3244,10 +3245,10 @@ export class TabManager {
 
   /**
    * Removes the tabs that are now in the synced session of another window, and
-   * closes this window when it has no others.
+   * closes this window when it has no others. The sessions must be saved first.
    * @param {Set<string>} tabIds
    */
-  removeTabsMovedBySync(tabIds) {
+  async removeTabsMovedBySync(tabIds) {
     const moved = Array.from(this.tabs.values())
       .filter(tab => tabIds.has(tab.id))
       // The active tab last, so only a tab that stays takes its place
@@ -3260,7 +3261,11 @@ export class TabManager {
       })
     }
     // Skips the close handler, like for the last tab moved to a new window
-    if (Array.from(this.tabs.keys()).every(id => this._deferredCloseTabIds.has(id))) this.browserWindow.destroy()
+    if (Array.from(this.tabs.keys()).every(id => this._deferredCloseTabIds.has(id))) {
+      this.browserWindow.destroy()
+      // It may have saved its tabs once more meanwhile
+      await this.clearSession()
+    }
   }
 
   _getCurrentBounds() {
