@@ -3,7 +3,7 @@ import * as childProcess from 'node:child_process'
 import { EventEmitter } from 'node:events'
 import { existsSync } from 'node:fs'
 import * as fsPromises from 'node:fs/promises'
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -44,6 +44,12 @@ await mkdir(linkTarget)
 await mkdir(linkedFolder)
 // A junction needs no extra rights on Windows
 await symlink(linkTarget, join(userData, 'link'), 'junction')
+// Files in a read-only folder can't be deleted, except by root and on Windows
+const lockedFolder = join(userData, '.opentubex-download-locked')
+const locksFolder = process.platform !== 'win32' && process.getuid() !== 0
+await mkdir(lockedFolder)
+await writeFile(join(lockedFolder, 'video.mp4.part'), partial)
+if (locksFolder) await chmod(lockedFolder, 0o500)
 const pausedRecord = (id, temporaryFolder) => ({
   id,
   videoId: `${id}`.repeat(11),
@@ -69,6 +75,7 @@ await writeFile(join(userData, 'downloads.json'), JSON.stringify([
   pausedRecord(3, elsewhereFolder),
   pausedRecord(4, `${join(userData, 'link')}/../.opentubex-download-linked`),
   pausedRecord(5, earlierFolder),
+  pausedRecord(6, lockedFolder),
   queuedRecord,
 ]))
 const event = { senderFrame: { url: 'app://bundle/index.html' }, sender: { isFocused: () => true } }
@@ -151,6 +158,7 @@ test('cancelling a paused download deletes only its own partial files', async ()
   downloads.handleYtDlpCancelDownload(event, 3)
   downloads.handleYtDlpCancelDownload(event, 4)
   downloads.handleYtDlpCancelDownload(event, 5)
+  downloads.handleYtDlpCancelDownload(event, 6)
   for (const deadline = Date.now() + 5000; (existsSync(cancelledFolder) || existsSync(earlierFolder)) && Date.now() < deadline;) {
     await new Promise(resolve => setTimeout(resolve, 10))
   }
@@ -164,7 +172,10 @@ test('downloads continue without their partial files when a factory reset cannot
   const spawnedBefore = spawned.length
   // They start over
   freeSpace = 5000
-  assert.deepEqual(await downloads.discardUnfinishedYtDlpDownloads(), [])
+  // Also reports what an earlier cancellation could not delete
+  const undeletedFolders = await downloads.discardUnfinishedYtDlpDownloads()
+  await chmod(lockedFolder, 0o700).catch(() => {})
+  assert.deepEqual(undeletedFolders, locksFolder ? [lockedFolder] : [])
   assert.equal(existsSync(keptFolder), false)
   assert.equal(existsSync(elsewhereFolder), true)
 

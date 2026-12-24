@@ -324,7 +324,10 @@ async function deleteTemporaryDownloadFolder(folder) {
   }
 }
 
-/** @type {Set<Promise<string | null>>} */
+/**
+ * Running and failed deletions, which a factory reset waits for and reports
+ * @type {Set<Promise<string | null>>}
+ */
 const temporaryDownloadFolderDeletions = new Set()
 
 /**
@@ -337,7 +340,9 @@ function discardTemporaryDownloadFolder(record) {
   if (folder === undefined) return
   const deletion = deleteTemporaryDownloadFolder(folder)
   temporaryDownloadFolderDeletions.add(deletion)
-  deletion.finally(() => temporaryDownloadFolderDeletions.delete(deletion))
+  deletion.then(undeletedFolder => {
+    if (undeletedFolder === null) temporaryDownloadFolderDeletions.delete(deletion)
+  })
 }
 
 /**
@@ -813,7 +818,7 @@ export async function discardUnfinishedYtDlpDownloads() {
     .catch(error => console.warn('Could not save download history', error))
   const undeletedFolders = await Promise.all([
     ...[...downloadRecords.values()].flatMap(({ temporaryFolder }) => temporaryFolder === undefined ? [] : deleteTemporaryDownloadFolder(temporaryFolder)),
-    // Live recordings that ended meanwhile
+    // Downloads that ended, whose records no longer name their folder
     ...temporaryDownloadFolderDeletions
   ])
   return undeletedFolders.filter(folder => folder !== null)
