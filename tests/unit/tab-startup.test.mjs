@@ -813,6 +813,7 @@ test('applied sessions open the pages of the mobile apps, keep other windows, an
     updatedAt: 6,
     activeTabId: 'other',
     groups: [],
+    isUnopened: true,
     tabs: [{ id: 'other', url: 'app://bundle/index.html#/notes', title: 'Video' }],
   })
 
@@ -842,7 +843,7 @@ async function createSyncingWindows(t, windows) {
     managers,
     open,
     apply: (sessions, readTabIds) => handlers.get(IpcChannels.TABS_APPLY_SYNC_SESSIONS)(sender, Object.entries(sessions)
-      .map(([sessionId, ids]) => ({ sessionId, activeTabId: ids[0], tabs: ids.map(tab) })), readTabIds),
+      .map(([sessionId, ids]) => ({ sessionId, updatedAt: 5, activeTabId: ids[0], tabs: ids.map(tab) })), readTabIds),
     openTabs: () => Array.from(TabManager.getAll()).filter(manager => managers.includes(manager))
       .map(manager => [manager.sessionId, [...manager.tabs.keys()]]),
   }
@@ -872,33 +873,59 @@ test('tabs that another device moved to a synced window leave their previous one
 })
 
 test('tabs opened since a sync read the open ones stay open, active and saved', async t => {
-  t.mock.timers.enable({ apis: ['setTimeout'] })
-  const { apply, managers, open, openTabs } = await createSyncingWindows(t, { first: ['a', 'closed'], second: ['b'] })
-  const readTabIds = ['a', 'closed', 'b']
+  const { apply, managers, open, openTabs } = await createSyncingWindows(t, { first: ['a', 'closed'], second: ['b'], third: ['c'] })
+  const readTabIds = ['a', 'closed', 'b', 'c']
   open(managers[1], 'during download')
-  const applying = apply({ first: ['a'], new: ['b'] }, readTabIds)
+  const applying = apply({ first: ['a'], new: ['b'], third: ['c'] }, readTabIds)
   open(managers[0], 'during apply')
   assert.equal(await applying, true)
-  assert.deepEqual(openTabs(), [['first', ['a', 'during apply']], ['new', ['b', 'during download']]])
-  assert.deepEqual(managers.map(manager => manager.activeTabId), ['during apply', 'during download'])
-
-  const save = t.mock.method(tabSession, 'save')
-  t.mock.timers.tick(250)
-  assert.deepEqual(save.mock.calls.map(({ arguments: [id, { tabs }] }) => [id, tabs.map(tab => tab.id)]), openTabs())
+  assert.deepEqual(openTabs(), [['first', ['a', 'during apply']], ['new', ['b', 'during download']], ['third', ['c']]])
+  assert.deepEqual(managers.map(manager => manager.activeTabId), ['during apply', 'during download', 'c'])
+  assert.deepEqual(tabSession.all.map(({ sessionId, tabs }) => [sessionId, tabs.map(tab => tab.id)]), openTabs())
+  // They are newer than the synced sessions, so an older change of another device doesn't close them
+  assert.deepEqual(managers.map(manager => manager.getSyncSession().updatedAt === 5), [false, false, true])
 })
 
-test('a tab that the user is moving, or whose new window could not be saved, stays when a sync moves it', async t => {
-  const { apply, managers, openTabs } = await createSyncingWindows(t, { first: ['a'], second: ['b', 'c', 'kept'] })
-  const [first, second] = managers
+for (const [name, synced, expected] of [
+  ['there too', { first: ['a'], second: ['b', 'c'], third: ['d', 'moving'] }, [['first', ['a']], ['second', ['b', 'c']], ['third', ['d', 'moving']]]],
+  ['there too, and its window became a new one', { third: ['d', 'moving'], new: ['b', 'c'] }, [['first', ['a']], ['new', ['b', 'c']], ['third', ['d', 'moving']]]],
+  ['elsewhere', { first: ['a', 'moving'] }, [['first', ['a', 'moving']], ['second', ['b', 'c']], ['third', ['d']]]],
+]) {
+  for (const mounts of [true, false]) {
+    test(`a tab whose move ${mounts ? 'finishes' : 'fails'} during a sync that moved it ${name} is in one window`, async t => {
+      const { apply, managers: [, second, third], openTabs } = await createSyncingWindows(t, {
+        first: ['a'], second: ['b', 'c', 'moving'], third: ['d']
+      })
+      const moving = TabManager.moveTabToWindow('moving', 3, second)
+      const applying = apply(synced)
+      await new Promise(resolve => setImmediate(resolve))
+      const { mountRevision } = third.tabs.get('moving')
+      if (mounts) third.markTabMounted('moving', mountRevision)
+      else third.markTabMountFailed('moving', mountRevision)
+      await moving
+      assert.equal(await applying, true)
+      assert.deepEqual(openTabs(), expected)
+    })
+  }
+}
+
+test('a tab that the user moves during a sync moves after it', async t => {
+  const { apply, managers: [first, second], openTabs } = await createSyncingWindows(t, { first: ['a'], second: ['b', 'c'] })
+  const applying = apply({ first: ['a'], second: ['b', 'c'] })
   const moving = TabManager.moveTabToWindow('b', 1, second)
-  assert.equal(await apply({ first: ['a', 'b'] }), true)
+  assert.equal(first.tabs.has('b'), false)
+  await applying
+  await new Promise(resolve => setImmediate(resolve))
   first.markTabMounted('b', first.tabs.get('b').mountRevision)
   assert.equal(await moving, true)
-  assert.deepEqual(openTabs(), [['first', ['a', 'b']], ['second', ['c', 'kept']]])
+  assert.deepEqual(openTabs(), [['first', ['a', 'b']], ['second', ['c']]])
+})
 
+test('a tab whose new window could not be saved stays where it was', async t => {
+  const { apply, openTabs } = await createSyncingWindows(t, { first: ['a'], second: ['b', 'kept'] })
   t.mock.method(tabSession, 'replaceAll', () => Promise.reject(new Error('Disk full')))
-  assert.equal(await apply({ first: ['a', 'b'], new: ['c'] }), false)
-  assert.deepEqual(openTabs(), [['first', ['a', 'b']], ['second', ['c', 'kept']]])
+  assert.equal(await apply({ first: ['a'], new: ['b'] }), false)
+  assert.deepEqual(openTabs(), [['first', ['a']], ['second', ['b', 'kept']]])
 })
 
 for (const initialization of ['creation', 'restore', 'sync replacement']) {

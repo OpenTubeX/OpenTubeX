@@ -383,6 +383,29 @@ test('a tab that a desktop moved stays in one window when a phone changes the wi
   assert.deepEqual(merge([other]), [['win-2', ['d /stats']], shown])
 })
 
+test('saved windows that are not open belong to the shared set, but not to the tabs of their device', () => {
+  const { desktop: [opened, unopened], shared } = createSharedDevices()
+  const merge = remoteValue => mergeSyncSessions({
+    localSessions: [opened],
+    unopenedSessions: [unopened],
+    remoteValue,
+    previousValue: shared,
+    deviceId: 'desktop',
+    platform: 'desktop',
+    preferredMode: 'shared',
+  })
+  const { document, sessionsToApply } = merge(shared)
+  assert.deepEqual(document.shared, shared.shared)
+  assert.deepEqual(sessionsToApply, shared.shared)
+  assert.deepEqual(document.devices.desktop.sessions, [opened])
+
+  // Another device turned shared tabs off meanwhile
+  const separate = merge({ ...shared, mode: 'separate' })
+  assert.equal(separate.mode, 'separate')
+  assert.deepEqual(separate.document.devices.desktop.sessions, [opened])
+  assert.deepEqual(separate.sessionsToApply, [opened])
+})
+
 test('a phone keeps the other windows of a set from a desktop without tab groups', () => {
   const { desktop, phone, phoneTab, shared, sync } = createSharedDevices()
   const ungrouped = { ...shared, shared: desktop.map(({ groups, ...item }) => item) }

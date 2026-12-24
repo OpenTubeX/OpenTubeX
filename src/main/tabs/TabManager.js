@@ -73,8 +73,14 @@ const SESSION_SAVE_DELAY_MS = 250
 const RAPID_TAB_CREATION_BATCH_DELAY_MS = 40
 const RAPID_TAB_CREATION_BATCH_MAX_DELAY_MS = 100
 const transferringTabIds = new Set()
-/** Sync replacements in progress, which a change of the tabs setting waits for */
-let syncApplyCount = 0
+/** @type {Set<Promise<unknown>>} the running moves of tabs between windows */
+const tabTransfers = new Set()
+/**
+ * The running replacements of windows' tabs with synced ones, which moves of
+ * tabs and a change of the tabs setting wait for.
+ * @type {Set<Promise<unknown>>}
+ */
+const syncApplies = new Set()
 const TAB_LOADING_SOURCE_MOUNT = 'mount'
 const TAB_LOADING_SOURCE_RENDERER = 'renderer'
 
@@ -121,6 +127,21 @@ const TAB_LOADING_SOURCE_RENDERER = 'renderer'
 
 /** @typedef {import('./tabRoutes.js').NavigationHistoryEntry} NavigationHistoryEntry */
 
+/**
+ * @template T
+ * @param {Set<Promise<unknown>>} running
+ * @param {Promise<T>} promise in the set until it settles
+ * @returns {Promise<T>}
+ */
+async function trackPromise(running, promise) {
+  running.add(promise)
+  try {
+    return await promise
+  } finally {
+    running.delete(promise)
+  }
+}
+
 export class TabManager {
   // Preference entry points for the main process and the tab IPC handlers.
   static setTabCloseFocus = setTabCloseFocus
@@ -146,7 +167,7 @@ export class TabManager {
   static _applyTabsSetting() {
     // A sync replacement in progress finishes first, so it replaces every
     // window's tabs or none, and the windows hide or show them after it
-    if (syncApplyCount > 0) return
+    if (syncApplies.size > 0) return
     const enabled = areTabsEnabled()
     for (const manager of tabManagers.values()) {
       if (enabled) manager.showHiddenTabs()
@@ -162,11 +183,9 @@ export class TabManager {
    * @returns {Promise<T>}
    */
   static async runSyncApply(replace) {
-    syncApplyCount += 1
     try {
-      return await replace()
+      return await trackPromise(syncApplies, replace())
     } finally {
-      syncApplyCount -= 1
       TabManager._applyTabsSetting()
     }
   }
@@ -362,12 +381,29 @@ export class TabManager {
     return moved
   }
 
+  /** Whether a tab is in two windows, as while it moves between them. */
+  static get isMovingTabs() {
+    return tabTransfers.size > 0
+  }
+
+  /** Others may have started once this resolves. */
+  static whenTabMovesSettled() {
+    return Promise.allSettled(tabTransfers)
+  }
+
   /**
    * @param {string} tabId
    * @param {number} targetWindowId
    * @param {TabManager} [source]
+   * @returns {Promise<boolean>} whether the tab moved
    */
-  static async moveTabToWindow(tabId, targetWindowId, source = TabManager.getManagerForTabId(tabId)) {
+  static async moveTabToWindow(tabId, targetWindowId, source) {
+    // A sync may move the tab, too
+    while (syncApplies.size > 0) await Promise.allSettled(syncApplies)
+    return trackPromise(tabTransfers, TabManager._moveTabToWindow(tabId, targetWindowId, source ?? TabManager.getManagerForTabId(tabId)))
+  }
+
+  static async _moveTabToWindow(tabId, targetWindowId, source) {
     if (transferringTabIds.has(tabId) || !areTabsEnabled()) {
       return false
     }
@@ -3036,6 +3072,7 @@ export class TabManager {
     this.claimSyncSession(sessionData.sessionId)
     // The synced tabs may replace this window's from here on, so it keeps the synced session
     this._sessionIdBeforeSyncClaim = null
+    let keepsOpenedTabs = false
     try {
       const restoreNavigationHistory = await getStoredRememberTabNavigationHistory()
       this._restoreTabGroups(sessionData.groups)
@@ -3126,6 +3163,7 @@ export class TabManager {
       const localTabs = [...removedTabs].filter(tab => (
         (tab.isIncognito || isLiveAutoplayTab(tab) || isOpenedSince(tab)) && !this._deferredCloseTabIds.has(tab.id)
       ))
+      keepsOpenedTabs = localTabs.some(tab => isOpenedSince(tab) && !tab.isIncognito && !isLiveAutoplayTab(tab))
       if (localTabs.length > 0) {
         const keptTabIds = new Set([...syncedTabs.keys(), ...localTabs.map(tab => tab.id)])
         for (const tab of localTabs) {
@@ -3192,7 +3230,8 @@ export class TabManager {
 
       return this.tabs.size > 0
     } finally {
-      this._updateSessionTimestamp(true)
+      // Tabs opened here are a newer change than the synced session
+      this._updateSessionTimestamp(!keepsOpenedTabs)
       this._sessionPersistenceDisabled = false
     }
   }
@@ -3204,8 +3243,7 @@ export class TabManager {
    */
   removeTabsMovedBySync(tabIds) {
     const moved = Array.from(this.tabs.values())
-      // A move that is still running settles its tab in both windows by itself
-      .filter(tab => tabIds.has(tab.id) && !transferringTabIds.has(tab.id))
+      .filter(tab => tabIds.has(tab.id))
       // The active tab last, so only a tab that stays takes its place
       .sort((a, b) => Number(a.id === this.activeTabId) - Number(b.id === this.activeTabId))
     if (moved.length === 0) return

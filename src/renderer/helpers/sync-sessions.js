@@ -414,6 +414,8 @@ function mergeSessions(local, remote, previous) {
 
 export function mergeSyncSessions({
   localSessions,
+  // A desktop's saved windows that aren't open, which only belong to a shared set
+  unopenedSessions = [],
   remoteValue,
   previousValue = null,
   deviceId,
@@ -506,13 +508,14 @@ export function mergeSyncSessions({
   let shared = remote.shared
   let sessionsToApply = clone(deviceSessions)
   if (mode === 'shared') {
+    const localSet = [...local, ...normalizeSessions(unopenedSessions)]
     // The set another device shared replaces this device's tabs, also newer ones
     const previousShared = previous?.mode === 'shared' ? previous.shared : null
     shared = localModeChanged && previous?.mode !== 'shared'
-      ? local
-      : mergeSharedSessions(local, restoreSharedSessions(remote.shared, previousShared ?? []), previousShared)
+      ? localSet
+      : mergeSharedSessions(localSet, restoreSharedSessions(remote.shared, previousShared ?? []), previousShared)
     // Applying a set the device already shows would only disturb its tabs
-    sessionsToApply = areSharedSessionsEqual(restoreSharedSessions(local, shared), shared) ? local : clone(shared)
+    sessionsToApply = areSharedSessionsEqual(restoreSharedSessions(localSet, shared), shared) ? localSet : clone(shared)
   }
 
   const document = {

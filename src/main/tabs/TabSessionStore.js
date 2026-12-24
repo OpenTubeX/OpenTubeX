@@ -62,6 +62,7 @@ export async function loadUnopenedSyncSessions(getOpenSessionIds) {
       updatedAt,
       activeTabId,
       groups: groups ?? [],
+      isUnopened: true,
       tabs: tabs.map(({ previewFileName, previewCapturedAt, previewFilter, avatarFileName, avatarSourceUrl, skipSilence, ...tab }) => tab)
     }))
 }

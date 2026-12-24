@@ -68,6 +68,8 @@ export async function setupTabsIPC(options = {}) {
     }))
     if (validSessions.length === 0) return false
 
+    // Moves that start from here on wait for `runSyncApply`
+    while (TabManager.isMovingTabs) await TabManager.whenTabMovesSettled()
     const liveManagers = Array.from(TabManager.getAll())
     // The user opened any other tab since the sync read them, so no device closed it
     const knownTabIds = new Set(Array.isArray(readTabIds)
@@ -113,8 +115,9 @@ export async function setupTabsIPC(options = {}) {
         // A failed replacement would otherwise keep holding the later windows' saves
         for (const liveManager of assignments.keys()) liveManager.releaseSyncSessionClaim()
       }
-      const localBounds = new Map(Array.from(assignments, ([liveManager, session]) => (
-        [session.sessionId, liveManager._getCurrentBounds()]
+      // With the tabs that the user opened meanwhile
+      const openSessions = new Map(Array.from(assignments, ([liveManager, session]) => (
+        [session.sessionId, { sessionId: session.sessionId, ...liveManager.getSessionData() }]
       )))
       // Windows that got no synced session stay open, and keep the tabs that aren't in one
       const otherManagers = Array.from(TabManager.getAll()).filter(liveManager => !assignments.has(liveManager))
@@ -122,19 +125,16 @@ export async function setupTabsIPC(options = {}) {
         const session = liveManager.getSessionData()
         return { sessionId: liveManager.sessionId, ...session, tabs: session.tabs.filter(tab => !syncedTabIds.has(tab.id)) }
       }).filter(session => session.tabs.length > 0)
-      const saved = await replaceAllTabSessions([...validSessions.map(session => ({
-        ...session,
-        ...(localBounds.get(session.sessionId) && {
-          bounds: localBounds.get(session.sessionId)
-        })
-      })), ...otherWindows])
+      const saved = await replaceAllTabSessions([
+        ...validSessions.map(session => openSessions.get(session.sessionId) ?? session),
+        ...otherWindows
+      ])
       // Without the saved sessions, only the tabs that an open window shows have moved
       const movedTabIds = saved
         ? syncedTabIds
         : new Set(Array.from(assignments.values()).flatMap(session => session.tabs.map(tab => tab.id)))
       for (const liveManager of otherManagers) liveManager.removeTabsMovedBySync(movedTabIds)
-      // Tabs opened meanwhile aren't in the synced sessions
-      for (const liveManager of assignments.keys()) liveManager._scheduleSessionSave()
+      if (!saved) for (const liveManager of assignments.keys()) liveManager._scheduleSessionSave()
       return saved
     })
   }, false)

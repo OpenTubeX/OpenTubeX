@@ -2169,8 +2169,12 @@ export async function syncSessions(client, store, previous = null, { accountClie
   // A device with only those keeps its synced tabs as they were.
   // A shared set also has the sessions that no window of this device shows yet, which would otherwise count as closed.
   const allLocal = await tabs.getSyncSessions(store.state.settings.syncServerSharedTabs)
-  const local = allLocal.filter(session => session.tabs.length > 0)
-  if (allLocal.length > 0 && local.length === 0) return null
+  const opened = allLocal.filter(session => session.isUnopened !== true)
+  const local = opened.filter(session => session.tabs.length > 0)
+  if (opened.length > 0 && local.length === 0) return null
+  const unopened = allLocal
+    .filter(session => session.isUnopened === true && session.tabs.length > 0)
+    .map(({ isUnopened, ...session }) => session)
   const remote = await client.getSessions()
   // After a conflicting upload, merge against the downloaded document, so its
   // changes do not look like local ones. Without one, keep the previous baseline.
@@ -2199,6 +2203,7 @@ export async function syncSessions(client, store, previous = null, { accountClie
   }
   const merged = mergeSyncSessions({
     localSessions: local,
+    unopenedSessions: unopened,
     remoteValue: remote,
     previousValue: previous,
     deviceId,
@@ -2209,7 +2214,8 @@ export async function syncSessions(client, store, previous = null, { accountClie
     activeRevokedLogins,
   })
 
-  if (!metadataEquals(local, merged.sessionsToApply) && merged.sessionsToApply.length > 0) {
+  const shown = merged.mode === 'shared' ? [...local, ...unopened] : local
+  if (!metadataEquals(shown, merged.sessionsToApply) && merged.sessionsToApply.length > 0) {
     const readTabIds = allLocal.flatMap(session => session.tabs.map(tab => tab.id))
     const applied = await tabs.applySyncSessions(merged.sessionsToApply, readTabIds)
     // Desktop applies none once tabs are off, which pauses sync below
