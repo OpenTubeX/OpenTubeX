@@ -2309,8 +2309,10 @@ Settings:
     Downloaded Media: Tracked downloaded media
     Storage Breakdown: Storage breakdown
     Shown Total: Shown total
+    Everything Else: Everything else
     Calculating: Calculating…
     Not Available: Exact size unavailable
+    Included In Category: Included in “{category}”
     At Least: 'At least {size}'
     Failed To Read Storage: Some storage sizes could not be read
     Downloaded Media Description: Video, audio, and subtitle files that download history still tracks.
@@ -2327,12 +2329,10 @@ Settings:
     Delete Partial Files Confirmation: Delete the partial files of failed downloads?
     Delete Partial Files Effect: Failed downloads stay on the Downloads page and start over when you retry them. Queued, paused, and running downloads keep their files.
     Replaceable Caches: "Temporary data"
-    Application Caches: Application caches
     Browser Caches: Browser caches
     Browser Caches Hint: Chromium’s HTTP, GPU, code, shader, service-worker, and dictionary caches.
+    Other Browser Caches Hint: Chromium’s GPU, code, shader, service-worker, and dictionary caches.
     Clear Android Cache Confirmation: Clear Android's browser cache?
-    Stored App Data: Stored app data
-    Included In App Data: Included in app data above
     Browser Runtime Data: Browser runtime data
     Browser Runtime Data Hint: Chromium’s session and local storage, cookies, privacy and network state, and crash files.
     Download Tools: Download tools

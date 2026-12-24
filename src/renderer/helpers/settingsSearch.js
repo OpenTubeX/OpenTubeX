@@ -657,10 +657,8 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     if (['Unfinished Downloads', 'Other App Files'].includes(group)) return isCapacitor
     if (group === 'Delete Partial Files') return isCapacitor && !isLiteBuild
     if ([
-      'Application Caches',
       'Download Tools',
       'Browser Caches',
-      'Stored App Data',
       'Browser Runtime Data',
       'Tab Image Cache',
       'Clear Tab Image Cache'

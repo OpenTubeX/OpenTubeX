@@ -1630,8 +1630,10 @@ Settings:
     Downloaded Media: ٹریک شدہ ڈاؤن لوڈ کردہ میڈیا
     Storage Breakdown: اسٹوریج کی تفصیل
     Shown Total: دکھایا گیا مجموعہ
+    Everything Else: باقی سب کچھ
     Calculating: حساب لگایا جا رہا ہے…
     Not Available: درست سائز دستیاب نہیں
+    Included In Category: "“{category}” میں شامل"
     At Least: کم از کم {size}
     Failed To Read Storage: کچھ اسٹوریج سائز پڑھے نہیں جا سکے
     Downloaded Media Description: ویڈیو، آڈیو اور سب ٹائٹل فائلیں جنہیں ڈاؤن لوڈ ہسٹری اب بھی ٹریک کرتی ہے۔
@@ -1648,12 +1650,10 @@ Settings:
     Delete Partial Files Confirmation: ناکام ڈاؤن لوڈز کی جزوی فائلیں حذف کریں؟
     Delete Partial Files Effect: ناکام ڈاؤن لوڈز ڈاؤن لوڈز کے صفحے پر رہتے ہیں اور دوبارہ کوشش پر شروع سے شروع ہوتے ہیں۔ قطار میں موجود، موقوف اور جاری ڈاؤن لوڈز اپنی فائلیں رکھتے ہیں۔
     Replaceable Caches: "عارضی ڈیٹا"
-    Application Caches: ایپلیکیشن کیشز
     Browser Caches: براؤزر کیشز
     Browser Caches Hint: Chromium کے HTTP، GPU، کوڈ، شیڈر، سروس ورکر اور لغت کے کیشز۔
+    Other Browser Caches Hint: Chromium کے GPU، کوڈ، شیڈر، سروس ورکر اور لغت کے کیشز۔
     Clear Android Cache Confirmation: Android کا براؤزر کیش صاف کریں؟
-    Stored App Data: محفوظ شدہ ایپ ڈیٹا
-    Included In App Data: اوپر ایپ ڈیٹا میں شامل
     Browser Runtime Data: براؤزر رن ٹائم ڈیٹا
     Browser Runtime Data Hint: Chromium کا سیشن اور لوکل اسٹوریج، کوکیز، رازداری اور نیٹ ورک کی حالت، اور کریش فائلیں۔
     Download Tools: ڈاؤن لوڈ ٹولز

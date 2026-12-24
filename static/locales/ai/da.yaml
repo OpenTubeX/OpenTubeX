@@ -1542,8 +1542,10 @@ Settings:
     Downloaded Media: Registrerede downloadede medier
     Storage Breakdown: Lagerfordeling
     Shown Total: Vist i alt
+    Everything Else: Alt andet
     Calculating: Beregner…
     Not Available: Den nøjagtige størrelse er ikke tilgængelig
+    Included In Category: Inkluderet i “{category}”
     At Least: Mindst {size}
     Failed To Read Storage: Nogle lagerstørrelser kunne ikke aflæses
     Downloaded Media Description: Video-, lyd- og undertekstfiler, som downloadhistorikken stadig registrerer.
@@ -1560,12 +1562,10 @@ Settings:
     Delete Partial Files Confirmation: Slet de delvise filer fra mislykkede downloads?
     Delete Partial Files Effect: Mislykkede downloads bliver på siden Downloads og starter forfra, når de prøves igen. Downloads i kø, på pause og i gang beholder deres filer.
     Replaceable Caches: "Midlertidige data"
-    Application Caches: Appcacher
     Browser Caches: Browsercacher
     Browser Caches Hint: Chromiums cacher til HTTP, GPU, kode, shaders, service workers og ordbøger.
+    Other Browser Caches Hint: Chromiums cacher til GPU, kode, shaders, service workers og ordbøger.
     Clear Android Cache Confirmation: Ryd Androids browsercache?
-    Stored App Data: Gemte appdata
-    Included In App Data: Inkluderet i appdataene ovenfor
     Browser Runtime Data: Browserens kørselsdata
     Browser Runtime Data Hint: Chromiums sessionslager og lokale lager, cookies, privatlivs- og netværkstilstand samt nedbrudsfiler.
     Download Tools: Downloadværktøjer

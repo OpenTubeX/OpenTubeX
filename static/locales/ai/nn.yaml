@@ -1631,8 +1631,10 @@ Settings:
     Downloaded Media: Nedlasta medium som blir spora
     Storage Breakdown: Fordeling av lagringsplass
     Shown Total: Vist totalt
+    Everything Else: Alt anna
     Calculating: Reknar ut…
     Not Available: Nøyaktig storleik er ikkje tilgjengeleg
+    Included In Category: Inkludert i «{category}»
     At Least: Minst {size}
     Failed To Read Storage: Nokre lagringsstorleikar kunne ikkje lesast
     Downloaded Media Description: Video-, lyd- og undertekstfiler som nedlastingshistorikken framleis sporar.
@@ -1649,12 +1651,10 @@ Settings:
     Delete Partial Files Confirmation: Slette delfilene til mislykka nedlastingar?
     Delete Partial Files Effect: Mislykka nedlastingar blir verande på sida Nedlastingar og startar på nytt når dei blir prøvde igjen. Nedlastingar i kø, på pause og i gang behaldar filene sine.
     Replaceable Caches: "Mellombelse data"
-    Application Caches: Appmellomlager
     Browser Caches: Nettlesarmellomlager
     Browser Caches Hint: HTTP-, GPU-, kode-, shader-, service-worker- og ordbokmellomlagera til Chromium.
+    Other Browser Caches Hint: GPU-, kode-, shader-, service-worker- og ordbokmellomlagera til Chromium.
     Clear Android Cache Confirmation: Tømme nettlesarmellomlageret til Android?
-    Stored App Data: Lagra appdata
-    Included In App Data: Inkludert i appdataa ovanfor
     Browser Runtime Data: Køyretidsdata for nettlesaren
     Browser Runtime Data Hint: Økt- og lokallagring, informasjonskapslar, personvern- og nettverkstilstand og krasjfiler frå Chromium.
     Download Tools: Nedlastingsverktøy

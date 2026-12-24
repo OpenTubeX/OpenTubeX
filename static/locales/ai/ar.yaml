@@ -1475,8 +1475,10 @@ Settings:
     Downloaded Media: تتبع الوسائط التي تم تنزيلها
     Storage Breakdown: تفاصيل استخدام التخزين
     Shown Total: الإجمالي المعروض
+    Everything Else: كل ما تبقى
     Calculating: جارٍ الحساب…
     Not Available: الحجم الدقيق غير متوفر
+    Included In Category: مضمن في «{category}»
     At Least: على الأقل {size}
     Failed To Read Storage: لا يمكن قراءة بعض أحجام التخزين
     Downloaded Media Description: لا تزال ملفات الفيديو والصوت والترجمة التي يتم تنزيلها يتم تتبعها.
@@ -1493,12 +1495,10 @@ Settings:
     Delete Partial Files Confirmation: هل تريد حذف الملفات الجزئية للتنزيلات الفاشلة؟
     Delete Partial Files Effect: تبقى التنزيلات الفاشلة في صفحة التنزيلات وتبدأ من جديد عند إعادة محاولتها. أما التنزيلات المنتظرة والمتوقفة مؤقتًا والجارية فتحتفظ بملفاتها.
     Replaceable Caches: "بيانات مؤقتة"
-    Application Caches: ذاكرات التخزين المؤقت للتطبيق
     Browser Caches: ذاكرات التخزين المؤقت للمتصفح
     Browser Caches Hint: ذاكرات التخزين المؤقت لـ HTTP وGPU والرمز والتظليل وعامل الخدمة والقاموس في Chromium.
+    Other Browser Caches Hint: ذاكرات التخزين المؤقت لـ GPU والرمز والتظليل وعامل الخدمة والقاموس في Chromium.
     Clear Android Cache Confirmation: هل تريد مسح ذاكرة التخزين المؤقت للمتصفح في Android؟
-    Stored App Data: بيانات التطبيق المخزنة
-    Included In App Data: مضمن في بيانات التطبيق المعروضة أعلاه
     Browser Runtime Data: بيانات وقت تشغيل المتصفح
     Browser Runtime Data Hint: جلسة Chromium والتخزين المحلي وملفات تعريف الارتباط والخصوصية وحالة الشبكة وملفات الأعطال.
     Download Tools: أدوات التنزيل

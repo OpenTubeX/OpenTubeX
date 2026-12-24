@@ -1518,8 +1518,10 @@ Settings:
     Downloaded Media: Conteúdo multimédia transferido registado
     Storage Breakdown: Detalhes do armazenamento
     Shown Total: Total apresentado
+    Everything Else: Tudo o resto
     Calculating: A calcular…
     Not Available: Tamanho exato indisponível
+    Included In Category: Incluído em “{category}”
     At Least: Pelo menos {size}
     Failed To Read Storage: Não foi possível ler alguns tamanhos de armazenamento
     Downloaded Media Description: Ficheiros de vídeo, áudio e legendas ainda registados no histórico de transferências.
@@ -1536,12 +1538,10 @@ Settings:
     Delete Partial Files Confirmation: Eliminar os ficheiros parciais das transferências falhadas?
     Delete Partial Files Effect: As transferências falhadas permanecem na página «Transferências» e recomeçam do início numa nova tentativa. As transferências em fila, em pausa e em curso mantêm os seus ficheiros.
     Replaceable Caches: "Dados temporários"
-    Application Caches: Caches da aplicação
     Browser Caches: Caches do navegador
     Browser Caches Hint: Caches HTTP, de GPU, código, shaders, service workers e dicionários do Chromium.
+    Other Browser Caches Hint: Caches de GPU, código, shaders, service workers e dicionários do Chromium.
     Clear Android Cache Confirmation: Limpar a cache do navegador do Android?
-    Stored App Data: Dados guardados da aplicação
-    Included In App Data: Incluído nos dados da aplicação apresentados acima
     Browser Runtime Data: Dados de execução do navegador
     Browser Runtime Data Hint: Armazenamento local e de sessão, cookies, estado de privacidade e de rede e ficheiros de falhas do Chromium.
     Download Tools: Ferramentas de transferência

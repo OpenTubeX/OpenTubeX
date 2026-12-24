@@ -1,13 +1,27 @@
-.storageSettings {
-  --storage-chart-downloads: var(--primary-color);
-  --storage-chart-app-folder: color-mix(in srgb, var(--primary-color) 55%, var(--card-bg-color));
-  --storage-chart-app-caches: var(--accent-color);
-  --storage-chart-browser-caches: color-mix(in srgb, var(--primary-color) 48%, var(--accent-color));
-  --storage-chart-app-data: color-mix(in srgb, var(--primary-color) 42%, var(--primary-text-color));
-  --storage-chart-browser-runtime: color-mix(in srgb, var(--accent-color) 38%, var(--primary-text-color));
-  --storage-chart-profile-other: color-mix(in srgb, var(--primary-text-color) 52%, var(--card-bg-color));
-  --storage-chart-download-tools: color-mix(in srgb, var(--accent-color) 55%, var(--card-bg-color));
-  --storage-chart-language-models: color-mix(in srgb, var(--primary-color) 70%, var(--primary-text-color));
+/* Seven colors that stay apart next to any other, also with color blindness,
+   since the parts are sorted by size. Browsers without light-dark() take the
+   colors for dark themes. */
+.storageBreakdown {
+  --storage-chart-1: #3066cb;
+  --storage-chart-2: #b34a00;
+  --storage-chart-3: #027a5a;
+  --storage-chart-4: #ca9308;
+  --storage-chart-5: #d15a9f;
+  --storage-chart-6: #26b976;
+  --storage-chart-7: #938efe;
+  --storage-chart-rest: color-mix(in srgb, var(--primary-text-color) 52%, var(--card-bg-color));
+}
+
+@supports (color: light-dark(red, red)) {
+  .storageBreakdown {
+    --storage-chart-1: light-dark(#2088c5, #3066cb);
+    --storage-chart-2: light-dark(#a85400, #b34a00);
+    --storage-chart-3: light-dark(#4bb793, #027a5a);
+    --storage-chart-4: light-dark(#d89c39, #ca9308);
+    --storage-chart-5: light-dark(#c75991, #d15a9f);
+    --storage-chart-6: light-dark(#247e54, #26b976);
+    --storage-chart-7: light-dark(#7a4bba, #938efe);
+  }
 }
 
 /* Legend rows carry their own 8px inset for the highlight, so the figure
@@ -74,7 +88,9 @@
 .storageBreakdownDetails ul {
   display: grid;
   gap: 4px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr));
+
+  /* At most four columns, so that the eight items fill their rows */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(168px, 25% - 3px)), 1fr));
   list-style: none;
   margin: 0;
   padding: 0;
@@ -97,6 +113,13 @@
 
 .storageBreakdownDetails .active {
   background-color: var(--side-nav-hover-color);
+}
+
+/* As tall as a label and its value */
+.storageLegendPlaceholder {
+  block-size: 2.75rem;
+  border-radius: var(--shape-corner-small);
+  grid-column: 1 / -1;
 }
 
 .storageLegendMarker {
@@ -127,6 +150,9 @@
 .storageSettings .storageLegendLabel :deep(.tooltip) {
   flex: 0 0 auto;
   inset: auto;
+
+  /* Its button is taller than the label's lines, which would push the size down. */
+  margin-block: -2px;
   position: relative;
 }
 

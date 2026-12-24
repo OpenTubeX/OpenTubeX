@@ -1541,8 +1541,10 @@ Settings:
     Downloaded Media: Евидентирани преузети медији
     Storage Breakdown: Преглед складишта
     Shown Total: Приказано укупно
+    Everything Else: Све остало
     Calculating: Израчунавање…
     Not Available: Тачна величина није доступна
+    Included In Category: Укључено у „{category}“
     At Least: Најмање {size}
     Failed To Read Storage: Неке величине у складишту није могуће прочитати
     Downloaded Media Description: Датотеке видео-снимака, звука и титлова које историја преузимања и даље прати.
@@ -1559,12 +1561,10 @@ Settings:
     Delete Partial Files Confirmation: Желите ли да обришете делимичне датотеке неуспелих преузимања?
     Delete Partial Files Effect: Неуспела преузимања остају на страници „Преузимања“ и почињу испочетка при поновном покушају. Преузимања у реду, паузирана и она која су у току задржавају своје датотеке.
     Replaceable Caches: "Привремени подаци"
-    Application Caches: Кешеви апликације
     Browser Caches: Кешеви прегледача
     Browser Caches Hint: Chromium кешеви за HTTP, GPU, кôд, шејдере, service-worker и речник.
+    Other Browser Caches Hint: Chromium кешеви за GPU, кôд, шејдере, service-worker и речник.
     Clear Android Cache Confirmation: Обрисати кеш Android прегледача?
-    Stored App Data: Сачувани подаци апликације
-    Included In App Data: Укључено у податке апликације приказане изнад
     Browser Runtime Data: Подаци прегледача током рада
     Browser Runtime Data Hint: Chromium складиште сесије и локално складиште, колачићи, стање приватности и мреже и датотеке о падовима.
     Download Tools: Алатке за преузимање

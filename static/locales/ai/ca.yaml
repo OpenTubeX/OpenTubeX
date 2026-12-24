@@ -1815,8 +1815,10 @@ Settings:
     Downloaded Media: Fitxers multimèdia baixats amb seguiment
     Storage Breakdown: Desglossament de l'emmagatzematge
     Shown Total: Total mostrat
+    Everything Else: Tota la resta
     Calculating: S'està calculant…
     Not Available: La mida exacta no està disponible
+    Included In Category: Inclòs en «{category}»
     At Least: Com a mínim {size}
     Failed To Read Storage: No s'han pogut llegir algunes mides d'emmagatzematge
     Downloaded Media Description: Fitxers de vídeo, àudio i subtítols dels quals l'historial de baixades encara fa un seguiment.
@@ -1833,12 +1835,10 @@ Settings:
     Delete Partial Files Confirmation: Suprimir els fitxers parcials de les baixades fallides?
     Delete Partial Files Effect: Les baixades fallides continuen a la pàgina Baixades i tornen a començar quan es reintenten. Les baixades en cua, en pausa i en curs conserven els fitxers.
     Replaceable Caches: "Dades temporals"
-    Application Caches: Memòries cau de l'aplicació
     Browser Caches: Memòries cau del navegador
     Browser Caches Hint: Memòries cau HTTP, de GPU, de codi, d'ombrejadors, de treballadors de servei i de diccionaris de Chromium.
+    Other Browser Caches Hint: Memòries cau de GPU, de codi, d'ombrejadors, de treballadors de servei i de diccionaris de Chromium.
     Clear Android Cache Confirmation: Voleu esborrar la memòria cau del navegador d'Android?
-    Stored App Data: Dades desades de l'aplicació
-    Included In App Data: Inclòs en les dades de l'aplicació mostrades més amunt
     Browser Runtime Data: Dades d'execució del navegador
     Browser Runtime Data Hint: Emmagatzematge de sessió i local, galetes, estat de privadesa i xarxa i fitxers de fallada de Chromium.
     Download Tools: Eines de baixada

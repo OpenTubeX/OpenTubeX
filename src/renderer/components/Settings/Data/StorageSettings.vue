@@ -37,7 +37,19 @@
           />
         </div>
         <figcaption class="storageBreakdownDetails">
-          <ul>
+          <!-- Keeps the page from jumping once the sizes are known -->
+          <ul
+            v-if="!hasLoadedUsage"
+            aria-hidden="true"
+          >
+            <li
+              v-for="index in MAX_CHART_PARTS + 1"
+              :key="index"
+            >
+              <span class="storageLegendPlaceholder ft-shimmer" />
+            </li>
+          </ul>
+          <ul v-else>
             <li
               v-for="item in chartItems"
               :key="item.key"
@@ -59,6 +71,7 @@
                   v-if="item.hint"
                   position="top"
                   :tooltip="item.hint"
+                  allow-newlines
                 />
               </span>
               <span class="storageLegendValue">
@@ -573,9 +586,11 @@ function sizeText(key) {
 }
 
 function storedDataSizeText(...keys) {
-  // The apps measure the library databases, but not data kept in WebView storage.
+  // The apps measure the library databases, but not all data kept in WebView storage.
   return IS_CAPACITOR && hasLoadedUsage.value && keys.some(key => !Number.isFinite(usage.value[key]))
-    ? t('Settings.Storage Settings.Included In App Data')
+    ? t('Settings.Storage Settings.Included In Category', {
+        category: t('Settings.Storage Settings.Browser Runtime Data')
+      })
     : sumSizeText(...keys)
 }
 
@@ -590,168 +605,115 @@ function isUsageEmpty(...keys) {
 }
 
 const playbackCachesText = computed(() => sumSizeText('ytDlpPlayback', 'playerCache'))
-// The parts of the apps' data directory each chart category shows; the rest are other files.
-const MOBILE_APP_CACHE_KEYS = ['tabPreviews', 'channelIndex', 'feedCache']
-const MOBILE_APP_DATA_KEYS = [
-  'videoMetadata',
-  'searchHistory',
-  'commentPins',
-  'history',
-  'watchStats',
-  'recommendations',
-  'playlists',
-  'profiles',
-  'settings',
-  'tabSessions',
-  'liveReminders'
-]
-const MOBILE_CATEGORIZED_KEYS = [...MOBILE_APP_CACHE_KEYS, ...MOBILE_APP_DATA_KEYS, 'unfinishedDownloads', 'downloadTools', 'webViewData']
-const chartCategories = computed(() => IS_CAPACITOR
-  ? [
-      ...(process.env.IS_IOS
-        ? [{
-            key: 'app-folder',
-            label: t('Downloads.App Folder'),
-            ...chartUsage(['appFolder']),
-            color: 'var(--storage-chart-app-folder)'
-          }]
-        : []),
-      {
-        key: 'downloads',
-        label: t('Settings.Storage Settings.Unfinished Downloads'),
+// The parts with a segment of their own. The rest share one, so that the chart stays readable at a glance.
+const MAX_CHART_PARTS = 7
+// The parts that the desktop and the mobile apps share, named like their items below the chart. In
+// every app, the usually largest parts keep their color, and the others take those that are left.
+const commonParts = computed(() => [
+  chartPart('channel-index', t('Settings.Storage Settings.Channel Index'), ['channelIndex'], { color: 1 }),
+  chartPart('video-metadata', t('Settings.Privacy Settings.Cache Video Metadata'), ['videoMetadata'], { color: 2 }),
+  chartPart('watch-history', t('Settings.Storage Settings.Watch History'), ['history', 'watchStats'], { color: 5 }),
+  chartPart('language-models', t('Settings.Storage Settings.Language Models'), ['languageModels'], { color: 4 }),
+  chartPart('tab-images', t('Settings.Storage Settings.Tab Image Cache'), ['tabPreviews']),
+  chartPart('recommendations', t('Settings.Storage Settings.Recommendation Data'), ['recommendations']),
+  chartPart('search-history', t('Settings.Storage Settings.Search History'), ['searchHistory']),
+  chartPart('profiles', t('Settings.Storage Settings.Subscriptions And Profiles'), ['profiles']),
+  chartPart('playlists', t('Playlists'), ['playlists']),
+  chartPart('comment-pins', t('Settings.Storage Settings.Comment Pins'), ['commentPins']),
+  chartPart('settings', t('Settings.Storage Settings.Settings Data'), ['settings']),
+  chartPart('tab-sessions', t('Settings.Storage Settings.Tab Sessions'), ['tabSessions']),
+  chartPart('live-reminders', t('Settings.Storage Settings.Live Reminders'), ['liveReminders'])
+])
+const chartParts = computed(() => {
+  if (IS_CAPACITOR) {
+    // Only Chromium reports the size of the subscription cache, which is in the WebView's storage.
+    const hasSubscriptionCacheSize = Number.isFinite(usage.value.subscriptionCache)
+    const parts = [
+      ...commonParts.value,
+      ...(process.env.IS_IOS ? [chartPart('app-folder', t('Downloads.App Folder'), ['appFolder'], { color: 6 })] : []),
+      chartPart('downloads', t('Settings.Storage Settings.Unfinished Downloads'), ['unfinishedDownloads'], {
         hint: t('Settings.Storage Settings.Unfinished Downloads Description'),
-        ...chartUsage(['unfinishedDownloads']),
-        color: 'var(--storage-chart-downloads)'
-      },
-      {
-        key: 'browser-caches',
-        label: t('Settings.Storage Settings.Browser Caches'),
+        ...(!process.env.IS_IOS && { color: 6 })
+      }),
+      chartPart('browser-caches', t('Settings.Storage Settings.Browser Caches'), ['androidCache'], {
         hint: t('Settings.Storage Settings.Browser Caches Hint'),
-        ...chartUsage(['androidCache']),
-        color: 'var(--storage-chart-browser-caches)'
-      },
-      {
-        key: 'app-caches',
-        label: t('Settings.Storage Settings.Application Caches'),
-        ...chartUsage(MOBILE_APP_CACHE_KEYS),
-        color: 'var(--storage-chart-app-caches)'
-      },
-      {
-        key: 'app-data',
-        label: t('Settings.Storage Settings.Stored App Data'),
-        ...chartUsage(MOBILE_APP_DATA_KEYS),
-        color: 'var(--storage-chart-app-data)'
-      },
-      languageModelsCategory(),
-      {
-        key: 'download-tools',
-        label: t('Settings.Storage Settings.Download Tools'),
-        hint: t('Settings.Storage Settings.Download Tools Hint'),
-        ...chartUsage(['downloadTools']),
-        color: 'var(--storage-chart-download-tools)'
-      },
-      {
-        key: 'browser-runtime',
-        label: t('Settings.Storage Settings.Browser Runtime Data'),
-        hint: t('Settings.Storage Settings.WebView Data Hint'),
-        ...withoutLanguageModels('webViewData'),
-        color: 'var(--storage-chart-browser-runtime)'
-      },
-      {
-        key: 'other-profile-files',
-        label: t('Settings.Storage Settings.Other App Files'),
-        hint: t('Settings.Storage Settings.Other App Files Hint'),
-        ...otherMobileAppData(),
-        color: 'var(--storage-chart-profile-other)'
-      }
+        color: 3
+      }),
+      ...(hasSubscriptionCacheSize ? [subscriptionCachePart()] : []),
+      chartPart('download-tools', t('Settings.Storage Settings.Download Tools'), ['downloadTools'], {
+        hint: t('Settings.Storage Settings.Download Tools Hint')
+      }),
+      hasSubscriptionCacheSize
+        ? browserRuntimePart(['webViewData'], ['languageModels', 'indexedDb'], t('Settings.Storage Settings.Browser Runtime Data Hint'))
+        : browserRuntimePart(['webViewData', 'feedCache'], ['languageModels'], t('Settings.Storage Settings.WebView Data Hint'))
     ]
-  : [
-      {
-        key: 'downloads',
-        label: t('Settings.Storage Settings.Downloaded Media'),
-        bytes: downloadedMediaBytes.value,
-        exact: true,
-        color: 'var(--storage-chart-downloads)'
-      },
-      {
-        key: 'app-caches',
-        label: t('Settings.Storage Settings.Application Caches'),
-        ...chartUsage(['subscriptionCache', 'channelIndex', 'tabPreviews', 'ytDlpPlayback', 'playerCache']),
-        color: 'var(--storage-chart-app-caches)'
-      },
-      {
-        key: 'browser-caches',
-        label: t('Settings.Storage Settings.Browser Caches'),
-        hint: t('Settings.Storage Settings.Browser Caches Hint'),
-        ...chartUsage(['httpCache', 'browserCacheData']),
-        color: 'var(--storage-chart-browser-caches)'
-      },
-      {
-        key: 'app-data',
-        label: t('Settings.Storage Settings.Stored App Data'),
-        ...chartUsage([
-          'downloadRecords',
-          'videoMetadata',
-          'searchHistory',
-          'commentPins',
-          'history',
-          'watchStats',
-          'recommendations',
-          'playlists',
-          'profiles',
-          'settings',
-          'tabSessions',
-          'liveReminders'
-        ]),
-        color: 'var(--storage-chart-app-data)'
-      },
-      languageModelsCategory(),
-      {
-        key: 'download-tools',
-        label: t('Settings.Storage Settings.Download Tools'),
-        hint: t('Settings.Storage Settings.Managed Download Tools Hint'),
-        ...chartUsage(['downloadTools']),
-        color: 'var(--storage-chart-download-tools)'
-      },
-      {
-        key: 'browser-runtime',
-        label: t('Settings.Storage Settings.Browser Runtime Data'),
-        hint: t('Settings.Storage Settings.Browser Runtime Data Hint'),
-        ...withoutLanguageModels('browserRuntimeData'),
-        color: 'var(--storage-chart-browser-runtime)'
-      },
-      {
-        key: 'other-profile-files',
-        label: t('Settings.Storage Settings.Other Profile Files'),
-        hint: t('Settings.Storage Settings.Other Profile Files Hint'),
-        ...chartUsage(['otherProfileData']),
-        color: 'var(--storage-chart-profile-other)'
-      }
-    ])
-const chartTotalBytes = computed(() => chartCategories.value.reduce((total, item) => (
-  total + item.bytes
-), 0))
-const chartItems = computed(() => chartCategories.value.map(item => {
-  const size = !hasLoadedUsage.value
-    ? t('Settings.Storage Settings.Calculating')
-    : item.exact
-      ? formatBytes(item.bytes)
-      : item.bytes > 0
-        ? t('Settings.Storage Settings.At Least', { size: formatBytes(item.bytes) })
-        : t('Settings.Storage Settings.Not Available')
-  const percentage = item.bytes > 0 && chartTotalBytes.value > 0
-    ? formatChartPercentage(item.bytes, chartTotalBytes.value)
-    : ''
-  return {
-    ...item,
-    size,
-    percentage,
-    ariaLabel: [item.label, size, percentage].filter(Boolean).join(', ')
+    return [...parts, otherAppFilesPart(parts)]
   }
-}).filter(item => !hasLoadedUsage.value || item.bytes > 0 || !item.exact))
+  return [
+    ...commonParts.value,
+    {
+      key: 'downloads',
+      label: t('Settings.Storage Settings.Downloaded Media'),
+      bytes: downloadedMediaBytes.value,
+      exact: true,
+      color: 6
+    },
+    chartPart('download-records', t('Settings.Storage Settings.Download History Records'), ['downloadRecords']),
+    subscriptionCachePart(),
+    chartPart('http-cache', t('Settings.Storage Settings.HTTP Cache'), ['httpCache'], { color: 3 }),
+    chartPart('browser-caches', t('Settings.Storage Settings.Browser Caches'), ['browserCacheData'], {
+      hint: t('Settings.Storage Settings.Other Browser Caches Hint')
+    }),
+    chartPart('playback-caches', t('Settings.Storage Settings.Playback Caches'), ['ytDlpPlayback', 'playerCache']),
+    chartPart('download-tools', t('Settings.Storage Settings.Download Tools'), ['downloadTools'], {
+      hint: t('Settings.Storage Settings.Managed Download Tools Hint')
+    }),
+    browserRuntimePart(['browserRuntimeData'], ['languageModels'], t('Settings.Storage Settings.Browser Runtime Data Hint')),
+    chartPart('other-profile-files', t('Settings.Storage Settings.Other Profile Files'), ['otherProfileData'], {
+      hint: t('Settings.Storage Settings.Other Profile Files Hint')
+    })
+  ]
+})
+const chartTotalBytes = computed(() => sumBytes(chartParts.value))
+/** The largest parts by size, then one item for all others, whose hint lists them */
+const chartItems = computed(() => {
+  if (!hasLoadedUsage.value) return []
+  const parts = chartParts.value
+    .filter(part => part.bytes > 0 || !part.exact)
+    .sort((a, b) => b.bytes - a.bytes)
+  // Parts of unknown size have nothing to draw.
+  const shownCount = Math.min(MAX_CHART_PARTS, parts.filter(part => part.bytes > 0).length)
+  const rest = parts.slice(shownCount)
+  const lastItems = rest.length > 1
+    ? [{
+        key: 'everything-else',
+        label: t('Settings.Storage Settings.Everything Else'),
+        hint: rest.map(part => `${part.label}: ${partSizeText(part)}`).join('\n'),
+        bytes: sumBytes(rest),
+        exact: rest.every(part => part.exact)
+      }]
+    : rest
+  const shown = parts.slice(0, shownCount)
+  const freeColors = Array.from({ length: MAX_CHART_PARTS }, (_, index) => index + 1)
+    .filter(color => shown.every(part => part.color !== color))
+  return [
+    ...shown.map(part => ({ ...part, color: part.color ?? freeColors.shift() })),
+    ...lastItems.map(item => ({ ...item, color: 'rest' }))
+  ].map(part => {
+    const size = partSizeText(part)
+    const percentage = part.bytes > 0 ? formatChartPercentage(part.bytes, chartTotalBytes.value) : ''
+    return {
+      ...part,
+      color: `var(--storage-chart-${part.color})`,
+      size,
+      percentage,
+      ariaLabel: [part.label, size, percentage].filter(Boolean).join(', ')
+    }
+  })
+})
 const chartSegments = computed(() => chartItems.value.filter(item => item.bytes > 0))
 const activeChartKey = computed(() => hoveredChartKey.value ?? focusedChartKey.value)
-const chartTotalIsExact = computed(() => chartCategories.value.every(item => item.exact))
+const chartTotalIsExact = computed(() => chartParts.value.every(part => part.exact))
 const chartTotalText = computed(() => hasLoadedUsage.value
   ? chartTotalIsExact.value
     ? formatBytes(chartTotalBytes.value)
@@ -767,6 +729,10 @@ const chartAriaLabel = computed(() => {
   return `${t('Settings.Storage Settings.Storage Breakdown')}. ${values.join('; ')}`
 })
 
+function sumBytes(parts) {
+  return parts.reduce((total, part) => total + part.bytes, 0)
+}
+
 function chartUsage(keys) {
   return {
     bytes: keys.reduce((total, key) => (
@@ -776,39 +742,61 @@ function chartUsage(keys) {
   }
 }
 
-function languageModelsCategory() {
-  return {
-    key: 'language-models',
-    label: t('Settings.Storage Settings.Language Models'),
-    ...chartUsage(['languageModels']),
-    color: 'var(--storage-chart-language-models)'
-  }
+/**
+ * @param {string} key
+ * @param {string} label
+ * @param {string[]} usageKeys
+ * @param {{ hint?: string, color?: number }} [options]
+ */
+function chartPart(key, label, usageKeys, options) {
+  return { key, label, ...chartUsage(usageKeys), ...options }
+}
+
+function subscriptionCachePart() {
+  return chartPart('subscription-cache', t('Settings.Storage Settings.Subscription Feed Cache'), ['subscriptionCache'], { color: 7 })
 }
 
 /**
- * The browser storage without the language models, which it holds in the
- * origin private file system.
- * @param {string} key
+ * The browser storage without what it holds of other parts, such as the
+ * language models in the origin private file system.
+ * @param {string[]} usageKeys
+ * @param {string[]} otherPartsKeys
+ * @param {string} hint
  */
-function withoutLanguageModels(key) {
-  const { bytes, exact } = chartUsage([key])
-  const models = chartUsage(['languageModels'])
+function browserRuntimePart(usageKeys, otherPartsKeys, hint) {
+  const part = chartPart('browser-runtime', t('Settings.Storage Settings.Browser Runtime Data'), usageKeys, { hint })
   // Unlisted models stay in the browser storage, whose size is still exact then.
-  return { bytes: Math.max(0, bytes - models.bytes), exact }
+  return { ...part, bytes: Math.max(0, part.bytes - chartUsage(otherPartsKeys).bytes) }
 }
 
-/** The app data no other category shows */
-function otherMobileAppData() {
-  const total = usage.value.androidAppData
-  if (!Number.isFinite(total)) return { bytes: 0, exact: false }
-  const categorized = chartUsage(MOBILE_CATEGORIZED_KEYS)
-  // Unmeasured categories would make the rest an upper bound, not a size.
-  if (!categorized.exact) return { bytes: 0, exact: false }
-  return { bytes: Math.max(0, total - categorized.bytes), exact: true }
+/**
+ * The app data that no other part shows
+ * @param {{ key: string, bytes: number, exact: boolean }[]} parts
+ */
+function otherAppFilesPart(parts) {
+  // The cache and the app's folder in Files are not part of the app data.
+  const appData = parts.filter(part => !['app-folder', 'browser-caches'].includes(part.key))
+  const total = chartUsage(['androidAppData'])
+  // Unmeasured parts would make the rest an upper bound, not a size. Unlisted
+  // models count as browser storage.
+  const exact = total.exact && appData.every(part => part.exact || part.key === 'language-models')
+  return {
+    key: 'other-app-files',
+    label: t('Settings.Storage Settings.Other App Files'),
+    hint: t('Settings.Storage Settings.Other App Files Hint'),
+    bytes: exact ? Math.max(0, total.bytes - sumBytes(appData)) : 0,
+    exact
+  }
+}
+
+function partSizeText(part) {
+  if (part.exact) return formatBytes(part.bytes)
+  return part.bytes > 0
+    ? t('Settings.Storage Settings.At Least', { size: formatBytes(part.bytes) })
+    : t('Settings.Storage Settings.Not Available')
 }
 
 function formatChartPercentage(bytes, total) {
-  if (bytes === 0) return '0%'
   const format = new Intl.NumberFormat(locale.value, {
     style: 'percent',
     maximumFractionDigits: 1

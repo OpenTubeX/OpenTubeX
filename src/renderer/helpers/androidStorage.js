@@ -159,7 +159,7 @@ const LIBRARY_FILE = /^library-(?:profile-[0-9a-f]+-)?([a-z-]+)\.sqlite(?:-wal|-
 // The storage usage keys of the library databases, as on desktop (src/main/storage.js)
 const LIBRARY_CATEGORIES = {
   'video-metadata-cache': 'videoMetadata',
-  // Only the items of RSS feeds and channels on other platforms: the subscription cache is in WebView storage.
+  // Only the items of RSS feeds and channels on other platforms: the subscription cache is in IndexedDB.
   'feed-cache': 'feedCache',
   'channel-index': 'channelIndex',
   'search-history': 'searchHistory',
@@ -194,8 +194,27 @@ export function libraryStorageUsage(files) {
   return usage
 }
 
+/**
+ * The size of IndexedDB, where the apps only keep the subscription cache. Null
+ * where the browser does not report it, which only Chromium does.
+ */
+async function indexedDbUsage() {
+  try {
+    const { usageDetails } = await navigator.storage.estimate()
+    // It leaves out storage that is empty.
+    return usageDetails ? storageBytes(usageDetails.indexedDB ?? 0) : null
+  } catch (error) {
+    console.warn('Could not measure IndexedDB', error)
+    return null
+  }
+}
+
 export async function getAndroidStorageUsage() {
-  const result = await (AndroidStorage?.getUsage() ?? Promise.resolve({}))
+  const [result, indexedDb] = await Promise.all([
+    AndroidStorage?.getUsage() ?? {},
+    indexedDbUsage()
+  ])
+  const libraryUsage = libraryStorageUsage(result.libraryFiles)
   return {
     androidAppData: storageBytes(result.appDataBytes),
     androidCache: storageBytes(result.cacheBytes),
@@ -204,7 +223,11 @@ export async function getAndroidStorageUsage() {
     unfinishedDownloads: storageBytes(result.unfinishedDownloadBytes),
     downloadTools: storageBytes(result.downloadToolsBytes),
     webViewData: storageBytes(result.webViewDataBytes),
-    ...libraryStorageUsage(result.libraryFiles),
+    indexedDb,
+    ...libraryUsage,
+    subscriptionCache: indexedDb !== null && libraryUsage.feedCache !== null
+      ? indexedDb + libraryUsage.feedCache
+      : null,
   }
 }
 

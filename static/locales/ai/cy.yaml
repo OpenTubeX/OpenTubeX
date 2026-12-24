@@ -1521,8 +1521,10 @@ Settings:
     Downloaded Media: Cyfryngau wedi'u lawrlwytho sy'n cael eu holrhain
     Storage Breakdown: Dadansoddiad o'r storfa
     Shown Total: Cyfanswm a ddangosir
+    Everything Else: Popeth arall
     Calculating: Wrthi'n cyfrifo…
     Not Available: Nid yw'r union faint ar gael
+    Included In Category: Wedi'i gynnwys yn “{category}”
     At Least: O leiaf {size}
     Failed To Read Storage: Nid oedd modd darllen rhai meintiau storio
     Downloaded Media Description: Ffeiliau fideo, sain ac isdeitlau y mae'r hanes lawrlwytho yn dal i'w holrhain.
@@ -1539,12 +1541,10 @@ Settings:
     Delete Partial Files Confirmation: Dileu ffeiliau rhannol lawrlwythiadau a fethodd?
     Delete Partial Files Effect: Mae lawrlwythiadau a fethodd yn aros ar y dudalen Lawrlwythiadau ac yn dechrau o'r newydd pan fyddwch yn eu hailgynnig. Mae lawrlwythiadau sydd yn y ciw, wedi'u seibio neu'n rhedeg yn cadw eu ffeiliau.
     Replaceable Caches: "Data dros dro"
-    Application Caches: Storfeydd yr ap
     Browser Caches: Storfeydd y porwr
     Browser Caches Hint: Storfeydd HTTP, GPU, cod, arlliwiwr, gweithiwr gwasanaeth a geiriadur Chromium.
+    Other Browser Caches Hint: Storfeydd GPU, cod, arlliwiwr, gweithiwr gwasanaeth a geiriadur Chromium.
     Clear Android Cache Confirmation: Clirio storfa porwr Android?
-    Stored App Data: Data ap sydd wedi'u storio
-    Included In App Data: Wedi'i gynnwys yn nata'r ap uchod
     Browser Runtime Data: Data amser rhedeg y porwr
     Browser Runtime Data Hint: Storfa sesiwn a lleol, cwcis, cyflwr preifatrwydd a rhwydwaith, a ffeiliau chwalu Chromium.
     Download Tools: Offer lawrlwytho

@@ -1716,8 +1716,10 @@ Settings:
     Downloaded Media: 추적 중인 다운로드 미디어
     Storage Breakdown: 저장 공간 세부 내역
     Shown Total: 표시된 합계
+    Everything Else: 그 밖의 모든 항목
     Calculating: 계산 중…
     Not Available: 정확한 크기를 알 수 없음
+    Included In Category: "‘{category}’에 포함됨"
     At Least: '최소 {size}'
     Failed To Read Storage: 일부 저장 공간 크기를 읽을 수 없습니다
     Downloaded Media Description: 다운로드 기록에서 계속 추적하는 동영상, 오디오 및 자막 파일입니다.
@@ -1734,12 +1736,10 @@ Settings:
     Delete Partial Files Confirmation: 실패한 다운로드의 부분 파일을 삭제하시겠습니까?
     Delete Partial Files Effect: 실패한 다운로드는 다운로드 페이지에 남아 있으며 다시 시도하면 처음부터 시작합니다. 대기 중, 일시중지됨, 진행 중인 다운로드는 파일을 그대로 유지합니다.
     Replaceable Caches: "임시 데이터"
-    Application Caches: 앱 캐시
     Browser Caches: 브라우저 캐시
     Browser Caches Hint: Chromium의 HTTP, GPU, 코드, 셰이더, 서비스 워커 및 사전 캐시입니다.
+    Other Browser Caches Hint: Chromium의 GPU, 코드, 셰이더, 서비스 워커 및 사전 캐시입니다.
     Clear Android Cache Confirmation: Android 브라우저 캐시를 지울까요?
-    Stored App Data: 저장된 앱 데이터
-    Included In App Data: 위에 표시된 앱 데이터에 포함됨
     Browser Runtime Data: 브라우저 런타임 데이터
     Browser Runtime Data Hint: Chromium의 세션 및 로컬 저장소, 쿠키, 개인 정보 및 네트워크 상태, 충돌 파일입니다.
     Download Tools: 다운로드 도구

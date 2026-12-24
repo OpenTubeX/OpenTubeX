@@ -1517,8 +1517,10 @@ Settings:
     Downloaded Media: Evidovaná stažená média
     Storage Breakdown: Rozdělení úložiště
     Shown Total: Zobrazený součet
+    Everything Else: Vše ostatní
     Calculating: Výpočet…
     Not Available: Přesná velikost není dostupná
+    Included In Category: Zahrnuto v části „{category}“
     At Least: Nejméně {size}
     Failed To Read Storage: Některé velikosti úložiště se nepodařilo zjistit
     Downloaded Media Description: Soubory videí, zvuku a titulků, které jsou stále evidovány v historii stahování.
@@ -1535,12 +1537,10 @@ Settings:
     Delete Partial Files Confirmation: Smazat částečné soubory neúspěšných stahování?
     Delete Partial Files Effect: Neúspěšná stahování zůstanou na stránce Stahování a při opakovaném pokusu začnou znovu. Stahování ve frontě, pozastavená a probíhající si své soubory ponechají.
     Replaceable Caches: "Dočasná data"
-    Application Caches: Mezipaměti aplikace
     Browser Caches: Mezipaměti prohlížeče
     Browser Caches Hint: Mezipaměti Chromia pro HTTP, GPU, kód, shadery, service workery a slovníky.
+    Other Browser Caches Hint: Mezipaměti Chromia pro GPU, kód, shadery, service workery a slovníky.
     Clear Android Cache Confirmation: Vymazat mezipaměť prohlížeče Android?
-    Stored App Data: Uložená data aplikace
-    Included In App Data: Zahrnuto v datech aplikace zobrazených výše
     Browser Runtime Data: Provozní data prohlížeče
     Browser Runtime Data Hint: Úložiště relace a místní úložiště Chromia, cookies, stav soukromí a sítě a soubory pádů.
     Download Tools: Nástroje pro stahování

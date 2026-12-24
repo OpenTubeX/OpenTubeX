@@ -1518,8 +1518,10 @@ Settings:
     Downloaded Media: "Mediaoù pellgarget heuliet"
     Storage Breakdown: "Munudoù ar c'hadaviñ"
     Shown Total: "Hollad diskouezet"
+    Everything Else: Pep tra all
     Calculating: "O jediñ…"
     Not Available: "N'eo ket hegerz ar ment resis"
+    Included In Category: E-barzh “{category}”
     At Least: "{size} da vihanañ"
     Failed To Read Storage: "N'eus ket bet gallet lenn mentoù kadaviñ zo"
     Downloaded Media Description: "Restroù video, son hag istitloù a vez heuliet c'hoazh gant istor ar pellgargadennoù."
@@ -1536,12 +1538,10 @@ Settings:
     Delete Partial Files Confirmation: Dilemel restroù darnel ar pellgargadennoù c'hwitet?
     Delete Partial Files Effect: Ar pellgargadennoù c'hwitet a chom war pajenn ar Pellgargadennoù ha kregiñ a reont adarre pa vez klasket adarre. Ar pellgargadennoù en ur renkad, e powes hag o vont en-dro a zalc'h o restroù.
     Replaceable Caches: "Roadennoù berrbad"
-    Application Caches: "Krubuilhoù an arload"
     Browser Caches: "Krubuilhoù ar merdeer"
     Browser Caches Hint: "Krubuilhoù HTTP, GPU, kod, skeuderaozer, worker gwazerezh ha geriadur Chromium."
+    Other Browser Caches Hint: Krubuilhoù GPU, kod, skeuderaozer, worker gwazerezh ha geriadur Chromium.
     Clear Android Cache Confirmation: "Skarzhañ memor kuzh merdeer Android?"
-    Stored App Data: "Roadennoù an arload kadavet"
-    Included In App Data: "E-barzh roadennoù an arload diskouezet a-us"
     Browser Runtime Data: "Roadennoù erounit ar merdeer"
     Browser Runtime Data Hint: "Estez ha kadaviñ lec'hel Chromium, toupinoù, stad ar prevezded hag ar rouedad, ha restroù sac'hadenn."
     Download Tools: Ostilhoù pellgargañ

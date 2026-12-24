@@ -1100,10 +1100,8 @@ Settings:
     Download Files Stay On Disk: ໄຟລ໌ທີ່ດາວໂຫຼດແລ້ວຈະຍັງຄົງຢູ່ໃນເຄື່ອງ, ແຕ່ຈະບໍ່ສະແດງໃນໜ້າດາວໂຫຼດອີກຕໍ່ໄປ.
     Clear Records: ລຶບບັນທຶກ
     Replaceable Caches: ແຄຊ໌ທີ່ປ່ຽນແທນໄດ້
-    Application Caches: ແຄຊ໌ຂອງແອັບພລິເຄຊັນ
     Browser Caches: ແຄຊ໌ຂອງບຣາວເຊີ
     Browser Caches Hint: ແຄຊ໌ HTTP, GPU, ໂຄ້ດ, shader, service-worker ແລະ ວັດຈະນານຸກົມຂອງ Chromium.
-    Stored App Data: ຂໍ້ມູນແອັບທີ່ບັນທຶກໄວ້
     Browser Runtime Data: ຂໍ້ມູນການເຮັດວຽກຂອງບຣາວເຊີ
     Browser Runtime Data Hint: ຂໍ້ມູນເຊດຊັນ ແລະ ບ່ອນຈັດເກັບຂໍ້ມູນທ້ອງຖິ່ນ, ຄຸກກີ້, ສະຖານະຄວາມເປັນສ່ວນຕົວ ແລະ ເຄືອຂ່າຍ ຂອງ Chromium.
     Subscription Feed Cache: ແຄຊ໌ການຕິດຕາມ ແລະ ຟີດ

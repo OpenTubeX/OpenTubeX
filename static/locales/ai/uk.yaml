@@ -1518,8 +1518,10 @@ Settings:
     Downloaded Media: Відстежувані завантажені медіафайли
     Storage Breakdown: Розподіл сховища
     Shown Total: Показано загалом
+    Everything Else: Усе інше
     Calculating: Обчислення…
     Not Available: Точний розмір недоступний
+    Included In Category: Включено до «{category}»
     At Least: Щонайменше {size}
     Failed To Read Storage: Не вдалося прочитати розмір деяких даних у сховищі
     Downloaded Media Description: Файли відео, аудіо й субтитрів, які ще відстежує історія завантажень.
@@ -1536,12 +1538,10 @@ Settings:
     Delete Partial Files Confirmation: Видалити часткові файли невдалих завантажень?
     Delete Partial Files Effect: Невдалі завантаження залишаються на сторінці «Завантаження» і починаються заново під час повторної спроби. Завантаження в черзі, призупинені та поточні зберігають свої файли.
     Replaceable Caches: "Тимчасові дані"
-    Application Caches: Кеші застосунку
     Browser Caches: Кеші браузера
     Browser Caches Hint: Кеші HTTP, GPU, коду, шейдерів, службових процесів і словників Chromium.
+    Other Browser Caches Hint: Кеші GPU, коду, шейдерів, службових процесів і словників Chromium.
     Clear Android Cache Confirmation: Очистити кеш браузера Android?
-    Stored App Data: Збережені дані застосунку
-    Included In App Data: Включено до даних застосунку, показаних вище
     Browser Runtime Data: Дані середовища браузера
     Browser Runtime Data Hint: Сеансове й локальне сховище Chromium, файли cookie, стан приватності й мережі та файли аварійних завершень.
     Download Tools: Інструменти завантаження
