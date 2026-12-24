@@ -88,7 +88,7 @@ const props = defineProps({
    */
   filters: {
     type: Object,
-    required: true
+    default: () => ({ prioritize: 'relevance', time: '', duration: '' })
   }
 })
 

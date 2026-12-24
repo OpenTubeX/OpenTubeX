@@ -3643,7 +3643,7 @@ Search Bar:
   Videos Added to Queue: '已将 {count} 个视频加入队列'
   Videos Failed to Load: '{count} 个视频无法加载，已略过'
   Opened Videos in Background Tabs: '已在后台标签页中打开 {count} 个视频'
-  Search Platform: 搜索 {platform} / 前往URL
+  Search Platform: 在 {platform} 上搜索 / 前往URL
   Search All Platforms: 搜索所有平台 / 前往URL
 
 Native Permissions:

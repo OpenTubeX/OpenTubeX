@@ -3647,7 +3647,7 @@ Search Bar:
   Videos Added to Queue: '已將 {count} 部影片加入佇列'
   Videos Failed to Load: '{count} 部影片無法載入，已略過'
   Opened Videos in Background Tabs: '已在背景分頁中開啟 {count} 部影片'
-  Search Platform: 搜尋 {platform} / 前往網址
+  Search Platform: 在 {platform} 上搜尋 / 前往網址
   Search All Platforms: 搜尋所有平台 / 前往網址
 
 Native Permissions:

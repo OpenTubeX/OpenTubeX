@@ -3643,8 +3643,8 @@ Search Bar:
   Videos Added to Queue: '{count} 本の動画をキューに追加しました'
   Videos Failed to Load: '{count} 本の動画を読み込めなかったため、除外しました'
   Opened Videos in Background Tabs: '{count} 本の動画をバックグラウンドのタブで開きました'
-  Search Platform: "{platform} を検索 / URL に移動"
-  Search All Platforms: すべてのプラットフォームを検索 / URL に移動
+  Search Platform: "{platform} で検索 / URL に移動"
+  Search All Platforms: すべてのプラットフォームで検索 / URL に移動
 
 Native Permissions:
   Local Network Denied: "付近のデバイスへのアクセス権限が拒否されました。"

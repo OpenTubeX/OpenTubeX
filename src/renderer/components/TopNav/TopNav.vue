@@ -739,23 +739,24 @@ function restoreSettingsWindow() {
 
 const usingOnlySearchHistoryResults = computed(() => lastSuggestionQuery.value.length === 0)
 
+const searchPlatforms = computed(() => getSearchPlatforms(store.getters.getDisabledPlatforms))
+
 /**
  * Searches of platforms that the user turned off, or that this build doesn't
  * search, can come from sync. They would open on YouTube, so they aren't listed.
- * @param {{ searchSettings: { platform?: string } }[]} entries
+ * @param {{ searchSettings: { platform?: string } }} entry
  */
-function withoutUnavailablePlatforms(entries) {
-  const platforms = getSearchPlatforms(store.getters.getDisabledPlatforms)
-  return entries.filter(({ searchSettings: { platform } }) => platform === undefined || platforms.includes(platform))
+function isOnAvailablePlatform({ searchSettings: { platform } }) {
+  return platform === undefined || searchPlatforms.value.includes(platform)
 }
 
 /** @type {import('vue').ComputedRef<object[]>} */
 const latestMatchingSearchHistoryEntries = computed(() => {
-  return withoutUnavailablePlatforms(store.getters.getLatestMatchingSearchHistoryEntries(lastSuggestionQuery.value))
+  return store.getters.getLatestMatchingSearchHistoryEntries(lastSuggestionQuery.value, isOnAvailablePlatform)
 })
 
 /** @type {import('vue').ComputedRef<object[]>} */
-const latestSearchHistoryEntries = computed(() => withoutUnavailablePlatforms(store.getters.getLatestSearchHistoryEntries))
+const latestSearchHistoryEntries = computed(() => store.getters.getLatestSearchHistoryEntries.filter(isOnAvailablePlatform))
 
 const activeSearchHistoryEntries = computed(() => usingOnlySearchHistoryResults.value
   ? latestSearchHistoryEntries.value

@@ -8,7 +8,7 @@
  */
 export function platformResultKey(result) {
   // The items of YouTube, podcasts and RSS feeds have their own shapes
-  if (result.kind === 'youtube') return `youtube:${result.data.type}:${result.data.videoId ?? result.data.playlistId ?? result.data.id ?? result.data.authorId}`
+  if (result.kind === 'youtube') return `youtube:${result.data.type}:${result.data.videoId ?? result.data.playlistId ?? result.data.id ?? result.data.authorId ?? result.data.title}`
   if (result.kind === 'podcast') return `podcast:${result.podcast.feedUrl}`
   if (result.kind === 'item' && !result.item.platform) return `item:${result.item.url}`
   const value = result.kind === 'item'

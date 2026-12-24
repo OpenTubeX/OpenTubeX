@@ -108,3 +108,38 @@ test('an aborted search changes nothing anymore', async t => {
   t.mock.timers.tick(5000)
   assert.equal(merged.states.length, count)
 })
+
+test('a failure shows before the slower sources answer, whose results still mix', async t => {
+  const merged = setup(t, ['a', 'b', 'c'])
+  merged.search.loadMore()
+  merged.request('a').reject(new Error('down'))
+  await settle()
+  assert.equal(merged.state.loading, true)
+  t.mock.timers.tick(5000)
+  assert.deepEqual([merged.state.loading, merged.state.pending, [...merged.state.errors.keys()]], [false, ['b', 'c'], ['a']])
+  merged.request('c').answer([1, 2])
+  await settle()
+  t.mock.timers.tick(100)
+  merged.request('b').answer([1, 2])
+  await settle()
+  assert.deepEqual(merged.shown(), ['b1', 'c1', 'b2', 'c2'])
+})
+
+test('loading more keeps the pages that wait to show, and moves on after one that repeats results', async t => {
+  const merged = setup(t, ['a', 'b'])
+  merged.search.loadMore()
+  merged.request('a').answer([1], 'next')
+  await settle()
+  merged.search.loadMore()
+  assert.equal(merged.requests.length, 2)
+  merged.request('b').answer([1])
+  await settle()
+  assert.deepEqual(merged.shown(), ['a1', 'b1'])
+
+  const { progress, results } = merged.state
+  merged.search.loadMore()
+  merged.request('a').answer([1], 'last')
+  await settle()
+  assert.equal(merged.state.results, results)
+  assert.notEqual(merged.state.progress, progress)
+})

@@ -15,6 +15,7 @@ import { appendPlatformResults } from './results.js'
  * @property {string[]} pending The sources still loading
  * @property {Map<string, unknown>} errors What failed the last page of a source, by its ID
  * @property {boolean} hasMore Whether a source that isn't loading has another page
+ * @property {number} progress Changes when the sources got further, also without new results
  */
 
 /**
@@ -60,6 +61,8 @@ export function createMergedSearch({ sources, signal, onChange }) {
   /** Pages that don't show yet, by the position of their source @type {Map<number, MixedSearchResult[]>} */
   const arrived = new Map()
   let loading = false
+  let progress = 0
+  let shownProgress = 0
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timer
   signal.addEventListener('abort', () => clearTimeout(timer), { once: true })
@@ -67,7 +70,7 @@ export function createMergedSearch({ sources, signal, onChange }) {
   const isLoading = () => states.some(state => state.loading)
   const readyIndexes = () => [...states.keys()].filter(index => {
     const { continuation, loading, error } = states[index]
-    return !loading && error === null && continuation !== null
+    return !loading && error === null && continuation !== null && !arrived.has(index)
   })
 
   function publish() {
@@ -76,17 +79,18 @@ export function createMergedSearch({ sources, signal, onChange }) {
       loading,
       pending: states.filter(state => state.loading).map(state => state.source.id),
       errors: new Map(states.filter(state => state.error !== null).map(state => [state.source.id, state.error])),
-      hasMore: readyIndexes().length > 0
+      hasMore: readyIndexes().length > 0,
+      progress: shownProgress
     })
   }
 
   function showArrived() {
     clearTimeout(timer)
     timer = undefined
-    const shown = results
     results = appendPlatformResults(results, interleave([...arrived].sort(([a], [b]) => a - b).map(([, page]) => page)))
     arrived.clear()
-    if (results !== shown || !isLoading()) loading = false
+    shownProgress = progress
+    loading = false
   }
 
   /** @param {number} index */
@@ -94,11 +98,18 @@ export function createMergedSearch({ sources, signal, onChange }) {
     const state = states[index]
     state.loading = true
     state.error = null
+    let startsWait = false
     try {
       const page = await state.source.search(state.continuation ?? null, signal)
       if (signal.aborted) return
+      // A source that repeats its continuation would load the same page in a loop
+      if (page.continuation !== state.continuation) progress++
       state.continuation = page.continuation
-      if (page.results.length > 0) arrived.set(index, page.results)
+      if (page.results.length > 0) {
+        // The wait for a failure to show ends before the results that follow could mix
+        startsWait = arrived.size === 0
+        arrived.set(index, page.results)
+      }
     } catch (error) {
       if (signal.aborted) return
       console.error(`Failed to search ${state.source.id}`, error)
@@ -107,8 +118,9 @@ export function createMergedSearch({ sources, signal, onChange }) {
     state.loading = false
     if (!isLoading()) {
       showArrived()
-    } else if (arrived.size > 0) {
-      timer ??= setTimeout(() => {
+    } else if (startsWait || timer === undefined) {
+      clearTimeout(timer)
+      timer = setTimeout(() => {
         showArrived()
         publish()
       }, PATIENCE_MS)
@@ -120,7 +132,7 @@ export function createMergedSearch({ sources, signal, onChange }) {
     /** Loads the next page of every source that has one, the first at the start */
     loadMore() {
       const indexes = readyIndexes()
-      if (indexes.length === 0) return
+      if (loading || indexes.length === 0) return
       loading = true
       for (const index of indexes) loadPage(index)
       publish()

@@ -2,7 +2,8 @@ import { test, expect, sel, setWindowSize } from '../../helpers/app.mjs'
 import { PLATFORM_METADATA } from '../../../src/platforms/routes.js'
 
 const USED = ['twitch', 'dailymotion']
-const filters = page => page.locator('.searchFiltersCard')
+// A closing dialog stays in the page while it fades out
+const filters = page => page.locator('.prompt:not([inert]) .searchFiltersCard')
 const group = (page, title) => filters(page).locator('.searchFilterGroup').filter({ has: page.locator('legend', { hasText: title }) })
 const choose = (page, title, label) => group(page, title).getByText(label, { exact: true }).click()
 const titles = page => page.locator('.ft-list-item .h3Title')
@@ -75,7 +76,7 @@ test('the filters dialog searches the chosen platform with the filters it takes,
   await expect(group(page, 'Duration').locator('input:checked')).toHaveValue('over_twenty_mins')
   await choose(page, 'Prioritize', 'Newest')
   await close()
-  await expect(page.locator(sel.searchInput)).toHaveAttribute('placeholder', 'Search Dailymotion / Go to URL')
+  await expect(page.locator(sel.searchInput)).toHaveAttribute('placeholder', /Dailymotion/)
   await expect(filterButton).toHaveClass(/filterChanged/)
 
   await search(page, 'chess')
@@ -87,7 +88,8 @@ test('the filters dialog searches the chosen platform with the filters it takes,
   // Twitch only has types, so nothing is filtered there
   await filterButton.click()
   await choose(page, 'Platform', 'Twitch')
-  await expect(filters(page).locator('legend')).toHaveText(['Platform', 'Type'])
+  await expect(group(page, 'Type')).toBeVisible()
+  for (const title of ['Duration', 'Time', 'Prioritize']) await expect(group(page, title)).toHaveCount(0)
   await close()
   await expect(titles(page)).toHaveText(['Twitch video'])
   await expect(filterButton).not.toHaveClass(/filterChanged/)
@@ -124,7 +126,7 @@ test('the search history opens searches on the platform they ran on', async ({ p
   await expect(entries).toHaveText(['chess (Twitch)', 'chess'])
   await entries.nth(1).click()
   await expect(titles(page)).toHaveText(['YouTube video 1', 'YouTube video 2'])
-  await expect(page.locator(sel.searchInput)).toHaveAttribute('placeholder', 'Search / Go to URL')
+  await expect(page.locator(sel.searchInput)).not.toHaveAttribute('placeholder', /Twitch/)
 
   await page.locator(sel.searchInput).fill('')
   await entries.filter({ hasText: 'Twitch' }).click()

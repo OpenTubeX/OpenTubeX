@@ -70,7 +70,7 @@ function twitchUser({ id, login, name }, { stream = null } = {}) {
  */
 async function chooseSearchType(page, type) {
   await page.locator('.navFilterButton').click()
-  const filters = page.locator('.searchFiltersCard')
+  const filters = page.locator('.prompt:not([inert]) .searchFiltersCard')
   await filters.locator('.searchFilterGroup', { hasText: 'Type' }).getByText(type, { exact: true }).click()
   await filters.getByRole('button', { name: 'Close', exact: true }).click()
 }

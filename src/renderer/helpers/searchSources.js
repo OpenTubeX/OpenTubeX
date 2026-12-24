@@ -26,11 +26,11 @@ const RSS_SEARCH_FIELDS = defineSearchFields(['title', 'author'])
  */
 function searchYouTube(query, type) {
   const settings = { ...defaultSearchSettings(YOUTUBE), type: findSearchType(YOUTUBE, type) }
-  const toPage = (results, continuation) => ({ results: results.map(data => ({ kind: 'youtube', data })), continuation })
+  const toPage = (results, continuation, fromLocal = false) => ({ results: results.map(data => ({ kind: 'youtube', data, local: fromLocal })), continuation })
 
   const local = async signal => {
     const { results, continuationData } = await getLocalSearchResults(query, settings, store.getters.getShowFamilyFriendlyOnly, signal)
-    return toPage(results, results.length > 0 && continuationData != null ? { local: continuationData } : null)
+    return toPage(results, results.length > 0 && continuationData != null ? { local: continuationData } : null, true)
   }
   const invidious = async (signal, page = 1) => {
     const { results, rawResultsCount } = await getInvidiousSearchResults(query, page, settings, signal)
@@ -42,7 +42,7 @@ function searchYouTube(query, type) {
     if (query.length > SEARCH_CHAR_LIMIT) return toPage([], null)
     if (continuation?.local) {
       const { results, continuationData } = await getLocalSearchContinuation(continuation.local)
-      return toPage(results, results.length > 0 && continuationData != null ? { local: continuationData } : null)
+      return toPage(results, results.length > 0 && continuationData != null ? { local: continuationData } : null, true)
     }
     if (continuation) return await invidious(signal, continuation.invidiousPage)
     const { result } = await requestWithFallback({ local, invidious }, {
@@ -75,14 +75,19 @@ function searchPodcastDirectory(query, type) {
  * @returns {SearchSource['search']}
  */
 function searchRssFeeds(query) {
+  // The pages go through the items found at the start, which a refresh of the feeds meanwhile would shift
+  let matches = []
   return async (continuation) => {
-    await rssFeedCacheLoaded
-    const feeds = new Map(store.getters.getFollowedRssFeeds.map(feed => [feed.url, feed]))
-    const matches = filterBySearch(rssFeedItems.value.filter(item => feeds.has(item.feedUrl)), query, RSS_SEARCH_FIELDS)
+    if (continuation === null) {
+      await rssFeedCacheLoaded
+      const feeds = new Map(store.getters.getFollowedRssFeeds.map(feed => [feed.url, feed]))
+      matches = filterBySearch(rssFeedItems.value.filter(item => feeds.has(item.feedUrl)), query, RSS_SEARCH_FIELDS)
+        .map(item => ({ kind: 'item', item: { ...item, authorAvatar: feeds.get(item.feedUrl).avatar } }))
+    }
     const start = continuation ?? 0
     const end = start + RSS_PAGE_SIZE
     return {
-      results: matches.slice(start, end).map(item => ({ kind: 'item', item: { ...item, authorAvatar: feeds.get(item.feedUrl).avatar } })),
+      results: matches.slice(start, end),
       continuation: end < matches.length ? end : null
     }
   }

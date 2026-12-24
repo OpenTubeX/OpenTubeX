@@ -3574,7 +3574,7 @@ Search Bar:
   Videos Added to Queue: '{count} o fideos wedi''u hychwanegu at y ciw | {count} fideo wedi''i ychwanegu at y ciw | {count} fideo wedi''u hychwanegu at y ciw | {count} fideo wedi''u hychwanegu at y ciw | {count} fideo wedi''u hychwanegu at y ciw | {count} o fideos wedi''u hychwanegu at y ciw'
   Videos Failed to Load: 'Methu llwytho {count} o fideos, felly cawsant eu hepgor | Methu llwytho {count} fideo, felly cafodd ei hepgor | Methu llwytho {count} fideo, felly cawsant eu hepgor | Methu llwytho {count} fideo, felly cawsant eu hepgor | Methu llwytho {count} fideo, felly cawsant eu hepgor | Methu llwytho {count} o fideos, felly cawsant eu hepgor'
   Opened Videos in Background Tabs: '{count} o fideos wedi''u hagor mewn tabiau cefndir | {count} fideo wedi''i agor mewn tab cefndir | {count} fideo wedi''u hagor mewn tabiau cefndir | {count} fideo wedi''u hagor mewn tabiau cefndir | {count} fideo wedi''u hagor mewn tabiau cefndir | {count} o fideos wedi''u hagor mewn tabiau cefndir'
-  Search Platform: Chwilio {platform} / Mynd i URL
+  Search Platform: Chwilio ar {platform} / Mynd i URL
   Search All Platforms: Chwilio pob llwyfan / Mynd i URL
 Theme Discovery:
   Discover Themes: "Darganfod themâu"

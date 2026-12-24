@@ -105,11 +105,12 @@
  *
  * @typedef {{ kind: 'item', item: PlatformItem } | { kind: 'channel', channel: PlatformChannel } | { kind: 'playlist', playlist: PlatformPlaylist } | { kind: 'category', category: PlatformCategory }} PlatformResult
  * @typedef {PlatformResult
- *   | { kind: 'youtube', data: Record<string, any> }
+ *   | { kind: 'youtube', data: Record<string, any>, local?: boolean }
  *   | { kind: 'podcast', podcast: import('../renderer/helpers/podcasts.js').PodcastSearchResult }
  *   | { kind: 'item', item: import('../renderer/helpers/rssFeeds.js').RssFeedItem & { platform?: undefined, feedAvatar?: string } }} MixedSearchResult
  * A result of a search of all platforms, which finds YouTube's results and
- * podcasts, and items of RSS feeds, besides those of the platforms.
+ * podcasts, and items of RSS feeds, besides those of the platforms. `local`
+ * tells that YouTube's own API found it.
  * @typedef {'relevance' | 'popularity' | 'date'} PlatformSearchSort
  * @typedef {'today' | 'week' | 'month' | 'year'} PlatformSearchTime
  * @typedef {{ sorts?: readonly PlatformSearchSort[], times?: true, durations?: readonly string[] }} PlatformSearchFilters

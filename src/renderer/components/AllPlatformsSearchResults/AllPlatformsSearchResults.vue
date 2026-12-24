@@ -104,7 +104,7 @@ provide(platformBadgesKey, true)
 const sources = computed(() => getSearchSources(store.getters, t).filter(({ id }) => !store.getters.getSearchExcludedSources.includes(id)))
 
 /** @type {import('vue').ShallowRef<import('../../../platforms/mergedSearch').MergedSearchState>} */
-const state = shallowRef({ results: [], loading: true, pending: [], errors: new Map(), hasMore: false })
+const state = shallowRef({ results: [], loading: true, pending: [], errors: new Map(), hasMore: false, progress: 0 })
 /** What YouTube's results lack and was looked up since, by video ID */
 const metadata = shallowRef(new Map())
 /** @type {ReturnType<typeof createMergedSearch>} */
@@ -116,19 +116,19 @@ function startSearch() {
   controller?.abort()
   controller = new AbortController()
   const { signal } = controller
-  let videoCount = 0
+  let resultCount = 0
   metadata.value = new Map()
   search = createMergedSearch({
     sources: createSearchSources(sources.value.map(({ id }) => id), props.query, props.type),
     signal,
     onChange(next) {
       state.value = next
-      const videos = next.results.flatMap(result => result.kind === 'youtube' ? [result.data] : [])
-      fillMissingMetadata(videos.slice(videoCount), signal)
-      videoCount = videos.length
+      // Users of an Invidious instance or Yattee server don't contact YouTube for it
+      fillMissingMetadata(next.results.slice(resultCount).flatMap(result => result.kind === 'youtube' && result.local ? [result.data] : []), signal)
+      resultCount = next.results.length
     }
   })
-  state.value = { results: [], loading: false, pending: [], errors: new Map(), hasMore: false }
+  state.value = { results: [], loading: false, pending: [], errors: new Map(), hasMore: false, progress: 0 }
   search.loadMore()
 }
 
@@ -162,7 +162,7 @@ const visibleResults = computed(() => {
     if (result.kind !== 'youtube') return [result]
     const data = videos[index++]
     if (!shown.has(data)) return []
-    return [data === result.data ? result : { kind: 'youtube', data }]
+    return [data === result.data ? result : { ...result, data }]
   })
 })
 
@@ -172,7 +172,7 @@ const failedSources = computed(() => sources.value.flatMap(source => state.value
 const pendingNames = computed(() => new Intl.ListFormat([locale.value, 'en'], { type: 'conjunction' })
   .format(sources.value.filter(({ id }) => state.value.pending.includes(id)).map(({ name }) => name)))
 
-const autoLoadRevision = useAutoLoadRevision(() => state.value.results)
+const autoLoadRevision = useAutoLoadRevision(() => state.value.progress)
 </script>
 
 <style scoped src="../PlatformSearchResults/PlatformSearchResults.css" />

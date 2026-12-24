@@ -3,7 +3,7 @@ category: improvement
 platforms: [android, ios, desktop]
 ---
 
-The search filters now start with the platform and only show what it supports. Odysee, Rumble, Dailymotion, Bilibili, PeerTube, and SoundCloud searches can be filtered by length and upload date, and the search history keeps searches on every platform.
+The search filters now start with the platform and only show what it supports. Searches on more platforms can be filtered by length and upload date, and the search history keeps searches on every platform.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/b2d932f9-84c4-4ae5-a083-6d91ad5cfc5b">
