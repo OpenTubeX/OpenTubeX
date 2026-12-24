@@ -156,7 +156,6 @@ export function usePlayerControls({
    * functions, here or with their feature.
    */
   function registerOwnControls() {
-    events.addEventListener('setChaptersOverlay', chaptersOverlay.handleSetChaptersOverlay)
     events.addEventListener('setSleepTimerDuration', (/** @type {CustomEvent} */ event) => {
       sleepTimer.startDuration(event.detail)
     })

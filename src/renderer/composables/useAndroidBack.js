@@ -140,7 +140,7 @@ export function useAndroidBack({
       (tabId && store.getters.getTabHistoryState(tabId).canGoBack) ||
       isSideNavShown() || settingsWindowOpen.value || isAnyPromptOpen.value ||
       mobileContextMenuOpen.value ||
-      document.fullscreenElement || document.querySelector('.ftVideoPlayer.fullWindow, dialog[open], .topNav.phoneSearchOpen, .iconDropdown, [data-gamepad-active]') ||
+      document.fullscreenElement || document.querySelector('.ftVideoPlayer.fullWindow, .fullWindowCover, dialog[open], .topNav.phoneSearchOpen, .iconDropdown, [data-gamepad-active]') ||
       hasVisibleGamepadLayer())
   }
 

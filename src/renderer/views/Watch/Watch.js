@@ -19,6 +19,7 @@ import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { probeHlsManifest, probeVrHlsManifest } from '../../helpers/player/hlsManifest'
 import { getAudioFormatLoudness } from '../../helpers/player/loudnessNormalization'
 import { releaseAndroidRotationFullscreenHandoff } from '../../helpers/player/androidFullscreen'
+import { createFullWindowCover } from '../../helpers/player/fullWindowPage'
 import { defineComponent, inject, markRaw, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import store from '../../store/index'
@@ -291,6 +292,7 @@ export default defineComponent({
       watchNavigation,
       tabRoute,
       tabRouter,
+      fullWindowCover: createFullWindowCover(tabId),
       isOwnRoute,
       setTabTitle,
       setTabAvatar,
@@ -784,10 +786,18 @@ export default defineComponent({
     defaultInterval: function () {
       return this.$store.getters.getDefaultInterval
     },
+    /** The rest of the page is ready, but the player waits for the streams it should play. */
+    streamPlaceholderShown: function () {
+      return !this.isLoading && !this.errorMessage && (!this.isUpcoming || this.playabilityStatus === 'OK') &&
+        (this.ytDlpStreamsPending || (this.vrStreamsPending && !this.isYtDlpPlaybackRequested()))
+    },
     // The placeholder of a video that starts in full window covers the
-    // window, so the page around the player never shows while it loads.
+    // window, so the page around the player never shows while it loads. The
+    // page stays reachable while the connection is down.
     loadingInFullWindow: function () {
-      return this.isLoading && this.startNextVideoInFullwindow && !this.customShortsPlayerActive && this.isTabPresented
+      return this.startNextVideoInFullwindow && (this.isLoading || this.streamPlaceholderShown) &&
+        !this.waitingForConnection && !this.customShortsPlayerActive && this.isTabPresented !== false &&
+        (this.isFamilyFriendly !== false || !this.showFamilyFriendlyOnly)
     },
     defaultViewingMode: function () {
       // The TV layout plays every video over the whole screen.
@@ -1207,7 +1217,8 @@ export default defineComponent({
     loadingInFullWindow: {
       immediate: true,
       handler(covers) {
-        this.setLoadingInFullWindow(covers)
+        if (covers) this.fullWindowCover.show(this.leaveFullWindowLoading)
+        else this.fullWindowCover.hide()
       }
     },
     isTabPresented: {
@@ -1473,7 +1484,7 @@ export default defineComponent({
     if (isOverlayScrollTopOutOfBounds(rail, contentEnd)) clampOverlayScrollTop(rail, contentEnd)
   },
   beforeUnmount: function () {
-    this.setLoadingInFullWindow(false)
+    this.fullWindowCover.hide()
     // A load still in progress must not go on after the tab closes, and a
     // player still waiting for its turn must leave the queue
     this.videoLoadGeneration++
@@ -1873,18 +1884,19 @@ export default defineComponent({
       }
     },
 
-    // Raises the page above the navigation, as the full-window player does
-    // once it replaces the placeholder. Another tab's Watch page may own the
-    // class by then.
-    setLoadingInFullWindow: function (covers) {
-      const owner = String(this.tabId)
-      if (covers) {
-        document.body.dataset.watchLoadingFullWindowOwner = owner
-        document.body.classList.add('watchLoadingFullWindow')
-      } else if (document.body.dataset.watchLoadingFullWindowOwner === owner) {
-        delete document.body.dataset.watchLoadingFullWindowOwner
-        document.body.classList.remove('watchLoadingFullWindow')
+    /** Back while a video loads in full window, which starts it inline or, in the TV layout, leaves it. */
+    leaveFullWindowLoading: function () {
+      if (this.tvLayout) {
+        this.leaveTvPlayback()
+        return
       }
+      this.startNextVideoInFullwindow = false
+      releaseAndroidRotationFullscreenHandoff(this.$el)
+    },
+
+    /** Portrait can end Android's rotation fullscreen while the next video loads, which then starts inline. */
+    handleFullscreenHostToggle: function (event) {
+      if (event.newState === 'closed' && this.loadingInFullWindow) this.startNextVideoInFullwindow = false
     },
 
     setViewingModeOnFirstLoad: function () {

@@ -81,6 +81,20 @@
       max-inline-size: calc(80vb * 16 / 9);
       position: relative;
     }
+
+    // A video that starts in full window loads there too, so the page around
+    // the player never shows. Matches the full window player's box.
+    .fullWindowCover {
+      position: fixed !important;
+      inset: 0;
+      z-index: 1000;
+      aspect-ratio: auto;
+      inline-size: auto;
+      max-inline-size: none;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+    }
   }
 
   .watchVideo {

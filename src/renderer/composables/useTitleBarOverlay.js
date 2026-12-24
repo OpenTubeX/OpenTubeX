@@ -24,7 +24,8 @@ const TRANSPARENT = '#00000000'
 
 /**
  * Finds what the window controls overlay is drawn over: the top tab bar, the
- * top navigation, a vertical tab column, or a full window player.
+ * top navigation, a vertical tab column, or a full window player or the
+ * placeholder it loads behind.
  * @returns {Element | null}
  */
 function findBarUnderControls() {
@@ -35,7 +36,7 @@ function findBarUnderControls() {
   // The title bar area is the space beside the controls.
   const x = titleBarArea.left > 0 ? titleBarArea.left / 2 : (titleBarArea.right + innerWidth) / 2
   return document.elementsFromPoint(x, titleBarArea.height / 2)
-    .find(element => element.matches('.tabBar, .topNav, .ftVideoPlayer.fullWindow')) ?? null
+    .find(element => element.matches('.tabBar, .topNav, .ftVideoPlayer.fullWindow, .fullWindowCover')) ?? null
 }
 
 /**
@@ -83,7 +84,7 @@ export function useTitleBarOverlay(layout) {
     if (!bar) return
 
     let overlay
-    if (bar.matches('.ftVideoPlayer')) {
+    if (bar.matches('.ftVideoPlayer, .fullWindowCover')) {
       // The full window player hides the controls like fullscreen. Windows
       // can't remove them, so they turn transparent.
       overlay = { color: TRANSPARENT, symbolColor: TRANSPARENT, height: barHeight }

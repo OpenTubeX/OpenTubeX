@@ -3,6 +3,7 @@ import store from '../../../store/index'
 import { FullWindowButton } from '../player-components/FullWindowButton'
 import { applyAnimationSpeed, getAnimationSpeedMultiplier } from '../../../helpers/animationSpeed'
 import { updateOverlayScrollbars } from '../../../helpers/overlayScrollbars'
+import { coverPage, uncoverPage } from '../../../helpers/player/fullWindowPage'
 import { isReducedMotionEnabled } from '../../../helpers/reducedMotion'
 import { shakaControls, shakaOverflowMenu } from './usePlayerControls'
 
@@ -92,13 +93,8 @@ export function useFullWindow({
       }
 
       if (presentation.fullWindowEnabled.value) {
-        document.body.dataset.playerFullWindowOwner = mediaTabId
-        document.body.classList.add('playerFullWindow')
-        document.documentElement.classList.add('appPlayerFullWindow')
-      } else if (document.body.dataset.playerFullWindowOwner === mediaTabId) {
-        delete document.body.dataset.playerFullWindowOwner
-        document.body.classList.remove('playerFullWindow')
-        document.documentElement.classList.remove('appPlayerFullWindow')
+        coverPage(mediaTabId)
+      } else if (uncoverPage(mediaTabId)) {
         // Nested fullscreen or Picture-in-Picture can leave the page instance
         // with the zero-overflow range it measured while this class was active.
         updateOverlayScrollbars(document.body)
@@ -134,6 +130,10 @@ export function useFullWindow({
       })
     })
 
+    // A rotation fullscreen that portrait ended while the video loaded must not
+    // start in full window, so adopt the handoff first. It keeps watching for
+    // portrait until this player can handle rotation.
+    rotationFullscreen.adoptAndroidRotationFullscreen()
     fullWindowListenerReady = true
     applyPendingPresentationModes()
   }
@@ -145,11 +145,7 @@ export function useFullWindow({
   }
 
   function registerFullWindowButton() {
-    // The handoff keeps watching for portrait until this player can handle rotation.
-    rotationFullscreen.adoptAndroidRotationFullscreen()
     applyPendingPresentationModes()
-    // The chapters button did not exist yet when a video started in full window.
-    if (presentation.fullWindowEnabled.value) chaptersOverlay.syncChapterOverlayButton()
 
     /**
      * @implements {shaka.extern.IUIElement.Factory}
