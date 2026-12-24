@@ -626,7 +626,7 @@ const commonParts = computed(() => [
 ])
 const chartParts = computed(() => {
   if (IS_CAPACITOR) {
-    // Only Chromium reports the size of the subscription cache, which is in the WebView's storage.
+    // The subscription cache is in the WebView's storage, where its size is not always known.
     const hasSubscriptionCacheSize = Number.isFinite(usage.value.subscriptionCache)
     const parts = [
       ...commonParts.value,
@@ -644,7 +644,7 @@ const chartParts = computed(() => {
         hint: t('Settings.Storage Settings.Download Tools Hint')
       }),
       hasSubscriptionCacheSize
-        ? browserRuntimePart(['webViewData'], ['languageModels', 'indexedDb'], t('Settings.Storage Settings.Browser Runtime Data Hint'))
+        ? browserRuntimePart(['webViewData'], ['languageModels', 'indexedDbSubscriptionCache'], t('Settings.Storage Settings.Browser Runtime Data Hint'))
         : browserRuntimePart(['webViewData', 'feedCache'], ['languageModels'], t('Settings.Storage Settings.WebView Data Hint'))
     ]
     return [...parts, otherAppFilesPart(parts)]

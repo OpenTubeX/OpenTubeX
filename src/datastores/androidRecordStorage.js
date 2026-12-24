@@ -162,7 +162,7 @@ export function createAndroidRecordStorage(factory = indexedDB, native = null) {
  * @param {(database: IDBDatabase) => Promise<T>} operation
  * @returns {Promise<T | null>}
  */
-async function withExistingDatabase(factory, name, operation) {
+export async function withExistingDatabase(factory, name, operation) {
   if (typeof factory.databases === 'function' && !(await factory.databases()).some(database => database.name === name)) return null
   const database = await new Promise((resolve, reject) => {
     let missing = false
@@ -180,7 +180,13 @@ async function withExistingDatabase(factory, name, operation) {
   try { return await operation(database) } finally { database.close() }
 }
 
-function get(database, store, key) {
+/**
+ * @param {IDBDatabase} database
+ * @param {string} store
+ * @param {string} [key] every record without one
+ * @returns {Promise<any>}
+ */
+export function get(database, store, key) {
   return new Promise((resolve, reject) => {
     const tx = database.transaction(store)
     const request = key == null ? tx.objectStore(store).getAll() : tx.objectStore(store).get(key)

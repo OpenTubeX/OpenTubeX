@@ -1,3 +1,4 @@
+import { get, withExistingDatabase } from '../../datastores/androidRecordStorage'
 import { registerPluginOnce } from './capacitorPlugins'
 import { blobToDataUrl } from './fileData'
 
@@ -195,24 +196,30 @@ export function libraryStorageUsage(files) {
 }
 
 /**
- * The size of IndexedDB, where the apps only keep the subscription cache. Null
- * where the browser does not report it, which only Chromium does.
+ * The size of the subscription cache in IndexedDB, whose total only Chromium
+ * reports. Null without it, and while IndexedDB also holds the library copies
+ * of older versions, which a later start deletes.
  */
-async function indexedDbUsage() {
+async function indexedDbSubscriptionCacheUsage() {
   try {
     const { usageDetails } = await navigator.storage.estimate()
-    // It leaves out storage that is empty.
-    return usageDetails ? storageBytes(usageDetails.indexedDB ?? 0) : null
+    if (!usageDetails) return null
+    const databases = await indexedDB.databases()
+    if (databases.some(({ name }) => !['opentubex-subscription-cache', 'youtubei.js'].includes(name))) return null
+    // YouTube.js keeps the script of every player version it has used.
+    const playerScripts = await withExistingDatabase(indexedDB, 'youtubei.js', database => get(database, 'kv-store')) ?? []
+    // The browser leaves out storage that is empty.
+    return Math.max(0, playerScripts.reduce((bytes, { v }) => bytes - v.byteLength, usageDetails.indexedDB ?? 0))
   } catch (error) {
-    console.warn('Could not measure IndexedDB', error)
+    console.warn('Could not measure the subscription cache', error)
     return null
   }
 }
 
 export async function getAndroidStorageUsage() {
-  const [result, indexedDb] = await Promise.all([
+  const [result, indexedDbSubscriptionCache] = await Promise.all([
     AndroidStorage?.getUsage() ?? {},
-    indexedDbUsage()
+    indexedDbSubscriptionCacheUsage()
   ])
   const libraryUsage = libraryStorageUsage(result.libraryFiles)
   return {
@@ -223,10 +230,10 @@ export async function getAndroidStorageUsage() {
     unfinishedDownloads: storageBytes(result.unfinishedDownloadBytes),
     downloadTools: storageBytes(result.downloadToolsBytes),
     webViewData: storageBytes(result.webViewDataBytes),
-    indexedDb,
+    indexedDbSubscriptionCache,
     ...libraryUsage,
-    subscriptionCache: indexedDb !== null && libraryUsage.feedCache !== null
-      ? indexedDb + libraryUsage.feedCache
+    subscriptionCache: indexedDbSubscriptionCache !== null && libraryUsage.feedCache !== null
+      ? indexedDbSubscriptionCache + libraryUsage.feedCache
       : null,
   }
 }
