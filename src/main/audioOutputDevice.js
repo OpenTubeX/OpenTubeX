@@ -8,6 +8,10 @@ const execFileAsync = promisify(execFile)
 // Collects the bursts of events that switching devices or dragging the system volume causes
 const REFRESH_DELAY_MS = 50
 
+// How long to wait before following the audio server again after it stopped, doubled for each attempt
+const MIN_RESTART_DELAY_MS = 1000
+const MAX_RESTART_DELAY_MS = 30_000
+
 /** @param {string[]} args */
 async function runPactl(args) {
   const { stdout } = await execFileAsync('pactl', args, { env: { ...process.env, LC_ALL: 'C' }, timeout: 5000 })
@@ -79,6 +83,10 @@ export function createAudioOutputDeviceWatcher({
   let refreshTimer
   /** @type {(() => void) | null} */
   let unsubscribe = null
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let restartTimer
+  let restartDelay = MIN_RESTART_DELAY_MS
+  let stopped = false
 
   function refresh() {
     // An answer from before the latest change must not be the last one
@@ -100,24 +108,39 @@ export function createAudioOutputDeviceWatcher({
   }
 
   function handleEvent() {
+    restartDelay = MIN_RESTART_DELAY_MS
     refreshTimer ??= setTimeout(() => {
       refreshTimer = undefined
       refresh()
     }, REFRESH_DELAY_MS)
   }
 
+  function follow() {
+    clearTimeout(restartTimer)
+    unsubscribe ??= subscribe(handleEvent, () => {
+      unsubscribe = null
+      // Without a device so far, pactl is probably missing
+      if (stopped || device === null) return
+      clearTimeout(restartTimer)
+      restartTimer = setTimeout(follow, restartDelay)
+      restartDelay = Math.min(restartDelay * 2, MAX_RESTART_DELAY_MS)
+    })
+    return refresh()
+  }
+
   return {
     /**
-     * Also starts following the device, again if the audio server restarted.
+     * Also starts following the device.
      * @returns {Promise<string | null>} `null` if the device is unknown
      */
     async getDevice() {
-      unsubscribe ??= subscribe(handleEvent, () => { unsubscribe = null })
-      await refresh()
+      await follow()
       return device
     },
     stop() {
+      stopped = true
       clearTimeout(refreshTimer)
+      clearTimeout(restartTimer)
       unsubscribe?.()
     },
   }

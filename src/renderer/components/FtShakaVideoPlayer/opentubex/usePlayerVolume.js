@@ -108,22 +108,20 @@ export function usePlayerVolume({
       playerStats.stats.volume = (video_.volume * 100).toFixed(1)
     }
 
-    if (deviceVolume !== null) {
-      const setForDevice = video_.volume === deviceVolume
-      deviceVolume = null
-      if (setForDevice) return
+    const setForDevice = video_.volume === deviceVolume
+    deviceVolume = null
+    const sponsorBlockVolumeChange = !setForDevice && sponsorBlock.sponsorBlockMuteController.handleVolumeChange()
+    if (!setForDevice) {
+      sponsorBlock.skippedSponsorBlockSegments.value
+        .filter(segment => segment.isMute)
+        .forEach(segment => {
+          segment.unskipped = !video_.muted
+        })
     }
-
-    const sponsorBlockVolumeChange = sponsorBlock.sponsorBlockMuteController.handleVolumeChange()
-    sponsorBlock.skippedSponsorBlockSegments.value
-      .filter(segment => segment.isMute)
-      .forEach(segment => {
-        segment.unskipped = !video_.muted
-      })
     // SponsorBlock mutes only a segment, so its mute must not pause the video,
     // even when the viewer changes the volume during the segment.
     pauseWhenMuted.setPlayerMuted(video_.volume === 0 || (video_.muted && !sponsorBlock.sponsorBlockMuteController.isMutedBySponsorBlock()))
-    if (sponsorBlockVolumeChange) {
+    if (setForDevice || sponsorBlockVolumeChange) {
       return
     }
     if (initialVolumeState !== null) {
@@ -197,14 +195,16 @@ export function usePlayerVolume({
     if (!initialVolumeApplied || !video_ || isMobilePlayer() || !store.getters.getRememberVolume) return
 
     const remembered = getRememberedPlayerVolume(device)
-    if (remembered === null) return
-    setRememberedPlayerVolume(remembered.volume, remembered.muted, device)
-
-    // Only the volume follows the device. A muted video stays muted.
-    const volume = savedChannelVolume.value || remembered.volume
-    if (volume > 0) audibleVolume = volume
-    if (volume === video_.volume) return
+    if (remembered === null || remembered.volume === 0) return
     const muted = video_.muted && !sponsorBlock.sponsorBlockMuteController.isMutedBySponsorBlock()
+    // If the viewer just changed the mute, its volumechange is still to come and will look like it was set for the device
+    setRememberedPlayerVolume(remembered.volume, video_.muted === wasMuted ? remembered.muted : muted, device)
+
+    // Only the volume follows the device. A muted video stays muted, and one that the viewer unmuted
+    // stays audible, even if the channel's volume is 0, which only mutes new videos.
+    const volume = savedChannelVolume.value || remembered.volume
+    audibleVolume = volume
+    if (volume === video_.volume) return
     initialVolumeState = { volume, muted }
     deviceVolume = volume
     video_.volume = volume

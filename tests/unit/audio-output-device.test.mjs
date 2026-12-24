@@ -30,7 +30,8 @@ test('names the default output device and its port from pactl output', () => {
   assert.equal(parseAudioOutputDevice('Server Name: PulseAudio\n', SINKS), null)
 })
 
-test('reports the latest device when it changes during a query, and subscribes again after the audio server exits', async () => {
+test('reports the latest device when it changes during a query, and follows the audio server again after it restarts', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const changes = []
   const queries = []
   const subscriptions = []
@@ -56,11 +57,24 @@ test('reports the latest device when it changes during a query, and subscribes a
   assert.equal(subscriptions.length, 1)
 
   subscriptions[0].onEvent()
+  t.mock.timers.tick(50)
   ;(await nextQuery()).resolve('Speakers')
   subscriptions[0].onExit()
-  const afterExit = watcher.getDevice()
-  ;(await nextQuery()).reject(new Error('Connection refused'))
-  assert.equal(await afterExit, 'Speakers')
+  t.mock.timers.tick(1000)
   assert.equal(subscriptions.length, 2)
-  assert.deepEqual(changes, ['Speakers', 'Headphones', 'Speakers'])
+  subscriptions[1].onExit()
+  ;(await nextQuery()).reject(new Error('Connection refused'))
+  t.mock.timers.tick(2000)
+  assert.equal(subscriptions.length, 3)
+  ;(await nextQuery()).resolve('Headphones')
+  const afterRestart = watcher.getDevice()
+  ;(await nextQuery()).resolve('Headphones')
+  assert.equal(await afterRestart, 'Headphones')
+  assert.equal(subscriptions.length, 3)
+  assert.deepEqual(changes, ['Speakers', 'Headphones', 'Speakers', 'Headphones'])
+
+  watcher.stop()
+  subscriptions[2].onExit()
+  t.mock.timers.tick(60_000)
+  assert.equal(subscriptions.length, 3)
 })

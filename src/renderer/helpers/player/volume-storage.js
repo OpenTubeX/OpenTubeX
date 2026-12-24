@@ -35,15 +35,21 @@ export function getRememberedPlayerVolume(device) {
 }
 
 /**
+ * A device doesn't get a volume of 0, which would silence an unmuted video when switching to it.
  * @param {number} volume
  * @param {boolean} muted
  * @param {string | null} device `null` if it's unknown
  */
 export function setRememberedPlayerVolume(volume, muted, device) {
   const clampedVolume = Math.min(1, Math.max(0, volume))
-  localStorage.setItem(VOLUME_KEY, clampedVolume.toString())
-  localStorage.setItem(MUTED_KEY, String(muted))
-  if (device !== null) {
-    localStorage.setItem(DEVICE_VOLUMES_KEY, JSON.stringify({ ...getDeviceVolumes(), [device]: clampedVolume }))
+  try {
+    localStorage.setItem(VOLUME_KEY, clampedVolume.toString())
+    localStorage.setItem(MUTED_KEY, String(muted))
+    if (device !== null && clampedVolume > 0) {
+      localStorage.setItem(DEVICE_VOLUMES_KEY, JSON.stringify({ ...getDeviceVolumes(), [device]: clampedVolume }))
+    }
+  } catch (error) {
+    // The storage can be full. Playback must go on without remembering the volume.
+    console.warn('Unable to remember the volume', error)
   }
 }

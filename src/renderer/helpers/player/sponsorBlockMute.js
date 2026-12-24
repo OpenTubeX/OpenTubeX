@@ -4,7 +4,7 @@ export function createSponsorBlockMuteController({ getMuted, setMuted }) {
   let mutedBeforeSponsorBlock = false
   let overridden = false
   let pendingMutedValue = null
-  // Whether the element's current mute came from SponsorBlock rather than the viewer
+  // Whether the mute that the last volumechange reported came from SponsorBlock rather than the viewer
   let mutedBySponsorBlock = false
 
   function applyMuted(muted) {
@@ -107,7 +107,8 @@ export function createSponsorBlockMuteController({ getMuted, setMuted }) {
   return {
     enforceMuted,
     handleVolumeChange,
-    isMutedBySponsorBlock: () => mutedBySponsorBlock,
+    /** Whether the element's mute came from SponsorBlock, also before its volumechange arrives. */
+    isMutedBySponsorBlock: () => mutedBySponsorBlock || pendingMutedValue === true,
     reset,
     setSourceActive,
     setSourceSuppressed,

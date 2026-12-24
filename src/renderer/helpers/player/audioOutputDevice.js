@@ -4,6 +4,7 @@ import { shallowReadonly, shallowRef } from 'vue'
 /** @type {import('vue').ShallowRef<string | null>} */
 const device = shallowRef(null)
 let listening = false
+let latestRefresh = 0
 
 /**
  * The name of the device that plays the audio, or `null` while it's unknown.
@@ -23,6 +24,7 @@ async function getDefaultDeviceLabel() {
 export async function refreshAudioOutputDevice() {
   if (!process.env.IS_ELECTRON) return
 
+  const refresh = ++latestRefresh
   try {
     if (!listening) {
       listening = true
@@ -32,7 +34,7 @@ export async function refreshAudioOutputDevice() {
     // The main process only knows the device on Linux
     const name = await window.ftElectron.getAudioOutputDevice() ?? await getDefaultDeviceLabel()
     // Keep the last known device while there is none, such as while switching
-    if (name) device.value = name
+    if (name && refresh === latestRefresh) device.value = name
   } catch (error) {
     console.warn('Unable to get the audio output device', error)
   }
