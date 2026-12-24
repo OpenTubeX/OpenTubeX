@@ -20,7 +20,7 @@ export function bindAndroidFullscreen(controls, { isActive, prepareEnter, finish
 // video. Android rotation fullscreen passes from one player to the next here.
 export const androidRotationFullscreenHandoffs = new WeakMap()
 
-/** Ends rotation fullscreen that no player adopted before Watch closed. */
+/** Ends rotation fullscreen that no player adopted before its page closed. */
 export function releaseAndroidRotationFullscreenHandoff(host) {
   androidRotationFullscreenHandoffs.get(host)?.release()
 }

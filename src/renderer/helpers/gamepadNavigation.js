@@ -1,6 +1,6 @@
 import { gamepadInputLast } from './gamepadInput'
 import { focusWithRemote, isTextField } from './focusWithRemote'
-import { isUnderFullWindowCover } from './player/fullWindowPage'
+import { isCovered } from './player/fullWindowPage'
 import { isRendered } from './rendered'
 import { finishTvRowGlides } from './tvRowScroll'
 
@@ -905,8 +905,7 @@ export function activateGamepadFocus({ remote = false } = {}) {
   if (
     !(activeElement instanceof HTMLElement) ||
     activeElement === document.body ||
-    !isVisible(activeElement) ||
-    isUnderFullWindowCover(activeElement)
+    !isVisible(activeElement)
   ) {
     return moveGamepadFocus('down', { remote })
   }
@@ -1122,15 +1121,16 @@ export function getNavigationRoot() {
     ? document.activeElement.closest(GAMEPAD_LAYER_SELECTOR)
     : null
   if (activeLayer !== null) return activeLayer.closest(PLAYER_OPTIONS_SHEET_SELECTOR) ?? activeLayer
+  const cover = Array.from(document.querySelectorAll('.ftVideoPlayer.fullWindow, .fullWindowCover')).find(isVisible) ?? null
   const visibleLayer = Array.from(document.querySelectorAll(GAMEPAD_LAYER_SELECTOR))
-    .findLast(element => element instanceof HTMLElement && isVisible(element))
+    .findLast(element => element instanceof HTMLElement && isVisible(element) && !isCovered(element, cover))
   if (visibleLayer !== undefined) return visibleLayer.closest(PLAYER_OPTIONS_SHEET_SELECTOR) ?? visibleLayer
   // Fullscreen and full window cover the rest of the watch page with the
   // player, or with its placeholder while it loads, so what lies beneath it
   // keeps its layout but cannot be seen.
   const fullscreen = document.fullscreenElement
   if (fullscreen !== null) return fullscreen.querySelector('.ftVideoPlayer') ?? fullscreen
-  return Array.from(document.querySelectorAll('.ftVideoPlayer.fullWindow, .fullWindowCover')).find(isVisible) ?? document
+  return cover ?? document
 }
 
 export function hasVisibleGamepadLayer() {

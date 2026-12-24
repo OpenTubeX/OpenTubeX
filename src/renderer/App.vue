@@ -480,6 +480,7 @@ import { installRoutePreloadIntent } from './helpers/routePreloadIntent'
 import { installVideoPrefetchIntent } from './helpers/videoPrefetchIntent'
 import { startPlayerScriptRefresh } from './helpers/api/playerScriptRefresh'
 import { installFocusClearance } from './helpers/focusClearance'
+import { leaveFullWindow } from './helpers/player/fullWindowPage'
 import { getTabsKeptLoaded } from './tabs/TabResidency'
 import { getWebViewHeapStatistics, startMemoryPressureMonitor } from './helpers/memoryPressure'
 import WatchVideoDownloadPrompt from './components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
@@ -667,6 +668,8 @@ const showSearchFilters = computed(() => store.getters.getShowSearchFilters)
 /** @type {import('vue').ComputedRef<boolean>} */
 const isKeyboardShortcutPromptShown = computed(() => store.getters.getIsKeyboardShortcutPromptShown)
 const settingsWindowOpen = computed(() => store.getters.getSettingsWindowOpen)
+// The window opens below a full window player, and outside one in fullscreen.
+watch(settingsWindowOpen, open => { if (open) leaveFullWindow() })
 const settingsWindowMorphing = computed(() => store.getters.getSettingsWindowMorphing)
 
 /** @type {import('vue').ComputedRef<boolean>} */

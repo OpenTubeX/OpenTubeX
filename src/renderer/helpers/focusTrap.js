@@ -18,20 +18,27 @@ function isRadioGroupStop(radio, container) {
 }
 
 /**
+ * @param {Element} element One that matches FOCUSABLE_SELECTOR
+ * @param {Element} container
+ * @returns {element is HTMLElement}
+ */
+function isTabStop(element, container) {
+  return element instanceof HTMLElement &&
+    element.tabIndex >= 0 &&
+    !element.matches(':disabled') &&
+    element.closest('[inert]') === null &&
+    (!(element instanceof HTMLInputElement) || element.type !== 'radio' || isRadioGroupStop(element, container)) &&
+    isRendered(element, { visibilityProperty: true, checkVisibilityCSS: true })
+}
+
+/**
  * The elements in `container` that Tab moves through, in document order.
  * @param {Element | null | undefined} container
  * @returns {HTMLElement[]}
  */
 function getTabStops(container) {
   if (!container) return []
-  return [...container.querySelectorAll(FOCUSABLE_SELECTOR)].filter(/** @returns {element is HTMLElement} */ element => {
-    return element instanceof HTMLElement &&
-      element.tabIndex >= 0 &&
-      !element.matches(':disabled') &&
-      element.closest('[inert]') === null &&
-      (!(element instanceof HTMLInputElement) || element.type !== 'radio' || isRadioGroupStop(element, container)) &&
-      isRendered(element, { visibilityProperty: true, checkVisibilityCSS: true })
-  })
+  return [...container.querySelectorAll(FOCUSABLE_SELECTOR)].filter(/** @returns {element is HTMLElement} */ element => isTabStop(element, container))
 }
 
 /**
@@ -73,4 +80,36 @@ export function trapTabKey(event, container) {
     event.preventDefault()
     target.focus()
   }
+}
+
+/**
+ * Moves Tab and Shift+Tab past the page that `cover` hides, from the cover to
+ * the layers above it, such as toasts, and back. Within each of them, the
+ * browser moves the focus. Leaves keys that another handler took alone.
+ * @param {KeyboardEvent} event
+ * @param {HTMLElement | null} cover
+ * @param {(element: HTMLElement) => boolean} isCovered
+ */
+export function skipCoveredTabStops(event, cover, isCovered) {
+  if (event.key !== 'Tab' || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return
+
+  // Modal dialogs and fullscreen make everything outside them inert.
+  const modal = [...document.querySelectorAll(':modal')].at(-1)
+  if (modal && !modal.contains(cover)) return
+
+  const container = modal ?? document.body
+  const elements = [...container.querySelectorAll(FOCUSABLE_SELECTOR)]
+  if (event.shiftKey) elements.reverse()
+  const focused = document.activeElement === document.body ? null : document.activeElement
+  const from = focused ?? cover ?? document.body
+  const direction = event.shiftKey ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING
+  const start = elements.findIndex(element => from.compareDocumentPosition(element) & direction)
+  /** @returns {element is HTMLElement} */
+  const isReachable = (/** @type {Element} */ element) => isTabStop(element, container) && !isCovered(element)
+  const next = start === -1 ? undefined : elements.slice(start).find(isReachable)
+  if (focused && next && cover?.contains(next) === cover?.contains(focused)) return
+
+  event.preventDefault()
+  const target = next ?? elements.find(isReachable)
+  target?.focus()
 }
