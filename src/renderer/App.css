@@ -217,8 +217,9 @@
 }
 
 /* Chromium WebView treats an inline-size query container as the containing
-   block for fixed descendants. Use the activity viewport for the PiP player. */
-:global(body.androidPictureInPicture .app > .routerView) {
+   block for fixed descendants. Use the activity viewport for the PiP player,
+   and the window for the full window player (see fullWindowPage.js). */
+:global(body:is(.androidPictureInPicture, .playerFullWindowContained) .app > .routerView) {
   container-type: normal;
 }
 

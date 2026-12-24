@@ -12,6 +12,7 @@
       ref="videoLayout"
       class="videoLayout"
       :class="{ ambientModeActive: ambientModeActive && !showsMediaState, useTheatreMode, noSidebar }"
+      @toggle="handleFullscreenHostToggle"
     >
       <template v-if="showsMediaState">
         <div class="videoArea">
@@ -19,6 +20,7 @@
             <div
               v-if="loading"
               class="externalMediaState externalMediaLoading"
+              :class="{ fullWindowCover: loadingInFullWindow }"
               data-tab-loading-indicator
               role="status"
             >
@@ -131,7 +133,7 @@
                 :theatre-possible="theatreTogglePossible"
                 :use-theatre-mode="useTheatreMode"
                 :start-in-fullscreen="!autoplaysInBackground && defaultViewingMode.startsWith('fullscreen')"
-                :start-in-fullwindow="!autoplaysInBackground && defaultViewingMode.startsWith('fullwindow')"
+                :start-in-fullwindow="startsInFullWindow"
                 :start-in-pip="!autoplaysInBackground && defaultViewingMode === 'pip'"
                 :autoplay-requested="queuedAutoplay || autoplaysInBackground"
                 :plays-silently-in-background="autoplaysInBackground"
@@ -835,6 +837,8 @@ import { downloadTemplateMenuItems } from '../../helpers/templateDownloads'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
 import store from '../../store/index'
 import { leaveTvPlayback } from '../../helpers/tvPlayback'
+import { releaseAndroidRotationFullscreenHandoff } from '../../helpers/player/androidFullscreen'
+import { createFullWindowCover } from '../../helpers/player/fullWindowPage'
 
 const route = useRoute()
 const router = useRouter()
@@ -1030,6 +1034,32 @@ const defaultViewingMode = computed(() => {
   const mode = store.getters.getDefaultViewingMode
   return process.env.IS_CAPACITOR && (process.env.IS_IOS || !mode.startsWith('fullscreen')) ? 'default' : mode
 })
+// Back while media loads in full window, or portrait on Android, starts it
+// inline, also when it loads again after an error.
+const leftFullWindow = ref(false)
+const startsInFullWindow = computed(() => !autoplaysInBackground.value && !leftFullWindow.value &&
+  defaultViewingMode.value.startsWith('fullwindow'))
+const loadingInFullWindow = computed(() => loading.value && startsInFullWindow.value && isTabPresented?.value !== false)
+const fullWindowCover = createFullWindowCover(tabId)
+watch(loadingInFullWindow, covers => {
+  if (covers) fullWindowCover.show(leaveFullWindowLoading)
+  else fullWindowCover.hide()
+}, { immediate: true })
+
+function leaveFullWindowLoading() {
+  if (store.getters.getTvLayout) {
+    leaveTvPlayback(tabId, router)
+    return
+  }
+  leftFullWindow.value = true
+  releaseAndroidRotationFullscreenHandoff(videoLayout.value)
+}
+
+/** @param {ToggleEvent} event */
+function handleFullscreenHostToggle(event) {
+  if (event.newState === 'closed' && loadingInFullWindow.value) leftFullWindow.value = true
+}
+
 let theatreModeToggledManually = false
 const layoutAnimator = createWatchLayoutAnimator()
 const theatreLayoutAvailable = ref(isTheatreLayoutAvailable(store))
@@ -2819,6 +2849,7 @@ watch([() => route.query.url, () => route.query.downloadId, () => route.query.do
   queuedAutoplay.value = takeQueuedPlayback(tabId, route.fullPath)
   pausedForRecovery.value = false
   streamedUrl = null
+  leftFullWindow.value = false
   loadMedia(url)
 }, { immediate: true })
 // Media that parental control kept from loading loads once it allows it
@@ -2851,6 +2882,7 @@ useTabLifecycle({
   beforeDispose: savePositionOnExit,
 })
 onBeforeUnmount(() => {
+  fullWindowCover.hide()
   window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: downloadMenuItems }))
   tabMediaCoordinator.setActionHandlers(tabId ?? 'web', 'playlist', {})
   savePositionOnExit()

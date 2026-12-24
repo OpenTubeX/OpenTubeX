@@ -1,5 +1,6 @@
 import { gamepadInputLast } from './gamepadInput'
 import { focusWithRemote, isTextField } from './focusWithRemote'
+import { isUnderFullWindowCover } from './player/fullWindowPage'
 import { isRendered } from './rendered'
 import { finishTvRowGlides } from './tvRowScroll'
 
@@ -804,7 +805,7 @@ function findFastTvListNeighbor(activeElement, direction) {
   for (const layer of document.querySelectorAll(GAMEPAD_LAYER_SELECTOR)) {
     if (layer instanceof HTMLElement && isVisible(layer)) return null
   }
-  if (document.querySelector('.ftVideoPlayer.fullWindow') !== null) return null
+  if (document.querySelector('.ftVideoPlayer.fullWindow, .fullWindowCover') !== null) return null
 
   const item = activeElement.closest('[data-feed-item-key], .mediaGrid > li')
   if (!(item instanceof HTMLElement) || !item.parentElement) return null
@@ -904,7 +905,8 @@ export function activateGamepadFocus({ remote = false } = {}) {
   if (
     !(activeElement instanceof HTMLElement) ||
     activeElement === document.body ||
-    !isVisible(activeElement)
+    !isVisible(activeElement) ||
+    isUnderFullWindowCover(activeElement)
   ) {
     return moveGamepadFocus('down', { remote })
   }
@@ -1124,10 +1126,11 @@ export function getNavigationRoot() {
     .findLast(element => element instanceof HTMLElement && isVisible(element))
   if (visibleLayer !== undefined) return visibleLayer.closest(PLAYER_OPTIONS_SHEET_SELECTOR) ?? visibleLayer
   // Fullscreen and full window cover the rest of the watch page with the
-  // player, so what lies beneath it keeps its layout but cannot be seen.
+  // player, or with its placeholder while it loads, so what lies beneath it
+  // keeps its layout but cannot be seen.
   const fullscreen = document.fullscreenElement
   if (fullscreen !== null) return fullscreen.querySelector('.ftVideoPlayer') ?? fullscreen
-  return Array.from(document.querySelectorAll('.ftVideoPlayer.fullWindow')).find(isVisible) ?? document
+  return Array.from(document.querySelectorAll('.ftVideoPlayer.fullWindow, .fullWindowCover')).find(isVisible) ?? document
 }
 
 export function hasVisibleGamepadLayer() {

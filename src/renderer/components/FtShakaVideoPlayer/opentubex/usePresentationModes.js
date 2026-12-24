@@ -62,17 +62,18 @@ export function usePresentationModes({
   let startInFullscreen = props.startInFullscreen
 
   function applyPendingPresentationModes() {
+    // Full window needs no Shaka UI, so the player starts in it before its first paint.
+    if (isActiveTab.value && startInFullwindow && fullWindow.getFullWindowListenerReady()) {
+      startInFullwindow = false
+      fullWindow.startInFullWindow()
+    }
+
     if (!getUi()) {
       return
     }
 
     // Only Picture-in-Picture continues while the Watch page is hidden.
     if (isActiveTab.value) {
-      if (startInFullwindow && fullWindow.getFullWindowListenerReady()) {
-        startInFullwindow = false
-        events.dispatchEvent(new CustomEvent('setFullWindow', { detail: true }))
-      }
-
       if (startInFullscreen && hasLoaded.value && process.env.IS_CAPACITOR) {
         // A manual entry in progress also fulfills the request.
         if (presentation.androidFullscreenHostActive.value || rotationFullscreen.getAndroidRotationFullscreen() || fullscreenOrientation.getAndroidFullscreenEntering()) {

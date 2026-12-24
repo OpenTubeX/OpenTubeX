@@ -497,6 +497,7 @@ import { MUSIC_MEDIA_TYPE } from '../../helpers/player/musicMediaType'
 import { getLimitedConnection } from '../../helpers/player/networkQualityLimit'
 import { getSavedChannelPreference } from '../../helpers/channel-preferences'
 import { getVideoRotationFit } from '../../helpers/player/videoRotation'
+import { uncoverPage } from '../../helpers/player/fullWindowPage'
 import { useAbRepeat } from './opentubex/useAbRepeat'
 import { useAdaptiveControlPanelLayout } from './opentubex/useAdaptiveControlPanelLayout'
 import { DOCKED_PANEL_CLOSE_ORDER } from './opentubex/dockedPanels'
@@ -2509,6 +2510,8 @@ onMounted(async () => {
     if (presentation.androidFullscreenHostActive.value) presentationModes.setStartInFullscreen(false)
   }
 
+  fullWindow.registerFullWindowListener()
+
   screenWakeBinding = playbackScreenWake?.bindVideo(videoElement, () =>
     !musicAudio.audioPlayerMode.value && !scrollMiniPlayer.scrollMiniPlayerDismissed.value && (autoPictureInPicture.isActiveTab.value || isCrossTabMiniPlayerPresented.value)
   )
@@ -2853,11 +2856,7 @@ onBeforeUnmount(() => {
   playbackState.initialAutoplayCanceled = false
   if (!shortsNavigationSuspended.value) {
     for (const panel of DOCKED_PANEL_CLOSE_ORDER) fullscreenPanels.closeDockedPanel(panel)
-    if (document.body.dataset.playerFullWindowOwner === mediaTabId) {
-      delete document.body.dataset.playerFullWindowOwner
-      document.body.classList.remove('playerFullWindow')
-      document.documentElement.classList.remove('appPlayerFullWindow')
-    }
+    uncoverPage(mediaTabId)
   }
 
   document.removeEventListener('keydown', keyboard.keyboardShortcutHandler)

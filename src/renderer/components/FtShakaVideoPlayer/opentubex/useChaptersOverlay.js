@@ -102,6 +102,10 @@ export function useChaptersOverlay({
     }
   }
 
+  // From the start, as a video that starts in full window reopens the panel
+  // before the controls are built.
+  events.addEventListener('setChaptersOverlay', handleSetChaptersOverlay)
+
   watch(() => props.sidebarChaptersOpen, () => {
     if (!presentation.isFullscreenOrFullWindow()) {
       syncChapterOverlayButton()
@@ -115,7 +119,6 @@ export function useChaptersOverlay({
     syncChapterOverlayButton,
     selectOverlayChapter,
     copyChapterTimestamp,
-    handleSetChaptersOverlay,
   }
 }
 

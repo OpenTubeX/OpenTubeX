@@ -11,6 +11,7 @@
         : useTheatreMode,
       noSidebar
     }"
+    @toggle="handleFullscreenHostToggle"
   >
     <!-- Suppress the compatibility click after dragging; keyboard navigation is handled on the document. -->
     <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
@@ -105,6 +106,7 @@
           <div
             v-else-if="isLoading"
             class="videoPlayer videoPlayerPlaceholder ft-shimmer"
+            :class="{ fullWindowCover: loadingInFullWindow }"
             data-tab-loading-indicator
           >
             <div
@@ -136,9 +138,9 @@
             />
           </div>
           <div
-            v-else-if="(ytDlpStreamsPending || (vrStreamsPending && !isYtDlpPlaybackRequested())) && (!isUpcoming || playabilityStatus === 'OK') && !errorMessage"
+            v-else-if="streamPlaceholderShown"
             class="videoPlayer videoPlayerPlaceholder streamPlaceholder"
-            :class="{ shortsPlayerPlaceholder: customShortsPlayerActive }"
+            :class="{ shortsPlayerPlaceholder: customShortsPlayerActive, fullWindowCover: loadingInFullWindow }"
             data-tab-loading-indicator
           >
             <FtRetryImage

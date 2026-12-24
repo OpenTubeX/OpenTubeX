@@ -144,12 +144,27 @@ test('a video plays on the whole screen, where Back shows what plays next and th
   await page.keyboard.press('ArrowRight')
   await pressUntilFocused(page, 'ArrowDown', page.locator(`${activeTab} [data-home-section="continueWatching"] .mediaGrid a`))
   await pressUntilFocused(page, 'ArrowLeft', card)
+  // The video never shows inside the page first: its loading placeholder and
+  // then its player fill the window on every frame.
+  await page.evaluate(selector => {
+    window.inlinePlayerFrames = 0
+    const countInlineFrame = () => {
+      const rect = document.querySelector(selector)?.getBoundingClientRect()
+      if (rect && (rect.width < window.innerWidth || rect.height < window.innerHeight)) window.inlinePlayerFrames++
+      window.inlinePlayerFrameRequest = requestAnimationFrame(countInlineFrame)
+    }
+    countInlineFrame()
+  }, `${activeTab} :is(.ftVideoPlayer, .videoPlayerPlaceholder)`)
   await page.keyboard.press('Enter')
 
   await expect(page).toHaveURL(new RegExp(`#/watch/${watchHistoryEntry.videoId}`))
   const player = page.locator(`${activeTab} .ftVideoPlayer`)
   await expect(player).toHaveClass(/\bfullWindow\b/)
   await waitForPlayback(page)
+  expect(await page.evaluate(() => {
+    cancelAnimationFrame(window.inlinePlayerFrameRequest)
+    return window.inlinePlayerFrames
+  })).toBe(0)
   await expect(player).toBeFocused()
 
   const watch = await page.evaluateHandle(findWatchComponent)
@@ -204,6 +219,28 @@ test('a video plays on the whole screen, where Back shows what plays next and th
   await expect(page).toHaveURL(/#\/home/)
   await expect(page.locator('.ftVideoPlayer')).toHaveCount(0)
   await expect(card).toBeFocused()
+})
+
+test('a dialog shows above a video that loads on the whole screen, and Back leaves both', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  // The video keeps loading.
+  await page.route(/\/youtubei\/v1\/player(?:\?|$)/, () => {})
+  await goTo(page, 'home')
+  await page.locator(`${activeTab} [data-home-section="continueWatching"] .mediaGrid a`).first().focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator(`${activeTab} .fullWindowCover`)).toBeVisible()
+
+  await page.evaluate(() => window.$store.dispatch('showCreatePlaylistPrompt', { title: 'Playlist' }))
+  // Playwright only clicks what nothing covers.
+  await page.locator('.prompt').getByRole('button', { name: 'Create' }).click({ trial: true })
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.prompt')).toHaveCount(0)
+  await expect(page).toHaveURL(new RegExp(`#/watch/${watchHistoryEntry.videoId}`))
+
+  // The placeholder hides the rail, so the remote needs Back to leave.
+  await page.keyboard.press('Escape')
+  await expect(page).toHaveURL(/#\/home/)
+  await expect(page.locator('.tvNavRail')).toBeVisible()
 })
 
 test('a Short plays in the full-window player, whose seek bar the remote reaches', async ({ app, page }) => {
