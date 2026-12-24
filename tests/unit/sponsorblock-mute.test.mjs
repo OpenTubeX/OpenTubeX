@@ -110,10 +110,13 @@ test('does not take a later mute for its own after the viewer unmuted right away
     controller.setSourceActive('segment', true)
     muted = false
     if (isReported) assert.equal(controller.handleVolumeChange(), false)
-    controller.setSourceActive('segment', false)
+    controller.setSourceActive('segment', true)
 
     muted = true
     assert.equal(controller.handleVolumeChange(), false)
     assert.equal(controller.isMutedBySponsorBlock(), false)
+
+    controller.setSourceActive('segment', false)
+    assert.equal(muted, true)
   }
 })

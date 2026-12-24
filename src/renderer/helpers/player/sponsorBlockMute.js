@@ -9,10 +9,6 @@ export function createSponsorBlockMuteController({ getMuted, setMuted }) {
 
   function applyMuted(muted) {
     if (getMuted() === muted) {
-      // The viewer undid the opposite change before its volumechange, which then never arrives
-      if (pendingMutedValue !== muted) {
-        pendingMutedValue = null
-      }
       return
     }
 
@@ -20,7 +16,13 @@ export function createSponsorBlockMuteController({ getMuted, setMuted }) {
     setMuted(muted)
   }
 
+  // The player also calls this regularly during a segment
   function setSourceActive(source, active) {
+    // The viewer undid the last change before its volumechange, which then never arrives
+    if (getMuted() !== pendingMutedValue) {
+      pendingMutedValue = null
+    }
+
     const wasActive = sources.size > 0
     const wasMutedBySponsorBlock = shouldMute()
 
