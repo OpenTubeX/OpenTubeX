@@ -22,6 +22,7 @@ export function usePlayerVolume({
   emit,
   video,
   hasLoaded,
+  shortsNavigationSuspended,
   controlIcons,
   playerStats,
   scrollMiniPlayer,
@@ -74,8 +75,8 @@ export function usePlayerVolume({
    */
   let volumeDevice = null
 
-  /** The volume that the video started with, or that unmuting it restores. */
-  let startVolume = 1
+  /** Whether the viewer chose the volume of this video, instead of only muting or unmuting it. */
+  let volumeChosen = false
 
   /**
    * Imported or synced settings aren't range-checked, so keep the step within the slider's range.
@@ -99,7 +100,8 @@ export function usePlayerVolume({
       cancelPendingVolumeUserSet()
       const video_ = video.value
       if (video_ && !video_.muted && video_.volume > 0) audibleVolume = video_.volume
-      emit('volume-user-set', volume)
+      // The page would save it for the channel of the Short that it shows by now
+      if (!shortsNavigationSuspended.value) emit('volume-user-set', volume)
     }
     volumeUserSetTimer = setTimeout(emitPendingVolumeUserSet, 500)
   }
@@ -112,7 +114,12 @@ export function usePlayerVolume({
   function toggleMuted() {
     const video_ = video.value
     video_.muted = !video_.muted && video_.volume > 0
-    if (!video_.muted && video_.volume === 0) video_.volume = audibleVolume
+    if (!video_.muted && video_.volume === 0) {
+      const wasChosen = volumeChosen
+      video_.volume = audibleVolume
+      reportVolumeChange(video_)
+      volumeChosen = wasChosen
+    }
   }
 
   function updateVolume() {
@@ -120,6 +127,7 @@ export function usePlayerVolume({
     const muted = video_.muted || video_.volume === 0
     const unmuted = handledState.muted && !video_.muted
     const isNewState = hasNewState(video_)
+    const isNewVolume = video_.volume !== handledState.volume
     handledState = { volume: video_.volume, muted: video_.muted }
     shortsControls.shortsMuted.value = muted
     scrollMiniPlayer.scrollMiniVolume.value = muted ? 0 : video_.volume
@@ -153,6 +161,8 @@ export function usePlayerVolume({
     }
 
     if (isMobilePlayer()) return
+
+    if (isNewVolume) volumeChosen = !muted
 
     // At volume 0, Shaka's mute button only unmutes, or jumps to full volume if its volume bar didn't mute
     if (video_.volume === 0 && !video_.muted) {
@@ -211,7 +221,7 @@ export function usePlayerVolume({
     videoElement.muted = muted
     handledState = { volume: videoElement.volume, muted: videoElement.muted }
     initialVolumeState = handledState
-    startVolume = audibleVolume
+    volumeChosen = false
     initialVolumeApplied = true
     emit('volume-updated', videoElement.muted ? 0 : videoElement.volume)
   }
@@ -235,7 +245,7 @@ export function usePlayerVolume({
     if (remembered === null || remembered.volume === 0) return
 
     // The viewer already chose a volume on this device before its name was known
-    if (wasUnknown && video_.volume > 0 && video_.volume !== startVolume) {
+    if (wasUnknown && volumeChosen) {
       setRememberedPlayerVolume(video_.volume, remembered.muted, volumeDevice)
       return
     }
@@ -254,8 +264,11 @@ export function usePlayerVolume({
     emit('volume-updated', muted ? 0 : volume)
   }
 
-  // Also runs shortly after the first video of a session opens, once the device is known
-  watch(audioOutputDevice, applyDeviceVolume)
+  // Also runs shortly after the first video of a session opens, once the device is known. A Short that was
+  // swiped away waits until the viewer returns, as the page would take its volume for the shown Short's.
+  watch([audioOutputDevice, shortsNavigationSuspended], () => {
+    if (!shortsNavigationSuspended.value && audioOutputDevice.value !== volumeDevice) applyDeviceVolume()
+  })
 
   // Retained Shorts players share the page's value with the other players
   onActivated(() => {
