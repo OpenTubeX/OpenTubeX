@@ -17,6 +17,8 @@ const POLYFILLED_FUNCTION = /^(?:rgba?|oklch)$/i
 // The native pseudo-class, not the popover polyfill's escaped class.
 const POPOVER_OPEN = /(?<!\\):popover-open\b/
 const LINEAR_EASING = /(?<![\w-])linear\(/i
+// Combined with other conditions, it could be false without linear(), too.
+const NO_LINEAR_EASING_QUERY = /^not\s*\(\s*(?:transition|animation)-timing-function\s*:\s*linear\([^()]*\)\s*\)$/i
 // The queries of CSS if(), as Sass has a function of the same name.
 const CSS_IF = /(?<![\w-])if\(\s*(?:not\s+)?\(*(?:style|media|supports)\(/i
 const NEEDS_PRECEDING_FALLBACK = new RegExp(`(?<![\\w-])subgrid(?![\\w-])|\\d(?:\\.\\d+)?r?cap(?![\\w-])|${LINEAR_EASING.source}|${CSS_IF.source}`, 'i')
@@ -247,8 +249,7 @@ const linearEasingMessages = stylelint.utils.ruleMessages(linearEasingName, {
 /** @type {import('stylelint').Rule} */
 const linearEasingRule = primary => (root, result) => {
   if (!stylelint.utils.validateOptions(result, linearEasingName, { actual: primary, possible: [true] })) return
-  const isFallbackBlock = node => node.type === 'atrule' && node.name === 'supports' &&
-    /^not\s/i.test(node.params) && LINEAR_EASING.test(node.params)
+  const isFallbackBlock = node => node.type === 'atrule' && node.name === 'supports' && NO_LINEAR_EASING_QUERY.test(node.params)
   /** Easings that still need a fallback, by property and the rules around them */
   const missing = new Map()
   root.walkDecls(/^--/, decl => {
@@ -261,7 +262,7 @@ const linearEasingRule = primary => (root, result) => {
     const key = JSON.stringify(scope)
     if (LINEAR_EASING.test(decl.value)) missing.set(key, [...missing.get(key) ?? [], decl])
     // Only a later declaration overrides the easing
-    else if (isFallback) missing.delete(key)
+    else if (isFallback && !CSS_IF.test(decl.value)) missing.delete(key)
   })
   for (const decl of [...missing.values()].flat()) {
     stylelint.utils.report({ ruleName: linearEasingName, result, node: decl, message: linearEasingMessages.rejected(decl.prop), word: decl.prop })
