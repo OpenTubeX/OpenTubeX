@@ -83,6 +83,7 @@ import { withoutLowViewSearchResults } from '../../helpers/search-minimum-views'
 import { getSearchSources } from '../../helpers/searchPlatforms'
 import { createSearchSources } from '../../helpers/searchSources'
 import { platformBadgesKey } from '../../helpers/subscribedBadges'
+import { useTabContext } from '../../tabs/TabContext'
 import { createMergedSearch } from '../../../platforms/mergedSearch'
 
 const props = defineProps({
@@ -98,10 +99,13 @@ const props = defineProps({
 })
 
 const { t, locale } = useI18n()
+const { isTabPresented } = useTabContext()
 
 provide(platformBadgesKey, true)
 
-const sources = computed(() => getSearchSources(store.getters, t).filter(({ id }) => !store.getters.getSearchExcludedSources.includes(id)))
+const includedSources = computed(() => getSearchSources(store.getters, t).filter(({ id }) => !store.getters.getSearchExcludedSources.includes(id)))
+/** The sources of the search on screen */
+const sources = shallowRef(includedSources.value)
 
 /** @type {import('vue').ShallowRef<import('../../../platforms/mergedSearch').MergedSearchState>} */
 const state = shallowRef({ results: [], loading: true, pending: [], errors: new Map(), hasMore: false, progress: 0 })
@@ -117,6 +121,7 @@ function startSearch() {
   controller = new AbortController()
   const { signal } = controller
   let resultCount = 0
+  sources.value = includedSources.value
   metadata.value = new Map()
   search = createMergedSearch({
     sources: createSearchSources(sources.value.map(({ id }) => id), props.query, props.type),
@@ -142,14 +147,11 @@ async function fillMissingMetadata(videos, signal) {
   if (found.size > 0 && !signal.aborted) metadata.value = new Map([...metadata.value, ...found])
 }
 
-// The options of a platform, such as the server that searches PeerTube, apply to the next search too
-watch(() => JSON.stringify([
-  props.query,
-  props.type,
-  sources.value.map(({ id }) => id),
-  store.getters.getShowFamilyFriendlyOnly,
-  store.getters.getPeerTubeSearchServer
-]), startSearch, { immediate: true })
+watch(() => JSON.stringify([props.query, props.type, store.getters.getShowFamilyFriendlyOnly]), startSearch, { immediate: true })
+// Searches open in other tabs keep their sources, as nobody asked to send them to another one
+watch(() => JSON.stringify([includedSources.value.map(({ id }) => id), store.getters.getPeerTubeSearchServer]), () => {
+  if (isTabPresented?.value !== false) startSearch()
+})
 onBeforeUnmount(() => controller?.abort())
 
 /** The settings that hide videos from YouTube's search hide them here too */

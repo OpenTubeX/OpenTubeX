@@ -165,4 +165,15 @@ test('searches all platforms at once, without the ones left out, and retries the
   await filters(page).getByRole('button', { name: 'Close', exact: true }).click()
   await expect(titles(page)).toHaveText(['Streamer'])
   expect(requests.youtube).toHaveLength(0)
+
+  // Including a platform in another tab doesn't send it this tab's search
+  await page.locator(sel.newTabButton).click()
+  await page.locator('.navFilterButton').click()
+  await choose(page, 'Included platforms', 'YouTube')
+  await filters(page).getByRole('button', { name: 'Close', exact: true }).click()
+  await search(page, 'go')
+  await expect.poll(() => requests.youtube.map(({ query }) => query)).toEqual(['go'])
+  await page.locator(sel.tabs).first().click()
+  await expect(titles(page)).toHaveText(['Streamer'])
+  expect(requests.youtube).toHaveLength(1)
 })
