@@ -130,6 +130,11 @@ test('the search history opens searches on the platform they ran on', async ({ p
   await entries.filter({ hasText: 'Twitch' }).click()
   await expect(titles(page)).toHaveText(['Twitch video'])
   expect(requests.twitch).toEqual(['VOD chess', 'VOD chess'])
+
+  // Without Twitch, its searches would run on YouTube
+  await page.evaluate(() => window.$store.dispatch('updateDisabledPlatforms', [...window.$store.getters.getDisabledPlatforms, 'twitch']))
+  await page.locator(sel.searchInput).fill('')
+  await expect(entries).toHaveText(['chess'])
 })
 
 test('searches all platforms at once, without the ones left out, and retries the one that failed', async ({ page }) => {

@@ -379,7 +379,7 @@ import { getSearchFilterTabId, getSearchHistoryEntryQuery } from '../../../searc
 import { ALL_PLATFORMS, defaultSearchSettings, getSearchRouteQuery, getSearchSettingsFromRouteQuery, getSearchTypes, hasSearchFilters, YOUTUBE } from '../../../searchSettings.js'
 import { CHANNEL_HANDLE_REGEX, formatDurationAsTimestamp, formatSubscriberCount, isUnloadedBackgroundTabClick, localizeAndAddKeyboardShortcutToActionTitle, openInternalPath, searchFiltersMatch, showInvidiousFallbackToast } from '../../helpers/utils'
 import { getSearchDurationLabel, getSearchFilterLabels } from '../../helpers/searchFilterLabels'
-import { getAvailableSearchSettings, getSearchPlatformName } from '../../helpers/searchPlatforms'
+import { getAvailableSearchSettings, getSearchPlatformName, getSearchPlatforms } from '../../helpers/searchPlatforms'
 import { translateWindowTitle } from '../../helpers/strings'
 import { getChannelHandleFromUrl } from '../../helpers/feed-metadata'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious-image-url'
@@ -739,13 +739,23 @@ function restoreSettingsWindow() {
 
 const usingOnlySearchHistoryResults = computed(() => lastSuggestionQuery.value.length === 0)
 
+/**
+ * Searches of platforms that the user turned off, or that this build doesn't
+ * search, can come from sync. They would open on YouTube, so they aren't listed.
+ * @param {{ searchSettings: { platform?: string } }[]} entries
+ */
+function withoutUnavailablePlatforms(entries) {
+  const platforms = getSearchPlatforms(store.getters.getDisabledPlatforms)
+  return entries.filter(({ searchSettings: { platform } }) => platform === undefined || platforms.includes(platform))
+}
+
 /** @type {import('vue').ComputedRef<object[]>} */
 const latestMatchingSearchHistoryEntries = computed(() => {
-  return store.getters.getLatestMatchingSearchHistoryEntries(lastSuggestionQuery.value)
+  return withoutUnavailablePlatforms(store.getters.getLatestMatchingSearchHistoryEntries(lastSuggestionQuery.value))
 })
 
 /** @type {import('vue').ComputedRef<object[]>} */
-const latestSearchHistoryEntries = computed(() => store.getters.getLatestSearchHistoryEntries)
+const latestSearchHistoryEntries = computed(() => withoutUnavailablePlatforms(store.getters.getLatestSearchHistoryEntries))
 
 const activeSearchHistoryEntries = computed(() => usingOnlySearchHistoryResults.value
   ? latestSearchHistoryEntries.value
