@@ -548,7 +548,7 @@ async function loadSyncSettings(key, defaults = {}, settingWrites = createSettin
     resolveMergedThemeEntry,
     CUSTOM_THEMES_SYNC_KEY: 'customThemes',
     SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY: 'subscriptionChannelSettings',
-    PLAYLIST_PREFERENCES_SYNC_KEYS: ['playlistPreferences', 'playlistWatchedThresholds', 'playlistAudioOnly'],
+    PLAYLIST_PREFERENCES_SYNC_KEYS: ['playlistPreferences', 'playlistWatchedThresholds', 'playlistAudioOnly', 'playlistMusicMode'],
     normalizeCustomThemes: value => value,
     getSyncableSettingKeys: () => [key].flat(),
     isSettingSyncEnabled: () => false,

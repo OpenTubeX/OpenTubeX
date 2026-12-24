@@ -4511,6 +4511,54 @@ test.describe('with a playlist that mixes episodes and videos', () => {
     await expectPlaying(page)
   })
 
+  test('a playlist set to Music Mode plays in it on either page until the player turns it off or the tab leaves it', async ({ app, page }) => {
+    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+    await mockPlayableWatchPage(app, page)
+    await prepareTwitchYtDlp(app, page, 'https://media.example.test/', false)
+    await page.evaluate(async entries => {
+      const store = window.$store
+      await store.dispatch('updateDefaultPlayback', 2)
+      await store.dispatch('updatePlaylist', { _id: 'mixed', musicMode: true })
+      for (const entry of entries) await store.dispatch('updateHistory', entry)
+    }, [VIDEO, entry(EPISODES[0], 'item-1', 'Episode 1'), entry(EPISODES[1], 'item-2', 'Episode 2')]
+      .map(video => ({ ...video, watchProgress: 10, timeWatched: Date.now(), isLive: false })))
+    const tab = await page.evaluate(() => window.ftElectron.tabs.create({ route: '/watch/jNQXAC9IVRw?playlistId=mixed&playlistType=user&playlistItemId=item-video', makeActive: false }))
+    await page.locator(`.tab[data-tab-id="${tab.id}"]`).click()
+    /** The entries load paused, so they stay where they start. */
+    const expectStart = async (path, position, rate) => {
+      await expect.poll(() => currentRoute(page)).toMatchObject(path.startsWith('/watch/') ? { path } : { path: '/external-media', url: path })
+      await expect.poll(() => page.locator(`${activeTab} video`).evaluate(element => (
+        element.readyState >= 2 && [Math.round(element.currentTime), element.playbackRate]
+      )).catch(() => false)).toEqual([position, rate])
+      await expect(page.locator('.musicModeIndicator')).toHaveCount(rate === 1 ? 1 : 0)
+    }
+    const watchPage = () => watchViewHandle(page, tab.id)
+
+    await expectStart('/watch/jNQXAC9IVRw', 0, 1)
+    await (await watchPage()).evaluate(view => view.handleSkipToPrev())
+    await expectStart(EPISODES[0], 0, 1)
+    await page.keyboard.press('Shift+N')
+    await expectStart('/watch/jNQXAC9IVRw', 0, 1)
+
+    // Turning it off in the player lasts for the rest of the playlist.
+    await page.evaluate(tabId => window.$store.commit('setTabMusicMode', { tabId, value: false }), tab.id)
+    await expectStart('/watch/jNQXAC9IVRw', 0, 2)
+    await page.keyboard.press('Shift+N')
+    await expectStart(EPISODES[1], 10, 2)
+
+    await page.keyboard.press('Shift+P')
+    await expectStart('/watch/jNQXAC9IVRw', 10, 2)
+
+    // Videos outside the playlist keep the usual speed and position, and returning to it starts its Music Mode again.
+    const watch = await watchPage()
+    const open = query => watch.evaluate((view, query) => view.tabRouter.push({ path: '/watch/jNQXAC9IVRw', query }), query)
+    await open({})
+    await expect.poll(() => watch.evaluate(view => view.watchingPlaylist)).toBe(false)
+    await expectStart('/watch/jNQXAC9IVRw', 10, 2)
+    await open({ playlistId: 'mixed', playlistType: 'user', playlistItemId: 'item-video' })
+    await expectStart('/watch/jNQXAC9IVRw', 0, 1)
+  })
+
   test('the media page follows the watch page\'s Autoplay choice for the playlist', async ({ app, page }) => {
     test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     await mockPlayableWatchPage(app, page)

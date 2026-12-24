@@ -1,4 +1,4 @@
-import { computed, ref, toRaw, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, toRaw, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import store from '../store/index'
@@ -175,6 +175,20 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
     if (value?.autoplayChosen) store.commit('setPlaylistAutoplay', { tabId: sessionTabId, key: routePlaylistSessionKey(value.route), autoplay: value.autoplay })
     store.commit('setPlaylistAfterQueue', { tabId: sessionTabId, value: null })
   }
+
+  // Like on the watch page, the entries of a playlist set to Music Mode play in
+  // it. A profile switch replaces the playlists, but the entry that already
+  // plays keeps its mode, so its speed doesn't change.
+  let musicModeEntry = null
+  watch([() => `${route.query.playlistId ?? ''}\n${route.query.url}`, () => store.getters.getPlaylistsReady], ([entry, ready]) => {
+    if (!ready || entry === musicModeEntry) return
+    musicModeEntry = entry
+    store.commit('setTabMusicModePlaylist', { tabId: sessionTabId, playlist: playlist.value })
+  }, { immediate: true })
+  onBeforeUnmount(() => {
+    // The watch page can continue the playlist and takes over its Music Mode
+    if (!route.path.startsWith('/watch/')) store.commit('setTabMusicModePlaylist', { tabId: sessionTabId, playlist: null })
+  })
 
   let removedEntry = null
 

@@ -160,6 +160,14 @@ export const playbackRuntimeMethods = {
     this.activeFormat = 'audio'
   },
 
+  /**
+   * Turns on Music Mode for the videos of user playlists set to it, until the
+   * tab leaves the playlist. Runs after `checkIfPlaylist`, like audio only.
+   */
+  applyPlaylistMusicMode() {
+    this.$store.commit('setTabMusicModePlaylist', { tabId: this.tabId ?? 'web', playlist: this.selectedUserPlaylist })
+  },
+
   /** Plays the current video with audio only, as Play in Background does. */
   resumeInBackground() {
     // Play first: a format switch restores the paused state it started from.

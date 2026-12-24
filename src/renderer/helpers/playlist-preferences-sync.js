@@ -9,6 +9,7 @@ export const PLAYLIST_PREFERENCES_SYNC_KEY = 'playlistPreferences'
 // they do not know, so later preferences sync under their own key and edit time.
 export const PLAYLIST_WATCHED_THRESHOLD_SYNC_KEY = 'playlistWatchedThresholds'
 export const PLAYLIST_AUDIO_ONLY_SYNC_KEY = 'playlistAudioOnly'
+export const PLAYLIST_MUSIC_MODE_SYNC_KEY = 'playlistMusicMode'
 
 /**
  * @param {unknown} value
@@ -33,6 +34,10 @@ const PREFERENCE_GROUPS = {
   [PLAYLIST_AUDIO_ONLY_SYNC_KEY]: {
     timestampKey: 'audioOnlyUpdatedAt',
     fields: { audioOnly: normalizeBoolean },
+  },
+  [PLAYLIST_MUSIC_MODE_SYNC_KEY]: {
+    timestampKey: 'musicModeUpdatedAt',
+    fields: { musicMode: normalizeBoolean },
   },
 }
 

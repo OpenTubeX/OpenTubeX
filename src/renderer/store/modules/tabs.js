@@ -58,6 +58,12 @@ const state = {
   /** @type {Record<string, { videoId: string, value: number }>} */
   videoRotationByTabId: {},
   musicModeByTabId: {},
+  /**
+   * The playlist set to Music Mode that each tab plays, and whether it still
+   * plays in it, as the player's toggle can turn it off until the tab leaves it.
+   * @type {Record<string, { playlistId: string, enabled: boolean }>}
+   */
+  musicModePlaylistByTabId: {},
   skipSilenceByTabId: {}
 }
 
@@ -84,7 +90,7 @@ const getters = {
     const rotation = state.videoRotationByTabId[tabId]
     return rotation?.videoId === videoId ? rotation.value : 0
   },
-  getTabMusicMode: (state) => (tabId) => state.musicModeByTabId[tabId] ?? false,
+  getTabMusicMode: (state) => (tabId) => state.musicModePlaylistByTabId[tabId]?.enabled ?? state.musicModeByTabId[tabId] ?? false,
   getTabs: (state) => state.tabs,
   getTabGroups: (state) => state.groups,
   getClosedTabs: (state) => state.closedTabs,
@@ -239,6 +245,11 @@ const mutations = {
         delete state.musicModeByTabId[tabId]
       }
     }
+    for (const tabId of Object.keys(state.musicModePlaylistByTabId)) {
+      if (tabId !== 'web' && !incomingIds.has(tabId)) {
+        delete state.musicModePlaylistByTabId[tabId]
+      }
+    }
   },
 
   setPresentedTab(state, tabId) {
@@ -388,6 +399,22 @@ const mutations = {
 
   setTabMusicMode(state, { tabId, value }) {
     state.musicModeByTabId[tabId] = value === true
+    const playlist = state.musicModePlaylistByTabId[tabId]
+    if (playlist) playlist.enabled = value === true
+  },
+
+  /**
+   * Set for each video a tab starts, so that a playlist set to Music Mode plays
+   * in it, and the tab returns to its own choice after the playlist.
+   * @param {any} state
+   * @param {{ tabId: string, playlist: { _id: string, musicMode?: boolean } | null | undefined }} payload the user playlist the video plays from
+   */
+  setTabMusicModePlaylist(state, { tabId, playlist }) {
+    if (playlist?.musicMode !== true) {
+      delete state.musicModePlaylistByTabId[tabId]
+    } else if (state.musicModePlaylistByTabId[tabId]?.playlistId !== playlist._id) {
+      state.musicModePlaylistByTabId[tabId] = { playlistId: playlist._id, enabled: true }
+    }
   },
 
   setTabSkipSilence(state, { tabId, value }) {

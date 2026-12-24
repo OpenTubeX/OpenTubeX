@@ -526,18 +526,19 @@ test('playlist preferences sync between devices that know the playlist by differ
   assert.deepEqual(other.store.state.playlists.playlists.map(preferences), creator.store.state.playlists.playlists.map(preferences))
 })
 
-test('playlist removal thresholds and audio only sync and survive released clients rewriting the other preferences', async () => {
+test('playlist removal thresholds, audio only, and Music Mode sync and survive released clients rewriting the other preferences', async () => {
   const thresholdKey = playlistPreferencesSync.PLAYLIST_WATCHED_THRESHOLD_SYNC_KEY
   const audioOnlyKey = playlistPreferencesSync.PLAYLIST_AUDIO_ONLY_SYNC_KEY
+  const musicModeKey = playlistPreferencesSync.PLAYLIST_MUSIC_MODE_SYNC_KEY
   const client = createPlaylistClient()
-  const edit = { _id: 'playlist', removeWatchedVideos: true, removeWatchedVideosThreshold: 100, audioOnly: true }
+  const edit = { _id: 'playlist', removeWatchedVideos: true, removeWatchedVideosThreshold: 100, audioOnly: true, musicMode: true }
   playlistPreferencesSync.stampPlaylistPreferenceEdits(edit, { _id: 'playlist' })
   const creator = createPlaylistDevice([edit], { playlist: { remoteId: 'playlist' } })
   const other = createPlaylistDevice([{ _id: 'playlist' }], { playlist: { remoteId: 'playlist' } })
   creator.previous = await context.syncSettings(client, creator.store, creator.previous, creator.snapshot)
   other.previous = await context.syncSettings(client, other.store, other.previous, other.snapshot)
   assert.deepEqual(playlistPreferencesSync.normalizePlaylistPreferences(other.store.state.playlists.playlists[0]),
-    { addVideosToTop: false, shuffleByDefault: false, removeWatchedVideos: true, removeWatchedVideosThreshold: 100, audioOnly: true })
+    { addVideosToTop: false, shuffleByDefault: false, removeWatchedVideos: true, removeWatchedVideosThreshold: 100, audioOnly: true, musicMode: true })
 
   // Released clients rewrite only the preferences they know.
   const preferences = client.entries.find(entry => entry.key === playlistKey)
@@ -548,17 +549,20 @@ test('playlist removal thresholds and audio only sync and survive released clien
   assert.equal(playlist.shuffleByDefault, true)
   assert.equal(playlist.removeWatchedVideosThreshold, 100)
   assert.equal(playlist.audioOnly, true)
+  assert.equal(playlist.musicMode, true)
   assert.deepEqual(client.entries.find(entry => entry.key === thresholdKey).value.playlist.value, { removeWatchedVideosThreshold: 100 })
   assert.deepEqual(client.entries.find(entry => entry.key === audioOnlyKey).value.playlist.value, { audioOnly: true })
+  assert.deepEqual(client.entries.find(entry => entry.key === musicModeKey).value.playlist.value, { musicMode: true })
 
-  // Going back to the global threshold and turning audio only off sync too.
-  const reset = { removeWatchedVideosThreshold: null, audioOnly: false }
+  // Going back to the global threshold and turning the options off sync too.
+  const reset = { removeWatchedVideosThreshold: null, audioOnly: false, musicMode: false }
   playlistPreferencesSync.stampPlaylistPreferenceEdits(reset, playlist)
   Object.assign(playlist, reset)
   other.previous = await context.syncSettings(client, other.store, other.previous, other.snapshot)
   creator.previous = await context.syncSettings(client, creator.store, creator.previous, creator.snapshot)
   assert.equal(creator.store.state.playlists.playlists[0].removeWatchedVideosThreshold, null)
   assert.equal(creator.store.state.playlists.playlists[0].audioOnly, false)
+  assert.equal(creator.store.state.playlists.playlists[0].musicMode, false)
   assert.equal(creator.store.state.playlists.playlists[0].shuffleByDefault, true)
 })
 

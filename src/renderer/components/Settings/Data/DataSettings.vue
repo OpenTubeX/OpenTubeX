@@ -1915,11 +1915,12 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
     'removeWatchedVideos',
     'removeWatchedVideosThreshold',
     'audioOnly',
+    'musicMode',
     'sortOrder',
     'sourcePlaylistId',
   ]
 
-  const BOOLEAN_PLAYLIST_KEYS = ['addVideosToTop', 'shuffleByDefault', 'removeWatchedVideos', 'audioOnly']
+  const BOOLEAN_PLAYLIST_KEYS = ['addVideosToTop', 'shuffleByDefault', 'removeWatchedVideos', 'audioOnly', 'musicMode']
 
   const ignoredKeys = [
     'title',
@@ -1930,6 +1931,7 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
     'preferencesUpdatedAt',
     'watchedThresholdUpdatedAt',
     'audioOnlyUpdatedAt',
+    'musicModeUpdatedAt',
     'removeOnWatched',
 
     'thumbnail',
@@ -2115,6 +2117,7 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
       ...(Object.hasOwn(playlistObject, 'removeWatchedVideos') ? { removeWatchedVideos: playlistObject.removeWatchedVideos } : {}),
       ...(Object.hasOwn(playlistObject, 'removeWatchedVideosThreshold') ? { removeWatchedVideosThreshold: playlistObject.removeWatchedVideosThreshold } : {}),
       ...(Object.hasOwn(playlistObject, 'audioOnly') ? { audioOnly: playlistObject.audioOnly } : {}),
+      ...(Object.hasOwn(playlistObject, 'musicMode') ? { musicMode: playlistObject.musicMode } : {}),
       ...(Object.hasOwn(playlistObject, 'sortOrder') ? { sortOrder: playlistObject.sortOrder } : {}),
       ...(Object.hasOwn(playlistObject, 'sourcePlaylistId') ? { sourcePlaylistId: playlistObject.sourcePlaylistId } : {}),
       videos: orderedVideos

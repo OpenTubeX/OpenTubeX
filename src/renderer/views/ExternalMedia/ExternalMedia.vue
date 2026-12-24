@@ -1000,6 +1000,7 @@ const downloadMenuItems = computed(() => downloadTemplateMenuItems({
 function openDownloadMenu() {
   openButtonMenu(downloadButton.value.$el, downloadMenuItems, t('Downloads.Download'))
 }
+const musicMode = computed(() => store.getters.getTabMusicMode(tabId ?? 'web'))
 const defaultPlaybackRate = computed(() => store.getters.getDefaultPlayback)
 const currentPlaybackRate = ref(defaultPlaybackRate.value)
 /** @type {import('vue').Ref<boolean | null>} null until the player reports it */
@@ -1769,11 +1770,13 @@ function restoreCompanionPosition() {
 }
 
 /**
- * Like on the watch page, a timestamp link starts there instead of at the saved position.
+ * Like on the watch page, a timestamp link starts there instead of at the saved
+ * position, and Music Mode starts from the beginning.
  * @param {number | null} duration
  */
 function getStartPosition(duration) {
   if (startTimestamp !== null && (!Number.isFinite(duration) || startTimestamp < duration)) return startTimestamp
+  if (musicMode.value) return null
   if (!store.getters.getRememberHistory || playsSection.value || store.getters.getWatchedProgressSavingMode === 'never') return null
   const position = historyEntry.value?.watchProgress
   // Like on the watch page, media within two seconds of its end restarts.
@@ -2112,7 +2115,7 @@ function updateVolume(volume) {
 function applyChannelPreferences() {
   if (channelPreferencesApplied) return
   channelPreferencesApplied = true
-  const speed = Number.parseFloat(String(getSavedChannelPreference(store, channelPreferenceKey.value, 'playbackSpeed')))
+  const speed = musicMode.value ? 1 : Number.parseFloat(String(getSavedChannelPreference(store, channelPreferenceKey.value, 'playbackSpeed')))
   currentPlaybackRate.value = Number.isFinite(speed) && speed > 0 ? speed : defaultPlaybackRate.value
   const quality = getSavedChannelPreference(store, channelPreferenceKey.value, 'videoQuality') ?? store.getters.getDefaultQuality
   // The player lowers it on metered and roaming networks, and raises it again when the network changes
@@ -2763,6 +2766,10 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     const historyRead = store.dispatch('ensureHistoryEntries', [historyId.value]).catch(error => {
       console.error('Failed to read the saved position', error)
     })
+    // Nor the playlists, one of which can start its entries in Music Mode
+    const playlistsRead = route.query.playlistType === 'user' && store.dispatch('ensurePlaylistsLoaded').catch(error => {
+      console.error('Failed to read the playlists', error)
+    })
     // Podcast episodes take their title and cover from the cached feed.
     const rssRead = Promise.resolve(rssFeedCacheLoaded).catch(error => {
       console.error('Failed to read the cached feeds', error)
@@ -2788,7 +2795,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
       if (downloaded === null) throw error
       return downloaded
     })
-    await Promise.all([historyRead, rssRead])
+    await Promise.all([historyRead, playlistsRead, rssRead])
     if (generation !== loadGeneration) {
       downloaded?.files.release()
       releaseTwitchVodRegistration(result.source)
