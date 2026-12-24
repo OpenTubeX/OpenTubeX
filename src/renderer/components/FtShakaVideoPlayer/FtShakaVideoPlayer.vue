@@ -542,6 +542,7 @@ import { useControlsContainerClicks } from './opentubex/useControlsContainerClic
 import { useSeekBarPreview } from './opentubex/useSeekBarPreview'
 import { usePopularityGraph } from './opentubex/usePopularityGraph'
 import { useOverflowMenuLayout } from './opentubex/useOverflowMenuLayout'
+import { useAndroidIdleRefreshRate } from './opentubex/useAndroidIdleRefreshRate'
 import { useAndroidSystemBars } from './opentubex/useAndroidSystemBars'
 import { usePlayerLocale } from './opentubex/usePlayerLocale'
 import { useFullscreenOrientation } from './opentubex/useFullscreenOrientation'
@@ -1956,6 +1957,8 @@ useRootClass('appMiniBarSingleRow', () => mobileMiniBarShown.value && scrollMini
 
 const playerStats = usePlayerStats({ ...playerContext, videoGeometry, activeLegacyFormat })
 
+const idleRefreshRate = useAndroidIdleRefreshRate({ ...playerContext, activeLegacyFormat, musicAudio, videoHidden })
+
 const playerVolume = usePlayerVolume({
   ...playerContext,
   controlIcons,
@@ -2398,6 +2401,7 @@ const mediaEvents = useMediaEvents({
   controlIcons,
   endedScreen,
   fullscreenOrientation,
+  idleRefreshRate,
   mediaSession,
   miniPlayerButtons,
   paidPromotionBadge,

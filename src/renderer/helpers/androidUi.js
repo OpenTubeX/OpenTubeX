@@ -292,6 +292,27 @@ export function setAndroidTransientSystemBars(enabled) {
   return AndroidUi?.setTransientSystemBars({ enabled }) ?? Promise.resolve()
 }
 
+const idleRefreshRatePlayers = new Set()
+/** @type {boolean | null} */
+let idleRefreshRateEnabled = null
+
+/**
+ * Lets the display slow down to 60 Hz while nobody uses the app, for as long as
+ * any player allows it.
+ * @param {object} player identifies the player, since a tab's player can start before the previous tab's stops
+ * @param {boolean} allowed
+ */
+export function allowAndroidIdleRefreshRate(player, allowed) {
+  if (allowed) idleRefreshRatePlayers.add(player)
+  else idleRefreshRatePlayers.delete(player)
+  const enabled = idleRefreshRatePlayers.size > 0
+  if (!AndroidUi || enabled === idleRefreshRateEnabled) return
+  idleRefreshRateEnabled = enabled
+  AndroidUi.setIdleRefreshRateEnabled({ enabled }).catch(error => {
+    console.error('Failed to update the idle refresh rate:', error)
+  })
+}
+
 function setAndroidSystemBarVisible(bar, visible) {
   if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SystemBars')) {
     return Promise.resolve()
