@@ -78,6 +78,7 @@
         downloadedPlayer: downloaded,
         autoQualityUnavailable: !autoQualitySupported,
         classicPlayerControls: !useFrostedGlassPlayerUi,
+        controlsPending: !controlsBuilt,
         fullWindow: fullWindowLayout,
         tvUpNextShown: showTvUpNext && $slots['tv-up-next'] !== undefined,
         shortsPlayer,
@@ -2074,6 +2075,7 @@ const uiConfiguration = usePlayerUiConfiguration({
   showMonoAudioToggle,
   videoVolumeMouseScroll,
 })
+const { controlsBuilt } = uiConfiguration
 
 const { getMiniPlayerHandoffHeight } = useMiniPlayerPresentation({
   ...playerContext,
