@@ -640,7 +640,8 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Navigacija u stilu Vim'
-      Description: 'Prema zadanim postavkama J i K pomiču stranicu, a F prikazuje oznake koje otvaraju poveznicu kada ih upišete, kao s proširenjem Vimium. Reproduktor u fokusu zadržava vlastite prečace.'
+      Description: Prema zadanim postavkama J i K pomiču stranicu, a F prikazuje oznake koje otvaraju poveznicu kada ih upišete, kao s proširenjem Vimium.
+      Tooltip: Reproduktor u fokusu zadržava vlastite prečace.
       Scroll Step: 'Korak pomicanja u stilu Vim'
       Scroll Step Description: 'Koliko daleko pomiče jedan pritisak na J ili K (zadane tipke). Uz veći korak i držanje tipke pomiče brže.'
     Open Profile List First:
@@ -671,6 +672,7 @@ Settings:
       Title Lines: "Retci naslova"
       Unlimited: "Neograničeno"
     Switch to New Tabs: "Prebaci se na nove kartice"
+    Switch to New Tabs Description: „Otvori u novoj kartici” i {modifier}+klik na poveznicu prebacuju se na novu karticu.
     Close Window With Last Tab: 'Zatvori prozor pri zatvaranju posljednje kartice'
     Preferred Video Codec: Preferirani videokodek
     Fallback Video Codec: Zamjenski videokodek
@@ -764,26 +766,30 @@ Settings:
       Auto-translate Descriptions: Automatski prevodi opise
       Auto-translate Posts: Automatski prevodi objave
       Never Translate: Nikad ne prevodi tekst na jeziku
+      Never Translate Tooltip: Neprevedeni tekst videozapisa i automatske sinkronizacije također koriste ovaj popis.
       Choose Language: Odaberi jezik
-      Description: Tekst na jeziku aplikacije već je izuzet. Dodajte druge jezike koje razumijete. Neprevedeni tekst videozapisa i automatske sinkronizacije također koriste ovaj popis.
+      Description: Tekst na jeziku aplikacije već je izuzet. Dodajte druge jezike koje razumijete.
       Remove Language: Ponovno prevodi tekst ({language})
       Enable Live Chat Translations: "Omogući prijevode razgovora uživo"
       Auto-translate Live Chat: "Automatski prevodi razgovor uživo"
       Translation Service: "Usluga prevođenja"
       YouTube: "YouTube"
       On This Device: "Na ovom uređaju"
-      Device Description: "Prevodi bez slanja teksta bilo kamo, pomoću Mozillinih jezičnih modela. Model svakog jezika preuzima se s poslužitelja {host} kada prvi put prevodite s tog jezika."
+      Device Description: Prevodi bez slanja teksta bilo kamo, pomoću Mozillinih jezičnih modela.
+      Device Tooltip: Model svakog jezika preuzima se s poslužitelja {host} kada prvi put prevodite s tog jezika.
       Language Models: "Preuzeti jezični modeli"
       No Language Models: "Još nema nijednog"
       Delete Language Model: "Izbriši jezični model {source} → {target}"
       Download Language: "Preuzmi jezik"
-      Download Language Description: "Preuzima modele između jezika i engleskog, tako da njegovo prevođenje kasnije ne zahtijeva preuzimanje. Prijevodi između dva druga jezika idu preko engleskog."
+      Download Language Description: Preuzima modele između jezika i engleskog, tako da njegovo prevođenje kasnije ne zahtijeva preuzimanje.
+      Download Language Tooltip: Prijevodi između dva druga jezika idu preko engleskog.
       Downloading Language: "Preuzimanje: {language}"
       Keep Language Model Loaded: "Zadrži jezični model {source} → {target} učitanim"
       Keep Loaded Description: "Prikvačeni modeli učitavaju se pri pokretanju aplikacije i ostaju u memoriji, pa njihovi prijevodi počinju odmah."
       Language Download Failed: "Nije moguće preuzeti jezične modele za: {language}"
       Download Models: "Preuzimanje jezičnih modela"
-      Download Models Description: "„Kad prevodim” preuzima samo za prijevode koje sami pokrenete, dok automatski prijevodi koriste preuzete modele. „Prvo pitaj” također sprječava ažuriranje preuzetih modela."
+      Download Models Description: Odaberi kada se jezični modeli smiju preuzimati i ažurirati.
+      Download Models Tooltip: „Kad prevodim” preuzima samo za prijevode koje sami pokrenete, dok automatski prijevodi koriste preuzete modele. „Prvo pitaj” također sprječava ažuriranje preuzetih modela.
       Download Model Modes:
         Always: "Automatski"
         Manual: "Kad prevodim"
@@ -858,7 +864,8 @@ Settings:
       Tooltip: Reproduciraj animirane slike u komentarima i odgovorima bez prelaska pokazivačem preko njih. Smanjeno kretanje ostavlja ih nepomičnima.
     Exact Publish Dates:
       Label: Prikaži točne datume objave
-      Description: Prikaži datume umjesto vremena poput „prije 2 tjedna”. Popisi za koje YouTube ne daje točan datum, primjerice rezultati pretraživanja, zadržavaju relativno vrijeme. U feedovima pretplata najnoviji videozapisi dobivaju datume pri sljedećem osvježavanju.
+      Description: Prikaži datume umjesto vremena poput „prije 2 tjedna”.
+      Tooltip: Popisi za koje YouTube ne daje točan datum, primjerice rezultati pretraživanja, zadržavaju relativno vrijeme. U feedovima pretplata najnoviji videozapisi dobivaju datume pri sljedećem osvježavanju.
     Days in Durations:
       Label: Prikaži dane u dugim trajanjima
       Description: Prikaži vremena od 24 sata ili više kao „1:10:04:50”, s danima na početku, umjesto „34:04:50”.
@@ -1122,7 +1129,7 @@ Settings:
       Description: Odaberi koliko videozapisa reproduktor učitava unaprijed i zadržava učitanim.
       Buffer Ahead Hint: Veći međuspremnik unaprijed održava reprodukciju tijekom duljih prekida veze, ali preuzima videozapis koji možda nećeš gledati.
       Rewind Buffer Hint: Veći međuspremnik za premotavanje natrag omogućuje ti skok unatrag bez ponovnog preuzimanja, ali troši više memorije.
-      Buffer Before Playing Hint: Čekanje da se učita veći dio trenutačnog videozapisa prije reprodukcije sprječava ponovljena zaustavljanja na nestabilnim vezama, ali reprodukcija počinje kasnije i sporije se nastavlja nakon premotavanja.
+      Buffer Before Playing Hint: Učitavanje više videozapisa unaprijed sprječava ponovljena zaustavljanja, ali videozapisi počinju kasnije, i nakon premotavanja.
       Preset: Predložak međuspremanja
       Presets:
         Data Saver: Ušteda podataka
@@ -1137,11 +1144,13 @@ Settings:
       Buffer Before Playing Tooltip: 'Koliko se videozapisa mora učitati prije nego što reprodukcija započne ili se nastavi nakon pražnjenja međuspremnika. Standardno: {value}'
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: "Najveća kvaliteta na mrežama s ograničenjem podataka"
+      Description: Na mobilnim podacima i drugim mrežama s ograničenjem podataka videozapisi počinju u ovoj ili nižoj kvaliteti.
       No Limit: "Bez ograničenja"
-      Tooltip: "Na mobilnim podacima i drugim mrežama s ograničenjem podataka videozapisi počinju u ovoj ili nižoj kvaliteti. U playeru i dalje možete odabrati višu kvalitetu."
+      Tooltip: U playeru i dalje možete odabrati višu kvalitetu.
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Najveća kvaliteta u roamingu"
-      Tooltip: "U roamingu videozapisi počinju u ovoj ili nižoj kvaliteti. Ako mreža također ima ograničenje podataka i ograničenje za mreže s ograničenjem podataka je niže, primjenjuje se ono. U playeru i dalje možete odabrati višu kvalitetu."
+      Description: U roamingu videozapisi počinju u ovoj ili nižoj kvaliteti.
+      Tooltip: Ako mreža također ima ograničenje podataka i ograničenje za mreže s ograničenjem podataka je niže, primjenjuje se ono. U playeru i dalje možete odabrati višu kvalitetu.
     Enable DLNA Casting: "Omogući DLNA emitiranje"
     Skip Unavailable Playlist Videos: "Preskoči nedostupne videozapise na popisima za reprodukciju"
     Show Up Next Prompt: "Prikaži sljedeće prije kraja videozapisa"
@@ -1262,6 +1271,7 @@ Settings:
     Upcoming Videos to Preload: "Broj videozapisa za predučitavanje"
     Upcoming RSS Episodes to Preload: "Broj RSS epizoda za predučitavanje"
     Concurrent Preloads: "Istodobna predučitavanja"
+    Concurrent Preloads Description: Najveći broj yt-dlp procesa koji se koriste za istodobno predučitavanje videozapisa i RSS epizoda.
     Ignore System Rotation Lock for Fullscreen: Zanemari zaključavanje rotacije sustava za cijeli zaslon
     Keep Status Bar Hidden in Fullscreen: "Zadrži traku stanja skrivenom na cijelom zaslonu"
     Swipe Left or Right to Seek in Fullscreen: Povucite ulijevo ili udesno za premotavanje na cijelom zaslonu
@@ -1406,7 +1416,11 @@ Settings:
       On Unmetered Networks: Na mrežama bez ograničenja podataka
       While Charging: Tijekom punjenja
     Remove Listened Episodes: Ukloni preuzete epizode nakon slušanja
+    Remove Listened Episodes Description: Briše preuzimanja RSS i podcast epizoda čim se smatraju pogledanima.
+    Remove Listened Episodes To Trash Description: Premješta preuzimanja RSS i podcast epizoda u smeće čim se smatraju pogledanima.
     Remove Watched Videos: Ukloni preuzimanja nakon gledanja
+    Remove Watched Videos Description: Briše preuzimanja videozapisa i zvuka čim se smatraju pogledanima.
+    Remove Watched Videos To Trash Description: Premješta preuzimanja videozapisa i zvuka u smeće čim se smatraju pogledanima.
   Thumbnail Saving:
     Thumbnail Saving: Minijature
     Enable: Aktiviraj spremanje minijatura
@@ -1607,7 +1621,7 @@ Settings:
     Cleanup Complete: Čišćenje prostora za pohranu dovršeno
     Cleanup Failed: Čišćenje prostora za pohranu nije uspjelo
     Channel Index: Spremljeni kanali
-    Channel Index Description: Pojedinosti, videozapisi, zbirke i objave kanala ({channels}), spremljeni sa stranica kanala, iz zbirki i osvježavanja pretplata za korištenje izvan mreže i pretraživanje.
+    Channel Index Description: Pojedinosti, videozapisi, zbirke i objave kanala ({channels}), spremljeni za korištenje izvan mreže i pretraživanje.
     Clear Channel Index: Očisti spremljene kanale
     Clear Channel Index Confirmation: Očistiti spremljene kanale?
     Channel Index Effect: Stranice kanala više se neće moći otvoriti izvan mreže, a paleta naredbi neće pronalaziti videozapise tvojih pretplata dok se ponovno ne spreme. Tvoje se pretplate neće promijeniti.
@@ -1625,13 +1639,14 @@ Settings:
     Reset Recommendations Confirmation: Poništiti tvoje preporuke?
     Reset Recommendations Effect: Preporuke zaboravljaju što su naučile iz ovih videozapisa i tvojih povratnih informacija. Povijest gledanja ostaje.
     Settings Data: Postavke i podaci računa
-    Settings Data Description: Postavke aplikacije, prilagođene teme, stanje poslužitelja za sinkronizaciju te sviđanja, nesviđanja i glasovi u anketama dani ovdje. Otvori mapu profila da ih pregledaš ili sigurnosno kopiraš.
+    Settings Data Description: Postavke aplikacije, prilagođene teme, stanje poslužitelja za sinkronizaciju te sviđanja, nesviđanja i glasovi u anketama dani ovdje.
     Tab Sessions: Sesije kartica
     Tab Sessions Description: Otvorene kartice koje OpenTubeX vraća pri sljedećem pokretanju i nedavno zatvorene kartice koje možeš ponovno otvoriti.
     Live Reminders: Podsjetnici na prijenose uživo
     Live Reminders Description: Zakazani prijenosi uživo i premijere o kojima želiš primiti obavijest.
     Factory Reset: "Vraćanje na tvorničke postavke"
-    Factory Reset Description: "Briše sve postavke, profile, pretplate, popise za reprodukciju, povijesti, prijave, predmemorije i nedovršena preuzimanja na ovom uređaju, tako da se OpenTubeX pokrene kao prvi put."
+    Factory Reset Description: Briše sve podatke aplikacije na ovom uređaju, uključujući postavke, pretplate, popise za reprodukciju i prijave.
+    Factory Reset Effect: Briše sve postavke, profile, pretplate, popise za reprodukciju, povijesti, prijave, predmemorije i nedovršena preuzimanja na ovom uređaju, tako da se OpenTubeX pokrene kao prvi put.
     Factory Reset Confirmation: "Vratiti OpenTubeX na početno stanje i izbrisati sve njegove podatke na ovom uređaju?"
     Factory Reset Warning: "To se ne može poništiti, stoga najprije izvezite sigurnosnu kopiju ako želite zadržati svoje podatke. Dovršena preuzimanja, druge datoteke koje ste spremili i podaci na poslužitelju za sinkronizaciju ostaju."
     Factory Reset Closing Hint: "OpenTubeX se zatim zatvara. Otvorite ga ponovno da biste počeli ispočetka."
@@ -1679,6 +1694,7 @@ Settings:
     Hide Full Screen Video Title: Sakrij naslov videozapisa u punom prozoru / preko cijelog zaslona
     Blocked Items:
       Blocked Items: Blokirane stavke
+      Description: Odaberi što se događa s videozapisima, popisima za reprodukciju i kanalima koji odgovaraju popisima ispod.
       Hide: Sakrij
       Blur: Zamuti
       Show: Prikaži
@@ -2096,6 +2112,7 @@ Settings:
     Custom Color: Prilagođena boja
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Uvijek prikaži DeArrow oznaku
+    Always Show DeArrow Badge Description: Zadržava DeArrow gumb vidljivim na videozapisima koje je DeArrow promijenio, a ne samo pri prelasku mišem.
     Segment Categories: Kategorije segmenata
     Segment Categories Description: "Odaberite za svaku vrstu segmenta hoće li se automatski preskočiti, hoće li se najprije pitati ili će se samo označiti u traci napretka, te njegovu boju."
     Color Palette: "Paleta boja"
@@ -3087,9 +3104,9 @@ Tooltips:
     Add to YouTube Watch History: "Dodaje videozapise koje pokrećeš u tvoju povijest gledanja na YouTubeu kako bi preporuke učile iz njih, osim ako je povijest pauzirana na YouTubeu."
     YouTube Watch History: "Sprema li YouTube videozapise koje gledaš s ovim kanalom, na svim uređajima. Isključivanjem ovoga pauzira se povijest gledanja na YouTubeu."
     Show Ratings From YouTube: "Oznake Sviđa mi se i Ne sviđa mi se koje daš ovdje uvijek se prikazuju. Ovo prikazuje i one dane drugdje, na videozapisima, komentarima i najnovijim objavama kanala. Kako bi se pronašle, videozapisi, komentari i objave koje otvoriš provjeravaju se na YouTubeu s tvojim računom, pa YouTube saznaje što otvaraš, čak i kad se to ne doda u povijest gledanja. Glasovi u anketama i oznake Sviđa mi se na starijim objavama ne mogu se provjeriti."
-    Sync Subscriptions: "Usklađuje „Svi kanali” i tvoje YouTube pretplate u oba smjera. Otkazivanje pretplate na YouTubeu uklanja kanal iz svih profila."
+    Sync Subscriptions: Usklađuje „Svi kanali” u oba smjera. Otkazivanje pretplate na YouTubeu uklanja kanal iz svih profila.
     Sync Playlists: "Tvoje YouTube zbirke, „Pogledaj kasnije” i „Videozapisi koji mi se sviđaju” prikazuju se u „Tvoje zbirke”, a promjene koje u njima ovdje napraviš primjenjuju se i na YouTubeu. Ne sinkroniziraju se s tvojim drugim uređajima i nisu uključene kada izvoziš sve zbirke ili izrađuješ sigurnosnu kopiju svojih podataka. Kada ovo isključiš ili se odjaviš, možeš ih zadržati na ovom uređaju kao obične zbirke. U svakom slučaju ostaju na YouTubeu."
-    Play With Account: "Videozapise koje YouTube blokira bez prijave, poput dobno ograničenih, odmah ponovno učitava tvojim računom. YouTube tada vidi da ih reproduciraš."
+    Play With Account: Za videozapise koji zahtijevaju prijavu, poput dobno ograničenih. YouTube tada vidi da ih reproduciraš.
   General Settings:
     Translate Automatically: "Svaki prijevod je zahtjev prema YouTubeu. Automatsko prevođenje šalje mnogo više zahtjeva, zbog čega je vjerojatnije da će YouTube privremeno ograničiti zahtjeve s vaše veze."
     Invidious Instance Credentials: 'Potrebno samo ako instanca traži korisničko ime i lozinku. Spremaju se samo na ovom uređaju i šalju samo ovoj instanci.'
@@ -3098,7 +3115,7 @@ Tooltips:
       Automatski način reproducira većinu videozapisa putem YouTubeova visionOS klijenta, koji se pokreće brže i podržava automatsku kvalitetu. Prijenosi uživo i videozapisi koje ne može reproducirati koriste SABR.
       Samo SABR uvijek koristi YouTubeov web-klijent, koji se pokreće sporije i nema automatsku kvalitetu.
     Title Lines: "Skraćuje naslove videozapisa i popisa za reprodukciju u popisima i rešetkama na odabrani broj redaka s trotočjem, za ujednačenije kartice. Zadržite pokazivač miša iznad naslova ili na zaslonu osjetljivom na dodir dodirnite i zadržite videozapis ili popis za reprodukciju da biste ga vidjeli u cijelosti."
-    Switch to New Tabs: "„Otvori u novoj kartici” i {modifier}+klik na poveznicu prebacuju se na novu karticu umjesto da je otvore u pozadini. Klik srednjom tipkom na poveznicu i dalje je otvara u pozadini."
+    Switch to New Tabs: Klik srednjom tipkom na poveznicu i dalje je otvara u pozadini.
     Close Window With Last Tab: 'Kada je isključeno, zatvaranje posljednje kartice umjesto toga otvara novu karticu, pa prozor ostaje otvoren dok ga ne zatvorite.'
     Preferred Video Codec: |
       Automatski način daje prednost kodecima koje vaš uređaj može hardverski dekodirati.
@@ -3143,7 +3160,7 @@ Tooltips:
     IP Block Recovery Script Path: Putanja datoteke skripte koja se pokreće kada se otkrije blokada IP adrese. OpenTubeX čeka da završi, a zatim ponovno učitava videozapis. Ako je pričuvna metoda omogućena, skripta se pokreće samo ako ni pričuvna metoda ne uspije.
   Player Settings:
     Expanded Ambient Mode: "Širi sjaj po cijelom prozoru i pušta ga da se probija kroz navigaciju i kartice oko reproduktora."
-    Navigation Keys Follow Focus: "Navigacijske tipke, poput strelica, upravljaju playerom dok ne kliknete izvan njega, na primjer u komentarima. Zatim pomiču stranicu dok ponovno ne kliknete na player."
+    Navigation Keys Follow Focus: Strelice i druge navigacijske tipke upravljaju playerom ili pomiču stranicu nakon što kliknete izvan njega.
     Video Volume Interval: "Koliko se glasnoća povećava ili smanjuje svaki put kad pritisnete tipku sa strelicom gore ili dolje ili se pomičete da biste je promijenili."
     Rewind on Resume: "Vraća se toliko sekundi unatrag kad nastavite pauzirani videozapis, kako biste ponovno vidjeli posljednje trenutke. Postavite na 0 za isključivanje."
     Minimum Pause Before Rewinding: "Premotava unatrag samo ako je videozapis bio pauziran barem toliko dugo. Postavite na 0 za premotavanje nakon svake pauze."
@@ -3173,11 +3190,11 @@ Tooltips:
       Tokovi ograničeni na jedan zahtjev istodobno zanemaruju ovu postavku.
     Upcoming Videos to Preload: "Dohvaća i sprema yt-dlp adrese streamova za najviše ovoliko videozapisa koji se mogu reproducirati sljedeći. Red gledanja ima prednost pred popisima za reprodukciju i preporukama."
     Upcoming RSS Episodes to Preload: "Dohvaća i sprema yt-dlp adrese streamova za najviše ovoliko RSS epizoda koje se mogu reproducirati sljedeće iz reda gledanja ili popisa za reprodukciju, kako bi brže započele. Usluge za hosting podcasta mogu svaku predučitanu epizodu brojati kao preuzimanje."
-    Concurrent Preloads: "Najveći broj yt-dlp procesa koji se koriste za istodobno predučitavanje videozapisa i RSS epizoda. Veće vrijednosti koriste više procesora, memorije i mrežne propusnosti."
+    Concurrent Preloads: Veće vrijednosti koriste više procesora, memorije i mrežne propusnosti.
     Ignore System Rotation Lock for Fullscreen: Fizički okrenite uređaj za ulazak i izlazak iz cijelog zaslona, čak i kada je automatska rotacija u Androidu isključena.
     Keep Status Bar Hidden in Fullscreen: "Prikaži traku stanja samo kada povučeš od ruba zaslona i ponovno je sakrij nakon trenutka. Dodir playera je više ne prikazuje."
     Ask Before Preloading Large Playlists: "Traži potvrdu prije predučitavanja svih videozapisa s popisa za reprodukciju s više od {count} videozapisa."
-    Pause Preloading on Metered Networks: "Zaustavlja predučitavanje nadolazećih videozapisa i RSS epizoda dok koristite mobilne podatke ili drugu mrežu s ograničenjem podataka, a nastavlja kada mreža više nema ograničenje podataka."
+    Pause Preloading on Metered Networks: Pauzira predučitavanje nadolazećih videozapisa i RSS epizoda na mobilnim podacima i drugim mrežama s ograničenjem podataka.
     Enable Timestamp Notes: "Dodaje gumb u reproduktor koji pauzira videozapis i otvara bilješku s poveznicom na trenutačni trenutak te gumb Dodaj oznaku koji sprema trenutak bez pauziranja, pa bilješku možete dodati poslije. Oba imaju i tipkovne prečace. Stranica Bilješke skuplja vaše bilješke po videozapisu, a ondje ih možete uređivati, kopirati kao Markdown, spremiti u datoteku ili ih na računalu dodati u Obsidian."
     Double-Tap the Sides to Skip: "Dvaput dodirnite desnu stranu videozapisa za premotavanje naprijed ili lijevu za premotavanje natrag, za interval premotavanja naprijed/natrag. Svaki sljedeći dodir na istoj strani ponovno premotava."
     Double-Tap With Two Fingers to Skip Chapters: "Dvaput dodirnite s dva prsta desnu stranu videozapisa za prelazak na sljedeće poglavlje ili lijevu stranu za povratak na početak trenutnog poglavlja. Tijekom prve 3 sekunde poglavlja lijeva strana umjesto toga prelazi na prethodno poglavlje, pa ponavljanjem idete unatrag kroz poglavlja."
@@ -3189,10 +3206,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Dodatni argumenti naredbenog retka koji se prosljeđuju alatu yt-dlp pri svakom preuzimanju, primjerice --cookies-from-browser firefox.
     Concurrent Downloads: Najveći broj yt-dlp zadataka koji se mogu istodobno izvoditi.
     Bandwidth Limit: Ograničava ukupnu brzinu prijenosa reda čekanja dijeljenjem ovog ograničenja među istodobnim zadacima. Unesite 0 za neograničenu brzinu.
-    Remove Listened Episodes: Briše preuzimanje RSS ili podcast epizode čim je povijest gledanja smatra pogledanom jer ste je slušali dovoljno dugo ili ste je označili kao pogledanu. Povijest gledanja i koliko dugo trebate slušati postavljaju se u postavkama privatnosti. Ako se još reproducira, briše se kad napustite njezinu stranicu. Ostala preuzimanja ostaju.
-    Remove Listened Episodes To Trash: Premješta preuzimanje RSS ili podcast epizode u smeće čim je povijest gledanja smatra pogledanom jer ste je slušali dovoljno dugo ili ste je označili kao pogledanu. Povijest gledanja i koliko dugo trebate slušati postavljaju se u postavkama privatnosti. Ako se još reproducira, premješta se kad napustite njezinu stranicu. Ostala preuzimanja ostaju.
-    Remove Watched Videos: Briše preuzimanje videozapisa ili zvuka, uključujući medije s drugih stranica, čim ga povijest gledanja smatra pogledanim jer ste ga gledali dovoljno dugo ili ste ga označili kao pogledano. Povijest gledanja i koliko dugo trebate gledati postavljaju se u postavkama privatnosti. Ako se još reproducira, briše se kad napustite njegovu stranicu. Preuzimanja popisa za reprodukciju, dijelovi videozapisa i RSS epizode ostaju.
-    Remove Watched Videos To Trash: Premješta preuzimanje videozapisa ili zvuka u smeće, uključujući medije s drugih stranica, čim ga povijest gledanja smatra pogledanim jer ste ga gledali dovoljno dugo ili ste ga označili kao pogledano. Povijest gledanja i koliko dugo trebate gledati postavljaju se u postavkama privatnosti. Ako se još reproducira, premješta se kad napustite njegovu stranicu. Preuzimanja popisa za reprodukciju, dijelovi videozapisa i RSS epizode ostaju.
+    Remove Listened Episodes: Epizoda se smatra pogledanom kad ste je slušali dovoljno dugo ili je označite kao pogledanu. Povijest gledanja i koliko dugo trebate slušati postavljaju se u postavkama privatnosti. Ako se još reproducira, uklanja se kad napustite njezinu stranicu. Ostala preuzimanja ostaju.
+    Remove Watched Videos: Preuzimanje se smatra pogledanim kad ste ga gledali dovoljno dugo ili ga označite kao pogledano. Povijest gledanja i koliko dugo trebate gledati postavljaju se u postavkama privatnosti. Ako se još reproducira, uklanja se kad napustite njegovu stranicu. Uključena su i preuzimanja s drugih stranica. Preuzimanja popisa za reprodukciju, dijelovi videozapisa i RSS epizode ostaju.
   External Software Settings:
     yt-dlp Source: OpenTubeX može upotrebljavati yt-dlp instaliran na sustavu ili preuzeti vlastitu kopiju alata yt-dlp, upravljati njome i pohraniti je u mapu korisničkih podataka.
     yt-dlp Channel: Odaberite kanal izdanja alata yt-dlp koji OpenTubeX preuzima i kojim upravlja. Stabilni kanal preporučuje se većini korisnika.
@@ -3244,17 +3259,17 @@ Tooltips:
     Platforms Auto Refresh Interval: Koliko često OpenTubeX automatski osvježava kanale koje pratite na drugim platformama dok je aplikacija otvorena.
     Enable Twitch Page: "Dodaje stranicu Twitch u navigaciju i paletu naredbi za pregledavanje kategorija i kanala uživo te pretraživanje Twitcha."
     PeerTube Search Server: PeerTube instanca ili indeks za pretraživanje koji za tebe pretražuje PeerTube, poput instance koju koristiš. Ostavi prazno za pretraživanje pomoću SepiaSearcha, indeksa za pretraživanje više instanci.
-    Notify When Live: "Obavještava vas kada Twitch ili Kick kanal koji pratite počne s prijenosom. Provjerava svakih nekoliko minuta dok je aplikacija otvorena, a i dok je zatvorena ako je osvježavanje u pozadini uključeno."
+    Notify When Live: Provjerava svakih nekoliko minuta dok je aplikacija otvorena, a i dok je zatvorena ako je osvježavanje u pozadini uključeno.
     Track Removed Videos: Kad video nestane iz najnovijih objava pretplaćenog kanala, OpenTubeX ga provjeri dvaput i navede pod Uklonjena videa ako je izbrisan, postavljen kao privatan, skriven za javnost ili više nije dostupan. Može primijetiti samo videa koja su feedovi prije prikazali, a starija povremeno provjerava. Za kanal to možeš isključiti u njegovim postavkama pretplate. Zahtijeva povijest metapodataka, koja se uključuje zajedno s ovom opcijom. Ona čuva njihove naslove i minijature, a njezino brisanje briše i uklonjena videa.
     Check Older Videos: Koliko često OpenTubeX provjerava dio videa koja više nisu među najnovijim objavama praćenih kanala te ukupan broj pregleda nekih kanala. Kad broj pregleda kanala padne, njegova se videa provjeravaju ranije, ali samo provjera svakog videa odlučuje je li uklonjen.
-    Save Channel Data: "Sprema YouTube kanale, zbirke i izvore koje OpenTubeX učita kako bi se stranice kanala otvarale izvan mreže, a paleta naredbi mogla pretraživati videozapise pretplaćenih kanala."
-    Index Subscribed Channels: "Sprema videozapise, zbirke i objave svakog pretplaćenog kanala, jedan po jedan, a zatim najviše jednom dnevno provjerava ima li svaki kanal novih stavki."
+    Save Channel Data: Sprema YouTube kanale, zbirke i izvore koje učitaš za korištenje izvan mreže i pretraživanje u paleti naredbi.
+    Index Subscribed Channels: Sprema videozapise, zbirke i objave svakog pretplaćenog kanala i najviše jednom dnevno traži nove.
     Notify About Inactive Channels: "Obavještava vas kada pretplaćeni kanali i izvori toliko dugo ništa ne objave. Stranica Kanali može ih poredati po zadnjoj objavi."
   Theme Settings:
     TV Layout: Prikazuje velike redove videozapisa kroz koje se krećete daljinskim upravljačem, otvara stranice iz bočne trake i reproducira videozapise na cijelom zaslonu. Android TV i Google TV počinju s uključenom opcijom.
     TV Screen Margin: "Drži sučelje podalje od rubova zaslona koje mnogi televizori odrezuju. Isključite ako vaš televizor prikazuje cijelu sliku."
     Toggle Playback With Tab Icon: Klik na ikonu kartice s videozapisom koji se reproducira ili je pauziran pauzira ga ili nastavlja bez prebacivanja na tu karticu.
-    Switch Tabs on Mouse Release: "Klik na karticu prebacuje na nju kada otpustite tipku miša umjesto kada je pritisnete, pa povlačenje kartice radi premještanja ne prebacuje na nju."
+    Switch Tabs on Mouse Release: Omogućuje povlačenje kartice radi premještanja bez prebacivanja na nju.
     Switch Tabs With Mouse Wheel: "Okretanje kotačića miša iznad trake kartica prebacuje na prethodnu ili sljedeću karticu. Držite {modifier} da biste umjesto toga pomicali kartice."
     Only Show Important Notifications: Skriva obavijesti u aplikaciji koje samo potvrđuju radnju ili javljaju stanje, uključujući one koje nude Poništi. Pogreške, upozorenja, podsjetnici koje ste postavili i obavijesti koje traže odluku, poput upita za ažuriranje, i dalje se prikazuju. Napredak pozadinskih radnji, poput osvježavanja pretplata, prikazuje se na globalnoj traci napretka umjesto u obavijesti. Obavijesti sustava nisu obuhvaćene.
     Visible Search Suggestions: "Određuje koliko unosa povijesti pretraživanja i prijedloga traka za pretraživanje prikazuje prije nego što se njezin popis počne pomicati. Popis se nikada ne proteže ispod donjeg ruba prozora."
@@ -3272,7 +3287,7 @@ Tooltips:
   Experimental Settings:
     Disable Hardware Acceleration: Onemogućuje hardversko ubrzanje GPU-a. Može riješiti grafičke probleme, ali će vjerojatno smanjiti performanse.
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Zadrži DeArrow gumb vidljivim na videozapisima čiji je naslov ili minijaturu zamijenio DeArrow, umjesto samo pri prelasku mišem. Na zaslonima osjetljivima na dodir uvijek je vidljiv.
+    Always Show DeArrow Badge: Na zaslonima osjetljivima na dodir uvijek je vidljiv.
   Twitch Account Settings:
     Sync Follows: "Usklađuje kanale koje pratiš ovdje i na Twitchu u oba smjera. Prva sinkronizacija samo dodaje ovdje kanale koje pratiš na Twitchu."
     Earn Channel Points: "Svake minute javlja Twitchu koji prijenos uživo gledaš, osim u anonimnim karticama, kako bi skupljao bodove kanala, zadržao nizove i preuzimao bonuse."

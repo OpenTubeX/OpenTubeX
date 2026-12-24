@@ -18,7 +18,8 @@
       />
       <FtSettingSwitchRow
         setting="showDeArrowBadge"
-        :description="$t('Tooltips.SponsorBlock Settings.Always Show DeArrow Badge')"
+        :description="$t('Settings.SponsorBlock Settings.Always Show DeArrow Badge Description')"
+        :tooltip="$t('Tooltips.SponsorBlock Settings.Always Show DeArrow Badge')"
         :title="$t('Settings.SponsorBlock Settings.Always Show DeArrow Badge')"
         :icon="['fac', 'dearrow']"
       />

@@ -158,7 +158,8 @@
     </h4>
     <div class="settingsRows">
       <FtSettingsRow
-        :description="t('Tooltips.Distraction Free Settings.Blocked Items')"
+        :description="t('Settings.Distraction Free Settings.Blocked Items.Description')"
+        :tooltip="t('Tooltips.Distraction Free Settings.Blocked Items')"
         :title="t('Settings.Distraction Free Settings.Blocked Items.Blocked Items')"
         :icon="['fas', 'eye-slash']"
       >

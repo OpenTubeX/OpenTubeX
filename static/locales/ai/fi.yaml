@@ -638,7 +638,8 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Vim-tyylinen navigointi'
-      Description: 'Oletuksena J ja K vierittävät, ja F näyttää vihjeet, jotka avaavat linkin, kun kirjoitat ne, kuten Vimiumissa. Kohdistettu soitin säilyttää omat pikanäppäimensä.'
+      Description: Oletuksena J ja K vierittävät, ja F näyttää vihjeet, jotka avaavat linkin, kun kirjoitat ne, kuten Vimiumissa.
+      Tooltip: Kohdistettu soitin säilyttää omat pikanäppäimensä.
       Scroll Step: 'Vim-tyylinen vieritysaskel'
       Scroll Step Description: 'Kuinka pitkälle yksi J- tai K-näppäimen (oletusnäppäimet) painallus vierittää. Suuremmalla askeleella myös näppäimen pitäminen painettuna vierittää nopeammin.'
     Open Profile List First:
@@ -669,6 +670,7 @@ Settings:
       Title Lines: "Otsikon rivit"
       Unlimited: "Rajoittamaton"
     Switch to New Tabs: "Siirry uusiin välilehtiin"
+    Switch to New Tabs Description: ”Avaa uudessa välilehdessä” ja linkin {modifier}+napsautus siirtyvät uuteen välilehteen.
     Close Window With Last Tab: 'Sulje ikkuna, kun viimeinen välilehti suljetaan'
     Preferred Video Codec: Ensisijainen videokoodekki
     Fallback Video Codec: Varavideokoodekki
@@ -762,26 +764,30 @@ Settings:
       Auto-translate Descriptions: Käännä kuvaukset automaattisesti
       Auto-translate Posts: Käännä postaukset automaattisesti
       Never Translate: Älä koskaan käännä näillä kielillä kirjoitettua tekstiä
+      Never Translate Tooltip: Myös kääntämättömät videotekstit ja automaattiset jälkiäänitykset käyttävät tätä luetteloa.
       Choose Language: Valitse kieli
-      Description: Sovelluksen kielellä kirjoitettua tekstiä ei käännetä. Lisää muut kielet, joita osaat lukea. Myös kääntämättömät videotekstit ja automaattiset jälkiäänitykset käyttävät tätä luetteloa.
+      Description: Sovelluksen kielellä kirjoitettua tekstiä ei käännetä. Lisää muut kielet, joita osaat lukea.
       Remove Language: Käännä taas teksti, jonka kieli on {language}
       Enable Live Chat Translations: "Ota live-keskustelun käännökset käyttöön"
       Auto-translate Live Chat: "Käännä live-keskustelu automaattisesti"
       Translation Service: "Käännöspalvelu"
       YouTube: "YouTube"
       On This Device: "Tällä laitteella"
-      Device Description: "Kääntää lähettämättä tekstiä minnekään Mozillan kielimalleilla. Kunkin kielen malli ladataan osoitteesta {host}, kun käännät kyseistä kieltä ensimmäisen kerran."
+      Device Description: Kääntää lähettämättä tekstiä minnekään Mozillan kielimalleilla.
+      Device Tooltip: Kunkin kielen malli ladataan osoitteesta {host}, kun käännät kyseistä kieltä ensimmäisen kerran.
       Language Models: "Ladatut kielimallit"
       No Language Models: "Ei vielä yhtään"
       Delete Language Model: "Poista kielimalli {source} → {target}"
       Download Language: "Lataa kieli"
-      Download Language Description: "Lataa mallit kielen ja englannin välille, jotta sen kääntäminen ei myöhemmin vaadi latausta. Käännökset kahden muun kielen välillä kulkevat englannin kautta."
+      Download Language Description: Lataa mallit kielen ja englannin välille, jotta sen kääntäminen ei myöhemmin vaadi latausta.
+      Download Language Tooltip: Käännökset kahden muun kielen välillä kulkevat englannin kautta.
       Downloading Language: "Ladataan: {language}"
       Keep Language Model Loaded: "Pidä kielimalli {source} → {target} ladattuna"
       Keep Loaded Description: "Kiinnitetyt mallit ladataan sovelluksen käynnistyessä ja ne pysyvät muistissa, joten niiden käännökset alkavat heti."
       Language Download Failed: "Kielen {language} kielimalleja ei voitu ladata"
       Download Models: "Lataa kielimallit"
-      Download Models Description: "”Kun käännän” lataa vain itse aloittamiasi käännöksiä varten, ja automaattiset käännökset käyttävät ladattuja malleja. ”Kysy ensin” estää myös ladattujen mallien päivittämisen."
+      Download Models Description: Valitse, milloin kielimalleja saa ladata ja päivittää.
+      Download Models Tooltip: ”Kun käännän” lataa vain itse aloittamiasi käännöksiä varten, ja automaattiset käännökset käyttävät ladattuja malleja. ”Kysy ensin” estää myös ladattujen mallien päivittämisen.
       Download Model Modes:
         Always: "Automaattisesti"
         Manual: "Kun käännän"
@@ -856,7 +862,8 @@ Settings:
       Tooltip: Toista kommenttien ja vastausten animoidut kuvat ilman, että osoitinta tarvitsee viedä niiden päälle. Vähennetty liike pitää ne paikallaan.
     Exact Publish Dates:
       Label: Näytä tarkat julkaisupäivät
-      Description: Näytä päivämäärät ”2 viikkoa sitten” -tyyppisten aikojen sijaan. Luettelot, joille YouTube ei anna tarkkaa päivämäärää, kuten hakutulokset, säilyttävät suhteellisen ajan. Tilaussyötteissä uusimmat videot saavat päivämäärät seuraavan päivityksen yhteydessä.
+      Description: Näytä päivämäärät ”2 viikkoa sitten” -tyyppisten aikojen sijaan.
+      Tooltip: Luettelot, joille YouTube ei anna tarkkaa päivämäärää, kuten hakutulokset, säilyttävät suhteellisen ajan. Tilaussyötteissä uusimmat videot saavat päivämäärät seuraavan päivityksen yhteydessä.
     Days in Durations:
       Label: Näytä päivät pitkissä kestoissa
       Description: Näytä vähintään 24 tunnin ajat muodossa ”1:10:04:50”, päivät ensin, eikä muodossa ”34:04:50”.
@@ -1120,7 +1127,7 @@ Settings:
       Description: Valitse, kuinka paljon videota soitin lataa etukäteen ja pitää ladattuna.
       Buffer Ahead Hint: Suurempi ennakkopuskuri pitää toiston käynnissä pidempienkin yhteyskatkosten ajan, mutta lataa videota, jota et ehkä katso.
       Rewind Buffer Hint: Suurempi taaksekelauspuskuri antaa hypätä taaksepäin lataamatta uudelleen, mutta käyttää enemmän muistia.
-      Buffer Before Playing Hint: Kun odotat ennen toistoa, että videota latautuu enemmän, toistuvat katkot epävakailla yhteyksillä estyvät, mutta videot alkavat ja jatkuvat kelauksen jälkeen hitaammin.
+      Buffer Before Playing Hint: Kun videota ladataan ensin enemmän, toistuvat katkot estyvät, mutta videot alkavat myöhemmin, myös kelauksen jälkeen.
       Preset: Puskuroinnin esiasetus
       Presets:
         Data Saver: Datansäästö
@@ -1135,11 +1142,13 @@ Settings:
       Buffer Before Playing Tooltip: 'Kuinka paljon videota on ladattava ennen kuin toisto alkaa tai jatkuu puskurin tyhjennyttyä. Oletus: {value}'
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: "Laaturaja rajoitetuissa verkoissa"
+      Description: Mobiilidatassa ja muissa rajoitetuissa verkoissa videot alkavat tällä tai heikommalla laadulla.
       No Limit: "Ei rajaa"
-      Tooltip: "Mobiilidatassa ja muissa rajoitetuissa verkoissa videot alkavat tällä tai heikommalla laadulla. Voit silti valita soittimessa paremman laadun."
+      Tooltip: Voit silti valita soittimessa paremman laadun.
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Laaturaja verkkovierailulla"
-      Tooltip: "Verkkovierailulla videot alkavat tällä tai heikommalla laadulla. Jos verkko on myös rajoitettu ja rajoitettujen verkkojen laaturaja on alempi, sitä käytetään. Voit silti valita soittimessa paremman laadun."
+      Description: Verkkovierailulla videot alkavat tällä tai heikommalla laadulla.
+      Tooltip: Jos verkko on myös rajoitettu ja rajoitettujen verkkojen laaturaja on alempi, sitä käytetään. Voit silti valita soittimessa paremman laadun.
     Enable DLNA Casting: "Ota DLNA-suoratoisto käyttöön"
     Skip Unavailable Playlist Videos: "Ohita soittolistojen videot, joita ei voi toistaa"
     Show Up Next Prompt: "Näytä Seuraavaksi ennen videoiden loppua"
@@ -1263,6 +1272,7 @@ Settings:
     Upcoming Videos to Preload: "Esiladattavien videoiden määrä"
     Upcoming RSS Episodes to Preload: "Esiladattavien RSS-jaksojen määrä"
     Concurrent Preloads: "Samanaikaiset esilataukset"
+    Concurrent Preloads Description: Videoiden ja RSS-jaksojen samanaikaiseen esilataukseen käytettävien yt-dlp-prosessien enimmäismäärä.
     Ignore System Rotation Lock for Fullscreen: Ohita järjestelmän kiertolukitus koko näytössä
     Keep Status Bar Hidden in Fullscreen: "Pidä tilarivi piilossa koko näytön tilassa"
     Swipe Left or Right to Seek in Fullscreen: Kelaa koko näytössä pyyhkäisemällä vasemmalle tai oikealle
@@ -1404,7 +1414,11 @@ Settings:
       On Unmetered Networks: Rajoittamattomissa verkoissa
       While Charging: Latauksen aikana
     Remove Listened Episodes: Poista jaksojen lataukset kuuntelun jälkeen
+    Remove Listened Episodes Description: Poistaa RSS- ja podcast-jaksojen lataukset, kun ne lasketaan katsotuiksi.
+    Remove Listened Episodes To Trash Description: Siirtää RSS- ja podcast-jaksojen lataukset roskakoriin, kun ne lasketaan katsotuiksi.
     Remove Watched Videos: Poista lataukset katselun jälkeen
+    Remove Watched Videos Description: Poistaa video- ja äänilataukset, kun ne lasketaan katsotuiksi.
+    Remove Watched Videos To Trash Description: Siirtää video- ja äänilataukset roskakoriin, kun ne lasketaan katsotuiksi.
   Thumbnail Saving:
     Thumbnail Saving: Pikkukuvat
     Enable: Ota pikkukuvien tallennus käyttöön
@@ -1605,7 +1619,7 @@ Settings:
     Cleanup Complete: Tallennustilan siivous valmistui
     Cleanup Failed: Tallennustilan siivous epäonnistui
     Channel Index: Tallennetut kanavat
-    Channel Index Description: Kanavien ({channels}) tiedot, videot, soittolistat ja julkaisut, jotka on tallennettu kanavasivuilta, soittolistoista ja tilausten päivityksistä käyttöön ilman verkkoyhteyttä ja hakuihin.
+    Channel Index Description: Kanavien ({channels}) tiedot, videot, soittolistat ja julkaisut, jotka on tallennettu käyttöön ilman verkkoyhteyttä ja hakuihin.
     Clear Channel Index: Tyhjennä tallennetut kanavat
     Clear Channel Index Confirmation: Tyhjennetäänkö tallennetut kanavat?
     Channel Index Effect: Kanavasivuja ei voi enää avata ilman verkkoyhteyttä, eikä komentopaletti löydä tilaustesi videoita ennen kuin ne on tallennettu uudelleen. Tilauksiasi ei muuteta.
@@ -1623,13 +1637,14 @@ Settings:
     Reset Recommendations Confirmation: Nollataanko suosituksesi?
     Reset Recommendations Effect: Suositukset unohtavat, mitä ne oppivat näistä videoista ja palautteestasi. Katseluhistoria säilyy.
     Settings Data: Asetukset ja tilitiedot
-    Settings Data Description: Sovellusasetukset, mukautetut teemat, synkronointipalvelimen tila sekä täällä antamasi tykkäykset, ei-tykkäykset ja äänet kyselyissä. Avaa profiilikansio tarkastellaksesi tai varmuuskopioidaksesi niitä.
+    Settings Data Description: Sovellusasetukset, mukautetut teemat, synkronointipalvelimen tila sekä täällä antamasi tykkäykset, ei-tykkäykset ja äänet kyselyissä.
     Tab Sessions: Välilehti-istunnot
     Tab Sessions Description: Avoimet välilehdet, jotka OpenTubeX palauttaa seuraavalla käynnistyskerralla, sekä viimeksi suljetut, jotka voit avata uudelleen.
     Live Reminders: Suorien lähetysten muistutukset
     Live Reminders Description: Ajastetut suorat lähetykset ja ensilähetykset, joista pyysit ilmoituksen.
     Factory Reset: "Tehdasasetusten palautus"
-    Factory Reset Description: "Poistaa tältä laitteelta kaikki asetukset, profiilit, tilaukset, soittolistat, historiatiedot, kirjautumiset, välimuistit ja keskeneräiset lataukset, jotta OpenTubeX käynnistyy kuin ensimmäisellä kerralla."
+    Factory Reset Description: Poistaa kaikki sovelluksen tiedot tältä laitteelta, myös asetukset, tilaukset, soittolistat ja kirjautumiset.
+    Factory Reset Effect: Poistaa tältä laitteelta kaikki asetukset, profiilit, tilaukset, soittolistat, historiatiedot, kirjautumiset, välimuistit ja keskeneräiset lataukset, jotta OpenTubeX käynnistyy kuin ensimmäisellä kerralla.
     Factory Reset Confirmation: "Palautetaanko OpenTubeX alkutilaan ja poistetaanko kaikki sen tiedot tältä laitteelta?"
     Factory Reset Warning: "Tätä ei voi kumota, joten vie ensin varmuuskopio, jos haluat säilyttää tietosi. Valmiit lataukset, muut tallentamasi tiedostot ja synkronointipalvelimen tiedot säilyvät."
     Factory Reset Closing Hint: "OpenTubeX sulkeutuu tämän jälkeen. Avaa se uudelleen aloittaaksesi alusta."
@@ -1677,6 +1692,7 @@ Settings:
     Hide Full Screen Video Title: Piilota videon nimi koko ikkunan tai koko näytön tilassa
     Blocked Items:
       Blocked Items: Estetyt kohteet
+      Description: Valitse, mitä tapahtuu alla olevia listoja vastaaville videoille, soittolistoille ja kanaville.
       Hide: Piilota
       Blur: Sumenna
       Show: Näytä
@@ -2089,6 +2105,7 @@ Settings:
     Custom Color: Mukautettu väri
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Näytä DeArrow-merkki aina
+    Always Show DeArrow Badge Description: Pitää DeArrow-painikkeen näkyvissä videoissa, joita DeArrow on muuttanut, eikä vain osoitettaessa.
     Segment Categories: Segmenttiluokat
     Segment Categories Description: "Valitse jokaiselle segmenttityypille, ohitetaanko se automaattisesti, kysytäänkö ensin vai merkitäänkö se vain edistymispalkkiin, sekä sen väri."
     Color Palette: "Väripaletti"
@@ -3062,9 +3079,9 @@ Tooltips:
     Add to YouTube Watch History: "Lisää toistamasi videot YouTube-katseluhistoriaasi, jotta suositukset oppivat niistä, ellei historia ole keskeytetty YouTubessa."
     YouTube Watch History: "Tallentaako YouTube videot, joita katsot tällä kanavalla, kaikilla laitteilla. Tämän poistaminen käytöstä keskeyttää katseluhistorian YouTubessa."
     Show Ratings From YouTube: "Täällä antamasi tykkää- ja en tykkää -arviot näkyvät aina. Tämä näyttää myös muualla antamasi arviot videoille, kommenteille ja kanavan uusimmille julkaisuille. Niiden löytämiseksi avaamasi videot, kommentit ja julkaisut haetaan YouTubesta tililläsi, joten YouTube saa tietää, mitä avaat, vaikka sitä ei lisättäisi katseluhistoriaasi. Äänestysten ääniä ja vanhempien julkaisujen tykkäyksiä ei voi hakea."
-    Sync Subscriptions: "Pitää profiilin ”Kaikki kanavat” ja YouTube-tilauksesi synkronoituina molempiin suuntiin. Tilauksen peruminen YouTubessa poistaa kanavan kaikista profiileista."
+    Sync Subscriptions: Synkronoi profiilin ”Kaikki kanavat” molempiin suuntiin. Tilauksen peruminen YouTubessa poistaa kanavan kaikista profiileista.
     Sync Playlists: "YouTube-soittolistasi, ”Katso myöhemmin” ja ”Tykätyt videot” näkyvät kohdassa ”Omat soittolistat”, ja niihin täällä tekemäsi muutokset tehdään myös YouTubessa. Niitä ei synkronoida muille laitteillesi, eikä niitä sisällytetä, kun viet kaikki soittolistat tai varmuuskopioit tietosi. Kun poistat tämän käytöstä tai kirjaudut ulos, voit säilyttää ne tällä laitteella tavallisina soittolistoina. Ne säilyvät YouTubessa joka tapauksessa."
-    Play With Account: "Lataa heti uudelleen tililläsi videot, jotka YouTube estää ilman kirjautumista, kuten ikärajoitetut. YouTube näkee silloin, että toistat ne."
+    Play With Account: Videoille, jotka vaativat kirjautumisen, kuten ikärajoitetuille. YouTube näkee silloin, että toistat ne.
   General Settings:
     Translate Automatically: "Jokainen käännös on pyyntö YouTubelle. Automaattinen kääntäminen lähettää niitä paljon enemmän, mikä tekee todennäköisemmäksi, että YouTube rajoittaa yhteytesi pyyntöjä tilapäisesti."
     Invidious Instance Credentials: 'Tarvitaan vain, jos instanssi pyytää käyttäjänimeä ja salasanaa. Ne tallennetaan vain tälle laitteelle ja lähetetään vain tälle instanssille.'
@@ -3073,7 +3090,7 @@ Tooltips:
       Automaattinen toistaa useimmat videot YouTuben visionOS-asiakasohjelman kautta, joka käynnistyy nopeammin ja tukee automaattista laatua. Suorat lähetykset ja videot, joita se ei voi toistaa, käyttävät SABRia.
       Vain SABR käyttää aina YouTuben verkkoasiakasohjelmaa, joka käynnistyy hitaammin eikä tue automaattista laatua.
     Title Lines: "Lyhentää videoiden ja soittolistojen otsikot luetteloissa ja ruudukoissa valittuun rivimäärään kolmella pisteellä, jotta kortit ovat yhtenäisempiä. Näet koko otsikon viemällä hiiren osoittimen sen päälle tai painamalla videota tai soittolistaa pitkään kosketusnäytöllä."
-    Switch to New Tabs: "”Avaa uudessa välilehdessä” ja linkin {modifier}+napsautus siirtyvät uuteen välilehteen sen sijaan, että avaisivat sen taustalle. Linkin keskipainikkeella napsauttaminen avaa sen edelleen taustalle."
+    Switch to New Tabs: Linkin keskipainikkeella napsauttaminen avaa sen edelleen taustalle.
     Close Window With Last Tab: 'Kun tämä on pois päältä, viimeisen välilehden sulkeminen avaa sen sijaan uuden välilehden, joten ikkuna pysyy auki, kunnes suljet sen.'
     Preferred Video Codec: |
       Automaattinen tila suosii koodekkeja, joita laitteesi voi purkaa laitteistolla.
@@ -3118,7 +3135,7 @@ Tooltips:
     IP Block Recovery Script Path: Komentosarjatiedosto, joka suoritetaan IP-eston havaitsemisen jälkeen. OpenTubeX odottaa suorituksen päättymistä ja lataa sitten videon uudelleen. Jos varamenetelmä on käytössä, komentosarja suoritetaan vain, jos myös varamenetelmä epäonnistuu.
   Player Settings:
     Expanded Ambient Mode: "Levittää hehkun koko ikkunaan ja antaa sen näkyä navigoinnin ja soitinta ympäröivien korttien läpi."
-    Navigation Keys Follow Focus: "Siirtymisnäppäimet, kuten nuolinäppäimet, ohjaavat soitinta, kunnes napsautat sen ulkopuolelle, esimerkiksi kommentteihin. Sen jälkeen ne vierittävät sivua, kunnes napsautat soitinta uudelleen."
+    Navigation Keys Follow Focus: Nuolet ja muut siirtymisnäppäimet ohjaavat soitinta tai vierittävät sivua, kun olet napsauttanut soittimen ulkopuolelle.
     Video Volume Interval: "Kuinka paljon äänenvoimakkuus nousee tai laskee aina, kun painat ylä- tai alanuolinäppäintä tai vierität sen muuttamiseksi."
     Rewind on Resume: "Hyppää näin monta sekuntia taaksepäin, kun jatkat keskeytettyä videota, jotta näet viimeiset hetket uudelleen. Poista käytöstä asettamalla arvoksi 0."
     Minimum Pause Before Rewinding: "Kelaa taaksepäin vain, jos video oli keskeytettynä vähintään näin kauan. Aseta arvoksi 0, jos haluat kelata jokaisen tauon jälkeen."
@@ -3148,11 +3165,11 @@ Tooltips:
       Tämä asetus ei vaikuta suoratoistovirtoihin, joissa sallitaan vain yksi pyyntö kerrallaan.
     Upcoming Videos to Preload: "Noutaa ja tallentaa välimuistiin yt-dlp-suoratoisto-osoitteet enintään näin monelle seuraavaksi toistettavalle videolle. Katselujono on etusijalla soittolistoihin ja suosituksiin nähden."
     Upcoming RSS Episodes to Preload: "Noutaa ja tallentaa välimuistiin yt-dlp-suoratoisto-osoitteet enintään näin monelle RSS-jaksolle, joka voidaan toistaa seuraavaksi katselujonosta tai soittolistalta, jotta ne alkavat nopeammin. Podcast-palveluntarjoajat voivat laskea jokaisen esiladatun jakson lataukseksi."
-    Concurrent Preloads: "Videoiden ja RSS-jaksojen samanaikaiseen esilataukseen käytettävien yt-dlp-prosessien enimmäismäärä. Suuremmat arvot käyttävät enemmän suoritinta, muistia ja verkon kaistanleveyttä."
+    Concurrent Preloads: Suuremmat arvot käyttävät enemmän suoritinta, muistia ja verkon kaistanleveyttä.
     Ignore System Rotation Lock for Fullscreen: Käännä laitetta siirtyäksesi koko näyttöön ja poistuaksesi siitä, vaikka Androidin automaattinen kierto olisi pois käytöstä.
     Keep Status Bar Hidden in Fullscreen: "Näytä tilarivi vain, kun pyyhkäiset näytön reunasta, ja piilota se taas hetken kuluttua. Soittimen napauttaminen ei enää näytä sitä."
     Ask Before Preloading Large Playlists: "Pyytää vahvistusta ennen kuin kaikki videot esiladataan soittolistalta, jossa on yli {count} videota."
-    Pause Preloading on Metered Networks: "Lopettaa tulevien videoiden ja RSS-jaksojen esilatauksen, kun käytät mobiilidataa tai muuta rajoitettua verkkoa, ja jatkaa, kun verkko ei ole enää rajoitettu."
+    Pause Preloading on Metered Networks: Keskeyttää tulevien videoiden ja RSS-jaksojen esilatauksen mobiilidatalla ja muissa rajoitetuissa verkoissa.
     Enable Timestamp Notes: "Lisää soittimeen painikkeen, joka keskeyttää videon ja avaa muistiinpanon, joka linkittää nykyiseen kohtaan, sekä Lisää merkki -painikkeen, joka tallentaa kohdan keskeyttämättä, jotta voit lisätä muistiinpanon myöhemmin. Molemmille on myös pikanäppäimet. Muistiinpanot-sivu kokoaa muistiinpanosi videoittain, ja voit muokata niitä, kopioida ne Markdownina, tallentaa ne tiedostoon tai lisätä ne työpöydällä Obsidianiin."
     Double-Tap the Sides to Skip: "Kaksoisnapauta videon oikeaa reunaa kelataksesi eteenpäin tai vasenta reunaa kelataksesi taaksepäin pikakelauksen intervallin verran. Jokainen seuraava napautus samalla puolella kelaa uudelleen."
     Double-Tap With Two Fingers to Skip Chapters: "Kaksoisnapauta videon oikeaa reunaa kahdella sormella siirtyäksesi seuraavaan lukuun tai vasenta reunaa palataksesi nykyisen luvun alkuun. Luvun ensimmäisten 3 sekunnin aikana vasen reuna siirtää sen sijaan edelliseen lukuun, joten toistamalla siirryt lukuja taaksepäin yksi kerrallaan."
@@ -3164,10 +3181,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Kaikissa latauksissa yt-dlp:lle välitettävät komentorivin lisäargumentit, esimerkiksi --cookies-from-browser firefox.
     Concurrent Downloads: Samanaikaisesti suoritettavien yt-dlp-töiden enimmäismäärä.
     Bandwidth Limit: Rajoittaa jonon yhteenlaskettua siirtonopeutta jakamalla tämän rajan samanaikaisten töiden kesken. Arvo 0 poistaa rajoituksen.
-    Remove Listened Episodes: Poistaa RSS- tai podcast-jakson latauksen, kun katseluhistoria laskee sen katsotuksi, koska olet kuunnellut sitä tarpeeksi pitkälle tai merkinnyt sen katsotuksi. Katseluhistoria ja se, kuinka pitkälle sinun täytyy kuunnella, määritetään Yksityisyys-asetuksissa. Jos jakso on vielä toistossa, se poistetaan, kun poistut sen sivulta. Muut lataukset säilyvät.
-    Remove Listened Episodes To Trash: Siirtää RSS- tai podcast-jakson latauksen roskakoriin, kun katseluhistoria laskee sen katsotuksi, koska olet kuunnellut sitä tarpeeksi pitkälle tai merkinnyt sen katsotuksi. Katseluhistoria ja se, kuinka pitkälle sinun täytyy kuunnella, määritetään Yksityisyys-asetuksissa. Jos jakso on vielä toistossa, se siirretään, kun poistut sen sivulta. Muut lataukset säilyvät.
-    Remove Watched Videos: Poistaa video- tai äänilatauksen, myös muiden sivustojen median, kun katseluhistoria laskee sen katsotuksi, koska olet katsonut sitä tarpeeksi pitkälle tai merkinnyt sen katsotuksi. Katseluhistoria ja se, kuinka pitkälle sinun täytyy katsoa, määritetään Yksityisyys-asetuksissa. Jos se on vielä toistossa, se poistetaan, kun poistut sen sivulta. Soittolistojen lataukset, videoiden osat ja RSS-jaksot säilyvät.
-    Remove Watched Videos To Trash: Siirtää video- tai äänilatauksen roskakoriin, myös muiden sivustojen median, kun katseluhistoria laskee sen katsotuksi, koska olet katsonut sitä tarpeeksi pitkälle tai merkinnyt sen katsotuksi. Katseluhistoria ja se, kuinka pitkälle sinun täytyy katsoa, määritetään Yksityisyys-asetuksissa. Jos se on vielä toistossa, se siirretään, kun poistut sen sivulta. Soittolistojen lataukset, videoiden osat ja RSS-jaksot säilyvät.
+    Remove Listened Episodes: Jakso lasketaan katsotuksi, kun olet kuunnellut sitä tarpeeksi pitkälle tai merkitset sen katsotuksi. Katseluhistoria ja se, kuinka pitkälle sinun täytyy kuunnella, määritetään Yksityisyys-asetuksissa. Jos jakso on vielä toistossa, se poistetaan, kun poistut sen sivulta. Muut lataukset säilyvät.
+    Remove Watched Videos: Lataus lasketaan katsotuksi, kun olet katsonut sitä tarpeeksi pitkälle tai merkitset sen katsotuksi. Katseluhistoria ja se, kuinka pitkälle sinun täytyy katsoa, määritetään Yksityisyys-asetuksissa. Jos se on vielä toistossa, se poistetaan, kun poistut sen sivulta. Myös lataukset muilta sivustoilta ovat mukana. Soittolistojen lataukset, videoiden osat ja RSS-jaksot säilyvät.
   External Software Settings:
     yt-dlp Source: OpenTubeX voi käyttää järjestelmään asennettua yt-dlp:tä tai ladata ja ylläpitää omaa yt-dlp-kopiotaan, joka tallennetaan käyttäjätietokansioon.
     yt-dlp Channel: Valitse OpenTubeX:n lataaman ja ylläpitämän yt-dlp-julkaisun kanava. Stable sopii useimmille käyttäjille.
@@ -3219,17 +3234,17 @@ Tooltips:
     Platforms Auto Refresh Interval: Kuinka usein OpenTubeX päivittää muilla alustoilla seuraamasi kanavat automaattisesti, kun sovellus on auki.
     Enable Twitch Page: "Lisää navigointiin ja komentopalettiin Twitch-sivun, jolla voit selata luokkia ja suoria kanavia sekä hakea Twitchistä."
     PeerTube Search Server: PeerTube-instanssi tai hakuindeksi, joka hakee PeerTubesta puolestasi, kuten käyttämäsi instanssi. Jätä tyhjäksi, jos haluat hakea SepiaSearchilla, joka on useiden instanssien hakuindeksi.
-    Notify When Live: "Ilmoittaa, kun seuraamasi Twitch- tai Kick-kanava aloittaa lähetyksen. Tarkistaa muutaman minuutin välein sovelluksen ollessa auki, ja suljettuna, jos taustapäivitykset ovat käytössä."
+    Notify When Live: Tarkistaa muutaman minuutin välein sovelluksen ollessa auki, ja suljettuna, jos taustapäivitykset ovat käytössä.
     Track Removed Videos: Kun video katoaa tilatun kanavan uusimmista latauksista, OpenTubeX tarkistaa sen kahdesti ja lisää sen Kadonneet videot -luetteloon, jos se on poistettu, muutettu yksityiseksi tai listaamattomaksi tai se ei ole enää saatavilla. Se huomaa vain videot, jotka syötteet ovat aiemmin listanneet, ja tarkistaa vanhemmat ajoittain. Voit poistaa sen käytöstä kanavalta sen tilausasetuksissa. Vaatii metatietohistorian, joka otetaan käyttöön samalla. Historia säilyttää videoiden otsikot ja pikkukuvat, ja sen tyhjentäminen tyhjentää myös kadonneet videot.
     Check Older Videos: Kuinka usein OpenTubeX tarkistaa osan videoista, jotka eivät enää ole seurattujen kanavien uusimpien latausten joukossa, sekä joidenkin kanavien katselukertojen kokonaismäärän. Kun kanavan katselukerrat vähenevät, sen videot tarkistetaan aiemmin, mutta vain kunkin videon oma tarkistus ratkaisee, onko se poistettu.
-    Save Channel Data: "Tallentaa OpenTubeXin lataamat YouTube-kanavat, soittolistat ja syötteet, jotta kanavasivut aukeavat ilman verkkoyhteyttä ja komentopaletti voi hakea tilaustesi videoista."
-    Index Subscribed Channels: "Tallentaa jokaisen tilatun kanavan videot, soittolistat ja julkaisut kanava kerrallaan ja tarkistaa sen jälkeen jokaisen kanavan uudet kohteet enintään kerran päivässä."
+    Save Channel Data: Tallentaa lataamasi YouTube-kanavat, soittolistat ja syötteet käyttöön ilman verkkoyhteyttä ja komentopaletin hakuihin.
+    Index Subscribed Channels: Tallentaa jokaisen tilatun kanavan videot, soittolistat ja julkaisut ja tarkistaa uudet enintään kerran päivässä.
     Notify About Inactive Channels: "Ilmoittaa, kun tilatut kanavat ja syötteet eivät julkaise mitään näin pitkään aikaan. Kanavat-sivun voi lajitella viimeisimmän latauksen mukaan."
   Theme Settings:
     TV Layout: Näyttää suuria videorivejä, joissa liikutaan kaukosäätimellä, avaa sivuja reunan palkista ja toistaa videot koko näytöllä. Android TV ja Google TV aloittavat se päällä.
     TV Screen Margin: "Pitää käyttöliittymän erossa näytön reunoista, jotka monet televisiot rajaavat pois. Poista tämä käytöstä, jos televisiosi näyttää koko kuvan."
     Toggle Playback With Tab Icon: Toistuvan tai keskeytetyn videon sisältävän välilehden kuvakkeen napsauttaminen keskeyttää tai jatkaa videota vaihtamatta kyseiseen välilehteen.
-    Switch Tabs on Mouse Release: "Välilehden napsauttaminen vaihtaa siihen, kun vapautat hiiren painikkeen eikä silloin, kun painat sitä, joten välilehden vetäminen sen siirtämiseksi ei vaihda siihen."
+    Switch Tabs on Mouse Release: Voit siirtää välilehteä vetämällä ilman, että siihen vaihdetaan.
     Switch Tabs With Mouse Wheel: "Hiiren rullan pyörittäminen välilehtipalkin päällä vaihtaa edelliseen tai seuraavaan välilehteen. Pidä {modifier} painettuna, jos haluat vierittää välilehtiä."
     Only Show Important Notifications: Piilottaa sovelluksen sisäiset ilmoitukset, jotka vain vahvistavat toiminnon tai kertovat tilasta, mukaan lukien ilmoitukset, joissa on Kumoa-vaihtoehto. Virheet, varoitukset, asettamasi muistutukset ja päätöstä vaativat ilmoitukset, kuten päivityskehotteet, näytetään edelleen. Taustatoimintojen edistyminen, kuten tilausten päivitys, näytetään ilmoituksen sijaan yleisessä edistymispalkissa. Järjestelmäilmoituksiin tämä ei vaikuta.
     Visible Search Suggestions: "Määrittää, montako hakuhistorian merkintää ja ehdotusta hakupalkki näyttää ennen kuin sen luetteloa täytyy vierittää. Luettelo ei koskaan ulotu ikkunan alareunan yli."
@@ -3245,7 +3260,7 @@ Tooltips:
     Modal Backdrop: "Määrittää, miltä sovellus näyttää valintaikkunoiden ja valikoiden takana. Sumennus voi olla hidas tehottomammilla laitteilla."
     Click Scrollbar Track to Scroll: "Vierityspalkin napsauttaminen sen kahvan ulkopuolelta vierittää noin yhden sivun napsautuksen suuntaan. Kun tämä on käytössä, näkyvä vierityspalkki sieppaa sen alla oleville kohteille tarkoitetut napsautukset. Välilehtipalkin vierityspalkki toimii aina näin."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Pidä DeArrow-painike näkyvissä videoissa, joiden otsikon tai pikkukuvan DeArrow on korvannut, sen sijaan että se näkyisi vain osoitettaessa. Kosketusnäytöillä se näkyy aina.
+    Always Show DeArrow Badge: Kosketusnäytöillä se näkyy aina.
   Twitch Account Settings:
     Sync Follows: "Pitää täällä ja Twitchissä seuraamasi kanavat synkronoituina molempiin suuntiin. Ensimmäinen synkronointi vain lisää tänne Twitchissä seuraamasi kanavat."
     Earn Channel Points: "Kertoo Twitchille joka minuutti, mitä suoratoistoa katsot, paitsi incognito-välilehdillä, jotta ansaitset kanavapisteitä, pidät katseluputket ja lunastat bonukset."

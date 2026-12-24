@@ -803,7 +803,8 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Navegació a l''estil Vim'
-      Description: 'Per defecte, J i K desplacen la pàgina i F mostra etiquetes que obren un enllaç quan les escriviu, com amb Vimium. Un reproductor enfocat conserva les seves pròpies dreceres.'
+      Description: Per defecte, J i K desplacen la pàgina i F mostra etiquetes que obren un enllaç quan les escriviu, com amb Vimium.
+      Tooltip: Un reproductor enfocat conserva les seves pròpies dreceres.
       Scroll Step: 'Pas de desplaçament a l’estil Vim'
       Scroll Step Description: 'Fins on es desplaça la pàgina en prémer una vegada J o K (les tecles per defecte). Amb un pas més gran, mantenir premuda la tecla també desplaça més de pressa.'
     Open Profile List First:
@@ -834,6 +835,7 @@ Settings:
       Title Lines: "Línies del títol"
       Unlimited: "Il·limitat"
     Switch to New Tabs: "Canvia a les pestanyes noves"
+    Switch to New Tabs Description: «Obre en una pestanya nova» i {modifier}+clic en un enllaç canvien a la pestanya nova.
     Close Window With Last Tab: 'Tanca la finestra en tancar l’última pestanya'
     Preferred Video Codec: Còdec de vídeo preferit
     Fallback Video Codec: Còdec de vídeo alternatiu
@@ -931,26 +933,30 @@ Settings:
       Auto-translate Descriptions: Tradueix les descripcions automàticament
       Auto-translate Posts: Tradueix les publicacions automàticament
       Never Translate: No tradueixis mai el text en
+      Never Translate Tooltip: El text dels vídeos sense traduir i els doblatges automàtics també fan servir aquesta llista.
       Choose Language: Trieu una llengua
-      Description: El text en la llengua de l'aplicació ja s'exclou. Afegiu-hi altres llengües que entengueu. El text dels vídeos sense traduir i els doblatges automàtics també fan servir aquesta llista.
+      Description: El text en la llengua de l'aplicació ja s'exclou. Afegiu-hi altres llengües que entengueu.
       Remove Language: Torna a traduir el text en {language}
       Enable Live Chat Translations: "Activa la traducció del xat en directe"
       Auto-translate Live Chat: "Tradueix el xat en directe automàticament"
       Translation Service: "Servei de traducció"
       YouTube: "YouTube"
       On This Device: "En aquest dispositiu"
-      Device Description: "Tradueix sense enviar el text enlloc, amb els models de llengua de Mozilla. El model de cada llengua es baixa de {host} la primera vegada que traduïu aquella llengua."
+      Device Description: Tradueix sense enviar el text enlloc, amb els models de llengua de Mozilla.
+      Device Tooltip: El model de cada llengua es baixa de {host} la primera vegada que traduïu aquella llengua.
       Language Models: "Models de llengua baixats"
       No Language Models: "Encara no n'hi ha cap"
       Delete Language Model: "Suprimeix el model de llengua {source} → {target}"
       Download Language: "Baixa una llengua"
-      Download Language Description: "Baixa els models entre una llengua i l'anglès, de manera que traduir-la més endavant no requereixi cap baixada. Les traduccions entre dues altres llengües passen per l'anglès."
+      Download Language Description: Baixa els models entre una llengua i l'anglès, de manera que traduir-la més endavant no requereixi cap baixada.
+      Download Language Tooltip: Les traduccions entre dues altres llengües passen per l'anglès.
       Downloading Language: "S'està baixant: {language}"
       Keep Language Model Loaded: "Mantén carregat el model de llengua {source} → {target}"
       Keep Loaded Description: "Els models fixats es carreguen quan s'inicia l'aplicació i es queden a la memòria, de manera que les seves traduccions comencen de seguida."
       Language Download Failed: "No s'han pogut baixar els models de llengua de: {language}"
       Download Models: "Baixa els models de llengua"
-      Download Models Description: "«Quan tradueixo» només baixa models per a les traduccions que inicieu, mentre que les automàtiques fan servir els models baixats. «Pregunta abans» també evita que s'actualitzin els models baixats."
+      Download Models Description: Trieu quan es poden baixar i actualitzar els models de llengua.
+      Download Models Tooltip: «Quan tradueixo» només baixa models per a les traduccions que inicieu, mentre que les automàtiques fan servir els models baixats. «Pregunta abans» també evita que s'actualitzin els models baixats.
       Download Model Modes:
         Always: "Automàticament"
         Manual: "Quan tradueixo"
@@ -1026,7 +1032,8 @@ Settings:
       Tooltip: Reprodueix les imatges animades dels comentaris i les respostes sense haver de passar-hi el ratolí per sobre. Amb «Moviment reduït» es mantenen quietes.
     Exact Publish Dates:
       Label: Mostra les dates de publicació exactes
-      Description: Mostra dates en lloc de temps com ara «fa 2 setmanes». Les llistes en què YouTube no dona cap data exacta, com els resultats de la cerca, mantenen el temps relatiu. Als canals de subscripcions, els vídeos més recents obtenen les dates en la propera actualització.
+      Description: Mostra dates en lloc de temps com ara «fa 2 setmanes».
+      Tooltip: Les llistes en què YouTube no dona cap data exacta, com els resultats de la cerca, mantenen el temps relatiu. Als canals de subscripcions, els vídeos més recents obtenen les dates en la propera actualització.
     Days in Durations:
       Label: Mostra els dies en les durades llargues
       Description: Mostra els temps de 24 hores o més com a «1:10:04:50», amb els dies al davant, en lloc de «34:04:50».
@@ -1371,7 +1378,7 @@ Settings:
       Description: Trieu quant de vídeo carrega el reproductor per avançat i quant en manté carregat.
       Buffer Ahead Hint: Més memòria intermèdia endavant manté la reproducció durant talls de connexió més llargs, però baixa vídeo que potser no veureu.
       Rewind Buffer Hint: Una memòria intermèdia per retrocedir més gran us permet tornar enrere sense tornar a baixar, però fa servir més memòria.
-      Buffer Before Playing Hint: Esperar més vídeo abans de reproduir evita aturades repetides amb connexions inestables, però els vídeos triguen més a començar i a continuar després de saltar.
+      Buffer Before Playing Hint: Carregar més vídeo primer evita aturades repetides, però els vídeos comencen més tard, també després de saltar.
       Preset: Perfil de memòria intermèdia
       Presets:
         Data Saver: Estalvi de dades
@@ -1386,11 +1393,13 @@ Settings:
       Buffer Before Playing Tooltip: 'Quant de vídeo s''ha de carregar abans que comenci la reproducció, o que continuï després d''una aturada. Per defecte: {value}'
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: "Qualitat màxima en xarxes amb límit de dades"
+      Description: Amb dades mòbils i altres xarxes amb límit de dades, els vídeos comencen amb aquesta qualitat o una d'inferior.
       No Limit: "Sense límit"
-      Tooltip: "Amb dades mòbils i altres xarxes amb límit de dades, els vídeos comencen amb aquesta qualitat o una d'inferior. Podeu triar igualment una qualitat més alta al reproductor."
+      Tooltip: Podeu triar igualment una qualitat més alta al reproductor.
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Qualitat màxima en itinerància"
-      Tooltip: "En itinerància, els vídeos comencen amb aquesta qualitat o una d'inferior. Si la xarxa també té límit de dades i el límit per a xarxes amb límit de dades és més baix, s'aplica aquest. Podeu triar igualment una qualitat més alta al reproductor."
+      Description: En itinerància, els vídeos comencen amb aquesta qualitat o una d'inferior.
+      Tooltip: Si la xarxa també té límit de dades i el límit per a xarxes amb límit de dades és més baix, s'aplica aquest. Podeu triar igualment una qualitat més alta al reproductor.
     Enable DLNA Casting: "Activa la transmissió DLNA"
     Skip Unavailable Playlist Videos: "Omet els vídeos no disponibles de les llistes de reproducció"
     Show Up Next Prompt: "Mostra A continuació abans que acabin els vídeos"
@@ -1541,6 +1550,7 @@ Settings:
     Upcoming Videos to Preload: "Vídeos següents per precarregar"
     Upcoming RSS Episodes to Preload: "Episodis RSS següents per precarregar"
     Concurrent Preloads: "Precàrregues simultànies"
+    Concurrent Preloads Description: El nombre màxim de processos yt-dlp que s'utilitzen per precarregar vídeos i episodis RSS alhora.
     Ignore System Rotation Lock for Fullscreen: Ignora el bloqueig de rotació del sistema per a la pantalla completa
     Keep Status Bar Hidden in Fullscreen: "Mantén la barra d'estat amagada a pantalla completa"
     Swipe Left or Right to Seek in Fullscreen: Llisca cap a l’esquerra o la dreta per avançar o retrocedir a pantalla completa
@@ -1687,7 +1697,11 @@ Settings:
       On Unmetered Networks: En xarxes sense límit de dades
       While Charging: Mentre es carrega
     Remove Listened Episodes: Elimina les baixades d'episodis després d'escoltar-los
+    Remove Listened Episodes Description: Suprimeix les baixades d'episodis RSS i de pòdcast quan compten com a vistes.
+    Remove Listened Episodes To Trash Description: Mou a la paperera les baixades d'episodis RSS i de pòdcast quan compten com a vistes.
     Remove Watched Videos: Elimina les baixades després de mirar-les
+    Remove Watched Videos Description: Suprimeix les baixades de vídeo i d'àudio quan compten com a vistes.
+    Remove Watched Videos To Trash Description: Mou a la paperera les baixades de vídeo i d'àudio quan compten com a vistes.
   Thumbnail Saving:
     Thumbnail Saving: Miniatures
     Enable: Activa el desament de miniatures
@@ -1902,7 +1916,7 @@ Settings:
     Cleanup Complete: Ha acabat la neteja de l'emmagatzematge
     Cleanup Failed: Ha fallat la neteja de l'emmagatzematge
     Channel Index: Canals desats
-    Channel Index Description: Detalls, vídeos, llistes de reproducció i publicacions de {channels}, desats des de les pàgines dels canals, les llistes de reproducció i les actualitzacions de subscripcions per a l'ús sense connexió i les cerques.
+    Channel Index Description: Detalls, vídeos, llistes de reproducció i publicacions de {channels}, desats per a l'ús sense connexió i les cerques.
     Clear Channel Index: Esborra els canals desats
     Clear Channel Index Confirmation: Voleu esborrar els canals desats?
     Channel Index Effect: Les pàgines dels canals ja no es podran obrir sense connexió, i la paleta d'ordres no trobarà els vídeos de les vostres subscripcions fins que es tornin a desar. Les subscripcions no canviaran.
@@ -1920,13 +1934,14 @@ Settings:
     Reset Recommendations Confirmation: Voleu restablir les recomanacions?
     Reset Recommendations Effect: Les recomanacions oblidaran el que han après d'aquests vídeos i de les vostres valoracions. L'historial de reproducció es conservarà.
     Settings Data: Configuració i dades del compte
-    Settings Data Description: Preferències de l'aplicació, temes personalitzats, l'estat del servidor de sincronització i els m'agrada, els no m'agrada i els vots en enquestes que heu fet aquí. Obriu la carpeta del perfil per inspeccionar-los o fer-ne una còpia de seguretat.
+    Settings Data Description: Preferències de l'aplicació, temes personalitzats, l'estat del servidor de sincronització i els m'agrada, els no m'agrada i els vots en enquestes que heu fet aquí.
     Tab Sessions: Sessions de pestanyes
     Tab Sessions Description: Les pestanyes obertes que l'OpenTubeX restaura en el pròxim inici i les tancades recentment que podeu tornar a obrir.
     Live Reminders: Recordatoris d'emissions en directe
     Live Reminders Description: Emissions en directe i estrenes programades de les quals heu demanat rebre avisos.
     Factory Reset: "Restabliment de fàbrica"
-    Factory Reset Description: "Suprimeix tota la configuració, els perfils, les subscripcions, les llistes de reproducció, els historials, els inicis de sessió, les memòries cau i les baixades inacabades d'aquest dispositiu, perquè l'OpenTubeX comenci com la primera vegada."
+    Factory Reset Description: Suprimeix totes les dades de l'aplicació d'aquest dispositiu, inclosos la configuració, les subscripcions, les llistes de reproducció i els inicis de sessió.
+    Factory Reset Effect: Suprimeix tota la configuració, els perfils, les subscripcions, les llistes de reproducció, els historials, els inicis de sessió, les memòries cau i les baixades inacabades d'aquest dispositiu, perquè l'OpenTubeX comenci com la primera vegada.
     Factory Reset Confirmation: "Voleu restablir l'OpenTubeX i suprimir totes les seves dades d'aquest dispositiu?"
     Factory Reset Warning: "Això no es pot desfer, així que exporteu primer una còpia de seguretat si voleu conservar les dades. Les baixades completades, els altres fitxers que heu desat i les dades d'un servidor de sincronització es conserven."
     Factory Reset Closing Hint: "Després, l'OpenTubeX es tanca. Torneu-lo a obrir per començar de nou."
@@ -1977,6 +1992,7 @@ Settings:
     Hide Full Screen Video Title: Amaga el títol del vídeo a finestra completa o pantalla completa
     Blocked Items:
       Blocked Items: Elements bloquejats
+      Description: Trieu què passa amb els vídeos, les llistes de reproducció i els canals que coincideixen amb les llistes de sota.
       Hide: Amaga
       Blur: Difumina
       Show: Mostra
@@ -2458,6 +2474,7 @@ Settings:
     Custom Color: Color personalitzat
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Mostra sempre la insígnia de DeArrow
+    Always Show DeArrow Badge Description: Manté visible el botó de DeArrow als vídeos que DeArrow ha canviat, no només en passar-hi el cursor per sobre.
     Segment Categories: Categories de segments
     Segment Categories Description: "Trieu per a cada tipus de segment si s'omet automàticament, si es pregunta abans o si només es marca a la barra de progrés, i el seu color."
     Color Palette: "Paleta de colors"
@@ -3620,12 +3637,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Els comentaris que publiquis aquí se segueixen automàticament per si reben respostes, sempre que els avisos de respostes estiguin activats a la configuració de les notificacions."
-    Sync Subscriptions: "Manté sincronitzats en totes dues direccions «Tots els canals» i les teves subscripcions de YouTube. Donar-se de baixa a YouTube suprimeix el canal de tots els perfils."
+    Sync Subscriptions: Sincronitza «Tots els canals» en totes dues direccions. Donar-se de baixa a YouTube suprimeix el canal de tots els perfils.
     Sync Playlists: "Les teves llistes de reproducció de YouTube, «Mira més tard» i «Vídeos que m'agraden» apareixen a «Les teves llistes de reproducció», i els canvis que hi facis aquí també es fan a YouTube. No se sincronitzen amb els teus altres dispositius ni s'inclouen quan exportes totes les llistes de reproducció o fas una còpia de seguretat de les teves dades. Quan desactives aquesta opció o tanques la sessió, pots conservar-les en aquest dispositiu com a llistes de reproducció normals. En qualsevol cas, es mantenen a YouTube."
     Add to YouTube Watch History: "Afegeix els vídeos que reprodueixes al teu historial de visualitzacions de YouTube, perquè les recomanacions n'aprenguin, tret que estigui en pausa a YouTube."
     YouTube Watch History: "Si YouTube desa els vídeos que mires amb aquest canal, a tots els dispositius. Si ho desactives, l'historial de visualitzacions de YouTube es posa en pausa."
     Show Ratings From YouTube: "Els m'agrada i no m'agrada que fas aquí sempre es mostren. Això també mostra els que has fet en altres llocs, en vídeos, comentaris i les publicacions més recents d'un canal. Per trobar-los, els vídeos, comentaris i publicacions que obres es consulten a YouTube amb el teu compte, de manera que YouTube sap què obres, encara que no s'afegeixi a l'historial de visualitzacions. Els vots a les enquestes i els m'agrada de publicacions més antigues no es poden consultar."
-    Play With Account: "Torna a provar immediatament amb el teu compte els vídeos que YouTube bloqueja sense iniciar la sessió, com els restringits per edat. Aleshores YouTube veu que els reprodueixes."
+    Play With Account: Per als vídeos que requereixen iniciar la sessió, com els restringits per edat. Aleshores YouTube veu que els reprodueixes.
   General Settings:
     Translate Automatically: "Cada traducció és una sol·licitud a YouTube. La traducció automàtica n'envia moltes més, de manera que és més probable que YouTube limiti temporalment les sol·licituds de la vostra connexió."
     Invidious Instance Credentials: 'Només cal si la instància demana un nom d''usuari i una contrasenya. Només es desen en aquest dispositiu i només s''envien a aquesta instància.'
@@ -3634,7 +3651,7 @@ Tooltips:
       Automàtic reprodueix la majoria de vídeos amb el client visionOS de YouTube, que comença més ràpid i admet la qualitat automàtica. Les emissions en directe i els vídeos que no pot reproduir fan servir SABR.
       Només SABR sempre fa servir el client web de YouTube, que comença més lentament i no té qualitat automàtica.
     Title Lines: "Escurça els títols de vídeos i llistes de reproducció de les llistes i quadrícules al nombre de línies triat amb punts suspensius, perquè les targetes siguin més uniformes. Passeu el cursor del ratolí per sobre d'un títol, o manteniu premut el vídeo o la llista de reproducció en una pantalla tàctil, per veure'l sencer."
-    Switch to New Tabs: "«Obre en una pestanya nova» i {modifier}+clic en un enllaç canvien a la pestanya nova en lloc d’obrir-la en segon pla. Fer clic amb el botó del mig en un enllaç encara l’obre en segon pla."
+    Switch to New Tabs: Fer clic amb el botó del mig en un enllaç encara l’obre en segon pla.
     Close Window With Last Tab: 'Si està desactivat, en tancar l’última pestanya se n’obre una de nova i la finestra continua oberta fins que la tanquis.'
     Preferred Video Codec: |
       El mode automàtic prefereix els còdecs que el dispositiu pot descodificar per maquinari.
@@ -3688,7 +3705,7 @@ Tooltips:
     IP Block Recovery Script Path: Camí de l'script que s'executa quan es detecta un bloqueig d'IP. L'OpenTubeX espera que acabi i després torna a carregar el vídeo. Si l'alternativa està activada, només s'executa quan també falla.
   Player Settings:
     Expanded Ambient Mode: "Estén la brillantor per tota la finestra i la deixa veure a través de la navegació i les targetes al voltant del reproductor."
-    Navigation Keys Follow Focus: "Les tecles de navegació, com les fletxes, controlen el reproductor fins que feu clic fora, per exemple als comentaris. Llavors desplacen la pàgina fins que torneu a fer clic al reproductor."
+    Navigation Keys Follow Focus: Les fletxes i altres tecles de navegació controlen el reproductor, o desplacen la pàgina després de fer clic fora.
     Video Volume Interval: "Quant puja o baixa el volum cada vegada que premeu la tecla de fletxa amunt o avall o desplaceu per canviar-lo."
     Rewind on Resume: "Torna enrere aquest nombre de segons quan reprens un vídeo en pausa, perquè puguis tornar a veure els darrers moments. Posa-ho a 0 per desactivar-ho."
     Minimum Pause Before Rewinding: "Només rebobina quan el vídeo ha estat en pausa almenys aquest temps. Posa-ho a 0 per rebobinar després de cada pausa."
@@ -3722,11 +3739,11 @@ Tooltips:
       Els fluxos limitats a una sol·licitud alhora ignoren aquesta opció.
     Upcoming Videos to Preload: "Obté i desa a la memòria cau els URL dels fluxos de yt-dlp de fins a aquest nombre de vídeos que es poden reproduir a continuació. La cua de visualització té prioritat sobre les llistes de reproducció i les recomanacions."
     Upcoming RSS Episodes to Preload: "Obté i desa a la memòria cau els URL dels fluxos de yt-dlp de fins a aquest nombre d'episodis RSS que es poden reproduir a continuació des de la cua de visualització o una llista de reproducció, perquè comencin abans. Els allotjaments de pòdcasts poden comptar cada episodi precarregat com una baixada."
-    Concurrent Preloads: "El nombre màxim de processos yt-dlp que s'utilitzen per precarregar vídeos i episodis RSS alhora. Els valors més alts utilitzen més CPU, memòria i amplada de banda de xarxa."
+    Concurrent Preloads: Els valors més alts utilitzen més CPU, memòria i amplada de banda de xarxa.
     Ignore System Rotation Lock for Fullscreen: Gira físicament el dispositiu per entrar i sortir de la pantalla completa encara que la rotació automàtica d'Android estigui desactivada.
     Keep Status Bar Hidden in Fullscreen: "Mostra la barra d'estat només quan llisques des de la vora de la pantalla i torna-la a amagar al cap d'un moment. Tocar el reproductor ja no la mostra."
     Ask Before Preloading Large Playlists: "Demana confirmació abans de precarregar tots els vídeos d’una llista de reproducció amb més de {count} vídeos."
-    Pause Preloading on Metered Networks: "Atura la precàrrega dels vídeos i episodis RSS següents mentre feu servir dades mòbils o una altra xarxa amb límit de dades, i la reprèn quan la xarxa deixa de tenir límit de dades."
+    Pause Preloading on Metered Networks: Posa en pausa la precàrrega dels vídeos i episodis RSS següents amb dades mòbils i altres xarxes amb límit de dades.
     Enable Timestamp Notes: "Afegeix un botó al reproductor, que posa en pausa el vídeo i obre una nota que enllaça amb el moment actual, i un botó Afegeix un marcador, que desa el moment sense pausar, per poder afegir-hi una nota més tard. Tots dos també tenen dreceres de teclat. La pàgina Notes reuneix les notes per vídeo, on podeu editar-les, copiar-les com a Markdown, desar-les en un fitxer o, a l'escriptori, afegir-les a Obsidian."
     Double-Tap the Sides to Skip: "Feu un toc doble al costat dret del vídeo per avançar o al costat esquerre per retrocedir, segons l'interval d'avançament / retrocés ràpid. Cada toc addicional al mateix costat torna a saltar."
     Double-Tap With Two Fingers to Skip Chapters: "Feu doble toc amb dos dits al costat dret del vídeo per saltar al capítol següent, o al costat esquerre per tornar a l'inici del capítol actual. Durant els primers 3 segons d'un capítol, el costat esquerre us porta en canvi al capítol anterior, de manera que, si ho repetiu, aneu retrocedint pels capítols."
@@ -3745,10 +3762,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Arguments addicionals de la línia d'ordres que es passen a yt-dlp per a cada baixada, per exemple --cookies-from-browser firefox.
     Concurrent Downloads: Nombre màxim de tasques de yt-dlp que es poden executar alhora.
     Bandwidth Limit: Limita la velocitat de transferència combinada de la cua dividint aquest límit entre les tasques simultànies. Introduïu 0 per no limitar-la.
-    Remove Listened Episodes: Suprimeix la baixada d'un episodi RSS o de pòdcast quan l'historial el compta com a vist perquè n'has escoltat prou o l'has marcat com a vist. L'historial i quant cal escoltar s'estableixen a la configuració de Privacitat. Si encara s'està reproduint, se suprimeix quan surts de la seva pàgina. Les altres baixades es mantenen.
-    Remove Listened Episodes To Trash: Mou a la paperera la baixada d'un episodi RSS o de pòdcast quan l'historial el compta com a vist perquè n'has escoltat prou o l'has marcat com a vist. L'historial i quant cal escoltar s'estableixen a la configuració de Privacitat. Si encara s'està reproduint, es mou quan surts de la seva pàgina. Les altres baixades es mantenen.
-    Remove Watched Videos: Suprimeix una baixada de vídeo o d'àudio, inclòs el contingut d'altres llocs, quan l'historial la compta com a vista perquè n'has vist prou o l'has marcada com a vista. L'historial i quant cal veure s'estableixen a la configuració de Privacitat. Si encara s'està reproduint, se suprimeix quan surts de la seva pàgina. Les baixades de llistes de reproducció, les parts de vídeos i els episodis RSS es mantenen.
-    Remove Watched Videos To Trash: Mou a la paperera una baixada de vídeo o d'àudio, inclòs el contingut d'altres llocs, quan l'historial la compta com a vista perquè n'has vist prou o l'has marcada com a vista. L'historial i quant cal veure s'estableixen a la configuració de Privacitat. Si encara s'està reproduint, es mou quan surts de la seva pàgina. Les baixades de llistes de reproducció, les parts de vídeos i els episodis RSS es mantenen.
+    Remove Listened Episodes: Un episodi compta com a vist quan n'has escoltat prou o el marques com a vist. L'historial i quant cal escoltar s'estableixen a la configuració de Privacitat. Si encara s'està reproduint, s'elimina quan surts de la seva pàgina. Les altres baixades es mantenen.
+    Remove Watched Videos: Una baixada compta com a vista quan n'has vist prou o la marques com a vista. L'historial i quant cal veure s'estableixen a la configuració de Privacitat. Si encara s'està reproduint, s'elimina quan surts de la seva pàgina. S'hi inclouen les baixades d'altres llocs. Les baixades de llistes de reproducció, les parts de vídeos i els episodis RSS es mantenen.
   External Software Settings:
     yt-dlp Source: L'OpenTubeX pot utilitzar el yt-dlp instal·lat al sistema o baixar i gestionar-ne una còpia pròpia, que es desa al directori de dades de l'usuari.
     yt-dlp Channel: Seleccioneu quin canal de versions de yt-dlp baixa i gestiona l'OpenTubeX. Es recomana Estable per a la majoria d'usuaris.
@@ -3805,17 +3820,17 @@ Tooltips:
     Platforms Auto Refresh Interval: Amb quina freqüència OpenTubeX actualitza automàticament els canals que seguiu en altres plataformes mentre l'aplicació és oberta.
     Enable Twitch Page: "Afegeix una pàgina de Twitch a la navegació i a la paleta d'ordres per explorar categories i canals en directe i cercar a Twitch."
     PeerTube Search Server: La instància de PeerTube o l’índex de cerca que cerca a PeerTube per vós, com ara la instància que feu servir. Deixeu-ho buit per cercar amb SepiaSearch, l’índex de cerca entre instàncies.
-    Notify When Live: "Et notifica quan un canal de Twitch o Kick que segueixes comença a emetre. Ho comprova cada pocs minuts mentre és obert, i mentre és tancat si les actualitzacions en segon pla estan activades."
+    Notify When Live: Ho comprova cada pocs minuts mentre és obert, i mentre és tancat si les actualitzacions en segon pla estan activades.
     Track Removed Videos: Quan un vídeo desapareix de les darreres pujades d'un canal al qual estàs subscrit, l'OpenTubeX el comprova dues vegades i el mostra a Vídeos retirats si s'ha suprimit, s'ha fet privat, s'ha ocultat o ja no està disponible. Només pot detectar vídeos que abans apareixien a les subscripcions, i comprova els més antics de tant en tant. Pots desactivar-ho per a un canal a la seva configuració de subscripció. Requereix l'historial de metadades, que s'activa juntament amb aquesta opció. L'historial conserva els seus títols i miniatures, i esborrar-lo també esborra els vídeos retirats.
     Check Older Videos: Amb quina freqüència l'OpenTubeX comprova alguns dels vídeos que ja no són entre les darreres pujades dels canals seguits, i el total de visualitzacions d'alguns canals. Quan les visualitzacions d'un canal baixen, els seus vídeos es comproven abans, però només la comprovació de cada vídeo decideix si s'ha retirat.
-    Save Channel Data: "Desa els canals de YouTube, les llistes de reproducció i els feeds que carrega l'OpenTubeX, perquè les pàgines dels canals s'obrin sense connexió i la paleta d'ordres pugui cercar els vídeos dels canals subscrits."
-    Index Subscribed Channels: "Desa els vídeos, les llistes de reproducció i les publicacions de tots els canals subscrits, d'un en un, i després comprova si cadascun té elements nous com a màxim un cop al dia."
+    Save Channel Data: Desa els canals de YouTube, les llistes de reproducció i els feeds que carregueu, per a l'ús sense connexió i les cerques a la paleta d'ordres.
+    Index Subscribed Channels: Desa els vídeos, les llistes de reproducció i les publicacions de tots els canals subscrits, i en cerca de nous com a màxim un cop al dia.
     Notify About Inactive Channels: "T'avisa quan els canals subscrits i els canals RSS no publiquen res durant tant de temps. La pàgina Canals els pot ordenar per última pujada."
   Theme Settings:
     TV Layout: Mostra fileres grans de vídeos per les quals us moveu amb el comandament, obre pàgines des d'una barra lateral i reprodueix els vídeos a tota la pantalla. Android TV i Google TV comencen amb aquesta opció activada.
     TV Screen Margin: "Manté la interfície lluny de les vores de la pantalla, que molts televisors retallen. Desactiva-ho si el teu televisor mostra la imatge sencera."
     Toggle Playback With Tab Icon: En fer clic a la icona d’una pestanya amb un vídeo en reproducció o en pausa, es posa en pausa o es reprèn sense canviar a aquesta pestanya.
-    Switch Tabs on Mouse Release: "En fer clic en una pestanya, s'hi canvia quan deixeu anar el botó del ratolí en lloc de quan el premeu, de manera que arrossegar una pestanya per moure-la no hi canvia."
+    Switch Tabs on Mouse Release: Permet arrossegar una pestanya per moure-la sense canviar-hi.
     Switch Tabs With Mouse Wheel: "En girar la roda del ratolí sobre la barra de pestanyes, es canvia a la pestanya anterior o següent. Manteniu premuda {modifier} per desplaçar les pestanyes."
     Only Show Important Notifications: Amaga les notificacions de l'aplicació que només confirmen una acció o informen d'un estat, incloses les que ofereixen Desfés. Els errors, els avisos, els recordatoris que heu configurat i les notificacions que demanen una decisió, com ara les sol·licituds d'actualització, continuen apareixent. El progrés de les operacions en segon pla, com ara l'actualització de les subscripcions, es mostra a la barra de progrés global en lloc d'una notificació. Les notificacions del sistema no es veuen afectades.
     Visible Search Suggestions: "Defineix quantes entrades de l’historial de cerca i suggeriments mostra la barra de cerca abans que la seva llista es desplaci. La llista mai no s’estén més enllà de la part inferior de la finestra."
@@ -3836,7 +3851,7 @@ Tooltips:
   SponsorBlock Settings:
     UseDeArrowTitles: Substitueix els títols dels vídeos pels títols enviats pels usuaris de DeArrow.
     UseDeArrowThumbnails: Substitueix les miniatures dels vídeos per miniatures de DeArrow.
-    Always Show DeArrow Badge: Mantén visible el botó de DeArrow als vídeos el títol o la miniatura dels quals DeArrow ha substituït, en lloc de només en passar-hi el cursor per sobre. A les pantalles tàctils, sempre és visible.
+    Always Show DeArrow Badge: A les pantalles tàctils, sempre és visible.
   Twitch Account Settings:
     Sync Follows: "Manté sincronitzats en totes dues direccions els canals que segueixes aquí i a Twitch. La primera sincronització només hi afegeix els canals que segueixes a Twitch."
     Earn Channel Points: "Informa Twitch cada minut de l'emissió en directe que mires, excepte a les pestanyes d'incògnit, per guanyar punts del canal, mantenir les ratxes i reclamar bonificacions."

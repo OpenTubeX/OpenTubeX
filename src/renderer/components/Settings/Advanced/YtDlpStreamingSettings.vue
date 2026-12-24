@@ -60,7 +60,8 @@
       </FtSettingsRow>
       <FtSettingsRow
         :title="t('Settings.Player Settings.Concurrent Preloads')"
-        :description="t('Tooltips.Player Settings.Concurrent Preloads')"
+        :description="t('Settings.Player Settings.Concurrent Preloads Description')"
+        :tooltip="t('Tooltips.Player Settings.Concurrent Preloads')"
         :icon="['fas', 'layer-group']"
       >
         <FtSlider

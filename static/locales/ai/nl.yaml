@@ -643,7 +643,8 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Navigatie in Vim-stijl'
-      Description: 'Standaard scrollen J en K, en toont F hints die een koppeling openen wanneer je ze typt, zoals bij Vimium. Een speler met focus behoudt zijn eigen sneltoetsen.'
+      Description: Standaard scrollen J en K, en toont F hints die een koppeling openen wanneer je ze typt, zoals bij Vimium.
+      Tooltip: Een speler met focus behoudt zijn eigen sneltoetsen.
       Scroll Step: 'Scrollstap in Vim-stijl'
       Scroll Step Description: 'Hoe ver één druk op J of K (de standaardtoetsen) scrolt. Met een grotere stap scrolt ook het ingedrukt houden van de toets sneller.'
     Open Profile List First:
@@ -674,6 +675,7 @@ Settings:
       Title Lines: "Titelregels"
       Unlimited: "Onbeperkt"
     Switch to New Tabs: "Naar nieuwe tabbladen overschakelen"
+    Switch to New Tabs Description: ‘Openen in nieuw tabblad’ en {modifier}+klikken op een link schakelen over naar het nieuwe tabblad.
     Close Window With Last Tab: 'Venster sluiten bij het sluiten van het laatste tabblad'
     Preferred Video Codec: Voorkeursvideocodec
     Fallback Video Codec: Reservevideocodec
@@ -767,26 +769,30 @@ Settings:
       Auto-translate Descriptions: Beschrijvingen automatisch vertalen
       Auto-translate Posts: Posts automatisch vertalen
       Never Translate: Tekst nooit vertalen uit het
+      Never Translate Tooltip: Onvertaalde videotekst en automatische nasynchronisatie gebruiken deze lijst ook.
       Choose Language: Kies een taal
-      Description: Tekst in de taal van de app is al uitgesloten. Voeg andere talen toe die je kunt lezen. Onvertaalde videotekst en automatische nasynchronisatie gebruiken deze lijst ook.
+      Description: Tekst in de taal van de app is al uitgesloten. Voeg andere talen toe die je kunt lezen.
       Remove Language: Tekst in het {language} weer vertalen
       Enable Live Chat Translations: "Vertaling van livechat inschakelen"
       Auto-translate Live Chat: "Livechat automatisch vertalen"
       Translation Service: "Vertaaldienst"
       YouTube: "YouTube"
       On This Device: "Op dit apparaat"
-      Device Description: "Vertaalt zonder tekst ergens naartoe te sturen, met de taalmodellen van Mozilla. Het model van elke taal wordt van {host} gedownload wanneer je die taal voor het eerst vertaalt."
+      Device Description: Vertaalt zonder tekst ergens naartoe te sturen, met de taalmodellen van Mozilla.
+      Device Tooltip: Het model van elke taal wordt van {host} gedownload wanneer je die taal voor het eerst vertaalt.
       Language Models: "Gedownloade taalmodellen"
       No Language Models: "Nog geen"
       Delete Language Model: "Taalmodel {source} naar {target} verwijderen"
       Download Language: "Een taal downloaden"
-      Download Language Description: "Downloadt de modellen tussen een taal en Engels, zodat vertalen ervan later geen download nodig heeft. Vertalingen tussen twee andere talen lopen via het Engels."
+      Download Language Description: Downloadt de modellen tussen een taal en Engels, zodat vertalen ervan later geen download nodig heeft.
+      Download Language Tooltip: Vertalingen tussen twee andere talen lopen via het Engels.
       Downloading Language: "{language} wordt gedownload"
       Keep Language Model Loaded: "Taalmodel {source} naar {target} geladen houden"
       Keep Loaded Description: "Vastgezette modellen worden geladen als de app start en blijven in het geheugen, zodat hun vertalingen meteen beginnen."
       Language Download Failed: "Kan de taalmodellen voor {language} niet downloaden"
       Download Models: "Taalmodellen downloaden"
-      Download Models Description: "‘Als ik vertaal’ downloadt alleen voor vertalingen die je zelf start, terwijl automatische vertalingen de gedownloade modellen gebruiken. ‘Eerst vragen’ voorkomt ook dat gedownloade modellen worden bijgewerkt."
+      Download Models Description: Kies wanneer taalmodellen mogen worden gedownload en bijgewerkt.
+      Download Models Tooltip: ‘Als ik vertaal’ downloadt alleen voor vertalingen die je zelf start, terwijl automatische vertalingen de gedownloade modellen gebruiken. ‘Eerst vragen’ voorkomt ook dat gedownloade modellen worden bijgewerkt.
       Download Model Modes:
         Always: "Automatisch"
         Manual: "Als ik vertaal"
@@ -861,7 +867,8 @@ Settings:
       Tooltip: Geanimeerde afbeeldingen in reacties en antwoorden afspelen zonder eroverheen te hoeven bewegen. Met Minder beweging blijven ze stilstaan.
     Exact Publish Dates:
       Label: Exacte publicatiedatums weergeven
-      Description: Datums weergeven in plaats van tijden als ‘2 weken geleden’. Lijsten waarvoor YouTube geen exacte datum geeft, zoals zoekresultaten, houden de relatieve tijd. In abonnementenfeeds krijgen de nieuwste video’s datums bij de volgende vernieuwing.
+      Description: Datums weergeven in plaats van tijden als ‘2 weken geleden’.
+      Tooltip: Lijsten waarvoor YouTube geen exacte datum geeft, zoals zoekresultaten, houden de relatieve tijd. In abonnementenfeeds krijgen de nieuwste video’s datums bij de volgende vernieuwing.
     Days in Durations:
       Label: Dagen weergeven bij lange tijdsduren
       Description: Tijden van 24 uur of meer weergeven als ‘1:10:04:50’, met de dagen voorop, in plaats van ‘34:04:50’.
@@ -1127,7 +1134,7 @@ Settings:
       Description: Kies hoeveel van de video de speler vooraf laadt en geladen houdt.
       Buffer Ahead Hint: Meer buffer vooruit houdt het afspelen gaande bij langere verbindingsonderbrekingen, maar downloadt video die je misschien niet bekijkt.
       Rewind Buffer Hint: Een grotere terugspoelbuffer laat je terugspringen zonder opnieuw te downloaden, maar gebruikt meer geheugen.
-      Buffer Before Playing Hint: Wachten op meer video vóór het afspelen voorkomt herhaaldelijk haperen bij instabiele verbindingen, maar video’s starten langzamer en gaan na het spoelen later verder.
+      Buffer Before Playing Hint: Eerst meer video laden voorkomt herhaaldelijk haperen, maar video’s starten later, ook na het spoelen.
       Preset: Bufferingvoorinstelling
       Presets:
         Data Saver: Databesparing
@@ -1142,11 +1149,13 @@ Settings:
       Buffer Before Playing Tooltip: 'Hoeveel van de video geladen moet zijn voordat het afspelen begint, of na haperen verdergaat. Standaard: {value}'
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: "Maximale kwaliteit op netwerken met datalimiet"
+      Description: Op mobiele data en andere netwerken met een datalimiet starten video's in deze kwaliteit of lager.
       No Limit: "Geen limiet"
-      Tooltip: "Op mobiele data en andere netwerken met een datalimiet starten video's in deze kwaliteit of lager. Je kunt in de speler nog steeds een hogere kwaliteit kiezen."
+      Tooltip: Je kunt in de speler nog steeds een hogere kwaliteit kiezen.
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Maximale kwaliteit bij roaming"
-      Tooltip: "Bij roaming starten video's in deze kwaliteit of lager. Als het netwerk ook een datalimiet heeft en de limiet voor netwerken met een datalimiet lager is, geldt die. Je kunt in de speler nog steeds een hogere kwaliteit kiezen."
+      Description: Bij roaming starten video's in deze kwaliteit of lager.
+      Tooltip: Als het netwerk ook een datalimiet heeft en de limiet voor netwerken met een datalimiet lager is, geldt die. Je kunt in de speler nog steeds een hogere kwaliteit kiezen.
     Enable DLNA Casting: "DLNA-casting inschakelen"
     Skip Unavailable Playlist Videos: "Niet-beschikbare video's in afspeellijsten overslaan"
     Show Up Next Prompt: "Volgende tonen voordat video's eindigen"
@@ -1278,6 +1287,7 @@ Settings:
     Upcoming Videos to Preload: "Aantal vooraf te laden video’s"
     Upcoming RSS Episodes to Preload: "Aantal vooraf te laden RSS-afleveringen"
     Concurrent Preloads: "Gelijktijdige voorladingen"
+    Concurrent Preloads Description: Het maximale aantal yt-dlp-processen dat wordt gebruikt om video's en RSS-afleveringen tegelijk vooraf te laden.
     Ignore System Rotation Lock for Fullscreen: Negeer de rotatievergrendeling van het systeem voor volledig scherm
     Keep Status Bar Hidden in Fullscreen: "Statusbalk verborgen houden in volledig scherm"
     Swipe Left or Right to Seek in Fullscreen: Veeg naar links of rechts om te spoelen op volledig scherm
@@ -1419,7 +1429,11 @@ Settings:
       On Unmetered Networks: Op netwerken zonder datalimiet
       While Charging: Tijdens opladen
     Remove Listened Episodes: Afleveringsdownloads na het luisteren verwijderen
+    Remove Listened Episodes Description: Verwijdert downloads van RSS- en podcastafleveringen zodra ze als bekeken tellen.
+    Remove Listened Episodes To Trash Description: Verplaatst downloads van RSS- en podcastafleveringen naar de prullenbak zodra ze als bekeken tellen.
     Remove Watched Videos: Downloads na het kijken verwijderen
+    Remove Watched Videos Description: Verwijdert video- en audiodownloads zodra ze als bekeken tellen.
+    Remove Watched Videos To Trash Description: Verplaatst video- en audiodownloads naar de prullenbak zodra ze als bekeken tellen.
   Thumbnail Saving:
     Thumbnail Saving: Miniaturen
     Enable: Miniaturen opslaan inschakelen
@@ -1620,7 +1634,7 @@ Settings:
     Cleanup Complete: Opslag opgeschoond
     Cleanup Failed: Opschonen van opslag mislukt
     Channel Index: Opgeslagen kanalen
-    Channel Index Description: Details, video's, afspeellijsten en posts van {channels}, opgeslagen vanuit kanaalpagina's, afspeellijsten en abonnementsvernieuwingen voor offline gebruik en zoekopdrachten.
+    Channel Index Description: Details, video's, afspeellijsten en posts van {channels}, opgeslagen voor offline gebruik en zoekopdrachten.
     Clear Channel Index: Opgeslagen kanalen wissen
     Clear Channel Index Confirmation: Opgeslagen kanalen wissen?
     Channel Index Effect: Kanaalpagina's kunnen niet meer offline worden geopend en het opdrachtpalet vindt de video's van je abonnementen pas weer als ze opnieuw zijn opgeslagen. Je abonnementen worden niet gewijzigd.
@@ -1638,13 +1652,14 @@ Settings:
     Reset Recommendations Confirmation: Je aanbevelingen resetten?
     Reset Recommendations Effect: Aanbevelingen vergeten wat ze van deze video's en je feedback hebben geleerd. De kijkgeschiedenis blijft behouden.
     Settings Data: Instellingen en accountgegevens
-    Settings Data Description: Appvoorkeuren, aangepaste thema's, de status van de synchronisatieserver en de likes, dislikes en stemmen in peilingen die je hier hebt gegeven. Open de profielmap om ze te bekijken of er een back-up van te maken.
+    Settings Data Description: Appvoorkeuren, aangepaste thema's, de status van de synchronisatieserver en de likes, dislikes en stemmen in peilingen die je hier hebt gegeven.
     Tab Sessions: Tabbladsessies
     Tab Sessions Description: De geopende tabbladen die OpenTubeX bij de volgende start herstelt, en de onlangs gesloten tabbladen die je opnieuw kunt openen.
     Live Reminders: Herinneringen voor livestreams
     Live Reminders Description: Geplande livestreams en premières waarvoor je een melding hebt gevraagd.
     Factory Reset: "Fabrieksinstellingen herstellen"
-    Factory Reset Description: "Verwijdert alle instellingen, profielen, abonnementen, afspeellijsten, geschiedenissen, aanmeldingen, caches en onvoltooide downloads op dit apparaat, zodat OpenTubeX start zoals de eerste keer."
+    Factory Reset Description: Verwijdert alle app-gegevens op dit apparaat, inclusief je instellingen, abonnementen, afspeellijsten en aanmeldingen.
+    Factory Reset Effect: Verwijdert alle instellingen, profielen, abonnementen, afspeellijsten, geschiedenissen, aanmeldingen, caches en onvoltooide downloads op dit apparaat, zodat OpenTubeX start zoals de eerste keer.
     Factory Reset Confirmation: "OpenTubeX herstellen en al zijn gegevens op dit apparaat verwijderen?"
     Factory Reset Warning: "Dit kan niet ongedaan worden gemaakt, dus exporteer eerst een back-up als je je gegevens wilt behouden. Voltooide downloads, andere bestanden die je hebt opgeslagen en gegevens op een synchronisatieserver blijven behouden."
     Factory Reset Closing Hint: "OpenTubeX wordt daarna gesloten. Open het opnieuw om opnieuw te beginnen."
@@ -1692,6 +1707,7 @@ Settings:
     Hide Full Screen Video Title: Videotitel verbergen in volledig venster of volledig scherm
     Blocked Items:
       Blocked Items: Geblokkeerde items
+      Description: Kies wat er gebeurt met video’s, afspeellijsten en kanalen die overeenkomen met de lijsten hieronder.
       Hide: Verbergen
       Blur: Vervagen
       Show: Tonen
@@ -2118,6 +2134,7 @@ Settings:
     Custom Color: Aangepaste kleur
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow-badge altijd tonen
+    Always Show DeArrow Badge Description: Houdt de DeArrow-knop zichtbaar op video's die DeArrow heeft gewijzigd, niet alleen bij aanwijzen.
     Segment Categories: Segmentcategorieën
     Segment Categories Description: "Kies voor elk soort segment of het automatisch wordt overgeslagen, of er eerst wordt gevraagd of dat het alleen in de voortgangsbalk wordt gemarkeerd, en de kleur ervan."
     Color Palette: "Kleurenpalet"
@@ -3121,9 +3138,9 @@ Tooltips:
     Add to YouTube Watch History: "Voegt de video's die je afspeelt toe aan je YouTube-kijkgeschiedenis, zodat aanbevelingen ervan leren, tenzij die op YouTube is onderbroken."
     YouTube Watch History: "Of YouTube de video's die u met dit kanaal bekijkt, op alle apparaten opslaat. Als u dit uitschakelt, wordt de kijkgeschiedenis op YouTube onderbroken."
     Show Ratings From YouTube: "Wat je hier leuk of niet leuk vindt, wordt altijd getoond. Dit toont ook wat je elders leuk of niet leuk vond, bij video's, reacties en de nieuwste posts van een kanaal. Om die te vinden, worden de video's, reacties en posts die je opent met je account op YouTube opgezocht, zodat YouTube weet wat je opent, ook als het niet aan je kijkgeschiedenis wordt toegevoegd. Stemmen in polls en vind-ik-leuks van oudere posts kunnen niet worden opgezocht."
-    Sync Subscriptions: "Houdt ‘Alle kanalen’ en je YouTube-abonnementen in beide richtingen gesynchroniseerd. Opzeggen op YouTube verwijdert een kanaal uit elk profiel."
+    Sync Subscriptions: Synchroniseert ‘Alle kanalen’ in beide richtingen. Opzeggen op YouTube verwijdert een kanaal uit elk profiel.
     Sync Playlists: "Uw YouTube-afspeellijsten, ‘Later bekijken’ en ‘Video's die ik leuk vind’ verschijnen in ‘Jouw afspeellijsten’, en wijzigingen die u er hier in aanbrengt, worden ook op YouTube doorgevoerd. Ze worden niet gesynchroniseerd met uw andere apparaten en niet meegenomen wanneer u alle afspeellijsten exporteert of een back-up van uw gegevens maakt. Wanneer u dit uitschakelt of uitlogt, kunt u ze als gewone afspeellijsten op dit apparaat behouden. Hoe dan ook blijven ze op YouTube staan."
-    Play With Account: "Probeert video's die YouTube zonder inloggen blokkeert, zoals video's met een leeftijdsbeperking, meteen opnieuw met je account. YouTube ziet dan dat je ze afspeelt."
+    Play With Account: Voor video's waarvoor je moet inloggen, zoals video's met een leeftijdsbeperking. YouTube ziet dan dat je ze afspeelt.
   General Settings:
     Translate Automatically: "Elke vertaling is een verzoek aan YouTube. Automatisch vertalen verstuurt er veel meer, waardoor YouTube verzoeken van je verbinding eerder tijdelijk beperkt."
     Invidious Instance Credentials: 'Alleen nodig als de instantie om een gebruikersnaam en wachtwoord vraagt. Ze worden alleen op dit apparaat opgeslagen en alleen naar deze instantie verzonden.'
@@ -3132,7 +3149,7 @@ Tooltips:
       Automatisch speelt de meeste video's af via de visionOS-client van YouTube, die sneller start en automatische kwaliteit ondersteunt. Livestreams en video's die hij niet kan afspelen, gebruiken SABR.
       Alleen SABR gebruikt altijd de webclient van YouTube, die langzamer start en geen automatische kwaliteit heeft.
     Title Lines: "Kort titels van video's en afspeellijsten in lijsten en rasters in tot het gekozen aantal regels met een beletselteken, voor gelijkmatigere kaarten. Beweeg de muis over een titel, of houd op een touchscreen de video of afspeellijst ingedrukt, om deze volledig te zien."
-    Switch to New Tabs: "‘Openen in nieuw tabblad’ en {modifier}+klikken op een link schakelen over naar het nieuwe tabblad in plaats van het op de achtergrond te openen. Met de middelste muisknop op een link klikken opent deze nog steeds op de achtergrond."
+    Switch to New Tabs: Met de middelste muisknop op een link klikken opent deze nog steeds op de achtergrond.
     Close Window With Last Tab: 'Indien uitgeschakeld, opent het sluiten van het laatste tabblad in plaats daarvan een nieuw tabblad, zodat het venster open blijft totdat je het sluit.'
     Preferred Video Codec: |
       Automatisch geeft de voorkeur aan codecs die je apparaat met hardware kan decoderen.
@@ -3177,7 +3194,7 @@ Tooltips:
     IP Block Recovery Script Path: Pad naar het scriptbestand dat wordt uitgevoerd wanneer een IP-blokkade wordt gedetecteerd. OpenTubeX wacht tot het klaar is en laadt daarna de video opnieuw. Als terugvallen is ingeschakeld, wordt het alleen uitgevoerd wanneer ook dat mislukt.
   Player Settings:
     Expanded Ambient Mode: "Verspreidt de gloed over het hele venster en laat die door de navigatie en de kaarten rond de speler heen schijnen."
-    Navigation Keys Follow Focus: "Navigatietoetsen, zoals de pijltjestoetsen, bedienen de speler totdat je erbuiten klikt, bijvoorbeeld in de reacties. Daarna scrollen ze de pagina totdat je weer op de speler klikt."
+    Navigation Keys Follow Focus: Pijltjes- en andere navigatietoetsen bedienen de speler, of scrollen de pagina nadat je erbuiten hebt geklikt.
     Video Volume Interval: "Hoeveel het volume omhoog of omlaag gaat elke keer dat je op de pijl-omhoog- of pijl-omlaagtoets drukt of scrolt om het te wijzigen."
     Rewind on Resume: "Springt dit aantal seconden terug wanneer je een gepauzeerde video hervat, zodat je de laatste momenten opnieuw kunt zien. Stel in op 0 om dit uit te schakelen."
     Minimum Pause Before Rewinding: "Spoelt alleen terug als de video minstens zo lang gepauzeerd was. Stel in op 0 om na elke pauze terug te spoelen."
@@ -3207,11 +3224,11 @@ Tooltips:
       Streams die tot één aanvraag tegelijk zijn beperkt, negeren deze instelling.
     Upcoming Videos to Preload: "Haalt yt-dlp-stream-URL’s op voor maximaal dit aantal video’s die hierna kunnen worden afgespeeld en bewaart ze in de cache. De kijkwachtrij heeft voorrang op afspeellijsten en aanbevelingen."
     Upcoming RSS Episodes to Preload: "Haalt yt-dlp-stream-URL’s op voor maximaal dit aantal RSS-afleveringen die hierna vanuit de kijkwachtrij of een afspeellijst kunnen worden afgespeeld en bewaart ze in de cache, zodat ze sneller starten. Podcasthosts kunnen elke vooraf geladen aflevering als een download tellen."
-    Concurrent Preloads: "Het maximale aantal yt-dlp-processen dat wordt gebruikt om video's en RSS-afleveringen tegelijk vooraf te laden. Hogere waarden gebruiken meer CPU, geheugen en netwerkbandbreedte."
+    Concurrent Preloads: Hogere waarden gebruiken meer CPU, geheugen en netwerkbandbreedte.
     Ignore System Rotation Lock for Fullscreen: Draai het apparaat om volledig scherm te openen en te sluiten, ook als automatisch draaien in Android uitstaat.
     Keep Status Bar Hidden in Fullscreen: "Toon de statusbalk alleen wanneer je vanaf de schermrand veegt en verberg deze na een moment weer. Tikken op de speler toont hem niet meer."
     Ask Before Preloading Large Playlists: "Vraagt om bevestiging voordat alle video’s van een afspeellijst met meer dan {count} video’s vooraf worden geladen."
-    Pause Preloading on Metered Networks: "Stopt met het vooraf laden van komende video’s en RSS-afleveringen terwijl je mobiele data of een ander netwerk met een datalimiet gebruikt, en gaat verder zodra het netwerk geen datalimiet meer heeft."
+    Pause Preloading on Metered Networks: Pauzeert het vooraf laden van komende video’s en RSS-afleveringen op mobiele data en andere netwerken met een datalimiet.
     Enable Timestamp Notes: 'Voegt een spelerknop toe die de video pauzeert en een notitie opent die naar het huidige moment linkt, en een knop Markering toevoegen die het moment opslaat zonder te pauzeren, zodat je later een notitie kunt toevoegen. Voor beide zijn er ook sneltoetsen. Op de pagina Notities staan je notities per video, waar je ze kunt bewerken, als Markdown kunt kopiëren, in een bestand kunt opslaan of, op de computer, aan Obsidian kunt toevoegen.'
     Double-Tap the Sides to Skip: "Dubbeltik op de rechterkant van de video om vooruit te spoelen of op de linkerkant om terug te spoelen, met de ingestelde doorspoel-/terugspoelstap. Elke volgende tik op dezelfde kant spoelt opnieuw."
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers op de rechterkant van de video om naar het volgende hoofdstuk te gaan, of op de linkerkant om terug te gaan naar het begin van het huidige hoofdstuk. In de eerste 3 seconden van een hoofdstuk gaat de linkerkant in plaats daarvan naar het vorige hoofdstuk, dus door het te herhalen ga je stap voor stap terug door de hoofdstukken."
@@ -3223,10 +3240,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Aanvullende opdrachtregelargumenten die bij elke download aan yt-dlp worden doorgegeven, bijvoorbeeld --cookies-from-browser firefox.
     Concurrent Downloads: Het maximale aantal yt-dlp-taken dat tegelijk mag worden uitgevoerd.
     Bandwidth Limit: Beperkt de totale overdrachtssnelheid van de wachtrij door deze limiet over gelijktijdige taken te verdelen. Voer 0 in voor geen limiet.
-    Remove Listened Episodes: Verwijdert de download van een RSS- of podcastaflevering zodra je kijkgeschiedenis hem als bekeken telt, omdat je ver genoeg hebt geluisterd of hem als bekeken hebt gemarkeerd. De kijkgeschiedenis en hoe ver je moet luisteren, stel je in bij de privacyinstellingen. Als hij nog wordt afgespeeld, wordt hij verwijderd zodra je de pagina verlaat. Andere downloads blijven.
-    Remove Listened Episodes To Trash: Verplaatst de download van een RSS- of podcastaflevering naar de prullenbak zodra je kijkgeschiedenis hem als bekeken telt, omdat je ver genoeg hebt geluisterd of hem als bekeken hebt gemarkeerd. De kijkgeschiedenis en hoe ver je moet luisteren, stel je in bij de privacyinstellingen. Als hij nog wordt afgespeeld, wordt hij verplaatst zodra je de pagina verlaat. Andere downloads blijven.
-    Remove Watched Videos: Verwijdert een video- of audiodownload, ook media van andere sites, zodra je kijkgeschiedenis hem als bekeken telt, omdat je ver genoeg hebt gekeken of hem als bekeken hebt gemarkeerd. De kijkgeschiedenis en hoe ver je moet kijken, stel je in bij de privacyinstellingen. Als hij nog wordt afgespeeld, wordt hij verwijderd zodra je de pagina verlaat. Downloads van afspeellijsten, delen van video's en RSS-afleveringen blijven.
-    Remove Watched Videos To Trash: Verplaatst een video- of audiodownload naar de prullenbak, ook media van andere sites, zodra je kijkgeschiedenis hem als bekeken telt, omdat je ver genoeg hebt gekeken of hem als bekeken hebt gemarkeerd. De kijkgeschiedenis en hoe ver je moet kijken, stel je in bij de privacyinstellingen. Als hij nog wordt afgespeeld, wordt hij verplaatst zodra je de pagina verlaat. Downloads van afspeellijsten, delen van video's en RSS-afleveringen blijven.
+    Remove Listened Episodes: Een aflevering telt als bekeken wanneer je ver genoeg hebt geluisterd of hem als bekeken markeert. De kijkgeschiedenis en hoe ver je moet luisteren, stel je in bij de privacyinstellingen. Als hij nog wordt afgespeeld, wordt hij verwijderd zodra je de pagina verlaat. Andere downloads blijven.
+    Remove Watched Videos: Een download telt als bekeken wanneer je ver genoeg hebt gekeken of hem als bekeken markeert. De kijkgeschiedenis en hoe ver je moet kijken, stel je in bij de privacyinstellingen. Als hij nog wordt afgespeeld, wordt hij verwijderd zodra je de pagina verlaat. Downloads van andere sites tellen ook mee. Downloads van afspeellijsten, delen van video's en RSS-afleveringen blijven.
   External Software Settings:
     yt-dlp Source: OpenTubeX kan de yt-dlp-installatie op je systeem gebruiken of een eigen exemplaar van yt-dlp downloaden en beheren. Dit exemplaar wordt in de map met gebruikersgegevens bewaard.
     yt-dlp Channel: Selecteer welk releasekanaal van yt-dlp OpenTubeX downloadt en beheert. Stable wordt voor de meeste gebruikers aanbevolen.
@@ -3278,17 +3293,17 @@ Tooltips:
     Platforms Auto Refresh Interval: Hoe vaak OpenTubeX de kanalen die je op andere platforms volgt automatisch vernieuwt terwijl de app geopend is.
     Enable Twitch Page: "Voegt een Twitch-pagina toe aan de navigatie en het opdrachtpalet om categorieën en live kanalen te bekijken en op Twitch te zoeken."
     PeerTube Search Server: De PeerTube-instantie of zoekindex die PeerTube voor je doorzoekt, zoals de instantie die je gebruikt. Laat leeg om te zoeken met SepiaSearch, de zoekindex over instanties heen.
-    Notify When Live: "Geeft een melding wanneer een gevolgd Twitch- of Kick-kanaal live gaat. Controleert om de paar minuten terwijl de app open is, en ook als die gesloten is wanneer verversen op de achtergrond aan staat."
+    Notify When Live: Controleert om de paar minuten terwijl de app open is, en ook als die gesloten is wanneer verversen op de achtergrond aan staat.
     Track Removed Videos: Als een video verdwijnt uit de nieuwste uploads van een kanaal waarop je bent geabonneerd, controleert OpenTubeX de video twee keer en toont hem onder Verwijderde video's als hij is verwijderd, privé of verborgen is gemaakt, of niet meer beschikbaar is. Alleen video's die de feeds eerder toonden, kunnen worden opgemerkt, en oudere video's worden af en toe gecontroleerd. Je kunt het voor een kanaal uitschakelen in de abonnementsinstellingen ervan. Vereist de metadatageschiedenis, die hiermee wordt ingeschakeld. Die bewaart hun titels en miniaturen, en als je hem wist, worden ook de verwijderde video's gewist.
     Check Older Videos: Hoe vaak OpenTubeX een deel van de video's controleert die niet meer bij de nieuwste uploads van bijgehouden kanalen horen, en het totale aantal weergaven van sommige kanalen. Als het aantal weergaven van een kanaal daalt, worden de video's ervan eerder gecontroleerd, maar alleen de controle van elke video bepaalt of hij is verwijderd.
-    Save Channel Data: "Slaat de YouTube-kanalen, afspeellijsten en feeds op die OpenTubeX laadt, zodat kanaalpagina's offline openen en het opdrachtpalet in de video's van je abonnementen kan zoeken."
-    Index Subscribed Channels: "Slaat de video's, afspeellijsten en posts van elk geabonneerd kanaal op, één kanaal tegelijk, en controleert daarna elk kanaal hoogstens één keer per dag op nieuwe items."
+    Save Channel Data: Slaat de YouTube-kanalen, afspeellijsten en feeds op die je laadt, voor offline gebruik en zoeken in het opdrachtpalet.
+    Index Subscribed Channels: Slaat de video's, afspeellijsten en posts van elk geabonneerd kanaal op en zoekt hoogstens één keer per dag naar nieuwe.
     Notify About Inactive Channels: "Geeft een melding wanneer geabonneerde kanalen en feeds zo lang niets publiceren. De pagina Kanalen kan ze sorteren op laatste upload."
   Theme Settings:
     TV Layout: Toont grote rijen video's waar je met een afstandsbediening doorheen gaat, opent pagina's vanuit een balk aan de zijkant en speelt video's op het hele scherm af. Android TV en Google TV starten met deze optie aan.
     TV Screen Margin: "Houdt de interface weg van de randen van het scherm, die veel tv's afsnijden. Zet dit uit als je tv het hele beeld toont."
     Toggle Playback With Tab Icon: Klikken op het pictogram van een tabblad met een afspelende of gepauzeerde video pauzeert of hervat deze zonder naar dat tabblad te wisselen.
-    Switch Tabs on Mouse Release: "Klikken op een tabblad wisselt ernaar wanneer je de muisknop loslaat in plaats van wanneer je erop drukt, zodat het slepen van een tabblad om het te verplaatsen er niet naartoe wisselt."
+    Switch Tabs on Mouse Release: Laat je een tabblad verslepen om het te verplaatsen zonder ernaartoe te wisselen.
     Switch Tabs With Mouse Wheel: "Draaien aan het muiswiel boven de tabbladbalk wisselt naar het vorige of volgende tabblad. Houd {modifier} ingedrukt om in plaats daarvan door de tabbladen te scrollen."
     Only Show Important Notifications: Verbergt meldingen in de app die alleen een actie bevestigen of een status melden, ook als ze Ongedaan maken aanbieden. Fouten, waarschuwingen, herinneringen die je hebt ingesteld en meldingen die om een beslissing vragen, zoals updateverzoeken, worden nog steeds getoond. De voortgang van achtergrondtaken, zoals het vernieuwen van abonnementen, wordt in de algemene voortgangsbalk getoond in plaats van in een melding. Systeemmeldingen worden niet beïnvloed.
     Visible Search Suggestions: "Bepaalt hoeveel items uit de zoekgeschiedenis en suggesties de zoekbalk toont voordat de lijst gaat scrollen. De lijst loopt nooit door voorbij de onderkant van het venster."
@@ -3306,7 +3321,7 @@ Tooltips:
   Experimental Settings:
     Disable Hardware Acceleration: Schakelt GPU-hardwareversnelling uit. Kan grafische problemen oplossen, maar zal waarschijnlijk de prestaties verminderen.
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Houd de DeArrow-knop zichtbaar op video's waarvan de titel of miniatuur door DeArrow is vervangen, in plaats van alleen bij aanwijzen. Op aanraakschermen is deze altijd zichtbaar.
+    Always Show DeArrow Badge: Op aanraakschermen is deze altijd zichtbaar.
   Twitch Account Settings:
     Sync Follows: "Houdt de kanalen die je hier en op Twitch volgt in beide richtingen gesynchroniseerd. De eerste synchronisatie voegt alleen de kanalen die je op Twitch volgt hier toe."
     Earn Channel Points: "Meldt de livestream die je bekijkt elke minuut aan Twitch, behalve in incognitotabbladen, om kanaalpunten te verdienen, reeksen te behouden en bonussen te claimen."

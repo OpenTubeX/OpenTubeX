@@ -30,7 +30,8 @@
         <FtSettingsRow
           v-if="IS_CAPACITOR && !IS_IOS"
           :title="t('Settings.Player Settings.Quality Limit on Metered Networks.Quality Limit on Metered Networks')"
-          :description="t('Settings.Player Settings.Quality Limit on Metered Networks.Tooltip')"
+          :description="t('Settings.Player Settings.Quality Limit on Metered Networks.Description')"
+          :tooltip="t('Settings.Player Settings.Quality Limit on Metered Networks.Tooltip')"
           :icon="['fas', 'signal']"
         >
           <FtSelect
@@ -46,7 +47,8 @@
         <FtSettingsRow
           v-if="IS_CAPACITOR && !IS_IOS"
           :title="t('Settings.Player Settings.Quality Limit While Roaming.Quality Limit While Roaming')"
-          :description="t('Settings.Player Settings.Quality Limit While Roaming.Tooltip')"
+          :description="t('Settings.Player Settings.Quality Limit While Roaming.Description')"
+          :tooltip="t('Settings.Player Settings.Quality Limit While Roaming.Tooltip')"
           :icon="['fas', 'globe']"
         >
           <FtSelect

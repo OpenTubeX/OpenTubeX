@@ -638,7 +638,8 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Leiðsögn í Vim-stíl'
-      Description: 'Sjálfgefið skruna J og K, og F sýnir vísbendingar sem opna tengil þegar þú slærð þær inn, eins og í Vimium. Spilari sem er í fókus heldur sínum eigin flýtileiðum.'
+      Description: Sjálfgefið skruna J og K, og F sýnir vísbendingar sem opna tengil þegar þú slærð þær inn, eins og í Vimium.
+      Tooltip: Spilari sem er í fókus heldur sínum eigin flýtileiðum.
       Scroll Step: 'Skrunskref í Vim-stíl'
       Scroll Step Description: 'Hversu langt er skrunað þegar ýtt er einu sinni á J eða K (sjálfgefnu lyklana). Með stærra skrefi er einnig skrunað hraðar þegar lyklinum er haldið inni.'
     Open Profile List First:
@@ -669,6 +670,7 @@ Settings:
       Title Lines: "Línur titils"
       Unlimited: "Ótakmarkað"
     Switch to New Tabs: "Skipta yfir í nýja flipa"
+    Switch to New Tabs Description: „Opna í nýjum flipa“ og {modifier}+smellur á tengil skipta yfir í nýja flipann.
     Close Window With Last Tab: 'Loka glugga þegar síðasta flipanum er lokað'
     Preferred Video Codec: Valinn myndmerkjakóði
     Fallback Video Codec: Varamyndmerkjakóði
@@ -762,26 +764,30 @@ Settings:
       Auto-translate Descriptions: Þýða lýsingar sjálfkrafa
       Auto-translate Posts: Þýða færslur sjálfkrafa
       Never Translate: Aldrei þýða texta á
+      Never Translate Tooltip: Óþýddur myndbandstexti og sjálfvirk talsetning nota einnig þennan lista.
       Choose Language: Veldu tungumál
-      Description: Texti á tungumáli forritsins er þegar undanskilinn. Bættu við öðrum tungumálum sem þú getur lesið. Óþýddur myndbandstexti og sjálfvirk talsetning nota einnig þennan lista.
+      Description: Texti á tungumáli forritsins er þegar undanskilinn. Bættu við öðrum tungumálum sem þú getur lesið.
       Remove Language: Þýða texta á {language} aftur
       Enable Live Chat Translations: "Virkja þýðingar á spjalli í beinni"
       Auto-translate Live Chat: "Þýða spjall í beinni sjálfkrafa"
       Translation Service: "Þýðingaþjónusta"
       YouTube: "YouTube"
       On This Device: "Á þessu tæki"
-      Device Description: "Þýðir án þess að senda texta neitt, með tungumálalíkönum frá Mozilla. Líkan hvers tungumáls er sótt frá {host} í fyrsta skipti sem þú þýðir það tungumál."
+      Device Description: Þýðir án þess að senda texta neitt, með tungumálalíkönum frá Mozilla.
+      Device Tooltip: Líkan hvers tungumáls er sótt frá {host} í fyrsta skipti sem þú þýðir það tungumál.
       Language Models: "Sótt tungumálalíkön"
       No Language Models: "Engin enn"
       Delete Language Model: "Eyða tungumálalíkaninu {source} → {target}"
       Download Language: "Sækja tungumál"
-      Download Language Description: "Sækir líkönin milli tungumáls og ensku, svo að þýðing þess þurfi ekki niðurhal síðar. Þýðingar milli tveggja annarra tungumála fara í gegnum ensku."
+      Download Language Description: Sækir líkönin milli tungumáls og ensku, svo að þýðing þess þurfi ekki niðurhal síðar.
+      Download Language Tooltip: Þýðingar milli tveggja annarra tungumála fara í gegnum ensku.
       Downloading Language: "Sæki {language}"
       Keep Language Model Loaded: "Halda tungumálalíkaninu {source} → {target} hlöðnu"
       Keep Loaded Description: "Fest líkön hlaðast þegar forritið ræsist og haldast í minni, svo að þýðingar þeirra hefjast strax."
       Language Download Failed: "Ekki tókst að sækja tungumálalíkönin fyrir {language}"
       Download Models: "Sækja tungumálalíkön"
-      Download Models Description: "„Þegar ég þýði“ sækir aðeins fyrir þýðingar sem þú byrjar, en sjálfvirkar þýðingar nota sótt líkön. „Spyrja fyrst“ kemur líka í veg fyrir að sótt líkön séu uppfærð."
+      Download Models Description: Veldu hvenær má sækja og uppfæra tungumálalíkön.
+      Download Models Tooltip: „Þegar ég þýði“ sækir aðeins fyrir þýðingar sem þú byrjar, en sjálfvirkar þýðingar nota sótt líkön. „Spyrja fyrst“ kemur líka í veg fyrir að sótt líkön séu uppfærð.
       Download Model Modes:
         Always: "Sjálfkrafa"
         Manual: "Þegar ég þýði"
@@ -856,7 +862,8 @@ Settings:
       Tooltip: Spila hreyfimyndir í athugasemdum og svörum án þess að færa bendilinn yfir þær. Minni hreyfing heldur þeim kyrrum.
     Exact Publish Dates:
       Label: Sýna nákvæmar útgáfudagsetningar
-      Description: Sýna dagsetningar í stað tíma eins og „fyrir 2 vikum“. Listar þar sem YouTube gefur ekki upp nákvæma dagsetningu, svo sem leitarniðurstöður, halda afstæða tímanum. Í áskriftarstreymum fá nýjustu myndböndin dagsetningar við næstu uppfærslu.
+      Description: Sýna dagsetningar í stað tíma eins og „fyrir 2 vikum“.
+      Tooltip: Listar þar sem YouTube gefur ekki upp nákvæma dagsetningu, svo sem leitarniðurstöður, halda afstæða tímanum. Í áskriftarstreymum fá nýjustu myndböndin dagsetningar við næstu uppfærslu.
     Days in Durations:
       Label: Sýna daga í löngum tímalengdum
       Description: Sýna tíma sem er 24 klukkustundir eða lengri sem „1:10:04:50“, með dögum fremst, í stað „34:04:50“.
@@ -1120,7 +1127,7 @@ Settings:
       Description: Veldu hversu mikið af myndskeiðinu spilarinn hleður fyrir fram og heldur hlöðnu.
       Buffer Ahead Hint: Meira biðminni fram á við heldur spilun gangandi í gegnum lengri tengingarrof, en sækir myndskeið sem þú horfir kannski ekki á.
       Rewind Buffer Hint: Stærra biðminni til baka gerir þér kleift að stökkva til baka án þess að sækja aftur, en notar meira minni.
-      Buffer Before Playing Hint: Að bíða eftir meira af myndskeiðinu fyrir spilun kemur í veg fyrir endurteknar stöðvanir á óstöðugum tengingum, en myndskeið eru lengur að fara af stað og að halda áfram eftir að spólað er.
+      Buffer Before Playing Hint: Að hlaða fyrst meira af myndskeiðinu kemur í veg fyrir endurteknar stöðvanir, en myndskeið byrja síðar, einnig eftir að spólað er.
       Preset: Forstilling biðminnis
       Presets:
         Data Saver: Gagnasparnaður
@@ -1135,11 +1142,13 @@ Settings:
       Buffer Before Playing Tooltip: 'Hversu mikið af myndskeiðinu þarf að hlaðast áður en spilun hefst, eða heldur áfram eftir að hún stöðvast. Sjálfgefið: {value}'
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: "Gæðamörk á mældum netum"
+      Description: Á farsímagögnum og öðrum mældum netum byrja myndskeið í þessum gæðum eða lægri.
       No Limit: "Engin mörk"
-      Tooltip: "Á farsímagögnum og öðrum mældum netum byrja myndskeið í þessum gæðum eða lægri. Þú getur samt valið meiri gæði í spilaranum."
+      Tooltip: Þú getur samt valið meiri gæði í spilaranum.
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Gæðamörk í reiki"
-      Tooltip: "Í reiki byrja myndskeið í þessum gæðum eða lægri. Ef netið er líka mælt og mörkin á mældum netum eru lægri gilda þau. Þú getur samt valið meiri gæði í spilaranum."
+      Description: Í reiki byrja myndskeið í þessum gæðum eða lægri.
+      Tooltip: Ef netið er líka mælt og mörkin á mældum netum eru lægri gilda þau. Þú getur samt valið meiri gæði í spilaranum.
     Enable DLNA Casting: "Virkja DLNA-streymi"
     Skip Unavailable Playlist Videos: "Sleppa óaðgengilegum myndskeiðum í spilunarlistum"
     Show Up Next Prompt: "Sýna Næst í spilun áður en myndskeiðum lýkur"
@@ -1262,6 +1271,7 @@ Settings:
     Upcoming Videos to Preload: "Fjöldi myndskeiða til að forhlaða"
     Upcoming RSS Episodes to Preload: "Fjöldi RSS-þátta til að forhlaða"
     Concurrent Preloads: "Samtímis forhleðslur"
+    Concurrent Preloads Description: Hámarksfjöldi yt-dlp-ferla sem eru notaðir til að forhlaða myndskeiðum og RSS-þáttum samtímis.
     Ignore System Rotation Lock for Fullscreen: Hunsa snúningslæsingu kerfisins fyrir allan skjáinn
     Keep Status Bar Hidden in Fullscreen: "Halda stöðustikunni falinni á öllum skjánum"
     Swipe Left or Right to Seek in Fullscreen: Strjúktu til vinstri eða hægri til að spóla á öllum skjánum
@@ -1406,7 +1416,11 @@ Settings:
       On Unmetered Networks: Á ómældum netum
       While Charging: Meðan verið er að hlaða
     Remove Listened Episodes: Fjarlægja niðurhal þátta eftir hlustun
+    Remove Listened Episodes Description: Eyðir niðurhölum RSS- og hlaðvarpsþátta um leið og þau teljast skoðuð.
+    Remove Listened Episodes To Trash Description: Færir niðurhöl RSS- og hlaðvarpsþátta í ruslið um leið og þau teljast skoðuð.
     Remove Watched Videos: Fjarlægja niðurhöl eftir áhorf
+    Remove Watched Videos Description: Eyðir niðurhölum myndskeiða og hljóðs um leið og þau teljast skoðuð.
+    Remove Watched Videos To Trash Description: Færir niðurhöl myndskeiða og hljóðs í ruslið um leið og þau teljast skoðuð.
   Thumbnail Saving:
     Thumbnail Saving: Smámyndir
     Enable: Virkja vistun smámynda
@@ -1607,7 +1621,7 @@ Settings:
     Cleanup Complete: Hreinsun geymslu lokið
     Cleanup Failed: Hreinsun geymslu mistókst
     Channel Index: Vistaðar rásir
-    Channel Index Description: Upplýsingar, myndskeið, spilunarlistar og færslur rása ({channels}), vistað af rásasíðum, spilunarlistum og uppfærslum áskrifta til notkunar án nettengingar og fyrir leit.
+    Channel Index Description: Upplýsingar, myndskeið, spilunarlistar og færslur rása ({channels}), vistað til notkunar án nettengingar og fyrir leit.
     Clear Channel Index: Hreinsa vistaðar rásir
     Clear Channel Index Confirmation: Hreinsa vistuðu rásirnar?
     Channel Index Effect: Ekki verður lengur hægt að opna rásasíður án nettengingar og skipanaspjaldið finnur ekki myndskeið áskriftanna þinna fyrr en þau hafa verið vistuð aftur. Áskriftunum þínum verður ekki breytt.
@@ -1625,13 +1639,14 @@ Settings:
     Reset Recommendations Confirmation: Endurstilla tillögurnar þínar?
     Reset Recommendations Effect: Tillögurnar gleyma því sem þær lærðu af þessum myndböndum og endurgjöf þinni. Áhorfsferill verður áfram til staðar.
     Settings Data: Stillingar og reikningsgögn
-    Settings Data Description: Kjörstillingar forritsins, sérsniðin þemu, staða samstillingarþjónsins og „líkar við“, „líkar ekki við“ og atkvæði í könnunum sem þú gafst hér. Opnaðu möppu notandasniðsins til að skoða þau eða taka öryggisafrit af þeim.
+    Settings Data Description: Kjörstillingar forritsins, sérsniðin þemu, staða samstillingarþjónsins og „líkar við“, „líkar ekki við“ og atkvæði í könnunum sem þú gafst hér.
     Tab Sessions: Flipasetur
     Tab Sessions Description: Opnu fliparnir sem OpenTubeX endurheimtir við næstu ræsingu og nýlega lokaðir flipar sem þú getur opnað aftur.
     Live Reminders: Áminningar um beinar útsendingar
     Live Reminders Description: Áætlaðar beinar útsendingar og frumsýningar sem þú baðst um að fá tilkynningu um.
     Factory Reset: "Núllstilla á upphafsstöðu"
-    Factory Reset Description: "Eyðir öllum stillingum, notandasniðum, áskriftum, spilunarlistum, ferlum, innskráningum, skyndiminni og ókláruðum niðurhölum á þessu tæki, svo að OpenTubeX ræsist eins og í fyrsta sinn."
+    Factory Reset Description: Eyðir öllum gögnum forritsins á þessu tæki, þar á meðal stillingum, áskriftum, spilunarlistum og innskráningum.
+    Factory Reset Effect: Eyðir öllum stillingum, notandasniðum, áskriftum, spilunarlistum, ferlum, innskráningum, skyndiminni og ókláruðum niðurhölum á þessu tæki, svo að OpenTubeX ræsist eins og í fyrsta sinn.
     Factory Reset Confirmation: "Núllstilla OpenTubeX og eyða öllum gögnum þess á þessu tæki?"
     Factory Reset Warning: "Ekki er hægt að afturkalla þetta, svo flyttu fyrst út öryggisafrit ef þú vilt halda gögnunum þínum. Kláruð niðurhöl, aðrar skrár sem þú vistaðir og gögn á samstillingarþjóni haldast."
     Factory Reset Closing Hint: "OpenTubeX lokast á eftir. Opnaðu það aftur til að byrja upp á nýtt."
@@ -1679,6 +1694,7 @@ Settings:
     Hide Full Screen Video Title: Fela heiti myndbands í heilum glugga eða á öllum skjánum
     Blocked Items:
       Blocked Items: Útilokuð atriði
+      Description: Veldu hvað verður um myndskeið, spilunarlista og rásir sem passa við listana hér fyrir neðan.
       Hide: Fela
       Blur: Þoka
       Show: Sýna
@@ -2093,6 +2109,7 @@ Settings:
     Custom Color: Sérsniðinn litur
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Sýna alltaf DeArrow-merki
+    Always Show DeArrow Badge Description: Heldur DeArrow-hnappnum sýnilegum á myndskeiðum sem DeArrow hefur breytt, ekki aðeins þegar bendill er yfir.
     Segment Categories: Flokkar búta
     Segment Categories Description: "Veldu fyrir hverja tegund búta hvort honum sé sleppt sjálfkrafa, spurt fyrst eða hann aðeins merktur á framvindustikunni, og lit hans."
     Color Palette: "Litaspjald"
@@ -3069,9 +3086,9 @@ Tooltips:
     Add to YouTube Watch History: "Bætir myndskeiðum sem þú spilar við áhorfsferilinn þinn á YouTube, svo meðmæli læri af þeim, nema ferillinn sé í bið á YouTube."
     YouTube Watch History: "Hvort YouTube vistar myndskeiðin sem þú horfir á með þessari rás, á öllum tækjum. Ef slökkt er á þessu er gert hlé á áhorfsferlinum á YouTube."
     Show Ratings From YouTube: "Það sem þú líkar við og líkar ekki við hér birtist alltaf. Þetta sýnir líka það sem þú gerðir annars staðar, á myndskeiðum, athugasemdum og nýjustu færslum rásar. Til að finna það er myndskeiðum, athugasemdum og færslum sem þú opnar flett upp á YouTube með reikningnum þínum, svo YouTube veit hvað þú opnar, jafnvel þegar því er ekki bætt við áhorfsferilinn þinn. Ekki er hægt að fletta upp atkvæðum í könnunum og því sem þú líkaðir við í eldri færslum."
-    Sync Subscriptions: "Samstillir „Allar rásir“ og YouTube-áskriftirnar þínar, í báðar áttir. Ef þú segir upp áskrift á YouTube er rásin fjarlægð úr öllum notkunarsniðum."
+    Sync Subscriptions: Samstillir „Allar rásir“ í báðar áttir. Ef þú segir upp áskrift á YouTube er rásin fjarlægð úr öllum notkunarsniðum.
     Sync Playlists: "YouTube-spilunarlistarnir þínir, „Horfa síðar“ og „Myndskeið sem mér líkar“ birtast í „Spilunarlistarnir þínir“, og breytingar sem þú gerir á þeim hér eru einnig gerðar á YouTube. Þeir eru ekki samstilltir við önnur tæki þín og eru ekki teknir með þegar þú flytur út alla spilunarlista eða tekur afrit af gögnunum þínum. Þegar þú slekkur á þessu eða skráir þig út geturðu haldið þeim á þessu tæki sem venjulegum spilunarlistum. Þeir verða áfram á YouTube hvort sem er."
-    Play With Account: "Reynir strax aftur með reikningnum þínum við myndskeið sem YouTube lokar á án innskráningar, t.d. aldurstakmörkuð myndskeið. YouTube sér þá að þú spilar þau."
+    Play With Account: Fyrir myndskeið sem krefjast innskráningar, svo sem aldurstakmörkuð myndskeið. YouTube sér þá að þú spilar þau.
   General Settings:
     Translate Automatically: "Hver þýðing er beiðni til YouTube. Sjálfvirk þýðing sendir mun fleiri slíkar, sem eykur líkurnar á að YouTube takmarki tímabundið beiðnir frá tengingunni þinni."
     Invidious Instance Credentials: 'Aðeins nauðsynlegt ef tilvikið biður um notandanafn og lykilorð. Þau eru aðeins vistuð á þessu tæki og aðeins send til þessa tilviks.'
@@ -3080,7 +3097,7 @@ Tooltips:
       Sjálfvirkt spilar flest myndskeið í gegnum visionOS-biðlara YouTube, sem byrjar hraðar og styður sjálfvirk gæði. Beinar útsendingar og myndskeið sem hann getur ekki spilað nota SABR.
       Aðeins SABR notar alltaf vefbiðlara YouTube, sem byrjar hægar og hefur engin sjálfvirk gæði.
     Title Lines: "Styttir titla myndskeiða og spilunarlista í listum og reitum í valinn fjölda lína með úrfellingarmerki, svo spjöldin verði samræmdari. Haltu músarbendlinum yfir titli, eða haltu fingri á myndskeiðinu eða spilunarlistanum á snertiskjá, til að sjá hann allan."
-    Switch to New Tabs: "„Opna í nýjum flipa“ og {modifier}+smellur á tengil skipta yfir í nýja flipann í stað þess að opna hann í bakgrunni. Miðsmellur á tengil opnar hann samt í bakgrunni."
+    Switch to New Tabs: Miðsmellur á tengil opnar hann samt í bakgrunni.
     Close Window With Last Tab: 'Þegar slökkt er á þessu opnar lokun síðasta flipans nýjan flipa í staðinn, svo glugginn helst opinn þar til þú lokar honum.'
     Preferred Video Codec: |
       Sjálfvirk stilling tekur fram kóðara sem tækið þitt getur afkóðað með vélbúnaði.
@@ -3125,7 +3142,7 @@ Tooltips:
     IP Block Recovery Script Path: Slóð að skriftuskrá sem keyra skal þegar vart verður við að IP-tölu hafi verið lokað. OpenTubeX bíður eftir að keyrslu ljúki og endurhleður síðan myndbandinu. Ef varaleið er virk er skriftan aðeins keyrð þegar varaleiðin bregst einnig.
   Player Settings:
     Expanded Ambient Mode: "Dreifir bjarmanum yfir allan gluggann og lætur hann skína í gegnum leiðsögnina og spjöldin umhverfis spilarann."
-    Navigation Keys Follow Focus: "Leiðsagnarlyklar, eins og örvalyklarnir, stjórna spilaranum þar til þú smellir utan hans, til dæmis í athugasemdunum. Þá fletta þeir síðunni þar til þú smellir aftur á spilarann."
+    Navigation Keys Follow Focus: Örvalyklar og aðrir leiðsagnarlyklar stjórna spilaranum, eða skruna síðunni eftir að þú smellir utan hans.
     Video Volume Interval: "Hversu mikið hljóðstyrkurinn hækkar eða lækkar í hvert skipti sem þú ýtir á upp- eða niðurörvarlykilinn eða flettir til að breyta honum."
     Rewind on Resume: "Fer svona margar sekúndur til baka þegar þú heldur áfram með myndskeið í bið, svo þú sjáir síðustu augnablikin aftur. Stilltu á 0 til að slökkva á þessu."
     Minimum Pause Before Rewinding: "Spólar aðeins til baka ef myndskeiðið var í bið að minnsta kosti svona lengi. Stilltu á 0 til að spóla til baka eftir hvert hlé."
@@ -3155,11 +3172,11 @@ Tooltips:
       Streymi sem er takmarkað við eina beiðni í einu hunsar þessa stillingu.
     Upcoming Videos to Preload: "Sækir og vistar yt-dlp-streymisslóðir fyrir allt að þennan fjölda myndskeiða sem geta spilast næst. Áhorfsbiðröðin hefur forgang fram yfir spilunarlista og tillögur."
     Upcoming RSS Episodes to Preload: "Sækir og vistar yt-dlp-streymisslóðir fyrir allt að þennan fjölda RSS-þátta sem geta spilast næst úr áhorfsbiðröðinni eða spilunarlista, svo þeir byrji fyrr. Hlaðvarpshýslar kunna að telja hvern forhlaðinn þátt sem niðurhal."
-    Concurrent Preloads: "Hámarksfjöldi yt-dlp-ferla sem eru notaðir til að forhlaða myndskeiðum og RSS-þáttum samtímis. Hærri gildi nota meira örgjörvaafl, minni og netbandvídd."
+    Concurrent Preloads: Hærri gildi nota meira örgjörvaafl, minni og netbandvídd.
     Ignore System Rotation Lock for Fullscreen: Snúðu tækinu til að opna og loka öllum skjánum, jafnvel þótt slökkt sé á sjálfvirkum snúningi í Android.
     Keep Status Bar Hidden in Fullscreen: "Sýna stöðustikuna aðeins þegar þú strýkur frá skjábrúninni og fela hana aftur eftir smástund. Að ýta á spilarann sýnir hana ekki lengur."
     Ask Before Preloading Large Playlists: "Biður um staðfestingu áður en öll myndskeið spilunarlista með fleiri en {count} myndskeið eru forhlaðin."
-    Pause Preloading on Metered Networks: "Hættir að forhlaða væntanleg myndskeið og RSS-þætti á meðan þú notar farsímagögn eða annað mælt net og heldur áfram þegar netið er ekki lengur mælt."
+    Pause Preloading on Metered Networks: Gerir hlé á forhleðslu væntanlegra myndskeiða og RSS-þátta á farsímagögnum og öðrum mældum netum.
     Enable Timestamp Notes: "Bætir við hnappi í spilarann sem gerir hlé á myndskeiðinu og opnar glósu sem tengir á núverandi augnablik, auk hnappsins Bæta við merki sem vistar augnablikið án þess að gera hlé, svo þú getir bætt við glósu síðar. Báðir hnapparnir hafa einnig flýtilykla. Glósusíðan safnar glósunum þínum eftir myndskeiðum, þar sem þú getur breytt þeim, afritað þær sem Markdown, vistað þær í skrá eða, á tölvu, bætt þeim við Obsidian."
     Double-Tap the Sides to Skip: "Tvísmelltu á hægri hlið myndskeiðsins til að hraðspóla áfram eða á vinstri hliðina til að spóla til baka, um millibil hraðspólunar. Hver frekari snerting á sömu hlið spólar aftur."
     Double-Tap With Two Fingers to Skip Chapters: "Tvísmelltu með tveimur fingrum hægra megin á myndskeiðinu til að hoppa í næsta kafla, eða vinstra megin til að fara aftur í upphaf núverandi kafla. Fyrstu 3 sekúndur kafla fer vinstri hliðin í staðinn í fyrri kafla, svo með því að endurtaka það ferðu aftur á bak í gegnum kaflana."
@@ -3171,10 +3188,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Viðbótarviðföng skipanalínu sem eru send til yt-dlp við hvert niðurhal, til dæmis --cookies-from-browser firefox.
     Concurrent Downloads: Hámarksfjöldi yt-dlp-verka sem mega keyra samtímis.
     Bandwidth Limit: Takmarkar samanlagðan flutningshraða biðraðarinnar með því að skipta þessum mörkum milli verka sem keyra samtímis. Sláðu inn 0 fyrir engin mörk.
-    Remove Listened Episodes: Eyðir niðurhali RSS- eða hlaðvarpsþáttar þegar áhorfsferillinn telur hann skoðaðan, af því að þú hefur hlustað nógu lengi á hann eða merkt hann sem skoðaðan. Áhorfsferill og hversu lengi þú þarft að hlusta eru stillt í gagnaleyndarstillingum. Ef hann er enn í spilun er niðurhalinu eytt þegar þú yfirgefur síðuna hans. Önnur niðurhöl haldast.
-    Remove Listened Episodes To Trash: Færir niðurhal RSS- eða hlaðvarpsþáttar í ruslið þegar áhorfsferillinn telur hann skoðaðan, af því að þú hefur hlustað nógu lengi á hann eða merkt hann sem skoðaðan. Áhorfsferill og hversu lengi þú þarft að hlusta eru stillt í gagnaleyndarstillingum. Ef hann er enn í spilun er niðurhalið fært þegar þú yfirgefur síðuna hans. Önnur niðurhöl haldast.
-    Remove Watched Videos: Eyðir niðurhali myndskeiðs eða hljóðs, þar á meðal efnis af öðrum vefjum, þegar áhorfsferillinn telur það skoðað, af því að þú hefur horft nógu lengi á það eða merkt það sem skoðað. Áhorfsferill og hversu lengi þú þarft að horfa eru stillt í gagnaleyndarstillingum. Ef það er enn í spilun er niðurhalinu eytt þegar þú yfirgefur síðuna þess. Niðurhöl spilunarlista, hlutar myndskeiða og RSS-þættir haldast.
-    Remove Watched Videos To Trash: Færir niðurhal myndskeiðs eða hljóðs í ruslið, þar á meðal efnis af öðrum vefjum, þegar áhorfsferillinn telur það skoðað, af því að þú hefur horft nógu lengi á það eða merkt það sem skoðað. Áhorfsferill og hversu lengi þú þarft að horfa eru stillt í gagnaleyndarstillingum. Ef það er enn í spilun er niðurhalið fært þegar þú yfirgefur síðuna þess. Niðurhöl spilunarlista, hlutar myndskeiða og RSS-þættir haldast.
+    Remove Listened Episodes: Þáttur telst skoðaður þegar þú hefur hlustað nógu lengi á hann eða merkir hann sem skoðaðan. Áhorfsferill og hversu lengi þú þarft að hlusta eru stillt í gagnaleyndarstillingum. Ef hann er enn í spilun er niðurhalinu eytt þegar þú yfirgefur síðuna hans. Önnur niðurhöl haldast.
+    Remove Watched Videos: Niðurhal telst skoðað þegar þú hefur horft nógu lengi á það eða merkir það sem skoðað. Áhorfsferill og hversu lengi þú þarft að horfa eru stillt í gagnaleyndarstillingum. Ef það er enn í spilun er niðurhalinu eytt þegar þú yfirgefur síðuna þess. Niðurhöl af öðrum vefjum eru meðtalin. Niðurhöl spilunarlista, hlutar myndskeiða og RSS-þættir haldast.
   External Software Settings:
     yt-dlp Source: OpenTubeX getur annaðhvort notað yt-dlp sem er uppsett á kerfinu eða sótt eigið eintak af yt-dlp, haldið því við og geymt það í notandagagnamöppunni.
     yt-dlp Channel: Veldu hvaða útgáfurás yt-dlp OpenTubeX notar við niðurhal og viðhald. Stöðug útgáfa hentar flestum notendum.
@@ -3226,17 +3241,17 @@ Tooltips:
     Platforms Auto Refresh Interval: Hversu oft OpenTubeX uppfærir rásirnar sem þú fylgir á öðrum vettvöngum sjálfvirkt á meðan forritið er opið.
     Enable Twitch Page: "Bætir Twitch-síðu við leiðsögnina og skipanaspjaldið til að skoða flokka og rásir í beinni og leita á Twitch."
     PeerTube Search Server: PeerTube-tilvikið eða leitarskráin sem leitar í PeerTube fyrir þig, til dæmis tilvikið sem þú notar. Skildu eftir autt til að leita með SepiaSearch, leitarskránni yfir mörg tilvik.
-    Notify When Live: "Lætur þig vita þegar Twitch- eða Kick-rás sem þú fylgir hefur útsendingu. Athugar á nokkurra mínútna fresti meðan forritið er opið, og líka þegar það er lokað ef bakgrunnsuppfærslur eru virkar."
+    Notify When Live: Athugar á nokkurra mínútna fresti meðan forritið er opið, og líka þegar það er lokað ef bakgrunnsuppfærslur eru virkar.
     Track Removed Videos: Þegar myndskeið hverfur úr nýjustu upphleðslum rásar sem þú ert áskrifandi að kannar OpenTubeX það tvisvar og birtir það undir Fjarlægð myndskeið ef því var eytt, það gert að einkamyndskeiði eða óskráð, eða ef það er ekki lengur tiltækt. Það getur aðeins tekið eftir myndskeiðum sem áskriftastraumarnir sýndu áður og athugar þau eldri öðru hverju. Þú getur slökkt á því fyrir rás í áskriftarstillingum hennar. Krefst lýsigagnaferilsins, sem kveikist um leið. Hann geymir titla og smámyndir þeirra, og ef hann er hreinsaður hreinsast fjarlægðu myndskeiðin einnig.
     Check Older Videos: Hversu oft OpenTubeX athugar sum þeirra myndskeiða sem eru ekki lengur meðal nýjustu upphleðslna vaktaðra rása, og heildaráhorf sumra rása. Þegar áhorfum rásar fækkar eru myndskeið hennar athuguð fyrr, en aðeins athugun hvers myndskeiðs sker úr um hvort það var fjarlægt.
-    Save Channel Data: "Vistar YouTube-rásirnar, spilunarlistana og straumana sem OpenTubeX hleður inn, svo rásasíður opnist án nettengingar og skipanaspjaldið geti leitað í myndskeiðum rása í áskrift."
-    Index Subscribed Channels: "Vistar myndskeið, spilunarlista og færslur allra rása í áskrift, eina rás í einu, og athugar síðan hverja þeirra eftir nýjum atriðum í mesta lagi einu sinni á dag."
+    Save Channel Data: Vistar YouTube-rásir, spilunarlista og strauma sem þú hleður inn til notkunar án nettengingar og fyrir leit í skipanaspjaldinu.
+    Index Subscribed Channels: Vistar myndskeið, spilunarlista og færslur allra rása í áskrift og leitar að nýjum í mesta lagi einu sinni á dag.
     Notify About Inactive Channels: "Lætur þig vita þegar rásir í áskrift og straumar birta ekkert í svona langan tíma. Hægt er að raða Rásasíðunni eftir síðustu upphleðslu."
   Theme Settings:
     TV Layout: Sýnir stórar raðir myndskeiða sem þú ferð um með fjarstýringu, opnar síður af stiku til hliðar og spilar myndskeið á öllum skjánum. Android TV og Google TV byrja með þetta virkt.
     TV Screen Margin: "Heldur viðmótinu frá brúnum skjásins, sem mörg sjónvörp skera af. Slökktu á þessu ef sjónvarpið þitt sýnir alla myndina."
     Toggle Playback With Tab Icon: Ef smellt er á tákn flipa með myndskeiði í spilun eða í hléi er gert hlé á því eða það haldið áfram án þess að skipta yfir á þann flipa.
-    Switch Tabs on Mouse Release: "Smellur á flipa skiptir yfir á hann þegar þú sleppir músarhnappnum í stað þess þegar þú ýtir á hann, svo að draga flipa til að færa hann skiptir ekki yfir á hann."
+    Switch Tabs on Mouse Release: Gerir þér kleift að draga flipa til að færa hann án þess að skipta yfir á hann.
     Switch Tabs With Mouse Wheel: "Að snúa músarhjólinu yfir flipastikunni skiptir yfir á fyrri eða næsta flipa. Haltu {modifier} niðri til að fletta flipunum í staðinn."
     Only Show Important Notifications: Felur tilkynningar í forritinu sem aðeins staðfesta aðgerð eða greina frá stöðu, þar á meðal þær sem bjóða upp á Afturkalla. Villur, viðvaranir, áminningar sem þú hefur sett upp og tilkynningar sem biðja um ákvörðun, eins og uppfærslubeiðnir, birtast áfram. Framvinda bakgrunnsaðgerða, eins og uppfærsla áskrifta, birtist á almennu framvindustikunni í stað tilkynningar. Kerfistilkynningar verða ekki fyrir áhrifum.
     Visible Search Suggestions: "Stillir hversu margar færslur úr leitarferli og tillögur leitarstikan sýnir áður en fletta þarf listanum. Listinn nær aldrei út fyrir neðri brún gluggans."
@@ -3252,7 +3267,7 @@ Tooltips:
     Modal Backdrop: "Ákvarðar hvernig forritið lítur út á bak við glugga og valmyndir. Móðun getur verið hæg á aflminni tækjum."
     Click Scrollbar Track to Scroll: "Smellur á skrunstiku utan við sleða hennar flettir um það bil einni síðu í átt að smellinum. Meðan þetta er virkt grípur sýnileg skrunstika smelli sem ætlaðir eru atriðum undir henni. Skrunstika flipastikunnar virkar alltaf svona."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Halda DeArrow-hnappnum sýnilegum á myndskeiðum þar sem DeArrow hefur skipt út titli eða smámynd, í stað þess að sýna hann aðeins þegar bendill er yfir. Á snertiskjáum er hann alltaf sýnilegur.
+    Always Show DeArrow Badge: Á snertiskjáum er hann alltaf sýnilegur.
   Twitch Account Settings:
     Sync Follows: "Samstillir rásirnar sem þú fylgir hér og á Twitch, í báðar áttir. Fyrsta samstillingin bætir aðeins við hér þeim rásum sem þú fylgir á Twitch."
     Earn Channel Points: "Tilkynnir Twitch á hverri mínútu um beina streymið sem þú horfir á, nema í huliðsflipum, til að vinna inn rásarstig, halda áhorfsröðum og sækja bónusa."

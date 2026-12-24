@@ -633,7 +633,8 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Vim-style navigation'
-      Description: 'By default, J and K scroll, and F shows hints that open a link when you type them, like with Vimium. A focused player keeps its own shortcuts.'
+      Description: By default, J and K scroll, and F shows hints that open a link when you type them, like with Vimium.
+      Tooltip: A focused player keeps its own shortcuts.
       Scroll Step: 'Vim-style scroll step'
       Scroll Step Description: 'How far one press of J or K (the default keys) scrolls. With a larger step, holding the key also scrolls faster.'
     Open Profile List First:
@@ -664,6 +665,7 @@ Settings:
       Title Lines: "Title lines"
       Unlimited: "Unlimited"
     Switch to New Tabs: "Switch to new tabs"
+    Switch to New Tabs Description: '"Open in a New Tab" and {modifier}+clicking a link switch to the new tab.'
     Close Window With Last Tab: 'Close window when closing the last tab'
     Preferred Video Codec: Preferred video codec
     Fallback Video Codec: Fallback video codec
@@ -751,26 +753,30 @@ Settings:
       Auto-translate Descriptions: Translate descriptions automatically
       Auto-translate Posts: Translate posts automatically
       Never Translate: Never translate text in
+      Never Translate Tooltip: Untranslated video text and automatic dubs use this list too.
       Choose Language: Choose a language
-      Description: Text in the app language is already excluded. Add any other languages you can read. Untranslated video text and automatic dubs use this list too.
+      Description: Text in the app language is already excluded. Add any other languages you can read.
       Remove Language: Translate {language} text again
       Enable Live Chat Translations: "Enable live chat translations"
       Auto-translate Live Chat: "Translate live chat automatically"
       Translation Service: "Translation service"
       YouTube: "YouTube"
       On This Device: "On this device"
-      Device Description: "Translates without sending text anywhere, using Mozilla's language models. Each language's model downloads from {host} the first time you translate that language."
+      Device Description: Translates without sending text anywhere, using Mozilla's language models.
+      Device Tooltip: Each language's model downloads from {host} the first time you translate that language.
       Language Models: "Downloaded language models"
       No Language Models: "None yet"
       Delete Language Model: "Delete the {source} to {target} language model"
       Download Language: "Download a language"
-      Download Language Description: "Downloads the models between a language and English, so translating it needs no download later. Translations between two other languages go through English."
+      Download Language Description: Downloads the models between a language and English, so translating it needs no download later.
+      Download Language Tooltip: Translations between two other languages go through English.
       Downloading Language: "Downloading {language}"
       Keep Language Model Loaded: "Keep the {source} to {target} language model loaded"
       Keep Loaded Description: "Pinned models load when the app starts and stay in memory, so their translations start right away."
       Language Download Failed: "Could not download the {language} language models"
       Download Models: "Download language models"
-      Download Models Description: "‘When I translate’ downloads only for translations you start, while automatic ones use the downloaded models. ‘Ask first’ also keeps downloaded models from updating."
+      Download Models Description: Choose when language models may download and update.
+      Download Models Tooltip: ‘When I translate’ downloads only for translations you start, while automatic ones use the downloaded models. ‘Ask first’ also keeps downloaded models from updating.
       Download Model Modes:
         Always: "Automatically"
         Manual: "When I translate"
@@ -835,7 +841,8 @@ Settings:
       Tooltip: Play animated images in comments and replies without hovering over them. Reduced motion keeps them still.
     Exact Publish Dates:
       Label: Show exact publish dates
-      Description: Show dates instead of times like ‘2 weeks ago’. Lists where YouTube gives no exact date, such as search results, keep the relative time. In subscription feeds, the newest videos get dates on the next refresh.
+      Description: Show dates instead of times like ‘2 weeks ago’.
+      Tooltip: Lists where YouTube gives no exact date, such as search results, keep the relative time. In subscription feeds, the newest videos get dates on the next refresh.
     Days in Durations:
       Label: Show days in long durations
       Description: Show times of 24 hours or more as ‘1:10:04:50’, with days first, instead of ‘34:04:50’.
@@ -1088,7 +1095,7 @@ Settings:
       Description: Choose how much video the player loads in advance and keeps loaded.
       Buffer Ahead Hint: More buffer ahead keeps playback going through longer connection drops, but downloads video you might not watch.
       Rewind Buffer Hint: A larger rewind buffer lets you jump back without downloading again, but uses more memory.
-      Buffer Before Playing Hint: Waiting for more video before playing prevents repeated stalls on unstable connections, but videos take longer to start and to resume after seeking.
+      Buffer Before Playing Hint: Loading more video first prevents repeated stalls, but videos start later, also after seeking.
       Preset: "Buffering preset"
       Presets:
         Data Saver: "Data saver"
@@ -1103,11 +1110,13 @@ Settings:
       Buffer Before Playing Tooltip: 'How much video has to load before playback starts, or resumes after stalling. Default: {value}'
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: "Quality limit on metered networks"
+      Description: On mobile data and other metered networks, videos start at this quality or lower.
       No Limit: "No limit"
-      Tooltip: "On mobile data and other metered networks, videos start at this quality or lower. You can still choose a higher quality in the player."
+      Tooltip: You can still choose a higher quality in the player.
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Quality limit while roaming"
-      Tooltip: "While roaming, videos start at this quality or lower. If the network is also metered and the limit on metered networks is lower, that one applies. You can still choose a higher quality in the player."
+      Description: While roaming, videos start at this quality or lower.
+      Tooltip: If the network is also metered and the limit on metered networks is lower, that one applies. You can still choose a higher quality in the player.
     Enable DLNA Casting: "Enable DLNA casting"
     Skip Unavailable Playlist Videos: "Skip unavailable playlist videos"
     Show Up Next Prompt: "Show Up Next before videos end"
@@ -1225,6 +1234,7 @@ Settings:
     Upcoming Videos to Preload: "Upcoming videos to preload"
     Upcoming RSS Episodes to Preload: "Upcoming RSS episodes to preload"
     Concurrent Preloads: "Concurrent preloads"
+    Concurrent Preloads Description: The maximum number of yt-dlp processes used to preload videos and RSS episodes at once.
     Ignore System Rotation Lock for Fullscreen: Ignore system rotation lock for fullscreen
     Keep Status Bar Hidden in Fullscreen: "Keep status bar hidden in fullscreen"
     Swipe Left or Right to Seek in Fullscreen: Swipe left or right to seek in fullscreen
@@ -1361,7 +1371,11 @@ Settings:
       On Unmetered Networks: On unmetered networks
       While Charging: While charging
     Remove Listened Episodes: Remove episode downloads after listening
+    Remove Listened Episodes Description: Deletes RSS and podcast episode downloads once they count as watched.
+    Remove Listened Episodes To Trash Description: Moves RSS and podcast episode downloads to the bin once they count as watched.
     Remove Watched Videos: Remove downloads after watching
+    Remove Watched Videos Description: Deletes video and audio downloads once they count as watched.
+    Remove Watched Videos To Trash Description: Moves video and audio downloads to the bin once they count as watched.
   Thumbnail Saving:
     Thumbnail Saving: Thumbnails
     Enable: Enable thumbnail saving
@@ -1556,7 +1570,7 @@ Settings:
     Cleanup Complete: Storage cleanup finished
     Cleanup Failed: Storage cleanup failed
     Channel Index: Saved channels
-    Channel Index Description: Details, videos, playlists, and posts of {channels}, saved from channel pages, playlists, and subscription refreshes for offline use and searches.
+    Channel Index Description: Details, videos, playlists, and posts of {channels}, saved for offline use and searches.
     Clear Channel Index: Clear saved channels
     Clear Channel Index Confirmation: Clear the saved channels?
     Channel Index Effect: Channel pages can no longer open offline, and the command palette won't find the videos of your subscriptions until they are saved again. Your subscriptions will not be changed.
@@ -1574,13 +1588,14 @@ Settings:
     Reset Recommendations Confirmation: Reset your recommendations?
     Reset Recommendations Effect: Recommendations forget what they learned from these videos and your feedback. Watch history will remain.
     Settings Data: Settings and account data
-    Settings Data Description: App preferences, custom themes, the sync server's state, and the likes, dislikes, and poll votes you made here. Open the profile folder to inspect or back them up.
+    Settings Data Description: App preferences, custom themes, the sync server's state, and the likes, dislikes, and poll votes you made here.
     Tab Sessions: Tab sessions
     Tab Sessions Description: The open tabs that OpenTubeX restores at the next start, and the recently closed ones you can reopen.
     Live Reminders: Live stream reminders
     Live Reminders Description: Scheduled live streams and premieres you asked to be notified about.
     Factory Reset: "Factory reset"
-    Factory Reset Description: "Deletes all settings, profiles, subscriptions, playlists, histories, sign-ins, caches, and unfinished downloads on this device, so OpenTubeX starts like the first time."
+    Factory Reset Description: Deletes all app data on this device, including your settings, subscriptions, playlists, and sign-ins.
+    Factory Reset Effect: Deletes all settings, profiles, subscriptions, playlists, histories, sign-ins, caches, and unfinished downloads on this device, so OpenTubeX starts like the first time.
     Factory Reset Confirmation: "Reset OpenTubeX and delete all its data on this device?"
     Factory Reset Warning: "This cannot be undone, so export a backup first if you want to keep your data. Finished downloads, other files you saved, and data on a sync server stay."
     Factory Reset Closing Hint: "OpenTubeX closes afterwards. Open it again to start fresh."
@@ -1626,6 +1641,7 @@ Settings:
     Hide Full Screen Video Title: "Hide video title in full window / full screen"
     Blocked Items:
       Blocked Items: "Blocked items"
+      Description: Choose what happens to videos, playlists, and channels that match the lists below.
       Hide: Hide
       Blur: Blur
       Show: Show
@@ -2026,6 +2042,7 @@ Settings:
     Custom Color: Custom colour
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Always show DeArrow badge
+    Always Show DeArrow Badge Description: Keeps the DeArrow button visible on videos that DeArrow changed, not only on hover.
     Segment Categories: Segment categories
     Segment Categories Description: "Choose for each kind of segment whether to skip it automatically, ask first or only mark it in the seek bar, and its colour."
     Color Palette: "Colour palette"
@@ -2931,12 +2948,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Comments you post here are watched for replies automatically, as long as reply notifications are on in the notification settings."
-    Sync Subscriptions: "Keeps All Channels and your YouTube subscriptions in sync, in both directions. Unsubscribing on YouTube removes a channel from every profile."
+    Sync Subscriptions: Syncs All Channels in both directions. Unsubscribing on YouTube removes a channel from every profile.
     Sync Playlists: "Your YouTube playlists, Watch later and Liked videos appear in Your playlists, and changes you make to them here are made on YouTube too. They are not synced to your other devices or included when you export all playlists or back up your data. When you turn this off or sign out, you can keep them on this device as regular playlists. They stay on YouTube either way."
     Add to YouTube Watch History: "Adds the videos you play to your YouTube watch history, so recommendations learn from them, unless it's paused on YouTube."
     YouTube Watch History: "Whether YouTube saves the videos you watch with this channel, on every device. Turning this off pauses the watch history on YouTube."
     Show Ratings From YouTube: "Likes and dislikes you make here always show. This also shows the ones you made elsewhere, on videos, comments, and a channel's newest posts. To find them, the videos, comments, and posts you open are looked up on YouTube with your account, so YouTube learns what you open, even when it is not added to your watch history. Votes in polls and likes of older posts can't be looked up."
-    Play With Account: "Retries videos that YouTube blocks when signed out, such as age-restricted ones, with your account right away. YouTube then sees that you play them."
+    Play With Account: For videos that need a sign-in, such as age-restricted ones. YouTube then sees that you play them.
   General Settings:
     Translate Automatically: "Every translation is a request to YouTube. Translating automatically sends many more of them, which makes it more likely that YouTube temporarily limits requests from your connection."
     Invidious Instance Credentials: 'Only needed if the instance asks for a username and password. They are only stored on this device and only sent to this instance.'
@@ -2945,7 +2962,7 @@ Tooltips:
       Automatic plays most videos through YouTube's visionOS client, which starts faster and supports automatic quality. Live streams and videos it can't play use SABR.
       SABR only always uses YouTube's web client, which starts slower and has no automatic quality.
     Title Lines: "Shortens video and playlist titles in lists and grids to the chosen number of lines with an ellipsis, for more uniform cards. Hover over a title with a mouse, or press and hold the video or playlist on a touch screen, to see it in full."
-    Switch to New Tabs: "\"Open in a New Tab\" and {modifier}+clicking a link switch to the new tab instead of opening it in the background. Middle-clicking a link still opens it in the background."
+    Switch to New Tabs: Middle-clicking a link still opens it in the background.
     Close Window With Last Tab: 'When off, closing the last tab opens a new tab instead, so the window stays open until you close it.'
     Preferred Video Codec: |
       Auto prefers codecs that your device can decode in hardware.
@@ -2991,7 +3008,7 @@ Tooltips:
     IP Block Recovery Script Path: Script file path to run when an IP block is detected. OpenTubeX waits for it to finish, then reloads the video. If fallback is enabled, it runs only when fallback also fails.
   Player Settings:
     Expanded Ambient Mode: "Spreads the glow across the whole window and lets it show through the navigation and the cards around the player."
-    Navigation Keys Follow Focus: "Navigation keys, such as the arrow keys, control the player until you click outside it, for example in the comments. Then they scroll the page until you click the player again."
+    Navigation Keys Follow Focus: Arrow and other navigation keys control the player, or scroll the page after you click outside it.
     Video Volume Interval: "How much the volume goes up or down each time you press the Up or Down Arrow key or scroll to change it."
     Rewind on Resume: "Jumps back this many seconds when you resume a paused video, so you can catch the last moments again. Set to 0 to turn it off."
     Minimum Pause Before Rewinding: "Only rewinds when the video was paused for at least this long. Set to 0 to rewind after every pause."
@@ -3021,11 +3038,11 @@ Tooltips:
       Streams limited to one request at a time ignore this setting.
     Upcoming Videos to Preload: "Fetches and caches yt-dlp stream URLs for up to this many videos that can play next. The watch queue takes priority over playlists and recommendations."
     Upcoming RSS Episodes to Preload: "Fetches and caches yt-dlp stream URLs for up to this many RSS episodes that can play next from the watch queue or a playlist, so they start sooner. Podcast hosts may count each preloaded episode as a download."
-    Concurrent Preloads: "The maximum number of yt-dlp processes used to preload videos and RSS episodes at once. Higher values use more CPU, memory, and network bandwidth."
+    Concurrent Preloads: Higher values use more CPU, memory, and network bandwidth.
     Ignore System Rotation Lock for Fullscreen: Use physical device rotation to enter and exit fullscreen even when Android's auto-rotate is off.
     Keep Status Bar Hidden in Fullscreen: "Show the status bar only when you swipe from the screen edge, and hide it again after a moment. Tapping the player no longer shows it."
     Ask Before Preloading Large Playlists: "Asks for confirmation before preloading all videos of a playlist with more than {count} videos."
-    Pause Preloading on Metered Networks: "Stops preloading upcoming videos and RSS episodes while you use mobile data or another metered network, and continues once the network is no longer metered."
+    Pause Preloading on Metered Networks: Pauses preloading of upcoming videos and RSS episodes on mobile data and other metered networks.
     Enable Timestamp Notes: "Adds a player button that pauses the video and opens a note linking to the current moment, and an Add Marker button that saves the moment without pausing, so you can add a note later. Both also have keyboard shortcuts. The Notes page collects your notes by video, where you can edit them, copy them as Markdown, save them to a file or, on desktop, add them to Obsidian."
     Double-Tap the Sides to Skip: "Double-tap the right side of the video to fast-forward or the left side to rewind by the fast-forward / rewind interval. Each further tap on the same side skips again."
     Double-Tap With Two Fingers to Skip Chapters: "Double-tap the right side of the video with two fingers to skip to the next chapter, or the left side to return to the start of the current chapter. In the first 3 seconds of a chapter, the left side goes to the previous chapter instead, so repeating it steps back through the chapters."
@@ -3037,10 +3054,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Additional command line arguments passed to yt-dlp for every download, for example --cookies-from-browser firefox.
     Concurrent Downloads: The maximum number of yt-dlp jobs that may run at once.
     Bandwidth Limit: Caps the queue's combined transfer rate by dividing this limit between concurrent jobs. Enter 0 for no limit.
-    Remove Listened Episodes: Deletes the download of an RSS or podcast episode once your watch history counts it as watched because you listened far enough or marked it as watched. Watch history and how far you need to listen are set in the Privacy settings. If it is still playing, it is deleted when you leave its page. Other downloads are kept.
-    Remove Listened Episodes To Trash: Moves the download of an RSS or podcast episode to the bin once your watch history counts it as watched because you listened far enough or marked it as watched. Watch history and how far you need to listen are set in the Privacy settings. If it is still playing, it is moved when you leave its page. Other downloads are kept.
-    Remove Watched Videos: Deletes a video or audio download, including media from other sites, once your watch history counts it as watched because you watched far enough or marked it as watched. Watch history and how far you need to watch are set in the Privacy settings. If it is still playing, it is deleted when you leave its page. Playlist downloads, parts of videos, and RSS episodes are kept.
-    Remove Watched Videos To Trash: Moves a video or audio download, including media from other sites, to the bin once your watch history counts it as watched because you watched far enough or marked it as watched. Watch history and how far you need to watch are set in the Privacy settings. If it is still playing, it is moved when you leave its page. Playlist downloads, parts of videos, and RSS episodes are kept.
+    Remove Listened Episodes: An episode counts as watched when you listen far enough or mark it as watched. Watch history and how far you need to listen are set in the Privacy settings. If it is still playing, it is removed when you leave its page. Other downloads are kept.
+    Remove Watched Videos: A download counts as watched when you watch far enough or mark it as watched. Watch history and how far you need to watch are set in the Privacy settings. If it is still playing, it is removed when you leave its page. Downloads from other sites are included. Playlist downloads, parts of videos, and RSS episodes are kept.
   External Software Settings:
     yt-dlp Source: OpenTubeX can either use the yt-dlp installed on your system or download and manage its own copy of yt-dlp, which is stored in the user data directory.
     yt-dlp Channel: Select which yt-dlp release channel OpenTubeX downloads and manages. Stable is recommended for most users.
@@ -3091,17 +3106,17 @@ Tooltips:
     Platforms Auto Refresh Interval: How often OpenTubeX automatically refreshes the channels you follow on other platforms while the app is open.
     Enable Twitch Page: "Adds a Twitch page to the navigation and command palette for browsing categories and live channels and searching Twitch."
     PeerTube Search Server: The PeerTube instance or search index that searches PeerTube for you, such as the instance you use. Leave it empty to search with SepiaSearch, the search index across instances.
-    Notify When Live: "Notifies you when a followed Twitch or Kick channel goes live. Checks every few minutes while open, and while closed if background refreshes are on."
+    Notify When Live: Checks every few minutes while open, and while closed if background refreshes are on.
     Track Removed Videos: When a video disappears from the latest uploads of a subscribed channel, OpenTubeX checks it twice and lists it under Removed Videos if it was deleted, made private, unlisted, or is no longer available. It can only notice videos that the feeds listed before, and checks the older ones from time to time. You can turn it off for a channel in its subscription settings. Requires the metadata history, which turns on with it. It keeps their titles and thumbnails, and clearing it also clears the removed videos.
     Check Older Videos: How often OpenTubeX checks some of the videos that are no longer among the latest uploads of tracked channels, and the total view counts of some channels. When a channel's view count drops, its videos are checked sooner, but only the check of each video decides whether it was removed.
-    Save Channel Data: "Saves the YouTube channels, playlists, and feeds that OpenTubeX loads, so channel pages open offline and the command palette can search your subscriptions' videos."
-    Index Subscribed Channels: "Saves the videos, playlists, and posts of every subscribed channel, one channel at a time, then checks each one for new items at most once a day."
+    Save Channel Data: Saves the YouTube channels, playlists, and feeds you load for offline use and command palette searches.
+    Index Subscribed Channels: Saves the videos, playlists, and posts of every subscribed channel and checks for new ones at most once a day.
     Notify About Inactive Channels: "Notifies you when subscribed channels and feeds publish nothing for this long. The Channels page can sort them by last upload."
   Theme Settings:
     TV Layout: Shows large rows of videos that a remote moves through, opens pages from a rail at the side, and plays videos on the whole screen. Android TV and Google TV start with it on.
     TV Screen Margin: "Keeps the interface away from the edges of the screen, which many TVs cut off. Turn it off if your TV shows the whole picture."
     Toggle Playback With Tab Icon: Clicking the icon of a tab with a playing or paused video pauses or resumes it without switching to that tab.
-    Switch Tabs on Mouse Release: "Clicking a tab switches to it when you release the mouse button instead of when you press it, so dragging a tab to move it doesn't switch to it."
+    Switch Tabs on Mouse Release: Lets you drag a tab to move it without switching to it.
     Switch Tabs With Mouse Wheel: "Turning the mouse wheel over the tab bar switches to the previous or next tab. Hold {modifier} to scroll the tabs instead."
     Only Show Important Notifications: Hides in-app notifications that only confirm an action or report a status, including ones that offer Undo. Errors, warnings, reminders you set up, and notifications that ask for a decision, such as update prompts, still appear. Background progress, such as subscription refreshes, shows in the global progress bar instead of a notification. System notifications are not affected.
     Visible Search Suggestions: "Sets how many search history entries and suggestions the search bar shows before its list scrolls. The list never extends past the bottom of the window."
@@ -3117,7 +3132,7 @@ Tooltips:
   Experimental Settings:
     Disable Hardware Acceleration: Disables GPU hardware acceleration. May fix graphical issues, but will probably perform worse.
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Keep the DeArrow button visible on videos whose title or thumbnail DeArrow replaced, instead of only on hover. On touch screens, it is always visible.
+    Always Show DeArrow Badge: On touch screens, it is always visible.
   Twitch Account Settings:
     Sync Follows: "Keeps the channels you follow here and on Twitch in sync, in both directions. The first sync only adds your Twitch follows here."
     Earn Channel Points: "Reports the livestream you watch to Twitch every minute, except in incognito tabs, to earn channel points, keep streaks, and claim bonuses."

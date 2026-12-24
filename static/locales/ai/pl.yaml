@@ -407,7 +407,8 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Nawigacja w stylu Vim'
-      Description: 'Domyślnie klawisze J i K przewijają stronę, a F wyświetla podpowiedzi, których wpisanie otwiera odnośnik, jak w Vimium. Odtwarzacz z fokusem zachowuje własne skróty.'
+      Description: Domyślnie klawisze J i K przewijają stronę, a F wyświetla podpowiedzi, których wpisanie otwiera odnośnik, jak w Vimium.
+      Tooltip: Odtwarzacz z fokusem zachowuje własne skróty.
       Scroll Step: 'Krok przewijania w stylu Vim'
       Scroll Step Description: 'Jak daleko przewija jedno naciśnięcie klawisza J lub K (klawisze domyślne). Przy większym kroku przytrzymanie klawisza również przewija szybciej.'
     Open Profile List First:
@@ -441,6 +442,7 @@ Settings:
       Title Lines: "Wiersze tytułu"
       Unlimited: "Bez ograniczeń"
     Switch to New Tabs: "Przełączaj na nowe karty"
+    Switch to New Tabs Description: „Otwórz w nowej karcie” i {modifier}+kliknięcie łącza przełączają na nową kartę.
     Close Window With Last Tab: 'Zamykaj okno po zamknięciu ostatniej karty'
     Preferred Video Codec: Preferowany kodek wideo
     Fallback Video Codec: Zastępczy kodek wideo
@@ -502,26 +504,30 @@ Settings:
       Auto-translate Descriptions: Automatycznie tłumacz opisy
       Auto-translate Posts: Automatycznie tłumacz wpisy
       Never Translate: Nigdy nie tłumacz tekstu w języku
+      Never Translate Tooltip: Z tej listy korzystają też nieprzetłumaczony tekst filmów i automatyczny dubbing.
       Choose Language: Wybierz język
-      Description: Tekst w języku aplikacji jest już pomijany. Dodaj pozostałe języki, które rozumiesz. Z tej listy korzystają też nieprzetłumaczony tekst filmów i automatyczny dubbing.
+      Description: Tekst w języku aplikacji jest już pomijany. Dodaj pozostałe języki, które rozumiesz.
       Remove Language: Ponownie tłumacz tekst w języku {language}
       Enable Live Chat Translations: "Włącz tłumaczenie czatu na żywo"
       Auto-translate Live Chat: "Automatycznie tłumacz czat na żywo"
       Translation Service: "Usługa tłumaczenia"
       YouTube: "YouTube"
       On This Device: "Na tym urządzeniu"
-      Device Description: "Tłumaczy bez wysyłania tekstu gdziekolwiek, korzystając z modeli językowych Mozilli. Model danego języka jest pobierany z {host}, gdy po raz pierwszy tłumaczysz z tego języka."
+      Device Description: Tłumaczy bez wysyłania tekstu gdziekolwiek, korzystając z modeli językowych Mozilli.
+      Device Tooltip: Model danego języka jest pobierany z {host}, gdy po raz pierwszy tłumaczysz z tego języka.
       Language Models: "Pobrane modele językowe"
       No Language Models: "Na razie brak"
       Delete Language Model: "Usuń model językowy {source} → {target}"
       Download Language: "Pobierz język"
-      Download Language Description: "Pobiera modele między językiem a angielskim, aby późniejsze tłumaczenie nie wymagało pobierania. Tłumaczenia między dwoma innymi językami przechodzą przez angielski."
+      Download Language Description: Pobiera modele między językiem a angielskim, aby późniejsze tłumaczenie nie wymagało pobierania.
+      Download Language Tooltip: Tłumaczenia między dwoma innymi językami przechodzą przez angielski.
       Downloading Language: "Pobieranie: {language}"
       Keep Language Model Loaded: "Utrzymuj model językowy {source} → {target} wczytany"
       Keep Loaded Description: "Przypięte modele wczytują się przy uruchomieniu aplikacji i pozostają w pamięci, więc ich tłumaczenia zaczynają się od razu."
       Language Download Failed: "Nie udało się pobrać modeli językowych dla języka: {language}"
       Download Models: "Pobieraj modele językowe"
-      Download Models Description: "„Gdy tłumaczę” pobiera tylko dla tłumaczeń, które uruchamiasz, a automatyczne tłumaczenia korzystają z pobranych modeli. „Najpierw pytaj” blokuje też aktualizację pobranych modeli."
+      Download Models Description: Wybierz, kiedy modele językowe mogą być pobierane i aktualizowane.
+      Download Models Tooltip: „Gdy tłumaczę” pobiera tylko dla tłumaczeń, które uruchamiasz, a automatyczne tłumaczenia korzystają z pobranych modeli. „Najpierw pytaj” blokuje też aktualizację pobranych modeli.
       Download Model Modes:
         Always: "Automatycznie"
         Manual: "Gdy tłumaczę"
@@ -584,7 +590,8 @@ Settings:
       Tooltip: Odtwarzaj animowane obrazy w komentarzach i odpowiedziach bez najeżdżania na nie kursorem. Opcja „Ogranicz animacje” zatrzymuje je w miejscu.
     Exact Publish Dates:
       Label: Pokazuj dokładne daty publikacji
-      Description: Pokazuj daty zamiast czasu w rodzaju „2 tygodnie temu”. Listy, dla których YouTube nie podaje dokładnej daty, np. wyniki wyszukiwania, zachowują czas względny. W kanałach subskrypcji najnowsze filmy otrzymają daty przy następnym odświeżeniu.
+      Description: Pokazuj daty zamiast czasu w rodzaju „2 tygodnie temu”.
+      Tooltip: Listy, dla których YouTube nie podaje dokładnej daty, np. wyniki wyszukiwania, zachowują czas względny. W kanałach subskrypcji najnowsze filmy otrzymają daty przy następnym odświeżeniu.
     Days in Durations:
       Label: Pokazuj dni w długich czasach trwania
       Description: Pokazuj czasy od 24 godzin jako „1:10:04:50”, z dniami na początku, zamiast „34:04:50”.
@@ -769,7 +776,7 @@ Settings:
       Description: Wybierz, jaką część filmu odtwarzacz wczytuje z wyprzedzeniem i zachowuje wczytaną.
       Buffer Ahead Hint: Większy bufor do przodu podtrzymuje odtwarzanie podczas dłuższych przerw w połączeniu, ale pobiera fragmenty filmu, które mogą nie zostać obejrzane.
       Rewind Buffer Hint: Większy bufor do tyłu pozwala cofać się bez ponownego pobierania, ale zużywa więcej pamięci.
-      Buffer Before Playing Hint: Wczytywanie większej części filmu przed odtwarzaniem zapobiega częstym przerwom przy niestabilnym połączeniu, ale filmy dłużej się uruchamiają i wznawiają po przewinięciu.
+      Buffer Before Playing Hint: Wczytanie najpierw większej części filmu zapobiega częstym przerwom, ale filmy zaczynają się później, także po przewinięciu.
       Preset: Profil buforowania
       Presets:
         Data Saver: Oszczędzanie danych
@@ -785,11 +792,13 @@ Settings:
     Enable Seek History: "Zapamiętuj, skąd przewinięto"
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: "Limit jakości w sieciach z pomiarem użycia danych"
+      Description: W mobilnej transmisji danych i innych sieciach z pomiarem użycia danych filmy zaczynają się w tej lub niższej jakości.
       No Limit: "Bez limitu"
-      Tooltip: "W mobilnej transmisji danych i innych sieciach z pomiarem użycia danych filmy zaczynają się w tej lub niższej jakości. Nadal możesz wybrać wyższą jakość w odtwarzaczu."
+      Tooltip: Nadal możesz wybrać wyższą jakość w odtwarzaczu.
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Limit jakości w roamingu"
-      Tooltip: "W roamingu filmy zaczynają się w tej lub niższej jakości. Jeśli sieć jest też siecią z pomiarem użycia danych, a limit dla takich sieci jest niższy, obowiązuje on. Nadal możesz wybrać wyższą jakość w odtwarzaczu."
+      Description: W roamingu filmy zaczynają się w tej lub niższej jakości.
+      Tooltip: Jeśli sieć jest też siecią z pomiarem użycia danych, a limit dla takich sieci jest niższy, obowiązuje on. Nadal możesz wybrać wyższą jakość w odtwarzaczu.
     Enable DLNA Casting: "Włącz przesyłanie DLNA"
     Skip Unavailable Playlist Videos: "Pomijaj niedostępne filmy na playlistach"
     Show Up Next Prompt: "Pokazuj Następne przed końcem filmów"
@@ -822,6 +831,7 @@ Settings:
     Upcoming Videos to Preload: "Liczba filmów do wstępnego wczytania"
     Upcoming RSS Episodes to Preload: "Liczba odcinków RSS do wstępnego wczytania"
     Concurrent Preloads: "Jednoczesne wstępne ładowanie"
+    Concurrent Preloads Description: Maksymalna liczba procesów yt-dlp używanych do jednoczesnego wstępnego ładowania filmów i odcinków RSS.
     Ignore System Rotation Lock for Fullscreen: Ignoruj systemową blokadę obrotu dla pełnego ekranu
     Keep Status Bar Hidden in Fullscreen: "Ukrywaj pasek stanu na pełnym ekranie"
     Swipe Left or Right to Seek in Fullscreen: Przesuń w lewo lub w prawo, aby przewijać na pełnym ekranie
@@ -943,7 +953,11 @@ Settings:
     Automatic Downloads Save Thumbnails: Zapisuj miniatury
     No Media Download: Nie pobieraj multimediów
     Remove Listened Episodes: Usuwaj pobrane odcinki po wysłuchaniu
+    Remove Listened Episodes Description: Usuwa pobrane odcinki RSS i podcastów, gdy tylko zostaną uznane za obejrzane.
+    Remove Listened Episodes To Trash Description: Przenosi pobrane odcinki RSS i podcastów do kosza, gdy tylko zostaną uznane za obejrzane.
     Remove Watched Videos: Usuwaj pobrane pliki po obejrzeniu
+    Remove Watched Videos Description: Usuwa pobrane pliki wideo i audio, gdy tylko zostaną uznane za obejrzane.
+    Remove Watched Videos To Trash Description: Przenosi pobrane pliki wideo i audio do kosza, gdy tylko zostaną uznane za obejrzane.
   Thumbnail Saving:
     Thumbnail Saving: Miniatury
     Enable: Włącz zapisywanie miniatur
@@ -1107,7 +1121,7 @@ Settings:
     Cleanup Complete: Czyszczenie pamięci zakończone
     Cleanup Failed: Czyszczenie pamięci nie powiodło się
     Channel Index: Zapisane kanały
-    Channel Index Description: Szczegóły, filmy, playlisty i wpisy kanałów ({channels}), zapisane ze stron kanałów, playlist i odświeżeń subskrypcji do użytku offline i wyszukiwania.
+    Channel Index Description: Szczegóły, filmy, playlisty i wpisy kanałów ({channels}), zapisane do użytku offline i wyszukiwania.
     Clear Channel Index: Wyczyść zapisane kanały
     Clear Channel Index Confirmation: Wyczyścić zapisane kanały?
     Channel Index Effect: Stron kanałów nie będzie już można otworzyć offline, a paleta poleceń nie znajdzie filmów z Twoich subskrypcji, dopóki nie zostaną ponownie zapisane. Twoje subskrypcje nie zostaną zmienione.
@@ -1125,13 +1139,14 @@ Settings:
     Reset Recommendations Confirmation: Zresetować rekomendacje?
     Reset Recommendations Effect: Rekomendacje zapomną, czego nauczyły się z tych filmów i Twoich opinii. Historia oglądania pozostanie bez zmian.
     Settings Data: Ustawienia i dane konta
-    Settings Data Description: Ustawienia aplikacji, niestandardowe motywy, stan serwera synchronizacji oraz oddane tutaj oceny „Podoba mi się” i „Nie podoba mi się” i głosy w ankietach. Otwórz katalog profilu, aby je przejrzeć lub utworzyć ich kopię zapasową.
+    Settings Data Description: Ustawienia aplikacji, niestandardowe motywy, stan serwera synchronizacji oraz oddane tutaj oceny „Podoba mi się” i „Nie podoba mi się” i głosy w ankietach.
     Tab Sessions: Sesje kart
     Tab Sessions Description: Otwarte karty, które OpenTubeX przywraca przy następnym uruchomieniu, oraz ostatnio zamknięte karty, które można ponownie otworzyć.
     Live Reminders: Przypomnienia o transmisjach na żywo
     Live Reminders Description: Zaplanowane transmisje na żywo i premiery, o których chcesz otrzymać powiadomienie.
     Factory Reset: "Przywracanie ustawień fabrycznych"
-    Factory Reset Description: "Usuwa wszystkie ustawienia, profile, subskrypcje, playlisty, historie, logowania, pamięci podręczne i niedokończone pobierania z tego urządzenia, dzięki czemu OpenTubeX uruchomi się jak za pierwszym razem."
+    Factory Reset Description: Usuwa wszystkie dane aplikacji z tego urządzenia, w tym ustawienia, subskrypcje, playlisty i logowania.
+    Factory Reset Effect: Usuwa wszystkie ustawienia, profile, subskrypcje, playlisty, historie, logowania, pamięci podręczne i niedokończone pobierania z tego urządzenia, dzięki czemu OpenTubeX uruchomi się jak za pierwszym razem.
     Factory Reset Confirmation: "Zresetować OpenTubeX i usunąć wszystkie jego dane z tego urządzenia?"
     Factory Reset Warning: "Tej operacji nie można cofnąć, więc najpierw wyeksportuj kopię zapasową, jeśli chcesz zachować swoje dane. Ukończone pobierania, inne zapisane przez Ciebie pliki i dane na serwerze synchronizacji pozostaną."
     Factory Reset Closing Hint: "OpenTubeX zamknie się po zakończeniu. Otwórz go ponownie, aby zacząć od nowa."
@@ -1171,6 +1186,7 @@ Settings:
     Hide Full Screen Video Title: Ukryj tytuł filmu w trybie pełnego okna lub pełnego ekranu
     Blocked Items:
       Blocked Items: Zablokowane elementy
+      Description: Wybierz, co się dzieje z filmami, playlistami i kanałami pasującymi do poniższych list.
       Hide: Ukrywaj
       Blur: Rozmywaj
       Show: Pokazuj
@@ -1520,6 +1536,7 @@ Settings:
     Custom Color: Własny kolor
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Zawsze pokazuj odznakę DeArrow
+    Always Show DeArrow Badge Description: Przycisk DeArrow pozostaje widoczny na filmach zmienionych przez DeArrow, a nie tylko po najechaniu kursorem.
     Segment Categories: Kategorie segmentów
     Segment Categories Description: "Wybierz dla każdego rodzaju segmentu, czy pomijać go automatycznie, najpierw pytać, czy tylko oznaczać na pasku postępu, oraz jego kolor."
     Color Palette: "Paleta kolorów"
@@ -2262,12 +2279,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Komentarze publikowane tutaj są automatycznie obserwowane pod kątem odpowiedzi, o ile w ustawieniach powiadomień włączone są powiadomienia o odpowiedziach."
-    Sync Subscriptions: "Synchronizuje w obu kierunkach profil „Wszystkie kanały” i Twoje subskrypcje YouTube. Anulowanie subskrypcji na YouTube usuwa kanał ze wszystkich profili."
+    Sync Subscriptions: Synchronizuje profil „Wszystkie kanały” w obu kierunkach. Anulowanie subskrypcji na YouTube usuwa kanał ze wszystkich profili.
     Sync Playlists: "Twoje playlisty z YouTube oraz „Do obejrzenia” i „Filmy, które mi się podobają” pojawiają się w sekcji „Twoje playlisty”, a zmiany, które w nich tutaj wprowadzasz, są wprowadzane także na YouTube. Nie są synchronizowane z innymi twoimi urządzeniami ani uwzględniane, gdy eksportujesz wszystkie playlisty lub tworzysz kopię zapasową danych. Gdy wyłączysz tę opcję lub się wylogujesz, możesz zachować je na tym urządzeniu jako zwykłe playlisty. W obu przypadkach pozostaną na YouTube."
     Add to YouTube Watch History: "Dodaje odtwarzane filmy do Twojej historii oglądania na YouTube, aby rekomendacje uczyły się na ich podstawie, chyba że historia jest wstrzymana na YouTube."
     YouTube Watch History: "Czy YouTube zapisuje filmy, które oglądasz, korzystając z tego kanału, na wszystkich urządzeniach. Wyłączenie tej opcji wstrzymuje historię oglądania na YouTube."
     Show Ratings From YouTube: "Oceny Podoba mi się i Nie podoba mi się wystawione tutaj są zawsze widoczne. Ta opcja pokazuje też te wystawione gdzie indziej: przy filmach, komentarzach i najnowszych postach kanału. Aby je znaleźć, otwierane filmy, komentarze i posty są sprawdzane w YouTube przy użyciu Twojego konta, więc YouTube wie, co otwierasz, nawet jeśli nie jest to dodawane do historii oglądania. Głosów w ankietach i ocen Podoba mi się starszych postów nie można sprawdzić."
-    Play With Account: "Od razu ponawia za pomocą Twojego konta filmy, które YouTube blokuje bez zalogowania, np. z ograniczeniem wiekowym. YouTube widzi wtedy, że je odtwarzasz."
+    Play With Account: Dla filmów wymagających zalogowania, na przykład z ograniczeniem wiekowym. YouTube widzi wtedy, że je odtwarzasz.
   General Settings:
     Translate Automatically: "Każde tłumaczenie to żądanie wysyłane do YouTube. Automatyczne tłumaczenie wysyła ich znacznie więcej, przez co YouTube może z większym prawdopodobieństwem tymczasowo ograniczyć żądania z Twojego połączenia."
     Invidious Instance Credentials: 'Potrzebne tylko wtedy, gdy instancja wymaga nazwy użytkownika i hasła. Są przechowywane tylko na tym urządzeniu i wysyłane tylko do tej instancji.'
@@ -2276,7 +2293,7 @@ Tooltips:
       Tryb automatyczny odtwarza większość filmów przez klienta visionOS YouTube, który uruchamia się szybciej i obsługuje automatyczną jakość. Transmisje na żywo i filmy, których nie może odtworzyć, używają SABR.
       Tylko SABR zawsze używa klienta internetowego YouTube, który uruchamia się wolniej i nie ma automatycznej jakości.
     Title Lines: "Skraca tytuły filmów i playlist na listach i w siatkach do wybranej liczby wierszy z wielokropkiem, aby karty były bardziej jednolite. Najedź kursorem myszy na tytuł lub na ekranie dotykowym naciśnij i przytrzymaj film albo playlistę, aby zobaczyć pełny tytuł."
-    Switch to New Tabs: "„Otwórz w nowej karcie” i {modifier}+kliknięcie łącza przełączają na nową kartę zamiast otwierać ją w tle. Kliknięcie łącza środkowym przyciskiem nadal otwiera je w tle."
+    Switch to New Tabs: Kliknięcie łącza środkowym przyciskiem nadal otwiera je w tle.
     Close Window With Last Tab: 'Gdy wyłączone, zamknięcie ostatniej karty otwiera zamiast tego nową kartę, więc okno pozostaje otwarte, dopóki go nie zamkniesz.'
     Preferred Video Codec: |
       Tryb automatyczny preferuje kodeki, które urządzenie może dekodować sprzętowo.
@@ -2306,7 +2323,7 @@ Tooltips:
     Platforms You Use: OpenTubeX oferuje wyszukiwanie, strony kanałów i obserwowanie tylko dla zaznaczonych platform. Kanały obserwowane na pozostałych zostają zapisane i wracają, gdy ponownie zaznaczysz ich platformę. YouTube jest zawsze włączony.
   Player Settings:
     Expanded Ambient Mode: "Rozciąga poświatę na całe okno i pozwala jej prześwitywać przez nawigację oraz karty wokół odtwarzacza."
-    Navigation Keys Follow Focus: "Klawisze nawigacji, takie jak strzałki, sterują odtwarzaczem, dopóki nie klikniesz poza nim, na przykład w komentarzach. Potem przewijają stronę, dopóki ponownie nie klikniesz odtwarzacza."
+    Navigation Keys Follow Focus: Strzałki i inne klawisze nawigacji sterują odtwarzaczem lub przewijają stronę po kliknięciu poza nim.
     Video Volume Interval: "O ile zwiększa się lub zmniejsza głośność za każdym naciśnięciem klawisza strzałki w górę lub w dół albo przewinięciem w celu jej zmiany."
     Hold to Speed Up: Naciśnij i przytrzymaj odtwarzacz lub przytrzymaj klawisz spacji, aby tymczasowo pomnożyć aktualną prędkość odtwarzania przez wybraną wartość.
     Rewind on Resume: "Cofa o tyle sekund po wznowieniu wstrzymanego filmu, aby można było ponownie zobaczyć ostatnie chwile. Ustaw 0, aby wyłączyć."
@@ -2331,11 +2348,11 @@ Tooltips:
       To ustawienie nie wpływa na strumienie ograniczone do jednego żądania naraz.
     Upcoming Videos to Preload: "Pobiera i zapisuje w pamięci podręcznej adresy strumieni yt-dlp dla maksymalnie tylu filmów, które mogą zostać odtworzone jako następne. Kolejka oglądania ma pierwszeństwo przed playlistami i rekomendacjami."
     Upcoming RSS Episodes to Preload: "Pobiera i zapisuje w pamięci podręcznej adresy strumieni yt-dlp dla maksymalnie tylu odcinków RSS, które mogą zostać odtworzone jako następne z kolejki oglądania lub playlisty, aby szybciej się uruchamiały. Serwisy hostujące podcasty mogą liczyć każdy wstępnie wczytany odcinek jako pobranie."
-    Concurrent Preloads: "Maksymalna liczba procesów yt-dlp używanych do jednoczesnego wstępnego ładowania filmów i odcinków RSS. Wyższe wartości zużywają więcej procesora, pamięci i przepustowości sieci."
+    Concurrent Preloads: Wyższe wartości zużywają więcej procesora, pamięci i przepustowości sieci.
     Ignore System Rotation Lock for Fullscreen: Obróć fizycznie urządzenie, aby włączyć lub wyłączyć pełny ekran, nawet gdy automatyczne obracanie w Androidzie jest wyłączone.
     Keep Status Bar Hidden in Fullscreen: "Pokazuj pasek stanu tylko po przesunięciu palcem od krawędzi ekranu i po chwili ukrywaj go ponownie. Dotknięcie odtwarzacza już go nie pokazuje."
     Ask Before Preloading Large Playlists: "Prosi o potwierdzenie przed wstępnym wczytaniem wszystkich filmów z playlisty zawierającej więcej niż {count} filmów."
-    Pause Preloading on Metered Networks: "Wstrzymuje wstępne wczytywanie kolejnych filmów i odcinków RSS, gdy korzystasz z mobilnej transmisji danych lub innej sieci z pomiarem użycia danych, i wznawia je, gdy sieć przestaje być objęta pomiarem."
+    Pause Preloading on Metered Networks: Wstrzymuje wstępne wczytywanie kolejnych filmów i odcinków RSS w sieci komórkowej i innych sieciach z pomiarem użycia danych.
     Enable Timestamp Notes: 'Dodaje do odtwarzacza przycisk, który wstrzymuje film i otwiera notatkę z linkiem do bieżącego momentu, oraz przycisk Dodaj zakładkę, który zapisuje moment bez wstrzymywania, aby można było dodać notatkę później. Oba mają też skróty klawiszowe. Strona Notatki zbiera notatki według filmów, a tam możesz je edytować, skopiować jako Markdown, zapisać do pliku lub na komputerze dodać do Obsidiana.'
     Double-Tap the Sides to Skip: "Stuknij dwukrotnie prawą stronę filmu, aby przewinąć do przodu, lub lewą, aby przewinąć do tyłu o interwał przewijania. Każde kolejne stuknięcie po tej samej stronie przewija ponownie."
     Double-Tap With Two Fingers to Skip Chapters: "Stuknij dwukrotnie dwoma palcami w prawą stronę filmu, aby przejść do następnego rozdziału, lub w lewą stronę, aby wrócić do początku bieżącego rozdziału. W ciągu pierwszych 3 sekund rozdziału lewa strona przenosi zamiast tego do poprzedniego rozdziału, więc powtarzając gest, cofasz się kolejno przez rozdziały."
@@ -2345,10 +2362,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Dodatkowe argumenty wiersza poleceń przekazywane do yt-dlp przy każdym pobieraniu, na przykład --cookies-from-browser firefox.
     Concurrent Downloads: Maksymalna liczba zadań yt-dlp wykonywanych jednocześnie.
     Bandwidth Limit: Ogranicza łączną szybkość transferu kolejki, dzieląc limit między równoczesne zadania. Wpisz 0, aby wyłączyć limit.
-    Remove Listened Episodes: Usuwa pobrany odcinek RSS lub podcastu, gdy historia oglądania uzna go za obejrzany – po odsłuchaniu wystarczająco dużej części lub oznaczeniu go jako obejrzany. Historię oglądania i wymaganą długość słuchania ustawia się w ustawieniach prywatności. Jeśli nadal jest odtwarzany, zostanie usunięty po opuszczeniu jego strony. Pozostałe pobrane pliki zostają zachowane.
-    Remove Listened Episodes To Trash: Przenosi pobrany odcinek RSS lub podcastu do kosza, gdy historia oglądania uzna go za obejrzany – po odsłuchaniu wystarczająco dużej części lub oznaczeniu go jako obejrzany. Historię oglądania i wymaganą długość słuchania ustawia się w ustawieniach prywatności. Jeśli nadal jest odtwarzany, zostanie przeniesiony po opuszczeniu jego strony. Pozostałe pobrane pliki zostają zachowane.
-    Remove Watched Videos: Usuwa pobrany plik wideo lub audio, w tym multimedia z innych witryn, gdy historia oglądania uzna go za obejrzany – po obejrzeniu wystarczająco dużej części lub oznaczeniu go jako obejrzany. Historię oglądania i wymaganą długość oglądania ustawia się w ustawieniach prywatności. Jeśli nadal jest odtwarzany, zostanie usunięty po opuszczeniu jego strony. Pobrane playlisty, fragmenty filmów i odcinki RSS zostają zachowane.
-    Remove Watched Videos To Trash: Przenosi pobrany plik wideo lub audio, w tym multimedia z innych witryn, do kosza, gdy historia oglądania uzna go za obejrzany – po obejrzeniu wystarczająco dużej części lub oznaczeniu go jako obejrzany. Historię oglądania i wymaganą długość oglądania ustawia się w ustawieniach prywatności. Jeśli nadal jest odtwarzany, zostanie przeniesiony po opuszczeniu jego strony. Pobrane playlisty, fragmenty filmów i odcinki RSS zostają zachowane.
+    Remove Listened Episodes: Odcinek jest uznawany za obejrzany, gdy odsłuchasz wystarczająco dużą część lub oznaczysz go jako obejrzany. Historię oglądania i wymaganą długość słuchania ustawia się w ustawieniach prywatności. Jeśli nadal jest odtwarzany, zostanie usunięty po opuszczeniu jego strony. Pozostałe pobrane pliki zostają zachowane.
+    Remove Watched Videos: Pobrany plik jest uznawany za obejrzany, gdy obejrzysz wystarczająco dużą część lub oznaczysz go jako obejrzany. Historię oglądania i wymaganą długość oglądania ustawia się w ustawieniach prywatności. Jeśli nadal jest odtwarzany, zostanie usunięty po opuszczeniu jego strony. Dotyczy to także plików pobranych z innych witryn. Pobrane playlisty, fragmenty filmów i odcinki RSS zostają zachowane.
     Download Folder iOS: Filmy są zapisywane w tym folderze. Pozostaw puste, aby używać folderu aplikacji w Plikach, który jest usuwany razem z aplikacją.
   External Software Settings:
     Managed Tool Updates: Wybierz, czy zarządzane narzędzia mają aktualizować się automatycznie, pytać przed aktualizacją czy korzystać tylko z przycisków aktualizacji ręcznej. Brakujące narzędzia nadal będą pobierane, gdy okażą się potrzebne.
@@ -2392,17 +2407,17 @@ Tooltips:
     Platforms Auto Refresh Interval: Jak często OpenTubeX automatycznie odświeża kanały, które obserwujesz na innych platformach, gdy aplikacja jest otwarta.
     Enable Twitch Page: "Dodaje stronę Twitch do nawigacji i palety poleceń, aby przeglądać kategorie i kanały na żywo oraz wyszukiwać na Twitchu."
     PeerTube Search Server: Instancja PeerTube lub indeks wyszukiwania, który przeszukuje PeerTube za Ciebie, na przykład instancja, z której korzystasz. Pozostaw puste, aby wyszukiwać za pomocą SepiaSearch, indeksu wyszukiwania obejmującego wiele instancji.
-    Notify When Live: "Powiadamia, gdy obserwowany kanał Twitch lub Kick rozpocznie transmisję. Sprawdza co kilka minut, gdy aplikacja jest otwarta, a po jej zamknięciu, jeśli włączone jest odświeżanie w tle."
+    Notify When Live: Sprawdza co kilka minut, gdy aplikacja jest otwarta, a po jej zamknięciu, jeśli włączone jest odświeżanie w tle.
     Track Removed Videos: Gdy film zniknie z najnowszych przesłanych filmów subskrybowanego kanału, OpenTubeX sprawdza go dwukrotnie i wyświetla w sekcji Usunięte filmy, jeśli został usunięty, ustawiony jako prywatny lub niepubliczny albo nie jest już dostępny. Wykrywa tylko filmy, które wcześniej pojawiły się w kanałach subskrypcji, a starsze sprawdza od czasu do czasu. Możesz to wyłączyć dla kanału w jego ustawieniach subskrypcji. Wymaga historii metadanych, która włącza się razem z tą opcją. Historia przechowuje ich tytuły i miniatury, a jej wyczyszczenie czyści również listę usuniętych filmów.
     Check Older Videos: Jak często OpenTubeX sprawdza część filmów, które nie należą już do najnowszych przesłanych filmów śledzonych kanałów, oraz łączną liczbę wyświetleń niektórych kanałów. Gdy liczba wyświetleń kanału spada, jego filmy są sprawdzane wcześniej, ale o tym, czy film został usunięty, decyduje tylko sprawdzenie każdego filmu.
-    Save Channel Data: "Zapisuje kanały YouTube, playlisty i strumienie wczytywane przez OpenTubeX, aby strony kanałów otwierały się offline, a paleta poleceń mogła przeszukiwać filmy subskrybowanych kanałów."
-    Index Subscribed Channels: "Zapisuje filmy, playlisty i wpisy każdego subskrybowanego kanału, po jednym kanale naraz, a potem najwyżej raz dziennie sprawdza każdy z nich pod kątem nowych elementów."
+    Save Channel Data: Zapisuje wczytywane kanały YouTube, playlisty i strumienie do użytku offline i wyszukiwania w palecie poleceń.
+    Index Subscribed Channels: Zapisuje filmy, playlisty i wpisy każdego subskrybowanego kanału i najwyżej raz dziennie szuka nowych.
     Notify About Inactive Channels: "Powiadamia, gdy subskrybowane kanały i kanały RSS nie publikują niczego przez tak długi czas. Na stronie Kanały można je posortować według ostatnio przesłanego filmu."
   Theme Settings:
     TV Layout: Pokazuje duże rzędy filmów, po których poruszasz się pilotem, otwiera strony z bocznego paska i odtwarza filmy na całym ekranie. Android TV i Google TV zaczynają z tą opcją włączoną.
     TV Screen Margin: "Trzyma interfejs z dala od krawędzi ekranu, które wiele telewizorów obcina. Wyłącz, jeśli Twój telewizor pokazuje cały obraz."
     Toggle Playback With Tab Icon: Kliknięcie ikony karty z odtwarzanym lub wstrzymanym filmem wstrzymuje go lub wznawia bez przełączania na tę kartę.
-    Switch Tabs on Mouse Release: "Kliknięcie karty przełącza na nią po zwolnieniu przycisku myszy, a nie po jego naciśnięciu, więc przeciąganie karty w celu jej przeniesienia nie przełącza na nią."
+    Switch Tabs on Mouse Release: Pozwala przeciągnąć kartę w inne miejsce bez przełączania na nią.
     Switch Tabs With Mouse Wheel: "Obracanie kółka myszy nad paskiem kart przełącza na poprzednią lub następną kartę. Przytrzymaj {modifier}, aby zamiast tego przewijać karty."
     Only Show Important Notifications: Ukrywa powiadomienia w aplikacji, które jedynie potwierdzają działanie lub informują o stanie, w tym te oferujące Cofnij. Błędy, ostrzeżenia, ustawione przez Ciebie przypomnienia oraz powiadomienia wymagające decyzji, takie jak monity o aktualizację, nadal się wyświetlają. Postęp operacji w tle, takich jak odświeżanie subskrypcji, jest pokazywany na globalnym pasku postępu zamiast w powiadomieniu. Nie dotyczy to powiadomień systemowych.
     Visible Search Suggestions: "Określa, ile wpisów historii wyszukiwania i sugestii pokazuje pasek wyszukiwania, zanim jego lista zacznie się przewijać. Lista nigdy nie wychodzi poza dolną krawędź okna."
@@ -2417,7 +2432,7 @@ Tooltips:
     Modal Backdrop: "Określa, jak wygląda aplikacja za oknami dialogowymi i menu. Rozmycie może działać wolno na słabszych urządzeniach."
     Click Scrollbar Track to Scroll: "Kliknięcie paska przewijania poza jego suwakiem przewija o mniej więcej jedną stronę w kierunku kliknięcia. Gdy ta opcja jest włączona, widoczny pasek przewijania przechwytuje kliknięcia przeznaczone dla elementów pod nim. Pasek przewijania paska kart zawsze działa w ten sposób."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Przycisk DeArrow pozostaje widoczny na filmach, których tytuł lub miniaturkę zastąpił DeArrow, zamiast pojawiać się tylko po najechaniu kursorem. Na ekranach dotykowych jest zawsze widoczny.
+    Always Show DeArrow Badge: Na ekranach dotykowych jest zawsze widoczny.
   Twitch Account Settings:
     Sync Follows: "Synchronizuje w obu kierunkach kanały obserwowane tutaj i na Twitchu. Pierwsza synchronizacja tylko dodaje tutaj kanały obserwowane na Twitchu."
     Earn Channel Points: "Co minutę zgłasza Twitchowi oglądaną transmisję na żywo, z wyjątkiem kart incognito, aby zdobywać punkty kanału, podtrzymywać serie i odbierać bonusy."

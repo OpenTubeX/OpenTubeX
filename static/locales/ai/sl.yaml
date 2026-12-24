@@ -761,7 +761,8 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Navigacija v slogu Vim'
-      Description: 'Privzeto J in K pomikata stran, F pa prikaže namige, ki odprejo povezavo, ko jih vtipkate, kot v razširitvi Vimium. Predvajalnik v fokusu ohrani svoje bližnjice.'
+      Description: Privzeto J in K pomikata stran, F pa prikaže namige, ki odprejo povezavo, ko jih vtipkate, kot v razširitvi Vimium.
+      Tooltip: Predvajalnik v fokusu ohrani svoje bližnjice.
       Scroll Step: 'Korak pomikanja v slogu Vim'
       Scroll Step Description: 'Kako daleč pomakne stran en pritisk tipke J ali K (privzeti tipki). Z večjim korakom se stran hitreje pomika tudi, ko tipko držite.'
     Open Profile List First:
@@ -792,6 +793,7 @@ Settings:
       Title Lines: "Vrstice naslova"
       Unlimited: "Neomejeno"
     Switch to New Tabs: "Preklopi na nove zavihke"
+    Switch to New Tabs Description: »Odpri v novem zavihku« in {modifier}+klik na povezavo preklopita na novi zavihek.
     Close Window With Last Tab: 'Zapri okno ob zaprtju zadnjega zavihka'
     Preferred Video Codec: Prednostni video kodek
     Fallback Video Codec: Nadomestni video kodek
@@ -889,26 +891,30 @@ Settings:
       Auto-translate Descriptions: Samodejno prevajaj opise
       Auto-translate Posts: Samodejno prevajaj objave
       Never Translate: Ne prevajaj besedila v jeziku
+      Never Translate Tooltip: Ta seznam uporabljata tudi neprevedeno besedilo videoposnetkov in samodejna sinhronizacija.
       Choose Language: Izberite jezik
-      Description: Besedilo v jeziku aplikacije je že izvzeto. Dodajte druge jezike, ki jih razumete. Ta seznam uporabljata tudi neprevedeno besedilo videoposnetkov in samodejna sinhronizacija.
+      Description: Besedilo v jeziku aplikacije je že izvzeto. Dodajte druge jezike, ki jih razumete.
       Remove Language: Znova prevajaj besedilo v jeziku {language}
       Enable Live Chat Translations: "Omogoči prevajanje klepeta v živo"
       Auto-translate Live Chat: "Samodejno prevajaj klepet v živo"
       Translation Service: "Storitev prevajanja"
       YouTube: "YouTube"
       On This Device: "V tej napravi"
-      Device Description: "Prevaja z jezikovnimi modeli Mozille, ne da bi besedilo kamor koli pošiljal. Model posameznega jezika se prenese s strežnika {host}, ko prvič prevajate iz tega jezika."
+      Device Description: Prevaja z jezikovnimi modeli Mozille, ne da bi besedilo kamor koli pošiljal.
+      Device Tooltip: Model posameznega jezika se prenese s strežnika {host}, ko prvič prevajate iz tega jezika.
       Language Models: "Preneseni jezikovni modeli"
       No Language Models: "Še nobenega"
       Delete Language Model: "Izbriši jezikovni model {source} → {target}"
       Download Language: "Prenesi jezik"
-      Download Language Description: "Prenese modele med jezikom in angleščino, da prevajanje kasneje ne potrebuje prenosa. Prevodi med dvema drugima jezikoma potekajo prek angleščine."
+      Download Language Description: Prenese modele med jezikom in angleščino, da prevajanje kasneje ne potrebuje prenosa.
+      Download Language Tooltip: Prevodi med dvema drugima jezikoma potekajo prek angleščine.
       Downloading Language: "Prenašanje: {language}"
       Keep Language Model Loaded: "Ohrani jezikovni model {source} → {target} naložen"
       Keep Loaded Description: "Pripeti modeli se naložijo ob zagonu aplikacije in ostanejo v pomnilniku, zato se njihovi prevodi začnejo takoj."
       Language Download Failed: "Jezikovnih modelov za jezik {language} ni bilo mogoče prenesti"
       Download Models: "Prenašanje jezikovnih modelov"
-      Download Models Description: "»Ko prevajam« prenaša samo za prevode, ki jih začnete sami, samodejni prevodi pa uporabljajo prenesene modele. »Najprej vprašaj« tudi prepreči posodabljanje prenesenih modelov."
+      Download Models Description: Izberite, kdaj se smejo jezikovni modeli prenašati in posodabljati.
+      Download Models Tooltip: »Ko prevajam« prenaša samo za prevode, ki jih začnete sami, samodejni prevodi pa uporabljajo prenesene modele. »Najprej vprašaj« tudi prepreči posodabljanje prenesenih modelov.
       Download Model Modes:
         Always: "Samodejno"
         Manual: "Ko prevajam"
@@ -984,7 +990,8 @@ Settings:
       Tooltip: Predvajaj animirane slike v komentarjih in odgovorih, ne da bi se z miško pomaknili nadnje. Zmanjšano gibanje jih ohrani pri miru.
     Exact Publish Dates:
       Label: Prikaži točne datume objave
-      Description: Prikaži datume namesto časov, kot je »pred 2 tednoma«. Seznami, za katere YouTube ne navede točnega datuma, na primer rezultati iskanja, ohranijo relativni čas. V virih naročnin dobijo najnovejši videoposnetki datume ob naslednji osvežitvi.
+      Description: Prikaži datume namesto časov, kot je »pred 2 tednoma«.
+      Tooltip: Seznami, za katere YouTube ne navede točnega datuma, na primer rezultati iskanja, ohranijo relativni čas. V virih naročnin dobijo najnovejši videoposnetki datume ob naslednji osvežitvi.
     Days in Durations:
       Label: Prikaži dneve pri dolgih trajanjih
       Description: Prikaži čase, dolge 24 ur ali več, kot »1:10:04:50«, z dnevi na začetku, namesto »34:04:50«.
@@ -1313,7 +1320,7 @@ Settings:
       Description: Izberite, koliko videoposnetka predvajalnik naloži vnaprej in ohrani naloženega.
       Buffer Ahead Hint: Večji medpomnilnik vnaprej ohranja predvajanje med daljšimi prekinitvami povezave, vendar prenese video, ki ga morda ne boste gledali.
       Rewind Buffer Hint: Večji medpomnilnik za previjanje nazaj vam omogoča skok nazaj brez ponovnega prenosa, vendar porabi več pomnilnika.
-      Buffer Before Playing Hint: Čakanje na več naloženega videa pred predvajanjem prepreči ponavljajoče se prekinitve ob nestabilni povezavi, vendar se videoposnetki počasneje začnejo in po previjanju počasneje nadaljujejo.
+      Buffer Before Playing Hint: Če se najprej naloži več videa, se preprečijo ponavljajoče se prekinitve, vendar se videoposnetki začnejo pozneje, tudi po previjanju.
       Preset: Prednastavitev medpomnjenja
       Presets:
         Data Saver: Varčevanje s podatki
@@ -1328,11 +1335,13 @@ Settings:
       Buffer Before Playing Tooltip: 'Koliko videoposnetka se mora naložiti, preden se predvajanje začne ali po zastoju nadaljuje. Privzeto: {value}'
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: "Največja kvaliteta v omrežjih z omejitvijo prenosa"
+      Description: Pri mobilnih podatkih in drugih omrežjih z omejitvijo prenosa se videoposnetki začnejo v tej ali nižji kvaliteti.
       No Limit: "Brez omejitve"
-      Tooltip: "Pri mobilnih podatkih in drugih omrežjih z omejitvijo prenosa se videoposnetki začnejo v tej ali nižji kvaliteti. V predvajalniku lahko še vedno izberete višjo kvaliteto."
+      Tooltip: V predvajalniku lahko še vedno izberete višjo kvaliteto.
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Največja kvaliteta med gostovanjem"
-      Tooltip: "Med gostovanjem se videoposnetki začnejo v tej ali nižji kvaliteti. Če ima omrežje tudi omejitev prenosa in je omejitev za omrežja z omejitvijo prenosa nižja, velja ta. V predvajalniku lahko še vedno izberete višjo kvaliteto."
+      Description: Med gostovanjem se videoposnetki začnejo v tej ali nižji kvaliteti.
+      Tooltip: Če ima omrežje tudi omejitev prenosa in je omejitev za omrežja z omejitvijo prenosa nižja, velja ta. V predvajalniku lahko še vedno izberete višjo kvaliteto.
     Enable DLNA Casting: "Omogoči predvajanje prek DLNA"
     Skip Unavailable Playlist Videos: "Preskoči nedostopne videoposnetke na seznamih predvajanja"
     Show Up Next Prompt: "Pokaži naslednje pred koncem videoposnetkov"
@@ -1475,6 +1484,7 @@ Settings:
     Upcoming Videos to Preload: "Število videov za prednalaganje"
     Upcoming RSS Episodes to Preload: "Število epizod RSS za prednalaganje"
     Concurrent Preloads: "Sočasno prednalaganje"
+    Concurrent Preloads Description: Največje število procesov yt-dlp, ki se uporabljajo za sočasno prednalaganje videov in epizod RSS.
     Ignore System Rotation Lock for Fullscreen: Prezri sistemski zaklep vrtenja za celoten zaslon
     Keep Status Bar Hidden in Fullscreen: "Ohrani vrstico stanja skrito v celozaslonskem načinu"
     Swipe Left or Right to Seek in Fullscreen: Podrsnite levo ali desno za previjanje v celozaslonskem načinu
@@ -1620,7 +1630,11 @@ Settings:
       On Unmetered Networks: V omrežjih brez omejitve prenosa
       While Charging: Med polnjenjem
     Remove Listened Episodes: Odstrani prenose epizod po poslušanju
+    Remove Listened Episodes Description: Izbriše prenose epizod RSS in podkastov, ko se štejejo za ogledane.
+    Remove Listened Episodes To Trash Description: Premakne prenose epizod RSS in podkastov v koš, ko se štejejo za ogledane.
     Remove Watched Videos: Odstrani prenose po ogledu
+    Remove Watched Videos Description: Izbriše prenesene videoposnetke in zvočne posnetke, ko se štejejo za ogledane.
+    Remove Watched Videos To Trash Description: Premakne prenesene videoposnetke in zvočne posnetke v koš, ko se štejejo za ogledane.
   Thumbnail Saving:
     Thumbnail Saving: Sličice
     Enable: Omogoči shranjevanje sličic
@@ -1834,7 +1848,7 @@ Settings:
     Cleanup Complete: Čiščenje shrambe je končano
     Cleanup Failed: Čiščenje shrambe ni uspelo
     Channel Index: Shranjeni kanali
-    Channel Index Description: Podrobnosti, videoposnetki, seznami predvajanja in objave kanalov ({channels}), shranjeni s strani kanalov, seznamov predvajanja in osvežitev naročnin za uporabo brez povezave in iskanje.
+    Channel Index Description: Podrobnosti, videoposnetki, seznami predvajanja in objave kanalov ({channels}), shranjeni za uporabo brez povezave in iskanje.
     Clear Channel Index: Počisti shranjene kanale
     Clear Channel Index Confirmation: Želite počistiti shranjene kanale?
     Channel Index Effect: Strani kanalov se ne bodo več odpirale brez povezave, paleta ukazov pa ne bo našla videoposnetkov vaših naročnin, dokler ne bodo znova shranjeni. Vaše naročnine se ne bodo spremenile.
@@ -1852,13 +1866,14 @@ Settings:
     Reset Recommendations Confirmation: Želite ponastaviti priporočila?
     Reset Recommendations Effect: Priporočila bodo pozabila, kar so se naučila iz teh videoposnetkov in vaših odzivov. Zgodovina gledanja bo ostala.
     Settings Data: Nastavitve in podatki računa
-    Settings Data Description: Nastavitve aplikacije, teme po meri, stanje strežnika za sinhronizacijo ter oznake Všeč mi je in Ni mi všeč in glasovi v anketah, ki ste jih podali tukaj. Za pregled ali varnostno kopijo odprite mapo profila.
+    Settings Data Description: Nastavitve aplikacije, teme po meri, stanje strežnika za sinhronizacijo ter oznake Všeč mi je in Ni mi všeč in glasovi v anketah, ki ste jih podali tukaj.
     Tab Sessions: Seje zavihkov
     Tab Sessions Description: Odprti zavihki, ki jih OpenTubeX obnovi ob naslednjem zagonu, in nedavno zaprti, ki jih lahko znova odprete.
     Live Reminders: Opomniki za prenose v živo
     Live Reminders Description: Načrtovani prenosi v živo in premiere, o katerih ste želeli prejeti obvestilo.
     Factory Reset: "Ponastavitev na tovarniške nastavitve"
-    Factory Reset Description: "Izbriše vse nastavitve, profile, naročnine, sezname predvajanja, zgodovine, prijave, predpomnilnike in nedokončene prenose v tej napravi, da se OpenTubeX zažene kot prvič."
+    Factory Reset Description: Izbriše vse podatke aplikacije v tej napravi, vključno z nastavitvami, naročninami, seznami predvajanja in prijavami.
+    Factory Reset Effect: Izbriše vse nastavitve, profile, naročnine, sezname predvajanja, zgodovine, prijave, predpomnilnike in nedokončene prenose v tej napravi, da se OpenTubeX zažene kot prvič.
     Factory Reset Confirmation: "Želite ponastaviti OpenTubeX in izbrisati vse njegove podatke v tej napravi?"
     Factory Reset Warning: "Tega ni mogoče razveljaviti, zato najprej izvozite varnostno kopijo, če želite obdržati svoje podatke. Dokončani prenosi, druge datoteke, ki ste jih shranili, in podatki v strežniku za sinhronizacijo ostanejo."
     Factory Reset Closing Hint: "OpenTubeX se nato zapre. Znova ga odprite, da začnete od začetka."
@@ -1909,6 +1924,7 @@ Settings:
     Hide Full Screen Video Title: Skrij naslov videoposnetka v celotnem oknu/celozaslonskem načinu
     Blocked Items:
       Blocked Items: Blokirani elementi
+      Description: Izberite, kaj se zgodi z videi, seznami predvajanja in kanali, ki se ujemajo s spodnjimi seznami.
       Hide: Skrij
       Blur: Zamegli
       Show: Prikaži
@@ -2392,6 +2408,7 @@ Settings:
     Custom Color: Barva po meri
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Vedno prikaži značko DeArrow
+    Always Show DeArrow Badge Description: Ohrani gumb DeArrow viden pri videoposnetkih, ki jih je spremenil DeArrow, ne samo ob premiku miške nanje.
     Segment Categories: Kategorije segmentov
     Segment Categories Description: "Za vsako vrsto segmenta izberite, ali naj se samodejno preskoči, ali naj se najprej vpraša ali naj se samo označi v vrstici za previjanje, ter njegovo barvo."
     Color Palette: "Barvna paleta"
@@ -3548,12 +3565,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Komentarji, ki jih tukaj objavite, se samodejno spremljajo za odgovore, dokler so v nastavitvah obvestil vklopljena obvestila o odgovorih."
-    Sync Subscriptions: "Sinhronizira profil Vsi kanali in vaše naročnine v storitvi YouTube v obe smeri. Preklic naročnine v storitvi YouTube odstrani kanal iz vseh profilov."
+    Sync Subscriptions: Sinhronizira profil Vsi kanali v obe smeri. Preklic naročnine v storitvi YouTube odstrani kanal iz vseh profilov.
     Sync Playlists: "Vaši seznami predvajanja iz storitve YouTube, Za poznejši ogled in Všečkani videoposnetki so prikazani v razdelku Vaši seznami predvajanja, spremembe, ki jih tukaj naredite v njih, pa se izvedejo tudi v storitvi YouTube. Ne sinhronizirajo se z vašimi drugimi napravami in niso vključeni, ko izvozite vse sezname predvajanja ali naredite varnostno kopijo podatkov. Ko to možnost izklopite ali se odjavite, jih lahko obdržite v tej napravi kot običajne sezname predvajanja. V vsakem primeru ostanejo v storitvi YouTube."
     Add to YouTube Watch History: "Predvajane videoposnetke doda v vašo zgodovino ogledov v storitvi YouTube, da se priporočila učijo iz njih, razen če je ta v storitvi YouTube začasno zaustavljena."
     YouTube Watch History: "Ali YouTube shranjuje videoposnetke, ki si jih ogledate s tem kanalom, v vseh napravah. Če to možnost izklopite, se zgodovina ogledov v storitvi YouTube začasno zaustavi."
     Show Ratings From YouTube: "Oznake Všeč mi je in Ni mi všeč, ki jih podate tukaj, so vedno prikazane. To prikaže tudi tiste, ki ste jih podali drugje, na videoposnetkih, komentarjih in najnovejših objavah kanala. V ta namen se videoposnetki, komentarji in objave, ki jih odprete, z vašim računom poiščejo v YouTubu, zato YouTube izve, kaj odpirate, tudi ko to ni dodano v zgodovino ogledov. Glasov v anketah in oznak Všeč mi je na starejših objavah ni mogoče poiskati."
-    Play With Account: "Videoposnetke, ki jih YouTube brez prijave blokira, na primer starostno omejene, takoj znova poskusi z vašim računom. YouTube tako vidi, da jih predvajate."
+    Play With Account: Za videoposnetke, ki zahtevajo prijavo, na primer starostno omejene. YouTube tako vidi, da jih predvajate.
   General Settings:
     Translate Automatically: "Vsak prevod je zahteva za YouTube. Samodejno prevajanje pošlje veliko več zahtev, zato je bolj verjetno, da bo YouTube začasno omejil zahteve z vaše povezave."
     Invidious Instance Credentials: 'Potrebno le, če primerek zahteva uporabniško ime in geslo. Shranjena sta samo v tej napravi in poslana samo temu primerku.'
@@ -3562,7 +3579,7 @@ Tooltips:
       Samodejni način predvaja večino videoposnetkov prek YouTubovega odjemalca visionOS, ki se zažene hitreje in podpira samodejno kakovost. Prenosi v živo in videoposnetki, ki jih ne more predvajati, uporabljajo SABR.
       Samo SABR vedno uporablja YouTubov spletni odjemalec, ki se zažene počasneje in nima samodejne kakovosti.
     Title Lines: "Skrajša naslove videoposnetkov in seznamov predvajanja na seznamih in v mrežah na izbrano število vrstic s tropičjem, za enotnejše kartice. Če želite naslov videti v celoti, premaknite kazalec miške nadenj ali na zaslonu na dotik pridržite videoposnetek oziroma seznam predvajanja."
-    Switch to New Tabs: "»Odpri v novem zavihku« in {modifier}+klik na povezavo preklopita na novi zavihek, namesto da bi ga odprla v ozadju. Klik s srednjim gumbom na povezavo jo še vedno odpre v ozadju."
+    Switch to New Tabs: Klik s srednjim gumbom na povezavo jo še vedno odpre v ozadju.
     Close Window With Last Tab: 'Ko je izklopljeno, zaprtje zadnjega zavihka namesto tega odpre nov zavihek, zato okno ostane odprto, dokler ga ne zaprete.'
     Preferred Video Codec: |
       Samodejni način daje prednost kodekom, ki jih vaša naprava lahko dekodira strojno.
@@ -3615,7 +3632,7 @@ Tooltips:
     IP Block Recovery Script Path: Pot do skriptne datoteke, ki se zažene ob zaznani blokadi naslova IP. OpenTubeX počaka, da se izvajanje konča, nato znova naloži videoposnetek. Če je omogočen nadomestni način, se skript zažene le, kadar tudi ta ne uspe.
   Player Settings:
     Expanded Ambient Mode: "Razširi sij čez celotno okno in ga pusti, da sije skozi navigacijo in kartice okoli predvajalnika."
-    Navigation Keys Follow Focus: "Navigacijske tipke, kot so puščice, upravljajo predvajalnik, dokler ne kliknete zunaj njega, na primer v komentarjih. Nato pomikajo stran, dokler znova ne kliknete predvajalnika."
+    Navigation Keys Follow Focus: Puščice in druge navigacijske tipke upravljajo predvajalnik ali pomikajo stran, potem ko kliknete zunaj njega.
     Video Volume Interval: "Za koliko se glasnost poveča ali zmanjša ob vsakem pritisku na puščično tipko gor ali dol ali ob drsenju za njeno spremembo."
     Rewind on Resume: "Ob nadaljevanju zaustavljenega videoposnetka skoči toliko sekund nazaj, da znova vidite zadnje trenutke. Nastavite na 0, da to izklopite."
     Minimum Pause Before Rewinding: "Previje nazaj samo, če je bil videoposnetek zaustavljen vsaj tako dolgo. Nastavite na 0, da previje po vsakem premoru."
@@ -3648,11 +3665,11 @@ Tooltips:
       Pretoki, omejeni na eno zahtevo naenkrat, to nastavitev prezrejo.
     Upcoming Videos to Preload: "Pridobi in predpomni naslove tokov yt-dlp za največ toliko videov, ki se lahko predvajajo naslednji. Čakalna vrsta za ogled ima prednost pred seznami predvajanja in priporočili."
     Upcoming RSS Episodes to Preload: "Pridobi in predpomni naslove tokov yt-dlp za največ toliko epizod RSS, ki se lahko predvajajo naslednje iz čakalne vrste za ogled ali seznama predvajanja, da se začnejo hitreje. Ponudniki gostovanja podkastov lahko vsako prednaloženo epizodo štejejo kot prenos."
-    Concurrent Preloads: "Največje število procesov yt-dlp, ki se uporabljajo za sočasno prednalaganje videov in epizod RSS. Višje vrednosti porabijo več procesorske moči, pomnilnika in omrežne pasovne širine."
+    Concurrent Preloads: Višje vrednosti porabijo več procesorske moči, pomnilnika in omrežne pasovne širine.
     Ignore System Rotation Lock for Fullscreen: Fizično obrnite napravo za vstop in izstop iz celotnega zaslona, tudi ko je samodejno vrtenje v Androidu izklopljeno.
     Keep Status Bar Hidden in Fullscreen: "Pokaži vrstico stanja samo, ko podrsate z roba zaslona, in jo čez trenutek znova skrij. Dotik predvajalnika je ne prikaže več."
     Ask Before Preloading Large Playlists: "Pred prednalaganjem vseh videoposnetkov s seznama predvajanja z več kot {count} videoposnetki zahteva potrditev."
-    Pause Preloading on Metered Networks: "Ustavi prednalaganje prihajajočih videov in epizod RSS, medtem ko uporabljate mobilne podatke ali drugo omrežje z omejitvijo prenosa, in nadaljuje, ko omrežje nima več omejitve prenosa."
+    Pause Preloading on Metered Networks: Začasno ustavi prednalaganje prihajajočih videov in epizod RSS v mobilnih in drugih omrežjih z omejitvijo prenosa.
     Enable Timestamp Notes: 'V predvajalnik doda gumb, ki zaustavi videoposnetek in odpre opombo s povezavo do trenutnega trenutka, ter gumb Dodaj zaznamek, ki shrani trenutek brez zaustavitve, da lahko opombo dodate pozneje. Oba imata tudi bližnjice na tipkovnici. Stran Opombe zbira vaše opombe po videoposnetkih, kjer jih lahko urejate, kopirate kot Markdown, shranite v datoteko ali na računalniku dodate v Obsidian.'
     Double-Tap the Sides to Skip: "Dvakrat se dotaknite desne strani videoposnetka za previjanje naprej ali leve strani za previjanje nazaj, za interval hitrega previjanja naprej/nazaj. Vsak nadaljnji dotik na isti strani previje znova."
     Double-Tap With Two Fingers to Skip Chapters: "Z dvema prstoma se dvakrat dotaknite desne strani videoposnetka, da skočite na naslednje poglavje, ali leve strani, da se vrnete na začetek trenutnega poglavja. V prvih 3 sekundah poglavja vas leva stran namesto tega premakne na prejšnje poglavje, zato se s ponavljanjem pomikate nazaj po poglavjih."
@@ -3671,10 +3688,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Dodatni argumenti ukazne vrstice, posredovani yt-dlp pri vsakem prenosu, na primer --cookies-from-browser firefox.
     Concurrent Downloads: Največje število opravil yt-dlp, ki se lahko izvajajo hkrati.
     Bandwidth Limit: Omeji skupno hitrost prenosa čakalne vrste tako, da omejitev razdeli med sočasna opravila. Za neomejeno hitrost vnesite 0.
-    Remove Listened Episodes: Izbriše prenos epizode RSS ali podkasta, ko jo zgodovina gledanj šteje za ogledano, ker ste jo poslušali dovolj daleč ali ste jo označili kot ogledano. Zgodovino gledanj in to, koliko morate poslušati, nastavite v nastavitvah zasebnosti. Če se še predvaja, se izbriše, ko zapustite njeno stran. Drugi prenosi se ohranijo.
-    Remove Listened Episodes To Trash: Premakne prenos epizode RSS ali podkasta v koš, ko jo zgodovina gledanj šteje za ogledano, ker ste jo poslušali dovolj daleč ali ste jo označili kot ogledano. Zgodovino gledanj in to, koliko morate poslušati, nastavite v nastavitvah zasebnosti. Če se še predvaja, se premakne, ko zapustite njeno stran. Drugi prenosi se ohranijo.
-    Remove Watched Videos: Izbriše prenesen videoposnetek ali zvočni posnetek, vključno z vsebino z drugih spletnih mest, ko ga zgodovina gledanj šteje za ogledanega, ker ste ga gledali dovolj daleč ali ste ga označili kot ogledanega. Zgodovino gledanj in to, koliko morate gledati, nastavite v nastavitvah zasebnosti. Če se še predvaja, se izbriše, ko zapustite njegovo stran. Prenosi seznamov predvajanja, deli videoposnetkov in epizode RSS se ohranijo.
-    Remove Watched Videos To Trash: Premakne prenesen videoposnetek ali zvočni posnetek, vključno z vsebino z drugih spletnih mest, v koš, ko ga zgodovina gledanj šteje za ogledanega, ker ste ga gledali dovolj daleč ali ste ga označili kot ogledanega. Zgodovino gledanj in to, koliko morate gledati, nastavite v nastavitvah zasebnosti. Če se še predvaja, se premakne, ko zapustite njegovo stran. Prenosi seznamov predvajanja, deli videoposnetkov in epizode RSS se ohranijo.
+    Remove Listened Episodes: Epizoda se šteje za ogledano, ko ste jo poslušali dovolj daleč ali jo označite kot ogledano. Zgodovino gledanj in to, koliko morate poslušati, nastavite v nastavitvah zasebnosti. Če se še predvaja, se odstrani, ko zapustite njeno stran. Drugi prenosi se ohranijo.
+    Remove Watched Videos: Prenos se šteje za ogledanega, ko ste ga gledali dovolj daleč ali ga označite kot ogledanega. Zgodovino gledanj in to, koliko morate gledati, nastavite v nastavitvah zasebnosti. Če se še predvaja, se odstrani, ko zapustite njegovo stran. Vključeni so tudi prenosi z drugih spletnih mest. Prenosi seznamov predvajanja, deli videoposnetkov in epizode RSS se ohranijo.
   External Software Settings:
     yt-dlp Source: OpenTubeX lahko uporabi yt-dlp, nameščen v sistemu, ali prenese in upravlja svojo kopijo yt-dlp, shranjeno v mapi z uporabniškimi podatki.
     yt-dlp Channel: Izberite kanal izdaj yt-dlp, ki ga OpenTubeX prenaša in upravlja. Za večino uporabnikov je priporočljiv stabilni kanal.
@@ -3730,17 +3745,17 @@ Tooltips:
     Platforms Auto Refresh Interval: Kako pogosto OpenTubeX samodejno osveži kanale, ki jih spremljate na drugih platformah, ko je aplikacija odprta.
     Enable Twitch Page: "Navigaciji in paleti ukazov doda stran Twitch za brskanje po kategorijah in kanalih v živo ter iskanje po Twitchu."
     PeerTube Search Server: Primerek PeerTube ali iskalni indeks, ki namesto vas išče po PeerTubu, na primer primerek, ki ga uporabljate. Pustite prazno, če želite iskati s SepiaSearch, iskalnim indeksom po številnih primerkih.
-    Notify When Live: "Obvesti vas, ko spremljani kanal Twitch ali Kick začne oddajati. Preverja vsakih nekaj minut, ko je aplikacija odprta, ob zaprti aplikaciji pa, če je vklopljeno osveževanje v ozadju."
+    Notify When Live: Preverja vsakih nekaj minut, ko je aplikacija odprta, ob zaprti aplikaciji pa, če je vklopljeno osveževanje v ozadju.
     Track Removed Videos: Ko videoposnetek izgine iz najnovejših objav naročenega kanala, ga OpenTubeX dvakrat preveri in ga prikaže med odstranjenimi videoposnetki, če je bil izbrisan, nastavljen kot zaseben ali nenaveden ali pa ni več na voljo. Zazna lahko le videoposnetke, ki so bili prej prikazani v virih, starejše pa občasno preveri. Za kanal ga lahko izklopite v njegovih nastavitvah naročnine. Zahteva zgodovino metapodatkov, ki se vklopi skupaj s to možnostjo. Ta hrani njihove naslove in sličice, njeno brisanje pa izbriše tudi odstranjene videoposnetke.
     Check Older Videos: Kako pogosto OpenTubeX preveri del videoposnetkov, ki niso več med najnovejšimi objavami spremljanih kanalov, in skupno število ogledov nekaterih kanalov. Ko se število ogledov kanala zmanjša, se njegovi videoposnetki preverijo prej, a le preverjanje vsakega videoposnetka odloči, ali je bil odstranjen.
-    Save Channel Data: "Shrani kanale YouTube, sezname predvajanja in vire, ki jih naloži OpenTubeX, da se strani kanalov odprejo brez povezave in lahko paleta ukazov išče po videoposnetkih naročenih kanalov."
-    Index Subscribed Channels: "Shrani videoposnetke, sezname predvajanja in objave vseh naročenih kanalov, en kanal naenkrat, nato pa največ enkrat na dan preveri, ali ima posamezen kanal nove elemente."
+    Save Channel Data: Shrani kanale YouTube, sezname predvajanja in vire, ki jih naložite, za uporabo brez povezave in iskanje v paleti ukazov.
+    Index Subscribed Channels: Shrani videoposnetke, sezname predvajanja in objave vseh naročenih kanalov ter največ enkrat na dan poišče nove.
     Notify About Inactive Channels: "Obvesti vas, ko naročeni kanali in viri tako dolgo ne objavijo ničesar. Stran Kanali jih lahko razvrsti po zadnjem nalaganju."
   Theme Settings:
     TV Layout: Prikazuje velike vrste videoposnetkov, po katerih se premikate z daljinskim upravljalnikom, odpira strani iz stranske vrstice in predvaja videoposnetke na celotnem zaslonu. Android TV in Google TV začneta z vklopljeno možnostjo.
     TV Screen Margin: "Drži vmesnik stran od robov zaslona, ki jih mnogi televizorji odrežejo. Izklopite, če vaš televizor prikazuje celotno sliko."
     Toggle Playback With Tab Icon: Klik ikone zavihka s predvajanim ali začasno ustavljenim videoposnetkom ga začasno ustavi ali nadaljuje, ne da bi preklopili na ta zavihek.
-    Switch Tabs on Mouse Release: "Klik na zavihek preklopi nanj, ko sprostite miškin gumb, in ne, ko ga pritisnete, zato vlečenje zavihka za premikanje ne preklopi nanj."
+    Switch Tabs on Mouse Release: Omogoča, da zavihek povlečete na drugo mesto, ne da bi preklopili nanj.
     Switch Tabs With Mouse Wheel: "Vrtenje kolesca miške nad vrstico z zavihki preklopi na prejšnji ali naslednji zavihek. Držite {modifier}, če želite namesto tega drseti po zavihkih."
     Only Show Important Notifications: Skrije obvestila v aplikaciji, ki le potrdijo dejanje ali sporočijo stanje, vključno s tistimi, ki ponujajo Razveljavi. Napake, opozorila, opomniki, ki ste jih nastavili, in obvestila, ki zahtevajo odločitev, na primer pozivi k posodobitvi, se še vedno prikažejo. Napredek opravil v ozadju, na primer osveževanja naročnin, je namesto v obvestilu prikazan v splošni vrstici napredka. Sistemska obvestila niso prizadeta.
     Visible Search Suggestions: "Določa, koliko vnosov zgodovine iskanja in predlogov prikaže iskalna vrstica, preden se njen seznam začne pomikati. Seznam nikoli ne sega čez spodnji rob okna."
@@ -3761,7 +3776,7 @@ Tooltips:
   SponsorBlock Settings:
     UseDeArrowTitles: Naslove videoposnetkov zamenja z naslovi, ki so jih uporabniki poslali v DeArrow.
     UseDeArrowThumbnails: Sličice videoposnetkov zamenja s sličicami iz DeArrow.
-    Always Show DeArrow Badge: Ohrani gumb DeArrow viden pri videoposnetkih, katerih naslov ali sličico je zamenjal DeArrow, namesto samo ob premiku miške nanje. Na zaslonih na dotik je vedno viden.
+    Always Show DeArrow Badge: Na zaslonih na dotik je vedno viden.
   Twitch Account Settings:
     Sync Follows: "Sinhronizira kanale, ki jih spremljate tukaj in v storitvi Twitch, v obe smeri. Prva sinhronizacija sem samo doda kanale, ki jih spremljate v storitvi Twitch."
     Earn Channel Points: "Vsako minuto sporoči Twitchu, kateri prenos v živo gledate (razen v zavihkih brez beleženja), da zbirate točke kanala, ohranite nize in prevzamete bonuse."

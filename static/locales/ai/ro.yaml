@@ -638,7 +638,8 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Navigare în stil Vim'
-      Description: 'Implicit, J și K derulează pagina, iar F afișează etichete care deschid un link când le tastați, ca în Vimium. Un player focalizat își păstrează propriile comenzi rapide.'
+      Description: Implicit, J și K derulează pagina, iar F afișează etichete care deschid un link când le tastați, ca în Vimium.
+      Tooltip: Un player focalizat își păstrează propriile comenzi rapide.
       Scroll Step: 'Pas de derulare în stil Vim'
       Scroll Step Description: 'Cât de mult derulează o apăsare a tastei J sau K (tastele implicite). Cu un pas mai mare, menținerea apăsată a tastei derulează și ea mai repede.'
     Open Profile List First:
@@ -669,6 +670,7 @@ Settings:
       Title Lines: "Rânduri pentru titlu"
       Unlimited: "Nelimitat"
     Switch to New Tabs: "Comută la filele noi"
+    Switch to New Tabs Description: „Deschide într-o filă nouă” și {modifier}+clic pe un link comută la fila nouă.
     Close Window With Last Tab: 'Închide fereastra la închiderea ultimei file'
     Preferred Video Codec: Codec video preferat
     Fallback Video Codec: Codec video de rezervă
@@ -762,26 +764,30 @@ Settings:
       Auto-translate Descriptions: Tradu automat descrierile
       Auto-translate Posts: Tradu automat postările
       Never Translate: Nu traduce niciodată textul în
+      Never Translate Tooltip: Textul netradus al videoclipurilor și dublajele automate folosesc și ele această listă.
       Choose Language: Alegeți o limbă
-      Description: Textul în limba aplicației este deja exclus. Adăugați orice alte limbi pe care le puteți citi. Textul netradus al videoclipurilor și dublajele automate folosesc și ele această listă.
+      Description: Textul în limba aplicației este deja exclus. Adăugați orice alte limbi pe care le puteți citi.
       Remove Language: Tradu din nou textul în {language}
       Enable Live Chat Translations: "Activează traducerea discuției în direct"
       Auto-translate Live Chat: "Tradu automat discuția în direct"
       Translation Service: "Serviciu de traducere"
       YouTube: "YouTube"
       On This Device: "Pe acest dispozitiv"
-      Device Description: "Traduce fără a trimite textul nicăieri, folosind modelele lingvistice Mozilla. Modelul fiecărei limbi se descarcă de pe {host} prima dată când traduceți din limba respectivă."
+      Device Description: Traduce fără a trimite textul nicăieri, folosind modelele lingvistice Mozilla.
+      Device Tooltip: Modelul fiecărei limbi se descarcă de pe {host} prima dată când traduceți din limba respectivă.
       Language Models: "Modele lingvistice descărcate"
       No Language Models: "Niciunul încă"
       Delete Language Model: "Șterge modelul lingvistic din {source} în {target}"
       Download Language: "Descarcă o limbă"
-      Download Language Description: "Descarcă modelele dintre o limbă și engleză, ca traducerea ei să nu mai necesite descărcări ulterior. Traducerile dintre alte două limbi trec prin engleză."
+      Download Language Description: Descarcă modelele dintre o limbă și engleză, ca traducerea ei să nu mai necesite descărcări ulterior.
+      Download Language Tooltip: Traducerile dintre alte două limbi trec prin engleză.
       Downloading Language: "Se descarcă: {language}"
       Keep Language Model Loaded: "Păstrează încărcat modelul lingvistic din {source} în {target}"
       Keep Loaded Description: "Modelele fixate se încarcă la pornirea aplicației și rămân în memorie, astfel încât traducerile lor încep imediat."
       Language Download Failed: "Nu s-au putut descărca modelele lingvistice pentru: {language}"
       Download Models: "Descarcă modelele lingvistice"
-      Download Models Description: "„Când traduc” descarcă doar pentru traducerile pe care le porniți, iar cele automate folosesc modelele descărcate. „Întreabă înainte” împiedică și actualizarea modelelor descărcate."
+      Download Models Description: Alege când pot fi descărcate și actualizate modelele lingvistice.
+      Download Models Tooltip: „Când traduc” descarcă doar pentru traducerile pe care le porniți, iar cele automate folosesc modelele descărcate. „Întreabă înainte” împiedică și actualizarea modelelor descărcate.
       Download Model Modes:
         Always: "Automat"
         Manual: "Când traduc"
@@ -856,7 +862,8 @@ Settings:
       Tooltip: Redă imaginile animate din comentarii și răspunsuri fără a trece cu cursorul peste ele. Mișcarea redusă le păstrează nemișcate.
     Exact Publish Dates:
       Label: Afișează datele exacte ale publicării
-      Description: Afișează date în locul unor intervale precum „acum 2 săptămâni”. Listele pentru care YouTube nu oferă o dată exactă, cum ar fi rezultatele căutării, păstrează timpul relativ. În fluxurile de abonamente, cele mai noi videoclipuri primesc datele la următoarea reîmprospătare.
+      Description: Afișează date în locul unor intervale precum „acum 2 săptămâni”.
+      Tooltip: Listele pentru care YouTube nu oferă o dată exactă, cum ar fi rezultatele căutării, păstrează timpul relativ. În fluxurile de abonamente, cele mai noi videoclipuri primesc datele la următoarea reîmprospătare.
     Days in Durations:
       Label: Afișează zilele la duratele lungi
       Description: Afișează timpii de 24 de ore sau mai mult ca „1:10:04:50”, cu zilele la început, în loc de „34:04:50”.
@@ -1119,7 +1126,7 @@ Settings:
       Description: Alege cât din videoclip încarcă playerul în avans și cât păstrează încărcat.
       Buffer Ahead Hint: O memorie tampon în avans mai mare menține redarea în timpul întreruperilor mai lungi ale conexiunii, dar descarcă video pe care s-ar putea să nu-l urmărești.
       Rewind Buffer Hint: O memorie tampon pentru derulare înapoi mai mare îți permite să sari înapoi fără a descărca din nou, dar folosește mai multă memorie.
-      Buffer Before Playing Hint: Dacă aștepți să se încarce mai mult video înainte de redare, eviți întreruperile repetate pe conexiuni instabile, dar videoclipurile pornesc mai lent și reiau redarea mai lent după un salt.
+      Buffer Before Playing Hint: Încărcarea prealabilă a mai mult video evită întreruperile repetate, dar videoclipurile pornesc mai târziu, și după un salt.
       Preset: Presetare memorie tampon
       Presets:
         Data Saver: Economisire date
@@ -1134,11 +1141,13 @@ Settings:
       Buffer Before Playing Tooltip: 'Cât din videoclip trebuie să se încarce înainte ca redarea să înceapă sau să continue după o întrerupere. Implicit: {value}'
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: "Limită de calitate în rețelele contorizate"
+      Description: Pe datele mobile și în alte rețele contorizate, videoclipurile pornesc la această calitate sau la una mai mică.
       No Limit: "Fără limită"
-      Tooltip: "Pe datele mobile și în alte rețele contorizate, videoclipurile pornesc la această calitate sau la una mai mică. Puteți alege în continuare o calitate mai mare în player."
+      Tooltip: Puteți alege în continuare o calitate mai mare în player.
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Limită de calitate în roaming"
-      Tooltip: "În roaming, videoclipurile pornesc la această calitate sau la una mai mică. Dacă rețeaua este și contorizată, iar limita pentru rețelele contorizate este mai mică, se aplică aceea. Puteți alege în continuare o calitate mai mare în player."
+      Description: În roaming, videoclipurile pornesc la această calitate sau la una mai mică.
+      Tooltip: Dacă rețeaua este și contorizată, iar limita pentru rețelele contorizate este mai mică, se aplică aceea. Puteți alege în continuare o calitate mai mare în player.
     Enable DLNA Casting: "Activează transmiterea DLNA"
     Skip Unavailable Playlist Videos: "Omite videoclipurile indisponibile din listele de redare"
     Show Up Next Prompt: "Afișează În continuare înainte de finalul videoclipurilor"
@@ -1259,6 +1268,7 @@ Settings:
     Upcoming Videos to Preload: "Numărul de videoclipuri de preîncărcat"
     Upcoming RSS Episodes to Preload: "Numărul de episoade RSS de preîncărcat"
     Concurrent Preloads: "Preîncărcări simultane"
+    Concurrent Preloads Description: Numărul maxim de procese yt-dlp utilizate pentru a preîncărca videoclipuri și episoade RSS simultan.
     Ignore System Rotation Lock for Fullscreen: Ignoră blocarea rotirii sistemului pentru ecran complet
     Keep Status Bar Hidden in Fullscreen: "Păstrează bara de stare ascunsă pe ecran complet"
     Swipe Left or Right to Seek in Fullscreen: Glisați la stânga sau la dreapta pentru a derula pe tot ecranul
@@ -1403,7 +1413,11 @@ Settings:
       On Unmetered Networks: În rețele necontorizate
       While Charging: În timpul încărcării
     Remove Listened Episodes: Elimină descărcările episoadelor după ascultare
+    Remove Listened Episodes Description: Șterge descărcările de episoade RSS și podcast de îndată ce sunt considerate vizionate.
+    Remove Listened Episodes To Trash Description: Mută în coșul de gunoi descărcările de episoade RSS și podcast de îndată ce sunt considerate vizionate.
     Remove Watched Videos: Elimină descărcările după vizionare
+    Remove Watched Videos Description: Șterge descărcările video și audio de îndată ce sunt considerate vizionate.
+    Remove Watched Videos To Trash Description: Mută în coșul de gunoi descărcările video și audio de îndată ce sunt considerate vizionate.
   Thumbnail Saving:
     Thumbnail Saving: Miniaturi
     Enable: Activează salvarea miniaturilor
@@ -1604,7 +1618,7 @@ Settings:
     Cleanup Complete: Curățarea spațiului de stocare s-a încheiat
     Cleanup Failed: Curățarea spațiului de stocare a eșuat
     Channel Index: Canale salvate
-    Channel Index Description: Detalii, videoclipuri, liste de redare și postări ale canalelor ({channels}), salvate din paginile canalelor, din listele de redare și din reîmprospătările abonamentelor, pentru utilizare offline și căutări.
+    Channel Index Description: Detalii, videoclipuri, liste de redare și postări ale canalelor ({channels}), salvate pentru utilizare offline și căutări.
     Clear Channel Index: Ștergeți canalele salvate
     Clear Channel Index Confirmation: Ștergeți canalele salvate?
     Channel Index Effect: Paginile canalelor nu se vor mai putea deschide offline, iar paleta de comenzi nu va găsi videoclipurile abonamentelor până când nu vor fi salvate din nou. Abonamentele dvs. nu vor fi modificate.
@@ -1622,13 +1636,14 @@ Settings:
     Reset Recommendations Confirmation: Resetați recomandările?
     Reset Recommendations Effect: Recomandările uită ce au învățat din aceste videoclipuri și din feedbackul dumneavoastră. Istoricul vizionărilor va rămâne.
     Settings Data: Setări și date de cont
-    Settings Data Description: Preferințele aplicației, temele personalizate, starea serverului de sincronizare și aprecierile, neaprecierile și voturile din sondaje date aici. Deschideți directorul profilului pentru a le inspecta sau a le face o copie de rezervă.
+    Settings Data Description: Preferințele aplicației, temele personalizate, starea serverului de sincronizare și aprecierile, neaprecierile și voturile din sondaje date aici.
     Tab Sessions: Sesiuni de file
     Tab Sessions Description: Filele deschise pe care OpenTubeX le restaurează la următoarea pornire și filele închise recent pe care le puteți redeschide.
     Live Reminders: Mementouri pentru transmisiuni în direct
     Live Reminders Description: Transmisiunile în direct și premierele programate pentru care ați cerut notificări.
     Factory Reset: "Revenire la setările din fabrică"
-    Factory Reset Description: "Șterge toate setările, profilurile, abonamentele, playlisturile, istoricele, conectările, cache-urile și descărcările neterminate de pe acest dispozitiv, astfel încât OpenTubeX să pornească la fel ca prima dată."
+    Factory Reset Description: Șterge toate datele aplicației de pe acest dispozitiv, inclusiv setările, abonamentele, playlisturile și conectările.
+    Factory Reset Effect: Șterge toate setările, profilurile, abonamentele, playlisturile, istoricele, conectările, cache-urile și descărcările neterminate de pe acest dispozitiv, astfel încât OpenTubeX să pornească la fel ca prima dată.
     Factory Reset Confirmation: "Resetezi OpenTubeX și ștergi toate datele sale de pe acest dispozitiv?"
     Factory Reset Warning: "Acțiunea nu poate fi anulată, așa că exportă mai întâi o copie de rezervă dacă vrei să îți păstrezi datele. Descărcările finalizate, alte fișiere pe care le-ai salvat și datele de pe un server de sincronizare rămân."
     Factory Reset Closing Hint: "OpenTubeX se închide apoi. Deschide-l din nou pentru a începe de la zero."
@@ -1676,6 +1691,7 @@ Settings:
     Hide Full Screen Video Title: Ascunde titlul videoclipului în fereastră completă / pe ecran complet
     Blocked Items:
       Blocked Items: Elemente blocate
+      Description: Alege ce se întâmplă cu videoclipurile, playlisturile și canalele care se potrivesc cu listele de mai jos.
       Hide: Ascunde
       Blur: Estompează
       Show: Afișează
@@ -2088,6 +2104,7 @@ Settings:
     Custom Color: Culoare personalizată
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Afișează întotdeauna insigna DeArrow
+    Always Show DeArrow Badge Description: Păstrează butonul DeArrow vizibil pe videoclipurile modificate de DeArrow, nu doar la trecerea cursorului.
     Segment Categories: Categorii de segmente
     Segment Categories Description: "Alegeți pentru fiecare tip de segment dacă să fie sărit automat, dacă să fiți întrebat mai întâi sau doar să fie marcat în bara de derulare, precum și culoarea lui."
     Color Palette: "Paletă de culori"
@@ -3055,12 +3072,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Comentariile pe care le postezi aici sunt urmărite automat pentru răspunsuri, cât timp notificările despre răspunsuri sunt activate în setările notificărilor."
-    Sync Subscriptions: "Sincronizează în ambele sensuri „Toate canalele” și abonamentele dvs. YouTube. Dezabonarea pe YouTube elimină canalul din toate profilurile."
+    Sync Subscriptions: Sincronizează „Toate canalele” în ambele sensuri. Dezabonarea pe YouTube elimină canalul din toate profilurile.
     Sync Playlists: "Listele dvs. de redare de pe YouTube, „Vizionează mai târziu” și „Videoclipuri apreciate” apar în „Listele tale de redare”, iar modificările pe care le faceți aici în ele se fac și pe YouTube. Acestea nu sunt sincronizate cu celelalte dispozitive ale dvs. și nu sunt incluse când exportați toate listele de redare sau faceți o copie de rezervă a datelor. Când dezactivați această opțiune sau vă deconectați, le puteți păstra pe acest dispozitiv ca liste de redare obișnuite. În orice caz, ele rămân pe YouTube."
     Add to YouTube Watch History: "Adaugă videoclipurile pe care le redați în istoricul vizionărilor YouTube, astfel încât recomandările să învețe din ele, cu excepția cazului în care istoricul este întrerupt pe YouTube."
     YouTube Watch History: "Dacă YouTube salvează videoclipurile pe care le vizionați cu acest canal, pe toate dispozitivele. Dezactivarea acestei opțiuni întrerupe istoricul vizionărilor pe YouTube."
     Show Ratings From YouTube: "Aprecierile și neaprecierile pe care le dai aici apar mereu. Această opțiune le afișează și pe cele date în altă parte, pe videoclipuri, comentarii și cele mai noi postări ale unui canal. Pentru a le găsi, videoclipurile, comentariile și postările pe care le deschizi sunt căutate pe YouTube cu contul tău, așa că YouTube află ce deschizi, chiar și atunci când nu este adăugat în istoricul de vizionare. Voturile din sondaje și aprecierile postărilor mai vechi nu pot fi căutate."
-    Play With Account: "Reîncearcă imediat cu contul dvs. videoclipurile pe care YouTube le blochează fără conectare, cum ar fi cele cu restricție de vârstă. YouTube vede apoi că le redați."
+    Play With Account: Pentru videoclipuri care necesită conectare, cum ar fi cele cu restricție de vârstă. YouTube vede apoi că le redați.
   General Settings:
     Translate Automatically: "Fiecare traducere este o cerere către YouTube. Traducerea automată trimite mult mai multe cereri, ceea ce face mai probabil ca YouTube să limiteze temporar cererile de la conexiunea ta."
     Invidious Instance Credentials: 'Necesar doar dacă instanța cere un nume de utilizator și o parolă. Sunt salvate doar pe acest dispozitiv și trimise doar acestei instanțe.'
@@ -3069,7 +3086,7 @@ Tooltips:
       Modul automat redă majoritatea videoclipurilor prin clientul visionOS al YouTube, care pornește mai repede și acceptă calitatea automată. Transmisiunile live și videoclipurile pe care nu le poate reda folosesc SABR.
       Doar SABR folosește întotdeauna clientul web al YouTube, care pornește mai încet și nu are calitate automată.
     Title Lines: "Scurtează titlurile videoclipurilor și playlisturilor din liste și grile la numărul de rânduri ales, cu puncte de suspensie, pentru carduri mai uniforme. Treci cu cursorul mouse-ului peste un titlu sau ține apăsat videoclipul ori playlistul pe un ecran tactil pentru a vedea titlul complet."
-    Switch to New Tabs: "„Deschide într-o filă nouă” și {modifier}+clic pe un link comută la fila nouă în loc să o deschidă în fundal. Un clic cu butonul din mijloc pe un link îl deschide în continuare în fundal."
+    Switch to New Tabs: Un clic cu butonul din mijloc pe un link îl deschide în continuare în fundal.
     Close Window With Last Tab: 'Când este dezactivat, închiderea ultimei file deschide în schimb o filă nouă, astfel încât fereastra rămâne deschisă până când o închideți.'
     Preferred Video Codec: |
       Modul automat preferă codecurile pe care dispozitivul le poate decoda hardware.
@@ -3114,7 +3131,7 @@ Tooltips:
     IP Block Recovery Script Path: Calea fișierului script care se rulează când este detectată blocarea IP-ului. OpenTubeX așteaptă finalizarea acestuia, apoi reîncarcă videoclipul. Dacă este activată sursa de rezervă, scriptul rulează numai când și aceasta eșuează.
   Player Settings:
     Expanded Ambient Mode: "Extinde strălucirea pe toată fereastra și o lasă să se vadă prin navigare și prin cardurile din jurul playerului."
-    Navigation Keys Follow Focus: "Tastele de navigare, cum ar fi săgețile, controlează playerul până când faceți clic în afara lui, de exemplu în comentarii. Apoi derulează pagina până când faceți din nou clic pe player."
+    Navigation Keys Follow Focus: Săgețile și alte taste de navigare controlează playerul sau derulează pagina după un clic în afara lui.
     Video Volume Interval: "Cât crește sau scade volumul de fiecare dată când apeși tasta săgeată sus sau jos ori derulezi pentru a-l schimba."
     Rewind on Resume: "Sare înapoi cu atâtea secunde când reiei un videoclip pus pe pauză, ca să poți revedea ultimele momente. Setează la 0 pentru a dezactiva."
     Minimum Pause Before Rewinding: "Derulează înapoi doar dacă videoclipul a fost pe pauză cel puțin atât timp. Setează la 0 pentru a derula după fiecare pauză."
@@ -3144,11 +3161,11 @@ Tooltips:
       Fluxurile limitate la o singură solicitare simultană ignoră această setare.
     Upcoming Videos to Preload: "Obține și memorează în cache adresele fluxurilor yt-dlp pentru cel mult atâtea videoclipuri care pot fi redate în continuare. Coada de vizionare are prioritate față de playlisturi și recomandări."
     Upcoming RSS Episodes to Preload: "Obține și memorează în cache adresele fluxurilor yt-dlp pentru cel mult atâtea episoade RSS care pot fi redate în continuare din coada de vizionare sau dintr-un playlist, pentru a porni mai repede. Serviciile de găzduire a podcasturilor pot număra fiecare episod preîncărcat ca descărcare."
-    Concurrent Preloads: "Numărul maxim de procese yt-dlp utilizate pentru a preîncărca videoclipuri și episoade RSS simultan. Valorile mai mari folosesc mai mult procesor, memorie și lățime de bandă a rețelei."
+    Concurrent Preloads: Valorile mai mari folosesc mai mult procesor, memorie și lățime de bandă a rețelei.
     Ignore System Rotation Lock for Fullscreen: Rotește fizic dispozitivul pentru a intra și ieși din ecranul complet, chiar dacă rotirea automată din Android este dezactivată.
     Keep Status Bar Hidden in Fullscreen: "Afișează bara de stare doar când glisezi de la marginea ecranului și ascunde-o din nou după un moment. Atingerea playerului nu o mai afișează."
     Ask Before Preloading Large Playlists: "Cere confirmarea înainte de preîncărcarea tuturor videoclipurilor dintr-o listă de redare cu peste {count} videoclipuri."
-    Pause Preloading on Metered Networks: "Oprește preîncărcarea videoclipurilor și episoadelor RSS următoare cât timp folosiți date mobile sau o altă rețea contorizată și o reia când rețeaua nu mai este contorizată."
+    Pause Preloading on Metered Networks: Întrerupe preîncărcarea videoclipurilor și episoadelor RSS următoare pe date mobile și alte rețele contorizate.
     Enable Timestamp Notes: 'Adaugă în player un buton care pune videoclipul pe pauză și deschide o notă cu link către momentul curent, și un buton Adaugă marcaj care salvează momentul fără pauză, ca să puteți adăuga o notă mai târziu. Ambele au și comenzi rapide de la tastatură. Pagina Note adună notele după videoclip, unde le puteți edita, copia ca Markdown, salva într-un fișier sau, pe desktop, adăuga în Obsidian.'
     Double-Tap the Sides to Skip: "Atingeți de două ori partea dreaptă a videoclipului pentru a derula înainte sau partea stângă pentru a derula înapoi, cu intervalul de derulare înainte / înapoi. Fiecare atingere în plus pe aceeași parte derulează din nou."
     Double-Tap With Two Fingers to Skip Chapters: "Atingeți de două ori cu două degete partea dreaptă a videoclipului pentru a trece la capitolul următor sau partea stângă pentru a reveni la începutul capitolului curent. În primele 3 secunde ale unui capitol, partea stângă duce în schimb la capitolul anterior, astfel încât, repetând gestul, vă deplasați înapoi prin capitole."
@@ -3160,10 +3177,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Argumente suplimentare de linie de comandă transmise către yt-dlp pentru fiecare descărcare, de exemplu --cookies-from-browser firefox.
     Concurrent Downloads: Numărul maxim de activități yt-dlp care pot rula simultan.
     Bandwidth Limit: Limitează rata de transfer combinată a cozii împărțind această limită între activitățile simultane. Introduceți 0 pentru eliminarea limitei.
-    Remove Listened Episodes: Șterge descărcarea unui episod RSS sau podcast după ce istoricul vizionărilor îl consideră vizionat, fie pentru că l-ai ascultat suficient, fie pentru că l-ai marcat ca vizionat. Istoricul vizionărilor și cât trebuie să asculți se setează în setările de confidențialitate. Dacă încă rulează, este șters când îi părăsești pagina. Celelalte descărcări sunt păstrate.
-    Remove Listened Episodes To Trash: Mută în coșul de gunoi descărcarea unui episod RSS sau podcast după ce istoricul vizionărilor îl consideră vizionat, fie pentru că l-ai ascultat suficient, fie pentru că l-ai marcat ca vizionat. Istoricul vizionărilor și cât trebuie să asculți se setează în setările de confidențialitate. Dacă încă rulează, este mutat când îi părăsești pagina. Celelalte descărcări sunt păstrate.
-    Remove Watched Videos: Șterge o descărcare video sau audio, inclusiv conținut media de pe alte site-uri, după ce istoricul vizionărilor o consideră vizionată, fie pentru că ai vizionat-o suficient, fie pentru că ai marcat-o ca vizionată. Istoricul vizionărilor și cât trebuie să vizionezi se setează în setările de confidențialitate. Dacă încă rulează, este ștearsă când îi părăsești pagina. Descărcările de playlisturi, părțile de videoclipuri și episoadele RSS sunt păstrate.
-    Remove Watched Videos To Trash: Mută în coșul de gunoi o descărcare video sau audio, inclusiv conținut media de pe alte site-uri, după ce istoricul vizionărilor o consideră vizionată, fie pentru că ai vizionat-o suficient, fie pentru că ai marcat-o ca vizionată. Istoricul vizionărilor și cât trebuie să vizionezi se setează în setările de confidențialitate. Dacă încă rulează, este mutată când îi părăsești pagina. Descărcările de playlisturi, părțile de videoclipuri și episoadele RSS sunt păstrate.
+    Remove Listened Episodes: Un episod este considerat vizionat când l-ai ascultat suficient sau îl marchezi ca vizionat. Istoricul vizionărilor și cât trebuie să asculți se setează în setările de confidențialitate. Dacă încă rulează, este eliminat când îi părăsești pagina. Celelalte descărcări sunt păstrate.
+    Remove Watched Videos: O descărcare este considerată vizionată când ai vizionat-o suficient sau o marchezi ca vizionată. Istoricul vizionărilor și cât trebuie să vizionezi se setează în setările de confidențialitate. Dacă încă rulează, este eliminată când îi părăsești pagina. Sunt incluse și descărcările de pe alte site-uri. Descărcările de playlisturi, părțile de videoclipuri și episoadele RSS sunt păstrate.
   External Software Settings:
     yt-dlp Source: OpenTubeX poate folosi yt-dlp instalat în sistem sau poate descărca și gestiona propria copie yt-dlp, stocată în directorul cu datele utilizatorului.
     yt-dlp Channel: Selectați canalul de lansare yt-dlp pe care OpenTubeX îl descarcă și îl gestionează. Canalul stabil este recomandat pentru majoritatea utilizatorilor.
@@ -3215,17 +3230,17 @@ Tooltips:
     Platforms Auto Refresh Interval: Cât de des reîmprospătează OpenTubeX automat canalele pe care le urmărești pe alte platforme cât timp aplicația este deschisă.
     Enable Twitch Page: "Adaugă o pagină Twitch în navigare și în paleta de comenzi pentru a răsfoi categorii și canale live și a căuta pe Twitch."
     PeerTube Search Server: Instanța PeerTube sau indexul de căutare care caută pe PeerTube în locul dvs., cum ar fi instanța pe care o folosiți. Lăsați gol pentru a căuta cu SepiaSearch, indexul de căutare din mai multe instanțe.
-    Notify When Live: "Vă anunță când un canal Twitch sau Kick urmărit intră live. Verifică la fiecare câteva minute cât timp aplicația este deschisă, și cu aplicația închisă dacă reîmprospătările în fundal sunt activate."
+    Notify When Live: Verifică la fiecare câteva minute cât timp aplicația este deschisă, și cu aplicația închisă dacă reîmprospătările în fundal sunt activate.
     Track Removed Videos: Când un videoclip dispare din cele mai recente încărcări ale unui canal la care ești abonat, OpenTubeX îl verifică de două ori și îl afișează la Videoclipuri eliminate dacă a fost șters, făcut privat sau nelistat ori nu mai este disponibil. Poate observa doar videoclipurile pe care fluxurile le-au afișat anterior, iar pe cele mai vechi le verifică din când în când. Îl poți dezactiva pentru un canal din setările de abonament ale acestuia. Necesită istoricul metadatelor, care se activează odată cu această opțiune. Acesta păstrează titlurile și miniaturile lor, iar golirea lui elimină și videoclipurile eliminate.
     Check Older Videos: Cât de des verifică OpenTubeX o parte dintre videoclipurile care nu mai sunt printre cele mai recente încărcări ale canalelor urmărite, precum și numărul total de vizualizări al unor canale. Când numărul de vizualizări al unui canal scade, videoclipurile lui sunt verificate mai devreme, dar doar verificarea fiecărui videoclip decide dacă a fost eliminat.
-    Save Channel Data: "Salvează canalele YouTube, listele de redare și fluxurile pe care le încarcă OpenTubeX, astfel încât paginile canalelor să se deschidă offline, iar paleta de comenzi să poată căuta în videoclipurile canalelor la care sunteți abonat."
-    Index Subscribed Channels: "Salvează videoclipurile, listele de redare și postările fiecărui canal la care sunteți abonat, câte un canal pe rând, apoi verifică fiecare canal pentru elemente noi cel mult o dată pe zi."
+    Save Channel Data: Salvează canalele YouTube, listele de redare și fluxurile pe care le încărcați, pentru utilizare offline și căutări în paleta de comenzi.
+    Index Subscribed Channels: Salvează videoclipurile, listele de redare și postările fiecărui canal la care sunteți abonat și caută altele noi cel mult o dată pe zi.
     Notify About Inactive Channels: "Vă notifică atunci când canalele la care sunteți abonat și fluxurile nu publică nimic atât de mult timp. Pagina Canale le poate sorta după ultima încărcare."
   Theme Settings:
     TV Layout: Afișează rânduri mari de videoclipuri prin care te deplasezi cu telecomanda, deschide pagini dintr-o bară laterală și redă videoclipurile pe tot ecranul. Android TV și Google TV pornesc cu această opțiune activată.
     TV Screen Margin: "Ține interfața departe de marginile ecranului, pe care multe televizoare le taie. Dezactivează dacă televizorul tău arată toată imaginea."
     Toggle Playback With Tab Icon: Un clic pe pictograma unei file cu un videoclip redat sau pus pe pauză îl pune pe pauză sau îl reia fără a comuta la acea filă.
-    Switch Tabs on Mouse Release: "Un clic pe o filă comută la ea când eliberezi butonul mouse-ului, nu când îl apeși, astfel încât tragerea unei file pentru a o muta nu comută la ea."
+    Switch Tabs on Mouse Release: Permite tragerea unei file pentru a o muta fără a comuta la ea.
     Switch Tabs With Mouse Wheel: "Rotirea rotiței mouse-ului deasupra barei de file comută la fila anterioară sau următoare. Ține apăsat {modifier} pentru a derula filele în schimb."
     Only Show Important Notifications: Ascunde notificările din aplicație care doar confirmă o acțiune sau raportează o stare, inclusiv cele care oferă Anulare. Erorile, avertismentele, mementourile pe care le-ați configurat și notificările care cer o decizie, precum solicitările de actualizare, apar în continuare. Progresul operațiunilor din fundal, precum reîmprospătarea abonamentelor, este afișat în bara de progres globală în loc de o notificare. Notificările sistemului nu sunt afectate.
     Visible Search Suggestions: "Stabilește câte intrări din istoricul căutărilor și sugestii afișează bara de căutare înainte ca lista ei să fie derulată. Lista nu depășește niciodată marginea de jos a ferestrei."
@@ -3241,7 +3256,7 @@ Tooltips:
     Modal Backdrop: "Stabilește cum arată aplicația în spatele dialogurilor și meniurilor. Estomparea poate fi lentă pe dispozitivele mai puțin performante."
     Click Scrollbar Track to Scroll: "Un clic pe o bară de derulare în afara cursorului ei derulează aproximativ o pagină în direcția clicului. Cât timp opțiunea este activată, o bară de derulare vizibilă preia clicurile destinate elementelor de sub ea. Bara de derulare a barei de file funcționează întotdeauna așa."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Păstrează butonul DeArrow vizibil pe videoclipurile al căror titlu sau miniatură a fost înlocuit de DeArrow, în loc să apară doar la trecerea cursorului. Pe ecranele tactile, este întotdeauna vizibil.
+    Always Show DeArrow Badge: Pe ecranele tactile, este întotdeauna vizibil.
   Twitch Account Settings:
     Sync Follows: "Sincronizează în ambele sensuri canalele pe care le urmăriți aici și pe Twitch. Prima sincronizare doar adaugă aici canalele pe care le urmăriți pe Twitch."
     Earn Channel Points: "Raportează lui Twitch în fiecare minut transmisiunea live pe care o urmăriți, cu excepția filelor incognito, pentru a câștiga puncte de canal, a păstra seriile și a revendica bonusuri."

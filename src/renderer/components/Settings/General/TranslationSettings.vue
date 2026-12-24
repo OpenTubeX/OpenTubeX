@@ -6,7 +6,8 @@
     <div class="settingsRows">
       <FtSettingsRow
         v-if="SUPPORTS_LOCAL_API"
-        :description="translationService === 'device' ? deviceDescription : ''"
+        :description="translationService === 'device' ? t('Settings.General Settings.Comment Translation.Device Description') : ''"
+        :tooltip="translationService === 'device' ? deviceTooltip : ''"
         :title="t('Settings.General Settings.Comment Translation.Translation Service')"
         :icon="['fas', 'language']"
       >
@@ -22,7 +23,8 @@
       </FtSettingsRow>
       <FtSettingsRow
         v-if="translationService === 'device'"
-        :description="SUPPORTS_LOCAL_API ? t('Settings.General Settings.Comment Translation.Download Language Description') : `${deviceDescription} ${t('Settings.General Settings.Comment Translation.Download Language Description')}`"
+        :description="downloadLanguageTexts[0]"
+        :tooltip="downloadLanguageTexts.slice(1).join('\n')"
         :title="t('Settings.General Settings.Comment Translation.Download Language')"
         :icon="['fas', 'download']"
       >
@@ -64,6 +66,7 @@
         v-if="translationService === 'device'"
         :title="t('Settings.General Settings.Comment Translation.Download Models')"
         :description="t('Settings.General Settings.Comment Translation.Download Models Description')"
+        :tooltip="t('Settings.General Settings.Comment Translation.Download Models Tooltip')"
         :icon="['fas', 'download']"
       >
         <FtSelect
@@ -174,6 +177,7 @@
       </FtSettingsRow>
       <FtSettingsRow
         :description="t('Settings.General Settings.Comment Translation.Description')"
+        :tooltip="t('Settings.General Settings.Comment Translation.Never Translate Tooltip')"
         :title="t('Settings.General Settings.Comment Translation.Never Translate')"
         :icon="['fas', 'ban']"
       >
@@ -351,7 +355,14 @@ const modelDownloadNames = computed(() => [
   t('Settings.General Settings.Comment Translation.Download Model Modes.Manual'),
   t('Settings.General Settings.Comment Translation.Download Model Modes.Ask'),
 ])
-const deviceDescription = computed(() => t('Settings.General Settings.Comment Translation.Device Description', { host: DOWNLOAD_HOST }))
+const deviceTooltip = computed(() => t('Settings.General Settings.Comment Translation.Device Tooltip', { host: DOWNLOAD_HOST }))
+// Without the service select, this row also explains translating on this device.
+// The first text is the visible description, the others are in the tooltip.
+const downloadLanguageTexts = computed(() => [
+  ...(SUPPORTS_LOCAL_API ? [] : [t('Settings.General Settings.Comment Translation.Device Description'), deviceTooltip.value]),
+  t('Settings.General Settings.Comment Translation.Download Language Description'),
+  t('Settings.General Settings.Comment Translation.Download Language Tooltip')
+])
 
 /** @type {import('vue').ShallowRef<import('../../../helpers/translation/modelStorage').StoredModel[]>} */
 const storedModels = shallowRef([])
