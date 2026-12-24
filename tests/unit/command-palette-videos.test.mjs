@@ -327,8 +327,9 @@ test('cooperative search preserves ranking and allows a newer query to cancel ol
   })
   const { search } = registry({ history })
   let yieldedToInput = false
-  const pending = searchLocalVideosAsync([createLibraryVideoIndex(context({ history }))], 'jorney nrth', 'en-US')
+  // Waits before the search starts, or a fast search could end after its first pause, before this runs
   setTimeout(() => { yieldedToInput = true }, 0)
+  const pending = searchLocalVideosAsync([createLibraryVideoIndex(context({ history }))], 'jorney nrth', 'en-US')
   const labels = commands => commands.map(command => command.label)
   assert.deepEqual(labels(await pending), labels(search('jorney nrth')))
   assert.equal(yieldedToInput, true)
