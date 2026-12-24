@@ -3245,10 +3245,10 @@ export class TabManager {
 
   /**
    * Removes the tabs that are now in the synced session of another window, and
-   * closes this window when it has no others. The sessions must be saved first.
+   * closes this window when it has no others.
    * @param {Set<string>} tabIds
    */
-  async removeTabsMovedBySync(tabIds) {
+  removeTabsMovedBySync(tabIds) {
     const moved = Array.from(this.tabs.values())
       .filter(tab => tabIds.has(tab.id))
       // The active tab last, so only a tab that stays takes its place
@@ -3261,11 +3261,7 @@ export class TabManager {
       })
     }
     // Skips the close handler, like for the last tab moved to a new window
-    if (Array.from(this.tabs.keys()).every(id => this._deferredCloseTabIds.has(id))) {
-      this.browserWindow.destroy()
-      // It may have saved its tabs once more meanwhile
-      await this.clearSession()
-    }
+    if (Array.from(this.tabs.keys()).every(id => this._deferredCloseTabIds.has(id))) this.browserWindow.destroy()
   }
 
   _getCurrentBounds() {

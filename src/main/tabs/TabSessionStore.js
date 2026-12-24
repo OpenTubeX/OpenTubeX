@@ -50,8 +50,9 @@ export async function loadAllTabSessions() {
  * do those whose windows are still opening. Rejects when they can't be read, as
  * missing sessions would count as closed.
  * @param {() => Iterable<string>} getOpenSessionIds
+ * @param {boolean} rememberHistory whether the setting keeps the tabs' history, which older saved sessions may still have
  */
-export async function loadUnopenedSyncSessions(getOpenSessionIds) {
+export async function loadUnopenedSyncSessions(getOpenSessionIds, rememberHistory) {
   const sessions = await baseHandlers.tabSession.loadAll()
   const openSessionIds = new Set(getOpenSessionIds())
   return sessions
@@ -63,7 +64,9 @@ export async function loadUnopenedSyncSessions(getOpenSessionIds) {
       activeTabId,
       groups: groups ?? [],
       isUnopened: true,
-      tabs: tabs.map(({ previewFileName, previewCapturedAt, previewFilter, avatarFileName, avatarSourceUrl, skipSilence, ...tab }) => tab)
+      tabs: tabs.map(({
+        previewFileName, previewCapturedAt, previewFilter, avatarFileName, avatarSourceUrl, skipSilence, history, historyIndex, ...tab
+      }) => rememberHistory && history !== undefined ? { ...tab, history, historyIndex } : tab)
     }))
 }
 

@@ -45,7 +45,10 @@ export async function setupTabsIPC(options = {}) {
   handleTrusted(IpcChannels.TABS_GET_SYNC_SESSIONS, async (event, includeUnopened) => {
     if (!getManager(event)) return []
     const unopened = includeUnopened === true
-      ? await loadUnopenedSyncSessions(() => Array.from(TabManager.getAll(), manager => manager.sessionId))
+      ? await loadUnopenedSyncSessions(
+          () => Array.from(TabManager.getAll(), manager => manager.sessionId),
+          await getStoredRememberTabNavigationHistory()
+        )
       : []
     return [...Array.from(TabManager.getAll(), manager => manager.getSyncSession()), ...unopened]
   }, [])
@@ -123,7 +126,7 @@ export async function setupTabsIPC(options = {}) {
       const otherManagers = Array.from(TabManager.getAll()).filter(liveManager => !assignments.has(liveManager))
       try {
         // First, so that all windows change or none
-        const saved = await replaceAllTabSessions([
+        if (!await replaceAllTabSessions([
           ...withOpenedPages(validSessions).map(session => {
             const liveManager = assignedManagers.get(session.sessionId)
             if (!liveManager) return session
@@ -140,23 +143,32 @@ export async function setupTabsIPC(options = {}) {
             const session = liveManager.getSessionData()
             return { sessionId: liveManager.sessionId, ...session, tabs: session.tabs.filter(tab => !syncedTabIds.has(tab.id)) }
           }).filter(session => session.tabs.length > 0)
-        ])
-        if (!saved) return false
+        ])) return false
+
         const restoreNavigationHistory = await getStoredRememberTabNavigationHistory()
         // All at once, so the user can't open a page in a tab that has left one window and not reached the other
-        for (const session of withOpenedPages(Array.from(assignments.values()))) {
+        const shownSessions = withOpenedPages(validSessions)
+        for (const session of shownSessions) {
           await assignedManagers.get(session.sessionId)
-            .replaceFromSyncData(session, { readTabs, syncedTabIds, restoreNavigationHistory })
+            ?.replaceFromSyncData(session, { readTabs, syncedTabIds, restoreNavigationHistory })
         }
-        await Promise.all(otherManagers.map(liveManager => liveManager.removeTabsMovedBySync(syncedTabIds)))
-        return true
+        for (const liveManager of otherManagers) liveManager.removeTabsMovedBySync(syncedTabIds)
+
+        // With what the user changed since the first save, and without the windows closed since then
+        const openManagers = Array.from(TabManager.getAll()).filter(liveManager => !liveManager.browserWindow.isDestroyed())
+        const openSessionIds = new Set([...assignedManagers.keys(), ...openManagers.map(liveManager => liveManager.sessionId)])
+        return await replaceAllTabSessions([
+          ...openManagers.map(liveManager => ({ sessionId: liveManager.sessionId, ...liveManager.getSessionData() }))
+            .filter(session => session.tabs.length > 0),
+          ...shownSessions.filter(session => !openSessionIds.has(session.sessionId))
+        ])
       } finally {
-        // A failed replacement would otherwise keep holding the later windows' saves
-        for (const liveManager of assignments.keys()) liveManager.releaseSyncSessionClaim()
-        // What changed meanwhile, and what the claims held, unless the user closed the window
-        await Promise.all(Array.from(assignments.keys())
-          .filter(liveManager => !liveManager.browserWindow.isDestroyed())
-          .map(liveManager => liveManager._saveSession()))
+        for (const liveManager of assignments.keys()) {
+          // A failed replacement would otherwise keep holding the later windows' saves
+          liveManager.releaseSyncSessionClaim()
+          // What the claim held, and what a failed save left out
+          liveManager._scheduleSessionSave()
+        }
       }
     })
   }, false)
