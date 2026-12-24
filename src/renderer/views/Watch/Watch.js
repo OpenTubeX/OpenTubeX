@@ -1680,6 +1680,15 @@ export default defineComponent({
       // A mini player or Play in Background shows the video without a player yet
       if (this.hasBeenPresented) this.loadingInBackground = false
 
+      // A profile switch reloads the playlists, one of which can start its
+      // videos in Music Mode. The video still plays when they fail to load.
+      if (this.isUserPlaylistRequested && !this.userPlaylistsReady) {
+        await this.$store.dispatch('ensurePlaylistsLoaded').catch(error => {
+          console.error('Failed to read the playlists', error)
+        })
+        if (!this.isCurrentVideoLoad(loadGeneration, requestedVideoId)) { return }
+      }
+
       this.checkIfTimestamp()
       this.checkIfPlaylist()
       this.applyPlaylistAudioOnly()

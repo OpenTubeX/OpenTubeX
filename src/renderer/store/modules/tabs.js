@@ -60,7 +60,8 @@ const state = {
   musicModeByTabId: {},
   /**
    * The playlist set to Music Mode that each tab plays, and whether it still
-   * plays in it, as the player's toggle can turn it off until the tab leaves it.
+   * plays in it, as the player's toggle changes only this until the tab leaves
+   * the playlist and returns to its own choice.
    * @type {Record<string, { playlistId: string, enabled: boolean }>}
    */
   musicModePlaylistByTabId: {},
@@ -398,9 +399,12 @@ const mutations = {
   },
 
   setTabMusicMode(state, { tabId, value }) {
-    state.musicModeByTabId[tabId] = value === true
     const playlist = state.musicModePlaylistByTabId[tabId]
-    if (playlist) playlist.enabled = value === true
+    if (playlist) {
+      playlist.enabled = value === true
+    } else {
+      state.musicModeByTabId[tabId] = value === true
+    }
   },
 
   /**
