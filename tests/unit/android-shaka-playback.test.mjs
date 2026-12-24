@@ -60,6 +60,7 @@ function androidRotationHarness(overrides = {}) {
     syncAndroidStatusBarVisibility: () => {},
     syncFullscreenButtonState: () => {},
     isNativeFullscreenActive: () => false,
+    isRequestedTurnPending: () => false,
     pictureInPictureActive: { value: false },
     androidFullscreenEntering: false,
     mobileAdjustmentsVisible: { value: true },
@@ -105,6 +106,26 @@ test('Android ignores a late portrait display event while fullscreen holds a lan
   context.fullscreenRotationIgnoresSystemLock.value = true
   handlers.handleAndroidRotation(false)
   assert.equal(exits, 2, 'Physical rotation is current even under a landscape lock')
+})
+
+test('Android keeps fullscreen when a portrait video frees the orientation', () => {
+  let requestedTurn = true
+  let exits = 0
+  const { context, handlers } = androidRotationHarness({
+    isNativeFullscreenActive: () => true,
+    isLandscapeLocked: () => false,
+    isRequestedTurnPending: () => requestedTurn,
+    document: { exitFullscreen: async () => { exits++ } },
+  })
+  handlers.handleAndroidRotation(false)
+  assert.equal(exits, 0)
+  requestedTurn = false
+  handlers.handleAndroidRotation(false)
+  assert.equal(exits, 1, 'The user turning the device still ends fullscreen')
+  requestedTurn = true
+  context.fullscreenRotationIgnoresSystemLock.value = true
+  handlers.handleAndroidRotation(false)
+  assert.equal(exits, 2, 'Physical rotation is never a turn that the app requested')
 })
 
 test('Android can rotate to fullscreen with the system rotation lock when explicitly enabled', () => {

@@ -2,7 +2,7 @@ import { nextTick, onBeforeUnmount, watch } from 'vue'
 import { bindAndroidFullscreen } from '../../../helpers/player/androidFullscreen'
 import { bindIosFullscreen } from '../../../helpers/player/iosFullscreen'
 import { bindMacFullscreen } from '../../../helpers/player/macFullscreen'
-import { setLandscapeOrientation, shouldRotateFullscreenToLandscape } from '../../../helpers/capacitorUi'
+import { isRequestedTurnPending, setLandscapeOrientation, shouldRotateFullscreenToLandscape } from '../../../helpers/capacitorUi'
 import {
   coverAndroidFullscreenEntry,
   prepareAndroidFullscreenRotation,
@@ -170,7 +170,8 @@ export function usePlatformFullscreen({
           events.dispatchEvent(new CustomEvent('setFullWindow', { detail: enabled }))
         },
         // The screen keeps the orientation that the Rotate Screen button chose.
-        canRotate: () => isActiveTab.value && fullscreenOrientation.fullscreenOnRotationEnabled.value && videoElement.readyState > 0 &&
+        // Fullscreen turns the screen itself, which must not toggle it again.
+        canRotate: () => isActiveTab.value && !isRequestedTurnPending() && fullscreenOrientation.fullscreenOnRotationEnabled.value && videoElement.readyState > 0 &&
           !(presentation.fullWindowEnabled.value && fullscreenOrientation.chosenFullscreenOrientation.value),
       })
     }

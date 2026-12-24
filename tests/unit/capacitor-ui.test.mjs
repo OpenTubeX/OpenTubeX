@@ -7,13 +7,16 @@ const source = (await readFile(new URL('../../src/renderer/helpers/capacitorUi.j
   .replace(/^import .*\n/gm, '')
   .replace(/^export /gm, '')
 
-function loadUi(platform, ScreenOrientation, SettingsLauncher) {
-  const exports = '{ setFullscreenOrientation, openNotificationSettings }'
+function loadUi(platform, ScreenOrientation, SettingsLauncher, globals) {
+  const exports = '{ setFullscreenOrientation, setLandscapeOrientation, isRequestedTurnPending, openNotificationSettings }'
   return vm.runInNewContext(`${source}\n(${exports})`, {
     Capacitor: { isNativePlatform: () => platform !== 'web' },
     OrientationType: { LANDSCAPE: 'landscape' },
     ScreenOrientation,
     SettingsLauncher,
+    navigator: { userAgent: '' },
+    performance,
+    ...globals,
   })
 }
 
@@ -74,4 +77,32 @@ test('fullscreen uses the known aspect ratio before video dimensions arrive', as
   await ui.setFullscreenOrientation(false, loadingVideo, true, 16 / 9)
 
   assert.deepEqual(calls, ['landscape', 'unlock', 'unlock'])
+})
+
+test('a turn that fullscreen requested is told apart from the user turning the device', async () => {
+  let now = 0
+  const orientation = { type: 'portrait-primary' }
+  const load = userAgent => loadUi('ios', { lock: async () => {}, unlock: async () => {} }, undefined, {
+    navigator: { userAgent },
+    performance: { now: () => now },
+    screen: { orientation },
+  })
+
+  // Leaving before the screen has turned to landscape: that turn still arrives.
+  const phone = load('Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X)')
+  await phone.setLandscapeOrientation(true)
+  now += 300
+  await phone.setLandscapeOrientation(false)
+  now += 900
+  assert.equal(phone.isRequestedTurnPending(), true)
+  now += 1000
+  assert.equal(phone.isRequestedTurnPending(), false, 'Later turns come from the user')
+
+  // Only the user turns an iPad, also while a lock that it ignores is set or freed.
+  const tablet = load('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)')
+  await tablet.setLandscapeOrientation(true)
+  assert.equal(tablet.isRequestedTurnPending(), false)
+  orientation.type = 'landscape-primary'
+  await tablet.setLandscapeOrientation(false)
+  assert.equal(tablet.isRequestedTurnPending(), false)
 })
