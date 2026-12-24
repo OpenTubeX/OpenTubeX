@@ -1,0 +1,194 @@
+:deep(.playerFullscreenTitleOverlay:hover),
+:deep(.playerFullscreenTitleOverlay:focus-visible) {
+  background-color: rgb(255 255 255 / 14%);
+}
+
+:deep(.playerFullscreenTitleOverlay:focus-visible) {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+:deep(.playerFullscreenTitleOverlay.passiveTitle) {
+  cursor: default !important;
+  pointer-events: none !important;
+}
+
+/*
+  Let Shaka's seek preview and the control bar's tooltips pass in front of
+  annotations and the fullscreen action pill. The player mirrors the states of
+  its controls into attributes for these rules (`controlStateAttributes.js`).
+*/
+.ftVideoPlayer[data-seek-bar-hovered] :deep(.shaka-controls-container) {
+  z-index: 3;
+}
+
+.ftVideoPlayer[data-seek-bar-hovered] :is(.fullscreenActions, .skippedSegmentsWrapper) {
+  z-index: 0;
+}
+
+/* Shaka's full-surface tap layers must stay below the app's fullscreen
+   metadata trigger and action dock on touch devices. */
+:global(.appMobilePlayer .ftVideoPlayer:is(:fullscreen, .fullWindow) .playerFullscreenTitleOverlay) {
+  z-index: 7;
+  touch-action: manipulation;
+}
+
+:global(.appMobilePlayer .ftVideoPlayer:is(:fullscreen, .fullWindow)) {
+  --mobile-fullscreen-actions-block-end: calc(
+    82px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))
+  );
+  --mobile-fullscreen-overlay-gap: 8px;
+}
+
+/* End cards keep their layer and remain tappable away from the controls. */
+:global(.appMobilePlayer .ftVideoPlayer .shaka-controls-container) {
+  z-index: auto;
+}
+
+:global(.appMobilePlayer .ftVideoPlayer[data-player-controls-shown='true'] :is(
+  .shaka-top-controls,
+  .shaka-bottom-controls,
+  .shaka-big-buttons-container
+)) {
+  z-index: 3;
+}
+
+/* Menus must also clear the raised controls inside the same container. */
+:global(.appMobilePlayer :is(
+  .shaka-overflow-menu,
+  .shaka-settings-menu,
+  .shaka-sub-menu,
+  .shaka-context-menu
+)) {
+  z-index: 4;
+}
+
+:global(.appMobilePlayer .ftVideoPlayer .shaka-controls-container:has(
+  .shaka-overflow-menu:not(.shaka-hidden),
+  .shaka-settings-menu:not(.shaka-hidden),
+  .shaka-sub-menu:not(.shaka-hidden),
+  .shaka-context-menu:not(.shaka-hidden)
+)) {
+  z-index: 9;
+}
+
+/*
+  Dragging the dock column's edge changes these widths every frame. Custom
+  properties inherit, so each change would restyle every element in the player.
+  Stop them where nothing reads them: in the docks' content and Shaka's menus.
+  The Shorts seek bar in the control bar reads the Shorts widths.
+*/
+.ftVideoPlayer :deep(:is(
+  .chapterOverlay,
+  .fullscreenMetadataOverlay,
+  .fullscreenTranscriptOverlay,
+  .fullscreenSponsorBlockOverlay,
+  .fullscreenLiveChatOverlay,
+  .fullscreenCommentsOverlay,
+  .fullscreenPlaylistOverlay,
+  .fullscreenQueueOverlay,
+  .fullscreenRecommendationsOverlay,
+  .shaka-overflow-menu,
+  .shaka-context-menu
+) > *) {
+  --side-panel-width: initial;
+  --shorts-dock-width: initial;
+  --shorts-video-width: initial;
+  --shorts-metadata-min-width: initial;
+}
+
+.ftVideoPlayer :deep(.shaka-bottom-controls > *) {
+  --side-panel-width: initial;
+}
+
+.ftVideoPlayer :deep(.fullscreenDockHeader) {
+  display: flex;
+  flex: 0 0 52px;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 16px 8px;
+  border-block-end: 1px solid rgb(255 255 255 / 10%);
+  background-color: rgb(20 20 20 / 52%);
+  box-sizing: border-box;
+  gap: 8px;
+  padding-block: 0;
+}
+
+.ftVideoPlayer :deep(.fullscreenDockHeader h3) {
+  margin: 0;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.ftVideoPlayer :deep(.fullscreenDockClose) {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 0;
+  color: inherit;
+  background-color: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+  flex: 0 0 36px;
+}
+
+.ftVideoPlayer :deep(.fullscreenDockClose:hover),
+.ftVideoPlayer :deep(.fullscreenDockClose:focus-visible) {
+  background-color: rgb(255 255 255 / 20%);
+}
+
+/* Hide the pre-component playlist close control if it survives a hot reload. */
+.fullscreenPlaylistClose {
+  display: none;
+}
+
+.ftVideoPlayer :is(.fullscreenQueueTarget, .fullscreenRecommendationsTarget) :deep(.ft-card) {
+  box-sizing: border-box;
+  block-size: 100%;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  backdrop-filter: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/*
+  Ambient glow surface used in fullscreen and full window mode, where the
+  host-level canvases are not visible. It sits behind the video and shines
+  around it and through the translucent side panels. Keeping it active in
+  fullscreen also replaces letterbox and pillarbox bars with the glow.
+*/
+.ambientFullscreenCanvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  filter: blur(clamp(24px, 4vi, 52px)) saturate(1.05) var(--content-filter,);
+  pointer-events: none;
+  transition: opacity 250ms ease;
+}
+
+/* Suppressed during presentation mode switches; see videoLayout.css. */
+.ftVideoPlayer.presentationModeChanging .ambientFullscreenCanvas {
+  transition: none !important;
+}
+
+.ftVideoPlayer.fullWindow .ambientFullscreenCanvas,
+.ftVideoPlayer:fullscreen:is(.fullscreenAmbientBarsVisible, .fullscreenDockLayoutOpen, .fullscreenMetadataOpen, .fullscreenTranscriptOpen, .fullscreenSponsorBlockOpen, .fullscreenLiveChatOpen, .fullscreenCommentsOpen, .fullscreenPlaylistOpen, .fullscreenQueueOpen, .fullscreenRecommendationsOpen, .chaptersOverlayOpen) .ambientFullscreenCanvas {
+  opacity: calc(0.42 * var(--ambient-strength, 1));
+}
+
+.ftVideoPlayer:is(:fullscreen, .fullWindow) :deep(.shaka-controls-container) {
+  inline-size: 100%;
+  inset-inline: 0 auto;
+}

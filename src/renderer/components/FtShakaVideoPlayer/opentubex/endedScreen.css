@@ -1,0 +1,27 @@
+/* stylelint-disable liberty/use-logical-spec */
+
+.endedPoster {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  inset: 0;
+  background: #000;
+}
+
+.endedPoster img,
+.endedPoster .retryImagePlaceholder {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+/* Phones: the large controls stay usable and visible, so the end screen
+   fills only the space between them, measured into --ended-screen-top and
+   --ended-screen-bottom. Its replay button replaces the center buttons. */
+:global(.appMobilePlayer .ftVideoPlayer.endedScreenVisible .shaka-big-buttons-container) {
+  visibility: hidden;
+}
+
+.endedPoster ~ .vrCanvas {
+  visibility: hidden;
+}

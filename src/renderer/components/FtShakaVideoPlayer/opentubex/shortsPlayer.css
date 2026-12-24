@@ -1,0 +1,287 @@
+/* stylelint-disable liberty/use-logical-spec */
+
+.ftVideoPlayer.shortsPlayer:not(.scrollMiniPlayer, .scrollMiniPlayerAnimating, [data-inline-mini-drag]) {
+  /*
+    Keep the container from becoming a focus-scroll area and let the seek
+    thumb extend below the video. The video and poster own the rounded crop.
+    Clip while animating out of the mini player: the closed fullscreen docks
+    wait beside the right edge and would widen the page from the corner.
+  */
+  overflow: visible !important;
+}
+
+.ftVideoPlayer.shortsPlayer:not(:fullscreen, .fullWindow) {
+  inline-size: 100%;
+  block-size: 100%;
+  aspect-ratio: auto;
+}
+
+:global(.appMobilePlayer .ftVideoPlayer.shortsPlayer .shaka-big-buttons-container),
+:global(.appMobilePlayer .ftVideoPlayer.shortsPlayer .shaka-play-button-container) {
+  display: none;
+}
+
+.ftVideoPlayer.shortsPlayer :deep(.shaka-controls-button-panel) {
+  display: none;
+}
+
+/*
+  Keep the quick speed presets in their familiar lower-player position without
+  bringing back the standard Shorts control panel. The row scrolls when custom
+  labels or presets outgrow the narrow portrait player.
+*/
+.ftVideoPlayer.shortsPlayer :deep(
+  .shaka-controls-button-panel:has(> .ft-quick-playback-rate-bar)
+) {
+  position: absolute;
+  inset-block-end: 14px;
+  inset-inline: 16px;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: auto;
+  block-size: auto;
+  padding: 0;
+  opacity: var(--shorts-quick-playback-rate-bar-opacity, 0);
+  pointer-events: none;
+  transition: opacity 50ms linear;
+}
+
+.ftVideoPlayer.shortsPlayer :deep(
+  .shaka-controls-button-panel:has(> .ft-quick-playback-rate-bar:is(:hover, :focus-within))
+) {
+  opacity: 1;
+}
+
+/* stylelint-disable selector-max-compound-selectors */
+:global(.capacitorPhoneLayout .ftVideoPlayer.shortsPlayer .shaka-controls-button-panel:has(> .ft-quick-playback-rate-bar)),
+:global(.appMobilePlayer:not(.appCapacitorTabs) .ftVideoPlayer.shortsPlayer .shaka-controls-button-panel:has(> .ft-quick-playback-rate-bar)) {
+  opacity: 1;
+}
+
+/* The Watch page's action rail overlays the player's end edge here; landscape
+   phones move it beside the player. */
+@media not ((orientation: landscape) and (height <= 600px)) {
+  :global(.capacitorPhoneLayout .ftVideoPlayer.shortsPlayer:not(:fullscreen, .fullWindow) .shaka-controls-button-panel:has(> .ft-quick-playback-rate-bar)) {
+    inset-inline-end: 58px;
+  }
+}
+
+/* In a browser, the rail overlays the player wherever the Watch page is this narrow. */
+@container route (inline-size <= 900px) {
+  :global(.appMobilePlayer:not(.appCapacitorTabs) .ftVideoPlayer.shortsPlayer:not(:fullscreen, .fullWindow) .shaka-controls-button-panel:has(> .ft-quick-playback-rate-bar)) {
+    inset-inline-end: 58px;
+  }
+}
+/* stylelint-enable selector-max-compound-selectors */
+
+.ftVideoPlayer.shortsPlayer :deep(
+  .shaka-controls-button-panel > :not(.ft-quick-playback-rate-bar)
+) {
+  display: none !important;
+}
+
+.ftVideoPlayer.shortsPlayer :deep(
+  .shaka-controls-button-panel > .ft-quick-playback-rate-bar
+) {
+  max-inline-size: 100%;
+  margin: 0;
+  padding-block: 2px;
+  padding-inline: 6px;
+  border-radius: calc(999px * var(--ui-roundness));
+  pointer-events: auto;
+}
+
+.ftVideoPlayer.shortsPlayer:is(:fullscreen, .fullWindow) :deep(
+  .shaka-controls-button-panel:has(> .ft-quick-playback-rate-bar)
+) {
+  inset-inline: auto;
+  inset-inline-start: max(
+    calc((100% - var(--shorts-video-width)) / 2),
+    var(--shorts-metadata-min-width)
+  );
+  inline-size: var(--shorts-video-width);
+}
+
+.ftVideoPlayer.shortsPlayer :deep(.shaka-bottom-controls) {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  inline-size: 100%;
+  block-size: 0;
+  min-block-size: 0;
+  padding-block-end: 0;
+  margin: 0;
+  overflow: visible;
+  background: transparent !important;
+}
+
+.ftVideoPlayer.shortsPlayer :deep(.shaka-bottom-controls::before) {
+  content: '';
+  position: absolute;
+  inset: -24px 0 0;
+}
+
+.ftVideoPlayer.shortsPlayer :deep(.shaka-seek-bar-container) {
+  position: absolute;
+  inset-block: auto -2px;
+  inset-inline: calc(12px * var(--ui-roundness));
+  inline-size: auto;
+  block-size: 3px;
+  margin: 0;
+  z-index: 1;
+  opacity: 1;
+  transition: none;
+}
+
+/* stylelint-disable-next-line selector-max-compound-selectors -- Checking the seek bar's own siblings, unlike the player, restyles only the seek bar when the controls change. */
+.ftVideoPlayer.shortsPlayer :deep(
+  .shaka-seek-bar-container:has(~ .shaka-controls-button-panel > .ft-quick-playback-rate-bar)
+) {
+  z-index: 3;
+}
+
+.ftVideoPlayer.shortsPlayer:is(:fullscreen, .fullWindow) {
+  --shorts-metadata-min-width: min(
+    220px,
+    calc((100vw - var(--shorts-dock-width, 0px)) / 3)
+  );
+  --shorts-video-width: min(
+    calc(100dvh * var(--shorts-aspect-ratio)),
+    calc(
+      100vw - var(--shorts-dock-width, 0px) -
+      var(--shorts-metadata-min-width)
+    )
+  );
+}
+
+.ftVideoPlayer.shortsPlayer:is(:fullscreen, .fullWindow) :deep(.shaka-seek-bar-container) {
+  inset-inline: auto;
+  inset-inline-start: max(
+    calc((100% - var(--shorts-video-width)) / 2),
+    var(--shorts-metadata-min-width)
+  );
+  inline-size: var(--shorts-video-width);
+  transform: none;
+}
+
+.ftVideoPlayer.shortsPlayer :deep(.shaka-seek-bar-container .shaka-range-element::-webkit-slider-thumb) {
+  opacity: 0;
+  transform: scale(0);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.ftVideoPlayer.shortsPlayer :deep(
+  .shaka-seek-bar-container:is(:hover, :focus-within) .shaka-range-element::-webkit-slider-thumb
+) {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ftVideoPlayer.shortsPlayer :deep(.shaka-seek-bar-container .shaka-range-element::-moz-range-thumb) {
+  opacity: 0;
+  transform: scale(0);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.ftVideoPlayer.shortsPlayer :deep(
+  .shaka-seek-bar-container:is(:hover, :focus-within) .shaka-range-element::-moz-range-thumb
+) {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ftVideoPlayer.shortsPlayer :deep(.shaka-scrim-container) {
+  display: none;
+}
+
+.ftVideoPlayer.shortsPlayer :deep(.shaka-overflow-menu:not(.phonePlayerOptions > *)),
+.ftVideoPlayer.shortsPlayer :deep(.shaka-settings-menu:not(.phonePlayerOptions > *)) {
+  inset: var(--shorts-menu-top, 72px) var(--shorts-menu-right, 16px) auto auto !important;
+  max-inline-size: calc(100% - 16px);
+  max-block-size: calc(100% - 88px);
+  transform: none !important;
+
+  /* The menu hangs below its button here, so it grows from and zooms toward that corner. */
+  transform-origin: top right;
+}
+
+.ftVideoPlayer.shortsPlayer :deep(.shaka-context-menu) {
+  max-inline-size: calc(100% - 16px);
+  max-block-size: calc(100% - 16px);
+  overflow-y: auto;
+  translate: var(--shorts-context-menu-x, 0) var(--shorts-context-menu-y, 0);
+}
+
+.shortsFullscreenMetadata {
+  display: none;
+}
+
+.ftVideoPlayer.shortsPlayer:fullscreen .shortsFullscreenMetadata,
+.ftVideoPlayer.shortsPlayer.fullWindow .shortsFullscreenMetadata {
+  position: absolute;
+  z-index: 5;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: grid;
+  grid-template-columns:
+    minmax(var(--shorts-metadata-min-width), 1fr)
+    auto
+    minmax(0, 1fr);
+  box-sizing: border-box;
+  block-size: 100%;
+  inline-size: calc(100% - var(--shorts-dock-width, 0px));
+  color: #fff;
+  pointer-events: none;
+
+  /* An opening dock narrows the column at once. A closing one widens it in one
+     step after the dock push (useFullscreenDocks.js) slid the video back, so the
+     text never runs under the video and is not laid out again on every frame. */
+  /* stylelint-disable-next-line plugin/no-low-performance-animation-properties -- the column widens in a single step once the video has moved */
+  transition: inline-size 0s var(--shorts-metadata-widen-delay, 250ms);
+}
+
+.shortsFullscreenMetadataSide {
+  grid-column: 1;
+  align-self: end;
+  min-inline-size: 0;
+  padding-block-end: 24px;
+  padding-inline: 16px;
+}
+
+.shortsFullscreenVideoSpace {
+  grid-column: 2;
+  block-size: 100%;
+  inline-size: var(--shorts-video-width);
+  aspect-ratio: var(--shorts-aspect-ratio);
+}
+
+.ftVideoPlayer.shortsPlayer:fullscreen :deep(.playerFullscreenTitleOverlay),
+.ftVideoPlayer.shortsPlayer.fullWindow :deep(.playerFullscreenTitleOverlay) {
+  display: none;
+}
+
+.ftVideoPlayer.shortsPlayer:fullscreen:is(
+  .fullscreenDockLayoutOpen,
+  .fullscreenMetadataOpen,
+  .fullscreenTranscriptOpen,
+  .fullscreenSponsorBlockOpen,
+  .fullscreenLiveChatOpen,
+  .fullscreenCommentsOpen,
+  .fullscreenPlaylistOpen, .fullscreenQueueOpen, .fullscreenRecommendationsOpen,
+  .chaptersOverlayOpen
+),
+.ftVideoPlayer.shortsPlayer.fullWindow:is(
+  .fullscreenDockLayoutOpen,
+  .fullscreenMetadataOpen,
+  .fullscreenTranscriptOpen,
+  .fullscreenSponsorBlockOpen,
+  .fullscreenLiveChatOpen,
+  .fullscreenCommentsOpen,
+  .fullscreenPlaylistOpen, .fullscreenQueueOpen, .fullscreenRecommendationsOpen,
+  .chaptersOverlayOpen
+) {
+  --shorts-dock-width: var(--side-panel-width);
+  --shorts-metadata-widen-delay: 0s;
+}

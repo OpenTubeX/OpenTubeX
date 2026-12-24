@@ -1,31 +1,210 @@
 .card {
-  inline-size: 85%;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 92dvi;
   margin-block: 0 60px;
   margin-inline: auto;
 }
 
-.message {
-  color: var(--tertiary-text-color);
+.headingActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+  margin-inline-start: auto;
 }
 
-.count {
-  margin-block-start: 1rem;
+.newGroupButton,
+.platformButton {
+  flex: none;
+}
+
+.newGroupButton :deep(.iconButton),
+.platformButton :deep(.iconButton) {
+  inline-size: var(--library-touch-target, 40px);
+  block-size: var(--library-touch-target, 40px);
+}
+
+.platformControl {
+  display: flex;
+  min-inline-size: 0;
+}
+
+/* The platform names and icons explain the select, so its label is only for
+   screen readers, as in the Subscriptions header */
+.platformSelect {
+  flex: 0 1 auto;
+  inline-size: 190px;
+  min-inline-size: 0;
+  margin-block: 0;
+}
+
+.platformSelect :deep(.select-label) {
+  block-size: 1px;
+  inline-size: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.platformSelect :deep(.select-text) {
+  padding-inline-start: 12px;
+}
+
+.platformButton {
+  display: none;
+}
+
+/* Beside the other header controls on phones, rather than on a row of its own */
+@container route (inline-size <= 520px) {
+  .platformSelect {
+    display: none;
+  }
+
+  .platformButton {
+    display: block;
+  }
+}
+
+.countBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.75em;
+  box-sizing: border-box;
+  padding-block: 2px;
+  padding-inline: 8px;
+  border-radius: var(--shape-corner-full);
+  background-color: color-mix(in srgb, var(--primary-color) 16%, transparent);
+  color: var(--primary-text-color);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Runs along the inside of the field's bottom edge, clear of its rounded corners */
+.addChannelProgress {
+  position: absolute;
+  inset-block-end: 1px;
+  inset-inline: var(--shape-corner-extra-large);
+  block-size: 2px;
+  overflow: hidden;
+  background-color: color-mix(in srgb, var(--primary-color) 25%, transparent);
+  pointer-events: none;
+}
+
+/* Moves with translate, measured in its own 40% width, so the endless
+   animation does not lay out the page on every frame. */
+.addChannelProgress::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 40%;
+  background-color: var(--primary-color);
+  content: '';
+  animation: add-channel-progress 1.2s ease-in-out infinite;
+}
+
+.addChannelProgress:dir(rtl)::before {
+  animation-name: add-channel-progress-rtl;
+}
+
+/* Without animations, a full bar still shows that the channel loads */
+:root[data-reduced-motion='reduce'] .addChannelProgress::before {
+  inline-size: 100%;
+  animation: none;
+}
+
+@keyframes add-channel-progress {
+  from {
+    translate: -100%;
+  }
+
+  to {
+    translate: 250%;
+  }
+}
+
+@keyframes add-channel-progress-rtl {
+  from {
+    translate: 100%;
+  }
+
+  to {
+    translate: -250%;
+  }
+}
+
+.groupBar {
+  margin-block-start: 16px;
 }
 
 .channels {
   inline-size: 100%;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
   gap: 2.5rem;
   margin-block-start: 2rem;
 }
 
 .channel {
+  position: relative;
+  min-inline-size: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   row-gap: 0.75rem;
   padding: 0.5rem;
+  border-radius: var(--shape-corner-medium);
+}
+
+.channel.reorderable {
+  cursor: grab;
+}
+
+.channel.draggedChannel {
+  opacity: 0.5;
+}
+
+.channelMove-move {
+  transition: transform 200ms ease;
+}
+
+.grabBar {
+  position: absolute;
+  inset-block-start: 0.25rem;
+  inset-inline-start: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 36px;
+  min-block-size: 36px;
+  border-radius: 50%;
+  color: var(--tertiary-text-color);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition: background-color var(--motion-fast-effects), color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
+}
+
+.grabBar:hover,
+.grabBar:focus-visible {
+  background-color: var(--side-nav-hover-color);
+  color: var(--primary-text-color);
+}
+
+.grabBar:active {
+  border-radius: var(--shape-corner-medium);
 }
 
 .thumbnailContainer {
@@ -36,19 +215,49 @@
 }
 
 .channelThumbnail {
+  inline-size: 120px;
   block-size: 120px;
   border-radius: 50%;
+  font-size: 120px;
+
+  /* Feed images and the avatars of other platforms aren't always square */
+  object-fit: cover;
+}
+
+.channelThumbnail :deep(.ft-icon__glyph) {
+  block-size: 100%;
+  inline-size: 100%;
+  scale: 1;
+}
+
+/* Like a channel avatar, a feed without an image shows its icon in a circle */
+.feedThumbnail {
+  background-color: var(--side-nav-color);
+  color: var(--secondary-text-color);
+}
+
+.feedThumbnail :deep(.ft-icon__glyph) {
+  scale: 0.5;
+}
+
+.channelText {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  row-gap: 0.25rem;
+  inline-size: 100%;
+  min-inline-size: 0;
 }
 
 .channelName {
-  flex-grow: 1;
   color: inherit;
   font-size: 1.1rem;
   text-decoration: none;
   text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
   inline-size: 100%;
   display: -webkit-box;
   line-clamp: 3;
@@ -56,6 +265,37 @@
   -webkit-box-orient: vertical;
   padding-block: 0;
   padding-inline: 4px;
+}
+
+.channelPlatform {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-inline-size: 100%;
+  color: var(--tertiary-text-color);
+  font-size: 0.8125rem;
+}
+
+.channelLastUpload {
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  padding-inline: 4px;
+  overflow: hidden;
+  color: var(--tertiary-text-color);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.channelHandle {
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  padding-inline: 4px;
+  overflow: hidden;
+  color: var(--secondary-text-color);
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .unsubscribeContainer {
@@ -74,14 +314,447 @@
 
 @media only screen and (width <= 680px) {
   .card {
-    inline-size: 90%;
+    inline-size: 100%;
   }
 
   .channels {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11.5rem), 1fr));
     gap: 1.5rem;
   }
 
   .channelThumbnail {
+    inline-size: 80px;
     block-size: 80px;
+    font-size: 80px;
+  }
+}
+
+/* List view: one row per channel, with its groups and activity */
+
+.viewButton {
+  flex: none;
+}
+
+.viewButton :deep(.iconButton) {
+  inline-size: var(--library-touch-target, 40px);
+  block-size: var(--library-touch-target, 40px);
+}
+
+/* The header and the rows share the columns of the table, so the Activity
+   header stays above the activity of each row, and the actions column fits
+   the widest buttons with their labels. Missing cells leave their column
+   empty. The subgrids add the rows' padding to the items at their edges, so
+   the first column also holds it. */
+.channelTable.listView {
+  --row-padding: 8px;
+
+  display: grid;
+  grid-template-columns: calc(var(--grab-column-size, 0px) + var(--row-padding)) var(--check-column-size, 44px) 48px minmax(0, 1fr) minmax(9rem, 14rem) auto;
+  column-gap: 12px;
+}
+
+.channelTable.listView > * {
+  grid-column: 1 / -1;
+}
+
+/* Browsers without subgrid give each row its own columns, which leave the
+   subscribe buttons room for their icons only */
+.listHeader,
+.channels.listView,
+.channels.listView > .channel {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: var(--grab-column-size, 0) var(--check-column-size, 44px) 48px minmax(0, 1fr) minmax(9rem, 14rem) 8.5rem;
+  grid-template-columns: subgrid;
+  grid-template-areas: 'grab check avatar text status actions';
+  align-items: center;
+  column-gap: 12px;
+}
+
+@supports not (grid-template-columns: subgrid) {
+  .listView .unsubscribeContainer :deep(.subscribeButton) {
+    position: relative;
+    min-inline-size: 48px;
+  }
+
+  .listView .unsubscribeContainer :deep(.subscribeLabel) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Leaves room for the drag handles of the rows */
+.channelTable.listView.reorderable {
+  --grab-column-size: 36px;
+}
+
+.listHeader {
+  min-block-size: 52px;
+  box-sizing: border-box;
+  margin-block-start: 1.5rem;
+  padding-block: 4px;
+  padding-inline: 8px;
+  border-block-end: 1px solid var(--divider-color, var(--border-color));
+}
+
+.columnSort {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  min-block-size: 36px;
+  padding-block: 0;
+  padding-inline: 8px;
+  margin-inline-start: -8px;
+  border: 0;
+  border-radius: var(--shape-corner-full);
+  background: transparent;
+  color: var(--secondary-text-color);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.columnSort[aria-pressed='true'] {
+  color: var(--primary-text-color);
+}
+
+.columnSort:is(:hover, :focus-visible) {
+  background-color: var(--side-nav-hover-color);
+  color: var(--side-nav-hover-text-color);
+}
+
+.columnSort:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: -2px;
+}
+
+/* The headers sit in the columns of the rows, and side by side on phones */
+.columnSorts {
+  display: contents;
+}
+
+.channelColumn {
+  grid-area: text;
+}
+
+.statusColumn {
+  grid-area: status;
+}
+
+/* The shared checkbox fills its column, with the box in the middle. Its
+   label names the channel or the action for screen readers only. */
+.selectionCheckbox {
+  grid-area: check;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+}
+
+.selectionCheckbox.pure-checkbox :deep(label) {
+  flex: 1;
+  min-block-size: 44px;
+  padding: 0;
+}
+
+.selectionCheckbox.pure-checkbox :deep(label::before) {
+  inset-inline-start: calc(50% - 9px);
+}
+
+.selectionCheckbox.pure-checkbox :deep(label::after),
+.selectionCheckbox :deep(.checkboxStateLayer) {
+  inset-inline-start: 50%;
+}
+
+.selectionCheckbox :deep(.checkboxLabelText) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Stays in sight while scrolling through the channels to select */
+.listHeader.selecting {
+  position: sticky;
+  inset-block-start: var(--top-nav-sticky-offset, 0);
+  z-index: 2;
+  border-block-end-color: transparent;
+  color: var(--primary-text-color);
+}
+
+/* Drawn inside the header, so it keeps its height and the rows stay in place,
+   while a gap separates it from a highlighted row below */
+.listHeader.selecting::before {
+  position: absolute;
+  inset-block: 3px;
+  inset-inline: 0;
+  z-index: -1;
+  border-radius: var(--shape-corner-full);
+  background-color: color-mix(in srgb, var(--primary-color) 18%, var(--card-bg-color));
+  content: '';
+}
+
+.bulkActions {
+  display: flex;
+  grid-column: avatar / -1;
+  align-items: center;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.selectedCount {
+  margin-inline-end: auto;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bulkAction {
+  flex: none;
+  margin: 0;
+}
+
+.channels.listView {
+  row-gap: 0;
+  margin-block-start: 0;
+}
+
+.channels.listView > .channel {
+  padding-block: 6px;
+  padding-inline: 8px;
+  border-radius: 0;
+  border-block-end: 1px solid var(--divider-color, var(--border-color));
+}
+
+.channels.listView > .channel.selected {
+  background-color: color-mix(in srgb, var(--primary-color) 10%, transparent);
+}
+
+.listView .grabBar {
+  position: static;
+  grid-area: grab;
+}
+
+.listView .thumbnailContainer {
+  grid-area: avatar;
+}
+
+.listView .channelThumbnail {
+  inline-size: 48px;
+  block-size: 48px;
+  font-size: 48px;
+}
+
+.listView .channelText {
+  grid-area: text;
+  align-items: flex-start;
+  row-gap: 2px;
+}
+
+.listView .channelName {
+  padding-inline: 0;
+  font-size: 1rem;
+  text-align: start;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+}
+
+.listView :is(.channelHandle, .channelPlatform) {
+  padding-inline: 0;
+}
+
+.channelGroups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-inline-size: 100%;
+  margin-block-start: 2px;
+}
+
+.groupChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  padding-block: 1px;
+  padding-inline: 8px;
+  border-radius: var(--shape-corner-full);
+  background-color: color-mix(in srgb, var(--primary-color) 16%, transparent);
+  color: var(--primary-text-color);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.groupChip bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Stands out as a channel left to sort into a group */
+.ungroupedChip {
+  border: 1px dashed var(--secondary-text-color);
+  background-color: transparent;
+  color: var(--secondary-text-color);
+}
+
+.channelStatus {
+  display: flex;
+  flex-direction: column;
+  grid-area: status;
+  gap: 2px;
+  min-inline-size: 0;
+  color: var(--secondary-text-color);
+  font-size: 0.8125rem;
+}
+
+.activityStatus {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.activityDot {
+  flex: none;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background-color: var(--tertiary-text-color);
+}
+
+.activity-recent .activityDot {
+  background-color: var(--activity-recent-color);
+}
+
+.activity-slowing .activityDot {
+  background-color: var(--activity-slowing-color);
+}
+
+.activity-inactive .activityDot {
+  background-color: var(--activity-inactive-color);
+}
+
+/* Not known yet: a ring, so it doesn't read as a color */
+.activity-unknown .activityDot {
+  box-sizing: border-box;
+  border: 2px solid var(--tertiary-text-color);
+  background-color: transparent;
+}
+
+.refreshError {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--error-text-color);
+}
+
+.listView .unsubscribeContainer {
+  grid-area: actions;
+  justify-self: end;
+}
+
+/* Phones keep the name and activity in one column beside the avatar,
+   instead of scrolling sideways */
+@container route (inline-size <= 680px) {
+  .channelTable.listView {
+    --row-padding: 4px;
+
+    grid-template-columns: calc(var(--grab-column-size, 0px) + var(--row-padding)) var(--check-column-size, 44px) 40px minmax(0, 1fr) auto;
+    column-gap: 8px;
+  }
+
+  .listHeader,
+  .channels.listView,
+  .channels.listView > .channel {
+    grid-template-columns: var(--grab-column-size, 0) var(--check-column-size, 44px) 40px minmax(0, 1fr) auto;
+    grid-template-columns: subgrid;
+    grid-template-areas:
+      'grab check avatar text actions'
+      'grab check avatar status status';
+    column-gap: 8px;
+  }
+
+
+  .listView .channelThumbnail {
+    inline-size: 40px;
+    block-size: 40px;
+    font-size: 40px;
+  }
+
+  .channels.listView > .channel {
+    padding-inline: 4px;
+  }
+
+  .listHeader {
+    grid-template-areas: 'grab check avatar text actions';
+    padding-inline: 4px;
+  }
+
+  .columnSorts {
+    display: flex;
+    grid-column: text / -1;
+    gap: 16px;
+  }
+
+  .listView .channelStatus {
+    align-self: start;
+  }
+}
+
+/* The actions name themselves by their icons and titles on phones */
+@container route (inline-size <= 520px) {
+  .bulkActionLabel {
+    display: none;
+  }
+
+  .bulkActions {
+    gap: 0;
+  }
+
+  .bulkAction {
+    justify-content: center;
+    min-inline-size: 40px;
+    padding-inline: 0;
+  }
+
+  .listView .channelHandle {
+    display: none;
+  }
+
+  .listView .unsubscribeContainer :deep(.subscribeButton) {
+    position: relative;
+    min-inline-size: 48px;
+  }
+
+  .listView .unsubscribeContainer :deep(.subscribeLabel) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Touch screens and phones get larger targets */
+@media (any-pointer: coarse), (width <= 680px) {
+  :is(.listHeader, .channels.listView) {
+    --check-column-size: 48px;
+  }
+
+  .selectionCheckbox.pure-checkbox :deep(label) {
+    min-block-size: 48px;
+  }
+
+  .columnSort {
+    min-block-size: 48px;
   }
 }

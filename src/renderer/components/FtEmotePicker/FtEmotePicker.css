@@ -1,0 +1,88 @@
+.emotePicker {
+  --input-bottom-spacing: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-block-size: 0;
+}
+
+.emotePickerSearch {
+  flex: none;
+  inline-size: 100%;
+}
+
+/* The search stays above the scrolling emotes. */
+.emotePickerScroller {
+  position: relative;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.emotePickerSection + .emotePickerSection {
+  margin-block-start: 8px;
+}
+
+.emotePickerSectionTitle {
+  margin-block: 0 4px;
+  color: var(--secondary-text-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.emotePickerGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 2px;
+}
+
+.emotePickerEmote {
+  position: relative;
+  display: grid;
+  place-items: center;
+  block-size: 40px;
+  padding: 4px;
+  background: none;
+  border: none;
+  border-radius: var(--shape-corner-small);
+  cursor: pointer;
+}
+
+.emotePickerEmote:hover,
+.emotePickerEmote:focus-visible {
+  background-color: var(--side-nav-hover-color);
+}
+
+.emotePickerEmote[aria-disabled='true'] {
+  cursor: default;
+}
+
+.emotePickerImage {
+  max-block-size: 28px;
+  max-inline-size: 100%;
+  object-fit: contain;
+}
+
+.emotePickerEmote.locked .emotePickerImage {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+.emotePickerLock {
+  position: absolute;
+  inset-block-end: 2px;
+  inset-inline-end: 2px;
+  color: var(--primary-text-color);
+  font-size: 0.75rem;
+}
+
+.emotePickerEmpty {
+  margin: 0;
+  padding-block: 12px;
+  color: var(--secondary-text-color);
+  font-size: 0.875rem;
+  text-align: center;
+}

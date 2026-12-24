@@ -1,0 +1,144 @@
+/* stylelint-disable liberty/use-logical-spec */
+
+/* Dock positions must track the pointer directly while their divider moves. */
+.ftVideoPlayer.fullscreenDockResizing :is(
+  .chapterOverlay,
+  .fullscreenMetadataOverlay,
+  .fullscreenTranscriptOverlay,
+  .fullscreenSponsorBlockOverlay,
+  .fullscreenLiveChatOverlay,
+  .fullscreenCommentsOverlay,
+  .fullscreenPlaylistOverlay,
+  .fullscreenQueueOverlay,
+  .fullscreenRecommendationsOverlay
+) {
+  transition: none !important;
+}
+
+/* Shaka normally hides every cursor after its controls time out. */
+.ftVideoPlayer.fullscreenDockResizing,
+.ftVideoPlayer.fullscreenDockResizing :deep(*) {
+  cursor: row-resize !important;
+}
+
+.ftVideoPlayer.fullscreenDockWidthResizing,
+.ftVideoPlayer.fullscreenDockWidthResizing :deep(*) {
+  cursor: col-resize !important;
+}
+
+.ftVideoPlayer.fullscreenDockReordering,
+.ftVideoPlayer.fullscreenDockReordering :deep(*) {
+  cursor: grabbing !important;
+}
+
+:deep(.shaka-controls-button-panel > .ft-chapters-button) {
+  --ft-chapters-active-color: var(--seekbar-played-color, var(--primary-color));
+
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  inline-size: auto;
+  max-inline-size: min(260px, 28vw);
+  block-size: 48px;
+  margin-inline: 6px;
+  padding-inline: 12px 9px;
+  border-radius: calc(999px * var(--ui-roundness));
+  background-color: transparent;
+  line-height: 1;
+  interpolate-size: allow-keywords;
+  /* stylelint-disable-next-line plugin/no-low-performance-animation-properties, opentubex/no-layout-animation-properties -- the chapter button fits its new title */
+  transition: inline-size 200ms ease, padding-inline 200ms ease, margin-inline 200ms ease;
+}
+
+:deep(.shaka-tooltips-on > .ft-chapters-button:hover::after),
+:deep(.shaka-tooltips-on > .ft-chapters-button:focus-visible::after),
+:deep(.shaka-tooltips-on > .ft-chapters-button:active::after) {
+  left: 50%;
+}
+
+:deep(.ft-chapters-current-title) {
+  flex: 1 1 auto;
+  overflow: hidden;
+  min-inline-size: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:deep(.shaka-controls-button-panel > .ft-chapters-button .ft-chapters-icon) {
+  --ft-control-content-transition: opacity 200ms ease, transform 200ms ease;
+
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+:deep(.shaka-controls-button-panel > .ft-chapters-button :is(.ft-chapters-current-title, .ft-chapters-chevron)) {
+  --ft-control-content-transition: opacity 200ms ease, transform 200ms ease;
+
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+:deep(.shaka-controls-button-panel > .ft-chapters-button .ft-chapters-chevron) {
+  --ft-control-content-transition: opacity 200ms ease, transform 200ms ease, rotate 200ms ease;
+
+  transition: var(--ft-control-content-transition);
+}
+
+:deep(.shaka-controls-button-panel.ft-controls-measuring > .ft-chapters-button),
+:deep(.shaka-controls-button-panel.ft-controls-measuring > .ft-chapters-button > *) {
+  transition: none;
+}
+
+:deep(.shaka-controls-button-panel.ft-controls-compact-chapters > .ft-chapters-button) {
+  justify-content: center;
+  inline-size: 48px;
+  block-size: 48px;
+  margin-inline: 0;
+  padding-inline: 2px;
+  border-radius: calc(999px * var(--ui-roundness));
+  background-color: transparent;
+}
+
+:deep(.shaka-controls-button-panel.ft-controls-compact-chapters > .ft-chapters-button .ft-chapters-icon) {
+  opacity: 1;
+  transform: scale(1);
+}
+
+:deep(.shaka-controls-button-panel > .ft-chapters-button.open .ft-chapters-icon) {
+  color: var(--ft-chapters-active-color);
+}
+
+:deep(.shaka-controls-button-panel > .ft-chapters-button.open .ft-chapters-chevron) {
+  rotate: 90deg;
+}
+
+:deep(.shaka-controls-button-panel.ft-controls-compact-chapters > .ft-chapters-button .ft-chapters-current-title),
+:deep(.shaka-controls-button-panel.ft-controls-compact-chapters > .ft-chapters-button .ft-chapters-chevron) {
+  opacity: 0;
+  transform: translateX(-8px);
+}
+
+:deep(.ft-chapters-chevron) {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  inline-size: 12px;
+  block-size: 16px;
+  font-size: 18px;
+  line-height: 16px;
+}
+
+:deep(.shaka-overflow-menu .ft-chapters-current-title),
+:deep(.shaka-overflow-menu .ft-chapters-chevron) {
+  display: none;
+}

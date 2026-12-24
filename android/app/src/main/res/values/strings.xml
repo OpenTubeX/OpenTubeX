@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">OpenTubeX</string>
+    <string name="title_activity_main">OpenTubeX</string>
+    <string name="package_name">org.opentubex.app</string>
+    <string name="custom_url_scheme">org.opentubex.app</string>
+    <string name="notification_channel_media_playback_name">Media playback</string>
+    <string name="notification_channel_media_playback_description">Playback controls while media is playing</string>
+    <string name="notification_channel_subscription_refresh_name">Subscription refresh</string>
+    <string name="notification_channel_subscription_refresh_description">Progress for subscription refreshes running in the background</string>
+    <string name="notification_channel_live_reminders_name">Live reminders</string>
+    <string name="notification_channel_live_reminders_description">Alerts when scheduled live streams begin</string>
+    <string name="media_play">Play</string>
+    <string name="media_pause">Pause</string>
+    <string name="media_stop">Stop</string>
+    <string name="media_previous">Previous</string>
+    <string name="media_next">Next</string>
+    <string name="media_rewind">Rewind</string>
+    <string name="media_fast_forward">Fast forward</string>
+    <string name="media_previous_chapter">Previous chapter</string>
+    <string name="media_next_chapter">Next chapter</string>
+    <string name="media_enable_loop">Turn on loop</string>
+    <string name="media_disable_loop">Turn off loop</string>
+    <string name="media_mark">Add marker</string>
+    <string name="notification_channel_downloads_name">Downloads</string>
+    <string name="notification_channel_downloads_description">Progress for video and audio downloads</string>
+    <string name="notification_channel_new_uploads_name">New uploads</string>
+    <string name="notification_channel_new_uploads_description">Alerts when subscribed channels publish new content</string>
+    <string name="notification_channel_comment_replies_name">Comment replies, hearts, and likes</string>
+    <string name="notification_channel_comment_replies_description">Alerts when someone replies to your YouTube comments, a creator hearts them, or they reach 1, 10, 100, or more likes</string>
+</resources>

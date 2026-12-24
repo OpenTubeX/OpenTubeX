@@ -1,0 +1,677 @@
+/*
+  stylelint-disable liberty/use-logical-spec
+*/
+
+/*
+  Docked chapters side panel, only shown in fullscreen and full window mode:
+  the video is pushed aside to make room (see the panel push rules in
+  videoLayout.css). Outside of those modes the chapters appear in the watch
+  page sidebar instead. When the comments panel is open too, chapters takes
+  the available height is shared with the other open docks.
+*/
+.fullscreenDockResizeHandle {
+  position: absolute;
+  z-index: 5;
+  inset-inline: 10px;
+  inset-block-end: 0;
+  block-size: 10px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: row-resize;
+  touch-action: none;
+}
+
+.fullscreenDockResizeHandle::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 5px;
+  inset-inline-start: 50%;
+  inline-size: 42px;
+  block-size: 3px;
+  background-color: rgb(255 255 255 / 42%);
+  border-radius: calc(999px * var(--ui-roundness));
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 150ms ease;
+}
+
+.fullscreenDockResizeHandle:is(:hover, :focus-visible, :active)::after {
+  opacity: 1;
+}
+
+/* Fills the gap between the pushed video and the dock column. */
+.fullscreenDockWidthHandle {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  inset-block: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 12px)
+    calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 12px + var(--fullscreen-actions-footer-space, 0px));
+  inset-inline-end: calc(var(--side-panel-width) - 12px);
+  inline-size: 12px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.ftVideoPlayer:is(:fullscreen, .fullWindow) .fullscreenDockWidthHandle {
+  display: block;
+}
+
+.fullscreenDockWidthHandle::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(50% - 21px);
+  inset-inline-start: calc(50% - 1.5px);
+  inline-size: 3px;
+  block-size: 42px;
+  background-color: rgb(255 255 255 / 42%);
+  border-radius: calc(999px * var(--ui-roundness));
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.fullscreenDockWidthHandle:is(:hover, :focus-visible, :active)::after,
+.ftVideoPlayer.fullscreenDockWidthResizing .fullscreenDockWidthHandle::after {
+  opacity: 1;
+}
+
+.fullscreenDockReorderable :is(.chapterOverlayHeader, .fullscreenMetadataHeader),
+.fullscreenDockReorderable :deep(.transcriptHeader),
+.fullscreenDockReorderable :deep(.sponsorBlockHeader),
+.fullscreenDockReorderable :deep(.liveChatDockHeader),
+.fullscreenDockReorderable :deep(.fullscreenCommentHeader),
+.fullscreenDockReorderable :deep(.playlistDockHeader),
+.fullscreenDockReorderable :deep(.fullscreenDockHeader) {
+  cursor: grab !important;
+}
+
+.chapterOverlay {
+  position: absolute;
+  z-index: 4;
+  inset-block: 12px;
+  inset-inline-end: 12px;
+  display: flex;
+  flex-direction: column;
+  inline-size: calc(var(--side-panel-width) - 24px);
+  min-block-size: 0;
+  overflow: hidden;
+
+  /* Isolate dock content from the player and neighbouring panels. */
+  contain: layout paint;
+  background-color: var(--fullscreen-dock-bg);
+  border: 1px solid var(--side-nav-hover-color);
+  border-radius: calc(12px * var(--ui-roundness));
+  box-shadow: 0 8px 30px rgb(0 0 0 / 45%);
+  backdrop-filter: blur(14px);
+  color: var(--primary-text-color);
+  user-select: auto;
+  transition: transform 260ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.chapter-slide-enter-active,
+.chapter-slide-leave-active {
+  transition: transform 260ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* The docked panel keeps a 12px margin, so slide a bit further to leave no sliver. */
+.chapter-slide-enter-from,
+.chapter-slide-leave-to {
+  transform: translateX(calc(100% + 24px));
+}
+
+.chapter-slide-enter-from:dir(rtl),
+.chapter-slide-leave-to:dir(rtl) {
+  transform: translateX(calc(-100% - 24px));
+}
+
+.chapterOverlayHeader {
+  display: flex;
+  flex: 0 0 52px;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 14px 8px;
+  border-block-end: 1px solid rgb(255 255 255 / 10%);
+  background-color: rgb(20 20 20 / 52%);
+}
+
+.chapterOverlayTitle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-size: 18px;
+}
+
+.chapterOverlayTitleIcon {
+  display: block;
+  flex: 0 0 22px;
+  inline-size: 22px;
+  block-size: 22px;
+  fill: currentcolor;
+}
+
+.chapterOverlayClose {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border: 0;
+  border-radius: 50%;
+  background-color: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.chapterOverlayClose:hover,
+.chapterOverlayClose:focus-visible {
+  background-color: rgb(255 255 255 / 20%);
+}
+
+.chapterOverlayNote {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding-block: 8px;
+  padding-inline: 14px;
+  color: var(--tertiary-text-color);
+  font-size: 13px;
+}
+
+.chapterOverlay :deep(.chaptersWrapper) {
+  flex: 1;
+  min-block-size: 0;
+}
+
+/*
+  stylelint-enable liberty/use-logical-spec
+*/
+.fullscreenMetadataOverlay,
+.fullscreenTranscriptOverlay,
+.fullscreenSponsorBlockOverlay,
+.fullscreenLiveChatOverlay,
+.fullscreenCommentsOverlay,
+.fullscreenPlaylistOverlay,
+.fullscreenQueueOverlay,
+.fullscreenRecommendationsOverlay {
+  position: absolute;
+  z-index: 3;
+  inset-block: 12px;
+  inset-inline-end: 12px;
+  display: flex;
+  flex-direction: column;
+  inline-size: calc(var(--side-panel-width) - 24px);
+  overflow: hidden;
+  user-select: text;
+  color: var(--primary-text-color);
+  background-color: var(--fullscreen-dock-bg);
+  border: 1px solid var(--side-nav-hover-color);
+  border-radius: calc(12px * var(--ui-roundness));
+  box-shadow: 0 8px 30px rgb(0 0 0 / 45%);
+  visibility: hidden;
+  pointer-events: none;
+
+  /* Isolate dock content from the player and neighbouring panels. */
+  contain: layout paint;
+
+  /* Fullscreen docks are transformed and contained glass overlays, so nested
+     FtCards must not paint fixed viewport field layers inside them. */
+  --fixed-background-display: none;
+  --fixed-background-host-clip: border-box;
+  --fixed-background-host-attachment: scroll;
+
+  /*
+    Slide only, like the chapters dock. Fading the panel would make it the
+    backdrop root of its glass layer below while the opacity transition runs,
+    so the blur would sample the panel's own background instead of the video
+    and the panel would flash lighter until the transition ends.
+  */
+  transform: translateX(calc(100% + 24px));
+  transition: transform 250ms ease, visibility 0s 250ms;
+}
+
+.fullscreenMetadataOverlay:dir(rtl),
+.fullscreenTranscriptOverlay:dir(rtl),
+.fullscreenSponsorBlockOverlay:dir(rtl),
+.fullscreenLiveChatOverlay:dir(rtl),
+.fullscreenCommentsOverlay:dir(rtl),
+.fullscreenPlaylistOverlay:dir(rtl),
+.fullscreenQueueOverlay:dir(rtl),
+.fullscreenRecommendationsOverlay:dir(rtl) {
+  transform: translateX(calc(-100% - 24px));
+}
+
+/* Inline Shorts don't clip what lies beside them, so a closed dock there would
+   widen the page on phones. It only opens in fullscreen and full window. */
+.ftVideoPlayer.shortsPlayer:not(:fullscreen, .fullWindow) .fullscreenDockTheme:not(.open) {
+  transform: none;
+}
+
+/*
+  The glass blur lives on a pseudo-element because Chromium does not apply
+  nested backdrop-filters: with the blur on the panel itself, the sort menu's
+  own backdrop-filter inside it would stop working.
+*/
+.fullscreenMetadataOverlay::before,
+.fullscreenTranscriptOverlay::before,
+.fullscreenSponsorBlockOverlay::before,
+.fullscreenLiveChatOverlay::before,
+.fullscreenCommentsOverlay::before,
+.fullscreenPlaylistOverlay::before,
+.fullscreenQueueOverlay::before,
+.fullscreenRecommendationsOverlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  backdrop-filter: blur(14px);
+  pointer-events: none;
+}
+
+/* Suppressed during presentation mode switches; see videoLayout.css. */
+.ftVideoPlayer.presentationModeChanging .fullscreenMetadataOverlay,
+.ftVideoPlayer.presentationModeChanging .fullscreenTranscriptOverlay,
+.ftVideoPlayer.presentationModeChanging .fullscreenSponsorBlockOverlay,
+.ftVideoPlayer.presentationModeChanging .fullscreenLiveChatOverlay,
+.ftVideoPlayer.presentationModeChanging .fullscreenCommentsOverlay,
+.ftVideoPlayer.presentationModeChanging .fullscreenPlaylistOverlay,
+.ftVideoPlayer.presentationModeChanging .fullscreenQueueOverlay,
+.ftVideoPlayer.presentationModeChanging .fullscreenRecommendationsOverlay {
+  transition: none !important;
+}
+
+.ftVideoPlayer.presentationModeChanging .chapterOverlay {
+  transition: none !important;
+}
+
+.fullscreenMetadataOverlay.open,
+.fullscreenTranscriptOverlay.open,
+.fullscreenSponsorBlockOverlay.open,
+.fullscreenLiveChatOverlay.open,
+.fullscreenCommentsOverlay.open,
+.fullscreenPlaylistOverlay.open,
+.fullscreenQueueOverlay.open,
+.fullscreenRecommendationsOverlay.open {
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(0);
+  transition-delay: 0s;
+}
+
+.ftVideoPlayer.fullscreenCommentsOpen .fullscreenCommentsOverlay :deep(.watchVideo) {
+  flex: 1 1 auto;
+  block-size: 100%;
+  min-block-size: 0;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.ftVideoPlayer.fullscreenLiveChatOpen .fullscreenLiveChatTarget,
+.ftVideoPlayer.fullscreenLiveChatOpen .fullscreenLiveChatTarget :deep(.watchVideoSideBar) {
+  display: flex;
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.ftVideoPlayer.fullscreenLiveChatOpen .fullscreenLiveChatTarget :deep(.ft-card) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  background-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.fullscreenMetadataHeader {
+  display: flex;
+  flex: 0 0 52px;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 16px 8px;
+  border-block-end: 1px solid rgb(255 255 255 / 10%);
+  background-color: rgb(20 20 20 / 52%);
+}
+
+.fullscreenMetadataHeader h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.fullscreenDockHeading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.fullscreenDockHeadingIcon {
+  display: block;
+  flex: 0 0 18px;
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+.fullscreenMetadataClose {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 0;
+  color: inherit;
+  background-color: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.fullscreenMetadataClose:hover,
+.fullscreenMetadataClose:focus-visible {
+  background-color: rgb(255 255 255 / 20%);
+}
+
+.fullscreenMetadataTarget {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  isolation: isolate;
+  min-block-size: 0;
+  max-inline-size: 100%;
+  overflow: hidden auto;
+}
+
+.fullscreenMetadataTarget > :deep(.os-scrollbar-vertical) {
+  z-index: 2;
+}
+
+.fullscreenMetadataTarget :deep(.watchVideo) {
+  position: relative;
+  z-index: 0;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  margin: 0;
+  color: inherit;
+  background: transparent;
+  backdrop-filter: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* The rule above makes each card its own stacking context, so an icon button
+   dropdown cannot escape its card no matter how high it reaches and the card
+   after it paints over the dropdown. Lift the card while one is open, the same
+   way the normal layout raises .infoArea. */
+.fullscreenMetadataTarget :deep(.watchVideo:has(.iconDropdown)) {
+  z-index: 1;
+}
+
+/* Cards are flattened into the dock, so they have no background to fix. */
+.fullscreenMetadataTarget :deep(.watchVideo .fixedBackgroundLayer) {
+  display: none;
+}
+
+/* The dock scrolls vertically, which means it also clips the inline axis, and
+   its buttons sit against the start edge. A dropdown opening towards the start
+   would be cut off by the panel edge (and the video shows through where it is
+   missing), so open them towards the end where the panel has room. */
+.fullscreenMetadataTarget :deep(.iconDropdown.left) {
+  inset-inline: calc(50% - 10px) auto;
+}
+
+.fullscreenMetadataTarget :deep(.watchVideoInfo),
+.fullscreenMetadataTarget :deep(.videoDescription) {
+  flex: 0 0 auto;
+}
+
+.fullscreenMetadataTarget :deep(.watchVideoInfo) {
+  padding-block-end: 4px;
+}
+
+.fullscreenMetadataTarget :deep(.videoDescription),
+.fullscreenMetadataTarget :deep(.descriptionScroll) {
+  overflow: visible;
+  max-block-size: none;
+}
+
+.fullscreenMetadataTarget :deep(.videoHeader) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* The header text's inline-size containment drops its content width, so
+   stretch it across the column instead of letting it collapse. */
+.fullscreenMetadataTarget :deep(.videoHeaderText) {
+  align-self: stretch;
+}
+
+.fullscreenMetadataTarget :deep(.videoButtons) {
+  align-items: flex-start;
+  flex-direction: column;
+  inline-size: 100%;
+}
+
+.fullscreenMetadataTarget :deep(.videoOptions),
+.fullscreenMetadataTarget :deep(.videoOptionsMobileRow) {
+  max-inline-size: 100%;
+  flex-wrap: wrap;
+}
+
+.fullscreenMetadataTarget :deep(.datePublishedAndViewCount),
+.fullscreenMetadataTarget :deep(.profileRow) {
+  max-inline-size: 100%;
+}
+
+.fullscreenMetadataTarget :deep(.datePublishedAndViewCount) {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: flex-start;
+  row-gap: 2px;
+}
+
+/* The card's horizontal flex basis would reserve height in this column */
+.fullscreenMetadataTarget :deep(.profileRow) {
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  margin-block: 6px;
+}
+
+.fullscreenMetadataTarget :deep(.publishedDate) {
+  white-space: nowrap;
+}
+
+.fullscreenMetadataTarget :deep(.likeBarContainer) {
+  display: flex;
+  justify-content: flex-start;
+  inline-size: 100%;
+}
+
+.fullscreenMetadataTarget :deep(.likeSection) {
+  inline-size: min(210px, 100%);
+  max-inline-size: 100%;
+  margin-inline: 0;
+  text-align: start;
+}
+
+.fullscreenMetadataTarget :deep(.likeCounts) {
+  justify-content: flex-start;
+}
+
+.fullscreenTranscriptTarget,
+.fullscreenSponsorBlockTarget {
+  position: absolute;
+  inset: 0;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.fullscreenTranscriptOverlay .fullscreenTranscriptTarget :deep(.watchVideoTranscript),
+.fullscreenSponsorBlockOverlay .fullscreenSponsorBlockTarget :deep(.watchVideoSponsorBlock) {
+  box-sizing: border-box;
+  block-size: 100%;
+  max-block-size: none;
+  margin: 0;
+  overflow: hidden;
+  color: inherit;
+  background: transparent;
+  backdrop-filter: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.fullscreenTranscriptTarget :deep(.watchVideoTranscript) {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.fullscreenTranscriptTarget :deep(.transcriptHeader),
+.fullscreenSponsorBlockTarget :deep(.sponsorBlockHeader) {
+  flex: 0 0 52px;
+  padding-inline: 16px 8px;
+  border-block-end: 1px solid rgb(255 255 255 / 10%);
+  background-color: rgb(20 20 20 / 52%);
+}
+
+.fullscreenTranscriptTarget :deep(.transcriptHeaderAction),
+.fullscreenTranscriptTarget :deep(.transcriptHeaderActions .iconButton),
+.fullscreenSponsorBlockTarget :deep(.sponsorBlockHeaderActions button) {
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 0 !important;
+  color: inherit;
+  background-color: transparent;
+  border-radius: 50%;
+  font-size: 18px !important;
+}
+
+.fullscreenTranscriptTarget :deep(.transcriptHeaderAction:hover),
+.fullscreenTranscriptTarget :deep(.transcriptHeaderAction:focus-visible),
+.fullscreenTranscriptTarget :deep(.transcriptHeaderActions .iconButton:hover),
+.fullscreenTranscriptTarget :deep(.transcriptHeaderActions .iconButton:focus-visible),
+.fullscreenSponsorBlockTarget :deep(.sponsorBlockHeaderActions button:hover:not(:disabled)),
+.fullscreenSponsorBlockTarget :deep(.sponsorBlockHeaderActions button:focus-visible:not(:disabled)) {
+  background-color: rgb(255 255 255 / 20%);
+}
+
+.fullscreenTranscriptTarget :deep(.transcriptHeaderAction.active) {
+  background-color: rgb(255 255 255 / 34%);
+}
+
+.fullscreenTranscriptTarget :deep(.transcriptHeaderAction.active:is(:hover, :focus-visible)) {
+  background-color: rgb(255 255 255 / 42%);
+}
+
+.fullscreenTranscriptTarget :deep(.transcriptControls) {
+  display: flex;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  inline-size: 100%;
+  margin-block: 16px;
+  padding-inline: 16px;
+}
+
+.fullscreenTranscriptTarget :deep(.transcriptControls .ft-input) {
+  color: var(--primary-text-color);
+}
+
+.fullscreenTranscriptTarget :deep(.transcriptControls .ft-input::placeholder) {
+  color: var(--tertiary-text-color);
+}
+
+.fullscreenTranscriptTarget :deep(.transcriptSegments) {
+  flex: 1 1 auto;
+  max-block-size: none;
+  padding-inline: 8px;
+}
+
+:is(
+  .chapterOverlay,
+  .fullscreenMetadataTarget,
+  .fullscreenTranscriptTarget,
+  .fullscreenSponsorBlockTarget,
+  .fullscreenLiveChatTarget,
+  .fullscreenCommentsOverlay
+) :deep(.os-scrollbar-vertical) {
+  --os-padding-axis: 0;
+}
+
+.fullscreenQueueTarget,
+.fullscreenRecommendationsTarget {
+  position: absolute;
+  inset: 0;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+:is(.fullscreenQueueTarget, .fullscreenRecommendationsTarget) :deep(.phonePanelHost),
+:is(.fullscreenQueueTarget, .fullscreenRecommendationsTarget) :deep(.panelContent) {
+  block-size: 100%;
+}
+
+:is(.fullscreenQueueTarget, .fullscreenRecommendationsTarget) :deep(.os-scrollbar-vertical) {
+  --os-padding-axis: 0;
+}
+
+.fullscreenPlaylistTarget {
+  position: absolute;
+  inset: 0;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.fullscreenPlaylistTarget :deep(.watchVideoPlaylist) {
+  box-sizing: border-box;
+  block-size: 100%;
+  margin: 0;
+  padding-block-start: 0;
+  overflow: hidden;
+  color: inherit;
+  background-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.fullscreenPlaylistTarget :deep(.playlistItemsWrapper) {
+  block-size: auto;
+  min-block-size: 0;
+}
+
+/* Like metadata, a stacked playlist needs a whole-panel scroller when its
+   fixed information block leaves no height for the video list. */
+.ftVideoPlayer.fullscreenPlaylistOpen:is(
+  .fullscreenMetadataOpen,
+  .fullscreenTranscriptOpen,
+  .fullscreenSponsorBlockOpen,
+  .fullscreenLiveChatOpen,
+  .fullscreenCommentsOpen,
+  .chaptersOverlayOpen
+) .fullscreenPlaylistTarget :deep(.fullscreenPlaylistContent) {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.ftVideoPlayer.fullscreenPlaylistOpen:is(
+  .fullscreenMetadataOpen,
+  .fullscreenTranscriptOpen,
+  .fullscreenSponsorBlockOpen,
+  .fullscreenLiveChatOpen,
+  .fullscreenCommentsOpen,
+  .chaptersOverlayOpen
+) .fullscreenPlaylistTarget :deep(:is(.playlistItemsList, .playlistItemsWrapper)) {
+  flex: 0 0 auto;
+  block-size: auto;
+  overflow: visible;
+}
+
+.ftVideoPlayer.classicPlayerControls .chapterOverlay {
+  background-color: rgb(12 12 12 / 88%);
+}

@@ -1,0 +1,181 @@
+import {
+  autoSaveChannelPreference,
+  getSavedChannelPreference,
+  saveChannelPreferenceWithToast,
+} from '../../helpers/channel-preferences'
+import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../helpers/player/autoQuality'
+
+/** Applies and saves the channel's playback settings: rate, quality, audio track, volume, subtitles and SponsorBlock. */
+export const channelPreferencesComputed = {
+  sponsorBlockChannelWhitelist: function () {
+    const whitelist = this.$store.getters.getSponsorBlockChannelWhitelist
+    return Array.isArray(whitelist) ? whitelist : []
+  },
+  isSponsorBlockChannelWhitelisted: function () {
+    return Boolean(this.channelId) && this.sponsorBlockChannelWhitelist.includes(this.channelId)
+  },
+  sponsorBlockAutoSkipDisabled: function () {
+    return this.sponsorBlockAutoSkipTemporarilyDisabled || this.isSponsorBlockChannelWhitelisted
+  },
+}
+
+export const channelPreferencesMethods = {
+  /**
+   * Called by manual actions, which check the settings in the UI
+   * @param {import('../../helpers/channel-preferences').ChannelPreferenceType} type
+   */
+  saveChannelPreferenceManually(type) {
+    const value = {
+      playbackSpeed: this.currentPlaybackRate,
+      videoQuality: this.normalizeVideoQuality(this.currentVideoQuality),
+      audioTrack: this.currentAudioTrack,
+      subtitlesState: this.currentSubtitlesState,
+      volume: this.currentVolume
+    }[type]
+    // Without a quality to save
+    if (value === '') {
+      return
+    }
+
+    saveChannelPreferenceWithToast(this.$store, this.channelId, type, value, this.t)
+  },
+
+  handleSponsorBlockAutoSkipToggle: function(enabled) {
+    this.sponsorBlockAutoSkipTemporarilyDisabled = !enabled
+  },
+
+  handleSponsorBlockChannelWhitelistToggle: function(whitelisted) {
+    if (!this.channelId) {
+      return
+    }
+
+    const whitelist = new Set(this.sponsorBlockChannelWhitelist)
+    if (whitelisted) {
+      whitelist.add(this.channelId)
+    } else {
+      whitelist.delete(this.channelId)
+    }
+
+    this.$store.dispatch('updateSponsorBlockChannelWhitelist', [...whitelist])
+  },
+
+  /**
+   * @param {string} newQuality
+   */
+  updateVideoQuality(newQuality) {
+    this.currentVideoQuality = this.normalizeVideoQuality(newQuality)
+  },
+
+  /**
+   * Saves a setting the user changed for the video's channel, when that setting saves automatically.
+   * @param {import('../../helpers/channel-preferences').ChannelPreferenceType} type
+   * @param {unknown} value
+   */
+  handleChannelPreferenceUserSet(type, value) {
+    autoSaveChannelPreference(this.$store, this.channelId, type, value)
+  },
+
+  /**
+   * @param {string} newQuality
+   */
+  handleVideoQualityUserSet(newQuality) {
+    const quality = this.normalizeVideoQuality(newQuality)
+    if (quality.length > 0) {
+      this.handleChannelPreferenceUserSet('videoQuality', quality)
+    }
+  },
+
+  /**
+   * @param {import('../../helpers/player/defaultAudioTrack').PickedAudioTrack} track
+   */
+  handleAudioTrackUserSet(track) {
+    this.pickedAudioTracks.set(this.videoId, track)
+    if (track.language !== null) {
+      this.handleChannelPreferenceUserSet('audioTrack', track.language)
+    }
+  },
+
+  /**
+   * @param {boolean} enabled
+   */
+  handleSubtitlesStateUserSet(enabled) {
+    this.currentSubtitlesState = enabled
+    this.handleChannelPreferenceUserSet('subtitlesState', enabled)
+  },
+
+  /**
+   * @param {boolean} enabled
+   */
+  updateSubtitlesState(enabled) {
+    this.currentSubtitlesState = enabled
+  },
+
+  /**
+   * @param {number} volume
+   */
+  handleVolumeUserSet(volume) {
+    this.currentVolume = volume
+    this.handleChannelPreferenceUserSet('volume', volume)
+  },
+
+  /**
+   * @param {number} volume
+   */
+  updateVolume(volume) {
+    this.currentVolume = volume
+  },
+
+  /**
+   * @param {string | number | null | undefined} quality
+   * @returns {string}
+   */
+  normalizeVideoQuality(quality) {
+    const normalizedQuality = quality == null ? '' : String(quality)
+
+    // Auto is broken with SABR, so fall back to a fixed quality there.
+    // The player checks the streams it actually received as well, as yt-dlp
+    // can fall back to the built-in extraction method.
+    if (normalizedQuality === 'auto' && !playbackEngineSupportsAutoQuality(this.videoPlaybackEngine, this.$store.getters.getBuiltInStreams)) {
+      return getAutoQualityFallback()
+    }
+
+    return normalizedQuality
+  },
+
+  getDefaultVideoQuality() {
+    return this.normalizeVideoQuality(this.$store.getters.getDefaultQuality)
+  },
+
+  initializePlaybackRate() {
+    if (this.musicMode) {
+      this.currentPlaybackRate = 1
+      return
+    }
+
+    if (this.playerHandoffState?.playbackRate !== undefined) {
+      this.currentPlaybackRate = this.playerHandoffState.playbackRate
+      return
+    }
+
+    if (this.isMusicVideo) {
+      this.currentPlaybackRate = 1
+      return
+    }
+
+    const savedRate = getSavedChannelPreference(this.$store, this.channelId, 'playbackSpeed')
+    this.currentPlaybackRate = savedRate === undefined ? this.$store.getters.getDefaultPlayback : savedRate
+  },
+
+  initializeVideoQuality() {
+    if (this.playerHandoffState?.videoQuality) {
+      this.currentVideoQuality = this.playerHandoffState.videoQuality
+      return
+    }
+
+    const savedQuality = getSavedChannelPreference(this.$store, this.channelId, 'videoQuality')
+    // The player lowers it on metered and roaming networks, and raises it again when the network changes
+    this.currentVideoQuality = savedQuality === undefined
+      ? this.getDefaultVideoQuality()
+      : this.normalizeVideoQuality(savedQuality)
+  },
+}

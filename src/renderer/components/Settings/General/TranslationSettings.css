@@ -1,0 +1,116 @@
+/* Below the row's text, where its languages start. */
+.translationLanguages {
+  display: flex;
+  flex-wrap: wrap;
+
+  /* Rows stay 48px apart so the remove buttons' touch targets never overlap. */
+  gap: 8px;
+  list-style: none;
+  margin-block: 12px 0;
+  padding: 0;
+}
+
+/* Outlined input chips, 40px tall to match the settings text size, with a
+   trailing remove icon whose touch target extends past the chip to 48px. */
+.translationLanguage {
+  align-items: center;
+  border: 1px solid var(--divider-color);
+  border-radius: var(--shape-corner-small);
+  box-sizing: border-box;
+  color: var(--primary-text-color);
+  display: flex;
+  font-size: 16px;
+  font-weight: 500;
+  gap: 6px;
+  line-height: 24px;
+  max-inline-size: 100%;
+  min-block-size: 40px;
+  padding-inline: 16px 6px;
+  transition: opacity var(--motion-fast-effects);
+}
+
+.translationLanguage:has(.translationLanguageRemove:disabled) {
+  opacity: 0.38;
+}
+
+.translationLanguageRemove {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--shape-corner-full);
+  block-size: 28px;
+  color: var(--secondary-text-color);
+  cursor: pointer;
+  display: flex;
+  flex: none;
+  font-size: 20px;
+  inline-size: 28px;
+  justify-content: center;
+  padding: 0;
+  position: relative;
+  transition: background-color var(--motion-fast-effects), color var(--motion-fast-effects);
+}
+
+.translationLanguageRemove::after {
+  content: '';
+  inset: -10px;
+  position: absolute;
+}
+
+.translationLanguageRemove:disabled {
+  cursor: not-allowed;
+}
+
+.translationLanguageRemove:is(:hover, :focus-visible):not(:disabled) {
+  background-color: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+  color: var(--primary-text-color);
+}
+
+.translationLanguageRemove:active:not(:disabled) {
+  background-color: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
+}
+
+.translationModelsTotal {
+  color: var(--secondary-text-color);
+  font-size: 16px;
+}
+
+.translationModelArrow {
+  color: var(--secondary-text-color);
+  font-size: 16px;
+  margin-inline: 6px;
+  vertical-align: -2px;
+}
+
+/* The arrow points the way the text reads. */
+.translationModelArrow:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+.translationModelSize {
+  color: var(--secondary-text-color);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.translationLanguageDownloading {
+  color: var(--secondary-text-color);
+  padding-inline-end: 10px;
+}
+
+/* A kept model's pin is filled with the accent color. */
+.translationModelKeep[aria-pressed='true'] {
+  background-color: var(--accent-color);
+  color: var(--text-with-accent-color);
+}
+
+.translationModelKeep[aria-pressed='true']:is(:hover, :focus-visible):not(:disabled) {
+  background-color: color-mix(in srgb, var(--accent-color) 88%, var(--text-with-accent-color));
+  color: var(--text-with-accent-color);
+}
+
+/* Long language names wrap inside the chip instead of overflowing narrow rows. */
+.translationModelName {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}

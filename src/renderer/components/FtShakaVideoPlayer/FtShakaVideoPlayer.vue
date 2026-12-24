@@ -1,173 +1,616 @@
 <template>
   <div
-    ref="container"
-    class="ftVideoPlayer shaka-video-container"
+    class="ftVideoPlayerHost"
     :class="{
-      fullWindow: fullWindowEnabled,
-      sixteenByNine: forceAspectRatio && !fullWindowEnabled
+      ambientWideLayout: theatrePossible && !useTheatreMode,
+      theatreUnavailable: !theatrePossible,
+      shortsPlayer,
+      downloadedPlayer: downloaded
     }"
   >
-    <!-- eslint-disable-next-line vuejs-accessibility/media-has-caption -->
-    <video
-      ref="video"
-      class="player"
-      preload="auto"
-      crossorigin="anonymous"
-      playsinline
-      :autoplay="autoplayVideos ? true : null"
-      :poster="thumbnail"
-      @play="handlePlay"
-      @pause="handlePause"
-      @ended="handleEnded"
-      @canplay="handleCanPlay"
-      @volumechange="updateVolume"
-      @timeupdate="handleTimeupdate"
-      @enterpictureinpicture="handleEnterPictureInPicture"
-      @leavepictureinpicture="handleLeavePictureInPicture"
+    <Teleport to="body">
+      <Transition
+        name="lights-off"
+        appear
+      >
+        <LightsOffOverlay
+          v-if="lightsOffVisible"
+          :player="container"
+        />
+      </Transition>
+    </Teleport>
+    <!-- Expanded Ambient Mode's backdrop already spreads the glow across the page. -->
+    <canvas
+      v-show="ambientModeVisible && !ambientBackdropShown"
+      ref="ambientLayoutCanvas"
+      class="ambientLayoutCanvas"
+      aria-hidden="true"
     />
-    <!--
-      VR playback is only possible for VR videos with "EQUIRECTANGULAR" projection
+    <canvas
+      v-show="ambientModeVisible"
+      ref="ambientCanvas"
+      class="ambientCanvas"
+      aria-hidden="true"
+    />
+    <!-- Keep the ambient surface outside the element measured by the scroll mini player. -->
+    <div
+      ref="scrollMiniAnchor"
+      class="scrollMiniAnchor"
+      aria-hidden="true"
+    />
+    <div
+      v-if="fullWindowEnabled"
+      class="fullWindowPlaceholder"
+      :style="{ height: `${fullWindowPlaceholderHeight}px` }"
+      aria-hidden="true"
+    />
+    <div
+      v-if="scrollMiniPlayerActive || scrollMiniPlayerDragStyle || (mobileMiniBar && scrollMiniPlayerAnimating)"
+      ref="scrollMiniPlaceholder"
+      class="scrollMiniPlaceholder"
+      :style="{ height: `${scrollMiniPlaceholderHeight}px` }"
+      aria-hidden="true"
+    />
+    <!-- eslint-disable vue/html-indent -->
+    <Teleport
+      to="#cross-tab-mini-player-layer"
+      :disabled="!scrollMiniPlayerDragStyle && !scrollMiniPlayerDetached && !(mobileMiniBar && (scrollMiniPlayerActive || scrollMiniPlayerAnimating))"
+    >
+    <!-- Keep controls visibility out of :class: Vue would erase Shaka's
+         no-cursor class when the controls time out.
+         Keep the inactivity delay available while paused: pointer activity can
+         schedule the timer before a click resumes playback. Paused interface
+         visibility uses its own reveal timer. -->
+    <div
+      ref="container"
+      :data-playing-interface-hide-delay="playingInterfaceHideDelay"
+      class="ftVideoPlayer shaka-video-container"
+      data-title-tooltips-above
+      :data-tab-id="tabId"
+      :data-action-dock-visible="actionDockVisible"
+      :data-player-controls-shown="playerControlsShown"
+      :data-shaka-controls-shown="shakaControlsShown"
+      :data-seek-only-controls="seekOnlyControls || undefined"
+      :data-submenu-opened="isSubMenuOpened"
+      :inert="scrollMiniPlayerDismissed"
+      :aria-hidden="scrollMiniPlayerDismissed ? 'true' : undefined"
+      :class="[dockedPanelClasses, {
+        downloadedPlayer: downloaded,
+        autoQualityUnavailable: !autoQualitySupported,
+        classicPlayerControls: !useFrostedGlassPlayerUi,
+        fullWindow: fullWindowLayout,
+        tvUpNextShown: showTvUpNext && $slots['tv-up-next'] !== undefined,
+        shortsPlayer,
+        shortsPaused: shortsPaused && hasLoaded,
+        sixteenByNine: (audioPlayerMode || (!shortsPlayer && !videoLayoutReady)) &&
+          !fullWindowEnabled && !scrollMiniPlayerActive,
+        musicAudioPlayer: audioPlayerMode,
+        scrollMiniPlayer: scrollMiniPlayerActive,
+        scrollPinnedPlayer,
+        mobileMiniBar: mobileMiniBar && (scrollMiniPlayerActive || scrollMiniPlayerAnimating),
+        mobileMiniBarSingleRow,
+        scrollMiniPlayerStashed,
+        scrollMiniPlayerStashedRight: scrollMiniPlayerStashedSide === 'right',
+        scrollMiniPlayerAnimating,
+        scrollMiniPlayerDismissed,
+        chaptersOverlayOpen: showChaptersOverlay && chapters.length > 0,
+        endedScreenVisible,
+        fullscreenDockLayoutOpen,
+        portraitFullscreenDocks,
+        fullscreenAmbientBarsVisible,
+        fullscreenDockResizing,
+        fullscreenDockReordering,
+        fullscreenDockWidthResizing,
+        mobileFullscreenSwipeEnabled: enableMobileFullscreenSwipe,
+        mobileFullscreenSwiping,
+        mobileFullscreenSwipeSettling,
+        touchControlsLocked,
+        videoHidden,
+        presentationModeChanging,
+        videoZoomPannable: videoZoomPanReady,
+        videoZoomPanning,
+        videoZoomPinching,
+        videoZoomTouchEnabled: videoZoomPossible,
+        vrMode: useVrMode,
+        playerPaused: playerPaused && hasLoaded,
+        liveEdge: atLiveEdge,
+        bufferingSpinnerShown,
+        autoplayPending: autoplayLoading,
+        endedScreenShown: showEndedScreen && endedRecommendations.length > 0,
+        pausedInterfaceRevealed,
+        hidePlayerControlsWhenPaused: !showPlayerControlsWhenPaused,
+        hideVideoTitleWhenPaused: !showVideoTitleWhenPaused,
+        hideFullscreenVideoTitle,
+        hideFullscreenActionsWhenPaused: !showFullscreenActionsWhenPaused,
+        captionsUseAppFont
+      }]"
+      :style="[
+        captionPlayerVariables,
+        fullscreenDockWidthStyle,
+        { '--inline-player-aspect-ratio': audioPlayerMode ? 16 / 9 : (annotationVideoAspectRatio ?? 16 / 9) },
+        scrollMiniPlayerActive ? scrollMiniPlayerStyle : undefined,
+        scrollMiniPlayerDragStyle,
+        { '--mobile-fullscreen-actions-block-size': `${fullscreenActionsBlockSize}px` },
+        {
+          '--sponsorblock-notice-inline-size': `${sponsorBlockNoticeSize.inline}px`,
+          '--sponsorblock-notice-block-size': `${sponsorBlockNoticeSize.block}px`
+        },
+        shortsPlayer ? { '--shorts-aspect-ratio': shortsAspectRatio } : undefined
+      ]"
+      @mouseenter="handleScrollMiniPlayerEnter"
+      @mousemove.capture="handlePlayerMouseMove"
+      @mouseleave="handlePlayerMouseLeave"
+      @pointerenter="handleVideoZoomPointerEnter"
+      @pointerleave="handleVideoZoomPointerLeave"
+      @pointermove.passive="trackVideoZoomHover"
+      @pointerdown.capture="handleVideoZoomPointerDown"
+      @touchend.capture="handlePlayerTouchEnd"
+      @focusin="handlePlayerFocusIn"
+      @focusout="handlePlayerFocusOut"
+      @contextmenu="positionShortsContextMenu"
+      @contextmenu.capture="handlePlayerContextMenu"
+      @dblclick.capture="handlePlayerControlDoubleClick"
+    >
+      <!-- Ambient glow surface for fullscreen, where the host-level canvases are not rendered. -->
+      <canvas
+        v-show="ambientModeVisible"
+        ref="ambientFullscreenCanvas"
+        class="ambientFullscreenCanvas"
+        aria-hidden="true"
+      />
+      <!-- eslint-disable-next-line vuejs-accessibility/media-has-caption -->
+      <video
+        ref="video"
+        class="player"
+        :class="{ audioOnly: audioOnlyMedia, musicAudioTrack, mirrored: mirrorVideo, quarterTurned: videoRotation % 180 !== 0 }"
+        :style="videoZoomStyle"
+        preload="auto"
+        crossorigin="anonymous"
+        playsinline
+        :autoplay="autoplayMedia ? true : null"
+        :loop="shortsPlayer && loopShorts && !autoplayEnabled"
+        @play="handlePlay"
+        @playing="handlePlaying"
+        @waiting="handleWaiting"
+        @pause="handlePause"
+        @ended="handleEnded"
+        @seeking="handleSeeking"
+        @seeked="handleSeeked"
+        @loadeddata="handleMediaFrameLoaded(true)"
+        @emptied="handleMediaFrameLoaded(false)"
+        @canplay="handleCanPlay"
+        @resize="handleVideoResize"
+        @transitionend="settleVideoRotation"
+        @volumechange="updateVolume"
+        @timeupdate="handleTimeupdate"
+        @ratechange="handleRateChange"
+        @loadedmetadata="handleAbRepeatDurationChange(); updateMobileMiniBarProgress()"
+        @durationchange="handleAbRepeatDurationChange(); updateMobileMiniBarProgress()"
+        @enterpictureinpicture="handleEnterPictureInPicture"
+        @leavepictureinpicture="handleLeavePictureInPicture"
+      />
+      <!--
+        Keep the decoded poster and its resolution fallback through playback.
+        It also fills the inline player during PiP; the native poster attribute
+        can't, as Chromium may stretch it across the PiP surface (#362). The
+        poster covers Chromium's PiP message, so show our own instead. The
+        image is decorative, so only that message reaches assistive technology.
+      -->
+      <div
+        v-if="thumbnail"
+        v-show="audioPlayerMode
+          ? mobileMiniBar && (scrollMiniPlayerActive || scrollMiniPlayerDragStyle || scrollMiniPlayerAnimating)
+          : showPoster || pictureInPictureActive || showCountdownOverlay || showEndedScreen"
+        class="countdownPoster"
+        :class="{ endedPoster: !audioPlayerMode && showEndedScreen }"
+      >
+        <FtRetryImage
+          :src="thumbnail"
+          alt=""
+        />
+        <div
+          v-if="pictureInPictureActive && !audioPlayerMode"
+          class="pictureInPictureMessage"
+        >
+          <FtIcon
+            :icon="['fas', 'picture-in-picture']"
+            class="pictureInPictureIcon"
+            aria-hidden="true"
+          />
+          <span class="pictureInPictureText">
+            {{ $t('Video.Player.Playing in Picture-in-Picture') }}
+          </span>
+        </div>
+      </div>
+      <EndedScreen
+        :ended-screen="endedScreen"
+        :player-locale="playerLocale"
+        :show-ended-screen="showEndedScreen"
+      />
+      <MusicAudioSurface
+        :ambient-backdrop="ambientBackdrop"
+        :music-audio="musicAudio"
+        :scroll-mini-player="scrollMiniPlayer"
+        :thumbnail="thumbnail"
+        :title="title"
+        :artist="artist"
+        :channel-thumbnail="channelThumbnail"
+      />
+      <div
+        v-if="voiceOverTranslationState === 'loading'"
+        class="voiceOverTranslationProgress shaka-no-propagation"
+        role="status"
+        aria-live="polite"
+      >
+        <FtLoader
+          class="voiceOverTranslationProgressSpinner"
+          inline
+          size="16px"
+          :tab-loading-indicator="false"
+        />
+        {{ $t('Video.Player.Voice-over Translation.Progress') }}
+      </div>
+      <StreamNotices
+        :connection-status="connectionStatus"
+        :stream-recovery-notice="streamRecoveryNotice"
+      />
+      <FtPaidPromotionBadge
+        v-if="showPaidPromotion"
+        class="paidPromotionOverlay shaka-no-propagation"
+      />
+      <ShortsTopControls
+        :playback-intent="playbackIntent"
+        :presentation="presentation"
+        :scroll-mini-player="scrollMiniPlayer"
+        :shorts-controls="shortsControls"
+        :shorts-player="shortsPlayer"
+        :shorts-paused="shortsPaused"
+        :playback-ended="playbackEnded"
+      />
+      <div
+        v-if="shortsPlayer"
+        class="shortsFullscreenMetadata shaka-no-propagation"
+        @click.stop
+        @dblclick.stop
+      >
+        <div class="shortsFullscreenMetadataSide">
+          <slot name="shorts-fullscreen-metadata" />
+        </div>
+        <div
+          class="shortsFullscreenVideoSpace"
+          aria-hidden="true"
+        />
+      </div>
+      <AutoplayCountdownOverlay
+        :next-video-countdown="nextVideoCountdown"
+        :video-geometry="videoGeometry"
+        :autoplay-countdown="autoplayCountdown"
+      />
+      <!-- The TV layout shows what plays next below the controls. -->
+      <div
+        v-if="showTvUpNext && $slots['tv-up-next']"
+        class="tvUpNext shaka-no-propagation"
+        :class="{ tvUpNextVisible: playerControlsShown || tvUpNextFocused || tvOverlayRequested }"
+        @click.stop
+        @dblclick.stop
+        @focusin="tvUpNextFocused = true"
+        @focusout="handleTvUpNextFocusOut"
+      >
+        <slot name="tv-up-next" />
+      </div>
+      <FullscreenActions
+        :fullscreen-actions="fullscreenActions"
+        :fullscreen-panels="fullscreenPanels"
+        :player-interface="playerInterface"
+        :shorts-controls="shortsControls"
+        :sponsor-block="sponsorBlock"
+        :shorts-phone-panels="shortsPhonePanels"
+        :video-id="videoId"
+        :external-url="externalUrl"
+        :playlist-id="playlistId"
+        :is-live="isLive"
+        :playlist-video-data="playlistVideoData"
+        :quick-bookmarked="quickBookmarked"
+        :quick-bookmark-title="quickBookmarkTitle"
+        :quick-bookmark-icon="quickBookmarkIcon"
+      />
+      <!--
+      VR playback is only possible for VR videos with "EQUIRECTANGULAR" projection and VR180 videos
       This intentionally doesn't use the "useVrMode" computed prop,
       as that changes depending on the active format,
       but as we initialize the shaka-player UI once per watch page,
       the canvas has to exist even in audio-only mode, because the user may switch to DASH later.
     -->
-    <canvas
-      v-if="vrProjection === 'EQUIRECTANGULAR'"
-      ref="vrCanvas"
-      class="vrCanvas"
-    />
-    <div
-      v-if="showStats"
-      class="stats"
-    >
-      <span>{{ t('Video.Player.Stats.Video ID', { videoId }) }}</span>
-      <br>
-      <span>{{ t('Video.Player.Stats.Media Formats', { formats: format }) }}</span>
-      <br>
-      <span>{{ t('Video.Player.Stats.Bitrate', { bitrate: stats.bitrate }) }}</span>
-      <br>
-      <span>{{ t('Video.Player.Stats.Volume', { volumePercentage: stats.volume }) }}</span>
-      <br>
-      <template
-        v-if="format !== 'legacy'"
-      >
-        <span>{{ t('Video.Player.Stats.Bandwidth', { bandwidth: stats.bandwidth }) }}</span>
-        <br>
-      </template>
-      <span>{{ t('Video.Player.Stats.Buffered', { bufferedPercentage: stats.buffered }) }}</span>
-      <br>
-      <span
-        v-if="format === 'audio'"
-      >{{ t('Video.Player.Stats.CodecAudio', stats.codecs) }}</span>
-      <span
-        v-else-if="stats.codecs.audioItag && stats.codecs.videoItag"
-      >{{ t('Video.Player.Stats.CodecsVideoAudio', stats.codecs) }}</span>
-      <span
-        v-else
-      >{{ t('Video.Player.Stats.CodecsVideoAudioNoItags', stats.codecs) }}</span>
-      <br>
-      <span>{{ t('Video.Player.Stats.Player Dimensions', playerDimensions) }}</span>
-      <br>
-      <template
-        v-if="format !== 'audio'"
-      >
-        <span>{{ t('Video.Player.Stats.Resolution', stats.resolution) }}</span>
-        <br>
-        <span>{{ t('Video.Player.Stats.Dropped Frames / Total Frames', stats.frames) }}</span>
-      </template>
-    </div>
-    <Transition name="fade">
+      <canvas
+        v-if="vrProjection === 'EQUIRECTANGULAR' || vrProjection === 'VR180'"
+        ref="vrCanvas"
+        class="vrCanvas"
+      />
+      <FtVideoAnnotations
+        v-if="!hideAnnotations"
+        v-model:hidden="annotationsHidden"
+        :active="isActiveTab"
+        :annotations="shownAnnotations"
+        :video-aspect-ratio="annotationVideoAspectRatio"
+        :video-fit="annotationVideoFit"
+      />
       <div
-        v-if="showValueChangePopup"
-        class="valueChangePopup"
-        :class="{ 'invert-content-order': invertValueChangeContentOrder }"
+        v-if="secondaryCaptionText"
+        class="secondaryCaptions"
+        :class="{ secondaryCaptionsAtTop: secondaryCaptionPosition.atTop }"
+        :style="[secondaryCaptionsBox, { textAlign: secondaryCaptionPosition.align, alignItems: secondaryCaptionPosition.alignItems }, captionStyle.text]"
+        translate="no"
       >
-        <font-awesome-icon
-          v-if="valueChangeIcon"
-          :icon="['fas', valueChangeIcon]"
-        />
-        <span>{{ valueChangeMessage }}</span>
+        <span :style="{ backgroundColor: captionStyle.background }">{{ secondaryCaptionText }}</span>
       </div>
-    </Transition>
-    <div
-      v-if="showOfflineMessage"
-      class="offlineWrapper"
-    >
-      <FontAwesomeLayers
-        class="offlineIcon"
+      <FullscreenPanels
+        :chapter-loop="chapterLoop"
+        :chapters-overlay="chaptersOverlay"
+        :fullscreen-panels="fullscreenPanels"
+        :kept-controls="keptControls"
+        :presentation="presentation"
+        :thumbnails="thumbnails"
+        :chapters="chapters"
+        :chapters-kind="chaptersKind"
+        :current-chapter-index="currentChapterIndex"
+        :thumbnail="thumbnail"
+      />
+      <PlayerStatsOverlay
+        :player-stats="playerStats"
+        :video-id="videoId"
+        :format="format"
+      />
+      <!-- A pinch sets the opacity and videoFillZoomSnapReady as it moves (useVideoZoom.js). -->
+      <div
+        v-if="videoZoomPinching"
+        class="videoFillZoomEdges"
+        style="opacity: 0;"
         aria-hidden="true"
       >
-        <FontAwesomeIcon :icon="['fas', 'wifi']" />
-        <FontAwesomeIcon :icon="['fas', 'slash']" />
-      </FontAwesomeLayers>
-      <p class="offlineMessage">
-        <span>
-          {{ t('Video.Player.You appear to be offline') }}
-        </span>
-        <br>
-        <span class="offlineMessageSubtitle">
-          {{ t('Video.Player.Playback will resume automatically when your connection comes back') }}
-        </span>
-      </p>
-    </div>
-    <div
-      v-if="sponsorBlockShowSkippedToast && skippedSponsorBlockSegments.length > 0"
-      class="skippedSegmentsWrapper"
-    >
-      <p
-        v-for="{ uuid, translatedCategory } in skippedSponsorBlockSegments"
-        :key="uuid"
-        class="skippedSegment"
+        <span class="videoFillZoomEdge videoFillZoomEdgeTop" />
+        <span class="videoFillZoomEdge videoFillZoomEdgeRight" />
+        <span class="videoFillZoomEdge videoFillZoomEdgeBottom" />
+        <span class="videoFillZoomEdge videoFillZoomEdgeLeft" />
+      </div>
+      <ValueChangePopup
+        :gestures="gestures"
+        :playback-speed="playbackSpeed"
+        :value-change-popup="valueChangePopup"
+        :video-zoom-gestures="videoZoomGestures"
+      />
+      <div
+        v-if="showOfflineMessage"
+        class="offlineWrapper"
       >
-        {{ t('Video.Player.Skipped segment', { segmentCategory: translatedCategory }) }}
-      </p>
+        <ft-icon
+          class="offlineIcon"
+          :icon="['fas', 'wifi-slash']"
+          aria-hidden="true"
+        />
+        <p class="offlineMessage">
+          <span class="offlineMessageTitle">
+            {{ $t('Video.Player.You appear to be offline') }}
+          </span>
+          <span class="offlineMessageSubtitle">
+            {{ $t('Video.Player.Playback will resume automatically when your connection comes back') }}
+          </span>
+        </p>
+      </div>
+      <WaitCountdownOverlay :wait-countdown="waitCountdown" />
+      <SponsorBlockNotices
+        :sponsor-block="sponsorBlock"
+        :up-next-prompt="upNextPrompt"
+        @up-next-play="emit('up-next-play')"
+      />
+      <SponsorBlockSubmissionMenu
+        :sponsor-block="sponsorBlock"
+        :video="video"
+      />
+      <MobileMiniBar
+        :gestures="gestures"
+        :mini-player-buttons="miniPlayerButtons"
+        :player-locale="playerLocale"
+        :scroll-mini-player="scrollMiniPlayer"
+        :title="title"
+        :channel-name="channelName"
+        :playback-ended="playbackEnded"
+      />
+      <FloatingMiniPlayerControls
+        :mini-player-buttons="miniPlayerButtons"
+        :player-locale="playerLocale"
+        :scroll-mini-player="scrollMiniPlayer"
+        :title="title"
+        :playback-ended="playbackEnded"
+      />
+      <!-- The lock handles its presses before any element sees them. -->
+      <button
+        v-if="touchControlsLocked"
+        ref="touchControlsUnlockButton"
+        type="button"
+        class="touchControlsUnlockButton"
+        :class="{ shown: touchControlsUnlockButtonShown, holding: touchControlsUnlockHolding }"
+        :style="{ '--unlock-hold-duration': `${HOLD_TO_UNLOCK_MS}ms` }"
+      >
+        <FtIcon
+          :icon="['fas', 'lock']"
+          aria-hidden="true"
+        />
+        {{ $t('Video.Player.Lock Controls.Hold to Unlock') }}
+      </button>
     </div>
+    </Teleport>
+    <!-- eslint-enable vue/html-indent -->
+    <RepeatStats
+      :presentation="presentation"
+      :scroll-mini-player="scrollMiniPlayer"
+      :video-loop="videoLoop"
+      :shorts-player="shortsPlayer"
+    />
+    <FtTimestampNotePrompt
+      v-if="timestampNote !== null"
+      :seconds="timestampNote.seconds"
+      :busy="savingTimestampNote"
+      @save="saveTimestampNote"
+      @close="closeTimestampNote"
+    />
   </div>
 </template>
 
 <script setup>
-import { FontAwesomeIcon, FontAwesomeLayers } from '@fortawesome/vue-fontawesome'
+// Before the components, whose styles override Shaka's
+import 'shaka-player/dist/controls.css'
+import { isEnteringIosPictureInPicture } from '../../helpers/player/iosAutoPictureInPicture'
+import { isAppHidden } from '../../helpers/appVisibility.js'
+import { normalizeHoldPlaybackRateMultiplier } from '../../helpers/holdPlaybackRate.js'
+import { playbackScreenWake } from '../../helpers/playbackScreenWake'
+import { getChapterNavigationTarget } from '../../helpers/player/chapterNavigation'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onBeforeUpdate,
+  onMounted,
+  onUnmounted,
+  onUpdated,
+  ref,
+  shallowRef,
+  useTemplateRef,
+  watch,
+} from 'vue'
+import FtPaidPromotionBadge from '../FtPaidPromotionBadge/FtPaidPromotionBadge.vue'
+import FtRetryImage from '../FtRetryImage.vue'
+import FtLoader from '../FtLoader/FtLoader.vue'
 import shaka from 'shaka-player'
-import { computed, nextTick, onBeforeUnmount, onMounted, onUnmounted, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { bindAndroidMediaErrors } from '../../helpers/player/androidMediaErrors'
+import { holdForPlaybackStartup } from '../../helpers/playbackStartup'
 import { useI18n } from 'vue-i18n'
-
-import store from '../../store/index.js'
-
-import { AudioTrackSelection } from './player-components/AudioTrackSelection.js'
-import { FullWindowButton } from './player-components/FullWindowButton.js'
-import { LegacyQualitySelection } from './player-components/LegacyQualitySelection.js'
-import { ScreenshotButton } from './player-components/ScreenshotButton.js'
-import { StatsButton } from './player-components/StatsButton.js'
-import { TheatreModeButton } from './player-components/TheatreModeButton.js'
-import { AutoplayToggle } from './player-components/AutoplayToggle.js'
-import { SkipButton } from './player-components/SkipButton.js'
-
-import { KeyboardShortcuts } from '../../../constants.js'
-import {
-  deduplicateAudioTracks,
-  findMostSimilarAudioBandwidth,
-  getSponsorBlockSegments,
-  hlsProxiedUrlReplacer,
-  logShakaError,
-  manifestPreprocessorTXml,
-  patchLiveHlsMainManifest,
-  PLAYER_LOCALE_MAPPINGS,
-  requestFilter,
-  SHAKA_CONTROL_KEYS_TO_SHORTCUTS,
-  stopPowerSaveBlocker,
-  translateSponsorBlockCategory
-} from '../../helpers/player/utils.js'
-import {
-  addKeyboardShortcutToActionTitle,
-  showToast,
-  writeFileWithPicker,
-  throttle,
-  removeFromArrayIfExists,
-  copyToClipboard,
-} from '../../helpers/utils.js'
-import { MANIFEST_TYPE_SABR } from '../../helpers/player/SabrManifestParser.js'
-import { setupSabrScheme } from '../../helpers/player/SabrSchemePlugin.js'
+import store from '../../store/index'
+import { enableTwitchTsVideoGap } from '../../helpers/player/twitchTsVideoGap'
+import LightsOffOverlay from './LightsOffOverlay.vue'
+import { useTabContext, useTabLifecycle } from '../../tabs/TabContext'
+import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
+import { showToast } from '../../helpers/utils'
+import { lockCurrentOrientation, setLandscapeOrientation } from '../../helpers/capacitorUi'
+import { isRendered as isElementRendered } from '../../helpers/rendered'
+import { GAMEPAD_ACTION_EVENT } from '../../helpers/gamepadNavigation'
+import { MUSIC_MEDIA_TYPE } from '../../helpers/player/musicMediaType'
+import { getLimitedConnection } from '../../helpers/player/networkQualityLimit'
+import { getSavedChannelPreference } from '../../helpers/channel-preferences'
+import { getVideoRotationFit } from '../../helpers/player/videoRotation'
+import { useAbRepeat } from './opentubex/useAbRepeat'
+import { useAdaptiveControlPanelLayout } from './opentubex/useAdaptiveControlPanelLayout'
+import { DOCKED_PANEL_CLOSE_ORDER } from './opentubex/dockedPanels'
+import { usePlayerPresentation } from './opentubex/usePlayerPresentation'
+import { usesMobilePlayer } from '../../helpers/mobilePlayer'
+import { useAudioTracks } from './opentubex/useAudioTracks'
+import { useAutoPictureInPicture } from './opentubex/useAutoPictureInPicture'
+import { isMobilePlayer } from './opentubex/useMobileFullscreenGestures'
+import { HOLD_TO_UNLOCK_MS, useTouchControlsLock } from './opentubex/useTouchControlsLock'
+import { useScrollMiniPlayer } from './opentubex/useScrollMiniPlayer'
+import { useSecondaryCaptions } from './opentubex/useSecondaryCaptions'
+import { useTwitchLiveAds } from './opentubex/useTwitchLiveAds'
+import { useTwitchLiveRewind } from './opentubex/useTwitchLiveRewind'
+import { useSleepTimer } from './opentubex/useSleepTimer'
+import { useUpNextPrompt } from './opentubex/useUpNextPrompt'
+import { usePlayerAudioOutput } from './opentubex/usePlayerAudioOutput'
+import { useVideoZoom } from './opentubex/useVideoZoom'
+import FtVideoAnnotations from '../FtVideoAnnotations/FtVideoAnnotations.vue'
+import FtTimestampNotePrompt from '../FtTimestampNotePrompt/FtTimestampNotePrompt.vue'
+import { useRootClass } from '../../helpers/rootClasses'
+import './opentubex/shakaNetworking'
+import './player-components/SeekPreviewBar'
+import { createPlaybackState } from './opentubex/playbackState'
+import { definePlayerContext } from './opentubex/playerContext'
+import { useAutoplayCountdown } from './opentubex/useAutoplayCountdown'
+import { useEndedScreen } from './opentubex/useEndedScreen'
+import { usePaidPromotion } from './opentubex/usePaidPromotion'
+import { usePauseWhenMuted } from './opentubex/usePauseWhenMuted'
+import { useVideoAnnotations } from './opentubex/useVideoAnnotations'
+import { useLiveEdge } from './opentubex/useLiveEdge'
+import { useNetworkQualityLimit } from './opentubex/useNetworkQualityLimit'
+import { usePlayerConfig } from './opentubex/usePlayerConfig'
+import { useVrLayout } from './opentubex/useVrLayout'
+import { useVideoGeometry } from './opentubex/useVideoGeometry'
+import { useAudioGains } from './opentubex/useAudioGains'
+import { useVideoPointerGestures } from './opentubex/useVideoPointerGestures'
+import { useVideoLoop } from './opentubex/useVideoLoop'
+import { useChapterLoop } from './opentubex/useChapterLoop'
+import { useSeekHistory } from './opentubex/useSeekHistory'
+import { usePlayerUiConfiguration } from './opentubex/usePlayerUiConfiguration'
+import { useControlsContainerClicks } from './opentubex/useControlsContainerClicks'
+import { useSeekBarPreview } from './opentubex/useSeekBarPreview'
+import { usePopularityGraph } from './opentubex/usePopularityGraph'
+import { useOverflowMenuLayout } from './opentubex/useOverflowMenuLayout'
+import { useAndroidIdleRefreshRate } from './opentubex/useAndroidIdleRefreshRate'
+import { useAndroidSystemBars } from './opentubex/useAndroidSystemBars'
+import { usePlayerLocale } from './opentubex/usePlayerLocale'
+import { useFullscreenOrientation } from './opentubex/useFullscreenOrientation'
+import { useAndroidRotationFullscreen } from './opentubex/useAndroidRotationFullscreen'
+import { useFullscreenButton } from './opentubex/useFullscreenButton'
+import { usePlatformFullscreen } from './opentubex/usePlatformFullscreen'
+import { useMediaSession } from './opentubex/useMediaSession'
+import { useControlStateIcons } from './opentubex/useControlStateIcons'
+import { usePlayerVolume } from './opentubex/usePlayerVolume'
+import { useMiniPlayerButtons } from './opentubex/useMiniPlayerButtons'
+import { useWaitCountdown } from './opentubex/useWaitCountdown'
+import { usePlayerRequests } from './opentubex/usePlayerRequests'
+import { useQualitySelection } from './opentubex/useQualitySelection'
+import { usePlayerStats } from './opentubex/usePlayerStats'
+import { useScreenshots } from './opentubex/useScreenshots'
+import { useTimestampNotes } from './opentubex/useTimestampNotes'
+import { findMatchingTextTrack, useCaptionTracks } from './opentubex/useCaptionTracks'
+import { useCaptionDisplay } from './opentubex/useCaptionDisplay'
+import { useShortsControls } from './opentubex/useShortsControls'
+import { isFullscreenDockTarget, useControlsKeptForNavigation } from './opentubex/useControlsKeptForNavigation'
+import { useChapterThumbnails } from './opentubex/useChapterThumbnails'
+import { useChaptersOverlay } from './opentubex/useChaptersOverlay'
+import { useMouseScrollGestures } from './opentubex/useMouseScrollGestures'
+import { useKeyboardShortcuts } from './opentubex/useKeyboardShortcuts'
+import { usePlayerErrors } from './opentubex/usePlayerErrors'
+import { useSeekBarMarkers } from './opentubex/useSeekBarMarkers'
+import { useSponsorBlockMarkers } from './opentubex/useSponsorBlockMarkers'
+import { useSponsorBlockSegments } from './opentubex/useSponsorBlockSegments'
+import { usePlayerMenuClicks } from './opentubex/usePlayerMenuClicks'
+import { useConnectionStatus } from './opentubex/useConnectionStatus'
+import { useBufferingSpinner } from './opentubex/useBufferingSpinner'
+import { useValueChangePopup } from './opentubex/useValueChangePopup'
+import { useShortsNavigation } from './opentubex/useShortsNavigation'
+import { useVoiceOver } from './opentubex/useVoiceOver'
+import { useFullWindow } from './opentubex/useFullWindow'
+import { useFullscreenTitle } from './opentubex/useFullscreenTitle'
+import { usePlaybackSource } from './opentubex/usePlaybackSource'
+import { usePlayerControls } from './opentubex/usePlayerControls'
+import { useAmbientBackdrop } from './opentubex/useAmbientBackdrop'
+import { useSeeking } from './opentubex/useSeeking'
+import { usePlaybackIntent } from './opentubex/usePlaybackIntent'
+import { useAutoplay } from './opentubex/useAutoplay'
+import { useMobileGestures } from './opentubex/useMobileGestures'
+import { useMiniPlayerPresentation } from './opentubex/useMiniPlayerPresentation'
+import { usePlayerInterface } from './opentubex/usePlayerInterface'
+import { useFullscreenPanels } from './opentubex/useFullscreenPanels'
+import { usePlayerPictureInPicture } from './opentubex/usePlayerPictureInPicture'
+import { useControlBarWidth } from './opentubex/useControlBarWidth'
+import { usePresentationModes } from './opentubex/usePresentationModes'
+import { usePlayerPlaybackRate } from './opentubex/usePlayerPlaybackRate'
+import { useMediaEvents } from './opentubex/useMediaEvents'
+import { useControlsSetup } from './opentubex/useControlsSetup'
+import { useFullscreenActions } from './opentubex/useFullscreenActions'
+import { useMusicAudio } from './opentubex/useMusicAudio'
+import EndedScreen from './overlays/EndedScreen.vue'
+import MusicAudioSurface from './overlays/MusicAudioSurface.vue'
+import StreamNotices from './overlays/StreamNotices.vue'
+import ShortsTopControls from './overlays/ShortsTopControls.vue'
+import AutoplayCountdownOverlay from './overlays/AutoplayCountdownOverlay.vue'
+import FullscreenActions from './overlays/FullscreenActions.vue'
+import FullscreenPanels from './overlays/FullscreenPanels.vue'
+import PlayerStatsOverlay from './overlays/PlayerStatsOverlay.vue'
+import ValueChangePopup from './overlays/ValueChangePopup.vue'
+import WaitCountdownOverlay from './overlays/WaitCountdownOverlay.vue'
+import SponsorBlockNotices from './overlays/SponsorBlockNotices.vue'
+import SponsorBlockSubmissionMenu from './overlays/SponsorBlockSubmissionMenu.vue'
+import MobileMiniBar from './overlays/MobileMiniBar.vue'
+import FloatingMiniPlayerControls from './overlays/FloatingMiniPlayerControls.vue'
+import RepeatStats from './overlays/RepeatStats.vue'
 
 const props = defineProps({
   format: {
@@ -182,6 +625,37 @@ const props = defineProps({
     type: String,
     required: true
   },
+  twitchSubOnlyVod: {
+    type: Boolean,
+    default: false
+  },
+  /**
+   * The recording of an ongoing Twitch broadcast, which seeking behind the live playlist switches to
+   * @type {import('vue').PropType<{ manifestSrc: string, startedAt: number } | null>}
+   */
+  twitchLiveRecording: {
+    type: Object,
+    default: null
+  },
+  /** The channel of a Twitch livestream, whose ad-free playlists replace ad breaks */
+  twitchLiveLogin: {
+    type: String,
+    default: null
+  },
+  /** The playlist with ads that plays if the ad-free `manifestSrc` of a Twitch livestream fails to load */
+  twitchLiveFallbackSrc: {
+    type: String,
+    default: null
+  },
+  /**
+   * Which engine provided the streams, as yt-dlp's manifests need a few
+   * accommodations that must not change the behaviour for the built-in one.
+   * @type {import('vue').PropType<'built-in' | 'yt-dlp'>}
+   */
+  playbackEngine: {
+    type: String,
+    default: 'built-in'
+  },
   sabrData: {
     type: Object,
     default: null
@@ -189,6 +663,28 @@ const props = defineProps({
   legacyFormats: {
     type: Array,
     default: () => ([])
+  },
+  /** Whether the legacy formats only have audio, such as a podcast episode's MP3 file */
+  audioOnly: {
+    type: Boolean,
+    default: false
+  },
+  playbackSourceKey: {
+    type: Number,
+    default: 0
+  },
+  offline: {
+    type: Boolean,
+    default: false
+  },
+  localFilePlayback: {
+    type: Boolean,
+    default: false
+  },
+  // The video has a local download, so it keeps its colors when grayscale spares downloads.
+  downloaded: {
+    type: Boolean,
+    default: false
   },
   startTime: {
     type: Number,
@@ -198,8 +694,7 @@ const props = defineProps({
     type: Array,
     default: () => ([])
   },
-  /** @type {import('vue').PropType<import('youtubei.js').Misc.Format[]>} */
-  hlsAudioMetadata: {
+  captionTranslations: {
     type: Array,
     default: () => ([])
   },
@@ -207,9 +702,17 @@ const props = defineProps({
     type: Array,
     default: () => ([])
   },
+  popularityMarkers: {
+    type: Array,
+    default: () => ([])
+  },
   currentChapterIndex: {
     type: Number,
     default: 0
+  },
+  chaptersKind: {
+    type: String,
+    default: 'chapters'
   },
   chaptersSrc: {
     type: String,
@@ -219,11 +722,27 @@ const props = defineProps({
     type: String,
     default: ''
   },
+  annotations: {
+    type: Array,
+    default: () => []
+  },
+  endScreenRecommendations: {
+    type: Array,
+    default: () => []
+  },
+  hideAnnotations: {
+    type: Boolean,
+    default: false
+  },
   videoId: {
     type: String,
     default: ''
   },
-  channelId: {
+  externalUrl: {
+    type: String,
+    default: ''
+  },
+  playlistId: {
     type: String,
     default: ''
   },
@@ -231,9 +750,51 @@ const props = defineProps({
     type: String,
     default: ''
   },
+  /** The title the overlay shows, such as DeArrow's, when it differs from the one notes save */
+  displayTitle: {
+    type: String,
+    default: ''
+  },
+  channelName: {
+    type: String,
+    default: ''
+  },
+  channelThumbnail: {
+    type: String,
+    default: ''
+  },
+  artist: {
+    type: String,
+    default: ''
+  },
+  musicMediaType: {
+    type: String,
+    default: MUSIC_MEDIA_TYPE.UNKNOWN,
+    validator: value => Object.values(MUSIC_MEDIA_TYPE).includes(value)
+  },
   thumbnail: {
     type: String,
     default: ''
+  },
+  shortsPlayer: {
+    type: Boolean,
+    default: false
+  },
+  shortsPhonePanels: {
+    type: Boolean,
+    default: false
+  },
+  shortsMetadataOpen: {
+    type: Boolean,
+    default: false
+  },
+  shortsAspectRatio: {
+    type: Number,
+    default: null
+  },
+  videoAspectRatio: {
+    type: Number,
+    default: null
   },
   theatrePossible: {
     type: Boolean,
@@ -251,7 +812,61 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  // What the autoplay toggle shows, which leaves out queued videos, see `Watch.autoplayToggleEnabled`
+  autoplayToggleEnabled: {
+    type: Boolean,
+    default: false
+  },
+  autoplayRequested: {
+    type: Boolean,
+    default: false
+  },
+  /**
+   * Plays in a background tab, without sound and at the lowest quality, such
+   * as a live stream that the app plays on its own until the user opens its tab
+   */
+  playsSilentlyInBackground: {
+    type: Boolean,
+    default: false
+  },
+  // The video started loading in a tab the user had not opened yet
+  openedInBackground: {
+    type: Boolean,
+    default: false
+  },
+  autoplayCountdown: {
+    type: Object,
+    default: null
+  },
+  // The next video of the playlist or queue, offered while the end screen or the outro plays
+  upNextVideo: {
+    type: Object,
+    default: null
+  },
+  // `{ currentTime, duration }` of media that ends on another timeline than the video's,
+  // such as a video looping over a longer soundtrack. Pass an object whose
+  // properties read reactive state, so that playback doesn't replace the prop.
+  upNextTimeline: {
+    type: Object,
+    default: null
+  },
+  autoOpenChapters: {
+    type: Boolean,
+    default: false
+  },
+  sidebarChaptersOpen: {
+    type: Boolean,
+    default: false
+  },
   watchingPlaylist: {
+    type: Boolean,
+    default: false
+  },
+  canSkipNext: {
+    type: Boolean,
+    default: false
+  },
+  canSkipPrevious: {
     type: Boolean,
     default: false
   },
@@ -259,9 +874,28 @@ const props = defineProps({
     type: String,
     default: null
   },
+  loudnessDb: {
+    type: Number,
+    default: null
+  },
+  /** Overrides `loudnessDb` for the audio formats it lists, keyed by Shaka's `originalAudioId` */
+  audioFormatLoudnessDb: {
+    type: Object,
+    default: () => ({})
+  },
   startInFullscreen: {
     type: Boolean,
     default: false
+  },
+  // The previous player's fullscreen that a swipe entered continues in portrait.
+  startInPortraitFullscreen: {
+    type: Boolean,
+    default: false
+  },
+  // The orientation that the previous player's Rotate Screen button chose for its fullscreen.
+  startFullscreenOrientation: {
+    type: String,
+    default: null
   },
   startInFullwindow: {
     type: Boolean,
@@ -271,42 +905,235 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  // The inline height of the mini player this player replaces, or 0.
+  miniPlayerStartHeight: {
+    type: Number,
+    default: 0
+  },
+  autoPictureInPictureState: {
+    type: Object,
+    default: null
+  },
+  /** @type {import('vue').PropType<import('./opentubex/dockedPanels').DockedPanel[]>} */
+  startWithDockedPanels: {
+    type: Array,
+    default: () => []
+  },
+  queueAvailable: { type: Boolean, default: false },
+  recommendationsAvailable: { type: Boolean, default: false },
+  downloadAvailable: { type: Boolean, default: false },
+  channelId: {
+    type: String,
+    default: ''
+  },
+  playlistVideoData: {
+    type: Object,
+    default: null
+  },
+  published: {
+    type: Number,
+    default: 0
+  },
+  isLive: {
+    type: Boolean,
+    default: false
+  },
+  isLiveDvrEnabled: {
+    type: Boolean,
+    default: null
+  },
+  isUpcoming: {
+    type: Boolean,
+    default: false
+  },
+  transcriptOpen: {
+    type: Boolean,
+    default: false
+  },
+  // Whether the page can show a transcript of the captions, which it reads
+  // only in some caption formats.
+  transcriptAvailable: {
+    type: Boolean,
+    default: true
+  },
+  sponsorBlockInfoOpen: {
+    type: Boolean,
+    default: false
+  },
+  videoIsMusic: {
+    type: Boolean,
+    default: false
+  },
   currentPlaybackRate: {
     type: Number,
     default: 1
+  },
+  currentVideoQuality: {
+    type: String,
+    default: null
   },
   delayLoadUntilUnix: {
     type: Number,
     default: 0
   },
+  sponsorBlockAutoSkipDisabled: {
+    type: Boolean,
+    default: false
+  },
+  // A whitelisted channel also gets no skip prompts.
+  sponsorBlockChannelWhitelisted: {
+    type: Boolean,
+    default: false
+  },
+  commentsAvailable: {
+    type: Boolean,
+    default: false
+  },
+  liveChatAvailable: {
+    type: Boolean,
+    default: false
+  },
+  quickBookmarkEnabled: {
+    type: Boolean,
+    default: false
+  },
+  quickBookmarked: {
+    type: Boolean,
+    default: false
+  },
+  quickBookmarkTitle: {
+    type: String,
+    default: ''
+  },
+  quickBookmarkIcon: {
+    type: [Array, Object],
+    default: () => ['far', 'bookmark']
+  },
+  paidPromotion: {
+    type: Boolean,
+    default: false
+  },
+  paidPromotionDurationMs: {
+    type: Number,
+    default: 10000
+  },
+  resumePlaybackAfterSabrReload: {
+    type: Boolean,
+    default: false
+  },
+  suppressAutoplayAfterSabrReload: {
+    type: Boolean,
+    default: false
+  },
+  playerHandoffState: {
+    type: Object,
+    default: null
+  },
+  /** The audio track the user picked for this video, which players that replace this one keep playing */
+  pickedAudioTrack: {
+    /** @type {import('vue').PropType<import('../../helpers/player/defaultAudioTrack').PickedAudioTrack>} */
+    type: Object,
+    default: null
+  },
+  streamRecoveryNotice: {
+    type: String,
+    default: null
+  },
+  /** The stream failed and waits for its server to answer again */
+  waitingForConnection: {
+    type: Boolean,
+    default: false
+  },
+  pauseForStreamRecovery: {
+    type: Boolean,
+    default: false
+  },
 })
 
 const emit = defineEmits([
   'error',
+  'tv-back',
   'loaded',
   'ended',
+  'play',
+  'playing',
+  'pause',
+  'waiting',
   'timeupdate',
+  'terminal-outro-started',
   'toggle-autoplay',
+  'autoplay-cancel',
+  'autoplay-play-now',
+  'up-next-play',
   'toggle-theatre-mode',
   'playback-rate-updated',
+  'playback-rate-user-set',
+  'save-channel-playback-speed',
+  'playback-rate-controls-change',
+  'video-quality-updated',
+  'video-quality-user-set',
+  'legacy-format-selected',
+  'audio-track-updated',
+  'audio-track-user-set',
+  'subtitles-state-updated',
+  'subtitles-state-user-set',
+  'volume-updated',
+  'volume-user-set',
   'skip-to-next',
   'skip-to-prev',
   'player-reload-requested',
+  'sabr-attestation-failed',
+  'resume-playback-after-sabr-reload-done',
+  'stream-recovery-notice-dismiss',
+  'dock-panel-change',
+  'open-download',
+  'toggle-transcript',
+  'toggle-quick-bookmark',
+  'chapters-overlay-change',
+  'chapter-thumbnails-change',
+  'looped-chapter-change',
+  'sponsorblock-info-change',
+  'toggle-shorts-metadata',
+  'open-phone-panel',
+  'seeking',
+  'seeked',
+  'viewer-seek',
 ])
 
-/** @typedef {import('../../helpers/sponsorblock.js').SponsorBlockCategory} SponsorBlockCategory */
-
-// The UTF-8 characters "h", "t", "t", and "p".
-const HTTP_IN_HEX = 0x68747470
-
-const USE_OVERFLOW_MENU_WIDTH_THRESHOLD = 634
-
-const RequestType = shaka.net.NetworkingEngine.RequestType
-const AdvancedRequestType = shaka.net.NetworkingEngine.AdvancedRequestType
-const TrackLabelFormat = shaka.ui.Overlay.TrackLabelFormat
-const { Severity: ErrorSeverity, Category: ErrorCategory, Code: ErrorCode } = shaka.util.Error
-
 const { locale, t } = useI18n()
+
+const { tabId, isTabPresented } = useTabContext()
+const shortsNavigationSuspended = ref(false)
+
+const playerIsPresented = computed(() => !shortsNavigationSuspended.value && (isTabPresented?.value ?? true))
+
+const mediaTabId = tabId ?? 'web'
+
+const lightsOff = computed(() => store.getters.getTabLightsOff(mediaTabId))
+const showHideVideoToggle = computed(() => store.getters.getShowHideVideoToggle)
+const hideVideo = computed(() => store.getters.getTabHideVideo(mediaTabId))
+// VR players draw the video on a canvas of their own and offer no toggle.
+const videoHidden = computed(() => showHideVideoToggle.value && hideVideo.value && !playerConfig.useVrMode.value)
+const musicMode = computed(() => store.getters.getTabMusicMode(mediaTabId))
+
+const showLightsOffToggle = computed(() => store.getters.getShowLightsOffToggle)
+// Mono audio needs Web Audio processing, which the player does not use on iOS.
+const showMonoAudioToggle = computed(() => !process.env.IS_IOS && store.getters.getShowMonoAudioToggle)
+
+const lightsOffVisible = computed(() => showLightsOffToggle.value && lightsOff.value &&
+  (isTabPresented?.value ?? true))
+// Shorts request autoplay, so do not render their paused-only controls
+// while the media element is still preparing its first `play` event.
+const shortsPaused = ref(false)
+const playbackEnded = ref(false)
+
+const autoplayCanceled = ref(false)
+
+const showEndedScreen = computed(() => playbackEnded.value &&
+  (!props.autoplayEnabled || autoplayCanceled.value) &&
+  !props.autoplayCountdown && !props.shortsPlayer && !musicAudio.audioPlayerMode.value)
+
+const showPoster = ref(true)
 
 /** @type {shaka.Player|null} */
 let player = null
@@ -314,776 +1141,703 @@ let player = null
 /** @type {shaka.ui.Overlay|null} */
 let ui = null
 
+let screenWakeBinding = null
+
 const events = new EventTarget()
 
 const container = useTemplateRef('container')
+
+// Vue replaces the container's classes when playback or layout changes.
+// Preserve Shaka's idle cursor state after its mouse timer has already fired.
+let cursorHiddenBeforeUpdate = false
+onBeforeUpdate(() => {
+  cursorHiddenBeforeUpdate = container.value?.classList.contains('no-cursor') ?? false
+})
+onUpdated(() => {
+  if (cursorHiddenBeforeUpdate) container.value?.classList.toggle('no-cursor', true)
+})
+
 const video = useTemplateRef('video')
+
+const sleepTimer = useSleepTimer({
+  getVideoId: () => props.videoId || props.externalUrl,
+  getCurrentTime: () => video.value?.currentTime ?? 0,
+  getPlaybackRate: () => video.value?.playbackRate ?? 1,
+  isPaused: () => video.value?.paused ?? true,
+  isSeeking: () => video.value?.seeking ?? false,
+  onExpired: () => showToast({ message: t('Video.Player.Sleep Timer.Timer ended'), icon: ['fas', 'clock'], important: true }),
+  pausePlayback: () => {
+    pauseWhenMuted.cancelResume()
+    video.value?.pause()
+  },
+  seekTo: seconds => { if (video.value) seeking.setCurrentTime(seconds) },
+  tabId,
+})
+
 const vrCanvas = useTemplateRef('vrCanvas')
 
+const presentation = usePlayerPresentation({ getUi: () => ui })
+const { fullWindowEnabled, fullWindowLayout } = presentation
+const pictureInPictureActive = ref(false)
+const mobileAdjustmentsVisible = ref(!isAppHidden())
+let androidFullscreenHost = null
+const playerPaused = ref(true)
+
+const tvUpNextFocused = ref(false)
+// Back shows the controls and the row of what plays next until the video is used again.
+const tvOverlayRequested = ref(false)
+
+/**
+ * A menu that holding the center opens on an item moves the focus out of the
+ * player, and returns it to the item, which must still show then.
+ * @param {FocusEvent} event
+ */
+function handleTvUpNextFocusOut(event) {
+  const next = event.relatedTarget
+  tvUpNextFocused.value = !(next instanceof Node && container.value?.contains(next)) ||
+  /** @type {HTMLElement} */ (event.currentTarget).contains(next)
+}
+
+const useFrostedGlassPlayerUi = computed(() => store.getters.getUseFrostedGlassPlayerUi)
+const showVideoTitleWhenPaused = computed(() => store.getters.getShowVideoTitleWhenPaused)
+const hideFullscreenVideoTitle = computed(() => store.getters.getHideFullscreenVideoTitle)
+
+const chaptersAvailable = computed(() => props.chapters.length > 0)
+
+/**
+ * Seeks to the start of the next, previous, or current chapter.
+ * @param {'next' | 'previous' | 'restart'} action
+ * @returns {number | null} the index of the chapter it seeked to
+ */
+function navigateChapters(action) {
+  if (!seeking.canSeek() || props.chapters.length === 0) return null
+  const index = getChapterNavigationTarget(props.chapters, video.value.currentTime, action)
+  if (index === null) return null
+  seeking.setCurrentTime(props.chapters[index].startSeconds, true)
+  return index
+}
+
+const playbackState = createPlaybackState()
+
 const hasLoaded = ref(false)
+const hasPlaybackPosition = ref(false)
+
+const videoLayoutReady = ref(false)
 
 const hasMultipleAudioTracks = ref(false)
-const isLive = ref(false)
+const isLive = ref(props.isLive)
 
-const onlyUseOverFlowMenu = ref(false)
-const forceAspectRatio = ref(false)
+const playerAudioOutput = usePlayerAudioOutput(video)
+watch(() => props.playsSilentlyInBackground, (silent) => {
+  playerAudioOutput.setGain('background', silent ? 0 : 1)
+  tabMediaCoordinator.setUnattended(mediaTabId, silent)
+}, { immediate: true })
+onBeforeUnmount(() => tabMediaCoordinator.setUnattended(mediaTabId, false))
 
 const activeLegacyFormat = shallowRef(null)
 
-const fullWindowEnabled = ref(false)
-const startInFullwindow = props.startInFullwindow
-let startInFullscreen = props.startInFullscreen
+// Slots aren't reactive, so the template checks for the row's content itself.
+const showTvUpNext = computed(() => store.getters.getTvLayout && presentation.fullWindowEnabled.value && !props.shortsPlayer &&
+  !fullscreenPanels.fullscreenDockOpen.value)
+
 let startInPip = props.startInPip
+// The next video restores the Picture-in-Picture window of the previous
+// one, also while its Watch page is hidden.
+const pictureInPictureStartPending = ref(startInPip)
+let exitFullscreenCleanup = null
 
-/** @type {number|null} */
-let restoreCaptionIndex = null
+const isCrossTabMiniPlayerPresented = ref(false)
+// This player replaces one that played in the mini player, for example
+// the next video, so it may play while its Watch page is hidden until it
+// docks there too.
+const miniPlayerStartPending = ref(props.miniPlayerStartHeight > 0)
 
-if (store.getters.getEnableSubtitlesByDefault && props.captions.length > 0) {
-  restoreCaptionIndex = 0
+// A mini player or Picture-in-Picture window keeps showing this player
+// while its Watch page is hidden.
+const presentedOutsideTab = computed(() => isCrossTabMiniPlayerPresented.value ||
+  pictureInPictureActive.value || miniPlayerStartPending.value || pictureInPictureStartPending.value)
+const playerVisible = computed(() => playerIsPresented.value || presentedOutsideTab.value)
+// Shown Shaka controls refresh several times a second and measure their
+// layout each time, and a paused player never hides them. Disable them in
+// hidden tabs, where every open watch tab would otherwise keep doing that.
+watch(playerVisible, visible => {
+  ui?.setEnabled(visible)
+  if (!visible) return
+  // Disabled controls ignore buffering changes, so refresh their spinner.
+  player?.dispatchEvent(new shaka.util.FakeEvent('buffering', { buffering: player.isBuffering() }))
+  // Range inputs built or blurred while the controls were disabled stay
+  // disabled until Shaka announces the controls. It only does that when they
+  // appear, which paused controls that stayed shown never do.
+  const controls = ui?.getControls()
+  if (controls?.isOpaque()) controls.dispatchEvent(new shaka.util.FakeEvent('showingui'))
+})
+
+const autoPictureInPicture = useAutoPictureInPicture({
+  getUi: () => ui,
+  props,
+  video,
+  tabId,
+  isTabPresented: playerIsPresented,
+  isCrossTabMiniPlayerPresented,
+  isPictureInPictureRestorePending: () => startInPip,
+  initialState: props.autoPictureInPictureState,
+})
+const { isActiveTab } = autoPictureInPicture
+
+// Mirroring and rotation only apply to the media they were chosen for. External media has no video ID.
+const mediaKey = computed(() => props.videoId || props.externalUrl)
+
+const seekingIsPossible = computed(() => {
+  if (props.isLive && props.isLiveDvrEnabled === false) {
+    return false
+  }
+
+  if (props.isLive && props.twitchLiveRecording) {
+    return true
+  }
+
+  // Only SABR delivers the rewind window of the built-in engine's live streams
+  if (props.isLive && props.playbackEngine === 'built-in') {
+    return props.manifestMimeType === 'application/sabr+json'
+  }
+
+  if (props.manifestMimeType !== 'application/x-mpegurl' || !props.isLive) {
+    return true
+  }
+
+  const match = props.manifestSrc.match(/\/(?:manifest|playlist)_duration\/(\d+)\//)
+
+  if (match != null) {
+    // Check how many seconds we are allowed to seek, 30 is too short, 3600 is an hour which is great
+    return parseInt(match[1] || '0') > 30
+  }
+
+  // yt-dlp's manifest URLs don't state the seekable duration, but they do state
+  // whether the stream has a DVR window, which is what makes it rewindable
+  return props.playbackEngine === 'yt-dlp' && props.manifestSrc.includes('/playlist_type/DVR/')
+})
+
+const playerContext = definePlayerContext({
+  props,
+  emit,
+  t,
+  locale,
+  tabId,
+  mediaTabId,
+  mediaKey,
+  events,
+  container,
+  video,
+  isActiveTab: autoPictureInPicture.isActiveTab,
+  isLive,
+  hasLoaded,
+  hasPlaybackPosition,
+  videoLayoutReady,
+  playerPaused,
+  playbackEnded,
+  seekingIsPossible,
+  showPoster,
+  shortsNavigationSuspended,
+  getPlayer: () => player,
+  getUi: () => ui,
+})
+
+const { pauseWhenMuted } = usePauseWhenMuted({
+  ...playerContext,
+  isPlaybackIntended: (...args) => playbackIntent.isPlaybackIntended(...args),
+  pause: (...args) => playbackIntent.pause(...args),
+  play: (...args) => playbackIntent.play(...args),
+})
+
+const nextVideoCountdown = useAutoplayCountdown({ ...playerContext, autoplayCanceled })
+
+// The user returned to the Watch page before this player mounted.
+if (autoPictureInPicture.isActiveTab.value) {
+  miniPlayerStartPending.value = false
+  pictureInPictureStartPending.value = false
 }
 
-const showStats = ref(false)
-const stats = reactive({
-  resolution: {
-    width: 0,
-    height: 0,
-    frameRate: 0
+const touchControlsUnlockButton = useTemplateRef('touchControlsUnlockButton')
+const touchControlsLock = useTouchControlsLock({
+  isAvailable: () => autoPictureInPicture.isActiveTab.value && (presentation.fullscreenOrFullWindow.value || presentation.androidFullscreenHostActive.value),
+  getUnlockButton: () => touchControlsUnlockButton.value,
+  onLock() {
+    gestures.cancelMobileFullscreenGesture()
+    ui?.getControls().hideUI()
+    systemBars.syncAndroidStatusBarVisibility()
+    // Rotating the phone would otherwise rotate the video or end full screen.
+    lockCurrentOrientation(() => touchControlsLock.touchControlsLocked.value).catch(() => {})
   },
-  bitrate: '0',
-  volume: '100',
-  bandwidth: '0',
-  buffered: '0',
-  frames: {
-    totalFrames: 0,
-    droppedFrames: 0
+  onUnlock(restoreInterface) {
+    // The lock is already off here, so the fullscreen orientation request applies.
+    if (rotationFullscreen.getAndroidRotationFullscreen() && fullscreenOrientation.chosenFullscreenOrientation.value) rotationFullscreen.lockAndroidRotationFullscreenOrientation()
+    else if (rotationFullscreen.getAndroidRotationFullscreen()) setLandscapeOrientation(rotationFullscreen.getAndroidRotationOrientationLocked()).catch(() => {})
+    else if (presentation.isNativeFullscreenActive()) fullscreenOrientation.requestFullscreenOrientation(true)
+    else setLandscapeOrientation(false).catch(() => {})
+    if (!restoreInterface) return
+    playerInterface.showOverlayControls()
+    systemBars.syncAndroidStatusBarVisibility()
   },
-  codecs: {
-    audioItag: '',
-    audioCodec: '',
-    videoItag: '',
-    videoCodec: ''
+})
+const {
+  touchControlsLocked,
+  unlockButtonShown: touchControlsUnlockButtonShown,
+  unlockHolding: touchControlsUnlockHolding,
+} = touchControlsLock
+// Runs before the rotation fullscreen handoff, so the next player inherits
+// the orientation policy instead of this lock.
+onBeforeUnmount(() => touchControlsLock.unlockTouchControls(false))
+
+const valueChangePopup = useValueChangePopup({
+  playbackState,
+  showOverlayControls: (...args) => playerInterface.showOverlayControls(...args),
+})
+
+const voiceOver = useVoiceOver({ ...playerContext, playerAudioOutput })
+
+const playbackIntent = usePlaybackIntent({
+  ...playerContext,
+  playbackState,
+  handlePause: (...args) => mediaEvents.handlePause(...args),
+  pauseWhenMuted,
+})
+
+const musicAudio = useMusicAudio({
+  ...playerContext,
+  setCurrentTime: (...args) => seeking.setCurrentTime(...args),
+})
+const { musicAudioTrack, audioOnlyMedia, audioPlayerMode } = musicAudio
+
+const autoplay = useAutoplay({
+  ...playerContext,
+  playbackState,
+  playbackIntent,
+  presentedOutsideTab,
+})
+const { autoplayMedia } = autoplay
+
+/** @type {import('vue').ComputedRef<boolean>} */
+const loopShorts = computed(() => {
+  return store.getters.getLoopShorts
+})
+
+watch(autoPictureInPicture.isActiveTab, (active) => {
+  if (active) {
+    miniPlayerStartPending.value = false
+    pictureInPictureStartPending.value = false
+    nextTick(() => {
+      presentationModes.applyPendingPresentationModes()
+      controlBarWidth.remeasureControlPanelWidth()
+      systemBars.syncAndroidStatusBarVisibility()
+    })
+  } else {
+    controlPanelLayout.cancelControlPanelLayout()
+    keyboard.handleTemporaryPlaybackRateFocusLoss()
+    systemBars.syncAndroidStatusBarVisibility()
   }
 })
 
-const playerDimensions = computed(() => ({
-  width: playerWidth.value,
-  height: playerHeight.value
-}))
-
-// #region settings
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const autoplayVideos = computed(() => {
-  return store.getters.getAutoplayVideos
+// Keep the theatre mode button's icon/label in sync when theatre mode is
+// toggled programmatically (e.g. a side panel opening forces the default
+// theatre mode), not just when the user clicks the button itself.
+watch(() => props.useTheatreMode, (value) => {
+  events.dispatchEvent(new CustomEvent('syncTheatreMode', { detail: value }))
 })
 
-/** @type {import('vue').ComputedRef<boolean>} */
-const displayVideoPlayButton = computed(() => {
-  return store.getters.getDisplayVideoPlayButton
+const vrLayout = useVrLayout({ ...playerContext })
+
+const twitchLiveRewind = useTwitchLiveRewind({
+  getControls: () => ui?.getControls() ?? null,
+  getPlayer: () => player,
+  props,
+  video,
 })
 
-watch(displayVideoPlayButton, (newValue) => {
-  ui.configure({
-    bigButtons: newValue ? ['play_pause_buffering'] : [],
-    showBufferingSpinner: !newValue
-  })
+const twitchLiveAds = useTwitchLiveAds({
+  getLogin: () => props.twitchLiveLogin,
+  startsReplaced: props.twitchLiveFallbackSrc !== null,
+  isLiveSource: () => twitchLiveRewind.mode.value === 'live',
+  replaceLiveSource: twitchLiveRewind.replaceLiveSource,
+  restoreLiveSource: twitchLiveRewind.restoreLiveSource,
+  reportLoadError: error => errors.handleError(error, 'loading another Twitch live playlist'),
 })
+
+const videoGeometry = useVideoGeometry({
+  ...playerContext,
+  updateAnnotationVideoAspectRatio: (...args) => videoAnnotations.updateAnnotationVideoAspectRatio(...args),
+  updateScrollMiniVideoAspectRatio: (...args) => scrollMiniPlayer.updateScrollMiniVideoAspectRatio(...args),
+})
+
+const captionDisplay = useCaptionDisplay({
+  ...playerContext,
+  videoGeometry,
+  updateSecondaryCaptionText: (...args) => secondaryCaptions.updateSecondaryCaptionText(...args),
+  wrapTextTrackSelection: (...args) => captionTracks.wrapTextTrackSelection(...args),
+})
+const { captionStyle, captionsUseAppFont, secondaryCaptionPosition, captionPlayerVariables } = captionDisplay
+
+const secondaryCaptions = useSecondaryCaptions({
+  container,
+  getCaptionTimingOffset: () => captionDisplay.getCaptionTimingOffset(),
+  getPlayer: () => player,
+  props,
+  video,
+})
+const { secondaryCaptionsBox, secondaryCaptionText } = secondaryCaptions
 
 /** @type {import('vue').ComputedRef<number>} */
 const defaultSkipInterval = computed(() => {
   return store.getters.getDefaultSkipInterval
 })
 
+const showPlaybackRateAdjustedTimestamp = computed(() => {
+  return store.getters.getShowPlaybackRateAdjustedTimestamp
+})
+
 watch(defaultSkipInterval, (newValue) => {
-  ui.configure({
+  uiConfiguration.configurePlayerControls(() => ui.configure({
     tapSeekDistance: newValue
-  })
+  }))
 })
 
-/** @type {import('vue').ComputedRef<number | 'auto'>} */
-const defaultQuality = computed(() => {
-  const value = store.getters.getDefaultQuality
-
-  // TODO: Revert when auto is fixed (720 is the default setttings value)
-  if (value === 'auto') { return 720 }
-  // if (value === 'auto') { return value }
-
-  return parseInt(value)
+watch(showPlaybackRateAdjustedTimestamp, () => {
+  events.dispatchEvent(new CustomEvent('timeDisplaySettingsChanged'))
 })
 
-/** @type {import('vue').ComputedRef<boolean>} */
-const enterFullscreenOnDisplayRotate = computed(() => {
-  return store.getters.getEnterFullscreenOnDisplayRotate
+// Used by every time Shaka formats (see the shaka-player patch)
+watch(() => store.getters.getShowDaysInDurations, showDays => {
+  shaka.ui.Overlay.ftSetShowDays(showDays)
+}, { immediate: true })
+
+const fullscreenOrientation = useFullscreenOrientation({
+  ...playerContext,
+  musicAudio,
+  presentation,
+  touchControlsLock,
+  configurePlayerControls: (...args) => uiConfiguration.configurePlayerControls(...args),
+  mobileAdjustmentsVisible,
+  pictureInPictureActive,
 })
+const { enableMobileFullscreenSwipe } = fullscreenOrientation
 
-watch(enterFullscreenOnDisplayRotate, (newValue) => {
-  ui.configure({
-    enableFullscreenOnRotation: newValue
-  })
-})
+/** @type {import('vue').ComputedRef<Array<{speed: number, name: string}>>} */
+const quickPlaybackSpeedBarOptions = computed(() => {
+  try {
+    const parsedOptions = JSON.parse(store.getters.getQuickPlaybackSpeedBarOptions || '[]')
 
-const seekingIsPossible = computed(() => {
-  if (props.manifestMimeType !== 'application/x-mpegurl') {
-    return true
-  }
+    if (!Array.isArray(parsedOptions)) {
+      return [{ speed: 1, name: '' }]
+    }
 
-  const match = props.manifestSrc.match(/\/(?:manifest|playlist)_duration\/(\d+)\//)
+    const options = parsedOptions
+      .map((option) => ({
+        speed: Number.parseFloat(option?.speed),
+        name: typeof option?.name === 'string' ? option.name : '',
+      }))
+      .filter((option) => Number.isFinite(option.speed) && option.speed > 0)
 
-  // Post live DVR HLS manifests URLs contain /force_finished/1
-  return props.manifestSrc.includes('/force_finished/1') ||
-    // Check how many seconds we are allowed to seek, 30 is too short, 3600 is an hour which is great
-    (match != null && parseInt(match[1] || '0') > 30)
-})
-
-/** @type {import('vue').ComputedRef<number>} */
-const defaultPlaybackRate = computed(() => {
-  if (!seekingIsPossible.value) {
-    return 1
-  }
-
-  return store.getters.getDefaultPlayback
-})
-
-watch(defaultPlaybackRate, (newValue) => {
-  if (video.value) {
-    video.value.defaultPlaybackRate = newValue
+    return options.length > 0 ? options : [{ speed: 1, name: '' }]
+  } catch (error) {
+    console.error('Failed to parse quick playback speed bar options:', error)
+    return [{ speed: 1, name: '' }]
   }
 })
 
-const maxVideoPlaybackRate = computed(() => {
-  return parseInt(store.getters.getMaxVideoPlaybackRate)
-})
-
-watch(maxVideoPlaybackRate, (newValue) => {
-  ui.configure({
-    playbackRateSliderMax: newValue
-  })
+/** @type {import('vue').ComputedRef<number | null>} */
+const savedChannelPlaybackRate = computed(() => {
+  const value = getSavedChannelPreference(store, props.channelId, 'playbackSpeed')
+  const rate = typeof value === 'string' ? Number.parseFloat(value) : value
+  return typeof rate === 'number' && Number.isFinite(rate) ? rate : null
 })
 
 const videoPlaybackRateInterval = computed(() => {
   return parseFloat(store.getters.getVideoPlaybackRateInterval)
 })
 
-watch(videoPlaybackRateInterval, (newValue) => {
-  ui.configure({
-    playbackRateSliderMin: newValue,
-    playbackRateSliderStep: newValue,
-  })
-})
-
-// 5 pills only as default for mobile
-const playbackRates = [0.5, 0.75, 1, 1.5, 2]
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const enableScreenshot = computed(() => {
-  return store.getters.getEnableScreenshot
-})
-
-/** @type {import('vue').ComputedRef<string>} */
-const screenshotMode = computed(() => {
-  return store.getters.getScreenshotMode
-})
-
-/** @type {import('vue').ComputedRef<string>} */
-const screenshotFormat = computed(() => {
-  return store.getters.getScreenshotFormat
-})
-
-/** @type {import('vue').ComputedRef<number>} */
-const screenshotQuality = computed(() => {
-  return store.getters.getScreenshotQuality
-})
-
 /** @type {import('vue').ComputedRef<boolean>} */
 const videoVolumeMouseScroll = computed(() => {
-  return store.getters.getVideoVolumeMouseScroll
+  return !usesMobilePlayer && store.getters.getVideoVolumeMouseScroll
 })
 
-/** @type {import('vue').ComputedRef<boolean>} */
-const videoPlaybackRateMouseScroll = computed(() => {
-  return store.getters.getVideoPlaybackRateMouseScroll && seekingIsPossible.value
+/** The Hold to Speed Up multiplier, or 0 when holding is off. */
+const holdPlaybackRateMultiplier = computed(() => {
+  return normalizeHoldPlaybackRateMultiplier(store.getters.getHoldPlaybackRateMultiplier)
 })
 
-/** @type {import('vue').ComputedRef<boolean>} */
-const videoSkipMouseScroll = computed(() => {
-  return store.getters.getVideoSkipMouseScroll
-})
-
-/** @type {import('vue').ComputedRef<any[]>} */
-const sponsorBlockExcludedChannels = computed(() => {
-  return JSON.parse(store.getters.getSponsorBlockExcludedChannels)
-})
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const useSponsorBlock = computed(() => {
-  return store.getters.getUseSponsorBlock
-})
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const shouldSkipSponsorBlockSegmentsOnChannel = computed(() => {
-  return useSponsorBlock.value && !sponsorBlockExcludedChannels.value.some(c => c.name === props.channelId)
-})
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const sponsorBlockShowSkippedToast = computed(() => {
-  return store.getters.getSponsorBlockShowSkippedToast
-})
-
-const sponsorSkips = computed(() => {
-  // save some work when sponsorblock is disabled
-  if (!useSponsorBlock.value) {
-    return {}
+watch(holdPlaybackRateMultiplier, (multiplier) => {
+  if (!multiplier) {
+    keyboard.handleTemporaryPlaybackRateFocusLoss()
   }
-
-  /** @type {SponsorBlockCategory[]} */
-  const sponsorCategories = ['sponsor',
-    'selfpromo',
-    'interaction',
-    'intro',
-    'outro',
-    'preview',
-    'music_offtopic',
-    'filler'
-  ]
-
-  /** @type {Set<SponsorBlockCategory>} */
-  const autoSkip = new Set()
-
-  /** @type {SponsorBlockCategory[]} */
-  const seekBar = []
-
-  /** @type {Set<SponsorBlockCategory>} */
-  const promptSkip = new Set()
-
-  /**
-   * @type {{
-   *   [key in SponsorBlockCategory]: {
-   *     color: string,
-   *     skip: 'autoSkip' | 'promptToSkip' | 'showInSeekBar' | 'doNothing'
-   *   }
-    }} */
-  const categoryData = {}
-
-  sponsorCategories.forEach(x => {
-    let sponsorVal = {}
-    switch (x) {
-      case 'sponsor':
-        sponsorVal = store.getters.getSponsorBlockSponsor
-        break
-      case 'selfpromo':
-        sponsorVal = store.getters.getSponsorBlockSelfPromo
-        break
-      case 'interaction':
-        sponsorVal = store.getters.getSponsorBlockInteraction
-        break
-      case 'intro':
-        sponsorVal = store.getters.getSponsorBlockIntro
-        break
-      case 'outro':
-        sponsorVal = store.getters.getSponsorBlockOutro
-        break
-      case 'preview':
-        sponsorVal = store.getters.getSponsorBlockRecap
-        break
-      case 'music_offtopic':
-        sponsorVal = store.getters.getSponsorBlockMusicOffTopic
-        break
-      case 'filler':
-        sponsorVal = store.getters.getSponsorBlockFiller
-        break
-    }
-
-    if (sponsorVal.skip !== 'doNothing') {
-      seekBar.push(x)
-    }
-
-    if (sponsorVal.skip === 'autoSkip') {
-      autoSkip.add(x)
-    }
-
-    if (sponsorVal.skip === 'promptToSkip') {
-      promptSkip.add(x)
-    }
-
-    categoryData[x] = sponsorVal
-  })
-  return { autoSkip, seekBar, promptSkip, categoryData }
 })
 
-// #endregion settings
+const chaptersOverlay = useChaptersOverlay({
+  ...playerContext,
+  presentation,
+  loadChapterThumbnails: (...args) => thumbnails.loadChapterThumbnails(...args),
+  refreshChapterMarkers: (...args) => seekBarMarkers.refreshChapterMarkers(...args),
+  requestShortsPhonePanel: (...args) => shortsControls.requestShortsPhonePanel(...args),
+  setCurrentTime: (...args) => seeking.setCurrentTime(...args),
+})
+const { showChaptersOverlay } = chaptersOverlay
 
-// #region SponsorBlock
+const shortsControls = useShortsControls({
+  ...playerContext,
+  presentation,
+  toggleCaptions: (...args) => captionTracks.toggleCaptions(...args),
+  togglePlayerFullScreen: (...args) => scrollMiniPlayer.togglePlayerFullScreen(...args),
+})
+const { positionShortsContextMenu } = shortsControls
 
-/**
- * @type {{
- *   uuid: string
- *   category: SponsorBlockCategory
- *   startTime: number,
- *   endTime: number
- * }[]}
- */
-let sponsorBlockSegments = []
-let sponsorBlockAverageVideoDuration = 0
+const mirrorVideo = computed(() => mirrorVideoPossible.value && store.getters.getTabMirrorVideo(mediaTabId, mediaKey.value))
 
-/**
- * Yes a map would be much more suitable for this (unlike objects they retain the order that items were inserted),
- * but Vue 2 doesn't support reactivity on Maps, so we have to use an array instead
- * @type {import('vue').Ref<{uuid: string, translatedCategory: string, timeoutId: number}[]>}
- */
-const skippedSponsorBlockSegments = ref([])
+const fullscreenPanels = useFullscreenPanels({
+  ...playerContext,
+  chaptersOverlay,
+  presentation,
+  shortsControls,
+  mirrorVideo,
+})
+const {
+  fullscreenActionsBlockSize,
+  presentationModeChanging,
+  dockedPanelClasses,
+  fullscreenDockLayoutOpen,
+  fullscreenDockReordering,
+  fullscreenDockResizing,
+  fullscreenDockWidthResizing,
+  fullscreenDockWidthStyle,
+  portraitFullscreenDocks,
+} = fullscreenPanels
 
-async function setupSponsorBlock() {
-  let segments, averageDuration
+const videoAnnotations = useVideoAnnotations({
+  ...playerContext,
+  musicAudio,
+  presentation,
+  showEndedScreen,
+})
+const { annotationsHidden, shownAnnotations, annotationVideoAspectRatio, annotationVideoFit } = videoAnnotations
 
-  try {
-    ({ segments, averageDuration } = await getSponsorBlockSegments(props.videoId, sponsorSkips.value.seekBar))
-  } catch (e) {
-    console.error(e)
-    segments = []
-  }
+const endedScreen = useEndedScreen({
+  ...playerContext,
+  fullscreenPanels,
+  musicAudio,
+  videoAnnotations,
+  showEndedScreen,
+})
+const { endedRecommendations, endedScreenVisible } = endedScreen
 
-  // check if the component is already getting destroyed
-  // which is possible because this function runs asynchronously
-  if (!ui || !player) {
-    return
-  }
+const liveEdge = useLiveEdge({ ...playerContext })
+const { atLiveEdge } = liveEdge
 
-  if (segments.length > 0) {
-    sponsorBlockSegments = segments
-    sponsorBlockAverageVideoDuration = averageDuration
+const captionTracks = useCaptionTracks({
+  ...playerContext,
+  secondaryCaptions,
+  shortsControls,
+  handleError: (...args) => errors.handleError(...args),
+  getLoadGeneration: () => playbackSource.getLoadGeneration(),
+  setRestoreCaptionIndex: value => playbackSource.setRestoreCaptionIndex(value),
+  showOverlayControls: (...args) => playerInterface.showOverlayControls(...args),
+})
 
-    createSponsorBlockMarkers(averageDuration)
-  }
+const networkQuality = useNetworkQualityLimit({
+  ...playerContext,
+  captionTracks,
+  activeLegacyFormat,
+  getActiveVariantQuality: (...args) => qualitySelection.getActiveVariantQuality(...args),
+  setRestoreCaptionIndex: value => playbackSource.setRestoreCaptionIndex(value),
+  setRestoreCaptionTranslation: value => playbackSource.setRestoreCaptionTranslation(value),
+  setDashQuality: (...args) => qualitySelection.setDashQuality(...args),
+})
+const { autoQualitySupported } = networkQuality
+
+const audioTracks = useAudioTracks({ ...playerContext, hasMultipleAudioTracks })
+
+const playerConfig = usePlayerConfig({
+  ...playerContext,
+  audioTracks,
+  captionDisplay,
+  captionTracks,
+  networkQuality,
+  playerVisible,
+  getRestoreCaptionIndex: () => playbackSource.getRestoreCaptionIndex(),
+})
+const { useVrMode } = playerConfig
+
+// VR renders the video to its own canvas, so there is no image to mirror.
+const mirrorVideoPossible = computed(() => store.getters.getShowMirrorVideoToggle && !musicAudio.audioOnlyMedia.value && !playerConfig.useVrMode.value)
+
+// Like zoom, rotation leaves out the shorts player, whose inline layout covers its box with the video.
+const rotateVideoPossible = computed(() => {
+  return store.getters.getShowRotateVideoMenu && !musicAudio.audioOnlyMedia.value && !playerConfig.useVrMode.value && !props.shortsPlayer
+})
+const videoRotation = computed(() => rotateVideoPossible.value ? store.getters.getTabVideoRotation(mediaTabId, mediaKey.value) : 0)
+
+/** @param {number} value */
+function setVideoRotation(value) {
+  store.commit('setTabVideoRotation', { tabId: mediaTabId, videoId: mediaKey.value, value })
+}
+const videoRotationFit = computed(() => getVideoRotationFit(
+  videoRotation.value,
+  { width: videoGeometry.videoElementLayoutWidth.value, height: videoGeometry.videoElementLayoutHeight.value },
+  videoGeometry.videoIntrinsicSize.value,
+))
+
+const audioGains = useAudioGains({ ...playerContext, playerAudioOutput, showMonoAudioToggle })
+
+const videoZoomGestures = useVideoZoom({
+  container,
+  deferPinch: () => gestures.isMobileTwoFingerTapCandidate(),
+  isNativeFullscreenActive: () => presentation.isNativeFullscreenActive(),
+  mediaTabId,
+  onPinchStart: () => {
+    gestures.cancelMobileFullscreenGesture()
+    gestures.invalidateMobileTwoFingerTap()
+  },
+  mirrored: mirrorVideo,
+  props,
+  rotation: videoRotation,
+  rotationFit: videoRotationFit,
+  showValueChange: valueChangePopup.showValueChange,
+  useVrMode: playerConfig.useVrMode,
+  video,
+})
+const {
+  handleVideoZoomPointerEnter,
+  handleVideoZoomPointerLeave,
+  settleVideoRotation,
+  trackVideoZoomHover,
+  videoZoomPanReady,
+  videoZoomPanning,
+  videoZoomPinching,
+  videoZoomPossible,
+  videoZoomStyle,
+} = videoZoomGestures
+
+const disableAbRepeat = computed(() => store.getters.getDisableAbRepeat)
+const abRepeat = useAbRepeat({
+  addMarkers: (...args) => seekBarMarkers.addMarkers(...args),
+  container,
+  disableAbRepeat,
+  getPlayer: () => player,
+  isLive,
+  onRepeat: () => videoLoop.getRepeatStatsTracker()?.repeat(),
+  resetSeekAccumulation: () => { playbackState.accumulatedSeekSeconds = 0 },
+  showValueChange: valueChangePopup.showValueChange,
+  t,
+  video,
+})
+
+const videoLoop = useVideoLoop({ ...playerContext, abRepeat })
+
+function handleAbRepeatDurationChange() {
+  abRepeat.updateAbRepeatDuration()
+  timestampNotes.refreshTimestampNoteMarkers()
+  videoGeometry.updateVideoElementGeometry()
+  mediaSession.syncMediaSessionPosition()
 }
 
-/**
- * @param {number} currentTime
- */
-function skipSponsorBlockSegments(currentTime) {
-  if (!shouldSkipSponsorBlockSegmentsOnChannel.value) {
-    return
-  }
-
-  const { autoSkip } = sponsorSkips.value
-
-  if (autoSkip.size === 0) {
-    return
-  }
-
-  const video_ = video.value
-
-  let newTime = 0
-  const skippedSegments = []
-
-  sponsorBlockSegments.forEach(segment => {
-    if (autoSkip.has(segment.category) && currentTime < segment.endTime &&
-      (segment.startTime <= currentTime ||
-        // if we already have a segment to skip, check if there are any that are less than 150ms later,
-        // so that we can skip them all in one go (especially useful on slow connections)
-        (newTime > 0 && (segment.startTime < newTime || segment.startTime - newTime <= 0.150) && segment.endTime > newTime))) {
-      newTime = segment.endTime
-      skippedSegments.push(segment)
-    }
-  })
-
-  if (newTime === 0 || video_.ended) {
-    return
-  }
-
-  const videoEnd = player.seekRange().end
-
-  if (Math.abs(videoEnd - currentTime) < 1 || video_.ended) {
-    return
-  }
-
-  if (newTime > videoEnd || Math.abs(videoEnd - newTime) < 1) {
-    newTime = videoEnd
-  }
-
-  video_.currentTime = newTime
-
-  if (sponsorBlockShowSkippedToast.value) {
-    skippedSegments.forEach(({ uuid, category }) => {
-      // if the element already exists, just update the timeout, instead of creating a duplicate
-      // can happen at the end of the video sometimes
-      const existingSkip = skippedSponsorBlockSegments.value.find(skipped => skipped.uuid === uuid)
-      if (existingSkip) {
-        clearTimeout(existingSkip.timeoutId)
-
-        existingSkip.timeoutId = setTimeout(() => {
-          const index = skippedSponsorBlockSegments.value.findIndex(skipped => skipped.uuid === uuid)
-          skippedSponsorBlockSegments.value.splice(index, 1)
-        }, 2000)
-      } else {
-        skippedSponsorBlockSegments.value.push({
-          uuid,
-          translatedCategory: translateSponsorBlockCategory(category),
-          timeoutId: setTimeout(() => {
-            const index = skippedSponsorBlockSegments.value.findIndex(skipped => skipped.uuid === uuid)
-            skippedSponsorBlockSegments.value.splice(index, 1)
-          }, 2000)
-        })
-      }
-    })
-  }
-}
-
-// #endregion SponsorBlock
-
-// #region player config
-
-/**
- * @param {'dash'|'audio'|'legacy'} format
- * @param {boolean} useAutoQuality
- * @returns {shaka.extern.PlayerConfiguration}
- */
-function getPlayerConfig(format, useAutoQuality = false) {
-  return {
-    // YouTube uses these values and they seem to work well in FreeTube too,
-    // so we might as well use them
-    streaming: {
-      bufferingGoal: 180,
-      rebufferingGoal: 0.02,
-      bufferBehind: 300
-    },
-    manifest: {
-      disableVideo: format === 'audio',
-
-      // makes captions work for live streams and doesn't seem to have any negative affect on VOD videos
-      segmentRelativeVttTiming: true,
-      dash: {
-        manifestPreprocessorTXml
-      },
-    },
-    abr: {
-      enabled: useAutoQuality,
-
-      // This only affects the "auto" quality, users can still manually select whatever quality they want.
-      restrictToElementSize: true
-    },
-
-    // Prioritise variants that are predicted to play:
-    // - `smooth`: without dropping frames
-    // - `powerEfficient` the spec is quite vague but in Chromium it should prioritise hardware decoding when available
-    // https://developer.mozilla.org/en-US/docs/Web/API/MediaCapabilities/decodingInfo
-    preferredDecodingAttributes: format === 'dash' ? ['smooth', 'powerEfficient'] : [],
-
-    // Electron doesn't like YouTube's vp9 VR video streams and throws:
-    // "CHUNK_DEMUXER_ERROR_APPEND_FAILED: Projection element is incomplete; ProjectionPoseYaw required."
-    // So use the AV1 and h264 codecs instead which it doesn't reject
-    preferredVideo: typeof props.vrProjection === 'string' ? [{ codec: 'av01' }, { codec: 'avc1' }] : []
-  }
-}
-
-// #endregion player config
-
-// #region UI config
-
-const useVrMode = computed(() => {
-  return props.format === 'dash' && props.vrProjection === 'EQUIRECTANGULAR'
+const chapterLoop = useChapterLoop({
+  ...playerContext,
+  abRepeat,
+  valueChangePopup,
+  setCurrentTime: (...args) => seeking.setCurrentTime(...args),
 })
 
-const uiConfig = computed(() => {
-  const controlPanelElements = [
-    'ft_skip_previous',
-    'play_pause',
-    'ft_skip_next',
-    'mute_volume',
-    'time_and_duration',
-    'spacer'
-  ]
+const containerClicks = useControlsContainerClicks({
+  ...playerContext,
+  valueChangePopup,
+  getFullscreenTitleOverlay: () => fullscreenTitle.getFullscreenTitleOverlay(),
+  getDefaultPlaybackRateForVideo: (...args) => playbackSpeed.getDefaultPlaybackRateForVideo(...args),
+  getMobileTapDirection: (...args) => gestures.getMobileTapDirection(...args),
+  setPlaybackRate: (...args) => playbackSpeed.setPlaybackRate(...args),
+})
+const { handlePlayerControlDoubleClick } = containerClicks
 
-  /** @type {shaka.extern.UIConfiguration} */
-  const uiConfig = {
-    controlPanelElements: controlPanelElements,
-    overflowMenuButtons: [],
+const seeking = useSeeking({
+  ...playerContext,
+  playbackState,
+  abRepeat,
+  valueChangePopup,
+  noteSeekHistoryJump: (...args) => seekHistoryNavigation.noteSeekHistoryJump(...args),
+  showOverlayControls: (...args) => playerInterface.showOverlayControls(...args),
+})
 
-    // only set this to label when we actually have labels, so that the warning doesn't show up
-    // about it being set to labels, but that the audio tracks don't have labels
-    trackLabelFormat: hasMultipleAudioTracks.value ? TrackLabelFormat.LABEL : TrackLabelFormat.LANGUAGE_ROLE,
-    // Only set it to label if we added the captions ourselves,
-    // some live streams come with subtitles in the DASH manifest, but without labels
-    textTrackLabelFormat: props.captions.length > 0 ? TrackLabelFormat.LABEL : TrackLabelFormat.LANGUAGE,
-    displayInVrMode: useVrMode.value
+const seekBarPreview = useSeekBarPreview({
+  ...playerContext,
+  playbackState,
+  seeking,
+  getSponsorBlockSeekBarTooltipLabel: (...args) => sponsorBlock.getSponsorBlockSeekBarTooltipLabel(...args),
+  setSeekHistoryJump: value => seekHistoryNavigation.setSeekHistoryJump(value),
+})
+
+const popularityGraph = usePopularityGraph({ ...playerContext, seekBarPreview })
+
+const sponsorBlock = useSponsorBlockSegments({
+  ...playerContext,
+  playbackState,
+  fullscreenPanels,
+  seeking,
+  shortsControls,
+  clearSponsorBlockMarkers: (...args) => sponsorBlockMarkers.clearSponsorBlockMarkers(...args),
+  refreshSponsorBlockMarkers: (...args) => sponsorBlockMarkers.refreshSponsorBlockMarkers(...args),
+  showOverlayControls: (...args) => playerInterface.showOverlayControls(...args),
+})
+const { sponsorBlockNoticeSize } = sponsorBlock
+
+const fullscreenActions = useFullscreenActions({ ...playerContext, sponsorBlock })
+
+watch(() => props.videoId, () => {
+  sponsorBlock.setSponsorBlockRequestGeneration(sponsorBlock.getSponsorBlockRequestGeneration() + 1)
+  sponsorBlock.setSponsorBlockLoadedVideoId(null)
+  sponsorBlock.sponsorBlockInfoLoading.value = false
+  abRepeat.resetAbRepeat()
+  videoLoop.getRepeatStatsTracker()?.reset()
+  videoLoop.syncRepeatStatsMode()
+  playbackState.mediaSessionStopped = false
+  voiceOver.voiceOverTranslation.reset()
+  showPoster.value = true
+  playbackEnded.value = false
+  playbackState.endSeekTarget = null
+  seeking.pendingSeek.value = null
+  sponsorBlock.sponsorBlockMuteController.reset()
+  sponsorBlock.clearSponsorBlockMuteSegments()
+  if (props.shortsPlayer) {
+    shortsPaused.value = false
+    shortsControls.shortsCaptionsAvailable.value = false
+    shortsControls.shortsCaptionsEnabled.value = false
   }
+  chaptersOverlay.closeChaptersOverlay()
+  if (!props.shortsPlayer) {
+    sponsorBlock.closeSponsorBlockInfo()
+  }
+  sponsorBlock.resetSponsorBlockHighlightLabel()
+  sponsorBlock.loadSponsorBlockDrafts()
+  sponsorBlock.sponsorBlockSubmissionError.value = ''
+  sponsorBlock.updateSponsorBlockSubmissionState()
+}, { immediate: true })
 
-  /** @type {string[]} */
-  let elementList
+const upNextPrompt = useUpNextPrompt({
+  currentTime: computed(() => props.upNextTimeline?.currentTime ?? sponsorBlock.sponsorBlockCurrentTime.value),
+  getDuration: () => props.upNextTimeline ? props.upNextTimeline.duration : sponsorBlock.getSponsorBlockSubmissionVideoDuration(),
+  getSegments: () => sponsorBlock.getSponsorBlockSegments(),
+  // The TV layout shows what plays next below the controls instead.
+  hidden: computed(() => !hasLoaded.value || playbackEnded.value || !!props.autoplayCountdown ||
+    props.shortsPlayer || isLive.value || store.getters.getTvLayout),
+  props,
+})
 
-  if (onlyUseOverFlowMenu.value) {
-    uiConfig.overflowMenuButtons = [
-      'ft_autoplay_toggle',
-      props.format === 'legacy' ? 'ft_legacy_quality' : 'quality',
-      'playback_rate',
-      'captions-settings',
-      'ft_audio_tracks',
-      'chapter',
-      'loop',
-      'ft_screenshot',
-      'picture_in_picture',
-      'ft_full_window',
-      'recenter_vr',
-      'toggle_stereoscopic',
-    ]
-
-    elementList = uiConfig.overflowMenuButtons
-
-    uiConfig.controlPanelElements.push('overflow_menu', 'fullscreen')
+watch(disableAbRepeat, (disabled) => {
+  if (disabled) {
+    abRepeat.resetAbRepeat()
   } else {
-    uiConfig.controlPanelElements.push(
-      'ft_screenshot',
-      'ft_autoplay_toggle',
-      'overflow_menu',
-      'picture_in_picture',
-      'ft_theatre_mode',
-      'ft_full_window',
-      'fullscreen'
-    )
-
-    uiConfig.overflowMenuButtons.push(
-      'ft_audio_tracks',
-      'captions-settings',
-      'playback_rate',
-      props.format === 'legacy' ? 'ft_legacy_quality' : 'quality',
-      'chapter',
-      'loop',
-      'recenter_vr',
-      'toggle_stereoscopic',
-    )
-
-    elementList = uiConfig.controlPanelElements
-  }
-
-  if (!enableScreenshot.value || props.format === 'audio') {
-    removeFromArrayIfExists(elementList, 'ft_screenshot')
-  }
-
-  if (!props.theatrePossible) {
-    removeFromArrayIfExists(uiConfig.controlPanelElements, 'ft_theatre_mode')
-  }
-
-  if (!props.autoplayPossible) {
-    removeFromArrayIfExists(elementList, 'ft_autoplay_toggle')
-  }
-
-  if (props.format === 'audio') {
-    removeFromArrayIfExists(elementList, 'picture_in_picture')
-  }
-
-  if (isLive.value) {
-    removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'loop')
-  }
-
-  if (!useVrMode.value) {
-    removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'recenter_vr')
-    removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'toggle_stereoscopic')
-  }
-
-  if (!props.watchingPlaylist) {
-    removeFromArrayIfExists(uiConfig.controlPanelElements, 'ft_skip_previous')
-    removeFromArrayIfExists(uiConfig.controlPanelElements, 'ft_skip_next')
-  }
-
-  if (props.chapters.length === 0) {
-    removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'chapter')
-  }
-
-  if (!seekingIsPossible.value) {
-    removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'playback_rate')
-  }
-
-  return uiConfig
-})
-
-/**
- * For the first call we want to set initial values for options that may change later,
- * as well as setting the options that we won't change again.
- *
- * For all subsequent calls we only want to reconfigure the options that have changed.
- * e.g. due to the active format changing or the user changing settings
- * @param {boolean} firstTime
- */
-function configureUI(firstTime = false) {
-  if (firstTime) {
-    /** @type {shaka.extern.UIConfiguration} */
-    const firstTimeConfig = {
-      addSeekBar: seekingIsPossible.value,
-      customContextMenu: true,
-      contextMenuElements: ['ft_stats'],
-      enableTooltips: true,
-      seekBarColors: {
-        // shaka-player's chapter markers only show up part of the time for the DASH and audio formats
-        // the issue is clearly on the FreeTube side as shaka-player's demo page works fine and they show up all the time for the legacy formats.
-        // As I have spent way too much time debugging it and still cannot make sense of it, we'll stick with FreeTube's own chapter markers for now.
-        chapters: 'transparent',
-        played: 'var(--primary-color)'
-      },
-      showAudioCodec: false,
-      showVideoCodec: false,
-      volumeBarColors: {
-        level: 'var(--primary-color)'
-      },
-      mediaSession: {
-        // The WatchVideoInfo component handles that
-        handleMetadata: false,
-        // Need to override the default list so it doesn't override the next and previous video handlers in the WatchVideoPlaylist component.
-        supportedActions: [
-          'pause',
-          'play',
-          'seekbackward',
-          'seekforward',
-          'seekto'
-        ]
-      },
-
-      // these have their own watchers
-      bigButtons: displayVideoPlayButton.value ? ['play_pause_buffering'] : [],
-      showBufferingSpinner: !displayVideoPlayButton.value,
-      enableFullscreenOnRotation: enterFullscreenOnDisplayRotate.value,
-      playbackRateSliderMax: maxVideoPlaybackRate.value,
-      playbackRateSliderMin: videoPlaybackRateInterval.value,
-      playbackRateSliderStep: videoPlaybackRateInterval.value,
-      playbackRates: playbackRates,
-      tapSeekDistance: defaultSkipInterval.value,
-
-      showUIOnPaused: false,
-
-      // we have our own ones (shaka-player's ones are quite limited)
-      enableKeyboardPlaybackControls: false,
-
-      // TODO: enable this when electron gets document PiP support
-      // https://github.com/electron/electron/issues/39633
-      documentPictureInPicture: {
-        enabled: false
-      }
-    }
-
-    if (document.pictureInPictureEnabled) {
-      firstTimeConfig.mediaSession.supportedActions.push('enterpictureinpicture')
-    }
-
-    // Combine the config objects so we only need to do one configure call
-    // as shaka-player recreates the UI when you call configure
-    Object.assign(firstTimeConfig, uiConfig.value)
-
-    ui.configure(firstTimeConfig)
-  } else {
-    ui.configure(uiConfig.value)
-  }
-}
-
-/**
- * @param {WheelEvent} event
- */
-function handleControlsContainerWheel(event) {
-  /** @type {DOMTokenList} */
-  const classList = event.target.classList
-
-  if (classList.contains('shaka-scrim-container') ||
-    classList.contains('shaka-fast-forward-container') ||
-    classList.contains('shaka-rewind-container') ||
-    classList.contains('shaka-play-button-container') ||
-    classList.contains('shaka-play-button') ||
-    classList.contains('shaka-controls-container') ||
-    classList.contains('shaka-spacer')) {
-    //
-
-    if (event.ctrlKey || event.metaKey) {
-      if (videoPlaybackRateMouseScroll.value && canSeek()) {
-        mouseScrollPlaybackRateHandler(event)
-      }
-    } else {
-      if (videoVolumeMouseScroll.value) {
-        mouseScrollVolumeHandler(event)
-      } else if (videoSkipMouseScroll.value && canSeek()) {
-        mouseScrollSkipHandler(event)
-      }
-    }
-  }
-}
-
-/**
- * @param {MouseEvent} event
- */
-function handleControlsContainerClick(event) {
-  if (event.ctrlKey || event.metaKey) {
-    // stop shaka-player's click handler firing
-    event.stopPropagation()
-
-    player.cancelTrickPlay()
-
-    showValueChange(`${defaultPlaybackRate.value}x`)
-  }
-}
-
-function addUICustomizations() {
-  /** @type {HTMLDivElement} */
-  const controlsContainer = ui.getControls().getControlsContainer()
-
-  controlsContainer.removeEventListener('wheel', handleControlsContainerWheel)
-  controlsContainer.removeEventListener('click', handleControlsContainerClick, true)
-
-  if (!useVrMode.value) {
-    if (videoVolumeMouseScroll.value || videoSkipMouseScroll.value || videoPlaybackRateMouseScroll.value) {
-      controlsContainer.addEventListener('wheel', handleControlsContainerWheel)
-    }
-
-    if (videoPlaybackRateMouseScroll.value && canSeek()) {
-      controlsContainer.addEventListener('click', handleControlsContainerClick, true)
-    }
-  }
-
-  // title overlay when the video is fullscreened
-  // placing this inside the controls container so that we can fade it in and out at the same time as the controls
-  const fullscreenTitleOverlay = document.createElement('h1')
-  fullscreenTitleOverlay.textContent = props.title
-  fullscreenTitleOverlay.className = 'playerFullscreenTitleOverlay'
-  fullscreenTitleOverlay.dir = 'auto'
-  controlsContainer.appendChild(fullscreenTitleOverlay)
-
-  if (hasLoaded.value && props.chapters.length > 0) {
-    createChapterMarkers()
-  }
-
-  if (useSponsorBlock.value && sponsorBlockSegments.length > 0) {
-    let duration
-    if (hasLoaded.value) {
-      const seekRange = player.seekRange()
-
-      duration = seekRange.end - seekRange.start
-    } else {
-      duration = sponsorBlockAverageVideoDuration
-    }
-
-    createSponsorBlockMarkers(duration)
-  }
-}
-
-watch(uiConfig, (newValue, oldValue) => {
-  if (newValue !== oldValue && ui) {
-    configureUI()
+    abRepeat.updateAbRepeatDuration()
   }
 })
 
-watch(videoVolumeMouseScroll, (newValue, oldValue) => {
-  if (newValue !== oldValue && ui) {
-    configureUI()
-  }
-})
+const paidPromotionBadge = usePaidPromotion({ ...playerContext })
+const { showPaidPromotion } = paidPromotionBadge
 
-watch(videoPlaybackRateMouseScroll, (newValue, oldValue) => {
-  if (newValue !== oldValue && ui) {
-    configureUI()
-  }
-})
-
-watch(videoSkipMouseScroll, (newValue, oldValue) => {
-  if (newValue !== oldValue && ui) {
-    configureUI()
-  }
-})
-
-watch(() => props.autoplayEnabled, (newValue, oldValue) => {
+watch(() => props.autoplayToggleEnabled, (newValue, oldValue) => {
   if (newValue !== oldValue) {
     events.dispatchEvent(new CustomEvent('setAutoplay', {
       detail: newValue
@@ -1091,1653 +1845,738 @@ watch(() => props.autoplayEnabled, (newValue, oldValue) => {
   }
 })
 
-/** @type {ResizeObserver|null} */
-let containerResizeObserver = null
-
-/** @type {ResizeObserverCallback} */
-function resized(entries) {
-  onlyUseOverFlowMenu.value = entries[0].contentBoxSize[0].inlineSize <= USE_OVERFLOW_MENU_WIDTH_THRESHOLD
-}
-
-// #endregion UI config
-
-// #region player locales
-
-// shaka-player ships with some locales prebundled and already loaded
-const loadedLocales = new Set(process.env.SHAKA_LOCALES_PREBUNDLED)
-
-/**
- * @param {string} locale
- */
-async function setLocale(locale) {
-  // For most of FreeTube's locales, there is an equivalent one in shaka-player,
-  // however if there isn't one we should fall back to US English.
-  // At the time of writing "et", "eu", "gl", "is" don't have any translations
-  const shakaLocale = PLAYER_LOCALE_MAPPINGS.get(locale) ?? 'en'
-
-  const localization = ui.getControls().getLocalization()
-
-  const cachedLocales = store.state.player.cachedPlayerLocales
-
-  if (!loadedLocales.has(shakaLocale)) {
-    if (!Object.hasOwn(cachedLocales, shakaLocale)) {
-      await store.dispatch('cachePlayerLocale', shakaLocale)
-    }
-
-    localization.insert(shakaLocale, new Map(Object.entries(cachedLocales[shakaLocale])))
-
-    loadedLocales.add(shakaLocale)
-  }
-
-  localization.changeLocale([shakaLocale])
-
-  // Add the keyboard shortcut to the label for the default Shaka controls
-
-  const shakaControlKeysToShortcutLocalizations = new Map()
-  Object.entries(SHAKA_CONTROL_KEYS_TO_SHORTCUTS).forEach(([shakaControlKey, shortcut]) => {
-    const originalLocalization = localization.resolve(shakaControlKey)
-    if (originalLocalization === '') {
-      // e.g., A Shaka localization key in shakaControlKeysToShortcuts has fallen out of date and need to be updated
-      console.error('Mising Shaka localization key "%s"', shakaControlKey)
-      return
-    }
-
-    const localizationWithShortcut = addKeyboardShortcutToActionTitle(
-      originalLocalization,
-      shortcut
-    )
-
-    shakaControlKeysToShortcutLocalizations.set(shakaControlKey, localizationWithShortcut)
-  })
-
-  localization.insert(shakaLocale, shakaControlKeysToShortcutLocalizations)
-}
-
-watch(locale, setLocale)
-
-// #endregion player locales
-
-// #region video event handlers
-
-function handlePlay() {
-  if (process.env.IS_ELECTRON) {
-    window.ftElectron.startPowerSaveBlocker()
-  }
-
-  if ('mediaSession' in navigator) {
-    navigator.mediaSession.playbackState = 'playing'
-  }
-}
-
-function handlePause() {
-  stopPowerSaveBlocker()
-
-  if ('mediaSession' in navigator) {
-    navigator.mediaSession.playbackState = 'paused'
-  }
-}
-
-function handleEnded() {
-  stopPowerSaveBlocker()
-
-  if ('mediaSession' in navigator) {
-    navigator.mediaSession.playbackState = 'none'
-  }
-
-  emit('ended')
-}
-
-function handleCanPlay() {
-  // PiP can only be activated once the video's readState and video track are populated
-  if (startInPip && props.format !== 'audio' && ui.getControls().isPiPAllowed() && process.env.IS_ELECTRON) {
-    startInPip = false
-    window.ftElectron.requestPiP()
-  }
-}
-
-function updateVolume() {
-  const video_ = video.value
-  // https://docs.videojs.com/html5#volume
-  if (sessionStorage.getItem('muted') === 'false' && video_.volume === 0) {
-    // If video is muted by dragging volume slider, it doesn't change 'muted' in sessionStorage to true
-    // hence compare it with 'false' and set volume to defaultVolume.
-    const volume = parseFloat(sessionStorage.getItem('defaultVolume'))
-    const muted = true
-    sessionStorage.setItem('volume', volume.toString())
-    sessionStorage.setItem('muted', String(muted))
-  } else {
-    // If volume isn't muted by dragging the slider, muted and volume values are carried over to next video.
-    const volume = video_.volume
-    const muted = video_.muted
-    sessionStorage.setItem('volume', volume.toString())
-    sessionStorage.setItem('muted', String(muted))
-  }
-
-  if (showStats.value) {
-    stats.volume = (video_.volume * 100).toFixed(1)
-  }
-}
-
-function handleTimeupdate() {
-  if (video.value) {
-    const currentTime = video.value.currentTime
-
-    emit('timeupdate', currentTime)
-
-    if (showStats.value && hasLoaded.value) {
-      updateStats()
-    }
-
-    if (useSponsorBlock.value && sponsorBlockSegments.length > 0 && canSeek()) {
-      skipSponsorBlockSegments(currentTime)
-    }
-  }
-}
-
-const videoElementWidth = ref(0)
-const videoElementHeight = ref(0)
-
-/** @type {ResizeObserver} */
-const videoResizeObserver = new ResizeObserver(() => {
-  if (video.value) {
-    const devicePixelRatio = window.devicePixelRatio > 1 ? window.devicePixelRatio : 1
-    const video_ = video.value
-
-    videoElementWidth.value = video_.clientWidth * devicePixelRatio
-    videoElementHeight.value = video_.clientHeight * devicePixelRatio
-  }
+watch(() => props.isLive, (newValue) => {
+  isLive.value = newValue
 })
 
-/** @type {PictureInPictureWindow | null} */
-let pipWindow = null
-const pipWindowWidth = ref(null)
-const pipWindowHeight = ref(null)
+const overflowMenuLayout = useOverflowMenuLayout({ ...playerContext })
 
-/**
- * @param {PictureInPictureEvent} event
- */
-function handleEnterPictureInPicture(event) {
-  pipWindow = event.pictureInPictureWindow
-  handlePictureInPictureResize()
-  pipWindow.addEventListener('resize', handlePictureInPictureResize)
-}
+const playerInterface = usePlayerInterface({
+  ...playerContext,
+  fullscreenActions,
+  presentation,
+  getControlsKeptForNavigation: () => keptControls.getControlsKeptForNavigation(),
+  showAllControls: (...args) => gestures.showAllControls(...args),
+})
+const {
+  pausedInterfaceRevealed,
+  shakaControlsShown,
+  isSubMenuOpened,
+  showPlayerControlsWhenPaused,
+  showFullscreenActionsWhenPaused,
+  playingInterfaceHideDelay,
+  playerControlsShown,
+  actionDockVisible,
+} = playerInterface
 
-function handleLeavePictureInPicture() {
-  pipWindow.removeEventListener('resize', handlePictureInPictureResize)
+const systemBars = useAndroidSystemBars({
+  ...playerContext,
+  playerInterface,
+  presentation,
+  touchControlsLock,
+  getAndroidRotationFullscreen: () => rotationFullscreen.getAndroidRotationFullscreen(),
+})
 
-  pipWindow = null
-  pipWindowWidth.value = null
-  pipWindowHeight.value = null
-}
+const playerLocale = usePlayerLocale({
+  ...playerContext,
+  syncFullscreenButtonState: (...args) => fullscreenButtonSync.syncFullscreenButtonState(...args),
+})
 
-function handlePictureInPictureResize() {
-  const devicePixelRatio = window.devicePixelRatio > 1 ? window.devicePixelRatio : 1
+const controlIcons = useControlStateIcons({
+  ...playerContext,
+  getCurrentPlaybackRate: (...args) => playbackSpeed.getCurrentPlaybackRate(...args),
+})
 
-  pipWindowWidth.value = pipWindow.width * devicePixelRatio
-  pipWindowHeight.value = pipWindow.height * devicePixelRatio
-}
+const mediaSession = useMediaSession({
+  ...playerContext,
+  playbackState,
+  musicAudio,
+  playbackIntent,
+  seeking,
+  videoLoop,
+  addTimestampMarker: (...args) => timestampNotes.addTimestampMarker(...args),
+  chaptersAvailable,
+  navigateChapters,
+  pauseWhenMuted,
+})
 
-const playerWidth = computed(() => Math.round(pipWindowWidth.value ?? videoElementWidth.value))
-const playerHeight = computed(() => Math.round(pipWindowHeight.value ?? videoElementHeight.value))
+const scrollMiniPlayer = useScrollMiniPlayer({
+  container,
+  fullWindowEnabled: presentation.fullWindowEnabled,
+  isFullscreenOrFullWindow: presentation.isFullscreenOrFullWindow,
+  inlineSixteenByNine: computed(() => musicAudio.audioPlayerMode.value || (!props.shortsPlayer && !videoLayoutReady.value)),
+  getUi: () => ui,
+  getSeekRange: () => hasLoaded.value ? player?.seekRange() : null,
+  isActiveTab: autoPictureInPicture.isActiveTab,
+  isPlayerSuspended: shortsNavigationSuspended,
+  miniPlayerStartPending,
+  pictureInPictureActive,
+  props,
+  tabId,
+  video,
+})
+const {
+  scrollMiniPlayerDragStyle,
+  mobileMiniBar,
+  mobileMiniBarSingleRow,
+  updateMobileMiniBarProgress,
+  handleScrollMiniPlayerEnter,
+  scrollMiniAnchor,
+  scrollMiniPlaceholder,
+  scrollMiniPlaceholderHeight,
+  scrollMiniPlayerActive,
+  scrollMiniPlayerAnimating,
+  scrollMiniPlayerDetached,
+  scrollMiniPlayerDismissed,
+  scrollMiniPlayerStyle,
+  scrollMiniPlayerStashed,
+  scrollMiniPlayerStashedSide,
+  scrollPinnedPlayer,
+} = scrollMiniPlayer
 
-// #endregion video event handlers
+const controlBarWidth = useControlBarWidth({
+  ...playerContext,
+  scrollMiniPlayer,
+  scheduleControlPanelLayout: (...args) => controlPanelLayout.scheduleControlPanelLayout(...args),
+})
 
-// #region SABR
+const controlPanelLayout = useAdaptiveControlPanelLayout({
+  container,
+  events,
+  isActiveTab: autoPictureInPicture.isActiveTab,
+  scrollMiniPlayerActive: scrollMiniPlayer.scrollMiniPlayerActive,
+  scrollMiniPlayerAnimating: scrollMiniPlayer.scrollMiniPlayerAnimating,
+  scrollMiniPlayerDragStyle: scrollMiniPlayer.scrollMiniPlayerDragStyle,
+})
 
-/** @type {shaka.extern.Manifest | undefined} */
-let sabrManifest
+// The page reserves room below its content for the bar (mirrors the template's classes).
+const mobileMiniBarShown = computed(() => scrollMiniPlayer.mobileMiniBar.value && (scrollMiniPlayer.scrollMiniPlayerActive.value || scrollMiniPlayer.scrollMiniPlayerAnimating.value))
+useRootClass('appMiniBar', mobileMiniBarShown)
+useRootClass('appMiniBarSingleRow', () => mobileMiniBarShown.value && scrollMiniPlayer.mobileMiniBarSingleRow.value)
 
-/** @type {import('../../helpers/player/SabrSchemePlugin.js').SabrStream | undefined} */
-let sabrStream
+const playerStats = usePlayerStats({ ...playerContext, videoGeometry, activeLegacyFormat })
+
+const idleRefreshRate = useAndroidIdleRefreshRate({ ...playerContext, activeLegacyFormat, musicAudio, videoHidden })
+
+const playerVolume = usePlayerVolume({
+  ...playerContext,
+  controlIcons,
+  playerStats,
+  scrollMiniPlayer,
+  shortsControls,
+  sponsorBlock,
+  valueChangePopup,
+  pauseWhenMuted,
+})
+const { updateVolume } = playerVolume
+
+const rotationFullscreen = useAndroidRotationFullscreen({
+  ...playerContext,
+  fullscreenOrientation,
+  musicAudio,
+  presentation,
+  scrollMiniPlayer,
+  systemBars,
+  touchControlsLock,
+  getAndroidFullscreenHost: () => androidFullscreenHost,
+  getFullWindowListenerReady: () => fullWindow.getFullWindowListenerReady(),
+  mobileAdjustmentsVisible,
+  pictureInPictureActive,
+  setStartInFullwindow: value => presentationModes.setStartInFullwindow(value),
+  syncFullscreenButtonState: (...args) => fullscreenButtonSync.syncFullscreenButtonState(...args),
+})
+
+const fullscreenButtonSync = useFullscreenButton({
+  ...playerContext,
+  fullscreenOrientation,
+  presentation,
+  rotationFullscreen,
+  scrollMiniPlayer,
+  touchControlsLock,
+  videoGeometry,
+  getFinishAndroidFullscreenExit: () => platformFullscreen.getFinishAndroidFullscreenExit(),
+})
+
+const playbackSpeed = usePlayerPlaybackRate({
+  ...playerContext,
+  sponsorBlock,
+  valueChangePopup,
+  configurePlayerControls: (...args) => uiConfiguration.configurePlayerControls(...args),
+  holdPlaybackRateMultiplier,
+  musicMode,
+  quickPlaybackSpeedBarOptions,
+  savedChannelPlaybackRate,
+  updatePendingPlaybackRateMenu: (...args) => menuClicks.updatePendingPlaybackRateMenu(...args),
+  videoPlaybackRateInterval,
+})
+
+const gestures = useMobileGestures({
+  ...playerContext,
+  containerClicks,
+  fullscreenOrientation,
+  fullscreenPanels,
+  playbackIntent,
+  playbackSpeed,
+  playerInterface,
+  presentation,
+  rotationFullscreen,
+  scrollMiniPlayer,
+  seeking,
+  valueChangePopup,
+  applyPendingPresentationModes: (...args) => presentationModes.applyPendingPresentationModes(...args),
+  getFinishAndroidFullscreenExit: () => platformFullscreen.getFinishAndroidFullscreenExit(),
+  mobileAdjustmentsVisible,
+  navigateChapters,
+  pauseWhenMuted,
+  videoPlaybackRateInterval,
+})
+const {
+  seekOnlyControls,
+  mobileFullscreenSwipeSettling,
+  mobileFullscreenSwiping,
+} = gestures
+
+const miniPlayerButtons = useMiniPlayerButtons({
+  ...playerContext,
+  controlBarWidth,
+  gestures,
+  scrollMiniPlayer,
+  seeking,
+  setSeekHistoryJump: value => seekHistoryNavigation.setSeekHistoryJump(value),
+})
+
+const seekHistoryNavigation = useSeekHistory({ ...playerContext, miniPlayerButtons, seeking, valueChangePopup })
+
+const uiConfiguration = usePlayerUiConfiguration({
+  ...playerContext,
+  audioGains,
+  captionTracks,
+  controlBarWidth,
+  controlIcons,
+  controlPanelLayout,
+  fullscreenOrientation,
+  mediaSession,
+  musicAudio,
+  overflowMenuLayout,
+  playbackSpeed,
+  playerConfig,
+  seekHistoryNavigation,
+  sponsorBlock,
+  videoZoomGestures,
+  voiceOver,
+  getAndroidFullscreenHost: () => androidFullscreenHost,
+  hasMultipleAudioTracks,
+  hasOwnControls: (...args) => playerControls.hasOwnControls(...args),
+  mirrorVideoPossible,
+  rebuildOwnControls: (...args) => playerControls.rebuildOwnControls(...args),
+  rotateVideoPossible,
+  showMonoAudioToggle,
+  videoVolumeMouseScroll,
+})
+
+const { getMiniPlayerHandoffHeight } = useMiniPlayerPresentation({
+  ...playerContext,
+  musicAudio,
+  scrollMiniPlayer,
+  isCrossTabMiniPlayerPresented,
+  miniPlayerStartPending,
+  pictureInPictureActive,
+  getScreenWakeBinding: () => screenWakeBinding,
+})
+
+// Logical tabs restore their saved scroll position after becoming active.
+// Refresh once that restoration is complete so an already-active mini player
+// is placed directly at its saved bounds instead of replaying its entrance.
+useTabLifecycle({
+  activate: () => scrollMiniPlayer.updateScrollMiniPlayer({ animateActivation: false }),
+  deactivate: scrollMiniPlayer.rememberDockOrigin
+})
+
+const playerControls = usePlayerControls({
+  ...playerContext,
+  abRepeat,
+  audioGains,
+  audioTracks,
+  captionDisplay,
+  captionTracks,
+  chaptersOverlay,
+  fullscreenPanels,
+  musicAudio,
+  playbackSpeed,
+  playerStats,
+  presentation,
+  rotationFullscreen,
+  secondaryCaptions,
+  seekHistoryNavigation,
+  shortsControls,
+  sponsorBlock,
+  touchControlsLock,
+  videoLoop,
+  videoZoomGestures,
+  voiceOver,
+  addTimestampMarker: (...args) => timestampNotes.addTimestampMarker(...args),
+  chaptersAvailable,
+  hideVideo,
+  lightsOff,
+  mirrorVideo,
+  musicMode,
+  quickPlaybackSpeedBarOptions,
+  savedChannelPlaybackRate,
+  setVideoRotation,
+  showPlaybackRateAdjustedTimestamp,
+  sleepTimer,
+  takeTimestampNote: (...args) => timestampNotes.takeTimestampNote(...args),
+  videoRotation,
+})
+
+const ambientBackdrop = useAmbientBackdrop({
+  ...playerContext,
+  musicAudio,
+  presentation,
+  scrollMiniPlayer,
+  videoAnnotations,
+  videoGeometry,
+  mirrorVideo,
+  videoHidden,
+  videoRotation,
+})
+const {
+  ambientModeVisible,
+  fullscreenAmbientBarsVisible,
+  ambientBackdropShown,
+  ambientCanvas,
+  ambientFullscreenCanvas,
+  ambientLayoutCanvas,
+} = ambientBackdrop
+
+const pictureInPicture = usePlayerPictureInPicture({
+  ...playerContext,
+  autoPictureInPicture,
+  controlIcons,
+  scrollMiniPlayer,
+  videoGeometry,
+  pictureInPictureActive,
+  pictureInPictureStartPending,
+})
+const { handleEnterPictureInPicture, handleLeavePictureInPicture } = pictureInPicture
+
 /** @type {AbortController | undefined} */
-let sabrAbortController
+let foregroundLoadAbortController
 
-if (process.env.SUPPORTS_LOCAL_API && props.sabrData) {
-  sabrStream = /** @__NOINLINE__ */ setupSabrScheme(props.sabrData, () => player, () => sabrManifest, playerWidth, playerHeight)
-  sabrAbortController = new AbortController()
-  // Since there can be 2 requests at the same time (video + audio), we throttle the listener to only show the message once
-  sabrStream.onBackoffRequested(throttle(({ backoffMs }) => {
-    showToast(
-      ({ remainingMs }) => {
-        // `+value` converts string back to float
-        return t('Video.Watch.Remaining SABR backoff time: {remindingTimeSeconds}s', { remindingTimeSeconds: +(remainingMs / 1000).toFixed(1) })
-      },
-      // So that we don't see last countdown text like 0/N
-      backoffMs,
-      null,
-      sabrAbortController.signal,
-    )
-  }, 1000))
-  sabrStream.onReloadOnce(() => {
-    sabrAbortController.abort()
-    emit('player-reload-requested')
-  })
+const waitCountdown = useWaitCountdown({
+  ...playerContext,
+  playbackIntent,
+  getIgnoreErrors: () => errors.getIgnoreErrors(),
+})
+const { showCountdownOverlay, autoplayLoading } = waitCountdown
+
+const timestampNotes = useTimestampNotes({
+  ...playerContext,
+  playbackState,
+  seeking,
+  addMarkers: (...args) => seekBarMarkers.addMarkers(...args),
+  getCurrentTime,
+})
+const { timestampNote, savingTimestampNote, saveTimestampNote, closeTimestampNote } = timestampNotes
+
+const requests = usePlayerRequests({
+  ...playerContext,
+  captionTracks,
+  musicAudio,
+  videoGeometry,
+  vrLayout,
+  waitCountdown,
+  getPlayerHandoffState,
+  setSuspendedShortsSabrReload: value => shortsNavigation.setSuspendedShortsSabrReload(value),
+  twitchLiveAds,
+})
+
+const pointerGestures = useVideoPointerGestures({
+  ...playerContext,
+  containerClicks,
+  gestures,
+  playbackSpeed,
+  playerConfig,
+  presentation,
+  scrollMiniPlayer,
+  shortsControls,
+  videoZoomGestures,
+  holdPlaybackRateMultiplier,
+  pictureInPictureActive,
+})
+const {
+  handleVideoZoomPointerDown,
+  handlePlayerTouchEnd,
+  handlePlayerContextMenu,
+  handlePlayerMouseLeave,
+} = pointerGestures
+
+/** @param {MouseEvent} event */
+function handlePlayerMouseMove(event) {
+  // Android sends a synthetic mouse move when a long press opens the
+  // context menu, before the speed hold activates. Touch gestures own UI visibility.
+  if (isMobilePlayer() && event.sourceCapabilities?.firesTouchEvents && containerClicks.isPlayerSurfaceTarget(event.target)) return
+  // Touch browsers synthesize mouse movement after tapping a notice.
+  // The notice keeps its own interactions without revealing player UI.
+  if (event.target instanceof Element && event.target.closest('.skippedSegmentsWrapper')) return
+  shortsControls.updateShortsQuickPlaybackRateBarProximity(event)
+
+  if (!isFullscreenDockTarget(event.target)) playerInterface.revealPausedInterface()
 }
 
-// #endregion SABR
-
-// #region request/response filters
-
-/** @type {shaka.extern.ResponseFilter} */
-async function responseFilter(type, response, context) {
-  if (type === RequestType.SEGMENT) {
-    const url = new URL(response.uri)
-
-    if (url.protocol === 'sabr:') {
-      return
-    }
-
-    if (response.data && response.data.byteLength > 4 &&
-      new DataView(response.data).getUint32(0) === HTTP_IN_HEX) {
-      // Interpret the response data as a URL string.
-      const responseAsString = shaka.util.StringUtils.fromUTF8(response.data)
-
-      const retryParameters = player.getConfiguration().streaming.retryParameters
-
-      // Make another request for the redirect URL.
-      const uris = [responseAsString]
-      const redirectRequest = shaka.net.NetworkingEngine.makeRequest(uris, retryParameters)
-      const requestOperation = player.getNetworkingEngine().request(type, redirectRequest, context)
-      const redirectResponse = await requestOperation.promise
-
-      // Modify the original response to contain the results of the redirect
-      // response.
-      response.data = redirectResponse.data
-      response.headers = redirectResponse.headers
-      response.uri = redirectResponse.uri
-    } else {
-      // Fix positioning for auto-generated subtitles
-      if (url.hostname.endsWith('.youtube.com') && url.pathname === '/api/timedtext' &&
-        url.searchParams.get('caps') === 'asr' && url.searchParams.get('kind') === 'asr' && url.searchParams.get('fmt') === 'vtt') {
-        const stringBody = new TextDecoder().decode(response.data)
-        // position:0% for LTR text and position:100% for RTL text
-        const cleaned = stringBody.replaceAll(/ align:start position:(?:10)?0%$/gm, '')
-
-        response.data = new TextEncoder().encode(cleaned).buffer
-      }
-    }
-  } else if (type === RequestType.MANIFEST && context.type === AdvancedRequestType.MASTER_PLAYLIST) {
-    const result = patchLiveHlsMainManifest(response.data, props.hlsAudioMetadata)
-
-    if (result !== response.data) {
-      response.data = result
-    }
-  } else if (type === RequestType.MANIFEST && context.type === AdvancedRequestType.MEDIA_PLAYLIST) {
-    const url = new URL(response.uri)
-
-    let modifiedText
-
-    // Fixes proxied HLS manifests, as Invidious replaces the path parameters with query parameters,
-    // so shaka-player isn't able to infer the mime type from the `/file/seg.ts` part like it does for non-proxied HLS manifests.
-    // Shaka-player does attempt to detect it with HEAD request but the `Content-Type` header is `application/octet-stream`,
-    // which still doesn't tell shaka-player how to handle the stream because that's the equivalent of saying "binary data".
-    if (url.searchParams.has('local')) {
-      const stringBody = new TextDecoder().decode(response.data)
-
-      modifiedText = stringBody.replaceAll(/https?:\/\/.+$/gm, hlsProxiedUrlReplacer)
-    }
-
-    // The audio-only streams are actually raw AAC, so correct the file extension from `.ts` to `.aac`
-    if (/\/itag\/23[34]\//.test(url.pathname) || url.searchParams.get('itag') === '233' || url.searchParams.get('itag') === '234') {
-      if (!modifiedText) {
-        modifiedText = new TextDecoder().decode(response.data)
-      }
-
-      modifiedText = modifiedText.replaceAll('/file/seg.ts', '/file/seg.aac')
-    }
-
-    if (modifiedText) {
-      response.data = new TextEncoder().encode(modifiedText).buffer
-    }
-  }
-}
-
-// #endregion request/response filters
-
-// #region set quality
-
-/**
- * @param {number} quality
- * @param {number | undefined} audioBandwidth
- * @param {string | undefined} label
- */
-function setDashQuality(quality, audioBandwidth, label) {
-  let variants = player.getVariantTracks()
-
-  if (label) {
-    variants = variants.filter(variant => variant.label === label)
-  } else if (hasMultipleAudioTracks.value) {
-    // default audio track
-    const filteredVariants = variants.filter(variant => variant.audioRoles.includes('main'))
-    // Sometimes there is nothing marked as main, don't filter in this case
-    if (filteredVariants.length > 0) {
-      variants = filteredVariants
-    }
-  }
-
-  const isPortrait = variants[0].height > variants[0].width
-
-  let matches = variants.filter(variant => {
-    const { width, height } = variant
-    const [primary, secondary] = isPortrait ? [width, height] : [height, width]
-    const aspectRatio = secondary / primary
-    const resolution = aspectRatio > 16 / 9 ? Math.round(secondary * 9 / 16) : primary
-    return quality === resolution
-  })
-
-  if (matches.length === 0) {
-    matches = variants.filter(variant => {
-      return quality > (isPortrait ? variant.width : variant.height)
-    })
-  }
-
-  matches.sort((a, b) => isPortrait ? b.width - a.width : b.height - a.height)
-
-  let chosenVariant
-
-  if (typeof audioBandwidth === 'number') {
-    const width = matches[0].width
-    const height = matches[0].height
-
-    matches = matches.filter(variant => variant.width === width && variant.height === height)
-
-    chosenVariant = findMostSimilarAudioBandwidth(matches, audioBandwidth)
-  } else {
-    chosenVariant = matches[0]
-  }
-
-  player.selectVariantTrack(chosenVariant)
-}
-
-/**
- * @param {number|null} playbackPosition
- * @param {number|undefined} previousQuality
- */
-async function setLegacyQuality(playbackPosition = null, previousQuality = undefined) {
-  if (typeof previousQuality === 'undefined') {
-    if (defaultQuality.value === 'auto') {
-      previousQuality = Infinity
-    } else {
-      previousQuality = defaultQuality.value
-    }
-  }
-
-  /** @type {object[]} */
-  const legacyFormats = props.legacyFormats
-  if (legacyFormats.length === 0) { return }
-
-  const isPortrait = legacyFormats[0].height > legacyFormats[0].width
-
-  let matches = legacyFormats.filter(variant => {
-    return previousQuality === isPortrait ? variant.width : variant.height
-  })
-
-  if (matches.length === 0) {
-    matches = legacyFormats.filter(variant => {
-      return previousQuality > isPortrait ? variant.width : variant.height
-    })
-
-    if (matches.length > 0) {
-      matches.sort((a, b) => b.bitrate - a.bitrate)
-    } else {
-      matches = legacyFormats.sort((a, b) => a.bitrate - b.bitrate)
-    }
-  }
-
-  hasMultipleAudioTracks.value = false
-
-  events.dispatchEvent(new CustomEvent('setLegacyFormat', {
-    detail: {
-      format: matches[0],
-      playbackPosition
-    }
-  }))
-}
-
-// #endregion set quality
-
-// #region stats
-
-function gatherInitialStatsValues() {
-  /** @type {HTMLVideoElement} */
-  const video_ = video.value
-
-  stats.volume = (video_.volume * 100).toFixed(1)
-
-  if (props.format === 'legacy') {
-    updateLegacyQualityStats(activeLegacyFormat.value)
-  }
-
-  if (!hasLoaded.value) {
-    player.addEventListener('loaded', () => {
-      if (showStats.value) {
-        if (props.format !== 'legacy') {
-          updateQualityStats({
-            newTrack: player.getVariantTracks().find(track => track.active)
-          })
-        }
-
-        updateStats()
-      }
-    }, {
-      once: true
-    })
-
-    return
-  }
-
-  if (props.format !== 'legacy') {
-    updateQualityStats({
-      newTrack: player.getVariantTracks().find(track => track.active)
-    })
-  }
-
-  updateStats()
-}
-
-/**
- * @param {{
- *   type: ('adaptation'|'variantchanged'),
- *   newTrack: shaka.extern.Track,
- *   oldTrack: shaka.extern.Track
- * }} track
- */
-function updateQualityStats({ newTrack }) {
-  if (!showStats.value || props.format === 'legacy') {
-    return
-  }
-
-  stats.bitrate = (newTrack.bandwidth / 1000).toFixed(2)
-
-  const isHls = newTrack.audioMimeType === 'video/mp2t'
-
-  stats.codecs.audioCodec = newTrack.audioCodec
-
-  stats.codecs.audioItag = isHls
-    ? ''
-    : newTrack.originalAudioId.split('-', 1)[0]
-
-  if (props.format === 'dash') {
-    stats.codecs.videoCodec = newTrack.videoCodec
-
-    stats.resolution.frameRate = newTrack.frameRate
-    stats.resolution.width = newTrack.width
-    stats.resolution.height = newTrack.height
-
-    stats.codecs.videoItag = isHls
-      ? ''
-      : newTrack.originalVideoId.split('-', 1)[0]
-  }
-}
-
-function updateLegacyQualityStats(newFormat) {
-  if (!showStats.value || props.format !== 'legacy') {
-    return
-  }
-
-  const { fps, bitrate, mimeType, itag, width, height } = newFormat
-
-  const codecsMatch = mimeType.match(/codecs="(?<videoCodec>.+), ?(?<audioCodec>.+)"/)
-
-  stats.codecs.audioItag = itag
-  stats.codecs.audioCodec = codecsMatch.groups.audioCodec
-
-  stats.codecs.videoItag = itag
-  stats.codecs.videoCodec = codecsMatch.groups.videoCodec
-
-  stats.resolution.frameRate = fps
-
-  stats.bitrate = (bitrate / 1000).toFixed(2)
-
-  stats.resolution.width = width
-  stats.resolution.height = height
-}
-
-function updateStats() {
-  const playerStats = player.getStats()
-
-  if (props.format !== 'audio') {
-    stats.frames = {
-      droppedFrames: playerStats.droppedFrames,
-      totalFrames: playerStats.decodedFrames
-    }
-  }
-
-  if (props.format !== 'legacy') {
-    // estimated bandwidth is NaN for legacy, as none of the requests go through shaka,
-    // so it has no way to estimate the bandwidth
-    stats.bandwidth = (playerStats.estimatedBandwidth / 1000).toFixed(2)
-  }
-
-  let bufferedSeconds = 0
-
-  const buffered = player.getBufferedInfo().total
-
-  for (const { start, end } of buffered) {
-    bufferedSeconds += end - start
-  }
-
-  const seekRange = player.seekRange()
-  const duration = seekRange.end - seekRange.start
-
-  stats.buffered = ((bufferedSeconds / duration) * 100).toFixed(2)
-}
-
-watch(showStats, (newValue) => {
-  if (newValue) {
-    // for abr changes/auto quality
-    player.addEventListener('adaptation', updateQualityStats)
-
-    // for manual changes e.g. in quality selector
-    player.addEventListener('variantchanged', updateQualityStats)
-  } else {
-    // for abr changes/auto quality
-    player.removeEventListener('adaptation', updateQualityStats)
-
-    // for manual changes e.g. in quality selector
-    player.removeEventListener('variantchanged', updateQualityStats)
+const keptControls = useControlsKeptForNavigation({
+  ...playerContext,
+  fullscreenPanels,
+  gestures,
+  playerInterface,
+  scrollMiniPlayer,
+  tvOverlayRequested,
+})
+const { handlePlayerFocusIn, handlePlayerFocusOut } = keptControls
+
+const fullscreenTitle = useFullscreenTitle({ ...playerContext, fullscreenPanels })
+
+// Shaka keeps its controls shown during keyboard navigation, which the
+// overlay that Back shows in the TV layout relies on until the video is used again.
+watch(tvOverlayRequested, requested => {
+  const controlsContainer = container.value?.querySelector('.shaka-controls-container')
+  if (controlsContainer == null) return
+  if (requested) {
+    playerInterface.showOverlayControls()
+    controlsContainer.classList.add('shaka-keyboard-navigation')
+  } else if (!keptControls.getControlsKeptForNavigation() && controlsContainer.classList.contains('shaka-keyboard-navigation')) {
+    // Lets them fade like after the pointer leaves.
+    controlsContainer.classList.remove('shaka-keyboard-navigation')
+    playerInterface.showOverlayControls()
   }
 })
 
-watch(activeLegacyFormat, updateLegacyQualityStats)
-
-// #endregion stats
-
-// #region screenshots
-
-async function takeScreenshot() {
-  const video_ = video.value
-
-  const width = video_.videoWidth
-  const height = video_.videoHeight
-
-  if (width <= 0) {
-    return
+watch(presentation.fullWindowEnabled, enabled => {
+  if (!enabled) tvOverlayRequested.value = false
+  if (!enabled && rotationFullscreen.getAndroidRotationFullscreen()) rotationFullscreen.exitAndroidRotationFullscreen()
+  if (!enabled && !presentation.isNativeFullscreenActive()) {
+    fullscreenPanels.rememberAndCloseDockedPanels()
   }
-
-  // Need to set crossorigin="anonymous" for LegacyFormat on Invidious
-  // https://developer.mozilla.org/en-US/docs/Web/HTML/CORS_enabled_image
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  canvas.getContext('2d').drawImage(video_, 0, 0)
-
-  // Navigator Clipboard API only supports PNG
-  const format = screenshotMode.value === 'clipboard' ? 'png' : screenshotFormat.value
-  const mimeType = `image/${format === 'jpg' ? 'jpeg' : format}`
-  // imageQuality is ignored for pngs, so it is still okay to pass the quality value
-  const imageQuality = screenshotQuality.value / 100
-
-  const wasPlaying = !video_.paused
-  if ((!process.env.IS_ELECTRON || screenshotMode.value === 'prompt_folder') && wasPlaying) {
-    video_.pause()
-  }
-
-  try {
-    /** @type {Blob} */
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, mimeType, imageQuality))
-
-    if (screenshotMode.value === 'clipboard') {
-      await copyToClipboard(blob, { messageOnSuccess: t('Screenshot Clipboard Success'), messageOnError: t('Screenshot Clipboard Error') })
-    } else if (screenshotMode.value === 'prompt_folder' || screenshotMode.value === 'default_folder') {
-      let filename
-      try {
-        filename = await store.dispatch('parseScreenshotCustomFileName', {
-          date: new Date(),
-          playerTime: video_.currentTime,
-          videoId: props.videoId
-        })
-      } catch (err) {
-        console.error(`Parse failed: ${err.message}`)
-        showToast(t('Screenshot Error', { error: err.message }))
-        canvas.remove()
-        return
-      }
-
-      const filenameWithExtension = `${filename}.${format}`
-
-      if (!process.env.IS_ELECTRON || screenshotMode.value === 'prompt_folder') {
-        const saved = await writeFileWithPicker(
-          filenameWithExtension,
-          blob,
-          format.toUpperCase(),
-          mimeType,
-          `.${format}`,
-          'player-screenshots',
-          'pictures'
-        )
-
-        if (saved) {
-          showToast(t('Screenshot Success'))
-        }
-      } else {
-        const arrayBuffer = await blob.arrayBuffer()
-
-        if (await window.ftElectron.writeToDefaultFolder(filenameWithExtension, arrayBuffer)) {
-          showToast(t('Screenshot Success'))
-        }
-      }
-    }
-  } catch (error) {
-    console.error(error)
-    showToast(t('Screenshot Error', { error }))
-  } finally {
-    canvas.remove()
-
-    if ((!process.env.IS_ELECTRON || screenshotMode.value === 'prompt_folder') && wasPlaying) {
-      video_.play()
-    }
-  }
-}
-
-// #endregion screenshots
-
-// #region custom player controls
-
-const { ContextMenu: shakaContextMenu, Controls: shakaControls, OverflowMenu: shakaOverflowMenu } = shaka.ui
-
-function registerAudioTrackSelection() {
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class AudioTrackSelectionFactory {
-    create(rootElement, controls) {
-      return new AudioTrackSelection(rootElement, controls)
-    }
-  }
-
-  const audioTrackSelectionFactory = new AudioTrackSelectionFactory()
-
-  shakaControls.registerElement('ft_audio_tracks', audioTrackSelectionFactory)
-  shakaOverflowMenu.registerElement('ft_audio_tracks', audioTrackSelectionFactory)
-}
-
-function registerAutoplayToggle() {
-  events.addEventListener('toggleAutoplay', () => {
-    emit('toggle-autoplay')
-  })
-
-  /**
-   * @implements {shaka.extern.IUIElement.Factory}
-   */
-  class AutoplayToggleFactory {
-    create(rootElement, controls) {
-      return new AutoplayToggle(props.autoplayEnabled, events, rootElement, controls)
-    }
-  }
-
-  const autoplayToggleFactory = new AutoplayToggleFactory()
-
-  shakaControls.registerElement('ft_autoplay_toggle', autoplayToggleFactory)
-  shakaOverflowMenu.registerElement('ft_autoplay_toggle', autoplayToggleFactory)
-}
-
-function registerTheatreModeButton() {
-  events.addEventListener('toggleTheatreMode', () => {
-    emit('toggle-theatre-mode')
-  })
-
-  /**
-   * @implements {shaka.extern.IUIElement.Factory}
-   */
-  class TheatreModeButtonFactory {
-    create(rootElement, controls) {
-      return new TheatreModeButton(props.useTheatreMode, events, rootElement, controls)
-    }
-  }
-
-  const theatreModeButtonFactory = new TheatreModeButtonFactory()
-
-  shakaControls.registerElement('ft_theatre_mode', theatreModeButtonFactory)
-  shakaOverflowMenu.registerElement('ft_theatre_mode', theatreModeButtonFactory)
-}
-
-function registerFullWindowButton() {
-  events.addEventListener('setFullWindow', (/** @type {CustomEvent} */ event) => {
-    if (event.detail) {
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
-    }
-
-    fullWindowEnabled.value = event.detail
-
-    if (fullWindowEnabled.value) {
-      document.body.classList.add('playerFullWindow')
-    } else {
-      document.body.classList.remove('playerFullWindow')
-    }
-  })
-
-  if (startInFullwindow) {
-    events.dispatchEvent(new CustomEvent('setFullWindow', {
-      detail: true
-    }))
-  }
-
-  /**
-   * @implements {shaka.extern.IUIElement.Factory}
-   */
-  class FullWindowButtonFactory {
-    create(rootElement, controls) {
-      return new FullWindowButton(fullWindowEnabled.value, events, rootElement, controls)
-    }
-  }
-
-  const fullWindowButtonFactory = new FullWindowButtonFactory()
-
-  shakaControls.registerElement('ft_full_window', fullWindowButtonFactory)
-  shakaOverflowMenu.registerElement('ft_full_window', fullWindowButtonFactory)
-}
-
-function registerLegacyQualitySelection() {
-  events.addEventListener('setLegacyFormat', async (/** @type {CustomEvent} */ event) => {
-    const { format, playbackPosition, restoreCaptionIndex: restoreCaptionIndex_ = null } = event.detail
-
-    if (restoreCaptionIndex_ !== null) {
-      restoreCaptionIndex = restoreCaptionIndex_
-    }
-
-    activeLegacyFormat.value = event.detail.format
-    try {
-      await player.load(format.url, playbackPosition, format.mimeType)
-    } catch (error) {
-      handleError(error, 'setLegacyFormat', event.detail)
-    }
-  })
-
-  /**
-   * @implements {shaka.extern.IUIElement.Factory}
-   */
-  class LegacyQualitySelectionFactory {
-    create(rootElement, controls) {
-      return new LegacyQualitySelection(
-        activeLegacyFormat.value,
-        props.legacyFormats,
-        events,
-        rootElement,
-        controls
-      )
-    }
-  }
-
-  const legacyQualitySelectionFactory = new LegacyQualitySelectionFactory()
-
-  shakaControls.registerElement('ft_legacy_quality', legacyQualitySelectionFactory)
-  shakaOverflowMenu.registerElement('ft_legacy_quality', legacyQualitySelectionFactory)
-}
-
-function registerStatsButton() {
-  events.addEventListener('setStatsVisibility', (/** @type {CustomEvent} */ event) => {
-    showStats.value = event.detail
-
-    if (showStats.value) {
-      gatherInitialStatsValues()
-    }
-  })
-
-  /**
-   * @implements {shaka.extern.IUIElement.Factory}
-   */
-  class StatsButtonFactory {
-    create(rootElement, controls) {
-      return new StatsButton(showStats.value, events, rootElement, controls)
-    }
-  }
-
-  shakaContextMenu.registerElement('ft_stats', new StatsButtonFactory())
-}
-
-function registerScreenshotButton() {
-  events.addEventListener('takeScreenshot', () => {
-    takeScreenshot()
-  })
-
-  /**
-   * @implements {shaka.extern.IUIElement.Factory}
-   */
-  class ScreenshotButtonFactory {
-    create(rootElement, controls) {
-      return new ScreenshotButton(events, rootElement, controls)
-    }
-  }
-
-  const screenshotButtonFactory = new ScreenshotButtonFactory()
-
-  shakaControls.registerElement('ft_screenshot', screenshotButtonFactory)
-  shakaOverflowMenu.registerElement('ft_screenshot', screenshotButtonFactory)
-}
-
-function registerSkipButtons() {
-  // skip to next video button
-  events.addEventListener('nextVideo', () => {
-    emit('skip-to-next')
-  })
-
-  class SkipNextButtonFactory {
-    create(rootElement, controls) {
-      return new SkipButton(events, rootElement, controls, 'next')
-    }
-  }
-
-  const skipNextButtonFactory = new SkipNextButtonFactory()
-
-  shakaControls.registerElement('ft_skip_next', skipNextButtonFactory)
-  shakaOverflowMenu.registerElement('ft_skip_next', skipNextButtonFactory)
-
-  // skip to previous video button
-  events.addEventListener('previousVideo', () => {
-    emit('skip-to-prev')
-  })
-
-  class SkipPreviousButtonFactory {
-    create(rootElement, controls) {
-      return new SkipButton(events, rootElement, controls, 'previous')
-    }
-  }
-
-  const skipPreviousButtonFactory = new SkipPreviousButtonFactory()
-
-  shakaControls.registerElement('ft_skip_previous', skipPreviousButtonFactory)
-  shakaOverflowMenu.registerElement('ft_skip_previous', skipPreviousButtonFactory)
-}
-
-/**
- * As shaka-player doesn't let you unregister custom control factories,
- * overwrite them with `null` instead so the referenced objects
- * (e.g. {@linkcode events}, {@linkcode fullWindowEnabled}) can get garbage collected
- */
-function cleanUpCustomPlayerControls() {
-  shakaControls.registerElement('ft_audio_tracks', null)
-  shakaOverflowMenu.registerElement('ft_audio_tracks', null)
-
-  shakaControls.registerElement('ft_autoplay_toggle', null)
-  shakaOverflowMenu.registerElement('ft_autoplay_toggle', null)
-
-  shakaControls.registerElement('ft_theatre_mode', null)
-  shakaOverflowMenu.registerElement('ft_theatre_mode', null)
-
-  shakaControls.registerElement('ft_full_window', null)
-  shakaOverflowMenu.registerElement('ft_full_window', null)
-
-  shakaControls.registerElement('ft_legacy_quality', null)
-  shakaOverflowMenu.registerElement('ft_legacy_quality', null)
-
-  shakaContextMenu.registerElement('ft_stats', null)
-
-  shakaControls.registerElement('ft_screenshot', null)
-  shakaOverflowMenu.registerElement('ft_screenshot', null)
-
-  shakaControls.registerElement('ft_next_previous', null)
-  shakaOverflowMenu.registerElement('ft_next_previous', null)
-
-  shakaControls.registerElement('ft_skip_previous', null)
-  shakaOverflowMenu.registerElement('ft_skip_previous', null)
-}
-
-// #endregion custom player controls
-
-// #region mouse and keyboard helpers
-
-/**
- * @param {number} step
- */
-function changeVolume(step) {
-  const volumeBar = container.value.querySelector('.shaka-volume-bar')
-
-  const oldValue = parseFloat(volumeBar.value)
-  const newValue = oldValue + (step * 100)
-
-  if (newValue < 0) {
-    volumeBar.value = 0
-  } else if (newValue > 100) {
-    volumeBar.value = 100
-  } else {
-    volumeBar.value = newValue
-  }
-
-  volumeBar.dispatchEvent(new Event('input', { bubbles: true, cancelable: true }))
-
-  let messageIcon
-  if (newValue <= 0) {
-    messageIcon = 'volume-mute'
-  } else if (newValue > 0 && newValue < oldValue) {
-    messageIcon = 'volume-low'
-  } else if (newValue > 0 && newValue > oldValue) {
-    messageIcon = 'volume-high'
-  }
-  showValueChange(`${Math.round(video.value.volume * 100)}%`, messageIcon)
-}
-
-/**
- * @param {number} delta
- * @param {boolean} snapToClosestInterval
- */
-function changePlayBackRate(delta, snapToClosestInterval = false) {
-  let newPlaybackRateString = (player.getPlaybackRate() + delta).toFixed(2)
-  let newPlaybackRate = parseFloat(newPlaybackRateString)
-
-  if (snapToClosestInterval) {
-    const currentPlaybackRate = player.getPlaybackRate()
-    const videoPlaybackRateIntervalVal = videoPlaybackRateInterval.value
-
-    // Modified from https://github.com/shaka-project/shaka-player/blob/v5.3.2/ui/playback_rate_selection.js#L206-L221
-    const min = videoPlaybackRateInterval.value
-    const max = maxVideoPlaybackRate.value
-    const current = currentPlaybackRate
-    const step = videoPlaybackRateIntervalVal
-    // Snap current rate to the nearest step grid point, then apply delta.
-    // Slightly different from `shaka-player
-    // When delta > 0, snap to lower number & vice versa (by adding or subtracting 0.001
-    const snapped = Math.round(current / step + (delta < 0 ? 0.001 : -0.001)) * step
-    const raw = snapped + delta
-    // Eliminate floating-point noise (e.g. 0.05 * 20 → 1.0000000000000002).
-    const next = parseFloat((Math.round(raw / step) * step).toPrecision(10))
-    const clamped = Math.max(min, Math.min(max, next))
-    newPlaybackRate = clamped
-    newPlaybackRateString = clamped.toFixed(2)
-  }
-
-  // The following error is thrown if you go below 0.07:
-  // The provided playback rate (0.05) is not in the supported playback range.
-  if (newPlaybackRate > 0.07 && newPlaybackRate <= maxVideoPlaybackRate.value) {
-    if (newPlaybackRate === defaultPlaybackRate.value) {
-      player.cancelTrickPlay()
-    } else {
-      player.trickPlay(newPlaybackRate, false)
-    }
-
-    showValueChange(`${newPlaybackRateString}x`)
-  }
-}
-
-function canSeek() {
-  if (!player || !hasLoaded.value) {
-    return false
-  }
-
-  const seekRange = player.seekRange()
-
-  // Seeking not possible e.g. with live HLS
-  if (seekRange.start === seekRange.end || !seekingIsPossible.value) {
-    return false
-  }
-
-  return true
-}
-
-/**
- * @param {number} seconds The number of seconds to seek by, positive values seek forwards, negative ones seek backwards
- * @param {boolean} canSeekResult Allow functions that have already checked whether seeking is possible, to skip the extra check (e.g. frameByFrame)
- * @param {boolean} showPopUp Whether to show a pop-up with the seconds seeked
- */
-function seekBySeconds(seconds, canSeekResult = false, showPopUp = false) {
-  if (!(canSeekResult || canSeek())) {
-    return
-  }
-
-  const seekRange = player.seekRange()
-
-  const video_ = video.value
-
-  const currentTime = video_.currentTime
-  const newTime = currentTime + seconds
-
-  if (newTime < seekRange.start) {
-    video_.currentTime = seekRange.start
-  } else if (newTime > seekRange.end) {
-    if (isLive.value) {
-      player.goToLive()
-    } else {
-      video_.currentTime = seekRange.end
-    }
-  } else {
-    video_.currentTime = newTime
-  }
-  if (showPopUp) {
-    const popUpLayout = seconds > 0
-      ? { icon: 'arrow-right', invertContentOrder: true }
-      : { icon: 'arrow-left', invertContentOrder: false }
-    // `+value` converts string back to float
-    const formattedSeconds = +Math.abs(seconds).toFixed(2)
-    showValueChange(`${formattedSeconds}s`, popUpLayout.icon, popUpLayout.invertContentOrder)
-  }
-
-  showOverlayControls()
-}
-
-// #endregion mouse and keyboard helpers
-
-// #region mouse scroll handlers
-
-const mouseScrollThrottleWaitMs = 200
-
-/**
- * @param {WheelEvent} event
- */
-function mouseScrollPlaybackRate(event) {
-  if ((event.deltaY < 0 || event.deltaX > 0)) {
-    changePlayBackRate(0.05)
-  } else if ((event.deltaY > 0 || event.deltaX < 0)) {
-    changePlayBackRate(-0.05)
-  }
-}
-const mouseScrollPlaybackRateThrottle = throttle(mouseScrollPlaybackRate, mouseScrollThrottleWaitMs)
-/**
- * @param {WheelEvent} event
- */
-function mouseScrollPlaybackRateHandler(event) {
-  event.preventDefault()
-
-  // Touchpad scroll = small deltaX/deltaY
-  if (Math.abs(event.deltaX) <= 5 && Math.abs(event.deltaY) <= 5) {
-    mouseScrollPlaybackRateThrottle(event)
-  } else {
-    mouseScrollPlaybackRate(event)
-  }
-}
-
-/**
- * @param {WheelEvent} event
- */
-function mouseScrollSkip(event) {
-  if ((event.deltaY < 0 || event.deltaX > 0)) {
-    seekBySeconds(defaultSkipInterval.value * player.getPlaybackRate(), true)
-  } else if ((event.deltaY > 0 || event.deltaX < 0)) {
-    seekBySeconds(-defaultSkipInterval.value * player.getPlaybackRate(), true)
-  }
-}
-const mouseScrollSkipThrottle = throttle(mouseScrollSkip, mouseScrollThrottleWaitMs)
-/**
- * @param {WheelEvent} event
- */
-function mouseScrollSkipHandler(event) {
-  if (canSeek()) {
-    event.preventDefault()
-
-    // Touchpad scroll = small deltaX/deltaY
-    if (Math.abs(event.deltaX) <= 5 && Math.abs(event.deltaY) <= 5) {
-      mouseScrollSkipThrottle(event)
-    } else {
-      mouseScrollSkip(event)
-    }
-  }
-}
-
-/**
- * @param {WheelEvent} event
- */
-function mouseScrollVolume(event) {
-  const video_ = video.value
-
-  if (video_.muted && (event.deltaY < 0 || event.deltaX > 0)) {
-    video_.muted = false
-    video_.volume = 0
-  }
-
-  if (!video_.muted) {
-    if ((event.deltaY < 0 || event.deltaX > 0)) {
-      changeVolume(0.05)
-    } else if ((event.deltaY > 0 || event.deltaX < 0)) {
-      changeVolume(-0.05)
-    }
-  }
-}
-const mouseScrollVolumeThrottle = throttle(mouseScrollVolume, mouseScrollThrottleWaitMs)
-/**
- * @param {WheelEvent} event
- */
-function mouseScrollVolumeHandler(event) {
-  if (!event.ctrlKey && !event.metaKey) {
-    event.preventDefault()
-    event.stopPropagation()
-
-    // Touchpad scroll = small deltaX/deltaY
-    if (Math.abs(event.deltaX) <= 5 && Math.abs(event.deltaY) <= 5) {
-      mouseScrollVolumeThrottle(event)
-    } else {
-      mouseScrollVolume(event)
-    }
-  }
-}
-
-// #endregion mouse scroll handlers
-
-// #region keyboard shortcuts
-
-/**
- * determines whether the jump to the previous or next chapter
- * with the the keyboard shortcuts, should be done
- * first it checks whether there are any chapters (the array is also empty if chapters are hidden)
- * it also checks that the approprate combination was used ALT/OPTION on macOS and CTRL everywhere else
- * @param {KeyboardEvent} event the keyboard event
- * @param {string} direction the direction of the jump either previous or next
- */
-function canChapterJump(event, direction) {
-  const currentChapter = props.currentChapterIndex
-  return props.chapters.length > 0 &&
-    (direction === 'previous' ? currentChapter > 0 : props.chapters.length - 1 !== currentChapter) &&
-    ((process.platform !== 'darwin' && event.ctrlKey) ||
-      (process.platform === 'darwin' && event.metaKey))
-}
-
-/**
- * @param {number} step
- */
-function frameByFrame(step) {
-  if (props.format === 'audio' || !canSeek()) {
-    return
-  }
-
-  video.value.pause()
-
-  /** @type {number} */
-  let fps
-  if (props.format === 'legacy') {
-    fps = activeLegacyFormat.value.fps
-  } else {
-    fps = player.getVariantTracks().find(track => track.active).frameRate
-  }
-
-  const frameTime = 1 / fps
-  const dist = frameTime * step
-  seekBySeconds(dist, true)
-}
-
-// Blur player buttons to remove :focus-visible state, preventing tooltips from staying visible
-const buttonWithTooltipClasses = [
-  'shaka-play-button',
-  'shaka-fullscreen-button',
-  'shaka-mute-button',
-  'shaka-pip-button',
-  'full-window-button',
-  'theatre-button',
-  'screenshot-button',
-]
-function blurTooltipButtons() {
-  const element = document.activeElement
-  if (buttonWithTooltipClasses.some(className => element.classList.contains(className))) {
-    element.blur()
-  }
-}
-
-/**
- * @param {KeyboardEvent} event
- */
-function keyboardShortcutHandler(event) {
-  if (!player) {
-    return
-  }
-
-  if (document.activeElement.classList.contains('ft-input') || event.altKey) {
-    return
-  }
-
-  // exit fullscreen and/or fullwindow if keyboard shortcut modal is opened
-  if (event.shiftKey && event.key === '?') {
-    event.preventDefault()
-
-    if (ui.getControls().isFullScreenEnabled()) {
-      ui.getControls().toggleFullScreen()
-    }
-
-    if (fullWindowEnabled.value) {
-      events.dispatchEvent(new CustomEvent('setFullWindow', {
-        detail: !fullWindowEnabled.value
-      }))
-    }
-
-    return
-  }
-
-  // allow chapter jump keyboard shortcuts
-  if (event.ctrlKey && (process.platform === 'darwin' || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight'))) {
-    return
-  }
-
-  // allow copying text
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'c') {
-    return
-  }
-
-  // allow focusing on search bar without affecting the playback
-  if ((process.platform === 'darwin' && event.metaKey) && event.key.toLowerCase() === 'l') {
-    return
-  }
-
-  const video_ = video.value
-
-  // Skip to next video in playlist or recommended
-  if (event.shiftKey && event.key.toLowerCase() === 'n') {
-    emit('skip-to-next')
-    return
-  }
-
-  // Skip to previous video in playlist
-  if (event.shiftKey && event.key.toLowerCase() === 'p') {
-    emit('skip-to-prev')
-    return
-  }
-
-  switch (event.key.toLowerCase()) {
-    case KeyboardShortcuts.VIDEO_PLAYER.GENERAL.FULLSCREEN:
-      // Toggle full screen
-      event.preventDefault()
-      ui.getControls().toggleFullScreen()
-      blurTooltipButtons()
-      break
-    case 'escape':
-      // Exit full window
-      if (fullWindowEnabled.value) {
-        event.preventDefault()
-
-        events.dispatchEvent(new CustomEvent('setFullWindow', {
-          detail: false
-        }))
-      }
-      break
-    case KeyboardShortcuts.VIDEO_PLAYER.GENERAL.FULLWINDOW:
-      // Toggle full window mode
-      event.preventDefault()
-      events.dispatchEvent(new CustomEvent('setFullWindow', {
-        detail: !fullWindowEnabled.value
-      }))
-      blurTooltipButtons()
-      break
-    case KeyboardShortcuts.VIDEO_PLAYER.GENERAL.THEATRE_MODE:
-      // Toggle theatre mode
-      if (props.theatrePossible) {
-        event.preventDefault()
-
-        events.dispatchEvent(new CustomEvent('toggleTheatreMode', {
-          detail: !props.useTheatreMode
-        }))
-      }
-      blurTooltipButtons()
-      break
-    case KeyboardShortcuts.VIDEO_PLAYER.GENERAL.MUTE:
-      // Toggle mute only if metakey is not pressed
-      if (!event.metaKey) {
-        event.preventDefault()
-        const isMuted = !video_.muted
-        video_.muted = isMuted
-
-        const messageIcon = isMuted ? 'volume-mute' : 'volume-high'
-        const message = isMuted ? '0%' : `${Math.round(video_.volume * 100)}%`
-        showValueChange(message, messageIcon)
-      }
-      blurTooltipButtons()
-      break
-  }
-
-  if (!hasLoaded.value) {
-    return
-  }
-
-  switch (event.key.toLowerCase()) {
-    case ' ':
-    case 'spacebar': // older browsers might return spacebar instead of a space character
-    case KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.PLAY:
-      // Toggle Play/Pause
-      event.preventDefault()
-      video_.paused ? video_.play() : video_.pause()
-      blurTooltipButtons()
-      showOverlayControls()
-      break
-    case KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.LARGE_REWIND:
-      // Rewind by 2x the time-skip interval (in seconds)
-      event.preventDefault()
-      seekBySeconds(-defaultSkipInterval.value * player.getPlaybackRate() * 2, false, true)
-      break
-    case KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.LARGE_FAST_FORWARD:
-      // Fast-Forward by 2x the time-skip interval (in seconds)
-      event.preventDefault()
-      seekBySeconds(defaultSkipInterval.value * player.getPlaybackRate() * 2, false, true)
-      break
-    case KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.DECREASE_VIDEO_SPEED:
-    case KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.DECREASE_VIDEO_SPEED_ALT:
-      // Decrease playback rate by user configured interval
-      event.preventDefault()
-      changePlayBackRate(-videoPlaybackRateInterval.value, true)
-      break
-    case KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.INCREASE_VIDEO_SPEED:
-    case KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.INCREASE_VIDEO_SPEED_ALT:
-      // Increase playback rate by user configured interval
-      event.preventDefault()
-      changePlayBackRate(videoPlaybackRateInterval.value, true)
-      break
-    case KeyboardShortcuts.VIDEO_PLAYER.GENERAL.CAPTIONS: {
-      // Toggle caption/subtitles
-
-      const textTracks = player.getTextTracks()
-      if (textTracks.length > 0) {
-        event.preventDefault()
-
-        if (textTracks.some(track => track.active)) {
-          player.selectTextTrack(null)
-        } else {
-          player.selectTextTrack(textTracks[0])
-        }
-
-        showOverlayControls()
-      }
-      break
-    }
-    case KeyboardShortcuts.VIDEO_PLAYER.GENERAL.VOLUME_UP:
-      // Increase volume
-      event.preventDefault()
-      changeVolume(0.05)
-      break
-    case KeyboardShortcuts.VIDEO_PLAYER.GENERAL.VOLUME_DOWN:
-      // Decrease Volume
-      event.preventDefault()
-      changeVolume(-0.05)
-      break
-    case KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.SMALL_REWIND:
-      if (event.shiftKey) {
-        break
-      }
-      event.preventDefault()
-      if (canChapterJump(event, 'previous')) {
-        // Jump to the previous chapter
-        video_.currentTime = props.chapters[props.currentChapterIndex - 1].startSeconds
-        showOverlayControls()
-      } else {
-        // Rewind by the time-skip interval (in seconds)
-        seekBySeconds(-defaultSkipInterval.value * player.getPlaybackRate(), false, true)
-      }
-      break
-    case KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.SMALL_FAST_FORWARD:
-      if (event.shiftKey) {
-        break
-      }
-      event.preventDefault()
-      if (canChapterJump(event, 'next')) {
-        // Jump to the next chapter
-        video_.currentTime = (props.chapters[props.currentChapterIndex + 1].startSeconds)
-        showOverlayControls()
-      } else {
-        // Fast-Forward by the time-skip interval (in seconds)
-        seekBySeconds(defaultSkipInterval.value * player.getPlaybackRate(), false, true)
-      }
-      break
-    case KeyboardShortcuts.VIDEO_PLAYER.GENERAL.PICTURE_IN_PICTURE:
-      // Toggle picture in picture
-      if (props.format !== 'audio') {
-        const controls = ui.getControls()
-        if (controls.isPiPAllowed()) {
-          controls.togglePiP()
-        }
-      }
-      blurTooltipButtons()
-      break
-    case '0':
-    case '1':
-    case '2':
-    case '3':
-    case '4':
-    case '5':
-    case '6':
-    case '7':
-    case '8':
-    case '9': {
-      // Jump to percentage in the video
-      if (canSeek()) {
-        event.preventDefault()
-
-        // use seek range instead of duration so that it works for live streams too
-        const seekRange = player.seekRange()
-
-        const length = seekRange.end - seekRange.start
-        const percentage = parseInt(event.key) / 10
-
-        video_.currentTime = seekRange.start + (length * percentage)
-        showOverlayControls()
-      }
-      break
-    }
-    case KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.LAST_FRAME:
-      // `⌘+,` is for settings in MacOS
-      if (!event.metaKey && video_.paused) {
-        event.preventDefault()
-        // Return to previous frame
-        frameByFrame(-1)
-      }
-      break
-    case KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.NEXT_FRAME:
-      if (video_.paused) {
-        event.preventDefault()
-        // Advance to next frame
-        frameByFrame(1)
-      }
-      break
-    case KeyboardShortcuts.VIDEO_PLAYER.GENERAL.STATS:
-      // Toggle stats display
-      event.preventDefault()
-
-      events.dispatchEvent(new CustomEvent('setStatsVisibility', {
-        detail: !showStats.value
-      }))
-      break
-    case KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.HOME:
-      // Jump to beginning of video
-      if (canSeek()) {
-        event.preventDefault()
-        // use seek range instead of duration so that it works for live streams too
-        const seekRange = player.seekRange()
-        video_.currentTime = seekRange.start
-        showOverlayControls()
-      }
-      break
-    case KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.END:
-      // Jump to end of video
-      if (canSeek()) {
-        event.preventDefault()
-        // use seek range instead of duration so that it works for live streams too
-        const seekRange = player.seekRange()
-        video_.currentTime = seekRange.end
-        showOverlayControls()
-      }
-      break
-    case KeyboardShortcuts.VIDEO_PLAYER.GENERAL.TAKE_SCREENSHOT:
-      if (enableScreenshot.value && props.format !== 'audio') {
-        event.preventDefault()
-        // Take screenshot
-        takeScreenshot()
-      }
-      blurTooltipButtons()
-      break
-  }
-}
-
-// #endregion keyboard shortcuts
-
-let ignoreErrors = false
-
-/**
- * @param {shaka.util.Error} error
- * @param {string} context
- * @param {object?} details
- */
-function handleError(error, context, details) {
-  // These two errors are just wrappers around another error, so use the original error instead
-  // As they can be nested (e.g. multiple googlevideo redirects because the Invidious server was far away from the user) we should pick the inner most one
-  while (error.code === ErrorCode.REQUEST_FILTER_ERROR || error.code === ErrorCode.RESPONSE_FILTER_ERROR) {
-    error = error.data[0]
-  }
-
-  // Allow shaka-player to retry on potentially recoverable network errors
-  if (error.severity === ErrorSeverity.RECOVERABLE && error.category === ErrorCategory.NETWORK) {
-    /** @type {keyof ErrorCategory} */
-    const categoryText = Object.keys(ErrorCategory).find((/** @type {keyof ErrorCategory} */ key) => ErrorCategory[key] === error.category)
-
-    /** @type {keyof ErrorCode} */
-    const codeText = Object.keys(ErrorCode).find((/** @type {keyof ErrorCode} */ key) => ErrorCode[key] === error.code)
-
-    console.warn(
-      'Recoverable network error retrying...\n' +
-      `Category: ${categoryText} (${error.category})\n` +
-      `Code: ${codeText} (${error.code})\n` +
-      'Data', error.data
-    )
-    return
-  }
-
-  logShakaError(error, context, props.videoId, details)
-
-  // text related errors aren't serious (captions and seek bar thumbnails), so we should just log them
-  // TODO: consider only emitting when the severity is crititcal?
-  if (
-    !ignoreErrors &&
-    error.category !== shaka.util.Error.Category.TEXT &&
-    !(error.code === shaka.util.Error.Code.BAD_HTTP_STATUS && error.data[0].startsWith('https://www.youtube.com/api/timedtext'))
-  ) {
-    // don't react to multiple consecutive errors, otherwise we don't give the format fallback from the previous error a chance to work
-    ignoreErrors = true
-
-    emit('error', error)
-
-    stopPowerSaveBlocker()
-
-    if ('mediaSession' in navigator) {
-      navigator.mediaSession.playbackState = 'none'
-    }
-  }
-}
-
-// #region seek bar markers
-
-/**
- * @param {number} duration As the sponsorblock segments can sometimes load before the video does, we need to pass in the duration here
- */
-function createSponsorBlockMarkers(duration) {
-  addMarkers(
-    sponsorBlockSegments.map(segment => {
-      const markerDiv = document.createElement('div')
-
-      markerDiv.title = translateSponsorBlockCategory(segment.category)
-      markerDiv.className = `sponsorBlockMarker main${sponsorSkips.value.categoryData[segment.category].color}`
-      markerDiv.style.width = `${((segment.endTime - segment.startTime) / duration) * 100}%`
-      markerDiv.style.left = `${(segment.startTime / duration) * 100}%`
-
-      return markerDiv
-    })
-  )
-}
-
-function createChapterMarkers() {
-  const { start, end } = player.seekRange()
-  const duration = end - start
-
-  /**
-   * @type {{
-   *   title: string,
-   *   timestamp: string,
-   *   startSeconds: number,
-   *   endSeconds: number,
-   *   thumbnail?: string
-   * }[]}
-   */
-  const chapters = props.chapters
-
-  addMarkers(
-    chapters.map(chapter => {
-      const markerDiv = document.createElement('div')
-
-      markerDiv.title = chapter.title
-      markerDiv.className = 'chapterMarker'
-      // Due to unknown reasons, there are offsets to the left of actual timestamp on seek bar for later timestamps
-      // The markers will be adjusted to the left to align with the chapter previews
-      const extraOffsetPercentAbs = Math.pow(((chapter.startSeconds - (duration * 0.5)) / duration), 2)
-      const extraOffsetPercent = chapter.startSeconds > duration * 0.5 ? -extraOffsetPercentAbs : extraOffsetPercentAbs
-      markerDiv.style.left = `calc(${((chapter.startSeconds) / duration) * 100 + extraOffsetPercent}% - 1px)`
-
-      return markerDiv
-    })
-  )
-}
-
-/**
- * @param {HTMLDivElement[]} markers
- */
-function addMarkers(markers) {
-  const seekBarContainer = container.value.querySelector('.shaka-seek-bar-container')
-
-  if (seekBarContainer.firstElementChild?.classList.contains('markerContainer')) {
-    /** @type {HTMLDivElement} */
-    const markerBar = seekBarContainer.firstElementChild
-
-    markers.forEach(marker => markerBar.appendChild(marker))
-  } else {
-    const markerBar = document.createElement('div')
-    markerBar.className = 'markerContainer'
-
-    markers.forEach(marker => markerBar.appendChild(marker))
-
-    seekBarContainer.insertBefore(markerBar, seekBarContainer.firstElementChild)
-  }
-}
-
-// #endregion seek bar markers
-
-// #region offline message
-
-const isOffline = ref(!navigator.onLine)
-const isBuffering = ref(false)
-
-function onlineHandler() {
-  isOffline.value = false
-}
-
-function offlineHandler() {
-  isOffline.value = true
-}
-
-function fullscreenChangeHandler() {
-  nextTick(showOverlayControls)
-}
-
-window.addEventListener('online', onlineHandler)
-window.addEventListener('offline', offlineHandler)
-
-// Only display the offline message while buffering/the loading symbol is visible.
-// If we briefly lose the connection but it comes back before the buffer is empty,
-// the user won't notice anything so we don't need to display the message.
-const showOfflineMessage = computed(() => {
-  return isOffline.value && isBuffering.value
 })
 
-// #endregion offline message
+const thumbnails = useChapterThumbnails({ ...playerContext, chaptersOverlay })
 
-// #region setup
-const initLoadWaitTimeToastAC = new AbortController()
+const fullWindow = useFullWindow({
+  ...playerContext,
+  chaptersOverlay,
+  fullscreenPanels,
+  gestures,
+  playerControls,
+  presentation,
+  rotationFullscreen,
+  shortsControls,
+  applyPendingPresentationModes: (...args) => presentationModes.applyPendingPresentationModes(...args),
+})
+const { fullWindowPlaceholderHeight } = fullWindow
+
+const qualitySelection = useQualitySelection({
+  ...playerContext,
+  playbackState,
+  audioTracks,
+  networkQuality,
+  playbackIntent,
+  playbackSpeed,
+  playerConfig,
+  playerControls,
+  activeLegacyFormat,
+  getFormatSwitchGeneration: () => playbackSource.getFormatSwitchGeneration(),
+  getCurrentTime,
+  handleError: (...args) => errors.handleError(...args),
+  hasMultipleAudioTracks,
+  loadPlaybackSource: (...args) => playbackSource.loadPlaybackSource(...args),
+})
+
+const screenshots = useScreenshots({
+  ...playerContext,
+  playbackState,
+  playerControls,
+  timestampNotes,
+})
+
+const mouseScroll = useMouseScrollGestures({
+  ...playerContext,
+  playbackSpeed,
+  playerVolume,
+  seeking,
+  videoVolumeMouseScroll,
+})
+
+const keyboard = useKeyboardShortcuts({
+  ...playerContext,
+  playbackState,
+  abRepeat,
+  captionTracks,
+  controlIcons,
+  fullscreenActions,
+  fullscreenPanels,
+  musicAudio,
+  playbackSpeed,
+  playerConfig,
+  playerControls,
+  playerInterface,
+  playerStats,
+  playerVolume,
+  pointerGestures,
+  presentation,
+  screenshots,
+  scrollMiniPlayer,
+  seekHistoryNavigation,
+  seeking,
+  sponsorBlock,
+  timestampNotes,
+  valueChangePopup,
+  videoZoomGestures,
+  activeLegacyFormat,
+  hideVideo,
+  holdPlaybackRateMultiplier,
+  lightsOff,
+  navigateChapters,
+  pauseWhenMuted,
+  rotateVideoPossible,
+  setVideoRotation,
+  tvOverlayRequested,
+  tvUpNextFocused,
+  videoPlaybackRateInterval,
+  videoRotation,
+})
+
+const errors = usePlayerErrors({
+  ...playerContext,
+  networkQuality,
+  setSuspendedShortsError: value => shortsNavigation.setSuspendedShortsError(value),
+})
+
+const sponsorBlockMarkers = useSponsorBlockMarkers({
+  ...playerContext,
+  sponsorBlock,
+  addMarkers: (...args) => seekBarMarkers.addMarkers(...args),
+})
+
+const seekBarMarkers = useSeekBarMarkers({ ...playerContext })
+
+const bufferingSpinner = useBufferingSpinner({ waitCountdown })
+const { bufferingSpinnerShown } = bufferingSpinner
+
+const mediaEvents = useMediaEvents({
+  ...playerContext,
+  playbackState,
+  abRepeat,
+  autoPictureInPicture,
+  autoplay,
+  bufferingSpinner,
+  controlIcons,
+  endedScreen,
+  fullscreenOrientation,
+  idleRefreshRate,
+  mediaSession,
+  miniPlayerButtons,
+  paidPromotionBadge,
+  playbackIntent,
+  playbackSpeed,
+  playerInterface,
+  playerStats,
+  presentation,
+  scrollMiniPlayer,
+  secondaryCaptions,
+  seeking,
+  shortsControls,
+  sponsorBlock,
+  videoAnnotations,
+  videoGeometry,
+  waitCountdown,
+  applyPendingPresentationModes: (...args) => presentationModes.applyPendingPresentationModes(...args),
+  autoplayCanceled,
+  miniPlayerStartPending,
+  pauseWhenMuted,
+  pictureInPictureStartPending,
+  shortsPaused,
+  sleepTimer,
+})
+const {
+  handleRateChange,
+  handlePlay,
+  handlePlaying,
+  handleWaiting,
+  handlePause,
+  handleEnded,
+  handleMediaFrameLoaded,
+  handleSeeking,
+  handleSeeked,
+  handleCanPlay,
+  handleVideoResize,
+  handleTimeupdate,
+} = mediaEvents
+
+const platformFullscreen = usePlatformFullscreen({
+  ...playerContext,
+  fullscreenOrientation,
+  fullscreenPanels,
+  gestures,
+  presentation,
+  getAndroidFullscreenHost: () => androidFullscreenHost,
+})
+
+const presentationModes = usePresentationModes({
+  ...playerContext,
+  autoPictureInPicture,
+  chaptersOverlay,
+  fullWindow,
+  fullscreenButtonSync,
+  fullscreenOrientation,
+  fullscreenPanels,
+  gestures,
+  musicAudio,
+  platformFullscreen,
+  playerInterface,
+  presentation,
+  rotationFullscreen,
+  scrollMiniPlayer,
+  shortsControls,
+  systemBars,
+  touchControlsLock,
+  videoZoomGestures,
+  getAndroidFullscreenHost: () => androidFullscreenHost,
+  mobileAdjustmentsVisible,
+  getStartInPip: () => startInPip,
+  setStartInPip: value => { startInPip = value },
+})
+
+const menuClicks = usePlayerMenuClicks({
+  ...playerContext,
+  controlIcons,
+  networkQuality,
+  playbackSpeed,
+  qualitySelection,
+  videoPlaybackRateInterval,
+})
+
+let unbindAndroidMediaErrors = null
+let disableTwitchTsVideoGap = null
+// Released once the first media loads, or when the player unmounts before that.
+// Legacy formats load after performFirstLoad returns, so wait for `loaded`.
+let releasePlaybackStartup = () => {}
+
+const controlsSetup = useControlsSetup({
+  ...playerContext,
+  abRepeat,
+  containerClicks,
+  controlIcons,
+  controlPanelLayout,
+  endedScreen,
+  fullscreenButtonSync,
+  fullscreenPanels,
+  fullscreenTitle,
+  gestures,
+  mouseScroll,
+  overflowMenuLayout,
+  playerConfig,
+  pointerGestures,
+  popularityGraph,
+  seekBarMarkers,
+  seekBarPreview,
+  shortsControls,
+  sponsorBlock,
+  sponsorBlockMarkers,
+  systemBars,
+  timestampNotes,
+  videoVolumeMouseScroll,
+})
 
 onMounted(async () => {
+  releasePlaybackStartup = holdForPlaybackStartup(tabId ?? null)
+  // Before the awaits below, so a click on the page during them still counts
+  document.addEventListener('pointerdown', keyboard.trackNavigationKeysOwner, true)
+  document.addEventListener('focusin', keyboard.trackNavigationKeysOwner, true)
   const videoElement = video.value
-
-  const volume = sessionStorage.getItem('volume')
-  if (volume !== null) {
-    videoElement.volume = parseFloat(volume)
+  if (process.env.IS_ANDROID) {
+    unbindAndroidMediaErrors = bindAndroidMediaErrors(videoElement)
+  }
+  // Before Shaka's listener, which would recover by decoding the same packet again
+  videoElement.addEventListener('error', playbackSource.skipUndecodablePacket, { capture: true })
+  if (process.env.IS_CAPACITOR) {
+    // The Watch view survives video changes, so its fullscreen element can
+    // remain mounted while the Shaka player is replaced.
+    androidFullscreenHost = container.value.closest('.videoLayout')
+    androidFullscreenHost?.addEventListener('toggle', rotationFullscreen.handleAndroidRotationPopoverToggle)
+    presentation.androidFullscreenHostActive.value = !!androidFullscreenHost && document.fullscreenElement === androidFullscreenHost
+    presentation.isFullscreen.value = presentation.androidFullscreenHostActive.value
+    // The previous player's fullscreen continues. Once it ends, start inline.
+    if (presentation.androidFullscreenHostActive.value) presentationModes.setStartInFullscreen(false)
   }
 
-  const muted = sessionStorage.getItem('muted')
-  if (muted !== null) {
-    // as sessionStorage stores string values which are truthy by default so we must check with 'true'
-    // otherwise 'false' will be returned as true as well
-    videoElement.muted = (muted === 'true')
+  screenWakeBinding = playbackScreenWake?.bindVideo(videoElement, () =>
+    !musicAudio.audioPlayerMode.value && !scrollMiniPlayer.scrollMiniPlayerDismissed.value && (autoPictureInPicture.isActiveTab.value || isCrossTabMiniPlayerPresented.value)
+  )
+
+  // iOS ignores the element volume, and the player applies no gains there.
+  if (!process.env.IS_IOS) playerAudioOutput.attach(videoElement)
+  voiceOver.voiceOverTranslation.attach(videoElement)
+  playerAudioOutput.setGain('boost', audioGains.volumeBoost.value)
+  playerAudioOutput.setMono(audioGains.monoAudio.value)
+  playerAudioOutput.setGain('loudness', audioGains.loudnessGain.value)
+
+  if (props.twitchSubOnlyVod || props.twitchLiveRecording) {
+    disableTwitchTsVideoGap = enableTwitchTsVideoGap(props.twitchLiveRecording?.manifestSrc ?? props.manifestSrc)
   }
 
   const localPlayer = new shaka.Player()
+  // A live file stays live unless it has a confirmed rewind window. Radio servers can state
+  // a made-up length, which the browser takes for a file's, and Shaka would then consider it
+  // a recording that ended, as it has no seek range.
+  const isLiveStream = localPlayer.isLive.bind(localPlayer)
+  localPlayer.isLive = () => (props.isLive && props.isLiveDvrEnabled !== true && props.format === 'legacy') || isLiveStream()
+  if (props.twitchLiveRecording) {
+    twitchLiveRewind.attach(localPlayer, videoElement)
+    videoElement.addEventListener('timeupdate', twitchLiveRewind.handleTimeUpdate)
+    localPlayer.addEventListener('loaded', twitchLiveRewind.handleLoaded)
+  }
+  if (props.twitchLiveLogin) localPlayer.addEventListener('loaded', twitchLiveAds.handleLoaded)
+  localPlayer.addEventListener('loading', liveEdge.resetLiveEdgeSource)
+  videoElement.addEventListener('seeking', liveEdge.resetAtLiveEdge)
 
+  // Avoid constructing Shaka's default controls, overflow menu, and context
+  // menu only to destroy and rebuild them in configureUI(true). Every key
+  // overridden here is set explicitly by uiConfig in configureUI(true).
+  // Keep addSeekBar at its default: Shaka's initial createDOM_ reads
+  // controlsButtonPanel_ when addSeekBar is false before creating it.
   ui = new shaka.ui.Overlay(
     localPlayer,
     container.value,
     videoElement,
-    vrCanvas.value
+    vrCanvas.value,
+    {
+      controlPanelElements: [],
+      bigButtons: [],
+      topControlPanelElements: [],
+      overflowMenuButtons: [],
+      contextMenuElements: [],
+      customContextMenu: false,
+      enableVrPad: false,
+      showUpNext: false,
+    }
   )
+  // Hooks of the shaka-player patch: the time display, taps while the controls
+  // are hidden, pointers that must not show them, and arrow keys in menus.
+  Object.assign(ui.getControls(), {
+    ftGetSecondsBehindLive: liveEdge.getSecondsBehindLive,
+    ftAllowsTapWhileHidden: pointerGestures.allowsTapWhileControlsHidden,
+    ftIgnoresPointer: pointerGestures.ignoresShakaPointer,
+    ftHandlesMenuKey: keyboard.handleMenuKey,
+  })
 
   // This has to be called after creating the UI, so that the player uses the UI's UITextDisplayer
   // otherwise it uses the browsers native captions which get displayed underneath the UI controls
   await localPlayer.attach(videoElement)
 
-  videoElement.playbackRate = props.currentPlaybackRate
-  videoElement.defaultPlaybackRate = defaultPlaybackRate.value
+  const initialPlaybackRate = playbackSpeed.getInitialPlaybackRate()
+  playbackSpeed.queuePlaybackRateRestore(initialPlaybackRate)
+  playbackSpeed.setVideoPlaybackRate(initialPlaybackRate)
+  videoElement.defaultPlaybackRate = playbackSpeed.getDefaultPlaybackRateForVideo()
 
   // check if the component is already getting destroyed
   // which is possible because this function runs asynchronously
@@ -2745,530 +2584,580 @@ onMounted(async () => {
     return
   }
 
+  if (!playerVisible.value) ui.setEnabled(false)
   const controls = ui.getControls()
+  captionDisplay.bindCaptionLayout(videoElement)
+  platformFullscreen.bindPlatformFullscreen(controls, videoElement)
+
   player = controls.getPlayer()
+  // Its text displayer settings apply before following the configuration,
+  // so that Shaka's defaults don't replace the caption settings
+  player.configure({
+    ...playerConfig.getPlayerConfig(props.format, networkQuality.preferAutoQuality.value),
+    textDisplayFactory: captionDisplay.rememberTextDisplayer(player.getConfiguration().textDisplayFactory),
+  })
+  captionDisplay.bindCaptions(videoElement)
+  player.addEventListener('textchanged', captionTracks.handleTextTrackChanged)
 
   player.addEventListener('buffering', event => {
-    isBuffering.value = event.buffering
+    bufferingSpinner.isBuffering.value = event.buffering
   })
-
-  player.addEventListener('error', event => handleError(event.detail, 'shaka error handler'))
-
-  player.configure(getPlayerConfig(props.format, defaultQuality.value === 'auto'))
-
-  if (process.env.SUPPORTS_LOCAL_API) {
-    player.getNetworkingEngine().registerRequestFilter(requestFilter)
-    player.getNetworkingEngine().registerResponseFilter(responseFilter)
+  const resetSegmentTimeouts = () => {
+    errors.setSegmentTimeoutsStartedAt(null)
   }
+  player.addEventListener('loading', resetSegmentTimeouts)
+  player.addEventListener('segmentappended', resetSegmentTimeouts)
+  player.addEventListener('loading', () => { playerConfig.setBandwidthEstimateSegments(0) })
+  player.addEventListener('loading', vrLayout.resetVrLayout)
+  player.addEventListener('segmentappended', playerConfig.saveMeasuredBandwidth)
 
-  await setLocale(locale.value)
+  player.addEventListener('error', event => errors.handleError(event.detail, 'shaka error handler'))
 
-  // check if the component is already getting destroyed
-  // which is possible because this function runs asynchronously
-  if (!ui || !player) {
-    return
-  }
+  requests.registerNetworkFilters()
 
-  videoResizeObserver.observe(videoElement)
-
-  registerScreenshotButton()
-  registerAudioTrackSelection()
-  registerAutoplayToggle()
-
-  registerTheatreModeButton()
-  registerFullWindowButton()
-  registerLegacyQualitySelection()
-  registerStatsButton()
-  registerSkipButtons()
-
-  if (ui.isMobile()) {
-    onlyUseOverFlowMenu.value = true
-  } else {
-    onlyUseOverFlowMenu.value = container.value.getBoundingClientRect().width <= USE_OVERFLOW_MENU_WIDTH_THRESHOLD
-
-    containerResizeObserver = new ResizeObserver(resized)
-    containerResizeObserver.observe(container.value)
-  }
-
-  controls.addEventListener('uiupdated', addUICustomizations)
-  configureUI(true)
-
-  document.removeEventListener('keydown', keyboardShortcutHandler)
-  document.addEventListener('keydown', keyboardShortcutHandler)
-  document.addEventListener('fullscreenchange', fullscreenChangeHandler)
+  playerVolume.applyInitialVolume(videoElement)
 
   player.addEventListener('loading', () => {
+    audioGains.activeAudioId.value = null
+    thumbnails.setChapterThumbnailLoadGeneration(thumbnails.getChapterThumbnailLoadGeneration() + 1)
+    thumbnails.setChapterThumbnailsWanted(chaptersOverlay.showChaptersOverlay.value || props.sidebarChaptersOpen)
+    musicAudio.silenceSkipping.reset()
     hasLoaded.value = false
+    hasPlaybackPosition.value = false
+    playbackState.lastMediaPosition = 0
+    playbackState.rewindOnResumePausedAt = null
+    videoLayoutReady.value = false
+    videoAnnotations.annotationVideoAspectRatio.value = null
+    if (props.shortsPlayer) {
+      shortsPaused.value = false
+      shortsControls.shortsCaptionsAvailable.value = false
+      shortsControls.shortsCaptionsEnabled.value = false
+    }
+    thumbnails.chapterThumbnails.value = []
   })
 
-  player.addEventListener('loaded', handleLoaded)
-
-  if (props.format !== 'legacy') {
-    player.addEventListener('streaming', () => {
-      if (props.format === 'dash') {
-        const firstVariant = player.getVariantTracks()[0]
-
-        // force the player aspect ratio to 16:9 to avoid overflowing the layout
-        forceAspectRatio.value = firstVariant.width / firstVariant.height < 1.5
-      }
-    })
-  } else if (props.legacyFormats.length > 0) {
-    // force the player aspect ratio to 16:9 to avoid overflowing the layout, when the video is too tall
-
-    const firstFormat = props.legacyFormats[0]
-    forceAspectRatio.value = firstFormat.width / firstFormat.height < 1.5
-  }
-
-  if (useSponsorBlock.value && sponsorSkips.value.seekBar.length > 0) {
-    setupSponsorBlock()
-  }
-
-  window.addEventListener('beforeunload', stopPowerSaveBlocker)
+  player.addEventListener('loaded', playbackSource.handleLoaded)
+  // Dubbed and Stable Volume tracks, and ABR switches between audio formats, can change the loudness
+  player.addEventListener('loaded', audioGains.updateActiveAudioId)
+  player.addEventListener('variantchanged', audioGains.updateActiveAudioId)
+  player.addEventListener('adaptation', audioGains.updateActiveAudioId)
+  // The other quality can have another frame rate.
+  player.addEventListener('variantchanged', idleRefreshRate.syncIdleRefreshRate)
+  player.addEventListener('adaptation', idleRefreshRate.syncIdleRefreshRate)
+  player.addEventListener('loaded', () => releasePlaybackStartup())
+  player.addEventListener('variantchanged', qualitySelection.emitChosenQuality)
+  player.addEventListener('loaded', audioTracks.handleAudioTrackChanged)
+  player.addEventListener('variantchanged', audioTracks.handleAudioTrackChanged)
 
   // shaka-player doesn't start with the cursor hidden, so hide it here for instances in which the
   // cursor is in the video player area when the video first loads
   container.value.classList.add('no-cursor')
 
-  await performFirstLoad()
+  // Start loading DASH and audio media before building the custom controls,
+  // so their requests are already on the way while the controls are built.
+  // The controls are built right away, as anything the viewer opens in the
+  // default ones would be lost when they are replaced.
+  const startMediaBeforeUi = props.format === 'dash' || props.format === 'audio'
+  // A failed first load can switch to the legacy formats while the controls are built
+  qualitySelection.registerLegacyQualitySelection()
+  const firstLoadPromise = startMediaBeforeUi ? playbackSource.performFirstLoad() : null
+  // Segments that start at 0s must be known before the first frame plays.
+  // Their markers are drawn once the UI exists.
+  if (sponsorBlock.useSponsorBlock.value) {
+    sponsorBlock.setupSponsorBlock()
+    if (sponsorBlock.sponsorBlockInfoOpen.value) {
+      sponsorBlock.refreshSponsorBlockContributionStats()
+    }
+  }
+  await autoPictureInPicture.initializeActiveTab()
+  if (!ui || !player || playerDestruction !== null) {
+    return
+  }
+
+  await playerLocale.setLocale(locale.value)
+
+  if (playbackSpeed.isMusicVideoDetected.value) {
+    playbackSpeed.showMusicPlaybackRateToast(playbackSpeed.getUnforcedPlaybackRate())
+  }
+
+  // check if the component is already getting destroyed
+  // which is possible because this function runs asynchronously
+  if (!ui || !player || playerDestruction !== null) {
+    return
+  }
+
+  videoGeometry.videoResizeObserver.observe(videoElement)
+
+  screenshots.registerScreenshotButton()
+  playerControls.registerAudioTrackSelection()
+  playerControls.registerAutoplayToggle()
+  playerControls.registerOwnControls()
+
+  playerControls.registerTheatreModeButton()
+  fullWindow.registerFullWindowButton()
+
+  if (
+    props.autoOpenChapters &&
+    props.chapters.length > 0 &&
+    !presentation.isNativeFullscreenActive() &&
+    !presentation.fullWindowEnabled.value
+  ) {
+    emit('chapters-overlay-change', true)
+  }
+
+  qualitySelection.registerLegacyQualityControls()
+  playerControls.registerStatsButton()
+  playerControls.registerSkipButtons()
+
+  playerControls.activateOwnControls()
+
+  controlBarWidth.trackControlBarWidth()
+
+  controls.addEventListener('uiupdated', controlsSetup.addUICustomizations)
+  controls.addEventListener('timeandseekrangeupdated', () => {
+    liveEdge.updateAtLiveEdge()
+    if (scrollMiniPlayer.scrollMiniPlayerActive.value || scrollMiniPlayer.scrollMiniPlayerAnimating.value || scrollMiniPlayer.scrollMiniPlayerDragStyle.value) {
+      scrollMiniPlayer.updateMobileMiniBarProgress()
+    }
+  })
+  uiConfiguration.configureUI(true)
+
+  document.removeEventListener('keydown', keyboard.keyboardShortcutHandler)
+  document.addEventListener('keydown', keyboard.keyboardShortcutHandler)
+  document.addEventListener('keyup', keyboard.keyboardShortcutKeyupHandler)
+  document.addEventListener('keydown', videoZoomGestures.handleVideoZoomModifierKey)
+  document.addEventListener('keyup', videoZoomGestures.handleVideoZoomModifierKey)
+  // Not a template listener: it only swallows the click that shaka-player
+  // would otherwise read as play/pause at the end of a pan.
+  container.value?.addEventListener('click', pointerGestures.handleVideoZoomClickCapture, true)
+  container.value?.addEventListener(GAMEPAD_ACTION_EVENT, keyboard.handleGamepadAction)
+  // Release the hold before mobile gestures consume pointerup on window.
+  window.addEventListener('pointerup', pointerGestures.handleTemporaryPlaybackRatePointerUp, true)
+  window.addEventListener('keydown', keptControls.handleWindowKeyDown, { capture: true, passive: true })
+  window.addEventListener('pointerdown', keptControls.handleWindowPointerDown, { capture: true, passive: true })
+  window.addEventListener('pointercancel', pointerGestures.handleTemporaryPlaybackRatePointerCancel, true)
+  document.addEventListener('visibilitychange', keyboard.handleTemporaryPlaybackRateVisibilityChange)
+  document.addEventListener('fullscreenchange', presentationModes.fullscreenChangeHandler)
+  // iOS fullscreen is full-window, which a next video already restored above,
+  // before this listener heard of it.
+  if (process.env.IS_IOS && presentation.fullWindowEnabled.value) presentationModes.fullscreenChangeHandler()
+  window.addEventListener('opentubex:android-window-focus', systemBars.restoreAndroidStatusBarVisibility)
+  // Use event delegation on document with capture phase to catch events before shaka-no-propagation stops them from bubbling
+  document.addEventListener('click', menuClicks.handlePlaybackRateMenuClick, true)
+  document.addEventListener('input', menuClicks.handlePlaybackRateSliderInput, true)
+  document.addEventListener('change', menuClicks.handlePlaybackRateSliderInput, true)
+  document.addEventListener('click', menuClicks.handleQualityMenuClick, true)
+
+  // Set up IPC listener for exit fullscreen when tab becomes inactive (Electron only)
+  // Only set up after UI is fully initialized
+  if (process.env.IS_ELECTRON && ui && window.ftElectron?.tabs?.onExitFullscreen) {
+    try {
+      exitFullscreenCleanup = window.ftElectron.tabs.onExitFullscreen(presentationModes.exitPresentationModes, tabId)
+    } catch (error) {
+      console.error('Failed to set up exit fullscreen listener:', error)
+    }
+  }
+
+  autoPictureInPicture.setupAutoPictureInPicture()
+
+  if (container.value) {
+    scrollMiniPlayer.setupScrollMiniIntersectionObserver()
+  }
+
+  window.addEventListener('scroll', scrollMiniPlayer.handleScrollMiniWindowScroll, { passive: true })
+  window.addEventListener('resize', scrollMiniPlayer.handleScrollMiniWindowResize)
+  window.addEventListener('blur', keyboard.handleTemporaryPlaybackRateFocusLoss)
+  // A key released outside the window sends no keyup.
+  window.addEventListener('blur', seeking.commitPendingSeek)
+  window.addEventListener('blur', seekBarPreview.endSeekBarDrag)
+
+  await (firstLoadPromise ?? playbackSource.performFirstLoad())
   // Whatever runs after `performFirstLoad` might be after switching to another page due to SABR backoff
 
   player?.addEventListener('ratechange', () => {
-    emit('playback-rate-updated', player.getPlaybackRate())
+    const playbackRate = player.getPlaybackRate()
+    if (!playbackSpeed.isTemporaryPlaybackRateActive() && !shortsNavigationSuspended.value) {
+      emit('playback-rate-updated', playbackRate)
+    }
+    sponsorBlock.scheduleSponsorBlockSkip()
+    abRepeat.scheduleAbRepeatBoundary()
+    sleepTimer.checkChapterBoundary()
   })
 })
 onUnmounted(() => {
-  initLoadWaitTimeToastAC.abort()
+  releasePlaybackStartup()
+  unbindAndroidMediaErrors?.()
+  video.value?.removeEventListener('error', playbackSource.skipUndecodablePacket, { capture: true })
+  waitCountdown.clearSabrBackoffTimer()
+  waitCountdown.clearPreRollTimer()
+  sponsorBlock.cancelSponsorBlockSkipSchedule()
+  abRepeat.clearAbRepeatBoundarySchedule()
 })
 
-async function performFirstLoad() {
-  if (process.env.SUPPORTS_LOCAL_API && sabrStream) {
-    // Longer timeout for receiving larger responses
-    player.configure({
-      streaming: {
-        retryParameters: {
-          timeout: 30 * 1000 * 2,
-        }
-      }
-    })
-  } else {
-    // Reset to default value
-    player.configure({
-      streaming: {
-        retryParameters: {
-          timeout: 30 * 1000,
-        }
-      }
-    })
+// A TV remote plays and seeks from the video, so a new video takes the focus
+// that the page it was opened from had.
+watch(hasLoaded, () => {
+  const focused = document.activeElement
+  if (store.getters.getTelevision && autoPictureInPicture.isActiveTab.value &&
+    (!(focused instanceof HTMLElement) || focused === document.body || !isElementRendered(focused))) {
+    container.value?.focus({ preventScroll: true, focusVisible: true })
   }
+}, { once: true })
 
-  const initialLoadDelayMs = props.delayLoadUntilUnix - Date.now()
-  if (initialLoadDelayMs > 0 && (props.format === 'legacy' || props.manifestMimeType !== MANIFEST_TYPE_SABR)) {
-    showToast(
-      ({ remainingMs }) => {
-        // `+value` converts string back to float
-        return t('Video.Watch.Remaining preroll-ad time: {remindingTimeSeconds}s', { remindingTimeSeconds: +(remainingMs / 1000).toFixed(1) })
-      },
-      // So that we don't see last countdown text like 0/N
-      initialLoadDelayMs,
-      null,
-      initLoadWaitTimeToastAC.signal,
-    )
-    await new Promise((resolve) => setTimeout(resolve, initialLoadDelayMs))
-  }
+const playbackSource = usePlaybackSource({
+  ...playerContext,
+  playbackState,
+  abRepeat,
+  audioTracks,
+  autoplay,
+  captionTracks,
+  errors,
+  networkQuality,
+  playbackIntent,
+  playbackSpeed,
+  playerConfig,
+  presentationModes,
+  qualitySelection,
+  requests,
+  seekBarMarkers,
+  shortsControls,
+  thumbnails,
+  timestampNotes,
+  waitCountdown,
+  activeLegacyFormat,
+  getForegroundLoadAbortController: () => foregroundLoadAbortController,
+  setForegroundLoadAbortController: value => { foregroundLoadAbortController = value },
+  getCurrentTime,
+  hasMultipleAudioTracks,
+  shortsPaused,
+  twitchLiveAds,
+  twitchLiveRewind,
+})
 
-  if (props.format === 'dash' || props.format === 'audio') {
-    try {
-      await player.load(props.manifestSrc, props.startTime, props.manifestMimeType)
+const connectionStatus = useConnectionStatus({ ...playerContext, bufferingSpinner, pauseWhenMuted })
+const { showOfflineMessage } = connectionStatus
 
-      if (defaultQuality.value !== 'auto') {
-        if (props.format === 'dash') {
-          setDashQuality(defaultQuality.value)
-        } else {
-          let variants = player.getVariantTracks()
+onBeforeUnmount(() => {
+  sponsorBlock.cancelSponsorBlockRequests()
+  releaseVideoBindings()
 
-          if (hasMultipleAudioTracks.value) {
-            // default audio track
-            variants = variants.filter(variant => variant.audioRoles.includes('main'))
-          }
-
-          const highestBandwidth = Math.max(...variants.map(variant => variant.audioBandwidth))
-          variants = variants.filter(variant => variant.audioBandwidth === highestBandwidth)
-
-          player.selectVariantTrack(variants[0])
-        }
-      }
-    } catch (error) {
-      handleError(error, 'loading dash/audio manifest and setting default quality in mounted')
+  paidPromotionBadge.cancelPaidPromotionTimer()
+  disableTwitchTsVideoGap?.()
+  playerVolume.cancelPendingVolumeUserSet()
+  fullWindow.getFullWindowAnimation()?.cancel()
+  hasLoaded.value = false
+  hasPlaybackPosition.value = false
+  playbackState.pendingMetadataSeek = null
+  playbackState.seekBarPointerId = null
+  playbackState.resumeAutoplayAfterSeek = false
+  playbackState.initialAutoplayCanceled = false
+  if (!shortsNavigationSuspended.value) {
+    for (const panel of DOCKED_PANEL_CLOSE_ORDER) fullscreenPanels.closeDockedPanel(panel)
+    if (document.body.dataset.playerFullWindowOwner === mediaTabId) {
+      delete document.body.dataset.playerFullWindowOwner
+      document.body.classList.remove('playerFullWindow')
+      document.documentElement.classList.remove('appPlayerFullWindow')
     }
-  } else {
-    await setLegacyQuality(props.startTime)
   }
+
+  document.removeEventListener('keydown', keyboard.keyboardShortcutHandler)
+  document.removeEventListener('pointerdown', keyboard.trackNavigationKeysOwner, true)
+  document.removeEventListener('focusin', keyboard.trackNavigationKeysOwner, true)
+  document.removeEventListener('keyup', keyboard.keyboardShortcutKeyupHandler)
+  document.removeEventListener('keydown', videoZoomGestures.handleVideoZoomModifierKey)
+  document.removeEventListener('keyup', videoZoomGestures.handleVideoZoomModifierKey)
+  container.value?.removeEventListener('click', pointerGestures.handleVideoZoomClickCapture, true)
+  container.value?.removeEventListener(GAMEPAD_ACTION_EVENT, keyboard.handleGamepadAction)
+  window.removeEventListener('pointerup', pointerGestures.handleTemporaryPlaybackRatePointerUp, true)
+  window.removeEventListener('keydown', keptControls.handleWindowKeyDown, true)
+  window.removeEventListener('pointerdown', keptControls.handleWindowPointerDown, true)
+  window.removeEventListener('pointercancel', pointerGestures.handleTemporaryPlaybackRatePointerCancel, true)
+  document.removeEventListener('visibilitychange', keyboard.handleTemporaryPlaybackRateVisibilityChange)
+  document.removeEventListener('fullscreenchange', presentationModes.fullscreenChangeHandler)
+  window.removeEventListener('opentubex:android-window-focus', systemBars.restoreAndroidStatusBarVisibility)
+  document.removeEventListener('click', menuClicks.handlePlaybackRateMenuClick, true)
+  document.removeEventListener('input', menuClicks.handlePlaybackRateSliderInput, true)
+  document.removeEventListener('change', menuClicks.handlePlaybackRateSliderInput, true)
+  document.removeEventListener('click', menuClicks.handleQualityMenuClick, true)
+  window.removeEventListener('blur', keyboard.handleTemporaryPlaybackRateFocusLoss)
+  window.removeEventListener('blur', seeking.commitPendingSeek)
+  window.removeEventListener('blur', seekBarPreview.endSeekBarDrag)
+  player?.removeEventListener('textchanged', captionTracks.handleTextTrackChanged)
+
+  playbackSpeed.cancelTemporaryPlaybackRateHolds()
+
+  // Clean up IPC listener for exit fullscreen
+  if (exitFullscreenCleanup) {
+    exitFullscreenCleanup()
+    exitFullscreenCleanup = null
+  }
+
+  autoPictureInPicture.teardownAutoPictureInPicture()
+  scrollMiniPlayer.teardownScrollMiniPlayer()
+
+  controlBarWidth.releaseControlBarWidth()
+
+  seekBarPreview.releaseChapterPreview()
+  overflowMenuLayout.releaseOverflowMenu()
+  controlsSetup.getCleanupControlStates()?.()
+  controlsSetup.setCleanupControlStates(null)
+  shortsControls.releaseShortsContextMenu()
+
+  controlPanelLayout.destroyAdaptiveControlPanelLayout()
+
+  const controls = ui?.getControls()
+  controls?.removeEventListener('submenuopen', systemBars.handleSubMenuOpen)
+  controls?.removeEventListener('submenuclose', systemBars.handleSubMenuClose)
+
+  systemBars.releaseAndroidSystemBars()
+
+  if (videoGeometry.videoResizeObserver) {
+    videoGeometry.videoResizeObserver.disconnect()
+  }
+
+  playerControls.cleanUpCustomPlayerControls()
+
+  if (!shortsNavigationSuspended.value) {
+    mediaSession.releaseTabMedia()
+  }
+
+  sponsorBlock.skippedSponsorBlockSegments.value.forEach(segment => clearTimeout(segment.timeoutId))
+  sponsorBlock.promptSponsorBlockSegments.value = []
+  sponsorBlock.stopSponsorBlockToastTimer()
+  sponsorBlock.clearSponsorBlockNotFoundRefetchTimeout()
+  sponsorBlock.sponsorBlockMuteController.reset()
+
+  window.removeEventListener('online', connectionStatus.onlineHandler)
+  window.removeEventListener('offline', connectionStatus.offlineHandler)
+  if (ui || player) {
+    destroyPlayer().catch(error => {
+      console.warn('Could not release an evicted Short player', error)
+    })
+  }
+})
+
+const shortsNavigation = useShortsNavigation({
+  ...playerContext,
+  playbackState,
+  abRepeat,
+  errors,
+  mediaEvents,
+  mediaSession,
+  musicAudio,
+  playbackSpeed,
+  playerConfig,
+  presentationModes,
+  seeking,
+  sponsorBlock,
+  videoZoomGestures,
+  getPlayerHandoffState,
+  isTabPresented,
+  mirrorVideo,
+  musicMode,
+  pauseWhenMuted,
+  sleepTimer,
+  videoHidden,
+})
+
+function isPaused() {
+  return video.value.paused
+}
+
+/** Includes iOS Picture-in-Picture, which also counts while WebKit is starting it. */
+function isInPictureInPicture() {
+  return pictureInPictureActive.value || video.value?.webkitPresentationMode === 'picture-in-picture' ||
+    isEnteringIosPictureInPicture(video.value)
 }
 
 /**
- * Adds the captions and thumbnail tracks, also restores the previously selected captions track,
- * if this was triggered by a format change and the user had the captions enabled.
+ * The media element reports 0 until a source has loaded media, which a stream
+ * that fails right away never does, so it keeps the position it was loading from.
  */
-async function handleLoaded() {
-  hasLoaded.value = true
-  emit('loaded')
+function getCurrentTime() {
+  if (!hasPlaybackPosition.value) return playbackState.sourceStartTime ?? video.value.currentTime
+  return mediaEvents.hasLostMediaPosition(video.value) ? playbackState.lastMediaPosition : video.value.currentTime
+}
 
-  // ideally we would set this in the `streaming` event handler, but for HLS this is only set to true after the loaded event fires.
-  isLive.value = player.isLive()
-  // getAudioTracks() returns an empty array when no variant is active, so we can't do this in the `streaming` event
-  hasMultipleAudioTracks.value = deduplicateAudioTracks(player.getAudioTracks()).size > 1
+/**
+ * Where the latest source load starts, such as a reload after an error, for
+ * failures before it has a playback position.
+ * @returns {number | null}
+ */
+function getLoadStartTime() {
+  return playbackState.sourceStartTime ?? null
+}
 
-  if (process.env.SUPPORTS_LOCAL_API && props.format !== 'legacy' && props.manifestMimeType === MANIFEST_TYPE_SABR) {
-    sabrManifest = player.getManifest()
-  }
+/** Includes an end position that Shaka's duration backoff keeps short of `ended`. */
+function hasEnded() {
+  return playbackEnded.value
+}
 
-  // For SABR we include the thumbnails, chapters and subtitles in the manifest
-  if (!process.env.SUPPORTS_LOCAL_API || props.format === 'legacy' || props.manifestMimeType !== MANIFEST_TYPE_SABR) {
-    const promises = []
+/** Whether playback starts over instead of ending, by looping or A-B repeat. */
+function isRepeating() {
+  return Boolean(video.value?.loop || abRepeat.abRepeatEnabled.value)
+}
 
-    for (const caption of props.captions) {
-      if (props.format === 'legacy') {
-        const url = new URL(caption.url)
+function getActiveCaption() {
+  const active = player?.getTextTracks().find(track => track.active)
+  if (!active) return null
+  return captionTracks.captionSources.get(player)?.get(active.id) ??
+    props.captions.find(caption => findMatchingTextTrack([active], caption)) ?? null
+}
 
-        if (url.hostname.endsWith('.youtube.com') && url.pathname === '/api/timedtext' &&
-          url.searchParams.get('caps') === 'asr' && url.searchParams.get('kind') === 'asr' && url.searchParams.get('fmt') === 'vtt') {
-          promises.push((async () => {
-            try {
-              const response = await fetch(caption.url)
-              let text = await response.text()
+/** @returns {string | null} the SABR server URL, which redirects can change */
+function getSabrUrl() {
+  return requests.getSabrStream()?.getUrl() ?? null
+}
 
-              // position:0% for LTR text and position:100% for RTL text
-              text = text.replaceAll(/ align:start position:(?:10)?0%$/gm, '')
+/** The player's state for the player that replaces it after a reload or engine switch */
+function getPlayerHandoffState() {
+  // A failed initial load has not emitted playing yet. Preserve its pending
+  // autoplay through recovery unless the user canceled it.
+  const pendingAutoplay = video.value?.autoplay === true &&
+    video.value.played.length === 0 && !playbackState.initialAutoplayCanceled
+  const captionIndex = player?.getTextTracks().findIndex(caption => caption.active) ?? -1
 
-              const url = `data:${caption.mimeType};charset=utf-8,${encodeURIComponent(text)}`
-
-              await player.addTextTrackAsync(
-                url,
-                caption.language,
-                'captions',
-                caption.mimeType,
-                undefined, // codec, only needed if the captions are inside a container (e.g. mp4)
-                caption.label
-              )
-            } catch (error) {
-              if (error instanceof shaka.util.Error) {
-                handleError(error, 'addTextTrackAsync', caption)
-              } else {
-                console.error(error)
-              }
-            }
-          })())
-        } else {
-          promises.push(
-            player.addTextTrackAsync(
-              caption.url,
-              caption.language,
-              'captions',
-              caption.mimeType,
-              undefined, // codec, only needed if the captions are inside a container (e.g. mp4)
-              caption.label
-            )
-              .catch(error => handleError(error, 'addTextTrackAsync', caption))
-          )
-        }
-      } else {
-        promises.push(
-          player.addTextTrackAsync(
-            caption.url,
-            caption.language,
-            'captions',
-            caption.mimeType,
-            undefined, // codec, only needed if the captions are inside a container (e.g. mp4)
-            caption.label
-          )
-            .catch(error => handleError(error, 'addTextTrackAsync', caption))
-        )
-      }
-    }
-
-    if (!isLive.value && props.storyboardSrc) {
-      promises.push(
-        // Only log the error, as the thumbnails are a nice to have
-        // If an error occurs with them, it's not critical
-        player.addThumbnailsTrack(props.storyboardSrc, 'text/vtt')
-          .catch(error => logShakaError(error, 'addThumbnailsTrack', props.videoId, props.storyboardSrc))
-      )
-    }
-
-    if (!isLive.value && props.chaptersSrc.length > 0) {
-      promises.push(
-        // Only log the error, as the chapters are a nice to have (we have our own UI outside of the player too)
-        // If an error occurs with them, it is not critical
-        player.addChaptersTrack(props.chaptersSrc, 'und', 'text/vtt')
-          .catch(error => logShakaError(error, 'addChaptersTrack', props.videoId, props.chaptersSrc))
-      )
-    }
-
-    await Promise.all(promises)
-  }
-
-  if (restoreCaptionIndex !== null) {
-    const index = restoreCaptionIndex
-    restoreCaptionIndex = null
-
-    const textTrack = player.getTextTracks()[index]
-
-    if (textTrack) {
-      player.selectTextTrack(textTrack)
-    }
-  }
-
-  if (props.chapters.length > 0) {
-    createChapterMarkers()
-  }
-
-  if (startInFullscreen && process.env.IS_ELECTRON) {
-    startInFullscreen = false
-    window.ftElectron.requestFullscreen()
+  return {
+    wasPlaying: !video.value?.paused || pendingAutoplay,
+    captionIndex: captionIndex >= 0 ? captionIndex : null,
+    captionTimingOffset: captionDisplay.getCaptionTimingOffset(),
+    localCaptions: captionTracks.localCaptions.value,
+    playbackRate: playbackSpeed.getCurrentPlaybackRate(),
+    // The preferred quality, which the reloaded player limits again on metered and roaming networks.
+    // Auto stays auto, as its fallback quality would become a fixed one.
+    videoQuality: networkQuality.preferredVideoQuality.value < networkQuality.unlimitedVideoQuality.value && props.currentVideoQuality !== 'auto'
+      ? `${networkQuality.unlimitedVideoQuality.value}`
+      : qualitySelection.getActiveVariantQuality(),
+    networkQualityLimitOverridden: networkQuality.networkQualityLimitOverridden.value,
+    limitedConnection: getLimitedConnection(),
+    loopEnabled: video.value?.loop === true,
+    abRepeat: {
+      start: abRepeat.abRepeatStart.value,
+      end: abRepeat.abRepeatEnd.value,
+      enabled: abRepeat.abRepeatEnabled.value
+    },
+    repeatStats: videoLoop.getRepeatStatsTracker()?.getState() ?? null
   }
 }
 
-watch(
-  () => props.format,
-  /**
-   * Handles changing between formats. It tries its best to backup and restore the settings:
-   * - playback position
-   * - paused state
-   * - audio track
-   * - captions track
-   * - video quality
-   * @param {'dash'|'audio'|'legacy'} newFormat
-   * @param {'dash'|'audio'|'legacy'} oldFormat
-   */
-  async (newFormat, oldFormat) => {
-    ignoreErrors = true
+/** Marks the next source switch as stream recovery, not as a queued copy of the video starting over */
+function prepareRecoverySourceSwitch() {
+  playbackSource.setRecoverySourceSwitch(true)
+}
 
-    // format switch happened before the player loaded, probably because of an error
-    // as there are no previous player settings to restore, we should treat it like this was the original format
-    if (!hasLoaded.value) {
-      try {
-        await player.unload()
-      } catch { }
+function retryStreaming() {
+  if (!player) return false
+  errors.setIgnoreErrors(false)
+  errors.setSegmentTimeoutsStartedAt(null)
+  return player.retryStreaming()
+}
 
-      ignoreErrors = false
-
-      player.configure(getPlayerConfig(newFormat, defaultQuality.value === 'auto'))
-
-      await performFirstLoad()
-      return
-    }
-
-    const video_ = video.value
-
-    const wasPaused = video_.paused
-
-    let useAutoQuality = oldFormat === 'legacy' ? defaultQuality.value === 'auto' : player.getConfiguration().abr.enabled
-
-    if (!wasPaused) {
-      video_.pause()
-    }
-
-    const playbackPosition = video_.currentTime
-
-    const activeCaptionIndex = player.getTextTracks().findIndex(caption => caption.active)
-
-    if (activeCaptionIndex >= 0) {
-      restoreCaptionIndex = activeCaptionIndex
-
-      // hide captions before switching as shaka/the browser doesn't clean up the displayed captions
-      // when switching away from the legacy formats
-      player.selectTextTrack(null)
-    } else {
-      restoreCaptionIndex = null
-    }
-
-    if (newFormat === 'audio' || newFormat === 'dash') {
-      let label
-      let audioBandwidth
-      let dimension
-
-      if (oldFormat === 'legacy' && newFormat === 'dash') {
-        const legacyFormat = activeLegacyFormat.value
-
-        if (!useAutoQuality) {
-          dimension = legacyFormat.height > legacyFormat.width ? legacyFormat.width : legacyFormat.height
-        }
-      } else if (oldFormat !== 'legacy') {
-        const track = player.getVariantTracks().find(track => track.active)
-
-        if (typeof track.audioBandwidth === 'number') {
-          audioBandwidth = track.audioBandwidth
-        }
-
-        if (track.label) {
-          label = track.label
-        }
-      }
-
-      if (oldFormat === 'audio' && newFormat === 'dash' && !useAutoQuality) {
-        if (defaultQuality.value !== 'auto') {
-          dimension = defaultQuality.value
-        } else {
-          // Use auto as we don't know what resolution to pick
-          useAutoQuality = true
-        }
-      }
-
-      try {
-        await player.unload()
-      } catch { }
-
-      ignoreErrors = false
-
-      player.configure(getPlayerConfig(newFormat, useAutoQuality))
-
-      try {
-        await player.load(props.manifestSrc, playbackPosition, props.manifestMimeType)
-
-        if (useAutoQuality) {
-          if (label) {
-            const audioTracks = deduplicateAudioTracks(player.getAudioTracks()).values()
-
-            for (const track of audioTracks) {
-              if (label === track.label) {
-                player.selectAudioTrack(track)
-                break
-              }
-            }
-          }
-        } else {
-          if (dimension) {
-            setDashQuality(dimension, audioBandwidth, label)
-          } else {
-            let variants = player.getVariantTracks()
-
-            if (label) {
-              variants = variants.filter(variant => variant.label === label)
-            } else if (variants.length > 1) {
-              // default audio track
-              const filteredVariants = variants.filter(variant => variant.audioRoles.includes('main'))
-              // Sometimes there is nothing marked as main, don't filter in this case
-              if (filteredVariants.length > 0) {
-                variants = filteredVariants
-              }
-            }
-
-            let chosenVariant
-
-            if (typeof audioBandwidth === 'number') {
-              chosenVariant = findMostSimilarAudioBandwidth(variants, audioBandwidth)
-            } else {
-              chosenVariant = variants.reduce((previous, current) => {
-                return previous === null || current.bandwidth > previous.bandwidth ? current : previous
-              }, null)
-            }
-
-            player.selectVariantTrack(chosenVariant)
-          }
-        }
-      } catch (error) {
-        handleError(error, 'loading dash/audio manifest for format switch', `${oldFormat} -> ${newFormat}`)
-      }
-      activeLegacyFormat.value = null
-    } else {
-      let previousQuality
-
-      if (oldFormat === 'dash') {
-        const previousTrack = player.getVariantTracks().find(track => track.active)
-
-        previousQuality = previousTrack.height > previousTrack.width ? previousTrack.width : previousTrack.height
-      }
-
-      try {
-        await player.unload()
-      } catch { }
-
-      ignoreErrors = false
-
-      await setLegacyQuality(playbackPosition, previousQuality)
-    }
-
-    if (wasPaused) {
-      video_.pause()
-    }
-  }
-)
-
-// #endregion setup
-
-// #region tear down
-
-onBeforeUnmount(() => {
-  hasLoaded.value = false
-  document.body.classList.remove('playerFullWindow')
-
-  document.removeEventListener('keydown', keyboardShortcutHandler)
-  document.removeEventListener('fullscreenchange', fullscreenChangeHandler)
-
-  if (containerResizeObserver) {
-    containerResizeObserver.disconnect()
-    containerResizeObserver = null
-  }
-
-  if (videoResizeObserver) {
-    videoResizeObserver.disconnect()
-  }
-
-  cleanUpCustomPlayerControls()
-
-  stopPowerSaveBlocker()
-  window.removeEventListener('beforeunload', stopPowerSaveBlocker)
-
-  if ('mediaSession' in navigator) {
-    navigator.mediaSession.playbackState = 'none'
-  }
-
-  skippedSponsorBlockSegments.value.forEach(segment => clearTimeout(segment.timeoutId))
-
-  window.removeEventListener('online', onlineHandler)
-  window.removeEventListener('offline', offlineHandler)
-})
-
-// #endregion tear down
-
-// #region functions used by the watch page
+let playerDestruction = null
 
 /**
  * Vue's lifecycle hooks are synchonous, so if we destroy the player in {@linkcode onBeforeUnmount},
  * it won't be finished in time, as the player destruction is asynchronous.
  * To workaround that we destroy the player first and wait for it to finish before we unmount this component.
  *
- * @returns {Promise<{ startNextVideoInFullscreen: boolean, startNextVideoInFullwindow: boolean, startNextVideoInPip: boolean }>}
+ * @returns {Promise<{
+ *   startNextVideoInFullscreen: boolean,
+ *   startNextVideoInPortraitFullscreen: boolean,
+ *   startNextVideoInFullscreenOrientation: 'portrait' | 'landscape' | null,
+ *   startNextVideoInFullwindow: boolean,
+ *   startNextVideoInPip: boolean,
+ *   autoPictureInPictureState: object | null,
+ *   dockedPanels: import('./opentubex/dockedPanels').DockedPanel[]
+ * }>}
  */
-async function destroyPlayer() {
-  ignoreErrors = true
+function destroyPlayer(options = {}) {
+  // Watch cleanup and unmount can overlap. Share the teardown and its saved
+  // UI state so no caller touches Shaka's proxy after its sender is released.
+  playerDestruction ??= destroyPlayerRuntime(options)
+  return playerDestruction
+}
 
-  let uiState = { startNextVideoInFullscreen: false, startNextVideoInFullwindow: false, startNextVideoInPip: false }
+async function destroyPlayerRuntime({ preservePoster = true } = {}) {
+  foregroundLoadAbortController?.abort()
+  requests.cancelPlayerRequestFilters()
+  waitCountdown.clearSabrBackoffTimer()
+  videoLoop.getRepeatStatsTracker()?.destroy()
+  videoLoop.getRepeatStatsLoopObserver()?.disconnect()
+  releaseVideoBindings()
+
+  errors.setIgnoreErrors(true)
+  playerVolume.cancelPendingVolumeUserSet()
+  sponsorBlock.cancelSponsorBlockSkipSchedule()
+  // Shaka may wait for active requests while destroying the player.
+  if (process.env.SUPPORTS_LOCAL_API && requests.getSabrStream()) {
+    requests.getSabrStream().cleanup()
+    requests.getSabrAbortController()?.abort()
+  }
+  // The media element can emit one final timeupdate while Shaka is being
+  // destroyed, after its internal manifest has already been cleared.
+  hasLoaded.value = false
+  hasPlaybackPosition.value = false
+
+  // Shaka clears the video's intrinsic dimensions before this component
+  // unmounts. Keep its ratio so the player doesn't briefly collapse to the
+  // empty video's 150px default height.
+  if (video.value?.videoWidth > 0 && video.value.videoHeight > 0) {
+    video.value.style.aspectRatio = `${video.value.videoWidth} / ${video.value.videoHeight}`
+  }
+  const remotePlayback = video.value?.remote
+  // Recovery shows the poster again. A player that makes way for another
+  // video unmounts right after, so it skips that render.
+  if (preservePoster) {
+    showPoster.value = true
+    await nextTick()
+  }
+
+  let uiState = {
+    startNextVideoInFullscreen: false,
+    startNextVideoInPortraitFullscreen: false,
+    startNextVideoInFullscreenOrientation: null,
+    startNextVideoInFullwindow: false,
+    startNextVideoInPip: false,
+    autoPictureInPictureState: null,
+    dockedPanels: []
+  }
 
   if (ui) {
     if (ui.getControls()) {
       // save the state of player settings to reinitialize them upon next creation
       const controls = ui.getControls()
+      const isCurrentPlayerInPip = document.pictureInPictureElement === video.value
       uiState = {
         startNextVideoInFullscreen: controls.isFullScreenEnabled(),
-        startNextVideoInFullwindow: fullWindowEnabled.value,
-        startNextVideoInPip: controls.isPiPEnabled()
+        // Not controls.isFullScreenEnabled(), which no longer knows iOS's
+        // full-window fullscreen once its cleanup above restored Shaka's methods.
+        startNextVideoInPortraitFullscreen: fullscreenOrientation.swipePortraitFullscreen.value && (presentation.isFullscreen.value || rotationFullscreen.androidRotationFullscreenShown.value),
+        startNextVideoInFullscreenOrientation: presentation.isFullscreen.value || rotationFullscreen.androidRotationFullscreenShown.value
+          ? fullscreenOrientation.chosenFullscreenOrientation.value
+          : null,
+        startNextVideoInFullwindow: presentation.fullWindowEnabled.value,
+        startNextVideoInPip: isCurrentPlayerInPip,
+        autoPictureInPictureState: isCurrentPlayerInPip
+          ? autoPictureInPicture.getAutoPictureInPictureState()
+          : null,
+        dockedPanels: fullscreenPanels.getDockedPanelsForNextVideo()
       }
     }
 
-    // destroying the ui also destroys the player
-    await ui.destroy()
+    // destroying the ui also destroys the player. Release it first, as its
+    // controls lose their container before the destruction finishes.
+    const destroyingUi = ui
     ui = null
+    await destroyingUi.destroy()
     player = null
   } else if (player) {
     await player.destroy()
     player = null
   }
 
-  if (process.env.SUPPORTS_LOCAL_API && sabrStream) {
-    sabrStream.cleanup()
-    sabrAbortController?.abort()
-  }
+  // Concurrent Shaka UI updates can lose availability-watch IDs. Cancel
+  // every watch on this retired video so RemotePlayback releases its DOM
+  // without holding up the next video's mount.
+  remotePlayback?.cancelWatchAvailability().catch(() => {})
 
   // shaka-player doesn't clear these itself, which prevents shaka.ui.Overlay from being garbage collected
   // Should really be fixed in shaka-player but it's easier just to do it ourselves
@@ -3284,55 +3173,81 @@ async function destroyPlayer() {
 }
 
 defineExpose({
+  isFullscreen: presentation.isFullscreen,
+  stopAutoplay: nextVideoCountdown.stopAutoplay,
   hasLoaded,
+  hasPlaybackPosition,
+  scrollMiniPlayerActive: scrollMiniPlayer.scrollMiniPlayerActive,
+  presentedOutsideTab,
+  getMiniPlayerHandoffHeight,
+  exitPresentationModes: presentationModes.exitPresentationModes,
 
-  isPaused: () => video.value.paused,
-  pause: () => video.value.pause(),
-  getCurrentTime: () => video.value.currentTime,
-  /**
-   * @param {number} time
-   */
-  setCurrentTime: (time) => {
-    video.value.currentTime = time
-  },
+  isPaused,
+  isPlaybackIntended: playbackIntent.isPlaybackIntended,
+  isInPictureInPicture,
+  play: playbackIntent.play,
+  pause: playbackIntent.pause,
+  suspendForShortsNavigation: shortsNavigation.suspendForShortsNavigation,
+  captureShortsFrame: shortsNavigation.captureShortsFrame,
+  getCurrentTime,
+  getLoadStartTime,
+  hasEnded,
+  isRepeating,
+  getCurrentPlaybackRate: playbackSpeed.getCurrentPlaybackRate,
+  setCurrentTime: seeking.setCurrentTime,
+  getPlayerHandoffState,
+  getSabrUrl,
+  deferErrorUntilActivated: shortsNavigation.deferErrorUntilActivated,
+  getActiveCaption,
+  retryStreaming,
+  prepareRecoverySourceSwitch,
+  setDockedPanel: fullscreenPanels.setDockedPanel,
+  reopenClosingDockPanel: fullscreenPanels.reopenClosingDockPanel,
+  dismissFullscreenTranscript: fullscreenPanels.dismissFullscreenTranscript,
+  closeChaptersOverlay: chaptersOverlay.closeChaptersOverlay,
+  toggleSponsorBlockInfo: sponsorBlock.toggleSponsorBlockInfo,
+  closeSponsorBlockInfo: sponsorBlock.closeSponsorBlockInfo,
+  refreshSponsorBlockInfo: sponsorBlock.refreshSponsorBlockInfo,
+  skipSponsorBlockInfoSegment: sponsorBlock.skipSponsorBlockInfoSegment,
+  voteOnSponsorBlockInfoSegment: sponsorBlock.voteOnSponsorBlockInfoSegment,
+  changeSponsorBlockInfoSegmentCategory: sponsorBlock.changeSponsorBlockInfoSegmentCategory,
+  copyAndDownvoteSponsorBlockInfoSegment: sponsorBlock.copyAndDownvoteSponsorBlockInfoSegment,
+  copyChapterTimestamp: chaptersOverlay.copyChapterTimestamp,
+  toggleChapterLoop: chapterLoop.toggleChapterLoop,
   destroyPlayer
 })
 
-// #endregion functions used by the watch page
+const voiceOverTranslationState = voiceOver.voiceOverTranslation.state
 
-const showValueChangePopup = ref(false)
-const valueChangeMessage = ref('')
-const valueChangeIcon = ref(null)
-const invertValueChangeContentOrder = ref(false)
-let valueChangeTimeout = null
-
-function showOverlayControls() {
-  ui.getControls().showUI()
-}
-
-/**
- * Shows a popup with a message and an icon on top of the video player.
- * @param {string} message - The message to display.
- * @param {string} icon - The icon to display.
- * @param {boolean} invertContentOrder - Whether to invert the order of the icon and message.
- */
-function showValueChange(message, icon = null, invertContentOrder = false) {
-  valueChangeMessage.value = message
-  valueChangeIcon.value = icon
-  showValueChangePopup.value = true
-  invertValueChangeContentOrder.value = invertContentOrder
-
-  if (valueChangeTimeout) {
-    clearTimeout(valueChangeTimeout)
-  }
-
-  valueChangeTimeout = setTimeout(() => {
-    showValueChangePopup.value = false
-  }, 2000)
-
-  showOverlayControls()
+/** Disconnects the video from everything it was bound to while mounting. */
+function releaseVideoBindings() {
+  screenWakeBinding?.destroy()
+  screenWakeBinding = null
+  platformFullscreen.releasePlatformFullscreen()
+  captionDisplay.releaseCaptions()
 }
 </script>
 
-<style src="shaka-player/dist/controls.css" />
 <style scoped src="./FtShakaVideoPlayer.css" />
+<style scoped src="./opentubex/musicAudio.css" />
+<style scoped src="./opentubex/shortsPlayer.css" />
+<style scoped src="./opentubex/endedScreen.css" />
+<style scoped src="./opentubex/chapters.css" />
+<style scoped src="./opentubex/playerMenu.css" />
+<style scoped src="./opentubex/controlBar.css" />
+<style scoped src="./opentubex/playerOverlays.css" />
+<style scoped src="./opentubex/sponsorBlock.css" />
+<style scoped src="./opentubex/seekBarMarkers.css" />
+<style scoped src="./opentubex/fullscreen.css" />
+<style scoped src="./opentubex/bufferSpinner.css" />
+<style scoped src="./opentubex/fullscreenControls.css" />
+<style scoped src="./opentubex/controlBarItems.css" />
+<style scoped src="./opentubex/captions.css" />
+<style scoped src="./opentubex/scrollMiniPlayer.css" />
+<style scoped src="./opentubex/tooltips.css" />
+<style scoped src="./opentubex/videoLayout.css" />
+<style scoped src="./opentubex/phonePlayerOptions.css" />
+<style scoped src="./opentubex/classicPlayerControls.css" />
+<style scoped src="./opentubex/portraitFullscreenDocks.css" />
+<style scoped src="./opentubex/touchControlsLock.css" />
+<style scoped src="./opentubex/tvUpNext.css" />

@@ -1,0 +1,8 @@
+.player.audioOnly,
+.player.musicAudioTrack {
+  opacity: 0;
+}
+
+.ftVideoPlayer.musicAudioPlayer :deep(.shaka-player-ui-thumbnail-image-container) {
+  display: none;
+}

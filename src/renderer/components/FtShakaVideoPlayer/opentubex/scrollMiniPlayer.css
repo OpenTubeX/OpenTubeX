@@ -1,0 +1,229 @@
+/* stylelint-disable liberty/use-logical-spec */
+
+/* Scroll mini player */
+
+.ftVideoPlayerHost {
+  position: relative;
+}
+
+.ambientCanvas {
+  position: absolute;
+  inset: -5% -4% -9%;
+  display: block;
+  width: 108%;
+  height: 114%;
+  opacity: calc(0.42 * var(--ambient-strength, 1));
+  filter: blur(clamp(24px, 4vw, 52px)) saturate(1.05) var(--content-filter,);
+  pointer-events: none;
+}
+
+.ambientLayoutCanvas {
+  position: absolute;
+  inset: -5% -4% -32%;
+  display: block;
+  width: 108%;
+  height: 137%;
+  opacity: calc(0.2 * var(--ambient-strength, 1));
+  filter: blur(clamp(32px, 5vw, 72px)) saturate(1.02) var(--content-filter,);
+  pointer-events: none;
+}
+
+@media only screen and (width >=1351px) {
+  .ftVideoPlayerHost.ambientWideLayout .ambientLayoutCanvas {
+    inset-inline-end: -54%;
+    width: 158%;
+  }
+}
+
+.scrollMiniAnchor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.scrollMiniPlaceholder {
+  position: relative;
+  width: 100%;
+  pointer-events: none;
+}
+
+.ftVideoPlayer[data-inline-mini-drag] {
+  overflow: clip;
+  isolation: isolate;
+}
+
+.ftVideoPlayer.scrollMiniPlayer {
+  box-shadow: 0 8px 28px rgb(0 0 0 / 45%);
+  border-radius: var(--scroll-mini-player-radius);
+
+  /* The mini player floats over the page, so nothing of it may be painted outside its frame. */
+  overflow: clip;
+  touch-action: none;
+  isolation: isolate;
+}
+
+.ftVideoPlayer.scrollMiniPlayerDismissed {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ftVideoPlayer.scrollMiniPlayerAnimating {
+  position: relative;
+  z-index: 150;
+}
+
+.ftVideoPlayer.scrollMiniPlayerAnimating > .player {
+  transition: none !important;
+}
+
+.ftVideoPlayer.scrollMiniPlayer > .player,
+.ftVideoPlayer.scrollMiniPlayer > .vrCanvas {
+  border-radius: var(--scroll-mini-player-radius);
+}
+
+/* Follow the morph's scale-compensated corners, and those of a resize preview.
+   A larger, scaled radius would uncover the player's black background. */
+.ftVideoPlayer[data-inline-mini-drag] > :is(.player, .vrCanvas) {
+  border-radius: inherit;
+}
+
+:global(body.scroll-mini-player-grabbing .ftVideoPlayer.scrollMiniPlayer > :is(.player, .vrCanvas)) {
+  border-radius: inherit;
+}
+
+/* A resize previews the new size by scaling the player, which would scale its
+   controls too, so only the video shows until it ends. */
+.ftVideoPlayer[data-scroll-mini-resizing] :is(.scrollMiniPlayerControls, .valueChangePopup) {
+  opacity: 0;
+  transition: none;
+}
+
+.ftVideoPlayer.scrollMiniPlayer :deep(.shaka-bottom-controls),
+.ftVideoPlayer.scrollMiniPlayer :deep(.shaka-controls-button-panel),
+.ftVideoPlayer.scrollMiniPlayer :deep(.shaka-spinner-container),
+.ftVideoPlayer.scrollMiniPlayer :deep(.shaka-big-buttons-container),
+.ftVideoPlayer.scrollMiniPlayer :deep(.shaka-controls-container) {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* The mini player's pointer layer covers these panels, so their buttons and
+   links cannot be reached. They return when the player goes back inline. */
+.ftVideoPlayer.scrollMiniPlayer > :is(.skippedSegmentsWrapper, .sponsorBlockSubmissionWrapper, .endedScreen, .stats) {
+  display: none;
+}
+
+.ftVideoPlayer.scrollMiniPlayer .player {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.ftVideoPlayer.scrollMiniPlayer.mobileMiniBar {
+  box-sizing: border-box;
+
+  /* Let the seek thumb straddle the top edge without clipping its upper half. */
+  overflow-clip-margin: 8px;
+  border-radius: 0;
+  background: var(--card-bg-color);
+  box-shadow: 0 -4px 18px rgb(0 0 0 / 20%);
+  transform: translateY(var(--mobile-mini-dismiss-offset, 0));
+  transition: transform var(--mobile-mini-dismiss-duration, 0ms) ease-out;
+
+  /* A downward swipe can dismiss the bar at any time. Promoting it only when the
+     swipe starts flickers on Android, and its transform already makes it a
+     containing block and stacking context. */
+  will-change: transform;
+}
+
+:global(.app.capacitorPhoneLayout .ftVideoPlayer.scrollMiniPlayer.mobileMiniBar) {
+  top: auto !important;
+  bottom: calc(
+    var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) +
+    var(--connection-progress-inset, 0px) +
+    var(--connection-status-height, 0px)
+  );
+
+  /* Moves with the navigation bar, see --mobile-nav-reveal-motion in App.css. */
+  transition: translate var(--mobile-nav-reveal-motion), transform var(--mobile-mini-dismiss-duration, 0ms) ease-out;
+}
+
+@media (width <= 680px) {
+  :global(.app.capacitorPhoneLayout .ftVideoPlayer.scrollMiniPlayer.mobileMiniBar) {
+    bottom: calc(
+      var(--mobile-nav-height) +
+      var(--connection-progress-inset, 0px) +
+      var(--connection-status-height, 0px)
+    );
+
+    /* A fractional UI Scale puts the edge shared with the navigation bar
+       inside a device pixel, and both anti-aliased edges let the page show
+       through. Extend the background under the navigation bar, which paints
+       above it. */
+    box-shadow: 0 -4px 18px rgb(0 0 0 / 20%), 0 1px var(--card-bg-color);
+  }
+
+  /* Floats with the navigation bar, as wide as its pill and centered on it
+     (see useScrollMiniPlayer). */
+  :global(:root.appFloatingNavigation .app.capacitorPhoneLayout .ftVideoPlayer.scrollMiniPlayer.mobileMiniBar) {
+    bottom: calc(
+      var(--mobile-nav-height) +
+      var(--mobile-mini-bar-float-gap) +
+      var(--connection-progress-inset, 0px) +
+      var(--connection-status-height, 0px)
+    );
+    border-radius: var(--shape-corner-large);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 24%), 0 1px 3px rgb(0 0 0 / 16%);
+
+    /* Keep the progress line off the rounded corners. */
+    --mobile-mini-bar-progress-inset: var(--shape-corner-large);
+  }
+
+  /* stylelint-disable-next-line selector-max-compound-selectors */
+  :global(.app.capacitorPhoneLayout > .sideNav.scrollHidden:not(:has(:focus-visible)) ~ * .ftVideoPlayer.scrollMiniPlayer.mobileMiniBar) {
+    translate: 0 calc(var(--mobile-nav-height) - var(--floating-progress-bar-space, 0px));
+    transition: translate var(--mobile-nav-hide-motion), transform var(--mobile-mini-dismiss-duration, 0ms) ease-out;
+  }
+
+  /* Like the navigation bar, leave the keyboard-sized page instead of
+     floating where the keyboard was after it closes. */
+  /* stylelint-disable-next-line selector-max-compound-selectors */
+  :global(.app.capacitorPhoneLayout > .sideNav.scrollHidden.keyboardHidden ~ * .ftVideoPlayer.scrollMiniPlayer.mobileMiniBar) {
+    translate: 0 calc(100% + var(--mobile-nav-height) + var(--mobile-mini-bar-float-gap, 0px) + var(--connection-progress-inset, 0px) + var(--connection-status-height, 0px));
+    transition: none;
+  }
+}
+
+:global(:root.appMiniBar .app.capacitorTabs > .routerView) {
+  padding-block-end: calc(108px + var(--mobile-mini-bar-float-gap, 0px) + var(--connection-status-space, 0px));
+}
+
+:global(:root.appMiniBarSingleRow .app.capacitorTabs > .routerView) {
+  padding-block-end: calc(64px + var(--mobile-mini-bar-float-gap, 0px) + var(--connection-status-space, 0px));
+}
+
+.ftVideoPlayer.mobileMiniBar > :not(.player, .countdownPoster, .musicAudioSurface, .mobileMiniBarOverlay) {
+  display: none !important;
+}
+
+/* A sideways swipe moves the video and its title, see settleMobileMiniPlayerSkip. */
+.ftVideoPlayer.mobileMiniBar > :is(.player, .countdownPoster, .musicAudioSurface) {
+  translate: var(--mobile-mini-skip-offset, 0) 0;
+  transition: translate var(--mobile-mini-skip-duration, 0ms) ease-in;
+}
+
+.ftVideoPlayer.scrollMiniPlayerStashed {
+  border-radius: calc(18px * var(--ui-roundness));
+}
+
+.ftVideoPlayer.scrollMiniPlayerStashed > :not(.scrollMiniPlayerControls) {
+  pointer-events: none !important;
+}
+
+/* While it is dragged or resized, the player moves on its own layer, so only the
+   compositor redraws it. The handle captures the pointer, which keeps its cursor
+   without a rule that restyles every element at the start and end of a gesture. */
+:global(body.scroll-mini-player-grabbing .ftVideoPlayer.scrollMiniPlayer) {
+  will-change: translate, transform;
+}

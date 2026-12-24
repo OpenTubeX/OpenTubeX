@@ -1,0 +1,73 @@
+/* Shared by the full switcher and the TopNav placeholder that shows before its chunk loads. */
+.capacitorPhoneTabSwitcher {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  block-size: 100%;
+}
+
+.capacitorPhoneTabSwitcherButton {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 48px;
+  block-size: 48px;
+  padding: 0;
+  color: var(--primary-text-color);
+  background-color: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.capacitorPhoneTabSwitcherButton:active {
+  color: var(--header-button-hover-text-color);
+  background-color: var(--header-button-hover-color);
+}
+
+/* Touch input keeps :hover on the last tapped element, so the button would
+   stay highlighted after the organizer closes. */
+@media (hover: hover) {
+  .capacitorPhoneTabSwitcherButton:hover {
+    color: var(--header-button-hover-text-color);
+    background-color: var(--header-button-hover-color);
+  }
+}
+
+.capacitorPhoneTabSwitcherButton:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: -3px;
+}
+
+/* An outlined square with the count inside, like the tab buttons of mobile
+   browsers. It follows the button's text color through hover and press. */
+.capacitorPhoneTabCount {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-inline-size: 22px;
+  block-size: 22px;
+  padding-inline: 3px;
+  border: 2px solid currentcolor;
+  border-radius: 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+
+@media only screen and (width >= 768px) {
+  .capacitorPhoneTabSwitcher {
+    display: none;
+  }
+}
+
+:global(.capacitorPhoneLayout .capacitorPhoneTabSwitcher) {
+  display: flex;
+}
+
+:global(.capacitorTabletLayout .capacitorPhoneTabSwitcher) {
+  display: none;
+}

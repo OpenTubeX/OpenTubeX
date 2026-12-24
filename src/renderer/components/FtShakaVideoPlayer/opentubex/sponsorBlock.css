@@ -1,0 +1,28 @@
+/* stylelint-disable liberty/use-logical-spec */
+
+:deep(.sponsorBlockDraftCategory) {
+  inline-size: 100%;
+  margin-block: 8px 0;
+}
+
+:deep(.sponsorBlockDraftCategory .select-text),
+:deep(.sponsorBlockDraftCategory .nativeSelect) {
+  block-size: 34px;
+  padding-inline-start: 0.75rem;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: calc(4px * var(--ui-roundness));
+  background-color: rgb(0 0 0 / 35%);
+  color: #fff;
+  font-size: 13px;
+}
+
+:deep(.sponsorBlockDraftCategory .select-label),
+:deep(.sponsorBlockDraftCategory .iconSelect) {
+  color: rgb(255 255 255 / 70%);
+  font-size: 12px;
+}
+
+:deep(.sponsorBlockDraftCategory .select-bar::before),
+:deep(.sponsorBlockDraftCategory .select-bar::after) {
+  background: rgb(255 255 255 / 55%);
+}
