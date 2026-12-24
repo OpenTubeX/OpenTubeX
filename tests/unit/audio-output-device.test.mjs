@@ -78,3 +78,29 @@ test('reports the latest device when it changes during a query, and follows the 
   t.mock.timers.tick(60_000)
   assert.equal(subscriptions.length, 3)
 })
+
+test('finds a device after the audio server starts late, but stops looking without one', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  for (const startsAfter of [3, Infinity]) {
+    const changes = []
+    let subscriptions = 0
+    let exit
+    const watcher = createAudioOutputDeviceWatcher({
+      onChange: device => changes.push(device),
+      query: async () => subscriptions > startsAfter ? 'Speakers' : null,
+      subscribe: (onEvent, onExit) => {
+        subscriptions++
+        exit = onExit
+        return () => {}
+      }
+    })
+    assert.equal(await watcher.getDevice(), null)
+    for (let i = 0; i < 20 && changes.length === 0; i++) {
+      exit()
+      t.mock.timers.tick(60_000)
+      await new Promise(resolve => setImmediate(resolve))
+    }
+    assert.deepEqual(changes, startsAfter === 3 ? ['Speakers'] : [])
+    assert.equal(subscriptions, startsAfter === 3 ? 4 : 6)
+  }
+})

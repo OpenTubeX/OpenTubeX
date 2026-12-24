@@ -119,8 +119,8 @@ export function createAudioOutputDeviceWatcher({
     clearTimeout(restartTimer)
     unsubscribe ??= subscribe(handleEvent, () => {
       unsubscribe = null
-      // Without a device so far, pactl is probably missing
-      if (stopped || device === null) return
+      // Without a device by now, pactl or the audio server is probably missing
+      if (stopped || (device === null && restartDelay === MAX_RESTART_DELAY_MS)) return
       clearTimeout(restartTimer)
       restartTimer = setTimeout(follow, restartDelay)
       restartDelay = Math.min(restartDelay * 2, MAX_RESTART_DELAY_MS)
