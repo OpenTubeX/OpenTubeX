@@ -14,6 +14,7 @@ Shaka's own build compiles the sources. Its unpatched output must equal the publ
 and the names Closure Compiler chose there are pinned for the patched build. The result keeps
 the line layout of the published file, so the patch only contains what changed.
 """
+import hashlib
 import json
 import os
 import re
@@ -40,6 +41,11 @@ def read(path):
 def write(path, text):
     with open(path, 'w', encoding='utf-8') as file:
         file.write(text)
+
+
+def patch_state(patch):
+    """Identify the patch that a work directory's sources belong to."""
+    return hashlib.sha256(read(patch).encode()).hexdigest() if os.path.exists(patch) else 'no patch'
 
 
 def prepare(work, version, patch):
@@ -189,11 +195,20 @@ def main(work):
     patch = os.path.join(ROOT, f'patches/shaka-player@{version}.patch')
     src, base, maps = (os.path.join(work, name) for name in ('src', 'base', 'maps'))
     package, dist = os.path.join(work, 'package'), f'dist/{BUNDLE}.js'
-    if not os.path.exists(src):
-        os.makedirs(work, exist_ok=True)
+    # Names the patch that src was made from or last written to, so that neither an interrupted
+    # setup nor sources older than the repository's patch can replace it
+    state = os.path.join(work, 'patch-state')
+    if not os.path.exists(work):
+        os.makedirs(work)
         prepare(work, version, patch)
+        write(state, patch_state(patch))
+    if not os.path.exists(state):
+        sys.exit(f'The setup of {work} did not finish, use a new directory')
     if version != json.loads(read(os.path.join(src, 'package.json')))['version']:
         sys.exit(f'{src} is not Shaka {version}, use a new directory')
+    if read(state) != patch_state(patch):
+        sys.exit(f'{os.path.relpath(patch, ROOT)} changed since {work} last matched it, use a new directory and '
+                 'move your changes there')
 
     # pnpm unpacks the published package without our patch
     shutil.rmtree(package, ignore_errors=True)
@@ -220,6 +235,7 @@ def main(work):
     if os.path.exists(patch):
         run('git', 'apply', '--include=*.d.ts', patch, cwd=package)
     run('pnpm', 'patch-commit', package)
+    write(state, patch_state(patch))
     print(f'Updated {os.path.relpath(patch, ROOT)}: {len(changed)} source files')
 
 

@@ -221,7 +221,11 @@ export function useVideoPointerGestures({
     // interactions without revealing them too.
     if (event.target instanceof Element && event.target.closest('.fullscreenDockSheet, .skippedSegmentsWrapper')) return true
     if (event.pointerType !== 'touch') {
-      if (isOutsideShortsVideoSpace(event)) return true
+      if (isOutsideShortsVideoSpace(event)) {
+        container.value.classList.remove('no-cursor')
+        getUi()?.getControls().getControlsContainer().removeAttribute('shown')
+        return true
+      }
       // Shaka reveals the controls for mouse movement, so reveal all of them.
       if (gestures.seekOnlyControls.value) gestures.showAllControls()
       return false
@@ -303,7 +307,6 @@ export function useVideoPointerGestures({
     handleTemporaryPlaybackRatePointerUp,
     handlePlayerTouchEnd,
     allowsTapWhileControlsHidden,
-    isOutsideShortsVideoSpace,
     ignoresShakaPointer,
     handlePlayerContextMenu,
     handleTemporaryPlaybackRatePointerLeave,

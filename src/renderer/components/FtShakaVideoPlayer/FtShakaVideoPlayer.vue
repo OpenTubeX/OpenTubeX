@@ -2219,11 +2219,6 @@ function handlePlayerMouseMove(event) {
   shortsControls.updateShortsQuickPlaybackRateBarProximity(event)
 
   if (!isFullscreenDockTarget(event.target)) playerInterface.revealPausedInterface()
-
-  if (pointerGestures.isOutsideShortsVideoSpace(event)) {
-    container.value.classList.remove('no-cursor')
-    ui?.getControls().getControlsContainer().removeAttribute('shown')
-  }
 }
 
 const keptControls = useControlsKeptForNavigation({

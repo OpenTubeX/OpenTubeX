@@ -797,6 +797,7 @@ for (const [name, dynamic, time, duration, end, expected] of [
 function twoFingerTap(g, event, calls, { x = 370, start = 0, duration = 120, drift = 0, gap = 40 } = {}) {
   const fingers = [{ pointerId: 1, isPrimary: true, x: x - 30 }, { pointerId: 2, isPrimary: false, x: x + 30 }]
   const touchEnds = []
+  const effects = []
   fingers.forEach((finger, index) => {
     const down = event(finger.x, 100, { ...finger, type: 'pointerdown', timeStamp: start + index * gap })
     g.trackMobileTwoFingerTap(down)
@@ -812,18 +813,20 @@ function twoFingerTap(g, event, calls, { x = 370, start = 0, duration = 120, dri
     g.trackMobileTwoFingerTap(up)
     g.finishMobileFullscreenGesture(up)
     const touchEnd = event(finger.x + drift, 100, { timeStamp: performance.now(), touches: [] })
-    endTouch(g, calls, touchEnd)
+    effects.push(...endTouch(g, calls, touchEnd))
     touchEnds.push(touchEnd.prevented === true)
   })
-  return touchEnds
+  return { touchEnds, effects }
 }
 
 for (const [x, direction] of [[370, 1], [50, -1]]) {
   test(`a two-finger double tap on the ${direction > 0 ? 'right' : 'left'} skips chapters without toggling controls`, t => {
     const { gestures: g, event, calls } = fixture(t, { chapterTaps: true })
     t.mock.timers.enable({ apis: ['setTimeout'] })
-    assert.deepEqual(twoFingerTap(g, event, calls, { x }), [true, true])
-    assert.deepEqual(twoFingerTap(g, event, calls, { x, start: 300 }), [true, true])
+    // Each lifted finger shows the controls, or keeps them shown, like the end of any other touch
+    const handled = { touchEnds: [true, true], effects: ['show', 'show'] }
+    assert.deepEqual(twoFingerTap(g, event, calls, { x }), handled)
+    assert.deepEqual(twoFingerTap(g, event, calls, { x, start: 300 }), handled)
     assert.deepEqual(calls, [['chapter', direction]])
     t.mock.timers.tick(1000)
     assert.deepEqual(calls, [['chapter', direction]])
@@ -851,8 +854,9 @@ for (const [name, tap, secondStart, shows] of [
 test('two-finger taps keep their previous handling when chapter taps are unavailable', t => {
   const { gestures: g, event, calls } = fixture(t)
   t.mock.timers.enable({ apis: ['setTimeout'] })
-  assert.deepEqual(twoFingerTap(g, event, calls), [false, false])
-  assert.deepEqual(twoFingerTap(g, event, calls, { start: 300 }), [false, false])
+  const unhandled = { touchEnds: [false, false], effects: [] }
+  assert.deepEqual(twoFingerTap(g, event, calls), unhandled)
+  assert.deepEqual(twoFingerTap(g, event, calls, { start: 300 }), unhandled)
   t.mock.timers.tick(1000)
   assert.deepEqual(calls, [])
 })

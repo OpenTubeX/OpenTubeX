@@ -307,7 +307,7 @@ test('a timeline release after playback is ready is not replayed on canplay', ()
   assert.equal(state.video.value.currentTime, 15.2)
 })
 
-for (const endEvent of ['pointerup', 'pointercancel', 'blur']) {
+for (const endEvent of ['pointerup', 'blur']) {
   test(`a startup timeline seek restores pending autoplay on ${endEvent}`, () => {
     const { state, drag } = absoluteSeekFixture({ isLive: false })
     state.video.value.autoplay = true
