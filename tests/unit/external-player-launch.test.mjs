@@ -149,7 +149,7 @@ test('media from other sites opens by its web address, and other addresses are r
     // Starting the player process can take seconds on a busy machine.
     const deadline = Date.now() + 60_000
     while (launched === undefined && Date.now() < deadline) {
-      launched = await readFile(output, 'utf8').then(JSON.parse, () => undefined)
+      launched = await readFile(output, 'utf8').then(JSON.parse).catch(() => undefined)
       if (launched === undefined) await new Promise(resolve => setTimeout(resolve, 10))
     }
     assert.ok(launched, 'the external player did not write its arguments')
