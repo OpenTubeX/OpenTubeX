@@ -62,8 +62,9 @@ const state = {
   /**
    * The playlist set to Music Mode that each tab plays, and whether it still
    * plays in it, as the player's toggle changes only this until the tab leaves
-   * the playlist and returns to its own choice.
-   * @type {Record<string, { playlistId: string, enabled: boolean }>}
+   * the playlist and returns to its own choice. A profile switch clears the ID,
+   * see `forgetMusicModePlaylists`.
+   * @type {Record<string, { playlistId: string | null, enabled: boolean }>}
    */
   musicModePlaylistByTabId: {},
   skipSilenceByTabId: {}
@@ -420,6 +421,14 @@ const mutations = {
     } else if (state.musicModePlaylistByTabId[tabId]?.playlistId !== playlist._id) {
       state.musicModePlaylistByTabId[tabId] = { playlistId: playlist._id, enabled: true }
     }
+  },
+
+  /**
+   * Another profile's playlists can have the same IDs, such as its Favorites,
+   * and don't take over the choice. What plays keeps its mode.
+   */
+  forgetMusicModePlaylists(state) {
+    for (const playlist of Object.values(state.musicModePlaylistByTabId)) playlist.playlistId = null
   },
 
   /**
