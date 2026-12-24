@@ -3049,7 +3049,10 @@ Tab Organizer:
   Pin: Vastmaken
   Unpin: Losmaken
   Load: Laden
-  Unload: Uit geheugen verwijderen
+  Unload: Vrijgeven
+  Reload: Herladen
+  Reopen: Heropenen
+  Incognito: Incognito
   Unload All: Alles uit geheugen verwijderen
   Close All: Alles sluiten
   Ungroup: Uit groep halen

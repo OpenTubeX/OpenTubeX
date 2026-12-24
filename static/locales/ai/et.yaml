@@ -2854,7 +2854,10 @@ Tab Organizer:
   Pin: Kinnita
   Unpin: Eemalda kinnitus
   Load: Laadi
-  Unload: Laadi mälust välja
+  Unload: Vabasta
+  Reload: Laadi uuesti
+  Reopen: Ava uuesti
+  Incognito: Privaatne
   Unload All: Laadi kõik mälust välja
   Close All: Sulge kõik
   Ungroup: Eemalda rühmast

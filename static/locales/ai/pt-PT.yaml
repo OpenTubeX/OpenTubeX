@@ -2981,7 +2981,10 @@ Tab Organizer:
   Pin: Afixar
   Unpin: Desafixar
   Load: Carregar
-  Unload: Descarregar
+  Unload: Libertar
+  Reload: Recarregar
+  Reopen: Reabrir
+  Incognito: Anónimo
   Unload All: Descarregar todos
   Close All: Fechar todos
   Ungroup: Desagrupar

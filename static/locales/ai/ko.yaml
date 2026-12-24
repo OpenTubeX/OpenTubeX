@@ -3364,6 +3364,9 @@ Tab Organizer:
   Unpin: 고정 해제
   Load: 불러오기
   Unload: 언로드
+  Reload: 새로고침
+  Reopen: 다시 열기
+  Incognito: 시크릿
   Unload All: 모두 언로드
   Close All: 모두 닫기
   Ungroup: 그룹 해제

@@ -1,7 +1,8 @@
 <template>
   <div
     v-if="floating"
-    class="capacitorTabSelectionFloating"
+    ref="controlsRoot"
+    class="phoneTabActionBar capacitorTabSelectionFloating"
     @keydown.esc="onEscape"
   >
     <div
@@ -12,7 +13,7 @@
       :aria-label="t('More')"
     >
       <button
-        v-for="action in secondaryActions"
+        v-for="action in menuActions"
         :key="action.name"
         type="button"
         :disabled="busy"
@@ -26,15 +27,16 @@
       </button>
     </div>
     <div
+      v-if="count > 0"
       ref="toolbar"
-      class="capacitorTabSelectionToolbar"
+      class="phoneTabActionGroup"
       role="toolbar"
     >
       <button
-        v-for="action in actions"
+        v-for="action in toolbarActions"
         :key="action.name"
         type="button"
-        class="capacitorTabSelectionToolbarButton"
+        class="phoneTabAction"
         :disabled="busy"
         :aria-label="action.label"
         :title="action.label"
@@ -44,15 +46,13 @@
           :icon="action.icon"
           aria-hidden="true"
         />
+        <span class="phoneTabActionLabel">{{ action.shortLabel }}</span>
       </button>
       <button
-        v-if="secondaryActions.length > 0"
         ref="moreButton"
         type="button"
-        class="capacitorTabSelectionToolbarButton"
+        class="phoneTabAction"
         :disabled="busy"
-        :aria-label="t('More')"
-        :title="t('More')"
         :aria-expanded="showActions"
         @click="showActions ? closeActions() : showActions = true"
       >
@@ -60,11 +60,12 @@
           :icon="['fas', 'ellipsis-vertical']"
           aria-hidden="true"
         />
+        <span class="phoneTabActionLabel">{{ t('More') }}</span>
       </button>
     </div>
     <button
       type="button"
-      class="capacitorTabSelectionFab"
+      class="phoneTabAction phoneTabPrimaryAction capacitorTabSelectionFab"
       :disabled="busy || count === 0"
       :aria-label="closeLabel"
       :title="closeLabel"
@@ -74,6 +75,7 @@
         :icon="['fas', 'rectangle-xmark']"
         aria-hidden="true"
       />
+      <span class="phoneTabActionLabel">{{ t('Close') }}</span>
     </button>
   </div>
   <div
@@ -158,6 +160,7 @@
 import { FtIcon } from '@opentubex/icons'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { usePhoneLayout } from '../../composables/usePhoneLayout'
 
 const props = defineProps({
   count: { type: Number, required: true },
@@ -170,7 +173,7 @@ const props = defineProps({
   allYoutubeLinks: { type: Boolean, default: false },
   // The phone header offers Select All, the tablet strip has no room for it.
   canSelectAll: { type: Boolean, default: false },
-  // Phones show every action in a floating toolbar; the tablet tab strip keeps the compact row.
+  // Phones show the actions in a floating toolbar; the tablet tab strip keeps the compact row.
   floating: { type: Boolean, default: false },
 })
 const emit = defineEmits(['close', 'cancel', 'action', 'select-all'])
@@ -179,13 +182,12 @@ const showActions = ref(false)
 const moreButton = useTemplateRef('moreButton')
 const controlsRoot = useTemplateRef('controlsRoot')
 const actions = computed(() => [
-  { name: 'pin', label: t('Context Menu.Pin Tabs'), icon: ['fas', 'thumbtack'], enabled: props.canPin },
-  { name: 'unpin', label: t('Context Menu.Unpin Tabs'), icon: ['fas', 'thumbtack-slash'], enabled: props.canUnpin },
-  { name: 'load', label: t('Context Menu.Load Tabs'), icon: ['fas', 'download'], enabled: props.canLoad },
-  { name: 'unload', label: t('Context Menu.Unload Tabs'), icon: ['fas', 'right-from-bracket'], enabled: props.canUnload },
-  { name: 'reload', label: t('Context Menu.Reload Tabs'), icon: ['fas', 'arrows-rotate'], enabled: props.count > 0 },
+  { name: 'pin', label: t('Context Menu.Pin Tabs'), shortLabel: t('Tab Organizer.Pin'), icon: ['fas', 'thumbtack'], enabled: props.canPin },
+  { name: 'unpin', label: t('Context Menu.Unpin Tabs'), shortLabel: t('Tab Organizer.Unpin'), icon: ['fas', 'thumbtack-slash'], enabled: props.canUnpin },
+  { name: 'load', label: t('Context Menu.Load Tabs'), shortLabel: t('Tab Organizer.Load'), icon: ['fas', 'download'], enabled: props.canLoad },
+  { name: 'unload', label: t('Context Menu.Unload Tabs'), shortLabel: t('Tab Organizer.Unload'), icon: ['fas', 'right-from-bracket'], enabled: props.canUnload },
+  { name: 'reload', label: t('Context Menu.Reload Tabs'), shortLabel: t('Tab Organizer.Reload'), icon: ['fas', 'arrows-rotate'], enabled: props.count > 0 },
 ].filter(action => action.enabled))
-// Phones keep these in an overflow menu, so the toolbar fits narrow screens.
 const secondaryActions = computed(() => [
   {
     name: 'duplicate',
@@ -202,6 +204,11 @@ const secondaryActions = computed(() => [
     enabled: props.canCopyLinks,
   },
 ].filter(action => action.enabled))
+// More labeled actions than these don't fit beside More and Close. A large UI scale narrows phones too.
+const narrowToolbar = usePhoneLayout('(max-width: 339px)')
+const maxToolbarActions = computed(() => narrowToolbar.value ? 2 : 3)
+const toolbarActions = computed(() => actions.value.slice(0, maxToolbarActions.value))
+const menuActions = computed(() => [...actions.value.slice(maxToolbarActions.value), ...secondaryActions.value])
 const toolbar = useTemplateRef('toolbar')
 let refocusToolbar = false
 
@@ -221,11 +228,25 @@ watch(() => [actions.value, props.busy], async () => {
   }
 })
 
+// A focused button also goes away when its action moves between the toolbar and More, or no
+// longer applies. This runs before the render, while that button still has focus.
+watch([toolbarActions, menuActions], async () => {
+  if (refocusToolbar || !controlsRoot.value?.contains(document.activeElement)) return
+  await nextTick()
+  if (document.activeElement === document.body) {
+    moreButton.value?.focus({ preventScroll: true })
+  }
+})
+
 const closeLabel = computed(() => props.count === 1 ? t('Close Tab') : t('Context Menu.Close Multiple Tabs', { count: props.count }, props.count))
 
 async function closeActions() {
   showActions.value = false
   await nextTick()
+  if (props.floating && moreButton.value?.disabled) {
+    refocusToolbar = true
+    return
+  }
   const target = moreButton.value?.disabled ? controlsRoot.value : moreButton.value
   target?.focus({ preventScroll: true })
 }
@@ -252,6 +273,7 @@ watch(() => props.count, count => {
 })
 </script>
 
+<style scoped src="./CapacitorPhoneTabActionBar.css" />
 <style scoped>
 .capacitorTabSelectionControls {
   position: relative;
@@ -299,6 +321,8 @@ button {
 .capacitorTabSelectionMenu.floatingMenu {
   inset-block: auto calc(100% + 8px);
   inset-inline: auto 0;
+  box-sizing: border-box;
+  max-inline-size: 100%;
   pointer-events: auto;
 }
 
@@ -321,75 +345,7 @@ button:not(:disabled):active {
 }
 
 .capacitorTabSelectionFloating {
-  position: absolute;
-  inset-block-end: max(16px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
-  inset-inline: 16px;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  pointer-events: none;
   animation: capacitor-tab-selection-enter var(--motion-default-spatial) both;
-}
-
-.capacitorTabSelectionToolbar,
-.capacitorTabSelectionFab {
-  box-shadow: 0 3px 8px rgb(0 0 0 / 45%);
-  pointer-events: auto;
-}
-
-.capacitorTabSelectionToolbar {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-inline-size: 0;
-  padding: 8px;
-  border-radius: var(--shape-corner-full);
-  color: var(--on-selected-container-color);
-  background-color: var(--selected-container-color);
-}
-
-.capacitorTabSelectionToolbar .capacitorTabSelectionToolbarButton {
-  flex: 0 1 48px;
-  min-inline-size: 32px;
-  block-size: 48px;
-  padding: 0;
-  border-radius: var(--shape-corner-full);
-  color: inherit;
-  font-size: 20px;
-}
-
-.capacitorTabSelectionToolbar .capacitorTabSelectionToolbarButton:not(:disabled):is(:hover, :active, :focus-visible) {
-  background-color: var(--selected-container-hover-color);
-}
-
-.capacitorTabSelectionToolbar .capacitorTabSelectionToolbarButton:not(:disabled):active {
-  border-radius: var(--shape-corner-medium);
-}
-
-.capacitorTabSelectionFloating .capacitorTabSelectionFab {
-  flex: 0 0 auto;
-  inline-size: 56px;
-  block-size: 56px;
-  padding: 0;
-  border-radius: var(--shape-corner-large);
-  color: var(--text-with-main-color);
-  background-color: var(--primary-color);
-  font-size: 22px;
-}
-
-.capacitorTabSelectionFloating .capacitorTabSelectionFab:not(:disabled):is(:hover, :active, :focus-visible) {
-  background-color: var(--primary-color-hover);
-}
-
-.capacitorTabSelectionFloating .capacitorTabSelectionFab:not(:disabled):active {
-  border-radius: var(--shape-corner-medium);
-}
-
-.capacitorTabSelectionFloating button:focus-visible {
-  outline: 2px solid var(--focus-ring-contrast-color);
-  outline-offset: -4px;
 }
 
 @keyframes capacitor-tab-selection-enter {

@@ -796,7 +796,7 @@ public class MobileTabSelectionTest {
                                         const app = document.querySelector('#app').__vue_app__.config.globalProperties;
                                         const count = document.querySelectorAll('%s input[type=checkbox]:checked').length;
                                         const label = app.$t('Context Menu.Close Multiple Tabs', { count }, count);
-                                        // Phones show an icon-only floating button with the label as its name.
+                                        // The phones' floating button shows a shorter label and keeps the full one as its name.
                                         [...document.querySelectorAll('.capacitorTabSelectionControls button, .capacitorTabSelectionFab')]
                                             .find(button => (button.getAttribute('aria-label') ?? button.textContent.trim()) === label).click();
                                     })()
@@ -965,7 +965,7 @@ public class MobileTabSelectionTest {
                 } catch (AssertionError error) {
                     throw new AssertionError(error.getMessage() + " Tab switcher events: " + evaluate(view, "tabSwitcherEvents"), error);
                 }
-                evaluate(view, "[...document.querySelectorAll('.capacitorPhoneTabDialog button')].find(button => button.title === document.querySelector('#app').__vue_app__.config.globalProperties.$t('New Tab')).click()");
+                evaluate(view, "document.querySelector('.capacitorPhoneTabFab').click()");
                 await(view, STORE + ".getters.getTabs.length === JSON.parse(" + previousTabs + ").length + 1");
             } finally {
                 evaluate(view, "document.querySelector('#disable-tabs-link')?.remove();" +
