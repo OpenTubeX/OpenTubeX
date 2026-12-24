@@ -15,8 +15,12 @@ import android.view.WindowManager;
  */
 final class IdleRefreshRate {
     private static final float IDLE_RATE = 60;
-    /** As long as Android itself speeds up the display after a touch, which covers flings. */
-    private static final long IDLE_DELAY_MS = 3000;
+    /**
+     * Covers flings, for which Android itself speeds up the display for 3 seconds
+     * after a touch, and the fade of the player controls, which ends after about 3.1
+     * seconds by default.
+     */
+    private static final long IDLE_DELAY_MS = 4000;
 
     private final Window window;
     private final Handler handler = new Handler(Looper.getMainLooper());
