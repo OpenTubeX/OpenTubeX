@@ -232,9 +232,16 @@ test('cancellation removes pending frames and restores the original player witho
   f.methods.moveScrollMiniPlayerDrag(0, 30)
   const finished = f.methods.finishScrollMiniPlayerDrag(false)
   await Promise.resolve()
-  const frame = f.frames.get(1)
-  f.frames.delete(1)
-  frame(300)
+  const runFrame = time => {
+    const frame = f.frames.get(1)
+    f.frames.delete(1)
+    frame(time)
+  }
+  runFrame(300)
+  await Promise.resolve()
+  // The last step is drawn before the blocking navigation work starts.
+  assert.equal(f.style.transform, 'translate(0px, 0px) scale(1, 1)')
+  runFrame(316)
   await finished
   assert.equal(f.frames.size, 0)
   assert.equal(f.style.transform, undefined)
