@@ -62,12 +62,19 @@ export function usePlayerVolume({
   const hasNewState = video_ => video_.volume !== handledState.volume || video_.muted !== handledState.muted
 
   /**
+   * Reports the current state right away. The events that the browser fires later arrive only
+   * if the state changed again by then, so the viewer undoing this change isn't missed.
+   * @param {HTMLVideoElement} video_
+   */
+  const reportVolumeChange = video_ => video_.dispatchEvent(new Event('volumechange'))
+
+  /**
    * The output device that the volume belongs to.
    * @type {string | null}
    */
   let volumeDevice = null
 
-  /** The volume that the video started with. */
+  /** The volume that the video started with, or that unmuting it restores. */
   let startVolume = 1
 
   /**
@@ -79,23 +86,27 @@ export function usePlayerVolume({
     return Number.isFinite(interval) ? Math.min(25, Math.max(1, interval)) : 5
   })
 
-  let volumeUserSetTimer = null
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let volumeUserSetTimer
+  /** @type {(() => void) | null} */
+  let emitPendingVolumeUserSet = null
 
   // Dragging the volume slider fires a continuous stream of events,
   // so wait for the user to settle on a volume before persisting it
   function emitVolumeUserSet(volume) {
     clearTimeout(volumeUserSetTimer)
-    volumeUserSetTimer = setTimeout(() => {
-      volumeUserSetTimer = null
+    emitPendingVolumeUserSet = () => {
+      cancelPendingVolumeUserSet()
       const video_ = video.value
       if (video_ && !video_.muted && video_.volume > 0) audibleVolume = video_.volume
       emit('volume-user-set', volume)
-    }, 500)
+    }
+    volumeUserSetTimer = setTimeout(emitPendingVolumeUserSet, 500)
   }
 
   function cancelPendingVolumeUserSet() {
     clearTimeout(volumeUserSetTimer)
-    volumeUserSetTimer = null
+    emitPendingVolumeUserSet = null
   }
 
   function toggleMuted() {
@@ -143,8 +154,7 @@ export function usePlayerVolume({
 
     if (isMobilePlayer()) return
 
-    // At volume 0, Shaka's mute button only unmutes, or jumps to full volume if its volume bar didn't mute.
-    // This fires another volumechange.
+    // At volume 0, Shaka's mute button only unmutes, or jumps to full volume if its volume bar didn't mute
     if (video_.volume === 0 && !video_.muted) {
       if (unmuted) {
         video_.volume = audibleVolume
@@ -152,6 +162,7 @@ export function usePlayerVolume({
         video_.muted = true
       }
       handledState = { volume: video_.volume, muted: video_.muted }
+      reportVolumeChange(video_)
     }
 
     const volume = video_.muted ? 0 : video_.volume
@@ -200,7 +211,7 @@ export function usePlayerVolume({
     videoElement.muted = muted
     handledState = { volume: videoElement.volume, muted: videoElement.muted }
     initialVolumeState = handledState
-    startVolume = videoElement.volume
+    startVolume = audibleVolume
     initialVolumeApplied = true
     emit('volume-updated', videoElement.muted ? 0 : videoElement.volume)
   }
@@ -210,7 +221,11 @@ export function usePlayerVolume({
     if (!initialVolumeApplied || !video_ || isMobilePlayer()) return
 
     // The viewer's last change still belongs to the previous device, so it must be saved before the switch
-    if (hasNewState(video_)) video_.dispatchEvent(new Event('volumechange'))
+    if (hasNewState(video_)) {
+      updateVolume()
+      reportVolumeChange(video_)
+    }
+    emitPendingVolumeUserSet?.()
 
     const wasUnknown = volumeDevice === null
     volumeDevice = audioOutputDevice.value
@@ -235,6 +250,7 @@ export function usePlayerVolume({
     initialVolumeState = { volume, muted }
     handledState = { volume, muted: video_.muted }
     video_.volume = volume
+    reportVolumeChange(video_)
     emit('volume-updated', muted ? 0 : volume)
   }
 
