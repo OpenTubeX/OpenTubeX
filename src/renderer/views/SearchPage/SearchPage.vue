@@ -17,10 +17,10 @@
           {{ t("Search Filters.Search Results") }}
         </h2>
         <div
-          v-if="enabledPlatforms.length > 0"
           class="searchControls"
         >
           <div
+            v-if="searchPlatformValues.length > 1"
             ref="platformControl"
             class="searchControl"
             @focusout="restorePlatformFocus"
@@ -48,41 +48,28 @@
               @click="changeSearchPlatform"
             />
           </div>
-          <div
-            v-if="platform && platform.searchTypes.length > 1"
-            ref="typeControl"
-            class="searchControl"
-            @focusout="restoreTypeFocus"
-          >
-            <FtSelect
-              :placeholder="t('Search Filters.Type.Type')"
-              :value="platformSearchType"
-              :select-names="platform.searchTypes.map(value => platformSearchTypeLabels[value])"
-              :select-values="platform.searchTypes"
-              :option-icons="platform.searchTypes.map(value => PLATFORM_SEARCH_TYPE_ICONS[value])"
-              :icon="['fas', 'filter']"
-              @change="changeSearchType"
-            />
-            <FtIconButton
-              ref="typeButton"
-              class="searchControlButton"
-              dropdown-class="searchTypeMenu"
-              :title="t('Search Filters.Type.Type')"
-              :icon="PLATFORM_SEARCH_TYPE_ICONS[platformSearchType]"
-              theme="secondary"
-              dropdown-portal
-              :dropdown-options="typeOptions"
-              :mobile-actions="toMobileActions(typeOptions, changeSearchType)"
-              @click="changeSearchType"
-            />
-          </div>
+          <!-- Where the filter button of the search bar is hidden -->
+          <FtIconButton
+            class="searchControlButton searchFiltersButton"
+            :class="{ filterChanged: hasSearchFilters(pageSettings), alwaysShown: alwaysShowFiltersButton }"
+            :title="t('Search Filters.Search Filters')"
+            :icon="['fas', 'filter']"
+            theme="secondary"
+            @click="store.dispatch('showSearchFilters')"
+          />
         </div>
       </div>
+      <AllPlatformsSearchResults
+        v-if="searchPlatform === ALL_PLATFORMS"
+        :query="processedQuery"
+        :type="pageSettings.type"
+      />
       <PlatformSearchResults
-        v-if="platform"
+        v-else-if="platform"
         :platform="platform"
         :query="processedQuery"
-        :type="platformSearchType"
+        :type="pageSettings.type"
+        :filters="pageSettings"
       />
       <template v-else>
         <div
@@ -260,6 +247,7 @@ import FtElementList from '../../components/FtElementList/FtElementList.vue'
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
+import AllPlatformsSearchResults from '../../components/AllPlatformsSearchResults/AllPlatformsSearchResults.vue'
 import PlatformSearchResults from '../../components/PlatformSearchResults/PlatformSearchResults.vue'
 
 import store from '../../store'
@@ -284,15 +272,15 @@ import { withoutWatchedDiscoveryVideos } from '../../helpers/history'
 import { withoutLowViewSearchResults } from '../../helpers/search-minimum-views'
 import { getInvidiousSearchResults } from '../../helpers/api/invidious'
 import { SEARCH_CHAR_LIMIT } from '../../../constants'
-import { getSearchSettingsFromRouteQuery } from '../../../search-history'
+import { ALL_PLATFORMS, fitSearchSettings, getSearchRouteQuery, getSearchSettingsFromRouteQuery, hasSearchFilters, YOUTUBE } from '../../../searchSettings.js'
 import { useIncognitoTab, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { ytDlp } from '../../helpers/ytDlp'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { getYouTubeChannelKey, isSignedInToYouTube } from '../../helpers/youtube-account-state'
 import { getCurrentYouTubeAccount, searchWithYouTubeAccount } from '../../helpers/api/youtube-account'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
-import { getPlatform, PLATFORM_ICONS } from '../../../platforms/index'
-import { enabledPlatforms, isPlatformEnabled } from '../../helpers/enabledPlatforms'
+import { getPlatform } from '../../../platforms/index'
+import { getAvailableSearchSettings, getSearchPlatformIcon, getSearchPlatformName, getSearchPlatforms } from '../../helpers/searchPlatforms'
 import { subscribedBadgesKey } from '../../helpers/subscribedBadges'
 import { useSwappedSelectFocus } from '../../composables/useSwappedSelectFocus'
 
@@ -304,50 +292,29 @@ const router = useRouter()
 // Results of subscribed and followed channels stand out among the others
 provide(subscribedBadgesKey, true)
 
-const SEARCH_PLATFORM_STORAGE_KEY = 'searchPlatform'
-// The last platform searched stays selected for later searches
-const searchPlatform = computed(() => {
-  const requested = route.query.platform ?? localStorage.getItem(SEARCH_PLATFORM_STORAGE_KEY)
-  return isPlatformEnabled(requested) ? requested : 'youtube'
-})
-const searchPlatformValues = computed(() => ['youtube', ...enabledPlatforms.value.map(platform => platform.id)])
-const searchPlatformNames = computed(() => ['YouTube', ...enabledPlatforms.value.map(platform => platform.name)])
-const searchPlatformIcons = computed(() => [['fab', 'youtube'], ...enabledPlatforms.value.map(platform => PLATFORM_ICONS[platform.id])])
-// Searches on YouTube have none
+// Addresses from outside the app don't name the platform. They search the one
+// the user last chose, and keep it when another one is chosen later.
+const defaultPlatform = store.getters.getLastSearchPlatform
+/**
+ * The search on screen, which stays while the page fades out for the next one
+ * @type {import('vue').ComputedRef<import('../../../searchSettings').SearchSettings>}
+ */
+const pageSettings = computed(previous => previous && !isOwnRoute()
+  ? previous
+  : getAvailableSearchSettings(getSearchSettingsFromRouteQuery(route.query, defaultPlatform), store.getters.getDisabledPlatforms))
+const searchPlatform = computed(() => pageSettings.value.platform)
+const searchPlatformValues = computed(() => getSearchPlatforms(store.getters.getDisabledPlatforms))
+const searchPlatformNames = computed(() => searchPlatformValues.value.map(value => getSearchPlatformName(value, t)))
+const searchPlatformIcons = computed(() => searchPlatformValues.value.map(getSearchPlatformIcon))
+// Searches on YouTube, and on all platforms, have none
 const platform = computed(() => getPlatform(searchPlatform.value))
-
-const platformSearchTypeLabels = computed(() => ({
-  videos: t('Search Filters.Type.Videos'),
-  tracks: t('Platforms.Tracks'),
-  channels: t('Search Filters.Type.Channels'),
-  playlists: t('Platforms.Playlists'),
-  categories: t('Platforms.Categories')
-}))
-// The type stays selected for later searches on platforms that have it
-const selectedPlatformSearchType = ref('')
-const platformSearchType = computed(() => platform.value?.searchTypes.includes(selectedPlatformSearchType.value)
-  ? selectedPlatformSearchType.value
-  : platform.value?.searchTypes[0] ?? '')
-
-const PLATFORM_SEARCH_TYPE_ICONS = {
-  videos: ['fas', 'video'],
-  tracks: ['fas', 'music'],
-  channels: ['fas', 'circle-user'],
-  playlists: ['fas', 'list'],
-  categories: ['fas', 'shapes']
-}
+const alwaysShowFiltersButton = computed(() => store.getters.getHideSearchBar || store.getters.getTvLayout)
 
 const platformOptions = computed(() => searchPlatformValues.value.map((value, index) => ({
   label: searchPlatformNames.value[index],
   value,
   icon: searchPlatformIcons.value[index],
   active: value === searchPlatform.value
-})))
-const typeOptions = computed(() => (platform.value?.searchTypes ?? []).map(value => ({
-  label: platformSearchTypeLabels.value[value],
-  value,
-  icon: PLATFORM_SEARCH_TYPE_ICONS[value],
-  active: value === platformSearchType.value
 })))
 
 /**
@@ -367,21 +334,16 @@ function toMobileActions(options, change) {
 }
 
 const restorePlatformFocus = useSwappedSelectFocus(useTemplateRef('platformControl'), useTemplateRef('platformButton'), 'searchPlatformMenu')
-const restoreTypeFocus = useSwappedSelectFocus(useTemplateRef('typeControl'), useTemplateRef('typeButton'), 'searchTypeMenu')
-
-/**
- * @param {string} type
- */
-function changeSearchType(type) {
-  selectedPlatformSearchType.value = type
-}
 
 /**
  * @param {string} platform
  */
 function changeSearchPlatform(platform) {
-  localStorage.setItem(SEARCH_PLATFORM_STORAGE_KEY, platform)
-  router.replace({ query: { ...route.query, platform }, state: { preserveScroll: true } })
+  store.commit('setLastSearchPlatform', platform)
+  router.replace({
+    query: { ...route.query, ...getSearchRouteQuery(fitSearchSettings(pageSettings.value, platform)) },
+    state: { preserveScroll: true }
+  })
 }
 const { tabId: injectedTabId } = useTabContext()
 const tabId = injectedTabId ?? 'web'
@@ -474,24 +436,9 @@ const showRetryWithoutNotice = computed(() => authenticatedRetries.value.length 
 const isIncognitoTab = useIncognitoTab()
 const rememberSearchHistory = computed(() => store.getters.getRememberSearchHistory && !isIncognitoTab.value)
 
-function restoreActiveSearchFilters(settings) {
-  store.commit('setSearchPrioritize', { tabId, value: settings.prioritize })
-  store.commit('setSearchTime', { tabId, value: settings.time })
-  store.commit('setSearchType', { tabId, value: settings.type })
-  store.commit('setSearchDuration', { tabId, value: settings.duration })
-  store.commit('setSearchFeatures', { tabId, value: [...settings.features] })
-  store.commit('setSearchFilterValueChanged', {
-    tabId,
-    value: settings.prioritize !== 'relevance' ||
-    settings.time !== '' ||
-    settings.type !== 'all' ||
-    settings.duration !== '' ||
-    settings.features.length > 0
-  })
-}
-
-function getRouteSearchSettings() {
-  return getSearchSettingsFromRouteQuery(route.query)
+/** The tab's filter button and next search go on from the search on screen */
+function restoreActiveSearchFilters() {
+  store.commit('setSearchSettings', { tabId, value: pageSettings.value })
 }
 
 /**
@@ -512,34 +459,35 @@ watch(shownResults, () => {
 
 watch(minimumViews, () => loadMoreIfFewVisible())
 
-// Also searches YouTube once the platform searched is no longer used
-watch([route, searchPlatform], () => {
-  if (!isOwnRoute()) {
+// Null while the page is left. Naming the platform in the address, and other
+// changes to it that leave the search the same, don't search again.
+const searchKey = computed(() => isOwnRoute()
+  ? JSON.stringify([route.params.query.trim(), route.query.spellCorrection !== 'false', pageSettings.value])
+  : null)
+
+watch(searchKey, (key) => {
+  if (key === null) {
     // Results for the search the page is leaving are no longer shown
     searchRequestId++
     return
   }
-  const query_ = route.params.query.trim()
-  const searchSettings = getRouteSearchSettings()
 
-  const payload = {
-    query: query_,
-    options: {},
-    searchSettings: searchSettings,
-    spellCorrection: route.query.spellCorrection !== 'false'
-  }
-
-  query.value = query_
-  restoreActiveSearchFilters(searchSettings)
+  query.value = route.params.query.trim()
+  restoreActiveSearchFilters()
 
   setTabTitle(processedQuery.value)
-  checkSearchCache(payload)
-}, { deep: true })
+  checkSearchCache({
+    query: query.value,
+    options: {},
+    searchSettings: pageSettings.value,
+    spellCorrection: route.query.spellCorrection !== 'false'
+  })
+})
 
 // Android keeps a search page mounted for Back. Showing it again changes no
 // route, so give the tab's shared filters back to the search on screen.
 useTabLifecycle({
-  afterNavigate: () => restoreActiveSearchFilters(getRouteSearchSettings())
+  afterNavigate: restoreActiveSearchFilters
 })
 
 watch(showFamilyFriendlyOnly, (enabled) => {
@@ -549,7 +497,7 @@ watch(showFamilyFriendlyOnly, (enabled) => {
     checkSearchCache({
       query: processedQuery.value,
       options: {},
-      searchSettings: getRouteSearchSettings(),
+      searchSettings: pageSettings.value,
       spellCorrection: route.query.spellCorrection !== 'false'
     })
   }
@@ -559,8 +507,12 @@ onMounted(() => {
   query.value = route.params.query
   setTabTitle(processedQuery.value)
 
-  searchSettings.value = getRouteSearchSettings()
-  restoreActiveSearchFilters(searchSettings.value)
+  searchSettings.value = pageSettings.value
+  restoreActiveSearchFilters()
+  // So the page searches the same platform again after a restart
+  if (route.query.platform === undefined) {
+    router.replace({ query: { ...route.query, platform: searchPlatform.value }, state: { preserveScroll: true } })
+  }
 
   const payload = {
     query: processedQuery.value,
@@ -576,13 +528,7 @@ function updateSearchHistoryEntry(searchSettings) {
   const persistentSearchHistoryPayload = {
     query: processedQuery.value,
     lastUpdatedAt: Date.now(),
-    searchSettings: {
-      prioritize: searchSettings.prioritize,
-      time: searchSettings.time,
-      type: searchSettings.type,
-      duration: searchSettings.duration,
-      features: [...searchSettings.features]
-    }
+    searchSettings: { ...searchSettings, features: [...searchSettings.features] }
   }
 
   store.dispatch('updateSearchHistoryEntry', persistentSearchHistoryPayload)
@@ -592,8 +538,9 @@ function checkSearchCache(payload) {
   searchRequestId++
   abortSearchRequest()
   // Other platforms search on their own
-  if (searchPlatform.value !== 'youtube') {
+  if (searchPlatform.value !== YOUTUBE) {
     isLoading.value = false
+    if (rememberSearchHistory.value) updateSearchHistoryEntry(payload.searchSettings)
     return
   }
   localSearchCompleted.value = false
@@ -973,7 +920,7 @@ const MAX_PAGES_PER_LOAD = 5
  * @param {number} visibleBefore the number of results shown before the load
  */
 function needsMoreVisibleResults(visibleBefore) {
-  return minimumViews.value > 0 && !platform.value && searchSucceeded.value && hasMoreResults.value && !nextPageFailed.value && !isLoading.value &&
+  return minimumViews.value > 0 && searchPlatform.value === YOUTUBE && searchSucceeded.value && hasMoreResults.value && !nextPageFailed.value && !isLoading.value &&
     visibleResults.value.length - visibleBefore < MINIMUM_NEW_VISIBLE_RESULTS
 }
 

@@ -3624,6 +3624,8 @@ Search Bar:
   Videos Added to Queue: '{count} видео је додат у ред | {count} видеа су додата у ред | {count} видеа је додато у ред'
   Videos Failed to Load: '{count} видео није могао да се учита и изостављен је | {count} видеа нису могла да се учитају и изостављена су | {count} видеа није могло да се учита и изостављено је'
   Opened Videos in Background Tabs: '{count} видео је отворен у картици у позадини | {count} видеа су отворена у картицама у позадини | {count} видеа је отворено у картицама у позадини'
+  Search Platform: Претражи {platform} / Иди на URL
+  Search All Platforms: Претражи све платформе / Иди на URL
 Theme Discovery:
   Discover Themes: "Откриј теме"
   Refresh: "Освежи"
@@ -3718,6 +3720,10 @@ Search Filters:
   Including results for: "Укључујући резултате за {query}"
   Search only for: "Тражи само {query}"
   Did you mean: "Да ли сте мислили {query}?"
+  Included Platforms: Укључене платформе
+  Still Searching: "Претрага још траје: {platforms}"
+  Prioritize:
+    Newest: Најновије
 
 Storage Startup Error:
   Title: "Није могуће учитати податке апликације"

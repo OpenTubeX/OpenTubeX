@@ -6,6 +6,7 @@ import { mapConcurrently } from '../renderer/helpers/concurrent-map.js'
 import { count, decodeEntities, emptyPage, httpsUrl, removeAll, siteUrl, text, unixTimestamp } from './normalize.js'
 import { platformFetch, readPlatformResponse } from './request.js'
 import { getPlatformMetadata } from './routes.js'
+import { searchTimeStart } from './searchFilters.js'
 
 /**
  * Bilibili, without an account. Channels, uploads and search come from the
@@ -36,6 +37,9 @@ const APP_KEY = '1d8b6e7d45233436'
 const APP_SECRET = '560c52ccd288fed045859ed18bffd973'
 const APP_PARAMS = { build: '7000000', mobi_app: 'android', platform: 'android' }
 const PAGE_SIZE = 20
+/** The filters of the app's search, by those of `searchFilters.js` */
+const SEARCH_ORDERS = /** @type {Record<string, string | undefined>} */ ({ popularity: 'click', date: 'pubdate' })
+const SEARCH_DURATIONS = /** @type {Record<string, string | undefined>} */ ({ '-10': '1', '10-30': '2', '30-60': '3', '60-': '4' })
 /** Videos per page of a collection, which the API lists at once */
 const SEASON_PAGE_SIZE = 50
 /** How many collections, and for how long, keep their videos for their later pages */
@@ -447,9 +451,10 @@ async function loadSpace(fetch, id, signal) {
  * @param {'videos' | 'channels'} type
  * @param {string | null} continuation
  * @param {AbortSignal} [signal]
+ * @param {import('./types.js').PlatformSearchOptions} [options]
  * @returns {Promise<PlatformPage>}
  */
-async function searchPage(fetch, query, type, continuation, signal) {
+async function searchPage(fetch, query, type, continuation, signal, options) {
   if (continuation !== null && !PAGE_PATTERN.test(continuation)) return emptyPage()
   const page = continuation === null ? 1 : Number(continuation)
   const params = { ...APP_PARAMS, keyword: query, pn: String(page), ps: String(PAGE_SIZE) }
@@ -473,7 +478,15 @@ async function searchPage(fetch, query, type, continuation, signal) {
     const pages = count(data?.pages) ?? 0
     return { results, continuation: entries.length > 0 && page < pages ? String(page + 1) : null }
   }
-  const data = await request(fetch, appUrl('/x/v2/search', params), signal)
+  const order = SEARCH_ORDERS[options?.sort ?? '']
+  const start = searchTimeStart(options?.time)
+  const duration = SEARCH_DURATIONS[options?.duration ?? '']
+  const data = await request(fetch, appUrl('/x/v2/search', {
+    ...params,
+    ...(order ? { order } : {}),
+    ...(start === null ? {} : { pubtime_begin_s: String(Math.floor(start / 1000)), pubtime_end_s: String(Math.floor(Date.now() / 1000)) }),
+    ...(duration ? { duration_list: duration } : {})
+  }), signal)
   const entries = Array.isArray(data?.item) ? data.item : []
   const results = entries.flatMap(entry => entry?.goto === 'av'
     ? itemResult(videoItem({
@@ -637,7 +650,6 @@ async function seasonForPage(fetch, id, page, signal) {
 /** @type {Platform} */
 const bilibili = {
   ...getPlatformMetadata(PLATFORM),
-  searchTypes: ['videos', 'channels'],
   parseChannelUrl,
 
   async getChannel(fetch, id, signal) {
@@ -707,10 +719,10 @@ const bilibili = {
     return { channels: current, items, clips: [], failed }
   },
 
-  search(fetch, query, type, continuation, signal) {
+  search(fetch, query, type, continuation, signal, options) {
     const terms = typeof query === 'string' ? query.trim() : ''
     if (!terms || (type !== 'videos' && type !== 'channels')) return Promise.resolve(emptyPage())
-    return searchPage(fetch, terms, type, continuation, signal)
+    return searchPage(fetch, terms, type, continuation, signal, options)
   },
 
   // Collections list all their videos at once, which come in pages here, and series by page

@@ -193,6 +193,7 @@ import { useTextTranslation } from '../../composables/useTextTranslation'
 import { formatNumber } from '../../helpers/utils'
 import { formatDate } from '../../helpers/dateFormat'
 import { escapeHTML } from '../../helpers/feed-metadata'
+import { fitSearchSettings, getSearchRouteQuery, YOUTUBE } from '../../../searchSettings.js'
 
 const { locale } = useI18n()
 const handleExternalLink = inject('handleExternalLink')
@@ -256,9 +257,9 @@ const hideSearchBar = computed(() => {
   return store.getters.getHideSearchBar
 })
 
-/** @type {import('vue').ComputedRef<{ sortBy: string, time: string, type: string, duration: string, features: string[] }>} */
 const searchSettings = computed(() => {
-  return store.getters.getSearchSettings(tabId)
+  // YouTube's tags, whichever platform the tab searches
+  return getSearchRouteQuery(fitSearchSettings(store.getters.getSearchSettings(tabId), YOUTUBE))
 })
 
 const formattedJoined = computed(() => {

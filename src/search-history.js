@@ -7,11 +7,15 @@ export const DEFAULT_SEARCH_SETTINGS = Object.freeze({
 })
 
 /**
+ * `platform` names other platforms than YouTube only, so searches on YouTube
+ * keep the records and keys that FreeTube and older versions know.
  * @param {object | null | undefined} searchSettings
- * @returns {{ prioritize: string, time: string, type: string, duration: string, features: string[] }}
+ * @returns {{ platform?: string, prioritize: string, time: string, type: string, duration: string, features: string[] }}
  */
 export function normalizeSearchSettings(searchSettings) {
+  const platform = searchSettings?.platform
   return {
+    ...(typeof platform === 'string' && platform !== '' && platform !== 'youtube' ? { platform } : {}),
     prioritize: typeof searchSettings?.prioritize === 'string'
       ? searchSettings.prioritize
       : DEFAULT_SEARCH_SETTINGS.prioritize,
@@ -52,6 +56,7 @@ export function getSearchHistoryEntryKey(query, searchSettings) {
     settings.type,
     settings.duration,
     settings.features,
+    ...(settings.platform === undefined ? [] : [settings.platform]),
   ])
 }
 
@@ -222,21 +227,4 @@ export function sortSearchHistoryByLastUpdatedAt(historyItems) {
  */
 export function getSearchFilterTabId(presentedTabId) {
   return process.env.IS_NATIVE ? (presentedTabId ?? 'web') : 'web'
-}
-
-/**
- * Reads the search filters from a search route's query.
- * @param {Record<string, string | string[] | null | undefined>} query
- * @returns {{ prioritize: string, time: string, type: string, duration: string, features: string[] }}
- */
-export function getSearchSettingsFromRouteQuery(query) {
-  const features = query.features
-  return {
-    prioritize: query.prioritize ?? DEFAULT_SEARCH_SETTINGS.prioritize,
-    time: query.time ?? DEFAULT_SEARCH_SETTINGS.time,
-    type: query.type ?? DEFAULT_SEARCH_SETTINGS.type,
-    duration: query.duration ?? DEFAULT_SEARCH_SETTINGS.duration,
-    // A single feature is a string after a page refresh
-    features: typeof features === 'string' ? [features] : (features ?? []),
-  }
 }

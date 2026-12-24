@@ -9,7 +9,7 @@ test('drops tab caches when their tab closes', async ({ page }) => {
   await page.evaluate((id) => {
     const store = window.$store
     store.commit('setCachedPlaylist', { tabId: id, value: { items: [{ videoId: 'cachedVideo' }] } })
-    store.commit('setSearchFilterValueChanged', { tabId: id, value: true })
+    store.commit('setSearchSettings', { tabId: id, value: { ...store.getters.getSearchSettings(id), time: 'week' } })
   }, tabId)
   expect(await page.evaluate(id => window.$store.getters.getCachedPlaylist(id) !== null, tabId)).toBe(true)
 
@@ -17,6 +17,6 @@ test('drops tab caches when their tab closes', async ({ page }) => {
 
   await expect.poll(() => page.evaluate(id => ({
     playlist: window.$store.getters.getCachedPlaylist(id),
-    searchFilterChanged: Object.hasOwn(window.$store.state.utils.searchFilterValueChangedByTabId, id)
-  }), tabId)).toEqual({ playlist: null, searchFilterChanged: false })
+    searchSettings: Object.hasOwn(window.$store.state.utils.searchSettingsByTabId, id)
+  }), tabId)).toEqual({ playlist: null, searchSettings: false })
 })

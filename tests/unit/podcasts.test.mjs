@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import {
   isMediaFileTitle,
+  parseApplePodcastEpisodes,
   parseApplePodcastSearch,
   parseNormalPlayTime,
   parsePodcastChapters,
@@ -159,4 +160,21 @@ test('ends each chapter where the next one starts or the media ends', () => {
   ])
   // Without a length, the last chapter has no end
   assert.deepEqual(toMediaChapters([{ startSeconds: 10, title: 'Only' }], null), [{ startSeconds: 10, endSeconds: null, title: 'Only' }])
+})
+
+test('reads the episodes of an Apple Podcasts search like feed items, without those the app can not play or follow', () => {
+  const episode = { trackName: ' Episode 1 ', collectionName: 'Example Podcast', episodeUrl: 'https://media.example.test/1.mp3', feedUrl: 'https://example.test/feed.xml', episodeGuid: 'guid-1', releaseDate: '2026-12-20T03:00:00Z', trackTimeMillis: 4587000, artworkUrl600: 'https://images.example.test/600.jpg' }
+  assert.deepEqual(parseApplePodcastEpisodes({
+    results: [
+      episode,
+      { ...episode, trackName: 'The same file' },
+      { ...episode, episodeUrl: 'javascript:alert(1)' },
+      { ...episode, episodeUrl: 'https://media.example.test/2.mp3', feedUrl: undefined },
+      { trackName: 'Bare', episodeUrl: 'https://media.example.test/3.mp3', feedUrl: 'https://example.test/feed.xml' }
+    ]
+  }), [
+    { id: 'guid-1', url: 'https://media.example.test/1.mp3', title: 'Episode 1', author: 'Example Podcast', thumbnail: 'https://images.example.test/600.jpg', published: Date.UTC(2026, 11, 20, 3), feedUrl: 'https://example.test/feed.xml', duration: 4587, enclosure: true },
+    { id: 'https://media.example.test/3.mp3', url: 'https://media.example.test/3.mp3', title: 'Bare', author: '', thumbnail: '', published: null, feedUrl: 'https://example.test/feed.xml', enclosure: true }
+  ])
+  assert.throws(() => parseApplePodcastEpisodes({ errorMessage: 'Invalid term' }))
 })

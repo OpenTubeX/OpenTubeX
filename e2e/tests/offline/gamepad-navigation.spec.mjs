@@ -195,8 +195,11 @@ test('starts the search filters on their chips', async ({ page }) => {
   // The footer's Close button leaves a gamepad nowhere to go but up.
   const groups = page.locator('.searchFiltersCard .filterChips')
   await expect(groups.first().locator('.filterChipInput:checked')).toBeFocused()
-  await pressGamepadButton(page, 'down')
-  await expect(groups.nth(1).locator('.filterChipInput').first()).toBeFocused()
+  // The platforms can take several rows
+  await expect(async () => {
+    await pressGamepadButton(page, 'down')
+    await expect(groups.nth(1).locator('.filterChipInput:focus')).toHaveCount(1, { timeout: 500 })
+  }).toPass()
 })
 
 test.describe('with a watched video', () => {

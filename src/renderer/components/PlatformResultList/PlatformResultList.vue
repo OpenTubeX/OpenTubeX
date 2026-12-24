@@ -32,6 +32,21 @@
         v-else-if="result.kind === 'category'"
         :category="result.category"
       />
+      <!-- Applies the block lists on its own -->
+      <FtListLazyWrapper
+        v-else-if="result.kind === 'youtube'"
+        appearance="result"
+        :data="result.data"
+        :data-feed-item-key="keys[index]"
+        :first-screen="index < getFirstScreenItemCount()"
+        :layout="layout"
+        :hide-forbidden-titles="hideForbiddenTitles"
+      />
+      <FtListPodcast
+        v-else-if="result.kind === 'podcast'"
+        :podcast="result.podcast"
+        :layout="layout"
+      />
       <FtListPlatformPlaylist
         v-else
         :playlist="result.playlist"
@@ -47,9 +62,11 @@ import { computed } from 'vue'
 import FtAutoGrid from '../FtAutoGrid/FtAutoGrid.vue'
 import FtBlockedItem from '../FtBlockedItem/FtBlockedItem.vue'
 import FtLazyListFeedItem from '../FtListFeedItem/FtLazyListFeedItem.vue'
+import FtListLazyWrapper from '../FtListLazyWrapper/FtListLazyWrapper.vue'
 import FtListPlatformCategory from '../FtListPlatformCategory/FtListPlatformCategory.vue'
 import FtListPlatformChannel from '../FtListPlatformChannel/FtListPlatformChannel.vue'
 import FtListPlatformPlaylist from '../FtListPlatformPlaylist/FtListPlatformPlaylist.vue'
+import FtListPodcast from '../FtListPodcast/FtListPodcast.vue'
 
 import { useListType } from '../../composables/useListType'
 import { platformResultKey } from '../../../platforms/results'
@@ -65,7 +82,7 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
-  /** @type {import('vue').PropType<import('../../../platforms/types').PlatformResult[]>} */
+  /** @type {import('vue').PropType<import('../../../platforms/types').MixedSearchResult[]>} */
   results: {
     type: Array,
     required: true
@@ -99,7 +116,7 @@ const categories = computed(() => props.results.length > 0 && props.results.ever
 
 /**
  * The texts that a result's title or channel contains when the block list hides it
- * @param {import('../../../platforms/types').PlatformResult} result
+ * @param {import('../../../platforms/types').MixedSearchResult} result
  * @returns {(string | undefined)[]}
  */
 function resultTexts(result) {
@@ -108,13 +125,14 @@ function resultTexts(result) {
     case 'playlist': return [result.playlist.title, result.playlist.author]
     case 'channel': return [result.channel.name]
     case 'category': return [result.category.name]
+    case 'podcast': return [result.podcast.title, result.podcast.author]
     default: return []
   }
 }
 
 /**
  * The channels a result is or belongs to, like a live stream's collaborators
- * @param {import('../../../platforms/types').PlatformResult} result
+ * @param {import('../../../platforms/types').MixedSearchResult} result
  * @returns {{ platform: string, id: string }[]}
  */
 function resultChannels(result) {

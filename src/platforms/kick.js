@@ -397,8 +397,6 @@ export async function fetchKickLiveStreams(fetch, channels, signal) {
 /** @type {Platform} */
 const kick = {
   ...getPlatformMetadata(PLATFORM),
-  // Kick has no search for videos
-  searchTypes: ['channels'],
   parseChannelUrl: parseKickChannelSlug,
 
   async getChannel(fetch, id, signal) {

@@ -33,7 +33,7 @@ test('right-clicking the search filter button clears active filters', async ({ p
   await filterButton.click()
   await expect(filters(page).locator('input[type="radio"][value="relevance"]')).toBeChecked()
   await expect(filters(page).locator('.searchFilterGroup', { hasText: 'Time' }).locator('input[value=""]')).toBeChecked()
-  await expect(filters(page).locator('input[type="radio"][value="all"]')).toBeChecked()
+  await expect(filters(page).locator('.searchFilterGroup', { hasText: 'Type' }).locator('input[value="all"]')).toBeChecked()
   await expect(filters(page).locator('.searchFilterGroup', { hasText: 'Duration' }).locator('input[value=""]')).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'HD', exact: true })).not.toBeChecked()
 })

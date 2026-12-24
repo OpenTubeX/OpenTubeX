@@ -660,6 +660,9 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     enableTwitchPage: true,
     // Empty searches SepiaSearch
     peerTubeSearchServer: '',
+    // What a search of all platforms leaves out, so platforms added later are
+    // searched. Podcast searches go to Apple, which the user turns on.
+    searchExcludedSources: ['podcasts'],
     rssHubInstance: '',
     showNewSubscriptionFeedIndicators: false,
     pinSubscriptionsHeader: true,

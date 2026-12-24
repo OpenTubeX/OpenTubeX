@@ -3619,6 +3619,10 @@ Search Filters:
   Including results for: "Vrátane výsledkov pre {query}"
   Search only for: "Hľadať iba {query}"
   Did you mean: "Mali ste na mysli {query}?"
+  Included Platforms: Zahrnuté platformy
+  Still Searching: "Stále sa hľadá: {platforms}"
+  Prioritize:
+    Newest: Najnovšie
 
 Storage Startup Error:
   Title: "Údaje aplikácie sa nepodarilo načítať"
@@ -3639,6 +3643,8 @@ Search Bar:
   Videos Added to Queue: '{count} video pridané do frontu | {count} videá pridané do frontu | {count} videí pridaných do frontu'
   Videos Failed to Load: '{count} video sa nepodarilo načítať a bolo vynechané | {count} videá sa nepodarilo načítať a boli vynechané | {count} videí sa nepodarilo načítať a boli vynechané'
   Opened Videos in Background Tabs: '{count} video otvorené na karte na pozadí | {count} videá otvorené na kartách na pozadí | {count} videí otvorených na kartách na pozadí'
+  Search Platform: Hľadať na {platform} / Ísť na URL adresu
+  Search All Platforms: Hľadať na všetkých platformách / Ísť na URL adresu
 
 Native Permissions:
   Local Network Denied: "Povolenie pre zariadenia v okolí bolo zamietnuté."

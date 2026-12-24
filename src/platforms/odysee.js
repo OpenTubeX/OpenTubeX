@@ -3,6 +3,7 @@ import { loadChannelWithPage } from './channelWithPage.js'
 import { count, emptyPage, httpsUrl, siteUrl, text } from './normalize.js'
 import { platformRequest } from './request.js'
 import { getPlatformMetadata } from './routes.js'
+import { searchDurationMinutes } from './searchFilters.js'
 
 /**
  * @typedef {import('./types.js').Platform} Platform
@@ -334,10 +335,28 @@ async function getChannelTab(fetch, channelId, tab, continuation, signal) {
   return getChannelClaims(fetch, channelId, tab === 'videos' ? 'stream' : 'collection', Math.max(offset, 1), signal)
 }
 
+/** @type {Record<string, string | undefined>} */
+const SEARCH_TIME_FILTERS = { today: 'today', week: 'thisweek', month: 'thismonth', year: 'thisyear' }
+
+/**
+ * @param {import('./types.js').PlatformSearchOptions} [options]
+ * @returns {Record<string, string>}
+ */
+function searchFilterParams({ sort, time, duration } = {}) {
+  const timeFilter = SEARCH_TIME_FILTERS[time ?? '']
+  const minutes = searchDurationMinutes(duration)
+  return {
+    ...(sort === 'date' ? { sort_by: 'release_time' } : sort === 'popularity' ? { sort_by: 'view_cnt' } : {}),
+    ...(timeFilter ? { time_filter: timeFilter } : {}),
+    // In seconds
+    ...(minutes?.min ? { min_duration: String(minutes.min * 60) } : {}),
+    ...(minutes?.max ? { max_duration: String(minutes.max * 60) } : {})
+  }
+}
+
 /** @type {Platform} */
 const odysee = {
   ...getPlatformMetadata('odysee'),
-  searchTypes: ['videos', 'channels'],
 
   parseChannelUrl(input) {
     if (typeof input !== 'string') return null
@@ -396,7 +415,7 @@ const odysee = {
     }
   },
 
-  async search(fetch, query, type, continuation, signal) {
+  async search(fetch, query, type, continuation, signal, options) {
     const from = parseContinuation(continuation)
     const terms = typeof query === 'string' ? query.trim() : ''
     if (!terms || from === null || (type !== 'videos' && type !== 'channels')) return emptyPage()
@@ -407,7 +426,7 @@ const odysee = {
       from: String(from),
       claimType: type === 'videos' ? 'file' : 'channel',
       nsfw: 'false',
-      ...(type === 'videos' ? { free_only: 'true', mediaType: STREAM_TYPES.join(',') } : {})
+      ...(type === 'videos' ? { free_only: 'true', mediaType: STREAM_TYPES.join(','), ...searchFilterParams(options) } : {})
     })
     const hits = await request(fetch, `${SEARCH_URL}?${params}`, { method: 'GET' }, signal)
     if (!Array.isArray(hits)) throw new Error('Odysee returned no search results')

@@ -95,6 +95,9 @@ Search Filters:
   Did you mean: "{query} என்று சொல்ல வந்தீர்களா?"
   Prioritize:
     Prioritize: முன்னுரிமை அளி
+    Newest: புதியவை
+  Included Platforms: சேர்க்கப்பட்ட தளங்கள்
+  Still Searching: "இன்னும் தேடுகிறது: {platforms}"
 Stats:
   Left of daily limit: "உங்கள் {limit} தினசரி வரம்பில் {duration} மீதமுள்ளது"
   Daily limit reached: "{limit} தினசரி வரம்பை எட்டியது"
@@ -3610,6 +3613,8 @@ Search Bar:
   Videos Added to Queue: '{count} காணொளி வரிசையில் சேர்க்கப்பட்டது | {count} காணொளிகள் வரிசையில் சேர்க்கப்பட்டன'
   Videos Failed to Load: '{count} காணொளியை ஏற்ற முடியவில்லை, அது தவிர்க்கப்பட்டது | {count} காணொளிகளை ஏற்ற முடியவில்லை, அவை தவிர்க்கப்பட்டன'
   Opened Videos in Background Tabs: '{count} காணொளி பின்னணி தாவலில் திறக்கப்பட்டது | {count} காணொளிகள் பின்னணி தாவல்களில் திறக்கப்பட்டன'
+  Search Platform: "{platform} இல் தேடு / முகவரிக்குச் செல்லவும்"
+  Search All Platforms: அனைத்து தளங்களிலும் தேடு / முகவரிக்குச் செல்லவும்
 Theme Discovery:
   Discover Themes: "தீம்களைக் கண்டறி"
   Refresh: "புதுப்பி"

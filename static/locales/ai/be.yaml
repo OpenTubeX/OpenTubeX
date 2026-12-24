@@ -98,6 +98,9 @@ Search Filters:
   Prioritize:
     Prioritize: Аддаваць перавагу
     Popularity: Папулярнасць
+    Newest: Найноўшыя
+  Included Platforms: Уключаныя платформы
+  Still Searching: "Пошук яшчэ ідзе: {platforms}"
 Stats:
   Left of daily limit: "Засталося {duration} з Вашага дзённага ліміту {limit}"
   Daily limit reached: "Дасягнуты дзённы ліміт {limit}"
@@ -3647,6 +3650,8 @@ Search Bar:
   Videos Added to Queue: '{count} відэа дададзена ў чаргу | {count} відэа дададзена ў чаргу | {count} відэа дададзена ў чаргу'
   Videos Failed to Load: 'Не ўдалося загрузіць {count} відэа, яго прапушчана | Не ўдалося загрузіць {count} відэа, іх прапушчана | Не ўдалося загрузіць {count} відэа, іх прапушчана'
   Opened Videos in Background Tabs: '{count} відэа адкрыта ў фонавай укладцы | {count} відэа адкрыта ў фонавых укладках | {count} відэа адкрыта ў фонавых укладках'
+  Search Platform: Пошук у {platform} / Перайсці да URL
+  Search All Platforms: Пошук на ўсіх платформах / Перайсці да URL
 Theme Discovery:
   Discover Themes: "Знайсці тэмы"
   Refresh: "Абнавіць"

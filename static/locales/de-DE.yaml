@@ -79,10 +79,13 @@ Search Filters:
   Search only for: "Nur nach {query} suchen"
   Did you mean: "Meintest du {query}?"
   Search Filters: Suchfilter
+  Included Platforms: "Einbezogene Plattformen"
+  Still Searching: "Suche läuft noch: {platforms}"
   Prioritize:
     Most Relevant: Relevanz
     Prioritize: Priorisieren
     Popularity: Beliebtheit
+    Newest: Neueste
   Time:
     Time: Zeit
     Any Time: Beliebige Zeit
@@ -4090,6 +4093,8 @@ Search Bar:
   Remove: Entfernen
   Open Search Container: Suchcontainer öffnen
   Search: Suche
+  Search Platform: "{platform} durchsuchen / URL öffnen"
+  Search All Platforms: "Alle Plattformen durchsuchen / URL öffnen"
   Video Link: "Video: {title}"
   Channel Link: "Kanal: {title}"
   Open in New Tabs: In neuen Tabs öffnen

@@ -98,10 +98,13 @@ Search Filters:
   Prioritize:
     Prioritize: اولویت‌بندی
     Popularity: محبوبیت
+    Newest: جدیدترین
   Duration:
     < 3 minutes: < 3 دقیقه
     3 - 20 minutes: 3 تا 20 دقیقه
     '> 20 minutes': '> 20 دقیقه'
+  Included Platforms: پلتفرم‌های گنجانده‌شده
+  Still Searching: "هنوز در حال جست‌وجو: {platforms}"
 Stats:
   Left of daily limit: "{duration} از محدودیت روزانهٔ {limit} شما باقی مانده است"
   Daily limit reached: "به محدودیت روزانهٔ {limit} رسیدید"
@@ -3643,6 +3646,8 @@ Search Bar:
   Videos Added to Queue: '{count} ویدیو به صف افزوده شد | {count} ویدیو به صف افزوده شد'
   Videos Failed to Load: '{count} ویدیو بارگیری نشد و کنار گذاشته شد | {count} ویدیو بارگیری نشدند و کنار گذاشته شدند'
   Opened Videos in Background Tabs: '{count} ویدیو در زبانهٔ پس‌زمینه باز شد | {count} ویدیو در زبانه‌های پس‌زمینه باز شد'
+  Search Platform: جست‌وجو در {platform} / برو به لینک
+  Search All Platforms: جست‌وجو در همهٔ پلتفرم‌ها / برو به لینک
 Theme Discovery:
   Discover Themes: "کشف پوسته‌ها"
   Refresh: "تازه‌سازی"

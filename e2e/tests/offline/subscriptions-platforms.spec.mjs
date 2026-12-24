@@ -6,12 +6,10 @@ import {
   choosePickerPaths,
   expect,
   expectProfileDropdownSettled,
-  getViewport,
   goTo,
   goToSettingsSection,
   openNewWindowFromTabBar,
   sel,
-  setWindowSize,
   test,
   waitForAppReady
 } from '../../helpers/app.mjs'
@@ -64,6 +62,17 @@ function twitchUser({ id, login, name }, { stream = null } = {}) {
       edges: [{ node: { slug: `${login}-clip`, title: `${name} clip`, createdAt: new Date(now - 7200000).toISOString(), durationSeconds: 30, thumbnailURL: 'https://twitch.example.test/clip.jpg' } }]
     }
   }
+}
+
+/**
+ * @param {import('@playwright/test').Page} page
+ * @param {string} type
+ */
+async function chooseSearchType(page, type) {
+  await page.locator('.navFilterButton').click()
+  const filters = page.locator('.prompt:not([inert]) .searchFiltersCard')
+  await filters.locator('.searchFilterGroup', { hasText: 'Type' }).getByText(type, { exact: true }).click()
+  await filters.getByRole('button', { name: 'Close', exact: true }).click()
 }
 
 /**
@@ -966,8 +975,7 @@ test.describe('Channels on other platforms', () => {
     await page.getByRole('option', { name: 'Twitch' }).click()
     // Videos come first
     await expect(page.locator('.platformSearch .ft-list-item .h3Title')).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
-    await page.getByRole('combobox', { name: 'Type' }).click()
-    await page.getByRole('option', { name: 'Channels' }).click()
+    await chooseSearchType(page, 'Channels')
     const result = page.locator('.platformSearch .ft-list-channel')
     await expect(result).toHaveCount(1)
     await expect(result.locator('.h3Title')).toHaveText('Streamer')
@@ -979,28 +987,16 @@ test.describe('Channels on other platforms', () => {
     await page.locator(sel.searchInput).fill('other')
     await page.locator(sel.searchInput).press('Enter')
     await expect(page.getByRole('combobox', { name: 'Platform' })).toContainText('Twitch')
-    await expect(page.getByRole('combobox', { name: 'Type' })).toContainText('Channels')
     await expect(result.locator('.h3Title')).toHaveText('Other')
 
-    // Phones show both beside the title as icon buttons
-    const viewport = await getViewport(page)
-    await setWindowSize(app, page, { width: 375, height: 700 })
-    await expect(page.getByRole('combobox', { name: 'Type' })).toBeHidden()
-    await page.getByRole('button', { name: 'Type' }).click()
-    await page.getByRole('menuitemradio', { name: 'Videos' }).click()
-    await expect(page.locator('.platformSearch .ft-list-item .h3Title').first()).toBeVisible()
-    await expect(result).toHaveCount(0)
-    await setWindowSize(app, page, viewport)
-    await expect(page.getByRole('combobox', { name: 'Type' })).toContainText('Videos')
-
-    // YouTube's search links search YouTube, and the next search Twitch again
+    // YouTube's search links search YouTube, and so does the next search from their results
     await page.locator(sel.searchInput).fill('https://www.youtube.com/results?search_query=example')
     await page.locator(sel.searchInput).press('Enter')
     await expect(page).toHaveURL(/#\/search\/example/)
     await expect(page.getByRole('combobox', { name: 'Platform' })).toContainText('YouTube')
     await page.locator(sel.searchInput).fill('other')
     await page.locator(sel.searchInput).press('Enter')
-    await expect(page.getByRole('combobox', { name: 'Platform' })).toContainText('Twitch')
+    await expect(page).toHaveURL(/#\/search\/other\?.*platform=youtube/)
 
     // Channel addresses open the channel page instead of playing the live stream
     await page.locator(sel.searchInput).fill('https://www.twitch.tv/other')
@@ -1016,8 +1012,7 @@ test.describe('Channels on other platforms', () => {
     await page.locator(sel.searchInput).press('Enter')
     await page.getByRole('combobox', { name: 'Platform' }).click()
     await page.getByRole('option', { name: 'Twitch' }).click()
-    await page.getByRole('combobox', { name: 'Type' }).click()
-    await page.getByRole('option', { name: 'Channels' }).click()
+    await chooseSearchType(page, 'Channels')
     const title = page.locator('.platformSearch .ft-list-channel .title')
     await expect(title).toHaveText('Streamer')
     const menu = page.getByRole('menu', { name: 'Context menu', exact: true })
@@ -1059,8 +1054,7 @@ test.describe('Channels on other platforms', () => {
       iconHref: `/external-channel?platform=twitch&id=${CHANNEL.id}`
     })])
     await page.evaluate(() => window.$store.dispatch('updateChannelsHidden', '[]'))
-    await page.getByRole('combobox', { name: 'Type' }).click()
-    await page.getByRole('option', { name: 'Videos' }).click()
+    await chooseSearchType(page, 'Videos')
     const videos = page.locator('.platformSearch .ft-list-item')
     await expect(videos).toHaveCount(2)
     await videos.first().locator('.h3Title').click({ button: 'right' })
@@ -1570,8 +1564,7 @@ test.describe('Channels followed with the Twitch account', () => {
     await page.locator(sel.searchInput).press('Enter')
     await page.getByRole('combobox', { name: 'Platform' }).click()
     await page.getByRole('option', { name: 'Twitch' }).click()
-    await page.getByRole('combobox', { name: 'Type' }).click()
-    await page.getByRole('option', { name: 'Channels' }).click()
+    await chooseSearchType(page, 'Channels')
     const title = page.locator('.platformSearch .ft-list-channel .title')
     await expect(title).toHaveText('Streamer')
     const menu = page.getByRole('menu', { name: 'Context menu', exact: true })

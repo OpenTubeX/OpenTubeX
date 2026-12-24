@@ -105,6 +105,14 @@
             :artist="data.authorVerifiedArtist"
             :subscribed="channelSubscribed"
           /></span>
+          <FtIcon
+            v-if="showPlatformBadge"
+            class="platformIcon"
+            :icon="['fab', 'youtube']"
+            role="img"
+            aria-label="YouTube"
+            title="YouTube"
+          />
         </RouterLink>
         <bdi
           v-else
@@ -120,6 +128,14 @@
             :artist="data.authorVerifiedArtist"
             :subscribed="channelSubscribed"
           /></span>
+          <FtIcon
+            v-if="showPlatformBadge"
+            class="platformIcon"
+            :icon="['fab', 'youtube']"
+            role="img"
+            aria-label="YouTube"
+            title="YouTube"
+          />
         </bdi>
       </div>
       <div class="buttonStack playlistButtonStack">
@@ -167,7 +183,7 @@ import { useI18n } from 'vue-i18n'
 import FtChannelAvatar from '../FtChannelAvatar/FtChannelAvatar.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
-import { subscribedBadgesKey } from '../../helpers/subscribedBadges'
+import { platformBadgesKey, subscribedBadgesKey } from '../../helpers/subscribedBadges'
 
 import store from '../../store/index'
 import { useListType } from '../../composables/useListType'
@@ -479,6 +495,7 @@ const playlistMetadata = computed(() => {
 })
 
 const showSubscribedBadge = inject(subscribedBadgesKey, false)
+const showPlatformBadge = inject(platformBadgesKey, false)
 const channelSubscribed = computed(() => showSubscribedBadge && !!playlistMetadata.value.channelId &&
   store.getters.getActiveSubscribedChannelIdSet.has(playlistMetadata.value.channelId))
 

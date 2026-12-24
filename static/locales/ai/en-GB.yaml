@@ -2957,7 +2957,13 @@ Tooltips:
     Stream Extraction Method: |
       Choose how OpenTubeX obtains video streams. yt-dlp must be available when selected.
       Videos may take longer to start when using yt-dlp.
-    Avoid translation: "Disable YouTube's autotranslation of video titles, descriptions and chapters.\nEntire app also shows channel names and descriptions in their original language.\nToo many requests, such as fetching video titles across lists, may temporarily\nimpact app reliability.\n"
+    Avoid translation: "Disable YouTube's autotranslation of video titles, descriptions and chapters.
+
+      Entire app also shows channel names and descriptions in their original language.
+
+      Too many requests, such as fetching video titles across lists, may temporarily
+
+      impact app reliability.\n"
     Thumbnail Previews: Hover over a thumbnail with a mouse to preview the video. Previews play muted and stay out of your watch history.
     Startup Behavior: |
       Choose what OpenTubeX does when it starts.
@@ -3387,6 +3393,8 @@ Search Bar:
   Videos Added to Queue: '{count} video added to queue | {count} videos added to queue'
   Videos Failed to Load: '{count} video could not be loaded and was left out | {count} videos could not be loaded and were left out'
   Opened Videos in Background Tabs: 'Opened {count} video in a background tab | Opened {count} videos in background tabs'
+  Search Platform: Search {platform} / Go to URL
+  Search All Platforms: Search all platforms / Go to URL
 Theme Discovery:
   Discover Themes: "Discover themes"
   Refresh: "Refresh"
@@ -3481,6 +3489,10 @@ Search Filters:
   Including results for: "Including results for {query}"
   Search only for: "Search only for {query}"
   Did you mean: "Did you mean {query}?"
+  Included Platforms: Included platforms
+  Still Searching: Still searching {platforms}
+  Prioritize:
+    Newest: Newest
 
 Storage Startup Error:
   Title: "Could not load app data"

@@ -3600,6 +3600,8 @@ Search Bar:
   Videos Added to Queue: 'Engadiuse {count} vídeo á cola | Engadíronse {count} vídeos á cola'
   Videos Failed to Load: 'Non se puido cargar {count} vídeo e omitiuse | Non se puideron cargar {count} vídeos e omitíronse'
   Opened Videos in Background Tabs: 'Abriuse {count} vídeo nunha lapela en segundo plano | Abríronse {count} vídeos en lapelas en segundo plano'
+  Search Platform: Buscar en {platform} / Ir a URL
+  Search All Platforms: Buscar en todas as plataformas / Ir a URL
 Theme Discovery:
   Discover Themes: "Descubrir temas"
   Refresh: "Actualizar"
@@ -3694,6 +3696,10 @@ Search Filters:
   Including results for: "Inclúe resultados de {query}"
   Search only for: "Buscar só {query}"
   Did you mean: "Quixeches dicir {query}?"
+  Included Platforms: Plataformas incluídas
+  Still Searching: "Aínda se está a buscar: {platforms}"
+  Prioritize:
+    Newest: Máis recentes
 
 Storage Startup Error:
   Title: "Non se puideron cargar os datos da aplicación"

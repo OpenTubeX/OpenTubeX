@@ -3599,6 +3599,8 @@ Search Bar:
   Videos Added to Queue: 'סרטון {count} נוסף לתור | {count} סרטונים נוספו לתור | {count} סרטונים נוספו לתור'
   Videos Failed to Load: 'לא ניתן היה לטעון סרטון {count} והוא הושמט | לא ניתן היה לטעון {count} סרטונים והם הושמטו | לא ניתן היה לטעון {count} סרטונים והם הושמטו'
   Opened Videos in Background Tabs: 'סרטון {count} נפתח בכרטיסיית רקע | {count} סרטונים נפתחו בכרטיסיות רקע | {count} סרטונים נפתחו בכרטיסיות רקע'
+  Search Platform: חיפוש ב-{platform} / מעבר לכתובת
+  Search All Platforms: חיפוש בכל הפלטפורמות / מעבר לכתובת
 Theme Discovery:
   Discover Themes: "גילוי ערכות נושא"
   Refresh: "רענון"
@@ -3693,6 +3695,10 @@ Search Filters:
   Including results for: "כולל תוצאות עבור {query}"
   Search only for: "לחפש רק את {query}"
   Did you mean: "האם התכוונת ל-{query}?"
+  Included Platforms: פלטפורמות כלולות
+  Still Searching: "החיפוש עדיין נמשך: {platforms}"
+  Prioritize:
+    Newest: החדשים ביותר
 
 Storage Startup Error:
   Title: "לא ניתן לטעון את נתוני האפליקציה"

@@ -3620,6 +3620,10 @@ Search Filters:
   Including results for: "{query} için sonuçlar dahil"
   Search only for: "Yalnızca {query} için ara"
   Did you mean: "Bunu mu demek istediniz: {query}"
+  Included Platforms: Dahil edilen platformlar
+  Still Searching: "Hâlâ aranıyor: {platforms}"
+  Prioritize:
+    Newest: En yeni
 
 Storage Startup Error:
   Title: "Uygulama verileri yüklenemedi"
@@ -3640,6 +3644,8 @@ Search Bar:
   Videos Added to Queue: '{count} video sıraya eklendi | {count} video sıraya eklendi'
   Videos Failed to Load: '{count} video yüklenemedi ve dışarıda bırakıldı | {count} video yüklenemedi ve dışarıda bırakıldı'
   Opened Videos in Background Tabs: '{count} video arka plan sekmesinde açıldı | {count} video arka plan sekmelerinde açıldı'
+  Search Platform: "{platform} üzerinde ara / URL'ye git"
+  Search All Platforms: Tüm platformlarda ara / URL'ye git
 
 Native Permissions:
   Local Network Denied: "Yakındaki cihazlar izni reddedildi."

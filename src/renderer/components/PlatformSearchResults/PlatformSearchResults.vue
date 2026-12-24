@@ -25,7 +25,7 @@
       <!-- After a failed page, the button tries again -->
       <FtAutoLoadNextPageWrapper
         v-if="continuation !== null"
-        :key="`${platform.id}:${type}:${query}:${autoLoadRevision}`"
+        :key="`${searchKey}:${autoLoadRevision}`"
         :loading="loading"
         :paused="error !== null"
         @load-next-page="loadMore"
@@ -81,6 +81,14 @@ const props = defineProps({
   type: {
     type: String,
     required: true
+  },
+  /**
+   * The filters that the platform takes for the type
+   * @type {import('vue').PropType<Pick<import('../../../searchSettings').SearchSettings, 'prioritize' | 'time' | 'duration'>>}
+   */
+  filters: {
+    type: Object,
+    default: () => ({ prioritize: 'relevance', time: '', duration: '' })
   }
 })
 
@@ -94,8 +102,14 @@ const loading = ref(false)
 const error = shallowRef(/** @type {{ cause: unknown, more: boolean } | null} */ (null))
 let generation = 0
 
-/** The options the user chose for the platform's searches, such as the server that searches PeerTube */
-const searchOptions = computed(() => props.platform.searchOptions?.(store.getters))
+/** The filters, and the options the user chose for the platform's searches, such as the server that searches PeerTube */
+const searchOptions = computed(() => ({
+  ...props.platform.searchOptions?.(store.getters),
+  sort: props.filters.prioritize,
+  time: props.filters.time,
+  duration: props.filters.duration
+}))
+const searchKey = computed(() => JSON.stringify([props.platform.id, props.query, props.type, searchOptions.value]))
 
 /**
  * @param {boolean} more whether to load the next page
@@ -128,38 +142,7 @@ function loadMore() {
   if (!loading.value && continuation.value !== null) search(true)
 }
 
-watch([() => props.platform, () => props.query, () => props.type, searchOptions], () => search(false), { immediate: true })
+watch(searchKey, () => search(false), { immediate: true })
 </script>
 
-<style scoped>
-.searchStatus {
-  margin-block: 32px 16px;
-  text-align: center;
-  color: var(--tertiary-text-color);
-}
-
-/* The radius is half the height rather than full, so the press morph is
-   smooth. */
-.getNextPage {
-  background-color: var(--search-bar-color);
-  backdrop-filter: var(--search-bar-blur, none);
-  border-radius: calc(22.5px * var(--ui-roundness));
-  inline-size: 100%;
-  block-size: 45px;
-  line-height: 45px;
-  text-align: center;
-  cursor: pointer;
-  margin-block-start: 16px;
-  transition: background-color var(--motion-fast-effects), color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
-}
-
-.getNextPage:hover,
-.getNextPage:focus {
-  background-color: var(--side-nav-hover-color);
-  color: var(--side-nav-hover-text-color);
-}
-
-.getNextPage:active {
-  border-radius: var(--shape-corner-medium);
-}
-</style>
+<style scoped src="./PlatformSearchResults.css" />

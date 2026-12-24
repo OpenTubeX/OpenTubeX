@@ -107,6 +107,12 @@ $grid-mode-grab-bar-padding: 1em;
   overflow-wrap: anywhere;
 }
 
+.platformIcon {
+  color: var(--tertiary-text-color);
+  flex: none;
+  font-size: 0.85em;
+}
+
 .grabBar {
   color: var(--tertiary-text-color);
   cursor: grab;

@@ -3620,6 +3620,10 @@ Search Filters:
   Including results for: "A következő találatait is tartalmazza: {query}"
   Search only for: "Csak erre keressen: {query}"
   Did you mean: "Erre gondolt: {query}?"
+  Included Platforms: Belefoglalt platformok
+  Still Searching: "A keresés még tart: {platforms}"
+  Prioritize:
+    Newest: Legújabb
 
 Storage Startup Error:
   Title: "Nem sikerült betölteni az alkalmazás adatait"
@@ -3640,6 +3644,8 @@ Search Bar:
   Videos Added to Queue: '{count} videó hozzáadva a lejátszási sorhoz | {count} videó hozzáadva a lejátszási sorhoz'
   Videos Failed to Load: '{count} videót nem sikerült betölteni, ezért kimaradt | {count} videót nem sikerült betölteni, ezért kimaradtak'
   Opened Videos in Background Tabs: '{count} videó megnyitva háttérlapon | {count} videó megnyitva háttérlapokon'
+  Search Platform: "Keresés itt: {platform} / Ugrás webcímre"
+  Search All Platforms: Keresés minden platformon / Ugrás webcímre
 
 Native Permissions:
   Local Network Denied: "A közeli eszközök engedélye megtagadva."

@@ -3539,6 +3539,8 @@ Search Bar:
   Videos Added to Queue: '{count} videoclip a fost adăugat în coadă | {count} videoclipuri au fost adăugate în coadă | {count} de videoclipuri au fost adăugate în coadă'
   Videos Failed to Load: '{count} videoclip nu a putut fi încărcat și a fost omis | {count} videoclipuri nu au putut fi încărcate și au fost omise | {count} de videoclipuri nu au putut fi încărcate și au fost omise'
   Opened Videos in Background Tabs: '{count} videoclip a fost deschis într-o filă în fundal | {count} videoclipuri au fost deschise în file în fundal | {count} de videoclipuri au fost deschise în file în fundal'
+  Search Platform: Caută pe {platform} / Mergi la URL
+  Search All Platforms: Caută pe toate platformele / Mergi la URL
 Theme Discovery:
   Discover Themes: "Descoperă teme"
   Refresh: "Reîncarcă"
@@ -3633,6 +3635,10 @@ Search Filters:
   Including results for: "Include rezultate pentru {query}"
   Search only for: "Caută doar {query}"
   Did you mean: "Ai vrut să scrii {query}?"
+  Included Platforms: Platforme incluse
+  Still Searching: "Încă se caută: {platforms}"
+  Prioritize:
+    Newest: Cele mai noi
 
 Storage Startup Error:
   Title: "Datele aplicației nu au putut fi încărcate"

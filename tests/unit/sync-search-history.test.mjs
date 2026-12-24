@@ -287,3 +287,35 @@ test('the retention period removes expired searches that another device still ha
   assert.deepEqual(await laptop.queries(), ['recent'])
   assert.deepEqual(server.searchHistory.entries.map(entry => entry.query), ['recent'])
 })
+
+test('searches on other platforms sync between devices, and an older version neither shares them as YouTube searches nor loses them', async t => {
+  const server = { searchHistory: { entries: [], removals: [], clearedAt: 0 }, uploads: 0 }
+  const phone = createDevice(t, server)
+  const laptop = createDevice(t, server)
+  const twitch = { platform: 'twitch', type: 'channels' }
+  await phone.handlers.upsert({ query: 'chess', lastUpdatedAt: 10 })
+  await phone.handlers.upsert({ query: 'chess', lastUpdatedAt: 20, searchSettings: twitch })
+  await phone.sync()
+
+  // Older versions read only these, and write the collection without the fields they don't know
+  const withoutPlatforms = () => server.searchHistory.entries.map(entry => [entry.query, entry.searchSettings.type, entry.searchSettings.platform])
+  assert.deepEqual(withoutPlatforms(), [['chess', 'all', undefined]])
+  const { entries, removals, clearedAt } = server.searchHistory
+  server.searchHistory = { entries, removals, clearedAt }
+
+  await phone.sync()
+  await laptop.sync()
+  const platforms = async device => (await device.handlers.find()).map(entry => entry.searchSettings.platform ?? 'youtube')
+  assert.deepEqual(await platforms(laptop), ['twitch', 'youtube'])
+
+  // Nothing changed, so nothing uploads
+  const { uploads } = server
+  await phone.sync()
+  assert.equal(server.uploads, uploads)
+
+  // Removing one leaves the other
+  await laptop.marks.remove(null, key('chess', twitch), 30)
+  await laptop.sync()
+  await phone.sync()
+  assert.deepEqual(await platforms(phone), ['youtube'])
+})
