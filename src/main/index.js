@@ -52,7 +52,7 @@ import { createPlatformLiveNotifier, normalizeLiveConfiguration } from './platfo
 import { getTwitchLiveAutoplayRoute } from '../twitchFollows'
 import { parseTwitchChannelLogin } from '../twitchUrls'
 import { isLiveAutoplayTab } from './tabs/tabRoutes'
-import { discardUnfinishedYtDlpDownloads, getRunningYtDlpDownloadCount, getYtDlpDownloadPaths, isYtDlpStoryboardUrl, getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders, refreshYtDlpDownloadQueue, restoreYtDlpDownloadQueue, shutdownYtDlpDownloads } from './ytDlp'
+import { discardUnfinishedYtDlpDownloads, getRunningYtDlpDownloadCount, getYtDlpDownloadPaths, isYtDlpStoryboardUrl, getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders, refreshYtDlpDownloadQueue, restoreYtDlpDownloadQueue, resumeYtDlpDownloads, shutdownYtDlpDownloads } from './ytDlp'
 import { applyYtDlpPlaybackCacheSettings } from './ytDlpPlaybackCache'
 import { generatePoToken, mintPoTokenFromAttestation } from './poTokenGenerator'
 import { disableSpellChecker } from './spellChecker'
@@ -77,7 +77,7 @@ import { setupVideoMetadataCacheIpc } from './videoMetadataCache'
 import { setupRemovedVideosIpc } from './removedVideos'
 import { setupDockMedia } from './dockMedia'
 import { setupStorageIpc } from './storage'
-import { finishFactoryReset, scheduleFactoryReset } from './factoryReset'
+import { cancelFactoryReset, finishFactoryReset, scheduleFactoryReset } from './factoryReset'
 import {
   createKdeWaylandWindowStateBackend,
   isWaylandPlatform as detectWaylandPlatform,
@@ -2144,14 +2144,20 @@ function runApp() {
   /** Restarts the app, which deletes its data before it opens it again. */
   async function factoryReset() {
     // First, as a live recording that ends now becomes one of the user's files.
-    await discardUnfinishedYtDlpDownloads()
-    await scheduleFactoryReset(userDataPath, [
-      ...Object.values(await readSettings(['ytDlpDownloadFolderPath', 'thumbnailFolderPath', 'screenshotFolderPath', 'scheduledBackupFolderPath'])),
-      ...await getYtDlpDownloadPaths()
-    ])
-    // Shortcuts outside the profile folder would keep pointing to an icon in it.
-    await appIcon.set(null).catch(error => console.error('Could not restore the app icon', error))
-    relaunch()
+    const undeletedPaths = await discardUnfinishedYtDlpDownloads()
+    try {
+      await scheduleFactoryReset(userDataPath, [
+        ...Object.values(await readSettings(['ytDlpDownloadFolderPath', 'thumbnailFolderPath', 'screenshotFolderPath', 'scheduledBackupFolderPath'])),
+        ...await getYtDlpDownloadPaths()
+      ], undeletedPaths)
+      // Shortcuts outside the profile folder would keep pointing to an icon in it.
+      await appIcon.set(null).catch(error => console.error('Could not restore the app icon', error))
+      relaunch()
+    } catch (error) {
+      await cancelFactoryReset(userDataPath)
+      resumeYtDlpDownloads()
+      throw error
+    }
     return true
   }
 

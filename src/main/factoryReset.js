@@ -1,22 +1,22 @@
 // @ts-check
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { realpath } from 'node:fs/promises'
+import { closeSync, existsSync, ftruncateSync, openSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { realpath, rm } from 'node:fs/promises'
 import { isAbsolute, join, relative, sep } from 'node:path'
 
 import { desktopDatastorePaths } from '../datastores/sqliteNode.js'
 import { writeFileAtomic } from './writeFileAtomic.js'
 
-// Requests the reset at the next start, and lists the entries it keeps
+// Requests the reset at the next start
 const MARKER = 'factory-reset-pending.json'
 
 // Chromium keeps other instances out of the profile folder with these while the app runs.
 const INSTANCE_LOCK_ENTRIES = ['SingletonCookie', 'SingletonLock', 'SingletonSocket', 'lockfile']
 
-// Screenshots, thumbnails and backups that the user saved in the profile folder
-// itself. The app's own files there have other types, apart from the icons of
-// appIcon.js and tray.js.
-const SAVED_FILE = /\.(?:avif|gif|jpe?g|jxl|png|webp|zip)$/i
-const APP_ICON_FILE = /^(?:app-icon(?:-[\da-f]{16})?|tray-icon|tray-iconTemplate)\.png$/
+// Downloads, screenshots, thumbnails and backups, which the user can save in the
+// profile folder, or could before choosing another folder
+const SAVED_FILE = /\.(?:aac|avif|flac|gif|jpe?g|jxl|m4a|m4v|mka|mkv|mov|mp3|mp4|ogg|opus|png|srt|vtt|wav|weba|webm|webp|zip)$/i
+// The app's own entries with such files, see tabs/TabPreviewStorage.js, ytDlpBinaries.js, appIcon.js and tray.js
+const APP_ENTRY = /^(?:tab-previews|yt-dlp|(?:app-icon(?:-[\da-f]{16})?|tray-icon|tray-iconTemplate)\.png)$/
 
 /**
  * The profile folder's entries that hold the given files or folders.
@@ -38,15 +38,32 @@ async function entriesHolding(userDataPath, savedPaths) {
 }
 
 /**
- * Makes the next start delete everything in the profile folder, which the
+ * Makes the next start delete the app's data in the profile folder, which the
  * running app still has open.
  * @param {string} userDataPath
  * @param {unknown[]} savedPaths files and folders of the user, such as
  *   downloads, which stay when they are in the profile folder
+ * @param {string[]} [undeletedPaths] what this run could not delete, for the report after the reset
  */
-export async function scheduleFactoryReset(userDataPath, savedPaths) {
+export async function scheduleFactoryReset(userDataPath, savedPaths, undeletedPaths = []) {
   const keptEntries = await entriesHolding(userDataPath, savedPaths)
-  await writeFileAtomic(join(userDataPath, MARKER), JSON.stringify(keptEntries))
+  await writeFileAtomic(join(userDataPath, MARKER), JSON.stringify({ keptEntries, undeletedPaths }))
+}
+
+/** @param {string} userDataPath */
+export function cancelFactoryReset(userDataPath) {
+  return rm(join(userDataPath, MARKER), { force: true })
+}
+
+/**
+ * @param {string} userDataPath
+ * @param {import('node:fs').Dirent} entry
+ */
+function holdsSavedFile(userDataPath, entry) {
+  if (APP_ENTRY.test(entry.name)) return false
+  if (!entry.isDirectory()) return entry.isFile() && SAVED_FILE.test(entry.name)
+  return readdirSync(join(userDataPath, entry.name), { recursive: true, withFileTypes: true })
+    .some(file => file.isFile() && SAVED_FILE.test(file.name))
 }
 
 /**
@@ -73,42 +90,46 @@ export function finishFactoryReset(userDataPath) {
     }
   }
 
-  let keptEntries
+  /** @type {number | undefined} */
+  let request
   try {
-    const request = readFileSync(marker, 'utf8')
-    if (request === '') {
-      // Finished by an earlier start that could not delete the marker
-      remove(marker)
-      return []
+    // Opened for writing before anything is deleted, so that marking the reset
+    // as finished can't fail afterwards.
+    request = openSync(marker, 'r+')
+    const contents = readFileSync(request, 'utf8')
+    // An earlier start finished, but could not delete the marker.
+    if (contents !== '') {
+      const { keptEntries, undeletedPaths: earlierPaths } = JSON.parse(contents)
+      undeletedPaths.push(...earlierPaths)
+      const kept = new Set([...keptEntries, ...INSTANCE_LOCK_ENTRIES, MARKER])
+      for (const entry of readdirSync(userDataPath, { withFileTypes: true })) {
+        if (kept.has(entry.name)) continue
+        if (entry.isSymbolicLink() && entry.name.endsWith('.db')) {
+          // The library lives beside the target of a link to another drive. The
+          // link stays, as the new library belongs there too.
+          const { legacy, filename } = desktopDatastorePaths(userDataPath, entry.name.slice(0, -'.db'.length))
+          for (const path of [filename, `${filename}-wal`, `${filename}-shm`, legacy, `${legacy}~`, `${legacy}.retired`]) remove(path)
+          continue
+        }
+        try {
+          if (holdsSavedFile(userDataPath, entry)) continue
+        } catch (error) {
+          // It may hold the user's files.
+          console.error(`Could not read ${entry.name} for the factory reset`, error)
+          undeletedPaths.push(join(userDataPath, entry.name))
+          continue
+        }
+        remove(join(userDataPath, entry.name))
+      }
+      // Last, so that a start interrupted meanwhile finishes the reset.
+      ftruncateSync(request, 0)
     }
-    keptEntries = JSON.parse(request)
-    if (!Array.isArray(keptEntries)) throw new TypeError('Expected a list of entries')
   } catch (error) {
     // Without the list, the reset could delete the user's files.
     console.error('Could not read the factory reset request', error)
-    remove(marker)
-    return [userDataPath]
-  }
-
-  const kept = new Set([...keptEntries, ...INSTANCE_LOCK_ENTRIES, MARKER])
-  for (const entry of readdirSync(userDataPath, { withFileTypes: true })) {
-    if (kept.has(entry.name) || (entry.isFile() && SAVED_FILE.test(entry.name) && !APP_ICON_FILE.test(entry.name))) continue
-    if (entry.isSymbolicLink() && entry.name.endsWith('.db')) {
-      // The library lives beside the target of a link to another drive. The
-      // link stays, as the new library belongs there too.
-      const { legacy, filename } = desktopDatastorePaths(userDataPath, entry.name.slice(0, -'.db'.length))
-      for (const path of [filename, `${filename}-wal`, `${filename}-shm`, legacy, `${legacy}~`, `${legacy}.retired`]) remove(path)
-      continue
-    }
-    remove(join(userDataPath, entry.name))
-  }
-  // Last, so that a start interrupted meanwhile finishes the reset. Emptied
-  // first: if the marker can't be deleted, a later start would otherwise delete
-  // what the user saved since.
-  try {
-    writeFileSync(marker, '')
-  } catch (error) {
-    console.error('Could not finish the factory reset request', error)
+    undeletedPaths.push(userDataPath)
+  } finally {
+    if (request !== undefined) closeSync(request)
   }
   remove(marker)
   return undeletedPaths

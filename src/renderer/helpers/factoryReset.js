@@ -1,5 +1,6 @@
 import { factoryResetNativeApp } from './androidStorage'
 
+// Any tab finishes the reset, also after the one that started it closed.
 const PENDING_KEY = 'opentubex-factory-reset'
 
 // Where the web build keeps its data. Other apps on the same origin keep theirs.
@@ -19,16 +20,16 @@ export async function factoryReset() {
     await factoryResetNativeApp()
   } else {
     // This page still has its databases open and could save again, so the next one deletes them.
-    sessionStorage.setItem(PENDING_KEY, '')
+    localStorage.setItem(PENDING_KEY, '')
     history.replaceState(null, '', location.pathname)
     location.reload()
   }
 }
 
-/** Whether the previous web page asked for a reset, which has to finish before the app starts. */
+/** Whether an earlier web page asked for a reset, which has to finish before the app starts. */
 export function isBrowserFactoryResetPending() {
   try {
-    return sessionStorage.getItem(PENDING_KEY) !== null
+    return localStorage.getItem(PENDING_KEY) !== null
   } catch {
     return false
   }
@@ -44,18 +45,20 @@ function deleteDatabase(name) {
 }
 
 async function eraseBrowserData() {
+  // Another tab can finish the reset while this one waits for the library.
+  if (!isBrowserFactoryResetPending()) return
   const root = await navigator.storage.getDirectory()
   await Promise.all(DIRECTORIES.map(name => root.removeEntry(name, { recursive: true }).catch(error => {
     if (error.name !== 'NotFoundError') throw error
   })))
   await Promise.all(DATABASES.map(deleteDatabase))
-  // Too many keys to list, and some depend on the library
+  // Last, as it ends the reset. The keys are too many to list, and some depend on the library.
   localStorage.clear()
 }
 
 /**
  * Deletes the web app's data and starts it again. After a failure, the request
- * stays in this tab, so that reloading the page tries again.
+ * stays, so that reloading the page tries again.
  */
 export async function finishBrowserFactoryReset() {
   // The previous page's library worker holds this lock until it ends, see src/datastores/sqliteWorker.js

@@ -26,6 +26,7 @@ await mkdir(keptFolder)
 await writeFile(join(keptFolder, '.opentubex-owner'), String(await exitedPid()))
 // Too little space for the whole video, but enough for the rest of it
 const partial = 'p'.repeat(600)
+let freeSpace = 500
 await writeFile(partialFile, partial)
 // Paused downloads that are cancelled, one with a corrupted record that names a folder elsewhere
 const cancelledFolder = join(userData, '.opentubex-download-cancelled')
@@ -90,7 +91,7 @@ const [downloads] = await importWithStubs([sourceUrl('src/main/ytDlpDownloads.js
     powerMonitor: { isOnBatteryPower: () => false, on: () => {} },
     shell: {},
   },
-  'node:fs/promises': { ...fsPromises, statfs: async () => ({ bavail: 500, bsize: 1 }) },
+  'node:fs/promises': { ...fsPromises, statfs: async () => ({ bavail: freeSpace, bsize: 1 }) },
   'node:child_process': {
     ...childProcess,
     spawn: (_executable, args) => {
@@ -157,4 +158,22 @@ test('cancelling a paused download deletes only its own partial files', async ()
   assert.equal(existsSync(earlierFolder), false)
   assert.equal(existsSync(elsewhereFolder), true)
   assert.equal(existsSync(linkedFolder), true)
+})
+
+test('downloads continue without their partial files when a factory reset cannot start', { timeout: 10_000 }, async () => {
+  const spawnedBefore = spawned.length
+  // They start over
+  freeSpace = 5000
+  assert.deepEqual(await downloads.discardUnfinishedYtDlpDownloads(), [])
+  assert.equal(existsSync(keptFolder), false)
+  assert.equal(existsSync(elsewhereFolder), true)
+
+  downloads.resumeYtDlpDownloads()
+  for (const deadline = Date.now() + 5000; spawned.length === spawnedBefore && Date.now() < deadline;) {
+    await new Promise(resolve => setTimeout(resolve, 10))
+  }
+  assert.equal(spawned.length, spawnedBefore + 1)
+  const shutdown = downloads.shutdownYtDlpDownloads()
+  spawned.at(-1).child.emit('close', null)
+  await shutdown
 })

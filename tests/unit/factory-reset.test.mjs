@@ -5,7 +5,7 @@ import path from 'node:path'
 import test from 'node:test'
 
 import { desktopDatastorePaths } from '../../src/datastores/sqliteNode.js'
-import { finishFactoryReset, scheduleFactoryReset } from '../../src/main/factoryReset.js'
+import { cancelFactoryReset, finishFactoryReset, scheduleFactoryReset } from '../../src/main/factoryReset.js'
 
 async function createFolders(t) {
   const root = await realpath(await mkdtemp(path.join(tmpdir(), 'opentubex-factory-reset-')))
@@ -42,28 +42,44 @@ test('a factory reset keeps the files that the user saved in the profile folder'
   const { root, profile, outside } = await createFolders(t)
   const linkedProfile = path.join(root, 'linked-profile')
   await symlink(profile, linkedProfile, 'junction')
-  await mkdir(path.join(profile, 'Videos', 'Channel'), { recursive: true })
-  const video = path.join(profile, 'Videos', 'Channel', 'video.mp4')
-  await writeFile(video, 'video')
-  await writeFile(path.join(profile, 'song.m4a'), 'song')
-  await writeFile(path.join(profile, 'history.sqlite'), 'history')
-  await writeFile(path.join(outside, 'other.mp4'), 'other')
-  // Folders for screenshots and backups can be the profile folder itself.
-  const saved = ['app-icon-example.png', 'opentubex-scheduled-backup.zip', 'screenshot.jxl', 'screenshot.png']
-  const icons = ['app-icon.png', 'app-icon-0123456789abcdef.png', 'tray-icon.png', 'tray-iconTemplate.png']
-  for (const name of [...saved, ...icons]) {
-    await writeFile(path.join(profile, name), name)
+  const files = {
+    kept: [
+      // Listed by the app, as the type of these files doesn't tell
+      'Audio/Channel/song.custom', 'notes.custom',
+      // In a folder that was chosen earlier, and in the profile folder itself
+      'Earlier/Channel/video.mp4', 'app-icon-example.png', 'opentubex-scheduled-backup.zip', 'screenshot.jxl', 'video.webm'
+    ],
+    deleted: [
+      'Cache/data_0', 'history.sqlite', 'unlisted.custom', 'tab-previews/1.jpg', 'yt-dlp/ffmpeg.zip',
+      'app-icon.png', 'app-icon-0123456789abcdef.png', 'tray-icon.png', 'tray-iconTemplate.png'
+    ]
   }
+  for (const file of Object.values(files).flat()) {
+    await mkdir(path.dirname(path.join(profile, file)), { recursive: true })
+    await writeFile(path.join(profile, file), file)
+  }
+  await writeFile(path.join(outside, 'other.mp4'), 'other')
 
   // Pickers can return the path behind a link to the profile folder.
   await scheduleFactoryReset(linkedProfile, [
-    video, path.join(linkedProfile, 'song.m4a'), path.join(outside, 'other.mp4'), profile, root, '', undefined, path.join(profile, 'gone.mp4')
+    path.join(profile, 'Audio'), path.join(linkedProfile, 'notes.custom'), path.join(outside, 'other.mp4'),
+    profile, root, '', undefined, path.join(profile, 'gone.mp4')
   ])
-  finishFactoryReset(linkedProfile)
+  assert.deepEqual(finishFactoryReset(linkedProfile), [])
 
-  assert.deepEqual((await readdir(profile)).sort(), ['Videos', ...saved, 'song.m4a'].sort())
-  assert.equal(await readFile(video, 'utf8'), 'video')
+  const left = (await readdir(profile, { recursive: true, withFileTypes: true })).filter(entry => entry.isFile())
+    .map(entry => path.relative(profile, path.join(entry.parentPath, entry.name)).replaceAll(path.sep, '/'))
+  assert.deepEqual(left.sort(), files.kept.sort())
   assert.deepEqual(await readdir(outside), ['other.mp4'])
+})
+
+test('a canceled factory reset deletes nothing', async t => {
+  const { profile } = await createFolders(t)
+  await writeFile(path.join(profile, 'settings.sqlite'), 'settings')
+  await scheduleFactoryReset(profile, [])
+  await cancelFactoryReset(profile)
+  assert.deepEqual(finishFactoryReset(profile), [])
+  assert.deepEqual(await readdir(profile), ['settings.sqlite'])
 })
 
 test('a factory reset empties a library that a link moved to another drive, and keeps using it', { skip: process.platform === 'win32' }, async t => {
@@ -91,10 +107,12 @@ test('a factory reset reports what it could not delete, and does not run again',
   await writeFile(path.join(profile, 'settings.sqlite'), 'settings')
   await chmod(locked, 0o500)
 
-  await scheduleFactoryReset(profile, [])
+  // The previous run can report folders outside the profile folder.
+  const partialFolder = path.join(profile, '..', 'partial')
+  await scheduleFactoryReset(profile, [], [partialFolder])
   const undeletedPaths = finishFactoryReset(profile)
   await chmod(locked, 0o700)
-  assert.deepEqual(undeletedPaths, [locked])
+  assert.deepEqual(undeletedPaths, [partialFolder, locked])
   assert.deepEqual(await readdir(profile), ['locked'])
 
   await writeFile(path.join(profile, 'settings.sqlite'), 'new settings')

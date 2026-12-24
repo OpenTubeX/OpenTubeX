@@ -190,11 +190,11 @@ enum FactoryReset {
     static func start() {
         // Until the next launch, so that it finishes an interrupted reset.
         UserDefaults.standard.set(true, forKey: pendingKey)
+        // Only now, as the share extension can queue new actions until the next launch.
+        empty(ShareActionStore.directory)
         // WebKit has its data open in processes of its own.
         WKWebsiteDataStore.default().removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast) {
             erase()
-            // Not at the next launch, as the share extension can queue new actions until then.
-            empty(ShareActionStore.directory)
             UserDefaults.standard.set(true, forKey: pendingKey)
             UserDefaults.standard.synchronize()
             WidgetCenter.shared.reloadAllTimelines()

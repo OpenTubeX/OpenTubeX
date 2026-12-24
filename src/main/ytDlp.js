@@ -47,6 +47,7 @@ export {
   handleYtDlpRemoveDownload,
   refreshYtDlpDownloadQueue,
   restoreYtDlpDownloadQueue,
+  resumeYtDlpDownloads,
   setEndedDownloadListener,
   setFinishedDownloadListener,
   shutdownYtDlpDownloads,

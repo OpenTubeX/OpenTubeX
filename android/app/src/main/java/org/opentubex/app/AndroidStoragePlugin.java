@@ -389,9 +389,10 @@ public class AndroidStoragePlugin extends Plugin {
     public void factoryReset(PluginCall call) {
         // A canceled download deletes the file it is still saving to the user's folder.
         beforeFactoryReset("cancel the downloads", () -> YtDlpDownloads.get(getContext()).cancelAllAndWait());
-        // Launchers keep the chosen icon and what the widgets last showed.
-        beforeFactoryReset("clear the widgets", () -> HomeWidgets.clear(getContext()));
+        // Launchers keep the chosen icon and what the widgets last showed. The
+        // widgets come last, so that the app hardly has time to update them again.
         beforeFactoryReset("reset the launcher icon", () -> AppIconPlugin.reset(getContext()));
+        beforeFactoryReset("clear the widgets", () -> HomeWidgets.clear(getContext()));
         if (!getContext().getSystemService(ActivityManager.class).clearApplicationUserData()) {
             call.reject("Unable to delete the app data");
         }
