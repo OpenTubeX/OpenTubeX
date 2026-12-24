@@ -28,9 +28,6 @@ final class IdleRefreshRate {
     }
 
     void setEnabled(boolean enabled) {
-        // Older versions may switch the display visibly. TVs do too, since the
-        // HDMI connection changes with it.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Television.isTelevision(window.getContext())) return;
         this.enabled = enabled;
         handler.removeCallbacks(lower);
         if (enabled) handler.postDelayed(lower, IDLE_DELAY_MS);
@@ -51,8 +48,12 @@ final class IdleRefreshRate {
         window.setAttributes(attributes);
     }
 
-    /** Before Android 14, the preference must be the exact rate of a supported mode. 0 if the display has no faster mode. */
+    /** Before Android 14, the preference must be the exact rate of a supported mode. 0 if the display must keep its rate. */
     private float findIdleRate() {
+        // Older versions may switch the display visibly. TVs do too, since the
+        // HDMI connection changes with it. Some TV boxes are only recognized
+        // once their remote is used, so check every time.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Television.isTelevision(window.getContext())) return 0;
         Display display = window.getDecorView().getDisplay();
         if (display == null) return 0;
         Display.Mode current = display.getMode();

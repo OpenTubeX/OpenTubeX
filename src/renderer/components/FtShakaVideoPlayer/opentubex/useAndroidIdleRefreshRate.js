@@ -12,8 +12,8 @@ const IDLE_REFRESH_RATE = 60
 export function fitsIdleRefreshRate(frameRate) {
   if (!frameRate) return false
   const refreshesPerFrame = IDLE_REFRESH_RATE / frameRate
-  // Tolerates 29.97 and 59.94 fps, and the rounded rates YouTube reports.
-  return refreshesPerFrame > 0.9 && Math.abs(refreshesPerFrame - Math.round(refreshesPerFrame)) < 0.1
+  // Tolerates 29.97 and 59.94 fps, but not a playback speed of 1.05x.
+  return Math.abs(refreshesPerFrame - Math.round(refreshesPerFrame)) < 0.02
 }
 
 /**
