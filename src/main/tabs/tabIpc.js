@@ -49,7 +49,7 @@ export async function setupTabsIPC(options = {}) {
     return [...Array.from(TabManager.getAll(), manager => manager.getSyncSession()), ...unopened]
   }, [])
 
-  handleTrusted(IpcChannels.TABS_APPLY_SYNC_SESSIONS, async (event, sessions) => {
+  handleTrusted(IpcChannels.TABS_APPLY_SYNC_SESSIONS, async (event, sessions, readTabIds) => {
     const manager = getManager(event)
     // Sync pauses without tabs
     if (!manager || !Array.isArray(sessions) || sessions.length === 0 || !TabManager.areTabsEnabled()) return false
@@ -69,6 +69,10 @@ export async function setupTabsIPC(options = {}) {
     if (validSessions.length === 0) return false
 
     const liveManagers = Array.from(TabManager.getAll())
+    // The user opened any other tab since the sync read them, so no device closed it
+    const knownTabIds = new Set(Array.isArray(readTabIds)
+      ? readTabIds
+      : liveManagers.flatMap(liveManager => Array.from(liveManager.tabs.keys())))
     const remaining = new Map(validSessions.map(session => [session.sessionId, session]))
     const assignments = new Map()
 
@@ -84,7 +88,7 @@ export async function setupTabsIPC(options = {}) {
     for (const liveManager of liveManagers) {
       if (assignments.has(liveManager)) continue
       const moved = Array.from(remaining.values()).find(session => session.tabs.some(tab => liveManager.tabs.has(tab.id)))
-      if (moved && liveManager.getSyncSession().tabs.every(tab => syncedTabIds.has(tab.id))) {
+      if (moved && liveManager.getSyncSession().tabs.every(tab => syncedTabIds.has(tab.id) || !knownTabIds.has(tab.id))) {
         assignments.set(liveManager, moved)
         remaining.delete(moved.sessionId)
       }
@@ -103,7 +107,7 @@ export async function setupTabsIPC(options = {}) {
     return TabManager.runSyncApply(async () => {
       try {
         for (const [liveManager, session] of assignments) {
-          await liveManager.replaceFromSyncData(session)
+          await liveManager.replaceFromSyncData(session, knownTabIds)
         }
       } finally {
         // A failed replacement would otherwise keep holding the later windows' saves
@@ -113,19 +117,25 @@ export async function setupTabsIPC(options = {}) {
         [session.sessionId, liveManager._getCurrentBounds()]
       )))
       // Windows that got no synced session stay open, and keep the tabs that aren't in one
-      for (const liveManager of Array.from(TabManager.getAll())) {
-        if (!assignments.has(liveManager)) liveManager.removeTabsMovedBySync(syncedTabIds)
-      }
-      const otherWindows = Array.from(TabManager.getAll())
-        .filter(liveManager => !assignments.has(liveManager) && !liveManager.browserWindow.isDestroyed())
-        .map(liveManager => ({ sessionId: liveManager.sessionId, ...liveManager.getSessionData() }))
-        .filter(session => session.tabs.length > 0)
-      return replaceAllTabSessions([...validSessions.map(session => ({
+      const otherManagers = Array.from(TabManager.getAll()).filter(liveManager => !assignments.has(liveManager))
+      const otherWindows = otherManagers.map(liveManager => {
+        const session = liveManager.getSessionData()
+        return { sessionId: liveManager.sessionId, ...session, tabs: session.tabs.filter(tab => !syncedTabIds.has(tab.id)) }
+      }).filter(session => session.tabs.length > 0)
+      const saved = await replaceAllTabSessions([...validSessions.map(session => ({
         ...session,
         ...(localBounds.get(session.sessionId) && {
           bounds: localBounds.get(session.sessionId)
         })
       })), ...otherWindows])
+      // Without the saved sessions, only the tabs that an open window shows have moved
+      const movedTabIds = saved
+        ? syncedTabIds
+        : new Set(Array.from(assignments.values()).flatMap(session => session.tabs.map(tab => tab.id)))
+      for (const liveManager of otherManagers) liveManager.removeTabsMovedBySync(movedTabIds)
+      // Tabs opened meanwhile aren't in the synced sessions
+      for (const liveManager of assignments.keys()) liveManager._scheduleSessionSave()
+      return saved
     })
   }, false)
 

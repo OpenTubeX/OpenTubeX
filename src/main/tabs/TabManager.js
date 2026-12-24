@@ -3026,9 +3026,10 @@ export class TabManager {
    * Existing tab objects stay alive so their mounted renderer state is not
    * discarded when another device only adds, removes, or selects a tab.
    * @param {object} sessionData
+   * @param {Set<string>} [knownTabIds] the tabs that the session may close, or all
    * @returns {Promise<boolean>}
    */
-  async replaceFromSyncData(sessionData) {
+  async replaceFromSyncData(sessionData, knownTabIds) {
     if (!sessionData || !Array.isArray(sessionData.tabs) || sessionData.tabs.length === 0) {
       return false
     }
@@ -3118,15 +3119,19 @@ export class TabManager {
       this.tabs = syncedTabs
       restoreTabPlacementOpeners(this.tabs, sessionData.tabs)
 
-      // Incognito tabs and those that play live streams on their own are never
-      // synced, so the remote session cannot close them. Ones already closing still close.
-      const localTabs = [...removedTabs]
-        .filter(tab => (tab.isIncognito || isLiveAutoplayTab(tab)) && !this._deferredCloseTabIds.has(tab.id))
+      // Incognito tabs, those that play live streams on their own, and those opened
+      // while the sync ran aren't synced, so the remote session cannot close them.
+      // Ones already closing still close.
+      const isOpenedSince = tab => knownTabIds !== undefined && !knownTabIds.has(tab.id) && !syncedTabs.has(tab.id)
+      const localTabs = [...removedTabs].filter(tab => (
+        (tab.isIncognito || isLiveAutoplayTab(tab) || isOpenedSince(tab)) && !this._deferredCloseTabIds.has(tab.id)
+      ))
       if (localTabs.length > 0) {
         const keptTabIds = new Set([...syncedTabs.keys(), ...localTabs.map(tab => tab.id)])
         for (const tab of localTabs) {
           removedTabs.delete(tab)
           if (!keptTabIds.has(tab.placementOpenerTabId)) tab.placementOpenerTabId = null
+          if (!this.tabGroups.has(tab.groupId)) tab.groupId = null
         }
         // Stable sort, so pinned tabs stay first without reordering the rest
         const orderedTabs = [...syncedTabs.values(), ...localTabs]
@@ -3171,8 +3176,9 @@ export class TabManager {
         ? sessionData.updatedAt
         : Date.now()
 
-      // Another device's selection does not pull the user out of an incognito tab
-      const nextActiveTabId = this.tabs.get(this.activeTabId)?.isIncognito
+      // Another device's selection does not pull the user out of an incognito tab or a new one
+      const activeTab = this.tabs.get(this.activeTabId)
+      const nextActiveTabId = activeTab && (activeTab.isIncognito || isOpenedSince(activeTab))
         ? this.activeTabId
         : this.tabs.has(sessionData.activeTabId)
           ? sessionData.activeTabId
@@ -3193,13 +3199,13 @@ export class TabManager {
 
   /**
    * Removes the tabs that are now in the synced session of another window, and
-   * closes this window when it has no others. Its saved session stays until
-   * the synced ones replace it.
+   * closes this window when it has no others.
    * @param {Set<string>} tabIds
    */
   removeTabsMovedBySync(tabIds) {
     const moved = Array.from(this.tabs.values())
-      .filter(tab => tabIds.has(tab.id) && tab.isTransferStaged !== true)
+      // A move that is still running settles its tab in both windows by itself
+      .filter(tab => tabIds.has(tab.id) && !transferringTabIds.has(tab.id))
       // The active tab last, so only a tab that stays takes its place
       .sort((a, b) => Number(a.id === this.activeTabId) - Number(b.id === this.activeTabId))
     if (moved.length === 0) return

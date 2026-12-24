@@ -40,10 +40,11 @@ export const tabs = {
   /**
    * Apply portable session snapshots received through encrypted sync.
    * @param {Array} sessions
+   * @param {string[]} [readTabIds] the open tabs that the sessions are based on. Others stay open
    * @returns {Promise<boolean>}
    */
-  applySyncSessions: (sessions) => {
-    return ipcRenderer.invoke(IpcChannels.TABS_APPLY_SYNC_SESSIONS, sessions)
+  applySyncSessions: (sessions, readTabIds) => {
+    return ipcRenderer.invoke(IpcChannels.TABS_APPLY_SYNC_SESSIONS, sessions, readTabIds)
   },
 
   /**

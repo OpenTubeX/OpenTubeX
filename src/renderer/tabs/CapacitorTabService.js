@@ -280,7 +280,11 @@ export class CapacitorTabService {
     }]
   }
 
-  async applySyncSessions(sessions) {
+  /**
+   * @param {object[]} sessions
+   * @param {string[]} [readTabIds] the open tabs that the sessions are based on. Others stay open
+   */
+  async applySyncSessions(sessions, readTabIds) {
     if (!this.tabsEnabled) return false
     const synced = this.findShownSession(sessions)
     if (!synced) return false
@@ -303,13 +307,14 @@ export class CapacitorTabService {
         ...(current && { mountRevision: current.mountRevision, refreshKey: current.refreshKey + 1 }),
       }]
     }))
-    // The synced session cannot close incognito tabs, nor pull the user out of one
-    const incognitoTabs = previous.tabs.filter(tab => tab.isIncognito && !tabs.has(tab.id))
+    // The synced session cannot close incognito tabs and those opened while the sync ran, nor pull the user out of one
+    const localTabs = previous.tabs.filter(tab => !tabs.has(tab.id) &&
+      (tab.isIncognito || (readTabIds !== undefined && !readTabIds.includes(tab.id))))
     const syncedActiveTabId = tabs.has(synced.activeTabId) ? synced.activeTabId : synced.tabs[0].id
-    const activeTabId = incognitoTabs.some(tab => tab.id === previous.activeTabId) ? previous.activeTabId : syncedActiveTabId
+    const activeTabId = localTabs.some(tab => tab.id === previous.activeTabId) ? previous.activeTabId : syncedActiveTabId
     const session = loadCapacitorTab({
       ...previous,
-      tabs: [...tabs.values(), ...incognitoTabs].sort((a, b) => Number(b.isPinned === true) - Number(a.isPinned === true)),
+      tabs: [...tabs.values(), ...localTabs].sort((a, b) => Number(b.isPinned === true) - Number(a.isPinned === true)),
       activeTabId,
       // Also makes the pages of the tabs that stay open follow the synced ones
       selectionRevision: previous.selectionRevision + 1,
