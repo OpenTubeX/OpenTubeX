@@ -482,14 +482,16 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
     const started = performance.now()
     return new Promise(resolve => {
       drag.resolveSettle = resolve
+      let done = false
       const frame = now => {
         inlineDragFrame = null
-        if (inlineDrag !== drag) return resolve()
+        // The navigation that follows can block the page for a second. Wait until
+        // the last frame is drawn, or the video stays slightly too small meanwhile.
+        if (done || inlineDrag !== drag) return resolve()
         const elapsed = (now - started) * speed
-        const done = spring.done(elapsed)
+        done = spring.done(elapsed)
         renderInlineDragProgress(done ? target : Math.min(1, Math.max(0, spring.at(elapsed))))
-        if (done) resolve()
-        else inlineDragFrame = requestAnimationFrame(frame)
+        inlineDragFrame = requestAnimationFrame(frame)
       }
       inlineDragFrame = requestAnimationFrame(frame)
     })
