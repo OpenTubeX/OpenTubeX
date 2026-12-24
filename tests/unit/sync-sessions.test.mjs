@@ -350,7 +350,8 @@ test('tabs a phone opens, closes and changes keep the groups, colors and other w
   assert.deepEqual(document.shared[0].groups, desktop[0].groups)
   assert.equal(document.shared[0].activeTabId, 'new')
   assert.deepEqual(document.shared[0].tabs.map(({ id, groupId, isPinned }) => ({ id, groupId, isPinned })), [
-    { id: 'b', groupId: 'g', isPinned: true },
+    // Pinned tabs leave their group, like on desktop
+    { id: 'b', groupId: null, isPinned: true },
     { id: 'new', groupId: undefined, isPinned: false },
   ])
   assert.equal(getSyncTabRoute(document.shared[0].tabs[0].url), '/channel/b')
@@ -365,6 +366,29 @@ test('tabs a phone opens, closes and changes keep the groups, colors and other w
   const onDesktop = sync('desktop', desktop, { ...document, shared: [{ ...phone[0], sessionId: 'mobile' }] })
   assert.deepEqual(onDesktop.sessionsToApply.map(session => session.sessionId), ['win-1', 'win-2'])
   assert.deepEqual(onDesktop.sessionsToApply[0].groups, desktop[0].groups)
+})
+
+test('a tab that a desktop moved stays in one window when a phone changes the window it left', () => {
+  const { desktop, phone, phoneTab, shared, sync, tab } = createSharedDevices()
+  const [first, second] = desktop
+  phone[0].tabs[0] = phoneTab('a', '/watch/other')
+  const merge = remote => sync('mobile', phone, { ...shared, shared: remote }).document.shared
+    .map(({ sessionId, tabs }) => [sessionId, tabs.map(({ id, url }) => `${id} ${getSyncTabRoute(url)}`)])
+  const shown = ['win-1', ['a /watch/other', 'b /search/x%20y?type=video']]
+
+  // The desktop moved a tab to its other window, which it also uses otherwise
+  const other = { ...second, updatedAt: 15, tabs: [tab('b', '/search/x%20y?type=video'), tab('d', '/stats')] }
+  assert.deepEqual(merge([{ ...first, tabs: [first.tabs[0]] }, other]), [shown, ['win-2', ['d /stats']]])
+  // Then it closed the window
+  assert.deepEqual(merge([other]), [['win-2', ['d /stats']], shown])
+})
+
+test('a phone keeps the other windows of a set from a desktop without tab groups', () => {
+  const { desktop, phone, phoneTab, shared, sync } = createSharedDevices()
+  const ungrouped = { ...shared, shared: desktop.map(({ groups, ...item }) => item) }
+  phone[0].tabs.push(phoneTab('new', '/home'))
+  const { document } = sync('mobile', phone, ungrouped, ungrouped)
+  assert.deepEqual(document.shared.map(item => item.tabs.map(({ id }) => id)), [['a', 'b', 'new'], ['c']])
 })
 
 test('shared tabs settle while each device loads other tabs and orders its windows differently', () => {

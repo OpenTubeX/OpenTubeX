@@ -79,6 +79,15 @@ export async function setupTabsIPC(options = {}) {
         remaining.delete(liveManager.sessionId)
       }
     }
+    // Another device may have moved a window's tabs to a new one
+    for (const liveManager of liveManagers) {
+      if (assignments.has(liveManager)) continue
+      const moved = Array.from(remaining.values()).find(session => session.tabs.some(tab => liveManager.tabs.has(tab.id)))
+      if (moved) {
+        assignments.set(liveManager, moved)
+        remaining.delete(moved.sessionId)
+      }
+    }
     if (!assignments.has(manager) && remaining.size > 0) {
       const first = remaining.values().next().value
       assignments.set(manager, first)
@@ -102,9 +111,13 @@ export async function setupTabsIPC(options = {}) {
       const localBounds = new Map(Array.from(assignments, ([liveManager, session]) => (
         [session.sessionId, liveManager._getCurrentBounds()]
       )))
-      // Windows that got no synced session stay open, and keep their tabs
+      // Windows that got no synced session stay open, and keep the tabs that aren't in one
+      const syncedTabIds = new Set(validSessions.flatMap(session => session.tabs.map(tab => tab.id)))
+      for (const liveManager of Array.from(TabManager.getAll())) {
+        if (!assignments.has(liveManager)) await liveManager.removeTabsMovedBySync(syncedTabIds)
+      }
       const otherWindows = Array.from(TabManager.getAll())
-        .filter(liveManager => !assignments.has(liveManager))
+        .filter(liveManager => !assignments.has(liveManager) && !liveManager.browserWindow.isDestroyed())
         .map(liveManager => ({ sessionId: liveManager.sessionId, ...liveManager.getSessionData() }))
         .filter(session => session.tabs.length > 0)
       return replaceAllTabSessions([...validSessions.map(session => ({
@@ -364,7 +377,7 @@ export async function setupTabsIPC(options = {}) {
 
     let moved = 0
     for (const tabId of new Set(tabIds)) {
-      if (typeof tabId === 'string' && manager.tabs.has(tabId) && await TabManager.moveTabToWindow(tabId, targetWindowId)) {
+      if (typeof tabId === 'string' && manager.tabs.has(tabId) && await TabManager.moveTabToWindow(tabId, targetWindowId, manager)) {
         moved += 1
       }
     }

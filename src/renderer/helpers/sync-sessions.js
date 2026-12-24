@@ -310,35 +310,77 @@ function areSharedSessionsEqual(left, right) {
 }
 
 /**
+ * The session of a set that has the same ID, or that has one of its tabs.
+ * @param {object[]} sessions
+ * @param {{ sessionId?: string, tabs: { id: string }[] }} session
+ */
+export function findSharedSession(sessions, { sessionId, tabs }) {
+  const tabIds = new Set(tabs.map(tab => tab.id))
+  return sessions.find(session => session.sessionId === sessionId) ??
+    sessions.find(session => session.tabs?.some(tab => tabIds.has(tab.id)))
+}
+
+/**
  * The mobile apps show one session, and don't know tab groups and colors. This
- * puts its tabs into the shared set they came from, so that the set keeps
- * those and its other windows.
+ * returns it with those from the shared set it came from.
  * @param {object[]} sessions
  * @param {object[]} base the shared set
- * @returns {object[]} `sessions` itself when nothing is missing or it isn't from this set
+ * @returns {object | null} `null` when nothing is missing or it isn't from this set
  */
-function restoreSharedSessions(sessions, base) {
+function restoreSharedSession(sessions, base) {
   const [session] = sessions
-  if (sessions.length !== 1 || !Array.isArray(session?.tabs) || Array.isArray(session.groups)) return sessions
+  if (sessions.length !== 1 || !Array.isArray(session?.tabs) || Array.isArray(session.groups)) return null
 
-  const tabIds = new Set(session.tabs.map(tab => tab.id))
   // Earlier versions of the mobile apps don't name the session they show
-  const target = base.find(({ sessionId }) => sessionId === session.sessionId) ??
-    base.find(({ tabs }) => tabs?.some(tab => tabIds.has(tab.id)))
-  // Without groups there, too, nothing is missing
-  if (!Array.isArray(target?.groups)) return sessions
+  const target = session.sessionId === 'mobile'
+    ? findSharedSession(base, session)
+    : base.find(({ sessionId }) => sessionId === session.sessionId)
+  // Alone and without groups there, too, nothing is missing
+  if (!target || (base.length === 1 && !Array.isArray(target.groups))) return null
 
   const baseTabs = new Map((target.tabs ?? []).map(tab => [tab.id, tab]))
   const tabs = session.tabs.map(tab => {
     const known = baseTabs.get(tab.id)
     if (!known) return tab
-    if (areJsonValuesEqual(tabPage(known.url), tabPage(tab.url))) return { ...known, ...tab, url: known.url }
     const { history, historyIndex, ...rest } = known
-    return { ...rest, ...tab }
+    const isSamePage = areJsonValuesEqual(tabPage(known.url), tabPage(tab.url))
+    return {
+      ...(isSamePage ? known : rest),
+      ...tab,
+      ...(isSamePage && { url: known.url }),
+      // Pinned tabs leave their group
+      ...(tab.isPinned === true && { groupId: null }),
+    }
   })
-  return base.map(item => item === target
-    ? { ...target, ...session, sessionId: target.sessionId, tabs }
-    : item)
+  return { ...target, ...session, sessionId: target.sessionId, tabs }
+}
+
+/**
+ * Replaces a session of a shared set, or adds it. A tab is only in one window,
+ * so its tabs leave the others.
+ * @param {object[]} sessions
+ * @param {object} session
+ */
+function putSharedSession(sessions, session) {
+  const tabIds = new Set(session.tabs.map(tab => tab.id))
+  const result = sessions.map(item => {
+    if (item.sessionId === session.sessionId) return session
+    return item.tabs?.some(tab => tabIds.has(tab.id))
+      ? { ...item, tabs: item.tabs.filter(tab => !tabIds.has(tab.id)) }
+      : item
+  })
+  if (!result.includes(session)) result.push(session)
+  return result.filter(item => item.tabs?.length > 0)
+}
+
+/**
+ * @param {object[]} sessions
+ * @param {object[]} base the shared set
+ * @returns {object[]} the whole set that a device with these sessions shows
+ */
+function restoreSharedSessions(sessions, base) {
+  const session = restoreSharedSession(sessions, base)
+  return session === null ? sessions : putSharedSession(base, session)
 }
 
 /**
@@ -353,9 +395,9 @@ function mergeSharedSessions(sessions, remote, previous) {
   if (areSharedSessionsEqual(local, previous)) return remote
   if (areSharedSessionsEqual(remote, previous)) return local
   if (latestSessionUpdate(remote) > latestSessionUpdate(sessions)) return remote
-  // The windows this device doesn't show may have changed since
-  const restored = restoreSharedSessions(sessions, remote)
-  return restored === sessions ? local : restored
+  // The windows a phone doesn't show may have changed since, and its own may be closed
+  const shown = restoreSharedSession(sessions, remote) ?? restoreSharedSession(sessions, previous)
+  return shown === null ? local : putSharedSession(remote, shown)
 }
 
 function mergeSessions(local, remote, previous) {

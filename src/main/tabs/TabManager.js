@@ -365,13 +365,13 @@ export class TabManager {
   /**
    * @param {string} tabId
    * @param {number} targetWindowId
+   * @param {TabManager} [source]
    */
-  static async moveTabToWindow(tabId, targetWindowId) {
+  static async moveTabToWindow(tabId, targetWindowId, source = TabManager.getManagerForTabId(tabId)) {
     if (transferringTabIds.has(tabId) || !areTabsEnabled()) {
       return false
     }
 
-    const source = TabManager.getManagerForTabId(tabId)
     const target = TabManager.getForWindow(targetWindowId)
     if (!source || !target || source.browserWindow.id === targetWindowId) {
       return false
@@ -3029,7 +3029,8 @@ export class TabManager {
    * @returns {Promise<boolean>}
    */
   async replaceFromSyncData(sessionData) {
-    if (!sessionData || !Array.isArray(sessionData.tabs) || sessionData.tabs.length === 0) {
+    if (!sessionData || !Array.isArray(sessionData.tabs) ||
+        (sessionData.tabs.length === 0 && !Array.from(this.tabs.values()).some(tab => this._isKeptLocalTab(tab)))) {
       return false
     }
     this.claimSyncSession(sessionData.sessionId)
@@ -3120,8 +3121,7 @@ export class TabManager {
 
       // Incognito tabs and those that play live streams on their own are never
       // synced, so the remote session cannot close them. Ones already closing still close.
-      const localTabs = [...removedTabs]
-        .filter(tab => (tab.isIncognito || isLiveAutoplayTab(tab)) && !this._deferredCloseTabIds.has(tab.id))
+      const localTabs = [...removedTabs].filter(tab => this._isKeptLocalTab(tab))
       if (localTabs.length > 0) {
         const keptTabIds = new Set([...syncedTabs.keys(), ...localTabs.map(tab => tab.id)])
         for (const tab of localTabs) {
@@ -3189,6 +3189,25 @@ export class TabManager {
       this._updateSessionTimestamp(true)
       this._sessionPersistenceDisabled = false
     }
+  }
+
+  /** @param {TabInfo} tab */
+  _isKeptLocalTab(tab) {
+    return (tab.isIncognito || isLiveAutoplayTab(tab)) && !this._deferredCloseTabIds.has(tab.id)
+  }
+
+  /**
+   * Removes the tabs that are now in the synced session of another window, and
+   * closes this window when it has no others.
+   * @param {Set<string>} tabIds
+   */
+  async removeTabsMovedBySync(tabIds) {
+    const session = this.getSyncSession()
+    const tabs = session.tabs.filter(tab => !tabIds.has(tab.id))
+    if (tabs.length === session.tabs.length || await this.replaceFromSyncData({ ...session, tabs })) return
+    // Skips the close handler, like for the last tab moved to a new window
+    this.browserWindow.destroy()
+    await this.clearSession()
   }
 
   _getCurrentBounds() {

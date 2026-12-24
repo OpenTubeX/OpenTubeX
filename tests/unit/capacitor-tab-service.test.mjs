@@ -276,6 +276,31 @@ test('applied sessions keep unchanged pages mounted, load the others once select
   }
 })
 
+test('the saved session always names the shared window its tabs come from', async t => {
+  const writes = []
+  t.mock.method(globalThis.localStorage, 'setItem', (_key, value) => writes.push(JSON.parse(value)))
+  const store = createStore(createLoadedSession())
+  const navigation = createNavigation(store, true)
+  const service = new CapacitorTabService(createRouter(), store, navigation)
+  t.after(() => service.dispose())
+  const windows = ids => ids.map(id => ({
+    sessionId: `window of ${id}`, activeTabId: id, tabs: [{ id, url: 'app://bundle/index.html#/stats', title: id }]
+  }))
+
+  // Phones that never named their window find it by its tabs
+  assert.equal(await service.applySyncSessions(windows(['tab-x', 'tab-a'])), true)
+  assert.equal(service.getSyncSessions()[0].sessionId, 'window of tab-a')
+
+  // The app may stop while the first page of another window opens, which may also fail
+  navigation.requestPresentation = async () => { service.persist(); return false }
+  assert.equal(await service.applySyncSessions(windows(['tab-x'])), false)
+  service.persist()
+  assert.deepEqual(writes.map(({ syncSessionId, tabs }) => [syncSessionId, tabs.map(tab => tab.id)]).slice(-2), [
+    ['window of tab-x', ['tab-x']],
+    ['window of tab-a', ['tab-a']],
+  ])
+})
+
 test('opening the tabs of another device loads only the last one', async t => {
   const store = createStore(createLoadedSession())
   const service = new CapacitorTabService(createRouter(), store, createNavigation(store, true))

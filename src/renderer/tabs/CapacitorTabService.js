@@ -16,7 +16,7 @@ import {
 import { tabMediaCoordinator } from './TabMediaCoordinator.js'
 import { isAppHidden } from '../helpers/appVisibility.js'
 import { getWebViewHeapStatistics } from '../helpers/memoryPressure.js'
-import { getSyncTabRoute } from '../helpers/sync-sessions.js'
+import { findSharedSession, getSyncTabRoute } from '../helpers/sync-sessions.js'
 import { normalizeLegacyTabTitle } from '../../legacyTabTitle.js'
 import { findOpenerTabReplacementId } from '../../tabCloseFocus.js'
 
@@ -313,6 +313,7 @@ export class CapacitorTabService {
       activeTabId,
       // Also makes the pages of the tabs that stay open follow the synced ones
       selectionRevision: previous.selectionRevision + 1,
+      syncSessionId: synced.sessionId ?? previous.syncSessionId,
     }, activeTabId)
 
     const shown = session.tabs.find(tab => tab.id === activeTabId)
@@ -323,7 +324,6 @@ export class CapacitorTabService {
       return false
     }
 
-    this.syncSessionId = synced.sessionId ?? this.syncSessionId
     this.sessionUpdatedAt = Number.isFinite(synced.updatedAt) ? synced.updatedAt : Date.now()
     this.persist()
     return true
@@ -335,7 +335,7 @@ export class CapacitorTabService {
    */
   findShownSession(sessions) {
     const available = sessions.filter(session => Array.isArray(session?.tabs) && session.tabs.length > 0)
-    return available.find(session => session.sessionId === this.syncSessionId) ?? available[0]
+    return findSharedSession(available, { sessionId: this.syncSessionId, tabs: this.store.getters.getTabs }) ?? available[0]
   }
 
   async openSyncedSession(session) {
@@ -531,6 +531,7 @@ export class CapacitorTabService {
       activeTabId: this.store.getters.getActiveTabId,
       selectionRevision: this.store.state.tabs.selectionRevision,
       updatedAt: this.sessionUpdatedAt,
+      syncSessionId: this.syncSessionId,
     }
   }
 
@@ -598,6 +599,8 @@ export class CapacitorTabService {
     const previousActiveId = this.store.getters.getActiveTabId
     this.activationHistory = [session.activeTabId, previousActiveId, ...this.activationHistory]
       .filter((id, index, ids) => liveIds.has(id) && ids.indexOf(id) === index)
+    // Together with its tabs, as they may be saved at any time
+    this.syncSessionId = session.syncSessionId ?? this.syncSessionId
     this.store.commit('setTabsState', toRuntimeTabState(session, presentedTabId))
     this.sessionGeneration += 1
     return this.sessionGeneration

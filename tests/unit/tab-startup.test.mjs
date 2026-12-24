@@ -815,6 +815,43 @@ test('applied sessions open the pages of the mobile apps, keep other windows, an
     groups: [],
     tabs: [{ id: 'other', url: 'app://bundle/index.html#/notes', title: 'Video' }],
   })
+
+  // Without the saved windows, the others would count as closed
+  t.mock.method(tabSession, 'loadAll', () => Promise.reject(new Error('Unreadable')))
+  await assert.rejects(handlers.get(IpcChannels.TABS_GET_SYNC_SESSIONS)(sender, true), /Unreadable/)
+})
+
+test('tabs that another device moved to a synced window leave their previous one', async t => {
+  const managers = ['first', 'second', 'third', 'fourth'].map((id, index) => createManager(t, id, index + 1))
+  const [first, second, third, fourth] = managers
+  const open = (manager, ...ids) => ids.forEach(id => manager.createTab({ id, route: '/history' }))
+  open(first, 'a')
+  open(second, 'b', 'kept')
+  open(third, 'c')
+  open(fourth, 'd')
+  for (const { browserWindow } of managers) {
+    browserWindow.destroy = () => {
+      browserWindow.isDestroyed = () => true
+      browserWindow.emit('closed')
+    }
+  }
+  t.after(() => { tabSession.all = [] })
+  const handlers = await setupIpc(t, managers)
+  const sender = { senderFrame: APP_FRAME, sender: first.browserWindow.webContents }
+  const tab = id => ({ id, url: 'app://bundle/index.html#/history', title: id })
+  assert.equal(await handlers.get(IpcChannels.TABS_APPLY_SYNC_SESSIONS)(sender, [
+    { sessionId: 'first', activeTabId: 'a', tabs: ['a', 'b', 'c'].map(tab) },
+    { sessionId: 'new', activeTabId: 'd', tabs: [tab('d')] },
+  ]), true)
+
+  const remaining = Array.from(TabManager.getAll()).filter(manager => managers.includes(manager))
+  assert.deepEqual(remaining.map(manager => [manager.sessionId, [...manager.tabs.keys()]]), [
+    ['first', ['a', 'b', 'c']],
+    ['second', ['kept']],
+    // The window follows its tab into the new one
+    ['new', ['d']],
+  ])
+  assert.deepEqual(tabSession.all.map(session => session.sessionId), ['first', 'new', 'second'])
 })
 
 for (const initialization of ['creation', 'restore', 'sync replacement']) {

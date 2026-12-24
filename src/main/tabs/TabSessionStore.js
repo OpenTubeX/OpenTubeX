@@ -47,11 +47,12 @@ export async function loadAllTabSessions() {
 /**
  * The saved sessions without an open window, as tab sync sends them. Synced
  * sessions beyond this device's windows wait here for the next start, and so
- * do those whose windows are still opening.
+ * do those whose windows are still opening. Rejects when they can't be read, as
+ * missing sessions would count as closed.
  * @param {() => Iterable<string>} getOpenSessionIds
  */
 export async function loadUnopenedSyncSessions(getOpenSessionIds) {
-  const sessions = await loadAllTabSessions()
+  const sessions = await baseHandlers.tabSession.loadAll()
   const openSessionIds = new Set(getOpenSessionIds())
   return sessions
     .filter(({ sessionId, tabs }) => !openSessionIds.has(sessionId) && Array.isArray(tabs))
