@@ -1487,10 +1487,7 @@ export default defineComponent({
   },
   beforeUnmount: function () {
     this.fullWindowCover.hide()
-    // The media page can continue the playlist and takes over its Music Mode
-    if (this.tabRoute.path !== '/external-media') {
-      this.$store.commit('setTabMusicModePlaylist', { tabId: this.tabId ?? 'web', playlist: null })
-    }
+    this.$store.commit('endTabMusicModePlaylist', this.tabId ?? 'web')
     // A load still in progress must not go on after the tab closes, and a
     // player still waiting for its turn must leave the queue
     this.videoLoadGeneration++

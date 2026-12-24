@@ -4,6 +4,7 @@ import { DEFAULT_VIDEO_ZOOM } from '../../helpers/player/videoZoom'
 import { sanitizeVideoRotation } from '../../helpers/player/videoRotation'
 import { DEFAULT_VOLUME_BOOST } from '../../helpers/player/volumeBoost'
 import { reconcilePendingTabOrder } from '../../tabs/pendingTabOrder'
+import { isPlayerRoutePath } from '../../tabs/playerDockDestination'
 import { tabs as platformTabs } from '../../platform/tabs'
 import { cloneRoute, normalizeRoute } from '../../tabs/routes'
 import { normalizeTabBarPosition } from '../../constants/tabBarPosition'
@@ -419,6 +420,16 @@ const mutations = {
     } else if (state.musicModePlaylistByTabId[tabId]?.playlistId !== playlist._id) {
       state.musicModePlaylistByTabId[tabId] = { playlistId: playlist._id, enabled: true }
     }
+  },
+
+  /**
+   * Ends the playlist's Music Mode when a player page closes. While the tab
+   * still shows a player page, such as after a reload or for the playlist's
+   * next entry on the other page, that page sets its own.
+   */
+  endTabMusicModePlaylist(state, tabId) {
+    const tab = state.tabs.find(tab => tab.id === tabId)
+    if (!tab || !isPlayerRoutePath(tab.route.path)) delete state.musicModePlaylistByTabId[tabId]
   },
 
   setTabSkipSilence(state, { tabId, value }) {

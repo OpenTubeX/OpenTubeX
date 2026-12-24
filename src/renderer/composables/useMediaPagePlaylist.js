@@ -185,10 +185,7 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
     musicModeEntry = entry
     store.commit('setTabMusicModePlaylist', { tabId: sessionTabId, playlist: playlist.value })
   }, { immediate: true })
-  onBeforeUnmount(() => {
-    // The watch page can continue the playlist and takes over its Music Mode
-    if (!route.path.startsWith('/watch/')) store.commit('setTabMusicModePlaylist', { tabId: sessionTabId, playlist: null })
-  })
+  onBeforeUnmount(() => store.commit('endTabMusicModePlaylist', sessionTabId))
 
   let removedEntry = null
 
