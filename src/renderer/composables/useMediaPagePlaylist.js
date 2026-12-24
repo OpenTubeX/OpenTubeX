@@ -178,10 +178,11 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
 
   // Like on the watch page, the entries of a playlist set to Music Mode play in
   // it. A profile switch replaces the playlists, but the entry that already
-  // plays keeps its mode, so its speed doesn't change.
+  // plays keeps its mode, so its speed doesn't change. Only media opened from a
+  // playlist waits for them.
   let musicModeEntry = null
   watch([() => `${route.query.playlistId ?? ''}\n${route.query.url}`, () => store.getters.getPlaylistsReady], ([entry, ready]) => {
-    if (!ready || entry === musicModeEntry) return
+    if ((!ready && route.query.playlistType === 'user') || entry === musicModeEntry) return
     musicModeEntry = entry
     store.commit('setTabMusicModePlaylist', { tabId: sessionTabId, playlist: playlist.value })
   }, { immediate: true })
