@@ -541,6 +541,7 @@ import { useControlsContainerClicks } from './opentubex/useControlsContainerClic
 import { useSeekBarPreview } from './opentubex/useSeekBarPreview'
 import { usePopularityGraph } from './opentubex/usePopularityGraph'
 import { useOverflowMenuLayout } from './opentubex/useOverflowMenuLayout'
+import { useAndroidIdleRefreshRate } from './opentubex/useAndroidIdleRefreshRate'
 import { useAndroidSystemBars } from './opentubex/useAndroidSystemBars'
 import { usePlayerLocale } from './opentubex/usePlayerLocale'
 import { useFullscreenOrientation } from './opentubex/useFullscreenOrientation'
@@ -1955,6 +1956,8 @@ useRootClass('appMiniBarSingleRow', () => mobileMiniBarShown.value && scrollMini
 
 const playerStats = usePlayerStats({ ...playerContext, videoGeometry, activeLegacyFormat })
 
+const idleRefreshRate = useAndroidIdleRefreshRate({ ...playerContext, activeLegacyFormat, musicAudio, videoHidden })
+
 const playerVolume = usePlayerVolume({
   ...playerContext,
   controlIcons,
@@ -2369,6 +2372,7 @@ const mediaEvents = useMediaEvents({
   controlIcons,
   endedScreen,
   fullscreenOrientation,
+  idleRefreshRate,
   mediaSession,
   miniPlayerButtons,
   paidPromotionBadge,
@@ -2637,6 +2641,9 @@ onMounted(async () => {
   player.addEventListener('loaded', audioGains.updateActiveAudioId)
   player.addEventListener('variantchanged', audioGains.updateActiveAudioId)
   player.addEventListener('adaptation', audioGains.updateActiveAudioId)
+  // The other quality can have another frame rate.
+  player.addEventListener('variantchanged', idleRefreshRate.syncIdleRefreshRate)
+  player.addEventListener('adaptation', idleRefreshRate.syncIdleRefreshRate)
   player.addEventListener('loaded', () => releasePlaybackStartup())
   player.addEventListener('variantchanged', qualitySelection.emitChosenQuality)
   player.addEventListener('loaded', audioTracks.handleAudioTrackChanged)
