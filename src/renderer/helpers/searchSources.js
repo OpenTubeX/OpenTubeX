@@ -109,9 +109,11 @@ export function createSearchSources(ids, query, type) {
     const platform = getPlatform(id)
     const platformType = findSearchType(id, type)
     if (!platform || !platformType) return []
+    // Read once, as later pages continue on the server that searched, such as PeerTube's
+    const options = platform.searchOptions?.(store.getters)
     return [{
       id,
-      search: (continuation, signal) => platform.search(getPlatformFetch(id), query, platformType, continuation, signal, platform.searchOptions?.(store.getters))
+      search: (continuation, signal) => platform.search(getPlatformFetch(id), query, platformType, continuation, signal, options)
     }]
   })
 }
