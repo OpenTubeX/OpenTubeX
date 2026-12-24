@@ -12,7 +12,7 @@ const read = path => readFile(new URL(`../../${path}`, import.meta.url), 'utf8')
 
 test('iOS restores arguments for saved paused downloads without changing completed files', async () => {
   const source = await read('src/renderer/helpers/ytDlp.js')
-  const start = source.indexOf('  async ytDlpListDownloads()')
+  const start = source.indexOf('  async ytDlpListDownloads(ids)')
   const end = source.indexOf('  ytDlpClearDownloads:', start)
   const downloads = [
     { id: 1, status: 'paused', retryPayload: { mode: 'video', videoId: 'abcdefghijk', quality: '720' } },
@@ -40,7 +40,7 @@ test('iOS restores arguments for saved paused downloads without changing complet
 
 test('iOS reports argument restoration failures and returns the updated native status', async () => {
   const source = await read('src/renderer/helpers/ytDlp.js')
-  const start = source.indexOf('  async ytDlpListDownloads()')
+  const start = source.indexOf('  async ytDlpListDownloads(ids)')
   const end = source.indexOf('  ytDlpClearDownloads:', start)
   for (const customArgs of ['', '--exec command']) {
     const downloads = [

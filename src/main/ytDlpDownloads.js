@@ -2264,15 +2264,20 @@ export async function handleYtDlpRemoveDownload(event, id, permanent = false) {
 
 /**
  * @param {import('electron').IpcMainInvokeEvent} event
+ * @param {number[]} [ids] the only downloads to list, as checking the files of
+ *   every download can take a while. All by default.
  */
-export async function handleYtDlpListDownloads(event) {
+export async function handleYtDlpListDownloads(event, ids) {
   await loadDownloadRecords()
   // Restarting every queued download takes a while. The list shows them
   // meanwhile, and their controls reach them throughout.
   restorePersistedDownloadQueue(event).catch(error => {
     console.warn('Could not restore the download queue', error)
   })
-  const records = await Promise.all([...downloadRecords.values()].map(async record => {
+  const listed = Array.isArray(ids)
+    ? [...new Set(ids)].flatMap(id => downloadRecords.get(id) ?? [])
+    : [...downloadRecords.values()]
+  const records = await Promise.all(listed.map(async record => {
     if (record.status !== 'completed') return record
 
     const destinations = Array.isArray(record.destinations) && record.destinations.length > 0

@@ -31,7 +31,7 @@ public class AndroidPerformanceTest {
         CountDownLatch release = new CountDownLatch(1);
         java.util.concurrent.atomic.AtomicInteger queries = new java.util.concurrent.atomic.AtomicInteger();
         try {
-            Future<JSONArray> listing = executor.submit(() -> queue.list(path -> {
+            Future<JSONArray> listing = executor.submit(() -> queue.list(null, path -> {
                 assertFalse("Provider calls must not hold the queue monitor", Thread.holdsLock(queue));
                 queries.incrementAndGet();
                 checking.countDown();
@@ -47,7 +47,7 @@ public class AndroidPerformanceTest {
             assertEquals("queued", snapshot.getString("status"));
             assertEquals("available", snapshot.getString("availability"));
             assertEquals(1, queries.get());
-            assertEquals("queued", queue.list(path -> true).getJSONObject(0).getString("status"));
+            assertEquals("queued", queue.list(null, path -> true).getJSONObject(0).getString("status"));
         } finally {
             release.countDown();
             executor.shutdownNow();

@@ -427,8 +427,9 @@ watch(enableDownloads, enabled => {
   }
 })
 
-function refreshDownloads() {
-  return refreshDownloadRecords(ytDlp, store)
+/** @param {number[]} [ids] the only downloads to refresh, all by default */
+function refreshDownloads(ids) {
+  return refreshDownloadRecords(ytDlp, store, ids)
 }
 
 // The utility window stays cached after closing. Refresh on every opening so
@@ -450,7 +451,7 @@ watch(
     .map(download => download.id)
     .join(','),
   ids => {
-    if (ids !== '') refreshDownloads().catch(error => console.warn('Could not refresh download sizes', error))
+    if (ids !== '') refreshDownloads(ids.split(',').map(Number)).catch(error => console.warn('Could not refresh download sizes', error))
   }
 )
 
@@ -472,18 +473,18 @@ async function queueAction(action) {
 }
 async function openDownload(id) {
   if (!await ytDlp.ytDlpOpenDownload(id)) {
-    await refreshDownloads()
+    await refreshDownloads([id])
     showToast({ message: t('Downloads.File Not Found'), icon: ['fas', 'circle-exclamation'] })
   }
 }
 async function shareDownload(id) {
   if (!await ytDlp.ytDlpShareDownload(id)) {
-    await refreshDownloads()
+    await refreshDownloads([id])
     showToast({ message: t('Downloads.File Not Found'), icon: ['fas', 'circle-exclamation'] })
   }
 }
 async function queueDownload(download, playNext = false) {
-  const refreshedDownload = (await refreshDownloads()).find(record => record.id === download.id)
+  const refreshedDownload = (await refreshDownloads([download.id])).find(record => record.id === download.id)
   const videos = refreshedDownload ? downloadQueueVideos(refreshedDownload) : []
   if (videos.length === 0) {
     showToast({ message: t('Downloads.File Not Found'), icon: ['fas', 'circle-exclamation'] })

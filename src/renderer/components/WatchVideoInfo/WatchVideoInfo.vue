@@ -452,6 +452,7 @@ import { vSaferHtml } from '../../directives/vSaferHtml'
 import { linkifyHashtagsAndHandles } from '../../helpers/descriptionLinks'
 import { escapeHTML, getVideoThumbnailUrl, isUnloadedBackgroundTabClick, openInExternalPlayer, openInternalPath, showToast } from '../../helpers/utils'
 import { translateSponsorBlockCategory } from '../../helpers/player/utils'
+import { refreshDownloadRecords } from '../../helpers/downloadPlayback'
 import { downloadTemplateMenuItems } from '../../helpers/templateDownloads'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetadata'
@@ -993,8 +994,10 @@ function changeFormat(value) {
 async function openFormatPrompt() {
   if (supportsYtDlp) {
     try {
-      const downloads = await ytDlp.ytDlpListDownloads()
-      downloads.forEach(download => store.commit('upsertYtDlpDownload', download))
+      const ids = Object.values(store.getters.getYtDlpDownloads)
+        .filter(download => download.videoId === props.id || download.files?.some(file => file.videoId === props.id))
+        .map(download => download.id)
+      if (ids.length > 0) await refreshDownloadRecords(ytDlp, store, ids)
     } catch (error) {
       console.warn('Could not refresh downloads for the media format selector', error)
     }
