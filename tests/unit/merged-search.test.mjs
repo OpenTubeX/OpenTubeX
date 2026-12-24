@@ -59,7 +59,11 @@ test('mixes the results of every source once all answered, and pages through the
 test('shows results without a slow source, whose own come after them', async t => {
   const merged = setup(t, ['a', 'b', 'c'])
   merged.search.loadMore()
+  // A slow connection alone doesn't end the wait for the others
+  t.mock.timers.tick(5000)
   merged.request('b').answer([1], 'next')
+  await settle()
+  assert.deepEqual(merged.shown(), [])
   merged.request('c').answer([1])
   await settle()
   t.mock.timers.tick(5000)

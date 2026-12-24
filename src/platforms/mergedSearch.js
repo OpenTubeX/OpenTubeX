@@ -17,8 +17,11 @@ import { appendPlatformResults } from './results.js'
  * @property {boolean} hasMore Whether a source that isn't loading has another page
  */
 
-/** How long a page waits for slow sources, whose results come after the others then */
-const PATIENCE_MS = 2500
+/**
+ * How long results wait for those of slower sources to mix with. It counts from
+ * the first ones, so on a slow connection too, no source fills the start alone.
+ */
+const PATIENCE_MS = 2000
 
 /**
  * Takes the first result of each page, then the second of each, and so on, as
@@ -54,10 +57,9 @@ export function createMergedSearch({ sources, signal, onChange }) {
   }))
   /** @type {MixedSearchResult[]} */
   let results = []
-  /** Pages that wait for the others, by the position of their source @type {Map<number, MixedSearchResult[]>} */
+  /** Pages that don't show yet, by the position of their source @type {Map<number, MixedSearchResult[]>} */
   const arrived = new Map()
   let loading = false
-  let patient = false
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timer
   signal.addEventListener('abort', () => clearTimeout(timer), { once: true })
@@ -79,6 +81,8 @@ export function createMergedSearch({ sources, signal, onChange }) {
   }
 
   function showArrived() {
+    clearTimeout(timer)
+    timer = undefined
     const shown = results
     results = appendPlatformResults(results, interleave([...arrived].sort(([a], [b]) => a - b).map(([, page]) => page)))
     arrived.clear()
@@ -94,14 +98,21 @@ export function createMergedSearch({ sources, signal, onChange }) {
       const page = await state.source.search(state.continuation ?? null, signal)
       if (signal.aborted) return
       state.continuation = page.continuation
-      arrived.set(index, page.results)
+      if (page.results.length > 0) arrived.set(index, page.results)
     } catch (error) {
       if (signal.aborted) return
       console.error(`Failed to search ${state.source.id}`, error)
       state.error = error ?? new Error('The search failed')
     }
     state.loading = false
-    if (!patient || !isLoading()) showArrived()
+    if (!isLoading()) {
+      showArrived()
+    } else if (arrived.size > 0) {
+      timer ??= setTimeout(() => {
+        showArrived()
+        publish()
+      }, PATIENCE_MS)
+    }
     publish()
   }
 
@@ -111,14 +122,6 @@ export function createMergedSearch({ sources, signal, onChange }) {
       const indexes = readyIndexes()
       if (indexes.length === 0) return
       loading = true
-      patient = true
-      clearTimeout(timer)
-      timer = setTimeout(() => {
-        patient = false
-        if (arrived.size === 0) return
-        showArrived()
-        publish()
-      }, PATIENCE_MS)
       for (const index of indexes) loadPage(index)
       publish()
     },
