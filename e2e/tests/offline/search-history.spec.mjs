@@ -130,7 +130,7 @@ test.describe('search history suggestions', () => {
     await page.locator('.topNav .searchContainer .inputAction').click({ button: 'middle' })
 
     await expect(page.locator(sel.tabs)).toHaveCount(2)
-    await expect(page.locator(sel.tabs).first()).toHaveClass(/active/)
+    await expect(page.locator(sel.tabs).first()).toContainClass('active')
     await expect(page).not.toHaveURL(/#\/search\//)
     await expect(input).toHaveValue('sourdough starter')
 
