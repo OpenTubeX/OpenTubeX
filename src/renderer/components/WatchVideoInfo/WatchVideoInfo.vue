@@ -994,10 +994,13 @@ function changeFormat(value) {
 async function openFormatPrompt() {
   if (supportsYtDlp) {
     try {
-      const ids = Object.values(store.getters.getYtDlpDownloads)
-        .filter(download => download.videoId === props.id || download.files?.some(file => file.videoId === props.id))
-        .map(download => download.id)
-      if (ids.length > 0) await refreshDownloadRecords(ytDlp, store, ids)
+      // Only the whole list has the video's downloads while the records aren't loaded, such as after that failed
+      const ids = store.state.downloads.ytDlpDownloadsLoaded
+        ? Object.values(store.getters.getYtDlpDownloads)
+            .filter(download => download.videoId === props.id || download.files?.some(file => file.videoId === props.id))
+            .map(download => download.id)
+        : undefined
+      if (ids?.length !== 0) await refreshDownloadRecords(ytDlp, store, ids)
     } catch (error) {
       console.warn('Could not refresh downloads for the media format selector', error)
     }
