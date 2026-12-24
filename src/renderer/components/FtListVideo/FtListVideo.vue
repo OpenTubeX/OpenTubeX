@@ -1797,6 +1797,8 @@ const mobileThumbnailActions = computed(() => {
       actionId: 'quickBookmark',
       icon: quickBookmarkIcon.value,
       pressed: isInQuickBookmarkPlaylist.value,
+      // A held remote button then saves to the quick bookmark playlist with one more press.
+      televisionFocus: true,
       run: toggleQuickBookmarked
     })
   }

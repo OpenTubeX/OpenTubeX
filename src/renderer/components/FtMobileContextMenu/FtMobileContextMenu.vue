@@ -64,6 +64,7 @@
                   :role="action.pressed === undefined ? 'menuitem' : 'menuitemcheckbox'"
                   :aria-label="quickActionAccessibleName(action)"
                   :aria-checked="action.pressed"
+                  :data-television-focus="action.televisionFocus || undefined"
                   :disabled="action.enabled === false"
                   @click="runMobileContextAction(action)"
                 >
@@ -316,10 +317,14 @@ function rememberMobileContextFocus() {
   }
 }
 
-/** A TV remote starts on the first action, as it has no other way to point at one. */
+/**
+ * A TV remote starts on the action marked `televisionFocus`, else on the
+ * first one, as it has no other way to point at one.
+ */
 function focusMobileLinkActions() {
   const sheet = mobileLinkActionsRef.value
-  const target = (television.value && sheet?.querySelector('button:enabled:not(.bottomSheetHandle)')) || sheet
+  const target = (television.value && (sheet?.querySelector('button[data-television-focus]:enabled') ??
+    sheet?.querySelector('button:enabled:not(.bottomSheetHandle)'))) || sheet
   target?.focus({ preventScroll: true })
 }
 const mobileLinkActionsPromptId = useId()

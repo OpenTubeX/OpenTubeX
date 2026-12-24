@@ -622,9 +622,17 @@ const updateQueryDebounce = debounce(/** @param {string} query_ */(query_) => {
 onMounted(() => {
   window.addEventListener('resize', releaseSearchMinHeight)
 
-  // User might want to search first if they have many playlists
+  // User might want to search first if they have many playlists. A TV remote
+  // starts on the first playlist instead, as typing a search takes it many presses.
   nextTick(() => {
-    searchBar.value?.focus()
+    const firstPlaylist = store.getters.getTelevision
+      ? playlistsContainer.value?.querySelector('.playlist-selector-container:not(.disabled) .ft-playlist-selector')
+      : null
+    if (firstPlaylist) {
+      firstPlaylist.focus()
+    } else {
+      searchBar.value?.focus()
+    }
   })
 })
 
