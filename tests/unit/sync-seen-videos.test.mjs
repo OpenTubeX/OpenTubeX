@@ -794,6 +794,30 @@ for (const timeWatched of [1000, 2000]) {
   })
 }
 
+test('a restart keeps the oldest unseen mark of a full list for the next sync', async () => {
+  const { db, Settings } = await settingsFixture([{ videoId: 'watched', isWatched: true }])
+  const marks = Array.from({ length: seenData.MAX_SUBSCRIPTION_SEEN_VIDEOS }, (_, index) => ({
+    videoId: `stored-${index}`, seenAt: 1000 + index, isMembersOnly: false,
+  }))
+  marks[0] = { videoId: 'reversed', seenAt: 1000, unseenAt: 1000, isMembersOnly: false }
+  marks[5000] = { videoId: 'watched', seenAt: 6000, isMembersOnly: false }
+  await db.settings.insertAsync({ _id: 'subscriptionSeenVideos', value: JSON.stringify(marks) })
+  await Settings.mergeSeenVideos({ videos: [{ videoId: 'clicked' }] })
+
+  const { value } = await db.settings.findOneAsync({ _id: 'subscriptionSeenVideos' })
+  const document = createEmptySyncDocument()
+  await seenVideos.syncSubscriptionSeenVideos(new EncryptedSyncAdapter(document), {
+    state: {
+      settings: { subscriptionSeenVideos: seenState.seenMarksState(seenData.SEEN_VIDEO_MARKS, value) },
+      history: { historyCacheById: { watched: { videoId: 'watched', isWatched: true } }, historyCacheSorted: [] },
+    },
+    dispatch: async () => {},
+  })
+  const uploaded = document.seenVideos.map(mark => mark.videoId)
+  assert.equal(uploaded.length, seenData.MAX_SUBSCRIPTION_SEEN_VIDEOS)
+  assert.ok(uploaded.includes('reversed') && uploaded.includes('clicked') && !uploaded.includes('watched'))
+})
+
 test('a later seen action prevents an old reverse mark from clearing watched history', async () => {
   const document = createEmptySyncDocument()
   const client = new EncryptedSyncAdapter(document)

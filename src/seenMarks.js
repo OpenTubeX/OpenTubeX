@@ -36,7 +36,8 @@
 /**
  * How many marks a saved list may have above its limit. Evicting goes through
  * every mark, so a full list evicts this many at once instead of one with each
- * new mark. Startup and syncs still use only the `max` most recent marks.
+ * new mark. Windows load all saved marks, as the oldest ones may still have to
+ * sync, and syncs use the `max` most recent marks that aren't of watched videos.
  */
 export const SEEN_MARKS_EVICTION_MARGIN = 250
 
@@ -125,8 +126,8 @@ function retainSeenMarks(kind, entries, keep) {
 }
 
 /**
- * Builds the retained seen-marks Map in a single pass without sorting by ID,
- * avoiding O(N log N) string comparisons when hydrating thousands of saved
+ * Builds the Map of the saved seen marks in a single pass without sorting by
+ * ID, avoiding O(N log N) string comparisons when hydrating thousands of saved
  * marks at startup.
  * @template {SeenMarkEntry} T
  * @param {SeenMarkKind<T>} kind
@@ -135,7 +136,7 @@ function retainSeenMarks(kind, entries, keep) {
  */
 export function indexRetainedSeenMarks(kind, value) {
   const byId = indexSeenMarks(kind, value)
-  if (byId.size <= kind.max) return byId
+  if (byId.size <= kind.max + SEEN_MARKS_EVICTION_MARGIN) return byId
   const retained = retainSeenMarks(kind, [...byId.values()], () => true)
   const limited = new Map()
   for (const entry of retained) limited.set(/** @type {string} */ (entry[kind.idKey]), entry)
