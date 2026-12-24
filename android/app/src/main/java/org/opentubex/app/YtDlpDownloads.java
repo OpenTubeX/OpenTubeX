@@ -1254,14 +1254,19 @@ final class YtDlpDownloads {
     }
 
     JSONArray list() throws Exception {
-        return list(path -> YtDlpFiles.exists(context, path));
+        return list((JSONArray) null);
     }
 
-    JSONArray list(java.util.function.Predicate<String> exists) throws Exception {
+    /** @param ids the only downloads to list and to check the files of, or null for all */
+    JSONArray list(JSONArray ids) throws Exception {
+        return list(ids, path -> YtDlpFiles.exists(context, path));
+    }
+
+    JSONArray list(JSONArray ids, java.util.function.Predicate<String> exists) throws Exception {
         // Provider calls can block on removable or remote storage. They must not
         // hold the queue monitor needed by progress, pause and cancellation.
-        Map<String, Boolean> availability = YtDlpDownloadAvailability.inspect(snapshots(), exists);
-        JSONArray result = snapshots();
+        Map<String, Boolean> availability = YtDlpDownloadAvailability.inspect(snapshots(ids), exists);
+        JSONArray result = snapshots(ids);
         // Controls/progress may have changed records while inspection was running.
         YtDlpDownloadAvailability.annotate(result, availability);
         for (int i = 0; i < result.length(); i++) {
@@ -1278,9 +1283,16 @@ final class YtDlpDownloads {
         return result;
     }
 
-    private synchronized JSONArray snapshots() throws Exception {
+    private synchronized JSONArray snapshots(JSONArray ids) throws Exception {
         JSONArray result = new JSONArray();
-        for (JSONObject record : records.values()) result.put(snapshot(record));
+        if (ids == null) {
+            for (JSONObject record : records.values()) result.put(snapshot(record));
+        } else {
+            for (int i = 0; i < ids.length(); i++) {
+                JSONObject record = records.get(ids.getLong(i));
+                if (record != null) result.put(snapshot(record));
+            }
+        }
         return result;
     }
 

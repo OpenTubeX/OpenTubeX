@@ -829,8 +829,11 @@ export default {
     return ipcRenderer.invoke(IpcChannels.YT_DLP_REMOVE_DOWNLOAD, id, permanent)
   },
 
-  ytDlpListDownloads: () => {
-    return ipcRenderer.invoke(IpcChannels.YT_DLP_LIST_DOWNLOADS)
+  /**
+   * @param {number[]} [ids] The only downloads to list and to check the files of, all by default
+   */
+  ytDlpListDownloads: (ids) => {
+    return ipcRenderer.invoke(IpcChannels.YT_DLP_LIST_DOWNLOADS, ids)
   },
 
   /**

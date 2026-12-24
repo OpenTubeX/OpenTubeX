@@ -119,14 +119,19 @@ export function createPlatformLiveNotifier({
   /** @type {Record<string, string[]> | null} */
   let known = null
 
+  /**
+   * @returns {Promise<Record<string, string[]> | null>} `null` when notifications were turned off meanwhile
+   */
   async function loadKnown() {
     if (known) return known
     // Other read errors propagate, so a later save cannot replace the streams
     // already announced and announce them all again.
     const saved = /** @type {{ known: Record<string, string[]> } | undefined} */ (
       await readJsonState(file, `${platform} live notification state`, hasKnownStreams))
+    // Turning notifications off clears the streams, which the saved ones must not bring back
+    if (known) return null
     known = saved?.known ?? {}
-    return /** @type {Record<string, string[]>} */ (known)
+    return known
   }
 
   async function saveKnown() {
@@ -167,8 +172,9 @@ export function createPlatformLiveNotifier({
       // The checks may only run for the streams that play on their own
       if (!configuration.enabled) return
       const state = await loadKnown()
-      // Notifications turned off meanwhile stay off, without recreating the state
-      if (!configuration.enabled) return
+      // Notifications turned off meanwhile stay off, without recreating the state.
+      // Once they are on again, only a new check knows the streams that are live then.
+      if (!state || !configuration.enabled) return
       // Turning a channel's notifications on again starts from the streams that are live then
       const fresh = takeNewLiveStreams(state, checked.channels.filter(channel => channel.notify).map(channel => channel.id), live, failed)
       await saveKnown()

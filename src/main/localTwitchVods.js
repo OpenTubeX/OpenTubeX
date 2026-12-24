@@ -23,6 +23,9 @@ const CHAT_SUFFIXES = ['.chat.json', '.chat.json.gz', '.json', '.json.gz']
  */
 const pickedFiles = new Map()
 
+/** The windows whose picked files are forgotten once they close */
+const pickingSenders = new WeakSet()
+
 /**
  * @param {import('electron').IpcMainInvokeEvent} event
  * @param {'media' | 'chat' | 'companion'} role
@@ -30,7 +33,15 @@ const pickedFiles = new Map()
  */
 function rememberPickedFile(event, role, path) {
   const token = randomUUID()
-  pickedFiles.set(`${event.sender.id}:${role}`, { token, path })
+  const sender = event.sender
+  const { id } = sender
+  if (!pickingSenders.has(sender)) {
+    pickingSenders.add(sender)
+    sender.once('destroyed', () => {
+      for (const role of ['media', 'chat', 'companion']) pickedFiles.delete(`${id}:${role}`)
+    })
+  }
+  pickedFiles.set(`${id}:${role}`, { token, path })
   return { token, name: basename(path), url: `downloadmedia://picked/${token}` }
 }
 

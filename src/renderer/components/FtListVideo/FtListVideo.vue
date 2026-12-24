@@ -2515,7 +2515,7 @@ async function handleWatchPageLinkClick(event) {
     const markAsSeen = captureSubscriptionSeenMark()
     let played = true
     await playDownloadedFile(Number(cardDownload.value), { videoId: id.value }, {
-      refreshDownloads: () => refreshDownloadRecords(ytDlp, store),
+      refreshDownloads: ids => refreshDownloadRecords(ytDlp, store, ids),
       playNative: (downloadId, path) => ytDlp.ytDlpPlayDownload(downloadId, path),
       navigate: () => {},
       fileNotFound: () => {

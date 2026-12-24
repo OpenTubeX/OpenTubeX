@@ -72,7 +72,7 @@ export function startWatchedDownloadCleanup(store, i18n) {
   /** @param {number} id */
   async function removeWhenUnused(id) {
     const remove = async () => {
-      const download = (await refreshDownloadRecords(ytDlp, store)).find(record => record.id === id)
+      const download = (await refreshDownloadRecords(ytDlp, store, [id])).find(record => record.id === id)
       const historyId = download ? getDownloadHistoryId(download) : null
       if (historyId !== null) await store.dispatch('ensureHistoryEntries', [historyId])
       const action = watchedDownloadAction(download, store.getters.getHistoryCacheById[historyId], getCleanupKinds(store.getters))
@@ -112,7 +112,7 @@ export function startWatchedDownloadCleanup(store, i18n) {
     try {
       // Pages hold the media while they show it, also while it streams
       const record = store.getters.getYtDlpDownloads[id] ??
-        (await refreshDownloadRecords(ytDlp, store)).find(download => download.id === id)
+        (await refreshDownloadRecords(ytDlp, store, [id])).find(download => download.id === id)
       const historyId = record ? getDownloadHistoryId(record) : null
       await (navigator.locks && historyId !== null
         ? navigator.locks.request(`${MEDIA_LOCK_PREFIX}${historyId}`, { mode: 'exclusive' }, remove)
