@@ -50,6 +50,15 @@ async function openLongPlaylist(app, page) {
   return scroller
 }
 
+/** The list shows the row, also while the page has the list below the player and out of the window. */
+async function expectRowInList(scroller, index) {
+  await expect.poll(() => rowOf(scroller, index).evaluate(row => {
+    const list = row.parentElement.getBoundingClientRect()
+    const { top, bottom } = row.getBoundingClientRect()
+    return bottom > list.top && top < list.bottom
+  })).toBe(true)
+}
+
 /** Rows fill the list's viewport, and only the ones around it are in the page. */
 async function expectFilledViewport(scroller) {
   await expect.poll(() => scroller.evaluate(element => {
@@ -100,7 +109,7 @@ test.describe('sorted by date', () => {
 
     // A distant current video still offers the way back, and the next one is followed
     await panel.getByRole('button', { name: 'Jump to Current Video' }).click()
-    await expect(rowOf(scroller, 0)).toBeInViewport()
+    await expectRowInList(scroller, 0)
     await expectFilledViewport(scroller)
     const watch = await watchViewHandle(page)
     await watch.evaluate(view => view.tabRouter.push({
@@ -108,7 +117,7 @@ test.describe('sorted by date', () => {
       query: { playlistId: 'long', playlistType: 'user', playlistItemId: 'long-item-700' },
     }))
     await expect(panel.locator('.playlistIndex label')).toHaveText(`701 / ${VIDEO_COUNT}`)
-    await expect(rowOf(scroller, 700)).toBeInViewport()
+    await expectRowInList(scroller, 700)
     await expectFilledViewport(scroller)
   })
 })
