@@ -1,21 +1,19 @@
 import assert from 'node:assert/strict'
-import * as childProcess from 'node:child_process'
-import { EventEmitter } from 'node:events'
+import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import * as fsPromises from 'node:fs/promises'
 import { chmod, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
+import { appEvent, loadDownloads } from '../helpers/yt-dlp-downloads.mjs'
 
 const userData = await mkdtemp(join(tmpdir(), 'opentubex-download-quit-continue-'))
 test.after(() => rm(userData, { recursive: true, force: true }))
 
 /** The PID of a process that has exited */
 function exitedPid() {
-  const child = childProcess.spawn(process.execPath, ['-e', ''])
+  const child = spawn(process.execPath, ['-e', ''])
   return new Promise(resolve => child.once('exit', () => resolve(child.pid)))
 }
 
@@ -78,73 +76,23 @@ await writeFile(join(userData, 'downloads.json'), JSON.stringify([
   pausedRecord(6, lockedFolder),
   queuedRecord,
 ]))
-const event = { senderFrame: { url: 'app://bundle/index.html' }, sender: { isFocused: () => true } }
-
-/** @type {{ child: EventEmitter, args: string[] }[]} */
-const spawned = []
-
-function fakeChild() {
-  const child = new EventEmitter()
-  child.stdout = Object.assign(new EventEmitter(), { setEncoding: () => {} })
-  child.stderr = Object.assign(new EventEmitter(), { setEncoding: () => {} })
-  child.exitCode = null
-  child.signalCode = null
-  return child
-}
-
-const [downloads] = await importWithStubs([sourceUrl('src/main/ytDlpDownloads.js')], {
-  electron: {
-    app: { getPath: () => userData },
-    powerMonitor: { isOnBatteryPower: () => false, on: () => {} },
-    shell: {},
-  },
-  'node:fs/promises': { ...fsPromises, statfs: async () => ({ bavail: freeSpace, bsize: 1 }) },
-  'node:child_process': {
-    ...childProcess,
-    spawn: (_executable, args) => {
-      const child = fakeChild()
-      spawned.push({ child, args })
-      return child
-    },
-  },
-  [sourceUrl('src/datastores/handlers/base.js')]: {
-    settings: { _findOne: async key => key === 'ytDlpDownloadFolderPath' ? { value: userData } : null },
-  },
-  [sourceUrl('src/main/utils.js')]: { isOpenTubeXUrl: () => true },
-  [sourceUrl('src/main/ipc.js')]: { isTrustedSender: () => true, sendToAppWindows: () => {} },
-  [sourceUrl('src/main/trashPlatform.js')]: { shouldUseGioTrash: () => false },
-  [sourceUrl('src/main/ytDlpCookieFile.js')]: { checkOutYtDlpCookies: args => ({ args, release: () => {} }) },
-  [sourceUrl('src/main/ytDlpBinaries.js')]: {
-    prependPluginArguments: async () => {},
-    prependJsRuntimeArgument: async () => {},
-    pushProxyArgument: async () => {},
-    resolveExecutable: async sourceKey => ({ source: 'system', executable: sourceKey === 'ytDlpSource' ? 'yt-dlp' : 'ffmpeg' }),
-    ytDlpEnvironment: () => ({}),
-  },
-  [sourceUrl('src/main/ytDlpPlayback.js')]: {},
-  [sourceUrl('src/main/ytDlpAutomaticDownloads.js')]: { showAutomaticDownloadNotification: () => {} },
-}, {
-  [sourceUrl('src/main/ytDlpBinaries.js')]: ['downloadManagedFfmpeg', 'downloadManagedYtDlp', 'resolveFfprobeExecutable'],
-  [sourceUrl('src/main/ytDlpPlayback.js')]: ['pushYtDlpPlaybackAuthenticationArguments'],
-  [sourceUrl('src/main/ytDlpAutomaticDownloads.js')]: ['authorizeAutomaticDownload'],
+const { downloads, processes, untilStarted } = await loadDownloads(userData, {
+  stand: { statfs: async () => ({ bavail: freeSpace, bsize: 1 }) },
 })
 
 test('a download stopped by quitting continues from its partial files', { timeout: 10_000 }, async () => {
   await downloads.restoreYtDlpDownloadQueue()
-  // A download that fails to start never spawns yt-dlp
-  for (const deadline = Date.now() + 5000; spawned.length === 0 && Date.now() < deadline;) {
-    await new Promise(resolve => setTimeout(resolve, 10))
-  }
-  assert.equal(spawned.length, 1)
+  await untilStarted(1)
+  assert.equal(processes.length, 1)
 
   // yt-dlp continues the partial file of the earlier run, which the startup cleanup kept
-  const { child, args } = spawned[0]
-  assert.deepEqual(args.filter(arg => arg.startsWith('temp:')), [`temp:${keptFolder}`])
+  const [child] = processes
+  assert.deepEqual(child.args.filter(arg => arg.startsWith('temp:')), [`temp:${keptFolder}`])
   assert.equal(await readFile(partialFile, 'utf8'), partial)
 
   // Quitting again keeps the folder for the next launch
   const shutdown = downloads.shutdownYtDlpDownloads()
-  child.emit('close', null)
+  child.close(null)
   await shutdown
   await downloads.flushYtDlpDownloadRecords()
   const record = JSON.parse(await readFile(join(userData, 'downloads.json'), 'utf8')).find(download => download.id === 1)
@@ -154,11 +102,11 @@ test('a download stopped by quitting continues from its partial files', { timeou
 })
 
 test('cancelling a paused download deletes only its own partial files', async () => {
-  downloads.handleYtDlpCancelDownload(event, 2)
-  downloads.handleYtDlpCancelDownload(event, 3)
-  downloads.handleYtDlpCancelDownload(event, 4)
-  downloads.handleYtDlpCancelDownload(event, 5)
-  downloads.handleYtDlpCancelDownload(event, 6)
+  downloads.handleYtDlpCancelDownload(appEvent, 2)
+  downloads.handleYtDlpCancelDownload(appEvent, 3)
+  downloads.handleYtDlpCancelDownload(appEvent, 4)
+  downloads.handleYtDlpCancelDownload(appEvent, 5)
+  downloads.handleYtDlpCancelDownload(appEvent, 6)
   for (const deadline = Date.now() + 5000; (existsSync(cancelledFolder) || existsSync(earlierFolder)) && Date.now() < deadline;) {
     await new Promise(resolve => setTimeout(resolve, 10))
   }
@@ -169,7 +117,7 @@ test('cancelling a paused download deletes only its own partial files', async ()
 })
 
 test('downloads continue without their partial files when a factory reset cannot start', { timeout: 10_000 }, async () => {
-  const spawnedBefore = spawned.length
+  const startedBefore = processes.length
   // They start over
   freeSpace = 5000
   // Also reports what an earlier cancellation could not delete
@@ -180,11 +128,9 @@ test('downloads continue without their partial files when a factory reset cannot
   assert.equal(existsSync(elsewhereFolder), true)
 
   downloads.resumeYtDlpDownloads()
-  for (const deadline = Date.now() + 5000; spawned.length === spawnedBefore && Date.now() < deadline;) {
-    await new Promise(resolve => setTimeout(resolve, 10))
-  }
-  assert.equal(spawned.length, spawnedBefore + 1)
+  await untilStarted(startedBefore + 1)
+  assert.equal(processes.length, startedBefore + 1)
   const shutdown = downloads.shutdownYtDlpDownloads()
-  spawned.at(-1).child.emit('close', null)
+  processes.at(-1).close(null)
   await shutdown
 })

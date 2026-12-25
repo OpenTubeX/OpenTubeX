@@ -1,14 +1,11 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { mkdir, mkdtemp, readdir, readFile, rm, stat, symlink, utimes, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rm, symlink, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import test from 'node:test'
-import vm from 'node:vm'
 
-const source = await readFile(new URL('../../src/main/ytDlpDownloads.js', import.meta.url), 'utf8')
-const start = source.indexOf('const TEMPORARY_FOLDER_PREFIX')
-const end = source.indexOf('\n}\n', source.indexOf('async function removeStaleTemporaryDownloadFolders(')) + 3
+import { loadDownloads } from '../helpers/yt-dlp-downloads.mjs'
 
 /** The PID of a process that has exited */
 function exitedPid() {
@@ -43,10 +40,7 @@ test('left over temporary download folders are removed, but not ones a running o
   await writeFile(join(outside, 'keep'), 'keep')
   await symlink(outside, join(downloads, '.opentubex-download-link'))
 
-  const { removeStaleTemporaryDownloadFolders } = vm.runInNewContext(
-    `${source.slice(start, end)}\n({ removeStaleTemporaryDownloadFolders })`,
-    { app: { getPath: () => appTemp }, join, resolve, readdir, readFile, rm, stat, process, console, Date, Number }
-  )
+  const { downloads: { removeStaleTemporaryDownloadFolders } } = await loadDownloads(appTemp)
   // A queued download continues in its folder after the quit that stopped it
   await removeStaleTemporaryDownloadFolders(downloads, new Set([kept]))
 

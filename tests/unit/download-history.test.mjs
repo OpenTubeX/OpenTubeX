@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
-import * as fsPromises from 'node:fs/promises'
-import { mkdir, mkdtemp, readFile, rm, symlink, unlink, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, stat, symlink, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
+import { appEvent, loadDownloads } from '../helpers/yt-dlp-downloads.mjs'
 
 const userData = await mkdtemp(join(tmpdir(), 'opentubex-download-history-'))
 test.after(() => rm(userData, { recursive: true, force: true }))
@@ -54,10 +53,9 @@ const trashedPaths = []
 let statGate = null
 // Each test checks only the broadcasts its own changes send.
 test.beforeEach(() => { broadcasts.length = 0 })
-const [downloads] = await importWithStubs([sourceUrl('src/main/ytDlpDownloads.js')], {
-  electron: {
-    app: { getPath: () => userData },
-    powerMonitor: {},
+const { downloads } = await loadDownloads(userData, {
+  stand: {
+    sendToAppWindows: (...args) => broadcasts.push(args),
     shell: {
       trashItem: async (path) => {
         trashedPaths.push(path)
@@ -65,49 +63,30 @@ const [downloads] = await importWithStubs([sourceUrl('src/main/ytDlpDownloads.js
         await unlink(path)
       },
     },
-  },
-  'node:fs/promises': {
-    ...fsPromises,
     stat: async (...args) => {
       if (statGate) {
         statGate.started()
         await statGate.released
       }
-      return fsPromises.stat(...args)
+      return stat(...args)
     },
   },
-  [sourceUrl('src/datastores/handlers/base.js')]: { settings: { _findOne: async () => null } },
-  [sourceUrl('src/main/utils.js')]: { isOpenTubeXUrl: () => true },
-  [sourceUrl('src/main/ipc.js')]: { isTrustedSender: () => true, sendToAppWindows: (...args) => broadcasts.push(args) },
-  [sourceUrl('src/main/trashPlatform.js')]: { shouldUseGioTrash: () => false },
-  [sourceUrl('src/main/ytDlpBinaries.js')]: {},
-  [sourceUrl('src/main/ytDlpPlayback.js')]: {},
-  [sourceUrl('src/main/ytDlpAutomaticDownloads.js')]: {},
-}, {
-  [sourceUrl('src/main/ytDlpBinaries.js')]: [
-    'downloadManagedFfmpeg', 'downloadManagedYtDlp', 'prependPluginArguments', 'prependJsRuntimeArgument', 'pushProxyArgument',
-    'resolveExecutable', 'resolveFfprobeExecutable', 'ytDlpEnvironment',
-  ],
-  [sourceUrl('src/main/ytDlpPlayback.js')]: ['pushYtDlpPlaybackAuthenticationArguments'],
-  [sourceUrl('src/main/ytDlpAutomaticDownloads.js')]: ['authorizeAutomaticDownload', 'showAutomaticDownloadNotification'],
 })
 
-const event = { senderFrame: { url: 'app://bundle/index.html' }, sender: { isFocused: () => true } }
-
 test('keeps a download whose files could not all be moved to the trash', async () => {
-  assert.equal(await downloads.handleYtDlpRemoveDownload(event, 403), false)
+  assert.equal(await downloads.handleYtDlpRemoveDownload(appEvent, 403), false)
 
   assert.equal(existsSync(trashableFile), false)
   assert.equal(existsSync(lockedFile), true)
   // Listing by ID checks only that download, and skips the ones that are gone
-  const listed = await downloads.handleYtDlpListDownloads(event, [403, 999999])
+  const listed = await downloads.handleYtDlpListDownloads(appEvent, [403, 999999])
   assert.deepEqual(listed.map(record => [record.id, record.availability]), [[403, 'partial']])
   assert.deepEqual(broadcasts, [])
 })
 
 test('deletes a download permanently without moving it to the trash', async () => {
   trashedPaths.length = 0
-  assert.equal(await downloads.handleYtDlpRemoveDownload(event, 404, true), true)
+  assert.equal(await downloads.handleYtDlpRemoveDownload(appEvent, 404, true), true)
 
   assert.deepEqual(trashedPaths, [])
   assert.equal(existsSync(permanentFile), false)
@@ -117,7 +96,7 @@ test('deletes a download permanently without moving it to the trash', async () =
 
 test('moves files and links to the trash, but not a folder at a recorded path', async () => {
   trashedPaths.length = 0
-  assert.equal(await downloads.handleYtDlpRemoveDownload(event, 405), true)
+  assert.equal(await downloads.handleYtDlpRemoveDownload(appEvent, 405), true)
 
   assert.deepEqual(trashedPaths, [replacedVideo, linkedVideo])
   assert.equal(existsSync(linkTarget), true)
@@ -135,7 +114,7 @@ test('a Twitch VOD the user added stays on the disk, and its chat is served by t
   const { id } = await downloads.addLocalTwitchVod({ path, chatFile }, vod)
   // Adding the file again keeps one entry
   assert.equal((await downloads.addLocalTwitchVod({ path, chatFile }, vod)).id, id)
-  const record = (await downloads.handleYtDlpListDownloads(event)).find(record => record.id === id)
+  const record = (await downloads.handleYtDlpListDownloads(appEvent)).find(record => record.id === id)
   assert.deepEqual([record.status, record.availability, record.imported, record.chatFile], ['completed', 'available', true, chatFile])
   assert.deepEqual([record.retryPayload.externalUrl, record.retryPayload.startTime, record.retryPayload.endTime], ['https://www.twitch.tv/videos/123', '0:10:00', ''])
   assert.deepEqual(record.files, [{ videoId: '123', path, title: 'A stream', author: 'Streamer', duration: 30, available: true }])
@@ -143,13 +122,13 @@ test('a Twitch VOD the user added stays on the disk, and its chat is served by t
   assert.equal(await downloads.getYtDlpDownloadChatFile(id), chatFile)
   assert.equal(await downloads.getYtDlpDownloadChatFile(403), null)
 
-  assert.equal(await downloads.handleYtDlpRemoveDownload(event, id, true), false)
-  await downloads.handleYtDlpClearDownloads(event, [id])
+  assert.equal(await downloads.handleYtDlpRemoveDownload(appEvent, id, true), false)
+  await downloads.handleYtDlpClearDownloads(appEvent, [id])
   assert.equal(existsSync(path) && existsSync(chatFile), true)
 })
 
 test('trims only the oldest failed, canceled, and skipped records from the saved history', async () => {
-  await downloads.handleYtDlpClearDownloads(event, [402])
+  await downloads.handleYtDlpClearDownloads(appEvent, [402])
   await downloads.flushYtDlpDownloadRecords()
 
   const saved = JSON.parse(await readFile(join(userData, 'downloads.json'), 'utf8'))
@@ -170,9 +149,9 @@ test('a download cleared while the list checks its files does not come back', as
   const checking = new Promise(resolve => { started = resolve })
   statGate = { started, released: new Promise(resolve => { release = resolve }) }
   try {
-    const listed = downloads.handleYtDlpListDownloads(event)
+    const listed = downloads.handleYtDlpListDownloads(appEvent)
     await checking
-    assert.equal(await downloads.handleYtDlpClearDownloads(event, [1]), true)
+    assert.equal(await downloads.handleYtDlpClearDownloads(appEvent, [1]), true)
     release()
     const records = await listed
     assert.ok(records.some(record => record.id === 2))

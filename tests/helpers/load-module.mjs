@@ -43,7 +43,7 @@ function loadShaka() {
 const shakaModule = { default: new Proxy({}, { get: (_, name) => loadShaka()[name] }) }
 
 /** Names of functions whose results are used as objects right away. */
-const FACTORY = /^(?:use|create)[A-Z]|^get\w*Service$/
+const FACTORY = /^(?:use|create|setup)[A-Z]|^get\w*Service$/
 
 /** What isn't there because a load doesn't need it: a function, a class, an empty list, and an empty ref whose properties are the same. */
 export const inert = new Proxy(function () {}, {
@@ -139,7 +139,7 @@ function accessors(names) {
   )).join(', ')} }`
 }
 
-const COMPOSABLE = /^export (?:default )?function (?:use|create)\w*\([^]*?^\}$/gm
+const COMPOSABLE = /^(?:export (?:default )?function (?:use|create)\w*|function runApp)\([^]*?^\}$/gm
 
 /**
  * Replaces what the code declares at this indentation: variables where they
@@ -332,9 +332,9 @@ registerHooks({
  * @returns {Promise<Record<string, any>[]>}
  */
 export async function loadModules(paths, stand = {}, { modules = {}, shallow = false, composables = true, templates = false, optional = [], reuse = false } = {}) {
-  // Code that uses the page gets an empty one.
+  // Code that uses the page gets an empty one, and the main process's code its folder in a build.
   const frames = { requestAnimationFrame: callback => setImmediate(callback, performance.now()), cancelAnimationFrame: clearImmediate }
-  const page = { window: Object.assign(new EventTarget(), { setTimeout, clearTimeout, ...frames }), localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, ...frames }
+  const page = { window: Object.assign(new EventTarget(), { setTimeout, clearTimeout, ...frames }), localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, __dirname: fileURLToPath(new URL('dist', root)), ...frames }
   for (const [name, value] of Object.entries(page)) {
     if (name in globalThis || Object.hasOwn(stand, name)) continue
     stand = { ...stand, [name]: value }

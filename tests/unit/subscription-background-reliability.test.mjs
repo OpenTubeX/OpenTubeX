@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import vm from 'node:vm'
 import { EventEmitter } from 'node:events'
 import { calculatePublishedDate } from '../../src/renderer/helpers/feed-metadata.js'
 import { createSubscriptionBackgroundResults } from '../../src/main/subscriptionBackgroundResults.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
 test('publication labels recognize capitalized time units', () => {
   const before = Date.now()
@@ -26,8 +26,6 @@ test('restart removes abandoned temporary slots without deleting committed resul
 })
 
 test('desktop transport supports a configured HTTP instance and rejects non-HTTP schemes', async () => {
-  const source = (await readFile(new URL('../../src/main/subscriptionBackground.js', import.meta.url), 'utf8'))
-    .replace(/^import .*\n/gm, '').replace('export function', 'function')
   let receive
   class Worker extends EventEmitter {
     postMessage(message) {
@@ -39,24 +37,11 @@ test('desktop transport supports a configured HTTP instance and rejects non-HTTP
   }
   const worker = new Worker()
   const requests = []
-  const context = vm.createContext({
-    path,
-    existsSync: () => false,
-    __dirname: '/fixture',
-    setInterval: () => 0,
-    clearInterval() {},
-    setTimeout,
-    clearTimeout,
-    URL,
-    AbortController,
-    AbortSignal,
-    Buffer,
-    console,
+  const { createSubscriptionBackgroundService } = await loadModule('src/main/subscriptionBackground.js', {
     utilityProcess: { fork: () => worker },
     net: { isOnline: () => true, fetch: async url => { requests.push(url); return { ok: true, body: [Buffer.from('feed')] } } }
   })
-  vm.runInContext(source, context)
-  const service = context.createSubscriptionBackgroundService('/fixture/data')
+  const service = createSubscriptionBackgroundService('/fixture/data')
   try {
     await service.configure({ enabled: true })
     for (const url of ['http://127.0.0.1:3000/api/v1/channels/UCtest/videos', 'https://instance.example/feed', 'file:///etc/passwd']) {
@@ -70,9 +55,7 @@ test('desktop transport supports a configured HTTP instance and rejects non-HTTP
   } finally { service.stop() }
 })
 
-async function serviceFixture(timers = { setTimeout, clearTimeout }) {
-  const source = (await readFile(new URL('../../src/main/subscriptionBackground.js', import.meta.url), 'utf8'))
-    .replace(/^import .*\n/gm, '').replace('export function', 'function')
+async function serviceFixture(timers) {
   const children = []
   class Worker extends EventEmitter {
     messages = []
@@ -83,19 +66,13 @@ async function serviceFixture(timers = { setTimeout, clearTimeout }) {
 
     kill() { this.killed = true; this.emit('exit') }
   }
-  const context = vm.createContext({
-    path,
+  const { createSubscriptionBackgroundService } = await loadModule('src/main/subscriptionBackground.js', {
     existsSync: () => true,
-    __dirname: '/fixture',
-    setInterval: () => 0,
-    clearInterval() {},
     ...timers,
-    console,
     utilityProcess: { fork() { const child = new Worker(); children.push(child); return child } },
     net: { isOnline: () => true }
   })
-  vm.runInContext(source, context)
-  return { service: context.createSubscriptionBackgroundService('/fixture/data'), children }
+  return { service: createSubscriptionBackgroundService('/fixture/data'), children }
 }
 
 test('foreground processing releases its idle utility after a background-state notification', async () => {
@@ -165,29 +142,24 @@ test('a worker started by feed processing before the scheduler configuration sti
 })
 
 test('the worker reports uploads only for feeds with notifications turned on', async () => {
-  const source = await readFile(new URL('../../src/main/subscriptionBackgroundWorker.js', import.meta.url), 'utf8')
   const messages = []
   let options
-  const context = vm.createContext({
-    process: { parentPort: { postMessage: message => messages.push(message) } },
+  const { methods } = await loadModule('src/main/subscriptionBackgroundWorker.js', {
+    process: { argv: [], parentPort: { on() {}, postMessage: message => messages.push(message) } },
     createSubscriptionBackgroundScheduler: value => { options = value; return {} },
     fetchBackgroundSubscriptionChannel: async (configuration, feed, channel, signal, fetchText, parse) => parse('<feed/>'),
     parseAndEnrichBackgroundFeed: async () => [{ id: 'video' }],
     normalizeUploadEntries: entries => entries,
-    results: {},
-    processSubscriptionFeed() {},
-    fetchText() {},
-    JSON
-  })
-  vm.runInContext(source.slice(source.indexOf('let uploadChannels'), source.indexOf('\nfunction tick()')) + '\nglobalThis.methods = methods', context)
+    setInterval() {},
+  }, { shallow: true })
   const fetch = (feed = 'videos') => options.fetchChannel({ instanceUrl: '' }, feed, 'UCtest', null)
   await fetch()
-  context.methods.configureUploads({ enabled: true, channels: { UCtest: { feedTypes: ['videos'] } } })
+  methods.configureUploads({ enabled: true, channels: { UCtest: { feedTypes: ['videos'] } } })
   await fetch('shorts')
   assert.equal(messages.length, 0)
   await fetch()
   assert.deepEqual(messages.map(message => [message.type, message.channelId, message.feedType, message.entries.length]), [['uploads', 'UCtest', 'videos', 1]])
-  context.methods.configureUploads({ enabled: false })
+  methods.configureUploads({ enabled: false })
   await fetch()
   assert.equal(messages.length, 1)
 })

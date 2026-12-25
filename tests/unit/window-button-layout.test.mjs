@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 
-const source = await readFile(new URL('../../src/main/windowButtonLayout.js', import.meta.url), 'utf8')
+import { loadModule } from '../helpers/load-module.mjs'
 
 /** A session bus whose portal answers once `available` is set. */
-function fixture () {
+async function fixture() {
   const timers = []
   const connections = []
   const portal = { available: false, layout: 'close,minimize,maximize:', handlers: [], busAddress: true, gate: null, readGate: null, readError: null }
@@ -30,16 +28,17 @@ function fixture () {
       }
     }
   }
-  const context = vm.createContext({ dbus, setTimeout: (callback, delay) => { timers.push({ callback, delay }); return {} } })
-  vm.runInContext(source.replace(/^import .*\n/m, '').replace(/^export /gm, '') +
-    '\nglobalThis.api = { getWindowButtonLayout, onWindowButtonLayoutChanged }', context)
-  return { ...context.api, timers, connections, portal }
+  const { getWindowButtonLayout, onWindowButtonLayoutChanged } = await loadModule('src/main/windowButtonLayout.js', {
+    dbus,
+    setTimeout: (callback, delay) => { timers.push({ callback, delay }); return {} },
+  })
+  return { getWindowButtonLayout, onWindowButtonLayoutChanged, timers, connections, portal }
 }
 
 const flush = () => new Promise(resolve => setImmediate(resolve))
 
 test('a portal that starts after the app still provides the real button layout', async () => {
-  const layout = fixture()
+  const layout = await fixture()
   const published = []
   layout.onWindowButtonLayoutChanged(value => published.push(value))
 
@@ -64,14 +63,14 @@ test('a portal that starts after the app still provides the real button layout',
 })
 
 test('a session without a D-Bus address keeps the default layout', async () => {
-  const layout = fixture()
+  const layout = await fixture()
   layout.portal.busAddress = false
   assert.equal(await layout.getWindowButtonLayout(), ':minimize,maximize,close')
   assert.equal(layout.timers.length, 1)
 })
 
 test('windows get the default layout while a retry waits for the portal', async () => {
-  const layout = fixture()
+  const layout = await fixture()
   await layout.getWindowButtonLayout()
   let answer
   layout.portal.gate = new Promise(resolve => { answer = resolve })
@@ -89,7 +88,7 @@ test('windows get the default layout while a retry waits for the portal', async 
 })
 
 test('a change signalled while the first read is pending wins over the read', async () => {
-  const layout = fixture()
+  const layout = await fixture()
   layout.portal.available = true
   let answer
   layout.portal.readGate = new Promise(resolve => { answer = resolve })
@@ -102,7 +101,7 @@ test('a change signalled while the first read is pending wins over the read', as
 })
 
 test('a retry does not overwrite a newer layout signalled during its read', async () => {
-  const layout = fixture()
+  const layout = await fixture()
   const published = []
   layout.onWindowButtonLayoutChanged(value => published.push(value))
   await layout.getWindowButtonLayout()
