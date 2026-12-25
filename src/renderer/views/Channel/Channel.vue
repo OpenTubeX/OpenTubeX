@@ -950,19 +950,11 @@ function loadChannelRoute() {
   elementListLoadingTabs.value = {}
   relatedChannels.value = []
   links.value = []
-  latestVideos.value = []
-  latestShorts.value = []
-  latestLive.value = []
+  for (const { list } of Object.values(listTabs)) list.value = []
   videoSortBy.value = 'newest'
   shortSortBy.value = 'newest'
   liveSortBy.value = 'newest'
   playlistSortBy.value = 'newest'
-  latestPlaylists.value = []
-  latestPodcasts.value = []
-  latestReleases.value = []
-  latestCourses.value = []
-  latestShows.value = []
-  latestCommunityPosts.value = []
   searchResults.value = []
   resetChannelIndexState()
   apiUsed = ''
@@ -1135,15 +1127,7 @@ function updateChannelDetails({ channelId, channelName, channelThumbnailUrl, cha
  * so their continuations must not carry over. The search tab keeps its own.
  */
 function resetTabContinuations() {
-  videoContinuationData.value = null
-  shortContinuationData.value = null
-  liveContinuationData.value = null
-  playlistContinuationData.value = null
-  podcastContinuationData.value = null
-  releaseContinuationData.value = null
-  coursesContinuationData.value = null
-  showsContinuationData.value = null
-  communityContinuationData.value = null
+  for (const { continuation } of Object.values(listTabs)) continuation.value = null
 }
 
 async function getChannelLocal() {
@@ -3071,33 +3055,33 @@ function setErrorMessage(message, responseHasNameAndThumbnail = false, loadFaile
  * @param {string} tab
  */
 function tabContinuation(tab) {
-  switch (tab) {
-    case 'videos':
-      return videoContinuationData.value
-    case 'shorts':
-      return shortContinuationData.value
-    case 'live':
-      return liveContinuationData.value
-    case 'releases':
-      return releaseContinuationData.value
-    case 'podcasts':
-      return podcastContinuationData.value
-    case 'courses':
-      return coursesContinuationData.value
-    case 'shows':
-      return showsContinuationData.value
-    case 'playlists':
-      return playlistContinuationData.value
-    case 'community':
-      return communityContinuationData.value
-    case 'search':
-      return searchContinuationData.value
-    default:
-      return null
-  }
+  return tab === 'search' ? searchContinuationData.value : listTabs[tab]?.continuation.value
 }
 
 const showFetchMoreButton = computed(() => !isNullOrEmpty(tabContinuation(currentTab.value)))
+
+const localNextPageLoaders = {
+  videos: getChannelVideosLocalMore,
+  shorts: getChannelShortsLocalMore,
+  live: getChannelLiveLocalMore,
+  releases: getChannelReleasesLocalMore,
+  podcasts: getChannelPodcastsLocalMore,
+  courses: getChannelCoursesLocalMore,
+  shows: getChannelShowsLocalMore,
+  playlists: getChannelPlaylistsLocalMore,
+  search: searchChannelLocal,
+  community: getCommunityPostsLocalMore,
+}
+
+/** For the other tabs, their first page's loader also loads the next ones */
+const invidiousNextPageLoaders = {
+  releases: channelInvidiousReleasesMore,
+  podcasts: channelInvidiousPodcastsMore,
+  courses: channelInvidiousCoursesMore,
+  shows: channelInvidiousShowsMore,
+  playlists: getPlaylistsInvidiousMore,
+  search: searchChannelInvidious,
+}
 
 async function handleFetchMore() {
   if (isFetchMoreLoading.value) return
@@ -3105,82 +3089,8 @@ async function handleFetchMore() {
   isFetchMoreLoading.value = true
   const tab = currentTab.value
   const continuation = tabContinuation(tab)
-  const useLocalApi = process.env.SUPPORTS_LOCAL_API && tabApiUsed.get(currentTab.value) === 'local'
-
-  switch (currentTab.value) {
-    case 'videos':
-      if (useLocalApi) {
-        await getChannelVideosLocalMore()
-      } else {
-        await channelInvidiousVideos()
-      }
-      break
-    case 'shorts':
-      if (useLocalApi) {
-        await getChannelShortsLocalMore()
-      } else {
-        await channelInvidiousShorts()
-      }
-      break
-    case 'live':
-      if (useLocalApi) {
-        await getChannelLiveLocalMore()
-      } else {
-        await channelInvidiousLive()
-      }
-      break
-    case 'releases':
-      if (useLocalApi) {
-        await getChannelReleasesLocalMore()
-      } else {
-        await channelInvidiousReleasesMore()
-      }
-      break
-    case 'podcasts':
-      if (useLocalApi) {
-        await getChannelPodcastsLocalMore()
-      } else {
-        await channelInvidiousPodcastsMore()
-      }
-      break
-    case 'courses':
-      if (useLocalApi) {
-        await getChannelCoursesLocalMore()
-      } else {
-        await channelInvidiousCoursesMore()
-      }
-      break
-    case 'shows':
-      if (useLocalApi) {
-        await getChannelShowsLocalMore()
-      } else {
-        await channelInvidiousShowsMore()
-      }
-      break
-    case 'playlists':
-      if (useLocalApi) {
-        await getChannelPlaylistsLocalMore()
-      } else {
-        await getPlaylistsInvidiousMore()
-      }
-      break
-    case 'search':
-      if (useLocalApi) {
-        await searchChannelLocal()
-      } else {
-        await searchChannelInvidious()
-      }
-      break
-    case 'community':
-      if (useLocalApi) {
-        await getCommunityPostsLocalMore()
-      } else {
-        await getCommunityPostsInvidious()
-      }
-      break
-    default:
-      console.error(currentTab.value)
-  }
+  const useLocalApi = process.env.SUPPORTS_LOCAL_API && tabApiUsed.get(tab) === 'local'
+  await (useLocalApi ? localNextPageLoaders[tab] : invidiousNextPageLoaders[tab] ?? invidiousTabLoaders[tab])()
 
   // A page that failed to load keeps its continuation. Leave the pause alone for a tab selected meanwhile.
   if (currentTab.value === tab) {
@@ -3290,17 +3200,17 @@ function handlePanelTabNavigation(event) {
 
 const hideMembersOnly = computed(() => shouldHideMembersOnlyContent(true, store.getters))
 
-/** The lists of the tabs the channel index keeps */
-const tabLists = {
-  videos: latestVideos,
-  shorts: latestShorts,
-  live: latestLive,
-  releases: latestReleases,
-  podcasts: latestPodcasts,
-  courses: latestCourses,
-  shows: latestShows,
-  playlists: latestPlaylists,
-  community: latestCommunityPosts,
+/** The tabs with lists. The channel index keeps them all, but not the search tab's results. */
+const listTabs = {
+  videos: { list: latestVideos, continuation: videoContinuationData, order: listOrder(videoSortBy) },
+  shorts: { list: latestShorts, continuation: shortContinuationData, order: listOrder(shortSortBy) },
+  live: { list: latestLive, continuation: liveContinuationData, order: listOrder(liveSortBy) },
+  releases: { list: latestReleases, continuation: releaseContinuationData },
+  podcasts: { list: latestPodcasts, continuation: podcastContinuationData },
+  courses: { list: latestCourses, continuation: coursesContinuationData },
+  shows: { list: latestShows, continuation: showsContinuationData },
+  playlists: { list: latestPlaylists, continuation: playlistContinuationData, order: listOrder(playlistSortBy) },
+  community: { list: latestCommunityPosts, continuation: communityContinuationData },
 }
 
 /** @param {import('vue').Ref<string>} sortBy */
@@ -3312,17 +3222,7 @@ function listOrder(sortBy) {
 useChannelTabIndexing({
   channelId: () => id.value,
   enabled: () => apiUsed !== 'saved' && !isIncognitoTab.value && store.getters.getSaveChannelData,
-  tabs: [
-    { tab: 'videos', list: latestVideos, continuation: videoContinuationData, order: listOrder(videoSortBy) },
-    { tab: 'shorts', list: latestShorts, continuation: shortContinuationData, order: listOrder(shortSortBy) },
-    { tab: 'live', list: latestLive, continuation: liveContinuationData, order: listOrder(liveSortBy) },
-    { tab: 'releases', list: latestReleases, continuation: releaseContinuationData },
-    { tab: 'podcasts', list: latestPodcasts, continuation: podcastContinuationData },
-    { tab: 'courses', list: latestCourses, continuation: coursesContinuationData },
-    { tab: 'shows', list: latestShows, continuation: showsContinuationData },
-    { tab: 'playlists', list: latestPlaylists, continuation: playlistContinuationData, order: listOrder(playlistSortBy) },
-    { tab: 'community', list: latestCommunityPosts, continuation: communityContinuationData },
-  ],
+  tabs: Object.entries(listTabs).map(([tab, state]) => ({ tab, ...state })),
 })
 
 // Saves the details once the channel loaded, and its About tab once that did,
@@ -3504,7 +3404,7 @@ function loadSavedTab(tab) {
   const items = (indexedChannel.value?.tabs[tab] ?? [])
     .map(doc => doc.item)
     .filter(item => !(hideMembersOnly.value && item.isMembersOnly))
-  tabLists[tab].value = tab === 'shorts' ? withChannelShortsContext(items.map(item => ({ ...item }))) : items
+  listTabs[tab].list.value = tab === 'shorts' ? withChannelShortsContext(items.map(item => ({ ...item }))) : items
 }
 
 // Search
@@ -3696,7 +3596,7 @@ function fetchTab(tab) {
   if (!channelLoaded || loadedTabs.has(tab)) return
 
   if (apiUsed === 'saved') {
-    if (tab !== 'about' && !Object.hasOwn(tabLists, tab)) return
+    if (tab !== 'about' && !Object.hasOwn(listTabs, tab)) return
     loadedTabs.add(tab)
     loadSavedTab(tab)
     return
