@@ -54,6 +54,8 @@ function showSaveFailedToast(t) {
  * @param {ReturnType<typeof normalizeSubscriptionChannelSettings>} [options.settings]
  * @param {boolean} [options.offerGroups] whether the confirmation offers to
  *   add the channel to a group, for callers that don't show the groups themselves
+ * @param {ReturnType<typeof getCurrentYouTubeAccount>} [options.account] the YouTube
+ *   account in use when the user subscribed, for callers that load the channels first
  * @returns {Promise<boolean>} whether the subscription was saved
  */
 export function subscribeToChannel(profile, channel, t, options) {
@@ -69,14 +71,12 @@ export function subscribeToChannel(profile, channel, t, options) {
  * @param {Parameters<typeof subscribeToChannel>[3]} [options]
  * @returns {Promise<boolean>} whether all subscriptions were saved
  */
-export function subscribeToChannels(profile, channels, t, options) {
-  return queueChange(() => saveSubscriptions(profile, channels, t, options))
+export function subscribeToChannels(profile, channels, t, { account = getCurrentYouTubeAccount(), ...options } = {}) {
+  return queueChange(() => saveSubscriptions(profile, channels, t, { ...options, account }))
 }
 
 /** @type {typeof subscribeToChannels} */
-async function saveSubscriptions(profile, channels, t, { settings, offerGroups = false } = {}) {
-  // The account can change before the last channel is saved
-  const account = getCurrentYouTubeAccount()
+async function saveSubscriptions(profile, channels, t, { settings, offerGroups = false, account }) {
   /** @type {string[]} */
   const mirroredIds = []
   let savedAll = true
@@ -189,14 +189,19 @@ export function unsubscribeFromChannel(profile, channelId, t) {
  * @returns {Promise<boolean>} whether the removal was saved
  */
 export function unsubscribeFromChannels(profile, channelIds, t) {
-  return queueChange(() => saveUnsubscriptions(profile, channelIds, t))
-}
-
-/** @type {typeof unsubscribeFromChannels} */
-async function saveUnsubscriptions(profile, channelIds, t) {
-  if (channelIds.length === 0) return true
   // The account can change before the removal is saved
   const account = getCurrentYouTubeAccount()
+  return queueChange(() => saveUnsubscriptions(profile, channelIds, t, account))
+}
+
+/**
+ * @param {{ _id: string, separate?: boolean }} profile
+ * @param {string[]} channelIds
+ * @param {(key: string, ...args: unknown[]) => string} t
+ * @param {ReturnType<typeof getCurrentYouTubeAccount>} account
+ */
+async function saveUnsubscriptions(profile, channelIds, t, account) {
+  if (channelIds.length === 0) return true
   const profiles = profilesSharingWith(profile)
   const rootId = profiles[0]._id
   const removedIds = new Set(channelIds)

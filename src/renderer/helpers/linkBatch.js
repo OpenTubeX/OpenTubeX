@@ -1,6 +1,7 @@
 import store from '../store/index'
 import i18n from '../i18n/index'
 import { getDataScope } from '../../datastores/handlers/dataScope.js'
+import { getCurrentYouTubeAccount } from './api/youtube-account'
 import { subscribeToChannels } from './channel-subscriptions'
 import { loadChannelSummary } from './channels'
 import { mapConcurrently } from './concurrent-map'
@@ -139,11 +140,13 @@ export async function addLinkedVideosToPlaylist(links) {
 }
 
 /**
- * Subscribes the profile that is active when this is called to the linked channels.
+ * Subscribes the profile and the YouTube account that are active when this is
+ * called to the linked channels.
  * @param {PastedLink[]} links
  */
 export async function subscribeToLinkedChannels(links) {
   const { _id, separate } = store.getters.getActiveProfile
+  const account = getCurrentYouTubeAccount()
   const savedChannels = store.getters.getSubscribedChannelsById
   const backendOptions = { preference: store.getters.getBackendPreference, fallback: store.getters.getBackendFallback }
   const { loaded, failed } = await loadLinks(links, async ({ id, query }, signal) => {
@@ -154,7 +157,7 @@ export async function subscribeToLinkedChannels(links) {
   })
   // A handle and an ID can link to the same channel
   const channels = [...new Map(loaded.map(channel => [channel.id, channel])).values()]
-  if (channels.length > 0) await subscribeToChannels({ _id, separate }, channels, i18n.global.t, { offerGroups: true })
+  if (channels.length > 0) await subscribeToChannels({ _id, separate }, channels, i18n.global.t, { offerGroups: true, account })
   showFailedLinksToast(failed)
 }
 
