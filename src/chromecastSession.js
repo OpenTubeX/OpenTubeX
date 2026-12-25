@@ -1,5 +1,6 @@
 import { getInlineCastManifestType } from './castManifest.js'
 import { MAX_CAST_SUBTITLE_BYTES } from './castManifestRewrite.js'
+import { toTimedAutomaticCaptionUrl } from './youtubeSubtitle.js'
 
 export const CAST_CONNECTION = 'urn:x-cast:com.google.cast.tp.connection'
 export const CAST_RECEIVER = 'urn:x-cast:com.google.cast.receiver'
@@ -130,7 +131,8 @@ export class ChromecastSession {
         trackId: index + 1,
         type: 'TEXT',
         subtype: 'SUBTITLES',
-        trackContentId: media.register(caption.url, 'text/vtt'),
+        // The relay converts SRT to WebVTT, and tries the next URL when one fails
+        trackContentId: media.register([...new Set([toTimedAutomaticCaptionUrl(caption.url), caption.url])], 'text/vtt'),
         trackContentType: 'text/vtt',
         name: caption.label,
         language: caption.language

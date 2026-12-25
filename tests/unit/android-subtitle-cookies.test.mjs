@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { isYouTubeSubtitleUrl } from '../../src/youtubeSubtitle.js'
+import { isYouTubeSubtitleUrl, srtToWebVtt, toTimedAutomaticCaptionUrl } from '../../src/youtubeSubtitle.js'
 import { usesYtDlpCookiesFor } from '../../src/ytDlpCookieUses.js'
 import { getCaptionTranslationLanguage } from '../../src/renderer/helpers/player/captionTranslation.js'
 
@@ -41,9 +41,9 @@ test('subtitle helper selects the Android bridge without an Electron global', as
   const bridge = { ytDlpGetSubtitle: async requested => { assert.equal(requested, url); return vtt } }
   const getTranslatedCaptionUrl = async (requested, language) => `translated:${language}`
   const helper = isLiteBuild => new Function('process', 'globalThis', 'isYouTubeSubtitleUrl', 'usesYtDlpCookiesFor', 'androidBridge', 'isLiteBuild',
-    'getCaptionTranslationLanguage', 'getTranslatedCaptionUrl', `${source}\nreturn getSubtitleRequestUrl`)(
+    'getCaptionTranslationLanguage', 'getTranslatedCaptionUrl', 'srtToWebVtt', 'toTimedAutomaticCaptionUrl', `${source}\nreturn getSubtitleRequestUrl`)(
     { env: { IS_CAPACITOR: true } }, { window: {} }, isYouTubeSubtitleUrl, usesYtDlpCookiesFor, bridge, isLiteBuild,
-    getCaptionTranslationLanguage, getTranslatedCaptionUrl)
+    getCaptionTranslationLanguage, getTranslatedCaptionUrl, srtToWebVtt, toTimedAutomaticCaptionUrl)
   const result = await helper(false)(url, { getYtDlpCookieUses: ['subtitles'] })
   assert.match(result, /^data:text\/vtt;/)
   assert.equal(await (await fetch(result)).text(), vtt)

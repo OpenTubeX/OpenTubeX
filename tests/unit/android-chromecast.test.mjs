@@ -97,6 +97,19 @@ test('Android retains native authentication and receiver error codes', async () 
   }
 })
 
+test('Automatic captions are cast as SRT, with WebVTT as the fallback', async () => {
+  const fixture = nativeFixture()
+  const api = createMobileChromecast(fixture.native)
+  await api.discover()
+  const url = 'https://www.youtube.com/api/timedtext?v=video&kind=asr&lang=en&fmt=vtt'
+  const uploaded = 'https://www.youtube.com/api/timedtext?v=video&lang=de&fmt=vtt'
+  const result = await api.start(() => ({ ...handoff, captions: [url, uploaded].map(url => ({ url, label: 'Caption', language: 'en' })) }))
+  assert.equal(result.error, undefined)
+  assert.deepEqual(fixture.resources.filter(resource => resource.contentType === 'text/vtt').map(resource => resource.candidates.map(candidate => candidate.url)),
+    [[url.replace('fmt=vtt', 'fmt=srt'), url], [uploaded]])
+  await api.stop(result.castId)
+})
+
 test('Android supplies playlist timing for blocking HLS reloads', async t => {
   const fixture = nativeFixture()
   const api = createMobileChromecast(fixture.native, { acquire() { return () => {} } })

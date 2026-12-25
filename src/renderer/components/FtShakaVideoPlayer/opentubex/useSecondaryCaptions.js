@@ -4,6 +4,7 @@ import store from '../../../store/index'
 import { findCaptionByLocale } from '../../../../captionLanguages'
 import { getActiveCueText } from '../../../helpers/player/secondary-captions'
 import { getSubtitleRequestUrl } from '../../../helpers/player/subtitleCookies'
+import { toStyledYouTubeCaptionUrl } from '../../../helpers/player/youtubeTimedText'
 import { TranslationDownloadNotConfirmedError } from '../../../helpers/translation/downloadConfirmation'
 
 /**
@@ -108,7 +109,7 @@ export function useSecondaryCaptions({
 
     try {
       // Restored captions translate like automatic translations
-      const url = await getSubtitleRequestUrl(caption.url, store.getters, undefined, undefined, { automatic: !remember })
+      const url = await getSubtitleRequestUrl(toStyledYouTubeCaptionUrl(caption.url), store.getters, undefined, undefined, { automatic: !remember })
       const response = await fetch(url, { signal })
       if (!response.ok) {
         throw new Error(`Secondary captions request failed with HTTP ${response.status}`)
