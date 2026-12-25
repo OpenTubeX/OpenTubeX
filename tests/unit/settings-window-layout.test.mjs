@@ -145,8 +145,7 @@ test('opening touch settings focuses the close button without raising the softwa
       isNarrowLayout: ref(narrow),
       settingsCloseButtonRef: focus('close'),
       settingsSearchInputRef: focus('search'),
-      settingsResizeObserver: {},
-      observationScheduled: false
+      settingsResizeObserver: {}
     })
     assert.deepEqual(focused, [expected])
   }

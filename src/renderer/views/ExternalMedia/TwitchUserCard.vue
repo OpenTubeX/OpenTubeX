@@ -174,11 +174,9 @@ useScrollClamp(scrollport, scrollportContent)
 
 /** @type {import('vue').Ref<import('./twitchChat').TwitchChatUser | null>} */
 const profile = ref(null)
-let generation = 0
 let controller = null
 
 async function loadProfile() {
-  const current = ++generation
   controller?.abort()
   controller = new AbortController()
   const { signal } = controller
@@ -189,10 +187,10 @@ async function loadProfile() {
     const loaded = signedIn
       ? await withTwitchAccount(account => fetchTwitchChatUser(appFetch, account.accessToken, props.login, props.channelId, signal), signedIn)
       : await fetchTwitchChatUser(appFetch, null, props.login, props.channelId, signal)
-    if (current === generation) profile.value = loaded
+    if (!signal.aborted) profile.value = loaded
   } catch (error) {
     // The card still shows what the chat knows.
-    if (current === generation && !signal.aborted) console.warn('Could not load the Twitch user', error)
+    if (!signal.aborted) console.warn('Could not load the Twitch user', error)
   }
 }
 // The channel's ID can arrive after the card opened.

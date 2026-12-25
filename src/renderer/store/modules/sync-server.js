@@ -156,7 +156,7 @@ let eventsRefresh = null
 const activeSyncClients = new Set()
 // Clients of syncs and refreshes that start on their own and retry later
 const backgroundSyncClients = new Set()
-let lifecycleSyncStarted = false
+let listenersInstalled = false
 // Startup skipped the server while offline, see the reconnect listener
 let initializationDeferred = false
 // A recovery run deferred it, which may happen while the server is reachable,
@@ -164,9 +164,6 @@ let initializationDeferred = false
 let initializationDeferredByRecovery = false
 /** The full sync that a reconnect started, while it runs. */
 let reconnectSync = null
-let reminderSyncListenerStarted = false
-let notificationSyncListenerStarted = false
-let commentPinSyncListenerStarted = false
 let deviceRefreshId = 0
 // Automatic syncs in a row that failed because the server stayed busy.
 let automaticBusyFailures = 0
@@ -2011,20 +2008,14 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
  * @param {{ dispatch: Function, rootState: any }} context
  */
 function installSyncServerListeners({ dispatch, rootState }) {
-  if (!reminderSyncListenerStarted && process.env.IS_NATIVE) {
-    reminderSyncListenerStarted = true
+  if (listenersInstalled) return
+  listenersInstalled = true
+  if (process.env.IS_NATIVE) {
     liveReminder.onUpdated(() => dispatch('scheduleSyncServer', 'liveReminders'))
-  }
-  if (!notificationSyncListenerStarted && process.env.IS_NATIVE) {
-    notificationSyncListenerStarted = true
     notificationHistory.onDismissed(() => dispatch('scheduleSyncServer', 'notificationDismissals'))
   }
-  if (!commentPinSyncListenerStarted) {
-    commentPinSyncListenerStarted = true
-    onCommentPinsSaved(() => dispatch('scheduleSyncServer', 'commentPins'))
-  }
-  if (!lifecycleSyncStarted && typeof window !== 'undefined') {
-    lifecycleSyncStarted = true
+  onCommentPinsSaved(() => dispatch('scheduleSyncServer', 'commentPins'))
+  if (typeof window !== 'undefined') {
     const reconnect = () => {
       const settings = rootState.settings
       // Android freezes a hidden app, which could leave the offline edits unsent.

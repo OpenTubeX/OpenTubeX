@@ -730,7 +730,6 @@ function restoreParentSubpageScroll() {
 }
 let settingsResizeObserver = null
 let settingsSectionResizeObserver = null
-let observationScheduled = false
 let boundsSaveTimer = null
 let boundsAnimation = null
 let searchHighlightTimer = null
@@ -1072,7 +1071,6 @@ onUpdated(() => {
 })
 let removeAndroidBackView = null
 onMounted(() => {
-  handleMounted()
   if (process.env.IS_ANDROID && settingsWindowRef.value) {
     removeAndroidBackView = registerAndroidBackView(settingsWindowRef.value, options => createAndroidBackSlidePreview({
       ...options,
@@ -1202,12 +1200,7 @@ function handleMounted() {
         : settingsSearchInputRef.value ?? settingsCloseButtonRef.value
     initialFocus?.focus()
   })
-  if (settingsResizeObserver !== null || observationScheduled) {
-    return
-  }
-  observationScheduled = true
   nextTick(() => {
-    observationScheduled = false
     const element = settingsWindowRef.value
     if (!element) return
     handleResize(element.clientWidth)
@@ -1238,7 +1231,6 @@ function handleMounted() {
 }
 
 function stopObserving() {
-  observationScheduled = false
   settingsResizeObserver?.disconnect()
   settingsResizeObserver = null
   clearPendingContentScrollTop()
