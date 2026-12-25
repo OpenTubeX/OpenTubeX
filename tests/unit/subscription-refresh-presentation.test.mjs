@@ -60,40 +60,38 @@ function setup(channelCount, presented = true, feed = 'videos', isLargeFeed = un
   }
 }
 
-for (const feed of ['videos']) {
-  test(`a large ${feed} refresh publishes its first channel immediately and later ones in batches`, async () => {
-    const app = setup(40, true, feed)
-    try {
-      await app.channel()
-      assert.deepEqual(app.delays, [0])
-      await app.flush()
-      assert.equal(app.updates, 1)
+test('a large videos refresh publishes its first channel immediately and later ones in batches', async () => {
+  const app = setup(40, true, 'videos')
+  try {
+    await app.channel()
+    assert.deepEqual(app.delays, [0])
+    await app.flush()
+    assert.equal(app.updates, 1)
 
-      app.advance(500)
-      for (let index = 0; index < 10; index++) await app.channel()
-      assert.deepEqual(app.delays, [1500])
-      app.advance(1500)
-      await app.flush()
-      assert.equal(app.updates, 2)
-    } finally { app.scope.stop() }
-  })
+    app.advance(500)
+    for (let index = 0; index < 10; index++) await app.channel()
+    assert.deepEqual(app.delays, [1500])
+    app.advance(1500)
+    await app.flush()
+    assert.equal(app.updates, 2)
+  } finally { app.scope.stop() }
+})
 
-  test(`a large ${feed} refresh publishes pending results promptly when completed or cancelled`, async () => {
-    const app = setup(40, true, feed)
-    try {
-      await app.channel()
-      await app.flush()
-      app.advance(50)
-      await app.channel()
-      assert.deepEqual(app.delays, [1950])
-      app.state.getSubscriptionFeedRefreshInProgress = false
-      await nextTick()
-      assert.deepEqual(app.delays, [50])
-      await app.flush()
-      assert.equal(app.updates, 2)
-    } finally { app.scope.stop() }
-  })
-}
+test('a large videos refresh publishes pending results promptly when completed or cancelled', async () => {
+  const app = setup(40, true, 'videos')
+  try {
+    await app.channel()
+    await app.flush()
+    app.advance(50)
+    await app.channel()
+    assert.deepEqual(app.delays, [1950])
+    app.state.getSubscriptionFeedRefreshInProgress = false
+    await nextTick()
+    assert.deepEqual(app.delays, [50])
+    await app.flush()
+    assert.equal(app.updates, 2)
+  } finally { app.scope.stop() }
+})
 
 test('slow publications lengthen the batch interval of a large refresh', async () => {
   const app = setup(40, true, 'videos', undefined, 500)

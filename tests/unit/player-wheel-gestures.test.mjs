@@ -18,7 +18,7 @@ class ElementStub {
   }
 }
 
-function wheel (target, settings, modifiers = {}) {
+function wheel (target, settings) {
   const calls = []
   const state = {
     Element: ElementStub,
@@ -31,22 +31,18 @@ function wheel (target, settings, modifiers = {}) {
     mouseScrollSkipHandler: () => calls.push('seek'),
   }
   const handle = vm.runInNewContext(`(${handler})`, connectPlayerScope(state))
-  handle({ target, ...modifiers })
+  handle({ target })
   return calls
 }
 
-for (const [setting, action, modifiers] of [
-  ['videoSkipMouseScroll', 'seek', {}],
-]) {
-  test(`${action} wheel gestures reach the SVG inside the play button (${Object.keys(modifiers)})`, () => {
-    const settings = { [setting]: { value: true } }
-    const button = new ElementStub('shaka-play-button')
-    assert.deepEqual(wheel(button, settings, modifiers), [action])
-    const icon = new ElementStub('shaka-ui-icon', button)
-    assert.deepEqual(wheel(icon, settings, modifiers), [action])
-    assert.deepEqual(wheel(new ElementStub('', icon), settings, modifiers), [action])
-  })
-}
+test('seek wheel gestures reach the SVG inside the play button', () => {
+  const settings = { videoSkipMouseScroll: { value: true } }
+  const button = new ElementStub('shaka-play-button')
+  assert.deepEqual(wheel(button, settings), ['seek'])
+  const icon = new ElementStub('shaka-ui-icon', button)
+  assert.deepEqual(wheel(icon, settings), ['seek'])
+  assert.deepEqual(wheel(new ElementStub('', icon), settings), ['seek'])
+})
 
 test('menu buttons, the seek bar, and other toolbar controls keep their wheel events', () => {
   const settings = {

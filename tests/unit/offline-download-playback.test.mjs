@@ -300,55 +300,51 @@ test('history keeps its stored metadata while a download plays without metadata'
   assert.deepEqual([saved[0].title, saved[0].description, saved[0].viewCount], ['Stored title', 'Stored description', 42])
 })
 
-for (const android of [false]) {
-  test(`${android ? 'Android' : 'Electron'} selects the requested path among duplicate downloaded video IDs`, () => {
-    const methods = runInNewContext(`({ ${watchMembers('applyDownloadedPlaybackSource')} })`, {
-      process: { env: { IS_CAPACITOR: android } },
-      Capacitor: { convertFileSrc: path => `native:${path}` },
-      downloadedFileMimeType,
-      isSectionDownload,
-      applySource,
-    })
-    const files = [
-      { videoId: 'dupevideo01', path: '/downloads/First.webm', available: true, title: 'First local take', author: 'First Channel', authorId: 'first-channel' },
-      { videoId: 'dupevideo01', path: '/downloads/Later #2.webm', available: true, title: 'Later local take', author: 'Later Channel', authorId: 'later-channel' },
-    ]
-    const watch = {
-      ...methods,
-      videoId: 'dupevideo01',
-      holdCurrentMedia: () => null,
-      tabRoute: { query: { downloadId: '43', downloadFilePath: files[1].path } },
-      $store: { getters: { getYtDlpDownloads: { 43: { status: 'completed', mode: 'video', files } } } },
-      downloadedPlaybackWithoutMetadata: true,
-      videoTitle: files[0].title,
-      channelName: files[0].author,
-      channelId: files[0].authorId,
-      initializePlaybackRate() {},
-      initializeVideoQuality() {},
-      updateTitle() {},
-      cacheOnlinePlaybackSource() {},
-      playbackSourceKey: 0,
-      get preferredDownload() { return preferredDownload.call(this) },
-      t: key => key,
-    }
-    assert.equal(watch.applyDownloadedPlaybackSource(), files[1])
-    assert.equal(watch.legacyFormats[0].url, android
-      ? `native:${files[1].path}`
-      : `downloadmedia://file/43/dupevideo01?path=${encodeURIComponent(files[1].path)}`)
-    assert.equal(watch.videoTitle, files[1].title)
-    assert.equal(watch.channelName, files[1].author)
-    assert.equal(watch.channelId, files[1].authorId)
-    watch.tabRoute.query.downloadFilePath = files[0].path
-    assert.equal(watch.applyDownloadedPlaybackSource(), files[0])
-    assert.equal(watch.videoTitle, files[0].title)
-    assert.equal(watch.channelName, files[0].author)
-    watch.videoTitle = 'Logical video metadata'
-    watch.applyDownloadedPlaybackSource(43, null)
-    assert.equal(watch.videoTitle, 'Logical video metadata', 'Format controls preserve the video metadata')
-    watch.tabRoute.query.downloadFilePath = '/downloads/Missing.webm'
-    assert.equal(watch.applyDownloadedPlaybackSource(), false, 'An explicit missing path must not select a different copy')
+test('Electron selects the requested path among duplicate downloaded video IDs', () => {
+  const methods = runInNewContext(`({ ${watchMembers('applyDownloadedPlaybackSource')} })`, {
+    process: { env: { IS_CAPACITOR: false } },
+    Capacitor: { convertFileSrc: path => `native:${path}` },
+    downloadedFileMimeType,
+    isSectionDownload,
+    applySource,
   })
-}
+  const files = [
+    { videoId: 'dupevideo01', path: '/downloads/First.webm', available: true, title: 'First local take', author: 'First Channel', authorId: 'first-channel' },
+    { videoId: 'dupevideo01', path: '/downloads/Later #2.webm', available: true, title: 'Later local take', author: 'Later Channel', authorId: 'later-channel' },
+  ]
+  const watch = {
+    ...methods,
+    videoId: 'dupevideo01',
+    holdCurrentMedia: () => null,
+    tabRoute: { query: { downloadId: '43', downloadFilePath: files[1].path } },
+    $store: { getters: { getYtDlpDownloads: { 43: { status: 'completed', mode: 'video', files } } } },
+    downloadedPlaybackWithoutMetadata: true,
+    videoTitle: files[0].title,
+    channelName: files[0].author,
+    channelId: files[0].authorId,
+    initializePlaybackRate() {},
+    initializeVideoQuality() {},
+    updateTitle() {},
+    cacheOnlinePlaybackSource() {},
+    playbackSourceKey: 0,
+    get preferredDownload() { return preferredDownload.call(this) },
+    t: key => key,
+  }
+  assert.equal(watch.applyDownloadedPlaybackSource(), files[1])
+  assert.equal(watch.legacyFormats[0].url, `downloadmedia://file/43/dupevideo01?path=${encodeURIComponent(files[1].path)}`)
+  assert.equal(watch.videoTitle, files[1].title)
+  assert.equal(watch.channelName, files[1].author)
+  assert.equal(watch.channelId, files[1].authorId)
+  watch.tabRoute.query.downloadFilePath = files[0].path
+  assert.equal(watch.applyDownloadedPlaybackSource(), files[0])
+  assert.equal(watch.videoTitle, files[0].title)
+  assert.equal(watch.channelName, files[0].author)
+  watch.videoTitle = 'Logical video metadata'
+  watch.applyDownloadedPlaybackSource(43, null)
+  assert.equal(watch.videoTitle, 'Logical video metadata', 'Format controls preserve the video metadata')
+  watch.tabRoute.query.downloadFilePath = '/downloads/Missing.webm'
+  assert.equal(watch.applyDownloadedPlaybackSource(), false, 'An explicit missing path must not select a different copy')
+})
 
 test('Electron protocol lookup accepts only the requested file recorded in the download', async () => {
   const mainSource = await readFile(new URL('../../src/main/ytDlpDownloads.js', import.meta.url), 'utf8')

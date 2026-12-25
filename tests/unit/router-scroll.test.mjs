@@ -7,17 +7,15 @@ const source = await readFile(new URL('../../src/renderer/router/index.js', impo
 const start = source.indexOf('  scrollBehavior(')
 const behavior = source.slice(start, source.indexOf('\n})', start))
 
-for (const platform of ['IS_CAPACITOR']) {
-  test(`${platform} leaves saved scroll restoration to the tab navigation service`, () => {
-    const timers = []
-    const scroll = vm.runInNewContext(`({${behavior}}).scrollBehavior`, {
-      process: { env: { [platform]: true, IS_NATIVE: true } },
-      setTimeout: callback => timers.push(callback)
-    })
-    assert.equal(scroll({}, {}, null), false, 'A delayed router reset would overwrite the restored tab position')
-    assert.equal(timers.length, 0)
+test('Capacitor leaves saved scroll restoration to the tab navigation service', () => {
+  const timers = []
+  const scroll = vm.runInNewContext(`({${behavior}}).scrollBehavior`, {
+    process: { env: { IS_CAPACITOR: true, IS_NATIVE: true } },
+    setTimeout: callback => timers.push(callback)
   })
-}
+  assert.equal(scroll({}, {}, null), false, 'A delayed router reset would overwrite the restored tab position')
+  assert.equal(timers.length, 0)
+})
 
 test('web navigation still restores browser history scrolling', async () => {
   const scroll = vm.runInNewContext(`({${behavior}}).scrollBehavior`, {

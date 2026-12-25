@@ -252,29 +252,27 @@ test('the notification cancel action also cancels the RSS refresh of the combine
   assert.deepEqual(calls, ['subscriptions', 'rss'])
 })
 
-for (const method of ['requestSubscriptionRefreshCancellation']) {
-  test(`${method} keeps an existing future automatic-refresh deadline`, async t => {
-    const deadline = Date.now() + 120000
-    const { context, deadlines } = await setupCancellation(t, { deadline })
-    context[method]()
-    assert.deepEqual(deadlines(), { stored: deadline, scheduled: [deadline] })
-  })
+test('cancelling a refresh keeps an existing future automatic-refresh deadline', async t => {
+  const deadline = Date.now() + 120000
+  const { context, deadlines } = await setupCancellation(t, { deadline })
+  context.requestSubscriptionRefreshCancellation()
+  assert.deepEqual(deadlines(), { stored: deadline, scheduled: [deadline] })
+})
 
-  test(`${method} schedules a missing automatic-refresh deadline`, async t => {
-    const { context, deadlines } = await setupCancellation(t, { deadline: null })
-    const before = Date.now()
-    context[method]()
-    const { stored, scheduled } = deadlines()
-    assert.ok(stored >= before + 60000)
-    assert.deepEqual(scheduled, [stored])
-  })
+test('cancelling a refresh schedules a missing automatic-refresh deadline', async t => {
+  const { context, deadlines } = await setupCancellation(t, { deadline: null })
+  const before = Date.now()
+  context.requestSubscriptionRefreshCancellation()
+  const { stored, scheduled } = deadlines()
+  assert.ok(stored >= before + 60000)
+  assert.deepEqual(scheduled, [stored])
+})
 
-  test(`${method} clears the deadline when automatic refresh is disabled`, async t => {
-    const { context, deadlines } = await setupCancellation(t, { deadline: Date.now() + 120000, enabled: false })
-    context[method]()
-    assert.deepEqual(deadlines(), { stored: null, scheduled: [null] })
-  })
-}
+test('cancelling a refresh clears the deadline when automatic refresh is disabled', async t => {
+  const { context, deadlines } = await setupCancellation(t, { deadline: Date.now() + 120000, enabled: false })
+  context.requestSubscriptionRefreshCancellation()
+  assert.deepEqual(deadlines(), { stored: null, scheduled: [null] })
+})
 
 test('cancelling an automatic refresh keeps the other overdue feeds from starting in its place', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] })

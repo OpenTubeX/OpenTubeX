@@ -14,15 +14,13 @@ function canSeekLive(props) {
   }))
 }
 
-for (const playbackEngine of ['yt-dlp']) {
-  for (const [manifestMimeType, manifestSrc] of [
-    ['application/dash+xml', 'https://example.com/live.mpd'],
-    ['application/x-mpegurl', 'https://example.com/playlist_type/DVR/live.m3u8']
-  ]) {
-    test(`${playbackEngine} hides seeking when DVR is disabled, even with ${manifestSrc}`, () => {
-      assert.equal(canSeekLive({ playbackEngine, manifestMimeType, manifestSrc, isLiveDvrEnabled: false }), false)
-    })
-  }
+for (const [manifestMimeType, manifestSrc] of [
+  ['application/dash+xml', 'https://example.com/live.mpd'],
+  ['application/x-mpegurl', 'https://example.com/playlist_type/DVR/live.m3u8']
+]) {
+  test(`yt-dlp hides seeking when DVR is disabled, even with ${manifestSrc}`, () => {
+    assert.equal(canSeekLive({ playbackEngine: 'yt-dlp', manifestMimeType, manifestSrc, isLiveDvrEnabled: false }), false)
+  })
 }
 
 test('built-in live playback never offers seeking with HLS', () => {
