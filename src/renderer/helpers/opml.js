@@ -100,13 +100,23 @@ function escapeXml(value) {
  * Write a subscription list that other apps can import. The feeds are wrapped
  * in one outline named `title`.
  * @param {string} title
- * @param {{ xmlUrl: string, title: string }[]} feeds
+ * @param {{ xmlUrl: string, title: string, groups?: string[] }[]} feeds `groups`
+ * names the folders that list the feed. Without any, it is listed outside of them.
  */
 export function buildOpml(title, feeds) {
-  const outlines = feeds.map(feed => {
+  /** @type {Map<string, string[]>} */
+  const folders = new Map()
+  const outlines = []
+  for (const feed of feeds) {
     const name = escapeXml(feed.title)
-    return `<outline text="${name}" title="${name}" type="rss" xmlUrl="${escapeXml(feed.xmlUrl)}"/>`
-  })
-  const wrapper = escapeXml(title)
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<opml version="1.1"><head><title>${wrapper}</title></head><body><outline text="${wrapper}" title="${wrapper}">${outlines.join('')}</outline></body></opml>\n`
+    const outline = `<outline text="${name}" title="${name}" type="rss" xmlUrl="${escapeXml(feed.xmlUrl)}"/>`
+    if (!feed.groups?.length) outlines.push(outline)
+    for (const group of feed.groups ?? []) {
+      if (!folders.has(group)) folders.set(group, [])
+      folders.get(group).push(outline)
+    }
+  }
+  const wrap = (name, content) => `<outline text="${escapeXml(name)}" title="${escapeXml(name)}">${content.join('')}</outline>`
+  const content = [...Array.from(folders, ([name, feedOutlines]) => wrap(name, feedOutlines)), ...outlines]
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<opml version="1.1"><head><title>${escapeXml(title)}</title></head><body>${wrap(title, content)}</body></opml>\n`
 }

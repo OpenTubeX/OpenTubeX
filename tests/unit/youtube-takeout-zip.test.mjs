@@ -73,11 +73,15 @@ const playlistId = `PL${'p'.repeat(32)}`
 const watchHistory = JSON.stringify([{ header: 'YouTube', title: 'Watched video', titleUrl: 'https://www.youtube.com/watch?v=abcdefghijk', time: '2025-01-01T00:00:00Z', products: ['YouTube'] }])
 const searchHistory = JSON.stringify([{ header: 'YouTube', title: 'Searched for query', titleUrl: 'https://www.youtube.com/results?search_query=query', time: '2025-01-01T00:00:00Z', products: ['YouTube'] }])
 
+// An ad watched from the search results, which the search history lists too
+const searchAd = JSON.stringify([{ ...JSON.parse(watchHistory)[0], details: [{ name: 'From Google Ads' }] }])
+
 test('detects Takeout entries by content under any localized path', () => {
   const entries = [
     ['subscriptions', `Kanal-ID,Kanal-URL,Kanaltitel\n${channelId},http://www.youtube.com/channel/${channelId},Kanal\n`],
     ['history', watchHistory.replaceAll('=', '\\u003d')],
     ['searchHistory', searchHistory],
+    ['searchHistory', `[${searchAd.slice(1, -1)},${searchHistory.slice(1, -1)}]`],
     ['playlists', '影片 ID,播放清單影片的建立時間戳記\n-abcdefghij,2025-01-01T00:00:00+00:00\n'],
     ['playlistMetadata', `Playlist-ID,Titel\n${playlistId},Liste\n`],
     ['playlistMetadata', `Playlist-ID,Titel\nFL${channelId.slice(2)},Favoriten\n${playlistId},Liste\n`],
@@ -117,6 +121,9 @@ test('classifies a partial head by its first complete record', () => {
   const metadata = `Playlist ID,Playlist Description (Original)\n${playlistId},"Line one\nline two"\n${playlistId},"unfinished`
   assert.equal(sniffTakeoutEntry('playlists/playlists.csv', metadata, false), 'playlistMetadata')
   assert.equal(sniffTakeoutEntry('playlists/List-videos.csv', 'Video ID,Playlist video creation timestamp\nabcdefghijk,2025-01', false), null)
+  // The details that tell an ad from a watched video can be cut off
+  const searches = `[${searchHistory.slice(1, -1)},${searchAd.slice(1, searchAd.indexOf('"details"'))}`
+  assert.equal(sniffTakeoutEntry('history/search-history.json', searches, false), 'searchHistory')
 })
 
 test('imports localized playlist metadata by matching titles to file names', async () => {

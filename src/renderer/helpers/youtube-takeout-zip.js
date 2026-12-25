@@ -8,7 +8,27 @@ const CHANNEL_ID_PATTERN = /^UC[\w-]{22}$/
 // User playlists, favorites, liked videos, uploads, albums, watch later and liked music.
 const PLAYLIST_ID_PATTERN = /^(?:PL[\w-]{16,}|(?:FL|LL|UU)[\w-]{22}|OLAK5uy_[\w-]+|WL|LM)$/
 const TIMESTAMP_PATTERN = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/
-const ACTIVITY_URL_PATTERN = /"titleUrl"\s*:\s*"https:\/\/www\.youtube\.com\/(watch\?v|results\?search_query)/g
+const ACTIVITY_URL_PATTERN = /^\s*:\s*"https:\/\/www\.youtube\.com\/(watch\?v|results\?search_query)/
+
+/**
+ * Whether activity records are watches, searches, or both. The search history
+ * also lists ads watched from the results, so ads only count when there is
+ * nothing else. They are the only records with `details`, after the URL.
+ * @param {string} text
+ * @param {boolean} complete Whether the last record is whole.
+ */
+function getActivityKinds(text, complete) {
+  const records = text.split('"titleUrl"').slice(1)
+  // Its details may be cut off
+  if (!complete && records.length > 1) { records.pop() }
+  const kinds = new Set()
+  const adKinds = new Set()
+  for (const record of records) {
+    const kind = record.match(ACTIVITY_URL_PATTERN)?.[1]
+    if (kind) { (/"details"\s*:/.test(record) ? adKinds : kinds).add(kind) }
+  }
+  return kinds.size > 0 ? kinds : adKinds
+}
 
 /**
  * Classify an entry by its content. Takeout localizes folder names, file
@@ -27,7 +47,7 @@ export function sniffTakeoutEntry(path, head, complete) {
     if (!text.trimStart().startsWith('[')) { return null }
     if (/"resourceId"\s*:\s*\{[^{}]*"channelId"/.test(text)) { return 'subscriptions' }
     // My Activity mixes watches and searches; YouTube's own export splits them.
-    const kinds = new Set(Array.from(text.matchAll(ACTIVITY_URL_PATTERN), match => match[1]))
+    const kinds = getActivityKinds(text, complete)
     if (kinds.size !== 1) { return null }
     return kinds.has('watch?v') ? 'history' : 'searchHistory'
   }

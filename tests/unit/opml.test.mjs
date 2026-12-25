@@ -77,6 +77,13 @@ test('writes OPML that reads back with the same feeds', () => {
     { xmlUrl: 'https://feeds.example.test/show.xml', title: "It's a show" },
   ]
   assert.deepEqual(parseOpmlFeeds(buildOpml('RSS Feeds', feeds)), feeds.map(feed => ({ ...feed, folders: [] })))
+
+  // A feed in several groups is listed in each
+  const [first, second] = feeds
+  const grouped = buildOpml('YouTube Subscriptions', [{ ...first, groups: ['Q & A', 'News'] }, { ...second, groups: ['News'] }])
+  assert.deepEqual(parseOpmlFeeds(grouped), [
+    { ...first, folders: ['Q & A'] }, { ...first, folders: ['News'] }, { ...second, folders: ['News'] },
+  ])
 })
 
 test('names feeds by their outline text without a title', () => {

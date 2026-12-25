@@ -43,6 +43,23 @@ test('history imports detect each format and convert it to records', () => {
   assert.equal(detectImportFormat('history', 'other.json', { subscriptions: [] }), null)
 })
 
+test('imports every detail of the media that the history export has', () => {
+  const record = {
+    ...freeTubeRecord,
+    _id: 'https://media.example.test/videos/1',
+    videoId: 'https://media.example.test/videos/1',
+    description: '',
+    thumbnail: 'https://media.example.test/thumbnail.jpg',
+    authorThumbnail: 'https://media.example.test/avatar.jpg',
+    isMusic: true,
+    isUpcoming: false,
+    liveNow: false,
+  }
+  assert.deepEqual(convertFreeTubeWatchHistory([record]), { records: [record], skipped: 0, unknownKeys: [] })
+  const { records: [unsafe] } = convertFreeTubeWatchHistory([{ ...record, thumbnail: 'file:///etc/passwd', authorThumbnail: {} }])
+  assert.deepEqual([unsafe.thumbnail, unsafe.authorThumbnail], [undefined, undefined])
+})
+
 test('search history and playlist imports detect each format', () => {
   const searches = [
     ['search-history.db', [{ _id: 'query', lastUpdatedAt: 1 }], 'OpenTubeX'],
