@@ -6,6 +6,18 @@ const tracked = new Map()
 let observer = null
 
 /**
+ * Not created in the composable, where the shared observer would keep the
+ * first component's element from being collected.
+ * @param {IntersectionObserverEntry[]} entries
+ */
+function handleEntries(entries) {
+  for (const { target, isIntersecting } of entries) {
+    const state = tracked.get(target)
+    if (state !== undefined) state.value = isIntersecting
+  }
+}
+
+/**
  * Whether the element shows in the window, from one observer that all share.
  *
  * Running CSS animations keep the WebView drawing every frame, also once their
@@ -22,12 +34,7 @@ export function useOnScreen(elementRef) {
   onMounted(() => {
     element = elementRef.value
     if (element === null) return
-    observer ??= new IntersectionObserver(entries => {
-      for (const { target, isIntersecting } of entries) {
-        const state = tracked.get(target)
-        if (state !== undefined) state.value = isIntersecting
-      }
-    })
+    observer ??= new IntersectionObserver(handleEntries)
     tracked.set(element, onScreen)
     observer.observe(element)
   })

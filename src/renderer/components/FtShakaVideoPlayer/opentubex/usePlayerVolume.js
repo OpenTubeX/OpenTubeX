@@ -210,7 +210,8 @@ export function usePlayerVolume({
       if (remembered !== null) ({ volume, muted } = remembered)
       // Also remember a device's first volume, so that changing another device's doesn't affect it
       setRememberedPlayerVolume(volume, muted, volumeDevice)
-      refreshAudioOutputDevice()
+      // Inlined, the listeners it adds would keep the first player from being collected
+      /** @__NOINLINE__ */ refreshAudioOutputDevice()
     }
     if (volume > 0) audibleVolume = volume
 
