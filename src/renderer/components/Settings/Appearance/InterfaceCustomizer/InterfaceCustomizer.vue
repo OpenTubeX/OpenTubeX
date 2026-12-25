@@ -35,24 +35,30 @@
       />
       <div
         v-if="listsTabs"
+        ref="tabListRef"
         v-overlay-scrollbars
         class="customizerTabList"
       >
-        <FtSettingsSection
-          :title="title"
-          hide-title
+        <div
+          ref="tabListContentRef"
+          class="customizerTabListContent"
         >
-          <div class="settingsRows">
-            <FtSettingsRow
-              v-for="tab in tabs"
-              :key="tab.id"
-              :title="tab.label"
-              :icon="tab.icon"
-              :subpage="`${subpage}-${tab.id}`"
-              @open="selectTab(tab.id)"
-            />
-          </div>
-        </FtSettingsSection>
+          <FtSettingsSection
+            :title="title"
+            hide-title
+          >
+            <div class="settingsRows">
+              <FtSettingsRow
+                v-for="tab in tabs"
+                :key="tab.id"
+                :title="tab.label"
+                :icon="tab.icon"
+                :subpage="`${subpage}-${tab.id}`"
+                @open="openListedTab(tab.id)"
+              />
+            </div>
+          </FtSettingsSection>
+        </div>
       </div>
       <InterfaceCustomizerPanel
         v-else
@@ -71,7 +77,7 @@
     :title="activeTab.label"
     :icon="activeTab.icon"
     flush
-    @close="listedTabOpen = false"
+    @close="closeListedTab"
   >
     <template #breadcrumb-action>
       <FtSyncedSettingIndicator
@@ -91,6 +97,7 @@
         @labels-fit="handleTabsFit"
       />
       <InterfaceCustomizerPanel
+        :id="`${idPrefix}-panel`"
         v-model:preview-mode="activePreviewMode"
         :tab="activeTab"
         :scroll-tops="editorScrollTops"
@@ -100,7 +107,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, reactive, ref, useId } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, useId, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtSettingsRow from '../../../FtSettingsRow/FtSettingsRow.vue'
@@ -112,6 +119,7 @@ import InterfaceCustomizerTabs from './InterfaceCustomizerTabs.vue'
 
 import store from '../../../../store/index'
 import { usePhoneLayout } from '../../../../composables/usePhoneLayout'
+import { useScrollClamp } from '../../../../composables/useScrollClamp'
 
 const props = defineProps({
   // The `data-settings-subpage` name of the launcher, which settings search opens
@@ -274,6 +282,7 @@ const tabsFit = ref(true)
 const listsTabs = computed(() => hasTabs.value && !tabsFit.value)
 const listedTabOpen = ref(false)
 const showsListedTab = computed(() => listsTabs.value && listedTabOpen.value)
+useScrollClamp(useTemplateRef('tabListRef'), useTemplateRef('tabListContentRef'))
 
 function openCustomizer() {
   listedTabOpen.value = false
@@ -286,6 +295,25 @@ function selectTab(tabId) {
   listedTabOpen.value = true
 }
 
+function openListedTab(tabId) {
+  selectTab(tabId)
+  focusShownView()
+}
+
+function closeListedTab() {
+  listedTabOpen.value = false
+  focusShownView()
+}
+
+/** Showing another view removes the focused control, so the open panel, its row in the list or its tab takes the focus. */
+async function focusShownView() {
+  await nextTick()
+  let selector = `#${idPrefix}-tab-${activeTabId.value}`
+  if (showsListedTab.value) selector = `#${idPrefix}-panel`
+  else if (listsTabs.value) selector = `[data-settings-subpage="${props.subpage}-${activeTabId.value}"]`
+  document.querySelector(selector)?.focus({ preventScroll: true })
+}
+
 /**
  * Where the tabs stop fitting because the window narrowed, the open tab stays
  * open instead of giving way to the list.
@@ -293,8 +321,10 @@ function selectTab(tabId) {
  * @param {boolean} resized
  */
 function handleTabsFit(fits, resized) {
-  if (!fits && resized && tabsFit.value) listedTabOpen.value = true
+  if (fits === tabsFit.value) return
+  if (!fits && resized) listedTabOpen.value = true
   tabsFit.value = fits
+  if (document.activeElement?.closest('.interfaceCustomizer')) focusShownView()
 }
 </script>
 

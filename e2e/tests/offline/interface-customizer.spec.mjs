@@ -264,6 +264,7 @@ test.describe('interface customizer', () => {
       const customizer = (await openInterfaceCustomizer(page, 'mini player')).filter({ visible: true })
       const tabs = customizer.getByRole('tab', { name: longLabel })
       const row = customizer.getByRole('button', { name: longLabel })
+      const panel = customizer.locator('.customizerPanel')
       const breadcrumb = page.locator('.settingsBreadcrumb')
       const back = page.locator('.settingsBackButton')
       await expect(tabs).toBeVisible()
@@ -273,14 +274,30 @@ test.describe('interface customizer', () => {
       await expect(tabs).toBeHidden()
       await expect(customizer.locator('.miniPlayerPreview')).toBeVisible()
       await expect(breadcrumb).toContainText('Mini player')
+      await expect(panel).toBeFocused()
       await back.click()
-      await expect(customizer.locator('.customizerPanel')).toHaveCount(0)
+      await expect(panel).toHaveCount(0)
+      await expect(customizer.getByRole('button', { name: 'Mini player' })).toBeFocused()
+
+      // The list keeps a valid scroll position when it gets room for more of its rows.
+      const list = customizer.locator('.customizerTabList')
+      await page.setViewportSize({ width: 360, height: 260 })
+      await expect.poll(() => list.evaluate(element => {
+        element.scrollTop = element.scrollHeight
+        return element.scrollTop
+      })).toBeGreaterThan(20)
+      await page.setViewportSize({ width: 360, height: 280 })
+      await expectScrollAtRenderedEnd(list)
+      await page.setViewportSize({ width: 360, height: 700 })
+
       await row.click()
+      await expect(panel).toBeFocused()
       await expect(customizer.locator('.selectedAction').first()).toBeVisible()
 
       // Widening shows the opened tab in the tab bar again.
       await page.setViewportSize({ width: 1200, height: 800 })
       await expect(tabs).toHaveAttribute('aria-selected', 'true')
+      await expect(tabs).toBeFocused()
       await expect(breadcrumb).not.toContainText(longLabel)
       await back.click()
 

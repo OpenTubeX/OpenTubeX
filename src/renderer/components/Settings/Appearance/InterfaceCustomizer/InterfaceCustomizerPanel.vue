@@ -1,5 +1,8 @@
 <template>
-  <div class="customizerPanel">
+  <div
+    class="customizerPanel"
+    tabindex="-1"
+  >
     <section
       class="customizerPreview"
       :aria-label="t('Settings.Interface Customizer.Preview')"
