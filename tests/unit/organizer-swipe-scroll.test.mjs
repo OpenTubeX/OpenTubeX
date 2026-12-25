@@ -1,12 +1,8 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
-import { nextTick, ref, watch } from 'vue'
+import { nextTick, ref } from 'vue'
 
-const source = readFileSync(new URL('../../src/renderer/components/TabBar/CapacitorPhoneTabSwitcher.vue', import.meta.url), 'utf8')
-const controller = source.slice(source.indexOf('let organizerTransition ='), source.indexOf('defineExpose({ organizerSwipe })'))
-const openWatcher = source.slice(source.indexOf('watch(open, async'), source.indexOf('watch(() => open.value && !organizerGesture.value'))
+import { mountPhoneTabSwitcher } from '../helpers/phone-tab-switcher.mjs'
 
 for (const ending of ['short', 'reverse', 'pointercancel', 'resize', 'commit', 'select while settling', 'resize while settling', 'focus while settling']) {
   test(`organizer preserves the saved viewport after ${ending}`, async t => {
@@ -16,31 +12,21 @@ for (const ending of ['short', 'reverse', 'pointercancel', 'resize', 'commit', '
     const listeners = new Map()
     let focused = null
     let finishAnimation
-    const context = vm.createContext({
-      props: { enabled: true },
+    const { bindings: { organizerSwipe: gesture, organizerGesture }, unmount } = await mountPhoneTabSwitcher({
       open,
-      disposed: false,
-      document: { querySelector: () => ({}) },
-      window: { innerHeight: 800, addEventListener(name, listener) { listeners.set(name, listener) }, removeEventListener(name) { listeners.delete(name) } },
+      window: { setTimeout, clearTimeout, addEventListener(name, listener) { listeners.set(name, listener) }, removeEventListener(name) { listeners.delete(name) } },
       getViewportHeight: () => 800,
-      organizerGesture: ref(false),
       holdPageGesture: () => () => {},
-      skipDialogTransition: ref(false),
-      activeView: ref('open'),
-      prepareForTabOrganizer: () => {},
-      nextTick,
-      presentedTabId: ref('tab'),
-      CSS: { escape: value => value },
       // The floating bottom actions overlap the list's end padding.
       getComputedStyle: () => ({ paddingTop: '12px', paddingBottom: '88px' }),
       dialogRef: {
         value: {
-          querySelector: () => ({ querySelector: () => ({}), closest() { return this }, getBoundingClientRect: () => ({ top: 800, bottom: 900 }) }),
+          dataset: {},
+          querySelector: () => ({ querySelector: () => ({}), closest() { return this }, getBoundingClientRect: () => ({ top: 800, bottom: 900 }), focus() { focused = 'tab' } }),
           closest: () => ({}),
         }
       },
       openTabsScrollRef: ref(scroll),
-      organizerSwipeProgress: distance => distance / 320,
       restoreOverlayScrollTop: (element, top) => { element.scrollTop = top },
       createOrganizerSwipeAnimation: () => ({
         update() {},
@@ -50,14 +36,9 @@ for (const ending of ['short', 'reverse', 'pointercancel', 'resize', 'commit', '
           : Promise.resolve()
       }),
       shouldOpenSwipedOrganizer: distance => distance >= 100,
-      focusActiveTab() { focused = 'tab' },
-      activeScrollRef: () => scroll,
       viewScrollTop: saved,
-      observeActiveContent() {},
-      stopObservingContent() {},
-      watch: (...args) => { const stop = watch(...args); t.after(stop) },
     })
-    const gesture = vm.runInContext(`${controller}; ${openWatcher}; organizerSwipe`, context)
+    t.after(unmount)
     assert.equal(gesture.begin(), true)
     await new Promise(setImmediate)
     assert.equal(scroll.scrollTop, 611.5, 'the pull temporarily brings the active card into view above the bottom actions')
@@ -67,7 +48,7 @@ for (const ending of ['short', 'reverse', 'pointercancel', 'resize', 'commit', '
       if (ending === 'reverse') gesture.update(160)
       gesture.update(committed ? 160 : ending === 'reverse' ? 5 : 40)
       const finish = gesture.finish(1000, ending === 'pointercancel')
-      if (committed) assert.equal(context.organizerGesture.value, false, 'a ready organizer must accept the next touch synchronously on release')
+      if (committed) assert.equal(organizerGesture.value, false, 'a ready organizer must accept the next touch synchronously on release')
       if (ending.endsWith('while settling')) {
         await new Promise(setImmediate)
         if (ending === 'select while settling') gesture.cancel()

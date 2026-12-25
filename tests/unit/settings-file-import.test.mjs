@@ -1,47 +1,43 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 import { parseLineDelimitedJson } from '../../src/renderer/helpers/line-delimited-json.js'
 import { isRecord } from '../../src/sharedUtils.js'
-
-const source = await readFile(new URL('../../src/renderer/components/Settings/Data/DataSettings.vue', import.meta.url), 'utf8')
-const helpers = source.slice(source.indexOf('function parseImportedLineDelimitedJson('), source.indexOf('const subscriptionsExportOptions'))
-const importer = source.slice(source.indexOf('async function importSettings()'), source.indexOf('async function exportSettings('))
+import { setUpComponent } from '../helpers/mount-component.mjs'
 
 async function importFile(content, failingKeys = [], authorizedRulesWrite = null) {
   const changes = {}
   const toasts = []
   const settings = { uiScale: 100, rememberHistory: true, ytDlpAutomaticDownloadRules: '{}', syncServerToken: 'private' }
-  const run = vm.runInNewContext(`${helpers}\n${importer}\nimportSettings`, {
-    parseLineDelimitedJson,
-    isRecord,
-    authorizeAutomaticDownloadRulesWrite: () => authorizedRulesWrite,
-    readFileWithPicker: async () => {
+  const { importSettings } = await setUpComponent('src/renderer/components/Settings/Data/DataSettings.vue', {
+    stand: {
+      parseLineDelimitedJson,
+      isRecord,
+      authorizeAutomaticDownloadRulesWrite: () => authorizedRulesWrite,
+      readFileWithPicker: async () => {
       // The click's activation expires while the file dialog is open.
-      authorizedRulesWrite = null
-      return content === null ? null : { content }
-    },
-    migrateLegacySettings: value => value,
-    defaultUpdaterId: key => key,
-    withSharedSettings: operation => operation(),
-    NON_TRANSFERABLE_SETTINGS: new Set(['syncServerToken']),
-    transferableSettings: { value: { uiScale: 100, rememberHistory: true, ytDlpAutomaticDownloadRules: '{}' } },
-    store: {
-      state: { settings },
-      dispatch: async (key, value) => {
-        if (failingKeys.includes(key)) return false
-        changes[key] = value
-        return true
+        authorizedRulesWrite = null
+        return content === null ? null : { content }
       },
-    },
-    showToast: toast => toasts.push(toast),
-    t: (key, values) => values ? `${key} ${JSON.stringify(values)}` : key,
-    console: { error() {} },
-    IMPORT_DIRECTORY_ID: 'test',
-    START_IN_DIRECTORY: 'documents',
+      migrateLegacySettings: value => value,
+      defaultUpdaterId: key => key,
+      withSharedSettings: operation => operation(),
+      NON_TRANSFERABLE_SETTINGS: new Set(['syncServerToken']),
+      transferableSettings: { value: { uiScale: 100, rememberHistory: true, ytDlpAutomaticDownloadRules: '{}' } },
+      store: {
+        getters: {},
+        state: { settings },
+        dispatch: async (key, value) => {
+          if (failingKeys.includes(key)) return false
+          changes[key] = value
+          return true
+        },
+      },
+      showToast: toast => toasts.push(toast),
+      useI18n: () => ({ t: (key, values) => values ? `${key} ${JSON.stringify(values)}` : key }),
+      console: { error() {} },
+    }
   })
-  await run()
+  await importSettings()
   return { applied: Object.keys(changes).length ? [changes] : [], toasts }
 }
 

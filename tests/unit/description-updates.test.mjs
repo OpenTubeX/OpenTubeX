@@ -1,33 +1,23 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { setImmediate } from 'node:timers/promises'
-import vm from 'node:vm'
-import { computed, nextTick, reactive, ref, watch } from 'vue'
-import { babelParse, parse } from 'vue/compiler-sfc'
+import { nextTick, ref } from 'vue'
 import { linkifyDescription, linkifyHashtagsAndHandles } from '../../src/renderer/helpers/descriptionLinks.js'
 import { threadCpuMilliseconds } from '../helpers/cpu-time.mjs'
-
-const source = await readFile(new URL('../../src/renderer/components/WatchVideoDescription/WatchVideoDescription.vue', import.meta.url), 'utf8')
-const script = parse(source).descriptor.scriptSetup.content
-const setup = babelParse(script, { sourceType: 'module' }).program.body
-  .filter(statement => statement.type !== 'ImportDeclaration')
-  .map(statement => script.slice(statement.start, statement.end)).join('\n')
+import { mountComponent } from '../helpers/mount-component.mjs'
 
 async function flushDescriptionUpdates() {
   await nextTick()
   await setImmediate()
 }
 
-function descriptionComponent({ laidOut = false } = {}) {
-  const props = reactive({ description: '', descriptionHtml: '', tags: [], games: [], musicTracks: [], sections: [], license: null, contentDisclosures: [], previewOnly: false, expanded: false, alwaysExpanded: false })
+async function descriptionComponent({ laidOut = false } = {}) {
   const htmlTextFixtures = new Map([
     ['', ''],
     ['<p>Restored HTML description</p>', 'Restored HTML description'],
     ['<p></p>', ''],
   ])
   let copied
-  const stops = []
   const document = {
     createElement: tag => {
       assert.equal(tag, 'template')
@@ -41,54 +31,49 @@ function descriptionComponent({ laidOut = false } = {}) {
       }
     },
   }
-  const context = vm.createContext({
-    defineProps: () => props,
-    defineEmits: () => () => {},
-    useI18n: () => ({ t: key => key }),
-    useTabContext: () => ({}),
-    computed,
-    ref,
-    nextTick,
-    watch(...args) { stops.push(watch(...args)) },
-    useTemplateRef: name => ref(laidOut && name === 'descriptionContainer'
-      // Text followed by a metadata block taller than the four-line threshold.
-      ? { $el: { clientHeight: 48, scrollHeight: 48, getBoundingClientRect: () => ({ top: 0, bottom: 48, height: 48 }), nextElementSibling: { getBoundingClientRect: () => ({ top: 48, bottom: 248, height: 200 }) } } }
-      : null),
-    getComputedStyle: () => ({ lineHeight: '16px' }),
-    isRendered: () => true,
-    onMounted() {},
-    onBeforeUnmount() {},
-    store: { getters: { getSearchSettings: () => ({}) } },
-    linkifyDescription,
-    linkifyHashtagsAndHandles,
-    copyToClipboard: async text => { copied = text },
-    clampOverlayScrollTop() {},
-    restoreOverlayScrollTop() {},
-    getDescriptionLinkIconHtml: () => '',
-    document,
-    getDescriptionText(description) {
-      const template = document.createElement('template')
-      template.innerHTML = description
-      return template.content.textContent
+  const { props, bindings, unmount } = await mountComponent('src/renderer/components/WatchVideoDescription/WatchVideoDescription.vue', {
+    props: { description: '', descriptionHtml: '', tags: [], games: [], musicTracks: [], sections: [], license: null, contentDisclosures: [] },
+    stand: {
+      useTabContext: () => ({}),
+      useTemplateRef: name => ref(laidOut && name === 'descriptionContainer'
+        // Text followed by a metadata block taller than the four-line threshold.
+        ? { $el: { clientHeight: 48, scrollHeight: 48, getBoundingClientRect: () => ({ top: 0, bottom: 48, height: 48 }), nextElementSibling: { getBoundingClientRect: () => ({ top: 48, bottom: 248, height: 200 }) } } }
+        : null),
+      getComputedStyle: () => ({ lineHeight: '16px' }),
+      isRendered: () => true,
+      onMounted() {},
+      onBeforeUnmount() {},
+      store: { getters: { getSearchSettings: () => ({}) } },
+      linkifyDescription,
+      linkifyHashtagsAndHandles,
+      copyToClipboard: async text => { copied = text },
+      getDescriptionLinkIconHtml: () => '',
+      document,
+      getDescriptionText(description) {
+        const template = document.createElement('template')
+        template.innerHTML = description
+        return template.content.textContent
+      },
+      escapeHTML: text => text,
+      useTextTranslation: () => ({ available: ref(false), loading: ref(false), translatedText: ref(null), targetLanguageName: ref(''), toggleTranslation() {} }),
     },
-    escapeHTML: text => text,
-    useTextTranslation: () => ({ available: ref(false), loading: ref(false), translatedText: ref(null), targetLanguageName: ref(''), toggleTranslation() {} }),
+    load: { shallow: true },
   })
-  vm.runInContext(setup, context)
   return {
     props,
-    html: () => vm.runInContext('processedShownDescription.value', context),
-    expanded: () => vm.runInContext('isExpanded.value', context),
-    controls: () => vm.runInContext('showControls.value', context),
-    expand: () => vm.runInContext('expandDescription()', context),
-    async copy() { await vm.runInContext('copyDescription()', context); return copied },
-    dispose: () => stops.forEach(stop => stop()),
+    html: () => bindings.processedShownDescription.value,
+    expanded: () => bindings.isExpanded.value,
+    controls: () => bindings.showControls.value,
+    expand: () => bindings.expandDescription(),
+    async copy() { await bindings.copyDescription(); return copied },
+    parseDescriptionHtml: bindings.parseDescriptionHtml,
+    unmount,
   }
 }
 
 test('download descriptions and copy text follow metadata arriving after reconnecting', async t => {
-  const component = descriptionComponent()
-  t.after(component.dispose)
+  const component = await descriptionComponent()
+  t.after(component.unmount)
   assert.equal(component.html(), '')
   component.props.description = 'Restored description #OpenTubeX'
   await nextTick()
@@ -102,8 +87,8 @@ test('download descriptions and copy text follow metadata arriving after reconne
 })
 
 test('Invidious HTML descriptions and copy text follow reconnecting metadata', async t => {
-  const component = descriptionComponent()
-  t.after(component.dispose)
+  const component = await descriptionComponent()
+  t.after(component.unmount)
   assert.equal(component.html(), '')
   component.props.descriptionHtml = '<p>Restored HTML description</p>'
   await nextTick()
@@ -117,8 +102,8 @@ test('Invidious HTML descriptions and copy text follow reconnecting metadata', a
 
 for (const metadata of [{ tags: ['video tag'] }, { contentDisclosures: [{ label: 'Auto-dubbed' }] }]) {
   test(`description controls account for ${Object.keys(metadata)[0]} arriving after short text`, async t => {
-    const component = descriptionComponent({ laidOut: true })
-    t.after(component.dispose)
+    const component = await descriptionComponent({ laidOut: true })
+    t.after(component.unmount)
     component.props.description = 'A short description.'
     await flushDescriptionUpdates()
     assert.equal(component.expanded(), true)
@@ -156,7 +141,7 @@ for (const metadata of [{ tags: ['video tag'] }, { contentDisclosures: [{ label:
   })
 }
 
-const parseDescriptionHtml = vm.runInNewContext(`${setup.slice(setup.indexOf('function parseDescriptionHtml('), setup.indexOf('function processDescriptionHtml('))}; parseDescriptionHtml`, { URLSearchParams })
+const { parseDescriptionHtml } = await descriptionComponent()
 
 test('Invidious HTML descriptions drop YouTube redirects and tracking attributes', () => {
   assert.equal(
