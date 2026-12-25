@@ -45,7 +45,7 @@ test('finds playlists, channels and hashtags, but not the pages other sites have
     'https://www.youtube.com/hashtag/Music https://www.youtube.com/hashtag/music https://www.youtube.com/hashtag/100% ' +
     `https://invidious.example/@other https://yewtu.example/channel/${channelId.replaceAll('a', 'b')} ` +
     `https://www.youtube.com/channel/${channelId.replaceAll('a', 'A')} https://social.example/playlist?list=summer ` +
-    'https://www.youtube.com/playlist?list=../channels/x ftp://social.example/@person ' +
+    `https://www.youtube.com/playlist?list=../channels/x ftp://social.example/@person https://social.example/@person?x=${'x'.repeat(8192)} ` +
     'https://social.example/@person https://social.example/hashtag/music https://www.youtube.com/watch?v=AAAAAAAAAAA&list=PLbbbbbbbbbb'
 
   assert.deepEqual(await extract(text), [

@@ -1,7 +1,7 @@
 import Autolinker from 'autolinker'
 import { isVideoId } from '../../sharedUtils.js'
 import { checkYoutubeChannelId } from './channels'
-import { shouldOpenExternalMediaUrl } from './externalMediaUrlChecks.js'
+import { isExternalMediaUrl, shouldOpenExternalMediaUrl } from './externalMediaUrlChecks.js'
 
 /**
  * @typedef {object} PastedLink
@@ -62,7 +62,8 @@ export async function extractPastedLinks(text, getUrlInfo, invidiousInstanceUrl)
     if (match.getType() !== 'url') continue
     // With a scheme, also when the pasted link has none
     const url = match.getUrl()
-    if (!/^https?:/i.test(url)) continue
+    // Links that this rejects would pass as ones from YouTube below
+    if (!isExternalMediaUrl(url)) continue
     const link = toPastedLink(match.getMatchedText(), url, await getUrlInfo(url), invidiousInstanceUrl)
     if (link === null) continue
     let key = `${link.type} ${link.id}`
