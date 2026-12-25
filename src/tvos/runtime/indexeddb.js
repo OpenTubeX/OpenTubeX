@@ -60,6 +60,7 @@ function deserialize(text) {
  */
 function clone(value) {
   if (typeof value === 'function' || typeof value === 'symbol') return undefined
+  if (typeof value === 'bigint') throw new DOMException('The value could not be cloned.', 'DataCloneError')
   if (value === null || typeof value !== 'object') return value
   if (Array.isArray(value)) return value.map(item => clone(item) ?? null)
   if (value instanceof Date) return new Date(value.getTime())
@@ -69,7 +70,10 @@ function clone(value) {
   const copy = {}
   for (const key of Object.keys(value)) {
     const item = clone(value[key])
-    if (item !== undefined) copy[key] = item
+    if (item === undefined) continue
+    // Assigning `__proto__` would set the prototype instead. Defining every field takes several times as long.
+    if (key === '__proto__') Object.defineProperty(copy, key, { value: item, writable: true, enumerable: true, configurable: true })
+    else copy[key] = item
   }
   return copy
 }

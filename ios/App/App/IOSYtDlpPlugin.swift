@@ -410,6 +410,8 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
     private var timer: Timer?
     /// When the downloads were last saved, in seconds since the device started
     private var savedAt: TimeInterval = 0
+    /// Whether the downloads have progress that isn't saved yet
+    private var hasUnsavedProgress = false
     private let storageKey = "iosYtDlpDownloads"
     /// What a running download does, which saved and ended records drop
     private static let activityKeys = ["step", "output", "stepStartedAt"]
@@ -470,6 +472,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
 
     private func persist() {
         savedAt = ProcessInfo.processInfo.systemUptime
+        hasUnsavedProgress = false
         let value: [String: Any] = ["nextId": nextId,
                                     "records": Dictionary(uniqueKeysWithValues: records.map { id, record in
                                         (String(id), record.filter { !Self.activityKeys.contains($0.key) })
@@ -966,9 +969,11 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
             records[id]?["speed"] = progress["speed"] ?? NSNull()
             records[id]?["eta"] = progress["eta"] ?? NSNull()
             for key in Self.currentVideoKeys + Self.activityKeys { records[id]?[key] = progress[key] }
-            // Saving rewrites every download, so an interrupted one may lose its last seconds of progress.
-            publish(id, saving: ProcessInfo.processInfo.systemUptime - savedAt >= 10)
+            publish(id, saving: false)
+            hasUnsavedProgress = true
         }
+        // Saving rewrites every download, so an interrupted one may lose its last seconds of progress.
+        if hasUnsavedProgress && ProcessInfo.processInfo.systemUptime - savedAt >= 10 { persist() }
         // Finished parts free their slots for other downloads. The last one stays
         // claimed until the export finishes.
         var released = false

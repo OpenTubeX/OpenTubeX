@@ -13,10 +13,11 @@ final class HttpPluginTests: XCTestCase {
         listener.newConnectionHandler = { connection in
             connections += 1
             connection.start(queue: queue)
-            func receive() {
+            func receive(_ received: Data = Data()) {
                 connection.receive(minimumIncompleteLength: 1, maximumLength: 8192) { data, _, _, _ in
                     guard let data else { connection.cancel(); return }
-                    let request = String(decoding: data, as: UTF8.self)
+                    let request = String(decoding: received + data, as: UTF8.self)
+                    guard request.hasSuffix("\r\n\r\n") else { receive(received + data); return }
                     requests.append(request)
                     let status = request.contains(" /redirect ") ? "302 Found\r\nLocation: /target" : "200 OK"
                     connection.send(content: Data("HTTP/1.1 \(status)\r\nSet-Cookie: visitor=known; Path=/\r\nContent-Length: 2\r\n\r\nok".utf8),
