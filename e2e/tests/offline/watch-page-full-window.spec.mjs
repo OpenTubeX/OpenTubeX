@@ -1,5 +1,5 @@
 import { goTo, setPlayerFullscreen, test, expect } from '../../helpers/app.mjs'
-import { openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
+import { clickFullscreenAction, openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
 
@@ -56,7 +56,7 @@ test('full-window and fullscreen modes show the title', async ({ app, page }) =>
     // Long enough to be shortened on the page
     originalTexts: { description: Array.from({ length: 12 }, (_, line) => `Line ${line}`).join('\n') }
   })
-  await openMockedVideo(page)
+  await (await openMockedVideo(page)).evaluate(video => video.pause())
 
   const title = page.locator('.playerFullscreenTitleOverlay')
   await page.keyboard.press('s')
@@ -404,10 +404,7 @@ test.describe('fullscreen playlist dock', () => {
 
     await page.locator('.full-window-button').click({ force: true })
     await expect(page.locator('.ftVideoPlayer.fullWindow')).toBeVisible()
-    // The player scales into full window for 400ms; a forced click could land on
-    // whatever covers the toggle's animated position by then. Let Playwright wait
-    // for the toggle to settle and receive the click.
-    await page.locator('.fullscreenPlaylistToggle').click()
+    await clickFullscreenAction(page.locator('.ftVideoPlayer'), '.fullscreenPlaylistToggle')
 
     const dock = page.locator('.fullscreenPlaylistOverlay.open')
     const content = dock.locator('.fullscreenPlaylistContent')
@@ -453,7 +450,7 @@ test('full window playlist action shows its popover above the player', async ({ 
 
   await page.locator('.full-window-button').click()
   await expect(page.locator('.ftVideoPlayer.fullWindow')).toBeVisible()
-  await page.locator('.fullscreenPlaylistAction .iconButton').click()
+  await clickFullscreenAction(page.locator('.ftVideoPlayer'), '.fullscreenPlaylistAction .iconButton')
 
   const popover = page.locator('.ftVideoPlayer.fullWindow')
     .getByRole('dialog', { name: 'Add to playlist' })

@@ -1,5 +1,5 @@
 import { sel, setPlayerFullscreen, setWindowSize, test, expect } from '../../helpers/app.mjs'
-import { findWatchComponent, openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
+import { clickFullscreenAction, findWatchComponent, openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
 
@@ -461,10 +461,10 @@ test.describe('fullscreen playlist dock', () => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
     await openFullscreenPlaylistVideo(page)
-    await waitForPlayback(page)
+    await (await waitForPlayback(page)).evaluate(video => video.pause())
 
     await setPlayerFullscreen(page, true)
-    await page.locator('.fullscreenPlaylistToggle').click()
+    await clickFullscreenAction(page.locator('.ftVideoPlayer'), '.fullscreenPlaylistToggle')
     await expect(page.locator('.fullscreenPlaylistTarget .watchVideoPlaylist')).toBeVisible()
 
     const playlist = page.locator('.fullscreenPlaylistTarget .watchVideoPlaylist')
@@ -477,10 +477,7 @@ test.describe('fullscreen playlist dock', () => {
       return element.scrollTop
     })).toBeGreaterThan(0)
 
-    await page.evaluate(async ({ playlistId, playlistItemIds }) => {
-      const store = window.$store
-      await store.dispatch('removeVideos', { _id: playlistId, playlistItemIds })
-    }, {
+    await page.evaluate(({ playlistId, playlistItemIds }) => window.$store.dispatch('removeVideos', { _id: playlistId, playlistItemIds }), {
       playlistId: FULLSCREEN_PLAYLIST_ID,
       playlistItemIds: FULLSCREEN_PLAYLIST.videos.slice(4).map(video => video.playlistItemId)
     })
