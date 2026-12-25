@@ -79,9 +79,9 @@ async function saveTabWrites(channelId, tab, writes) {
     return false
   } finally {
     // Including what parts saved before one failed
-    if (latestUploadChanged) announceLastUploadChange(channelId)
+    if (latestUploadChanged) lastUploadChanged.send(channelId)
     // The tab can complete the channel or leave it incomplete, see `hasCompleteChannelIndexVideos`
-    if (completeChanged) announceIndexedChannel(channelId)
+    if (completeChanged) channelSaved.send(channelId)
   }
 }
 
@@ -290,15 +290,36 @@ export function getIndexedChannels(channelIds) {
   return DBChannelIndexHandlers.getChannels(channelIds.filter(isChannelIndexId))
 }
 
-const SAVED_CHANNEL = 'opentubex-channel-index-saved'
-
-/** @param {string} channelId */
-function announceIndexedChannel(channelId) {
-  if (typeof BroadcastChannel === 'undefined') return
-  const channel = new BroadcastChannel(SAVED_CHANNEL)
-  channel.postMessage(channelId)
-  channel.close()
+/**
+ * A signal that reaches every window.
+ * @param {string} name
+ */
+function windowSignal(name) {
+  const supported = typeof BroadcastChannel !== 'undefined'
+  return {
+    /** @param {string} [data] */
+    send(data) {
+      if (!supported) return
+      const channel = new BroadcastChannel(name)
+      channel.postMessage(data)
+      channel.close()
+    },
+    /**
+     * @param {(data: string) => void} handler
+     * @returns {() => void} stops it
+     */
+    listen(handler) {
+      if (!supported) return () => {}
+      const channel = new BroadcastChannel(name)
+      channel.onmessage = event => handler(event.data)
+      return () => channel.close()
+    }
+  }
 }
+
+const channelSaved = windowSignal('opentubex-channel-index-saved')
+const indexCleared = windowSignal('opentubex-channel-index-cleared')
+const lastUploadChanged = windowSignal('opentubex-channel-index')
 
 /**
  * @param {string} channelId
@@ -312,7 +333,7 @@ export async function setIndexedChannelCrawled(channelId, failed, videosOnly) {
     logFailure(error)
     return
   }
-  announceIndexedChannel(channelId)
+  channelSaved.send(channelId)
 }
 
 /**
@@ -322,24 +343,16 @@ export async function setIndexedChannelCrawled(channelId, failed, videosOnly) {
  * @returns {() => void} stops it
  */
 export function onIndexedChannelSaved(handler) {
-  if (typeof BroadcastChannel === 'undefined') return () => {}
-  const channel = new BroadcastChannel(SAVED_CHANNEL)
-  channel.onmessage = event => handler(event.data)
-  return () => channel.close()
+  return channelSaved.listen(handler)
 }
 
 export function getChannelIndexStats() {
   return DBChannelIndexHandlers.getStats()
 }
 
-const CLEARED_CHANNEL = 'opentubex-channel-index-cleared'
-
 export async function clearChannelIndex() {
   await DBChannelIndexHandlers.deleteAll()
-  if (typeof BroadcastChannel === 'undefined') return
-  const channel = new BroadcastChannel(CLEARED_CHANNEL)
-  channel.postMessage(null)
-  channel.close()
+  indexCleared.send()
 }
 
 /**
@@ -348,23 +361,7 @@ export async function clearChannelIndex() {
  * @returns {() => void} stops it
  */
 export function onChannelIndexCleared(handler) {
-  if (typeof BroadcastChannel === 'undefined') return () => {}
-  const channel = new BroadcastChannel(CLEARED_CHANNEL)
-  channel.onmessage = () => handler()
-  return () => channel.close()
-}
-
-const INDEXED_CHANNELS = 'opentubex-channel-index'
-
-/**
- * Tells the windows that a save changed when a channel last uploaded.
- * @param {string} channelId
- */
-function announceLastUploadChange(channelId) {
-  if (typeof BroadcastChannel === 'undefined') return
-  const channel = new BroadcastChannel(INDEXED_CHANNELS)
-  channel.postMessage(channelId)
-  channel.close()
+  return indexCleared.listen(handler)
 }
 
 /**
@@ -373,8 +370,5 @@ function announceLastUploadChange(channelId) {
  * @returns {() => void} stops it
  */
 export function onLastUploadChange(handler) {
-  if (typeof BroadcastChannel === 'undefined') return () => {}
-  const channel = new BroadcastChannel(INDEXED_CHANNELS)
-  channel.onmessage = event => handler(event.data)
-  return () => channel.close()
+  return lastUploadChanged.listen(handler)
 }

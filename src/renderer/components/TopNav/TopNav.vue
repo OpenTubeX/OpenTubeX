@@ -823,7 +823,7 @@ const latestMatchingSearchHistoryEntries = computed(() => {
 })
 
 /** @type {import('vue').ComputedRef<object[]>} */
-const latestSearchHistoryEntries = computed(() => store.getters.getLatestSearchHistoryEntries.filter(isOnAvailablePlatform))
+const latestSearchHistoryEntries = computed(() => store.getters.getSearchHistoryEntries.filter(isOnAvailablePlatform))
 
 const activeSearchHistoryEntries = computed(() => usingOnlySearchHistoryResults.value
   ? latestSearchHistoryEntries.value
