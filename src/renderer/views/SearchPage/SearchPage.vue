@@ -44,7 +44,7 @@
               theme="secondary"
               dropdown-portal
               :dropdown-options="platformOptions"
-              :mobile-actions="toMobileActions(platformOptions, changeSearchPlatform)"
+              :mobile-actions="platformMobileActions"
               @click="changeSearchPlatform"
             />
           </div>
@@ -272,6 +272,7 @@ import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { getPlatform } from '../../../platforms/index'
 import { getAvailableSearchSettings, getSearchPlatformIcon, getSearchPlatformName, getSearchPlatforms } from '../../helpers/searchPlatforms'
 import { subscribedBadgesKey } from '../../helpers/subscribedBadges'
+import { useSortMenu } from '../../composables/useSortMenu'
 import { useSwappedSelectFocus } from '../../composables/useSwappedSelectFocus'
 
 const { t } = useI18n()
@@ -300,28 +301,7 @@ const searchPlatformIcons = computed(() => searchPlatformValues.value.map(getSea
 const platform = computed(() => getPlatform(searchPlatform.value))
 const alwaysShowFiltersButton = computed(() => store.getters.getHideSearchBar || store.getters.getTvLayout)
 
-const platformOptions = computed(() => searchPlatformValues.value.map((value, index) => ({
-  label: searchPlatformNames.value[index],
-  value,
-  icon: searchPlatformIcons.value[index],
-  active: value === searchPlatform.value
-})))
-
-/**
- * The phone sheet's rows for the options of an icon button
- * @param {{ label: string, value: string, icon: string[], active: boolean }[]} options
- * @param {(value: string) => void} change
- */
-function toMobileActions(options, change) {
-  return options.map(({ label, value, icon, active }) => ({
-    label,
-    icon: active ? ['fas', 'check'] : icon,
-    type: 'radio',
-    checked: active,
-    enabled: true,
-    run: () => change(value)
-  }))
-}
+const { options: platformOptions, mobileActions: platformMobileActions } = useSortMenu(searchPlatformValues, searchPlatformNames, searchPlatform, changeSearchPlatform, searchPlatformIcons)
 
 const restorePlatformFocus = useSwappedSelectFocus(useTemplateRef('platformControl'), useTemplateRef('platformButton'), 'searchPlatformMenu')
 

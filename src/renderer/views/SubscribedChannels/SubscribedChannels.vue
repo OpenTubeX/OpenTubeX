@@ -734,20 +734,7 @@ const selectedPlatform = computed(() => {
   return platformValues.value.includes(requested) ? requested : 'youtube'
 })
 const selectedPlatformName = computed(() => platformNames.value[platformValues.value.indexOf(selectedPlatform.value)])
-const platformOptions = computed(() => platformValues.value.map((value, index) => ({
-  label: platformNames.value[index],
-  value,
-  icon: platformOptionIcons.value[index],
-  active: value === selectedPlatform.value
-})))
-const platformMobileActions = computed(() => platformOptions.value.map(({ label, value, icon, active }) => ({
-  label,
-  icon: active ? ['fas', 'check'] : icon,
-  type: 'radio',
-  checked: active,
-  enabled: true,
-  run: () => changePlatform(value)
-})))
+const { options: platformOptions, mobileActions: platformMobileActions } = useSortMenu(platformValues, platformNames, selectedPlatform, changePlatform, platformOptionIcons)
 
 const restorePlatformFocus = useSwappedSelectFocus(useTemplateRef('platformControl'), useTemplateRef('platformButton'), 'platformMenu')
 
