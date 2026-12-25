@@ -336,3 +336,19 @@ export function stubPoToken(electronApp) {
     ipcMain.handle('generate-po-token', () => 'test-po-token')
   })
 }
+
+/**
+ * Serves two seconds of fragmented MP4 for HLS playlists: its header for URLs
+ * that end in `init.mp4` or `init-0.mp4`, and its media for the others.
+ * @param {import('@playwright/test').Page} page
+ * @param {string | RegExp} url
+ */
+export async function routeHlsSegments(page, url) {
+  const fixture = await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
+  const mediaStart = fixture.indexOf('moof') - 4
+  await page.route(url, route => route.fulfill({
+    contentType: 'video/mp4',
+    headers: { 'Access-Control-Allow-Origin': '*' },
+    body: /\/init(-0)?\.mp4$/.test(route.request().url()) ? fixture.subarray(0, mediaStart) : fixture.subarray(mediaStart)
+  }))
+}

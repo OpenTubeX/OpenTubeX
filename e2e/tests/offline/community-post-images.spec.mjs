@@ -1,53 +1,11 @@
+import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
-import { deflateSync } from 'node:zlib'
 
 import { test, expect, goTo, mainProfile } from '../../helpers/app.mjs'
 
 const now = Date.now()
 const CHANNEL_ID = 'UCbbbbbbbbbbbbbbbbbbbbbb'
 const FCROP = 'c-fcrop64=1,38000000c7ffffff'
-
-function crc32(buf) {
-  let c = ~0
-  for (let i = 0; i < buf.length; i++) {
-    c ^= buf[i]
-    for (let k = 0; k < 8; k++) {
-      c = (c >>> 1) ^ (0xedb88320 & -(c & 1))
-    }
-  }
-  return ~c >>> 0
-}
-
-function pngChunk(type, data) {
-  const length = Buffer.alloc(4)
-  length.writeUInt32BE(data.length)
-  const typeBuf = Buffer.from(type)
-  const crc = Buffer.alloc(4)
-  crc.writeUInt32BE(crc32(Buffer.concat([typeBuf, data])))
-  return Buffer.concat([length, typeBuf, data, crc])
-}
-
-/** Solid RGB PNG of the requested size for aspect-ratio assertions. */
-function solidPng(width, height, rgb = [40, 120, 200]) {
-  const row = Buffer.alloc(1 + width * 3)
-  for (let x = 0; x < width; x++) {
-    row[1 + x * 3] = rgb[0]
-    row[2 + x * 3] = rgb[1]
-    row[3 + x * 3] = rgb[2]
-  }
-  const raw = Buffer.concat(Array.from({ length: height }, () => row))
-  const ihdr = Buffer.alloc(13)
-  ihdr.writeUInt32BE(width, 0)
-  ihdr.writeUInt32BE(height, 4)
-  ihdr[8] = 8
-  ihdr[9] = 2
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    pngChunk('IHDR', ihdr),
-    pngChunk('IDAT', deflateSync(raw, { level: 9 })),
-    pngChunk('IEND', Buffer.alloc(0))
-  ])
-}
 
 function imageUrl(id, size) {
   return `https://yt3.ggpht.com/e2e-post-${id}=s${size}-${FCROP}-rw-nd-v1`
@@ -130,8 +88,8 @@ async function stubPostImages(page) {
     const height = isWide ? Math.round(size * 450 / 800) : size
     await route.fulfill({
       status: 200,
-      contentType: 'image/png',
-      body: solidPng(width, height)
+      contentType: 'image/svg+xml',
+      body: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="steelblue"/></svg>`
     })
   })
 }
@@ -306,7 +264,7 @@ test.describe('community post images', () => {
 
 const interruptedImageTest = test.extend({
   interruptedImageUrls: [async ({ browserName: _browserName }, use) => {
-    const image = solidPng(640, 640)
+    const image = await readFile(new URL('../../fixtures/media/avatar.png', import.meta.url))
     const server = createServer((request, response) => {
       response.setHeader('Access-Control-Allow-Origin', '*')
       response.setHeader('Content-Type', 'image/png')

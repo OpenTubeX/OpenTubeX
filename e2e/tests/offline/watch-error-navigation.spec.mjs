@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { goTo, repoRoot, sel, test, expect, submitSearch } from '../../helpers/app.mjs'
-import { demoPlayerResponse } from '../../helpers/media.mjs'
+import { goTo, sel, test, expect, submitSearch } from '../../helpers/app.mjs'
+import { demoPlayerResponse, routeHlsSegments } from '../../helpers/media.mjs'
 import { waitForPlayback } from '../../helpers/player.mjs'
 import { mockUnplayableWatchPage, mockWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { installFakeYtDlp, mockPlaybackExtraction, playbackExtractions } from '../../helpers/fake-yt-dlp.mjs'
@@ -182,16 +182,7 @@ test('a rate-limited yt-dlp extraction plays with the fallback clients', async (
 
   await mockBlockedVideo({ app, page, omitVideoMetadata: true })
   // A playable stream, as the player's recovery extracts an unplayable one again
-  const fixture = await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
-  const fragmentStart = fixture.indexOf(Buffer.from('moof')) - 4
-  await page.route('https://example.invalid/fallback/init.mp4', route => route.fulfill({
-    contentType: 'video/mp4',
-    body: fixture.subarray(0, fragmentStart)
-  }))
-  await page.route('https://example.invalid/fallback/segment.mp4', route => route.fulfill({
-    contentType: 'video/mp4',
-    body: fixture.subarray(fragmentStart)
-  }))
+  await routeHlsSegments(page, 'https://example.invalid/fallback/*.mp4')
   await page.route('https://example.invalid/fallback.m3u8', route => route.fulfill({
     contentType: 'application/x-mpegURL',
     body: '#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:2\n#EXT-X-PLAYLIST-TYPE:VOD\n' +

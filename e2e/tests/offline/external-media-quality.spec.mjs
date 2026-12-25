@@ -1,10 +1,8 @@
-import { readFile } from 'node:fs/promises'
-import path from 'node:path'
-
-import { expect, repoRoot, test, submitSearch } from '../../helpers/app.mjs'
+import { expect, test, submitSearch } from '../../helpers/app.mjs'
 import { activeTab, openPlayerOptions } from '../../helpers/player.mjs'
 import { mapExternalPlaybackMetadata } from '../../../src/ytDlpMetadata.js'
 import { mockPlaybackExtraction, playbackInfo } from '../../helpers/fake-yt-dlp.mjs'
+import { routeHlsSegments } from '../../helpers/media.mjs'
 
 /**
  * Plays an HLS stream with Twitch's qualities for Twitch media.
@@ -42,11 +40,7 @@ async function mockTwitchHls(app, page, segments = 1) {
 ${`#EXTINF:2,\n${segmentUrl}\n`.repeat(segments)}#EXT-X-ENDLIST
 `
   }))
-  const media = await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
-  const segmentStart = media.indexOf('moof') - 4
-  for (const [url, body] of [[initUrl, media.subarray(0, segmentStart)], [segmentUrl, media.subarray(segmentStart)]]) {
-    await page.route(url, route => route.fulfill({ contentType: 'video/mp4', body }))
-  }
+  await routeHlsSegments(page, 'https://quality.example.test/*.mp4')
   await mockPlaybackExtraction(app, playbackInfo({
     title: 'Example quality test',
     liveStatus: 'was_live',

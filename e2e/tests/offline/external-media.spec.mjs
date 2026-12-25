@@ -6,7 +6,7 @@ import path from 'node:path'
 import { answerNextMessageBox, defaultThemeClass, choosePickerPaths, dropInlineHandlerViolations, expect, expectOverlayScrollRange, goTo, repoRoot, sel, setWindowSize, test, submitSearch, settleAnimations } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo, playWhenLoaded, waitForPlayback, openPlayerOptions, revealScrollMiniControls, seekAsViewer } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
-import { DEMO_MEDIA_PATH, DEMO_MEDIA_URL, routeDemoMedia } from '../../helpers/media.mjs'
+import { DEMO_MEDIA_PATH, DEMO_MEDIA_URL, routeDemoMedia, routeHlsSegments } from '../../helpers/media.mjs'
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { DBActions, IpcChannels } from '../../../src/constants.js'
 import { mapExternalPlaybackMetadata } from '../../../src/ytDlpMetadata.js'
@@ -72,6 +72,72 @@ async function mockTwitchAdFreeLivePlaylists(app, responses) {
       return playlist
     })
   }, responses)
+}
+
+/** A live stream's master playlist with one 1080p stream. */
+const twitchMasterPlaylist = url => `#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=6000000,CODECS="avc1.64001f",RESOLUTION=1920x1080\n${url}\n`
+
+/**
+ * The last four segments of a live stream that started at `liveStart`.
+ * @param {string} origin
+ * @param {number} liveStart
+ * @param {number | null} [firstAd] the segment from which an ad break runs
+ */
+function twitchLivePlaylist(origin, liveStart, firstAd = null) {
+  const first = Math.floor((Date.now() - liveStart) / 2000) - 4
+  const startedAt = index => new Date(liveStart + index * 2000).toISOString()
+  const segments = [first, first + 1, first + 2, first + 3].map(index => {
+    const isAd = firstAd !== null && index >= firstAd
+    return `#EXT-X-PROGRAM-DATE-TIME:${startedAt(index)}\n#EXTINF:2.000,${isAd ? 'Advertiser|1234' : 'live'}\n${origin}/${isAd ? 'ad-' : ''}${index}.mp4\n`
+  })
+  const adRange = firstAd === null
+    ? ''
+    : `#EXT-X-DATERANGE:ID="stitched-ad-${firstAd}",CLASS="twitch-stitched-ad",START-DATE="${startedAt(firstAd)}",DURATION=30.000\n`
+  return `#EXTM3U\n#EXT-X-VERSION:6\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:${first}\n${adRange}#EXT-X-MAP:URI="${origin}/init.mp4"\n${segments.join('')}`
+}
+
+/**
+ * Mocks the chat of the live stream of `example`, which confirms that the
+ * account joined.
+ * @param {import('@playwright/test').Page} page
+ * @param {(line: string, irc: { confirm: (id: string) => void, send: (text: string) => void }) => void} [onLine]
+ *   answers a line, with `confirm` to accept a message
+ */
+async function mockTwitchIrc(page, onLine) {
+  const irc = {
+    /** @type {string[]} */
+    lines: [],
+    confirm: id => irc.send(`@badges=;color=#1E90FF;display-name=ExampleViewer;emote-sets=0;${id ? `id=${id};` : ''}mod=0;subscriber=0;user-type= :tmi.twitch.tv USERSTATE #example\r\n`)
+  }
+  await page.routeWebSocket(/irc-ws\.chat\.twitch\.tv/, ws => {
+    irc.send = text => ws.send(text)
+    ws.onMessage(message => {
+      for (const line of String(message).split('\r\n').filter(Boolean)) {
+        irc.lines.push(line)
+        if (line.startsWith('JOIN ')) irc.confirm()
+        onLine?.(line, irc)
+      }
+    })
+  })
+  return irc
+}
+
+/** @param {() => string} body */
+const fulfillPlaylist = body => route => route.fulfill({
+  contentType: 'application/vnd.apple.mpegurl',
+  headers: { 'Access-Control-Allow-Origin': '*' },
+  body: body()
+})
+
+/** Makes yt-dlp return the live stream of `testchannel`. */
+async function mockTwitchLivestream(app, page, masterUrl, liveUrl) {
+  await installFakeYtDlp(app, page, JSON.stringify({
+    title: 'A Twitch livestream',
+    webpage_url: 'https://www.twitch.tv/testchannel',
+    live_status: 'is_live',
+    manifest_url: masterUrl,
+    formats: [{ format_id: '1080p', url: liveUrl, manifest_url: masterUrl, protocol: 'm3u8_native', ext: 'mp4', vcodec: 'avc1.64001f', acodec: 'none', width: 1920, height: 1080 }]
+  }))
 }
 
 /**
@@ -556,7 +622,7 @@ for (const { label, settings, live, timestamp } of [
   { label: 'the media is live', settings: {}, live: true },
 ]) {
   test(`external media does not save or restore positions when ${label}`, async ({ app, page }) => {
-    const mediaUrl = live ? 'https://www.twitch.tv/example' : 'https://www.twitch.tv/videos/123456789'
+    const mediaUrl = live ? 'https://www.twitch.tv/example' : TWITCH_VOD_URL
     await prepareTwitchYtDlp(app, page, mediaUrl, live)
     await saveExternalHistoryEntry(page, mediaUrl, { watchProgress: 12 })
     await page.evaluate(async settings => {
@@ -834,7 +900,7 @@ test('external media honors the hide sidebar on watch pages setting', async ({ a
 for (const withChat of [false, true]) {
   test(`external chapters use the watch sidebar${withChat ? ' alongside chat' : ' without chat'}`, { tag: '@scale' }, async ({ app, page, uiScale }) => {
     await setWindowSize(app, page, { width: 1800, height: 1000 })
-    const mediaUrl = withChat ? 'https://www.twitch.tv/videos/123456789' : 'https://vimeo.com/123456789'
+    const mediaUrl = withChat ? TWITCH_VOD_URL : 'https://vimeo.com/123456789'
     await prepareTwitchYtDlp(app, page, mediaUrl, false, 'A recording with chapters', [
       { start_time: 0, end_time: 10, title: 'Introduction' },
       { start_time: 10, end_time: 30, title: 'Main segment' }
@@ -1422,9 +1488,6 @@ test('plays a Twitch VOD when yt-dlp reports subscriber-only access', async ({ a
   const initUrl = 'https://vod.example.test/720p60/init.mp4'
   const mutedUrl = 'https://vod.example.test/720p60/segment-muted.mp4'
   const storyboardUrl = 'https://vod.example.test/storyboards/0.jpg'
-  const fixture = await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
-  const fragmentStart = fixture.indexOf(Buffer.from('moof')) - 4
-  expect(fragmentStart).toBeGreaterThan(0)
   let mutedSegmentRequested = false
   await app.electronApp.evaluate(({ ipcMain }) => {
     ipcMain.removeHandler('twitch-sub-only-vod')
@@ -1450,25 +1513,14 @@ https://vod.example.test/720p60/segment-unmuted.mp4
 #EXT-X-ENDLIST
 `
   }))
-  await page.route(initUrl, route => route.fulfill({
-    contentType: 'video/mp4',
-    headers: { 'Access-Control-Allow-Origin': '*' },
-    body: fixture.subarray(0, fragmentStart)
-  }))
-  await page.route(mutedUrl, route => {
-    mutedSegmentRequested = true
-    return route.fulfill({
-      contentType: 'video/mp4',
-      headers: { 'Access-Control-Allow-Origin': '*' },
-      body: fixture.subarray(fragmentStart)
-    })
-  })
+  await routeHlsSegments(page, 'https://vod.example.test/720p60/*.mp4')
+  page.on('request', request => { mutedSegmentRequested ||= request.url() === mutedUrl })
   await page.route('https://vod.example.test/720p60/segment-unmuted.mp4', route => route.fulfill({
     status: 403,
     headers: { 'Access-Control-Allow-Origin': '*' }
   }))
 
-  await submitSearch(page, 'https://www.twitch.tv/videos/123456789')
+  await submitSearch(page, TWITCH_VOD_URL)
   await expect(page.locator(`${activeTab} .externalMediaDetails`)).toContainText('Subscriber archive')
   await expect(page.locator(`${activeTab} .externalMediaDetails`).getByRole('button', { name: 'Download', exact: true })).toHaveCount(0)
   await expect.poll(() => mutedSegmentRequested).toBe(true)
@@ -1533,7 +1585,7 @@ ${segments.map((name, index) => `${index > 0 ? '#EXT-X-DISCONTINUITY\n' : ''}#EX
 test('Twitch VOD plays on past an audio frame that the decoder rejects', async ({ app, page }) => {
   // The corrupt frame is 2 seconds into the second segment
   await mockTwitchTsVod(app, page, ['hls-audio-video', 'hls-corrupt-audio-frame', 'hls-audio-video'])
-  await submitSearch(page, 'https://www.twitch.tv/videos/123456789')
+  await submitSearch(page, TWITCH_VOD_URL)
   const video = await waitForPlayback(page)
   await expect.poll(async () => {
     const diagnostic = page.locator(`${activeTab} .externalMediaDiagnostic`)
@@ -1556,7 +1608,7 @@ test('external media reports undecodable audio and retries from where it failed'
     await damageHeld
     await route.fallback()
   })
-  await submitSearch(page, 'https://www.twitch.tv/videos/123456789')
+  await submitSearch(page, TWITCH_VOD_URL)
   const video = await waitForPlayback(page)
   // Shaka's MediaSource recovery would decode the rejected packets again. A
   // seek into unbuffered media, such as each recovery's own, allows the next
@@ -1663,19 +1715,9 @@ for (const rememberHistory of [true, false]) {
 }
 
 test('Twitch livestream seeks back through the recording of its broadcast and returns to live', async ({ app, page }) => {
-  const fixture = await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
-  const fragmentStart = fixture.indexOf(Buffer.from('moof')) - 4
-  expect(fragmentStart).toBeGreaterThan(0)
   const masterUrl = 'https://live.example.test/master.m3u8'
   const liveUrl = 'https://live.example.test/1080.m3u8'
-  const response = JSON.stringify({
-    title: 'A Twitch livestream',
-    webpage_url: 'https://www.twitch.tv/testchannel',
-    live_status: 'is_live',
-    manifest_url: masterUrl,
-    formats: [{ format_id: '1080p', url: liveUrl, manifest_url: masterUrl, protocol: 'm3u8_native', ext: 'mp4', vcodec: 'avc1.64001f', acodec: 'none', width: 1920, height: 1080 }]
-  })
-  await installFakeYtDlp(app, page, response)
+  await mockTwitchLivestream(app, page, masterUrl, liveUrl)
 
   // The live playlist only lists the last few segments, the recording every
   // segment since the broadcast started a minute before
@@ -1687,24 +1729,9 @@ test('Twitch livestream seeks back through the recording of its broadcast and re
     startedAt
   })
   await mockTwitchAdFreeLivePlaylists(app, [{ playlist: null }])
-  const playlist = (body) => route => route.fulfill({
-    contentType: 'application/vnd.apple.mpegurl',
-    headers: { 'Access-Control-Allow-Origin': '*' },
-    body: typeof body === 'function' ? body() : body
-  })
-  await page.route(masterUrl, playlist(`#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=6000000,CODECS="avc1.64001f",RESOLUTION=1920x1080\n${liveUrl}\n`))
-  await page.route(liveUrl, playlist(() => {
-    const last = Math.floor((Date.now() - liveStart) / 2000) - 1
-    const sequence = Array.from({ length: 4 }, (_, index) => last - 3 + index)
-    return `#EXTM3U
-#EXT-X-VERSION:6
-#EXT-X-TARGETDURATION:2
-#EXT-X-MEDIA-SEQUENCE:${sequence[0]}
-#EXT-X-MAP:URI="https://live.example.test/init.mp4"
-${sequence.map(index => `#EXT-X-PROGRAM-DATE-TIME:${new Date(liveStart + index * 2000).toISOString()}\n#EXTINF:2.000,\nhttps://live.example.test/${index}.mp4`).join('\n')}
-`
-  }))
-  await page.route(recordingUrl, playlist(`#EXTM3U
+  await page.route(masterUrl, fulfillPlaylist(() => twitchMasterPlaylist(liveUrl)))
+  await page.route(liveUrl, fulfillPlaylist(() => twitchLivePlaylist('https://live.example.test', liveStart)))
+  await page.route(recordingUrl, fulfillPlaylist(() => `#EXTM3U
 #EXT-X-VERSION:6
 #EXT-X-TARGETDURATION:2
 #EXT-X-PLAYLIST-TYPE:EVENT
@@ -1713,15 +1740,8 @@ ${sequence.map(index => `#EXT-X-PROGRAM-DATE-TIME:${new Date(liveStart + index *
 ${Array.from({ length: 35 }, (_, index) => `#EXTINF:2.000,\n${index}.mp4`).join('\n')}
 `))
   let recordingRequested = false
-  await page.route(/^https:\/\/(?:live|vod)\.example\.test\/(?:chunked\/)?(?:init|init-0|\d+)\.mp4$/, route => {
-    const isInit = /\/init(?:-0)?\.mp4$/.test(route.request().url())
-    if (route.request().url().startsWith('https://vod.')) recordingRequested = true
-    return route.fulfill({
-      contentType: 'video/mp4',
-      headers: { 'Access-Control-Allow-Origin': '*' },
-      body: isInit ? fixture.subarray(0, fragmentStart) : fixture.subarray(fragmentStart)
-    })
-  })
+  await routeHlsSegments(page, /^https:\/\/(?:live|vod)\.example\.test\/(?:chunked\/)?(?:init|init-0|\d+)\.mp4$/)
+  page.on('request', request => { recordingRequested ||= /^https:\/\/vod\..*\.mp4$/.test(request.url()) })
   await page.evaluate(() => window.$store.dispatch('updateUseQuickPlaybackSpeedBar', true))
 
   await openLiveStream(page, 'https://www.twitch.tv/testchannel')
@@ -1779,52 +1799,19 @@ ${Array.from({ length: 35 }, (_, index) => `#EXTINF:2.000,\n${index}.mp4`).join(
  * @param {boolean} secondLoads whether the second session's playlist loads
  */
 async function startTwitchLiveAdBreak(app, page, secondLoads) {
-  const fixture = await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
-  const fragmentStart = fixture.indexOf(Buffer.from('moof')) - 4
-  expect(fragmentStart).toBeGreaterThan(0)
   const masterUrl = 'https://live.example.test/master.m3u8'
   const liveUrl = 'https://live.example.test/1080.m3u8'
   const firstUrl = 'https://first.example.test/1080.m3u8'
   const secondUrl = 'https://second.example.test/1080.m3u8'
-  const response = JSON.stringify({
-    title: 'A Twitch livestream',
-    webpage_url: 'https://www.twitch.tv/testchannel',
-    live_status: 'is_live',
-    manifest_url: masterUrl,
-    formats: [{ format_id: '1080p', url: liveUrl, manifest_url: masterUrl, protocol: 'm3u8_native', ext: 'mp4', vcodec: 'avc1.64001f', acodec: 'none', width: 1920, height: 1080 }]
-  })
-  await installFakeYtDlp(app, page, response)
+  await mockTwitchLivestream(app, page, masterUrl, liveUrl)
   await mockTwitchLiveVod(app, null)
   // The stream opens on an ad-free session, which later gets an ad break. Finding
   // another session without ads takes a while, during which the first lists ads.
-  const master = url => `#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=6000000,CODECS="avc1.64001f",RESOLUTION=1920x1080\n${url}\n`
-  await mockTwitchAdFreeLivePlaylists(app, [{ playlist: master(firstUrl) }, { playlist: master(secondUrl), delayMs: 3000 }])
+  await mockTwitchAdFreeLivePlaylists(app, [{ playlist: twitchMasterPlaylist(firstUrl) }, { playlist: twitchMasterPlaylist(secondUrl), delayMs: 3000 }])
 
   const liveStart = Date.now() - 20_000
   /** @type {number | null} the segment from which the first session has ads */
   let firstAd = null
-  const mediaPlaylist = (origin, withAds) => {
-    const last = Math.floor((Date.now() - liveStart) / 2000) - 1
-    const segments = Array.from({ length: 4 }, (_, index) => last - 3 + index).map(index => {
-      const isAd = withAds && firstAd !== null && index >= firstAd
-      return `#EXT-X-PROGRAM-DATE-TIME:${new Date(liveStart + index * 2000).toISOString()}\n#EXTINF:2.000,${isAd ? 'Advertiser|1234' : 'live'}\n${origin}/${isAd ? 'ad-' : ''}${index}.mp4`
-    })
-    const adRange = withAds && firstAd !== null
-      ? `#EXT-X-DATERANGE:ID="stitched-ad-${firstAd}",CLASS="twitch-stitched-ad",START-DATE="${new Date(liveStart + firstAd * 2000).toISOString()}",DURATION=30.000\n`
-      : ''
-    return `#EXTM3U
-#EXT-X-VERSION:6
-#EXT-X-TARGETDURATION:2
-#EXT-X-MEDIA-SEQUENCE:${last - 3}
-${adRange}#EXT-X-MAP:URI="${origin}/init.mp4"
-${segments.join('\n')}
-`
-  }
-  const playlist = body => route => route.fulfill({
-    contentType: 'application/vnd.apple.mpegurl',
-    headers: { 'Access-Control-Allow-Origin': '*' },
-    body: body()
-  })
   // yt-dlp's playlist, which has Twitch's ads
   let ytDlpPlaylistRequested = false
   await page.route(/^https:\/\/live\.example\.test\//, route => {
@@ -1833,24 +1820,17 @@ ${segments.join('\n')}
   })
   let firstRequested = false
   let secondRequested = false
-  await page.route(firstUrl, playlist(() => {
+  await page.route(firstUrl, fulfillPlaylist(() => {
     firstRequested = true
-    return mediaPlaylist('https://first.example.test', true)
+    return twitchLivePlaylist('https://first.example.test', liveStart, firstAd)
   }))
   await page.route(secondUrl, route => {
     secondRequested = true
-    return secondLoads ? playlist(() => mediaPlaylist('https://second.example.test', false))(route) : route.abort()
+    return secondLoads ? fulfillPlaylist(() => twitchLivePlaylist('https://second.example.test', liveStart))(route) : route.abort()
   })
   const adRequests = []
-  await page.route(/^https:\/\/(?:first|second)\.example\.test\/(?:init|ad-\d+|\d+)\.mp4$/, route => {
-    const url = route.request().url()
-    if (url.includes('/ad-')) adRequests.push(url)
-    return route.fulfill({
-      contentType: 'video/mp4',
-      headers: { 'Access-Control-Allow-Origin': '*' },
-      body: url.endsWith('/init.mp4') ? fixture.subarray(0, fragmentStart) : fixture.subarray(fragmentStart)
-    })
-  })
+  await routeHlsSegments(page, /^https:\/\/(?:first|second)\.example\.test\/(?:init|ad-\d+|\d+)\.mp4$/)
+  page.on('request', request => { if (request.url().includes('/ad-')) adRequests.push(request.url()) })
 
   await openLiveStream(page, 'https://www.twitch.tv/testchannel')
   const player = page.locator(`${activeTab} .ftVideoPlayer`)
@@ -1891,52 +1871,22 @@ test('Twitch livestream plays its ads when the ad-free replacement fails to load
 })
 
 test('Twitch livestream plays yt-dlp\'s playlist when the ad-free one fails to load at the start', async ({ app, page }) => {
-  const fixture = await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
-  const fragmentStart = fixture.indexOf(Buffer.from('moof')) - 4
-  expect(fragmentStart).toBeGreaterThan(0)
   const masterUrl = 'https://live.example.test/master.m3u8'
   const liveUrl = 'https://live.example.test/1080.m3u8'
   const adFreeUrl = 'https://first.example.test/1080.m3u8'
-  const response = JSON.stringify({
-    title: 'A Twitch livestream',
-    webpage_url: 'https://www.twitch.tv/testchannel',
-    live_status: 'is_live',
-    manifest_url: masterUrl,
-    formats: [{ format_id: '1080p', url: liveUrl, manifest_url: masterUrl, protocol: 'm3u8_native', ext: 'mp4', vcodec: 'avc1.64001f', acodec: 'none', width: 1920, height: 1080 }]
-  })
-  await installFakeYtDlp(app, page, response)
+  await mockTwitchLivestream(app, page, masterUrl, liveUrl)
   await mockTwitchLiveVod(app, null)
-  const master = url => `#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=6000000,CODECS="avc1.64001f",RESOLUTION=1920x1080\n${url}\n`
-  await mockTwitchAdFreeLivePlaylists(app, [{ playlist: master(adFreeUrl) }])
+  await mockTwitchAdFreeLivePlaylists(app, [{ playlist: twitchMasterPlaylist(adFreeUrl) }])
 
   const liveStart = Date.now() - 20_000
-  const playlist = body => route => route.fulfill({
-    contentType: 'application/vnd.apple.mpegurl',
-    headers: { 'Access-Control-Allow-Origin': '*' },
-    body: body()
-  })
   let adFreeRequested = false
   await page.route(adFreeUrl, route => {
     adFreeRequested = true
     return route.abort()
   })
-  await page.route(masterUrl, playlist(() => master(liveUrl)))
-  await page.route(liveUrl, playlist(() => {
-    const last = Math.floor((Date.now() - liveStart) / 2000) - 1
-    const sequence = Array.from({ length: 4 }, (_, index) => last - 3 + index)
-    return `#EXTM3U
-#EXT-X-VERSION:6
-#EXT-X-TARGETDURATION:2
-#EXT-X-MEDIA-SEQUENCE:${sequence[0]}
-#EXT-X-MAP:URI="https://live.example.test/init.mp4"
-${sequence.map(index => `#EXT-X-PROGRAM-DATE-TIME:${new Date(liveStart + index * 2000).toISOString()}\n#EXTINF:2.000,live\nhttps://live.example.test/${index}.mp4`).join('\n')}
-`
-  }))
-  await page.route(/^https:\/\/live\.example\.test\/(?:init|\d+)\.mp4$/, route => route.fulfill({
-    contentType: 'video/mp4',
-    headers: { 'Access-Control-Allow-Origin': '*' },
-    body: route.request().url().endsWith('/init.mp4') ? fixture.subarray(0, fragmentStart) : fixture.subarray(fragmentStart)
-  }))
+  await page.route(masterUrl, fulfillPlaylist(() => twitchMasterPlaylist(liveUrl)))
+  await page.route(liveUrl, fulfillPlaylist(() => twitchLivePlaylist('https://live.example.test', liveStart)))
+  await routeHlsSegments(page, /^https:\/\/live\.example\.test\/(?:init|\d+)\.mp4$/)
 
   await openLiveStream(page, 'https://www.twitch.tv/testchannel')
   const player = page.locator(`${activeTab} .ftVideoPlayer`)
@@ -1956,41 +1906,18 @@ ${sequence.map(index => `#EXT-X-PROGRAM-DATE-TIME:${new Date(liveStart + index *
  */
 async function expectSecondTwitchSessionToPlay(app, page, firstHasAds) {
   await prepareTwitchYtDlp(app, page, 'https://www.twitch.tv/testchannel', true)
-  const fixture = await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
-  const fragmentStart = fixture.indexOf(Buffer.from('moof')) - 4
-  expect(fragmentStart).toBeGreaterThan(0)
   const firstUrl = 'https://first.example.test/1080.m3u8'
   const secondUrl = 'https://second.example.test/1080.m3u8'
-  const master = url => `#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=6000000,CODECS="avc1.64001f",RESOLUTION=1920x1080\n${url}\n`
   // With ads, the search outlasts the first session's failure
-  await mockTwitchAdFreeLivePlaylists(app, [{ playlist: master(firstUrl) }, { playlist: master(secondUrl), delayMs: firstHasAds ? 3000 : 0 }])
+  await mockTwitchAdFreeLivePlaylists(app, [{ playlist: twitchMasterPlaylist(firstUrl) }, { playlist: twitchMasterPlaylist(secondUrl), delayMs: firstHasAds ? 3000 : 0 }])
 
   const liveStart = Date.now() - 20_000
-  const mediaPlaylist = (origin, adRange) => {
-    const last = Math.floor((Date.now() - liveStart) / 2000) - 1
-    const sequence = Array.from({ length: 4 }, (_, index) => last - 3 + index)
-    return route => route.fulfill({
-      contentType: 'application/vnd.apple.mpegurl',
-      headers: { 'Access-Control-Allow-Origin': '*' },
-      body: `#EXTM3U
-#EXT-X-VERSION:6
-#EXT-X-TARGETDURATION:2
-#EXT-X-MEDIA-SEQUENCE:${sequence[0]}
-${adRange}#EXT-X-MAP:URI="${origin}/init.mp4"
-${sequence.map(index => `#EXT-X-PROGRAM-DATE-TIME:${new Date(liveStart + index * 2000).toISOString()}\n#EXTINF:2.000,live\n${origin}/${index}.mp4`).join('\n')}
-`
-    })
-  }
-  const adRange = `#EXT-X-DATERANGE:ID="stitched-ad-1",CLASS="twitch-stitched-ad",START-DATE="${new Date().toISOString()}",DURATION=30.000\n`
+  const firstAd = Math.floor((Date.now() - liveStart) / 2000)
   await page.route(/^https:\/\/first\.example\.test\//, route => firstHasAds && route.request().url() === firstUrl
-    ? mediaPlaylist('https://first.example.test', adRange)(route)
+    ? fulfillPlaylist(() => twitchLivePlaylist('https://first.example.test', liveStart, firstAd))(route)
     : route.abort())
-  await page.route(secondUrl, route => mediaPlaylist('https://second.example.test', '')(route))
-  await page.route(/^https:\/\/second\.example\.test\/(?:init|\d+)\.mp4$/, route => route.fulfill({
-    contentType: 'video/mp4',
-    headers: { 'Access-Control-Allow-Origin': '*' },
-    body: route.request().url().endsWith('/init.mp4') ? fixture.subarray(0, fragmentStart) : fixture.subarray(fragmentStart)
-  }))
+  await page.route(secondUrl, fulfillPlaylist(() => twitchLivePlaylist('https://second.example.test', liveStart)))
+  await routeHlsSegments(page, /^https:\/\/second\.example\.test\/(?:init|\d+)\.mp4$/)
 
   await openLiveStream(page, 'https://www.twitch.tv/testchannel')
   const player = page.locator(`${activeTab} .ftVideoPlayer`)
@@ -4141,27 +4068,13 @@ test.describe('with a Twitch account', () => {
   test.use({ seed: { settings: { twitchAccount: { accessToken: ACCESS_TOKEN, id: '42', login: 'exampleviewer', name: 'ExampleViewer', signInId: 'test-sign-in' } } } })
 
   test('Twitch livestreams load as the account, whose chat messages are sent and shown once Twitch confirms them', async ({ app, page }) => {
-    const ircLines = []
     let confirmSlow = null
-    const userState = id => `@badges=;color=#1E90FF;display-name=ExampleViewer;emote-sets=0;${id ? `id=${id};` : ''}mod=0;subscriber=0;user-type= :tmi.twitch.tv USERSTATE #example\r\n`
-    await page.routeWebSocket(/irc-ws\.chat\.twitch\.tv/, ws => {
-      ws.onMessage(message => {
-        for (const line of String(message).split('\r\n').filter(Boolean)) {
-          ircLines.push(line)
-          if (line.startsWith('JOIN ')) ws.send(userState(null))
-          // Twitch drops some messages without a word.
-          if (line === 'PRIVMSG #example :Dropped') continue
-          if (line === 'PRIVMSG #example :Slow') {
-            confirmSlow = () => ws.send(userState('slow'))
-            continue
-          }
-          if (line === 'PRIVMSG #example :Too fast') {
-            ws.send('@msg-id=msg_ratelimit :tmi.twitch.tv NOTICE #example :Your message was not sent because you are sending messages too quickly.\r\n')
-          } else if (line.startsWith('PRIVMSG ')) {
-            ws.send(userState(`sent-${ircLines.length}`))
-          }
-        }
-      })
+    const { lines: ircLines } = await mockTwitchIrc(page, (line, irc) => {
+      if (line === 'PRIVMSG #example :Slow') confirmSlow = () => irc.confirm('slow')
+      else if (line === 'PRIVMSG #example :Too fast') {
+        irc.send('@msg-id=msg_ratelimit :tmi.twitch.tv NOTICE #example :Your message was not sent because you are sending messages too quickly.\r\n')
+      // Twitch drops some messages without a word.
+      } else if (line.startsWith('PRIVMSG ') && line !== 'PRIVMSG #example :Dropped') irc.confirm(`sent-${irc.lines.length}`)
     })
     const mediaUrl = 'https://www.twitch.tv/example'
     await prepareTwitchYtDlp(app, page, mediaUrl, true)
@@ -4250,20 +4163,14 @@ test.describe('with a Twitch account', () => {
   })
 
   test('sends a Twitch draft to the YouTube translation service only once the user sends it', async ({ app, page }) => {
-    const ircLines = []
     const youTubeTranslations = []
     await page.route(/\/youtubei\/v1\/comment\/perform_comment_action/, (route, request) => {
       youTubeTranslations.push(decodeCommentTranslationAction(request.postData()).text)
       return route.fulfill({ status: 200, contentType: 'application/json', body: commentTranslationResponse('Bonsoir, tout le monde') })
     })
-    const userState = id => `@badges=;color=#1E90FF;display-name=ExampleViewer;emote-sets=0;${id ? `id=${id};` : ''}mod=0;subscriber=0;user-type= :tmi.twitch.tv USERSTATE #example\r\n`
-    await page.routeWebSocket(/irc-ws\.chat\.twitch\.tv/, ws => ws.onMessage((message) => {
-      for (const line of String(message).split('\r\n').filter(Boolean)) {
-        ircLines.push(line)
-        if (line.startsWith('JOIN ')) ws.send(userState(null))
-        else if (line.startsWith('PRIVMSG ')) ws.send(userState(`sent-${ircLines.length}`))
-      }
-    }))
+    const { lines: ircLines } = await mockTwitchIrc(page, (line, irc) => {
+      if (line.startsWith('PRIVMSG ')) irc.confirm(`sent-${irc.lines.length}`)
+    })
     await page.route(/gql\.twitch\.tv/, (route, request) => (request.postData() ?? '').includes('broadcastSettings')
       ? route.fulfill({ json: { data: { user: { broadcastSettings: { language: 'FR' } } } } })
       : route.abort())
@@ -4345,22 +4252,11 @@ test.describe('with a Twitch account', () => {
   })
 
   test('replies to Twitch chat messages in their thread, suggests chatters to mention, and highlights mentions of the account', async ({ app, page }) => {
-    const ircLines = []
-    let socket = null
-    const userState = id => `@badges=;color=#1E90FF;display-name=ExampleViewer;emote-sets=0;${id ? `id=${id};` : ''}mod=0;subscriber=0;user-type= :tmi.twitch.tv USERSTATE #example\r\n`
     await setWindowSize(app, page, { width: 1500, height: 980 })
-    await page.routeWebSocket(/irc-ws\.chat\.twitch\.tv/, ws => {
-      socket = ws
-      ws.onMessage(message => {
-        for (const line of String(message).split('\r\n').filter(Boolean)) {
-          ircLines.push(line)
-          if (line.startsWith('JOIN ')) {
-            ws.send(userState(null))
-            // Who is in the chat, including someone who hasn't written yet
-            ws.send(':exampleviewer.tmi.twitch.tv 353 exampleviewer = #example :exampleviewer quiet\r\n')
-          } else if (line.includes('PRIVMSG ')) ws.send(userState(`00000000-0000-4000-8000-0000000000${String(ircLines.length).padStart(2, '0')}`))
-        }
-      })
+    const irc = await mockTwitchIrc(page, (line, irc) => {
+      // Who is in the chat, including someone who hasn't written yet
+      if (line.startsWith('JOIN ')) irc.send(':exampleviewer.tmi.twitch.tv 353 exampleviewer = #example :exampleviewer quiet\r\n')
+      else if (line.includes('PRIVMSG ')) irc.confirm(`00000000-0000-4000-8000-0000000000${String(irc.lines.length).padStart(2, '0')}`)
     })
     const START_ID = '11111111-0000-4000-8000-000000000001'
     // Signed in, the chat starts with what was said before it opened, which
@@ -4403,7 +4299,7 @@ test.describe('with a Twitch account', () => {
     const chat = page.locator(`${activeTab} .twitchChat`)
     const composer = chat.getByRole('textbox', { name: 'Send a message as ExampleViewer' })
     await expect(composer).toBeEnabled()
-    socket.send([
+    irc.send([
       `@display-name=Starter;id=${START_ID};tmi-sent-ts=1700000000000 :starter!starter@starter.tmi.twitch.tv PRIVMSG #example :What should we play next?`,
       `@display-name=Helper;id=11111111-0000-4000-8000-000000000002;reply-parent-display-name=Starter;reply-parent-msg-body=What\\sshould\\swe\\splay\\snext?;reply-parent-msg-id=${START_ID};reply-parent-user-login=starter;reply-thread-parent-msg-id=${START_ID};reply-thread-parent-user-login=starter;tmi-sent-ts=1700000001000 :helper!helper@helper.tmi.twitch.tv PRIVMSG #example :@Starter chess, right @exampleviewer?`,
       '@display-name=Lurker;id=11111111-0000-4000-8000-000000000003;tmi-sent-ts=1700000002000 :lurker!lurker@lurker.tmi.twitch.tv PRIVMSG #example :hello'
@@ -4414,8 +4310,8 @@ test.describe('with a Twitch account', () => {
     // even when Twitch sends one of them again.
     releaseRecent()
     await expect(messages.locator('.chatMessage')).toHaveText(['Good morning chat', 'What should we play next?', 'chess, right @exampleviewer?', 'hello'])
-    socket.send(`@display-name=Starter;id=${START_ID};tmi-sent-ts=1700000000000 :starter!starter@starter.tmi.twitch.tv PRIVMSG #example :What should we play next?\r\n`)
-    socket.send('@display-name=Lurker;id=11111111-0000-4000-8000-000000000004;tmi-sent-ts=1700000003000 :lurker!lurker@lurker.tmi.twitch.tv PRIVMSG #example :anyone?\r\n')
+    irc.send(`@display-name=Starter;id=${START_ID};tmi-sent-ts=1700000000000 :starter!starter@starter.tmi.twitch.tv PRIVMSG #example :What should we play next?\r\n`)
+    irc.send('@display-name=Lurker;id=11111111-0000-4000-8000-000000000004;tmi-sent-ts=1700000003000 :lurker!lurker@lurker.tmi.twitch.tv PRIVMSG #example :anyone?\r\n')
     await expect(messages.locator('.chatMessage')).toHaveText(['Good morning chat', 'What should we play next?', 'chess, right @exampleviewer?', 'hello', 'anyone?'])
     expect(recentQueries).toEqual([{ variables: { login: 'example' }, authorization: `OAuth ${ACCESS_TOKEN}` }])
     // The account's mention stands out, and the reply leaves out the mention of whom it answers.
@@ -4423,7 +4319,7 @@ test.describe('with a Twitch account', () => {
 
     // Typing @ suggests the latest chatters, then the streamer and the others in
     // the chat, without those who left.
-    socket.send(':lurker!lurker@lurker.tmi.twitch.tv PART #example\r\n')
+    irc.send(':lurker!lurker@lurker.tmi.twitch.tv PART #example\r\n')
     const suggestions = page.getByRole('listbox', { name: 'Mention suggestions' })
     await composer.pressSequentially('@')
     await expect(suggestions.getByRole('option')).toHaveText(['Helper', 'Starter', 'Earlybird', 'example', 'quiet'])
@@ -4443,7 +4339,7 @@ test.describe('with a Twitch account', () => {
     await expectComposerText(composer, 'Sure @Helper ')
     await expect(suggestions).toHaveCount(0)
     await composer.press('Enter')
-    await expect.poll(() => ircLines).toContain(`@reply-parent-msg-id=${START_ID} PRIVMSG #example :@Starter Sure @Helper`)
+    await expect.poll(() => irc.lines).toContain(`@reply-parent-msg-id=${START_ID} PRIVMSG #example :@Starter Sure @Helper`)
     await expect(replyBar).toHaveCount(0)
     const own = messages.last()
     await expect(own.locator('.channelName')).toHaveText('ExampleViewer')
@@ -4457,16 +4353,16 @@ test.describe('with a Twitch account', () => {
     await composer.fill('In the thread')
     await composer.press('Enter')
     await expect(thread.locator('.chatMessage')).toHaveText(['What should we play next?', 'chess, right @exampleviewer?', 'Sure @Helper', 'In the thread'])
-    expect(ircLines).toContain(`@reply-parent-msg-id=${START_ID} PRIVMSG #example :@Starter In the thread`)
+    expect(irc.lines).toContain(`@reply-parent-msg-id=${START_ID} PRIVMSG #example :@Starter In the thread`)
     // A reply that fills the limit is sent whole, without the mention.
     const longReply = 'x'.repeat(500)
     await composer.fill(longReply)
     await composer.press('Enter')
-    await expect.poll(() => ircLines).toContain(`@reply-parent-msg-id=${START_ID} PRIVMSG #example :${longReply}`)
+    await expect.poll(() => irc.lines).toContain(`@reply-parent-msg-id=${START_ID} PRIVMSG #example :${longReply}`)
     await expect(thread.locator('.comment')).toHaveCount(5)
 
     // A wider chat wraps the replies into fewer lines, which shortens the thread's scroll range.
-    socket.send(Array.from({ length: 20 }, (_, index) =>
+    irc.send(Array.from({ length: 20 }, (_, index) =>
       `@display-name=Helper;id=22222222-0000-4000-8000-0000000000${String(index).padStart(2, '0')};reply-parent-msg-id=${START_ID};reply-parent-user-login=starter;reply-thread-parent-msg-id=${START_ID};tmi-sent-ts=${1700000010000 + index} :helper!helper@helper.tmi.twitch.tv PRIVMSG #example :${'A long reply that wraps across several lines of the thread. '.repeat(3)}`
     ).join('\r\n') + '\r\n')
     await expect(thread.locator('.comment')).toHaveCount(25)
@@ -4520,17 +4416,9 @@ test.describe('with a Twitch account', () => {
       await page.route(/^https:\/\/(static-cdn\.jtvnw\.net\/emoticons|cdn\.betterttv\.net\/emote)\//, route => fulfillVisualFixture(route, 'avatar'))
       await page.route('https://api.betterttv.net/3/cached/emotes/global', route => route.fulfill({ json: [{ id: '000000000000000000000001', code: 'sharedEmote' }] }))
       await page.route('https://api.betterttv.net/3/cached/users/twitch/42', route => route.fulfill({ status: 404, json: { message: 'user not found' } }))
-      await page.routeWebSocket(/irc-ws\.chat\.twitch\.tv/, ws => {
-        ws.onMessage(message => {
-          for (const line of String(message).split('\r\n').filter(Boolean)) {
-            if (line.startsWith('JOIN ')) {
-              ws.send('@emote-only=0;room-id=42;slow=0 :tmi.twitch.tv ROOMSTATE #example\r\n')
-              ws.send('@color=#1E90FF;display-name=ExampleViewer;emote-sets=0 :tmi.twitch.tv USERSTATE #example\r\n')
-            } else if (line.startsWith('PRIVMSG ')) {
-              ws.send('@color=#1E90FF;display-name=ExampleViewer;emote-sets=0;id=sent :tmi.twitch.tv USERSTATE #example\r\n')
-            }
-          }
-        })
+      await mockTwitchIrc(page, (line, irc) => {
+        if (line.startsWith('JOIN ')) irc.send('@emote-only=0;room-id=42;slow=0 :tmi.twitch.tv ROOMSTATE #example\r\n')
+        else if (line.startsWith('PRIVMSG ')) irc.confirm('sent')
       })
       const mediaUrl = 'https://www.twitch.tv/example'
       await prepareTwitchYtDlp(app, page, mediaUrl, true)
@@ -4602,19 +4490,9 @@ test.describe('with a Twitch account', () => {
     })
 
     test('Twitch chat shows events, actions, links, and chatters\' cards, and completes emotes and commands', async ({ app, page }) => {
-      const ircLines = []
-      let socket = null
-      const userState = id => `@badges=;color=#1E90FF;display-name=ExampleViewer;emote-sets=0;${id ? `id=${id};` : ''}mod=0;subscriber=0;user-type= :tmi.twitch.tv USERSTATE #example\r\n`
       await setWindowSize(app, page, { width: 1500, height: 980 })
-      await page.routeWebSocket(/irc-ws\.chat\.twitch\.tv/, ws => {
-        socket = ws
-        ws.onMessage(message => {
-          for (const line of String(message).split('\r\n').filter(Boolean)) {
-            ircLines.push(line)
-            if (line.startsWith('JOIN ')) ws.send(userState(null))
-            else if (line.includes('PRIVMSG ')) ws.send(userState(`00000000-0000-4000-8000-0000000001${String(ircLines.length).padStart(2, '0')}`))
-          }
-        })
+      const irc = await mockTwitchIrc(page, (line, irc) => {
+        if (line.includes('PRIVMSG ')) irc.confirm(`00000000-0000-4000-8000-0000000001${String(irc.lines.length).padStart(2, '0')}`)
       })
       const gqlQueries = []
       // The blocked accounts load after some of their messages arrived.
@@ -4659,7 +4537,7 @@ test.describe('with a Twitch account', () => {
       await expect.poll(() => gqlQueries.some(({ query }) => query.includes('blockedUsers'))).toBe(true)
 
       const ts = 1700000000000
-      socket.send([
+      irc.send([
         `@badge-info=subscriber/7;badges=;color=#0000FF;display-name=Fan;emotes=;id=n1;login=fan;msg-id=resub;msg-param-cumulative-months=7;msg-param-sub-plan=1000;room-id=999;tmi-sent-ts=${ts} :tmi.twitch.tv USERNOTICE #example :Seven months PogTest`,
         `@display-name=Gifter;id=n2;login=gifter;msg-id=submysterygift;msg-param-community-gift-id=77;msg-param-mass-gift-count=2;msg-param-sub-plan=1000;room-id=999;tmi-sent-ts=${ts + 1} :tmi.twitch.tv USERNOTICE #example`,
         // The single gifts of the gift above count in it already.
@@ -4702,7 +4580,7 @@ test.describe('with a Twitch account', () => {
       await expect(thread).toHaveCount(0)
 
       // In a shared chat, a cheer shows the cheermotes of the channel it was sent in.
-      socket.send(`@badges=;bits=1;display-name=Visitor;id=m7;room-id=999;source-badges=;source-id=o7;source-room-id=888;tmi-sent-ts=${ts + 10} :visitor!visitor@visitor.tmi.twitch.tv PRIVMSG #example :Cheer1 from afar\r\n`)
+      irc.send(`@badges=;bits=1;display-name=Visitor;id=m7;room-id=999;source-badges=;source-id=o7;source-room-id=888;tmi-sent-ts=${ts + 10} :visitor!visitor@visitor.tmi.twitch.tv PRIVMSG #example :Cheer1 from afar\r\n`)
       await expect(messages.filter({ hasText: 'from afar' }).locator('.chatCheer')).toHaveText('1')
       expect(gqlQueries.filter(({ query }) => query.includes('cheerConfig')).map(({ variables }) => variables.id).sort()).toEqual(['888', '999'])
 
@@ -4719,7 +4597,7 @@ test.describe('with a Twitch account', () => {
       expect(gqlQueries.find(({ query }) => query.includes('follow(targetID')).variables).toEqual({ login: 'fan', channel: '999' })
       // The messages behind the card don't show, and the card takes new ones.
       await expect(messages.first()).toBeHidden()
-      socket.send(`@display-name=Fan;id=m6;room-id=999;tmi-sent-ts=${ts + 11} :fan!fan@fan.tmi.twitch.tv PRIVMSG #example :still here\r\n`)
+      irc.send(`@display-name=Fan;id=m6;room-id=999;tmi-sent-ts=${ts + 11} :fan!fan@fan.tmi.twitch.tv PRIVMSG #example :still here\r\n`)
       await expect(card.locator('.chatMessage')).toHaveText(['Seven months', 'waves at everyone', '100 see twitch.tv/example @Raider', 'still here'])
       await expectImagesLoaded(card.locator('img.twitchUserCardAvatar'))
       await card.getByRole('button', { name: 'Mention' }).click()
@@ -4741,7 +4619,7 @@ test.describe('with a Twitch account', () => {
       await composer.press('Tab')
       await expectComposerText(composer, '@Fan PogTest ')
       await composer.press('Enter')
-      await expect.poll(() => ircLines).toContain('PRIVMSG #example :@Fan PogTest')
+      await expect.poll(() => irc.lines).toContain('PRIVMSG #example :@Fan PogTest')
       await expectComposerText(composer, '')
 
       // / suggests commands, and /me sends an action.
@@ -4752,14 +4630,14 @@ test.describe('with a Twitch account', () => {
       await expectComposerText(composer, '/me ')
       await composer.pressSequentially('dances')
       await composer.press('Enter')
-      await expect.poll(() => ircLines).toContain('PRIVMSG #example :\u0001ACTION dances\u0001')
+      await expect.poll(() => irc.lines).toContain('PRIVMSG #example :\u0001ACTION dances\u0001')
       await expect(messages.last().locator('.chatMessage.action')).toHaveText('dances')
       // /color changes the name's color with Twitch's API.
       await composer.pressSequentially('/color HotPink')
       await composer.press('Enter')
       await expect(chat.getByRole('status')).toHaveText('Your name color is now #FF69B4.')
       expect(gqlQueries.find(({ query }) => query.includes('updateChatColor')).variables).toEqual({ color: '#FF69B4' })
-      expect(ircLines.some(line => line.includes('/color'))).toBe(false)
+      expect(irc.lines.some(line => line.includes('/color'))).toBe(false)
 
       // The arrow keys bring back what was sent.
       await composer.press('ArrowUp')
@@ -4781,7 +4659,7 @@ test.describe('with a Twitch account', () => {
       await expect(chat.locator('.twitchChatCounter')).toHaveText('40')
 
       // A wider chat wraps the card's messages into fewer lines, which shortens its scroll range.
-      socket.send(Array.from({ length: 30 }, (_, index) => {
+      irc.send(Array.from({ length: 30 }, (_, index) => {
         const [login, name] = index % 2 === 0 ? ['fan', 'Fan'] : ['raider', 'Raider']
         return `@display-name=${name};id=long-${index};room-id=999;tmi-sent-ts=${ts + 100 + index} :${login}!${login}@${login}.tmi.twitch.tv PRIVMSG #example :${'A long message that wraps across several lines of the card. '.repeat(3)}`
       }).join('\r\n') + '\r\n')
@@ -4805,12 +4683,8 @@ test.describe('with a Twitch account', () => {
   })
 
   test('spends channel points on the rewards of a Twitch livestream from its chat', async ({ app, page }) => {
-    await page.routeWebSocket(/irc-ws\.chat\.twitch\.tv/, ws => {
-      ws.onMessage(message => {
-        if (!String(message).includes('JOIN #example')) return
-        ws.send('@color=;display-name=ExampleViewer :tmi.twitch.tv USERSTATE #example\r\n')
-        ws.send('@emote-only=0;room-id=7;slow=0 :tmi.twitch.tv ROOMSTATE #example\r\n')
-      })
+    await mockTwitchIrc(page, (line, irc) => {
+      if (line.startsWith('JOIN ')) irc.send('@emote-only=0;room-id=7;slow=0 :tmi.twitch.tv ROOMSTATE #example\r\n')
     })
     const reward = (id, title, cost, more = {}) => ({
       id,
@@ -5031,8 +4905,6 @@ test.describe('with a Twitch account', () => {
     const variantUrl = 'https://vod.example.test/chunked/index-dvr.m3u8'
     const initUrl = 'https://vod.example.test/chunked/init.mp4'
     const segmentUrl = 'https://vod.example.test/chunked/0.mp4'
-    const fixture = await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
-    const fragmentStart = fixture.indexOf(Buffer.from('moof')) - 4
     const cors = { 'Access-Control-Allow-Origin': '*' }
     await page.route('https://gql.twitch.tv/gql', route => {
       const { query } = route.request().postDataJSON()
@@ -5052,10 +4924,9 @@ test.describe('with a Twitch account', () => {
       headers: cors,
       body: `#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-VERSION:7\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-MAP:URI="${initUrl}"\n#EXTINF:2,\n${segmentUrl}\n#EXT-X-ENDLIST\n`
     }))
-    await page.route(initUrl, route => route.fulfill({ contentType: 'video/mp4', headers: cors, body: fixture.subarray(0, fragmentStart) }))
-    await page.route(segmentUrl, route => route.fulfill({ contentType: 'video/mp4', headers: cors, body: fixture.subarray(fragmentStart) }))
+    await routeHlsSegments(page, 'https://vod.example.test/chunked/*.mp4')
 
-    await submitSearch(page, 'https://www.twitch.tv/videos/123456789')
+    await submitSearch(page, TWITCH_VOD_URL)
     await expect(page.locator(`${activeTab} .externalMediaDetails`)).toContainText('Account archive')
     await expect.poll(async () => {
       const diagnostic = page.locator(`${activeTab} .externalMediaDiagnostic`)

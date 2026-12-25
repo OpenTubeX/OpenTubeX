@@ -1,10 +1,7 @@
-import { readFile } from 'node:fs/promises'
-import path from 'node:path'
-
-import { readDatastore, repoRoot, test, expect, submitSearch } from '../../helpers/app.mjs'
+import { readDatastore, test, expect, submitSearch } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo, waitForPlayback, openCaptionLanguages, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, reloadWatchView, watchHistoryEntry, watchViewHandle } from '../../helpers/watch.mjs'
-import { POST_LIVE_AUDIO_URL, POST_LIVE_VIDEO_URL, demoPlayerResponse, routePostLiveMedia } from '../../helpers/media.mjs'
+import { POST_LIVE_AUDIO_URL, POST_LIVE_VIDEO_URL, demoPlayerResponse, routePostLiveMedia, routeHlsSegments } from '../../helpers/media.mjs'
 import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
 import { mockPlaybackExtraction, playbackInfo, playbackExtractions, livePlaybackInfo, PROGRESSIVE_FORMAT } from '../../helpers/fake-yt-dlp.mjs'
 
@@ -17,16 +14,7 @@ test.use({ seed: { settings: WATCH_PAGE_SEED } })
  * @param {string} url the playlist URL, or a glob for several
  */
 async function routeLiveHls(page, url) {
-  const fixture = await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
-  const fragmentStart = fixture.indexOf(Buffer.from('moof')) - 4
-  await page.route('https://example.invalid/hls/init.mp4', route => route.fulfill({
-    contentType: 'video/mp4',
-    body: fixture.subarray(0, fragmentStart)
-  }))
-  await page.route('https://example.invalid/hls/segment.mp4', route => route.fulfill({
-    contentType: 'video/mp4',
-    body: fixture.subarray(fragmentStart)
-  }))
+  await routeHlsSegments(page, 'https://example.invalid/hls/*.mp4')
   await page.route(url, route => route.fulfill({
     contentType: 'application/x-mpegURL',
     body: `#EXTM3U
