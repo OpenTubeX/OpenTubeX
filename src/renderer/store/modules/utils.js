@@ -1066,22 +1066,7 @@ const mutations = {
 
     const rawData = Array.isArray(payload.data) ? markRaw(payload.data) : payload.data
     if (sameSearch !== -1) {
-      state.sessionSearchHistory[sameSearch].data = rawData
-      state.sessionSearchHistory[sameSearch].apiUsed = payload.apiUsed
-      if (Object.hasOwn(payload, 'nextPageRef')) {
-        state.sessionSearchHistory[sameSearch].nextPageRef = payload.nextPageRef
-      }
-      if (Object.hasOwn(payload, 'searchPage')) {
-        state.sessionSearchHistory[sameSearch].searchPage = payload.searchPage
-      }
-      if (Object.hasOwn(payload, 'hasMoreResults')) {
-        state.sessionSearchHistory[sameSearch].hasMoreResults = payload.hasMoreResults
-      }
-      if (Object.hasOwn(payload, 'searchNotice')) {
-        state.sessionSearchHistory[sameSearch].searchNotice = payload.searchNotice
-        state.sessionSearchHistory[sameSearch].searchCorrection = payload.searchCorrection
-        state.sessionSearchHistory[sameSearch].searchParams = payload.searchParams
-      }
+      Object.assign(state.sessionSearchHistory[sameSearch], payload, { data: rawData })
       state.sessionSearchHistory.push(...state.sessionSearchHistory.splice(sameSearch, 1))
     } else {
       state.sessionSearchHistory.push({ ...payload, data: rawData })
