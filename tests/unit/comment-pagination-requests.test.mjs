@@ -74,6 +74,7 @@ function createComments() {
     showApiErrorToast: () => notices.push('error toast'),
     showInvidiousFallbackToast: () => notices.push('fallback toast'),
     showToast: () => {},
+    showTabToast: () => {},
     t: text => text,
     console: { error: () => {} },
     process: { env: { SUPPORTS_LOCAL_API: true } }

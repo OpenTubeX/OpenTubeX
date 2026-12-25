@@ -5,6 +5,8 @@ import { isAppInBackground } from '../../helpers/appVisibility.js'
 import { removeAppExitTask } from '../../helpers/appExit.js'
 import { createPlaybackStartGate } from '../../helpers/player/playbackStartGate'
 import { waitForBackgroundPlaybackTurn } from '../../helpers/playbackStartup'
+import { showToast } from '../../helpers/utils'
+import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
 
 // Comments and recommendations wait for the player's first media, or this long
 const SECONDARY_CONTENT_MAX_DELAY_MS = 2500
@@ -96,19 +98,61 @@ export const playbackRuntimeMethods = {
    * @returns {boolean} whether Play in Background started this video
    */
   applyBackgroundStart() {
-    const backgroundStart = this.watchNavigation?.takeBackgroundStart?.(this.tabRoute.fullPath) === true
-    const format = backgroundStart || this.watchNavigation?.audioOnlySession?.value === true
+    const backgroundStart = this.watchNavigation?.takeBackgroundStart?.(this.tabRoute.fullPath) ?? null
+    const format = backgroundStart !== null || this.watchNavigation?.audioOnlySession?.value === true
       ? 'audio'
       : this.defaultVideoFormat
     // A video that starts in the background also plays audio until the app is visible.
     this.formatBeforeBackground = this.formatBeforeBackground !== null && format !== 'audio' && isAppInBackground() ? format : null
     this.activeFormat = this.formatBeforeBackground === null ? format : 'audio'
-    if (backgroundStart) {
-      this.queuedPlaybackVideoId = this.tabRoute.params.id
-      // The user chose to play it in the mini player, unlike a background tab.
-      this.hasBeenPresented = true
-    }
-    return backgroundStart
+    if (backgroundStart === null) return false
+    this.queuedPlaybackVideoId = this.tabRoute.params.id
+    // The user chose to play it in the mini player, unlike a background tab.
+    this.hasBeenPresented = true
+    // They may put the phone away before the video has loaded.
+    this.holdPlaybackService(backgroundStart.metadata)
+    return true
+  },
+
+  /**
+   * Keeps Android's playback service running for a video that plays once it
+   * has loaded, as the app cannot start it anymore while it is hidden.
+   * @param {object | null} [metadata] the video, or null to keep showing the one it replaces
+   */
+  holdPlaybackService(metadata = null) {
+    // Playback pauses in the background without the setting.
+    if (!this.$store.getters.getContinuePlaybackWhenScreenIsLocked) return
+    tabMediaCoordinator.holdPlaybackStart(this.tabId ?? 'web', metadata)
+  },
+
+  /**
+   * Stops the service held for this video, which gets no player.
+   * @returns {boolean} false while the playlist skips to a video that can play
+   */
+  releasePlaybackService() {
+    if (this.watchingPlaylist && this.skipUnavailablePlaylistVideo &&
+      this.$store.getters.getSkipUnavailablePlaylistVideos) return false
+    tabMediaCoordinator.releasePlaybackStart(this.tabId ?? 'web')
+    return true
+  },
+
+  /**
+   * Ends the service held for a failed video. The mini player closes with an
+   * error, which only the hidden Watch page shows, so this tells the user.
+   * @param {string} error
+   */
+  handlePlaybackFailure(error) {
+    if (!this.releasePlaybackService() || !this.watchNavigation?.detached.value) return
+    showToast({
+      message: error,
+      time: 7000,
+      icon: this.customErrorIcon ?? ['fas', 'circle-exclamation'],
+      action: () => {
+        if (!this.watchNavigation.detached.value) return
+        this.watchNavigation.returnToVideo()
+        this.$store.dispatch('activateTab', this.tabId)
+      }
+    })
   },
 
   /**
@@ -211,8 +255,10 @@ export const playbackRuntimeMethods = {
     this.deactivateWatchRuntime()
 
     if (player) {
-      await this.destroyPlayer(player)
+      await this.destroyPlayer(player, { closing: true })
     }
+    // A video that was still loading doesn't play anymore.
+    tabMediaCoordinator.releasePlaybackStart(this.tabId ?? 'web')
   },
 
   /**
@@ -259,6 +305,7 @@ export const playbackRuntimeMethods = {
       this.secondaryContentTimer = setTimeout(this.showSecondaryContent, SECONDARY_CONTENT_MAX_DELAY_MS)
     } else {
       // No player starts, e.g. for an upcoming or unavailable video
+      if (!this.playerStreamsPending) this.releasePlaybackService()
       this.showSecondaryContent()
     }
   },

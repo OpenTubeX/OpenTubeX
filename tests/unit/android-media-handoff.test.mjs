@@ -38,7 +38,7 @@ test('Android keeps the playback service from a video end until the next video p
   calls.length = 0
   tabMediaCoordinator.endPlayback('handoff-tab')
   replacePlayer()
-  assert.equal(tabMediaCoordinator.holdsEndedPlayback('handoff-tab'), true, 'a hidden next player can start')
+  assert.equal(tabMediaCoordinator.holdsPlaybackService('handoff-tab'), true, 'a hidden next player can start')
   playVideo('Second')
   await setImmediate()
   assert.deepEqual(calls, ['paused First', 'playing Second'])
@@ -48,6 +48,41 @@ test('Android keeps the playback service from a video end until the next video p
   tabMediaCoordinator.releaseEndedPlayback('handoff-tab')
   await setImmediate()
   assert.equal(calls.at(-1), 'clear')
+})
+
+test('Android keeps the playback service while a video loads, until it plays or fails', async t => {
+  t.after(() => tabMediaCoordinator.unregister('start-tab'))
+  tabMediaCoordinator.setPresented('start-tab')
+
+  // Play in Background starts the service before the video has a player.
+  calls.length = 0
+  tabMediaCoordinator.holdPlaybackStart('start-tab', { title: 'First' })
+  assert.equal(tabMediaCoordinator.holdsPlaybackService('start-tab'), true)
+  tabMediaCoordinator.setMetadata('start-tab', { title: 'First' })
+  tabMediaCoordinator.setPlaybackState('start-tab', 'playing')
+  assert.equal(tabMediaCoordinator.holdsPlaybackService('start-tab'), false)
+  await setImmediate()
+  assert.deepEqual(new Set(calls), new Set(['playing First']))
+
+  // The replaced player still reports its position before it goes away.
+  calls.length = 0
+  tabMediaCoordinator.holdPlaybackStart('start-tab')
+  tabMediaCoordinator.setPositionState('start-tab', { duration: 10, position: 5, playbackRate: 1 }, 'playing')
+  tabMediaCoordinator.setPlaybackState('start-tab', 'none')
+  await setImmediate()
+  assert.equal(tabMediaCoordinator.holdsPlaybackService('start-tab'), true)
+  assert.equal(calls.includes('clear'), false, 'a hidden app could not start the service again')
+
+  tabMediaCoordinator.releasePlaybackStart('start-tab')
+  await setImmediate()
+  assert.equal(calls.at(-1), 'clear')
+
+  // Closing the page of an ended video leaves the service to the next page's media.
+  tabMediaCoordinator.setPlaybackState('start-tab', 'playing')
+  tabMediaCoordinator.endPlayback('start-tab')
+  tabMediaCoordinator.releasePlaybackStart('start-tab')
+  assert.equal(tabMediaCoordinator.holdsPlaybackService('start-tab'), true)
+  tabMediaCoordinator.releaseEndedPlayback('start-tab')
 })
 
 test('repeated reports of the same end keep the handoff deadline', async t => {
@@ -60,7 +95,7 @@ test('repeated reports of the same end keep the handoff deadline', async t => {
   t.mock.timers.tick(60_000)
   tabMediaCoordinator.endPlayback('deadline-tab')
   t.mock.timers.tick(60_000)
-  assert.equal(tabMediaCoordinator.holdsEndedPlayback('deadline-tab'), false)
+  assert.equal(tabMediaCoordinator.holdsPlaybackService('deadline-tab'), false)
   await setImmediate()
   assert.equal(calls.at(-1), 'clear')
 })

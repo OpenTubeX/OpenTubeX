@@ -32,6 +32,7 @@ function fixture() {
     initialAutoplayCanceled: false,
     hasPlaybackPosition: { value: false },
     isActiveTab: { value: true },
+    presentedOutsideTab: { value: false },
     isAppHidden: () => false,
     store: { getters: { getContinuePlaybackWhenScreenIsLocked: true } },
     getAndroidAppActive: () => !context.isAppHidden(),
@@ -57,7 +58,7 @@ function fixture() {
     tabMediaCoordinator: {
       setPlaybackState: (_id, state) => playbackStates.push(state),
       endPlayback: () => playbackStates.push('none'),
-      holdsEndedPlayback: () => false,
+      holdsPlaybackService: () => false,
       setActionHandlers: (_id, _source, handlers) => { context.handlers = handlers },
     },
     mediaTabId: 'test',
@@ -103,7 +104,7 @@ for (const sought of [false, true]) {
   })
 }
 
-test('Android defers an already-hidden SABR autoplay load until it can establish foreground protection', async () => {
+test('Android defers an already-hidden autoplay load until it can establish foreground protection', async () => {
   const f = fixture()
   f.context.process.env.IS_CAPACITOR = true
   f.context.process.env.IS_ANDROID = true
@@ -114,8 +115,8 @@ test('Android defers an already-hidden SABR autoplay load until it can establish
   const loads = []
   f.context.player.load = async () => { loads.push(f.playbackStates.at(-1)) }
   f.video.value.autoplay = true
-  const loading = f.loadPlaybackSource('fixture', null, 'sabr')
-  assert.deepEqual(loads, [], 'no unprotected SABR request may start while hidden')
+  const loading = f.loadPlaybackSource('fixture', null, 'application/dash+xml')
+  assert.deepEqual(loads, [], 'no unprotected request may start while hidden')
   assert.deepEqual(f.playbackStates, [])
   hidden = false
   visible.resolve(true)
@@ -123,18 +124,36 @@ test('Android defers an already-hidden SABR autoplay load until it can establish
   assert.deepEqual(loads, ['playing'], 'protection must precede loading after returning')
 })
 
-test('Android loads the next SABR video while hidden when the ended video still holds its playback service', async () => {
+for (const [player, isActiveTab, mimeType] of [['Watch page', true, 'sabr'], ['mini player', false, 'application/dash+xml']]) {
+  test(`Android loads the next video of the ${player} while hidden when its playback service is held`, async () => {
+    const f = fixture()
+    f.context.process.env.IS_CAPACITOR = true
+    f.context.process.env.IS_ANDROID = true
+    f.context.isActiveTab.value = isActiveTab
+    f.context.presentedOutsideTab.value = !isActiveTab
+    f.context.isAppHidden = () => true
+    f.context.tabMediaCoordinator.holdsPlaybackService = () => true
+    f.context.waitForAndroidAppState = () => assert.fail('a locked screen must not wait for the app')
+    const loads = []
+    f.context.player.load = async () => { loads.push(f.playbackStates.at(-1)) }
+    f.video.value.autoplay = true
+    await f.loadPlaybackSource('fixture', null, mimeType)
+    assert.deepEqual(loads, ['playing'])
+  })
+}
+
+test('Play in Background does not start in a hidden app that pauses in the background', async () => {
   const f = fixture()
   f.context.process.env.IS_CAPACITOR = true
   f.context.process.env.IS_ANDROID = true
+  f.context.isActiveTab.value = false
+  f.context.presentedOutsideTab.value = true
   f.context.isAppHidden = () => true
-  f.context.tabMediaCoordinator.holdsEndedPlayback = () => true
-  f.context.waitForAndroidAppState = () => assert.fail('a locked screen must not wait for the app')
-  let loads = 0
-  f.context.player.load = async () => { loads++ }
+  f.context.store.getters.getContinuePlaybackWhenScreenIsLocked = false
   f.video.value.autoplay = true
-  await f.loadPlaybackSource('fixture', null, 'sabr')
-  assert.equal(loads, 1)
+  await f.loadPlaybackSource('fixture', null, 'application/dash+xml')
+  assert.deepEqual(f.playbackStates, [])
+  assert.equal(f.video.value.autoplay, false)
 })
 
 test('Android switches the format of SABR playback while hidden without waiting for the app', async () => {
@@ -296,7 +315,7 @@ for (const sought of [false, true]) {
   })
 }
 
-for (const reason of ['autoplay disabled', 'autoplay canceled', 'background tab', 'iOS', 'desktop', 'already playing', 'downloaded', 'non-SABR']) {
+for (const reason of ['autoplay disabled', 'autoplay canceled', 'background tab', 'iOS', 'desktop', 'already playing', 'downloaded']) {
   test(`SABR loading and countdown preserve playback state with ${reason}`, async () => {
     const f = fixture()
     f.context.process.env.IS_CAPACITOR = reason !== 'desktop'
@@ -308,7 +327,7 @@ for (const reason of ['autoplay disabled', 'autoplay canceled', 'background tab'
     f.video.value.played.length = reason === 'already playing' ? 1 : 0
     f.video.value.autoplay = reason !== 'autoplay disabled'
     f.props.localFilePlayback = reason === 'downloaded'
-    await f.loadPlaybackSource('fixture', null, reason === 'non-SABR' ? 'video/mp4' : 'sabr')
+    await f.loadPlaybackSource('fixture', null, 'sabr')
     f.startSabrBackoffTimer(20000)
     assert.deepEqual(f.playbackStates, [])
   })
