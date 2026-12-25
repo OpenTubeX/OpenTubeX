@@ -4,21 +4,14 @@
     :icon="['fas', 'external-player']"
   >
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSelectRow
+        setting="externalPlayer"
         :tooltip="$t('Tooltips.External Player Settings.External Player')"
         :title="$t('Settings.External Player Settings.External Player')"
         :icon="['fas', 'external-player']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="$t('Settings.External Player Settings.External Player')"
-          :value="externalPlayer"
-          setting-key="externalPlayer"
-          :select-names="externalPlayerNames"
-          :select-values="externalPlayerValues"
-          @change="externalPlayer = $event"
-        />
-      </FtSettingsRow>
+        :select-names="externalPlayerNames"
+        :select-values="externalPlayerValues"
+      />
       <FtSettingSwitchRow
         v-if="externalPlayer !== ''"
         setting="externalPlayerIgnoreWarnings"
@@ -71,8 +64,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
-import FtSelect from '../../FtSelect/FtSelect.vue'
-import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSelectRow from '../../FtSettingSelectRow/FtSettingSelectRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtPathPicker from '../../FtPathPicker/FtPathPicker.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'

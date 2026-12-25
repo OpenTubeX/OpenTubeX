@@ -5,37 +5,23 @@
     :icon="['fas', 'power-off']"
   >
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSelectRow
+        setting="landingPage"
         :title="t('Settings.General Settings.Default Landing Page')"
         :icon="['fas', 'location-dot']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Default Landing Page')"
-          :value="landingPage"
-          setting-key="landingPage"
-          :select-names="defaultPageNames"
-          :select-values="defaultPageValues"
-          :option-icons="defaultPageIcons"
-          @change="landingPage = $event"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        :select-names="defaultPageNames"
+        :select-values="defaultPageValues"
+        :option-icons="defaultPageIcons"
+      />
+      <FtSettingSelectRow
         v-if="USING_ELECTRON || IS_CAPACITOR"
+        setting="startupBehavior"
         :tooltip="t('Tooltips.General Settings.Startup Behavior')"
         :title="t('Settings.General Settings.Startup Behavior.Startup Behavior')"
         :icon="['fas', 'power-off']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Startup Behavior.Startup Behavior')"
-          :value="startupBehavior"
-          setting-key="startupBehavior"
-          :select-names="startupBehaviorNames"
-          :select-values="STARTUP_BEHAVIOR_VALUES"
-          @change="startupBehavior = $event"
-        />
-      </FtSettingsRow>
+        :select-names="startupBehaviorNames"
+        :select-values="STARTUP_BEHAVIOR_VALUES"
+      />
     </div>
   </FtSettingsSection>
   <FtSettingsSection
@@ -56,23 +42,16 @@
         :title="t('Settings.General Settings.Auto Load Comments.Label')"
         :icon="['fas', 'comment']"
       />
-      <FtSettingsRow
+      <FtSettingSelectRow
+        setting="defaultCommentOrder"
         :description="t('Settings.General Settings.Default Comment Order.Description')"
         :tooltip="t('Settings.General Settings.Default Comment Order.Tooltip')"
         :title="t('Settings.General Settings.Default Comment Order.Default Comment Order')"
         :icon="['fas', 'arrow-down-short-wide']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Default Comment Order.Default Comment Order')"
-          :value="defaultCommentOrder"
-          setting-key="defaultCommentOrder"
-          :select-names="defaultCommentOrderNames"
-          :select-values="DEFAULT_COMMENT_ORDER_VALUES"
-          :option-icons="DEFAULT_COMMENT_ORDER_ICONS"
-          @change="defaultCommentOrder = $event"
-        />
-      </FtSettingsRow>
+        :select-names="defaultCommentOrderNames"
+        :select-values="DEFAULT_COMMENT_ORDER_VALUES"
+        :option-icons="DEFAULT_COMMENT_ORDER_ICONS"
+      />
       <FtSettingSwitchRow
         setting="autoplayCommentAnimations"
         :description="t('Settings.General Settings.Autoplay Comment Animations.Tooltip')"
@@ -94,24 +73,18 @@
         :tooltip="t('Settings.General Settings.Vim Navigation.Tooltip')"
         :icon="['fas', 'keyboard']"
       />
-      <FtSettingsRow
+      <FtSettingSliderRow
         v-if="!store.getters.getTelevision && store.getters.getVimNavigation"
+        setting="vimNavigationScrollStep"
         :title="t('Settings.General Settings.Vim Navigation.Scroll Step')"
         :description="t('Settings.General Settings.Vim Navigation.Scroll Step Description')"
         :icon="['fas', 'gauge']"
-      >
-        <FtSlider
-          hide-label
-          :label="t('Settings.General Settings.Vim Navigation.Scroll Step')"
-          :default-value="vimScrollStep"
-          setting-key="vimNavigationScrollStep"
-          :min-value="MIN_VIM_SCROLL_STEP"
-          :max-value="MAX_VIM_SCROLL_STEP"
-          :step="VIM_SCROLL_STEP_INCREMENT"
-          value-extension="px"
-          @change="store.dispatch('updateVimNavigationScrollStep', $event)"
-        />
-      </FtSettingsRow>
+        :value="vimScrollStep"
+        :min-value="MIN_VIM_SCROLL_STEP"
+        :max-value="MAX_VIM_SCROLL_STEP"
+        :step="VIM_SCROLL_STEP_INCREMENT"
+        value-extension="px"
+      />
       <!-- Other platforms play through yt-dlp. With none, only YouTube is used. -->
       <FtSettingsRow
         v-if="supportsYtDlp"
@@ -209,21 +182,15 @@
           :title="t('Settings.General Settings.Swipe to refresh')"
           :icon="['fas', 'arrows-rotate']"
         />
-        <FtSettingsRow
+        <FtSettingSelectRow
+          setting="sharePlaylistId"
           :description="t('Tooltips.General Settings.Share Menu Playlist')"
           :title="t('Settings.General Settings.Share Menu Playlist')"
           :icon="['fas', 'share-nodes']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.General Settings.Share Menu Playlist')"
-            :value="sharePlaylistId"
-            setting-key="sharePlaylistId"
-            :select-names="sharePlaylists.map(playlist => playlist.playlistName)"
-            :select-values="sharePlaylists.map(playlist => playlist._id)"
-            @change="store.dispatch('updateSharePlaylistId', $event)"
-          />
-        </FtSettingsRow>
+          :value="sharePlaylistId"
+          :select-names="sharePlaylists.map(playlist => playlist.playlistName)"
+          :select-values="sharePlaylists.map(playlist => playlist._id)"
+        />
       </template>
     </div>
   </FtSettingsSection>
@@ -233,21 +200,14 @@
     :icon="['fas', 'language']"
   >
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSelectRow
+        setting="currentLocale"
         :title="t('Settings.General Settings.Locale Preference')"
         :icon="['fas', 'language']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Locale Preference')"
-          :value="currentLocale"
-          setting-key="currentLocale"
-          :select-names="localeNames"
-          :select-values="LOCALE_VALUES"
-          :is-locale-selector="true"
-          @change="currentLocale = $event"
-        />
-      </FtSettingsRow>
+        :select-names="localeNames"
+        :select-values="LOCALE_VALUES"
+        :is-locale-selector="true"
+      />
       <FtSettingSwitchRow
         setting="useAITranslationCompletions"
         :description="t('Tooltips.General Settings.Use AI Translation Completions')"
@@ -255,98 +215,58 @@
         :icon="['fas', 'robot']"
         :disabled="aiTranslationCompletionsDisabled"
       />
-      <FtSettingsRow
+      <FtSettingSelectRow
         v-if="SUPPORTS_LOCAL_API && (backendPreference === 'local' || backendFallback)"
+        setting="contentLanguage"
         :description="t('Tooltips.General Settings.Content Language')"
         :title="t('Settings.General Settings.Content Language.Content Language')"
         :icon="['fas', 'file-lines']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Content Language.Content Language')"
-          :value="contentLanguage"
-          setting-key="contentLanguage"
-          :select-names="contentLanguageNames"
-          :select-values="contentLanguageValues"
-          @change="contentLanguage = $event"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        :select-names="contentLanguageNames"
+        :select-values="contentLanguageValues"
+      />
+      <FtSettingSelectRow
         v-if="SUPPORTS_LOCAL_API && (backendPreference === 'local' || backendFallback)"
+        setting="avoidTranslation"
         :tooltip="t('Tooltips.General Settings.Avoid translation')"
         :title="t('Settings.General Settings.Avoid translation.Avoid translation')"
         :icon="['fas', 'font']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Avoid translation.Avoid translation')"
-          :value="avoidTranslation"
-          setting-key="avoidTranslation"
-          :select-names="avoidTranslationNames"
-          :select-values="AVOID_TRANSLATION_VALUES"
-          @change="avoidTranslation = $event"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        :select-names="avoidTranslationNames"
+        :select-values="AVOID_TRANSLATION_VALUES"
+      />
+      <FtSettingSelectRow
         v-if="SUPPORTS_LOCAL_API && (backendPreference === 'local' || backendFallback) && avoidTranslation !== 'disabled'"
+        setting="avoidTranslationLanguages"
         :tooltip="t('Tooltips.General Settings.Untranslated Languages')"
         :title="t('Settings.General Settings.Avoid translation.Untranslated Languages')"
         :icon="['fas', 'language']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Avoid translation.Untranslated Languages')"
-          :value="store.getters.getAvoidTranslationLanguages"
-          setting-key="avoidTranslationLanguages"
-          :select-names="avoidTranslationLanguageNames"
-          :select-values="AVOID_TRANSLATION_LANGUAGE_VALUES"
-          @change="store.dispatch('updateAvoidTranslationLanguages', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        :select-names="avoidTranslationLanguageNames"
+        :select-values="AVOID_TRANSLATION_LANGUAGE_VALUES"
+      />
+      <FtSettingSelectRow
         v-if="regionDataLoaded"
+        setting="region"
         :description="t('Tooltips.General Settings.Region for Trending')"
         :title="t('Settings.General Settings.Region for Trending')"
         :icon="['fas', 'globe']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Region for Trending')"
-          :value="region"
-          setting-key="region"
-          :select-names="regionNames"
-          :select-values="regionValues"
-          @change="region = $event"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        :select-names="regionNames"
+        :select-values="regionValues"
+      />
+      <FtSettingSelectRow
+        setting="dateFormat"
         :title="t('Settings.General Settings.Date Format')"
         :icon="['fas', 'calendar-days']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Date Format')"
-          :value="dateFormat"
-          setting-key="dateFormat"
-          :select-names="dateFormatNames"
-          :select-values="DATE_FORMAT_OPTIONS"
-          @change="store.dispatch('updateDateFormat', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        :value="dateFormat"
+        :select-names="dateFormatNames"
+        :select-values="DATE_FORMAT_OPTIONS"
+      />
+      <FtSettingSelectRow
+        setting="timeFormat"
         :title="t('Settings.General Settings.Time Format')"
         :icon="['fas', 'clock']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Time Format')"
-          :value="timeFormat"
-          setting-key="timeFormat"
-          :select-names="timeFormatNames"
-          :select-values="TIME_FORMAT_OPTIONS"
-          @change="store.dispatch('updateTimeFormat', $event)"
-        />
-      </FtSettingsRow>
+        :value="timeFormat"
+        :select-names="timeFormatNames"
+        :select-values="TIME_FORMAT_OPTIONS"
+      />
       <FtSettingSwitchRow
         setting="showExactPublishDates"
         :description="t('Settings.General Settings.Exact Publish Dates.Description')"
@@ -370,10 +290,11 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
+import FtSettingSelectRow from '../../FtSettingSelectRow/FtSettingSelectRow.vue'
+import FtSettingSliderRow from '../../FtSettingSliderRow/FtSettingSliderRow.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
-import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtCheckboxList from '../../FtCheckboxList/FtCheckboxList.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 
@@ -509,8 +430,6 @@ const backendPreference = computed(() => store.getters.getBackendPreference)
 
 const { landingPageNames: defaultPageNames, landingPageValues: defaultPageValues, landingPageIcons: defaultPageIcons } = useLandingPageOptions()
 
-const landingPage = useSetting('landingPage')
-
 const DEFAULT_COMMENT_ORDER_VALUES = ['video', 'top', 'newest']
 const DEFAULT_COMMENT_ORDER_ICONS = [['fas', 'video'], ['fas', 'fire'], ['fas', 'calendar-day']]
 
@@ -519,8 +438,6 @@ const defaultCommentOrderNames = computed(() => [
   t('Comments.Top comments'),
   t('Comments.Newest first')
 ])
-
-const defaultCommentOrder = useSetting('defaultCommentOrder')
 
 const vimScrollStep = computed(() => normalizeVimScrollStep(store.getters.getVimNavigationScrollStep))
 
@@ -533,8 +450,6 @@ const startupBehaviorNames = computed(() => [
   t('Settings.General Settings.Startup Behavior.Load landing page, keep other tabs unloaded'),
   t('Settings.General Settings.Startup Behavior.Start with an empty session')
 ])
-
-const startupBehavior = useSetting('startupBehavior')
 
 const LOCALE_VALUES = ['system', ...allLocales]
 
@@ -572,8 +487,6 @@ const timeFormatNames = computed(() => {
     `24h (${formatTime(example, locale.value, '24-hour', options)})`,
   ]
 })
-
-const contentLanguage = useSetting('contentLanguage')
 
 /**
  * The app language, then YouTube's languages sorted by their names in the app language
@@ -621,8 +534,6 @@ const regionNames = computed(() => store.getters.getRegionNames)
 const regionValues = computed(() => store.getters.getRegionValues)
 
 const regionDataLoaded = computed(() => regionValues.value.length > 0)
-
-const region = useSetting('region')
 
 </script>
 

@@ -4,21 +4,14 @@
     :icon="['fas', 'server']"
   >
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSelectRow
+        setting="backendPreference"
         :title="t('Settings.General Settings.Preferred API Backend.Preferred API Backend')"
         :tooltip="t('Tooltips.General Settings.Preferred API Backend')"
         :icon="['fas', 'server']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Preferred API Backend.Preferred API Backend')"
-          :value="backendPreference"
-          setting-key="backendPreference"
-          :select-names="backendNames"
-          :select-values="BACKEND_VALUES"
-          @change="backendPreference = $event"
-        />
-      </FtSettingsRow>
+        :select-names="backendNames"
+        :select-values="BACKEND_VALUES"
+      />
       <FtSettingSwitchRow
         v-if="SUPPORTS_LOCAL_API"
         setting="backendFallback"
@@ -27,22 +20,15 @@
         :icon="['fas', 'right-left']"
       />
       <template v-if="supportsYtDlp">
-        <FtSettingsRow
+        <FtSettingSelectRow
+          setting="videoPlaybackEngine"
           :title="t('Settings.General Settings.Stream Extraction Method.Stream Extraction Method')"
           :tooltip="t('Tooltips.General Settings.Stream Extraction Method')"
           :icon="['fas', 'circle-play']"
           performance-impact-key="videoPlaybackEngine"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.General Settings.Stream Extraction Method.Stream Extraction Method')"
-            :value="videoPlaybackEngine"
-            setting-key="videoPlaybackEngine"
-            :select-names="playbackEngineNames"
-            :select-values="PLAYBACK_ENGINE_VALUES"
-            @change="videoPlaybackEngine = $event"
-          />
-        </FtSettingsRow>
+          :select-names="playbackEngineNames"
+          :select-values="PLAYBACK_ENGINE_VALUES"
+        />
         <FtSettingSwitchRow
           setting="playbackEngineFallback"
           :title="t('Settings.General Settings.Automatically switch stream extraction methods')"
@@ -51,21 +37,14 @@
         />
       </template>
       <template v-if="SUPPORTS_LOCAL_API">
-        <FtSettingsRow
+        <FtSettingSelectRow
+          setting="builtInStreams"
           :title="t('Settings.General Settings.Built-in Streams.Built-in Streams')"
           :tooltip="t('Tooltips.General Settings.Built-in Streams')"
           :icon="['fas', 'film']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.General Settings.Built-in Streams.Built-in Streams')"
-            :value="store.getters.getBuiltInStreams"
-            setting-key="builtInStreams"
-            :select-names="builtInStreamsNames"
-            :select-values="BUILT_IN_STREAMS_VALUES"
-            @change="store.dispatch('updateBuiltInStreams', $event)"
-          />
-        </FtSettingsRow>
+          :select-names="builtInStreamsNames"
+          :select-values="BUILT_IN_STREAMS_VALUES"
+        />
         <FtSettingSwitchRow
           setting="alwaysUseBackupMediaServer"
           :title="t('Settings.General Settings.Always Use Backup Media Server')"
@@ -73,39 +52,26 @@
           :icon="['fas', 'network-wired']"
         />
       </template>
-      <FtSettingsRow
+      <FtSettingSelectRow
+        setting="preferredVideoCodec"
         :title="t('Settings.General Settings.Preferred Video Codec')"
         :tooltip="t('Tooltips.General Settings.Preferred Video Codec')"
         :icon="['fas', 'file-video']"
         performance-impact-key="preferredVideoCodec"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Preferred Video Codec')"
-          :value="preferredVideoCodec"
-          setting-key="preferredVideoCodec"
-          :select-names="codecNames"
-          :select-values="CODEC_VALUES"
-          @change="preferredVideoCodec = $event"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        :select-names="codecNames"
+        :select-values="CODEC_VALUES"
+      />
+      <FtSettingSelectRow
         v-if="preferredVideoCodec !== 'auto'"
+        setting="fallbackVideoCodec"
         :title="t('Settings.General Settings.Fallback Video Codec')"
         :tooltip="t('Tooltips.General Settings.Fallback Video Codec')"
         :icon="['fas', 'right-left']"
         performance-impact-key="fallbackVideoCodec"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Fallback Video Codec')"
-          :value="fallbackVideoCodec === preferredVideoCodec ? 'auto' : fallbackVideoCodec"
-          setting-key="fallbackVideoCodec"
-          :select-names="codecNames.filter((_, index) => CODEC_VALUES[index] !== preferredVideoCodec)"
-          :select-values="CODEC_VALUES.filter(codec => codec !== preferredVideoCodec)"
-          @change="fallbackVideoCodec = $event"
-        />
-      </FtSettingsRow>
+        :value="fallbackVideoCodec === preferredVideoCodec ? 'auto' : fallbackVideoCodec"
+        :select-names="codecNames.filter((_, index) => CODEC_VALUES[index] !== preferredVideoCodec)"
+        :select-values="CODEC_VALUES.filter(codec => codec !== preferredVideoCodec)"
+      />
       <FtSettingSwitchRow
         v-if="usesInvidiousInstance(backendPreference, backendFallback)"
         setting="proxyVideos"
@@ -270,10 +236,9 @@ import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSelectRow from '../../FtSettingSelectRow/FtSettingSelectRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
-import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtInput from '../../FtInput/FtInput.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtButton from '../../FtButton/FtButton.vue'
@@ -307,8 +272,6 @@ const builtInStreamsNames = computed(() => [
   t('Settings.General Settings.Built-in Streams.Automatic'),
   t('Settings.General Settings.Built-in Streams.SABR Only')
 ])
-
-const videoPlaybackEngine = useSetting('videoPlaybackEngine')
 
 const codecNames = computed(() => [t('Settings.Player Settings.Default Quality.Auto'), 'AV1', 'VP9', 'H.264'])
 const preferredVideoCodec = useSetting('preferredVideoCodec')

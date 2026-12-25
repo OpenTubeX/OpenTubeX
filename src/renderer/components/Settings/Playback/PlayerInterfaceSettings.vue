@@ -32,23 +32,16 @@
       :title="t('Settings.Distraction Free Settings.Show Bottom Right Actions Dock')"
       :icon="['fas', 'bookmark']"
     />
-    <FtSettingsRow
+    <FtSettingSliderRow
       v-if="!pausedInterfaceVisibilityUnchanged"
+      setting="pausedInterfaceHideDelay"
       :title="t('Settings.Distraction Free Settings.Paused Interface Hide Delay')"
       :icon="['fas', 'eye-slash']"
-    >
-      <FtSlider
-        hide-label
-        :label="t('Settings.Distraction Free Settings.Paused Interface Hide Delay')"
-        :default-value="store.getters.getPausedInterfaceHideDelay"
-        setting-key="pausedInterfaceHideDelay"
-        :min-value="0.5"
-        :max-value="10"
-        :step="0.5"
-        value-extension="s"
-        @change="store.dispatch('updatePausedInterfaceHideDelay', $event)"
-      />
-    </FtSettingsRow>
+      :min-value="0.5"
+      :max-value="10"
+      :step="0.5"
+      value-extension="s"
+    />
   </div>
 </template>
 
@@ -56,9 +49,9 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtSettingSliderRow from '../../FtSettingSliderRow/FtSettingSliderRow.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
-import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 
 import store from '../../../store/index'

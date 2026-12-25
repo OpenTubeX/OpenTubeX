@@ -8,7 +8,7 @@ const MESSAGE_KEY_PATTERN = /\$?\bt\(\s*'([^']+)'/g
 const ICON_PATTERN = /^\s*\[\s*'([a-z]+)'\s*,\s*'([^']+)'\s*\]\s*$/
 
 // Settings components whose icon also stands for the settings inside them
-const ICON_CONTAINERS = new Set(['FtSettingsRow', 'FtSettingsSection', 'FtSettingsSubpage'])
+const ICON_CONTAINERS = new Set(['FtSettingSelectRow', 'FtSettingSliderRow', 'FtSettingsRow', 'FtSettingsSection', 'FtSettingsSubpage'])
 
 /**
  * The icon of each setting by the message key of its label, so settings

@@ -74,37 +74,23 @@
           />
         </template>
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSelectRow
         v-if="IS_ELECTRON && trackRemovedVideos"
+        setting="removedVideoRetentionDays"
         :title="$t('Settings.Subscription Settings.Keep Removed Videos For')"
         :icon="['fas', 'clock-rotate-left']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="$t('Settings.Subscription Settings.Keep Removed Videos For')"
-          :value="String(removedVideoRetentionDays)"
-          setting-key="removedVideoRetentionDays"
-          :select-names="removedVideoRetentionNames"
-          :select-values="REMOVED_VIDEO_RETENTION_VALUES"
-          @change="updateRemovedVideoRetentionDays"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        :select-names="removedVideoRetentionNames"
+        :select-values="REMOVED_VIDEO_RETENTION_VALUES"
+      />
+      <FtSettingSelectRow
         v-if="IS_ELECTRON && trackRemovedVideos"
+        setting="removedVideoCheckIntervalHours"
         :tooltip="$t('Tooltips.Subscription Settings.Check Older Videos')"
         :title="$t('Settings.Subscription Settings.Check Older Videos')"
         :icon="['fas', 'clock']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="$t('Settings.Subscription Settings.Check Older Videos')"
-          :value="String(removedVideoCheckIntervalHours)"
-          setting-key="removedVideoCheckIntervalHours"
-          :select-names="removedVideoCheckIntervalNames"
-          :select-values="REMOVED_VIDEO_CHECK_INTERVAL_VALUES"
-          @change="updateRemovedVideoCheckIntervalHours"
-        />
-      </FtSettingsRow>
+        :select-names="removedVideoCheckIntervalNames"
+        :select-values="REMOVED_VIDEO_CHECK_INTERVAL_VALUES"
+      />
       <FtSettingSwitchRow
         v-if="IS_ELECTRON && trackRemovedVideos && store.getters.getNotificationMode !== 'off'"
         setting="removedVideoNotifications"
@@ -131,10 +117,10 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtSettingSelectRow from '../../FtSettingSelectRow/FtSettingSelectRow.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
-import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtCheckboxList from '../../FtCheckboxList/FtCheckboxList.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
@@ -230,45 +216,24 @@ function updateTrackRemovedVideos(value) {
   if (value && !store.getters.getEnableVideoMetadataCache) store.dispatch('updateEnableVideoMetadataCache', true)
 }
 
-const REMOVED_VIDEO_RETENTION_VALUES = ['30', '90', '365', '0']
+const REMOVED_VIDEO_RETENTION_VALUES = [30, 90, 365, 0]
 const removedVideoRetentionNames = computed(() => {
   const days = new Intl.NumberFormat(locale.value, { style: 'unit', unit: 'day', unitDisplay: 'long' })
   return [
-    ...REMOVED_VIDEO_RETENTION_VALUES.slice(0, -1).map(value => days.format(Number(value))),
+    ...REMOVED_VIDEO_RETENTION_VALUES.slice(0, -1).map(count => days.format(count)),
     t('Settings.Privacy Settings.Keep Forever Placeholder')
   ]
 })
 
-/** @type {import('vue').ComputedRef<number>} */
-const removedVideoRetentionDays = computed(() => store.getters.getRemovedVideoRetentionDays)
-
-/**
- * @param {string} value
- */
-function updateRemovedVideoRetentionDays(value) {
-  store.dispatch('updateRemovedVideoRetentionDays', Number(value))
-}
-
-const REMOVED_VIDEO_CHECK_INTERVAL_VALUES = ['0', '6', '12', '24', '72', '168']
+const REMOVED_VIDEO_CHECK_INTERVAL_VALUES = [0, 6, 12, 24, 72, 168]
 const removedVideoCheckIntervalNames = computed(() => {
   const hours = new Intl.NumberFormat(locale.value, { style: 'unit', unit: 'hour', unitDisplay: 'long' })
   const days = new Intl.NumberFormat(locale.value, { style: 'unit', unit: 'day', unitDisplay: 'long' })
-  return REMOVED_VIDEO_CHECK_INTERVAL_VALUES.map(value => {
-    const count = Number(value)
+  return REMOVED_VIDEO_CHECK_INTERVAL_VALUES.map(count => {
     if (count === 0) return t('Settings.General Settings.Avoid translation.Disabled')
     return count < 24 ? hours.format(count) : days.format(count / 24)
   })
 })
-
-/** @type {import('vue').ComputedRef<number>} */
-const removedVideoCheckIntervalHours = computed(() => store.getters.getRemovedVideoCheckIntervalHours)
-
-/**
- * @param {string} value
- */
-function updateRemovedVideoCheckIntervalHours(value) {
-  store.dispatch('updateRemovedVideoCheckIntervalHours', Number(value))
-}
 
 function hideSettingsWindow() {
   store.dispatch('hideSettingsWindow')

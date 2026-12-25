@@ -4,23 +4,16 @@
     :icon="['fas', 'language']"
   >
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSelectRow
         v-if="SUPPORTS_LOCAL_API"
+        setting="translationService"
         :description="translationService === 'device' ? t('Settings.General Settings.Comment Translation.Device Description') : ''"
         :tooltip="translationService === 'device' ? deviceTooltip : ''"
         :title="t('Settings.General Settings.Comment Translation.Translation Service')"
         :icon="['fas', 'language']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Comment Translation.Translation Service')"
-          :value="translationService"
-          setting-key="translationService"
-          :select-names="[t('Settings.General Settings.Comment Translation.YouTube'), t('Settings.General Settings.Comment Translation.On This Device')]"
-          :select-values="['youtube', 'device']"
-          @change="translationService = $event"
-        />
-      </FtSettingsRow>
+        :select-names="[t('Settings.General Settings.Comment Translation.YouTube'), t('Settings.General Settings.Comment Translation.On This Device')]"
+        :select-values="['youtube', 'device']"
+      />
       <FtSettingsRow
         v-if="translationService === 'device'"
         :description="downloadLanguageTexts[0]"
@@ -62,23 +55,16 @@
           </ul>
         </template>
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSelectRow
         v-if="translationService === 'device'"
+        setting="translationModelDownloads"
         :title="t('Settings.General Settings.Comment Translation.Download Models')"
         :description="t('Settings.General Settings.Comment Translation.Download Models Description')"
         :tooltip="t('Settings.General Settings.Comment Translation.Download Models Tooltip')"
         :icon="['fas', 'download']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Comment Translation.Download Models')"
-          :value="modelDownloads"
-          setting-key="translationModelDownloads"
-          :select-names="modelDownloadNames"
-          :select-values="MODEL_DOWNLOAD_VALUES"
-          @change="modelDownloads = $event"
-        />
-      </FtSettingsRow>
+        :select-names="modelDownloadNames"
+        :select-values="MODEL_DOWNLOAD_VALUES"
+      />
       <FtSettingsRow
         v-if="!SUPPORTS_LOCAL_API || translationService === 'device' || storedModels.length > 0"
         :description="storedModels.length > 0 && translationService === 'device' ? t('Settings.General Settings.Comment Translation.Keep Loaded Description') : ''"
@@ -232,6 +218,7 @@ import { useI18n } from 'vue-i18n'
 import FtLoader from '../../FtLoader/FtLoader.vue'
 import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
+import FtSettingSelectRow from '../../FtSettingSelectRow/FtSettingSelectRow.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 
@@ -319,7 +306,6 @@ const selectedLanguages = computed(() => ignoredLanguages.value
 const translationService = useSetting('translationService')
 
 const MODEL_DOWNLOAD_VALUES = ['always', 'manual', 'ask']
-const modelDownloads = useSetting('translationModelDownloads')
 const modelDownloadNames = computed(() => [
   t('Settings.General Settings.Comment Translation.Download Model Modes.Always'),
   t('Settings.General Settings.Comment Translation.Download Model Modes.Manual'),

@@ -15,27 +15,20 @@
         default-preset="default"
         :show-sync="false"
       />
-      <FtSettingsRow
+      <FtSettingSliderRow
         v-for="slider in sliders"
         :key="slider.key"
+        :setting="slider.key"
         :title="slider.label"
         :description="slider.hint"
         :tooltip="slider.tooltip"
         :icon="slider.icon"
         :performance-impact-key="slider.key"
-      >
-        <FtSlider
-          hide-label
-          :label="slider.label"
-          :default-value="settings[slider.key]"
-          :setting-key="slider.key"
-          :min-value="BUFFER_SETTING_RANGES[slider.key].min"
-          :max-value="BUFFER_SETTING_RANGES[slider.key].max"
-          :step="BUFFER_SETTING_RANGES[slider.key].step"
-          value-extension="s"
-          @change="store.dispatch(slider.action, $event)"
-        />
-      </FtSettingsRow>
+        :min-value="BUFFER_SETTING_RANGES[slider.key].min"
+        :max-value="BUFFER_SETTING_RANGES[slider.key].max"
+        :step="BUFFER_SETTING_RANGES[slider.key].step"
+        value-extension="s"
+      />
     </div>
   </FtSettingsSection>
 </template>
@@ -45,21 +38,12 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtSettingPresetRow from '../../FtSettingPresetRow/FtSettingPresetRow.vue'
-import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSliderRow from '../../FtSettingSliderRow/FtSettingSliderRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
-import FtSlider from '../../FtSlider/FtSlider.vue'
 
-import store from '../../../store/index'
 import { BUFFER_PRESETS, BUFFER_SETTING_RANGES } from '../../../helpers/player/buffering'
 
 const { t } = useI18n()
-
-/** @type {import('vue').ComputedRef<import('../../../helpers/player/buffering').BufferSettings>} */
-const settings = computed(() => ({
-  bufferAhead: store.getters.getBufferAhead,
-  bufferBehind: store.getters.getBufferBehind,
-  bufferBeforePlaying: store.getters.getBufferBeforePlaying,
-}))
 
 const presetNames = computed(() => ({
   dataSaver: t('Settings.Player Settings.Buffering.Presets.Data Saver'),
@@ -74,21 +58,18 @@ const sliders = computed(() => [{
   hint: t('Settings.Player Settings.Buffering.Buffer Ahead Hint'),
   icon: ['fas', 'forward'],
   tooltip: t('Settings.Player Settings.Buffering.Buffer Ahead Tooltip', { value: defaultValueLabel('bufferAhead') }),
-  action: 'updateBufferAhead',
 }, {
   key: 'bufferBehind',
   label: t('Settings.Player Settings.Buffering.Rewind Buffer'),
   hint: t('Settings.Player Settings.Buffering.Rewind Buffer Hint'),
   icon: ['fas', 'backward-step'],
   tooltip: t('Settings.Player Settings.Buffering.Rewind Buffer Tooltip', { value: defaultValueLabel('bufferBehind') }),
-  action: 'updateBufferBehind',
 }, {
   key: 'bufferBeforePlaying',
   label: t('Settings.Player Settings.Buffering.Buffer Before Playing'),
   hint: t('Settings.Player Settings.Buffering.Buffer Before Playing Hint'),
   icon: ['fas', 'play'],
   tooltip: t('Settings.Player Settings.Buffering.Buffer Before Playing Tooltip', { value: defaultValueLabel('bufferBeforePlaying') }),
-  action: 'updateBufferBeforePlaying',
 }])
 
 /**

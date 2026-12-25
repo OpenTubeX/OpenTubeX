@@ -29,21 +29,14 @@
           @change="updateChip"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSelectRow
+        setting="searchMinimumViews"
         :description="t('Tooltips.Distraction Free Settings.Minimum Views in Search Results')"
         :title="t('Settings.Distraction Free Settings.Minimum Views in Search Results')"
         :icon="['fas', 'filter']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Distraction Free Settings.Minimum Views in Search Results')"
-          :value="store.getters.getSearchMinimumViews"
-          setting-key="searchMinimumViews"
-          :select-names="searchMinimumViewsNames"
-          :select-values="SEARCH_MINIMUM_VIEWS_VALUES"
-          @change="store.dispatch('updateSearchMinimumViews', Number($event))"
-        />
-      </FtSettingsRow>
+        :select-names="searchMinimumViewsNames"
+        :select-values="SEARCH_MINIMUM_VIEWS_VALUES"
+      />
       <FtSettingsRow
         v-slot="{ titleId }"
         :title="t('Settings.Distraction Free Settings.Rows.App Interface')"
@@ -105,75 +98,47 @@
           @change="updateChip"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSelectRow
+        setting="aiVideoSummaryMode"
         :title="t('Settings.Distraction Free Settings.AI Video Summaries')"
         :icon="['fas', 'robot']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Distraction Free Settings.AI Video Summaries')"
-          :value="store.getters.getAiVideoSummaryMode"
-          setting-key="aiVideoSummaryMode"
-          :select-names="visibilityModeNames"
-          :select-values="VISIBILITY_MODES"
-          :option-icons="getOptionIcons(VISIBILITY_MODES, VISIBILITY_MODE_ICONS)"
-          @change="store.dispatch('updateAiVideoSummaryMode', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        :select-names="visibilityModeNames"
+        :select-values="VISIBILITY_MODES"
+        :option-icons="getOptionIcons(VISIBILITY_MODES, VISIBILITY_MODE_ICONS)"
+      />
+      <FtSettingSelectRow
+        setting="videoCardAiSummaries"
         :title="t('Settings.Distraction Free Settings.Video Card AI Summaries.Video Card AI Summaries')"
         :icon="['fas', 'robot']"
-      >
-        <FtSelect
-          hide-label
-          multiple
-          :placeholder="t('Settings.Distraction Free Settings.Video Card AI Summaries.Video Card AI Summaries')"
-          :empty-label="t('Global.Off')"
-          :value="store.getters.getVideoCardAiSummaries"
-          setting-key="videoCardAiSummaries"
-          :select-names="videoCardAiSummaryNames"
-          :select-values="VIDEO_CARD_AI_SUMMARY_PLACES"
-          :option-icons="[['fas', 'ellipsis-vertical'], ['fas', 'arrow-pointer']]"
-          @change="store.dispatch('updateVideoCardAiSummaries', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        multiple
+        :empty-label="t('Global.Off')"
+        :select-names="videoCardAiSummaryNames"
+        :select-values="VIDEO_CARD_AI_SUMMARY_PLACES"
+        :option-icons="[['fas', 'ellipsis-vertical'], ['fas', 'arrow-pointer']]"
+      />
+      <FtSettingSelectRow
+        setting="videoDescriptionMode"
         :title="t('Settings.Distraction Free Settings.Video Descriptions')"
         :icon="['fas', 'file-lines']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Distraction Free Settings.Video Descriptions')"
-          :value="store.getters.getVideoDescriptionMode"
-          setting-key="videoDescriptionMode"
-          :select-names="videoDescriptionModeNames"
-          :select-values="VISIBILITY_MODES"
-          :option-icons="getOptionIcons(VISIBILITY_MODES, VISIBILITY_MODE_ICONS)"
-          @change="store.dispatch('updateVideoDescriptionMode', $event)"
-        />
-      </FtSettingsRow>
+        :select-names="videoDescriptionModeNames"
+        :select-values="VISIBILITY_MODES"
+        :option-icons="getOptionIcons(VISIBILITY_MODES, VISIBILITY_MODE_ICONS)"
+      />
     </div>
     <h4 class="groupTitle">
       {{ t('Settings.Distraction Free Settings.Sections.Blocked Content') }}
     </h4>
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSelectRow
+        setting="blockedItemsMode"
         :description="t('Settings.Distraction Free Settings.Blocked Items.Description')"
         :tooltip="t('Tooltips.Distraction Free Settings.Blocked Items')"
         :title="t('Settings.Distraction Free Settings.Blocked Items.Blocked Items')"
         :icon="['fas', 'eye-slash']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Distraction Free Settings.Blocked Items.Blocked Items')"
-          :value="store.getters.getBlockedItemsMode"
-          setting-key="blockedItemsMode"
-          :select-names="blockedItemsModeNames"
-          :select-values="BLOCKED_ITEMS_MODES"
-          :option-icons="getOptionIcons(BLOCKED_ITEMS_MODES, BLOCKED_ITEMS_MODE_ICONS)"
-          @change="store.dispatch('updateBlockedItemsMode', $event)"
-        />
-      </FtSettingsRow>
+        :select-names="blockedItemsModeNames"
+        :select-values="BLOCKED_ITEMS_MODES"
+        :option-icons="getOptionIcons(BLOCKED_ITEMS_MODES, BLOCKED_ITEMS_MODE_ICONS)"
+      />
     </div>
     <FtFlexBox>
       <FtInputTags
@@ -235,9 +200,9 @@ import { useI18n } from 'vue-i18n'
 import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtSettingPresetRow from '../../FtSettingPresetRow/FtSettingPresetRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
+import FtSettingSelectRow from '../../FtSettingSelectRow/FtSettingSelectRow.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingChips from '../../FtSettingChips/FtSettingChips.vue'
-import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtInputTags from '../../FtInputTags/FtInputTags.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 

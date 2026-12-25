@@ -17,55 +17,35 @@
         :title="t('Settings.Player Settings.Voice-over Translation.Prepare in Background')"
         :icon="['fas', 'downloading']"
       />
-      <FtSettingsRow
+      <FtSettingSelectRow
         v-if="useVoiceOverTranslation"
+        setting="voiceOverTranslationLanguage"
         :title="t('Settings.Player Settings.Voice-over Translation.Language')"
         :icon="['fas', 'language']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Player Settings.Voice-over Translation.Language')"
-          :value="voiceOverTranslationLanguage"
-          setting-key="voiceOverTranslationLanguage"
-          :select-names="voiceOverTranslationLanguageNames"
-          :select-values="VOICE_OVER_TRANSLATION_LANGUAGE_VALUES"
-          @change="store.dispatch('updateVoiceOverTranslationLanguage', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        :value="voiceOverTranslationLanguage"
+        :select-names="voiceOverTranslationLanguageNames"
+        :select-values="VOICE_OVER_TRANSLATION_LANGUAGE_VALUES"
+      />
+      <FtSettingSliderRow
         v-if="useVoiceOverTranslation"
+        setting="voiceOverTranslationVolume"
         :title="t('Settings.Player Settings.Voice-over Translation.Voice Volume')"
         :icon="['fas', 'volume-high']"
-      >
-        <FtSlider
-          hide-label
-          :label="t('Settings.Player Settings.Voice-over Translation.Voice Volume')"
-          :default-value="voiceOverTranslationVolume"
-          setting-key="voiceOverTranslationVolume"
-          :min-value="0"
-          :max-value="100"
-          :step="1"
-          value-extension="%"
-          @change="voiceOverTranslationVolume = $event"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        :min-value="0"
+        :max-value="100"
+        :step="1"
+        value-extension="%"
+      />
+      <FtSettingSliderRow
         v-if="useVoiceOverTranslation"
+        setting="voiceOverTranslationOriginalVolume"
         :title="t('Settings.Player Settings.Voice-over Translation.Original Volume')"
         :icon="['fas', 'volume-low']"
-      >
-        <FtSlider
-          hide-label
-          :label="t('Settings.Player Settings.Voice-over Translation.Original Volume')"
-          :default-value="voiceOverTranslationOriginalVolume"
-          setting-key="voiceOverTranslationOriginalVolume"
-          :min-value="0"
-          :max-value="100"
-          :step="1"
-          value-extension="%"
-          @change="voiceOverTranslationOriginalVolume = $event"
-        />
-      </FtSettingsRow>
+        :min-value="0"
+        :max-value="100"
+        :step="1"
+        value-extension="%"
+      />
     </div>
     <p
       class="voiceOverTranslationLanguageHint"
@@ -80,14 +60,12 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import FtSelect from '../../FtSelect/FtSelect.vue'
-import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSelectRow from '../../FtSettingSelectRow/FtSettingSelectRow.vue'
+import FtSettingSliderRow from '../../FtSettingSliderRow/FtSettingSliderRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
-import FtSlider from '../../FtSlider/FtSlider.vue'
 
 import store from '../../../store/index'
-import { useSetting } from '../../../composables/useSetting'
 
 const { t } = useI18n()
 
@@ -102,8 +80,6 @@ const voiceOverTranslationLanguage = computed(() => {
   const language = store.getters.getVoiceOverTranslationLanguage
   return VOICE_OVER_TRANSLATION_LANGUAGE_VALUES.includes(language) ? language : 'en'
 })
-const voiceOverTranslationVolume = useSetting('voiceOverTranslationVolume')
-const voiceOverTranslationOriginalVolume = useSetting('voiceOverTranslationOriginalVolume')
 
 </script>
 

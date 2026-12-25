@@ -12,71 +12,44 @@
           :presets="dataSaverPresets"
           :names="dataSaverNames"
         />
-        <FtSettingsRow
+        <FtSettingSelectRow
+          setting="defaultQuality"
           :title="t('Settings.Player Settings.Default Quality.Default Quality')"
           :icon="['fas', 'video']"
           performance-impact-key="defaultQuality"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.Player Settings.Default Quality.Default Quality')"
-            :value="defaultQuality"
-            setting-key="defaultQuality"
-            :select-names="qualityNames"
-            :select-values="qualityValues"
-            @change="store.dispatch('updateDefaultQuality', $event)"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+          :value="defaultQuality"
+          :select-names="qualityNames"
+          :select-values="qualityValues"
+        />
+        <FtSettingSelectRow
           v-if="IS_CAPACITOR && !IS_IOS"
+          setting="meteredNetworkQualityLimit"
           :title="t('Settings.Player Settings.Quality Limit on Metered Networks.Quality Limit on Metered Networks')"
           :description="t('Settings.Player Settings.Quality Limit on Metered Networks.Description')"
           :tooltip="t('Settings.Player Settings.Quality Limit on Metered Networks.Tooltip')"
           :icon="['fas', 'signal']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.Player Settings.Quality Limit on Metered Networks.Quality Limit on Metered Networks')"
-            :value="meteredNetworkQualityLimit"
-            setting-key="meteredNetworkQualityLimit"
-            :select-names="networkQualityLimitNames"
-            :select-values="NETWORK_QUALITY_LIMIT_VALUES"
-            @change="meteredNetworkQualityLimit = $event"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+          :select-names="networkQualityLimitNames"
+          :select-values="NETWORK_QUALITY_LIMIT_VALUES"
+        />
+        <FtSettingSelectRow
           v-if="IS_CAPACITOR && !IS_IOS"
+          setting="roamingQualityLimit"
           :title="t('Settings.Player Settings.Quality Limit While Roaming.Quality Limit While Roaming')"
           :description="t('Settings.Player Settings.Quality Limit While Roaming.Description')"
           :tooltip="t('Settings.Player Settings.Quality Limit While Roaming.Tooltip')"
           :icon="['fas', 'globe']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.Player Settings.Quality Limit While Roaming.Quality Limit While Roaming')"
-            :value="roamingQualityLimit"
-            setting-key="roamingQualityLimit"
-            :select-names="networkQualityLimitNames"
-            :select-values="NETWORK_QUALITY_LIMIT_VALUES"
-            @change="roamingQualityLimit = $event"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+          :select-names="networkQualityLimitNames"
+          :select-values="NETWORK_QUALITY_LIMIT_VALUES"
+        />
+        <FtSettingSelectRow
+          setting="defaultVideoFormat"
           :title="t('Settings.Player Settings.Default Media Format.Default Media Format')"
           :tooltip="t('Tooltips.Player Settings.Default Media Format')"
           :icon="['fas', 'file-video']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.Player Settings.Default Media Format.Default Media Format')"
-            :value="defaultVideoFormat"
-            setting-key="defaultVideoFormat"
-            :select-names="formatNames"
-            :select-values="FORMAT_VALUES"
-            :option-icons="getOptionIcons(FORMAT_VALUES, MEDIA_FORMAT_ICONS)"
-            @change="defaultVideoFormat = $event"
-          />
-        </FtSettingsRow>
+          :select-names="formatNames"
+          :select-values="FORMAT_VALUES"
+          :option-icons="getOptionIcons(FORMAT_VALUES, MEDIA_FORMAT_ICONS)"
+        />
         <FtSettingSwitchRow
           setting="enableSubtitlesByDefault"
           :title="t('Settings.Player Settings.Turn on Subtitles by Default')"
@@ -101,22 +74,15 @@
           :icon="['fas', 'sun']"
         />
         <template v-if="ambientMode">
-          <FtSettingsRow
+          <FtSettingSliderRow
+            setting="ambientModeStrength"
             :title="t('Settings.Player Settings.Ambient Mode Strength')"
             :icon="['fas', 'sliders']"
-          >
-            <FtSlider
-              hide-label
-              :label="t('Settings.Player Settings.Ambient Mode Strength')"
-              :default-value="ambientModeStrength"
-              setting-key="ambientModeStrength"
-              :min-value="0"
-              :max-value="100"
-              :step="5"
-              value-extension="%"
-              @change="ambientModeStrength = $event"
-            />
-          </FtSettingsRow>
+            :min-value="0"
+            :max-value="100"
+            :step="5"
+            value-extension="%"
+          />
           <FtSettingSwitchRow
             setting="expandedAmbientMode"
             :title="t('Settings.Player Settings.Expanded Ambient Mode')"
@@ -194,23 +160,16 @@
               @change="updateDefaultVolume"
             />
           </FtSettingsRow>
-          <FtSettingsRow
+          <FtSettingSliderRow
+            setting="videoVolumeInterval"
             :title="t('Settings.Player Settings.Video Volume Interval')"
             :tooltip="t('Tooltips.Player Settings.Video Volume Interval')"
             :icon="['fas', 'list-ol']"
-          >
-            <FtSlider
-              hide-label
-              :label="t('Settings.Player Settings.Video Volume Interval')"
-              :default-value="store.getters.getVideoVolumeInterval"
-              setting-key="videoVolumeInterval"
-              :min-value="1"
-              :max-value="25"
-              :step="1"
-              value-extension="%"
-              @change="store.dispatch('updateVideoVolumeInterval', $event)"
-            />
-          </FtSettingsRow>
+            :min-value="1"
+            :max-value="25"
+            :step="1"
+            value-extension="%"
+          />
         </template>
         <FtSettingSwitchRow
           v-if="!IS_IOS"
@@ -232,63 +191,42 @@
       :icon="['fas', 'forward-10']"
     >
       <div class="settingsRows">
-        <FtSettingsRow
+        <FtSettingSliderRow
+          setting="defaultSkipInterval"
           :title="t('Settings.Player Settings.Fast-Forward / Rewind Interval')"
           :icon="['fas', 'forward-10']"
-        >
-          <FtSlider
-            hide-label
-            :label="t('Settings.Player Settings.Fast-Forward / Rewind Interval')"
-            :default-value="defaultSkipInterval"
-            setting-key="defaultSkipInterval"
-            :min-value="1"
-            :max-value="70"
-            :step="1"
-            value-extension="s"
-            @change="defaultSkipInterval = $event"
-          />
-        </FtSettingsRow>
+          :min-value="1"
+          :max-value="70"
+          :step="1"
+          value-extension="s"
+        />
         <FtSettingSwitchRow
           setting="seekIntervalMultiplyByPlaybackRate"
           :title="t('Settings.Player Settings.Multiply Seek Interval by Playback Rate')"
           :tooltip="t('Tooltips.Player Settings.Multiply Seek Interval by Playback Rate')"
           :icon="['fas', 'forward-fast']"
         />
-        <FtSettingsRow
+        <FtSettingSliderRow
+          setting="rewindOnResume"
           :title="t('Settings.Player Settings.Rewind on Resume')"
           :description="t('Tooltips.Player Settings.Rewind on Resume')"
           :icon="['fas', 'replay']"
-        >
-          <FtSlider
-            hide-label
-            :label="t('Settings.Player Settings.Rewind on Resume')"
-            :default-value="store.getters.getRewindOnResume"
-            setting-key="rewindOnResume"
-            :min-value="0"
-            :max-value="30"
-            :step="1"
-            value-extension="s"
-            @change="store.dispatch('updateRewindOnResume', $event)"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+          :min-value="0"
+          :max-value="30"
+          :step="1"
+          value-extension="s"
+        />
+        <FtSettingSliderRow
           v-if="store.getters.getRewindOnResume !== 0"
+          setting="rewindOnResumeMinimumPause"
           :title="t('Settings.Player Settings.Minimum Pause Before Rewinding')"
           :description="t('Tooltips.Player Settings.Minimum Pause Before Rewinding')"
           :icon="['fas', 'clock']"
-        >
-          <FtSlider
-            hide-label
-            :label="t('Settings.Player Settings.Minimum Pause Before Rewinding')"
-            :default-value="store.getters.getRewindOnResumeMinimumPause"
-            setting-key="rewindOnResumeMinimumPause"
-            :min-value="0"
-            :max-value="60"
-            :step="1"
-            value-extension="s"
-            @change="store.dispatch('updateRewindOnResumeMinimumPause', $event)"
-          />
-        </FtSettingsRow>
+          :min-value="0"
+          :max-value="60"
+          :step="1"
+          value-extension="s"
+        />
         <FtSettingSwitchRow
           setting="enableSeekHistory"
           :title="t('Settings.Player Settings.Enable Seek History')"
@@ -340,38 +278,24 @@
           :description="t('Settings.Player Settings.Show Up Next Prompt Description')"
           :icon="['fas', 'forward-step']"
         />
-        <FtSettingsRow
+        <FtSettingSliderRow
+          setting="defaultInterval"
           :title="t('Settings.Player Settings.Next Video Interval')"
           :icon="['fas', 'clock']"
-        >
-          <FtSlider
-            hide-label
-            :label="t('Settings.Player Settings.Next Video Interval')"
-            :default-value="defaultInterval"
-            setting-key="defaultInterval"
-            :min-value="0"
-            :max-value="60"
-            :step="1"
-            value-extension="s"
-            @change="defaultInterval = $event"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+          :min-value="0"
+          :max-value="60"
+          :step="1"
+          value-extension="s"
+        />
+        <FtSettingSliderRow
+          setting="defaultAutoplayInterruptionIntervalHours"
           :title="t('Settings.Player Settings.Autoplay Interruption Timer')"
           :icon="['fas', 'stop']"
-        >
-          <FtSlider
-            hide-label
-            :label="t('Settings.Player Settings.Autoplay Interruption Timer')"
-            :default-value="defaultAutoplayInterruptionIntervalHours"
-            setting-key="defaultAutoplayInterruptionIntervalHours"
-            :min-value="1"
-            :max-value="12"
-            :step="1"
-            value-extension="h"
-            @change="defaultAutoplayInterruptionIntervalHours = $event"
-          />
-        </FtSettingsRow>
+          :min-value="1"
+          :max-value="12"
+          :step="1"
+          value-extension="h"
+        />
       </div>
     </FtSettingsSection>
     <FtSettingsSection
@@ -379,67 +303,40 @@
       :icon="['fas', 'gauge']"
     >
       <div class="settingsRows">
-        <FtSettingsRow
+        <FtSettingSliderRow
+          setting="defaultPlayback"
           :title="t('Settings.Player Settings.Default Playback Rate')"
           :icon="['fas', 'gauge']"
-        >
-          <FtSlider
-            hide-label
-            :label="t('Settings.Player Settings.Default Playback Rate')"
-            :default-value="defaultPlayback"
-            setting-key="defaultPlayback"
-            :min-value="PLAYBACK_RATE_SLIDER_MIN"
-            :max-value="maxVideoPlaybackRate"
-            :step="PLAYBACK_RATE_SLIDER_STEP"
-            value-extension="x"
-            @change="defaultPlayback = $event"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+          :min-value="PLAYBACK_RATE_SLIDER_MIN"
+          :max-value="maxVideoPlaybackRate"
+          :step="PLAYBACK_RATE_SLIDER_STEP"
+          value-extension="x"
+        />
+        <FtSettingSliderRow
+          setting="maxVideoPlaybackRate"
           :title="t('Settings.Player Settings.Max Video Playback Rate')"
           :icon="['fas', 'gauge-high']"
-        >
-          <FtSlider
-            hide-label
-            :label="t('Settings.Player Settings.Max Video Playback Rate')"
-            :default-value="maxVideoPlaybackRate"
-            setting-key="maxVideoPlaybackRate"
-            :min-value="2"
-            :max-value="10"
-            :step="1"
-            value-extension="x"
-            @change="maxVideoPlaybackRate = $event"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+          :min-value="2"
+          :max-value="10"
+          :step="1"
+          value-extension="x"
+        />
+        <FtSettingSelectRow
+          setting="videoPlaybackRateInterval"
           :title="t('Settings.Player Settings.Video Playback Rate Interval')"
           :icon="['fas', 'list-ol']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.Player Settings.Video Playback Rate Interval')"
-            :value="videoPlaybackRateInterval"
-            setting-key="videoPlaybackRateInterval"
-            :select-names="PLAYBACK_RATE_INTERVAL_NAMES"
-            :select-values="PLAYBACK_RATE_INTERVAL_VALUES"
-            @change="videoPlaybackRateInterval = $event"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+          :select-names="PLAYBACK_RATE_INTERVAL_NAMES"
+          :select-values="PLAYBACK_RATE_INTERVAL_VALUES"
+        />
+        <FtSettingSelectRow
+          setting="holdPlaybackRateMultiplier"
           :title="t('Settings.Player Settings.Hold to Speed Up.Hold to Speed Up')"
           :description="t('Tooltips.Player Settings.Hold to Speed Up')"
           :icon="['fas', 'forward-fast']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.Player Settings.Hold to Speed Up.Hold to Speed Up')"
-            :value="holdPlaybackRateMultiplier"
-            setting-key="holdPlaybackRateMultiplier"
-            :select-names="holdPlaybackRateMultiplierNames"
-            :select-values="HOLD_PLAYBACK_RATE_MULTIPLIERS"
-            @change="store.dispatch('updateHoldPlaybackRateMultiplier', $event)"
-          />
-        </FtSettingsRow>
+          :value="holdPlaybackRateMultiplier"
+          :select-names="holdPlaybackRateMultiplierNames"
+          :select-values="HOLD_PLAYBACK_RATE_MULTIPLIERS"
+        />
         <FtSettingSwitchRow
           setting="showPlaybackRateAdjustedTimestamp"
           :title="t('Settings.Player Settings.Show Playback Rate Adjusted Timestamp')"
@@ -862,38 +759,24 @@
             :title="t('Settings.Player Settings.Swipe Gestures.Fullscreen Brightness')"
             :icon="['fas', 'sun']"
           />
-          <FtSettingsRow
+          <FtSettingSelectRow
+            setting="mobileLeftSwipeAction"
             :title="t('Settings.Player Settings.Swipe Gestures.Left')"
             :description="t('Settings.Player Settings.Swipe Gestures.Hint')"
             :icon="MOBILE_SWIPE_ACTION_ICONS[store.getters.getMobileLeftSwipeAction]"
-          >
-            <FtSelect
-              hide-label
-              :placeholder="t('Settings.Player Settings.Swipe Gestures.Left')"
-              :value="store.getters.getMobileLeftSwipeAction"
-              setting-key="mobileLeftSwipeAction"
-              :select-names="mobileSwipeActionNames"
-              :select-values="MOBILE_SWIPE_ACTION_VALUES"
-              :option-icons="getOptionIcons(MOBILE_SWIPE_ACTION_VALUES, MOBILE_SWIPE_ACTION_ICONS)"
-              @change="store.dispatch('updateMobileLeftSwipeAction', $event)"
-            />
-          </FtSettingsRow>
-          <FtSettingsRow
+            :select-names="mobileSwipeActionNames"
+            :select-values="MOBILE_SWIPE_ACTION_VALUES"
+            :option-icons="getOptionIcons(MOBILE_SWIPE_ACTION_VALUES, MOBILE_SWIPE_ACTION_ICONS)"
+          />
+          <FtSettingSelectRow
+            setting="mobileRightSwipeAction"
             :title="t('Settings.Player Settings.Swipe Gestures.Right')"
             :description="t('Settings.Player Settings.Swipe Gestures.Hint')"
             :icon="MOBILE_SWIPE_ACTION_ICONS[store.getters.getMobileRightSwipeAction]"
-          >
-            <FtSelect
-              hide-label
-              :placeholder="t('Settings.Player Settings.Swipe Gestures.Right')"
-              :value="store.getters.getMobileRightSwipeAction"
-              setting-key="mobileRightSwipeAction"
-              :select-names="mobileSwipeActionNames"
-              :select-values="MOBILE_SWIPE_ACTION_VALUES"
-              :option-icons="getOptionIcons(MOBILE_SWIPE_ACTION_VALUES, MOBILE_SWIPE_ACTION_ICONS)"
-              @change="store.dispatch('updateMobileRightSwipeAction', $event)"
-            />
-          </FtSettingsRow>
+            :select-names="mobileSwipeActionNames"
+            :select-values="MOBILE_SWIPE_ACTION_VALUES"
+            :option-icons="getOptionIcons(MOBILE_SWIPE_ACTION_VALUES, MOBILE_SWIPE_ACTION_ICONS)"
+          />
         </template>
       </div>
     </FtSettingsSection>
@@ -904,22 +787,16 @@
       :icon="['fas', 'expand']"
     >
       <div class="settingsRows">
-        <FtSettingsRow
+        <FtSettingSelectRow
+          setting="defaultViewingMode"
           :title="t('Settings.Player Settings.Default Viewing Mode.Default Viewing Mode')"
           :tooltip="t('Settings.Player Settings.Default Viewing Mode.Tooltip')"
           :icon="['fas', 'expand']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.Player Settings.Default Viewing Mode.Default Viewing Mode')"
-            :value="defaultViewingMode"
-            setting-key="defaultViewingMode"
-            :select-names="viewingModes.map(({ name }) => name)"
-            :select-values="viewingModes.map(({ value }) => value)"
-            :option-icons="viewingModes.map(({ icon }) => icon)"
-            @change="store.dispatch('updateDefaultViewingMode', $event)"
-          />
-        </FtSettingsRow>
+          :value="defaultViewingMode"
+          :select-names="viewingModes.map(({ name }) => name)"
+          :select-values="viewingModes.map(({ value }) => value)"
+          :option-icons="viewingModes.map(({ icon }) => icon)"
+        />
         <FtSettingSwitchRow
           v-if="IS_CAPACITOR"
           setting="mobileAutoPictureInPicture"
@@ -945,22 +822,15 @@
             @change="updateAutoPictureInPictureTriggers"
           />
         </FtSettingsRow>
-        <FtSettingsRow
+        <FtSettingSelectRow
           v-if="IS_CAPACITOR && !IS_IOS"
+          setting="pictureInPictureButtons"
           :title="t('Settings.Player Settings.Picture in Picture Buttons.Picture in Picture Buttons')"
           :description="t('Tooltips.Player Settings.Picture in Picture Buttons')"
           :icon="['fas', 'forward-step']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.Player Settings.Picture in Picture Buttons.Picture in Picture Buttons')"
-            :value="store.getters.getPictureInPictureButtons"
-            setting-key="pictureInPictureButtons"
-            :select-names="pictureInPictureButtonNames"
-            :select-values="PICTURE_IN_PICTURE_BUTTON_VALUES"
-            @change="store.dispatch('updatePictureInPictureButtons', $event)"
-          />
-        </FtSettingsRow>
+          :select-names="pictureInPictureButtonNames"
+          :select-values="PICTURE_IN_PICTURE_BUTTON_VALUES"
+        />
         <FtSettingSwitchRow
           v-if="USING_ELECTRON || IS_CAPACITOR"
           setting="keepPlayingOnNavigation"
@@ -986,21 +856,14 @@
             :description="t('Tooltips.Player Settings.Ignore System Rotation Lock for Fullscreen')"
             :icon="['fas', 'lock']"
           />
-          <FtSettingsRow
+          <FtSettingSelectRow
+            setting="fullscreenLandscapeRotation"
             :title="t('Settings.Player Settings.Rotate Wide Videos to Landscape in Fullscreen')"
             :description="t('Tooltips.Player Settings.Rotate Wide Videos to Landscape in Fullscreen')"
             :icon="['fas', 'rotate-right']"
-          >
-            <FtSelect
-              hide-label
-              :placeholder="t('Settings.Player Settings.Rotate Wide Videos to Landscape in Fullscreen')"
-              :value="store.getters.getFullscreenLandscapeRotation"
-              setting-key="fullscreenLandscapeRotation"
-              :select-names="fullscreenLandscapeRotationNames"
-              :select-values="FULLSCREEN_LANDSCAPE_ROTATION_VALUES"
-              @change="store.dispatch('updateFullscreenLandscapeRotation', $event)"
-            />
-          </FtSettingsRow>
+            :select-names="fullscreenLandscapeRotationNames"
+            :select-values="FULLSCREEN_LANDSCAPE_ROTATION_VALUES"
+          />
           <FtSettingSwitchRow
             v-if="!IS_IOS"
             setting="keepStatusBarHiddenInFullscreen"
@@ -1009,22 +872,15 @@
             :icon="['fas', 'eye-slash']"
           />
         </template>
-        <FtSettingsRow
+        <FtSettingSliderRow
+          setting="playingInterfaceHideDelay"
           :title="t('Settings.Distraction Free Settings.Playing Interface Hide Delay')"
           :icon="['fas', 'eye-slash']"
-        >
-          <FtSlider
-            hide-label
-            :label="t('Settings.Distraction Free Settings.Playing Interface Hide Delay')"
-            :default-value="store.getters.getPlayingInterfaceHideDelay"
-            setting-key="playingInterfaceHideDelay"
-            :min-value="0.5"
-            :max-value="10"
-            :step="0.5"
-            value-extension="s"
-            @change="store.dispatch('updatePlayingInterfaceHideDelay', $event)"
-          />
-        </FtSettingsRow>
+          :min-value="0.5"
+          :max-value="10"
+          :step="0.5"
+          value-extension="s"
+        />
       </div>
       <PlayerInterfaceSettings />
     </FtSettingsSection>
@@ -1039,58 +895,37 @@
           :icon="['fas', 'camera']"
         />
         <template v-if="enableScreenshot">
-          <FtSettingsRow
+          <FtSettingSelectRow
+            setting="screenshotMode"
             :title="t('Settings.Player Settings.Screenshot.Mode')"
             :icon="['fas', 'file-export']"
-          >
-            <FtSelect
-              hide-label
-              :placeholder="t('Settings.Player Settings.Screenshot.Mode')"
-              :value="screenshotMode"
-              setting-key="screenshotMode"
-              :select-names="screenshotModeNames"
-              :select-values="screenshotModeValues"
-              :option-icons="getOptionIcons(screenshotModeValues, SCREENSHOT_MODE_ICONS)"
-              @change="screenshotMode = $event"
-            />
-          </FtSettingsRow>
+            :select-names="screenshotModeNames"
+            :select-values="screenshotModeValues"
+            :option-icons="getOptionIcons(screenshotModeValues, SCREENSHOT_MODE_ICONS)"
+          />
           <template v-if="screenshotMode !== 'clipboard'">
-            <FtSettingsRow
+            <FtSettingSelectRow
+              setting="screenshotFormat"
               :title="t('Settings.Player Settings.Screenshot.Format Label')"
               :icon="['fas', 'file-image']"
-            >
-              <FtSelect
-                hide-label
-                :placeholder="t('Settings.Player Settings.Screenshot.Format Label')"
-                :value="screenshotFormat"
-                setting-key="screenshotFormat"
-                :select-names="SCREENSHOT_FORMAT_NAMES"
-                :select-values="SCREENSHOT_FORMAT_VALUES"
-                :option-groups="SCREENSHOT_FORMAT_GROUPS"
-                :option-group-labels="{
-                  legacy: t('Settings.Player Settings.Screenshot.Legacy Formats'),
-                  modern: t('Settings.Player Settings.Screenshot.Modern Formats')
-                }"
-                @change="screenshotFormat = $event"
-              />
-            </FtSettingsRow>
-            <FtSettingsRow
+              :select-names="SCREENSHOT_FORMAT_NAMES"
+              :select-values="SCREENSHOT_FORMAT_VALUES"
+              :option-groups="SCREENSHOT_FORMAT_GROUPS"
+              :option-group-labels="{
+                legacy: t('Settings.Player Settings.Screenshot.Legacy Formats'),
+                modern: t('Settings.Player Settings.Screenshot.Modern Formats')
+              }"
+            />
+            <FtSettingSliderRow
+              setting="screenshotQuality"
               :title="t('Settings.Player Settings.Screenshot.Quality Label')"
               :icon="['fas', 'images']"
-            >
-              <FtSlider
-                hide-label
-                :label="t('Settings.Player Settings.Screenshot.Quality Label')"
-                :default-value="screenshotQuality"
-                setting-key="screenshotQuality"
-                :min-value="0"
-                :max-value="100"
-                :step="1"
-                value-extension="%"
-                :disabled="screenshotFormat === 'png'"
-                @change="screenshotQuality = $event"
-              />
-            </FtSettingsRow>
+              :min-value="0"
+              :max-value="100"
+              :step="1"
+              value-extension="%"
+              :disabled="screenshotFormat === 'png'"
+            />
           </template>
           <FtSettingsRow
             v-if="(USING_ELECTRON || IS_CAPACITOR) && screenshotMode === 'default_folder'"
@@ -1169,6 +1004,8 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtSettingSelectRow from '../../FtSettingSelectRow/FtSettingSelectRow.vue'
+import FtSettingSliderRow from '../../FtSettingSliderRow/FtSettingSliderRow.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingPresetRow from '../../FtSettingPresetRow/FtSettingPresetRow.vue'
@@ -1417,8 +1254,6 @@ const formatNames = computed(() => [
   t('Settings.Player Settings.Default Media Format.Audio Formats')
 ])
 
-const defaultVideoFormat = useSetting('defaultVideoFormat')
-
 const { resolutionNames, qualityNames, qualityValues, defaultQuality } = useQualityOptions()
 
 const NETWORK_QUALITY_LIMIT_VALUES = ['none', ...RESOLUTION_VALUES]
@@ -1428,20 +1263,11 @@ const networkQualityLimitNames = computed(() => [
   ...resolutionNames.value
 ])
 
-const meteredNetworkQualityLimit = useSetting('meteredNetworkQualityLimit')
-const roamingQualityLimit = useSetting('roamingQualityLimit')
-
 const PLAYBACK_RATE_INTERVAL_VALUES = [0.1, 0.25, 0.5, 1]
 const PLAYBACK_RATE_INTERVAL_NAMES = PLAYBACK_RATE_INTERVAL_VALUES.map(String)
 const videoPlaybackRateInterval = useSetting('videoPlaybackRateInterval')
 
-const defaultInterval = useSetting('defaultInterval')
-
-const defaultAutoplayInterruptionIntervalHours = useSetting('defaultAutoplayInterruptionIntervalHours')
-
-const defaultSkipInterval = useSetting('defaultSkipInterval')
 const ambientMode = useSetting('ambientMode')
-const ambientModeStrength = useSetting('ambientModeStrength')
 
 /** @type {import('vue').ComputedRef<number>} */
 const defaultVolume = computed(() => Math.round(store.getters.getDefaultVolume * 100))
@@ -1452,8 +1278,6 @@ const defaultVolume = computed(() => Math.round(store.getters.getDefaultVolume *
 function updateDefaultVolume(value) {
   store.dispatch('updateDefaultVolume', value / 100)
 }
-
-const defaultPlayback = useSetting('defaultPlayback')
 
 const maxVideoPlaybackRate = useSetting('maxVideoPlaybackRate')
 
@@ -1640,8 +1464,6 @@ const screenshotModeValues = computed(() => [
 
 /** @type {import('vue').WritableComputedRef<'prompt_folder' | 'default_folder' | 'clipboard'>} */
 const screenshotMode = useSetting('screenshotMode')
-
-const screenshotQuality = useSetting('screenshotQuality')
 
 /** @type {import('vue').ComputedRef<string>} */
 const screenshotFolder = computed(() => store.getters.getScreenshotFolderPath)
