@@ -13,7 +13,7 @@ import { parseSubscriptionRss, parseRssUpcomingInfo, isRssUpcomingPremiereCandid
 import { createNetworkRecovery } from '../../src/renderer/helpers/networkRecovery.js'
 import { createAbortError } from '../../src/renderer/helpers/api/requestErrors.js'
 import { createSubscriptionNetworkRecovery, SubscriptionNetworkError } from '../../src/renderer/helpers/subscriptionNetworkRecovery.js'
-import { limitConcurrency, mapConcurrently } from '../../src/renderer/helpers/concurrent-map.js'
+import { createSlots, mapConcurrently } from '../../src/renderer/helpers/concurrent-map.js'
 import { waitForPlaybackStartup } from '../../src/renderer/helpers/playbackStartup.js'
 import { waitUnlessAborted } from '../../src/renderer/helpers/abortable.js'
 import { buildRequestDiagnostic, classifyRequestFailure, formatRequestDiagnostic } from '../../src/renderer/helpers/api/requestDiagnostics.js'
@@ -150,7 +150,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     },
     createSubscriptionNetworkRecovery,
     SubscriptionNetworkError,
-    limitConcurrency,
+    createSlots,
     mapConcurrently,
     waitForPlaybackStartup,
     waitForPageGestures: async () => {},
@@ -547,7 +547,7 @@ for (const error of [404, 500, 503].map(status => Object.assign(new Error(`HTTP 
 }
 
 async function flushPromises() {
-  for (let i = 0; i < 30; i++) await Promise.resolve()
+  for (let i = 0; i < 60; i++) await Promise.resolve()
 }
 
 for (const allowFallback of [false, true]) {
@@ -1293,5 +1293,18 @@ test('a desktop refresh whose channel pages fail requests at most eight feeds at
   // YouTube answers larger bursts of feed requests with HTTP 429
   assert.equal(peak, 8)
   assert.equal(app.requests.length, 60)
+  assert.equal(app.errors.size, 0)
+})
+
+test('a desktop refresh loads the whole batch after its channel pages lost the connection', async () => {
+  const app = createRefresh({ desktop: true, feed: 'Videos', useRssFeeds: false })
+  app.getters.getBackendFallback = false
+  app.getters.getActiveProfile.subscriptions = Array.from({ length: 60 }, (_, index) => ({ id: `UC${index}` }))
+  const refresh = app.refresh({ t: key => key })
+  await settle()
+  assert.equal(new Set(app.requests).size, 60)
+  app.reconnect()
+  await refresh
+  assert.equal(app.writes.filter(({ key }) => key === 'updateSubscriptionVideosCacheByChannel').length, 60)
   assert.equal(app.errors.size, 0)
 })

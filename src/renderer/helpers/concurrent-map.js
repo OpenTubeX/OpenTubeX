@@ -38,27 +38,57 @@ export async function mapConcurrently(items, concurrency, mapper) {
 }
 
 /**
- * Creates a function that runs at most `concurrency` tasks at once. The others
- * wait for their turn. A task must not wait for another task of the same
- * function, which might never get its turn.
- * @param {number} concurrency
- * @returns {<T>(task: () => Promise<T>) => Promise<T>}
+ * Slots that let at most `count` tasks run at once. The others wait in order.
+ * @param {number} count
  */
-export function limitConcurrency(concurrency) {
-  let running = 0
+export function createSlots(count) {
+  let free = count
   /** @type {(() => void)[]} */
   const waiting = []
 
-  return async task => {
-    if (running < concurrency) running++
-    else await /** @type {Promise<void>} */ (new Promise(resolve => waiting.push(resolve)))
+  /** @returns {Promise<void>} */
+  const acquire = () => new Promise(resolve => {
+    if (free > 0) {
+      free--
+      resolve()
+    } else {
+      waiting.push(resolve)
+    }
+  })
+  const release = () => {
+    const startNext = waiting.shift()
+    if (startNext) startNext()
+    else free++
+  }
 
-    try {
-      return await task()
-    } finally {
-      const startNext = waiting.shift()
-      if (startNext) startNext()
-      else running--
+  return {
+    /**
+     * Runs a task in a slot.
+     * @template T
+     * @param {() => Promise<T>} task
+     * @returns {Promise<T>}
+     */
+    async run(task) {
+      await acquire()
+      try {
+        return await task()
+      } finally {
+        release()
+      }
+    },
+    /**
+     * Gives the slot of the task that calls this to others while `task` runs.
+     * @template T
+     * @param {() => Promise<T>} task
+     * @returns {Promise<T>}
+     */
+    async runWithoutSlot(task) {
+      release()
+      try {
+        return await task()
+      } finally {
+        await acquire()
+      }
     }
   }
 }

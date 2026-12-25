@@ -52,6 +52,7 @@ function fetchLiveTab(showScheduledLiveStreamsFirst, { activeRefresh = null, sho
     lacksExactPublicationDates,
     mergeExactPublicationDates,
     mergeUpcomingSubscriptionFeedPublished,
+    requestChannelPage: request => request(),
     getLocalChannelLiveStreams: async () => ({
       videos: [
         { videoId: 'scheduled', isUpcoming: true, premiereDate: new Date(scheduledTime), published: scheduledTime },
