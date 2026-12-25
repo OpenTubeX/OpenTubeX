@@ -308,7 +308,7 @@ import { getPostRating, getShownLikeCount, ratePost } from '../../helpers/postIn
 import { isSignedInToYouTube } from '../../helpers/youtube-account-state'
 import { isRoundedNumber } from '../../helpers/viewCounts'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
-import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
+import { useRelativeTimeNow } from '../../composables/useRelativeTimeClock'
 import { useTextTranslation } from '../../composables/useTextTranslation'
 import { linkifyDescription } from '../../helpers/descriptionLinks'
 import { escapeHTML } from '../../helpers/feed-metadata'
@@ -341,7 +341,7 @@ const props = defineProps({
 })
 
 const { t } = useI18n()
-const relativeTimeNow = useRelativeTimeClock()
+const getRelativeTimeNow = useRelativeTimeNow(() => props.data.publishedTime)
 const { hideSubscriptionFeedType, hideSubscriptionFeedTypeOption } = useHideSubscriptionFeedType(() => props.data.authorId, true)
 
 const listType = useListType()
@@ -505,7 +505,7 @@ const formattedVoteCount = computed(() => {
 
 const publishedText = computed(() => {
   if (props.data.publishedTime) {
-    return getRelativeTimeFromDate(props.data.publishedTime, false, true, relativeTimeNow.value)
+    return getRelativeTimeFromDate(props.data.publishedTime, false, true, getRelativeTimeNow())
   }
 
   return ''

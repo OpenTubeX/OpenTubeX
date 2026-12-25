@@ -145,6 +145,34 @@ function createSharedClock(intervalMs) {
 export const useRelativeTimeClock = createSharedClock(RELATIVE_TIME_CLOCK_INTERVAL_MS)
 
 /**
+ * Like {@link useRelativeTimeClock}, for a date that was estimated from a text
+ * such as "3 hours ago" when its data loaded. The clock can have last ticked
+ * before that, which would show "2 hours ago" until the next tick. Until then,
+ * the time at which the date was first read is used.
+ *
+ * @param {() => number | undefined} getDate
+ * @returns {() => number} reads the time to show the date relative to
+ */
+export function useRelativeTimeNow(getDate) {
+  const clock = useRelativeTimeClock()
+  /** @type {number | undefined} */
+  let date
+  let readAt = Date.now()
+  let clockAtRead = clock.value
+
+  return () => {
+    const clockNow = clock.value
+    const currentDate = getDate()
+    if (currentDate !== date) {
+      date = currentDate
+      readAt = Date.now()
+      clockAtRead = clockNow
+    }
+    return clockNow === clockAtRead ? readAt : clockNow
+  }
+}
+
+/**
  * Like {@link useRelativeTimeClock}, but ticks every second, for elapsed times that
  * count up while they are shown.
  *
