@@ -12,8 +12,6 @@ export function mountPhoneTabSwitcher(stand, { getters, commit = () => {} } = {}
     props: { enabled: true },
     stand: {
       document: { querySelector: () => ({}) },
-      requestAnimationFrame: setImmediate,
-      cancelAnimationFrame: clearImmediate,
       filterBySearch: tabs => tabs,
       CSS: { escape: value => value },
       store: {

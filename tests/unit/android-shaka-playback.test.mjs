@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readFileSync } from 'node:fs'
-import vm from 'node:vm'
+import { nextTick, shallowReactive } from 'vue'
+
 import { androidRotationFullscreenHandoffs, releaseAndroidRotationFullscreenHandoff } from '../../src/renderer/helpers/player/androidFullscreen.js'
-import { connectPlayerScope, playerSource as source, playerStatement } from '../helpers/player-source.mjs'
+import { runPlayerComposables } from '../helpers/player-composables.mjs'
 
 function createPopoverHost() {
   return {
@@ -26,21 +26,17 @@ function createRotationObserver() {
   return Object.assign(observe, { callbacks, emit: landscape => [...callbacks].forEach(callback => callback(landscape)) })
 }
 
-function androidRotationHarness(overrides = {}) {
-  const start = source.indexOf('let androidRotationFullscreen = false')
-  const end = source.indexOf('\nlet stopAndroidRotation', start)
-  assert.ok(start !== -1 && end !== -1, 'Android must handle display rotation without requiring a fullscreen user gesture')
-
+async function androidRotationHarness(overrides = {}) {
   const calls = []
   const fullWindowEnabled = { value: false }
   const context = {
-    ref: value => ({ value }),
     fullWindowEnabled,
+    fullscreenOrFullWindow: fullWindowEnabled,
     swipePortraitFullscreen: { value: false },
     chosenFullscreenOrientation: { value: null },
     isActiveTab: { value: true },
     video: { value: { readyState: 4 } },
-    ui: { getControls: () => ({}) },
+    ui: {},
     fullWindowListenerReady: true,
     touchControlsLocked: { value: false },
     androidFullscreenHost: createPopoverHost(),
@@ -54,12 +50,8 @@ function androidRotationHarness(overrides = {}) {
         calls.push(event.detail)
       }
     },
-    CustomEvent: class { constructor(_name, options) { this.detail = options.detail } },
     setLandscapeOrientation: async landscape => { calls.push(`orientation:${landscape}`) },
     setAndroidNavigationBarVisible: async visible => { calls.push(`navigation:${visible}`) },
-    syncAndroidStatusBarVisibility: () => {},
-    syncFullscreenButtonState: () => {},
-    isNativeFullscreenActive: () => false,
     isRequestedTurnPending: () => false,
     pictureInPictureActive: { value: false },
     androidFullscreenEntering: false,
@@ -74,109 +66,108 @@ function androidRotationHarness(overrides = {}) {
   context.lockScreenOrientation ??= orientation => orientation === 'landscape'
     ? context.setLandscapeOrientation(true)
     : Promise.resolve(calls.push('orientation:portrait'))
-  const handlers = vm.runInNewContext(`${source.slice(start, end)}
-({ handleAndroidRotation, exitAndroidRotationFullscreen, handOffAndroidRotationFullscreen, adoptAndroidRotationFullscreen, rotateScreen })`, connectPlayerScope(context))
-  return { calls, context, handlers, isPopoverOpen: () => context.androidFullscreenHost.open }
+  // The players of two videos each have their own stand-ins
+  await runPlayerComposables(['useAndroidRotationFullscreen'], context, { reuse: false })
+  return { calls, context, isPopoverOpen: () => context.androidFullscreenHost.open }
 }
 
-test('Android opens fullscreen after manual display rotation without overriding the system orientation', () => {
-  const { calls, context, handlers, isPopoverOpen } = androidRotationHarness()
-  handlers.handleAndroidRotation(true)
+test('Android opens fullscreen after manual display rotation without overriding the system orientation', async () => {
+  const { calls, context, isPopoverOpen } = await androidRotationHarness()
+  context.handleAndroidRotation(true)
   context.video.value.readyState = 0
-  handlers.handleAndroidRotation(false)
+  context.handleAndroidRotation(false)
   assert.deepEqual(calls, [true, 'navigation:false', false, 'navigation:true'])
   assert.equal(isPopoverOpen(), false)
 })
 
-test('Android ignores a late portrait display event while fullscreen holds a landscape lock', () => {
+test('Android ignores a late portrait display event while fullscreen holds a landscape lock', async () => {
   let landscapeLocked = true
   let exits = 0
-  const { context, handlers } = androidRotationHarness({
+  const { context } = await androidRotationHarness({
     isNativeFullscreenActive: () => true,
     isLandscapeLocked: () => landscapeLocked,
     document: { exitFullscreen: async () => { exits++ } },
   })
   // Re-entering right after an exit can deliver the exit's portrait rotation.
-  handlers.handleAndroidRotation(false)
+  context.handleAndroidRotation(false)
   assert.equal(exits, 0)
   landscapeLocked = false
-  handlers.handleAndroidRotation(false)
+  context.handleAndroidRotation(false)
   assert.equal(exits, 1, 'Unlocked fullscreen still exits when the display turns portrait')
   landscapeLocked = true
   context.fullscreenRotationIgnoresSystemLock.value = true
-  handlers.handleAndroidRotation(false)
+  context.handleAndroidRotation(false)
   assert.equal(exits, 2, 'Physical rotation is current even under a landscape lock')
 })
 
-test('Android keeps fullscreen when a portrait video frees the orientation', () => {
+test('Android keeps fullscreen when a portrait video frees the orientation', async () => {
   let requestedTurn = true
   let exits = 0
-  const { context, handlers } = androidRotationHarness({
+  const { context } = await androidRotationHarness({
     isNativeFullscreenActive: () => true,
     isLandscapeLocked: () => false,
     isRequestedTurnPending: () => requestedTurn,
     document: { exitFullscreen: async () => { exits++ } },
   })
-  handlers.handleAndroidRotation(false)
+  context.handleAndroidRotation(false)
   assert.equal(exits, 0)
   requestedTurn = false
-  handlers.handleAndroidRotation(false)
+  context.handleAndroidRotation(false)
   assert.equal(exits, 1, 'The user turning the device still ends fullscreen')
   requestedTurn = true
   context.fullscreenRotationIgnoresSystemLock.value = true
-  handlers.handleAndroidRotation(false)
+  context.handleAndroidRotation(false)
   assert.equal(exits, 2, 'Physical rotation is never a turn that the app requested')
 })
 
-test('Android can rotate to fullscreen with the system rotation lock when explicitly enabled', () => {
-  const { calls, handlers, isPopoverOpen } = androidRotationHarness({
+test('Android can rotate to fullscreen with the system rotation lock when explicitly enabled', async () => {
+  const { calls, context, isPopoverOpen } = await androidRotationHarness({
     fullscreenRotationIgnoresSystemLock: { value: true },
   })
-  handlers.handleAndroidRotation(true)
+  context.handleAndroidRotation(true)
   assert.equal(isPopoverOpen(), true)
   assert.ok(calls.includes('orientation:true'))
-  handlers.handleAndroidRotation(false)
+  context.handleAndroidRotation(false)
   assert.equal(isPopoverOpen(), false)
   assert.ok(calls.includes('orientation:false'))
 })
 
-test('Android keeps rotation fullscreen in portrait while the touch controls are locked', () => {
-  const { context, handlers, isPopoverOpen } = androidRotationHarness({
+test('Android keeps rotation fullscreen in portrait while the touch controls are locked', async () => {
+  const { context, isPopoverOpen } = await androidRotationHarness({
     fullscreenRotationIgnoresSystemLock: { value: true },
   })
-  handlers.handleAndroidRotation(true)
+  context.handleAndroidRotation(true)
   context.touchControlsLocked.value = true
-  handlers.handleAndroidRotation(false)
+  context.handleAndroidRotation(false)
   assert.equal(isPopoverOpen(), true)
   context.touchControlsLocked.value = false
-  handlers.handleAndroidRotation(false)
+  context.handleAndroidRotation(false)
   assert.equal(isPopoverOpen(), false)
 })
 
-test('Android keeps the orientation that Rotate Screen chose until rotation fullscreen ends', () => {
-  const { calls, context, handlers, isPopoverOpen } = androidRotationHarness({
+test('Android keeps the orientation that Rotate Screen chose until rotation fullscreen ends', async () => {
+  const { calls, context, isPopoverOpen } = await androidRotationHarness({
     fullscreenRotationIgnoresSystemLock: { value: true },
     window: { innerWidth: 800, innerHeight: 400 },
   })
-  context.fullscreenOrFullWindow = context.fullWindowEnabled
-  handlers.handleAndroidRotation(true)
-  handlers.rotateScreen()
+  context.handleAndroidRotation(true)
+  context.rotateScreen()
   // Holding the device upright must not end the portrait fullscreen it chose.
-  handlers.handleAndroidRotation(false)
+  context.handleAndroidRotation(false)
   assert.equal(isPopoverOpen(), true)
-  handlers.rotateScreen()
-  handlers.exitAndroidRotationFullscreen()
+  context.rotateScreen()
+  context.exitAndroidRotationFullscreen()
   assert.deepEqual(calls.filter(call => String(call).startsWith('orientation:')),
     ['orientation:true', 'orientation:portrait', 'orientation:true', 'orientation:false'])
   assert.equal(context.chosenFullscreenOrientation.value, null)
 })
 
-test('Android restores the system orientation policy when rotation fullscreen is dismissed', () => {
-  const { calls, handlers } = androidRotationHarness({
+test('Android restores the system orientation policy when rotation fullscreen is dismissed', async () => {
+  const { calls, context } = await androidRotationHarness({
     fullscreenRotationIgnoresSystemLock: { value: true },
   })
-  handlers.handleAndroidRotation(true)
-  handlers.exitAndroidRotationFullscreen()
+  context.handleAndroidRotation(true)
+  context.exitAndroidRotationFullscreen()
   assert.deepEqual(calls.filter(call => typeof call === 'string' && call.startsWith('orientation:')), [
     'orientation:true', 'orientation:false',
   ])
@@ -184,15 +175,15 @@ test('Android restores the system orientation policy when rotation fullscreen is
 
 test('Android ignores a rejected orientation lock from an earlier fullscreen session', async () => {
   const rejections = []
-  const { handlers, isPopoverOpen } = androidRotationHarness({
+  const { context, isPopoverOpen } = await androidRotationHarness({
     fullscreenRotationIgnoresSystemLock: { value: true },
     setLandscapeOrientation: landscape => landscape
       ? new Promise((_resolve, reject) => rejections.push(reject))
       : Promise.resolve(),
   })
-  handlers.handleAndroidRotation(true)
-  handlers.handleAndroidRotation(false)
-  handlers.handleAndroidRotation(true)
+  context.handleAndroidRotation(true)
+  context.handleAndroidRotation(false)
+  context.handleAndroidRotation(true)
   rejections[0](new Error('Old orientation request failed'))
   await Promise.resolve()
   assert.equal(isPopoverOpen(), true)
@@ -201,13 +192,13 @@ test('Android ignores a rejected orientation lock from an earlier fullscreen ses
   assert.equal(isPopoverOpen(), false)
 })
 
-test('Android exits physical rotation fullscreen when portrait arrives before resume visibility', () => {
-  const { calls, context, handlers, isPopoverOpen } = androidRotationHarness({
+test('Android exits physical rotation fullscreen when portrait arrives before resume visibility', async () => {
+  const { calls, context, isPopoverOpen } = await androidRotationHarness({
     fullscreenRotationIgnoresSystemLock: { value: true },
   })
-  handlers.handleAndroidRotation(true)
+  context.handleAndroidRotation(true)
   context.mobileAdjustmentsVisible.value = false
-  handlers.handleAndroidRotation(false)
+  context.handleAndroidRotation(false)
   assert.equal(isPopoverOpen(), false)
   assert.ok(calls.includes('orientation:false'))
 })
@@ -221,35 +212,35 @@ for (const [state, overrides] of [
   ['Picture-in-Picture', { pictureInPictureActive: { value: true } }],
   ['background app', { mobileAdjustmentsVisible: { value: false } }],
 ]) {
-  test(`Android preserves the system rotation lock for ${state}`, () => {
-    const { calls, handlers, isPopoverOpen } = androidRotationHarness(overrides)
-    handlers.handleAndroidRotation(true)
+  test(`Android preserves the system rotation lock for ${state}`, async () => {
+    const { calls, context, isPopoverOpen } = await androidRotationHarness(overrides)
+    context.handleAndroidRotation(true)
     assert.deepEqual(calls, [])
     assert.equal(isPopoverOpen(), false)
   })
 }
 
-test('Android still exits rotation fullscreen after the player becomes minimized', () => {
-  const { calls, context, handlers, isPopoverOpen } = androidRotationHarness()
-  handlers.handleAndroidRotation(true)
+test('Android still exits rotation fullscreen after the player becomes minimized', async () => {
+  const { calls, context, isPopoverOpen } = await androidRotationHarness()
+  context.handleAndroidRotation(true)
   context.scrollMiniPlayerActive.value = true
-  handlers.handleAndroidRotation(false)
+  context.handleAndroidRotation(false)
   assert.deepEqual(calls.slice(-2), [false, 'navigation:true'])
   assert.equal(isPopoverOpen(), false)
 })
 
-test('Android does not force landscape when the fullscreen view fails to open', () => {
-  const { calls, handlers, isPopoverOpen } = androidRotationHarness({
+test('Android does not force landscape when the fullscreen view fails to open', async () => {
+  const { calls, context, isPopoverOpen } = await androidRotationHarness({
     fullscreenRotationIgnoresSystemLock: { value: true },
     events: { dispatchEvent: () => {} },
   })
-  handlers.handleAndroidRotation(true)
+  context.handleAndroidRotation(true)
   assert.equal(calls.includes('orientation:true'), false)
   assert.equal(calls.includes('navigation:false'), false)
   assert.equal(isPopoverOpen(), false)
 })
 
-function rotationReplacementHarness(overrides = {}) {
+async function rotationReplacementHarness(overrides = {}) {
   const shared = {
     androidFullscreenHost: createPopoverHost(),
     androidRotationFullscreenHandoffs,
@@ -257,44 +248,44 @@ function rotationReplacementHarness(overrides = {}) {
     observeAndroidDeviceRotation: createRotationObserver(),
     fullscreenRotationIgnoresSystemLock: { value: true },
   }
-  const previous = androidRotationHarness(shared)
-  const next = androidRotationHarness({
+  const previous = await androidRotationHarness(shared)
+  const next = await androidRotationHarness({
     ...shared,
     props: { format: 'legacy', shortsPlayer: false, startInFullwindow: true },
     ...overrides,
   })
-  previous.handlers.handleAndroidRotation(true)
-  previous.handlers.handOffAndroidRotationFullscreen()
-  previous.handlers.exitAndroidRotationFullscreen()
+  previous.context.handleAndroidRotation(true)
+  previous.context.handOffAndroidRotationFullscreen()
+  previous.context.exitAndroidRotationFullscreen()
   return { previous, next, shared }
 }
 
-test('Android keeps rotation fullscreen when Watch replaces the player for the next video', () => {
-  const { previous, next, shared } = rotationReplacementHarness()
+test('Android keeps rotation fullscreen when Watch replaces the player for the next video', async () => {
+  const { previous, next, shared } = await rotationReplacementHarness()
   assert.equal(previous.isPopoverOpen(), true)
   assert.equal(previous.calls.includes('orientation:false'), false, 'Keep landscape while the next video loads')
   assert.equal(previous.calls.includes('navigation:true'), false)
 
-  next.handlers.adoptAndroidRotationFullscreen()
+  next.context.adoptAndroidRotationFullscreen()
   assert.equal(shared.observeAndroidDeviceRotation.callbacks.size, 0, 'Release the handoff rotation observer')
-  next.handlers.handleAndroidRotation(false)
+  next.context.handleAndroidRotation(false)
   assert.equal(next.isPopoverOpen(), false)
   assert.deepEqual(next.calls, ['orientation:false', 'navigation:true'], 'The next player restores the system orientation policy')
 })
 
-test('Android ends a handed-off rotation fullscreen on portrait before the next player mounts', () => {
-  const { previous, next, shared } = rotationReplacementHarness()
+test('Android ends a handed-off rotation fullscreen on portrait before the next player mounts', async () => {
+  const { previous, next, shared } = await rotationReplacementHarness()
   shared.observeAndroidDeviceRotation.emit(false)
   assert.equal(previous.isPopoverOpen(), false)
   assert.deepEqual(previous.calls.slice(-2), ['orientation:false', 'navigation:true'])
   next.context.startInFullwindow = true
-  next.handlers.adoptAndroidRotationFullscreen()
+  next.context.adoptAndroidRotationFullscreen()
   assert.equal(next.context.startInFullwindow, false, 'Do not restore full window in portrait')
-  next.handlers.handleAndroidRotation(false)
+  next.context.handleAndroidRotation(false)
   assert.deepEqual(next.calls, [], 'The next player must not adopt a released fullscreen')
 })
 
-test('Android keeps a portrait fullscreen chosen with Rotate Screen through the next video', () => {
+test('Android keeps a portrait fullscreen chosen with Rotate Screen through the next video', async () => {
   const shared = {
     androidFullscreenHost: createPopoverHost(),
     androidRotationFullscreenHandoffs,
@@ -302,25 +293,25 @@ test('Android keeps a portrait fullscreen chosen with Rotate Screen through the 
     observeAndroidDeviceRotation: createRotationObserver(),
     fullscreenRotationIgnoresSystemLock: { value: true },
   }
-  const previous = androidRotationHarness(shared)
-  previous.handlers.handleAndroidRotation(true)
+  const previous = await androidRotationHarness(shared)
+  previous.context.handleAndroidRotation(true)
   previous.context.chosenFullscreenOrientation.value = 'portrait'
-  previous.handlers.handOffAndroidRotationFullscreen()
-  previous.handlers.exitAndroidRotationFullscreen()
+  previous.context.handOffAndroidRotationFullscreen()
+  previous.context.exitAndroidRotationFullscreen()
   shared.observeAndroidDeviceRotation.emit(false)
   assert.equal(previous.isPopoverOpen(), true, 'Portrait is the chosen orientation, not an exit')
 
-  const next = androidRotationHarness({
+  const next = await androidRotationHarness({
     ...shared,
     chosenFullscreenOrientation: { value: 'portrait' },
     props: { format: 'legacy', shortsPlayer: false, startInFullwindow: true },
   })
-  next.handlers.adoptAndroidRotationFullscreen()
+  next.context.adoptAndroidRotationFullscreen()
   assert.deepEqual(next.calls, ['orientation:portrait'], 'The next player requests the chosen orientation itself')
 })
 
-test('Android ends a handed-off rotation fullscreen when Watch closes', () => {
-  const { previous, shared } = rotationReplacementHarness()
+test('Android ends a handed-off rotation fullscreen when Watch closes', async () => {
+  const { previous, shared } = await rotationReplacementHarness()
   releaseAndroidRotationFullscreenHandoff(shared.androidFullscreenHost)
   assert.equal(previous.isPopoverOpen(), false)
   assert.deepEqual(previous.calls.slice(-2), ['orientation:false', 'navigation:true'])
@@ -331,37 +322,40 @@ for (const [state, overrides] of [
   ['without restored full window', { props: { format: 'legacy', shortsPlayer: false, startInFullwindow: false } }],
   ['for a Shorts player', { props: { format: 'legacy', shortsPlayer: true, startInFullwindow: true } }],
 ]) {
-  test(`Android does not hand rotation fullscreen to a replacement player ${state}`, () => {
-    const { previous, next } = rotationReplacementHarness(overrides)
-    next.handlers.adoptAndroidRotationFullscreen()
+  test(`Android does not hand rotation fullscreen to a replacement player ${state}`, async () => {
+    const { previous, next } = await rotationReplacementHarness(overrides)
+    next.context.adoptAndroidRotationFullscreen()
     assert.equal(previous.isPopoverOpen(), false)
     assert.deepEqual(previous.calls.slice(-2), ['orientation:false', 'navigation:true'])
   })
 }
 
-test('Android selects physical sensing only for the opt-in and releases subscriptions on preference or tab changes', () => {
-  let change
+test('Android selects physical sensing only for the opt-in and releases subscriptions on preference or tab changes', async () => {
   const calls = []
   const subscribe = name => () => {
     calls.push(name)
     return () => calls.push(`stop:${name}`)
   }
-  vm.runInNewContext(`${playerStatement('let stopAndroidRotation =')}\n${playerStatement('watch([() => store.getters.getEnterFullscreenOnDisplayRotate, isActiveTab,')}`, connectPlayerScope({
-    watch: (_sources, callback) => { change = callback },
-    enterFullscreenOnDisplayRotate: {},
-    isActiveTab: {},
-    fullscreenRotationIgnoresSystemLock: {},
+  const { enterFullscreenOnDisplayRotate, fullscreenRotationIgnoresSystemLock, isActiveTab } = await runPlayerComposables(['useAndroidRotationFullscreen'], {
+    process: { env: { IS_ANDROID: true } },
+    enterFullscreenOnDisplayRotate: { value: true },
+    fullscreenRotationIgnoresSystemLock: { value: false },
+    isActiveTab: { value: true },
     exitAndroidRotationFullscreen: () => calls.push('exit'),
-    handleAndroidRotation: () => {},
     observeAndroidDisplayRotation: subscribe('display'),
     observeAndroidDeviceRotation: subscribe('device'),
-    process: { env: { IS_CAPACITOR: true, IS_IOS: false, IS_ANDROID: true } },
-  }))
-  change([true, true, false])
-  change([true, true, true])
-  change([true, false, true])
-  change([false, true, true])
-  assert.deepEqual(calls, ['exit', 'display', 'stop:display', 'exit', 'device', 'stop:device', 'exit', 'exit'])
+  })
+  assert.deepEqual(calls.splice(0), ['exit', 'display'])
+  fullscreenRotationIgnoresSystemLock.value = true
+  await nextTick()
+  assert.deepEqual(calls.splice(0), ['stop:display', 'exit', 'device'])
+  isActiveTab.value = false
+  await nextTick()
+  assert.deepEqual(calls.splice(0), ['stop:device', 'exit'])
+  enterFullscreenOnDisplayRotate.value = false
+  isActiveTab.value = true
+  await nextTick()
+  assert.deepEqual(calls, ['exit'])
 })
 
 test('Android retains the exit surface only for a requested rotation', async () => {
@@ -369,7 +363,7 @@ test('Android retains the exit surface only for a requested rotation', async () 
   const timers = new Map()
   const frames = new Map()
   let open = false
-  let cleanup
+  let orientation = 'landscape-primary'
   let exitTimeout
   let swipeReleases = 0
   const host = {
@@ -379,17 +373,14 @@ test('Android retains the exit surface only for a requested rotation', async () 
     hidePopover() { open = false },
     matches() { return open },
   }
-  const context = {
+  const context = await runPlayerComposables(['usePlatformFullscreen'], {
     androidFullscreenRotationRequested: false,
     androidFullscreenHost: host,
     androidFullscreenHostActive: { value: false },
     document: { fullscreenElement: null },
-    getAndroidDisplayOrientation: async () => 'landscape-primary',
+    getAndroidDisplayOrientation: async () => orientation,
     releaseMobileFullscreenSwipe: () => { swipeReleases++ },
-    onBeforeUnmount: callback => { cleanup = callback },
-    watch() {},
-    isActiveTab: {},
-    suppressPanelTransitions() {},
+    isActiveTab: { value: true },
     requestAnimationFrame: callback => { frames.set(1, callback); return 1 },
     cancelAnimationFrame: id => frames.delete(id),
     clearTimeout: id => timers.delete(id),
@@ -400,11 +391,11 @@ test('Android retains the exit surface only for a requested rotation', async () 
       removeEventListener: name => listeners.delete(name),
       setTimeout: (callback, delay) => { exitTimeout = delay; timers.set(1, callback); return 1 },
     },
+  })
+  const retain = (requested = true, unlocked) => {
+    context.androidFullscreenRotationRequested = requested
+    context.retainAndroidFullscreenDuringRotation(unlocked)
   }
-  const retain = vm.runInNewContext(`${playerStatement('let finishAndroidFullscreenExit =')}
-    ${playerStatement('onBeforeUnmount(() => finishAndroidFullscreenExit())')}
-    ${playerStatement('function retainAndroidFullscreenDuringRotation(')};
-    (requested = true, unlocked) => { androidFullscreenRotationRequested = requested; retainAndroidFullscreenDuringRotation(unlocked) }`, connectPlayerScope(context))
   const settle = () => new Promise(resolve => setImmediate(resolve))
   retain(false)
   assert.equal(open, false, 'An exit without a rotation request must remain immediate')
@@ -466,7 +457,7 @@ test('Android retains the exit surface only for a requested rotation', async () 
   assert.equal(open, false)
   assert.equal(timers.size, 0)
   // Native rotation may complete before the WebView's resized frame arrives.
-  context.getAndroidDisplayOrientation = async () => 'portrait-primary'
+  orientation = 'portrait-primary'
   retain()
   await settle()
   timers.get(1)()
@@ -480,32 +471,27 @@ test('Android retains the exit surface only for a requested rotation', async () 
   assert.equal(open, false)
   context.window.innerWidth = 1000
   retain()
-  cleanup() // Navigating away must cancel the pending exit.
+  context.unmount() // Navigating away must cancel the pending exit.
   assert.equal(open, false)
   assert.equal(timers.size, 0)
   assert.equal(listeners.size, 0)
 })
 
-test('Android tracks landscape requests including metadata changes during fullscreen', () => {
-  const orientationSource = readFileSync(new URL('../../src/renderer/helpers/capacitorUi.js', import.meta.url), 'utf8')
-  const predicate = orientationSource.slice(orientationSource.indexOf('export function shouldRotateFullscreenToLandscape'), orientationSource.indexOf('export function setLandscapeOrientation')).replace('export ', '')
-  let activeChanged
-  const context = {
-    androidFullscreenRotationRequested: false,
-    finishAndroidFullscreenExit() {},
-    watch: (_source, callback) => { activeChanged = callback },
+test('Android tracks landscape requests including metadata changes during fullscreen', async () => {
+  let orientationRequests = 0
+  const context = await runPlayerComposables(['useFullscreenOrientation', 'usePlatformFullscreen'], {
     isActiveTab: { value: true },
     video: { value: {} },
     rotateFullscreenToLandscape: { value: false },
     fullscreenAspectRatio: { value: 16 / 9 },
     touchControlsLocked: { value: false },
     chosenFullscreenOrientation: { value: null },
-    orientationRequests: 0,
-    setFullscreenOrientation: async () => { context.orientationRequests++ },
+    setFullscreenOrientation: async () => { orientationRequests++ },
+  })
+  const request = fullscreen => {
+    context.requestFullscreenOrientation(fullscreen)
+    return context.androidFullscreenRotationRequested
   }
-  const request = vm.runInNewContext(`${predicate}\n${playerStatement('function requestFullscreenOrientation(')}
-    ${playerStatement('watch(isActiveTab, active => {\n  if (!active) {\n    finishAndroidFullscreenExit()')};
-    fullscreen => { requestFullscreenOrientation(fullscreen); return androidFullscreenRotationRequested }`, connectPlayerScope(context))
   assert.equal(request(true), false, 'Disabled rotation must not retain the exit')
   context.rotateFullscreenToLandscape.value = true
   context.fullscreenAspectRatio.value = 9 / 16
@@ -515,50 +501,46 @@ test('Android tracks landscape requests including metadata changes during fullsc
   context.rotateFullscreenToLandscape.value = false
   assert.equal(request(true), true, 'An unlock from a preference change can still be rotating')
   assert.equal(request(false), true, 'Exit must preserve the request until retention finishes')
-  activeChanged(false)
+  context.isActiveTab.value = false
+  await nextTick()
   assert.equal(request(true), false, 'Reactivating a retained tab must not reuse its old rotation request')
   // A video resize must not replace the orientation that locked touch controls hold.
   context.touchControlsLocked.value = true
-  const requests = context.orientationRequests
+  const requests = orientationRequests
   request(true)
-  assert.equal(context.orientationRequests, requests)
+  assert.equal(orientationRequests, requests)
   request(false)
-  assert.equal(context.orientationRequests, requests + 1, 'Leaving fullscreen still releases the orientation')
+  assert.equal(orientationRequests, requests + 1, 'Leaving fullscreen still releases the orientation')
 })
 
 test('Android rechecks fullscreen orientation when metadata aspect ratio arrives', async () => {
   const calls = []
-  let onChange
-  vm.runInNewContext(playerStatement('watch([rotateFullscreenToLandscape, fullscreenAspectRatio, chosenFullscreenOrientation],'), connectPlayerScope({
-    watch: (_sources, callback) => { onChange = callback },
-    rotateFullscreenToLandscape: { value: true },
-    fullscreenAspectRatio: { value: 16 / 9 },
-    chosenFullscreenOrientation: { value: null },
+  const props = shallowReactive({ videoAspectRatio: null })
+  await runPlayerComposables(['useFullscreenOrientation'], {
+    props,
     isNativeFullscreenActive: () => true,
-    video: { value: { videoWidth: 0, videoHeight: 0 } },
     requestFullscreenOrientation: fullscreen => { calls.push(fullscreen) },
-  }))
-  await onChange([true, 16 / 9])
+  })
+  props.videoAspectRatio = 16 / 9
+  await nextTick()
   assert.deepEqual(calls, [true])
 })
 
-test('the touch that ends a speed hold does not become a tap', () => {
+test('the touch that ends a speed hold does not become a tap', async () => {
   const calls = []
-  const context = {
-    suppressTemporaryPlaybackRateClick: true,
+  const context = await runPlayerComposables(['useVideoPointerGestures'], {
     handleMobilePlayerTouchEnd: () => calls.push('gesture'),
     // A drag that canceled the hold still lets Shaka's controls hide
     handleStoppedPlayerTouchEnd: () => calls.push('stopped-touch-end'),
-  }
-  const scope = connectPlayerScope(context)
-  const handler = vm.runInNewContext(`${playerStatement('function handlePlayerTouchEnd(')}\nhandlePlayerTouchEnd`, scope)
+  })
+  context.suppressTemporaryPlaybackRateClick = true
   const event = {
     preventDefault: () => calls.push('prevent'),
     stopImmediatePropagation: () => calls.push('stop'),
   }
-  handler(event)
+  context.handlePlayerTouchEnd(event)
   assert.deepEqual(calls.splice(0), ['prevent', 'stop', 'stopped-touch-end'])
   context.suppressTemporaryPlaybackRateClick = false
-  handler(event)
+  context.handlePlayerTouchEnd(event)
   assert.deepEqual(calls, ['gesture'])
 })

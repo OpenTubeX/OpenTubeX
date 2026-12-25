@@ -3,11 +3,11 @@ import { execFile } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { promisify } from 'node:util'
-import vm from 'node:vm'
 import { gunzipSync } from 'node:zlib'
 import { Player, Platform } from 'youtubei.js'
 
 import { evaluatePlayerCode } from '../../src/renderer/helpers/api/player-script-runtime.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
 test('deciphers and recovers from recursion with a 128 KiB host stack', async () => {
   const runtimeUrl = new URL('../../src/renderer/helpers/api/player-script-runtime.js', import.meta.url)
@@ -118,8 +118,6 @@ test('recovers after memory exhaustion with objects retained on the global objec
 
 test('retries WASM initialization after a transient failure', async () => {
   let attempts = 0
-  const source = readFileSync(new URL('../../src/renderer/helpers/api/player-script-runtime.js', import.meta.url), 'utf8')
-    .replace(/^import .*$/gm, '').replace('export async function', 'async function')
   const runtime = {
     setMemoryLimit() {},
     setMaxStackSize() {},
@@ -132,8 +130,7 @@ test('retries WASM initialization after a transient failure', async () => {
       dispose() {}
     })
   }
-  const evaluate = vm.runInNewContext(`${source}; evaluatePlayerCode`, {
-    variant: {},
+  const { evaluatePlayerCode: evaluate } = await loadModule('src/renderer/helpers/api/player-script-runtime.js', {
     newQuickJSWASMModuleFromVariant: async () => {
       if (++attempts === 1) throw new Error('temporary initialization failure')
       return { newRuntime: () => runtime }
@@ -145,16 +142,11 @@ test('retries WASM initialization after a transient failure', async () => {
 })
 
 test('bounds host-stack recovery and abandons trapped instances without calling their cleanup', async () => {
-  const source = readFileSync(new URL('../../src/renderer/helpers/api/player-script-runtime.js', import.meta.url), 'utf8')
-    .replace(/^import .*$/gm, '').replace('export async function', 'async function')
   const limits = []
   let modules = 0
   let cleanups = 0
   let trap = true
-  const evaluate = vm.runInNewContext(`${source}; evaluatePlayerCode`, {
-    variant: {},
-    RangeError,
-    WebAssembly,
+  const { evaluatePlayerCode: evaluate } = await loadModule('src/renderer/helpers/api/player-script-runtime.js', {
     newQuickJSWASMModuleFromVariant: async () => {
       modules++
       return {
