@@ -422,7 +422,7 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['close', 'pause-player', 'restart-current-video', 'skip-availability-change', 'unavailable-video-skipped', 'upcoming-videos-change'])
+const emit = defineEmits(['close', 'pause-player', 'restart-current-video', 'skip-availability-change', 'unavailable-video-kept', 'unavailable-video-skipped', 'upcoming-videos-change'])
 
 const { locale, t } = useI18n()
 const phonePanelHeader = inject('phonePanelHeader', null)
@@ -463,6 +463,7 @@ const playlistItems = shallowRef([])
 const randomizedPlaylistItems = shallowRef([])
 const skippedUnavailableItems = new Set()
 let expectedAutoSkipItem = null
+let keptUnavailableItem = null
 /** @import { VideoData } from '../../helpers/dragAndDrop' */
 const showProgressBarPreview = ref(false)
 const previewPositionPixels = ref(0)
@@ -2228,14 +2229,21 @@ const canPlayNextVideo = computed(() => skipAvailability.value.canPlayNext)
 const canPlayPreviousVideo = computed(() => skipAvailability.value.canPlayPrevious)
 
 watch(
-  [() => props.autoSkipUnavailable, isLoading, () => props.watchViewLoading, nextVideo, canPlayNextVideo],
-  ([shouldSkip, playlistLoading, watchViewLoading, nextItem, canPlayNext]) => {
-    if (!shouldSkip || playlistLoading || watchViewLoading || !canPlayNext) return
+  [() => props.autoSkipUnavailable, isLoading, () => props.watchViewLoading, nextVideo, canPlayNextVideo, isWaitingForNextVideo],
+  ([shouldSkip, playlistLoading, watchViewLoading, nextItem, canPlayNext, waitingForNextVideo]) => {
+    if (!shouldSkip) keptUnavailableItem = null
+    if (!shouldSkip || playlistLoading || watchViewLoading || waitingForNextVideo) return
 
     const currentKey = currentItemKey.value
     const nextKey = playlistItemKey(nextItem)
-    if (!nextKey || nextKey === currentKey || skippedUnavailableItems.has(currentKey) ||
-      skippedUnavailableItems.has(nextKey)) return
+    if (!canPlayNext || !nextKey || nextKey === currentKey || skippedUnavailableItems.has(currentKey) ||
+      skippedUnavailableItems.has(nextKey)) {
+      // The current entry only changes a moment after a skip.
+      if (expectedAutoSkipItem !== null || keptUnavailableItem === currentKey) return
+      keptUnavailableItem = currentKey
+      emit('unavailable-video-kept')
+      return
+    }
 
     skippedUnavailableItems.add(currentKey)
     expectedAutoSkipItem = nextKey

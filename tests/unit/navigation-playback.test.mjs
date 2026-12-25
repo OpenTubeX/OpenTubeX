@@ -59,6 +59,7 @@ function mountWatch(t, { tab = null, path = '/watch/video', paused = false, hasL
   let lifecycle
   let exposed
   let resumes = 0
+  let playbackError = null
   let disposals = 0
   async function navigate(path) {
     const to = { path, fullPath: path, params: {} }
@@ -100,7 +101,7 @@ function mountWatch(t, { tab = null, path = '/watch/video', paused = false, hasL
     defineExpose: value => { exposed = value },
     // The native scroll mini player lives outside the watch view's DOM tree.
     // Its component reference must remain usable without a DOM video descendant.
-    useTemplateRef: name => name === 'watchRoot' ? ref(previewRoot) : name === 'previewHost' ? ref({ getBoundingClientRect: () => hostBounds, closest: () => ({ getBoundingClientRect: () => tabBounds }) }) : ref(mounted ? { $refs: { player: { hasLoaded: loaded, isPaused: () => video.paused, exitPresentationModes } }, querySelector: () => null, resumeInBackground: () => { resumes++ } } : null),
+    useTemplateRef: name => name === 'watchRoot' ? ref(previewRoot) : name === 'previewHost' ? ref({ getBoundingClientRect: () => hostBounds, closest: () => ({ getBoundingClientRect: () => tabBounds }) }) : ref(mounted ? { $refs: { player: { hasLoaded: loaded, isPaused: () => video.paused, exitPresentationModes } }, querySelector: () => null, resumeInBackground: () => { resumes++ }, get errorMessage() { return playbackError } } : null),
     provide: (key, value) => provides.set(key, value),
     onBeforeUnmount: callback => unmount.push(callback),
     store: {
@@ -166,6 +167,7 @@ function mountWatch(t, { tab = null, path = '/watch/video', paused = false, hasL
     },
     exposed: () => exposed,
     resumes: () => resumes,
+    failPlayback: error => { playbackError = error },
     savedBrowsingScroll: () => savedBrowsingScroll,
     navigate
   }
@@ -340,7 +342,7 @@ test('play in background disposes detached other media and plays the video inste
   assert.equal(mounted.props.route.path, '/subscriptions')
   assert.equal(mounted.provides.get('route').fullPath, '/watch/other')
   assert.equal(navigation.detached.value, true)
-  assert.equal(navigation.takeBackgroundStart('/watch/other'), true)
+  assert.equal(navigation.takeBackgroundStart('/watch/other')?.path, '/watch/other')
 })
 
 for (const options of [{ hasLoaded: false, paused: true }]) {
@@ -496,13 +498,13 @@ test('play in background docks a new player and switches it in place without lea
   assert.equal(mounted.provides.get('route').fullPath, '/watch/other')
   assert.equal(navigation.detached.value, true)
   assert.equal(navigation.minimized.value, true, 'docks where navigation playback is off')
-  assert.equal(navigation.takeBackgroundStart('/watch/other'), true)
-  assert.equal(navigation.takeBackgroundStart('/watch/other'), false, 'a later reload uses the default format')
+  assert.equal(navigation.takeBackgroundStart('/watch/other')?.path, '/watch/other')
+  assert.equal(navigation.takeBackgroundStart('/watch/other'), null, 'a later reload uses the default format')
 
   await mounted.exposed().playInBackground('/watch/third')
   assert.equal(mounted.provides.get('route').fullPath, '/watch/third')
   assert.equal(mounted.disposals(), 1, 'the docked Watch page loads the next video in place')
-  assert.equal(navigation.takeBackgroundStart('/watch/third'), true)
+  assert.equal(navigation.takeBackgroundStart('/watch/third')?.path, '/watch/third')
   // The docked video itself has no route change to load audio from, even
   // through a route that differs only in its timestamp.
   await mounted.exposed().playInBackground('/watch/third')
@@ -526,7 +528,7 @@ test('play in background docks a new player and switches it in place without lea
     assert.equal(mounted.resumes(), 2)
     assert.equal(mounted.disposals(), 2 + index)
     assert.equal(navigation.detached.value, true)
-    assert.equal(navigation.takeBackgroundStart('/watch/third'), true)
+    assert.equal(navigation.takeBackgroundStart('/watch/third')?.path, '/watch/third')
   }
 
   // Autoplay and the queue continue the session with audio only.
@@ -534,7 +536,7 @@ test('play in background docks a new player and switches it in place without lea
   await mounted.provides.get('router').push('/watch/fourth')
   await nextTick()
   assert.equal(mounted.provides.get('route').fullPath, '/watch/fourth')
-  assert.equal(navigation.takeBackgroundStart('/watch/fourth'), false)
+  assert.equal(navigation.takeBackgroundStart('/watch/fourth'), null)
   assert.equal(navigation.audioOnlySession.value, true)
   // Closing the player or opening its Watch page ends it.
   await navigation.dismiss()
@@ -547,6 +549,20 @@ test('play in background docks a new player and switches it in place without lea
   assert.equal(mounted.props.route.path, '/watch/third')
   assert.equal(navigation.detached.value, false)
   assert.equal(navigation.audioOnlySession.value, false)
+})
+
+test('play in background loads a video that failed again', async t => {
+  const mounted = mountWatch(t, { enabled: false })
+  await mounted.navigate('/subscriptions')
+  await mounted.exposed().playInBackground('/watch/other')
+  await nextTick()
+  mounted.renderedRoutes.length = 0
+  mounted.failPlayback('Unavailable')
+  await mounted.exposed().playInBackground('/watch/other', { title: 'Other' })
+  await nextTick()
+  assert.equal(mounted.resumes(), 0, 'it has no player to resume')
+  assert.deepEqual(mounted.renderedRoutes, [null, '/watch/other'], 'a kept Watch page would not load the same route again')
+  assert.equal(mounted.provides.get('navigation').takeBackgroundStart('/watch/other').metadata.title, 'Other')
 })
 
 test('closing the retained mini player disposes and unmounts Watch', async t => {
