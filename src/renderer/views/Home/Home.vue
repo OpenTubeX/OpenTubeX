@@ -187,33 +187,20 @@
                     :data-tab-title="video.title"
                     @click.capture="activateExistingContinueWatchingTab($event, video)"
                   >
-                    <span
-                      class="mediaThumbnail"
+                    <HomeMediaTile
+                      :thumbnail="videoThumbnail(video)"
+                      :title="video.title"
+                      :subtitle="video.author"
                       @pointerenter="hoverPlayback.start($event, video)"
                       @pointerleave="hoverPlayback.stop"
                     >
-                      <FtRetryImage
-                        :src="videoThumbnail(video)"
-                        sizes="144px"
-                        :class="{ blur: blurThumbnails }"
-                        width="160"
-                        height="90"
-                        loading="lazy"
-                      />
                       <HomeMediaDuration :video="video" />
                       <span
                         class="watchProgress"
                         :style="{ inlineSize: watchProgressPercent(video) }"
                         aria-hidden="true"
                       />
-                    </span>
-                    <span class="mediaDetails">
-                      <strong
-                        dir="auto"
-                        :title="video.title"
-                      >{{ video.title }}</strong>
-                      <span dir="auto">{{ video.author }}</span>
-                    </span>
+                    </HomeMediaTile>
                   </RouterLink>
                 </li>
               </ul>
@@ -364,28 +351,15 @@
                         @click="recordRecommendationClick(video, $event)"
                         @auxclick="recordRecommendationClick(video, $event)"
                       >
-                        <span
-                          class="mediaThumbnail"
+                        <HomeMediaTile
+                          :thumbnail="videoThumbnail(video)"
+                          :title="video.title"
+                          :subtitle="video.author"
                           @pointerenter="hoverPlayback.start($event, video)"
                           @pointerleave="hoverPlayback.stop"
                         >
-                          <FtRetryImage
-                            :src="videoThumbnail(video)"
-                            sizes="144px"
-                            :class="{ blur: blurThumbnails }"
-                            width="160"
-                            height="90"
-                            loading="lazy"
-                          />
                           <HomeMediaDuration :video="video" />
-                        </span>
-                        <span class="mediaDetails">
-                          <strong
-                            dir="auto"
-                            :title="video.title"
-                          >{{ video.title }}</strong>
-                          <span dir="auto">{{ video.author }}</span>
-                        </span>
+                        </HomeMediaTile>
                       </RouterLink>
                     </HomeRecommendationEntry>
                   </li>
@@ -482,28 +456,15 @@
                           :to="`/watch/${video.videoId}`"
                           :data-tab-title="video.title"
                         >
-                          <span
-                            class="mediaThumbnail"
+                          <HomeMediaTile
+                            :thumbnail="videoThumbnail(video)"
+                            :title="video.title"
+                            :subtitle="video.author"
                             @pointerenter="hoverPlayback.start($event, video)"
                             @pointerleave="hoverPlayback.stop"
                           >
-                            <FtRetryImage
-                              :src="videoThumbnail(video)"
-                              sizes="144px"
-                              :class="{ blur: blurThumbnails }"
-                              width="160"
-                              height="90"
-                              loading="lazy"
-                            />
                             <HomeMediaDuration :video="video" />
-                          </span>
-                          <span class="mediaDetails">
-                            <strong
-                              dir="auto"
-                              :title="video.title"
-                            >{{ video.title }}</strong>
-                            <span dir="auto">{{ video.author }}</span>
-                          </span>
+                          </HomeMediaTile>
                         </RouterLink>
                       </FtBlockedItem>
                     </li>
@@ -555,29 +516,22 @@
                       :to="newSubscriptionEntryRoute(item)"
                       :data-tab-title="newSubscriptionEntryTabTitle(item.entry)"
                     >
-                      <span
-                        class="mediaThumbnail"
+                      <HomeMediaTile
+                        :thumbnail="item.entry.videoId ? videoThumbnail(item.entry) : null"
+                        :title="newSubscriptionEntryTitle(item.entry)"
+                        :subtitle="item.entry.author"
                         @pointerenter="hoverPlayback.start($event, item.entry, { isShort: item.category === 'shorts' })"
                         @pointerleave="hoverPlayback.stop"
                       >
-                        <FtRetryImage
-                          v-if="item.entry.videoId"
-                          :src="videoThumbnail(item.entry)"
-                          sizes="144px"
-                          :class="{ blur: blurThumbnails }"
-                          width="160"
-                          height="90"
-                          loading="lazy"
-                        />
                         <span
-                          v-else
+                          v-if="!item.entry.videoId"
                           class="newPostVisual"
                           aria-hidden="true"
                         >
                           <FtIcon :icon="['fas', 'message']" />
                         </span>
                         <HomeMediaDuration
-                          v-if="item.entry.videoId"
+                          v-else
                           :video="item.entry"
                         />
                         <span class="newContentType">
@@ -587,14 +541,7 @@
                           />
                           {{ newSubscriptionCategoryLabel(item.category) }}
                         </span>
-                      </span>
-                      <span class="mediaDetails">
-                        <strong
-                          dir="auto"
-                          :title="newSubscriptionEntryTitle(item.entry)"
-                        >{{ newSubscriptionEntryTitle(item.entry) }}</strong>
-                        <span dir="auto">{{ item.entry.author }}</span>
-                      </span>
+                      </HomeMediaTile>
                     </RouterLink>
                   </FtBlockedItem>
                 </li>
@@ -627,28 +574,15 @@
                     :data-tab-title="video.title"
                     @click="playQueuedVideo(video, $event)"
                   >
-                    <span
-                      class="mediaThumbnail"
+                    <HomeMediaTile
+                      :thumbnail="videoThumbnail(video)"
+                      :title="video.title"
+                      :subtitle="video.author"
                       @pointerenter="hoverPlayback.start($event, video)"
                       @pointerleave="hoverPlayback.stop"
                     >
-                      <FtRetryImage
-                        :src="videoThumbnail(video)"
-                        sizes="144px"
-                        :class="{ blur: blurThumbnails }"
-                        width="160"
-                        height="90"
-                        loading="lazy"
-                      />
                       <HomeMediaDuration :video="queueItemListData(video)" />
-                    </span>
-                    <span class="mediaDetails">
-                      <strong
-                        dir="auto"
-                        :title="video.title"
-                      >{{ video.title }}</strong>
-                      <span dir="auto">{{ video.author }}</span>
-                    </span>
+                    </HomeMediaTile>
                   </RouterLink>
                 </li>
               </ul>
@@ -680,27 +614,16 @@
                     :to="{ path: `/playlist/${playlist._id}`, query: { playlistType: 'user' } }"
                     :data-tab-title="playlist.playlistName"
                   >
-                    <span class="mediaThumbnail playlistThumbnail">
-                      <FtRetryImage
-                        :src="playlistThumbnail(playlist)"
-                        sizes="144px"
-                        :class="{ blur: blurThumbnails }"
-                        width="160"
-                        height="90"
-                        loading="lazy"
-                      />
+                    <HomeMediaTile
+                      :thumbnail="playlistThumbnail(playlist)"
+                      :title="playlist.playlistName"
+                      :subtitle="t('Global.Counts.Video Count', { count: playlist.videos.length }, playlist.videos.length)"
+                    >
                       <span class="playlistCount">
                         {{ playlist.videos.length }}
                         <FtIcon :icon="['fas', 'list']" />
                       </span>
-                    </span>
-                    <span class="mediaDetails">
-                      <strong
-                        dir="auto"
-                        :title="playlist.playlistName"
-                      >{{ playlist.playlistName }}</strong>
-                      <span>{{ t('Global.Counts.Video Count', { count: playlist.videos.length }, playlist.videos.length) }}</span>
-                    </span>
+                    </HomeMediaTile>
                   </RouterLink>
                 </li>
               </ul>
@@ -835,7 +758,6 @@ import FtButtonGroup from '../../components/FtButtonGroup/FtButtonGroup.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
-import FtRetryImage from '../../components/FtRetryImage.vue'
 import FtTabs from '../../components/FtTabs/FtTabs.vue'
 import FtTooltip from '../../components/FtTooltip/FtTooltip.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
@@ -844,6 +766,7 @@ import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
 import { useToday } from '../../composables/useToday'
 import HomeShelf from './HomeShelf.vue'
 import HomeMediaDuration from './HomeMediaDuration.vue'
+import HomeMediaTile from './HomeMediaTile.vue'
 import HomeSectionHeading from './HomeSectionHeading.vue'
 import HomeYouTubeRecommendations from './HomeYouTubeRecommendations.vue'
 import HomeYouTubeRecommendationOptions from './HomeYouTubeRecommendationOptions.vue'
@@ -1133,7 +1056,6 @@ const hasWatchStats = computed(() => Object.values(watchSecondsByDate.value)
 const watchStatsAvailable = computed(() => (
   store.getters.getRememberHistory && store.getters.getEnableWatchStats
 ))
-const blurThumbnails = computed(() => store.getters.getBlurThumbnails)
 const thumbnailPreference = computed(() => store.getters.getThumbnailPreference)
 
 const sectionDefinitions = computed(() => ({
