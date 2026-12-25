@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
 import { blockAppNetwork, connectAndroidApp, tapOnInputClock } from '../helpers/android-webview.mjs'
-import { replaceWatchVideo } from '../helpers/android-watch.mjs'
+import { demoAudio, leaveWatchFixture, openWatchFixture, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 // Run against a current debug APK on a locked emulator with its WebView
 // socket forwarded to ANDROID_CDP_URL.
@@ -15,48 +14,20 @@ test('audio surface taps toggle controls without interrupting playback', {
   const context = browser.contexts()[0]
   const session = await context.newCDPSession(page)
   const originalRoute = await page.evaluate(() => location.hash)
-  let settings
-  let watch
   try {
     await page.reload()
     await page.locator('.profileTrigger').waitFor()
-    const tutorial = page.locator('.tutorialOverlay')
-    if (await tutorial.isVisible()) {
-      await tutorial.getByRole('button', { name: 'Skip', exact: true }).click()
-      await expect(tutorial).toBeHidden()
-    }
     await blockAppNetwork(page)
-    settings = await page.evaluate(() => {
-      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      const values = {
-        VideoPlaybackEngine: 'built-in',
-        AutoplayVideos: false,
-        UseSponsorBlock: false,
-        UseReturnYouTubeDislikes: false,
-        FullscreenLandscapeRotation: 'never',
-        EnterFullscreenOnDisplayRotate: false,
-        PlayingInterfaceHideDelay: 30,
-      }
-      const saved = Object.fromEntries(Object.keys(values).map(key => [key, structuredClone(store.getters['get' + key])]))
-      for (const [key, value] of Object.entries(values)) store.commit('set' + key, value)
-      const style = document.createElement('style')
-      style.id = 'audio-tap-test-style'
-      style.textContent = '.tutorialOverlay { display: none !important; }'
-      document.head.append(style)
-      location.hash = '#/watch/jNQXAC9IVRw'
-      return saved
+    await openWatchFixture(page, {
+      FullscreenLandscapeRotation: 'never',
+      EnterFullscreenOnDisplayRotate: false,
+      PlayingInterfaceHideDelay: 30,
     })
-    const media = (await readFile(new URL('../../e2e/fixtures/media/demo-audio.mp3', import.meta.url))).toString('base64')
-    const thumbnail = (await readFile(new URL('../../e2e/fixtures/media/video-thumbnail.svg', import.meta.url))).toString('base64')
-    watch = await replaceWatchVideo(page, {
-      activeFormat: 'audio',
-      legacyFormats: [],
-      manifestSrc: `data:audio/mpeg;base64,${media}`,
-      manifestMimeType: 'audio/mpeg',
+    await replaceWatchVideo(page, {
+      ...await demoAudio(),
       videoTitle: 'Audio player tap test',
       channelName: 'Offline test channel',
       videoLengthSeconds: 60,
-      thumbnail: `data:image/svg+xml;base64,${thumbnail}`,
     })
     const player = page.locator('.ftVideoPlayer')
     const video = player.locator('video')
@@ -92,10 +63,6 @@ test('audio surface taps toggle controls without interrupting playback', {
           if (shown) await expect(controls).toHaveAttribute('shown', 'true')
           else await expect(controls).not.toHaveAttribute('shown')
           assert.equal(await video.evaluate(element => element.paused), paused, 'Surface taps must preserve playback state')
-          if (process.env.ANDROID_ARTIFACT_DIR) {
-            await page.waitForTimeout(400)
-            await page.screenshot({ path: `${process.env.ANDROID_ARTIFACT_DIR}/audio-tap-${fullscreen ? 'fullscreen' : 'inline'}-${paused ? 'paused' : 'playing'}-${shown ? 'shown' : 'hidden'}.png` })
-          }
         }
       }
       // The central button must still own its tap when controls are visible.
@@ -118,16 +85,7 @@ test('audio surface taps toggle controls without interrupting playback', {
       }
     })
   } finally {
-    await page.evaluate(async ({ settings, originalRoute }) => {
-      if (document.fullscreenElement) await document.exitFullscreen()
-      document.querySelectorAll('.ftVideoPlayer video').forEach(video => video.pause())
-      window.__androidTestNetwork?.restore()
-      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      for (const [key, value] of Object.entries(settings ?? {})) store.commit('set' + key, value)
-      document.querySelector('#audio-tap-test-style')?.remove()
-      location.hash = originalRoute
-    }, { settings, originalRoute })
-    await watch?.dispose()
+    await leaveWatchFixture(page, originalRoute)
     await session.detach()
     await browser.close()
   }

@@ -121,8 +121,7 @@ test.describe('playlist rows at 125% UI scale', () => {
         await expect.poll(visibleOverlays).toEqual({ count: 4, apart: true })
       }
       if (mobile) {
-        await expect(actions).toHaveClass(/mobileThumbnailActions/)
-        await expect(actions).toBeHidden()
+        await expect(actions).toHaveCount(0)
         continue
       }
       await page.locator('.sortSelect').hover()
@@ -172,7 +171,7 @@ test.describe('playlist rows at 125% UI scale', () => {
       for (const badge of await badges.all()) await expect(badge).toBeVisible()
     }
     await setWindowSize(app, page, { width: 1440, height: 950 })
-    await expect(actions).not.toHaveClass(/mobileThumbnailActions/)
+    await expect(actions).toHaveCount(1)
     // Without hover, the external player button stays visible beside the labels.
     await page.locator('.profileTrigger').focus()
     const cdp = await page.context().newCDPSession(page)

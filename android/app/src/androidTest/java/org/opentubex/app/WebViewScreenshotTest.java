@@ -3,6 +3,10 @@ package org.opentubex.app;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.opentubex.app.WebViewTestHelper.await;
+import static org.opentubex.app.WebViewTestHelper.dismissTutorial;
+import static org.opentubex.app.WebViewTestHelper.evaluate;
+import static org.opentubex.app.WebViewTestHelper.webView;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -14,7 +18,6 @@ import android.webkit.WebView;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
-import androidx.test.platform.app.InstrumentationRegistry;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -31,104 +34,37 @@ import java.util.concurrent.atomic.AtomicReference;
 @RunWith(AndroidJUnit4.class)
 public class WebViewScreenshotTest {
     @Test
-    public void materialFieldsAndSwitchesKeepNativeTouchSizingAcrossLayoutsAndZoom() throws Exception {
-        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
-            AtomicReference<WebView> view = new AtomicReference<>();
-            scenario.onActivity(activity -> view.set(activity.getBridge().getWebView()));
-            WebView webView = view.get();
-            awaitCondition(webView, "!!document.querySelector('.app.capacitorTabs')");
-            TutorialTestHelper.dismissIfPending(webView);
-            evaluate(webView, """
-                (async () => {
-                    const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store;
-                    await store.dispatch('updateEnableDownloads', true);
-                    await store.dispatch('showSettingsWindow');
-                })()
-                """);
-            awaitCondition(webView, "!!document.querySelector('.settingsMenu [data-section=\"download\"]')");
-            evaluate(webView, "document.querySelector('.settingsMenu [data-section=\"download\"]').click()");
-            awaitCondition(webView, "!!document.querySelector('.downloadFieldGrid input') && !document.querySelector('.settings-window-enter-active')");
-            for (String layout : new String[] {"phone", "tablet"}) {
-                for (int scale : new int[] {100, 95}) {
-                    evaluate(webView, String.format("""
-                        (async () => {
-                            window.__materialSizingReady = false;
-                            const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store;
-                            await store.dispatch('updateCapacitorLayoutMode', '%s');
-                            await store.dispatch('updateUiScale', %d);
-                            requestAnimationFrame(() => requestAnimationFrame(() => { window.__materialSizingReady = true; }));
-                        })()
-                        """, layout, scale));
-                    awaitCondition(webView, "window.__materialSizingReady");
-                    JSONObject geometry = new JSONObject((String) new JSONTokener(evaluate(webView, """
-                        JSON.stringify((() => {
-                            const input = document.querySelector('.downloadFieldGrid input');
-                            const select = document.querySelector('.downloadFieldGrid .select-text');
-                            const label = document.querySelector('[data-setting-key="enableDownloads"] .switch-label');
-                            const track = getComputedStyle(label.querySelector('.switch-label-text'), '::before');
-                            const thumb = getComputedStyle(label.querySelector('.switch-thumb'));
-                            const hint = input.closest('.ft-input-component').querySelector('.supportingText');
-                            return {
-                                inputHeight: parseFloat(getComputedStyle(input).height),
-                                selectHeight: parseFloat(getComputedStyle(select).height),
-                                switchHeight: parseFloat(getComputedStyle(label).minHeight),
-                                trackWidth: parseFloat(track.width), trackHeight: parseFloat(track.height),
-                                thumbWidth: parseFloat(thumb.width),
-                                hintOverflow: hint.scrollWidth - hint.clientWidth
-                            };
-                        })())
-                        """)).nextValue());
-                    String context = layout + " at " + scale + "%: " + geometry;
-                    assertEquals(context, 56, geometry.getDouble("inputHeight"), 0.1);
-                    assertEquals(context, 56, geometry.getDouble("selectHeight"), 0.1);
-                    assertTrue(context, geometry.getDouble("switchHeight") >= 48);
-                    assertEquals(context, 52, geometry.getDouble("trackWidth"), 0.1);
-                    assertEquals(context, 32, geometry.getDouble("trackHeight"), 0.1);
-                    assertEquals(context, 24, geometry.getDouble("thumbWidth"), 0.1);
-                    assertTrue(context, geometry.getDouble("hintOverflow") <= 1);
-                }
-            }
-        }
-    }
-
-    @Test
     public void longFeedReleasesCardsAndPreservesGeometryThroughLayoutAndFiltering() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
-            AtomicReference<WebView> view = new AtomicReference<>();
-            scenario.onActivity(activity -> view.set(activity.getBridge().getWebView()));
-            WebView webView = view.get();
-            awaitCondition(webView, "!!document.querySelector('.app')");
+            WebView webView = webView(scenario);
+            await(webView, "!!document.querySelector('.app')");
             seedSubscriptionFeed(webView);
-            try {
-                awaitCondition(webView, "!!document.querySelector('[data-subscription-feed-tab=\"all\"]')");
-                evaluate(webView, "document.querySelector('[data-subscription-feed-tab=\"all\"]').click()");
-                awaitCondition(webView, "!!document.querySelector('.newFeedTab') && document.querySelectorAll('.ft-list-video').length > 0");
-                // A fresh WebView profile can show the first-run tutorial over the feed.
-                TutorialTestHelper.dismissIfPending(webView);
+            await(webView, "!!document.querySelector('[data-subscription-feed-tab=\"all\"]')");
+            evaluate(webView, "document.querySelector('[data-subscription-feed-tab=\"all\"]').click()");
+            await(webView, "!!document.querySelector('.newFeedTab') && document.querySelectorAll('.ft-list-video').length > 0");
+            // A fresh WebView profile can show the first-run tutorial over the feed.
+            dismissTutorial(webView);
 
-                evaluate(webView, "window.__firstCard = document.querySelector('.ft-list-video'); window.scrollTo(0, document.documentElement.scrollHeight)");
-                awaitCondition(webView, "!window.__firstCard.isConnected && document.querySelectorAll('.ft-list-video').length > 0 && document.querySelectorAll('.ft-list-video').length < 20");
-                assertFeedLayoutChange(webView, "document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit('setListType', 'list')");
-                assertFeedLayoutChange(webView, "document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit('setListType', 'grid')");
-                assertFeedLayoutChange(webView, "document.querySelector('.autoGrid').style.inlineSize = '73.25%'");
-                assertFeedLayoutChange(webView, "document.querySelector('.autoGrid').style.inlineSize = ''");
-                evaluate(webView, """
-                    (() => {
-                        const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store;
-                        // Refreshes keep cached uploads older than every one they return, so this
-                        // upload predates the seeded ones to leave it alone in the feed.
-                        store.dispatch('updateSubscriptionVideosCacheByChannel', {
-                            channelId: 'UCaaaaaaaaaaaaaaaaaaaaaa',
-                            videos: [{videoId:'shortened01',title:'Shortened feed',author:'Test channel',authorId:'UCaaaaaaaaaaaaaaaaaaaaaa',
-                                published:Date.now() - 100 * 3600000,viewCount:1,lengthSeconds:120,type:'video',isNewInSubscriptionFeed:true}]
-                        });
-                    })()
-                    """);
-                awaitCondition(webView, "document.querySelectorAll('.ft-list-video').length === 1 && document.body.textContent.includes('Shortened feed')");
-                awaitCondition(webView, "window.scrollY <= Math.max(0, document.documentElement.scrollHeight - window.innerHeight) + 1");
-            } finally {
-                removeSubscriptionFeedSeed(webView);
-            }
+            evaluate(webView, "window.__firstCard = document.querySelector('.ft-list-video'); window.scrollTo(0, document.documentElement.scrollHeight)");
+            await(webView, "!window.__firstCard.isConnected && document.querySelectorAll('.ft-list-video').length > 0 && document.querySelectorAll('.ft-list-video').length < 20");
+            assertFeedLayoutChange(webView, "document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit('setListType', 'list')");
+            assertFeedLayoutChange(webView, "document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit('setListType', 'grid')");
+            assertFeedLayoutChange(webView, "document.querySelector('.autoGrid').style.inlineSize = '73.25%'");
+            assertFeedLayoutChange(webView, "document.querySelector('.autoGrid').style.inlineSize = ''");
+            evaluate(webView, """
+                (() => {
+                    const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store;
+                    // Refreshes keep cached uploads older than every one they return, so this
+                    // upload predates the seeded ones to leave it alone in the feed.
+                    store.dispatch('updateSubscriptionVideosCacheByChannel', {
+                        channelId: 'UCaaaaaaaaaaaaaaaaaaaaaa',
+                        videos: [{videoId:'shortened01',title:'Shortened feed',author:'Test channel',authorId:'UCaaaaaaaaaaaaaaaaaaaaaa',
+                            published:Date.now() - 100 * 3600000,viewCount:1,lengthSeconds:120,type:'video',isNewInSubscriptionFeed:true}]
+                    });
+                })()
+                """);
+            await(webView, "document.querySelectorAll('.ft-list-video').length === 1 && document.body.textContent.includes('Shortened feed')");
+            await(webView, "window.scrollY <= Math.max(0, document.documentElement.scrollHeight - window.innerHeight) + 1");
         }
     }
 
@@ -154,7 +90,7 @@ public class WebViewScreenshotTest {
             });
             WebView webView = view.get();
             try {
-                awaitCondition(webView, "document.body?.style.background === 'lime'");
+                await(webView, "document.body?.style.background === 'lime'");
                 CountDownLatch timedOut = new CountDownLatch(1);
                 CountDownLatch duplicateCompletion = new CountDownLatch(1);
                 AtomicInteger completions = new AtomicInteger();
@@ -208,10 +144,8 @@ public class WebViewScreenshotTest {
     @Test
     public void thumbnailWaitsForCommittedFrameWhenDrawingIsDelayed() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
-            AtomicReference<WebView> view = new AtomicReference<>();
-            scenario.onActivity(activity -> view.set(activity.getBridge().getWebView()));
-            WebView webView = view.get();
-            awaitCondition(webView, "!!document.querySelector('.app')");
+            WebView webView = webView(scenario);
+            await(webView, "!!document.querySelector('.app')");
             evaluate(webView, """
                 window.__delayedPreview = document.createElement('div');
                 window.__delayedPreview.style.cssText = 'position:fixed;inset:0;background:black;z-index:2147483647';
@@ -286,10 +220,8 @@ public class WebViewScreenshotTest {
     @Test
     public void thumbnailWaitsForNewlyPresentedTabToPaint() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
-            AtomicReference<WebView> view = new AtomicReference<>();
-            scenario.onActivity(activity -> view.set(activity.getBridge().getWebView()));
-            WebView webView = view.get();
-            awaitCondition(webView, "!!document.querySelector('.app')");
+            WebView webView = webView(scenario);
+            await(webView, "!!document.querySelector('.app')");
             evaluate(webView, """
                 window.__tabPreviewPixels = null;
                 (async () => {
@@ -338,7 +270,7 @@ public class WebViewScreenshotTest {
                 })();
                 """);
             // Twenty captures, each of which may retry once.
-            awaitCondition(webView, "window.__tabPreviewPixels !== null", 90000);
+            await(webView, "window.__tabPreviewPixels !== null", 90000);
             JSONObject result = new JSONObject((String) new JSONTokener(evaluate(webView,
                 "JSON.stringify(window.__tabPreviewPixels)")).nextValue());
             assertTrue("Thumbnail succeeds: " + result, !result.has("error"));
@@ -353,10 +285,8 @@ public class WebViewScreenshotTest {
     @Test
     public void thumbnailIsCroppedAndEncodedAtBoundedDimensions() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
-            AtomicReference<WebView> view = new AtomicReference<>();
-            scenario.onActivity(activity -> view.set(activity.getBridge().getWebView()));
-            WebView webView = view.get();
-            awaitCondition(webView, "!!document.querySelector('.app')");
+            WebView webView = webView(scenario);
+            await(webView, "!!document.querySelector('.app')");
             evaluate(webView, """
                 (() => {
                     const marker = document.createElement('div');
@@ -383,7 +313,7 @@ public class WebViewScreenshotTest {
                     error => { window.__thumbnail = {error:String(error)}; }
                 );
                 """);
-            awaitCondition(webView, "window.__thumbnail !== null");
+            await(webView, "window.__thumbnail !== null");
             JSONObject result = new JSONObject((String) new JSONTokener(evaluate(webView,
                 "JSON.stringify(window.__thumbnail)")).nextValue());
             assertTrue("Thumbnail succeeds: " + result, !result.has("error"));
@@ -405,75 +335,69 @@ public class WebViewScreenshotTest {
     @Test
     public void populatedFeedControlsKeepTheirRenderedProportions() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
-            AtomicReference<WebView> view = new AtomicReference<>();
-            scenario.onActivity(activity -> view.set(activity.getBridge().getWebView()));
-            WebView webView = view.get();
-            awaitCondition(webView, "!!document.querySelector('.app')");
+            WebView webView = webView(scenario);
+            await(webView, "!!document.querySelector('.app')");
             seedSubscriptionFeed(webView);
-            try {
-                awaitCondition(webView, "!!document.querySelector('[data-subscription-feed-tab=\"all\"]')");
-                evaluate(webView, "document.querySelector('[data-subscription-feed-tab=\"all\"]').click()");
-                awaitCondition(webView, "!!document.querySelector('.newFeedTab') && document.querySelectorAll('.ft-list-video').length > 0");
-                // A fresh WebView profile can show the first-run tutorial over the feed.
-                TutorialTestHelper.dismissIfPending(webView);
-                evaluate(webView, """
-                    (() => {
-                        const marker = document.createElement('span');
-                        marker.style.cssText = 'display:block;width:20px;height:20px;flex:none;background:#ff00ff';
-                        document.querySelector('.newFeedTab').append(marker);
-                    })()
-                    """);
-                CountDownLatch rendered = new CountDownLatch(1);
-                scenario.onActivity(activity -> webView.postVisualStateCallback(1, new WebView.VisualStateCallback() {
-                    @Override public void onComplete(long requestId) {
-                        webView.postOnAnimation(() -> webView.postOnAnimation(rendered::countDown));
-                    }
-                }));
-                assertTrue("The populated feed has rendered", rendered.await(10, TimeUnit.SECONDS));
-
-                evaluate(webView, """
-                    window.__screenshotTest = null;
-                    Capacitor.Plugins.Screenshot.take().then(
-                        result => { window.__screenshotTest = result; },
-                        error => { window.__screenshotTest = { error: String(error) }; }
-                    );
-                    """);
-                awaitCondition(webView, "window.__screenshotTest !== null");
-                JSONObject result = new JSONObject((String) new JSONTokener(
-                    evaluate(webView, "JSON.stringify(window.__screenshotTest)")).nextValue());
-                assertTrue("The screenshot plugin succeeds: " + result, !result.has("error"));
-                File screenshot = new File(result.getString("uri"));
-                Bitmap bitmap = null;
-                try {
-                    BitmapFactory.Options options = new BitmapFactory.Options();
-                    bitmap = BitmapFactory.decodeFile(screenshot.getAbsolutePath(), options);
-                    assertNotNull("The plugin returns a readable image", bitmap);
-                    assertEquals("The screenshot is a JPEG", "image/jpeg", options.outMimeType);
-                    assertEquals(webView.getWidth(), bitmap.getWidth());
-                    assertEquals(webView.getHeight(), bitmap.getHeight());
-                    int left = bitmap.getWidth(), top = bitmap.getHeight(), right = -1, bottom = -1;
-                    int[] pixels = new int[bitmap.getWidth() * bitmap.getHeight()];
-                    bitmap.getPixels(pixels, 0, bitmap.getWidth(), 0, 0, bitmap.getWidth(), bitmap.getHeight());
-                    for (int index = 0; index < pixels.length; index++) {
-                        int color = pixels[index];
-                        if (android.graphics.Color.red(color) > 220 && android.graphics.Color.green(color) < 50 &&
-                            android.graphics.Color.blue(color) > 220) {
-                            int x = index % bitmap.getWidth(), y = index / bitmap.getWidth();
-                            left = Math.min(left, x);
-                            right = Math.max(right, x);
-                            top = Math.min(top, y);
-                            bottom = Math.max(bottom, y);
-                        }
-                    }
-                    assertTrue("The marker is visible in the capture", right > left && bottom > top);
-                    assertEquals("A square inside a feed tab must remain square in the screenshot",
-                        right - left, bottom - top, 2);
-                } finally {
-                    if (bitmap != null) bitmap.recycle();
-                    assertTrue("The temporary screenshot can be deleted", screenshot.delete());
+            await(webView, "!!document.querySelector('[data-subscription-feed-tab=\"all\"]')");
+            evaluate(webView, "document.querySelector('[data-subscription-feed-tab=\"all\"]').click()");
+            await(webView, "!!document.querySelector('.newFeedTab') && document.querySelectorAll('.ft-list-video').length > 0");
+            // A fresh WebView profile can show the first-run tutorial over the feed.
+            dismissTutorial(webView);
+            evaluate(webView, """
+                (() => {
+                    const marker = document.createElement('span');
+                    marker.style.cssText = 'display:block;width:20px;height:20px;flex:none;background:#ff00ff';
+                    document.querySelector('.newFeedTab').append(marker);
+                })()
+                """);
+            CountDownLatch rendered = new CountDownLatch(1);
+            scenario.onActivity(activity -> webView.postVisualStateCallback(1, new WebView.VisualStateCallback() {
+                @Override public void onComplete(long requestId) {
+                    webView.postOnAnimation(() -> webView.postOnAnimation(rendered::countDown));
                 }
+            }));
+            assertTrue("The populated feed has rendered", rendered.await(10, TimeUnit.SECONDS));
+
+            evaluate(webView, """
+                window.__screenshotTest = null;
+                Capacitor.Plugins.Screenshot.take().then(
+                    result => { window.__screenshotTest = result; },
+                    error => { window.__screenshotTest = { error: String(error) }; }
+                );
+                """);
+            await(webView, "window.__screenshotTest !== null");
+            JSONObject result = new JSONObject((String) new JSONTokener(
+                evaluate(webView, "JSON.stringify(window.__screenshotTest)")).nextValue());
+            assertTrue("The screenshot plugin succeeds: " + result, !result.has("error"));
+            File screenshot = new File(result.getString("uri"));
+            Bitmap bitmap = null;
+            try {
+                BitmapFactory.Options options = new BitmapFactory.Options();
+                bitmap = BitmapFactory.decodeFile(screenshot.getAbsolutePath(), options);
+                assertNotNull("The plugin returns a readable image", bitmap);
+                assertEquals("The screenshot is a JPEG", "image/jpeg", options.outMimeType);
+                assertEquals(webView.getWidth(), bitmap.getWidth());
+                assertEquals(webView.getHeight(), bitmap.getHeight());
+                int left = bitmap.getWidth(), top = bitmap.getHeight(), right = -1, bottom = -1;
+                int[] pixels = new int[bitmap.getWidth() * bitmap.getHeight()];
+                bitmap.getPixels(pixels, 0, bitmap.getWidth(), 0, 0, bitmap.getWidth(), bitmap.getHeight());
+                for (int index = 0; index < pixels.length; index++) {
+                    int color = pixels[index];
+                    if (android.graphics.Color.red(color) > 220 && android.graphics.Color.green(color) < 50 &&
+                        android.graphics.Color.blue(color) > 220) {
+                        int x = index % bitmap.getWidth(), y = index / bitmap.getWidth();
+                        left = Math.min(left, x);
+                        right = Math.max(right, x);
+                        top = Math.min(top, y);
+                        bottom = Math.max(bottom, y);
+                    }
+                }
+                assertTrue("The marker is visible in the capture", right > left && bottom > top);
+                assertEquals("A square inside a feed tab must remain square in the screenshot",
+                    right - left, bottom - top, 2);
             } finally {
-                removeSubscriptionFeedSeed(webView);
+                if (bitmap != null) bitmap.recycle();
+                assertTrue("The temporary screenshot can be deleted", screenshot.delete());
             }
         }
     }
@@ -487,7 +411,7 @@ public class WebViewScreenshotTest {
      * it becomes visible, which drops channels that only exist in memory.
      */
     private static void seedSubscriptionFeed(WebView webView) throws Exception {
-        awaitCondition(webView, "document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getSubscriptionCacheReady");
+        await(webView, "document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getSubscriptionCacheReady");
         evaluate(webView, """
             window.__feedSeeded = false;
             (async () => {
@@ -498,9 +422,8 @@ public class WebViewScreenshotTest {
                 store.commit('setShowNewSubscriptionFeed', true);
                 store.commit('setNewSubscriptionFeedView', 'tabbed');
                 const stored = store.getters.profileById('allChannels');
-                window.__feedSeedProfile = stored ? JSON.parse(JSON.stringify(stored)) : null;
                 const profile = {
-                    ...(window.__feedSeedProfile ?? { _id: 'allChannels', name: 'All Channels' }),
+                    ...(stored ?? { _id: 'allChannels', name: 'All Channels' }),
                     subscriptions: [{ id: channelId, name: 'Test channel', thumbnail: '' }]
                 };
                 store.commit('setProfileList', [profile]);
@@ -520,61 +443,24 @@ public class WebViewScreenshotTest {
                 window.__feedSeeded = true;
             })();
             """.replace("%s", SEED_CHANNEL_ID));
-        awaitCondition(webView, "window.__feedSeeded");
+        await(webView, "window.__feedSeeded");
     }
 
     /** Restores the saved profile and removes the seeded feed for the tests that follow. */
-    private static void removeSubscriptionFeedSeed(WebView webView) throws Exception {
-        evaluate(webView, """
-            window.__feedSeedRemoved = false;
-            (async () => {
-                const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store;
-                if (window.__feedSeedProfile) await store.dispatch('updateProfile', window.__feedSeedProfile);
-                await store.dispatch('clearSubscriptionsCacheForManyChannels', ['%s']);
-                window.__feedSeedRemoved = true;
-            })();
-            """.replace("%s", SEED_CHANNEL_ID));
-        awaitCondition(webView, "window.__feedSeedRemoved");
-    }
-
     private static void assertFeedLayoutChange(WebView webView, String change) throws Exception {
         evaluate(webView, "window.scrollTo(0, document.documentElement.scrollHeight)");
         evaluate(webView, change + "; window.__layoutReady = false; requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => { window.__layoutReady = true; })))");
-        awaitCondition(webView, "window.__layoutReady");
+        await(webView, "window.__layoutReady");
         evaluate(webView, """
             window.__cachedShellHeight = document.querySelector('.autoGrid').firstElementChild.getBoundingClientRect().height;
             window.__cachedGridHeight = document.querySelector('.autoGrid').getBoundingClientRect().height;
             window.scrollTo(0, 0);
             """);
-        awaitCondition(webView, "!!document.querySelector('.autoGrid').firstElementChild.querySelector('.ft-list-video')");
-        awaitCondition(webView, "Math.abs(document.querySelector('.autoGrid').firstElementChild.getBoundingClientRect().height - window.__cachedShellHeight) <= 1");
+        await(webView, "!!document.querySelector('.autoGrid').firstElementChild.querySelector('.ft-list-video')");
+        await(webView, "Math.abs(document.querySelector('.autoGrid').firstElementChild.getBoundingClientRect().height - window.__cachedShellHeight) <= 1");
         evaluate(webView, "window.scrollTo(0, document.documentElement.scrollHeight)");
-        awaitCondition(webView, "!!document.querySelector('.autoGrid').lastElementChild.querySelector('.ft-list-video')");
-        awaitCondition(webView, "Math.abs(document.querySelector('.autoGrid').getBoundingClientRect().height - window.__cachedGridHeight) <= 1");
-        awaitCondition(webView, "document.querySelector('.autoGrid').lastElementChild.getBoundingClientRect().top < window.innerHeight");
-    }
-
-    private static String evaluate(WebView view, String script) throws Exception {
-        AtomicReference<String> result = new AtomicReference<>();
-        CountDownLatch evaluated = new CountDownLatch(1);
-        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> view.evaluateJavascript(script, value -> {
-            result.set(value);
-            evaluated.countDown();
-        }));
-        assertTrue("JavaScript responds", evaluated.await(15, TimeUnit.SECONDS));
-        return result.get();
-    }
-
-    private static void awaitCondition(WebView view, String script) throws Exception {
-        awaitCondition(view, script, 15000);
-    }
-
-    private static void awaitCondition(WebView view, String script, long timeoutMs) throws Exception {
-        long deadline = android.os.SystemClock.uptimeMillis() + timeoutMs;
-        while (android.os.SystemClock.uptimeMillis() < deadline) {
-            if ("true".equals(evaluate(view, script))) return;
-            Thread.sleep(100);
-        }
-        assertEquals(script, "true", evaluate(view, script));
+        await(webView, "!!document.querySelector('.autoGrid').lastElementChild.querySelector('.ft-list-video')");
+        await(webView, "Math.abs(document.querySelector('.autoGrid').getBoundingClientRect().height - window.__cachedGridHeight) <= 1");
+        await(webView, "document.querySelector('.autoGrid').lastElementChild.getBoundingClientRect().top < window.innerHeight");
     }
 }

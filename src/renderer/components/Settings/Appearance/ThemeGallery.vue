@@ -281,7 +281,6 @@ import { DEFAULT_MATERIAL_SEED_COLOR, MATERIAL_SEED_PRESETS, MATERIAL_SYSTEM_SEE
 import { DEFAULT_SIGNAL_ACCENT_COLOR, SIGNAL_ACCENT_PRESETS, SIGNAL_THEME_VALUES } from '../../../../signalTheme.js'
 import { colors } from '../../../helpers/colors'
 import { androidDynamicColors, getSystemAccentColor, registerMaterialTheme } from '../../../helpers/dynamicColors.js'
-import { restoreOverlayScrollTop } from '../../../helpers/overlayScrollbars'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { useColorTranslations } from '../../../composables/colors'
 import { baseThemeGroup, useThemeMode } from '../../../composables/baseThemes'
@@ -459,13 +458,9 @@ useScrollClamp(subpageScroller, contentRef, {
   // Hidden under theme discovery or the theme editor, which use the same viewport.
   enabled: () => contentRef.value?.getClientRects().length > 0
 })
-watch(open, async (isOpen) => {
-  if (!isOpen) return
+watch(open, (isOpen) => {
   // Start with the theme the app currently shows.
-  if (mode.value === 'system') editing.value = systemDark.value ? 'dark' : 'light'
-  await nextTick()
-  const scroller = subpageScroller()
-  if (scroller) restoreOverlayScrollTop(scroller, 0)
+  if (isOpen && mode.value === 'system') editing.value = systemDark.value ? 'dark' : 'light'
 })
 </script>
 

@@ -1,9 +1,8 @@
-import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { goTo, openInterfaceCustomizer } from '../../e2e/helpers/app.mjs'
 import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
-import { replaceWatchVideo } from '../helpers/android-watch.mjs'
+import { demoVideo, leaveWatchFixture, openWatchFixture, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 // Use a current debug APK on a locked emulator with its WebView forwarded.
 test('Android places the compact controls on the control bar, in the player menu or nowhere', {
@@ -15,30 +14,21 @@ test('Android places the compact controls on the control bar, in the player menu
   try {
     await page.locator('.profileTrigger').waitFor()
     await blockAppNetwork(page)
-    settings = await page.evaluate(() => {
+    settings = await page.evaluate(async () => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
       const values = {
-        CurrentLocale: 'en-US',
-        VideoPlaybackEngine: 'built-in',
-        AutoplayVideos: false,
-        FullscreenLandscapeRotation: 'never',
-        EnterFullscreenOnDisplayRotate: false,
+        ControlBarButtons: ['chapters', 'captions', 'pictureInPicture', 'menu', 'fullscreen'],
+        PlayerMenuControls: null,
+        HiddenPlayerMenuControls: [],
       }
-      const saved = Object.fromEntries(Object.keys(values).map(key => [key, structuredClone(store.getters['get' + key])]))
-      saved.ControlBarButtons = structuredClone(store.getters.getControlBarButtons)
-      saved.PlayerMenuControls = structuredClone(store.getters.getPlayerMenuControls)
-      saved.HiddenPlayerMenuControls = [...store.state.settings.hiddenPlayerMenuControls]
-      for (const [key, value] of Object.entries(values)) store.commit('set' + key, value)
-      document.querySelector('.tutorialOverlay')?.remove()
+      const saved = {
+        ControlBarButtons: store.getters.getControlBarButtons,
+        PlayerMenuControls: store.getters.getPlayerMenuControls,
+        HiddenPlayerMenuControls: store.state.settings.hiddenPlayerMenuControls,
+      }
+      for (const [key, value] of Object.entries(values)) await store.dispatch('update' + key, value)
+      store.commit('setCurrentLocale', 'en-US')
       return saved
-    })
-    await page.evaluate(() => {
-      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      return Promise.all([
-        store.dispatch('updateControlBarButtons', ['chapters', 'captions', 'pictureInPicture', 'menu', 'fullscreen']),
-        store.dispatch('updatePlayerMenuControls', null),
-        store.dispatch('updateHiddenPlayerMenuControls', []),
-      ])
     })
 
     if (await page.locator('.settingsWindow').isVisible()) await page.locator('.settingsCloseButton').click()
@@ -62,26 +52,13 @@ test('Android places the compact controls on the control bar, in the player menu
     await expect.poll(async () => (await ids('hidden')).filter(id => id === 'ambientMode' || id === 'fullscreen')).toEqual(['ambientMode', 'fullscreen'])
     await page.locator('.settingsCloseButton').click()
 
-    await page.evaluate(() => { location.hash = '#/watch/jNQXAC9IVRw' })
-    const media = (await readFile(new URL('../../e2e/fixtures/media/demo.webm', import.meta.url))).toString('base64')
-    const watch = await replaceWatchVideo(page, {
-      activeFormat: 'legacy',
+    await openWatchFixture(page, { FullscreenLandscapeRotation: 'never', EnterFullscreenOnDisplayRotate: false })
+    await replaceWatchVideo(page, {
+      ...await demoVideo(),
       videoTitle: 'Control bar test',
       videoLengthSeconds: 30,
-      legacyFormats: [{
-        itag: 0,
-        qualityLabel: 'Test',
-        mimeType: 'video/webm',
-        width: 640,
-        height: 360,
-        bitrate: 0,
-        localFile: true,
-        url: `data:video/webm;base64,${media}`
-      }],
     })
-    await watch.dispose()
     const player = page.locator('.ftVideoPlayer')
-    await expect.poll(() => player.locator('video').evaluate(element => element.readyState), { timeout: 30_000 }).toBe(4)
     await expect.poll(() => player.locator('.shaka-controls-button-panel > button').evaluateAll(elements => elements
       .map(element => ['shaka-overflow-menu-button', 'shaka-pip-button', 'caption-toggle-button', 'shaka-fullscreen-button']
         .find(className => element.classList.contains(className)))
@@ -95,20 +72,11 @@ test('Android places the compact controls on the control bar, in the player menu
     await expect(page.locator('.phonePlayerOptions[open] .sleep-timer-button')).toBeVisible()
     await expect(page.locator('.phonePlayerOptions[open] .ambient-mode-button')).toHaveCount(0)
   } finally {
-    await page.evaluate(({ settings, originalRoute }) => {
+    await leaveWatchFixture(page, originalRoute).catch(() => {})
+    await page.evaluate(async settings => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      window.__androidTestNetwork?.restore()
-      location.hash = originalRoute
-      if (settings) {
-        const { ControlBarButtons, PlayerMenuControls, HiddenPlayerMenuControls, ...values } = settings
-        for (const [key, value] of Object.entries(values)) store.commit('set' + key, value)
-        return Promise.all([
-          store.dispatch('updateControlBarButtons', ControlBarButtons),
-          store.dispatch('updatePlayerMenuControls', PlayerMenuControls),
-          store.dispatch('updateHiddenPlayerMenuControls', HiddenPlayerMenuControls),
-        ])
-      }
-    }, { settings, originalRoute }).catch(() => {})
+      for (const [key, value] of Object.entries(settings ?? {})) await store.dispatch('update' + key, value)
+    }, settings).catch(() => {})
     await browser.close()
   }
 })

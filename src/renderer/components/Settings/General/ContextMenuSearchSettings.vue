@@ -22,18 +22,11 @@
       >
         <div class="engineToggle">
           <FtRetryImage
-            v-if="hasFavicon(engine)"
             :fallback-icon="['fas', 'magnifying-glass']"
             class="engineIcon"
             :src="engine.icon"
             alt=""
             referrerpolicy="no-referrer"
-            @error="handleFaviconError(engine)"
-          />
-          <FtIcon
-            v-else
-            class="engineIcon fallbackIcon"
-            :icon="['fas', 'magnifying-glass']"
           />
           <FtToggleSwitch
             :label="engine.name"
@@ -175,7 +168,6 @@ import {
 const { t } = useI18n()
 const customName = ref('')
 const customUrl = ref('')
-const failedFavicons = ref(new Set())
 const resolvedFavicons = ref(new Map())
 // The custom engine field being edited, as { id, field }.
 const editing = ref(null)
@@ -196,14 +188,6 @@ const searchEngines = computed(() => {
 function saveSearchEngines(engines) {
   const settings = engines.map(({ id, name, url, enabled }) => ({ id, name, url, enabled }))
   store.dispatch('updateContextMenuSearchEngines', JSON.stringify(settings))
-}
-
-function hasFavicon(engine) {
-  return engine.icon.length > 0 && !failedFavicons.value.has(`${engine.id}:${engine.icon}`)
-}
-
-function handleFaviconError(engine) {
-  failedFavicons.value = new Set([...failedFavicons.value, `${engine.id}:${engine.icon}`])
 }
 
 watch(configuredSearchEngines, (engines) => {

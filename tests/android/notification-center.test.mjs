@@ -15,10 +15,6 @@ const launch = () => adb('shell', 'am', 'start', '-n', `${APP_ID}/org.opentubex.
 const grantNotifications = () => {
   if (Number(adb('shell', 'getprop', 'ro.build.version.sdk')) >= 33) adb('shell', 'pm', 'grant', APP_ID, 'android.permission.POST_NOTIFICATIONS')
 }
-// Tolerates a missing forward, so cleanup does not hide the failure that skipped it.
-const removeForward = () => {
-  try { adb('forward', '--remove', `tcp:${new URL(process.env.ANDROID_CDP_URL).port}`) } catch {}
-}
 const systemNotifications = () => adb('shell', 'dumpsys', 'notification', '--noredact')
 
 /**
@@ -90,17 +86,9 @@ async function clearShade(text) {
 }
 
 async function connect() {
-  let pid
-  await expect.poll(() => {
-    pid = adb('shell', 'pidof', APP_ID, '||', 'true').trim()
-    return Boolean(pid && adb('shell', 'cat', '/proc/net/unix').includes(`webview_devtools_remote_${pid}`))
-  }, { timeout: 15000 }).toBe(true)
-  adb('forward', `tcp:${new URL(process.env.ANDROID_CDP_URL).port}`, `localabstract:webview_devtools_remote_${pid}`)
   const { browser, page } = await connectAndroidApp()
   // Cold starts take over 30 seconds on Android 8 emulators.
   await page.locator('.profileTrigger').waitFor({ timeout: 90_000 })
-  const skip = page.getByRole('button', { name: 'Skip', exact: true })
-  if (await skip.isVisible()) await skip.click()
   return { browser, page }
 }
 
@@ -216,7 +204,6 @@ test('notifications appear in the app while it is visible and in the system othe
       localStorage.removeItem('opentubex-notification-history')
     }).catch(() => {})
     await browser?.close()
-    removeForward()
   }
 })
 
@@ -354,6 +341,5 @@ test('reminders that fire while the app is visible appear in the app, and turnin
       localStorage.removeItem('opentubex-notification-history')
     }).catch(() => {})
     await browser?.close()
-    removeForward()
   }
 })

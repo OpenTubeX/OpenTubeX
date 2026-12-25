@@ -6,7 +6,7 @@ import { getRevokedSyncSessionLogins } from '../../src/renderer/helpers/sync-ses
 
 const utils = await readFile(new URL('../../src/renderer/helpers/utils.js', import.meta.url), 'utf8')
 const start = utils.indexOf('export function openInternalPath(')
-const helperStart = utils.indexOf('function isPresentedTabIncognito(')
+const helperStart = utils.indexOf('function isOpenerIncognito(')
 const navigationSource = `function rememberOpenedTabAvatar() {}\n${utils.slice(helperStart, utils.indexOf('\n}\n', helperStart) + 3)}${utils.slice(start, utils.indexOf('\n}\n', start) + 2).replace('export ', '')}`
 
 test('Android background tab confirmation waits for successful creation', async () => {
@@ -19,18 +19,23 @@ test('Android background tab confirmation waits for successful creation', async 
       tabsEnabled: true,
       // An incognito tab leaves the news of what it shows unread.
       store: { getters: { getTabIncognito: () => true } },
-      createTab: (route, title, active) => {
+      createTab: (route, title, active, { incognito }) => {
         assert.deepEqual(structuredClone(route), { path: '/history', query: undefined })
         assert.equal(title, 'History')
         assert.equal(active, false)
+        assert.equal(incognito, true, 'a link from an incognito tab stays incognito after a switch to another tab')
         return creation
       }
+    }),
+    getTabNavigationService: () => ({
+      store: { getters: { getTabIncognito: tabId => tabId === 'incognito' } },
+      getPresentedTabId: () => 'regular'
     }),
     i18n: { global: { t: key => key } },
     showToast: message => toasts.push(message)
   })
   vm.runInContext(navigationSource, context)
-  const opening = context.openInternalPath({ path: '/history', title: 'History', thumbnail: 'video-thumbnail.jpg', doCreateNewTab: true, makeActive: false })
+  const opening = context.openInternalPath({ path: '/history', title: 'History', thumbnail: 'video-thumbnail.jpg', doCreateNewTab: true, makeActive: false, tabId: 'incognito' })
   assert.deepEqual(toasts, [])
   finishCreation('new-tab')
   assert.equal(await opening, 'new-tab')
@@ -44,6 +49,10 @@ test('Android does not confirm a background tab when creation rejects', async ()
     getCapacitorTabService: () => ({
       tabsEnabled: true,
       createTab: () => Promise.reject(error)
+    }),
+    getTabNavigationService: () => ({
+      store: { getters: { getTabIncognito: () => false } },
+      getPresentedTabId: () => 'regular'
     }),
     showToast: () => assert.fail('Confirmed an unsuccessful tab creation')
   })
@@ -97,10 +106,13 @@ test('desktop Ctrl- and middle-clicks stay in the current page with tabs disable
   context.openInternalPath({ path: '/history', title: 'History', doCreateNewTab: true, makeActive: false })
   // A regular tab would keep an incognito page in its history
   context.openInternalPath({ path: '/search/private', doCreateNewTab: true, incognito: true })
+  // unless it opens in the incognito tab it was requested in
+  context.openInternalPath({ path: '/search/requested', incognito: true, tabId: 'incognito' })
   presentedTabId = 'incognito'
   context.openInternalPath({ path: '/search/private', doCreateNewTab: true, incognito: true })
   assert.deepEqual(structuredClone(calls), [
     { path: '/history', query: undefined, state: { tabTitle: 'History' } },
+    { path: '/search/requested', query: undefined, state: undefined },
     { path: '/search/private', query: undefined, state: undefined }
   ])
 })

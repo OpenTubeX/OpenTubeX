@@ -733,11 +733,8 @@ async function downloadBinary(binary) {
       binaryDownloadProgress.value = null
       binaryDownloadPercentages.clear()
     }
-    try {
-      await refreshManagedBinariesInfo()
-    } finally {
-      inProgress.value = false
-    }
+    // The progress listener checks the tools again.
+    inProgress.value = false
   }
 }
 
@@ -757,7 +754,8 @@ async function createYouTubeSession() {
           use === 'downloads' || ytDlpCookieUses.value.includes(use)))
       }
     }
-  } catch {
+  } catch (error) {
+    console.error('Failed to create a YouTube session', error)
     showToast({ message: t('Settings.External Software Settings.YouTube session failed'), icon: ['fas', 'circle-exclamation'] })
   } finally {
     creatingSession.value = false

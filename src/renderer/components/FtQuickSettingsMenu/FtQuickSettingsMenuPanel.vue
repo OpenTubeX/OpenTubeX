@@ -675,9 +675,7 @@ const showSettingsShortcut = computed(() => (
 
 const quickSettings = computed(() => store.getters.getQuickSettings)
 const quickSettingCatalog = computed(() => createQuickSettingCatalog(t, USING_ELECTRON, process.env.IS_CAPACITOR, process.env.IS_IOS, usesMobilePlayer))
-const quickSettingSectionDefinitions = computed(() => new Map(
-  createQuickSettingSections(t, USING_ELECTRON, process.env.IS_CAPACITOR, process.env.IS_IOS).map(section => [section.id, section])
-))
+const quickSettingSectionDefinitions = computed(() => createQuickSettingSections(t))
 const orderedQuickSettingSections = computed(() => {
   const catalogById = new Map(quickSettingCatalog.value.map(setting => [setting.id, setting]))
   const visibleSettings = quickSettings.value

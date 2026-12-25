@@ -26,12 +26,11 @@
           class="thumbnailContainer"
         >
           <FtRetryImage
-            v-if="thumbnailUrl && !thumbnailLoadFailed"
+            v-if="thumbnailUrl"
             :fallback-icon="['fas', 'circle-user']"
             class="thumbnail"
             :src="thumbnailUrl"
             alt=""
-            @error="handleThumbnailError"
           />
           <FtIcon
             v-else
@@ -491,20 +490,11 @@ onDeactivated(() => {
   actionsResizeObserver?.disconnect()
 })
 
-const thumbnailLoadFailed = ref(false)
 const bannerLoadFailed = ref(false)
 
 watch([() => props.id, () => props.bannerUrl], () => {
   bannerLoadFailed.value = false
 })
-
-watch(() => props.thumbnailUrl, () => {
-  thumbnailLoadFailed.value = false
-})
-
-function handleThumbnailError() {
-  thumbnailLoadFailed.value = true
-}
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const hideChannelSubscriptions = computed(() => {

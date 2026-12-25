@@ -490,24 +490,6 @@ export function parseTakeoutPlaylistCsv(content, filename, metadata) {
   return { playlistName: getTakeoutPlaylistName(filename), ...metadata, videos }
 }
 
-export function isSupportedTakeoutEntry(entry) {
-  const path = entry.path.toLowerCase()
-  if (entry.type === 'playlists') {
-    return parseTakeoutPlaylistCsv(entry.content, path.split('/').at(-1)) !== null
-  }
-  if (entry.type === 'subscriptions' && path.endsWith('.csv')) {
-    return parseCsvRecords(entry.content)?.[0]?.length >= 3
-  }
-  if (entry.type === 'subscriptions' && path.endsWith('.opml')) {
-    return entry.content.includes('<opml')
-  }
-  try {
-    return Array.isArray(JSON.parse(entry.content))
-  } catch {
-    return false
-  }
-}
-
 /**
  * Number the names of playlists that share one within an import, skipping
  * names that other playlists in it already use.
@@ -567,9 +549,9 @@ export async function forEachTakeoutImportEntry(file, selected, entries, onEntry
   await forEachSelectedTakeoutZipEntry(file, selected, async entry => {
     if (entry.type === 'playlists') { importedPaths.add(entry.path) }
     try {
-      if (!isSupportedTakeoutEntry(entry)) { throw new Error(`Invalid Takeout entry: ${entry.path}`) }
       if (entry.type === 'playlists') {
         const playlist = parseTakeoutPlaylistCsv(entry.content, entry.path.split('/').at(-1), metadata.get(entry.path))
+        if (playlist === null) { throw new Error(`Invalid Takeout entry: ${entry.path}`) }
         await importPlaylist(playlist)
       } else {
         await onEntry(entry)

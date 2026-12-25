@@ -190,13 +190,13 @@
           @dragstart="onDragStart"
         />
         <span
+          v-if="!useMobileThumbnailActions"
           class="playlistIcons"
-          :class="{ mobileThumbnailActions: useMobileThumbnailActions }"
           draggable="true"
           @dragstart="onDragStart"
         >
           <FtActionIconButton
-            v-if="!useMobileThumbnailActions && extraThumbnailActionButton"
+            v-if="extraThumbnailActionButton"
             :title="extraThumbnailActionButton.title"
             :icon="extraThumbnailActionButton.icon"
             class="extraThumbnailActionIcon"
@@ -543,6 +543,7 @@
             :title="cardLabels.moreOptions"
             theme="base-no-default"
             :size="16"
+            :aria-expanded="false"
             @click="openVideoOptionsMenu"
           />
         </div>
@@ -1033,6 +1034,8 @@ function clearThumbnailPreviewTimer() {
 }
 
 function startThumbnailPreview(event) {
+  // Touching a thumbnail, such as to scroll, must not download its preview
+  if (event.pointerType === 'touch') return
   if (!isLive.value && !isUpcoming.value && hoverPlayback.start(event, props.data, {
     fallback: startAnimatedThumbnail,
     isShort: props.appearance === 'youtubeShort' || props.data.isShort
@@ -1931,7 +1934,7 @@ function openVideoOptionsMenu() {
   const button = videoMenuButton.value.$el.querySelector('button')
   button.focus({ preventScroll: true })
   window.dispatchEvent(new CustomEvent('opentubex:context-menu', {
-    detail: { trigger: button, items: videoContextMenuItems }
+    detail: { trigger: button, items: videoContextMenuItems, touchFriendly: true }
   }))
 }
 

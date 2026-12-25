@@ -446,16 +446,12 @@ async function cancelReminder(videoId) {
 
 const capacitorLiveReminder = {
   async get(videoId) {
-    const records = readCapacitorReminders()
-    writeCapacitorReminders(records)
-    return records.find(record => record.videoId === videoId) ?? null
+    return readCapacitorReminders().find(record => record.videoId === videoId) ?? null
   },
 
   async list() {
-    const records = readCapacitorReminders()
+    return readCapacitorReminders()
       .sort((left, right) => left.startTimestamp - right.startTimestamp)
-    writeCapacitorReminders(records)
-    return records
   },
 
   /**

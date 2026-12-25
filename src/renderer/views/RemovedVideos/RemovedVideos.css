@@ -60,6 +60,11 @@
   border-radius: calc(12px * var(--ui-roundness));
 }
 
+/* An estimate for rows that never mounted. Released rows keep their measured height. */
+.removedVideo.windowedListShell {
+  block-size: 106px;
+}
+
 .removedVideo.highlighted {
   background-color: var(--secondary-card-bg-color);
 }
@@ -191,6 +196,10 @@
     grid-template-columns: 112px minmax(0, 1fr);
     align-items: start;
     gap: 8px 12px;
+  }
+
+  .removedVideo.windowedListShell {
+    block-size: 183px;
   }
 
   .removedVideoActions {

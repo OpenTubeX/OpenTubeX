@@ -2667,6 +2667,7 @@ async function handleLinkClick(event, link) {
           doCreateNewTab,
           makeActive: !background,
           lazyLoad,
+          tabId: sourceTabId,
           incognito,
           morphFrom: link
         })
@@ -2700,7 +2701,12 @@ async function handleYoutubeLink(href, {
   // The viewer can switch tabs while the link resolves, so the link stays with the tab it came from
   const sourceTabId = tabId ?? (navigation ? navigation.getPresentedTabId() : null)
   const incognito = store.getters.getTabIncognito(sourceTabId)
-  const result = await store.dispatch('getYoutubeUrlInfo', tabId ? { url: href, tabId } : href)
+  let result = await store.dispatch('getYoutubeUrlInfo', tabId ? { url: href, tabId } : href)
+  if (result.urlType === 'clip') {
+    const { getClipVideoInfo } = await import('./helpers/videoMetadata')
+    result = await getClipVideoInfo(result.clipId, sourceTabId, doCreateNewTab || doCreateNewWindow)
+    if (result === null) return
+  }
   const makeActive = !background
   const openPath = (options) => {
     if (navigation && sourceTabId && !options.doCreateNewWindow && !options.doCreateNewTab) {
@@ -2711,7 +2717,7 @@ async function handleYoutubeLink(href, {
         state: options.title ? { tabTitle: options.title } : undefined
       })
     }
-    return openInternalPath({ ...options, lazyLoad, incognito, morphFrom })
+    return openInternalPath({ ...options, tabId: sourceTabId, lazyLoad, incognito, morphFrom })
   }
 
   switch (result.urlType) {

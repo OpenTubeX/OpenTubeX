@@ -193,6 +193,7 @@
             theme="base-no-default"
             :size="18"
             :padding="queueItemMenuPadding"
+            :aria-expanded="false"
             @click="openQueueItemMenu(item.queueItemId)"
           />
         </FtWindowedListItem>

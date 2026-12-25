@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { clickInFullscreen, goTo, openInterfaceCustomizer } from '../../e2e/helpers/app.mjs'
 import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
-import { replaceWatchVideo } from '../helpers/android-watch.mjs'
+import { demoVideo, leaveWatchFixture, openWatchFixture, replaceWatchVideo } from '../helpers/android-watch.mjs'
 import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
 
 // Use a current debug APK on a locked emulator with its WebView forwarded.
@@ -13,31 +12,17 @@ test('Android customizes fullscreen actions and removes the empty bubble', {
 }, async () => {
   const { browser, page } = await connectAndroidApp()
   const originalRoute = await page.evaluate(() => location.hash)
-  let settings
+  let saved
   let watch
   try {
     await page.locator('.profileTrigger').waitFor()
     await blockAppNetwork(page)
-    settings = await page.evaluate(() => {
+    saved = await page.evaluate(() => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      const values = {
-        CurrentLocale: 'en-US',
-        FullscreenActions: ['share', 'sponsorBlock'],
-        VideoPlaybackEngine: 'built-in',
-        AutoplayVideos: false,
-        UseSponsorBlock: true,
-        UseReturnYouTubeDislikes: false,
-        FullscreenLandscapeRotation: 'never',
-        EnterFullscreenOnDisplayRotate: false,
-        EnableDownloads: true,
-        // A slow load would otherwise fall back to yt-dlp, which replaces the fixture.
-        PlaybackEngineFallback: false,
-      }
-      const saved = Object.fromEntries(Object.keys(values).map(key => [key, structuredClone(store.getters['get' + key])]))
-      for (const [key, value] of Object.entries(values)) store.commit('set' + key, value)
-      window.__fullscreenActionsQueue = JSON.parse(JSON.stringify(store.getters.getWatchQueue))
-      document.querySelector('.tutorialOverlay')?.remove()
-      return saved
+      const { getFullscreenActions, getWatchQueue } = store.getters
+      store.commit('setCurrentLocale', 'en-US')
+      store.commit('setFullscreenActions', ['share', 'sponsorBlock'])
+      return JSON.parse(JSON.stringify({ actions: getFullscreenActions, queue: getWatchQueue }))
     })
     if (await page.locator('.settingsWindow').isVisible()) await page.locator('.settingsCloseButton').click()
     await goTo(page, 'settings')
@@ -54,22 +39,18 @@ test('Android customizes fullscreen actions and removes the empty bubble', {
     await menu.getByRole('menuitem', { name: 'Share Video', exact: true }).click()
     await menu.getByRole('menuitem').first().press('Escape')
     await page.locator('.settingsCloseButton').click()
-    await page.evaluate(() => { location.hash = '#/watch/jNQXAC9IVRw' })
-    const media = (await readFile(new URL('../../e2e/fixtures/media/demo.webm', import.meta.url))).toString('base64')
+    await openWatchFixture(page, {
+      UseSponsorBlock: true,
+      FullscreenLandscapeRotation: 'never',
+      EnterFullscreenOnDisplayRotate: false,
+      EnableDownloads: true,
+      // A slow load would otherwise fall back to yt-dlp, which replaces the fixture.
+      PlaybackEngineFallback: false,
+    })
     watch = await replaceWatchVideo(page, {
-      activeFormat: 'legacy',
+      ...await demoVideo(),
       videoTitle: 'Fullscreen actions test',
       videoLengthSeconds: 30,
-      legacyFormats: [{
-        itag: 0,
-        qualityLabel: 'Test',
-        mimeType: 'video/webm',
-        width: 640,
-        height: 360,
-        bitrate: 0,
-        localFile: true,
-        url: `data:video/webm;base64,${media}`
-      }],
     })
     const player = page.locator('.ftVideoPlayer')
     const video = player.locator('video')
@@ -187,22 +168,14 @@ test('Android customizes fullscreen actions and removes the empty bubble', {
       }
     })
   } finally {
-    await page.evaluate(async ({ settings, originalRoute }) => {
-      if (document.fullscreenElement) await document.exitFullscreen()
+    await leaveWatchFixture(page, originalRoute)
+    await page.evaluate(async saved => {
+      if (!saved) return
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      for (const [key, value] of Object.entries(settings ?? {})) {
-        if (key === 'FullscreenActions') await store.dispatch('updateFullscreenActions', value)
-        else store.commit('set' + key, value)
-      }
-      if (window.__fullscreenActionsQueue) {
-        store.commit('clearWatchQueue')
-        for (const video of window.__fullscreenActionsQueue) store.commit('addVideoToWatchQueue', { video })
-      }
-      delete window.__fullscreenActionsQueue
-      window.__androidTestNetwork?.restore()
-      location.hash = originalRoute
-    }, { settings, originalRoute })
-    await watch?.dispose()
+      await store.dispatch('updateFullscreenActions', saved.actions)
+      store.commit('clearWatchQueue')
+      for (const video of saved.queue) store.commit('addVideoToWatchQueue', { video })
+    }, saved)
     await browser.close()
   }
 })

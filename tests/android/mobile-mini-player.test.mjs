@@ -6,11 +6,11 @@ import { checkCustomizedMiniPlayer, swipeMiniPlayerBar } from '../../e2e/helpers
 import { checkMiniPlayerSeeking } from '../../e2e/helpers/mini-player-seeking.mjs'
 import { failOnStall, rethrowWithAndroidState } from '../helpers/android-failure.mjs'
 import { chromium, expect as baseExpect } from '@playwright/test'
-import { findWatchComponent, mobileMiniPlayerRegions, mobileMiniPlayerReturnPoint } from '../../e2e/helpers/player.mjs'
+import { findWatchComponent, mobileMiniPlayerReturnPoint } from '../../e2e/helpers/player.mjs'
 import { mobileMiniPlayerBackdrop, resetMiniPlayerWork, sampleBrowsingPreviewTops, stopTrackingMiniPlayerWork, trackMiniPlayerWork } from '../../e2e/helpers/mini-player-performance.mjs'
 import { watchHistoryEntry } from '../../e2e/helpers/watch.mjs'
 import { appPage } from '../helpers/android-app-page.mjs'
-import { androidAppId, forwardAndroidWebView } from '../helpers/android-webview.mjs'
+import { androidAppId, blockAppNetwork, forwardAndroidWebView } from '../helpers/android-webview.mjs'
 
 // Run against a current debug APK on a locked emulator with
 // _scripts/android/scriptTests.mjs, or forward its WebView socket and set
@@ -134,62 +134,6 @@ for (const [audioOnly, landscape] of [[false, false], [true, true]]) {
 }
 
 /**
- * Describes why the Watch page did not get ready for the test fixture: the
- * states the poll saw, the Watch pages and tabs, the native calls in flight
- * and the app's log, with a screenshot in ANDROID_ARTIFACT_DIR.
- * @param {import('@playwright/test').Page} page
- * @param {{ uid: number, generation: number } | null} previous
- * @param {object[]} readiness
- */
-async function describeWatchLoad(page, previous, readiness) {
-  const report = { previous, readiness }
-  try {
-    report.page = await page.evaluate(() => {
-      const watches = []
-      const visit = (vnode) => {
-        if (vnode?.component?.type?.name === 'Watch') {
-          const watch = vnode.component.proxy
-          watches.push({ uid: vnode.component.uid, videoId: watch.videoId, isTabPresented: watch.isTabPresented, isLoading: watch.isLoading })
-        }
-        if (vnode?.component?.subTree) visit(vnode.component.subTree)
-        if (Array.isArray(vnode?.children)) vnode.children.forEach(visit)
-      }
-      visit(document.querySelector('#app')?.__vue_app__?._container?._vnode)
-      const store = document.querySelector('#app')?.__vue_app__?.config.globalProperties.$store
-      return {
-        now: Math.round(performance.now()),
-        hash: location.hash,
-        visibility: document.visibilityState,
-        watches,
-        tabs: store?.state.tabs?.tabs?.map(tab => ({ id: tab.id, route: tab.route?.fullPath ?? tab.route })),
-        activeTabId: store?.state.tabs?.activeTabId,
-        presentedTabId: store?.state.tabs?.presentedTabId,
-        pendingNative: [...(window.__miniPlayerPendingNative?.values() ?? [])],
-        overlays: [...document.querySelectorAll('.tutorialOverlay, .prompt, [role="dialog"]')].map(element => element.className),
-      }
-    })
-  } catch (error) {
-    report.pageError = String(error?.message ?? error)
-  }
-  const directory = process.env.ANDROID_ARTIFACT_DIR
-  if (directory) {
-    await page.screenshot({ path: `${directory}/load-test-video-failure.png`, timeout: 10000 }).catch(error => {
-      report.screenshotError = String(error?.message ?? error)
-    })
-    if (process.env.ANDROID_SERIAL) {
-      try {
-        const adb = (...args) => execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: ADB_TIMEOUT })
-        const pid = adb('shell', 'pidof', androidAppId()).trim()
-        await writeFile(`${directory}/load-test-video-failure-logcat.txt`, adb('logcat', '-d', '-v', 'threadtime', ...(pid ? [`--pid=${pid}`] : [])))
-      } catch (error) {
-        report.logcatError = String(error?.message ?? error)
-      }
-    }
-  }
-  return `Watch page load: ${JSON.stringify(report, null, 2)}`
-}
-
-/**
  * Fails the test after `stallSeconds` without progress, naming the calls it
  * waits for, so that a stalled test leaves time for the rest of this file.
  * The default is about five times a test's time on a CI emulator.
@@ -234,6 +178,7 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
       store.commit('setWatchQueue', [])
       return queue
     })
+    await blockAppNetwork(page)
     settings = await page.evaluate(() => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
       const values = {
@@ -265,29 +210,10 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
       const saved = Object.fromEntries(Object.keys(values).map(key => [key, structuredClone(store.getters['get' + key])]))
       for (const [key, value] of Object.entries(values)) store.commit('set' + key, value)
       store.dispatch('updateReducedMotion', 'off')
-      window.__miniPlayerFetch = window.fetch
-      window.fetch = (url, options) => String(url).startsWith('https://localhost/')
-        ? window.__miniPlayerFetch(url, options)
-        : Promise.reject(new Error('Offline mini-player test'))
-      // The app requests through native plugins on Android, which the fetch
-      // stub does not reach. Without this, the Watch page waits on the
-      // network, and its native timeout matches the wait for it below.
-      window.__miniPlayerNativePromise = window.Capacitor.nativePromise
-      // Records the native calls in flight for the failure report of loadTestVideo.
-      window.__miniPlayerPendingNative = new Map()
-      let nativeCallId = 0
-      window.Capacitor.nativePromise = function(plugin, method, options, ...rest) {
-        if ((plugin === 'CapacitorHttp' || plugin === 'AndroidHttp') && method === 'request') return Promise.reject(new Error('Offline mini-player test'))
-        const promise = window.__miniPlayerNativePromise.call(this, plugin, method, options, ...rest)
-        const id = ++nativeCallId
-        window.__miniPlayerPendingNative?.set(id, { plugin, method, startedAt: Math.round(performance.now()) })
-        promise?.finally?.(() => window.__miniPlayerPendingNative?.delete(id)).catch(() => {})
-        return promise
-      }
       const style = document.createElement('style')
       style.id = 'mini-player-test-style'
       // Toasts, such as an available yt-dlp update, can cover the docked bar.
-      style.textContent = '.tutorialOverlay, .toast-holder { display: none !important; }'
+      style.textContent = '.toast-holder { display: none !important; }'
       document.head.append(style)
       location.hash = '#/watch/jNQXAC9IVRw'
       return saved
@@ -304,44 +230,29 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
           }))
         : null
       await page.evaluate(() => { location.hash = '#/watch/jNQXAC9IVRw' })
-      // The states the poll saw, for the failure report below.
-      const readiness = []
-      try {
-        await expect.poll(async () => {
-          const handle = await page.evaluateHandle(findWatchComponent)
-          try {
-            const state = await handle.evaluate((component, previous) => {
-              const watch = component?.proxy
-              return {
-                ready: !!component && watch.onMountedRun && !watch.isLoading &&
-                  watch.preparingVideoLoadGeneration === null && watch.isCurrentlyPresented() &&
-                  (!previous || component.uid !== previous.uid || watch.videoLoadGeneration > previous.generation),
-                hash: location.hash,
-                ...(component && {
-                  uid: component.uid,
-                  onMountedRun: watch.onMountedRun,
-                  isLoading: watch.isLoading,
-                  videoId: watch.videoId,
-                  videoLoadGeneration: watch.videoLoadGeneration,
-                  preparingVideoLoadGeneration: watch.preparingVideoLoadGeneration,
-                  isTabPresented: watch.isTabPresented,
-                  errorMessage: watch.errorMessage,
-                }),
-              }
-            }, previous)
-            const { ready, ...details } = state
-            const last = readiness.at(-1)
-            if (JSON.stringify(last?.details) === JSON.stringify(details)) last.until = Date.now()
-            else readiness.push({ at: Date.now(), details })
-            return ready
-          } catch (error) {
-            readiness.push({ at: Date.now(), error: String(error?.message ?? error).split('\n')[0] })
-            throw error
-          } finally { await handle.dispose() }
-        }).toBe(true)
-      } catch (error) {
-        throw new Error(`${error.message}\n${await describeWatchLoad(page, previous, readiness)}`, { cause: error })
-      }
+      await expect.poll(async () => {
+        const handle = await page.evaluateHandle(findWatchComponent)
+        try {
+          return await handle.evaluate((component, previous) => {
+            const watch = component?.proxy
+            return !!component && watch.onMountedRun && !watch.isLoading &&
+              watch.preparingVideoLoadGeneration === null && watch.isCurrentlyPresented() &&
+              (!previous || component.uid !== previous.uid || watch.videoLoadGeneration > previous.generation)
+          }, previous)
+        } finally { await handle.dispose() }
+      }).toBe(true).catch(error => rethrowWithAndroidState(error, page, 'load-test-video', previous => {
+        const watches = []
+        const visit = vnode => {
+          if (vnode?.component?.type?.name === 'Watch') {
+            const { videoId, isLoading, isTabPresented, onMountedRun, videoLoadGeneration, preparingVideoLoadGeneration, errorMessage } = vnode.component.proxy
+            watches.push({ uid: vnode.component.uid, videoId, isLoading, isTabPresented, onMountedRun, videoLoadGeneration, preparingVideoLoadGeneration, errorMessage })
+          }
+          if (vnode?.component?.subTree) visit(vnode.component.subTree)
+          if (Array.isArray(vnode?.children)) vnode.children.forEach(visit)
+        }
+        visit(document.querySelector('#app').__vue_app__._container._vnode)
+        return { previous, watches, hash: location.hash, visibility: document.visibilityState }
+      }, previous))
       await watch?.dispose()
       watch = await page.evaluateHandle(findWatchComponent)
       // The test blocks the Watch page's own requests, and under load the page
@@ -430,9 +341,6 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
           assert.ok(after, 'Audio artwork must stay visible during the fullscreen swipe')
           return fullscreen ? after.y - before.y : before.y - after.y
         }).toBeGreaterThan(8)
-        if (process.env.ANDROID_ARTIFACT_DIR) {
-          await page.screenshot({ path: `${process.env.ANDROID_ARTIFACT_DIR}/audio-swipe-${fullscreen ? 'down' : 'up'}.png` })
-        }
         await touch('touchCancel')
         await expect(player).not.toHaveClass(/mobileFullscreenSwiping|mobileFullscreenSwipeSettling/)
       }
@@ -540,9 +448,6 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
           await expect(player).toHaveAttribute('data-inline-mini-drag', '')
           assert.ok(Math.abs(await history.evaluate(element => element.getBoundingClientRect().top) - saved.top) <= 2,
             'held gesture must reveal history at its saved scroll position')
-          if (process.env.ANDROID_ARTIFACT_DIR && !cancelled) {
-            await page.screenshot({ path: `${process.env.ANDROID_ARTIFACT_DIR}/history-minimize-${scale}.png` })
-          }
           const frames = cancelled ? null : sampleBrowsingPreviewTops(history)
           await touch(cancelled ? 'touchCancel' : 'touchEnd')
           await expect(player).not.toHaveAttribute('data-inline-mini-drag')
@@ -589,11 +494,6 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
     }
     if (geometryOnly) {
       const media = audioOnly ? player.locator('img.musicAudioArtwork:not(.retryImagePlaceholder)') : video
-      const capture = async name => {
-        if (process.env.ANDROID_ARTIFACT_DIR) {
-          await page.screenshot({ path: `${process.env.ANDROID_ARTIFACT_DIR}/${audioOnly ? 'music' : 'video'}-${landscape ? 'landscape' : 'portrait'}-${name}.png` })
-        }
-      }
       const settle = async () => {
         await expect(player).not.toHaveAttribute('data-mobile-mini-morph')
         await expect.poll(() => player.evaluate(element => element.getAnimations()
@@ -604,14 +504,12 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
         await settle()
         const inline = await media.boundingBox()
         const full = await player.boundingBox()
-        await capture(`inline-${scale}`)
         const down = { x: full.x + 12, y: full.y + 12 }
         await touch('touchStart', down)
         for (const distance of [30, 80, 140]) await touch('touchMove', { ...down, y: down.y + distance })
         await touch('touchEnd')
         await expect(player).toHaveClass(/mobileMiniBar/)
         await settle()
-        await capture(`mini-${scale}`)
         await t.test(`thumbnail fills its slot at ${scale}%`, async () => {
           const slot = await (audioOnly ? player.locator('.musicAudioSurface') : video).boundingBox()
           const thumbnail = await media.boundingBox()
@@ -633,7 +531,6 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
           const box = await player.boundingBox()
           return box !== null && ['x', 'y', 'width', 'height'].every(side => Math.abs(box[side] - full[side]) < 1)
         }, { message: 'the restore drag must reach the inline player' }).toBe(true)
-        await capture(`restoring-${scale}`)
         await t.test(`restore reaches the inline media layout before release at ${scale}%`, async () => {
           const moving = await media.boundingBox()
           const movingPlayer = await player.boundingBox()
@@ -700,15 +597,7 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
               document.addEventListener(type, window.__miniPlayerSeekTraceListener, true)
             }
           })
-          await checkMiniPlayerSeeking(page, player, tracedTouch, async state => {
-            if (process.env.ANDROID_ARTIFACT_DIR) {
-              const bounds = await player.boundingBox()
-              await page.screenshot({
-                path: `${process.env.ANDROID_ARTIFACT_DIR}/seek-${mode}-${scale}-${state}.png`,
-                clip: { x: bounds.x, y: bounds.y - 12, width: bounds.width, height: bounds.height + 12 }
-              })
-            }
-          }, { keyboard: false, expect }).catch(error => rethrowWithAndroidState(error, page, `mobile-mini-player-seek-${mode}-${scale}`, touches => {
+          await checkMiniPlayerSeeking(page, player, tracedTouch, undefined, { keyboard: false, expect }).catch(error => rethrowWithAndroidState(error, page, `mobile-mini-player-seek-${mode}-${scale}`, touches => {
             const seek = document.querySelector('.mobileMiniBarSeek')
             const video = document.querySelector('.ftVideoPlayer video')
             const rect = element => element && (({ x, y, width, height }) => ({ x, y, width, height }))(element.getBoundingClientRect())
@@ -758,14 +647,7 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
         await page.evaluate(() => { location.hash = '#/subscriptions' })
         await expect(player).toHaveClass(/scrollMiniPlayer/)
         await expect(player).not.toHaveClass(/scrollMiniPlayerAnimating/)
-        await checkCustomizedMiniPlayer(page, player, async state => {
-          if (process.env.ANDROID_ARTIFACT_DIR) {
-            const path = `${process.env.ANDROID_ARTIFACT_DIR}/${state}-${scale}.png`
-            if (process.env.ANDROID_SERIAL) {
-              await writeFile(path, execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, 'exec-out', 'screencap', '-p'], { maxBuffer: 16 * 1024 * 1024, timeout: ADB_TIMEOUT }))
-            } else await page.screenshot({ path })
-          }
-        }, undefined, { expect })
+        await checkCustomizedMiniPlayer(page, player, undefined, undefined, { expect })
       }
       await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.dispatch('updateReducedMotion', 'off'))
       // Sideways swipes skip to the queued video, and resist toward the previous
@@ -1129,6 +1011,8 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
     } finally {
       await stopTrackingMiniPlayerWork(page)
     }
+    // The Electron tests cover every region of the bar. WebView has a hit test limit at the right edge.
+    const regions = ['thumbnail', 'right edge']
     for (const scale of [100, 125]) {
       await page.evaluate(scale => {
         const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
@@ -1143,7 +1027,7 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
       })
       // A portrait phone pins the player, so only a landscape window docks it on scroll.
       await setLandscape(true)
-      for (const region of mobileMiniPlayerRegions) {
+      for (const region of regions) {
         await page.evaluate(() => window.scrollTo(0, 1200))
         await expect(player).toHaveClass(/mobileMiniBar/)
         await expect(player).not.toHaveAttribute('data-mobile-mini-morph')
@@ -1167,7 +1051,7 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
       await page.evaluate(() => document.querySelector('#mini-player-test-spacer')?.remove())
       await setLandscape(false)
       for (const swipe of [false, true]) {
-        for (const region of mobileMiniPlayerRegions) {
+        for (const region of regions) {
           // Navigate away while playback continues, retaining the actual player.
           await page.evaluate(() => { location.hash = '#/subscriptions' })
           await expect(player).toHaveClass(/mobileMiniBar/)
@@ -1353,11 +1237,7 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
         }
         if (settings) saving.push(store.dispatch('updateReducedMotion', settings.ReducedMotion))
         if (settings) saving.push(store.dispatch('updateAnimationSpeed', settings.AnimationSpeed))
-        if (window.__miniPlayerFetch) window.fetch = window.__miniPlayerFetch
-        delete window.__miniPlayerFetch
-        if (window.__miniPlayerNativePromise) window.Capacitor.nativePromise = window.__miniPlayerNativePromise
-        delete window.__miniPlayerNativePromise
-        delete window.__miniPlayerPendingNative
+        window.__androidTestNetwork?.restore()
         window.removeEventListener('pointerup', window.__miniDismissPointerUp, true)
         delete window.__miniDismissPointerUp
         delete window.__miniDismissRegression

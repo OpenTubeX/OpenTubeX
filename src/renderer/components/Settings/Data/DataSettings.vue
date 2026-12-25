@@ -1328,11 +1328,6 @@ function importOpmlYouTubeSubscriptions(data) {
   }
   // Podcast apps such as AntennaPod export their podcasts' feeds, which the RSS feed settings follow
   const feedsSkipped = supportsYtDlp && otherFeedCount > 0 ? t('Settings.Data Settings.Feeds Skipped') : null
-  if (subscriptions.length === 0) {
-    showToast({ message: feedsSkipped ?? t('Settings.Data Settings.Invalid subscriptions file'), icon: ['fas', 'circle-exclamation'] })
-    return
-  }
-
   return runWithDataImportProgress(() => addSubscriptionsToPrimaryProfile(subscriptions, feedsSkipped))
 }
 
@@ -1341,12 +1336,6 @@ function importOpmlYouTubeSubscriptions(data) {
  */
 function importLibreTubeSubscriptions(libreTubeSubscriptions) {
   const subscriptions = convertLibreTubeSubscriptions(libreTubeSubscriptions)
-
-  if (subscriptions.length === 0) {
-    showToast({ message: t('Settings.Data Settings.Invalid subscriptions file'), icon: ['fas', 'circle-exclamation'] })
-    return
-  }
-
   return runWithDataImportProgress(() => addSubscriptionsToPrimaryProfile(subscriptions))
 }
 
@@ -1354,11 +1343,15 @@ function importLibreTubeSubscriptions(libreTubeSubscriptions) {
  * Adds the channels that are not subscribed yet to the primary profile, and
  * to the groups they name.
  * @param {{ id: string | null | undefined, name: string, thumbnail: string | null, groups?: string[] }[]} subscriptions
- * @param {string | null} [note] Appended to the success message
+ * @param {string | null} [note] Appended to the success message, or shown alone when there are no channels to add
  */
 async function addSubscriptionsToPrimaryProfile(subscriptions, note = null) {
   // Every caller imports YouTube channels, so anything else is a malformed entry
   const channels = subscriptions.filter(channel => typeof channel.id === 'string' && checkYoutubeChannelId(channel.id))
+  if (channels.length === 0) {
+    showToast({ message: note ?? t('Settings.Data Settings.Invalid subscriptions file'), icon: ['fas', 'circle-exclamation'] })
+    return
+  }
   // Merged with the saved subscriptions, which another window may change meanwhile
   const profile = {
     _id: primaryProfile.value._id,
@@ -1415,10 +1408,6 @@ function importNewPipeSubscriptions(newPipeData) {
 async function importNewPipeBackupSubscriptions(file) {
   const subscriptions = await readNewPipeBackupSection(file, 'subscriptions')
   if (subscriptions === null) return
-  if (subscriptions.length === 0) {
-    showToast({ message: t('Settings.Data Settings.Invalid subscriptions file'), icon: ['fas', 'circle-exclamation'] })
-    return
-  }
   await runWithDataImportProgress(() => addSubscriptionsToPrimaryProfile(subscriptions))
 }
 
@@ -2079,43 +2068,24 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
     }
 
     const playlistVideos = deepCopy(existingPlaylist.videos)
+    // Tells duplicate (by videoId) videos apart by `playlistItemId`. Older playlist
+    // exports have none but have `timeAdded`, which might be duplicate for copied
+    // playlists with duplicate `videoId`.
+    const itemKey = video => JSON.stringify([video.videoId, 'item', video.playlistItemId])
+    const timeKey = video => JSON.stringify([video.videoId, 'time', video.timeAdded])
+    const existingKeys = new Set(shouldAddDuplicateVideos ? playlistVideos.flatMap(video => [itemKey(video), timeKey(video)]) : [])
 
     playlistObject.videos.forEach((video) => {
-      let videoExists = false
-      if (shouldAddDuplicateVideos) {
-        if (video.playlistItemId != null) {
-          // Find by `playlistItemId` if present
-          videoExists = playlistVideos.some((x) => {
-            // Allow duplicate (by videoId) videos to be added
-            return x.videoId === video.videoId && x.playlistItemId === video.playlistItemId
-          })
-        } else {
-          // Older playlist exports have no `playlistItemId` but have `timeAdded`
-          // Which might be duplicate for copied playlists with duplicate `videoId`
-          videoExists = playlistVideos.some((x) => {
-            // Allow duplicate (by videoId) videos to be added
-            return x.videoId === video.videoId && x.timeAdded === video.timeAdded
-          })
-        }
-      } else if (existingVideoIdSet !== undefined) {
-        // Disallow duplicate (by videoId) videos to be added
-
-        if (existingVideoIdSet.has(video.videoId)) {
-          videoExists = true
-        } else {
-          existingVideoIdSet.add(video.videoId)
-        }
-      } else {
-        videoExists = playlistVideos.some((x) => {
-          // Disallow duplicate (by videoId) videos to be added
-          return x.videoId === video.videoId
-        })
-      }
+      const videoExists = shouldAddDuplicateVideos
+        ? existingKeys.has(video.playlistItemId != null ? itemKey(video) : timeKey(video))
+        : existingVideoIdSet.has(video.videoId)
 
       if (!videoExists) {
         // Keep original `timeAdded` value
         processToBeAddedPlaylistVideo(video)
         playlistVideos.push(video)
+        if (shouldAddDuplicateVideos) existingKeys.add(itemKey(video)).add(timeKey(video))
+        else existingVideoIdSet.add(video.videoId)
       }
     })
     const addVideosToTop = Object.hasOwn(playlistObject, 'addVideosToTop')

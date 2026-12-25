@@ -87,9 +87,6 @@ test('Android repairs duplicate stats and reuses its identity when creating anot
       )
       Object.assign(store.state.settings, {
         currentLocale: 'en-US',
-        baseTheme: 'system',
-        systemDarkTheme: 'openTubeXDark',
-        systemLightTheme: 'openTubeXLight',
         rememberHistory: true,
         enableWatchStats: true,
         syncServerEnabled: true,
@@ -117,11 +114,6 @@ test('Android repairs duplicate stats and reuses its identity when creating anot
       await store.dispatch('syncWithSyncServer')
       location.hash = '#/stats'
     }, { key, salt, currentId })
-    const tutorial = page.locator('.tutorialOverlay')
-    if (await tutorial.isVisible()) {
-      await tutorial.locator('.tutorialSkip button').click()
-      await expect(tutorial).toBeHidden()
-    }
     // An earlier test can leave Settings open over the Statistics page.
     if (await page.locator('.settingsWindow').isVisible()) await page.locator('.settingsCloseButton').click()
     await expect(page.locator('.settingsWindow')).toBeHidden()
@@ -138,13 +130,10 @@ test('Android repairs duplicate stats and reuses its identity when creating anot
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
     const footer = await dialog.locator('.promptFixedFooter').boundingBox()
     assert.ok(footer.y + footer.height <= (await page.evaluate(() => innerHeight)) + 1)
-    if (process.env.ANDROID_STATS_SCREENSHOT) await page.screenshot({ path: process.env.ANDROID_STATS_SCREENSHOT })
-    if (process.env.ANDROID_STATS_RECORDING) await page.waitForTimeout(1500)
     await dialog.getByRole('button', { name: 'Replace old device', exact: true }).click()
     await expect(dialog).toBeHidden()
     await expect(picker.getByRole('button')).toHaveCount(2)
     await picker.scrollIntoViewIfNeeded()
-    if (process.env.ANDROID_STATS_RECORDING) await page.waitForTimeout(1500)
     const repaired = await decryptSyncDocument(payload, key, syncCollectionContext('watchStats'))
     assert.equal(repaired.length, 1)
     assert.deepEqual(repaired[0].replacedDevices[0].days, oldDays)

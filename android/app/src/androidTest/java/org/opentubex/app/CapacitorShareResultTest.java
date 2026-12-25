@@ -6,7 +6,6 @@ import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Intent;
-import android.os.ParcelFileDescriptor;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -23,7 +22,6 @@ import com.getcapacitor.JSObject;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginResult;
 import java.lang.reflect.Field;
-import java.io.InputStream;
 import java.util.Map;
 import org.junit.After;
 import org.junit.Test;
@@ -222,17 +220,10 @@ public class CapacitorShareResultTest {
     @After
     public void closeLeftoverChoosers() throws Exception {
         long deadline = SystemClock.uptimeMillis() + 30000;
-        while (shell("dumpsys activity activities").contains("ChooserActivity")) {
+        while (FailureDiagnostics.shell("dumpsys activity activities").contains("ChooserActivity")) {
             assertTrue("Every share chooser closes before the next test", SystemClock.uptimeMillis() < deadline);
-            shell("input keyevent BACK");
+            FailureDiagnostics.shell("input keyevent BACK");
             SystemClock.sleep(250);
-        }
-    }
-
-    private static String shell(String command) throws Exception {
-        try (InputStream input = new ParcelFileDescriptor.AutoCloseInputStream(
-            InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand(command))) {
-            return new String(YtDlpFiles.read(input, 16 * 1024 * 1024), java.nio.charset.StandardCharsets.UTF_8);
         }
     }
 
@@ -251,11 +242,7 @@ public class CapacitorShareResultTest {
         }
         // The chooser belongs to Android, so ordinary instrumentation key
         // injection cannot dismiss it on older releases.
-        try (InputStream output = new ParcelFileDescriptor.AutoCloseInputStream(
-            InstrumentationRegistry.getInstrumentation().getUiAutomation()
-                .executeShellCommand(backPresses == 1 ? "input keyevent BACK" : "input keyevent BACK; input keyevent BACK"))) {
-            while (output.read() != -1) { }
-        }
+        FailureDiagnostics.shell(backPresses == 1 ? "input keyevent BACK" : "input keyevent BACK; input keyevent BACK");
     }
 
     private static void assertNoShareRegistryEntries(ActivityResultRegistry registry) throws ReflectiveOperationException {

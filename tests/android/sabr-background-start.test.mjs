@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { test } from 'node:test'
+import { after, before, test } from 'node:test'
 import { expect } from '@playwright/test'
 import { CompositeBuffer, UmpWriter } from 'googlevideo/ump'
 import { MediaHeader, NextRequestPolicy, UMPPartId, VideoPlaybackAbrRequest } from 'googlevideo/protos'
@@ -78,6 +78,15 @@ async function mediaFixture(directory, audio) {
   }
 }
 
+let directory
+let fixtures
+before(async () => {
+  if (!enabled) return
+  directory = await mkdtemp(join(tmpdir(), 'otx-sabr-background-'))
+  fixtures = await Promise.all([mediaFixture(directory, true), mediaFixture(directory, false)])
+})
+after(async () => { if (directory) await rm(directory, { recursive: true, force: true }) })
+
 for (const { continuePlayback, seekBeforeBackoff, backoffWhileHidden = false, loadWhileHidden = false, loadDuringGrace = false } of [
   { continuePlayback: true, seekBeforeBackoff: false },
   { continuePlayback: false, seekBeforeBackoff: false },
@@ -88,23 +97,14 @@ for (const { continuePlayback, seekBeforeBackoff, backoffWhileHidden = false, lo
   { continuePlayback: true, seekBeforeBackoff: false, loadDuringGrace: true },
 ]) {
   test(`SABR backoff honors background playback ${continuePlayback ? 'enabled' : 'disabled'}${seekBeforeBackoff ? ' after a startup seek' : ''}${backoffWhileHidden ? ' with a late background response' : ''}${loadWhileHidden ? ' when loading first starts hidden' : ''}${loadDuringGrace ? ' during the visibility grace period' : ''}`, { skip: !enabled }, async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'otx-sabr-background-'))
     let browser, page, settings, route, server, port, releaseBackoff
     try {
       const backoffReady = new Promise(resolve => { releaseBackoff = resolve })
       if (!seekBeforeBackoff && !backoffWhileHidden) releaseBackoff()
-      const fixtures = await Promise.all([mediaFixture(directory, true), mediaFixture(directory, false)])
       const requests = []
       const progress = []
       const delayed = new Set()
       launch()
-      let socket
-      await expect.poll(() => {
-        const pid = adb('shell', 'pidof', 'org.opentubex.app.dev').trim()
-        socket = `webview_devtools_remote_${pid}`
-        return Boolean(pid && adb('shell', 'cat', '/proc/net/unix').includes(socket))
-      }, { timeout: 15000 }).toBe(true)
-      adb('forward', `tcp:${new URL(process.env.ANDROID_CDP_URL).port}`, `localabstract:${socket}`)
       ;({ browser, page } = await connectAndroidApp())
       server = createServer(async (request, response) => {
         const chunks = []
@@ -138,8 +138,6 @@ for (const { continuePlayback, seekBeforeBackoff, backoffWhileHidden = false, lo
       port = server.address().port
       adb('reverse', `tcp:${port}`, `tcp:${port}`)
       await page.waitForSelector('#app .app')
-      const skip = page.getByRole('button', { name: 'Skip', exact: true })
-      if (await skip.isVisible()) await skip.click()
       route = await page.evaluate(() => location.hash)
       settings = await page.evaluate(({ port, continuePlayback, progressThreshold }) => {
         const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
@@ -349,12 +347,6 @@ for (const { continuePlayback, seekBeforeBackoff, backoffWhileHidden = false, lo
       if (continuePlayback) {
         assert.ok(requests.some(request => !request.isInit), 'the background player must request media after its backoff')
         assert.match(adb('shell', 'dumpsys', 'media_session'), /PlaybackState \{state=(?:3|PLAYING\(3\)),/, 'native playback must be active before reconnecting the debugger')
-        if (process.env.ANDROID_EVIDENCE_PATH) {
-          adb('shell', 'cmd', 'statusbar', 'expand-notifications')
-          await new Promise(resolve => setTimeout(resolve, 1000))
-          await writeFile(process.env.ANDROID_EVIDENCE_PATH, execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, 'exec-out', 'screencap', '-p']))
-          adb('shell', 'cmd', 'statusbar', 'collapse')
-        }
       }
       ;({ browser, page } = await connectAndroidApp())
       const state = await page.locator('.ftVideoPlayer video').evaluate(video => ({ paused: video.paused, time: video.currentTime }))
@@ -387,7 +379,6 @@ for (const { continuePlayback, seekBeforeBackoff, backoffWhileHidden = false, lo
       await browser?.close()
       if (port) adb('reverse', '--remove', `tcp:${port}`)
       if (server) await new Promise(resolve => server.close(resolve))
-      await rm(directory, { recursive: true, force: true })
     }
   })
 }

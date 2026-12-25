@@ -2,6 +2,10 @@ package org.opentubex.app;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.opentubex.app.WebViewTestHelper.dismissTutorial;
+import static org.opentubex.app.WebViewTestHelper.webView;
+import static org.opentubex.app.WebViewTestHelper.goOffline;
+import static org.opentubex.app.WebViewTestHelper.loadTestVideo;
 
 import android.os.SystemClock;
 import android.view.MotionEvent;
@@ -27,67 +31,48 @@ public class PullToRefreshLayoutTest {
     @Test
     public void watchPullReloadsThePageWithSubscriptionsRetainedBehindIt() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
-            AtomicReference<WebView> reference = new AtomicReference<>();
-            scenario.onActivity(activity -> reference.set(activity.getBridge().getWebView()));
-            WebView web = reference.get();
+            WebView web = webView(scenario);
             await(web, "!!document.querySelector('.tabContent[aria-hidden=\"false\"]') && typeof window.__opentubexPullToRefresh === 'function'");
-            TutorialTestHelper.dismissIfPending(web);
+            dismissTutorial(web);
+            goOffline(web);
             evaluate(web, """
                 (() => {
                     const app = document.querySelector('#app').__vue_app__.config.globalProperties;
-                    window.__pullSettings = { EnablePullToRefresh: app.$store.getters.getEnablePullToRefresh,
-                        FetchSubscriptionsAutomatically: app.$store.getters.getFetchSubscriptionsAutomatically };
                     app.$store.commit('setEnablePullToRefresh', true);
                     app.$store.commit('setFetchSubscriptionsAutomatically', false);
-                    window.__pullFetch = window.fetch;
-                    window.fetch = (url, options) => String(url).startsWith('https://localhost/')
-                        ? window.__pullFetch(url, options) : Promise.reject(new Error('Offline pull-to-refresh test'));
+                    // Reloading a video that has played adds its position to the route.
+                    app.$store.commit('setAutoplayVideos', false);
                     app.$router.push('/subscriptions');
                 })()
                 """);
-            try {
-                await(web, "!!document.querySelector('.tabContent[aria-hidden=\"false\"] .subscriptionsHeaderRefreshWidget')");
-                evaluate(web, "document.querySelector('#app').__vue_app__.config.globalProperties.$router.push('/watch/jNQXAC9IVRw')");
-                await(web, "!!document.querySelector('.tabContent[aria-hidden=\"false\"] .browsingBehindWatch .subscriptionsHeaderRefreshWidget')");
-                // The player loads over the placeholder at the top of the page and owns
-                // its gestures, so pull from the loaded page's title below it.
-                await(web, "!!document.querySelector('.tabContent[aria-hidden=\"false\"] .videoLayout:not(.isLoading) .videoTitle')");
-                float pullY = Float.parseFloat(evaluate(web, "(() => { const title = document.querySelector('.tabContent[aria-hidden=\"false\"] .videoTitle')" +
-                    ".getBoundingClientRect(); return (title.top + title.height / 2) / innerHeight })()"));
-                await(web, "!!window.__opentubexPullToRefresh(0.2, " + pullY + ")");
-                evaluate(web, """
-                    (() => {
-                        const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store;
-                        window.__pullRevision = store.getters.getPresentedTab.refreshKey;
-                        window.__pullRoute = store.getters.getPresentedTab.route.fullPath;
-                        window.__pullFeedClicks = 0;
-                        const widget = document.querySelector('.browsingBehindWatch .subscriptionsHeaderRefreshWidget').__vueParentComponent;
-                        const click = widget.vnode.props.onClick;
-                        widget.vnode.props.onClick = (...args) => { window.__pullFeedClicks++; return click(...args); };
-                    })()
-                    """);
-                AtomicReference<View> layout = new AtomicReference<>();
-                scenario.onActivity(activity -> layout.set((View) web.getParent()));
-                swipe(layout.get(), web, pullY, false, false, false);
-                await(web, "document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getPresentedTab.refreshKey === window.__pullRevision + 1");
-                assertEquals("Watch route remains current", "true", evaluate(web,
-                    "document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getPresentedTab.route.fullPath === window.__pullRoute"));
-                assertEquals("The hidden subscriptions widget did not refresh its feed", "0", evaluate(web, "window.__pullFeedClicks"));
-            } finally {
-                evaluate(web, """
-                    (() => {
-                        const app = document.querySelector('#app').__vue_app__.config.globalProperties;
-                        for (const [key, value] of Object.entries(window.__pullSettings)) app.$store.commit('set' + key, value);
-                        window.fetch = window.__pullFetch;
-                        app.$router.push('/subscriptions');
-                        delete window.__pullSettings;
-                        delete window.__pullFetch;
-                        delete window.__pullRevision;
-                        delete window.__pullRoute;
-                        delete window.__pullFeedClicks;
-                    })()
-                    """);
-            }
+            await(web, "!!document.querySelector('.tabContent[aria-hidden=\"false\"] .subscriptionsHeaderRefreshWidget')");
+            evaluate(web, "document.querySelector('#app').__vue_app__.config.globalProperties.$router.push('/watch/jNQXAC9IVRw')");
+            await(web, "!!document.querySelector('.tabContent[aria-hidden=\"false\"] .browsingBehindWatch .subscriptionsHeaderRefreshWidget')");
+            loadTestVideo(web, "Pull test", 60);
+            // The player loads over the placeholder at the top of the page and owns
+            // its gestures, so pull from the loaded page's title below it.
+            await(web, "!!document.querySelector('.tabContent[aria-hidden=\"false\"] .videoLayout:not(.isLoading) .videoTitle')");
+            float pullY = Float.parseFloat(evaluate(web, "(() => { const title = document.querySelector('.tabContent[aria-hidden=\"false\"] .videoTitle')" +
+                ".getBoundingClientRect(); return (title.top + title.height / 2) / innerHeight })()"));
+            await(web, "!!window.__opentubexPullToRefresh(0.2, " + pullY + ")");
+            evaluate(web, """
+                (() => {
+                    const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store;
+                    window.__pullRevision = store.getters.getPresentedTab.refreshKey;
+                    window.__pullRoute = store.getters.getPresentedTab.route.fullPath;
+                    window.__pullFeedClicks = 0;
+                    const widget = document.querySelector('.browsingBehindWatch .subscriptionsHeaderRefreshWidget').__vueParentComponent;
+                    const click = widget.vnode.props.onClick;
+                    widget.vnode.props.onClick = (...args) => { window.__pullFeedClicks++; return click(...args); };
+                })()
+                """);
+            AtomicReference<View> layout = new AtomicReference<>();
+            scenario.onActivity(activity -> layout.set((View) web.getParent()));
+            swipe(layout.get(), web, pullY, false, false, false);
+            await(web, "document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getPresentedTab.refreshKey === window.__pullRevision + 1");
+            assertEquals("Watch route remains current", "true", evaluate(web,
+                "document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getPresentedTab.route.fullPath === window.__pullRoute"));
+            assertEquals("The hidden subscriptions widget did not refresh its feed", "0", evaluate(web, "window.__pullFeedClicks"));
         }
     }
 
@@ -212,24 +197,13 @@ public class PullToRefreshLayoutTest {
     }
 
     private static void await(WebView web, String condition) throws Exception {
-        long deadline = SystemClock.uptimeMillis() + 30000;
-        while (SystemClock.uptimeMillis() < deadline) {
-            if ("true".equals(evaluate(web, condition))) return;
-            SystemClock.sleep(100);
-        }
-        assertEquals(condition, "true", evaluate(web, condition));
+        WebViewTestHelper.await(web, condition, 30000);
     }
 
     private static String evaluate(WebView web, String script) throws Exception {
-        AtomicReference<String> value = new AtomicReference<>();
-        CountDownLatch evaluated = new CountDownLatch(1);
-        onMain(() -> web.evaluateJavascript(script, result -> {
-            value.set(result);
-            evaluated.countDown();
-        }));
-        assertTrue(evaluated.await(15, TimeUnit.SECONDS));
+        String value = WebViewTestHelper.evaluate(web, script);
         SystemClock.sleep(100);
-        return value.get();
+        return value;
     }
 
     private static void onMain(Runnable action) {

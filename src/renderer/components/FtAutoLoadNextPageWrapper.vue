@@ -83,3 +83,32 @@ const observeVisibilityOptions = computed(() => {
   }
 })
 </script>
+
+<style scoped>
+/* The radius is half the minimum height rather than full, so the press morph is
+   smooth. */
+:slotted(.getNextPage) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 48px;
+  margin-block-start: 16px;
+  padding: 12px;
+  border-radius: calc(24px * var(--ui-roundness));
+  background-color: var(--search-bar-color);
+  backdrop-filter: var(--search-bar-blur, none);
+  line-height: 1.5;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
+}
+
+:slotted(.getNextPage:hover),
+:slotted(.getNextPage:focus) {
+  background-color: var(--side-nav-hover-color);
+  color: var(--side-nav-hover-text-color);
+}
+
+:slotted(.getNextPage:active) {
+  border-radius: var(--shape-corner-medium);
+}
+</style>

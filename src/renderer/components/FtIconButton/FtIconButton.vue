@@ -23,7 +23,7 @@
         ...(dropdownShown || dropdownRendered ? { anchorName: getDropdownAnchor() } : {})
       }"
       :aria-disabled="disabled"
-      :aria-expanded="ariaExpanded ?? dropdownShown"
+      :aria-expanded="ariaExpanded ?? (forceDropdown || dropdownOptions.length > 0 ? dropdownShown : null)"
       :data-dropdown-open="dropdownShown || null"
       :aria-pressed="ariaPressed"
       @pointerdown="handleIconPointerDown"

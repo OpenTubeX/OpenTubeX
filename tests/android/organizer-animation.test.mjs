@@ -8,9 +8,6 @@ import { connectAndroidApp, expectTabOrganizerClosed, tapOnInputClock } from '..
 test('Android organizer button morphs into the active card and remains interactive during settlement', {
   skip: !process.env.ANDROID_CDP_URL,
 }, async t => {
-  // CDP can temporarily have no referenced Node handles while Android processes input.
-  const keepAlive = setTimeout(() => {}, 120_000)
-  t.after(() => clearTimeout(keepAlive))
   const { browser, page } = await connectAndroidApp()
   t.after(() => browser.close())
   const session = await browser.contexts()[0].newCDPSession(page)
