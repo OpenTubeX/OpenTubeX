@@ -3312,6 +3312,11 @@ a:any-link {
   --logo-icon: url('../../_icons/iconWhiteSmall.svg');
   --logo-text: url('../../_icons/textWhiteSmall.svg');
 
+  /* Both card colors are the same here, which would hide the sweep. */
+  .ft-shimmer {
+    --secondary-card-bg-color: var(--side-nav-active-color);
+  }
+
   /* Tint the existing logo for the header. */
   .topNav .logoIcon,
   .topNav .logoText {
