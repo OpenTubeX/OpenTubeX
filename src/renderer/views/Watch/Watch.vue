@@ -302,6 +302,7 @@
               @sponsorblock-info-change="handleSponsorBlockInfoChange"
               @toggle-shorts-metadata="toggleShortsMetadata"
               @open-phone-panel="openShortsPhonePanel"
+              @full-window-exit="shortsNavigation.discardCoveredScroll"
               @tv-back="leaveTvPlayback"
             >
               <template
