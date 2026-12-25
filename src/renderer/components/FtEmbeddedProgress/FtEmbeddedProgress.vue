@@ -123,17 +123,11 @@ const path = computed(() => {
  * @param {ResizeObserverEntry} entry
  */
 function updateGeometry(entry) {
-  const element = svg.value
-  if (!element) return
-  const box = entry.borderBoxSize?.[0]
-  const nextWidth = box ? box.inlineSize : entry.contentRect.width
-  const nextHeight = box ? box.blockSize : entry.contentRect.height
-  if (nextWidth <= 0 || nextHeight <= 0 || element.closest('.backgroundTab')) return
-  const clampedWidth = Math.max(1, nextWidth)
-  const clampedHeight = Math.max(1, nextHeight)
-  rememberProgressSize(sizeCacheKey, clampedWidth, clampedHeight)
-  if (width.value !== clampedWidth) width.value = clampedWidth
-  if (height.value !== clampedHeight) height.value = clampedHeight
+  const { inlineSize, blockSize } = entry.borderBoxSize[0]
+  if (inlineSize <= 0 || blockSize <= 0 || entry.target.closest('.backgroundTab')) return
+  width.value = Math.max(1, inlineSize)
+  height.value = Math.max(1, blockSize)
+  rememberedProgressSizes.set(sizeCacheKey, { width: width.value, height: height.value })
 }
 
 defineExpose({ lineInsets })
@@ -157,10 +151,6 @@ const progressResizeHandlers = new WeakMap()
 
 function getRememberedProgressSize(key) {
   return rememberedProgressSizes.get(key)
-}
-
-function rememberProgressSize(key, width, height) {
-  rememberedProgressSizes.set(key, { width, height })
 }
 
 function observeProgressResize(element, handler) {

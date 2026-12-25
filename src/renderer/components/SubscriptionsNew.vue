@@ -539,8 +539,6 @@ defineExpose({
   markAllAsSeen,
   refresh: refreshNewContent,
   isLoading,
-  lastRefreshTimestamp: '',
-  nextAutoRefreshTimestamp: '',
   refreshTitle: computed(() => t('Subscriptions.New Content')),
   hasNewContent,
   hasNewContentByCategory

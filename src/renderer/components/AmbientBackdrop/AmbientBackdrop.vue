@@ -12,7 +12,7 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
+import { onMounted, useTemplateRef, watch } from 'vue'
 
 import store from '../../store/index'
 import { AMBIENT_BACKDROP_HEIGHT, AMBIENT_BACKDROP_WIDTH } from '../FtShakaVideoPlayer/opentubex/useAmbientMode'
@@ -30,10 +30,6 @@ onMounted(() => {
   canvas.value.width = AMBIENT_BACKDROP_WIDTH
   canvas.value.height = AMBIENT_BACKDROP_HEIGHT
   ambientBackdropCanvas.value = canvas.value
-})
-
-onBeforeUnmount(() => {
-  if (ambientBackdropCanvas.value === canvas.value) ambientBackdropCanvas.value = null
 })
 </script>
 
