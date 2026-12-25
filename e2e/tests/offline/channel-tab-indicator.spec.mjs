@@ -1,5 +1,5 @@
 import { expectTabHighlightAligned, selectChannelTab } from '../../helpers/tabs.mjs'
-import { test, expect } from '../../helpers/app.mjs'
+import { test, expect, setWindowSize } from '../../helpers/app.mjs'
 
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 const indicatorSelector = '.channelDetails:visible [role="tab"][aria-selected="true"]'
@@ -66,7 +66,7 @@ test('collapses channel search to an accessible icon at narrow widths', async ({
   const input = page.locator('.channelSearch input')
   const toggle = page.getByRole('button', { name: 'Search Channel', exact: true })
   for (const [width, scale] of [[500, 100], [375, 95], [812, 125], [1600, 95]]) {
-    await app.electronApp.evaluate(({ BrowserWindow }, width) => BrowserWindow.getAllWindows()[0].setSize(width, 900), width)
+    await setWindowSize(app, page, { width, height: 900 })
     await page.evaluate(value => window.$store.dispatch('updateUiScale', value), scale)
     if (width * 100 / scale > 800) {
       await expect(toggle).toBeHidden()
@@ -100,7 +100,7 @@ test('moves channel tabs that do not fit into a More menu', { tag: '@scale' }, a
   const more = page.locator('.channelDetails:visible #moreTab')
   await page.evaluate(value => window.$store.dispatch('updateUiScale', value), uiScale)
   for (const [width, locale] of [[375, 'en-US'], [412, 'de-DE'], [760, 'en-US'], [412, 'ar']]) {
-    await app.electronApp.evaluate(({ BrowserWindow }, size) => BrowserWindow.getAllWindows()[0].setSize(size, 900), Math.round(width * uiScale / 100))
+    await setWindowSize(app, page, { width, height: 900 }, uiScale)
     await page.evaluate(locale => { document.querySelector('#app').__vue_app__.config.globalProperties.$i18n.locale = locale }, locale)
     await expectAligned(page)
     await expectTabsFitRow(tabs)
@@ -120,7 +120,7 @@ test('moves channel tabs that do not fit into a More menu', { tag: '@scale' }, a
   }
 
   await page.evaluate(() => { document.querySelector('#app').__vue_app__.config.globalProperties.$i18n.locale = 'en-US' })
-  await app.electronApp.evaluate(({ BrowserWindow }, size) => BrowserWindow.getAllWindows()[0].setSize(size, 900), Math.round(412 * uiScale / 100))
+  await setWindowSize(app, page, { width: 412, height: 900 }, uiScale)
   await expectTabsFitRow(tabs)
   // Arrow keys still cycle through every tab; hidden ones focus the More tab.
   await page.locator('#videosTab').focus()
@@ -138,9 +138,7 @@ test('moves channel tabs that do not fit into a More menu', { tag: '@scale' }, a
 })
 
 test('keeps full channel labels and updates the More menu when labels or available tabs change', async ({ app, page }) => {
-  await app.electronApp.evaluate(({ BrowserWindow }) => {
-    BrowserWindow.getAllWindows()[0].setSize(375, 812)
-  })
+  await setWindowSize(app, page, { width: 375, height: 812 })
   const tabs = page.locator('.channelDetails:visible .tabs')
   const more = page.locator('.channelDetails:visible #moreTab')
   await expectTabsFitRow(tabs)

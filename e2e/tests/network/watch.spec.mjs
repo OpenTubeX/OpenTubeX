@@ -1,7 +1,6 @@
-import { chooseSelectOption, openPlaylistMenuItem, sel, submitSearch, mainProfile } from '../../helpers/app.mjs'
+import { chooseSelectOption, openPlaylistMenuItem, sel, submitSearch, mainProfile, setWindowSize } from '../../helpers/app.mjs'
 import { test, expect, setPlayerFullscreen } from '../../helpers/innertube.mjs'
 import { findWatchComponent, openVideoOrSkip, playWhenLoaded, seekAsViewer, waitForPlaybackOrSkip } from '../../helpers/player.mjs'
-import { setWindowWidth } from '../../helpers/watch-page.mjs'
 
 // "Me at the zoo" - the oldest video on YouTube, short and stable.
 const VIDEO_URL = 'https://www.youtube.com/watch?v=jNQXAC9IVRw'
@@ -366,7 +365,7 @@ test.describe('watch page', () => {
       store.commit('setVerticalTabBarWidth', 180)
     })
     await expect(page.locator('.app')).toHaveClass(/verticalTabs/)
-    await setWindowWidth(app, 660)
+    await setWindowSize(app, page, { width: 660 })
     await expect.poll(async () => {
       const [
         tabBarBox,
@@ -424,7 +423,7 @@ test.describe('watch page', () => {
         actionsBox.y < titleBox.y + titleBox.height
       )
     }).toBe(true)
-    await setWindowWidth(app, 1600)
+    await setWindowSize(app, page, { width: 1600 })
 
     await page.evaluate(() => {
       const store = window.$store
@@ -1295,7 +1294,7 @@ test.describe('custom Shorts player', () => {
     await expect(topControls).toHaveCSS('opacity', '1')
 
     await setPlayerFullscreen(page, false)
-    await setWindowWidth(app, 600)
+    await setWindowSize(app, page, { width: 600 })
     await page.keyboard.press('s')
     await expect(player).toHaveClass(/fullWindow/)
     await expect(player).toHaveCSS('width', '600px')

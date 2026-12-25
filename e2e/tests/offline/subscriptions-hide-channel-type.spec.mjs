@@ -211,9 +211,7 @@ test.describe('de-DE menu labels', () => {
   test('shows readable hide action labels', { tag: '@scale' }, async ({ app, page }) => {
     await goTo(page, 'subscriptions')
     for (const width of [1600, 375]) {
-      await app.electronApp.evaluate(({ BrowserWindow }, width) => {
-        BrowserWindow.getAllWindows()[0].setContentSize(width, 900)
-      }, width)
+      await setWindowSize(app, page, { width, height: 900 })
       for (const category of ['videos', 'posts']) {
         await page.locator(`[data-subscription-feed-tab="${category}"]`).click()
         const menuButton = category === 'posts'

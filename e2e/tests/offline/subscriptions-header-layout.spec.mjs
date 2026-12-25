@@ -40,26 +40,6 @@ test.use({
   }
 })
 
-// The bounds are set in the main process, while the header layout follows a
-// ResizeObserver in the renderer, so the renderer has to catch up before the
-// layout may be read back
-async function setWindowWidth (app, page, width) {
-  const previousWidth = await page.evaluate(() => window.innerWidth)
-
-  await app.electronApp.evaluate(({ BrowserWindow }, targetWidth) => {
-    const browserWindow = BrowserWindow.getAllWindows()[0]
-    const bounds = browserWindow.getBounds()
-    browserWindow.setBounds({ ...bounds, width: targetWidth })
-  }, width)
-
-  await page.waitForFunction(previous => window.innerWidth !== previous, previousWidth)
-
-  // One frame for the ResizeObserver, one for the class it ends up setting
-  await page.evaluate(() => new Promise(resolve => {
-    requestAnimationFrame(() => requestAnimationFrame(resolve))
-  }))
-}
-
 test.describe('subscriptions header layout', () => {
   test('keeps keyboard focus in visual order when the header changes layout', async ({ app, page }) => {
     await goTo(page, 'subscriptions')
@@ -70,7 +50,7 @@ test.describe('subscriptions header layout', () => {
     const placements = { 375: /titleMarkAllSeen/, 640: /titleMarkAllSeen/, 1600: /tabsRow/ }
     for (const width of [375, 1600, 640, 1600]) {
       await markAllSeen.focus()
-      await setWindowWidth(app, page, width)
+      await setWindowSize(app, page, { width })
       await expect(markAllSeen.locator('xpath=..')).toHaveClass(placements[width])
       await expect(markAllSeen).toBeFocused()
       const controls = [
@@ -99,7 +79,7 @@ test.describe('subscriptions header layout', () => {
   test('shows the New feed action and regular feed refresh status on mobile', async ({ app, page }) => {
     await goTo(page, 'subscriptions')
     await page.locator('[data-subscription-feed-tab="all"]').click()
-    await setWindowWidth(app, page, 375)
+    await setWindowSize(app, page, { width: 375 })
 
     const markAllSeen = page.getByRole('button', { name: 'Mark all as seen' })
     await expect(markAllSeen).toBeVisible()
@@ -193,13 +173,13 @@ test.describe('subscriptions header layout', () => {
     await goTo(page, 'subscriptions')
     await page.locator('[data-subscription-feed-tab="all"]').click()
 
-    await setWindowWidth(app, page, 640)
+    await setWindowSize(app, page, { width: 640 })
     const roomySelectWidth = await page.locator('.headerSortSelect .select-text').evaluate(element => {
       return element.getBoundingClientRect().width
     })
     expect(roomySelectWidth).toBeGreaterThanOrEqual(210)
 
-    await setWindowWidth(app, page, 340)
+    await setWindowSize(app, page, { width: 340 })
 
     const layout = await page.evaluate(() => {
       const toBox = element => {
@@ -275,7 +255,7 @@ test.describe('subscriptions header layout', () => {
     expect(Math.abs(wideLayout.row.end - wideLayout.actions.end)).toBeLessThanOrEqual(1)
 
     for (const width of [900, 680, 375, 340]) {
-      await setWindowWidth(app, page, width)
+      await setWindowSize(app, page, { width })
       await expect(page.locator('.subscriptionsHeader')).not.toHaveClass(/singleRow/)
 
       if (width === 900) {
@@ -313,10 +293,10 @@ test.describe('subscriptions header layout', () => {
   test('merges the rows again when the window grows back', async ({ app, page }) => {
     await goTo(page, 'subscriptions')
 
-    await setWindowWidth(app, page, 800)
+    await setWindowSize(app, page, { width: 800 })
     await expect(page.locator('.subscriptionsHeader')).not.toHaveClass(/singleRow/)
 
-    await setWindowWidth(app, page, 1600)
+    await setWindowSize(app, page, { width: 1600 })
     await expect(page.locator('.subscriptionsHeader')).toHaveClass(/singleRow/)
 
     // The layout has to settle instead of flipping between the two
@@ -337,7 +317,7 @@ test.describe('subscriptions header layout', () => {
     await expect(page.locator('[data-subscription-feed-tab]')).toHaveCount(5)
 
     for (const width of [500, 375]) {
-      await setWindowWidth(app, page, width)
+      await setWindowSize(app, page, { width })
       await expect(page.locator('[data-subscription-feed-tab]')).toHaveCount(5)
 
       const layout = await page.evaluate(() => {
@@ -364,7 +344,7 @@ test.describe('subscriptions header layout', () => {
       BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(2)
     })
     await goTo(page, 'subscriptions')
-    await setWindowWidth(app, page, 375)
+    await setWindowSize(app, page, { width: 375 })
 
     const layout = await page.evaluate(() => {
       const container = document.querySelector('.tabs').getBoundingClientRect()

@@ -170,7 +170,7 @@ test.describe('tab bar', () => {
       })
     }
 
-    await app.electronApp.evaluate(({ BrowserWindow }, width) => BrowserWindow.getAllWindows()[0].setSize(width, 800), Math.round(550 * uiScale / 100))
+    await setWindowSize(app, page, { width: 550, height: 800 }, uiScale)
     await expect(page.locator('.tabsContainer > .os-scrollbar-horizontal')).toHaveClass(/os-scrollbar-visible/)
     const before = await geometry()
     expect(before.tabs[0].width).toBeGreaterThan(100)
@@ -647,19 +647,13 @@ test.describe('tab bar', () => {
     const savedIndicator = page.getByRole('combobox', { name: 'Tab loading style', exact: true })
     await expect(savedIndicator).toHaveText('Dot (classic)')
     for (const width of [1600, 732, 520]) {
-      await app.electronApp.evaluate(({ BrowserWindow }, width) => {
-        const window = BrowserWindow.getAllWindows()[0]
-        window.setBounds({ ...window.getBounds(), width, height: 800 })
-      }, width)
+      await setWindowSize(app, page, { width, height: 800 })
       await savedIndicator.scrollIntoViewIfNeeded()
       await expect(savedIndicator).toBeVisible()
       await expect.poll(() => page.locator('.settingsRow').filter({ has: savedIndicator }).locator('.settingsRowTitle')
         .evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
     }
-    await app.electronApp.evaluate(({ BrowserWindow }) => {
-      const window = BrowserWindow.getAllWindows()[0]
-      window.setBounds({ ...window.getBounds(), width: 1600, height: 900 })
-    })
+    await setWindowSize(app, page, { width: 1600, height: 900 })
     await page.locator('.settingsCloseButton').click()
 
     const watchTab = await page.evaluate(() => window.ftElectron.tabs.create({

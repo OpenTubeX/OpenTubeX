@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection, readSettings } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, readSettings, setWindowSize } from '../../helpers/app.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 const videos = Array.from({ length: 30 }, (_, index) => ({
@@ -11,14 +11,6 @@ const videos = Array.from({ length: 30 }, (_, index) => ({
   timeAdded: 1700000000000 + index,
   type: 'video'
 }))
-
-async function resize(app, page, width, uiScale) {
-  await app.electronApp.evaluate(({ BrowserWindow }, { width, uiScale }) => {
-    const window = BrowserWindow.getAllWindows()[0]
-    window.setContentSize(Math.round(width * uiScale / 100), 900)
-  }, { width, uiScale })
-  await expect.poll(() => page.evaluate(width => Math.abs(window.innerWidth - width), width)).toBeLessThanOrEqual(1)
-}
 
 async function openPlaylist(page) {
   await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
@@ -126,11 +118,11 @@ test.describe('playlist thumbnail sizing', { tag: '@scale' }, () => {
     }
 
     for (const trigger of ['smaller list thumbnails', 'wider viewport', 'grid layout', 'smaller grid thumbnails']) {
-      await resize(app, page, trigger === 'wider viewport' ? 812 : 1440, uiScale)
+      await setWindowSize(app, page, { width: trigger === 'wider viewport' ? 812 : 1440, height: 900 }, uiScale)
       await update({ updatePlaylistViewType: trigger === 'smaller grid thumbnails' ? 'grid' : 'list', updatePlaylistThumbnailSize: trigger === 'grid layout' ? 100 : 180 })
       await scrollToBottom()
       const previousHeight = await page.evaluate(() => document.documentElement.scrollHeight)
-      if (trigger === 'wider viewport') await resize(app, page, 1440, uiScale)
+      if (trigger === 'wider viewport') await setWindowSize(app, page, { width: 1440 }, uiScale)
       else if (trigger === 'grid layout') await update({ updatePlaylistViewType: 'grid' })
       else await update({ updatePlaylistThumbnailSize: 60 })
 

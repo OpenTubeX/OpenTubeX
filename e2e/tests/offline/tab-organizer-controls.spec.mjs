@@ -1,4 +1,4 @@
-import { test, expect, expectScrollAtRenderedEnd } from '../../helpers/app.mjs'
+import { test, expect, expectScrollAtRenderedEnd, setWindowSize } from '../../helpers/app.mjs'
 
 async function failNextTabRequest(app, channel) {
   await app.electronApp.evaluate(({ ipcMain }, channel) => {
@@ -91,7 +91,7 @@ test.describe('organizer controls', { tag: '@scale' }, () => {
   test.use({ seed: { settings: { currentLocale: 'en-US', baseTheme: 'openTubeXDark', fetchSubscriptionsAutomatically: false } } })
 
   test('shares one desktop row, wraps without overflow, and creates groups in a focused dialog', async ({ app, page, uiScale }) => {
-    await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setBounds({ width: 1920, height: 1080 }))
+    await setWindowSize(app, page, { width: 1920, height: 1080 })
     await page.evaluate(async () => {
       for (let index = 0; index < 30; index++) {
         await window.ftElectron.tabs.create({ route: { path: '/subscriptions' }, title: `Organizer tab ${index}`, activate: false, lazyLoad: true })
@@ -158,8 +158,7 @@ test.describe('organizer controls', { tag: '@scale' }, () => {
     await expect(organizer.locator('.recentlyClosed .closedTabRow')).toHaveCount(1)
 
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
-    await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setBounds({ width: 375, height: 800 }))
-    await expect.poll(async () => Math.abs(await page.evaluate(() => innerWidth) - 375 * 100 / uiScale)).toBeLessThanOrEqual(1)
+    await setWindowSize(app, page, { width: 375, height: 800 })
     await expect.poll(() => organizer.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expectScrollAtRenderedEnd(scroller)
@@ -173,7 +172,7 @@ test.describe('organizer controls', { tag: '@scale' }, () => {
     for (const height of [800, 1080]) {
       await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
       const previousRange = await scroller.evaluate(element => element.scrollHeight - element.clientHeight)
-      await app.electronApp.evaluate(({ BrowserWindow }, height) => BrowserWindow.getAllWindows()[0].setBounds({ width: 1920, height }), height)
+      await setWindowSize(app, page, { width: 1920, height })
       await expect.poll(() => scroller.evaluate(element => element.scrollHeight - element.clientHeight)).toBeLessThan(previousRange)
       await expectScrollAtRenderedEnd(scroller)
       await expect(scrollbar).not.toHaveClass(/os-scrollbar-unusable/)

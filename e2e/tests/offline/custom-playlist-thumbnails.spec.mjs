@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { test, expect, goTo, goToSettingsSection, openPlaylistMenuItem, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, openPlaylistMenuItem, readDatastore, setWindowSize } from '../../helpers/app.mjs'
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 const playlistId = 'custom-thumbnail-playlist'
@@ -264,12 +264,7 @@ test('thumbnail controls fit list and grid layouts', { tag: '@scale' }, async ({
     await dispatch(page, 'updatePlaylistViewType', view)
     for (const width of [1440, 700, 375]) {
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-      await app.electronApp.evaluate(({ BrowserWindow }, { width, uiScale }) => {
-        const window = BrowserWindow.getAllWindows()[0]
-        window.setMinimumSize(0, 0)
-        window.setContentSize(Math.round(width * uiScale / 100), Math.round(900 * uiScale / 100))
-      }, { width, uiScale })
-      await expect.poll(() => page.evaluate(width => Math.abs(innerWidth - width), width)).toBeLessThanOrEqual(1)
+      await setWindowSize(app, page, { width, height: 900 }, uiScale)
       await expect(preview(page)).toBeVisible()
       await picker(page).getByRole('button', { name: 'Restore default thumbnail' }).scrollIntoViewIfNeeded()
       const overflow = await picker(page).evaluate(element => {

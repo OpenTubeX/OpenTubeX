@@ -762,26 +762,38 @@ export async function expectProfileDropdownSettled(dropdown) {
 
 /**
  * Resizes the window and waits until the renderer has laid out at the new
- * size, then returns the resulting viewport.
+ * size, then returns the resulting viewport. Leave out a side to keep it.
  *
  * @param {import('@playwright/test').ElectronApplication} electronApp
  * @param {import('@playwright/test').Page} page
- * @param {{ width: number, height: number }} size
+ * @param {{ width?: number, height?: number }} size
+ * @param {number} [uiScale] Takes the size in CSS pixels at this UI Scale
+ *   instead of in window pixels, and allows sizes below the app's minimum
  */
-export async function setWindowSize({ electronApp }, page, size) {
+export async function setWindowSize({ electronApp }, page, size, uiScale) {
   const before = await getViewport(page)
+  // Chromium rounds the CSS size down, after adding a pixel when zoomed in.
+  const round = uiScale > 100 ? Math.floor : Math.ceil
+  const bounds = uiScale
+    ? Object.fromEntries(Object.entries(size).map(([side, value]) => [side, round(value * uiScale / 100)]))
+    : size
 
-  const changed = await electronApp.evaluate(({ BrowserWindow }, bounds) => {
+  const changed = await electronApp.evaluate(({ BrowserWindow }, { bounds, liftMinimum }) => {
     const browserWindow = BrowserWindow.getAllWindows()[0]
+    if (liftMinimum) browserWindow.setMinimumSize(1, 1)
     const before = browserWindow.getBounds()
     browserWindow.setBounds({ ...before, ...bounds })
     return ['width', 'height'].filter(side => bounds[side] !== undefined && bounds[side] !== before[side])
-  }, size)
+  }, { bounds, liftMinimum: Boolean(uiScale) })
 
-  await expect.poll(async () => {
-    const viewport = await getViewport(page)
-    return changed.every(side => viewport[side] !== before[side])
-  }).toBe(true)
+  if (uiScale) {
+    await expect.poll(() => getViewport(page)).toMatchObject(size)
+  } else {
+    await expect.poll(async () => {
+      const viewport = await getViewport(page)
+      return changed.every(side => viewport[side] !== before[side])
+    }).toBe(true)
+  }
   // The viewport size changes before the resize event is dispatched on a later frame.
   // Wait for it so its listeners cannot undo state the caller sets up next.
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))

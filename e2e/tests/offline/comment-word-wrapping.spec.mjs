@@ -1,4 +1,4 @@
-import { test, expect } from '../../helpers/app.mjs'
+import { test, expect, setWindowSize } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -21,10 +21,7 @@ test('wraps long unbroken words in comments and replies at wide and narrow width
   }
 
   for (const width of [1600, 640, 360]) {
-    await app.electronApp.evaluate(({ BrowserWindow }, { width, uiScale }) => {
-      BrowserWindow.getAllWindows()[0].setContentSize(Math.round(width * uiScale / 100), Math.round(900 * uiScale / 100))
-    }, { width, uiScale })
-    await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width)
+    await setWindowSize(app, page, { width, height: 900 }, uiScale)
     if (width === 360) {
       await page.locator('.phoneCommentsOpen').click()
       await expect(page.locator('.mobileSheet[open]')).toBeVisible()

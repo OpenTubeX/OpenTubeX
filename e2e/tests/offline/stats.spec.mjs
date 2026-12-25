@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection, waitForAppReady, expectScrollAtRenderedEnd } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, waitForAppReady, expectScrollAtRenderedEnd, setWindowSize } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { decryptSyncDocument, encryptSyncDocument, syncCollectionContext } from '../../../src/renderer/helpers/sync-server-privacy.js'
@@ -176,9 +176,7 @@ test.describe('synced watch stats', () => {
     await expectNoOverflow()
     await picker.getByRole('button', { name: 'Living room tablet', exact: true }).click()
     await expectIndicatorAligned()
-    await app.electronApp.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0]?.setBounds({ x: 0, y: 0, width: 480, height: 800 })
-    })
+    await setWindowSize(app, page, { width: 480, height: 800 })
     await expect(scrollbar).not.toHaveClass(/os-scrollbar-unusable/)
     await expect(picker).toHaveClass(/fadeRight/)
     await expect(picker).toHaveCSS('mask-image', /linear-gradient/)
@@ -200,9 +198,7 @@ test.describe('synced watch stats', () => {
     await expect(picker).not.toHaveClass(/fadeRight/)
 
     // Expanding the viewport must remove both the stale offset and fades.
-    await app.electronApp.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0]?.setBounds({ x: 0, y: 0, width: 1600, height: 900 })
-    })
+    await setWindowSize(app, page, { width: 1600, height: 900 })
     await expectNoOverflow()
     await expectIndicatorAligned()
 
@@ -337,13 +333,13 @@ test.describe('synced watch stats', () => {
     await page.getByRole('button', { name: 'Replace old device', exact: true }).click()
     dialog = page.getByRole('dialog', { name: 'Replace old device' })
     await dialog.getByRole('radio', { name: /Keep larger daily total/ }).check()
-    await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(430, 750))
+    await setWindowSize(app, page, { width: 430, height: 750 })
     await page.evaluate(() => window.$store.dispatch('updateUiScale', 125))
     const scroller = dialog.locator('.promptContentScroller')
     await expect(scroller.locator(':scope > .os-scrollbar-vertical')).not.toHaveClass(/os-scrollbar-unusable/)
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expectScrollAtRenderedEnd(scroller)
-    await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(1600, 1000))
+    await setWindowSize(app, page, { width: 1600, height: 1000 })
     await page.evaluate(() => window.$store.dispatch('updateUiScale', 100))
     await expect(scroller.locator(':scope > .os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)
     await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0)
@@ -523,10 +519,7 @@ test.describe('synced watch stats', () => {
     await goTo(page, 'stats')
     await expect(page.locator('.summaryCard').filter({ hasText: 'Total watch time' }).locator('strong')).toHaveText('30 min')
     await expect(page.getByRole('group', { name: 'Devices' })).toBeVisible()
-    await app.electronApp.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0]?.setBounds({ x: 0, y: 0, width: 480, height: 800 })
-    })
-    await expect.poll(() => page.evaluate(() => window.innerWidth)).toBeLessThan(500)
+    await setWindowSize(app, page, { width: 480, height: 800 })
     await expect.poll(() => page.locator('.statsHeader').evaluate(header => {
       const title = header.querySelector('h2').getBoundingClientRect()
       const control = header.querySelector('.deviceSegments').getBoundingClientRect()

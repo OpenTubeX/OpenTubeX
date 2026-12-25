@@ -3,25 +3,6 @@ import { readFile } from 'node:fs/promises'
 import { test, expect, goTo, goToSettingsSection, readSettings, openNewWindowFromTabBar, openThemeGallery, setWindowSize, readDatastore, waitForAppReady } from '../../helpers/app.mjs'
 import { DEFAULT_CUSTOM_THEME } from '../../../src/customTheme.js'
 
-// Fractional UI scales round innerWidth, so try neighbouring device widths
-// until the window reaches the requested CSS width. Narrow widths at 95% fall
-// below Electron's minimum window width, so lift it for the test.
-async function resizeToCssWidth(app, page, width, uiScale) {
-  const base = Math.round(width * uiScale / 100)
-  for (const offset of [0, 1, -1, 2, -2]) {
-    await app.electronApp.evaluate(({ BrowserWindow }, width) => {
-      const window = BrowserWindow.getAllWindows()[0]
-      window.setMinimumSize(1, 1)
-      window.setBounds({ ...window.getBounds(), width })
-    }, base + offset)
-    try {
-      await expect.poll(() => page.evaluate(() => window.innerWidth), { timeout: 2000 }).toBe(width)
-      return
-    } catch {}
-  }
-  await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(width)
-}
-
 const channelAvatar = `data:image/svg+xml;base64,${(await readFile(new URL('../../fixtures/media/avatar.svg', import.meta.url))).toString('base64')}`
 
 // The main profile ('allChannels') must exist in any seeded profiles.db,
@@ -565,11 +546,11 @@ test.describe('profile manager presentation', () => {
 
   test('clamps the scroll position of the profile editor when the window widens', { tag: '@scale' }, async ({ app, page, uiScale }) => {
     await openProfileEditor(page, 'Second profile')
-    await resizeToCssWidth(app, page, 350, uiScale)
+    await setWindowSize(app, page, { width: 350 }, uiScale)
     const scroller = page.locator('.settingsSubpageScroll')
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-    await resizeToCssWidth(app, page, 940, uiScale)
+    await setWindowSize(app, page, { width: 940 }, uiScale)
     await expect.poll(() => scroller.evaluate(element => {
       const content = element.firstElementChild
       const contentEnd = content.getBoundingClientRect().bottom -
@@ -599,7 +580,7 @@ test.describe('profile manager presentation', () => {
     await expect(subscriptions).toBeFocused()
     await customization.click()
     for (const width of [1200, 940, 375]) {
-      await resizeToCssWidth(app, page, width, uiScale)
+      await setWindowSize(app, page, { width }, uiScale)
       await expect(customization).toHaveAttribute('aria-selected', 'true')
       await expect(page.locator('.selectionActions')).toBeHidden()
       await subscriptions.click()
@@ -665,7 +646,7 @@ test.describe('profile manager presentation', () => {
     await openProfileEditor(page, 'Second profile')
     await page.getByRole('tab', { name: 'Manage profile subscriptions', exact: true }).click()
     await setWindowSize(app, page, { width: Math.round(400 * uiScale / 100), height: Math.round(700 * uiScale / 100) })
-    await resizeToCssWidth(app, page, 350, uiScale)
+    await setWindowSize(app, page, { width: 350 }, uiScale)
     await page.locator('.selectionActions').getByRole('button', { name: 'Select All', exact: true }).click()
     await page.locator('.selectionActions').getByRole('button', { name: 'Delete Selected', exact: true }).click()
     const scroller = page.locator('.settingsSubpageScroll')

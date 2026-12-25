@@ -1,4 +1,4 @@
-import { test, expect, goTo, openNewWindowFromTabBar, waitForAppReady, mainProfile } from '../../helpers/app.mjs'
+import { test, expect, goTo, openNewWindowFromTabBar, waitForAppReady, mainProfile, setWindowSize } from '../../helpers/app.mjs'
 import { expectTabHighlightAligned } from '../../helpers/tabs.mjs'
 import { encryptSyncDocument, decryptSyncDocument, syncCollectionContext } from '../../../src/renderer/helpers/sync-server-privacy.js'
 
@@ -297,16 +297,7 @@ test.describe('new subscriptions feed', () => {
     await expect(tabs).toHaveCount(4)
 
     for (const width of [640, 500, 375, 340, 640]) {
-      await app.electronApp.evaluate(({ BrowserWindow }, width) => {
-        BrowserWindow.getAllWindows()[0].setBounds({ width, height: 900 })
-      }, width)
-      await page.waitForFunction(({ width, uiScale }) => {
-        return Math.abs(window.innerWidth - width * 100 / uiScale) <= 2
-      }, { width, uiScale })
-      // The predicate runs in the frame that first sees the new width, before
-      // that frame's resize observers re-measure the single-row header. Wait
-      // for the next frame so measurements see the layout that was painted.
-      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      await setWindowSize(app, page, { width, height: 900 })
 
       await expect.poll(() => tabs.evaluateAll(elements => {
         const tops = elements.map(element => element.getBoundingClientRect().top)
@@ -404,7 +395,7 @@ test.describe('new subscriptions feed', () => {
     }, translations)
     await expect(tabs.locator('.tabLabel > span')).toHaveText(translations)
     for (const scale of [95, 125]) {
-      await app.electronApp.evaluate(({ BrowserWindow }, scale) => BrowserWindow.getAllWindows()[0].setSize(Math.round(700 * scale / 100), 900), scale)
+      await setWindowSize(app, page, { width: 700 * scale / 100, height: 900 })
       await page.evaluate(value => window.$store.dispatch('updateUiScale', value), scale)
       await expect.poll(() => tabs.evaluate(element => {
         const box = element.getBoundingClientRect()

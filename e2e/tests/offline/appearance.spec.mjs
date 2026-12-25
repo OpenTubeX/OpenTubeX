@@ -50,14 +50,6 @@ async function readSavedThemes (userDataDir) {
   return themes.sort((left, right) => left.name.localeCompare(right.name))
 }
 
-async function setWindowWidth (app, width) {
-  await app.electronApp.evaluate(({ BrowserWindow }, targetWidth) => {
-    const browserWindow = BrowserWindow.getAllWindows()[0]
-    const bounds = browserWindow.getBounds()
-    browserWindow.setBounds({ ...bounds, width: targetWidth })
-  }, width)
-}
-
 async function enableVerticalTabBar (page, width) {
   await page.evaluate((tabBarWidth) => {
     const store = window.$store
@@ -468,7 +460,7 @@ test.describe('custom theme editor', () => {
     await goToSettingsSection(page, 'theme')
     await openCustomThemeEditor(page)
     for (const [width, scale] of [[1200, 1], [420, 1], [500, 1.25]]) {
-      await setWindowWidth(app, width)
+      await setWindowSize(app, page, { width })
       await page.evaluate(value => window.ftElectron.setZoomFactor(value), scale)
       const buttons = page.locator('.fileActions button')
       await expect(buttons).toHaveCount(4)
@@ -497,7 +489,7 @@ test.describe('custom theme editor', () => {
   })
 
   test('clamps the color-source list after a responsive reflow', async ({ app, page }) => {
-    await setWindowWidth(app, 420)
+    await setWindowSize(app, page, { width: 420 })
     await goToSettingsSection(page, 'theme')
     await openCustomThemeEditor(page)
     await page.getByRole('button', { name: 'Page background', exact: true }).click()
@@ -509,7 +501,7 @@ test.describe('custom theme editor', () => {
     await list.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expect.poll(() => list.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
 
-    await setWindowWidth(app, 1200)
+    await setWindowSize(app, page, { width: 1200 })
     await expect.poll(() => list.evaluate((element) => {
       const content = element.querySelector('.colorSourceContent')
       const contentEnd = content.offsetTop + content.offsetHeight +
@@ -990,7 +982,7 @@ test.describe('top nav beside the vertical tab bar', () => {
     // Wide enough viewport for the 3-column grid, but the top nav itself (beside
     // the 220px tab column) is not — the profile selector on the inline-end must
     // not overflow off the right edge (the grid must fall back to the flex row).
-    await setWindowWidth(app, 1000)
+    await setWindowSize(app, page, { width: 1000 })
     const profiles = page.locator('.topNav .profiles')
     await expect.poll(async () => {
       const [tabBarBox, profilesBox] = await Promise.all([
@@ -1005,7 +997,7 @@ test.describe('top nav beside the vertical tab bar', () => {
     }).toBe(true)
 
     // Mobile layout: the fixed search bar opens beside the tab column, not behind it.
-    await setWindowWidth(app, 660)
+    await setWindowSize(app, page, { width: 660 })
     await page.locator('.topNav .navSearchButton').click()
     const searchContainer = page.locator('.topNav .searchContainer')
     await expect.poll(async () => {
@@ -1070,7 +1062,7 @@ test.describe('narrow layout top padding', () => {
     // On mobile widths the top nav is fixed and taller when a tab bar is
     // present; the page content must keep a gap below it instead of tucking
     // underneath (previously the content sat flush against the nav).
-    await setWindowWidth(app, 560)
+    await setWindowSize(app, page, { width: 560 })
     const routerView = page.locator('.app > .routerView').first()
     await expect.poll(async () => {
       const [topNavBox, routerBox] = await Promise.all([

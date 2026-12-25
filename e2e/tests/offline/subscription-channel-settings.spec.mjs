@@ -47,8 +47,7 @@ test.describe('subscription settings layout', { tag: '@scale' }, () => {
     const settings = await goToSettingsSection(page, 'channel')
     await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
     for (const width of [1600, 480]) {
-      await app.electronApp.evaluate(({ BrowserWindow }, width) => BrowserWindow.getAllWindows()[0].setBounds({ width, height: 1000 }), width)
-      await expect.poll(() => page.evaluate(() => innerWidth)).toBeCloseTo(width * 100 / uiScale, 0)
+      await setWindowSize(app, page, { width, height: 1000 })
       const card = page.locator('.channelSettings').first()
       await card.scrollIntoViewIfNeeded()
       expect.soft(await card.evaluate(element => {
@@ -96,8 +95,7 @@ test.describe('subscription settings layout', { tag: '@scale' }, () => {
     const toolbar = page.locator('.channelSelectionToolbar')
     const scroller = page.locator('.channelSettingsScroller')
     for (const width of [1600, 480]) {
-      await app.electronApp.evaluate(({ BrowserWindow }, width) => BrowserWindow.getAllWindows()[0].setBounds({ width, height: 1000 }), width)
-      await expect.poll(() => page.evaluate(() => innerWidth)).toBeCloseTo(width * 100 / uiScale, 0)
+      await setWindowSize(app, page, { width, height: 1000 })
       await scroller.evaluate(element => { element.scrollTop = 0 })
       const initialBounds = await toolbar.boundingBox()
       await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
@@ -119,8 +117,7 @@ test.describe('subscription settings layout', { tag: '@scale' }, () => {
     const scrollbar = scroller.locator(':scope > .os-scrollbar-vertical')
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
     const previousRange = await scroller.evaluate(element => element.scrollHeight - element.clientHeight)
-    await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setBounds({ width: 1600, height: 1000 }))
-    await expect.poll(async () => Math.abs(await page.evaluate(() => innerWidth) - 1600 * 100 / uiScale)).toBeLessThanOrEqual(1)
+    await setWindowSize(app, page, { width: 1600, height: 1000 })
     await expect.poll(() => scroller.evaluate(element => element.scrollHeight - element.clientHeight)).toBeLessThan(previousRange)
     await expectScrollAtRenderedEnd(scroller)
     await expect(scrollbar).not.toHaveClass(/os-scrollbar-unusable/)

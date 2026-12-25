@@ -1,7 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { cloneDefaultCustomTheme } from '../../../src/customTheme.js'
-import { test, expect, goToSettingsSection, openThemeDiscovery } from '../../helpers/app.mjs'
+import { test, expect, goToSettingsSection, openThemeDiscovery, setWindowSize } from '../../helpers/app.mjs'
 
 test.use({ seed: { settings: { generalAutoLoadMorePaginatedItemsEnabled: false } } })
 
@@ -287,9 +287,7 @@ for (const scale of [85, 110]) {
     await expect(gallery.getByRole('button', { name: 'Load more', exact: true })).toHaveCount(0)
     await expect.poll(() => scroller.evaluate(element => Math.abs(element.scrollTop - Math.max(0, element.scrollHeight - element.clientHeight)))).toBeLessThanOrEqual(1)
     await expect(scroller.locator('.os-scrollbar-vertical')).not.toHaveClass(/os-scrollbar-unusable/)
-    await app.electronApp.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0].setBounds({ width: 1900, height: 1200 })
-    })
+    await setWindowSize(app, page, { width: 1900, height: 1200 })
     await expect.poll(() => scroller.evaluate(element => Math.abs(element.scrollTop - Math.max(0, element.scrollHeight - element.clientHeight)))).toBeLessThanOrEqual(1)
     count = 0
     // DOM activation preserves the obsolete bottom offset until the response.

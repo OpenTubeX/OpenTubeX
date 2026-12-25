@@ -1,7 +1,7 @@
-import { sel, setPlayerFullscreen, test, expect } from '../../helpers/app.mjs'
+import { sel, setPlayerFullscreen, setWindowSize, test, expect } from '../../helpers/app.mjs'
 import { findWatchComponent, openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
-import { WATCH_PAGE_SEED, setWindowWidth } from '../../helpers/watch-page.mjs'
+import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
 
 test.use({ seed: { settings: WATCH_PAGE_SEED } })
 
@@ -364,7 +364,7 @@ test.describe('fullscreen captions', () => {
     const windowedFontSizes = await getFontSizes()
 
     // The player is only a couple of hundred pixels tall here, so the captions shrink down to their legible minimum.
-    await setWindowWidth(app, 400)
+    await setWindowSize(app, page, { width: 400 })
     await expect.poll(getFontSizes).toEqual([10, 10])
 
     // Fullscreen grows the captions with the player.

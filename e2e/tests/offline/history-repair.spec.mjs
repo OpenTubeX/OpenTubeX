@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { test, expect, goTo } from '../../helpers/app.mjs'
+import { test, expect, goTo, setWindowSize } from '../../helpers/app.mjs'
 import { installFakeYtDlp } from '../../helpers/fake-yt-dlp.mjs'
 
 const timeWatched = Date.now() - 1000
@@ -211,9 +211,7 @@ test.describe('German repair explanation', () => {
       const bounds = element.getBoundingClientRect()
       return bounds.top >= 0 && bounds.bottom <= window.innerHeight
     })).toBe(true)
-    await app.electronApp.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0].setContentSize(850, 900)
-    })
+    await setWindowSize(app, page, { width: 850, height: 900 })
     await expect.poll(() => scroller.evaluate(element => ({
       scrollTop: element.scrollTop,
       hasVisibleScrollbar: element.querySelector(':scope > .os-scrollbar-vertical')?.classList.contains('os-scrollbar-visible') ?? false

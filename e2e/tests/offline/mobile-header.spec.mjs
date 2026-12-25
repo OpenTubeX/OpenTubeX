@@ -1,22 +1,5 @@
 import { test, expect, goTo, keepAppClasses, setWindowSize } from '../../helpers/app.mjs'
 
-// Fractional UI scales round innerWidth, so try neighbouring device widths
-// until the window reaches the requested CSS width.
-async function resizeToCssWidth(app, page, width, height, zoom) {
-  const base = Math.round(width * zoom)
-  for (const offset of [0, 1, -1, 2, -2]) {
-    await app.electronApp.evaluate(({ BrowserWindow }, size) => {
-      const window = BrowserWindow.getAllWindows()[0]
-      window.setBounds({ ...window.getBounds(), ...size })
-    }, { width: base + offset, ...height ? { height: Math.round(height * zoom) } : {} })
-    try {
-      await expect.poll(() => page.evaluate(() => window.innerWidth), { timeout: 2000 }).toBe(width)
-      return
-    } catch {}
-  }
-  await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(width)
-}
-
 test.describe('centered desktop header', { tag: '@scale' }, () => {
   test('centers search with space on both sides and removes logo text before collapsing search', async ({ app, page, uiScale }) => {
     const pageErrors = []
@@ -33,7 +16,7 @@ test.describe('centered desktop header', { tag: '@scale' }, () => {
         store.commit('setSyncServerStatus', extraActions ? 'syncing' : 'idle')
       }, { tabPosition, extraActions })
       for (const width of [1280, 735, 680]) {
-        await resizeToCssWidth(app, page, width, 820, uiScale / 100)
+        await setWindowSize(app, page, { width, height: 820 }, uiScale)
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
         const header = page.locator('.topNav')
         const search = header.locator('.searchContainer')
@@ -113,11 +96,7 @@ test('phone header honors settings and downloads placement', async ({ app, page 
   // Reach the smaller phone viewport below Electron's minimum window width.
   await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(1.25))
   for (const width of [280, 390]) {
-    await app.electronApp.evaluate(({ BrowserWindow }, width) => {
-      const window = BrowserWindow.getAllWindows()[0]
-      window.setBounds({ ...window.getBounds(), width })
-    }, Math.round(width * 1.25))
-    await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(width)
+    await setWindowSize(app, page, { width }, 125)
     await expect(header.locator('.downloadsButton, .settingsButton')).toHaveCount(width === 280 ? 0 : 2)
   }
   await header.locator('.downloadsButton').click()

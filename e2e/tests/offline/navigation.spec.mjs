@@ -9,14 +9,7 @@ async function expectHeight(locator, pixels) {
 
 test.describe('navigation options outline', { tag: '@scale' }, () => {
   test('clamps scrolling after wider layouts and shorter translated labels', async ({ app, page, uiScale }) => {
-    await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setMinimumSize(0, 0))
-    async function resize(width) {
-      await app.electronApp.evaluate(({ BrowserWindow }, bounds) => {
-        const window = BrowserWindow.getAllWindows()[0]
-        window.setBounds({ ...window.getBounds(), ...bounds })
-      }, { width: Math.round(width * uiScale / 100), height: Math.round(650 * uiScale / 100) })
-      await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width)
-    }
+    const resize = width => setWindowSize(app, page, { width, height: 650 }, uiScale)
     await resize(900)
     await goToSettingsSection(page, 'layout')
     await page.getByRole('button', { name: 'Maximize', exact: true }).click()

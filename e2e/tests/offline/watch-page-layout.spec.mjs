@@ -4,7 +4,7 @@ import { sel, setPlayerFullscreen, setWindowSize, test, expect, submitSearch } f
 import { activeTab, openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { DEMO_MEDIA_PATH, demoPlayerResponse, routeDemoMedia } from '../../helpers/media.mjs'
-import { WATCH_PAGE_SEED, setWindowWidth } from '../../helpers/watch-page.mjs'
+import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
 
 test.use({ seed: { settings: WATCH_PAGE_SEED } })
 
@@ -343,7 +343,7 @@ test.describe('with many playlists', () => {
 test('keeps watch metadata and comment filters inside a narrow viewport', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   await openMockedVideo(page)
-  await setWindowWidth(app, 520)
+  await setWindowSize(app, page, { width: 520 })
 
   // Phones show the views and date on the Description card below the video info
   const videoInfo = page.locator('.infoArea .watchVideoInfo')

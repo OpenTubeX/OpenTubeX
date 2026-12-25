@@ -1,11 +1,4 @@
-import { test, expect, goToSettingsSection } from '../../helpers/app.mjs'
-
-async function resize(app, page, width, uiScale) {
-  await app.electronApp.evaluate(({ BrowserWindow }, width) => BrowserWindow.getAllWindows()[0].setBounds({ width, height: 1000 }), width)
-  await expect.poll(() => page.evaluate(({ width, uiScale }) => Math.abs(window.innerWidth - width * 100 / uiScale), { width, uiScale })).toBeLessThanOrEqual(1)
-  // Let ResizeObserver switch the settings layout before selecting a category.
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-}
+import { test, expect, goToSettingsSection, setWindowSize } from '../../helpers/app.mjs'
 
 async function openCategory(page, category) {
   const menuSection = category === 'channel' ? 'subscriptions' : category
@@ -27,7 +20,7 @@ async function expectReadableRows(app, page, uiScale, category) {
   for (const [width, direction] of [[561, 'ltr'], [450, 'ltr'], [561, 'rtl']]) {
     await content.evaluate(element => { element.scrollTop = element.scrollHeight })
     // Keep a 480 CSS px viewport so the forced 450px content still fits at 125%.
-    await resize(app, page, width === 450 ? Math.round(480 * uiScale / 100) : 1600, uiScale)
+    await setWindowSize(app, page, { width: width === 450 ? 480 : 1600, height: 900 }, uiScale)
     await content.evaluate((element, width) => { element.style.inlineSize = `${width}px` }, width)
     await page.evaluate(value => { document.body.dir = value }, direction)
     const rows = await section.locator('.settingsRow').evaluateAll(elements => elements.map(row => {
@@ -103,13 +96,13 @@ test.describe('settings control spacing', { tag: '@scale' }, () => {
       ['subscriptions', 'Subscription settings', '.channelSettingsHeader .ft-input-component', '.channelSettingsScroller'],
       ['channel', /Manage saved channels/, '.settingsSubpageContent .channelSearch', '.channelListContainer']
     ]) {
-      await resize(app, page, 1600, uiScale)
+      await setWindowSize(app, page, { width: 1600, height: 1000 })
       const section = await openCategory(page, 'channel')
       await section.getByRole('button', { name, exact: typeof name === 'string' }).click()
       const field = page.locator(selector)
       await expect(field).toBeVisible()
       for (const width of [1600, 480, 1600]) {
-        await resize(app, page, width, uiScale)
+        await setWindowSize(app, page, { width, height: 1000 })
         const gap = await field.evaluate(element => {
           const parent = element.parentElement
           const style = getComputedStyle(parent)

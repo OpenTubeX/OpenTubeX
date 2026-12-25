@@ -163,16 +163,8 @@ test.describe('quick settings select interactions', () => {
 })
 
 test.describe('compact quick settings', { tag: '@scale' }, () => {
-  async function resize(app, page, width, uiScale) {
-    await app.electronApp.evaluate(({ BrowserWindow }, size) => {
-      const window = BrowserWindow.getAllWindows()[0]
-      window.setBounds({ ...window.getBounds(), ...size })
-    }, { width: Math.round(width * uiScale / 100), height: 820 * uiScale / 100 })
-    await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(width)
-  }
-
   test('uses a full-screen sheet when wide vertical tabs make the header compact', async ({ app, page, uiScale }) => {
-    await resize(app, page, 800, uiScale)
+    await setWindowSize(app, page, { width: 800, height: 820 }, uiScale)
     await page.evaluate(() => {
       const store = window.$store
       store.commit('setTabBarPosition', 'right')
@@ -192,7 +184,7 @@ test.describe('compact quick settings', { tag: '@scale' }, () => {
 
   test('fills the viewport with quick settings throughout the compact header layout', async ({ app, page, uiScale }) => {
     for (const width of [600, 601, 640, 680, 681]) {
-      await resize(app, page, width, uiScale)
+      await setWindowSize(app, page, { width, height: 820 }, uiScale)
       await page.locator('.profileTrigger').click()
       const quick = page.locator('.quickSettingsMenu')
       await expect(quick).toBeVisible()
@@ -232,9 +224,7 @@ test.describe('quick settings pointer spacing', { tag: '@scale' }, () => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     const touch = await page.context().newCDPSession(page)
     for (const { width, height } of [{ width: 1280, height: 900 }, { width: 480, height: 900 }, { width: 1280, height: 550 }]) {
-      await app.electronApp.evaluate(({ BrowserWindow }, bounds) => {
-        BrowserWindow.getAllWindows()[0].setBounds({ x: 0, y: 0, ...bounds })
-      }, { width: Math.round(width * uiScale / 100), height: Math.round(height * uiScale / 100) })
+      await setWindowSize(app, page, { width, height }, uiScale)
       await page.locator('.profileTrigger').click()
       const menu = page.locator('.quickSettingsMenu')
       await expect(menu).toBeVisible()
@@ -371,9 +361,7 @@ test.describe('quick system themes', () => {
   })
 
   test('clamps the menu after hiding system theme selectors at the bottom', async ({ app, page }) => {
-    await app.electronApp.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0].setBounds({ x: 0, y: 0, width: 1000, height: 600 })
-    })
+    await setWindowSize(app, page, { width: 1000, height: 600 })
     await page.evaluate(async ids => {
       const store = window.$store
       await store.dispatch('updateQuickSettings', [...ids, 'systemLightTheme', 'systemDarkTheme'])
@@ -735,10 +723,7 @@ test.describe('quick settings menu', () => {
   })
 
   test('stays inside a short viewport below horizontal tabs', async ({ app, page }) => {
-    await app.electronApp.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0]?.setBounds({ x: 0, y: 0, width: 1280, height: 720 })
-    })
-    await expect.poll(() => page.evaluate(() => window.innerHeight)).toBe(720)
+    await setWindowSize(app, page, { width: 1280, height: 720 })
 
     await page.locator('.profileTrigger').click()
     const menu = page.locator('.quickSettingsMenu')
@@ -755,10 +740,7 @@ test.describe('quick settings menu', () => {
   })
 
   test('keeps its full phone width when route cards lose their gutters', async ({ app, page }) => {
-    await app.electronApp.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0]?.setBounds({ x: 0, y: 0, width: 375, height: 700 })
-    })
-    await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(375)
+    await setWindowSize(app, page, { width: 375, height: 700 })
     await page.locator('.app').evaluate((element) => {
       element.classList.add('capacitorTabs', 'capacitorPhoneLayout')
     })
@@ -1055,9 +1037,7 @@ test.describe('quick settings customization at fractional UI scale', () => {
   test.use({ seed: { settings: { uiScale: 125 } } })
 
   test('keeps the searchable setting list usable when filtering shortens it', async ({ app, page }) => {
-    await app.electronApp.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0]?.setBounds({ x: 0, y: 0, width: 900, height: 650 })
-    })
+    await setWindowSize(app, page, { width: 900, height: 650 })
     await openInterfaceCustomizer(page, 'quick settings')
     await page.getByRole('button', { name: 'Add setting' }).click()
 

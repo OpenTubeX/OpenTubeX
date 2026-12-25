@@ -1,4 +1,4 @@
-import { chooseSelectOption, test, expect, goTo, goToSettingsSection, readSettings, sel } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, goTo, goToSettingsSection, readSettings, sel, setWindowSize } from '../../helpers/app.mjs'
 
 test.describe('Invidious instance list refresh', () => {
   /** Resolves with a function that answers the held instance list request. */
@@ -302,12 +302,7 @@ test.describe('subscription settings horizontal layout', { tag: '@scale' }, () =
     const content = page.locator('.settingsContent')
     for (const width of [1100, 680, 375, 1100]) {
       await content.evaluate(element => { element.scrollTop = element.scrollHeight })
-      await app.electronApp.evaluate(({ BrowserWindow }, size) => {
-        const window = BrowserWindow.getAllWindows()[0]
-        window.setBounds({ ...window.getBounds(), ...size })
-      }, { width: Math.round(width * uiScale / 100), height: 750 * uiScale / 100 })
-      // Scaled window bounds round to whole device pixels.
-      await expect.poll(() => page.evaluate(width => Math.abs(window.innerWidth - width), width)).toBeLessThanOrEqual(1)
+      await setWindowSize(app, page, { width, height: 750 }, uiScale)
       await expect.poll(() => content.evaluate(element => element.scrollWidth - element.clientWidth), { message: `subscriptions fit at ${width}px` }).toBeLessThanOrEqual(1)
       await expect(content.locator('.os-scrollbar-horizontal')).toHaveClass(/os-scrollbar-unusable/)
       await expect(content).toHaveJSProperty('scrollLeft', 0)

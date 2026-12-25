@@ -25,15 +25,6 @@ function densitySelect(appearance) {
   }).locator('select')
 }
 
-async function resizeWindowWidth(app, page, width) {
-  const previousWidth = await page.evaluate(() => innerWidth)
-  await app.electronApp.evaluate(({ BrowserWindow }, nextWidth) => {
-    const window = BrowserWindow.getAllWindows()[0]
-    window.setBounds({ ...window.getBounds(), width: nextWidth })
-  }, width)
-  await expect.poll(() => page.evaluate(() => innerWidth)).not.toBe(previousWidth)
-}
-
 for (const reveal of ['back', 'resize']) {
   test.describe(`hidden settings menu revealed by ${reveal}`, { tag: '@scale' }, () => {
     test('clamps the denser category menu when it becomes visible', async ({ app, page }) => {
@@ -42,14 +33,14 @@ for (const reveal of ['back', 'resize']) {
       const menu = page.locator('.settingsMenu')
       await menu.evaluate(element => { element.scrollTop = element.scrollHeight })
       await expect.poll(() => menu.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-      await resizeWindowWidth(app, page, 480)
+      await setWindowSize(app, page, { width: 480 })
       await expect(menu).toBeHidden()
       await chooseSelectOption(densitySelect(appearance), 'compact')
       await expect.poll(() => page.evaluate(() => window.$store.getters.getUiDensity)).toBe('compact')
       if (reveal === 'back') {
         await page.locator('.settingsBackButton').click()
       } else {
-        await resizeWindowWidth(app, page, 1500)
+        await setWindowSize(app, page, { width: 1500 })
       }
       await expect(menu).toBeVisible()
       await expectValidCategoryScrollbars(menu)
