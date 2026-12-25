@@ -150,8 +150,8 @@ import FtRetryImage from '../../../FtRetryImage.vue'
 import FtProfileIcon from '../../../FtProfileIcon/FtProfileIcon.vue'
 
 import store from '../../../../store/index'
+import { usePinnedNavigation } from '../../../../composables/usePinnedNavigation'
 import { youtubeImageUrlToInvidious } from '../../../../helpers/api/invidious'
-import { isValidPlaylistBookmark } from '../../../../helpers/playlist-bookmarks'
 import { getProfileTextColor } from '../../../../helpers/colors'
 import { getFirstCharacter } from '../../../../helpers/strings'
 import { translateProfileName } from '../../../../helpers/profileSwitching'
@@ -203,15 +203,9 @@ const items = computed(() => filterAvailableNavigationItems(store.getters.getNav
   })))
 
 // Like the side navigation, pins move the fifth destination into More.
-const hasPins = computed(() => {
-  if (store.getters.getPinnedChannels.some(channel => supportsYtDlp || !channel.platform)) return true
-  const pinnedGroupIds = new Set(store.getters.getPinnedSubscriptionGroupIds)
-  if (pinnedGroupIds.size > 0 && store.getters.getSubscriptionGroupList.some(group => pinnedGroupIds.has(group.id))) return true
-  const pinnedIds = new Set(store.getters.getPinnedPlaylistIds)
-  return pinnedIds.size > 0 && (store.getters.getAllPlaylists.some(playlist => pinnedIds.has(playlist._id)) ||
-    store.getters.getPlaylistBookmarks.some(bookmark => isValidPlaylistBookmark(bookmark) && pinnedIds.has(bookmark.playlist.id)))
-})
-const showMobileMore = computed(() => items.value.length > 5 || hasPins.value)
+const { pinnedChannels, pinnedPlaylists, pinnedSubscriptionGroups } = usePinnedNavigation()
+const showMobileMore = computed(() => items.value.length > 5 || pinnedChannels.value.length > 0 ||
+  pinnedPlaylists.value.length > 0 || pinnedSubscriptionGroups.value.length > 0)
 const mobilePrimaryItems = computed(() => showMobileMore.value ? items.value.slice(0, 4) : items.value)
 
 const channels = computed(() => {

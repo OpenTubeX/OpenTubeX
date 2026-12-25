@@ -1328,11 +1328,6 @@ function importOpmlYouTubeSubscriptions(data) {
   }
   // Podcast apps such as AntennaPod export their podcasts' feeds, which the RSS feed settings follow
   const feedsSkipped = supportsYtDlp && otherFeedCount > 0 ? t('Settings.Data Settings.Feeds Skipped') : null
-  if (subscriptions.length === 0) {
-    showToast({ message: feedsSkipped ?? t('Settings.Data Settings.Invalid subscriptions file'), icon: ['fas', 'circle-exclamation'] })
-    return
-  }
-
   return runWithDataImportProgress(() => addSubscriptionsToPrimaryProfile(subscriptions, feedsSkipped))
 }
 
@@ -1341,12 +1336,6 @@ function importOpmlYouTubeSubscriptions(data) {
  */
 function importLibreTubeSubscriptions(libreTubeSubscriptions) {
   const subscriptions = convertLibreTubeSubscriptions(libreTubeSubscriptions)
-
-  if (subscriptions.length === 0) {
-    showToast({ message: t('Settings.Data Settings.Invalid subscriptions file'), icon: ['fas', 'circle-exclamation'] })
-    return
-  }
-
   return runWithDataImportProgress(() => addSubscriptionsToPrimaryProfile(subscriptions))
 }
 
@@ -1354,11 +1343,15 @@ function importLibreTubeSubscriptions(libreTubeSubscriptions) {
  * Adds the channels that are not subscribed yet to the primary profile, and
  * to the groups they name.
  * @param {{ id: string | null | undefined, name: string, thumbnail: string | null, groups?: string[] }[]} subscriptions
- * @param {string | null} [note] Appended to the success message
+ * @param {string | null} [note] Appended to the success message, or shown alone when there are no channels to add
  */
 async function addSubscriptionsToPrimaryProfile(subscriptions, note = null) {
   // Every caller imports YouTube channels, so anything else is a malformed entry
   const channels = subscriptions.filter(channel => typeof channel.id === 'string' && checkYoutubeChannelId(channel.id))
+  if (channels.length === 0) {
+    showToast({ message: note ?? t('Settings.Data Settings.Invalid subscriptions file'), icon: ['fas', 'circle-exclamation'] })
+    return
+  }
   // Merged with the saved subscriptions, which another window may change meanwhile
   const profile = {
     _id: primaryProfile.value._id,
@@ -1415,10 +1408,6 @@ function importNewPipeSubscriptions(newPipeData) {
 async function importNewPipeBackupSubscriptions(file) {
   const subscriptions = await readNewPipeBackupSection(file, 'subscriptions')
   if (subscriptions === null) return
-  if (subscriptions.length === 0) {
-    showToast({ message: t('Settings.Data Settings.Invalid subscriptions file'), icon: ['fas', 'circle-exclamation'] })
-    return
-  }
   await runWithDataImportProgress(() => addSubscriptionsToPrimaryProfile(subscriptions))
 }
 

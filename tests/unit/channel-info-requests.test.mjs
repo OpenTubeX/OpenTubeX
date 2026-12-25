@@ -60,6 +60,24 @@ test('a channel that does not exist is not requested again, unlike a failed requ
   assert.equal(api.getCachedChannelInfo('UCmissing', new Map()), null)
 })
 
+test('a channel that one backend does not have is looked up with a newly chosen one', async () => {
+  const calls = []
+  const api = await loadChannelInfo(async (channelId, { preference }) => {
+    calls.push(preference)
+    return preference === 'local' ? { preferredName: 'Found', icon: '' } : { invalidId: true }
+  })
+  const lookUp = preference => api.fetchChannelInfo('UCmissing', { preference, fallback: false })
+
+  const pending = lookUp('invidious')
+  assert.equal((await lookUp('local')).name, 'Found')
+  await pending
+  assert.equal((await lookUp('invidious')).name, 'Found')
+
+  assert.equal(await api.fetchChannelInfo('UCgone', { preference: 'invidious', fallback: false }), null)
+  assert.equal((await api.fetchChannelInfo('UCgone', { preference: 'local', fallback: false })).name, 'Found')
+  assert.deepEqual(calls, ['invidious', 'local', 'invidious', 'local'])
+})
+
 test('a finished lookup hands its slot to a queued one before a new lookup can take it', async () => {
   const finish = new Map()
   let active = 0
