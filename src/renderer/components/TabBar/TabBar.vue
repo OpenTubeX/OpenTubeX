@@ -1406,8 +1406,8 @@ function flushTabBarResize() {
   const width = pendingResizeWidth
   pendingResizeWidth = null
   if (width !== store.getters.getVerticalTabBarWidth) {
-    // Apply live via the mutation; the pointerup handler persists the result.
-    store.commit('setVerticalTabBarWidth', width)
+    // The pointerup handler saves the result.
+    store.dispatch('previewSetting', { settingId: 'verticalTabBarWidth', value: width })
   }
 }
 

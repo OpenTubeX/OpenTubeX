@@ -1399,6 +1399,22 @@ function updateSharedSetting(commit, settings, settingId, update) {
 let androidProxyUpdate = Promise.resolve()
 
 const customActions = {
+  /**
+   * Shows `value` without saving it, as while a slider moves. The setting's own
+   * mutation changes the shared value, and a profile with its own settings saves
+   * no value that equals the shared one.
+   */
+  previewSetting({ commit }, { settingId, value }) {
+    const target = settingTarget(settingId)
+    if (target === null) {
+      commit(defaultMutationId(settingId), value)
+      return
+    }
+    // A slider moved back to where it was saves nothing, so its last preview has to match the saved settings.
+    const own = sameSettingValue(value, sharedSettingValue(state, settingId)) ? undefined : value
+    commit('setProfileSettingValue', { profileId: target, settingId, value: own })
+  },
+
   async updateSyncServerActivityClearedThrough({ commit }, value) {
     const persist = async () => {
       const cutoffs = { ...await DBSettingHandlers.findValue('syncServerActivityClearedThrough') }

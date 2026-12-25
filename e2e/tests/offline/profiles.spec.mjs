@@ -506,6 +506,11 @@ test.describe('profile with its own settings', () => {
     await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.send('custom-theme-updated', []))
     await expect.poll(baseTheme).toBe('system')
     await expect.poll(saved).toEqual([false, false, { hideLiveChat: true }])
+
+    // A slider shows its value before saving it, which must not make it the shared one.
+    const layout = await goToSettingsSection(page, 'layout')
+    await layout.locator('[data-setting-key="uiRoundness"]').getByRole('slider').press('ArrowLeft')
+    await expect.poll(saved).toEqual([false, false, { hideLiveChat: true, uiRoundness: expect.any(Number) }])
   })
 
   test('switches between its own and the shared settings in the profile editor', async ({ app, page }) => {
