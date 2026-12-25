@@ -5,7 +5,7 @@ import store from '../store/index'
 import { showsSystemNotifications } from '../../notificationModes'
 import { getPlatformFetch } from './platformFetch'
 import { holdAndroidBackgroundWork } from './androidBackgroundSync.js'
-import { afterPageGestures } from './pageGestures'
+import { waitForPageGestures } from './pageGestures'
 import { markAnnouncedFeedItemNotificationsRead, markFeedItemNotificationsRead, markFeedNotificationsRead } from './notificationHistory'
 import { isPlatformEnabled } from './platformEnabled'
 import {
@@ -849,7 +849,7 @@ export async function refreshPlatformFeed() {
     }))
     await platformFeedCacheLoaded
     // Publishing the items during a tab swipe would make it stutter
-    await new Promise(resolve => afterPageGestures(resolve))
+    await waitForPageGestures(signal)
     if (signal.aborted) return
 
     refreshedHere = true

@@ -17,7 +17,7 @@ import {
 } from './rssFeedSeenItems'
 import { unwatchExternalMediaMarkedUnseen } from './externalMediaHistory'
 import { holdAndroidBackgroundWork } from './androidBackgroundSync.js'
-import { afterPageGestures } from './pageGestures'
+import { waitForPageGestures } from './pageGestures'
 import { compareFeedItems, decodeRssFeed, normalizeHttpUrl, parseRssFeed } from './rssFeedParser.js'
 import { createFeedCacheMirror, loadMigratedFeedCache } from './feedCacheStore.js'
 import { createCrossWindowRefresh, storedTimestamp } from './feedRefreshState.js'
@@ -744,7 +744,7 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
     if (removedUrls.size > 0) refresh.attempt(fetchedFeeds.map(feed => feed.url).filter(url => !removedUrls.has(url)))
     await rssFeedCacheLoaded
     // Publishing the items during a tab swipe would make it stutter
-    await new Promise(resolve => afterPageGestures(resolve))
+    await waitForPageGestures(signal)
     if (signal.aborted) return
 
     // Feeds added or retried while this refresh ran keep their own, newer result,
