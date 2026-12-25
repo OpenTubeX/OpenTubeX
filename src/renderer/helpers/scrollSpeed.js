@@ -295,6 +295,8 @@ function hasNativeScrollerBetween(target, element, axis, delta) {
 
     const style = getComputedStyle(node)
     const overflow = axis === 'x' ? style.overflowX : style.overflowY
+    // A clipped surface, such as the Settings window, holds the page still.
+    if (overflow === 'hidden' && hasContainedOverscroll(style, axis)) return true
     if (overflow !== 'auto' && overflow !== 'scroll') continue
     // Containment also applies to scroll containers with nothing to scroll.
     if (range < 1) {

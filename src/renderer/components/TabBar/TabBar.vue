@@ -1911,9 +1911,12 @@ function handleWheel(event) {
   const container = dropZoneRef.value
   if (!container) return
 
+  const { min, max, direction } = getHorizontalScrollRange(container)
+  // While every tab fits, the page scrolls instead.
+  if (max - min <= 1) return
+
   event.preventDefault()
 
-  const { min, max, direction } = getHorizontalScrollRange(container)
   const delta = event.deltaY ? event.deltaY * direction : event.deltaX
 
   if (scrollTarget == null) {

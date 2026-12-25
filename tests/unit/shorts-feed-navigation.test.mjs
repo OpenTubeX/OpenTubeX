@@ -204,13 +204,16 @@ test('arrow and page keys navigate unless the user is typing or using another su
 test('the mouse wheel navigates outside panels after a deliberate movement', () => {
   const { navigation, opened } = fixture()
   let prevented = 0
-  const wheel = (deltaY, panel = false) => navigation.handleWheel({
+  const wheel = (deltaY, { panel = false, defaultPrevented = false } = {}) => navigation.handleWheel({
     deltaY,
+    defaultPrevented,
     target: { closest: () => panel ? {} : null },
     preventDefault: () => { prevented++ },
   })
   wheel(19)
-  wheel(100, true)
+  wheel(100, { panel: true })
+  // The player used it, such as to change the playback speed.
+  wheel(100, { defaultPrevented: true })
   assert.deepEqual(opened, [])
   wheel(-40)
   assert.deepEqual(opened, ['previous'])
