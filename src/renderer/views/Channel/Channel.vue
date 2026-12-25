@@ -987,15 +987,13 @@ function loadChannelRoute() {
   if (route.query.url) {
     abortChannelRequests()
     channelInstance = null
-    resolveChannelUrl(route.query.url, route.params.currentTab)
-    return
+    return resolveChannelUrl(route.query.url, route.params.currentTab)
   }
 
   // Disable auto refresh on sort value change during state reset
   autoRefreshOnSortByChangeEnabled = false
 
   id.value = route.params.id
-  elementListLoadingTabs.value = {}
   relatedChannels.value = []
   links.value = []
   for (const { list } of Object.values(listTabs)) list.value = []
@@ -1009,9 +1007,6 @@ function loadChannelRoute() {
   abortChannelRequests()
   channelInstance = null
   mayContainContentFromOtherChannels = false
-  loadedTabs.clear()
-  failedTabs.clear()
-  pendingTabs.clear()
   channelLoaded = false
   isArtistTopicChannel.value = false
   resetTabContinuations()
@@ -1020,11 +1015,7 @@ function loadChannelRoute() {
   tabApiUsed.clear()
   showSearchBar.value = true
   // Yattee servers ignore the sort order of channel tabs
-  const sortable = backendPreference.value !== 'yattee'
-  showVideoSortBy.value = sortable
-  showShortSortBy.value = sortable
-  showLiveSortBy.value = sortable
-  showPlaylistSortBy.value = sortable
+  setTabsSortable(backendPreference.value !== 'yattee')
 
   currentTab.value = currentOrFirstTab(route.params.currentTab)
 
@@ -1049,39 +1040,23 @@ function loadChannelRoute() {
   }
 }
 
+/** @param {boolean} sortable */
+function setTabsSortable(sortable) {
+  showVideoSortBy.value = sortable
+  showShortSortBy.value = sortable
+  showLiveSortBy.value = sortable
+  showPlaylistSortBy.value = sortable
+}
+
 onMounted(async () => {
   document.addEventListener('keydown', handlePanelTabNavigation)
   connectionEvents.addEventListener('change', showSavedChannelWhileWaiting)
   connectionEvents.addEventListener('waiting', showSavedChannelWhileWaiting)
 
-  if (route.query.url) {
-    await resolveChannelUrl(route.query.url, route.params.currentTab)
-    return
-  }
-
-  id.value = route.params.id
-
-  currentTab.value = currentOrFirstTab(route.params.currentTab)
-
-  if (id.value === '@@@') {
-    showShareMenu.value = false
-    setErrorMessage(t('Channel.This channel does not exist'))
-    return
-  }
-
-  // Enable auto refresh on sort value change AFTER initial update done
-  if (!process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(backendPreference.value)) {
-    await getChannelInfoInvidious().finally(() => {
-      autoRefreshOnSortByChangeEnabled = true
-    })
-  } else {
-    await getChannelLocal().finally(() => {
-      autoRefreshOnSortByChangeEnabled = true
-    })
-  }
-
+  const opensUrl = !!route.query.url
+  await loadChannelRoute()
   // Unless the saved copy or the load after it restored it already
-  restoreRouteSearch()
+  if (!opensUrl && id.value !== '@@@') restoreRouteSearch()
 })
 
 onBeforeUnmount(() => {
@@ -1178,30 +1153,39 @@ function resetTabContinuations() {
   for (const { continuation } of Object.values(listTabs)) continuation.value = null
 }
 
-async function getChannelLocal() {
+/**
+ * @param {'local' | 'invidious'} api
+ * @returns {() => boolean} whether this load is still the current one
+ */
+function startChannelLoad(api) {
   // Tab requests from an earlier load, such as one falling back to another
   // backend, must not land in this one.
   channelRouteGeneration += 1
   // Those requests stop without clearing their loading state.
   elementListLoadingTabs.value = {}
-  apiUsed = 'local'
+  apiUsed = api
   resetTabContinuations()
   loadedTabs.clear()
   failedTabs.clear()
   pendingTabs.clear()
   channelLoaded = false
   isLoading.value = true
-  const expectedId = id.value
-  const expectedRouteGeneration = channelRouteGeneration
   // Requests to an origin that is already unreachable wait without a new event
   setTimeout(showSavedChannelWhileWaiting)
+  const expectedId = id.value
+  const expectedRouteGeneration = channelRouteGeneration
+  return () => expectedId === id.value && expectedRouteGeneration === channelRouteGeneration
+}
+
+async function getChannelLocal() {
+  const isCurrentLoad = startChannelLoad('local')
 
   try {
     await ensureChannelInstance({ failOver: true })
 
     // Bail out if the channel changed while we were resolving this instance, so a
     // delayed response can't update the tab title (including the age-gate branch).
-    if (expectedId !== id.value || expectedRouteGeneration !== channelRouteGeneration) {
+    if (!isCurrentLoad()) {
       return
     }
 
@@ -1357,7 +1341,7 @@ async function getChannelLocal() {
   } catch (err) {
     // A failure for a channel we already left must not show its error or start
     // the Invidious fallback for the channel that replaced it.
-    if (expectedId !== id.value || expectedRouteGeneration !== channelRouteGeneration) {
+    if (!isCurrentLoad()) {
       return
     }
     showLocalError(err)
@@ -1507,26 +1491,9 @@ function getChannelHomeLocal() {
 }
 
 async function getChannelInfoInvidious() {
-  // Tab requests from an earlier load, such as the local one falling back to
-  // this backend, must not land in this one.
-  channelRouteGeneration += 1
-  // Those requests stop without clearing their loading state.
-  elementListLoadingTabs.value = {}
-  isLoading.value = true
-  apiUsed = 'invidious'
-  resetTabContinuations()
-  loadedTabs.clear()
-  failedTabs.clear()
-  pendingTabs.clear()
-  channelLoaded = false
+  const isCurrentLoad = startChannelLoad('invidious')
   abortChannelRequests()
   channelInstance = null
-
-  const expectedId = id.value
-  const expectedRouteGeneration = channelRouteGeneration
-  const isCurrentLoad = () => expectedId === id.value && expectedRouteGeneration === channelRouteGeneration
-  // Requests to an origin that is already unreachable wait without a new event
-  setTimeout(showSavedChannelWhileWaiting)
   try {
     const response = await invidiousGetChannelInfo(id.value, invidiousFallbackSignal())
 
@@ -3163,10 +3130,7 @@ async function showSavedChannel(message) {
     savedTabs.includes(tab) && (tab === 'about' ? channel.about !== undefined : indexed.tabs[tab]?.length > 0)
   ))
   // Sorting would need YouTube
-  showVideoSortBy.value = false
-  showShortSortBy.value = false
-  showLiveSortBy.value = false
-  showPlaylistSortBy.value = false
+  setTabsSortable(false)
   showSearchBar.value = true
   currentTab.value = currentOrFirstTab(route.params.currentTab)
   channelLoaded = true
@@ -3189,11 +3153,7 @@ function leaveSavedChannel(api) {
   loadedTabs.clear()
   failedTabs.clear()
   resetTabContinuations()
-  const sortable = backendPreference.value !== 'yattee'
-  showVideoSortBy.value = sortable
-  showShortSortBy.value = sortable
-  showLiveSortBy.value = sortable
-  showPlaylistSortBy.value = sortable
+  setTabsSortable(backendPreference.value !== 'yattee')
   return true
 }
 
