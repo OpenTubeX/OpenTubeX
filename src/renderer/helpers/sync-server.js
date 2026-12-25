@@ -1306,7 +1306,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
   }
   const nextSnapshot = {}
   const assertCurrent = (local, id) => {
-    const current = store.state.playlists.playlists.find(playlist => playlist._id === id)
+    const current = toRaw(store.state.playlists.playlists).find(playlist => playlist._id === id)
     if (!metadataEquals(local, current)) throw new Error(SYNC_PLAYLIST_CHANGED_MESSAGE)
   }
 

@@ -1,3 +1,4 @@
+import { toRaw } from 'vue'
 import { runBackgroundJob } from '../../helpers/background-jobs.js'
 import { SyncLiveConnectionState, SyncCollectionCache, createSyncActivity, validateDeviceRequest, watchSyncChanges } from '../../helpers/sync-server-live'
 import i18n from '../../i18n/index'
@@ -613,11 +614,14 @@ function withoutRemovedScopes(snapshot, profiles) {
 }
 
 async function persistUploadedHistoryRepairs(entries, store) {
+  // Every sync checks the whole history, which few records need
+  const repaired = (toRaw(store.state.history?.historyCacheSorted) ?? [])
+    .filter(record => record.pendingDurationRepair === true && Number.isFinite(record.lengthSeconds))
+  if (repaired.length === 0) return
   const durations = new Map(entries.map(entry => [entry.video.id, entry.video.duration]))
   const acknowledgedRepairs = []
-  for (const record of store.state.history?.historyCacheSorted ?? []) {
-    if (record.pendingDurationRepair === true && Number.isFinite(record.lengthSeconds) &&
-        Math.round(record.lengthSeconds) === durations.get(record.videoId)) {
+  for (const record of repaired) {
+    if (Math.round(record.lengthSeconds) === durations.get(record.videoId)) {
       acknowledgedRepairs.push({
         videoId: record.videoId,
         lengthSeconds: record.lengthSeconds,
