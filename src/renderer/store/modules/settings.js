@@ -1390,6 +1390,50 @@ async function savedPlaylistBookmarkIds() {
   return ids
 }
 
+/**
+ * Settings that show an edit before it is saved, so a quick second choice in a
+ * list starts from the first, with the function that normalizes their values.
+ * @type {Record<string, (value: any) => any>}
+ */
+const ORDERED_SETTINGS = {
+  fullscreenActions: normalizeFullscreenActions,
+  mediaNotificationButtons: normalizeMediaNotificationButtons,
+  floatingMiniPlayerControls: normalizeFloatingMiniPlayerControls,
+  phoneMiniPlayerControls: normalizePhoneMiniPlayerControls,
+  disabledPlatforms: value => value,
+  searchExcludedSources: value => value,
+  subscriptionTabs: normalizeSubscriptionTabs,
+  controlBarButtons: normalizeControlBarButtons,
+  playerMenuControls: normalizePlayerMenuControls,
+  hiddenPlayerMenuControls: normalizeHiddenPlayerMenuControls,
+  quickSettings: normalizeQuickSettings,
+  quickPlaybackSpeedBarOptions: value => value,
+  navigationItems: normalizeNavigationItems,
+  subscribedChannelsCustomOrder: value => value,
+  materialSeedColor: normalizeMaterialSeedColor,
+  signalAccentColor: normalizeSignalAccentColor,
+  mainColor: value => resolveColor(value, 'Red'),
+  secColor: value => resolveColor(value, 'Blue'),
+}
+
+/** @type {Record<string, (value: any) => any>} */
+const VALIDATED_SETTINGS = {
+  preferredCaptionLocale: normalizeYouTubeCaptionLanguageCode,
+  appFont: normalizeAppFont,
+  tabBarPosition: normalizeTabBarPosition,
+}
+
+// Settings that several windows can edit at the same time, such as lists. Their
+// updaters take a new value (sync, imports) or a function that edits the saved
+// one, so that renewed Odysee tokens, for example, can't bring back a sign-in
+// that another window ended.
+const SHARED_LIST_SETTINGS = [
+  'pinnedPlaylistIds', 'pinnedSubscriptionGroupIds', 'userPlaylistsPinnedIds', 'playlistGroups', 'subscriptionGroups',
+  'timestampNotes', 'followedRssFeeds', 'followedChannels', 'odyseeAccount', 'twitchAutoplayLiveChannels',
+  'channelsHidden', 'videosHidden', 'forbiddenTitles', 'sponsorBlockChannelWhitelist',
+  'channelPlaybackSpeeds', 'channelVideoQualities', 'channelAudioTracks', 'channelSubtitlesStates', 'channelVolumes',
+]
+
 const updateOptimisticSetting = createOptimisticSettingUpdater()
 
 function updateOrderedSetting(commit, settings, settingId, value) {
@@ -1556,117 +1600,18 @@ const customActions = {
   },
   // Saves an edit of a synced value that is not a setting, such as the custom themes.
   saveSyncSettingEdit: ({ commit }, { settingId, save }) => saveSettingEdit(commit, settingId, save),
-  updateFullscreenActions: ({ commit, state }, value) => updateOrderedSetting(
-    commit,
-    state,
-    'fullscreenActions',
-    normalizeFullscreenActions(value)
-  ),
-  updateMediaNotificationButtons: ({ commit, state }, value) => updateOrderedSetting(
-    commit,
-    state,
-    'mediaNotificationButtons',
-    normalizeMediaNotificationButtons(value)
-  ),
-  updateFloatingMiniPlayerControls: ({ commit, state }, value) => updateOrderedSetting(
-    commit,
-    state,
-    'floatingMiniPlayerControls',
-    normalizeFloatingMiniPlayerControls(value)
-  ),
-  updatePhoneMiniPlayerControls: ({ commit, state }, value) => updateOrderedSetting(
-    commit,
-    state,
-    'phoneMiniPlayerControls',
-    normalizePhoneMiniPlayerControls(value)
-  ),
-  // Applied right away, so a quick second choice in a list starts from the first
-  updateDisabledPlatforms: ({ commit, state }, value) => updateOrderedSetting(commit, state, 'disabledPlatforms', value),
-  updateSearchExcludedSources: ({ commit, state }, value) => updateOrderedSetting(commit, state, 'searchExcludedSources', value),
-  updateSubscriptionTabs: ({ commit, state }, value) => updateOrderedSetting(
-    commit,
-    state,
-    'subscriptionTabs',
-    normalizeSubscriptionTabs(value)
-  ),
-  updateControlBarButtons: ({ commit, state }, value) => updateOrderedSetting(
-    commit,
-    state,
-    'controlBarButtons',
-    normalizeControlBarButtons(value)
-  ),
-  updatePlayerMenuControls: ({ commit, state }, value) => updateOrderedSetting(
-    commit,
-    state,
-    'playerMenuControls',
-    normalizePlayerMenuControls(value)
-  ),
-  updateHiddenPlayerMenuControls: ({ commit, state }, value) => updateOrderedSetting(
-    commit,
-    state,
-    'hiddenPlayerMenuControls',
-    normalizeHiddenPlayerMenuControls(value)
-  ),
-  updateQuickSettings: ({ commit, state }, value) => updateOrderedSetting(
-    commit,
-    state,
-    'quickSettings',
-    normalizeQuickSettings(value)
-  ),
-
-  // Each speed or name edit rewrites the whole list from the current state.
-  updateQuickPlaybackSpeedBarOptions: ({ commit, state }, value) => updateOrderedSetting(
-    commit,
-    state,
-    'quickPlaybackSpeedBarOptions',
-    value
-  ),
-
-  updateNavigationItems: ({ commit, state }, value) => updateOrderedSetting(
-    commit,
-    state,
-    'navigationItems',
-    normalizeNavigationItems(value)
-  ),
-
-  updatePinnedPlaylistIds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'pinnedPlaylistIds', update),
-  updatePinnedSubscriptionGroupIds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'pinnedSubscriptionGroupIds', update),
-  updateUserPlaylistsPinnedIds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'userPlaylistsPinnedIds', update),
-  // Takes the new groups or a function that derives them from the saved ones
-  updatePlaylistGroups: ({ commit, state }, update) => updateSharedSetting(commit, state, 'playlistGroups', update),
-  // Takes the new groups (sync, imports) or a function that derives them from
-  // the saved ones. Edits read the saved groups inside a lock all windows
-  // share, so an edit in one window cannot undo another's.
-  updateSubscriptionGroups: ({ commit, state }, update) => settingWrites.track('subscriptionGroups', () => runLockedSettingUpdate('subscriptionGroups', async () => {
-    // Read the datastore, as the broadcast of another window's edit may still be on its way.
-    const saved = await DBSettingHandlers.findValue('subscriptionGroups')
-    const groups = typeof update === 'function' ? update(saved === undefined ? state.subscriptionGroups : saved) : update
-    await saveSettingEdit(commit, 'subscriptionGroups', () => DBSettingHandlers.upsert('subscriptionGroups', groups))
-    commit('setSubscriptionGroups', groups)
-  })),
-  // Takes the new notes or a function that derives them from the saved ones
-  updateTimestampNotes: ({ commit, state }, update) => updateSharedSetting(commit, state, 'timestampNotes', update),
-  updateSubscribedChannelsCustomOrder: ({ commit, state }, value) => updateOrderedSetting(
-    commit, state, 'subscribedChannelsCustomOrder', value
-  ),
-  updateFollowedRssFeeds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'followedRssFeeds', update),
-  updateFollowedChannels: ({ commit, state }, update) => updateSharedSetting(commit, state, 'followedChannels', update),
-  // Takes the new account, or a function that edits the saved one, so that
-  // renewed tokens can't bring back a sign-in that another window ended.
-  updateOdyseeAccount: ({ commit, state }, update) => updateSharedSetting(commit, state, 'odyseeAccount', update),
-  updateTwitchAutoplayLiveChannels: ({ commit, state }, update) => updateSharedSetting(commit, state, 'twitchAutoplayLiveChannels', update),
-  updateChannelsHidden: ({ commit, state }, update) => updateSharedSetting(commit, state, 'channelsHidden', update),
-  updateVideosHidden: ({ commit, state }, update) => updateSharedSetting(commit, state, 'videosHidden', update),
-  updateForbiddenTitles: ({ commit, state }, update) => updateSharedSetting(commit, state, 'forbiddenTitles', update),
-  updateSponsorBlockChannelWhitelist: ({ commit, state }, update) => updateSharedSetting(
-    commit, state, 'sponsorBlockChannelWhitelist', update
-  ),
-  // The settings saved per channel, as JSON strings
-  updateChannelPlaybackSpeeds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'channelPlaybackSpeeds', update),
-  updateChannelVideoQualities: ({ commit, state }, update) => updateSharedSetting(commit, state, 'channelVideoQualities', update),
-  updateChannelAudioTracks: ({ commit, state }, update) => updateSharedSetting(commit, state, 'channelAudioTracks', update),
-  updateChannelSubtitlesStates: ({ commit, state }, update) => updateSharedSetting(commit, state, 'channelSubtitlesStates', update),
-  updateChannelVolumes: ({ commit, state }, update) => updateSharedSetting(commit, state, 'channelVolumes', update),
+  ...Object.fromEntries(Object.entries(ORDERED_SETTINGS).map(([settingId, normalize]) => [
+    defaultUpdaterId(settingId),
+    ({ commit, state }, value) => updateOrderedSetting(commit, state, settingId, normalize(value))
+  ])),
+  ...Object.fromEntries(Object.entries(VALIDATED_SETTINGS).map(([settingId, normalize]) => [
+    defaultUpdaterId(settingId),
+    ({ commit }, value) => updateValidatedSetting(commit, settingId, normalize(value))
+  ])),
+  ...Object.fromEntries(SHARED_LIST_SETTINGS.map(settingId => [
+    defaultUpdaterId(settingId),
+    ({ commit, state }, update) => updateSharedSetting(commit, state, settingId, update)
+  ])),
   updatePinnedChannels: async ({ commit, state }, update) => {
     const previousIds = state.pinnedChannels.map(channel => channel.id)
     if (!await updateSharedSetting(commit, state, 'pinnedChannels', update)) return false
@@ -1799,26 +1744,6 @@ const customActions = {
     typeof update === 'function' ? update : () => update
   ),
 
-  updatePreferredCaptionLocale: ({ commit }, value) => updateValidatedSetting(
-    commit,
-    'preferredCaptionLocale',
-    normalizeYouTubeCaptionLanguageCode(value)
-  ),
-
-  updateAppFont: ({ commit }, value) => updateValidatedSetting(
-    commit,
-    'appFont',
-    normalizeAppFont(value)
-  ),
-
-  updateMaterialSeedColor: ({ commit, state }, value) => updateOrderedSetting(
-    commit, state, 'materialSeedColor', normalizeMaterialSeedColor(value)
-  ),
-
-  updateSignalAccentColor: ({ commit, state }, value) => updateOrderedSetting(
-    commit, state, 'signalAccentColor', normalizeSignalAccentColor(value)
-  ),
-
   updateBaseTheme: ({ commit, rootGetters, state }, value) => updateOrderedSetting(
     commit,
     state,
@@ -1838,26 +1763,6 @@ const customActions = {
     state,
     'systemDarkTheme',
     resolveSystemTheme(value, 'dark', rootGetters.getCustomThemes)
-  ),
-
-  updateMainColor: ({ commit, state }, value) => updateOrderedSetting(
-    commit,
-    state,
-    'mainColor',
-    resolveColor(value, 'Red')
-  ),
-
-  updateSecColor: ({ commit, state }, value) => updateOrderedSetting(
-    commit,
-    state,
-    'secColor',
-    resolveColor(value, 'Blue')
-  ),
-
-  updateTabBarPosition: ({ commit }, value) => updateValidatedSetting(
-    commit,
-    'tabBarPosition',
-    normalizeTabBarPosition(value)
   ),
 
   updateIconPack: async ({ commit, state }, value) => {
@@ -2552,31 +2457,19 @@ for (const settingId of Object.keys(state)) {
   // The shared value, see `assignSharedSetting`
   mutations[mutationId] = (state, value) => assignSharedSetting(state, settingId, value)
 
-  if (settingsWithSideEffects.includes(settingId)) {
-    const triggerId = defaultSideEffectsTriggerId(settingId)
+  const triggerId = settingsWithSideEffects.includes(settingId) ? defaultSideEffectsTriggerId(settingId) : null
+  if (triggerId !== null) actions[triggerId] = sideEffectHandlers[settingId]
 
-    // If setting has side effects, generate action to handle them
-    actions[triggerId] = sideEffectHandlers[settingId]
+  actions[updaterId] = (context, value) => {
+    const { commit, dispatch } = context
+    const target = settingTarget(settingId)
+    if (target !== null) return updateProfileSetting(commit, target, settingId, value)
+    return saveSetting(context, settingId, value, shown => {
+      // The active profile's own value keeps showing.
+      if (triggerId !== null && !isSettingReplaced(settingId)) dispatch(triggerId, shown)
 
-    actions[updaterId] = (context, value) => {
-      const { commit, dispatch } = context
-      const target = settingTarget(settingId)
-      if (target !== null) return updateProfileSetting(commit, target, settingId, value)
-      return saveSetting(context, settingId, value, shown => {
-        // The active profile's own value keeps showing.
-        if (!isSettingReplaced(settingId)) dispatch(triggerId, shown)
-
-        commit(mutationId, shown)
-      }).then(() => true, handleUpdateError)
-    }
-  } else {
-    actions[updaterId] = (context, value) => {
-      const { commit } = context
-      const target = settingTarget(settingId)
-      if (target !== null) return updateProfileSetting(commit, target, settingId, value)
-      return saveSetting(context, settingId, value, shown => commit(mutationId, shown))
-        .then(() => true, handleUpdateError)
-    }
+      commit(mutationId, shown)
+    }).then(() => true, handleUpdateError)
   }
 }
 
