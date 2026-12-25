@@ -857,6 +857,11 @@ Settings:
     Auto Load Comments:
       Label: Hlaða athugasemdum sjálfvirkt
       Tooltip: Hlaða athugasemdum þegar síðan opnast og hlaða fleirum þegar þú flettir.
+    Default Comment Order:
+      Default Comment Order: "Sjálfgefin röð athugasemda"
+      Description: "Hvernig athugasemdum er raðað þegar þú opnar myndband eða færslu. Rásin velur sjálfgefna röð myndbandsins."
+      Tooltip: "Yattee-þjónar og færslur sem hlaðið er í gegnum Invidious sýna alltaf efstu athugasemdirnar."
+      Video Default: "Sjálfgefin röð myndbandsins"
     Autoplay Comment Animations:
       Label: Spila GIF-myndir í athugasemdum sjálfkrafa
       Tooltip: Spila hreyfimyndir í athugasemdum og svörum án þess að færa bendilinn yfir þær. Minni hreyfing heldur þeim kyrrum.

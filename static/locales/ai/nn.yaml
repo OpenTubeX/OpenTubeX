@@ -875,6 +875,11 @@ Settings:
     Auto Load Comments:
       Label: Last inn kommentarar automatisk
       Tooltip: Last inn kommentarar når sida opnar seg, og last inn fleire medan du blar.
+    Default Comment Order:
+      Default Comment Order: "Standardrekkjefølgje for kommentarar"
+      Description: "Korleis kommentarar blir sorterte når du opnar ein video eller eit innlegg. Kanalen vel standarden til videoen."
+      Tooltip: "Yattee-tenarar og innlegg som blir lasta inn via Invidious, viser alltid toppkommentarane."
+      Video Default: "Standarden til videoen"
     Autoplay Comment Animations:
       Label: Spel av GIF-ar i kommentarar automatisk
       Tooltip: Spel av animerte bilete i kommentarar og svar utan å halde peikaren over dei. Redusert rørsle held dei stille.

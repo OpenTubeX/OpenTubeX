@@ -862,6 +862,11 @@ Settings:
     Auto Load Comments:
       Label: Opmerkingen automatisch laden
       Tooltip: Opmerkingen laden wanneer de pagina opent en meer opmerkingen laden terwijl je scrolt.
+    Default Comment Order:
+      Default Comment Order: "Standaardvolgorde van opmerkingen"
+      Description: "Hoe opmerkingen worden gesorteerd wanneer je een video of bericht opent. Het kanaal kiest de standaard van de video."
+      Tooltip: "Yattee-servers en berichten die via Invidious worden geladen, tonen altijd de beste opmerkingen."
+      Video Default: "Standaard van de video"
     Autoplay Comment Animations:
       Label: GIF's in reacties automatisch afspelen
       Tooltip: Geanimeerde afbeeldingen in reacties en antwoorden afspelen zonder eroverheen te hoeven bewegen. Met Minder beweging blijven ze stilstaan.

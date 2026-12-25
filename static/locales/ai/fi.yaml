@@ -857,6 +857,11 @@ Settings:
     Auto Load Comments:
       Label: Lataa kommentit automaattisesti
       Tooltip: Lataa kommentit sivun avautuessa ja lataa lisää vierittäessäsi.
+    Default Comment Order:
+      Default Comment Order: "Kommenttien oletusjärjestys"
+      Description: "Miten kommentit järjestetään, kun avaat videon tai julkaisun. Kanava valitsee videon oletuksen."
+      Tooltip: "Yattee-palvelimet ja Invidiousin kautta ladatut julkaisut näyttävät aina suosituimmat kommentit."
+      Video Default: "Videon oletus"
     Autoplay Comment Animations:
       Label: Toista kommenttien GIFit automaattisesti
       Tooltip: Toista kommenttien ja vastausten animoidut kuvat ilman, että osoitinta tarvitsee viedä niiden päälle. Vähennetty liike pitää ne paikallaan.

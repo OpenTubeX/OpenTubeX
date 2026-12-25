@@ -857,6 +857,11 @@ Settings:
     Auto Load Comments:
       Label: Carica automaticamente i commenti
       Tooltip: Carica i commenti all’apertura della pagina e caricane altri mentre scorri.
+    Default Comment Order:
+      Default Comment Order: "Ordine predefinito dei commenti"
+      Description: "Come vengono ordinati i commenti quando apri un video o un post. Il canale sceglie l'ordine predefinito del video."
+      Tooltip: "I server Yattee e i post caricati tramite Invidious mostrano sempre i commenti migliori."
+      Video Default: "Predefinito del video"
     Autoplay Comment Animations:
       Label: Riproduci automaticamente le GIF nei commenti
       Tooltip: Riproduci le immagini animate nei commenti e nelle risposte senza doverci passare sopra con il puntatore. Con Movimento ridotto restano ferme.

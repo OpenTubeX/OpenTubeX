@@ -1,4 +1,4 @@
-import { FLAT_REPLY_RENDERING_PRIORITY, getTimedCommentPayloads, getTimedCommentsContinuation, normalizeCommentFetchResponse, parseLocalCommentImageAttachment } from './local-comment-response'
+import { COMMENT_SORT_TIMED, COMMENT_SORT_TOP, FLAT_REPLY_RENDERING_PRIORITY, getCommentsContinuation, getTimedCommentPayloads, normalizeCommentFetchResponse, parseLocalCommentImageAttachment } from './local-comment-response'
 import { createPostCommentsContinuation, createPostPageParams, getPostPageChannelId, parsePollResults } from './youtube-account-parsers.js'
 import { createLocalFeedParsers, getAuthorVerification, getLocalMusicChartPlaylistId, isLocalPlaylistAlertError, parseLocalShowSeasons } from './local-feed-parsers'
 import { createOriginalChannelNameResolver } from './original-channel-name'
@@ -2790,7 +2790,7 @@ export { parseLocalVideoCollaborators } from '../video-collaborators'
 
 /**
  * @param {string} id
- * @param {'TOP_COMMENTS' | 'NEWEST_FIRST' | undefined} sortBy
+ * @param {'TOP_COMMENTS' | 'NEWEST_FIRST' | undefined} sortBy undefined for the order the video's channel chose
  * @param {string | undefined} commentId
  * @param {{ signal?: AbortSignal }} [options]
  */
@@ -2800,7 +2800,14 @@ export async function getLocalComments(id, sortBy = undefined, commentId = undef
   // Only the comments page counts, not the session's responses
   response = undefined
   try {
-    return setRequestLanguage(await innertube.getComments(id, sortBy, commentId), innertube.session.lang)
+    let comments
+    if (sortBy === 'TOP_COMMENTS') {
+      const { data } = await innertube.actions.execute('/next', { continuation: getCommentsContinuation(id, COMMENT_SORT_TOP, commentId) })
+      comments = new YT.Comments(innertube.actions, data)
+    } else {
+      comments = await innertube.getComments(id, sortBy, commentId)
+    }
+    return setRequestLanguage(comments, innertube.session.lang)
   } catch (error) {
     // youtubei.js can't parse a page without any sections
     if (isEmptyCommentsPage(response)) throw new EmptyCommentsPageError()
@@ -2841,7 +2848,7 @@ function isEmptyCommentsPage(data) {
 export async function getLocalTimedComments(videoId, { signal } = {}) {
   const innertube = await createInnertube({ generateSessionLocally: false, fetchFunc: fetchRetryingRefusedComments, signal })
   const { data } = await innertube.actions.execute('/next', {
-    continuation: getTimedCommentsContinuation(videoId),
+    continuation: getCommentsContinuation(videoId, COMMENT_SORT_TIMED),
     client: 'ANDROID',
     parse: false
   })

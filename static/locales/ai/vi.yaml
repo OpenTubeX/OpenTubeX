@@ -857,6 +857,11 @@ Settings:
     Auto Load Comments:
       Label: Tự động tải bình luận
       Tooltip: Tải bình luận khi mở trang và tải thêm khi bạn cuộn.
+    Default Comment Order:
+      Default Comment Order: "Thứ tự bình luận mặc định"
+      Description: "Cách sắp xếp bình luận khi bạn mở video hoặc bài đăng. Kênh chọn thứ tự mặc định của video."
+      Tooltip: "Máy chủ Yattee và các bài đăng được tải qua Invidious luôn hiển thị top bình luận."
+      Video Default: "Mặc định của video"
     Autoplay Comment Animations:
       Label: Tự động phát GIF trong bình luận
       Tooltip: Phát ảnh động trong bình luận và câu trả lời mà không cần di chuột lên. Giảm chuyển động sẽ giữ chúng đứng yên.

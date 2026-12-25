@@ -857,6 +857,11 @@ Settings:
     Auto Load Comments:
       Label: Încarcă automat comentariile
       Tooltip: Încarcă comentariile la deschiderea paginii și încarcă mai multe pe măsură ce derulezi.
+    Default Comment Order:
+      Default Comment Order: "Ordinea implicită a comentariilor"
+      Description: "Cum sunt sortate comentariile când deschideți un videoclip sau o postare. Canalul alege ordinea implicită a videoclipului."
+      Tooltip: "Serverele Yattee și postările încărcate prin Invidious afișează întotdeauna cele mai bune comentarii."
+      Video Default: "Implicită pentru videoclip"
     Autoplay Comment Animations:
       Label: Redă automat GIF-urile din comentarii
       Tooltip: Redă imaginile animate din comentarii și răspunsuri fără a trece cu cursorul peste ele. Mișcarea redusă le păstrează nemișcate.

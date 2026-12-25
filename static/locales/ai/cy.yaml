@@ -858,6 +858,11 @@ Settings:
     Auto Load Comments:
       Label: Llwytho Sylwadau yn Awtomatig
       Tooltip: Llwytho sylwadau pan fydd y dudalen yn agor a llwytho rhagor o sylwadau wrth i chi sgrolio.
+    Default Comment Order:
+      Default Comment Order: "Trefn ddiofyn sylwadau"
+      Description: "Sut mae sylwadau'n cael eu trefnu pan fyddwch chi'n agor fideo neu bostiad. Y sianel sy'n dewis trefn ddiofyn y fideo."
+      Tooltip: "Mae gweinyddion Yattee, a phostiadau a lwythir drwy Invidious, bob amser yn dangos y sylwadau poblogaidd."
+      Video Default: "Trefn ddiofyn y fideo"
     Autoplay Comment Animations:
       Label: Chwarae GIFs mewn sylwadau yn awtomatig
       Tooltip: Chwarae delweddau wedi'u hanimeiddio mewn sylwadau ac atebion heb hofran drostynt. Mae Llai o symudiad yn eu cadw'n llonydd.

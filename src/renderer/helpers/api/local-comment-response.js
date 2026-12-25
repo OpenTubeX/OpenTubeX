@@ -130,14 +130,23 @@ export async function normalizeCommentFetchResponse(response, onResponse = undef
   return new Response(JSON.stringify(data), { status: response.status, statusText: response.statusText, headers })
 }
 
+export const COMMENT_SORT_TOP = 0
+export const COMMENT_SORT_TIMED = 2
+
 /**
- * Only the mobile apps offer the Timed sort, so web sessions have no sort
- * button to follow and the comment section's continuation has to be built
- * (GetCommentsSectionParams with sort 2).
+ * The comment section's continuation (GetCommentsSectionParams), for the sorts
+ * youtubei.js cannot request. It leaves out the zero that stands for Top, so
+ * YouTube uses the order the video's channel chose instead. Only the mobile
+ * apps offer Timed.
  * @param {string} videoId
+ * @param {typeof COMMENT_SORT_TOP | typeof COMMENT_SORT_TIMED} sort
+ * @param {string} [commentId] a linked comment, whose thread comes first
  */
-export function getTimedCommentsContinuation(videoId) {
-  return encodeProtoParams([[2, [[2, videoId]]], [3, 6], [6, [[4, [[4, videoId], [6, 2], [15, 2]]], [8, 'comments-section']]]])
+export function getCommentsContinuation(videoId, sort, commentId = undefined) {
+  /** @type {import('./protobufParams.js').ProtoField[]} */
+  const options = [[4, videoId], [6, sort], [15, 2]]
+  if (commentId) options.push([16, commentId])
+  return encodeProtoParams([[2, [[2, videoId]]], [3, 6], [6, [[4, options], [8, 'comments-section']]]])
 }
 
 /**
