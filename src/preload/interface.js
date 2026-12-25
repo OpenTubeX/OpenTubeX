@@ -655,10 +655,7 @@ export default {
     return ipcRenderer.invoke(IpcChannels.CHOOSE_DEFAULT_FOLDER)
   },
 
-  /**
-   * Picks and saves the IP block recovery script.
-   * @returns {Promise<string | undefined>}
-   */
+  /** @returns {Promise<string | undefined>} */
   chooseIpBlockRecoveryScript: () => {
     return ipcRenderer.invoke(IpcChannels.CHOOSE_IP_BLOCK_RECOVERY_SCRIPT)
   },
@@ -889,10 +886,7 @@ export default {
    */
   handleYtDlpDownloadsRemoved: handler => subscribe(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, handler),
 
-  /**
-   * Picks and saves the download folder.
-   * @returns {Promise<string | undefined>}
-   */
+  /** @returns {Promise<string | undefined>} */
   ytDlpChooseDownloadFolder: () => {
     return ipcRenderer.invoke(IpcChannels.YT_DLP_CHOOSE_DOWNLOAD_FOLDER)
   },
@@ -1472,7 +1466,6 @@ export default {
     },
 
     /**
-     * Listen for app-wide subscription refresh ownership changes.
      * @param {(state: {inProgress: boolean, percentage: number, tab: string | null}) => void} handler
      * @returns {() => void}
      */
