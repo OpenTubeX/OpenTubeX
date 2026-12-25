@@ -5,6 +5,7 @@ import static java.util.Arrays.asList;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.SystemClock;
 import android.util.AtomicFile;
 import android.util.Log;
 import androidx.documentfile.provider.DocumentFile;
@@ -57,6 +58,7 @@ final class YtDlpDownloads {
     /** What the current phase does, see the step of YtDlpDownloadStatus in src/main/ytDlpDownloads.js */
     private static final List<String> ACTIVITY_KEYS = asList("step", "output", "stepStartedAt");
     static final long STOP_UNANSWERED_MS = 10_000;
+    private static final long PROGRESS_SAVE_INTERVAL_MS = 30_000;
     private static final String STAGING_NAME = "yt-dlp-downloads";
     // Partial files waiting for deletion, moved aside so a retry cannot reuse them meanwhile
     private static final String DISCARDED_PREFIX = "discarded-";
@@ -68,6 +70,7 @@ final class YtDlpDownloads {
         });
     private final Context context;
     private final AtomicFile file;
+    private long savedAt;
     private final File staging;
     private final Runnable schedule;
     private final Map<Long, JSONObject> records = new LinkedHashMap<>();
@@ -340,7 +343,9 @@ final class YtDlpDownloads {
             ids.add(id);
             publish(record);
         }
-        save();
+        // The worker asks every second. Without a new claim, only the progress changed, so
+        // it is saved now and then for the row that a restarted app shows.
+        if (!ids.isEmpty() || SystemClock.elapsedRealtime() - savedAt >= PROGRESS_SAVE_INTERVAL_MS) save();
         return ids;
     }
 
@@ -1143,6 +1148,12 @@ final class YtDlpDownloads {
     }
 
     private synchronized void updateStatus(long id, String status, String error) {
+        setStatus(id, status, error);
+        save();
+    }
+
+    /** The caller saves, so that one write can cover several downloads. */
+    private void setStatus(long id, String status, String error) {
         try {
             JSONObject record = records.get(id);
             record.put("status", status).put("errorMessage", error == null ? JSONObject.NULL : error);
@@ -1151,16 +1162,45 @@ final class YtDlpDownloads {
                 clearActivity(record);
             }
             publish(record);
-            save();
         } catch (Exception exception) { throw new IllegalStateException(exception); }
+    }
+
+    // A paused live recording would miss the stream in the meantime and start over when resumed
+    private static boolean isRecordingLive(JSONObject record) {
+        return record.optBoolean("live") && asList("preparing", "downloading", "processing").contains(record.optString("status"));
+    }
+
+    /** Pauses or cancels active downloads. Their new status is saved before any of them stops or loses its files. */
+    private void pauseOrCancel(List<Long> ids, String status) {
+        for (long id : ids) setStatus(id, status, null);
+        try { save(); }
+        finally {
+            for (long id : ids) {
+                YtDlpRuntime.cancel(id);
+                Thread thread = threads.get(id);
+                if (thread != null) thread.interrupt();
+                // A running download deletes them once it has stopped.
+                else if (status.equals("cancelled") && !running.contains(id)) {
+                    File discarded = moveStagingAside(id);
+                    if (discarded != null) STAGING_CLEANUP.execute(() -> YtDlpFiles.deleteTree(discarded));
+                }
+            }
+        }
+    }
+
+    private List<Long> activeIds() {
+        List<Long> ids = new ArrayList<>();
+        for (Map.Entry<Long, JSONObject> entry : records.entrySet()) {
+            if (ACTIVE.contains(entry.getValue().optString("status"))) ids.add(entry.getKey());
+        }
+        return ids;
     }
 
     synchronized boolean control(long id, String action, int direction) throws Exception {
         JSONObject record = records.get(id);
         if (record == null) return false;
         String status = record.optString("status");
-        // A paused live recording would miss the stream in the meantime and start over when resumed
-        boolean liveRecording = record.optBoolean("live") && asList("preparing", "downloading", "processing").contains(status);
+        boolean liveRecording = isRecordingLive(record);
         if (action.equals("stop") && liveRecording && status.equals("downloading")) {
             List<JSONObject> parts = partProgress.get(id);
             if (parts == null) return false;
@@ -1180,17 +1220,10 @@ final class YtDlpDownloads {
         } else if (action.equals("pause") && liveRecording) {
             return false;
         } else if ((action.equals("pause") || action.equals("cancel")) && ACTIVE.contains(status)) {
-            updateStatus(id, action.equals("pause") ? "paused" : "cancelled", null);
-            YtDlpRuntime.cancel(id);
-            Thread thread = threads.get(id);
-            if (thread != null) thread.interrupt();
-            // A running download deletes them once it has stopped.
-            else if (action.equals("cancel") && !running.contains(id)) {
-                File discarded = moveStagingAside(id);
-                if (discarded != null) STAGING_CLEANUP.execute(() -> YtDlpFiles.deleteTree(discarded));
-            }
+            pauseOrCancel(List.of(id), action.equals("pause") ? "paused" : "cancelled");
+            return true;
         } else if (action.equals("resume") && status.equals("paused")) {
-            updateStatus(id, "queued", null);
+            setStatus(id, "queued", null);
         } else if (action.equals("move") && asList("queued", "paused").contains(status) && Math.abs(direction) == 1) {
             List<JSONObject> peers = records.values().stream().filter(r -> asList("queued", "paused").contains(r.optString("status")))
                 .sorted(Comparator.comparingLong(r -> r.optLong("queuePosition"))).collect(java.util.stream.Collectors.toList());
@@ -1212,16 +1245,19 @@ final class YtDlpDownloads {
         configure(config);
         if (action.equals("pause-all")) {
             paused = true;
+            List<Long> ids = activeIds();
             // Live recordings keep running
-            for (long id : records.keySet()) if (ACTIVE.contains(records.get(id).optString("status"))) control(id, "pause", 0);
+            ids.removeIf(id -> isRecordingLive(records.get(id)));
+            pauseOrCancel(ids, "paused");
+            return true;
         } else if (action.equals("resume-all")) {
             paused = false;
-            for (JSONObject record : records.values()) if (record.optString("status").equals("paused")) updateStatus(record.getLong("id"), "queued", null);
+            for (JSONObject record : records.values()) if (record.optString("status").equals("paused")) setStatus(record.getLong("id"), "queued", null);
         } else if (action.equals("retry-all")) {
             for (JSONObject record : records.values()) {
                 if (!record.optString("status").equals("failed")) continue;
                 clearCurrentVideo(record);
-                updateStatus(record.getLong("id"), paused ? "paused" : "queued", null);
+                setStatus(record.getLong("id"), paused ? "paused" : "queued", null);
             }
         } else if (!action.equals("refresh")) return false;
         save();
@@ -1230,7 +1266,8 @@ final class YtDlpDownloads {
     }
 
     synchronized void cancelAll() throws Exception {
-        for (long id : new ArrayList<>(records.keySet())) control(id, "cancel", 0);
+        List<Long> ids = activeIds();
+        if (!ids.isEmpty()) pauseOrCancel(ids, "cancelled");
     }
 
     /** Cancels every download and waits a moment for the running ones to stop. Call off the main thread. */
@@ -1386,7 +1423,9 @@ final class YtDlpDownloads {
     }
 
     private void publish(JSONObject record) throws Exception {
-        for (Consumer<JSONObject> listener : listeners) listener.accept(snapshot(record));
+        if (listeners.isEmpty()) return;
+        JSONObject copy = snapshot(record);
+        for (Consumer<JSONObject> listener : listeners) listener.accept(copy);
     }
 
     private synchronized void save() {
@@ -1397,6 +1436,7 @@ final class YtDlpDownloads {
             output = file.startWrite();
             output.write(saved.toString().getBytes(StandardCharsets.UTF_8));
             file.finishWrite(output);
+            savedAt = SystemClock.elapsedRealtime();
         } catch (Exception error) {
             if (output != null) file.failWrite(output);
             throw new IllegalStateException("Unable to save Android download history", error);
