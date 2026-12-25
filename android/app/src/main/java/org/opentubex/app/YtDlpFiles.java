@@ -5,7 +5,8 @@ import android.net.Uri;
 import androidx.documentfile.provider.DocumentFile;
 import java.io.*;
 import android.webkit.MimeTypeMap;
-import android.util.AtomicFile;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,16 +14,18 @@ final class YtDlpFiles {
     static byte[] readFile(File file) throws IOException {
         try (InputStream input = new FileInputStream(file)) { return read(input, 32 * 1024 * 1024); }
     }
+    /** Replaces the file in one step. Before Android 11, AtomicFile empties it first, and only its own reader restores the backup. */
     static void write(File file, byte[] bytes) throws IOException {
-        AtomicFile atomic = new AtomicFile(file);
-        FileOutputStream output = atomic.startWrite();
-        try {
+        file.getParentFile().mkdirs();
+        File temporary = new File(file.getPath() + ".new");
+        try (FileOutputStream output = new FileOutputStream(temporary)) {
             output.write(bytes);
-            atomic.finishWrite(output);
+            output.getFD().sync();
         } catch (IOException error) {
-            atomic.failWrite(output);
+            temporary.delete();
             throw error;
         }
+        Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
     }
 
     static byte[] read(InputStream input, int limit) throws IOException {

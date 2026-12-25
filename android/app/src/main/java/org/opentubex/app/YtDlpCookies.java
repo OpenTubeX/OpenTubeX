@@ -49,6 +49,11 @@ final class YtDlpCookies {
         }
     }
 
+    /** Replaces the shared file, but never while a process merges its copy into it. */
+    static void save(File shared, byte[] cookies) throws IOException {
+        synchronized (LOCK) { YtDlpFiles.write(shared, cookies); }
+    }
+
     static Checkout checkOut(File temporaryDirectory, List<String> args) {
         int index = args.lastIndexOf("--cookies");
         if (index == -1 || index + 1 >= args.size()) return new Checkout(args, null, null, null);
