@@ -168,6 +168,8 @@ export function createNativeHost({ files, plugins = {}, log = () => {}, fetch = 
     },
     randomBytes: length => toContextBytes(crypto.randomBytes(length)),
     log,
+    encodeUtf8: text => toContextBytes(Buffer.from(text, 'utf8')),
+    decodeUtf8: (data, fatal) => new TextDecoder('utf-8', { fatal, ignoreBOM: true }).decode(bytesOf(data)),
     digest: (algorithm, data) => toContextBytes(crypto.createHash(algorithm.replace('-', '').toLowerCase()).update(bytesOf(data)).digest()),
     hmac: (hash, key, data) => toContextBytes(crypto.createHmac(hash.replace('-', '').toLowerCase(), bytesOf(key)).update(bytesOf(data)).digest()),
     pbkdf2(hash, password, salt, iterations, bits, callback) {

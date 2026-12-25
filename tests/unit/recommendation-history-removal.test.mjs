@@ -44,6 +44,7 @@ function fixture () {
   const otherModules = Object.fromEntries([...sources[3].matchAll(/^import (\w+)(?:, \{[^}]*\})? from '\.\/modules\//gm)].map(([, name]) => [name, {}]))
   const store = evaluate(sources[3], {
     ...otherModules,
+    playlists: { mutations: {} },
     history,
     recommendations,
     watchQueue,

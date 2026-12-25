@@ -130,11 +130,13 @@ export function createAudioOutputDeviceWatcher({
 
   return {
     /**
-     * Also starts following the device.
+     * Also starts following the device. While the subscription runs, its
+     * events keep the device current, so opening a player asks nothing.
      * @returns {Promise<string | null>} `null` if the device is unknown
      */
     async getDevice() {
-      await follow()
+      if (unsubscribe && device !== null) await refreshing
+      else await follow()
       return device
     },
     stop() {

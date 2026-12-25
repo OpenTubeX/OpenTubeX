@@ -329,7 +329,10 @@ struct PlaylistView: View {
     private func load() async {
         error = nil
         do {
-            let page = try await CoreRuntime.shared.invoke(playlist.isUserPlaylist == true ? "userPlaylist" : "playlist", ["id": playlist.id], as: PlaylistPage.self)
+            // Reloading one of the profile's own keeps the videos that already loaded, and with them the focus.
+            let page = playlist.isUserPlaylist == true
+                ? try await CoreRuntime.shared.invoke("userPlaylist", UserPlaylistRequest(id: playlist.id, count: videos.count), as: PlaylistPage.self)
+                : try await CoreRuntime.shared.invoke("playlist", ["id": playlist.id], as: PlaylistPage.self)
             title = page.playlist.title
             videos = page.videos.items
             continuation = page.videos.continuation
@@ -345,7 +348,9 @@ struct PlaylistView: View {
         loadingMore = true
         Task {
             defer { loadingMore = false }
-            if let more = try? await CoreRuntime.shared.invoke("playlistMore", ["continuation": token], as: Page<Video>.self) {
+            let method = playlist.isUserPlaylist == true ? "userPlaylistMore" : "playlistMore"
+            // A reload meanwhile replaced the list this page continues.
+            if let more = try? await CoreRuntime.shared.invoke(method, ["continuation": token], as: Page<Video>.self), continuation == token {
                 videos += more.items
                 continuation = more.continuation
             }

@@ -67,9 +67,9 @@ test('reports the latest device when it changes during a query, and follows the 
   t.mock.timers.tick(2000)
   assert.equal(subscriptions.length, 3)
   ;(await nextQuery()).resolve('Headphones')
-  const afterRestart = watcher.getDevice()
-  ;(await nextQuery()).resolve('Headphones')
-  assert.equal(await afterRestart, 'Headphones')
+  // Opening another player asks nothing while the subscription runs.
+  assert.equal(await watcher.getDevice(), 'Headphones')
+  assert.equal(queries.length, 0)
   assert.equal(subscriptions.length, 3)
   assert.deepEqual(changes, ['Speakers', 'Headphones', 'Speakers', 'Headphones'])
 
