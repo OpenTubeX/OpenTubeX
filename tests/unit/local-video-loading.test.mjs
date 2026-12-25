@@ -893,6 +893,7 @@ test('reuses a recent visionOS response with the validity its streams have left'
   const requested = []
   const { getVisionOsStreams, getVisionOsStreamsData, forgetLocalApiIpAddressState } = await loadLocalApi({
     sessionStorage: { removeItem() {} },
+    store: { getters: { getDefaultPlayback: 1 } },
     isVisionOsStreamsEnabled: () => true,
     requestVisionOsStreams: async videoId => {
       requested.push(videoId)

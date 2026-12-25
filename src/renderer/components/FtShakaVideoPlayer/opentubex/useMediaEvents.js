@@ -158,7 +158,7 @@ export function useMediaEvents({
 
     playbackState.mediaSessionStopped = false
 
-    playbackSpeed.flushPendingMusicPlaybackRateToast()
+    playbackSpeed.handlePlaybackStarted()
 
     controlIcons.syncPlayPauseControlIcons()
 

@@ -2180,6 +2180,9 @@ export default defineComponent({
           }
         }
 
+        const videoGenreIsMusic = await this.loadIsMusicGenre(result, videoId)
+        if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
+
         const playabilityStatus = result.playability_status
         this.playabilityStatus = playabilityStatus.status
         if (!metadataOnly) this.paidTrailerMessage = paidTrailer ? this.getPaidContentMessage(paidTrailer, availableCountries) : null
@@ -2301,7 +2304,7 @@ export default defineComponent({
 
         this.videoCategory = result.basic_info.category ?? ''
         this.videoTags = result.basic_info.keywords ?? []
-        this.videoGenreIsMusic = this.videoCategory === 'Music'
+        this.videoGenreIsMusic = videoGenreIsMusic
 
         this.updateSubscriptionDetails({
           channelThumbnailUrl: this.channelThumbnail.length === 0 ? null : this.channelThumbnail,
