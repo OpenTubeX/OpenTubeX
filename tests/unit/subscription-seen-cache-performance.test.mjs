@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import vm from 'node:vm'
 import test from 'node:test'
 import { computed, markRaw, reactive, ref, toRaw } from 'vue'
 import { applySubscriptionSeenVideosToCache } from '../../src/renderer/helpers/subscription-seen-videos.js'
 import { seenMarksState, withSeenMarkChanges } from '../../src/renderer/helpers/seenMarksState.js'
 import { SEEN_VIDEO_MARKS } from '../../src/subscriptionSeenVideos.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
 test('looking up one cached channel does not scan every channel with seen marks', () => {
   let reads = 0
@@ -181,16 +180,10 @@ test('quiet channels skip scanning seen marks when unseenCount is 0 and react wh
 })
 
 test('syncs and refreshes wait for seen marks whose startup read failed', async () => {
-  const settingsSource = readFileSync(new URL('../../src/renderer/store/modules/settings.js', import.meta.url), 'utf8')
-  const slice = (start, end) => settingsSource.slice(settingsSource.indexOf(start), settingsSource.indexOf(end))
   let reads = 0
   let failRead = true
   const committed = {}
-  const context = vm.createContext({
-    getDataScope: () => null,
-    SCOPED_SEEN_MARK_SETTINGS: ['subscriptionSeenVideos'],
-    defaultMutationId: setting => `set${setting}`,
-    seenMarksSettingId: setting => setting,
+  const { default: { actions } } = await loadModule('src/renderer/store/modules/settings.js', {
     DBSettingHandlers: {
       async findSeenMarks() {
         reads++
@@ -199,10 +192,6 @@ test('syncs and refreshes wait for seen marks whose startup read failed', async 
       },
     },
   })
-  const actions = vm.runInContext(`${settingsSource.match(/^let seenMarksReadScope$/m)[0]}
-({
-${slice('  async grabSubscriptionSeenMarks(', '  async mergeRssFeedSeenItems(')}
-})`, context)
   const store = {
     commit: (type, value) => { committed[type] = value },
     dispatch: type => actions[type](store),
@@ -211,11 +200,11 @@ ${slice('  async grabSubscriptionSeenMarks(', '  async mergeRssFeedSeenItems(')}
   // A sync would otherwise save the unread marks as empty.
   await assert.rejects(store.dispatch('grabSubscriptionSeenMarks'))
   await assert.rejects(actions.ensureSubscriptionSeenMarksLoaded(store))
-  assert.equal(committed.setsubscriptionSeenVideos, undefined)
+  assert.equal(committed.setSubscriptionSeenVideos, undefined)
 
   failRead = false
   await actions.ensureSubscriptionSeenMarksLoaded(store)
-  assert.equal(committed.setsubscriptionSeenVideos, '[["video",{"seenAt":1}]]')
+  assert.equal(committed.setSubscriptionSeenVideos, '[["video",{"seenAt":1}]]')
   const readsAfterLoad = reads
   await actions.ensureSubscriptionSeenMarksLoaded(store)
   assert.equal(reads, readsAfterLoad, 'loaded marks are not read again')

@@ -1,22 +1,14 @@
-import { toRaw } from 'vue'
 import { historyRepairPatch, needsHistoryRepair, repairHistory } from '../../src/historyRepair.js'
-import { DEFAULT_CHANNEL_AVATAR, UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, normalizeChannelAvatar, enrichSyncVideo, mergeIds as mergeSyncIds, videoToRemote as syncVideoToRemote, selectChangedHistory, mergeChangedHistoryBaseline, mergeHistory } from '../../src/renderer/helpers/sync-history-merge.js'
+import { UNKNOWN_SYNC_UPLOADER_ID, enrichSyncVideo, mergeHistory } from '../../src/renderer/helpers/sync-history-merge.js'
 import { executeBackgroundJob as runBackgroundJob } from '../../src/renderer/helpers/background-job-operations.js'
 import { EncryptedSyncAdapter } from '../../src/renderer/helpers/sync-server-privacy.js'
 import { createHistoryChangeTracker } from '../../src/renderer/helpers/sync-history-changes.js'
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
-import * as syncServerErrors from '../../src/renderer/helpers/sync-server-errors.js'
+import { loadSyncServer } from '../helpers/sync-server.mjs'
 
 const historyChanges = createHistoryChangeTracker()
-const source = await readFile(new URL('../../src/renderer/helpers/sync-server.js', import.meta.url), 'utf8')
-const context = vm.createContext({ ...syncServerErrors, DEFAULT_CHANNEL_AVATAR, UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, normalizeChannelAvatar, enrichSyncVideo, mergeSyncIds, syncVideoToRemote, selectChangedHistory, mergeChangedHistoryBaseline, runBackgroundJob, toRaw, historyChanges })
-vm.runInContext(source
-  .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-  .replace(/^export \{[\s\S]*?\}\n/gm, '')
-  .replace(/^export (?=(async )?(function|class|const))/gm, ''), context)
+const context = await loadSyncServer({ historyChanges, runBackgroundJob })
 
 const remote = {
   video: {
@@ -229,7 +221,7 @@ function historyDevice(record, savedSnapshot = [record.videoId]) {
     records,
     get snapshot() { return JSON.parse(JSON.stringify(snapshot)) },
     async sync(server) {
-      snapshot = structuredClone(await context.syncHistory({
+      snapshot = (await context.syncHistory({
         getWatchHistory: async () => structuredClone(server.entries),
         supportsBulkSync: async () => true,
         putWatchHistoryBulk: async entries => {

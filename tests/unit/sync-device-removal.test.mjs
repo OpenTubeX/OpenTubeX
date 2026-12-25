@@ -1,18 +1,14 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import test from 'node:test'
-import vm from 'node:vm'
 import * as releasedClient from '../helpers/released-sync-sessions.mjs'
 
-import { decryptSyncDocument, encryptSyncDocument, readSyncCollection, syncCollectionContext } from '../../src/renderer/helpers/sync-server-privacy.js'
-import { getOtherDeviceSessions, normalizeSyncSessionsDocument, removeSyncDeviceSessions, removeSyncSession } from '../../src/renderer/helpers/sync-sessions.js'
+import { decryptSyncDocument, encryptSyncDocument, syncCollectionContext } from '../../src/renderer/helpers/sync-server-privacy.js'
+import { getOtherDeviceSessions, normalizeSyncSessionsDocument, removeSyncSession } from '../../src/renderer/helpers/sync-sessions.js'
+import { setUpComponent } from '../helpers/mount-component.mjs'
+import { loadSyncStore } from '../helpers/sync-server.mjs'
 
-const component = await readFile(new URL('../../src/renderer/components/Settings/Sync/SyncAccountManagement.vue', import.meta.url), 'utf8')
-const revokeSource = component.slice(component.indexOf('function openRevokePrompt('), component.indexOf('\ndefineExpose'))
-const storeSource = await readFile(new URL('../../src/renderer/store/modules/sync-server.js', import.meta.url), 'utf8')
-const deleteStart = storeSource.indexOf('  deleteSyncServerSession(')
-const deleteSource = storeSource.slice(deleteStart, storeSource.indexOf('  async completeSyncServerPairing', deleteStart))
-
+const digest = token => createHash('sha256').update(token).digest('hex')
 const tabSet = id => ({ sessionId: id, tabs: [{ id: `${id}-tab`, url: '/subscriptions' }] })
 
 async function fixture({ current = false, alreadyRevoked = false, releasedUploadDuringRevoke = false, postCleanupFailsOnce = false, otherLoginAfterRevoke = false, conflict = false, cleanupFails = false, cleanupFailsOnce = false, otherLogin = false, otherLoginExpires = false, otherLoginDuringCleanup = false, otherLoginAfterConflict = false, cleanupAccountResponse, accountResponse, revokeFailsOnce = false, revokeResponseLost = false, snapshotSavedElsewhere = null, accountReplaced = false, accountSwitchesDuringCatchUp = false, passwordChangesDuringCatchUp = false } = {}) {
@@ -53,21 +49,27 @@ async function fixture({ current = false, alreadyRevoked = false, releasedUpload
       else assert.fail(`Unexpected action: ${name}`)
     }
   }
-  const CancelledError = class extends Error {}
-  const actions = vm.runInNewContext(`({${deleteSource}})`, {
-    readSavedSettingEditTimes: async () => ({}),
-    whenSyncServerSnapshotLoaded: async () => {},
+  const { default: { actions } } = await loadSyncStore({
+    DBSettingHandlers: {
+      findValue: async id => {
+        // Another window may have replaced the account.
+        if (id === 'syncServerToken') return accountReplaced ? 'other-account-token' : settings.syncServerToken
+        assert.equal(id, 'syncServerTokenRotation')
+        // A password change in another window keeps the account.
+        return JSON.stringify(passwordChangesDuringCatchUp ? [[digest('token'), digest('new-password-token')]] : [])
+      },
+    },
     // Another window's last sync reaches this one only through the catch-up.
     catchUpSyncServerSnapshot: async () => {
       if (snapshotSavedElsewhere !== null) settings.syncServerSnapshot = snapshotSavedElsewhere
       // Another window's sign-in to another account arrives meanwhile.
       if (accountSwitchesDuringCatchUp) settings.syncServerToken = 'other-account-token'
-      // A password change in another window keeps the account.
       if (passwordChangesDuringCatchUp) settings.syncServerToken = 'new-password-token'
     },
-    isTokenRotation: async (from, to) => passwordChangesDuringCatchUp && from === 'token' && to === 'new-password-token',
-    whenSyncServerUnheld: async () => {},
+    i18n: { global: { t: key => key } },
     SyncServerClient: class {
+      constructor(url, token) { this.token = token }
+
       async getAccountSessions() {
         if (cleanupAccountResponse !== undefined) return cleanupAccountResponse
         return accountSessions()
@@ -90,102 +92,66 @@ async function fixture({ current = false, alreadyRevoked = false, releasedUpload
         remote = await decryptSyncDocument(payload, key, syncCollectionContext(collection))
       }
     },
-    trackSyncClient: client => client,
-    releaseSyncClient() {},
-    assertSyncEnabled() {},
-    withSyncLock: callback => callback(),
-    // Another window may have replaced the account by then, which the saved-token check refuses.
-    trackBaselineWrite: (_token, write) => accountReplaced ? Promise.reject(new CancelledError()) : write(),
-    adoptConfirmedChange: async (_token, write) => {
-      if (accountReplaced) return false
-      await write()
-      return true
-    },
-    ENCRYPTED_SYNC_RETRIES: 3,
-    decryptSyncDocument,
-    encryptSyncDocument,
-    readSyncCollection,
-    syncCollectionContext,
-    removeSyncDeviceSessions,
-    removeSyncSession,
-    normalizeSyncSessionsDocument,
-    i18n: { global: { t: key => key } },
-    parseSnapshot: JSON.parse,
-    getSavedOtherDeviceSessions: snapshot => getOtherDeviceSessions(snapshot.sessionsV2, settings.syncServerDeviceId),
-    SyncServerCancelledError: CancelledError,
-    isSessionExpiredError: () => false,
-  })
-  const prompt = { value: { id: 'login-id', device_id: 'old-phone', current } }
-  const sessions = { value: [prompt.value, ...(otherLogin ? [{ id: 'remaining-login', device_id: 'old-phone' }] : [])] }
+  }, { reuse: true })
+  const login = { id: 'login-id', device_id: 'old-phone', current }
+  const sessions = [login, ...(otherLogin ? [{ id: 'remaining-login', device_id: 'old-phone' }] : [])]
   function addLogin() {
-    if (!sessions.value.some(session => session.id === 'remaining-login')) {
-      sessions.value.push({ id: 'remaining-login', device_id: 'old-phone' })
+    if (!sessions.some(session => session.id === 'remaining-login')) {
+      sessions.push({ id: 'remaining-login', device_id: 'old-phone' })
     }
   }
   function accountSessions() {
     if (accountResponse !== undefined) return accountResponse
     return {
-      sessions: sessions.value.filter(session => (
+      sessions: sessions.filter(session => (
         (!otherLoginExpires || session.id === 'login-id') && (!revoked || session.id !== 'login-id')
       ))
     }
   }
-  const revokeDeletesTabs = { value: false }
-  const revokeTabsDeleted = { value: false }
-  const revokeAccessRevoked = { value: false }
-  const promptError = { value: '' }
   const emitted = []
   let reloads = 0
-  const componentContext = vm.createContext({
-    sessionToRevoke: prompt,
-    promptError,
-    actionBusy: { value: false },
-    sessions,
-    revokeDeletesTabs,
-    revokeTabsDeleted,
-    revokeAccessRevoked,
-    client: () => ({
-      token: 'token',
-      async getAccountSessions() { return accountSessions() },
-      async revokeAccountSession() {
-        revokeAttempts++
-        if (releasedUploadDuringRevoke) {
-          remote = releasedClient.mergeSyncSessions({
-            remoteValue: remote,
-            localSessions: [tabSet('new-window')],
-            deviceId: 'old-phone',
-            platform: 'desktop',
-          }).document
-        }
-        if (otherLoginAfterRevoke) addLogin()
-        if (revokeResponseLost) {
-          if (revoked) throw new Error('Not found')
+  const component = await setUpComponent('src/renderer/components/Settings/Sync/SyncAccountManagement.vue', {
+    props: { onCurrentRevoked: () => emitted.push('current-revoked') },
+    stand: {
+      client: () => ({
+        token: 'token',
+        async getAccountSessions() { return accountSessions() },
+        async revokeAccountSession() {
+          revokeAttempts++
+          if (releasedUploadDuringRevoke) {
+            remote = releasedClient.mergeSyncSessions({
+              remoteValue: remote,
+              localSessions: [tabSet('new-window')],
+              deviceId: 'old-phone',
+              platform: 'desktop',
+            }).document
+          }
+          if (otherLoginAfterRevoke) addLogin()
+          if (revokeResponseLost) {
+            if (revoked) throw new Error('Not found')
+            revoked = true
+            throw new Error('Response lost')
+          }
+          if (revokeFailsOnce && revokeAttempts === 1) {
+            remote.devices.laptop.sessions.push(tabSet('new-laptop-tabs'))
+            throw new Error('Offline')
+          }
           revoked = true
-          throw new Error('Response lost')
-        }
-        if (revokeFailsOnce && revokeAttempts === 1) {
-          remote.devices.laptop.sessions.push(tabSet('new-laptop-tabs'))
-          throw new Error('Offline')
-        }
-        revoked = true
-      },
-      cancel() {},
-    }),
-    store: { dispatch: context.dispatch, getters: { getSyncServerUrl: 'https://sync.example', getSyncServerUsername: 'user' } },
-    showToast() {},
-    t: key => key,
-    emit: event => emitted.push(event),
-    loadSessions: async () => { reloads++ },
-    handleRequestError: async (error, token, target) => { target.value = error.message },
-    isSessionExpiredError: error => error?.status === 401,
+        },
+        cancel() {},
+      }),
+      store: { dispatch: context.dispatch, getters: { getSyncServerUrl: 'https://sync.example', getSyncServerUsername: 'user' } },
+      loadSessions: async () => { reloads++ },
+      isSessionExpiredError: error => error?.status === 401,
+    },
   })
-  vm.runInContext(revokeSource, componentContext)
-  componentContext.openRevokePrompt(prompt.value)
+  component.sessions.value = sessions
+  component.openRevokePrompt(login)
   return {
-    revoke: () => componentContext.revokeSession(),
+    revoke: () => component.revokeSession(),
     disappear: () => { revoked = true },
     deleteSessions: request => actions.deleteSyncServerSessions(context, request),
-    state: () => ({ remote, visible, revoked, puts, prompt: prompt.value, error: promptError.value, emitted, tabsWarning: revokeDeletesTabs.value, revokeAttempts, reloads, snapshot: JSON.parse(settings.syncServerSnapshot) }),
+    state: () => ({ remote, visible, revoked, puts, prompt: component.sessionToRevoke.value, error: component.promptError.value, emitted, tabsWarning: component.revokeDeletesTabs.value, revokeAttempts, reloads, snapshot: JSON.parse(settings.syncServerSnapshot) }),
   }
 }
 

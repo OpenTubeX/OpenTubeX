@@ -1,75 +1,46 @@
 import assert from 'node:assert/strict'
 import { executeBackgroundJob as runBackgroundJob } from '../../src/renderer/helpers/background-job-operations.js'
 import test from 'node:test'
-import { readFile } from 'node:fs/promises'
-import vm from 'node:vm'
 import { setImmediate as nextEventLoopTurn } from 'node:timers/promises'
 
-import { delegateRequests, isReadOnlyRequest, withNetworkRecovery } from '../../src/renderer/helpers/networkRecovery.js'
-import { BROKEN_CONNECTION_ERROR } from '../../src/renderer/helpers/api/requestDiagnostics.js'
-import { applySyncServerUserAgent } from '../../src/syncServerUserAgent.js'
-import { createSyncServerRequestHeaders } from '../../src/renderer/helpers/sync-server-request.js'
+import * as networkRecovery from '../../src/renderer/helpers/networkRecovery.js'
 import * as errors from '../../src/renderer/helpers/sync-server-errors.js'
-import { createAbortError } from '../../src/renderer/helpers/api/requestErrors.js'
-import { waitForRequest } from '../../src/renderer/helpers/api/requestWait.js'
+import { inert } from '../helpers/load-module.mjs'
+import { loadSyncServer } from '../helpers/sync-server.mjs'
 
-async function loadClient(env, version, requests, nativeRequest, browserRequest, serverUrl = 'https://sync.example', localNetworkAccess = async () => {}) {
-  // Android requests use the cancellable AndroidHttp plugin.
-  const registerPlugin = () => ({
-    request: async options => {
-      requests.push(options)
-      if (nativeRequest) return nativeRequest(options)
-      return { status: 200, data: '{}', headers: {} }
-    },
-    abort: async () => {},
-  })
+let requestNative
+// Android requests use the cancellable AndroidHttp plugin.
+const registerPluginOnce = () => ({ request: options => requestNative(options), abort: async () => {} })
+
+async function loadClient(env, version, requests, nativeRequest = () => ({ status: 200, data: '{}', headers: {} }), browserRequest = () => new Response('{}'), serverUrl = 'https://sync.example', localNetworkAccess = async () => {}) {
+  requestNative = async options => {
+    requests.push(options)
+    return nativeRequest(options)
+  }
   env = {
     ...env,
     IS_ANDROID: !!env.IS_CAPACITOR && !env.IS_IOS,
     IS_NATIVE: !!(env.IS_ELECTRON || env.IS_CAPACITOR),
   }
-  const context = vm.createContext({
+  const { SyncServerClient } = await loadSyncServer({
     runBackgroundJob,
-    ...errors,
-    delegateRequests,
-    withNetworkRecovery,
-    isReadOnlyRequest,
-    BROKEN_CONNECTION_ERROR,
     process: { env },
     packageDetails: { version },
-    createSyncServerRequestHeaders,
-    applySyncServerUserAgent,
-    createAbortError,
-    waitForRequest,
     ensureAndroidLocalNetworkAccess: localNetworkAccess,
-    URL,
-    URLSearchParams,
-    Request,
-    Response,
-    Headers,
-    AbortController,
-    setTimeout,
-    clearTimeout,
+    registerPluginOnce,
+    // One timer instead of one per second, as `tick()` doesn't run the timers that others start.
     setActiveTimeout: (callback, ms) => {
       const timeout = setTimeout(callback, ms)
       return () => clearTimeout(timeout)
     },
-    registerPlugin,
-    registerPluginOnce: registerPlugin,
-    crypto: globalThis.crypto,
+    window: { ftElectron: inert },
     fetch: async (url, options) => {
       requests.push({ url, ...options })
-      return browserRequest ? browserRequest(options) : new Response('{}')
+      return browserRequest(options)
     },
-  })
-  for (const file of ['api/capacitor-http.js', 'sync-server.js']) {
-    const source = (await readFile(new URL(`../../src/renderer/helpers/${file}`, import.meta.url), 'utf8'))
-      .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-      .replace(/^export \{[\s\S]*?\}\n/gm, '')
-      .replace(/^export /gm, '')
-    vm.runInContext(source, context)
-  }
-  return vm.runInContext(`new SyncServerClient(${JSON.stringify(serverUrl)})`, context)
+    // Without a page, requests don't wait for a connection.
+  }, { modules: { 'src/renderer/helpers/networkRecovery.js': networkRecovery } })
+  return new SyncServerClient(serverUrl)
 }
 
 test('legacy playlist updates explicitly clear a custom thumbnail', async () => {
@@ -117,8 +88,8 @@ for (const [operation, run, timeoutMs] of [
 
 test('legacy servers cannot set when playlist videos were added', async () => {
   const entry = { playlist: { id: 'timed' }, videos: [{ id: 'video', title: 'Video', time_added: 1 }] }
-  const client = await loadClient({ IS_ELECTRON: true }, '0.36.0', [], null, () => new Response(JSON.stringify(entry)))
-  assert.deepEqual(JSON.parse(JSON.stringify(await client.getPlaylist('timed'))), { playlist: { id: 'timed' }, videos: [{ id: 'video', title: 'Video' }] })
+  const client = await loadClient({ IS_ELECTRON: true }, '0.36.0', [], undefined, () => new Response(JSON.stringify(entry)))
+  assert.deepEqual(await client.getPlaylist('timed'), { playlist: { id: 'timed' }, videos: [{ id: 'video', title: 'Video' }] })
 })
 
 test('Android encrypted sync can be cancelled before the extended deadline', async () => {
@@ -254,7 +225,7 @@ test('cancelling Android sync while permission is pending prevents the native re
 test('watch history paging terminates when the advertised page size is unusable', async () => {
   const requests = []
   const pages = [[{ video: { id: 'a' } }, { video: { id: 'b' } }], []]
-  const client = await loadClient({ IS_ELECTRON: true }, '0.36.0', requests, null, async () => {
+  const client = await loadClient({ IS_ELECTRON: true }, '0.36.0', requests, undefined, async () => {
     if (requests.length > 10) throw new Error('watch history paging never terminated')
     return new Response(JSON.stringify(pages.shift() ?? []))
   })
@@ -268,7 +239,7 @@ test('watch history paging terminates when the advertised page size is unusable'
 // The server asks busy clients to wait 30 seconds.
 const busyBody = 'database busy: database is locked'
 for (const [platform, env, respond] of [
-  ['Electron', { IS_ELECTRON: true }, busy => [null, () => busy()
+  ['Electron', { IS_ELECTRON: true }, busy => [undefined, () => busy()
     ? new Response(busyBody, { status: 503, headers: { 'Retry-After': '30' } })
     : new Response('{"revision":2}')]],
   ['Android', { IS_CAPACITOR: true }, busy => [() => busy()
@@ -300,7 +271,7 @@ test('sync gives up on a server that stays busy and does not retry 503s without 
   t.mock.timers.enable({ apis: ['setTimeout'] })
   let response
   const requests = []
-  const client = await loadClient({ IS_ELECTRON: true }, '0.36.0', requests, null, () => response())
+  const client = await loadClient({ IS_ELECTRON: true }, '0.36.0', requests, undefined, () => response())
 
   // A proxy's gateway error may follow a partly applied request.
   response = () => new Response('<html>Bad gateway</html>', { status: 503 })
@@ -320,7 +291,7 @@ test('sync gives up on a server that stays busy and does not retry 503s without 
 
 test('cancelling sync while it waits to retry a busy server stops it at once', async () => {
   const requests = []
-  const client = await loadClient({ IS_ELECTRON: true }, '0.36.0', requests, null, () =>
+  const client = await loadClient({ IS_ELECTRON: true }, '0.36.0', requests, undefined, () =>
     new Response('Too many requests', { status: 429, headers: { 'Retry-After': '5' } }))
   const result = assert.rejects(client.getEncryptedSyncManifest(), errors.SyncServerCancelledError)
   await nextEventLoopTurn()

@@ -1,58 +1,18 @@
-import { DEFAULT_CHANNEL_AVATAR, UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, normalizeChannelAvatar, enrichSyncVideo, mergeIds as mergeSyncIds, videoToRemote as syncVideoToRemote } from '../../src/renderer/helpers/sync-history-merge.js'
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 
 import { DEFAULT_CUSTOM_THEME } from '../../src/customTheme.js'
-import { DEFAULT_PROFILE_ICON } from '../../src/renderer/helpers/profileIcons.js'
-import { copySubscriptionChannelSettings, getChannelWithUpdatedSettings, getNextSubscriptionSettingsTimestamp, isValidSubscriptionSettingsTimestamp } from '../../src/renderer/helpers/subscription-channels.js'
 import * as subscriptionSync from '../../src/renderer/helpers/subscription-settings-sync.js'
-import { areSyncSettingValuesEqual, isListSetting, mergeSettingEntry, mergeSettingItemsEntry, mergeSettingListEntry, mergeProfileSettingsEntry, migrateLegacySyncedSettings, profileSettingTimesOf, resolveMergedThemeEntry } from '../../src/renderer/helpers/sync-settings-conflict.js'
-import * as settingPlaylistIds from '../../src/renderer/helpers/sync-setting-playlist-ids.js'
+import { mergeSettingItemsEntry } from '../../src/renderer/helpers/sync-settings-conflict.js'
 import * as playlistPreferencesSync from '../../src/renderer/helpers/playlist-preferences-sync.js'
-import * as profileSettings from '../../src/profileSettings.js'
+import { loadModule } from '../helpers/load-module.mjs'
+import { loadSyncServer } from '../helpers/sync-server.mjs'
 
 // The sync options that merge the settings collection
 const SYNC_OPTIONS = { syncServerSyncSettings: true, syncServerSyncSubscriptions: true, syncServerSyncPlaylists: true }
 
 const key = subscriptionSync.SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY
-const source = await readFile(new URL('../../src/renderer/helpers/sync-server.js', import.meta.url), 'utf8')
-const context = vm.createContext({
-  DEFAULT_CHANNEL_AVATAR,
-  UNKNOWN_SYNC_UPLOADER_ID,
-  uploaderToLocal,
-  normalizeChannelAvatar,
-  enrichSyncVideo,
-  mergeSyncIds,
-  syncVideoToRemote,
-  ...subscriptionSync,
-  ...playlistPreferencesSync,
-  DEFAULT_SETTINGS: {},
-  areSyncSettingValuesEqual,
-  mergeSettingEntry,
-  mergeSettingItemsEntry,
-  isListSetting,
-  ...settingPlaylistIds,
-  mergeSettingListEntry,
-  mergeProfileSettingsEntry,
-  profileSettingTimesOf,
-  migrateLegacySyncedSettings,
-  resolveMergedThemeEntry,
-  CUSTOM_THEMES_SYNC_KEY: 'customThemes',
-  normalizeCustomThemes: value => value,
-  getSyncableSettingKeys: () => [],
-  isSettingSyncEnabled: (settings, settingKey) => !settings.syncServerSettingsExcluded.includes(settingKey),
-  settingWritesSettled: () => null,
-  ...profileSettings,
-  syncedProfileSettings: profileSettings.syncedProfileSettingsOf,
-  withSharedSettings: operation => operation(),
-  deepCopy: structuredClone,
-})
-vm.runInContext(source
-  .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-  .replace(/^export \{[\s\S]*?\}\n/gm, '')
-  .replace(/^export (?=(async )?(function|class|const))/gm, ''), context)
+const context = await loadSyncServer({ DEFAULT_SETTINGS: {}, getSyncableSettingKeys: () => [] })
 
 function createStore(channels, excluded = []) {
   const profiles = [{ subscriptions: structuredClone(channels) }, { subscriptions: structuredClone(channels) }]
@@ -365,20 +325,10 @@ test('a newer local edit beats an older remote one for a channel missing from th
 })
 
 test('a failed channel write cannot advance the saved edit timestamp', async () => {
-  const profilesSource = await readFile(new URL('../../src/renderer/store/modules/profiles.js', import.meta.url), 'utf8')
   let timestamp = 100
   let failWrite = true
   let persistedChannel
-  const persistenceContext = vm.createContext({
-    MAIN_PROFILE_ID: 'allChannels',
-    THEME_BG_COLOR: '#000000',
-    THEME_TEXT_COLOR: '#ffffff',
-    DEFAULT_PROFILE_ICON,
-    copySubscriptionChannelSettings,
-    getChannelWithUpdatedSettings,
-    getNextSubscriptionSettingsTimestamp,
-    isValidSubscriptionSettingsTimestamp,
-    deepCopy: structuredClone,
+  const { default: module } = await loadModule('src/renderer/store/modules/profiles.js', {
     console: { error() {} },
     DBProfileHandlers: {
       async updateChannelSettings(channel, ids) {
@@ -388,10 +338,6 @@ test('a failed channel write cannot advance the saved edit timestamp', async () 
       }
     },
   })
-  vm.runInContext(profilesSource
-    .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-    .replace('export default {', 'globalThis.profileModule = {'), persistenceContext)
-  const module = persistenceContext.profileModule
   const getters = new Proxy({}, { get: (_, name) => module.getters[name](module.state, getters, {}, getters) })
   module.state.profileList[0].subscriptions = [{ id: 'channel', dailyVideoLimit: 1, subscriptionSettingsUpdatedAt: timestamp }]
   const result = await module.actions.updateChannelSettings({
@@ -638,14 +584,12 @@ test('a setting edited while sync saves an earlier one keeps the edit', async (t
   assert.equal(settings.second, true)
 })
 
-test('a theme selection waits with its theme when another window changed the themes meanwhile', async (t) => {
-  const getSyncableSettingKeys = context.getSyncableSettingKeys
-  context.getSyncableSettingKeys = () => ['baseTheme']
-  // Another window saved a theme after this sync read them
-  context.replaceCustomThemes = async () => null
-  t.after(() => {
-    context.getSyncableSettingKeys = getSyncableSettingKeys
-    delete context.replaceCustomThemes
+test('a theme selection waits with its theme when another window changed the themes meanwhile', async () => {
+  const { syncSettings } = await loadSyncServer({
+    DEFAULT_SETTINGS: {},
+    getSyncableSettingKeys: () => ['baseTheme'],
+    // Another window saved a theme after this sync read them
+    replaceCustomThemes: async () => null,
   })
   const theme = id => ({ ...structuredClone(DEFAULT_CUSTOM_THEME), id, name: id })
   const remoteSelection = { key: 'baseTheme', value: 'custom:remote', updatedAt: 5 }
@@ -664,7 +608,7 @@ test('a theme selection waits with its theme when another window changed the the
     dispatch: async (action, value) => { updates.push([action, value]) },
   }
 
-  await context.syncSettings(client, store)
+  await syncSettings(client, store)
 
   assert.deepEqual(updates, [])
   assert.deepEqual(client.entries.find(entry => entry.key === 'baseTheme'), remoteSelection)

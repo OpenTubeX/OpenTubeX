@@ -4,16 +4,18 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 
-import {
+import * as newUploadNotifications from '../../src/newUploadNotifications.js'
+import { createUploadNotifier } from '../../src/main/uploadNotifications.js'
+import { loadModule } from '../helpers/load-module.mjs'
+
+const {
   createUploadNotificationConfiguration,
   createUploadNotificationState,
   getUploadUrl,
   normalizeUploadEntries,
   takeNewUploads,
-  takeVisibleUploads
-} from '../../src/newUploadNotifications.js'
-import { createUploadNotifier } from '../../src/main/uploadNotifications.js'
-import vm from 'node:vm'
+  takeVisibleUploads,
+} = newUploadNotifications
 
 const NOW = Date.UTC(2026, 9, 19)
 const HOUR = 3_600_000
@@ -92,13 +94,7 @@ test('only channels with notifications turned on are configured', () => {
 })
 
 test('a channel that several separate profiles follow notifies for each of them', async () => {
-  const { normalizeSubscriptionChannelSettings } = await import('../../src/renderer/helpers/subscription-channels.js')
-  const code = (await readFile(new URL('../../src/renderer/store/modules/profiles.js', import.meta.url), 'utf8'))
-    .replace(/^import[\s\S]*?from '[^']+'\n/gm, '')
-    .replace('export default', 'const module =')
-  const { getters } = vm.runInNewContext(`${code}\nmodule`, {
-    MAIN_PROFILE_ID: 'allChannels', THEME_BG_COLOR: '#000000', THEME_TEXT_COLOR: '#ffffff', DEFAULT_PROFILE_ICON: {}, normalizeSubscriptionChannelSettings
-  })
+  const { default: { getters } } = await loadModule('src/renderer/store/modules/profiles.js')
   const state = {
     profileList: [
       { _id: 'allChannels', subscriptions: [{ id: 'UC1', name: 'One', feedTypes: ['videos', 'posts'], notificationFeedTypes: ['posts'] }] },
@@ -375,13 +371,15 @@ test('entries another feed of the channel already recorded are not new', () => {
   assert.deepEqual(takeNewUploads(state, 'UC2', 'shorts', [entry('s', NOW)], NOW).map(upload => upload.id), ['s'])
 })
 
+const loadUploadNotifications = stand => loadModule('src/renderer/helpers/uploadNotifications.js', {
+  process: { env: { IS_ELECTRON: true } },
+  ...stand,
+}, { shallow: true, modules: { 'src/newUploadNotifications.js': newUploadNotifications } })
+
 test('the renderer reports only feeds with notifications turned on', async () => {
-  const source = await readFile(new URL('../../src/renderer/helpers/uploadNotifications.js', import.meta.url), 'utf8')
   const reported = []
-  const context = vm.createContext({
-    process: { env: { IS_ELECTRON: true } },
+  const context = await loadUploadNotifications({
     store: { getters: { getEnableUploadNotifications: true } },
-    normalizeUploadEntries,
     window: {
       ftElectron: {
         subscriptionAutoRefresh: {
@@ -390,9 +388,7 @@ test('the renderer reports only feeds with notifications turned on', async () =>
         }
       }
     },
-    console
   })
-  vm.runInContext(source.replace(/^import .*\n/gm, '').replace(/^export /gm, ''), context)
   context.reportSubscriptionUploads('UCa', 'videos', [])
   await context.configureUploadNotifications({ enabled: true, channels: { UCa: { feedTypes: ['videos'] } } })
   context.reportSubscriptionUploads('UCa', 'videos', [])
@@ -404,14 +400,11 @@ test('the renderer reports only feeds with notifications turned on', async () =>
 })
 
 test('collaborations listed after known uploads still notify, and uploads the cache only kept are no overlap', async () => {
-  const source = await readFile(new URL('../../src/renderer/helpers/uploadNotifications.js', import.meta.url), 'utf8')
   const state = createUploadNotificationState()
   const notified = []
   const getters = { getEnableUploadNotifications: true, getIncludeSubscriptionCollaborations: true }
-  const context = vm.createContext({
-    process: { env: { IS_ELECTRON: true } },
+  const context = await loadUploadNotifications({
     store: { getters },
-    normalizeUploadEntries,
     window: {
       ftElectron: {
         subscriptionAutoRefresh: {
@@ -422,9 +415,7 @@ test('collaborations listed after known uploads still notify, and uploads the ca
         }
       }
     },
-    console
   })
-  vm.runInContext(source.replace(/^import .*\n/gm, '').replace(/^export /gm, ''), context)
   await context.configureUploadNotifications({ enabled: true, channels: { UCa: { feedTypes: ['videos'] } } })
   const video = (videoId, extra) => ({ videoId, title: videoId, published: Date.now() - HOUR, ...extra })
   const knownCollaboration = video('known-collaboration', { isCollaboration: true })
@@ -440,17 +431,14 @@ test('collaborations listed after known uploads still notify, and uploads the ca
 })
 
 test('refreshes of another profile also fetch channels with notifications turned on', async () => {
-  const source = await readFile(new URL('../../src/renderer/helpers/uploadNotifications.js', import.meta.url), 'utf8')
   const alpha = { id: 'UCa' }
   const beta = { id: 'UCb' }
   const gamma = { id: 'UCc' }
-  const context = vm.createContext({
-    process: { env: { IS_ELECTRON: true } },
+  const context = await loadUploadNotifications({
     store: { getters: { getEnableUploadNotifications: true, getAllRootSubscriptions: [alpha, beta, gamma] } },
     window: { ftElectron: { subscriptionAutoRefresh: { configureUploadNotifications: async () => {} } } },
   })
-  vm.runInContext(source.replace(/^import .*\n/gm, '').replace(/^export /gm, ''), context)
-  const fetched = (subscriptions, feedType) => Array.from(context.includeNotificationChannels(subscriptions, feedType), channel => channel.id)
+  const fetched = (subscriptions, feedType) => context.includeNotificationChannels(subscriptions, feedType).map(channel => channel.id)
   assert.deepEqual(fetched([alpha], 'videos'), ['UCa'])
   await context.configureUploadNotifications({ enabled: true, channels: { UCa: { feedTypes: ['videos'] }, UCb: { feedTypes: ['videos'] }, UCc: { feedTypes: ['posts'] } } })
   assert.deepEqual(fetched([alpha], 'videos'), ['UCa', 'UCb'])

@@ -1,22 +1,13 @@
-import { DEFAULT_CHANNEL_AVATAR, UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, normalizeChannelAvatar, enrichSyncVideo, mergeIds as mergeSyncIds, videoToRemote as syncVideoToRemote } from '../../src/renderer/helpers/sync-history-merge.js'
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 import { reactive } from 'vue'
-import { babelParse } from 'vue/compiler-sfc'
 
 import * as bookmarks from '../../src/renderer/helpers/playlist-bookmarks.js'
 import { createEmptySyncDocument, EncryptedSyncAdapter } from '../../src/renderer/helpers/sync-server-privacy.js'
-import { SyncServerDataLossError } from '../../src/renderer/helpers/sync-server-errors.js'
-import { withLock } from '../../src/renderer/helpers/locks.js'
+import { loadModule } from '../helpers/load-module.mjs'
+import { loadSyncServer } from '../helpers/sync-server.mjs'
 
-const source = await readFile(new URL('../../src/renderer/helpers/sync-server.js', import.meta.url), 'utf8')
-const context = vm.createContext({ DEFAULT_CHANNEL_AVATAR, UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, normalizeChannelAvatar, enrichSyncVideo, mergeSyncIds, syncVideoToRemote, ...bookmarks, SyncServerDataLossError })
-vm.runInContext(source
-  .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-  .replace(/^export \{[\s\S]*?\}\n/gm, '')
-  .replace(/^export (?=(async )?(function|class|const))/gm, ''), context)
+const context = await loadSyncServer()
 
 function createStore(playlistBookmarks = []) {
   const state = reactive({ settings: { playlistBookmarks } })
@@ -118,29 +109,17 @@ test('a bookmark removed while the sync uploads it stays removed', async () => {
   assert.deepEqual((await adapter.getPlaylistBookmarks()).map(bookmark => bookmark.playlist.id), ['remote-playlist'])
 })
 
-const settingsSource = await readFile(new URL('../../src/renderer/store/modules/settings.js', import.meta.url), 'utf8')
-const settingsProgram = babelParse(settingsSource, { sourceType: 'module' }).program.body
-const bookmarkActions = settingsProgram
-  .find(node => node.type === 'VariableDeclaration' && node.declarations[0].id.name === 'customActions')
-  .declarations[0].init.properties
-  .filter(node => /PlaylistBookmark/.test(node.key?.name))
-const bookmarkHelpers = settingsProgram
-  .filter(node => /PlaylistBookmark|LockedSetting/.test(node.type === 'VariableDeclaration' ? node.declarations[0].id.name : node.id?.name))
-
 // The real settings actions, against a datastore whose first write waits for `releaseWrite`.
 const PIN_ACTIONS = new Set(['updateUserPlaylistsPinnedIds', 'updatePinnedPlaylistIds'])
 
-function createSettingsStore(playlistBookmarks, savedBookmarks = playlistBookmarks, DBProfileHandlers = undefined) {
+async function createSettingsStore(playlistBookmarks, savedBookmarks = playlistBookmarks, DBProfileHandlers = undefined) {
   let saved = structuredClone(savedBookmarks)
   let releaseWrite
   const heldWrite = new Promise(resolve => { releaseWrite = resolve })
   let writes = 0
   const state = { settings: { playlistBookmarks } }
   const pinEdits = []
-  const settingsContext = vm.createContext({
-    navigator,
-    withLock,
-    console,
+  const { default: { actions } } = await loadModule('src/renderer/store/modules/settings.js', {
     DBProfileHandlers,
     DBSettingHandlers: {
       async findValue(_id) {
@@ -152,9 +131,7 @@ function createSettingsStore(playlistBookmarks, savedBookmarks = playlistBookmar
         saved = structuredClone(value)
       },
     },
-  })
-  const actions = vm.runInContext(`${bookmarkHelpers.map(node => settingsSource.slice(node.start, node.end)).join('\n')}
-    ({ ${bookmarkActions.map(node => settingsSource.slice(node.start, node.end)).join(',\n')} })`, settingsContext)
+  }, { reuse: true })
   const store = {
     state,
     getters: { get getPlaylistBookmarks() { return state.settings.playlistBookmarks } },
@@ -174,7 +151,7 @@ test('a bookmark saved while sync applies its merge survives', async () => {
   const synced = bookmarks.createPlaylistBookmark({ id: 'synced-playlist', title: 'Synced', uploaderId: 'channel', uploaderName: 'Channel', savedAt: 1 })
   const added = bookmarks.createPlaylistBookmark({ id: 'added-playlist', title: 'Added meanwhile', uploaderId: 'channel', uploaderName: 'Channel', savedAt: 2 })
   const remote = bookmarks.createPlaylistBookmark({ id: 'remote-playlist', title: 'Remote', uploaderId: 'channel', uploaderName: 'Channel', savedAt: 3 })
-  const { store, releaseWrite, saved } = createSettingsStore([synced])
+  const { store, releaseWrite, saved } = await createSettingsStore([synced])
   const adapter = new EncryptedSyncAdapter(createEmptySyncDocument())
   await adapter.createPlaylistBookmark(bookmarks.playlistBookmarkForSync(synced))
   await adapter.createPlaylistBookmark(bookmarks.playlistBookmarkForSync(remote))
@@ -197,7 +174,7 @@ test('a bookmark saved while sync applies its merge survives', async () => {
 test('a bookmark saved in another window survives a save here before its broadcast arrives', async () => {
   const otherWindow = bookmarks.createPlaylistBookmark({ id: 'other-window', title: 'Other window', uploaderId: 'channel', uploaderName: 'Channel', savedAt: 1 })
   const added = bookmarks.createPlaylistBookmark({ id: 'added-playlist', title: 'Added here', uploaderId: 'channel', uploaderName: 'Channel', savedAt: 2 })
-  const { store, releaseWrite, saved } = createSettingsStore([], [otherWindow])
+  const { store, releaseWrite, saved } = await createSettingsStore([], [otherWindow])
   releaseWrite()
 
   assert.equal(await store.dispatch('savePlaylistBookmark', added), true)
@@ -211,7 +188,7 @@ test('a separate profile saves and removes YouTube playlists in its own list, ne
   let profile = { _id: 'kids', separate: true, playlistBookmarks: [{ playlist: { id: 'PLkids' } }] }
   // The read after this many more reads fails
   let readsUntilFailure = Infinity
-  const { store, saved, pinEdits } = createSettingsStore(shared, shared, {
+  const { store, saved, pinEdits } = await createSettingsStore(shared, shared, {
     async find() {
       if (readsUntilFailure-- === 0) throw new Error('unreadable')
       return [structuredClone(profile)]

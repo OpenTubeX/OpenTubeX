@@ -327,19 +327,20 @@ registerHooks({
  *   instead of exposing their bindings
  * @param {string[]} [options.optional] names in `stand` that the files may not use
  * @param {boolean} [options.reuse] uses the modules of the last load again that
- *   replaced the same names, so they keep what they store at their top level
+ *   replaced the same names, in the same `process.env`, so they keep what they
+ *   store at their top level
  * @returns {Promise<Record<string, any>[]>}
  */
 export async function loadModules(paths, stand = {}, { modules = {}, shallow = false, composables = true, templates = false, optional = [], reuse = false } = {}) {
   // Code that uses the page gets an empty one.
   const frames = { requestAnimationFrame: callback => setImmediate(callback, performance.now()), cancelAnimationFrame: clearImmediate }
-  const page = { window: Object.assign(new EventTarget(), { setTimeout, clearTimeout, ...frames }), localStorage: { getItem: () => null }, ...frames }
+  const page = { window: Object.assign(new EventTarget(), { setTimeout, clearTimeout, ...frames }), localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, ...frames }
   for (const [name, value] of Object.entries(page)) {
     if (name in globalThis || Object.hasOwn(stand, name)) continue
     stand = { ...stand, [name]: value }
     optional = [...optional, name]
   }
-  const reuseKey = JSON.stringify([paths, Object.keys(stand).sort(), Object.keys(modules), shallow, composables, templates])
+  const reuseKey = JSON.stringify([paths, Object.keys(stand).sort(), stand.process?.env, Object.keys(modules), shallow, composables, templates])
   const last = reuse && reused.get(reuseKey)
   if (last && Object.entries(modules).every(([path, exports]) => last.load.modules[path] === exports)) {
     const { load, result } = last

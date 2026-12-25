@@ -1,24 +1,19 @@
-import { readFile } from 'node:fs/promises'
-import vm from 'node:vm'
-import { SyncLiveConnectionState } from '../../src/renderer/helpers/sync-server-live.js'
-import { createStore } from 'vuex'
-import { toRaw } from 'vue'
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
-import * as profileSync from '../../src/renderer/helpers/profile-sync.js'
-import { MAIN_PROFILE_ID, THEME_BG_COLOR } from '../../src/constants.js'
-import { getProfileWithUpdatedSubscriptionDetails } from '../../src/renderer/helpers/subscription-profile-details.js'
-import { copySubscriptionChannelSettings } from '../../src/renderer/helpers/subscription-channels.js'
+import { createStore } from 'vuex'
 
-import {
+import { MAIN_PROFILE_ID, THEME_BG_COLOR } from '../../src/constants.js'
+import * as profileSync from '../../src/renderer/helpers/profile-sync.js'
+import { SyncLiveConnectionState } from '../../src/renderer/helpers/sync-server-live.js'
+import * as scheduling from '../../src/renderer/helpers/sync-server-scheduling.js'
+import { loadModule } from '../helpers/load-module.mjs'
+
+const {
   AUTO_SYNC_INTERVAL_MS,
   dispatchRemoteSyncAction,
   isRemoteSyncDispatch,
-  SYNC_ACTION_REASONS,
-  SYNC_MUTATION_REASONS,
   isSyncReasonEnabled,
-} from '../../src/renderer/helpers/sync-server-scheduling.js'
+} = scheduling
 
 function settings (overrides = {}) {
   return {
@@ -64,28 +59,22 @@ test('requires enhanced privacy and the collection toggle for private collection
   }), 'automatic'), false)
 })
 
-async function loadLocalChangePlugin() {
-  const source = await readFile(new URL('../../src/renderer/store/index.js', import.meta.url), 'utf8')
-  return vm.runInNewContext(
-    source.slice(source.indexOf('function syncOnLocalChanges('), source.indexOf('function reloadRecommendationEvidenceAfterHistoryRemoval(')) + '\nsyncOnLocalChanges',
-    {
-      SYNC_ACTION_REASONS,
-      SYNC_MUTATION_REASONS,
-      isRemoteSyncDispatch,
-      ...profileSync,
-      isSettingSyncable: key => key === 'autoplayVideos',
-      isSettingSyncEnabled: () => true,
-      settingSyncReason: () => 'settings',
-      sharedSettingValue: (settings, key) => settings[key],
-    }
-  )
-}
+/** The store plugin that schedules syncs, which knows only one setting */
+const { syncOnLocalChanges } = await loadModule('src/renderer/store/index.js', {
+  isSettingSyncable: key => key === 'autoplayVideos',
+  isSettingSyncEnabled: () => true,
+  settingSyncReason: () => 'settings',
+  sharedSettingValue: (settings, key) => settings[key],
+}, {
+  modules: { 'src/renderer/helpers/profile-sync.js': profileSync, 'src/renderer/helpers/sync-server-scheduling.js': scheduling },
+  shallow: true,
+})
 
 test('schedules imported playlist changes while skipping failed and remote writes', async () => {
   const scheduled = []
   const store = createStore({
     state: { settings: settings({ syncServerEnabled: true, syncServerSyncPlaylists: true }) },
-    plugins: [await loadLocalChangePlugin()],
+    plugins: [syncOnLocalChanges],
     mutations: { upsertPlaylistToList() {} },
     actions: {
       async importPlaylist({ commit }, { fail = false } = {}) {
@@ -103,18 +92,7 @@ test('schedules imported playlist changes while skipping failed and remote write
 })
 
 async function profileChangeFixture() {
-  const source = await readFile(new URL('../../src/renderer/store/modules/profiles.js', import.meta.url), 'utf8')
-  const profiles = vm.runInNewContext(source
-    .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-    .replace('export default {', 'globalThis.profiles = {') + '\nprofiles', {
-    MAIN_PROFILE_ID,
-    DEFAULT_PROFILE_ICON: {},
-    THEME_BG_COLOR: 'theme',
-    THEME_TEXT_COLOR: 'theme',
-    getProfileWithUpdatedSubscriptionDetails,
-    toRaw,
-    copySubscriptionChannelSettings,
-    deepCopy: value => JSON.parse(JSON.stringify(value)),
+  const { default: profiles } = await loadModule('src/renderer/store/modules/profiles.js', {
     DBProfileHandlers: {
       upsert: async () => {},
       updateDetails: async () => {},
@@ -130,7 +108,7 @@ async function profileChangeFixture() {
   const store = createStore({
     modules: { profiles },
     state: { settings: { syncServerEnabled: true } },
-    plugins: [await loadLocalChangePlugin()],
+    plugins: [syncOnLocalChanges],
     actions: { scheduleSyncServer: (_, reason) => scheduled.push(reason) },
   })
   return { store, scheduled }
@@ -186,7 +164,7 @@ test('remote actions do not schedule uploads while concurrent user actions still
   const scheduled = []
   const store = createStore({
     state: { settings: { syncServerEnabled: true, autoplayVideos: true }, progress: 0 },
-    plugins: [await loadLocalChangePlugin()],
+    plugins: [syncOnLocalChanges],
     mutations: {
       setAutoplayVideos: (state, value) => { state.settings.autoplayVideos = value },
       updateRecordWatchProgressInHistoryCache: (state, value) => { state.progress = value },
@@ -231,12 +209,9 @@ test('nested remote dispatches and thrown dispatches restore their origin scope'
 })
 
 const platformHooks = { holdAndroidBackgroundWork: () => () => {}, isAppHidden: () => false }
-const [{ createSyncScheduler }] = await importWithStubs([sourceUrl('src/renderer/helpers/sync-server-scheduler.js')], {
-  [sourceUrl('src/renderer/helpers/androidBackgroundSync.js')]: {
-    holdAndroidBackgroundWork: () => platformHooks.holdAndroidBackgroundWork(),
-    setPeriodicBackgroundTask: () => {},
-  },
-  [sourceUrl('src/renderer/helpers/appVisibility.js')]: { isAppHidden: () => platformHooks.isAppHidden() },
+const { createSyncScheduler } = await loadModule('src/renderer/helpers/sync-server-scheduler.js', {
+  holdAndroidBackgroundWork: () => platformHooks.holdAndroidBackgroundWork(),
+  isAppHidden: () => platformHooks.isAppHidden(),
 })
 
 async function schedulingFixture(t, platform = {}) {
@@ -675,16 +650,14 @@ test('automatic sync can restart before any collection is enabled', async t => {
 })
 
 test('repaired playlist metadata schedules sync after saved updates, excluding empty or remote repairs', async () => {
-  const source = await readFile(new URL('../../src/renderer/store/modules/playlists.js', import.meta.url), 'utf8')
-  const action = source.slice(source.indexOf('  async repairPlaylistMetadata('), source.indexOf('  async importPlaylist('))
-  const repairPlaylistMetadata = vm.runInNewContext(`({${action}}).repairPlaylistMetadata`, {
+  const { default: { actions: { repairPlaylistMetadata } } } = await loadModule('src/renderer/store/modules/playlists.js', {
     whenPlaylistsWritable: async () => {},
     DBPlaylistHandlers: { repairMetadata: async payload => ({ updates: payload.updates, repaired: payload.updates.length, failed: 0 }) }
   })
   const scheduled = []
   const store = createStore({
     state: { settings: settings({ syncServerEnabled: true, syncServerSyncPlaylists: true }) },
-    plugins: [await loadLocalChangePlugin()],
+    plugins: [syncOnLocalChanges],
     mutations: { applyPlaylistMetadataRepairs() {} },
     actions: { repairPlaylistMetadata, scheduleSyncServer: (_, reason) => scheduled.push(reason) },
   })

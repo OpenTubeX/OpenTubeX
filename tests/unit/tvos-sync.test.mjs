@@ -1,24 +1,13 @@
 // Pairing of the Apple TV app (src/tvos/sync.js), whose cancellations must not
 // save an account or end the pairing that replaced them.
 import assert from 'node:assert/strict'
-import fs from 'node:fs'
 import test from 'node:test'
-import { compileFunction } from 'node:vm'
 
-const source = fs.readFileSync(new URL('../../src/tvos/sync.js', import.meta.url), 'utf8')
-  .replace(/^import[\s\S]*?from '[^']+'\n/gm, '')
-  .replace(/^export /gm, '')
-
-function deferred() {
-  let resolve
-  let reject
-  const promise = new Promise((_resolve, _reject) => { resolve = _resolve; reject = _reject })
-  return { promise, resolve, reject }
-}
+import { loadModule } from '../helpers/load-module.mjs'
 
 const settle = () => new Promise(resolve => setImmediate(resolve))
 
-function createSync() {
+async function createSync() {
   const actions = []
   const timers = []
   const clients = []
@@ -56,7 +45,7 @@ function createSync() {
     async getEncryptedSyncManifest() { return { collections: [{ collection: 'history' }] } }
     async getEncryptedSyncCollection() { return { payload: 'payload' } }
   }
-  const dependencies = {
+  const sync = await loadModule('src/tvos/sync.js', {
     store,
     i18n: { global: { t: key => key } },
     SyncServerClient,
@@ -76,8 +65,7 @@ function createSync() {
     syncCollectionContext: collection => collection,
     setTimeout: callback => timers.push(callback),
     clearTimeout: () => {},
-  }
-  const sync = compileFunction(`${source}\nreturn { startPairing, confirmPairing, cancelPairing, disconnect, pairing }`, Object.keys(dependencies))(...Object.values(dependencies))
+  }, { shallow: true })
   /** Starts pairing and lets the connected device approve it. */
   async function reachConfirmation() {
     await sync.startPairing({})
@@ -89,8 +77,8 @@ function createSync() {
 }
 
 test('a pairing cancelled while it starts ends its session and shows no code', async () => {
-  const { sync, clients, hooks } = createSync()
-  hooks.createPairingSession = deferred()
+  const { sync, clients, hooks } = await createSync()
+  hooks.createPairingSession = Promise.withResolvers()
   const starting = sync.startPairing({})
   await settle()
   sync.cancelPairing()
@@ -101,9 +89,9 @@ test('a pairing cancelled while it starts ends its session and shows no code', a
 })
 
 test('a disconnect during the confirmation stays disconnected and starts no sync', async () => {
-  const { sync, actions, hooks, reachConfirmation } = createSync()
+  const { sync, actions, hooks, reachConfirmation } = await createSync()
   await reachConfirmation()
-  hooks.completeSyncServerPairing = deferred()
+  hooks.completeSyncServerPairing = Promise.withResolvers()
   const confirming = sync.confirmPairing()
   await settle()
   const disconnecting = sync.disconnect()
@@ -117,9 +105,9 @@ test('a disconnect during the confirmation stays disconnected and starts no sync
 })
 
 test('a disconnect waits for every confirmation that still saves an account', async () => {
-  const { sync, actions, hooks, reachConfirmation } = createSync()
+  const { sync, actions, hooks, reachConfirmation } = await createSync()
   await reachConfirmation()
-  const earlierSave = deferred()
+  const earlierSave = Promise.withResolvers()
   hooks.completeSyncServerPairing = earlierSave
   const earlier = sync.confirmPairing().catch(() => {})
   await settle()
@@ -137,9 +125,9 @@ test('a disconnect waits for every confirmation that still saves an account', as
 })
 
 test('an earlier confirmation that finishes leaves the pairing that replaced it alone', async () => {
-  const { sync, clients, hooks, reachConfirmation } = createSync()
+  const { sync, clients, hooks, reachConfirmation } = await createSync()
   await reachConfirmation()
-  hooks.completeSyncServerPairing = deferred()
+  hooks.completeSyncServerPairing = Promise.withResolvers()
   const confirming = sync.confirmPairing()
   await settle()
   await sync.startPairing({})

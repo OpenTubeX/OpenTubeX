@@ -1,35 +1,32 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { compileFunction, runInNewContext } from 'node:vm'
-import { babelParse } from 'vue/compiler-sfc'
-import { createWatchStatsHelpers } from '../helpers/sync-watch-stats.mjs'
-import * as channels from '../../src/renderer/helpers/watchStatsChannels.js'
-import { withLock } from '../../src/renderer/helpers/locks.js'
 
-const source = readFileSync(new URL('../../src/renderer/store/modules/watch-stats.js', import.meta.url), 'utf8')
-const compiledStore = compileFunction(source.replace(/^import .*\n/gm, '').replace('export default', 'return'),
-  ['DBWatchStatsHandlers', 'getDataScope', 'createWatchStatsReset', 'savedWatchStatsReset', 'console', ...Object.keys(channels)])
-const loadStore = (...args) => compiledStore(...args, ...Object.values(channels))
-const { savedWatchStatsReset } = createWatchStatsHelpers()
+import { loadModule } from '../helpers/load-module.mjs'
 
-function fixture({ saveFails = false, deleteFails = false, dataScope = null } = {}) {
+const { createWatchStatsReset, watchSecondsForDevice } = await loadModule('src/renderer/helpers/sync-watch-stats.js')
+const loadStore = async stand => (await loadModule('src/renderer/store/modules/watch-stats.js', { console: { error: () => {} }, ...stand })).default
+
+async function fixture({ saveFails = false, deleteFails = false, dataScope = null } = {}) {
   let deleted = false
   const writes = []
   const previous = { id: 'previous', at: 100 }
   const resetTimes = []
   const settings = { syncServerDeviceId: 'pixel', syncServerWatchStatsReset: previous, syncServerScopedWatchStatsResets: {} }
   const reset = { id: 'next' }
-  const store = loadStore({
-    deleteAll: async () => {
-      writes.push('delete')
-      if (deleteFails) throw new Error('Delete failed')
-      deleted = true
-    }
-  }, () => dataScope, (_devices, _deviceId, at) => {
-    resetTimes.push(at)
-    return reset
-  }, savedWatchStatsReset, { error: () => {} })
+  const store = await loadStore({
+    DBWatchStatsHandlers: {
+      deleteAll: async () => {
+        writes.push('delete')
+        if (deleteFails) throw new Error('Delete failed')
+        deleted = true
+      },
+    },
+    getDataScope: () => dataScope,
+    createWatchStatsReset: (_devices, _deviceId, at) => {
+      resetTimes.push(at)
+      return reset
+    },
+  })
   const context = {
     state: store.state,
     rootState: { settings },
@@ -48,7 +45,7 @@ function fixture({ saveFails = false, deleteFails = false, dataScope = null } = 
 }
 
 test('failed reset persistence leaves local records and the previous marker untouched', async () => {
-  const f = fixture({ saveFails: true })
+  const f = await fixture({ saveFails: true })
   assert.equal(await f.run(), false)
   assert.equal(f.deleted(), false)
   assert.equal(f.settings.syncServerWatchStatsReset, f.previous)
@@ -56,14 +53,14 @@ test('failed reset persistence leaves local records and the previous marker unto
 })
 
 test('reset saves its marker before deleting local records and updating the view', async () => {
-  const f = fixture()
+  const f = await fixture()
   assert.equal(await f.run(), true)
   assert.equal(f.deleted(), true)
   assert.deepEqual(f.writes, [f.reset, 'delete', 'resetWatchStats'])
 })
 
 test('a reset orders after the previous one when the clock moved back', async (t) => {
-  const f = fixture()
+  const f = await fixture()
   // Windows tell time from before a clear by this order
   t.mock.method(Date, 'now', () => 90)
   await f.run()
@@ -71,7 +68,7 @@ test('a reset orders after the previous one when the clock moved back', async (t
 })
 
 test('a failed deletion restores the previous reset marker', async () => {
-  const f = fixture({ deleteFails: true })
+  const f = await fixture({ deleteFails: true })
   assert.equal(await f.run(), false)
   assert.equal(f.deleted(), false)
   assert.equal(f.settings.syncServerWatchStatsReset, f.previous)
@@ -81,9 +78,9 @@ test('a failed deletion restores the previous reset marker', async () => {
 test('watch-time writes report whether the datastore saved them', async () => {
   let fails = true
   const commits = []
-  const store = loadStore({
-    addWatchTime: async () => { if (fails) throw new Error('Write failed') }
-  }, () => null, () => null, savedWatchStatsReset, { error: () => {} })
+  const store = await loadStore({
+    DBWatchStatsHandlers: { addWatchTime: async () => { if (fails) throw new Error('Write failed') } },
+  })
   const context = { commit: (name, value) => commits.push([name, value]) }
   const payload = { date: '2026-10-20', seconds: 3 }
   assert.equal(await store.actions.recordWatchTime(context, payload), false)
@@ -94,7 +91,7 @@ test('watch-time writes report whether the datastore saved them', async () => {
 })
 
 test('a separate profile resets its own statistics, replaced devices included, and leaves the shared reset alone', async () => {
-  const f = fixture({ dataScope: 'separate' })
+  const f = await fixture({ dataScope: 'separate' })
   assert.equal(await f.run(), true)
   assert.equal(f.deleted(), true)
   assert.equal(f.settings.syncServerWatchStatsReset, f.previous)
@@ -102,7 +99,6 @@ test('a separate profile resets its own statistics, replaced devices included, a
   assert.equal(f.resetTimes.length, 1)
 
   // The saved reset clears the time of the devices replaced in this profile.
-  const { createWatchStatsReset, watchSecondsForDevice } = createWatchStatsHelpers()
   const day = '2026-10-02'
   const devices = [{ deviceId: 'pixel', days: { [day]: 100 }, replacedDevices: [{ deviceId: 'old', days: { [day]: 20 }, overlap: 'sum', replacedAt: 1 }] }]
   assert.deepEqual(watchSecondsForDevice({ [day]: 100 }, devices, 'pixel', 'all'), { [day]: 120 })
@@ -111,19 +107,10 @@ test('a separate profile resets its own statistics, replaced devices included, a
 })
 
 test('sync acknowledges an uploaded reset only while it is still the saved one', async () => {
-  const settingsSource = readFileSync(new URL('../../src/renderer/store/modules/settings.js', import.meta.url), 'utf8')
-  const program = babelParse(settingsSource, { sourceType: 'module' }).program.body
-  const helpers = program.filter(node => /^runLockedSettingUpdate$/.test(node.type === 'VariableDeclaration' ? node.declarations[0].id.name : node.id?.name))
-  const action = program
-    .find(node => node.type === 'VariableDeclaration' && node.declarations[0].id.name === 'customActions')
-    .declarations[0].init.properties.find(node => node.key?.name === 'updateWatchStatsReset')
   // Another window saved a newer reset after this one uploaded the older one.
   const newer = { id: 'newer', at: 2, pending: true }
   const saved = { syncServerWatchStatsReset: newer, syncServerScopedWatchStatsResets: { kids: newer } }
-  const actions = runInNewContext(`${helpers.map(node => settingsSource.slice(node.start, node.end)).join('\n')}
-    ({ ${settingsSource.slice(action.start, action.end)} })`, {
-    console,
-    withLock,
+  const { default: { actions } } = await loadModule('src/renderer/store/modules/settings.js', {
     DBSettingHandlers: {
       findValue: async id => structuredClone(saved[id]),
       upsert: async (id, value) => { saved[id] = value },
@@ -148,5 +135,5 @@ test('sync acknowledges an uploaded reset only while it is still the saved one',
   for (const scope of [null, 'kids']) {
     await actions.updateWatchStatsReset(store, { scope, reset: { id: 'newer', at: 2 }, pendingId: 'newer' })
   }
-  assert.deepEqual(structuredClone(saved), { syncServerWatchStatsReset: { id: 'newer', at: 2 }, syncServerScopedWatchStatsResets: { kids: { id: 'newer', at: 2 } } })
+  assert.deepEqual(saved, { syncServerWatchStatsReset: { id: 'newer', at: 2 }, syncServerScopedWatchStatsResets: { kids: { id: 'newer', at: 2 } } })
 })
