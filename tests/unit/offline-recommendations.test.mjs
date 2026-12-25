@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { runInNewContext } from 'node:vm'
 import { downloadWatchRoute, isExternalMediaDownload, isPlayableDownloadFile, isSectionDownload } from '../../src/renderer/helpers/downloadPlayback.js'
-import { watchSource as source } from '../helpers/watch-source.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
 
-const computed = runInNewContext(`({${source.slice(source.indexOf('    offlineDownloadSuggestions:'), source.indexOf('    hasScheduledPremiereStarted:'))}})`, {
+const { computed, methods: { handleDownloadConnectionChange } } = await loadWatch({
   downloadWatchRoute, isExternalMediaDownload, isPlayableDownloadFile, isSectionDownload, isVideoHiddenByPreferences: () => false,
 })
 
@@ -49,7 +48,6 @@ test('offline recommendations retain saved thumbnails and exclude unavailable fi
 
 for (const localFilePlayback of [false, true]) {
   test(`${localFilePlayback ? 'downloaded' : 'streamed'} playback switches recommendations on connection changes without discarding online data`, () => {
-    const { handleDownloadConnectionChange } = runInNewContext(`({${source.slice(source.indexOf('    handleDownloadConnectionChange('), source.indexOf('    handleUpcomingPlaylistVideosChange('))}})`)
     const online = [{ videoId: 'online' }]
     const offline = [{ videoId: 'saved', route: { path: '/watch/saved', query: { downloadId: '1' } } }]
     const watch = {

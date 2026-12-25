@@ -1,26 +1,24 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 
-const component = await readFile(new URL('../../src/renderer/components/WatchDlnaCast/WatchDlnaCast.vue', import.meta.url), 'utf8')
-const source = component.slice(component.indexOf('async function refreshDevices()'), component.indexOf('async function stopCasting('))
+import { mountComponent } from '../helpers/mount-component.mjs'
 
-test('DLNA discovery preserves permission denials and uses the generic message for other failures', async () => {
+test('DLNA discovery preserves permission denials and uses the generic message for other failures', async t => {
   for (const [code, expected] of [['LOCAL_ACCESS_DENIED', 'Translated permission denial'], ['DISCOVERY_FAILED', 'Video.Player.DLNA.Error']]) {
     const toasts = []
-    const loading = { value: false }
-    const context = vm.createContext({
-      loading,
-      disposed: false,
-      refreshSource: () => {},
-      dlnaCast: { discover: async () => { throw Object.assign(new Error('Translated permission denial'), { code }) } },
-      showToast: toast => toasts.push(toast.message),
-      t: key => key,
+    const { bindings, unmount } = await mountComponent('src/renderer/components/WatchDlnaCast/WatchDlnaCast.vue', {
+      props: { formats: [], title: 'Video', getPlayer: () => null },
+      stand: {
+        dlnaCast: { discover: async () => { throw Object.assign(new Error('Translated permission denial'), { code }) } },
+        retainIosMediaSources() {},
+        showToast: toast => toasts.push(toast.message),
+        useI18n: () => ({ t: key => key }),
+        useStore: () => ({ getters: {} }),
+      },
     })
-    vm.runInContext(source, context)
-    await context.refreshDevices()
+    t.after(unmount)
+    await bindings.refreshDevices()
     assert.deepEqual(toasts, [expected])
-    assert.equal(loading.value, false)
+    assert.equal(bindings.loading.value, false)
   }
 })

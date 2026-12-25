@@ -1,17 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { compileFunction } from 'node:vm'
-import { nextTick, reactive, ref, watch } from 'vue'
+import { nextTick, reactive, ref } from 'vue'
 
-import { connectPlayerScope, playerStatement } from '../helpers/player-source.mjs'
-
-const statements = [
-  'watch(chapterThumbnails,',
-  'let chapterThumbnailLoadGeneration =',
-  'async function loadChapterThumbnails(',
-  'watch(() => props.chapters,',
-  'watch(() => chaptersOverlay.showChaptersOverlay.value || props.sidebarChaptersOpen,',
-].map(playerStatement).join('\n')
+import { runPlayerComposables } from '../helpers/player-composables.mjs'
 
 function deferred() {
   let resolve
@@ -23,10 +14,9 @@ function thumbnail(url) {
   return { uris: [url], width: 160, height: 90, imageWidth: 160, imageHeight: 90 }
 }
 
-function setup({ chapterThumbnailsWanted = true } = {}) {
+async function setup({ opened = true } = {}) {
   const props = reactive({ videoId: 'testVideo01', chapters: [], sidebarChaptersOpen: false })
   const showChaptersOverlay = ref(false)
-  const chapterThumbnails = ref([])
   const requests = []
   const player = {
     getImageTracks: () => [{}],
@@ -36,28 +26,25 @@ function setup({ chapterThumbnailsWanted = true } = {}) {
       return pending.promise
     }
   }
-  const dependencies = connectPlayerScope({
+  const { chapterThumbnails } = await runPlayerComposables(['useChaptersOverlay', 'useChapterThumbnails'], {
     props,
-    chapterThumbnails,
     player,
-    watch,
     showChaptersOverlay,
-    chapterThumbnailsWanted,
     hasLoaded: ref(true),
-    closeChaptersOverlay() {},
-    refreshChapterMarkers() {},
     emit() {},
     loadImageDimensions: () => assert.fail('Unexpected sprite image'),
   })
-  const compiled = compileFunction(statements, Object.keys(dependencies))
-  compiled(...Object.values(dependencies))
+  if (opened) {
+    props.sidebarChaptersOpen = true
+    await nextTick()
+  }
   return { props, chapterThumbnails, requests, player, showChaptersOverlay }
 }
 
 const flushLoads = () => new Promise(resolve => setImmediate(resolve))
 
 test('older thumbnail results cannot overwrite a newer chapter list', async () => {
-  const { props, chapterThumbnails, requests } = setup()
+  const { props, chapterThumbnails, requests } = await setup()
   props.chapters = [{ startSeconds: 0 }]
   await nextTick()
   props.chapters = [{ startSeconds: 10 }, { startSeconds: 20 }]
@@ -75,7 +62,7 @@ test('older thumbnail results cannot overwrite a newer chapter list', async () =
 })
 
 test('clearing chapters invalidates a pending thumbnail load', async () => {
-  const { props, chapterThumbnails, requests } = setup()
+  const { props, chapterThumbnails, requests } = await setup()
   props.chapters = [{ startSeconds: 0 }]
   await nextTick()
   props.chapters = []
@@ -87,7 +74,7 @@ test('clearing chapters invalidates a pending thumbnail load', async () => {
 })
 
 test('a load without image tracks invalidates older pending results', async () => {
-  const { props, chapterThumbnails, requests, player } = setup()
+  const { props, chapterThumbnails, requests, player } = await setup()
   props.chapters = [{ startSeconds: 0 }]
   await nextTick()
   player.getImageTracks = () => []
@@ -100,7 +87,7 @@ test('a load without image tracks invalidates older pending results', async () =
 })
 
 test('does not request thumbnails until a chapter list is opened', async () => {
-  const { props, chapterThumbnails, requests } = setup({ chapterThumbnailsWanted: false })
+  const { props, chapterThumbnails, requests } = await setup({ opened: false })
   props.chapters = [{ startSeconds: 0 }, { startSeconds: 10 }]
   await nextTick()
   assert.equal(requests.length, 0)
@@ -122,7 +109,7 @@ test('does not request thumbnails until a chapter list is opened', async () => {
 })
 
 test('opening the fullscreen chapter overlay loads thumbnails', async () => {
-  const { props, requests, showChaptersOverlay } = setup({ chapterThumbnailsWanted: false })
+  const { props, requests, showChaptersOverlay } = await setup({ opened: false })
   props.chapters = [{ startSeconds: 0 }]
   await nextTick()
   showChaptersOverlay.value = true

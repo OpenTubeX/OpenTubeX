@@ -1,20 +1,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import vm from 'node:vm'
 
-import { watchMembers } from '../helpers/watch-source.mjs'
-
-const cleanup = watchMembers('cleanupWatchRuntime').trim().replace(/,$/, '')
-const destroy = watchMembers('destroyPlayer').trim().replace(/,$/, '')
+import { loadWatch } from '../helpers/watch.mjs'
 
 test('closing a watch tab releases its player even when saving progress finishes after unmount', async () => {
   let finishSave
   let released = false
   let clearedShorts = false
   const player = { async destroyPlayer() { released = true; return {} } }
-  const methods = vm.runInNewContext(`({${cleanup},${destroy}})`, { window: { removeEventListener() {} }, removeAppExitTask() {}, tabMediaCoordinator: { releasePlaybackStart() {} }, process: { env: { IS_CAPACITOR: true } } })
+  const { methods: { cleanupWatchRuntime, destroyPlayer } } = await loadWatch({ window: { removeEventListener() {} }, removeAppExitTask() {}, tabMediaCoordinator: { releasePlaybackStart() {} }, process: { env: { IS_CAPACITOR: true } } })
   const watch = {
-    ...methods,
+    cleanupWatchRuntime,
+    destroyPlayer,
     $store: { commit() {} },
     $refs: { player },
     tabId: 'closing-tab',

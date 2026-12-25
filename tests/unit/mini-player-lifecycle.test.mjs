@@ -1,27 +1,12 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
 import * as coordinator from '../../src/renderer/helpers/crossTabMiniPlayer.js'
-import { computed, effectScope, reactive, ref, watch } from 'vue'
-import { scrollMiniPlayerRectToStyle } from '../../src/renderer/helpers/scrollMiniPlayer.js'
-import { DEFAULT_PHONE_MINI_PLAYER_CONTROLS, phoneMiniPlayerFitsOneRow } from '../../src/renderer/helpers/miniPlayerControls.js'
-import { connectPlayerScope, playerStatement } from '../helpers/player-source.mjs'
+import { reactive, ref } from 'vue'
+import { DEFAULT_PHONE_MINI_PLAYER_CONTROLS } from '../../src/renderer/helpers/miniPlayerControls.js'
+import { runPlayerComposables } from '../helpers/player-composables.mjs'
 
-// Execute the entire composable and its sibling modules. Stub its platform/layout
-// dependencies, while retaining Vue watchers, pointer events, and the real volume
-// timeout behavior.
-const source = ['scrollMiniPlayerMorph.js', 'useScrollMiniPlayerControls.js', 'useScrollMiniPlayer.js']
-  .map(file => readFileSync(new URL(`../../src/renderer/components/FtShakaVideoPlayer/opentubex/${file}`, import.meta.url), 'utf8')
-    .replace(/^import\s[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm, '')
-    .replace(/^export /gm, ''))
-  .join('\n')
-
-function mountMiniPlayer(t, { detached = false, navigatedAway = detached, keepPlaying = true, android = false, inlineVisible = false, seekRange = null, format = 'video' } = {}) {
+async function mountMiniPlayer(t, { detached = false, navigatedAway = detached, keepPlaying = true, android = false, inlineVisible = false, seekRange = null, format = 'video' } = {}) {
   t.mock.timers.enable({ apis: ['setTimeout'] })
-  const scope = effectScope()
-  const mounted = []
-  const unmounting = []
   const window = Object.assign(new EventTarget(), { innerWidth: 480, innerHeight: 800 })
   window.setTimeout = t.mock.fn(setTimeout)
   const isActiveTab = ref(true)
@@ -31,25 +16,17 @@ function mountMiniPlayer(t, { detached = false, navigatedAway = detached, keepPl
   const rect = { left: 10, top: 10, width: 360, height: 202 }
   video.value.getBoundingClientRect = () => ({ ...rect })
   const classes = new Set()
-  const create = vm.runInNewContext(`${source}; useScrollMiniPlayer`, {
-    ...coordinator,
-    computed,
-    ref,
-    watch,
+  // Only the layout, and what needs a page, is a stand-in. Vue's watchers, the
+  // pointer events, and the volume's timeouts are real.
+  const player = await runPlayerComposables(['useScrollMiniPlayer'], {
     inject: () => ({ detached: ref(navigatedAway), tabPresented: ref(true), minimized, clearMinimizePreview() {} }),
-    watchNavigationKey: Symbol('watchNavigationKey'),
     nextTick() {},
-    onMounted: callback => mounted.push(callback),
-    onBeforeUnmount: callback => unmounting.push(callback),
     window,
     clearTimeout,
     process: { env: { IS_CAPACITOR: android, IS_ANDROID: android } },
-    document: { querySelector: () => null, body: { classList: { remove() {}, contains: name => classes.has(name) } } },
+    document: { documentElement: { clientWidth: 480, clientHeight: 800 }, querySelector: () => null, body: { classList: { remove() {}, contains: name => classes.has(name) } } },
     store: { getters: reactive({ getAutoPictureInPictureTriggers: [], getKeepPlayingOnNavigation: keepPlaying, getPhoneMiniPlayerControls: DEFAULT_PHONE_MINI_PLAYER_CONTROLS }) },
-    phoneMiniPlayerFitsOneRow,
-    DEFAULT_ASPECT_RATIO: 16 / 9,
     getDefaultScrollMiniPlayerRect: () => ({ ...rect }),
-    scrollMiniPlayerRectToStyle,
     getSavedScrollMiniPlayerRect: () => null,
     parseScrollMiniPlayerSavedRect: () => null,
     setSavedScrollMiniPlayerRect() {},
@@ -57,24 +34,18 @@ function mountMiniPlayer(t, { detached = false, navigatedAway = detached, keepPl
     getViewportWidth: () => window.innerWidth,
     getWindowInnerWidth: () => window.innerWidth,
     getViewportHeight: () => window.innerHeight,
-    MARGIN: 16,
     clampScrollMiniPlayerRect: value => ({ ...value }),
     pickScrollMiniVerticalAnchor: () => null,
     getScrollMiniVerticalAnchor: () => ({}),
-    getResizeHandleCorner: () => 'bottom-right',
     updateScrollMiniPlayerVolumeBarFill() {},
     getScrollMiniInlineLayoutHeight: () => 202,
     getAnchorVisibleRatio: () => 1,
-    EXIT_MINI_RATIO: 0.5,
-    SCROLL_MINI_MIN_INLINE_LAYOUT_HEIGHT: 100,
     isReducedMotionEnabled: () => !inlineVisible,
-    performance: { now: () => 0 }
-  })
-  const player = scope.run(() => create({
+    performance: { now: () => 0 },
     container: ref(inlineVisible ? { style: { removeProperty() {} }, removeAttribute() {}, hasAttribute: () => false, querySelectorAll: () => [], getBoundingClientRect: () => ({ ...rect }) } : null),
     fullWindowEnabled: ref(false),
     isFullscreenOrFullWindow: () => false,
-    getUi: () => null,
+    ui: null,
     getSeekRange: () => seekRange,
     isActiveTab,
     isPlayerSuspended,
@@ -82,8 +53,7 @@ function mountMiniPlayer(t, { detached = false, navigatedAway = detached, keepPl
     props: reactive({ format, videoId: 'video' }),
     video,
     mobileMiniBarOverlay: ref(null)
-  }))
-  for (const callback of mounted) callback()
+  }, { modules: { 'src/renderer/helpers/crossTabMiniPlayer.js': coordinator } })
   player.scrollMiniPlayerActive.value = true
   player.scrollMiniPlaceholderHeight.value = 202
   if (inlineVisible) player.scrollMiniAnchor.value = {}
@@ -91,13 +61,13 @@ function mountMiniPlayer(t, { detached = false, navigatedAway = detached, keepPl
     // Register ownership through the real tab-change coordinator without layout.
     isActiveTab.value = false
   }
-  t.after(() => { for (const callback of unmounting) callback(); player.teardownScrollMiniPlayer(); scope.stop() })
+  t.after(() => { player.unmount(); player.teardownScrollMiniPlayer() })
   return { player, window, isActiveTab, isPlayerSuspended, minimized, video, classes }
 }
 
 for (const phase of ['androidPictureInPicture', 'androidPictureInPictureRestoring']) {
-  test(`Android PiP viewport changes preserve the existing mini-player state during ${phase}`, t => {
-    const { player, classes } = mountMiniPlayer(t, { android: true })
+  test(`Android PiP viewport changes preserve the existing mini-player state during ${phase}`, async t => {
+    const { player, classes } = await mountMiniPlayer(t, { android: true })
     classes.add(phase)
     const rect = player.scrollMiniPlayerStyle.value
     player.updateScrollMiniPlayer()
@@ -107,8 +77,8 @@ for (const phase of ['androidPictureInPicture', 'androidPictureInPictureRestorin
   })
 }
 
-test('a suspended Short cannot own the mini player even when its watch view is minimized', t => {
-  const { player, video, isActiveTab, isPlayerSuspended, minimized } = mountMiniPlayer(t)
+test('a suspended Short cannot own the mini player even when its watch view is minimized', async t => {
+  const { player, video, isActiveTab, isPlayerSuspended, minimized } = await mountMiniPlayer(t)
   video.value.paused = true
   minimized.value = true
   isPlayerSuspended.value = true
@@ -118,8 +88,8 @@ test('a suspended Short cannot own the mini player even when its watch view is m
   assert.equal(player.scrollMiniPlayerActive.value, false)
 })
 
-test('a paused Watch tab does not acquire the cross-tab mini player before navigating away', t => {
-  const { player, video, isActiveTab } = mountMiniPlayer(t, { keepPlaying: true, navigatedAway: false })
+test('a paused Watch tab does not acquire the cross-tab mini player before navigating away', async t => {
+  const { player, video, isActiveTab } = await mountMiniPlayer(t, { keepPlaying: true, navigatedAway: false })
   video.value.paused = true
   player.scrollMiniPlayerActive.value = false
   isActiveTab.value = false
@@ -128,8 +98,8 @@ test('a paused Watch tab does not acquire the cross-tab mini player before navig
   assert.equal(player.scrollMiniPlayerActive.value, false)
 })
 
-test('an existing detached mini player remains available after playback ends', t => {
-  const { player, video } = mountMiniPlayer(t, { detached: true })
+test('an existing detached mini player remains available after playback ends', async t => {
+  const { player, video } = await mountMiniPlayer(t, { detached: true })
   video.value.paused = true
   video.value.ended = true
   player.updateScrollMiniPlayer()
@@ -140,49 +110,35 @@ test('an existing detached mini player remains available after playback ends', t
   assert.equal(video.value.paused, false)
 })
 
-test('the ended event keeps an eligible detached mini player and reveals replay', t => {
-  const { player, video } = mountMiniPlayer(t, { detached: true })
+test('the ended event keeps an eligible detached mini player and reveals replay', async t => {
+  const { player, video } = await mountMiniPlayer(t, { detached: true })
   video.value.ended = true
   video.value.paused = true
   player.scrollMiniPlayPauseVisible.value = false
-  const handler = playerStatement('function handleEnded(')
-  const noop = () => {}
-  vm.runInNewContext(`${handler}; handleEnded()`, connectPlayerScope({
-    ...player,
-    clearSabrBackoffTimer: noop,
-    abRepeatEnabled: ref(false),
-    shortsNavigationSuspended: ref(false),
-    setShowUiOnPaused: noop,
+  const { handleEnded } = await runPlayerComposables(['useMediaEvents'], {
+    scrollMiniPlayerActive: player.scrollMiniPlayerActive,
+    updateScrollMiniPlayer: player.updateScrollMiniPlayer,
+    showScrollMiniPlayPause: player.showScrollMiniPlayPause,
     shortsPaused: ref(false),
     playbackEnded: ref(false),
-    autoplayCanceled: ref(false),
-    syncPlayPauseControlIcons: noop,
     isMobilePlayer: () => false,
-    sleepTimer: { pauseCountdown: noop, consumeEndOfVideo: () => false },
-    pauseSponsorBlockHighlightLabelCountdown: noop,
-    cancelSponsorBlockSkipSchedule: noop,
     promptSponsorBlockSegments: ref([]),
-    clearAbRepeatBoundarySchedule: noop,
-    tabMediaCoordinator: { setPlaybackState: noop, endPlayback: noop },
-    mediaTabId: 'tab',
-    process: { env: { IS_ELECTRON: false } },
-    updateAutoPip: noop,
-    emit: noop,
-  }))
+  })
+  handleEnded()
   assert.equal(player.scrollMiniPlayerActive.value, true)
   assert.equal(player.scrollMiniPlayPauseVisible.value, true)
 })
 
-test('ending an inline scroll mini player still hides it', t => {
-  const { player, video } = mountMiniPlayer(t)
+test('ending an inline scroll mini player still hides it', async t => {
+  const { player, video } = await mountMiniPlayer(t)
   video.value.ended = true
   video.value.paused = true
   player.updateScrollMiniPlayer()
   assert.equal(player.scrollMiniPlayerActive.value, false)
 })
 
-test('a manually minimized mobile video remains available after ending without keep-playing enabled', t => {
-  const { player, video, minimized } = mountMiniPlayer(t, { android: true, keepPlaying: false, detached: true })
+test('a manually minimized mobile video remains available after ending without keep-playing enabled', async t => {
+  const { player, video, minimized } = await mountMiniPlayer(t, { android: true, keepPlaying: false, detached: true })
   minimized.value = true
   video.value.ended = true
   video.value.paused = true
@@ -190,8 +146,8 @@ test('a manually minimized mobile video remains available after ending without k
   assert.equal(player.scrollMiniPlayerActive.value, true)
 })
 
-test('leaving an already ended video does not open a mini player', t => {
-  const { player, video, isActiveTab } = mountMiniPlayer(t)
+test('leaving an already ended video does not open a mini player', async t => {
+  const { player, video, isActiveTab } = await mountMiniPlayer(t)
   player.scrollMiniPlayerActive.value = false
   video.value.ended = true
   video.value.paused = true
@@ -202,8 +158,8 @@ test('leaving an already ended video does not open a mini player', t => {
 })
 
 for (const options of [{ navigatedAway: false }, { keepPlaying: false }]) {
-  test(`cross-tab playback still hides on end with ${JSON.stringify(options)}`, t => {
-    const { player, video } = mountMiniPlayer(t, { detached: true, ...options })
+  test(`cross-tab playback still hides on end with ${JSON.stringify(options)}`, async t => {
+    const { player, video } = await mountMiniPlayer(t, { detached: true, ...options })
     video.value.ended = true
     video.value.paused = true
     player.updateScrollMiniPlayer()
@@ -212,7 +168,7 @@ for (const options of [{ navigatedAway: false }, { keepPlaying: false }]) {
 }
 
 test('a rejected replay remains retryable without an unhandled rejection', async t => {
-  const { player, video } = mountMiniPlayer(t, { detached: true })
+  const { player, video } = await mountMiniPlayer(t, { detached: true })
   video.value.ended = true
   video.value.paused = true
   const play = video.value.play
@@ -228,8 +184,8 @@ test('a rejected replay remains retryable without an unhandled rejection', async
   assert.equal(video.value.paused, false)
 })
 
-test('Android restoration reanchors skipped viewport changes without animating the mini-player', t => {
-  const { player, classes, window } = mountMiniPlayer(t, { android: true })
+test('Android restoration reanchors skipped viewport changes without animating the mini-player', async t => {
+  const { player, classes, window } = await mountMiniPlayer(t, { android: true })
   classes.add('androidPictureInPictureRestoring')
   const previous = player.scrollMiniPlayerStyle.value
   window.innerWidth = 640
@@ -242,8 +198,8 @@ test('Android restoration reanchors skipped viewport changes without animating t
   assert.equal(player.scrollMiniPlayerAnimating.value, false)
 })
 
-test('Android restoration returns a visible mini-player inline without its slide animation', t => {
-  const { player, classes, window } = mountMiniPlayer(t, { android: true, inlineVisible: true })
+test('Android restoration returns a visible mini-player inline without its slide animation', async t => {
+  const { player, classes, window } = await mountMiniPlayer(t, { android: true, inlineVisible: true })
   classes.add('androidPictureInPictureRestoring')
   player.updateScrollMiniPlayer()
   assert.equal(player.scrollMiniPlayerActive.value, true)
@@ -252,8 +208,8 @@ test('Android restoration returns a visible mini-player inline without its slide
   assert.equal(player.scrollMiniPlayerAnimating.value, false)
 })
 
-test('downloaded audio keeps a visible mobile mini player after leaving Watch', t => {
-  const { player } = mountMiniPlayer(t, { detached: true, android: true, format: 'audio' })
+test('downloaded audio keeps a visible mobile mini player after leaving Watch', async t => {
+  const { player } = await mountMiniPlayer(t, { detached: true, android: true, format: 'audio' })
   player.updateScrollMiniPlayer()
   assert.equal(coordinator.hasVisibleCrossTabMiniPlayer(), true)
   assert.equal(player.scrollMiniPlayerActive.value, true)

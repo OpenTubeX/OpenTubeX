@@ -1,30 +1,18 @@
 import assert from 'node:assert/strict'
-import vm from 'node:vm'
 import { test } from 'node:test'
-import { computed, effectScope, nextTick, reactive, ref, watch } from 'vue'
+import { nextTick, reactive, ref } from 'vue'
+
 import { isAppHidden, setAndroidAppVisible } from '../../src/renderer/helpers/appVisibility.js'
 import { createMobilePlayerAdjustments } from '../../src/renderer/helpers/mobilePlayerAdjustments.js'
-import { connectPlayerScope, playerStatement } from '../helpers/player-source.mjs'
-
-const lifecycle = [
-  'const mobileFullscreenBrightnessActive =',
-  'watch(mobileFullscreenBrightnessActive,',
-  'watch([isActiveTab, scrollMiniPlayer.scrollMiniPlayerActive, mobileAdjustmentsVisible, () => props.videoId]',
-  'function handleMobileAdjustmentsVisibility(',
-  "onMounted(() => document.addEventListener('visibilitychange', handleMobileAdjustmentsVisibility))",
-  "onBeforeUnmount(() => {\n  document.removeEventListener('visibilitychange', handleMobileAdjustmentsVisibility)",
-].map(playerStatement).join('\n')
+import { runPlayerComposables } from '../helpers/player-composables.mjs'
 
 test('fullscreen brightness follows Android visibility when Chromium remains visible', async t => {
   const previousDocument = globalThis.document
   const document = Object.assign(new EventTarget(), { hidden: false })
   globalThis.document = document
   setAndroidAppVisible(true)
-  const unmount = []
-  const scope = effectScope()
   t.after(() => {
-    unmount.forEach(callback => callback())
-    scope.stop()
+    player.unmount()
     setAndroidAppVisible(null)
     globalThis.document = previousDocument
   })
@@ -40,11 +28,7 @@ test('fullscreen brightness follows Android visibility when Chromium remains vis
   const dismissing = ref(false)
   const props = reactive({ videoId: 'test' })
   const resets = []
-  scope.run(() => vm.runInNewContext(lifecycle, connectPlayerScope({
-    ref,
-    computed,
-    watch,
-    document,
+  const player = await runPlayerComposables(['useMobileGestures'], {
     isAppHidden,
     process: { env: { IS_CAPACITOR: true } },
     isActiveTab: ref(true),
@@ -58,10 +42,7 @@ test('fullscreen brightness follows Android visibility when Chromium remains vis
     mobileAdjustments,
     resetMobileAdjustments: preserve => { resets.push(preserve); mobileAdjustments.reset() },
     cancelMobileFullscreenGesture() {},
-    applyPendingPresentationModes() {},
-    onMounted: callback => callback(),
-    onBeforeUnmount: callback => unmount.push(callback),
-  })))
+  })
   isFullscreen.value = true
   await nextTick()
   await mobileAdjustments.settled()
