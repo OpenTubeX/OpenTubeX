@@ -66,9 +66,12 @@ function stripHtmlMarkup(value) {
 // Removes images, HTML, and links but keeps Markdown headings and bullets.
 function cleanMarkdown(markdown) {
   // Tags inside code, such as `<video>`, are text, so take code out before removing markup.
+  // Matching markup too keeps a backtick inside a tag from starting code.
   const codeSpans = []
   let notes = markdown.replaceAll('\r\n', '\n')
-    .replaceAll(/`([^`\n]+)`/g, (_, code) => `\0${codeSpans.push(code) - 1}\0`)
+    .replaceAll(/<!--[^]*?-->|<\/?[a-z][^<>]*>|(?<!`)(`+)(?!`)([^\n]*?[^`\n])\1(?!`)/gi, (markup, _, code) => (
+      code ? `\0${codeSpans.push(code.replace(/^ (.*`.*) $/, '$1')) - 1}\0` : markup
+    ))
 
   notes = notes.replaceAll(/<(?:picture|svg|video)\b[^]*?<\/(?:picture|svg|video)>/gi, '')
   notes = notes.replaceAll(/<img\b[^>]*\/?\s*>/gi, '')

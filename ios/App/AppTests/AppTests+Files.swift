@@ -1,10 +1,6 @@
 import XCTest
 import Capacitor
-import AVFoundation
 import WebKit
-import MediaPlayer
-import Network
-import AVKit
 @testable import App
 
 extension AppTests {

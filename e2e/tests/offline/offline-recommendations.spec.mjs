@@ -56,7 +56,7 @@ for (const width of [1500, 480]) {
       await expect.poll(() => page.locator('video').first().evaluate(video => video.readyState)).toBeGreaterThanOrEqual(2)
     })
 
-    test('replaces loaded Up Next with saved downloads on disconnect and restores it on reconnect', async ({ app, page }, testInfo) => {
+    test('replaces loaded Up Next with saved downloads on disconnect and restores it on reconnect', async ({ app, page }) => {
       await mockPlayableWatchPage(app, page)
       await openMockedVideo(page)
       await page.locator('video.player').evaluate(video => video.pause())
@@ -70,36 +70,30 @@ for (const width of [1500, 480]) {
       const originalTitles = await firstTitles()
       expect(originalTitles).toHaveLength(5)
       const watch = await watchViewHandle(page)
-      try {
-        expect(await watch.evaluate(vm => vm.localFilePlayback)).toBe(false)
-        await page.evaluate(() => {
-          Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
-          window.dispatchEvent(new Event('offline'))
-        })
-        await expect(recommendations.getByRole('heading', { name: 'Available offline', exact: true })).toBeVisible()
-        await expect(recommendations.locator('.offlineDownloadTitle')).toHaveText(['Saved audio 3', 'Saved audio 2', 'Saved audio 1'])
-        await expect(recommendations.locator('.h3Title')).toHaveCount(0)
-        await expect(recommendations.getByRole('link', { name: 'Saved audio 2 Offline channel', exact: true }).locator('img')).toHaveAttribute('src', thumbnail)
-        expect(await watch.evaluate(vm => vm.fullscreenRecommendationsAvailable)).toBe(true)
-        await recommendations.scrollIntoViewIfNeeded()
-        await recommendations.screenshot({ path: testInfo.outputPath('available-offline.png') })
-        await page.evaluate(() => {
-          const store = window.$store
-          for (const id of [1, 2, 3]) store.commit('removeYtDlpDownload', id)
-        })
-        await expect(recommendations).toHaveCount(0)
-        expect(await watch.evaluate(vm => vm.fullscreenRecommendationsAvailable)).toBe(false)
-        await page.evaluate(() => {
-          Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true })
-          window.dispatchEvent(new Event('online'))
-        })
-        await expect(recommendations.getByRole('heading', { name: 'Up Next', exact: true })).toBeVisible()
-        await expect(rows).toHaveCount(originalRowCount)
-        await expect.poll(firstTitles).toEqual(originalTitles)
-        await expect(recommendations.locator('.offlineDownloadRecommendation')).toHaveCount(0)
-      } finally {
-        await watch.dispose()
-      }
+      expect(await watch.evaluate(vm => vm.localFilePlayback)).toBe(false)
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
+        window.dispatchEvent(new Event('offline'))
+      })
+      await expect(recommendations.getByRole('heading', { name: 'Available offline', exact: true })).toBeVisible()
+      await expect(recommendations.locator('.offlineDownloadTitle')).toHaveText(['Saved audio 3', 'Saved audio 2', 'Saved audio 1'])
+      await expect(recommendations.locator('.h3Title')).toHaveCount(0)
+      await expect(recommendations.getByRole('link', { name: 'Saved audio 2 Offline channel', exact: true }).locator('img')).toHaveAttribute('src', thumbnail)
+      expect(await watch.evaluate(vm => vm.fullscreenRecommendationsAvailable)).toBe(true)
+      await page.evaluate(() => {
+        const store = window.$store
+        for (const id of [1, 2, 3]) store.commit('removeYtDlpDownload', id)
+      })
+      await expect(recommendations).toHaveCount(0)
+      expect(await watch.evaluate(vm => vm.fullscreenRecommendationsAvailable)).toBe(false)
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true })
+        window.dispatchEvent(new Event('online'))
+      })
+      await expect(recommendations.getByRole('heading', { name: 'Up Next', exact: true })).toBeVisible()
+      await expect(rows).toHaveCount(originalRowCount)
+      await expect.poll(firstTitles).toEqual(originalTitles)
+      await expect(recommendations.locator('.offlineDownloadRecommendation')).toHaveCount(0)
     })
   })
 }

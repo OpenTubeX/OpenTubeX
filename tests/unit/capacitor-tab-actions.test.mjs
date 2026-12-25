@@ -231,25 +231,23 @@ test('bulk unload reports a failed landing-tab creation', async t => {
   assert.equal(actions.runningSelectionAction.value, false)
 })
 
-for (const action of ['unload']) {
-  test(`a rejected bulk ${action} reports the failure and continues`, async t => {
-    const { actions, service, calls } = setup(t)
-    actions.toggleTabSelection('first')
-    actions.toggleTabSelection('middle')
-    service[`${action}Tab`] = async id => {
-      calls.push([action, id])
-      if (id === 'first') throw new Error('tab failed')
-      return true
-    }
-    await actions.runSelectedTabAction(action)
-    assert.deepEqual(calls, [
-      [action, 'first'],
-      ['toast', `Context Menu.${action === 'unload' ? 'Unload' : 'Reload'} Tabs: tab failed`],
-      [action, 'middle'],
-    ])
-    assert.equal(actions.runningSelectionAction.value, false)
-  })
-}
+test('a rejected bulk unload reports the failure and continues', async t => {
+  const { actions, service, calls } = setup(t)
+  actions.toggleTabSelection('first')
+  actions.toggleTabSelection('middle')
+  service.unloadTab = async id => {
+    calls.push(['unload', id])
+    if (id === 'first') throw new Error('tab failed')
+    return true
+  }
+  await actions.runSelectedTabAction('unload')
+  assert.deepEqual(calls, [
+    ['unload', 'first'],
+    ['toast', 'Context Menu.Unload Tabs: tab failed'],
+    ['unload', 'middle'],
+  ])
+  assert.equal(actions.runningSelectionAction.value, false)
+})
 
 test('closing every selected tab leaves a fresh landing tab instead of exiting', async t => {
   const { actions, tabs, calls } = setup(t)

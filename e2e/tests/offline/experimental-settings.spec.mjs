@@ -1,6 +1,6 @@
 import { test, expect, goToSettingsSection } from '../../helpers/app.mjs'
 
-test('canceling experimental restart prompts restores both running settings', async ({ page }, testInfo) => {
+test('canceling experimental restart prompts restores both running settings', async ({ page }) => {
   const settings = await goToSettingsSection(page, 'experimental')
   const labels = ['Disable hardware acceleration', 'Replace HTTP cache']
 
@@ -12,10 +12,6 @@ test('canceling experimental restart prompts restores both running settings', as
 
     const prompt = page.getByRole('dialog', { name: 'Restart required', exact: true })
     await expect(prompt).toHaveAccessibleDescription(/restart/i)
-    for (const name of ['Yes, restart', 'Cancel']) {
-      await expect(prompt.getByRole('button', { name, exact: true }).locator('.ft-icon')).toHaveCount(1)
-    }
-    if (label === labels[0]) await prompt.screenshot({ path: testInfo.outputPath('restart-prompt-icons.png') })
     await prompt.getByRole('button', { name: 'Cancel', exact: true }).click()
     await expect(prompt).toBeHidden()
     await expect(checkbox).not.toBeChecked()

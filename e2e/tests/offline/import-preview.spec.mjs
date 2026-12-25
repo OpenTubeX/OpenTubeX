@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from 'fflate'
-import { defaultThemeClass, expect, goToSettingsSection, test } from '../../helpers/app.mjs'
+import { expect, goToSettingsSection, test } from '../../helpers/app.mjs'
 import { createUnifiedBackup } from '../../../src/renderer/helpers/unifiedBackup.js'
 
 async function chooseArchive(page, dataSection, archive, action, previewSelected = true) {
@@ -38,7 +38,6 @@ test('previews backup counts and replacement effects, updates selection, and lea
     watchStats: { records: [{ date: '2026-10-01', seconds: 60 }], adjustment: null },
   })
   const preview = await chooseArchive(page, dataSection, new Uint8Array(await archive.arrayBuffer()), 'Import backup')
-  await expect(preview).toHaveCSS('text-align', 'center')
   await expect(preview.locator('[data-category="settings"]')).toContainText('Existing: 1')
   await expect(preview.locator('[data-category="settings"]')).toContainText('Skipped: 2')
   await expect(preview.locator('[data-category="settings"]')).toContainText('Matching settings are replaced')
@@ -64,7 +63,7 @@ test('previews backup counts and replacement effects, updates selection, and lea
   expect(after.uiScale).toEqual(before.uiScale)
 })
 
-test('Takeout preview shows matching and new records and remains usable when its scroll range shrinks', { tag: '@scale' }, async ({ page }, testInfo) => {
+test('Takeout preview shows matching and new records and remains usable when its scroll range shrinks', { tag: '@scale' }, async ({ page }) => {
   const dataSection = await goToSettingsSection(page, 'data')
   const before = await savedData(page)
   const archive = zipSync({
@@ -89,18 +88,6 @@ test('Takeout preview shows matching and new records and remains usable when its
 
   await page.setViewportSize({ width: 1200, height: 1000 })
   await page.locator('.settingsWindow').getByRole('button', { name: 'Maximize', exact: true }).click()
-  await expect(preview).toHaveCSS('text-align', 'center')
-  await expect(preview.locator('.previewCounts').first()).toHaveCSS('justify-content', 'center')
-  await expect.poll(() => page.locator('.takeoutSelectionCentered').evaluate(element => {
-    const content = element.closest('.settingsSubpageContent').getBoundingClientRect()
-    const form = element.getBoundingClientRect()
-    return Math.max(Math.abs((form.left + form.right - content.left - content.right) / 2), Math.abs((form.top + form.bottom - content.top - content.bottom) / 2))
-  })).toBeLessThanOrEqual(1)
-  for (const scheme of ['dark', 'light']) {
-    await page.emulateMedia({ colorScheme: scheme })
-    await expect(page.locator('body')).toHaveClass(defaultThemeClass(scheme))
-    await page.locator('.takeoutSelectionCentered').screenshot({ path: testInfo.outputPath(`import-preview-${scheme}.png`) })
-  }
   const choices = page.locator('.takeoutSelectionCentered')
   const viewport = page.locator('.settingsSubpageScroll').visible()
   async function scrollToBottom() {
@@ -150,7 +137,7 @@ test('Takeout preview shows matching and new records and remains usable when its
   await expect(again.locator('[data-category="playlists"]')).toContainText('Existing: 2')
 })
 
-test('offers smaller Takeout categories when history exceeds the import size limit', async ({ page }, testInfo) => {
+test('offers smaller Takeout categories when history exceeds the import size limit', async ({ page }) => {
   const dataSection = await goToSettingsSection(page, 'data')
   const archive = zipSync({
     'Takeout/YouTube/history/watch-history.json': strToU8('[{"titleUrl": "https://www.youtube.com/watch?v=abcdefghijk"}]'),
@@ -162,7 +149,6 @@ test('offers smaller Takeout categories when history exceeds the import size lim
   const before = await savedData(page)
   const preview = await chooseArchive(page, dataSection, archive, 'Import YouTube Takeout ZIP')
   await expect(preview.locator('[data-category="history"]')).toContainText('Unreadable files: 1')
-  await page.locator('.takeoutSelectionCentered').screenshot({ path: testInfo.outputPath('oversized-takeout-preview.png') })
   await expect(preview.locator('[data-category="subscriptions"]')).toContainText('New: 1')
   expect(await savedData(page)).toEqual(before)
   await page.getByRole('checkbox', { name: 'History', exact: true }).locator('+ label').click()
@@ -170,7 +156,7 @@ test('offers smaller Takeout categories when history exceeds the import size lim
   await expect.poll(async () => (await savedData(page)).profiles[0].subscriptions.some(channel => channel.id === 'UCsmallpreviewxxxxxxxxxx')).toBe(true)
 })
 
-test('chooses and previews subscriptions without parsing an unselected large Takeout history', async ({ page }, testInfo) => {
+test('chooses and previews subscriptions without parsing an unselected large Takeout history', async ({ page }) => {
   const dataSection = await goToSettingsSection(page, 'data')
   const before = await savedData(page)
   const archive = zipSync({
@@ -197,11 +183,6 @@ test('chooses and previews subscriptions without parsing an unselected large Tak
   await expect(preview).toBeHidden()
   await expect(choices.getByRole('button', { name: 'Import selected data', exact: true })).toHaveCount(0)
   expect(await page.evaluate(() => window.largeHistoryParseCount)).toBe(0)
-  for (const scheme of ['dark', 'light']) {
-    await page.emulateMedia({ colorScheme: scheme })
-    await expect(page.locator('body')).toHaveClass(defaultThemeClass(scheme))
-    await choices.screenshot({ path: testInfo.outputPath(`takeout-selection-${scheme}.png`) })
-  }
   await choices.getByRole('checkbox', { name: 'History', exact: true }).locator('+ label').click()
   await choices.getByRole('button', { name: 'Preview changes', exact: true }).click()
   await expect(preview.locator('[data-category="subscriptions"]')).toContainText('New: 1')

@@ -65,7 +65,7 @@ async function expectValidScrollRange(options) {
 test.describe('grid player menu', () => {
   test.use({ seed: { settings: { ...WATCH_PAGE_SEED, enableSubtitlesByDefault: true, usePlayerMenuGrid: true } } })
 
-  test('scrolls only the caption options between a fixed header and footer @scale', async ({ app, page, attachScreenshot }) => {
+  test('scrolls only the caption options between a fixed header and footer @scale', async ({ app, page }) => {
     await setWindowSize(app, page, { width: 1500, height: 1000 })
     await mockPlayableWatchPage(app, page, { captionTranslations: true, extraCaptionTracks })
     await openMockedVideo(page)
@@ -99,7 +99,6 @@ test.describe('grid player menu', () => {
     await expect(player.locator('.shaka-text-languages')).toBeVisible()
     await expect(options.getByRole('button', { name: 'Auto-translate' })).toBeInViewport()
     expect(await captionMenuLayout(player)).toMatchObject({ headerVisible: true, footerVisible: true })
-    await attachScreenshot('caption options scrolled to the end')
 
     // Coming back from a page that opens from the list starts at its top again.
     await options.getByRole('button', { name: 'Auto-translate' }).click()

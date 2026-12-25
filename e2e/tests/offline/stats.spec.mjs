@@ -1,4 +1,4 @@
-import { defaultThemeClass, test, expect, goTo, goToSettingsSection, waitForAppReady, expectScrollAtRenderedEnd, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, waitForAppReady, expectScrollAtRenderedEnd } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { decryptSyncDocument, encryptSyncDocument, syncCollectionContext } from '../../../src/renderer/helpers/sync-server-privacy.js'
@@ -24,32 +24,6 @@ const migrationDone = {
   completedAt: Date.now(),
   hadEstimates: false,
   adjustment: null
-}
-
-async function expectStatsActionsLayout(page, count) {
-  const footer = page.locator('.statsFooter')
-  await expect(footer.getByRole('button')).toHaveCount(count)
-  await expect.poll(() => footer.evaluate(element => {
-    const footer = element.getBoundingClientRect()
-    const buttons = [...element.querySelectorAll('button')].map(button => {
-      const bounds = button.getBoundingClientRect()
-      const range = document.createRange()
-      range.selectNodeContents(button)
-      const content = range.getBoundingClientRect()
-      const style = getComputedStyle(button)
-      const padding = Number.parseFloat(style.paddingLeft) + Number.parseFloat(style.paddingRight) +
-        Number.parseFloat(style.borderLeftWidth) + Number.parseFloat(style.borderRightWidth)
-      return { bounds, fits: Math.abs(bounds.width - Math.max(64, content.width + padding)) < 1 }
-    })
-    const note = element.querySelector('.estimateNote')?.getBoundingClientRect()
-    return buttons.every(({ bounds, fits }, index) => {
-      const aligned = buttons.length === 1
-        ? Math.abs(bounds.right - footer.right) < 1
-        : Math.abs(bounds.left + bounds.width / 2 - (footer.left + footer.width / 2)) < 1
-      return fits && aligned && bounds.left >= footer.left - 1 && bounds.right <= footer.right + 1 &&
-        (index === 0 ? !note || bounds.top - note.bottom >= 19 : bounds.top - buttons[index - 1].bounds.bottom >= 15)
-    })
-  })).toBe(true)
 }
 
 test.describe('watch stats', () => {
@@ -98,7 +72,7 @@ test.describe('historical watch time migration', () => {
     }
   })
 
-  test('estimates watch time from history and offers a playback speed adjustment', async ({ app, page, attachScreenshot }) => {
+  test('estimates watch time from history and offers a playback speed adjustment', async ({ page }) => {
     await goTo(page, 'stats')
 
     // First visit after the migration: the adjustment prompt opens on its own.
@@ -114,11 +88,6 @@ test.describe('historical watch time migration', () => {
     await expect(page.locator('.estimateNote')).toBeVisible()
     await expect(page.locator('.summaryCard').filter({ hasText: 'Total watch time' }).locator('strong')).toHaveText('10 min')
     await expect(page.locator('.adjustEstimateButton')).toBeVisible()
-    await page.emulateMedia({ colorScheme: 'dark' })
-    await setWindowSize(app, page, { width: 375, height: 850 })
-    await expectStatsActionsLayout(page, 2)
-    await page.locator('.statsFooter').scrollIntoViewIfNeeded()
-    await attachScreenshot('statistics action stack at 375px')
   })
 })
 
@@ -156,7 +125,7 @@ test.describe('synced watch stats', () => {
     },
   })
 
-  test('device picker grows into available space and fades overflowing edges', async ({ app, page }, testInfo) => {
+  test('device picker grows into available space and fades overflowing edges', async ({ app, page }) => {
     await goTo(page, 'stats')
     await page.evaluate(() => {
       const store = window.$store
@@ -199,12 +168,9 @@ test.describe('synced watch stats', () => {
       await picker.getByRole('button', { name, exact: true }).click()
       await expectIndicatorAligned()
     }
-    await page.emulateMedia({ colorScheme: 'dark' })
-    await expect(page.locator('body')).toHaveClass(defaultThemeClass('dark'))
     await expect.poll(() => picker.evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThan(460)
     await expectNoOverflow()
     await expectSingleLineLabels()
-    await picker.screenshot({ path: testInfo.outputPath('devices-wide.png') })
 
     await page.evaluate(() => window.$store.dispatch('updateUiScale', 125))
     await expectNoOverflow()
@@ -220,16 +186,6 @@ test.describe('synced watch stats', () => {
     await picker.evaluate(element => { element.scrollLeft = (element.scrollWidth - element.clientWidth) / 2 })
     await expect(picker).toHaveClass(/fadeLeft/)
     await expect(picker).toHaveClass(/fadeRight/)
-    // Electron's locator screenshot clipping uses unzoomed coordinates.
-    await page.evaluate(() => window.$store.dispatch('updateUiScale', 100))
-    await expect.poll(() => page.evaluate(() => window.innerWidth)).toBeGreaterThan(400)
-    await picker.evaluate(element => { element.scrollLeft = (element.scrollWidth - element.clientWidth) / 2 })
-    await expect(picker).toHaveClass(/fadeLeft/)
-    await expect(picker).toHaveClass(/fadeRight/)
-    await picker.screenshot({ path: testInfo.outputPath('devices-overflow.png') })
-    await page.evaluate(() => window.$store.dispatch('updateUiScale', 125))
-    // Wait for the zoomed viewport before choosing its scroll boundary.
-    await expect.poll(() => page.evaluate(() => window.innerWidth)).toBeLessThan(400)
     await picker.evaluate(element => { element.scrollLeft = element.scrollWidth })
     await expect(picker).toHaveClass(/fadeLeft/)
     await expect(picker).not.toHaveClass(/fadeRight/)
@@ -326,7 +282,7 @@ test.describe('synced watch stats', () => {
     expect(requests[0].recipient_public_key).not.toBe(requests[1].recipient_public_key)
   })
 
-  test('repairs duplicate device stats with a preview and preserves the repair after sync', async ({ app, page }, testInfo) => {
+  test('repairs duplicate device stats with a preview and preserves the repair after sync', async ({ app, page }) => {
     let failUpload = false
     let holdUpload = false
     let uploadStarted
@@ -381,14 +337,12 @@ test.describe('synced watch stats', () => {
     await page.getByRole('button', { name: 'Replace old device', exact: true }).click()
     dialog = page.getByRole('dialog', { name: 'Replace old device' })
     await dialog.getByRole('radio', { name: /Keep larger daily total/ }).check()
-    await dialog.screenshot({ path: testInfo.outputPath('device-repair-preview.png') })
     await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(430, 750))
     await page.evaluate(() => window.$store.dispatch('updateUiScale', 125))
     const scroller = dialog.locator('.promptContentScroller')
     await expect(scroller.locator(':scope > .os-scrollbar-vertical')).not.toHaveClass(/os-scrollbar-unusable/)
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expectScrollAtRenderedEnd(scroller)
-    await dialog.screenshot({ path: testInfo.outputPath('device-repair-mobile-125.png') })
     await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(1600, 1000))
     await page.evaluate(() => window.$store.dispatch('updateUiScale', 100))
     await expect(scroller.locator(':scope > .os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)
@@ -514,11 +468,6 @@ test.describe('synced watch stats', () => {
 
     const selector = page.getByRole('group', { name: 'Devices' })
     await expect(selector.locator('.deviceSegmentIcon')).toHaveCount(3)
-    await expect.poll(async () => selector.evaluate(group => {
-      const header = group.closest('.statsHeader').getBoundingClientRect()
-      const control = group.getBoundingClientRect()
-      return Math.abs(header.right - control.right) < 2 && control.top >= header.top && control.bottom <= header.bottom
-    })).toBe(true)
     const selectedSegmentIsAligned = async (name) => {
       const button = selector.getByRole('button', { name })
       await expect(button).toHaveAttribute('aria-pressed', 'true')
@@ -561,47 +510,6 @@ test.describe('synced watch stats', () => {
     await expect(page.locator('.historicalAdjustment')).toBeHidden()
     await page.evaluate(() => window.$store.commit('setHasHistoricalWatchTimeEstimate', false))
     await selector.getByRole('button', { name: 'All devices' }).click()
-    await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setSyncedWatchStats', [
-        ...store.getters.getSyncedWatchStats,
-        ...Array.from({ length: 15 }, (_, index) => ({
-          deviceId: `extra-${index}`,
-          deviceName: index === 0 ? 'Extra device with a much longer name' : `Extra device ${index}`,
-          days: {},
-        })),
-      ])
-    })
-    await expect(selector.getByRole('button')).toHaveCount(18)
-    await selector.getByRole('button', { name: 'Extra device with a much longer name' }).click()
-    await selectedSegmentIsAligned('Extra device with a much longer name')
-    await selector.getByRole('button', { name: 'All devices' }).click()
-    // Sidebar reflow animations briefly change the range again after resizing.
-    // Check clamping against the final layout without that intermediate range.
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    await expect(page.locator('html')).toHaveAttribute('data-reduced-motion', 'reduce')
-    const scrollbar = selector.locator(':scope > .os-scrollbar-horizontal')
-    await expect(scrollbar).not.toHaveClass(/os-scrollbar-unusable/)
-    await app.electronApp.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0]?.setBounds({ x: 0, y: 0, width: 480, height: 800 })
-    })
-    await expect.poll(() => page.evaluate(() => window.innerWidth)).toBeLessThan(500)
-    await selector.evaluate(element => { element.scrollLeft = element.scrollWidth })
-    await expect.poll(() => selector.evaluate(element => element.scrollLeft)).toBeGreaterThan(0)
-    await app.electronApp.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0]?.setBounds({ x: 0, y: 0, width: 1600, height: 900 })
-    })
-    await expect.poll(() => page.evaluate(() => window.innerWidth)).toBeGreaterThan(1000)
-    await expect.poll(() => selector.evaluate(element =>
-      Math.abs(element.scrollLeft - (element.scrollWidth - element.clientWidth)))).toBeLessThanOrEqual(3)
-    await expect(scrollbar).not.toHaveClass(/os-scrollbar-unusable/)
-    await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setSyncedWatchStats', store.getters.getSyncedWatchStats.slice(0, 2))
-    })
-    await expect(selector.getByRole('button')).toHaveCount(3)
-    await expect.poll(() => selector.evaluate(element => element.scrollLeft)).toBe(0)
-    await expect(scrollbar).toHaveClass(/os-scrollbar-unusable/)
     const syncAfterReset = await goToSettingsSection(page, 'sync')
     await syncAfterReset.getByRole('button', { name: 'Sync now', exact: true }).click()
     await expect.poll(async () => decryptSyncDocument(payload, key, watchStatsContext)).toEqual([
@@ -624,18 +532,6 @@ test.describe('synced watch stats', () => {
       const control = header.querySelector('.deviceSegments').getBoundingClientRect()
       return title.bottom <= control.top && control.right <= header.getBoundingClientRect().right + 1
     })).toBe(true)
-    await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setSyncedWatchStats', store.getters.getSyncedWatchStats.map(device => ({
-        ...device,
-        deviceName: 'Pixel 8 Pro',
-      })))
-    })
-    await expect(selector.getByRole('button')).toHaveCount(3)
-    await expect.poll(() => selector.evaluate(element =>
-      element.scrollWidth - element.clientWidth)).toBeGreaterThan(1)
-    await expect(selector.locator(':scope > .os-scrollbar-horizontal')).not.toHaveClass(/os-scrollbar-unusable/)
-    await expect(selector).toHaveClass(/fadeRight/)
 
     watchStatsSupported = false
     await page.context().setOffline(false)

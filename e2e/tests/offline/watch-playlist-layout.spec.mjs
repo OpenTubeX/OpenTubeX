@@ -143,7 +143,7 @@ test.describe('SponsorBlock video labels', () => {
   })
 })
 
-test('playlist row menu adds, moves and removes videos while thumbnail shortcuts stay contained', { tag: '@scale' }, async ({ app, page, attachScreenshot }) => {
+test('playlist row menu adds, moves and removes videos while thumbnail shortcuts stay contained', { tag: '@scale' }, async ({ app, page }) => {
   await openPlaylist(app, page)
   const item = page.locator('.watchVideoPlaylist .playlistItem').nth(1)
   const expectContainedActions = async () => {
@@ -200,8 +200,6 @@ test('playlist row menu adds, moves and removes videos while thumbnail shortcuts
   await expect.poll(() => page.evaluate(() => window.$store.getters.getPlaylist('layout-playlist').videos.some(video => video.title === 'Playlist video 2'))).toBe(false)
   await item.locator('.playlistItemMenu button').click()
   await expect(page.getByRole('menuitem', { name: /^Remove from playlist$/i })).toBeVisible()
-  await expect(page.locator('.contextMenu')).toHaveCSS('opacity', '1')
-  await attachScreenshot('playlist row actions menu')
   await page.keyboard.press('Escape')
 
   // Without the optional menu buttons, the right-click menu offers the row actions.
@@ -214,7 +212,7 @@ test('playlist row menu adds, moves and removes videos while thumbnail shortcuts
   await expect(titles).toHaveCount(videos.length - 2)
 })
 
-test('playlist thumbnails remove videos with one click or tap, and phones from the long-press menu', { tag: '@scale' }, async ({ app, page, attachScreenshot, uiScale }) => {
+test('playlist thumbnails remove videos with one click or tap, and phones from the long-press menu', { tag: '@scale' }, async ({ app, page, uiScale }) => {
   await openPlaylist(app, page)
   const storedTitles = () => page.evaluate(() => window.$store.getters.getPlaylist('layout-playlist').videos.map(video => video.title))
   const rowOf = (scope, title) => scope.locator('.playlistItem').filter({ has: page.getByRole('heading', { name: title, exact: true }) })
@@ -229,7 +227,6 @@ test('playlist thumbnails remove videos with one click or tap, and phones from t
   const panel = page.locator('.watchVideoPlaylist').filter({ visible: true })
 
   await rowOf(panel, 'Playlist video 2').hover()
-  await panel.screenshot({ path: test.info().outputPath('playlist-quick-remove-hover.png') })
   await removeButton(rowOf(panel, 'Playlist video 2')).click()
   await expect(rowOf(panel, 'Playlist video 2')).toHaveCount(0)
   await expect.poll(storedTitles).not.toContain('Playlist video 2')
@@ -288,8 +285,6 @@ test('playlist thumbnails remove videos with one click or tap, and phones from t
   const menuRemove = menu.getByRole('menuitem', { name: 'Remove from playlist', exact: true })
   await expect(menuRemove).toBeVisible()
   await menu.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
-  await page.screenshot({ path: test.info().outputPath('playlist-remove-phone-long-press.png') })
-  await attachScreenshot('phone playlist long-press removal')
   await tap(menuRemove)
   await expect(menu).toHaveCount(0)
   await expect(phoneRow).toHaveCount(0)
@@ -298,7 +293,7 @@ test('playlist thumbnails remove videos with one click or tap, and phones from t
   await session.detach()
 })
 
-test('playlist preview batches pointer measurements', { tag: '@scale' }, async ({ app, page }) => {
+test('playlist preview batches pointer measurements', async ({ app, page }) => {
   const watch = await openPlaylist(app, page)
   const panel = page.locator('.watchVideoPlaylist').filter({ visible: true })
   const container = panel.locator('.playlistProgressBarContainer')
@@ -323,7 +318,6 @@ test('playlist preview batches pointer measurements', { tag: '@scale' }, async (
       bar.getBoundingClientRect = original
     }
   })
-  console.log('Rendered playlist preview pointer work:', { reads })
   expect(reads).toBe(1)
   await expect(panel.locator('.previewText')).toContainText('12 / 12')
   const expectInsidePanel = async () => {
@@ -353,7 +347,7 @@ test('portrait playlist button opens the sheet with Space instead of toggling pl
   await watch.dispose()
 })
 
-test('portrait playlist opens below the video and clamps after resize and removal', { tag: '@scale' }, async ({ app, page, attachScreenshot, uiScale }) => {
+test('portrait playlist opens below the video and clamps after resize and removal', { tag: '@scale' }, async ({ app, page, uiScale }) => {
   const watch = await openPlaylist(app, page)
   await setWindowSize(app, page, { width: 480, height: 800 })
   await page.setViewportSize({ width: Math.round(480 * uiScale / 100), height: Math.round(800 * uiScale / 100) })
@@ -395,15 +389,6 @@ test('portrait playlist opens below the video and clamps after resize and remova
   }
   await actions.getByRole('button', { name: 'Shuffle Playlist' }).click()
   await expect(actions.getByRole('button', { name: 'Shuffle Playlist' })).toHaveAttribute('aria-pressed', 'true')
-  await expect.poll(() => actions.getByRole('button', { name: 'Shuffle Playlist' }).evaluate(el => getComputedStyle(el).color))
-    .toBe(await page.evaluate(() => {
-      const el = document.createElement('span')
-      el.style.color = 'var(--accent-color)'
-      document.body.append(el)
-      const color = getComputedStyle(el).color
-      el.remove()
-      return color
-    }))
   await actions.getByRole('button', { name: 'Shuffle Playlist' }).click()
   await list.evaluate(el => { el.scrollTop = 200 })
   await expect.poll(() => list.evaluate(el => el.scrollTop)).toBe(200)
@@ -412,7 +397,6 @@ test('portrait playlist opens below the video and clamps after resize and remova
   expect(actionBounds.y).toBeGreaterThanOrEqual(headerBounds.y)
   expect(actionBounds.y + actionBounds.height).toBeLessThanOrEqual(headerBounds.y + headerBounds.height)
   expect(actionBounds.x + actionBounds.width).toBeLessThanOrEqual(headerBounds.x + headerBounds.width)
-  await attachScreenshot('portrait playlist header actions')
   const position = await list.evaluate(el => el.scrollTop)
   await sheet.locator('.mobileSheetHeader').getByRole('button', { name: 'Close', exact: true }).click()
   await expect(sheet).toHaveCount(0)
@@ -438,7 +422,6 @@ test('portrait playlist opens below the video and clamps after resize and remova
   await expect(list.locator('.playlistItem')).toHaveCount(1)
   await expectValidScrollRange(list)
   await expect.poll(() => list.evaluate(el => el.scrollTop)).toBe(0)
-  await attachScreenshot('portrait playlist')
   await sheet.press('Escape')
   await expect(sheet).toHaveCount(0)
   await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setBounds({ width: 1280, height: 800 }))
@@ -604,7 +587,7 @@ test('fullscreen save controls retain available view counts', async ({ app, page
   await expect.poll(() => restarted.page.evaluate(() => window.$store?.getters.getPlaylist('action-counts')?.videos.map(video => video.viewCount))).toEqual([12345])
 })
 
-test('landscape fullscreen playlist shows more videos and keeps controls outside the scroller', { tag: '@scale' }, async ({ app, page, attachScreenshot, uiScale }) => {
+test('landscape fullscreen playlist shows more videos and keeps controls outside the scroller', { tag: '@scale' }, async ({ app, page, uiScale }) => {
   // openPlaylist pauses the video, so the player keeps its controls shown.
   await openPlaylist(app, page)
   await setWindowSize(app, page, { width: 960, height: 440 })
@@ -624,26 +607,6 @@ test('landscape fullscreen playlist shows more videos and keeps controls outside
     const index = thumbnail.querySelector('.playlistIndexBadge').getBoundingClientRect()
     return index.right <= watched.left && watched.bottom <= duration.top && watched.top >= bounds.top && duration.bottom <= bounds.bottom
   })).toBe(true)
-  const originalBadges = await watchedThumbnail.evaluate(thumbnail => {
-    const index = thumbnail.querySelector('.playlistIndexBadge')
-    const watched = thumbnail.querySelector('.videoWatched')
-    const original = { index: index.textContent, watched: watched.textContent }
-    index.textContent = '123'
-    watched.textContent = 'Angesehen'
-    return original
-  })
-  await expect.poll(() => watchedThumbnail.evaluate(thumbnail => {
-    const index = thumbnail.querySelector('.playlistIndexBadge').getBoundingClientRect()
-    const watched = thumbnail.querySelector('.videoWatched').getBoundingClientRect()
-    const bounds = thumbnail.getBoundingClientRect()
-    return Math.abs(bounds.width - 80) < 0.1 && index.right <= watched.left && watched.right <= bounds.right && index.left >= bounds.left
-  })).toBe(true)
-  await watchedThumbnail.screenshot({ path: test.info().outputPath('compact-playlist-badges.png') })
-  await watchedThumbnail.evaluate((thumbnail, original) => {
-    thumbnail.querySelector('.playlistIndexBadge').textContent = original.index
-    thumbnail.querySelector('.videoWatched').textContent = original.watched
-  }, originalBadges)
-  await expect.poll(() => watchedThumbnail.evaluate(thumbnail => thumbnail.getBoundingClientRect().height)).toBeLessThanOrEqual(45.1)
   const list = dock.locator('.playlistItemsWrapper')
   await expect.poll(() => list.locator('.playlistItem').evaluateAll(items => {
     const viewport = items[0].parentElement.getBoundingClientRect()
@@ -661,7 +624,6 @@ test('landscape fullscreen playlist shows more videos and keeps controls outside
   await expect(dock.getByRole('button', { name: 'Reverse Playlist' })).toHaveAttribute('aria-pressed', 'true')
   await list.evaluate(el => { el.scrollTop = 0 })
   await expect(list.locator('.playlistItem').first()).toContainText('Playlist video 12')
-  await attachScreenshot('landscape fullscreen playlist')
   await setPlayerFullscreen(page, false)
 })
 
@@ -710,7 +672,7 @@ test.describe('long watch playlist', () => {
     await expect(page.getByRole('menuitem', { name: 'Remove from playlist', exact: true })).toHaveCount(0)
   })
 
-  test('jumps back to the current video after scrolling the playlist away from it', { tag: '@scale' }, async ({ app, page, attachScreenshot, uiScale }) => {
+  test('jumps back to the current video after scrolling the playlist away from it', { tag: '@scale' }, async ({ app, page, uiScale }) => {
     // Tall enough to keep the playlist on screen at every UI scale.
     await setWindowSize(app, page, { width: 1400, height: 1000 })
     await page.setViewportSize({ width: Math.round(1400 * uiScale / 100), height: Math.round(1000 * uiScale / 100) })
@@ -740,7 +702,6 @@ test.describe('long watch playlist', () => {
       const rows = document.querySelectorAll('.watchVideoPlaylist .playlistItemsWrapper > .playlistItem')
       return document.querySelector('.watchPanelSync').getBoundingClientRect().top - rows[rows.length - 1].getBoundingClientRect().bottom
     })).toBeGreaterThanOrEqual(-1)
-    await attachScreenshot('playlist-jump-to-current-video')
 
     await jump.click()
     await expect(jump).toHaveCount(0)

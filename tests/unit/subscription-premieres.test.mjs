@@ -38,14 +38,8 @@ for (const backend of ['local', 'invidious']) {
         return '2 hours ago'
       }
     }
-    let error
-    try {
-      vm.runInNewContext(`${dateSource}\nupdateUploadedTime()`, context)
-    } catch (caught) {
-      error = caught
-    }
+    vm.runInNewContext(`${dateSource}\nupdateUploadedTime()`, context)
     assert.equal(context.uploadedTime.value, '2 hours ago')
-    assert.equal(error, undefined)
     assert.equal(context.published.value, published)
     assert.equal(context.uploadedTimeIsRelative.value, true)
   })

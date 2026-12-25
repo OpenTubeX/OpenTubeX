@@ -495,9 +495,6 @@ Settings:
     Playlist File: 播放列表文件
     Subscription File: 订阅文件
     History File: 历史文件
-    Export Playlists For Older OpenTubeX Versions:
-      Tooltip: "此选项将所有播放列表中的视频导出到一个名为'Favorities'的播放列表文件\n如何为老版本的 OpenTubeX 导出&导入播放列表中的视频：\n 1. 启用此选项来导出播放列表\n2. 使用“隐私”设置下的“删除所有播放列表”选项来删除所有现存播放列表\n3. 启动老版本的 OpenTubeX 并导入导出的播放列表。“"
-      Label: 为老版本 OpenTubeX 导出播放列表
     Search history file: 搜索历史文件
     Search history: 搜索历史
     Import search history: 导入搜索历史
@@ -654,7 +651,6 @@ About:
   Chat on Matrix: 在 Matrix 上聊天
   Mastodon: Mastodon
   FAQ: 常见问题
-  OpenTubeX Wiki: OpenTubeX维基
   Help: 说明
   GitHub releases: GitHub 版本
   Please check for duplicates before posting: 请在发布前检查是否与现有问题重复
@@ -667,7 +663,6 @@ About:
   AGPLv3: AGPLv3
   Licensed under the {licenseLink}: 在 {licenseLink} 许可证下授权
   Please read the {roomRulesLink}: 请阅读 {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: 没有 {creditsPageLink} 就不可能有 OpenTubeX
 Channel:
   Subscribe: '订阅'
   Unsubscribe: '取消订阅'
@@ -711,7 +706,6 @@ Channel:
     votes: '{votes} 票'
     Reveal Answers: 揭晓答案
     Hide Answers: 隐藏答案
-    Video hidden by OpenTubeX: 视频被 OpenTubeX 隐藏
     View Full Post: 查看完整帖子
     Viewing Posts Only Supported By Invidious: 仅 Invidious 支持查看帖子。请转到频道的社区标签页在不用 Invidious 情况下查看内容。
   Live:

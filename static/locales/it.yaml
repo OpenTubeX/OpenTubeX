@@ -500,9 +500,6 @@ Settings:
     History File: File della Cronologia
     Subscription File: File delle iscrizioni
     Playlist File: File delle playlist
-    Export Playlists For Older OpenTubeX Versions:
-      Tooltip: "Questa opzione esporta i video da tutte le playlist in una playlist denominata \"Preferiti\".\nCome esportare e importare video nelle playlist per una versione precedente di OpenTubeX:\n1. Esporta le tue playlist con questa opzione abilitata.\n2. Elimina tutte le playlist esistenti usando l'opzione Rimuovi tutte le playlist in Impostazioni della privacy.\n3. Avvia la versione precedente di OpenTubeX e importa le playlist esportate."
-      Label: Esporta playlist per versioni precedenti di OpenTubeX
     Search history file: File della cronologia delle ricerche
     Search history: Cronologia delle ricerche
     Import search history: Importa cronologia ricerche
@@ -652,7 +649,6 @@ About:
   GitHub issues: Segnalazioni GitHub
   Report a problem: Segnala un problema
   FAQ: Domande frequenti
-  OpenTubeX Wiki: Wiki OpenTubeX
   Help: Aiuto
   Downloads / Changelog: Download / Registro delle modifiche
   GitHub releases: Versioni di GitHub
@@ -668,7 +664,6 @@ About:
   Beta: Beta
   Discussions: Discussioni
   AGPLv3: AGPLv3
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX è reso possibile da {creditsPageLink}
   Licensed under the {licenseLink}: Concesso in licenza con {licenseLink}
   Please read the {roomRulesLink}: Leggi il {roomRulesLink}
 Channel:
@@ -714,7 +709,6 @@ Channel:
     votes: '{votes} voti'
     Reveal Answers: Rivela le risposte
     Hide Answers: Nascondi le risposte
-    Video hidden by OpenTubeX: Video nascosto da OpenTubeX
     Viewing Posts Only Supported By Invidious: La visualizzazione dei post è supportata solo da Invidious. Vai alla scheda comunità di un canale per visualizzare i contenuti senza Invidious.
     View Full Post: Visualizza il post completo
   Live:

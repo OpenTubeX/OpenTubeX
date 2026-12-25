@@ -86,8 +86,11 @@ let disposed = false
 let watchTitle = ''
 // The history entry of the Watch page while it plays on behind browsing pages.
 let retainedHistoryIndex = -1
-// The route that Play in Background starts, until its Watch page loads it.
-let backgroundStartPath = null
+/**
+ * The video that Play in Background starts, until its Watch page loads it.
+ * @type {{ path: string, metadata: object | null } | null}
+ */
+let backgroundStart = null
 // Play in Background keeps playing audio only, including the videos that
 // follow, until the user opens the Watch page or closes the player.
 const audioOnlySession = ref(false)
@@ -425,8 +428,10 @@ function clearMinimizePreview() {
  * A player that already plays there switches to the video in place.
  *
  * @param {import('vue-router').RouteLocationRaw} location
+ * @param {{ title: string, artist: string, artwork: { src: string }[] } | null} [metadata]
+ *   what the media controls show while the video loads
  */
-async function playInBackground(location) {
+async function playInBackground(location, metadata = null) {
   // A dismissal can start while this waits for an earlier one.
   let disposal
   while (disposal !== disposalPromise) {
@@ -435,8 +440,10 @@ async function playInBackground(location) {
   }
   if (isWatchRoute.value) return
   const route = navigation.resolve(location)
-  // Other media play in a different page, which cannot load this video.
-  if (detached.value && !disposed && resolveRouteComponent(route) !== component.value) await dismiss()
+  // Other media play in a different page, which cannot load this video. A
+  // video that failed has no player to resume, so a new page loads it again.
+  if (detached.value && !disposed &&
+    (resolveRouteComponent(route) !== component.value || watchView.value?.errorMessage)) await dismiss()
   if (disposed) {
     // Unmount the disposed Watch page first, even where dismiss() already
     // cleared its route. Kept for a route to the same video, it would not
@@ -463,7 +470,7 @@ async function playInBackground(location) {
     retainedHistoryIndex = -1
     watchTitleOptions = undefined
   }
-  backgroundStartPath = route.fullPath
+  backgroundStart = { path: route.fullPath, metadata }
   audioOnlySession.value = true
   watchTitle = ''
   setWatchRoute(route)
@@ -500,11 +507,11 @@ provide(watchNavigationKey, {
   },
   audioOnlySession,
   returnToVideo,
-  /** Whether Play in Background started this route, once per start. */
+  /** The start of this route by Play in Background, once per start, or null. */
   takeBackgroundStart: fullPath => {
-    const started = backgroundStartPath === fullPath
-    backgroundStartPath = null
-    return started
+    const start = backgroundStart?.path === fullPath ? backgroundStart : null
+    backgroundStart = null
+    return start
   }
 })
 

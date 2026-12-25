@@ -1216,80 +1216,56 @@ test.describe('watch page', () => {
     })
   })
 
-  test('uses yt-dlp for a recently ended live stream after the built-in source fails', async ({ app, page }) => {
-    await mockPlayableWatchPage(app, page)
-    await routePostLiveMedia(page)
-    await routePostLivePlayer(page, { dashManifestUrl: 'https://example.invalid/rejected-post-live.mpd' })
-    let rejectedManifestRequests = 0
-    await page.route(/^https:\/\/example\.invalid\/api\/manifest\/dash\//, route => {
-      rejectedManifestRequests++
-      return route.fulfill({ status: 403 })
+  for (const builtInManifest of [true, false]) {
+    test(`uses yt-dlp for a recently ended live stream ${builtInManifest ? 'after the built-in source fails' : 'without built-in manifests'}`, async ({ app, page }) => {
+      await mockPlayableWatchPage(app, page)
+      await routePostLiveMedia(page)
+      await routePostLivePlayer(page, builtInManifest ? { dashManifestUrl: 'https://example.invalid/rejected-post-live.mpd' } : {})
+      let rejectedManifestRequests = 0
+      await page.route(/^https:\/\/example\.invalid\/api\/manifest\/dash\//, route => {
+        rejectedManifestRequests++
+        return route.fulfill({ status: 403 })
+      })
+
+      await mockPostLiveYtDlp(app)
+      await page.evaluate(async () => {
+        const store = window.$store
+        await store.dispatch('updateVideoPlaybackEngine', 'built-in')
+        await store.dispatch('updatePauseOnStreamRecovery', true)
+      })
+
+      await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
+      await page.locator(sel.searchInput).press('Enter')
+      await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
+      await expect(page.locator(`${activeTab} .videoTitle`)).toBeVisible()
+
+      const watchView = await watchViewHandle(page)
+      await expect.poll(() => watchView.evaluate((view) => ({
+        activeEngine: view.activePlaybackEngine,
+        errorMessage: view.errorMessage,
+        postLive: view.isPostLiveDvr,
+        streamsPending: view.ytDlpStreamsPending
+      })), { timeout: 15_000 }).toEqual({
+        activeEngine: 'yt-dlp',
+        errorMessage: null,
+        postLive: true,
+        streamsPending: false
+      })
+
+      expect(rejectedManifestRequests > 0).toBe(builtInManifest)
+      expect(await app.electronApp.evaluate(() => globalThis.__ytDlpPostLiveCalls)).toBe(1)
+      await waitForPlayback(page)
+      if (!builtInManifest) return
+
+      // With Pause on Stream Recovery, a failed initial load still autoplays the fallback, but explains it.
+      await expect(page.locator(`${activeTab} .streamRecoveryNotice`)).toContainText('trying yt-dlp instead')
+
+      await page.getByRole('button', { name: 'Change Media Formats' }).click()
+      const prompt = page.getByRole('dialog', { name: 'Change Media Formats' })
+      await expect(prompt.getByRole('button', { name: 'yt-dlp' })).toBeEnabled()
+      await expect(prompt.getByRole('button', { name: 'Built-in' })).toBeEnabled()
     })
-
-    await mockPostLiveYtDlp(app)
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateVideoPlaybackEngine', 'built-in')
-      await store.dispatch('updatePauseOnStreamRecovery', true)
-    })
-
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
-    await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-    await expect(page.locator(`${activeTab} .videoTitle`)).toBeVisible()
-
-    const watchView = await watchViewHandle(page)
-    await expect.poll(() => watchView.evaluate((view) => ({
-      activeEngine: view.activePlaybackEngine,
-      errorMessage: view.errorMessage,
-      postLive: view.isPostLiveDvr,
-      streamsPending: view.ytDlpStreamsPending
-    })), { timeout: 15_000 }).toEqual({
-      activeEngine: 'yt-dlp',
-      errorMessage: null,
-      postLive: true,
-      streamsPending: false
-    })
-
-    expect(rejectedManifestRequests).toBeGreaterThan(0)
-    expect(await app.electronApp.evaluate(() => globalThis.__ytDlpPostLiveCalls)).toBe(1)
-    // With Pause on Stream Recovery, a failed initial load still autoplays the fallback, but explains it.
-    await waitForPlayback(page)
-    await expect(page.locator(`${activeTab} .streamRecoveryNotice`)).toContainText('trying yt-dlp instead')
-
-    await page.getByRole('button', { name: 'Change Media Formats' }).click()
-    const prompt = page.getByRole('dialog', { name: 'Change Media Formats' })
-    await expect(prompt.getByRole('button', { name: 'yt-dlp' })).toBeEnabled()
-    await expect(prompt.getByRole('button', { name: 'Built-in' })).toBeEnabled()
-  })
-
-  test('uses yt-dlp for a recently ended live stream without built-in manifests', async ({ app, page }) => {
-    await mockPlayableWatchPage(app, page)
-    await routePostLiveMedia(page)
-    await routePostLivePlayer(page, {})
-    await mockPostLiveYtDlp(app)
-    await page.evaluate(() => window.$store.dispatch('updateVideoPlaybackEngine', 'built-in'))
-
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
-    await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-    await expect(page.locator(`${activeTab} .videoTitle`)).toBeVisible()
-
-    const watchView = await watchViewHandle(page)
-    await expect.poll(() => watchView.evaluate((view) => ({
-      activeEngine: view.activePlaybackEngine,
-      errorMessage: view.errorMessage,
-      postLive: view.isPostLiveDvr,
-      streamsPending: view.ytDlpStreamsPending
-    })), { timeout: 15_000 }).toEqual({
-      activeEngine: 'yt-dlp',
-      errorMessage: null,
-      postLive: true,
-      streamsPending: false
-    })
-    expect(await app.electronApp.evaluate(() => globalThis.__ytDlpPostLiveCalls)).toBe(1)
-    await waitForPlayback(page)
-  })
+  }
 
   test('reports missing formats for a recently ended live stream without manifests or fallback', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)

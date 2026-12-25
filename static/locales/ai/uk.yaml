@@ -341,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Ви вже відстежуєте цей канал.
     Channel Could Not Be Loaded: Не вдалося завантажити канал.
     No Platform Channels: Ви ще не відстежуєте жодного каналу на {platform}.
-    Unfollow Channel: Припинити відстежувати {channel}
-    Go To Channel: Перейти до каналу {channel}
     Follow: Відстежувати
     Following: Відстежується
     Clips: Кліпи
@@ -1314,7 +1312,6 @@ Settings:
       Audio: Аудіо
       Video: Відео
       Seek Bar and Overlay: Смуга перемотування та накладання
-      Casting: Трансляція
       Volume Boost Description: Робить тихі відео гучнішими
       Mono Audio Description: Відтворює обидва канали в кожному вусі
       Music Mode Description: Відтворює на 1× і запускає відео з початку
@@ -1470,10 +1467,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Виявлена версія FFmpeg/FFprobe: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg ще не завантажено. Натисніть кнопку нижче, щоб завантажити його.
     System FFmpeg Missing Warning: У системі не знайдено FFmpeg. Він потрібен для об’єднання відео й аудіо та перетворення аудіо. Встановіть його, укажіть власний шлях нижче або виберіть джерело «Керується OpenTubeX».
-    Download FFmpeg: Завантажити FFmpeg
-    Update FFmpeg: Оновити FFmpeg
     Checking FFmpeg: Перевірка FFmpeg…
-    Downloading FFmpeg: Завантаження FFmpeg…
     Detected FFprobe Version Template: 'Виявлена версія FFprobe: {version}'
     FFprobe Managed Not Downloaded: FFprobe ще не завантажено. Натисніть кнопку нижче, щоб завантажити його разом із FFmpeg.
     System FFprobe Missing Warning: У системі не знайдено FFprobe. Він потрібен для перевірки медіафайлів під час завершальної обробки. Встановіть його поруч із FFmpeg або виберіть джерело «Керується OpenTubeX».
@@ -1537,7 +1531,6 @@ Settings:
     Clear Video Metadata Cache: Очистити кеш метаданих відео
     Are you sure you want to clear the video metadata cache?: Очистити кешовані назви, мініатюри й описи відео?
     Failed to clear video metadata cache: Не вдалося очистити кеш метаданих відео
-    Video Metadata Cache Size: 'Кеш метаданих відео: {size}'
   Storage Settings:
     Storage: Сховище
     Downloaded Media: Відстежувані завантажені медіафайли
@@ -1863,14 +1856,12 @@ Settings:
     No supported Takeout data: "У цьому ZIP не знайдено підтримуваних даних YouTube."
     Unsupported ZIP compression: "Цей ZIP-файл використовує метод стиснення, який OpenTubeX не може прочитати. Імпортуйте оригінальний файл або перепакуйте його зі стандартним стисненням ZIP."
     Data And Storage: Дані та сховище
-    Profile Directory: Папка профілю
     Open Profile Directory: Відкрити папку профілю
     Invalid JSON row, skipping item: Недійсний JSON у рядку {row}, елемент пропущено
     Import subscriptions formats: 'Підтримувані формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), резервна копія NewPipe (.zip), резервна копія LibreTube або експорт FreeTube (.json)'
     Import history formats: 'Підтримувані формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), резервна копія LibreTube (.json), Invidious (.json), резервна копія NewPipe (.zip)'
     Import playlists formats: 'Підтримувані формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), резервна копія NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Підтримувані формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), резервна копія NewPipe (.zip), резервна копія LibreTube (.json)'
-    Channel playback speeds: "Швидкості відтворення каналів"
     Import channel playback speeds: "Імпортувати швидкості відтворення каналів"
     Channel playback speeds file: "Файл швидкостей відтворення каналів"
     Import channel playback speeds formats: "Підтримувані формати: дані користувацького скрипту {script} (.json)"
@@ -2320,7 +2311,6 @@ About:
   Changelog: Журнал змін
   Commit: Коміт
   Matrix: Matrix
-  Email: Електронна пошта
   Show tutorial: Показати посібник
 Profile:
   Keep Data Separate: "Зберігати дані окремо"

@@ -495,9 +495,9 @@ async function getWatchContent() {
   })
 }
 
-provide(playInBackgroundKey, async location => {
+provide(playInBackgroundKey, async (location, metadata) => {
   const content = await getWatchContent()
-  return content?.playInBackground(location)
+  return content?.playInBackground(location, metadata)
 })
 provide(tabLifecycleKey, tabLifecycleService)
 provide(tabForegroundKey, computed(() => !isBackground.value))

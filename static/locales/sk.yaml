@@ -641,7 +641,6 @@ About:
   About: 'O OpenTubeX'
   #& About
 #On Channel Page
-  OpenTubeX Wiki: Wiki OpenTubeX
   Help: Pomoc
   GitHub releases: Vydania na GitHube
   Downloads / Changelog: Súbory na stiahnutie / Zoznam zmien
@@ -663,7 +662,6 @@ About:
   AGPLv3: AGPLv3
   Licensed under the {licenseLink}: Licencované pod {licenseLink}
   Please read the {roomRulesLink}: Prečítajte si prosím {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX existuje vďaka {creditsPageLink}
 Channel:
   Subscribe: 'Odoberať'
   Unsubscribe: 'Odhlásiť odber'
@@ -700,7 +698,6 @@ Channel:
   Removed subscription from {count} other channel(s): Odstránený odber z {count} iných kanálov
   This channel does not allow searching: Tento kanál neumožňuje vyhľadávanie
   Posts:
-    Video hidden by OpenTubeX: Video skryté OpenTubeX
     Hide Answers: Skryť odpovede
     Reveal Answers: Ukázať odpovede
     View Full Post: Zobraziť celý príspevok

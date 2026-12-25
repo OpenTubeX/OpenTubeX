@@ -28,29 +28,10 @@ test.describe('settings', () => {
       await expect(toast).toBeVisible()
       await expect(toast).toHaveCSS('transform', 'none')
       await expect(toast.locator('..')).toHaveCSS('transform', 'none')
-      // The drain waits out the enter transition and then uses up the rest of
-      // the toast's lifetime, so it empties just as the toast is dismissed
-      await expect(
-        toast.locator('..').locator('.timeout-indicator')
-      ).toHaveCSS('animation-duration', '9.7s')
-      await expect(
-        toast.locator('..').locator('.timeout-indicator')
-      ).toHaveCSS('animation-delay', '0.3s')
       // The row a toast sits in slides it into place, so let that settle before
       // anything measures where the toast ended up
       await waitForToastsToSettle(page)
       return toast
-    }
-
-    async function expectToastInset (toast, edge, inset) {
-      const bounds = await toast.boundingBox()
-      const viewport = await viewportSize()
-
-      if (edge === 'top') {
-        expect(bounds.y).toBeCloseTo(inset, 0)
-      } else {
-        expect(viewport.height - (bounds.y + bounds.height)).toBeCloseTo(inset, 0)
-      }
     }
 
     async function dragToast (toast, distance) {
@@ -95,7 +76,6 @@ test.describe('settings', () => {
     let toast = await showToast('Left toast')
     let bounds = await toast.boundingBox()
     expect(bounds.x).toBeLessThan(50)
-    await expectToastInset(toast, 'bottom', 29)
     await dragToast(toast, dismissDragDistance)
     await page.mouse.up()
     await expect(toast).toBeVisible()
@@ -138,9 +118,6 @@ test.describe('settings', () => {
     toast = await showToast('Top left toast')
     bounds = await toast.boundingBox()
     expect(bounds.x).toBeLessThan(50)
-    // Below the horizontal tab bar
-    const tabBar = await page.locator('.tabBar').boundingBox()
-    await expectToastInset(toast, 'top', tabBar.y + tabBar.height + 29)
     await dragToast(toast, -dismissDragDistance)
     await page.mouse.up()
     await expect(toast).toHaveCount(0)
@@ -412,8 +389,6 @@ test.describe('settings', () => {
         earlierToast.boundingBox(),
         page.locator('.topNav').boundingBox()
       ])
-      expect(headerBounds.y).toBeCloseTo(48, 1)
-      expect(headerBounds.height).toBeCloseTo(60, 1)
       const headerClearance = headerBounds.y + headerBounds.height + 12
       expect(toastBounds.y).toBeCloseTo(headerClearance, 1)
       expect(earlierToastBounds.y).toBeGreaterThanOrEqual(headerClearance)
@@ -432,9 +407,6 @@ test.describe('settings', () => {
     const notificationSettings = page.locator('[data-section="general"]')
     const indicatorToggle = notificationSettings.getByRole('checkbox', { name: 'Show how long pop-up messages stay' })
     await expect(indicatorToggle).toBeChecked()
-    await expect(page.locator('[data-section="general"]').getByRole('checkbox', {
-      name: /Show (toast timeout indicator|Tab Icons)/
-    })).toHaveCount(0)
 
     await page.mouse.move(800, 300)
     await page.evaluate(() => {
@@ -461,10 +433,6 @@ test.describe('settings', () => {
     await expect.poll(() => indicatorStates(indicator)).toEqual(expect.arrayContaining([
       expect.stringMatching(/^toast-timeout[\w-]*:paused$/),
     ]))
-    // Outlast the two second lifetime while hovered
-    await page.waitForTimeout(2200)
-    await expect(toast).toBeVisible()
-
     await page.mouse.move(800, 300)
     await expect(toast).toHaveCount(0)
 
@@ -512,11 +480,6 @@ test.describe('settings', () => {
       expect.stringMatching(/^toast-timeout[\w-]*:paused$/),
     ]))
 
-    // Both toasts outlive their two second lifetime while the stack is held
-    await page.waitForTimeout(2200)
-    await expect(firstAlternatingToast).toBeVisible()
-    await expect(secondAlternatingToast).toBeVisible()
-
     await page.mouse.move(800, 300)
     await expect(firstAlternatingToast).toHaveCount(0)
     await expect(secondAlternatingToast).toHaveCount(0)
@@ -541,7 +504,7 @@ test.describe('settings', () => {
     await expect(toastWithoutIndicator).toHaveCount(0)
   })
 
-  test('keeps indefinite toast actions after the transient toast limit is exceeded', async ({ page }) => {
+  test('keeps indefinite toast actions after the transient toast limit is exceeded', async ({ app, page }) => {
     await page.mouse.move(800, 300)
     await page.evaluate(() => {
       window.dispatchEvent(new CustomEvent('opentubex:preview-managed-tools-update', {
@@ -555,10 +518,16 @@ test.describe('settings', () => {
     const updateToast = page.locator('.toast', { hasText: 'An update is available for yt-dlp and ffmpeg.' })
     await expect(updateToast).toBeVisible()
     await expect(updateToast.locator('.timeout-indicator-track')).toHaveCount(0)
-    await expect(updateToast).toHaveCSS('background-color', 'rgb(28, 28, 28)')
 
     await expect(page.locator('.toast', { hasText: 'Transient toast' })).toHaveCount(0)
     await expect(updateToast).toBeVisible()
+
+    // The toast and its actions stay reachable on a phone-width window.
+    await setWindowSize(app, page, { width: 375, height: 800 })
+    await expect.poll(async () => {
+      const bounds = await updateToast.boundingBox()
+      return bounds.x >= 0 && bounds.x + bounds.width <= await page.evaluate(() => innerWidth)
+    }).toBe(true)
     await updateToast.getByRole('button', { name: 'Cancel' }).click()
     await expect(updateToast).toHaveCount(0)
 

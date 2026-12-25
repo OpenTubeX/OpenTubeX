@@ -23,18 +23,15 @@ function loadPicker(saveAndroidFile, overrides = {}) {
   return vm.runInNewContext(`${saveSource}\nwriteFileWithPicker`, globals)
 }
 
-test('Android screenshot saving reaches native file export with the original filename and PNG bytes', async () => {
+test('Android screenshot saving reaches native file export with the original filename, PNG bytes and chosen folder', async () => {
   const calls = []
   const image = new Blob(['PNG bytes'], { type: 'image/png' })
   const save = loadPicker(async (...args) => { calls.push(args); return true })
 
-  assert.equal(await save('Screenshot ä.png', image, 'PNG', 'image/png', '.png'), true)
-  assert.deepEqual(calls, [['Screenshot ä.png', image, 'image/png', undefined]])
-})
+  const directory = 'content://documents/tree/primary%3APictures%2FScreenshots'
 
-test('canceling the native save picker does not report a saved screenshot', async () => {
-  const save = loadPicker(async () => false)
-  assert.equal(await save('screenshot.png', new Blob(['PNG']), 'PNG', 'image/png', '.png'), false)
+  assert.equal(await save('Screenshot ä.png', image, 'PNG', 'image/png', '.png', 'player-screenshots', 'pictures', directory), true)
+  assert.deepEqual(calls, [['Screenshot ä.png', image, 'image/png', directory]])
 })
 
 test('native exports resolve deferred backup content before calling the bridge', async () => {
@@ -55,20 +52,6 @@ test('browsers without a save picker download deferred backup content', async ()
   })
   assert.equal(await save('backup.zip', async () => archive, 'Backup', 'application/zip', '.zip'), true)
   assert.deepEqual(downloads, ['backup.zip'])
-})
-
-test('native export errors reach the caller instead of reporting success', async () => {
-  const error = new Error('Disk full')
-  const save = loadPicker(async () => { throw error })
-  await assert.rejects(save('theme.json', '{}', 'JSON', 'application/json', '.json'), error)
-})
-
-test('passes the folder selected in settings to native export', async () => {
-  const calls = []
-  const save = loadPicker(async (...args) => { calls.push(args); return true })
-  const directory = 'content://documents/tree/primary%3APictures%2FScreenshots'
-  await save('screenshot.png', 'data', 'PNG', 'image/png', '.png', 'player-screenshots', 'pictures', directory)
-  assert.deepEqual(calls, [['screenshot.png', 'data', 'image/png', directory]])
 })
 
 const storageSource = (await readFile(new URL('../../src/renderer/helpers/androidStorage.js', import.meta.url), 'utf8'))

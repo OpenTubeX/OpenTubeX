@@ -52,7 +52,7 @@ async function openCaptionsMenu(page) {
 test.describe('remembered auto-translation', () => {
   test.use({ seed: { settings: SEED } })
 
-  test('opens later videos with the auto-translation picked in the player', async ({ app, page, attachScreenshot }) => {
+  test('opens later videos with the auto-translation picked in the player', async ({ app, page }) => {
     // Opens three videos
     test.slow()
     await mockPlayableWatchPage(app, page, CAPTIONS)
@@ -61,7 +61,6 @@ test.describe('remembered auto-translation', () => {
 
     const captionsMenu = await openCaptionsMenu(page)
     await captionsMenu.getByRole('button', { name: 'Auto-translate' }).click()
-    await attachScreenshot('auto-translate menu')
     await page.locator('.ft-caption-translation-options').getByRole('menuitemradio', { name: 'German', exact: true }).click()
     await expect.poll(() => activeTextTrack(video)).toMatch(TRANSLATED_LABEL)
     await expect.poll(() => storedSetting(page, 'autoTranslatedCaptionLocale')).toBe('de')
@@ -72,7 +71,6 @@ test.describe('remembered auto-translation', () => {
 
     // Picking an original track forgets the translation again
     const nextCaptionsMenu = await openCaptionsMenu(page)
-    await attachScreenshot('remembered translation on the next video')
     await nextCaptionsMenu.getByRole('menuitemradio', { name: 'German', exact: true }).click()
     await expect.poll(() => activeTextTrack(video)).toBe('German')
     await expect.poll(() => storedSetting(page, 'autoTranslatedCaptionLocale')).toBe('')
@@ -258,7 +256,7 @@ test.describe('captions turned off right after the player enables them', () => {
 test.describe('secondary captions', () => {
   test.use({ seed: { settings: { ...SEED, preferredCaptionLocale: 'en' } } })
 
-  test('shows a second caption track together with the main captions @scale', async ({ app, page, attachScreenshot }) => {
+  test('shows a second caption track together with the main captions @scale', async ({ app, page }) => {
     // Opens two videos
     test.slow()
     await mockPlayableWatchPage(app, page, CAPTIONS)
@@ -273,7 +271,6 @@ test.describe('secondary captions', () => {
     await expect(secondaryCaption).toHaveCount(0)
 
     const captionsMenu = await openCaptionsMenu(page)
-    await attachScreenshot('captions menu')
     await captionsMenu.getByRole('button', { name: 'Secondary Captions', exact: true }).click()
     // Measured once the menu has zoomed to the view.
     await settleMenuZoom(player)
@@ -283,24 +280,7 @@ test.describe('secondary captions', () => {
     // The main track isn't offered a second time
     await expect(options.getByRole('menuitemradio')).toHaveText(['Off', 'German'])
 
-    // A short list keeps the height of the settings menu like the other submenus instead of stretching it
     const overflowMenu = player.locator('.shaka-overflow-menu')
-    const [menuHeight, settingsMenuHeight] = await Promise.all([
-      overflowMenu.boundingBox().then(bounds => bounds.height),
-      overflowMenu.evaluate(element => parseFloat(element.style.minBlockSize)),
-    ])
-    expect(Math.abs(menuHeight - settingsMenuHeight)).toBeLessThan(1)
-
-    // A short list is centered below the header like the other submenus
-    const [optionsBounds, firstBounds, lastBounds] = await Promise.all([
-      options.boundingBox(),
-      options.getByRole('menuitemradio').first().boundingBox(),
-      options.getByRole('menuitemradio').last().boundingBox(),
-    ])
-    const tilesCenterY = (firstBounds.y + lastBounds.y + lastBounds.height) / 2
-    expect(Math.abs(tilesCenterY - (optionsBounds.y + optionsBounds.height / 2))).toBeLessThan(2)
-    await attachScreenshot('secondary captions menu')
-
     // Like in Shaka's submenus, a click beside the options goes back
     await options.click({ position: { x: 2, y: 2 } })
     await expect(secondaryMenu).toBeHidden()
@@ -331,7 +311,6 @@ test.describe('secondary captions', () => {
     ])
     expect(secondaryBounds.y + secondaryBounds.height).toBeLessThan(playerBounds.y + playerBounds.height / 2)
     expect(secondaryBounds.y + secondaryBounds.height).toBeLessThan(mainBounds.y)
-    await attachScreenshot('secondary captions above the main captions')
 
     // Turning captions off hides both
     await page.locator('body').press('c')

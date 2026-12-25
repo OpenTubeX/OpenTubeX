@@ -239,6 +239,8 @@ export function useMediaEvents({
       tabMediaCoordinator.endPlayback(mediaTabId)
     } else {
       tabMediaCoordinator.setPlaybackState(mediaTabId, 'paused')
+      // Paused while it still loads, so it won't play once it has loaded
+      if (playbackState.initialAutoplayCanceled && video_?.played.length === 0) tabMediaCoordinator.releasePlaybackStart(mediaTabId)
     }
 
     if (process.env.IS_ELECTRON && window.ftElectron?.tabs?.setPlaybackState) {

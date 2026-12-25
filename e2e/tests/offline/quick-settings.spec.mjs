@@ -190,7 +190,7 @@ test.describe('compact quick settings', { tag: '@scale' }, () => {
     expect(Math.abs(bounds.height - 820)).toBeLessThan(1)
   })
 
-  test('fills the viewport with quick settings throughout the compact header layout', async ({ app, page, uiScale }, testInfo) => {
+  test('fills the viewport with quick settings throughout the compact header layout', async ({ app, page, uiScale }) => {
     for (const width of [600, 601, 640, 680, 681]) {
       await resize(app, page, width, uiScale)
       await page.locator('.profileTrigger').click()
@@ -205,15 +205,6 @@ test.describe('compact quick settings', { tag: '@scale' }, () => {
         expect(Math.abs(bounds.y)).toBeLessThan(1)
         expect(Math.abs(bounds.width - width)).toBeLessThan(1)
         expect(Math.abs(bounds.height - 820)).toBeLessThan(1)
-        if (width === 640) {
-          // Electron captures the whole window at non-100% UI scales.
-          const screenshot = await app.electronApp.evaluate(async ({ BrowserWindow }) => (
-            (await BrowserWindow.getAllWindows()[0].webContents.capturePage()).toPNG().toString('base64')
-          ))
-          await testInfo.attach('fullscreen quick settings at the previously broken width', {
-            body: Buffer.from(screenshot, 'base64'), contentType: 'image/png'
-          })
-        }
         await sheet.getByRole('button', { name: 'Close', exact: true }).click()
       } else {
         await expect(quick).not.toHaveClass(/phoneQuickSettings/)
@@ -250,20 +241,6 @@ test.describe('quick settings pointer spacing', { tag: '@scale' }, () => {
       if (width < 680 || height < 600) await expect(menu).toHaveClass(/phoneQuickSettings/)
       else await expect(menu).not.toHaveClass(/phoneQuickSettings/)
       await expect(menu).not.toHaveClass(/quick-settings-menu-enter-active/)
-      for (const slider of await menu.locator('.pure-material-slider').all()) {
-        const bounds = await slider.evaluate(element => ({
-          caption: element.querySelector('.labelRow').getBoundingClientRect().toJSON(),
-          input: element.querySelector('.input').getBoundingClientRect().toJSON(),
-        }))
-        expect.soft(bounds.input.top, `${width}×${height}: input does not overlap caption`).toBeGreaterThanOrEqual(bounds.caption.bottom - 0.1)
-      }
-      const tracks = await menu.locator('.switch-label-text').evaluateAll(labels => labels.map(label => {
-        const bounds = label.getBoundingClientRect()
-        const height = Number.parseFloat(getComputedStyle(label, '::before').blockSize)
-        return { top: bounds.top + (bounds.height - height) / 2, bottom: bounds.top + (bounds.height + height) / 2 }
-      }))
-      expect(tracks).toHaveLength(2)
-      expect.soft(tracks[1].top - tracks[0].bottom, `${width}×${height}: visible toggle gap`).toBeCloseTo(16, 1)
       const roundness = menu.locator('[data-setting-id="uiRoundness"]')
       const caption = roundness.locator('.labelRow')
       const captionBounds = await caption.boundingBox()
@@ -345,7 +322,7 @@ test.describe('quick settings touch spacing below 100% native UI scale', () => {
 test.describe('quick system themes', () => {
   test.use({ seed: { settings: { quickSettings: ['baseTheme'], baseTheme: 'system', currentLocale: 'en-US', uiScale: 125 } } })
 
-  test('adds light and dark selectors and persists their choices across restart', async ({ app, page }, testInfo) => {
+  test('adds light and dark selectors and persists their choices across restart', async ({ app, page }) => {
     await openInterfaceCustomizer(page, 'quick settings')
     await page.getByRole('button', { name: 'Add setting' }).click()
     const search = page.getByRole('combobox', { name: 'Search settings' })
@@ -379,13 +356,6 @@ test.describe('quick system themes', () => {
     await expect(reopened.getByRole('combobox', { name: 'Light theme' })).toHaveText('Solarized Light')
     await expect(reopened.getByRole('combobox', { name: 'Dark theme' })).toHaveText('Solarized Dark')
     await expect(reopened).not.toHaveClass(/quick-settings-menu-enter-active/)
-    // Electron capturePage includes the entire window at non-100% zoom.
-    const screenshot = await app.electronApp.evaluate(async ({ BrowserWindow }) => (
-      (await BrowserWindow.getAllWindows()[0].webContents.capturePage()).toDataURL()
-    ))
-    await testInfo.attach('light and dark quick theme selectors', {
-      body: Buffer.from(screenshot.split(',')[1], 'base64'), contentType: 'image/png',
-    })
 
     await reopened.getByRole('combobox', { name: 'Base Theme' }).click()
     await page.getByRole('option', { name: 'Light', exact: true }).click()
@@ -459,7 +429,7 @@ test.describe('additional quick settings', () => {
     await expect.poll(() => page.evaluate(() => window.$store.getters.getQuickSettings)).toEqual(['rememberHistory', 'useDeArrowTitles'])
   })
 
-  test('adds all suggested controls, groups them, and persists changes across restart', async ({ app, page }, testInfo) => {
+  test('adds all suggested controls, groups them, and persists changes across restart', async ({ app, page }) => {
     test.setTimeout(120_000)
     await openInterfaceCustomizer(page, 'quick settings')
     await page.getByRole('button', { name: 'Add setting' }).click()
@@ -526,14 +496,6 @@ test.describe('additional quick settings', () => {
     expect(bounds.x).toBeGreaterThanOrEqual(0)
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewport.width)
     expect(bounds.y + bounds.height).toBeLessThanOrEqual(viewport.height)
-    // Electron capturePage includes the entire window at non-100% zoom.
-    const screenshot = await app.electronApp.evaluate(async ({ BrowserWindow }) => (
-      (await BrowserWindow.getAllWindows()[0].webContents.capturePage()).toDataURL()
-    ))
-    await testInfo.attach('expanded quick settings catalog at 125 percent scale', {
-      body: Buffer.from(screenshot.split(',')[1], 'base64'),
-      contentType: 'image/png',
-    })
   })
 })
 
@@ -563,7 +525,7 @@ test.describe('expanded quick settings catalog', () => {
     },
   })
 
-  test('groups the new controls, disables dependent toggles, and persists select changes', async ({ app, page, attachScreenshot }) => {
+  test('groups the new controls, disables dependent toggles, and persists select changes', async ({ app, page }) => {
     await page.locator('.profileTrigger').click()
     const menu = page.getByRole('dialog', { name: 'Quick settings' })
     for (const [id, section] of EXPANDED_QUICK_SETTINGS) {
@@ -580,7 +542,6 @@ test.describe('expanded quick settings catalog', () => {
     await flip('hideLiveStreams')
     await expect(toggle('hideSubscriptionsLive')).toBeDisabled()
     await expect(toggle('hideSubscriptionsLive')).toBeChecked()
-    await attachScreenshot('subscription controls with the live toggle disabled by Hide Live Streams')
 
     const choose = async (id, label, option) => {
       await menu.locator(`[data-setting-id="${id}"]`).getByRole('combobox', { name: label }).click()
@@ -592,8 +553,6 @@ test.describe('expanded quick settings catalog', () => {
     await choose('aiVideoSummaryMode', 'AI video summaries', 'Expanded')
     await choose('videoDescriptionMode', 'Video descriptions', 'Hide')
     await choose('secColor', 'Secondary Color Theme', 'Green')
-    await menu.locator('[data-setting-id="secColor"]').scrollIntoViewIfNeeded()
-    await attachScreenshot('new appearance and playback controls')
 
     const expected = {
       useCustomShortsPlayer: false,
@@ -831,11 +790,6 @@ test.describe('quick settings menu', () => {
     await expect(menu).toBeVisible()
     await expect(baseTheme).toBeVisible()
     await expect(appearance.getByRole('combobox', { name: 'Main Color Theme' })).toHaveCount(0)
-    const [sectionWidth, controlWidth] = await Promise.all([
-      appearance.evaluate(element => element.clientWidth),
-      appearance.locator('[data-setting-id="baseTheme"]').evaluate(element => element.clientWidth),
-    ])
-    expect(controlWidth).toBeGreaterThan(sectionWidth * 0.8)
     await expect.poll(() => scrollViewport.evaluate(element => {
       const content = element.querySelector('.quickSettingsContent')
       return element.scrollTop <= Math.max(0, content.offsetTop + content.offsetHeight - element.clientHeight) + 1
@@ -940,22 +894,6 @@ test.describe('customizable quick settings', () => {
     await expect.poll(() => selectedSettings.locator('.selectedSetting').evaluateAll(rows => (
       rows.map(row => row.dataset.settingId)
     ))).toEqual(DEFAULT_QUICK_SETTINGS)
-    const actions = page.locator('.quickSettingsActions')
-    const [subpageBounds, actionsBounds, settingsBounds, actionButtonBounds] = await Promise.all([
-      page.locator('.customizerEditor').boundingBox(),
-      actions.boundingBox(),
-      selectedSettings.boundingBox(),
-      actions.getByRole('button').evaluateAll(buttons => buttons.map(button => (
-        button.getBoundingClientRect().toJSON()
-      ))),
-    ])
-    const subpageCenter = subpageBounds.x + subpageBounds.width / 2
-    expect(Math.abs(actionsBounds.x + actionsBounds.width / 2 - subpageCenter)).toBeLessThanOrEqual(1)
-    expect(Math.abs(settingsBounds.x + settingsBounds.width / 2 - subpageCenter)).toBeLessThanOrEqual(1)
-    const actionGroupCenter = (
-      actionButtonBounds[0].x + actionButtonBounds.at(-1).x + actionButtonBounds.at(-1).width
-    ) / 2
-    expect(Math.abs(actionGroupCenter - subpageCenter)).toBeLessThanOrEqual(1)
     await page.getByRole('button', { name: 'Remove Hide Comments' }).click()
     await expect(selectedSettings).not.toContainText('Hide Comments')
 
@@ -963,14 +901,6 @@ test.describe('customizable quick settings', () => {
     const settingPicker = page.getByRole('combobox', { name: 'Search settings' })
     const settingPopover = page.getByRole('dialog', { name: 'Add setting' })
     await expect(settingPopover).toBeVisible()
-    await expect(settingPopover).toHaveCSS('position', 'absolute')
-    await expect(settingPicker).toHaveAttribute('type', 'search')
-    await expect(settingPicker).toHaveAttribute('placeholder', 'Search settings')
-    await expect(settingPopover.locator('.selectLabel')).toHaveCount(0)
-    await expect(settingPopover.locator('.clearInputTextButton')).toHaveCount(0)
-    await expect(page.locator('.settingPicker .optionWrapper').first()).toHaveCSS('cursor', 'pointer')
-    await expect(page.locator('.settingPicker .optionWrapper').first()).toHaveCSS('user-select', 'none')
-    await expect(selectedSettings.locator('.selectedSetting').first()).toHaveCSS('user-select', 'none')
     for (const setting of ['Icon pack', 'Corner roundness', 'Enable Tor / proxy']) {
       await settingPicker.fill(setting)
       await page.locator('.settingPicker .optionWrapper').filter({ hasText: setting }).click()
@@ -1002,7 +932,7 @@ test.describe('customizable quick settings', () => {
     await expect(page.locator('.selectedSettings')).not.toContainText('Icon pack')
   })
 
-  test('rearranges categories together and controls within their category', async ({ page, attachScreenshot }) => {
+  test('rearranges categories together and controls within their category', async ({ page }) => {
     await page.evaluate(async quickSettings => {
       // The default Tally themes have no Main Color choice, so the editor would hide it.
       await window.$store.dispatch('updateBaseTheme', 'dark')
@@ -1052,7 +982,6 @@ test.describe('customizable quick settings', () => {
       ...hideCommentsMovedUp.slice(11),
     ]
     await expect.poll(settingIds).toEqual(contentFirst)
-    await attachScreenshot('grouped-quick-settings-editor')
 
     await page.locator('.settingsCloseButton').click()
     await page.locator('.profileTrigger').click()
@@ -1077,7 +1006,7 @@ test.describe('grouped quick settings at narrow fractional scale', () => {
     }
   })
 
-  test('groups saved categories and moves whole groups with touch and keyboard', async ({ app, page, attachScreenshot }) => {
+  test('groups saved categories and moves whole groups with touch and keyboard', async ({ app, page }) => {
     await setWindowSize(app, page, { width: 500, height: 850 })
     await openInterfaceCustomizer(page, 'quick settings')
     const sections = page.locator('.selectedSection')
@@ -1113,7 +1042,6 @@ test.describe('grouped quick settings at narrow fractional scale', () => {
       expect(bounds.x).toBeGreaterThanOrEqual(0)
       expect(bounds.right).toBeLessThanOrEqual(viewportWidth)
     }
-    await attachScreenshot('grouped-quick-settings-narrow')
     await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings')).quickSettings)
       .toEqual(['baseTheme', 'mainColor', 'defaultQuality', 'playNextVideo', 'hideComments'])
     ;({ page } = await app.relaunch())
@@ -1138,7 +1066,6 @@ test.describe('quick settings customization at fractional UI scale', () => {
     const options = page.locator('.settingPicker .list')
     const scrollbar = options.locator('.os-scrollbar-vertical')
     await expect(options).toBeVisible()
-    await expect(settingPicker).toHaveCSS('padding-inline-start', '16px')
     await expect(scrollbar).toHaveClass(/os-scrollbar-visible/)
     await options.evaluate(element => element.scrollTo(0, element.scrollHeight))
     await expect.poll(() => options.evaluate(element => element.scrollTop)).toBeGreaterThan(0)

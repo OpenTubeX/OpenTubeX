@@ -151,37 +151,33 @@ test('opening a Short while its playback reload waits for YouTube does not wait 
   assert.equal((await watch.getShortsVideoInformation('short')).call, 6)
 })
 
-for (const failure of [
-  { status: 'OK', watchPageIpBlocked: true },
-]) {
-  test(`resolved local Shorts failure ${JSON.stringify(failure)} is not reused during recovery`, async () => {
-    let calls = 0
-    const methods = vm.runInNewContext(`({${extractionSource}})`, {
-      process: { env: { IS_CAPACITOR: false } },
-      usesInvidiousApi,
-      localFallbackSignal: () => undefined,
-      getLocalVideoInfo: async () => {
-        calls++
-        return calls === 1
-          ? { info: { playability_status: { status: failure.status } }, watchPageIpBlocked: failure.watchPageIpBlocked }
-          : { info: { playability_status: { status: 'OK' } } }
-      },
-    })
-    const watch = {
-      ...methods,
-      backendPreference: 'local',
-      isYtDlpPlaybackRequested: () => false,
-      shortsPlaybackCache: new ShortsPlaybackCache(),
-      $store: { getters: { getBuiltInStreams: 'auto' } },
-    }
-    await watch.getShortsVideoInformation('short')
-    const recovered = await watch.getShortsVideoInformation('short')
-    assert.equal(calls, 2, 'opening or recovering a preloaded failure must fetch fresh metadata')
-    assert.equal(recovered.info.playability_status.status, 'OK')
-    assert.equal(await watch.getShortsVideoInformation('short'), recovered)
-    assert.equal(calls, 2, 'successful metadata should still be cached')
+test('metadata from an IP-blocked watch page is not reused during recovery', async () => {
+  let calls = 0
+  const methods = vm.runInNewContext(`({${extractionSource}})`, {
+    process: { env: { IS_CAPACITOR: false } },
+    usesInvidiousApi,
+    localFallbackSignal: () => undefined,
+    getLocalVideoInfo: async () => {
+      calls++
+      return calls === 1
+        ? { info: { playability_status: { status: 'OK' } }, watchPageIpBlocked: true }
+        : { info: { playability_status: { status: 'OK' } } }
+    },
   })
-}
+  const watch = {
+    ...methods,
+    backendPreference: 'local',
+    isYtDlpPlaybackRequested: () => false,
+    shortsPlaybackCache: new ShortsPlaybackCache(),
+    $store: { getters: { getBuiltInStreams: 'auto' } },
+  }
+  await watch.getShortsVideoInformation('short')
+  const recovered = await watch.getShortsVideoInformation('short')
+  assert.equal(calls, 2, 'opening or recovering a preloaded failure must fetch fresh metadata')
+  assert.equal(recovered.info.playability_status.status, 'OK')
+  assert.equal(await watch.getShortsVideoInformation('short'), recovered)
+  assert.equal(calls, 2, 'successful metadata should still be cached')
+})
 
 const watchTemplate = await readFile(new URL('../../src/renderer/views/Watch/Watch.vue', import.meta.url), 'utf8')
 const keepAliveStart = watchTemplate.indexOf('<KeepAlive')

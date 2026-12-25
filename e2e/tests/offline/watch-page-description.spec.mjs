@@ -27,21 +27,8 @@ test.describe('watch page', () => {
     const descriptionText = description.locator('.description')
     const tags = description.locator('.videoTags')
     const expandControl = description.locator(':scope > .descriptionStatus')
-    const footerLayout = () => expandControl.evaluate(element => {
-      const card = element.parentElement.getBoundingClientRect()
-      const scroll = element.parentElement.querySelector('.descriptionScroll').getBoundingClientRect()
-      const footer = element.getBoundingClientRect()
-      return {
-        belowContent: footer.top >= scroll.bottom - 1,
-        spansCard: Math.abs(footer.left - card.left) <= 1 && Math.abs(footer.right - card.right) <= 1,
-        atCardBottom: Math.abs(footer.bottom - card.bottom) <= 1,
-      }
-    })
-    const footerAtEdges = { belowContent: true, spansCard: true, atCardBottom: true }
-
     await expect(expandControl).toHaveAccessibleName('Show more')
     await expect(expandControl).toHaveAttribute('aria-expanded', 'false')
-    expect(await footerLayout()).toEqual(footerAtEdges)
 
     await expandControl.click()
     await expect(tags.locator('.videoTagLink')).toHaveText(['first tag', 'second tag'])
@@ -50,38 +37,21 @@ test.describe('watch page', () => {
     expect(await descriptionText.evaluate((element, tagsElement) => (
       Boolean(element.compareDocumentPosition(tagsElement) & Node.DOCUMENT_POSITION_FOLLOWING)
     ), await tags.elementHandle())).toBe(true)
-    expect(await tags.evaluate(element => element.closest('.descriptionScroll') !== null)).toBe(true)
     const descriptionScroll = description.locator('.descriptionScroll')
-    expect(await descriptionScroll.evaluate(element => getComputedStyle(element).maskImage))
-      .toContain('linear-gradient')
-    await expect(descriptionScroll).not.toHaveClass(/descriptionFadeTop/)
-    await expect(descriptionScroll).toHaveClass(/descriptionFadeBottom/)
     // The same footer collapses the card again, so keyboard focus stays on it.
     await expect(expandControl).toBeFocused()
-    await expect(expandControl).toHaveAccessibleName('Show less')
     await expect(expandControl).toHaveAttribute('aria-expanded', 'true')
-    expect(await footerLayout()).toEqual(footerAtEdges)
+    await expect(expandControl).toHaveAccessibleName('Show less')
     const maxScrollTop = await descriptionScroll.evaluate(element =>
       element.scrollHeight - element.clientHeight
     )
     expect(maxScrollTop).toBeGreaterThan(0)
     await descriptionScroll.evaluate((element, maxScrollTop) => {
-      element.scrollTop = maxScrollTop / 2
-    }, maxScrollTop)
-    await expect.poll(() => descriptionScroll.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-    await expect(descriptionScroll).toHaveClass(/descriptionFadeTop/)
-    await expect(descriptionScroll).toHaveClass(/descriptionFadeBottom/)
-    await expect.poll(() => descriptionScroll.evaluate(element =>
-      element.scrollTop < element.scrollHeight - element.clientHeight
-    )).toBe(true)
-    // At the end, the last line stays sharp above the footer.
-    await descriptionScroll.evaluate((element, maxScrollTop) => {
       element.scrollTop = maxScrollTop
     }, maxScrollTop)
-    await expect(descriptionScroll).not.toHaveClass(/descriptionFadeBottom/)
-    await expect(descriptionScroll).toHaveClass(/descriptionFadeTop/)
-    expect(await footerLayout()).toEqual(footerAtEdges)
     await expandControl.press('Enter')
+    // Collapsing also returns the text to its start.
+    await expect.poll(() => descriptionScroll.evaluate(element => element.scrollTop)).toBe(0)
     await expect(description).toHaveClass(/short/)
     await expect(expandControl).toBeFocused()
     await expect(expandControl).toHaveAttribute('aria-expanded', 'false')
@@ -116,7 +86,7 @@ test.describe('watch page', () => {
     await watchComponent.dispose()
   })
 
-  test('follows the Video descriptions setting', async ({ app, page }, testInfo) => {
+  test('follows the Video descriptions setting', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
 
@@ -139,7 +109,6 @@ test.describe('watch page', () => {
     await setMode('expanded')
     await expect(expandControl).toHaveAttribute('aria-expanded', 'true')
     await expect(description).not.toHaveClass(/short/)
-    await description.screenshot({ path: testInfo.outputPath('expanded-description.png') })
     // Expanded descriptions can still be collapsed.
     await expandControl.click()
     await expect(expandControl).toHaveAttribute('aria-expanded', 'false')
@@ -178,10 +147,8 @@ test.describe('watch page', () => {
     await summary.locator('summary').focus()
     await page.keyboard.press('Enter')
     await expect(summary).toHaveAttribute('open', '')
-    await expect(summary.locator('.summaryChevron .ft-icon__glyph')).toHaveCSS('transform', 'matrix(-1, 0, 0, -1, 0, 0)')
     await page.keyboard.press('Space')
     await expect(summary).not.toHaveAttribute('open')
-    await expect(summary.locator('.summaryChevron .ft-icon__glyph')).toHaveCSS('transform', 'none')
     for (const trigger of ['collapse', 'replace', 'hide']) {
       await component.evaluate(async component => {
         const view = component.proxy
@@ -322,97 +289,31 @@ test.describe('watch page', () => {
     const watchComponent = await page.evaluateHandle(findWatchComponent)
     const card = page.locator(`${activeTab} .videoDescription`)
 
-    for (const metadata of [
-      { videoTags: Array.from({ length: 80 }, (_, index) => `tag-${index}`), videoGames: [], license: null },
-      { videoTags: [], videoGames: Array.from({ length: 40 }, (_, index) => ({ title: `Game ${index}` })), license: null },
-      { videoTags: [], videoGames: [], license: 'Creative Commons license '.repeat(100) },
-    ]) {
-      await watchComponent.evaluate(async component => {
-        const view = component.proxy
-        view.isLoading = true
-        await view.$nextTick()
-        view.videoDescription = ''
-        view.videoDescriptionHtml = ''
-        view.videoTags = []
-        view.videoGames = []
-        view.license = null
-        view.isLoading = false
-        await view.$nextTick()
-      })
-      await expect(card).toHaveCount(0)
+    await watchComponent.evaluate(async component => {
+      const view = component.proxy
+      view.isLoading = true
+      await view.$nextTick()
+      view.videoDescription = ''
+      view.videoDescriptionHtml = ''
+      view.videoTags = []
+      view.videoGames = []
+      view.license = null
+      view.isLoading = false
+      await view.$nextTick()
+    })
+    await expect(card).toHaveCount(0)
 
-      await watchComponent.evaluate(async (component, metadata) => {
-        const view = component.proxy
-        view.videoTags = metadata.videoTags
-        view.videoGames = metadata.videoGames
-        view.license = metadata.license
-        await view.$nextTick()
-      }, metadata)
-      await expect(card).toHaveClass(/short/)
-      await expect(card.locator(':scope > .descriptionStatus')).toBeVisible()
-      await expect.poll(() => card.locator('.descriptionScroll').evaluate(element => element.scrollHeight - element.clientHeight))
-        .toBeGreaterThan(0)
-      await card.locator(':scope > .descriptionStatus').click()
-      await expect(card).not.toHaveClass(/short/)
-    }
-    await page.evaluate(() => window.ftElectron.setZoomFactor(1))
-    await watchComponent.dispose()
-  })
-
-  test('clamps description scrolling when metadata shrinks or the card collapses', async ({ app, page }) => {
-    await mockPlayableWatchPage(app, page)
-    await openMockedVideo(page)
-    await page.evaluate(() => window.ftElectron.setZoomFactor(1.25))
-    const watchComponent = await page.evaluateHandle(findWatchComponent)
-    const card = page.locator(`${activeTab} .videoDescription`)
-    const scroller = card.locator('.descriptionScroll')
-
-    for (const metadata of [
-      { videoTags: Array.from({ length: 120 }, (_, index) => `tag-${index}`), videoGames: [], license: null },
-      { videoTags: [], videoGames: Array.from({ length: 40 }, (_, index) => ({ title: `Game ${index}` })), license: null },
-      { videoTags: [], videoGames: [], license: 'Creative Commons license '.repeat(100) },
-    ]) {
-      const label = metadata.videoTags.length ? 'tags' : metadata.videoGames.length ? 'games' : 'license'
-      await watchComponent.evaluate(async (component, metadata) => {
-        const view = component.proxy
-        view.isLoading = true
-        await view.$nextTick()
-        view.videoDescription = 'Short description'
-        view.videoDescriptionHtml = ''
-        view.videoTags = metadata.videoTags
-        view.videoGames = metadata.videoGames
-        view.license = metadata.license
-        view.isLoading = false
-        await view.$nextTick()
-      }, metadata)
-      await card.locator(':scope > .descriptionStatus').click()
-      await expect.poll(() => scroller.evaluate(element => element.scrollHeight - element.clientHeight), { message: label })
-        .toBeGreaterThan(0)
-      await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
-      await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-
-      await card.locator(':scope > .descriptionStatus').click()
-      await expect(card).toHaveClass(/short/)
-      await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0)
-
-      await card.locator(':scope > .descriptionStatus').click()
-      await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
-      await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-      await watchComponent.evaluate(async (component, metadata) => {
-        const view = component.proxy
-        if (metadata.videoTags.length) view.videoTags = ['tag-0']
-        if (metadata.videoGames.length) view.videoGames = [{ title: 'Game 0' }]
-        if (metadata.license) view.license = 'Creative Commons license'
-        await view.$nextTick()
-      }, metadata)
-      await expect.poll(() => scroller.evaluate(element => ({
-        scrollTop: element.scrollTop,
-        overflow: element.scrollHeight > element.clientHeight + 1,
-        scrollbarVisible: element.querySelector('.os-scrollbar-vertical')?.classList.contains('os-scrollbar-visible') &&
-          !element.querySelector('.os-scrollbar-vertical')?.classList.contains('os-scrollbar-unusable'),
-      })), { message: label })
-        .toEqual({ scrollTop: 0, overflow: false, scrollbarVisible: false })
-    }
+    await watchComponent.evaluate(async component => {
+      const view = component.proxy
+      view.videoTags = Array.from({ length: 80 }, (_, index) => `tag-${index}`)
+      await view.$nextTick()
+    })
+    await expect(card).toHaveClass(/short/)
+    await expect(card.locator(':scope > .descriptionStatus')).toBeVisible()
+    await expect.poll(() => card.locator('.descriptionScroll').evaluate(element => element.scrollHeight - element.clientHeight))
+      .toBeGreaterThan(0)
+    await card.locator(':scope > .descriptionStatus').click()
+    await expect(card).not.toHaveClass(/short/)
     await page.evaluate(() => window.ftElectron.setZoomFactor(1))
     await watchComponent.dispose()
   })

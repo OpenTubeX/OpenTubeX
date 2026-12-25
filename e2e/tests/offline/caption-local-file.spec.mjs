@@ -108,8 +108,8 @@ function pauseAt(video, time) {
 test.describe('local subtitle files in grid menus', () => {
   test.use({ seed: { settings: { ...SEED, usePlayerMenuGrid: true } } })
 
-  test('loads a subtitle file for a video without captions', { tag: '@scale' }, async ({ app, page }, testInfo) => {
-    // Opens the captions menu twice and takes screenshots
+  test('loads a subtitle file for a video without captions', { tag: '@scale' }, async ({ app, page }) => {
+    // Opens the captions menu twice
     test.slow()
     await mockPlayableWatchPage(app, page)
     const video = await openMockedVideo(page)
@@ -125,24 +125,21 @@ test.describe('local subtitle files in grid menus', () => {
     const iconBounds = await getVisibleBounds(loadButton.locator('.ft-icon__glyph'))
     const labelBounds = await getVisibleBounds(loadButton.locator(':scope > span:last-child'))
     expect(iconBounds.x + iconBounds.width).toBeLessThan(labelBounds.x)
-    await captionsMenu.screenshot({ path: testInfo.outputPath('captions-menu-without-tracks.png') })
 
     await pickFile(page, 'Mein Film.de.srt', SRT)
     await loadButton.click()
     await expect(caption).toHaveText('Untertitel aus der Datei')
     await expect(captionsMenu).toBeHidden()
     expect(await textTracks(video)).toEqual([{ label: 'Mein Film.de.srt', active: true }])
-    await player.screenshot({ path: testInfo.outputPath('local-subtitles-shown.png') })
 
     captionsMenu = await openCaptionsMenu(page)
     await expect(captionsMenu.getByRole('menuitemradio', { name: 'Mein Film.de.srt', exact: true })).toHaveAttribute('aria-checked', 'true')
-    await captionsMenu.screenshot({ path: testInfo.outputPath('captions-menu-with-local-track.png') })
     await captionsMenu.getByRole('button', { name: 'Off', exact: true }).click()
     await expect(caption).toHaveCount(0)
     expect(await textTracks(video)).toEqual([{ label: 'Mein Film.de.srt', active: false }])
   })
 
-  test('stacks the grid rows when their labels do not fit side by side', { tag: '@scale' }, async ({ app, page }, testInfo) => {
+  test('stacks the grid rows when their labels do not fit side by side', { tag: '@scale' }, async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
     const captionsMenu = await openCaptionsMenu(page)
@@ -160,7 +157,6 @@ test.describe('local subtitle files in grid menus', () => {
     await expect.poll(() => checkActionRows(captionsMenu)).toBe(false)
     // The full labels fit once each has its own row
     expect(await loadButton.locator(':scope > span:last-child').evaluate(label => label.scrollWidth <= label.clientWidth)).toBe(true)
-    await captionsMenu.screenshot({ path: testInfo.outputPath('captions-menu-stacked-rows.png') })
 
     await page.evaluate(() => {
       const app = document.querySelector('#app').__vue_app__

@@ -10,7 +10,7 @@ const channelId = 'UCn_FAXem2-e3HQvmK-mOH4g'
 
 test.use({ seed: { settings: { backendPreference: 'local', backendFallback: false } } })
 
-test('channel playlists retain valid cards beside GridShow and incomplete cards', async ({ page }, testInfo) => {
+test('channel playlists retain valid cards beside GridShow and incomplete cards', async ({ page }) => {
   await routeIframeApi(page)
   await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
   await page.route('https://yt3.googleusercontent.com/**', route => fulfillVisualFixture(route, 'avatar'))
@@ -58,5 +58,4 @@ test('channel playlists retain valid cards beside GridShow and incomplete cards'
   await expect(original.getByRole('heading', { name: 'Meta Runner', exact: true })).toBeVisible()
   await expect(playlists.locator('a.title[href^="#/playlist/PLmissingTitle?"]')).toHaveCount(1)
   await expectImagesLoaded(show.locator('img'))
-  await testInfo.attach('channel-playlist-parsing', { body: await page.screenshot(), contentType: 'image/png' })
 })

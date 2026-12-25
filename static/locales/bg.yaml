@@ -494,9 +494,6 @@ Settings:
     History File: Файл с история
     Playlist File: Файл с плейлисти
     Subscription File: Файл с абонаменти
-    Export Playlists For Older OpenTubeX Versions:
-      Tooltip: "Тази опция изнася видеа от всички плейлисти в един плейлист с име \"Предпочитани\".\nКак да изнесете и внесете видеа в плейлисти за по-стара версия на OpenTubeX:\n1. Изнесете плейлистите си с включена тази опция.\n2. Изтрийте всичките си съществуващи плейлисти, като използвате опцията \"Премахване на всички плейлисти\" в Настройки за поверителност.\n3. Стартирайте по-старата версия на OpenTubeX и внесете изнесените плейлисти.\""
-      Label: Изнасяне на плейлисти за по-стари версии на OpenTubeX
 
     Search history file: Файл с история на търсенията
     Search history: История с търсения
@@ -640,7 +637,6 @@ About:
   GitHub issues: GitHub проблеми
   Report a problem: Съобщаване за проблем
   FAQ: ЧЗВ
-  OpenTubeX Wiki: OpenTubeX Wiki
   Help: Помощ
   GitHub releases: GitHub издания
   Downloads / Changelog: Изтегляния / Дневник с промени
@@ -651,7 +647,6 @@ About:
   AGPLv3: AGPLv3
   Licensed under the {licenseLink}: Лицензирано под {licenseLink}
   Please read the {roomRulesLink}: Моля, прочетете {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX е възможен, благодарение на {creditsPageLink}
 Profile:
   Profile Select: 'Избор на профил'
   All Channels: 'Всички канали'
@@ -730,7 +725,6 @@ Channel:
     votes: '{votes} гласа'
     Reveal Answers: Разкриване на отговорите
     Hide Answers: Скриване на отговорите
-    Video hidden by OpenTubeX: Видео, скрито от OpenTubeX
     Viewing Posts Only Supported By Invidious: Преглеждането на публикации се поддържа само от Invidious. Отидете в раздела на общността на канала, за да видите съдържанието там без Invidious.
     View Full Post: Преглед на цялата публикация
   This channel does not exist: Каналът не съществува

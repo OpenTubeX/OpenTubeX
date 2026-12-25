@@ -13,6 +13,7 @@ function respond(name, value = api[name].result) {
   if (api[name].failure) throw api[name].failure
   return value
 }
+let invidiousChannel
 /** Channel IDs that the resolvers find, which read a failed connection as no channel unless asked to throw */
 const resolvedIds = { local: null, invidious: null }
 function resolveId(name, { throwOnRequestFailure = false } = {}) {
@@ -45,7 +46,7 @@ const [{ requestWithFallback }, { getPlaylistSnapshot }, { findChannelTagInfo, l
   },
   [sourceUrl('src/renderer/helpers/api/invidious.js')]: {
     invidiousGetChannelId: async (url, options) => resolveId('invidious', options),
-    invidiousGetChannelInfo: async () => respond('invidious', { author: 'Invidious channel', authorThumbnails: [{ url: 'invidious.jpg' }] }),
+    invidiousGetChannelInfo: async () => respond('invidious', invidiousChannel),
     invidiousGetPlaylistInfo: async () => respond('invidious', { title: 'Invidious', videos: [], videoCount: 0 }),
   },
 }, {
@@ -61,6 +62,7 @@ test.beforeEach(() => {
   api.invidious.failure = null
   resolvedIds.local = null
   resolvedIds.invidious = null
+  invidiousChannel = { author: 'Invidious channel', authorThumbnails: [{ url: 'invidious.jpg' }] }
   process.env.SUPPORTS_LOCAL_API = 'true'
 })
 
@@ -138,6 +140,18 @@ test('channel tags fall back for failed requests but not for missing channels', 
   api.invidious.failure = new Error('This channel does not exist.')
   assert.deepEqual(await findChannelTagInfo(id, { preference: 'invidious', fallback: true }), { invalidId: true })
   assert.deepEqual(events, ['invidious'])
+})
+
+test('channel tags read the name and avatar from Invidious when the local lookup fails', async () => {
+  api.local.failure = new Error('Local failed')
+  assert.deepEqual(await findChannelTagInfo('UC' + 'd'.repeat(22), { preference: 'local', fallback: true }),
+    { preferredName: 'Invidious channel', icon: 'invidious.jpg' })
+})
+
+test('channel tags keep the name of a channel without an avatar', async () => {
+  invidiousChannel = { author: 'Yattee channel', authorThumbnails: [] }
+  assert.deepEqual(await findChannelTagInfo('UC' + 'e'.repeat(22), { preference: 'yattee', fallback: false }),
+    { preferredName: 'Yattee channel', icon: '' })
 })
 
 test('a missing channel reported only by the fallback is an error, not an invalid ID', async t => {

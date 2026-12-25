@@ -3,21 +3,6 @@ import { areJsonValuesEqual } from '../../src/renderer/helpers/jsonValues.js'
 
 export const SYNC_SESSIONS_VERSION = 1
 
-export function getSyncTabRoute(value) {
-  if (typeof value !== 'string' || value.length === 0) return '/'
-
-  try {
-    const url = new URL(value, 'https://opentubex.invalid')
-    // Electron stores the route in the app shell's hash; Capacitor uses paths.
-    if ((url.pathname === '/' || url.pathname === '/index.html') && url.hash.startsWith('#/')) {
-      return url.hash.slice(1)
-    }
-    return `${url.pathname}${url.search}${url.hash}`
-  } catch {
-    return '/'
-  }
-}
-
 function clone(value) {
   return structuredClone(value)
 }
@@ -112,35 +97,6 @@ export function removeSyncSession(value, deviceId, sessionId) {
   device.sessions = device.sessions.filter(session => session.sessionId !== sessionId)
   if (device.sessions.length === 0) delete document.devices[deviceId]
   return document
-}
-
-export function getPreviousSyncSessions(snapshot) {
-  return snapshot?.sessionsV2 ?? snapshot?.sessions ?? null
-}
-
-export function shouldShowOtherDeviceSessions({
-  syncEnabled,
-  syncConnected,
-  enhancedSyncEnabled,
-  sharedTabsEnabled,
-  sessions,
-}) {
-  return syncEnabled &&
-    syncConnected &&
-    enhancedSyncEnabled &&
-    !sharedTabsEnabled &&
-    sessions.length > 0
-}
-
-export function formatDeviceSessionLabel(session, t) {
-  const count = session.tabs.length
-  const fallbackName = session.syncPlatform === 'mobile'
-    ? t('Settings.Sync Settings.Mobile Device')
-    : t('Settings.Sync Settings.Desktop Device')
-  const name = typeof session.syncDeviceName === 'string' && session.syncDeviceName.trim()
-    ? session.syncDeviceName
-    : fallbackName
-  return `${name} · ${t('Tab Organizer.Tab Count', { count }, count)}`
 }
 
 function claimLegacyDeviceSessions(document, deviceId, legacyDeviceIds) {

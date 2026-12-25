@@ -7,29 +7,20 @@ function setup(context) {
   context.mock.timers.enable({ apis: ['setTimeout'] })
   const document = new EventTarget()
   const host = Object.assign(new EventTarget(), { ownerDocument: document })
-  const scrollEventElement = new EventTarget()
   const bars = Array.from({ length: 2 }, () => {
     const classes = new Set()
-    const writes = []
     return Object.assign(new EventTarget(), {
       classes,
-      writes,
       classList: {
         toggle(name, enabled) {
-          writes.push(enabled)
           if (enabled) classes.add(name)
           else classes.delete(name)
         }
       }
     })
   })
-  const remove = addScrollbarAutoHide({
-    host,
-    scrollEventElement,
-    scrollbars: bars
-  })
-  context.after(remove)
-  return { document, host, scrollEventElement, bars, remove }
+  context.after(addScrollbarAutoHide({ host, scrollEventElement: new EventTarget(), scrollbars: bars }))
+  return { document, bars }
 }
 
 function pointer(target, type, properties = {}) {

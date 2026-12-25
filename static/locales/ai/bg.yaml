@@ -331,8 +331,6 @@ Subscriptions:
     Channel Already Followed: Вече следвате този канал.
     Channel Could Not Be Loaded: Каналът не можа да бъде зареден.
     No Platform Channels: Все още не следвате канали в {platform}.
-    Unfollow Channel: Спиране на следването на {channel}
-    Go To Channel: Отваряне на {channel}
     Follow: Следване
     Following: Следвате
     Clips: Клипове
@@ -1307,7 +1305,6 @@ Settings:
       Audio: Звук
       Video: Видео
       Seek Bar and Overlay: Лента за превъртане и наслагване
-      Casting: Предаване
       Volume Boost Description: Усилва звука на тихите видеоклипове
       Mono Audio Description: Възпроизвежда двата аудиоканала във всяко ухо
       Music Mode Description: Възпроизвежда с 1× и пуска видеоклиповете от началото
@@ -1463,10 +1460,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Открита версия на FFmpeg/FFprobe: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg все още не е изтеглен. Натиснете бутона по-долу, за да го изтеглите.
     System FFmpeg Missing Warning: FFmpeg не е намерен в системата. Той е необходим за обединяване на видео и аудио и за преобразуване на аудио. Инсталирайте го, задайте друг път по-долу или сменете източника на „Управляван от OpenTubeX“.
-    Download FFmpeg: Изтегляне на FFmpeg
-    Update FFmpeg: Обновяване на FFmpeg
     Checking FFmpeg: Проверява се FFmpeg…
-    Downloading FFmpeg: Изтегля се FFmpeg…
     Detected FFprobe Version Template: 'Открита версия на FFprobe: {version}'
     FFprobe Managed Not Downloaded: FFprobe все още не е изтеглен. Натиснете бутона по-долу, за да го изтеглите заедно с FFmpeg.
     System FFprobe Missing Warning: FFprobe не е намерен в системата. Той е необходим за проверка на медийните файлове при последваща обработка. Инсталирайте го до FFmpeg или сменете източника на „Управляван от OpenTubeX“.
@@ -1530,7 +1524,6 @@ Settings:
     Clear Video Metadata Cache: Изчистване на кеша с метаданни за видеоклипове
     Are you sure you want to clear the video metadata cache?: Сигурни ли сте, че искате да изчистите кешираните заглавия, миниатюри и описания на видеоклиповете?
     Failed to clear video metadata cache: Кешът с метаданни за видеоклипове не можа да бъде изчистен
-    Video Metadata Cache Size: 'Кеш с метаданни за видеоклипове: {size}'
   Storage Settings:
     Storage: Съхранение
     Downloaded Media: Проследявани изтеглени файлове
@@ -1859,14 +1852,12 @@ Settings:
     No supported Takeout data: "В този ZIP не са намерени поддържани данни от YouTube."
     Unsupported ZIP compression: "Този ZIP файл използва метод на компресиране, който OpenTubeX не може да прочете. Импортирайте оригиналния файл или го пакетирайте отново със стандартна ZIP компресия."
     Data And Storage: Данни и хранилище
-    Profile Directory: Папка на профила
     Open Profile Directory: Отваряне на папката на профила
     Invalid JSON row, skipping item: Невалиден JSON на ред {row}, елементът се пропуска
     Import subscriptions formats: 'Поддържани формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), резервно копие на NewPipe (.zip), резервно копие на LibreTube или експортирани данни от FreeTube (.json)'
     Import history formats: 'Поддържани формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), резервно копие на LibreTube (.json), Invidious (.json), резервно копие на NewPipe (.zip)'
     Import playlists formats: 'Поддържани формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), резервно копие на NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Поддържани формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), резервно копие на NewPipe (.zip), резервно копие на LibreTube (.json)'
-    Channel playback speeds: "Скорости на възпроизвеждане за канали"
     Import channel playback speeds: "Внасяне на скорости на възпроизвеждане за канали"
     Channel playback speeds file: "Файл със скорости на възпроизвеждане за канали"
     Import channel playback speeds formats: "Поддържани формати: хранилище на потребителския скрипт {script} (.json)"
@@ -2323,7 +2314,6 @@ About:
   Changelog: Дневник с промени
   Commit: Комит
   Matrix: Matrix
-  Email: Имейл
   Show tutorial: Показване на ръководството
 Profile:
   Keep Data Separate: "Пази данните отделно"
@@ -2359,7 +2349,6 @@ Profile:
   Use Initial: Използване на инициал
   The selected image could not be loaded: Избраното изображение не можа да бъде заредено
   Theme Color: Цвят на темата
-  Go To Profile Manager: Към управлението на профили
   Keep Settings Separate: "Отделни настройки"
   Keep Settings Separate Tooltip: "Дава на този профил собствени настройки, които в началото съвпадат с общите ви настройки. Докато този профил е активен, промените в Настройки важат само за него. Настройките на това устройство, като синхронизация, прокси, резервни копия и папки за изтегляне, остават общи."
   Own Settings: "Собствени настройки"

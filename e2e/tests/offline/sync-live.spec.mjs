@@ -252,7 +252,7 @@ test.describe('live sync', () => {
     )).toBe(1)
   })
 
-  test('receives live settings and activity, skips unchanged downloads, and sends and receives videos', async ({ page, app, attachScreenshot }) => {
+  test('receives live settings and activity, skips unchanged downloads, and sends and receives videos', async ({ page, app }) => {
     const collections = new Map()
     const events = []
     const sent = []
@@ -357,7 +357,6 @@ test.describe('live sync', () => {
     const activity = sync.locator('.activityList li').filter({ hasText: 'Phone changed Base theme to Tally Light' })
     await expect(activity.locator('time')).toContainText(/ago/)
     await expect(activity.locator('time')).toHaveAttribute('title', /\d/)
-    await attachScreenshot('encrypted account activity')
     // The highlight lasts about two seconds, so wait for it from before the click
     await Promise.all([
       expect(page.locator('.settingsSearchTarget')).toContainText('Subscription settings'),
@@ -391,7 +390,6 @@ test.describe('live sync', () => {
     await menu.getByRole('menuitem', { name: 'Open on another device', exact: true }).click()
     await expect(menu.getByRole('menuitem', { name: 'Phone', exact: true })).toBeVisible()
     await expect(menu.getByRole('menuitem', { name: 'Phone', exact: true }).locator('[data-icon="smartphone"]')).toBeVisible()
-    await attachScreenshot('send video to another device')
     await menu.getByRole('menuitem', { name: 'Phone', exact: true }).click()
     await expect.poll(() => sent.length).toBe(1)
     expect(sent[0].recipient).toBe(phone)
@@ -470,6 +468,7 @@ test('two independent devices settle after live sync and propagate a real edit o
       Object.assign(client, await launchApp(userDataDir))
       const { page } = client
       await page.context().route(/^https?:\/\//, abortUnmockedRequest)
+      await page.clock.install()
       await page.route('https://two-devices.example/**', async route => {
         const request = route.request()
         const url = new URL(request.url())
@@ -511,6 +510,11 @@ test('two independent devices settle after live sync and propagate a real edit o
     await expect.poll(() => progress(clients[0])).toBe(169.743)
     await expect.poll(() => progress(clients[1])).toBe(169.743)
     const initialWrites = writes.length
+    // Runs the timers due within the period, and waits for the sync they start.
+    const advance = async ({ page }, milliseconds) => {
+      await page.clock.fastForward(milliseconds)
+      await page.evaluate(() => navigator.locks.request('opentubex-sync-server', () => {}))
+    }
     for (let notification = 0; notification < 3; notification++) {
       wake()
       await expect.poll(() => waiting.size).toBe(2)
@@ -520,18 +524,19 @@ test('two independent devices settle after live sync and propagate a real edit o
     await expect.poll(() => clients[1].page.evaluate(() => window.$store.getters.getBaseTheme)).toBe('openTubeXLight')
     await expect.poll(() => waiting.size).toBe(2)
     // Allow the local-change debounce on both devices to finish as well.
-    await clients[0].page.waitForTimeout(2000)
+    await Promise.all(clients.map(client => advance(client, 2000)))
     expect(writes.slice(initialWrites)).toEqual([{ name: 'Desktop', collection: 'settings' }])
     await clients[0].page.evaluate(videoId => window.$store.dispatch('updateWatchProgress', { videoId, watchProgress: 12 }), videoId)
     expect(await progress(clients[0])).toBe(12)
     // The debounced history upload must not reach the peer within this period.
-    await clients[0].page.waitForTimeout(2000)
+    await advance(clients[0], 2000)
     expect(await progress(clients[1])).toBe(169.743)
     expect(writes.slice(initialWrites)).toEqual([{ name: 'Desktop', collection: 'settings' }])
-    await expect.poll(() => progress(clients[1]), { timeout: 40000 }).toBe(12)
+    await advance(clients[0], 40_000)
+    await expect.poll(() => progress(clients[1])).toBe(12)
     await expect.poll(() => waiting.size).toBe(2)
     // Prove that receiving the edit does not trigger further writes.
-    await clients[0].page.waitForTimeout(2000)
+    await Promise.all(clients.map(client => advance(client, 2000)))
     expect(writes.slice(initialWrites)).toEqual([
       { name: 'Desktop', collection: 'settings' },
       { name: 'Desktop', collection: 'history' },

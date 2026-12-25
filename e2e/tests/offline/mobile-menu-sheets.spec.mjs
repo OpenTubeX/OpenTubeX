@@ -1,5 +1,5 @@
-import { test, expect, goTo, defaultThemeClass } from '../../helpers/app.mjs'
-import { fulfillVisualFixture, expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
+import { test, expect, goTo } from '../../helpers/app.mjs'
+import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 const VIDEO_ID = 'jNQXAC9IVRw'
 test.use({
@@ -59,83 +59,70 @@ async function waitForAnimation(menu) {
   await menu.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
 }
 
-test('mobile menu sheets drag from rows and animate dismissal', { tag: '@scale' }, async ({ page }, testInfo) => {
+test('mobile menu sheets drag from rows and animate dismissal', { tag: '@scale' }, async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await goTo(page, 'history')
   const session = await page.context().newCDPSession(page)
   await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
-  try {
-    for (const kind of ['more', 'context']) {
-      const menu = page.locator(kind === 'more' ? '.moreOptionContainer' : '.mobileLinkActions')
-      const open = async () => {
-        if (kind === 'more') await page.locator('.moreOptionNav').click()
-        else await openContext(page, session)
-        await expect(menu).toBeVisible()
-        await waitForAnimation(menu)
-      }
-      await open()
-      await expect(menu.locator('.bottomSheetHandle')).toBeVisible()
-      await expect(menu).toHaveCSS('touch-action', 'none')
-      await expect(menu.locator('.bottomSheetHandle')).toHaveCSS('touch-action', 'none')
-      await expect(menu.locator(kind === 'more' ? '.moreOptionScroll' : '.mobileLinkActionsScroll')).toHaveCSS('touch-action', 'pan-down')
-      if (kind === 'more') {
-        const bounds = await visibleBounds(menu)
-        // innerWidth and innerHeight round fractional zoomed viewports.
-        expect(Math.abs(bounds.width - await page.evaluate(() => innerWidth))).toBeLessThan(1)
-        expect(Math.abs(bounds.y + bounds.height - await page.evaluate(() => innerHeight))).toBeLessThan(1)
-        const rows = menu.locator('.navOption')
-        expect(await rows.first().evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(48)
-        await expect(menu.locator('.navLabel').first()).toBeVisible()
-      }
-      const row = menu.locator(kind === 'more' ? '.navOption' : '[role="menuitem"]').first()
-      const before = await visibleBounds(menu)
-      await touchDrag(session, row, 100)
-      expect((await visibleBounds(menu)).y).toBeGreaterThan(before.y + 80)
-      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-      await expect(menu).toHaveCount(0)
-      await expect(page).toHaveURL(/#\/history/)
-
-      await open()
-      // A short pull settles back and must not activate the row.
-      await touchDrag(session, row, 16)
-      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  for (const kind of ['more', 'context']) {
+    const menu = page.locator(kind === 'more' ? '.moreOptionContainer' : '.mobileLinkActions')
+    const open = async () => {
+      if (kind === 'more') await page.locator('.moreOptionNav').click()
+      else await openContext(page, session)
       await expect(menu).toBeVisible()
-      await expect.poll(() => menu.evaluate(element => getComputedStyle(element).transform)).toBe('none')
-      await expect(page).toHaveURL(/#\/history/)
-
-      // Outside dismissal retains the sheet until its fast exit completes.
-      const leaving = await menu.evaluate(element => {
-        const backdrop = element.parentElement.querySelector(':scope > [data-bottom-sheet-backdrop]')
-        backdrop.click()
-        return new Promise(resolve => requestAnimationFrame(() => resolve({
-          connected: element.isConnected,
-          animations: element.getAnimations().map(animation => animation.effect.getKeyframes()),
-          backdropFrames: backdrop.getAnimations().flatMap(animation => animation.effect.getKeyframes())
-        })))
-      })
-      expect(leaving.connected).toBe(true)
-      expect(leaving.animations.some(frames => frames.at(-1).transform === 'translateY(100%)')).toBe(true)
-      // Fading the backdrop's opacity would crossfade a sharp and a blurred
-      // copy of the page, which flickers on Android, so the blur recedes instead.
-      expect(leaving.backdropFrames.some(frame => 'opacity' in frame)).toBe(false)
-      expect(leaving.backdropFrames.at(-1)?.backdropFilter).toMatch(/^blur\(0(px)?\)$/)
-      await expect(menu).toHaveCount(0)
-
-      for (const colorScheme of ['dark']) {
-        await page.emulateMedia({ colorScheme })
-        await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
-        await open()
-        const screenshot = testInfo.outputPath(`${kind}-${colorScheme}.png`)
-        await expectImagesLoaded(page.locator('.ft-list-video .thumbnailImage:not(.retryImagePlaceholder):not(.thumbnailPreview)'))
-        await page.mouse.move(0, 0)
-        await menu.screenshot({ path: screenshot })
-        await testInfo.attach(`${kind} sheet ${colorScheme}`, { path: screenshot, contentType: 'image/png' })
-        await page.keyboard.press('Escape')
-        await expect(menu).toHaveCount(0)
-      }
+      await waitForAnimation(menu)
     }
-  } finally {
-    await session.detach()
+    await open()
+    await expect(menu.locator('.bottomSheetHandle')).toBeVisible()
+    await expect(menu).toHaveCSS('touch-action', 'none')
+    await expect(menu.locator('.bottomSheetHandle')).toHaveCSS('touch-action', 'none')
+    await expect(menu.locator(kind === 'more' ? '.moreOptionScroll' : '.mobileLinkActionsScroll')).toHaveCSS('touch-action', 'pan-down')
+    if (kind === 'more') {
+      const bounds = await visibleBounds(menu)
+      // innerWidth and innerHeight round fractional zoomed viewports.
+      expect(Math.abs(bounds.width - await page.evaluate(() => innerWidth))).toBeLessThan(1)
+      expect(Math.abs(bounds.y + bounds.height - await page.evaluate(() => innerHeight))).toBeLessThan(1)
+      const rows = menu.locator('.navOption')
+      expect(await rows.first().evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(48)
+      await expect(menu.locator('.navLabel').first()).toBeVisible()
+    }
+    const row = menu.locator(kind === 'more' ? '.navOption' : '[role="menuitem"]').first()
+    const before = await visibleBounds(menu)
+    await touchDrag(session, row, 100)
+    expect((await visibleBounds(menu)).y).toBeGreaterThan(before.y + 80)
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect(menu).toHaveCount(0)
+    await expect(page).toHaveURL(/#\/history/)
+
+    await open()
+    // A short pull settles back and must not activate the row.
+    await touchDrag(session, row, 16)
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect(menu).toBeVisible()
+    await expect.poll(() => menu.evaluate(element => getComputedStyle(element).transform)).toBe('none')
+    await expect(page).toHaveURL(/#\/history/)
+
+    // Outside dismissal retains the sheet until its fast exit completes.
+    const leaving = await menu.evaluate(element => {
+      const backdrop = element.parentElement.querySelector(':scope > [data-bottom-sheet-backdrop]')
+      backdrop.click()
+      return new Promise(resolve => requestAnimationFrame(() => resolve({
+        connected: element.isConnected,
+        animations: element.getAnimations().map(animation => animation.effect.getKeyframes()),
+        backdropFrames: backdrop.getAnimations().flatMap(animation => animation.effect.getKeyframes())
+      })))
+    })
+    expect(leaving.connected).toBe(true)
+    expect(leaving.animations.some(frames => frames.at(-1).transform === 'translateY(100%)')).toBe(true)
+    // Fading the backdrop's opacity would crossfade a sharp and a blurred
+    // copy of the page, which flickers on Android, so the blur recedes instead.
+    expect(leaving.backdropFrames.some(frame => 'opacity' in frame)).toBe(false)
+    expect(leaving.backdropFrames.at(-1)?.backdropFilter).toMatch(/^blur\(0(px)?\)$/)
+    await expect(menu).toHaveCount(0)
+
+    await open()
+    await page.keyboard.press('Escape')
+    await expect(menu).toHaveCount(0)
   }
 })
 
@@ -144,37 +131,33 @@ test('mobile context sheet preserves scrolling and dismisses from its handle in 
   await goTo(page, 'history')
   const session = await page.context().newCDPSession(page)
   await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
-  try {
-    await openContext(page, session)
-    const menu = page.locator('.mobileLinkActions')
-    await waitForAnimation(menu)
-    const scroller = menu.locator('.mobileLinkActionsScroll')
-    // Use a real upward touch to verify that drag dismissal leaves native
-    // scrolling available before testing downward movement away from the top.
-    await touchDrag(session, scroller, -80)
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-    await scroller.evaluate(element => { element.scrollTop = 100000 })
-    const offset = await scroller.evaluate(element => element.scrollTop)
-    expect(offset).toBeGreaterThan(0)
-    const before = await visibleBounds(menu)
-    await touchDrag(session, scroller, 60)
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    expect((await visibleBounds(menu)).y).toBeCloseTo(before.y, 0)
-    await expect(menu).toBeVisible()
-    await touchDrag(session, menu.locator('.bottomSheetHandle'), 100)
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await expect(menu).toHaveCount(0)
+  await openContext(page, session)
+  const menu = page.locator('.mobileLinkActions')
+  await waitForAnimation(menu)
+  const scroller = menu.locator('.mobileLinkActionsScroll')
+  // Use a real upward touch to verify that drag dismissal leaves native
+  // scrolling available before testing downward movement away from the top.
+  await touchDrag(session, scroller, -80)
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+  await scroller.evaluate(element => { element.scrollTop = 100000 })
+  const offset = await scroller.evaluate(element => element.scrollTop)
+  expect(offset).toBeGreaterThan(0)
+  const before = await visibleBounds(menu)
+  await touchDrag(session, scroller, 60)
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  expect((await visibleBounds(menu)).y).toBeCloseTo(before.y, 0)
+  await expect(menu).toBeVisible()
+  await touchDrag(session, menu.locator('.bottomSheetHandle'), 100)
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(menu).toHaveCount(0)
 
-    await openContext(page, session)
-    await menu.getByRole('menuitem', { name: 'Copy Link', exact: true }).click()
-    await expect(menu.getByRole('button', { name: 'Back', exact: true })).toBeVisible()
-    await touchDrag(session, menu.locator('.bottomSheetHandle'), 100)
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await expect(menu).toHaveCount(0)
-  } finally {
-    await session.detach()
-  }
+  await openContext(page, session)
+  await menu.getByRole('menuitem', { name: 'Copy Link', exact: true }).click()
+  await expect(menu.getByRole('button', { name: 'Back', exact: true })).toBeVisible()
+  await touchDrag(session, menu.locator('.bottomSheetHandle'), 100)
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(menu).toHaveCount(0)
 })
 
 test('mobile sheet remains tappable with reduced motion enabled', async ({ page }) => {
@@ -273,24 +256,20 @@ test('tall mobile context sheet keeps its handle below the top safe area', { tag
   await page.evaluate(() => document.documentElement.style.setProperty('--safe-area-inset-top', '32px'))
   const session = await page.context().newCDPSession(page)
   await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
-  try {
-    await openContext(page, session)
-    const menu = page.locator('.mobileLinkActions')
-    await waitForAnimation(menu)
-    const bounds = await visibleBounds(menu)
-    expect(bounds.y).toBeGreaterThanOrEqual(32)
-    expect(bounds.y + bounds.height).toBeCloseTo(await page.evaluate(() => innerHeight), 0)
-    const scroller = menu.locator('.mobileLinkActionsScroll')
-    await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
-    await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-    const handle = menu.locator('.bottomSheetHandle')
-    expect((await visibleBounds(handle)).y).toBeGreaterThanOrEqual(32)
-    await touchDrag(session, handle, 100)
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await expect(menu).toHaveCount(0)
-  } finally {
-    await session.detach()
-  }
+  await openContext(page, session)
+  const menu = page.locator('.mobileLinkActions')
+  await waitForAnimation(menu)
+  const bounds = await visibleBounds(menu)
+  expect(bounds.y).toBeGreaterThanOrEqual(32)
+  expect(bounds.y + bounds.height).toBeCloseTo(await page.evaluate(() => innerHeight), 0)
+  const scroller = menu.locator('.mobileLinkActionsScroll')
+  await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
+  await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+  const handle = menu.locator('.bottomSheetHandle')
+  expect((await visibleBounds(handle)).y).toBeGreaterThanOrEqual(32)
+  await touchDrag(session, handle, 100)
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(menu).toHaveCount(0)
 })
 
 for (const kind of ['more', 'context']) {
@@ -301,41 +280,37 @@ for (const kind of ['more', 'context']) {
     await goTo(page, 'history')
     const session = await page.context().newCDPSession(page)
     await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
-    try {
-      const menu = page.locator(kind === 'more' ? '.moreOptionContainer' : '.mobileLinkActions')
-      const open = async () => {
-        if (kind === 'more') await page.locator('.moreOptionNav').click()
-        else await openContext(page, session)
-        await waitForAnimation(menu)
-      }
-      await open()
-      // Capture the first exit frame and dispatch into its retained DOM before
-      // actionability can wait for the short animation to finish.
-      const retained = await menu.evaluate(element => {
-        const handle = element.querySelector('.bottomSheetHandle')
-        element.parentElement.querySelector(':scope > [data-bottom-sheet-backdrop]').click()
-        return new Promise(resolve => requestAnimationFrame(() => {
-          const bounds = handle.getBoundingClientRect()
-          const x = bounds.x + bounds.width / 2; const y = bounds.y + bounds.height / 2
-          handle.dispatchEvent(new PointerEvent('pointerdown', {
-            bubbles: true, pointerType: 'mouse', pointerId: 1, isPrimary: true, button: 0, clientX: x, clientY: y
-          }))
-          window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, clientX: x, clientY: y + 100 }))
-          window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1, clientX: x, clientY: y + 100 }))
-          resolve(element.isConnected && element.getAnimations().some(animation => animation.effect.getKeyframes().at(-1).transform === 'translateY(100%)'))
-        }))
-      })
-      expect(retained).toBe(true)
-      await expect(menu).toHaveCount(0)
-      expect(errors).toEqual([])
-      await open()
-      await touchDrag(session, menu.locator('.bottomSheetHandle'), 100)
-      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-      await expect(menu).toHaveCount(0)
-      expect(errors).toEqual([])
-    } finally {
-      await session.detach()
+    const menu = page.locator(kind === 'more' ? '.moreOptionContainer' : '.mobileLinkActions')
+    const open = async () => {
+      if (kind === 'more') await page.locator('.moreOptionNav').click()
+      else await openContext(page, session)
+      await waitForAnimation(menu)
     }
+    await open()
+    // Capture the first exit frame and dispatch into its retained DOM before
+    // actionability can wait for the short animation to finish.
+    const retained = await menu.evaluate(element => {
+      const handle = element.querySelector('.bottomSheetHandle')
+      element.parentElement.querySelector(':scope > [data-bottom-sheet-backdrop]').click()
+      return new Promise(resolve => requestAnimationFrame(() => {
+        const bounds = handle.getBoundingClientRect()
+        const x = bounds.x + bounds.width / 2; const y = bounds.y + bounds.height / 2
+        handle.dispatchEvent(new PointerEvent('pointerdown', {
+          bubbles: true, pointerType: 'mouse', pointerId: 1, isPrimary: true, button: 0, clientX: x, clientY: y
+        }))
+        window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, clientX: x, clientY: y + 100 }))
+        window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1, clientX: x, clientY: y + 100 }))
+        resolve(element.isConnected && element.getAnimations().some(animation => animation.effect.getKeyframes().at(-1).transform === 'translateY(100%)'))
+      }))
+    })
+    expect(retained).toBe(true)
+    await expect(menu).toHaveCount(0)
+    expect(errors).toEqual([])
+    await open()
+    await touchDrag(session, menu.locator('.bottomSheetHandle'), 100)
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect(menu).toHaveCount(0)
+    expect(errors).toEqual([])
   })
 }
 

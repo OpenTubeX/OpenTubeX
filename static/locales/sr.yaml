@@ -532,9 +532,6 @@ Settings:
     Export Playlists: Извор плејлиста
     Import Playlists: Увоз плејлиста
     Playlist insufficient data: Нема довољно података за плејлисту „{playlist}“, прескакање предмета
-    Export Playlists For Older OpenTubeX Versions:
-      Tooltip: "Ова опција извози видео снимке са свих плејлиста у једну плејлисту под називом „Омиљено“.\nКако да извезете и увезете видео снимке у плејлисте за старију верзију OpenTubeX-а:\n1. Извезите своје плејлисте са омогућеном овом опцијом.\n2. Избришите све своје постојеће плејлисте користећи опцију „Уклони све плејлисте“ у оквиру подешавања приватности.\n3. Покрените старију верзију OpenTubeX-а и увезите извезене плејлисте."
-      Label: Извоз плејлиста за старије верзије OpenTubeX-а
   Proxy Settings:
     Proxy Settings: 'Прокси'
     Enable Tor / Proxy: 'Омогући Tor / Прокси'
@@ -603,7 +600,6 @@ About:
   Downloads / Changelog: 'Преузимања / Евиденција промена'
   GitHub releases: 'GitHub издања'
   Help: 'Помоћ'
-  OpenTubeX Wiki: 'OpenTubeX Wiki'
   FAQ: 'ЧПП'
   Report a problem: 'Пријава проблема'
   GitHub issues: 'Пријава проблема на GitHub-у'
@@ -697,7 +693,6 @@ Channel:
     Reveal Answers: Откриј одговоре
     Hide Answers: Сакриј одговоре
     votes: 'Гласова: {votes}'
-    Video hidden by OpenTubeX: Видео снимак сакрио је OpenTubeX
     View Full Post: Погледај целу објаву
     Viewing Posts Only Supported By Invidious: Гледање објава подржава само Invidious. Идите на картицу заједнице канала да видите садржај тамо без Invidious-a.
   Live:

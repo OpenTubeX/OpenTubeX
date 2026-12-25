@@ -219,59 +219,21 @@ export async function chooseSelectOption(select, value) {
  * @param {import('@playwright/test').Locator} control
  */
 export async function clickInFullscreen(control) {
-  let state = null
-  let calls = 0
-  const token = `${Date.now()}-${Math.random()}`
   // Each check takes several DevTools round trips and an animation frame. On a
   // starved Android emulator, whose scripts otherwise poll for Playwright's
   // default 5 s, one check took 3.4 s, so allow the E2E tests' 15 s there too.
-  await expect.poll(async () => {
-    calls++
-    state = await control.evaluate(async (element, token) => {
-      // Tells a failure report whether this evaluation reached the page and
-      // which await it stopped at.
-      window.__clickInFullscreenProbe = { token, stage: 'frame', at: performance.now() }
-      element.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-      const before = element.getBoundingClientRect()
-      await new Promise(resolve => requestAnimationFrame(resolve))
-      window.__clickInFullscreenProbe = { token, stage: 'measured', at: performance.now() }
-      const rect = element.getBoundingClientRect()
-      const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
-      return {
-        stable: ['x', 'y', 'width', 'height'].every(key => rect[key] === before[key]),
-        inFullscreen: !!document.fullscreenElement?.contains(element),
-        receivesPointer: element.contains(hit),
-        before: before.toJSON(),
-        rect: rect.toJSON(),
-        fullscreenElement: document.fullscreenElement?.className ?? null,
-        hit: hit && {
-          element: `${hit.tagName.toLowerCase()}.${[...hit.classList].join('.')}`,
-          within: hit.closest('[class]')?.className ?? null,
-          text: hit.textContent.trim().slice(0, 60),
-        },
-      }
-    }, token).catch(error => ({ error: String(error?.message ?? error) }))
-    return state.stable && state.inFullscreen && state.receivesPointer
-  }, { timeout: 15_000 }).toBe(true).catch(async error => {
-    // With no state, no evaluation finished: the locator matched nothing it
-    // could act on, or the page never ran the frame callback.
-    const pending = state
-      ? null
-      : {
-          calls,
-          matches: await control.count().catch(countError => String(countError?.message ?? countError)),
-          probe: await control.page().evaluate(token => window.__clickInFullscreenProbe && {
-            ...window.__clickInFullscreenProbe,
-            thisCall: window.__clickInFullscreenProbe.token === token,
-            now: performance.now(),
-            visibility: document.visibilityState,
-          }, token).catch(probeError => String(probeError?.message ?? probeError)),
-        }
-    const report = `\nLast fullscreen control state: ${JSON.stringify(state)}${pending ? `\nPending fullscreen control evaluation: ${JSON.stringify(pending)}` : ''}`
-    error.message += report
-    if (error.stack) error.stack += report
-    throw error
-  })
+  await expect.poll(() => control.evaluate(async element => {
+    element.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    const before = element.getBoundingClientRect()
+    await new Promise(resolve => requestAnimationFrame(resolve))
+    const rect = element.getBoundingClientRect()
+    const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
+    return {
+      stable: ['x', 'y', 'width', 'height'].every(key => rect[key] === before[key]),
+      inFullscreen: !!document.fullscreenElement?.contains(element),
+      receivesPointer: element.contains(hit),
+    }
+  }).catch(String), { timeout: 15_000 }).toEqual({ stable: true, inFullscreen: true, receivesPointer: true })
   await control.click({ force: true })
 }
 
@@ -689,18 +651,15 @@ export async function openNewWindowFromTabBar(app, page) {
 }
 
 /**
- * Attaches a screenshot to the HTML report, so visual behaviour can be
- * reviewed there instead of only on failure. Never fails the test: a
+ * Attaches a screenshot of a failure to the HTML report. Never throws: a
  * screenshot that can't be taken (e.g. the window is already closing) is
  * not worth losing the result over.
- *
- * Prefer the `attachScreenshot` fixture below, which binds page and testInfo.
  *
  * @param {import('@playwright/test').TestInfo} testInfo
  * @param {import('@playwright/test').Page} page
  * @param {string} name shown as the attachment's title in the report
  */
-export async function attachScreenshot(testInfo, page, name) {
+async function attachScreenshot(testInfo, page, name) {
   try {
     await testInfo.attach(name, { body: await page.screenshot(), contentType: 'image/png' })
   } catch {
@@ -798,14 +757,16 @@ export async function expectProfileDropdownSettled(dropdown) {
 export async function setWindowSize({ electronApp }, page, size) {
   const before = await getViewport(page)
 
-  await electronApp.evaluate(({ BrowserWindow }, bounds) => {
+  const changed = await electronApp.evaluate(({ BrowserWindow }, bounds) => {
     const browserWindow = BrowserWindow.getAllWindows()[0]
-    browserWindow.setBounds({ ...browserWindow.getBounds(), ...bounds })
+    const before = browserWindow.getBounds()
+    browserWindow.setBounds({ ...before, ...bounds })
+    return ['width', 'height'].filter(side => bounds[side] !== undefined && bounds[side] !== before[side])
   }, size)
 
   await expect.poll(async () => {
     const viewport = await getViewport(page)
-    return viewport.width !== before.width && viewport.height !== before.height
+    return changed.every(side => viewport[side] !== before[side])
   }).toBe(true)
   // The viewport size changes before the resize event is dispatched on a later frame.
   // Wait for it so its listeners cannot undo state the caller sets up next.
@@ -1542,14 +1503,6 @@ export const test = base.extend({
     }
   },
 
-  /**
-   * Attaches a named screenshot of the app window to the report:
-   *   await attachScreenshot('subscriptions feed')
-   */
-  attachScreenshot: async ({ app }, use, testInfo) => {
-    await use((name) => attachScreenshot(testInfo, app.page, name))
-  },
-
   // Convenience: `page` resolves to the app's window.
   page: async ({ app }, use) => {
     await use(app.page)
@@ -1746,16 +1699,6 @@ export async function openAdvancedSettings(scope) {
  */
 export function defaultThemeClass(colorScheme) {
   return new RegExp(`\\b${colorScheme === 'dark' ? 'openTubeXDark' : 'openTubeXLight'}\\b`)
-}
-
-/**
- * Waits until a theme change has been revealed. Meanwhile the page takes no
- * pointer input, so raw mouse and touch events would hit the root element.
- * Playwright's own clicks and hovers wait by themselves.
- * @param {import('@playwright/test').Page} page
- */
-export function expectThemeRevealed(page) {
-  return expect(page.locator('html')).not.toHaveClass(/themeRevealActive/)
 }
 
 /** The Appearance settings button that opens the theme gallery. */

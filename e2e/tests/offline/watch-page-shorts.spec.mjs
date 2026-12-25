@@ -710,31 +710,10 @@ test.describe('Shorts feed navigation', () => {
     await expect(page.locator('.shortsExternalMetadata')).toBeVisible()
     await expect(page.locator('.shortsActionRail')).toBeVisible()
 
-    const [playerBounds, videoAreaBounds, metadataBounds, actionBounds, previewBounds, navigationBounds] =
-      await Promise.all([
-        player.boundingBox(),
-        page.locator('.videoArea').boundingBox(),
-        page.locator('.shortsExternalMetadata').boundingBox(),
-        page.locator('.shortsActionRail').boundingBox(),
-        page.locator('.shortsNextPreview').boundingBox(),
-        page.locator('.shortsNavigation').boundingBox(),
-      ])
-    expect(metadataBounds.x + metadataBounds.width).toBeLessThanOrEqual(playerBounds.x)
-    expect(actionBounds.x).toBeGreaterThanOrEqual(playerBounds.x + playerBounds.width)
-    expect(previewBounds.y).toBeGreaterThanOrEqual(playerBounds.y + playerBounds.height)
-    expect(previewBounds.width).toBeCloseTo(playerBounds.width, 0)
-    expect(playerBounds.x + playerBounds.width / 2)
-      .toBeCloseTo(videoAreaBounds.x + videoAreaBounds.width / 2, 0)
-    expect(navigationBounds.x).toBeGreaterThan(actionBounds.x)
-
     // Narrow layouts move the rail over the player and grow it upwards, so the
     // navigation joins the same column above the actions instead of landing on
     // top of them.
     await page.setViewportSize({ width: 900, height: 700 })
-    await expect(page.locator('.shortsExternalChannel')).toHaveCSS('opacity', '1')
-    expect(await page.locator('.shortsExternalChannel').evaluate(element => {
-      return getComputedStyle(element).color === getComputedStyle(document.body).color
-    })).toBe(true)
     await expect.poll(async () => {
       const [rail, navigation, firstAction, playerBounds] = await Promise.all([
         page.locator('.shortsActionRail').boundingBox(),

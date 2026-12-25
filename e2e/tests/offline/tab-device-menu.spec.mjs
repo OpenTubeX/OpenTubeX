@@ -7,7 +7,7 @@ const recipient = Buffer.alloc(16, 3).toString('base64url')
 const videoId = 'jNQXAC9IVRw'
 
 for (const layout of ['desktop', 'phone']) {
-  test(`opens video tabs on another device from the ${layout} context menu`, async ({ app, page, attachScreenshot }) => {
+  test(`opens video tabs on another device from the ${layout} context menu`, async ({ app, page }) => {
     const sent = []
     await page.route('https://tab-sync.example/**', route => {
       if (route.request().method() === 'POST') sent.push(route.request().postDataJSON())
@@ -46,7 +46,6 @@ for (const layout of ['desktop', 'phone']) {
     await openOnDevice.click()
     const laptop = menu.getByRole('menuitem', { name: 'Laptop', exact: true })
     await expect(laptop.locator('[data-icon="display"]')).toBeVisible()
-    await attachScreenshot(`${layout} tab device picker`)
     if (layout === 'phone') {
       await page.evaluate(recipient => {
         const store = window.$store

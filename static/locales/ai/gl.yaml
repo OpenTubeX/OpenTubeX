@@ -343,8 +343,6 @@ Subscriptions:
     Channel Already Followed: Xa segues esta canle.
     Channel Could Not Be Loaded: Non se puido cargar a canle.
     No Platform Channels: Aínda non segues ningunha canle de {platform}.
-    Unfollow Channel: Deixar de seguir {channel}
-    Go To Channel: Ir a {channel}
     Follow: Seguir
     Following: Seguindo
     Clips: Clips
@@ -1325,7 +1323,6 @@ Settings:
       Audio: Son
       Video: Vídeo
       Seek Bar and Overlay: Barra de busca e superposición
-      Casting: Transmisión
       Volume Boost Description: Sobe o volume dos vídeos baixos
       Mono Audio Description: Reproduce as dúas canles de audio en cada oído
       Music Mode Description: Reproduce a 1× e comeza os vídeos desde o principio
@@ -1481,10 +1478,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Versión de FFmpeg/FFprobe detectada: {version}'
     FFmpeg Managed Not Downloaded: Aínda non se descargou FFmpeg. Preme o botón inferior para descargalo.
     System FFmpeg Missing Warning: Non se atopou FFmpeg no sistema. É necesario para combinar vídeo e son e para converter son. Instálao, indica unha ruta personalizada embaixo ou cambia a orixe a «Xestionado por OpenTubeX».
-    Download FFmpeg: Descargar FFmpeg
-    Update FFmpeg: Actualizar FFmpeg
     Checking FFmpeg: Comprobando FFmpeg…
-    Downloading FFmpeg: Descargando FFmpeg…
     Detected FFprobe Version Template: 'Versión de FFprobe detectada: {version}'
     FFprobe Managed Not Downloaded: Aínda non se descargou FFprobe. Preme o botón inferior para descargalo con FFmpeg.
     System FFprobe Missing Warning: Non se atopou FFprobe no sistema. É necesario para examinar os ficheiros multimedia durante o posprocesamento. Instálao xunto a FFmpeg ou cambia a orixe a «Xestionado por OpenTubeX».
@@ -1548,7 +1542,6 @@ Settings:
     Clear Video Metadata Cache: Baleirar a caché de metadatos dos vídeos
     Are you sure you want to clear the video metadata cache?: Seguro que queres borrar da caché os títulos, as miniaturas e as descricións dos vídeos?
     Failed to clear video metadata cache: Non se puido baleirar a caché de metadatos dos vídeos
-    Video Metadata Cache Size: 'Caché de metadatos dos vídeos: {size}'
   Storage Settings:
     Storage: Almacenamento
     Downloaded Media: Ficheiros descargados baixo seguimento
@@ -1877,7 +1870,6 @@ Settings:
     No supported Takeout data: "Non se atoparon datos de YouTube compatibles neste ZIP."
     Unsupported ZIP compression: "Este ficheiro ZIP usa un método de compresión que OpenTubeX non pode ler. Importa o ficheiro orixinal ou volve comprimilo coa compresión ZIP estándar."
     Data And Storage: Datos e almacenamento
-    Profile Directory: Cartafol do perfil
     Open Profile Directory: Abrir o cartafol do perfil
     Settings File: Ficheiro de configuración
     Import Settings: Importar a configuración
@@ -1893,7 +1885,6 @@ Settings:
     Import history formats: 'Formatos compatibles: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), copia de seguranza de LibreTube (.json), Invidious (.json), copia de seguranza de NewPipe (.zip)'
     Import playlists formats: 'Formatos compatibles: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), copia de seguranza de NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Formatos compatibles: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), copia de seguranza de NewPipe (.zip), copia de seguranza de LibreTube (.json)'
-    Channel playback speeds: "Velocidades de reprodución das canles"
     Import channel playback speeds: "Importar velocidades de reprodución das canles"
     Channel playback speeds file: "Ficheiro de velocidades de reprodución das canles"
     Import channel playback speeds formats: "Formatos compatibles: almacenamento do script de usuario {script} (.json)"
@@ -2352,7 +2343,6 @@ About:
   Changelog: Rexistro de cambios
   Commit: Commit
   Matrix: Matrix
-  Email: Correo electrónico
   Show tutorial: Amosar o titorial
 Profile:
   Keep Data Separate: "Manter os datos separados"
@@ -2388,7 +2378,6 @@ Profile:
   Use Initial: Usar a inicial
   The selected image could not be loaded: Non se puido cargar a imaxe seleccionada
   Theme Color: Cor do tema
-  Go To Profile Manager: Ir ao xestor de perfís
   Keep Settings Separate: "Manter a configuración separada"
   Keep Settings Separate Tooltip: "Dálle a este perfil a súa propia configuración, que ao principio é igual á túa configuración compartida. Mentres este perfil estea activo, os cambios en Configuración só se aplican a el. A configuración deste dispositivo, como a sincronización, o proxy, as copias de seguranza e os cartafoles de descarga, segue compartida."
   Own Settings: "Configuración propia"

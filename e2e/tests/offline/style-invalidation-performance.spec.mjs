@@ -93,7 +93,6 @@ async function expectLocalRestyle(page, name, selector, change, maxRestyled = 10
     return element.querySelectorAll('*').length
   }, { name, change }))
   const restyled = countRestyled(events)
-  console.log(`The ${name} restyled ${restyled} of ${subtreeSize} descendants`)
   expect(subtreeSize, `the ${name} needs a large subtree`).toBeGreaterThan(500)
   expect.soft(restyled, `the ${name} restyled the subtree`).toBeLessThan(maxRestyled)
 }
@@ -166,7 +165,6 @@ test('loading the player styles does not restyle the page', async ({ page }) => 
     return document.body.querySelectorAll('*').length
   }))
   const restyled = countRestyled(events)
-  console.log(`Loading the player styles restyled ${restyled} of ${documentSize} elements`)
   expect(documentSize, 'the page needs many elements').toBeGreaterThan(500)
   expect(restyled, 'loading the player styles restyled the page').toBeLessThan(documentSize / 10)
 })
@@ -177,7 +175,7 @@ test('loading the player styles does not restyle the page', async ({ page }) => 
 // loaded views bring such rules too.
 test('removing a list item restyles only its neighbors', async ({ page }) => {
   await page.evaluate(() => Promise.all(window.$router.getRoutes().map(route => route.components?.default?.__asyncLoader?.())))
-  const { result: listSize, events } = await traceBetweenStamps(page, 'list item removal', () => page.evaluate(() => {
+  const { events } = await traceBetweenStamps(page, 'list item removal', () => page.evaluate(() => {
     const list = document.createElement('ul')
     for (let i = 0; i < 100; i++) {
       list.insertAdjacentHTML('beforeend', '<li><a href="#"><span><strong>Title</strong><span>Body</span><time>Time</time></span></a><button><span></span></button></li>')
@@ -189,12 +187,9 @@ test('removing a list item restyles only its neighbors', async ({ page }) => {
     list.children[50].remove()
     flushStyles()
     console.timeStamp('list item removal end')
-    const size = list.querySelectorAll('*').length
     list.remove()
-    return size
   }))
   const restyled = countRestyled(events)
-  console.log(`Removing a list item restyled ${restyled} of ${listSize} list elements`)
   expect(restyled, 'removing a list item restyled its siblings').toBeLessThan(20)
 })
 

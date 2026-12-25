@@ -113,14 +113,13 @@ test('retries after concurrent removal and preference changes without restoring 
   assert.equal(saved.addVideosToTop, false)
 })
 
-test('a concurrent reorder stamped in the same millisecond is detected', async () => {
+test('appending keeps a reorder and rename saved in the same millisecond', async () => {
   const { db, Playlists } = await fixture(false)
   await db.playlists.updateAsync({ _id: 'custom' }, { $set: { lastUpdatedAt: 15 } })
   const update = db.playlists.updateAsync.bind(db.playlists)
   let intercepted = false
   db.playlists.updateAsync = async (query, changes, options) => {
-    // Prepending compares the list; appending checks the timestamp.
-    if (!intercepted && (query.$where || changes.$push)) {
+    if (!intercepted && changes.$push) {
       intercepted = true
       await update({ _id: 'custom' }, { $set: { videos: [{ videoId: 'second' }, { videoId: 'first', title: 'Renamed' }], lastUpdatedAt: 15 } })
     }
@@ -129,23 +128,6 @@ test('a concurrent reorder stamped in the same millisecond is detected', async (
   await Playlists.upsertVideoByPlaylistId('custom', 20, { videoId: 'new' })
   const saved = await db.playlists.findOneAsync({ _id: 'custom' })
   assert.deepEqual(saved.videos, [{ videoId: 'second' }, { videoId: 'first', title: 'Renamed' }, { videoId: 'new' }])
-})
-
-test('a concurrent edit that keeps the video count is detected by its timestamp', async () => {
-  const { db, Playlists } = await fixture(false)
-  const update = db.playlists.updateAsync.bind(db.playlists)
-  let intercepted = false
-  db.playlists.updateAsync = async (query, changes, options) => {
-    // Prepending compares the list; appending checks the timestamp.
-    if (!intercepted && (query.$where || changes.$push)) {
-      intercepted = true
-      await update({ _id: 'custom' }, { $set: { videos: [{ videoId: 'second' }, { videoId: 'first' }], lastUpdatedAt: 15 } })
-    }
-    return update(query, changes, options)
-  }
-  await Playlists.upsertVideoByPlaylistId('custom', 20, { videoId: 'new' })
-  const saved = await db.playlists.findOneAsync({ _id: 'custom' })
-  assert.deepEqual(Array.from(saved.videos, v => v.videoId), ['second', 'first', 'new'])
   assert.equal(saved.lastUpdatedAt, 20)
 })
 

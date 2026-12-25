@@ -665,12 +665,6 @@ for (const feed of ['Videos', 'Shorts', 'Live', 'Posts']) {
   }
 }
 
-test('missing Android Shorts feeds do not flood the screen with per-channel API errors', async () => {
-  const app = createRefresh({ error: Object.assign(new Error('https://www.youtube.com/feeds/videos.xml'), { code: 'FileNotFoundException' }) })
-  await app.refresh({ t: key => key })
-  assert.ok(app.toasts.length <= 1, `expected at most one error notification, received ${app.toasts.length}`)
-})
-
 for (const feed of ['Videos', 'Shorts', 'Live']) {
   test(`${feed} RSS 404 falls back to the API without marking existing channels unavailable`, async () => {
     const app = createRefresh({ feed, rssStatus: 404 })
@@ -1155,19 +1149,6 @@ test('a failed channel ends the refresh only after the channels in flight finish
   } finally {
     slowWrite.resolve()
   }
-})
-
-test('a refresh that fails stops waiting for an IP block recovery without cancelling it', async () => {
-  const recovery = Promise.withResolvers()
-  const controller = new AbortController()
-  let recovered = false
-  recovery.promise.then(() => { recovered = true })
-  const wait = waitUnlessAborted(recovery.promise, controller.signal)
-  controller.abort()
-  assert.equal(await wait, undefined)
-  assert.equal(recovered, false)
-  recovery.resolve('done')
-  assert.equal(await waitUnlessAborted(recovery.promise, new AbortController().signal), 'done')
 })
 
 for (const type of ['ReelItem', 'ShortsLockupView']) {

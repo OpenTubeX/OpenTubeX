@@ -1,14 +1,13 @@
 import { expect, goTo, openNewWindowFromTabBar, test, waitForAppReady } from '../../helpers/app.mjs'
 import { createTakeoutSyncServer, verifyTakeoutPlaylistSync } from '../../helpers/sync-takeout-playlists.mjs'
 
-test('encrypted sync uploads and restores Takeout playlist videos without uploader metadata', async ({ page }, testInfo) => {
+test('encrypted sync uploads and restores Takeout playlist videos without uploader metadata', async ({ page }) => {
   const server = await createTakeoutSyncServer()
   try {
     await verifyTakeoutPlaylistSync(page, server, async () => {
       await goTo(page, 'userplaylists')
       const card = page.locator('.playlistList .ft-list-item').filter({ has: page.getByText('Imported', { exact: true }) })
       await expect(card.locator('.videoCountContainer')).toContainText('2')
-      await testInfo.attach('Downloaded Takeout playlist', { body: await card.screenshot(), contentType: 'image/png' })
     })
   } finally {
     await server.close()
@@ -41,27 +40,10 @@ test.describe('playlist sync while another window edits the library', () => {
     }
   })
 
-  test('synced thumbnails reject invalid data and normalize oversized images before saving', async ({ page }, testInfo) => {
+  test('synced thumbnails reject invalid data and normalize oversized images before saving', async ({ page }) => {
     let header = { id: 'sync-race', title: 'Imported', description: '', custom_thumbnail: null }
     let laterHeader = { id: 'later-sync', title: 'Later playlist', description: '', custom_thumbnail: 'data:image/png;base64,AAAA' }
     let writes = 0
-    // On CI, one sync once read an empty body for a fulfilled `[]`. These tell
-    // whether the route sent it, and what status, headers and body the app got.
-    const fulfilled = []
-    await page.evaluate(() => {
-      window.e2eSyncResponses = []
-      const fetch = window.fetch
-      window.fetch = async (input, init) => {
-        const response = await fetch(input, init)
-        const url = typeof input === 'string' ? input : input.url
-        if (url.startsWith('http://playlist-sync.test/')) {
-          const entry = { at: Date.now(), method: init?.method ?? 'GET', url, status: response.status, type: response.type, headers: [...response.headers] }
-          window.e2eSyncResponses.push(entry)
-          response.clone().text().then(text => { entry.body = text.slice(0, 40); entry.length = text.length }, error => { entry.bodyError = String(error) })
-        }
-        return response
-      }
-    })
     await page.route('http://playlist-sync.test/**', async route => {
       const pathname = new URL(route.request().url()).pathname
       let json = []
@@ -77,16 +59,8 @@ test.describe('playlist sync while another window edits the library', () => {
         if (route.request().method() === 'PATCH') laterHeader = { ...laterHeader, ...route.request().postDataJSON() }
         json = { playlist: laterHeader, videos: [] }
       }
-      fulfilled.push({ at: Date.now(), method: route.request().method(), pathname, body: JSON.stringify(json).slice(0, 40) })
       await route.fulfill({ json })
     })
-    const attachSyncRequests = async () => {
-      const responses = await page.evaluate(() => window.e2eSyncResponses).catch(error => String(error))
-      await testInfo.attach('sync requests', {
-        body: JSON.stringify({ fulfilledByTheRoute: fulfilled, receivedByTheApp: responses }, null, 2),
-        contentType: 'application/json',
-      })
-    }
     await page.evaluate(async () => {
       const store = window.$store
       await store.dispatch('removeAllVideos', 'sync-race')
@@ -101,9 +75,6 @@ test.describe('playlist sync while another window edits the library', () => {
       const store = window.$store
       await store.dispatch('syncWithSyncServer')
       return store.getters.getPlaylist('sync-race').customThumbnail || ''
-    }).catch(async error => {
-      await attachSyncRequests()
-      throw error
     })
     header.custom_thumbnail = await page.evaluate(() => {
       const canvas = document.createElement('canvas')

@@ -74,7 +74,7 @@ test('falls back to Invidious with the requested hashtag', async ({ page }) => {
     json: { results: new URL(route.request().url()).searchParams.get('page') === '1' ? [hashtagVideo('fallback001', 'Fallback video')] : [] }
   }))
 
-  await openHashtag(page, 'music')
+  await openHashtag(page, 'Music')
 
   expect(new URL((await invidiousRequest).url()).pathname).toMatch(/\/api\/v1\/hashtag\/music$/)
   await expect(page.getByText('Fallback video')).toBeVisible()

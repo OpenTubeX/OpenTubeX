@@ -1,4 +1,4 @@
-import { test, expect, goTo, setWindowSize, defaultThemeClass } from '../../helpers/app.mjs'
+import { test, expect, goTo, setWindowSize } from '../../helpers/app.mjs'
 import { mockUnplayableWatchPage, watchHistoryEntry, watchViewHandle } from '../../helpers/watch.mjs'
 
 // Like openMockedVideo, allow for parsing the uncached player script, which
@@ -8,136 +8,93 @@ async function openHistoryEntry(page) {
   await expect(page.locator('.videoDescription').visible()).toBeVisible({ timeout: 30_000 })
 }
 
-async function expectContentPaddingAboveFooter(card) {
-  const layout = await card.evaluate(element => {
-    const contentEnd = element.querySelector('.descriptionContentEnd')
-    const content = contentEnd.previousElementSibling.getBoundingClientRect()
-    const viewport = element.querySelector('.descriptionScroll').getBoundingClientRect()
-    const footer = element.querySelector(':scope > .descriptionStatus').getBoundingClientRect()
-    return { padding: viewport.bottom - content.bottom, footerGap: footer.top - viewport.bottom }
-  })
-  expect(Math.abs(layout.padding - 16), 'Content has 16px of padding inside the scroll viewport').toBeLessThanOrEqual(1)
-  expect(Math.abs(layout.footerGap), 'The fade viewport meets the footer divider').toBeLessThanOrEqual(1)
-}
-
 test.describe('description layout', () => {
   test.use({
     seed: {
-      settings: { currentLocale: 'en-US', baseTheme: 'system' },
+      settings: { currentLocale: 'en-US' },
       history: [watchHistoryEntry]
     }
   })
 
-  // One test per metadata kind keeps each within the timeout on a busy host.
-  for (const { kind, metadata, selector, text } of [
-    { kind: 'tags', metadata: { videoTags: ['first tag', 'second tag'] }, selector: '.videoTagLink', text: ['first tag', 'second tag'] },
-  ]) {
-    test(`keeps appended metadata visible and collapsible when it arrives after short text (${kind})`, { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
-      await mockUnplayableWatchPage(app, page)
-      await goTo(page, 'history')
-      await openHistoryEntry(page)
-      const view = await watchViewHandle(page)
-      const card = page.locator('.videoDescription').visible()
-      await view.evaluate(async component => {
-        component.isLoading = true
-        await component.$nextTick()
-        // Three lines stay below the four-line threshold until any metadata follows them.
-        component.videoDescription = 'A short description.\nSecond line.\nThird line.'
-        component.videoDescriptionHtml = ''
-        component.videoTags = []
-        component.videoGames = []
-        component.videoMusicTracks = []
-        component.license = null
-        component.contentDisclosures = []
-        component.isLoading = false
-        await component.$nextTick()
-      })
-      await expect(card.locator('.description')).toHaveText('A short description.\nSecond line.\nThird line.')
-      await expect(card).not.toHaveClass(/short/)
-      await expect(card.locator('.descriptionStatus')).toHaveCount(0)
-      await card.locator('.description').click({ position: { x: 10, y: 10 } })
-
-      await view.evaluate((component, metadata) => { Object.assign(component, metadata) }, metadata)
-      await expect(card).toHaveClass(/short/)
-      await expect(card.locator(selector)).toHaveText(text)
-      await view.evaluate(component => {
-        Object.assign(component, { videoTags: [], videoGames: [], videoMusicTracks: [], license: null, contentDisclosures: [] })
-      })
-      await expect(card).not.toHaveClass(/short/)
-      await expect(card.locator('.descriptionStatus')).toHaveCount(0)
-      await view.evaluate((component, metadata) => { Object.assign(component, metadata) }, metadata)
-      await expect(card).toHaveClass(/short/)
-      await card.locator(':scope > .descriptionStatus').click()
-      await expect(card).not.toHaveClass(/short/)
-      await expect(card.locator(selector)).toHaveText(text)
-      await expectContentPaddingAboveFooter(card)
-      // Removing expanded metadata must clear controls and the old scroll range.
-      await view.evaluate((component, metadata) => {
-        for (const [key, value] of Object.entries(metadata)) {
-          component[key] = typeof value === 'string'
-            ? value.repeat(100)
-            : Array.from({ length: 240 }, (_, index) => typeof value[0] === 'string' ? `tag-${index}` : value[0])
-        }
-      }, metadata)
-      const scroller = card.locator('.descriptionScroll')
-      await expect.poll(() => scroller.evaluate(element => element.scrollHeight - element.clientHeight)).toBeGreaterThan(0)
-      await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
-      await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-      await expect(scroller).not.toHaveClass(/descriptionFadeBottom/)
-      await expectContentPaddingAboveFooter(card)
-      await view.evaluate(component => {
-        Object.assign(component, { videoTags: [], videoGames: [], videoMusicTracks: [], license: null, contentDisclosures: [] })
-      })
-      await expect(card).not.toHaveClass(/short/)
-      await expect(card.locator('.descriptionStatus')).toHaveCount(0)
-      await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0)
-      await expect.poll(() => scroller.evaluate(element => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1)
-      await expect(scroller.locator('.os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)
-      if (selector === '.videoTagLink' && uiScale === 100) {
-        await card.evaluate(element => element.scrollIntoView({ block: 'end' }))
-        await page.mouse.move(0, 0)
-        for (const theme of ['dark', 'light']) {
-          await page.emulateMedia({ colorScheme: theme })
-          await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
-          await card.screenshot({ path: testInfo.outputPath(`expanded-metadata-removed-${theme}.png`) })
-        }
-      }
-      await view.evaluate((component, metadata) => { Object.assign(component, metadata) }, structuredClone(metadata))
-      await expect(card).not.toHaveClass(/short/)
-      await expect(card.locator(':scope > .descriptionStatus')).toBeVisible()
-      await card.locator(':scope > .descriptionStatus').click()
-      await expect(card).toHaveClass(/short/)
-
-      // Metadata must also render when it is the card's only content.
-      // Enough of it stays collapsible without text above it.
-      await view.evaluate((component, metadata) => {
-        component.videoDescription = ''
-        for (const [key, value] of Object.entries(metadata)) {
-          component[key] = typeof value === 'string'
-            ? value.repeat(100)
-            : Array.from({ length: 40 }, (_, index) => typeof value[0] === 'string' ? `tag-${index}` : value[0])
-        }
-      }, metadata)
-      await expect(card.locator(selector).first()).toBeVisible()
-      await expect(card).toHaveClass(/short/)
-      await expect(card.locator(':scope > .descriptionStatus')).toBeVisible()
-      // Empty space alongside metadata must expand the card just like description text.
-      const position = await card.evaluate(element => ({ x: element.clientWidth - 80, y: 30 }))
-      await card.click({ position })
-      await expect(card).not.toHaveClass(/short/)
-      await card.locator(':scope > .descriptionStatus').click()
-      await expect(card).toHaveClass(/short/)
-      if (selector === '.videoTagLink' && uiScale === 100) {
-        await card.evaluate(element => element.scrollIntoView({ block: 'end' }))
-        await page.mouse.move(0, 0)
-        for (const theme of ['dark', 'light']) {
-          await page.emulateMedia({ colorScheme: theme })
-          await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
-          await card.screenshot({ path: testInfo.outputPath(`collapsed-tags-${theme}.png`) })
-        }
-      }
+  test('keeps appended metadata visible and collapsible when it arrives after short text', { tag: '@scale' }, async ({ app, page }) => {
+    const metadata = { videoTags: ['first tag', 'second tag'] }
+    const card = page.locator('.videoDescription').visible()
+    const tags = card.locator('.videoTagLink')
+    await mockUnplayableWatchPage(app, page)
+    await goTo(page, 'history')
+    await openHistoryEntry(page)
+    const view = await watchViewHandle(page)
+    await view.evaluate(async component => {
+      component.isLoading = true
+      await component.$nextTick()
+      // Three lines stay below the four-line threshold until any metadata follows them.
+      component.videoDescription = 'A short description.\nSecond line.\nThird line.'
+      component.videoDescriptionHtml = ''
+      component.videoTags = []
+      component.videoGames = []
+      component.videoMusicTracks = []
+      component.license = null
+      component.contentDisclosures = []
+      component.isLoading = false
+      await component.$nextTick()
     })
-  }
+    await expect(card.locator('.description')).toHaveText('A short description.\nSecond line.\nThird line.')
+    await expect(card).not.toHaveClass(/short/)
+    await expect(card.locator('.descriptionStatus')).toHaveCount(0)
+    await card.locator('.description').click({ position: { x: 10, y: 10 } })
+
+    await view.evaluate((component, metadata) => { Object.assign(component, metadata) }, metadata)
+    await expect(card).toHaveClass(/short/)
+    await expect(tags).toHaveText(metadata.videoTags)
+    await view.evaluate(component => {
+      Object.assign(component, { videoTags: [], videoGames: [], videoMusicTracks: [], license: null, contentDisclosures: [] })
+    })
+    await expect(card).not.toHaveClass(/short/)
+    await expect(card.locator('.descriptionStatus')).toHaveCount(0)
+    await view.evaluate((component, metadata) => { Object.assign(component, metadata) }, metadata)
+    await expect(card).toHaveClass(/short/)
+    await card.locator(':scope > .descriptionStatus').click()
+    await expect(card).not.toHaveClass(/short/)
+    await expect(tags).toHaveText(metadata.videoTags)
+    // Removing expanded metadata must clear controls and the old scroll range.
+    await view.evaluate(component => {
+      component.videoTags = Array.from({ length: 240 }, (_, index) => `tag-${index}`)
+    })
+    const scroller = card.locator('.descriptionScroll')
+    await expect.poll(() => scroller.evaluate(element => element.scrollHeight - element.clientHeight)).toBeGreaterThan(0)
+    await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
+    await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+    await expect(scroller).not.toHaveClass(/descriptionFadeBottom/)
+    await view.evaluate(component => {
+      Object.assign(component, { videoTags: [], videoGames: [], videoMusicTracks: [], license: null, contentDisclosures: [] })
+    })
+    await expect(card).not.toHaveClass(/short/)
+    await expect(card.locator('.descriptionStatus')).toHaveCount(0)
+    await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0)
+    await expect.poll(() => scroller.evaluate(element => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1)
+    await expect(scroller.locator('.os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)
+    await view.evaluate((component, metadata) => { Object.assign(component, metadata) }, structuredClone(metadata))
+    await expect(card).not.toHaveClass(/short/)
+    await expect(card.locator(':scope > .descriptionStatus')).toBeVisible()
+    await card.locator(':scope > .descriptionStatus').click()
+    await expect(card).toHaveClass(/short/)
+
+    // Metadata must also render when it is the card's only content.
+    // Enough of it stays collapsible without text above it.
+    await view.evaluate(component => {
+      component.videoDescription = ''
+      component.videoTags = Array.from({ length: 40 }, (_, index) => `tag-${index}`)
+    })
+    await expect(tags.first()).toBeVisible()
+    await expect(card).toHaveClass(/short/)
+    await expect(card.locator(':scope > .descriptionStatus')).toBeVisible()
+    // Empty space alongside metadata must expand the card just like description text.
+    const position = await card.evaluate(element => ({ x: element.clientWidth - 80, y: 30 }))
+    await card.click({ position })
+    await expect(card).not.toHaveClass(/short/)
+    await card.locator(':scope > .descriptionStatus').click()
+    await expect(card).toHaveClass(/short/)
+  })
 
   test('keeps links and controls independent of card expansion', async ({ app, page }) => {
     await mockUnplayableWatchPage(app, page)

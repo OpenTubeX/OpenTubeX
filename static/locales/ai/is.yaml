@@ -341,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Þú fylgir þessari rás nú þegar.
     Channel Could Not Be Loaded: Ekki tókst að hlaða rásinni.
     No Platform Channels: Þú fylgir engum rásum á {platform} ennþá.
-    Unfollow Channel: Hætta að fylgja {channel}
-    Go To Channel: Fara á {channel}
     Follow: Fylgja
     Following: Fylgir
     Clips: Klippur
@@ -1316,7 +1314,6 @@ Settings:
       Audio: Hljóð
       Video: Myndskeið
       Seek Bar and Overlay: Leitarstika og yfirlag
-      Casting: Streymi
       Volume Boost Description: Hækkar hljóðið í lágværum myndskeiðum
       Mono Audio Description: Spilar báðar hljóðrásir í hvoru eyra
       Music Mode Description: Spilar á 1× og byrjar myndskeið frá upphafi
@@ -1472,10 +1469,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Útgáfa FFmpeg/FFprobe fannst: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg hefur ekki verið hlaðið niður enn. Smelltu á hnappinn fyrir neðan til að hlaða því niður.
     System FFmpeg Missing Warning: FFmpeg fannst ekki í kerfinu. Það er nauðsynlegt til að sameina mynd og hljóð og til að umbreyta hljóði. Settu það upp, tilgreindu sérsniðna slóð fyrir neðan eða veldu "Umsjón OpenTubeX" sem uppruna.
-    Download FFmpeg: Hlaða niður FFmpeg
-    Update FFmpeg: Uppfæra FFmpeg
     Checking FFmpeg: Athuga FFmpeg…
-    Downloading FFmpeg: Hleð niður FFmpeg…
     Detected FFprobe Version Template: 'Útgáfa FFprobe fannst: {version}'
     FFprobe Managed Not Downloaded: FFprobe hefur ekki verið hlaðið niður enn. Smelltu á hnappinn fyrir neðan til að hlaða því niður með FFmpeg.
     System FFprobe Missing Warning: FFprobe fannst ekki í kerfinu. Það er nauðsynlegt til að skoða margmiðlunarefni í eftirvinnslu. Settu það upp við hlið FFmpeg eða veldu "Umsjón OpenTubeX" sem uppruna.
@@ -1539,7 +1533,6 @@ Settings:
     Clear Video Metadata Cache: Hreinsa skyndiminni myndbandalýsigagna
     Are you sure you want to clear the video metadata cache?: Viltu örugglega hreinsa vistuð heiti, smámyndir og lýsingar myndbanda úr skyndiminni?
     Failed to clear video metadata cache: Ekki tókst að hreinsa skyndiminni lýsigagna myndbanda
-    Video Metadata Cache Size: 'Skyndiminni lýsigagna myndbanda: {size}'
   Storage Settings:
     Storage: Geymsla
     Downloaded Media: Skráðir niðurhalaðir miðlar
@@ -1865,7 +1858,6 @@ Settings:
     No supported Takeout data: "Engin studd YouTube-gögn fundust í þessari ZIP-skrá."
     Unsupported ZIP compression: "Þessi ZIP-skrá notar þjöppunaraðferð sem OpenTubeX getur ekki lesið. Flyttu inn upprunalegu skrána eða pakkaðu henni aftur með venjulegri ZIP-þjöppun."
     Data And Storage: Gögn og geymsla
-    Profile Directory: Mappa notandasniðs
     Open Profile Directory: Opna möppu notandasniðs
     Settings Tooltip: Ekki er hægt að flytja út eða inn stillingar sem eru sértækar fyrir stýrikerfi eða notanda eða eru á tilraunastigi, svo sem milliþjón, ytri spilara og möppu skjámynda.
     Invalid JSON row, skipping item: Ógilt JSON í línu {row}, sleppi atriði
@@ -1873,7 +1865,6 @@ Settings:
     Import history formats: 'Studd snið: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), öryggisafrit LibreTube (.json), Invidious (.json), öryggisafrit NewPipe (.zip)'
     Import playlists formats: 'Studd snið: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), öryggisafrit NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Studd snið: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), öryggisafrit NewPipe (.zip), öryggisafrit LibreTube (.json)'
-    Channel playback speeds: "Spilunarhraði rása"
     Import channel playback speeds: "Flytja inn spilunarhraða rása"
     Channel playback speeds file: "Skrá með spilunarhraða rása"
     Import channel playback speeds formats: "Studd snið: geymsla notandaskriftunnar {script} (.json)"
@@ -2326,7 +2317,6 @@ About:
   Changelog: Breytingaskrá
   Commit: Git-vistun
   Matrix: Matrix
-  Email: Netfang
   Show tutorial: Sýna kynningu
 Profile:
   Keep Data Separate: "Halda gögnum aðskildum"

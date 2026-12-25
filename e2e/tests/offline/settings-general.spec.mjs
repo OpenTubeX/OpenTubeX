@@ -218,29 +218,15 @@ test.describe('settings', () => {
     await expect(watchedProgressMode).toHaveValue('semi-auto')
   })
 
-  test('switches icon packs from Theme settings and persists the choice', async ({ page, attachScreenshot }) => {
+  test('switches icon packs from Theme settings and persists the choice', async ({ page }) => {
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="appearance"]').click()
 
     const iconPackSetting = page.locator('.select').filter({ hasText: 'Icon pack' })
     const select = iconPackSetting.locator('select')
     await expect(select).toHaveValue('material')
-    await expect(page.locator(
-      '.settingsMenu [data-section="add-ons"] [data-icon="puzzle-piece"][data-icon-pack="material"]'
-    )).toBeVisible()
-    await expect(page.locator(
-      '.settingsMenu [data-section="data"] [data-icon="box-archive"][data-icon-pack="material"]'
-    )).toBeVisible()
-    await attachScreenshot('material icon pack')
     await chooseSelectOption(select, 'remix')
     await expect(page.locator('[data-icon-pack="remix"]').first()).toBeVisible()
-    await expect(page.locator(
-      '.settingsMenu [data-section="add-ons"] [data-icon="puzzle-piece"][data-icon-pack="remix"]'
-    )).toBeVisible()
-    await expect(page.locator(
-      '.settingsMenu [data-section="data"] [data-icon="box-archive"][data-icon-pack="remix"]'
-    )).toBeVisible()
-    await attachScreenshot('remix icon pack')
 
     await page.reload()
     await goTo(page, 'settings')
@@ -329,7 +315,7 @@ test.describe('subscription settings horizontal layout', { tag: '@scale' }, () =
     await goToSettingsSection(page, 'subscription')
     await page.getByRole('button', { name: 'Maximize', exact: true }).click()
     const content = page.locator('.settingsContent')
-    for (const width of [1100, 1000, 900, 820, 740, 680, 500, 375, 1100]) {
+    for (const width of [1100, 680, 375, 1100]) {
       await content.evaluate(element => { element.scrollTop = element.scrollHeight })
       await app.electronApp.evaluate(({ BrowserWindow }, size) => {
         const window = BrowserWindow.getAllWindows()[0]

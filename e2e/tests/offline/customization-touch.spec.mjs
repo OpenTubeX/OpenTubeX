@@ -69,17 +69,13 @@ test.describe('touch customization', { tag: '@scale' }, () => {
     const far = 2
     const moved = original.slice()
     moved.splice(0, 0, moved.splice(far, 1)[0])
-    try {
-      await drag(far, 0)
-      await expect.poll(itemIds).toEqual(moved)
-      await expect(page.getByRole('button', { name: 'Reset to defaults' })).toBeEnabled()
-      await drag(0, far)
-      await expect.poll(itemIds).toEqual(original)
-      await expect(page.getByRole('button', { name: 'Reset to defaults' })).toBeDisabled()
-      await drag(far, 0, true)
-      await expect.poll(itemIds).toEqual(original)
-    } finally {
-      await session.detach()
-    }
+    await drag(far, 0)
+    await expect.poll(itemIds).toEqual(moved)
+    await expect(page.getByRole('button', { name: 'Reset to defaults' })).toBeEnabled()
+    await drag(0, far)
+    await expect.poll(itemIds).toEqual(original)
+    await expect(page.getByRole('button', { name: 'Reset to defaults' })).toBeDisabled()
+    await drag(far, 0, true)
+    await expect.poll(itemIds).toEqual(original)
   })
 })

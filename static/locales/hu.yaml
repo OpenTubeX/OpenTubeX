@@ -503,9 +503,6 @@ Settings:
     Subscription File: Feliratkozás-fájl
     History File: Előzményfájl
     Playlist File: Lejátszási lista fájl
-    Export Playlists For Older OpenTubeX Versions:
-      Tooltip: "Ez az opció az összes lejátszási lista videóit egyetlen, „Kedvencek” nevű lejátszási listába exportálja.\nHogyan exportálhat és importálhat videókat lejátszási listákba a OpenTubeX régebbi verziója esetében:\n1. Exportálja a lejátszási listáit, ezzel az opcióval bekacsolva.\n2. Törölje az összes meglévő lejátszási listáját az Adatvédelmi beállítások alatt található Összes lejátszási lista eltávolítása opcióval.\n3. Indítsa el a OpenTubeX régebbi verzióját, és importálja az exportált lejátszási listákat."
-      Label: Lejátszási listák exportálása régebbi OpenTubeX verziókhoz
 
     Search history file: Keresési előzmények fájl
     Search history: Keresési előzmények
@@ -667,7 +664,6 @@ About:
   Help: Súgó
   GitHub releases: GitHub-kiadások
   Downloads / Changelog: Letöltések / Változáslista
-  OpenTubeX Wiki: OpenTubeX Wiki
   Source code: Forráskód
   Beta: Béta
   FAQ: GYIK
@@ -676,7 +672,6 @@ About:
   AGPLv3: AGPLv3
   Licensed under the {licenseLink}: Licencelve a(z) {licenseLink} alatt
   Please read the {roomRulesLink}: 'Olvassa el a következőt: {roomRulesLink}'
-  OpenTubeX is made possible by {creditsPageLink}: A OpenTubeX {creditsPageLink} jóvoltából jöhetett létre
 Profile:
   Profile Select: 'Profil kiválasztása'
   All Channels: 'Összes csatorna'
@@ -763,7 +758,6 @@ Channel:
     Reveal Answers: Válaszok felfedése
     Hide Answers: Válaszok elrejtése
     votes: '{votes} szavazat'
-    Video hidden by OpenTubeX: OpenTubeX által rejtett videó
     View Full Post: Teljes bejegyzés megtekintése
     Viewing Posts Only Supported By Invidious: A hozzászólások megtekintését csak az Invidious támogatja. Az Invidious nélkül is megtekintheti a csatornák közösségi fülét.
   Shorts:
