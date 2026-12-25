@@ -329,26 +329,16 @@ export function createQuickSettingCatalog(t, usingElectron, isCapacitor = false,
     }))
 }
 
-export function createQuickSettingSections(t, usingElectron, isCapacitor = false, isIos = false) {
-  const sections = new Map()
-
-  for (const definition of createQuickSettingCatalog(t, usingElectron, isCapacitor, isIos)) {
-    if (!sections.has(definition.section)) {
-      const sectionDefinition = SECTION_DEFINITIONS[definition.section]
-      sections.set(definition.section, {
-        id: definition.section,
-        // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
-        label: t(sectionDefinition.labelKey),
-        icon: sectionDefinition.icon,
-        settings: [],
-      })
-    }
-    sections.get(definition.section).settings.push({
-      ...definition,
-    })
-  }
-
-  return [...sections.values()]
+/**
+ * The heading of each section of quick settings, by its ID
+ * @param {(key: string) => string} t
+ */
+export function createQuickSettingSections(t) {
+  return new Map(Object.entries(SECTION_DEFINITIONS).map(([id, { labelKey, icon }]) => [
+    id,
+    // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
+    { id, label: t(labelKey), icon }
+  ]))
 }
 
 /**

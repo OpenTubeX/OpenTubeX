@@ -7,6 +7,7 @@ import { rememberOpenedTabAvatar } from '../tabs/openedTabAvatars'
 import { UnsupportedPlayerActions } from '../../constants'
 import { getSearchHistoryEntryKey } from '../../search-history'
 import { getPreferredShortThumbnailUrl } from './player/shorts'
+import { getLocalesWithFallback } from './dateFormat'
 import { isRoundedNumber } from './viewCounts'
 import { morphIntoNewTab } from './viewTransitions'
 import { isExternalMediaHistoryId } from './externalMediaHistory'
@@ -447,9 +448,10 @@ export function isUnloadedBackgroundTabClick(event) {
     event.ctrlKey && event.altKey && !event.shiftKey
 }
 
-function isPresentedTabIncognito() {
+/** @param {string | null} tabId the tab that opens a page, `null` for the presented one */
+function isOpenerIncognito(tabId) {
   const navigation = getTabNavigationService()
-  return navigation.store.getters.getTabIncognito(navigation.getPresentedTabId()) === true
+  return navigation.store.getters.getTabIncognito(tabId ?? navigation.getPresentedTabId()) === true
 }
 
 /**
@@ -469,8 +471,9 @@ function isPresentedTabIncognito() {
  * @param {object} [params.query] the query params to use (optional)
  * @param {string} [params.searchQueryText] the text to show in the search bar in the new window (optional)
  * @param {EventTarget | null} [params.morphFrom] the clicked element, which morphs into the new tab
+ * @param {string | null} [params.tabId] the logical tab that opens the page, if not the presented one
  */
-export function openInternalPath({ path, query = undefined, doCreateNewWindow = false, doCreateNewTab = false, makeActive = true, lazyLoad = false, incognito = false, title = undefined, thumbnail = null, avatar = null, searchQueryText = null, morphFrom = null }) {
+export function openInternalPath({ path, query = undefined, doCreateNewWindow = false, doCreateNewTab = false, makeActive = true, lazyLoad = false, incognito = false, title = undefined, thumbnail = null, avatar = null, searchQueryText = null, morphFrom = null, tabId = null }) {
   // A new window has its own renderer, which loads the avatar with the page.
   if (!doCreateNewWindow) rememberOpenedTabAvatar(path, query, avatar)
 
@@ -490,7 +493,7 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
         lazyLoad,
         ...(incognito && { isIncognito: true }),
         inheritFromOpener: true,
-        openerTabId: getTabNavigationService().getPresentedTabId(),
+        openerTabId: tabId ?? getTabNavigationService().getPresentedTabId(),
         preloadInBackground: !makeActive && !lazyLoad && path.startsWith('/watch/')
       })
       const creation = morphFrom ? morphIntoNewTab(morphFrom, createTab) : createTab()
@@ -530,19 +533,19 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
     } else if (doCreateNewWindow) {
       // Open in new window
       window.ftElectron.openInNewWindow(path, query, searchQueryText, incognito, title)
-    } else if (!incognito || isPresentedTabIncognito()) {
-      // Navigate in the presented logical tab. Without tabs, an incognito page
+    } else if (!incognito || isOpenerIncognito(tabId)) {
+      // Navigate in the logical tab that opens it. Without tabs, an incognito page
       // opens nowhere else, and a regular tab would keep it in its history.
       getTabNavigationService().pushPresented({
         path,
         query,
         state: title ? { tabTitle: title } : undefined
-      })
+      }, tabId)
     }
   } else if (process.env.IS_CAPACITOR) {
     if ((doCreateNewTab || doCreateNewWindow) && getCapacitorTabService().tabsEnabled) {
       const service = getCapacitorTabService()
-      return service.createTab({ path, query }, title, makeActive, { incognito, fromLink: true, lazyLoad }).then(tabId => {
+      return service.createTab({ path, query }, title, makeActive, { incognito: incognito || isOpenerIncognito(tabId), lazyLoad }).then(tabId => {
         if (tabId && !makeActive) {
           // Callers that open several lazily loaded tabs at once confirm them together.
           if (!process.env.IS_IOS && !lazyLoad) {
@@ -565,12 +568,12 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
       })
     }
 
-    if (incognito && !isPresentedTabIncognito()) return
+    if (incognito && !isOpenerIncognito(tabId)) return
     return getTabNavigationService().pushPresented({
       path,
       query,
       state: title ? { tabTitle: title } : undefined
-    })
+    }, tabId)
   } else {
     // The web build has no tabs or windows of its own, so a Ctrl/middle/Shift+click
     // is handed to the browser, pointed at this app's route for the destination
@@ -1013,7 +1016,7 @@ export function getCachedRelativeTimeFormat(locale, numeric = 'always') {
   let formatter = relativeTimeFormatCache.get(key)
 
   if (!formatter) {
-    formatter = new Intl.RelativeTimeFormat([locale, 'en'], { numeric })
+    formatter = new Intl.RelativeTimeFormat(getLocalesWithFallback(locale), { numeric })
     relativeTimeFormatCache.set(key, formatter)
   }
 

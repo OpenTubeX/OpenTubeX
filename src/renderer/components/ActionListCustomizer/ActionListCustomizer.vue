@@ -162,7 +162,7 @@ import FtButton from '../FtButton/FtButton.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 
 import { listenForOutsidePress } from '../../helpers/outsidePress'
-import { useOrderedItemReorder } from '../../composables/useOrderedItemReorder'
+import { saveMoveStep, useOrderedItemReorder } from '../../composables/useOrderedItemReorder'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import { moveItemByVisibleOffset } from '../../../orderedItems'
@@ -301,16 +301,16 @@ function removeItem(itemId) {
   return props.updateItems(items.value.filter(id => id !== itemId))
 }
 
-function announceItemMoved(itemId, position) {
+function announceItemMoved(itemId, position, total) {
   const item = catalogById.value.get(itemId)
   reorderStatus.value = t('Home Page.Section moved', {
     section: item?.label ?? itemId,
     position: position + 1,
-    total: items.value.length,
+    total,
   })
 }
 
-function moveItem(itemId, offset) {
+async function moveItem(itemId, offset) {
   const visibleItems = selectedItems.value.map(item => item.id)
   const targetIndex = visibleItems.indexOf(itemId) + offset
   const reordered = moveItemByVisibleOffset(
@@ -321,8 +321,7 @@ function moveItem(itemId, offset) {
   )
   if (reordered === items.value) return
 
-  props.updateItems(reordered)
-  announceItemMoved(itemId, targetIndex)
+  if (await saveMoveStep(() => props.updateItems(reordered))) announceItemMoved(itemId, targetIndex, visibleItems.length)
 }
 
 const {

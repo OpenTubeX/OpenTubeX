@@ -312,7 +312,6 @@ async function removePlaylistItems(playlistId, playlistName, itemIds) {
   const removedVideos = playlist.videos.filter(video => itemIds.has(video.playlistItemId))
   const removed = removedVideos.length
   if (removed === 0) return
-  const keptVideoIds = new Set(playlist.videos.filter(video => !itemIds.has(video.playlistItemId)).map(video => video.videoId))
 
   try {
     // Remove the entries instead of saving the rest, so videos another window
@@ -320,7 +319,6 @@ async function removePlaylistItems(playlistId, playlistName, itemIds) {
     await store.dispatch('removeVideos', {
       _id: playlistId,
       playlistItemIds: removedVideos.map(video => video.playlistItemId),
-      videoIds: [...new Set(removedVideos.map(video => video.videoId))].filter(videoId => !keptVideoIds.has(videoId)),
     })
     showToast({
       message: `${playlist.playlistName}: ${i18n.global.t('User Playlists.SinglePlaylistView.Toast.{videoCount} video(s) have been removed', { videoCount: removed }, removed)}`,

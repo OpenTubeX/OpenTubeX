@@ -3406,7 +3406,7 @@ export default defineComponent({
       const oneTimeTimestamp = parseFloat(this.tabRoute.query.oneTimeTimestamp)
       this.oneTimeTimestamp = isNaN(oneTimeTimestamp) || oneTimeTimestamp < 0 ? null : oneTimeTimestamp
 
-      const timestamp = parseInt(this.tabRoute.query.timestamp)
+      const timestamp = parseFloat(this.tabRoute.query.timestamp)
       this.timestamp = isNaN(timestamp) || timestamp < 0 ? null : timestamp
     },
 

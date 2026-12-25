@@ -14,7 +14,7 @@
     :data-playlist-drag-item="isDraggable ? '' : null"
     :data-video-id="videoData.videoId"
     :data-playlist-item-id="videoData.playlistItemId"
-    @keydown="isDraggable && moveWithKeyboard($event, videoData)"
+    @keydown="isDraggable && moveRowWithKeyboard(emit, $event, videoData)"
     @focusin="revealNeighbors"
   >
     <template
@@ -112,7 +112,7 @@ import {
 } from '../../helpers/windowedList.js'
 import { revealFirstVisible, vFirstVisible } from '../../helpers/firstVisible'
 
-import { usePlaylistDrag } from '../../composables/usePlaylistDrag'
+import { moveRowWithKeyboard } from '../../composables/usePlaylistDrag'
 import { useBrowsingSuspension } from '../../composables/useBrowsingSuspension'
 
 import FtBlockedItem from '../FtBlockedItem/FtBlockedItem.vue'
@@ -249,9 +249,8 @@ const inUserPlaylist = props.playlistType === 'user'
 // Playlist cards reorder with the same events, keyed by their playlist ID.
 const isPlaylistCard = (props.data.type ?? props.dataType) === 'playlist'
 const showGrabBar = computed(() => (inUserPlaylist || isPlaylistCard) && props.videoDraggingPossible)
-const isDraggable = computed(() => showGrabBar.value && (props.canMoveVideoUp || props.canMoveVideoDown))
 // The list drags its items with useGridReorder; items only take keyboard moves here.
-const { moveWithKeyboard } = usePlaylistDrag(emit)
+const isDraggable = computed(() => showGrabBar.value && (props.canMoveVideoUp || props.canMoveVideoDown))
 
 /** @type {import('vue').ComputedRef<'video' | 'shortVideo' | 'channel' | 'playlist' | 'community'>} */
 const finalDataType = computed(() => {

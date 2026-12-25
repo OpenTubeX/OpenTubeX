@@ -79,7 +79,7 @@
 
 .quickPlaybackSpeedEntry {
   display: grid;
-  grid-template-columns: 40px minmax(180px, 1fr) minmax(110px, 160px) 40px;
+  grid-template-columns: 40px minmax(180px, 1fr) minmax(110px, 160px) auto;
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem;
@@ -87,18 +87,11 @@
   border-radius: var(--shape-corner-medium);
   background-color: var(--card-bg-color);
   backdrop-filter: var(--card-bg-blur, none);
-  transition: transform 0.18s ease, opacity 0.18s ease;
 }
 
 .quickPlaybackSpeedEntry.dragging {
   opacity: 0.65;
-  z-index: 1;
-  transition: opacity 0.18s ease;
   will-change: transform;
-}
-
-.quickPlaybackSpeedEntry.suppressTransition {
-  transition: none;
 }
 
 .quickPlaybackSpeedFields {
@@ -140,9 +133,7 @@
   justify-content: center;
   inline-size: 40px;
   block-size: 40px;
-  border: 0;
   border-radius: var(--shape-corner-extra-small);
-  background: transparent;
   color: var(--tertiary-text-color);
   cursor: grab;
   touch-action: none;
@@ -157,23 +148,34 @@
   color: var(--side-nav-hover-text-color);
 }
 
+.quickPlaybackSpeedActions {
+  display: flex;
+}
+
 .quickPlaybackSpeedIconButton.delete :deep(.iconButton) {
   color: var(--destructive-color);
 }
 
-@media only screen and (width <= 680px) {
+.quickPlaybackSpeedReorderStatus {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@container settings-content (inline-size <= 560px) {
   .quickPlaybackSpeedEntry {
-    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+  }
+
+  .quickPlaybackSpeedFields {
+    grid-column: 2 / -1;
   }
 
   .quickPlaybackSpeedValueField {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-
-  .quickPlaybackSpeedDragHandle,
-  .quickPlaybackSpeedIconButton.delete {
-    justify-self: start;
+    grid-column: 1 / 3;
   }
 }
 

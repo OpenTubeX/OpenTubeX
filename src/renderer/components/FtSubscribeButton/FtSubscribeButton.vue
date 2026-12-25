@@ -354,7 +354,7 @@ const profileInitials = computed(() => {
 
   return profileList.value.reduce((accumulator, profile) => {
     accumulator[profile._id] = profile.name
-      ? getFirstCharacter(profile.name, locale_)
+      ? getFirstCharacter(translateProfileName(profile, t), locale_)
       : ''
 
     return accumulator

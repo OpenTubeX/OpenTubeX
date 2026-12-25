@@ -93,6 +93,12 @@ struct ChannelPage: Codable, Sendable {
     var isSubscribed: Bool
 }
 
+/// Asks for one of the profile's playlists with at least `count` videos.
+struct UserPlaylistRequest: Encodable, Sendable {
+    var id: String
+    var count: Int
+}
+
 struct PlaylistPage: Codable, Sendable {
     var playlist: Playlist
     var videos: Page<Video>

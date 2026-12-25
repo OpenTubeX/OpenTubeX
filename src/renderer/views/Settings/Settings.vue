@@ -711,20 +711,20 @@ function closeSubpagesFrom(depth = 0, closedSelf = false) {
   if (depth >= subpageStack.value.length) return
   subpageStack.value = subpageStack.value.slice(0, depth)
   closing.reverse().forEach(({ close }) => close())
-  restoreParentSubpageScroll()
+  restoreSubpageScroll()
 }
 
 function closeAllSubpages() {
   closeSubpagesFrom(0)
 }
 
-function restoreParentSubpageScroll() {
-  const parent = currentSubpage.value
-  if (!parent) return
-  // The parent was hidden, and a flush child does not scroll the shared viewport.
+function restoreSubpageScroll() {
+  const subpage = currentSubpage.value
+  if (!subpage) return
+  // A parent was hidden, and a flush child does not scroll the shared viewport.
   nextTick(() => {
-    if (currentSubpage.value === parent && settingsSubpageContentRef.value) {
-      restoreOverlayScrollTop(settingsSubpageContentRef.value, parent.scrollTop)
+    if (currentSubpage.value === subpage && settingsSubpageContentRef.value) {
+      restoreOverlayScrollTop(settingsSubpageContentRef.value, subpage.scrollTop)
     }
   })
 }
@@ -875,7 +875,7 @@ provide(settingsSearchNavigationKey, {
     // that open their tooltip on focus.
     const control = target?.matches(focusable)
       ? target
-      : target?.querySelector('input, select, textarea') ?? target?.querySelector(focusable)
+      : target?.querySelector('input, [role="combobox"], textarea') ?? target?.querySelector(focusable)
     settingsWindowRef.value?.focus({ preventScroll: true })
     control?.focus({ preventScroll: true })
   }
@@ -1052,6 +1052,8 @@ provide(settingsSubpageKey, {
     const parent = stack.at(-1)
     if (parent) parent.scrollTop = settingsSubpageContentRef.value?.scrollTop ?? 0
     subpageStack.value = [...stack, { title, icon, flush, close, scrollTop: 0 }]
+    // The shared viewport keeps the offset of the subpage it showed before.
+    restoreSubpageScroll()
   },
   close(close) {
     const index = subpageStack.value.findIndex(entry => entry.close === close)
@@ -1241,7 +1243,7 @@ function stopObserving() {
 
 // A closed window does no work, and stopResizing clamps both views once a
 // resize gesture ends.
-useScrollClamp(profileManagerScrollRef, () => profileManagerScrollRef.value?.firstElementChild, {
+const scheduleProfileManagerScrollClamp = useScrollClamp(profileManagerScrollRef, () => profileManagerScrollRef.value?.firstElementChild, {
   enabled: () => windowActive.value && protectedSettingsVisible.value && resizeSession === null
 })
 const scheduleStandaloneScrollClamp = useScrollClamp(standaloneScrollRef, () => standaloneScrollRef.value?.firstElementChild, {
@@ -1267,7 +1269,7 @@ function clampWindowContentScroll() {
 function clampProfileManagerScroll() {
   const content = profileManagerScrollRef.value
   const profileManager = content?.firstElementChild
-  if (content && profileManager instanceof HTMLElement) {
+  if (profileManager && isOverlayScrollTopOutOfBounds(content, profileManager)) {
     clampOverlayScrollTop(content, profileManager)
   }
 }
@@ -2305,7 +2307,7 @@ function stopResizing(event) {
     }
   }
   clampWindowContentScroll()
-  clampProfileManagerScroll()
+  scheduleProfileManagerScrollClamp()
 }
 
 function handleViewportResize() {

@@ -329,7 +329,16 @@ struct PlaylistView: View {
     private func load() async {
         error = nil
         do {
-            let page = try await CoreRuntime.shared.invoke(playlist.isUserPlaylist == true ? "userPlaylist" : "playlist", ["id": playlist.id], as: PlaylistPage.self)
+            // Reloading one of the profile's own keeps the videos that already loaded, and with them the focus.
+            // That includes a page that arrived during the reload.
+            var page: PlaylistPage
+            var count: Int
+            repeat {
+                count = videos.count
+                page = playlist.isUserPlaylist == true
+                    ? try await CoreRuntime.shared.invoke("userPlaylist", UserPlaylistRequest(id: playlist.id, count: count), as: PlaylistPage.self)
+                    : try await CoreRuntime.shared.invoke("playlist", ["id": playlist.id], as: PlaylistPage.self)
+            } while videos.count > count
             title = page.playlist.title
             videos = page.videos.items
             continuation = page.videos.continuation
@@ -341,13 +350,20 @@ struct PlaylistView: View {
 
     private func loadMore() {
         // The token stays until its page arrives, so a failed page loads again when the end comes back into view.
-        guard let token = continuation, !loadingMore else { return }
+        guard continuation != nil, !loadingMore else { return }
         loadingMore = true
         Task {
             defer { loadingMore = false }
-            if let more = try? await CoreRuntime.shared.invoke("playlistMore", ["continuation": token], as: Page<Video>.self) {
-                videos += more.items
-                continuation = more.continuation
+            let method = playlist.isUserPlaylist == true ? "userPlaylistMore" : "playlistMore"
+            while let token = continuation {
+                let more = try? await CoreRuntime.shared.invoke(method, ["continuation": token], as: Page<Video>.self)
+                // A reload meanwhile replaced the list this page continues, so the new list's next page loads instead.
+                guard continuation == token else { continue }
+                if let more {
+                    videos += more.items
+                    continuation = more.continuation
+                }
+                return
             }
         }
     }

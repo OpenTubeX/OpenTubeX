@@ -61,6 +61,36 @@ async function clearLastViewedPlaylist(dispatch, action, payload) {
   if (await dispatch(action, payload) !== true) throw new Error('Could not remove the playlist from the history')
 }
 
+/**
+ * Also waits for the history, which knows the copy of a video that was last played.
+ * @param {{ dispatch: Function, state: { playlistsDeferred: boolean } }} context
+ */
+async function whenPlaylistVideosRemovable(context) {
+  await whenPlaylistsWritable(context)
+  try {
+    await context.dispatch('ensureHistoryLoaded')
+  } catch {
+    // `clearLastViewedPlaylist` loads it again, and stops the removal if that fails too
+  }
+}
+
+/**
+ * The removed videos whose history entries have to forget the playlist: those
+ * it has no other copy of, and those last played from a removed copy.
+ * @param {{ videos: any[] } | undefined} playlist
+ * @param {(video: any) => boolean} isRemoved
+ * @param {Record<string, any>} historyById
+ * @returns {string[]}
+ */
+function getVideoIdsToUnset(playlist, isRemoved, historyById) {
+  const videos = raw(playlist)?.videos ?? []
+  const removed = videos.filter(isRemoved)
+  const removedItemIds = new Set(removed.map(video => video.playlistItemId))
+  const keptVideoIds = new Set(videos.filter(video => !isRemoved(video)).map(video => video.videoId))
+  return [...new Set(removed.map(video => video.videoId))].filter(videoId =>
+    !keptVideoIds.has(videoId) || removedItemIds.has(historyById[videoId]?.lastViewedPlaylistItemId))
+}
+
 function generateRandomPlaylistName() {
   return `Playlist ${new Date().toISOString()}-${Math.floor(Math.random() * 10000)}`
 }
@@ -848,13 +878,16 @@ const actions = {
     }
   },
 
-  async removeVideo({ commit, dispatch, state }, payload) {
+  async removeVideo({ commit, dispatch, rootGetters, state }, payload) {
     try {
-      await whenPlaylistsWritable({ dispatch, state })
+      await whenPlaylistVideosRemovable({ dispatch, state })
       const { _id, videoId, playlistItemId } = payload
-      const snapshot = youTubeSnapshot(state.playlists.find(playlist => playlist._id === _id))
+      const playlist = state.playlists.find(playlist => playlist._id === _id)
+      const snapshot = youTubeSnapshot(playlist)
+      const isRemoved = video => playlistItemId != null ? video.playlistItemId === playlistItemId : video.videoId === videoId
+      const videoIds = getVideoIdsToUnset(playlist, isRemoved, rootGetters.getHistoryCacheById)
 
-      await clearLastViewedPlaylist(dispatch, 'unsetLastViewedPlaylistForVideos', { videoIds: [videoId], lastViewedPlaylistId: _id })
+      await clearLastViewedPlaylist(dispatch, 'unsetLastViewedPlaylistForVideos', { videoIds, lastViewedPlaylistId: _id })
 
       const lastUpdatedAt = Date.now()
 
@@ -864,7 +897,7 @@ const actions = {
 
       commit('removeVideo', payload)
       if (snapshot) {
-        const videos = snapshot.videos.filter(video => playlistItemId != null ? video.playlistItemId === playlistItemId : video.videoId === videoId)
+        const videos = snapshot.videos.filter(isRemoved)
         if (videos.length > 0) reportYouTubePlaylistChange({ type: 'remove', playlist: snapshot, videos })
       }
 
@@ -876,10 +909,14 @@ const actions = {
     }
   },
 
-  async removeVideos({ commit, dispatch, state }, payload) {
-    await whenPlaylistsWritable({ dispatch, state })
-    const { _id, playlistItemIds, videoIds } = payload
-    const snapshot = youTubeSnapshot(state.playlists.find(playlist => playlist._id === _id))
+  async removeVideos({ commit, dispatch, rootGetters, state }, payload) {
+    await whenPlaylistVideosRemovable({ dispatch, state })
+    const { _id, playlistItemIds } = payload
+    const playlist = state.playlists.find(playlist => playlist._id === _id)
+    const snapshot = youTubeSnapshot(playlist)
+    const removedIds = new Set(playlistItemIds)
+    const isRemoved = video => removedIds.has(video.playlistItemId)
+    const videoIds = getVideoIdsToUnset(playlist, isRemoved, rootGetters.getHistoryCacheById)
 
     await clearLastViewedPlaylist(dispatch, 'unsetLastViewedPlaylistForVideos', { videoIds, lastViewedPlaylistId: _id })
 
@@ -891,8 +928,7 @@ const actions = {
 
     commit('removeVideos', payload)
     if (snapshot) {
-      const removedIds = new Set(playlistItemIds)
-      const videos = snapshot.videos.filter(video => removedIds.has(video.playlistItemId))
+      const videos = snapshot.videos.filter(isRemoved)
       if (videos.length > 0) reportYouTubePlaylistChange({ type: 'remove', playlist: snapshot, videos })
     }
   },

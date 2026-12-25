@@ -196,7 +196,7 @@ import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 import store from '../../store/index'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
-import { useOrderedItemReorder } from '../../composables/useOrderedItemReorder'
+import { saveMoveStep, useOrderedItemReorder } from '../../composables/useOrderedItemReorder'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { usesCapacitorTabletLayout } from '../../helpers/capacitorLayout'
@@ -343,16 +343,16 @@ function removeItem(itemId) {
   return updateItems(navigationItems.value.filter(id => id !== itemId))
 }
 
-function announceItemMoved(itemId, position) {
+function announceItemMoved(itemId, position, total) {
   const item = catalogById.value.get(itemId)
   reorderStatus.value = t('Home Page.Section moved', {
     section: item?.label ?? itemId,
     position: position + 1,
-    total: navigationItems.value.length,
+    total,
   })
 }
 
-function moveItem(itemId, offset) {
+async function moveItem(itemId, offset) {
   const visibleItems = selectedItems.value.map(item => item.id)
   const targetIndex = visibleItems.indexOf(itemId) + offset
   const reordered = moveItemByVisibleOffset(
@@ -363,8 +363,7 @@ function moveItem(itemId, offset) {
   )
   if (reordered === navigationItems.value) return
 
-  updateItems(reordered)
-  announceItemMoved(itemId, targetIndex)
+  if (await saveMoveStep(() => updateItems(reordered))) announceItemMoved(itemId, targetIndex, visibleItems.length)
 }
 
 const {

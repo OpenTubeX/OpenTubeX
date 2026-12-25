@@ -136,6 +136,21 @@ final class NativeHost: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
         }
         set("log", log)
 
+        let encodeUtf8: @convention(block) (String) -> JSValue = { [weak self] text in
+            self?.bytes(Data(text.utf8)) ?? JSValue()
+        }
+        set("encodeUtf8", encodeUtf8)
+        let decodeUtf8: @convention(block) (JSValue, Bool) -> String = { [weak self] value, fatal in
+            guard let self else { return "" }
+            let input = data(value) ?? Data()
+            if fatal, String(data: input, encoding: .utf8) == nil {
+                throwError("The encoded data was not valid utf-8")
+                return ""
+            }
+            return String(decoding: input, as: UTF8.self)
+        }
+        set("decodeUtf8", decodeUtf8)
+
         let digest: @convention(block) (String, JSValue) -> JSValue = { [weak self] algorithm, value in
             guard let self else { return JSValue() }
             let input = data(value) ?? Data()

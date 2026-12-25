@@ -59,7 +59,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useStore } from 'vuex'
 import { APP_ICON_PRESETS } from '../../../../appIconPresets'
@@ -67,7 +67,6 @@ import defaultIcon from '../../../../../_icons/iconColor.png'
 import maskUrl from '../../../assets/img/tray-icon-mask.svg'
 import FtButton from '../../FtButton/FtButton.vue'
 import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
-import { restoreOverlayScrollTop } from '../../../helpers/overlayScrollbars'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { MONOCHROME_TRAY_ICON_PRESET } from '../../../helpers/desktopIcons'
 import { updatesDesktopEntryIcon } from '../../../helpers/platform'
@@ -113,12 +112,6 @@ const open = ref(false)
 const contentRef = useTemplateRef('contentRef')
 const subpageScroller = () => contentRef.value?.closest('.settingsSubpageScroll')
 useScrollClamp(subpageScroller, contentRef)
-watch(open, async (isOpen) => {
-  if (!isOpen) return
-  await nextTick()
-  const scroller = subpageScroller()
-  if (scroller) restoreOverlayScrollTop(scroller, 0)
-})
 </script>
 
 <style scoped src="./AppIconSettings.css" />

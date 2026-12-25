@@ -309,8 +309,9 @@ async function load(refresh) {
       page++
     }
     hasMore.value = result.hasMore
-  } catch {
+  } catch (error) {
     if (!request.signal.aborted) {
+      console.error('Failed to load the theme gallery', error)
       loadFailed.value = true
       refreshFailed.value = refresh
     }
@@ -362,9 +363,10 @@ async function install(entry) {
     if (!installed(entry) || hasUpdate(entry)) {
       await store.dispatch('updateCustomThemes', () => saveCustomTheme(entry.theme))
     }
-    await store.dispatch('updateBaseTheme', customThemeValue(entry.theme.id))
+    if (!await store.dispatch('updateBaseTheme', customThemeValue(entry.theme.id))) throw new Error('The base theme was not saved')
     showToast({ message: t('Settings.Theme Settings.Custom Theme.Theme Saved'), icon: ['fas', 'check'] })
-  } catch {
+  } catch (error) {
+    console.error('Failed to install the theme', error)
     showToast({ message: t('Settings.Theme Settings.Custom Theme.Unable to Save'), icon: ['fas', 'triangle-exclamation'] })
   } finally {
     installing.value = null

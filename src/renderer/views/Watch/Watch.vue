@@ -1006,6 +1006,7 @@
           v-if="phonePanelsEnabled && $store.getters.getNextQueuedVideo && !isLoading"
           class="watchVideo"
           :next-title="$store.getters.getNextQueuedVideo.title"
+          :expanded="mobilePanel === 'queue'"
           @open="openPhonePanel('queue')"
         />
         <PhonePlaylistButton

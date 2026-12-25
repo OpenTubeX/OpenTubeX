@@ -17,6 +17,7 @@ import {
 import * as dataScopes from '../../src/renderer/helpers/sync-data-scope.js'
 import * as syncCollections from '../../src/renderer/helpers/sync-collections.js'
 import { isValidSeparateProfileId } from '../../src/datastores/profileDatastoreNames.js'
+import { isExternalMediaHistoryId, isValidExternalMediaId } from '../../src/renderer/helpers/externalMediaHistory.js'
 import { executeBackgroundJob as runBackgroundJob } from '../../src/renderer/helpers/background-job-operations.js'
 import * as releasedClient from '../helpers/released-sync-sessions.mjs'
 import * as sessions from '../../src/renderer/helpers/sync-sessions.js'
@@ -74,7 +75,7 @@ const storeSource = await readFile(new URL('../../src/renderer/store/modules/syn
 const schedulerSource = await readFile(new URL('../../src/renderer/helpers/sync-server-scheduler.js', import.meta.url), 'utf8')
 const locksSource = await readFile(new URL('../../src/renderer/helpers/locks.js', import.meta.url), 'utf8')
 
-function fixture (overrides = {}, { encrypted = false, respond, connectionState = 'online', online = true, browser = false, deferLock = false, syncableSettingKeys = ['channelPlaybackSpeeds'], reminderService, connected = false, timer, locks, desktopTabs, connectionChanges, capacitor = false, backgroundJob = runBackgroundJob, settingsReader, receiptStorage, openExternalLink = async () => {}, notificationDismissals = normalizeNotificationDismissals(null), hiddenRenderer = false, deletions = createSyncDeletionDecisions(), unsentMarks = createUnsentSyncDeletionMarks(), checkConnection, dataScope = null, searchHistory = [], searchHistoryMarks = createSearchHistorySyncMarks(null), commentPins = [], syncServerHold = null } = {}) {
+function fixture (overrides = {}, { encrypted = false, respond, connectionState = 'online', online = true, browser = false, deferLock = false, syncableSettingKeys = ['channelPlaybackSpeeds'], reminderService, connected = false, timer, locks, desktopTabs, connectionChanges, capacitor = false, backgroundJob = runBackgroundJob, settingsReader, receiptStorage, openExternalLink = async () => {}, notificationDismissals = normalizeNotificationDismissals(null), hiddenRenderer = false, deletions = createSyncDeletionDecisions(), unsentMarks = createUnsentSyncDeletionMarks(), checkConnection, dataScope = null, searchHistory = [], searchHistoryMarks = createSearchHistorySyncMarks(null), commentPins = [], syncServerHold = null, playlistChanges = { revision: NaN } } = {}) {
   const connectionEvents = new EventTarget()
   const ipBlockRecoveryRunEvents = new EventTarget()
   const network = { state: connectionState, online, ipBlockRecoveryRunning: false }
@@ -224,6 +225,8 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     isValidSeparateProfileId,
     // Without recorded mutations, every sync merges the whole history.
     historyChanges: createHistoryChangeTracker(),
+    // Tests edit the playlists without mutations, so by default these always count as changed.
+    playlistChanges,
     syncDeletions: deletions,
     unsentSyncDeletionMarks: unsentMarks,
     syncDeletionKey,
@@ -265,6 +268,8 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     syncedProfileSettings: profileSettings.syncedProfileSettingsOf,
     withSharedSettings: operation => operation(),
     isPlaylistSortOrder: () => false,
+    isExternalMediaHistoryId,
+    isValidExternalMediaId,
     fetch: async (url, options) => {
       requests.push({ url, method: options.method ?? 'GET', body: options.body })
       if (respond) {
@@ -760,6 +765,70 @@ test('syncing history leaves the external media positions of older versions on t
   await f.actions.syncWithSyncServer(f.context)
   assert.equal(f.context.state.syncServerStatus, 'success')
   assert.deepEqual(f.requests.filter(request => request.url.endsWith('/encrypted_sync/externalMediaPositions')), [])
+})
+
+test('unchanged playlists merge only once, and later edits on either side still sync', async () => {
+  let remote = []
+  let revision = 0
+  let reads = 0
+  const context = collectionContext('playlists')
+  const playlistChanges = { revision: 0 }
+  const f = fixture({ syncServerSyncSubscriptions: false, syncServerSyncPlaylists: true }, {
+    encrypted: true,
+    playlistChanges,
+    respond: async (url, options) => {
+      if (url.endsWith('/encrypted_sync')) return { collections: revision ? [{ collection: 'playlists', revision }] : [], legacy_data: false }
+      if (!url.endsWith('/encrypted_sync/playlists')) return
+      if (options.method !== 'PUT') {
+        return { revision, payload: revision ? await privacy.encryptSyncDocument(remote, f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, context) : null }
+      }
+      remote = await privacy.decryptSyncDocument(JSON.parse(options.body).payload, f.settings.syncServerPrivacyKey, context)
+      return { revision: ++revision }
+    },
+  })
+  const video = id => ({ videoId: id, title: id, author: 'Channel', authorId: 'channel', lengthSeconds: 60, timeAdded: 1, playlistItemId: id })
+  let videos = [video('first')]
+  // Only merges read the saved videos.
+  const local = { _id: 'mix', playlistName: 'Mix', description: '', protected: false, get videos() { reads++; return videos }, set videos(value) { videos = value } }
+  f.context.rootState.playlists = { playlists: [local] }
+  const { dispatch } = f.context
+  f.context.dispatch = async (action, value) => {
+    if (action !== 'updatePlaylistFromSync') return dispatch(action, value)
+    Object.assign(local, value.playlist)
+    playlistChanges.revision++
+    return true
+  }
+  const sync = async () => {
+    reads = 0
+    await f.actions.syncWithSyncServer(f.context)
+    assert.equal(f.context.state.syncServerStatus, 'success', f.context.state.syncServerError)
+    return reads > 0
+  }
+  const remoteIds = () => remote.flatMap(entry => entry.videos.map(item => item.id))
+
+  assert.equal(await sync(), true)
+  const baseline = JSON.parse(f.settings.syncServerSnapshot).playlists
+  assert.deepEqual(baseline.mix.videos, ['first'])
+  assert.equal(await sync(), false)
+  assert.deepEqual(JSON.parse(f.settings.syncServerSnapshot).playlists, baseline)
+
+  videos = [...videos, video('second')]
+  playlistChanges.revision++
+  assert.equal(await sync(), true)
+  assert.deepEqual(remoteIds(), ['first', 'second'])
+  assert.equal(await sync(), false)
+
+  // Another device removes a video.
+  remote[0].videos = remote[0].videos.filter(item => item.id !== 'first')
+  remote[0].ordered = ['second']
+  revision++
+  assert.equal(await sync(), true)
+  assert.deepEqual(Array.from(videos, item => item.videoId), ['second'])
+  assert.deepEqual(JSON.parse(f.settings.syncServerSnapshot).playlists.mix.videos, ['second'])
+  // Saving that removal was a change, so the next sync checks once more.
+  assert.equal(await sync(), true)
+  assert.equal(await sync(), false)
+  assert.deepEqual(remoteIds(), ['second'])
 })
 
 test('a subscription removed during an upload conflict stays removed, and unsent local ones survive', async () => {
