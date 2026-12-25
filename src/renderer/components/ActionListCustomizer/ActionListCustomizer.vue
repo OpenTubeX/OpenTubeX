@@ -143,7 +143,7 @@
     {{ reorderStatus }}
   </p>
   <FtStatusMessage
-    v-if="selectedItems.length === 0"
+    v-if="emptyLabel && selectedItems.length === 0"
     class="emptyState"
     compact
     tone="neutral"
@@ -173,9 +173,9 @@ const props = defineProps({
     type: Array,
     required: true
   },
-  /** The selected item IDs in their current order. */
-  items: {
-    type: Array,
+  /** Returns the selected item IDs in their current order. As a value they would lag behind quick edits until the next render. */
+  getItems: {
+    type: Function,
     required: true
   },
   defaultItems: {
@@ -233,7 +233,7 @@ const catalog = computed(() => props.definitions
     label: t(item.labelKey),
   })))
 const catalogById = computed(() => new Map(catalog.value.map(item => [item.id, item])))
-const items = computed(() => props.items)
+const items = computed(() => props.getItems())
 const isDefaultItems = computed(() => (
   items.value.length === props.defaultItems.length &&
   items.value.every((id, index) => id === props.defaultItems[index])
