@@ -225,6 +225,13 @@ test('fullscreen comment avatar navigation opens the channel and docks the same 
   // The stubbed comment, whose author has no thumbnail to load.
   const destination = await link.getAttribute('href')
   assert.equal(destination, '#/channel/UC-test-commenter')
+  // The comments still move while their panel opens, and a tap at the avatar's earlier place misses it.
+  let place = null
+  await expect.poll(async () => {
+    const previous = place
+    place = JSON.stringify(await avatar.boundingBox())
+    return place === previous
+  }, { timeout: 30_000, intervals: [150] }).toBe(true)
   await tap(avatar)
   await expect(page).toHaveURL(`https://localhost/${destination}`)
   await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true)
