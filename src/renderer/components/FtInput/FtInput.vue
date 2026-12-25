@@ -667,21 +667,17 @@ const showClearButton = computed(() => television.value && props.inputType === '
   inputDataPresent.value && !props.disabled && !props.readonly)
 // The field's own clear button keeps its place hidden, just inside the end padding.
 const clearButtonInset = ref(0)
-/** @type {ResizeObserver | null} */
-let clearButtonObserver = null
 // The content box also changes with the padding, such as in another layout.
 // A field can mount with text, before its input exists.
-watch([showClearButton, inputRef], ([shown, input]) => {
-  clearButtonObserver?.disconnect()
-  clearButtonObserver = null
+watch([showClearButton, inputRef], ([shown, input], _, onCleanup) => {
   if (!shown || !input) return
-  clearButtonObserver = new ResizeObserver(() => {
+  const observer = new ResizeObserver(() => {
     const style = getComputedStyle(input)
     clearButtonInset.value = parseFloat(style.paddingInlineEnd) + parseFloat(style.borderInlineEndWidth)
   })
-  clearButtonObserver.observe(input)
+  observer.observe(input)
+  onCleanup(() => observer.disconnect())
 }, { flush: 'post', immediate: true })
-onBeforeUnmount(() => clearButtonObserver?.disconnect())
 
 const highlightsRef = useTemplateRef('highlightsRef')
 // The highlights draw over the textarea, so they draw its selected text too.
