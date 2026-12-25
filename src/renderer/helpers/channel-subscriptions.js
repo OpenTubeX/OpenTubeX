@@ -195,6 +195,8 @@ export function unsubscribeFromChannels(profile, channelIds, t) {
 /** @type {typeof unsubscribeFromChannels} */
 async function saveUnsubscriptions(profile, channelIds, t) {
   if (channelIds.length === 0) return true
+  // The account can change before the removal is saved
+  const account = getCurrentYouTubeAccount()
   const profiles = profilesSharingWith(profile)
   const rootId = profiles[0]._id
   const removedIds = new Set(channelIds)
@@ -208,7 +210,7 @@ async function saveUnsubscriptions(profile, channelIds, t) {
     showSaveFailedToast(t)
     return false
   }
-  if (profile._id === MAIN_PROFILE_ID) mirrorYouTubeSubscription(channelIds, false)
+  if (profile._id === MAIN_PROFILE_ID) mirrorYouTubeSubscription(channelIds, false, account)
 
   showToast({
     message: channelIds.length === 1

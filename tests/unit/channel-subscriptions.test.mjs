@@ -40,7 +40,7 @@ test('a separate profile subscribes and unsubscribes only itself, without the Yo
   dispatched.length = 0
   await helpers.unsubscribeFromChannel(profiles[0], channel, t)
   assert.deepEqual(dispatched, [['removeChannelFromProfiles', ['allChannels', 'shared']]])
-  assert.deepEqual(structuredClone(mirrored), [[[channel], false]])
+  assert.deepEqual(structuredClone(mirrored), [[[channel], false, null]])
 })
 
 test('a queued subscription is dropped when its profile is replaced by one that shares subscriptions', async () => {

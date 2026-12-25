@@ -8,7 +8,7 @@ import { recordNotification } from './notificationHistory'
 import { generateRandomUniqueId, getPlaylistSortOrder, isSortedByYouTube, SORT_BY_VALUES, YOUTUBE_PLAYLIST_ORDERS } from './playlists'
 import { getYouTubeChannelKey, getYouTubeSyncKey } from './youtube-account-state'
 import { setYouTubePlaylistChangeListener } from './youtube-playlist-changes'
-import { DBPlaylistHandlers, DBProfileHandlers, getDataScope, withDataScope } from '../../datastores/handlers/index'
+import { DBPlaylistHandlers, getDataScope, withDataScope } from '../../datastores/handlers/index'
 import { startProgressBarOperation } from './progressBar'
 import { dataScopeLoading } from './sync-data-scope.js'
 import { playlistGroupKey } from './playlist-groups'
@@ -256,8 +256,8 @@ async function removeUnsyncedPlaylists(account) {
 }
 
 /** The channels in All Channels now, which the YouTube account syncs with. */
-function mainChannelIds(profiles = store.getters.getProfileList) {
-  return new Set(profiles.find(profile => profile._id === MAIN_PROFILE_ID)?.subscriptions.map(channel => channel.id))
+function mainChannelIds() {
+  return new Set(store.getters.getProfileList.find(profile => profile._id === MAIN_PROFILE_ID)?.subscriptions.map(channel => channel.id))
 }
 
 /**
@@ -406,6 +406,11 @@ export function mirrorYouTubeSubscription(channelIds, subscribed, account = getC
 async function pushSubscriptions(channelIds, subscribed, account) {
   const channelKey = getYouTubeChannelKey(account)
   const key = getYouTubeSyncKey(account)
+  // Another window can undo a change while it waits, and send that to YouTube first.
+  const withoutUndone = ids => {
+    const mainIds = mainChannelIds()
+    return ids.filter(id => mainIds.has(id) === subscribed)
+  }
   try {
     // One at a time, and stop at the first failure instead of repeating it.
     // The next sync sends the failed change and the rest again.
@@ -417,20 +422,13 @@ async function pushSubscriptions(channelIds, subscribed, account) {
         // After turning sync off, a channel switch, or signing out, the rest
         // would change subscriptions the user no longer wants changed.
         if (!store.getters.getYouTubeAccountSyncSubscriptions || getYouTubeChannelKey(getCurrentYouTubeAccount()) !== channelKey) return false
-        // Another window can undo the change while it waits, and send that to YouTube first.
-        // Reads the datastore, as its broadcast may still be on its way to the store.
-        const mainIds = await DBProfileHandlers.find().then(mainChannelIds, error => {
-          console.error(error)
-          return mainChannelIds()
-        })
-        const isCurrent = id => mainIds.has(id) === subscribed
-        if (!isCurrent(channelId)) return true
+        if (withoutUndone([channelId]).length === 0) return true
         try {
           await sendSubscription(channelId, subscribed, key)
         } catch (error) {
           await updateSyncState(key, {
             pendingSubscriptions: updatePendingAccountChannelChanges(getSyncState(key).pendingSubscriptions, {
-              failed: channelIds.slice(index).filter(isCurrent),
+              failed: withoutUndone(channelIds.slice(index)),
               subscribed
             })
           }).catch(console.error)

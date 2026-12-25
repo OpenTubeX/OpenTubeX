@@ -105,6 +105,7 @@ import { useListPagination } from '../../composables/useListPagination'
 import { showToast } from '../../helpers/utils'
 import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../helpers/localSearch'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
+import { getCurrentYouTubeAccount } from '../../helpers/api/youtube-account'
 import { mirrorYouTubeSubscription } from '../../helpers/youtube-sync'
 
 /**
@@ -289,8 +290,10 @@ function handleDeletePromptClick(value) {
 
     // Pull only the selected channels, like unsubscribing, so channels added elsewhere stay
     const { isMainProfile } = props
+    // The account can change before the removal is saved
+    const account = getCurrentYouTubeAccount()
     store.dispatch('removeChannelFromProfiles', { channelIds, profileIds }).then(removed => {
-      if (removed && isMainProfile) mirrorYouTubeSubscription(channelIds, false)
+      if (removed && isMainProfile) mirrorYouTubeSubscription(channelIds, false, account)
     })
 
     showToast({ message: t('Profile.Profile has been updated'), icon: ['fas', 'user-check'] })
