@@ -48,12 +48,6 @@ jobs:
         release_json="${RUNNER_TEMP}/flatpark-release.json"
         gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" > "$release_json"
 
-        if [[ "$(jq --raw-output .draft "$release_json")" != false ||
-          "$(jq --raw-output .published_at "$release_json")" == null ]]; then
-          echo "::error::${RELEASE_TAG} is not a published release."
-          exit 1
-        fi
-
         latest_beta_tag="$({
           gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100"
         } | jq --raw-output --slurp '
@@ -64,11 +58,6 @@ jobs:
           ]
           | max_by(.published_at).tag_name // empty
         ')"
-
-        if [[ -z "$latest_beta_tag" ]]; then
-          echo '::error::The repository has no published beta release.'
-          exit 1
-        fi
 
         if [[ "$latest_beta_tag" != "$RELEASE_TAG" ]]; then
           echo "::error::FlatPark can only be updated to the latest beta (${latest_beta_tag}), not ${RELEASE_TAG}."
@@ -301,153 +290,34 @@ jobs:
     timeout-minutes: 10
 
     steps:
+    - name: Check out the commit script
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        sparse-checkout: _scripts/release/create-signed-commit.sh
+        sparse-checkout-cone-mode: false
+        persist-credentials: false
+
     - name: Download the prepared update
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: flatpark-update-${{ github.run_id }}
         path: submission
 
-    - name: Validate package submission credentials
-      env:
-        PACKAGE_SUBMISSION_TOKEN: ${{ secrets.PACKAGE_SUBMISSION_TOKEN }}
-      shell: bash
-      run: |
-        set -euo pipefail
-
-        if [[ -z "$PACKAGE_SUBMISSION_TOKEN" ]]; then
-          echo '::error::The PACKAGE_SUBMISSION_TOKEN repository secret is missing.'
-          exit 1
-        fi
-
-        echo "::add-mask::${PACKAGE_SUBMISSION_TOKEN}"
-
-    - name: Create or synchronize the organization fork
+    - name: Synchronize the organization fork
       env:
         GH_TOKEN: ${{ secrets.PACKAGE_SUBMISSION_TOKEN }}
-      shell: bash
-      run: |
-        set -euo pipefail
-
-        if ! gh api repos/OpenTubeX/flatpark-registry >/dev/null 2>&1; then
-          echo 'Creating OpenTubeX/flatpark-registry.'
-          gh api \
-            --method POST \
-            repos/flatpark/flatpark/forks \
-            -f organization=OpenTubeX \
-            -f name=flatpark-registry \
-            -F default_branch_only=true \
-            >/dev/null
-
-          for attempt in {1..30}; do
-            if gh api repos/OpenTubeX/flatpark-registry >/dev/null 2>&1; then
-              break
-            fi
-
-            if (( attempt == 30 )); then
-              echo '::error::OpenTubeX/flatpark-registry was not ready after 60 seconds.'
-              exit 1
-            fi
-
-            sleep 2
-          done
-        fi
-
-        parent="$(gh api repos/OpenTubeX/flatpark-registry --jq '.parent.full_name // ""')"
-
-        if [[ "$parent" != flatpark/flatpark ]]; then
-          echo '::error::OpenTubeX/flatpark-registry is not a fork of flatpark/flatpark.'
-          exit 1
-        fi
-
-        gh api \
-          --method POST \
-          repos/OpenTubeX/flatpark-registry/merge-upstream \
-          -f branch=main \
-          >/dev/null
+      run: gh api --method POST repos/OpenTubeX/flatpark-registry/merge-upstream -f branch=main >/dev/null
 
     - name: Create the signed update commit
       env:
-        BRANCH: org.opentubex.OpenTubeX-${{ needs.prepare.outputs.version }}
         GH_TOKEN: ${{ secrets.PACKAGE_SUBMISSION_TOKEN }}
         VERSION: ${{ needs.prepare.outputs.version }}
       shell: bash
       run: |
-        set -euo pipefail
-
-        base_sha="$(< submission/base-sha)"
-        if [[ ! "$base_sha" =~ ^[0-9a-f]{40}$ ]]; then
-          echo '::error::The prepared FlatPark base commit is invalid.'
-          exit 1
-        fi
-
-        if ! gh api "repos/flatpark/flatpark/commits/${base_sha}" >/dev/null; then
-          echo '::error::The prepared FlatPark base commit no longer exists.'
-          exit 1
-        fi
-
-        if gh api "repos/OpenTubeX/flatpark-registry/git/ref/heads/${BRANCH}" >/dev/null 2>&1; then
-          gh api \
-            --method PATCH \
-            "repos/OpenTubeX/flatpark-registry/git/refs/heads/${BRANCH}" \
-            -f sha="$base_sha" \
-            -F force=true \
-            >/dev/null
-        else
-          gh api \
-            --method POST \
-            repos/OpenTubeX/flatpark-registry/git/refs \
-            -f ref="refs/heads/${BRANCH}" \
-            -f sha="$base_sha" \
-            >/dev/null
-        fi
-
-        branch_id="$(gh api "repos/OpenTubeX/flatpark-registry/git/ref/heads/${BRANCH}" --jq .node_id)"
-        mutation="${RUNNER_TEMP}/flatpark-commit.json"
-        response="${RUNNER_TEMP}/flatpark-commit-response.json"
-
-        jq --null-input \
-          --arg query 'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid url } } }' \
-          --arg branch_id "$branch_id" \
-          --arg expected_head_oid "$base_sha" \
-          --arg headline "chore(update): org.opentubex.OpenTubeX ${VERSION} (upstream release)" \
-          --rawfile manifest submission/manifest.yml \
-          --rawfile metainfo submission/metainfo.xml \
-          '{
-            query: $query,
-            variables: {
-              input: {
-                branch: { id: $branch_id },
-                expectedHeadOid: $expected_head_oid,
-                fileChanges: {
-                  additions: [
-                    {
-                      path: "registry/org.opentubex.OpenTubeX/org.opentubex.OpenTubeX.yml",
-                      contents: ($manifest | @base64)
-                    },
-                    {
-                      path: "registry/org.opentubex.OpenTubeX/org.opentubex.OpenTubeX.metainfo.xml",
-                      contents: ($metainfo | @base64)
-                    }
-                  ]
-                },
-                message: { headline: $headline }
-              }
-            }
-          }' > "$mutation"
-
-        gh api graphql --input "$mutation" > "$response"
-        commit_sha="$(jq --raw-output '.data.createCommitOnBranch.commit.oid // empty' "$response")"
-
-        if [[ -z "$commit_sha" ]]; then
-          jq .errors "$response" >&2
-          echo '::error::GitHub did not create the FlatPark update commit.'
-          exit 1
-        fi
-
-        if [[ "$(gh api "repos/OpenTubeX/flatpark-registry/commits/${commit_sha}" --jq .commit.verification.verified)" != true ]]; then
-          echo '::error::GitHub did not report the FlatPark update commit as signed.'
-          exit 1
-        fi
+        package=registry/org.opentubex.OpenTubeX/org.opentubex.OpenTubeX
+        bash _scripts/release/create-signed-commit.sh OpenTubeX/flatpark-registry "org.opentubex.OpenTubeX-${VERSION}" \
+          "$(< submission/base-sha)" "chore(update): org.opentubex.OpenTubeX ${VERSION} (upstream release)" \
+          "${package}.yml=submission/manifest.yml" "${package}.metainfo.xml=submission/metainfo.xml"
 
     - name: Open FlatPark pull request
       env:

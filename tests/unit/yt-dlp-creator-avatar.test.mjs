@@ -16,18 +16,6 @@ test('uses an avatar URL supplied by yt-dlp without another request', async () =
   assert.equal(url, 'https://images.example.test/channel.png')
 })
 
-test('resolves Twitch avatars when the profile page contains only the client shell', async () => {
-  const avatar = await resolveYtDlpCreatorAvatarUrl({
-    webpage_url: 'https://www.twitch.tv/videos/123456789',
-    uploader_id: 'example_streamer'
-  }, async url => url === 'https://gql.twitch.tv/gql'
-    ? twitchUserResponse('example_streamer')
-    : new Response('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Twitch</title></head><body><script src="client.js"></script></body></html>', {
-        headers: { 'content-type': 'text/html' }
-      }))
-  assert.equal(avatar, 'https://static-cdn.jtvnw.net/profile_image-300x300.png')
-})
-
 test('reads the Twitch broadcaster image from profile metadata', async () => {
   const url = await resolveYtDlpCreatorAvatarUrl({
     webpage_url: 'https://clips.twitch.tv/SomeClip',

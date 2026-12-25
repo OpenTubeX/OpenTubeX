@@ -254,8 +254,7 @@ public class AppIconTest {
             await(scenario, "!document.querySelector('.appIconPresets').disabled && document.querySelector('.appIconPreset input:checked').value === 'default'");
             assertEquals("default", AppIconPlugin.current(context));
             await(scenario, "!!document.querySelector('.appIconAppliedPrompt')");
-            // Process restart is checked externally in _scripts/android/test-app-icon-restart.mjs:
-            // killing the app would also terminate this instrumentation runner.
+            // Restarting the app here would also end this instrumentation run.
             tap(scenario, ".appIconAppliedPrompt button:last-child");
             await(scenario, "!document.querySelector('.appIconAppliedPrompt')");
         } finally {

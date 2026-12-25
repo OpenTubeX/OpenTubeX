@@ -1,21 +1,17 @@
 import assert from 'node:assert/strict'
-import vm from 'node:vm'
 import test from 'node:test'
 
-import { watchSource as source } from '../helpers/watch-source.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
 
 for (const method of ['getVideoInformationLocal', 'getVideoInformationInvidious']) {
   test(`${method} opens a downloaded file offline without waiting for metadata`, async () => {
-    const start = source.indexOf(`    ${method}:`)
-    const end = source.indexOf('\n    },', start)
-    const context = vm.createContext({
+    const { methods: { [method]: load } } = await loadWatch({
       navigator: { onLine: false },
       getConnectionState: () => 'offline',
       initializeNetworkRecovery: () => ({ ready: Promise.resolve(false) }),
       getLocalVideoInfo: () => new Promise(() => {}),
       invidiousGetVideoInformation: () => new Promise(() => {})
     })
-    const load = vm.runInContext(`({ ${source.slice(start, end)}\n} }).${method}`, context)
     let opened = false
     const watch = {
       getAfterPlaybackStarts: () => async () => {},
@@ -37,10 +33,7 @@ for (const method of ['getVideoInformationLocal', 'getVideoInformationInvidious'
   test(`${method} does not apply an obsolete video load after waiting for connectivity`, async () => {
     let ready
     const pending = new Promise(resolve => { ready = resolve })
-    const context = vm.createContext({ getConnectionState: () => 'offline', initializeNetworkRecovery: () => ({ ready: pending }) })
-    const start = source.indexOf(`    ${method}:`)
-    const end = source.indexOf('\n    },', start)
-    const load = vm.runInContext(`({ ${source.slice(start, end)}\n} }).${method}`, context)
+    const { methods: { [method]: load } } = await loadWatch({ getConnectionState: () => 'offline', initializeNetworkRecovery: () => ({ ready: pending }) })
     const watch = {
       getAfterPlaybackStarts: () => async () => {},
       holdCurrentMedia: () => null,
@@ -57,10 +50,9 @@ for (const method of ['getVideoInformationLocal', 'getVideoInformationInvidious'
   })
 }
 
+const { methods: { finishDownloadedPlaybackWithoutMetadata: finish, handleDownloadConnectionChange: handle } } = await loadWatch()
+
 test('offline download restores the matching file channel before initializing preferences', () => {
-  const start = source.indexOf('    finishDownloadedPlaybackWithoutMetadata:')
-  const end = source.indexOf('\n    },', start)
-  const finish = vm.runInNewContext(`({ ${source.slice(start, end)}\n} }).finishDownloadedPlaybackWithoutMetadata`)
   const watch = {
     videoId: 'video',
     localPlaybackDownloadId: 'download',
@@ -78,9 +70,6 @@ test('offline download restores the matching file channel before initializing pr
 
 for (const existing of [false, true]) {
   test(`older offline downloads recover channel details from ${existing ? 'loaded metadata' : 'history'}`, () => {
-    const start = source.indexOf('    finishDownloadedPlaybackWithoutMetadata:')
-    const end = source.indexOf('\n    },', start)
-    const finish = vm.runInNewContext(`({ ${source.slice(start, end)}\n} }).finishDownloadedPlaybackWithoutMetadata`)
     const watch = {
       videoId: 'video',
       localPlaybackDownloadId: 'download',
@@ -98,9 +87,6 @@ for (const existing of [false, true]) {
 }
 
 test('disconnecting preserves loaded panels and cancels network autoplay', () => {
-  const start = source.indexOf('    handleDownloadConnectionChange({ detail }) {')
-  const end = source.indexOf('\n    handleUpcomingPlaylistVideosChange(', start)
-  const handle = vm.runInNewContext(`({ ${source.slice(start, end)} }).handleDownloadConnectionChange`)
   const closed = []
   const watch = {
     isLoading: false,

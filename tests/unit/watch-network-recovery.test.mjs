@@ -1,16 +1,8 @@
 import assert from 'node:assert/strict'
 import { usesInvidiousApi } from '../../src/apiBackends.js'
 import test from 'node:test'
-import vm from 'node:vm'
 import { createNetworkRecovery } from '../../src/renderer/helpers/networkRecovery.js'
-import { loadVideoInfoLoadMethods } from '../helpers/watch-video-info-load.mjs'
-import { watchSource as source } from '../helpers/watch-source.mjs'
-
-const start = source.indexOf('    getVideoInformationLocal: async function (')
-const end = source.indexOf('\n    async runIpBlockRecoveryScriptAndReload()', start)
-const methodsSource = source.slice(start, end)
-const currentLoadStart = source.indexOf('    isCurrentVideoLoad: function (')
-const currentLoadSource = source.slice(currentLoadStart, source.indexOf('\n    isYtDlpPlaybackRequested:', currentLoadStart))
+import { loadWatch } from '../helpers/watch.mjs'
 
 for (const backend of ['local', 'invidious']) {
   for (const scenario of ['reconnect', 'navigate away', 'downloaded playback']) {
@@ -24,12 +16,13 @@ for (const backend of ['local', 'invidious']) {
         requests++
         throw new Error('Video unavailable')
       })
-      const methods = vm.runInNewContext(`({${methodsSource}${currentLoadSource}})`, {
+      const { methods } = await loadWatch({
+        process: { env: { SUPPORTS_LOCAL_API: true } },
+        usesInvidiousApi,
+        console: { error() {} },
         initializeNetworkRecovery: () => recovery,
         getConnectionState: () => recovery.state,
         localFallbackSignal: (_options, signal) => signal,
-        preferredApiSignal: (_options, signal) => signal,
-        requestLocalWithFallback: (_options, signal, request) => request(signal),
         getLocalVideoInfo: request,
         invidiousGetVideoInformation: request,
         invidiousFallbackSignal: () => undefined,
@@ -37,11 +30,6 @@ for (const backend of ['local', 'invidious']) {
       const watch = {
         getAfterPlaybackStarts: () => async () => {},
         ...methods,
-        ...loadVideoInfoLoadMethods({
-          process: { env: { SUPPORTS_LOCAL_API: true } },
-          usesInvidiousApi,
-          console: { error() {} },
-        }),
         firstLoad: true,
         isLoading: true,
         videoLoadGeneration: 1,

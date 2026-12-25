@@ -1,29 +1,22 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
-import vm from 'node:vm'
 import test from 'node:test'
 import { classifyRequestFailure } from '../../src/renderer/helpers/api/requestDiagnostics.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const source = await readFile(new URL('../../src/renderer/helpers/androidLocalNetwork.js', import.meta.url), 'utf8')
-
-function fixture (native, env = { IS_CAPACITOR: true, IS_ANDROID: true }, message = 'Nearby devices permission was denied', hiddenRenderer = false) {
-  const context = vm.createContext({
-    process: { env },
-    registerPlugin: () => native,
+async function fixture (native, message = 'Nearby devices permission was denied', hiddenRenderer = false) {
+  const { ensureAndroidLocalNetworkAccess } = await loadModule('src/renderer/helpers/androidLocalNetwork.js', {
+    process: { env: { IS_CAPACITOR: true, IS_ANDROID: true } },
     registerPluginOnce: () => native,
-    i18n: { global: { t: () => message } },
     isAndroidBackgroundRenderer: hiddenRenderer,
-  })
-  vm.runInContext(source.replace(/^import .*\n/gm, '').replace('export async function', 'async function')
-    .replace("await import('../i18n/index.js')", '({ default: globalThis.i18n })'), context)
-  return context.ensureAndroidLocalNetworkAccess
+  }, { modules: { 'src/renderer/i18n/index.js': { default: { global: { t: () => message } } } } })
+  return ensureAndroidLocalNetworkAccess
 }
 
 test('LAN requests share a permission prompt and resume only after a grant', async () => {
   let finish
   let prompts = 0
   const permission = new Promise(resolve => { finish = resolve })
-  const access = fixture({
+  const access = await fixture({
     checkAccess: async () => ({ required: true }),
     requestPermissions: () => { prompts++; return permission },
   })
@@ -40,10 +33,10 @@ test('LAN requests share a permission prompt and resume only after a grant', asy
 
 test('the renderer that syncs while the app is closed rejects LAN requests instead of prompting', async () => {
   let prompts = 0
-  const access = fixture({
+  const access = await fixture({
     checkAccess: async () => ({ required: true }),
     requestPermissions: async () => { prompts++; return { localNetwork: 'granted' } },
-  }, undefined, undefined, true)
+  }, undefined, true)
   // Without an activity, a permission request would crash the app's process.
   await assert.rejects(access({ url: 'http://192.168.1.2' }), error => error.code === 'LOCAL_ACCESS_DENIED')
   assert.equal(prompts, 0)
@@ -51,7 +44,7 @@ test('the renderer that syncs while the app is closed rejects LAN requests inste
 
 test('denying LAN permission rejects the request and a later request can recover', async () => {
   let permission = 'denied'
-  const access = fixture({
+  const access = await fixture({
     checkAccess: async () => ({ required: true }),
     requestPermissions: async () => ({ localNetwork: permission }),
   })
@@ -65,10 +58,10 @@ test('denying LAN permission rejects the request and a later request can recover
 })
 
 test('localized permission denials never enter network recovery', async () => {
-  const access = fixture({
+  const access = await fixture({
     checkAccess: async () => ({ required: true }),
     requestPermissions: async () => ({ localNetwork: 'denied' }),
-  }, { IS_CAPACITOR: true, IS_ANDROID: true }, 'Local network permission was denied')
+  }, 'Local network permission was denied')
   await assert.rejects(access(), error => {
     assert.equal(error.code, 'LOCAL_ACCESS_DENIED')
     assert.equal(error.message, 'Local network permission was denied')
@@ -79,7 +72,7 @@ test('localized permission denials never enter network recovery', async () => {
 
 test('public networking skips the permission prompt', async () => {
   const received = []
-  const access = fixture({
+  const access = await fixture({
     // Android 17 without the permission: only a check with a host can answer "not required"
     checkAccess: async options => { received.push(options); return { required: options.url === undefined } },
     requestPermissions: () => { assert.fail('No permission prompt is needed') },
@@ -91,7 +84,7 @@ test('public networking skips the permission prompt', async () => {
 
 test('older Android versions ask the bridge once for all requests', async () => {
   let checks = 0
-  const access = fixture({
+  const access = await fixture({
     checkAccess: async () => { checks++; return { required: false } },
     requestPermissions: () => { assert.fail('No permission prompt is needed') },
   })
@@ -101,7 +94,7 @@ test('older Android versions ask the bridge once for all requests', async () => 
 })
 
 test('background permission checks do not open another system prompt after denial', async () => {
-  const access = fixture({
+  const access = await fixture({
     checkAccess: async () => ({ required: true }),
     requestPermissions: () => assert.fail('Background retries must not request consent again'),
   })
@@ -110,13 +103,10 @@ test('background permission checks do not open another system prompt after denia
 
 test('saving an enabled LAN proxy does not depend on access permission', async () => {
   const calls = []
-  const context = vm.createContext({
+  const { configureAndroidProxy } = await loadModule('src/renderer/helpers/androidProxy.js', {
     process: { env: { IS_CAPACITOR: true, IS_ANDROID: true } },
-    registerPlugin: () => ({ configure: async options => { calls.push(['configure', options.enabled]) } }),
     registerPluginOnce: () => ({ configure: async options => { calls.push(['configure', options.enabled]) } }),
   })
-  const proxySource = await readFile(new URL('../../src/renderer/helpers/androidProxy.js', import.meta.url), 'utf8')
-  vm.runInContext(proxySource.replace(/^import .*\n/gm, '').replace(/^export /gm, ''), context)
-  await context.configureAndroidProxy({ useProxy: true, proxyHostname: '192.168.1.2' })
+  await configureAndroidProxy({ useProxy: true, proxyHostname: '192.168.1.2' })
   assert.deepEqual(calls, [['configure', true]])
 })

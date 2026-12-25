@@ -1,23 +1,19 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
+import { ref } from 'vue'
 
-const backSource = readFileSync(new URL('../../src/renderer/composables/useAndroidBack.js', import.meta.url), 'utf8')
-const start = backSource.indexOf('function getAndroidBackTarget() {')
-const source = backSource.slice(start, backSource.indexOf('\n  async function handleAndroidBack()', start))
+import { loadModule } from '../helpers/load-module.mjs'
 
 for (const focusedInsideOverview of [false, true]) {
-  test(`Android Back prioritizes the tab overview and preserves ${focusedInsideOverview ? 'nested action focus' : 'background search'}`, () => {
+  test(`Android Back prioritizes the tab overview and preserves ${focusedInsideOverview ? 'nested action focus' : 'background search'}`, async () => {
     class Element {}
     const focused = new Element()
     const overview = new Element()
     overview.contains = element => focusedInsideOverview && element === focused
     const search = new Element()
     search.contains = element => !focusedInsideOverview && element === focused
-    const getTarget = vm.runInNewContext(`${source}\ngetAndroidBackTarget`, {
+    const { useAndroidBack } = await loadModule('src/renderer/composables/useAndroidBack.js', {
       HTMLElement: Element,
-      settingsWindowOpen: { value: false },
       document: {
         activeElement: focused,
         querySelectorAll: () => [],
@@ -27,6 +23,7 @@ for (const focusedInsideOverview of [false, true]) {
         })[selector] ?? null,
       },
     })
-    assert.equal(getTarget(), focusedInsideOverview ? focused : overview)
+    const { getAndroidBackTarget } = useAndroidBack({ settingsWindowOpen: ref(false) })
+    assert.equal(getAndroidBackTarget(), focusedInsideOverview ? focused : overview)
   })
 }

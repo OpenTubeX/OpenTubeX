@@ -1,27 +1,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { runInNewContext } from 'node:vm'
 import { isHistoryEntryWatched } from '../../src/history.js'
 import { addAppExitTask, removeAppExitTask, runAppExitTasks, trackAppExitWrite } from '../../src/renderer/helpers/appExit.js'
 import { createWatchTimeTracker } from '../../src/renderer/helpers/watchTimeTracker.js'
-import { connectPlayerScope, playerStatement } from '../helpers/player-source.mjs'
-import { watchMembers } from '../helpers/watch-source.mjs'
+import { runPlayerComposables } from '../helpers/player-composables.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
 
-const { _saveWatchProgress, addToHistory, writeHistory } = runInNewContext(`({
-  ${watchMembers('_saveWatchProgress')}
-  ${watchMembers('addToHistory', 'writeHistory', 'engageHistory', 'startPlaybackHistory')}
-})`, { isHistoryEntryWatched, trackAppExitWrite: write => write })
-
-const timestampMethods = runInNewContext(`({
-  ${watchMembers('getWatchedProgress', 'getTimestamp')}
-})`)
+const { methods } = await loadWatch({ isHistoryEntryWatched, trackAppExitWrite: write => write })
+const { _saveWatchProgress, addToHistory, lastViewedPlaylistUpdate, refreshHistoryMetadata, startPlaybackHistory, writeHistory } = methods
 
 test('receiver buffering resets watched-time accounting without changing pause state', () => {
   let now = Date.now()
-  const { isPlaybackPaused } = runInNewContext(`({
-    ${watchMembers('isPlaybackPaused')}
-  })`)
-  const view = { isPlaybackPaused, chromecastStatus: { paused: false, buffering: false } }
+  const view = { isPlaybackPaused: methods.isPlaybackPaused, chromecastStatus: { paused: false, buffering: false } }
   const tracker = createWatchTimeTracker(
     () => !view.isPlaybackPaused() && !view.chromecastStatus?.buffering,
     async () => {},
@@ -113,7 +103,8 @@ test('failed watch-time writes stay pending and retry without counting the time 
 
 test('timestamp actions use the active receiver position and return to local playback', () => {
   const view = {
-    ...timestampMethods,
+    getWatchedProgress: methods.getWatchedProgress,
+    getTimestamp: methods.getTimestamp,
     isLoading: false,
     chromecastActive: true,
     chromecastStatus: { currentTime: 28.75 },
@@ -131,30 +122,18 @@ test('timestamp actions use the active receiver position and return to local pla
   assert.equal(view.getTimestamp(), 0)
 })
 
-const seekingHandler = ['function isEndSeekPosition(', 'function handleSeeking('].map(playerStatement).join('\n')
-
-function fixture(existing = true) {
+async function fixture(existing = true) {
   const element = Object.assign(new EventTarget(), {
     currentTime: 11 * 3600,
   })
   const hasPlaybackPosition = { value: false }
-  const handleSeeking = runInNewContext(`${seekingHandler}; handleSeeking`, connectPlayerScope({
+  const { handleSeeking } = await runPlayerComposables(['useMediaEvents'], {
     hasLoaded: { value: false },
-    mediaFrameLoaded: false,
-    startPositionSeekPending: false,
-    seekRevealsFrame: false,
-    rewindOnResumePausedAt: null,
     hasPlaybackPosition,
     playbackEnded: { value: false },
     shortsNavigationSuspended: { value: false },
-    endSeekTarget: null,
     video: { value: element },
-    cancelSponsorBlockSkipSchedule() {},
-    handleAbRepeatSeeking() {},
-    sleepTimer: { checkChapterBoundary() {} },
-    syncPlayPauseControlIcons() {},
-    emit() {},
-  }))
+  })
   const player = {
     hasLoaded: false,
     get hasPlaybackPosition() { return hasPlaybackPosition.value },
@@ -186,8 +165,8 @@ function fixture(existing = true) {
   return { element, player, history, view, save: () => _saveWatchProgress.call(view) }
 }
 
-test('saves a seek to 0 before the player finishes loading', () => {
-  const f = fixture()
+test('saves a seek to 0 before the player finishes loading', async () => {
+  const f = await fixture()
   f.element.currentTime = 0
   f.element.dispatchEvent(new Event('seeking'))
   assert.equal(f.element.currentTime, 0)
@@ -196,8 +175,8 @@ test('saves a seek to 0 before the player finishes loading', () => {
   assert.equal(f.history.watchProgress, 0)
 })
 
-test('leaving before any playback position is established preserves saved progress', () => {
-  const f = fixture()
+test('leaving before any playback position is established preserves saved progress', async () => {
+  const f = await fixture()
   f.save()
   assert.equal(f.history.watchProgress, 11 * 3600)
   f.player.hasLoaded = true
@@ -206,8 +185,8 @@ test('leaving before any playback position is established preserves saved progre
 })
 
 for (const reason of ['teardown', 'background', 'never presented', 'not ready']) {
-  test(`does not save a pending seek during ${reason}`, () => {
-    const f = fixture()
+  test(`does not save a pending seek during ${reason}`, async () => {
+    const f = await fixture()
     f.element.currentTime = 4 * 3600
     if (reason === 'teardown') f.view.playerTeardownInProgress = true
     if (reason === 'background') f.view.isCurrentlyPresented = () => false
@@ -217,8 +196,8 @@ for (const reason of ['teardown', 'background', 'never presented', 'not ready'])
     assert.equal(f.history.watchProgress, 11 * 3600)
   })
 }
-test('saves progress while a hidden Watch page plays in the mini player', () => {
-  const f = fixture()
+test('saves progress while a hidden Watch page plays in the mini player', async () => {
+  const f = await fixture()
   f.element.currentTime = 4 * 3600
   f.element.dispatchEvent(new Event('seeking'))
   f.view.isCurrentlyPresented = () => false
@@ -227,8 +206,8 @@ test('saves progress while a hidden Watch page plays in the mini player', () => 
   assert.equal(f.history.watchProgress, 4 * 3600)
 })
 
-test('a seek before the first load creates a complete new history entry', () => {
-  const f = fixture(false)
+test('a seek before the first load creates a complete new history entry', async () => {
+  const f = await fixture(false)
   f.element.currentTime = 14400
   f.element.dispatchEvent(new Event('seeking'))
   f.save()
@@ -239,8 +218,8 @@ test('a seek before the first load creates a complete new history entry', () => 
   assert.ok(f.history.timeWatched > 0)
 })
 
-test('a save before the first history write lands keeps a watched mark that is still saving', () => {
-  const f = fixture(false)
+test('a save before the first history write lands keeps a watched mark that is still saving', async () => {
+  const f = await fixture(false)
   f.view.watchedMarkPendingVideoIds.add(f.view.videoId)
   f.element.currentTime = 50000
   f.element.dispatchEvent(new Event('seeking'))
@@ -250,9 +229,6 @@ test('a save before the first history write lands keeps a watched mark that is s
 })
 
 test('late /next metadata replaces the /player metadata once the pending history write lands', async () => {
-  const { refreshHistoryMetadata } = runInNewContext(`({
-    ${watchMembers('refreshHistoryMetadata')}
-  })`)
   const history = new Map()
   let finishFirstWrite
   const view = {
@@ -378,11 +354,6 @@ test('a save while the startup history read failed keeps the stored record once 
 })
 
 test('joining the history with progress saving off keeps the stored progress the startup read missed, and saves the playlist after it', async () => {
-  const playlistSource = watchMembers('lastViewedPlaylistUpdate')
-  const { startPlaybackHistory, lastViewedPlaylistUpdate } = runInNewContext(`({
-    ${watchMembers('startPlaybackHistory')}
-    ${playlistSource.slice(0, playlistSource.lastIndexOf('    /**'))}
-  })`, { isHistoryEntryWatched, process: { env: {} } })
   const stored = { videoId: 'aaaaaaaaaaa', watchProgress: 30, isWatched: false }
   const history = new Map()
   const writes = []
@@ -428,11 +399,6 @@ test('joining the history with progress saving off keeps the stored progress the
 })
 
 test('while history is deferred, the playlist is saved after the next record write that succeeds, also for a cached entry', async () => {
-  const playlistSource = watchMembers('lastViewedPlaylistUpdate')
-  const { startPlaybackHistory, lastViewedPlaylistUpdate } = runInNewContext(`({
-    ${watchMembers('startPlaybackHistory')}
-    ${playlistSource.slice(0, playlistSource.lastIndexOf('    /**'))}
-  })`, { isHistoryEntryWatched, process: { env: {} } })
   const writes = []
   let failWrite = true
   const view = {

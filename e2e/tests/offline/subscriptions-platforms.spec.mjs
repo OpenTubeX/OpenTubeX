@@ -966,7 +966,7 @@ test.describe('Channels on other platforms', () => {
     })
   })
 
-  test('searches Twitch for channels and videos, and follows a channel from the results', async ({ app, page }) => {
+  test('searches Twitch for channels and videos, and follows a channel from the results', async ({ page }) => {
     await mockTwitch(page, { [CHANNEL.id]: twitchUser(CHANNEL), [OTHER_CHANNEL.id]: twitchUser(OTHER_CHANNEL) })
     await page.locator(sel.searchInput).fill('stream')
     await page.locator(sel.searchInput).press('Enter')

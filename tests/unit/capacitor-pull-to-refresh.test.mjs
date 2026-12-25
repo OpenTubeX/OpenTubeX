@@ -1,40 +1,28 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
-import { computed, reactive, ref, watch } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { tabLifecycleService } from '../../src/renderer/tabs/TabLifecycleService.js'
+import { loadModule } from '../helpers/load-module.mjs'
+import { setUpComponent } from '../helpers/mount-component.mjs'
 
-const source = (await readFile(new URL('../../src/renderer/helpers/capacitorPullToRefresh.js', import.meta.url), 'utf8'))
-  .replace(/^import .*\n/gm, '')
-  .replace(/^export /gm, '')
-
-const refreshWidgetSource = (await readFile(new URL('../../src/renderer/components/FtRefreshWidget/FtRefreshWidget.vue', import.meta.url), 'utf8'))
-  .split('<script setup>')[1].split('</script>')[0]
-  .replace(/^import .*\n/gm, '')
-
-function mountFeedRefreshWidget(state) {
+async function mountFeedRefreshWidget(state) {
   const presented = ref(true)
   let unregister
-  vm.runInNewContext(refreshWidgetSource, {
-    computed,
-    ref,
-    watch,
-    onMounted: () => {},
-    onBeforeUnmount: () => {},
-    defineProps: () => ({ disableRefresh: false, refreshInProgress: false }),
-    defineEmits: () => event => state.calls.push(`feed:${event}`),
-    useI18n: () => ({ t: key => key }),
-    store: { getters: state.getters },
-    useTabContext: () => ({ isTabPresented: presented }),
-    useTabLifecycle: hooks => { unregister = tabLifecycleService.register(state.tab.id, hooks) },
-    isAppHidden: () => state.document.hidden,
-    document: state.document
+  await setUpComponent('src/renderer/components/FtRefreshWidget/FtRefreshWidget.vue', {
+    props: { disableRefresh: false, refreshInProgress: false, onClick: () => state.calls.push('feed:click') },
+    stand: {
+      watch,
+      store: { getters: state.getters },
+      useTabContext: () => ({ isTabPresented: presented }),
+      useTabLifecycle: hooks => { unregister = tabLifecycleService.register(state.tab.id, hooks) },
+      isAppHidden: () => state.document.hidden,
+      document: state.document,
+    },
   })
   return { presented, unmount: () => unregister() }
 }
 
-function setup({ handled = false, fail = false, enabled = true, lifecycle } = {}) {
+async function setup({ handled = false, fail = false, enabled = true, lifecycle } = {}) {
   const calls = []
   const tab = { id: 'a', route: { name: 'subscriptions', fullPath: '/subscriptions' }, refreshKey: 0 }
   const body = {}
@@ -59,14 +47,11 @@ function setup({ handled = false, fail = false, enabled = true, lifecycle } = {}
     setEnabled: async ({ enabled }) => calls.push(enabled),
     finish: async () => calls.push('finish')
   }
-  const api = vm.runInNewContext(`${source}\n({ canPullToRefreshTarget, initializeCapacitorPullToRefresh })`, {
+  const api = await loadModule('src/renderer/helpers/capacitorPullToRefresh.js', {
     Capacitor: { isPluginAvailable: () => true },
-    registerPlugin: () => plugin,
     registerPluginOnce: () => plugin,
     window,
     document,
-    Date,
-    setTimeout,
     getComputedStyle: element => ({ overflowX: 'visible', overflowY: 'visible', getPropertyValue: () => '#ffffff', ...element.style }),
     resolveColorProperty: () => '#ffffff',
     store: { getters, watch: (getter, callback, options) => watch(() => getter({}, getters), callback, options) },
@@ -91,8 +76,8 @@ function setup({ handled = false, fail = false, enabled = true, lifecycle } = {}
 }
 
 test('refreshes the watch page instead of the subscriptions retained behind it', async () => {
-  const state = setup({ lifecycle: tabLifecycleService })
-  const widget = mountFeedRefreshWidget(state)
+  const state = await setup({ lifecycle: tabLifecycleService })
+  const widget = await mountFeedRefreshWidget(state)
   const remove = await state.api.initializeCapacitorPullToRefresh()
   try {
     state.tab.route = { name: 'watch', fullPath: '/watch/video' }
@@ -112,7 +97,7 @@ test('refreshes the watch page instead of the subscriptions retained behind it',
 })
 
 test('starts disabled when the saved preference is off and enables without restarting', async () => {
-  const state = setup({ enabled: false })
+  const state = await setup({ enabled: false })
   const remove = await state.api.initializeCapacitorPullToRefresh()
   assert.deepEqual(state.calls, [false])
   assert.equal(state.window.__opentubexPullToRefresh(0.5, 0.5), null)
@@ -125,7 +110,7 @@ test('starts disabled when the saved preference is off and enables without resta
 })
 
 test('opting out immediately disables native gestures and rejects a pending refresh', async () => {
-  const state = setup()
+  const state = await setup()
   const remove = await state.api.initializeCapacitorPullToRefresh()
   const context = state.window.__opentubexPullToRefresh(0.5, 0.5)
   state.getters.getEnablePullToRefresh = false
@@ -140,8 +125,8 @@ test('opting out immediately disables native gestures and rejects a pending refr
   assert.deepEqual(state.calls, callsBeforeChange, 'disposal stops watching the setting')
 })
 
-test('accepts page content at the top, including fractional scroll offsets', () => {
-  const { api, child, root } = setup()
+test('accepts page content at the top, including fractional scroll offsets', async () => {
+  const { api, child, root } = await setup()
   const emptySpace = { closest: () => null, contains: element => element === root }
   assert.equal(api.canPullToRefreshTarget(emptySpace, root, 0), true, 'below a short page')
   assert.equal(api.canPullToRefreshTarget(child, root, 0.4), true)
@@ -151,7 +136,7 @@ test('accepts page content at the top, including fractional scroll offsets', () 
 })
 
 test('blocks native pull to refresh only while the Shorts player is active', async () => {
-  const state = setup()
+  const state = await setup()
   state.tab.route = { fullPath: '/watch/short?short=true', query: { short: 'true' } }
   const remove = await state.api.initializeCapacitorPullToRefresh()
   assert.equal(state.window.__opentubexPullToRefresh(0.5, 0.5)?.tabId, 'a')
@@ -170,8 +155,8 @@ test('blocks native pull to refresh only while the Shorts player is active', asy
   remove()
 })
 
-test('leaves controls, players, inert content and nested scrolling alone', () => {
-  const { api, child, root } = setup()
+test('leaves controls, players, inert content and nested scrolling alone', async () => {
+  const { api, child, root } = await setup()
   child.closest = () => ({})
   assert.equal(api.canPullToRefreshTarget(child, root, 0), false)
   child.closest = () => null
@@ -187,7 +172,7 @@ test('leaves controls, players, inert content and nested scrolling alone', () =>
 })
 
 test('captures the originating tab and blocks loading, dialogs, fullscreen and utility pages', async () => {
-  const state = setup()
+  const state = await setup()
   await state.api.initializeCapacitorPullToRefresh()
   const probe = () => state.window.__opentubexPullToRefresh(0.5, 0.5)
   assert.equal(probe().tabId, 'a')
@@ -209,7 +194,7 @@ test('captures the originating tab and blocks loading, dialogs, fullscreen and u
 
 for (const handled of [false, true]) {
   test(handled ? 'uses the feed refresh without remounting cached subscriptions' : 'reloads pages without a feed refresh handler', async () => {
-    const state = setup({ handled })
+    const state = await setup({ handled })
     const remove = await state.api.initializeCapacitorPullToRefresh()
     await state.refresh(state.window.__opentubexPullToRefresh(0.5, 0.5))
     assert.deepEqual(state.calls, handled ? [true, 'refresh:a', 'finish'] : [true, 'refresh:a', 'reload:a', 'finish'])
@@ -221,7 +206,7 @@ for (const handled of [false, true]) {
 
 for (const change of [state => { state.tab.id = 'b' }, state => { state.tab.route.fullPath = '/history' }]) {
   test('ignores a gesture from a replaced tab or route', async () => {
-    const state = setup()
+    const state = await setup()
     await state.api.initializeCapacitorPullToRefresh()
     const context = state.window.__opentubexPullToRefresh(0.5, 0.5)
     change(state)
@@ -231,7 +216,7 @@ for (const change of [state => { state.tab.id = 'b' }, state => { state.tab.rout
 }
 
 test('finishes on reload failure and ignores duplicate refresh events', async () => {
-  const state = setup({ fail: true })
+  const state = await setup({ fail: true })
   await state.api.initializeCapacitorPullToRefresh()
   const context = state.window.__opentubexPullToRefresh(0.5, 0.5)
   await Promise.all([state.refresh(context), state.refresh(context)])
@@ -239,7 +224,7 @@ test('finishes on reload failure and ignores duplicate refresh events', async ()
 })
 
 test('an unrelated background subscription refresh does not keep a page spinner running', async () => {
-  const state = setup()
+  const state = await setup()
   state.tab.route = { name: 'home', fullPath: '/home' }
   await state.api.initializeCapacitorPullToRefresh()
   state.getters.getSubscriptionFeedRefreshInProgress = true

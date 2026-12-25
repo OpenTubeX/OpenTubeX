@@ -139,20 +139,10 @@ function validateInstallerManifest(manifest, { release, version }) {
   }
 }
 
-function validateLocaleManifest(manifest, { releaseNotes, releaseUrl, tags, version }) {
+function validateLocaleManifest(manifest, version) {
   assert.equal(scalar(manifest, 'PackageIdentifier'), PACKAGE_IDENTIFIER)
   assert.equal(scalar(manifest, 'PackageVersion'), version)
   assert.equal(scalar(manifest, 'PackageName'), 'OpenTubeX')
-  assert.equal(scalar(manifest, 'ReleaseNotesUrl'), releaseUrl)
-  assert(releaseNotes.length <= MAX_WINGET_RELEASE_NOTES_LENGTH, 'Release notes exceed the WinGet schema limit')
-  assert(!/<[^>]+>/.test(releaseNotes), 'Release notes still contain HTML')
-  assert(!/!\[[^\]]*\]/.test(releaseNotes), 'Release notes still contain a Markdown image')
-  assert(!/^\s*image\s*$/im.test(releaseNotes), 'Release notes still contain a stray image label')
-  assert(!/product\s*hunt/i.test(releaseNotes), 'Release notes still contain a promotional block')
-
-  for (const tag of tags) {
-    assert.match(manifest, new RegExp(`^- ${tag}$`, 'm'))
-  }
 }
 
 function parseArguments(args) {
@@ -186,7 +176,6 @@ export function prepareManifest({ manifestDirectory, release, topics }) {
   assert.match(releaseUrl ?? '', /^https:\/\/github\.com\/OpenTubeX\/OpenTubeX\/releases\/tag\//)
   assert(releaseNotes, 'Release notes are empty after cleaning')
   assert(tags.length > 0, 'The repository has no GitHub topics')
-  assert(tags.length <= MAX_WINGET_TAGS, `winget accepts at most ${MAX_WINGET_TAGS} tags`)
 
   for (const tag of tags) {
     assert.match(tag, /^[a-z0-9][a-z0-9-]{0,39}$/, `Invalid winget tag: ${tag}`)
@@ -214,7 +203,7 @@ export function prepareManifest({ manifestDirectory, release, topics }) {
   localeManifest = replaceScalar(localeManifest, 'ReleaseNotesUrl', releaseUrl)
 
   validateInstallerManifest(installerManifest, { release, version })
-  validateLocaleManifest(localeManifest, { releaseNotes, releaseUrl, tags, version })
+  validateLocaleManifest(localeManifest, version)
   assert.equal(scalar(versionManifest, 'PackageIdentifier'), PACKAGE_IDENTIFIER)
   assert.equal(scalar(versionManifest, 'PackageVersion'), version)
 

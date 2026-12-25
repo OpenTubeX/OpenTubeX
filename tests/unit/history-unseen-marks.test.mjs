@@ -1,25 +1,15 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { compileFunction } from 'node:vm'
-import { toRaw } from 'vue'
-import * as historyHelpers from '../../src/history.js'
 import * as seenHelpers from '../../src/subscriptionSeenVideos.js'
 import * as seenMarks from '../../src/seenMarks.js'
-import { migrateStoredSettings } from '../../src/datastores/settingsMigrations.js'
-import * as secretSettings from '../../src/datastores/secretSettings.js'
-import { getSecretCipher } from '../../src/datastores/secretCipher.js'
-import * as seenMarkSettings from '../../src/subscriptionSeenMarkSettings.js'
-import { memoryDatastore } from '../helpers/memory-datastore.mjs'
-import { createSerialQueue } from '../../src/serialQueue.js'
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const source = await readFile(new URL('../../src/renderer/store/modules/history.js', import.meta.url), 'utf8')
-const baseSource = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
 const byVideoId = marks => marks.toSorted((a, b) => a.videoId.localeCompare(b.videoId))
 const record = videoId => ({ videoId, isWatched: false, isMembersOnly: false, watchProgress: 123, lengthSeconds: 200, timeWatched: 1 })
 
-async function fixture(fail = false) {
-  const db = { history: memoryDatastore('history'), settings: memoryDatastore('settings') }
+async function fixture(t, fail = false) {
+  const { db, History } = await loadDatastoreHandlers(t, { console: { error() {} } })
   const savedMarks = [
     { videoId: 'unseen', seenAt: 100, unseenAt: 100, isMembersOnly: true },
     { videoId: 'seen', seenAt: 200, unseenAt: 100 },
@@ -27,13 +17,8 @@ async function fixture(fail = false) {
   await db.settings.insertAsync({ _id: 'subscriptionSeenVideos', value: JSON.stringify(savedMarks) })
   const records = ['unseen', 'seen', 'unrelated'].map(record)
   await db.history.insertAsync(records)
-  const baseDependencies = { db, createSerialQueue, ...historyHelpers, ...seenHelpers, ...seenMarks, ...seenMarkSettings, ...secretSettings, getSecretCipher, migrateStoredSettings, console: { error() {} } }
-  const History = compileFunction(baseSource.slice(baseSource.indexOf('class Settings {'), baseSource.indexOf('\nclass WatchStats {')) +
-    '\nreturn History', Object.keys(baseDependencies))(...Object.values(baseDependencies))
   if (fail) History.updateSubscriptionState = async () => { throw new Error('history persistence failed') }
-  const dependencies = { toRaw, ...historyHelpers, DBHistoryHandlers: History, console: { error() {} } }
-  const module = compileFunction(source.replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-    .replace('export default', 'return'), Object.keys(dependencies))(...Object.values(dependencies))
+  const module = (await loadModule('src/renderer/store/modules/history.js', { DBHistoryHandlers: History, console: { error() {} } })).default
   // The marks the renderer shows after each change it applies
   const appliedMarks = []
   const shownMarks = seenMarks.indexSeenMarks(seenHelpers.SEEN_VIDEO_MARKS, savedMarks)
@@ -53,8 +38,8 @@ async function fixture(fail = false) {
 }
 
 for (const bulk of [false, true]) {
-  test(`${bulk ? 'bulk' : 'individual'} mark as watched persists and applies seen marks without changing playback metadata`, async () => {
-    const f = await fixture()
+  test(`${bulk ? 'bulk' : 'individual'} mark as watched persists and applies seen marks without changing playback metadata`, async t => {
+    const f = await fixture(t)
     if (bulk) {
       assert.equal(await f.context.dispatch('markAllHistoryAsWatched'), 3)
     } else {
@@ -77,8 +62,8 @@ for (const bulk of [false, true]) {
     assert.equal(saved.some(mark => mark.videoId === 'unrelated'), false)
   })
 
-  test(`${bulk ? 'bulk' : 'individual'} failed history persistence leaves renderer and marks unchanged`, async () => {
-    const f = await fixture(true)
+  test(`${bulk ? 'bulk' : 'individual'} failed history persistence leaves renderer and marks unchanged`, async t => {
+    const f = await fixture(t, true)
     if (bulk) assert.equal(await f.context.dispatch('markAllHistoryAsWatched'), 0)
     else await f.context.dispatch('updateHistory', { ...record('unseen'), isWatched: true })
     assert.equal(f.context.state.historyCacheById.unseen.isWatched, false)
@@ -86,15 +71,15 @@ for (const bulk of [false, true]) {
   })
 }
 
-test('saving an unwatched history record preserves active unseen marks', async () => {
-  const f = await fixture()
+test('saving an unwatched history record preserves active unseen marks', async t => {
+  const f = await fixture(t)
   await f.context.dispatch('updateHistory', record('unseen'))
   assert.deepEqual(JSON.parse((await f.db.settings.findOneAsync({ _id: 'subscriptionSeenVideos' })).value), f.savedMarks)
   for (const marks of f.appliedMarks) assert.deepEqual(marks, f.savedMarks)
 })
 
-test('marking unseen commits the latest persisted progress instead of stale renderer history', async () => {
-  const f = await fixture()
+test('marking unseen commits the latest persisted progress instead of stale renderer history', async t => {
+  const f = await fixture(t)
   await f.db.history.updateAsync({ videoId: 'unseen' }, { $set: { isWatched: true, watchProgress: 170 } })
   assert.equal(await f.context.dispatch('updateSubscriptionHistory', { unseenVideo: { videoId: 'unseen', isMembersOnly: false } }), 1)
   const cached = f.context.state.historyCacheById.unseen
@@ -105,15 +90,15 @@ test('marking unseen commits the latest persisted progress instead of stale rend
   assert.equal(f.appliedMarks.at(-1).find(mark => mark.videoId === 'unseen').unseenAt >= 100, true)
 })
 
-test('marking unseen without history applies saved marks without creating a renderer record', async () => {
-  const f = await fixture()
+test('marking unseen without history applies saved marks without creating a renderer record', async t => {
+  const f = await fixture(t)
   assert.equal(await f.context.dispatch('updateSubscriptionHistory', { unseenVideo: { videoId: 'no-history', isMembersOnly: false } }), 0)
   assert.equal(f.context.state.historyCacheById['no-history'], undefined)
   assert.equal(f.appliedMarks.at(-1).some(mark => mark.videoId === 'no-history'), true)
 })
 
-test('bulk watched action reports saved history when writing the seen marker fails', async () => {
-  const f = await fixture()
+test('bulk watched action reports saved history when writing the seen marker fails', async t => {
+  const f = await fixture(t)
   f.db.settings.updateAsync = async () => { throw new Error('Seen marker persistence failed') }
   assert.equal(await f.context.dispatch('markAllHistoryAsWatched'), 3)
   for (const videoId of ['unseen', 'seen', 'unrelated']) {

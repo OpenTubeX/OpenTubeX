@@ -1,50 +1,45 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
-import { nextTick, ref, shallowReactive, watch } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 
 import { CHANNEL_HANDLE_REGEX } from '../../src/renderer/helpers/feed-metadata.js'
 import { getAvailableSearchSettings } from '../../src/renderer/helpers/searchPlatforms.js'
 import { defaultSearchSettings, getSearchRouteQuery } from '../../src/searchSettings.js'
+import { setUpComponent } from '../helpers/mount-component.mjs'
 
-const source = readFileSync(new URL('../../src/renderer/components/TopNav/TopNav.vue', import.meta.url), 'utf8')
-const code = source.slice(source.indexOf('async function getSearchDestination('), source.indexOf('async function goToSearch('))
-
-function topNav() {
+async function topNav() {
   const dispatched = []
   const resolved = []
   const searchSettings = ref(defaultSearchSettings('youtube'))
-  const api = vm.runInNewContext(`${code}\n;({ getSearchResultHref, getSearchDestination })`, {
-    ref,
-    shallowReactive,
-    watch,
-    searchSettings,
-    CHANNEL_HANDLE_REGEX,
-    getAvailableSearchSettings,
-    getSearchRouteQuery,
-    console,
-    supportsYtDlp: false,
-    shouldOpenExternalMediaUrl: () => false,
-    store: {
-      getters: { getDisabledPlatforms: [] },
-      dispatch: async (action, url) => {
-        dispatched.push(url)
-        return { urlType: 'video', videoId: 'dQw4w9WgXcQ' }
+  const { getSearchResultHref, getSearchDestination } = await setUpComponent('src/renderer/components/TopNav/TopNav.vue', {
+    stand: {
+      watch,
+      searchSettings,
+      CHANNEL_HANDLE_REGEX,
+      getAvailableSearchSettings,
+      getSearchRouteQuery,
+      supportsYtDlp: false,
+      shouldOpenExternalMediaUrl: () => false,
+      store: {
+        getters: { getDisabledPlatforms: [] },
+        dispatch: async (action, url) => {
+          dispatched.push(url)
+          return { urlType: 'video', videoId: 'dQw4w9WgXcQ' }
+        },
       },
-    },
-    router: {
-      resolve({ path, query }) {
-        resolved.push(path)
-        return { href: `#${path}${query?.time ? `?time=${query.time}` : ''}` }
+      router: {
+        resolve({ path, query }) {
+          resolved.push(path)
+          return { href: `#${path}${query?.time ? `?time=${query.time}` : ''}` }
+        },
       },
-    },
+    }
   })
-  return { ...api, dispatched, resolved, searchSettings }
+  return { getSearchResultHref, getSearchDestination, dispatched, resolved, searchSettings }
 }
 
 test('plain search text resolves its link without URL parsing', async () => {
-  const f = topNav()
+  const f = await topNav()
   assert.equal(f.getSearchResultHref('baking bread'), '#/search/baking%20bread')
   assert.equal(f.getSearchResultHref('baking bread', { time: 'today', features: [] }), '#/search/baking%20bread?time=today')
   assert.deepEqual((await f.getSearchDestination('  baking bread ')).path, '/search/baking%20bread')
@@ -52,7 +47,7 @@ test('plain search text resolves its link without URL parsing', async () => {
 })
 
 test('rendered rows reuse resolved links until the search filters change', async () => {
-  const f = topNav()
+  const f = await topNav()
   for (let render = 0; render < 3; render++) f.getSearchResultHref('baking bread')
   assert.equal(f.resolved.length, 1)
 
@@ -62,7 +57,7 @@ test('rendered rows reuse resolved links until the search filters change', async
 })
 
 test('URLs and handles resolve once through getYoutubeUrlInfo', async () => {
-  const f = topNav()
+  const f = await topNav()
   const url = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
   assert.equal(f.getSearchResultHref(url), undefined)
   assert.equal(f.getSearchResultHref(url), undefined, 'a pending link is not requested again')

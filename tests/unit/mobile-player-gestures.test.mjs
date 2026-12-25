@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import vm from 'node:vm'
-import { createRenderer, nextTick } from 'vue'
+import { createRenderer, nextTick, reactive, ref } from 'vue'
 import { useMobileFullscreenGestures } from '../../src/renderer/components/FtShakaVideoPlayer/opentubex/useMobileFullscreenGestures.js'
 import { TWO_FINGER_TAP_SLOP } from '../../src/renderer/helpers/player/twoFingerTap.js'
-import { connectPlayerScope, playerSource, playerStatement } from '../helpers/player-source.mjs'
+import { runPlayerComposables } from '../helpers/player-composables.mjs'
 
 /**
  * Ends the touch of a gesture.
@@ -21,7 +20,27 @@ class ElementStub {
   closest(selectors) { return this.selector && selectors.includes(this.selector) ? this : null }
 }
 
-function fixture(t, { left = 'brightness', right = 'volume', fullscreenSwipe = true, seekSwipe = () => true, mobile = true, mini = false, dismissible = () => false, reducedMotion = true, shorts = false, height = 200.5, nativeReplay = false, minimize = false, fullscreen = () => false, controls, toggleFullscreen, animationSpeed = 1, width = 400, surfaceWidth = width, seekState = () => ({ time: 60, start: 0, end: 600 }), chapterTaps = false, dragDistance = 400 } = {}) {
+const surface = new ElementStub()
+
+/**
+ * What the player gives its fullscreen gestures to work with.
+ * @param {string[]} names of the composables that take part, besides the gestures
+ * @param {Record<string, any>} scope as for `runPlayerComposables`
+ */
+async function playerGestureOptions (names, scope) {
+  let options
+  await runPlayerComposables([...names, 'useMobileGestures'], {
+    onMounted() {},
+    useMobileFullscreenGestures(given) {
+      options = given
+      return { cancelMobileFullscreenGesture() {}, mobileMiniPlayerDismissSettling: ref(false), mobileSeekPreview: ref(null) }
+    },
+    ...scope,
+  })
+  return options
+}
+
+function fixture(t, { left = 'brightness', right = 'volume', fullscreenSwipe = true, seekSwipe = () => true, mobile = true, mini = false, dismissible = () => false, reducedMotion = true, shorts = false, height = 200.5, isPlayerSurfaceTarget = target => target === surface, minimize = false, fullscreen = () => false, controls, toggleFullscreen, animationSpeed = 1, width = 400, surfaceWidth = width, seekState = () => ({ time: 60, start: 0, end: 600 }), chapterTaps = false, dragDistance = 400 } = {}) {
   t.mock.method(globalThis, 'setTimeout', setTimeout)
   const previous = { document: globalThis.document, window: globalThis.window, Element: globalThis.Element, HTMLElement: globalThis.HTMLElement, requestAnimationFrame: globalThis.requestAnimationFrame }
   const frames = []
@@ -30,7 +49,6 @@ function fixture(t, { left = 'brightness', right = 'volume', fullscreenSwipe = t
   globalThis.HTMLElement = ElementStub
   globalThis.document = { documentElement: { dataset: { reducedMotion: reducedMotion ? 'reduce' : 'no-preference' } }, querySelector: () => ({ classList: { contains: () => mobile } }) }
   globalThis.window = { setTimeout: (...args) => setTimeout(...args) }
-  const surface = new ElementStub()
   const calls = []
   const dragStartTimes = []
   const captures = new Set()
@@ -66,11 +84,7 @@ function fixture(t, { left = 'brightness', right = 'volume', fullscreenSwipe = t
         isSeekSwipeEnabled: seekSwipe,
         isPlaybackEnded: () => false,
         isPlaybackPaused: () => true,
-        isPlayerSurfaceTarget: nativeReplay
-          ? vm.runInNewContext(`(${playerSource.match(/function isPlayerSurfaceTarget\(target\) \{[\s\S]*?\n\}/)[0]})`, {
-              Element: ElementStub, video: { value: {} }, container: { value: { hasAttribute: () => true } }
-            })
-          : target => target === surface,
+        isPlayerSurfaceTarget,
         isScrollMiniPlayerActive: () => mini,
         isShortsPlayer: () => shorts,
         togglePlayback: () => calls.push('toggle-playback'),
@@ -248,16 +262,12 @@ test('a long tap that Shaka showed the controls for does not hide them again', t
 test('a swipe exits rotation fullscreen without entering native fullscreen', async t => {
   let rotationFullscreen = true
   let nativeToggles = 0
-  const optionsSource = playerStatement('const fullscreenGestures = useMobileFullscreenGestures(')
-  const context = vm.createContext(connectPlayerScope({
-    isNativeFullscreenActive: () => false,
-    get androidRotationFullscreen() { return rotationFullscreen },
+  const { isFullscreenActive: fullscreen, togglePlayerFullScreen: toggleFullscreen } = await playerGestureOptions([], {
+    getAndroidRotationFullscreen: () => rotationFullscreen,
     exitAndroidRotationFullscreen: () => { rotationFullscreen = false },
     finishAndroidFullscreenExit() {},
     ui: { getControls: () => ({ toggleFullScreen: () => { nativeToggles++ } }) },
-  }))
-  const fullscreen = vm.runInContext(`(${optionsSource.match(/isFullscreenActive: ([^\n]+),/)[1]})`, context)
-  const toggleFullscreen = vm.runInContext(`(${optionsSource.match(/togglePlayerFullScreen: ([\s\S]*?\n {2}\}),/)[1]})`, context)
+  })
   const { gestures: g, event, paint } = fixture(t, { fullscreen, toggleFullscreen })
   t.mock.timers.enable({ apis: ['setTimeout'] })
   assert.equal(fullscreen(), true, 'Rotation fullscreen must be recognized by gestures')
@@ -370,8 +380,9 @@ test('playback speed works on the left with fullscreen swiping disabled', t => {
 })
 
 for (const [placement, x] of [['toolbar', 50], ['center', 210]]) {
-  test(`native ${placement} replay taps reach the button without gesture suppression`, t => {
-    const { gestures: g, event, calls } = fixture(t, { nativeReplay: true })
+  test(`native ${placement} replay taps reach the button without gesture suppression`, async t => {
+    const { isPlayerSurfaceTarget } = await runPlayerComposables(['useControlsContainerClicks'], { video: { value: {} } })
+    const { gestures: g, event, calls } = fixture(t, { isPlayerSurfaceTarget })
     const target = new ElementStub('.shaka-play-button')
     target.classList = { contains: () => false }
     target.closest = selectors => selectors.includes('.shaka-play-button') ||
@@ -431,27 +442,25 @@ for (const secondFinger of [false, true]) {
   })
 }
 
-for (const x of [50]) {
-  test(`inline side swipes at ${x}px enter fullscreen and minimize instead of adjusting`, async t => {
-    const { gestures: g, event, calls, paint } = fixture(t, { minimize: true })
-    t.mock.timers.enable({ apis: ['setTimeout'] })
-    g.startMobileFullscreenGesture(event(x, 150))
-    assert.equal(g.moveMobileFullscreenGesture(event(x, 50)), true)
-    g.finishMobileFullscreenGesture(event(x, 50))
-    t.mock.timers.tick(0)
-    await nextTick()
-    paint()
-    paint()
-    await Promise.resolve()
-    assert.deepEqual(calls, ['fullscreen'])
+test('inline side swipes enter fullscreen and minimize instead of adjusting', async t => {
+  const { gestures: g, event, calls, paint } = fixture(t, { minimize: true })
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  g.startMobileFullscreenGesture(event(50, 150))
+  assert.equal(g.moveMobileFullscreenGesture(event(50, 50)), true)
+  g.finishMobileFullscreenGesture(event(50, 50))
+  t.mock.timers.tick(0)
+  await nextTick()
+  paint()
+  paint()
+  await Promise.resolve()
+  assert.deepEqual(calls, ['fullscreen'])
 
-    calls.length = 0
-    g.startMobileFullscreenGesture(event(x, 150))
-    assert.equal(g.moveMobileFullscreenGesture(event(x, 250)), true)
-    g.finishMobileFullscreenGesture(event(x, 250))
-    assert.deepEqual(calls, ['drag-begin', ['drag-move', 0, 100], ['drag-finish', true]])
-  })
-}
+  calls.length = 0
+  g.startMobileFullscreenGesture(event(50, 150))
+  assert.equal(g.moveMobileFullscreenGesture(event(50, 250)), true)
+  g.finishMobileFullscreenGesture(event(50, 250))
+  assert.deepEqual(calls, ['drag-begin', ['drag-move', 0, 100], ['drag-finish', true]])
+})
 
 // A short landscape window at 125% UI Scale leaves the player less than the
 // usual commit distance between the mini bar and its inline position.
@@ -466,35 +475,29 @@ for (const [distance, dragDistance, restores] of [[24, 400, false], [120, 400, t
   })
 }
 
-test('revealing Watch preserves a drag and completed dismissal survives visibility changes, but changing video cancels', () => {
-  let changed
+test('revealing Watch preserves a drag, but hiding the player or changing the video cancels it', async () => {
   const resets = []
-  const dragging = { value: {} }
-  const dismissing = { value: false }
-  vm.runInNewContext(playerStatement('watch([isActiveTab, scrollMiniPlayer.scrollMiniPlayerActive, mobileAdjustmentsVisible, () => props.videoId]'), connectPlayerScope({
-    watch: (_sources, callback) => { changed = callback },
-    isActiveTab: {},
-    scrollMiniPlayerActive: {},
-    mobileAdjustmentsVisible: {},
-    props: { videoId: 'video' },
-    scrollMiniPlayerDragStyle: dragging,
-    mobileMiniPlayerDismissSettling: dismissing,
-    mobileFullscreenBrightnessActive: { value: false },
+  const { isActiveTab, mobileAdjustmentsVisible, props } = await runPlayerComposables(['useMobileGestures'], {
+    onMounted() {},
+    isActiveTab: { value: false },
+    scrollMiniPlayerActive: { value: true },
+    mobileAdjustmentsVisible: { value: true },
+    props: reactive({ videoId: 'video' }),
+    scrollMiniPlayerDragStyle: { value: {} },
     resetMobileAdjustments: preserve => resets.push(preserve),
-  }))
-  changed([true, true, true, 'video'], [false, true, true, 'video'])
-  changed([false, true, true, 'video'], [true, true, true, 'video'])
-  changed([true, true, false, 'video'], [true, true, true, 'video'])
-  changed([true, true, true, 'other'], [true, true, true, 'video'])
-  assert.deepEqual(resets, [true, false, false, false])
-  resets.length = 0
-  dragging.value = null
-  dismissing.value = true
-  changed([false, true, false, 'video'], [false, true, true, 'video'])
-  changed([false, true, true, 'video'], [false, true, false, 'video'])
-  changed([false, true, false, 'other'], [false, true, true, 'video'])
-  changed([false, true, true, 'other'], [false, true, false, 'video'])
-  assert.deepEqual(resets, [true, true, false, false])
+  })
+  for (const [change, preserved] of [
+    [() => { isActiveTab.value = true }, true],
+    [() => { isActiveTab.value = false }, false],
+    [() => { isActiveTab.value = true }, true],
+    [() => { mobileAdjustmentsVisible.value = false }, false],
+    [() => { mobileAdjustmentsVisible.value = true }, true],
+    [() => { props.videoId = 'other' }, false],
+  ]) {
+    change()
+    await nextTick()
+    assert.deepEqual(resets.splice(0), [preserved])
+  }
 })
 
 test('upward swipe also starts on the mini-player transparent touch layer', t => {
@@ -743,25 +746,21 @@ test('disabled horizontal seek leaves fullscreen swipes without seeking', t => {
   assert.equal(calls.some(call => Array.isArray(call) && call[0] === 'seek'), false)
 })
 
-for (const reducedMotion of [false]) {
-  test(`close button shares swipe dismissal timing (reduced motion: ${reducedMotion})`, async t => {
-    const { gestures: g, calls } = fixture(t, { mini: true, dismissible: () => true, reducedMotion })
-    t.mock.timers.enable({ apis: ['setTimeout'] })
-    g.dismissMobileMiniPlayer()
-    assert.equal(g.mobileMiniPlayerDismissSettling.value, true)
-    assert.equal(g.getMobileSwipeStyle()['--mobile-mini-dismiss-offset'], '296.5px')
-    g.dismissMobileMiniPlayer()
-    t.mock.timers.tick(140)
-    assert.deepEqual(calls, [], 'Dismissal waits for the rendered style update')
-    await nextTick()
-    if (!reducedMotion) {
-      t.mock.timers.tick(139)
-      assert.deepEqual(calls, [])
-    }
-    t.mock.timers.tick(reducedMotion ? 0 : 1)
-    assert.deepEqual(calls, ['dismiss'])
-  })
-}
+test('close button shares swipe dismissal timing', async t => {
+  const { gestures: g, calls } = fixture(t, { mini: true, dismissible: () => true, reducedMotion: false })
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  g.dismissMobileMiniPlayer()
+  assert.equal(g.mobileMiniPlayerDismissSettling.value, true)
+  assert.equal(g.getMobileSwipeStyle()['--mobile-mini-dismiss-offset'], '296.5px')
+  g.dismissMobileMiniPlayer()
+  t.mock.timers.tick(140)
+  assert.deepEqual(calls, [], 'Dismissal waits for the rendered style update')
+  await nextTick()
+  t.mock.timers.tick(139)
+  assert.deepEqual(calls, [])
+  t.mock.timers.tick(1)
+  assert.deepEqual(calls, ['dismiss'])
+})
 
 for (const [name, dynamic, time, duration, end, expected] of [
   ['VOD end', false, 30, 30, 30, 29.9],
@@ -771,20 +770,17 @@ for (const [name, dynamic, time, duration, end, expected] of [
   ['live DVR edge', true, 30, Infinity, 30, 30],
   ['restricted VOD range', false, 25, 30, 25, 25],
 ]) {
-  test(`fullscreen swipe commit respects the ${name}`, () => {
+  test(`fullscreen swipe commit respects the ${name}`, async () => {
     const video = { value: { currentTime: 15, duration, paused: true } }
-    const seekToTimeSource = playerSource.match(/ {2}seekToTime: (time => \{[^]*?\n {2}\}),/)[1]
-    const seekSource = ['seekBySeconds', 'applySeek'].map(name => playerSource.match(new RegExp(`\\nfunction ${name}\\([^]*?\\n}`))[0]).join('\n')
     const remembered = []
-    const seekToTime = vm.runInNewContext(`${seekSource}\n(${seekToTimeSource})`, connectPlayerScope({
+    const { seekToTime } = await playerGestureOptions(['useSeeking'], {
       pendingSeek: { value: { time: 5, live: false } },
       video,
       player: { isDynamic: () => dynamic, seekRange: () => ({ start: 0, end }) },
       isLive: { value: dynamic },
       canSeek: () => true,
       rememberSeekPosition: time => remembered.push(time),
-      accumulatedSeekSeconds: 0,
-    }))
+    })
     seekToTime(time)
     assert.equal(video.value.currentTime, expected)
     assert.deepEqual(remembered, [expected])

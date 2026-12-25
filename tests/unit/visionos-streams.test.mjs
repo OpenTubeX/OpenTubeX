@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { captureLoad } from '../helpers/watch-capture-load.mjs'
-import { loadPlayerErrorRecoveryMethods } from '../helpers/watch-player-error-recovery.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
 import {
   VISIONOS_STREAMS_RETRY_DELAY_MS,
   getVisionOsStreamsFallbackReason,
@@ -69,8 +68,8 @@ test('a refused video only plays itself through the WEB streams, until a second 
   assert.equal(isVisionOsStreamsEnabled('otherVideo1'), true)
 })
 
-const { refreshVisionOsPlaybackStreams } = loadPlayerErrorRecoveryMethods(
-  { MANIFEST_TYPE_DASH: 'application/dash+xml', URL, applySource, console: { warn () {} } }
+const { methods: { captureLoad, refreshVisionOsPlaybackStreams } } = await loadWatch(
+  { MANIFEST_TYPE_DASH: 'application/dash+xml', applySource, console: { warn () {} } }
 )
 
 function createRefreshView(refreshedCaptionTracks) {

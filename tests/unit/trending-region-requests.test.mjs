@@ -1,12 +1,6 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
-
-const source = readFileSync(new URL('../../src/renderer/views/Trending/Trending.vue', import.meta.url), 'utf8')
-const start = source.indexOf('function getTrendingInfo(')
-const end = source.indexOf("const gamingTab = useTemplateRef('gamingTab')", start)
-assert.ok(start >= 0 && end > start, 'Update the harness after changing the trending loader boundaries')
+import { setUpComponent } from '../helpers/mount-component.mjs'
 
 for (const outcome of ['resolve', 'reject']) {
   test(`a ${outcome}d request for a region changed while loading is discarded and refetched`, async () => {
@@ -15,21 +9,22 @@ for (const outcome of ['resolve', 'reject']) {
     const toasts = []
     const region = { value: 'DE' }
     const errorMessages = { value: { gaming: null, music: null, sports: null, podcasts: null } }
-    const { getTrendingInfo } = vm.runInNewContext(`${source.slice(start, end)}; ({ getTrendingInfo })`, {
-      region,
-      currentTab: { value: 'gaming' },
-      isLoading: { value: { gaming: false, music: false, sports: false, podcasts: false } },
-      errorMessages,
-      isBackendSupported: { value: true },
-      store: { commit: (name, payload) => commits.push({ name, payload }) },
-      getLocalTrending: (requestedRegion, category) => new Promise((resolve, reject) => {
-        requests.push({ requestedRegion, category, resolve, reject })
-      }),
-      nextTick: () => {},
-      t: key => key,
-      showApiErrorToast: (...args) => toasts.push(args),
-      showTabToast: () => {},
-      console: { error: () => {} }
+    const { getTrendingInfo } = await setUpComponent('src/renderer/views/Trending/Trending.vue', {
+      stand: {
+        region,
+        sessionStorage: { getItem: () => null },
+        currentTab: { value: 'gaming' },
+        isLoading: { value: { gaming: false, music: false, sports: false, podcasts: false } },
+        errorMessages,
+        isBackendSupported: { value: true },
+        store: { getters: { getTrendingCacheForRegion: () => ({}) }, commit: (name, payload) => commits.push({ name, payload }) },
+        getLocalTrending: (requestedRegion, category) => new Promise((resolve, reject) => {
+          requests.push({ requestedRegion, category, resolve, reject })
+        }),
+        nextTick: () => {},
+        showApiErrorToast: (...args) => toasts.push(args),
+        console: { error: () => {} }
+      }
     })
 
     getTrendingInfo()

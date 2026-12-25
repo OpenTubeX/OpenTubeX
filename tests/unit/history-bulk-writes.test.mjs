@@ -1,17 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
-import { migrateLegacyHistoryRecord } from '../../src/history.js'
-import * as seenVideos from '../../src/subscriptionSeenVideos.js'
-import { migrateStoredSettings } from '../../src/datastores/settingsMigrations.js'
-import { createIdQuery } from '../../src/datastores/idQuery.js'
 import { SqliteDatastore } from '../../src/datastores/sqlite.js'
 import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
-import { mergeBackupHistoryRecord } from '../../src/renderer/helpers/unifiedBackup.js'
-import { createSerialQueue } from '../../src/serialQueue.js'
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
 
-const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
 const COUNT = 1000
 
 async function fixture(t) {
@@ -26,18 +18,7 @@ async function fixture(t) {
   }
   const db = { settings: store(), history: store({ indexes: ['videoId'] }) }
   await Promise.all([db.settings.loadDatabaseAsync(), db.history.loadDatabaseAsync()])
-  const { History } = vm.runInNewContext(source.slice(source.indexOf('class Settings {'), source.indexOf('\nclass WatchStats {')) + '\n({History})', {
-    db,
-    createSerialQueue,
-    ...seenVideos,
-    migrateLegacyHistoryRecord,
-    migrateStoredSettings,
-    createIdQuery,
-    mergeBackupHistoryRecord,
-    recommendations: { remove: async () => {} },
-    HISTORY_WATCHED_STATUS_MIGRATION_ID: 'historyWatchedStatusMigrated',
-    console,
-  })
+  const { History } = await loadDatastoreHandlers(t, { db: { ...db, recommendations: store() } })
   const measure = async operation => {
     work.calls = 0
     work.commits = 0

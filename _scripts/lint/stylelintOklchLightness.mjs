@@ -6,6 +6,7 @@
 // there and leaves it at 1 elsewhere, so a number multiplied by it means the
 // same lightness in every engine. A lightness without `l`, and a number that
 // multiplies or divides it, need no scaling.
+import { list } from 'postcss'
 import stylelint from 'stylelint'
 
 const ruleName = 'opentubex/oklch-lightness-scale'
@@ -148,34 +149,6 @@ function unscaledNumbers(text) {
   return reported
 }
 
-/**
- * The top-level arguments of the function call that opens at `start`.
- * @param {string} value
- * @param {number} start index just after the opening parenthesis
- * @returns {{ text: string, index: number }[]}
- */
-function argumentsAt(value, start) {
-  const parts = []
-  let depth = 0
-  let partStart = start
-  for (let index = start; index < value.length; index++) {
-    const character = value[index]
-    if (character === '(') {
-      depth++
-    } else if (character === ')') {
-      if (depth === 0) {
-        parts.push({ text: value.slice(partStart, index), index: partStart })
-        break
-      }
-      depth--
-    } else if (depth === 0 && /\s/.test(character)) {
-      parts.push({ text: value.slice(partStart, index), index: partStart })
-      partStart = index + 1
-    }
-  }
-  return parts.filter(({ text }) => text)
-}
-
 /** @type {import('stylelint').Rule} */
 const rule = primary => (root, result) => {
   if (!stylelint.utils.validateOptions(result, ruleName, { actual: primary, possible: [true] })) return
@@ -183,11 +156,12 @@ const rule = primary => (root, result) => {
   root.walkDecls(decl => {
     const valueIndex = decl.prop.length + (decl.raws.between ?? ':').length
     for (const match of decl.value.matchAll(RELATIVE_COLOR)) {
-      // from, the origin color, then the lightness channel
-      const lightness = argumentsAt(decl.value, decl.value.indexOf('(', match.index) + 1)[2]
+      const originIndex = match.index + match[0].length
+      const [origin, lightness] = list.space(decl.value.slice(originIndex))
       if (!lightness) continue
-      for (const number of unscaledNumbers(lightness.text)) {
-        const index = valueIndex + lightness.index + number.index
+      const lightnessIndex = decl.value.indexOf(lightness, originIndex + origin.length)
+      for (const number of unscaledNumbers(lightness)) {
+        const index = valueIndex + lightnessIndex + number.index
         stylelint.utils.report({
           ruleName,
           result,

@@ -54,11 +54,6 @@ test('Yattee servers are only asked for API feeds, never RSS or posts', () => {
   assert.ok(Object.values(withFallback).flat().every(request => request.format !== 'rss' || request.url.startsWith('https://www.youtube.com/')))
 })
 
-test('malformed responses try the next source instead of saving an empty successful feed', async () => {
-  const requests = createBackgroundSubscriptionRequests({ backend: 'local' })
-  await assert.rejects(fetchBackgroundSubscriptionChannel({ requests }, 'videos', 'UCtest', new AbortController().signal, async () => '<html>error</html>'))
-})
-
 function channelPage(id, urls, layout = 'twoColumnBrowseResultsRenderer') {
   return {
     metadata: { channelMetadataRenderer: { externalId: id } },

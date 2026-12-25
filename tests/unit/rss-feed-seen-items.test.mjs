@@ -1,15 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
-import vm from 'node:vm'
-import { migrateStoredSettings } from '../../src/datastores/settingsMigrations.js'
-import * as secretSettings from '../../src/datastores/secretSettings.js'
-import { getSecretCipher } from '../../src/datastores/secretCipher.js'
 import * as rssSeenItems from '../../src/renderer/helpers/rssFeedSeenItems.js'
 import * as seenMarks from '../../src/seenMarks.js'
 import { seenMarksState, withSeenMarkChanges } from '../../src/renderer/helpers/seenMarksState.js'
-import { memoryDatastore } from '../helpers/memory-datastore.mjs'
-import { createSerialQueue } from '../../src/serialQueue.js'
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const {
   MAX_RSS_FEED_SEEN_ITEMS,
@@ -22,21 +17,9 @@ const {
   toRssFeedSeenMarks,
 } = rssSeenItems
 
-/** The settings database handlers of the main process, shared by all windows */
-async function settingsDatabase() {
-  const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
-  const db = { settings: memoryDatastore('settings') }
-  const Settings = vm.runInNewContext(source.slice(source.indexOf('class Settings {'), source.indexOf('\nclass History {')) +
-    '\nSettings', { db, createSerialQueue, ...rssSeenItems, ...seenMarks, ...secretSettings, getSecretCipher, migrateStoredSettings })
-  return { db, Settings }
-}
-
 /** A window's store, whose marks the database replies update */
 async function windowStore(Settings) {
-  const source = await readFile(new URL('../../src/renderer/store/modules/settings.js', import.meta.url), 'utf8')
-  const context = vm.createContext({ ...rssSeenItems, ...seenMarks, DBSettingHandlers: Settings, ANDROID_PROXY_SETTING_KEYS: [] })
-  vm.runInContext(source.slice(source.indexOf('const customActions ='), source.indexOf('  saveSyncSettingEdit:')) +
-    '\n}\nglobalThis.actions = customActions', context)
+  const { actions } = (await loadModule('src/renderer/store/modules/settings.js', { DBSettingHandlers: Settings })).default
   const state = { rssFeedSeenItems: seenMarksState(RSS_FEED_SEEN_ITEM_MARKS, '[]') }
   const module = {
     state,
@@ -45,7 +28,7 @@ async function windowStore(Settings) {
       assert.equal(setting, 'rssFeedSeenItems')
       state.rssFeedSeenItems = withSeenMarkChanges(RSS_FEED_SEEN_ITEM_MARKS, state.rssFeedSeenItems, changes)
     },
-    dispatch: (type, payload) => context.actions[type](module, payload),
+    dispatch: (type, payload) => actions[type](module, payload),
   }
   return { state: { settings: state }, dispatch: module.dispatch }
 }
@@ -107,8 +90,8 @@ test('a new mark stays ahead of earlier marks from a device whose clock is ahead
   assert.equal(toRssFeedSeenMarks(saved).get('feed\nb'), false)
 })
 
-test('the marks are saved in the settings database and ignore malformed keys', async () => {
-  const { db, Settings } = await settingsDatabase()
+test('the marks are saved in the settings database and ignore malformed keys', async t => {
+  const { db, Settings } = await loadDatastoreHandlers(t)
   const changes = await Settings.mergeSeenRssItems({ keys: ['feed\na', '', null], seen: true })
   assert.deepEqual(changes.upserts.map(entry => entry.key), ['feed\na'])
   assert.deepEqual(JSON.parse((await db.settings.findOneAsync({ _id: 'rssFeedSeenItems' })).value), changes.upserts)
@@ -116,8 +99,8 @@ test('the marks are saved in the settings database and ignore malformed keys', a
   assert.equal(toRssFeedSeenMarks((await db.settings.findOneAsync({ _id: 'rssFeedSeenItems' })).value).get('feed\na'), false)
 })
 
-test('syncing merges both sides, reports the marks and uploads them', async () => {
-  const { Settings } = await settingsDatabase()
+test('syncing merges both sides, reports the marks and uploads them', async t => {
+  const { Settings } = await loadDatastoreHandlers(t)
   const store = await windowStore(Settings)
   await store.dispatch('mergeRssFeedSeenItems', [{ key: 'feed\nlocal', seenAt: 2 }])
   const reported = []
@@ -142,8 +125,8 @@ test('syncing merges both sides, reports the marks and uploads them', async () =
   assert.deepEqual(reported, [expected])
 })
 
-test('a mark saved in another window while a sync writes is kept', async () => {
-  const { db, Settings } = await settingsDatabase()
+test('a mark saved in another window while a sync writes is kept', async t => {
+  const { db, Settings } = await loadDatastoreHandlers(t)
   const syncing = await windowStore(Settings)
   const marking = await windowStore(Settings)
   await syncRssFeedSeenItems({
@@ -159,8 +142,8 @@ test('a mark saved in another window while a sync writes is kept', async () => {
   assert.deepEqual(toRssFeedSeenMarks(saved), new Map([['feed\nmarked', true], ['feed\nremote', true]]))
 })
 
-test('a delayed database reply keeps newer marks of the window', async () => {
-  const { db, Settings } = await settingsDatabase()
+test('a delayed database reply keeps newer marks of the window', async t => {
+  const { db, Settings } = await loadDatastoreHandlers(t)
   const store = await windowStore(Settings)
   const older = await Settings.mergeSeenRssItems({ keys: ['feed\na'], seen: true })
   const newer = await Settings.mergeSeenRssItems({ keys: ['feed\na', 'feed\nb'], seen: false })
@@ -171,8 +154,8 @@ test('a delayed database reply keeps newer marks of the window', async () => {
   assert.equal(toRssFeedSeenMarks(store.state.settings.rssFeedSeenItems).get('feed\na'), false)
 })
 
-test('merges parse the saved list once, report only their changes and evict like the saved list', async () => {
-  const { db, Settings } = await settingsDatabase()
+test('merges parse the saved list once, report only their changes and evict like the saved list', async t => {
+  const { db, Settings } = await loadDatastoreHandlers(t)
   const margin = seenMarks.SEEN_MARKS_EVICTION_MARGIN
   const stored = Array.from({ length: MAX_RSS_FEED_SEEN_ITEMS + margin }, (_, index) => ({ key: `feed\n${String(index).padStart(5, '0')}`, seenAt: 1000 + index }))
   await db.settings.insertAsync({ _id: 'rssFeedSeenItems', value: JSON.stringify(stored) })

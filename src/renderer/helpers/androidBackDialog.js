@@ -65,7 +65,7 @@ export function createAndroidBackDialogPreview(element, back, isAvailable, getKe
       // Chromium rasterizes the content again at every new scale. Changing
       // the hint repaints the target, so keep one that it already has.
       const transformed = targets
-        .filter(([target, keyframes]) => keyframes.some(frame => 'transform' in frame))
+        .filter(([, keyframes]) => keyframes.some(frame => 'transform' in frame))
         .map(([target]) => ({ target, willChange: getComputedStyle(target).willChange }))
         .filter(({ willChange }) => !willChange.split(',').some(hint => hint.trim() === 'transform'))
       styles = [

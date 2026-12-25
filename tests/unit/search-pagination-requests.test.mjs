@@ -1,24 +1,13 @@
 import assert from 'node:assert/strict'
-import { markRaw } from 'vue'
 import { usesInvidiousApi } from '../../src/apiBackends.js'
 import { applyVideoMetadata } from '../../src/renderer/helpers/api/missing-video-metadata.js'
 import { withoutLowViewSearchResults } from '../../src/renderer/helpers/search-minimum-views.js'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
+import { loadModule } from '../helpers/load-module.mjs'
+import { setUpComponent } from '../helpers/mount-component.mjs'
 
-const source = readFileSync(new URL('../../src/renderer/views/SearchPage/SearchPage.vue', import.meta.url), 'utf8')
-const start = source.indexOf('function checkSearchCache(')
-const end = source.indexOf('/**\n * @param {any[]} results', start)
-assert.ok(start >= 0 && end > start, 'Update the harness after changing the search handler boundaries')
-const handlers = source.slice(start, end)
-const utilsSource = readFileSync(new URL('../../src/renderer/store/modules/utils.js', import.meta.url), 'utf8')
-const mutationStart = utilsSource.indexOf('  addToSessionSearchHistory (')
-const mutationEnd = utilsSource.indexOf('  setShowAddToPlaylistPrompt (', mutationStart)
-assert.ok(mutationStart >= 0 && mutationEnd > mutationStart, 'Update the harness after changing the search cache mutation boundaries')
-const addToSessionSearchHistory = vm.runInNewContext(`({
-  ${utilsSource.slice(mutationStart, mutationEnd)}
-}).addToSessionSearchHistory`, { searchFiltersMatch: () => true, MAX_SESSION_SEARCHES: 30, markRaw })
+const loadUtilsStore = stand => loadModule('src/renderer/store/modules/utils.js', stand, { shallow: true })
+const { default: { mutations: { addToSessionSearchHistory } } } = await loadUtilsStore({ searchFiltersMatch: () => true })
 
 function deferred () {
   let resolve, reject
@@ -29,7 +18,7 @@ function deferred () {
   return { promise, resolve, reject }
 }
 
-function createSearch (backend, { searchResults = [], missingMetadata = async () => new Map(), ytDlpSearch = null, accountSearch = null, incognito = false, minimumViews = 0, continuationPages = null, searchContinuation = null, searchError = null } = {}) {
+async function createSearch (backend, { searchResults = [], missingMetadata = async () => new Map(), ytDlpSearch = null, accountSearch = null, incognito = false, minimumViews = 0, continuationPages = null, searchContinuation = null, searchError = null } = {}) {
   const previous = deferred()
   const current = deferred()
   const requests = []
@@ -74,67 +63,62 @@ function createSearch (backend, { searchResults = [], missingMetadata = async ()
     assert.ok(requests.length <= 2, 'a superseded request must not trigger a fallback')
     return requests.length === 1 ? previous.promise : current.promise
   }
-  const { checkSearchCache, nextPage, retryAuthenticatedSearch, loadMoreIfFewVisible } = vm.runInNewContext(`
-    let searchRequestId = 0
-    ${handlers}
-    ;({ checkSearchCache, nextPage, retryAuthenticatedSearch, loadMoreIfFewVisible })
-  `, {
-    ...state,
-    processedQuery: { get value () { return state.query.value.trim() } },
-    sessionSearchHistory: { value: history },
-    minimumViews: { value: minimumViews },
-    YOUTUBE: 'youtube',
-    visibleResults: { get value () { return withoutLowViewSearchResults(state.shownResults.value, minimumViews) } },
-    searchPlatform: { value: 'youtube' },
-    backendPreference: { value: backend },
-    backendFallback: { value: !searchError },
-    rememberSearchHistory: { value: false },
-    isIncognitoTab: { value: incognito },
-    showFamilyFriendlyOnly: { value: false },
-    searchFiltersMatch: () => true,
-    SEARCH_CHAR_LIMIT: 1000,
-    store: {
-      commit: (name, payload) => {
-        assert.equal(name, 'addToSessionSearchHistory')
-        addToSessionSearchHistory({ sessionSearchHistory: history }, payload)
-      }
-    },
-    getLocalSearchContinuation: continuation,
-    getLocalMissingVideoMetadata: missingMetadata,
-    applyVideoMetadata,
-    ytDlp: { ytDlpSearch },
-    searchWithYouTubeAccount: accountSearch,
-    resultsAccount: null,
-    getCurrentYouTubeAccount: () => state.account,
-    getYouTubeChannelKey: account => account?.key ?? null,
-    isRetryingAuthenticated: { get value () { return state.retryingWith.value !== null } },
-    authenticatedRetries: { value: [{ method: 'account' }, { method: 'cookies' }] },
-    localFallbackSignal: (_options, signal) => signal,
-    preferredApiSignal: (_options, signal) => signal,
-    requestLocalWithFallback: (_options, signal, request) => request(signal),
-    getLocalSearchResults: async (query, _settings, _safetyMode, _signal, spellCorrection) => {
-      localSearches.push({ query, spellCorrection })
-      if (searchError) throw searchError
-      return {
-        results: searchResults,
-        continuationData: searchContinuation,
-        searchNotice: null,
-        searchCorrection: spellCorrection ? { type: 'showingResultsFor', correctedQuery: `${query} corrected` } : null,
-        searchParams: 'encoded filters'
-      }
-    },
-    getInvidiousSearchResults: continuation,
-    extractLocalCacheableSearchContinuation: value => value,
-    updateSubscriptionDetails: results => updatedChannels.push(results),
-    showApiErrorToast: (...args) => notices.push(args),
-    showToast: message => notices.push(message),
-    showInvidiousFallbackToast: () => notices.push('direct fallback warning'),
-    getInvidiousApiErrorMessage: () => 'Invidious API Error (Click to copy)',
-    usesInvidiousApi,
-    t: text => text,
-    console: { error: error => errors.push(error) },
-    process: { env: { SUPPORTS_LOCAL_API: true } },
-    AbortController
+  const { account: _account, ...refs } = state
+  const { checkSearchCache, nextPage, retryAuthenticatedSearch, loadMoreIfFewVisible } = await setUpComponent('src/renderer/views/SearchPage/SearchPage.vue', {
+    stand: {
+      ...refs,
+      processedQuery: { get value () { return state.query.value.trim() } },
+      sessionSearchHistory: { value: history },
+      minimumViews: { value: minimumViews },
+      YOUTUBE: 'youtube',
+      visibleResults: { get value () { return withoutLowViewSearchResults(state.shownResults.value, minimumViews) } },
+      searchPlatform: { value: 'youtube' },
+      backendPreference: { value: backend },
+      backendFallback: { value: !searchError },
+      rememberSearchHistory: { value: false },
+      isIncognitoTab: { value: incognito },
+      showFamilyFriendlyOnly: { value: false },
+      searchFiltersMatch: () => true,
+      SEARCH_CHAR_LIMIT: 1000,
+      store: {
+        getters: {},
+        commit: (name, payload) => {
+          assert.equal(name, 'addToSessionSearchHistory')
+          addToSessionSearchHistory({ sessionSearchHistory: history }, payload)
+        }
+      },
+      getLocalSearchContinuation: continuation,
+      getLocalMissingVideoMetadata: missingMetadata,
+      applyVideoMetadata,
+      ytDlp: { ytDlpSearch },
+      searchWithYouTubeAccount: accountSearch,
+      getCurrentYouTubeAccount: () => state.account,
+      getYouTubeChannelKey: account => account?.key ?? null,
+      isRetryingAuthenticated: { get value () { return state.retryingWith.value !== null } },
+      authenticatedRetries: { value: [{ method: 'account' }, { method: 'cookies' }] },
+      requestLocalWithFallback: (_options, signal, request) => request(signal),
+      getLocalSearchResults: async (query, _settings, _safetyMode, _signal, spellCorrection) => {
+        localSearches.push({ query, spellCorrection })
+        if (searchError) throw searchError
+        return {
+          results: searchResults,
+          continuationData: searchContinuation,
+          searchNotice: null,
+          searchCorrection: spellCorrection ? { type: 'showingResultsFor', correctedQuery: `${query} corrected` } : null,
+          searchParams: 'encoded filters'
+        }
+      },
+      getInvidiousSearchResults: continuation,
+      extractLocalCacheableSearchContinuation: value => value,
+      updateSubscriptionDetails: results => updatedChannels.push(results),
+      showApiErrorToast: (...args) => notices.push(args),
+      showToast: message => notices.push(message),
+      showInvidiousFallbackToast: () => notices.push('direct fallback warning'),
+      getInvidiousApiErrorMessage: () => 'Invidious API Error (Click to copy)',
+      usesInvidiousApi,
+      console: { error: error => errors.push(error) },
+      process: { env: { SUPPORTS_LOCAL_API: true } }
+    }
   })
   const select = (query, spellCorrection) => checkSearchCache({ query, searchSettings, options: {}, spellCorrection })
   const result = id => backend === 'local'
@@ -145,7 +129,7 @@ function createSearch (backend, { searchResults = [], missingMetadata = async ()
 
 for (const backend of ['local', 'invidious']) {
   test(`${backend} keeps the loaded results when a continuation fails`, async () => {
-    const search = createSearch(backend)
+    const search = await createSearch(backend)
     search.select('previous search')
     const failedPage = search.nextPage()
     search.previous.reject(new Error('Pagination failed'))
@@ -167,7 +151,7 @@ for (const backend of ['local', 'invidious']) {
 for (const backend of ['local', 'invidious']) {
   for (const outcome of ['success', 'failure']) {
     test(`${backend} ignores a superseded pagination ${outcome} while a cached replacement is loading`, async () => {
-      const search = createSearch(backend)
+      const search = await createSearch(backend)
       search.select('previous search')
       const previousPage = search.nextPage()
       search.select('cached replacement')
@@ -202,7 +186,7 @@ for (const backend of ['local', 'invidious']) {
 }
 
 test('caches searches with and without spelling correction separately', async () => {
-  const search = createSearch('local')
+  const search = await createSearch('local')
   const correction = { type: 'showingResultsFor', correctedQuery: 'speling corrected' }
   search.select('speling')
   await new Promise(setImmediate)
@@ -226,7 +210,7 @@ test('caches searches with and without spelling correction separately', async ()
 })
 
 test('incognito searches stay out of the cache that regular tabs reuse', async () => {
-  const search = createSearch('local', { incognito: true })
+  const search = await createSearch('local', { incognito: true })
   search.select('private search')
   await new Promise(setImmediate)
   assert.ok(!search.history.some(entry => entry.query === 'private search'))
@@ -236,7 +220,7 @@ test('incognito searches stay out of the cache that regular tabs reuse', async (
 
 test('fills metadata that Local search results omit', async () => {
   const dates = deferred()
-  const search = createSearch('local', {
+  const search = await createSearch('local', {
     searchResults: [{ type: 'video', videoId: 'topic' }, { type: 'video', videoId: 'dated', published: 1 }],
     missingMetadata: () => dates.promise
   })
@@ -254,7 +238,7 @@ test('fills metadata that Local search results omit', async () => {
 for (const change of ['a different search', 'an authenticated retry']) {
   test(`ignores metadata that arrives after ${change}`, async () => {
     const dates = deferred()
-    const search = createSearch('local', {
+    const search = await createSearch('local', {
       searchResults: [{ type: 'video', videoId: 'topic' }],
       missingMetadata: () => dates.promise
     })
@@ -281,7 +265,7 @@ for (const change of ['a different search', 'an authenticated retry']) {
 
 test('fills metadata that cookie search results omit without caching them', async () => {
   const metadata = deferred()
-  const search = createSearch('local', {
+  const search = await createSearch('local', {
     searchResults: [],
     missingMetadata: () => metadata.promise,
     ytDlpSearch: async () => ({ results: [{ type: 'video', videoId: 'restricted', author: '', authorId: '', viewCount: null }], hasMoreResults: false })
@@ -311,7 +295,7 @@ test('searches with the YouTube account, continues its pages and keeps its resul
     '': { results: [{ type: 'video', videoId: 'first' }], continuation: 'second page' },
     'second page': { results: [{ type: 'video', videoId: 'second' }], continuation: null }
   }
-  const search = createSearch('local', {
+  const search = await createSearch('local', {
     accountSearch: async (query, params, continuation) => {
       requests.push([query, params, continuation])
       if (continuation === 'failing page') throw new Error('Account search failed')
@@ -348,7 +332,7 @@ test('searches with the YouTube account, continues its pages and keeps its resul
 
 test('does not continue account results as another sign-in, and starts over with it', async () => {
   const requests = []
-  const search = createSearch('local', {
+  const search = await createSearch('local', {
     accountSearch: async (query, params, continuation, account) => {
       requests.push([continuation, account.key])
       // Like the account API, which refuses a sign-in that ended
@@ -376,7 +360,7 @@ test('does not continue account results as another sign-in, and starts over with
 for (const method of ['account', 'cookies']) {
   test(`drops a local page still loading when ${method} results replace the local ones`, async () => {
     const authenticated = [{ type: 'video', videoId: 'authenticated' }]
-    const search = createSearch('local', {
+    const search = await createSearch('local', {
       searchResults: [{ type: 'video', videoId: 'local' }],
       searchContinuation: 'local continuation',
       accountSearch: async () => ({ results: authenticated, continuation: null }),
@@ -403,7 +387,7 @@ for (const method of ['account', 'cookies']) {
 for (const method of ['account', 'cookies']) {
   test(`loads no local page while ${method} results are pending, and resumes loading more after them`, async () => {
     const authenticated = deferred()
-    const search = createSearch('local', {
+    const search = await createSearch('local', {
       searchResults: [{ type: 'video', videoId: 'local' }],
       searchContinuation: 'local continuation',
       accountSearch: () => authenticated.promise.then(results => ({ results, continuation: 'account continuation' })),
@@ -429,7 +413,7 @@ for (const method of ['account', 'cookies']) {
 }
 
 test('treats an empty first page from the YouTube account as a failure', async () => {
-  const search = createSearch('local', { accountSearch: async () => ({ results: [], continuation: null }) })
+  const search = await createSearch('local', { accountSearch: async () => ({ results: [], continuation: null }) })
   search.select('restricted search')
   await new Promise(setImmediate)
   await search.retryAuthenticatedSearch('account')
@@ -441,7 +425,7 @@ test('loads further pages when the minimum views hide most results, up to a limi
   const videos = (prefix, count, viewCount) => Array.from({ length: count }, (_, index) => ({ type: 'video', videoId: `${prefix}${index}`, viewCount }))
   const page = (prefix, count, viewCount) => ({ results: videos(prefix, count, viewCount), continuationData: `${prefix} continuation` })
 
-  const filled = createSearch('local', {
+  const filled = await createSearch('local', {
     minimumViews: 1000,
     searchResults: videos('first', 20, 10),
     searchContinuation: 'first continuation',
@@ -453,7 +437,7 @@ test('loads further pages when the minimum views hide most results, up to a limi
   assert.equal(filled.state.isLoadingMore.value, false)
 
   // A load the user starts needs enough new results too.
-  const exhausted = createSearch('local', {
+  const exhausted = await createSearch('local', {
     minimumViews: 1000,
     searchResults: videos('first', 20, 5000),
     searchContinuation: 'first continuation',
@@ -486,7 +470,7 @@ test('the minimum views hide only videos with a known lower count', () => {
 })
 
 test('a failed search does not load more pages of the previous one', async () => {
-  const search = createSearch('local', {
+  const search = await createSearch('local', {
     minimumViews: 1000,
     searchError: new Error('Search failed'),
     continuationPages: [{ results: [], continuationData: null }]
@@ -507,19 +491,14 @@ test('a failed search does not load more pages of the previous one', async () =>
   assert.equal(search.requests.length, requestCount)
 })
 
-const regionDataCounter = utilsSource.match(/^let regionDataRequest = 0$/m)[0]
-const regionDataStart = utilsSource.indexOf('  async getRegionData (')
-const regionDataAction = utilsSource.slice(regionDataStart, utilsSource.indexOf('\n  },\n', regionDataStart) + 4)
-
 test('region names from an earlier locale never replace those of a later one', async () => {
   const responses = new Map()
-  const context = vm.createContext({
+  const { default: { actions: { getRegionData } } } = await loadUtilsStore({
     process: { env: { GEOLOCATION_NAMES: ['de-DE', 'en-US'] } },
     createStaticDataURL: path => path,
     // Each locale's request finishes when the test resolves it.
     fetch: url => new Promise(resolve => responses.set(url, countries => resolve({ json: async () => countries }))),
   })
-  const { getRegionData } = vm.runInContext(`${regionDataCounter};\n({\n${regionDataAction}\n})`, context)
   const state = {}
   const commit = (type, value) => { state[type] = value }
 

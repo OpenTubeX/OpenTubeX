@@ -8,7 +8,7 @@ files:
     translation: /static/locales/%locale%.yaml
     skip_untranslated_strings: true
     languages_mapping:
-      locale:
+      locale: &file_names
         af: af
         am: am
         ar: ar
@@ -82,79 +82,14 @@ files:
     skip_untranslated_strings: true
     languages_mapping:
       locale:
-        af: af
-        am: am
-        ar: ar
-        as: as
-        az: az
-        be: be
-        bg: bg
-        bn: bn
-        br-FR: br
-        bs: bs
-        ca: ca
-        ckb: ckb
-        cs: cs
-        cy: cy
-        da: da
+        <<: *file_names
         de: de
-        el: el
         en-GB: en_GB
-        eo: eo
         es-AR: es_AR
-        es-ES: es
         es-MX: es_MX
-        et: et
-        eu: eu
-        fa: fa
-        fi: fi
-        fil: fil
         fr: fr
-        gl: gl
-        he: he
-        hi: hi
-        hr: hr
-        hu: hu
-        id: id
-        is: is
-        it: it
-        ja: ja
-        ka: ka
-        km: km
-        ko: ko
-        ku: ku
-        la-LA: la
-        lo: lo
-        lt: lt
-        lv: lv
-        ms: ms
-        my: my
         nb: no
-        ne-NP: ne
-        nl: nl
-        nn-NO: nn
-        or: or
-        pcm: pcm
-        pl: pl
         pt-BR: pt_BR
         pt-PT: pt_PT
-        ro: ro
-        ru: ru
-        sat: sat
-        si-LK: si
-        sk: sk
-        sl: sl
-        sq: sq
-        sr: sr
-        sv-SE: sv
-        ta: ta
-        th: th
-        ti: ti
-        tr: tr
-        tw: tw
-        uk: uk
-        ur-PK: ur
-        vi: vi
-        vls-BE: vls
         zh-CN: zh_CN
         zh-TW: zh_TW

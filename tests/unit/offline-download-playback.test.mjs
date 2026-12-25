@@ -1,30 +1,21 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { runInNewContext } from 'node:vm'
 import { isVideoId } from '../../src/sharedUtils.js'
 import { isYtDlpMediaUrl } from '../../src/ytDlpMediaUrl.js'
 import { isYouTubeHostname } from '../../src/youTubeHostname.js'
 import { applySource } from '../../src/renderer/helpers/player/playbackSource.js'
-import { loadVideoInfoLoadMethods } from '../helpers/watch-video-info-load.mjs'
 import { downloadedFileMimeType, isSectionDownload } from '../../src/renderer/helpers/downloadPlayback.js'
-import { watchMembers } from '../helpers/watch-source.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
 
 // The computed download that applyDownloadedPlaybackSource plays by default.
-const { preferredDownload } = runInNewContext(`({ ${watchMembers('preferredDownload')} })`, {
-  process: { env: {} },
-})
+const { computed: { preferredDownload } } = await loadWatch({ process: { env: {} } })
 
 for (const [android, backend, mode] of [[false, 'Local', 'video'], [true, 'Invidious', 'audio']]) {
   test(`${android ? 'Android' : 'Electron'} ${backend} plays downloaded ${mode} without waiting for metadata`, async () => {
     let requests = 0
     const pendingMetadata = () => { requests++; return new Promise(() => {}) }
-    const methods = runInNewContext(`({
-      ${watchMembers('applyDownloadedPlaybackSource')}
-      ${watchMembers('finishDownloadedPlaybackWithoutMetadata', 'scheduleDownloadedPlaybackFallback', 'finishMetadataLoad', 'settleDownloadedPlaybackFallback')}
-      ${watchMembers('getVideoInformationLocal', 'applyLateWatchNext')}
-      ${watchMembers('getVideoInformationInvidious', 'getIpBlockMessage')}
-    })`, {
+    const { methods } = await loadWatch({
       process: { env: { IS_CAPACITOR: android } },
       Capacitor: { convertFileSrc: path => path.replace('content:/', 'https://localhost/_capacitor_content_') },
       downloadedFileMimeType,
@@ -33,14 +24,13 @@ for (const [android, backend, mode] of [[false, 'Local', 'video'], [true, 'Invid
       getConnectionState: () => 'offline',
       initializeNetworkRecovery: () => ({ ready: Promise.resolve(false) }),
       getLocalVideoInfo: pendingMetadata,
-      localFallbackSignal: (_options, signal) => signal,
       invidiousGetVideoInformation: pendingMetadata,
       invidiousFallbackSignal: () => undefined,
     })
     const watch = {
+      ...methods,
       getAfterPlaybackStarts: () => async () => {},
       holdCurrentMedia: () => null,
-      ...methods,
       firstLoad: true,
       isLoading: true,
       videoLoadGeneration: 0,
@@ -87,23 +77,18 @@ for (const backend of ['Local', 'Invidious']) {
     const started = new Promise(resolve => { metadataStarted = resolve })
     let requests = 0
     const pendingMetadata = () => { requests++; metadataStarted(); return new Promise(resolve => { resolveMetadata = resolve }) }
-    const methods = runInNewContext(`({
-      ${watchMembers('getVideoInformationLocal', 'applyLateWatchNext')}
-      ${watchMembers('getVideoInformationInvidious', 'getIpBlockMessage')}
-      ${watchMembers('handleDownloadConnectionChange')}
-    })`, {
+    const { methods } = await loadWatch({
       getConnectionState: () => 'online',
       initializeNetworkRecovery: () => ({ ready: Promise.resolve(true) }),
       getLocalVideoInfo: pendingMetadata,
-      localFallbackSignal: (_options, signal) => signal,
       invidiousGetVideoInformation: pendingMetadata,
       invidiousFallbackSignal: () => undefined,
     })
     let localLoads = 0
     const watch = {
+      ...methods,
       getAfterPlaybackStarts: () => async () => {},
       holdCurrentMedia: () => null,
-      ...methods,
       abortAutoplayCountdown() {},
       firstLoad: true,
       isLoading: true,
@@ -138,31 +123,20 @@ for (const backend of ['Local', 'Invidious']) {
     const started = new Promise(resolve => { metadataStarted = resolve })
     const pendingMetadata = () => { metadataStarted(); return new Promise((resolve, reject) => { rejectMetadata = reject }) }
     const timers = new Map()
-    const methods = runInNewContext(`({
-      ${watchMembers('getVideoInformationLocal', 'applyLateWatchNext')}
-      ${watchMembers('getVideoInformationInvidious', 'getIpBlockMessage')}
-      ${watchMembers('scheduleDownloadedPlaybackFallback', 'finishMetadataLoad', 'settleDownloadedPlaybackFallback')}
-    })`, {
-      DOWNLOADED_PLAYBACK_METADATA_TIMEOUT_MS: 3000,
+    const { methods } = await loadWatch({
       setTimeout: (callback, delay) => { const id = timers.size + 1; timers.set(id, { callback, delay }); return id },
       clearTimeout: id => timers.delete(id),
       getConnectionState: () => 'online',
       initializeNetworkRecovery: () => ({ ready: Promise.resolve(true) }),
       getLocalVideoInfo: pendingMetadata,
-      localFallbackSignal: (_options, signal) => signal,
       invidiousGetVideoInformation: pendingMetadata,
       invidiousFallbackSignal: () => undefined,
     })
     let localLoads = 0
     const watch = {
+      ...methods,
       getAfterPlaybackStarts: () => async () => {},
       holdCurrentMedia: () => null,
-      ...methods,
-      ...loadVideoInfoLoadMethods({
-        process: { env: { SUPPORTS_LOCAL_API: true } },
-        usesInvidiousApi: () => backend === 'Invidious',
-        console: { error() {} },
-      }),
       firstLoad: true,
       isLoading: true,
       videoLoadGeneration: 1,
@@ -196,10 +170,9 @@ for (const backend of ['Local', 'Invidious']) {
   })
 }
 
-test('a download waits for its metadata while only family friendly videos are allowed', () => {
+test('a download waits for its metadata while only family friendly videos are allowed', async () => {
   const timers = []
-  const methods = runInNewContext(`({ ${watchMembers('scheduleDownloadedPlaybackFallback', 'finishMetadataLoad', 'settleDownloadedPlaybackFallback')} })`, {
-    DOWNLOADED_PLAYBACK_METADATA_TIMEOUT_MS: 3000,
+  const { methods } = await loadWatch({
     setTimeout: callback => timers.push(callback),
     clearTimeout() {},
   })
@@ -210,10 +183,9 @@ test('a download waits for its metadata while only family friendly videos are al
   assert.equal(timers.length, 1, 'only the unrestricted page plays the download before its metadata')
 })
 
-test('a download waits for its metadata while the download records are still loading', () => {
+test('a download waits for its metadata while the download records are still loading', async () => {
   const timers = []
-  const methods = runInNewContext(`({ ${watchMembers('scheduleDownloadedPlaybackFallback', 'finishMetadataLoad', 'settleDownloadedPlaybackFallback')} })`, {
-    DOWNLOADED_PLAYBACK_METADATA_TIMEOUT_MS: 3000,
+  const { methods } = await loadWatch({
     setTimeout: callback => timers.push(callback),
     clearTimeout() {},
   })
@@ -230,10 +202,8 @@ test('a download waits for its metadata while the download records are still loa
   assert.equal(timers.length, 1, 'only a page whose downloads are still loading waits for one')
 })
 
-test('only a download opened from the downloads plays without metadata while only family friendly videos are allowed', () => {
-  const { finishDownloadedPlaybackWithoutMetadata } = runInNewContext(
-    `({ ${watchMembers('finishDownloadedPlaybackWithoutMetadata')} })`
-  )
+test('only a download opened from the downloads plays without metadata while only family friendly videos are allowed', async () => {
+  const { methods: { finishDownloadedPlaybackWithoutMetadata } } = await loadWatch()
   const applied = []
   const play = query => finishDownloadedPlaybackWithoutMetadata.call({
     showFamilyFriendlyOnly: true,
@@ -247,11 +217,10 @@ test('only a download opened from the downloads plays without metadata while onl
   assert.deepEqual(applied.map(query => query.downloadId), ['1'])
 })
 
-test('a download keeps waiting when family friendly mode is turned on during the timeout', () => {
+test('a download keeps waiting when family friendly mode is turned on during the timeout', async () => {
   let fallback
   let played = false
-  const methods = runInNewContext(`({ ${watchMembers('scheduleDownloadedPlaybackFallback', 'finishMetadataLoad', 'settleDownloadedPlaybackFallback')} })`, {
-    DOWNLOADED_PLAYBACK_METADATA_TIMEOUT_MS: 3000,
+  const { methods } = await loadWatch({
     setTimeout: callback => { fallback = callback },
     clearTimeout() {},
   })
@@ -270,8 +239,8 @@ test('a download keeps waiting when family friendly mode is turned on during the
   assert.equal(played, false)
 })
 
-test('metadata that arrives after a download started playing is cached', () => {
-  const methods = runInNewContext(`({ ${watchMembers('finishMetadataLoad')} })`)
+test('metadata that arrives after a download started playing is cached', async () => {
+  const { methods } = await loadWatch()
   for (const [downloadedPlaybackWithoutMetadata, isLoading, expected] of [[true, false, 1], [false, true, 0]]) {
     let cached = 0
     const watch = { ...methods, downloadedPlaybackWithoutMetadata, isLoading, updateVideoMetadataCache() { cached++ } }
@@ -280,9 +249,9 @@ test('metadata that arrives after a download started playing is cached', () => {
   }
 })
 
-test('history keeps its stored metadata while a download plays without metadata', () => {
+test('history keeps its stored metadata while a download plays without metadata', async () => {
   const saved = []
-  const methods = runInNewContext(`({ ${watchMembers('addToHistory', 'writeHistory', 'engageHistory', 'startPlaybackHistory')} })`, { Date, trackAppExitWrite: write => write })
+  const { methods } = await loadWatch({ trackAppExitWrite: write => write })
   const watch = {
     ...methods,
     localFilePlayback: true,
@@ -300,69 +269,62 @@ test('history keeps its stored metadata while a download plays without metadata'
   assert.deepEqual([saved[0].title, saved[0].description, saved[0].viewCount], ['Stored title', 'Stored description', 42])
 })
 
-for (const android of [false]) {
-  test(`${android ? 'Android' : 'Electron'} selects the requested path among duplicate downloaded video IDs`, () => {
-    const methods = runInNewContext(`({ ${watchMembers('applyDownloadedPlaybackSource')} })`, {
-      process: { env: { IS_CAPACITOR: android } },
-      Capacitor: { convertFileSrc: path => `native:${path}` },
-      downloadedFileMimeType,
-      isSectionDownload,
-      applySource,
-    })
-    const files = [
-      { videoId: 'dupevideo01', path: '/downloads/First.webm', available: true, title: 'First local take', author: 'First Channel', authorId: 'first-channel' },
-      { videoId: 'dupevideo01', path: '/downloads/Later #2.webm', available: true, title: 'Later local take', author: 'Later Channel', authorId: 'later-channel' },
-    ]
-    const watch = {
-      ...methods,
-      videoId: 'dupevideo01',
-      holdCurrentMedia: () => null,
-      tabRoute: { query: { downloadId: '43', downloadFilePath: files[1].path } },
-      $store: { getters: { getYtDlpDownloads: { 43: { status: 'completed', mode: 'video', files } } } },
-      downloadedPlaybackWithoutMetadata: true,
-      videoTitle: files[0].title,
-      channelName: files[0].author,
-      channelId: files[0].authorId,
-      initializePlaybackRate() {},
-      initializeVideoQuality() {},
-      updateTitle() {},
-      cacheOnlinePlaybackSource() {},
-      playbackSourceKey: 0,
-      get preferredDownload() { return preferredDownload.call(this) },
-      t: key => key,
-    }
-    assert.equal(watch.applyDownloadedPlaybackSource(), files[1])
-    assert.equal(watch.legacyFormats[0].url, android
-      ? `native:${files[1].path}`
-      : `downloadmedia://file/43/dupevideo01?path=${encodeURIComponent(files[1].path)}`)
-    assert.equal(watch.videoTitle, files[1].title)
-    assert.equal(watch.channelName, files[1].author)
-    assert.equal(watch.channelId, files[1].authorId)
-    watch.tabRoute.query.downloadFilePath = files[0].path
-    assert.equal(watch.applyDownloadedPlaybackSource(), files[0])
-    assert.equal(watch.videoTitle, files[0].title)
-    assert.equal(watch.channelName, files[0].author)
-    watch.videoTitle = 'Logical video metadata'
-    watch.applyDownloadedPlaybackSource(43, null)
-    assert.equal(watch.videoTitle, 'Logical video metadata', 'Format controls preserve the video metadata')
-    watch.tabRoute.query.downloadFilePath = '/downloads/Missing.webm'
-    assert.equal(watch.applyDownloadedPlaybackSource(), false, 'An explicit missing path must not select a different copy')
+test('Electron selects the requested path among duplicate downloaded video IDs', async () => {
+  const { methods } = await loadWatch({
+    process: { env: { IS_CAPACITOR: false } },
+    Capacitor: { convertFileSrc: path => `native:${path}` },
+    downloadedFileMimeType,
+    isSectionDownload,
+    applySource,
   })
-}
+  const files = [
+    { videoId: 'dupevideo01', path: '/downloads/First.webm', available: true, title: 'First local take', author: 'First Channel', authorId: 'first-channel' },
+    { videoId: 'dupevideo01', path: '/downloads/Later #2.webm', available: true, title: 'Later local take', author: 'Later Channel', authorId: 'later-channel' },
+  ]
+  const watch = {
+    ...methods,
+    videoId: 'dupevideo01',
+    holdCurrentMedia: () => null,
+    tabRoute: { query: { downloadId: '43', downloadFilePath: files[1].path } },
+    $store: { getters: { getYtDlpDownloads: { 43: { status: 'completed', mode: 'video', files } } } },
+    downloadedPlaybackWithoutMetadata: true,
+    videoTitle: files[0].title,
+    channelName: files[0].author,
+    channelId: files[0].authorId,
+    initializePlaybackRate() {},
+    initializeVideoQuality() {},
+    updateTitle() {},
+    cacheOnlinePlaybackSource() {},
+    playbackSourceKey: 0,
+    get preferredDownload() { return preferredDownload.call(this) },
+    t: key => key,
+  }
+  assert.equal(watch.applyDownloadedPlaybackSource(), files[1])
+  assert.equal(watch.legacyFormats[0].url, `downloadmedia://file/43/dupevideo01?path=${encodeURIComponent(files[1].path)}`)
+  assert.equal(watch.videoTitle, files[1].title)
+  assert.equal(watch.channelName, files[1].author)
+  assert.equal(watch.channelId, files[1].authorId)
+  watch.tabRoute.query.downloadFilePath = files[0].path
+  assert.equal(watch.applyDownloadedPlaybackSource(), files[0])
+  assert.equal(watch.videoTitle, files[0].title)
+  assert.equal(watch.channelName, files[0].author)
+  watch.videoTitle = 'Logical video metadata'
+  watch.applyDownloadedPlaybackSource(43, null)
+  assert.equal(watch.videoTitle, 'Logical video metadata', 'Format controls preserve the video metadata')
+  watch.tabRoute.query.downloadFilePath = '/downloads/Missing.webm'
+  assert.equal(watch.applyDownloadedPlaybackSource(), false, 'An explicit missing path must not select a different copy')
+})
 
 test('Electron protocol lookup accepts only the requested file recorded in the download', async () => {
-  const mainSource = await readFile(new URL('../../src/main/ytDlpDownloads.js', import.meta.url), 'utf8')
-  const start = mainSource.indexOf('export async function getYtDlpDownloadFile(')
   const files = [
     { videoId: 'dupevideo01', path: '/downloads/First.webm' },
     { videoId: 'dupevideo01', path: '/downloads/Later #2.webm' },
   ]
   const existing = new Set([...files.map(file => file.path), '/private/unrecorded.webm'])
-  const lookup = runInNewContext(`${mainSource.slice(start, mainSource.indexOf('\n/**', start)).replace('export ', '')}\ngetYtDlpDownloadFile`, {
+  const { getYtDlpDownloadFile: lookup } = await loadModule('src/main/ytDlpDownloads.js', {
     isVideoId,
     isYtDlpMediaUrl,
     isYouTubeHostname,
-    URL,
     loadDownloadRecords: async () => {},
     downloadRecords: new Map([
       [43, { status: 'completed', mode: 'video', files }],
@@ -373,7 +335,7 @@ test('Electron protocol lookup accepts only the requested file recorded in the d
     ]),
     getDownloadFiles: record => record.files,
     existsSync: path => existing.has(path),
-  })
+  }, { shallow: true })
   assert.equal((await lookup(43, 'dupevideo01', files[1].path)).path, files[1].path)
   assert.equal((await lookup(43, 'dupevideo01')).path, files[0].path, 'Existing routes keep their first-file behavior')
   assert.equal(await lookup(43, 'dupevideo01', '/private/unrecorded.webm'), null)

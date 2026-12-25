@@ -1,56 +1,46 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
-import { createCapacitorPreviewCache, canCaptureCapacitorTab } from '../../src/renderer/tabs/capacitorPreviewCache.js'
+import { ref } from 'vue'
+import { loadModule } from '../helpers/load-module.mjs'
+import { mountPhoneTabSwitcher } from '../helpers/phone-tab-switcher.mjs'
 
-const previews = readFileSync(new URL('../../src/renderer/tabs/capacitorTabPreviews.js', import.meta.url), 'utf8')
-const switcher = readFileSync(new URL('../../src/renderer/components/TabBar/CapacitorPhoneTabSwitcher.vue', import.meta.url), 'utf8')
-const opening = switcher.slice(switcher.indexOf('let disposed'), switcher.indexOf('defineExpose({ organizerSwipe })'))
 const flush = () => new Promise(resolve => setImmediate(resolve))
 
-function createOrganizer () {
+async function createOrganizer () {
   const timers = new Map()
   const tab = { id: 'active', route: { fullPath: '/home' }, loadState: 'loaded' }
-  const open = { value: false }
+  const open = ref(false)
   const animations = []
   let captures = 0
   let finishCapture
   const frame = new Promise(resolve => { finishCapture = resolve })
-  const context = vm.createContext({
-    createCapacitorPreviewCache,
-    canCaptureCapacitorTab,
+  const previews = await loadModule('src/renderer/tabs/capacitorTabPreviews.js', {
     isAppHidden: () => false,
-    Capacitor: { isPluginAvailable: () => true },
-    registerPlugin: () => ({ take: () => { captures++; return frame } }),
     registerPluginOnce: () => ({ take: () => { captures++; return frame } }),
-    shallowReactive: value => value,
     clearCapacitorTabAvatars () {},
-    tabPreviewFilter: { value: '' },
     readStoredTabImages: async () => new Map(),
     writeStoredTabImage: async () => {},
     removeStoredTabImage: async () => {},
     removeStoredTabImages: async () => {},
     clearStoredTabImages: async () => {},
-    watch: (_, callback, options) => { if (options.immediate) callback(); return () => {} },
     setTimeout: (callback, ms) => { timers.set(callback, ms); return callback },
     clearTimeout: callback => timers.delete(callback),
     process: { env: { IS_CAPACITOR: true } },
     document: { visibilityState: 'visible', querySelectorAll: () => [], querySelector: () => ({}), addEventListener () {}, removeEventListener () {} },
-    window: { innerHeight: 800, addEventListener () {}, removeEventListener () {} },
-    getViewportHeight: () => 800,
+    window: new EventTarget(),
     getCapacitorTabPreviewRegion: () => ({ width: 400, top: 60, height: 740 }),
+  }, { modules: { '@capacitor/core': { Capacitor: { isPluginAvailable: () => true } } } })
+  previews.initializeCapacitorTabPreviews({
+    getters: {
+      getShowTabPreviews: true, getPresentedTab: tab, getActiveTabId: 'active', getTabs: [tab]
+    }
+  }, { value: null })
+  const { bindings: { openSwitcher, organizerSwipe } } = await mountPhoneTabSwitcher({
     open,
-    props: { enabled: true },
-    activeView: {},
-    skipDialogTransition: {},
-    organizerGesture: {},
+    getViewportHeight: () => 800,
     holdPageGesture: () => () => {},
-    nextTick: async () => {},
-    dialogRef: { value: { querySelector: () => ({ querySelector: () => ({}), getBoundingClientRect: () => ({ top: 0, bottom: 100 }) }), closest: () => ({}) } },
-    openTabsScrollRef: { value: null },
-    presentedTabId: { value: tab.id },
-    CSS: { escape: value => value },
+    prepareForTabOrganizer: previews.prepareForTabOrganizer,
+    dialogRef: { value: { dataset: {}, querySelector: () => ({ querySelector: () => ({}), getBoundingClientRect: () => ({ top: 0, bottom: 100 }), focus () {} }), closest: () => ({}) } },
     createOrganizerSwipeAnimation: () => {
       const animation = {
         progress: null,
@@ -63,19 +53,12 @@ function createOrganizer () {
       return animation
     },
     shouldOpenSwipedOrganizer: () => false,
-    focusActiveTab () {},
     organizerSwipeProgress: () => 0,
-    console,
-  })
-  const api = vm.runInContext(`${previews.replace(/^import [^;]*?from .*$/gm, '').replaceAll('export ', '')}
-    initializeCapacitorTabPreviews({ getters: {
-      getShowTabPreviews: true, getPresentedTab: ${JSON.stringify(tab)},
-      getActiveTabId: 'active', getTabs: [${JSON.stringify(tab)}]
-    } }, { value: null });
-    ${opening}
-    ;({ openSwitcher, organizerSwipe, getPreview: () => getCapacitorTabPreview(${JSON.stringify(tab)}) })`, context)
+  }, { getters: { getPresentedTabId: tab.id } })
   return {
-    ...api,
+    openSwitcher,
+    organizerSwipe,
+    getPreview: () => previews.getCapacitorTabPreview(tab),
     open,
     timers,
     animations,
@@ -93,7 +76,7 @@ function createOrganizer () {
 for (const method of ['button', 'swipe']) {
   for (const previewState of ['missing', 'cached', 'capturing']) {
     test(`${method} opens immediately with a ${previewState} preview`, async () => {
-      const organizer = createOrganizer()
+      const organizer = await createOrganizer()
       if (previewState !== 'missing') await organizer.runBackgroundCapture()
       if (previewState === 'cached') {
         organizer.finishCapture()

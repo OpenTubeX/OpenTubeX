@@ -1,13 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import vm from 'node:vm'
+
 import { keepControlsShown } from '../../src/renderer/helpers/player/keepControlsShown.js'
-import { updateSponsorBlockSeekBarState } from '../../src/renderer/helpers/player/sponsorBlockSeekBar.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const source = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/player-components/SeekPreviewBar.js', import.meta.url), 'utf8')
-
-function fixture() {
+async function fixture() {
   let factory
   const store = { getters: { getShowSeekBarFilmstrip: true } }
   const window = {}
@@ -74,8 +71,7 @@ function fixture() {
 
     hide() { this.time = null }
   }
-  vm.runInNewContext(source.replace(/^import .*\n/gm, '').replace('export class', 'class'), {
-    updateSponsorBlockSeekBarState,
+  await loadModule('src/renderer/components/FtShakaVideoPlayer/player-components/SeekPreviewBar.js', {
     keepControlsShown,
     SeekFilmstrip,
     store,
@@ -120,8 +116,8 @@ function fixture() {
   return { bar, controls, preview, drag, store }
 }
 
-test('ordinary seek bar updates keep following playback', () => {
-  const { bar, controls } = fixture()
+test('ordinary seek bar updates keep following playback', async () => {
+  const { bar, controls } = await fixture()
   assert.equal(bar.value, 15, 'Initial update works before the subclass constructor finishes')
   assert.equal(bar.container.style.getPropertyValue('--sponsorblock-played'), '50')
   controls.video.currentTime = 16
@@ -131,8 +127,8 @@ test('ordinary seek bar updates keep following playback', () => {
   assert.equal(controls.shown, 0)
 })
 
-test('preview thumb and played track follow the gesture instead of progress updates', () => {
-  const { bar, controls, preview } = fixture()
+test('preview thumb and played track follow the gesture instead of progress updates', async () => {
+  const { bar, controls, preview } = await fixture()
   preview(21)
   assert.equal(bar.value, 21)
   assert.equal(bar.paintedTime, 21)
@@ -153,8 +149,8 @@ test('preview thumb and played track follow the gesture instead of progress upda
 })
 
 for (const paused of [false, true]) {
-  test(`cancelling restores the current playback position while paused=${paused}`, () => {
-    const { bar, controls, preview } = fixture()
+  test(`cancelling restores the current playback position while paused=${paused}`, async () => {
+    const { bar, controls, preview } = await fixture()
     controls.video.paused = paused
     preview(21)
     controls.video.currentTime = 16
@@ -169,8 +165,8 @@ for (const paused of [false, true]) {
   })
 }
 
-test('releasing a committed seek keeps its new position', () => {
-  const { bar, controls, preview } = fixture()
+test('releasing a committed seek keeps its new position', async () => {
+  const { bar, controls, preview } = await fixture()
   preview(21)
   controls.video.currentTime = 21
   preview(null)
@@ -179,8 +175,8 @@ test('releasing a committed seek keeps its new position', () => {
   assert.equal(controls.seeking, false)
 })
 
-test('with the filmstrip turned off, drags and swipes keep the single thumbnail', () => {
-  const { bar, controls, preview, drag, store } = fixture()
+test('with the filmstrip turned off, drags and swipes keep the single thumbnail', async () => {
+  const { bar, controls, preview, drag, store } = await fixture()
   store.getters.getShowSeekBarFilmstrip = false
   bar.filmstrip.element = { getBoundingClientRect: () => ({ top: 0, height: 50, bottom: 50 }) }
   bar.onChangeStart()
@@ -199,8 +195,8 @@ test('with the filmstrip turned off, drags and swipes keep the single thumbnail'
   assert.equal(controls.timePreview.style.visibility, 'hidden', 'The thumbnail hides when the swipe ends')
 })
 
-test('a mouse drag from anywhere on the track shows the filmstrip and keeps the controls up', () => {
-  const { bar, controls, drag } = fixture()
+test('a mouse drag from anywhere on the track shows the filmstrip and keeps the controls up', async () => {
+  const { bar, controls, drag } = await fixture()
   const press = () => {
     controls.listeners.get('pointerdown')({ pointerType: 'mouse' })
     bar.onChangeStart()
@@ -264,8 +260,8 @@ test('a mouse drag from anywhere on the track shows the filmstrip and keeps the 
   assert.equal(controls.config.showUIAlways, false, 'Both ended, so the controls fade again')
 })
 
-test('pulling up starts precise seeking from the last dragged time, not a pending strip render', () => {
-  const { bar, controls, drag } = fixture()
+test('pulling up starts precise seeking from the last dragged time, not a pending strip render', async () => {
+  const { bar, controls, drag } = await fixture()
   // The strip renders asynchronously, here always one move behind.
   let rendering = null
   Object.assign(bar.filmstrip, {
@@ -302,7 +298,7 @@ test('pulling up starts precise seeking from the last dragged time, not a pendin
 })
 
 test('dragging back below the strip returns to seeking at the bar scale', async () => {
-  const { bar, controls, drag } = fixture()
+  const { bar, controls, drag } = await fixture()
   Object.assign(bar.filmstrip, {
     pixelsPerSecond: 50,
     element: { getBoundingClientRect: () => ({ top: 0, height: 50, bottom: 50 }) },

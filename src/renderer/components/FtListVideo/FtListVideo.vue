@@ -2039,7 +2039,11 @@ function handleOptionsClick(option) {
       hideSubscriptionFeedType()
       break
     case 'playInBackground':
-      playInBackground({ path: `/watch/${id.value}`, query: watchPageLinkQuery.value })
+      playInBackground({ path: `/watch/${id.value}`, query: watchPageLinkQuery.value }, {
+        title: displayTitle.value,
+        artist: channelName.value ?? '',
+        artwork: [{ src: thumbnail.value }]
+      })
       break
     case 'openExternalPlayer':
       openInExternalPlayer()
