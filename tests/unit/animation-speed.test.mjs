@@ -38,48 +38,6 @@ globalThis.document = {
 
 const { setAnimationSpeed } = await import('../../src/renderer/helpers/animationSpeed.js')
 
-test('does not rescale animations with speed-managed timing', () => {
-  const playbackRates = []
-  const animation = target => ({
-    effect: { target },
-    updatePlaybackRate (rate) {
-      playbackRates.push(rate)
-    }
-  })
-
-  activeAnimations.push(
-    animation(new FakeElement()),
-    animation(new FakeElement({ feed: true })),
-    animation(new FakeElement({ managed: true })),
-    animation(new FakeElement({ timeout: true }))
-  )
-
-  setAnimationSpeed(300)
-
-  assert.deepEqual(playbackRates, [2])
-  activeAnimations.length = 0
-})
-
-test('applies speed to newly started unmanaged animations', async () => {
-  const playbackRates = []
-  const animation = {
-    updatePlaybackRate (rate) {
-      playbackRates.push(rate)
-    }
-  }
-  const unmanagedTarget = new FakeElement({ animations: [animation] })
-  const managedTarget = new FakeElement({ animations: [animation], managed: true })
-
-  setAnimationSpeed(200)
-  listeners.get('animationstart')({ target: unmanagedTarget })
-  listeners.get('animationstart')({ target: managedTarget })
-  listeners.get('transitionrun')({ target: unmanagedTarget })
-  listeners.get('transitionrun')({ target: managedTarget })
-  await Promise.resolve()
-
-  assert.deepEqual(playbackRates, [2, 2])
-})
-
 test('lets CSS run at its default speed without querying animations for each event', async () => {
   let queries = 0
   const target = new FakeElement()

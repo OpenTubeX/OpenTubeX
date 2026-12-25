@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import dailymotion from '../../src/platforms/dailymotion.js'
 import { findPlatformChannel } from '../../src/platforms/index.js'
+import { fakeFetch } from '../helpers/platform-fetch.mjs'
 
 const API = 'https://api.dailymotion.com'
 
@@ -40,19 +41,6 @@ function video(index, overrides = {}) {
     published: true,
     ...overrides
   }
-}
-
-/**
- * Answers requests with the response the handler returns for them.
- * @param {(url: URL) => Response} handler
- */
-function fakeFetch(handler) {
-  const requests = []
-  const fetch = async (url, init) => {
-    requests.push({ url: new URL(url), init })
-    return handler(new URL(url))
-  }
-  return { fetch, requests }
 }
 
 test('reads usernames from user pages only', () => {

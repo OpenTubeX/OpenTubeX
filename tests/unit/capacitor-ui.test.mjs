@@ -20,50 +20,48 @@ function loadUi(platform, ScreenOrientation, SettingsLauncher, globals) {
   })
 }
 
-for (const platform of ['android']) {
-  test(`${platform} locks landscape playback and releases orientation for other player states`, async () => {
-    const calls = []
-    const ui = loadUi(platform, {
-      lock: async ({ type }) => calls.push(type),
-      unlock: async () => calls.push('unlock'),
-    })
-    const landscape = { videoWidth: 1920, videoHeight: 1080 }
-    await ui.setFullscreenOrientation(true, landscape)
-    await ui.setFullscreenOrientation(false, landscape)
-    await ui.setFullscreenOrientation(true, landscape, false)
-    await ui.setFullscreenOrientation(true, { videoWidth: 1080, videoHeight: 1920 })
-    await ui.setFullscreenOrientation(true, { videoWidth: 1080, videoHeight: 1080 })
-    await ui.setFullscreenOrientation(true, null)
-    assert.deepEqual(calls, ['landscape', 'unlock', 'unlock', 'unlock', 'unlock'])
+test('android locks landscape playback and releases orientation for other player states', async () => {
+  const calls = []
+  const ui = loadUi('android', {
+    lock: async ({ type }) => calls.push(type),
+    unlock: async () => calls.push('unlock'),
   })
+  const landscape = { videoWidth: 1920, videoHeight: 1080 }
+  await ui.setFullscreenOrientation(true, landscape)
+  await ui.setFullscreenOrientation(false, landscape)
+  await ui.setFullscreenOrientation(true, landscape, false)
+  await ui.setFullscreenOrientation(true, { videoWidth: 1080, videoHeight: 1920 })
+  await ui.setFullscreenOrientation(true, { videoWidth: 1080, videoHeight: 1080 })
+  await ui.setFullscreenOrientation(true, null)
+  assert.deepEqual(calls, ['landscape', 'unlock', 'unlock', 'unlock', 'unlock'])
+})
 
-  test(`${platform} retains the fullscreen orientation while replacement dimensions are unknown`, async () => {
-    const calls = []
-    const ui = loadUi(platform, {
-      lock: async ({ type }) => calls.push(type),
-      unlock: async () => calls.push('unlock'),
-    })
-    await ui.setFullscreenOrientation(true, { videoWidth: 1920, videoHeight: 1080 })
-    await ui.setFullscreenOrientation(true, { videoWidth: 0, videoHeight: 0 })
-    assert.deepEqual(calls, ['landscape'])
-    await ui.setFullscreenOrientation(true, { videoWidth: 1280, videoHeight: 720 })
-    await ui.setFullscreenOrientation(false, null)
-    assert.deepEqual(calls, ['landscape', 'landscape', 'unlock'])
+test('android retains the fullscreen orientation while replacement dimensions are unknown', async () => {
+  const calls = []
+  const ui = loadUi('android', {
+    lock: async ({ type }) => calls.push(type),
+    unlock: async () => calls.push('unlock'),
   })
+  await ui.setFullscreenOrientation(true, { videoWidth: 1920, videoHeight: 1080 })
+  await ui.setFullscreenOrientation(true, { videoWidth: 0, videoHeight: 0 })
+  assert.deepEqual(calls, ['landscape'])
+  await ui.setFullscreenOrientation(true, { videoWidth: 1280, videoHeight: 720 })
+  await ui.setFullscreenOrientation(false, null)
+  assert.deepEqual(calls, ['landscape', 'landscape', 'unlock'])
+})
 
-  test(`${platform} falls back to app settings when notification settings are unavailable`, async () => {
-    const calls = []
-    const ui = loadUi(platform, {}, {
-      openNotificationSettings: async () => {
-        calls.push('notifications')
-        throw new Error('Notification settings unavailable')
-      },
-      openAppSettings: async () => calls.push('app'),
-    })
-    await ui.openNotificationSettings()
-    assert.deepEqual(calls, ['notifications', 'app'])
+test('android falls back to app settings when notification settings are unavailable', async () => {
+  const calls = []
+  const ui = loadUi('android', {}, {
+    openNotificationSettings: async () => {
+      calls.push('notifications')
+      throw new Error('Notification settings unavailable')
+    },
+    openAppSettings: async () => calls.push('app'),
   })
-}
+  await ui.openNotificationSettings()
+  assert.deepEqual(calls, ['notifications', 'app'])
+})
 
 test('fullscreen uses the known aspect ratio before video dimensions arrive', async () => {
   const calls = []
@@ -75,8 +73,10 @@ test('fullscreen uses the known aspect ratio before video dimensions arrive', as
   await ui.setFullscreenOrientation(true, loadingVideo, true, 16 / 9)
   await ui.setFullscreenOrientation(true, loadingVideo, true, 9 / 16)
   await ui.setFullscreenOrientation(false, loadingVideo, true, 16 / 9)
+  // The video's own dimensions beat the metadata
+  await ui.setFullscreenOrientation(true, { videoWidth: 1080, videoHeight: 1920 }, true, 16 / 9)
 
-  assert.deepEqual(calls, ['landscape', 'unlock', 'unlock'])
+  assert.deepEqual(calls, ['landscape', 'unlock', 'unlock', 'unlock'])
 })
 
 test('a turn that fullscreen requested is told apart from the user turning the device', async () => {

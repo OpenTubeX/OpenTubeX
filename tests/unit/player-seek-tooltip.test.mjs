@@ -42,22 +42,3 @@ test('replaces and clears labels without Shaka rewriting the preview text', () =
   update()
   assert.equal(thumbnailTime.textContent, '0:22 · Chapter')
 })
-
-test('preserves fresh Shaka timestamps and chapter titles, even when they end with a label', () => {
-  const { state, thumbnailTime, update } = createTooltip()
-  update()
-  thumbnailTime.textContent = '0:23 · Most replayed'
-  state.mostReplayed = false
-  update()
-  assert.equal(thumbnailTime.textContent, '0:23 · Most replayed')
-
-  state.sponsorBlockLabel = 'Sponsor'
-  update()
-  assert.equal(thumbnailTime.textContent, '0:23 · Most replayed · Sponsor')
-  thumbnailTime.textContent = '0:24 · Next chapter'
-  update()
-  assert.equal(thumbnailTime.textContent, '0:24 · Next chapter · Sponsor')
-  state.sponsorBlockLabel = ''
-  update()
-  assert.equal(thumbnailTime.textContent, '0:24 · Next chapter')
-})

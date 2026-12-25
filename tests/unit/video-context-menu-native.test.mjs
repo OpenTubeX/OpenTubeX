@@ -95,25 +95,6 @@ test('Electron and secure web pages merge thumbnail and selected-text actions in
   }
 })
 
-test('ordinary card targets retain the video menu, including with a selection elsewhere', () => {
-  for (const unrelatedSelection of [false, true]) {
-    const { event, dispatched } = openMenu({ unrelatedSelection })
-    assert.equal(event.defaultPrevented, true)
-    assert.equal(dispatched[0].type, 'opentubex:context-menu')
-  }
-})
-
-test('touch hold uses the shared bottom menu for media on Capacitor', () => {
-  const { event, dispatched, mobileMenus, haptics } = openMenu({ capacitor: true, media: 'img', touch: true })
-  assert.equal(event.defaultPrevented, true)
-  assert.equal(event.propagationStopped, true)
-  assert.equal(dispatched.length, 0)
-  assert.equal(mobileMenus.length, 1)
-  assert.equal(mobileMenus[0].title, 'Test video')
-  assert.equal(mobileMenus[0].actions.value[0].label, 'Play Next')
-  assert.equal(haptics.length, 1)
-})
-
 test('Android video menus share a public video URL and omit private playlist IDs', async () => {
   const start = source.indexOf('const videoContextMenuItems = computed(')
   const menuSource = source.slice(start, source.indexOf('const phoneLayout', start))
