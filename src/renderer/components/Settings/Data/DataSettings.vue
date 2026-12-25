@@ -600,7 +600,7 @@ async function importNewPipeBackup() {
   const data = backupData.value
   const scope = getDataScope()
   try {
-    if (selected.has('subscriptions')) await runWithDataImportProgress(() => addSubscriptionsToPrimaryProfile(data.subscriptions))
+    if (selected.has('subscriptions')) await importSubscriptionChannels(data.subscriptions)
     if (selected.has('history')) {
       checkImportScope(scope)
       await runImport('history', importResult(data.history), NEWPIPE_HISTORY_RULE)
@@ -1025,7 +1025,8 @@ async function importSubscriptions() {
 
   try {
     if (filename.endsWith('.zip')) {
-      await importNewPipeBackupSubscriptions(file)
+      const subscriptions = await readNewPipeBackupSection(file, 'subscriptions')
+      if (subscriptions !== null) await importSubscriptionChannels(subscriptions)
       return
     }
     // Mobile pickers let users select any file
@@ -1056,7 +1057,7 @@ async function importSubscriptions() {
 
       switch (subscriptionFormat) {
         case 'libretube':
-          await importLibreTubeSubscriptions(getLibreTubeSubscriptions(jsonContent))
+          await importSubscriptionChannels(convertLibreTubeSubscriptions(getLibreTubeSubscriptions(jsonContent)))
           break
         case 'newpipe':
           await importNewPipeSubscriptions(jsonContent)
@@ -1073,27 +1074,6 @@ async function importSubscriptions() {
     }
   } catch (error) {
     showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
-  }
-}
-
-/**
- * @param {(progressOperation: ReturnType<typeof startProgressBarOperation>) => Promise<void> | void} importSubscriptions
- */
-function runWithDataImportProgress(importSubscriptions) {
-  const progressOperation = startProgressBarOperation(store, {
-    icon: ['fas', 'arrows-rotate'],
-    message: '',
-    percentage: 0,
-  })
-  try {
-    const result = importSubscriptions(progressOperation)
-    if (result instanceof Promise) {
-      return result.finally(() => progressOperation.finish())
-    }
-    progressOperation.finish()
-  } catch (error) {
-    progressOperation.finish()
-    throw error
   }
 }
 
@@ -1305,7 +1285,7 @@ function importYouTubeSubscriptions(filename, content) {
     return
   }
 
-  return runWithDataImportProgress(() => addSubscriptionsToPrimaryProfile(subscriptions))
+  return importSubscriptionChannels(subscriptions)
 }
 
 /**
@@ -1325,15 +1305,24 @@ function importOpmlYouTubeSubscriptions(data) {
   }
   // Podcast apps such as AntennaPod export their podcasts' feeds, which the RSS feed settings follow
   const feedsSkipped = supportsYtDlp && otherFeedCount > 0 ? t('Settings.Data Settings.Feeds Skipped') : null
-  return runWithDataImportProgress(() => addSubscriptionsToPrimaryProfile(subscriptions, feedsSkipped))
+  return importSubscriptionChannels(subscriptions, feedsSkipped)
 }
 
 /**
- * @param {object[]} libreTubeSubscriptions
+ * Adds channels like `addSubscriptionsToPrimaryProfile`, with a progress bar.
+ * @param {Parameters<typeof addSubscriptionsToPrimaryProfile>} args
  */
-function importLibreTubeSubscriptions(libreTubeSubscriptions) {
-  const subscriptions = convertLibreTubeSubscriptions(libreTubeSubscriptions)
-  return runWithDataImportProgress(() => addSubscriptionsToPrimaryProfile(subscriptions))
+async function importSubscriptionChannels(...args) {
+  const progressOperation = startProgressBarOperation(store, {
+    icon: ['fas', 'arrows-rotate'],
+    message: '',
+    percentage: 0,
+  })
+  try {
+    await addSubscriptionsToPrimaryProfile(...args)
+  } finally {
+    progressOperation.finish()
+  }
 }
 
 /**
@@ -1396,16 +1385,7 @@ function importNewPipeSubscriptions(newPipeData) {
     })
     .filter(subscription => subscription !== null)
 
-  return runWithDataImportProgress(() => addSubscriptionsToPrimaryProfile(subscriptions))
-}
-
-/**
- * @param {File} file
- */
-async function importNewPipeBackupSubscriptions(file) {
-  const subscriptions = await readNewPipeBackupSection(file, 'subscriptions')
-  if (subscriptions === null) return
-  await runWithDataImportProgress(() => addSubscriptionsToPrimaryProfile(subscriptions))
+  return importSubscriptionChannels(subscriptions)
 }
 
 // #endregion subscriptions import

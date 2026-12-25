@@ -2,6 +2,7 @@
   <FtPrompt
     autosize
     fixed-layout
+    initial-focus=".ft-input"
     :label="t('Subscriptions.RSS Feeds.Podcasts.Title')"
     @click="emit('close')"
   >
@@ -124,7 +125,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
@@ -161,12 +162,6 @@ const searchInput = useTemplateRef('searchInput')
 
 /** @type {AbortController | null} */
 let activeSearch = null
-
-onMounted(async () => {
-  // After the prompt focused its first button
-  await nextTick()
-  searchInput.value?.focus()
-})
 
 onBeforeUnmount(() => activeSearch?.abort())
 

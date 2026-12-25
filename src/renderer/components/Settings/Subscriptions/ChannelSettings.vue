@@ -287,6 +287,7 @@
         :label="t('Settings.Channel Settings.Add Subscribed Channel')"
         theme="readable-width"
         fixed-layout
+        initial-focus=".addSubscribedChannelSearch .ft-input"
         @click="closeAddChannelPrompt"
       >
         <template #label="{ labelId }">
@@ -298,7 +299,6 @@
               {{ t('Settings.Channel Settings.Add Subscribed Channel') }}
             </h2>
             <FtInput
-              ref="addChannelSearch"
               class="addSubscribedChannelSearch"
               input-type="search"
               :label="t('Settings.Channel Settings.Search Channels')"
@@ -555,23 +555,12 @@ const showAddChannelPrompt = ref(false)
 const addChannelSearchQuery = ref('')
 const addingSubscribedChannel = ref(false)
 const pendingPreferenceInitializations = new Map()
-const addChannelSearch = useTemplateRef('addChannelSearch')
 const addChannelPrompt = useTemplateRef('addChannelPrompt')
 const addChannelList = useTemplateRef('addChannelList')
 const addChannelScroller = computed(() => addChannelPrompt.value?.contentScroller ?? null)
 
-watch(showAddChannelPrompt, async (open) => {
-  if (!open) {
-    return
-  }
-
-  resetAddChannelPage()
-
-  // FtPrompt assigns its initial focus after mounting. Wait for that pass,
-  // then put keyboard users directly in the channel search.
-  await nextTick()
-  await nextTick()
-  addChannelSearch.value?.focus()
+watch(showAddChannelPrompt, (open) => {
+  if (open) resetAddChannelPage()
 })
 
 /**
