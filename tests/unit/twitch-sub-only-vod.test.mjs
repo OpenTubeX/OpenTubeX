@@ -165,7 +165,11 @@ test('uses each Twitch transport stream quality’s declared H.264 codec', async
     }
     if (url.endsWith('/480p30/segment-1.ts')) {
       assert.equal(options.headers.Range, 'bytes=0-65535')
-      return new Response(segment(0x67, 0x4d, 0x40, 0x1f))
+      // A start code can end a packet, right before the 0x47 that starts the next one
+      const packet = Buffer.alloc(188)
+      packet[0] = 0x47
+      packet[187] = 1
+      return new Response(Buffer.concat([packet, segment(0x67, 0x4d, 0x40, 0x1f)]))
     }
     return new Response('', { status: 404 })
   }

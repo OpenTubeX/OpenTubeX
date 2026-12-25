@@ -84,6 +84,8 @@ function codecFromTransportStream(bytes) {
   // Encoders differ in the priority bits of the SPS header: 0x67 is usual, and Apple's writes 0x27.
   for (let offset = 0; offset + 7 <= bytes.length; offset++) {
     if (bytes[offset] !== 0 || bytes[offset + 1] !== 0 || bytes[offset + 2] !== 1 || (bytes[offset + 3] & 0x9f) !== 7) continue
+    // The sync byte 0x47 that starts each 188-byte packet looks like such a header too.
+    if ((offset + 3) % 188 === 0) continue
     return `avc1.${Array.from(bytes.subarray(offset + 4, offset + 7), byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase()}`
   }
   return null
