@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createRequire, isBuiltin, registerHooks } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { compileFunction } from 'node:vm'
@@ -156,7 +156,8 @@ function replaceDeclarations(code, indentation, key) {
   for (const name of Object.keys(stand)) {
     const value = `globalThis.__testLoader.loads.get('${key}').stand.${name}`
     const local = name.replaceAll('$', '\\$')
-    if (new RegExp(`^${indentation}(?:export )?(?:async )?function\\*? ${local}\\(`, 'm').test(code)) functions += `${name} = ${value}; `
+    if (code.includes(` ${name}(`) && new RegExp(`^${indentation}(?:export )?(?:async )?function\\*? ${local}\\(`, 'm').test(code)) functions += `${name} = ${value}; `
+    else if (!code.includes(` ${name} = `)) continue
     else {
       const replaced = code.replace(new RegExp(`^(${indentation}(?:export )?(?:const|let|var) )${local} = `, 'gm'), (_, start) => `${start}${name} = ${value}, __original_${name} = `)
       if (replaced === code) continue
@@ -255,6 +256,16 @@ function standInUrl(key, specifier, exports, importer) {
   }).join('\n')
   return `data:text/javascript,${encodeURIComponent(`const stand = globalThis.__testLoader.standIns[${id}]\n${source}`)}#${key}`
 }
+/** @type {Map<string, string | undefined>} */
+const resolved = new Map()
+/** The file that an import stands for, which can lack its extension. */
+function resolveFile(href) {
+  if (!resolved.has(href)) {
+    const suffix = ['', '.js', '.vue', '/index.js'].find(suffix => (suffix !== '' || /\.\w+$/.test(href)) && existsSync(fileURLToPath(href + suffix)))
+    resolved.set(href, suffix === undefined ? undefined : href + suffix)
+  }
+  return resolved.get(href)
+}
 /** The names that each loaded file imports, by its URL and what it imports them from. */
 const importers = new Map()
 
@@ -274,22 +285,14 @@ registerHooks({
 
     const base = new URL(specifier.replace(/^@root\//, root.href), context.parentURL)
     base.search = ''
-    let resolved
-    for (const suffix of ['', '.js', '.vue', '/index.js']) {
-      try {
-        if (suffix === '' && !/\.\w+$/.test(base.pathname)) continue
-        readFileSync(fileURLToPath(base.href + suffix))
-        resolved = base.href + suffix
-        break
-      } catch {}
-    }
-    if (!resolved) throw new Error(`Cannot resolve ${specifier} from ${context.parentURL}`)
-    const path = resolved.slice(root.href.length)
+    const file = resolveFile(base.href)
+    if (!file) throw new Error(`Cannot resolve ${specifier} from ${context.parentURL}`)
+    const path = file.slice(root.href.length)
     if (Object.hasOwn(load.modules, path)) return standIn(load.modules[path])
     if (path === 'src/renderer/i18n/index.js') return standIn({ default: inert })
     if (path === 'src/renderer/store/index.js') return standIn({ default: { state: {}, getters: {}, subscribe() {}, watch() {} } })
     if (!load.roots.has(path) && (load.shallow || PLACEHOLDER.test(`/${path}`))) return standIn({})
-    return { shortCircuit: true, format: 'module', url: `${resolved}?load=${key}` }
+    return { shortCircuit: true, format: 'module', url: `${file}?load=${key}` }
   },
   load(url, context, nextLoad) {
     const key = url.startsWith('file:') && new URL(url).searchParams.get('load')
