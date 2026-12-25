@@ -73,6 +73,9 @@ See changes and update: Προβολή αλλαγών και ενημέρωση
 Dismiss: Απόρριψη
 Update to {version}: Ενημέρωση στην έκδοση {version}
 Global:
+  Counts:
+    Playlist Count: '1 λίστα αναπαραγωγής | {count} λίστες αναπαραγωγής'
+    Hashtag Count: '1 χάσταγκ | {count} χάσταγκ'
   Ambient Mode: Λειτουργία περιβάλλοντος
   Loading More: Φόρτωση περισσότερων
   New: Νέο
@@ -3565,6 +3568,7 @@ Channels:
   Unsubscribe Selected Prompt: Απεγγραφή από 1 κανάλι; | Απεγγραφή από {count} κανάλια;
   Selected Channels Hidden: 1 από αυτά δεν εμφανίζεται με την τρέχουσα αναζήτηση, φίλτρο ή ομάδα. | {count} από αυτά δεν εμφανίζονται με την τρέχουσα αναζήτηση, φίλτρο ή ομάδα.
   Unsubscribed From Channels: Έγινε απεγγραφή από 1 κανάλι | Έγινε απεγγραφή από {count} κανάλια
+  Subscribed To Channels: 'Έγινε εγγραφή σε 1 κανάλι | Έγινε εγγραφή σε {count} κανάλια'
   Sort By:
     Last Upload Newest: Τελευταία μεταφόρτωση (Νεότερη)
     Last Upload Oldest: Τελευταία μεταφόρτωση (Παλαιότερη)
@@ -3575,8 +3579,12 @@ Search Bar:
   Channel Link: "Κανάλι: {title}"
   Open in New Tabs: Άνοιγμα σε νέες καρτέλες
   Videos Added to Queue: '{count} βίντεο προστέθηκε στην ουρά | {count} βίντεο προστέθηκαν στην ουρά'
-  Videos Failed to Load: '{count} βίντεο δεν ήταν δυνατό να φορτωθεί και παραλείφθηκε | {count} βίντεο δεν ήταν δυνατό να φορτωθούν και παραλείφθηκαν'
-  Opened Videos in Background Tabs: '{count} βίντεο άνοιξε σε καρτέλα στο παρασκήνιο | {count} βίντεο άνοιξαν σε καρτέλες στο παρασκήνιο'
+  Links Failed to Load: '{count} σύνδεσμος δεν ήταν δυνατό να φορτωθεί και παραλείφθηκε | {count} σύνδεσμοι δεν ήταν δυνατό να φορτωθούν και παραλείφθηκαν'
+  Opened Links in Background Tabs: '{count} σύνδεσμος άνοιξε σε καρτέλα στο παρασκήνιο | {count} σύνδεσμοι άνοιξαν σε καρτέλες στο παρασκήνιο'
+  Open All in New Tabs: 'Άνοιγμα όλων σε νέες καρτέλες'
+  Save Playlists: 'Αποθήκευση λιστών αναπαραγωγής'
+  Loading Links: 'Φόρτωση συνδέσμων…'
+  Playlists Saved: 'Αποθηκεύτηκε {count} λίστα αναπαραγωγής | Αποθηκεύτηκαν {count} λίστες αναπαραγωγής'
   Search Platform: Αναζήτηση στο {platform} / Μετάβαση σε URL
   Search All Platforms: Αναζήτηση σε όλες τις πλατφόρμες / Μετάβαση σε URL
 Theme Discovery:

@@ -70,6 +70,8 @@ Global:
   Counts:
     Video Count: '{count} videoposnetek | {count} videoposnetka | {count} videoposnetki | {count} videoposnetkov'
     Channel Count: '{count} kanal | {count} kanala | {count} kanali | {count} kanalov'
+    Playlist Count: '{count} seznam predvajanja | {count} seznama predvajanja | {count} seznami predvajanja | {count} seznamov predvajanja'
+    Hashtag Count: '{count} ključnik | {count} ključnika | {count} ključniki | {count} ključnikov'
     Subscriber Count: '{count} naročnik | {count} naročnika | {count} naročniki | {count} naročnikov'
     View Count: '{count} ogled | {count} ogleda | {count} ogledi | {count} ogledov'
     Like Count: '{count} všeček | {count} všečka | {count} všečki | {count} všečkov'
@@ -88,8 +90,12 @@ Search Bar:
   Channel Link: "Kanal: {title}"
   Open in New Tabs: Odpri v novih zavihkih
   Videos Added to Queue: '{count} videoposnetek dodan v čakalno vrsto | {count} videoposnetka dodana v čakalno vrsto | {count} videoposnetki dodani v čakalno vrsto | {count} videoposnetkov dodanih v čakalno vrsto'
-  Videos Failed to Load: '{count} videoposnetka ni bilo mogoče naložiti, zato je bil izpuščen | {count} videoposnetkov ni bilo mogoče naložiti, zato sta bila izpuščena | {count} videoposnetkov ni bilo mogoče naložiti, zato so bili izpuščeni | {count} videoposnetkov ni bilo mogoče naložiti, zato so bili izpuščeni'
-  Opened Videos in Background Tabs: '{count} videoposnetek odprt v zavihku v ozadju | {count} videoposnetka odprta v zavihkih v ozadju | {count} videoposnetki odprti v zavihkih v ozadju | {count} videoposnetkov odprtih v zavihkih v ozadju'
+  Links Failed to Load: '{count} povezave ni bilo mogoče naložiti, zato je bila izpuščena | {count} povezav ni bilo mogoče naložiti, zato sta bili izpuščeni | {count} povezav ni bilo mogoče naložiti, zato so bile izpuščene | {count} povezav ni bilo mogoče naložiti, zato so bile izpuščene'
+  Opened Links in Background Tabs: '{count} povezava odprta v zavihku v ozadju | {count} povezavi odprti v zavihkih v ozadju | {count} povezave odprte v zavihkih v ozadju | {count} povezav odprtih v zavihkih v ozadju'
+  Open All in New Tabs: 'Odpri vse v novih zavihkih'
+  Save Playlists: 'Shrani sezname predvajanja'
+  Loading Links: 'Nalaganje povezav…'
+  Playlists Saved: '{count} seznam predvajanja shranjen | {count} seznama predvajanja shranjena | {count} seznami predvajanja shranjeni | {count} seznamov predvajanja shranjenih'
   Search Platform: Išči na {platform}/pojdi na URL naslov
   Search All Platforms: Išči na vseh platformah/pojdi na URL naslov
 Search character limit: Iskalna poizvedba presega omejitev {searchCharacterLimit} znakov
@@ -4160,6 +4166,7 @@ Channels:
   Unsubscribe Selected Prompt: Želite prekiniti naročnino na {count} kanal? | Želite prekiniti naročnino na {count} kanala? | Želite prekiniti naročnino na {count} kanale? | Želite prekiniti naročnino na {count} kanalov?
   Selected Channels Hidden: '{count} od njih ni prikazan pri trenutnem iskanju, filtru ali skupini. | {count} od njih nista prikazana pri trenutnem iskanju, filtru ali skupini. | {count} od njih niso prikazani pri trenutnem iskanju, filtru ali skupini. | {count} od njih ni prikazanih pri trenutnem iskanju, filtru ali skupini.'
   Unsubscribed From Channels: Naročnina na {count} kanal je prekinjena | Naročnina na {count} kanala je prekinjena | Naročnina na {count} kanale je prekinjena | Naročnina na {count} kanalov je prekinjena
+  Subscribed To Channels: 'Naročeni ste na {count} kanal | Naročeni ste na {count} kanala | Naročeni ste na {count} kanale | Naročeni ste na {count} kanalov'
   Sort By:
     Last Upload Newest: Zadnje nalaganje (najnovejše)
     Last Upload Oldest: Zadnje nalaganje (najstarejše)

@@ -73,6 +73,9 @@ See changes and update: Ver alterações e atualizar
 Dismiss: Ignorar
 Update to {version}: Atualizar para {version}
 Global:
+  Counts:
+    Playlist Count: '{count} lista de reprodução | {count} de listas de reprodução | {count} listas de reprodução'
+    Hashtag Count: '{count} hashtag | {count} de hashtags | {count} hashtags'
   Ambient Mode: Modo ambiente
   Loading More: A carregar mais
   New: Novo
@@ -3550,6 +3553,7 @@ Channels:
   Unsubscribe Selected Prompt: Remover a inscrição de {count} canal? | Remover a inscrição de {count} de canais? | Remover a inscrição de {count} canais?
   Selected Channels Hidden: '{count} deles não é mostrado com a pesquisa, o filtro ou o grupo atuais. | {count} deles não são mostrados com a pesquisa, o filtro ou o grupo atuais. | {count} deles não são mostrados com a pesquisa, o filtro ou o grupo atuais.'
   Unsubscribed From Channels: Inscrição removida de {count} canal | Inscrição removida de {count} de canais | Inscrição removida de {count} canais
+  Subscribed To Channels: 'Inscrito em {count} canal | Inscrito em {count} de canais | Inscrito em {count} canais'
   Sort By:
     Last Upload Newest: Último carregamento (mais recente)
     Last Upload Oldest: Último carregamento (mais antigo)
@@ -3560,8 +3564,12 @@ Search Bar:
   Channel Link: "Canal: {title}"
   Open in New Tabs: Abrir em novos separadores
   Videos Added to Queue: '{count} vídeo adicionado à fila | {count} de vídeos adicionados à fila | {count} vídeos adicionados à fila'
-  Videos Failed to Load: 'Não foi possível carregar {count} vídeo, que foi omitido | Não foi possível carregar {count} de vídeos, que foram omitidos | Não foi possível carregar {count} vídeos, que foram omitidos'
-  Opened Videos in Background Tabs: '{count} vídeo aberto num separador em segundo plano | {count} de vídeos abertos em separadores em segundo plano | {count} vídeos abertos em separadores em segundo plano'
+  Links Failed to Load: 'Não foi possível carregar {count} hiperligação, que foi omitida | Não foi possível carregar {count} de hiperligações, que foram omitidas | Não foi possível carregar {count} hiperligações, que foram omitidas'
+  Opened Links in Background Tabs: '{count} hiperligação aberta num separador em segundo plano | {count} de hiperligações abertas em separadores em segundo plano | {count} hiperligações abertas em separadores em segundo plano'
+  Open All in New Tabs: 'Abrir tudo em novos separadores'
+  Save Playlists: 'Guardar listas de reprodução'
+  Loading Links: 'A carregar hiperligações…'
+  Playlists Saved: '{count} lista de reprodução guardada | {count} de listas de reprodução guardadas | {count} listas de reprodução guardadas'
   Search Platform: Buscar em {platform} ou digite um URL
   Search All Platforms: Buscar em todas as plataformas ou digite um URL
 Theme Discovery:

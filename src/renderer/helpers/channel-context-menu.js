@@ -112,7 +112,7 @@ export function getChannelLinkMenuItems(channel, t, { copyLink = true } = {}) {
       label: t('Subscription Groups.Add to Group'),
       icon: ['fas', 'layer-group'],
       enabled: true,
-      run: () => { channelGroupPrompt.value = { channelId: id, channelName: name } }
+      run: () => { channelGroupPrompt.value = { channelIds: [id], description: name } }
     })
   }
   return [{

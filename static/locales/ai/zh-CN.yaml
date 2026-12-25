@@ -73,6 +73,9 @@ See changes and update: 查看更改并更新
 Dismiss: 忽略
 Update to {version}: 更新到 {version}
 Global:
+  Counts:
+    Playlist Count: '{count} 个播放列表'
+    Hashtag Count: '{count} 个话题标签'
   Ambient Mode: 环境模式
   Loading More: 正在加载更多内容
   New: 新
@@ -3548,6 +3551,7 @@ Channels:
   Unsubscribe Selected Prompt: 要取消订阅 {count} 个频道吗？
   Selected Channels Hidden: 其中 {count} 个在当前搜索、筛选或分组下不显示。
   Unsubscribed From Channels: 已取消订阅 {count} 个频道
+  Subscribed To Channels: '已订阅 {count} 个频道'
   Sort By:
     Last Upload Newest: 最近上传（最新）
     Last Upload Oldest: 最近上传（最早）
@@ -3668,8 +3672,12 @@ Search Bar:
   Channel Link: "频道：{title}"
   Open in New Tabs: 在新标签页中打开
   Videos Added to Queue: '已将 {count} 个视频加入队列'
-  Videos Failed to Load: '{count} 个视频无法加载，已略过'
-  Opened Videos in Background Tabs: '已在后台标签页中打开 {count} 个视频'
+  Links Failed to Load: '{count} 个链接无法加载，已略过'
+  Opened Links in Background Tabs: '已在后台标签页中打开 {count} 个链接'
+  Open All in New Tabs: '全部在新标签页中打开'
+  Save Playlists: '保存播放列表'
+  Loading Links: '正在加载链接…'
+  Playlists Saved: '已保存 {count} 个播放列表'
   Search Platform: 在 {platform} 上搜索 / 前往URL
   Search All Platforms: 搜索所有平台 / 前往URL
 

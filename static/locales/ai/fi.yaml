@@ -73,6 +73,9 @@ See changes and update: Katso muutokset ja päivitä
 Dismiss: Ohita
 Update to {version}: Päivitä versioon {version}
 Global:
+  Counts:
+    Playlist Count: '1 soittolista | {count} soittolistaa'
+    Hashtag Count: '1 avainsana | {count} avainsanaa'
   Ambient Mode: Tunnelmavalaistus
   Loading More: Ladataan lisää
   New: Uusi
@@ -3558,6 +3561,7 @@ Channels:
   Unsubscribe Selected Prompt: Perutaanko 1 kanavan tilaus? | Perutaanko {count} kanavan tilaus?
   Selected Channels Hidden: 1 niistä ei näy nykyisellä haulla, suodattimella tai ryhmällä. | {count} niistä ei näy nykyisellä haulla, suodattimella tai ryhmällä.
   Unsubscribed From Channels: 1 kanavan tilaus peruttu | {count} kanavan tilaus peruttu
+  Subscribed To Channels: '1 kanava tilattu | {count} kanavaa tilattu'
   Sort By:
     Last Upload Newest: Viimeisin lataus (uusin)
     Last Upload Oldest: Viimeisin lataus (vanhin)
@@ -3569,8 +3573,12 @@ Search Bar:
   Channel Link: "Kanava: {title}"
   Open in New Tabs: Avaa uusissa välilehdissä
   Videos Added to Queue: '{count} video lisättiin jonoon | {count} videota lisättiin jonoon'
-  Videos Failed to Load: '{count} videota ei voitu ladata, joten se jätettiin pois | {count} videota ei voitu ladata, joten ne jätettiin pois'
-  Opened Videos in Background Tabs: '{count} video avattiin taustavälilehdessä | {count} videota avattiin taustavälilehdissä'
+  Links Failed to Load: '{count} linkkiä ei voitu ladata, joten se jätettiin pois | {count} linkkiä ei voitu ladata, joten ne jätettiin pois'
+  Opened Links in Background Tabs: '{count} linkki avattiin taustavälilehdessä | {count} linkkiä avattiin taustavälilehdissä'
+  Open All in New Tabs: 'Avaa kaikki uusissa välilehdissä'
+  Save Playlists: 'Tallenna soittolistat'
+  Loading Links: 'Ladataan linkkejä…'
+  Playlists Saved: '{count} soittolista tallennettu | {count} soittolistaa tallennettu'
   Search Platform: Hae alustalta {platform} / Mene osoitteeseen
   Search All Platforms: Hae kaikilta alustoilta / Mene osoitteeseen
 Theme Discovery:

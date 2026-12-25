@@ -14,6 +14,9 @@ See changes and update: Ver cambios y actualizar
 Dismiss: Descartar
 Update to {version}: Actualizar a {version}
 Global:
+  Counts:
+    Playlist Count: '1 lista de reproducción | {count} de listas de reproducción | {count} listas de reproducción'
+    Hashtag Count: '1 hashtag | {count} de hashtags | {count} hashtags'
   Ambient Mode: Modo ambiente
   Loading More: Cargando más
   New: Nuevo
@@ -3508,6 +3511,7 @@ Channels:
   Unsubscribe Selected Prompt: ¿Desuscribirse de 1 canal? | ¿Desuscribirse de {count} de canales? | ¿Desuscribirse de {count} canales?
   Selected Channels Hidden: 1 de ellos no se muestra con la búsqueda, el filtro o el grupo actuales. | {count} de ellos no se muestran con la búsqueda, el filtro o el grupo actuales. | {count} de ellos no se muestran con la búsqueda, el filtro o el grupo actuales.
   Unsubscribed From Channels: Te has desuscrito de 1 canal | Te has desuscrito de {count} de canales | Te has desuscrito de {count} canales
+  Subscribed To Channels: 'Te has suscrito a 1 canal | Te has suscrito a {count} de canales | Te has suscrito a {count} canales'
   Sort By:
     Last Upload Newest: Última subida (más reciente)
     Last Upload Oldest: Última subida (más antigua)
@@ -3628,8 +3632,12 @@ Search Bar:
   Channel Link: "Canal: {title}"
   Open in New Tabs: Abrir en pestañas nuevas
   Videos Added to Queue: 'Se añadió {count} vídeo a la cola | Se añadieron {count} de vídeos a la cola | Se añadieron {count} vídeos a la cola'
-  Videos Failed to Load: 'No se pudo cargar {count} vídeo y se omitió | No se pudieron cargar {count} de vídeos y se omitieron | No se pudieron cargar {count} vídeos y se omitieron'
-  Opened Videos in Background Tabs: 'Se abrió {count} vídeo en una pestaña en segundo plano | Se abrieron {count} de vídeos en pestañas en segundo plano | Se abrieron {count} vídeos en pestañas en segundo plano'
+  Links Failed to Load: 'No se pudo cargar {count} enlace y se omitió | No se pudieron cargar {count} de enlaces y se omitieron | No se pudieron cargar {count} enlaces y se omitieron'
+  Opened Links in Background Tabs: 'Se abrió {count} enlace en una pestaña en segundo plano | Se abrieron {count} de enlaces en pestañas en segundo plano | Se abrieron {count} enlaces en pestañas en segundo plano'
+  Open All in New Tabs: 'Abrir todo en pestañas nuevas'
+  Save Playlists: 'Guardar listas de reproducción'
+  Loading Links: 'Cargando enlaces…'
+  Playlists Saved: 'Se guardó {count} lista de reproducción | Se guardaron {count} de listas de reproducción | Se guardaron {count} listas de reproducción'
   Search Platform: Buscar en {platform} / Ir a la URL
   Search All Platforms: Buscar en todas las plataformas / Ir a la URL
 

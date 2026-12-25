@@ -73,6 +73,9 @@ See changes and update: Xem thay đổi và cập nhật
 Dismiss: Bỏ qua
 Update to {version}: Cập nhật lên {version}
 Global:
+  Counts:
+    Playlist Count: '{count} danh sách phát'
+    Hashtag Count: '{count} hashtag'
   Ambient Mode: Chế độ ánh sáng nền
   Loading More: Đang tải thêm
   New: Mới
@@ -3568,6 +3571,7 @@ Channels:
   Unsubscribe Selected Prompt: Hủy đăng ký {count} kênh?
   Selected Channels Hidden: '{count} kênh trong số đó không hiển thị với tìm kiếm, bộ lọc hoặc nhóm hiện tại.'
   Unsubscribed From Channels: Đã hủy đăng ký {count} kênh
+  Subscribed To Channels: 'Đã đăng ký {count} kênh'
   Sort By:
     Last Upload Newest: Lần tải lên gần nhất (Mới nhất)
     Last Upload Oldest: Lần tải lên gần nhất (Cũ nhất)
@@ -3578,8 +3582,12 @@ Search Bar:
   Channel Link: "Kênh: {title}"
   Open in New Tabs: Mở trong các thẻ mới
   Videos Added to Queue: 'Đã thêm {count} video vào hàng đợi'
-  Videos Failed to Load: 'Không thể tải {count} video nên đã bỏ qua'
-  Opened Videos in Background Tabs: 'Đã mở {count} video trong các thẻ nền'
+  Links Failed to Load: 'Không thể tải {count} liên kết nên đã bỏ qua'
+  Opened Links in Background Tabs: 'Đã mở {count} liên kết trong các thẻ nền'
+  Open All in New Tabs: 'Mở tất cả trong các thẻ mới'
+  Save Playlists: 'Lưu các danh sách phát'
+  Loading Links: 'Đang tải các liên kết…'
+  Playlists Saved: 'Đã lưu {count} danh sách phát'
   Search Platform: Tìm trên {platform} / Đi đến URL
   Search All Platforms: Tìm trên tất cả nền tảng / Đi đến URL
 Theme Discovery:

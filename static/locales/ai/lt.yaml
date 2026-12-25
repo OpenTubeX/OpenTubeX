@@ -73,6 +73,9 @@ See changes and update: Peržiūrėti pakeitimus ir atnaujinti
 Dismiss: Atmesti
 Update to {version}: Atnaujinti į {version}
 Global:
+  Counts:
+    Playlist Count: '{count} grojaraštis | {count} grojaraščiai | {count} grojaraščių'
+    Hashtag Count: '{count} saitažodis | {count} saitažodžiai | {count} saitažodžių'
   Ambient Mode: Fono apšvietimo režimas
   Loading More: Įkeliama daugiau
   New: Nauja
@@ -4064,6 +4067,7 @@ Channels:
   Unsubscribe Selected Prompt: Atšaukti {count} kanalo prenumeratą? | Atšaukti {count} kanalų prenumeratą? | Atšaukti {count} kanalų prenumeratą?
   Selected Channels Hidden: '{count} iš jų nerodomas pagal dabartinę paiešką, filtrą ar grupę. | {count} iš jų nerodomi pagal dabartinę paiešką, filtrą ar grupę. | {count} iš jų nerodoma pagal dabartinę paiešką, filtrą ar grupę.'
   Unsubscribed From Channels: Atšaukta {count} kanalo prenumerata | Atšaukta {count} kanalų prenumerata | Atšaukta {count} kanalų prenumerata
+  Subscribed To Channels: 'Užsiprenumeruotas {count} kanalas | Užsiprenumeruoti {count} kanalai | Užsiprenumeruota {count} kanalų'
   Sort By:
     Last Upload Newest: Paskutinis įkėlimas (naujausi)
     Last Upload Oldest: Paskutinis įkėlimas (seniausi)
@@ -4076,8 +4080,12 @@ Search Bar:
   Channel Link: "Kanalas: {title}"
   Open in New Tabs: Atidaryti naujose kortelėse
   Videos Added to Queue: '{count} vaizdo įrašas įtrauktas į eilę | {count} vaizdo įrašai įtraukti į eilę | {count} vaizdo įrašų įtraukta į eilę'
-  Videos Failed to Load: 'Nepavyko įkelti {count} vaizdo įrašo, jis praleistas | Nepavyko įkelti {count} vaizdo įrašų, jie praleisti | Nepavyko įkelti {count} vaizdo įrašų, jie praleisti'
-  Opened Videos in Background Tabs: '{count} vaizdo įrašas atidarytas fono kortelėje | {count} vaizdo įrašai atidaryti fono kortelėse | {count} vaizdo įrašų atidaryta fono kortelėse'
+  Links Failed to Load: 'Nepavyko įkelti {count} nuorodos, ji praleista | Nepavyko įkelti {count} nuorodų, jos praleistos | Nepavyko įkelti {count} nuorodų, jos praleistos'
+  Opened Links in Background Tabs: '{count} nuoroda atidaryta fono kortelėje | {count} nuorodos atidarytos fono kortelėse | {count} nuorodų atidaryta fono kortelėse'
+  Open All in New Tabs: 'Atidaryti visas naujose kortelėse'
+  Save Playlists: 'Išsaugoti grojaraščius'
+  Loading Links: 'Įkeliamos nuorodos…'
+  Playlists Saved: 'Išsaugotas {count} grojaraštis | Išsaugoti {count} grojaraščiai | Išsaugota {count} grojaraščių'
   Search Platform: Ieškoti platformoje „{platform}“ / Eiti į URL
   Search All Platforms: Ieškoti visose platformose / Eiti į URL
 Theme Discovery:

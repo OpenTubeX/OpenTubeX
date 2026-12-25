@@ -100,6 +100,9 @@ Download for Arm64: 'Arm64 کے لیے ڈاؤن لوڈ کریں'
 Outdated WebView: 'Android System WebView {version} OpenTubeX کے لیے بہت پرانا ہے، اس لیے ایپ کے کچھ حصے خراب نظر آ سکتے ہیں یا کام نہیں کر سکتے۔ Android System WebView کو ورژن {minimum} یا نئے ورژن پر اپ ڈیٹ کریں، یا ڈویلپر کے اختیارات میں نیا WebView نفاذ منتخب کریں۔'
 Update WebView: اپ ڈیٹ کریں
 Global:
+  Counts:
+    Playlist Count: '1 پلے لسٹ | {count} پلے لسٹس'
+    Hashtag Count: '1 ہیش ٹیگ | {count} ہیش ٹیگز'
   Ambient Mode: ایمبیئنٹ موڈ
   Loading More: مزید لوڈ ہو رہا ہے
   New: نیا
@@ -115,8 +118,12 @@ Search Bar:
   Channel Link: "چینل: {title}"
   Open in New Tabs: نئے ٹیبز میں کھولیں
   Videos Added to Queue: '{count} ویڈیو قطار میں شامل کر دی گئی | {count} ویڈیوز قطار میں شامل کر دی گئیں'
-  Videos Failed to Load: '{count} ویڈیو لوڈ نہیں ہو سکی اور چھوڑ دی گئی | {count} ویڈیوز لوڈ نہیں ہو سکیں اور چھوڑ دی گئیں'
-  Opened Videos in Background Tabs: '{count} ویڈیو پس منظر کے ٹیب میں کھولی گئی | {count} ویڈیوز پس منظر کے ٹیبز میں کھولی گئیں'
+  Links Failed to Load: '{count} لنک لوڈ نہیں ہو سکا اور چھوڑ دیا گیا | {count} لنکس لوڈ نہیں ہو سکے اور چھوڑ دیے گئے'
+  Opened Links in Background Tabs: '{count} لنک پس منظر کے ٹیب میں کھولا گیا | {count} لنکس پس منظر کے ٹیبز میں کھولے گئے'
+  Open All in New Tabs: 'سبھی کو نئے ٹیبز میں کھولیں'
+  Save Playlists: 'پلے لسٹس محفوظ کریں'
+  Loading Links: 'لنکس لوڈ ہو رہے ہیں…'
+  Playlists Saved: '{count} پلے لسٹ محفوظ ہو گئی | {count} پلے لسٹس محفوظ ہو گئیں'
   Search Platform: "{platform} پر تلاش کریں / یو آر ایل پر جائیں"
   Search All Platforms: تمام پلیٹ فارمز پر تلاش کریں / یو آر ایل پر جائیں
 Search Listing:
@@ -430,6 +437,7 @@ Channels:
   Unsubscribe Selected Prompt: 1 چینل سے ان سبسکرائب کریں؟ | {count} چینلز سے ان سبسکرائب کریں؟
   Selected Channels Hidden: ان میں سے 1 موجودہ تلاش، فلٹر یا گروپ کے ساتھ نہیں دکھایا جا رہا۔ | ان میں سے {count} موجودہ تلاش، فلٹر یا گروپ کے ساتھ نہیں دکھائے جا رہے۔
   Unsubscribed From Channels: 1 چینل سے ان سبسکرائب ہو گئے | {count} چینلز سے ان سبسکرائب ہو گئے
+  Subscribed To Channels: '1 چینل کو سبسکرائب کر لیا گیا | {count} چینلز کو سبسکرائب کر لیا گیا'
   Sort By:
     Last Upload Newest: آخری اپ لوڈ (جدید ترین)
     Last Upload Oldest: آخری اپ لوڈ (قدیم ترین)

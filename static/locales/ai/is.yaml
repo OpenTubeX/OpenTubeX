@@ -73,6 +73,9 @@ See changes and update: Skoða breytingar og uppfæra
 Dismiss: Hunsa
 Update to {version}: Uppfæra í {version}
 Global:
+  Counts:
+    Playlist Count: '{count} spilunarlisti | {count} spilunarlistar'
+    Hashtag Count: '{count} myllumerki | {count} myllumerki'
   Ambient Mode: Umhverfislýsing
   Loading More: Hleður inn fleiru
   New: Nýtt
@@ -3565,6 +3568,7 @@ Channels:
   Unsubscribe Selected Prompt: Hætta áskrift að {count} rás? | Hætta áskrift að {count} rásum?
   Selected Channels Hidden: '{count} þeirra er ekki sýnd með núverandi leit, síu eða hópi. | {count} þeirra eru ekki sýndar með núverandi leit, síu eða hópi.'
   Unsubscribed From Channels: Hætt í áskrift að {count} rás | Hætt í áskrift að {count} rásum
+  Subscribed To Channels: 'Gerðist áskrifandi að {count} rás | Gerðist áskrifandi að {count} rásum'
   Sort By:
     Last Upload Newest: Síðasta upphleðsla (nýjast)
     Last Upload Oldest: Síðasta upphleðsla (elst)
@@ -3685,8 +3689,12 @@ Search Bar:
   Channel Link: "Rás: {title}"
   Open in New Tabs: Opna í nýjum flipum
   Videos Added to Queue: '{count} myndskeiði bætt í biðröð | {count} myndskeiðum bætt í biðröð'
-  Videos Failed to Load: 'Ekki tókst að hlaða {count} myndskeiði og því var sleppt | Ekki tókst að hlaða {count} myndskeiðum og þeim var sleppt'
-  Opened Videos in Background Tabs: '{count} myndskeið opnað í bakgrunnsflipa | {count} myndskeið opnuð í bakgrunnsflipum'
+  Links Failed to Load: 'Ekki tókst að hlaða {count} tengli og því var honum sleppt | Ekki tókst að hlaða {count} tenglum og þeim var sleppt'
+  Opened Links in Background Tabs: '{count} tengill opnaður í bakgrunnsflipa | {count} tenglar opnaðir í bakgrunnsflipum'
+  Open All in New Tabs: 'Opna allt í nýjum flipum'
+  Save Playlists: 'Vista spilunarlista'
+  Loading Links: 'Hleð inn tenglum…'
+  Playlists Saved: '{count} spilunarlisti vistaður | {count} spilunarlistar vistaðir'
   Search Platform: Leita á {platform} / Fara á slóð
   Search All Platforms: Leita á öllum vettvöngum / Fara á slóð
 

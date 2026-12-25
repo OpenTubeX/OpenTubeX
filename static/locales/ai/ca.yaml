@@ -77,6 +77,8 @@ Global:
   Loading More: S'està carregant més contingut
   New: Nou
   Counts:
+    Playlist Count: '1 llista de reproducció | {count} de llistes de reproducció | {count} llistes de reproducció'
+    Hashtag Count: '1 etiqueta | {count} d''etiquetes | {count} etiquetes'
     Like Count: 1 m'agrada | {count} m'agrades | {count} m'agrades
     Comment Count: 1 comentari | {count} comentaris | {count} comentaris
     Watching Count: 1 espectador | {count} espectadors | {count} espectadors
@@ -93,8 +95,12 @@ Search Bar:
   Channel Link: "Canal: {title}"
   Open in New Tabs: Obre en pestanyes noves
   Videos Added to Queue: 'S''ha afegit {count} vídeo a la cua | S''han afegit {count} de vídeos a la cua | S''han afegit {count} vídeos a la cua'
-  Videos Failed to Load: 'No s''ha pogut carregar {count} vídeo i s''ha omès | No s''han pogut carregar {count} de vídeos i s''han omès | No s''han pogut carregar {count} vídeos i s''han omès'
-  Opened Videos in Background Tabs: 'S''ha obert {count} vídeo en una pestanya en segon pla | S''han obert {count} de vídeos en pestanyes en segon pla | S''han obert {count} vídeos en pestanyes en segon pla'
+  Links Failed to Load: 'No s''ha pogut carregar {count} enllaç i s''ha omès | No s''han pogut carregar {count} d''enllaços i s''han omès | No s''han pogut carregar {count} enllaços i s''han omès'
+  Opened Links in Background Tabs: 'S''ha obert {count} enllaç en una pestanya en segon pla | S''han obert {count} d''enllaços en pestanyes en segon pla | S''han obert {count} enllaços en pestanyes en segon pla'
+  Open All in New Tabs: 'Obre-ho tot en pestanyes noves'
+  Save Playlists: 'Desa les llistes de reproducció'
+  Loading Links: 'S''estan carregant els enllaços…'
+  Playlists Saved: 'S''ha desat {count} llista de reproducció | S''han desat {count} de llistes de reproducció | S''han desat {count} llistes de reproducció'
   Search Platform: Cerca a {platform} / Ves a l'URL
   Search All Platforms: Cerca a totes les plataformes / Ves a l'URL
 Search character limit: La consulta supera el límit de {searchCharacterLimit} caràcters
@@ -431,6 +437,7 @@ Channels:
   Unsubscribe Selected Prompt: Voleu cancel·lar la subscripció a 1 canal? | Voleu cancel·lar la subscripció a {count} de canals? | Voleu cancel·lar la subscripció a {count} canals?
   Selected Channels Hidden: 1 d'ells no es mostra amb la cerca, el filtre o el grup actuals. | {count} d'ells no es mostren amb la cerca, el filtre o el grup actuals. | {count} d'ells no es mostren amb la cerca, el filtre o el grup actuals.
   Unsubscribed From Channels: S'ha cancel·lat la subscripció a 1 canal | S'ha cancel·lat la subscripció a {count} de canals | S'ha cancel·lat la subscripció a {count} canals
+  Subscribed To Channels: 'S''ha fet la subscripció a 1 canal | S''ha fet la subscripció a {count} de canals | S''ha fet la subscripció a {count} canals'
   Sort By:
     Last Upload Newest: Última pujada (més recent)
     Last Upload Oldest: Última pujada (més antiga)

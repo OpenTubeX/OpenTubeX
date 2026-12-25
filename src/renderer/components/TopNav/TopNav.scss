@@ -379,8 +379,8 @@
 }
 
 .searchInput :deep(.list:has(> .previewActions)) {
-  // The summary and a row for each action.
-  --search-preview-row-size: calc(66px + 3 * var(--search-option-row-size));
+  // The thumbnails or dividers, and a row for each heading and action.
+  --search-preview-row-size: calc(66px + var(--link-batch-rows) * var(--search-option-row-size));
 }
 
 .linkBatch {
@@ -388,6 +388,8 @@
   flex-direction: column;
   flex: 1;
   min-inline-size: 0;
+  margin-block-end: -6px;
+  margin-inline: -15px -10px;
 }
 
 // The first videos as a stack of thumbnails, the first in front.
@@ -422,12 +424,31 @@
   }
 }
 
-// Rows like the suggestions below, across the whole dropdown.
-.linkBatchActions {
+// The rows reach across the whole dropdown, like the suggestions below.
+.linkBatchGroup {
   display: flex;
   flex-direction: column;
-  margin-block: 6px -6px;
-  margin-inline: -15px -10px;
+
+  .linkPreview {
+    margin-block-end: 6px;
+    padding-inline: 15px 10px;
+  }
+}
+
+.linkBatchHeading {
+  padding-block: 8px 2px;
+  padding-inline: 15px 10px;
+  font-size: 0.85em;
+  opacity: 0.75;
+
+  // The row's own padding already spaces the first one.
+  .linkBatchGroup:first-child > & {
+    padding-block-start: 2px;
+  }
+}
+
+.linkBatchGroup + .linkBatchGroup {
+  border-block-start: 1px solid var(--divider-color);
 }
 
 .linkBatchAction {
@@ -453,6 +474,10 @@
   &:focus-visible {
     outline-offset: -2px;
   }
+}
+
+.linkBatchOpenAll {
+  border-block-start: 1px solid var(--divider-color);
 }
 
 .linkBatchActionIcon {

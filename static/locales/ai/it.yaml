@@ -73,6 +73,9 @@ See changes and update: Vedi le modifiche e aggiorna
 Dismiss: Ignora
 Update to {version}: Aggiorna alla versione {version}
 Global:
+  Counts:
+    Playlist Count: '1 playlist | {count} di playlist | {count} playlist'
+    Hashtag Count: '1 hashtag | {count} di hashtag | {count} hashtag'
   Ambient Mode: Modalità ambiente
   Loading More: Caricamento di altri elementi
   New: Nuovo
@@ -3548,6 +3551,7 @@ Channels:
   Unsubscribe Selected Prompt: Disiscriversi da 1 canale? | Disiscriversi da {count} di canali? | Disiscriversi da {count} canali?
   Selected Channels Hidden: 1 di questi non è visibile con la ricerca, il filtro o il gruppo attuali. | {count} di questi non sono visibili con la ricerca, il filtro o il gruppo attuali. | {count} di questi non sono visibili con la ricerca, il filtro o il gruppo attuali.
   Unsubscribed From Channels: Disiscritto da 1 canale | Disiscritto da {count} di canali | Disiscritto da {count} canali
+  Subscribed To Channels: 'Iscritto a 1 canale | Iscritto a {count} di canali | Iscritto a {count} canali'
   Sort By:
     Last Upload Newest: Ultimo caricamento (più recente)
     Last Upload Oldest: Ultimo caricamento (meno recente)
@@ -3668,8 +3672,12 @@ Search Bar:
   Channel Link: "Canale: {title}"
   Open in New Tabs: Apri in nuove schede
   Videos Added to Queue: '{count} video aggiunto alla coda | {count} di video aggiunti alla coda | {count} video aggiunti alla coda'
-  Videos Failed to Load: 'Impossibile caricare {count} video, che è stato escluso | Impossibile caricare {count} di video, che sono stati esclusi | Impossibile caricare {count} video, che sono stati esclusi'
-  Opened Videos in Background Tabs: '{count} video aperto in una scheda in background | {count} di video aperti in schede in background | {count} video aperti in schede in background'
+  Links Failed to Load: 'Impossibile caricare {count} link, che è stato escluso | Impossibile caricare {count} di link, che sono stati esclusi | Impossibile caricare {count} link, che sono stati esclusi'
+  Opened Links in Background Tabs: '{count} link aperto in una scheda in background | {count} di link aperti in schede in background | {count} link aperti in schede in background'
+  Open All in New Tabs: 'Apri tutto in nuove schede'
+  Save Playlists: 'Salva le playlist'
+  Loading Links: 'Caricamento dei link…'
+  Playlists Saved: '{count} playlist salvata | {count} di playlist salvate | {count} playlist salvate'
   Search Platform: Cerca su {platform} o vai all'URL
   Search All Platforms: Cerca su tutte le piattaforme o vai all'URL
 

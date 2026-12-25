@@ -73,6 +73,9 @@ See changes and update: הצגת השינויים ועדכון
 Dismiss: דחייה
 Update to {version}: עדכון לגרסה {version}
 Global:
+  Counts:
+    Playlist Count: 'פלייליסט אחד | {count} פלייליסטים | {count} פלייליסטים'
+    Hashtag Count: 'תגית הקבץ אחת | {count} תגיות הקבץ | {count} תגיות הקבץ'
   Ambient Mode: מצב אווירה
   Loading More: נטענים פריטים נוספים
   New: חדש
@@ -3612,6 +3615,7 @@ Channels:
   Unsubscribe Selected Prompt: לבטל את המינוי על ערוץ אחד? | לבטל את המינוי על {count} ערוצים? | לבטל את המינוי על {count} ערוצים?
   Selected Channels Hidden: אחד מהם אינו מוצג עם החיפוש, המסנן או הקבוצה הנוכחיים. | {count} מהם אינם מוצגים עם החיפוש, המסנן או הקבוצה הנוכחיים. | {count} מהם אינם מוצגים עם החיפוש, המסנן או הקבוצה הנוכחיים.
   Unsubscribed From Channels: המינוי על ערוץ אחד בוטל | המינויים על {count} ערוצים בוטלו | המינויים על {count} ערוצים בוטלו
+  Subscribed To Channels: 'נרשמת כמנוי לערוץ אחד | נרשמת כמנוי ל־{count} ערוצים | נרשמת כמנוי ל־{count} ערוצים'
   Sort By:
     Last Upload Newest: העלאה אחרונה (החדשה ביותר)
     Last Upload Oldest: העלאה אחרונה (הישנה ביותר)
@@ -3624,8 +3628,12 @@ Search Bar:
   Channel Link: "ערוץ: {title}"
   Open in New Tabs: פתיחה בכרטיסיות חדשות
   Videos Added to Queue: 'סרטון {count} נוסף לתור | {count} סרטונים נוספו לתור | {count} סרטונים נוספו לתור'
-  Videos Failed to Load: 'לא ניתן היה לטעון סרטון {count} והוא הושמט | לא ניתן היה לטעון {count} סרטונים והם הושמטו | לא ניתן היה לטעון {count} סרטונים והם הושמטו'
-  Opened Videos in Background Tabs: 'סרטון {count} נפתח בכרטיסיית רקע | {count} סרטונים נפתחו בכרטיסיות רקע | {count} סרטונים נפתחו בכרטיסיות רקע'
+  Links Failed to Load: 'לא ניתן היה לטעון קישור {count} והוא הושמט | לא ניתן היה לטעון {count} קישורים והם הושמטו | לא ניתן היה לטעון {count} קישורים והם הושמטו'
+  Opened Links in Background Tabs: 'קישור {count} נפתח בכרטיסיית רקע | {count} קישורים נפתחו בכרטיסיות רקע | {count} קישורים נפתחו בכרטיסיות רקע'
+  Open All in New Tabs: 'פתיחת הכול בכרטיסיות חדשות'
+  Save Playlists: 'שמירת הפלייליסטים'
+  Loading Links: 'הקישורים נטענים…'
+  Playlists Saved: 'פלייליסט {count} נשמר | {count} פלייליסטים נשמרו | {count} פלייליסטים נשמרו'
   Search Platform: חיפוש ב-{platform} / מעבר לכתובת
   Search All Platforms: חיפוש בכל הפלטפורמות / מעבר לכתובת
 Theme Discovery:

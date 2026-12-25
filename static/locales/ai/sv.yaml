@@ -73,6 +73,9 @@ See changes and update: Se ändringarna och uppdatera
 Dismiss: Avfärda
 Update to {version}: Uppdatera till {version}
 Global:
+  Counts:
+    Playlist Count: '1 spellista | {count} spellistor'
+    Hashtag Count: '1 hashtagg | {count} hashtaggar'
   Ambient Mode: Stämningsbelysning
   Loading More: Läser in mer
   New: Nytt
@@ -3549,6 +3552,7 @@ Channels:
   Unsubscribe Selected Prompt: Avsluta prenumerationen på 1 kanal? | Avsluta prenumerationerna på {count} kanaler?
   Selected Channels Hidden: 1 av dem visas inte med den aktuella sökningen, filtret eller gruppen. | {count} av dem visas inte med den aktuella sökningen, filtret eller gruppen.
   Unsubscribed From Channels: Prenumerationen på 1 kanal avslutades | Prenumerationerna på {count} kanaler avslutades
+  Subscribed To Channels: 'Prenumererar på 1 kanal | Prenumererar på {count} kanaler'
   Sort By:
     Last Upload Newest: Senaste uppladdning (nyast)
     Last Upload Oldest: Senaste uppladdning (äldst)
@@ -3559,8 +3563,12 @@ Search Bar:
   Channel Link: "Kanal: {title}"
   Open in New Tabs: Öppna i nya flikar
   Videos Added to Queue: '{count} video har lagts till i kön | {count} videor har lagts till i kön'
-  Videos Failed to Load: '{count} video kunde inte läsas in och utelämnades | {count} videor kunde inte läsas in och utelämnades'
-  Opened Videos in Background Tabs: '{count} video öppnades i en bakgrundsflik | {count} videor öppnades i bakgrundsflikar'
+  Links Failed to Load: '{count} länk kunde inte läsas in och utelämnades | {count} länkar kunde inte läsas in och utelämnades'
+  Opened Links in Background Tabs: '{count} länk öppnades i en bakgrundsflik | {count} länkar öppnades i bakgrundsflikar'
+  Open All in New Tabs: 'Öppna alla i nya flikar'
+  Save Playlists: 'Spara spellistor'
+  Loading Links: 'Läser in länkar…'
+  Playlists Saved: '{count} spellista sparades | {count} spellistor sparades'
   Search Platform: Sök på {platform} eller ange en webbadress
   Search All Platforms: Sök på alla plattformar eller ange en webbadress
 Theme Discovery:

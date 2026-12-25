@@ -73,6 +73,9 @@ See changes and update: Vedeți modificările și actualizați
 Dismiss: Închide
 Update to {version}: Actualizează la {version}
 Global:
+  Counts:
+    Playlist Count: '1 listă de redare | {count} liste de redare | {count} de liste de redare'
+    Hashtag Count: '1 hashtag | {count} hashtaguri | {count} de hashtaguri'
   Ambient Mode: Mod ambiental
   Loading More: Se încarcă mai multe
   New: Nou
@@ -3554,6 +3557,7 @@ Channels:
   Unsubscribe Selected Prompt: Vă dezabonați de la 1 canal? | Vă dezabonați de la {count} canale? | Vă dezabonați de la {count} de canale?
   Selected Channels Hidden: 1 dintre ele nu este afișat cu căutarea, filtrul sau grupul curent. | {count} dintre ele nu sunt afișate cu căutarea, filtrul sau grupul curent. | {count} dintre ele nu sunt afișate cu căutarea, filtrul sau grupul curent.
   Unsubscribed From Channels: V-ați dezabonat de la 1 canal | V-ați dezabonat de la {count} canale | V-ați dezabonat de la {count} de canale
+  Subscribed To Channels: 'V-ați abonat la 1 canal | V-ați abonat la {count} canale | V-ați abonat la {count} de canale'
   Sort By:
     Last Upload Newest: Ultima încărcare (cea mai nouă)
     Last Upload Oldest: Ultima încărcare (cea mai veche)
@@ -3564,8 +3568,12 @@ Search Bar:
   Channel Link: "Canal: {title}"
   Open in New Tabs: Deschide în file noi
   Videos Added to Queue: '{count} videoclip a fost adăugat în coadă | {count} videoclipuri au fost adăugate în coadă | {count} de videoclipuri au fost adăugate în coadă'
-  Videos Failed to Load: '{count} videoclip nu a putut fi încărcat și a fost omis | {count} videoclipuri nu au putut fi încărcate și au fost omise | {count} de videoclipuri nu au putut fi încărcate și au fost omise'
-  Opened Videos in Background Tabs: '{count} videoclip a fost deschis într-o filă în fundal | {count} videoclipuri au fost deschise în file în fundal | {count} de videoclipuri au fost deschise în file în fundal'
+  Links Failed to Load: '{count} link nu a putut fi încărcat și a fost omis | {count} linkuri nu au putut fi încărcate și au fost omise | {count} de linkuri nu au putut fi încărcate și au fost omise'
+  Opened Links in Background Tabs: '{count} link a fost deschis într-o filă în fundal | {count} linkuri au fost deschise în file în fundal | {count} de linkuri au fost deschise în file în fundal'
+  Open All in New Tabs: 'Deschide toate în file noi'
+  Save Playlists: 'Salvează listele de redare'
+  Loading Links: 'Se încarcă linkurile…'
+  Playlists Saved: '{count} listă de redare a fost salvată | {count} liste de redare au fost salvate | {count} de liste de redare au fost salvate'
   Search Platform: Caută pe {platform} / Mergi la URL
   Search All Platforms: Caută pe toate platformele / Mergi la URL
 Theme Discovery:

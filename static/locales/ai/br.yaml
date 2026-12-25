@@ -73,6 +73,9 @@ See changes and update: "Gwelet ar c'hemmoù ha hizivaat"
 Dismiss: "Leuskel a-gostez"
 Update to {version}: "Hizivaat da {version}"
 Global:
+  Counts:
+    Playlist Count: '{count} roll-lenn | {count} roll-lenn | {count} roll-lenn | {count} a rolloù-lenn | {count} roll-lenn'
+    Hashtag Count: '{count} ger-klik | {count} c''her-klik | {count} ger-klik | {count} a c''herioù-klik | {count} ger-klik'
   Ambient Mode: "Mod endro"
   Loading More: "O kargañ muioc'h"
   New: "Nevez"
@@ -3560,6 +3563,7 @@ Channels:
   Unsubscribe Selected Prompt: Digoumanantiñ diouzh {count} chadenn? | Digoumanantiñ diouzh {count} chadenn? | Digoumanantiñ diouzh {count} chadenn? | Digoumanantiñ diouzh {count} chadenn? | Digoumanantiñ diouzh {count} chadenn?
   Selected Channels Hidden: N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel. | N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel. | N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel. | N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel. | N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel.
   Unsubscribed From Channels: Digoumanantet diouzh {count} chadenn | Digoumanantet diouzh {count} chadenn | Digoumanantet diouzh {count} chadenn | Digoumanantet diouzh {count} chadenn | Digoumanantet diouzh {count} chadenn
+  Subscribed To Channels: 'Koumanantet da {count} chadenn | Koumanantet da {count} chadenn | Koumanantet da {count} chadenn | Koumanantet da {count} chadenn | Koumanantet da {count} chadenn'
   Sort By:
     Last Upload Newest: Embannadur diwezhañ (Nevesañ)
     Last Upload Oldest: Embannadur diwezhañ (Koshañ)
@@ -3680,8 +3684,12 @@ Search Bar:
   Channel Link: "Chadenn: {title}"
   Open in New Tabs: Digeriñ en ivinelloù nevez
   Videos Added to Queue: '{count} video ouzhpennet d''al lost | {count} video ouzhpennet d''al lost | {count} video ouzhpennet d''al lost | {count} a videoioù ouzhpennet d''al lost | {count} video ouzhpennet d''al lost'
-  Videos Failed to Load: 'N''haller ket kargañ {count} video, lezet eo bet a-gostez | N''haller ket kargañ {count} video, lezet int bet a-gostez | N''haller ket kargañ {count} video, lezet int bet a-gostez | N''haller ket kargañ {count} a videoioù, lezet int bet a-gostez | N''haller ket kargañ {count} video, lezet int bet a-gostez'
-  Opened Videos in Background Tabs: '{count} video digoret en un ivinell drekleur | {count} video digoret en ivinelloù drekleur | {count} video digoret en ivinelloù drekleur | {count} a videoioù digoret en ivinelloù drekleur | {count} video digoret en ivinelloù drekleur'
+  Links Failed to Load: 'N''haller ket kargañ {count} liamm, lezet eo bet a-gostez | N''haller ket kargañ {count} liamm, lezet int bet a-gostez | N''haller ket kargañ {count} liamm, lezet int bet a-gostez | N''haller ket kargañ {count} a liammoù, lezet int bet a-gostez | N''haller ket kargañ {count} liamm, lezet int bet a-gostez'
+  Opened Links in Background Tabs: '{count} liamm digoret en un ivinell drekleur | {count} liamm digoret en ivinelloù drekleur | {count} liamm digoret en ivinelloù drekleur | {count} a liammoù digoret en ivinelloù drekleur | {count} liamm digoret en ivinelloù drekleur'
+  Open All in New Tabs: 'Digeriñ an holl en ivinelloù nevez'
+  Save Playlists: 'Enrollañ ar rolloù-lenn'
+  Loading Links: 'O kargañ al liammoù…'
+  Playlists Saved: '{count} roll-lenn enrollet | {count} roll-lenn enrollet | {count} roll-lenn enrollet | {count} a rolloù-lenn enrollet | {count} roll-lenn enrollet'
   Search Platform: Klask war {platform} / Mont betek un URL
   Search All Platforms: Klask war an holl savennoù / Mont betek un URL
 

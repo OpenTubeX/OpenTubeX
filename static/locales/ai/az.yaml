@@ -73,6 +73,9 @@ See changes and update: Dəyişikliklərə bax və yenilə
 Dismiss: Bağla
 Update to {version}: "{version} versiyasına yenilə"
 Global:
+  Counts:
+    Playlist Count: '1 pleylist | {count} pleylist'
+    Hashtag Count: '1 hashtag | {count} hashtag'
   Ambient Mode: Mühit rejimi
   Loading More: Daha çox yüklənir
   New: Yeni
@@ -370,6 +373,7 @@ Channels:
   Unsubscribe Selected Prompt: 1 kanaldan abunəlik ləğv edilsin? | {count} kanaldan abunəlik ləğv edilsin?
   Selected Channels Hidden: Onlardan 1 kanal cari axtarış, filtr və ya qrupla göstərilmir. | Onlardan {count} kanal cari axtarış, filtr və ya qrupla göstərilmir.
   Unsubscribed From Channels: 1 kanaldan abunəlik ləğv edildi | {count} kanaldan abunəlik ləğv edildi
+  Subscribed To Channels: '1 kanala abunə olundu | {count} kanala abunə olundu'
   Sort By:
     Last Upload Newest: Son yükləmə (Ən yeni)
     Last Upload Oldest: Son yükləmə (Ən köhnə)
@@ -3677,8 +3681,12 @@ Search Bar:
   Channel Link: "Kanal: {title}"
   Open in New Tabs: Yeni tablarda aç
   Videos Added to Queue: '{count} video növbəyə əlavə edildi | {count} video növbəyə əlavə edildi'
-  Videos Failed to Load: '{count} video yüklənə bilmədi və buraxıldı | {count} video yüklənə bilmədi və buraxıldı'
-  Opened Videos in Background Tabs: '{count} video arxa fon tabında açıldı | {count} video arxa fon tablarında açıldı'
+  Links Failed to Load: '{count} link yüklənə bilmədi və buraxıldı | {count} link yüklənə bilmədi və buraxıldı'
+  Opened Links in Background Tabs: '{count} link arxa fon tabında açıldı | {count} link arxa fon tablarında açıldı'
+  Open All in New Tabs: 'Hamısını yeni tablarda aç'
+  Save Playlists: 'Pleylistləri saxla'
+  Loading Links: 'Linklər yüklənir…'
+  Playlists Saved: '{count} pleylist saxlanıldı | {count} pleylist saxlanıldı'
   Search Platform: "{platform} üzrə axtarın / URL-ə keçin"
   Search All Platforms: Bütün platformalarda axtarın / URL-ə keçin
 

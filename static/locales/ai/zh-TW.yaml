@@ -73,6 +73,9 @@ See changes and update: 查看變更並更新
 Dismiss: 關閉
 Update to {version}: 更新至 {version}
 Global:
+  Counts:
+    Playlist Count: '{count} 個播放清單'
+    Hashtag Count: '{count} 個主題標籤'
   Ambient Mode: 微光模式
   Loading More: 正在載入更多內容
   New: 新
@@ -3552,6 +3555,7 @@ Channels:
   Unsubscribe Selected Prompt: 要取消訂閱 {count} 個頻道嗎？
   Selected Channels Hidden: 其中 {count} 個在目前的搜尋、篩選條件或群組下不會顯示。
   Unsubscribed From Channels: 已取消訂閱 {count} 個頻道
+  Subscribed To Channels: '已訂閱 {count} 個頻道'
   Sort By:
     Last Upload Newest: 最後上傳（最新）
     Last Upload Oldest: 最後上傳（最舊）
@@ -3672,8 +3676,12 @@ Search Bar:
   Channel Link: "頻道：{title}"
   Open in New Tabs: 在新分頁中開啟
   Videos Added to Queue: '已將 {count} 部影片加入佇列'
-  Videos Failed to Load: '{count} 部影片無法載入，已略過'
-  Opened Videos in Background Tabs: '已在背景分頁中開啟 {count} 部影片'
+  Links Failed to Load: '{count} 個連結無法載入，已略過'
+  Opened Links in Background Tabs: '已在背景分頁中開啟 {count} 個連結'
+  Open All in New Tabs: '全部在新分頁中開啟'
+  Save Playlists: '儲存播放清單'
+  Loading Links: '正在載入連結…'
+  Playlists Saved: '已儲存 {count} 個播放清單'
   Search Platform: 在 {platform} 上搜尋 / 前往網址
   Search All Platforms: 搜尋所有平台 / 前往網址
 

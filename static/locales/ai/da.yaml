@@ -75,6 +75,9 @@ See changes and update: Se ændringer, og opdater
 Dismiss: Afvis
 Update to {version}: Opdater til {version}
 Global:
+  Counts:
+    Playlist Count: '1 playliste | {count} playlister'
+    Hashtag Count: '1 hashtag | {count} hashtags'
   Ambient Mode: Omgivende tilstand
   Loading More: Indlæser mere
   New: Ny
@@ -3645,6 +3648,7 @@ Channels:
   Unsubscribe Selected Prompt: Afmeld 1 kanal? | Afmeld {count} kanaler?
   Selected Channels Hidden: 1 af dem vises ikke med den aktuelle søgning, filter eller gruppe. | {count} af dem vises ikke med den aktuelle søgning, filter eller gruppe.
   Unsubscribed From Channels: Afmeldt 1 kanal | Afmeldt {count} kanaler
+  Subscribed To Channels: 'Abonnerer på 1 kanal | Abonnerer på {count} kanaler'
   Sort By:
     Last Upload Newest: Seneste upload (nyeste)
     Last Upload Oldest: Seneste upload (ældste)
@@ -3657,8 +3661,12 @@ Search Bar:
   Channel Link: "Kanal: {title}"
   Open in New Tabs: Åbn i nye faner
   Videos Added to Queue: '{count} video føjet til køen | {count} videoer føjet til køen'
-  Videos Failed to Load: '{count} video kunne ikke indlæses og blev udeladt | {count} videoer kunne ikke indlæses og blev udeladt'
-  Opened Videos in Background Tabs: '{count} video åbnet i en baggrundsfane | {count} videoer åbnet i baggrundsfaner'
+  Links Failed to Load: '{count} link kunne ikke indlæses og blev udeladt | {count} links kunne ikke indlæses og blev udeladt'
+  Opened Links in Background Tabs: '{count} link åbnet i en baggrundsfane | {count} links åbnet i baggrundsfaner'
+  Open All in New Tabs: 'Åbn alle i nye faner'
+  Save Playlists: 'Gem playlister'
+  Loading Links: 'Indlæser links…'
+  Playlists Saved: '{count} playliste gemt | {count} playlister gemt'
   Search Platform: Søg på {platform} / gå til URL
   Search All Platforms: Søg på alle platforme / gå til URL
 Theme Discovery:

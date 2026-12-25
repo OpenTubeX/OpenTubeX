@@ -10,9 +10,10 @@ const ROUTE_PATTERN = /^\/(watch|playlist|channel|post)\/([^/]+)/
 const pendingTabIds = new Set()
 
 /**
+ * Decodes a part of a URL, or returns it as is when it's malformed.
  * @param {string} value
  */
-function decode(value) {
+export function decode(value) {
   try {
     return decodeURIComponent(value)
   } catch {
@@ -116,7 +117,7 @@ export function findSavedTitle(path, query) {
  * @param {Record<string, unknown>} query
  * @returns {Promise<string | undefined>}
  */
-async function lookUpTitle(path, query) {
+export async function lookUpTitle(path, query) {
   const savedTitle = findSavedTitle(path, query)
   if (savedTitle) return savedTitle
 

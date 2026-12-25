@@ -73,6 +73,9 @@ See changes and update: 変更内容を確認して更新
 Dismiss: 閉じる
 Update to {version}: バージョン{version}に更新
 Global:
+  Counts:
+    Playlist Count: '{count} 件の再生リスト'
+    Hashtag Count: '{count} 件のハッシュタグ'
   Ambient Mode: アンビエントモード
   Loading More: さらに読み込み中
   New: 新着
@@ -3548,6 +3551,7 @@ Channels:
   Unsubscribe Selected Prompt: '{count} チャンネルの登録を解除しますか？'
   Selected Channels Hidden: そのうち {count} チャンネルは、現在の検索、フィルター、グループでは表示されていません。
   Unsubscribed From Channels: '{count} チャンネルの登録を解除しました'
+  Subscribed To Channels: '{count} チャンネルを登録しました'
   Sort By:
     Last Upload Newest: 最終アップロード (新しい順)
     Last Upload Oldest: 最終アップロード (古い順)
@@ -3668,8 +3672,12 @@ Search Bar:
   Channel Link: "チャンネル：{title}"
   Open in New Tabs: 新しいタブで開く
   Videos Added to Queue: '{count} 本の動画をキューに追加しました'
-  Videos Failed to Load: '{count} 本の動画を読み込めなかったため、除外しました'
-  Opened Videos in Background Tabs: '{count} 本の動画をバックグラウンドのタブで開きました'
+  Links Failed to Load: '{count} 件のリンクを読み込めなかったため、除外しました'
+  Opened Links in Background Tabs: '{count} 件のリンクをバックグラウンドのタブで開きました'
+  Open All in New Tabs: 'すべて新しいタブで開く'
+  Save Playlists: '再生リストを保存'
+  Loading Links: 'リンクを読み込み中…'
+  Playlists Saved: '{count} 件の再生リストを保存しました'
   Search Platform: "{platform} で検索 / URL に移動"
   Search All Platforms: すべてのプラットフォームで検索 / URL に移動
 

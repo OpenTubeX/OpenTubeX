@@ -50,7 +50,12 @@ async function getInvidiousMetadata(playlistId) {
   }
 }
 
-async function getPlaylistMetadata(playlistId, signal) {
+/**
+ * The metadata a saved playlist keeps.
+ * @param {string} playlistId
+ * @param {AbortSignal} signal
+ */
+export async function getPlaylistMetadata(playlistId, signal) {
   const useInvidious = !process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(store.getters.getBackendPreference)
   const fallback = process.env.SUPPORTS_LOCAL_API && store.getters.getBackendFallback
   const [primary, secondary] = useInvidious
@@ -61,7 +66,7 @@ async function getPlaylistMetadata(playlistId, signal) {
     return await primary()
   } catch (error) {
     if (!fallback || signal.aborted) throw error
-    console.warn(`Refreshing saved playlist ${playlistId} with the fallback backend`, error)
+    console.warn(`Loading playlist ${playlistId} with the fallback backend`, error)
     return await secondary()
   }
 }

@@ -56,18 +56,55 @@ function showSaveFailedToast(t) {
  * @returns {Promise<boolean>} whether the subscription was saved
  */
 export function subscribeToChannel(profile, channel, t, options) {
-  return queueChange(() => saveSubscription(profile, channel, t, options))
+  return subscribeToChannels(profile, [channel], t, options)
 }
 
-/** @type {typeof subscribeToChannel} */
-async function saveSubscription(queuedProfile, { id, name, thumbnail = null, handle = null }, t, { settings, offerGroups = false } = {}) {
+/**
+ * Subscribes a profile to several channels, like `subscribeToChannel`, with one
+ * confirmation for all of them.
+ * @param {{ _id: string, separate?: boolean }} profile
+ * @param {{ id: string, name: string, thumbnail?: string | null, handle?: string | null }[]} channels
+ * @param {(key: string, ...args: unknown[]) => string} t
+ * @param {Parameters<typeof subscribeToChannel>[3]} [options]
+ * @returns {Promise<boolean>} whether all subscriptions were saved
+ */
+export function subscribeToChannels(profile, channels, t, options) {
+  return queueChange(() => saveSubscriptions(profile, channels, t, options))
+}
+
+/** @type {typeof subscribeToChannels} */
+async function saveSubscriptions(profile, channels, t, { settings, offerGroups = false } = {}) {
+  /** @type {string[]} */
+  const mirroredIds = []
+  let savedAll = true
+  for (const channel of channels) {
+    const profileIds = await saveSubscription(profile, channel, settings)
+    if (profileIds === null) {
+      savedAll = false
+      break
+    }
+    // Only the first profile to subscribe adds the channel to All Channels.
+    if (profileIds.includes(MAIN_PROFILE_ID)) mirroredIds.push(channel.id)
+  }
+
+  if (savedAll) showSubscribedToast(channels, t, offerGroups)
+  else showSaveFailedToast(t)
+  if (mirroredIds.length > 0) mirrorYouTubeSubscription(mirroredIds, true)
+  return savedAll
+}
+
+/**
+ * @param {{ _id: string, separate?: boolean }} queuedProfile
+ * @param {{ id: string, name: string, thumbnail?: string | null, handle?: string | null }} channel
+ * @param {ReturnType<typeof normalizeSubscriptionChannelSettings>} [settings]
+ * @returns {Promise<string[] | null>} the profiles that were subscribed, null when saving failed
+ */
+async function saveSubscription(queuedProfile, { id, name, thumbnail = null, handle = null }, settings) {
   // Earlier changes, or another window, can delete the profile while this one waits. An
   // imported profile can reuse its ID, but not whether it shares its subscriptions.
   const profile = store.getters.getProfileList.find(prof => prof._id === queuedProfile._id)
-  if (profile === undefined || (profile.separate === true) !== (queuedProfile.separate === true)) {
-    showSaveFailedToast(t)
-    return false
-  }
+  if (profile === undefined || (profile.separate === true) !== (queuedProfile.separate === true)) return null
+  if (isProfileSubscribed(profile, id)) return []
   const root = profilesSharingWith(profile)[0]
   const profileIds = [profile._id]
   if (profile._id !== root._id && !isProfileSubscribed(root, id)) profileIds.push(root._id)
@@ -89,19 +126,27 @@ async function saveSubscription(queuedProfile, { id, name, thumbnail = null, han
   const channelHandle = saved?.handle ?? normalizeChannelHandle(handle)
   if (channelHandle !== null) channel.handle = channelHandle
 
-  if (!await store.dispatch('addChannelToProfiles', { channel, profileIds })) {
-    showSaveFailedToast(t)
-    return false
-  }
+  if (!await store.dispatch('addChannelToProfiles', { channel, profileIds })) return null
   // Profiles that already had the channel saved it without a handle.
   if (channelHandle !== null && saved?.handle === undefined && !profileIds.includes(root._id)) {
     store.dispatch('updateSubscriptionDetails', { channelId: id, channelHandle })
   }
+  return profileIds
+}
 
+/**
+ * @param {{ id: string, name: string }[]} channels
+ * @param {(key: string, ...args: unknown[]) => string} t
+ * @param {boolean} offerGroups
+ */
+function showSubscribedToast(channels, t, offerGroups) {
   // Without groups the button would only lead to creating one, which the subscription settings offer.
   const addToGroup = offerGroups && store.getters.getSubscriptionGroupList.length > 0
+  const count = channels.length
   showToast({
-    message: t('Channel.Added channel to your subscriptions'),
+    message: count === 1
+      ? t('Channel.Added channel to your subscriptions')
+      : t('Channels.Subscribed To Channels', { count }, count),
     icon: ['fas', 'subscriptions'],
     ...addToGroup && {
       time: 5000,
@@ -109,13 +154,15 @@ async function saveSubscription(queuedProfile, { id, name, thumbnail = null, han
         label: t('Subscription Groups.Add to Group'),
         icon: ['fas', 'layer-group'],
         primary: true,
-        action: () => { channelGroupPrompt.value = { channelId: id, channelName: name } }
+        action: () => {
+          channelGroupPrompt.value = {
+            channelIds: channels.map(channel => channel.id),
+            description: count === 1 ? channels[0].name : t('Global.Counts.Channel Count', { count }, count)
+          }
+        }
       }]
     }
   })
-  // Only the first profile to subscribe adds the channel to All Channels.
-  if (profileIds.includes(MAIN_PROFILE_ID)) mirrorYouTubeSubscription(id, true)
-  return true
 }
 
 /**

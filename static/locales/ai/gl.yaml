@@ -73,6 +73,9 @@ See changes and update: Ver os cambios e actualizar
 Dismiss: Descartar
 Update to {version}: Actualizar á versión {version}
 Global:
+  Counts:
+    Playlist Count: '1 lista de reprodución | {count} listas de reprodución'
+    Hashtag Count: '1 cancelo | {count} cancelos'
   Ambient Mode: Modo ambiente
   Loading More: Cargando máis
   New: Novo
@@ -3613,6 +3616,7 @@ Channels:
   Unsubscribe Selected Prompt: Cancelar a subscrición a 1 canle? | Cancelar a subscrición a {count} canles?
   Selected Channels Hidden: 1 delas non se mostra coa busca, o filtro ou o grupo actuais. | {count} delas non se mostran coa busca, o filtro ou o grupo actuais.
   Unsubscribed From Channels: Cancelouse a subscrición a 1 canle | Cancelouse a subscrición a {count} canles
+  Subscribed To Channels: 'Subscribícheste a 1 canle | Subscribícheste a {count} canles'
   Sort By:
     Last Upload Newest: Última subida (máis recente)
     Last Upload Oldest: Última subida (máis antiga)
@@ -3625,8 +3629,12 @@ Search Bar:
   Channel Link: "Canle: {title}"
   Open in New Tabs: Abrir en novas lapelas
   Videos Added to Queue: 'Engadiuse {count} vídeo á cola | Engadíronse {count} vídeos á cola'
-  Videos Failed to Load: 'Non se puido cargar {count} vídeo e omitiuse | Non se puideron cargar {count} vídeos e omitíronse'
-  Opened Videos in Background Tabs: 'Abriuse {count} vídeo nunha lapela en segundo plano | Abríronse {count} vídeos en lapelas en segundo plano'
+  Links Failed to Load: 'Non se puido cargar {count} ligazón e omitiuse | Non se puideron cargar {count} ligazóns e omitíronse'
+  Opened Links in Background Tabs: 'Abriuse {count} ligazón nunha lapela en segundo plano | Abríronse {count} ligazóns en lapelas en segundo plano'
+  Open All in New Tabs: 'Abrir todo en novas lapelas'
+  Save Playlists: 'Gardar listas de reprodución'
+  Loading Links: 'Cargando ligazóns…'
+  Playlists Saved: 'Gardouse {count} lista de reprodución | Gardáronse {count} listas de reprodución'
   Search Platform: Buscar en {platform} / Ir a URL
   Search All Platforms: Buscar en todas as plataformas / Ir a URL
 Theme Discovery:

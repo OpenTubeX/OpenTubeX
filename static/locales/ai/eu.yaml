@@ -73,6 +73,9 @@ See changes and update: Ikusi aldaketak eta eguneratu
 Dismiss: Baztertu
 Update to {version}: Eguneratu {version} bertsiora
 Global:
+  Counts:
+    Playlist Count: 'Erreprodukzio-zerrenda 1 | {count} erreprodukzio-zerrenda'
+    Hashtag Count: 'Traola 1 | {count} traola'
   Ambient Mode: Giro-modua
   Loading More: Gehiago kargatzen
   New: Berria
@@ -3559,6 +3562,7 @@ Channels:
   Unsubscribe Selected Prompt: Kanal baten harpidetza kendu? | {count} kanalen harpidetza kendu?
   Selected Channels Hidden: Horietako bat ez da ikusten uneko bilaketarekin, iragazkiarekin edo taldearekin. | Horietako {count} ez dira ikusten uneko bilaketarekin, iragazkiarekin edo taldearekin.
   Unsubscribed From Channels: Kanal baten harpidetza kendu da | {count} kanalen harpidetza kendu da
+  Subscribed To Channels: 'Kanal batera harpidetu zara | {count} kanaletara harpidetu zara'
   Sort By:
     Last Upload Newest: Azken igoera (berriena)
     Last Upload Oldest: Azken igoera (zaharrena)
@@ -3679,8 +3683,12 @@ Search Bar:
   Channel Link: "Kanala: {title}"
   Open in New Tabs: Ireki fitxa berrietan
   Videos Added to Queue: 'Bideo {count} ilarara gehitu da | {count} bideo ilarara gehitu dira'
-  Videos Failed to Load: 'Ezin izan da bideo {count} kargatu eta kanpoan utzi da | Ezin izan dira {count} bideo kargatu eta kanpoan utzi dira'
-  Opened Videos in Background Tabs: 'Bideo {count} atzeko planoko fitxa batean ireki da | {count} bideo atzeko planoko fitxetan ireki dira'
+  Links Failed to Load: 'Ezin izan da esteka {count} kargatu eta kanpoan utzi da | Ezin izan dira {count} esteka kargatu eta kanpoan utzi dira'
+  Opened Links in Background Tabs: 'Esteka {count} atzeko planoko fitxa batean ireki da | {count} esteka atzeko planoko fitxetan ireki dira'
+  Open All in New Tabs: 'Ireki guztiak fitxa berrietan'
+  Save Playlists: 'Gorde erreprodukzio-zerrendak'
+  Loading Links: 'Estekak kargatzen…'
+  Playlists Saved: 'Erreprodukzio-zerrenda {count} gorde da | {count} erreprodukzio-zerrenda gorde dira'
   Search Platform: Bilatu {platform} plataforman / Joan URLra
   Search All Platforms: Bilatu plataforma guztietan / Joan URLra
 

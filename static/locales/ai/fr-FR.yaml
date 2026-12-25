@@ -45,6 +45,9 @@ See changes and update: Voir les modifications et mettre à jour
 Dismiss: Ignorer
 Update to {version}: Mettre à jour vers {version}
 Global:
+  Counts:
+    Playlist Count: '{count} playlist | {count} de playlists | {count} playlists'
+    Hashtag Count: '{count} mot-clé | {count} de mots-clés | {count} mots-clés'
   Ambient Mode: Mode ambiant
   Loading More: Chargement en cours
   New: Nouveau
@@ -3518,6 +3521,7 @@ Channels:
   Unsubscribe Selected Prompt: Se désabonner de {count} chaîne ? | Se désabonner de {count} de chaînes ? | Se désabonner de {count} chaînes ?
   Selected Channels Hidden: '{count} d’entre elles n’est pas affichée avec la recherche, le filtre ou le groupe actuels. | {count} d’entre elles ne sont pas affichées avec la recherche, le filtre ou le groupe actuels. | {count} d’entre elles ne sont pas affichées avec la recherche, le filtre ou le groupe actuels.'
   Unsubscribed From Channels: Désabonné de {count} chaîne | Désabonné de {count} de chaînes | Désabonné de {count} chaînes
+  Subscribed To Channels: 'Abonné à {count} chaîne | Abonné à {count} de chaînes | Abonné à {count} chaînes'
   Sort By:
     Last Upload Newest: Dernière mise en ligne (la plus récente)
     Last Upload Oldest: Dernière mise en ligne (la plus ancienne)
@@ -3638,8 +3642,12 @@ Search Bar:
   Channel Link: "Chaîne: {title}"
   Open in New Tabs: Ouvrir dans de nouveaux onglets
   Videos Added to Queue: '{count} vidéo ajoutée à la file d’attente | {count} de vidéos ajoutées à la file d’attente | {count} vidéos ajoutées à la file d’attente'
-  Videos Failed to Load: '{count} vidéo n’a pas pu être chargée et a été ignorée | {count} de vidéos n’ont pas pu être chargées et ont été ignorées | {count} vidéos n’ont pas pu être chargées et ont été ignorées'
-  Opened Videos in Background Tabs: '{count} vidéo ouverte dans un onglet en arrière-plan | {count} de vidéos ouvertes dans des onglets en arrière-plan | {count} vidéos ouvertes dans des onglets en arrière-plan'
+  Links Failed to Load: '{count} lien n’a pas pu être chargé et a été ignoré | {count} de liens n’ont pas pu être chargés et ont été ignorés | {count} liens n’ont pas pu être chargés et ont été ignorés'
+  Opened Links in Background Tabs: '{count} lien ouvert dans un onglet en arrière-plan | {count} de liens ouverts dans des onglets en arrière-plan | {count} liens ouverts dans des onglets en arrière-plan'
+  Open All in New Tabs: 'Tout ouvrir dans de nouveaux onglets'
+  Save Playlists: 'Enregistrer les playlists'
+  Loading Links: 'Chargement des liens…'
+  Playlists Saved: '{count} playlist enregistrée | {count} de playlists enregistrées | {count} playlists enregistrées'
   Search Platform: Rechercher sur {platform} / ouvrir l'URL
   Search All Platforms: Rechercher sur toutes les plateformes / ouvrir l'URL
 

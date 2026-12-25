@@ -73,6 +73,9 @@ See changes and update: Wijzigingen bekijken en bijwerken
 Dismiss: Negeren
 Update to {version}: Bijwerken naar {version}
 Global:
+  Counts:
+    Playlist Count: '1 afspeellijst | {count} afspeellijsten'
+    Hashtag Count: '1 hashtag | {count} hashtags'
   Ambient Mode: Sfeermodus
   Loading More: Meer laden
   New: Nieuw
@@ -3621,6 +3624,7 @@ Channels:
   Unsubscribe Selected Prompt: Deabonneren van 1 kanaal? | Deabonneren van {count} kanalen?
   Selected Channels Hidden: 1 daarvan wordt niet getoond met de huidige zoekopdracht, filter of groep. | {count} daarvan worden niet getoond met de huidige zoekopdracht, filter of groep.
   Unsubscribed From Channels: Gedeabonneerd van 1 kanaal | Gedeabonneerd van {count} kanalen
+  Subscribed To Channels: 'Geabonneerd op 1 kanaal | Geabonneerd op {count} kanalen'
   Sort By:
     Last Upload Newest: Laatste upload (nieuwste)
     Last Upload Oldest: Laatste upload (oudste)
@@ -3633,8 +3637,12 @@ Search Bar:
   Channel Link: "Kanaal: {title}"
   Open in New Tabs: Openen in nieuwe tabbladen
   Videos Added to Queue: '{count} video aan de wachtrij toegevoegd | {count} video''s aan de wachtrij toegevoegd'
-  Videos Failed to Load: '{count} video kon niet worden geladen en is weggelaten | {count} video''s konden niet worden geladen en zijn weggelaten'
-  Opened Videos in Background Tabs: '{count} video geopend in een achtergrondtabblad | {count} video''s geopend in achtergrondtabbladen'
+  Links Failed to Load: '{count} link kon niet worden geladen en is weggelaten | {count} links konden niet worden geladen en zijn weggelaten'
+  Opened Links in Background Tabs: '{count} link geopend in een achtergrondtabblad | {count} links geopend in achtergrondtabbladen'
+  Open All in New Tabs: 'Alles openen in nieuwe tabbladen'
+  Save Playlists: 'Afspeellijsten opslaan'
+  Loading Links: 'Links laden…'
+  Playlists Saved: '{count} afspeellijst opgeslagen | {count} afspeellijsten opgeslagen'
   Search Platform: Zoeken op {platform} / Ga naar URL
   Search All Platforms: Zoeken op alle platforms / Ga naar URL
 Theme Discovery:

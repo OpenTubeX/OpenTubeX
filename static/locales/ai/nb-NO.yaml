@@ -73,6 +73,9 @@ See changes and update: Se endringene og oppdater
 Dismiss: Avvis
 Update to {version}: Oppdater til {version}
 Global:
+  Counts:
+    Playlist Count: '1 spilleliste | {count} spillelister'
+    Hashtag Count: '1 emneknagg | {count} emneknagger'
   Ambient Mode: Stemningsmodus
   Loading More: Laster inn mer
   New: Ny
@@ -3554,6 +3557,7 @@ Channels:
   Unsubscribe Selected Prompt: Oppheve abonnementet på 1 kanal? | Oppheve abonnementene på {count} kanaler?
   Selected Channels Hidden: 1 av dem vises ikke med gjeldende søk, filter eller gruppe. | {count} av dem vises ikke med gjeldende søk, filter eller gruppe.
   Unsubscribed From Channels: Abonnementet på 1 kanal er opphevet | Abonnementene på {count} kanaler er opphevet
+  Subscribed To Channels: 'Abonnerer på 1 kanal | Abonnerer på {count} kanaler'
   Sort By:
     Last Upload Newest: Siste opplasting (nyeste)
     Last Upload Oldest: Siste opplasting (eldste)
@@ -3564,8 +3568,12 @@ Search Bar:
   Channel Link: "Kanal: {title}"
   Open in New Tabs: Åpne i nye faner
   Videos Added to Queue: '{count} video lagt til i køen | {count} videoer lagt til i køen'
-  Videos Failed to Load: '{count} video kunne ikke lastes inn og ble utelatt | {count} videoer kunne ikke lastes inn og ble utelatt'
-  Opened Videos in Background Tabs: '{count} video åpnet i en bakgrunnsfane | {count} videoer åpnet i bakgrunnsfaner'
+  Links Failed to Load: '{count} lenke kunne ikke lastes inn og ble utelatt | {count} lenker kunne ikke lastes inn og ble utelatt'
+  Opened Links in Background Tabs: '{count} lenke åpnet i en bakgrunnsfane | {count} lenker åpnet i bakgrunnsfaner'
+  Open All in New Tabs: 'Åpne alle i nye faner'
+  Save Playlists: 'Lagre spillelister'
+  Loading Links: 'Laster inn lenker…'
+  Playlists Saved: '{count} spilleliste lagret | {count} spillelister lagret'
   Search Platform: Søk på {platform} / gå til nettadresse
   Search All Platforms: Søk på alle plattformer / gå til nettadresse
 Theme Discovery:
