@@ -1,11 +1,11 @@
-import { chmod, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { test, expect, abortUnmockedRequest, choosePickerPaths, goTo, repoRoot, setWindowSize, waitForAppReady } from '../../helpers/app.mjs'
+import { test, expect, abortUnmockedRequest, goTo, repoRoot, setWindowSize, waitForAppReady, keepAppClasses } from '../../helpers/app.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { DEMO_MEDIA_DURATION_SECONDS, DEMO_MEDIA_URL, routeDemoMedia } from '../../helpers/media.mjs'
 import { IpcChannels } from '../../../src/constants.js'
 import { activeTab, openMockedVideo, openPlayerOptions, playWhenLoaded, revealScrollMiniControls, seekAsViewer } from '../../helpers/player.mjs'
+import { installFakeYtDlp } from '../../helpers/fake-yt-dlp.mjs'
 
 const downloadSource = (id, videoId, filePath) => `downloadmedia://file/${id}/${videoId}?path=${encodeURIComponent(filePath)}`
 const mediaPath = path.join(repoRoot, 'e2e/fixtures/media/demo.webm')
@@ -541,17 +541,11 @@ test.describe('mobile downloaded audio mini player', () => {
       Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
       Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, get: () => 5 })
       window.dispatchEvent(new Event('offline'))
-      const app = document.querySelector('.app')
-      const mobile = () => {
-        if (!app.classList.contains('capacitorTabs')) app.classList.add('capacitorTabs')
-        if (!app.classList.contains('capacitorPhoneLayout')) app.classList.add('capacitorPhoneLayout')
-      }
-      new MutationObserver(mobile).observe(app, { attributeFilter: ['class'] })
-      mobile()
       const spacer = document.createElement('div')
       spacer.style.height = '2000px'
       document.querySelector('.app > .routerView').append(spacer)
     })
+    await keepAppClasses(page, 'capacitorTabs', 'capacitorPhoneLayout')
     await page.getByRole('button', { name: 'Quick settings', exact: true }).click()
     await page.getByRole('button', { name: 'Downloads', exact: true }).click()
     return title => page.locator('.downloadRow').filter({ has: page.getByRole('heading', { name: title, exact: true }) })
@@ -718,22 +712,14 @@ test.describe('downloaded podcast episode', () => {
 
   /** Lets the episode stream, as yt-dlp finds the demo media at its address */
   async function streamEpisode(app, page) {
-    const executable = path.join(app.userDataDir, 'episode-yt-dlp.sh')
     const response = JSON.stringify({
       title: 'episode-1',
       webpage_url: EPISODE_URL,
       duration: 30,
       formats: [{ format_id: 'webm', url: DEMO_MEDIA_URL, protocol: 'https', ext: 'webm', vcodec: 'vp9', acodec: 'opus', width: 640, height: 360, tbr: 200 }]
     })
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-      `printf '%s\\n' '${response}'`
-    ].join('\n'))
-    await chmod(executable, 0o755)
     await routeDemoMedia(page)
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
-    await page.evaluate(() => window.$store.dispatch('updateYtDlpSource', 'system'))
+    await installFakeYtDlp(app, page, response)
   }
 
   async function playFromDownloads(page) {
@@ -869,7 +855,6 @@ test.describe('downloaded podcast episode', () => {
     })
 
     test('keeps the download of an episode that streams until its page is left, also when it completes meanwhile', async ({ app, page }) => {
-      test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
       const removed = await recordRemovals(app)
       await loadFeedOffline(page)
       await streamEpisode(app, page)

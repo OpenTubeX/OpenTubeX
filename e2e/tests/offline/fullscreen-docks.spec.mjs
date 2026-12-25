@@ -1,6 +1,4 @@
-import {
-  test, expect, expectScrollAtRenderedEnd, latestSettings, readDatastore, setPlayerFullscreen, setWindowSize
-} from '../../helpers/app.mjs'
+import { test, expect, expectScrollAtRenderedEnd, readSettings, setPlayerFullscreen, setWindowSize } from '../../helpers/app.mjs'
 import { findWatchComponent, openMockedVideo } from '../../helpers/player.mjs'
 import { measureFullscreenDockToggle } from '../../helpers/fullscreen-docks.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
@@ -275,7 +273,7 @@ test('full-window docks preserve zoom, stacked panel controls and rapid toggles'
   const columnStart = (await widthHandle.boundingBox()).x
   const playerEnd = await player.evaluate(element => element.getBoundingClientRect().right)
   expect(Math.abs(savedWidth - (playerEnd - columnStart))).toBeLessThanOrEqual(1)
-  await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).fullscreenDockWidth).toBe(savedWidth)
+  await expect.poll(() => readSettings(app.userDataDir).fullscreenDockWidth).toBe(savedWidth)
   await widthHandle.press('ArrowRight')
   await expect.poll(() => widthOf(metadata)).toBeLessThan(dockWidth + 99)
   await widthHandle.dblclick()

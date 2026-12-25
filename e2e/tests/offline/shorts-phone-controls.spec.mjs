@@ -1,4 +1,4 @@
-import { test, expect, setWindowSize, sel } from '../../helpers/app.mjs'
+import { test, expect, setWindowSize, submitSearch } from '../../helpers/app.mjs'
 import { findWatchComponent, openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -129,8 +129,7 @@ test('landscape Shorts options stay usable when playback finishes loading', asyn
   })
 
   try {
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await expect(page.locator('.ftVideoPlayer')).toBeVisible()
     await setWindowSize(app, page, { width: 1026, height: 461 })
     await page.evaluate(() => document.querySelector('.app').classList.add('capacitorTabs', 'capacitorTabletLayout'))

@@ -8,7 +8,7 @@ import {
   openInterfaceCustomizer,
   openNewWindowFromTabBar,
   setWindowSize,
-  waitForAppReady,
+  waitForAppReady, mainProfile,
 } from '../../helpers/app.mjs'
 import { DBActions } from '../../../src/constants.js'
 import { expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
@@ -109,13 +109,7 @@ const homeSeed = {
     createdAt: now - 10_000,
     lastUpdatedAt: now
   }],
-  profiles: [{
-    _id: 'allChannels',
-    name: 'All Channels',
-    bgColor: '#000000',
-    textColor: '#FFFFFF',
-    subscriptions: [{ id: HOME_CHANNEL_ID, name: 'Home Subscription Channel', thumbnail: '' }]
-  }],
+  profiles: [mainProfile([{ id: HOME_CHANNEL_ID, name: 'Home Subscription Channel', thumbnail: '' }])],
   subscriptionCache: [{
     _id: HOME_CHANNEL_ID,
     videos: [

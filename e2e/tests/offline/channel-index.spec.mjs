@@ -1,4 +1,4 @@
-import { test, expect } from '../../helpers/app.mjs'
+import { test, expect, mainProfile } from '../../helpers/app.mjs'
 
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 const SECOND_CHANNEL_ID = 'UCcccccccccccccccccccccc'
@@ -37,16 +37,10 @@ test.use({
       // Feed refreshes save subscribed channels on their own
       fetchSubscriptionsAutomatically: false
     },
-    profiles: [{
-      _id: 'allChannels',
-      name: 'All Channels',
-      bgColor: '#000000',
-      textColor: '#FFFFFF',
-      subscriptions: [
-        { id: CHANNEL_ID, name: 'Garden Channel', thumbnail: '' },
-        { id: SECOND_CHANNEL_ID, name: 'Kitchen Channel', thumbnail: '' },
-      ]
-    }]
+    profiles: [mainProfile([
+      { id: CHANNEL_ID, name: 'Garden Channel', thumbnail: '' },
+      { id: SECOND_CHANNEL_ID, name: 'Kitchen Channel', thumbnail: '' },
+    ])]
   }
 })
 

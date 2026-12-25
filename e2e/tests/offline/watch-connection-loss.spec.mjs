@@ -1,4 +1,4 @@
-import { test, expect, setWindowSize, sel } from '../../helpers/app.mjs'
+import { test, expect, setWindowSize, submitSearch } from '../../helpers/app.mjs'
 import { openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 
@@ -49,8 +49,7 @@ test('resumes watch metadata interrupted by a brief disconnect', async ({ app, p
     })
     await route.abort('internetdisconnected')
   })
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
   await expect(page.locator('.connectionStatus')).toHaveText('Offline')
   const skeleton = page.locator('.videoPlayerPlaceholder.ft-shimmer')
   await expect(skeleton).toBeVisible()
@@ -76,8 +75,7 @@ test('offers Retry now while watch metadata waits to reconnect to YouTube', asyn
     attempts++
     return route.abort('connectionreset')
   })
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
   const skeleton = page.locator('.videoPlayerPlaceholder.ft-shimmer')
   const notice = skeleton.locator('.connectionWaitNotice')
   await expect(notice).toHaveText(/Couldn't reach the server/)

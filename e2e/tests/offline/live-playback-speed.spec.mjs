@@ -1,4 +1,4 @@
-import { test, expect, sel } from '../../helpers/app.mjs'
+import { test, expect, submitSearch } from '../../helpers/app.mjs'
 import { activeTab, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { POST_LIVE_VIDEO_URL, routePostLiveMedia } from '../../helpers/media.mjs'
@@ -30,8 +30,7 @@ test('DVR livestream offers both playback speed controls', async ({ app, page })
       version: 'test'
     }))
   }, manifest)
-  await page.locator(sel.searchInput).fill('https://youtu.be/jNQXAC9IVRw')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://youtu.be/jNQXAC9IVRw')
   await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
   await expect(page.locator(`${activeTab} .videoTitle`)).toBeVisible()
   const view = await watchViewHandle(page)

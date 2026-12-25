@@ -87,30 +87,7 @@ test.use({ seed })
  */
 function readSkipAvailability(page, withNextVideo = false) {
   return page.evaluate((withNextVideo) => {
-    const app = document.querySelector('#app')?.__vue_app__
-
-    const findWatchView = (vnode) => {
-      if (vnode?.component?.type?.name === 'Watch') {
-        return vnode.component.proxy
-      }
-      if (vnode?.component?.subTree) {
-        const match = findWatchView(vnode.component.subTree)
-        if (match) return match
-      }
-      if (Array.isArray(vnode?.children)) {
-        for (const child of vnode.children) {
-          const match = findWatchView(child)
-          if (match) return match
-        }
-      }
-      return null
-    }
-
-    const watchView = findWatchView(app?._container?._vnode)
-    if (!watchView) {
-      throw new Error('Unable to access the watch view')
-    }
-
+    const watchView = window.$component('Watch').proxy
     return {
       canPlayNext: watchView.canSkipToNextVideo,
       canPlayPrevious: watchView.canSkipToPreviousVideo,

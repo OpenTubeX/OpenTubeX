@@ -1,4 +1,4 @@
-import { sel, setPlayerFullscreen, setWindowSize, test, expect } from '../../helpers/app.mjs'
+import { sel, setPlayerFullscreen, setWindowSize, test, expect, submitSearch, mainProfile } from '../../helpers/app.mjs'
 import { seekAsViewer, waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
@@ -45,17 +45,7 @@ test.describe('Shorts transcript navigation', () => {
       useQuickPlaybackSpeedBar: true,
       fetchSubscriptionsAutomatically: false
     },
-    profiles: [{
-      _id: 'allChannels',
-      name: 'All Channels',
-      bgColor: '#000000',
-      textColor: '#FFFFFF',
-      subscriptions: [{
-        id: SHORTS_CHANNEL_ID,
-        name: 'Transcript Shorts',
-        thumbnail: ''
-      }]
-    }],
+    profiles: [mainProfile([{ id: SHORTS_CHANNEL_ID, name: 'Transcript Shorts', thumbnail: '' }])],
     subscriptionCache: [{
       _id: SHORTS_CHANNEL_ID,
       shorts,
@@ -66,8 +56,7 @@ test.describe('Shorts transcript navigation', () => {
 
   test('pausing and seeking near the end does not complete a Short', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
-    await page.locator(sel.searchInput).fill(`https://www.youtube.com/shorts/${CAPTIONED_SHORT_IDS[0]}`)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, `https://www.youtube.com/shorts/${CAPTIONED_SHORT_IDS[0]}`)
     const video = await waitForPlayback(page)
     await video.evaluate(element => element.pause())
     await video.evaluate(seekAsViewer, await video.evaluate(element => element.duration - 0.25))
@@ -88,8 +77,7 @@ test.describe('Shorts transcript navigation', () => {
 
   test('offers subscription notifications and settings for Shorts channels', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
-    await page.locator(sel.searchInput).fill(`https://www.youtube.com/shorts/${CAPTIONED_SHORT_IDS[0]}`)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, `https://www.youtube.com/shorts/${CAPTIONED_SHORT_IDS[0]}`)
     const video = await waitForPlayback(page)
     await video.evaluate(element => element.pause())
     const channelRow = page.locator('.shortsChannelRow')
@@ -187,8 +175,7 @@ test.describe('Shorts transcript navigation', () => {
     test('translates the transcript left open for the next Short only once the user asks', async ({ app, page }) => {
       await mockPlayableWatchPage(app, page, { captionTranslations: true, captionVideoIds: CAPTIONED_SHORT_IDS })
       const { catalogRequests, downloads } = await mockTranslationModelCatalog(page)
-      await page.locator(sel.searchInput).fill(`https://www.youtube.com/shorts/${CAPTIONED_SHORT_IDS[0]}`)
-      await page.locator(sel.searchInput).press('Enter')
+      await submitSearch(page, `https://www.youtube.com/shorts/${CAPTIONED_SHORT_IDS[0]}`)
       await waitForPlayback(page)
       const transcript = page.locator('.shortsAuxPanelTarget .watchVideoTranscript')
 
@@ -502,17 +489,7 @@ test.describe('Shorts feed navigation', () => {
         playNextVideo: true,
         defaultInterval: 0
       },
-      profiles: [{
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [{
-          id: SHORTS_CHANNEL,
-          name: 'Shorts Channel',
-          thumbnail: ''
-        }]
-      }],
+      profiles: [mainProfile([{ id: SHORTS_CHANNEL, name: 'Shorts Channel', thumbnail: '' }])],
       subscriptionCache: [{
         _id: SHORTS_CHANNEL,
         shorts: [

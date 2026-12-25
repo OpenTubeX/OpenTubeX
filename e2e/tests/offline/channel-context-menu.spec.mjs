@@ -1,4 +1,4 @@
-import { test, expect, latestSettings, readDatastore, goTo, sel, waitForAppReady } from '../../helpers/app.mjs'
+import { test, expect, readSettings, readDatastore, goTo, waitForAppReady, submitSearch, mainProfile } from '../../helpers/app.mjs'
 import { fulfillVisualFixture, expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
 import { mockWatchPage } from '../../helpers/watch.mjs'
 
@@ -15,13 +15,7 @@ function seed(settings = {}) {
       pinnedChannels: [otherChannel],
       ...settings
     },
-    profiles: [{
-      _id: 'allChannels',
-      name: 'All Channels',
-      bgColor: '#000000',
-      textColor: '#FFFFFF',
-      subscriptions: [otherChannel]
-    }]
+    profiles: [mainProfile([otherChannel])]
   }
 }
 
@@ -45,8 +39,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('pins an unsubscribed channel from its name context menu and unpins from navigation', async ({ app, page }) => {
-  await page.locator(sel.searchInput).fill('channels')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'channels')
   const card = page.locator('.ft-list-channel')
   await expect(card.locator('.h3Title')).toHaveText(channel.name)
   await expectImagesLoaded(card.locator('img'))
@@ -61,7 +54,7 @@ test('pins an unsubscribed channel from its name context menu and unpins from na
   await pin.click()
   await expect(menu).toBeHidden()
   await expect(page).toHaveURL(searchUrl)
-  await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).pinnedChannels)
+  await expect.poll(() => readSettings(app.userDataDir).pinnedChannels)
     .toEqual([otherChannel, channel])
   await expect(page.getByText('Failed to save channel settings', { exact: true })).toHaveCount(0)
   await expect.poll(() => page.evaluate(() => window.$store.getters.getActiveProfile.subscriptions.map(channel => channel.id)))
@@ -80,19 +73,17 @@ test('pins an unsubscribed channel from its name context menu and unpins from na
   await unpin.click()
   await expect(pinned).toHaveCount(0)
   await expect(page).toHaveURL(searchUrl)
-  await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).pinnedChannels)
+  await expect.poll(() => readSettings(app.userDataDir).pinnedChannels)
     .toEqual([otherChannel])
 })
 
 test('subscribes from a channel name context menu and unsubscribes after confirming', async ({ app, page }) => {
   await page.evaluate(() => window.$store.dispatch('updateUnsubscriptionPopupStatus', true))
-  await page.locator(sel.searchInput).fill('channels')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'channels')
   const title = page.locator('.ft-list-channel .title')
   await expect(title).toHaveText(channel.name)
   const menu = page.getByRole('menu', { name: 'Context menu', exact: true })
-  const subscribedIds = () => readDatastore(app.userDataDir, 'profiles').trim().split('\n').filter(Boolean)
-    .map(line => JSON.parse(line)).findLast(profile => profile._id === 'allChannels')
+  const subscribedIds = () => readDatastore(app.userDataDir, 'profiles').findLast(profile => profile._id === 'allChannels')
     .subscriptions.map(subscription => subscription.id)
 
   await title.click({ button: 'right' })
@@ -118,8 +109,7 @@ test.describe('with subscription groups', () => {
   test.use({ seed: seed({ subscriptionGroups: [{ id: 'music', name: 'Music', channelIds: [otherChannel.id] }] }) })
 
   test('adds a channel subscribed from its context menu to a group', async ({ page }) => {
-    await page.locator(sel.searchInput).fill('channels')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'channels')
     const title = page.locator('.ft-list-channel .title')
     await expect(title).toHaveText(channel.name)
     const menu = page.getByRole('menu', { name: 'Context menu', exact: true })
@@ -174,7 +164,7 @@ test('pins an uncached watch-page channel from its name with the visible avatar'
   expect(await page.evaluate(id => window.$store.getters.getSubscribedChannelsById.has(id), id)).toBe(false)
   await link.click({ button: 'right' })
   await page.getByRole('menuitem', { name: 'Pin to Navigation', exact: true }).click()
-  await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).pinnedChannels)
+  await expect.poll(() => readSettings(app.userDataDir).pinnedChannels)
     .toEqual([otherChannel, { id, name, thumbnail }])
 })
 
@@ -191,7 +181,7 @@ for (const pinned of [false, true]) {
     await menu.getByRole('menuitem', { name: pinned ? 'Unpin from Navigation' : 'Pin to Navigation', exact: true }).click()
     await expect(menu).toBeHidden()
     await expect(page.getByText('Failed to save channel settings', { exact: true })).toBeVisible()
-    expect(latestSettings(readDatastore(app.userDataDir, 'settings')).pinnedChannels).toEqual(savedChannels)
+    expect(readSettings(app.userDataDir).pinnedChannels).toEqual(savedChannels)
   })
 }
 
@@ -209,8 +199,7 @@ test('reports a failed unsubscribe save without claiming the channel was removed
 })
 
 test('saves a quick resubscribe only after the pending unsubscribe', async ({ page }) => {
-  await page.locator(sel.searchInput).fill('channels')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'channels')
   const title = page.locator('.ft-list-channel .title')
   await expect(title).toHaveText(channel.name)
   const menu = page.getByRole('menu', { name: 'Context menu', exact: true })

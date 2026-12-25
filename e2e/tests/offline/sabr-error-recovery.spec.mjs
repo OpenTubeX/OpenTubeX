@@ -1,4 +1,4 @@
-import { choosePickerPaths, goTo, setWindowSize, test, expect } from '../../helpers/app.mjs'
+import { choosePickerPaths, goTo, setWindowSize, test, expect, keepAppClasses } from '../../helpers/app.mjs'
 import { openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
 import { demoPlayerResponse } from '../../helpers/media.mjs'
 import {
@@ -903,13 +903,7 @@ for (const posterAvailable of [true, false]) {
 
 test('mobile countdown stays above the center play button and lets taps through', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
-  await page.locator('.app').evaluate(element => {
-    const applyMobileClass = () => element.classList.add('capacitorTabs')
-    new MutationObserver(() => {
-      if (!element.classList.contains('capacitorTabs')) applyMobileClass()
-    }).observe(element, { attributeFilter: ['class'] })
-    applyMobileClass()
-  })
+  await keepAppClasses(page, 'capacitorTabs')
   await openMockedVideo(page)
   await setWindowSize(app, page, { width: 450, height: 850 })
 

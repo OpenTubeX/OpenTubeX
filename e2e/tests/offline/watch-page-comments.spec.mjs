@@ -16,20 +16,7 @@ test.use({ seed: { settings: WATCH_PAGE_SEED } })
  */
 async function setNestedReplies(branch, { count = 1, depth = 1 }) {
   await branch.evaluate((element, { count, depth }) => {
-    const find = vnode => {
-      if (vnode?.component?.subTree?.el === element) return vnode.component
-      if (vnode?.component?.subTree) {
-        const match = find(vnode.component.subTree)
-        if (match) return match
-      }
-      for (const child of Array.isArray(vnode?.children) ? vnode.children : []) {
-        const match = find(child)
-        if (match) return match
-      }
-      return null
-    }
-    const component = find(document.querySelector('#app').__vue_app__._container._vnode)
-    const reply = component.props.node.reply
+    const reply = window.$component(element).props.node.reply
     const build = level => {
       if (level > depth) return []
       return Array.from({ length: count }, (_, index) => {
@@ -524,19 +511,7 @@ test.describe('manual comment loading', () => {
     const translation = page.locator('.commentThread > .commentTranslation').first()
     const translate = translation.locator('.commentTranslationButton')
     await expect.poll(() => translation.evaluate((element) => {
-      const find = (vnode) => {
-        if (vnode?.component?.subTree?.el === element) return vnode.component
-        if (vnode?.component?.subTree) {
-          const match = find(vnode.component.subTree)
-          if (match) return match
-        }
-        for (const child of Array.isArray(vnode?.children) ? vnode.children : []) {
-          const match = find(child)
-          if (match) return match
-        }
-        return null
-      }
-      const component = find(document.querySelector('#app').__vue_app__._container._vnode)
+      const component = window.$component(element)
       // Set when the automatic translation starts
       return Boolean(component?.props.comment.automaticTranslationKey) && !component.props.loading
     })).toBe(true)
@@ -978,7 +953,7 @@ test.describe('manual comment loading', () => {
     await expect.poll(likeCount).toBe(loaded + 1)
 
     // The like is saved once YouTube confirms it.
-    const savedRatings = () => readDatastore(app.userDataDir, 'account-ratings').split('\n').filter(Boolean).map(line => JSON.parse(line))
+    const savedRatings = () => readDatastore(app.userDataDir, 'account-ratings')
     await expect.poll(savedRatings).toEqual([expect.objectContaining({ signInId: 'sign-in', pageId: '', kind: 'comment', rating: 'LIKE' })])
 
     // The like stays after the app starts again, with the count it was made with.
@@ -1594,8 +1569,7 @@ test.describe('Auto Load Comments apart from Auto Load Next Page', () => {
 
   /** @returns {unknown} the saved Auto Load Comments value, if any */
   function storedAutoLoadComments(app) {
-    const entry = readDatastore(app.userDataDir, 'settings').split('\n').filter(Boolean)
-      .map(line => JSON.parse(line))
+    const entry = readDatastore(app.userDataDir, 'settings')
       .find(doc => doc._id === 'autoLoadComments')
     return entry?.value
   }

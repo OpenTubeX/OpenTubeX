@@ -1,13 +1,4 @@
-import {
-  chooseSelectOption,
-  test,
-  expect,
-  goTo,
-  goToSettingsSection,
-  latestSettings,
-  sel,
-  readDatastore,
-} from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, goTo, goToSettingsSection, readSettings, sel } from '../../helpers/app.mjs'
 
 test.describe('Invidious instance list refresh', () => {
   /** Resolves with a function that answers the held instance list request. */
@@ -77,7 +68,7 @@ test.describe('Invidious instance credentials', () => {
     const authorization = () => page.evaluate(() => window.$store.getters.getApiServerAuthorization)
     // Credentials an earlier version saved in the URL keep working.
     await expect.poll(authorization).toBe(basic('alice:old secret'))
-    expect(latestSettings(readDatastore(app.userDataDir, 'settings')).defaultInvidiousInstance).toBe('https://invidious.test')
+    expect(readSettings(app.userDataDir).defaultInvidiousInstance).toBe('https://invidious.test')
 
     const section = await goToSettingsSection(page, 'advanced')
     const url = section.getByRole('combobox', { name: 'Invidious instance' })
@@ -107,7 +98,7 @@ test.describe('Invidious instance credentials', () => {
     expect(await page.evaluate(() => window.$store.dispatch('updateDefaultInvidiousInstance', 'https://dave:pw@invidious.test/'))).toBe(true)
     await expect(username).toHaveValue('dave')
     await expect.poll(authorization).toBe(basic('dave:pw'))
-    await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).defaultInvidiousInstance).toBe('https://invidious.test')
+    await expect.poll(() => readSettings(app.userDataDir).defaultInvidiousInstance).toBe('https://invidious.test')
     await expect(section.getByText(/https:\/\/invidious\.test$/)).toBeVisible()
   })
 })
@@ -133,9 +124,7 @@ test.describe('settings', () => {
       tab => Math.round(tab.getBoundingClientRect().height)
     )).toBe(40)
     await slider.evaluate(input => input.dispatchEvent(new Event('change', { bubbles: true })))
-    await expect.poll(() => latestSettings(
-      readDatastore(app.userDataDir, 'settings')
-    ).verticalTabHeight).toBe(40)
+    await expect.poll(() => readSettings(app.userDataDir).verticalTabHeight).toBe(40)
   })
 
   test('keeps the settings scrollbar stationary while dragging animation speed', { tag: '@scale' }, async ({ page }) => {
@@ -277,9 +266,7 @@ test.describe('settings', () => {
     // The styled label covers the checkbox input, so click that instead.
     await page.locator('label.switch-label').filter({ hasText: 'Check for updates' }).click()
     await expect(toggle).toBeChecked()
-    await expect.poll(async () => latestSettings(
-      readDatastore(app.userDataDir, 'settings')
-    ).checkForUpdates).toBe(true)
+    await expect.poll(async () => readSettings(app.userDataDir).checkForUpdates).toBe(true)
 
     ;({ page } = await app.relaunch())
     await goTo(page, 'settings')
@@ -301,9 +288,7 @@ test.describe('invalid icon pack', () => {
     await expect(iconPack).toHaveValue('material')
     await expect(page.locator('[data-icon-pack="material"]').first()).toBeVisible()
     await expect.poll(async () => {
-      return latestSettings(
-        readDatastore(app.userDataDir, 'settings')
-      ).iconPack
+      return readSettings(app.userDataDir).iconPack
     }).toBe('material')
   })
 })

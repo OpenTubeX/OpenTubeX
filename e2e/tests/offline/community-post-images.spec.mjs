@@ -1,7 +1,7 @@
 import { createServer } from 'node:http'
 import { deflateSync } from 'node:zlib'
 
-import { test, expect, goTo } from '../../helpers/app.mjs'
+import { test, expect, goTo, mainProfile } from '../../helpers/app.mjs'
 
 const now = Date.now()
 const CHANNEL_ID = 'UCbbbbbbbbbbbbbbbbbbbbbb'
@@ -147,13 +147,7 @@ test.describe('community post images', () => {
         listType: 'list',
         uiRoundness: 200
       },
-      profiles: [{
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [{ id: CHANNEL_ID, name: 'Channel B', thumbnail: '' }]
-      }],
+      profiles: [mainProfile([{ id: CHANNEL_ID, name: 'Channel B', thumbnail: '' }])],
       subscriptionCache: [{
         _id: CHANNEL_ID,
         communityPosts: [multiImagePost(), singleImagePost()],
@@ -362,13 +356,7 @@ const interruptedImageTest = test.extend({
         useRssFeeds: false,
         listType: 'list'
       },
-      profiles: [{
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [{ id: CHANNEL_ID, name: 'Example Channel', thumbnail: '' }]
-      }],
+      profiles: [mainProfile([{ id: CHANNEL_ID, name: 'Example Channel', thumbnail: '' }])],
       subscriptionCache: [{
         _id: CHANNEL_ID,
         communityPosts: [interruptedImagePost(interruptedImageUrls)],

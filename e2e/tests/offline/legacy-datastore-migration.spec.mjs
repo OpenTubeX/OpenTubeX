@@ -65,8 +65,7 @@ test('imports legacy NeDB files, applies their later edits and deletes them on t
   // An edit in this version stays out of the legacy file.
   await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store
     .dispatch('removeVideo', { _id: 'migrated', videoId: 'video000000', playlistItemId: 'item-0' }))
-  await expect.poll(() => readDatastore(app.userDataDir, 'playlists').trim().split('\n').filter(Boolean)
-    .map(line => JSON.parse(line)).find(saved => saved._id === 'migrated')?.videos.length).toBe(videos.length - 1)
+  await expect.poll(() => readDatastore(app.userDataDir, 'playlists').find(saved => saved._id === 'migrated')?.videos.length).toBe(videos.length - 1)
   expect(await readFile(legacyFile, 'utf8')).toBe(legacyContents)
 
   // Rename the playlist in an older version, then return to this one.

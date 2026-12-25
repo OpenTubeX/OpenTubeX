@@ -1,4 +1,4 @@
-import { test, expect, sel } from '../../helpers/app.mjs'
+import { test, expect, submitSearch } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
@@ -73,8 +73,7 @@ test.describe('search results', () => {
     await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
     await page.route('https://yt3.ggpht.com/**', route => fulfillVisualFixture(route, 'avatar'))
 
-    await page.locator(sel.searchInput).fill('verified')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'verified')
 
     const videos = page.locator('.ft-list-video')
     const verifiedBadge = videos.filter({ hasText: 'Building a computer' }).locator('.channelName .verifiedBadge')

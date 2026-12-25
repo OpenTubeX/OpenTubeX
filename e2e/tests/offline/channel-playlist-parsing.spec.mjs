@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { gunzipSync } from 'node:zlib'
-import { test, expect, sel } from '../../helpers/app.mjs'
+import { test, expect, submitSearch } from '../../helpers/app.mjs'
 import { fixtureKey } from '../../helpers/innertube.mjs'
 import { routeIframeApi } from '../../helpers/media.mjs'
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
@@ -45,8 +45,7 @@ test('channel playlists retain valid cards beside GridShow and incomplete cards'
     await route.fulfill({ json: response })
   })
 
-  await page.locator(sel.searchInput).fill(`https://www.youtube.com/channel/${channelId}`)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, `https://www.youtube.com/channel/${channelId}`)
   await page.getByRole('tab', { name: 'Playlists', exact: true }).click()
   const playlists = page.locator('#playlistPanel')
   const show = playlists.locator('.ft-list-video').filter({ has: page.getByRole('heading', { name: 'GridShow regression', exact: true }) })

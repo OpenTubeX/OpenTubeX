@@ -1,4 +1,4 @@
-import { test, expect, latestSettings, readDatastore, openInterfaceCustomizer } from '../../helpers/app.mjs'
+import { test, expect, readSettings, readDatastore, openInterfaceCustomizer } from '../../helpers/app.mjs'
 import { decryptSyncDocument, encryptSyncDocument, syncCollectionContext } from '../../../src/renderer/helpers/sync-server-privacy.js'
 
 test('encrypted subscription retries retain concurrent remote edits', async ({ page }) => {
@@ -105,10 +105,10 @@ test.describe('customizer removals', () => {
         elements[0].querySelector('button[aria-label^="Remove "]').click()
         elements[1].querySelector('button[aria-label^="Remove "]').click()
       })
-      await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings'))[setting]).toEqual(initial.slice(2))
+      await expect.poll(async () => readSettings(app.userDataDir)[setting]).toEqual(initial.slice(2))
       await expect(rows).toHaveCount(initial.length - 2)
       await app.relaunch()
-      expect(latestSettings(readDatastore(app.userDataDir, 'settings'))[setting]).toEqual(initial.slice(2))
+      expect(readSettings(app.userDataDir)[setting]).toEqual(initial.slice(2))
     })
   }
 })
@@ -128,9 +128,8 @@ test('subscription cache rejects stale results including overlapping writes', as
     return { afterStale, final: store.state.subscriptionCache.videoCache['audit-channel'].videos.map(video => video.videoId) }
   })
   expect(result).toEqual({ afterStale: ['old', 'new'], final: ['newest'] })
-  const records = (readDatastore(app.userDataDir, 'subscription-cache'))
-    .trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-  const persisted = records.filter(record => record._id === 'audit-channel').at(-1)
+  const records = readDatastore(app.userDataDir, 'subscription-cache')
+  const persisted = records.find(record => record._id === 'audit-channel')
   expect(persisted.videos.map(video => video.videoId)).toEqual(['newest'])
   expect(new Date(persisted.videosTimestamp).getTime()).toBe(4000)
 })
@@ -242,11 +241,10 @@ test('a bulk seen write and its final mutation keep feeds refreshed while it was
   })
   await app.electronApp.evaluate(() => globalThis.releaseSeenWrite())
   await page.evaluate(() => Promise.all([window.bulkSeenWrite, window.pendingRefreshes]))
-  const records = (readDatastore(app.userDataDir, 'subscription-cache'))
-    .trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
+  const records = readDatastore(app.userDataDir, 'subscription-cache')
   for (const id of [0, 8]) {
     const expected = [{ videoId: 'new', isNewInSubscriptionFeed: true }]
-    expect(records.filter(record => record._id === `audit-bulk-${id}`).at(-1).videos).toEqual(expected)
+    expect(records.find(record => record._id === `audit-bulk-${id}`).videos).toEqual(expected)
     expect(await page.evaluate(id => window.$store.state.subscriptionCache.videoCache[`audit-bulk-${id}`].videos, id)).toEqual(expected)
   }
 })

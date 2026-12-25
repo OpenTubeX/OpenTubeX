@@ -1,5 +1,5 @@
 import { readFile, readdir } from 'node:fs/promises'
-import { test, expect, goToSettingsSection, latestSettings, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goToSettingsSection, readSettings } from '../../helpers/app.mjs'
 
 for (const [theme, background, zoom] of [
   ['dark', 'rgb(15, 15, 15)', 1.25],
@@ -187,9 +187,7 @@ test('distraction-free switch disables the early splash in new windows and can r
   for (const hidden of [true, false]) {
     await toggle.click()
     await expect(toggle).toBeChecked({ checked: hidden })
-    await expect.poll(async () => latestSettings(
-      readDatastore(app.userDataDir, 'settings')
-    ).hideStartupSplash).toBe(hidden)
+    await expect.poll(async () => readSettings(app.userDataDir).hideStartupSplash).toBe(hidden)
 
     let releaseRenderer
     const gate = new Promise(resolve => { releaseRenderer = resolve })

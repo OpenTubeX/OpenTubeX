@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 
-import { sel } from './app.mjs'
+import { submitSearch } from './app.mjs'
 
 export const activeTab = '.tabContent[aria-hidden="false"]'
 
@@ -42,8 +42,7 @@ export function mobileMiniPlayerReturnPoint(element, region) {
  * recommendations, only the player is missing.
  */
 export async function openVideoOrSkip(test, page, video) {
-  await page.locator(sel.searchInput).fill(video.url)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, video.url)
   await expect(page).toHaveURL(new RegExp(`#\\/watch\\/${video.id}`))
 
   const title = page.locator(`${activeTab} .videoTitle`)
@@ -182,8 +181,7 @@ export async function openMockedVideo(page, videoId = 'jNQXAC9IVRw', { waitForPl
     ? await player.elementHandle()
     : null
   try {
-    await page.locator(sel.searchInput).fill(`https://www.youtube.com/watch?v=${videoId}`)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, `https://www.youtube.com/watch?v=${videoId}`)
     await expect(page).toHaveURL(new RegExp(`#\\/watch\\/${videoId}`))
     if (previousPlayer) {
       await expect.poll(() => previousPlayer.evaluate(element => element.isConnected), { timeout: 30_000 }).toBe(false)

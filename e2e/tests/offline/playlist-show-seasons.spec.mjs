@@ -1,4 +1,4 @@
-import { test, expect, sel, abortUnmockedRequest, chooseSelectOption, goTo } from '../../helpers/app.mjs'
+import { test, expect, abortUnmockedRequest, chooseSelectOption, goTo, submitSearch } from '../../helpers/app.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -124,8 +124,7 @@ test('lists the episodes of the season a show link names or that is chosen, also
   const titles = page.locator('.playlistItems .h3Title').filter({ visible: true })
   const seasonSelect = page.locator('.seasonSelect select')
 
-  await page.locator(sel.searchInput).fill(`https://www.youtube.com/show/VL${playlistId}?season=2`)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, `https://www.youtube.com/show/VL${playlistId}?season=2`)
   await expect(page.locator('.playlistInfo')).toContainText('Test show')
   await expect(seasonSelect).toHaveValue('2')
   await expect(titles).toHaveText(episodes[2])
@@ -183,8 +182,7 @@ test('lists the season the route names when it changes while the playlist loads'
   const seasonSelect = page.locator('.seasonSelect select')
   /** @param {string} url */
   async function open(url) {
-    await page.locator(sel.searchInput).fill(url)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, url)
   }
 
   // A show link to the playlist that is already open lists its seasons

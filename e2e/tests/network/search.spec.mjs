@@ -1,4 +1,4 @@
-import { goTo, sel } from '../../helpers/app.mjs'
+import { goTo, sel, submitSearch } from '../../helpers/app.mjs'
 import { test, expect, YOUTUBE_RESPONSE_TIMEOUT } from '../../helpers/innertube.mjs'
 import { demoPlayerResponse } from '../../helpers/media.mjs'
 
@@ -56,8 +56,7 @@ test.describe('search', () => {
         await page.evaluate(() => window.$store.dispatch('clearSessionSearchHistory'))
         await goTo(page, 'history')
       }
-      await page.locator(sel.searchInput).fill('big buck bunny')
-      await page.locator(sel.searchInput).press('Enter')
+      await submitSearch(page, 'big buck bunny')
 
       await expect(page).toHaveURL(/#\/search\//)
       await expect(video).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
@@ -164,8 +163,7 @@ test.describe('search', () => {
   })
 
   test('opening a search result loads the watch page', async ({ page, innertube }) => {
-    await page.locator(sel.searchInput).fill('big buck bunny')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'big buck bunny')
     await expect(page.locator('.ft-list-video').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
 
     await page.evaluate(async () => {
@@ -248,8 +246,7 @@ test.describe('search', () => {
       }))
     }
 
-    await page.locator(sel.searchInput).fill('vivaldi four seasons spring topic')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'vivaldi four seasons spring topic')
 
     const topicVideo = page.locator('.ft-list-video')
       .filter({ has: page.locator('.channelNameText', { hasText: / - Topic$/ }) })

@@ -1,4 +1,4 @@
-import { test, expect, sel, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, sel, readDatastore, submitSearch } from '../../helpers/app.mjs'
 import { findWatchComponent, openMockedVideo, playWhenLoaded, seekAsViewer } from '../../helpers/player.mjs'
 import { DASH_DEMO_FIRST_CLUSTER, DEMO_MEDIA_URL, dashDemoManifest, fulfillDashDemoRange, requestedDashDemoRange } from '../../helpers/media.mjs'
 import { mockPlayableWatchPage, watchHistoryEntry, watchViewHandle } from '../../helpers/watch.mjs'
@@ -21,9 +21,7 @@ test.use({
 })
 
 function savedRecord(app) {
-  const contents = readDatastore(app.userDataDir, 'history')
-  return contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-    .filter(record => record.videoId === 'jNQXAC9IVRw').at(-1)
+  return readDatastore(app.userDataDir, 'history').find(record => record.videoId === 'jNQXAC9IVRw')
 }
 
 async function savedProgress(app) {
@@ -62,8 +60,7 @@ for (const phase of ['metadata pending', 'media pending', 'first loaded data']) 
     }
 
     try {
-      await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-      await page.locator(sel.searchInput).press('Enter')
+      await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
       if (phase !== 'first loaded data') {
         await requested
         await page.locator(sel.backButton).click()
@@ -208,8 +205,7 @@ test('opening a video leaves its history unchanged until it plays for a few seco
   await mockPlayableWatchPage(app, page)
   await page.evaluate(() => window.$store.dispatch('updateAutoplayVideos', false))
   const seeded = savedRecord(app)
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
   await expect.poll(() => page.locator('.ftVideoPlayer video').evaluate(element => element.readyState).catch(() => 0))
     .toBeGreaterThanOrEqual(2)
   const watch = await watchViewHandle(page)
@@ -278,8 +274,7 @@ for (const existing of [true, false]) {
         seekVideo(video, 15)
       }, { capture: true, once: true })
     }, [sel.backButton, seek])
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await expect.poll(() => savedProgress(app)).toBe(15)
     const entry = await page.evaluate(() => window.$store.getters.getHistoryCacheById.jNQXAC9IVRw)
     expect(entry.title).toBeTruthy()
@@ -301,8 +296,7 @@ for (const position of [0, 5]) {
       await route.fallback()
     })
     try {
-      await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-      await page.locator(sel.searchInput).press('Enter')
+      await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
       await requested
       const watch = await page.evaluateHandle(findWatchComponent)
       await watch.evaluate((component, seconds) => {
@@ -357,8 +351,7 @@ for (const action of ['chapter', 'timeline', 'first timeline', 'mouse timeline',
       await route.fallback()
     })
     try {
-      await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-      await page.locator(sel.searchInput).press('Enter')
+      await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
       await requested
       const watch = await page.evaluateHandle(findWatchComponent)
       await watch.evaluate((component, action) => {

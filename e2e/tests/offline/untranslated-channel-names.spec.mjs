@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { test, expect, sel, abortUnmockedRequest, goTo } from '../../helpers/app.mjs'
+import { test, expect, abortUnmockedRequest, goTo, submitSearch, mainProfile } from '../../helpers/app.mjs'
 import { fulfillVisualFixture, expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
 
 const channelId = 'UCaaaaaaaaaaaaaaaaaaaaaa'
@@ -43,8 +43,7 @@ async function mockSearch(page, respondToFeed) {
 }
 
 async function search(page, query = 'example channel') {
-  await page.locator(sel.searchInput).fill(query)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, query)
   await expect(page.locator('.ft-list-channel')).toBeVisible()
 }
 
@@ -140,13 +139,7 @@ test.describe('original names for existing subscriptions', () => {
       // mocks YouTube, an aborted refresh puts its origin, and the search,
       // behind network recovery's backoff.
       settings: { avoidTranslation: 'entire_app', fetchSubscriptionsAutomatically: false },
-      profiles: [{
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [{ id: channelId, name: savedName, thumbnail: '' }]
-      }]
+      profiles: [mainProfile([{ id: channelId, name: savedName, thumbnail: '' }])]
     }
   })
 
@@ -252,8 +245,7 @@ test.describe('playlist owner names', () => {
       }
     }))
 
-    await page.locator(sel.searchInput).fill(`https://www.youtube.com/playlist?list=${playlistId}`)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, `https://www.youtube.com/playlist?list=${playlistId}`)
     const info = page.locator('.playlistInfo')
     await expect(info).toContainText(translatedName)
     await expect.poll(() => typeof releaseFeed).toBe('function')

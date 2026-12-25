@@ -1,4 +1,4 @@
-import { test, expect, goTo, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, goTo, setWindowSize, mainProfile } from '../../helpers/app.mjs'
 import { expectTabHighlightAligned } from '../../helpers/tabs.mjs'
 
 const now = Date.now()
@@ -29,15 +29,7 @@ test.use({
       newSubscriptionFeedView: 'combined',
       uiScale: 95
     },
-    profiles: [
-      {
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [{ id: CHANNEL_ID, name: 'Channel A', thumbnail: '' }]
-      }
-    ],
+    profiles: [mainProfile([{ id: CHANNEL_ID, name: 'Channel A', thumbnail: '' }])],
     subscriptionCache: [
       {
         _id: CHANNEL_ID,

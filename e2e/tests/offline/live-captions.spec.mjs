@@ -1,4 +1,4 @@
-import { test, expect, sel } from '../../helpers/app.mjs'
+import { test, expect, submitSearch } from '../../helpers/app.mjs'
 import { activeTab } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { POST_LIVE_VIDEO_URL, routePostLiveMedia } from '../../helpers/media.mjs'
@@ -38,8 +38,7 @@ test('keeps live HLS playback when external captions are advertised', async ({ a
   page.on('console', message => {
     if (message.type() === 'error') errors.push(message.text())
   })
-  await page.locator(sel.searchInput).fill('https://youtu.be/jNQXAC9IVRw')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://youtu.be/jNQXAC9IVRw')
   await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
   await expect(page.locator(`${activeTab} .videoTitle`)).toBeVisible()
   const watch = await watchViewHandle(page)

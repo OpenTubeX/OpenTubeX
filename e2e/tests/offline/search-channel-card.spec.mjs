@@ -1,4 +1,4 @@
-import { test, expect, sel, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, setWindowSize, submitSearch, mainProfile } from '../../helpers/app.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 const channel = { id: 'UCaaaaaaaaaaaaaaaaaaaaaa', name: 'Example Channel', thumbnail: 'https://invidious.test/ggpht/avatar' }
@@ -12,7 +12,7 @@ test.use({
       fetchSubscriptionsAutomatically: false,
       generalAutoLoadMorePaginatedItemsEnabled: false
     },
-    profiles: [{ _id: 'allChannels', name: 'All Channels', bgColor: '#000000', textColor: '#FFFFFF', subscriptions: [channel] }]
+    profiles: [mainProfile([channel])]
   }
 })
 
@@ -47,8 +47,7 @@ test('keeps the subscribe buttons inside a channel card in a two-column phone gr
         }, video('bbbbbbbbbbb')]
       : []
   }))
-  await page.locator(sel.searchInput).fill('example')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'example')
 
   const card = page.locator('.ft-list-channel')
   await expect(card).toBeVisible()

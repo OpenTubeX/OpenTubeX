@@ -16,8 +16,7 @@ import {
   showThemeList,
   themeGalleryButton,
   sel,
-  readDatastore,
-  latestSettings,
+  readSettings
 } from '../../helpers/app.mjs'
 
 // Custom theme state colors are drawn opaque with relative color syntax, which
@@ -967,7 +966,7 @@ test.describe('font size', () => {
     await expect(navLabel).toHaveCSS('font-size', '18px')
     await expect(navIcon).toHaveCSS('font-size', '24px')
     await expect(page.locator('.sectionBody > :not(h3, h4, p)').first()).toHaveCSS('padding', spacing)
-    await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).fontSize).toBe(150)
+    await expect.poll(() => readSettings(app.userDataDir).fontSize).toBe(150)
   })
 
   test.describe('saved at 150%', () => {
@@ -1035,13 +1034,7 @@ test.describe('tab layout shortcut', () => {
       }
     })
 
-    await expect.poll(async () => {
-      const contents = readDatastore(appHandle.userDataDir, 'settings')
-      return Object.fromEntries(contents.trim().split('\n')
-        .map(line => JSON.parse(line))
-        .map(record => [record._id, record.value]))
-        .tabBarPosition
-    }).toBe('bottom')
+    await expect.poll(() => readSettings(appHandle.userDataDir).tabBarPosition).toBe('bottom')
     await expect(app).toHaveClass(/tabBar-bottom/)
   })
 })

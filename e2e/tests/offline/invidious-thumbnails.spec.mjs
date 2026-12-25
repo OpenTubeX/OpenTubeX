@@ -1,4 +1,4 @@
-import { test, expect, sel } from '../../helpers/app.mjs'
+import { test, expect, submitSearch } from '../../helpers/app.mjs'
 
 const INSTANCE_URL = 'https://invidious.test'
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
@@ -67,8 +67,7 @@ test('loads a playlist with one author thumbnail', async ({ page }) => {
     }
   }))
 
-  await page.locator(sel.searchInput).fill(`https://www.youtube.com/playlist?list=${PLAYLIST_ID}`)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, `https://www.youtube.com/playlist?list=${PLAYLIST_ID}`)
 
   await expect(page).toHaveURL(new RegExp(`#/playlist/${PLAYLIST_ID}`))
   await expect(page.locator('.playlistTitle')).toHaveText('Small thumbnail playlist')

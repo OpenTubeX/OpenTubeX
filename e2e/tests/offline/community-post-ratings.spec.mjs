@@ -1,4 +1,4 @@
-import { readDatastore, test, expect, goTo, waitForAppReady } from '../../helpers/app.mjs'
+import { readDatastore, test, expect, goTo, waitForAppReady, mainProfile } from '../../helpers/app.mjs'
 
 const CHANNEL_ID = 'UCbbbbbbbbbbbbbbbbbbbbbb'
 const POST_ID = 'UgkxExamplePostIdentifier0123456789'
@@ -32,7 +32,7 @@ test.use({
         signInId: 'x'
       }
     },
-    profiles: [{ _id: 'allChannels', name: 'All Channels', bgColor: '#000000', textColor: '#FFFFFF', subscriptions: [{ id: CHANNEL_ID, name: 'Example Channel', thumbnail: '' }] }],
+    profiles: [mainProfile([{ id: CHANNEL_ID, name: 'Example Channel', thumbnail: '' }])],
     subscriptionCache: [{ _id: CHANNEL_ID, communityPosts: [cached, { ...cached, postId: 'UgkxExamplePollIdentifier01234567890', voteCount: 5, postContent: { type: 'poll', totalVotes: 52, content: [{ text: 'Mountains', image: null }, { text: 'Beach', image: null }] } }], communityPostsTimestamp: new Date(now).toISOString() }]
   }
 })
@@ -119,7 +119,7 @@ test('post ratings and votes count once and follow what YouTube confirmed', asyn
   await page.locator('[data-subscription-feed-tab="posts"]:visible').click()
   const poll = page.locator('.ft-list-post:visible').filter({ has: page.locator('.poll') }).first()
   const choices = poll.locator('button.option')
-  const savedVotes = () => readDatastore(app.userDataDir, 'account-ratings').split('\n').filter(Boolean).map(line => JSON.parse(line))
+  const savedVotes = () => readDatastore(app.userDataDir, 'account-ratings')
     .filter(rating => rating.kind === 'poll')
   await choices.nth(0).click()
   await expect(poll.locator('.vote-count')).toContainText('53')

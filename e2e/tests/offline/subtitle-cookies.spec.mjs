@@ -1,9 +1,10 @@
-import { chmod, readFile, readdir, writeFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 
 import { choosePickerPaths, test, expect } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo, openCaptionLanguages, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { installFakeYtDlp } from '../../helpers/fake-yt-dlp.mjs'
 
 test.use({ seed: { settings: { videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } } })
 
@@ -12,12 +13,9 @@ const srt = '1\n00:00:00,000 --> 00:00:10,000\nCookie-authenticated subtitle\n'
 const vtt = 'WEBVTT\n\n00:00:00.000 --> 00:00:10.000\nCookie-authenticated subtitle\n'
 
 test('downloads only opted-in YouTube subtitles with the selected cookie source', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const executable = path.join(app.userDataDir, 'subtitle-yt-dlp.sh')
   const capturedArgs = path.join(app.userDataDir, 'subtitle-args.txt')
   const capturedInfo = path.join(app.userDataDir, 'subtitle-info.json')
-  await writeFile(executable, [
-    '#!/bin/sh',
+  await installFakeYtDlp(app, page, [
     `printf '%s\\n' "$@" > '${capturedArgs}'`,
     'while [ "$#" -gt 0 ]; do',
     '  case "$1" in',
@@ -32,9 +30,7 @@ test('downloads only opted-in YouTube subtitles with the selected cookie source'
     'else',
     `  printf '%s' '${vtt}' > "$output.caption.vtt"`,
     'fi',
-  ].join('\n'))
-  await chmod(executable, 0o755)
-  await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpPlaybackCookiesBrowserProfile: '/tmp/test-profile' })
+  ], { ytDlpPlaybackCookiesBrowserProfile: '/tmp/test-profile' })
   await page.evaluate(async () => {
     const store = window.$store
     await store.dispatch('updateYtDlpPlaybackAuthMode', 'browser')
@@ -69,7 +65,7 @@ test('downloads only opted-in YouTube subtitles with the selected cookie source'
     expect(await page.evaluate(url => window.ftElectron.ytDlpGetSubtitle(url), invalid)).toBeNull()
   }
 
-  await writeFile(executable, '#!/bin/sh\necho "Cookie: private-value" >&2\nexit 1\n')
+  await installFakeYtDlp(app, page, ['echo "Cookie: private-value" >&2', 'exit 1'])
   expect(await page.evaluate(url => window.ftElectron.ytDlpGetSubtitle(url), subtitleUrl)).toEqual({
     error: 'Unable to load subtitle with configured cookies'
   })

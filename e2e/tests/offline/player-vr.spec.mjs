@@ -1,4 +1,4 @@
-import { test, expect, sel } from '../../helpers/app.mjs'
+import { test, expect, submitSearch } from '../../helpers/app.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { DEMO_MEDIA_URL, demoPlayerResponse } from '../../helpers/media.mjs'
 
@@ -54,8 +54,7 @@ for (const rejectedHls of [false, true]) {
     await mockVrYtDlpInfo(app, true, rejectedHls)
     await page.evaluate(() => window.$store
       .dispatch('updateVideoPlaybackEngine', 'yt-dlp'))
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
     await page.locator('.videoLayout').waitFor()
     const watch = await watchViewHandle(page)
@@ -86,8 +85,7 @@ test('yt-dlp retries panoramic extraction when backend projection metadata is ab
   await page.evaluate(() => window.$store
     .dispatch('updateVideoPlaybackEngine', 'yt-dlp'))
   await mockVrYtDlpInfo(app, false)
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
   await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
   await page.locator('.videoLayout').waitFor()
   const watch = await watchViewHandle(page)
@@ -150,8 +148,7 @@ for (const suppliedHls of ['valid', 'missing', 'rejected', 'failed-child']) {
       ipcMain.removeHandler('yt-dlp-get-playback-info')
       ipcMain.handle('yt-dlp-get-playback-info', () => { globalThis.__builtinVrExtractions++; return { error: 'Unexpected extraction' } })
     })
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
     await page.locator('.videoLayout').waitFor()
     const watch = await watchViewHandle(page)
@@ -210,8 +207,7 @@ test('disabled playback-engine fallback keeps a YouTube mesh video on built-in p
     ipcMain.removeHandler('yt-dlp-get-playback-info')
     ipcMain.handle('yt-dlp-get-playback-info', () => { globalThis.__disabledVrExtractions++; return { error: 'Unexpected extraction' } })
   })
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
   await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
   await page.locator('.videoLayout').waitFor()
   const watch = await watchViewHandle(page)
@@ -272,8 +268,7 @@ test('uses panoramic HLS for a YouTube mesh video', async ({ app, page }) => {
   })
   await mockVrYtDlpInfo(app)
 
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
   await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
   await page.locator('.videoLayout').waitFor()
   const watch = await watchViewHandle(page)
@@ -452,8 +447,7 @@ for (const mode of ['yt-dlp', 'built-in', 'proxy', 'failed-child']) {
       ])
     }, mode)
 
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
     await page.locator('.videoLayout').waitFor()
     const watch = await watchViewHandle(page)

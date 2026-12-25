@@ -2,7 +2,7 @@ import {
   test,
   expect,
   goToSettingsSection,
-  updateInputWithoutScrolling
+  updateInputWithoutScrolling, mainProfile
 } from '../../helpers/app.mjs'
 
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
@@ -33,20 +33,12 @@ test.use({
       syncServerSyncSettings: true,
       syncServerToken: 'e2e-sync-token'
     },
-    profiles: [
-      {
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [
-          { id: CHANNEL_ID, name: CHANNEL_NAME, thumbnail: '' },
-          { id: NEW_CHANNEL_ID, name: NEW_CHANNEL_NAME, thumbnail: '' },
-          { id: OTHER_CHANNEL_ID, name: OTHER_CHANNEL_NAME, thumbnail: '' },
-          ...EXTRA_SUBSCRIPTIONS
-        ]
-      }
-    ]
+    profiles: [mainProfile([
+      { id: CHANNEL_ID, name: CHANNEL_NAME, thumbnail: '' },
+      { id: NEW_CHANNEL_ID, name: NEW_CHANNEL_NAME, thumbnail: '' },
+      { id: OTHER_CHANNEL_ID, name: OTHER_CHANNEL_NAME, thumbnail: '' },
+      ...EXTRA_SUBSCRIPTIONS
+    ])]
   }
 })
 

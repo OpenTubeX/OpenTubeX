@@ -1,4 +1,4 @@
-import { test, expect, expectProfileDropdownSettled, goTo, readDatastore, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, expectProfileDropdownSettled, goTo, readDatastore, setWindowSize, mainProfile } from '../../helpers/app.mjs'
 
 const now = Date.now()
 const HOUR = 3_600_000
@@ -39,13 +39,7 @@ function cacheEntry({ id, name }, index) {
 function seed(settings = {}, subscriptions = CHANNELS) {
   return {
     settings: { fetchSubscriptionsAutomatically: false, ...settings },
-    profiles: [{
-      _id: 'allChannels',
-      name: 'All Channels',
-      bgColor: '#000000',
-      textColor: '#FFFFFF',
-      subscriptions: subscriptions.map(channel => ({ ...channel, thumbnail: '' }))
-    }],
+    profiles: [mainProfile(subscriptions.map(channel => ({ ...channel, thumbnail: '' })))],
     subscriptionCache: CHANNELS.map(cacheEntry)
   }
 }
@@ -568,10 +562,7 @@ test.describe('managing channels in the list view', () => {
     await expect(confirmation).toContainText("1 of them isn't shown with the current search, filter or group.")
     await confirmation.getByRole('button', { name: 'Unsubscribe' }).click()
 
-    await expect.poll(() => {
-      const records = readDatastore(app.userDataDir, 'profiles').trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-      return records.filter(record => record._id === 'allChannels').at(-1).subscriptions.map(channel => channel.id)
-    }).toEqual([BETA])
+    await expect.poll(() => readDatastore(app.userDataDir, 'profiles').find(record => record._id === 'allChannels').subscriptions.map(channel => channel.id)).toEqual([BETA])
     await expect(page.getByRole('toolbar')).toHaveCount(0)
   })
 })

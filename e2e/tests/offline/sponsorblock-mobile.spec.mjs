@@ -1,4 +1,4 @@
-import { setPlayerFullscreen, setWindowSize, test, expect } from '../../helpers/app.mjs'
+import { setPlayerFullscreen, setWindowSize, test, expect, keepAppClasses } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -20,19 +20,12 @@ async function openSponsorBlockPrompt(app, page, mobile = true) {
     }]),
     contentType: 'application/json'
   }))
-  await page.evaluate(mobile => {
+  await page.evaluate(() => {
     const store = window.$store
     store.commit('setUseSponsorBlock', true)
     store.commit('setSponsorBlockSponsor', { color: '#00d400', skip: 'promptToSkip' })
-    if (mobile) {
-      const app = document.querySelector('.app')
-      const applyMobileClass = () => {
-        if (!app.classList.contains('capacitorTabs')) app.classList.add('capacitorTabs')
-      }
-      new MutationObserver(applyMobileClass).observe(app, { attributeFilter: ['class'] })
-      applyMobileClass()
-    }
-  }, mobile)
+  })
+  if (mobile) await keepAppClasses(page, 'capacitorTabs')
   await openMockedVideo(page)
   const player = page.locator('.ftVideoPlayer')
   await expect(player.locator('.sponsorBlockMarker')).toHaveCount(1)

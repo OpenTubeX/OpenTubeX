@@ -1,4 +1,4 @@
-import { test, expect, latestSettings, readDatastore, goToSettingsSection } from '../../helpers/app.mjs'
+import { test, expect, readSettings, goToSettingsSection } from '../../helpers/app.mjs'
 
 const unnamed = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 const added = { name: 'UCbbbbbbbbbbbbbbbbbbbbbb', preferredName: 'Added channel' }
@@ -33,7 +33,7 @@ test('a channel hidden while Distraction settings looks up names stays hidden', 
   respond()
 
   await expect.poll(() => {
-    const saved = JSON.parse(latestSettings(readDatastore(app.userDataDir, 'settings')).channelsHidden)
+    const saved = JSON.parse(readSettings(app.userDataDir).channelsHidden)
     return saved.map(channel => [channel.name, channel.preferredName])
   }).toEqual([[unnamed, 'Looked up channel'], [added.name, added.preferredName]])
 })

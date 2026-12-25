@@ -1,9 +1,10 @@
-import { chmod, copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { choosePickerPaths, expect, goTo, repoRoot, sel, test } from '../../helpers/app.mjs'
+import { expect, goTo, repoRoot, test, submitSearch } from '../../helpers/app.mjs'
 import { activeTab, seekAsViewer } from '../../helpers/player.mjs'
 import { DEMO_MEDIA_PATH } from '../../helpers/media.mjs'
+import { installFakeYtDlp } from '../../helpers/fake-yt-dlp.mjs'
 
 const VOD_URL = 'https://www.twitch.tv/videos/2000000001'
 const avatar = (await readFile(path.join(repoRoot, 'e2e/fixtures/media/avatar.png'))).toString('base64')
@@ -123,16 +124,10 @@ test.describe('a downloaded VOD', () => {
   })
 
   test('plays from its file once Twitch deleted it', async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     await blockTwitch(app, page)
-    const executable = path.join(app.userDataDir, 'deleted-yt-dlp.sh')
-    await writeFile(executable, '#!/bin/sh\nif [ "$1" = "--version" ]; then echo 2026.09.01; exit; fi\necho "ERROR: [twitch:vod] 2000000001: Video 2000000001 does not exist" >&2\nexit 1\n')
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
-    await page.evaluate(() => window.$store.dispatch('updateYtDlpSource', 'system'))
+    await installFakeYtDlp(app, page, ['echo "ERROR: [twitch:vod] 2000000001: Video 2000000001 does not exist" >&2', 'exit 1'])
 
-    await page.locator(sel.searchInput).fill(VOD_URL)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, VOD_URL)
     const media = page.locator(`${activeTab} .externalMedia`)
     await expect.poll(() => media.locator('video').first().evaluate(video => video.readyState)).toBeGreaterThanOrEqual(2)
     await expect(media.locator('video').first()).toHaveJSProperty('currentSrc', `downloadmedia://file/1/media?path=${encodeURIComponent(DEMO_MEDIA_PATH)}`)

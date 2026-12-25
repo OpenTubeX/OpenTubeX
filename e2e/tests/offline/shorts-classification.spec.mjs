@@ -1,4 +1,4 @@
-import { expect, sel, test } from '../../helpers/app.mjs'
+import { expect, test, submitSearch } from '../../helpers/app.mjs'
 import { findWatchComponent, waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -44,8 +44,7 @@ test('keeps a normal square search result in the standard player', async ({ app,
     })
   }, { video: VIDEO, searchSettings: SEARCH_SETTINGS })
 
-  await page.locator(sel.searchInput).fill('square music upload')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'square music upload')
   await page.locator('a.title').filter({ hasText: VIDEO.title }).click()
 
   await expect(page).toHaveURL(/#\/watch\/squareVid01\?short=false/)

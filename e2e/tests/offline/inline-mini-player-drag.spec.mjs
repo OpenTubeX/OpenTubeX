@@ -1,4 +1,4 @@
-import { test, expect, setPlayerFullscreen, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, setPlayerFullscreen, setWindowSize, keepAppClasses } from '../../helpers/app.mjs'
 import { findWatchComponent, mobileMiniPlayerRegions, mobileMiniPlayerReturnPoint, openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchHistoryEntry, watchViewHandle } from '../../helpers/watch.mjs'
 import { checkCustomizedMiniPlayer, swipeMiniPlayerBar } from '../../helpers/customized-mini-player.mjs'
@@ -33,15 +33,9 @@ const LANDSCAPE_PHONE = { width: 850, height: 480 }
 
 async function enableMobileTouch(app, page, phone = true, size = PORTRAIT_PHONE) {
   if (size) await setWindowSize(app, page, size)
-  await page.evaluate(phone => {
+  await keepAppClasses(page, 'capacitorTabs', ...(phone ? ['capacitorPhoneLayout'] : []))
+  await page.evaluate(() => {
     Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, get: () => 5 })
-    const app = document.querySelector('.app')
-    const mobile = () => {
-      if (!app.classList.contains('capacitorTabs')) app.classList.add('capacitorTabs')
-      if (phone && !app.classList.contains('capacitorPhoneLayout')) app.classList.add('capacitorPhoneLayout')
-    }
-    new MutationObserver(mobile).observe(app, { attributeFilter: ['class'] })
-    mobile()
     const player = document.querySelector('.ftVideoPlayer')
     const bar = () => {
       if (player.classList.contains('scrollMiniPlayer') && !player.classList.contains('mobileMiniBar')) {
@@ -50,7 +44,7 @@ async function enableMobileTouch(app, page, phone = true, size = PORTRAIT_PHONE)
     }
     new MutationObserver(bar).observe(player, { attributeFilter: ['class'] })
     bar()
-  }, phone)
+  })
 }
 
 async function openMobilePlayer(app, page, phone = true, size = PORTRAIT_PHONE) {

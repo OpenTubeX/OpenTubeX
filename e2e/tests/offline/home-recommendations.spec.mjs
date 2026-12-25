@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 
-import { test, expect, goTo, goToSettingsSection, latestSettings, readDatastore, sel, setWindowSize, openNewWindowFromTabBar, waitForAppReady } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, readSettings, setWindowSize, openNewWindowFromTabBar, waitForAppReady, submitSearch } from '../../helpers/app.mjs'
 import { DEMO_MEDIA_URL, fulfillDashDemoRange } from '../../helpers/media.mjs'
 import { mockWatchPage } from '../../helpers/watch.mjs'
 import { DBActions } from '../../../src/constants.js'
@@ -348,8 +348,7 @@ test('only streams hovered videos after opt-in and drops stale requests across H
   await page.evaluate(() => window.$store.commit('setDailyShortsLimit', 0))
 
   // The same preference applies outside Home, including results without animated previews.
-  await page.locator(sel.searchInput).fill('linux')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'linux')
   await expect(page).toHaveURL(/#\/search\//)
   const result = page.locator(`a.thumbnailLink[href*="/watch/${searchCandidate.videoId}"]:visible`).first()
   await result.hover()
@@ -403,7 +402,7 @@ test('hides a video from its menu until Undo or its removal in Settings', async 
 
   await hideFromMenu()
   await expect(card).toHaveCount(0)
-  await expect.poll(() => JSON.parse(latestSettings(readDatastore(app.userDataDir, 'settings')).videosHidden)
+  await expect.poll(() => JSON.parse(readSettings(app.userDataDir).videosHidden)
     .map(video => [video.videoId, video.title])).toEqual([['recsrch0001', 'Linux desktop themes']])
   const hiddenVideos = (await goToSettingsSection(page, 'distraction')).getByRole('group', { name: 'Hidden videos', exact: true })
   await expect(hiddenVideos.getByText('Linux desktop themes', { exact: true })).toBeVisible()

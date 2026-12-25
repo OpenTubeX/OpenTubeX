@@ -2,7 +2,7 @@ import { readFile, rm } from 'node:fs/promises'
 import { randomBytes, randomUUID } from 'node:crypto'
 import path from 'node:path'
 
-import { test, expect, goTo, goToSettingsSection, latestSettings, createUserDataDir, launchApp, readDatastore, readSyncSnapshot } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, readSettings, createUserDataDir, launchApp, readDatastore, readSyncSnapshot, mainProfile } from '../../helpers/app.mjs'
 import { DEFAULT_CUSTOM_THEME } from '../../../src/customTheme.js'
 import { decryptSyncDocument, syncCollectionContext } from '../../../src/renderer/helpers/sync-server-privacy.js'
 
@@ -66,21 +66,15 @@ test.describe('OpenTubeX sync server', () => {
         syncServerEnabled: true,
         channelPlaybackSpeeds: JSON.stringify({ [channelId]: 1.5 })
       },
-      profiles: [{
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [{
-          id: channelId,
-          name: 'Rick Astley',
-          thumbnail: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg'
-        }, {
-          id: secondChannelId,
-          name: 'PewDiePie',
-          thumbnail: 'https://yt3.googleusercontent.com/ytc/default'
-        }]
+      profiles: [mainProfile([{
+        id: channelId,
+        name: 'Rick Astley',
+        thumbnail: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg'
       }, {
+        id: secondChannelId,
+        name: 'PewDiePie',
+        thumbnail: 'https://yt3.googleusercontent.com/ytc/default'
+      }]), {
         _id: 'music-profile',
         name: 'Music',
         bgColor: '#123456',
@@ -167,11 +161,11 @@ test.describe('OpenTubeX sync server', () => {
     await expect(serverUrlInput).toHaveValue(syncServerUrl.replace(/\/$/, ''))
 
     await expect.poll(async () => {
-      const settings = latestSettings(readDatastore(app.userDataDir, 'settings'))
+      const settings = readSettings(app.userDataDir)
       return settings.syncServerToken
     }).not.toBe('')
 
-    const settings = latestSettings(readDatastore(app.userDataDir, 'settings'))
+    const settings = readSettings(app.userDataDir)
     expect(settings.syncServerUrl).toBe(syncServerUrl.replace(/\/$/, ''))
     expect(settings.syncServerPrivacyMode).toBe(enhancedPrivacy ? 'enhanced' : 'legacy')
     expect(Boolean(settings.syncServerPrivacyKey)).toBe(enhancedPrivacy)
@@ -377,11 +371,9 @@ test.describe('OpenTubeX sync server', () => {
         await expect(currentCard).toBeVisible()
         accountPassword = 'new-local-test-password'
         await expect.poll(async () => {
-          return latestSettings(readDatastore(app.userDataDir, 'settings')).syncServerToken
+          return readSettings(app.userDataDir).syncServerToken
         }).not.toBe(headers.Authorization)
-        headers.Authorization = latestSettings(
-          readDatastore(app.userDataDir, 'settings')
-        ).syncServerToken
+        headers.Authorization = readSettings(app.userDataDir).syncServerToken
         await page.evaluate(() => {
           const store = window.$store
           store.commit('setSyncServerDevices', { 'new-account': { name: 'New account', platform: 'linux' } })
@@ -430,20 +422,13 @@ test.describe('OpenTubeX sync server', () => {
       return getters.getSyncServerStatus !== 'syncing' && getters.getSyncServerLastSyncAt
     })).toBeGreaterThan(previousSyncAt)
     if (!enhancedPrivacy) {
-      await expect.poll(async () => {
-        const contents = readDatastore(app.userDataDir, 'profiles')
-        const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-        return records
-          .filter(record => record._id === 'allChannels' && !record.$$deleted)
-          .at(-1)
-          ?.subscriptions
-          .find(channel => channel.id === remoteChannelId)
-      }).toEqual(expect.objectContaining({
+      await expect.poll(() => readDatastore(app.userDataDir, 'profiles')
+        .find(record => record._id === 'allChannels').subscriptions.find(channel => channel.id === remoteChannelId)).toEqual(expect.objectContaining({
         id: remoteChannelId,
         thumbnail: null
       }))
       await expect.poll(async () => {
-        const syncedSettings = latestSettings(readDatastore(app.userDataDir, 'settings'))
+        const syncedSettings = readSettings(app.userDataDir)
         return JSON.parse(syncedSettings.channelPlaybackSpeeds || '{}')
       }).toEqual({
         [channelId]: 1.5
@@ -498,9 +483,9 @@ test.describe('OpenTubeX sync server', () => {
     })
     expect(deletedAccountLoginResponse.ok).toBe(false)
 
-    expect(readDatastore(app.userDataDir, 'profiles')).toContain(channelId)
-    expect(readDatastore(app.userDataDir, 'playlists')).toContain('sync-playlist')
-    expect(readDatastore(app.userDataDir, 'history')).toContain('dQw4w9WgXcQ')
+    expect(JSON.stringify(readDatastore(app.userDataDir, 'profiles'))).toContain(channelId)
+    expect(JSON.stringify(readDatastore(app.userDataDir, 'playlists'))).toContain('sync-playlist')
+    expect(JSON.stringify(readDatastore(app.userDataDir, 'history'))).toContain('dQw4w9WgXcQ')
     expect(playbackSpeedWrites).toEqual([])
   })
 
@@ -585,10 +570,10 @@ test.describe('OpenTubeX sync server', () => {
     }).toEqual([theme])
 
     async function syncNow() {
-      const previousSyncAt = latestSettings(readDatastore(app.userDataDir, 'settings')).syncServerLastSyncAt
+      const previousSyncAt = readSettings(app.userDataDir).syncServerLastSyncAt
       await syncSection.getByRole('button', { name: 'Sync now' }).click()
       await expect.poll(async () => (
-        latestSettings(readDatastore(app.userDataDir, 'settings')).syncServerLastSyncAt
+        readSettings(app.userDataDir).syncServerLastSyncAt
       )).not.toBe(previousSyncAt)
     }
 
@@ -638,16 +623,16 @@ test.describe('OpenTubeX sync server', () => {
       error => error.code !== 'ENOENT'
     )).toBe(false)
     await expect.poll(async () => (
-      latestSettings(readDatastore(app.userDataDir, 'settings')).baseTheme
+      readSettings(app.userDataDir).baseTheme
     )).toBe(theme.basedOn)
     await expect.poll(async () => {
-      const settings = latestSettings(readDatastore(app.userDataDir, 'settings'))
+      const settings = readSettings(app.userDataDir)
       const snapshot = JSON.parse(readSyncSnapshot(app.userDataDir)).settings
       return [settings.systemDarkTheme, snapshot.baseTheme.value, snapshot.systemDarkTheme.value]
     }).toEqual(['openTubeXDark', theme.basedOn, 'openTubeXDark'])
     await syncNow()
     await expect.poll(async () => {
-      const settings = latestSettings(readDatastore(app.userDataDir, 'settings'))
+      const settings = readSettings(app.userDataDir)
       return [settings.baseTheme, settings.systemDarkTheme]
     }).toEqual([theme.basedOn, 'openTubeXDark'])
   })
@@ -710,21 +695,12 @@ test.describe('OpenTubeX sync server', () => {
 
     await expect(syncSection.getByText(`Connected as ${username}`)).toBeVisible()
     await expect(syncSection.getByText(/Enhanced privacy is enabled/)).toBeVisible()
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'profiles')
-      const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-      return records
-        .filter(record => record._id === 'allChannels' && !record.$$deleted)
-        .at(-1)
-        ?.subscriptions
-        .some(channel => channel.id === remoteChannelId)
-    }).toBe(true)
+    await expect.poll(() => readDatastore(app.userDataDir, 'profiles')
+      .find(record => record._id === 'allChannels').subscriptions.some(channel => channel.id === remoteChannelId)).toBe(true)
     await expect(syncSection.getByText(/Last synced:/)).toBeVisible()
     await expect(syncSection.locator('.syncProgress')).toBeHidden()
 
-    const settings = latestSettings(
-      readDatastore(app.userDataDir, 'settings')
-    )
+    const settings = readSettings(app.userDataDir)
     const migratedHeaders = { Authorization: settings.syncServerToken }
     const encryptedResponse = await fetch(`${syncServerUrl}/v1/encrypted_sync`, {
       headers: migratedHeaders
@@ -824,18 +800,18 @@ test.describe('OpenTubeX sync server', () => {
     expect(historyPageSizes).toContain('1000')
 
     const historyAfterFirstSync = readDatastore(app.userDataDir, 'history')
-    const firstSyncAt = latestSettings(readDatastore(app.userDataDir, 'settings')).syncServerLastSyncAt
+    const firstSyncAt = readSettings(app.userDataDir).syncServerLastSyncAt
     bulkRequests.length = 0
 
     await syncSection.getByRole('button', { name: 'Sync now' }).click()
     await expect.poll(async () => {
-      return latestSettings(readDatastore(app.userDataDir, 'settings')).syncServerLastSyncAt
+      return readSettings(app.userDataDir).syncServerLastSyncAt
     }).toBeGreaterThan(firstSyncAt)
 
     expect(bulkRequests).not.toContain('/v1/watch_history/bulk')
-    expect(readDatastore(app.userDataDir, 'history')).toBe(historyAfterFirstSync)
+    expect(readDatastore(app.userDataDir, 'history')).toEqual(historyAfterFirstSync)
 
-    const settings = latestSettings(readDatastore(app.userDataDir, 'settings'))
+    const settings = readSettings(app.userDataDir)
     const cleanupResponse = await fetch(`${syncServerUrl}/v1/account/delete`, {
       method: 'DELETE',
       headers: {
@@ -1149,7 +1125,7 @@ test.describe('OpenTubeX sync server', () => {
     await register(page, syncSection)
     await expect(syncSection.getByText(/Last synced:/)).toBeVisible()
     await expect(syncSection.locator('.syncProgress')).toBeHidden()
-    const settings = latestSettings(readDatastore(app.userDataDir, 'settings'))
+    const settings = readSettings(app.userDataDir)
     const headers = { Authorization: settings.syncServerToken, 'Content-Type': 'application/json' }
     const playlistHeaders = await (await fetch(`${syncServerUrl}/v1/playlists/`, { headers })).json()
     const remoteId = playlistHeaders.find(playlist => playlist.title === 'Synced playlist').id
@@ -1375,17 +1351,11 @@ test.describe('OpenTubeX sync server', () => {
     test.use({
       seed: {
         settings: { baseTheme: 'openTubeXDark', syncServerEnabled: true },
-        profiles: [{
-          _id: 'allChannels',
-          name: 'All Channels',
-          bgColor: '#000000',
-          textColor: '#FFFFFF',
-          subscriptions: [
-            { id: channelId, name: 'Rick Astley', thumbnail: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg' },
-            { id: secondChannelId, name: 'PewDiePie', thumbnail: 'https://yt3.googleusercontent.com/ytc/default' },
-            { id: thirdChannelId, name: 'Third Channel', thumbnail: 'https://yt3.googleusercontent.com/ytc/default' }
-          ]
-        }]
+        profiles: [mainProfile([
+          { id: channelId, name: 'Rick Astley', thumbnail: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg' },
+          { id: secondChannelId, name: 'PewDiePie', thumbnail: 'https://yt3.googleusercontent.com/ytc/default' },
+          { id: thirdChannelId, name: 'Third Channel', thumbnail: 'https://yt3.googleusercontent.com/ytc/default' }
+        ])]
       }
     })
 
@@ -1418,33 +1388,20 @@ test.describe('OpenTubeX sync server', () => {
       await expect(warning).toBeVisible()
       await expect(warning).toContainText('3 of 3 previously synced items in Subscriptions')
 
-      const profiles = readDatastore(app.userDataDir, 'profiles')
+      const profiles = JSON.stringify(readDatastore(app.userDataDir, 'profiles'))
       expect(profiles).toContain(channelId)
       expect(profiles).toContain(secondChannelId)
       await warning.getByRole('button', { name: 'Cancel' }).click()
 
-      await expect.poll(async () => {
-        const currentSettings = latestSettings(
-          readDatastore(app.userDataDir, 'settings')
-        )
-        return currentSettings.syncServerAutoSync
-      }).toBe(false)
+      await expect.poll(() => readSettings(app.userDataDir).syncServerAutoSync).toBe(false)
 
       await syncSection.getByRole('button', { name: 'Sync now' }).click()
       await expect(warning).toBeVisible()
       await warning.getByRole('button', { name: 'Delete and continue' }).click()
-      await expect.poll(async () => {
-        const contents = readDatastore(app.userDataDir, 'profiles')
-        const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-        return records
-          .filter(record => record._id === 'allChannels' && !record.$$deleted)
-          .at(-1)
-          ?.subscriptions.length
-      }).toBe(0)
+      await expect.poll(() => readDatastore(app.userDataDir, 'profiles')
+        .find(record => record._id === 'allChannels').subscriptions.length).toBe(0)
 
-      const settings = latestSettings(
-        readDatastore(app.userDataDir, 'settings')
-      )
+      const settings = readSettings(app.userDataDir)
       const cleanupResponse = await fetch(`${syncServerUrl}/v1/account/delete`, {
         method: 'DELETE',
         headers: {
@@ -1586,8 +1543,7 @@ test.describe('OpenTubeX sync server', () => {
     await serverUrlInput.press('Tab')
     await expect(serverUrlInput).toHaveValue(syncServerUrl)
     await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'settings')
-      return latestSettings(contents).syncServerUrl
+      return readSettings(app.userDataDir).syncServerUrl
     }).toBe(syncServerUrl)
     await expect(syncSection.getByLabel(/Privacy passphrase/)).toBeHidden()
     await expect(syncSection.getByText(/does not support enhanced privacy/)).toBeVisible()

@@ -1,4 +1,4 @@
-import { test, expect, sel } from '../../helpers/app.mjs'
+import { test, expect, sel, submitSearch } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -111,8 +111,7 @@ test('an old post response cannot replace the retained post or its title behind 
     route: '/post/post-A', query: { authorId: 'author-A' }, makeActive: true
   }))
   await expect.poll(() => Boolean(oldRequest), { message: 'waiting for the Post A request' }).toBe(true)
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/post/post-B?ucid=author-B')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/post/post-B?ucid=author-B')
   await expect(page).toHaveURL(/#\/post\/post-B\?authorId=author-B$/)
   await expect(page.getByText('Post B content', { exact: true })).toBeVisible()
   const tabTitle = page.locator(`.tab[data-tab-id="${tab.id}"] .tabTitleText`)

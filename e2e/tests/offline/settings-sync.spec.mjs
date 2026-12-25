@@ -1,16 +1,6 @@
 import { createHash, pbkdf2Sync, randomBytes } from 'node:crypto'
 
-import {
-  test,
-  expect,
-  goTo,
-  goToSettingsSection,
-  latestSettings,
-  openNewWindowFromTabBar,
-  waitForAppReady,
-  readDatastore,
-  readSyncSnapshot,
-} from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, readSettings, openNewWindowFromTabBar, waitForAppReady, readSyncSnapshot } from '../../helpers/app.mjs'
 import { encryptSyncDocument, syncCollectionContext } from '../../../src/renderer/helpers/sync-server-privacy.js'
 
 const PAIRING_SERVER_URL = 'https://pairing.example'
@@ -163,7 +153,7 @@ test.describe('settings', () => {
 
     await expect(syncSection.getByText('Connected as phrase-user')).toBeVisible()
     expect(registrations).toBe(1)
-    const settings = latestSettings(readDatastore(app.userDataDir, 'settings'))
+    const settings = readSettings(app.userDataDir)
     const key = pbkdf2Sync(
       words.join(' '),
       Buffer.from(settings.syncServerPrivacySalt, 'base64'),
@@ -911,9 +901,7 @@ test.describe('sync settings', () => {
 
     await expect(syncSection.getByLabel('Enable sync')).not.toBeChecked()
     await expect.poll(async () => {
-      const settings = latestSettings(
-        readDatastore(app.userDataDir, 'settings')
-      )
+      const settings = readSettings(app.userDataDir)
       return settings.syncServerToken
     }).toBe('')
   })
@@ -1054,9 +1042,7 @@ test.describe('sync settings', () => {
 
       try {
         await postLoginSyncRequested
-        const settings = latestSettings(
-          readDatastore(app.userDataDir, 'settings')
-        )
+        const settings = readSettings(app.userDataDir)
         expect(readSyncSnapshot(app.userDataDir)).toBe('{"subscriptions":[]}')
         expect(settings.syncServerLastSyncAt).toBe(1234)
       } finally {
@@ -1293,7 +1279,7 @@ test.describe('OIDC sync login', () => {
       expect(url.origin + url.pathname).toBe('https://sync.example/v1/account/oidc/authenticate')
       expect(url.searchParams.get('redirect_url')).toBe('opentubex://oidc')
       server.deviceId = url.searchParams.get('device_id')
-      expect(server.deviceId).toBe(latestSettings(readDatastore(app.userDataDir, 'settings')).syncServerDeviceId)
+      expect(server.deviceId).toBe(readSettings(app.userDataDir).syncServerDeviceId)
       await expect(section.getByText('Continue in your browser. OpenTubeX resumes when you are done.')).toBeVisible()
       await expect(section.getByRole('button', { name: 'Cancel' })).toBeVisible()
 
@@ -1308,9 +1294,9 @@ test.describe('OIDC sync login', () => {
 
       await expect(section.getByText('Connected with single sign-on')).toBeVisible()
       await expect(section.getByLabel('Username')).toHaveCount(0)
-      await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).syncServerUsername)
+      await expect.poll(() => readSettings(app.userDataDir).syncServerUsername)
         .toBe(`OIDC-ACCOUNT-${OIDC_ACCOUNT_ID}`)
-      expect(latestSettings(readDatastore(app.userDataDir, 'settings')).syncServerToken).toBe(oidcToken())
+      expect(readSettings(app.userDataDir).syncServerToken).toBe(oidcToken())
     })
 
     test('ignores sign-ins this device did not start', async ({ app, page }) => {
@@ -1325,7 +1311,7 @@ test.describe('OIDC sync login', () => {
       // Give an accepted callback time to sign in.
       await page.waitForTimeout(500)
       await expect(section.getByText('Connected with single sign-on')).toHaveCount(0)
-      expect(latestSettings(readDatastore(app.userDataDir, 'settings')).syncServerToken ?? '').toBe('')
+      expect(readSettings(app.userDataDir).syncServerToken ?? '').toBe('')
 
       await section.getByLabel(/Privacy passphrase/).fill('sync-privacy-passphrase')
       await login.click()
@@ -1334,7 +1320,7 @@ test.describe('OIDC sync login', () => {
 
       await expect(section.locator('.error')).toHaveText('This sign-in was not started on this device')
       await expect(login).toBeEnabled()
-      expect(latestSettings(readDatastore(app.userDataDir, 'settings')).syncServerToken ?? '').toBe('')
+      expect(readSettings(app.userDataDir).syncServerToken ?? '').toBe('')
     })
 
     test('cancels a pending sign-in', async ({ app, page }) => {
@@ -1372,7 +1358,7 @@ test.describe('OIDC sync login', () => {
       await openLink(app, `opentubex://oidc?token=${oidcToken()}`)
 
       await expect(section.getByText('Connected with single sign-on')).toBeVisible()
-      const settings = latestSettings(readDatastore(app.userDataDir, 'settings'))
+      const settings = readSettings(app.userDataDir)
       const key = pbkdf2Sync(
         'oidc-privacy-passphrase',
         Buffer.from(settings.syncServerPrivacySalt, 'base64'),
@@ -1467,7 +1453,7 @@ test.describe('OIDC sync login', () => {
       await expect(page.locator('.toast', { hasText: 'Sync account deleted' })).toBeVisible()
       await expect(dialog).toHaveCount(0)
       await expect(section.getByRole('button', { name: 'Log in with single sign-on' })).toBeVisible()
-      expect(latestSettings(readDatastore(app.userDataDir, 'settings')).syncServerToken).toBe('')
+      expect(readSettings(app.userDataDir).syncServerToken).toBe('')
     })
 
     test('cancels a deletion that waits for the browser', async ({ app, page }) => {
@@ -1526,7 +1512,7 @@ test.describe('OIDC sync login', () => {
       await openLink(app, 'opentubex://oidc')
 
       await expect(dialog.locator('.error')).toHaveText('The sync account was not deleted')
-      expect(latestSettings(readDatastore(app.userDataDir, 'settings')).syncServerToken).toBe('oidc-token')
+      expect(readSettings(app.userDataDir).syncServerToken).toBe('oidc-token')
     })
   })
 })

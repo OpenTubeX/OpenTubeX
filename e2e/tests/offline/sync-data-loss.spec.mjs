@@ -1,4 +1,4 @@
-import { test, expect, goToSettingsSection, latestSettings, openNewWindowFromTabBar, setWindowSize, waitForAppReady, readDatastore, readSyncSnapshot } from '../../helpers/app.mjs'
+import { test, expect, goToSettingsSection, readSettings, openNewWindowFromTabBar, setWindowSize, waitForAppReady, readSyncSnapshot } from '../../helpers/app.mjs'
 
 async function reconnect(page) {
   await page.evaluate(() => {
@@ -329,7 +329,7 @@ test.describe('automatic sync recovery', () => {
       const notification = page.locator('.toast', { hasText: 'Sync stopped to prevent data loss.' })
       await expect(notification).toBeVisible()
 
-      await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings')).syncServerResumeAutoSync).toBe(true)
+      await expect.poll(async () => readSettings(app.userDataDir).syncServerResumeAutoSync).toBe(true)
       await app.relaunch()
       const restarted = app.page
       // The paused sync is checked again, so the notification and the review return.
@@ -352,7 +352,7 @@ test.describe('automatic sync recovery', () => {
       await warning.getByRole('button', { name: 'Delete and continue' }).click()
       await expect(autoSync).toBeChecked()
       await expect(paused).toBeHidden()
-      await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings')).syncServerResumeAutoSync).toBe(false)
+      await expect.poll(async () => readSettings(app.userDataDir).syncServerResumeAutoSync).toBe(false)
     })
   })
 })

@@ -1,5 +1,5 @@
 import { DBActions } from '../../../src/constants.js'
-import { chooseSelectOption, test, expect, goToSettingsSection, latestSettings, readDatastore } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, goToSettingsSection, readSettings } from '../../helpers/app.mjs'
 
 test.describe('settings', () => {
   test('keeps each external tool grouped when its source changes', async ({ app, page }) => {
@@ -145,9 +145,7 @@ test.describe('settings', () => {
     await expect(cookieUses).toContainText('Playback, Subtitles')
 
     await expect.poll(async () => {
-      const settings = latestSettings(
-        readDatastore(app.userDataDir, 'settings')
-      )
+      const settings = readSettings(app.userDataDir)
       return {
         mode: settings.ytDlpPlaybackAuthMode,
         browser: settings.ytDlpPlaybackCookiesBrowser,

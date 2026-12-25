@@ -75,7 +75,7 @@ test('remembers video ratings made here and reads the account\'s ratings only af
   await like.click()
   await expect(like).toHaveAttribute('aria-pressed', 'true')
   await expect.poll(() => rated).toEqual(['like'])
-  const savedRatings = () => readDatastore(app.userDataDir, 'account-ratings').split('\n').filter(Boolean).map(line => JSON.parse(line))
+  const savedRatings = () => readDatastore(app.userDataDir, 'account-ratings')
   await expect.poll(savedRatings).toEqual([expect.objectContaining({ kind: 'video', rating: 'LIKE' })])
 
   // The like stays after the app starts again, and nothing is read from the account.

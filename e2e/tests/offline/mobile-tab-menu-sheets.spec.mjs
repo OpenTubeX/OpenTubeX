@@ -2,15 +2,9 @@ import { test, expect, expectScrollAtRenderedEnd, setWindowSize } from '../../he
 
 async function enableTabMenus(page, mode) {
   await page.evaluate(mode => {
-    function visit(vnode) {
-      if (!vnode || typeof vnode !== 'object') return
-      const component = vnode.component
-      if (component?.type.__name === 'CapacitorPhoneTabSwitcher') component.props.enabled = true
-      if (component?.type.__name === 'CapacitorTabActionsMenu') component.props.mode = mode
-      if (component) visit(component.subTree)
-      if (Array.isArray(vnode.children)) vnode.children.forEach(visit)
-    }
-    visit(document.querySelector('#app')._vnode)
+    window.$component('CapacitorPhoneTabSwitcher').props.enabled = true
+    const menu = window.$component('CapacitorTabActionsMenu')
+    if (menu) menu.props.mode = mode
   }, mode)
 }
 

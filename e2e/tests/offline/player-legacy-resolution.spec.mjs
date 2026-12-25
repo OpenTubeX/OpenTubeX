@@ -1,4 +1,4 @@
-import { sel, test, expect } from '../../helpers/app.mjs'
+import { test, expect, submitSearch } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo, waitForPlayback, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { DEMO_MEDIA_URL, demoPlayerResponse } from '../../helpers/media.mjs'
@@ -119,8 +119,7 @@ test.describe('legacy resolution changes without autoplay', () => {
   test('keep a playing video playing', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await routeTwoLegacyFormats(page)
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     const video = page.locator(`${activeTab} video`)
     await expect.poll(() => video.evaluate(element => element.readyState), { timeout: 30_000 }).toBe(4)
     await video.evaluate(element => element.play())

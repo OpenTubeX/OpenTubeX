@@ -1,4 +1,4 @@
-import { test, expect, sel } from '../../helpers/app.mjs'
+import { test, expect, submitSearch } from '../../helpers/app.mjs'
 import { demoPlayerResponse } from '../../helpers/media.mjs'
 import { activeTab, waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
@@ -49,8 +49,7 @@ for (const engine of ['built-in', 'yt-dlp']) {
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(response) })
     })
 
-    await page.locator(sel.searchInput).fill(`https://www.youtube.com/watch?v=${VIDEO_ID}`)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, `https://www.youtube.com/watch?v=${VIDEO_ID}`)
     const retry = page.locator(activeTab).getByRole('button', { name: 'Retry with YouTube account' })
     await expect(retry).toBeVisible({ timeout: 30_000 })
     // Without the opt-in setting, YouTube learns nothing about the video from the account until asked.

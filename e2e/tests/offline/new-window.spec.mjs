@@ -194,15 +194,7 @@ test.describe('multi-tab window close confirmation', () => {
       await app.electronApp.evaluate(() => globalThis.windowCloseDialogResolvers[1](0))
       await secondaryClosed
 
-      await expect.poll(async () => {
-        const contents = readDatastore(app.userDataDir, 'tab-session')
-        const sessions = new Map()
-        for (const record of contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))) {
-          if (record.$$deleted) sessions.delete(record._id)
-          else if (record.value) sessions.set(record._id, record.value)
-        }
-        return [...sessions.values()].some(session => session.tabs.length === 2)
-      }).toBe(true)
+      await expect.poll(() => readDatastore(app.userDataDir, 'tab-session').some(record => record.value?.tabs?.length === 2)).toBe(true)
     })
 
     for (const source of ['tab bar', 'context menu']) {

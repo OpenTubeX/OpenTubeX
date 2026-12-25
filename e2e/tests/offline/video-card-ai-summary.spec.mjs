@@ -1,4 +1,4 @@
-import { test, expect, goTo } from '../../helpers/app.mjs'
+import { test, expect, goTo, mainProfile } from '../../helpers/app.mjs'
 
 const CHANNEL = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 const SUMMARIZED = 'aaaaaaaaaa1'
@@ -55,13 +55,7 @@ test.use({
       fetchSubscriptionsAutomatically: false,
       videoCardAiSummaries: ['menu', 'hover']
     },
-    profiles: [{
-      _id: 'allChannels',
-      name: 'All Channels',
-      bgColor: '#000000',
-      textColor: '#FFFFFF',
-      subscriptions: [{ id: CHANNEL, name: 'Channel A', thumbnail: '' }]
-    }],
+    profiles: [mainProfile([{ id: CHANNEL, name: 'Channel A', thumbnail: '' }])],
     subscriptionCache: [{
       _id: CHANNEL,
       videos: [

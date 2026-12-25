@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { readDatastore, repoRoot, sel, test, expect } from '../../helpers/app.mjs'
+import { readDatastore, repoRoot, test, expect, submitSearch } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo, waitForPlayback, openCaptionLanguages, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, reloadWatchView, watchHistoryEntry, watchViewHandle } from '../../helpers/watch.mjs'
 import {
@@ -607,10 +607,7 @@ test.describe('watch page', () => {
 
     await video.evaluate(element => { element.currentTime = element.duration - 2 })
     await expect.poll(playlistItemIds).toEqual(['second', 'third'])
-    await expect.poll(() => {
-      const records = readDatastore(app.userDataDir, 'playlists').trim().split('\n').map(line => JSON.parse(line))
-      return records.findLast(record => record._id === 'ft-playlist--watched-removal')?.videos.map(item => item.playlistItemId)
-    }).toEqual(['second', 'third'])
+    await expect.poll(() => readDatastore(app.userDataDir, 'playlists').find(record => record._id === 'ft-playlist--watched-removal')?.videos.map(item => item.playlistItemId)).toEqual(['second', 'third'])
 
     // Reloading the removed video keeps the playlist, so it still plays the next video
     await reloadWatchView(watchView)
@@ -1234,8 +1231,7 @@ test.describe('watch page', () => {
         await store.dispatch('updatePauseOnStreamRecovery', true)
       })
 
-      await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-      await page.locator(sel.searchInput).press('Enter')
+      await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
       await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
       await expect(page.locator(`${activeTab} .videoTitle`)).toBeVisible()
 
@@ -1276,8 +1272,7 @@ test.describe('watch page', () => {
       await window.$store.dispatch('updatePlaybackEngineFallback', false)
     })
 
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
 
     await expect(page.locator(`${activeTab} .videoTitle`)).toBeVisible()
@@ -1295,8 +1290,7 @@ test.describe('watch page', () => {
       await window.$store.dispatch('updateHistory', entry)
     }, { ...watchHistoryEntry, watchProgress: 10 })
 
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await expect(page.locator(`${activeTab} .videoTitle`)).toBeVisible()
     const watchView = await watchViewHandle(page)
     // The player only reads its start time when it loads the stream

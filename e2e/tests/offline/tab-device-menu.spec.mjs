@@ -27,15 +27,7 @@ for (const layout of ['desktop', 'phone']) {
       store.commit('setSyncServerDevices', { [recipient]: { name: 'Laptop', platform: 'linux' } })
       await store.dispatch('createTab', { route: `/watch/${videoId}`, title: 'Send this tab', makeActive: false, lazyLoad: true })
       if (layout === 'phone') {
-        const visit = vnode => {
-          if (!vnode || typeof vnode !== 'object') return
-          if (vnode.component) {
-            if (vnode.component.type?.__name === 'CapacitorPhoneTabSwitcher') vnode.component.props.enabled = true
-            visit(vnode.component.subTree)
-          }
-          if (Array.isArray(vnode.children)) vnode.children.forEach(visit)
-        }
-        visit(document.querySelector('#app')._vnode)
+        window.$component('CapacitorPhoneTabSwitcher').props.enabled = true
       }
     }, { key, salt, recipient, videoId, layout })
     if (layout === 'phone') await page.locator('.capacitorPhoneTabSwitcherButton').click()

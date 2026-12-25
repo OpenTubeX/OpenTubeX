@@ -1,4 +1,4 @@
-import { expect, sel, setPlayerFullscreen, setWindowSize, test } from '../../helpers/app.mjs'
+import { expect, setPlayerFullscreen, setWindowSize, test, submitSearch } from '../../helpers/app.mjs'
 import { openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -114,8 +114,7 @@ test('repeat stats wrap below the player at fractional UI scale and stay out of 
 
 test('repeat stats stay hidden for Shorts without disabling looping', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/shorts/jNQXAC9IVRw')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/shorts/jNQXAC9IVRw')
   const video = await waitForPlayback(page)
   await video.evaluate(element => element.pause())
   await expect(page.locator('.videoLayout')).toHaveClass(/shortsPlayerActive/)

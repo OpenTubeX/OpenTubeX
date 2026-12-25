@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, mainProfile } from '../../helpers/app.mjs'
 
 const now = Date.now()
 const HOUR = 3_600_000
@@ -37,18 +37,10 @@ const seed = {
     showNewSubscriptionFeed: true,
     newSubscriptionFeedView: 'tabbed'
   },
-  profiles: [
-    {
-      _id: 'allChannels',
-      name: 'All Channels',
-      bgColor: '#000000',
-      textColor: '#FFFFFF',
-      subscriptions: [
-        { id: CHANNEL_A, name: 'Channel A', thumbnail: '', showMembersOnly: true },
-        { id: CHANNEL_B, name: 'Channel B', thumbnail: '' }
-      ]
-    }
-  ],
+  profiles: [mainProfile([
+    { id: CHANNEL_A, name: 'Channel A', thumbnail: '', showMembersOnly: true },
+    { id: CHANNEL_B, name: 'Channel B', thumbnail: '' }
+  ])],
   subscriptionCache: [
     {
       _id: CHANNEL_A,

@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { test, expect, latestSettings, readDatastore, goTo, waitForAppReady } from '../../helpers/app.mjs'
+import { test, expect, readSettings, goTo, waitForAppReady } from '../../helpers/app.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 test.use({
@@ -48,7 +48,7 @@ test('pins unsubscribed channels, persists them and unpins after navigation', as
   const pinned = page.locator('.sideNav .pinnedChannels .navChannel')
   await expect(pinned).toHaveCount(1)
   await expect(pinned).toHaveAttribute('href', `#/channel/${id}`)
-  await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).pinnedChannels)
+  await expect.poll(() => readSettings(app.userDataDir).pinnedChannels)
     .toEqual([{ id, name: 'Channel', thumbnail: `https://yt3.googleusercontent.com/${id}=s176` }])
   await page.reload()
   await waitForAppReady(page)
@@ -66,7 +66,7 @@ test('pins unsubscribed channels, persists them and unpins after navigation', as
   await unpin.click()
   await expect(pinned).toHaveCount(0)
   await expect(pin).toHaveAttribute('aria-pressed', 'false')
-  await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).pinnedChannels).toEqual([])
+  await expect.poll(() => readSettings(app.userDataDir).pinnedChannels).toEqual([])
 })
 
 test('shows subscribed pinned channels once when subscribing after pinning', async ({ page }) => {
@@ -96,11 +96,11 @@ test('refreshes saved pin metadata when reopening a channel', async ({ app, page
   const pinEditTime = await page.evaluate(() => window.$store.state.settings.syncServerSettingUpdatedAt.pinnedChannels)
   await page.evaluate(id => window.ftElectron.tabs.create({ route: `/channel/${id}`, makeActive: true }), id)
   const expected = { [id]: { name: 'Channel', thumbnail: `https://yt3.googleusercontent.com/${id}=s176` } }
-  await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).pinnedChannelMetadata).toEqual(expected)
+  await expect.poll(() => readSettings(app.userDataDir).pinnedChannelMetadata).toEqual(expected)
   const pinned = page.locator('.sideNav .pinnedChannels .navChannel').last()
   await expect(pinned).toHaveAttribute('title', 'Channel')
   expect(await page.evaluate(() => window.$store.state.settings.syncServerSettingUpdatedAt.pinnedChannels)).toBe(pinEditTime)
-  expect(latestSettings(readDatastore(app.userDataDir, 'settings')).pinnedChannels).toEqual(membership)
+  expect(readSettings(app.userDataDir).pinnedChannels).toEqual(membership)
   await expect(pinned.locator('img')).toHaveAttribute('src', `https://invidious.test/ggpht/${id}=s35`)
   await page.reload()
   await waitForAppReady(page)
@@ -122,7 +122,7 @@ test('does not copy the previous channel into a pin after a local load failure',
   await expect(page.getByText(/^Local API Error \(Click to copy\)/)).toBeVisible()
   await expect(page.locator('.channelDetails:visible')).toBeVisible()
   await expect(page.locator('.sideNav .pinnedChannels .navChannel')).toHaveAttribute('title', 'Saved channel')
-  expect(latestSettings(readDatastore(app.userDataDir, 'settings')).pinnedChannels).toEqual(saved)
+  expect(readSettings(app.userDataDir).pinnedChannels).toEqual(saved)
   await page.getByRole('button', { name: 'Unpin from Navigation', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Pin to Navigation', exact: true })).toHaveCount(0)
 })
@@ -135,7 +135,7 @@ test('removing a pin discards cached details before sync adds it again', async (
   }, id)
   await expect(page.locator('.sideNav .pinnedChannels .navChannel')).toHaveAttribute('title', 'Local cached name')
   await page.evaluate(() => window.$store.dispatch('updatePinnedChannels', []))
-  await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).pinnedChannelMetadata).toEqual({})
+  await expect.poll(() => readSettings(app.userDataDir).pinnedChannelMetadata).toEqual({})
   await page.reload()
   await waitForAppReady(page)
   // Settings sync applies membership through the setting mutation.
@@ -174,7 +174,7 @@ test('reorders pinned channels by dragging them in the side navigation', async (
   await expect.poll(order).toEqual(['C', 'A', 'B'])
   // Releasing the drag does not open the channel.
   expect(page.url()).toBe(startUrl)
-  await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).pinnedChannels)
+  await expect.poll(() => readSettings(app.userDataDir).pinnedChannels)
     .toEqual([channels[2], channels[0], channels[1]])
 
   // The keyboard moves the focused channel and keeps it focused.
@@ -264,7 +264,7 @@ test('reorders pinned channels by their grips in the mobile More sheet', async (
   await touch('touchEnd')
   await expect.poll(order).toEqual(['B', 'C', 'A'])
   await expect(sheet).toBeVisible()
-  await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).pinnedChannels)
+  await expect.poll(() => readSettings(app.userDataDir).pinnedChannels)
     .toEqual([channels[1], channels[2], channels[0]])
 
   // The arrow keys move the focused grip's row and keep the grip focused.

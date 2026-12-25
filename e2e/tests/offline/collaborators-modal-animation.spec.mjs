@@ -1,4 +1,4 @@
-import { test, expect, goTo, sel, waitForAppReady } from '../../helpers/app.mjs'
+import { test, expect, goTo, sel, waitForAppReady, mainProfile } from '../../helpers/app.mjs'
 
 const now = Date.now()
 const HOUR = 3600000
@@ -32,17 +32,7 @@ test.use({
     settings: {
       fetchSubscriptionsAutomatically: false
     },
-    profiles: [
-      {
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [
-          { id: CHANNEL_A, name: 'Channel A', thumbnail: '' }
-        ]
-      }
-    ],
+    profiles: [mainProfile([{ id: CHANNEL_A, name: 'Channel A', thumbnail: '' }])],
     subscriptionCache: [
       {
         _id: CHANNEL_A,
@@ -163,17 +153,7 @@ test.describe('while collaborators are loading', () => {
         // Install request interception before avatars can prefetch collaborators.
         landingPage: 'history'
       },
-      profiles: [
-        {
-          _id: 'allChannels',
-          name: 'All Channels',
-          bgColor: '#000000',
-          textColor: '#FFFFFF',
-          subscriptions: [
-            { id: CHANNEL_A, name: 'Channel A', thumbnail: '' }
-          ]
-        }
-      ],
+      profiles: [mainProfile([{ id: CHANNEL_A, name: 'Channel A', thumbnail: '' }])],
       subscriptionCache: [
         {
           _id: CHANNEL_A,

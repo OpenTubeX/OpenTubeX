@@ -1,4 +1,4 @@
-import { sel, setWindowSize, test, expect } from '../../helpers/app.mjs'
+import { setWindowSize, test, expect, submitSearch } from '../../helpers/app.mjs'
 import { activeTab, findWatchComponent, openMockedVideo, waitForPlayback, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { DEMO_MEDIA_URL, dashDemoManifest, fulfillDashDemoRange } from '../../helpers/media.mjs'
@@ -184,8 +184,7 @@ test.describe('desktop quick playback speed bar', () => {
     })
 
     try {
-      await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-      await page.locator(sel.searchInput).press('Enter')
+      await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
       const video = page.locator(`${activeTab} video`)
       const bar = page.locator(`${activeTab} .ft-quick-playback-rate-bar`)
       // Like openMockedVideo, allow for parsing the uncached player script.

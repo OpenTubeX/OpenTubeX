@@ -1,4 +1,4 @@
-import { goTo, sel, setPlayerFullscreen, setWindowSize, test, expect } from '../../helpers/app.mjs'
+import { goTo, sel, setPlayerFullscreen, setWindowSize, test, expect, submitSearch, keepAppClasses } from '../../helpers/app.mjs'
 import { activeTab, expectDockedToBottomRight, findWatchComponent, revealScrollMiniControls, openMockedVideo, waitForPlayback, openCaptionLanguages, openPlayerOptions, settleMenuZoom } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { DEMO_MEDIA_URL } from '../../helpers/media.mjs'
@@ -214,8 +214,7 @@ test('does not restore a consumed link timestamp after an app restart', async ({
 
 test('a timestamped video stays paused when the window loses focus', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw&t=2')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw&t=2')
 
   const video = await waitForPlayback(page)
   await video.evaluate(element => element.pause())
@@ -234,8 +233,7 @@ test.describe('without autoplay', () => {
 
   test('a paused seek replaces the startup poster with the video after a timestamp', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw&t=2')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw&t=2')
     const video = page.locator(`${activeTab} video`)
     const poster = page.locator(`${activeTab} .countdownPoster`)
     await expect.poll(() => video.evaluate(element => element.readyState), { timeout: 30_000 }).toBe(4)
@@ -677,15 +675,7 @@ test.describe('player wheel gestures', () => {
 
 test('mobile speed holds pass through hidden center buttons and restore playback on release', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
-  await page.locator('.app').evaluate(element => {
-    const mobile = () => {
-      for (const name of ['capacitorTabs', 'capacitorTabletLayout']) {
-        if (!element.classList.contains(name)) element.classList.add(name)
-      }
-    }
-    new MutationObserver(mobile).observe(element, { attributeFilter: ['class'] })
-    mobile()
-  })
+  await keepAppClasses(page, 'capacitorTabs', 'capacitorTabletLayout')
   const video = await openMockedVideo(page)
   const player = page.locator(`${activeTab} .ftVideoPlayer`)
   const controls = player.locator('.shaka-controls-container')
@@ -1125,13 +1115,7 @@ test('mono audio plays every channel in both ears', async ({ app, page }) => {
 test.describe('mobile player menus', { tag: '@scale' }, () => {
   test('options and submenus stay above the center play button', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
-    await page.locator('.app').evaluate(element => {
-      const applyMobileClass = () => element.classList.add('capacitorTabs')
-      new MutationObserver(() => {
-        if (!element.classList.contains('capacitorTabs')) applyMobileClass()
-      }).observe(element, { attributeFilter: ['class'] })
-      applyMobileClass()
-    })
+    await keepAppClasses(page, 'capacitorTabs')
     const video = await openMockedVideo(page)
     await video.evaluate(element => element.pause())
     await setWindowSize(app, page, { width: 450, height: 850 })
@@ -1351,14 +1335,7 @@ test('scopes the mobile fullscreen swipe movement to the video in tablet layout'
 test('uses mobile surface taps for controls and keeps an on-video play button', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   const appRoot = page.locator('.app')
-  await appRoot.evaluate(element => {
-    const applyMobileClasses = () => {
-      if (!element.classList.contains('capacitorTabs')) element.classList.add('capacitorTabs')
-      if (!element.classList.contains('capacitorTabletLayout')) element.classList.add('capacitorTabletLayout')
-    }
-    new MutationObserver(applyMobileClasses).observe(element, { attributeFilter: ['class'] })
-    applyMobileClasses()
-  })
+  await keepAppClasses(page, 'capacitorTabs', 'capacitorTabletLayout')
   await page.evaluate(async () => {
     const store = window.$store
     await store.dispatch('updateRememberVolume', false)
@@ -1479,13 +1456,7 @@ test('uses mobile surface taps for controls and keeps an on-video play button', 
 
 test('keeps mobile double-tap seek zones on the video beside the fullscreen queue', { tag: '@scale' }, async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
-  await page.locator('.app').evaluate(element => {
-    const applyMobileClass = () => {
-      if (!element.classList.contains('capacitorTabs')) element.classList.add('capacitorTabs')
-    }
-    new MutationObserver(applyMobileClass).observe(element, { attributeFilter: ['class'] })
-    applyMobileClass()
-  })
+  await keepAppClasses(page, 'capacitorTabs')
   const video = await openMockedVideo(page)
   await page.evaluate(() => window.$store.commit('addVideoToWatchQueue', {
     video: { videoId: 'queued00000', title: 'Queued video', author: 'Queue channel' }
@@ -2792,8 +2763,7 @@ test.describe('navigation playback lifecycle', () => {
         await route.fallback()
       })
       try {
-        await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-        await page.locator(sel.searchInput).press('Enter')
+        await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
         const player = page.locator('.ftVideoPlayer')
         await expect(player).toBeVisible()
         await expect.poll(() => requests).toBeGreaterThan(0)

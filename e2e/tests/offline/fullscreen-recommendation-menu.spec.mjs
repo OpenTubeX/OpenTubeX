@@ -1,4 +1,4 @@
-import { test, expect, clickInFullscreen, sel, setPlayerFullscreen } from '../../helpers/app.mjs'
+import { test, expect, clickInFullscreen, setPlayerFullscreen, submitSearch } from '../../helpers/app.mjs'
 import { findWatchComponent } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -27,8 +27,7 @@ async function longPressCard(card, menu) {
 for (const input of ['touch', 'mouse']) {
   test(`fullscreen recommendations context menu accepts ${input} input`, async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await expect(page.locator('.ftVideoPlayer')).toBeVisible()
     const watch = await page.evaluateHandle(findWatchComponent)
     await watch.evaluate(component => {

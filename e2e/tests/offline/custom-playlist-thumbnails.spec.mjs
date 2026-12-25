@@ -107,8 +107,8 @@ test('selects, replaces and restores a thumbnail across restarts', async ({ app,
   await routeThumbnails(page)
   await goTo(page, 'userplaylists')
   await expect(cardImage(page)).toHaveAttribute('src', /\/vi\/ccccccccccc\/maxresdefault.jpg/)
-  const records = (readDatastore(app.userDataDir, 'playlists')).trim().split('\n').filter(Boolean).map(JSON.parse)
-  expect(records.filter(record => record._id === playlistId).at(-1).customThumbnail).toBe('')
+  const records = readDatastore(app.userDataDir, 'playlists')
+  expect(records.find(record => record._id === playlistId).customThumbnail).toBe('')
 })
 
 for (const entry of ['playlist header', 'playlist card']) {

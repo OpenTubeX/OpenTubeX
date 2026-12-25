@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 
-import { test, expect, setWindowSize, setPlayerFullscreen, sel } from '../../helpers/app.mjs'
+import { test, expect, setWindowSize, setPlayerFullscreen, submitSearch } from '../../helpers/app.mjs'
 import { findWatchComponent } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { demoPlayerResponse, routeDemoMedia } from '../../helpers/media.mjs'
@@ -29,8 +29,7 @@ async function openShorts({ app, page }, zoom = 1, phone = false) {
     return route.fulfill({ contentType: 'application/json', body: JSON.stringify(response) })
   })
   await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
-  await page.locator(sel.searchInput).fill(`https://www.youtube.com/shorts/${current}`)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, `https://www.youtube.com/shorts/${current}`)
   await expect(page.locator('.ftVideoPlayer.shortsPlayer')).toBeVisible()
   await setWindowSize(app, page, { width: 390, height: 800 })
   await page.evaluate(zoom => window.ftElectron.setZoomFactor(zoom), zoom)

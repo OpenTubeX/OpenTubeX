@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, mainProfile } from '../../helpers/app.mjs'
 
 const now = Date.now()
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
@@ -23,15 +23,7 @@ test.use({
       thumbnailSize: 100,
       quickSettings: ['thumbnailSize']
     },
-    profiles: [
-      {
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [{ id: CHANNEL_ID, name: 'Channel A', thumbnail: '' }]
-      }
-    ],
+    profiles: [mainProfile([{ id: CHANNEL_ID, name: 'Channel A', thumbnail: '' }])],
     subscriptionCache: [
       {
         _id: CHANNEL_ID,

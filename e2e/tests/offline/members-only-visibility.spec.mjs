@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { test, expect, goTo, sel } from '../../helpers/app.mjs'
+import { test, expect, goTo, submitSearch, mainProfile } from '../../helpers/app.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -13,13 +13,7 @@ test.use({
       ytDlpPlaybackAuthMode: 'browser',
       ytDlpPlaybackCookiesBrowser: 'firefox'
     },
-    profiles: [{
-      _id: 'allChannels',
-      name: 'All Channels',
-      bgColor: '#000000',
-      textColor: '#FFFFFF',
-      subscriptions: [{ id: MEMBER_CHANNEL, name: 'Member channel', thumbnail: '' }]
-    }]
+    profiles: [mainProfile([{ id: MEMBER_CHANNEL, name: 'Member channel', thumbnail: '' }])]
   }
 })
 
@@ -42,8 +36,7 @@ test('hides members-only results unless the subscription shows them, even with p
     })
   }, { memberChannel: MEMBER_CHANNEL, otherChannel: OTHER_CHANNEL })
 
-  await page.locator(sel.searchInput).fill('members only')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'members only')
 
   const subscribedVideo = page.locator('.ft-list-video').filter({ hasText: 'Subscribed members video' })
   await expect(page.locator('.ft-list-video').filter({ hasText: 'Public video' })).toBeVisible()
@@ -70,13 +63,7 @@ test.describe('community post attachments', () => {
         ytDlpPlaybackAuthMode: 'browser',
         ytDlpPlaybackCookiesBrowser: 'firefox'
       },
-      profiles: [{
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [{ id: MEMBER_CHANNEL, name: 'Member channel', thumbnail: '' }]
-      }],
+      profiles: [mainProfile([{ id: MEMBER_CHANNEL, name: 'Member channel', thumbnail: '' }])],
       subscriptionCache: [{
         _id: MEMBER_CHANNEL,
         communityPosts: [{
@@ -197,13 +184,7 @@ test.describe('YouTube playlists', () => {
         ytDlpPlaybackAuthMode: 'browser',
         ytDlpPlaybackCookiesBrowser: 'firefox'
       },
-      profiles: [{
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [{ id: 'UC-sample-channel', name: 'StudioPreview', thumbnail: '' }]
-      }]
+      profiles: [mainProfile([{ id: 'UC-sample-channel', name: 'StudioPreview', thumbnail: '' }])]
     }
   })
 
@@ -217,8 +198,7 @@ test.describe('YouTube playlists', () => {
       badgeViewModel: { badgeText: 'Members only', badgeStyle: 'BADGE_MEMBERS_ONLY' }
     }]
     await routePlaylist(page, [publicVideo, membersVideo])
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/playlist?list=PL-mixed-playlist')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/playlist?list=PL-mixed-playlist')
 
     const items = page.locator('.playlistItemsCard')
     await expect(items.getByText('Sample recommendation', { exact: true })).toBeVisible()
@@ -248,8 +228,7 @@ test.describe('YouTube playlists', () => {
     secondVideo.contentId = 'sampleVid02'
     secondVideo.metadata.lockupMetadataViewModel.title.content = 'Second playlist video'
     await routePlaylist(page, [droppedEntry, lockup, secondVideo])
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/playlist?list=PL-mixed-playlist')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/playlist?list=PL-mixed-playlist')
 
     await page.locator('.playlistInfo').getByTitle('Download Playlist').click()
     await page.getByRole('menuitem', { name: 'Customize…', exact: true }).click()
@@ -275,8 +254,7 @@ test.describe('YouTube playlists', () => {
     }]
     await mockPlayableWatchPage(app, page)
     await routePlaylist(page, [membersVideo, lockup])
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/playlist?list=PL-mixed-playlist')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/playlist?list=PL-mixed-playlist')
 
     const playLink = page.locator('.playlistThumbnail a')
     await expect(playLink).toHaveAttribute('href', /\/watch\/sampleVid01/)
@@ -309,8 +287,7 @@ test.describe('YouTube playlists', () => {
       badgeViewModel: { badgeText: 'Members only', badgeStyle: 'BADGE_MEMBERS_ONLY' }
     }]
     await routePlaylist(page, [lockup])
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/playlist?list=PL-mixed-playlist')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/playlist?list=PL-mixed-playlist')
 
     await expect(page.getByText('This playlist currently has no videos.')).toBeVisible()
     await page.evaluate(channelId => window.$store.dispatch('updateChannelSettings', {

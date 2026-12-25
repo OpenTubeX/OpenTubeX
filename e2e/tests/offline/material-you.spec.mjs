@@ -1,4 +1,4 @@
-import { test, expect, goToSettingsSection, openThemeGallery, setWindowSize, readDatastore, latestSettings } from '../../helpers/app.mjs'
+import { test, expect, goToSettingsSection, openThemeGallery, setWindowSize, readSettings } from '../../helpers/app.mjs'
 
 test.use({ seed: { settings: { currentLocale: 'en-US', baseTheme: 'materialLight', materialSeedColor: '#ffff00' } } })
 
@@ -110,7 +110,7 @@ test('Material preset swatches preview palettes and persist the selected seed', 
     expect(colors.palette).toMatch(/^#[a-f0-9]{6}$/)
   }
   // Observe Indigo on disk so the final check cannot match the earlier Blue selection.
-  const savedSeed = () => latestSettings(readDatastore(app.userDataDir, 'settings')).materialSeedColor
+  const savedSeed = () => readSettings(app.userDataDir).materialSeedColor
   await expect.poll(savedSeed).toBe('#3f51b5')
   const blue = section.locator('.accentColorSwatches').getByRole('button', { name: 'Blue', exact: true })
   await blue.focus()

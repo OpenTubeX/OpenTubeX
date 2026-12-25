@@ -108,8 +108,5 @@ test('sends the unsubscribes that did not reach YouTube again with the next sync
   await expect(page.getByText('Synced with YouTube', { exact: true })).toBeVisible()
   expect(unsubscribes).toEqual(['a', 'b failed', 'b', 'c'])
   expect(await syncState()).toMatchObject({ subscriptions: [], pendingSubscriptions: [] })
-  await expect.poll(() => {
-    const records = readDatastore(app.userDataDir, 'profiles').trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-    return records.findLast(record => record._id === 'allChannels').subscriptions.length
-  }).toBe(0)
+  await expect.poll(() => readDatastore(app.userDataDir, 'profiles').find(record => record._id === 'allChannels').subscriptions.length).toBe(0)
 })

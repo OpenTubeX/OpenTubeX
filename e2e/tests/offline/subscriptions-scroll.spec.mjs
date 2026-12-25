@@ -1,4 +1,4 @@
-import { abortUnmockedRequest, expectPageScrollWithinRenderedRange, test, expect, goTo, sel, setWindowSize } from '../../helpers/app.mjs'
+import { abortUnmockedRequest, expectPageScrollWithinRenderedRange, test, expect, goTo, sel, setWindowSize, mainProfile } from '../../helpers/app.mjs'
 
 const now = Date.now()
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
@@ -77,15 +77,7 @@ test.use({
       useRssFeeds: true,
       rememberTabNavigationHistory: true
     },
-    profiles: [
-      {
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [{ id: CHANNEL_ID, name: 'Channel A', thumbnail: '' }]
-      }
-    ],
+    profiles: [mainProfile([{ id: CHANNEL_ID, name: 'Channel A', thumbnail: '' }])],
     subscriptionCache: [
       {
         _id: CHANNEL_ID,

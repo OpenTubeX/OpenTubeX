@@ -1,6 +1,6 @@
 import { createServer } from 'node:http'
 
-import { test, expect, goTo, goToSettingsSection, latestSettings, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, readSettings } from '../../helpers/app.mjs'
 import { createInternetProbe, INTERNET_CHECK_URL } from '../../../src/renderer/helpers/internetConnectivity.js'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
@@ -340,7 +340,7 @@ test.describe('internet check privacy setting', () => {
     await label.click()
     await expect(toggle).toBeChecked()
     await expect.poll(() => requests).toBe(1)
-    const saved = async () => latestSettings(readDatastore(app.userDataDir, 'settings')).internetConnectivityChecks
+    const saved = async () => readSettings(app.userDataDir).internetConnectivityChecks
     await expect.poll(saved).toBe(true)
     await label.click()
     await expect(toggle).not.toBeChecked()

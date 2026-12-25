@@ -1,4 +1,4 @@
-import { choosePickerPaths, test, expect, goTo, sel, updateInputWithoutScrolling } from '../../helpers/app.mjs'
+import { choosePickerPaths, test, expect, goTo, updateInputWithoutScrolling, submitSearch } from '../../helpers/app.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 test.use({
@@ -112,8 +112,7 @@ test('displays an unknown Mix video count without a negative badge', async ({ pa
     }],
   }))
 
-  await page.locator(sel.searchInput).fill('mix')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'mix')
 
   const mix = page.getByRole('link', { name: 'Mix - Playlist video 1' }).last()
     .locator('xpath=ancestor::div[contains(@class, "ft-list-item")]')
@@ -242,8 +241,7 @@ test('keeps the search result thumbnail when saving a playlist', async ({ page }
     },
   }))
 
-  await page.locator(sel.searchInput).fill('playlist thumbnail')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'playlist thumbnail')
 
   const searchResultLink = page.getByRole('link', { name: 'Playlist with search thumbnail' }).last()
   const searchResultCard = searchResultLink
@@ -327,8 +325,7 @@ test('refreshes saved playlist metadata after opening the playlist again', async
   channelAvatar = 'https://yt3.ggpht.com/updated-avatar=s76'
   await openPlaylistTab(page, '/playlist/stale-thumbnail-source')
   await staleRequestStarted
-  await page.locator(sel.searchInput).fill(`https://www.youtube.com/playlist?list=${playlistId}`)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, `https://www.youtube.com/playlist?list=${playlistId}`)
   await expect(page.getByText('Playlist video 1', { exact: true })).toBeVisible()
   await expect(page.locator('.playlistInfo')).toContainText('5 videos')
   releaseStaleRequest()
@@ -470,8 +467,7 @@ test('ignores an Invidious continuation that finishes after playlist navigation'
   await openPlaylistTab(page, '/playlist/stale-source')
   await continuationStarted
 
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/playlist?list=fresh-target')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/playlist?list=fresh-target')
   await expect(page).toHaveURL(/#\/playlist\/fresh-target/)
   await expect(page.locator('.playlistPage').getByText('Playlist video 50', { exact: true })).toBeVisible()
 

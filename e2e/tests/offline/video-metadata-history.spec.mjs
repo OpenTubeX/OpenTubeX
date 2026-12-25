@@ -7,7 +7,7 @@ import path from 'node:path'
 
 import { DBActions } from '../../../src/constants.js'
 import { activeTab, openMockedVideo } from '../../helpers/player.mjs'
-import { expect, goTo, goToSettingsSection, test, readDatastore, createUserDataDir, launchApp } from '../../helpers/app.mjs'
+import { expect, goTo, goToSettingsSection, test, readDatastore, createUserDataDir, launchApp, mainProfile } from '../../helpers/app.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 
 const WATCH_PAGE_SEED = {
@@ -46,9 +46,7 @@ test('keeps the original title and description when the watch page shows a trans
   await mockPlayableWatchPage(app, page, { originalTexts: original })
   await openMockedVideo(page)
 
-  await expect.poll(() => readDatastore(app.userDataDir, 'video-metadata-cache').trim().split('\n')
-    .filter(line => line !== '')
-    .map(line => JSON.parse(line))
+  await expect.poll(() => readDatastore(app.userDataDir, 'video-metadata-cache')
     .filter(document => document.videoId === 'jNQXAC9IVRw')
     .map(({ title, description }) => ({ title, description })), { timeout: 25_000 })
     .toEqual([original])
@@ -69,9 +67,7 @@ async function storeFeedTitle(page, videoId, title, timestamp, channelId = 'UCfe
 }
 
 function readFeedTitles(app, videoId) {
-  return readDatastore(app.userDataDir, 'video-metadata-cache').trim().split('\n')
-    .filter(line => line !== '')
-    .map(line => JSON.parse(line))
+  return readDatastore(app.userDataDir, 'video-metadata-cache')
     .find(document => document._id === `feed-titles:${videoId}`)
 }
 
@@ -82,13 +78,7 @@ test.describe('with original titles in the entire app', () => {
   test.use({
     seed: {
       settings: { ...WATCH_PAGE_SEED, avoidTranslation: 'entire_app', fetchSubscriptionsAutomatically: false },
-      profiles: [{
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [{ id: channelId, name: 'Feed channel', thumbnail: '' }]
-      }],
+      profiles: [mainProfile([{ id: channelId, name: 'Feed channel', thumbnail: '' }])],
       // What the window shows; the feed write below records its title.
       subscriptionCache: [{
         _id: channelId,
@@ -278,9 +268,8 @@ test('stores and presents every previous metadata version', async ({ app, page }
       privateRedirectRejected: true
     })
 
-    const cacheDocuments = readDatastore(app.userDataDir, 'video-metadata-cache').trim().split('\n')
-      .map(line => JSON.parse(line))
-      .filter(document => document._id && !document.$$deleted)
+    const cacheDocuments = readDatastore(app.userDataDir, 'video-metadata-cache')
+      .filter(document => document._id)
     expect(cacheDocuments).toHaveLength(6)
     expect(cacheDocuments.every(document => document.thumbnail?.startsWith('data:image/png;base64,')))
       .toBe(true)

@@ -41,16 +41,7 @@ async function openChannelAbout(page, linkUrl) {
   // Invidious has no dedicated links response. Supply the local backend's
   // parsed links at the component boundary and exercise its real anchors.
   await page.evaluate(url => {
-    const find = vnode => {
-      if (vnode?.component?.type?.__name === 'ChannelAbout') return vnode.component
-      const nested = vnode?.component?.subTree && find(vnode.component.subTree)
-      if (nested) return nested
-      for (const child of Array.isArray(vnode?.children) ? vnode.children : []) {
-        const match = find(child)
-        if (match) return match
-      }
-    }
-    find(document.querySelector('#app').__vue_app__._container._vnode).props.links = [
+    window.$component('ChannelAbout').props.links = [
       { title: 'Community website', url, iconUrl: null }
     ]
   }, linkUrl)

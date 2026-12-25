@@ -1,4 +1,4 @@
-import { test, expect, chooseSelectOption, expectPageScrollWithinRenderedRange, goTo, latestSettings, readDatastore, scrollPageToEnd } from '../../helpers/app.mjs'
+import { test, expect, chooseSelectOption, expectPageScrollWithinRenderedRange, goTo, readSettings, scrollPageToEnd } from '../../helpers/app.mjs'
 import { openMockedVideo, seekAsViewer } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -36,7 +36,7 @@ test('saves timestamp notes and manages them on the Notes page', async ({ app, p
   await page.locator('.toast-holder').getByRole('button', { name: 'Show notes' }).last().click()
 
   // The notes persist with the settings
-  await expect.poll(() => (latestSettings(readDatastore(app.userDataDir, 'settings')).timestampNotes ?? []).map(note => note.text))
+  await expect.poll(() => (readSettings(app.userDataDir).timestampNotes ?? []).map(note => note.text))
     .toEqual(['First idea\nwith a second line', 'Other thought'])
   const notesPage = page.locator('.notesPage')
   const group = notesPage.locator('.noteGroup')
@@ -75,7 +75,7 @@ test('saves timestamp notes and manages them on the Notes page', async ({ app, p
     const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
     return store.dispatch('updateTimestampNotes', notes)
   }, savedBefore)
-  await expect.poll(() => (latestSettings(readDatastore(app.userDataDir, 'settings')).timestampNotes ?? []).map(note => note.text))
+  await expect.poll(() => (readSettings(app.userDataDir).timestampNotes ?? []).map(note => note.text))
     .toEqual(['First idea\nwith a second line', 'Edited thought'])
 
   // Searching note text shows only the matching notes
@@ -108,13 +108,13 @@ test('saves timestamp notes and manages them on the Notes page', async ({ app, p
   await page.getByRole('dialog', { name: 'Delete 2 notes?' }).getByRole('button', { name: 'Delete' }).click()
   await expect(notesPage.getByText(/^No notes yet/)).toBeVisible()
   await page.getByRole('button', { name: 'Undo' }).click()
-  await expect.poll(() => (latestSettings(readDatastore(app.userDataDir, 'settings')).timestampNotes ?? []).map(note => note.text).sort())
+  await expect.poll(() => (readSettings(app.userDataDir).timestampNotes ?? []).map(note => note.text).sort())
     .toEqual(['Edited elsewhere', 'First idea\nwith a second line'])
 
   await deleteSelection()
   await page.getByRole('dialog', { name: 'Delete 2 notes?' }).getByRole('button', { name: 'Delete' }).click()
   await expect(notesPage.getByText(/^No notes yet/)).toBeVisible()
-  await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).timestampNotes).toEqual([])
+  await expect.poll(() => readSettings(app.userDataDir).timestampNotes).toEqual([])
 })
 
 test.describe('without autoplay', () => {
@@ -165,7 +165,7 @@ test('adds markers without pausing and shows them on the seek bar and the Notes 
   await mockPlayableWatchPage(app, page)
   const video = await openMockedVideo(page)
   const player = page.locator('.ftVideoPlayer')
-  const savedNotes = () => latestSettings(readDatastore(app.userDataDir, 'settings')).timestampNotes ?? []
+  const savedNotes = () => readSettings(app.userDataDir).timestampNotes ?? []
 
   // A marker saves the moment and keeps playing
   await player.hover()

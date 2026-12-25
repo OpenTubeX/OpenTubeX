@@ -1,4 +1,4 @@
-import { test, expect, sel, abortUnmockedRequest } from '../../helpers/app.mjs'
+import { test, expect, sel, abortUnmockedRequest, submitSearch } from '../../helpers/app.mjs'
 
 const NO_SPELL_CORRECTION_BYTES = [0x42, 0x02, 0x08, 0x01]
 
@@ -86,8 +86,7 @@ test('searches for the original query when YouTube corrects its spelling', async
   await page.locator('.searchFilterGroup', { hasText: 'Type' }).getByText('Videos', { exact: true }).click()
   await page.getByRole('button', { name: 'Close', exact: true }).click()
 
-  await page.locator(sel.searchInput).fill('minecarft speedrn')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'minecarft speedrn')
 
   const correction = page.locator('.searchCorrection')
   await expect(page.getByText('Corrected spelling result')).toBeVisible()
@@ -103,8 +102,7 @@ test('searches for the original query when YouTube corrects its spelling', async
   expect(decodeParams(requests[1].params)).toEqual([...decodeParams(requests[0].params), ...NO_SPELL_CORRECTION_BYTES])
 
   // The corrected search is cached separately and keeps its notice.
-  await page.locator(sel.searchInput).fill('minecarft speedrn')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'minecarft speedrn')
   await expect(page.getByText('Corrected spelling result')).toBeVisible()
   await expect(correction).toContainText('Showing results for minecraft speedrun')
   expect(requests).toHaveLength(2)
@@ -126,8 +124,7 @@ test('omits the uncorrected search when YouTube offers none', async ({ page }) =
   await page.route(/^https?:\/\//, abortUnmockedRequest)
   await page.route('https://www.youtube.com/youtubei/v1/search**', route => route.fulfill({ json: searchResponse(route.request().postDataJSON()) }))
 
-  await page.locator(sel.searchInput).fill('#cooking')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, '#cooking')
 
   const correction = page.locator('.searchCorrection')
   await expect(page.getByText('Hashtag result')).toBeVisible()

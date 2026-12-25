@@ -119,8 +119,10 @@ function projectBlocksUnmockedHosts() {
 
 /**
  * Exposes the renderer's Vuex store and router to `page.evaluate` callbacks as
- * `window.$store` and `window.$router`. Helpers shared with the Android CDP
- * tests in tests/android cannot rely on these accessors.
+ * `window.$store` and `window.$router`, and its mounted Vue components through
+ * `window.$component(target)`, where the target is a component's name or its
+ * root element. Helpers shared with the Android CDP tests in tests/android
+ * cannot rely on these accessors.
  */
 function installRendererAccessors() {
   for (const name of ['$store', '$router']) {
@@ -129,11 +131,20 @@ function installRendererAccessors() {
       get: () => document.querySelector('#app').__vue_app__.config.globalProperties[name]
     })
   }
+  const find = (vnode, target) => {
+    const component = vnode?.component
+    if (component && [component.type.name, component.type.__name, component.subTree?.el].includes(target)) return component
+    for (const child of [component?.subTree, ...(Array.isArray(vnode?.children) ? vnode.children : [])]) {
+      const match = child && find(child, target)
+      if (match) return match
+    }
+  }
+  window.$component = target => find(document.querySelector('#app')._vnode, target)
 }
 
 /**
- * Reads a desktop datastore as NeDB's line format, one document per line.
- * Before the app opens a store, this is its seeded legacy file.
+ * Reads the documents of a desktop datastore. Before the app opens a store,
+ * these come from its seeded legacy file.
  * @param {string} userDataDir
  * @param {string} name e.g. 'settings' or 'search-history'
  */
@@ -141,20 +152,25 @@ export function readDatastore(userDataDir, name) {
   const file = path.join(userDataDir, `${name}.sqlite`)
   if (!existsSync(file)) {
     const legacyFile = path.join(userDataDir, `${name}.db`)
-    return existsSync(legacyFile) ? readFileSync(legacyFile, 'utf8') : ''
+    if (!existsSync(legacyFile)) return []
+    return readFileSync(legacyFile, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line))
   }
   const db = new DatabaseSync(file, { readOnly: true })
   try {
     const members = db.prepare('SELECT data FROM children WHERE parent = ? ORDER BY pos')
     return db.prepare('SELECT id, data, has_children FROM docs').all().map(row => {
-      if (row.has_children !== 1) return `${row.data}\n`
       const doc = JSON.parse(row.data)
-      doc.videos = members.all(row.id).map(member => JSON.parse(member.data))
-      return `${JSON.stringify(doc)}\n`
-    }).join('')
+      if (row.has_children === 1) doc.videos = members.all(row.id).map(member => JSON.parse(member.data))
+      return doc
+    })
   } finally {
     db.close()
   }
+}
+
+/** The main profile, which holds every subscription, for `seed.profiles`. */
+export function mainProfile(subscriptions) {
+  return { _id: 'allChannels', name: 'All Channels', bgColor: '#000000', textColor: '#FFFFFF', subscriptions }
 }
 
 /**
@@ -166,11 +182,9 @@ function toNedbFile(docs) {
   return docs.map((doc) => JSON.stringify(doc)).join('\n') + '\n'
 }
 
-export function latestSettings(contents) {
-  return Object.fromEntries(contents.trim().split('\n').filter(Boolean)
-    .map(line => JSON.parse(line))
-    .filter(record => record._id && !record.$$deleted)
-    .map(record => [record._id, record.value]))
+/** The settings a desktop profile saved, by ID. */
+export function readSettings(userDataDir) {
+  return Object.fromEntries(readDatastore(userDataDir, 'settings').map(({ _id, value }) => [_id, value]))
 }
 
 /**
@@ -181,7 +195,7 @@ export function latestSettings(contents) {
  * @returns {string | undefined}
  */
 export function readSyncSnapshot(userDataDir) {
-  const setting = latestSettings(readDatastore(userDataDir, 'settings')).syncServerSnapshot
+  const setting = readSettings(userDataDir).syncServerSnapshot
   const file = path.join(userDataDir, 'sync-snapshot.sqlite')
   if (setting !== undefined || !existsSync(file)) return setting
   const db = new DatabaseSync(file, { readOnly: true })
@@ -1967,6 +1981,12 @@ export async function recordAnchoredPopups(page) {
 }
 
 /** Common locators, kept in one place so selector changes only hit here. */
+/** Searches for text, or opens a link, from the header's search box. */
+export async function submitSearch(page, text) {
+  await page.locator(sel.searchInput).fill(text)
+  await page.locator(sel.searchInput).press('Enter')
+}
+
 export const sel = {
   searchInput: '.topNav .searchInput input.ft-input',
   sideNavLink: (route) => `:is(.sideNav, .moreOptionContainer) a[href="#/${route}"]:visible`,

@@ -1,18 +1,9 @@
-import { chmod, copyFile, readFile, writeFile } from 'node:fs/promises'
+import { copyFile, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import {
-  choosePickerPaths,
-  test,
-  expect,
-  expectOverlayScrollRange,
-  expectScrollAtRenderedEnd,
-  goTo,
-  goToSettingsSection,
-  setWindowSize
-} from '../../helpers/app.mjs'
+import { test, expect, expectOverlayScrollRange, expectScrollAtRenderedEnd, goTo, goToSettingsSection, setWindowSize, mainProfile } from '../../helpers/app.mjs'
 import { DEMO_MEDIA_PATH } from '../../helpers/media.mjs'
-import { READ_YT_DLP_LINE_PREFIXES } from '../../helpers/fake-yt-dlp.mjs'
+import { READ_YT_DLP_LINE_PREFIXES, installFakeYtDlp } from '../../helpers/fake-yt-dlp.mjs'
 
 const ALPHA_CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 const BETA_CHANNEL_ID = 'UCbbbbbbbbbbbbbbbbbbbbbb'
@@ -21,19 +12,11 @@ const EXTRA_CHANNELS = Array.from({ length: 20 }, (_, index) => ({
   name: `Extra Channel ${index + 1}`,
   thumbnail: ''
 }))
-const PROFILES = [
-  {
-    _id: 'allChannels',
-    name: 'All Channels',
-    bgColor: '#000000',
-    textColor: '#FFFFFF',
-    subscriptions: [
-      { id: ALPHA_CHANNEL_ID, name: 'Alpha Channel', thumbnail: '' },
-      { id: BETA_CHANNEL_ID, name: 'Beta Channel', thumbnail: '' },
-      ...EXTRA_CHANNELS
-    ]
-  }
-]
+const PROFILES = [mainProfile([
+  { id: ALPHA_CHANNEL_ID, name: 'Alpha Channel', thumbnail: '' },
+  { id: BETA_CHANNEL_ID, name: 'Beta Channel', thumbnail: '' },
+  ...EXTRA_CHANNELS
+])]
 const AUTOMATIC_RULE = {
   template: 'video:best',
   enabledAt: Date.parse('2026-08-14T01:00:00.500Z'),
@@ -332,7 +315,6 @@ test.describe('automatic download authorization', () => {
   })
 
   test('starts filtered automatic downloads only for the active subscription refresh', async ({ app, page }) => {
-    const executable = path.join(app.userDataDir, 'fake-automatic-yt-dlp.sh')
     const downloadedFile = path.join(app.userDataDir, 'automatic.webm')
     const argumentsFile = path.join(app.userDataDir, 'automatic-yt-dlp-arguments.txt')
     const metadataLookupsFile = path.join(app.userDataDir, 'automatic-yt-dlp-metadata-lookups.txt')
@@ -347,9 +329,7 @@ test.describe('automatic download authorization', () => {
       }
     })
     await copyFile(DEMO_MEDIA_PATH, downloadedFile)
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
+    await installFakeYtDlp(app, page, [
       ...READ_YT_DLP_LINE_PREFIXES,
       'for argument in "$@"; do',
       '  if [ "$argument" = "--dump-single-json" ]; then',
@@ -365,9 +345,7 @@ test.describe('automatic download authorization', () => {
       `printf '%s\\n' "$@" > ${argumentsFile}`,
       `while [ ! -f "${releaseDownloadFile}" ]; do sleep 0.05; done`,
       `printf '%s"ccccccccccc"\\t120\\t640\\t360\\t"%s"\\n' "$file_prefix" '${downloadedFile}'`
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: app.userDataDir })
+    ], { ytDlpDownloadFolderPath: app.userDataDir })
 
     const payload = {
       videoId: 'ccccccccccc',
@@ -508,10 +486,12 @@ test.describe('automatic download authorization', () => {
     await page.evaluate((tabId) => window.ftElectron.subscriptionAutoRefresh.release(tabId), refreshOwnerTabId)
   })
   test('keeps automatic downloads waiting on battery power when charging is required', async ({ app, page }) => {
-    const executable = path.join(app.userDataDir, 'fake-charging-yt-dlp.sh')
     const startedFile = path.join(app.userDataDir, 'started-ccccccccccc')
-    await writeFile(executable, [
-      '#!/bin/sh',
+    await app.electronApp.evaluate(({ powerMonitor }) => {
+      globalThis.onBatteryPower = true
+      powerMonitor.isOnBatteryPower = () => globalThis.onBatteryPower
+    })
+    await installFakeYtDlp(app, page, [
       'for argument in "$@"; do',
       '  if [ "$argument" = "--dump-single-json" ]; then',
       `    printf '%s\\n' '{"id":"ccccccccccc","channel_id":"${BETA_CHANNEL_ID}","timestamp":1786669200}'`,
@@ -519,13 +499,7 @@ test.describe('automatic download authorization', () => {
       '  fi',
       '  case "$argument" in https://www.youtube.com/watch?v=*) touch "' + app.userDataDir + '/started-$' + '{argument##*=}" ;; esac',
       'done'
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await app.electronApp.evaluate(({ powerMonitor }) => {
-      globalThis.onBatteryPower = true
-      powerMonitor.isOnBatteryPower = () => globalThis.onBatteryPower
-    })
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
+    ])
     await page.evaluate(async () => {
       const store = window.$store
       await store.dispatch('updateYtDlpAutomaticDownloadConditions', ['charging'])

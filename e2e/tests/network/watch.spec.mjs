@@ -1,4 +1,4 @@
-import { chooseSelectOption, openPlaylistMenuItem, sel } from '../../helpers/app.mjs'
+import { chooseSelectOption, openPlaylistMenuItem, sel, submitSearch, mainProfile } from '../../helpers/app.mjs'
 import { test, expect, setPlayerFullscreen } from '../../helpers/innertube.mjs'
 import { findWatchComponent, openVideoOrSkip, playWhenLoaded, seekAsViewer, waitForPlaybackOrSkip } from '../../helpers/player.mjs'
 import { setWindowWidth } from '../../helpers/watch-page.mjs'
@@ -195,10 +195,7 @@ test.describe('watch page', () => {
   test('shows a pasted comment link as the first unpinned highlighted comment', async ({ page, innertube }) => {
     test.skip(innertube.replay, 'watch page hydration needs the real API')
     const commentId = 'UgxZaBRFEKqDUoZULy94AaABAg'
-    await page.locator(sel.searchInput).fill(
-      `${VIDEO_URL}&lc=${commentId}&pp=0gcJCSIANpG00pGi`
-    )
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, `${VIDEO_URL}&lc=${commentId}&pp=0gcJCSIANpG00pGi`)
 
     await expect(page).toHaveURL(new RegExp(`#\\/watch\\/jNQXAC9IVRw\\?.*commentId=${commentId}`))
     const badge = page.getByText('Highlighted comment', { exact: true })
@@ -220,10 +217,7 @@ test.describe('watch page', () => {
     }).toBe(true)
 
     const replyId = 'UgzuC3zzpRZkjc5Qzsd4AaABAg.958xaQsh63D95AEkVnh_di'
-    await page.locator(sel.searchInput).fill(
-      `${VIDEO_URL}&lc=${replyId}`
-    )
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, `${VIDEO_URL}&lc=${replyId}`)
 
     await expect(page).toHaveURL(new RegExp(`commentId=${replyId.replace('.', '\\.')}`))
     const replyBadge = page.getByText('Highlighted reply', { exact: true })
@@ -1071,17 +1065,7 @@ test.describe('custom Shorts player', () => {
         playNextVideo: true,
         defaultInterval: 0
       },
-      profiles: [{
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [{
-          id: SHORTS_CHANNEL,
-          name: 'Shorts Channel',
-          thumbnail: ''
-        }]
-      }],
+      profiles: [mainProfile([{ id: SHORTS_CHANNEL, name: 'Shorts Channel', thumbnail: '' }])],
       subscriptionCache: [{
         _id: SHORTS_CHANNEL,
         shorts: [
@@ -1118,8 +1102,7 @@ test.describe('custom Shorts player', () => {
     await page.evaluate(() => {
       window.$store.commit('setUseSponsorBlock', false)
     })
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/shorts/w1WKmSqwM8I')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/shorts/w1WKmSqwM8I')
 
     const firstPlayer = page.locator('.ftVideoPlayer.shortsPlayer')
     const errorMessage = page.locator('.errorMessage')
@@ -1177,8 +1160,7 @@ test.describe('custom Shorts player', () => {
       status: 404,
       json: [],
     }))
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/shorts/w1WKmSqwM8I')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/shorts/w1WKmSqwM8I')
 
     const player = page.locator('.ftVideoPlayer.shortsPlayer')
     const errorMessage = page.locator('.errorMessage')
@@ -1257,8 +1239,7 @@ test.describe('custom Shorts player', () => {
 
   test('fullscreen Shorts controls follow the video hover area', async ({ app, page, innertube }) => {
     test.skip(innertube.replay, 'no recorded fixtures for this Short')
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/shorts/w1WKmSqwM8I')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/shorts/w1WKmSqwM8I')
     await expect(page).toHaveURL(/#\/watch\/w1WKmSqwM8I\?short=true/)
 
     const player = page.locator('.ftVideoPlayer.shortsPlayer')
@@ -1344,8 +1325,7 @@ test.describe('custom Shorts player', () => {
       })
     })
 
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/shorts/w1WKmSqwM8I')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/shorts/w1WKmSqwM8I')
     await expect(page).toHaveURL(/#\/watch\/w1WKmSqwM8I\?short=true/)
 
     const player = page.locator('.ftVideoPlayer.shortsPlayer')
@@ -1457,8 +1437,7 @@ test.describe('custom Shorts player', () => {
   test('only exposes applicable controls and stays in the Shorts player', async ({ page, innertube }) => {
     test.skip(innertube.replay, 'Shorts detection needs the real API')
 
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/shorts/w1WKmSqwM8I')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/shorts/w1WKmSqwM8I')
 
     const player = page.locator('.ftVideoPlayer.shortsPlayer')
     const errorMessage = page.locator('.errorMessage')

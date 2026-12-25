@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection, setWindowSize, openInterfaceCustomizer, openCustomThemeEditor } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, setWindowSize, openInterfaceCustomizer, openCustomThemeEditor, mainProfile } from '../../helpers/app.mjs'
 import { hashPassword } from '../../../src/renderer/helpers/passwords.js'
 
 const password = 'test-settings-password'
@@ -85,13 +85,7 @@ test.describe('protected settings subpage reopening', () => {
   test.use({
     seed: {
       settings: { settingsPassword },
-      profiles: [{
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [{ id: 'UCaaaaaaaaaaaaaaaaaaaaaa', name: 'Alpha Channel', thumbnail: '' }]
-      }]
+      profiles: [mainProfile([{ id: 'UCaaaaaaaaaaaaaaaaaaaaaa', name: 'Alpha Channel', thumbnail: '' }])]
     }
   })
 

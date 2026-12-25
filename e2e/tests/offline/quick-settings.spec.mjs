@@ -1,4 +1,4 @@
-import { chooseSelectOption, test, expect, expectScrollAtRenderedEnd, goToSettingsSection, latestSettings, setWindowSize, readDatastore, openInterfaceCustomizer } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, expectScrollAtRenderedEnd, goToSettingsSection, readSettings, setWindowSize, openInterfaceCustomizer } from '../../helpers/app.mjs'
 import { DEFAULT_QUICK_SETTINGS, normalizeQuickSettings } from '../../../src/renderer/helpers/quickSettings.js'
 
 test('swaps the profile button actions without losing keyboard access to quick settings', async ({ app, page }) => {
@@ -11,7 +11,7 @@ test('swaps the profile button actions without losing keyboard access to quick s
 
   const general = await goToSettingsSection(page, 'general')
   await general.locator('[data-setting-key="openProfileListFirst"] label').click()
-  await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).openProfileListFirst).toBe(true)
+  await expect.poll(() => readSettings(app.userDataDir).openProfileListFirst).toBe(true)
   await page.keyboard.press('Escape')
   await expect(page.locator('.settingsWindow')).toBeHidden()
 
@@ -346,7 +346,7 @@ test.describe('quick system themes', () => {
       await expect(menu).toBeVisible()
     }
     await expect.poll(async () => {
-      const saved = latestSettings(readDatastore(app.userDataDir, 'settings'))
+      const saved = readSettings(app.userDataDir)
       return [saved.quickSettings, saved.systemLightTheme, saved.systemDarkTheme]
     }).toEqual([['baseTheme', 'systemLightTheme', 'systemDarkTheme'], 'solarizedLight', 'solarizedDark'])
 
@@ -469,7 +469,7 @@ test.describe('additional quick settings', () => {
 
     const ids = normalizeQuickSettings(ADDITIONAL_QUICK_SETTINGS.map(([id]) => id))
     await expect.poll(async () => {
-      const saved = latestSettings(readDatastore(app.userDataDir, 'settings'))
+      const saved = readSettings(app.userDataDir)
       return Object.fromEntries(['quickSettings', ...ids].map(id => [id, saved[id]]))
     }).toEqual({ quickSettings: ids, ...expected })
 
@@ -564,7 +564,7 @@ test.describe('expanded quick settings catalog', () => {
       secColor: 'Green',
     }
     await expect.poll(() => {
-      const saved = latestSettings(readDatastore(app.userDataDir, 'settings'))
+      const saved = readSettings(app.userDataDir)
       return Object.fromEntries(Object.keys(expected).map(id => [id, saved[id]]))
     }).toEqual(expected)
 
@@ -868,7 +868,7 @@ test.describe('customizable quick settings', () => {
       await expect(distraction.getByText('spoiler')).toBeVisible()
 
       await expect.poll(async () => {
-        const saved = latestSettings(readDatastore(app.userDataDir, 'settings'))
+        const saved = readSettings(app.userDataDir)
         return [saved.blockedItemsMode, saved.channelsHidden, saved.forbiddenTitles]
       }).toEqual(['show', channelsHidden, forbiddenTitles])
 
@@ -1042,7 +1042,7 @@ test.describe('grouped quick settings at narrow fractional scale', () => {
       expect(bounds.x).toBeGreaterThanOrEqual(0)
       expect(bounds.right).toBeLessThanOrEqual(viewportWidth)
     }
-    await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings')).quickSettings)
+    await expect.poll(async () => readSettings(app.userDataDir).quickSettings)
       .toEqual(['baseTheme', 'mainColor', 'defaultQuality', 'playNextVideo', 'hideComments'])
     ;({ page } = await app.relaunch())
     await page.locator('.profileTrigger').click()

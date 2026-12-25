@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto'
-import { chmod, readFile, rm, writeFile } from 'node:fs/promises'
+import { readFile, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import path from 'node:path'
 
-import { answerNextMessageBox, defaultThemeClass, choosePickerPaths, dropInlineHandlerViolations, expect, expectOverlayScrollRange, goTo, repoRoot, sel, setWindowSize, test } from '../../helpers/app.mjs'
+import { answerNextMessageBox, defaultThemeClass, choosePickerPaths, dropInlineHandlerViolations, expect, expectOverlayScrollRange, goTo, repoRoot, sel, setWindowSize, test, submitSearch } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo, playWhenLoaded, waitForPlayback, openPlayerOptions, revealScrollMiniControls, seekAsViewer } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { DEMO_MEDIA_PATH, DEMO_MEDIA_URL, routeDemoMedia } from '../../helpers/media.mjs'
@@ -16,9 +16,11 @@ import {
   externalResumePosition as savedExternalPosition,
   saveExternalHistoryEntry,
 } from '../../helpers/external-media-history.mjs'
+import { installFakeYtDlp } from '../../helpers/fake-yt-dlp.mjs'
+
+const TWITCH_VOD_URL = 'https://www.twitch.tv/videos/123456789'
 
 async function prepareTwitchYtDlp(app, page, mediaUrl, live, description = '', chapters = [], duration = 30, metadata = {}) {
-  const executable = path.join(app.userDataDir, `twitch-${live ? 'live' : 'replay'}-yt-dlp.sh`)
   const response = JSON.stringify({
     title: live ? 'A Twitch livestream' : 'A Twitch broadcast',
     description,
@@ -39,18 +41,8 @@ async function prepareTwitchYtDlp(app, page, mediaUrl, live, description = '', c
       tbr: 200
     }]
   })
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-    `printf '%s\\n' '${response}'`
-  ].join('\n'))
-  await chmod(executable, 0o755)
   await routeDemoMedia(page)
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
-  })
+  await installFakeYtDlp(app, page, response)
   if (live) {
     await mockTwitchLiveVod(app, null)
     await mockTwitchAdFreeLivePlaylists(app, [{ playlist: null }])
@@ -92,12 +84,10 @@ async function openLiveStream(page, url) {
 }
 
 test('unloaded Twitch tabs resolve their title when selected, reloaded, and reopened', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false)
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
   const tab = await page.evaluate(url => window.ftElectron.tabs.create({
     route: '/external-media', query: { url }, makeActive: false, lazyLoad: true
-  }), mediaUrl)
+  }), TWITCH_VOD_URL)
   const tabElement = page.locator(`.tab[data-tab-id="${tab.id}"]`)
   await expect(tabElement).toHaveClass(/unloaded/)
   await tabElement.click()
@@ -111,8 +101,7 @@ test('unloaded Twitch tabs resolve their title when selected, reloaded, and reop
   await waitForPlayback(page)
   await expect(tabElement.locator('.tabTitleText')).toHaveText('A Twitch broadcast')
 
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
   await expect(tabElement.locator('.tabTitleText')).toHaveText('A Twitch broadcast')
 
   await tabElement.click({ button: 'middle', modifiers: ['Control'] })
@@ -124,42 +113,35 @@ test('unloaded Twitch tabs resolve their title when selected, reloaded, and reop
 })
 
 test('restored unloaded Twitch tabs replace their route placeholder after startup', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false)
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
   await page.evaluate(() => window.$store.dispatch('updateStartupBehavior', 'restoreTabLoadState'))
   const tab = await page.evaluate(url => window.ftElectron.tabs.create({
     route: '/external-media', query: { url }, makeActive: false, lazyLoad: true
-  }), mediaUrl)
+  }), TWITCH_VOD_URL)
   ;({ page } = await app.relaunch())
   await routeDemoMedia(page)
   const tabElement = page.locator(`.tab[data-tab-id="${tab.id}"]`)
   await expect(tabElement).toHaveClass(/unloaded/)
   await tabElement.click()
   await waitForPlayback(page)
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
   await expect(tabElement.locator('.tabTitleText')).toHaveText('A Twitch broadcast')
 })
 
 test('external media resumes its last playback position after reopening and restarting', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false)
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
   // Leaving unloads the media, so reopening it restores the saved position.
   await page.evaluate(async () => {
     await window.$store.dispatch('updateHideSideBarOnWatchPages', false)
     await window.$store.dispatch('updateKeepPlayingOnNavigation', false)
   })
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
   const video = await waitForPlayback(page)
-  await expect.poll(() => savedExternalPosition(page, mediaUrl)).toBeGreaterThan(1)
+  await expect.poll(() => savedExternalPosition(page, TWITCH_VOD_URL)).toBeGreaterThan(1)
   await video.evaluate(element => element.pause())
   await video.evaluate(seekAsViewer, 12)
   await goTo(page, 'history')
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
   await waitForPlayback(page)
   await video.evaluate(element => element.pause())
   expect(await video.evaluate(element => element.currentTime)).toBeGreaterThanOrEqual(12)
@@ -167,52 +149,42 @@ test('external media resumes its last playback position after reopening and rest
   await video.evaluate(seekAsViewer, 18)
   const { page: restartedPage } = await app.relaunch()
   await routeDemoMedia(restartedPage)
-  await restartedPage.locator(sel.searchInput).fill(mediaUrl)
-  await restartedPage.locator(sel.searchInput).press('Enter')
+  await submitSearch(restartedPage, TWITCH_VOD_URL)
   const restartedVideo = await waitForPlayback(restartedPage)
   await restartedVideo.evaluate(element => element.pause())
   expect(await restartedVideo.evaluate(element => element.currentTime)).toBeGreaterThanOrEqual(18)
 })
 
 test('external media reuses yt-dlp\'s metadata after restarting and runs yt-dlp again when its streams fail', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
   const runsFile = path.join(app.userDataDir, 'yt-dlp-runs.txt')
-  const executable = path.join(app.userDataDir, 'expiring-yt-dlp.sh')
   // Each run returns stream URLs that expire one second later than the previous run's
   const [before, after] = JSON.stringify({
     title: 'A Twitch broadcast',
-    webpage_url: mediaUrl,
+    webpage_url: TWITCH_VOD_URL,
     live_status: 'was_live',
     duration: 30,
     formats: [{ format_id: 'webm-360', url: `${DEMO_MEDIA_URL}&expire=EXPIRE`, protocol: 'https', ext: 'webm', vcodec: 'vp9', acodec: 'opus', width: 640, height: 360, tbr: 200 }]
   }).split('EXPIRE')
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
+  const runs = () => readFile(runsFile, 'utf8').then(text => text.split('\n').filter(Boolean).length, () => 0)
+  await routeDemoMedia(page)
+  await installFakeYtDlp(app, page, [
     `echo run >> '${runsFile}'`,
     `runs=$(wc -l < '${runsFile}')`,
     `printf '%s\\n' '${before}'"$((4102444800 + runs))"'${after}'`
-  ].join('\n'))
-  await chmod(executable, 0o755)
-  const runs = () => readFile(runsFile, 'utf8').then(text => text.split('\n').filter(Boolean).length, () => 0)
-  await routeDemoMedia(page)
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
+  ])
   await page.evaluate(async () => {
-    await window.$store.dispatch('updateYtDlpSource', 'system')
     // Leaving unloads the media, so opening it again loads it again
     await window.$store.dispatch('updateHideSideBarOnWatchPages', false)
     await window.$store.dispatch('updateKeepPlayingOnNavigation', false)
   })
   const open = async target => {
-    await target.locator(sel.searchInput).fill(mediaUrl)
-    await target.locator(sel.searchInput).press('Enter')
+    await submitSearch(target, TWITCH_VOD_URL)
     return (await waitForPlayback(target)).evaluate(element => element.currentSrc)
   }
 
   expect(await open(page)).toContain('expire=4102444801')
   expect(await runs()).toBe(1)
-  const cacheId = createHash('sha256').update(mediaUrl).digest('hex')
+  const cacheId = createHash('sha256').update(TWITCH_VOD_URL).digest('hex')
   await expect.poll(() => readFile(path.join(app.userDataDir, 'yt-dlp-playback-cache', `${cacheId}.json`), 'utf8')
     .then(() => true, () => false)).toBe(true)
 
@@ -231,13 +203,10 @@ test('external media reuses yt-dlp\'s metadata after restarting and runs yt-dlp 
 })
 
 test('external media opens a description timestamp link in a new tab at its time', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false, 'Highlights at 0:15 and 0:22')
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false, 'Highlights at 0:15 and 0:22')
   await page.evaluate(() => window.$store.dispatch('updateHideSideBarOnWatchPages', false))
-  await saveExternalHistoryEntry(page, mediaUrl, { watchProgress: 5 })
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await saveExternalHistoryEntry(page, TWITCH_VOD_URL, { watchProgress: 5 })
+  await submitSearch(page, TWITCH_VOD_URL)
   const video = await waitForPlayback(page)
   await video.evaluate(element => element.pause())
 
@@ -259,27 +228,24 @@ test('external media opens a description timestamp link in a new tab at its time
   // Opening another timestamp of the same media in this tab seeks without reloading.
   await app.electronApp.evaluate(({ BrowserWindow }, { channel, route }) => {
     BrowserWindow.getAllWindows()[0].webContents.send(channel, route)
-  }, { channel: IpcChannels.CHANGE_VIEW, route: `/external-media?url=${encodeURIComponent(mediaUrl)}&timestamp=22` })
+  }, { channel: IpcChannels.CHANGE_VIEW, route: `/external-media?url=${encodeURIComponent(TWITCH_VOD_URL)}&timestamp=22` })
   await expect.poll(() => linkedVideo.evaluate(element => element.currentTime)).toBeCloseTo(22, 0)
   // Opening timestamp links without watching keeps the saved position.
-  expect(await savedExternalPosition(page, mediaUrl)).toBe(5)
+  expect(await savedExternalPosition(page, TWITCH_VOD_URL)).toBe(5)
   // Once watched, the tab drops the timestamp, so restoring it resumes instead.
   await linkedVideo.evaluate(seekAsViewer, 25)
   await expect.poll(tabTimestamp).toBeNull()
-  await expect.poll(() => savedExternalPosition(page, mediaUrl)).toBeCloseTo(25, 0)
+  await expect.poll(() => savedExternalPosition(page, TWITCH_VOD_URL)).toBeCloseTo(25, 0)
 })
 
 test('parental control hides external media for adults until it is turned off', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false, '', [], 30, { age_limit: 18 })
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false, '', [], 30, { age_limit: 18 })
   await page.evaluate(() => window.$store.dispatch('updateShowFamilyFriendlyOnly', true))
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
   const restricted = page.locator(`${activeTab} .externalMediaAgeRestricted`)
   await expect(restricted).toBeVisible()
   await expect(page.locator(`${activeTab} .externalMedia video`)).toHaveCount(0)
-  expect(await savedExternalEntry(page, mediaUrl)).toBeFalsy()
+  expect(await savedExternalEntry(page, TWITCH_VOD_URL)).toBeFalsy()
 
   await page.evaluate(() => window.$store.dispatch('updateShowFamilyFriendlyOnly', false))
   await expect(restricted).toHaveCount(0)
@@ -291,53 +257,47 @@ test('parental control hides external media for adults until it is turned off', 
 const STARTED_OVER_LIMIT = 6
 
 test('external media resets completed playback and clears positions with watch history', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false)
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
   // Leaving unloads the media, so reopening it restores the saved position.
   await page.evaluate(async () => {
     await window.$store.dispatch('updateHideSideBarOnWatchPages', false)
     await window.$store.dispatch('updateKeepPlayingOnNavigation', false)
   })
   const open = async () => {
-    await page.locator(sel.searchInput).fill(mediaUrl)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, TWITCH_VOD_URL)
     return waitForPlayback(page)
   }
   let video = await open()
   await video.evaluate(element => element.pause())
   await video.evaluate(seekAsViewer, 12)
-  await expect.poll(() => savedExternalPosition(page, mediaUrl)).toBeCloseTo(12, 0)
+  await expect.poll(() => savedExternalPosition(page, TWITCH_VOD_URL)).toBeCloseTo(12, 0)
   await video.evaluate(element => { element.currentTime = element.duration - 0.1; return element.play() })
   await expect.poll(() => video.evaluate(element => element.ended)).toBe(true)
-  await expect.poll(() => savedExternalPosition(page, mediaUrl)).toBeNull()
+  await expect.poll(() => savedExternalPosition(page, TWITCH_VOD_URL)).toBeNull()
   // Lists such as the RSS feed tab show finished media as watched
-  expect((await savedExternalEntry(page, mediaUrl))?.isWatched).toBe(true)
+  expect((await savedExternalEntry(page, TWITCH_VOD_URL))?.isWatched).toBe(true)
   await goTo(page, 'history')
   video = await open()
   await video.evaluate(element => element.pause())
   expect(await video.evaluate(element => element.currentTime)).toBeLessThan(STARTED_OVER_LIMIT)
   await video.evaluate(seekAsViewer, 12)
-  await expect.poll(() => savedExternalPosition(page, mediaUrl)).toBeCloseTo(12, 0)
+  await expect.poll(() => savedExternalPosition(page, TWITCH_VOD_URL)).toBeCloseTo(12, 0)
   await goTo(page, 'history')
   await page.evaluate(() => window.$store.dispatch('removeAllHistory'))
-  expect(await savedExternalEntry(page, mediaUrl)).toBeNull()
+  expect(await savedExternalEntry(page, TWITCH_VOD_URL)).toBeNull()
   video = await open()
   await video.evaluate(element => element.pause())
   expect(await video.evaluate(element => element.currentTime)).toBeLessThan(STARTED_OVER_LIMIT)
 })
 
 test('external media joins the watch history, where its menu marks it as watched and removes it', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false)
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
   await page.evaluate(() => window.$store.dispatch('updateHideSideBarOnWatchPages', false))
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
   const video = await waitForPlayback(page)
   await video.evaluate(element => element.pause())
   await video.evaluate(seekAsViewer, 12)
-  await expect.poll(() => savedExternalPosition(page, mediaUrl)).toBeCloseTo(12, 0)
+  await expect.poll(() => savedExternalPosition(page, TWITCH_VOD_URL)).toBeCloseTo(12, 0)
 
   await goTo(page, 'history')
   const item = page.locator(`${activeTab} .ft-list-item`, { hasText: 'A Twitch broadcast' })
@@ -346,7 +306,7 @@ test('external media joins the watch history, where its menu marks it as watched
   await page.evaluate(videoId => {
     const entry = window.$store.getters.getHistoryCacheById[videoId]
     return window.$store.dispatch('updateHistory', { ...entry, thumbnail: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' })
-  }, new URL(mediaUrl).href)
+  }, new URL(TWITCH_VOD_URL).href)
   const thumbnail = item.locator('.thumbnailImage:not(.thumbnailPlaceholder)')
   await expect(thumbnail).toHaveCount(1)
   await page.evaluate(() => window.$store.dispatch('updateThumbnailPreference', 'hidden'))
@@ -367,19 +327,18 @@ test('external media joins the watch history, where its menu marks it as watched
   await item.locator('.title').click({ button: 'right' })
   await menu.getByRole('menuitem', { name: 'Remove From History' }).click()
   await expect(item).toHaveCount(0)
-  expect(await savedExternalEntry(page, mediaUrl)).toBeNull()
+  expect(await savedExternalEntry(page, TWITCH_VOD_URL)).toBeNull()
 
   // At a 0% threshold, a seek during a pause that adds the media to the history also marks it watched.
   await page.evaluate(() => window.$store.dispatch('updateWatchedPercentageThreshold', 0))
   // The first tab keeps the media loaded, which joined the history before
   await page.keyboard.press('Control+t')
   await expect(page.locator(sel.tabs).nth(1)).toHaveClass(/active/)
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
   const reopened = await waitForPlayback(page)
   await reopened.evaluate(element => element.pause())
   await reopened.evaluate(seekAsViewer, 12)
-  await expect.poll(async () => (await savedExternalEntry(page, mediaUrl))?.isWatched).toBe(true)
+  await expect.poll(async () => (await savedExternalEntry(page, TWITCH_VOD_URL))?.isWatched).toBe(true)
 })
 
 test('positions saved by earlier versions move into the watch history in watch order', async ({ app, page }) => {
@@ -407,24 +366,20 @@ test('positions saved by earlier versions move into the watch history in watch o
 })
 
 test('external media restarts when its extracted duration is shorter than the saved position', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false)
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
   // Leaving unloads the media, so reopening it restores the saved position.
   await page.evaluate(async () => {
     await window.$store.dispatch('updateHideSideBarOnWatchPages', false)
     await window.$store.dispatch('updateKeepPlayingOnNavigation', false)
   })
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
   let video = await waitForPlayback(page)
   await video.evaluate(element => element.pause())
   await video.evaluate(seekAsViewer, 18)
-  await expect.poll(() => savedExternalPosition(page, mediaUrl)).toBeCloseTo(18, 0)
+  await expect.poll(() => savedExternalPosition(page, TWITCH_VOD_URL)).toBeCloseTo(18, 0)
   await goTo(page, 'history')
-  await prepareTwitchYtDlp(app, page, mediaUrl, false, '', [], 8)
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false, '', [], 8)
+  await submitSearch(page, TWITCH_VOD_URL)
   video = await waitForPlayback(page)
   await video.evaluate(element => element.pause())
   expect(await video.evaluate(element => element.currentTime)).toBeLessThan(STARTED_OVER_LIMIT)
@@ -437,7 +392,6 @@ test('external media restarts when its extracted duration is shorter than the sa
 async function prepareCompanionAudioYtDlp(app, page, waitForAudio = () => null) {
   const videoUrl = 'https://clips.example.test/video.mp4'
   const audioUrl = 'https://clips.example.test/audio.m4a'
-  const executable = path.join(app.userDataDir, 'external-resume-audio.sh')
   const response = JSON.stringify({
     title: 'Looping video with a longer soundtrack',
     formats: [
@@ -445,11 +399,6 @@ async function prepareCompanionAudioYtDlp(app, page, waitForAudio = () => null) 
       { format_id: 'video', url: videoUrl, protocol: 'https', ext: 'mp4', acodec: 'none' },
     ]
   })
-  await writeFile(executable, ['#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-  `printf '%s\\n' '${response}'`,
-  ].join('\n'))
-  await chmod(executable, 0o755)
   for (const [url, file, contentType] of [
     [videoUrl, 'post-live-video.mp4.b64', 'video/mp4'],
     [audioUrl, 'post-live-long-audio.m4a.b64', 'audio/mp4'],
@@ -468,10 +417,9 @@ async function prepareCompanionAudioYtDlp(app, page, waitForAudio = () => null) 
       })
     })
   }
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
+  await installFakeYtDlp(app, page, response)
   await page.evaluate(async () => {
     const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
     await store.dispatch('updateHideSideBarOnWatchPages', false)
   })
 }
@@ -480,7 +428,6 @@ for (const seekBeforeMetadata of [false, true]) {
   test(seekBeforeMetadata
     ? 'external media preserves seeks made before companion metadata arrives'
     : 'external media resumes and clears the longer companion-audio timeline', async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     const mediaUrl = 'https://clips.example.test/clip'
     let releaseAudio
     let audioReady = new Promise(resolve => { releaseAudio = resolve })
@@ -488,8 +435,7 @@ for (const seekBeforeMetadata of [false, true]) {
     // Leaving unloads the media, so reopening it restores the saved position.
     await page.evaluate(() => window.$store.dispatch('updateKeepPlayingOnNavigation', false))
     const open = async () => {
-      await page.locator(sel.searchInput).fill(mediaUrl)
-      await page.locator(sel.searchInput).press('Enter')
+      await submitSearch(page, mediaUrl)
       await waitForPlayback(page)
       await expect.poll(() => audio.evaluate(element => element.currentTime)).toBeGreaterThan(0)
       await video.evaluate(element => element.pause())
@@ -498,8 +444,7 @@ for (const seekBeforeMetadata of [false, true]) {
     const audio = page.locator(`${activeTab} .externalMediaCompanionAudio`)
     if (seekBeforeMetadata) {
       await saveExternalHistoryEntry(page, mediaUrl, { watchProgress: 3 })
-      await page.locator(sel.searchInput).fill(mediaUrl)
-      await page.locator(sel.searchInput).press('Enter')
+      await submitSearch(page, mediaUrl)
       await expect.poll(() => video.evaluate(element => element.readyState).catch(() => 0)).toBeGreaterThanOrEqual(2)
       expect(await audio.evaluate(element => Number.isFinite(element.duration))).toBe(false)
       // The second seek lands within the playback drift tolerance of the first.
@@ -524,8 +469,7 @@ for (const seekBeforeMetadata of [false, true]) {
       expect(timestamp).toBeLessThan(await audio.evaluate(element => element.duration))
       audioReady = new Promise(resolve => { releaseAudio = resolve })
       await goTo(page, 'history')
-      await page.locator(sel.searchInput).fill(mediaUrl)
-      await page.locator(sel.searchInput).press('Enter')
+      await submitSearch(page, mediaUrl)
       await expect.poll(() => video.evaluate(element => element.readyState).catch(() => 0)).toBeGreaterThanOrEqual(2)
       await video.evaluate(element => element.pause())
       expect(await audio.evaluate(element => Number.isFinite(element.duration))).toBe(false)
@@ -554,8 +498,7 @@ for (const seekBeforeMetadata of [false, true]) {
     // Check the restored positions before playback moves them: on a slow
     // runner the looping video can wrap before a playing check reads it.
     await page.evaluate(() => window.$store.dispatch('updateAutoplayVideos', false))
-    await page.locator(sel.searchInput).fill(mediaUrl)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, mediaUrl)
     await expect.poll(() => audio.evaluate(element => element.currentTime).catch(() => 0)).toBeCloseTo(position, 1)
     const videoDuration = await video.evaluate(element => element.duration)
     await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(position % videoDuration, 1)
@@ -585,11 +528,9 @@ for (const seekBeforeMetadata of [false, true]) {
 }
 
 test('external media keeps a longer soundtrack\'s position while it plays in the mini player', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   const mediaUrl = 'https://clips.example.test/clip'
   await prepareCompanionAudioYtDlp(app, page)
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, mediaUrl)
   const video = await (await waitForPlayback(page)).elementHandle()
   const audio = await page.locator(`${activeTab} .externalMediaCompanionAudio`).elementHandle()
   await expect.poll(() => video.evaluate(element => element.loop)).toBe(true)
@@ -615,7 +556,6 @@ for (const { label, settings, live, timestamp } of [
   { label: 'the media is live', settings: {}, live: true },
 ]) {
   test(`external media does not save or restore positions when ${label}`, async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     const mediaUrl = live ? 'https://www.twitch.tv/example' : 'https://www.twitch.tv/videos/123456789'
     await prepareTwitchYtDlp(app, page, mediaUrl, live)
     await saveExternalHistoryEntry(page, mediaUrl, { watchProgress: 12 })
@@ -628,8 +568,7 @@ for (const { label, settings, live, timestamp } of [
     if (live) {
       await openLiveStream(page, mediaUrl)
     } else if (timestamp === undefined) {
-      await page.locator(sel.searchInput).fill(mediaUrl)
-      await page.locator(sel.searchInput).press('Enter')
+      await submitSearch(page, mediaUrl)
     } else {
       await page.evaluate(({ url, timestamp }) => window.ftElectron.tabs.create({
         route: '/external-media', query: { url, timestamp: String(timestamp) }, makeActive: true
@@ -646,32 +585,27 @@ for (const { label, settings, live, timestamp } of [
 }
 
 test('external media in an incognito tab saves no position, even when the tab closes', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false)
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
   await page.evaluate(() => window.$store.dispatch('updateWatchedProgressSavingMode', 'auto'))
-  await page.evaluate(url => window.ftElectron.tabs.create({ route: '/external-media', query: { url }, makeActive: true, isIncognito: true }), mediaUrl)
+  await page.evaluate(url => window.ftElectron.tabs.create({ route: '/external-media', query: { url }, makeActive: true, isIncognito: true }), TWITCH_VOD_URL)
   const video = await waitForPlayback(page)
   await video.evaluate(element => { element.currentTime = 12 })
   await expect.poll(() => video.evaluate(element => element.seeking)).toBe(false)
   await page.evaluate(() => window.$store.dispatch('closeActiveTab'))
   await expect(page.locator('.tab .incognitoIcon')).toHaveCount(0)
   // A regular tab saves the same media, so the closed tab's save would have landed before it
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
   const regular = await waitForPlayback(page)
   expect(await regular.evaluate(element => element.currentTime)).toBeLessThan(STARTED_OVER_LIMIT)
 })
 
 test('external media keeps a watched mark that is still saving when the length changes', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
   const storedEntry = () => page.evaluate(async ({ action, videoId }) => {
     // The main process sends each stored record as JSON text.
     const records = (await window.ftElectron.dbHistory(action)).map(record => JSON.parse(record))
     return records.find(record => record.videoId === videoId) ?? null
-  }, { action: DBActions.GENERAL.FIND, videoId: new URL(mediaUrl).href })
-  await prepareTwitchYtDlp(app, page, mediaUrl, false)
+  }, { action: DBActions.GENERAL.FIND, videoId: new URL(TWITCH_VOD_URL).href })
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
   // Hold the reply to the watched write once it is stored, so the page still shows the media as unwatched.
   await app.electronApp.evaluate(({ ipcMain }, action) => {
     const original = ipcMain._invokeHandlers.get('db-history')
@@ -684,19 +618,18 @@ test('external media keeps a watched mark that is still saving when the length c
       return reply
     })
   }, 'updateSubscriptionState')
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
   const video = await waitForPlayback(page)
   await video.evaluate(seekAsViewer, 1)
-  await expect.poll(async () => (await savedExternalEntry(page, mediaUrl))?.isWatched).toBe(false)
+  await expect.poll(async () => (await savedExternalEntry(page, TWITCH_VOD_URL))?.isWatched).toBe(false)
   await video.evaluate(element => { element.currentTime = element.duration - 0.1; return element.play() })
   await expect.poll(() => app.electronApp.evaluate(() => typeof globalThis.releaseWatchedMark)).toBe('function')
-  expect((await savedExternalEntry(page, mediaUrl))?.isWatched).toBe(false)
+  expect((await savedExternalEntry(page, TWITCH_VOD_URL))?.isWatched).toBe(false)
   // Another format changes the length, so the next save writes the whole record.
   await page.evaluate(videoId => {
     const entry = window.$store.getters.getHistoryCacheById[videoId]
     window.$store.commit('upsertToHistoryCache', { ...entry, lengthSeconds: 1 })
-  }, new URL(mediaUrl).href)
+  }, new URL(TWITCH_VOD_URL).href)
   // Paused, so that no save during playback follows the mark
   await video.evaluate(element => element.pause())
   // The seek also saves once it completes, which must happen while the mark is pending.
@@ -706,7 +639,7 @@ test('external media keeps a watched mark that is still saving when the length c
   }))
   await video.evaluate(element => element.dispatchEvent(new Event('pause')))
   await app.electronApp.evaluate(() => globalThis.releaseWatchedMark())
-  await expect.poll(async () => (await savedExternalEntry(page, mediaUrl))?.isWatched).toBe(true)
+  await expect.poll(async () => (await savedExternalEntry(page, TWITCH_VOD_URL))?.isWatched).toBe(true)
   expect((await storedEntry())?.isWatched).toBe(true)
   // The position saved while the mark was pending follows it.
   await expect.poll(async () => (await storedEntry())?.watchProgress).toBeCloseTo(5, 0)
@@ -717,19 +650,16 @@ test('external media keeps a watched mark that is still saving when the length c
 })
 
 test('external media saves the position of playing media when the app goes to the background', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false)
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
+  await submitSearch(page, TWITCH_VOD_URL)
   const video = await waitForPlayback(page)
-  await expect.poll(() => savedExternalPosition(page, mediaUrl)).toBeGreaterThan(1)
+  await expect.poll(() => savedExternalPosition(page, TWITCH_VOD_URL)).toBeGreaterThan(1)
   // Stops the saves every 2 seconds during playback, so that only hiding the app saves the position
   await page.evaluate(() => {
     const now = Date.now()
     Date.now = () => now
   })
-  const saved = await savedExternalPosition(page, mediaUrl)
+  const saved = await savedExternalPosition(page, TWITCH_VOD_URL)
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(saved + 1)
   const position = await video.evaluate(element => element.currentTime)
   // Android can close a background app without notice, so this is the last chance to save.
@@ -737,34 +667,28 @@ test('external media saves the position of playing media when the app goes to th
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
     document.dispatchEvent(new Event('visibilitychange'))
   })
-  await expect.poll(() => savedExternalPosition(page, mediaUrl)).toBeGreaterThanOrEqual(position)
+  await expect.poll(() => savedExternalPosition(page, TWITCH_VOD_URL)).toBeGreaterThanOrEqual(position)
   expect(await video.evaluate(element => element.paused)).toBe(false)
 })
 
 test('external media saves on pause in semi-auto mode without periodically saving', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false)
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
   await page.evaluate(() => window.$store.dispatch('updateWatchedProgressSavingMode', 'semi-auto'))
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
   const video = await waitForPlayback(page)
   // Past the playback after which the media joins the history
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(6)
-  expect(await savedExternalPosition(page, mediaUrl)).toBeNull()
+  expect(await savedExternalPosition(page, TWITCH_VOD_URL)).toBeNull()
   await video.evaluate(element => element.pause())
   const pausedTime = await video.evaluate(element => element.currentTime)
-  await expect.poll(() => savedExternalPosition(page, mediaUrl)).toBeCloseTo(pausedTime, 1)
+  await expect.poll(() => savedExternalPosition(page, TWITCH_VOD_URL)).toBeCloseTo(pausedTime, 1)
 })
 
 test('external media playback counts towards watch stats only while they are enabled', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
   const watchedSeconds = () => page.evaluate(() => Object.values(window.$store.getters.getWatchSecondsByDate)
     .reduce((total, seconds) => total + seconds, 0))
-  await prepareTwitchYtDlp(app, page, mediaUrl, false)
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
+  await submitSearch(page, TWITCH_VOD_URL)
   const video = await waitForPlayback(page)
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(3)
   await video.evaluate(element => element.pause())
@@ -779,12 +703,9 @@ test('external media playback counts towards watch stats only while they are ena
 })
 
 test('external media keeps playing in the mini player while browsing and returning', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false)
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
   await page.evaluate(() => window.$store.dispatch('updateHideSideBarOnWatchPages', false))
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
   const video = await (await waitForPlayback(page)).elementHandle()
   const player = page.locator('.ftVideoPlayer')
   await goTo(page, 'history')
@@ -802,14 +723,12 @@ test.describe('in the TV layout', () => {
   test.use({ seed: { settings: { tvLayout: true } } })
 
   test('external media plays on the whole screen, where Back shows the controls and then returns to the page', async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-    const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-    await prepareTwitchYtDlp(app, page, mediaUrl, false)
+    await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
     await goTo(page, 'history')
     // The rail's search opens the search field, which opens links of other sites.
     await page.locator('.tvNavRail').getByRole('button', { name: 'Search', exact: true }).click()
     const searchInput = page.locator('.topNav .searchInput input')
-    await searchInput.fill(mediaUrl)
+    await searchInput.fill(TWITCH_VOD_URL)
     await searchInput.press('Enter')
     await waitForPlayback(page)
     const player = page.locator(`${activeTab} .ftVideoPlayer`)
@@ -825,12 +744,9 @@ test.describe('in the TV layout', () => {
 })
 
 test('external media keeps background pause and completion positions after switching tabs', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false)
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
   await page.evaluate(() => window.$store.dispatch('updateWatchedProgressSavingMode', 'semi-auto'))
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
   await waitForPlayback(page)
   const video = page.locator('.videoPlayer video')
   // Past the playback after which the media joins the history
@@ -840,62 +756,53 @@ test('external media keeps background pause and completion positions after switc
   await expect(page.locator(`${activeTab} .externalMedia`)).toHaveCount(0)
   await video.evaluate(element => element.pause())
   const pausedTime = await video.evaluate(element => element.currentTime)
-  await expect.poll(() => savedExternalPosition(page, mediaUrl)).toBeCloseTo(pausedTime, 1)
+  await expect.poll(() => savedExternalPosition(page, TWITCH_VOD_URL)).toBeCloseTo(pausedTime, 1)
   await video.evaluate(element => { element.currentTime = element.duration - 0.1; return element.play() })
   await expect.poll(() => video.evaluate(element => element.ended)).toBe(true)
-  await expect.poll(() => savedExternalPosition(page, mediaUrl)).toBeNull()
+  await expect.poll(() => savedExternalPosition(page, TWITCH_VOD_URL)).toBeNull()
 })
 
 test('external media does not overwrite saved positions from a never-presented tab', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false)
-  await saveExternalHistoryEntry(page, mediaUrl, { watchProgress: 12 })
-  await page.evaluate(url => window.ftElectron.tabs.create({ route: '/external-media', query: { url }, makeActive: false }), mediaUrl)
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
+  await saveExternalHistoryEntry(page, TWITCH_VOD_URL, { watchProgress: 12 })
+  await page.evaluate(url => window.ftElectron.tabs.create({ route: '/external-media', query: { url }, makeActive: false }), TWITCH_VOD_URL)
   const video = page.locator('.videoPlayer video')
   await expect.poll(() => video.evaluate(element => element.readyState)).toBeGreaterThanOrEqual(2)
   await video.evaluate(element => { element.pause(); element.currentTime = 18 })
   await expect.poll(() => video.evaluate(element => element.seeking)).toBe(false)
-  expect(await savedExternalPosition(page, mediaUrl)).toBe(12)
+  expect(await savedExternalPosition(page, TWITCH_VOD_URL)).toBe(12)
 })
 
 for (const newerPosition of [18, 0]) {
   test(`external media keeps newer same-URL progress at ${newerPosition} when a stale paused tab closes`, async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-    const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-    await prepareTwitchYtDlp(app, page, mediaUrl, false)
-    await page.locator(sel.searchInput).fill(mediaUrl)
-    await page.locator(sel.searchInput).press('Enter')
+    await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
+    await submitSearch(page, TWITCH_VOD_URL)
     const olderVideo = await waitForPlayback(page)
     await olderVideo.evaluate(element => element.pause())
     await olderVideo.evaluate(seekAsViewer, 12)
-    await expect.poll(() => savedExternalPosition(page, mediaUrl)).toBeCloseTo(12, 0)
+    await expect.poll(() => savedExternalPosition(page, TWITCH_VOD_URL)).toBeCloseTo(12, 0)
     const olderTabId = await page.evaluate(async () => (await window.ftElectron.tabs.getState()).activeTabId)
     await page.locator(sel.newTabButton).click()
-    await page.locator(sel.searchInput).fill(mediaUrl)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, TWITCH_VOD_URL)
     const newerVideo = await waitForPlayback(page)
     await newerVideo.evaluate(element => element.pause())
     await newerVideo.evaluate(seekAsViewer, newerPosition)
     const expected = newerPosition || null
-    await expect.poll(() => savedExternalPosition(page, mediaUrl)).toBe(expected)
+    await expect.poll(() => savedExternalPosition(page, TWITCH_VOD_URL)).toBe(expected)
     await page.evaluate(id => window.ftElectron.tabs.close(id), olderTabId)
     await expect(page.locator('.videoPlayer video')).toHaveCount(1)
-    expect(await savedExternalPosition(page, mediaUrl)).toBe(expected)
+    expect(await savedExternalPosition(page, TWITCH_VOD_URL)).toBe(expected)
   })
 }
 
 test('external media honors the hide sidebar on watch pages setting', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false)
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
   await page.evaluate(async () => {
     const store = window.$store
     await store.dispatch('updateHideSideBarOnWatchPages', true)
     if (!store.getters.getIsSideNavOpen) store.commit('toggleSideNav')
   })
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
   await expect(page.locator(`${activeTab} .videoPlayer`)).toBeVisible()
 
   const sideNav = page.locator('.sideNav')
@@ -926,15 +833,13 @@ test('external media honors the hide sidebar on watch pages setting', async ({ a
 
 for (const withChat of [false, true]) {
   test(`external chapters use the watch sidebar${withChat ? ' alongside chat' : ' without chat'}`, { tag: '@scale' }, async ({ app, page, uiScale }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     await setWindowSize(app, page, { width: 1800, height: 1000 })
     const mediaUrl = withChat ? 'https://www.twitch.tv/videos/123456789' : 'https://vimeo.com/123456789'
     await prepareTwitchYtDlp(app, page, mediaUrl, false, 'A recording with chapters', [
       { start_time: 0, end_time: 10, title: 'Introduction' },
       { start_time: 10, end_time: 30, title: 'Main segment' }
     ])
-    await page.locator(sel.searchInput).fill(mediaUrl)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, mediaUrl)
     const video = await waitForPlayback(page)
     await video.evaluate(element => element.pause())
     const externalMedia = page.locator(`${activeTab} .externalMedia`)
@@ -998,7 +903,6 @@ for (const withChat of [false, true]) {
 }
 
 test('external media captions open a transcript in the sidebar and the full window dock', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   await setWindowSize(app, page, { width: 1800, height: 1000 })
   const mediaUrl = 'https://vimeo.com/123456789'
   const captionUrl = 'https://captions.example.test/en.vtt'
@@ -1018,8 +922,7 @@ test('external media captions open a transcript in the sidebar and the full wind
     requested_subtitles: { en: { ext: 'vtt', url: captionUrl } },
     subtitles: { en: [{ ext: 'vtt', url: captionUrl }] }
   })
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, mediaUrl)
   const video = await waitForPlayback(page)
   await video.evaluate(element => element.pause())
   const externalMedia = page.locator(`${activeTab} .externalMedia`)
@@ -1071,7 +974,6 @@ test('external media captions open a transcript in the sidebar and the full wind
 })
 
 test('an open phone transcript sheet moves into the full window dock', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   const captionUrl = 'https://captions.example.test/en.vtt'
   await page.route(`${captionUrl}*`, route => route.fulfill({
     status: 200,
@@ -1083,8 +985,7 @@ test('an open phone transcript sheet moves into the full window dock', async ({ 
     requested_subtitles: { en: { ext: 'vtt', url: captionUrl } },
     subtitles: { en: [{ ext: 'vtt', url: captionUrl }] }
   })
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, mediaUrl)
   await (await waitForPlayback(page)).evaluate(element => element.pause())
   // A short landscape window uses the phone sheets and side docks.
   await page.setViewportSize({ width: 960, height: 540 })
@@ -1103,7 +1004,6 @@ test('an open phone transcript sheet moves into the full window dock', async ({ 
 })
 
 test('external media with only TTML captions offers no transcript', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   const captionUrl = 'https://captions.example.test/en.ttml'
   await page.route(`${captionUrl}*`, route => route.fulfill({
     status: 200,
@@ -1115,8 +1015,7 @@ test('external media with only TTML captions offers no transcript', async ({ app
     requested_subtitles: { en: { ext: 'ttml', url: captionUrl } },
     subtitles: { en: [{ ext: 'ttml', url: captionUrl }] }
   })
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, mediaUrl)
   await (await waitForPlayback(page)).evaluate(element => element.pause())
   const externalMedia = page.locator(`${activeTab} .externalMedia`)
   await expect(externalMedia.locator('.externalMediaDetails')).toBeVisible()
@@ -1129,13 +1028,11 @@ test('external media with only TTML captions offers no transcript', async ({ app
 })
 
 test('external chapters use a phone sheet and keep valid scrolling after resizing', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   const mediaUrl = 'https://vimeo.com/123456789'
   await prepareTwitchYtDlp(app, page, mediaUrl, false, '', Array.from({ length: 30 }, (_, index) => ({
     start_time: index, end_time: index + 1, title: `Chapter ${index + 1}`
   })))
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, mediaUrl)
   const video = await waitForPlayback(page)
   await video.evaluate(element => element.pause())
   await setWindowSize(app, page, { width: 375, height: 850 })
@@ -1214,14 +1111,11 @@ test('external chapters use a phone sheet and keep valid scrolling after resizin
 })
 
 test('external media can stop at the end of its current chapter', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false, '', [
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false, '', [
     { start_time: 0, end_time: 6, title: 'First' },
     { start_time: 6, end_time: 30, title: 'Second' },
   ])
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
   const video = await waitForPlayback(page)
   await video.evaluate(element => element.pause())
 
@@ -1236,20 +1130,8 @@ test('external media can stop at the end of its current chapter', async ({ app, 
 })
 
 test('adds a web URL from Downloads and passes it to yt-dlp', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const executable = path.join(app.userDataDir, 'external-download-yt-dlp.sh')
   const argsFile = path.join(app.userDataDir, 'external-download-args.txt')
-  await writeFile(executable, [
-    '#!/bin/sh',
-    `printf '%s\\n' "$@" > '${argsFile}'`
-  ].join('\n'))
-  await chmod(executable, 0o755)
-  await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: app.userDataDir })
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
-    await store.dispatch('updateYtDlpFfmpegSource', 'system')
-  })
+  await installFakeYtDlp(app, page, [`printf '%s\\n' "$@" > '${argsFile}'`], { ytDlpDownloadFolderPath: app.userDataDir })
   await goTo(page, 'downloads')
   await page.getByRole('button', { name: 'Add download' }).click()
   const urlPrompt = page.getByRole('dialog', { name: 'Add download' })
@@ -1274,9 +1156,7 @@ test('adds a web URL from Downloads and passes it to yt-dlp', async ({ app, page
 })
 
 test('opens the template menu from the Download button on external media pages', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   const mediaUrl = 'https://vimeo.com/123456789'
-  const executable = path.join(app.userDataDir, 'external-watch-download-yt-dlp.sh')
   const argsFile = path.join(app.userDataDir, 'external-watch-download-args.txt')
   const response = JSON.stringify({
     title: 'External download video',
@@ -1294,22 +1174,13 @@ test('opens the template menu from the Download button on external media pages',
       tbr: 200
     }]
   })
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
+  await routeDemoMedia(page)
+  await installFakeYtDlp(app, page, [
     'for arg in "$@"; do',
     `  if [ "$arg" = "--ignore-no-formats-error" ]; then printf '%s\\n' '${response}'; exit; fi`,
     'done',
     `printf '%s\\n' "$@" > '${argsFile}'`
-  ].join('\n'))
-  await chmod(executable, 0o755)
-  await routeDemoMedia(page)
-  await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: app.userDataDir })
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
-    await store.dispatch('updateYtDlpFfmpegSource', 'system')
-  })
+  ], { ytDlpDownloadFolderPath: app.userDataDir })
 
   await openLiveStream(page, mediaUrl)
   const downloadButton = page.locator(`${activeTab} .videoOptions`).getByRole('button', { name: 'Download', exact: true })
@@ -1358,7 +1229,6 @@ test('offers in-app playback for downloads of YouTube and other sites', async ({
 
 for (const thumbnail of ['https://static-cdn.jtvnw.net/cf_vods/thumbnail.svg', null]) {
   test(`external media ${thumbnail ? 'with' : 'without'} a thumbnail replaces the previous video's media session artwork`, async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     const mediaSession = () => page.evaluate(() => {
       const metadata = navigator.mediaSession.metadata
       return metadata && { title: metadata.title, artist: metadata.artist, artwork: metadata.artwork.map(image => image.src) }
@@ -1367,11 +1237,9 @@ for (const thumbnail of ['https://static-cdn.jtvnw.net/cf_vods/thumbnail.svg', n
     await openMockedVideo(page)
     await expect.poll(mediaSession).toMatchObject({ artwork: [expect.stringContaining('jNQXAC9IVRw')] })
 
-    const mediaUrl = 'https://www.twitch.tv/videos/123456789'
     if (thumbnail) await page.route(thumbnail, route => fulfillVisualFixture(route, 'video-thumbnail'))
-    await prepareTwitchYtDlp(app, page, mediaUrl, false, '', [], 30, { artists: ['Example Artist'], thumbnail })
-    await page.locator(sel.searchInput).fill(mediaUrl)
-    await page.locator(sel.searchInput).press('Enter')
+    await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false, '', [], 30, { artists: ['Example Artist'], thumbnail })
+    await submitSearch(page, TWITCH_VOD_URL)
     await waitForPlayback(page)
     // Chromium never clears the MPRIS artwork on Linux, so media without a
     // thumbnail needs the app icon to replace the previous video's thumbnail.
@@ -1395,11 +1263,8 @@ for (const thumbnail of ['https://static-cdn.jtvnw.net/cf_vods/thumbnail.svg', n
 }
 
 test('external media uses phone sheets for chat and the description', { tag: '@scale' }, async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false, 'A Twitch broadcast description')
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false, 'A Twitch broadcast description')
+  await submitSearch(page, TWITCH_VOD_URL)
   const externalMedia = page.locator(`${activeTab} .externalMedia`)
   await expect(externalMedia.locator('.externalMediaDescription')).toBeVisible()
   await expect(externalMedia.locator('.twitchChat')).toBeVisible()
@@ -1465,14 +1330,11 @@ test('external media uses phone sheets for chat and the description', { tag: '@s
 })
 
 test('Twitch replay uses the watch chat toggle and side panel', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   await setWindowSize(app, page, { width: 1800, height: 1000 })
 
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false)
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
 
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
   const externalMedia = page.locator(`${activeTab} .externalMedia`)
   expect(await externalMedia.locator('.videoPlayer video').evaluate(video => video.ui.getConfiguration().overflowMenuButtons)).toContain('playback_rate')
   const toggle = externalMedia.locator('.externalMediaDetails').getByRole('button', { name: 'Close Live Chat Replay' })
@@ -1540,12 +1402,9 @@ test('Twitch replay uses the watch chat toggle and side panel', async ({ app, pa
 })
 
 test('returns Twitch replay chat to the sidebar after opening a tab from fullscreen', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false)
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
 
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
   const externalMedia = page.locator(`${activeTab} .externalMedia`)
   const player = externalMedia.locator('.ftVideoPlayer')
   await expect(externalMedia.locator('.sidebarArea .twitchChat')).toBeVisible()
@@ -1570,16 +1429,7 @@ test('returns Twitch replay chat to the sidebar after opening a tab from fullscr
 })
 
 test('plays a Twitch VOD when yt-dlp reports subscriber-only access', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-  const executable = path.join(app.userDataDir, 'twitch-subscriber-yt-dlp.sh')
-  await writeFile(executable, '#!/bin/sh\nif [ "$1" = "--version" ]; then echo 2026.09.01; exit; fi\necho "subscriber-only content" >&2\nexit 1\n')
-  await chmod(executable, 0o755)
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
-  })
+  await installFakeYtDlp(app, page, ['echo "subscriber-only content" >&2', 'exit 1'])
 
   const variantUrl = 'https://vod.example.test/720p60/index-dvr.m3u8'
   const initUrl = 'https://vod.example.test/720p60/init.mp4'
@@ -1631,8 +1481,7 @@ https://vod.example.test/720p60/segment-unmuted.mp4
     headers: { 'Access-Control-Allow-Origin': '*' }
   }))
 
-  await page.locator(sel.searchInput).fill('https://www.twitch.tv/videos/123456789')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.twitch.tv/videos/123456789')
   await expect(page.locator(`${activeTab} .externalMediaDetails`)).toContainText('Subscriber archive')
   await expect(page.locator(`${activeTab} .externalMediaDetails`).getByRole('button', { name: 'Download', exact: true })).toHaveCount(0)
   await expect.poll(() => mutedSegmentRequested).toBe(true)
@@ -1702,8 +1551,7 @@ ${segments.map((name, index) => `${index > 0 ? '#EXT-X-DISCONTINUITY\n' : ''}#EX
 test('Twitch VOD plays on past an audio frame that the decoder rejects', async ({ app, page }) => {
   // The corrupt frame is 2 seconds into the second segment
   await mockTwitchTsVod(app, page, ['hls-audio-video', 'hls-corrupt-audio-frame', 'hls-audio-video'])
-  await page.locator(sel.searchInput).fill('https://www.twitch.tv/videos/123456789')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.twitch.tv/videos/123456789')
   const video = await waitForPlayback(page)
   await expect.poll(async () => {
     const diagnostic = page.locator(`${activeTab} .externalMediaDiagnostic`)
@@ -1726,8 +1574,7 @@ test('external media reports undecodable audio and retries from where it failed'
     await damageHeld
     await route.fallback()
   })
-  await page.locator(sel.searchInput).fill('https://www.twitch.tv/videos/123456789')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.twitch.tv/videos/123456789')
   const video = await waitForPlayback(page)
   // Shaka's MediaSource recovery would decode the rejected packets again. A
   // seek into unbuffered media, such as each recovery's own, allows the next
@@ -1751,15 +1598,13 @@ test('external media reports undecodable audio and retries from where it failed'
 })
 
 test('external media retries a stream that failed to load from its saved position', async ({ app, page }) => {
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
   await mockTwitchTsVod(app, page, ['hls-audio-video', 'hls-audio-video', 'hls-audio-video', 'hls-audio-video', 'hls-audio-video'])
   let playlistAvailable = false
   await page.route('https://vod.example.test/*/index-dvr.m3u8', route => playlistAvailable
     ? route.fallback()
     : route.fulfill({ status: 500, headers: { 'Access-Control-Allow-Origin': '*' } }))
-  await saveExternalHistoryEntry(page, mediaUrl, { lengthSeconds: 20, watchProgress: 9 })
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await saveExternalHistoryEntry(page, TWITCH_VOD_URL, { lengthSeconds: 20, watchProgress: 9 })
+  await submitSearch(page, TWITCH_VOD_URL)
   const error = page.locator(`${activeTab} .externalMediaError`)
   await expect(error).toBeVisible({ timeout: 30_000 })
   // The media element reported 0 before it had a position
@@ -1770,7 +1615,6 @@ test('external media retries a stream that failed to load from its saved positio
 })
 
 test('Twitch livestream omits playback speed from player options', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   const mediaUrl = 'https://www.twitch.tv/testchannel'
   await prepareTwitchYtDlp(app, page, mediaUrl, true)
   await page.evaluate(async () => {
@@ -1790,7 +1634,6 @@ test('Twitch livestream omits playback speed from player options', async ({ app,
 
 for (const rememberHistory of [true, false]) {
   test(`Twitch livestream renamed during its first history write ${rememberHistory ? 'saves the new title' : 'saves nothing more once Remember History is off'}`, async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     const mediaUrl = 'https://www.twitch.tv/testchannel'
     // yt-dlp puts the stream title into the description
     await prepareTwitchYtDlp(app, page, mediaUrl, true, 'Stream title')
@@ -1838,13 +1681,11 @@ for (const rememberHistory of [true, false]) {
 }
 
 test('Twitch livestream seeks back through the recording of its broadcast and returns to live', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   const fixture = await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
   const fragmentStart = fixture.indexOf(Buffer.from('moof')) - 4
   expect(fragmentStart).toBeGreaterThan(0)
   const masterUrl = 'https://live.example.test/master.m3u8'
   const liveUrl = 'https://live.example.test/1080.m3u8'
-  const executable = path.join(app.userDataDir, 'twitch-live-rewind-yt-dlp.sh')
   const response = JSON.stringify({
     title: 'A Twitch livestream',
     webpage_url: 'https://www.twitch.tv/testchannel',
@@ -1852,14 +1693,7 @@ test('Twitch livestream seeks back through the recording of its broadcast and re
     manifest_url: masterUrl,
     formats: [{ format_id: '1080p', url: liveUrl, manifest_url: masterUrl, protocol: 'm3u8_native', ext: 'mp4', vcodec: 'avc1.64001f', acodec: 'none', width: 1920, height: 1080 }]
   })
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-    `printf '%s\\n' '${response}'`
-  ].join('\n'))
-  await chmod(executable, 0o755)
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
-  await page.evaluate(() => window.$store.dispatch('updateYtDlpSource', 'system'))
+  await installFakeYtDlp(app, page, response)
 
   // The live playlist only lists the last few segments, the recording every
   // segment since the broadcast started a minute before
@@ -1970,7 +1804,6 @@ async function startTwitchLiveAdBreak(app, page, secondLoads) {
   const liveUrl = 'https://live.example.test/1080.m3u8'
   const firstUrl = 'https://first.example.test/1080.m3u8'
   const secondUrl = 'https://second.example.test/1080.m3u8'
-  const executable = path.join(app.userDataDir, 'twitch-live-ads-yt-dlp.sh')
   const response = JSON.stringify({
     title: 'A Twitch livestream',
     webpage_url: 'https://www.twitch.tv/testchannel',
@@ -1978,14 +1811,7 @@ async function startTwitchLiveAdBreak(app, page, secondLoads) {
     manifest_url: masterUrl,
     formats: [{ format_id: '1080p', url: liveUrl, manifest_url: masterUrl, protocol: 'm3u8_native', ext: 'mp4', vcodec: 'avc1.64001f', acodec: 'none', width: 1920, height: 1080 }]
   })
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-    `printf '%s\\n' '${response}'`
-  ].join('\n'))
-  await chmod(executable, 0o755)
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
-  await page.evaluate(() => window.$store.dispatch('updateYtDlpSource', 'system'))
+  await installFakeYtDlp(app, page, response)
   await mockTwitchLiveVod(app, null)
   // The stream opens on an ad-free session, which later gets an ad break. Finding
   // another session without ads takes a while, during which the first lists ads.
@@ -2067,7 +1893,6 @@ async function expectPlaybackToContinue(video) {
 }
 
 test('Twitch livestream plays an ad-free playlist and replaces it when an ad break starts', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   const { adRequests, isLive, video, ytDlpPlaylistRequested } = await startTwitchLiveAdBreak(app, page, true)
   await expect.poll(isLive).toBe(true)
   await expectPlaybackToContinue(video)
@@ -2076,7 +1901,6 @@ test('Twitch livestream plays an ad-free playlist and replaces it when an ad bre
 })
 
 test('Twitch livestream plays its ads when the ad-free replacement fails to load', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   const { adRequests, isLive, video } = await startTwitchLiveAdBreak(app, page, false)
   await expect.poll(() => adRequests.length).toBeGreaterThan(0)
   await expect.poll(isLive).toBe(true)
@@ -2085,14 +1909,12 @@ test('Twitch livestream plays its ads when the ad-free replacement fails to load
 })
 
 test('Twitch livestream plays yt-dlp\'s playlist when the ad-free one fails to load at the start', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   const fixture = await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
   const fragmentStart = fixture.indexOf(Buffer.from('moof')) - 4
   expect(fragmentStart).toBeGreaterThan(0)
   const masterUrl = 'https://live.example.test/master.m3u8'
   const liveUrl = 'https://live.example.test/1080.m3u8'
   const adFreeUrl = 'https://first.example.test/1080.m3u8'
-  const executable = path.join(app.userDataDir, 'twitch-live-fallback-yt-dlp.sh')
   const response = JSON.stringify({
     title: 'A Twitch livestream',
     webpage_url: 'https://www.twitch.tv/testchannel',
@@ -2100,14 +1922,7 @@ test('Twitch livestream plays yt-dlp\'s playlist when the ad-free one fails to l
     manifest_url: masterUrl,
     formats: [{ format_id: '1080p', url: liveUrl, manifest_url: masterUrl, protocol: 'm3u8_native', ext: 'mp4', vcodec: 'avc1.64001f', acodec: 'none', width: 1920, height: 1080 }]
   })
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-    `printf '%s\\n' '${response}'`
-  ].join('\n'))
-  await chmod(executable, 0o755)
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
-  await page.evaluate(() => window.$store.dispatch('updateYtDlpSource', 'system'))
+  await installFakeYtDlp(app, page, response)
   await mockTwitchLiveVod(app, null)
   const master = url => `#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=6000000,CODECS="avc1.64001f",RESOLUTION=1920x1080\n${url}\n`
   await mockTwitchAdFreeLivePlaylists(app, [{ playlist: master(adFreeUrl) }])
@@ -2203,22 +2018,17 @@ ${sequence.map(index => `#EXT-X-PROGRAM-DATE-TIME:${new Date(liveStart + index *
 }
 
 test('Twitch livestream loads another session when its playlist fails to load without one to return to', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   await expectSecondTwitchSessionToPlay(app, page, false)
 })
 
 test('Twitch livestream loads the ad-free session it finds when its playlist fails to load meanwhile', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   await expectSecondTwitchSessionToPlay(app, page, true)
 })
 
 test('external media starts at the default playback speed', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false)
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
   await page.evaluate(() => window.$store.dispatch('updateDefaultPlayback', 1.5))
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
 
   const video = page.locator(`${activeTab} .videoPlayer video`)
   await waitForPlayback(page)
@@ -2226,9 +2036,7 @@ test('external media starts at the default playback speed', async ({ app, page }
 })
 
 test('external media opens in the external player from its page and from lists', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false)
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
   const executable = path.join(app.userDataDir, 'capture-player-arguments.mjs')
   const capturedArguments = path.join(app.userDataDir, 'player-arguments.json')
   await writeFile(executable, "import { writeFileSync } from 'node:fs'\nwriteFileSync(process.argv[2], JSON.stringify(process.argv.slice(3)))\n")
@@ -2249,8 +2057,7 @@ test('external media opens in the external player from its page and from lists',
     }
   }
 
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
   const video = await waitForPlayback(page)
   await video.evaluate(element => element.pause())
   await video.evaluate(seekAsViewer, 12)
@@ -2258,7 +2065,7 @@ test('external media opens in the external player from its page and from lists',
   await answerNextMessageBox(app, 1)
   await page.locator(`${activeTab} .externalMediaDetails`).getByRole('button', { name: 'Open in mpv' }).click()
   // The player continues where and how fast the page played.
-  await expect.poll(async () => (await launchedArguments())?.at(-1)).toBe(mediaUrl)
+  await expect.poll(async () => (await launchedArguments())?.at(-1)).toBe(TWITCH_VOD_URL)
   const [start, speed] = (await launchedArguments()).slice(0, 2)
   expect(Number(start.replace('--start=', ''))).toBeGreaterThanOrEqual(12)
   expect(speed).toBe('--speed=1.5')
@@ -2270,15 +2077,13 @@ test('external media opens in the external player from its page and from lists',
   await goTo(page, 'history')
   const item = page.locator(`${activeTab} .ft-list-item`, { hasText: 'A Twitch broadcast' })
   await item.locator('.title').click()
-  await expect.poll(async () => (await launchedArguments())?.at(-1)).toBe(mediaUrl)
+  await expect.poll(async () => (await launchedArguments())?.at(-1)).toBe(TWITCH_VOD_URL)
   await expect(page).toHaveURL(/#\/history/)
   await expect(item.locator('.videoWatched')).toBeVisible()
 })
 
 test('external media applies and saves the playback settings of its platform channel', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false, '', [], 30, {
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false, '', [], 30, {
     channel: 'Test Channel',
     channel_url: 'https://www.twitch.tv/testchannel'
   })
@@ -2288,8 +2093,7 @@ test('external media applies and saves the playback settings of its platform cha
     await store.dispatch('updateChannelPlaybackSpeeds', JSON.stringify({ 'twitch:testchannel': 1.75, other: 1.25 }))
     await store.dispatch('updateChannelVolumes', JSON.stringify({ 'twitch:testchannel': 0.4 }))
   })
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
 
   const video = page.locator(`${activeTab} .videoPlayer video`)
   await waitForPlayback(page)
@@ -2304,9 +2108,7 @@ test('external media applies and saves the playback settings of its platform cha
 })
 
 test('Twitch replay retries a failed page and refreshes once after seeking settles', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false)
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
   await app.electronApp.evaluate(({ ipcMain }) => {
     globalThis.twitchReplayRequests = 0
     ipcMain.removeHandler('twitch-chat-replay-page')
@@ -2334,8 +2136,7 @@ test('Twitch replay retries a failed page and refreshes once after seeking settl
     })
   })
 
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
   // Loading the page under load must not use up the 5s retry delay's budget.
   await expect.poll(() => app.electronApp.evaluate(() => globalThis.twitchReplayRequests)).toBeGreaterThan(0)
   await expect(page.locator(`${activeTab} .twitchChat`).getByText('Recovered chat')).toBeVisible()
@@ -2357,9 +2158,7 @@ test('Twitch replay retries a failed page and refreshes once after seeking settl
 })
 
 test('Twitch replay keeps loading chat when cursor requests fail integrity checks', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false)
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
   await app.electronApp.evaluate(({ ipcMain }) => {
     globalThis.twitchReplayPositions = []
     ipcMain.removeHandler('twitch-chat-replay-page')
@@ -2390,8 +2189,7 @@ test('Twitch replay keeps loading chat when cursor requests fail integrity check
     })
   })
 
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
   const chat = page.locator(`${activeTab} .twitchChat`)
   await expect(chat.getByText('After boundary')).toBeVisible()
   await expect(chat.getByText('Boundary chat')).toHaveCount(1)
@@ -2400,9 +2198,7 @@ test('Twitch replay keeps loading chat when cursor requests fail integrity check
 })
 
 test('Twitch replay waits for a seek to settle before fetching from the new position', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false)
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
   await app.electronApp.evaluate(({ ipcMain }) => {
     globalThis.twitchReplayPositions = []
     ipcMain.removeHandler('twitch-chat-replay-page')
@@ -2429,8 +2225,7 @@ test('Twitch replay waits for a seek to settle before fetching from the new posi
     })
   })
 
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
   const video = page.locator(`${activeTab} .videoPlayer video`)
   await video.evaluate(element => element.pause())
   await expect.poll(() => app.electronApp.evaluate(() => globalThis.twitchReplayPositions.length)).toBe(1)
@@ -2451,9 +2246,7 @@ test('Twitch replay waits for a seek to settle before fetching from the new posi
 })
 
 test('Twitch replay continues past a page with no usable messages', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
-  await prepareTwitchYtDlp(app, page, mediaUrl, false)
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
   await app.electronApp.evaluate(({ ipcMain }) => {
     ipcMain.removeHandler('twitch-chat-replay-page')
     ipcMain.handle('twitch-chat-replay-page', async (_event, _videoId, position) => {
@@ -2481,14 +2274,12 @@ test('Twitch replay continues past a page with no usable messages', async ({ app
     })
   })
 
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, TWITCH_VOD_URL)
   await page.locator(`${activeTab} .videoPlayer video`).evaluate(video => video.pause())
   await expect(page.locator(`${activeTab} .twitchChat`).getByText('Chat after empty page')).toBeVisible()
 })
 
 test('Twitch live chat scrolls like the YouTube chat panel', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   await setWindowSize(app, page, { width: 1800, height: 1000 })
 
   const mediaUrl = 'https://www.twitch.tv/testchannel'
@@ -2633,34 +2424,22 @@ test('opens a pasted external media URL with trailing whitespace', async ({ page
 })
 
 test('impersonates Chrome when extracting and downloading Rumble videos', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-  const executable = path.join(app.userDataDir, 'rumble-yt-dlp.sh')
   const argumentsFile = path.join(app.userDataDir, 'rumble-download-arguments.txt')
   const mediaUrl = 'https://rumble.com/v123456-example.html'
   const response = JSON.stringify({ title: 'Rumble video', formats: [] })
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
+  await installFakeYtDlp(app, page, [
     `case " $* " in *' --paths '*) printf '%s\\n' "$@" > '${argumentsFile}' ;; esac`,
     'case " $* " in',
     `  *' --impersonate chrome '*) printf '%s\\n' '${response}' ;;`,
     '  *) printf "%s\\n" "ERROR: [Rumble] Unable to download webpage: HTTP Error 403: Forbidden" >&2; exit 1 ;;',
     'esac'
-  ].join('\n'))
-  await chmod(executable, 0o755)
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
-  })
+  ])
 
   const info = await page.evaluate(url => window.ftElectron.ytDlpGetPlaybackInfo(url), mediaUrl)
   expect(info).toMatchObject({ title: 'Rumble video' })
 
   await page.evaluate(async () => {
     await window.$store.dispatch('updateEnableDownloads', true)
-    await window.$store.dispatch('updateYtDlpFfmpegSource', 'system')
   })
   await expect.poll(() => page.evaluate(url => window.ftElectron.ytDlpDownload({ externalUrl: url, title: 'Rumble video', mode: 'video' }), mediaUrl))
     .not.toBeNull()
@@ -2670,9 +2449,6 @@ test('impersonates Chrome when extracting and downloading Rumble videos', async 
 })
 
 test('retries failed external playback with configured cookies', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-  const executable = path.join(app.userDataDir, 'cookie-retry-yt-dlp.sh')
   const cookiePath = path.join(app.userDataDir, 'playback-cookies.txt')
   const mediaUrl = 'https://videos.example.test/cookie-required'
   const response = JSON.stringify({
@@ -2681,9 +2457,8 @@ test('retries failed external playback with configured cookies', async ({ app, p
   })
   await writeFile(cookiePath, '# Netscape HTTP Cookie File\nvideos.example.test\tFALSE\t/\tTRUE\t4102444800\tsession\tsigned-in\n')
   // yt-dlp receives a copy of the cookie file.
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
+  await routeDemoMedia(page)
+  await installFakeYtDlp(app, page, [
     'previous=',
     'for argument do',
     `  if [ "$previous" = --cookies ] && grep -q signed-in "$argument"; then printf '%s\\n' '${response}'; exit; fi`,
@@ -2691,18 +2466,13 @@ test('retries failed external playback with configured cookies', async ({ app, p
     'done',
     'printf "%s\\n" "ERROR: Sign in to view this video" >&2',
     'exit 1'
-  ].join('\n'))
-  await chmod(executable, 0o755)
-  await routeDemoMedia(page)
-  await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpPlaybackCookiesPath: cookiePath })
+  ], { ytDlpPlaybackCookiesPath: cookiePath })
   await page.evaluate(async () => {
     const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
     await store.dispatch('updateYtDlpPlaybackAuthMode', 'file')
   })
 
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, mediaUrl)
   await expect(page.locator('.externalMediaError')).toContainText('Sign in to view this video')
   await page.getByRole('button', { name: 'Try with configured cookies' }).click()
   await expect(page.locator('.externalMediaDetails h1')).toHaveText('Cookie protected video')
@@ -2710,27 +2480,18 @@ test('retries failed external playback with configured cookies', async ({ app, p
 })
 
 test('offers cookie retry only after an unauthenticated external extraction', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-  const executable = path.join(app.userDataDir, 'failing-external-yt-dlp.sh')
   const cookiePath = path.join(app.userDataDir, 'playback-cookies.txt')
   await writeFile(cookiePath, '# Netscape HTTP Cookie File\n')
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
+  await installFakeYtDlp(app, page, [
     'printf "%s\\n" "ERROR: Unable to extract video" >&2',
     'exit 1'
-  ].join('\n'))
-  await chmod(executable, 0o755)
-  await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpPlaybackCookiesPath: cookiePath })
+  ], { ytDlpPlaybackCookiesPath: cookiePath })
   await page.evaluate(async () => {
     const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
     await store.dispatch('updateYtDlpPlaybackAuthMode', 'file')
   })
 
-  await page.locator(sel.searchInput).fill('https://videos.example.test/unavailable')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://videos.example.test/unavailable')
   await expect(page.locator('.externalMediaError')).toContainText('Unable to extract video')
   await page.getByRole('button', { name: 'Try with configured cookies' }).click()
   await expect(page.locator('.externalMediaError')).toContainText('Unable to extract video')
@@ -2751,10 +2512,8 @@ test('offers cookie retry only after an unauthenticated external extraction', as
 })
 
 test('plays a non-YouTube URL and shows the available yt-dlp metadata', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   await page.clock.setFixedTime(new Date('2026-10-09T12:00:00Z'))
 
-  const executable = path.join(app.userDataDir, 'external-media-yt-dlp.sh')
   const capturedArgs = path.join(app.userDataDir, 'external-media-args.txt')
   const mediaUrl = 'https://videos.example.test/episode-1'
   const nextMediaUrl = 'https://videos.example.test/episode-2'
@@ -2827,13 +2586,6 @@ test('plays a non-YouTube URL and shows the available yt-dlp metadata', async ({
       fragments: [{ url: storyboardUrl, duration: 30 }]
     }
   })
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-    `printf '%s\\n' "$@" > '${capturedArgs}'`,
-    `case "$*" in *episode-2*) printf '%s\\n' '${nextResponse}' ;; *) printf '%s\\n' '${response}' '${storyboardResponse}' ;; esac`
-  ].join('\n'))
-  await chmod(executable, 0o755)
   await routeDemoMedia(page)
   await page.route('https://videos.example.test/favicon.ico*', route => fulfillVisualFixture(route, 'avatar'))
   await page.route(avatarUrl, route => route.fulfill({
@@ -2846,10 +2598,12 @@ test('plays a non-YouTube URL and shows the available yt-dlp metadata', async ({
     headers: { 'access-control-allow-origin': '*' },
     body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQMAAAAl21bAAAAA1BMVEUzZpk7I4HSAAAACklEQVQI12NgAAAAAgAB4iG8MwAAAABJRU5ErkJggg==', 'base64')
   }))
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
+  await installFakeYtDlp(app, page, [
+    `printf '%s\\n' "$@" > '${capturedArgs}'`,
+    `case "$*" in *episode-2*) printf '%s\\n' '${nextResponse}' ;; *) printf '%s\\n' '${response}' '${storyboardResponse}' ;; esac`
+  ])
   await page.evaluate(async () => {
     const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
     await store.dispatch('updateUseSponsorBlock', true)
     await store.dispatch('updateCurrentLocale', 'en-US')
   })
@@ -2859,8 +2613,7 @@ test('plays a non-YouTube URL and shows the available yt-dlp metadata', async ({
     if (request.url().includes('/api/skipSegments')) sponsorBlockRequests.push(request.url())
   })
 
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, mediaUrl)
   await expect(page).toHaveURL(/#\/external-media\?url=/)
   await expect(page.locator(`${activeTab} .externalMediaDetails h1`)).toHaveText('An example episode')
   await expect(page.locator(`${activeTab} .externalMediaDetails`)).toContainText('Example creator')
@@ -3016,8 +2769,7 @@ test('plays a non-YouTube URL and shows the available yt-dlp metadata', async ({
   expect(args).not.toContain('--extractor-args')
   expect(args[args.indexOf('--format') + 1]).toBe('bestvideo*+bestaudio/best,mhtml')
 
-  await page.locator(sel.searchInput).fill(nextMediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, nextMediaUrl)
   await expect(page.locator(`${activeTab} .externalMediaDetails h1`)).toHaveText('Another episode')
   await expect(metadata.locator('.publishedDate')).toHaveText('Jul 16, 2019')
   await expect(metadata.locator('.publishedTimeAgo')).toHaveText('7 years ago')
@@ -3036,9 +2788,6 @@ test('plays a non-YouTube URL and shows the available yt-dlp metadata', async ({
 })
 
 test('expands a metadata-only description card', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-  const executable = path.join(app.userDataDir, 'external-media-metadata-only.sh')
   const mediaUrl = 'https://videos.example.test/metadata-only'
   const response = JSON.stringify({
     title: 'Metadata-only episode',
@@ -3050,22 +2799,14 @@ test('expands a metadata-only description card', async ({ app, page }) => {
     tags: ['documentary'],
     formats: [{ format_id: 'webm', url: DEMO_MEDIA_URL, protocol: 'https', ext: 'webm', vcodec: 'vp9', acodec: 'opus' }]
   })
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-    `printf '%s\\n' '${response}'`
-  ].join('\n'))
-  await chmod(executable, 0o755)
   await routeDemoMedia(page)
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
+  await installFakeYtDlp(app, page, response)
   await page.evaluate(async () => {
     const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
     await store.dispatch('updateUiScale', 95)
   })
 
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, mediaUrl)
   await waitForPlayback(page)
   const ratings = page.locator(`${activeTab} .externalMediaDetails .likeBarContainer`)
   await expect(page.locator(`${activeTab} .publishedDate, ${activeTab} .publishedTimeAgo, ${activeTab} .videoViews`)).toHaveCount(0)
@@ -3091,9 +2832,6 @@ test('expands a metadata-only description card', async ({ app, page }) => {
 })
 
 test('shows an upcoming external stream before formats are available', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-  const executable = path.join(app.userDataDir, 'upcoming-external-yt-dlp.sh')
   const mediaUrl = 'https://videos.example.test/upcoming'
   const response = JSON.stringify({
     title: 'Upcoming stream',
@@ -3103,20 +2841,9 @@ test('shows an upcoming external stream before formats are available', async ({ 
     license: 'Creative Commons',
     formats: []
   })
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-    `printf '%s\\n' '${response}'`
-  ].join('\n'))
-  await chmod(executable, 0o755)
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
-  })
+  await installFakeYtDlp(app, page, response)
 
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, mediaUrl)
   await expect(page.locator(`${activeTab} .externalMediaDetails h1`)).toHaveText('Upcoming stream')
   await expect(page.locator(`${activeTab} .externalMediaDetails .likeBarContainer`)).toHaveCount(0)
   await expect(page.locator(`${activeTab} .externalMediaBadges`)).toContainText('Upcoming')
@@ -3150,8 +2877,7 @@ for (const layout of [
       await store.dispatch('updateDefaultViewingMode', viewingMode)
       await store.dispatch('updateHideLiveChatReplay', hideChat)
     }, { viewingMode, hideChat })
-    await page.locator(sel.searchInput).fill(mediaUrl)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, mediaUrl)
     const loading = page.locator(`${activeTab} .externalMediaLoading`)
     await expect(loading).toBeVisible()
     await page.setViewportSize(size)
@@ -3182,27 +2908,15 @@ for (const layout of [
 }
 
 test('shows a recoverable extraction error in the player area', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-  const executable = path.join(app.userDataDir, 'external-media-failing-yt-dlp.sh')
   const releaseGate = path.join(app.userDataDir, 'release-extraction')
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
+  await routeDemoMedia(page)
+  await installFakeYtDlp(app, page, [
     `while [ ! -f '${releaseGate}' ]; do sleep 0.1; done`,
     'printf "%s\\n" "ERROR: [generic] Unable to download webpage: HTTP Error 503: Service Unavailable. The handshake operation timed out (caused by TransportError: The handshake operation timed out)" >&2',
     'exit 1'
-  ].join('\n'))
-  await chmod(executable, 0o755)
-  await routeDemoMedia(page)
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
-  })
+  ])
 
-  await page.locator(sel.searchInput).fill('https://videos.example.test/unavailable')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://videos.example.test/unavailable')
   const state = page.locator(`${activeTab} .externalMediaState`)
   await expect(state).toContainText('Fetching streams with yt-dlp…')
   await page.setViewportSize({ width: 375, height: 667 })
@@ -3235,32 +2949,17 @@ test('shows a recoverable extraction error in the player area', async ({ app, pa
 })
 
 test('shows the extractor reason when external media has no formats', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-  const executable = path.join(app.userDataDir, 'external-media-no-formats.sh')
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
+  await installFakeYtDlp(app, page, [
     'printf "%s\\n" "WARNING: [Instagram] example: No CSRF token set by Instagram API" "WARNING: [Instagram] There is no video in this post" "WARNING: No video formats found!" "WARNING: Requested format is not available" >&2',
     `printf '%s\\n' '${JSON.stringify({ title: 'Example post', formats: [] })}'`
-  ].join('\n'))
-  await chmod(executable, 0o755)
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
-  })
+  ])
 
-  await page.locator(sel.searchInput).fill('https://www.instagram.com/p/example/')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.instagram.com/p/example/')
   const diagnostic = page.locator(`${activeTab} .externalMediaError .externalMediaDiagnostic`)
   await expect(diagnostic).toHaveText('[Instagram] There is no video in this post')
 })
 
 test('plays a progressive external format when yt-dlp omits codec fields', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-  const executable = path.join(app.userDataDir, 'external-media-missing-codecs.sh')
   const mediaUrl = 'https://clips.twitch.tv/example'
   const response = JSON.stringify({
     title: 'Example clip',
@@ -3272,21 +2971,10 @@ test('plays a progressive external format when yt-dlp omits codec fields', async
       height: 360
     }]
   })
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-    `printf '%s\\n' '${response}'`
-  ].join('\n'))
-  await chmod(executable, 0o755)
   await routeDemoMedia(page)
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
-  })
+  await installFakeYtDlp(app, page, response)
 
-  await page.locator(sel.searchInput).fill(mediaUrl)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, mediaUrl)
   await expect(page.locator(`${activeTab} .videoPlayer`)).toBeVisible({ timeout: 3000 })
   await waitForPlayback(page)
 })
@@ -3297,42 +2985,26 @@ for (const [name, mediaUrl, format] of [
   ['a Streamable MP4 without an audio codec', 'https://streamable.com/example', { format_id: 'mp4', ext: 'mp4', vcodec: 'h264', width: 1280, height: 720 }]
 ]) {
   test(`plays ${name}`, async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-    const executable = path.join(app.userDataDir, 'external-media-direct-mp4.sh')
     const streamUrl = 'https://media.example.test/video.mp4'
     const response = JSON.stringify({
       title: name,
       formats: [{ ...format, url: streamUrl, protocol: 'https' }]
     })
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-      `printf '%s\\n' '${response}'`
-    ].join('\n'))
-    await chmod(executable, 0o755)
     const media = Buffer.from((await readFile(path.join(repoRoot, 'e2e', 'fixtures', 'media', 'post-live-video.mp4.b64'), 'utf8')).replaceAll('\n', ''), 'base64')
     await page.route(streamUrl, route => route.fulfill({
       contentType: 'video/mp4',
       headers: { 'content-length': String(media.length), 'accept-ranges': 'bytes' },
       body: media
     }))
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateYtDlpSource', 'system')
-    })
+    await installFakeYtDlp(app, page, response)
 
-    await page.locator(sel.searchInput).fill(mediaUrl)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, mediaUrl)
     await expect(page.locator(`${activeTab} .videoPlayer`)).toBeVisible({ timeout: 20000 })
     await waitForPlayback(page)
   })
 }
 
 test('keeps protected media headers with a long external storyboard', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
   const media = await readFile(DEMO_MEDIA_PATH)
   const receivedHeaders = []
   const captionHeaders = []
@@ -3384,7 +3056,6 @@ test('keeps protected media headers with a long external storyboard', async ({ a
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
 
   try {
-    const executable = path.join(app.userDataDir, 'external-media-cookie-stream.sh')
     const streamUrl = `http://127.0.0.1:${server.address().port}/foo/video.webm`
     const captionUrl = `http://127.0.0.1:${server.address().port}/foo/captions.vtt`
     const siblingUrl = `http://127.0.0.1:${server.address().port}/foobar/ping`
@@ -3424,9 +3095,7 @@ test('keeps protected media headers with a long external storyboard', async ({ a
         }))
       }
     })
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
+    await installFakeYtDlp(app, page, [
       'previous=""',
       'for argument in "$@"; do',
       '  if [ "$previous" = "--cookies" ]; then',
@@ -3435,17 +3104,13 @@ test('keeps protected media headers with a long external storyboard', async ({ a
       '  previous="$argument"',
       'done',
     `printf '%s\\n' '${response}' '${storyboardResponse}'`
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
+    ])
     await page.evaluate(async () => {
       const store = window.$store
-      await store.dispatch('updateYtDlpSource', 'system')
       await store.dispatch('updateEnableSubtitlesByDefault', true)
     })
 
-    await page.locator(sel.searchInput).fill('https://www.tiktok.com/@example/video/123')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.tiktok.com/@example/video/123')
     await waitForPlayback(page)
     await expect.poll(() => captionHeaders.length).toBeGreaterThan(0)
     expect(receivedHeaders.length).toBeGreaterThan(0)
@@ -3473,8 +3138,6 @@ test('keeps protected media headers with a long external storyboard', async ({ a
 })
 
 test('uses configured playback cookies for external streams', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
   const media = await readFile(DEMO_MEDIA_PATH)
   const server = createServer((request, response) => {
     if (!request.headers.cookie?.includes('account_session=test-token')) {
@@ -3490,7 +3153,6 @@ test('uses configured playback cookies for external streams', async ({ app, page
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
 
   try {
-    const executable = path.join(app.userDataDir, 'external-media-auth-stream.sh')
     const cookiePath = path.join(app.userDataDir, 'external-media-auth-cookies.txt')
     const streamUrl = `http://127.0.0.1:${server.address().port}/video.webm`
     const response = JSON.stringify({
@@ -3498,22 +3160,14 @@ test('uses configured playback cookies for external streams', async ({ app, page
       formats: [{ format_id: '360', url: streamUrl, protocol: 'http', ext: 'webm', height: 360 }]
     })
     await writeFile(cookiePath, '127.0.0.1\tFALSE\t/\tFALSE\t4102444800\taccount_session\ttest-token\n')
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-      `printf '%s\\n' '${response}'`
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpPlaybackCookiesPath: cookiePath })
+    await installFakeYtDlp(app, page, response, { ytDlpPlaybackCookiesPath: cookiePath })
     await page.evaluate(async () => {
       const store = window.$store
-      await store.dispatch('updateYtDlpSource', 'system')
       await store.dispatch('updateYtDlpPlaybackAuthMode', 'file')
       await store.dispatch('updateYtDlpCookieUses', ['playback'])
     })
 
-    await page.locator(sel.searchInput).fill('https://www.tiktok.com/@example/video/123')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.tiktok.com/@example/video/123')
     await waitForPlayback(page)
   } finally {
     server.closeAllConnections()
@@ -3522,8 +3176,6 @@ test('uses configured playback cookies for external streams', async ({ app, page
 })
 
 test('deduplicates cookies separately for parent and subdomain streams', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
   const server = createServer((request, response) => {
     const expectedCookie = request.headers.host.startsWith('media.localhost:')
       ? 'account_session=shared-token'
@@ -3533,7 +3185,6 @@ test('deduplicates cookies separately for parent and subdomain streams', async (
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
 
   try {
-    const executable = path.join(app.userDataDir, 'external-media-cookie-scopes.sh')
     const cookiePath = path.join(app.userDataDir, 'external-media-cookie-scopes.txt')
     const streamUrls = ['localhost', 'media.localhost'].map(host =>
       `http://${host}:${server.address().port}/video.webm`
@@ -3549,16 +3200,9 @@ test('deduplicates cookies separately for parent and subdomain streams', async (
       'localhost\tFALSE\t/\tFALSE\t4102444800\taccount_session\thost-token',
       ''
     ].join('\n'))
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-      `printf '%s\\n' '${response}'`
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpPlaybackCookiesPath: cookiePath })
+    await installFakeYtDlp(app, page, response, { ytDlpPlaybackCookiesPath: cookiePath })
     await page.evaluate(async () => {
       const store = window.$store
-      await store.dispatch('updateYtDlpSource', 'system')
       await store.dispatch('updateYtDlpPlaybackAuthMode', 'file')
       await window.ftElectron.ytDlpGetPlaybackInfo('https://media.example.test/video', true)
     })
@@ -3573,8 +3217,6 @@ test('deduplicates cookies separately for parent and subdomain streams', async (
 })
 
 test('decodes and deduplicates format cookies for browser-authenticated external streams', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
   const quotedCookies = 'space_token="a b"; quote_token="a\\"b"; slash_token="a\\\\b"; semi_token="a\\073b"; byte_token="a\\351b"'
   const expectedCookies = `account_session=test-token==; chain_token=test/value=; ${quotedCookies}`
   const media = await readFile(DEMO_MEDIA_PATH)
@@ -3592,7 +3234,6 @@ test('decodes and deduplicates format cookies for browser-authenticated external
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
 
   try {
-    const executable = path.join(app.userDataDir, 'external-media-browser-auth.sh')
     const capturedArgs = path.join(app.userDataDir, 'external-media-browser-args.txt')
     const streamUrl = `http://127.0.0.1:${server.address().port}/video.webm`
     const response = JSON.stringify({
@@ -3606,17 +3247,12 @@ test('decodes and deduplicates format cookies for browser-authenticated external
         cookies: `account_session="test-token=="; Domain=127.0.0.1; Path=/; chain_token="test\\057value\\075"; Domain=127.0.0.1; Path=/; ${quotedCookies}`
       }))
     })
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
+    await installFakeYtDlp(app, page, [
       `printf '%s\\n' "$@" > '${capturedArgs}'`,
       `printf '%s\\n' '${response}'`
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
+    ])
     await page.evaluate(async () => {
       const store = window.$store
-      await store.dispatch('updateYtDlpSource', 'system')
       await store.dispatch('updateYtDlpPlaybackAuthMode', 'browser')
       await store.dispatch('updateYtDlpPlaybackCookiesBrowser', 'firefox')
       await store.dispatch('updateYtDlpCookieUses', ['playback'])
@@ -3627,8 +3263,7 @@ test('decodes and deduplicates format cookies for browser-authenticated external
     })
     expect(await page.evaluate(async url => (await fetch(url)).status, streamUrl)).toBe(200)
 
-    await page.locator(sel.searchInput).fill('https://www.tiktok.com/@example/video/123')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.tiktok.com/@example/video/123')
     await waitForPlayback(page)
     const args = (await readFile(capturedArgs, 'utf8')).trim().split('\n')
     expect(args).toContain('--cookies-from-browser')
@@ -3640,9 +3275,6 @@ test('decodes and deduplicates format cookies for browser-authenticated external
 })
 
 test('skips a TikTok codec unsupported by the player when a compatible stream exists', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-  const executable = path.join(app.userDataDir, 'external-media-unsupported-codec.sh')
   const unsupportedUrl = 'https://codec.example.test/video.mp4'
   const response = JSON.stringify({
     title: 'Example short video',
@@ -3651,33 +3283,19 @@ test('skips a TikTok codec unsupported by the player when a compatible stream ex
       { format_id: 'bytevc1-720', url: unsupportedUrl, protocol: 'https', ext: 'mp4', vcodec: 'h265', acodec: 'aac', width: 720, height: 1280 }
     ]
   })
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-    `printf '%s\\n' '${response}'`
-  ].join('\n'))
-  await chmod(executable, 0o755)
   await routeDemoMedia(page)
   await page.route(unsupportedUrl, async route => route.fulfill({
     status: 200,
     contentType: 'video/mp4',
     body: await readFile(DEMO_MEDIA_PATH)
   }))
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
-  })
+  await installFakeYtDlp(app, page, response)
 
-  await page.locator(sel.searchInput).fill('https://www.tiktok.com/@example/video/123')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.tiktok.com/@example/video/123')
   await waitForPlayback(page)
 })
 
 test('tries an accessible H.265 stream when another codec URL is blocked', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-  const executable = path.join(app.userDataDir, 'external-media-h265-fallback.sh')
   const blockedUrl = 'https://codec.example.test/blocked.mp4'
   const fallbackUrl = 'https://codec.example.test/fallback.mp4'
   const response = JSON.stringify({
@@ -3687,12 +3305,6 @@ test('tries an accessible H.265 stream when another codec URL is blocked', async
       { format_id: 'h265-720', url: fallbackUrl, protocol: 'https', ext: 'mp4', vcodec: 'h265', acodec: 'aac', width: 720, height: 1280 }
     ]
   })
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-    `printf '%s\\n' '${response}'`
-  ].join('\n'))
-  await chmod(executable, 0o755)
   const mp4Base64 = await readFile(path.join(repoRoot, 'e2e', 'fixtures', 'media', 'post-live-video.mp4.b64'), 'utf8')
   const media = Buffer.from(mp4Base64.replaceAll('\n', ''), 'base64')
   await page.route(blockedUrl, route => route.fulfill({ status: 403 }))
@@ -3702,32 +3314,18 @@ test('tries an accessible H.265 stream when another codec URL is blocked', async
     headers: { 'content-length': String(media.length), 'accept-ranges': 'bytes' },
     body: media
   }))
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
-  })
+  await installFakeYtDlp(app, page, response)
 
-  await page.locator(sel.searchInput).fill('https://www.tiktok.com/@example/video/123')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.tiktok.com/@example/video/123')
   await waitForPlayback(page)
 })
 
 test('plays an H.264 MP4 when yt-dlp supplies short codec names', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-  const executable = path.join(app.userDataDir, 'external-media-h264.sh')
   const streamUrl = 'https://mp4.example.test/video.mp4'
   const response = JSON.stringify({
     title: 'Example H.264 video',
     formats: [{ format_id: 'h264-540', url: streamUrl, protocol: 'https', ext: 'mp4', vcodec: 'h264', acodec: 'aac', width: 540, height: 960 }]
   })
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-    `printf '%s\\n' '${response}'`
-  ].join('\n'))
-  await chmod(executable, 0o755)
   const mp4Base64 = await readFile(path.join(repoRoot, 'e2e', 'fixtures', 'media', 'post-live-video.mp4.b64'), 'utf8')
   const media = Buffer.from(mp4Base64.replaceAll('\n', ''), 'base64')
   await page.route(streamUrl, route => route.fulfill({
@@ -3736,14 +3334,9 @@ test('plays an H.264 MP4 when yt-dlp supplies short codec names', async ({ app, 
     headers: { 'content-length': String(media.length), 'accept-ranges': 'bytes' },
     body: media
   }))
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
-  })
+  await installFakeYtDlp(app, page, response)
 
-  await page.locator(sel.searchInput).fill('https://www.tiktok.com/@example/video/123')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.tiktok.com/@example/video/123')
   await waitForPlayback(page)
 })
 
@@ -3754,12 +3347,9 @@ for (const [label, creatorMetadata, artist, avatar] of [
   ['no creator information', {}, '', false]
 ]) {
   test(`plays an audio-only SoundCloud HLS stream with ${label}`, async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
     const mediaUrl = 'https://soundcloud.com/example-artist/example-track'
     const playlistUrl = 'https://audio.example.test/playlist.m3u8'
     const segmentUrl = 'https://audio.example.test/segment.mp3'
-    const executable = path.join(app.userDataDir, 'soundcloud-yt-dlp.sh')
     const response = JSON.stringify({
       title: 'Example Track',
       ...creatorMetadata,
@@ -3771,12 +3361,6 @@ for (const [label, creatorMetadata, artist, avatar] of [
         { format_id: 'http_mp3_1_0', url: segmentUrl, protocol: 'http', ext: 'mp3', vcodec: 'none', acodec: 'mp3' }
       ]
     })
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-      `printf '%s\\n' '${response}'`
-    ].join('\n'))
-    await chmod(executable, 0o755)
     await page.route(musicCreatorAvatarUrl, route => fulfillVisualFixture(route, 'avatar'))
     await page.route('https://audio.example.test/artwork.svg', route => fulfillVisualFixture(route, 'video-thumbnail'))
     await page.route(playlistUrl, route => route.fulfill({
@@ -3787,14 +3371,9 @@ for (const [label, creatorMetadata, artist, avatar] of [
       contentType: 'audio/mpeg',
       body: await readFile(path.join(repoRoot, 'e2e', 'fixtures', 'media', 'demo-audio.mp3'))
     }))
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateYtDlpSource', 'system')
-    })
+    await installFakeYtDlp(app, page, response)
 
-    await page.locator(sel.searchInput).fill(mediaUrl)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, mediaUrl)
     await waitForPlayback(page)
     const player = page.locator(`${activeTab} .videoPlayer`)
     await expect(player.locator('video')).toHaveClass(/audioOnly/)
@@ -3813,9 +3392,6 @@ for (const [label, creatorMetadata, artist, avatar] of [
 }
 
 test('does not show an audio-only player when a video site blocks its video streams', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-  const executable = path.join(app.userDataDir, 'external-media-blocked-video.sh')
   const response = JSON.stringify({
     title: 'Example short video',
     formats: [
@@ -3823,30 +3399,16 @@ test('does not show an audio-only player when a video site blocks its video stre
       { format_id: 'video', url: 'https://blocked-video.example.test/stream.mp4', protocol: 'https', ext: 'mp4', vcodec: 'h264', acodec: 'aac', width: 576, height: 1024 }
     ]
   })
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-    `printf '%s\\n' '${response}'`
-  ].join('\n'))
-  await chmod(executable, 0o755)
   await routeDemoMedia(page)
   await page.route('https://blocked-video.example.test/stream.mp4', route => route.fulfill({ status: 403 }))
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
-  })
+  await installFakeYtDlp(app, page, response)
 
-  await page.locator(sel.searchInput).fill('https://www.tiktok.com/@example/video/123')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.tiktok.com/@example/video/123')
   await expect(page.locator(`${activeTab} .externalMediaError`)).toBeVisible()
   await expect(page.locator(`${activeTab} .videoPlayer`)).toHaveCount(0)
 })
 
 test('plays an audio-only HLS stream from external media', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-  const executable = path.join(app.userDataDir, 'external-media-audio-hls.sh')
   const manifestUrl = 'https://audio.example.test/playlist.m3u8'
   const segmentUrl = 'https://audio.example.test/segment.m4a'
   const response = JSON.stringify({
@@ -3861,12 +3423,6 @@ test('plays an audio-only HLS stream from external media', async ({ app, page })
       acodec: 'mp4a.40.2'
     }]
   })
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-    `printf '%s\\n' '${response}'`
-  ].join('\n'))
-  await chmod(executable, 0o755)
   const media = Buffer.from((await readFile(path.join(repoRoot, 'e2e/fixtures/media/post-live-audio.m4a.b64'), 'utf8')).replaceAll('\n', ''), 'base64')
   await page.route(manifestUrl, route => route.fulfill({
     contentType: 'application/vnd.apple.mpegurl',
@@ -3882,15 +3438,13 @@ ${segmentUrl}
 `
   }))
   await page.route(segmentUrl, route => route.fulfill({ contentType: 'audio/mp4', body: media }))
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
+  await installFakeYtDlp(app, page, response)
   await page.evaluate(async () => {
     const store = window.$store
     await store.dispatch('updateAmbientMode', true)
-    await store.dispatch('updateYtDlpSource', 'system')
   })
 
-  await page.locator(sel.searchInput).fill('https://www.mixcloud.com/example/show/')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.mixcloud.com/example/show/')
   await expect.poll(async () => {
     const diagnostic = page.locator(`${activeTab} .externalMediaDiagnostic`)
     if (await diagnostic.count()) return await diagnostic.textContent()
@@ -3904,9 +3458,6 @@ ${segmentUrl}
 })
 
 test('plays both streams when an external clip has separate audio and codec-free video', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-  const executable = path.join(app.userDataDir, 'external-media-separate-tracks.sh')
   const videoUrl = 'https://coub.example.test/video.mp4'
   const audioUrl = 'https://coub.example.test/audio.m4a'
   const response = JSON.stringify({
@@ -3916,25 +3467,17 @@ test('plays both streams when an external clip has separate audio and codec-free
       { format_id: 'video', url: videoUrl, protocol: 'https', ext: 'mp4', acodec: 'none' }
     ]
   })
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-    `printf '%s\\n' '${response}'`
-  ].join('\n'))
-  await chmod(executable, 0o755)
   const videoBytes = Buffer.from((await readFile(path.join(repoRoot, 'e2e/fixtures/media/post-live-video.mp4.b64'), 'utf8')).replaceAll('\n', ''), 'base64')
   const audioBytes = Buffer.from((await readFile(path.join(repoRoot, 'e2e/fixtures/media/post-live-long-audio.m4a.b64'), 'utf8')).replaceAll('\n', ''), 'base64')
   await page.route(videoUrl, route => route.fulfill({ contentType: 'video/mp4', body: videoBytes }))
   await page.route(audioUrl, route => route.fulfill({ contentType: 'audio/mp4', body: audioBytes }))
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
+  await installFakeYtDlp(app, page, response)
   await page.evaluate(async () => {
     const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
     await store.dispatch('updateWatchedPercentageThreshold', 100)
   })
 
-  await page.locator(sel.searchInput).fill('https://coub.com/view/example')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://coub.com/view/example')
   const video = page.locator(`${activeTab} .videoPlayer video`)
   const audio = page.locator(`${activeTab} .externalMediaCompanionAudio`)
   // Under load a poll round trip can take longer than the looping soundtrack
@@ -4045,7 +3588,6 @@ test.describe('with a playlist that removes watched entries', () => {
   })
 
   test('the media page keeps an entry until the longer soundtrack\'s length is known', async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     let releaseAudio
     const audioReady = new Promise(resolve => { releaseAudio = resolve })
     await prepareCompanionAudioYtDlp(app, page, () => audioReady)
@@ -4073,9 +3615,6 @@ test.describe('with a playlist that removes watched entries', () => {
 })
 
 test('uses companion audio only for a selected video-only legacy format', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-  const executable = path.join(app.userDataDir, 'external-media-mixed-formats.sh')
   const videoUrl = 'https://coub.example.test/video.mp4'
   const audioUrl = 'https://coub.example.test/audio.m4a'
   const response = JSON.stringify({
@@ -4086,25 +3625,14 @@ test('uses companion audio only for a selected video-only legacy format', async 
       { format_id: 'video', url: videoUrl, protocol: 'https', ext: 'mp4', acodec: 'none', width: 1280, height: 720, tbr: 200 }
     ]
   })
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-    `printf '%s\\n' '${response}'`
-  ].join('\n'))
-  await chmod(executable, 0o755)
   await routeDemoMedia(page)
   const videoBytes = Buffer.from((await readFile(path.join(repoRoot, 'e2e/fixtures/media/post-live-video.mp4.b64'), 'utf8')).replaceAll('\n', ''), 'base64')
   const audioBytes = Buffer.from((await readFile(path.join(repoRoot, 'e2e/fixtures/media/post-live-long-audio.m4a.b64'), 'utf8')).replaceAll('\n', ''), 'base64')
   await page.route(videoUrl, route => route.fulfill({ contentType: 'video/mp4', body: videoBytes }))
   await page.route(audioUrl, route => route.fulfill({ contentType: 'audio/mp4', body: audioBytes }))
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
-  })
+  await installFakeYtDlp(app, page, response)
 
-  await page.locator(sel.searchInput).fill('https://coub.com/view/mixed')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://coub.com/view/mixed')
   const player = page.locator(`${activeTab} .videoPlayer`)
   const video = player.locator('video')
   const audio = page.locator(`${activeTab} .externalMediaCompanionAudio`)
@@ -4134,9 +3662,6 @@ for (const [name, videoCodec] of [
   ['keeps HLS video enabled when its codec metadata is missing', undefined]
 ]) {
   test(name, async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-    const executable = path.join(app.userDataDir, 'external-media-hls-variant.sh')
     const masterUrl = 'https://hls.example.test/master.m3u8'
     const variantUrl = 'https://hls.example.test/1080.m3u8'
     const segmentUrl = 'https://hls.example.test/segment.mp4'
@@ -4155,12 +3680,6 @@ for (const [name, videoCodec] of [
         height: 1080
       }]
     })
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-      `printf '%s\\n' '${response}'`
-    ].join('\n'))
-    await chmod(executable, 0o755)
     await page.route(masterUrl, route => route.fulfill({ status: 403 }))
     await page.route(variantUrl, route => route.fulfill({
       status: 200,
@@ -4180,15 +3699,10 @@ ${segmentUrl}
       contentType: 'video/mp4',
       body: await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
     }))
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateYtDlpSource', 'system')
-    })
+    await installFakeYtDlp(app, page, response)
 
     const variantRequested = page.waitForRequest(variantUrl)
-    await page.locator(sel.searchInput).fill('https://www.dailymotion.com/video/example')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.dailymotion.com/video/example')
     await variantRequested
     await expect(page.locator(`${activeTab} .videoPlayer video`)).not.toHaveClass(/audioOnly/)
     await expect.poll(async () => {
@@ -4204,8 +3718,6 @@ ${segmentUrl}
 }
 
 test('passes yt-dlp headers to HLS media segments', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
   const media = await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
   const server = createServer((request, response) => {
     if (request.headers.referer !== 'https://www.dailymotion.com/') {
@@ -4234,7 +3746,6 @@ segment.mp4
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
 
   try {
-    const executable = path.join(app.userDataDir, 'external-media-hls-headers.sh')
     const manifestUrl = `http://127.0.0.1:${server.address().port}/media/variant.m3u8`
     const response = JSON.stringify({
       title: 'Header protected HLS video',
@@ -4251,20 +3762,9 @@ segment.mp4
         http_headers: { Referer: 'https://www.dailymotion.com/' }
       }]
     })
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-      `printf '%s\\n' '${response}'`
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateYtDlpSource', 'system')
-    })
+    await installFakeYtDlp(app, page, response)
 
-    await page.locator(sel.searchInput).fill('https://www.dailymotion.com/video/example')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.dailymotion.com/video/example')
     await waitForPlayback(page)
   } finally {
     server.closeAllConnections()
@@ -4287,7 +3787,6 @@ test.describe('with a followed podcast feed', () => {
   })
 
   test('the watch queue plays feed episodes between YouTube videos', async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     await mockPlayableWatchPage(app, page)
     await prepareTwitchYtDlp(app, page, 'https://media.example.test/', false)
     // Registered last, so it takes precedence over the catch-all routes of the mocks.
@@ -4367,7 +3866,6 @@ test.describe('with a playlist of podcast episodes', () => {
   })
 
   test('a playlist continues from YouTube videos through its episodes and removes them once watched', async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     await mockPlayableWatchPage(app, page)
     await prepareTwitchYtDlp(app, page, 'https://media.example.test/', false)
     const tab = await page.evaluate(() => window.ftElectron.tabs.create({ route: '/watch/jNQXAC9IVRw?playlistId=listen-later&playlistType=user&playlistItemId=item-video', makeActive: false }))
@@ -4427,7 +3925,6 @@ test.describe('with a playlist that mixes episodes and videos', () => {
   }
 
   test('skips back to episodes and returns to the playlist after the queue on either page', async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     await mockPlayableWatchPage(app, page)
     await prepareTwitchYtDlp(app, page, 'https://media.example.test/', false)
     const tab = await page.evaluate(() => window.ftElectron.tabs.create({ route: '/watch/jNQXAC9IVRw?playlistId=mixed&playlistType=user&playlistItemId=item-video', makeActive: false }))
@@ -4475,7 +3972,6 @@ test.describe('with a playlist that mixes episodes and videos', () => {
   })
 
   test('a playlist set to Music Mode plays in it on either page until the player turns it off or the tab leaves it', async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     await mockPlayableWatchPage(app, page)
     await prepareTwitchYtDlp(app, page, 'https://media.example.test/', false)
     await page.evaluate(async entries => {
@@ -4523,7 +4019,6 @@ test.describe('with a playlist that mixes episodes and videos', () => {
   })
 
   test('the media page follows the watch page\'s Autoplay choice for the playlist', async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     await mockPlayableWatchPage(app, page)
     await prepareTwitchYtDlp(app, page, 'https://media.example.test/', false)
     await page.evaluate(() => window.$store.dispatch('updateAutoplayPlaylists', false))
@@ -4551,7 +4046,6 @@ test.describe('with a playlist that mixes episodes and videos', () => {
   })
 
   test('the media page lists the playlist beside the episode and in a phone sheet', async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     await prepareTwitchYtDlp(app, page, 'https://media.example.test/', false)
     const tab = await page.evaluate(url => window.ftElectron.tabs.create({ route: '/external-media', query: { url, playlistId: 'mixed', playlistType: 'user', playlistItemId: 'item-1' }, makeActive: false }), EPISODES[0])
     // The tab plays the playlist shuffled, which the panel lists in its saved order.
@@ -4598,7 +4092,6 @@ test.describe('with a playlist that lists an episode twice', () => {
   test.use({ seed: { playlists: [{ _id: 'repeats', playlistName: 'Repeats', protected: false, videos: [entry(EPISODE, 'item-1'), entry(EPISODE, 'item-again'), VIDEO] }] } })
 
   test('the media page follows the autoplay setting and the tab\'s shuffle and loop', async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     await mockPlayableWatchPage(app, page)
     await prepareTwitchYtDlp(app, page, 'https://media.example.test/', false)
     const tab = await page.evaluate(url => window.ftElectron.tabs.create({ route: '/external-media', query: { url, playlistId: 'repeats', playlistType: 'user', playlistItemId: 'item-1' }, makeActive: false }), EPISODE)
@@ -4666,7 +4159,6 @@ test.describe('with a Twitch account', () => {
   test.use({ seed: { settings: { twitchAccount: { accessToken: ACCESS_TOKEN, id: '42', login: 'exampleviewer', name: 'ExampleViewer', signInId: 'test-sign-in' } } } })
 
   test('Twitch livestreams load as the account, whose chat messages are sent and shown once Twitch confirms them', async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     const ircLines = []
     let confirmSlow = null
     const userState = id => `@badges=;color=#1E90FF;display-name=ExampleViewer;emote-sets=0;${id ? `id=${id};` : ''}mod=0;subscriber=0;user-type= :tmi.twitch.tv USERSTATE #example\r\n`
@@ -4776,7 +4268,6 @@ test.describe('with a Twitch account', () => {
   })
 
   test('sends a Twitch draft to the YouTube translation service only once the user sends it', async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     const ircLines = []
     const youTubeTranslations = []
     await page.route(/\/youtubei\/v1\/comment\/perform_comment_action/, (route, request) => {
@@ -4872,7 +4363,6 @@ test.describe('with a Twitch account', () => {
   })
 
   test('replies to Twitch chat messages in their thread, suggests chatters to mention, and highlights mentions of the account', async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     const ircLines = []
     let socket = null
     const userState = id => `@badges=;color=#1E90FF;display-name=ExampleViewer;emote-sets=0;${id ? `id=${id};` : ''}mod=0;subscriber=0;user-type= :tmi.twitch.tv USERSTATE #example\r\n`
@@ -5015,7 +4505,6 @@ test.describe('with a Twitch account', () => {
     test.use({ seed: { settings: { twitchAccount: { accessToken: ACCESS_TOKEN, id: '42', login: 'exampleviewer', name: 'ExampleViewer', signInId: 'test-sign-in' }, showTwitchChatEmotes: true, showBttvChatEmotes: true } } })
 
     test('the emote picker inserts the emotes the account can send, and its own messages show them', { tag: '@scale' }, async ({ app, page }) => {
-      test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
       await setWindowSize(app, page, { width: 1500, height: 850 })
       const emote = (id, token, type = 'SUBSCRIPTIONS') => ({ id, token, assetType: 'STATIC', type })
       const usable = Array.from({ length: 60 }, (_, index) => emote(`sub${index + 1}`, `chanEmote${index + 1}`))
@@ -5131,7 +4620,6 @@ test.describe('with a Twitch account', () => {
     })
 
     test('Twitch chat shows events, actions, links, and chatters\' cards, and completes emotes and commands', async ({ app, page }) => {
-      test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
       const ircLines = []
       let socket = null
       const userState = id => `@badges=;color=#1E90FF;display-name=ExampleViewer;emote-sets=0;${id ? `id=${id};` : ''}mod=0;subscriber=0;user-type= :tmi.twitch.tv USERSTATE #example\r\n`
@@ -5335,7 +4823,6 @@ test.describe('with a Twitch account', () => {
   })
 
   test('spends channel points on the rewards of a Twitch livestream from its chat', async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     await page.routeWebSocket(/irc-ws\.chat\.twitch\.tv/, ws => {
       ws.onMessage(message => {
         if (!String(message).includes('JOIN #example')) return
@@ -5553,12 +5040,7 @@ test.describe('with a Twitch account', () => {
   })
 
   test('plays a Twitch VOD with the account when yt-dlp fails and Twitch has no previews of it', async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-    const executable = path.join(app.userDataDir, 'twitch-failing-yt-dlp.sh')
-    await writeFile(executable, '#!/bin/sh\nif [ "$1" = "--version" ]; then echo 2026.09.01; exit; fi\necho "Unable to download JSON metadata" >&2\nexit 1\n')
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
-    await page.evaluate(() => window.$store.dispatch('updateYtDlpSource', 'system'))
+    await installFakeYtDlp(app, page, ['echo "Unable to download JSON metadata" >&2', 'exit 1'])
     await app.electronApp.evaluate(({ ipcMain }) => {
       ipcMain.removeHandler('twitch-sub-only-vod')
       ipcMain.handle('twitch-sub-only-vod', () => { throw new Error('Twitch VOD preview is unavailable') })
@@ -5591,8 +5073,7 @@ test.describe('with a Twitch account', () => {
     await page.route(initUrl, route => route.fulfill({ contentType: 'video/mp4', headers: cors, body: fixture.subarray(0, fragmentStart) }))
     await page.route(segmentUrl, route => route.fulfill({ contentType: 'video/mp4', headers: cors, body: fixture.subarray(fragmentStart) }))
 
-    await page.locator(sel.searchInput).fill('https://www.twitch.tv/videos/123456789')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.twitch.tv/videos/123456789')
     await expect(page.locator(`${activeTab} .externalMediaDetails`)).toContainText('Account archive')
     await expect.poll(async () => {
       const diagnostic = page.locator(`${activeTab} .externalMediaDiagnostic`)

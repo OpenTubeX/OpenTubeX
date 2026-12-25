@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { expect, repoRoot, sel, test } from '../../helpers/app.mjs'
+import { expect, repoRoot, test, submitSearch } from '../../helpers/app.mjs'
 import { activeTab } from '../../helpers/player.mjs'
 import { mapExternalPlaybackMetadata } from '../../../src/ytDlpMetadata.js'
 
@@ -64,8 +64,7 @@ ${segments.join('\n')}
     externalMetadata: mapExternalPlaybackMetadata({})
   })
 
-  await page.locator(sel.searchInput).fill('https://www.twitch.tv/videos/123456789')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.twitch.tv/videos/123456789')
   const player = page.locator(`${activeTab} .ftVideoPlayer`)
   const video = player.locator('video')
   await expect.poll(() => video.evaluate(element => element.readyState)).toBeGreaterThanOrEqual(2)

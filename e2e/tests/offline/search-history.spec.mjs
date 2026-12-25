@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection, sel, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, sel, readDatastore, submitSearch } from '../../helpers/app.mjs'
 import { demoPlayerResponse } from '../../helpers/media.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -143,8 +143,7 @@ test.describe('search history suggestions', () => {
     await filters(page).locator('.searchFilterGroup', { hasText: 'Duration' }).getByText('3 - 20 minutes', { exact: true }).click()
     await page.getByRole('button', { name: 'Close', exact: true }).click()
 
-    await page.locator(sel.searchInput).fill('daily news')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'daily news')
     await expect(page.getByRole('heading', { name: 'Search results' })).toBeVisible()
 
     await page.evaluate(() => {
@@ -154,14 +153,10 @@ test.describe('search history suggestions', () => {
     })
     await page.locator(sel.searchInput).press('Enter')
 
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'search-history')
-      const records = contents.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))
-      return records
-        .filter((entry) => entry.query === 'daily news' && !entry.$$deleted)
-        .map((entry) => entry.searchSettings.time)
-        .sort()
-    }).toEqual(['today', 'week'])
+    await expect.poll(() => readDatastore(app.userDataDir, 'search-history')
+      .filter((entry) => entry.query === 'daily news')
+      .map((entry) => entry.searchSettings.time)
+      .sort()).toEqual(['today', 'week'])
 
     await page.locator(sel.searchInput).click()
     const matchingSuggestions = suggestions(page).filter({ hasText: 'daily news' })
@@ -196,24 +191,18 @@ test.describe('search history suggestions', () => {
       })
     })
 
-    await page.locator(sel.searchInput).fill('android tutorial')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'android tutorial')
 
     await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'search-history')
-      const records = contents.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))
+      const records = readDatastore(app.userDataDir, 'search-history')
       return [...new Set(records
-        .filter(entry => !entry.$$deleted && (
+        .filter(entry => (
           entry._id === 'android tutorial' || entry.query === 'android tutorial'
         ))
         .map(entry => entry._id))]
     }).toEqual(['android tutorial'])
 
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'search-history')
-      const records = contents.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))
-      return records.filter(entry => entry._id === 'android tutorial').at(-1)?.query
-    }).toBe('android tutorial')
+    await expect.poll(() => readDatastore(app.userDataDir, 'search-history').find(entry => entry._id === 'android tutorial')?.query).toBe('android tutorial')
   })
 
   test('a YouTube export round trip preserves filter presets for the same query', async ({ page }) => {
@@ -312,11 +301,7 @@ test.describe('search history suggestions', () => {
     await expect(suggestions(page)).toHaveCount(1)
     await expect(suggestions(page).first()).toContainText('baking bread')
 
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'search-history')
-      const records = contents.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))
-      return records.some(record => record._id === 'android tutorial')
-    }).toBe(false)
+    await expect.poll(() => readDatastore(app.userDataDir, 'search-history').some(record => record._id === 'android tutorial')).toBe(false)
 
     ;({ page } = await app.relaunch())
     await page.locator(sel.searchInput).click()
@@ -358,7 +343,7 @@ test.describe('search history suggestions', () => {
     await expect.poll(linkEntries).toEqual([
       { query: `https://youtu.be/${videoId}`, linkType: 'video', title: 'Me at the zoo' },
     ])
-    await expect.poll(() => readDatastore(app.userDataDir, 'search-history')).toContain('"title":"Me at the zoo"')
+    await expect.poll(() => readDatastore(app.userDataDir, 'search-history').map(entry => entry.title)).toContain('Me at the zoo')
 
     await page.locator(sel.backButton).click()
     await expect(page).not.toHaveURL(/#\/watch\//)
@@ -433,6 +418,6 @@ test.describe('search history suggestions', () => {
     await page.evaluate(() => window.__stopWatchingLinkSave())
     await page.unroute('**/youtubei/v1/player**', holdPlayer)
     expect(await linkEntries()).toEqual([])
-    expect(await readDatastore(app.userDataDir, 'search-history')).not.toContain('Cleared Video Title')
+    expect(JSON.stringify(readDatastore(app.userDataDir, 'search-history'))).not.toContain('Cleared Video Title')
   })
 })

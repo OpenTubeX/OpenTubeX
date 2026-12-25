@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection, latestSettings, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, readSettings } from '../../helpers/app.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 const videos = Array.from({ length: 30 }, (_, index) => ({
@@ -48,7 +48,7 @@ for (const [thumbnailSize, playlistThumbnailSize] of [[150, undefined], [150, 80
       let appearance = await goToSettingsSection(page, 'content-appearance')
       await expect(appearance.getByRole('slider', { name: /^Playlist thumbnail size:/ })).toHaveValue(String(expectedSize))
       await page.evaluate(() => window.$store.dispatch('updateThumbnailSize', 60))
-      await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings')).playlistThumbnailSize).toBe(expectedSize)
+      await expect.poll(async () => readSettings(app.userDataDir).playlistThumbnailSize).toBe(expectedSize)
       const relaunched = await app.relaunch()
       appearance = await goToSettingsSection(relaunched.page, 'content-appearance')
       await expect(appearance.getByRole('slider', { name: /^Thumbnail size:/ })).toHaveValue('60')
@@ -97,7 +97,7 @@ test.describe('playlist thumbnail sizing', { tag: '@scale' }, () => {
     await expect(globalSlider).toHaveValue('60')
     await page.locator('.profileTrigger').click()
 
-    await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings')).playlistThumbnailSize).toBe(180)
+    await expect.poll(async () => readSettings(app.userDataDir).playlistThumbnailSize).toBe(180)
     const appearance = await goToSettingsSection(page, 'content-appearance')
     const setting = appearance.locator('.pure-material-slider').filter({ has: page.getByRole('slider', { name: /^Playlist thumbnail size:/ }) })
     await expect(setting.getByRole('slider')).toHaveValue('180')

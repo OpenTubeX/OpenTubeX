@@ -1,4 +1,4 @@
-import { test, expect, goTo } from '../../helpers/app.mjs'
+import { test, expect, goTo, mainProfile } from '../../helpers/app.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
@@ -27,13 +27,7 @@ test.use({
       playNextVideo: false,
       hideRecommendedVideos: false
     },
-    profiles: [{
-      _id: 'allChannels',
-      name: 'All Channels',
-      bgColor: '#000000',
-      textColor: '#FFFFFF',
-      subscriptions: [{ id: CHANNEL_ID, name: 'Music creator', thumbnail: '' }]
-    }],
+    profiles: [mainProfile([{ id: CHANNEL_ID, name: 'Music creator', thumbnail: '' }])],
     subscriptionCache: [{
       _id: CHANNEL_ID,
       videos: [video('music000001', 'Music video', true), video('talk0000001', 'Talk video', false)],

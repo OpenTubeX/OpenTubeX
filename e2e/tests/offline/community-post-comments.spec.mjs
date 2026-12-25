@@ -1,4 +1,4 @@
-import { test, expect, sel } from '../../helpers/app.mjs'
+import { test, expect, submitSearch } from '../../helpers/app.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
 test.use({ seed: { settings: { backendPreference: 'invidious', hideComments: true } } })
@@ -132,8 +132,7 @@ test('shows deleted posts as unavailable instead of an API error', async ({ page
   // must come back the same after closing it, rather than with an empty channel
   await page.evaluate(() => window.$store.dispatch('updateBackendPreference', 'local'))
   await page.evaluate(() => window.ftElectron.tabs.create({ route: '/subscriptions', makeActive: false }))
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/post/e2e-deleted-post')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/post/e2e-deleted-post')
   await expect(message).toBeVisible()
   await page.evaluate(() => window.ftElectron.tabs.close(window.$store.getters.getActiveTabId))
   await expect(message).toBeHidden()

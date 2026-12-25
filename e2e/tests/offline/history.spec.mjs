@@ -1,4 +1,4 @@
-import { chooseSelectOption, test, expect, goTo, goToSettingsSection, setWindowSize, updateInputWithoutScrolling, sel, readDatastore, scrollPageToEnd, expectPageScrollWithinRenderedRange } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, goTo, goToSettingsSection, setWindowSize, updateInputWithoutScrolling, sel, readDatastore, scrollPageToEnd, expectPageScrollWithinRenderedRange, mainProfile } from '../../helpers/app.mjs'
 
 const now = Date.now()
 const DAY = 86_400_000
@@ -43,19 +43,7 @@ async function openHistoryFilters(page) {
 /** Exposes the active tab's router as `window.__historyRouter`. */
 async function exposeHistoryRouter(page) {
   await page.evaluate(() => {
-    const tabContent = document.querySelector('.tabContent[aria-hidden="false"]')
-    function find(vnode) {
-      if (vnode?.component) {
-        if (vnode.component.subTree.el === tabContent) return vnode.component
-        const nested = find(vnode.component.subTree)
-        if (nested) return nested
-      }
-      for (const child of Array.isArray(vnode?.children) ? vnode.children : []) {
-        const nested = find(child)
-        if (nested) return nested
-      }
-    }
-    const instance = find(document.querySelector('#app')._vnode)
+    const instance = window.$component(document.querySelector('.tabContent[aria-hidden="false"]'))
     window.__historyRouter = Reflect.ownKeys(instance.provides).map(key => instance.provides[key])
       .find(value => value?.currentRoute && typeof value.beforeEach === 'function')
   })
@@ -322,12 +310,8 @@ test.describe('watch history', () => {
 
     await expect(markAllButton).toBeDisabled()
 
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'history')
-      const records = contents.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))
-      const latestRecords = Object.values(Object.fromEntries(
-        records.filter(record => record.videoId).map(record => [record.videoId, record])
-      ))
+    await expect.poll(() => {
+      const latestRecords = readDatastore(app.userDataDir, 'history').filter(record => record.videoId)
       return latestRecords.every(record => {
         return record.isLive === true || record.isUpcoming === true || record.isWatched === true
       }) &&
@@ -563,17 +547,7 @@ test.describe('watch history with an immediate watched threshold', () => {
         fetchSubscriptionsAutomatically: false,
         watchedPercentageThreshold: 0,
       },
-      profiles: [{
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [{
-          id: immediateHistoryEntry.authorId,
-          name: immediateHistoryEntry.author,
-          thumbnail: '',
-        }]
-      }],
+      profiles: [mainProfile([{ id: immediateHistoryEntry.authorId, name: immediateHistoryEntry.author, thumbnail: '' }])],
       history: [immediateHistoryEntry],
       subscriptionCache: [{
         _id: immediateHistoryEntry.authorId,
@@ -593,11 +567,7 @@ test.describe('watch history with an immediate watched threshold', () => {
 
     await expect(video).toHaveCount(0)
     await expect(page.getByText('Your history list is currently empty.')).toBeVisible()
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'history')
-      const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-      return records.some(record => record._id === 'ddddddddddd')
-    }).toBe(false)
+    await expect.poll(() => readDatastore(app.userDataDir, 'history').some(record => record._id === 'ddddddddddd')).toBe(false)
   })
 
   test('removes and cleanly re-adds a history entry from the subscriptions feed', async ({ app, page }) => {
@@ -621,11 +591,7 @@ test.describe('watch history with an immediate watched threshold', () => {
     await video.locator('.title').click({ button: 'right' })
     await page.getByRole('menuitem', { name: 'Mark As Watched' }).click()
 
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'history')
-      const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-      return records.filter(record => record.videoId === 'ddddddddddd').at(-1)?.watchProgress
-    }).toBe(0)
+    await expect.poll(() => readDatastore(app.userDataDir, 'history').find(record => record.videoId === 'ddddddddddd')?.watchProgress).toBe(0)
     await expect(video.locator('.watchedProgressBar')).toHaveCount(0)
   })
 })
@@ -652,11 +618,7 @@ test.describe('history cleanup', () => {
     await expect(page.getByText('Old video')).toBeHidden()
     await expect(page.getByText('Recent video')).toBeVisible()
 
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'history')
-      const records = contents.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))
-      return records.some(record => record._id === 'ooooooooooo')
-    }).toBe(false)
+    await expect.poll(() => readDatastore(app.userDataDir, 'history').some(record => record._id === 'ooooooooooo')).toBe(false)
   })
 
   test('deletes all entries when all time is selected', async ({ app, page }) => {
@@ -671,11 +633,7 @@ test.describe('history cleanup', () => {
     await expect(page.getByText('Recent video')).toBeHidden()
     await expect(page.getByText('Old video')).toBeHidden()
 
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'history')
-      const records = contents.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))
-      return records.some(record => ['rrrrrrrrrrr', 'ooooooooooo'].includes(record._id))
-    }).toBe(false)
+    await expect.poll(() => readDatastore(app.userDataDir, 'history').some(record => ['rrrrrrrrrrr', 'ooooooooooo'].includes(record._id))).toBe(false)
   })
 
   test('reports a failure when deleting all entries fails', async ({ page }) => {
@@ -742,11 +700,7 @@ test.describe('legacy watch history', () => {
     await goTo(page, 'history')
     await expect(page.getByText('Legacy imported video')).toBeVisible()
 
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'history')
-      const records = contents.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))
-      return records.find((record) => record._id === 'legacyvideo')
-    }).toMatchObject({ watchProgress: 95, isWatched: true, isLive: false })
+    await expect.poll(() => readDatastore(app.userDataDir, 'history').find((record) => record._id === 'legacyvideo')).toMatchObject({ watchProgress: 95, isWatched: true, isLive: false })
   })
 })
 

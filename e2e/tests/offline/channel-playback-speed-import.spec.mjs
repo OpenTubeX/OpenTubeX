@@ -1,4 +1,4 @@
-import { expect, goToSettingsSection, test } from '../../helpers/app.mjs'
+import { expect, goToSettingsSection, test, mainProfile } from '../../helpers/app.mjs'
 
 const SUBSCRIBED_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 const SAVED_ID = 'UCbbbbbbbbbbbbbbbbbbbbbb'
@@ -9,13 +9,7 @@ test.use({
     settings: {
       channelPlaybackSpeeds: JSON.stringify({ [SUBSCRIBED_ID]: 1, [SAVED_ID]: 1.25 })
     },
-    profiles: [{
-      _id: 'allChannels',
-      name: 'All Channels',
-      bgColor: '#000000',
-      textColor: '#FFFFFF',
-      subscriptions: [{ id: SUBSCRIBED_ID, name: 'Alpha Channel', thumbnail: '' }]
-    }]
+    profiles: [mainProfile([{ id: SUBSCRIBED_ID, name: 'Alpha Channel', thumbnail: '' }])]
   }
 })
 

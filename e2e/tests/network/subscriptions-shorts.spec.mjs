@@ -1,4 +1,4 @@
-import { goTo } from '../../helpers/app.mjs'
+import { goTo, mainProfile } from '../../helpers/app.mjs'
 import { test, expect } from '../../helpers/innertube.mjs'
 
 const CHANNEL_ID = 'UCmlzNHg8QiWVutUyFOV2UdQ'
@@ -13,17 +13,7 @@ test.use({
       hideSubscriptionsCommunity: true,
       useCustomShortsPlayer: true
     },
-    profiles: [{
-      _id: 'allChannels',
-      name: 'All Channels',
-      bgColor: '#000000',
-      textColor: '#FFFFFF',
-      subscriptions: [{
-        id: CHANNEL_ID,
-        name: 'The Stock Pot',
-        thumbnail: ''
-      }]
-    }]
+    profiles: [mainProfile([{ id: CHANNEL_ID, name: 'The Stock Pot', thumbnail: '' }])]
   }
 })
 

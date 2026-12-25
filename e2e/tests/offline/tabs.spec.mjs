@@ -3,7 +3,7 @@ import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { expectTabStripSettled } from '../../helpers/tabs.mjs'
 
-import { abortUnmockedRequest, attachOnFailure, test, expect, sel, goTo, goToSettingsSection, clickSearchCancel, expectScrollAtRenderedEnd, openNewWindowFromTabBar, setWindowSize, waitForAppReady } from '../../helpers/app.mjs'
+import { abortUnmockedRequest, attachOnFailure, test, expect, sel, goTo, goToSettingsSection, clickSearchCancel, expectScrollAtRenderedEnd, openNewWindowFromTabBar, setWindowSize, waitForAppReady, mainProfile } from '../../helpers/app.mjs'
 import {
   encryptSyncServerDeviceInfo,
   randomSyncServerDeviceId,
@@ -3227,21 +3227,7 @@ test.describe('background tab shortcuts', () => {
   test.use({
     seed: {
       settings: { fetchSubscriptionsAutomatically: false },
-      profiles: [
-        {
-          _id: 'allChannels',
-          name: 'All Channels',
-          bgColor: '#000000',
-          textColor: '#FFFFFF',
-          subscriptions: [
-            {
-              id: 'UC-test-subscription',
-              name: 'Test subscription',
-              thumbnail: ''
-            }
-          ]
-        }
-      ]
+      profiles: [mainProfile([{ id: 'UC-test-subscription', name: 'Test subscription', thumbnail: '' }])]
     }
   })
 

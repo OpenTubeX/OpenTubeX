@@ -1,4 +1,4 @@
-import { test, expect, goTo, sel, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, goTo, setWindowSize, submitSearch } from '../../helpers/app.mjs'
 
 const getVideoMetadataGap = locator => locator.evaluate(element => {
   const textBounds = (selector) => {
@@ -64,8 +64,7 @@ test.describe('mobile search and settings', { tag: '@scale' }, () => {
         apiUsed: 'local'
       })
     })
-    await page.locator(sel.searchInput).fill('touch')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'touch')
     const title = page.locator('.ft-list-item .title').first()
     const channel = page.locator('.ft-list-item a.channelName').first()
     await expect(title).toHaveText('Clear title')

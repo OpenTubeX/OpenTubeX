@@ -1,4 +1,4 @@
-import { sel, readDatastore } from '../../helpers/app.mjs'
+import { sel, readDatastore, submitSearch } from '../../helpers/app.mjs'
 import { expectTabHighlightAligned } from '../../helpers/tabs.mjs'
 import { test, expect, fixtureKey, YOUTUBE_RESPONSE_TIMEOUT } from '../../helpers/innertube.mjs'
 
@@ -11,8 +11,7 @@ test.describe('channel page', () => {
   test.use({ seed: { settings: { uiRoundness: 200, externalPlayer: 'mpv' } } })
 
   test('loads the GLITCH channel home and playlists tabs', async ({ page }) => {
-    await page.locator(sel.searchInput).fill(GLITCH_CHANNEL_URL)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, GLITCH_CHANNEL_URL)
 
     await expect(page.getByText('GLITCH').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
     await page.getByRole('tab', { name: 'Home' }).click()
@@ -56,8 +55,7 @@ test.describe('channel page', () => {
       return route.fallback()
     })
 
-    await page.locator(sel.searchInput).fill(CHANNEL_URL)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, CHANNEL_URL)
 
     await expect(page).toHaveURL(/#\/channel\/UCSMOQeBJ2RAnuFungnQOxLg/)
     await expect(page.getByText('Blender').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
@@ -244,14 +242,12 @@ test.describe('channel page', () => {
   })
 
   test('subscribing writes the channel to the profile and back out again', async ({ app, page }) => {
-    await page.locator(sel.searchInput).fill(CHANNEL_URL)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, CHANNEL_URL)
     await expect(page.getByText('Blender').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
 
     const readSubscriptions = async () => {
-      const contents = readDatastore(app.userDataDir, 'profiles')
-      const records = contents.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))
-      const main = records.filter((record) => record._id === 'allChannels').at(-1)
+      const records = readDatastore(app.userDataDir, 'profiles')
+      const main = records.find((record) => record._id === 'allChannels')
       return main?.subscriptions?.map((channel) => channel.id) ?? []
     }
 

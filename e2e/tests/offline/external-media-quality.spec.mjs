@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { expect, repoRoot, sel, test } from '../../helpers/app.mjs'
+import { expect, repoRoot, test, submitSearch } from '../../helpers/app.mjs'
 import { activeTab, openPlayerOptions } from '../../helpers/player.mjs'
 import { mapExternalPlaybackMetadata } from '../../../src/ytDlpMetadata.js'
 
@@ -83,8 +83,7 @@ for (const quality of ['1080', '480', 'auto']) {
 
     test('uses the configured default quality for Twitch playback', async ({ app, page }) => {
       await mockTwitchHls(app, page)
-      await page.locator(sel.searchInput).fill('https://www.twitch.tv/videos/123456789')
-      await page.locator(sel.searchInput).press('Enter')
+      await submitSearch(page, 'https://www.twitch.tv/videos/123456789')
       const player = page.locator(`${activeTab} .ftVideoPlayer`)
       await expect.poll(() => player.locator('video').evaluate(video => video.readyState)).toBeGreaterThanOrEqual(2)
       await expect.poll(() => playedQuality(player)).toEqual(quality === 'auto'
@@ -99,8 +98,7 @@ test.describe('external HLS that plays on its own with 1080 default quality', ()
 
   test('picking another quality keeps the position', async ({ app, page }) => {
     await mockTwitchHls(app, page, 3)
-    await page.locator(sel.searchInput).fill('https://www.twitch.tv/videos/123456789')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.twitch.tv/videos/123456789')
     const player = page.locator(`${activeTab} .ftVideoPlayer`)
     const video = player.locator('video')
     const buffered = () => video.evaluate(({ buffered }) => Array.from({ length: buffered.length }, (_, index) => [buffered.start(index), buffered.end(index)].map(Math.round)))

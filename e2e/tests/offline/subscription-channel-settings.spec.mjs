@@ -8,7 +8,7 @@ import {
   openNewWindowFromTabBar,
   waitForAppReady,
   setWindowSize,
-  readDatastore,
+  readDatastore, mainProfile,
 } from '../../helpers/app.mjs'
 
 const CHANNEL_ID = `UC${'0'.repeat(22)}`
@@ -27,13 +27,7 @@ const baseSettings = {
   ytDlpPlaybackCookiesBrowser: 'firefox'
 }
 const profiles = [
-  {
-    _id: 'allChannels',
-    name: 'All Channels',
-    bgColor: '#000000',
-    textColor: '#FFFFFF',
-    subscriptions
-  },
+  mainProfile(subscriptions),
   {
     _id: 'profile-1',
     name: 'Profile 1',
@@ -165,11 +159,9 @@ test('keeps the popover and Subscription Settings manager in sync', async ({ app
   await alphaSettings.getByRole('button', { name: 'More videos per day', exact: true }).click()
 
   await expect.poll(async () => {
-    const contents = readDatastore(app.userDataDir, 'profiles')
-    const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-    const latestProfiles = new Map(records.map(record => [record._id, record]))
+    const records = readDatastore(app.userDataDir, 'profiles')
     return ['allChannels', 'profile-1'].map(profileId => {
-      const channel = latestProfiles.get(profileId).subscriptions
+      const channel = records.find(profile => profile._id === profileId).subscriptions
         .find(subscription => subscription.id === CHANNEL_ID)
       return {
         dailyVideoLimit: channel.dailyVideoLimit,
@@ -226,9 +218,8 @@ test('keeps the popover and Subscription Settings manager in sync', async ({ app
 
   await popover.getByRole('button', { name: 'Unlimited', exact: true }).click()
   await expect.poll(async () => {
-    const contents = readDatastore(app.userDataDir, 'profiles')
-    const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-    const channel = records.filter(record => record._id === 'allChannels').at(-1).subscriptions
+    const records = readDatastore(app.userDataDir, 'profiles')
+    const channel = records.find(record => record._id === 'allChannels').subscriptions
       .find(subscription => subscription.id === CHANNEL_ID)
     return {
       dailyVideoLimit: channel.dailyVideoLimit,
@@ -309,11 +300,9 @@ test('changes subscription settings for selected channels', async ({ app, page }
   await expect(bulkSettings.locator('.dailyVideoLimitCount')).toHaveAttribute('aria-pressed', 'true')
 
   await expect.poll(async () => {
-    const contents = readDatastore(app.userDataDir, 'profiles')
-    const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-    const latestProfiles = new Map(records.map(record => [record._id, record]))
+    const records = readDatastore(app.userDataDir, 'profiles')
     return ['allChannels', 'profile-1'].map(profileId => (
-      latestProfiles.get(profileId).subscriptions
+      records.find(profile => profile._id === profileId).subscriptions
         .filter(channel => [subscriptions[0].id, subscriptions[1].id].includes(channel.id))
         .sort((left, right) => left.id.localeCompare(right.id))
         .map(channel => ({
@@ -389,9 +378,8 @@ test('does not carry a failed popover edit into a later update', async ({ app, p
   await page.evaluate(() => window.resolveFirstChannelSettingsWrite())
 
   await expect.poll(async () => {
-    const contents = readDatastore(app.userDataDir, 'profiles')
-    const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-    const channel = records.filter(record => record._id === 'allChannels').at(-1).subscriptions
+    const records = readDatastore(app.userDataDir, 'profiles')
+    const channel = records.find(record => record._id === 'allChannels').subscriptions
       .find(subscription => subscription.id === CHANNEL_ID)
     return {
       dailyVideoLimit: channel.dailyVideoLimit,

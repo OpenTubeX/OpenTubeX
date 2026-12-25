@@ -1,4 +1,4 @@
-import { abortUnmockedRequest, test, expect, goTo } from '../../helpers/app.mjs'
+import { abortUnmockedRequest, test, expect, goTo, mainProfile } from '../../helpers/app.mjs'
 
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 
@@ -13,17 +13,7 @@ test.use({
       showNewSubscriptionFeed: true,
       useRssFeeds: false
     },
-    profiles: [
-      {
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [
-          { id: CHANNEL_ID, name: 'Channel A', thumbnail: '' }
-        ]
-      }
-    ]
+    profiles: [mainProfile([{ id: CHANNEL_ID, name: 'Channel A', thumbnail: '' }])]
   }
 })
 

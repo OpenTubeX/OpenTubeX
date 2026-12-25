@@ -6,12 +6,9 @@ test('default playlists are created on a fresh profile', async ({ app, page }) =
   await expect(page.getByRole('link', { name: 'Favorites' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Watch Later' })).toBeVisible()
 
-  const db = readDatastore(app.userDataDir, 'playlists')
-  expect(db).toContain('"_id":"favorites"')
-  expect(db).toContain('"_id":"watchLater"')
-  const playlists = db.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-  const watchLater = playlists.find(({ _id }) => _id === 'watchLater')
-  expect(watchLater).toMatchObject({ quickBookmarkIcon: 'clock' })
+  const playlists = readDatastore(app.userDataDir, 'playlists')
+  expect(playlists.map(({ _id }) => _id)).toContain('favorites')
+  expect(playlists.find(({ _id }) => _id === 'watchLater')).toMatchObject({ quickBookmarkIcon: 'clock' })
 
   // Defaults must survive a restart without being duplicated
   await app.relaunch()

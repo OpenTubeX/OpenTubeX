@@ -10,25 +10,7 @@ import {
 } from '../../../src/renderer/helpers/sync-server-sessions.js'
 
 async function enablePhoneTabSwitcher(page) {
-  await page.evaluate(() => {
-    const seen = new Set()
-    let switcher = null
-    const visit = (vnode) => {
-      if (!vnode || typeof vnode !== 'object' || seen.has(vnode)) return
-      seen.add(vnode)
-      if (vnode.component) {
-        const component = vnode.component
-        if (component.type?.__name === 'CapacitorPhoneTabSwitcher') switcher = component
-        visit(component.subTree)
-      }
-      if (Array.isArray(vnode.children)) vnode.children.forEach(visit)
-      if (Array.isArray(vnode.dynamicChildren)) vnode.dynamicChildren.forEach(visit)
-    }
-
-    visit(document.querySelector('#app')._vnode)
-    if (!switcher) throw new Error('Phone tab switcher component was not mounted')
-    switcher.props.enabled = true
-  })
+  await page.evaluate(() => { window.$component('CapacitorPhoneTabSwitcher').props.enabled = true })
   await expect(page.locator('.capacitorPhoneTabSwitcherButton')).toBeVisible()
 }
 

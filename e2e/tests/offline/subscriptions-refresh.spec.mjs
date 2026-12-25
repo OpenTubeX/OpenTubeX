@@ -1,4 +1,4 @@
-import { abortUnmockedRequest, test, expect, goTo, openNewWindowFromTabBar, sel, waitForAppReady } from '../../helpers/app.mjs'
+import { abortUnmockedRequest, test, expect, goTo, openNewWindowFromTabBar, sel, waitForAppReady, mainProfile } from '../../helpers/app.mjs'
 import { largeSubscriptionsSeed } from '../../performance/subscriptions.mjs'
 
 const HOUR = 3_600_000
@@ -77,17 +77,11 @@ function cachedVideoTitle(page, index) {
 }
 
 function profileWith(channelCount) {
-  return {
-    _id: 'allChannels',
-    name: 'All Channels',
-    bgColor: '#000000',
-    textColor: '#FFFFFF',
-    subscriptions: Array.from({ length: channelCount }, (_, index) => ({
-      id: channelId(index),
-      name: `Channel ${index}`,
-      thumbnail: ''
-    }))
-  }
+  return mainProfile(Array.from({ length: channelCount }, (_, index) => ({
+    id: channelId(index),
+    name: `Channel ${index}`,
+    thumbnail: ''
+  })))
 }
 
 function profileWithFilteredChannel() {

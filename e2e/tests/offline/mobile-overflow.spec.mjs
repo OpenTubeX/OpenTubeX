@@ -1,4 +1,4 @@
-import { test, expect, goTo } from '../../helpers/app.mjs'
+import { test, expect, goTo, mainProfile } from '../../helpers/app.mjs'
 
 const title = 'A long video title about food and art that should wrap on a phone ' + 'UnbrokenTitle'.repeat(8)
 const channels = ['Alpha Channel', 'A channel with a longer name', 'UnbrokenChannelName'.repeat(8), 'Delta Channel']
@@ -7,7 +7,7 @@ const channels = ['Alpha Channel', 'A channel with a longer name', 'UnbrokenChan
 test.describe('mobile overflow', { tag: '@scale' }, () => {
   test.use({
     seed: {
-      profiles: [{ _id: 'allChannels', name: 'All Channels', bgColor: '#000000', textColor: '#FFFFFF', subscriptions: channels }],
+      profiles: [mainProfile(channels)],
       history: [{
         _id: 'jNQXAC9IVRw',
         videoId: 'jNQXAC9IVRw',

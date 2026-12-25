@@ -816,11 +816,7 @@ test('navigation persists the receiver position without a manual save', async ({
   await page.locator('.sideNav a[href="#/history"]').first().evaluate(link => link.click())
   await expect(page).toHaveURL(/#\/history/)
   await expect.poll(() => app.electronApp.evaluate(() => globalThis.castTest.stops)).toEqual(['session-id'])
-  await expect.poll(async () => {
-    const contents = readDatastore(app.userDataDir, 'history')
-    return contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-      .filter(record => record.videoId === 'jNQXAC9IVRw').at(-1)?.watchProgress
-  }).toBe(18)
+  await expect.poll(() => readDatastore(app.userDataDir, 'history').find(record => record.videoId === 'jNQXAC9IVRw')?.watchProgress).toBe(18)
 })
 
 for (const failStop of [false, true]) {

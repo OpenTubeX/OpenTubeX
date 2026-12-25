@@ -148,16 +148,7 @@ for (const pending of ['metadata', 'thumbnail']) {
     }
     // Replace the data prop without remounting, as a stable playlistItemId does.
     await page.evaluate(({ videoId }) => {
-      const find = vnode => {
-        if (vnode?.component?.type?.__name === 'FtListVideo') return vnode.component
-        const nested = vnode?.component?.subTree && find(vnode.component.subTree)
-        if (nested) return nested
-        for (const child of Array.isArray(vnode?.children) ? vnode.children : []) {
-          const match = find(child)
-          if (match) return match
-        }
-      }
-      const component = find(document.querySelector('#app').__vue_app__._container._vnode)
+      const component = window.$component('FtListVideo')
       component.props.data = { ...component.props.data, videoId, title: 'Replacement original title' }
     }, { videoId: nextVideoId })
     await expect(card.locator('.title')).toHaveText(nextTitle)

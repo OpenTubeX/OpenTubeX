@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { sel, setPlayerFullscreen, setWindowSize, test, expect } from '../../helpers/app.mjs'
+import { sel, setPlayerFullscreen, setWindowSize, test, expect, submitSearch } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { DEMO_MEDIA_PATH, demoPlayerResponse, routeDemoMedia } from '../../helpers/media.mjs'
@@ -208,8 +208,7 @@ test('keeps metadata errors visible in family-friendly-only mode', async ({ app,
     await store.dispatch('updateShowFamilyFriendlyOnly', true)
   })
 
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=4FEzLc7iBY0')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/watch?v=4FEzLc7iBY0')
 
   await expect(page).toHaveURL(/#\/watch\/4FEzLc7iBY0/)
   await expect(page.locator('.errorMessage')).toContainText('VM operation timed out')

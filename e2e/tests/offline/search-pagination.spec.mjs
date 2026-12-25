@@ -1,4 +1,4 @@
-import { test, expect, sel, abortUnmockedRequest } from '../../helpers/app.mjs'
+import { test, expect, abortUnmockedRequest, submitSearch } from '../../helpers/app.mjs'
 
 test.use({
   seed: {
@@ -50,8 +50,7 @@ test('stops showing the auto-load spinner when search results are exhausted', as
     })
   }, searchSettings)
 
-  await page.locator(sel.searchInput).fill('pagination test')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'pagination test')
 
   await expect(page).toHaveURL(/#\/search\/pagination%20test/)
   await expect(page.getByText('Pagination test result')).toBeVisible()
@@ -115,8 +114,7 @@ async function mockSearchPages(page, continuationResultCount = 1) {
 
 test('keeps loading short search pages until exhausted', async ({ page }) => {
   const requests = await mockSearchPages(page)
-  await page.locator(sel.searchInput).fill('search pagination regression')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'search pagination regression')
 
   await expect(page.getByText('Pagination result 2', { exact: true })).toBeVisible()
   await expect(page.locator('.ft-auto-load-next-page-wrapper')).toHaveCount(0)
@@ -128,8 +126,7 @@ test('keeps loading short search pages until exhausted', async ({ page }) => {
 
 test('waits for scrolling when a search continuation fills the viewport', async ({ page }) => {
   const requests = await mockSearchPages(page, 30)
-  await page.locator(sel.searchInput).fill('search pagination regression')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'search pagination regression')
 
   await expect.poll(() => page.evaluate(() => {
     const store = window.$store
@@ -153,8 +150,7 @@ test('keeps pagination manual when automatic loading is disabled', async ({ page
     await store.dispatch('updateGeneralAutoLoadMorePaginatedItemsEnabled', false)
   })
   const requests = await mockSearchPages(page)
-  await page.locator(sel.searchInput).fill('search pagination regression')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'search pagination regression')
 
   const fetchMore = page.getByRole('button', { name: 'Fetch more results' })
   await expect(fetchMore).toBeVisible()
@@ -187,8 +183,7 @@ test('resumes pagination after an equally sized cached search replacement', asyn
   })
 
   try {
-    await page.locator(sel.searchInput).fill('search pagination regression')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'search pagination regression')
     await expect.poll(() => firstContinuationRequested).toBe(true)
     await expect(page.getByText('Pagination result 1', { exact: true })).toBeVisible()
 
@@ -205,8 +200,7 @@ test('resumes pagination after an equally sized cached search replacement', asyn
       })
     })
 
-    await page.locator(sel.searchInput).fill('cached pagination replacement')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'cached pagination replacement')
     await expect(page.getByText('Cached replacement result', { exact: true })).toBeVisible()
     await expect(page.getByText('Pagination result 2', { exact: true })).toBeVisible()
     await expect(page.locator('.ft-auto-load-next-page-wrapper')).toHaveCount(0)

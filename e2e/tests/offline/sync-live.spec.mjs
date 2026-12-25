@@ -1,5 +1,5 @@
 import { rm } from 'node:fs/promises'
-import { test, expect, createUserDataDir, launchApp, abortUnmockedRequest, goTo, goToSettingsSection, latestSettings, openNewWindowFromTabBar, waitForAppReady, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, createUserDataDir, launchApp, abortUnmockedRequest, goTo, goToSettingsSection, readSettings, openNewWindowFromTabBar, waitForAppReady } from '../../helpers/app.mjs'
 import { encryptSyncDocument, decryptSyncDocument, SYNC_EVENT_CONTEXT, syncCollectionContext } from '../../../src/renderer/helpers/sync-server-privacy.js'
 import { encryptSyncServerDeviceInfo } from '../../../src/renderer/helpers/sync-server-sessions.js'
 
@@ -349,7 +349,7 @@ test.describe('live sync', () => {
       payload: await encryptSyncDocument({ version: 1, type: 'activity', deviceName: 'Phone', changes: [{ key: 'baseTheme', value: 'openTubeXLight' }, { key: 'autoUpdateChannelPlaybackSpeeds', value: true }, { key: 'subscriptionChannelSettings', value: null }] }, key, salt, SYNC_EVENT_CONTEXT)
     })
     wake()
-    await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings')).baseTheme).toBe('openTubeXLight')
+    await expect.poll(async () => readSettings(app.userDataDir).baseTheme).toBe('openTubeXLight')
     await expect(sync.locator('.activityList')).toContainText(/Phone changed Base theme to Tally Light/i)
     await expect.poll(() => waiting.size).toBeGreaterThan(0)
     expect(downloads.slice(baselineDownloads)).toEqual(['settings'])

@@ -1,6 +1,6 @@
 import { createServer } from 'node:http'
 
-import { test, expect, sel, goTo, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, sel, goTo, readDatastore, submitSearch } from '../../helpers/app.mjs'
 import { mockPlayableWatchPage, mockUnplayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 
 const SUBSCRIPTIONS_TAB_ID = 'e2e-subscriptions-tab'
@@ -66,14 +66,7 @@ test.use({
 })
 
 async function readSavedSession(userDataDir) {
-  const contents = readDatastore(userDataDir, 'tab-session')
-  const records = contents
-    .trim()
-    .split('\n')
-    .map((line) => JSON.parse(line))
-    .filter((record) => record._id === 'e2e-window-session' && record.value)
-
-  return records.at(-1)?.value
+  return readDatastore(userDataDir, 'tab-session').find(record => record._id === 'e2e-window-session')?.value
 }
 
 test.describe('skip silence session restore', () => {
@@ -281,8 +274,7 @@ test.describe('restored watch tab startup priority', () => {
           await store.dispatch('updateBackendPreference', 'local')
           await store.dispatch('updateAutoplayVideos', autoplay)
         }, autoplay)
-        await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-        await page.locator(sel.searchInput).press('Enter')
+        await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
         await expect(page.locator('.tabContent[aria-hidden="false"] .videoTitle')).toHaveText(/\S/)
         const state = await page.evaluate(() => window.ftElectron.tabs.getState())
         expect(state.tabs.filter(tab => tab.id !== ACTIVE_WATCH_TAB_ID).every(tab => tab.loadState === 'unloaded')).toBe(true)
@@ -325,8 +317,7 @@ test.describe('restored watch tab startup priority', () => {
       const store = window.$store
       await store.dispatch('updateBackendPreference', 'local')
     })
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await expect.poll(async () => {
       const state = await page.evaluate(() => window.ftElectron.tabs.getState())
       return state.tabs.every(tab => tab.loadState === 'loaded')

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { test, expect, goTo, sel, repoRoot, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, goTo, repoRoot, setWindowSize, submitSearch } from '../../helpers/app.mjs'
 import { activeTab, openCaptionLanguages, openMockedVideo, openPlayerOptions, waitForPlayback } from '../../helpers/player.mjs'
 import { DEMO_MEDIA_MIME_TYPE, DEMO_MEDIA_URL, POST_LIVE_AUDIO_URL, POST_LIVE_VIDEO_URL, demoPlayerResponse, routePostLiveMedia, routeWatchPageHtml } from '../../helpers/media.mjs'
 import { mockPlayableWatchPage, watchHistoryEntry, watchViewHandle } from '../../helpers/watch.mjs'
@@ -1059,8 +1059,7 @@ test.describe('local player request concurrency', () => {
         return route.fallback()
       })
       try {
-        await page.locator(sel.searchInput).fill(`https://www.youtube.com/watch?v=${videoId}`)
-        await page.locator(sel.searchInput).press('Enter')
+        await submitSearch(page, `https://www.youtube.com/watch?v=${videoId}`)
         await expect.poll(() => scriptPending).toBe(true)
         await expect.poll(() => metadataRequested).toBe(true)
         expect(await app.electronApp.evaluate(() => globalThis.loadingTestTokenVideoIds)).toEqual([])
@@ -1068,8 +1067,7 @@ test.describe('local player request concurrency', () => {
         if (changeVideo) {
           const currentMetadataRequest = page.waitForRequest(request => request.url().includes('/youtubei/v1/next') &&
             request.postDataJSON().videoId === currentVideoId)
-          await page.locator(sel.searchInput).fill(`https://www.youtube.com/watch?v=${currentVideoId}`)
-          await page.locator(sel.searchInput).press('Enter')
+          await submitSearch(page, `https://www.youtube.com/watch?v=${currentVideoId}`)
           await expect(page).toHaveURL(new RegExp(`#/watch/${currentVideoId}`))
           await currentMetadataRequest
           const promotionRequest = page.waitForRequest(request => request.url().includes('/youtubei/v1/player') &&

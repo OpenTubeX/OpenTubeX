@@ -2,8 +2,15 @@ import { chmod, readFile, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import { choosePickerPaths, test, expect, goTo } from '../../helpers/app.mjs'
+import { writeFakeYtDlp } from '../../helpers/fake-yt-dlp.mjs'
 
 const PICKER_PATHS = ['ytDlpPath', 'ytDlpDownloadFolderPath', 'ytDlpPlaybackCookiesPath']
+
+// Sets `$id` to the ID of the video that yt-dlp should download.
+const READ_VIDEO_ID = [
+  'for argument do case "$argument" in https://www.youtube.com/watch?v=*) url="$argument" ;; esac; done',
+  'id="$' + '{url##*=}"',
+]
 
 async function configureQueue(app, page, values) {
   await choosePickerPaths(app, page, Object.fromEntries(Object.entries(values).filter(([key]) => PICKER_PATHS.includes(key))))
@@ -29,6 +36,23 @@ async function submitDownloads(page, downloads) {
     results.push(result)
   }
   return results
+}
+
+function statusOf(page, id) {
+  return page.evaluate(async id => (
+    (await window.ftElectron.ytDlpListDownloads()).find(download => download.id === id)?.status
+  ), id)
+}
+
+/** A yt-dlp that logs each video it starts, and finishes it once its release file exists. */
+async function writeQueuedYtDlp(app) {
+  const startsFile = path.join(app.userDataDir, 'queue-starts.txt')
+  const executable = await writeFakeYtDlp(app, [
+    ...READ_VIDEO_ID,
+    `printf '%s\\n' "$id" >> '${startsFile}'`,
+    `while [ ! -f "${app.userDataDir}/release-$id" ]; do sleep 0.05; done`,
+  ])
+  return { executable, startsFile }
 }
 
 async function clickUntil(page, button, isComplete) {
@@ -76,11 +100,8 @@ test('shares one yt-dlp version probe across concurrent downloads and keeps cust
 })
 
 test('downloads a playlist in parallel processes that share the queue limit', async ({ app, page }) => {
-  const executable = path.join(app.userDataDir, 'parallel-yt-dlp.sh')
   const startsFile = path.join(app.userDataDir, 'parallel-starts.txt')
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
+  const executable = await writeFakeYtDlp(app, [
     'part=single',
     'previous=',
     'for argument do [ "$previous" = --playlist-items ] && part="$argument"; previous="$argument"; done',
@@ -89,8 +110,7 @@ test('downloads a playlist in parallel processes that share the queue limit', as
     'printf \'__OPENTUBEX_PREPARING__:vvvvvvvvvv%s\\t%s\\t2\\t"Video %s"\\n\' "$index" "$index" "$index"',
     'printf \'__OPENTUBEX_DOWNLOAD__:downloading\\t10.0%%\\t1.00MiB/s\\t00:10\\n\'',
     `while [ ! -f "${app.userDataDir}/release-$index" ]; do sleep 0.05; done`,
-  ].join('\n'))
-  await chmod(executable, 0o755)
+  ])
   await configureQueue(app, page, {
     ytDlpPath: executable,
     ytDlpDownloadFolderPath: app.userDataDir,
@@ -119,14 +139,10 @@ test('downloads a playlist in parallel processes that share the queue limit', as
   await expect(row.locator('.activeVideo')).toHaveCount(0)
   // The finished part frees its slot for the next queued download.
   await expect.poll(async () => (await readFile(startsFile, 'utf8')).split('\n').filter(part => part === 'single').length).toBe(2)
-  expect(await page.evaluate(async id => (
-    (await window.ftElectron.ytDlpListDownloads()).find(download => download.id === id)?.status
-  ), playlist.id)).toBe('downloading')
+  expect(await statusOf(page, playlist.id)).toBe('downloading')
 
   await writeFile(path.join(app.userDataDir, 'release-2'), '')
-  await expect.poll(() => page.evaluate(async id => (
-    (await window.ftElectron.ytDlpListDownloads()).find(download => download.id === id)?.status
-  ), playlist.id)).toBe('completed')
+  await expect.poll(() => statusOf(page, playlist.id)).toBe('completed')
   await writeFile(path.join(app.userDataDir, 'release-single'), '')
 })
 
@@ -220,14 +236,10 @@ test.describe('playlist video selection', () => {
 })
 
 test('controls queue order, running jobs, bandwidth, and retry-all', async ({ app, page }) => {
-  const executable = path.join(app.userDataDir, 'queued-yt-dlp.sh')
   const startsFile = path.join(app.userDataDir, 'queue-starts.txt')
   const failureMarker = path.join(app.userDataDir, 'failed-once')
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
-    'for argument do case "$argument" in https://www.youtube.com/watch?v=*) url="$argument" ;; esac; done',
-    'id="$' + '{url##*=}"',
+  const executable = await writeFakeYtDlp(app, [
+    ...READ_VIDEO_ID,
     `printf '%s\\n' "$id" >> '${startsFile}'`,
     `printf '%s\\n' "$@" > "${app.userDataDir}/args-$id.txt"`,
     `if [ "$id" = 'ddddddddddd' ] && [ ! -f '${failureMarker}' ]; then`,
@@ -235,8 +247,7 @@ test('controls queue order, running jobs, bandwidth, and retry-all', async ({ ap
     '  exit 1',
     'fi',
     `while [ ! -f "${app.userDataDir}/release-$id" ]; do sleep 0.05; done`,
-  ].join('\n'))
-  await chmod(executable, 0o755)
+  ])
   await configureQueue(app, page, {
     ytDlpPath: executable,
     ytDlpDownloadFolderPath: app.userDataDir,
@@ -263,10 +274,7 @@ test('controls queue order, running jobs, bandwidth, and retry-all', async ({ ap
   const second = page.locator('.downloadRow').filter({ hasText: 'Second queued download' })
   const moved = page.locator('.downloadRow').filter({ hasText: 'Moved queue download' })
   const canceled = page.locator('.downloadRow').filter({ hasText: 'Canceled download' })
-  const statusOf = id => page.evaluate(async id => (
-    (await window.ftElectron.ytDlpListDownloads()).find(download => download.id === id)?.status
-  ), id)
-  await expect.poll(() => statusOf(results[0].id)).toBe('preparing')
+  await expect.poll(() => statusOf(page, results[0].id)).toBe('preparing')
   await expect(second).toContainText(/Queued, position/)
   await clickUntil(page, moved.getByTitle('Move earlier'), async () => (
     (await moved.textContent()).includes('Queued, position 1')
@@ -288,17 +296,13 @@ test('controls queue order, running jobs, bandwidth, and retry-all', async ({ ap
   const [submittedWhilePaused] = await submitDownloads(page, [
     { videoId: 'mmmmmmmmmmm', title: 'Submitted while paused', mode: 'video' },
   ])
-  await expect.poll(() => page.evaluate(async id => (
-    (await window.ftElectron.ytDlpListDownloads()).find(download => download.id === id)?.status
-  ), submittedWhilePaused.id)).toBe('paused')
+  await expect.poll(() => statusOf(page, submittedWhilePaused.id)).toBe('paused')
   const submittedWhilePausedRow = page.locator('.downloadRow').filter({ hasText: 'Submitted while paused' })
   await clickUntil(page, submittedWhilePausedRow.getByTitle('Cancel Download'), async () => (
-    (await page.evaluate(async id => (
-      (await window.ftElectron.ytDlpListDownloads()).find(download => download.id === id)?.status
-    ), submittedWhilePaused.id)) === 'cancelled'
+    (await statusOf(page, submittedWhilePaused.id)) === 'cancelled'
   ))
   await clickUntil(page, page.getByRole('button', { name: 'Resume all' }), async () => (
-    (await statusOf(results[0].id)) === 'preparing'
+    (await statusOf(page, results[0].id)) === 'preparing'
   ))
 
   await writeFile(path.join(app.userDataDir, 'release-aaaaaaaaaaa'), '')
@@ -316,9 +320,7 @@ test('controls queue order, running jobs, bandwidth, and retry-all', async ({ ap
   await clickUntil(page, page.getByRole('button', { name: 'Retry all failed downloads' }), async () => (
     /ddddddddddd\nddddddddddd\n$/.test(await readFile(startsFile, 'utf8'))
   ))
-  await expect.poll(() => page.evaluate(async id => (
-    (await window.ftElectron.ytDlpListDownloads()).find(download => download.id === id)?.status
-  ), results[4].id)).toBe('cancelled')
+  await expect.poll(() => statusOf(page, results[4].id)).toBe('cancelled')
   await writeFile(path.join(app.userDataDir, 'release-ddddddddddd'), '')
   await expect.poll(() => page.evaluate(async () => (
     (await window.ftElectron.ytDlpListDownloads()).find(download => download.title === 'Retry-all download')?.status
@@ -332,17 +334,7 @@ test('controls queue order, running jobs, bandwidth, and retry-all', async ({ ap
 })
 
 test('clears pause-all after every download is individually resumed', async ({ app, page }) => {
-  const executable = path.join(app.userDataDir, 'individual-resume-yt-dlp.sh')
-  const startsFile = path.join(app.userDataDir, 'individual-resume-starts.txt')
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
-    'for argument do case "$argument" in https://www.youtube.com/watch?v=*) url="$argument" ;; esac; done',
-    'id="$' + '{url##*=}"',
-    `printf '%s\\n' "$id" >> '${startsFile}'`,
-    `while [ ! -f "${app.userDataDir}/release-$id" ]; do sleep 0.05; done`,
-  ].join('\n'))
-  await chmod(executable, 0o755)
+  const { executable, startsFile } = await writeQueuedYtDlp(app)
   await configureQueue(app, page, { ytDlpPath: executable, ytDlpMaxConcurrentDownloads: 1 })
 
   const [active, pending] = await submitDownloads(page, [
@@ -371,9 +363,7 @@ test('clears pause-all after every download is individually resumed', async ({ a
   const [submittedAfterResume] = await submitDownloads(page, [
     { videoId: 'ttttttttttt', title: 'Submitted after individual resumes', mode: 'video' },
   ])
-  await expect.poll(() => page.evaluate(async id => (
-    (await window.ftElectron.ytDlpListDownloads()).find(download => download.id === id)?.status
-  ), submittedAfterResume.id)).toBe('queued')
+  await expect.poll(() => statusOf(page, submittedAfterResume.id)).toBe('queued')
 
   for (const videoId of ['rrrrrrrrrrr', 'sssssssssss', 'ttttttttttt']) {
     await writeFile(path.join(app.userDataDir, `release-${videoId}`), '')
@@ -382,17 +372,7 @@ test('clears pause-all after every download is individually resumed', async ({ a
 })
 
 test('keeps the unsupported active-pause fallback resumable', async ({ app, page }) => {
-  const executable = path.join(app.userDataDir, 'fallback-pause-yt-dlp.sh')
-  const startsFile = path.join(app.userDataDir, 'fallback-pause-starts.txt')
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
-    'for argument do case "$argument" in https://www.youtube.com/watch?v=*) url="$argument" ;; esac; done',
-    'id="$' + '{url##*=}"',
-    `printf '%s\\n' "$id" >> '${startsFile}'`,
-    `while [ ! -f "${app.userDataDir}/release-$id" ]; do sleep 0.05; done`,
-  ].join('\n'))
-  await chmod(executable, 0o755)
+  const { executable, startsFile } = await writeQueuedYtDlp(app)
   await configureQueue(app, page, { ytDlpPath: executable, ytDlpMaxConcurrentDownloads: 1 })
 
   const originalPlatform = await app.electronApp.evaluate(() => process.platform)
@@ -426,9 +406,7 @@ test('keeps the unsupported active-pause fallback resumable', async ({ app, page
   const [resumedPending] = await submitDownloads(page, [
     { videoId: resumedVideoId, title: 'Pending after fallback resume', mode: 'video' },
   ])
-  await expect.poll(() => page.evaluate(async id => (
-    (await window.ftElectron.ytDlpListDownloads()).find(download => download.id === id)?.status
-  ), resumedPending.id)).toBe('queued')
+  await expect.poll(() => statusOf(page, resumedPending.id)).toBe('queued')
 
   await writeFile(path.join(app.userDataDir, 'release-kkkkkkkkkkk'), '')
   await expect.poll(() => readFile(startsFile, 'utf8')).toContain(`${resumedVideoId}\n`)
@@ -441,9 +419,7 @@ test('keeps the unsupported active-pause fallback resumable', async ({ app, page
   await pauseWithoutProcessSupport(resumeAllActive.id)
   await goTo(page, 'downloads')
   await clickUntil(page, page.getByRole('button', { name: 'Resume all' }), async () => (
-    (await page.evaluate(async id => (
-      (await window.ftElectron.ytDlpListDownloads()).find(download => download.id === id)?.status
-    ), resumeAllActive.id)) === 'preparing'
+    (await statusOf(page, resumeAllActive.id)) === 'preparing'
   ))
   await writeFile(path.join(app.userDataDir, 'release-ppppppppppp'), '')
 
@@ -453,9 +429,7 @@ test('keeps the unsupported active-pause fallback resumable', async ({ app, page
   await expect.poll(() => readFile(startsFile, 'utf8')).toContain('ooooooooooo\n')
   await pauseWithoutProcessSupport(completedPause.id)
   await writeFile(path.join(app.userDataDir, 'release-ooooooooooo'), '')
-  await expect.poll(() => page.evaluate(async id => (
-    (await window.ftElectron.ytDlpListDownloads()).find(download => download.id === id)?.status
-  ), completedPause.id)).toBe('completed')
+  await expect.poll(() => statusOf(page, completedPause.id)).toBe('completed')
 
   await submitDownloads(page, [
     { videoId: 'lllllllllll', title: 'Fallback paused download', mode: 'video' },
@@ -470,17 +444,7 @@ test('keeps the unsupported active-pause fallback resumable', async ({ app, page
 })
 
 test('keeps paused downloads queued across a restart', async ({ app, page }) => {
-  const executable = path.join(app.userDataDir, 'persisted-yt-dlp.sh')
-  const startsFile = path.join(app.userDataDir, 'persisted-starts.txt')
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
-    'for argument do case "$argument" in https://www.youtube.com/watch?v=*) url="$argument" ;; esac; done',
-    'id="$' + '{url##*=}"',
-    `printf '%s\\n' "$id" >> '${startsFile}'`,
-    `while [ ! -f "${app.userDataDir}/release-$id" ]; do sleep 0.05; done`,
-  ].join('\n'))
-  await chmod(executable, 0o755)
+  const { executable, startsFile } = await writeQueuedYtDlp(app)
 
   await configureQueue(app, page, {
     ytDlpPath: executable,
@@ -495,13 +459,9 @@ test('keeps paused downloads queued across a restart', async ({ app, page }) => 
     await page.bringToFront()
     return page.evaluate(id => window.ftElectron.ytDlpControlDownload(id, 'pause'), queued[1].id)
   }).toBe(true)
-  await expect.poll(() => page.evaluate(async () => (
-    (await window.ftElectron.ytDlpListDownloads()).find(download => download.title === 'Persisted queue two')?.status
-  ))).toBe('paused')
+  await expect.poll(() => statusOf(page, queued[1].id)).toBe('paused')
   await writeFile(path.join(app.userDataDir, 'release-eeeeeeeeeee'), '')
-  await expect.poll(() => page.evaluate(async () => (
-    (await window.ftElectron.ytDlpListDownloads()).find(download => download.title === 'Persisted queue one')?.status
-  ))).toBe('completed')
+  await expect.poll(() => statusOf(page, queued[0].id)).toBe('completed')
 
   ;({ page } = await app.relaunch())
   await expect.poll(() => readFile(startsFile, 'utf8').catch(() => '')).toBe('eeeeeeeeeee\n')
@@ -543,17 +503,7 @@ test.describe('persisted queue with downloads disabled', () => {
 })
 
 test('checks destination space before starting a download', async ({ app, page }) => {
-  const executable = path.join(app.userDataDir, 'space-check-yt-dlp.sh')
-  const startsFile = path.join(app.userDataDir, 'space-check-starts.txt')
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
-    'for argument do case "$argument" in https://www.youtube.com/watch?v=*) url="$argument" ;; esac; done',
-    'id="$' + '{url##*=}"',
-    `printf '%s\\n' "$id" >> '${startsFile}'`,
-    `while [ ! -f "${app.userDataDir}/release-$id" ]; do sleep 0.05; done`,
-  ].join('\n'))
-  await chmod(executable, 0o755)
+  const { executable, startsFile } = await writeQueuedYtDlp(app)
   await configureQueue(app, page, { ytDlpPath: executable, ytDlpMaxConcurrentDownloads: 1 })
 
   const [oversized] = await submitDownloads(page, [{
@@ -575,25 +525,20 @@ test('checks destination space before starting a download', async ({ app, page }
 })
 
 test('uses cookies for downloads only when Downloads is chosen', async ({ app, page }) => {
-  const executable = path.join(app.userDataDir, 'cookie-yt-dlp.sh')
   const argumentsFile = path.join(app.userDataDir, 'cookie-arguments.txt')
   const cookies = path.join(app.userDataDir, 'session.txt')
   const passedCookies = path.join(app.userDataDir, 'passed-cookies.txt')
   const session = '# Netscape HTTP Cookie File\n.youtube.com\tTRUE\t/\tTRUE\t4102444800\tSID\tsession\n'
   await writeFile(cookies, session)
   // The cookie file is a copy that is removed after yt-dlp exits.
-  await writeFile(executable, [
-    '#!/bin/sh',
+  const executable = await writeFakeYtDlp(app, [
     'previous=',
     `for argument do [ "$previous" = --cookies ] && cp "$argument" '${passedCookies}'; previous="$argument"; done`,
     `printf '%s\\n' "$@" > '${argumentsFile}'`
-  ].join('\n'))
-  await chmod(executable, 0o755)
+  ])
   await configureQueue(app, page, {
     enableDownloads: true,
-    ytDlpSource: 'system',
     ytDlpPath: executable,
-    ytDlpFfmpegSource: 'system',
     ytDlpPlaybackAuthMode: 'file',
     ytDlpPlaybackCookiesPath: cookies
   })

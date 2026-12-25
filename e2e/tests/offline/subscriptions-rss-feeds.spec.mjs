@@ -1,4 +1,4 @@
-import { chmod, readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -9,7 +9,6 @@ import {
   goTo,
   goToSettingsSection,
   abortUnmockedRequest,
-  choosePickerPaths,
   expectScrollAtRenderedEnd,
   repoRoot,
   openNewWindowFromTabBar,
@@ -22,6 +21,7 @@ import { SYNC_KEY, SYNC_SALT, mockSyncServer, syncWithSyncServer } from '../../h
 import { externalHistoryEntry, saveExternalHistoryEntry } from '../../helpers/external-media-history.mjs'
 import { activeTab, waitForPlayback } from '../../helpers/player.mjs'
 import { swipeAction } from '../../helpers/thumbnail-swipe.mjs'
+import { installFakeYtDlp } from '../../helpers/fake-yt-dlp.mjs'
 
 const THUMBNAIL_PATH = fileURLToPath(new URL('../../fixtures/images/opentubex-playlist.jpg', import.meta.url))
 
@@ -2277,25 +2277,16 @@ test.describe('without followed feeds', () => {
   })
 
   test('plays podcast episodes and streams from their enclosure with the metadata of their feed', async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     const mediaUrl = 'https://cdn.example.test/episode-1.m4a'
     // Streams link their HLS playlist, which yt-dlp also knows nothing about
     const streamUrl = 'https://cdn.example.test/live/playlist.m3u8'
     // Like yt-dlp for a direct media file, which names it after the file and has no codec names for M4A files
-    const executable = path.join(app.userDataDir, 'podcast-yt-dlp.sh')
     const response = JSON.stringify({
       title: 'episode-1',
       webpage_url: mediaUrl,
       formats: [{ format_id: 'mp4', url: mediaUrl, protocol: 'https', ext: 'm4a', vcodec: 'none' }]
     })
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-      `printf '%s\\n' '${response}'`
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
-    await page.evaluate(() => window.$store.dispatch('updateYtDlpSource', 'system'))
+    await installFakeYtDlp(app, page, response)
 
     await page.route(/^https?:\/\//, abortUnmockedRequest)
     await page.route('https://rss.example.test/podcast.xml', route => route.fulfill({

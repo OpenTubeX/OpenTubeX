@@ -4,7 +4,7 @@ import {
   setPlayerFullscreen,
   setWindowSize,
   test,
-  expect
+  expect, submitSearch
 } from '../../helpers/app.mjs'
 import { activeTab, findWatchComponent, openMockedVideo, seekAsViewer, waitForPlayback, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockCapacitorPhoneLayout } from '../../helpers/mobile.mjs'
@@ -439,8 +439,7 @@ test('shows when an upcoming video starts with Invidious', async ({ page }) => {
     ])
   }, instanceUrl)
 
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
   await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
   await expect(page.locator(`${activeTab} .premiereTextTimeLeft`)).toContainText('3 hours')
   await expect(page.locator(`${activeTab} .videoPlayerError`)).toHaveCount(0)
@@ -931,23 +930,8 @@ test('repeats an A-B range when point B is at the end of the video', async ({ ap
   await page.keyboard.press('Shift+B')
   await expect(player.locator('.abRepeatMarker')).toHaveCount(2)
 
-  const watchComponent = await page.evaluateHandle(findWatchComponent)
-  await watchComponent.evaluate((component) => {
-    const findPlayer = (vnode) => {
-      if (vnode?.component?.type?.__name === 'FtShakaVideoPlayer') return vnode.component
-      if (vnode?.component?.subTree) {
-        const match = findPlayer(vnode.component.subTree)
-        if (match) return match
-      }
-      if (Array.isArray(vnode?.children)) {
-        for (const child of vnode.children) {
-          const match = findPlayer(child)
-          if (match) return match
-        }
-      }
-      return null
-    }
-    const playerComponent = findPlayer(component.subTree)
+  await page.evaluate(() => {
+    const playerComponent = window.$component('FtShakaVideoPlayer')
     const onEnded = playerComponent.vnode.props.onEnded
     window.__abRepeatEndedEvents = 0
     playerComponent.vnode.props.onEnded = (...args) => {

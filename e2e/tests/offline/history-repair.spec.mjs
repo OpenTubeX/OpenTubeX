@@ -1,6 +1,7 @@
-import { chmod, readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { choosePickerPaths, test, expect, goTo } from '../../helpers/app.mjs'
+import { test, expect, goTo } from '../../helpers/app.mjs'
+import { installFakeYtDlp } from '../../helpers/fake-yt-dlp.mjs'
 
 const timeWatched = Date.now() - 1000
 const original = {
@@ -327,17 +328,12 @@ test.describe('history repair cookies', () => {
 test.describe('authenticated history metadata', () => {
   test.use({ seed: { history: [original], settings: { ytDlpPlaybackAuthMode: 'file', ytDlpPlaybackCookiesPath: '/tmp/history-cookies.txt' } } })
   test('uses yt-dlp when checked and preserves watch progress', async ({ page, app }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-    const executable = path.join(app.userDataDir, 'history-yt-dlp.sh')
     const capturedArgs = path.join(app.userDataDir, 'history-args.txt')
     const metadata = { id: original.videoId, title: 'Imported video', channel: 'Cookie channel', channel_id: 'UCabcdefghijklmnopqrstuv', duration: 120, upload_date: '20250920', live_status: 'was_live' }
-    await writeFile(executable, [
-      '#!/bin/sh',
+    await installFakeYtDlp(app, page, [
       `printf '%s\\n' "$@" > '${capturedArgs}'`,
       `printf '%s' '${JSON.stringify(metadata)}'`
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
+    ])
     await goTo(page, 'history')
     await page.getByRole('button', { name: 'Repair History', exact: true }).click()
     const dialog = page.getByRole('dialog', { name: 'Repair History' })
@@ -385,12 +381,8 @@ test.describe('cookie repair cancellation', () => {
 test.describe('native cookie repair cancellation', () => {
   test.use({ seed: { history: [original], settings: { ytDlpPlaybackAuthMode: 'file', ytDlpPlaybackCookiesPath: '/tmp/history-cookies.txt' } } })
   test('terminates the desktop metadata process on cancel', async ({ page, app }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-    const executable = path.join(app.userDataDir, 'pending-history-yt-dlp.sh')
     const pidFile = path.join(app.userDataDir, 'history-pid.txt')
-    await writeFile(executable, `#!/bin/sh\nprintf '%s' "$$" > '${pidFile}'\nexec sleep 30\n`)
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
+    await installFakeYtDlp(app, page, [`printf '%s' "$$" > '${pidFile}'`, 'exec sleep 30'])
     await goTo(page, 'history')
     await page.getByRole('button', { name: 'Repair History', exact: true }).click()
     const dialog = page.getByRole('dialog', { name: 'Repair History' })

@@ -1,13 +1,14 @@
 import crypto from 'node:crypto'
-import { chmod, readFile, readdir, writeFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { gunzipSync } from 'node:zlib'
 
-import { choosePickerPaths, abortUnmockedRequest, goTo, repoRoot, sel, test, expect } from '../../helpers/app.mjs'
+import { abortUnmockedRequest, goTo, repoRoot, sel, test, expect, submitSearch } from '../../helpers/app.mjs'
 import { fixtureKey } from '../../helpers/innertube.mjs'
 import { demoPlayerResponse, routeWatchPageHtml } from '../../helpers/media.mjs'
 import { waitForPlayback } from '../../helpers/player.mjs'
 import { mockUnplayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { installFakeYtDlp } from '../../helpers/fake-yt-dlp.mjs'
 
 const fixtureDir = path.join(repoRoot, 'e2e', 'fixtures', 'innertube', 'watch', 'shows-video-metadata')
 const sharedDir = path.join(repoRoot, 'e2e', 'fixtures', 'innertube', 'shared')
@@ -190,9 +191,6 @@ test('disabled playback-engine fallback keeps an IP-blocked watch page on built-
 })
 
 test('an IP-blocked response retries a timed-out yt-dlp extraction and recovers the title', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-  const executable = path.join(app.userDataDir, 'timeout-yt-dlp.sh')
   const callsFile = path.join(app.userDataDir, 'timeout-yt-dlp-calls.txt')
   const metadata = {
     is_live: false,
@@ -201,15 +199,6 @@ test('an IP-blocked response retries a timed-out yt-dlp extraction and recovers 
     formats: [],
     duration: 60
   }
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-    `count=$(cat '${callsFile}' 2>/dev/null || printf 0)`,
-    'count=$((count + 1))',
-    `printf '%s' "$count" > '${callsFile}'`,
-    `if [ "$count" -eq 1 ]; then printf '%s\\n' 'WARNING: [youtube] The read operation timed out' >&2; printf '%s\\n' '${JSON.stringify({ ...metadata, title: 'Partial yt-dlp title' })}'; else printf '%s\\n' '${JSON.stringify({ ...metadata, title: 'Title recovered by yt-dlp' })}'; fi`
-  ].join('\n'))
-  await chmod(executable, 0o755)
 
   await mockBlockedVideo({
     app,
@@ -220,15 +209,18 @@ test('an IP-blocked response retries a timed-out yt-dlp extraction and recovers 
     contentType: 'application/x-mpegURL',
     body: '#EXTM3U\n'
   }))
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
+  await installFakeYtDlp(app, page, [
+    `count=$(cat '${callsFile}' 2>/dev/null || printf 0)`,
+    'count=$((count + 1))',
+    `printf '%s' "$count" > '${callsFile}'`,
+    `if [ "$count" -eq 1 ]; then printf '%s\\n' 'WARNING: [youtube] The read operation timed out' >&2; printf '%s\\n' '${JSON.stringify({ ...metadata, title: 'Partial yt-dlp title' })}'; else printf '%s\\n' '${JSON.stringify({ ...metadata, title: 'Title recovered by yt-dlp' })}'; fi`
+  ])
   await page.evaluate(async () => {
     const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
     await store.dispatch('updateVideoPlaybackEngine', 'yt-dlp')
   })
 
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
   await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
 
   await expect.poll(async () => Number(await readFile(callsFile, 'utf8').catch(() => '0'))).toBeGreaterThan(1)
@@ -246,9 +238,6 @@ test('an IP-blocked response retries a timed-out yt-dlp extraction and recovers 
 })
 
 test('a rate-limited yt-dlp extraction plays with the fallback clients', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-  const executable = path.join(app.userDataDir, 'rate-limited-yt-dlp.sh')
   const callsFile = path.join(app.userDataDir, 'rate-limited-yt-dlp-calls.txt')
   const metadata = {
     title: 'Title from the fallback clients',
@@ -259,17 +248,6 @@ test('a rate-limited yt-dlp extraction plays with the fallback clients', async (
     duration: 60
   }
   // YouTube's default clients return no formats while it answers with HTTP 429
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-    `printf '%s\\n' "$*" >> '${callsFile}'`,
-    'printf \'%s\\n\' \'WARNING: [youtube] jNQXAC9IVRw: Unable to download webpage: HTTP Error 429: Too Many Requests\' >&2',
-    'case "$*" in',
-    `  *player_client=web_embedded,ios_producer*) printf '%s\\n' '${JSON.stringify(metadata)}' ;;`,
-    `  *) printf '%s\\n' 'WARNING: No video formats found!' >&2; printf '%s\\n' '${JSON.stringify({ ...metadata, manifest_url: null })}' ;;`,
-    'esac'
-  ].join('\n'))
-  await chmod(executable, 0o755)
 
   await mockBlockedVideo({ app, page, omitVideoMetadata: true })
   // A playable stream, as the player's recovery extracts an unplayable one again
@@ -288,15 +266,20 @@ test('a rate-limited yt-dlp extraction plays with the fallback clients', async (
     body: '#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:2\n#EXT-X-PLAYLIST-TYPE:VOD\n' +
       '#EXT-X-MAP:URI="https://example.invalid/fallback/init.mp4"\n#EXTINF:2,\nhttps://example.invalid/fallback/segment.mp4\n#EXT-X-ENDLIST\n'
   }))
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
+  await installFakeYtDlp(app, page, [
+    `printf '%s\\n' "$*" >> '${callsFile}'`,
+    'printf \'%s\\n\' \'WARNING: [youtube] jNQXAC9IVRw: Unable to download webpage: HTTP Error 429: Too Many Requests\' >&2',
+    'case "$*" in',
+    `  *player_client=web_embedded,ios_producer*) printf '%s\\n' '${JSON.stringify(metadata)}' ;;`,
+    `  *) printf '%s\\n' 'WARNING: No video formats found!' >&2; printf '%s\\n' '${JSON.stringify({ ...metadata, manifest_url: null })}' ;;`,
+    'esac'
+  ])
   await page.evaluate(async () => {
     const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
     await store.dispatch('updateVideoPlaybackEngine', 'yt-dlp')
   })
 
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
   await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
 
   await waitForPlayback(page)
@@ -357,8 +340,7 @@ for (const { name, firstManifest, secondManifest, firstFormats } of [
       await store.dispatch('updateVideoPlaybackEngine', 'yt-dlp')
     })
 
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
     await expect(page.locator('.videoLayout')).toBeAttached()
     const watchView = await watchViewHandle(page)
@@ -453,9 +435,6 @@ test('a late video response cannot replace the title after going back', async ({
 })
 
 test('a late refusal does not show its error over a video that yt-dlp already plays', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-  const executable = path.join(app.userDataDir, 'late-refusal-yt-dlp.sh')
   const metadata = {
     title: 'Title from yt-dlp',
     is_live: false,
@@ -464,12 +443,6 @@ test('a late refusal does not show its error over a video that yt-dlp already pl
     formats: [],
     duration: 60
   }
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-    `printf '%s\\n' '${JSON.stringify(metadata)}'`
-  ].join('\n'))
-  await chmod(executable, 0o755)
 
   await mockUnplayableWatchPage(app, page)
   let playerRequests = 0
@@ -487,12 +460,10 @@ test('a late refusal does not show its error over a video that yt-dlp already pl
     contentType: 'application/x-mpegURL',
     body: '#EXTM3U\n'
   }))
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
-  await page.evaluate(() => window.$store.dispatch('updateYtDlpSource', 'system'))
+  await installFakeYtDlp(app, page, JSON.stringify(metadata))
 
   try {
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await expect.poll(() => playerRequests).toBeGreaterThan(0)
 
     // The user switches to yt-dlp while the built-in extraction still waits for YouTube

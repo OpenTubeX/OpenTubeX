@@ -1,4 +1,4 @@
-import { test, expect, expectScrollAtRenderedEnd, goTo, openInterfaceCustomizer, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, expectScrollAtRenderedEnd, goTo, openInterfaceCustomizer, setWindowSize, mainProfile } from '../../helpers/app.mjs'
 
 test.describe('interface customizer', () => {
   test('previews the control bar order and moves removed buttons into the player menu', async ({ page }) => {
@@ -380,17 +380,11 @@ test.describe('interface customizer with Invidious', () => {
   test.use({
     seed: {
       settings: { backendPreference: 'invidious', defaultInvidiousInstance: 'https://invidious.test' },
-      profiles: [{
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [{
-          id: 'UCpreviewchannel',
-          name: 'Preview Channel',
-          thumbnail: 'https://yt3.ggpht.com/preview-avatar=s176-c-k-c0x00ffffff-no-rj'
-        }]
-      }]
+      profiles: [mainProfile([{
+        id: 'UCpreviewchannel',
+        name: 'Preview Channel',
+        thumbnail: 'https://yt3.ggpht.com/preview-avatar=s176-c-k-c0x00ffffff-no-rj'
+      }])]
     }
   })
 

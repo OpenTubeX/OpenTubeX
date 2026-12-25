@@ -1,5 +1,5 @@
 import { DBActions, IpcChannels } from '../../../src/constants.js'
-import { test, expect, goTo } from '../../helpers/app.mjs'
+import { test, expect, goTo, mainProfile } from '../../helpers/app.mjs'
 
 const channel = index => ({ id: `UC${String(index).padStart(22, '0')}`, name: `Channel ${index + 1}`, thumbnail: '' })
 
@@ -16,13 +16,7 @@ function seed(channels, settings = {}) {
       hideSubscriptionsCommunity: true,
       ...settings
     },
-    profiles: [{
-      _id: 'allChannels',
-      name: 'All Channels',
-      bgColor: '#000000',
-      textColor: '#FFFFFF',
-      subscriptions: channels
-    }]
+    profiles: [mainProfile(channels)]
   }
 }
 
@@ -182,16 +176,10 @@ test.describe('failed subscription cache load', () => {
         useRssFeeds: true,
         subscriptionGroups: [{ id: 'group', name: 'Group', channelIds: [channelId] }]
       },
-      profiles: [{
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [
-          { id: channelId, name: 'Channel A', thumbnail: '' },
-          { id: 'UCbbbbbbbbbbbbbbbbbbbbbb', name: 'Channel B', thumbnail: '' }
-        ]
-      }],
+      profiles: [mainProfile([
+        { id: channelId, name: 'Channel A', thumbnail: '' },
+        { id: 'UCbbbbbbbbbbbbbbbbbbbbbb', name: 'Channel B', thumbnail: '' }
+      ])],
       subscriptionCache: [{
         _id: channelId,
         videos: [{

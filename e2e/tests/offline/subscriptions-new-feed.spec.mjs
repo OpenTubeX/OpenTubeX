@@ -1,4 +1,4 @@
-import { test, expect, goTo, openNewWindowFromTabBar, waitForAppReady } from '../../helpers/app.mjs'
+import { test, expect, goTo, openNewWindowFromTabBar, waitForAppReady, mainProfile } from '../../helpers/app.mjs'
 import { expectTabHighlightAligned } from '../../helpers/tabs.mjs'
 import { encryptSyncDocument, decryptSyncDocument, syncCollectionContext } from '../../../src/renderer/helpers/sync-server-privacy.js'
 
@@ -40,13 +40,7 @@ function post (postId, text, publishedTime) {
 }
 
 function profile (subscriptions = [{ id: CHANNEL_ID, name: 'Channel A', thumbnail: '' }]) {
-  return {
-    _id: 'allChannels',
-    name: 'All Channels',
-    bgColor: '#000000',
-    textColor: '#FFFFFF',
-    subscriptions
-  }
+  return mainProfile(subscriptions)
 }
 
 const newVideo = video('new-video-1', 'New video', now - HOUR, { isNewInSubscriptionFeed: true })

@@ -1,4 +1,4 @@
-import { sel } from '../../helpers/app.mjs'
+import { submitSearch } from '../../helpers/app.mjs'
 import { test, expect, YOUTUBE_RESPONSE_TIMEOUT } from '../../helpers/innertube.mjs'
 
 const MEMBERS_ONLY_PLAYLIST = {
@@ -15,8 +15,7 @@ const MEMBERS_ONLY_FIRST_PAGES_PLAYLIST = {
 test('loads playlists containing members-only videos', async ({ page, innertube }) => {
   test.skip(innertube.replay, 'playlist hydration needs the real API')
 
-  await page.locator(sel.searchInput).fill(MEMBERS_ONLY_PLAYLIST.url)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, MEMBERS_ONLY_PLAYLIST.url)
 
   await expect(page).toHaveURL(new RegExp(`#\\/playlist\\/${MEMBERS_ONLY_PLAYLIST.id}`))
   await expect(page.locator('.playlistTitle')).toContainText(MEMBERS_ONLY_PLAYLIST.title, {
@@ -33,8 +32,7 @@ test('loads playlists containing members-only videos', async ({ page, innertube 
 test('loads playable videos after full pages of members-only videos', async ({ page, innertube }) => {
   test.skip(innertube.replay, 'playlist hydration needs the real API')
 
-  await page.locator(sel.searchInput).fill(MEMBERS_ONLY_FIRST_PAGES_PLAYLIST.url)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, MEMBERS_ONLY_FIRST_PAGES_PLAYLIST.url)
 
   await expect(page).toHaveURL(new RegExp(`#\\/playlist\\/${MEMBERS_ONLY_FIRST_PAGES_PLAYLIST.id}`))
   await expect.poll(

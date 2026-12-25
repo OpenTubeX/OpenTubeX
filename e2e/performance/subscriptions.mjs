@@ -1,21 +1,15 @@
-import { expect, goTo } from '../helpers/app.mjs'
+import { expect, goTo, mainProfile } from '../helpers/app.mjs'
 
 const now = Date.now()
 const channelCount = 933
 const videosPerChannel = 36
 const switchTimeoutMs = 15_000
 
-const profiles = [{
-  _id: 'allChannels',
-  name: 'All Channels',
-  bgColor: '#000000',
-  textColor: '#FFFFFF',
-  subscriptions: Array.from({ length: channelCount }, (_, channelIndex) => ({
-    id: `UC${String(channelIndex).padStart(22, '0')}`,
-    name: `Channel ${channelIndex}`,
-    thumbnail: ''
-  }))
-}]
+const profiles = [mainProfile(Array.from({ length: channelCount }, (_, channelIndex) => ({
+  id: `UC${String(channelIndex).padStart(22, '0')}`,
+  name: `Channel ${channelIndex}`,
+  thumbnail: ''
+})))]
 
 const subscriptionCache = profiles[0].subscriptions.map((channel, channelIndex) => ({
   _id: channel.id,
