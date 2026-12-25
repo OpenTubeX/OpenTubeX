@@ -123,12 +123,10 @@ function appendTexts(value, texts) {
 /**
  * @param {any} item
  * @param {SearchFields} definition
- * @param {(text: string) => string} normalize
  * @param {string} locale
- * @param {boolean} withMasks
  * @returns {SearchText}
  */
-function readSearchText(item, definition, normalize, locale, withMasks) {
+function readSearchText(item, definition, locale) {
   const values = []
   const rawTexts = []
   let fuzzyCount = 0
@@ -142,8 +140,8 @@ function readSearchText(item, definition, normalize, locale, withMasks) {
   }
   if (definition.fuzzyCount === definition.fields.length) fuzzyCount = rawTexts.length
   if (definition.termCount === definition.fields.length) termCount = rawTexts.length
-  const texts = rawTexts.map(normalize)
-  const masks = withMasks ? texts.slice(0, fuzzyCount).map(text => textCharacterMask(text)) : []
+  const texts = rawTexts.map(text => normalizeSearchText(text, locale))
+  const masks = texts.slice(0, fuzzyCount).map(text => textCharacterMask(text))
   return { values, locale, texts, masks, fuzzyCount, termCount }
 }
 
@@ -165,7 +163,7 @@ function normalizedSearchText(item, definition, locale) {
     const cached = cache?.get(item)
     if (cached !== undefined && cached.locale === locale && hasValues(item, definition, cached.values)) return cached
   }
-  const searchText = readSearchText(item, definition, text => normalizeSearchText(text, locale), locale, true)
+  const searchText = readSearchText(item, definition, locale)
   if (cacheable) {
     if (cache === undefined) {
       cache = new WeakMap()
@@ -282,13 +280,7 @@ function * filterSteps(items, predicate) {
  */
 export function filterBySearch(items, query, definition, options) {
   const search = createLocalSearch(query, options)
-  if (search === null) return items
-  const matches = []
-  for (let index = 0; index < items.length; index++) {
-    const item = items[index]
-    if (matchesLocalSearch(search, item, definition)) matches.push(item)
-  }
-  return matches
+  return search === null ? items : items.filter(item => matchesLocalSearch(search, item, definition))
 }
 
 /**
@@ -402,15 +394,7 @@ export function filterPlaylistsBySearchAsync(playlists, query, { matchVideos = f
  * @returns {T[]}
  */
 export function filterPlaylistsBySearch(playlists, query, locale) {
-  const search = createLocalSearch(query, { locale })
-  if (search === null) return playlists
-  const matches = []
-  for (let index = 0; index < playlists.length; index++) {
-    const playlist = playlists[index]
-    if (typeof playlist.playlistName !== 'string') continue
-    if (matchesLocalSearch(search, playlist, PLAYLIST_SEARCH_FIELDS)) matches.push(playlist)
-  }
-  return matches
+  return filterBySearch(playlists, query, PLAYLIST_SEARCH_FIELDS, { locale })
 }
 
 /** The name and handle of channels, and their ID as typed */

@@ -62,31 +62,14 @@ const FEED_CONCURRENCY = 12
 export { normalizeHttpUrl, parseRssFeed }
 
 /**
- * RSSHub routes that belong to a single creator. RSSHub instances run on any
- * host, so the routes only apply to feeds that RSSHub generated.
- * @type {{ pattern: RegExp, creator: (match: RegExpMatchArray) => Record<string, string> }[]}
- */
-const RSSHUB_CREATOR_ROUTES = [
-  {
-    pattern: /^\/twitch\/(?:video|live|schedule)\/([a-zA-Z0-9_]{1,25})(?:\/|$)/,
-    creator: ([, login]) => ({ webpage_url: `https://www.twitch.tv/${login.toLowerCase()}`, channel: login.toLowerCase() })
-  }
-]
-
-/**
  * The creator of an RSSHub feed, in the shape of yt-dlp metadata for the
- * creator avatar lookup.
- * @param {string} feedUrl
+ * creator avatar lookup. RSSHub instances run on any host, so this only
+ * applies to feeds that RSSHub generated.
+ * @param {string} feedUrl the address of a fetched feed
  */
-export function getRssHubCreator(feedUrl) {
-  try {
-    const { pathname } = new URL(feedUrl)
-    for (const route of RSSHUB_CREATOR_ROUTES) {
-      const match = pathname.match(route.pattern)
-      if (match) return route.creator(match)
-    }
-  } catch { }
-  return null
+function getRssHubCreator(feedUrl) {
+  const channel = new URL(feedUrl).pathname.match(/^\/twitch\/(?:video|live|schedule)\/([a-zA-Z0-9_]{1,25})(?:\/|$)/)?.[1].toLowerCase()
+  return channel ? { webpage_url: `https://www.twitch.tv/${channel}`, channel } : null
 }
 
 /**

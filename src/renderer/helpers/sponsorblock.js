@@ -329,19 +329,10 @@ export async function deArrowThumbnail(videoId, timestamp) {
 }
 
 /**
- * @param {string} rawUserId
- * @returns {string}
- */
-export function validateSponsorBlockUserId(rawUserId) {
-  return rawUserId.trim()
-}
-
-/**
  * @returns {string}
  */
 function getExistingSponsorBlockUserId() {
-  const importedUserId = validateSponsorBlockUserId(store.getters.getSponsorBlockUserId)
-  return importedUserId || store.getters.getSponsorBlockGeneratedUserId
+  return store.getters.getSponsorBlockUserId.trim() || store.getters.getSponsorBlockGeneratedUserId
 }
 
 /**
@@ -386,17 +377,11 @@ export async function getSponsorBlockContributionStats() {
  * @returns {Promise<string>}
  */
 export async function getOrCreateSponsorBlockUserId() {
-  const importedUserId = validateSponsorBlockUserId(store.getters.getSponsorBlockUserId)
-  if (importedUserId !== '') {
-    return importedUserId
-  }
+  const existingUserId = getExistingSponsorBlockUserId()
+  if (existingUserId !== '') return existingUserId
 
-  let generatedUserId = store.getters.getSponsorBlockGeneratedUserId
-  if (generatedUserId === '') {
-    generatedUserId = generateSponsorBlockUserId()
-    await store.dispatch('updateSponsorBlockGeneratedUserId', generatedUserId)
-  }
-
+  const generatedUserId = generateSponsorBlockUserId()
+  await store.dispatch('updateSponsorBlockGeneratedUserId', generatedUserId)
   return generatedUserId
 }
 

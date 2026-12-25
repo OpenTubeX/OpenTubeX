@@ -75,15 +75,9 @@ export function classifyRequestFailure(error) {
   return 'api'
 }
 
-export function classifyRequestLifecycle(visibilityState, visibleAt, now = Date.now()) {
-  if (visibilityState === 'hidden') return 'background'
-  if (now - visibleAt <= RESUME_WINDOW_MS) return 'resume'
-  return 'foreground'
-}
-
-export function getRequestLifecycle() {
-  const visibilityState = isAppHidden() ? 'hidden' : 'visible'
-  return classifyRequestLifecycle(visibilityState, lastVisibleAt)
+function getRequestLifecycle() {
+  if (isAppHidden()) return 'background'
+  return Date.now() - lastVisibleAt <= RESUME_WINDOW_MS ? 'resume' : 'foreground'
 }
 
 export function buildRequestDiagnostic(error, { category, backend, lifecycle = getRequestLifecycle() }) {
