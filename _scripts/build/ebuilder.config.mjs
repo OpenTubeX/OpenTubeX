@@ -1,7 +1,6 @@
 import path from 'node:path'
 
 import packageDetails from '../../package.json' with { type: 'json' }
-import { removeLinuxGroupOtherWrite } from '../linux/fileModes.mjs'
 import { linuxPackageScripts } from '../linux/packageScripts.mjs'
 import { patchLinuxMprisName } from '../linux/patchMprisName.mjs'
 import { prepareWindowsInstallerTranslations } from '../windows/installerTranslations.mjs'
@@ -40,7 +39,6 @@ export default {
   // returning `false` from the `beforeBuild` hook skips that.
   beforeBuild: () => Promise.resolve(false),
   afterPack: async context => {
-    await removeLinuxGroupOtherWrite(context)
     await patchLinuxMprisName(context)
     await prepareWindowsInstallerTranslations(context)
   },
