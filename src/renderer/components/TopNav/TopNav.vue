@@ -415,6 +415,7 @@ import { showsInAppNotifications } from '../../../notificationModes'
 import { waitForLoadedPageTitle } from '../../helpers/loadedPageTitles'
 import { getViewportWidth } from '../../helpers/viewport'
 import { leaveFullWindow } from '../../helpers/player/fullWindowPage'
+import { isMobilePlayer } from '../../helpers/mobilePlayer'
 
 const { t, locale } = useI18n()
 const syncing = computed(() => store.getters.getSyncServerStatus === 'syncing')
@@ -652,9 +653,10 @@ let suggestionTimeout
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const hideSearchBar = computed(() => store.getters.getHideSearchBar)
-// Search pages always pin the phone search so their query stays visible.
+// Search pages always pin the phone search so their query stays visible. The
+// setting is for phones, so narrow desktop windows ignore one that a backup brought.
 const phoneSearchPinned = computed(() => phoneLayout.value && !tvLayout.value && !hideSearchBar.value && !showSearchContainer.value &&
-  (store.getters.getAlwaysShowMobileSearchBar || presentedRoutePath.value.startsWith('/search/')))
+  ((store.getters.getAlwaysShowMobileSearchBar && isMobilePlayer()) || presentedRoutePath.value.startsWith('/search/')))
 watch(hideSearchBar, hidden => {
   if (hidden && phoneLayout.value) closePhoneSearch()
 })

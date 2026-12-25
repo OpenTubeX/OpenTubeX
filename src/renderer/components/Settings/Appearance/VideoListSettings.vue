@@ -163,7 +163,8 @@
           @change="extraThumbnailAction = $event"
         />
       </FtSettingsRow>
-      <template v-else>
+      <!-- Swipes work wherever there is a touch screen, not only on phones. -->
+      <template v-if="IS_CAPACITOR || phoneLayout || HAS_TOUCH_SCREEN">
         <FtSettingsRow
           v-for="side in thumbnailSwipeSides"
           :key="side.settingKey"
@@ -267,12 +268,14 @@ import { useViewTypeNames, VIEW_TYPE_ICONS, VIEW_TYPE_OPTION_ICONS } from '../..
 import { VIEW_TYPE_VALUES } from '../../../../pageListTypes'
 import { MIN_THUMBNAIL_SIZE, THUMBNAIL_SIZE_STEP } from '../../../constants/thumbnailSize'
 import { usePhoneLayout } from '../../../composables/usePhoneLayout'
+import { hasTouchScreen } from '../../../helpers/touchScreen'
 import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
 
 const { t } = useI18n()
 
 const USING_ELECTRON = !!process.env.IS_ELECTRON
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR
+const HAS_TOUCH_SCREEN = hasTouchScreen()
 const phoneLayout = usePhoneLayout()
 
 const { viewTypeNames } = useViewTypeNames()

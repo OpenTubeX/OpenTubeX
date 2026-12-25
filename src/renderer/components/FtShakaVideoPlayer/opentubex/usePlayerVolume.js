@@ -3,7 +3,7 @@ import store from '../../../store/index'
 import { audioOutputDevice, refreshAudioOutputDevice } from '../../../helpers/player/audioOutputDevice'
 import { getRememberedPlayerVolume, setRememberedPlayerVolume } from '../../../helpers/player/volume-storage'
 import { getSavedChannelPreference } from '../../../helpers/channel-preferences'
-import { isMobilePlayer } from './useMobileFullscreenGestures'
+import { isMobilePlayer } from '../../../helpers/mobilePlayer'
 
 /**
  * The volume and mute state: the initial volume from the settings or the channel, the viewer's changes, and the volume steps.

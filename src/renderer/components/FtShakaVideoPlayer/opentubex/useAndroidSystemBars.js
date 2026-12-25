@@ -6,7 +6,7 @@ import {
   setAndroidTransientSystemBars,
   shouldShowAndroidStatusBar,
 } from '../../../helpers/androidUi'
-import { isMobilePlayer } from './useMobileFullscreenGestures'
+import { isMobilePlayer } from '../../../helpers/mobilePlayer'
 
 /**
  * Shows and hides Android's status and navigation bars together with the full screen controls.

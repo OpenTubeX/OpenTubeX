@@ -122,8 +122,10 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
   const mobileMiniBarHeight = computed(() => mobileMiniBarSingleRow.value ? 64 : 108)
   const keepPlayerVisibleOnScroll = computed(() => store.getters.getKeepPlayerVisibleOnScroll)
   const scrollMiniPlayerOnAllTabs = computed(() => watchNavigation?.minimized?.value || store.getters.getKeepPlayingOnNavigation)
+  // The mobile apps have their own auto Picture-in-Picture setting, so they
+  // ignore desktop's triggers that a backup brought.
   const autoPictureInPictureOnTabChange = computed(
-    () => !store.getters.getKeepPlayingOnNavigation &&
+    () => !process.env.IS_CAPACITOR && !store.getters.getKeepPlayingOnNavigation &&
       !(watchNavigation?.detached.value && watchNavigation.tabPresented.value) &&
       store.getters.getAutoPictureInPictureTriggers.includes('tab')
   )
