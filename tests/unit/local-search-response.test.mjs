@@ -1,13 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 import { YT } from 'youtubei.js'
 
-const source = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
-const start = source.indexOf('function handleSearchResponse(')
-const context = vm.createContext({ parseListItem: item => item })
-vm.runInContext(`${source.slice(start, source.indexOf('/**', start))}\nglobalThis.normalize = handleSearchResponse`, context)
+import { loadLocalApi } from '../helpers/local-api.mjs'
+
+const { handleSearchResponse: normalize } = await loadLocalApi({ parseListItem: item => item })
 
 function searchResponse(items) {
   return new YT.Search({}, {
@@ -41,7 +38,7 @@ test('preserves YouTube age-confirmation search notices through the real parser'
       }
     }
   }])
-  const result = context.normalize(response)
+  const result = normalize(response)
   assert.equal(result.results.length, 0)
   assert.equal(result.continuationData, null)
   assert.equal(result.searchNotice?.title, 'Confirm your age')
@@ -50,7 +47,7 @@ test('preserves YouTube age-confirmation search notices through the real parser'
 })
 
 test('identifies a localized sign-in notice without matching English text', () => {
-  const result = context.normalize(searchResponse([{
+  const result = normalize(searchResponse([{
     backgroundPromoRenderer: {
       title: { simpleText: 'Bestätige dein Alter' },
       bodyText: { simpleText: 'Diese Ergebnisse sind möglicherweise unangemessen.' },
@@ -62,13 +59,13 @@ test('identifies a localized sign-in notice without matching English text', () =
 })
 
 test('keeps genuine empty searches separate from authentication notices', () => {
-  const result = context.normalize(searchResponse([]))
+  const result = normalize(searchResponse([]))
   assert.equal(result.results.length, 0)
   assert.equal(result.searchNotice, null)
 })
 
 test('does not offer authentication for unrelated YouTube search notices', () => {
-  const result = context.normalize(searchResponse([{
+  const result = normalize(searchResponse([{
     backgroundPromoRenderer: {
       title: { simpleText: 'No results found' }, bodyText: { simpleText: 'Try a different search.' }
     }
@@ -90,7 +87,7 @@ test('parses a search continuation that has no header, as YouTube sends to mobil
       }]
     }
   })
-  const result = context.normalize(response)
+  const result = normalize(response)
   assert.equal(result.results.length, 1)
   assert.equal(result.results[0].video_id, 'AAAAAAAAAAA')
 })
