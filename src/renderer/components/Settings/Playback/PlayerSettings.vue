@@ -577,10 +577,10 @@
                     class="quickPlaybackSpeedNameInput"
                     :label="t('Settings.Player Settings.Playback Speed Name')"
                     :icon="['fas', 'font']"
-                    :placeholder="getAutomaticQuickPlaybackSpeedName(option.speed)"
+                    :placeholder="getQuickPlaybackRateLabel(option.speed, '', t)"
                     :value="option.name"
                     :show-action-button="false"
-                    @input="(value) => updateQuickPlaybackSpeedName(option.id, value)"
+                    @input="editQuickPlaybackSpeed(option.id, { name: $event })"
                   />
                   <FtIconButton
                     class="quickPlaybackSpeedIconButton"
@@ -602,7 +602,7 @@
                 step="0.01"
                 :value="String(option.speed)"
                 :show-action-button="false"
-                @change="updateQuickPlaybackSpeed(option.id, $event)"
+                @change="editQuickPlaybackSpeed(option.id, { speed: $event })"
               />
               <div class="quickPlaybackSpeedActions">
                 <FtIconButton
@@ -627,7 +627,7 @@
                   :title="t('Delete')"
                   :icon="['fas', 'trash']"
                   theme="base-no-default"
-                  @click="deleteQuickPlaybackSpeed(option.id)"
+                  @click="saveQuickPlaybackSpeedBarEntries(quickPlaybackSpeedBarEntries.filter(({ id }) => id !== option.id))"
                 />
               </div>
             </div>
@@ -1202,6 +1202,7 @@ import {
   normalizeHoldPlaybackRateMultiplier,
 } from '../../../helpers/holdPlaybackRate.js'
 import { supportsAutoPictureInPictureMinimize } from '../../../helpers/platform'
+import { getQuickPlaybackRateLabel, parseQuickPlaybackSpeedOptions } from '../../../helpers/player/quickPlaybackRateLabel'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../../helpers/player/playbackRates'
 import { hasTouchScreen } from '../../../helpers/touchScreen'
 import { usesMobilePlayer } from '../../../helpers/mobilePlayer'
@@ -1469,13 +1470,11 @@ useScrollClamp(useTemplateRef('quickPlaybackSpeedScrollRef'), useTemplateRef('qu
 /** @type {import('vue').Ref<string | null>} */
 const editingQuickPlaybackSpeedNameId = ref(null)
 
-/** @type {import('vue').ComputedRef<string>} */
-const quickPlaybackSpeedBarOptions = computed(() => store.getters.getQuickPlaybackSpeedBarOptions)
-
 /** @type {import('vue').ComputedRef<Array<{id: string, speed: number, name: string}>>} */
-const quickPlaybackSpeedBarEntries = computed(() => {
-  return parseQuickPlaybackSpeedBarOptions(quickPlaybackSpeedBarOptions.value)
-})
+const quickPlaybackSpeedBarEntries = computed(() => (
+  parseQuickPlaybackSpeedOptions(store.getters.getQuickPlaybackSpeedBarOptions)
+    .map(option => ({ ...option, id: option.id || createQuickPlaybackSpeedOptionId() }))
+))
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const hasModifiedQuickPlaybackSpeedBarOptions = computed(() => {
@@ -1487,63 +1486,14 @@ const hasModifiedQuickPlaybackSpeedBarOptions = computed(() => {
 })
 
 /**
- * @param {string} value
- * @returns {Array<{id: string, speed: number, name: string}>}
+ * @param {Array<{id: string, speed: number | string, name: string}>} entries
  */
-function parseQuickPlaybackSpeedBarOptions(value) {
-  try {
-    const parsedOptions = JSON.parse(value || '[]')
-
-    if (!Array.isArray(parsedOptions)) {
-      return getDefaultQuickPlaybackSpeedBarEntries()
-    }
-
-    const options = parsedOptions
-      .map((option) => {
-        const speed = Number.parseFloat(option?.speed)
-
-        return {
-          id: typeof option?.id === 'string' && option.id !== '' ? option.id : createQuickPlaybackSpeedOptionId(),
-          speed,
-          name: typeof option?.name === 'string' ? option.name : '',
-        }
-      })
-      .filter((option) => Number.isFinite(option.speed) && option.speed > 0)
-
-    return options.length > 0 ? options : getDefaultQuickPlaybackSpeedBarEntries()
-  } catch (error) {
-    console.error('Failed to parse quick playback speed bar options:', error)
-    return getDefaultQuickPlaybackSpeedBarEntries()
-  }
-}
-
-/**
- * @returns {Array<{id: string, speed: number, name: string}>}
- */
-function getDefaultQuickPlaybackSpeedBarEntries() {
-  return DEFAULT_QUICK_PLAYBACK_SPEED_BAR_OPTIONS.map((option, index) => ({
-    id: `default-${index}`,
-    ...option,
-  }))
-}
-
-/**
- * @param {Array<{id?: string, speed: number, name: string}>} options
- */
-function saveQuickPlaybackSpeedBarOptions(options) {
-  const normalizedOptions = options
-    .map((option) => ({
-      id: typeof option.id === 'string' && option.id !== '' ? option.id : createQuickPlaybackSpeedOptionId(),
-      speed: normalizeQuickPlaybackSpeed(option.speed),
-      name: option.name.trim(),
-    }))
-    .filter((option) => option.speed > 0)
-    .slice(0, QUICK_PLAYBACK_SPEED_LIMIT)
-
-  return store.dispatch(
-    'updateQuickPlaybackSpeedBarOptions',
-    JSON.stringify(normalizedOptions.length > 0 ? normalizedOptions : [{ id: createQuickPlaybackSpeedOptionId(), speed: 1, name: '' }])
-  )
+function saveQuickPlaybackSpeedBarEntries(entries) {
+  return store.dispatch('updateQuickPlaybackSpeedBarOptions', JSON.stringify(entries.map(({ id, speed, name }) => ({
+    id,
+    speed: normalizeQuickPlaybackSpeed(speed),
+    name: name.trim(),
+  }))))
 }
 
 /**
@@ -1572,119 +1522,37 @@ function normalizeQuickPlaybackSpeed(speed) {
  * @returns {string}
  */
 function getQuickPlaybackSpeedDisplayName(option) {
-  return option.name.trim() || getAutomaticQuickPlaybackSpeedName(option.speed)
-}
-
-/**
- * @param {number} speed
- * @returns {string}
- */
-function getAutomaticQuickPlaybackSpeedName(speed) {
-  if (Math.abs(speed - 1) < 0.01) {
-    return t('Video.Player.Normal')
-  }
-
-  if (speed < 1) {
-    return `${Math.round(speed * 100)}%`
-  }
-
-  return `${speed}x`
+  return getQuickPlaybackRateLabel(option.speed, option.name, t)
 }
 
 function addQuickPlaybackSpeed() {
-  const options = getEditableQuickPlaybackSpeedBarOptions()
-
-  if (options.length >= QUICK_PLAYBACK_SPEED_LIMIT) {
-    return
-  }
-
-  const lastSpeed = options.length > 0 ? options[options.length - 1].speed : 1
-  options.push({
+  saveQuickPlaybackSpeedBarEntries([...quickPlaybackSpeedBarEntries.value, {
     id: createQuickPlaybackSpeedOptionId(),
-    speed: normalizeQuickPlaybackSpeed(lastSpeed + videoPlaybackRateInterval.value),
+    speed: quickPlaybackSpeedBarEntries.value.at(-1).speed + videoPlaybackRateInterval.value,
     name: '',
-  })
-  saveQuickPlaybackSpeedBarOptions(options)
+  }])
 }
 
 function resetQuickPlaybackSpeedBarOptions() {
-  saveQuickPlaybackSpeedBarOptions(DEFAULT_QUICK_PLAYBACK_SPEED_BAR_OPTIONS)
+  store.dispatch('updateQuickPlaybackSpeedBarOptions', DEFAULT_SETTINGS.quickPlaybackSpeedBarOptions)
   editingQuickPlaybackSpeedNameId.value = null
 }
 
 /**
  * @param {string} id
- * @param {string} name
+ * @param {{ speed?: string, name?: string }} changes
  */
-function updateQuickPlaybackSpeedName(id, name) {
-  const options = getEditableQuickPlaybackSpeedBarOptions()
-  const option = options.find((option) => option.id === id)
-
-  if (!option) {
-    return
-  }
-
-  option.name = name
-  saveQuickPlaybackSpeedBarOptions(options)
+function editQuickPlaybackSpeed(id, changes) {
+  saveQuickPlaybackSpeedBarEntries(quickPlaybackSpeedBarEntries.value
+    .map(option => option.id === id ? { ...option, ...changes } : option))
 }
 
 /**
  * @param {string} id
  */
 function resetQuickPlaybackSpeedName(id) {
-  updateQuickPlaybackSpeedName(id, '')
+  editQuickPlaybackSpeed(id, { name: '' })
   editingQuickPlaybackSpeedNameId.value = null
-}
-
-/**
- * @param {string} id
- * @param {string} speed
- */
-function updateQuickPlaybackSpeed(id, speed) {
-  const options = getEditableQuickPlaybackSpeedBarOptions()
-  const option = options.find((option) => option.id === id)
-
-  if (!option) {
-    return
-  }
-
-  option.speed = normalizeQuickPlaybackSpeed(speed)
-  saveQuickPlaybackSpeedBarOptions(options)
-}
-
-/**
- * @param {string} id
- */
-function deleteQuickPlaybackSpeed(id) {
-  const options = getEditableQuickPlaybackSpeedBarOptions()
-
-  if (options.length <= 1) {
-    return
-  }
-
-  const index = options.findIndex((option) => option.id === id)
-
-  if (index === -1) {
-    return
-  }
-
-  options.splice(index, 1)
-  saveQuickPlaybackSpeedBarOptions(options)
-
-  if (editingQuickPlaybackSpeedNameId.value === id) {
-    editingQuickPlaybackSpeedNameId.value = null
-  }
-}
-
-/**
- * @returns {Array<{id: string, speed: number, name: string}>}
- */
-function getEditableQuickPlaybackSpeedBarOptions() {
-  return quickPlaybackSpeedBarEntries.value.map((option) => ({
-    id: option.id,
-    speed: option.speed,
-    name: option.name,
-  }))
 }
 
 const quickPlaybackSpeedIds = computed(() => quickPlaybackSpeedBarEntries.value.map(({ id }) => id))
@@ -1695,8 +1563,8 @@ const quickPlaybackSpeedReorderStatus = ref('')
  * @returns {Promise<boolean>}
  */
 function saveQuickPlaybackSpeedOrder(ids) {
-  return saveQuickPlaybackSpeedBarOptions(getEditableQuickPlaybackSpeedBarOptions()
-    .sort((left, right) => ids.indexOf(left.id) - ids.indexOf(right.id)))
+  return saveQuickPlaybackSpeedBarEntries(quickPlaybackSpeedBarEntries.value
+    .toSorted((left, right) => ids.indexOf(left.id) - ids.indexOf(right.id)))
 }
 
 /**
