@@ -243,7 +243,7 @@ import {
   decryptSyncServerDeviceInfo,
   getSyncServerDeviceIcon,
   encryptSyncServerDeviceInfo,
-  getCurrentSyncServerSystemInfo,
+  getCurrentSyncServerDeviceInfo,
   isValidSyncServerDeviceId,
   isValidSyncServerDeviceName,
   orderSyncServerAccountSessions,
@@ -350,7 +350,7 @@ async function loadSessions(token = props.token) {
     const response = await requestClient.getAccountSessions()
     if (!response || !Array.isArray(response.sessions)) throw new Error()
     emit('password-login-changed', response.password_login === true)
-    const currentSystemInfo = await getCurrentSyncServerSystemInfo()
+    const { name, ...currentSystemInfo } = await getCurrentSyncServerDeviceInfo()
     const devices = {}
     sessions.value = orderSyncServerAccountSessions(await Promise.all(response.sessions.map(async session => {
       if (!session || typeof session.id !== 'string' ||

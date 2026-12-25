@@ -755,7 +755,6 @@ const visibleAvailableSubscriptions = computed(() => (
 // Mount subscriptions in batches so the picker opens quickly with thousands of them.
 const { page: addChannelPage, hasMore: hasMoreAvailableSubscriptions, displayedItems: displayedAvailableSubscriptions, reset: resetAddChannelPage, loadMore: loadMoreAvailableSubscriptions } = useListPagination(visibleAvailableSubscriptions, {
   pageSize: 50,
-  append: true,
   resetOn: addChannelSearchQuery,
   scrollTarget: addChannelScroller,
   focusItem: index => addChannelList.value?.children[index]?.querySelector('button')?.focus()
@@ -768,7 +767,6 @@ const visibleChannelEntries = computed(() => (
 // Mount editors in batches so large saved channel lists open quickly.
 const { page: channelPage, hasMore: hasMoreChannels, displayedItems: displayedChannelEntries, reset: resetChannelPage, restoreScroll: restoreChannelScroll, loadMore: loadMoreChannels } = useListPagination(visibleChannelEntries, {
   pageSize: channelsPerPage,
-  append: true,
   resetOn: searchQuery,
   scrollTarget: channelListContainer,
   focusItem: index => channelListContent.value?.querySelectorAll('.channelEntry')[index]?.querySelector('.channelLink')?.focus()

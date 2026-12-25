@@ -67,20 +67,16 @@ async function runLsbRelease() {
   return stdout
 }
 
-async function releaseFilePaths(listEtcFiles) {
-  const names = await listEtcFiles('/etc')
+async function releaseFilePaths() {
+  const names = await readdir('/etc')
   return names
     .filter(name => name.endsWith('-release') && name !== 'os-release')
     .sort()
     .map(name => `/etc/${name}`)
 }
 
-export async function getLinuxDistributionInfo({
-  isFlatpak = process.env.FLATPAK_ID !== undefined,
-  getLsbRelease = runLsbRelease,
-  readReleaseFile = (filePath) => readFile(filePath, 'utf8'),
-  listEtcFiles = readdir,
-} = {}) {
+export async function getLinuxDistributionInfo() {
+  const isFlatpak = process.env.FLATPAK_ID !== undefined
   const filePaths = [
     ...(isFlatpak ? ['/run/host/os-release'] : []),
     '/etc/os-release',
@@ -89,25 +85,25 @@ export async function getLinuxDistributionInfo({
 
   if (!isFlatpak) {
     try {
-      const info = parseLsbRelease(await getLsbRelease())
+      const info = parseLsbRelease(await runLsbRelease())
       if (info) return info
     } catch {}
   }
 
   try {
-    filePaths.push(...await releaseFilePaths(listEtcFiles))
+    filePaths.push(...await releaseFilePaths())
   } catch {}
 
   for (const filePath of [...new Set(filePaths)]) {
     try {
-      const info = parseReleaseFile(await readReleaseFile(filePath))
+      const info = parseReleaseFile(await readFile(filePath, 'utf8'))
       if (info) return info
     } catch {}
   }
 
   if (isFlatpak) {
     try {
-      return parseLsbRelease(await getLsbRelease())
+      return parseLsbRelease(await runLsbRelease())
     } catch {}
   }
   return null

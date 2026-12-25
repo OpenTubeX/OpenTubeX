@@ -94,32 +94,23 @@ async function loadElectronDeviceInfo() {
   return { ...deviceInfo, name }
 }
 
-export async function getCurrentSyncServerDeviceInfo({
-  isCapacitor = Boolean(process.env.IS_CAPACITOR),
-  getCapacitorDeviceInfo = loadCapacitorDeviceInfo,
-  getElectronDeviceInfo = loadElectronDeviceInfo,
-} = {}) {
+export async function getCurrentSyncServerDeviceInfo() {
   let deviceInfo
   try {
-    deviceInfo = await (isCapacitor ? getCapacitorDeviceInfo() : getElectronDeviceInfo())
+    deviceInfo = await (process.env.IS_CAPACITOR ? loadCapacitorDeviceInfo() : loadElectronDeviceInfo())
   } catch {}
 
   const electronPlatform = typeof process !== 'undefined' && process.env?.IS_ELECTRON
     ? process.platform
     : 'web'
   const name = typeof deviceInfo?.name === 'string' ? deviceInfo.name.trim() : ''
-  const platform = deviceInfo?.platform || (isCapacitor ? Capacitor.getPlatform() : electronPlatform) || 'web'
+  const platform = deviceInfo?.platform || (process.env.IS_CAPACITOR ? Capacitor.getPlatform() : electronPlatform) || 'web'
   return {
     name: isValidSyncServerDeviceName(name) ? name : '',
     platform: validateSystemField(platform),
     architecture: validateSystemField(deviceInfo?.architecture || ''),
     release: validateSystemField(deviceInfo?.release || ''),
   }
-}
-
-export async function getCurrentSyncServerSystemInfo() {
-  const { name, ...systemInfo } = await getCurrentSyncServerDeviceInfo()
-  return systemInfo
 }
 
 export async function encryptSyncServerDeviceInfo(value, exportedKey, deviceId) {

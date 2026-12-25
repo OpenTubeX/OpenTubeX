@@ -1256,7 +1256,7 @@ const GOOGLE_VIDEO_WARM_INTERVAL_MS = 5000
  * one-byte connection warm when a response lacks byte ranges.
  * @param {any} data
  * @param {string} [videoId]
- * @param {{ kind?: 'intent' | 'upcoming', indexOnly?: boolean, startTime?: number, connectionOnly?: boolean }} [options]
+ * @param {{ kind?: 'intent' | 'upcoming', startTime?: number, connectionOnly?: boolean }} [options]
  *   `connectionOnly` only opens the connection, for loads that won't play right away
  */
 function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?? '', options = {}) {
@@ -1286,7 +1286,7 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
       kind,
       startTime,
       exactStart: options.startTime !== undefined,
-      indexOnly: options.indexOnly ?? (kind === 'upcoming' && saveData),
+      indexOnly: kind === 'upcoming' && saveData,
       // Below every quality while nobody sees the video, which picks the lowest one
       defaultQuality: videoOffScreen.value ? '1' : limitQuality(quality, networkQualityLimit),
       defaultVideoFormat: store.getters.getDefaultVideoFormat,

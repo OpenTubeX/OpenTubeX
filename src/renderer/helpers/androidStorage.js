@@ -59,9 +59,9 @@ export async function checkAndroidAppDataRestore() {
  * as the installation it came from.
  * @param {import('vuex').Store<any>} store
  */
-export async function handleRestoredAndroidAppData(store, check = checkAndroidAppDataRestore()) {
+export async function handleRestoredAndroidAppData(store) {
   try {
-    const result = await check
+    const result = await checkAndroidAppDataRestore()
     if (!result) return
     const { restored, accept } = result
     if (restored) await store.dispatch('forgetRestoredSyncServerDevice')

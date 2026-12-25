@@ -151,10 +151,10 @@ export function getVideoLinkDetails(link) {
  * The video's details for the watch queue, a playlist or the history. The
  * history has them already, otherwise they load like for shared links.
  * @param {string} videoId
- * @param {boolean} [refreshLive] Whether a history entry saved while the video was live or upcoming loads its current state, keeping its progress
- * @param {boolean} [forHistory] Whether the details replace the history record, which then must have been read
+ * @param {boolean} forHistory Whether the details replace the history record, which then must have been read. An entry
+ *   saved while the video was live or upcoming then loads its current state, keeping its progress.
  */
-async function loadVideo(videoId, refreshLive = false, forHistory = false) {
+async function loadVideo(videoId, forHistory) {
   // Startup may not have read the history yet
   try {
     await store.dispatch('ensureHistoryEntries', [videoId])
@@ -164,7 +164,7 @@ async function loadVideo(videoId, refreshLive = false, forHistory = false) {
     console.error(error)
   }
   const entry = store.getters.getHistoryCacheById[videoId]
-  if (entry && (!refreshLive || canMarkHistoryEntryAsWatched(entry))) return { ...entry, type: 'video' }
+  if (entry && (!forHistory || canMarkHistoryEntryAsWatched(entry))) return { ...entry, type: 'video' }
   // Loaded on demand, as the backends it uses would otherwise load with the app's startup bundle.
   const { loadVideoMetadata } = await import('./videoMetadata')
   const video = await loadVideoMetadata(videoId, new AbortController().signal)
@@ -185,14 +185,13 @@ function showHistoryUpdateFailed(t) {
  * @param {string} videoId
  * @param {(key: string) => string} t
  * @param {(video: object) => unknown} action
- * @param {boolean} [refreshLive] See `loadVideo`
  * @param {boolean} [forHistory] See `loadVideo`
  */
-async function withVideo(videoId, t, action, refreshLive = false, forHistory = false) {
+async function withVideo(videoId, t, action, forHistory = false) {
   const scope = getDataScope()
   let video
   try {
-    video = await loadVideo(videoId, refreshLive, forHistory)
+    video = await loadVideo(videoId, forHistory)
   } catch (error) {
     console.error('Unable to load video information for a link', error)
     showToast({ message: t('Share.Video Information Failed'), icon: ['fas', 'circle-exclamation'] })
@@ -335,7 +334,7 @@ function getYouTubeVideoLinkMenuItems({ videoId, title, query, avatar = null }, 
           return
         }
         showToast({ message: t('Video.Video has been marked as watched'), image: thumbnail, icon: ['fas', 'eye'] })
-      }, true, true)
+      }, true)
     })
   }
   if (historyEntry) {

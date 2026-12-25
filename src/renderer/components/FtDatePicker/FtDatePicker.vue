@@ -449,7 +449,7 @@ function toggleView() {
 function chooseMonth(month) {
   view.value = 'days'
   const date = makeDate(viewDate.value.getFullYear(), month, 1)
-  showMonth(moveInMonth(parseDateKey(focusedKey.value), date), true)
+  showMonth(moveInMonth(parseDateKey(focusedKey.value), date))
 }
 
 /** @param {number} month */
@@ -464,16 +464,14 @@ async function focusMonth(month) {
 /**
  * Shows the month of `date` and gives that day the grid's focus.
  * @param {Date} date
- * @param {boolean} [moveFocus]
  */
-async function showMonth(date, moveFocus = false) {
+async function showMonth(date) {
   const key = clampKey(toDateKey(clampDate(date)))
   const shown = parseDateKey(key)
   focusedKey.value = key
   if (shown.getFullYear() !== viewDate.value.getFullYear() || shown.getMonth() !== viewDate.value.getMonth()) {
     viewDate.value = makeDate(shown.getFullYear(), shown.getMonth(), 1)
   }
-  if (!moveFocus) return
   await nextTick()
   popup.value?.querySelector(`.calendarDay[data-date="${key}"]`)?.focus()
 }
@@ -490,7 +488,7 @@ function openPicker() {
   nextTick(async () => {
     if (!open.value) return
     updatePosition()
-    await showMonth(selectedDate.value ?? parseDateKey(todayKey.value), true)
+    await showMonth(selectedDate.value ?? parseDateKey(todayKey.value))
   })
 }
 
@@ -513,7 +511,7 @@ function select(key) {
 function chooseDay(day) {
   // A disabled day only takes the focus, or the closest day that can.
   if (day.disabled) {
-    showMonth(day.date, true)
+    showMonth(day.date)
     return
   }
   select(day.key)
@@ -551,7 +549,7 @@ function handleGridKeydown(event) {
   }
   if (next === null) return
   event.preventDefault()
-  showMonth(next, true)
+  showMonth(next)
 }
 
 let stopOutsidePress = null

@@ -213,7 +213,6 @@ const visibleChannels = computed(() => filterBySearch(channels.value, props.quer
 const channelGrid = useTemplateRef('channelGrid')
 const { page: channelPage, displayedItems: displayedChannels, hasMore: hasMoreChannels, loadMore: loadMoreChannels } = useListPagination(visibleChannels, {
   pageSize: 100,
-  append: true,
   resetOn: [filteredProfileIndex, () => props.query],
   scrollTarget: useTemplateRef('channelScroller'),
   focusItem: index => channelGrid.value?.$el.querySelectorAll('.bubblePadding')[index]?.focus()

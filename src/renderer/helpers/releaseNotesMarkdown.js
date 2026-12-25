@@ -85,13 +85,9 @@ const commitReferenceExtension = {
 
 /**
  * Creates the Markdown renderer used for update release notes.
- *
- * @param {object} [options]
- * @param {import('marked').MarkedExtension[]} [options.extensions]
- * @param {(token: import('marked').Tokens.Link) => string | false} [options.renderLink]
  * @returns {Marked}
  */
-export function createReleaseNotesMarkdown({ extensions = [], renderLink = renderIssueLink } = {}) {
+export function createReleaseNotesMarkdown() {
   return new Marked({
     extensions: [{
       name: 'githubAlert',
@@ -119,9 +115,9 @@ export function createReleaseNotesMarkdown({ extensions = [], renderLink = rende
       renderer(token) {
         return `<blockquote data-alert="${token.alertType}">\n${this.parser.parse(token.tokens)}</blockquote>\n`
       }
-    }, issueReferenceExtension, commitReferenceExtension, ...extensions],
+    }, issueReferenceExtension, commitReferenceExtension],
     renderer: {
-      link: renderLink,
+      link: renderIssueLink,
       // Release notes are the only thing in the prompt, so show collapsible
       // sections expanded instead of making them a second click.
       html: ({ text }) => text.replace(/^<details(?=[\s>])/i, '<details open')

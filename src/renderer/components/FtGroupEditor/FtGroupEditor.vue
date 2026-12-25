@@ -354,7 +354,6 @@ const picker = useTemplateRef('picker')
 
 const { page: itemPage, displayedItems: pagedItems, hasMore: hasMoreItems, loadMore: loadMoreItems } = useListPagination(displayedItems, {
   pageSize: 100,
-  append: true,
   resetOn: query,
   focusItem: index => picker.value?.querySelectorAll('[role="checkbox"], input[type="checkbox"]')[index]?.focus()
 })

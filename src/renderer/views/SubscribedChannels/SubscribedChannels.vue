@@ -1173,7 +1173,6 @@ function openSubscriptionImport() {
 
 const { page: channelPage, displayedItems: displayedChannels, hasMore: hasMoreChannels, loadMore: loadMoreChannels } = useListPagination(channelList, {
   pageSize: channelsPerPage,
-  append: true,
   resetOn: [query, activeProfileId, activeGroupId, selectedPlatform],
   focusItem: index => channelsContainer.value?.querySelectorAll('.channel')[index]?.querySelector('.channelName')?.focus()
 })

@@ -23,7 +23,6 @@ export function requireRecommendationResponse(request) {
  * @param {(id: string, signal: AbortSignal) => Promise<object[]>} options.fetchChannel
  * @param {(query: string, signal: AbortSignal) => Promise<object[]>} options.search
  * @param {(id: string, signal: AbortSignal) => Promise<object[]>} [options.fetchRelated]
- * @param {(videos: object[]) => void} [options.onCandidates]
  * @param {() => boolean} [options.isCancelled]
  * @param {AbortSignal} [options.signal]
  * @param {number} [options.timeoutMs]
@@ -32,7 +31,6 @@ export async function collectRecommendationCandidates(profile, {
   fetchChannel,
   search,
   fetchRelated,
-  onCandidates,
   isCancelled = () => false,
   signal,
   timeoutMs = 15_000,
@@ -52,12 +50,10 @@ export async function collectRecommendationCandidates(profile, {
     try {
       const videos = await task.run(requestSignal)
       if (!Array.isArray(videos)) throw new Error('Invalid recommendation response')
-      const candidates = videos.filter(video => video?.videoId).slice(0, 30).map(video => ({
+      return videos.filter(video => video?.videoId).slice(0, 30).map(video => ({
         ...video,
         recommendationSources: [{ type: task.type, id: task.id }],
       }))
-      if (!isCancelled() && !signal?.aborted) onCandidates?.(candidates)
-      return candidates
     } catch {
       failedSources++
       return []

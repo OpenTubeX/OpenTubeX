@@ -99,7 +99,6 @@ export async function translateOwnChatMessage(text, targetLanguage, { sourceLang
  * @param {string[]} texts single-line messages
  * @param {string} targetLanguage
  * @param {object} [options]
- * @param {string} [options.sourceLanguage] the language of every message, such as of one's own message; otherwise detected per message
  * @param {string | null} [options.likelyLanguage] the language the messages are probably in, such as the stream's, which settles ambiguous detections
  * @param {string[]} [options.skippedLanguages] languages to leave untranslated, such as ones the user reads
  * @param {'youtube' | 'device'} [options.service] the service that the user chose when asking, the selected one by default
@@ -108,11 +107,9 @@ export async function translateOwnChatMessage(text, targetLanguage, { sourceLang
  * @returns {Promise<(string | null | Error)[]>} each translation, null for messages in the target or a
  *   skipped language, or without words, such as only emotes, and the error of failed translations
  */
-export async function translateChatMessages(texts, targetLanguage, { sourceLanguage, likelyLanguage, skippedLanguages = [], service = getService(), mayTranslate = () => true, automatic = false } = {}) {
+export async function translateChatMessages(texts, targetLanguage, { likelyLanguage, skippedLanguages = [], service = getService(), mayTranslate = () => true, automatic = false } = {}) {
   const flattened = texts.map(text => text.replaceAll(/\s+/g, ' ').trim())
-  const languages = sourceLanguage
-    ? flattened.map(() => sourceLanguage)
-    : await Promise.all(flattened.map(text => detectTextLanguage(text, likelyLanguage)))
+  const languages = await Promise.all(flattened.map(text => detectTextLanguage(text, likelyLanguage)))
 
   // Messages are grouped by the model language, as each script of Chinese has
   // its own models, while ignored languages are detection codes, which cover both.
