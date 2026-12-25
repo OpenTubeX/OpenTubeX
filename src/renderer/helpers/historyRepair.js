@@ -5,6 +5,7 @@ import { HistoryRepairUnavailableError, parseHistoryRepairPlayer, parseHistoryRe
 import { ytDlp } from './ytDlp'
 import { getLocalHistoryMetadata } from './api/local'
 import { getInvidiousHistoryMetadata } from './api/invidious'
+import { waitForRequest } from './api/requestWait'
 import { hasConfiguredRestrictedPlaybackAuthentication } from './restricted-playback'
 import { supportsYtDlp } from './ytDlpCapabilities'
 
@@ -34,15 +35,7 @@ export async function fetchRepairMetadata(videoId, signal, useCookies) {
     signal.throwIfAborted()
     // Native extraction has its own timeout. Stop waiting on cancellation and
     // discard its eventual result, just as aborted API requests are discarded.
-    const { promise, reject } = Promise.withResolvers()
-    const abort = () => reject(signal.reason)
-    signal.addEventListener('abort', abort, { once: true })
-    try {
-      const info = await Promise.race([ytDlp.ytDlpGetHistoryMetadata(videoId), promise])
-      return parseHistoryRepairYtDlp(info, videoId)
-    } finally {
-      signal.removeEventListener('abort', abort)
-    }
+    return parseHistoryRepairYtDlp(await waitForRequest(ytDlp.ytDlpGetHistoryMetadata(videoId), signal), videoId)
   }
   const timeoutSignal = AbortSignal.any([signal, AbortSignal.timeout(20_000)])
   if (!process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(store.getters.getBackendPreference)) {

@@ -12,6 +12,7 @@ import { parseSubscriptionRss, parseRssUpcomingInfo, isRssUpcomingPremiereCandid
 
 import { createNetworkRecovery } from '../../src/renderer/helpers/networkRecovery.js'
 import { createAbortError } from '../../src/renderer/helpers/api/requestErrors.js'
+import { waitForRequest } from '../../src/renderer/helpers/api/requestWait.js'
 import { createSubscriptionNetworkRecovery, SubscriptionNetworkError } from '../../src/renderer/helpers/subscriptionNetworkRecovery.js'
 import { fillYatteeShortDates } from '../../src/renderer/helpers/api/yattee.js'
 import { SUBSCRIPTION_REFRESH_CHANNEL_EVENT } from '../../src/renderer/helpers/subscriptionRefreshEvents.js'
@@ -135,6 +136,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     URL,
     EventTarget,
     createAbortError,
+    waitForRequest,
     location: { href: 'https://localhost/', origin: 'https://localhost' },
     setTimeout: startTimer,
     clearTimeout,

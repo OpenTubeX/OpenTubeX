@@ -15,6 +15,7 @@ import {
 } from 'googlevideo/protos'
 import shaka from 'shaka-player'
 
+import { sleep } from '../../../sharedUtils.js'
 import {
   createAbandonedSabrResponse,
   createSabrUmpReader,
@@ -539,28 +540,6 @@ function createTimeoutController(callback, timeoutMs) {
 }
 
 /**
- * @param {number} delayMs
- * @param {AbortSignal} signal
- */
-function waitUnlessAborted(delayMs, signal) {
-  return new Promise((resolve, reject) => {
-    if (signal.aborted) {
-      reject(signal.reason)
-      return
-    }
-    const timer = setTimeout(() => {
-      signal.removeEventListener('abort', onAbort)
-      resolve()
-    }, delayMs)
-    const onAbort = () => {
-      clearTimeout(timer)
-      reject(signal.reason)
-    }
-    signal.addEventListener('abort', onAbort, { once: true })
-  })
-}
-
-/**
  * @param {OperationInputs} operationInputs - readonly
  * @param {CurrentState} currentState - can be updated
  */
@@ -627,7 +606,7 @@ async function doRequest(
           currentState.eventEmitter.emit('backoff-requested', { backoffMs: currentBackoffTimeMs })
         }
       }
-      await waitUnlessAborted(waitMs, currentState.abortController.signal)
+      await sleep(waitMs, currentState.abortController.signal)
       currentState.cumulativeBackOffTimeMs += waitMs
     }
     if (waitedForBackoff) {
@@ -669,7 +648,7 @@ async function doRequest(
         currentState.sabrStreamState.mediaWithheld && !needsMedia() &&
         !currentState.sabrStreamState.playerReloadRequested
       ) {
-        await waitUnlessAborted(WITHHELD_MEDIA_POLL_MS, currentState.abortController.signal)
+        await sleep(WITHHELD_MEDIA_POLL_MS, currentState.abortController.signal)
       }
       if (currentState.sabrStreamState.playerReloadRequested) {
         currentState.abortStatus.playerReloadRequested = true
@@ -1148,7 +1127,7 @@ async function doRequest(
       !neighborSegment && !contextUpdateNeedsRetry
     ) {
       try {
-        await waitUnlessAborted(LIVE_SEGMENT_POLL_MS, currentState.abortController.signal)
+        await sleep(LIVE_SEGMENT_POLL_MS, currentState.abortController.signal)
       } catch {
         if (currentState.abortStatus.timedOut) {
           warnFailure('timed out')
