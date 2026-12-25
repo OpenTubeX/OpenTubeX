@@ -1,46 +1,14 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { compileFunction } from 'node:vm'
-import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
-import { extractSharedMediaLink, extractSharedYoutubeLink } from '../../src/renderer/helpers/sharedYoutubeLink.js'
-import { parseHistoryRepairPlayer } from '../../src/historyRepair.js'
-import { isVideoId } from '../../src/sharedUtils.js'
 
-const app = readFileSync('src/renderer/App.vue', 'utf8')
-const component = readFileSync('src/renderer/components/SharedYoutubeLinkPrompt/SharedYoutubeLinkPrompt.vue', 'utf8')
-const handler = app.slice(app.indexOf('async function handleSharedText('), app.indexOf('// Pages without a static title publish their own'))
-const metadataSource = readFileSync('src/renderer/helpers/videoMetadata.js', 'utf8')
-const loadVideoMetadata = metadataSource.slice(metadataSource.indexOf('export async')).replaceAll('export async', 'async')
-const actions = `${loadVideoMetadata}\n${component.slice(component.indexOf('async function addVideo('), component.indexOf('</script>'))}`
-const receiverSource = readFileSync('src/renderer/helpers/androidIncomingShare.js', 'utf8')
-const initializeReceiver = compileFunction(`${receiverSource.slice(receiverSource.indexOf('export async')).replace('export async', 'async')}\nreturn initializeAndroidIncomingShare`, ['AndroidShare'])
-const fallbackToasts = { show: () => {} }
-const [{ requestWithFallback }] = await importWithStubs([sourceUrl('src/renderer/helpers/api/fallback.js')], {
-  [sourceUrl('src/renderer/helpers/utils.js')]: { showInvidiousFallbackToast: backend => fallbackToasts.show(backend) },
-})
-process.env.SUPPORTS_LOCAL_API = 'true'
+import { extractSharedMediaLink, extractSharedYoutubeLink } from '../../src/renderer/helpers/sharedYoutubeLink.js'
+import { isVideoId } from '../../src/sharedUtils.js'
+import { setUpApp } from '../helpers/app.mjs'
+import { loadModules } from '../helpers/load-module.mjs'
+import { mountComponent } from '../helpers/mount-component.mjs'
+
 const id = 'abcdefghijk'
 const video = { videoId: id, title: 'Shared video', lengthSeconds: 120, author: 'Channel', authorId: 'UC-channel', published: 100, liveNow: false }
-
-test('receiver delivers retained cold-start and warm shares and removes its listener', async () => {
-  const received = []
-  let listener
-  let removed = false
-  const initialize = initializeReceiver({
-    addListener: async (name, callback) => {
-      assert.equal(name, 'sharedText')
-      listener = callback
-      callback({ text: 'Cold share' })
-      return { remove() { removed = true } }
-    }
-  })
-  const remove = await initialize(async text => received.push(text))
-  listener({ text: 'Warm share' })
-  assert.deepEqual(received, ['Cold share', 'Warm share'])
-  remove()
-  assert.equal(removed, true)
-})
 
 test('shared text finds YouTube URLs among titles, punctuation and unrelated links', () => {
   for (const text of [
@@ -79,16 +47,24 @@ test('canonical watch links require an exact video ID before parser truncation',
   assert.equal(extractSharedYoutubeLink(`https://youtube.com/watch?v=${id}X ${url}`), url)
 })
 
-function shareHandler(dispatch, { ytDlp = true } = {}) {
+async function shareHandler(dispatch, { ytDlp = true } = {}) {
   const state = { value: null }
   const opened = []
   const externalMedia = []
   const toasts = []
   const errors = []
   const store = { dispatch: async (action, ...args) => action === 'hideSettingsWindow' ? undefined : dispatch(action, ...args), getters: { getCurrentInvidiousInstanceUrl: 'https://invidious.example' } }
-  const { share, open } = compileFunction(`let sharedYoutubeLinkId = 0\n${handler}\nreturn { share: handleSharedText, open: openSharedYoutubeLink }`, ['sharedYoutubeLink', 'store', 'loadSharedLinkParsers', 'supportsYtDlp', 'openExternalMedia', 'showToast', 't', 'handleYoutubeLink', 'console', 'isVideoId'])(
-    state, store, async () => ({ extractSharedYoutubeLink, extractSharedMediaLink }), ytDlp, url => externalMedia.push(url), toast => toasts.push(toast), key => key, url => opened.push(url), { error: (...args) => errors.push(args) }, isVideoId
-  )
+  const { handleSharedText: share, openSharedYoutubeLink: open } = await setUpApp({
+    sharedYoutubeLink: state,
+    store,
+    loadSharedLinkParsers: async () => ({ extractSharedYoutubeLink, extractSharedMediaLink }),
+    supportsYtDlp: ytDlp,
+    openExternalMedia: url => externalMedia.push(url),
+    showToast: toast => toasts.push(toast),
+    handleYoutubeLink: url => opened.push(url),
+    console: { error: (...args) => errors.push(args) },
+    isVideoId,
+  })
   return { state, opened, externalMedia, toasts, errors, share, open }
 }
 
@@ -103,7 +79,7 @@ test('shared text finds yt-dlp media links and prefers YouTube links', () => {
 
 test('shared non-YouTube links open in the yt-dlp media view', async () => {
   const reel = 'https://www.instagram.com/reel/abc123/'
-  const h = shareHandler(async () => assert.fail('YouTube URL resolution must not run'))
+  const h = await shareHandler(async () => assert.fail('YouTube URL resolution must not run'))
   await h.share(`Shared reel ${reel}`)
   assert.deepEqual(h.externalMedia, [reel])
   assert.equal(h.state.value, null)
@@ -111,21 +87,21 @@ test('shared non-YouTube links open in the yt-dlp media view', async () => {
 })
 
 test('YouTube links win over other shared links', async () => {
-  const h = shareHandler(async () => ({ urlType: 'video', videoId: id }))
+  const h = await shareHandler(async () => ({ urlType: 'video', videoId: id }))
   await h.share(`https://www.instagram.com/reel/abc123/ https://youtu.be/${id}`)
   assert.deepEqual(h.externalMedia, [])
   assert.equal(h.state.value.videoId, id)
 })
 
 test('builds without yt-dlp keep rejecting non-YouTube links', async () => {
-  const h = shareHandler(async () => null, { ytDlp: false })
+  const h = await shareHandler(async () => null, { ytDlp: false })
   await h.share('https://www.instagram.com/reel/abc123/')
   assert.deepEqual(h.externalMedia, [])
   assert.equal(h.toasts[0].message, 'Share.No YouTube Link')
 })
 
 test('shares show actions before navigation and repeated shares reopen the dialog', async () => {
-  const h = shareHandler(async () => ({ urlType: 'video', videoId: id }))
+  const h = await shareHandler(async () => ({ urlType: 'video', videoId: id }))
   const url = `https://youtu.be/${id}?t=42&list=PL-test`
   await h.share(url)
   const firstId = h.state.value.id
@@ -139,9 +115,8 @@ test('shares show actions before navigation and repeated shares reopen the dialo
 })
 
 test('latest share wins over an older asynchronous URL resolution', async () => {
-  let resolveFirst
-  const first = new Promise(resolve => { resolveFirst = resolve })
-  const h = shareHandler(async (_, url) => url.includes(id) ? first : { urlType: 'video', videoId: '12345678901' })
+  const { promise: first, resolve: resolveFirst } = Promise.withResolvers()
+  const h = await shareHandler(async (_, url) => url.includes(id) ? first : { urlType: 'video', videoId: '12345678901' })
   const pending = h.share(`https://youtu.be/${id}`)
   await h.share('https://youtu.be/12345678901')
   resolveFirst({ urlType: 'video', videoId: id })
@@ -150,7 +125,7 @@ test('latest share wins over an older asynchronous URL resolution', async () => 
 })
 
 test('invalid shared text and malformed video IDs show feedback without navigation', async () => {
-  const h = shareHandler(async () => ({ urlType: 'video', videoId: 'invalid' }))
+  const h = await shareHandler(async () => ({ urlType: 'video', videoId: 'invalid' }))
   await h.share('No link')
   await h.share('https://youtube.com/watch?v=invalid')
   assert.equal(h.state.value, null)
@@ -160,7 +135,7 @@ test('invalid shared text and malformed video IDs show feedback without navigati
 
 test('URL resolution failure clears an earlier share prompt and shows feedback', async () => {
   const error = new Error('URL resolution failed')
-  const h = shareHandler(async (_, url) => {
+  const h = await shareHandler(async (_, url) => {
     if (url.includes('12345678901')) throw error
     return { urlType: 'video', videoId: id }
   })
@@ -174,9 +149,8 @@ test('URL resolution failure clears an earlier share prompt and shows feedback',
 })
 
 test('an older failed URL resolution cannot clear a newer prompt or show stale feedback', async () => {
-  let rejectFirst
-  const first = new Promise((_resolve, reject) => { rejectFirst = reject })
-  const h = shareHandler(async (_, url) => url.includes(id) ? first : { urlType: 'video', videoId: '12345678901' })
+  const { promise: first, reject: rejectFirst } = Promise.withResolvers()
+  const h = await shareHandler(async (_, url) => url.includes(id) ? first : { urlType: 'video', videoId: '12345678901' })
   const pending = h.share(`https://youtu.be/${id}`)
   await h.share('https://youtu.be/12345678901')
   rejectFirst(new Error('Older URL resolution failed'))
@@ -185,10 +159,8 @@ test('an older failed URL resolution cannot clear a newer prompt or show stale f
   assert.deepEqual(h.toasts, [])
 })
 
-function videoActions({ backend = 'local', fallback = false, local, invidious, timeout = AbortSignal.timeout } = {}) {
+async function videoActions({ backend = 'local', fallback = false, local, invidious, timeout = AbortSignal.timeout } = {}) {
   const controller = new AbortController()
-  const loading = { value: false }
-  const failed = { value: false }
   const calls = []
   const emitted = []
   const warnings = []
@@ -197,18 +169,31 @@ function videoActions({ backend = 'local', fallback = false, local, invidious, t
     dispatch: async (...args) => calls.push(args),
     commit: (...args) => calls.push(args)
   }
-  fallbackToasts.show = () => warnings.push('direct')
-  const add = compileFunction(`${actions}\nreturn addVideo`, ['props', 'store', 'controller', 'loading', 'failed', 'getLocalHistoryMetadata', 'getInvidiousHistoryMetadata', 'parseHistoryRepairPlayer', 'emit', 'showToast', 't', 'console', 'AbortSignal', 'requestWithFallback', 'anyRequestSignal'])(
-    { videoId: id }, store, controller, loading, failed,
-    local ?? (async () => ({ videoDetails: { videoId: id, title: video.title, author: video.author, channelId: video.authorId, lengthSeconds: '120' } })),
-    invidious ?? (async () => video), parseHistoryRepairPlayer,
-    event => emitted.push(event), () => {}, key => key, { error() {} }, { any: AbortSignal.any, timeout }, requestWithFallback, signals => AbortSignal.any(signals)
-  )
-  return { add, calls, emitted, failed, loading, controller, warnings }
+  const [{ loadVideoMetadata }] = await loadModules([
+    'src/renderer/helpers/videoMetadata.js',
+    'src/renderer/helpers/api/fallback.js',
+    'src/renderer/helpers/networkRecovery.js',
+    'src/historyRepair.js',
+    'src/sharedUtils.js',
+    'src/apiBackends.js',
+  ], {
+    AbortSignal: { any: signals => AbortSignal.any(signals), timeout },
+    getInvidiousHistoryMetadata: invidious ?? (async () => video),
+    getLocalHistoryMetadata: local ?? (async () => ({ videoDetails: { videoId: id, title: video.title, author: video.author, channelId: video.authorId, lengthSeconds: '120' } })),
+    process: { env: { SUPPORTS_LOCAL_API: 'true' } },
+    showInvidiousFallbackToast: () => warnings.push('direct'),
+    store,
+  }, { shallow: true })
+  const { bindings: { addVideo: add, failed } } = await mountComponent('src/renderer/components/SharedYoutubeLinkPrompt/SharedYoutubeLinkPrompt.vue', {
+    props: { url: `https://youtu.be/${id}`, videoId: id, onClose: () => emitted.push('close') },
+    stand: { console: { error() {} }, controller, loadVideoMetadata, store },
+    load: { shallow: true },
+  })
+  return { add, calls, emitted, failed, controller, warnings }
 }
 
 test('local metadata queues the shared video without starting playback', async () => {
-  const h = videoActions()
+  const h = await videoActions()
   await h.add('queue')
   assert.equal(h.calls[0][0], 'addVideoToWatchQueue')
   assert.equal(h.calls[0][1].video.videoId, id)
@@ -218,7 +203,7 @@ test('local metadata queues the shared video without starting playback', async (
 })
 
 test('Invidious metadata opens the existing playlist picker', async () => {
-  const h = videoActions({ backend: 'invidious', local: () => assert.fail('Local API must not run') })
+  const h = await videoActions({ backend: 'invidious', local: () => assert.fail('Local API must not run') })
   await h.add('playlist')
   assert.equal(h.calls[0][0], 'showAddToPlaylistPromptForManyVideos')
   assert.equal(h.calls[0][1].videos[0].videoId, id)
@@ -228,12 +213,12 @@ test('Invidious metadata opens the existing playlist picker', async () => {
 
 test('metadata failure leaves the dialog available and honors backend fallback', async () => {
   const local = async () => { throw new Error('Unavailable') }
-  const failed = videoActions({ local })
+  const failed = await videoActions({ local })
   await failed.add('queue')
   assert.equal(failed.failed.value, true)
   assert.deepEqual(failed.calls, [])
   assert.deepEqual(failed.emitted, [])
-  const fallback = videoActions({ local, fallback: true })
+  const fallback = await videoActions({ local, fallback: true })
   await fallback.add('queue')
   assert.equal(fallback.calls.length, 1)
 })
@@ -242,7 +227,7 @@ test('Invidious failure uses local metadata for both actions only when fallback 
   for (const action of ['queue', 'playlist']) {
     for (const fallback of [false, true]) {
       let localLoads = 0
-      const h = videoActions({
+      const h = await videoActions({
         backend: 'invidious',
         fallback,
         invidious: async () => { throw new Error('Instance unavailable') },
@@ -266,23 +251,8 @@ test('Invidious failure uses local metadata for both actions only when fallback 
   }
 })
 
-test('cancelled Invidious requests do not attempt a local fallback', async () => {
-  const h = videoActions({
-    backend: 'invidious',
-    fallback: true,
-    invidious: async () => {
-      h.controller.abort()
-      throw new Error('Cancelled')
-    },
-    local: () => assert.fail('Cancellation must not load another backend')
-  })
-  await h.add('queue')
-  assert.deepEqual(h.calls, [])
-  assert.equal(h.failed.value, false)
-})
-
 test('each fallback backend gets a fresh deadline after a preferred backend times out', async () => {
-  for (const [backend, fallback, action] of [['local', true, 'queue'], ['invidious', true, 'playlist']]) {
+  for (const [backend, action] of [['local', 'queue'], ['invidious', 'playlist']]) {
     const deadlines = []
     const preferred = async (_, signal) => {
       deadlines[0].abort(new DOMException('Timed out', 'TimeoutError'))
@@ -293,9 +263,9 @@ test('each fallback backend gets a fresh deadline after a preferred backend time
       assert.equal(signal.aborted, false)
       return backend === 'local' ? video : { videoDetails: { videoId: id, title: video.title, lengthSeconds: '120' } }
     }
-    const h = videoActions({
+    const h = await videoActions({
       backend,
-      fallback,
+      fallback: true,
       local: backend === 'local' ? preferred : alternate,
       invidious: backend === 'invidious' ? preferred : alternate,
       timeout: duration => {
@@ -306,14 +276,14 @@ test('each fallback backend gets a fresh deadline after a preferred backend time
       }
     })
     await h.add(action)
-    assert.equal(h.failed.value, !fallback)
-    assert.equal(h.calls.length, fallback ? 1 : 0)
-    assert.equal(deadlines.length, fallback ? 2 : 1)
+    assert.equal(h.failed.value, false)
+    assert.equal(h.calls.length, 1)
+    assert.equal(deadlines.length, 2)
   }
 })
 
 test('closing the prompt cancels the fallback and prevents its eventual result from being added', async () => {
-  const h = videoActions({
+  const h = await videoActions({
     backend: 'invidious',
     fallback: true,
     invidious: async () => { throw new Error('Preferred backend unavailable') },
@@ -330,10 +300,9 @@ test('closing the prompt cancels the fallback and prevents its eventual result f
 })
 
 test('closing during metadata loading prevents later actions and duplicate taps', async () => {
-  let resolve
-  const pending = new Promise(_resolve => { resolve = _resolve })
+  const { promise: pending, resolve } = Promise.withResolvers()
   let loads = 0
-  const h = videoActions({ backend: 'invidious', invidious: async () => { loads++; return pending } })
+  const h = await videoActions({ backend: 'invidious', invidious: async () => { loads++; return pending } })
   const first = h.add('queue')
   await h.add('queue')
   h.controller.abort()

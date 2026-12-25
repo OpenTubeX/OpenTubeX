@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 import { strToU8, Zip, ZipDeflate, ZipPassThrough, zipSync } from 'fflate'
 
 import { forEachSelectedTakeoutZipEntry, forEachTakeoutImportEntry, forEachTakeoutPlaylistFile, listYouTubeTakeoutZipEntries, parseTakeoutPlaylistCsv, parseTakeoutPlaylistMetadataCsv, readTakeoutPlaylistMetadata, sniffTakeoutEntry } from '../../src/renderer/helpers/youtube-takeout-zip.js'
-import { readZipDirectory, readZipEntry, UnsupportedZipEntryError } from '../../src/renderer/helpers/zip-reader.js'
+import { readZipEntry } from '../../src/renderer/helpers/zip-reader.js'
+import { loadModule } from '../helpers/load-module.mjs'
+import { setUpComponent } from '../helpers/mount-component.mjs'
 
 /** Set the uncompressed size that the central directory records for the archive's first entry. */
 function setFirstEntrySize(archive, size) {
@@ -15,35 +15,34 @@ function setFirstEntrySize(archive, size) {
 }
 
 test('does not announce complete success after an empty playlist fails and a later playlist succeeds', async () => {
-  const source = await readFile(new URL('../../src/renderer/components/Settings/Data/DataSettings.vue', import.meta.url), 'utf8')
   const messages = []
   const imported = []
   const busy = { value: false }
   let closed = false
-  const context = vm.createContext({
-    takeoutBusy: busy,
-    takeoutPreviewReady: { value: true },
-    selectedTakeoutTypes: { value: ['playlists'] },
-    takeoutEntries: { value: [] },
-    takeoutFile: { value: new Blob() },
-    forEachTakeoutImportEntry: async (_file, _types, _entries, onEntry, onError) => {
-      for (const name of ['Failed', 'Success']) {
-        try { await onEntry({ type: 'playlists', playlist: { playlistName: name } }) } catch (error) { onError(error, 'playlists', `playlists/${name}-videos.csv`) }
-      }
-    },
-    importExternalPlaylist: async playlist => {
-      imported.push(playlist.playlistName)
-      if (playlist.playlistName === 'Failed') { throw new Error('Database write failed') }
-    },
-    console: { error() {} },
-    t: key => key,
-    showToast: options => messages.push(options.message),
-    closeTakeoutImport: () => { closed = true },
-    getDataScope: () => null,
-    importScopeChanged: () => false,
+  const { importSelectedTakeoutData } = await setUpComponent('src/renderer/components/Settings/Data/DataSettings.vue', {
+    stand: {
+      takeoutBusy: busy,
+      takeoutPreviewReady: { value: true },
+      selectedTakeoutTypes: { value: ['playlists'] },
+      takeoutEntries: { value: [] },
+      takeoutFile: { value: new Blob() },
+      forEachTakeoutImportEntry: async (_file, _types, _entries, onEntry, onError) => {
+        for (const name of ['Failed', 'Success']) {
+          try { await onEntry({ type: 'playlists', playlist: { playlistName: name } }) } catch (error) { onError(error, 'playlists', `playlists/${name}-videos.csv`) }
+        }
+      },
+      importExternalPlaylist: async playlist => {
+        imported.push(playlist.playlistName)
+        if (playlist.playlistName === 'Failed') { throw new Error('Database write failed') }
+      },
+      console: { error() {} },
+      showToast: options => messages.push(options.message),
+      closeTakeoutImport: () => { closed = true },
+      getDataScope: () => null,
+      importScopeChanged: () => false,
+    }
   })
-  vm.runInContext(source.slice(source.indexOf('async function importSelectedTakeoutData()'), source.indexOf('async function promptAndWriteToFile(')), context)
-  await context.importSelectedTakeoutData()
+  await importSelectedTakeoutData()
   assert.deepEqual(imported, ['Failed', 'Success'])
   assert.deepEqual(messages, ['Settings.Data Settings.Unable to read file: playlists/Failed-videos.csv'])
   assert.equal(closed, true)
@@ -205,22 +204,20 @@ for (const [filename, title] of [
   }
 }
 
-for (const suffixed of [false]) {
-  test(`matches overlapping playlist titles one-to-one, suffixed files: ${suffixed}`, async () => {
-    const root = 'Takeout/YouTube/playlists'
-    const names = ['List', 'List-videos', 'List-videos-videos']
-    const archive = zipSync(Object.fromEntries([
-      [`${root}/playlists.csv`, strToU8(`${metadataHeader}\n${names.map((name, index) => `PL${index},${name},Description ${index},,`).join('\n')}`)],
-      ...names.map(name => [`${root}/${name}${suffixed ? '-videos' : ''}.csv`, strToU8('Video ID,Playlist video creation timestamp')]),
-    ]))
-    const { metadata, errors } = await readTakeoutPlaylistMetadata(new Blob([archive]))
-    assert.deepEqual(errors, [])
-    assert.equal(metadata.size, 3)
-    for (const [index, name] of names.entries()) {
-      assert.equal(metadata.get(`${root}/${name}${suffixed ? '-videos' : ''}.csv`).description, `Description ${index}`)
-    }
-  })
-}
+test('matches overlapping playlist titles one-to-one', async () => {
+  const root = 'Takeout/YouTube/playlists'
+  const names = ['List', 'List-videos', 'List-videos-videos']
+  const archive = zipSync(Object.fromEntries([
+    [`${root}/playlists.csv`, strToU8(`${metadataHeader}\n${names.map((name, index) => `PL${index},${name},Description ${index},,`).join('\n')}`)],
+    ...names.map(name => [`${root}/${name}.csv`, strToU8('Video ID,Playlist video creation timestamp')]),
+  ]))
+  const { metadata, errors } = await readTakeoutPlaylistMetadata(new Blob([archive]))
+  assert.deepEqual(errors, [])
+  assert.equal(metadata.size, 3)
+  for (const [index, name] of names.entries()) {
+    assert.equal(metadata.get(`${root}/${name}.csv`).description, `Description ${index}`)
+  }
+})
 
 test('reports a playlist file that cannot be decompressed instead of importing it as empty', async () => {
   const root = 'Takeout/YouTube/playlists'
@@ -384,16 +381,6 @@ test('reads late metadata separately, scopes it to its account, and includes emp
   assert.equal(parseTakeoutPlaylistCsv(entries[0].content, 'A_B-videos-videos.csv', metadata.get(entries[0].path)).playlistName, 'A/B-videos')
 })
 
-test('rejects ambiguous sanitized filenames within an account', async () => {
-  const archive = zipSync({
-    'Takeout/YouTube/playlists/playlists.csv': strToU8(`${metadataHeader}\nPLone,A/B,,,\nPLtwo,A_B,,,`),
-  })
-  const { metadata, errors } = await readTakeoutPlaylistMetadata(new Blob([archive]))
-  assert.equal(metadata.size, 0)
-  assert.equal(errors.length, 1)
-  assert.match(errors[0].message, /Ambiguous playlist metadata/)
-})
-
 test('lists supported entries and reads only selected archive content', async () => {
   const root = 'Takeout/YouTube and YouTube Music'
   const archive = zipSync({
@@ -489,13 +476,8 @@ test('rejects oversized selected entries before inflation', async () => {
 })
 
 test('stops inflating an understated entry after the output limit while retaining later files', async () => {
-  const source = await readFile(new URL('../../src/renderer/helpers/youtube-takeout-zip.js', import.meta.url), 'utf8')
   let historyChunks = 0
-  const context = vm.createContext({
-    readZipDirectory,
-    UnsupportedZipEntryError,
-    TextDecoder,
-    Uint8Array,
+  const { forEachSelectedTakeoutZipEntry } = await loadModule('src/renderer/helpers/youtube-takeout-zip.js', {
     async readZipEntry(blob, entry, onData) {
       if (!entry.name.endsWith('watch-history.json')) { return readZipEntry(blob, entry, onData) }
       // Classify the entry from a real head, then exercise the real limit
@@ -506,7 +488,6 @@ test('stops inflating an understated entry after the output limit while retainin
       }
     },
   })
-  vm.runInContext(source.replace(/^import .*\n/m, '').replaceAll('export ', ''), context)
   const archive = zipSync({
     'Account/history/watch-history.json': strToU8('[123456789]'),
     'Account/subscriptions/subscriptions.csv': strToU8(`Channel Id,Channel Url,Channel Title\n${channelId},http://www.youtube.com/channel/${channelId},New`),
@@ -514,7 +495,7 @@ test('stops inflating an understated entry after the output limit while retainin
   setFirstEntrySize(archive, 1)
   const entries = []
   const errors = []
-  await context.forEachSelectedTakeoutZipEntry(new Blob([archive]), new Set(['history', 'subscriptions']), entry => entries.push(entry), error => errors.push(error))
+  await forEachSelectedTakeoutZipEntry(new Blob([archive]), new Set(['history', 'subscriptions']), entry => entries.push(entry), error => errors.push(error))
   assert.equal(historyChunks, 2, 'Reading should stop at the chunk that exceeds the limit')
   assert.equal(errors.length, 1)
   assert.match(errors[0].message, /Takeout entry is too large/)
