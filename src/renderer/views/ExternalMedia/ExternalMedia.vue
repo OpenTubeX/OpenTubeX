@@ -806,6 +806,7 @@ import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAv
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { isExternalMediaUrl } from '../../helpers/externalMediaUrl'
 import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
+import { webUrl } from '../../helpers/sharedMediaEntry'
 import { useMediaPagePlaylist } from '../../composables/useMediaPagePlaylist'
 import { useMediaPlaylistSaving } from '../../composables/useMediaPlaylistSaving'
 import { useAutoplayInterruption } from '../../composables/useAutoplayInterruption'
@@ -1164,13 +1165,7 @@ function playbackRepeats() {
   return getPositionMedia() === companionAudio.value ? companionLoopsEndlessly.value : player.value?.isRepeating() === true
 }
 
-const hostname = computed(() => {
-  try {
-    return new URL(mediaUrl.value).hostname
-  } catch {
-    return ''
-  }
-})
+const hostname = computed(() => URL.parse(mediaUrl.value)?.hostname ?? '')
 const isCoub = computed(() => hostname.value === 'coub.com' || hostname.value.endsWith('.coub.com'))
 const twitchChatTarget = computed(() => {
   if (loading.value || (errorMessage.value && !info.value)) return getTwitchChatTarget(mediaUrl.value, true)
@@ -1467,15 +1462,7 @@ onMounted(() => {
   if (process.env.IS_IOS) window.addEventListener('opentubex:enter-background', savePositionWhenAppHides)
   addAppExitTask(savePositionBeforeAppExit)
 })
-function safeWebUrl(value) {
-  try {
-    const url = new URL(value)
-    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : ''
-  } catch {
-    return ''
-  }
-}
-const thumbnail = computed(() => safeWebUrl(info.value?.thumbnail))
+const thumbnail = computed(() => webUrl(info.value?.thumbnail))
 const metadata = computed(() => info.value?.externalMetadata ?? {})
 /** Whether parental control hides the media, which its site says is for adults */
 const ageRestricted = computed(() => store.getters.getShowFamilyFriendlyOnly && metadata.value.ageLimit > 0)
@@ -1500,14 +1487,14 @@ const musicPlayerArtist = computed(() => metadata.value.artists?.join(', ') || c
 useMediaSessionMetadata(() => source.value && !errorMessage.value
   ? { title: info.value.title ?? '', artist: musicPlayerArtist.value, artworkSrc: thumbnail.value }
   : null)
-const creatorUrl = computed(() => safeWebUrl(info.value?.channel ? info.value.channelUrl : info.value?.uploaderUrl))
+const creatorUrl = computed(() => webUrl(info.value?.channel ? info.value.channelUrl : info.value?.uploaderUrl))
 // Only the creator's profile names the channel; the media URL can be a clip or VOD
 const creatorChannel = computed(() => findPlatformChannel(creatorUrl.value))
 // yt-dlp only finds the avatars of some sites, so the channels of supported platforms load theirs
 const creatorAvatarUrl = usePlatformChannelAvatar(() => ({
   platform: creatorChannel.value?.platform,
   channelId: creatorChannel.value?.id,
-  avatar: safeWebUrl(info.value?.channel ? info.value.channelThumbnail : info.value?.uploaderThumbnail)
+  avatar: webUrl(info.value?.channel ? info.value.channelThumbnail : info.value?.uploaderThumbnail)
 }), { inList: false })
 // Like YouTube channels, the creator's channel remembers the playback settings picked for its media
 const channelPreferenceKey = computed(() => creatorChannel.value ? getPlatformChannelPreferenceKey(creatorChannel.value) : '')

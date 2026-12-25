@@ -81,12 +81,8 @@ export function playlistResults(playlist) {
  */
 export function httpsUrl(value) {
   if (typeof value !== 'string') return ''
-  try {
-    const url = new URL(value)
-    return url.protocol === 'https:' && !url.username && !url.password ? url.href : ''
-  } catch {
-    return ''
-  }
+  const url = URL.parse(value)
+  return url?.protocol === 'https:' && !url.username && !url.password ? url.href : ''
 }
 
 /**
@@ -100,15 +96,12 @@ export function httpsUrl(value) {
 export function siteUrl(input, hosts, { bareHost = false } = {}) {
   if (typeof input !== 'string') return null
   const value = input.trim()
-  try {
-    const url = new URL(bareHost && !/^[a-z][a-z\d+.-]*:\/\//i.test(value) ? `https://${value}` : value)
-    const isSiteHost = typeof hosts === 'function' ? hosts(url.hostname) : hosts.includes(url.hostname)
-    return ['https:', 'http:'].includes(url.protocol) && !url.port && !url.username && !url.password && isSiteHost
-      ? url
-      : null
-  } catch {
-    return null
-  }
+  const url = URL.parse(bareHost && !/^[a-z][a-z\d+.-]*:\/\//i.test(value) ? `https://${value}` : value)
+  if (!url) return null
+  const isSiteHost = typeof hosts === 'function' ? hosts(url.hostname) : hosts.includes(url.hostname)
+  return ['https:', 'http:'].includes(url.protocol) && !url.port && !url.username && !url.password && isSiteHost
+    ? url
+    : null
 }
 
 /**

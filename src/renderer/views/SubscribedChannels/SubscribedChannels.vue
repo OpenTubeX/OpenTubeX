@@ -1425,12 +1425,8 @@ function rewriteThumbnailURL(originalURL) {
   }
   // Subscriptions imported from other apps can carry an unusable thumbnail,
   // which used to throw here and take the whole page render down with it.
-  let hostname
-  try {
-    hostname = new URL(newURL).hostname
-  } catch {
-    return null
-  }
+  const hostname = URL.parse(newURL)?.hostname
+  if (hostname === undefined) return null
   if (hostname === 'yt3.ggpht.com' || hostname === 'yt3.googleusercontent.com') {
     if (backendPreference.value === 'invidious') { // YT to IV
       newURL = youtubeImageUrlToInvidious(newURL, currentInvidiousInstanceUrl.value)
@@ -1564,12 +1560,8 @@ function showError(message) {
  * @returns {Promise<{ channelId: string, url: string } | null>}
  */
 async function findYouTubeChannel(address) {
-  let hostname
-  try {
-    hostname = new URL(address).hostname
-  } catch {
-    return null
-  }
+  const hostname = URL.parse(address)?.hostname
+  if (hostname === undefined) return null
   const info = await store.dispatch('getYoutubeUrlInfo', address)
   if (info.urlType !== 'channel') return null
   return isYouTubeHostname(hostname) || checkYoutubeChannelId(info.channelId) ? info : null

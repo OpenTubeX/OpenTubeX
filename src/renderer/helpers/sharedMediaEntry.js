@@ -5,13 +5,9 @@ import { externalMediaPlaylistEntry, getExternalMediaHistoryId } from './externa
 import { ytDlp } from './ytDlp'
 
 /** @param {unknown} value */
-function webUrl(value) {
-  try {
-    const url = new URL(/** @type {string} */ (value))
-    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : ''
-  } catch {
-    return ''
-  }
+export function webUrl(value) {
+  const url = URL.parse(/** @type {string} */ (value))
+  return url?.protocol === 'https:' || url?.protocol === 'http:' ? url.href : ''
 }
 
 /** @param {unknown} value yt-dlp's `YYYYMMDD` date */

@@ -162,12 +162,8 @@ function parseChannelUrl(url) {
  * @param {string | undefined} href a link on a Rumble page, which can be relative
  */
 function channelIdFromLink(href) {
-  if (!href) return null
-  try {
-    return parseChannelUrl(new URL(href, ORIGIN).href)
-  } catch {
-    return null
-  }
+  const url = href ? URL.parse(href, ORIGIN) : null
+  return url && parseChannelUrl(url.href)
 }
 
 /**
@@ -177,15 +173,12 @@ function channelIdFromLink(href) {
  */
 function parseVideoLink(href) {
   if (typeof href !== 'string' || !href) return null
-  try {
-    const url = new URL(href, ORIGIN)
-    const match = VIDEO_PATH_PATTERN.exec(url.pathname)
-    return match && ['https:', 'http:'].includes(url.protocol) && RUMBLE_HOSTS.includes(url.hostname)
-      ? { id: match[1], url: `${ORIGIN}${url.pathname}` }
-      : null
-  } catch {
-    return null
-  }
+  const url = URL.parse(href, ORIGIN)
+  if (!url) return null
+  const match = VIDEO_PATH_PATTERN.exec(url.pathname)
+  return match && ['https:', 'http:'].includes(url.protocol) && RUMBLE_HOSTS.includes(url.hostname)
+    ? { id: match[1], url: `${ORIGIN}${url.pathname}` }
+    : null
 }
 
 /**
@@ -200,13 +193,9 @@ function linksToPage(html, path, page) {
     if (!tag.includes('page=')) continue
     const href = attribute(tag, 'href')
     if (!href) continue
-    try {
-      const url = new URL(href, ORIGIN)
-      if (RUMBLE_HOSTS.includes(url.hostname) && url.pathname.toLowerCase() === path.toLowerCase() &&
-        url.searchParams.get('page') === String(page)) return true
-    } catch {
-      // Not a link to follow
-    }
+    const url = URL.parse(href, ORIGIN)
+    if (url && RUMBLE_HOSTS.includes(url.hostname) && url.pathname.toLowerCase() === path.toLowerCase() &&
+      url.searchParams.get('page') === String(page)) return true
   }
   return false
 }

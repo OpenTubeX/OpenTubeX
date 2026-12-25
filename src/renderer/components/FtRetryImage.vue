@@ -239,14 +239,10 @@ function handleImageLoad(event) {
 }
 
 function addRetryParameter(src) {
-  try {
-    const url = new URL(src)
-    url.searchParams.set('opentubex_retry', Date.now().toString())
-    return url.toString()
-  } catch {
-    const separator = src.includes('?') ? '&' : '?'
-    return `${src}${separator}opentubex_retry=${Date.now()}`
-  }
+  const url = URL.parse(src)
+  if (!url) return `${src}${src.includes('?') ? '&' : '?'}opentubex_retry=${Date.now()}`
+  url.searchParams.set('opentubex_retry', Date.now().toString())
+  return url.toString()
 }
 
 async function retryImageLoad(event) {

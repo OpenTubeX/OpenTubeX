@@ -53,11 +53,7 @@ export function parseLiveChannel(url) {
  */
 export function parseLiveStreamChannel(url) {
   const channel = parseLiveChannel(url)
-  try {
-    return channel && new URL(String(url)).pathname.replace(/\/$/, '').toLowerCase() === `/${channel.login}` ? channel : null
-  } catch {
-    return null
-  }
+  return channel && URL.parse(String(url))?.pathname.replace(/\/$/, '').toLowerCase() === `/${channel.login}` ? channel : null
 }
 
 /**

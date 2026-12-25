@@ -77,11 +77,7 @@ const ID_PATTERN = /^[\w-]+$/
  */
 export function isThumbnailUrl(url) {
   if (typeof url !== 'string' || url.length > 2048) return false
-  try {
-    return ['https:', 'http:'].includes(new URL(url).protocol)
-  } catch {
-    return false
-  }
+  return ['https:', 'http:'].includes(URL.parse(url)?.protocol ?? '')
 }
 
 /**

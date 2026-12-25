@@ -171,13 +171,7 @@ const isVideo = computed(() => {
   return props.shareTargetType === 'Video'
 })
 
-const externalHostname = computed(() => {
-  try {
-    return new URL(props.externalUrl).hostname
-  } catch {
-    return ''
-  }
-})
+const externalHostname = computed(() => URL.parse(props.externalUrl)?.hostname ?? '')
 
 const shareTitle = computed(() => {
   if (isChannel.value) {

@@ -11,13 +11,9 @@ const LEGACY_POSITION_PREFIX = 'externalMediaPosition:'
  * @returns {string | null}
  */
 export function getExternalMediaHistoryId(url) {
-  try {
-    const parsed = new URL(/** @type {string} */ (url))
-    if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) return null
-    return parsed.href
-  } catch {
-    return null
-  }
+  const parsed = URL.parse(/** @type {string} */ (url))
+  if (!parsed || !['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) return null
+  return parsed.href
 }
 
 /**
@@ -147,11 +143,7 @@ export function getExternalMediaAuthorId(platform, id) {
 }
 
 function hostname(url) {
-  try {
-    return new URL(url).hostname
-  } catch {
-    return url
-  }
+  return URL.parse(url)?.hostname ?? url
 }
 
 /**

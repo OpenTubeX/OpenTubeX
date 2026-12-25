@@ -7,16 +7,10 @@ const YOUTUBE_AVATAR_ORIGIN = 'https://yt3.googleusercontent.com'
 function canonicalYouTubeImageUrl(url, proxiedPath, youtubeOrigin) {
   if (typeof url !== 'string' || url === '') return null
 
-  try {
-    const parsedUrl = new URL(url)
-    if (parsedUrl.pathname.startsWith(proxiedPath)) {
-      return `${youtubeOrigin}${parsedUrl.pathname.slice(proxiedPath.length)}${parsedUrl.search}`
-    }
-  } catch {
-    return url
-  }
-
-  return url
+  const parsedUrl = URL.parse(url)
+  return parsedUrl?.pathname.startsWith(proxiedPath)
+    ? `${youtubeOrigin}${parsedUrl.pathname.slice(proxiedPath.length)}${parsedUrl.search}`
+    : url
 }
 
 export function canonicalPlaylistThumbnailUrl(url) {

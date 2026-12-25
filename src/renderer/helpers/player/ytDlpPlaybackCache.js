@@ -38,12 +38,8 @@ export function getEarliestYtDlpFormatExpiry(formats) {
  * @returns {number} the expiry in seconds since the epoch, or NaN when the URL has none
  */
 function getYtDlpUrlExpiry(value) {
-  let url
-  try {
-    url = new URL(value)
-  } catch {
-    return NaN
-  }
+  const url = URL.parse(value)
+  if (!url) return NaN
   const queryExpiry = parseInt(url.searchParams.get('expire'))
   if (Number.isFinite(queryExpiry)) return queryExpiry
   const pathExpiry = parseInt(url.pathname.match(/\/expire\/(\d+)(?:\/|$)/)?.[1])

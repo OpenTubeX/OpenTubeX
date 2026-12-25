@@ -250,10 +250,8 @@ const capacitor = {
   async ytDlpGetPlaybackInfo(videoId, useAuthentication = false, includeSubtitles = true, liveFromStart = false, preferHls = false, forDownload = false) {
     const isYouTubeVideo = isVideoId(videoId)
     if (!isYouTubeVideo) {
-      try {
-        const url = new URL(videoId)
-        if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || videoId.length > 8192) return null
-      } catch { return null }
+      const url = URL.parse(videoId)
+      if (!url || !['http:', 'https:'].includes(url.protocol) || url.username || url.password || videoId.length > 8192) return null
     }
     let rateLimitFallback = false
     try {

@@ -27,12 +27,8 @@ function previewSource(formats, player, backend) {
     const score = Math.abs(height - 240)
     if (score >= bestScore || !Number.isFinite(score)) continue
 
-    let url
-    try {
-      url = new URL(format.url)
-    } catch {
-      continue
-    }
+    const url = URL.parse(format.url)
+    if (!url) continue
     const googleVideo = url.protocol === 'https:' && url.hostname.endsWith('.googlevideo.com')
     const fromServer = backend !== 'local' && server && url.href.startsWith(server + '/')
     if (!googleVideo && !fromServer) continue

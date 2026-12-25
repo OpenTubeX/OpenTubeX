@@ -3021,12 +3021,8 @@ function restoreRouteSearch() {
 
 /** The origin the channel loads from, whose requests wait while it is unreachable */
 function channelRequestOrigin() {
-  try {
-    // Yattee servers answer Invidious requests too
-    return apiUsed === 'invidious' ? new URL(store.getters.getApiServerUrl).origin : 'https://www.youtube.com'
-  } catch {
-    return null
-  }
+  // Yattee servers answer Invidious requests too
+  return apiUsed === 'invidious' ? URL.parse(store.getters.getApiServerUrl)?.origin ?? null : 'https://www.youtube.com'
 }
 
 /** Shows the saved copy while the channel's requests wait for the connection to return */

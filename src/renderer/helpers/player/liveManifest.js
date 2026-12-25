@@ -41,12 +41,8 @@ export function getAndroidLiveManifestUrl(response, field) {
   const manifestUrl = response?.data?.streamingData?.[field]
   if (typeof manifestUrl !== 'string') return null
 
-  try {
-    const url = new URL(manifestUrl)
-    return url.protocol === 'https:' ? url.toString() : null
-  } catch {
-    return null
-  }
+  const url = URL.parse(manifestUrl)
+  return url?.protocol === 'https:' ? url.toString() : null
 }
 
 // Matches the rewind range of YouTube's own live DASH manifests. YouTube serves

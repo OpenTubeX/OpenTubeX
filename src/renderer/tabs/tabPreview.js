@@ -8,12 +8,9 @@ import { getVideoThumbnailUrl } from '../helpers/utils'
 export { getTabPageIcon } from './tabPageIcon'
 
 export function getSyncedTabPreview(tab) {
-  try {
-    const url = new URL(getSyncTabRoute(tab.url), window.location.origin)
-    return { ...tab, route: { path: url.pathname, fullPath: `${url.pathname}${url.search}${url.hash}` } }
-  } catch {
-    return tab
-  }
+  const url = URL.parse(getSyncTabRoute(tab.url), window.location.origin)
+  if (!url) return tab
+  return { ...tab, route: { path: url.pathname, fullPath: `${url.pathname}${url.search}${url.hash}` } }
 }
 
 /**
