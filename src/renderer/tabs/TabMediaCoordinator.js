@@ -183,8 +183,12 @@ function applyPositionState(owner, actionHandlers = getActionHandlers(owner)) {
 function getAndroidState(state) {
   if (!serviceHold || state.playbackState === 'playing') return state
   if (!serviceHold.starting) return state.playbackState === 'paused' ? state : serviceHold.state
-  // A video that starts also takes over from a paused one in another tab, whose buttons don't apply to it.
-  return { ...serviceHold.state, actionHandlers: ownerTabId === serviceHold.tabId ? state.actionHandlers : {} }
+  return { ...serviceHold.state, actionHandlers: getActionHandlers(mediaByTabId.get(serviceHold.tabId)) }
+}
+
+/** The tab that the media controls act on. A video that starts takes them over from a paused one in another tab. */
+function getControlledTabId() {
+  return serviceHold?.starting && mediaByTabId.get(ownerTabId)?.playbackState !== 'playing' ? serviceHold.tabId : ownerTabId
 }
 
 function applyOwner(playbackStartedTabId = null) {
@@ -235,7 +239,7 @@ function applyPowerSaveState() {
 }
 
 export const tabMediaCoordinator = {
-  dispatchAction(action, details = {}, tabId = ownerTabId) {
+  dispatchAction(action, details = {}, tabId = getControlledTabId()) {
     if (!MEDIA_SESSION_ACTIONS.includes(action)) {
       return
     }

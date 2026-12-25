@@ -87,6 +87,12 @@ test('Android keeps the playback service while a video loads, until it plays or 
   tabMediaCoordinator.holdPlaybackStart('start-tab', { title: 'Next' })
   await setImmediate()
   assert.equal(calls.at(-1), 'playing Next')
+  // They also act on that video.
+  const paused = []
+  tabMediaCoordinator.setActionHandlers('mini-tab', 'player', { pause: () => paused.push('mini') })
+  tabMediaCoordinator.setActionHandlers('start-tab', 'player', { pause: () => paused.push('next') })
+  tabMediaCoordinator.dispatchAction('pause')
+  assert.deepEqual(paused, ['next'])
   tabMediaCoordinator.setMiniPlayer('mini-tab', false)
 
   // A hidden player waits for the app if Android refused the service.

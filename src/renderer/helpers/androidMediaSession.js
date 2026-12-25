@@ -105,7 +105,7 @@ export function shouldSendAndroidMediaSessionState(previous, next, elapsedMs) {
 
 /**
  * @param {object} state the media session's state
- * @param {() => void} [onRefused] called when Android doesn't start or update the playback service
+ * @param {() => void} [onRefused] called when Android doesn't start or update the playback service for the latest state
  */
 export function updateAndroidMediaSession(state, onRefused) {
   if (!AndroidMediaSession) return
@@ -120,8 +120,10 @@ export function updateAndroidMediaSession(state, onRefused) {
     ? AndroidMediaSession.clear()
     : AndroidMediaSession.update({ state: payload })
   operation.catch(error => {
-    if (lastSentPayload === payload) lastSentPayload = null
     console.error('Failed to update Android media controls', error)
+    // A newer state gets its own answer.
+    if (lastSentPayload !== payload) return
+    lastSentPayload = null
     onRefused?.()
   })
 }

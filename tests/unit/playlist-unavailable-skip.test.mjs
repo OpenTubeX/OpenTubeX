@@ -11,7 +11,7 @@ const playlistsSource = readFileSync(new URL('../../src/renderer/helpers/playlis
 const playlistSessionSource = readFileSync(new URL('../../src/renderer/helpers/playlistSession.js', import.meta.url), 'utf8')
 const slice = (text, start, end) => text.slice(text.indexOf(start), text.indexOf(end, text.indexOf(start)))
 const component = [
-  'const skippedUnavailableItems = new Set(); let expectedAutoSkipItem = null',
+  'const skippedUnavailableItems = new Set(); let expectedAutoSkipItem = null; let keptUnavailableItem = null',
   slice(playlistsSource, 'export function getPlaylistSkipAvailability(', 'export function videoDurationPresent(').replace('export function', 'function'),
   slice(source, 'function findIndexOfCurrentVideoInPlaylist(', 'function getPlaylistInfoWithDelay('),
   slice(source, 'const currentVideoIndexZeroBased =', 'const upcomingVideos ='),
@@ -46,6 +46,8 @@ function setup(t, items = ['A', 'B', 'C'].map(id => ({ videoId: id, playlistItem
   const skippedTo = []
   const restarts = []
   const isLoading = ref(false)
+  const hasUnloadedPlaylistVideos = ref(false)
+  const remotePlaylistSortOrder = ref(SORT_BY_VALUES.Custom)
   let keptVideos = 0
   const queuedPlayback = []
   const context = vm.createContext({
@@ -61,9 +63,10 @@ function setup(t, items = ['A', 'B', 'C'].map(id => ({ videoId: id, playlistItem
     loopEnabled: ref(true),
     isLoading,
     isFetchingPlaylistContinuation: ref(false),
-    hasUnloadedPlaylistVideos: ref(false),
+    hasUnloadedPlaylistVideos,
+    playlistContinuationFailed: ref(false),
     isUserPlaylist: computed(() => props.playlistType === 'user'),
-    remotePlaylistSortOrder: ref(SORT_BY_VALUES.Custom),
+    remotePlaylistSortOrder,
     SORT_BY_VALUES,
     isExternalMediaHistoryId,
     savedVideoRoute,
@@ -110,7 +113,7 @@ function setup(t, items = ['A', 'B', 'C'].map(id => ({ videoId: id, playlistItem
     await nextTick()
   }
 
-  return { props, isLoading, keptVideos: () => keptVideos, navigations, skippedTo, restarts, queuedPlayback, randomizedPlaylistItems, failCurrentVideo, finishNavigation, actions: context.actions }
+  return { props, isLoading, hasUnloadedPlaylistVideos, remotePlaylistSortOrder, keptVideos: () => keptVideos, navigations, skippedTo, restarts, queuedPlayback, randomizedPlaylistItems, failCurrentVideo, finishNavigation, actions: context.actions }
 }
 
 test('looping shuffled playback skips consecutive unavailable videos and reaches a playable item', async t => {
@@ -143,7 +146,28 @@ test('a shuffled loop tries every unavailable entry once before stopping', async
   await nextTick()
   assert.equal(playlist.navigations.length, 0)
   assert.equal(playlist.keptVideos(), 1, 'the Watch page reports the failure once nothing is left to try')
+  // Editing the playlist runs the check again for the same failure.
+  playlist.isLoading.value = true
+  await nextTick()
+  playlist.isLoading.value = false
+  await nextTick()
+  assert.equal(playlist.keptVideos(), 1)
   assert.equal(playlist.navigations.length, 0)
+})
+
+test('a sorted playlist skips an unavailable video once its other pages have loaded', async t => {
+  const playlist = setup(t)
+  playlist.hasUnloadedPlaylistVideos.value = true
+  playlist.remotePlaylistSortOrder.value = SORT_BY_VALUES.VideoTitleAscending
+  playlist.props.videoId = 'A'
+  playlist.props.playlistItemId = 'A'
+  await nextTick()
+  await playlist.failCurrentVideo()
+  assert.equal(playlist.navigations.length, 0)
+  playlist.hasUnloadedPlaylistVideos.value = false
+  await nextTick()
+  assert.equal(playlist.navigations.length, 1)
+  assert.equal(playlist.keptVideos(), 0)
 })
 
 test('unavailable skipping distinguishes duplicate videos by playlist item ID', async t => {

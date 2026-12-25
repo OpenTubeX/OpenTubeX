@@ -463,6 +463,7 @@ const playlistItems = shallowRef([])
 const randomizedPlaylistItems = shallowRef([])
 const skippedUnavailableItems = new Set()
 let expectedAutoSkipItem = null
+let keptUnavailableItem = null
 /** @import { VideoData } from '../../helpers/dragAndDrop' */
 const showProgressBarPreview = ref(false)
 const previewPositionPixels = ref(0)
@@ -2228,16 +2229,19 @@ const canPlayNextVideo = computed(() => skipAvailability.value.canPlayNext)
 const canPlayPreviousVideo = computed(() => skipAvailability.value.canPlayPrevious)
 
 watch(
-  [() => props.autoSkipUnavailable, isLoading, () => props.watchViewLoading, nextVideo, canPlayNextVideo, canLoadMorePlaylistVideos],
-  ([shouldSkip, playlistLoading, watchViewLoading, nextItem, canPlayNext, canLoadMore]) => {
-    if (!shouldSkip || playlistLoading || watchViewLoading) return
+  [() => props.autoSkipUnavailable, isLoading, () => props.watchViewLoading, nextVideo, canPlayNextVideo, isWaitingForNextVideo],
+  ([shouldSkip, playlistLoading, watchViewLoading, nextItem, canPlayNext, waitingForNextVideo]) => {
+    if (!shouldSkip) keptUnavailableItem = null
+    if (!shouldSkip || playlistLoading || watchViewLoading || waitingForNextVideo) return
 
     const currentKey = currentItemKey.value
     const nextKey = playlistItemKey(nextItem)
     if (!canPlayNext || !nextKey || nextKey === currentKey || skippedUnavailableItems.has(currentKey) ||
       skippedUnavailableItems.has(nextKey)) {
       // The current entry only changes a moment after a skip.
-      if (!canLoadMore && expectedAutoSkipItem === null) emit('unavailable-video-kept')
+      if (expectedAutoSkipItem !== null || keptUnavailableItem === currentKey) return
+      keptUnavailableItem = currentKey
+      emit('unavailable-video-kept')
       return
     }
 
