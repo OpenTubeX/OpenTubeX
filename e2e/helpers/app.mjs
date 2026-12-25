@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { brotliCompressSync } from 'node:zlib'
 
 import { test as base, expect, _electron as electron } from '@playwright/test'
+import { THEME_BG_COLOR, THEME_TEXT_COLOR } from '../../src/constants.js'
 import { partsFromRows, snapshotJson } from '../../src/datastores/syncSnapshotStore.js'
 import { resolveSettingsSection } from '../../src/renderer/helpers/settingsCategories.js'
 
@@ -413,7 +414,7 @@ export async function expectOverlayScrollRange(scroller) {
  * @param {Record<string, unknown>} [seed.settings] additional settings.db entries ({ settingId: value })
  * @param {object[]} [seed.history] history.db documents
  * @param {object[]} [seed.playlists] playlists.db documents
- * @param {object[]} [seed.profiles] profiles.db documents
+ * @param {object[]} [seed.profiles] profiles.db documents, in the app's default profile colors unless they set their own
  * @param {object[]} [seed.searchHistory] search-history.db documents
  * @param {object[]} [seed.subscriptionCache] subscription-cache.db documents
  * @param {object[]} [seed.tabSessions] tab-session.db documents
@@ -433,7 +434,8 @@ export async function createUserDataDir(seed = {}) {
   const seededStores = {
     history: seed.history,
     playlists: seed.playlists,
-    profiles: seed.profiles,
+    // Without a color, the profile button shows the browser's gray, which no real profile does.
+    profiles: seed.profiles?.map(profile => ({ bgColor: THEME_BG_COLOR, textColor: THEME_TEXT_COLOR, ...profile })),
     'search-history': seed.searchHistory,
     'subscription-cache': seed.subscriptionCache,
     'tab-session': seed.tabSessions,
