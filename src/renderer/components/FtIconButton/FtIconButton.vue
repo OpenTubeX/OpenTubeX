@@ -19,7 +19,8 @@
         // Labeled toolbars pad their buttons to fit the label
         padding: showLabel ? null : padding + 'px',
         fontSize: size + 'px',
-        anchorName: dropdownShown || dropdownRendered ? getDropdownAnchor() : null
+        // Only while it has a dropdown, as menus opened from the button name it too
+        ...(dropdownShown || dropdownRendered ? { anchorName: getDropdownAnchor() } : {})
       }"
       :aria-disabled="disabled"
       :aria-expanded="ariaExpanded ?? dropdownShown"

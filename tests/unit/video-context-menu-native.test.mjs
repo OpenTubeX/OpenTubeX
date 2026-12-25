@@ -149,6 +149,7 @@ for (const { capacitor, phone } of [
     const dispatched = []
     const mobileMenus = []
     const items = { value: [{ label: 'Play Next' }] }
+    const button = { focus () {} }
     const context = {
       process: { env: { IS_CAPACITOR: capacitor } },
       PHONE_LAYOUT_QUERY: '(max-width: 600px), (max-height: 600px)',
@@ -158,17 +159,7 @@ for (const { capacitor, phone } of [
       sheetVideoContextMenuItems: items,
       mobileThumbnailActions: { value: [] },
       openMobileContextActions: menu => mobileMenus.push(menu),
-      videoMenuButton: {
-        value: {
-          $el: {
-            querySelector: () => ({
-              focus () {},
-              getBoundingClientRect: () => ({ left: 10, right: 30, bottom: 40 })
-            })
-          }
-        }
-      },
-      document: { body: { dir: 'ltr' } },
+      videoMenuButton: { value: { $el: { querySelector: () => button } } },
       window: {
         dispatchEvent: event => dispatched.push(event),
         matchMedia: () => ({ matches: phone })
@@ -187,8 +178,7 @@ for (const { capacitor, phone } of [
       assert.equal(mobileMenus.length, 0)
       assert.equal(dispatched[0].type, 'opentubex:context-menu')
       assert.equal(dispatched[0].detail.items, items)
-      assert.equal(dispatched[0].detail.x, 10)
-      assert.equal(dispatched[0].detail.y, 40)
+      assert.equal(dispatched[0].detail.trigger, button, 'the menu follows its button')
     }
   })
 }
