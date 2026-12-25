@@ -741,17 +741,16 @@ import SyncActivity from './SyncActivity.vue'
 import { settingsSubpageKey } from '../../FtSettingsSubpage/settingsSubpage'
 
 import store from '../../../store/index'
+import { SyncServerClient, normalizeSyncServerUrl } from '../../../helpers/sync-server'
 import {
   SyncServerCancelledError,
-  SyncServerClient,
   SyncServerUnsupportedError,
   SYNC_SERVER_UPDATE_REQUIRED_MESSAGE,
   SYNC_SERVER_SESSION_EXPIRED_MESSAGE,
   expiredSyncSession,
   isSessionExpiredError,
-  localizeSyncErrorMessage,
-  normalizeSyncServerUrl,
-} from '../../../helpers/sync-server'
+  localizeSyncErrorMessage
+} from '../../../helpers/sync-server-errors'
 import { copyToClipboard, showToast } from '../../../helpers/utils'
 import { formatDateTime } from '../../../helpers/dateFormat'
 import {

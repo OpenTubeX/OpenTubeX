@@ -81,8 +81,6 @@ export async function runMetadataRepair(state, { useCookies = false, ...options 
   }
 }
 
-export const cancelHistoryRepair = cancelMetadataRepair
-
 export function startHistoryRepair({ useCookies = false } = {}) {
   return runMetadataRepair(historyRepairState, {
     useCookies,

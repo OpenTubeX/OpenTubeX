@@ -16,8 +16,21 @@ import { checkConnection, connectionEvents, getConnectionState } from '../../hel
 import { ipBlockRecoveryRunEvents, isIpBlockRecoveryRunning } from '../../helpers/ipBlockRecoveryRun.js'
 import {
   SyncServerClient,
-  SyncServerCancelledError,
   createSyncWriteId,
+  forgetSyncDeviceId,
+  getSavedOtherDeviceSessions,
+  normalizeSyncServerUrl,
+  syncHistory,
+  syncPlaylistBookmarks,
+  syncPlaylists,
+  syncProfiles,
+  syncSessions,
+  syncSeparateProfiles,
+  syncSettings,
+  syncSubscriptions
+} from '../../helpers/sync-server'
+import {
+  SyncServerCancelledError,
   SyncServerTabRevocationPendingError,
   SyncServerUnsupportedError,
   SyncServerDataLossError,
@@ -27,8 +40,6 @@ import {
   SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE,
   SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE,
   localizeSyncErrorMessage,
-  forgetSyncDeviceId,
-  getSavedOtherDeviceSessions,
   expiredSyncSession,
   isExpiredSessionReauthentication,
   isUnfinishedSyncDisconnect,
@@ -36,17 +47,8 @@ import {
   isAccountDeletedError,
   isSessionExpiredError,
   isServerBusyError,
-  isUnknownWriteOutcome,
-  normalizeSyncServerUrl,
-  syncHistory,
-  syncPlaylistBookmarks,
-  syncPlaylists,
-  syncProfiles,
-  syncSessions,
-  syncSeparateProfiles,
-  syncSettings,
-  syncSubscriptions,
-} from '../../helpers/sync-server'
+  isUnknownWriteOutcome
+} from '../../helpers/sync-server-errors'
 import {
   EncryptedSyncAdapter,
   createEmptySyncDocument,
