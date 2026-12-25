@@ -71,6 +71,8 @@ final class YtDlpDownloads {
     private final Context context;
     private final AtomicFile file;
     private long savedAt;
+    // Whether the saved queue lacks changes, because writing it failed
+    private boolean unsaved;
     private final File staging;
     private final Runnable schedule;
     private final Map<Long, JSONObject> records = new LinkedHashMap<>();
@@ -567,9 +569,7 @@ final class YtDlpDownloads {
         } finally {
             File discarded;
             synchronized (this) {
-                // A canceled download starts over when retried, so its partial files only take space.
-                JSONObject current = records.get(id);
-                discarded = current != null && current.optString("status").equals("cancelled") ? moveStagingAside(id) : null;
+                discarded = moveCancelledStagingAside(id);
                 threads.remove(id);
                 running.remove(id);
                 partProgress.remove(id);
@@ -1180,12 +1180,23 @@ final class YtDlpDownloads {
                 Thread thread = threads.get(id);
                 if (thread != null) thread.interrupt();
                 // A running download deletes them once it has stopped.
-                else if (status.equals("cancelled") && !running.contains(id)) {
-                    File discarded = moveStagingAside(id);
-                    if (discarded != null) STAGING_CLEANUP.execute(() -> YtDlpFiles.deleteTree(discarded));
-                }
+                else if (!running.contains(id)) deleteCancelledStaging(id);
             }
         }
+    }
+
+    /**
+     * A canceled download starts over when retried, so its partial files only take space. They
+     * stay until the cancellation is saved, since a restarted app would continue the download.
+     */
+    private File moveCancelledStagingAside(long id) {
+        JSONObject record = records.get(id);
+        return !unsaved && record != null && record.optString("status").equals("cancelled") ? moveStagingAside(id) : null;
+    }
+
+    private void deleteCancelledStaging(long id) {
+        File discarded = moveCancelledStagingAside(id);
+        if (discarded != null) STAGING_CLEANUP.execute(() -> YtDlpFiles.deleteTree(discarded));
     }
 
     private List<Long> activeIds() {
@@ -1292,11 +1303,7 @@ final class YtDlpDownloads {
                 int[] claim = slots.remove(id);
                 if (claim != null) releaseSlots(claim, true);
                 // Its run never started, so the cancellation left its partial files to it.
-                JSONObject record = records.get(id);
-                if (record != null && record.optString("status").equals("cancelled")) {
-                    File discarded = moveStagingAside(id);
-                    if (discarded != null) STAGING_CLEANUP.execute(() -> YtDlpFiles.deleteTree(discarded));
-                }
+                deleteCancelledStaging(id);
             }
         }
     }
@@ -1437,7 +1444,9 @@ final class YtDlpDownloads {
             output.write(saved.toString().getBytes(StandardCharsets.UTF_8));
             file.finishWrite(output);
             savedAt = SystemClock.elapsedRealtime();
+            unsaved = false;
         } catch (Exception error) {
+            unsaved = true;
             if (output != null) file.failWrite(output);
             throw new IllegalStateException("Unable to save Android download history", error);
         }
