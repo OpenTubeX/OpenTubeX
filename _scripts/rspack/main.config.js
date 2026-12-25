@@ -1,5 +1,7 @@
 const path = require('path')
 const fs = require('fs/promises')
+const { promisify } = require('util')
+const execFile = promisify(require('child_process').execFile)
 const { rspack } = require('@rspack/core')
 const getMinimizers = require('./minimizers')
 const ProcessBoundaryPlugin = require('./ProcessBoundaryPlugin')
@@ -65,13 +67,14 @@ const config = {
         const directory = path.join(__dirname, '../go/cast-sender')
         let preparedInputs = null
         const prepare = async () => {
-          const { getCastSenderInputs, prepareCastSender } = await import('../go/castSender.mjs')
+          const { getCastSenderInputs } = await import('../go/castSender.mjs')
           const signature = (await Promise.all((await getCastSenderInputs()).map(async file => {
             const stat = await fs.stat(path.join(__dirname, '../..', file))
             return `${file}:${stat.size}:${stat.mtimeMs}`
           }))).join('|')
           if (signature === preparedInputs) return
-          await prepareCastSender(compiler.options.output.path)
+          // Another process, so that a change to the build script itself applies while watching
+          await execFile(process.execPath, [path.join(__dirname, '../go/castSender.mjs'), compiler.options.output.path])
           preparedInputs = signature
         }
         compiler.hooks.afterCompile.tap('CastSender', compilation => {
