@@ -73,6 +73,9 @@ See changes and update: Değişiklikleri gör ve güncelle
 Dismiss: Kapat
 Update to {version}: '{version} sürümüne güncelle'
 Global:
+  Counts:
+    Playlist Count: '1 oynatma listesi | {count} oynatma listesi'
+    Hashtag Count: '1 hashtag | {count} hashtag'
   Ambient Mode: Ambiyans Modu
   Loading More: Daha fazlası yükleniyor
   New: Yeni
@@ -3558,6 +3561,7 @@ Channels:
   Unsubscribe Selected Prompt: 1 kanalın aboneliğinden çıkılsın mı? | {count} kanalın aboneliğinden çıkılsın mı?
   Selected Channels Hidden: Bunlardan 1 tanesi geçerli arama, filtre veya grupla gösterilmiyor. | Bunlardan {count} tanesi geçerli arama, filtre veya grupla gösterilmiyor.
   Unsubscribed From Channels: 1 kanalın aboneliğinden çıkıldı | {count} kanalın aboneliğinden çıkıldı
+  Subscribed To Channels: '1 kanala abone olundu | {count} kanala abone olundu'
   Sort By:
     Last Upload Newest: Son Yükleme (En Yeni)
     Last Upload Oldest: Son Yükleme (En Eski)
@@ -3678,8 +3682,12 @@ Search Bar:
   Channel Link: "Kanal: {title}"
   Open in New Tabs: Yeni sekmelerde aç
   Videos Added to Queue: '{count} video sıraya eklendi | {count} video sıraya eklendi'
-  Videos Failed to Load: '{count} video yüklenemedi ve dışarıda bırakıldı | {count} video yüklenemedi ve dışarıda bırakıldı'
-  Opened Videos in Background Tabs: '{count} video arka plan sekmesinde açıldı | {count} video arka plan sekmelerinde açıldı'
+  Links Failed to Load: '{count} bağlantı yüklenemedi ve dışarıda bırakıldı | {count} bağlantı yüklenemedi ve dışarıda bırakıldı'
+  Opened Links in Background Tabs: '{count} bağlantı arka plan sekmesinde açıldı | {count} bağlantı arka plan sekmelerinde açıldı'
+  Open All in New Tabs: 'Tümünü yeni sekmelerde aç'
+  Save Playlists: 'Oynatma listelerini kaydet'
+  Loading Links: 'Bağlantılar yükleniyor…'
+  Playlists Saved: '{count} oynatma listesi kaydedildi | {count} oynatma listesi kaydedildi'
   Search Platform: "{platform} üzerinde ara / URL'ye git"
   Search All Platforms: Tüm platformlarda ara / URL'ye git
 

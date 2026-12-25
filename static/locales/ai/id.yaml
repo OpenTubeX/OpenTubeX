@@ -73,6 +73,9 @@ See changes and update: Lihat perubahan dan perbarui
 Dismiss: Abaikan
 Update to {version}: Perbarui ke {version}
 Global:
+  Counts:
+    Playlist Count: '{count} playlist'
+    Hashtag Count: '{count} tagar'
   Ambient Mode: Mode Ambien
   Loading More: Memuat lainnya
   New: Baru
@@ -3574,6 +3577,7 @@ Channels:
   Unsubscribe Selected Prompt: Berhenti berlangganan {count} kanal?
   Selected Channels Hidden: '{count} di antaranya tidak ditampilkan dengan pencarian, filter, atau grup saat ini.'
   Unsubscribed From Channels: Berhenti berlangganan {count} kanal
+  Subscribed To Channels: 'Berlangganan {count} kanal'
   Sort By:
     Last Upload Newest: Unggahan Terakhir (Terbaru)
     Last Upload Oldest: Unggahan Terakhir (Terlama)
@@ -3694,8 +3698,12 @@ Search Bar:
   Channel Link: "Kanal: {title}"
   Open in New Tabs: Buka di Tab Baru
   Videos Added to Queue: '{count} video ditambahkan ke antrean'
-  Videos Failed to Load: '{count} video tidak dapat dimuat dan dilewati'
-  Opened Videos in Background Tabs: '{count} video dibuka di tab latar belakang'
+  Links Failed to Load: '{count} tautan tidak dapat dimuat dan dilewati'
+  Opened Links in Background Tabs: '{count} tautan dibuka di tab latar belakang'
+  Open All in New Tabs: 'Buka Semua di Tab Baru'
+  Save Playlists: 'Simpan playlist'
+  Loading Links: 'Memuat tautan…'
+  Playlists Saved: '{count} playlist disimpan'
   Search Platform: Cari di {platform} / Pergi ke URL
   Search All Platforms: Cari di semua platform / Pergi ke URL
 

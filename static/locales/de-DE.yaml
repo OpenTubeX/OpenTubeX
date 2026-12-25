@@ -62,6 +62,8 @@ Global:
   Counts:
     Video Count: 1 Video | {count} Videos
     Channel Count: 1 Kanal | {count} Kanäle
+    Playlist Count: '1 Playlist | {count} Playlists'
+    Hashtag Count: '1 Hashtag | {count} Hashtags'
     Subscriber Count: 1 Abonnent | {count} Abonnenten
     View Count: 1 Aufruf | {count} Aufrufe
     Watching Count: 1 Zuschauer | {count} Zuschauende
@@ -4132,8 +4134,12 @@ Search Bar:
   Channel Link: "Kanal: {title}"
   Open in New Tabs: In neuen Tabs öffnen
   Videos Added to Queue: '{count} Video zur Warteschlange hinzugefügt | {count} Videos zur Warteschlange hinzugefügt'
-  Videos Failed to Load: '{count} Video konnte nicht geladen werden und wurde ausgelassen | {count} Videos konnten nicht geladen werden und wurden ausgelassen'
-  Opened Videos in Background Tabs: '{count} Video in einem Hintergrund-Tab geöffnet | {count} Videos in Hintergrund-Tabs geöffnet'
+  Links Failed to Load: '{count} Link konnte nicht geladen werden und wurde ausgelassen | {count} Links konnten nicht geladen werden und wurden ausgelassen'
+  Opened Links in Background Tabs: '{count} Link in einem Hintergrund-Tab geöffnet | {count} Links in Hintergrund-Tabs geöffnet'
+  Open All in New Tabs: 'Alle in neuen Tabs öffnen'
+  Save Playlists: 'Playlists speichern'
+  Loading Links: 'Links werden geladen…'
+  Playlists Saved: '{count} Playlist gespeichert | {count} Playlists gespeichert'
 Are you sure you want to open this link?: Bist du sicher, dass du diesen Link öffnen willst?
 External link opening has been disabled in Settings → Privacy: Das Öffnen externer Links wurde unter Einstellungen → Datenschutz deaktiviert
 Screenshot Success: Screenshot wurde gespeichert
@@ -4171,6 +4177,7 @@ Channels:
   Unsubscribe Selected Prompt: '1 Kanal deabonnieren? | {count} Kanäle deabonnieren?'
   Selected Channels Hidden: '1 davon wird mit der aktuellen Suche, dem Filter oder der Gruppe nicht angezeigt. | {count} davon werden mit der aktuellen Suche, dem Filter oder der Gruppe nicht angezeigt.'
   Unsubscribed From Channels: '1 Kanal deabonniert | {count} Kanäle deabonniert'
+  Subscribed To Channels: '1 Kanal abonniert | {count} Kanäle abonniert'
 Subscription Groups:
   Groups: Gruppen
   All: Alle

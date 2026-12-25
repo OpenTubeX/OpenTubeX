@@ -75,6 +75,9 @@ See changes and update: Паглядзець змены і абнавіць
 Dismiss: Адхіліць
 Update to {version}: Абнавіць да версіі {version}
 Global:
+  Counts:
+    Playlist Count: '{count} плэйліст | {count} плэйлісты | {count} плэйлістоў'
+    Hashtag Count: '{count} хэштэг | {count} хэштэгі | {count} хэштэгаў'
   Ambient Mode: Фонавая падсветка
   Loading More: Загружаецца яшчэ
   New: Новае
@@ -3672,6 +3675,7 @@ Channels:
   Unsubscribe Selected Prompt: Адпісацца ад {count} канала? | Адпісацца ад {count} каналаў? | Адпісацца ад {count} каналаў?
   Selected Channels Hidden: '{count} з іх не паказваецца пры бягучым пошуку, фільтры або групе. | {count} з іх не паказваюцца пры бягучым пошуку, фільтры або групе. | {count} з іх не паказваюцца пры бягучым пошуку, фільтры або групе.'
   Unsubscribed From Channels: Вы адпісаліся ад {count} канала | Вы адпісаліся ад {count} каналаў | Вы адпісаліся ад {count} каналаў
+  Subscribed To Channels: 'Вы падпісаліся на {count} канал | Вы падпісаліся на {count} каналы | Вы падпісаліся на {count} каналаў'
   Sort By:
     Last Upload Newest: Апошняя загрузка (з навейшых)
     Last Upload Oldest: Апошняя загрузка (са старэйшых)
@@ -3684,8 +3688,12 @@ Search Bar:
   Channel Link: "Канал: {title}"
   Open in New Tabs: Адкрыць у новых укладках
   Videos Added to Queue: '{count} відэа дададзена ў чаргу | {count} відэа дададзена ў чаргу | {count} відэа дададзена ў чаргу'
-  Videos Failed to Load: 'Не ўдалося загрузіць {count} відэа, яго прапушчана | Не ўдалося загрузіць {count} відэа, іх прапушчана | Не ўдалося загрузіць {count} відэа, іх прапушчана'
-  Opened Videos in Background Tabs: '{count} відэа адкрыта ў фонавай укладцы | {count} відэа адкрыта ў фонавых укладках | {count} відэа адкрыта ў фонавых укладках'
+  Links Failed to Load: 'Не ўдалося загрузіць {count} спасылку, яе прапушчана | Не ўдалося загрузіць {count} спасылкі, іх прапушчана | Не ўдалося загрузіць {count} спасылак, іх прапушчана'
+  Opened Links in Background Tabs: '{count} спасылка адкрыта ў фоне | {count} спасылкі адкрыты ў фонавых укладках | {count} спасылак адкрыта ў фонавых укладках'
+  Open All in New Tabs: 'Адкрыць усе ў новых укладках'
+  Save Playlists: 'Захаваць плэйлісты'
+  Loading Links: 'Загрузка спасылак…'
+  Playlists Saved: 'Захаваны {count} плэйліст | Захавана {count} плэйлісты | Захавана {count} плэйлістоў'
   Search Platform: Пошук у {platform} / Перайсці да URL
   Search All Platforms: Пошук на ўсіх платформах / Перайсці да URL
 Theme Discovery:

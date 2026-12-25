@@ -73,6 +73,9 @@ See changes and update: மாற்றங்களைப் பார்த்�
 Dismiss: புறக்கணி
 Update to {version}: '{version}-க்குப் புதுப்பி'
 Global:
+  Counts:
+    Playlist Count: '1 பிளேலிஸ்ட் | {count} பிளேலிஸ்ட்கள்'
+    Hashtag Count: '1 ஹேஷ்டேக் | {count} ஹேஷ்டேக்குகள்'
   Ambient Mode: சூழல் பயன்முறை
   Loading More: மேலும் ஏற்றப்படுகிறது
   New: புதியது
@@ -3635,6 +3638,7 @@ Channels:
   Unsubscribe Selected Prompt: 1 சேனலிலிருந்து குழுவிலகவா? | {count} சேனல்களிலிருந்து குழுவிலகவா?
   Selected Channels Hidden: அவற்றில் 1 தற்போதைய தேடல், வடிகட்டி அல்லது குழுவில் காட்டப்படவில்லை. | அவற்றில் {count} தற்போதைய தேடல், வடிகட்டி அல்லது குழுவில் காட்டப்படவில்லை.
   Unsubscribed From Channels: 1 சேனலிலிருந்து குழுவிலகப்பட்டது | {count} சேனல்களிலிருந்து குழுவிலகப்பட்டது
+  Subscribed To Channels: '1 சேனலுக்குக் குழுசேர்ந்தீர்கள் | {count} சேனல்களுக்குக் குழுசேர்ந்தீர்கள்'
   Sort By:
     Last Upload Newest: கடைசிப் பதிவேற்றம் (புதியது)
     Last Upload Oldest: கடைசிப் பதிவேற்றம் (பழையது)
@@ -3647,8 +3651,12 @@ Search Bar:
   Channel Link: "அலைவரிசை: {title}"
   Open in New Tabs: புதிய தாவல்களில் திற
   Videos Added to Queue: '{count} காணொளி வரிசையில் சேர்க்கப்பட்டது | {count} காணொளிகள் வரிசையில் சேர்க்கப்பட்டன'
-  Videos Failed to Load: '{count} காணொளியை ஏற்ற முடியவில்லை, அது தவிர்க்கப்பட்டது | {count} காணொளிகளை ஏற்ற முடியவில்லை, அவை தவிர்க்கப்பட்டன'
-  Opened Videos in Background Tabs: '{count} காணொளி பின்னணி தாவலில் திறக்கப்பட்டது | {count} காணொளிகள் பின்னணி தாவல்களில் திறக்கப்பட்டன'
+  Links Failed to Load: '{count} இணைப்பை ஏற்ற முடியவில்லை, அது தவிர்க்கப்பட்டது | {count} இணைப்புகளை ஏற்ற முடியவில்லை, அவை தவிர்க்கப்பட்டன'
+  Opened Links in Background Tabs: '{count} இணைப்பு பின்னணி தாவலில் திறக்கப்பட்டது | {count} இணைப்புகள் பின்னணி தாவல்களில் திறக்கப்பட்டன'
+  Open All in New Tabs: 'அனைத்தையும் புதிய தாவல்களில் திற'
+  Save Playlists: 'பிளேலிஸ்ட்களைச் சேமி'
+  Loading Links: 'இணைப்புகள் ஏற்றப்படுகின்றன…'
+  Playlists Saved: '{count} பிளேலிஸ்ட் சேமிக்கப்பட்டது | {count} பிளேலிஸ்ட்கள் சேமிக்கப்பட்டன'
   Search Platform: "{platform} இல் தேடு / முகவரிக்குச் செல்லவும்"
   Search All Platforms: அனைத்து தளங்களிலும் தேடு / முகவரிக்குச் செல்லவும்
 Theme Discovery:
