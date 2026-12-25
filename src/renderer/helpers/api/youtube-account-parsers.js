@@ -3,7 +3,7 @@ import { YTNodes } from 'youtubei.js'
 import { calculatePublishedDate } from '../feed-metadata.js'
 import { isLocalizedCountText, isLocalizedRelativeTime, parseCompactNumber } from '../youtube-text.js'
 import { createLocalFeedParsers } from './local-feed-parsers.js'
-import { encodeProtoParams as encodeParams } from './protobufParams.js'
+import { encodeNestedProtoParams, encodeProtoParams as encodeParams } from './protobufParams.js'
 
 // Signed-in requests use the YouTube TV client, the only one that accepts
 // tokens from the TV sign-in. Its responses mostly use TV renderers, which
@@ -58,8 +58,7 @@ export function createPostCommentsContinuation(postId, channelId, newestFirst = 
   if (commentId) options.splice(1, 0, [16, commentId])
   if (newestFirst) options.unshift([6, 1])
   // The inner parameters are URL-safe base64 inside the standard base64 token.
-  const params = decodeURIComponent(encodeParams([[2, 'posts'], [53, [[4, options], [8, 'comments-section']]]]))
-    .replaceAll('+', '-').replaceAll('/', '_')
+  const params = encodeNestedProtoParams([[2, 'posts'], [53, [[4, options], [8, 'comments-section']]]])
   return decodeURIComponent(encodeParams([[80226972, [[2, 'FEcomment_post_detail_page_web_top_level'], [3, encodeURIComponent(params)]]]]))
 }
 

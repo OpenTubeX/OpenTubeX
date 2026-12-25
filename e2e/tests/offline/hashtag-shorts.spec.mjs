@@ -12,6 +12,10 @@ test.use({
 
 const SHORTS_PARAMS = '6gULCgVsb2ZpchAAGAM%3D'
 
+// Tokens for the videos of #lofi from these positions on, as YouTube accepts them
+const VIDEOS_AT_36 = '4qmFsgJIEglGRWhhc2h0YWcaJENDUjZDRU5EVVZGQlFUMDk2Z1VLQ2dSc2IyWnBFQUFZQVE9PZoCFGJyb3dzZS1mZWVkRkVoYXNodGFn'
+const VIDEOS_AT_108 = '4qmFsgJIEglGRWhhc2h0YWcaJENDUjZDRU5IZDFGQlFUMDk2Z1VLQ2dSc2IyWnBFQUFZQVE9PZoCFGJyb3dzZS1mZWVkRkVoYXNodGFn'
+
 function tab(title, url, params, selected, content) {
   return {
     tabRenderer: {
@@ -79,14 +83,23 @@ const shortsContinuation = {
   }
 }
 
-test('pages through the Shorts of a hashtag whose main tab ends early', async ({ page }) => {
+function continuationPage(items) {
+  return { onResponseReceivedActions: [{ appendContinuationItemsAction: { continuationItems: items } }] }
+}
+
+test('pages through the videos and Shorts of a hashtag whose main tab has no continuation', async ({ page }) => {
   const requests = []
   await page.route('https://www.youtube.com/youtubei/v1/browse**', route => {
     const request = route.request().postDataJSON()
     requests.push(request)
-    if (request.continuation === 'hashtag-shorts-page-2') {
+    if (request.continuation) {
+      // The page at 72 is empty, like ones with only Shorts, and so are those after the end.
       return route.fulfill({
-        json: { onResponseReceivedActions: [{ appendContinuationItemsAction: { continuationItems: [short(3)] } }] }
+        json: {
+          'hashtag-shorts-page-2': continuationPage([short(3)]),
+          [VIDEOS_AT_36]: continuationPage([video(2), video(3)]),
+          [VIDEOS_AT_108]: continuationPage([video(4)])
+        }[request.continuation] ?? {}
       })
     }
     return route.fulfill({
@@ -105,7 +118,17 @@ test('pages through the Shorts of a hashtag whose main tab ends early', async ({
   await expect(videosTab).toHaveAttribute('aria-selected', 'true')
   await expect(page.locator('.ft-list-video')).toHaveCount(2)
   await expect(page.locator('.ft-list-video.youtubeShort')).toHaveCount(0)
+
+  const fetchMore = page.getByRole('button', { name: 'Fetch more results' })
+  await fetchMore.click()
+  await expect(page.getByText('Hashtag video 3')).toBeVisible()
+  await expect(page.locator('.ft-list-video')).toHaveCount(3)
+  await fetchMore.click()
+  await expect(page.getByText('Hashtag video 4')).toBeVisible()
+  await fetchMore.click()
   await expect(page.getByText('There are no more results for this search')).toBeVisible()
+  await expect(page.locator('.ft-list-video')).toHaveCount(4)
+  const videoRequests = requests.length
 
   await shortsTab.click()
   await expect(shortsTab).toHaveAttribute('aria-selected', 'true')
@@ -114,7 +137,7 @@ test('pages through the Shorts of a hashtag whose main tab ends early', async ({
   await expect(page.locator('.ft-list-video.youtubeShort')).toHaveCount(2)
   await expect(page.getByRole('tabpanel', { name: 'Shorts' })).toBeVisible()
 
-  await page.getByRole('button', { name: 'Fetch more results' }).click()
+  await fetchMore.click()
   await expect(page.getByText('Hashtag short 3')).toBeVisible()
   await expect(page.getByText('There are no more results for this search')).toBeVisible()
 
@@ -123,7 +146,7 @@ test('pages through the Shorts of a hashtag whose main tab ends early', async ({
   await expect(page.getByText('Hashtag video 2')).toBeVisible()
   await shortsTab.click()
   await expect(page.locator('.ft-list-video')).toHaveCount(3)
-  expect(requests).toHaveLength(3)
+  expect(requests).toHaveLength(videoRequests + 2)
 })
 
 test('omits the tabs when YouTube offers no Shorts tab', async ({ page }) => {
