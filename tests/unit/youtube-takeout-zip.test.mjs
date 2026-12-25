@@ -74,7 +74,7 @@ const watchHistory = JSON.stringify([{ header: 'YouTube', title: 'Watched video'
 const searchHistory = JSON.stringify([{ header: 'YouTube', title: 'Searched for query', titleUrl: 'https://www.youtube.com/results?search_query=query', time: '2025-01-01T00:00:00Z', products: ['YouTube'] }])
 
 // An ad watched from the search results, which the search history lists too
-const searchAd = JSON.stringify([{ ...JSON.parse(watchHistory)[0], details: [{ name: 'From Google Ads' }] }])
+const searchAd = JSON.stringify([{ ...JSON.parse(watchHistory)[0], subtitles: [{ name: 'Brand :}', url: 'https://www.youtube.com/channel/UC' }], details: [{ name: 'From Google Ads' }] }])
 
 test('detects Takeout entries by content under any localized path', () => {
   const entries = [
@@ -102,7 +102,7 @@ test('tells ads watched from the search results apart from watched videos', () =
   // The details that mark an ad can be cut off
   assert.equal(sniffTakeoutEntry('search-history.json', `[${search},${ad.slice(0, ad.indexOf('"details"'))}`, false), 'searchHistory')
   // But the record before a cut one is whole
-  assert.equal(sniffTakeoutEntry('MyActivity.json', `[${watch},${search},{"header":"YouTube","title":"Wat`, false), null)
+  assert.equal(sniffTakeoutEntry('MyActivity.json', `[${watch},${search},{"hea`, false), null)
 })
 
 test('ignores unrelated or unrecognizable Takeout data', () => {

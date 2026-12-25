@@ -11,6 +11,15 @@ const TIMESTAMP_PATTERN = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/
 const ACTIVITY_URL_PATTERN = /^\s*:\s*"https:\/\/www\.youtube\.com\/(watch\?v|results\?search_query)/
 
 /**
+ * Whether the text from inside a record reaches the brace that closes it,
+ * leaving out strings and the objects the record contains.
+ * @param {string} text
+ */
+function isActivityRecordClosed(text) {
+  return text.replaceAll(/"(?:\\.|[^"\\])*"?/g, '').replaceAll(/\{[^{}]*\}/g, '').includes('}')
+}
+
+/**
  * Whether activity records are watches, searches, or both. The search history
  * also lists ads watched from the results, so ads only count when there is
  * nothing else. They are the only records with `details`, after the URL.
@@ -19,8 +28,8 @@ const ACTIVITY_URL_PATTERN = /^\s*:\s*"https:\/\/www\.youtube\.com\/(watch\?v|re
  */
 function getActivityKinds(text, complete) {
   const records = text.split('"titleUrl"').slice(1)
-  // Its details may be cut off, unless the next record has started
-  if (!complete && records.length > 1 && !/"header"\s*:/.test(records.at(-1))) { records.pop() }
+  // Its details may be cut off
+  if (!complete && records.length > 1 && !isActivityRecordClosed(records.at(-1))) { records.pop() }
   const kinds = new Set()
   const adKinds = new Set()
   for (const record of records) {
