@@ -4,10 +4,7 @@ import { DEFAULT_CUSTOM_THEME } from '../../../src/customTheme.js'
 import { test, expect, goToSettingsSection, readSettings, setWindowSize } from '../../helpers/app.mjs'
 
 async function setSetting(page, name, value) {
-  await page.evaluate(async ({ name, value }) => {
-    const store = window.$store
-    await store.dispatch(`update${name}`, value)
-  }, { name, value })
+  await page.evaluate(async ({ name, value }) => { await window.$store.dispatch(`update${name}`, value) }, { name, value })
 }
 
 async function cachedIcon(app, fileName = 'tray-icon.png') {

@@ -359,7 +359,6 @@ test('activates an existing video tab from Continue watching', async ({ page }) 
 test('shows recent active and completed downloads', async ({ page }) => {
   await goTo(page, 'home')
   await page.evaluate(() => {
-    const store = window.$store
     const downloads = [
       {
         id: 3,
@@ -396,7 +395,7 @@ test('shows recent active and completed downloads', async ({ page }) => {
         mode: 'video'
       }
     ]
-    downloads.forEach(download => store.commit('upsertYtDlpDownload', download))
+    downloads.forEach(download => window.$store.commit('upsertYtDlpDownload', download))
   })
 
   const section = page.locator('[data-home-section="recentDownloads"]')
@@ -450,9 +449,7 @@ test('shows a queued video without reloading the page', async ({ page }) => {
 
 test('keeps one current shelf page when the queue shrinks during a swipe', async ({ page }) => {
   await page.setViewportSize({ width: 420, height: 900 })
-  const commit = (type, payload) => page.evaluate(([type, payload]) => {
-    window.$store.commit(type, payload)
-  }, [type, payload])
+  const commit = (type, payload) => page.evaluate(([type, payload]) => { window.$store.commit(type, payload) }, [type, payload])
   await commit('addVideosToWatchQueue', {
     videos: [1, 2, 3].map(number => ({ ...subscriptionVideo(`homequeue0${number}`, `Queued video ${number}`) })),
     queueItemIds: ['queue-1', 'queue-2', 'queue-3']
@@ -530,10 +527,7 @@ test.describe('hidden Home page', () => {
     await expect(page.locator('.sideNav a[href="#/home"]')).toHaveCount(0)
     await expect(page).toHaveURL(/#\/subscriptions$/)
     await expect(otherWindow).toHaveURL(/#\/subscriptions$/)
-    await expect.poll(() => page.evaluate((tabId) => {
-      const store = window.$store
-      return store.getters.getTabById(tabId)?.route.fullPath
-    }, backgroundHomeTab.id)).toBe('/subscriptions')
+    await expect.poll(() => page.evaluate((tabId) => window.$store.getters.getTabById(tabId)?.route.fullPath, backgroundHomeTab.id)).toBe('/subscriptions')
 
     const activeNavOption = page.locator('.sideNav .navOption.router-link-active:visible')
     await expect(activeNavOption).toHaveAttribute('href', '#/subscriptions')

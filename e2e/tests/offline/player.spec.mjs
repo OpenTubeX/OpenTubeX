@@ -746,10 +746,7 @@ test('keeps video zoom within its tab', async ({ app, page }) => {
 
 test('pinch zoom starts over the paused player controls without toggling playback', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
-  await page.evaluate(() => {
-    const store = window.$store
-    return store.dispatch('updateDisplayVideoPlayButton', true)
-  })
+  await page.evaluate(() => window.$store.dispatch('updateDisplayVideoPlayButton', true))
   const video = await openMockedVideo(page)
   await page.evaluate(() => window.ftElectron.setZoomFactor(0.95))
   await expect.poll(() => page.evaluate(() => window.devicePixelRatio)).toBeCloseTo(0.95, 2)
@@ -1308,16 +1305,10 @@ test('scopes the mobile fullscreen swipe movement to the video in tablet layout'
   await expect(player).toHaveClass(/mobileFullscreenSwipeEnabled/)
   await expect(player).toHaveCSS('touch-action', 'none')
 
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateEnableVideoZoom', false)
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateEnableVideoZoom', false) })
   await expect(player).toHaveCSS('touch-action', 'pan-x')
 
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateEnableMobileFullscreenSwipe', false)
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateEnableMobileFullscreenSwipe', false) })
   await expect(player).not.toHaveClass(/mobileFullscreenSwipeEnabled/)
   // Downward mini-player swipes remain enabled independently of fullscreen.
   await expect(player).toHaveCSS('touch-action', 'pan-x pan-down')
@@ -2544,10 +2535,7 @@ test.describe('skip silence shortcut', () => {
     await expect.poll(readSkipSilenceState).toMatchObject({
       values: { [firstTabId]: true }
     })
-    expect(await page.evaluate((tabId) => {
-      const store = window.$store
-      return store.getters.getTabSkipSilence(tabId)
-    }, secondTabId)).toBe(false)
+    expect(await page.evaluate((tabId) => window.$store.getters.getTabSkipSilence(tabId), secondTabId)).toBe(false)
 
     await page.locator('body').press('h')
     await page.locator('body').press('h')
@@ -2610,18 +2598,12 @@ test.describe('skip silence shortcut', () => {
   test('disables the setting for an unmounted player when the control is hidden', async ({ app, page }) => {
     await openDemoVideo({ app, page })
 
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateShowSkipSilenceButton', true)
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateShowSkipSilenceButton', true) })
     await page.locator('body').press('h')
 
     await page.locator('.sideNav a[href="#/history"]').first().evaluate(link => link.click())
     await expect(page.locator(`${activeTab} .ftVideoPlayer`)).toHaveCount(0)
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateShowSkipSilenceButton', false)
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateShowSkipSilenceButton', false) })
 
     await expect.poll(() => page.evaluate(() => {
       const store = window.$store

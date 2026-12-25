@@ -22,9 +22,8 @@ test('custom playlists named Watch Later and Favorites survive adding playlists 
 
   // A renamed built-in playlist leaves its original name available for reuse.
   await page.evaluate(async () => {
-    const store = window.$store
     for (const id of ['watchLater', 'favorites']) {
-      await store.dispatch('updatePlaylist', { _id: id, playlistName: `Renamed ${id}` })
+      await window.$store.dispatch('updatePlaylist', { _id: id, playlistName: `Renamed ${id}` })
     }
   })
 
@@ -36,9 +35,7 @@ test('custom playlists named Watch Later and Favorites survive adding playlists 
     await expect(dialog).toBeHidden()
   }
 
-  const readPlaylists = currentPage => currentPage.evaluate(() => {
-    return window.$store.getters.getAllPlaylists
-  })
+  const readPlaylists = currentPage => currentPage.evaluate(() => window.$store.getters.getAllPlaylists)
   const original = await readPlaylists(page)
   expect(original).toHaveLength(5)
 

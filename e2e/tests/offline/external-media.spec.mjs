@@ -484,10 +484,7 @@ async function prepareCompanionAudioYtDlp(app, page, waitForAudio = () => null) 
     })
   }
   await installFakeYtDlp(app, page, response)
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateHideSideBarOnWatchPages', false)
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateHideSideBarOnWatchPages', false) })
 }
 
 for (const seekBeforeMetadata of [false, true]) {
@@ -626,9 +623,8 @@ for (const { label, settings, live, timestamp } of [
     await prepareTwitchYtDlp(app, page, mediaUrl, live)
     await saveExternalHistoryEntry(page, mediaUrl, { watchProgress: 12 })
     await page.evaluate(async settings => {
-      const store = window.$store
       for (const [key, value] of Object.entries(settings)) {
-        await store.dispatch(`update${key[0].toUpperCase()}${key.slice(1)}`, value)
+        await window.$store.dispatch(`update${key[0].toUpperCase()}${key.slice(1)}`, value)
       }
     }, settings)
     if (live) {
@@ -928,10 +924,7 @@ for (const withChat of [false, true]) {
       expect(chatBox.y).toBeGreaterThanOrEqual(panelBox.y + panelBox.height)
     }
     if (!withChat && uiScale === 100) {
-      await page.evaluate(async () => {
-        const store = window.$store
-        await store.dispatch('updateBaseTheme', 'system')
-      })
+      await page.evaluate(async () => { await window.$store.dispatch('updateBaseTheme', 'system') })
       for (const theme of ['dark', 'light']) {
         await page.emulateMedia({ colorScheme: theme })
         await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
@@ -1259,12 +1252,11 @@ test('opens the template menu from the Download button on external media pages',
 
 test('offers in-app playback for downloads of YouTube and other sites', async ({ page }) => {
   await page.evaluate(() => {
-    const store = window.$store
     for (const [id, title, externalUrl, videoId] of [
       [101, 'YouTube URL download', 'https://www.youtube.com/watch?v=jNQXAC9IVRw', 'jNQXAC9IVRw'],
       [102, 'Other site download', 'https://vimeo.com/123456789', '123456789']
     ]) {
-      store.commit('upsertYtDlpDownload', {
+      window.$store.commit('upsertYtDlpDownload', {
         id,
         title,
         mode: 'video',
@@ -2308,8 +2300,7 @@ test('Twitch live chat scrolls like the YouTube chat panel', async ({ app, page 
 
 test('shows search for an unknown URL on the selected Invidious instance', async ({ page }) => {
   await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateDefaultInvidiousInstance', 'https://invidious.test')
+    await window.$store.dispatch('updateDefaultInvidiousInstance', 'https://invidious.test')
   })
   await page.locator(sel.searchInput).fill('https://invidious.test/does/not/exist')
   await expect(page.locator('.topNav .searchInput .inputAction .buttonIcon'))
@@ -2344,9 +2335,7 @@ test('impersonates Chrome when extracting and downloading Rumble videos', async 
   const info = await page.evaluate(url => window.ftElectron.ytDlpGetPlaybackInfo(url), mediaUrl)
   expect(info).toMatchObject({ title: 'Rumble video' })
 
-  await page.evaluate(async () => {
-    await window.$store.dispatch('updateEnableDownloads', true)
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateEnableDownloads', true) })
   await expect.poll(() => page.evaluate(url => window.ftElectron.ytDlpDownload({ externalUrl: url, title: 'Rumble video', mode: 'video' }), mediaUrl))
     .not.toBeNull()
   await expect.poll(async () => (await readFile(argumentsFile, 'utf8').catch(() => '')).includes(mediaUrl)).toBe(true)
@@ -2373,10 +2362,7 @@ test('retries failed external playback with configured cookies', async ({ app, p
     'printf "%s\\n" "ERROR: Sign in to view this video" >&2',
     'exit 1'
   ], { ytDlpPlaybackCookiesPath: cookiePath })
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateYtDlpPlaybackAuthMode', 'file')
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateYtDlpPlaybackAuthMode', 'file') })
 
   await submitSearch(page, mediaUrl)
   await expect(page.locator('.externalMediaError')).toContainText('Sign in to view this video')
@@ -2392,10 +2378,7 @@ test('offers cookie retry only after an unauthenticated external extraction', as
     'printf "%s\\n" "ERROR: Unable to extract video" >&2',
     'exit 1'
   ], { ytDlpPlaybackCookiesPath: cookiePath })
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateYtDlpPlaybackAuthMode', 'file')
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateYtDlpPlaybackAuthMode', 'file') })
 
   await submitSearch(page, 'https://videos.example.test/unavailable')
   await expect(page.locator('.externalMediaError')).toContainText('Unable to extract video')
@@ -2705,10 +2688,7 @@ test('expands a metadata-only description card', async ({ app, page }) => {
   })
   await routeDemoMedia(page)
   await installFakeYtDlp(app, page, response)
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateUiScale', 95)
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateUiScale', 95) })
 
   await submitSearch(page, mediaUrl)
   await waitForPlayback(page)
@@ -3009,10 +2989,7 @@ test('keeps protected media headers with a long external storyboard', async ({ a
       'done',
     `printf '%s\\n' '${response}' '${storyboardResponse}'`
     ])
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateEnableSubtitlesByDefault', true)
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateEnableSubtitlesByDefault', true) })
 
     await submitSearch(page, 'https://www.tiktok.com/@example/video/123')
     await waitForPlayback(page)
@@ -3106,8 +3083,7 @@ test('deduplicates cookies separately for parent and subdomain streams', async (
     ].join('\n'))
     await installFakeYtDlp(app, page, response, { ytDlpPlaybackCookiesPath: cookiePath })
     await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateYtDlpPlaybackAuthMode', 'file')
+      await window.$store.dispatch('updateYtDlpPlaybackAuthMode', 'file')
       await window.ftElectron.ytDlpGetPlaybackInfo('https://media.example.test/video', true)
     })
 
@@ -3343,10 +3319,7 @@ ${segmentUrl}
   }))
   await page.route(segmentUrl, route => route.fulfill({ contentType: 'audio/mp4', body: media }))
   await installFakeYtDlp(app, page, response)
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateAmbientMode', true)
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateAmbientMode', true) })
 
   await submitSearch(page, 'https://www.mixcloud.com/example/show/')
   await expect.poll(async () => {
@@ -3376,10 +3349,7 @@ test('plays both streams when an external clip has separate audio and codec-free
   await page.route(videoUrl, route => route.fulfill({ contentType: 'video/mp4', body: videoBytes }))
   await page.route(audioUrl, route => route.fulfill({ contentType: 'audio/mp4', body: audioBytes }))
   await installFakeYtDlp(app, page, response)
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateWatchedPercentageThreshold', 100)
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateWatchedPercentageThreshold', 100) })
 
   await submitSearch(page, 'https://coub.com/view/example')
   const video = page.locator(`${activeTab} .videoPlayer video`)

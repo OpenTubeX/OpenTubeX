@@ -212,10 +212,7 @@ for (const trigger of ['initial load', 'newest reload']) {
 
 test('loads initial comments with the video when automatic pagination is enabled', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
-  await page.evaluate(() => {
-    const store = window.$store
-    store.commit('setAutoLoadComments', true)
-  })
+  await page.evaluate(() => { window.$store.commit('setAutoLoadComments', true) })
   // Initial comments must not depend on the later-page sentinel being visible.
   await page.addStyleTag({ content: '.commentAutoLoadSentinel { display: none !important; }' })
 
@@ -314,10 +311,7 @@ test.describe('manual comment loading', () => {
   test('translates a comment and restores its original text', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
 
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateCurrentLocale', 'de-DE')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateCurrentLocale', 'de-DE') })
 
     let translationRequestCount = 0
     await page.route(/\/youtubei\/v1\/comment\/perform_comment_action/, route => {
@@ -366,20 +360,14 @@ test.describe('manual comment loading', () => {
     await expect(commentText).toHaveText('Translated comment text')
     expect(translationRequestCount).toBe(1)
 
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateCurrentLocale', 'fr-FR')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateCurrentLocale', 'fr-FR') })
 
     await expect(commentText).toHaveText(originalText)
     await translate.click()
     await expect(commentText).toHaveText('Translated comment text')
     expect(translationRequestCount).toBe(2)
 
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateCommentTranslationIgnoredLanguages', ['en'])
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateCommentTranslationIgnoredLanguages', ['en']) })
 
     await expect(commentText).toHaveText(originalText)
     await expect(translate).toHaveCount(0)
@@ -424,9 +412,7 @@ test.describe('manual comment loading', () => {
     await expect(commentText).not.toHaveText('Translated comment text')
 
     // Detecting the language again offers the translation again, which must not undo Show original
-    await page.evaluate(async () => {
-      await window.$store.dispatch('updateCommentTranslationIgnoredLanguages', ['ja'])
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateCommentTranslationIgnoredLanguages', ['ja']) })
     await expect(translatedTexts).toHaveCount(offeredCount - 1)
     await expect(comment.locator(':scope > .commentTranslation .commentTranslationButton')).toBeVisible()
     await expect(commentText).not.toHaveText('Translated comment text')
@@ -1132,18 +1118,9 @@ test.describe('manual comment loading', () => {
         }]])
       }, { persistedCommentCount })
 
-      await page.evaluate(() => {
-        const store = window.$store
-        return store.dispatch('updateActiveProfile', 'commentPinsProfile')
-      })
-      await expect.poll(() => page.evaluate(() => {
-        const store = window.$store
-        return store.getters.getActiveProfile._id
-      })).toBe('commentPinsProfile')
-      await page.evaluate(() => {
-        const store = window.$store
-        return store.dispatch('updateActiveProfile', 'allChannels')
-      })
+      await page.evaluate(() => window.$store.dispatch('updateActiveProfile', 'commentPinsProfile'))
+      await expect.poll(() => page.evaluate(() => window.$store.getters.getActiveProfile._id)).toBe('commentPinsProfile')
+      await page.evaluate(() => window.$store.dispatch('updateActiveProfile', 'allChannels'))
       await expect(page.locator('.commentThread')).toHaveCount(liveCommentCount + persistedCommentCount)
 
       await setPlayerFullscreen(page, true)
@@ -1157,10 +1134,7 @@ test.describe('manual comment loading', () => {
       await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
       const previousContentHeight = await commentsList.evaluate(element => element.offsetHeight)
 
-      await page.evaluate(() => {
-        const store = window.$store
-        return store.dispatch('updateActiveProfile', 'commentPinsProfile')
-      })
+      await page.evaluate(() => window.$store.dispatch('updateActiveProfile', 'commentPinsProfile'))
       await expect(dock.locator('.commentThread')).toHaveCount(liveCommentCount)
       await expect.poll(() => commentsList.evaluate(element => element.offsetHeight))
         .toBeLessThan(previousContentHeight)

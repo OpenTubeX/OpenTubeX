@@ -81,8 +81,7 @@ test('encrypted subscription retries retain concurrent remote edits', async ({ p
   expect(conflicts).toBe(1)
   expect(remote.map(entry => entry.id).sort()).toEqual(['added-locally', 'added-remotely', 'base'])
   expect(await page.evaluate(() => {
-    const store = window.$store
-    return store.state.profiles.profileList.find(profile => profile._id === 'allChannels')
+    return window.$store.state.profiles.profileList.find(profile => profile._id === 'allChannels')
       .subscriptions.map(entry => entry.id).sort()
   })).toEqual(['added-locally', 'added-remotely', 'base'])
 })
@@ -199,9 +198,8 @@ test('failed Home re-addition redirects when removal was already persisted', asy
 
 test('a bulk seen write and its final mutation keep feeds refreshed while it was pending', async ({ app, page }) => {
   await page.evaluate(async () => {
-    const store = window.$store
     for (let i = 0; i < 9; i++) {
-      await store.dispatch('updateSubscriptionVideosCacheByChannel', {
+      await window.$store.dispatch('updateSubscriptionVideosCacheByChannel', {
         channelId: `audit-bulk-${i}`,
         timestamp: new Date(1000),
         videos: [{ videoId: 'old', isNewInSubscriptionFeed: true }],
@@ -222,8 +220,7 @@ test('a bulk seen write and its final mutation keep feeds refreshed while it was
     })
   }, 'markEntriesAsSeenMany')
   await page.evaluate(() => {
-    const store = window.$store
-    window.bulkSeenWrite = store.dispatch('markSubscriptionEntriesAsSeen', {
+    window.bulkSeenWrite = window.$store.dispatch('markSubscriptionEntriesAsSeen', {
       tab: 'videos', channelIds: Array.from({ length: 9 }, (_, i) => `audit-bulk-${i}`),
     })
   })

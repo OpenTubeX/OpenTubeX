@@ -145,9 +145,7 @@ test.describe('watch history', () => {
       if (trigger === 'locale') {
         await setWindowSize(app, page, { width: 440, height: 860 })
         await page.evaluate(() => window.$store.commit('setVerticalTabBarWidth', 260))
-        await page.evaluate(() => {
-          window.$store.dispatch('updateCurrentLocale', 'br')
-        })
+        await page.evaluate(() => { window.$store.dispatch('updateCurrentLocale', 'br') })
         await page.waitForFunction(() => document.documentElement.lang === 'br')
       } else if (trigger === 'tab width') {
         await setWindowSize(app, page, { width: 340, height: 880 })
@@ -158,9 +156,7 @@ test.describe('watch history', () => {
       if (trigger === 'resize') await setWindowSize(app, page, { width: 732, height: 550 })
       if (trigger === 'tab width') await page.evaluate(() => window.$store.commit('setVerticalTabBarWidth', 150))
       if (trigger === 'locale') {
-        await page.evaluate(() => {
-          window.$store.dispatch('updateCurrentLocale', 'en-US')
-        })
+        await page.evaluate(() => { window.$store.dispatch('updateCurrentLocale', 'en-US') })
         await page.waitForFunction(() => document.documentElement.lang === 'en-US')
       }
       // At fractional zoom scrollWidth and clientWidth round independently.
@@ -582,10 +578,7 @@ test.describe('watch history with an immediate watched threshold', () => {
 
     await expect(video).toBeVisible()
     await expect(video.locator('.watchedProgressBar')).toHaveCount(0)
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getHistoryCacheById.ddddddddddd
-    })).toBeUndefined()
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getHistoryCacheById.ddddddddddd)).toBeUndefined()
 
     await video.hover()
     await video.locator('.title').click({ button: 'right' })
@@ -639,9 +632,7 @@ test.describe('history cleanup', () => {
   test('reports a failure when deleting all entries fails', async ({ page }) => {
     await goTo(page, 'history')
     await expect(page.getByText('Recent video')).toBeVisible()
-    await page.evaluate(() => {
-      window.$store._actions.removeAllHistory = [() => Promise.resolve(false)]
-    })
+    await page.evaluate(() => { window.$store._actions.removeAllHistory = [() => Promise.resolve(false)] })
 
     await page.locator('.headingActions').getByRole('button', { name: 'Delete', exact: true }).click()
     await chooseSelectOption(page.locator('.cleanupPromptContent select'), 'all')
@@ -812,10 +803,7 @@ test.describe('history search locale changes', () => {
 
     await page.clock.install()
     await pauseClock(page)
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateCurrentLocale', 'tr')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateCurrentLocale', 'tr') })
     await expect(page.locator('.historySearchLoader')).toBeVisible()
     await expect(videos).toHaveCount(0)
     await expectPageScrollWithinRenderedRange(page)

@@ -146,9 +146,7 @@ test.describe('saving subscription groups', () => {
   test.use({ seed: seed() })
 
   test('keeps the editor open when the group cannot be saved', async ({ page }) => {
-    await page.evaluate(() => {
-      window.$store._actions.updateSubscriptionGroups = [() => Promise.resolve(false)]
-    })
+    await page.evaluate(() => { window.$store._actions.updateSubscriptionGroups = [() => Promise.resolve(false)] })
     await goTo(page, 'subscribedchannels')
     await page.getByRole('button', { name: 'New Group' }).click()
 
@@ -396,9 +394,7 @@ test.describe('editing subscription groups', () => {
   })
 
   test('keeps the editor open when the group cannot be deleted', async ({ page }) => {
-    await page.evaluate(() => {
-      window.$store._actions.updateSubscriptionGroups = [() => Promise.resolve(false)]
-    })
+    await page.evaluate(() => { window.$store._actions.updateSubscriptionGroups = [() => Promise.resolve(false)] })
     await goTo(page, 'subscribedchannels')
     await groups(page).getByRole('tab', { name: 'Music' }).click()
     await page.getByRole('button', { name: 'Edit Group' }).click()
@@ -415,9 +411,7 @@ test.describe('editing subscription groups', () => {
   })
 
   test('reports a group membership that cannot be saved', async ({ page }) => {
-    await page.evaluate(() => {
-      window.$store._actions.updateSubscriptionGroups = [() => Promise.resolve(false)]
-    })
+    await page.evaluate(() => { window.$store._actions.updateSubscriptionGroups = [() => Promise.resolve(false)] })
     await goTo(page, 'subscribedchannels')
     await page.locator('.channel', { hasText: 'Beta Channel' }).locator('.profileDropdownToggle').click()
     await expectProfileDropdownSettled(page.locator('.profileDropdown'))

@@ -47,10 +47,7 @@ test.describe('channel settings', () => {
     await page.route('https://sync.opentubex.org/**', route => route.fulfill({
       json: { status: 'ok', capabilities: { encrypted_sync: 1, live_sync: 1 } }
     }))
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('setSyncServerEnabled', true)
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('setSyncServerEnabled', true) })
   })
 
   test('configures saved channel setting sync beside the manager and in its breadcrumb', async ({ page }) => {
@@ -80,18 +77,14 @@ test.describe('channel settings', () => {
       'channelAudioTracks',
       'channelSubtitlesStates'
     ]
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.state.settings.syncServerSettingsExcluded
-    })).toEqual(expect.arrayContaining(channelSettingKeys))
+    await expect.poll(() => page.evaluate(() => window.$store.state.settings.syncServerSettingsExcluded)).toEqual(expect.arrayContaining(channelSettingKeys))
 
     const enableSync = breadcrumb.getByRole('button', {
       name: 'Sync saved channel settings'
     })
     await enableSync.click()
     await expect.poll(() => page.evaluate(channelSettingKeys => {
-      const store = window.$store
-      return store.state.settings.syncServerSettingsExcluded.filter(
+      return window.$store.state.settings.syncServerSettingsExcluded.filter(
         settingKey => channelSettingKeys.includes(settingKey)
       )
     }, channelSettingKeys)).toEqual([])
@@ -172,10 +165,7 @@ test.describe('channel settings', () => {
       }
     }, NEW_CHANNEL_ID)).toEqual({ playbackSpeed: undefined, volume: undefined })
 
-    await page.evaluate(() => {
-      const store = window.$store
-      store._actions.updateChannelVolumes = [window.updateChannelVolumes]
-    })
+    await page.evaluate(() => { window.$store._actions.updateChannelVolumes = [window.updateChannelVolumes] })
     await channel.click()
 
     await expect(picker).toHaveCount(0)
@@ -218,8 +208,7 @@ test.describe('channel settings', () => {
     await page.getByRole('button', { name: 'Add subscribed channel' }).click()
 
     await page.evaluate(() => {
-      const store = window.$store
-      store._actions.updateChannelVolumes = [() => new Promise((_resolve, reject) => {
+      window.$store._actions.updateChannelVolumes = [() => new Promise((_resolve, reject) => {
         window.rejectChannelVolumeUpdate = reject
       })]
     })

@@ -73,8 +73,7 @@ test.describe('mobile SponsorBlock', () => {
       })).toBeLessThan(1)
 
       await page.evaluate(() => {
-        const store = window.$store
-        store.commit('addVideoToWatchQueue', {
+        window.$store.commit('addVideoToWatchQueue', {
           video: { videoId: 'queued00000', title: 'Queued video', author: 'Queue channel' }
         })
       })

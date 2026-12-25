@@ -424,10 +424,7 @@ test.describe('browsing scroll during mobile minimize', () => {
       if (trigger === 'replace') {
         await page.evaluate(() => window.$store.commit('setHistoryCacheSorted', []))
       } else if (trigger === 'search locale change') {
-        await page.evaluate(async () => {
-          const store = window.$store
-          await store.dispatch('updateCurrentLocale', 'tr')
-        })
+        await page.evaluate(async () => { await window.$store.dispatch('updateCurrentLocale', 'tr') })
         await expect(history.locator('.historySearchLoader')).toHaveCount(0)
       } else if (trigger !== 'remove during the drag') {
         // Narrower History controls can grow taller, so the viewport must grow enough to shorten the range.
@@ -1073,8 +1070,7 @@ for (const { uiScale, size } of [
     const player = await openMobilePlayer(app, page)
     await page.evaluate(scale => {
       window.ftElectron.setZoomFactor(scale / 100)
-      const store = window.$store
-      store.commit('setKeepPlayingOnNavigation', true)
+      window.$store.commit('setKeepPlayingOnNavigation', true)
       const spacer = document.createElement('div')
       spacer.style.height = '2000px'
       document.body.append(spacer)

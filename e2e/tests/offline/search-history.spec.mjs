@@ -209,8 +209,7 @@ test.describe('search history suggestions', () => {
     const dataSection = await goToSettingsSection(page, 'data')
 
     await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setSearchHistoryEntries', [
+      window.$store.commit('setSearchHistoryEntries', [
         {
           _id: 'round-trip-today',
           query: 'round trip',
@@ -259,8 +258,7 @@ test.describe('search history suggestions', () => {
     ])
 
     await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('removeAllSearchHistoryEntries')
+      await window.$store.dispatch('removeAllSearchHistoryEntries')
       Object.defineProperty(window, 'showOpenFilePicker', {
         configurable: true,
         value: async () => [{
@@ -276,8 +274,7 @@ test.describe('search history suggestions', () => {
     await dataSection.getByRole('button', { name: 'Import search history', exact: true }).click()
 
     await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getSearchHistoryEntries
+      return window.$store.getters.getSearchHistoryEntries
         .filter(({ query }) => query === 'round trip')
         .map(({ searchSettings }) => ({
           time: searchSettings.time,

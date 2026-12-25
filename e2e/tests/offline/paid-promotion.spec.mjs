@@ -75,19 +75,13 @@ test('paid promotion badge respects every external link opening policy', async (
   expect(await openedUrls()).toEqual([helpUrl])
   await expect(video).toHaveJSProperty('paused', true)
 
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateExternalLinkHandling', 'doNothing')
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateExternalLinkHandling', 'doNothing') })
   await badge.click()
   await expect(page.getByText('External link opening has been disabled in Settings → Privacy', { exact: true })).toBeVisible()
   await expect(prompt).toBeHidden()
   expect(await openedUrls()).toEqual([helpUrl])
 
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateExternalLinkHandling', '')
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateExternalLinkHandling', '') })
   await badge.click()
   await expect.poll(openedUrls).toEqual([helpUrl, helpUrl])
   await expect(prompt).toBeHidden()

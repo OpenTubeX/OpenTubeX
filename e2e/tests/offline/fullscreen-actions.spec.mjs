@@ -53,16 +53,10 @@ test.describe('fullscreen actions at 125% scale', () => {
     })
     await dock.getByRole('button', { name: 'Comments', exact: true }).click()
     await expect(player.locator('.fullscreenCommentsOverlay.open')).toHaveCount(0)
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateFullscreenActions', ['liveChat'])
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateFullscreenActions', ['liveChat']) })
     await expect(dock).toHaveCount(0)
     await expect(player).toHaveAttribute('data-action-dock-visible', 'false')
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateFullscreenActions', [])
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateFullscreenActions', []) })
     await expect(dock).toHaveCount(0)
     await setPlayerFullscreen(page, false)
     await expect(page.locator('.watchVideoInfo .shareButton')).toBeVisible()

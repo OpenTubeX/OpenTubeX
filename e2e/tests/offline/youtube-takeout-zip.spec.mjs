@@ -124,9 +124,8 @@ test('imports original titles, descriptions, timestamps and empty playlists from
     await selection.getByRole('button', { name: 'Preview changes', exact: true }).click()
     await selection.getByRole('button', { name: 'Import selected data' }).click()
     await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
       return ['Sets (Techno/Trance)-videos', 'Empty', 'Favorites', "It's music", 'Case list', 'Case list-videos'].map(name => {
-        const playlist = store.getters.getAllPlaylists.find(item => item.playlistName === name)
+        const playlist = window.$store.getters.getAllPlaylists.find(item => item.playlistName === name)
         return playlist && {
           playlistName: playlist.playlistName,
           description: playlist.description,

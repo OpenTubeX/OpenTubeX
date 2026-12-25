@@ -396,10 +396,7 @@ test('reports subscription setting write failures from the settings manager', as
     .getByRole('checkbox', { name: 'Shorts' })
   await expect(shorts).toHaveAttribute('aria-checked', 'false')
 
-  await page.evaluate(() => {
-    const store = window.$store
-    store._actions.updateChannelSettings = [() => Promise.resolve(false)]
-  })
+  await page.evaluate(() => { window.$store._actions.updateChannelSettings = [() => Promise.resolve(false)] })
   await shorts.click()
 
   await expect(page.locator('.toast', {
@@ -424,9 +421,8 @@ test('saves Select All members-only changes together before leaving the manager'
   await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
   await page.locator('.channelSelectionToolbar').getByRole('button', { name: 'Select All' }).click()
   await page.evaluate(() => {
-    const store = window.$store
     window.subscriptionSettingsSaves = 0
-    store.subscribeAction(({ type }) => {
+    window.$store.subscribeAction(({ type }) => {
       if (type === 'updateChannelSettings' || type === 'batchUpdateChannelSettings') {
         window.subscriptionSettingsSaves += 1
       }

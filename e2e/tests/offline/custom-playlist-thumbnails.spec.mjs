@@ -198,8 +198,7 @@ test('playlist imports restore thumbnails for existing and new playlists', async
   // The export below must contain the saved thumbnail.
   await expect.poll(() => page.evaluate(id => window.$store.getters.getPlaylist(id).customThumbnail, playlistId)).toBe(custom)
   await page.evaluate(() => {
-    const store = window.$store
-    const playlist = store.getters.getPlaylist('custom-thumbnail-playlist')
+    const playlist = window.$store.getters.getPlaylist('custom-thumbnail-playlist')
     window.__thumbnailImport = JSON.stringify(playlist) + '\n' + JSON.stringify({ ...playlist, _id: 'imported-thumbnail', playlistName: 'Imported thumbnail' })
     window.showOpenFilePicker = async () => [{
       getFile: async () => new File([window.__thumbnailImport], 'playlists.db', { type: 'application/x-freetube-db' }),
@@ -209,8 +208,7 @@ test('playlist imports restore thumbnails for existing and new playlists', async
   const dataSection = await goToSettingsSection(page, 'data')
   await dataSection.getByRole('button', { name: /^Import playlists$/i }).click()
   await expect.poll(() => page.evaluate(() => {
-    const store = window.$store
-    return ['custom-thumbnail-playlist', 'imported-thumbnail'].map(id => store.getters.getPlaylist(id)?.customThumbnail)
+    return ['custom-thumbnail-playlist', 'imported-thumbnail'].map(id => window.$store.getters.getPlaylist(id)?.customThumbnail)
   })).toEqual([custom, custom])
   await goTo(page, 'userplaylists')
   await expect(cardImage(page)).toHaveAttribute('src', custom)

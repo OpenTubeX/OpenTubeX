@@ -66,9 +66,7 @@ test.describe('navigation options outline', { tag: '@scale' }, () => {
     await resize(900)
     await expectShorter(narrowHeight, narrowThumb)
     await resize(350)
-    await page.evaluate(async () => {
-      await window.$store.dispatch('updateCurrentLocale', 'de-DE')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateCurrentLocale', 'de-DE') })
     await expect(page.locator('.fixedNavigationOptions')).toContainText('Navigationsleiste')
     // Use a verbose translated label so the language switch actually reduces
     // the scroll range even when the standard captions fit the same rows.
@@ -78,9 +76,7 @@ test.describe('navigation options outline', { tag: '@scale' }, () => {
     await scrollToEnd()
     const germanHeight = await content.evaluate(element => element.getBoundingClientRect().height)
     const germanThumb = await thumb.evaluate(element => element.getBoundingClientRect().height)
-    await page.evaluate(async () => {
-      await window.$store.dispatch('updateCurrentLocale', 'en-US')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateCurrentLocale', 'en-US') })
     await expectShorter(germanHeight, germanThumb)
     // The desktop preview lists fewer options than the phone one.
     await scrollToEnd()
@@ -496,8 +492,7 @@ test.describe('navigation history titles', () => {
     await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
 
     await page.evaluate(() => {
-      const store = window.$store
-      const tab = store.getters.getActiveTab
+      const tab = window.$store.getters.getActiveTab
       tab.history[tab.historyIndex].titlePending = false
     })
     await page.locator(sel.sideNavRouteLink('history')).first().evaluate(link => link.click())

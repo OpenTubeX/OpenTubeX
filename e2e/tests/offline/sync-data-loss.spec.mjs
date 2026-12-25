@@ -279,14 +279,10 @@ test.describe('automatic sync recovery', () => {
     const sourceWindow = await app.electronApp.browserWindow(page)
     await sourceWindow.evaluate(window => window.hide())
     await expect.poll(() => sourceWindow.evaluate(window => window.isVisible())).toBe(false)
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('setSyncServerAutoSync', true)
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('setSyncServerAutoSync', true) })
     const failure = await page.evaluate(async () => {
-      const store = window.$store
       try {
-        await store.dispatch('syncWithSyncServer')
+        await window.$store.dispatch('syncWithSyncServer')
         return null
       } catch (error) {
         return error.name

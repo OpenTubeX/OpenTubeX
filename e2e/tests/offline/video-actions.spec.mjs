@@ -177,10 +177,7 @@ test('a zero size limit disables and clears the persistent yt-dlp playback cache
     return window.ftElectron.ytDlpPlaybackCacheSet('eeeeeeeeeee', 'settings', expiryTime, source)
   }, { expiryTime, source })).toBe(true)
 
-  await page.evaluate(() => {
-    const store = window.$store
-    return store.dispatch('updateYtDlpPlaybackCacheMaxEntrySize', 0)
-  })
+  await page.evaluate(() => window.$store.dispatch('updateYtDlpPlaybackCacheMaxEntrySize', 0))
 
   expect(await page.evaluate(({ expiryTime, source }) => Promise.all([
     window.ftElectron.ytDlpPlaybackCacheGet('eeeeeeeeeee', 'settings'),
@@ -490,10 +487,7 @@ test.describe('video downloads', () => {
       .toEqual(['--extractor-args', 'youtube:player_client=default,web_safari'])
 
     await choosePickerPaths(app, page, { ytDlpPlaybackCookiesPath: '/tmp/restricted-cookies.txt' })
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateYtDlpPlaybackAuthMode', 'file')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateYtDlpPlaybackAuthMode', 'file') })
     await page.evaluate(() => window.ftElectron.ytDlpGetPlaybackInfo('eeeeeeeeeee', true))
     passedArguments = (await readFile(capturedArgs, 'utf8')).trim().split('\n')
     cookiesIndex = passedArguments.indexOf('--cookies')
@@ -503,10 +497,7 @@ test.describe('video downloads', () => {
   })
 
   test('disables media download actions and rejects direct requests', async ({ page }) => {
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateExtraThumbnailAction', 'download')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateExtraThumbnailAction', 'download') })
 
     await goTo(page, 'history')
     const video = page.locator('.ft-list-video').first()
@@ -514,15 +505,9 @@ test.describe('video downloads', () => {
     await video.locator('.title').click({ button: 'right' })
     await page.getByRole('menuitem', { name: 'Download', exact: true }).click()
     await expect(page.locator('.downloadPromptCard')).toBeVisible()
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateEnableDownloads', false)
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateEnableDownloads', false) })
     await expect(page.locator('.downloadPromptCard')).toHaveCount(0)
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateEnableDownloads', true)
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateEnableDownloads', true) })
     await expect(page.locator('.downloadPromptCard')).toHaveCount(0)
 
     const downloadSection = await goToSettingsSection(page, 'download')
@@ -554,8 +539,7 @@ test.describe('video downloads', () => {
     const capturedArgs = path.join(app.userDataDir, 'captured-global-yt-dlp-args.txt')
     await installFakeYtDlp(app, page, [`printf '%s\\n' "$@" > "${capturedArgs}"`])
     await page.evaluate(async (globalArgs) => {
-      const store = window.$store
-      await store.dispatch('updateYtDlpDownloadCustomArgs', globalArgs)
+      await window.$store.dispatch('updateYtDlpDownloadCustomArgs', globalArgs)
     }, '--cookies-from-browser "firefox:default-release" --merge-output-format webm --format webm')
 
     await page.bringToFront()
@@ -582,10 +566,7 @@ test.describe('video downloads', () => {
     expect(passedArguments[formatIndexes[1] + 1]).toBe('mp4')
     expect(formatIndexes[1]).toBeGreaterThan(formatIndexes[0])
 
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateYtDlpDownloadCustomArgs', '--exec "echo unsafe"')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateYtDlpDownloadCustomArgs', '--exec "echo unsafe"') })
     await page.bringToFront()
     expect(await page.evaluate(() => window.ftElectron.ytDlpDownload({
       videoId: 'eeeeeeeeeee',
@@ -1198,8 +1179,7 @@ test('asks for confirmation before removing a downloaded file', async ({ page })
   await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
   await goTo(page, 'downloads')
   await page.evaluate(() => {
-    const store = window.$store
-    store.commit('upsertYtDlpDownload', {
+    window.$store.commit('upsertYtDlpDownload', {
       id: 42,
       title: 'Finished download',
       status: 'completed',
@@ -1227,8 +1207,7 @@ test.describe('list video actions', () => {
   test('does not attach to an unrelated active download with the same title', async ({ page }) => {
     await goTo(page, 'history')
     await page.evaluate(() => {
-      const store = window.$store
-      store.commit('upsertYtDlpDownload', {
+      window.$store.commit('upsertYtDlpDownload', {
         id: 41,
         videoId: 'differentId',
         title: 'Bookmarkable video',
@@ -1250,8 +1229,7 @@ test.describe('list video actions', () => {
     await goTo(page, 'userplaylists')
     await page.getByText('Saved videos', { exact: true }).click()
     await page.evaluate(() => {
-      const store = window.$store
-      store.commit('upsertYtDlpDownload', {
+      window.$store.commit('upsertYtDlpDownload', {
         id: 43,
         playlistKey: 'different-playlist',
         title: 'Saved videos',
@@ -1271,8 +1249,7 @@ test.describe('list video actions', () => {
     await goTo(page, 'userplaylists')
     await page.getByText('Saved videos', { exact: true }).click()
     await page.evaluate(() => {
-      const store = window.$store
-      store.commit('upsertYtDlpDownload', {
+      window.$store.commit('upsertYtDlpDownload', {
         id: 44,
         playlistKey: 'saved-videos',
         title: 'Old playlist title',
@@ -1322,10 +1299,7 @@ test.describe('list video actions', () => {
 
   test('the video context menu and playlist dropdown work with vertical tabs', async ({ page }) => {
     await goTo(page, 'history')
-    await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setTabBarPosition', 'left')
-    })
+    await page.evaluate(() => { window.$store.commit('setTabBarPosition', 'left') })
 
     const video = page.locator('.ft-list-video').first()
     await video.hover()

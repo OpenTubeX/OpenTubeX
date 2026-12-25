@@ -40,10 +40,9 @@ for (const layout of ['desktop', 'phone']) {
     await expect(laptop.locator('[data-icon="display"]')).toBeVisible()
     if (layout === 'phone') {
       await page.evaluate(recipient => {
-        const store = window.$store
         const devices = { [recipient]: { name: 'Laptop', platform: 'linux' } }
         for (let i = 0; i < 20; i++) devices[`extra-${i}`] = { name: `Device ${i}`, platform: 'android' }
-        store.commit('setSyncServerDevices', devices)
+        window.$store.commit('setSyncServerDevices', devices)
       }, recipient)
       const list = menu.locator('.capacitorTabActionList')
       await list.evaluate(element => { element.scrollTop = element.scrollHeight })

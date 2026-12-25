@@ -69,8 +69,7 @@ test('keeps the latest sort loading when an older videos request finishes', asyn
     json: { pageType: 'WEB_PAGE_TYPE_CHANNEL', ucid: CHANNEL_ID }
   }))
   await page.evaluate((videos) => {
-    const store = window.$store
-    store.commit('setCurrentInvidiousInstance', 'https://invidious.test')
+    window.$store.commit('setCurrentInvidiousInstance', 'https://invidious.test')
 
     // Resolve video fetches in the renderer so the two completions can be
     // ordered without Chromium queuing one intercepted network request.
@@ -138,8 +137,7 @@ for (const tab of ['videos', 'shorts']) {
     }))
 
     await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setCurrentInvidiousInstance', 'https://invidious.test')
+      window.$store.commit('setCurrentInvidiousInstance', 'https://invidious.test')
     })
 
     try {

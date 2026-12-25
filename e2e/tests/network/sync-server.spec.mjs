@@ -348,17 +348,13 @@ test.describe('OpenTubeX sync server', () => {
         return readSettings(app.userDataDir).syncServerToken
       }).not.toBe(headers.Authorization)
       headers.Authorization = readSettings(app.userDataDir).syncServerToken
-      await page.evaluate(() => {
-        const store = window.$store
-        store.commit('setSyncServerDevices', { 'new-account': { name: 'New account', platform: 'linux' } })
-      })
+      await page.evaluate(() => { window.$store.commit('setSyncServerDevices', { 'new-account': { name: 'New account', platform: 'linux' } }) })
     } finally {
       finishStaleSessionRequest()
     }
     await staleSessionRequestCompleted
     await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.state.syncServer.syncServerDevices
+      return window.$store.state.syncServer.syncServerDevices
     })).toEqual({ 'new-account': { name: 'New account', platform: 'linux' } })
     await expect(syncSection.getByText(`Connected as ${username}`)).toBeVisible()
     await expect(currentCard).toBeVisible()
@@ -504,10 +500,7 @@ test.describe('OpenTubeX sync server', () => {
       name: theme.name,
       colors: { background: '#123456' },
     })
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getSystemDarkTheme
-    })).toBe('custom:synced-theme')
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getSystemDarkTheme)).toBe('custom:synced-theme')
 
     await page.evaluate(async () => {
       const store = window.$store
@@ -902,8 +895,7 @@ test.describe('OpenTubeX sync server', () => {
       }
     }))
     await page.evaluate(async ({ videoId, channelId }) => {
-      const store = window.$store
-      await store.dispatch('addVideos', {
+      await window.$store.dispatch('addVideos', {
         _id: 'sync-playlist',
         videos: [
           { videoId, title: videoId, authorId: channelId, author: '', published: 0, lengthSeconds: 0 },
@@ -1034,9 +1026,7 @@ test.describe('OpenTubeX sync server', () => {
             const { _id, shuffleByDefault } = window.$store.getters.getAllPlaylists.find(playlist => playlist.playlistName === 'Synced playlist')
             return { _id, shuffleByDefault }
           })
-          await page.evaluate(async ({ _id }) => {
-            await window.$store.dispatch('updatePlaylist', { _id, shuffleByDefault: true })
-          }, await getPlaylist(page))
+          await page.evaluate(async ({ _id }) => { await window.$store.dispatch('updatePlaylist', { _id, shuffleByDefault: true }) }, await getPlaylist(page))
           await sync(page)
           await sync(other.page)
           expect((await getPlaylist(other.page)).shuffleByDefault).toBe(true)

@@ -314,8 +314,7 @@ test.describe('local video commands', () => {
 
   test.beforeEach(async ({ page }) => {
     await page.evaluate(video => {
-      const store = window.$store
-      store.commit('addVideoToWatchQueue', {
+      window.$store.commit('addVideoToWatchQueue', {
         video: { ...video, route: { path: `/watch/${video.videoId}`, query: { short: 'false' } } }
       })
     }, video)
@@ -501,8 +500,7 @@ test.describe('local video commands', () => {
 
   test('keeps local video scrolling valid when resizing at fractional scale', async ({ app, page }) => {
     await page.evaluate(video => {
-      const store = window.$store
-      store.commit('setHistoryCacheSorted', Array.from({ length: 30 }, (_, index) => ({
+      window.$store.commit('setHistoryCacheSorted', Array.from({ length: 30 }, (_, index) => ({
         ...video, videoId: `resize${index}`, title: `${video.title} ${index}`,
       })))
     }, video)
@@ -529,8 +527,7 @@ test.describe('local video commands', () => {
   for (const mutation of ['removeMultipleFromHistoryCache', 'setHistoryCacheSorted']) {
     test(`clamps local results after ${mutation} shortens the list at fractional scale`, async ({ page }) => {
       await page.evaluate(video => {
-        const store = window.$store
-        store.commit('setHistoryCacheSorted', Array.from({ length: 30 }, (_, index) => ({
+        window.$store.commit('setHistoryCacheSorted', Array.from({ length: 30 }, (_, index) => ({
           ...video, videoId: `shorten${index}`,
         })))
       }, video)
@@ -552,8 +549,7 @@ test.describe('local video commands', () => {
 
   test('keeps the scroll position and selection when more local matches arrive', async ({ page }) => {
     await page.evaluate(video => {
-      const store = window.$store
-      store.commit('setHistoryCacheSorted', Array.from({ length: 30 }, (_, index) => ({
+      window.$store.commit('setHistoryCacheSorted', Array.from({ length: 30 }, (_, index) => ({
         ...video, videoId: `arrive${index}`, title: `${video.title} ${index}`,
       })))
     }, video)
@@ -575,9 +571,7 @@ test.describe('local video commands', () => {
       return element.scrollTop
     })
     expect(scrollTop).toBeGreaterThan(0)
-    await page.evaluate(video => {
-      window.$store.commit('upsertToHistoryCache', { ...video, videoId: 'arrive-late', title: `${video.title} 0` })
-    }, video)
+    await page.evaluate(video => { window.$store.commit('upsertToHistoryCache', { ...video, videoId: 'arrive-late', title: `${video.title} 0` }) }, video)
     await expect(videos.getByRole('option')).toHaveCount(34)
     await expect(page.getByRole('listbox')).toHaveAttribute('aria-busy', 'false')
     await expect.poll(() => results.evaluate(element => element.scrollTop)).toBeCloseTo(scrollTop, 0)
@@ -588,8 +582,7 @@ test.describe('local video commands', () => {
 
   test('cancels stale local matches when typing in a large library', async ({ page }) => {
     await page.evaluate(video => {
-      const store = window.$store
-      store.commit('setHistoryCacheSorted', [
+      window.$store.commit('setHistoryCacheSorted', [
         ...Array.from({ length: 6000 }, (_, index) => ({ ...video, videoId: `video${index}`, title: `Mountain journey ${index}` })),
         { ...video, videoId: 'uniquevideo', title: 'Unique destination' },
       ])

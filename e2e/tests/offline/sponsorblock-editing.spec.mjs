@@ -116,8 +116,7 @@ test('copies bounds into a new persisted draft and submits only after editing an
   expect(votes[0]).toEqual({ UUID: 'original-segment', videoID: 'jNQXAC9IVRw', userID: 'test-contributor', type: '0' })
   expect(submission).toBeNull()
   await expect.poll(() => page.evaluate(() => {
-    const store = window.$store
-    return store.getters.getSponsorBlockDraftSegmentsByVideoId.jNQXAC9IVRw
+    return window.$store.getters.getSponsorBlockDraftSegmentsByVideoId.jNQXAC9IVRw
   })).toEqual([expect.objectContaining({ startTime: 11, endTime: 12, category: 'sponsor', actionType: 'skip', previewed: false })])
 
   await editor.getByRole('textbox', { name: 'Segment start time' }).fill('0:10.722')
@@ -171,10 +170,7 @@ test('keeps the editable copy when its downvote fails and never toggles an exist
 test('stops muting when a category correction disables the last playback segment', async ({ app, page }) => {
   const { panel, video } = await openSegments(app, page, [{ ...timedSegment, actionType: 'mute' }])
   await page.route('**/api/voteOnSponsorTime?*', route => route.fulfill({ status: 200 }))
-  await page.evaluate(() => {
-    const store = window.$store
-    store.commit('setSponsorBlockIntro', { color: '#00ffff', skip: 'doNothing' })
-  })
+  await page.evaluate(() => { window.$store.commit('setSponsorBlockIntro', { color: '#00ffff', skip: 'doNothing' }) })
   await video.evaluate(element => {
     element.muted = false
     element.currentTime = 11.2
@@ -198,10 +194,7 @@ test('keeps a grouped skip toast working after its first segment is disabled by 
     { ...timedSegment, UUID: 'adjacent-segment', segment: [11.5, 13] }
   ])
   await page.route('**/api/voteOnSponsorTime?*', route => route.fulfill({ status: 200 }))
-  await page.evaluate(() => {
-    const store = window.$store
-    store.commit('setSponsorBlockIntro', { color: '#00ffff', skip: 'doNothing' })
-  })
+  await page.evaluate(() => { window.$store.commit('setSponsorBlockIntro', { color: '#00ffff', skip: 'doNothing' }) })
   await panel.getByRole('button', { name: 'Close', exact: true }).click()
   await video.evaluate(element => {
     element.currentTime = 11.2
@@ -236,10 +229,7 @@ test('keeps a grouped skip toast working after its first segment is disabled by 
 test('closes an unskipped toast when a category correction disables its segment', async ({ app, page }) => {
   const { panel, video } = await openSegments(app, page)
   await page.route('**/api/voteOnSponsorTime?*', route => route.fulfill({ status: 200 }))
-  await page.evaluate(() => {
-    const store = window.$store
-    store.commit('setSponsorBlockIntro', { color: '#00ffff', skip: 'doNothing' })
-  })
+  await page.evaluate(() => { window.$store.commit('setSponsorBlockIntro', { color: '#00ffff', skip: 'doNothing' }) })
   await panel.getByRole('button', { name: 'Close', exact: true }).click()
   await video.evaluate(element => {
     element.currentTime = 11.2
@@ -276,10 +266,7 @@ test('shrinks an unskipped group to its remaining segments after a category corr
     { ...timedSegment, UUID: 'contained-segment', segment: [12, 14] }
   ])
   await page.route('**/api/voteOnSponsorTime?*', route => route.fulfill({ status: 200 }))
-  await page.evaluate(() => {
-    const store = window.$store
-    store.commit('setSponsorBlockIntro', { color: '#00ffff', skip: 'doNothing' })
-  })
+  await page.evaluate(() => { window.$store.commit('setSponsorBlockIntro', { color: '#00ffff', skip: 'doNothing' }) })
   await panel.getByRole('button', { name: 'Close', exact: true }).click()
   await video.evaluate(element => {
     element.currentTime = 11.2

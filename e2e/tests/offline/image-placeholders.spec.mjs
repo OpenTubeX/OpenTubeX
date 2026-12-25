@@ -56,8 +56,7 @@ test('renders member comments and replies with missing, empty, and broken badge 
     })
   })
   await page.evaluate(() => {
-    const store = window.$store
-    store.commit('setBackendPreference', 'invidious')
+    window.$store.commit('setBackendPreference', 'invidious')
     return window.ftElectron.tabs.create({ route: '/post/member-post', query: { authorId: 'UCaaaaaaaaaaaaaaaaaaaaaa' } })
   })
   for (const [index, item] of cases.entries()) {
@@ -113,8 +112,7 @@ test('slow missing-resolution thumbnails give the smaller source a full loading 
   const pending = []
   await page.route('https://i.ytimg.com/vi/deadline/**', route => { pending.push(route) })
   await page.evaluate(() => {
-    const store = window.$store
-    store.commit('addToSessionSearchHistory', {
+    window.$store.commit('addToSessionSearchHistory', {
       query: 'resolution-deadline',
       data: [{ type: 'playlist', dataSource: 'local', playlistId: 'resolution-deadline', title: 'Resolution fallback', thumbnail: 'https://i.ytimg.com/vi/deadline/maxresdefault.jpg', channelName: 'Example channel', channelId: '', videoCount: 1 }],
       searchSettings: { prioritize: 'relevance', time: '', type: 'all', duration: '', features: [] },
@@ -266,8 +264,7 @@ test('playlist cards with missing thumbnails use static fallbacks', async ({ pag
   const rendererErrors = []
   page.on('pageerror', error => rendererErrors.push(error.message))
   await page.evaluate(() => {
-    const store = window.$store
-    store.commit('addToSessionSearchHistory', {
+    window.$store.commit('addToSessionSearchHistory', {
       query: 'missing-playlist-images',
       data: [null, undefined, '', '   '].map((thumbnail, index) => ({ type: 'playlist', dataSource: 'local', playlistId: `missing-${index}`, title: `Empty playlist ${index}`, thumbnail, channelName: '', channelId: '', videoCount: 0 })),
       searchSettings: { prioritize: 'relevance', time: '', type: 'all', duration: '', features: [] },

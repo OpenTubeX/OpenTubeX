@@ -206,10 +206,7 @@ test.describe('Reactive subscription title filtering', () => {
         await page.locator('[data-subscription-feed-tab="all"]').click()
         await page.locator('[data-new-feed-tab="shorts"]').click()
         // Freeze the New selection as during an ongoing subscription refresh.
-        await page.evaluate(() => {
-          const store = window.$store
-          store.commit('setSubscriptionFeedRefreshInProgress', true)
-        })
+        await page.evaluate(() => { window.$store.commit('setSubscriptionFeedRefreshInProgress', true) })
       } else {
         await page.locator('[data-subscription-feed-tab="shorts"]').click()
       }
@@ -503,9 +500,8 @@ test.describe('new subscriptions feed', () => {
     await expect(page.getByRole('tablist', { name: 'New content tabs' })).toBeVisible()
 
     await page.evaluate(() => {
-      const store = window.$store
       window.__markSeenMutations = []
-      window.__unsubscribeMarkSeen = store.subscribe((mutation) => {
+      window.__unsubscribeMarkSeen = window.$store.subscribe((mutation) => {
         if (mutation.type === 'markSubscriptionEntriesAsSeenInCache') {
           window.__markSeenMutations.push(mutation.payload)
         }
@@ -686,8 +682,7 @@ test.describe('new subscriptions feed', () => {
     await page.locator('[data-subscription-feed-tab="all"]').click()
     await expect(page.getByText('New video', { exact: true })).toBeVisible()
     await page.evaluate(channelId => {
-      const store = window.$store
-      const video = store.state.subscriptionCache.videoCache[channelId].videos[0]
+      const video = window.$store.state.subscriptionCache.videoCache[channelId].videos[0]
       video.title = 'Updated new video'
       video.viewCount = 42
     }, CHANNEL_ID)
@@ -696,10 +691,7 @@ test.describe('new subscriptions feed', () => {
 
     await page.locator('[data-subscription-feed-tab="shorts"]').click()
     await expect(page.getByText('New short', { exact: true })).toBeVisible()
-    await page.evaluate(channelId => {
-      const store = window.$store
-      store.state.subscriptionCache.shortsCache[channelId].videos[0].title = 'Updated short'
-    }, CHANNEL_ID)
+    await page.evaluate(channelId => { window.$store.state.subscriptionCache.shortsCache[channelId].videos[0].title = 'Updated short' }, CHANNEL_ID)
     await expect(page.getByText('Updated short', { exact: true })).toBeVisible()
   })
 
@@ -741,10 +733,7 @@ test.describe('new subscriptions feed', () => {
 
   test('marks watched and seen videos unseen without losing progress, including after restart', async ({ app, page }) => {
     await goTo(page, 'subscriptions')
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateWatchedPercentageThreshold', 0)
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateWatchedPercentageThreshold', 0) })
     const alreadyNew = page.locator('.ft-list-video').filter({ has: page.getByText('New video', { exact: true }) })
     await alreadyNew.locator('.title').click({ button: 'right' })
     await expect(page.getByRole('menuitem', { name: 'Mark As Seen', exact: true })).toBeVisible()
@@ -795,8 +784,7 @@ test.describe('new subscriptions feed', () => {
     await page.getByRole('menuitem', { name: 'Mark As Watched', exact: true }).click()
     await expect(card).toHaveClass(/watched/)
     await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      const mark = [...store.getters.getSubscriptionSeenVideos.byId.values()].find(entry => entry.videoId === 'watched-new')
+      const mark = [...window.$store.getters.getSubscriptionSeenVideos.byId.values()].find(entry => entry.videoId === 'watched-new')
       return mark?.seenAt > mark?.unseenAt
     })).toBe(true)
     const history = await page.evaluate(() => (
@@ -880,8 +868,7 @@ test.describe('new subscriptions feed', () => {
     await expect(page.getByText('New community post', { exact: true })).toHaveCount(0)
 
     await page.evaluate(async ({ channelId, posts }) => {
-      const store = window.$store
-      await store.dispatch('updateSubscriptionPostsCacheByChannel', { channelId, posts, timestamp: new Date() })
+      await window.$store.dispatch('updateSubscriptionPostsCacheByChannel', { channelId, posts, timestamp: new Date() })
     }, {
       channelId: CHANNEL_ID,
       posts: [post('post-fetched-later', 'Post fetched after sync', now), post('local-post', 'Locally marked post', now)]
@@ -892,16 +879,12 @@ test.describe('new subscriptions feed', () => {
     await localPost.getByRole('button', { name: /^More options$/i }).click()
     await page.getByRole('option', { name: 'Mark As Seen', exact: true }).click()
     await expect(localPost).toHaveCount(0)
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('syncWithSyncServer')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('syncWithSyncServer') })
     expect((await decryptSyncDocument(remote.seenPosts, SYNC_KEY, syncCollectionContext('seenPosts'))).map(entry => entry.postId).sort())
       .toEqual(['local-post', 'new-post-1', 'post-fetched-later'])
 
     await page.evaluate(async ({ channelId, videos }) => {
-      const store = window.$store
-      await store.dispatch('updateSubscriptionVideosCacheByChannel', { channelId, videos, timestamp: new Date() })
+      await window.$store.dispatch('updateSubscriptionVideosCacheByChannel', { channelId, videos, timestamp: new Date() })
     }, {
       channelId: CHANNEL_ID,
       videos: [
@@ -925,8 +908,7 @@ test.describe('new subscriptions feed', () => {
     await expect(relaunched.page.getByText('Fetched after sync', { exact: true })).toHaveCount(0)
     // The saved list may exceed the limit of the uploads until it evicts its oldest marks
     expect(await relaunched.page.evaluate(() => {
-      const store = window.$store
-      return [...store.getters.getSubscriptionSeenVideos.byId.values()].length
+      return [...window.$store.getters.getSubscriptionSeenVideos.byId.values()].length
     })).toBe(olderMarks.length + marks.length)
   })
 
@@ -1080,10 +1062,7 @@ test.describe('new subscriptions feed sorting', () => {
 
     const sortSelect = page.locator('.headerSortSelect').getByRole('combobox')
     await expect(sortSelect).toHaveText('Newest first')
-    await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setNewSubscriptionFeedSortBy', 'unsupported')
-    })
+    await page.evaluate(() => { window.$store.commit('setNewSubscriptionFeedSortBy', 'unsupported') })
     await expect(sortSelect).toHaveText('Newest first')
     await expect.poll(() => videoTitles(page)).toEqual(['Newest video', 'Oldest video'])
 
@@ -1093,9 +1072,7 @@ test.describe('new subscriptions feed sorting', () => {
     await expect(sortSelect).toHaveText('Oldest first')
     await expect.poll(() => videoTitles(page)).toEqual(['Oldest video', 'Newest video'])
     await expect.poll(() => postTexts(page)).toEqual(['Oldest post', 'Newest post'])
-    await expect.poll(() => page.evaluate(() => {
-      return window.$store.getters.getNewSubscriptionFeedSortBy
-    })).toBe('oldest')
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getNewSubscriptionFeedSortBy)).toBe('oldest')
 
     const relaunched = await app.relaunch()
     await goTo(relaunched.page, 'subscriptions')
@@ -1198,9 +1175,8 @@ test.describe('new feed settings and seen state', () => {
     const markAllAsSeen = page.getByRole('button', { name: 'Mark all as seen' })
     await expect(markAllAsSeen).toBeVisible()
     await page.evaluate(() => {
-      const store = window.$store
       window.__markSeenMutations = []
-      window.__unsubscribeMarkSeen = store.subscribe((mutation) => {
+      window.__unsubscribeMarkSeen = window.$store.subscribe((mutation) => {
         if (mutation.type === 'markSubscriptionEntriesAsSeenInCache') {
           window.__markSeenMutations.push(mutation.payload)
         }
@@ -1596,7 +1572,6 @@ test.describe('large combined new feed', () => {
         await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
 
         await page.evaluate(() => {
-          const store = window.$store
           window.__markAllSeenMetrics = { leaveReflows: 0, scrollAtCommit: null, animations: [] }
           const animate = Element.prototype.animate
           Element.prototype.animate = function (...args) {
@@ -1615,7 +1590,7 @@ test.describe('large combined new feed', () => {
               return offsetHeight.call(this)
             }
           })
-          window.__unsubscribeMarkAllSeen = store.subscribe(mutation => {
+          window.__unsubscribeMarkAllSeen = window.$store.subscribe(mutation => {
             if (mutation.type === 'markSubscriptionEntriesAsSeenInCache') {
               window.__markAllSeenMetrics.scrollAtCommit = window.scrollY
             }
@@ -1698,9 +1673,8 @@ test.describe('large combined new feed', () => {
         await expect(page.getByRole('button', { name: 'Mark all as seen' })).toBeEnabled()
         await expect(page.getByText('New video 0', { exact: true })).toHaveCount(0)
         expect(await page.evaluate(() => {
-          const store = window.$store
           return ['getVideoCache', 'getShortsCache', 'getLiveCache', 'getPostsCache'].map(getter => {
-            const cache = store.getters[getter]
+            const cache = window.$store.getters[getter]
             const entry = Object.values(cache)[0]
             return (entry.videos ?? entry.posts).map(item => item.isNewInSubscriptionFeed)
           })

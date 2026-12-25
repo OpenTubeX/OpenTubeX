@@ -124,9 +124,8 @@ test.describe('phone UI', () => {
     // The short mocked video would end on a slow machine and play the first queued video, removing it from the queue
     await video.evaluate(element => element.pause())
     await page.evaluate(() => {
-      const store = window.$store
       for (let i = 0; i < 12; i++) {
-        store.commit('addVideoToWatchQueue', {
+        window.$store.commit('addVideoToWatchQueue', {
           video: { videoId: 'jNQXAC9IVRw', title: `Queue item ${i}`, author: 'Test channel' }
         })
       }

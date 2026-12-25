@@ -78,8 +78,7 @@ test('does not restore a cached avatar when navigating away during decoding', as
   await expect(avatar).toBeVisible()
   await page.evaluate(tabId => {
     const route = { path: '/history', fullPath: '/history' }
-    const store = window.$store
-    store.commit('setTabNavigation', { tabId, route, history: [{ route }], historyIndex: 0 })
+    window.$store.commit('setTabNavigation', { tabId, route, history: [{ route }], historyIndex: 0 })
     window.ftElectron.tabs.updateRoute({ tabId, route })
   }, background.id)
   await expect(avatar).toHaveCount(0)

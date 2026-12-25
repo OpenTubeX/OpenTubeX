@@ -55,8 +55,7 @@ test.describe('subscriptions feed tab indicator', () => {
     await page.evaluate(async () => {
       localStorage.setItem('Subscriptions/currentTab', 'videos')
 
-      const store = window.$store
-      await store.dispatch('updateHideSubscriptionsVideos', true)
+      await window.$store.dispatch('updateHideSubscriptionsVideos', true)
     })
 
     await goTo(page, 'subscriptions')
@@ -188,10 +187,7 @@ test.describe('subscriptions feed tab indicator', () => {
 
     await page.locator(sel.newTabButton).click()
     await goTo(page, 'settings')
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateHideSubscriptionsVideos', true)
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateHideSubscriptionsVideos', true) })
 
     await page.locator(sel.tabs).first().click()
     const subscriptionsView = page.locator('.tabContent[aria-hidden="false"]')

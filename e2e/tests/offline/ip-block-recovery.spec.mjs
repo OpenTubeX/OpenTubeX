@@ -204,8 +204,7 @@ test('subscription refresh waits for an active IP block recovery', async ({ app,
   await choosePickerPaths(app, page, { videoIpBlockScriptPath: scriptPath })
 
   const result = await page.evaluate(async (recoveryScriptPath) => {
-    const store = window.$store
-    const tabId = store.getters.getActiveTabId
+    const tabId = window.$store.getters.getActiveTabId
     // Windows forget the state of the previous IP address once it finished
     let finishedNotices = 0
     const finished = new Promise(resolve => {

@@ -47,10 +47,7 @@ async function mockTranslatedEndscreen(app, page) {
     })
   })
 
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateAvoidTranslation', 'watch_only')
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateAvoidTranslation', 'watch_only') })
 }
 
 /** @param {import('@playwright/test').Locator} scroller */
@@ -212,8 +209,7 @@ test.describe('watch page', () => {
 
     await expect(page.locator(`${activeTab} .liveChatSkeleton`)).toBeVisible()
     await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateExternalLinkHandling', '')
+      await window.$store.dispatch('updateExternalLinkHandling', '')
       window.__e2eOpenedExternalUrl = null
       window.open = (url) => {
         window.__e2eOpenedExternalUrl = String(url)
@@ -504,10 +500,7 @@ test.describe('watch page', () => {
     await waitForPlayback(page)
     await oembedRequested
 
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateAvoidTranslation', 'disabled')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateAvoidTranslation', 'disabled') })
     const oembedResponse = page.waitForResponse(/\/oembed\?/)
     releaseOembed()
     await oembedResponse

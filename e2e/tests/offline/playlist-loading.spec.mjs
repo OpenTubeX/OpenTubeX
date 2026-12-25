@@ -361,10 +361,7 @@ test('refreshes saved playlist metadata after opening the playlist again', async
   await expect(persistedPlaylistCard.locator('img.thumbnailImage:not(.retryImagePlaceholder)'))
     .toHaveAttribute('src', updatedThumbnailUrl)
   await expect(persistedPlaylistCard.locator('.videoCountContainer')).toHaveText('5')
-  await expect(page.evaluate(id => {
-    const store = window.$store
-    return store.getters.getPlaylistBookmark(id)
-  }, playlistId)).resolves.toMatchObject({
+  await expect(page.evaluate(id => window.$store.getters.getPlaylistBookmark(id), playlistId)).resolves.toMatchObject({
     playlist: {
       title: playlistTitle,
       description: playlistDescription,
@@ -694,9 +691,7 @@ test.describe('YouTube playlist search', () => {
 
   test('reports an external player that cannot be started', async ({ app, page }) => {
     await choosePickerPaths(app, page, { externalPlayerExecutable: '/nonexistent/opentubex-external-player' })
-    await page.evaluate(async () => {
-      await window.$store.dispatch('updateExternalPlayer', 'mpv')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateExternalPlayer', 'mpv') })
     await page.route(/\/api\/v1\/playlists\/missing-player\?/, route => route.fulfill({
       json: playlistResponse([playlistVideo(0)])
     }))

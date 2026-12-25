@@ -70,10 +70,7 @@ function cachedChannel(index) {
 }
 
 function cachedVideoTitle(page, index) {
-  return page.evaluate(id => {
-    const store = window.$store
-    return store.getters.getVideoCache[id]?.videos?.[0]?.title
-  }, channelId(index))
+  return page.evaluate(id => window.$store.getters.getVideoCache[id]?.videos?.[0]?.title, channelId(index))
 }
 
 function profileWith(channelCount) {

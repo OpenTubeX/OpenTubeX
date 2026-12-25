@@ -15,9 +15,8 @@ const READ_VIDEO_ID = [
 async function configureQueue(app, page, values) {
   await choosePickerPaths(app, page, Object.fromEntries(Object.entries(values).filter(([key]) => PICKER_PATHS.includes(key))))
   await page.evaluate(async (settings) => {
-    const store = window.$store
     for (const [key, value] of Object.entries(settings)) {
-      await store.dispatch(`update${key[0].toUpperCase()}${key.slice(1)}`, value)
+      await window.$store.dispatch(`update${key[0].toUpperCase()}${key.slice(1)}`, value)
     }
   }, Object.fromEntries(Object.entries(values).filter(([key]) => !PICKER_PATHS.includes(key))))
   await page.bringToFront()

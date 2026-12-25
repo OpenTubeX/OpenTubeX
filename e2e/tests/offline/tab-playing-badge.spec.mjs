@@ -68,8 +68,7 @@ test('keeps tab identities visible with corner playback badges', async ({ page }
     await expect(identities[index]).toBeVisible()
   }
   await page.evaluate(async ids => {
-    const store = window.$store
-    await store.dispatch('updateShowTabIcons', false)
+    await window.$store.dispatch('updateShowTabIcons', false)
     ids.forEach(id => window.ftElectron.tabs.setPlaybackState('playing', id))
   }, ids)
   for (const tab of tabs) {

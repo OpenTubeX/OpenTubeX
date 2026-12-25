@@ -288,9 +288,7 @@ test('full-window docks preserve zoom, stacked panel controls and rapid toggles'
   await expect.poll(() => video.evaluate(element => element.getAnimations().length)).toBe(0)
   expect(await video.evaluate(element => element.style.transform)).toBe(zoomTransform)
 
-  await page.evaluate(async () => {
-    await window.$store.dispatch('updateReducedMotion', 'on')
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateReducedMotion', 'on') })
   const reduced = await measureFullscreenDockToggle(watch, true)
   expect(reduced.animationKeyframes).toEqual([])
   expect(reduced.widths.length).toBe(2)

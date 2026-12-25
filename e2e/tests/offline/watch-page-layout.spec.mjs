@@ -200,10 +200,7 @@ test('keeps metadata errors visible in family-friendly-only mode', async ({ app,
       throw new Error('VM operation timed out')
     })
   })
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateShowFamilyFriendlyOnly', true)
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateShowFamilyFriendlyOnly', true) })
 
   await submitSearch(page, 'https://www.youtube.com/watch?v=4FEzLc7iBY0')
 
@@ -787,10 +784,7 @@ test('a background watch tab stays loading until its cached avatar is ready', as
 
 test('keeps background comment loading local to the loaded watch page', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
-  await page.evaluate(() => {
-    const store = window.$store
-    store.commit('setAutoLoadComments', false)
-  })
+  await page.evaluate(() => { window.$store.commit('setAutoLoadComments', false) })
   await openMockedVideo(page)
 
   const watchTabId = await page.locator(sel.activeTab).getAttribute('data-tab-id')
@@ -813,10 +807,7 @@ test('keeps background comment loading local to the loaded watch page', async ({
   try {
     await page.locator(sel.newTabButton).click()
     await expect(watchContent).toHaveAttribute('aria-hidden', 'true')
-    await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setAutoLoadComments', true)
-    })
+    await page.evaluate(() => { window.$store.commit('setAutoLoadComments', true) })
     await expect.poll(() => commentRequestStarted).toBe(true)
     await expect(watchContent.locator('.commentsArea .commentLoader')).toHaveCount(1)
     await expect(watchContent.locator('.commentsArea [data-tab-loading-indicator]')).toHaveCount(0)

@@ -264,9 +264,7 @@ test('phones pick casting protocols and devices from the context menu sheet', as
 test('FCast casts from the shared device list without subtitles and blocks the other protocols', async ({ app, page }) => {
   const watch = await openCastVideo(app, page)
   await mockDlna(app)
-  await page.evaluate(async () => {
-    await window.$store.dispatch('updateCastProtocols', ['googleCast', 'fcast', 'dlna'])
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateCastProtocols', ['googleCast', 'fcast', 'dlna']) })
   await selectLocalEnglishCaption(page, watch)
   await watch.evaluate(vm => { vm.$refs.player.setCurrentTime(5); vm.$refs.player.play() })
   const castButton = page.locator('.castControl > button')
@@ -301,9 +299,7 @@ test('FCast alone uses the casting button with FCast labels', async ({ app, page
     ipcMain.removeHandler('cast-discover')
     ipcMain.handle('cast-discover', () => [])
   })
-  await page.evaluate(async () => {
-    await window.$store.dispatch('updateCastProtocols', ['fcast'])
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateCastProtocols', ['fcast']) })
   const castButton = page.locator('.videoOptions .fcastControl > button')
   await expect(castButton).toHaveAttribute('title', 'Cast to an FCast receiver')
   await castButton.click()

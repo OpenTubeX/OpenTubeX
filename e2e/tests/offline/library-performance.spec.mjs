@@ -55,18 +55,12 @@ test('large-library search, metadata edits and bulk operations work with a throt
 
   await goTo(page, 'userplaylists')
   await page.getByRole('link', { name: 'Large library', exact: true }).click()
-  await page.evaluate(() => {
-    const store = window.$store
-    window.__performancePlaylistVideos = store.getters.getPlaylist('large-library').videos
-  })
+  await page.evaluate(() => { window.__performancePlaylistVideos = window.$store.getters.getPlaylist('large-library').videos })
   await page.getByTitle('Edit Playlist Info').click()
   await page.getByRole('textbox', { name: 'Playlist name' }).fill('Renamed large library')
   await page.getByRole('button', { name: 'Save Changes' }).click()
   await expect(page.locator('.playlistTitle')).toHaveText('Renamed large library')
-  expect(await page.evaluate(() => {
-    const store = window.$store
-    return store.getters.getPlaylist('large-library').videos === window.__performancePlaylistVideos
-  })).toBe(true)
+  expect(await page.evaluate(() => window.$store.getters.getPlaylist('large-library').videos === window.__performancePlaylistVideos)).toBe(true)
 
   // Exercise the renderer -> IPC -> NeDB paths, including history metadata
   // cleanup before playlist deletion and the incremental membership counts.

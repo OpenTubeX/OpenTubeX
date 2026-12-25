@@ -186,9 +186,7 @@ for (const pinned of [false, true]) {
 }
 
 test('reports a failed unsubscribe save without claiming the channel was removed', async ({ page }) => {
-  await page.evaluate(() => {
-    window.$store._actions.removeChannelFromProfiles = [() => Promise.resolve(false)]
-  })
+  await page.evaluate(() => { window.$store._actions.removeChannelFromProfiles = [() => Promise.resolve(false)] })
   await goTo(page, 'subscribedchannels')
   await page.locator('.channels .channelName').click({ button: 'right' })
   const menu = page.getByRole('menu', { name: 'Context menu', exact: true })

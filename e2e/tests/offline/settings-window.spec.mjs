@@ -251,10 +251,7 @@ test.describe('settings', () => {
   })
 
   test('preserves category scroll when Settings is toggled but resets it when switching categories', async ({ app, page }) => {
-    await page.evaluate(() => {
-      const store = window.$store
-      return store.dispatch('updateUiScale', 95)
-    })
+    await page.evaluate(() => window.$store.dispatch('updateUiScale', 95))
     await pressSettingsShortcut(app)
 
     await page.locator('.settingsMenu [data-section="appearance"]').click()
@@ -288,10 +285,7 @@ test.describe('settings', () => {
 
   test('minimizes utility windows into the header and restores their view', async ({ page }) => {
     await keepSettingsInQuickSettings(page)
-    await page.evaluate(() => {
-      const store = window.$store
-      return store.dispatch('showSettingsWindow', null)
-    })
+    await page.evaluate(() => window.$store.dispatch('showSettingsWindow', null))
 
     const settingsWindow = page.getByRole('dialog', { name: 'Settings', exact: true })
     await expect(settingsWindow).toBeVisible()
@@ -501,15 +495,9 @@ test.describe('settings', () => {
   test('resets standalone scroll position when switching views', async ({ page }) => {
     await openScrolledDownloads(page)
 
-    await page.evaluate(() => {
-      const store = window.$store
-      return store.dispatch('showSettingsWindow', 'about')
-    })
+    await page.evaluate(() => window.$store.dispatch('showSettingsWindow', 'about'))
     await expect(page.getByRole('dialog', { name: 'About', exact: true })).toBeVisible()
-    await page.evaluate(() => {
-      const store = window.$store
-      return store.dispatch('showSettingsWindow', 'downloads')
-    })
+    await page.evaluate(() => window.$store.dispatch('showSettingsWindow', 'downloads'))
 
     await expect.poll(() => page.locator('.settingsDownloadsPage').evaluate(element => element.scrollTop)).toBe(0)
   })

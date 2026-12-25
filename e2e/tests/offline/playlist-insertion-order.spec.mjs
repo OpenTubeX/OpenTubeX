@@ -25,8 +25,7 @@ async function openPlaylist(page) {
 
 async function add(page, action, videos, _id = playlistId) {
   await page.evaluate(({ action, videos, _id }) => {
-    const store = window.$store
-    return store.dispatch(action, action === 'addVideo' ? { _id, videoData: videos[0] } : { _id, videos })
+    return window.$store.dispatch(action, action === 'addVideo' ? { _id, videoData: videos[0] } : { _id, videos })
   }, { action, videos, _id })
 }
 

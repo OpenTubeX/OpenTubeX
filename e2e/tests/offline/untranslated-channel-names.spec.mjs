@@ -48,10 +48,7 @@ async function search(page, query = 'example channel') {
 }
 
 async function setPreference(page, value) {
-  await page.evaluate(value => {
-    const store = window.$store
-    return store.dispatch('updateAvoidTranslation', value)
-  }, value)
+  await page.evaluate(value => window.$store.dispatch('updateAvoidTranslation', value), value)
 }
 
 for (const avoidTranslation of ['entire_app', 'watch_only']) {
@@ -82,8 +79,7 @@ for (const avoidTranslation of ['entire_app', 'watch_only']) {
         await expectImagesLoaded(card.locator('img'))
         await card.getByRole('button', { name: 'Subscribe', exact: true }).click()
         await expect.poll(() => page.evaluate(() => {
-          const store = window.$store
-          return store.getters.getProfileList.find(profile => profile._id === 'allChannels')?.subscriptions
+          return window.$store.getters.getProfileList.find(profile => profile._id === 'allChannels')?.subscriptions
         })).toContainEqual(expect.objectContaining({ id: channelId, name: originalName }))
       }
 
@@ -151,10 +147,7 @@ test.describe('original names for existing subscriptions', () => {
       await new Promise(resolve => { releaseFeed = resolve })
       await route.fulfill({ contentType: 'application/atom+xml', body: rss })
     })
-    const subscription = () => page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getProfileList[0].subscriptions[0]
-    })
+    const subscription = () => page.evaluate(() => window.$store.getters.getProfileList[0].subscriptions[0])
     await search(page)
     await expect.poll(() => typeof releaseFeed).toBe('function')
     // Search can update the avatar while it waits, but must not persist a translated name.
@@ -175,10 +168,7 @@ test.describe('original names for existing subscriptions', () => {
     await goTo(page, 'subscribedchannels')
     const channel = page.locator('.channel').filter({ has: page.locator('.channelName') })
     await expect(channel.locator('.channelName')).toHaveText(originalName)
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getProfileList[0].subscriptions[0].name
-    })).toBe(originalName)
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getProfileList[0].subscriptions[0].name)).toBe(originalName)
   })
 })
 

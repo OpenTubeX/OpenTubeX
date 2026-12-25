@@ -224,10 +224,7 @@ test.describe('profile selector', () => {
     await openProfileList(page)
     await expect(page.locator('.profileList .profileOption')).toHaveCount(2)
 
-    await page.evaluate(() => {
-      const store = window.$store
-      store.commit('removeProfileFromList', 'missing-profile')
-    })
+    await page.evaluate(() => { window.$store.commit('removeProfileFromList', 'missing-profile') })
 
     await expect(page.locator('.profileList .profileOption')).toHaveCount(2)
     await expect(page.locator('.profileList .profileOption').filter({ hasText: 'Second profile' })).toBeVisible()
@@ -900,10 +897,7 @@ test.describe('profile manager', () => {
       await expect(preview).toHaveCSS('background-color', 'rgb(76, 175, 80)')
 
       await page.locator('.profileColorPicker .colorFieldTrigger').click()
-      await page.evaluate(() => {
-        const store = window.$store
-        return store.dispatch('updateMainColor', 'Orange')
-      })
+      await page.evaluate(() => window.$store.dispatch('updateMainColor', 'Orange'))
       await expect(preview).toHaveCSS('background-color', 'rgb(255, 152, 0)')
       await expect(page.locator('.profileColorPicker code')).toHaveText('#ff9800')
       await expect(page.locator('.profileColorPicker .swatchColor')).toHaveCSS('background-color', 'rgb(255, 152, 0)')

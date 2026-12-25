@@ -377,10 +377,7 @@ test('shows the audio-track player and custom visualizer for YouTube Music track
       .data.some((channel, index) => index % 4 === 3 && channel > 0)
   })).toBe(false)
 
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateReducedMotion', 'on')
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateReducedMotion', 'on') })
   await video.evaluate(element => element.play())
   await expect(canvas).toBeHidden()
 })

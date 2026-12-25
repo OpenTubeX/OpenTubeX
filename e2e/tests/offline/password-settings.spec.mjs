@@ -39,9 +39,7 @@ test('requires matching password confirmation before protecting settings', async
   const password = privacy.getByLabel('Password', { exact: true })
   const confirmation = privacy.getByLabel('Confirm password', { exact: true })
   const save = privacy.getByRole('button', { name: /^Set password$/i })
-  const storedPassword = () => page.evaluate(() => {
-    return window.$store.getters.getSettingsPassword
-  })
+  const storedPassword = () => page.evaluate(() => window.$store.getters.getSettingsPassword)
 
   await password.fill('test-settings-password')
   await expect(save).toBeDisabled()

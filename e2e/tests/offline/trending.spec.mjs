@@ -123,8 +123,7 @@ test.describe('without a supported backend', () => {
     const controlled = await controlTrendingRequests(page)
 
     await page.locator('a[href="#/trending"]').evaluate(link => {
-      const store = window.$store
-      store.commit('setBackendFallback', false)
+      window.$store.commit('setBackendFallback', false)
       link.click()
     })
     await expect(page).toHaveURL(/#\/trending/)

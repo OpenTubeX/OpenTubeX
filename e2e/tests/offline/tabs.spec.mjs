@@ -361,13 +361,9 @@ test.describe('tab bar', () => {
     await page.getByRole('button', { name: 'Expand Remote research, 2 tabs', exact: true }).click()
     await expect(page.locator('.tab[data-tab-id="remote-new-tab"]')).toHaveCount(1)
     await expect(page.locator(sel.activeTab)).toHaveAttribute('data-tab-id', secondRetainedTab.id)
-    await expect.poll(() => page.evaluate(tabId => {
-      const store = window.$store
-      return store.getters.getTabById(tabId).route.fullPath
-    }, retainedTabId)).toBe('/playlists')
+    await expect.poll(() => page.evaluate(tabId => window.$store.getters.getTabById(tabId).route.fullPath, retainedTabId)).toBe('/playlists')
     expect(await page.evaluate(tabId => {
-      const store = window.$store
-      const tab = store.getters.getTabById(tabId)
+      const tab = window.$store.getters.getTabById(tabId)
       return {
         retainedNodesConnected: window.__syncRetainedTabNodes.map(node => node?.isConnected === true),
         pendingReloadRoute: tab.pendingReloadRoute,
@@ -541,9 +537,7 @@ test.describe('tab bar', () => {
     await expect(tab.locator('.tabTitleText')).toHaveCSS('opacity', '0.8')
 
     for (const position of ['top', 'bottom', 'left', 'right']) {
-      await page.evaluate(position => {
-        window.$store.commit('setTabBarPosition', position)
-      }, position)
+      await page.evaluate(position => { window.$store.commit('setTabBarPosition', position) }, position)
       await expect.poll(() => line.evaluate(element => {
         const tab = element.closest('.tab').getBoundingClientRect()
         const line = element.getBoundingClientRect()
@@ -876,10 +870,7 @@ test.describe('tab bar', () => {
     await expect(prompt).toContainText('Settings → General → Confirm before…')
     await prompt.getByRole('button', { name: 'Never ask again', exact: true }).click()
     await expect(tabs).toHaveCount(1)
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getConfirmCloseMultipleTabs
-    })).toBe(false)
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getConfirmCloseMultipleTabs)).toBe(false)
   })
 
   test('shows a confirmation for loading several unloaded tabs', async ({ page }) => {
@@ -1516,10 +1507,7 @@ test.describe('tab bar', () => {
     })
     await expect(tabs).toHaveCount(5)
     await expect.poll(() => tabOrder(page)).toEqual(authoritativeOrder)
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.state.tabs.pendingTabOrder
-    })).toBeNull()
+    await expect.poll(() => page.evaluate(() => window.$store.state.tabs.pendingTabOrder)).toBeNull()
   })
 
   test('keeps a submenu open while moving toward it diagonally', async ({ page }) => {
@@ -1568,10 +1556,7 @@ test.describe('tab bar', () => {
       return { firstTabId: first.id, secondTabId: second.id, groupId: group.id }
     })
 
-    await page.evaluate((tabIds) => {
-      const store = window.$store
-      return store.dispatch('setTabSelection', tabIds)
-    }, [firstTabId, secondTabId])
+    await page.evaluate((tabIds) => window.$store.dispatch('setTabSelection', tabIds), [firstTabId, secondTabId])
     await page.locator(`.tab[data-tab-id="${secondTabId}"]`).click({ button: 'right' })
 
     const moveTabsToGroup = page.getByRole('menuitem', { name: 'Move Tabs to Group', exact: true })
@@ -1587,10 +1572,7 @@ test.describe('tab bar', () => {
       return state.tabs.filter(tab => tab.groupId === targetGroupId).map(tab => tab.id)
     }, groupId)).toEqual([firstTabId, secondTabId])
 
-    await page.evaluate((tabId) => {
-      const store = window.$store
-      return store.dispatch('setTabSelection', [tabId])
-    }, firstTabId)
+    await page.evaluate((tabId) => window.$store.dispatch('setTabSelection', [tabId]), firstTabId)
     await page.locator(`.tab[data-tab-id="${firstTabId}"]`).click({ button: 'right' })
 
     const moveTabToGroup = page.getByRole('menuitem', { name: 'Move Tab to Group', exact: true })
@@ -1961,10 +1943,7 @@ test.describe('tab bar', () => {
     await page.evaluate(() => window.ftElectron.setZoomFactor(0.95))
 
     for (const position of ['left', 'right']) {
-      await page.evaluate(position => {
-        const store = window.$store
-        store.commit('setTabBarPosition', position)
-      }, position)
+      await page.evaluate(position => { window.$store.commit('setTabBarPosition', position) }, position)
 
       const handle = page.getByRole('separator', { name: 'Resize Tab Bar' })
       await expect(handle).toBeVisible()
@@ -2002,10 +1981,7 @@ test.describe('tab bar', () => {
     }
 
     for (const position of ['left', 'right']) {
-      await page.evaluate(position => {
-        const store = window.$store
-        store.commit('setTabBarPosition', position)
-      }, position)
+      await page.evaluate(position => { window.$store.commit('setTabBarPosition', position) }, position)
 
       const container = page.locator('.tabsContainer')
       const scrollbar = container.locator(':scope > .os-scrollbar-vertical')
@@ -3234,20 +3210,11 @@ test.describe('tab organizer', () => {
     await page.locator(sel.tabOrganizerButton).click()
     await tokenReplacementResponseStarted
     await expect.poll(() => accountSessionRequests).toBe(4)
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('replaceSyncServerToken', 'replacement-token')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('replaceSyncServerToken', 'replacement-token') })
     releaseTokenReplacementResponse()
     await expect.poll(() => page.evaluate(() => window.__deviceNameRefreshCompletions)).toBe(4)
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.state.syncServer.syncServerDevices
-    })).toEqual({})
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getSyncServerToken
-    })).toBe('replacement-token')
+    await expect.poll(() => page.evaluate(() => window.$store.state.syncServer.syncServerDevices)).toEqual({})
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getSyncServerToken)).toBe('replacement-token')
   })
 
   test('opens synced mobile and desktop routes with device icons', async ({ page }) => {

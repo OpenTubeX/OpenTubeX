@@ -163,9 +163,7 @@ test('does not offer an empty-search cookie retry without cookies or with family
   await expect(page.getByText('YouTube may have age-restricted this search query.', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Try with configured cookies' })).toHaveCount(0)
   await configureCookieSearch(app)
-  await page.evaluate(async () => {
-    await window.$store.dispatch('updateShowFamilyFriendlyOnly', true)
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateShowFamilyFriendlyOnly', true) })
   await submitSearch(page, 'empty family-friendly search')
   await expect(page.getByText('Your search results have returned 0 results')).toBeVisible()
   await expect(page.getByText('YouTube may have age-restricted this search query.', { exact: true })).toHaveCount(0)
@@ -356,9 +354,7 @@ for (const pendingRetry of [true, false]) {
       await expect(page.getByRole('heading', { name: 'Restricted result 0', exact: true })).toBeVisible()
       await expect(page.getByRole('button', { name: 'Fetch more results' })).toHaveCount(1)
     }
-    await page.evaluate(async () => {
-      await window.$store.dispatch('updateShowFamilyFriendlyOnly', true)
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateShowFamilyFriendlyOnly', true) })
     // Give the discarded cookie results time to (wrongly) reappear.
     await page.waitForTimeout(500)
     await expect(page.getByRole('heading', { name: 'Confirm your age' })).toBeVisible()

@@ -88,19 +88,14 @@ test('is optional, follows the player, and restores only in its own tab', { tag:
   await expect(player.locator('.lights-off-button')).toHaveAttribute('aria-checked', 'true')
   await player.locator('.lights-off-button').click()
   await expect(overlay).toHaveCount(0)
-  expect(await page.evaluate(tabId => {
-    return window.$store.getters.getTabLightsOff(tabId)
-  }, otherTabId)).toBe(false)
+  expect(await page.evaluate(tabId => window.$store.getters.getTabLightsOff(tabId), otherTabId)).toBe(false)
 
   await player.locator('.lights-off-button').click()
   await expect(overlay).toBeVisible()
   const closedTabId = await page.locator(activeTab).getAttribute('data-tab-id')
   await firstTab.click({ button: 'middle' })
   await expect(overlay).toHaveCount(0)
-  await expect.poll(() => page.evaluate(tabId => {
-    const store = window.$store
-    return Object.hasOwn(store.state.tabs.lightsOffByTabId, tabId)
-  }, closedTabId)).toBe(false)
+  await expect.poll(() => page.evaluate(tabId => Object.hasOwn(window.$store.state.tabs.lightsOffByTabId, tabId), closedTabId)).toBe(false)
 })
 
 // The overlay follows the player from its layout, so a player that stays put

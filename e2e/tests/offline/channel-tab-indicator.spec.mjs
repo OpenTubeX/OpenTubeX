@@ -139,9 +139,8 @@ test('keeps full channel labels and updates the More menu when labels or availab
   await expect(page.locator('#videosTab .tabLabel > span')).toHaveCSS('text-overflow', 'clip')
   await expect(more).toHaveAttribute('aria-selected', 'true')
   await page.evaluate(async () => {
-    const store = window.$store
     await Promise.all(['Shorts', 'Playlists', 'Community', 'Releases', 'Podcasts', 'Courses']
-      .map(tab => store.dispatch(`updateHideChannel${tab}`, true)))
+      .map(tab => window.$store.dispatch(`updateHideChannel${tab}`, true)))
   })
   await expectTabsFitRow(tabs)
   await page.locator('#videosTab .tabLabel').evaluate(label => {

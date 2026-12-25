@@ -39,10 +39,7 @@ test('downloads only opted-in YouTube subtitles with the selected cookie source'
   expect(await page.evaluate(url => window.ftElectron.ytDlpGetSubtitle(url), subtitleUrl)).toBeNull()
   await expect(readFile(capturedArgs)).rejects.toThrow()
 
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateYtDlpCookieUses', ['subtitles'])
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateYtDlpCookieUses', ['subtitles']) })
   expect(await page.evaluate(url => window.ftElectron.ytDlpGetSubtitle(url), subtitleUrl)).toBe(vtt)
   let args = (await readFile(capturedArgs, 'utf8')).trim().split('\n')
   expect(args[args.indexOf('--cookies-from-browser') + 1]).toBe('firefox:/tmp/test-profile')
@@ -52,10 +49,7 @@ test('downloads only opted-in YouTube subtitles with the selected cookie source'
   await expect(readdir(path.dirname(args[args.indexOf('--load-info-json') + 1]))).rejects.toThrow()
 
   await choosePickerPaths(app, page, { ytDlpPlaybackCookiesPath: '/tmp/test-cookies.txt' })
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateYtDlpPlaybackAuthMode', 'file')
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateYtDlpPlaybackAuthMode', 'file') })
   expect(await page.evaluate(url => window.ftElectron.ytDlpGetSubtitle(url), subtitleUrl)).toBe(vtt)
   expect(await page.evaluate(url => window.ftElectron.ytDlpGetSubtitle(url), subtitleUrl.replace('fmt=vtt', 'fmt=srt'))).toBe(srt)
   args = (await readFile(capturedArgs, 'utf8')).trim().split('\n')
@@ -81,10 +75,7 @@ test('uses cookies for player translations and transcripts', async ({ app, page 
       return new URL(url).searchParams.get('fmt') === 'srt' ? srt : vtt
     })
   }, { vtt, srt })
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateYtDlpCookieUses', ['subtitles'])
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateYtDlpCookieUses', ['subtitles']) })
   await openMockedVideo(page)
   const player = page.locator(`${activeTab} .ftVideoPlayer`)
   await expect(player).toBeVisible()

@@ -8,8 +8,7 @@ test('keeps Android player notices and end cards clear of visible controls', asy
   await page.evaluate(async () => {
     document.documentElement.style.setProperty('--safe-area-inset-bottom', '24px')
     const app = document.querySelector('.app')
-    const store = window.$store
-    await store.dispatch('updateShowFullscreenActionsWhenPaused', true)
+    await window.$store.dispatch('updateShowFullscreenActionsWhenPaused', true)
     app.classList.add('capacitorTabs')
   })
   const watchComponent = await page.evaluateHandle(findWatchComponent)

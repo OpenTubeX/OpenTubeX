@@ -133,9 +133,8 @@ test('playlist import restores the saved preferences and source playlist without
   const section = await goToSettingsSection(page, 'data')
   await section.getByRole('button', { name: /^Import playlists$/i }).click()
   await expect.poll(() => page.evaluate(id => {
-    const store = window.$store
     return [id, 'imported-shuffle-default'].map(id => {
-      const { addVideosToTop, sourcePlaylistId, preferencesUpdatedAt, shuffleByDefault, removeWatchedVideos, removeWatchedVideosThreshold, audioOnly, musicMode } = store.getters.getPlaylist(id) ?? {}
+      const { addVideosToTop, sourcePlaylistId, preferencesUpdatedAt, shuffleByDefault, removeWatchedVideos, removeWatchedVideosThreshold, audioOnly, musicMode } = window.$store.getters.getPlaylist(id) ?? {}
       // Sync keeps imported options over the server's copy only with their edit time.
       const hasEditTime = Number.isSafeInteger(preferencesUpdatedAt)
       return { addVideosToTop, sourcePlaylistId, hasEditTime, shuffleByDefault, removeWatchedVideos, removeWatchedVideosThreshold, audioOnly, musicMode }

@@ -38,10 +38,7 @@ async function openPlaylist(page, route = '/playlist/fork-source') {
 }
 
 async function getCopy(page) {
-  return page.evaluate(() => {
-    const store = window.$store
-    return store.getters.getAllPlaylists.find(playlist => playlist.playlistName === 'My copy')
-  })
+  return page.evaluate(() => window.$store.getters.getAllPlaylists.find(playlist => playlist.playlistName === 'My copy'))
 }
 
 test('forks a complete saved playlist and refreshes its editable local snapshot after restart', async ({ app, page }) => {

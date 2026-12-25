@@ -49,14 +49,8 @@ test('exports and imports data through the unified ZIP', async ({ page }) => {
   await expect(subpage.getByText('opentubex-backup.zip')).toBeVisible()
   await subpage.getByRole('button', { name: 'Import selected data' }).click()
 
-  await expect.poll(() => page.evaluate(() => {
-    const store = window.$store
-    return store.getters.getSearchHistoryEntries.some(entry => entry.query === 'backup query')
-  })).toBe(true)
-  await expect.poll(() => page.evaluate(() => {
-    const store = window.$store
-    return store.getters.getWatchSecondsByDate['2026-09-26']
-  })).toBe(42)
+  await expect.poll(() => page.evaluate(() => window.$store.getters.getSearchHistoryEntries.some(entry => entry.query === 'backup query'))).toBe(true)
+  await expect.poll(() => page.evaluate(() => window.$store.getters.getWatchSecondsByDate['2026-09-26'])).toBe(42)
   // The datastore merges restored profiles and playlists, then the window shows them
   await expect.poll(restoredState).toEqual([true, true])
   await expect(page.locator('.toast', { hasText: 'Backup imported successfully' })).toBeVisible()
@@ -67,8 +61,7 @@ test('exports and imports data through the unified ZIP', async ({ page }) => {
 test('exports only selected backup categories and offers only those categories on import', async ({ page }) => {
   const dataSection = await goToSettingsSection(page, 'data')
   await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateSearchHistoryEntry', { _id: 'selected-query', query: 'selected backup query', lastUpdatedAt: Date.now() })
+    await window.$store.dispatch('updateSearchHistoryEntry', { _id: 'selected-query', query: 'selected backup query', lastUpdatedAt: Date.now() })
     window.backupArchive = null
     window.showSaveFilePicker = async () => {
       if (!navigator.userActivation.isActive) throw new DOMException('Must be handling a user gesture to show a file picker.', 'SecurityError')
@@ -171,10 +164,7 @@ test('imports the members-only flag from exported watch history', async ({ page 
     hasText: 'All watched history has been successfully imported'
   })).toBeVisible()
   await expect(page.locator('.toast', { hasText: 'Unknown data key' })).toHaveCount(0)
-  await expect.poll(() => page.evaluate(() => {
-    const store = window.$store
-    return store.getters.getHistoryCacheById.member00001?.isMembersOnly
-  })).toBe(true)
+  await expect.poll(() => page.evaluate(() => window.$store.getters.getHistoryCacheById.member00001?.isMembersOnly)).toBe(true)
 })
 
 test.describe('playlist import with duplicate names', () => {

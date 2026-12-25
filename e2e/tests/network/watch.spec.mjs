@@ -21,10 +21,7 @@ function openVideo(page, video = { id: 'jNQXAC9IVRw', title: 'Me at the zoo', ur
 }
 
 function disableAutomaticCommentLoading(page) {
-  return page.evaluate(() => {
-    const store = window.$store
-    store.commit('setAutoLoadComments', false)
-  })
+  return page.evaluate(() => { window.$store.commit('setAutoLoadComments', false) })
 }
 
 test.describe('background watch tab', () => {
@@ -135,10 +132,7 @@ test.describe('watch page', () => {
       await new Promise(resolve => setTimeout(resolve, 500))
       await route.continue()
     })
-    await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setAutoLoadComments', true)
-    })
+    await page.evaluate(() => { window.$store.commit('setAutoLoadComments', true) })
     const initialCommentCount = await commentCards.count()
     await expect.poll(() => commentCards.count(), { timeout: 30_000 }).toBeGreaterThan(initialCommentCount)
     const repeatedLoadCount = await commentCards.count()
@@ -287,10 +281,7 @@ test.describe('watch page', () => {
     }).toBe(true)
     await reloadComments.click({ trial: true })
 
-    await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setTabBarPosition', 'top')
-    })
+    await page.evaluate(() => { window.$store.commit('setTabBarPosition', 'top') })
     await expect(page.locator('.app')).not.toHaveClass(/verticalTabs/)
     await expect.poll(async () => {
       const [topNavBox, routeBox, titleBox, actionsBox] = await Promise.all([
@@ -309,10 +300,7 @@ test.describe('watch page', () => {
     }).toBe(true)
     await setWindowSize(app, page, { width: 1600 })
 
-    await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setAutoLoadComments', true)
-    })
+    await page.evaluate(() => { window.$store.commit('setAutoLoadComments', true) })
     await expect(page.getByRole('status', { name: 'Load More Comments' })).toHaveCount(0)
 
     // Exercise reply loading and its continuation path, not only the initial
@@ -428,9 +416,7 @@ test.describe('custom Shorts player', () => {
 
   test('keeps a previous Short buffered when navigating back', async ({ page }) => {
     await page.route(/\/youtubei\/v1\/reel\/reel_item_watch/, route => route.fulfill({ json: {} }))
-    await page.evaluate(() => {
-      window.$store.commit('setUseSponsorBlock', false)
-    })
+    await page.evaluate(() => { window.$store.commit('setUseSponsorBlock', false) })
     const firstPlayer = await openShort(page)
 
     const firstVideo = await waitForPlaybackOrSkip(test, page)
@@ -620,8 +606,7 @@ test.describe('custom Shorts player', () => {
 
     // Scrubbing to the end must not count as completing the Short.
     await expect.poll(() => page.evaluate((expectedDuration) => {
-      const store = window.$store
-      const entry = store.getters.getHistoryCacheById.w1WKmSqwM8I
+      const entry = window.$store.getters.getHistoryCacheById.w1WKmSqwM8I
       return {
         nearEnd: document.querySelector('.ftVideoPlayer.shortsPlayer video').currentTime >= expectedDuration - 0.5,
         full: entry?.watchProgress === entry?.lengthSeconds
@@ -637,8 +622,7 @@ test.describe('custom Shorts player', () => {
     }, duration - 2)
 
     await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      const entry = store.getters.getHistoryCacheById.w1WKmSqwM8I
+      const entry = window.$store.getters.getHistoryCacheById.w1WKmSqwM8I
       return {
         watched: entry?.isWatched,
         fullProgress: entry?.watchProgress === entry?.lengthSeconds
@@ -653,8 +637,7 @@ test.describe('custom Shorts player', () => {
       element.dispatchEvent(new Event('pause'))
     })
     await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      const entry = store.getters.getHistoryCacheById.w1WKmSqwM8I
+      const entry = window.$store.getters.getHistoryCacheById.w1WKmSqwM8I
       return entry.watchProgress === entry.lengthSeconds
     })).toBe(true)
 

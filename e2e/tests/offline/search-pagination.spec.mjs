@@ -129,8 +129,7 @@ test('waits for scrolling when a search continuation fills the viewport', async 
   await submitSearch(page, 'search pagination regression')
 
   await expect.poll(() => page.evaluate(() => {
-    const store = window.$store
-    return store.getters.getSessionSearchHistory.find(search => search.query === 'search pagination regression')?.data.length
+    return window.$store.getters.getSessionSearchHistory.find(search => search.query === 'search pagination regression')?.data.length
   })).toBe(31)
   const pagination = page.locator('.ft-auto-load-next-page-wrapper')
   await expect(pagination).not.toBeInViewport()
@@ -145,10 +144,7 @@ test('waits for scrolling when a search continuation fills the viewport', async 
 })
 
 test('keeps pagination manual when automatic loading is disabled', async ({ page }) => {
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateGeneralAutoLoadMorePaginatedItemsEnabled', false)
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateGeneralAutoLoadMorePaginatedItemsEnabled', false) })
   const requests = await mockSearchPages(page)
   await submitSearch(page, 'search pagination regression')
 

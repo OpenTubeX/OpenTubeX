@@ -80,8 +80,7 @@ test('cancels without saving late metadata', async ({ page }) => {
 
 test('keeps dialog heading and actions visible at fractional zoom and small sizes', async ({ page, app }) => {
   await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('addPlaylists', Array.from({ length: 20 }, (_, i) => ({ _id: `long-${i}`, playlistName: `Imported playlist ${i} with a long title`, videos: [] })))
+    await window.$store.dispatch('addPlaylists', Array.from({ length: 20 }, (_, i) => ({ _id: `long-${i}`, playlistName: `Imported playlist ${i} with a long title`, videos: [] })))
   })
   await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(1.25))
   await setWindowSize(app, page, { width: 500, height: 650 })

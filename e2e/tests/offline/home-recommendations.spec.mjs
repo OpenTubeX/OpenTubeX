@@ -239,10 +239,7 @@ async function setEnabled(page, enabled, { openTab = true } = {}) {
 }
 
 async function clearHistory(page) {
-  expect(await page.evaluate(async () => {
-    const store = window.$store
-    return await store.dispatch('removeAllHistory')
-  })).toBe(true)
+  expect(await page.evaluate(() => window.$store.dispatch('removeAllHistory'))).toBe(true)
 }
 
 async function expectNoHistory(page) {
@@ -624,10 +621,7 @@ test('hiding through Customize invalidates pending results and stops requests un
     await backend.settled()
 
     const requestCount = backend.requests.length
-    await page.evaluate(async entry => {
-      const store = window.$store
-      await store.dispatch('updateHistory', entry)
-    }, historyEntry('rechist0002'))
+    await page.evaluate(async entry => { await window.$store.dispatch('updateHistory', entry) }, historyEntry('rechist0002'))
     await renderTurn(page)
     expect(backend.requests).toHaveLength(requestCount)
     await expect(recommendations(page)).toHaveCount(0)
@@ -800,10 +794,7 @@ for (const change of ['clearing history', 'disabling recommendations']) {
       const releaseFresh = backend.holdResponses()
       try {
         if (change === 'clearing history') {
-          await page.evaluate(async entry => {
-            const store = window.$store
-            await store.dispatch('updateHistory', entry)
-          }, historyEntry('rechist0002'))
+          await page.evaluate(async entry => { await window.$store.dispatch('updateHistory', entry) }, historyEntry('rechist0002'))
         } else {
           await setEnabled(page, true)
         }

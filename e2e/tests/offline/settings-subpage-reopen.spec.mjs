@@ -135,18 +135,14 @@ test.describe('protected settings subpage reopening', () => {
   test('shows sync errors while the retained Sync section is locked', async ({ page }) => {
     const passwordInput = await openUnlockedSettings(page)
     await goToSettingsSection(page, 'sync')
-    await page.evaluate(() => {
-      window.$store.commit('setSyncServerError', 'Visible sync error')
-    })
+    await page.evaluate(() => { window.$store.commit('setSyncServerError', 'Visible sync error') })
     await expect(page.locator('.toast', { hasText: 'Visible sync error' })).toHaveCount(0)
     await page.locator('.settingsCloseButton').click()
     await expect(page.locator('.settingsWindow')).toBeHidden()
     await goTo(page, 'settings')
     await expect(passwordInput).toBeFocused()
     await expect(page.locator('.section[data-section="sync"]')).toBeHidden()
-    await page.evaluate(() => {
-      window.$store.commit('setSyncServerError', 'Locked sync error')
-    })
+    await page.evaluate(() => { window.$store.commit('setSyncServerError', 'Locked sync error') })
     await expect(page.locator('.toast', { hasText: 'Locked sync error' })).toBeVisible()
   })
 
@@ -190,10 +186,7 @@ test.describe('protected settings subpage reopening', () => {
       let trigger
       let popup
       if (overlay === 'icon') {
-        await page.evaluate(() => {
-          const store = window.$store
-          store.commit('setChannelPlaybackSpeeds', JSON.stringify({ UCaaaaaaaaaaaaaaaaaaaaaa: 1.5 }))
-        })
+        await page.evaluate(() => { window.$store.commit('setChannelPlaybackSpeeds', JSON.stringify({ UCaaaaaaaaaaaaaaaaaaaaaa: 1.5 })) })
         const playback = await goToSettingsSection(page, 'channel')
         await playback.getByRole('button', { name: /^Manage saved channels/ }).click()
         trigger = page.locator('.channelEntry').getByRole('button', { name: 'Remember another setting for this channel', exact: true })
@@ -269,10 +262,7 @@ test.describe('protected settings subpage reopening', () => {
     await expect(passwordInput).toBeFocused()
     await page.locator('.settingsCloseButton').click()
     await expect(page.locator('.settingsWindow')).toBeHidden()
-    await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setSyncServerStatus', 'syncing')
-    })
+    await page.evaluate(() => { window.$store.commit('setSyncServerStatus', 'syncing') })
     await page.locator('.topNav .syncIndicator').click()
     await expect(passwordInput).toBeFocused()
     await expect(themeName).toHaveValue('Unfinished theme')
@@ -417,8 +407,7 @@ test.describe('protected settings subpage reopening', () => {
 
   test('keeps standalone Downloads pickers available with a Settings password', async ({ page }) => {
     await page.evaluate(() => {
-      const store = window.$store
-      store.commit('upsertYtDlpDownload', {
+      window.$store.commit('upsertYtDlpDownload', {
         id: 1,
         title: 'Downloaded video',
         status: 'completed',

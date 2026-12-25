@@ -118,10 +118,7 @@ test.describe('skip silence session restore', () => {
       [SAVED_TAB_ID]: true
     })
 
-    await page.evaluate(async (tabId) => {
-      const store = window.$store
-      await store.dispatch('updateTabSkipSilence', { tabId, value: false })
-    }, SAVED_TAB_ID)
+    await page.evaluate(async (tabId) => { await window.$store.dispatch('updateTabSkipSilence', { tabId, value: false }) }, SAVED_TAB_ID)
     await expect.poll(async () => {
       const session = await readSavedSession(app.userDataDir)
       return session?.tabs.find(tab => tab.id === SAVED_TAB_ID)?.skipSilence
@@ -312,10 +309,7 @@ test.describe('restored watch tab startup priority', () => {
 
   test('releases queued tabs when the video is unavailable', async ({ app, page }) => {
     await mockUnplayableWatchPage(app, page)
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateBackendPreference', 'local')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateBackendPreference', 'local') })
     await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await expect.poll(async () => {
       const state = await page.evaluate(() => window.ftElectron.tabs.getState())

@@ -129,10 +129,7 @@ test('honors a newer rules update from another settings writer', async ({ app, p
     await ruleWriteHeld(app)
     await beta.getByText('Beta Channel', { exact: true }).click()
     await expect(beta.locator('.channelRuleOptions')).toBeVisible({ timeout: 1000 })
-    await page.evaluate(() => {
-      const store = window.$store
-      window.externalRuleUpdate = store.dispatch('updateYtDlpAutomaticDownloadRules', '{}')
-    })
+    await page.evaluate(() => { window.externalRuleUpdate = window.$store.dispatch('updateYtDlpAutomaticDownloadRules', '{}') })
   } finally {
     await releaseRuleWrite(app)
   }
@@ -144,8 +141,7 @@ test('honors a newer rules update from another settings writer', async ({ app, p
 
 test('preserves an intervening unsubscribe cleanup when the editor changes again', async ({ app, page }) => {
   await page.evaluate(async ({ alphaId, betaId }) => {
-    const store = window.$store
-    await store.dispatch('updateYtDlpAutomaticDownloadRules', JSON.stringify({
+    await window.$store.dispatch('updateYtDlpAutomaticDownloadRules', JSON.stringify({
       [alphaId]: { includeVideos: true },
       [betaId]: { includeVideos: true }
     }))
@@ -156,8 +152,7 @@ test('preserves an intervening unsubscribe cleanup when the editor changes again
   try {
     await ruleWriteHeld(app)
     await page.evaluate(betaId => {
-      const store = window.$store
-      window.cleanupRuleUpdate = store.dispatch('removeChannelFromProfiles', { channelIds: [betaId], profileIds: ['allChannels'] })
+      window.cleanupRuleUpdate = window.$store.dispatch('removeChannelFromProfiles', { channelIds: [betaId], profileIds: ['allChannels'] })
     }, BETA_CHANNEL_ID)
     await expect(beta).toHaveCount(0)
     await alpha.getByRole('textbox', { name: 'Title excludes', exact: true }).fill('Later edit')
@@ -176,10 +171,7 @@ test('does not re-enable a removed rule through a later field edit', async ({ ap
   await alpha.getByText('Alpha Channel', { exact: true }).click()
   try {
     await ruleWriteHeld(app)
-    await page.evaluate(() => {
-      const store = window.$store
-      window.externalRuleUpdate = store.dispatch('updateYtDlpAutomaticDownloadRules', '{}')
-    })
+    await page.evaluate(() => { window.externalRuleUpdate = window.$store.dispatch('updateYtDlpAutomaticDownloadRules', '{}') })
     await alpha.getByRole('textbox', { name: 'Title includes', exact: true }).fill('Later edit')
   } finally {
     await releaseRuleWrite(app)

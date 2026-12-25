@@ -312,8 +312,7 @@ test.describe('history repair cookies', () => {
           await expect(hint).toBeVisible()
         }
         await page.evaluate(() => {
-          const store = window.$store
-          return store.dispatch('updateSubscriptionHistory', { metadata: [{ videoId: '00000000000', author: 'Channel', authorId: 'channel', published: 1, lengthSeconds: 120, isLive: false }] })
+          return window.$store.dispatch('updateSubscriptionHistory', { metadata: [{ videoId: '00000000000', author: 'Channel', authorId: 'channel', published: 1, lengthSeconds: 120, isLive: false }] })
         })
         await expect(hint).toHaveCount(0)
       })

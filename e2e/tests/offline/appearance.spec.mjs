@@ -434,10 +434,7 @@ test.describe('custom theme editor', () => {
     expect(new Set(importedAgain.map(({ id }) => id)).size).toBe(2)
     expect(importedAgain).toContainEqual(saved[0])
     const importedId = importedAgain.find(({ id }) => id !== saved[0].id).id
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getBaseTheme
-    })).toBe(`custom:${importedId}`)
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getBaseTheme)).toBe(`custom:${importedId}`)
   })
 
   test('keeps watched overlays visible when importing older transparent themes', async ({ app, page }) => {
@@ -902,10 +899,7 @@ test.describe('custom theme editor', () => {
     await expect.poll(async () => (await readSavedThemes(app.userDataDir)).map(({ name }) => name))
       .toEqual(['Paper'])
     await expect(page.locator('body')).toHaveClass(/dark/)
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getBaseTheme
-    })).toBe('dark')
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getBaseTheme)).toBe('dark')
   })
 })
 

@@ -18,16 +18,10 @@ test('Escape closes a foreground prompt above a docked phone panel', async ({ ap
 })
 
 test('Escape closes only the latest of multiple prompts', async ({ page }) => {
-  await page.evaluate(() => {
-    const store = window.$store
-    return store.dispatch('showSearchFilters')
-  })
+  await page.evaluate(() => window.$store.dispatch('showSearchFilters'))
   const searchFilters = page.locator('.searchFiltersCard')
   await expect(searchFilters).toBeVisible()
-  await page.evaluate(() => {
-    const store = window.$store
-    return store.dispatch('showCreatePlaylistPrompt', { title: '', description: '', sourcePlaylistId: null })
-  })
+  await page.evaluate(() => window.$store.dispatch('showCreatePlaylistPrompt', { title: '', description: '', sourcePlaylistId: null }))
   const createPlaylist = page.locator('.playlistNameInput')
   await expect(createPlaylist).toBeVisible()
   await page.keyboard.press('Escape')

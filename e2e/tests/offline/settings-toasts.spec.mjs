@@ -259,10 +259,7 @@ test.describe('settings', () => {
       // Electron needs a non-horizontal tab position to match Capacitor's 29px
       // base inset. Keep that desktop tab on the edge opposite the one under
       // test so it cannot affect the toast's horizontal alignment.
-      await page.evaluate((tabBarPosition) => {
-        const store = window.$store
-        store.commit('setTabBarPosition', tabBarPosition)
-      }, edge === 'bottom' ? 'right' : 'left')
+      await page.evaluate((tabBarPosition) => { window.$store.commit('setTabBarPosition', tabBarPosition) }, edge === 'bottom' ? 'right' : 'left')
       await expect(holder).not.toHaveClass(/horizontal-tabs/)
       // Updating the desktop tab position also refreshes `.app`'s responsive
       // classes. Reapply the Capacitor fixture after that update has landed.
@@ -349,8 +346,7 @@ test.describe('settings', () => {
     await page.evaluate(() => window.ftElectron.setZoomFactor(1.25))
     await expect.poll(() => page.evaluate(() => window.devicePixelRatio)).toBeCloseTo(1.25, 2)
     await page.evaluate(() => {
-      const store = window.$store
-      store.commit('addProgressOperation', { id: 'e2e', icon: ['fas', 'arrows-rotate'], message: 'Phone progress toast', percentage: 50 })
+      window.$store.commit('addProgressOperation', { id: 'e2e', icon: ['fas', 'arrows-rotate'], message: 'Phone progress toast', percentage: 50 })
     })
     await expect(progressToast).toBeVisible()
 

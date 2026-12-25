@@ -8,8 +8,7 @@ test.describe('screenshot settings', { tag: '@scale' }, () => {
     await goToSettingsSection(page, 'player-viewing')
     const content = page.locator('.settingsContent')
     const update = values => page.evaluate(async values => {
-      const store = window.$store
-      for (const [action, value] of Object.entries(values)) await store.dispatch(action, value)
+      for (const [action, value] of Object.entries(values)) await window.$store.dispatch(action, value)
     }, values)
     const scrollToBottom = async () => {
       await content.evaluate(element => { element.scrollTop = element.scrollHeight })

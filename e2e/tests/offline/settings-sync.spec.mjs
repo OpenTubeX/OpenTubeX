@@ -242,10 +242,7 @@ test.describe('settings', () => {
       'id', 'recipient_device_id', 'recipient_device_name', 'recipient_public_key', 'recipient_token_hash', 'version'
     ])
 
-    await page.evaluate(() => {
-      const store = window.$store
-      return store.dispatch('updateUiScale', 95)
-    })
+    await page.evaluate(() => window.$store.dispatch('updateUiScale', 95))
     await page.setViewportSize({ width: 600, height: 420 })
     const textCodeButton = dialog.getByRole('button', { name: 'Use text code instead' })
     await expect(textCodeButton).toBeInViewport()
@@ -531,8 +528,7 @@ test.describe('sync settings', () => {
     await expect(username).toHaveValue('')
 
     await page.evaluate(() => {
-      const store = window.$store
-      return store.dispatch('completeSyncServerPairing', {
+      return window.$store.dispatch('completeSyncServerPairing', {
         serverUrl: 'https://sync.example',
         username: 'paired-user',
         token: 'paired-token',
@@ -603,10 +599,7 @@ test.describe('sync settings', () => {
       await route.fulfill(response)
     })
 
-    const sync = () => page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('syncWithSyncServer').catch(() => {})
-    })
+    const sync = () => page.evaluate(async () => { await window.$store.dispatch('syncWithSyncServer').catch(() => {}) })
 
     await sync()
     const toast = page.locator('.toast', {
@@ -1402,16 +1395,10 @@ test.describe('tabs from other synced devices', () => {
     await dialog.getByRole('button', { name: 'Use one shared tab set across devices' }).click()
     await expect(dialog).toHaveCount(0)
     await expect(toggle).toBeChecked()
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.state.settings.syncServerSharedTabs
-    })).toBe(true)
+    await expect.poll(() => page.evaluate(() => window.$store.state.settings.syncServerSharedTabs)).toBe(true)
     await toggleLabel.click()
     await expect(dialog).toHaveCount(0)
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.state.settings.syncServerSharedTabs
-    })).toBe(false)
+    await expect.poll(() => page.evaluate(() => window.$store.state.settings.syncServerSharedTabs)).toBe(false)
   })
 
   test('does not schedule sync for a superseded shared-tab choice', async ({ page }) => {

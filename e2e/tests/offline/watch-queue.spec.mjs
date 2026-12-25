@@ -206,9 +206,8 @@ test('manages the queue from video menus and the watch sidebar', { tag: '@scale'
   await expect(queue.locator('.queueItem h3')).toHaveText(['Queue video two', 'Queue video one'])
 
   await page.evaluate(() => {
-    const store = window.$store
     for (let index = 0; index < 20; index++) {
-      store.commit('addVideoToWatchQueue', {
+      window.$store.commit('addVideoToWatchQueue', {
         video: {
           videoId: `overflow${index}`,
           title: `Overflow video ${index}`,

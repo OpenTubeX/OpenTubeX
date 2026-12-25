@@ -83,9 +83,8 @@ test('holding a subscription tab opens its mobile bottom menu without selecting 
     bubbles: true, cancelable: true, pointerType: 'touch'
   })))
   await page.evaluate(() => {
-    const store = window.$store
     window.__mobileFeedRefreshStarted = false
-    store.watch(state => state.subscriptionCache.subscriptionFeedRefreshInProgress, refreshing => {
+    window.$store.watch(state => state.subscriptionCache.subscriptionFeedRefreshInProgress, refreshing => {
       if (refreshing) window.__mobileFeedRefreshStarted = true
     })
   })
@@ -99,10 +98,7 @@ test('holding a subscription tab opens its mobile bottom menu without selecting 
 test('a mobile Cancel Refresh action never reloads after the refresh finishes', async ({ app, page }) => {
   await goTo(page, 'subscriptions')
   await page.route(/^https?:\/\//, abortUnmockedRequest)
-  await page.evaluate(() => {
-    const store = window.$store
-    store.commit('setSubscriptionFeedRefreshInProgress', true)
-  })
+  await page.evaluate(() => { window.$store.commit('setSubscriptionFeedRefreshInProgress', true) })
   await app.electronApp.evaluate(({ ipcMain }) => {
     globalThis.__mobileCancelRequested = false
     ipcMain.on('subscription-auto-refresh-cancel', () => {

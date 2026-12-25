@@ -9,10 +9,7 @@ import { installFakeYtDlp } from '../../helpers/fake-yt-dlp.mjs'
 const seededPremiereStart = Date.now() + 86_400_000
 
 async function dispatchStoreAction(page, action, payload) {
-  await page.evaluate(async ({ action, payload }) => {
-    const store = window.$store
-    await store.dispatch(action, payload)
-  }, { action, payload })
+  await page.evaluate(async ({ action, payload }) => { await window.$store.dispatch(action, payload) }, { action, payload })
 }
 
 async function allThumbnailsInclude(playlistCard, expectedUrlPart) {
@@ -1506,9 +1503,7 @@ test.describe('custom playlist order', () => {
 
     const titles = page.locator('.playlistItemsCard [data-playlist-drag-item] .h3Title')
     const handle = page.getByRole('button', { name: 'Drag or use the arrow keys to reorder' }).first()
-    const storedTitle = index => page.evaluate(index => {
-      return window.$store.getters.getPlaylist('large-custom-playlist').videos.at(index).title
-    }, index)
+    const storedTitle = index => page.evaluate(index => window.$store.getters.getPlaylist('large-custom-playlist').videos.at(index).title, index)
     await handle.focus()
 
     await page.keyboard.press('ArrowDown')

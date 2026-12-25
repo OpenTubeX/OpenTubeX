@@ -68,8 +68,7 @@ test.describe('Ctrl+Tab responsiveness', () => {
     try {
       await page.evaluate(() => {
         window.ftElectron.tabs.setPreviewCapturePaused(false)
-        const store = window.$store
-        window.__slowPreview = window.ftElectron.tabs.capturePreview(store.getters.getActiveTabId)
+        window.__slowPreview = window.ftElectron.tabs.capturePreview(window.$store.getters.getActiveTabId)
       })
       await expect.poll(() => app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.__delayedPreviewCapture.started)).toBe(true)
       await page.keyboard.down('Control')

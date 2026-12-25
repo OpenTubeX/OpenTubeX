@@ -166,10 +166,7 @@ test.describe('download settings', () => {
     await name.fill('Podcast')
     await page.getByRole('button', { name: 'Save Template' }).click()
 
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return JSON.parse(store.getters.getYtDlpDownloadTemplates)
-    })).toEqual([
+    await expect.poll(() => page.evaluate(() => JSON.parse(window.$store.getters.getYtDlpDownloadTemplates))).toEqual([
       expect.objectContaining({
         name: 'Podcast',
         options: expect.objectContaining({ mode: 'audio', audioFormat: 'mp3' })
@@ -187,8 +184,7 @@ test.describe('download settings', () => {
     await page.getByRole('button', { name: 'Save Template' }).click()
 
     await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return JSON.parse(store.getters.getYtDlpDownloadTemplates).map(template => template.name)
+      return JSON.parse(window.$store.getters.getYtDlpDownloadTemplates).map(template => template.name)
     })).toEqual(['Podcast', 'Podcast copy'])
 
     await name.fill('Podcast')
@@ -196,8 +192,7 @@ test.describe('download settings', () => {
     await page.getByRole('button', { name: 'Save Template' }).click()
     await expect(page.getByText('A download template named "Podcast" already exists.')).toBeVisible()
     await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return JSON.parse(store.getters.getYtDlpDownloadTemplates).map(template => template.name)
+      return JSON.parse(window.$store.getters.getYtDlpDownloadTemplates).map(template => template.name)
     })).toEqual(['Podcast', 'Podcast copy'])
   })
 
@@ -245,8 +240,7 @@ test.describe('download settings', () => {
 
     await manager.getByText('Beta Channel', { exact: true }).click()
     await expect.poll(() => page.evaluate((channelId) => {
-      const store = window.$store
-      return JSON.parse(store.getters.getYtDlpAutomaticDownloadRules)[channelId]
+      return JSON.parse(window.$store.getters.getYtDlpAutomaticDownloadRules)[channelId]
     }, BETA_CHANNEL_ID)).toEqual(expect.objectContaining({
       template: 'video:best',
       includeVideos: true,
@@ -374,8 +368,7 @@ test.describe('automatic download authorization', () => {
     }
 
     const refreshOwnerTabId = await page.evaluate(async () => {
-      const store = window.$store
-      const tabId = store.getters.getActiveTabId
+      const tabId = window.$store.getters.getActiveTabId
       return await window.ftElectron.subscriptionAutoRefresh.acquire(tabId, 'videos') ? tabId : null
     })
     expect(refreshOwnerTabId).not.toBeNull()
@@ -410,15 +403,9 @@ test.describe('automatic download authorization', () => {
         .find(notification => notification.title === 'Automatic download started')
         .emit('click')
     })
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getSettingsWindowView
-    })).toBe('downloads')
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getSettingsWindowView)).toBe('downloads')
 
-    const tabCount = await page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getTabCount
-    })
+    const tabCount = await page.evaluate(() => window.$store.getters.getTabCount)
     await writeFile(releaseDownloadFile, '')
     await expect.poll(() => page.evaluate(async (id) => {
       return (await window.ftElectron.ytDlpListDownloads()).find(download => download.id === id)?.status
@@ -490,10 +477,7 @@ test.describe('automatic download authorization', () => {
       '  case "$argument" in https://www.youtube.com/watch?v=*) touch "' + app.userDataDir + '/started-$' + '{argument##*=}" ;; esac',
       'done'
     ])
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateYtDlpAutomaticDownloadConditions', ['charging'])
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateYtDlpAutomaticDownloadConditions', ['charging']) })
 
     if ((await page.evaluate(() => window.ftElectron.subscriptionAutoRefresh.isInProgress())).inProgress) {
       await page.evaluate(() => window.ftElectron.subscriptionAutoRefresh.cancel())

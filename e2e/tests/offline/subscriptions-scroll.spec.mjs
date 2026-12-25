@@ -163,10 +163,7 @@ test('finishing a refresh keeps the position reached while scrolling the mobile 
   await scrollFeedTo(page, 600)
   response.resolve()
   await expect(page.getByRole('button', { name: 'Cancel refresh' })).toHaveCount(0)
-  await expect.poll(() => page.evaluate(channelId => {
-    const store = window.$store
-    return store.getters.getVideoCache[channelId]?.videos?.[0]?.viewCount
-  }, CHANNEL_ID)).toBe(2000)
+  await expect.poll(() => page.evaluate(channelId => window.$store.getters.getVideoCache[channelId]?.videos?.[0]?.viewCount, CHANNEL_ID)).toBe(2000)
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(600)
 })
 
@@ -187,10 +184,7 @@ for (const remainingCount of [3, 0]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000)
     response.resolve()
-    await expect.poll(() => page.evaluate(channelId => {
-      const store = window.$store
-      return store.getters.getVideoCache[channelId]?.videos?.length
-    }, CHANNEL_ID)).toBe(remainingCount)
+    await expect.poll(() => page.evaluate(channelId => window.$store.getters.getVideoCache[channelId]?.videos?.length, CHANNEL_ID)).toBe(remainingCount)
     await expect(page.getByRole('button', { name: 'Cancel refresh' })).toHaveCount(0)
     await expect.poll(() => page.evaluate(() => {
       return Math.abs(window.scrollY - Math.max(0, document.documentElement.scrollHeight - innerHeight)) * devicePixelRatio

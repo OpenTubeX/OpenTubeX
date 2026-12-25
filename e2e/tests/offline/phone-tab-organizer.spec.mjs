@@ -41,8 +41,7 @@ async function phoneTabScrollState(page, contentSelector) {
 test('phone organizer covers navigation and keeps themed safe areas in dark mode', async ({ app, page }) => {
   await setWindowSize(app, page, { width: 375, height: 760 })
   await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateBaseTheme', 'dark')
+    await window.$store.dispatch('updateBaseTheme', 'dark')
     document.documentElement.style.setProperty('--safe-area-inset-top', '28px')
     document.documentElement.style.setProperty('--safe-area-inset-bottom', '24px')
   })
@@ -77,9 +76,8 @@ test('phone organizer clamps its grid after column and viewport changes', async 
   await setWindowSize(app, page, { width: 375, height: 400 })
   await page.evaluate(async () => {
     await window.ftElectron.setZoomFactor(0.95)
-    const store = window.$store
     for (let index = 0; index < 6; index++) {
-      await store.dispatch('createTab', { route: '/subscriptions', makeActive: index === 5 })
+      await window.$store.dispatch('createTab', { route: '/subscriptions', makeActive: index === 5 })
     }
   })
   await enablePhoneTabSwitcher(page)
@@ -185,10 +183,7 @@ test('phone organizer shows a responsive thumbnail grid in light mode', async ({
       expect(Math.min(...card.targets)).toBeGreaterThanOrEqual(47.9)
     }
   }
-  await page.evaluate(() => {
-    const store = window.$store
-    store.commit('setThumbnailPreference', 'hidden')
-  })
+  await page.evaluate(() => { window.$store.commit('setThumbnailPreference', 'hidden') })
   await expect(cards.nth(1).locator('.capacitorTabThumbnail')).toHaveCount(0)
   await expect(cards.nth(1).locator('.capacitorTabPreview [data-icon="clapperboard"]')).toBeVisible()
 })
@@ -230,9 +225,8 @@ test('phone cards open actions while held and dismiss them when dragging', async
 test('phone dragged cards follow the pointer and slide neighbors into their new slots', async ({ app, page }) => {
   await setWindowSize(app, page, { width: 375, height: 760 })
   await page.evaluate(async () => {
-    const store = window.$store
     for (let index = 0; index < 3; index++) {
-      await store.dispatch('createTab', { route: '/subscriptions', makeActive: false })
+      await window.$store.dispatch('createTab', { route: '/subscriptions', makeActive: false })
     }
   })
   await enablePhoneTabSwitcher(page)
@@ -268,9 +262,8 @@ test('phone card dragging keeps its finger offset while scrolling and stops at t
   await setWindowSize(app, page, { width: 375, height: 450 })
   await page.evaluate(async () => {
     window.ftElectron.setZoomFactor(0.95)
-    const store = window.$store
     for (let index = 0; index < 7; index++) {
-      await store.dispatch('createTab', { route: '/subscriptions', makeActive: false })
+      await window.$store.dispatch('createTab', { route: '/subscriptions', makeActive: false })
     }
   })
   await enablePhoneTabSwitcher(page)
@@ -306,8 +299,7 @@ test('fits synced-device tabs in the phone tab organizer', async ({ app, page })
   await enablePhoneTabSwitcher(page)
   await enableSyncedSessions(page)
   await page.evaluate(() => {
-    const store = window.$store
-    store.commit('setSyncServerOtherDeviceSessions', [
+    window.$store.commit('setSyncServerOtherDeviceSessions', [
       {
         syncDeviceId: 'desktop-e2e',
         syncPlatform: 'desktop',
@@ -368,8 +360,7 @@ for (const layout of ['phone', 'desktop']) {
     }
     await enableSyncedSessions(page)
     await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setSyncServerOtherDeviceSessions', [{
+      window.$store.commit('setSyncServerOtherDeviceSessions', [{
         syncDeviceId: 'desktop-e2e',
         syncPlatform: 'desktop',
         sessionId: 'desktop-session',
@@ -680,8 +671,7 @@ test('restores and clamps the real phone tab organizer viewports', async ({ app,
     .toBeCloseTo(360, 0)
   await syncedPanel.evaluate(element => { element.scrollTop = element.scrollHeight })
   await page.evaluate(desktopDeviceId => {
-    const store = window.$store
-    store.commit('setSyncServerDevices', { [desktopDeviceId]: { name: 'Desk PC', platform: 'linux' } })
+    window.$store.commit('setSyncServerDevices', { [desktopDeviceId]: { name: 'Desk PC', platform: 'linux' } })
   }, desktopDeviceId)
   await page.getByRole('tab', { name: 'Desk PC · 1 tab', exact: true }).click()
   await expect(page.locator('.capacitorPhoneSyncedTabTarget')).toHaveCount(1)
@@ -697,9 +687,8 @@ test('restores and clamps the real phone tab organizer viewports', async ({ app,
 test('mobile tab selection uses checkboxes and cancels without activating', { tag: '@scale' }, async ({ app, page }) => {
   await setWindowSize(app, page, { width: 375, height: 760 })
   await page.evaluate(async () => {
-    const store = window.$store
     for (let index = 0; index < 5; index++) {
-      await store.dispatch('createTab', { route: '/subscriptions', makeActive: false })
+      await window.$store.dispatch('createTab', { route: '/subscriptions', makeActive: false })
     }
   })
   await enablePhoneTabSwitcher(page)

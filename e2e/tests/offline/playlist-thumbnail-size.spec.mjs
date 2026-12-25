@@ -103,8 +103,7 @@ test.describe('playlist thumbnail sizing', { tag: '@scale' }, () => {
     await openPlaylist(page)
     await page.emulateMedia({ reducedMotion: 'reduce' })
     const update = changes => page.evaluate(async changes => {
-      const store = window.$store
-      for (const [key, value] of Object.entries(changes)) await store.dispatch(key, value)
+      for (const [key, value] of Object.entries(changes)) await window.$store.dispatch(key, value)
     }, changes)
     const scrollToBottom = async () => {
       await expect.poll(async () => {

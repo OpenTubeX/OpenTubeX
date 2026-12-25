@@ -564,10 +564,7 @@ test.describe('watch page', () => {
       view.setNonRetryablePlaybackError('private')
       await view.$nextTick()
     })
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateCurrentLocale', 'de-DE')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateCurrentLocale', 'de-DE') })
     await expect.poll(() => watchView.evaluate(view => view.currentLocale)).toBe('de-DE')
     expect(await watchView.evaluate(view => view.errorMessage === view.t('Video.Private'))).toBe(false)
     await expect(page.locator('.errorActions')).toHaveCount(0)
@@ -576,10 +573,7 @@ test.describe('watch page', () => {
       view.setNonRetryablePlaybackError('drm')
       await view.$nextTick()
     })
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateCurrentLocale', 'en-US')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateCurrentLocale', 'en-US') })
     await expect.poll(() => watchView.evaluate(view => view.currentLocale)).toBe('en-US')
     expect(await watchView.evaluate(view => view.errorMessage === view.t('Video.DRMProtected'))).toBe(false)
     await expect(page.locator('.errorActions')).toHaveCount(0)
@@ -624,10 +618,7 @@ test.describe('watch page', () => {
       view.handlePlayerError = () => {}
     })
     const builtInManifest = await watchView.evaluate((view) => view.manifestSrc)
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateUiScale', 125)
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateUiScale', 125) })
     await watchView.evaluate(async (view) => {
       view.errorMessage = 'The built-in extraction failed'
       await view.$nextTick()
@@ -671,10 +662,7 @@ test.describe('watch page', () => {
       streamsPending: false
     })
     await waitForPlayback(page)
-    expect(await page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getVideoPlaybackEngine
-    })).toBe('built-in')
+    expect(await page.evaluate(() => window.$store.getters.getVideoPlaybackEngine)).toBe('built-in')
 
     expect(await watchView.evaluate(async (view) => {
       view.captions = []

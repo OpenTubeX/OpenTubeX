@@ -150,10 +150,7 @@ test.describe('thumbnail size slider', () => {
   for (const trigger of ['grid view', 60, 'wider viewport']) {
     test(`clamps the bottom after changing to ${trigger}`, { tag: '@scale' }, async ({ app, page, uiScale }) => {
       const resize = width => setWindowSize(app, page, { width, height: 900 }, uiScale)
-      const setSize = size => page.evaluate(value => {
-        const store = window.$store
-        store.commit('setThumbnailSize', value)
-      }, size)
+      const setSize = size => page.evaluate(value => { window.$store.commit('setThumbnailSize', value) }, size)
       const scrollState = () => page.evaluate(() => {
         const root = document.documentElement
         const scrollbar = document.querySelector('body > .os-scrollbar-vertical')

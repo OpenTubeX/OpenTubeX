@@ -147,10 +147,7 @@ test.describe('multi-tab window close confirmation', () => {
       BrowserWindow.fromId(id)?.close()
     }, windowId)
     await closed
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getConfirmCloseWindowWithMultipleTabs
-    })).toBe(false)
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getConfirmCloseWindowWithMultipleTabs)).toBe(false)
   })
 
   /** Holds the close confirmations, whose messages and resolvers the main process records. */

@@ -363,8 +363,7 @@ test.describe('quick system themes', () => {
   test('clamps the menu after hiding system theme selectors at the bottom', async ({ app, page }) => {
     await setWindowSize(app, page, { width: 1000, height: 600 })
     await page.evaluate(async ids => {
-      const store = window.$store
-      await store.dispatch('updateQuickSettings', [...ids, 'systemLightTheme', 'systemDarkTheme'])
+      await window.$store.dispatch('updateQuickSettings', [...ids, 'systemLightTheme', 'systemDarkTheme'])
     }, DEFAULT_QUICK_SETTINGS)
     await page.locator('.profileTrigger').click()
     const menu = page.getByRole('dialog', { name: 'Quick settings' })
@@ -376,10 +375,7 @@ test.describe('quick system themes', () => {
     await expectScrollAtRenderedEnd(scroller)
     const originalThumbHeight = await thumb.evaluate(element => element.getBoundingClientRect().height)
 
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateBaseTheme', 'openTubeXDark')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateBaseTheme', 'openTubeXDark') })
     await expect(menu.locator('[data-setting-id="systemLightTheme"]')).toHaveCount(0)
     await expect(menu.locator('[data-setting-id="systemDarkTheme"]')).toHaveCount(0)
     await expectScrollAtRenderedEnd(scroller)
@@ -763,10 +759,7 @@ test.describe('quick settings menu', () => {
     await scrollViewport.evaluate(element => element.scrollTo(0, element.scrollHeight))
 
     const baseTheme = appearance.getByRole('combobox', { name: 'Base Theme' })
-    await page.evaluate(() => {
-      const store = window.$store
-      return store.dispatch('updateBaseTheme', 'hotPink')
-    })
+    await page.evaluate(() => window.$store.dispatch('updateBaseTheme', 'hotPink'))
 
     await expect(menu).toBeVisible()
     await expect(baseTheme).toBeVisible()

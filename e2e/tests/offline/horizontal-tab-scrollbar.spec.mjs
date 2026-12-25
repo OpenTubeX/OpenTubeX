@@ -149,9 +149,7 @@ test('horizontal tabs use the shared scrollbar and its appearance settings', { t
   }
   await expect(scrollbar).toHaveClass(/os-scrollbar-visible/)
   await expectThickness(3)
-  await page.evaluate(() => {
-    window.$store.dispatch('updateScrollbarThumbWidth', 10)
-  })
+  await page.evaluate(() => { window.$store.dispatch('updateScrollbarThumbWidth', 10) })
   await expectThickness(5)
   await handle.hover()
   await expectThickness(10)
@@ -176,9 +174,7 @@ test('horizontal tabs use the shared scrollbar and its appearance settings', { t
   const track = scrollbar.locator('.os-scrollbar-track')
   await track.click({ position: { x: (await track.boundingBox()).width - 10, y: 5 } })
   await expect.poll(() => container.evaluate(element => element.scrollLeft)).toBeGreaterThan(100)
-  await page.evaluate(() => {
-    window.$store.commit('setAlwaysShowScrollbars', false)
-  })
+  await page.evaluate(() => { window.$store.commit('setAlwaysShowScrollbars', false) })
   await page.mouse.move(500, 500)
   await expect(scrollbar).toHaveClass(/app-scrollbar-idle/)
   // The pointer move shows the bar only until the auto-hide delay, so a slow
@@ -192,19 +188,13 @@ test('horizontal tabs use the shared scrollbar and its appearance settings', { t
   }))
   await container.hover()
   expect(await shown).toBe(true)
-  await page.evaluate(() => {
-    window.$store.commit('setAlwaysShowScrollbars', true)
-  })
+  await page.evaluate(() => { window.$store.commit('setAlwaysShowScrollbars', true) })
   await page.mouse.move(500, 500)
   await expect(scrollbar).not.toHaveClass(/app-scrollbar-idle/)
-  await page.evaluate(() => {
-    window.$store.commit('setScrollbarThumbWidth', 6)
-  })
+  await page.evaluate(() => { window.$store.commit('setScrollbarThumbWidth', 6) })
   await expectThickness(3)
   for (const position of ['top', 'bottom']) {
-    await page.evaluate(position => {
-      window.$store.commit('setTabBarPosition', position)
-    }, position)
+    await page.evaluate(position => { window.$store.commit('setTabBarPosition', position) }, position)
     await page.mouse.move(500, 500)
     await expectThickness(3)
     const trackHeight = await scrollbar.locator('.os-scrollbar-track').evaluate(element => element.clientHeight)

@@ -129,8 +129,7 @@ for (const category of ['videos', 'posts']) {
     }
     const expectedTypes = types.filter(type => type !== category)
     await expect.poll(() => page.evaluate(channelId => {
-      const store = window.$store
-      return store.getters.getProfileList.map(profile => profile.subscriptions.find(channel => channel.id === channelId).feedTypes)
+      return window.$store.getters.getProfileList.map(profile => profile.subscriptions.find(channel => channel.id === channelId).feedTypes)
     }, CHANNEL_A)).toEqual([expectedTypes, expectedTypes])
 
     ;({ page } = await app.relaunch())
@@ -198,8 +197,7 @@ test('keeps both types hidden when another hide is queued during a save', async 
   }
   await page.evaluate(() => window.releaseFirstFeedHide())
   await expect.poll(() => page.evaluate(channelId => {
-    const store = window.$store
-    return store.getters.getSubscribedChannelsById.get(channelId).feedTypes
+    return window.$store.getters.getSubscribedChannelsById.get(channelId).feedTypes
   }, CHANNEL_A)).toEqual(['live', 'posts'])
   await expect(card(page, 'shorts')).toHaveCount(0)
   await page.locator('[data-subscription-feed-tab="videos"]').click()

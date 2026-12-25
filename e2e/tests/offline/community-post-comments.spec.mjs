@@ -83,18 +83,12 @@ test('Hide Comments controls post comments without hiding the post', async ({ pa
   await expect(page.locator('.noComments')).toHaveCount(0)
   expect(commentRequests).toBe(0)
 
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateHideComments', false)
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateHideComments', false) })
   await expect.poll(() => commentRequests).toBeGreaterThan(0)
   expect(pageErrors).toEqual([])
   await expect(page.locator('.noComments')).toBeVisible()
 
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateHideComments', true)
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateHideComments', true) })
   await expect(page.locator('.noComments')).toHaveCount(0)
   await expect(page.getByText('Post with optional comments', { exact: true })).toBeVisible()
 })

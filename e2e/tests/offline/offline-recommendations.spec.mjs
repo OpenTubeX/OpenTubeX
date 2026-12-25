@@ -75,8 +75,7 @@ for (const width of [1500, 480]) {
       await expect(recommendations.getByRole('link', { name: 'Saved audio 2 Offline channel', exact: true }).locator('img')).toHaveAttribute('src', thumbnail)
       expect(await watch.evaluate(vm => vm.fullscreenRecommendationsAvailable)).toBe(true)
       await page.evaluate(() => {
-        const store = window.$store
-        for (const id of [1, 2, 3]) store.commit('removeYtDlpDownload', id)
+        for (const id of [1, 2, 3]) window.$store.commit('removeYtDlpDownload', id)
       })
       await expect(recommendations).toHaveCount(0)
       expect(await watch.evaluate(vm => vm.fullscreenRecommendationsAvailable)).toBe(false)

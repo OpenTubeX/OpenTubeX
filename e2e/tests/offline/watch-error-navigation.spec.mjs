@@ -146,10 +146,7 @@ test('an IP-blocked response retries a timed-out yt-dlp extraction and recovers 
     `printf '%s' "$count" > '${callsFile}'`,
     `if [ "$count" -eq 1 ]; then printf '%s\\n' 'WARNING: [youtube] The read operation timed out' >&2; printf '%s\\n' '${JSON.stringify({ ...metadata, title: 'Partial yt-dlp title' })}'; else printf '%s\\n' '${JSON.stringify({ ...metadata, title: 'Title recovered by yt-dlp' })}'; fi`
   ])
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateVideoPlaybackEngine', 'yt-dlp')
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateVideoPlaybackEngine', 'yt-dlp') })
 
   await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
   await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
@@ -196,10 +193,7 @@ test('a rate-limited yt-dlp extraction plays with the fallback clients', async (
     `  *) printf '%s\\n' 'WARNING: No video formats found!' >&2; printf '%s\\n' '${JSON.stringify({ ...metadata, manifest_url: null })}' ;;`,
     'esac'
   ])
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateVideoPlaybackEngine', 'yt-dlp')
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateVideoPlaybackEngine', 'yt-dlp') })
 
   await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
   await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
@@ -253,10 +247,7 @@ for (const { name, firstManifest, secondManifest, firstFormats } of [
       body: '#EXTM3U\n'
     }))
     await mockPlaybackExtraction(app, ...responses)
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateVideoPlaybackEngine', 'yt-dlp')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateVideoPlaybackEngine', 'yt-dlp') })
 
     await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
