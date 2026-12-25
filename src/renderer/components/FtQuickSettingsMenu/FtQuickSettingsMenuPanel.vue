@@ -566,9 +566,6 @@ watch(phoneLayout, () => {
 })
 let pointerDownInsideMenu = false
 let pendingSettingUpdateCount = 0
-/** @type {(() => void) | null} */
-let pendingPhoneAction = null
-let phoneActionScheduled = false
 const mobileSheetRef = useTemplateRef('mobileSheetRef')
 const menuRef = useTemplateRef('menuRef')
 const mainScrollRef = useTemplateRef('mainScrollRef')
@@ -736,7 +733,6 @@ const defaultQuality = computed(() => {
 })
 
 function handleOpened() {
-  pendingPhoneAction = null
   preloadUtilityRoutes()
   nextTick(() => {
     focusMenuStart()
@@ -807,7 +803,6 @@ onMounted(() => {
   if (props.open) handleOpened()
 })
 onBeforeUnmount(() => {
-  pendingPhoneAction = null
   window.removeEventListener('focus', handleWindowFocus)
   window.removeEventListener('blur', handleWindowBlur)
   systemColorScheme.removeEventListener('change', handleSystemColorSchemeChange)
@@ -889,105 +884,40 @@ function handleMenuFocusOut(event) {
 }
 
 function closeMenu() {
-  pendingPhoneAction = null
   emit('close')
 }
 
 function closeMenuForAction() {
-  pendingPhoneAction = null
   emit('close-for-action')
 }
 
-function waitForSettingsWindowEnter() {
-  return new Promise(resolve => {
-    let settled = false
-    let stopOpenWatch = null
-    let observer = null
-    let mountTimer = null
-    const finish = () => {
-      if (settled) return
-      settled = true
-      stopOpenWatch?.()
-      observer?.disconnect()
-      if (mountTimer !== null) clearTimeout(mountTimer)
-      resolve()
+/** Waits until the settings window covers the sheet, if it opens. */
+async function waitForSettingsWindowEnter() {
+  const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve))
+  const deadline = performance.now() + 1500
+  await nextTick()
+  while (store.getters.getSettingsWindowOpen && performance.now() < deadline) {
+    const settingsWindow = document.querySelector('.settingsWindow')
+    await nextFrame()
+    if (settingsWindow) {
+      await Promise.allSettled(settingsWindow.getAnimations().map(animation => animation.finished))
+      return
     }
-    const clearMountTimer = () => {
-      if (mountTimer !== null) {
-        clearTimeout(mountTimer)
-        mountTimer = null
-      }
-    }
-    mountTimer = setTimeout(finish, 1500)
-    stopOpenWatch = watch(() => store.getters.getSettingsWindowOpen, open => {
-      if (!open) finish()
-    })
-    const waitForAnimations = async element => {
-      clearMountTimer()
-      await new Promise(_resolve => requestAnimationFrame(_resolve))
-      if (settled || !element.isConnected || !store.getters.getSettingsWindowOpen) {
-        finish()
-        return
-      }
-      const animations = element.getAnimations?.() ?? []
-      if (animations.length > 0) {
-        await Promise.allSettled(animations.map(animation => animation.finished))
-      }
-      finish()
-    }
-    nextTick(() => {
-      if (settled || !store.getters.getSettingsWindowOpen) {
-        finish()
-        return
-      }
-      const existing = document.querySelector('.settingsWindow')
-      if (existing) {
-        waitForAnimations(existing)
-        return
-      }
-      observer = new MutationObserver(() => {
-        const element = document.querySelector('.settingsWindow')
-        if (element) {
-          observer?.disconnect()
-          observer = null
-          waitForAnimations(element)
-        }
-      })
-      observer.observe(document.body, { childList: true, subtree: true })
-    })
-  })
+  }
 }
 
 /**
  * Hands off from the phone quick-settings sheet to another overlay without
- * playing the sheet's dismiss animation first. Coalesced in a microtask so a
- * later click in the same turn cancels an earlier one.
+ * playing the sheet's dismiss animation first.
  * @param {() => void} open
  * @param {{ keepBehind?: boolean }} [options]
  */
 function runPhoneAction(open, { keepBehind = false } = {}) {
-  if (!phoneLayout.value) {
-    closeMenuForAction()
+  closeMenuForAction()
+  if (phoneLayout.value) {
+    mobileSheetRef.value.handoff(open, keepBehind ? { waitUntilCovered: waitForSettingsWindowEnter } : undefined)
+  } else {
     open()
-    return
-  }
-  pendingPhoneAction = () => {
-    emit('close-for-action')
-    const sheet = mobileSheetRef.value
-    if (!sheet) {
-      open()
-      return
-    }
-    sheet.handoff(open, keepBehind ? { waitUntilCovered: waitForSettingsWindowEnter } : undefined)
-  }
-  if (!phoneActionScheduled) {
-    phoneActionScheduled = true
-    queueMicrotask(() => {
-      phoneActionScheduled = false
-      const run = pendingPhoneAction
-      pendingPhoneAction = null
-      run?.()
-    })
   }
 }
 
