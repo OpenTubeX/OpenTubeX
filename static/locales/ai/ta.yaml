@@ -258,8 +258,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: சந்தாக்களின் நேரலைகள் புதுப்பிக்கப்படுகின்றன
   Refreshing Subscription Posts: சந்தாக்களின் இடுகைகள் புதுப்பிக்கப்படுகின்றன
   New Content: புதிய உள்ளடக்கம்
-  New Feed Refresh Warning Title: எல்லாச் சந்தா ஊட்டங்களையும் புதுப்பிக்கவா?
-  New Feed Refresh Warning: 1 சந்தாவின் எல்லா உள்ளடக்க வகைகளையும் புதுப்பிக்க அதிக நேரமாகலாம். தொடரவா? | {count} சந்தாக்களின் எல்லா உள்ளடக்க வகைகளையும் புதுப்பிக்க அதிக நேரமாகலாம். தொடரவா?
   New Since Last Refresh: கடைசிப் புதுப்பிப்புக்குப் பிறகு புதியவை
   Mark As Seen: பார்த்ததாகக் குறி
   Mark All as Seen: அனைத்தையும் பார்த்ததாகக் குறி
@@ -742,7 +740,6 @@ Settings:
       Closing Tabs: பல தாவல்களை மூடுதல்
       Loading Tabs: பல தாவல்களை ஏற்றுதல்
       Unloading Tabs: பல தாவல்களை இறக்குதல்
-      Refreshing All Feeds: பல சந்தாக்களைப் புதுப்பித்தல்
       Quitting With Running Downloads: 'பதிவிறக்கங்கள் நடந்துகொண்டிருக்கும்போது வெளியேறுதல் அல்லது மறுதொடக்கம் செய்தல்'
     Remember Tab Navigation History: "தாவல்களின் பின்னோக்கி மற்றும் முன்னோக்கி வரலாற்றை நினைவில் கொள்"
     New Tab Position:

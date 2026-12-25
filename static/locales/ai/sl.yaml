@@ -283,8 +283,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Osveževanje prenosov v živo iz naročnin
   Refreshing Subscription Posts: Osveževanje objav iz naročnin
   New Content: Nova vsebina
-  New Feed Refresh Warning Title: Želite osvežiti vse vire naročnin?
-  New Feed Refresh Warning: Osveževanje vseh vrst vsebine za {count} naročnino lahko traja dolgo. Ali želite nadaljevati? | Osveževanje vseh vrst vsebine za {count} naročnini lahko traja dolgo. Ali želite nadaljevati? | Osveževanje vseh vrst vsebine za {count} naročnine lahko traja dolgo. Ali želite nadaljevati? | Osveževanje vseh vrst vsebine za {count} naročnin lahko traja dolgo. Ali želite nadaljevati?
   New Since Last Refresh: Novo od zadnje osvežitve
   Mark As Seen: Označi kot videno
   Mark All as Seen: Označi vse kot videno
@@ -848,7 +846,6 @@ Settings:
       Closing Tabs: zapiranjem več zavihkov
       Loading Tabs: nalaganjem več zavihkov
       Unloading Tabs: sproščanjem več zavihkov
-      Refreshing All Feeds: osveževanjem številnih naročnin
       Quitting With Running Downloads: 'Zapiranje ali ponovni zagon med potekajočimi prenosi'
     Open Deep Links In New Window: Odpri URL-je, posredovane aplikaciji OpenTubeX, v novem oknu
     Remember Tab Navigation History: "Zapomni si zgodovino premikanja nazaj in naprej v zavihkih"

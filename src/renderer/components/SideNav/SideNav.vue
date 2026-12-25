@@ -241,20 +241,6 @@
         />
       </div>
     </div>
-    <FtPrompt
-      v-if="subscriptionsHoldRefresh?.showRefreshWarning.value"
-      theme="readable-width"
-      :label="$t('Subscriptions.New Feed Refresh Warning Title')"
-      :extra-labels="[
-        $t('Subscriptions.New Feed Refresh Warning', { count: subscriptionsHoldRefresh.activeSubscriptionIds.value.size }, subscriptionsHoldRefresh.activeSubscriptionIds.value.size),
-        $t('Confirmations.Settings Hint')
-      ]"
-      :option-names="[$t('Yes'), $t('No'), $t('Confirmations.Never Ask Again')]"
-      :option-values="['refresh', 'cancel', 'neverAskAgain']"
-      :option-icons="[['fas', 'arrows-rotate'], ['fas', 'xmark'], ['fas', 'eye-slash']]"
-      autosize
-      @click="subscriptionsHoldRefresh.handleRefreshWarning"
-    />
     <!-- A plain live region, as pages own the status role. -->
     <p
       class="pinReorderStatus"
@@ -267,11 +253,10 @@
 </template>
 
 <script setup>
-import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 import NavLabel from './NavLabel.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, effectScope, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
+import { computed, effectScope, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, toRaw, useTemplateRef, watch } from 'vue'
 import { vVisibility } from '../../directives/vVisibility.js'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -510,8 +495,8 @@ async function movePinnedWithKeyboard(event, reorder) {
 
 // ===== Holding Subscriptions refreshes its feed =====
 const subscriptionsHoldRefreshScope = effectScope()
-/** @type {import('vue').ShallowRef<ReturnType<typeof import('../../composables/useSubscriptionsHoldRefresh').useSubscriptionsHoldRefresh> | null>} */
-const subscriptionsHoldRefresh = shallowRef(null)
+/** @type {ReturnType<typeof import('../../composables/useSubscriptionsHoldRefresh').useSubscriptionsHoldRefresh> | null} */
+let subscriptionsHoldRefresh = null
 
 function refreshSubscriptionsInBackground() {
   lightHaptic()
@@ -520,11 +505,11 @@ function refreshSubscriptionsInBackground() {
 
 async function refreshSubscriptions() {
   try {
-    if (subscriptionsHoldRefresh.value === null) {
+    if (subscriptionsHoldRefresh === null) {
       const { useSubscriptionsHoldRefresh } = await import('../../composables/useSubscriptionsHoldRefresh')
-      subscriptionsHoldRefresh.value ??= subscriptionsHoldRefreshScope.run(useSubscriptionsHoldRefresh)
+      subscriptionsHoldRefresh ??= subscriptionsHoldRefreshScope.run(useSubscriptionsHoldRefresh)
     }
-    subscriptionsHoldRefresh.value?.refresh()
+    subscriptionsHoldRefresh?.refresh()
   } catch (error) {
     console.error('Failed to refresh the subscriptions', error)
   }

@@ -513,12 +513,11 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     if (group === 'System Tray') {
       return usingElectron && (item !== 'Minimize to Tray' || supportsAutoPictureInPictureMinimize)
     }
-    if (['New Tab Position', 'Tab Close Focus', 'Startup Behavior', 'Remember Tab Navigation History'].includes(group)) {
+    if (['New Tab Position', 'Tab Close Focus', 'Startup Behavior', 'Remember Tab Navigation History', 'Confirm Before'].includes(group)) {
       return usingElectron || isCapacitor
     }
     // Matches the options that the Confirm before list shows
     if (group === 'Confirmation Options') {
-      if (item === 'Refreshing All Feeds') return true
       if (['Closing App', 'Closing Tabs', 'Loading Tabs', 'Unloading Tabs'].includes(item)) return usingElectron || isCapacitor
       return usingElectron
     }

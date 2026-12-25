@@ -244,8 +244,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Oppdaterer direktesendinger fra abonnementer
   Refreshing Subscription Posts: Oppdaterer innlegg fra abonnementer
   New Content: Nytt innhold
-  New Feed Refresh Warning Title: Oppdatere alle abonnementsstrømmer?
-  New Feed Refresh Warning: Det kan ta lang tid å oppdatere alle innholdstyper for 1 abonnement. Vil du fortsette? | Det kan ta lang tid å oppdatere alle innholdstyper for {count} abonnementer. Vil du fortsette?
   New Since Last Refresh: Nytt siden forrige oppdatering
   Mark As Seen: Merk som sett
   Mark All as Seen: Merk alle som sett
@@ -725,7 +723,6 @@ Settings:
       Closing Tabs: Flere faner lukkes
       Loading Tabs: Flere faner lastes inn
       Unloading Tabs: Flere faner frigjøres
-      Refreshing All Feeds: Mange abonnementer oppdateres
       Quitting With Running Downloads: 'Avslutning eller omstart mens nedlastinger pågår'
     Remember Tab Navigation History: "Husk frem- og tilbakehistorikken for faner"
     New Tab Position:

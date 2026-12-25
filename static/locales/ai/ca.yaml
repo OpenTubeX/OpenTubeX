@@ -300,8 +300,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: S'estan actualitzant les emissions en directe de les subscripcions
   Refreshing Subscription Posts: S'estan actualitzant les publicacions de les subscripcions
   New Content: Contingut nou
-  New Feed Refresh Warning Title: Voleu actualitzar tots els canals de subscripcions?
-  New Feed Refresh Warning: Actualitzar tots els tipus de contingut d'1 subscripció pot trigar molt. Voleu continuar? | Actualitzar tots els tipus de contingut de {count} subscripcions pot trigar molt. Voleu continuar? | Actualitzar tots els tipus de contingut de {count} subscripcions pot trigar molt. Voleu continuar?
   New Since Last Refresh: Nou des de la darrera actualització
   Mark As Seen: Marca com a vist
   Mark All as Seen: Marca-ho tot com a vist
@@ -890,7 +888,6 @@ Settings:
       Closing Tabs: Tancar diverses pestanyes
       Loading Tabs: Carregar diverses pestanyes
       Unloading Tabs: Descarregar diverses pestanyes
-      Refreshing All Feeds: Actualitzar moltes subscripcions
       Quitting With Running Downloads: 'Sortir o reiniciar amb baixades en curs'
     Open Deep Links In New Window: Obre en una finestra nova els URL passats a l'OpenTubeX
     Remember Tab Navigation History: "Recorda l'historial d'enrere i endavant de les pestanyes"

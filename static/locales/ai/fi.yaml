@@ -244,8 +244,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Päivitetään tilausten suoria lähetyksiä
   Refreshing Subscription Posts: Päivitetään tilausten julkaisuja
   New Content: Uusi sisältö
-  New Feed Refresh Warning Title: Päivitetäänkö kaikki tilaussyötteet?
-  New Feed Refresh Warning: Yhden tilauksen kaikkien sisältötyyppien päivittäminen voi kestää kauan. Haluatko jatkaa? | {count} tilauksen kaikkien sisältötyyppien päivittäminen voi kestää kauan. Haluatko jatkaa?
   New Since Last Refresh: Uutta viime päivityksen jälkeen
   Mark As Seen: Merkitse nähdyksi
   Mark All as Seen: Merkitse kaikki nähdyiksi
@@ -725,7 +723,6 @@ Settings:
       Closing Tabs: Useiden välilehtien sulkemista
       Loading Tabs: Useiden välilehtien lataamista
       Unloading Tabs: Useiden välilehtien poistamista muistista
-      Refreshing All Feeds: Monien tilausten päivittämistä
       Quitting With Running Downloads: 'Sulkeminen tai uudelleenkäynnistys latausten ollessa käynnissä'
     Remember Tab Navigation History: "Muista välilehtien edellinen ja seuraava -historia"
     New Tab Position:

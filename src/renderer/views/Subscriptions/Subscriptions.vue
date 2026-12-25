@@ -390,20 +390,6 @@
           settingsSection: $t('Settings.Distraction Free Settings.Distraction Free Settings')
         }) }}
       </p>
-      <FtPrompt
-        v-if="showAllFeedsRefreshWarning"
-        theme="readable-width"
-        :label="$t('Subscriptions.New Feed Refresh Warning Title')"
-        :extra-labels="[
-          $t('Subscriptions.New Feed Refresh Warning', { count: allFeedsActiveSubscriptionIds.size }, allFeedsActiveSubscriptionIds.size),
-          $t('Confirmations.Settings Hint')
-        ]"
-        :option-names="[$t('Yes'), $t('No'), $t('Confirmations.Never Ask Again')]"
-        :option-values="['refresh', 'cancel', 'neverAskAgain']"
-        :option-icons="[['fas', 'arrows-rotate'], ['fas', 'xmark'], ['fas', 'eye-slash']]"
-        autosize
-        @click="handleAllFeedsRefreshWarning"
-      />
     </FtCard>
   </div>
 </template>
@@ -421,7 +407,6 @@ import FtFixedBackground from '../../components/FtFixedBackground/FtFixedBackgro
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtNewContentDot from '../../components/FtNewContentDot/FtNewContentDot.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
-import FtPrompt from '../../components/FtPrompt/FtPrompt.vue'
 import FtRefreshWidget from '../../components/FtRefreshWidget/FtRefreshWidget.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtSubscriptionGroupBar from '../../components/FtSubscriptionGroupBar/FtSubscriptionGroupBar.vue'
@@ -688,12 +673,7 @@ useSubscriptionPremiereUpdates()
 const { locale, t } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const {
-  activeSubscriptionIds: allFeedsActiveSubscriptionIds,
-  handleRefreshWarning: handleAllFeedsRefreshWarning,
-  refresh: refreshAllFeeds,
-  showRefreshWarning: showAllFeedsRefreshWarning
-} = useRefreshAllSubscriptionFeeds()
+const { refresh: refreshAllFeeds } = useRefreshAllSubscriptionFeeds()
 const currentNewFeedTabStorageKey = 'Subscriptions/currentNewFeedTab'
 const NEW_FEED_SORT_BY_VALUES = ['newest', 'oldest']
 

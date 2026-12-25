@@ -232,8 +232,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Обновяват се предаванията на живо от абонаментите
   Refreshing Subscription Posts: Обновяват се публикациите от абонаментите
   New Content: Ново съдържание
-  New Feed Refresh Warning Title: Обновяване на всички емисии с абонаменти?
-  New Feed Refresh Warning: Обновяването на всички видове съдържание за 1 абонамент може да отнеме много време. Искате ли да продължите? | Обновяването на всички видове съдържание за {count} абонамента може да отнеме много време. Искате ли да продължите?
   New Since Last Refresh: Ново от последното обновяване
   Mark As Seen: Отбележи като видяно
   Mark All as Seen: Отбележи всичко като видяно
@@ -716,7 +714,6 @@ Settings:
       Closing Tabs: Затваряне на няколко раздела
       Loading Tabs: Зареждане на няколко раздела
       Unloading Tabs: Освобождаване на няколко раздела
-      Refreshing All Feeds: Обновяване на много абонаменти
       Quitting With Running Downloads: 'Излизане или рестартиране, докато се изпълняват изтегляния'
     Remember Tab Navigation History: "Запомняне на историята назад и напред в разделите"
     New Tab Position:

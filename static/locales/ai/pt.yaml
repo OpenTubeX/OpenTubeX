@@ -244,8 +244,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: A atualizar as transmissões em direto das subscrições
   Refreshing Subscription Posts: A atualizar as publicações das subscrições
   New Content: Novo conteúdo
-  New Feed Refresh Warning Title: Atualizar todos os feeds de subscrições?
-  New Feed Refresh Warning: Atualizar todos os tipos de conteúdo para {count} subscrição pode demorar bastante tempo. Pretende continuar? | Atualizar todos os tipos de conteúdo para {count} subscrições pode demorar bastante tempo. Pretende continuar? | Atualizar todos os tipos de conteúdo para {count} subscrições pode demorar bastante tempo. Pretende continuar?
   New Since Last Refresh: Novidades desde a última atualização
   Mark As Seen: Marcar como visto
   Mark All as Seen: Marcar tudo como visto
@@ -725,7 +723,6 @@ Settings:
       Closing Tabs: Fechar vários separadores
       Loading Tabs: Carregar vários separadores
       Unloading Tabs: Descarregar vários separadores
-      Refreshing All Feeds: Atualizar muitas subscrições
       Quitting With Running Downloads: 'Sair ou reiniciar com transferências em curso'
     Remember Tab Navigation History: "Memorizar o histórico de recuar e avançar dos separadores"
     New Tab Position:

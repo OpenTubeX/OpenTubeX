@@ -244,8 +244,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Oppdaterer direktesendingar frå abonnement
   Refreshing Subscription Posts: Oppdaterer abonnementsinnlegg
   New Content: Nytt innhald
-  New Feed Refresh Warning Title: Vil du oppdatere alle abonnementsstraumane?
-  New Feed Refresh Warning: Det kan ta lang tid å oppdatere alle innhaldstypar for 1 abonnement. Vil du halde fram? | Det kan ta lang tid å oppdatere alle innhaldstypar for {count} abonnement. Vil du halde fram?
   New Since Last Refresh: Nytt sidan førre oppdatering
   Mark As Seen: Merk som sett
   Mark All as Seen: Merk alt som sett
@@ -738,7 +736,6 @@ Settings:
       Closing Tabs: Lukking av fleire faner
       Loading Tabs: Innlasting av fleire faner
       Unloading Tabs: Utlasting av fleire faner
-      Refreshing All Feeds: Oppdatering av mange abonnement
       Quitting With Running Downloads: 'Avslutting eller omstart medan nedlastingar går'
     Open Deep Links In New Window: Opne nettadresser sende til OpenTubeX i eit nytt vindauge
     Remember Tab Navigation History: "Hugs fram- og tilbakehistorikken for faner"

@@ -54,7 +54,7 @@ test('Refresh All holds its native batch until every feed and its native finish 
     await helpers.finishAndroidSubscriptionRefresh(id)
   }
   const source = await readFile(new URL('../../src/renderer/composables/useRefreshAllSubscriptionFeeds.js', import.meta.url), 'utf8')
-  const useRefreshAll = vm.runInNewContext(`${source.slice(source.indexOf('const LARGE_SUBSCRIPTION_COUNT')).replace('export ', '')}
+  const useRefreshAll = vm.runInNewContext(`${source.slice(source.indexOf('export function useRefreshAllSubscriptionFeeds')).replace('export ', '')}
     useRefreshAllSubscriptionFeeds`, {
     computed: get => ({ get value() { return get() } }),
     ref: value => ({ value }),

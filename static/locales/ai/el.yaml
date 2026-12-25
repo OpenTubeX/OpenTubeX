@@ -244,8 +244,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Ανανέωση ζωντανών μεταδόσεων συνδρομών
   Refreshing Subscription Posts: Ανανέωση αναρτήσεων συνδρομών
   New Content: Νέο περιεχόμενο
-  New Feed Refresh Warning Title: Ανανέωση όλων των ροών συνδρομών;
-  New Feed Refresh Warning: Η ανανέωση όλων των τύπων περιεχομένου για 1 συνδρομή μπορεί να διαρκέσει πολύ. Θέλετε να συνεχίσετε; | Η ανανέωση όλων των τύπων περιεχομένου για {count} συνδρομές μπορεί να διαρκέσει πολύ. Θέλετε να συνεχίσετε;
   New Since Last Refresh: Νέα από την τελευταία ανανέωση
   Mark As Seen: Επισήμανση ως προβεβλημένου
   Mark All as Seen: Επισήμανση όλων ως προβεβλημένων
@@ -725,7 +723,6 @@ Settings:
       Closing Tabs: Κλείσιμο πολλών καρτελών
       Loading Tabs: Φόρτωση πολλών καρτελών
       Unloading Tabs: Αποφόρτωση πολλών καρτελών
-      Refreshing All Feeds: Ανανέωση πολλών συνδρομών
       Quitting With Running Downloads: 'Έξοδος ή επανεκκίνηση ενώ εκτελούνται λήψεις'
     Remember Tab Navigation History: "Απομνημόνευση του ιστορικού πίσω και εμπρός των καρτελών"
     New Tab Position:

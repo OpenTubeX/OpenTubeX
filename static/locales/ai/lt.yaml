@@ -280,8 +280,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Atnaujinamos prenumeratų tiesioginės transliacijos
   Refreshing Subscription Posts: Atnaujinami prenumeratų įrašai
   New Content: Naujas turinys
-  New Feed Refresh Warning Title: Atnaujinti visus prenumeratų kanalus?
-  New Feed Refresh Warning: Visų {count} prenumeratos turinio tipų atnaujinimas gali užtrukti. Ar norite tęsti? | Visų {count} prenumeratų turinio tipų atnaujinimas gali užtrukti. Ar norite tęsti? | Visų {count} prenumeratų turinio tipų atnaujinimas gali užtrukti. Ar norite tęsti?
   New Since Last Refresh: Nauja nuo paskutinio atnaujinimo
   Mark As Seen: Pažymėti kaip peržiūrėtą
   Mark All as Seen: Pažymėti viską kaip peržiūrėta
@@ -844,7 +842,6 @@ Settings:
       Closing Tabs: Užveriant kelis skirtukus
       Loading Tabs: Įkeliant kelis skirtukus
       Unloading Tabs: Iškeliant kelis skirtukus
-      Refreshing All Feeds: Atnaujinant daug prenumeratų
       Quitting With Running Downloads: 'Išėjimas ar paleidimas iš naujo, kai vyksta atsisiuntimai'
     Open Deep Links In New Window: „OpenTubeX“ perduotus URL atverti naujame lange
     Remember Tab Navigation History: "Įsiminti skirtukų naršymo atgal ir pirmyn istoriją"

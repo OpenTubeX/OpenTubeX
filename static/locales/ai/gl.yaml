@@ -244,8 +244,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Actualizando as emisións en directo das subscricións
   Refreshing Subscription Posts: Actualizando as publicacións das subscricións
   New Content: Contido novo
-  New Feed Refresh Warning Title: Queres actualizar todas as fontes das subscricións?
-  New Feed Refresh Warning: Actualizar todos os tipos de contido para 1 subscrición pode levar moito tempo. Queres continuar? | Actualizar todos os tipos de contido para {count} subscricións pode levar moito tempo. Queres continuar?
   New Since Last Refresh: Novo desde a última actualización
   Mark As Seen: Marcar como visto
   Mark All as Seen: Marcar todo como visto
@@ -730,7 +728,6 @@ Settings:
       Closing Tabs: Pechar varias lapelas
       Loading Tabs: Cargar varias lapelas
       Unloading Tabs: Descargar varias lapelas
-      Refreshing All Feeds: Actualizar moitas subscricións
       Quitting With Running Downloads: 'Saír ou reiniciar con descargas en curso'
     Remember Tab Navigation History: "Lembrar o historial de atrás e adiante das lapelas"
     New Tab Position:

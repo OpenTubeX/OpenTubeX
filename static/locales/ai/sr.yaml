@@ -246,8 +246,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Освежавају се преноси уживо из претплата
   Refreshing Subscription Posts: Освежавају се објаве из претплата
   New Content: Нови садржај
-  New Feed Refresh Warning Title: Освежити све изворе претплата?
-  New Feed Refresh Warning: Освежавање свих врста садржаја за {count} претплату може дуго да траје. Желите ли да наставите? | Освежавање свих врста садржаја за {count} претплате може дуго да траје. Желите ли да наставите? | Освежавање свих врста садржаја за {count} претплата може дуго да траје. Желите ли да наставите?
   New Since Last Refresh: Ново од последњег освежавања
   Mark As Seen: Означи као виђено
   Mark All as Seen: Означи све као виђено
@@ -735,7 +733,6 @@ Settings:
       Closing Tabs: Затварања више картица
       Loading Tabs: Учитавања више картица
       Unloading Tabs: Уклањања више картица из меморије
-      Refreshing All Feeds: Освежавања многих претплата
       Quitting With Running Downloads: 'Затварање или поновно покретање док су преузимања у току'
     Remember Tab Navigation History: "Памти историју кретања назад и напред по картицама"
     New Tab Position:

@@ -133,7 +133,10 @@
         />
       </FtSettingsRow>
     </div>
-    <FtFlexBox class="confirmations">
+    <FtFlexBox
+      v-if="USING_ELECTRON || IS_CAPACITOR"
+      class="confirmations"
+    >
       <FtCheckboxList
         v-model="enabledConfirmations"
         class="checkboxColumns"
@@ -470,12 +473,6 @@ const CONFIRMATION_OPTIONS = [
     visible: USING_ELECTRON || IS_CAPACITOR,
     label: () => t('Settings.General Settings.Confirmation Options.Unloading Tabs'),
     settingKey: 'confirmUnloadMultipleTabs'
-  },
-  {
-    value: 'refreshAllFeeds',
-    visible: true,
-    label: () => t('Settings.General Settings.Confirmation Options.Refreshing All Feeds'),
-    settingKey: 'confirmRefreshAllFeeds'
   }
 ]
 const VISIBLE_CONFIRMATION_OPTIONS = CONFIRMATION_OPTIONS.filter(option => option.visible)

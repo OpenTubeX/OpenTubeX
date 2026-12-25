@@ -180,20 +180,6 @@
       </Transition>
     </template>
   </SubscriptionsTabUi>
-  <FtPrompt
-    v-if="showRefreshWarning"
-    theme="readable-width"
-    :label="$t('Subscriptions.New Feed Refresh Warning Title')"
-    :extra-labels="[
-      $t('Subscriptions.New Feed Refresh Warning', { count: activeSubscriptionIds.size }, activeSubscriptionIds.size),
-      $t('Confirmations.Settings Hint')
-    ]"
-    :option-names="[$t('Yes'), $t('No'), $t('Confirmations.Never Ask Again')]"
-    :option-values="['refresh', 'cancel', 'neverAskAgain']"
-    :option-icons="[['fas', 'arrows-rotate'], ['fas', 'xmark'], ['fas', 'eye-slash']]"
-    autosize
-    @click="handleRefreshWarning"
-  />
 </template>
 
 <script setup>
@@ -203,7 +189,6 @@ import { useI18n } from 'vue-i18n'
 import FtAutoGrid from './FtAutoGrid/FtAutoGrid.vue'
 import FtElementList from './FtElementList/FtElementList.vue'
 import FtLazyListFeedItem from './FtListFeedItem/FtLazyListFeedItem.vue'
-import FtPrompt from './FtPrompt/FtPrompt.vue'
 import FtSkeletonGrid from './FtSkeletonGrid/FtSkeletonGrid.vue'
 import FtStatusMessage from './FtStatusMessage/FtStatusMessage.vue'
 import SubscriptionsTabUi from './SubscriptionsTabUi/SubscriptionsTabUi.vue'
@@ -309,13 +294,10 @@ const newFeedDataOverrides = {
 }
 useKeepAliveEffectScope()
 const {
-  activeSubscriptionIds,
   attemptedFetch,
   enabledFeeds,
-  handleRefreshWarning,
   isRefreshing,
-  refresh,
-  showRefreshWarning
+  refresh
 } = useRefreshAllSubscriptionFeeds()
 /** The refresh covers every enabled feed, but the New feed shows only the types the user includes */
 const newFeedSources = computed(() => getNewSubscriptionFeedSources(store.getters))
