@@ -385,7 +385,7 @@ import { localeTranslationPercentages } from '../../../i18n/index'
 import { getContentLanguageTag, resolveContentLanguage, YOUTUBE_CONTENT_LANGUAGES } from '../../../helpers/content-language'
 
 import allLocales from '../../../../../static/locales/activeLocales.json'
-import { initializePlatformInfo, supportsAutoPictureInPictureMinimize } from '../../../helpers/platform'
+import { supportsAutoPictureInPictureMinimize } from '../../../helpers/platform'
 import { getSharePlaylistId } from '../../../helpers/sharePlaylist'
 import { useLandingPageOptions } from '../../../composables/useLandingPageOptions'
 import { enabledPlatforms, setEnabledPlatforms } from '../../../helpers/enabledPlatforms'
@@ -421,10 +421,6 @@ defineProps({
 })
 
 const { locale, t } = useI18n()
-
-// The 'minimize' event doesn't fire on Wayland. This shared check starts during
-// app initialization, before settings can mount, and is cached for every view.
-initializePlatformInfo()
 
 // Favorites has its own entry in the share menu.
 const sharePlaylists = computed(() => store.getters.getAllPlaylists

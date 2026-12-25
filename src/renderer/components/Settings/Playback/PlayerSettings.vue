@@ -1200,7 +1200,7 @@ import {
   HOLD_PLAYBACK_RATE_MULTIPLIERS,
   normalizeHoldPlaybackRateMultiplier,
 } from '../../../helpers/holdPlaybackRate.js'
-import { initializePlatformInfo, supportsAutoPictureInPictureMinimize } from '../../../helpers/platform'
+import { supportsAutoPictureInPictureMinimize } from '../../../helpers/platform'
 import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../../helpers/player/autoQuality'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../../helpers/player/playbackRates'
 import { hasTouchScreen } from '../../../helpers/touchScreen'
@@ -1411,8 +1411,6 @@ const VIEWING_MODE_ICONS = {
 }
 
 const AUTO_PIP_TRIGGER_VALUES = ['tab', 'minimize', 'blur']
-
-initializePlatformInfo()
 
 const autoPictureInPictureTriggerLabels = computed(() => [
   t('Settings.Player Settings.Auto Picture in Picture.On Tab Change'),

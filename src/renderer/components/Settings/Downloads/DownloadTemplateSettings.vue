@@ -430,9 +430,7 @@ function saveTemplate() {
     showToast({ message: t('Downloads.Template Name Exists', { name }), icon: ['fas', 'circle-exclamation'] })
     return
   }
-  const templates = customTemplates.value.filter(template => (
-    template.name !== previousName && template.name !== name
-  ))
+  const templates = customTemplates.value.filter(template => template.name !== previousName)
   templates.push({ name, options: normalizedOptions(options) })
   store.dispatch('updateYtDlpDownloadTemplates', JSON.stringify(templates))
 

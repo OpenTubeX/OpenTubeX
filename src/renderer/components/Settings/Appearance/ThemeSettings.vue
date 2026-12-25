@@ -152,7 +152,7 @@ const fontNames = computed(() => [
 const fontGroups = computed(() => fontValues.value.map((font, index) =>
   index < bundledFonts.length ? 'bundled' : 'system'))
 
-async function loadSystemFonts() {
+function loadSystemFonts() {
   ensureAllBundledAppFontsLoaded()
   if (IS_CAPACITOR || systemFontsPromise !== null) return
 
@@ -164,12 +164,7 @@ async function loadSystemFonts() {
 
   loadingSystemFonts.value = true
   systemFontsPromise = fontRequest
-    .then(fonts => {
-      const families = fonts
-        .map(font => font.trim())
-        .filter(Boolean)
-      systemFonts.value = [...new Set(families)]
-    })
+    .then(fonts => { systemFonts.value = fonts })
     .catch(error => {
       console.error('Failed to load system fonts', error)
       showToast({ message: t('Settings.Theme Settings.Font.Unable to Load'), icon: ['fas', 'circle-exclamation'] })
@@ -177,8 +172,6 @@ async function loadSystemFonts() {
     .finally(() => {
       loadingSystemFonts.value = false
     })
-
-  await systemFontsPromise
 }
 
 </script>

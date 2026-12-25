@@ -298,7 +298,7 @@ import {
   normalizeAutomaticDownloadRule,
   parseAutomaticDownloadRules
 } from '../../../helpers/automaticDownloadRules'
-import { DEFAULT_DOWNLOAD_TEMPLATES } from '../../../helpers/downloadTemplates'
+import { DEFAULT_DOWNLOAD_TEMPLATES, parseCustomDownloadTemplates } from '../../../helpers/downloadTemplates'
 import { supportsThumbnailFolder } from '../../../helpers/thumbnailSaving'
 import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
 import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../../helpers/localSearch'
@@ -312,10 +312,7 @@ const thumbnailSavingEnabled = computed(() => supportsThumbnailFolder && store.g
 // Electron cannot detect metered connections; Android exposes both states.
 const isAndroid = process.env.IS_ANDROID
 /** @type {import('vue').ComputedRef<string[]>} */
-const conditions = computed(() => {
-  const value = store.getters.getYtDlpAutomaticDownloadConditions
-  return Array.isArray(value) ? value : []
-})
+const conditions = computed(() => store.getters.getYtDlpAutomaticDownloadConditions)
 
 /**
  * Only charging can be detected on desktop. Keeps the unmetered network
@@ -359,14 +356,7 @@ const { page: channelPage, hasMore: hasMoreChannels, displayedItems: displayedCh
   focusItem: index => automaticDownloadsContent.value?.querySelectorAll('.channelToggle .switch-input')[index]?.focus()
 })
 
-const customTemplates = computed(() => {
-  try {
-    const parsed = JSON.parse(store.getters.getYtDlpDownloadTemplates || '[]')
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
-})
+const customTemplates = computed(() => parseCustomDownloadTemplates(store.getters.getYtDlpDownloadTemplates))
 const templateNames = computed(() => [
   ...DEFAULT_DOWNLOAD_TEMPLATES.map(template => template.label(t)),
   ...customTemplates.value.map(template => template.name),

@@ -28,7 +28,7 @@
             @change="store.dispatch('updateYtDlpSource', $event)"
           />
           <FtSelect
-            v-if="!IS_IOS && ytDlpSource === 'managed'"
+            v-if="ytDlpSource === 'managed'"
             class="externalSoftwareSelect"
             :placeholder="t('Settings.External Software Settings.yt-dlp Channel')"
             :value="ytDlpChannel"
@@ -40,7 +40,7 @@
             @change="ytDlpChannel = $event"
           />
           <FtPathPicker
-            v-else-if="!IS_IOS"
+            v-else
             class="externalSoftwarePath"
             :label="t('Settings.External Software Settings.yt-dlp Executable Path')"
             placeholder="yt-dlp"
@@ -83,7 +83,7 @@
           </p>
         </div>
         <FtButton
-          v-if="!IS_IOS && ytDlpSource === 'managed'"
+          v-if="ytDlpSource === 'managed'"
           class="externalSoftwareToolAction"
           :label="ytDlpBinaryDownloadInProgress
             ? t('Settings.External Software Settings.Downloading yt-dlp')
@@ -219,7 +219,7 @@
     </div>
 
     <div
-      v-if="!IS_IOS && (ytDlpSource === 'managed' || ytDlpFfmpegSource === 'managed')"
+      v-if="ytDlpSource === 'managed' || ytDlpFfmpegSource === 'managed'"
       class="managedSoftwareControls"
     >
       <FtSelect
@@ -247,7 +247,6 @@
     </div>
   </FtSettingsSection>
   <FtSettingsSection
-    v-if="!IS_IOS"
     :title="t('Settings.External Software Settings.Restricted Playback Authentication')"
     :icon="['fas', 'key']"
   >
@@ -374,7 +373,6 @@ import { hasConfiguredRestrictedPlaybackAuthentication } from '../../../helpers/
 const { t } = useI18n()
 
 const YT_DLP_NAME = 'yt-dlp'
-const IS_IOS = process.env.IS_IOS
 const FFMPEG_TOOL_NAME = 'FFmpeg / FFprobe'
 const SOURCE_VALUES = ['system', 'managed']
 const CHANNEL_NAMES = ['Stable', 'Nightly', 'Master']
@@ -644,10 +642,6 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   clearTimeout(refreshTimeout)
-  systemInfoRequestId++
-  managedInfoRequestId++
-  activeBinaryDownloads.clear()
-  binaryDownloadPercentages.clear()
   removeProgressListener()
 })
 
@@ -731,10 +725,6 @@ async function downloadBinary(binary) {
     // leaving the failure unexplained
     showDownloadErrorToast(binary, { error: error.message })
   } finally {
-    if (activeBinaryDownloads.size === 0) {
-      binaryDownloadProgress.value = null
-      binaryDownloadPercentages.clear()
-    }
     // The progress listener checks the tools again.
     inProgress.value = false
   }

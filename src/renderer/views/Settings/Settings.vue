@@ -591,7 +591,7 @@ import {
   restoreOverlayScrollTop,
   updateOverlayScrollbars
 } from '../../helpers/overlayScrollbars'
-import { initializePlatformInfo, isLinuxWayland, supportsAutoPictureInPictureMinimize } from '../../helpers/platform'
+import { isLinuxWayland, supportsAutoPictureInPictureMinimize } from '../../helpers/platform'
 import { getWindowFieldPlacement } from '../../helpers/fixedBackground'
 import { getViewportHeight, getViewportWidth } from '../../helpers/viewport'
 import { createFrameWrite } from '../../helpers/frameWrite'
@@ -642,7 +642,6 @@ const emit = defineEmits(['search-target-opened'])
 
 const { locale, t } = useI18n()
 const normalizeSearchText = value => normalizeSettingsSearchText(value, locale.value)
-initializePlatformInfo()
 const settingsSearchSubsectionTargets = computed(() => ({
   subscriptions: [{
     search: t('Settings.Subscription Settings.Subscription Settings'),

@@ -326,8 +326,7 @@ const ignoredLanguages = computed(() => {
 const ignoredLanguageSet = computed(() => new Set(ignoredLanguages.value))
 
 function getLanguageName(code) {
-  const name = displayNames.value.of(code)
-  return name && name !== code ? name : code
+  return displayNames.value.of(code)
 }
 
 const availableLanguages = computed(() => COMMENT_TRANSLATION_LANGUAGE_CODES

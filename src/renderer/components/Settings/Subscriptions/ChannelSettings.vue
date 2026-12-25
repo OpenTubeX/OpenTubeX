@@ -623,7 +623,9 @@ const channelListContent = useTemplateRef('channelListContent')
 useScrollClamp(channelListContainer, channelListContent)
 
 watch(showManager, (open) => {
-  if (open) resetChannelPage()
+  if (!open) return
+  resetChannelPage()
+  failedChannelIds.clear()
 })
 
 /**
@@ -829,10 +831,6 @@ async function fetchMissingChannels() {
     fetchingMissingChannels = false
   }
 }
-
-watch(showManager, isManagerOpen => {
-  if (isManagerOpen) failedChannelIds.clear()
-})
 
 watch([showManager, channelEntries], ([isManagerOpen]) => {
   if (isManagerOpen) {

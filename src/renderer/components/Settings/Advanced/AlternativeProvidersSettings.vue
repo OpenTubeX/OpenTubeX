@@ -106,20 +106,13 @@
           @change="fallbackVideoCodec = $event"
         />
       </FtSettingsRow>
-      <FtSettingsRow
-        v-if="!showProxyVideosAsDisabled"
+      <FtSettingSwitchRow
+        v-if="usesInvidiousInstance(backendPreference, backendFallback)"
+        setting="proxyVideos"
         :title="t('Settings.Player Settings.Proxy Videos Through Invidious')"
         :description="t('Tooltips.Player Settings.Proxy Videos Through Invidious')"
         :icon="['fas', 'shield-halved']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Proxy Videos Through Invidious')"
-          hide-label
-          :default-value="showProxyVideosAsDisabled ? false : proxyVideos"
-          setting-key="proxyVideos"
-          @change="proxyVideos = $event"
-        />
-      </FtSettingsRow>
+      />
       <FtSettingSwitchRow
         v-if="backendPreference === 'yattee'"
         setting="yatteeProxyVideos"
@@ -282,7 +275,6 @@ import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtInput from '../../FtInput/FtInput.vue'
-import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtButton from '../../FtButton/FtButton.vue'
 
@@ -330,8 +322,6 @@ watch(preferredVideoCodec, (codec) => {
 /** @type {import('vue').ComputedRef<boolean>} */
 const backendFallback = computed(() => store.getters.getBackendFallback)
 
-const proxyVideos = useSetting('proxyVideos')
-
 const BACKEND_VALUES = process.env.SUPPORTS_LOCAL_API
   ? ['invidious', 'yattee', 'local']
   : ['invidious', 'yattee']
@@ -350,10 +340,6 @@ const backendNames = computed(() => {
 })
 
 const backendPreference = useSetting('backendPreference')
-
-const showProxyVideosAsDisabled = computed(() => {
-  return !usesInvidiousInstance(backendPreference.value, backendFallback.value)
-})
 
 // The connection test uses what was typed, even if the settings haven't been saved yet
 const yatteeServerUrl = ref(store.getters.getYatteeServerUrl)
