@@ -261,8 +261,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Абнаўляюцца жывыя трансляцыі з падпісак
   Refreshing Subscription Posts: Абнаўляюцца допісы з падпісак
   New Content: Новае змесціва
-  New Feed Refresh Warning Title: Абнавіць усе стужкі падпісак?
-  New Feed Refresh Warning: Абнаўленне ўсіх тыпаў змесціва для {count} падпіскі можа заняць шмат часу. Працягнуць? | Абнаўленне ўсіх тыпаў змесціва для {count} падпісак можа заняць шмат часу. Працягнуць? | Абнаўленне ўсіх тыпаў змесціва для {count} падпісак можа заняць шмат часу. Працягнуць?
   New Since Last Refresh: Новае з часу апошняга абнаўлення
   Mark As Seen: Пазначыць прагледжаным
   Mark All as Seen: Пазначыць усё прагледжаным
@@ -752,7 +750,6 @@ Settings:
       Closing Tabs: Закрыццём некалькіх укладак
       Loading Tabs: Загрузкай некалькіх укладак
       Unloading Tabs: Выгрузкай некалькіх укладак
-      Refreshing All Feeds: Абнаўленнем мноства падпісак
       Quitting With Running Downloads: 'Выхад або перазапуск падчас спамповак'
     Remember Tab Navigation History: "Памятаць гісторыю пераходаў назад і наперад ва ўкладках"
     New Tab Position:

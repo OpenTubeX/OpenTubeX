@@ -52,7 +52,7 @@ function fetchLiveTab(showScheduledLiveStreamsFirst, { activeRefresh = null, sho
     lacksExactPublicationDates,
     mergeExactPublicationDates,
     mergeUpcomingSubscriptionFeedPublished,
-    requestChannelPage: request => request(),
+    requestChannelPage: (_channel, _failedAttempts, request) => request(),
     getLocalChannelLiveStreams: async () => ({
       videos: [
         { videoId: 'scheduled', isUpcoming: true, premiereDate: new Date(scheduledTime), published: scheduledTime },
@@ -87,7 +87,7 @@ test('adds RSS announcement dates to scheduled Local API live streams when they 
 test('stops the RSS lookup when the refresh is cancelled', async () => {
   const controller = new AbortController()
   controller.abort()
-  const { requests, result } = fetchLiveTab(false, { activeRefresh: { controller } })
+  const { requests, result } = fetchLiveTab(false, { activeRefresh: { controller, pageOnlyChannels: new Map() } })
   const { videos } = await result
 
   assert.equal(videos[0].subscriptionFeedPublished, undefined)
@@ -97,7 +97,7 @@ test('stops the RSS lookup when the refresh is cancelled', async () => {
 test('stops waiting for a stalled RSS parser when the refresh is cancelled', async () => {
   const controller = new AbortController()
   const { result } = fetchLiveTab(false, {
-    activeRefresh: { controller },
+    activeRefresh: { controller, pageOnlyChannels: new Map() },
     beforeParse: () => { controller.abort(); return new Promise(() => {}) }
   })
   const { videos } = await result

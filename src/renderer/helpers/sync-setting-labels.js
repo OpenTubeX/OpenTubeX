@@ -76,7 +76,6 @@ export const SYNC_SETTING_LABELS = {
   pausePreloadingOnMeteredNetworks: 'Settings.Player Settings.Pause Preloading on Metered Networks',
   confirmLoadMultipleTabs: 'Settings.General Settings.Confirmation Options.Loading Tabs',
   confirmQuitWithRunningDownloads: 'Settings.General Settings.Confirmation Options.Quitting With Running Downloads',
-  confirmRefreshAllFeeds: 'Settings.General Settings.Confirmation Options.Refreshing All Feeds',
   confirmUnloadMultipleTabs: 'Settings.General Settings.Confirmation Options.Unloading Tabs',
   contentLanguage: 'Settings.General Settings.Content Language.Content Language',
   contextMenuSearchEngines: 'Settings.Context Menu Search Settings.Context Menu Search Settings',

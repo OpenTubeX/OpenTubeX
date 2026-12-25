@@ -244,8 +244,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Obnovujú sa živé prenosy z odberov
   Refreshing Subscription Posts: Obnovujú sa príspevky z odberov
   New Content: Nový obsah
-  New Feed Refresh Warning Title: Obnoviť všetky kanály odberov?
-  New Feed Refresh Warning: Obnovenie všetkých typov obsahu pre 1 odber môže trvať dlho. Chcete pokračovať? | Obnovenie všetkých typov obsahu pre {count} odbery môže trvať dlho. Chcete pokračovať? | Obnovenie všetkých typov obsahu pre {count} odberov môže trvať dlho. Chcete pokračovať?
   New Since Last Refresh: Nové od posledného obnovenia
   Mark As Seen: Označiť ako zobrazené
   Mark All as Seen: Označiť všetko ako zobrazené
@@ -725,7 +723,6 @@ Settings:
       Closing Tabs: Zavretím viacerých kariet
       Loading Tabs: Načítaním viacerých kariet
       Unloading Tabs: Uvoľnením viacerých kariet
-      Refreshing All Feeds: Obnovením mnohých odberov
       Quitting With Running Downloads: 'Ukončenie alebo reštart počas prebiehajúceho sťahovania'
     Remember Tab Navigation History: "Zapamätať si históriu Späť a Dopredu na kartách"
     New Tab Position:

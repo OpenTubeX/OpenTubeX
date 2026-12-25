@@ -265,8 +265,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: در حال تازه‌سازی پخش‌های زنده اشتراک‌ها
   Refreshing Subscription Posts: در حال تازه‌سازی پست‌های اشتراک‌ها
   New Content: محتوای جدید
-  New Feed Refresh Warning Title: همه خوراک‌های اشتراک تازه‌سازی شوند؟
-  New Feed Refresh Warning: تازه‌سازی همه انواع محتوا برای {count} اشتراک ممکن است زمان زیادی ببرد. می‌خواهید ادامه دهید؟ | تازه‌سازی همه انواع محتوا برای {count} اشتراک ممکن است زمان زیادی ببرد. می‌خواهید ادامه دهید؟
   New Since Last Refresh: جدید از آخرین تازه‌سازی
   Mark As Seen: علامت‌گذاری به‌عنوان دیده‌شده
   Mark All as Seen: علامت‌گذاری همه به‌عنوان دیده‌شده
@@ -753,7 +751,6 @@ Settings:
       Closing Tabs: بستن چند زبانه
       Loading Tabs: بارگذاری چند زبانه
       Unloading Tabs: خارج کردن چند زبانه از حافظه
-      Refreshing All Feeds: تازه‌سازی اشتراک‌های زیاد
       Quitting With Running Downloads: 'خروج یا راه‌اندازی دوباره هنگام اجرای دانلودها'
     Remember Tab Navigation History: "به خاطر سپردن تاریخچه عقب و جلوی زبانه‌ها"
     New Tab Position:

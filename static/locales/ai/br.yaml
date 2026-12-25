@@ -244,8 +244,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: "Oc'h adkargañ skignadoù war-eeun ar c'houmanantoù"
   Refreshing Subscription Posts: "Oc'h adkargañ pennadoù ar c'houmanantoù"
   New Content: "Endalc'had nevez"
-  New Feed Refresh Warning Title: "Adkargañ holl wazhioù ar c'houmanantoù?"
-  New Feed Refresh Warning: "Adkargañ an holl zoareoù endalc'had evit {count} c'houmanant a c'hall padout pell. Kenderc'hel? | Adkargañ an holl zoareoù endalc'had evit {count} goumanant a c'hall padout pell. Kenderc'hel? | Adkargañ an holl zoareoù endalc'had evit {count} c'houmanant a c'hall padout pell. Kenderc'hel? | Adkargañ an holl zoareoù endalc'had evit {count} c'houmanant a c'hall padout pell. Kenderc'hel? | Adkargañ an holl zoareoù endalc'had evit {count} koumanant a c'hall padout pell. Kenderc'hel?"
   New Since Last Refresh: "Nevez abaoe an adkargañ diwezhañ"
   Mark As Seen: "Merkañ evel gwelet"
   Mark All as Seen: "Merkañ pep tra evel gwelet"
@@ -725,7 +723,6 @@ Settings:
       Closing Tabs: "Serriñ meur a ivinell"
       Loading Tabs: "Kargañ meur a ivinell"
       Unloading Tabs: "Diskargañ meur a ivinell"
-      Refreshing All Feeds: "Freskaat kalz a goumanantoù"
       Quitting With Running Downloads: 'Kuitaat pe adloc''hañ e-pad ma ez eus pellgargadurioù o vont en-dro'
     Remember Tab Navigation History: "Derc'hel soñj eus istor a-dreñv hag a-raok an ivinelloù"
     New Tab Position:

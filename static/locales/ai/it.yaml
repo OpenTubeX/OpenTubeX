@@ -244,8 +244,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Aggiornamento delle dirette delle iscrizioni
   Refreshing Subscription Posts: Aggiornamento dei post delle iscrizioni
   New Content: Nuovi contenuti
-  New Feed Refresh Warning Title: Aggiornare tutti i feed delle iscrizioni?
-  New Feed Refresh Warning: Aggiornare tutti i tipi di contenuto per 1 iscrizione può richiedere molto tempo. Vuoi continuare? | Aggiornare tutti i tipi di contenuto per {count} iscrizioni può richiedere molto tempo. Vuoi continuare? | Aggiornare tutti i tipi di contenuto per {count} iscrizioni può richiedere molto tempo. Vuoi continuare?
   New Since Last Refresh: Novità dall'ultimo aggiornamento
   Mark As Seen: Segna come visto
   Mark All as Seen: Segna tutto come visto
@@ -725,7 +723,6 @@ Settings:
       Closing Tabs: Chiudere più schede
       Loading Tabs: Caricare più schede
       Unloading Tabs: Scaricare più schede dalla memoria
-      Refreshing All Feeds: Aggiornare molte iscrizioni
       Quitting With Running Downloads: 'Uscita o riavvio con download in corso'
     Remember Tab Navigation History: "Ricorda la cronologia avanti e indietro delle schede"
     New Tab Position:

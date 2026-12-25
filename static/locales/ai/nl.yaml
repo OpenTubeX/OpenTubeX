@@ -244,8 +244,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Livestreams van abonnementen vernieuwen
   Refreshing Subscription Posts: Berichten van abonnementen vernieuwen
   New Content: Nieuwe content
-  New Feed Refresh Warning Title: Alle abonnementsfeeds vernieuwen?
-  New Feed Refresh Warning: Alle contenttypen vernieuwen voor 1 abonnement kan lang duren. Wil je doorgaan? | Alle contenttypen vernieuwen voor {count} abonnementen kan lang duren. Wil je doorgaan?
   New Since Last Refresh: Nieuw sinds de laatste vernieuwing
   Mark As Seen: Markeren als gezien
   Mark All as Seen: Alles markeren als gezien
@@ -730,7 +728,6 @@ Settings:
       Closing Tabs: Meerdere tabbladen sluiten
       Loading Tabs: Meerdere tabbladen laden
       Unloading Tabs: Meerdere tabbladen uit het geheugen verwijderen
-      Refreshing All Feeds: Veel abonnementen vernieuwen
       Quitting With Running Downloads: 'Afsluiten of herstarten terwijl er downloads lopen'
     Remember Tab Navigation History: "Terug- en vooruitgeschiedenis van tabbladen onthouden"
     New Tab Position:

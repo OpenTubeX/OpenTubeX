@@ -1,4 +1,5 @@
 import { buildRequestDiagnostic } from '../renderer/helpers/api/requestDiagnostics.js'
+import { mapConcurrently } from '../renderer/helpers/concurrent-map.js'
 
 const FEED_TYPES = ['videos', 'shorts', 'live', 'posts']
 const CATEGORIES = { videos: 'subscription videos', shorts: 'subscription Shorts', live: 'subscription live streams', posts: 'subscription posts' }
@@ -120,9 +121,9 @@ export function createSubscriptionBackgroundScheduler({ fetchChannel, saveResult
           }
           // Bound concurrent HTTP and memory, and share each response across profiles.
           const refreshChannels = async (ids, retryLaterOnFailure) => {
-            for (let index = 0; index < ids.length && !controller.signal.aborted; index += 4) {
-              await Promise.all(ids.slice(index, index + 4).map(channelId => refreshChannel(channelId, retryLaterOnFailure)))
-            }
+            await mapConcurrently(ids, 4, async channelId => {
+              if (!controller.signal.aborted) await refreshChannel(channelId, retryLaterOnFailure)
+            })
           }
           await refreshChannels(channelIds, true)
           await refreshChannels(retryLater, false)

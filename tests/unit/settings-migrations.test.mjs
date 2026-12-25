@@ -1242,7 +1242,7 @@ const LEGACY_SETTING_CASES = [
   [{ ytDlpSubtitleUseCookies: true }, { ytDlpCookieUses: ['downloads', 'subtitles'] }],
   [{ showFcastButton: true, showDlnaCastButton: false }, { castProtocols: ['fcast'] }],
   [{ ytDlpAutomaticDownloadsRequireCharging: true }, { ytDlpAutomaticDownloadConditions: ['charging'] }],
-  [{ updateRelativeTimestamps: false, monoAudio: true, scrollMiniPlayerOnAllTabs: true }, {}],
+  [{ updateRelativeTimestamps: false, monoAudio: true, scrollMiniPlayerOnAllTabs: true, confirmRefreshAllFeeds: false }, {}],
   [{ showSubscriptionRefreshToast: false }, { showProgressBarToast: false }],
   [{ hideLiveChat: true }, { hideLiveChat: true, hideLiveChatReplay: true }, { sync: false }],
   [{ generalAutoLoadMorePaginatedItemsEnabled: false }, { generalAutoLoadMorePaginatedItemsEnabled: false, autoLoadComments: false }],

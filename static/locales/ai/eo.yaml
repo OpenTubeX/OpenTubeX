@@ -294,8 +294,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Aktualigado de abonaj tujelsendoj
   Refreshing Subscription Posts: Aktualigado de abonaj afiŝoj
   New Content: Nova enhavo
-  New Feed Refresh Warning Title: Ĉu aktualigi ĉiujn abonfluojn?
-  New Feed Refresh Warning: Aktualigi ĉiujn enhavotipojn por 1 abono povas daŭri longe. Ĉu vi volas daŭrigi? | Aktualigi ĉiujn enhavotipojn por {count} abonoj povas daŭri longe. Ĉu vi volas daŭrigi?
   New Since Last Refresh: Nova ekde la lasta aktualigo
   Mark As Seen: Marki kiel vidita
   Mark All as Seen: Marki ĉion kiel vidita
@@ -812,7 +810,6 @@ Settings:
       Closing Tabs: Fermi plurajn langetojn
       Loading Tabs: Ŝargi plurajn langetojn
       Unloading Tabs: Malŝargi plurajn langetojn
-      Refreshing All Feeds: Aktualigi multajn abonojn
       Quitting With Running Downloads: 'Fermado aŭ restartigo dum elŝutoj funkcias'
     Always Use Backup Media Server: Ĉiam uzi rezervan medioservilon
     Switch to New Tabs: "Ŝalti al novaj langetoj"

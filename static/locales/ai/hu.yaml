@@ -244,8 +244,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Feliratkozások élő közvetítéseinek frissítése
   Refreshing Subscription Posts: Feliratkozások bejegyzéseinek frissítése
   New Content: Új tartalom
-  New Feed Refresh Warning Title: Frissíti az összes feliratkozási hírfolyamot?
-  New Feed Refresh Warning: Az összes tartalomtípus frissítése 1 feliratkozásnál sokáig tarthat. Folytatja? | Az összes tartalomtípus frissítése {count} feliratkozásnál sokáig tarthat. Folytatja?
   New Since Last Refresh: Új az utolsó frissítés óta
   Mark As Seen: Megjelölés látottként
   Mark All as Seen: Összes megjelölése látottként
@@ -725,7 +723,6 @@ Settings:
       Closing Tabs: Több lap bezárása
       Loading Tabs: Több lap betöltése
       Unloading Tabs: Több lap kiürítése
-      Refreshing All Feeds: Sok feliratkozás frissítése
       Quitting With Running Downloads: 'Kilépés vagy újraindítás folyamatban lévő letöltések közben'
     Remember Tab Navigation History: "A lapok előre-vissza előzményeinek megjegyzése"
     New Tab Position:

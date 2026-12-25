@@ -244,8 +244,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: 正在刷新订阅直播
   Refreshing Subscription Posts: 正在刷新订阅帖子
   New Content: 新内容
-  New Feed Refresh Warning Title: 要刷新所有订阅源吗？
-  New Feed Refresh Warning: 为 {count} 个订阅刷新所有内容类型可能需要很长时间。要继续吗？
   New Since Last Refresh: 上次刷新后的新内容
   Mark As Seen: 标记为已看
   Mark All as Seen: 全部标记为已看
@@ -725,7 +723,6 @@ Settings:
       Closing Tabs: 关闭多个标签页
       Loading Tabs: 加载多个标签页
       Unloading Tabs: 卸载多个标签页
-      Refreshing All Feeds: 刷新大量订阅
       Quitting With Running Downloads: '在下载进行中时退出或重启'
     Remember Tab Navigation History: "记住标签页的后退和前进历史"
     New Tab Position:

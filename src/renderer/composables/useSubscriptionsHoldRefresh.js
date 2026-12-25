@@ -44,10 +44,5 @@ export function useSubscriptionsHoldRefresh() {
     }
   }
 
-  return {
-    activeSubscriptionIds: refreshAllFeeds.activeSubscriptionIds,
-    handleRefreshWarning: refreshAllFeeds.handleRefreshWarning,
-    refresh,
-    showRefreshWarning: refreshAllFeeds.showRefreshWarning
-  }
+  return { refresh }
 }

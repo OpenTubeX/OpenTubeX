@@ -632,7 +632,7 @@ function openCreatePlaylistPrompt() {
 
 const updateQueryDebounce = debounce(/** @param {string} query_ */(query_) => {
   query.value = query_
-}, 500)
+}, 250)
 
 onMounted(() => {
   window.addEventListener('resize', releaseSearchMinHeight)

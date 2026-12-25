@@ -244,8 +244,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Uppdaterar liveströmmar från prenumerationer
   Refreshing Subscription Posts: Uppdaterar inlägg från prenumerationer
   New Content: Nytt innehåll
-  New Feed Refresh Warning Title: Uppdatera alla prenumerationsflöden?
-  New Feed Refresh Warning: Det kan ta lång tid att uppdatera alla innehållstyper för 1 prenumeration. Vill du fortsätta? | Det kan ta lång tid att uppdatera alla innehållstyper för {count} prenumerationer. Vill du fortsätta?
   New Since Last Refresh: Nytt sedan senaste uppdateringen
   Mark As Seen: Markera som sett
   Mark All as Seen: Markera allt som sett
@@ -725,7 +723,6 @@ Settings:
       Closing Tabs: Flera flikar stängs
       Loading Tabs: Flera flikar läses in
       Unloading Tabs: Flera flikar frigörs
-      Refreshing All Feeds: Många prenumerationer uppdateras
       Quitting With Running Downloads: 'Avsluta eller starta om medan nedladdningar pågår'
     Remember Tab Navigation History: "Kom ihåg flikarnas bakåt- och framåthistorik"
     New Tab Position:

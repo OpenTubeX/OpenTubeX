@@ -1596,149 +1596,37 @@ test.describe('new feed content types', () => {
   })
 })
 
-test.describe('large new feed refresh', () => {
-  const subscriptions = Array.from({ length: 126 }, (_, index) => ({
-    id: `UC${String(index).padStart(22, '0')}`,
-    name: `Channel ${index}`,
-    thumbnail: ''
-  }))
-
+test.describe('new feed with RSS feeds', () => {
   test.use({
     seed: {
       settings: {
         ...commonSettings,
-        showNewSubscriptionFeedIndicators: false
+        newSubscriptionFeedView: 'tabbed',
+        enableRssFeeds: true,
+        followedRssFeeds: [{ url: 'https://rss.example.test/feed.xml', title: 'Example feed' }]
       },
-      profiles: [profile(subscriptions)]
+      profiles: [profile(Array.from({ length: 126 }, (_, index) => ({
+        id: `UC${String(index).padStart(22, '0')}`,
+        name: `Channel ${index}`,
+        thumbnail: ''
+      })))]
     }
   })
 
-  test('warns before refreshing all feeds', async ({ page }) => {
-    await goTo(page, 'subscriptions')
-    await page.locator('[data-subscription-feed-tab="all"]').click()
-    await expect(page.getByText('There is no new content.')).toBeVisible()
-
-    const refreshNewContent = page.getByRole('button', { name: /Refresh New content/ })
-    await expect(refreshNewContent).toBeVisible()
-    await refreshNewContent.click()
-    await expect(page.getByRole('heading', { name: 'Refresh all subscription feeds?' })).toBeVisible()
-    await expect(page.getByText(/126 subscriptions can take a long time/)).toBeVisible()
-    expect(await page.locator('.promptCard').evaluate(
-      element => element.scrollHeight <= element.clientHeight
-    )).toBe(true)
-
-    await page.getByRole('button', { name: 'No', exact: true }).click()
-    await expect(page.getByRole('heading', { name: 'Refresh all subscription feeds?' })).toHaveCount(0)
-    await expect(page.getByText('There is no new content.')).toBeVisible()
-
-    // "Never ask again" refreshes and turns the confirmation off
+  test('reloading all feeds from the RSS tab can be cancelled there', async ({ page }) => {
     await page.route(/^https?:\/\//, route => route.fulfill({ status: 404, body: '' }))
-    await page.evaluate(() => {
-      window.__refreshStarts = 0
-      window.$store.watch(state => state.subscriptionCache.subscriptionFeedRefreshInProgress, refreshing => {
-        if (refreshing) window.__refreshStarts++
-      })
-    })
-    await refreshNewContent.click()
-    await page.getByRole('button', { name: 'Never ask again' }).click()
-    await expect(page.getByRole('heading', { name: 'Refresh all subscription feeds?' })).toHaveCount(0)
-    await expect.poll(() => page.evaluate(() => window.$store.getters.getConfirmRefreshAllFeeds)).toBe(false)
-    // Refreshing all feeds refreshes each feed type in turn, and each one
-    // toggles the flag, so a single refresh can count more than one start.
-    await expect.poll(() => page.evaluate(() => window.__refreshStarts)).toBeGreaterThan(0)
+    await goTo(page, 'subscriptions')
+    const newTab = page.locator('[data-subscription-feed-tab="all"]')
+    await newTab.click()
+    await page.locator('[data-new-feed-rss-tab]').click()
+    await newTab.click({ button: 'right' })
+    await page.getByRole('menu', { name: 'Context menu' }).getByRole('menuitem', { name: 'Reload All Feeds' }).click()
 
+    // The RSS tab shows and cancels the subscription refresh it started
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getSubscriptionFeedRefreshInProgress)).toBe(true)
     await page.locator('.subscriptionsHeader').getByRole('button', { name: 'Cancel Refresh' }).click()
-    await expect(refreshNewContent).toHaveAttribute('aria-disabled', 'false')
-    await page.evaluate(() => { window.__refreshStarts = 0 })
-    await refreshNewContent.click()
-    await expect.poll(() => page.evaluate(() => window.__refreshStarts)).toBeGreaterThan(0)
-    await expect(page.getByRole('heading', { name: 'Refresh all subscription feeds?' })).toHaveCount(0)
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getSubscriptionFeedRefreshInProgress)).toBe(false)
   })
-
-  test.describe('with RSS feeds', () => {
-    test.use({
-      seed: {
-        settings: {
-          ...commonSettings,
-          newSubscriptionFeedView: 'tabbed',
-          enableRssFeeds: true,
-          followedRssFeeds: [{ url: 'https://rss.example.test/feed.xml', title: 'Example feed' }]
-        },
-        profiles: [profile(subscriptions)]
-      }
-    })
-
-    test('reloading all feeds from the RSS tab asks too and can be cancelled there', async ({ page }) => {
-      await page.route(/^https?:\/\//, route => route.fulfill({ status: 404, body: '' }))
-      await goTo(page, 'subscriptions')
-      const newTab = page.locator('[data-subscription-feed-tab="all"]')
-      await newTab.click()
-      await page.locator('[data-new-feed-rss-tab]').click()
-      await newTab.click({ button: 'right' })
-      await page.getByRole('menu', { name: 'Context menu' }).getByRole('menuitem', { name: 'Reload All Feeds' }).click()
-      await expect(page.getByRole('heading', { name: 'Refresh all subscription feeds?' })).toBeVisible()
-      await page.getByRole('button', { name: 'Yes', exact: true }).click()
-      await expect(page.getByRole('heading', { name: 'Refresh all subscription feeds?' })).toHaveCount(0)
-
-      // The RSS tab shows and cancels the subscription refresh it started
-      await expect.poll(() => page.evaluate(() => window.$store.getters.getSubscriptionFeedRefreshInProgress)).toBe(true)
-      await page.locator('.subscriptionsHeader').getByRole('button', { name: 'Cancel Refresh' }).click()
-      await expect.poll(() => page.evaluate(() => window.$store.getters.getSubscriptionFeedRefreshInProgress)).toBe(false)
-    })
-  })
-
-  for (const view of ['combined', 'tabbed']) {
-    test.describe(`confirmation while saving in ${view} view`, () => {
-      test.use({
-        seed: {
-          settings: { ...commonSettings, newSubscriptionFeedView: view },
-          profiles: [profile(subscriptions)],
-          subscriptionCache: [{
-            _id: subscriptions[0].id,
-            videos: [video('large-feed-new', 'New video in a large profile', now - HOUR, {
-              author: subscriptions[0].name,
-              authorId: subscriptions[0].id,
-              isNewInSubscriptionFeed: true
-            })],
-            videosTimestamp: new Date(now).toISOString()
-          }]
-        }
-      })
-
-      test('shows the refresh confirmation during saving and retains its focus afterward', async ({ page }, testInfo) => {
-        await goTo(page, 'subscriptions')
-        await page.locator('[data-subscription-feed-tab="all"]').click()
-        await expect(page.getByText('New video in a large profile', { exact: true })).toBeVisible()
-        await holdSeenMarks(page)
-        try {
-          await page.getByRole('button', { name: 'Mark all as seen' }).click()
-          await expect.poll(() => page.evaluate(() => !!window.__finishSavingSeenMarks)).toBe(true)
-          await expect(page.getByText('There is no new content.', { exact: true })).toBeVisible()
-          await expect(page.locator('#subscriptionsPanel.newFeed')).toHaveAttribute('role', 'tabpanel')
-          await page.keyboard.press('r')
-          const dialog = page.getByRole('dialog', { name: 'Refresh all subscription feeds?' })
-          await expect(dialog).toBeVisible({ timeout: 1000 })
-          await expect(dialog.getByText(/126 subscriptions can take a long time/)).toBeVisible()
-          await dialog.evaluate(element => { window.__refreshConfirmation = element })
-          const cancel = dialog.getByRole('button', { name: 'No', exact: true })
-          await cancel.focus()
-          await dialog.screenshot({ path: testInfo.outputPath('refresh-confirmation-during-save.png') })
-
-          await page.evaluate(() => window.__finishSavingSeenMarks())
-          await expect.poll(() => page.evaluate(() => window.__seenMarksSaved)).toBe(true)
-          await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-          await expect(page.locator('#subscriptionsPanel.newFeed')).toHaveAttribute('role', 'tabpanel')
-          expect(await dialog.evaluate(element => element === window.__refreshConfirmation)).toBe(true)
-          await expect(cancel).toBeFocused()
-          await cancel.click()
-          await expect(dialog).toHaveCount(0)
-          await expect(page.getByText('There is no new content.', { exact: true })).toBeVisible()
-        } finally {
-          await page.evaluate(() => window.__finishSavingSeenMarks?.())
-        }
-      })
-    })
-  }
 })
 
 test.describe('large combined new feed', () => {
