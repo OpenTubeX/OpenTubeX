@@ -318,8 +318,6 @@ Subscriptions:
     Channel Already Followed: Du folgst diesem Kanal bereits.
     Channel Could Not Be Loaded: Der Kanal konnte nicht geladen werden.
     No Platform Channels: Du folgst noch keinen Kanälen auf {platform}.
-    Unfollow Channel: '{channel} entfolgen'
-    Go To Channel: '{channel} öffnen'
     Follow: Folgen
     Following: Gefolgt
     Clips: Clips
@@ -866,10 +864,6 @@ Settings:
       Automatic: Automatisch
       Phone: Smartphone
       Tablet: Tablet
-    Playback Engine:
-      Playback Engine: Wiedergabe-Engine
-      yt-dlp: yt-dlp
-      Built-in: Integriert
     Fallback to Non-Preferred Backend on Failure: Bei Ausfall auf nicht bevorzugtes Backend zurückgreifen
     Always Use Backup Media Server: Immer Ausweich-Medienserver verwenden
     Enable Search Suggestions: Suchvorschläge aktivieren
@@ -1021,7 +1015,6 @@ Settings:
     Switch to New Tabs: Zu neuen Tabs wechseln
     Switch to New Tabs Description: „In neuem Tab öffnen“ und {modifier}+Klick auf einen Link wechseln zum neuen Tab.
     Remember Tab Navigation History: "Zurück- und Vorwärtsverlauf von Tabs merken"
-    Confirm Before Closing App: Bestätigen vor dem Beenden von OpenTubeX
     Reduced Motion:
       Reduced Motion: Bewegungen reduzieren
       System: System
@@ -1425,7 +1418,6 @@ Settings:
       Audio: Audio
       Video: Video
       Seek Bar and Overlay: Zeitleiste und Overlay
-      Casting: Übertragen
       Volume Boost Description: Macht leise Videos lauter
       Mono Audio Description: Spielt beide Audiokanäle auf beiden Ohren ab
       Music Mode Description: Spielt mit 1× ab und startet Videos von vorn
@@ -1522,17 +1514,7 @@ Settings:
     Enable Theatre Mode by Default: Kinomodus standardmäßig aktivieren
     Default Volume: Standard-Lautstärke
     Default Playback Rate: "Standard-Wiedergabegeschwindigkeit"
-    Remember Playback Speed Per Channel: Wiedergabegeschwindigkeit pro Kanal merken
-    Auto Update Channel Playback Speed: Beim Ändern über Player-Optionen automatisch aktualisieren
     Use Quick Playback Speed Bar: Schnelle Wiedergabegeschwindigkeitsleiste verwenden
-    Manage Channel Playback Speeds: Kanalspezifische Wiedergabegeschwindigkeiten verwalten
-    Channel Playback Speed Manager: Verwaltung der Wiedergabegeschwindigkeiten
-    No Saved Playback Speeds: Keine gespeicherten Wiedergabegeschwindigkeiten
-    Remember Video Quality Per Channel: Videoqualität pro Kanal merken
-    Auto Update Channel Video Quality: Beim Ändern über Player-Optionen automatisch aktualisieren
-    Manage Channel Video Qualities: Kanalspezifische Videoqualitäten verwalten
-    Channel Video Quality Manager: Verwaltung der Videoqualitäten
-    No Saved Video Qualities: Keine gespeicherten Videoqualitäten
     Playback Speed: Wiedergabegeschwindigkeit
     Default Media Format:
       Dash Formats: "Adaptiv (DASH)"
@@ -1807,7 +1789,6 @@ Settings:
     Clear Video Metadata Cache: Videometadaten-Cache leeren
     Are you sure you want to clear the video metadata cache?: Möchtest du die zwischengespeicherten Videotitel, Vorschaubilder und Beschreibungen wirklich löschen?
     Failed to clear video metadata cache: Videometadaten-Cache konnte nicht geleert werden
-    Video Metadata Cache Size: 'Videometadaten-Cache: {size}'
   Storage Settings:
     Storage: Speicher
     Downloaded Media: Erfasste heruntergeladene Medien
@@ -1976,7 +1957,6 @@ Settings:
     Import selected data: Ausgewählte Daten importieren
     No supported Takeout data: In diesem ZIP wurden keine unterstützten YouTube-Daten gefunden.
     Unsupported ZIP compression: Diese ZIP-Datei verwendet eine Komprimierung, die OpenTubeX nicht lesen kann. Importiere die Originaldatei oder packe sie mit der Standard-ZIP-Komprimierung neu.
-    Profile Directory: Profilverzeichnis
     Open Profile Directory: Profilverzeichnis öffnen
     How do I import my subscriptions?: Wie importiere ich meine Abos?
     Unknown data key: Unbekannter Datenschlüssel
@@ -2014,9 +1994,6 @@ Settings:
     Playlist File: Playlist-Datei
     Subscription File: Abo-Datei
     History File: Verlaufsdatei
-    Export Playlists For Older OpenTubeX Versions:
-      Label: Playlists für ältere OpenTubeX-Versionen exportieren
-      Tooltip: "Diese Option exportiert Videos aus allen Playlists in eine Playlist namens „Favoriten“.\nSo kannst du Playlists für eine ältere Version von OpenTubeX exportieren und importieren:\n1. Exportiere deine Playlists, wenn diese Option aktiviert ist.\n2. Lösche alle deine bestehenden Playlists mit der Option „Alle Playlists entfernen“ unter den Datenschutzeinstellungen.\n3. Starte die ältere Version von OpenTubeX und importiere die exportierten Playlists.\""
     Search history file: Suchverlaufsdatei
     Search history: Suchverlauf
     Import search history: Suchverlauf importieren
@@ -2038,7 +2015,6 @@ Settings:
     Import history formats: 'Unterstützte Formate: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube backup (.json), Invidious (.json), NewPipe backup (.zip)'
     Import playlists formats: 'Unterstützte Formate: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe backup (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Unterstützte Formate: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe backup (.zip), LibreTube backup (.json)'
-    Channel playback speeds: Kanal-Wiedergabegeschwindigkeiten
     Import channel playback speeds: Kanal-Wiedergabegeschwindigkeiten importieren
     Channel playback speeds file: Datei mit Kanal-Wiedergabegeschwindigkeiten
     Import channel playback speeds formats: 'Unterstützte Formate: Speicher des Userscripts {script} (.json)'
@@ -2318,8 +2294,6 @@ Settings:
     Remove Watched Videos: Downloads nach dem Ansehen entfernen
     Remove Watched Videos Description: Löscht Video- und Audio-Downloads, sobald sie als angesehen zählen.
     Remove Watched Videos To Trash Description: Verschiebt Video- und Audio-Downloads in den Papierkorb, sobald sie als angesehen zählen.
-    Templates Hint: Benutzerdefinierte Download-Vorlagen können im Download-Dialog erstellt und verwaltet werden, der sich unterhalb des Video-Players befindet.
-    External Software Hint: yt-dlp und FFmpeg werden in den Einstellungen für externe Software konfiguriert.
     Enable Downloads: Downloads aktivieren
     Download Templates: Downloadvorlagen
     Manage Download Templates: Downloadvorlagen verwalten ({templateCount})
@@ -2406,10 +2380,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Erkannte FFmpeg-/FFprobe-Version: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg wurde noch nicht heruntergeladen. Klicke auf die Schaltfläche unten, um es herunterzuladen.
     System FFmpeg Missing Warning: FFmpeg wurde auf deinem System nicht gefunden. Es wird zum Zusammenführen von Video und Audio sowie zur Audiokonvertierung benötigt. Installiere es, lege unten einen benutzerdefinierten Pfad fest oder wechsle die Quelle auf „Von OpenTubeX verwaltet“.
-    Download FFmpeg: FFmpeg herunterladen
-    Update FFmpeg: FFmpeg aktualisieren
     Checking FFmpeg: FFmpeg wird überprüft…
-    Downloading FFmpeg: FFmpeg wird heruntergeladen…
     Managed Tool Already Current Template: '{tool} {version} ist bereits auf dem neuesten Stand'
     Managed Tool Errors:
       Removed: Die heruntergeladene Datei wurde entfernt, höchstwahrscheinlich von einer Antivirensoftware
@@ -2891,7 +2862,6 @@ About:
   Website: Website
   Credits: Danksagungen
   FAQ: Häufig gestellte Fragen
-  Email: E-Mail
   Beta: Beta
   Donate: Spenden
   Help: Hilfe
@@ -2905,7 +2875,6 @@ About:
   GitHub issues: GitHub Issue-Tracker
   Report a problem: Problem melden
   Show tutorial: Tutorial anzeigen
-  OpenTubeX Wiki: OpenTubeX-Wiki
   GitHub releases: GitHub-Veröffentlichungen
   Downloads: Downloads
   Changelog: Änderungsprotokoll
@@ -2914,7 +2883,6 @@ About:
   AGPLv3: AGPLv3
   Licensed under the {licenseLink}: Lizenziert unter der {licenseLink}
   Please read the {roomRulesLink}: Bitte lies die {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX wird ermöglicht durch {creditsPageLink}
   Commit: Commit
   Project: Projekt
   Community: Community
@@ -3835,7 +3803,6 @@ Profile:
   Profile Icon: Profilsymbol
   Choose an Emoji: Emoji auswählen
   Custom Emoji: Benutzerdefiniertes Emoji
-  Emoji: Emoji
   Choose Image: Bild auswählen
   Crop Image: Bild zuschneiden
   Zoom: Zoom
@@ -3901,7 +3868,6 @@ Tooltips:
     Ignore System Haptics Setting: Bei langem Drücken und Gesten vibrieren, auch wenn das haptische Feedback in den Android-Einstellungen ausgeschaltet ist.
     Share Menu Playlist: Der Playlist-Eintrag im Teilen-Menü des Systems speichert Videos in dieser Playlist.
     Use AI Translation Completions: Füllt Lücken in den von Menschen erstellten Übersetzungen mit KI-generiertem Text. Menschliche Übersetzungen haben immer Vorrang.
-    Playback Engine: Legt fest, welche Engine die Videostreams ermittelt. yt-dlp muss verfügbar sein, wenn es ausgewählt ist.
     Thumbnail Preference: Alle Vorschaubilder in OpenTubeX werden verpixelt, versteckt oder durch ein Einzelbild aus dem Video ersetzt, anstatt das Standard-Vorschaubild anzuzeigen.
     Thumbnail Previews: Fahre mit der Maus über ein Vorschaubild, um eine Vorschau des Videos zu sehen. Die Vorschau läuft ohne Ton und erscheint nicht im Wiedergabeverlauf.
     Invidious Instance: Die Invidious-Instanz, mit der sich OpenTubeX für API-Aufrufe verbinden wird. Änderungen an dieser Einstellung gelten nur für das aktuelle Fenster, es sei denn, du legst diese Instanz als Standard fest.
@@ -3979,10 +3945,8 @@ Tooltips:
     Hold to Speed Up: Halte den Player oder die Leertaste gedrückt, um die aktuelle Wiedergabegeschwindigkeit vorübergehend mit dem gewählten Wert zu multiplizieren.
     Ambient Mode: Lässt die Farben des Videos in den Bereich um den Player ausstrahlen.
     Expanded Ambient Mode: Verteilt das Leuchten über das ganze Fenster und lässt es durch die Navigation und die Karten um den Player scheinen.
-    Mono Audio: Spielt den linken und rechten Audiokanal auf beiden Ohren ab. Nutze dies, wenn der Ton eines Videos nur auf einer Seite deiner Kopfhörer zu hören ist.
     Normalize Loudness: Macht Videos leiser, die lauter als die meisten sind, damit die Lautstärke zwischen Videos nicht springt. Leise Videos behalten ihre Lautstärke. Funktioniert nur bei Videos, die mit der lokalen API geladen wurden.
     Auto Select Dubs: Wenn der Originalton eines Videos in einer Sprache ist, die du nicht verstehst, wird seine Synchronisation in einer Sprache abgespielt, die du verstehst, sofern es eine gibt. Du verstehst die App- und die Inhaltssprache sowie die Sprachen, die du unter „Übersetzung“ hinzugefügt hast. Du kannst im Player weiterhin eine andere Tonspur auswählen.
-    Default Volume: Deaktiviert, wenn Lautstärke beibehalten aktiviert ist. Schalte Lautstärke beibehalten aus, um eine feste Lautstärke beim Start jedes Videos zu setzen.
     Use YouTube-style Shorts: Zeigt Shorts auf Abo- und Kanalseiten in einem Hochformatraster an und verwendet den Shorts-Player im YouTube-Stil.
     Loop Shorts: >-
       Wenn aktiviert, beginnen Shorts automatisch von vorn. Wenn deaktiviert, enden sie und zeigen eine Schaltfläche zur

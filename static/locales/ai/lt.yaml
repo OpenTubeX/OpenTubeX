@@ -379,8 +379,6 @@ Subscriptions:
     Channel Already Followed: Jūs jau sekate šį kanalą.
     Channel Could Not Be Loaded: Nepavyko įkelti kanalo.
     No Platform Channels: Dar nesekate jokių kanalų {platform} platformoje.
-    Unfollow Channel: Nebesekti {channel}
-    Go To Channel: Eiti į kanalą {channel}
     Follow: Sekti
     Following: Sekama
     Clips: Klipai
@@ -499,11 +497,9 @@ User Playlists:
       Video has been removed: Vaizdo įrašas pašalintas
       Video has been removed. Click here to undo.: Vaizdo įrašas pašalintas. Spustelėkite čia, kad anuliuotumėte.
       There was a problem with removing this video: Šalinant šį vaizdo įrašą kilo klaida
-      This playlist is already being used for quick bookmark.: Šis grojaraštis jau naudojamas sparčiosioms žymėms.
       This playlist is now used for quick bookmark: Šis grojaraštis dabar naudojamas sparčiosioms žymėms
       This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo: Dabar sparčiosioms žymėms vietoje {oldPlaylistName} naudojamas šis grojaraštis. Spustelėkite čia, kad anuliuotumėte
       Reverted to use {oldPlaylistName} for quick bookmark: Sparčiosioms žymėms vėl naudojamas {oldPlaylistName}
-      Some videos in the playlist are not loaded yet. Click here to copy anyway.: Kai kurie grojaraščio vaizdo įrašai dar neįkelti. Spustelėkite čia, jei vis tiek norite kopijuoti.
       Playlist name cannot be empty. Please input a name.: Grojaraščio pavadinimas negali būti tuščias. Įveskite pavadinimą.
       Playlist has been updated.: Grojaraštis atnaujintas.
       There was an issue with updating this playlist.: Atnaujinant šį grojaraštį kilo klaida.
@@ -755,7 +751,6 @@ Settings:
       Network: tinklo
       Disk: disko
     Label: Našumas
-  Return to Settings Menu: Grįžti į nustatymų meniu
   Restart Required: 'Reikia paleisti iš naujo'
   General Settings:
     Vim Navigation:
@@ -1517,7 +1512,6 @@ Settings:
       Audio: Garsas
       Video: Vaizdas
       Seek Bar and Overlay: Persukimo juosta ir perdanga
-      Casting: Transliavimas
       Volume Boost Description: Sustiprina tylių vaizdo įrašų garsą
       Mono Audio Description: Leidžia abu garso kanalus į kiekvieną ausį
       Music Mode Description: Leidžia 1× greičiu ir pradeda vaizdo įrašus nuo pradžios
@@ -1675,10 +1669,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Aptikta FFmpeg/FFprobe versija: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg dar neatsisiųsta. Norėdami atsisiųsti, spustelėkite toliau esantį mygtuką.
     System FFmpeg Missing Warning: Sistemoje nerasta FFmpeg. Ji būtina vaizdo ir garso failams sujungti bei garsui konvertuoti. Įdiekite ją, toliau nurodykite pasirinktinį kelią arba kaip šaltinį pasirinkite „Valdo OpenTubeX“.
-    Download FFmpeg: Atsisiųsti FFmpeg
-    Update FFmpeg: Atnaujinti FFmpeg
     Checking FFmpeg: Tikrinama FFmpeg…
-    Downloading FFmpeg: Atsisiunčiama FFmpeg…
     Detected FFprobe Version Template: 'Aptikta FFprobe versija: {version}'
     FFprobe Managed Not Downloaded: FFprobe dar neatsisiųsta. Norėdami ją atsisiųsti kartu su FFmpeg, spustelėkite toliau esantį mygtuką.
     System FFprobe Missing Warning: Sistemoje nerasta FFprobe. Ji būtina medijos failams tikrinti po apdorojimo. Įdiekite ją šalia FFmpeg arba kaip šaltinį pasirinkite „Valdo OpenTubeX“.
@@ -1750,11 +1741,7 @@ Settings:
     Clear Video Metadata Cache: Išvalyti vaizdo įrašų metaduomenų podėlį
     Are you sure you want to clear the video metadata cache?: Ar tikrai norite išvalyti podėlyje saugomus vaizdo įrašų pavadinimus, miniatiūras ir aprašus?
     Failed to clear video metadata cache: Nepavyko išvalyti vaizdo įrašų metaduomenų podėlio
-    Video Metadata Cache Size: 'Vaizdo įrašų metaduomenų podėlis: {size}'
-    Are you sure you want to clear out your search history and cache?: Ar tikrai norite išvalyti paieškos istoriją ir podėlį?
-    Search history and cache have been cleared: Paieškos istorija ir podėlis išvalyti
     Remove All Playlists: Pašalinti visus grojaraščius
-    All playlists have been removed: Visi grojaraščiai pašalinti
     Are you sure you want to remove all your playlists?: Ar tikrai norite pašalinti visus grojaraščius?
   Storage Settings:
     Storage: Saugykla
@@ -2105,7 +2092,6 @@ Settings:
     No supported Takeout data: "Šiame ZIP nerasta palaikomų YouTube duomenų."
     Unsupported ZIP compression: "Šiame ZIP faile naudojamas glaudinimo metodas, kurio OpenTubeX negali perskaityti. Importuokite originalų failą arba iš naujo suglaudinkite jį standartiniu ZIP glaudinimu."
     Data And Storage: Duomenys ir saugykla
-    Profile Directory: Profilio aplankas
     Open Profile Directory: Atverti profilio aplanką
     Search history file: Paieškos istorijos failas
     Settings File: Nustatymų failas
@@ -2127,7 +2113,6 @@ Settings:
     Import history formats: 'Palaikomi formatai: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube atsarginė kopija (.json), Invidious (.json), NewPipe atsarginė kopija (.zip)'
     Import playlists formats: 'Palaikomi formatai: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe atsarginė kopija (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Palaikomi formatai: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe atsarginė kopija (.zip), LibreTube atsarginė kopija (.json)'
-    Channel playback speeds: "Kanalų atkūrimo greičiai"
     Import channel playback speeds: "Importuoti kanalų atkūrimo greičius"
     Channel playback speeds file: "Kanalų atkūrimo greičių failas"
     Import channel playback speeds formats: "Palaikomi formatai: {script} naudotojo scenarijaus saugykla (.json)"
@@ -2600,13 +2585,9 @@ About:
   Downloads: Atsisiuntimai
   Changelog: Pakeitimų žurnalas
   Commit: Pataisa
-  Licensed under the {licenseLink}: Platinama pagal {licenseLink} licenciją
   AGPLv3: AGPLv3
   Discussions: Diskusijos
   Matrix: Matrix
-  Email: El. paštas
-  Please read the {roomRulesLink}: Susipažinkite su {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX sukurti padėjo {creditsPageLink}
   Show tutorial: Rodyti mokomąjį vadovą
 Profile:
   Keep Data Separate: "Laikyti duomenis atskirai"
@@ -2631,7 +2612,6 @@ Profile:
     Sun: Saulė
     Moon: Mėnulis
     Trophy: Taurė
-  Toggle Profile List: Rodyti arba slėpti profilių sąrašą
   Edit Profile Name: Keisti profilio pavadinimą
   Create Profile Name: Naujo profilio pavadinimas
   Profile Name: Profilio pavadinimas
@@ -2646,9 +2626,6 @@ Profile:
   Use Initial: Naudoti pirmąją raidę
   The selected image could not be loaded: Nepavyko įkelti pasirinkto paveikslo
   Theme Color: Apipavidalinimo spalva
-  Close Profile Dropdown: Užverti profilio išskleidžiamąjį meniu
-  Open Profile Dropdown: Atverti profilio išskleidžiamąjį meniu
-  Go To Profile Manager: Eiti į profilių tvarkytuvę
   Keep Settings Separate: "Laikyti nustatymus atskirai"
   Keep Settings Separate Tooltip: "Suteikia šiam profiliui savus nustatymus, kurie iš pradžių yra tokie patys kaip bendri nustatymai. Kol šis profilis aktyvus, pakeitimai Nustatymuose taikomi tik jam. Šio įrenginio nustatymai, pvz., sinchronizavimas, tarpinis serveris, atsarginės kopijos ir atsisiuntimų aplankai, lieka bendri."
   Own Settings: "Savi nustatymai"
@@ -2998,7 +2975,6 @@ Video:
     Hide: Slėpti
     Show: Rodyti
     Stats:
-      Stats: Statistika
       Video ID: 'Vaizdo įrašo ID: {videoId}'
       Media Formats: 'Medijos formatai: {formats}'
       Resolution: 'Raiška: {width}x{height}{''@''}{frameRate}'
@@ -3723,7 +3699,6 @@ Channel Unhidden: '{channel} pašalintas iš kanalų filtro'
 Trimmed input must be at least N characters long: Įvestį be tarpų pradžioje ir pabaigoje turi sudaryti bent {length} simbolis | Įvestį be tarpų pradžioje ir pabaigoje turi sudaryti bent {length} simboliai | Įvestį be tarpų pradžioje ir pabaigoje turi sudaryti bent {length} simbolių
 Tag already exists: 'Žyma „{tagName}“ jau yra'
 Hashtag:
-  Hashtag: Saitažodis
   This hashtag does not currently have any videos: Šiuo metu vaizdo įrašų su šiuo saitažodžiu nėra
   Load Error: Nepavyko įkelti šios grotažymės vaizdo įrašų.
 Moments Ago: prieš kelias akimirkas

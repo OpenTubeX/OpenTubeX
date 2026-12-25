@@ -623,7 +623,6 @@ About:
   GitHub issues: Problemas de GitHub
   Report a problem: Informar dun problema
   FAQ: Cuestións frecuentes
-  OpenTubeX Wiki: Wiki de OpenTubeX
   Help: Axuda
   GitHub releases: Lanzamentos de GitHub
   Downloads / Changelog: Descargas / Rexistro de cambios
@@ -633,7 +632,6 @@ About:
   Licensed under the {licenseLink}: Licenciado baixo {licenseLink}
   Discussions: Debates
   Please read the {roomRulesLink}: Por favor le as {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX é posible grazas a {creditsPageLink}
 Profile:
   Profile Select: 'Selección de perfil'
   All Channels: 'Tódalas canles'
@@ -717,7 +715,6 @@ Channel:
     View Full Post: Ver publicación completa
     Reveal Answers: Amosar respostas
     Hide Answers: Agochar respostas
-    Video hidden by OpenTubeX: Vídeo agochado por OpenTubeX
   Podcasts:
     Podcasts: Podcasts
     This channel does not currently have any podcasts: Esta canle non ten podcasts actualmente

@@ -480,9 +480,6 @@ Settings:
     Playlist File: Playlistefil
 
     Subscription File: Abonnementsfil
-    Export Playlists For Older OpenTubeX Versions:
-      Label: Eksportér playlister til ældre OpenTubeX-versioner
-      Tooltip: "Denne indstilling eksporterer videoer fra alle playlister til én playliste kaldet \"Favoritter\".\nSådan eksporterer og importerer du playlister til en ældre version af OpenTubeX:\n1. Eksportér dine playlister med denne indstilling aktiveret.\n2. Slet alle eksisterende playlister via \"Fjern alle playlister\" under Privatlivsindstillinger.\n3. Start den ældre version af OpenTubeX og importér de eksporterede playlister."
   Proxy Settings:
     Error getting network information. Is your proxy configured properly?: Fejl ved hentning af netværksoplysninger. Er din proxy korrekt konfigureret?
     City: By
@@ -607,7 +604,6 @@ About:
   GitHub issues: GitHub-problemer
   Report a problem: Rapportér et problem
   FAQ: OSS
-  OpenTubeX Wiki: OpenTubeX Wiki
   Help: Hjælp
   GitHub releases: GitHub-udgivelser
   Downloads / Changelog: Downloads / Ændringslog
@@ -691,7 +687,6 @@ Channel:
   Posts:
     Hide Answers: Skjul svar
     This channel currently does not have any posts: Denne kanal har i øjeblikket ingen opslag
-    Video hidden by OpenTubeX: Video skjult af OpenTubeX
     votes: '{votes} stemmer'
     Reveal Answers: Vis svar
     View Full Post: Se hele opslaget

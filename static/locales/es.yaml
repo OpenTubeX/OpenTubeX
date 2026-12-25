@@ -494,9 +494,6 @@ Settings:
     Subscription File: Archivo de suscripción
     Playlist File: Archivo de la lista de reproducción
     History File: Archivo del historial
-    Export Playlists For Older OpenTubeX Versions:
-      Tooltip: "Esta opción exporta vídeos de todas las listas de reproducción a una lista de reproducción llamada \"Favoritos\".\nCómo exportar e importar vídeos en las listas de reproducción para una versión antigua de OpenTubeX:\n1. Exporta tus listas de reproducción con esta opción activada.\n2. Elimine todas sus listas de reproducción existentes utilizando la opción Eliminar todas las listas de reproducción en Configuración de privacidad.\n3. Inicia la versión anterior de OpenTubeX e importa las listas de reproducción exportadas.\""
-      Label: Exportar listas de reproducción de versiones anteriores de OpenTubeX
 
     Search history file: Archivo de historial de búsqueda
     Search history: historial de búsqueda
@@ -646,7 +643,6 @@ About:
   GitHub issues: Informes en GitHub
   Report a problem: Informar de un problema
   FAQ: Preguntas frecuentes
-  OpenTubeX Wiki: Wiki de OpenTubeX
   Help: Ayuda
   GitHub releases: Lanzamientos de GitHub
   Downloads / Changelog: Descargas / Registro de cambios
@@ -656,7 +652,6 @@ About:
   AGPLv3: AGPLv3
   Licensed under the {licenseLink}: Licenciado bajo {licenseLink}
   Please read the {roomRulesLink}: Por favor, lea el {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX es posible gracias a {creditsPageLink}
 Profile:
   All Channels: 'Todos los canales'
   Profile Manager: 'Administrador de perfiles'
@@ -740,7 +735,6 @@ Channel:
     Reveal Answers: Revelar respuestas
     Hide Answers: Ocultar respuestas
     votes: '{votes} votos'
-    Video hidden by OpenTubeX: Vídeo oculto por OpenTubeX
     View Full Post: Ver toda la publicación
     Viewing Posts Only Supported By Invidious: La visualización de mensajes solo es posible con Invidious. Ve a la pestaña de comunidad de un canal para ver el contenido sin Invidious.
   Live:

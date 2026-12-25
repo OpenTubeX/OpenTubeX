@@ -487,10 +487,6 @@ Settings:
     Export History: ''
     Import Playlists: ''
     Export Playlists: ''
-    Export Playlists For Older OpenTubeX Versions:
-      Label: ''
-      # |- = Keep newlines, No newline at end
-      Tooltip: |
     Profile object has insufficient data, skipping item: ''
     All subscriptions and profiles have been successfully imported: ''
     All subscriptions have been successfully imported: ''
@@ -562,7 +558,6 @@ About:
   Downloads / Changelog: ''
   GitHub releases: ''
   Help: ''
-  OpenTubeX Wiki: ''
   FAQ: ''
   Discussions: ''
   Report a problem: ''
@@ -671,7 +666,6 @@ Channel:
     View Full Post: ''
     Reveal Answers: ''
     Hide Answers: ''
-    Video hidden by OpenTubeX: ''
     Viewing Posts Only Supported By Invidious: ''
 Video:
   More Options: ''

@@ -577,9 +577,6 @@ Settings:
     Unknown data key: 'Allwedd ddata anhysbys'
     How do I import my subscriptions?: 'Sut ydw i''n mewnforio fy nhanysgrifiadau?'
     Manage Subscriptions: 'Rheoli Tanysgrifiadau'
-    Export Playlists For Older OpenTubeX Versions:
-      Tooltip: "Mae'r opsiwn hwn yn allforio fideos o bob rhestr chwarae i un rhestr chwarae o'r enw 'Ffefrynnau'.\nSut i allforio a mewnforio fideos mewn rhestrau chwarae ar gyfer fersiwn hŷn o OpenTubeX:\n1. Allforio eich rhestri chwarae gyda'r opsiwn hwn wedi'i alluogi.\n2. Dileu eich holl restrau chwarae presennol gan ddefnyddio'r opsiwn Dileu Pob Rhestr Chwarae o dan Gosodiadau Preifatrwydd.\n 3. Lansio'r fersiwn hŷn o OpenTubeX a mewngludo'r rhestri chwarae allforio.\""
-      Label: Allforio Rhestrau Chwarae Fersiynau OpenTubeX Hŷn
     Search history file: Ffeil hanes chwilio
     Search history: Hanes chwilio
     Import search history: Mewnforio hanes chwilio
@@ -659,7 +656,6 @@ About:
   Downloads / Changelog: 'Llwytho i lawr / Cofnod newid'
   GitHub releases: 'Ryddhau drwy GitHub'
   Help: 'Cymorth'
-  OpenTubeX Wiki: 'Wici OpenTubeX'
   FAQ: 'Cwestiynau Cyffredin'
   Discussions: 'Sgyrsiau'
   Report a problem: 'Adrodd am broblem'
@@ -676,7 +672,6 @@ About:
 
   AGPLv3: AGPLv3
   Licensed under the {licenseLink}: Trwyddedwyd o dan {licenseLink}
-  OpenTubeX is made possible by {creditsPageLink}: Mae OpenTubeX ar gael oherwydd {creditsPageLink}
   Please read the {roomRulesLink}: Darllenwch y {roomRulesLink}
 Profile:
   Profile Settings: 'Proffil'
@@ -771,7 +766,6 @@ Channel:
     votes: '{votes} pleidlais'
     Reveal Answers: 'Datgelu Atebion'
     Hide Answers: 'Cuddio Atebion'
-    Video hidden by OpenTubeX: Fideo wedi'i guddio gan OpenTubeX
     View Full Post: Gweld Post Llawn
     Viewing Posts Only Supported By Invidious: Dim ond Invidious sy'n cefnogi Gweld Postiadau. Ewch i dab cymunedol sianel i weld cynnwys yno heb Invidious.
   Home:

@@ -486,9 +486,6 @@ Settings:
     Playlist File: קובץ רשימות נגינה
     Subscription File: קובץ מינויים
     History File: קובץ היסטוריה
-    Export Playlists For Older OpenTubeX Versions:
-      Tooltip: "אפשרות זו מייצאת סרטונים מכל הרשימות לרשימת שידורים אחת בשם 'מועדפים'.\n איך לייצא ולייבא סרטונים ברשימות לגרסה ישנה של OpenTubeX:\n1. יצא את הרשימות שלך עם אפשרות זו מופעלת.\n2. מחק את כל הרשימות הקיימות שלך באמצעות אפשרות הסרת כל הרשימות בהגדרות הפרטיות.\n3. הפעל את הגרסה הישנה של OpenTubeX וייבא את הרשימות שיוצאו."
-      Label: ייצוא רשימות לגרסאות ישנות של OpenTubeX
 
     Search history file: קובץ היסטוריית חיפוש
     Search history: היסטוריית חיפוש
@@ -625,7 +622,6 @@ About:
   Please check for duplicates before posting: נא לבדוק כפילויות בטרם פרסום תקלה
   GitHub issues: תקלות ב־GitHub
   Report a problem: דיווח על תקלה
-  OpenTubeX Wiki: הוויקי של OpenTubeX
   GitHub releases: מהדורות ב־GitHub
   Downloads / Changelog: הורדות / יומן שינויים
   Source code: קוד מקור
@@ -633,7 +629,6 @@ About:
   AGPLv3: AGPLv3
   Licensed under the {licenseLink}: כפוף לרישיון {licenseLink}
   Please read the {roomRulesLink}: נא לקרוא את {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX קיים בזכות {creditsPageLink}
 Profile:
   Profile Select: 'בחירת פרופיל'
   All Channels: 'כל הערוצים'
@@ -718,7 +713,6 @@ Channel:
     Hide Answers: הסתרת התשובות
     View Full Post: צפה בפוסט המלא
     Viewing Posts Only Supported By Invidious: צפייה בפוסטים מתאפשרת רק באמצעות Invidious. עבור ללשונית הקהילה של הערוץ כדי לצפות בתוכן שם ללא Invidious.
-    Video hidden by OpenTubeX: סרטון מוסתר על ידי OpenTubeX
   Live:
     Live: חי
     This channel does not currently have any live streams: לערוץ הזה אין שידורים חיים כרגע

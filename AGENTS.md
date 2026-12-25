@@ -91,8 +91,10 @@ Do not add tests that assert exact cosmetic styling (colors, spacing, alignment,
 When adding or changing translatable strings:
 
 1. Update `en-US`, and the human translations of other languages you know; Crowdin handles the rest.
-2. Add or update AI completions for every other active locale in `static/locales/ai`, preserving placeholders and plural forms.
+2. Add or update AI completions for every other active locale except `en-GB`, which falls back to `en-US`, in `static/locales/ai`, preserving placeholders and plural forms.
 3. Run `node _scripts/i18n/aiTranslations.mjs cleanup --all --write` to drop AI entries that now have human translations.
+
+When removing a string, also remove it from the other files in `static/locales` and `static/locales/ai`. Keep human translations that FreeTube's copy of the file still has.
 
 The Local API browser extension keeps its strings in `browser-extension/_locales/<locale>/messages.json`, a separate Crowdin file. Update its `en` file and the human translations of other languages you know, but add no AI translations for it.
 

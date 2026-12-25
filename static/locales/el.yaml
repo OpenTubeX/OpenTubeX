@@ -496,9 +496,6 @@ Settings:
     History File: Αρχείο Ιστορικού
     Playlist File: Αρχείο Λίστας Αναπαραγωγής
 
-    Export Playlists For Older OpenTubeX Versions:
-      Label: Εξαγωγή λιστών αναπαραγωγής για παλαιότερες εκδόσεις OpenTubeX
-      Tooltip: "Αυτή η επιλογή εξάγει βίντεο από όλες τις λίστες αναπαραγωγής σε μία λίστα αναπαραγωγής με το όνομα “Αγαπημένα”.\nΠώς να εξάγετε & να εισάγετε βίντεο σε λίστες αναπαραγωγής για μια παλαιότερη έκδοση του OpenTubeX:\n1. Εξάγετε τις λίστες αναπαραγωγής σας με ενεργοποιημένη αυτή την επιλογή.\n 2. Διαγράψτε όλες τις υπάρχουσες λίστες αναπαραγωγής σας χρησιμοποιώντας την επιλογή Κατάργηση όλων των λιστών αναπαραγωγής στις Ρυθμίσεις απορρήτου.\n 3. Εκκινήστε την παλαιότερη έκδοση του OpenTubeX και εισαγάγετε τις εξαχθείσες λίστες αναπαραγωγής.\""
     Search history file: Αρχείο ιστορικού αναζήτησης
     Search history: Ιστορικό αναζήτησης
     Import search history: Εισαγωγή ιστορικού αναζήτησης
@@ -643,7 +640,6 @@ About:
   GitHub issues: Προβλήματα GitHub
   Report a problem: Αναφορά προβλήματος
   FAQ: Συχνές ερωτήσεις
-  OpenTubeX Wiki: OpenTubeX βίκι
   Help: Βοήθεια
   GitHub releases: Κυκλοφορίες GitHub
   Downloads / Changelog: Λήψεις / Αρχείο καταγραφής αλλαγών
@@ -653,7 +649,6 @@ About:
   AGPLv3: 'AGPLv3'
   Licensed under the {licenseLink}: Διατίθεται υπό την άδεια {licenseLink}
   Please read the {roomRulesLink}: Παρακαλώ διαβάστε τους {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: Το OpenTubeX υποστηρίζεται από τους {creditsPageLink}
 Profile:
   Profile Select: 'Επιλογή Προφίλ'
   All Channels: 'Όλα τα κανάλια'
@@ -740,7 +735,6 @@ Channel:
     Hide Answers: Απόκρυψη Απαντήσεων
     votes: '{votes} ψήφοι'
     View Full Post: Προβολή πλήρους δημοσίευσης
-    Video hidden by OpenTubeX: Βίντεο κρυμμένο από OpenTubeX
     Viewing Posts Only Supported By Invidious: Η προβολή αναρτήσεων υποστηρίζεται μόνο από το Invidious. Μεταβείτε στην καρτέλα της κοινότητας ενός καναλιού για να δείτε το περιεχόμενο εκεί χωρίς το Invidious.
   Live:
     Live: Ζωντανά

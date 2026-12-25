@@ -499,9 +499,6 @@ Settings:
     Playlist File: Fișier listă de redare
     History File: Fișier istoric
     Subscription File: Fișier abonament
-    Export Playlists For Older OpenTubeX Versions:
-      Label: Exportați liste de redare pentru versiunile OpenTubeX mai vechi
-      Tooltip: "Această opțiune exportă videoclipurile din toate listele de redare într-o singură listă de redare numită 'Favorite'.\nCum să exportați și să importați videoclipurile în listele de redare pentru o versiune mai veche a OpenTubeX:\n1. Exportați-vă listele de redare cu această opțiune activată.\n 2. Ștergeți toate listele de redare existente utilizând opțiunea Eliminați toate listele de redare din Setări de confidențialitate.\n3. Lansați versiunea mai veche a OpenTubeX și importați listele de redare exportate.”"
     Search history file: Fișierul cu istoria de căutare
     Settings File: Fișierul cu setările
     Search history: Istoria de căutare
@@ -656,7 +653,6 @@ About:
   GitHub issues: Issues pe GitHub
   Report a problem: Raportați o problemă
   FAQ: Întrebări frecvente
-  OpenTubeX Wiki: OpenTubeX Wiki
   Help: Ajutor
   GitHub releases: Versiuni de pe GitHub
   Downloads / Changelog: Descărcări / Jurnal de modificări
@@ -666,7 +662,6 @@ About:
   AGPLv3: AGPLv3
   Please read the {roomRulesLink}: Te rog să citești {roomRulesLink}
   Licensed under the {licenseLink}: Licențiere sub {licenseLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX este posibil datorită {creditsPageLink}
 Profile:
   Profile Select: 'Selectare profil'
   All Channels: 'Toate canalele'
@@ -749,7 +744,6 @@ Channel:
     Hide Answers: Ascunde Răspunsurile
     votes: '{votes} voturi'
     View Full Post: Vezi postarea integrală
-    Video hidden by OpenTubeX: Videoclip ascuns de OpenTubeX
     Viewing Posts Only Supported By Invidious: Vizualizarea postărilor este acceptată numai de Invidious. Mergeți la fila comunității unui canal pentru a vedea conținutul acolo fără Invidious.
   This channel is age-restricted and currently cannot be viewed in OpenTubeX.: Acest canal are restricții de vârstă și momentan nu poate fi vizionat în OpenTubeX.
   This channel does not exist: Acest canal nu există

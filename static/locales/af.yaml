@@ -559,15 +559,6 @@ Settings:
     Export History: 'Stuur geskiedenis uit'
     Import Playlists: 'Voer afspeellyste in'
     Export Playlists: 'Stuur afspeellyste uit'
-    Export Playlists For Older OpenTubeX Versions:
-      Label: 'Stuur afspeellyste uit vir ouer OpenTubeX-weergawes'
-      # |- = Keep newlines, No newline at end
-      Tooltip: |-
-        Hierdie opsie stuur video’s van alle afspeel­lyste uit na een afspeel­lys genaamd ‘Gunstelinge’.
-        Uitstuur en invoer van video’s in afspeel­lyste vir ’n ouer weergawe van OpenTubeX:
-        1. Stuur u afspeel­lyste uit met hierdie opsie geaktiveer.
-        2. Verwyder al u bestaande afspeel­lyste met die opsie ‘Verwyder alle afspeel­lyste’ onder ‘Privaatheids­instellings’.
-         3. Begin die ouer weergawe van OpenTubeX en ivoer die uitgestuurde afspeel­lyste in.
     Profile object has insufficient data, skipping item: 'Profielobjek het onvoldoende data, item word oorgeslaan'
     All subscriptions and profiles have been successfully imported: 'Alle intekenings en profiele is suksesvol ingevoer'
     All subscriptions have been successfully imported: 'Alle intekenings is suksesvol ingevoer'
@@ -640,7 +631,6 @@ About:
   Downloads / Changelog: 'Aflaaie / Veranderingslogboek'
   GitHub releases: 'GitHub-vrystellings'
   Help: 'Hulp'
-  OpenTubeX Wiki: 'OpenTubeX Wiki'
   FAQ: 'Gereelde vrae'
   Discussions: 'Besprekings'
   Report a problem: 'Rapporteer ’n probleem'
@@ -748,7 +738,6 @@ Channel:
     votes: '{votes} stemme'
     Reveal Answers: 'Onthul antwoorde'
     Hide Answers: 'Versteek antwoorde'
-    Video hidden by OpenTubeX: 'Video is deur OpenTubeX versteek'
     View Full Post: Bekyk volle plasing
     Viewing Posts Only Supported By Invidious: Bekyk van plasings word slegs vir Invidious ondersteun. Gaan na ’n kanaal se gemeenskapsblad om inhoud te sien sonder Invidious.
   Home:

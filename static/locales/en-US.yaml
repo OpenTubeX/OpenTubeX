@@ -33,7 +33,6 @@ Preferences: Preferences
 Quit: Quit
 Edit: Edit
 Undo: Undo
-Redo: Redo
 Cut: Cut
 Copy: Copy
 Paste: Paste
@@ -118,7 +117,6 @@ Open New Window: Open New Window
 Resize Tab Bar: Resize Tab Bar
 Resize Panel: Resize Panel
 Go to page: Go to {page}
-Close Banner: Close Banner
 Find in page: Find in page
 Previous match: Previous match
 Next match: Next match
@@ -422,7 +420,6 @@ Subscriptions:
   Never show {type} from this channel in feeds again: Never show {type} from this channel in feeds again
     # On Subscriptions Page
   Subscriptions: Subscriptions
-  'This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting': This profile has a large number of subscriptions.  Forcing RSS to avoid rate limiting
   No Subscriptions: No subscriptions yet
   No Subscriptions Description: Import your subscriptions from another app or a backup, or search for a channel and subscribe to it.
   Find Channels: Find channels
@@ -537,8 +534,6 @@ Subscriptions:
     Channel Already Followed: You already follow this channel.
     Channel Could Not Be Loaded: The channel could not be loaded.
     No Platform Channels: You don't follow any channels on {platform} yet.
-    Unfollow Channel: Unfollow {channel}
-    Go To Channel: Go to {channel}
     Follow: Follow
     Following: Following
     Clips: Clips
@@ -637,7 +632,6 @@ User Playlists:
   Add New Source Videos: "Add new videos from the source playlist automatically"
   Add New Source Videos Tooltip: "Checks the source playlist every hour while the app is open, and when you open this playlist. The first check adds all missing videos. Videos you remove after that stay removed."
   Source Playlist: "Source playlist"
-  Your Playlists: Your Playlists
   Load More Playlists: Load More Playlists
   You have no playlists. Click on the create new playlist button to create a new one.: You have no playlists. Click on the create new playlist button to create a new one.
   Empty Search Message: There are no videos in this playlist that match your search
@@ -740,12 +734,10 @@ User Playlists:
       Video has been removed. Click here to undo.: Video has been removed. Click here to undo.
       There was a problem with removing this video: There was a problem with removing this video
 
-      This playlist is already being used for quick bookmark.: This playlist is already being used for quick bookmark.
       This playlist is now used for quick bookmark: This playlist is now used for quick bookmark
       This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo: This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo
       Reverted to use {oldPlaylistName} for quick bookmark: Reverted to use {oldPlaylistName} for quick bookmark
 
-      Some videos in the playlist are not loaded yet. Click here to copy anyway.: Some videos in the playlist are not loaded yet. Click here to copy anyway.
       Playlist name cannot be empty. Please input a name.: Playlist name cannot be empty. Please input a name.
       Playlist has been updated.: Playlist has been updated.
       There was an issue with updating this playlist.: There was an issue with updating this playlist.
@@ -879,7 +871,6 @@ History:
   Repair Progress: "Checked {checked}/{total} · Repaired {repaired} · Failed {failed}"
   # On History Page
   History: History
-  Watch History: Watch History
   Your history list is currently empty.: Your history list is currently empty.
   Empty Description: Videos you watch will appear here.
   History Off: Watch history is off
@@ -1180,7 +1171,6 @@ Settings:
       Memory: memory
       Network: network
       Disk: disk
-  Return to Settings Menu: "Return to settings menu"
   Restart Required: "Restart required"
   The app needs to restart for changes to take effect. Restart and apply change?: The
     app needs to restart for changes to take effect. Restart and apply change?
@@ -1833,7 +1823,6 @@ Settings:
       Audio: Audio
       Video: Video
       Seek Bar and Overlay: "Seek bar and overlay"
-      Casting: Casting
       Volume Boost Description: Makes quiet videos louder
       Mono Audio Description: Plays both audio channels in each ear
       Music Mode Description: Plays at 1× and starts videos from the beginning
@@ -2042,7 +2031,6 @@ Settings:
       1080p: 1080p
       1440p: 1440p
       4k: 4k
-      8k: 8k
     Data Saver:
       Data Saver: Data saver
       Description: Uses less data with lower video quality, smaller thumbnails and less buffering.
@@ -2241,10 +2229,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Detected FFmpeg/FFprobe version: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg has not been downloaded yet. Click the button below to download it.
     System FFmpeg Missing Warning: FFmpeg was not found on your system. It is required for merging video and audio and for audio conversion. Install it, set a custom path below, or switch the source to "Managed by OpenTubeX".
-    Download FFmpeg: Download FFmpeg
-    Update FFmpeg: Update FFmpeg
     Checking FFmpeg: Checking FFmpeg…
-    Downloading FFmpeg: Downloading FFmpeg…
     Detected FFprobe Version Template: 'Detected FFprobe version: {version}'
     FFprobe Managed Not Downloaded: FFprobe has not been downloaded yet. Click the button below to download it with FFmpeg.
     System FFprobe Missing Warning: FFprobe was not found on your system. It is required for inspecting media during post-processing. Install it next to FFmpeg, or switch the source to "Managed by OpenTubeX".
@@ -2320,10 +2305,6 @@ Settings:
     Clear Video Metadata Cache: "Clear video metadata cache"
     Are you sure you want to clear the video metadata cache?: Are you sure you want to clear the cached video titles, thumbnails, and descriptions?
     Failed to clear video metadata cache: Failed to clear video metadata cache
-    Video Metadata Cache Size: 'Video metadata cache: {size}'
-    Are you sure you want to clear out your search history and cache?: Are you sure you want to
-      clear out your search history and cache?
-    Search history and cache have been cleared: Search history and cache have been cleared
     Remove Watch History: "Remove watch history"
     Are you sure you want to remove your entire watch history?: Are you sure you want
       to remove your entire watch history?
@@ -2333,7 +2314,6 @@ Settings:
       you sure you want to remove all subscriptions and profiles?  This cannot be
       undone.
     Remove All Playlists: "Remove all playlists"
-    All playlists have been removed: All playlists have been removed
     Are you sure you want to remove all your playlists?: Are you sure you want to remove all your playlists?
   Storage Settings:
     Storage: Storage
@@ -2554,7 +2534,6 @@ Settings:
     Distraction Free Settings: "Distraction free"
     Sections:
       Digital Wellbeing: "Digital wellbeing"
-      Side Bar: "Side bar"
       Subscriptions Page: "Subscriptions page"
       Channel Page: "Channel page"
       Watch Page: "Watch page"
@@ -2713,7 +2692,6 @@ Settings:
     Unsupported ZIP compression: This ZIP file uses a compression method that OpenTubeX cannot read. Import the original file, or repack it with standard ZIP compression.
     Data Settings: Data
     Data And Storage: "Data & storage"
-    Profile Directory: Profile directory
     Open Profile Directory: Open profile directory
     Select Export Type: "Select export type"
     Import Subscriptions: "Import subscriptions"
@@ -2782,7 +2760,6 @@ Settings:
     Import history formats: 'Supported formats: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube backup (.json), Invidious (.json), NewPipe backup (.zip)'
     Import playlists formats: 'Supported formats: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe backup (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Supported formats: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe backup (.zip), LibreTube backup (.json)'
-    Channel playback speeds: Channel playback speeds
     Import channel playback speeds: Import channel playback speeds
     Channel playback speeds file: Channel playback speeds file
     Import channel playback speeds formats: 'Supported formats: {script} userscript storage (.json)'
@@ -3171,31 +3148,19 @@ About:
   Community: Community
   Contribute: Contribute
   Source code: Source code
-  Licensed under the {licenseLink}: Licensed under the {licenseLink}
   AGPLv3: AGPLv3
   Downloads: Downloads
   Changelog: Changelog
   GitHub releases: GitHub Releases
   Help: Help
   Documentation: Documentation
-  OpenTubeX Wiki: OpenTubeX Wiki
-  FAQ: FAQ
   Discussions: Discussions
   Matrix: Matrix
   Report a problem: Report a problem
   Show tutorial: Show tutorial
-  GitHub issues: GitHub issues
   Please check for duplicates before posting: Please check for duplicates before posting
   Website: Website
-  Email: Email
-  Mastodon: Mastodon
-  Chat on Matrix: Chat on Matrix
-  Please read the {roomRulesLink}: Please read the {roomRulesLink}
-  room rules: room rules
   Translate: Translate
-  Credits: Credits
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX is made possible by {creditsPageLink}
-  these people and projects: these people and projects
   Donate: Donate
 
 Profile:
@@ -3229,7 +3194,6 @@ Profile:
     Moon: Moon
     Trophy: Trophy
   Profile Settings: Profile
-  Toggle Profile List: Toggle Profile List
   Profile Select: Profile Select
   Profile Filter: Profile Filter
   All Channels: All Channels
@@ -3280,9 +3244,6 @@ Profile:
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: Are
     you sure you want to delete the selected channels?  This will not delete the channel
     from any other profile.
-  Close Profile Dropdown: Close Profile Dropdown
-  Open Profile Dropdown: Open Profile Dropdown
-  Go To Profile Manager: Go to Profile Manager
 #On Channel Page
 Channel:
   Subscription settings: Subscription settings
@@ -3350,7 +3311,6 @@ Channel:
       Most Videos: Most Videos
       Fewest Videos: Fewest Videos
       Newest: Newest
-      Oldest: Oldest
   Home:
     Home: Home
     View Playlist: View Playlist
@@ -3520,10 +3480,8 @@ Video:
   Channel Volume Saved: Channel Volume Saved
   Save Channel Setting: Save channel setting…
   Channel Setting Already Set: '{setting} already set to {value}'
-  Save Video: Save Video
   Video has been saved: Video has been saved
   Video has been saved to {playlistName}: Video has been saved to {playlistName}
-  Video has been removed from your saved list: Video has been removed from your saved list
   Video has been removed from {playlistName}: Video has been removed from {playlistName}
   There was a problem saving the video to {playlistName}: There was a problem saving the video to {playlistName}
   There was a problem removing the video from {playlistName}: There was a problem removing the video from {playlistName}
@@ -3531,14 +3489,10 @@ Video:
   Open in YouTube: Open in YouTube
   Copy YouTube Link: Copy YouTube Link
   Save Thumbnail: Save Thumbnail
-  Open YouTube Embedded Player: Open YouTube Embedded Player
-  Copy YouTube Embedded Player Link: Copy YouTube Embedded Player Link
   Open in Invidious: Open in Invidious
   Copy Invidious Link: Copy Invidious Link
   Open Channel in YouTube: Open Channel in YouTube
-  Copy YouTube Channel Link: Copy YouTube Channel Link
   Open Channel in Invidious: Open Channel in Invidious
-  Copy Invidious Channel Link: Copy Invidious Channel Link
   Hide Channel: Hide Channel
   Unhide Channel: Show Channel
   Hide Video: Hide Video
@@ -3785,7 +3739,6 @@ Video:
     Hide: Hide
     Show: Show
     Stats:
-      Stats: Stats
       Video ID: 'Video ID: {videoId}'
       Media Formats: 'Media Formats: {formats}'
       Resolution: 'Resolution: {width}x{height}{''@''}{frameRate}'
@@ -3942,7 +3895,6 @@ Playlist:
   Playlist Title Unavailable: Playlist title unavailable
   Close Playlist: Close Playlist
   Jump to Current Video: Jump to current video
-  View Full Playlist: View Full Playlist
   Add Playlist to Queue: Add Playlist to Queue
   Playlist Added to Queue: Playlist added to queue
   Preload Playlist: Preload all videos
@@ -4033,10 +3985,8 @@ Share:
   # On Click
   Invidious URL copied to clipboard: Invidious URL copied to clipboard
   Invidious Embed URL copied to clipboard: Invidious Embed URL copied to clipboard
-  Invidious Channel URL copied to clipboard: Invidious Channel URL copied to clipboard
   YouTube URL copied to clipboard: YouTube URL copied to clipboard
   YouTube Embed URL copied to clipboard: YouTube Embed URL copied to clipboard
-  YouTube Channel URL copied to clipboard: YouTube Channel URL copied to clipboard
   Timestamp Link Copied: Timestamp link copied to clipboard
 Clipboard:
   Copy failed: Copy to clipboard failed
@@ -4566,7 +4516,6 @@ Yattee Server:
   Unsupported page: "This page is not available with the Yattee server. Turn on “{fallbackSetting}” to load it with the local API."
   Posts unavailable: "Yattee servers do not provide posts. Turn on “{fallbackSetting}” to load them with the local API."
 Falling back to Invidious API: Falling back to Invidious API
-Falling back to Local API: Falling back to Local API
 This video is unavailable because of missing formats. This can happen due to country unavailability.: This
   video is unavailable because of missing formats. This can happen due to country
   unavailability.
@@ -4606,7 +4555,6 @@ Trimmed input must be at least N characters long: Trimmed input must be at least
 Tag already exists: '"{tagName}" tag already exists'
 
 Hashtag:
-  Hashtag: Hashtag
   This hashtag does not currently have any videos: This hashtag does not currently
       have any videos
   Load Error: The videos of this hashtag could not be loaded.
