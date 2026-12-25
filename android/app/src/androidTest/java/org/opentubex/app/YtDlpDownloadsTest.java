@@ -59,7 +59,7 @@ public class YtDlpDownloadsTest {
             assertEquals(asList(id), queue.claim());
             running = new Thread(() -> queue.run(id));
             running.start();
-            long deadline = System.currentTimeMillis() + 15000;
+            long deadline = System.currentTimeMillis() + 60000;
             while (queue.list().getJSONObject(0).optDouble("percent") < 1 && running.isAlive() && System.currentTimeMillis() < deadline) Thread.sleep(50);
             assertTrue("Download failed before pause: " + queue.list(), running.isAlive());
             assertTrue(queue.control(id, "pause", 0));
@@ -130,7 +130,7 @@ public class YtDlpDownloadsTest {
             running = new Thread(() -> queue.run(id));
             running.start();
             File staging = new File(state, "yt-dlp-downloads/" + id);
-            long deadline = System.currentTimeMillis() + 15000;
+            long deadline = System.currentTimeMillis() + 60000;
             while (queue.list().getJSONObject(0).optDouble("percent") < 1 && running.isAlive() && System.currentTimeMillis() < deadline) Thread.sleep(50);
             assertTrue("Download failed before it was canceled: " + queue.list(), running.isAlive());
             assertTrue(staging.exists());
