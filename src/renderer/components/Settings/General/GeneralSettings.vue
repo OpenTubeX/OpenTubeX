@@ -142,8 +142,8 @@
         class="checkboxColumns"
         :title="t('Settings.General Settings.Confirm Before')"
         :labels="confirmationLabels"
-        :values="confirmationValues"
-        :sync-setting-keys="confirmationSettingKeys"
+        :values="CONFIRMATION_SETTING_KEYS"
+        :sync-setting-keys="CONFIRMATION_SETTING_KEYS"
         :is-changed="confirmationsChanged"
         @reset="resetConfirmations"
       />
@@ -380,7 +380,8 @@ import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import { profileMenuDescription } from '../../../helpers/profileSwitching'
 import store from '../../../store/index'
 import { useSetting } from '../../../composables/useSetting'
-import { DEFAULT_SETTINGS, defaultUpdaterId } from '../../../store/modules/settings'
+import { useSettingToggles } from '../../../composables/useSettingToggles'
+import { defaultUpdaterId } from '../../../store/modules/settings'
 import { localeTranslationPercentages } from '../../../i18n/index'
 import { getContentLanguageTag, resolveContentLanguage, YOUTUBE_CONTENT_LANGUAGES } from '../../../helpers/content-language'
 
@@ -433,66 +434,26 @@ const PLATFORM_NAMES = PLATFORM_METADATA.map(platform => platform.name)
 const PLATFORM_ICON_LIST = PLATFORM_METADATA.map(platform => PLATFORM_ICONS[platform.id])
 const usedPlatforms = computed(() => enabledPlatforms.value.map(platform => platform.id))
 
-const CONFIRMATION_OPTIONS = [
-  {
-    value: 'closeApp',
-    visible: USING_ELECTRON || IS_CAPACITOR,
-    label: () => t('Settings.General Settings.Confirmation Options.Closing App'),
-    settingKey: 'confirmCloseApp'
-  },
-  {
-    value: 'quitWithRunningDownloads',
-    visible: USING_ELECTRON,
-    label: () => t('Settings.General Settings.Confirmation Options.Quitting With Running Downloads'),
-    settingKey: 'confirmQuitWithRunningDownloads'
-  },
-  {
-    value: 'closeWindow',
-    visible: USING_ELECTRON,
-    label: () => t('Settings.General Settings.Confirmation Options.Closing Window'),
-    settingKey: 'confirmCloseWindowWithMultipleTabs'
-  },
-  {
-    value: 'closeTabs',
-    visible: USING_ELECTRON || IS_CAPACITOR,
-    label: () => t('Settings.General Settings.Confirmation Options.Closing Tabs'),
-    settingKey: 'confirmCloseMultipleTabs'
-  },
-  {
-    value: 'loadTabs',
-    visible: USING_ELECTRON || IS_CAPACITOR,
-    label: () => t('Settings.General Settings.Confirmation Options.Loading Tabs'),
-    settingKey: 'confirmLoadMultipleTabs'
-  },
-  {
-    value: 'unloadTabs',
-    visible: USING_ELECTRON || IS_CAPACITOR,
-    label: () => t('Settings.General Settings.Confirmation Options.Unloading Tabs'),
-    settingKey: 'confirmUnloadMultipleTabs'
-  }
+const CONFIRMATION_SETTING_KEYS = [
+  'confirmCloseApp',
+  ...USING_ELECTRON ? ['confirmQuitWithRunningDownloads', 'confirmCloseWindowWithMultipleTabs'] : [],
+  'confirmCloseMultipleTabs',
+  'confirmLoadMultipleTabs',
+  'confirmUnloadMultipleTabs',
 ]
-const VISIBLE_CONFIRMATION_OPTIONS = CONFIRMATION_OPTIONS.filter(option => option.visible)
-const confirmationValues = VISIBLE_CONFIRMATION_OPTIONS.map(option => option.value)
-const confirmationSettingKeys = VISIBLE_CONFIRMATION_OPTIONS.map(option => option.settingKey)
-const confirmationLabels = computed(() => VISIBLE_CONFIRMATION_OPTIONS.map(option => option.label()))
-const enabledConfirmations = computed({
-  get: () => VISIBLE_CONFIRMATION_OPTIONS.filter(option => store.state.settings[option.settingKey]).map(option => option.value),
-  set: values => {
-    const enabled = new Set(values)
-    for (const option of VISIBLE_CONFIRMATION_OPTIONS) {
-      const next = enabled.has(option.value)
-      if (store.state.settings[option.settingKey] !== next) {
-        store.dispatch(defaultUpdaterId(option.settingKey), next)
-      }
-    }
-  }
-})
-const confirmationsChanged = computed(() => confirmationSettingKeys.some(key => store.state.settings[key] !== DEFAULT_SETTINGS[key]))
-function resetConfirmations() {
-  for (const key of confirmationSettingKeys) {
-    if (store.state.settings[key] !== DEFAULT_SETTINGS[key]) store.dispatch('resetSettingToDefault', key)
-  }
-}
+const confirmationLabels = computed(() => [
+  t('Settings.General Settings.Confirmation Options.Closing App'),
+  ...USING_ELECTRON
+    ? [
+        t('Settings.General Settings.Confirmation Options.Quitting With Running Downloads'),
+        t('Settings.General Settings.Confirmation Options.Closing Window'),
+      ]
+    : [],
+  t('Settings.General Settings.Confirmation Options.Closing Tabs'),
+  t('Settings.General Settings.Confirmation Options.Loading Tabs'),
+  t('Settings.General Settings.Confirmation Options.Unloading Tabs'),
+])
+const { enabled: enabledConfirmations, changed: confirmationsChanged, reset: resetConfirmations } = useSettingToggles(CONFIRMATION_SETTING_KEYS)
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const backendFallback = computed(() => store.getters.getBackendFallback)
@@ -541,12 +502,7 @@ function updateSystemTray(values) {
   }
 }
 
-const systemTrayChanged = computed(() => TRAY_SETTING_KEYS.some(key => store.state.settings[key] !== DEFAULT_SETTINGS[key]))
-function resetSystemTray() {
-  for (const key of TRAY_SETTING_KEYS) {
-    if (store.state.settings[key] !== DEFAULT_SETTINGS[key]) store.dispatch('resetSettingToDefault', key)
-  }
-}
+const { changed: systemTrayChanged, reset: resetSystemTray } = useSettingToggles(TRAY_SETTING_KEYS)
 
 /** @type {import('vue').ComputedRef<'local' | 'invidious' | 'yattee'>} */
 const backendPreference = computed(() => store.getters.getBackendPreference)

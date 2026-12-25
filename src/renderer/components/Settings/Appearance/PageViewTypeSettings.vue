@@ -56,7 +56,6 @@ import { defaultUpdaterId } from '../../../store/modules/settings'
 import { PAGE_VIEW_TYPE_OPTION_ICONS, useViewTypeNames } from '../../../composables/useListType'
 import { LIST_TYPE_PAGES, VIEW_TYPE_VALUES } from '../../../../pageListTypes'
 import { filterAvailableNavigationItems } from '../../../../navigationAvailability'
-import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
 
 const { t } = useI18n()
 
@@ -68,15 +67,7 @@ const { pageViewTypeNames } = useViewTypeNames()
 
 // Pages that can open, including those left out of the navigation.
 const pages = computed(() => {
-  const available = new Set(filterAvailableNavigationItems(LIST_TYPE_PAGES.map(page => page.id), {
-    supportsLocalApi: !!process.env.SUPPORTS_LOCAL_API,
-    backendPreference: store.getters.getBackendPreference,
-    backendFallback: store.getters.getBackendFallback,
-    showWatchStats: false,
-    supportsYtDlp,
-    enableTwitchPage: store.getters.getEnableTwitchPage,
-    enableTimestampNotes: store.getters.getEnableTimestampNotes,
-  }))
+  const available = new Set(filterAvailableNavigationItems(LIST_TYPE_PAGES.map(page => page.id), store.getters.getNavigationAvailability))
   return LIST_TYPE_PAGES.filter(page => available.has(page.id))
     // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys -- labelKey is a static key from the navigation item definitions.
     .map(page => ({ ...page, label: t(page.labelKey) }))

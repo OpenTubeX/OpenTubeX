@@ -1097,17 +1097,20 @@ const customGetters = {
 
   getNavigationItems: (state) => normalizeNavigationItems(state.navigationItems),
 
+  /** What decides which pages can open, for `filterAvailableNavigationItems` */
+  getNavigationAvailability: (state, getters) => ({
+    supportsLocalApi: !!process.env.SUPPORTS_LOCAL_API,
+    backendPreference: getters.getBackendPreference,
+    backendFallback: state.backendFallback,
+    showWatchStats: state.rememberHistory && state.enableWatchStats,
+    supportsYtDlp,
+    enableTwitchPage: getters.getEnableTwitchPage,
+    enableTimestampNotes: state.enableTimestampNotes,
+  }),
+
   getLandingPage: (state, getters) => resolveLandingPage(
     state.landingPage,
-    filterAvailableNavigationItems(normalizeNavigationItems(state.navigationItems), {
-      supportsLocalApi: !!process.env.SUPPORTS_LOCAL_API,
-      backendPreference: getters.getBackendPreference,
-      backendFallback: state.backendFallback,
-      showWatchStats: state.rememberHistory && state.enableWatchStats,
-      supportsYtDlp,
-      enableTwitchPage: getters.getEnableTwitchPage,
-      enableTimestampNotes: state.enableTimestampNotes,
-    })
+    filterAvailableNavigationItems(getters.getNavigationItems, getters.getNavigationAvailability)
   ),
 
   // A separate profile keeps the YouTube playlists it saved to itself.
