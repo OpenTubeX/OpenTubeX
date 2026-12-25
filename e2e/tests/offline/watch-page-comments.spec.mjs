@@ -755,11 +755,8 @@ test.describe('manual comment loading', () => {
       if (!/\/youtubei\/v1\/next/.test(response.url())) return false
       return Boolean(JSON.parse(response.request().postData() ?? '{}').continuation)
     }, { timeout: 30_000 })
-    const loadComments = page.locator('.getCommentsTitle')
-    await loadComments.scrollIntoViewIfNeeded()
-    await loadComments.click()
+    await loadComments(page)
     const initialCommentsResponse = await initialCommentsResponsePromise
-    await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
 
     const pinnedComment = page.locator('.commentThread').filter({ hasText: 'Who is here today?' })
     await pinnedComment.getByRole('button', { name: 'Pin comment by @WahilPro' }).click()
@@ -862,15 +859,12 @@ test.describe('manual comment loading', () => {
       channelId: null,
       signInId: 'sign-in'
     }), pageId)
-    const loadComments = async () => {
-      await loadComments(page)
-    }
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
     await useChannel(null)
     // Exact counts, as rounded ones stay rounded with a like.
     await page.evaluate(() => window.$store.dispatch('updateShortenViewCounts', false))
-    await loadComments()
+    await loadComments(page)
 
     const requests = []
     const { promise: firstRatingHeld, resolve: releaseFirstRating } = Promise.withResolvers()
@@ -910,7 +904,7 @@ test.describe('manual comment loading', () => {
     await page.reload()
     await waitForAppReady(page)
     await openMockedVideo(page)
-    await loadComments()
+    await loadComments(page)
     await expect(like).toHaveAttribute('aria-pressed', 'true')
     await expect.poll(likeCount).toBe(loaded + 1)
     // The count keeps the likes of the other channels.

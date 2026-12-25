@@ -1,6 +1,6 @@
 import { readDatastore, test, expect, waitForAppReady, YOUTUBE_ACCOUNT } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { loadComments, mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
 
 const ACCESS_TOKEN = YOUTUBE_ACCOUNT.credentials.access_token
@@ -51,9 +51,6 @@ test('remembers video ratings made here and reads the account\'s ratings only af
     rated.push(new URL(route.request().url()).pathname.split('/').pop())
     return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' })
   })
-  const loadComments = async () => {
-    await loadComments(page)
-  }
 
   await openMockedVideo(page)
   const like = page.locator('.likeBarContainer .rateButton.likeCount')
@@ -68,7 +65,7 @@ test('remembers video ratings made here and reads the account\'s ratings only af
   await waitForAppReady(page)
   await openMockedVideo(page)
   await expect(like).toHaveAttribute('aria-pressed', 'true')
-  await loadComments()
+  await loadComments(page)
   const commentDislike = page.locator('.commentAccountAction[aria-pressed]').nth(1)
   await expect(commentDislike).toHaveAttribute('aria-pressed', 'false')
   expect(reads).toEqual([])
@@ -79,7 +76,7 @@ test('remembers video ratings made here and reads the account\'s ratings only af
   await page.reload()
   await waitForAppReady(page)
   await openMockedVideo(page)
-  await loadComments()
+  await loadComments(page)
   await expect(commentDislike).toHaveAttribute('aria-pressed', 'true')
   expect(reads.toSorted()).toEqual(['comments', 'video', 'video'])
 
