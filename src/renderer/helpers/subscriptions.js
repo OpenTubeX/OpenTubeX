@@ -59,7 +59,7 @@ import {
   mergeUpcomingSubscriptionFeedPublished,
   reconcileFetchedSubscriptionEntries
 } from './subscription-entries'
-import { mapConcurrently } from './concurrent-map'
+import { createSlots, mapConcurrently } from './concurrent-map'
 import { waitUnlessAborted } from './abortable'
 import { waitForPageGestures } from './pageGestures'
 import { waitForPlaybackStartup } from './playbackStartup'
@@ -114,7 +114,7 @@ export function holdsSubscriptionRefreshLock() {
 /**
  * Cancellation state of the refresh this renderer is running, if any.
  * `partial` refreshes only fetch some channels again, so they don't count as a refresh of the feed.
- * @type {{ cancelled: boolean, tab: 'videos' | 'shorts' | 'live' | 'posts', profileId: string, refreshId: number, controller: AbortController, errors: Map<string, Map<string, string>>, unavailableChannelIds: Set<string>, removedChannelIds: Set<string>, rateLimitedChannelIds: Set<string>, newErrorChannelIds: Set<string>, partial: boolean, networkRecovery: ReturnType<typeof createSubscriptionNetworkRecovery> | null } | null}
+ * @type {{ cancelled: boolean, tab: 'videos' | 'shorts' | 'live' | 'posts', profileId: string, refreshId: number, controller: AbortController, slots: ReturnType<typeof createSlots>, lostConnection: SubscriptionNetworkError | null, errors: Map<string, Map<string, string>>, unavailableChannelIds: Set<string>, removedChannelIds: Set<string>, rateLimitedChannelIds: Set<string>, newErrorChannelIds: Set<string>, partial: boolean, networkRecovery: ReturnType<typeof createSubscriptionNetworkRecovery> | null } | null}
  */
 let activeRefresh = null
 let nextRefreshId = 0
@@ -143,6 +143,10 @@ const SUBSCRIPTION_FETCH_BATCH_DELAY_MS = 2000
 // Mobile WebViews deliver native HTTP responses over the UI thread; fewer
 // concurrent fetches keep touch input and tab animations smooth.
 const SUBSCRIPTION_FETCH_CONCURRENCY = process.env.IS_CAPACITOR ? 4 : 8
+// The desktop app requests the channel pages of a whole batch at once and parses
+// them in its utility process. Other requests keep the limit above, since YouTube
+// answers bursts of RSS feed and watch page requests with HTTP 429.
+const CHANNEL_PAGE_FETCH_CONCURRENCY = process.env.IS_ELECTRON ? SUBSCRIPTION_FETCH_BATCH_SIZE : SUBSCRIPTION_FETCH_CONCURRENCY
 const RSS_ENRICHMENT_CONCURRENCY = 3
 const UPLOAD_CACHE_ACTIONS = {
   videos: 'updateSubscriptionVideosCacheByChannel',
@@ -370,6 +374,8 @@ async function runWithSubscriptionRefreshLock(tab, profileId, refresh, { t, chan
       newErrorChannelIds: new Set(),
       partial: channelIds !== null,
       controller,
+      slots: createSlots(SUBSCRIPTION_FETCH_CONCURRENCY),
+      lostConnection: null,
       tab,
       profileId,
       refreshId,
@@ -645,13 +651,8 @@ async function fetchSubscriptionsConcurrently(channels, fetchChannel, deferred, 
   const { signal } = refresh.controller
   await mapConcurrently(
     channels,
-    SUBSCRIPTION_FETCH_CONCURRENCY,
+    CHANNEL_PAGE_FETCH_CONCURRENCY,
     async channel => {
-      await waitForPlaybackStartup(signal)
-      await waitForPageGestures(signal)
-
-      // After a cancellation or failure, channels that haven't started yet are
-      // skipped. After a cancellation, the ones in flight still finish and are cached.
       if (signal.aborted) return
 
       // An earlier feed of the same refresh-all found the channel removed
@@ -665,26 +666,49 @@ async function fetchSubscriptionsConcurrently(channels, fetchChannel, deferred, 
         return
       }
 
-      if (process.env.IS_ELECTRON) {
-        // A failed or cancelled refresh stops waiting, while the recovery
-        // script keeps running for playback.
-        await waitUnlessAborted(window.ftElectron.waitForIpBlockRecoveryScript(), signal)
-        if (signal.aborted) return
-      }
-
       // Network recovery returns without fetching when the refresh is cancelled
       let fetched = false
+      let skipped = false
+      let attempted = false
+      let preferredBackend
+      // Holds a slot only during the attempt. Channels that wait for the network
+      // would otherwise keep the one that probes it from finishing.
+      const attempt = (useFallback = false) => refresh.slots.run(async () => {
+        await waitForPlaybackStartup(signal)
+        await waitForPageGestures(signal)
+        // A failed or cancelled refresh stops waiting, while the recovery
+        // script keeps running for playback.
+        if (process.env.IS_ELECTRON && !signal.aborted) {
+          await waitUnlessAborted(window.ftElectron.waitForIpBlockRecoveryScript(), signal)
+        }
+
+        // After a cancellation or failure, channels that haven't started yet are
+        // skipped. After a cancellation, the ones in flight still finish and are cached.
+        skipped = signal.aborted
+        if (skipped) return
+
+        // The user can switch the backend while the channel waits for its slot
+        preferredBackend ??= store.getters.getBackendPreference
+        const firstAttempt = !attempted
+        attempted = true
+        // The connection broke meanwhile, so wait for it with the other channels
+        if (firstAttempt && refresh.lostConnection) throw refresh.lostConnection
+
+        if (useFallback && usesInvidiousApi(preferredBackend)) showInvidiousFallbackToast(preferredBackend)
+        try {
+          await fetchChannel(channel, useFallback ? (preferredBackend === 'local' ? 'invidious' : 'local') : preferredBackend)
+        } catch (error) {
+          if (error instanceof SubscriptionNetworkError) refresh.lostConnection = error
+          throw error
+        }
+        refresh.lostConnection = null
+        fetched = true
+      })
       try {
         if (refresh.networkRecovery) {
-          const preferredBackend = store.getters.getBackendPreference
-          await refresh.networkRecovery.run(async useFallback => {
-            if (useFallback && usesInvidiousApi(preferredBackend)) showInvidiousFallbackToast(preferredBackend)
-            await fetchChannel(channel, useFallback ? (preferredBackend === 'local' ? 'invidious' : 'local') : preferredBackend)
-            fetched = true
-          })
+          await refresh.networkRecovery.run(attempt)
         } else {
-          await fetchChannel(channel)
-          fetched = true
+          await attempt()
         }
       } catch (error) {
         if (refresh.cancelled) return
@@ -694,6 +718,7 @@ async function fetchSubscriptionsConcurrently(channels, fetchChannel, deferred, 
         refresh.networkRecovery?.cancel()
         throw error
       }
+      if (skipped) return
 
       const messages = refresh.errors.get(channel.id)
       // A retry that loaded replaces the first errors, also after a cancellation
@@ -1750,9 +1775,21 @@ export async function retrySubscriptionChannels(channels, t) {
   }
 }
 
+/**
+ * Requests a channel page for a refresh, and the further pages of the same API
+ * that a few channels need. The channel gives up its slot until they arrive, so
+ * a whole batch can wait for its pages together.
+ * @template T
+ * @param {() => Promise<T>} request
+ * @returns {Promise<T>}
+ */
+function requestChannelPage(request) {
+  return activeRefresh ? activeRefresh.slots.runWithoutSlot(request) : request()
+}
+
 async function getChannelPostsLocal(channel, t) {
   try {
-    return await getLocalChannelCommunity(channel.id, activeRefresh?.controller.signal)
+    return await requestChannelPage(() => getLocalChannelCommunity(channel.id, activeRefresh?.controller.signal))
   } catch (err) {
     // Other backends can't load a removed channel either
     const removed = isLocalChannelRemovedError(err)
@@ -1796,7 +1833,7 @@ async function getChannelPostsInvidious(channel, t) {
 
 async function getChannelVideosLocalScraper(channel, t, failedAttempts = 0) {
   try {
-    const result = await getLocalChannelVideos(channel.id, false, activeRefresh?.controller.signal)
+    const result = await requestChannelPage(() => getLocalChannelVideos(channel.id, false, activeRefresh?.controller.signal))
 
     return {
       ...result,
@@ -2149,7 +2186,7 @@ async function getChannelShortsInvidious(channel, t, failedAttempts = 0) {
 
 async function getChannelLiveLocal(channel, t, failedAttempts = 0) {
   try {
-    const result = await getLocalChannelLiveStreams(channel.id, activeRefresh?.controller.signal)
+    const result = await requestChannelPage(() => getLocalChannelLiveStreams(channel.id, activeRefresh?.controller.signal))
 
     return {
       ...result,

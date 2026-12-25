@@ -13,7 +13,7 @@ import { parseSubscriptionRss, parseRssUpcomingInfo, isRssUpcomingPremiereCandid
 import { createNetworkRecovery } from '../../src/renderer/helpers/networkRecovery.js'
 import { createAbortError } from '../../src/renderer/helpers/api/requestErrors.js'
 import { createSubscriptionNetworkRecovery, SubscriptionNetworkError } from '../../src/renderer/helpers/subscriptionNetworkRecovery.js'
-import { mapConcurrently } from '../../src/renderer/helpers/concurrent-map.js'
+import { createSlots, mapConcurrently } from '../../src/renderer/helpers/concurrent-map.js'
 import { waitForPlaybackStartup } from '../../src/renderer/helpers/playbackStartup.js'
 import { waitUnlessAborted } from '../../src/renderer/helpers/abortable.js'
 import { buildRequestDiagnostic, classifyRequestFailure, formatRequestDiagnostic } from '../../src/renderer/helpers/api/requestDiagnostics.js'
@@ -47,8 +47,18 @@ const source = (await readFile(new URL('../../src/renderer/helpers/subscriptions
 
 // Exercise the real refresh, fallback, cache, and notification paths with fake
 // platform APIs. Bundler-only imports are supplied in the isolated context.
-function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('Failed to fetch'), webCors = false, backend = 'local', fallbackWorks = false, rssStatus = 200, channelInfo = { has_shorts: true, getShorts: async () => ({ videos: [] }) }, playlistError = null, playlistItems = [], stallChannelProbe = false, channelStatus = rssStatus, scraperError = null, shortPublishDate = '2026-09-06T12:00:00Z', watchPageStatus = 200, beforeShortMetadata = async () => {}, beforeWrite = async () => {}, finishNative = async () => {}, useRssFeeds = true, channelFeeds = {}, beforeCollaborations = async () => {}, beforeAutomaticDownloads = async () => {} } = {}) {
+function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('Failed to fetch'), webCors = false, backend = 'local', fallbackWorks = false, rssStatus = 200, channelInfo = { has_shorts: true, getShorts: async () => ({ videos: [] }) }, playlistError = null, playlistItems = [], stallChannelProbe = false, channelStatus = rssStatus, scraperError = null, shortPublishDate = '2026-09-06T12:00:00Z', watchPageStatus = 200, beforeShortMetadata = async () => {}, beforeWrite = async () => {}, finishNative = async () => {}, useRssFeeds = true, channelFeeds = {}, beforeCollaborations = async () => {}, beforeAutomaticDownloads = async () => {}, desktop = false, beforeRequest = async () => {} } = {}) {
   const window = new EventTarget()
+  if (desktop) {
+    window.ftElectron = {
+      waitForIpBlockRecoveryScript: async () => {},
+      subscriptionAutoRefresh: {
+        acquire: async () => true,
+        release: async () => {},
+        processFeed: async ({ text, channelId }) => parseSubscriptionRss(text, channelId)
+      }
+    }
+  }
   const navigator = { onLine: online }
   const toasts = []
   const warnings = []
@@ -80,6 +90,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
   }
   const fetchChannel = async url => {
     requests.push(url)
+    await beforeRequest(url)
     if (fail) throw typeof error === 'function' ? error(url) : error
     const channelFeed = channelFeeds[new URL(url, 'https://www.youtube.com/').searchParams.get('channel_id')]
     if (channelFeed) return { ok: true, status: 200, text: async () => channelFeed }
@@ -101,6 +112,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
   }
   const fetchFallback = async url => {
     fallbackRequests.push(url)
+    await beforeRequest(url)
     return { videos: [], posts: [], ok: true, status: 200, text: async () => '<feed><author><name>Channel</name></author></feed>' }
   }
   const fetchLocal = fallbackWorks && backend === 'invidious' ? fetchFallback : fetchChannel
@@ -124,7 +136,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     setTimeout,
     clearTimeout,
     console: { error() {}, warn() {} },
-    process: { env: { IS_CAPACITOR: true, SUPPORTS_LOCAL_API: true } },
+    process: { env: { IS_ELECTRON: desktop, IS_CAPACITOR: !desktop, SUPPORTS_LOCAL_API: true } },
     store: {
       getters,
       commit(key, value) { if (key === 'setSubscriptionFeedRefreshInProgress') getters.getSubscriptionFeedRefreshInProgress = value },
@@ -138,6 +150,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     },
     createSubscriptionNetworkRecovery,
     SubscriptionNetworkError,
+    createSlots,
     mapConcurrently,
     waitForPlaybackStartup,
     waitForPageGestures: async () => {},
@@ -534,7 +547,7 @@ for (const error of [404, 500, 503].map(status => Object.assign(new Error(`HTTP 
 }
 
 async function flushPromises() {
-  for (let i = 0; i < 30; i++) await Promise.resolve()
+  for (let i = 0; i < 60; i++) await Promise.resolve()
 }
 
 for (const allowFallback of [false, true]) {
@@ -1258,3 +1271,62 @@ for (const hasByline of [false, true]) {
     assert.equal(update.value.videos[0].isShort, true)
   })
 }
+
+test('a desktop refresh whose channel pages fail requests at most eight feeds at once', async () => {
+  let running = 0
+  let peak = 0
+  const app = createRefresh({
+    desktop: true,
+    feed: 'Videos',
+    useRssFeeds: false,
+    scraperError: new Error('Request failed with status code 403'),
+    beforeRequest: async () => {
+      peak = Math.max(peak, ++running)
+      await new Promise(resolve => setTimeout(resolve, 5))
+      running--
+    }
+  })
+  app.getters.getShowScheduledLiveStreamsFirst = true
+  app.getters.getActiveProfile.subscriptions = Array.from({ length: 60 }, (_, index) => ({ id: `UC${index}` }))
+  app.reconnect()
+  await app.refresh({ t: key => key })
+  // YouTube answers larger bursts of feed requests with HTTP 429
+  assert.equal(peak, 8)
+  assert.equal(app.requests.length, 60)
+  assert.equal(app.errors.size, 0)
+})
+
+test('a desktop refresh loads the whole batch after its channel pages lost the connection', async () => {
+  // The whole batch waits for its pages before the first one fails
+  const app = createRefresh({ desktop: true, feed: 'Videos', useRssFeeds: false, beforeRequest: settle })
+  app.getters.getBackendFallback = false
+  app.getters.getActiveProfile.subscriptions = Array.from({ length: 60 }, (_, index) => ({ id: `UC${index}` }))
+  const refresh = app.refresh({ t: key => key })
+  try {
+    await settle()
+    await settle()
+    assert.equal(new Set(app.requests).size, 60)
+    app.reconnect()
+    await refresh
+    assert.equal(app.writes.filter(({ key }) => key === 'updateSubscriptionVideosCacheByChannel').length, 60)
+    assert.equal(app.errors.size, 0)
+  } finally {
+    app.cancelSubscriptionRefresh()
+  }
+})
+
+test('a desktop refresh stops contacting Invidious once the user switches to the local API', async () => {
+  const servers = { Invidious: 0, YouTube: 0 }
+  const app = createRefresh({ desktop: true, feed: 'Videos', backend: 'invidious', useRssFeeds: false, fallbackWorks: true, beforeRequest: settle })
+  app.getters.getBackendFallback = false
+  app.getters.getActiveProfile.subscriptions = Array.from({ length: 40 }, (_, index) => ({ id: `UC${index}` }))
+  app.reconnect()
+  const refresh = app.refresh({ t: key => key })
+  await new Promise(resolve => setTimeout(resolve, 10))
+  servers.Invidious = app.requests.length
+  app.getters.getBackendPreference = 'local'
+  await refresh
+  servers.YouTube = app.fallbackRequests.length
+  assert.equal(app.requests.length, servers.Invidious, 'no channel starts on Invidious after the switch')
+  assert.deepEqual(servers, { Invidious: 8, YouTube: 32 })
+})
