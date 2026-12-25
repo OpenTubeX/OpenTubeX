@@ -65,6 +65,9 @@ test('the window Android shows before the app starts follows a fixed theme and t
       const previous = await applySettings({ hideSplash: true, theme })
       original ??= previous
       await expect.poll(savedTheme, { timeout: 30_000 }).toBe(theme)
+      // The stopped app's last frame stays on screen until Android has closed
+      // its window, so the page must have finished changing its theme.
+      await expect.poll(() => oppositeThemeRatio(dark), { timeout: 30_000 }).toBeLessThan(0.1)
       adb('shell', 'am', 'force-stop', app)
       adb('shell', 'am', 'start', '-n', `${app}/org.opentubex.app.MainActivity`)
       const deadline = Date.now() + 3500
