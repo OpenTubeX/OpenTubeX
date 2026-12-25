@@ -1,6 +1,6 @@
 import { inject, onBeforeUnmount } from 'vue'
 
-import { openButtonMenu } from '../helpers/buttonMenu'
+import { openButtonMenu, usesMobileContextSheet } from '../helpers/buttonMenu'
 import { lightHaptic } from '../helpers/mobileHaptics'
 import { keepsBrowserContextMenu } from '../helpers/browserContextMenu'
 import { useContextMenuHold } from './useContextMenuHold'
@@ -10,27 +10,31 @@ import { useContextMenuHold } from './useContextMenuHold'
  * and its options button.
  * @param {{
  *   items: import('vue').Ref<object[]>,
+ *   sheetItems?: import('vue').Ref<object[]>,
  *   title: () => string,
  *   thumbnailActions?: import('vue').Ref<object[]>,
  *   beforeOpen?: (event: Event) => void,
- * }} menu `thumbnailActions` lead the bottom sheet on phones. `beforeOpen`
+ * }} menu `sheetItems` replace the items in the bottom sheet on phones, which `thumbnailActions` lead. `beforeOpen`
  *   receives the opening event and stops gestures, like a thumbnail swipe, that the menu replaces.
  */
-export function useCardContextMenu({ items, title, thumbnailActions, beforeOpen }) {
+export function useCardContextMenu({ items, sheetItems = items, title, thumbnailActions, beforeOpen }) {
   const openMobileContextActions = inject('openMobileContextActions')
   const hold = useContextMenuHold(openContextMenu)
+  let opened = false
 
   function openContextMenu(event) {
+    opened = true
     beforeOpen?.(event)
-    // Channel links, dialogs and dropdowns keep their own menus
-    if (event.target.closest('a.channelName, [role="dialog"], [role="menu"], .iconDropdown')) return
+    // Channel links, dialogs and dropdowns in the card keep their own menus
+    const nestedControl = event.target.closest('a.channelName, [role="dialog"], [role="menu"], .iconDropdown')
+    if (nestedControl && event.target.closest('.ft-list-video')?.contains(nestedControl) !== false) return
     if (event.pointerType !== 'touch' && keepsBrowserContextMenu(event)) return
     event.preventDefault()
     event.stopPropagation()
     hold.cancelMenuHold()
     if (event.pointerType === 'touch') {
       hold.suppressMenuHoldClick()
-      openMobileContextActions({ title: title(), actions: items, thumbnailActions, source: event.target })
+      openMobileContextActions({ title: title(), actions: sheetItems, thumbnailActions, source: event.target })
       lightHaptic()
       return
     }
@@ -43,8 +47,9 @@ export function useCardContextMenu({ items, title, thumbnailActions, beforeOpen 
 
   /** @param {HTMLElement} button */
   function openOptionsMenu(button) {
+    opened = true
     hold.cancelMenuHold()
-    openButtonMenu(button, items, title(), thumbnailActions)
+    openButtonMenu(button, usesMobileContextSheet() ? sheetItems : items, title(), thumbnailActions)
   }
 
   /**
@@ -59,7 +64,10 @@ export function useCardContextMenu({ items, title, thumbnailActions, beforeOpen 
   }
 
   onBeforeUnmount(() => {
-    window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: items }))
+    if (!opened) return
+    for (const detail of [items, sheetItems]) {
+      window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail }))
+    }
   })
 
   return { ...hold, openContextMenu, openOptionsMenu, handleMenuKeydown }

@@ -35,7 +35,7 @@
         [appearance]: true,
         watched: addWatchedStyle
       }"
-      @contextmenu="openVideoContextMenu"
+      @contextmenu="openContextMenu"
       @pointerdown="startMenuHold"
       @pointermove="moveMenuHold"
       @pointerup="cancelMenuHold"
@@ -542,7 +542,7 @@
             theme="base-no-default"
             :size="16"
             :aria-expanded="false"
-            @click="openVideoOptionsMenu"
+            @click="openOptionsMenu(videoMenuButton.$el.querySelector('button'))"
           />
         </div>
         <p
@@ -603,14 +603,14 @@
 
 <script setup>
 import FtAddToPlaylistDropdown from '../FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'
-import { getSyncServerDeviceIcon } from '../../helpers/sync-server-sessions'
+import { getDeviceMenuItem } from '../../helpers/tab-device-menu'
 import '../FtInlineMetadata/FtInlineMetadata.css'
 import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
-import { useContextMenuHold } from '../../composables/useContextMenuHold'
+import { useCardContextMenu } from '../../composables/useCardContextMenu'
 import { lightHaptic } from '../../helpers/mobileHaptics'
-import { PHONE_LAYOUT_QUERY, usePhoneLayout } from '../../composables/usePhoneLayout'
+import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import FtRetryImage from '../FtRetryImage.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import { ytDlp } from '../../helpers/ytDlp'
@@ -688,7 +688,6 @@ import { formatDate, formatDateTime } from '../../helpers/dateFormat.js'
 import { hasExactPublicationDate } from '../../helpers/feed-metadata.js'
 import { getYoutubeVideoShareUrl } from '../../helpers/share'
 import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
-import { keepsBrowserContextMenu } from '../../helpers/browserContextMenu'
 import { playInBackgroundKey, useIncognitoTab, watchNavigationKey } from '../../tabs/TabContext'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 import { withTimeoutFallback } from '../../../sharedUtils.js'
@@ -1735,20 +1734,8 @@ const videoContextMenuItems = computed(() => {
           submenu: openItems
         })
   }
-  if (store.getters.getSyncServerEnabled && store.getters.getSyncServerLiveSupported) {
-    const devices = store.getters.getSyncServerDevices
-    rows.push({
-      label: t('Settings.Sync Settings.Open On Device'),
-      icon: ['fas', 'devices'],
-      enabled: devices.length > 0,
-      submenu: devices.map(device => ({
-        label: device.name,
-        icon: getSyncServerDeviceIcon(device.platform),
-        enabled: true,
-        run: () => sendToDevice(device.id),
-      })),
-    })
-  }
+  const deviceItem = getDeviceMenuItem([{ videoId: id.value, title: title.value }], t)
+  if (deviceItem) rows.push(deviceItem)
   if (process.env.IS_CAPACITOR) {
     rows.push({
       label: t('Share.Share Link'),
@@ -1760,15 +1747,6 @@ const videoContextMenuItems = computed(() => {
   }
   return rows
 })
-
-async function sendToDevice(recipient) {
-  try {
-    await store.dispatch('sendSyncServerVideo', { recipient, videoId: id.value, title: title.value })
-    showToast({ message: t('Settings.Sync Settings.Video Sent'), icon: ['fas', 'devices'] })
-  } catch (error) {
-    showToast({ message: error.message, icon: ['fas', 'circle-exclamation'] })
-  }
-}
 
 const phoneLayout = usePhoneLayout()
 const useMobileThumbnailActions = computed(() => process.env.IS_CAPACITOR || phoneLayout.value)
@@ -1836,7 +1814,6 @@ const mobileThumbnailActions = computed(() => {
   return actions
 })
 
-const openMobileContextActions = inject('openMobileContextActions')
 // The bottom sheet leads with the thumbnail actions, so it leaves out list
 // actions that repeat them, such as moving a video in a user playlist.
 const sheetVideoContextMenuItems = computed(() => {
@@ -1844,7 +1821,16 @@ const sheetVideoContextMenuItems = computed(() => {
   return videoContextMenuItems.value.filter(item => !props.rowMenuItems.includes(item) || !thumbnailLabels.has(item.label))
 })
 
-const { startMenuHold, moveMenuHold, cancelMenuHold, handleMenuHoldDragStart, suppressMenuHoldClick } = useContextMenuHold(openVideoContextMenu)
+const {
+  startMenuHold, moveMenuHold, cancelMenuHold, handleMenuHoldDragStart, suppressMenuHoldClick,
+  openContextMenu, openOptionsMenu, handleMenuKeydown,
+} = useCardContextMenu({
+  items: videoContextMenuItems,
+  sheetItems: sheetVideoContextMenuItems,
+  title: () => displayTitle.value,
+  thumbnailActions: mobileThumbnailActions,
+  beforeOpen: () => cancelThumbnailSwipe(),
+})
 
 function getThumbnailSwipeAction(direction) {
   let actionId = direction === 'left'
@@ -1885,8 +1871,6 @@ function isThumbnailSwipeUndo(action) {
     (action.actionId === 'history' && isWatched.value)
 }
 
-let contextMenuOpened = false
-
 const {
   enabled: thumbnailSwipeEnabled, swipe: thumbnailSwipe,
   startSwipe: startThumbnailSwipe, moveSwipe: moveThumbnailSwipe,
@@ -1908,81 +1892,12 @@ const {
 
 watch([id, () => store.getters.getThumbnailLeftSwipeAction, () => store.getters.getThumbnailRightSwipeAction], cancelThumbnailSwipe)
 
-onBeforeUnmount(() => {
-  if (!contextMenuOpened) return
-  for (const items of [videoContextMenuItems, sheetVideoContextMenuItems]) {
-    window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: items }))
-  }
-})
-
 const showVideoMenuButton = computed(() => store.getters.getShowVideoMenuButton)
 
 const videoMenuButton = useTemplateRef('videoMenuButton')
 
-function openVideoOptionsMenu() {
-  contextMenuOpened = true
-  cancelMenuHold()
-  if (process.env.IS_CAPACITOR || window.matchMedia(PHONE_LAYOUT_QUERY).matches) {
-    openMobileContextActions({
-      title: displayTitle.value,
-      actions: sheetVideoContextMenuItems,
-      thumbnailActions: mobileThumbnailActions,
-      trigger: videoMenuButton.value.$el.querySelector('button')
-    })
-    return
-  }
-  const button = videoMenuButton.value.$el.querySelector('button')
-  button.focus({ preventScroll: true })
-  window.dispatchEvent(new CustomEvent('opentubex:context-menu', {
-    detail: { trigger: button, items: videoContextMenuItems, touchFriendly: true }
-  }))
-}
-
-function openVideoContextMenu(event) {
-  contextMenuOpened = true
-  cancelThumbnailSwipe()
-  const target = event.target
-  // Channel links, dialogs, and dropdowns keep their own context menus. Bylines
-  // without a link (collaborations, disabled channel links) have none and use the video's.
-  const nestedControl = target.closest('a.channelName, [role="dialog"], [role="menu"], .iconDropdown')
-  if (target.closest('.ft-list-video')?.contains(nestedControl)) return
-
-  if (event.pointerType === 'touch') {
-    event.preventDefault()
-    event.stopPropagation()
-    cancelMenuHold()
-    suppressMenuHoldClick()
-    openMobileContextActions({
-      title: displayTitle.value,
-      actions: sheetVideoContextMenuItems,
-      thumbnailActions: mobileThumbnailActions,
-      source: target
-    })
-    lightHaptic()
-    return
-  }
-
-  if (keepsBrowserContextMenu(event)) return
-
-  event.preventDefault()
-  event.stopPropagation()
-  cancelMenuHold()
-  const bounds = target.getBoundingClientRect()
-  const keyboard = event.type === 'keydown' || (event.clientX === 0 && event.clientY === 0)
-  window.dispatchEvent(new CustomEvent('opentubex:context-menu', {
-    detail: {
-      x: keyboard ? bounds.left : event.clientX,
-      y: keyboard ? bounds.bottom : event.clientY,
-      items: videoContextMenuItems,
-      contextEvent: event
-    }
-  }))
-}
-
 function handleTileKeydown(event) {
-  if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
-    openVideoContextMenu(event)
-  } else if (tileKeyboardShortcuts && isTileMarkShortcut(event)) {
+  if (!handleMenuKeydown(event) && tileKeyboardShortcuts && isTileMarkShortcut(event)) {
     // Like the menu, a new subscription video is marked as seen first.
     if (showMarkAsSeen.value) {
       event.preventDefault()

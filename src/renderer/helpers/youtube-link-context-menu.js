@@ -1,12 +1,19 @@
 import store from '../store/index'
 import { videoLinkDownloadPrompt } from './contextMenuPrompts'
-import { getExternalMediaLinkDetails, getExternalMediaLinkMenuItems } from './external-media-link-context-menu'
+import {
+  getExternalMediaLinkDetails,
+  getExternalMediaLinkMenuItems,
+  removeFromHistoryMenuItem,
+  showHistoryUpdateFailed,
+  unwatchMenuItem
+} from './external-media-link-context-menu'
 import { usesInvidiousInstance } from '../../apiBackends'
 import { getPlatformChannelRoute } from '../../platforms/routes'
 import { findEnabledPlatformChannel } from './enabledPlatforms'
 import { getDataScope } from '../../datastores/handlers/dataScope.js'
 import { canMarkHistoryEntryAsWatched, isHistoryEntryWatched } from './history'
-import { getSyncServerDeviceIcon } from './sync-server-sessions'
+import { openElsewhereMenuItems } from './openElsewhereMenuItems'
+import { getDeviceMenuItem } from './tab-device-menu'
 import { downloadMenuItem } from './templateDownloads'
 import {
   copyToClipboard,
@@ -173,11 +180,6 @@ async function loadVideo(videoId, forHistory) {
   return { ...entry, type: 'video', isLive: video.isLive, isUpcoming: video.isUpcoming, lengthSeconds: video.lengthSeconds || entry.lengthSeconds }
 }
 
-/** @param {(key: string) => string} t */
-function showHistoryUpdateFailed(t) {
-  showToast({ message: t('Video.History could not be updated'), icon: ['fas', 'circle-exclamation'] })
-}
-
 /**
  * Runs an action with the video's details, or reports that they didn't load.
  * An action whose details load after a profile switch is dropped, so that it
@@ -225,34 +227,7 @@ function getYouTubeVideoLinkMenuItems({ videoId, title, query, avatar = null }, 
   const invidiousUrl = store.getters.getCurrentInvidiousInstanceUrl
   const thumbnail = getVideoThumbnailUrl(videoId, store.getters.getBackendPreference, invidiousUrl, store.getters.getThumbnailPreference)
   const displayTitle = title || videoId
-  const open = options => openInternalPath({ path, query, title: title || undefined, avatar, ...options })
-
-  const items = []
-  if (store.getters.getTabsEnabled) {
-    items.push({
-      label: t('Context Menu.Open in a New Tab'),
-      shortLabel: t('New Tab'),
-      quickAction: true,
-      icon: ['fas', 'arrow-up-right-from-square'],
-      run: () => open({ doCreateNewTab: true, makeActive: !store.getters.getOpenNewTabsInBackground, morphFrom })
-    })
-  }
-  if (process.env.IS_ELECTRON) {
-    items.push({
-      label: t('Context Menu.Open in a New Window'),
-      shortLabel: t('New Window'),
-      quickAction: true,
-      icon: ['fas', 'up-right-from-square'],
-      run: () => open({ doCreateNewWindow: true })
-    })
-  }
-  if (store.getters.getIncognitoTabsEnabled) {
-    items.push({
-      label: t('Context Menu.Open in an Incognito Tab'),
-      icon: ['fas', 'user-secret'],
-      run: () => open({ doCreateNewTab: true, incognito: true, morphFrom })
-    })
-  }
+  const items = openElsewhereMenuItems(t, options => openInternalPath({ path, query, title: title || undefined, avatar, morphFrom, ...options }))
 
   const addToQueue = playNext => withVideo(videoId, t, (video) => {
     store.commit('addVideoToWatchQueue', { video, playNext })
@@ -286,26 +261,7 @@ function getYouTubeVideoLinkMenuItems({ videoId, title, query, avatar = null }, 
 
   const historyEntry = store.getters.getHistoryCacheById[videoId]
   if (isHistoryEntryWatched(historyEntry)) {
-    items.push({
-      label: t('Video.Unmark As Watched'),
-      icon: ['fas', 'eye-slash'],
-      run: async () => {
-        // Like video cards, which keep the progress when it counts as watched by itself
-        let saved
-        if (store.getters.getWatchedPercentageThreshold === 0) {
-          saved = await store.dispatch('removeFromHistory', videoId)
-        } else {
-          // Progress saved since the menu opened stays
-          const latestEntry = store.getters.getHistoryCacheById[videoId] ?? historyEntry
-          saved = await store.dispatch('updateHistory', { ...latestEntry, isWatched: false })
-        }
-        if (saved === false) {
-          showHistoryUpdateFailed(t)
-          return
-        }
-        showToast({ message: t('Video.Video has been unmarked as watched'), image: thumbnail, icon: ['fas', 'eye-slash'] })
-      }
-    })
+    items.push(unwatchMenuItem(videoId, historyEntry, thumbnail, t))
   } else {
     items.push({
       label: t('Video.Mark As Watched'),
@@ -337,19 +293,7 @@ function getYouTubeVideoLinkMenuItems({ videoId, title, query, avatar = null }, 
       }, true)
     })
   }
-  if (historyEntry) {
-    items.push({
-      label: t('Video.Remove From History'),
-      icon: ['fas', 'trash'],
-      run: async () => {
-        if (await store.dispatch('removeFromHistory', videoId) === false) {
-          showHistoryUpdateFailed(t)
-          return
-        }
-        showToast({ message: t('Video.Video has been removed from your history'), image: thumbnail, icon: ['fas', 'trash'] })
-      }
-    })
-  }
+  if (historyEntry) items.push(removeFromHistoryMenuItem(videoId, thumbnail, t))
   if (supportsYtDlp && store.getters.getEnableDownloads) {
     items.push(downloadMenuItem({
       label: t('Downloads.Download'),
@@ -391,26 +335,8 @@ function getYouTubeVideoLinkMenuItems({ videoId, title, query, avatar = null }, 
     openItems.length === 1 ? openItems[0] : { label: t('Share.Open Link'), icon: ['fas', 'up-right-from-square'], submenu: openItems }
   )
 
-  if (store.getters.getSyncServerEnabled && store.getters.getSyncServerLiveSupported) {
-    const devices = store.getters.getSyncServerDevices
-    items.push({
-      label: t('Settings.Sync Settings.Open On Device'),
-      icon: ['fas', 'devices'],
-      enabled: devices.length > 0,
-      submenu: devices.map(device => ({
-        label: device.name,
-        icon: getSyncServerDeviceIcon(device.platform),
-        run: async () => {
-          try {
-            await store.dispatch('sendSyncServerVideo', { recipient: device.id, videoId, title })
-            showToast({ message: t('Settings.Sync Settings.Video Sent'), icon: ['fas', 'devices'] })
-          } catch (error) {
-            showToast({ message: error.message, icon: ['fas', 'circle-exclamation'] })
-          }
-        }
-      }))
-    })
-  }
+  const deviceItem = getDeviceMenuItem([{ videoId, title }], t)
+  if (deviceItem) items.push(deviceItem)
   if (process.env.IS_CAPACITOR) {
     items.push({
       label: t('Share.Share Link'),

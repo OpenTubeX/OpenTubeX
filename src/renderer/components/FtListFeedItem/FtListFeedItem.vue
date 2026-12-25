@@ -461,6 +461,7 @@ import { lightHaptic } from '../../helpers/mobileHaptics'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { markRssFeedItemsAsSeen, markRssFeedItemsAsUnseen } from '../../helpers/rssFeeds'
 import { openButtonMenu } from '../../helpers/buttonMenu'
+import { openElsewhereMenuItems } from '../../helpers/openElsewhereMenuItems'
 import { downloadSwipeAction, findSwipeDownload, queueSwipeAction } from '../../helpers/videoSwipeActions'
 import { ytDlp } from '../../helpers/ytDlp'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
@@ -1019,18 +1020,10 @@ async function removeFromHistory() {
   })
 }
 
-function openElsewhere({ newWindow = false, background = false, incognito = false } = {}) {
-  openInternalPath({
-    ...to.value,
-    title: props.data.title,
-    avatar: channelAvatar.value,
-    doCreateNewTab: !newWindow,
-    doCreateNewWindow: newWindow,
-    makeActive: !background,
-    incognito,
-    morphFrom: card.value
-  })
-  if (!incognito) markAsOpened()
+/** @param {object} options of `openInternalPath` */
+function openElsewhere(options) {
+  openInternalPath({ ...to.value, title: props.data.title, avatar: channelAvatar.value, morphFrom: card.value, ...options })
+  if (!options.incognito) markAsOpened()
 }
 
 const copyLinkItem = computed(() => ({
@@ -1185,7 +1178,7 @@ const extraThumbnailActionButton = computed(() => {
         : null
     case 'openBackgroundTab':
       return process.env.IS_ELECTRON && store.getters.getTabsEnabled
-        ? { label: t('Context Menu.Open in a Background Tab'), icon: ['fas', 'clone'], run: () => openElsewhere({ background: true }) }
+        ? { label: t('Context Menu.Open in a Background Tab'), icon: ['fas', 'clone'], run: () => openElsewhere({ doCreateNewTab: true, makeActive: false }) }
         : null
     case 'copyYoutube':
       return copyLinkItem.value
@@ -1220,31 +1213,7 @@ const menuItems = computed(() => {
   const thumbnailLabels = new Set(useMobileThumbnailActions.value ? thumbnailActions.value.map(action => action.label) : [])
   const items = props.rowMenuItems.filter(item => !thumbnailLabels.has(item.label))
   if (items.length > 0) items.push({ type: 'separator' })
-  if (store.getters.getTabsEnabled) {
-    items.push({
-      label: t('Context Menu.Open in a New Tab'),
-      shortLabel: t('New Tab'),
-      icon: ['fas', 'arrow-up-right-from-square'],
-      quickAction: true,
-      run: () => openElsewhere({ background: store.getters.getOpenNewTabsInBackground })
-    })
-  }
-  if (process.env.IS_ELECTRON) {
-    items.push({
-      label: t('Context Menu.Open in a New Window'),
-      shortLabel: t('New Window'),
-      icon: ['fas', 'up-right-from-square'],
-      quickAction: true,
-      run: () => openElsewhere({ newWindow: true })
-    })
-  }
-  if (store.getters.getIncognitoTabsEnabled) {
-    items.push({
-      label: t('Context Menu.Open in an Incognito Tab'),
-      icon: ['fas', 'user-secret'],
-      run: () => openElsewhere({ incognito: true })
-    })
-  }
+  items.push(...openElsewhereMenuItems(t, openElsewhere))
   if (canOpenInExternalPlayer.value) items.push({ ...externalPlayerItem.value, actionId: 'externalPlayer' })
   if (items.length > 0) items.push({ type: 'separator' })
   if (canQueue.value) {
@@ -1332,7 +1301,7 @@ const thumbnailActions = computed(() => {
       shortLabel: t('Context Menu.Background Tab'),
       icon: ['fas', 'clone'],
       enabled: true,
-      run: () => openElsewhere({ background: true })
+      run: () => openElsewhere({ doCreateNewTab: true, makeActive: false })
     })
   }
   if (useMobileThumbnailActions.value) {
