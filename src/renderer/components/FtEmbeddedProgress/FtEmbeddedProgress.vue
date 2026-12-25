@@ -30,19 +30,13 @@ const props = defineProps({
     type: Number,
     default: 2,
   },
-  startArcFraction: {
-    type: Number,
-    default: 1,
-  },
-  endArcFraction: {
-    type: Number,
-    default: 1,
-  },
 })
 
+// The line ends halfway up both corners
+const ARC_ANGLE = Math.PI / 4
+
 const svg = useTemplateRef('svg')
-const sizeCacheKey = `${props.lineWidth}:${props.startArcFraction}:${props.endArcFraction}`
-const initialSize = getRememberedProgressSize(sizeCacheKey)
+const initialSize = getRememberedProgressSize(props.lineWidth)
 const width = ref(initialSize?.width ?? 1)
 const height = ref(initialSize?.height ?? 1)
 
@@ -56,62 +50,35 @@ const geometry = computed(() => {
     height.value / 2
   )
   const arcRadius = Math.max(0, radius - strokeInset)
-  const startArcAngle = Math.PI / 2 * Math.min(1, Math.max(0, props.startArcFraction))
-  const endArcAngle = Math.PI / 2 * Math.min(1, Math.max(0, props.endArcFraction))
-  const bottom = height.value - strokeInset
-  const startInset = radius - arcRadius * Math.sin(startArcAngle)
-  const startTop = height.value - radius + arcRadius * Math.cos(startArcAngle)
-  const endInset = width.value - radius + arcRadius * Math.sin(endArcAngle)
-  const endTop = height.value - radius + arcRadius * Math.cos(endArcAngle)
 
   return {
     arcRadius,
-    bottom,
-    endArcAngle,
-    endInset,
-    endTop,
+    bottom: height.value - strokeInset,
+    inset: radius - arcRadius * Math.sin(ARC_ANGLE),
     radius,
-    startArcAngle,
-    startInset,
-    startTop,
+    top: height.value - radius + arcRadius * Math.cos(ARC_ANGLE),
   }
 })
 
 const pathLength = computed(() => {
-  return Math.max(
-    0,
-    width.value - 2 * geometry.value.radius +
-      geometry.value.arcRadius *
-        (geometry.value.startArcAngle + geometry.value.endArcAngle)
-  )
+  return Math.max(0, width.value - 2 * geometry.value.radius + geometry.value.arcRadius * 2 * ARC_ANGLE)
 })
 /**
- * Distances in px from the inline start and end edges to the outermost painted
- * points of the line, round caps included, so a clip can sweep across exactly
- * the part of the box the line covers.
+ * Distance in px from either side to the outermost painted point of the line,
+ * round caps included, so a clip can sweep across exactly the part of the box
+ * the line covers.
  */
-const lineInsets = computed(() => ({
-  start: Math.max(0, geometry.value.startInset - props.lineWidth / 2),
-  end: Math.max(0, width.value - geometry.value.endInset - props.lineWidth / 2),
-}))
+const lineInset = computed(() => Math.max(0, geometry.value.inset - props.lineWidth / 2))
 const visibleLength = computed(() => pathLength.value * clampedProgress.value / 100)
 
 const path = computed(() => {
-  const {
-    arcRadius,
-    bottom,
-    endInset,
-    endTop,
-    radius,
-    startInset,
-    startTop,
-  } = geometry.value
+  const { arcRadius, bottom, inset, radius, top } = geometry.value
 
   return [
-    `M ${startInset} ${startTop}`,
+    `M ${inset} ${top}`,
     `A ${arcRadius} ${arcRadius} 0 0 0 ${radius} ${bottom}`,
     `H ${width.value - radius}`,
-    `A ${arcRadius} ${arcRadius} 0 0 0 ${endInset} ${endTop}`,
+    `A ${arcRadius} ${arcRadius} 0 0 0 ${width.value - inset} ${top}`,
   ].join(' ')
 })
 
@@ -131,12 +98,12 @@ function updateGeometry(entry) {
   if (nextWidth <= 0 || nextHeight <= 0 || element.closest('.backgroundTab')) return
   const clampedWidth = Math.max(1, nextWidth)
   const clampedHeight = Math.max(1, nextHeight)
-  rememberProgressSize(sizeCacheKey, clampedWidth, clampedHeight)
+  rememberProgressSize(props.lineWidth, clampedWidth, clampedHeight)
   if (width.value !== clampedWidth) width.value = clampedWidth
   if (height.value !== clampedHeight) height.value = clampedHeight
 }
 
-defineExpose({ lineInsets })
+defineExpose({ lineInset })
 
 onMounted(() => {
   if (svg.value) observeProgressResize(svg.value, updateGeometry)
@@ -148,7 +115,7 @@ onBeforeUnmount(() => {
 </script>
 
 <script>
-/** @type {Map<string, { width: number, height: number }>} */
+/** @type {Map<number, { width: number, height: number }>} */
 const rememberedProgressSizes = new Map()
 /** @type {ResizeObserver | null} */
 let sharedProgressResizeObserver = null

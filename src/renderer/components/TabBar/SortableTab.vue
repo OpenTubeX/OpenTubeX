@@ -104,8 +104,6 @@
           class="tabLoadingLine"
           :corner-radius="16 * store.getters.getUiRoundness / 100"
           :progress="70"
-          :start-arc-fraction="0.5"
-          :end-arc-fraction="0.5"
         />
         <button
           class="closeButton"
