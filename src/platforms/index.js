@@ -20,9 +20,7 @@ import {
 } from './routes.js'
 
 /**
- * @typedef {import('./types.js').Platform} Platform
- * @typedef {import('./types.js').PlatformChannel} PlatformChannel
- * @typedef {import('./types.js').PlatformItem} PlatformItem
+ * @import { Platform } from './types.js'
  */
 
 /**

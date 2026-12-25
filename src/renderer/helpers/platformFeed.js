@@ -35,9 +35,7 @@ import { findAnnouncedPlatformItems } from './platformFeedNewItems.js'
 import { ANNOUNCED_PLATFORM_ITEMS_KEY, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
 
 /**
- * @typedef {import('../../platforms/types').Platform} Platform
- * @typedef {import('../../platforms/types').PlatformChannel} PlatformChannel
- * @typedef {import('../../platforms/types').PlatformItem} PlatformItem
+ * @import { Platform, PlatformChannel, PlatformItem } from '../../platforms/types'
  * @typedef {'live' | 'videos' | 'clips'} PlatformNotificationType
  * @typedef {{ platform: string, id: string, name: string, url: string, avatar?: string, notifications?: PlatformNotificationType[] }} FollowedChannel
  * `notifications` are what the channel notifies about, its live streams when missing

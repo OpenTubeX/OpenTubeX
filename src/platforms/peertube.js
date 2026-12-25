@@ -11,16 +11,7 @@ import { searchDurationMinutes, searchTimeStart } from './searchFilters.js'
  * `name@host`, and requests only go to `https://<host>`. Searches go to
  * SepiaSearch, or to the instance or search index the user chose.
  *
- * @typedef {import('./types.js').Platform} Platform
- * @typedef {import('./types.js').PlatformChannel} PlatformChannel
- * @typedef {import('./types.js').PlatformChannelTab} PlatformChannelTab
- * @typedef {import('./types.js').PlatformFetch} PlatformFetch
- * @typedef {import('./types.js').PlatformItem} PlatformItem
- * @typedef {import('./types.js').PlatformPage} PlatformPage
- * @typedef {import('./types.js').PlatformPlaylist} PlatformPlaylist
- * @typedef {import('./types.js').PlatformResult} PlatformResult
- * @typedef {import('./types.js').PlatformSearchOptions} PlatformSearchOptions
- * @typedef {import('./types.js').PlatformSearchType} PlatformSearchType
+ * @import { Platform, PlatformChannel, PlatformChannelTab, PlatformFetch, PlatformItem, PlatformPage, PlatformPlaylist, PlatformResult, PlatformSearchOptions, PlatformSearchType } from './types.js'
  */
 
 const PLATFORM = 'peertube'
@@ -393,10 +384,7 @@ export function peerTubeSearchServer(value) {
   return parsePage(/^[a-z][\w+.-]*:/i.test(input) ? input : `https://${input}`)?.host ?? null
 }
 
-/**
- * @param {string} url
- * @returns {string | null}
- */
+/** @type {Platform['parseChannelUrl']} */
 function parseChannelUrl(url) {
   const page = parsePage(url)
   const [section, handle] = page?.segments ?? []
@@ -406,12 +394,7 @@ function parseChannelUrl(url) {
   return channel ? `${channel.name}@${channel.host}` : null
 }
 
-/**
- * @param {PlatformFetch} fetch
- * @param {string} id
- * @param {AbortSignal} [signal]
- * @returns {Promise<PlatformChannel | null>}
- */
+/** @type {Platform['getChannel']} */
 async function getChannel(fetch, id, signal) {
   const channel = splitId(id, isName)
   if (!channel) return null
@@ -419,14 +402,7 @@ async function getChannel(fetch, id, signal) {
   return parseChannel(data, channel.host, `${channel.name}@${channel.host}`)
 }
 
-/**
- * @param {PlatformFetch} fetch
- * @param {PlatformChannel} channel
- * @param {PlatformChannelTab} tab
- * @param {string | null} continuation
- * @param {AbortSignal} [signal]
- * @returns {Promise<PlatformPage>}
- */
+/** @type {Platform['getChannelPage']} */
 async function getChannelPage(fetch, channel, tab, continuation, signal) {
   const parsed = splitId(channel.id, isName)
   return parsed ? loadChannelPage(fetch, parsed, tab, offset(continuation), signal) : emptyPage()
@@ -453,11 +429,7 @@ async function loadChannelPage(fetch, { name, host }, tab, start, signal) {
 
 /**
  * The page only needs the ID, so it loads alongside the channel.
- * @param {PlatformFetch} fetch
- * @param {string} id
- * @param {PlatformChannelTab} tab
- * @param {AbortSignal} [signal]
- * @returns {Promise<{ channel: PlatformChannel, page: Promise<PlatformPage> } | null>}
+ * @type {Platform['getChannelWithPage']}
  */
 function getChannelWithPage(fetch, id, tab, signal) {
   const parsed = splitId(id, isName)
@@ -468,10 +440,7 @@ function getChannelWithPage(fetch, id, tab, signal) {
 /**
  * The newest uploads, after the lives on air. Public lists have only published
  * videos, and lives are published while they are on air.
- * @param {PlatformFetch} fetch
- * @param {PlatformChannel} channel
- * @param {AbortSignal} [signal]
- * @returns {Promise<PlatformItem[]>}
+ * @type {Platform['getLatestItems']}
  */
 async function getLatestItems(fetch, channel, signal) {
   const parsed = splitId(channel.id, isName)
@@ -512,13 +481,8 @@ function searchFilterParams({ sort, time, duration } = {}) {
 
 /**
  * Results link to their own instances, which serve their images.
- * @param {PlatformFetch} fetch
- * @param {string} query
- * @param {PlatformSearchType} type
- * @param {string | null} continuation
- * @param {AbortSignal} [signal]
- * @param {PlatformSearchOptions} [options] `server` is a value for `peerTubeSearchServer`; invalid ones search SepiaSearch
- * @returns {Promise<PlatformPage>}
+ * `options.server` is a value for `peerTubeSearchServer`; invalid ones search SepiaSearch.
+ * @type {Platform['search']}
  */
 async function search(fetch, query, type, continuation, signal, options) {
   const endpoint = SEARCH_ENDPOINTS[type]
@@ -540,13 +504,7 @@ async function search(fetch, query, type, continuation, signal, options) {
   })
 }
 
-/**
- * @param {PlatformFetch} fetch
- * @param {string} id
- * @param {string | null} continuation
- * @param {AbortSignal} [signal]
- * @returns {Promise<{ playlist: PlatformPlaylist | null, page: PlatformPage }>}
- */
+/** @type {Platform['getPlaylist']} */
 async function getPlaylist(fetch, id, continuation, signal) {
   const parsed = splitId(id, isMediaId)
   if (!parsed) return { playlist: null, page: emptyPage() }

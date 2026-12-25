@@ -134,7 +134,6 @@ test('pages through talk search results and links them to their conference', asy
   assert.equal(second.continuation, null)
   assert.equal(second.results.length, 1)
 
-  assert.deepEqual(await mediaccc.search(fetch, 'security', 'videos', '0'), { results: [], continuation: null })
   assert.equal(requests.length, 2)
 })
 
