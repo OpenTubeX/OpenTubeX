@@ -5,7 +5,6 @@ import { loadModule } from '../helpers/load-module.mjs'
 async function loadChannelInfo(findChannelTagInfo) {
   return loadModule('src/renderer/helpers/channel-preferences.js', {
     checkYoutubeChannelId: id => id.startsWith('UC'),
-    parsePlatformChannelPreferenceKey: () => null,
     findChannelTagInfo,
     console: { error() {} }
   }, { shallow: true })
