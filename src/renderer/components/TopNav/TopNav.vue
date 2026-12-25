@@ -1310,17 +1310,24 @@ async function goToSearch(queryText, { event, dataListProperty }) {
     store.commit('setSearchSettings', { tabId: searchFilterTabId.value, value: getEntrySearchSettings(selectedSearchSettings) })
   }
 
-  // The viewer can switch tabs while the address resolves, so its page stays with the tab it was entered in
+  // Query text copied to new window = can be removed from current window
+  if (doCreateNewWindow) updateSearchInputText('')
+
+  // The viewer can switch tabs or profiles or clear the history while the address resolves, so
+  // its page stays with the tab it was entered in, and its entry with the time and profile
   const sourceTabId = navigation?.getPresentedTabId() ?? null
+  const incognito = store.getters.getTabIncognito(sourceTabId)
+  const enteredAt = Date.now()
+  const dataScope = getDataScope()
   const found = await getSearchDestination(queryText, selectedSearchSettings, { tabId: sourceTabId, opensNewPage: doCreateNewTab || doCreateNewWindow })
   if (found === null) return
   const { link, ...destination } = found
   const lazyLoad = isUnloadedBackgroundTabClick(event)
   const preview = loadedLinkPreview?.queryText === destination.searchQueryText ? loadedLinkPreview : null
-  if (link && store.getters.getRememberSearchHistory) {
+  if (link && !incognito && store.getters.getRememberSearchHistory && getDataScope() === dataScope) {
     // Outside Electron, a new tab can be another browser tab, whose page cannot report its title here.
     const loadsHere = !doCreateNewWindow && !lazyLoad && (!doCreateNewTab || !!process.env.IS_ELECTRON)
-    saveLinkToSearchHistory(destination.searchQueryText, link, preview?.title, loadsHere).catch(error => {
+    saveLinkToSearchHistory(destination.searchQueryText, link, preview?.title, loadsHere, enteredAt).catch(error => {
       console.error('Unable to save the link to the search history', error)
     })
   }
@@ -1334,13 +1341,9 @@ async function goToSearch(queryText, { event, dataListProperty }) {
     doCreateNewTab,
     makeActive,
     lazyLoad,
+    incognito,
     tabId: sourceTabId,
   })
-
-  if (doCreateNewWindow) {
-    // Query text copied to new window = can be removed from current window
-    updateSearchInputText('')
-  }
 }
 
 function cancelSearchSuggestions() {
@@ -1674,9 +1677,9 @@ function findSubscribedChannel(channelId, url) {
  * @param {SearchHistoryLink} link
  * @param {string | undefined} previewTitle the title the link preview loaded
  * @param {boolean} loadsHere whether the link opens a page in this window that loads right away
+ * @param {number} lastUpdatedAt when the link was entered
  */
-async function saveLinkToSearchHistory(queryText, link, previewTitle, loadsHere) {
-  const lastUpdatedAt = Date.now()
+async function saveLinkToSearchHistory(queryText, link, previewTitle, loadsHere, lastUpdatedAt) {
   const dataScope = getDataScope()
   const savedTitle = store.getters.getSearchHistoryEntries
     .find(entry => entry.linkType === link.linkType && entry.query === queryText && entry.title)?.title

@@ -478,9 +478,10 @@ export function isUnloadedBackgroundTabClick(event) {
     event.ctrlKey && event.altKey && !event.shiftKey
 }
 
-function isPresentedTabIncognito() {
+/** @param {string | null} tabId the tab that opens a page, `null` for the presented one */
+function isOpenerIncognito(tabId) {
   const navigation = getTabNavigationService()
-  return navigation.store.getters.getTabIncognito(navigation.getPresentedTabId()) === true
+  return navigation.store.getters.getTabIncognito(tabId ?? navigation.getPresentedTabId()) === true
 }
 
 /**
@@ -562,8 +563,8 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
     } else if (doCreateNewWindow) {
       // Open in new window
       window.ftElectron.openInNewWindow(path, query, searchQueryText, incognito, title)
-    } else if (!incognito || isPresentedTabIncognito()) {
-      // Navigate in the presented logical tab. Without tabs, an incognito page
+    } else if (!incognito || isOpenerIncognito(tabId)) {
+      // Navigate in the logical tab that opens it. Without tabs, an incognito page
       // opens nowhere else, and a regular tab would keep it in its history.
       getTabNavigationService().pushPresented({
         path,
@@ -574,7 +575,7 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
   } else if (process.env.IS_CAPACITOR) {
     if ((doCreateNewTab || doCreateNewWindow) && getCapacitorTabService().tabsEnabled) {
       const service = getCapacitorTabService()
-      return service.createTab({ path, query }, title, makeActive, { incognito, fromLink: true, lazyLoad }).then(tabId => {
+      return service.createTab({ path, query }, title, makeActive, { incognito: incognito || isOpenerIncognito(tabId), lazyLoad }).then(tabId => {
         if (tabId && !makeActive) {
           // Callers that open several lazily loaded tabs at once confirm them together.
           if (!process.env.IS_IOS && !lazyLoad) {
@@ -597,7 +598,7 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
       })
     }
 
-    if (incognito && !isPresentedTabIncognito()) return
+    if (incognito && !isOpenerIncognito(tabId)) return
     return getTabNavigationService().pushPresented({
       path,
       query,

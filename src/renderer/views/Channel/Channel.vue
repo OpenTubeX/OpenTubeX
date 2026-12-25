@@ -92,8 +92,9 @@
           :default-value="hideWatched"
           @change="hideWatchedOverride = $event"
         />
+        <!-- Another sort order may still load after one found nothing or failed -->
         <FtSelect
-          v-if="showVideoSortBy && currentTab === 'videos' && (showFetchMoreButton || filteredVideos.length > 1)"
+          v-if="showVideoSortBy && currentTab === 'videos' && (showFetchMoreButton || filteredVideos.length > 1 || videoSortBy !== 'newest')"
           :value="videoSortBy"
           :select-names="videoLiveShortSelectNames"
           :select-values="videoLiveShortSelectValues"
@@ -102,7 +103,7 @@
           @change="videoSortBy = $event"
         />
         <FtSelect
-          v-if="!hideChannelShorts && showShortSortBy && currentTab === 'shorts' && (showFetchMoreButton || filteredShorts.length > 1)"
+          v-if="!hideChannelShorts && showShortSortBy && currentTab === 'shorts' && (showFetchMoreButton || filteredShorts.length > 1 || shortSortBy !== 'newest')"
           :value="shortSortBy"
           :select-names="videoLiveShortSelectNames"
           :select-values="videoLiveShortSelectValues"
@@ -111,7 +112,7 @@
           @change="shortSortBy = $event"
         />
         <FtSelect
-          v-if="showLiveSortBy && currentTab === 'live' && (showFetchMoreButton || filteredLive.length > 1)"
+          v-if="showLiveSortBy && currentTab === 'live' && (showFetchMoreButton || filteredLive.length > 1 || liveSortBy !== 'newest')"
           :value="liveSortBy"
           :select-names="videoLiveShortSelectNames"
           :select-values="videoLiveShortSelectValues"

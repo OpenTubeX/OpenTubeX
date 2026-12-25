@@ -2667,6 +2667,7 @@ async function handleLinkClick(event, link) {
           doCreateNewTab,
           makeActive: !background,
           lazyLoad,
+          tabId: sourceTabId,
           incognito,
           morphFrom: link
         })
@@ -2716,7 +2717,7 @@ async function handleYoutubeLink(href, {
         state: options.title ? { tabTitle: options.title } : undefined
       })
     }
-    return openInternalPath({ ...options, lazyLoad, incognito, morphFrom })
+    return openInternalPath({ ...options, tabId: sourceTabId, lazyLoad, incognito, morphFrom })
   }
 
   switch (result.urlType) {
