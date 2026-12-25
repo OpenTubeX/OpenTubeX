@@ -949,6 +949,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "Defaŭlta ordo de komentoj"
       Description: "Kiel komentoj estas ordigitaj, kiam vi malfermas filmeton aŭ afiŝon. La kanalo elektas la defaŭlton de la filmeto."
+      Tooltip: "Serviloj de Yattee kaj afiŝoj ŝargitaj per Invidious ĉiam montras la plej bonajn komentojn."
       Video Default: "Defaŭlto de la filmeto"
     Autoplay Comment Animations:
       Label: Aŭtomate ludi GIF-ojn en komentoj

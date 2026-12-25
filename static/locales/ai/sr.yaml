@@ -870,6 +870,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "Подразумевани редослед коментара"
       Description: "Како се коментари ређају када отворите видео или објаву. Подразумевани редослед видеа бира канал."
+      Tooltip: "Yattee сервери и објаве учитане преко Invidious-а увек приказују топ коментаре."
       Video Default: "Подразумевано за видео"
     Autoplay Comment Animations:
       Label: Аутоматски пуштај GIF-ове у коментарима

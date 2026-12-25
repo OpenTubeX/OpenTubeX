@@ -860,6 +860,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "默认评论排序"
       Description: "打开视频或帖子时评论的排序方式。视频的默认排序由频道选择。"
+      Tooltip: "Yattee 服务器以及通过 Invidious 加载的帖子始终显示最热评论。"
       Video Default: "视频默认"
     Autoplay Comment Animations:
       Label: 自动播放评论中的 GIF

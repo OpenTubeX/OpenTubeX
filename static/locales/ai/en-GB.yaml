@@ -839,6 +839,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "Default comment order"
       Description: "How comments are sorted when you open a video or post. Channels choose the video's default."
+      Tooltip: "Yattee servers, and posts loaded through Invidious, always show the top comments."
       Video Default: "Video's default"
     Autoplay Comment Animations:
       Label: Autoplay GIFs in comments

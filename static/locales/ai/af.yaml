@@ -1075,6 +1075,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "Verstekvolgorde van kommentaar"
       Description: "Hoe kommentaar gesorteer word wanneer jy 'n video of plasing oopmaak. Die kanaal kies die video se verstek."
+      Tooltip: "Yattee-bedieners, en plasings wat deur Invidious gelaai word, wys altyd die topkommentare."
       Video Default: "Video se verstek"
     Autoplay Comment Animations:
       Label: Speel GIF's in kommentaar outomaties

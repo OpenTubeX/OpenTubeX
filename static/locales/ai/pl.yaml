@@ -588,6 +588,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "Domyślna kolejność komentarzy"
       Description: "Sposób sortowania komentarzy po otwarciu filmu lub posta. Domyślną kolejność dla filmu wybiera kanał."
+      Tooltip: "Serwery Yattee i posty wczytywane przez Invidious zawsze pokazują najlepsze komentarze."
       Video Default: "Domyślna dla filmu"
     Autoplay Comment Animations:
       Label: Automatycznie odtwarzaj GIF-y w komentarzach

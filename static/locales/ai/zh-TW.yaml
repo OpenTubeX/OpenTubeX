@@ -860,6 +860,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "預設留言排序"
       Description: "開啟影片或貼文時留言的排序方式。影片的預設排序由頻道選擇。"
+      Tooltip: "Yattee 伺服器以及透過 Invidious 載入的貼文一律顯示最熱門留言。"
       Video Default: "影片預設"
     Autoplay Comment Animations:
       Label: 自動播放留言中的 GIF

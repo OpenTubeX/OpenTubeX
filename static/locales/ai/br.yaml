@@ -860,6 +860,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "Urzh dre ziouer an evezhiadennoù"
       Description: "Penaos e vez rummet an evezhiadennoù pa zigorit ur video pe un embannadenn. Ar chadenn a zibab urzh dre ziouer ar video."
+      Tooltip: "Diskouez a ra servijerioù Yattee hag an embannadennoù karget dre Invidious an evezhiadennoù gwellañ bepred."
       Video Default: "Urzh dre ziouer ar video"
     Autoplay Comment Animations:
       Label: Lenn ar GIFoù en evezhiadennoù ent emgefre

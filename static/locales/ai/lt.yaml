@@ -984,6 +984,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "Numatytoji komentarų tvarka"
       Description: "Kaip rikiuojami komentarai, kai atidarote vaizdo įrašą ar bendruomenės įrašą. Vaizdo įrašo numatytąją tvarką pasirenka kanalas."
+      Tooltip: "Yattee serveriai ir per Invidious įkelti bendruomenės įrašai visada rodo populiariausius komentarus."
       Video Default: "Vaizdo įrašo numatytoji"
     Autoplay Comment Animations:
       Label: Automatiškai leisti GIF komentaruose

@@ -860,6 +860,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "Urutan komentar default"
       Description: "Cara komentar diurutkan saat Anda membuka video atau postingan. Channel memilih urutan default video."
+      Tooltip: "Server Yattee dan postingan yang dimuat melalui Invidious selalu menampilkan komentar teratas."
       Video Default: "Default video"
     Autoplay Comment Animations:
       Label: Putar otomatis GIF di komentar

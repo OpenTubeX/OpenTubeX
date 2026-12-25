@@ -882,6 +882,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "Şərhlərin defolt sırası"
       Description: "Video və ya paylaşım açdığınız zaman şərhlərin necə sıralandığı. Videonun defolt sırasını kanal seçir."
+      Tooltip: "Yattee serverləri və Invidious vasitəsilə yüklənən paylaşımlar həmişə ən yaxşı şərhləri göstərir."
       Video Default: "Videonun defolt sırası"
     Autoplay Comment Animations:
       Label: Şərhlərdəki GIF-ləri avtomatik oynat

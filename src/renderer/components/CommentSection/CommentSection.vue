@@ -1667,12 +1667,11 @@ const defaultCommentOrder = computed(() => store.getters.getDefaultCommentOrder)
 
 /** @type {import('vue').Ref<'top' | 'newest' | 'timed'>} */
 const sortOrder = ref('top')
-// Leaves the order to YouTube, which uses the one the video's channel chose.
-// The first page then tells which one that is.
-let usesVideoOrder = true
+// Whether the sort menu picked the order, instead of the default
+let sortPicked = false
 
 function resetSortOrder() {
-  usesVideoOrder = defaultCommentOrder.value === 'video'
+  sortPicked = false
   sortOrder.value = defaultCommentOrder.value === 'newest' ? 'newest' : 'top'
 }
 resetSortOrder()
@@ -1758,9 +1757,10 @@ watch(() => props.highlightedCommentId, (commentId, previousCommentId) => {
   }
 }, { immediate: true })
 
-// Comments that are already shown keep their order.
-watch(defaultCommentOrder, () => {
-  if (canPerformInitialCommentLoading.value) resetSortOrder()
+// Comments that are shown or loading keep their order. A changed default
+// applies once they are gone, such as after their load failed.
+watch([defaultCommentOrder, canPerformInitialCommentLoading], ([, canLoad]) => {
+  if (canLoad && !sortPicked) resetSortOrder()
 })
 
 watch(autoLoadComments, (autoLoadEnabled) => {
@@ -1911,7 +1911,7 @@ function handleSortChange(value) {
     return
   }
 
-  usesVideoOrder = false
+  sortPicked = true
   sortOrder.value = value
   discardLoadedComments()
   getCommentData()
@@ -2451,7 +2451,10 @@ async function loadHighlightedReply() {
  */
 async function getCommentDataLocal(more = false) {
   const generation = commentListGeneration
-  const chosenSort = sortNewest.value ? 'NEWEST_FIRST' : 'TOP_COMMENTS'
+  // Undefined leaves the order to YouTube, which uses the one the video's
+  // channel chose. The first page then tells which one that is.
+  let sortBy
+  if (sortPicked || defaultCommentOrder.value !== 'video') sortBy = sortNewest.value ? 'NEWEST_FIRST' : 'TOP_COMMENTS'
 
   try {
     /** @type {import('youtubei.js').YT.Comments} */
@@ -2460,11 +2463,10 @@ async function getCommentDataLocal(more = false) {
     if (more) {
       const previousPage = nextPageToken.value
       comments = setRequestLanguage(await previousPage.getContinuation(), getRequestLanguage(previousPage))
-    } else if (!usesVideoOrder && localCommentsInstance?.header?.sort_menu?.sub_menu_items?.[sortNewest.value ? 1 : 0] && !props.highlightedCommentId) {
+    } else if (sortBy && localCommentsInstance?.header?.sort_menu?.sub_menu_items?.[sortNewest.value ? 1 : 0] && !props.highlightedCommentId) {
       const previousInstance = localCommentsInstance
-      comments = setRequestLanguage(await previousInstance.applySort(chosenSort), getRequestLanguage(previousInstance))
+      comments = setRequestLanguage(await previousInstance.applySort(sortBy), getRequestLanguage(previousInstance))
     } else {
-      const sortBy = usesVideoOrder ? undefined : chosenSort
       comments = await requestLocalWithFallback({ backend: backendPreference.value, fallback: backendFallback.value }, commentLoadController.signal, signal => props.isPostComments
         ? getLocalCommunityPostComments(props.id, props.postAuthorId, sortBy, getHighlightedRootCommentId() ?? undefined, undefined, { signal })
         : getLocalComments(props.id, sortBy, getHighlightedRootCommentId() ?? undefined, { signal }))

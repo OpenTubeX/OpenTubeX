@@ -860,6 +860,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "Hozzászólások alapértelmezett sorrendje"
       Description: "A hozzászólások rendezése videó vagy bejegyzés megnyitásakor. A videó alapértelmezését a csatorna választja ki."
+      Tooltip: "A Yattee-kiszolgálók és az Invidiouson keresztül betöltött bejegyzések mindig a legnépszerűbb hozzászólásokat mutatják."
       Video Default: "A videó alapértelmezése"
     Autoplay Comment Animations:
       Label: GIF-ek automatikus lejátszása a hozzászólásokban

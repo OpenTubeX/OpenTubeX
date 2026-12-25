@@ -860,6 +860,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "Προεπιλεγμένη σειρά σχολίων"
       Description: "Πώς ταξινομούνται τα σχόλια όταν ανοίγετε ένα βίντεο ή μια ανάρτηση. Το κανάλι επιλέγει την προεπιλογή του βίντεο."
+      Tooltip: "Οι διακομιστές Yattee και οι αναρτήσεις που φορτώνονται μέσω Invidious εμφανίζουν πάντα τα κορυφαία σχόλια."
       Video Default: "Προεπιλογή του βίντεο"
     Autoplay Comment Animations:
       Label: Αυτόματη αναπαραγωγή GIF στα σχόλια

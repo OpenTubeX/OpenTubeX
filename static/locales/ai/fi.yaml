@@ -860,6 +860,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "Kommenttien oletusjärjestys"
       Description: "Miten kommentit järjestetään, kun avaat videon tai julkaisun. Kanava valitsee videon oletuksen."
+      Tooltip: "Yattee-palvelimet ja Invidiousin kautta ladatut julkaisut näyttävät aina suosituimmat kommentit."
       Video Default: "Videon oletus"
     Autoplay Comment Animations:
       Label: Toista kommenttien GIFit automaattisesti

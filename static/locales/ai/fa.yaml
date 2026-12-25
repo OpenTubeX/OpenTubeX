@@ -888,6 +888,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "ترتیب پیش‌فرض نظرات"
       Description: "نحوهٔ مرتب‌سازی نظرات هنگام باز کردن ویدیو یا پست. پیش‌فرض ویدیو را کانال انتخاب می‌کند."
+      Tooltip: "سرورهای Yattee و پست‌هایی که از طریق Invidious بارگذاری می‌شوند همیشه نظرات برتر را نشان می‌دهند."
       Video Default: "پیش‌فرض ویدیو"
     Autoplay Comment Animations:
       Label: پخش خودکار GIFها در نظرها

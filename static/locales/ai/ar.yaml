@@ -811,6 +811,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "الترتيب الافتراضي للتعليقات"
       Description: "كيفية ترتيب التعليقات عند فتح فيديو أو منشور. تختار القناة الترتيب الافتراضي للفيديو."
+      Tooltip: "خوادم Yattee والمنشورات المحمّلة عبر Invidious تعرض دائمًا أهم التعليقات."
       Video Default: "الترتيب الافتراضي للفيديو"
     Autoplay Comment Animations:
       Label: تشغيل صور GIF في التعليقات تلقائيًا

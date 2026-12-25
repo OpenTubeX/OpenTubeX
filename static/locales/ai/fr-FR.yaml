@@ -832,6 +832,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "Ordre par défaut des commentaires"
       Description: "Tri des commentaires à l’ouverture d’une vidéo ou d’un post. La chaîne choisit l’ordre par défaut de la vidéo."
+      Tooltip: "Les serveurs Yattee et les posts chargés via Invidious affichent toujours les meilleurs commentaires."
       Video Default: "Ordre par défaut de la vidéo"
     Autoplay Comment Animations:
       Label: Lire automatiquement les GIF des commentaires

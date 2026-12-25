@@ -962,6 +962,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "تبصروں کی ڈیفالٹ ترتیب"
       Description: "ویڈیو یا پوسٹ کھولنے پر تبصروں کی ترتیب۔ ویڈیو کی ڈیفالٹ ترتیب چینل منتخب کرتا ہے۔"
+      Tooltip: "Yattee سرورز اور Invidious کے ذریعے لوڈ ہونے والی پوسٹس ہمیشہ بہترین کمنٹس دکھاتی ہیں۔"
       Video Default: "ویڈیو کی ڈیفالٹ ترتیب"
     Autoplay Comment Animations:
       Label: تبصروں میں GIF خودکار چلائیں

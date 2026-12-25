@@ -865,6 +865,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "Standaardvolgorde van opmerkingen"
       Description: "Hoe opmerkingen worden gesorteerd wanneer je een video of bericht opent. Het kanaal kiest de standaard van de video."
+      Tooltip: "Yattee-servers en berichten die via Invidious worden geladen, tonen altijd de beste opmerkingen."
       Video Default: "Standaard van de video"
     Autoplay Comment Animations:
       Label: GIF's in reacties automatisch afspelen

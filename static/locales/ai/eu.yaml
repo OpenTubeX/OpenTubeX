@@ -860,6 +860,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "Iruzkinen ordena lehenetsia"
       Description: "Nola ordenatzen diren iruzkinak bideo edo argitalpen bat irekitzean. Kanalak aukeratzen du bideoaren ordena lehenetsia."
+      Tooltip: "Yattee zerbitzariek eta Invidious bidez kargatutako argitalpenek beti erakusten dituzte iruzkin nagusiak."
       Video Default: "Bideoaren ordena lehenetsia"
     Autoplay Comment Animations:
       Label: Erreproduzitu iruzkinetako GIFak automatikoki

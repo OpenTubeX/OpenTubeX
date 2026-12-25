@@ -860,6 +860,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "Varsayılan yorum sırası"
       Description: "Bir video veya gönderi açtığınızda yorumların nasıl sıralandığı. Videonun varsayılanını kanal seçer."
+      Tooltip: "Yattee sunucuları ve Invidious üzerinden yüklenen gönderiler her zaman en iyi yorumları gösterir."
       Video Default: "Videonun varsayılanı"
     Autoplay Comment Animations:
       Label: Yorumlardaki GIF'leri otomatik oynat

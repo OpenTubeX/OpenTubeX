@@ -988,6 +988,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "Privzeti vrstni red komentarjev"
       Description: "Kako so komentarji razvrščeni, ko odprete videoposnetek ali objavo. Privzeti vrstni red videoposnetka izbere kanal."
+      Tooltip: "Strežniki Yattee in objave, naložene prek Invidiousa, vedno prikazujejo najbolje ocenjene komentarje."
       Video Default: "Privzeto za videoposnetek"
     Autoplay Comment Animations:
       Label: Samodejno predvajaj GIF-e v komentarjih

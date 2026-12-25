@@ -860,6 +860,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "Standardordning för kommentarer"
       Description: "Hur kommentarer sorteras när du öppnar en video eller ett inlägg. Kanalen väljer videons standard."
+      Tooltip: "Yattee-servrar och inlägg som laddas via Invidious visar alltid de populäraste kommentarerna."
       Video Default: "Videons standard"
     Autoplay Comment Animations:
       Label: Spela upp GIF:ar i kommentarer automatiskt

@@ -1030,6 +1030,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "Ordre predeterminat dels comentaris"
       Description: "Com s'ordenen els comentaris quan obriu un vídeo o una publicació. El canal tria l'ordre predeterminat del vídeo."
+      Tooltip: "Els servidors Yattee i les publicacions carregades mitjançant Invidious mostren sempre els comentaris destacats."
       Video Default: "Predeterminat del vídeo"
     Autoplay Comment Animations:
       Label: Reprodueix automàticament els GIF als comentaris

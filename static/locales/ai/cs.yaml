@@ -860,6 +860,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "Výchozí řazení komentářů"
       Description: "Jak se řadí komentáře po otevření videa nebo příspěvku. Výchozí řazení videa určuje kanál."
+      Tooltip: "Servery Yattee a příspěvky načtené přes Invidious vždy zobrazují nejlepší komentáře."
       Video Default: "Výchozí podle videa"
     Autoplay Comment Animations:
       Label: Automaticky přehrávat GIFy v komentářích

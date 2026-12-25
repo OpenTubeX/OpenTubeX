@@ -860,6 +860,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "Типовий порядок коментарів"
       Description: "Як сортуються коментарі, коли ви відкриваєте відео або допис. Типовий порядок для відео вибирає канал."
+      Tooltip: "Сервери Yattee і дописи, завантажені через Invidious, завжди показують найпопулярніші коментарі."
       Video Default: "Типовий для відео"
     Autoplay Comment Animations:
       Label: Автовідтворення GIF у коментарях

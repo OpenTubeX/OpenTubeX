@@ -58,6 +58,7 @@
       />
       <FtSettingsRow
         :description="t('Settings.General Settings.Default Comment Order.Description')"
+        :tooltip="t('Settings.General Settings.Default Comment Order.Tooltip')"
         :title="t('Settings.General Settings.Default Comment Order.Default Comment Order')"
         :icon="['fas', 'arrow-down-short-wide']"
       >

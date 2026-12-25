@@ -732,6 +732,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "Kommentaaride vaikejärjestus"
       Description: "Kuidas kommentaarid on järjestatud, kui avad video või postituse. Video vaikejärjestuse valib kanal."
+      Tooltip: "Yattee serverid ja Invidiouse kaudu laaditud postitused näitavad alati parimaid kommentaare."
       Video Default: "Video vaikejärjestus"
     Autoplay Comment Animations:
       Label: Esita kommentaaride GIF-id automaatselt

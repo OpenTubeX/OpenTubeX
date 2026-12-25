@@ -963,6 +963,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "기본 댓글 정렬"
       Description: "동영상이나 게시물을 열 때 댓글을 정렬하는 방식입니다. 동영상 기본값은 채널이 정합니다."
+      Tooltip: "Yattee 서버와 Invidious를 통해 불러온 게시물은 항상 인기 댓글을 표시합니다."
       Video Default: "동영상 기본값"
     Autoplay Comment Animations:
       Label: 댓글의 GIF 자동 재생

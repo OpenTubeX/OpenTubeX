@@ -1008,6 +1008,7 @@ Settings:
     Default Comment Order:
       Default Comment Order: "Standardreihenfolge der Kommentare"
       Description: "So werden Kommentare beim Öffnen eines Videos oder Beitrags sortiert. Den Standard des Videos legt der Kanal fest."
+      Tooltip: "Yattee-Server und über Invidious geladene Beiträge zeigen immer die Top-Kommentare."
       Video Default: "Standard des Videos"
     Autoplay Comment Animations:
       Label: GIFs in Kommentaren automatisch abspielen
