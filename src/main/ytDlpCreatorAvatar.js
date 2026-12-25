@@ -1,6 +1,7 @@
 import bilibili from '../platforms/bilibili.js'
 import dailymotion from '../platforms/dailymotion.js'
 import kick from '../platforms/kick.js'
+import soundcloud from '../platforms/soundcloud.js'
 import twitch from '../platforms/twitch.js'
 import { httpsUrl } from '../platforms/normalize.js'
 import { readLimitedText } from '../platforms/request.js'
@@ -94,15 +95,17 @@ export async function completeYtDlpCreator(info, fetchPage) {
  * must not become main-process network requests.
  * @param {Record<string, unknown>} info
  * @param {Fetcher} fetchPage
- * @param {{ skipPlatforms?: boolean }} [options] `skipPlatforms` leaves out the creators of
- *   supported platforms, whose avatars the media page loads itself, so playback does not wait for them
+ * @param {{ skipPlatforms?: boolean }} [options] `skipPlatforms` leaves out the creators whose
+ *   channels the media page finds and loads itself, so playback does not wait for them
  * @returns {Promise<string | null>}
  */
 export async function resolveYtDlpCreatorAvatarUrl(info, fetchPage, { skipPlatforms = false } = {}) {
   const supplied = httpsUrl(info.channel_thumbnail) || httpsUrl(info.channel_avatar) ||
     httpsUrl(info.uploader_thumbnail) || httpsUrl(info.uploader_avatar)
   if (supplied) return supplied
-  if (skipPlatforms && findPlatformByHost(URL.parse(info.uploader_url ?? getCreatorUrl(info))?.hostname ?? '')) return null
+  // The address that the media page looks the channel up with
+  const creatorUrl = (info.channel ? info.channel_url : info.uploader_url) || getCreatorUrl(info)
+  if (skipPlatforms && [twitch, soundcloud, dailymotion, bilibili, kick].some(platform => platform.parseChannelUrl(creatorUrl))) return null
 
   let pageUrl
   try {
@@ -119,8 +122,10 @@ export async function resolveYtDlpCreatorAvatarUrl(info, fetchPage, { skipPlatfo
       const channel = await twitch.getChannel(boundedPlatformFetch(fetchPage, PLATFORM_API_HOSTS.twitch), `@${new URL(twitchCreatorUrl).pathname.slice(1)}`)
       return channel?.avatar || null
     }
-    if (findPlatformByHost(pageUrl.hostname)?.id === 'dailymotion' && typeof info.uploader_id === 'string' && /^[a-zA-Z0-9]+$/.test(info.uploader_id)) {
-      const channel = await dailymotion.getChannel(boundedPlatformFetch(fetchPage, PLATFORM_API_HOSTS.dailymotion), info.uploader_id)
+    // Without an xid, yt-dlp gives the owner's screen name, which can be another user's username
+    const dailymotionCreatorUrl = getDailymotionCreatorUrl(info)
+    if (dailymotionCreatorUrl) {
+      const channel = await dailymotion.getChannel(boundedPlatformFetch(fetchPage, PLATFORM_API_HOSTS.dailymotion), new URL(dailymotionCreatorUrl).pathname.slice(1))
       return channel?.avatar || null
     }
     const bilibiliCreatorUrl = getBilibiliCreatorUrl(info)
