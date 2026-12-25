@@ -204,4 +204,5 @@ const channels = computed(() => {
 })
 </script>
 
+<style scoped src="./previewCards.css" />
 <style scoped src="./NavigationPreview.css" />

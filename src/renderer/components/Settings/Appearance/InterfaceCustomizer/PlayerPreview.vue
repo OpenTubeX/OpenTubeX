@@ -4,14 +4,7 @@
     :class="{ fullscreen, hideTitle: hideFullscreenVideoTitle }"
   >
     <div class="previewPlayer">
-      <div
-        class="previewVideo"
-        aria-hidden="true"
-      >
-        <span class="previewVideoSun" />
-        <span class="previewVideoHill" />
-        <span class="previewVideoHill back" />
-      </div>
+      <PreviewVideo />
       <div
         v-if="fullscreen"
         class="previewTitle"
@@ -179,6 +172,8 @@ import { usePhoneLayout } from '../../../../composables/usePhoneLayout'
 import { FULLSCREEN_ACTION_DEFINITIONS, getDisabledFullscreenActions } from '../../../../helpers/fullscreenActions'
 import { supportsYtDlp } from '../../../../helpers/ytDlpCapabilities'
 import { getQuickPlaybackRateLabel, parseQuickPlaybackSpeedOptions } from '../../../../helpers/player/quickPlaybackRateLabel'
+import PreviewVideo from './PreviewVideo.vue'
+
 import { AB_REPEAT_PREVIEW_ICON, CAPTION_TOGGLE_PREVIEW_ICON, SHAKA_PREVIEW_ICONS } from './playerPreviewIcons'
 
 const props = defineProps({
@@ -388,5 +383,4 @@ watch(overflowItems, clampOverflowGrid, { flush: 'post' })
 onBeforeUnmount(() => overflowGridObserver?.disconnect())
 </script>
 
-<style scoped src="./previewVideo.css" />
 <style scoped src="./PlayerPreview.css" />
