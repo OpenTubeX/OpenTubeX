@@ -34,7 +34,7 @@ function Get-TraceEventData {
 function Get-NormalizedTraceEvents {
   param(
     [Parameter(Mandatory)] [string] $TraceFile,
-    [Parameter(Mandatory)] [string] $ProviderName
+    [Parameter(Mandatory)] [string[]] $ProviderName
   )
 
   # A system-wide trace can decode to gigabytes of XML. Keep only one event in
@@ -57,7 +57,7 @@ function Get-NormalizedTraceEvents {
       $provider = $system.SelectSingleNode("./*[local-name()='Provider']")
       $eventIdNode = $system.SelectSingleNode("./*[local-name()='EventID']")
       if (-not $provider -or -not $eventIdNode -or
-          $provider.GetAttribute('Name') -ne $ProviderName) {
+          $provider.GetAttribute('Name') -notin $ProviderName) {
         continue
       }
       $execution = $system.SelectSingleNode("./*[local-name()='Execution']")
@@ -130,17 +130,8 @@ function Assert-NoAppOwnedHostWrites {
   # Read process starts first so short-lived children are known even when their
   # events precede the parent's events in tracerpt output.
   Get-NormalizedTraceEvents -TraceFile $OutputFile -ProviderName $processProviderName | ForEach-Object {
-    $event = $_
-    if ($event.ProviderName -ne $processProviderName -or
-        $event.EventId -ne $processStartEventId) {
-      return
-    }
-
-    $eventData = $event.Data
-    if ($eventData.ContainsKey('ProcessID') -and
-        $eventData.ContainsKey('ParentProcessID')) {
-      $processParents[[int] $eventData.ProcessID] =
-        [int] $eventData.ParentProcessID
+    if ($_.EventId -eq $processStartEventId -and $_.Data['ProcessID'] -and $_.Data['ParentProcessID']) {
+      $processParents[[int] $_.Data.ProcessID] = [int] $_.Data.ParentProcessID
     }
   }
   do {
@@ -167,117 +158,70 @@ function Assert-NoAppOwnedHostWrites {
     $fileEventId.CreateNewFile
   )
 
-  Get-NormalizedTraceEvents -TraceFile $OutputFile -ProviderName $fileProviderName | ForEach-Object {
-    $event = $_
-    if ($null -eq $event.ProcessId -or
-        $event.ProviderName -ne $fileProviderName) {
+  Get-NormalizedTraceEvents -TraceFile $OutputFile -ProviderName $fileProviderName, $registryProviderName | ForEach-Object {
+    if ($null -eq $_.ProcessId) { return }
+
+    $eventProcessId = $_.ProcessId
+    $eventId = $_.EventId
+    $eventData = $_.Data
+    if ($_.ProviderName -eq $fileProviderName) {
+      $fileObjects = @($eventData['FileObject'], $eventData['FileKey'] | Where-Object { $_ } | ForEach-Object { $_.Trim() })
+      $eventPath = "$(if ($eventData.ContainsKey('FilePath')) { $eventData.FilePath } else { $eventData['FileName'] })".Trim()
+      if ($eventPath) {
+        foreach ($fileObject in $fileObjects) { $filePaths[$fileObject] = $eventPath }
+      } else {
+        $eventPath = $fileObjects | ForEach-Object { $filePaths[$_] } | Where-Object { $_ } | Select-Object -First 1
+      }
+      if ($ProcessIds.Contains($eventProcessId) -and
+          $eventId -in $fileMutationEventIds -and $eventPath -and
+          $appHostFileWrites.Count -lt 30 -and
+          (Test-AppOwnedHostPath -Candidate $eventPath `
+            -DirectoryTails $HostDirectoryTails -FileTails $HostFileTails)) {
+        $payload = @($eventData.GetEnumerator() | Sort-Object Key |
+          ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ' '
+        $appHostFileWrites.Add(
+          "event $eventId, process $eventProcessId, path $eventPath`: $payload"
+        )
+      }
+      if ($eventId -eq $fileEventId.NameDelete -and $eventData['FileKey']) {
+        $filePaths.Remove($eventData.FileKey.Trim())
+      }
       return
     }
 
-    $eventProcessId = $event.ProcessId
-    $eventId = $event.EventId
-    $eventData = $event.Data
-    $eventPath = if ($eventData.ContainsKey('FilePath')) {
-      $eventData.FilePath.Trim()
-    } elseif ($eventData.ContainsKey('FileName')) {
-      $eventData.FileName.Trim()
-    } else { '' }
-    foreach ($objectName in @('FileObject', 'FileKey')) {
-      if ($eventPath -and $eventData.ContainsKey($objectName) -and
-          $eventData[$objectName]) {
-        $filePaths[$eventData[$objectName].Trim()] = $eventPath
-      }
-    }
-    if (-not $eventPath) {
-      foreach ($objectName in @('FileObject', 'FileKey')) {
-        if ($eventData.ContainsKey($objectName) -and $eventData[$objectName] -and
-            $filePaths.ContainsKey($eventData[$objectName].Trim())) {
-          $eventPath = $filePaths[$eventData[$objectName].Trim()]
-          break
-        }
-      }
-    }
-    if ($ProcessIds.Contains($eventProcessId) -and
-        $eventId -in $fileMutationEventIds -and $eventPath -and
-        $appHostFileWrites.Count -lt 30 -and
-        (Test-AppOwnedHostPath -Candidate $eventPath `
-          -DirectoryTails $HostDirectoryTails -FileTails $HostFileTails)) {
-      $payload = @($eventData.GetEnumerator() | Sort-Object Key |
-        ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ' '
-      $appHostFileWrites.Add(
-        "event $eventId, process $eventProcessId, path $eventPath`: $payload"
-      )
-    }
-    if ($eventId -eq $fileEventId.NameDelete -and
-        $eventData.ContainsKey('FileKey') -and $eventData.FileKey) {
-      $filePaths.Remove($eventData.FileKey.Trim())
-    }
-  }
-
-  Get-NormalizedTraceEvents -TraceFile $OutputFile -ProviderName $registryProviderName | ForEach-Object {
-    $event = $_
-    if ($null -eq $event.ProcessId -or
-        $event.ProviderName -ne $registryProviderName) {
-      return
-    }
-
-    $eventProcessId = $event.ProcessId
-    $eventId = $event.EventId
-    $eventData = $event.Data
-    if ($eventId -in @($registryEventId.CreateKey, $registryEventId.OpenKey) -and
+    $keyObject = "$($eventData['KeyObject'])".Trim()
+    if ($keyObject -and
+        $eventId -in @($registryEventId.CreateKey, $registryEventId.OpenKey) -and
         $eventData.ContainsKey('Status') -and
-        (Convert-RegistryEventNumber $eventData.Status) -eq
-          $registrySuccessStatus -and
-        $eventData.ContainsKey('KeyObject') -and $eventData.KeyObject) {
-      $basePath = if ($eventData.ContainsKey('BaseName')) {
-        $eventData.BaseName.Trim()
-      } else { '' }
-      $baseObject = if ($eventData.ContainsKey('BaseObject')) {
-        $eventData.BaseObject.Trim()
-      } else { '' }
-      if ($registryKeyPaths.ContainsKey($baseObject)) {
-        $trackedBasePath = $registryKeyPaths[$baseObject]
+        (Convert-RegistryEventNumber $eventData.Status) -eq $registrySuccessStatus) {
+      $basePath = "$($eventData['BaseName'])".Trim()
+      $trackedBasePath = $registryKeyPaths["$($eventData['BaseObject'])".Trim()]
+      if ($trackedBasePath) {
         if (-not $basePath) {
           $basePath = $trackedBasePath
         } elseif ($basePath -notmatch '^(?:\\REGISTRY\\|HKEY_)') {
           $basePath = "$trackedBasePath\$basePath"
         }
       }
-      $relativePath = if ($eventData.ContainsKey('RelativeName')) {
-        $eventData.RelativeName.Trim()
-      } else { '' }
-      $keyPath = if ($basePath -and $relativePath) {
-        "$basePath\$relativePath"
-      } elseif ($relativePath) {
-        $relativePath
-      } else {
-        $basePath
-      }
+      $keyPath = @($basePath, "$($eventData['RelativeName'])".Trim() | Where-Object { $_ }) -join '\'
       if ($keyPath) {
-        $registryKeyPaths[$eventData.KeyObject.Trim()] = $keyPath
+        $registryKeyPaths[$keyObject] = $keyPath
       }
     }
-    $keyName = if ($eventData.ContainsKey('KeyName')) {
-      $eventData.KeyName.Trim()
-    } else { '' }
-    if (-not $keyName -and
-        $eventData.ContainsKey('KeyObject') -and $eventData.KeyObject -and
-        $registryKeyPaths.ContainsKey($eventData.KeyObject.Trim())) {
-      $eventData.ResolvedKeyName = $registryKeyPaths[$eventData.KeyObject.Trim()]
+    if ($registryKeyPaths[$keyObject] -and -not "$($eventData['KeyName'])".Trim()) {
+      $eventData.ResolvedKeyName = $registryKeyPaths[$keyObject]
     }
     $payload = @($eventData.GetEnumerator() | Sort-Object Key |
       ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ' '
     $description = "event $eventId, process $eventProcessId`: $payload"
-    if ($eventId -eq $registryEventId.Close -and
-        $eventData.ContainsKey('KeyObject') -and $eventData.KeyObject) {
-      $registryKeyPaths.Remove($eventData.KeyObject.Trim())
+    if ($eventId -eq $registryEventId.Close) {
+      $registryKeyPaths.Remove($keyObject)
     }
-    $isAppProcess = $ProcessIds.Contains($eventProcessId)
     if (-not (Test-PortableHostRegistryMutation -EventId $eventId `
         -EventData $eventData)) {
       return
     }
-    if ($isAppProcess) {
+    if ($ProcessIds.Contains($eventProcessId)) {
       if ($appRegistryWrites.Count -lt 30) { $appRegistryWrites.Add($description) }
     } elseif ($externalOpenTubeXRegistryWrites.Count -lt 30) {
       $externalOpenTubeXRegistryWrites.Add($description)
@@ -285,15 +229,15 @@ function Assert-NoAppOwnedHostWrites {
   }
 
   if ($appRegistryWrites.Count -gt 0) {
-    $details = $appRegistryWrites | Select-Object -First 30 | Out-String
+    $details = $appRegistryWrites | Out-String
     throw "The portable OpenTubeX process changed application-owned host registry state:`n$details"
   }
   if ($externalOpenTubeXRegistryWrites.Count -gt 0) {
-    $details = $externalOpenTubeXRegistryWrites | Select-Object -First 30 | Out-String
+    $details = $externalOpenTubeXRegistryWrites | Out-String
     throw "Windows changed OpenTubeX registry state outside the portable process:`n$details"
   }
   if ($appHostFileWrites.Count -gt 0) {
-    $details = $appHostFileWrites | Select-Object -First 30 | Out-String
+    $details = $appHostFileWrites | Out-String
     throw "The portable OpenTubeX process changed app-owned host files:`n$details"
   }
 }

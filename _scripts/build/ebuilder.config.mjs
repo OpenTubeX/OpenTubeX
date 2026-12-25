@@ -65,7 +65,7 @@ export default {
     category: 'AudioVideo;Video;Player;Feed;Network',
     synopsis: packageDetails.description,
     icon: '_icons/icon.svg',
-    target: ['deb', 'zip', '7z', 'rpm', 'AppImage', 'pacman'], // 'flatpak'],
+    target: ['deb', 'zip', '7z', 'rpm', 'pacman'], // 'flatpak'],
   },
   // See the following issues for more information
   // https://github.com/jordansissel/fpm/issues/1503
@@ -109,9 +109,6 @@ export default {
       'libasound2'
     ],
     ...(packageChangelogs && { fpm: ['--deb-changelog', path.join(packageChangelogs, 'debian')] }),
-  },
-  toolsets: {
-    appimage: '1.0.3'
   },
 
   // NOTE: this exists purely for local development builds, we will not provide support for flatpaks built this way!

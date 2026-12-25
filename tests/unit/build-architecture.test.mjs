@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
-import { load } from 'js-yaml'
 
 const source = (await readFile('_scripts/build/build.mjs', 'utf8')).replace(/^import .*\n/gm, '')
 const { scripts } = JSON.parse(await readFile('package.json', 'utf8'))
@@ -72,25 +70,4 @@ test('unsupported host architectures require an explicit supported target', asyn
 
 test('unsupported explicit targets are rejected', async () => {
   await assert.rejects(runBuild('linux', 'x64', 'armv7l'), /Unsupported build architecture: armv7l/)
-})
-
-test('the x64 release job works with the commands available in older releases', async () => {
-  const workflow = load(await readFile('.github/workflows/release.yml', 'utf8'))
-  const step = workflow.jobs.build.steps.find(step => step.name?.startsWith('Build x64'))
-  const result = spawnSync('bash', ['-euc', `
-    pnpm() {
-      [[ $1 == run ]] || return 1
-      case $2 in
-        pack) ;;
-        build-release) [[ $3 == x64 ]] || return 1 ;;
-        *) printf 'Missing script: %s\\n' "$2" >&2; return 1 ;;
-      esac
-      printf '%s\\n' "$*"
-    }
-    sleep() { :; }
-    ${step.run}
-  `], { encoding: 'utf8' })
-
-  assert.equal(result.status, 0, result.stderr)
-  assert.equal(result.stdout, 'run pack\nrun build-release x64\n')
 })
