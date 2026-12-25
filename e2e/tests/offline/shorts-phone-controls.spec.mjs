@@ -119,8 +119,7 @@ test('landscape Shorts options use the space beside the narrow player', async ({
 
 test('landscape Shorts options stay usable when playback finishes loading', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
-  let releaseMedia
-  const mediaGate = new Promise(resolve => { releaseMedia = resolve })
+  const { promise: mediaGate, resolve: releaseMedia } = Promise.withResolvers()
   await page.route(/googlevideo\.com\/videoplayback/, async route => {
     await mediaGate
     await route.fallback()

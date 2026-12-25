@@ -316,8 +316,7 @@ test.describe('a remote YouTube playlist', () => {
       playlistVideo(101, { title: 'Longest on page 2', videoId: 'remp2long00', lengthSeconds: 900 }),
     ]
 
-    let releasePage2
-    const page2Released = new Promise(resolve => { releasePage2 = resolve })
+    const { promise: page2Released, resolve: releasePage2 } = Promise.withResolvers()
     await page.route(/\/api\/v1\/playlists\/remote-sort-test\?/, async route => {
       const pageNumber = Number(new URL(route.request().url()).searchParams.get('page') || 1)
       if (pageNumber !== 1) await page2Released

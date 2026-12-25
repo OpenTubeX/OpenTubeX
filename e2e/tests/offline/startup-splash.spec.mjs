@@ -11,8 +11,7 @@ for (const [theme, background, zoom] of [
     test('paints before the renderer and reveals the first presented tab', async ({ page, app }) => {
       await expect(page.locator('#startup-splash')).toHaveCount(0)
       await page.evaluate(factor => window.ftElectron.setZoomFactor(factor), zoom)
-      let releaseRenderer
-      const rendererGate = new Promise(resolve => { releaseRenderer = resolve })
+      const { promise: rendererGate, resolve: releaseRenderer } = Promise.withResolvers()
       await page.route('**/renderer.js', async route => {
         await rendererGate
         await route.continue()
@@ -108,8 +107,7 @@ test('reduced motion skips the reveal animation and releases the app', async ({ 
 })
 
 test('shows a new window before its renderer loads and respects hiding during startup', async ({ app, page }) => {
-  let releaseRenderer
-  const gate = new Promise(resolve => { releaseRenderer = resolve })
+  const { promise: gate, resolve: releaseRenderer } = Promise.withResolvers()
   const context = app.electronApp.context()
   await context.route('**/renderer.js', async route => {
     await gate
@@ -150,8 +148,7 @@ test.describe('slow initial route', () => {
       })))
       const historyChunk = chunks.find(({ source }) => source.includes('History.Mark All As Watched'))?.name
       expect(historyChunk).toBeTruthy()
-      let releaseChunks
-      const gate = new Promise(resolve => { releaseChunks = resolve })
+      const { promise: gate, resolve: releaseChunks } = Promise.withResolvers()
       await page.route(`**/${historyChunk}`, async route => {
         await gate
         if (outcome === 'fails') await route.abort('failed')
@@ -189,8 +186,7 @@ test('distraction-free switch disables the early splash in new windows and can r
     await expect(toggle).toBeChecked({ checked: hidden })
     await expect.poll(async () => readSettings(app.userDataDir).hideStartupSplash).toBe(hidden)
 
-    let releaseRenderer
-    const gate = new Promise(resolve => { releaseRenderer = resolve })
+    const { promise: gate, resolve: releaseRenderer } = Promise.withResolvers()
     const context = app.electronApp.context()
     await context.route('**/renderer.js', async route => {
       await gate

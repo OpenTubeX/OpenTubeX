@@ -450,10 +450,8 @@ test('clears prior results and loading after replacing a pending search with an 
   await page.getByRole('button', { name: 'Try with configured cookies' }).click()
   await expect(page.getByRole('heading', { name: 'Prior result 0', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Fetch more results' })).toHaveCount(1)
-  let finishRequest
-  let notifyRequestStarted
-  const pendingResponse = new Promise(resolve => { finishRequest = resolve })
-  const requestStarted = new Promise(resolve => { notifyRequestStarted = resolve })
+  const { promise: pendingResponse, resolve: finishRequest } = Promise.withResolvers()
+  const { promise: requestStarted, resolve: notifyRequestStarted } = Promise.withResolvers()
   await page.route('https://www.youtube.com/youtubei/v1/search**', async route => {
     notifyRequestStarted()
     await pendingResponse

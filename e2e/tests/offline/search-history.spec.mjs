@@ -387,8 +387,7 @@ test.describe('search history suggestions', () => {
 
     // Clearing the history while the page loads the title drops the save.
     const otherVideoId = 'dQw4w9WgXcQ'
-    let releaseTitle
-    const titleHeld = new Promise(resolve => { releaseTitle = resolve })
+    const { promise: titleHeld, resolve: releaseTitle } = Promise.withResolvers()
     let heldRequests = 0
     const holdPlayer = async route => {
       heldRequests++

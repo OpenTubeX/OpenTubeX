@@ -42,10 +42,8 @@ test('applies a refreshed avatar after switching sections during its download', 
   await expectImagesLoaded(image)
   const oldSource = await image.getAttribute('src')
 
-  let releaseDownload
-  let downloadStarted
-  const pendingDownload = new Promise(resolve => { releaseDownload = resolve })
-  const started = new Promise(resolve => { downloadStarted = resolve })
+  const { promise: pendingDownload, resolve: releaseDownload } = Promise.withResolvers()
+  const { promise: started, resolve: downloadStarted } = Promise.withResolvers()
   const avatar = await readFile(new URL('../../fixtures/media/avatar.png', import.meta.url))
   await page.route('https://invidious.test/avatar/**', async route => {
     if (route.request().resourceType() === 'fetch') {

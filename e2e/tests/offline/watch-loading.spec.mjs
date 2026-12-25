@@ -108,8 +108,7 @@ for (const backend of ['local', 'invidious']) {
         })
       }
 
-      let finishChapters
-      const chapterResponse = new Promise(resolve => { finishChapters = resolve })
+      const { promise: chapterResponse, resolve: finishChapters } = Promise.withResolvers()
       let chapterRequestPending = false
       await page.route('**/api/skipSegments/**', async route => {
         const actions = JSON.parse(new URL(route.request().url()).searchParams.get('actionTypes') ?? '[]')
@@ -198,8 +197,7 @@ test.describe('local player request concurrency', () => {
 
   test('starts playback before promotion details and displays the late disclosure', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
-    let finishPromotion
-    const promotionResponse = new Promise(resolve => { finishPromotion = resolve })
+    const { promise: promotionResponse, resolve: finishPromotion } = Promise.withResolvers()
     let promotionPending = false
     await page.route('**/youtubei/v1/player**', async route => {
       const client = route.request().postDataJSON().context.client.clientName
@@ -279,8 +277,7 @@ test.describe('local player request concurrency', () => {
         })
         return response
       })
-      let finishNext
-      const nextResponse = new Promise(resolve => { finishNext = resolve })
+      const { promise: nextResponse, resolve: finishNext } = Promise.withResolvers()
       let nextPending = false
       await page.route('**/youtubei/v1/next**', async route => {
         const body = route.request().postDataJSON()
@@ -351,8 +348,7 @@ test.describe('local player request concurrency', () => {
       return response
     })
 
-    let finishNext
-    const nextResponse = new Promise(resolve => { finishNext = resolve })
+    const { promise: nextResponse, resolve: finishNext } = Promise.withResolvers()
     let nextPending = false
     let commentRequests = 0
     await page.route('**/youtubei/v1/next**', async route => {
@@ -741,8 +737,7 @@ test.describe('local player request concurrency', () => {
   test('plays the visionOS streams before the watch page arrives and fills in its metadata afterwards', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await routePlayableVisionOsStreams(page)
-    let finishWatchPage
-    const watchPage = new Promise(resolve => { finishWatchPage = resolve })
+    const { promise: watchPage, resolve: finishWatchPage } = Promise.withResolvers()
     let watchPagePending = false
     await page.route('https://www.youtube.com/watch?**', async route => {
       watchPagePending = true
@@ -794,8 +789,7 @@ test.describe('local player request concurrency', () => {
         lengthSeconds: '30',
       }
     }))
-    let finishWatchPage
-    const watchPage = new Promise(resolve => { finishWatchPage = resolve })
+    const { promise: watchPage, resolve: finishWatchPage } = Promise.withResolvers()
     await page.route('https://www.youtube.com/watch?**', async route => {
       await watchPage
       return route.fallback()
@@ -1044,8 +1038,7 @@ test.describe('local player request concurrency', () => {
           return 'test-po-token'
         })
       })
-      let finishScript
-      const scriptResponse = new Promise(resolve => { finishScript = resolve })
+      const { promise: scriptResponse, resolve: finishScript } = Promise.withResolvers()
       let scriptPending = false
       let metadataRequested = false
       await page.route('**/s/player/**', async route => {

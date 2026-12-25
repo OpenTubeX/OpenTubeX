@@ -63,8 +63,7 @@ test('repairs imported history metadata without changing watch state', async ({ 
 })
 
 test('keeps Cancel available if history is cleared during a repair', async ({ page }) => {
-  let release
-  const pending = new Promise(resolve => { release = resolve })
+  const { promise: pending, resolve: release } = Promise.withResolvers()
   await page.route('**/youtubei/v1/player*', async route => {
     await pending
     await route.fulfill({ json: {} }).catch(() => {})
@@ -221,8 +220,7 @@ test.describe('German repair explanation', () => {
 
 for (const outcome of ['finish', 'cancel']) {
   test(`moves focus to Close after ${outcome}`, async ({ page }) => {
-    let release
-    const pending = new Promise(resolve => { release = resolve })
+    const { promise: pending, resolve: release } = Promise.withResolvers()
     await page.route('**/youtubei/v1/player*', async route => {
       await pending
       await route.fulfill({ json: { videoDetails: { videoId: original.videoId, lengthSeconds: '120' } } }).catch(() => {})

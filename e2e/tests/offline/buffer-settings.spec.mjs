@@ -94,10 +94,8 @@ test('the player uses the buffer settings and follows changes', async ({ app, pa
 
   // Streams use it, so keep a DASH manifest loading
   const manifestUrl = 'https://media.test/buffer-settings.mpd'
-  let releaseManifest
-  const manifestReady = new Promise(resolve => { releaseManifest = resolve })
-  let manifestRequested
-  const requested = new Promise(resolve => { manifestRequested = resolve })
+  const { promise: manifestReady, resolve: releaseManifest } = Promise.withResolvers()
+  const { promise: requested, resolve: manifestRequested } = Promise.withResolvers()
   await page.route(manifestUrl, async route => {
     manifestRequested()
     await manifestReady

@@ -1602,8 +1602,7 @@ test('external media reports undecodable audio and retries from where it failed'
   await mockTwitchTsVod(app, page, ['hls-audio-video', 'hls-corrupt-audio', 'hls-corrupt-audio', 'hls-corrupt-audio', 'hls-corrupt-audio', 'hls-audio-video'])
   // Holds back the damage until the seek below, which a slow machine could
   // otherwise only make once the player restarts past it
-  let releaseDamage
-  const damageHeld = new Promise(resolve => { releaseDamage = resolve })
+  const { promise: damageHeld, resolve: releaseDamage } = Promise.withResolvers()
   await page.route('https://vod.example.test/*/1.ts', async route => {
     await damageHeld
     await route.fallback()
@@ -1671,8 +1670,7 @@ for (const rememberHistory of [true, false]) {
     const mediaUrl = 'https://www.twitch.tv/testchannel'
     // yt-dlp puts the stream title into the description
     await prepareTwitchYtDlp(app, page, mediaUrl, true, 'Stream title')
-    let releaseRename
-    const renameHeld = new Promise(resolve => { releaseRename = resolve })
+    const { promise: renameHeld, resolve: releaseRename } = Promise.withResolvers()
     await page.route('https://gql.twitch.tv/gql', async route => {
       if (!route.request().postDataJSON().query.includes('viewersCount')) return route.fallback()
       await renameHeld
@@ -1681,9 +1679,8 @@ for (const rememberHistory of [true, false]) {
     // Holds the first history write until the rename has arrived
     await app.electronApp.evaluate(({ ipcMain }, channel) => {
       const handler = ipcMain._invokeHandlers.get(channel)
-      let releaseWrite
       globalThis.e2eHeldHistoryWrite = { arrived: false, release: () => releaseWrite(), titlePatches: 0 }
-      const held = new Promise(resolve => { releaseWrite = resolve })
+      const { promise: held, resolve: releaseWrite } = Promise.withResolvers()
       ipcMain.removeHandler(channel)
       ipcMain.handle(channel, async (event, request) => {
         if (request?.data?.[0]?.metadata?.some(patch => 'title' in patch)) globalThis.e2eHeldHistoryWrite.titlePatches++
@@ -3497,8 +3494,7 @@ test.describe('with a playlist that removes watched entries', () => {
   })
 
   test('the media page keeps an entry until the longer soundtrack\'s length is known', async ({ app, page }) => {
-    let releaseAudio
-    const audioReady = new Promise(resolve => { releaseAudio = resolve })
+    const { promise: audioReady, resolve: releaseAudio } = Promise.withResolvers()
     await prepareCompanionAudioYtDlp(app, page, () => audioReady)
     const tab = await page.evaluate(url => window.ftElectron.tabs.create({ route: '/external-media', query: { url, playlistId: 'watch-later', playlistType: 'user', playlistItemId: 'item-1' }, makeActive: false }), MEDIA_URL)
     await page.locator(`.tab[data-tab-id="${tab.id}"]`).click()
@@ -4262,8 +4258,7 @@ test.describe('with a Twitch account', () => {
     // Signed in, the chat starts with what was said before it opened, which
     // the test holds until the chat received some of it live.
     const recentQueries = []
-    let releaseRecent
-    const recentHeld = new Promise(resolve => { releaseRecent = resolve })
+    const { promise: recentHeld, resolve: releaseRecent } = Promise.withResolvers()
     await page.route('https://gql.twitch.tv/gql', async route => {
       const { query, variables } = route.request().postDataJSON()
       if (!query.includes('recentChatMessages')) return route.fallback()
@@ -4496,8 +4491,7 @@ test.describe('with a Twitch account', () => {
       })
       const gqlQueries = []
       // The blocked accounts load after some of their messages arrived.
-      let releaseBlocked
-      const blockedHeld = new Promise(resolve => { releaseBlocked = resolve })
+      const { promise: blockedHeld, resolve: releaseBlocked } = Promise.withResolvers()
       await page.route('https://gql.twitch.tv/gql', async route => {
         const { query, variables } = route.request().postDataJSON()
         gqlQueries.push({ query, variables })
@@ -4714,10 +4708,8 @@ test.describe('with a Twitch account', () => {
     let emoteQueries = 0
     let rewardQueries = 0
     // The account's emotes and the unlock answer when the test lets them
-    let releaseEmotes
-    const emotesHeld = new Promise(resolve => { releaseEmotes = resolve })
-    let releaseUnlock
-    const unlockHeld = new Promise(resolve => { releaseUnlock = resolve })
+    const { promise: emotesHeld, resolve: releaseEmotes } = Promise.withResolvers()
+    const { promise: unlockHeld, resolve: releaseUnlock } = Promise.withResolvers()
     await page.route('https://gql.twitch.tv/gql', async route => {
       const { query, variables } = route.request().postDataJSON()
       // The stream's viewers and category load without the account.

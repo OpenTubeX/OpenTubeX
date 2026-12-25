@@ -93,10 +93,8 @@ test.describe('legacy resolution changes', () => {
     await routeTwoLegacyFormats(page)
     const video = await openMockedVideo(page)
     await video.evaluate(element => element.pause())
-    let releaseMedia
-    const mediaReady = new Promise(resolve => { releaseMedia = resolve })
-    let mediaRequested
-    const requested = new Promise(resolve => { mediaRequested = resolve })
+    const { promise: mediaReady, resolve: releaseMedia } = Promise.withResolvers()
+    const { promise: requested, resolve: mediaRequested } = Promise.withResolvers()
     await page.route(/googlevideo\.com\/videoplayback.*res=240/, async route => {
       mediaRequested()
       await mediaReady

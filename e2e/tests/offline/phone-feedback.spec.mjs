@@ -212,8 +212,7 @@ test('comment loading at the end stays visible without a second swipe or horizon
   await watch.evaluate(vm => vm.openPhonePanel('comments'))
   const sheet = page.locator('.dockedSheet[open]')
   await expect(sheet.locator('.comment').first()).toBeVisible()
-  let release
-  const pending = new Promise(resolve => { release = resolve })
+  const { promise: pending, resolve: release } = Promise.withResolvers()
   await page.route('**/youtubei/v1/next*', async route => { await pending; await route.fallback() })
   try {
     const scroller = sheet.locator('.commentsContentWrapper')

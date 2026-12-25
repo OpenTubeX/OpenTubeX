@@ -399,8 +399,7 @@ test.describe('additional quick settings', () => {
     await page.evaluate(() => {
       const store = window.$store
       const dispatch = store.dispatch.bind(store)
-      let release
-      const gate = new Promise(resolve => { release = resolve })
+      const { promise: gate, resolve: release } = Promise.withResolvers()
       window.releaseQuickSettingSave = () => { store.dispatch = dispatch; release() }
       store.dispatch = async (type, payload, options) => {
         const result = await dispatch(type, payload, options)

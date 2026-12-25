@@ -1042,8 +1042,7 @@ test.describe('tab bar', () => {
     const tabCounts = await page.evaluate(async () => {
       const initialState = await window.ftElectron.tabs.getState()
       const counts = []
-      let finishBurst
-      const burstFinished = new Promise(resolve => { finishBurst = resolve })
+      const { promise: burstFinished, resolve: finishBurst } = Promise.withResolvers()
       const removeListener = window.ftElectron.tabs.onStateUpdated((state) => {
         if (state.tabs.length === initialState.tabs.length || state.tabs.length === counts.at(-1)) return
         counts.push(state.tabs.length)
@@ -3057,22 +3056,10 @@ test.describe('tab organizer', () => {
       privacyKey,
       phoneDeviceId
     )
-    let markDelayedResponseStarted
-    let releaseDelayedResponse
-    let markTokenReplacementResponseStarted
-    let releaseTokenReplacementResponse
-    const delayedResponseStarted = new Promise(resolve => {
-      markDelayedResponseStarted = resolve
-    })
-    const delayedResponseRelease = new Promise(resolve => {
-      releaseDelayedResponse = resolve
-    })
-    const tokenReplacementResponseStarted = new Promise(resolve => {
-      markTokenReplacementResponseStarted = resolve
-    })
-    const tokenReplacementResponseRelease = new Promise(resolve => {
-      releaseTokenReplacementResponse = resolve
-    })
+    const { promise: delayedResponseStarted, resolve: markDelayedResponseStarted } = Promise.withResolvers()
+    const { promise: delayedResponseRelease, resolve: releaseDelayedResponse } = Promise.withResolvers()
+    const { promise: tokenReplacementResponseStarted, resolve: markTokenReplacementResponseStarted } = Promise.withResolvers()
+    const { promise: tokenReplacementResponseRelease, resolve: releaseTokenReplacementResponse } = Promise.withResolvers()
     let accountSessionRequests = 0
     let healthRequests = 0
     await page.route('https://sync.opentubex.org/**', async route => {

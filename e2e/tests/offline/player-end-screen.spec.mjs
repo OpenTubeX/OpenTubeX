@@ -365,8 +365,7 @@ for (const continuationState of ['pending', 'failed', 'delayed', 'delayed-loop',
     const endsAtBoundary = continuationState.startsWith('boundary-')
     const atBoundary = continuationState.startsWith('delayed') || endsAtBoundary
     let requested = false
-    let releaseContinuation
-    const continuationGate = new Promise(resolve => { releaseContinuation = resolve })
+    const { promise: continuationGate, resolve: releaseContinuation } = Promise.withResolvers()
     await page.route('**/youtubei/v1/browse**', async route => {
       if (route.request().postDataJSON()?.continuation !== 'autoplay-continuation') return route.fallback()
       requested = true
@@ -545,8 +544,7 @@ test('counts down to the next allowed video when the Up Next filters change duri
 test('uses original recommendation titles only for the entire-app preference and handles late replies', async ({ app, page }) => {
   const { video, watch } = await openVideo({ app, page })
   const requests = []
-  let releaseTitle
-  const titleReady = new Promise(resolve => { releaseTitle = resolve })
+  const { promise: titleReady, resolve: releaseTitle } = Promise.withResolvers()
   await page.route('https://www.youtube.com/oembed**', async route => {
     requests.push(route.request().url())
     await titleReady

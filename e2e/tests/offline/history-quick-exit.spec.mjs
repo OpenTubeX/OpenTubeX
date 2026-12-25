@@ -41,10 +41,8 @@ for (const phase of ['metadata pending', 'media pending', 'first loaded data']) 
     await mockPlayableWatchPage(app, page)
     await page.locator(sel.sideNavRouteLink('history')).first().evaluate(element => element.click())
     await expect(page).toHaveURL(/#\/history/)
-    let release
-    const pending = new Promise(resolve => { release = resolve })
-    let reached
-    const requested = new Promise(resolve => { reached = resolve })
+    const { promise: pending, resolve: release } = Promise.withResolvers()
+    const { promise: requested, resolve: reached } = Promise.withResolvers()
     if (phase !== 'first loaded data') {
       await page.route(phase === 'metadata pending' ? '**/youtubei/v1/player**' : /googlevideo\.com\/videoplayback/, async route => {
         reached()
@@ -286,10 +284,8 @@ for (const existing of [true, false]) {
 for (const position of [0, 5]) {
   test(`starts at a chapter seek to ${position} made before metadata is available`, async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
-    let release
-    const pending = new Promise(resolve => { release = resolve })
-    let reached
-    const requested = new Promise(resolve => { reached = resolve })
+    const { promise: pending, resolve: release } = Promise.withResolvers()
+    const { promise: requested, resolve: reached } = Promise.withResolvers()
     await page.route(/googlevideo\.com\/videoplayback/, async route => {
       reached()
       await pending
@@ -341,10 +337,8 @@ for (const action of ['chapter', 'timeline', 'first timeline', 'mouse timeline',
         }
       })
     }
-    let release
-    const pending = new Promise(resolve => { release = resolve })
-    let reached
-    const requested = new Promise(resolve => { reached = resolve })
+    const { promise: pending, resolve: release } = Promise.withResolvers()
+    const { promise: requested, resolve: reached } = Promise.withResolvers()
     await page.route(/googlevideo\.com\/videoplayback/, async route => {
       reached()
       await pending
@@ -454,10 +448,8 @@ for (const action of ['chapter', 'timeline']) {
     const video = await openMockedVideo(page)
     // Inside the shorter DASH stream, and playing, so the new source starts playing
     await video.evaluate(element => { element.currentTime = 1 })
-    let release
-    const pending = new Promise(resolve => { release = resolve })
-    let reached
-    const requested = new Promise(resolve => { reached = resolve })
+    const { promise: pending, resolve: release } = Promise.withResolvers()
+    const { promise: requested, resolve: reached } = Promise.withResolvers()
     await page.route(DASH_MEDIA_URL, async route => {
       const range = requestedDashDemoRange(route)
       // Hold the media, after the initialization segment and index have loaded

@@ -77,8 +77,7 @@ test.describe('channels that fail once', () => {
   test('are retried after the other channels and not listed when the retry loads', async ({ page }) => {
     const failingId = channels[0].id.slice(2)
     const requests = []
-    let releaseRetry
-    const retryReleased = new Promise(resolve => { releaseRetry = resolve })
+    const { promise: retryReleased, resolve: releaseRetry } = Promise.withResolvers()
     await page.route('https://feeds.example/**', async route => {
       const url = route.request().url()
       requests.push(url)
@@ -207,8 +206,7 @@ test.describe('failed subscription cache load', () => {
           return original(event, request)
         })
       }, { channel: IpcChannels.DB_SUBSCRIPTION_CACHE, find: DBActions.GENERAL.FIND })
-      let releaseRefresh
-      const refreshReleased = new Promise(resolve => { releaseRefresh = resolve })
+      const { promise: refreshReleased, resolve: releaseRefresh } = Promise.withResolvers()
       await page.route('https://feeds.example/**', async route => {
         if (outcome === 'is cancelled') await refreshReleased
         await route.fulfill({ status: 404, body: 'Not found' }).catch(() => {})

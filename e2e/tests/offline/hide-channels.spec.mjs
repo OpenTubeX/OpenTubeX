@@ -15,8 +15,7 @@ test.use({
 })
 
 test('a channel hidden while Distraction settings looks up names stays hidden', async ({ app, page }) => {
-  let respond
-  const lookup = new Promise(resolve => { respond = resolve })
+  const { promise: lookup, resolve: respond } = Promise.withResolvers()
   const requested = page.waitForRequest(`https://invidious.test/api/v1/channels/${unnamed}**`)
   await page.route(`https://invidious.test/api/v1/channels/${unnamed}**`, async route => {
     await lookup

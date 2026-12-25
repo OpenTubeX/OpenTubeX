@@ -645,8 +645,7 @@ test.describe('playlist cleanup', () => {
   })
 
   test('keeps checking for unavailable videos after leaving the playlist', async ({ page }) => {
-    let release
-    const held = new Promise(resolve => { release = resolve })
+    const { promise: held, resolve: release } = Promise.withResolvers()
     await page.route('https://playlist-cleanup.test/api/v1/videos/**', async route => {
       const id = new URL(route.request().url()).pathname.split('/').at(-1)
       if (id === 'dead0000000') {
@@ -693,8 +692,7 @@ test.describe('playlist cleanup', () => {
   })
 
   test('keeps adding missing videos after leaving the playlist', async ({ page }) => {
-    let release
-    const held = new Promise(resolve => { release = resolve })
+    const { promise: held, resolve: release } = Promise.withResolvers()
     await page.route(/https:\/\/playlist-cleanup\.test\/api\/v1\/playlists\/source-playlist\?/, async route => {
       await held
       return route.fulfill({

@@ -269,10 +269,8 @@ for (const { name, firstManifest, secondManifest, firstFormats } of [
 test('watch page IP-block error does not break later navigation', async ({ app, page }) => {
   const errors = captureRenderErrors(page)
   let pausePlayerResponses = false
-  let releasePlayerResponse
-  let notifyPlayerRequested
-  const playerResponseReleased = new Promise((resolve) => { releasePlayerResponse = resolve })
-  const playerRequested = new Promise((resolve) => { notifyPlayerRequested = resolve })
+  const { promise: playerResponseReleased, resolve: releasePlayerResponse } = Promise.withResolvers()
+  const { promise: playerRequested, resolve: notifyPlayerRequested } = Promise.withResolvers()
   await mockBlockedVideo({
     app,
     page,
@@ -317,10 +315,8 @@ test('watch page IP-block error does not break later navigation', async ({ app, 
 })
 
 test('a late video response cannot replace the title after going back', async ({ app, page }) => {
-  let releaseMetadataResponse
-  let notifyMetadataRequested
-  const metadataResponseReleased = new Promise((resolve) => { releaseMetadataResponse = resolve })
-  const metadataRequested = new Promise((resolve) => { notifyMetadataRequested = resolve })
+  const { promise: metadataResponseReleased, resolve: releaseMetadataResponse } = Promise.withResolvers()
+  const { promise: metadataRequested, resolve: notifyMetadataRequested } = Promise.withResolvers()
   await mockBlockedVideo({
     app,
     page,
@@ -364,8 +360,7 @@ test('a late refusal does not show its error over a video that yt-dlp already pl
 
   await mockUnplayableWatchPage(app, page)
   let playerRequests = 0
-  let releasePlayerResponse
-  const playerResponseReleased = new Promise(resolve => { releasePlayerResponse = resolve })
+  const { promise: playerResponseReleased, resolve: releasePlayerResponse } = Promise.withResolvers()
   await page.route('**/youtubei/v1/player*', async route => {
     playerRequests++
     await playerResponseReleased

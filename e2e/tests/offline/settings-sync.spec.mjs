@@ -575,10 +575,7 @@ test.describe('sync settings', () => {
   })
 
   test('does not follow sync-server redirects with credentials', async ({ page }) => {
-    let credentialedRequestStarted
-    const credentialedRequest = new Promise(resolve => {
-      credentialedRequestStarted = resolve
-    })
+    const { promise: credentialedRequest, resolve: credentialedRequestStarted } = Promise.withResolvers()
     let downgradedRequests = 0
     await page.route('https://sync.example/**', route => {
       if (route.request().headers().authorization === 'invalid-token') {
@@ -627,14 +624,8 @@ test.describe('sync settings', () => {
 
   test('clears a sync error and enables credentials after disconnecting', async ({ page }) => {
     let delayServerCheck = false
-    let finishServerCheck
-    let serverCheckStarted
-    const serverCheckPending = new Promise((resolve) => {
-      finishServerCheck = resolve
-    })
-    const serverCheckRequested = new Promise((resolve) => {
-      serverCheckStarted = resolve
-    })
+    const { promise: serverCheckPending, resolve: finishServerCheck } = Promise.withResolvers()
+    const { promise: serverCheckRequested, resolve: serverCheckStarted } = Promise.withResolvers()
     await page.route('https://sync.example/**', async (route) => {
       if (new URL(route.request().url()).pathname === '/health') {
         if (delayServerCheck) {
@@ -672,14 +663,8 @@ test.describe('sync settings', () => {
   })
 
   test('stops an active sync when sync is disabled', async ({ page }) => {
-    let finishSyncRequest
-    let syncRequestStarted
-    const syncRequestPending = new Promise((resolve) => {
-      finishSyncRequest = resolve
-    })
-    const syncRequestRequested = new Promise((resolve) => {
-      syncRequestStarted = resolve
-    })
+    const { promise: syncRequestPending, resolve: finishSyncRequest } = Promise.withResolvers()
+    const { promise: syncRequestRequested, resolve: syncRequestStarted } = Promise.withResolvers()
     const syncRequests = []
 
     await page.route('https://sync.example/**', async (route) => {
@@ -717,14 +702,8 @@ test.describe('sync settings', () => {
     const otherWindow = await openNewWindowFromTabBar(app, page)
     await waitForAppReady(otherWindow)
 
-    let finishSyncRequest
-    let syncRequestStarted
-    const syncRequestPending = new Promise((resolve) => {
-      finishSyncRequest = resolve
-    })
-    const syncRequestRequested = new Promise((resolve) => {
-      syncRequestStarted = resolve
-    })
+    const { promise: syncRequestPending, resolve: finishSyncRequest } = Promise.withResolvers()
+    const { promise: syncRequestRequested, resolve: syncRequestStarted } = Promise.withResolvers()
     const syncRequests = []
 
     await otherWindow.route('https://sync.example/**', async (route) => {
@@ -764,14 +743,8 @@ test.describe('sync settings', () => {
   })
 
   test('cancels authentication without storing a new token when sync is disabled', async ({ app, page }) => {
-    let finishAuthentication
-    let authenticationStarted
-    const authenticationPending = new Promise((resolve) => {
-      finishAuthentication = resolve
-    })
-    const authenticationRequested = new Promise((resolve) => {
-      authenticationStarted = resolve
-    })
+    const { promise: authenticationPending, resolve: finishAuthentication } = Promise.withResolvers()
+    const { promise: authenticationRequested, resolve: authenticationStarted } = Promise.withResolvers()
 
     await page.route('https://sync.example/**', async (route) => {
       const pathname = new URL(route.request().url()).pathname
@@ -801,10 +774,7 @@ test.describe('sync settings', () => {
   })
 
   test('disables credentials while authentication is pending', async ({ page }) => {
-    let finishAuthentication
-    const authenticationPending = new Promise((resolve) => {
-      finishAuthentication = resolve
-    })
+    const { promise: authenticationPending, resolve: finishAuthentication } = Promise.withResolvers()
     await page.route('https://sync.example/**', async (route) => {
       const pathname = new URL(route.request().url()).pathname
       if (pathname === '/health') {
@@ -866,14 +836,8 @@ test.describe('sync settings', () => {
     })
 
     test('preserves the sync baseline while reauthenticating an expired session', async ({ app, page }) => {
-      let finishPostLoginSync
-      let postLoginSyncStarted
-      const postLoginSyncPending = new Promise((resolve) => {
-        finishPostLoginSync = resolve
-      })
-      const postLoginSyncRequested = new Promise((resolve) => {
-        postLoginSyncStarted = resolve
-      })
+      const { promise: postLoginSyncPending, resolve: finishPostLoginSync } = Promise.withResolvers()
+      const { promise: postLoginSyncRequested, resolve: postLoginSyncStarted } = Promise.withResolvers()
       let authenticatedManifestRequests = 0
 
       await page.route('https://sync.example/**', async (route) => {

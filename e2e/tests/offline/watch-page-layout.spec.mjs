@@ -800,8 +800,7 @@ test('keeps background comment loading local to the loaded watch page', async ({
   await expect(watchTab).not.toHaveClass(/loading/)
 
   let commentRequestStarted = false
-  let releaseComments = () => {}
-  const commentsReleased = new Promise(resolve => { releaseComments = resolve })
+  const { promise: commentsReleased, resolve: releaseComments } = Promise.withResolvers()
   await page.route(/\/youtubei\/v1\/next/, async (route, request) => {
     const body = JSON.parse(request.postData() ?? '{}')
     if (!body.continuation) return route.fallback()

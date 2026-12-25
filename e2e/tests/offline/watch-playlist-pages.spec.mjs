@@ -28,8 +28,7 @@ function scrollerState(scroller) {
 }
 
 test('scrolling to the end of the panel loads the next page without moving the visible videos', { tag: '@scale' }, async ({ app, page }) => {
-  let releasePage
-  const pageReleased = new Promise(resolve => { releasePage = resolve })
+  const { promise: pageReleased, resolve: releasePage } = Promise.withResolvers()
   const { watch, panel, requestedPages } = await openPagedPlaylist({ app, page }, {
     videoCount: VIDEO_COUNT,
     beforePage: pageNumber => pageNumber === 2 ? pageReleased : undefined,
@@ -119,8 +118,7 @@ test('reversing the playlist loads every page and starts from its last video', a
 })
 
 test('the progress bar of a reversed playlist shows the video it selects while pages load', { tag: '@scale' }, async ({ app, page }) => {
-  let releasePage
-  const pageReleased = new Promise(resolve => { releasePage = resolve })
+  const { promise: pageReleased, resolve: releasePage } = Promise.withResolvers()
   const { watch, panel } = await openPagedPlaylist({ app, page }, {
     videoCount: VIDEO_COUNT,
     beforePage: pageNumber => pageNumber === 2 ? pageReleased : undefined,
@@ -145,8 +143,7 @@ test('the progress bar of a reversed playlist shows the video it selects while p
 })
 
 test('choosing a loaded video on the progress bar stops loading towards an earlier unloaded choice', { tag: '@scale' }, async ({ app, page }) => {
-  let releasePage
-  const pageReleased = new Promise(resolve => { releasePage = resolve })
+  const { promise: pageReleased, resolve: releasePage } = Promise.withResolvers()
   const { watch, panel, requestedPages } = await openPagedPlaylist({ app, page }, {
     videoCount: VIDEO_COUNT,
     beforePage: pageNumber => pageNumber === 2 ? pageReleased : undefined,

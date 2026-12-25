@@ -158,8 +158,7 @@ test('lists the episodes of the season a show link names or that is chosen, also
 
 test('lists the season the route names when it changes while the playlist loads', async ({ page }) => {
   /** @type {() => void} */
-  let releaseFirstSeason
-  const firstSeasonReleased = new Promise(resolve => { releaseFirstSeason = resolve })
+  const { promise: firstSeasonReleased, resolve: releaseFirstSeason } = Promise.withResolvers()
   let firstSeasonRequested = false
   await page.route(/^https?:\/\//, abortUnmockedRequest)
   await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))

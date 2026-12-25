@@ -230,10 +230,8 @@ test('a periodic check that finishes behind open release notes leaves them uncha
   ]
   const notification = await showUpdateNotification(page, releases)
 
-  let respond
-  const responded = new Promise(resolve => { respond = resolve })
-  let requested
-  const request = new Promise(resolve => { requested = resolve })
+  const { promise: responded, resolve: respond } = Promise.withResolvers()
+  const { promise: request, resolve: requested } = Promise.withResolvers()
   await page.route(RELEASES_URL, async (route) => {
     requested()
     await responded

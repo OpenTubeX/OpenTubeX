@@ -61,8 +61,7 @@ test('selection supports keyboard, select all, and clearing all', async ({ page 
 })
 
 test('cancels without saving late metadata', async ({ page }) => {
-  let release
-  const pending = new Promise(resolve => { release = resolve })
+  const { promise: pending, resolve: release } = Promise.withResolvers()
   await page.route('**/youtubei/v1/player*', async route => {
     await pending
     await route.fulfill({ json: playerResponse() }).catch(() => {})
@@ -200,8 +199,7 @@ for (const edit of ['delete', 'add', 'rename']) {
 test.describe('shared repair busy state', () => {
   test.use({ seed: { playlists, history: [{ ...video, _id: video.videoId, timeWatched: 1, isWatched: true, watchProgress: 20 }] } })
   test('an open history prompt stays disabled while another tab repairs playlists', async ({ page }) => {
-    let release
-    const pending = new Promise(resolve => { release = resolve })
+    const { promise: pending, resolve: release } = Promise.withResolvers()
     await page.route('**/youtubei/v1/player*', async route => {
       await pending
       await route.fulfill({ json: playerResponse() }).catch(() => {})

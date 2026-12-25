@@ -56,10 +56,8 @@ test.describe('progressive video', () => {
 
   test('finishes loading when the connection takes over 30 seconds to answer', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
-    let answer
-    const answered = new Promise(resolve => { answer = resolve })
-    let requested
-    const mediaRequested = new Promise(resolve => { requested = resolve })
+    const { promise: answered, resolve: answer } = Promise.withResolvers()
+    const { promise: mediaRequested, resolve: requested } = Promise.withResolvers()
     await page.route(/googlevideo\.com\/videoplayback/, async route => {
       requested()
       await answered

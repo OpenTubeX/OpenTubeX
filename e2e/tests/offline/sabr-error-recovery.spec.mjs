@@ -959,10 +959,7 @@ test('pausing keeps a SABR replacement paused when autoplay is enabled', async (
     view.getTimestamp = () => 0
 
     const reloadView = view.reloadView.bind(view)
-    let releaseReload
-    const reloadGate = new Promise(resolve => {
-      releaseReload = resolve
-    })
+    const { promise: reloadGate, resolve: releaseReload } = Promise.withResolvers()
 
     view.reloadView = async options => {
       await reloadGate

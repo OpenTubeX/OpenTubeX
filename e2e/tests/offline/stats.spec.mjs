@@ -281,7 +281,6 @@ test.describe('synced watch stats', () => {
   test('repairs duplicate device stats with a preview and preserves the repair after sync', async ({ app, page }) => {
     let failUpload = false
     let holdUpload = false
-    let uploadStarted
     let releaseUpload
     let revision = 1
     let devices = [{ deviceId: phone, deviceName: 'Pixel (old)', platform: 'android', days: { [today]: 1800, [yesterday]: 1800 } }]
@@ -344,7 +343,7 @@ test.describe('synced watch stats', () => {
     await expect(scroller.locator(':scope > .os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)
     await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0)
     holdUpload = true
-    const uploading = new Promise(resolve => { uploadStarted = resolve })
+    const { promise: uploading, resolve: uploadStarted } = Promise.withResolvers()
     await dialog.getByRole('button', { name: 'Replace old device', exact: true }).click()
     await uploading
     await expect(dialog.getByRole('button', { name: 'Cancel', exact: true })).toBeDisabled()

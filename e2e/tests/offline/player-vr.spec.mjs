@@ -87,10 +87,8 @@ for (const suppliedHls of ['valid', 'missing', 'rejected', 'failed-child']) {
       ? '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=500000,RESOLUTION=640x360,CODECS="avc1.42E01E,mp4a.40.2"\nhttps://vr.example.test/child.m3u8\n'
       : '#EXTM3U\n'
     let releaseManifest
-    let releaseLookup
-    const lookupGate = new Promise(resolve => { releaseLookup = resolve })
-    let releaseProbe
-    const probeGate = new Promise(resolve => { releaseProbe = resolve })
+    const { promise: lookupGate, resolve: releaseLookup } = Promise.withResolvers()
+    const { promise: probeGate, resolve: releaseProbe } = Promise.withResolvers()
     await page.route('https://vr.example.test/**', async route => {
       if (route.request().url().includes('/child.m3u8')) {
         childRequests++

@@ -40,8 +40,7 @@ test.describe('channel page', () => {
       if (failLinkIcons) return route.abort()
       pendingLinkIcons.push(route)
     })
-    let releaseVideos
-    const heldVideos = new Promise(resolve => { releaseVideos = resolve })
+    const { promise: heldVideos, resolve: releaseVideos } = Promise.withResolvers()
     let videosRequested = false
     const keyFor = request => fixtureKey(request.url(), request.postData())
 

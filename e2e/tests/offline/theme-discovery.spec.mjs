@@ -304,8 +304,7 @@ for (const scale of [85, 110]) {
 test('automatically loads more at the bottom with a spinner and stops retrying on errors', async ({ page }) => {
   await mockScreenshots(page)
   const requests = []
-  let finishSecondPage
-  const secondPage = new Promise(resolve => { finishSecondPage = resolve })
+  const { promise: secondPage, resolve: finishSecondPage } = Promise.withResolvers()
   await page.route(feedUrl, async route => {
     const number = Number(new URL(route.request().url()).searchParams.get('page'))
     requests.push(number)

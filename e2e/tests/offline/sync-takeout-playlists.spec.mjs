@@ -134,8 +134,7 @@ test.describe('playlist sync while another window edits the library', () => {
   })
 
   test('retry preserves a remote rename after another window edits during repair upload', async ({ app, page }) => {
-    let release
-    const pending = new Promise(resolve => { release = resolve })
+    const { promise: pending, resolve: release } = Promise.withResolvers()
     let uploading = false
     let header = { id: 'sync-race', title: 'Renamed elsewhere', description: 'Changed elsewhere', thumbnail_url: null }
     let videos = [{ id: 'abcdefghijk', title: 'abcdefghijk', uploader: { id: 'UCchannel', name: 'Recovered channel' }, duration: 120, upload_date: 100 }]
@@ -197,8 +196,7 @@ test.describe('playlist sync while another window edits the library', () => {
 
   for (const [edit, firstUpload] of [['delete playlist', false], ['remove entry', false], ['delete playlist', true]]) {
     test(`sync cannot undo another window's ${edit} during ${firstUpload ? 'first upload' : 'metadata upload'}`, async ({ app, page }) => {
-      let release
-      const pending = new Promise(resolve => { release = resolve })
+      const { promise: pending, resolve: release } = Promise.withResolvers()
       let uploading = false
       let remoteExists = !firstUpload
       let removedRemoteCopy = false

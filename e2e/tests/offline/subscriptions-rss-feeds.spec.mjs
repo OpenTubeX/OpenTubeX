@@ -344,8 +344,7 @@ test.describe('with followed feeds', () => {
     await mockFeeds(page)
     const otherUrl = 'https://rss.example.test/twitch/video/Other'
     const requests = []
-    let release
-    const held = new Promise(resolve => { release = resolve })
+    const { promise: held, resolve: release } = Promise.withResolvers()
     await page.route('https://raw.githubusercontent.com/RSSNext/rsshub-docs/**', route => route.fulfill({
       body: `const instances = [
   { url: 'https://down.example.test', location: '🇩🇪', maintainer: 'Down' },
@@ -468,8 +467,7 @@ test.describe('with followed feeds', () => {
     await expect(banner).toHaveText('1 feed could not be refreshed.')
 
     // A refresh hides the banner, so it takes the focus off its button
-    let releaseShortcutRefresh
-    const shortcutRefreshHeld = new Promise(resolve => { releaseShortcutRefresh = resolve })
+    const { promise: shortcutRefreshHeld, resolve: releaseShortcutRefresh } = Promise.withResolvers()
     await page.route(RSS_URL, async route => {
       await shortcutRefreshHeld
       await route.fallback()
@@ -494,8 +492,7 @@ test.describe('with followed feeds', () => {
     await expect(banner).toHaveCount(0)
 
     // The same feed failing again keeps the banner dismissed
-    let release
-    const held = new Promise(resolve => { release = resolve })
+    const { promise: held, resolve: release } = Promise.withResolvers()
     await page.route(RSS_URL, async route => {
       await held
       await route.fulfill({ contentType: 'application/rss+xml', body: rssFeed })
@@ -553,8 +550,7 @@ test.describe('with followed feeds', () => {
     await expect(titles).toHaveText(['Newest VOD', 'Older VOD'])
 
     // Hold the next refresh of the existing feed until the new feed is added
-    let release
-    const held = new Promise(resolve => { release = resolve })
+    const { promise: held, resolve: release } = Promise.withResolvers()
     let delivered = false
     await page.route(RSS_URL, async route => {
       await held
@@ -591,8 +587,7 @@ test.describe('with followed feeds', () => {
     await expect(panel.getByText('1 feed could not be refreshed.')).toBeVisible()
 
     // The broken feed fails again in the held refresh, then a retry repairs it
-    let release
-    const held = new Promise(resolve => { release = resolve })
+    const { promise: held, resolve: release } = Promise.withResolvers()
     let delivered = false
     await page.route(RSS_URL, async route => {
       await held
@@ -1067,8 +1062,7 @@ test.describe('with new items', () => {
     await expect(section.locator('.newContentDot')).toHaveCount(0)
 
     // Its refresh also refreshes the RSS feeds, and waits for them
-    let release
-    const held = new Promise(resolve => { release = resolve })
+    const { promise: held, resolve: release } = Promise.withResolvers()
     let rssRequests = 0
     await page.route(RSS_URL, async (route) => {
       rssRequests++
@@ -2098,8 +2092,7 @@ test.describe('without followed feeds', () => {
   test('keeps the newer RSSHub instance when a closed dialog finishes loading', async ({ page }) => {
     await page.route(/^https?:\/\//, abortUnmockedRequest)
     await page.route('https://raw.githubusercontent.com/RSSNext/rsshub-docs/**', route => route.fulfill({ body: '' }))
-    let release
-    const held = new Promise(resolve => { release = resolve })
+    const { promise: held, resolve: release } = Promise.withResolvers()
     let slowDelivered = false
     await page.route('https://slow.example.test/api/namespace', async route => {
       await held

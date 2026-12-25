@@ -274,12 +274,9 @@ test('refreshes saved playlist metadata after opening the playlist again', async
   const getSavedPlaylistCard = () => page.locator('.ft-list-video:visible', {
     has: page.locator(`a.title[href*="/playlist/${playlistId}"]`)
   })
-  let markStaleRequestStarted
-  const staleRequestStarted = new Promise(resolve => { markStaleRequestStarted = resolve })
-  let releaseStaleRequest
-  const staleRequestRelease = new Promise(resolve => { releaseStaleRequest = resolve })
-  let markStaleRequestFinished
-  const staleRequestFinished = new Promise(resolve => { markStaleRequestFinished = resolve })
+  const { promise: staleRequestStarted, resolve: markStaleRequestStarted } = Promise.withResolvers()
+  const { promise: staleRequestRelease, resolve: releaseStaleRequest } = Promise.withResolvers()
+  const { promise: staleRequestFinished, resolve: markStaleRequestFinished } = Promise.withResolvers()
 
   await page.route(new RegExp(`/api/v1/playlists/${playlistId}\\?`), route => route.fulfill({
     json: {
@@ -438,12 +435,9 @@ test('uses the first playable video found on a later Invidious page', async ({ p
 })
 
 test('ignores an Invidious continuation that finishes after playlist navigation', async ({ page }) => {
-  let markContinuationStarted
-  const continuationStarted = new Promise((resolve) => { markContinuationStarted = resolve })
-  let releaseContinuation
-  const continuationRelease = new Promise((resolve) => { releaseContinuation = resolve })
-  let markContinuationFinished
-  const continuationFinished = new Promise((resolve) => { markContinuationFinished = resolve })
+  const { promise: continuationStarted, resolve: markContinuationStarted } = Promise.withResolvers()
+  const { promise: continuationRelease, resolve: releaseContinuation } = Promise.withResolvers()
+  const { promise: continuationFinished, resolve: markContinuationFinished } = Promise.withResolvers()
 
   await page.route(/\/api\/v1\/playlists\/(stale-source|fresh-target)\?/, async (route) => {
     const requestUrl = new URL(route.request().url())

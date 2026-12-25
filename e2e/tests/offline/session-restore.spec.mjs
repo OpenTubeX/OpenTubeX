@@ -262,8 +262,7 @@ test.describe('restored watch tab startup priority', () => {
   for (const autoplay of [true, false]) {
     test(`waits for real player readiness with autoplay ${autoplay}`, async ({ app, page }) => {
       await mockPlayableWatchPage(app, page)
-      let releaseMedia
-      const mediaGate = new Promise(resolve => { releaseMedia = resolve })
+      const { promise: mediaGate, resolve: releaseMedia } = Promise.withResolvers()
       await page.route('**/*.googlevideo.com/**', async route => {
         await mediaGate
         await route.fallback()

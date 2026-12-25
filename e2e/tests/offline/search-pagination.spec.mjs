@@ -171,8 +171,7 @@ test('keeps pagination manual when automatic loading is disabled', async ({ page
 test('resumes pagination after an equally sized cached search replacement', async ({ page }) => {
   const requests = await mockSearchPages(page)
   let firstContinuationRequested = false
-  let finishPendingRequest
-  const pendingRequest = new Promise(resolve => { finishPendingRequest = resolve })
+  const { promise: pendingRequest, resolve: finishPendingRequest } = Promise.withResolvers()
   await page.route('https://www.youtube.com/youtubei/v1/search**', async route => {
     if (route.request().postDataJSON().continuation === 'page-2') {
       firstContinuationRequested = true

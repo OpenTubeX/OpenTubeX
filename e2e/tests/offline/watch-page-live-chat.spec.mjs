@@ -489,8 +489,7 @@ test.describe('watch page', () => {
     await mockTranslatedEndscreen(app, page)
 
     let releaseOembed
-    let markOembedRequested
-    const oembedRequested = new Promise((resolve) => { markOembedRequested = resolve })
+    const { promise: oembedRequested, resolve: markOembedRequested } = Promise.withResolvers()
     await page.route(/\/oembed\?/, async (route) => {
       markOembedRequested()
       await new Promise((resolve) => { releaseOembed = resolve })

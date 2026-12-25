@@ -159,8 +159,7 @@ test.describe('incremental subscription feed refresh', () => {
   })
 
   test('shows fetched channels before the whole refresh is done', async ({ page }) => {
-    let release
-    const held = new Promise(resolve => { release = resolve })
+    const { promise: held, resolve: release } = Promise.withResolvers()
     await routeFeeds(page, index => index === 1 ? held : 0)
     await goTo(page, 'subscriptions')
     await expect(page.getByText('Cached video 0', { exact: true })).toBeVisible()
@@ -570,8 +569,7 @@ test.describe('cancelling an automatic subscription feed refresh', () => {
   })
 
   test('shows persistent progress in a toast without the global progress bar', async ({ page }) => {
-    let release
-    const held = new Promise(resolve => { release = resolve })
+    const { promise: held, resolve: release } = Promise.withResolvers()
     chooseFeedDelays(index => index === 0 ? 0 : held)
     await goTo(page, 'history')
 

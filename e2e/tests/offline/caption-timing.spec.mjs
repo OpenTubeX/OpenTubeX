@@ -345,9 +345,8 @@ test.describe('native caption timing', () => {
 
   test('applies the offset when native captions finish loading while paused', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page, { captionVideoIds: ['jNQXAC9IVRw'] })
-    let releaseCaptions
     let captionsRequested = false
-    const captionsReady = new Promise(resolve => { releaseCaptions = resolve })
+    const { promise: captionsReady, resolve: releaseCaptions } = Promise.withResolvers()
     await page.route('https://www.youtube.com/api/timedtext**', async route => {
       captionsRequested = true
       await captionsReady

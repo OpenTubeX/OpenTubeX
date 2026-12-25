@@ -1206,8 +1206,7 @@ test('auto-translates captions into an arbitrary language', async ({ app, page }
   const germanResponse = page.waitForResponse(response => isTranslationInto(response.request(), 'de'))
   // Selecting a language closes the menu once its captions load. Hold French
   // until German has loaded, so the later choice always overtakes the earlier one.
-  let releaseFrench
-  const frenchHeld = new Promise(resolve => { releaseFrench = resolve })
+  const { promise: frenchHeld, resolve: releaseFrench } = Promise.withResolvers()
   await page.route(/\/comment\/perform_comment_action/, async (route, request) => {
     if (isTranslationInto(request, 'fr')) await frenchHeld
     await route.fallback()
@@ -2801,8 +2800,7 @@ test.describe('navigation playback lifecycle', () => {
     const disposal = await component.evaluateHandle(component => {
       const watch = component.proxy
       const originalRouteChange = watch.handleRouteChange
-      let release
-      const gate = new Promise(resolve => { release = resolve })
+      const { promise: gate, resolve: release } = Promise.withResolvers()
       const state = { release, started: false, returned: false }
       watch.handleRouteChange = async (...args) => {
         state.started = true

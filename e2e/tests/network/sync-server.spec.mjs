@@ -303,18 +303,9 @@ test.describe('OpenTubeX sync server', () => {
 
     const passwordRevokedToken = await createOtherSession()
     const tokenBeforePasswordChange = headers.Authorization
-    let finishStaleSessionRequest
-    let staleSessionRequestStarted
-    let staleSessionRequestFinished
-    const staleSessionRequestPending = new Promise(resolve => {
-      finishStaleSessionRequest = resolve
-    })
-    const staleSessionRequestRequested = new Promise(resolve => {
-      staleSessionRequestStarted = resolve
-    })
-    const staleSessionRequestCompleted = new Promise(resolve => {
-      staleSessionRequestFinished = resolve
-    })
+    const { promise: staleSessionRequestPending, resolve: finishStaleSessionRequest } = Promise.withResolvers()
+    const { promise: staleSessionRequestRequested, resolve: staleSessionRequestStarted } = Promise.withResolvers()
+    const { promise: staleSessionRequestCompleted, resolve: staleSessionRequestFinished } = Promise.withResolvers()
     let holdStaleSessionRequest = true
     await page.route('**/account/sessions', async route => {
       const request = route.request()
@@ -398,14 +389,8 @@ test.describe('OpenTubeX sync server', () => {
     await syncSection.getByRole('button', { name: 'Delete sync account' }).click()
     const deleteAccountPrompt = page.getByRole('dialog', { name: 'Delete sync account?' })
     const deleteAccountPassword = deleteAccountPrompt.getByLabel('Password', { exact: true })
-    let finishWrongPasswordDeletion
-    let wrongPasswordDeletionStarted
-    const wrongPasswordDeletionPending = new Promise(resolve => {
-      finishWrongPasswordDeletion = resolve
-    })
-    const wrongPasswordDeletionRequested = new Promise(resolve => {
-      wrongPasswordDeletionStarted = resolve
-    })
+    const { promise: wrongPasswordDeletionPending, resolve: finishWrongPasswordDeletion } = Promise.withResolvers()
+    const { promise: wrongPasswordDeletionRequested, resolve: wrongPasswordDeletionStarted } = Promise.withResolvers()
     await page.route('**/account/delete', async route => {
       if (route.request().postDataJSON()?.password !== 'wrong-password') {
         await route.continue()
