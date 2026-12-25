@@ -4,6 +4,7 @@
 
 import { parseExportedSearchHistoryEntry } from '../../../search-history.js'
 import { isRecord } from '../../../sharedUtils.js'
+import { normalizeHttpUrl } from '../rssFeedParser.js'
 import { importResult } from './records.js'
 
 const REQUIRED_HISTORY_KEYS = [
@@ -26,13 +27,24 @@ const OPTIONAL_HISTORY_KEYS = [
   'lastViewedPlaylistItemId',
   'lastViewedPlaylistType',
   'isMembersOnly',
+  'isMusic',
+  'isUpcoming',
   'isWatched',
+  'liveNow',
   'viewCount',
   'description',
 ]
 
+// Media from other sites can't derive its images from its ID like YouTube videos
+const HISTORY_IMAGE_KEYS = [
+  'authorThumbnail',
+  'thumbnail',
+]
+
 const IGNORED_HISTORY_KEYS = [
   'paid',
+  // Marks a repair this device still has to sync
+  'pendingDurationRepair',
 ]
 
 /**
@@ -58,6 +70,8 @@ export function convertFreeTubeWatchHistory(rows) {
     for (const key of Object.keys(historyData)) {
       if (REQUIRED_HISTORY_KEYS.includes(key) || OPTIONAL_HISTORY_KEYS.includes(key)) {
         historyObject[key] = historyData[key]
+      } else if (HISTORY_IMAGE_KEYS.includes(key)) {
+        if (historyData[key] === '' || normalizeHttpUrl(historyData[key]) !== null) historyObject[key] = historyData[key]
       } else if (!IGNORED_HISTORY_KEYS.includes(key)) {
         unknownKeys.add(key)
       }

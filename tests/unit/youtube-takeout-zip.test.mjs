@@ -73,6 +73,9 @@ const playlistId = `PL${'p'.repeat(32)}`
 const watchHistory = JSON.stringify([{ header: 'YouTube', title: 'Watched video', titleUrl: 'https://www.youtube.com/watch?v=abcdefghijk', time: '2025-01-01T00:00:00Z', products: ['YouTube'] }])
 const searchHistory = JSON.stringify([{ header: 'YouTube', title: 'Searched for query', titleUrl: 'https://www.youtube.com/results?search_query=query', time: '2025-01-01T00:00:00Z', products: ['YouTube'] }])
 
+// An ad watched from the search results, which the search history lists too
+const searchAd = JSON.stringify([{ ...JSON.parse(watchHistory)[0], subtitles: [{ name: 'Brand :}', url: 'https://www.youtube.com/channel/UC' }], details: [{ name: 'From Google Ads' }] }])
+
 test('detects Takeout entries by content under any localized path', () => {
   const entries = [
     ['subscriptions', `Kanal-ID,Kanal-URL,Kanaltitel\n${channelId},http://www.youtube.com/channel/${channelId},Kanal\n`],
@@ -91,6 +94,17 @@ test('detects Takeout entries by content under any localized path', () => {
   assert.equal(sniffTakeoutEntry('Takeout/YouTube/abonnements.opml', `<opml><body><outline xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}" /></body></opml>`, true), 'subscriptions')
   // Group columns added to the rows without extending the header
   assert.equal(sniffTakeoutEntry('Takeout/YouTube/subscriptions.csv', `Channel Id,Channel Url,Channel Title\n${channelId},http://www.youtube.com/channel/${channelId},Kanal,Tech;News\n`, true), 'subscriptions')
+})
+
+test('tells ads watched from the search results apart from watched videos', () => {
+  const [watch, search, ad] = [watchHistory, searchHistory, searchAd].map(content => content.slice(1, -1))
+  assert.equal(sniffTakeoutEntry('search-history.json', `[${ad},${search}]`, true), 'searchHistory')
+  // The details that mark an ad can be cut off
+  assert.equal(sniffTakeoutEntry('search-history.json', `[${search},${ad.slice(0, ad.indexOf('"details"'))}`, false), 'searchHistory')
+  // But not a search, or the record before a cut one
+  assert.equal(sniffTakeoutEntry('MyActivity.json', `[${watch},${search.slice(0, -10)}`, false), null)
+  assert.equal(sniffTakeoutEntry('MyActivity.json', `[${search},${watch},{"hea`, false), null)
+  assert.equal(sniffTakeoutEntry('watch-history.json', `[${watch.slice(0, -10)}`, false), 'history')
 })
 
 test('ignores unrelated or unrecognizable Takeout data', () => {

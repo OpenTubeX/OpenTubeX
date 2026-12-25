@@ -85,6 +85,13 @@ export function usePlayerStats({ props, video, hasLoaded, getPlayer, videoGeomet
       return
     }
 
+    // Files that play without a manifest, such as downloaded audio, can have no track
+    if (!newTrack) {
+      stats.bitrate = '0'
+      stats.codecs = { audioItag: '', audioCodec: '', videoItag: '', videoCodec: '' }
+      return
+    }
+
     stats.bitrate = (newTrack.bandwidth / 1000).toFixed(2)
 
     // Combined audio and video HLS streams
@@ -101,13 +108,13 @@ export function usePlayerStats({ props, video, hasLoaded, getPlayer, videoGeomet
       stats.resolution.width = newTrack.width
       stats.resolution.height = newTrack.height
     } else {
-      stats.codecs.audioItag = newTrack.originalAudioId.split('-', 1)[0]
+      stats.codecs.audioItag = newTrack.originalAudioId?.split('-', 1)[0] ?? ''
       stats.codecs.audioCodec = newTrack.audioCodec
 
       if (props.format === 'dash') {
         stats.resolution.frameRate = newTrack.frameRate
 
-        stats.codecs.videoItag = newTrack.originalVideoId.split('-', 1)[0]
+        stats.codecs.videoItag = newTrack.originalVideoId?.split('-', 1)[0] ?? ''
         stats.codecs.videoCodec = newTrack.videoCodec
 
         stats.resolution.width = newTrack.width
@@ -151,8 +158,8 @@ export function usePlayerStats({ props, video, hasLoaded, getPlayer, videoGeomet
 
     if (props.format !== 'legacy') {
       // estimated bandwidth is NaN for legacy, as none of the requests go through shaka,
-      // so it has no way to estimate the bandwidth
-      stats.bandwidth = (playerStats.estimatedBandwidth / 1000).toFixed(2)
+      // so it has no way to estimate the bandwidth. The same goes for files without a manifest.
+      stats.bandwidth = ((playerStats.estimatedBandwidth || 0) / 1000).toFixed(2)
     }
 
     let bufferedSeconds = 0

@@ -153,13 +153,24 @@ export function sortSubscribedChannels(channels, sortBy, customOrder, collator, 
 }
 
 /**
+ * A cell that lists the groups of an exported subscription, which
+ * `parseImportedGroupNames` reads. Backslashes escape semicolons in names.
+ * @param {string[]} names
+ */
+export function formatExportedGroupNames(names) {
+  return names.map(name => name.replaceAll(/[\\;]/g, String.raw`\$&`)).join(';')
+}
+
+/**
  * The group names of an imported subscription. A cell can list several
  * groups, separated by semicolons.
  * @param {string[]} cells
  * @returns {string[]}
  */
 export function parseImportedGroupNames(cells) {
-  return [...new Set(cells.flatMap(cell => cell.split(';')).map(name => name.trim()).filter(name => name !== ''))]
+  const names = cells.flatMap(cell => cell.match(/(?:\\[\\;]|[^;])+/g) ?? [])
+    .map(name => name.replaceAll(/\\([\\;])/g, '$1').trim())
+  return [...new Set(names.filter(name => name !== ''))]
 }
 
 /**

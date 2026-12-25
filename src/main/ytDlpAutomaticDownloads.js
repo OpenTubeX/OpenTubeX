@@ -47,10 +47,16 @@ const activeAutomaticDownloadNotifications = new Set()
 
 /** @type {ReturnType<typeof import('./notificationHistory').createNotifier> | null} */
 let notify = null
+/** @type {(window: BrowserWindow) => void} */
+let showWindow = window => window.show()
 
-/** @param {typeof notify} notifier */
-export function setAutomaticDownloadNotifier(notifier) {
+/**
+ * @param {typeof notify} notifier
+ * @param {typeof showWindow} showNotifiedWindow brings a window to the front, also from the tray
+ */
+export function setAutomaticDownloadNotifier(notifier, showNotifiedWindow) {
   notify = notifier
+  showWindow = showNotifiedWindow
 }
 
 export function showAutomaticDownloadNotification(payload, phase, downloadId = null) {
@@ -90,9 +96,7 @@ async function showSystemNotificationForDownload(payload, phase, downloadId, tit
       !window.isDestroyed() && TabManager.getForWindow(window.id)
     )) ?? BrowserWindow.getAllWindows().find(window => !window.isDestroyed())
     if (browserWindow) {
-      if (browserWindow.isMinimized()) browserWindow.restore()
-      browserWindow.show()
-      browserWindow.focus()
+      showWindow(browserWindow)
 
       const tabManager = TabManager.getForWindow(browserWindow.id)
       if (phase === 'started') {

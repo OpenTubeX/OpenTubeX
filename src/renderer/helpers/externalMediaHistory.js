@@ -30,6 +30,16 @@ export function isExternalMediaHistoryId(videoId) {
 }
 
 /**
+ * Names media from another site in a file name. The query of its address is
+ * left out, as it can hold access tokens.
+ * @param {string} url
+ */
+export function getExternalMediaFileNameId(url) {
+  const { hostname, pathname } = new URL(url)
+  return (hostname.replace(/^www\./, '') + pathname).replaceAll(/[^\w.-]+/g, '-').slice(0, 100).replace(/-$/, '')
+}
+
+/**
  * Whether a playlist can save a video. Playlists synced with a YouTube account
  * only take YouTube videos: they leave this device with everything saved in
  * them when the sign-in, its channel or playlist sync changes, or YouTube

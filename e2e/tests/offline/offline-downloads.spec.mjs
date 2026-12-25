@@ -49,6 +49,14 @@ for (const restart of [false, true]) {
     await video.evaluate(element => element.play())
     await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(0)
     await expect(page.locator('.videoPlayerPlaceholder.ft-shimmer')).toHaveCount(0)
+
+    // The frame rate of a file is unknown, which must not step to its end
+    await video.evaluate(element => { element.pause(); element.currentTime = 1 })
+    await expect.poll(() => video.evaluate(element => element.seeking)).toBe(false)
+    await page.evaluate(() => document.activeElement?.blur())
+    await page.keyboard.press('.')
+    await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(1)
+    expect(await video.evaluate(element => element.currentTime)).toBeLessThan(1.1)
   })
 }
 

@@ -82,7 +82,7 @@ export function useScreenshots({ props, t, events, video, playbackState, playerC
           filename = await store.dispatch('parseScreenshotCustomFileName', {
             date: new Date(),
             playerTime: video_.currentTime,
-            videoId: props.videoId
+            videoId: props.videoId || props.externalUrl
           })
         } catch (err) {
           console.error(`Parse failed: ${err.message}`)
