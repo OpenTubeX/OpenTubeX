@@ -4,11 +4,10 @@ import test from 'node:test'
 import {
   hasVisibleCrossTabMiniPlayer,
   isCrossTabMiniPlayerOwner,
-  markCrossTabMiniPlayerActive,
   markCrossTabMiniPlayerInactive,
   refreshCrossTabMiniPlayer,
   releaseCrossTabMiniPlayerOwnership,
-  unregisterCrossTabMiniPlayer,
+  withdrawCrossTabMiniPlayer,
 } from '../../src/renderer/helpers/crossTabMiniPlayer.js'
 
 function createCandidate () {
@@ -58,12 +57,12 @@ test('only the most recently left video tab owns the cross-tab mini player', () 
   assert.equal(isCrossTabMiniPlayerOwner(second.candidate), true)
   assert.deepEqual(second.calls, ['show', 'hide', 'show'])
 
-  markCrossTabMiniPlayerActive(second.candidate)
+  withdrawCrossTabMiniPlayer(second.candidate)
   assert.equal(hasVisibleCrossTabMiniPlayer(), false)
   assert.equal(isCrossTabMiniPlayerOwner(second.candidate), false)
 
-  unregisterCrossTabMiniPlayer(first.candidate)
-  unregisterCrossTabMiniPlayer(second.candidate)
+  withdrawCrossTabMiniPlayer(first.candidate)
+  withdrawCrossTabMiniPlayer(second.candidate)
 })
 
 test('a hidden cross-tab mini player releases its ownership', () => {
@@ -76,7 +75,7 @@ test('a hidden cross-tab mini player releases its ownership', () => {
   assert.equal(hasVisibleCrossTabMiniPlayer(), false)
   assert.equal(isCrossTabMiniPlayerOwner(player.candidate), false)
 
-  unregisterCrossTabMiniPlayer(player.candidate)
+  withdrawCrossTabMiniPlayer(player.candidate)
 })
 
 test('a dismissed cross-tab mini player keeps its ownership without blocking the presented tab', () => {
@@ -87,5 +86,5 @@ test('a dismissed cross-tab mini player keeps its ownership without blocking the
   assert.equal(isCrossTabMiniPlayerOwner(player.candidate), true)
   assert.equal(hasVisibleCrossTabMiniPlayer(), false)
 
-  unregisterCrossTabMiniPlayer(player.candidate)
+  withdrawCrossTabMiniPlayer(player.candidate)
 })

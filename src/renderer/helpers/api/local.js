@@ -32,7 +32,7 @@ import { getPaidPromotionDurationMs } from '../player/paidPromotion'
 import { classifyMusicMediaType, MUSIC_MEDIA_TYPE } from '../player/musicMediaType'
 import { isMusicCategory } from '../liveMusic.js'
 import { getLocalPremiereState } from '../premiere'
-import { getAndroidLiveDashManifestUrl, getAndroidLiveHlsManifestUrl, getLiveDvrEnabled } from '../player/liveManifest'
+import { getAndroidLiveManifestUrl, getLiveDvrEnabled } from '../player/liveManifest'
 import { shouldHideMembersOnlyContent } from '../restricted-playback'
 import { getThumbnailPreviewUrl } from '../thumbnailPreview'
 import { normalizeVideoPopularityResponse } from '../player/videoPopularity'
@@ -2247,9 +2247,9 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     }
   }
   const [androidLiveHlsManifestUrl, androidLiveDashManifestUrl] = await Promise.all([
-    decipherAndroidManifest(getAndroidLiveHlsManifestUrl(androidPlayerResponse), false),
+    decipherAndroidManifest(getAndroidLiveManifestUrl(androidPlayerResponse, 'hlsManifestUrl'), false),
     info.basic_info.is_post_live_dvr
-      ? decipherAndroidManifest(getAndroidLiveDashManifestUrl(androidPlayerResponse), true)
+      ? decipherAndroidManifest(getAndroidLiveManifestUrl(androidPlayerResponse, 'dashManifestUrl'), true)
       : Promise.resolve(null)
   ])
   const totalAdTimeMilliseconds = extractTotalAdTimeMilliseconds(playerResponse.data)
