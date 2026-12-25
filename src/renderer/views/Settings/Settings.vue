@@ -791,7 +791,8 @@ const showMinimizeButton = computed(() => {
   if (isMaximizationForced.value) return false
   if (isDownloadsOpen.value) return !store.getters.getMoveDownloadsToAppHeader
   if (isAboutOpen.value) return true
-  return !store.getters.getMoveSettingsToAppHeader
+  // The web build has no Settings button in the header to close the window to.
+  return !process.env.IS_NATIVE || !store.getters.getMoveSettingsToAppHeader
 })
 const isKeyboardShortcutPromptOpen = computed(() => store.getters.getIsKeyboardShortcutPromptShown)
 const windowTitle = computed(() => {

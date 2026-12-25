@@ -20,3 +20,11 @@ export const isMobileWeb = !process.env.IS_ELECTRON && !process.env.IS_CAPACITOR
  * styles select `.appMobilePlayer` on <html>, see rootClasses.js.
  */
 export const usesMobilePlayer = !!process.env.IS_CAPACITOR || isMobileWeb
+
+/**
+ * Like {@link usesMobilePlayer}, but E2E tests also get the phone apps'
+ * controls in Electron, by adding the apps' class.
+ */
+export function isMobilePlayer() {
+  return usesMobilePlayer || document.querySelector('.app')?.classList.contains('capacitorTabs') === true
+}
