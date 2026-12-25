@@ -8,7 +8,7 @@
   container-type: inline-size;
 }
 
-.commentsContentWrapper {
+.commentsContent {
   /* Contain floated comment avatars inside the comments area. */
   display: flow-root;
 }

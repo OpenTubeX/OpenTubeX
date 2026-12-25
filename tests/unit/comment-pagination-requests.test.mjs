@@ -16,7 +16,7 @@ const handlers = [
   slice('let commentLoadController', 'watch(() => props.commentsDisabled'),
   slice('function handleSortChange(', 'function handleFullscreenActionsFocusout('),
   slice('async function getCommentData()', '/** @typedef'),
-  slice('/** Shows that there are no comments', '/**\n * @param {number} index\n * @param {string | null} commentId\n * @param {string | null} replyTokenOverride')
+  slice('/** Shows that there are no comments', '/**\n * @param {Comment} comment\n * @param {string} replyToken')
 ].join('\n')
 
 function deferred() {
@@ -52,8 +52,7 @@ function createComments() {
     backendPreference: { value: 'invidious' },
     backendFallback: { value: true },
     replyTokens: new Map(),
-    loadingReplyIds: new Set(),
-    collapsedReplyIds: new Set(),
+    replyLoads: new Map(),
     AbortController,
     onBeforeUnmount: () => {},
     setCommentData: comments => { state.commentData.value = comments },
@@ -71,7 +70,6 @@ function createComments() {
     },
     getCommentDataLocal: async () => notices.push('local fallback'),
     invidiousFallbackSignal: () => undefined,
-    getPostCommentsInvidious: async () => {},
     usesInvidiousApi: backend => backend === 'invidious',
     getInvidiousApiErrorMessage: () => 'Invidious API Error',
     showApiErrorToast: () => notices.push('error toast'),

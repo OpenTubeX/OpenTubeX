@@ -42,39 +42,6 @@ export function getCommentReplyAccessibleLabel(comment, translate, channelName) 
 }
 
 /**
- * @param {number} loadedReplyCount
- * @param {number} expectedReplyCount
- * @param {boolean} hasNextContinuation
- */
-export function getReplyLoadState(loadedReplyCount, expectedReplyCount, hasNextContinuation) {
-  const hasMissingReplies = loadedReplyCount < expectedReplyCount &&
-    !hasNextContinuation
-
-  return {
-    hasMore: hasNextContinuation,
-    hasMissingReplies,
-    showReplies: loadedReplyCount > 0,
-  }
-}
-
-/**
- * @param {boolean} hasLoadedBatch
- * @param {boolean} hasUsableReplies
- * @param {boolean} hasContinuation
- */
-export function shouldLoadInitialReplies(hasLoadedBatch, hasUsableReplies, hasContinuation) {
-  return !hasLoadedBatch || (!hasUsableReplies && !hasContinuation)
-}
-
-/**
- * @param {number} loadedBatchCount
- * @param {boolean} hasNextContinuation
- */
-export function isEmptyReplyContinuation(loadedBatchCount, hasNextContinuation) {
-  return loadedBatchCount === 0 && !hasNextContinuation
-}
-
-/**
  * Matches the error thrown by youtubei.js CommentThread.getReplies() when the
  * reply endpoint structure is missing.
  * @param {unknown} error

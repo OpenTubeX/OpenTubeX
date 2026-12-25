@@ -34,18 +34,8 @@
             ref="commentFilterMenu"
             :open="commentFilterMenuOpen"
             fullscreen
-            :channel-thumbnail="channelThumbnail"
-            :creator-comments-only="creatorCommentsOnly"
-            :can-filter-own-comments="canFilterOwnComments"
-            :account-thumbnail="accountThumbnail"
-            :own-comments-only="ownCommentsOnly"
-            :timestamp-comments-only="timestampCommentsOnly"
-            :search-open="commentSearchOpen"
+            :filters="commentFilters"
             @update:open="setCommentFilterMenuOpen"
-            @toggle-search="toggleCommentSearch"
-            @toggle-creator="toggleCreatorCommentsFilter"
-            @toggle-own="toggleOwnCommentsFilter"
-            @toggle-timestamps="toggleTimestampCommentsFilter"
           />
           <button
             v-if="canSortComments && !commentsDisabled && headerOverflow < 2"
@@ -104,7 +94,7 @@
               class="commentSortOption panelMenuItem"
               :disabled="offline"
               type="button"
-              :class="{ selected: currentSortValue === sortValues[index] }"
+              :class="{ selected: sortOrder === sortValues[index] }"
               @click="handleSortChange(sortValues[index])"
             >
               <span
@@ -115,7 +105,7 @@
               </span>
               <span>{{ name }}</span>
               <FtIcon
-                v-if="currentSortValue === sortValues[index]"
+                v-if="sortOrder === sortValues[index]"
                 :icon="['fas', 'check']"
                 aria-hidden="true"
               />
@@ -137,18 +127,8 @@
         <CommentFilterMenu
           ref="commentFilterMenu"
           :open="commentFilterMenuOpen"
-          :channel-thumbnail="channelThumbnail"
-          :creator-comments-only="creatorCommentsOnly"
-          :can-filter-own-comments="canFilterOwnComments"
-          :account-thumbnail="accountThumbnail"
-          :own-comments-only="ownCommentsOnly"
-          :timestamp-comments-only="timestampCommentsOnly"
-          :search-open="commentSearchOpen"
+          :filters="commentFilters"
           @update:open="setCommentFilterMenuOpen"
-          @toggle-search="toggleCommentSearch"
-          @toggle-creator="toggleCreatorCommentsFilter"
-          @toggle-own="toggleOwnCommentsFilter"
-          @toggle-timestamps="toggleTimestampCommentsFilter"
         />
         <FtIconButton
           :title="$t('Comments.Reload Comments')"
@@ -163,7 +143,7 @@
           v-if="canSortComments"
           :disabled="offline"
           :placeholder="$t('Global.Sort By')"
-          :value="currentSortValue"
+          :value="sortOrder"
           :select-names="sortNames"
           :select-values="sortValues"
           :option-icons="sortIcons"
@@ -219,139 +199,139 @@
       class="commentsContentWrapper"
       @scroll.passive="rememberFullscreenScroll"
     >
-      <p
-        v-if="commentsRefused && canPerformInitialCommentLoading"
-        class="commentsRefused"
-        role="status"
-      >
-        {{ $t('Comments.YouTube refused comments') }}
-      </p>
-      <FtButton
-        v-if="canPerformInitialCommentLoading"
-        class="getCommentsTitle"
-        type="button"
-        variant="tonal"
-        :icon="['fas', 'comment']"
-        :label="$t('Comments.Click to View Comments')"
-        @click="getCommentData"
-        @keydown.space.enter.stop
-        @keyup.space.stop
-      />
-      <CommentComposer
-        v-if="canUseYouTubeComments && showComments && !isLoading"
-        class="topCommentComposer"
-      />
       <div
-        v-if="commentListShown"
-        ref="commentsList"
+        ref="commentsContent"
+        class="commentsContent"
       >
         <p
-          v-if="nextTimedCommentTime"
-          class="timedCommentsHint"
+          v-if="commentsRefused && canPerformInitialCommentLoading"
+          class="commentsRefused"
+          role="status"
         >
-          {{ visibleCommentEntries.length === 0
-            ? $t('Comments.Timed comments appear as the video plays', { time: nextTimedCommentTime })
-            : $t('Comments.Next timed comment at', { time: nextTimedCommentTime }) }}
+          {{ $t('Comments.YouTube refused comments') }}
         </p>
-        <CommentThread
-          v-for="entry in visibleCommentEntries"
-          :key="entry.comment.id"
-          :comment="entry.comment"
-          :index="entry.index"
-          :reply-nodes="entry.replyNodes"
-          :highlighted="entry.comment.id === highlightedCommentId"
-          :replying="youTubeReplyingTo === entry.comment.id"
-          :editing="youTubeEditing === entry.comment.id"
+        <FtButton
+          v-if="canPerformInitialCommentLoading"
+          class="getCommentsTitle"
+          type="button"
+          variant="tonal"
+          :icon="['fas', 'comment']"
+          :label="$t('Comments.Click to View Comments')"
+          @click="getCommentData"
+          @keydown.space.enter.stop
+          @keyup.space.stop
         />
-        <p
-          v-if="visibleCommentEntries.length === 0 && (hasActiveCommentFilters || !isTimedSort)"
-          class="noCommentFilterResults"
-        >
-          {{ $t('Comments.No loaded comments match your filters') }}
-        </p>
-      </div>
-      <div
-        v-else-if="commentsDisabled || (showComments && !isLoading)"
-        class="noComments"
-        :class="{ noCommentsMessageOnly: commentsDisabled || fullscreenOverlay || phonePanelHeader }"
-      >
-        <h3
-          v-if="commentsDisabled"
-          class="noCommentMsg"
-        >
-          {{ $t("Comments.Comments are turned off") }}
-        </h3>
-        <h3
-          v-else-if="isPostComments"
-          class="noCommentMsg"
-        >
-          {{ $t("Comments.There are no comments available for this post") }}
-        </h3>
-        <h3
-          v-else
-          class="noCommentMsg"
-        >
-          {{ $t("Comments.There are no comments available for this video") }}
-        </h3>
-        <div
-          v-if="!fullscreenOverlay && !phonePanelHeader && !commentsDisabled"
-          class="noCommentActions"
-        >
-          <FtIconButton
-            :title="$t('Comments.Reload Comments')"
-            :disabled="offline"
-            :icon="['fas', 'arrows-rotate']"
-            :size="12"
-            :padding="8"
-            class="reloadComments"
-            @click="reloadCommentData"
+        <CommentComposer
+          v-if="canUseYouTubeComments && showComments && !isLoading"
+          class="topCommentComposer"
+        />
+        <div v-if="commentListShown">
+          <p
+            v-if="nextTimedCommentTime"
+            class="timedCommentsHint"
+          >
+            {{ visibleCommentEntries.length === 0
+              ? $t('Comments.Timed comments appear as the video plays', { time: nextTimedCommentTime })
+              : $t('Comments.Next timed comment at', { time: nextTimedCommentTime }) }}
+          </p>
+          <CommentThread
+            v-for="entry in visibleCommentEntries"
+            :key="entry.comment.id"
+            :comment="entry.comment"
+            :index="entry.index"
+            :reply-nodes="entry.replyNodes"
+            :highlighted="entry.comment.id === highlightedCommentId"
           />
-          <FtSelect
-            v-if="canSortComments"
-            :placeholder="$t('Global.Sort By')"
-            :value="currentSortValue"
-            :select-names="sortNames"
-            :select-values="sortValues"
-            :icon="['fas', 'arrow-down-short-wide']"
-            @change="handleSortChange"
-          />
+          <p
+            v-if="visibleCommentEntries.length === 0 && (hasActiveCommentFilters || !isTimedSort)"
+            class="noCommentFilterResults"
+          >
+            {{ $t('Comments.No loaded comments match your filters') }}
+          </p>
         </div>
-      </div>
-      <FtLoader
-        v-if="shouldShowAutoLoadMoreCommentsSpinner"
-        :label="$t('Comments.Load More Comments')"
-        compact
-        :tab-loading-indicator="false"
-      />
-      <FtButton
-        v-else-if="shouldShowManualLoadMoreComments"
-        class="getMoreComments"
-        type="button"
-        variant="tonal"
-        :icon="['fas', 'arrow-down']"
-        :label="$t('Comments.Load More Comments')"
-        @click="getMoreComments"
-        @keydown.space.enter.stop
-        @keyup.space.stop
-      />
-      <FtLoader
-        v-if="isLoading"
-        :tab-loading-indicator="false"
-        class="commentLoader"
-      />
-      <!--
-        Hidden while comments are disabled, so re-enabling them mounts a new
-        sentinel whose observer reports its visibility and starts the load.
-      -->
-      <div
-        v-if="!isLoading && !isLoadingMoreComments && !commentsDisabled"
-        v-visibility="observeVisibilityOptions"
-        class="commentAutoLoadSentinel"
-        :class="{ commentAutoLoadSpace: canAutomaticallyLoadMoreComments }"
-      >
-      <!--
-        Dummy element to be observed by Intersection Observer
-      -->
+        <div
+          v-else-if="commentsDisabled || (showComments && !isLoading)"
+          class="noComments"
+          :class="{ noCommentsMessageOnly: commentsDisabled || fullscreenOverlay || phonePanelHeader }"
+        >
+          <h3
+            v-if="commentsDisabled"
+            class="noCommentMsg"
+          >
+            {{ $t("Comments.Comments are turned off") }}
+          </h3>
+          <h3
+            v-else-if="isPostComments"
+            class="noCommentMsg"
+          >
+            {{ $t("Comments.There are no comments available for this post") }}
+          </h3>
+          <h3
+            v-else
+            class="noCommentMsg"
+          >
+            {{ $t("Comments.There are no comments available for this video") }}
+          </h3>
+          <div
+            v-if="!fullscreenOverlay && !phonePanelHeader && !commentsDisabled"
+            class="noCommentActions"
+          >
+            <FtIconButton
+              :title="$t('Comments.Reload Comments')"
+              :disabled="offline"
+              :icon="['fas', 'arrows-rotate']"
+              :size="12"
+              :padding="8"
+              class="reloadComments"
+              @click="reloadCommentData"
+            />
+            <FtSelect
+              v-if="canSortComments"
+              :placeholder="$t('Global.Sort By')"
+              :value="sortOrder"
+              :select-names="sortNames"
+              :select-values="sortValues"
+              :icon="['fas', 'arrow-down-short-wide']"
+              @change="handleSortChange"
+            />
+          </div>
+        </div>
+        <FtLoader
+          v-if="isLoadingMoreComments"
+          :label="$t('Comments.Load More Comments')"
+          compact
+          :tab-loading-indicator="false"
+        />
+        <FtButton
+          v-else-if="shouldShowManualLoadMoreComments"
+          class="getMoreComments"
+          type="button"
+          variant="tonal"
+          :icon="['fas', 'arrow-down']"
+          :label="$t('Comments.Load More Comments')"
+          @click="getMoreComments"
+          @keydown.space.enter.stop
+          @keyup.space.stop
+        />
+        <FtLoader
+          v-if="isLoading"
+          :tab-loading-indicator="false"
+          class="commentLoader"
+        />
+        <!--
+          Hidden while comments are disabled, so re-enabling them mounts a new
+          sentinel whose observer reports its visibility and starts the load.
+        -->
+        <div
+          v-if="!isLoading && !isLoadingMoreComments && !commentsDisabled"
+          v-visibility="observeVisibilityOptions"
+          class="commentAutoLoadSentinel"
+          :class="{ commentAutoLoadSpace: canAutomaticallyLoadMoreComments }"
+        >
+        <!--
+          Dummy element to be observed by Intersection Observer
+        -->
+        </div>
       </div>
     </div>
   </FtCard>
@@ -385,17 +365,12 @@ import { useCommentWatching } from './commentWatching'
 import { getWatchedComments } from '../../helpers/commentReplyNotifications'
 
 import { debounce, formatDurationAsTimestamp, getInvidiousApiErrorMessage, showInvidiousFallbackToast, copyToClipboard, formatViewCount, showApiErrorToast } from '../../helpers/utils'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 import { useTabToast } from '../../composables/useTabToast'
 import { useTextTranslationSettings } from '../../composables/useTextTranslation'
 import { likelyTextLanguageKey, queueAutomaticTranslation } from '../../helpers/comment-translations'
-import {
-  getReplyContinuationToken,
-  getReplyLoadState,
-  isEmptyReplyContinuation,
-  isMissingReplyResponseError,
-  shouldLoadInitialReplies
-} from '../../helpers/comment-replies'
-import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { getReplyContinuationToken, isMissingReplyResponseError } from '../../helpers/comment-replies'
+import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { openButtonMenu, openMobileContextMenu, usesMobileContextSheet } from '../../helpers/buttonMenu'
 import { getYoutubeCommunityPostCommentUrl, getYoutubeVideoCommentUrl } from '../../helpers/share'
 import {
@@ -499,7 +474,8 @@ const props = defineProps({
 const isLoading = ref(false)
 const isLoadingMoreComments = ref(false)
 // Changed in place, so each thread only renders again for its own comments.
-const loadingReplyIds = reactive(new Set())
+/** Loads of replies in progress, by the ID of the comment whose replies load. */
+const replyLoads = reactive(new Map())
 const loadingTranslationIds = reactive(new Set())
 const showComments = ref(false)
 const areCommentsDisabled = ref(false)
@@ -543,7 +519,6 @@ const youTubeComments = {
   // The channel each comment posted here belongs to, as its author ID can be
   // missing. Kept in memory only, as the key contains the sign-in token.
   postedBy: reactive(new Map()),
-  clampScroll: () => clampCommentsScrollAfterRender(),
   getMentionCandidates,
   // A reply that finishes posting late must not close another reply box.
   closeReply(commentId) {
@@ -602,8 +577,6 @@ const youTubeComments = {
       }
     }
     forgetDeletedCommentPins(commentId, rootId)
-    // Removing content can shorten the list below the scroll position.
-    clampCommentsScrollAfterRender()
   }
 }
 provide(youTubeCommentsKey, youTubeComments)
@@ -613,11 +586,7 @@ const { canWatchComments } = useCommentWatching(youTubeComments)
 watch(canWatchComments, enabled => {
   if (enabled) getWatchedComments().catch(error => console.error('Failed to load the watched comments', error))
 }, { immediate: true })
-// Closing a comment box shortens the list too.
-watch([youTubeComments.replyingTo, youTubeComments.editing], () => clampCommentsScrollAfterRender())
 const canUseYouTubeComments = youTubeComments.enabled
-const youTubeReplyingTo = youTubeComments.replyingTo
-const youTubeEditing = youTubeComments.editing
 // Separate sources, so a token refresh that replaces the account keeps drafts.
 watch([() => props.id, () => getYouTubeChannelKey(store.getters.getYouTubeAccount)], () => {
   youTubeComments.replyingTo.value = null
@@ -845,7 +814,6 @@ function findCommentParent(comment, commentId) {
 }
 
 const commentsContentWrapper = useTemplateRef('commentsContentWrapper')
-const commentsList = useTemplateRef('commentsList')
 const commentFilterMenu = useTemplateRef('commentFilterMenu')
 const commentSearch = useTemplateRef('commentSearch')
 const commentSearchOpen = ref(false)
@@ -1005,15 +973,10 @@ async function armHighlightedCommentScroll(generation) {
 }
 
 // The phone sheet and the fullscreen dock may open after the comments loaded.
-let highlightedCommentResizeObserver = null
-watch(commentsContentWrapper, (wrapper) => {
-  highlightedCommentResizeObserver?.disconnect()
-  highlightedCommentResizeObserver = null
-  if (wrapper == null) return
-  highlightedCommentResizeObserver = new ResizeObserver(scrollToHighlightedComment)
-  highlightedCommentResizeObserver.observe(wrapper)
-}, { immediate: true })
-onBeforeUnmount(() => highlightedCommentResizeObserver?.disconnect())
+useScrollClamp(commentsContentWrapper, useTemplateRef('commentsContent'), {
+  enabled: commentsScrollInPanel,
+  onResize: scrollToHighlightedComment
+})
 
 const COMMENT_TIMESTAMP_PATTERN = /(?:(?:\d+):)?\d+:\d+/
 
@@ -1054,7 +1017,6 @@ const hasActiveCommentFilters = computed(() => {
 })
 
 const canFilterOwnComments = computed(() => isSignedInToYouTube(store.getters))
-const accountThumbnail = computed(() => getSelectedYouTubeProfile(store.getters.getYouTubeAccount)?.thumbnail ?? '')
 
 // The signed-in account's channels: the one in use by its ID, the others by
 // their handles, as only the ID of the one in use is known. Comments posted
@@ -1157,16 +1119,13 @@ const timedCommentCutoff = computed(() => {
   }, -1)
 })
 
-const nextTimedCommentSeconds = computed(() => {
-  if (!isTimedSort.value) return null
-  const time = (typeof props.currentTime === 'function' ? props.currentTime() : props.currentTime) ?? 0
-  return commentData.value.reduce((next, comment) => {
-    return comment.timedSeconds > time && (next === null || comment.timedSeconds < next) ? comment.timedSeconds : next
-  }, null)
-})
-
 const nextTimedCommentTime = computed(() => {
-  return nextTimedCommentSeconds.value === null ? '' : formatDurationAsTimestamp(nextTimedCommentSeconds.value)
+  if (!isTimedSort.value) return ''
+  const time = (typeof props.currentTime === 'function' ? props.currentTime() : props.currentTime) ?? 0
+  const next = commentData.value.reduce((next, comment) => {
+    return comment.timedSeconds > time ? Math.min(next, comment.timedSeconds) : next
+  }, Infinity)
+  return next === Infinity ? '' : formatDurationAsTimestamp(next)
 })
 
 // Comments posted here have no moment and stay at the top.
@@ -1243,19 +1202,10 @@ const commentListShown = computed(() => {
 
 const canUseCommentTools = computed(() => commentListShown.value && !isLoading.value)
 
-function clampCommentsScrollAfterRender() {
-  nextTick(() => {
-    if (commentsContentWrapper.value != null && commentsList.value != null) {
-      clampOverlayScrollTop(commentsContentWrapper.value, commentsList.value)
-    }
-  })
-}
-
 const applyCommentSearchQueryDebounced = debounce(applyCommentSearchQuery, 200)
 
 function applyCommentSearchQuery() {
   appliedCommentSearchQuery.value = commentSearchQuery.value
-  clampCommentsScrollAfterRender()
 }
 
 function updateCommentSearchQuery(query) {
@@ -1317,12 +1267,6 @@ function toggleLoadedPersonalCommentPin(commentId, rootComment) {
   }
 
   setCommentPins({ commentIds, commentSnapshots })
-  clampCommentsScrollAfterRender()
-}
-
-function toggleCreatorCommentsFilter() {
-  creatorCommentsOnly.value = !creatorCommentsOnly.value
-  clampCommentsScrollAfterRender()
 }
 
 // Signing out leaves nothing to match.
@@ -1330,15 +1274,34 @@ watch(canFilterOwnComments, (enabled) => {
   if (!enabled) ownCommentsOnly.value = false
 })
 
-function toggleOwnCommentsFilter() {
-  ownCommentsOnly.value = !ownCommentsOnly.value
-  clampCommentsScrollAfterRender()
-}
-
-function toggleTimestampCommentsFilter() {
-  timestampCommentsOnly.value = !timestampCommentsOnly.value
-  clampCommentsScrollAfterRender()
-}
+const commentFilters = computed(() => [
+  { key: 'search', label: t('Comments.Search loaded comments'), icon: 'magnifying-glass', active: commentSearchOpen.value, toggle: toggleCommentSearch },
+  {
+    key: 'creator',
+    label: t('Comments.From creator'),
+    icon: 'circle-user',
+    thumbnail: props.channelThumbnail,
+    active: creatorCommentsOnly.value,
+    toggle: () => { creatorCommentsOnly.value = !creatorCommentsOnly.value }
+  },
+  ...canFilterOwnComments.value
+    ? [{
+        key: 'own',
+        label: t('Comments.From you'),
+        icon: 'circle-user',
+        thumbnail: getSelectedYouTubeProfile(store.getters.getYouTubeAccount)?.thumbnail,
+        active: ownCommentsOnly.value,
+        toggle: () => { ownCommentsOnly.value = !ownCommentsOnly.value }
+      }]
+    : [],
+  {
+    key: 'timestamps',
+    label: t('Comments.Contains timestamps'),
+    icon: 'clock',
+    active: timestampCommentsOnly.value,
+    toggle: () => { timestampCommentsOnly.value = !timestampCommentsOnly.value }
+  }
+])
 
 function setCommentFilterMenuOpen(open) {
   commentFilterMenuOpen.value = open
@@ -1367,7 +1330,6 @@ watch(commentPinStorageKey, (contentKey) => {
   commentSearchQuery.value = ''
   applyCommentSearchQueryDebounced.cancel()
   appliedCommentSearchQuery.value = ''
-  clampCommentsScrollAfterRender()
 })
 
 /** Keeps the leading @, which tells handles apart from display names. */
@@ -1683,11 +1645,6 @@ const sortNewest = computed(() => sortOrder.value === 'newest')
 const accountCommentRatings = useAccountCommentRatings(() => props.id, () => sortNewest.value)
 const isTimedSort = computed(() => sortOrder.value === 'timed')
 
-// Seeking back hides the comments for later moments.
-watch(timedCommentCutoff, (cutoff, previousCutoff) => {
-  if (cutoff < previousCutoff) clampCommentsScrollAfterRender()
-})
-
 // A failed load brings back the Load comments button and, with it, the
 // auto-load sentinel, which reports itself visible again at once. Without this
 // flag, a failing first load would retry in a loop instead of waiting for a click.
@@ -1726,18 +1683,7 @@ function endLocalCommentsSession() {
 
 watch(() => props.commentsDisabled, (disabled) => {
   if (!disabled) return
-  commentListGeneration++
-  endLocalCommentsSession()
-  initialLoadFailed.value = false
-  moreCommentsLoadFailed.value = false
-  commentsRefused.value = false
-  isLoading.value = false
-  isLoadingMoreComments.value = false
-  loadingReplyIds.clear()
-  showComments.value = false
-  commentData.value = []
-  nextPageToken.value = null
-  replyTokens.clear()
+  resetComments()
   closeCommentMenus()
   closeSortSheet()
 })
@@ -1745,19 +1691,7 @@ watch(() => props.commentsDisabled, (disabled) => {
 watch(() => props.highlightedCommentId, (commentId, previousCommentId) => {
   const targetChanged = previousCommentId !== undefined && previousCommentId !== commentId
   if (targetChanged) {
-    commentListGeneration++
-    endLocalCommentsSession()
-    initialLoadFailed.value = false
-    moreCommentsLoadFailed.value = false
-    commentsRefused.value = false
-    isLoading.value = false
-    isLoadingMoreComments.value = false
-    loadingReplyIds.clear()
-    showComments.value = false
-    commentData.value = []
-    nextPageToken.value = null
-    replyTokens.clear()
-    resetCommentsScroll()
+    resetComments()
   }
 
   if ((commentId || targetChanged) && canPerformInitialCommentLoading.value) {
@@ -1774,7 +1708,7 @@ watch([defaultCommentOrder, canPerformInitialCommentLoading], ([, canLoad]) => {
 watch(autoLoadComments, (autoLoadEnabled) => {
   initialLoadFailed.value = false
   if (autoLoadEnabled && canPerformInitialCommentLoading.value) {
-    loadInitialCommentsAutomatically()
+    getCommentData()
   }
 }, { immediate: true })
 
@@ -1794,13 +1728,6 @@ const shouldShowManualLoadMoreComments = computed(() => {
     (!autoLoadComments.value || hasActiveCommentFilters.value || moreCommentsLoadFailed.value)
 })
 
-const shouldShowAutoLoadMoreCommentsSpinner = computed(() => {
-  return commentData.value.length > 0 &&
-    !isLoading.value &&
-    showComments.value &&
-    isLoadingMoreComments.value
-})
-
 const observeVisibilityOptions = computed(() => {
   if (!autoLoadComments.value || hasActiveCommentFilters.value) {
     return false
@@ -1816,7 +1743,7 @@ const observeVisibilityOptions = computed(() => {
       if (!isVisible) { return }
       // It's possible the comments are being loaded/already loaded
       if (canPerformInitialCommentLoading.value) {
-        loadInitialCommentsAutomatically()
+        if (!initialLoadFailed.value) getCommentData()
       } else if (canAutomaticallyLoadMoreComments.value) {
         getMoreComments()
       }
@@ -1856,15 +1783,13 @@ const sortNames = computed(() => sortValues.value.map(value => ({
 
 const sortMenuOpen = ref(false)
 
-const currentSortValue = computed(() => sortOrder.value)
-
 const SORT_ICONS = { top: 'fire', newest: 'calendar-day', timed: 'clock' }
 const sortIcons = computed(() => sortValues.value.map(value => ['fas', SORT_ICONS[value]]))
 
 // Phones show the sort options in the bottom sheet that context menus use,
 // which marks the selected one only by its icon.
 const sortSheetActions = computed(() => sortValues.value.map((value, index) => {
-  const selected = currentSortValue.value === value
+  const selected = sortOrder.value === value
   return {
     label: sortNames.value[index],
     icon: ['fas', selected ? 'check' : SORT_ICONS[value]],
@@ -1933,13 +1858,24 @@ function reloadCommentData() {
   getCommentData()
 }
 
+/** Empties the list for other comments, which load in a new session. */
+function resetComments() {
+  localCommentsInstance = undefined
+  discardLoadedComments()
+  initialLoadFailed.value = false
+  commentsRefused.value = false
+  isLoading.value = false
+  showComments.value = false
+  replyTokens.clear()
+}
+
 function discardLoadedComments() {
   commentListGeneration++
   // A loaded session stays, as another order loads through it
   if (!localCommentsInstance) endLocalCommentsSession()
   moreCommentsLoadFailed.value = false
   isLoadingMoreComments.value = false
-  loadingReplyIds.clear()
+  replyLoads.clear()
   commentData.value = []
   nextPageToken.value = null
   resetCommentsScroll()
@@ -2121,7 +2057,7 @@ provide(commentThreadKey, {
   shortenViewCounts,
   subscribedChannelIds,
   personalPinnedCommentIds,
-  loadingReplyIds,
+  replyLoads,
   loadingTranslationIds,
   translationEnabled,
   translationLanguage,
@@ -2141,8 +2077,7 @@ provide(commentThreadKey, {
   onTimestamp,
   toggleCommentTranslation,
   translateCommentAutomatically,
-  restoreCommentTranslation,
-  clampScroll: clampCommentsScrollAfterRender
+  restoreCommentTranslation
 })
 
 /**
@@ -2176,17 +2111,12 @@ async function getCommentData() {
 
   try {
     if (useInvidious) {
-      return props.isPostComments ? await getPostCommentsInvidious() : await getCommentDataInvidious()
+      return await getCommentDataInvidious()
     }
     return isTimedSort.value ? await getTimedCommentDataLocal() : await getCommentDataLocal()
   } finally {
     initialLoadFailed.value = canPerformInitialCommentLoading.value
   }
-}
-
-async function loadInitialCommentsAutomatically() {
-  if (initialLoadFailed.value) return
-  await getCommentData()
 }
 
 function getMoreComments() {
@@ -2196,19 +2126,8 @@ function getMoreComments() {
     const generation = commentListGeneration
     isLoadingMoreComments.value = true
     moreCommentsLoadFailed.value = false
-    let commentLoadPromise
-
-    if (typeof nextPageToken.value === 'string') {
-      if (!props.isPostComments) {
-        commentLoadPromise = getCommentDataInvidious()
-      } else {
-        commentLoadPromise = getPostCommentsInvidious()
-      }
-    } else {
-      commentLoadPromise = getCommentDataLocal(true)
-    }
-
-    commentLoadPromise?.finally(() => {
+    const load = typeof nextPageToken.value === 'string' ? getCommentDataInvidious() : getCommentDataLocal(true)
+    load.finally(() => {
       if (generation === commentListGeneration) isLoadingMoreComments.value = false
     })
   }
@@ -2217,70 +2136,82 @@ function getMoreComments() {
 /** @typedef {import('../../helpers/api/local').LocalComment | import('../../helpers/api/invidious').InvidiousComment} Comment */
 
 /**
- * @param {number} index
+ * @param {Comment} comment the first comment of a thread
  */
-function toggleCommentReplies(index) {
-  if (commentData.value[index].showReplies || commentData.value[index].replies.length > 0) {
-    commentData.value[index].showReplies = !commentData.value[index].showReplies
-    clampCommentsScrollAfterRender()
+function toggleCommentReplies(comment) {
+  if (comment.showReplies || comment.replies.length > 0) {
+    comment.showReplies = !comment.showReplies
   } else {
-    getCommentReplies(index)
-  }
-}
-
-/** Loads of replies in progress, by the ID of the comment whose replies load. */
-const replyLoads = new Map()
-
-/**
- * @param {number} index
- * @param {string | null} commentId
- */
-async function getCommentReplies(index, commentId = null) {
-  const replyId = commentId ?? commentData.value[index].id
-  if (loadingReplyIds.has(replyId)) {
-    // Callers that check what loaded, such as the search for a highlighted reply, wait for the load in progress.
-    await replyLoads.get(replyId)
-    return
-  }
-
-  loadingReplyIds.add(replyId)
-  const load = loadCommentReplies(index, commentId, replyId)
-  replyLoads.set(replyId, load)
-  try {
-    await load
-  } finally {
-    if (replyLoads.get(replyId) === load) replyLoads.delete(replyId)
+    getCommentReplies(comment)
   }
 }
 
 /**
- * @param {number} index
- * @param {string | null} commentId
- * @param {string} replyId the comment whose replies load
+ * @param {Comment} rootComment
+ * @param {string} commentId the comment in the thread whose replies load
  */
-async function loadCommentReplies(index, commentId, replyId) {
-  const targetGeneration = commentListGeneration
-  try {
-    const comment = findComment(commentData.value[index], commentId)
-    const replyToken = comment && replyTokens.get(comment.id)
-    const useInvidious = !process.env.SUPPORTS_LOCAL_API ||
-      commentData.value[index].dataType === 'invidious' ||
-      typeof replyToken === 'string'
+function getCommentReplies(rootComment, commentId = rootComment.id) {
+  // Callers that check what loaded, such as the search for a highlighted reply, wait for the load in progress.
+  if (replyLoads.has(commentId)) return replyLoads.get(commentId)
 
-    if (useInvidious) {
-      if (!props.isPostComments) {
-        await getCommentRepliesInvidious(index, commentId)
-      } else {
-        await getPostCommentRepliesInvidious(index)
-      }
-    } else {
-      await getCommentRepliesLocal(index, commentId)
-    }
-  } finally {
-    if (targetGeneration === commentListGeneration) {
-      loadingReplyIds.delete(replyId)
-    }
+  const load = loadCommentReplies(rootComment, commentId).finally(() => {
+    if (replyLoads.get(commentId) === load) replyLoads.delete(commentId)
+  })
+  replyLoads.set(commentId, load)
+  return load
+}
+
+/**
+ * @param {Comment} rootComment
+ * @param {string} commentId
+ */
+async function loadCommentReplies(rootComment, commentId) {
+  const comment = findComment(rootComment, commentId)
+  if (!comment) return
+  const replyToken = replyTokens.get(comment.id)
+  if (!process.env.SUPPORTS_LOCAL_API || rootComment.dataType === 'invidious' || typeof replyToken === 'string') {
+    await getCommentRepliesInvidious(comment, replyToken)
+  } else {
+    await getCommentRepliesLocal(comment)
   }
+}
+
+/**
+ * @param {Comment} comment
+ * @param {Comment[]} replies
+ * @param {import('youtubei.js').YTNodes.CommentThread | import('youtubei.js').Misc.CommentsContinuation | string | null} nextToken
+ *   what loads the next replies, null after the last
+ */
+function applyLoadedReplies(comment, replies, nextToken) {
+  comment.replies = mergeReplies(comment.replies, replies)
+  if (!props.isPostComments) accountCommentRatings.repliesLoaded(comment.id)
+
+  if (nextToken === null) {
+    replyTokens.delete(comment.id)
+    comment.numReplies = Math.min(comment.numReplies, comment.replies.length)
+  } else {
+    replyTokens.set(comment.id, nextToken)
+  }
+  comment.hasReplyToken = nextToken !== null
+  comment.showReplies = comment.replies.length > 0
+}
+
+/**
+ * YouTube sometimes counts replies that it doesn't return.
+ * @param {Comment | null} comment null when it no longer waits for them
+ */
+function showMissingReplies(comment) {
+  if (comment) {
+    replyTokens.delete(comment.id)
+    comment.hasReplyToken = false
+    comment.numReplies = comment.replies.length
+    comment.showReplies = comment.replies.length > 0
+  }
+  showTabToast({
+    message: t('Comments.YouTube did not provide advertised replies'),
+    time: 10000,
+    icon: ['fas', 'comment']
+  })
 }
 
 const TIMED_COMMENT_REPLIES = Symbol('timed comment replies')
@@ -2411,8 +2342,7 @@ async function loadHighlightedReply() {
     return
   }
 
-  const threadIndex = commentData.value.findIndex(comment => comment.id === rootCommentId)
-  const thread = commentData.value[threadIndex]
+  const thread = commentData.value.find(comment => comment.id === rootCommentId)
   if (!thread) {
     return
   }
@@ -2430,11 +2360,11 @@ async function loadHighlightedReply() {
     const previousReplyCount = target.replies.length
     const previousReplyToken = replyTokens.get(target.id)
 
-    if (highlightedCommentId !== props.highlightedCommentId || commentData.value[threadIndex] !== thread) {
+    if (highlightedCommentId !== props.highlightedCommentId || !commentData.value.includes(thread)) {
       return
     }
 
-    await getCommentReplies(threadIndex, target === thread ? null : target.id)
+    await getCommentReplies(thread, target.id)
     loadedPageCount++
 
     const loaded = findComment(thread, target.id)
@@ -2450,7 +2380,7 @@ async function loadHighlightedReply() {
     !findCommentWithReplyToken(thread, exhausted) &&
     !findComment(thread, highlightedCommentId) &&
     highlightedCommentId === props.highlightedCommentId &&
-    commentData.value[threadIndex] === thread
+    commentData.value.includes(thread)
   ) {
     handleSortChange('newest')
   }
@@ -2542,11 +2472,7 @@ async function getCommentDataLocal(more = false) {
     } else if (backendFallback.value && backendPreference.value === 'local') {
       localCommentsInstance = undefined
       showTabToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
-      if (props.isPostComments) {
-        return getPostCommentsInvidious()
-      } else {
-        return getCommentDataInvidious()
-      }
+      return getCommentDataInvidious()
     } else {
       if (emptyPage) {
         showTabToast({ message: t('Comments.YouTube did not return comments'), icon: ['fas', 'comment'] })
@@ -2608,15 +2534,10 @@ async function getTimedCommentThread(commentId) {
   return thread?.has_replies ? setRequestLanguage(thread, getRequestLanguage(comments)) : null
 }
 
-/**
- * @param {number} index
- * @param {string | null} commentId
- */
-async function getCommentRepliesLocal(index, commentId = null) {
+/** @param {Comment} comment */
+async function getCommentRepliesLocal(comment) {
   const targetGeneration = commentListGeneration
-  const rootComment = commentData.value[index]
-  const comment = rootComment ? findComment(rootComment, commentId) : null
-  let continuation = comment && replyTokens.get(comment.id)
+  let continuation = replyTokens.get(comment.id)
   /** @type {import('youtubei.js').YTNodes.CommentThread[] | null} */
   let prefetchedReplies = null
 
@@ -2634,14 +2555,7 @@ async function getCommentRepliesLocal(index, commentId = null) {
       return
     }
     if (continuation === null) {
-      replyTokens.delete(comment.id)
-      comment.hasReplyToken = false
-      comment.numReplies = 0
-      showTabToast({
-        message: t('Comments.YouTube did not provide advertised replies'),
-        time: 10000,
-        icon: ['fas', 'comment']
-      })
+      showMissingReplies(comment)
       return
     }
     replyTokens.set(comment.id, continuation)
@@ -2651,16 +2565,11 @@ async function getCommentRepliesLocal(index, commentId = null) {
     }
   }
 
-  const invidiousReplyToken = continuation && typeof continuation !== 'string'
-    ? getReplyContinuationToken(continuation)
-    : null
+  const invidiousReplyToken = continuation ? getReplyContinuationToken(continuation) : null
 
   try {
-    if (!comment || continuation == null || typeof continuation === 'string') {
-      if (comment) {
-        replyTokens.delete(comment.id)
-        comment.hasReplyToken = false
-      }
+    if (continuation == null) {
+      comment.hasReplyToken = false
       return
     }
 
@@ -2668,13 +2577,8 @@ async function getCommentRepliesLocal(index, commentId = null) {
     let nextContinuation
     // Replies come from the session of the comments they answer, or of the thread a timed comment loaded
     const languageSource = getRequestLanguage(continuation) ? continuation : localCommentsInstance
-    const hasLoadedReplyBatch = !!continuation.replies
     const loadInitialReplies = 'getReplies' in continuation &&
-      shouldLoadInitialReplies(
-        hasLoadedReplyBatch,
-        comment.replies.length > 0,
-        hasLoadedReplyBatch && continuation.has_continuation
-      )
+      (!continuation.replies || (comment.replies.length === 0 && !continuation.has_continuation))
 
     if (prefetchedReplies) {
       replyThreads = prefetchedReplies
@@ -2699,41 +2603,11 @@ async function getCommentRepliesLocal(index, commentId = null) {
       .map(reply => parseLocalCommentThread(reply))
       .filter(Boolean))
 
-    if (isEmptyReplyContinuation(parsedReplies.length, nextContinuation !== null)) {
-      replyTokens.delete(shown.id)
-      shown.hasReplyToken = false
-      shown.numReplies = shown.replies.length
-      shown.showReplies = shown.replies.length > 0
-      showTabToast({
-        message: t('Comments.YouTube did not provide advertised replies'),
-        time: 10000,
-        icon: ['fas', 'comment']
-      })
-      return
-    }
-
-    shown.replies = mergeReplies(shown.replies, parsedReplies)
-    if (!props.isPostComments) accountCommentRatings.repliesLoaded(shown.id)
-
-    const replyLoadState = getReplyLoadState(
-      shown.replies.length,
-      shown.numReplies,
-      nextContinuation !== null
-    )
-
-    if (replyLoadState.hasMore) {
-      replyTokens.set(shown.id, nextContinuation ?? continuation)
-      shown.hasReplyToken = true
+    if (parsedReplies.length === 0 && nextContinuation === null) {
+      showMissingReplies(shown)
     } else {
-      replyTokens.delete(shown.id)
-      shown.hasReplyToken = false
+      applyLoadedReplies(shown, parsedReplies, nextContinuation)
     }
-
-    if (replyLoadState.hasMissingReplies) {
-      shown.numReplies = shown.replies.length
-    }
-
-    shown.showReplies = replyLoadState.showReplies
   } catch (err) {
     if (targetGeneration !== commentListGeneration) {
       return
@@ -2746,39 +2620,24 @@ async function getCommentRepliesLocal(index, commentId = null) {
       backendFallback.value &&
       backendPreference.value === 'local' &&
       invidiousReplyToken &&
-      comment &&
       replyTokens.get(comment.id) === continuation
 
     if (isMissingReplyResponseError(err)) {
       if (canFallBack) {
         showTabToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
-        await getCommentRepliesInvidious(index, commentId, invidiousReplyToken, comment, continuation)
+        await getCommentRepliesInvidious(comment, invidiousReplyToken, continuation)
         return
       }
 
-      const shown = comment && findShownComment(getRootCommentId(comment.id), comment.id)
-      if (shown && replyTokens.get(shown.id) === continuation) {
-        replyTokens.delete(shown.id)
-        shown.hasReplyToken = false
-        shown.numReplies = shown.replies.length
-        shown.showReplies = shown.replies.length > 0
-      }
-
-      showTabToast({
-        message: t('Comments.YouTube did not provide advertised replies'),
-        time: 10000,
-        icon: ['fas', 'comment']
-      })
+      const shown = findShownComment(getRootCommentId(comment.id), comment.id)
+      showMissingReplies(shown && replyTokens.get(shown.id) === continuation ? shown : null)
       return
     }
 
     showLocalCommentsError(err)
     if (canFallBack) {
       showTabToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
-      await getCommentRepliesInvidious(index, commentId, invidiousReplyToken, comment, continuation)
-    } else {
-      // The comments stay, as another backend could only load them again from the first page.
-      isLoading.value = false
+      await getCommentRepliesInvidious(comment, invidiousReplyToken, continuation)
     }
   }
 }
@@ -2798,19 +2657,23 @@ async function getCommentDataInvidious() {
   const more = nextPageToken.value != null
 
   try {
-    let { response, commentData: comments } = await invidiousGetComments({
-      id: props.id,
-      nextPageToken: nextPageToken.value,
-      sortNewest: sortNewest.value,
-      // Only the first page falls back
-      signal: more ? undefined : invidiousFallbackSignal({ backend: backendPreference.value, fallback: backendFallback.value }),
-    })
+    // Only the first page falls back
+    const signal = more ? undefined : invidiousFallbackSignal({ backend: backendPreference.value, fallback: backendFallback.value })
+    let request
+    if (!props.isPostComments) {
+      request = invidiousGetComments({ id: props.id, nextPageToken: nextPageToken.value, sortNewest: sortNewest.value, signal })
+    } else if (more) {
+      request = getInvidiousCommunityPostCommentReplies({ postId: props.id, replyToken: nextPageToken.value, authorId: props.postAuthorId })
+    } else {
+      request = getInvidiousCommunityPostComments({ postId: props.id, authorId: props.postAuthorId, signal })
+    }
+    let { response, commentData: comments, continuation } = await request
 
     if (generation !== commentListGeneration) {
       return
     }
 
-    setCommentCount(response.commentCount)
+    setCommentCount(response?.commentCount)
 
     comments = comments.map(({ replyToken, ...comment }) => {
       if (comment.hasReplyToken) {
@@ -2824,12 +2687,12 @@ async function getCommentDataInvidious() {
     comments = prioritizeHighlightedComment(comments)
 
     setCommentData(commentData.value.concat(withLocalCommentChanges(comments)))
-    nextPageToken.value = response.continuation
+    nextPageToken.value = response?.continuation ?? continuation
     isLoading.value = false
     showComments.value = true
-    // Yattee servers always return the top comments
-    if (backendPreference.value === 'yattee') sortOrder.value = 'top'
-    accountCommentRatings.pageLoaded(more)
+    // Invidious always returns the top comments of posts, and Yattee servers those of videos
+    if (props.isPostComments || backendPreference.value === 'yattee') sortOrder.value = 'top'
+    if (!props.isPostComments) accountCommentRatings.pageLoaded(more)
     if (!more) await armHighlightedCommentScroll(generation)
   } catch (err) {
     if (generation !== commentListGeneration) {
@@ -2869,30 +2732,18 @@ async function getCommentDataInvidious() {
 }
 
 /**
- * @param {number} index
- * @param {string | null} commentId
- * @param {string | null} replyTokenOverride
- * @param {Comment | null} commentOverride
- * @param {import('youtubei.js').YTNodes.CommentThread | null} expectedReplyToken
+ * @param {Comment} comment
+ * @param {string} replyToken
+ * @param {import('youtubei.js').YTNodes.CommentThread | null} expectedReplyToken the token of the
+ *   local API that the replies must still wait for
  */
-async function getCommentRepliesInvidious(
-  index,
-  commentId = null,
-  replyTokenOverride = null,
-  commentOverride = null,
-  expectedReplyToken = null
-) {
+async function getCommentRepliesInvidious(comment, replyToken, expectedReplyToken = null) {
   const targetGeneration = commentListGeneration
-  const rootComment = commentData.value[index]
-  const comment = commentOverride ?? (rootComment ? findComment(rootComment, commentId) : null)
-  if (!comment) {
-    return
-  }
-
-  const replyToken = replyTokenOverride ?? replyTokens.get(comment.id)
 
   try {
-    const { commentData, continuation } = await invidiousGetCommentReplies({ id: props.id, replyToken })
+    const { commentData: replies, continuation } = props.isPostComments
+      ? await getInvidiousCommunityPostCommentReplies({ postId: props.id, replyToken, authorId: props.postAuthorId })
+      : await invidiousGetCommentReplies({ id: props.id, replyToken })
 
     if (
       targetGeneration !== commentListGeneration ||
@@ -2901,143 +2752,14 @@ async function getCommentRepliesInvidious(
       return
     }
     const shown = findShownComment(getRootCommentId(comment.id), comment.id)
-    if (!shown) return
-
-    shown.replies = mergeReplies(shown.replies, commentData)
-    accountCommentRatings.repliesLoaded(shown.id)
-    const replyLoadState = getReplyLoadState(
-      shown.replies.length,
-      shown.numReplies,
-      continuation !== null
-    )
-    shown.showReplies = replyLoadState.showReplies
-
-    if (replyLoadState.hasMore) {
-      replyTokens.set(shown.id, continuation ?? replyToken)
-      shown.hasReplyToken = true
-    } else {
-      replyTokens.delete(shown.id)
-      shown.hasReplyToken = false
-    }
-
-    if (replyLoadState.hasMissingReplies) {
-      shown.numReplies = shown.replies.length
-    }
-
-    isLoading.value = false
+    if (shown) applyLoadedReplies(shown, replies, continuation)
   } catch (error) {
     if (targetGeneration !== commentListGeneration) {
       return
     }
 
     console.error(error)
-    const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
-    showApiErrorToast(errorMessage, error, showTabToast)
-    isLoading.value = false
-  }
-}
-
-function getPostCommentsInvidious() {
-  const generation = commentListGeneration
-  const more = nextPageToken.value != null
-  const fetchComments = nextPageToken.value == null
-    // Only the first page falls back
-    ? getInvidiousCommunityPostComments({
-        postId: props.id,
-        authorId: props.postAuthorId,
-        signal: invidiousFallbackSignal({ backend: backendPreference.value, fallback: backendFallback.value }),
-      })
-    : getInvidiousCommunityPostCommentReplies({ postId: props.id, replyToken: nextPageToken.value, authorId: props.postAuthorId })
-
-  return fetchComments.then(({ response, commentData: comments, continuation }) => {
-    if (generation !== commentListGeneration) return
-    setCommentCount(response?.commentCount)
-
-    comments = comments.map(({ replyToken, ...comment }) => {
-      if (comment.hasReplyToken) {
-        replyTokens.set(comment.id, replyToken)
-      } else {
-        replyTokens.delete(comment.id)
-      }
-
-      return comment
-    })
-    comments = prioritizeHighlightedComment(comments)
-
-    setCommentData(commentData.value.concat(withLocalCommentChanges(comments)))
-    nextPageToken.value = response?.continuation ?? continuation
-    isLoading.value = false
-    showComments.value = true
-    // Invidious always returns the top comments of posts
-    sortOrder.value = 'top'
-    if (!more) return armHighlightedCommentScroll(generation)
-  }).catch((err) => {
-    if (generation !== commentListGeneration) return
-    if (!more && err.message.includes('Comments not found')) {
-      showNoComments()
-      return
-    }
-    console.error(err)
-    const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
-    showApiErrorToast(errorMessage, err, showTabToast)
-
-    if (more) {
-      moreCommentsLoadFailed.value = true
-    } else if (process.env.SUPPORTS_LOCAL_API && backendFallback.value && usesInvidiousApi(backendPreference.value)) {
-      showInvidiousFallbackToast(backendPreference.value)
-      return getCommentDataLocal()
-    } else {
-      isLoading.value = false
-    }
-  })
-}
-
-async function getPostCommentRepliesInvidious(index) {
-  const targetGeneration = commentListGeneration
-  const comment = commentData.value[index]
-  const replyToken = replyTokens.get(comment.id)
-
-  try {
-    const { commentData: comments, continuation } = await getInvidiousCommunityPostCommentReplies({
-      postId: props.id,
-      replyToken: replyToken,
-      authorId: props.postAuthorId
-    })
-
-    if (targetGeneration !== commentListGeneration) {
-      return
-    }
-
-    comment.replies = mergeReplies(comment.replies, comments)
-    const replyLoadState = getReplyLoadState(
-      comment.replies.length,
-      comment.numReplies,
-      continuation !== null
-    )
-    comment.showReplies = replyLoadState.showReplies
-
-    if (replyLoadState.hasMore) {
-      replyTokens.set(comment.id, continuation ?? replyToken)
-      comment.hasReplyToken = true
-    } else {
-      replyTokens.delete(comment.id)
-      comment.hasReplyToken = false
-    }
-
-    if (replyLoadState.hasMissingReplies) {
-      comment.numReplies = comment.replies.length
-    }
-
-    isLoading.value = false
-  } catch (error) {
-    if (targetGeneration !== commentListGeneration) {
-      return
-    }
-
-    console.error(error)
-    const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
-    showApiErrorToast(errorMessage, error, showTabToast)
-    isLoading.value = false
+    showApiErrorToast(getInvidiousApiErrorMessage(backendPreference.value), error, showTabToast)
   }
 }
 </script>
