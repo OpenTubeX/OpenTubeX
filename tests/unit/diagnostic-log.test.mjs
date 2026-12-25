@@ -45,6 +45,7 @@ test('credentials and identifying values are removed from text', () => {
     'from 203.0.113.9 and 2001:db8:85a3::8a2e:370:7334 via 127.0.0.1',
     'mail someone@example.com',
     'unsupported proxy type: "socks5://proxyuser:p%40ss@proxy.example:1080"',
+    'socks4a://proxyuser:p%40ss@proxy.example:1080 socks5h://proxyuser:p%40ss@proxy.example:1080',
     'request failed: sig=secret-sig and signature: secret-signature',
     'yt-dlp at /home/alice/.local/bin/yt-dlp and C:\\Users\\Bob\\yt-dlp.exe',
   ].join('\n'))

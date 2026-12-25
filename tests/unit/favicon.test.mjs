@@ -187,7 +187,7 @@ test('proxied engine requests keep the local network check', async () => {
   const mixed = engineNetwork({ 'https://search.example.com': page('https://cdn.example.net/icon.png'), 'https://cdn.example.net/icon.png': 'icon' }, 'PROXY proxy.example:8080; DIRECT')
   mixed.resolveAddresses = async hostname => hostname === 'cdn.example.net' ? ['192.168.1.1'] : ADDRESSES[hostname]
   assert.equal(await resolveSearchEngineIcon('https://search.example.com/?q=%s', mixed), '')
-  assert.ok(!mixed.requests.some(request => request.startsWith('https://cdn.example.net')))
+  assert.deepEqual(mixed.requests, ['https://search.example.com proxy', 'https://search.example.com/favicon.ico proxy'])
   mixed.resolveAddresses = async hostname => ADDRESSES[hostname]
   assert.equal(await resolveSearchEngineIcon('https://search.example.com/?q=%s', mixed), ICON)
   assert.equal(mixed.requests.at(-1), 'https://cdn.example.net/icon.png proxy')
