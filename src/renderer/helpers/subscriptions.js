@@ -114,7 +114,8 @@ export function holdsSubscriptionRefreshLock() {
 /**
  * Cancellation state of the refresh this renderer is running, if any.
  * `partial` refreshes only fetch some channels again, so they don't count as a refresh of the feed.
- * @type {{ cancelled: boolean, tab: 'videos' | 'shorts' | 'live' | 'posts', profileId: string, refreshId: number, controller: AbortController, slots: ReturnType<typeof createSlots>, channelPageIds: Set<string>, lostConnection: SubscriptionNetworkError | null, errors: Map<string, Map<string, string>>, unavailableChannelIds: Set<string>, removedChannelIds: Set<string>, rateLimitedChannelIds: Set<string>, newErrorChannelIds: Set<string>, partial: boolean, networkRecovery: ReturnType<typeof createSubscriptionNetworkRecovery> | null } | null}
+ * `pageOnlyChannels` tells whether a channel needed nothing but its channel page.
+ * @type {{ cancelled: boolean, tab: 'videos' | 'shorts' | 'live' | 'posts', profileId: string, refreshId: number, controller: AbortController, slots: ReturnType<typeof createSlots>, pageOnlyChannels: Map<string, boolean>, lostConnection: SubscriptionNetworkError | null, errors: Map<string, Map<string, string>>, unavailableChannelIds: Set<string>, removedChannelIds: Set<string>, rateLimitedChannelIds: Set<string>, newErrorChannelIds: Set<string>, partial: boolean, networkRecovery: ReturnType<typeof createSubscriptionNetworkRecovery> | null } | null}
  */
 let activeRefresh = null
 let nextRefreshId = 0
@@ -376,7 +377,7 @@ async function runWithSubscriptionRefreshLock(tab, profileId, refresh, { t, chan
       partial: channelIds !== null,
       controller,
       slots: createSlots(SUBSCRIPTION_FETCH_CONCURRENCY),
-      channelPageIds: new Set(),
+      pageOnlyChannels: new Map(),
       lostConnection: null,
       tab,
       profileId,
@@ -782,6 +783,7 @@ function getChannelUploads(channelId, invidious = false) {
   const existing = shared?.get(key)
   if (existing) return existing
 
+  activeRefresh?.pageOnlyChannels.set(channelId, false)
   const promise = (async () => {
     if (invidious && !hasInvidiousRssFeeds()) return null
     const signal = AbortSignal.any([
@@ -1020,7 +1022,7 @@ async function fetchSubscriptionsInBatches(channels, fetchChannel) {
     const result = await fetchChannel(channel, backend)
     if (result !== false) {
       fetchedInBatch++
-      if (!refresh.channelPageIds.has(channel.id)) limitedInBatch++
+      if (!refresh.pageOnlyChannels.get(channel.id)) limitedInBatch++
     }
     return result
   }
@@ -1323,7 +1325,6 @@ export async function enrichScrapedPublicationDates(
     lacksExactPublicationDates(videos, (feed === 'live' ? getLiveCache : getVideoCache)[channelId]?.videos)
   if (!needsAnnouncements && !needsExactDates) return videos
 
-  activeRefresh?.channelPageIds.delete(channelId)
   const lookup = getChannelUploads(channelId, invidious)
   // Cancelling the refresh must not wait for this optional lookup, not even for its parsing.
   const uploads = activeRefresh ? await waitUnlessAborted(lookup, activeRefresh.controller.signal) : await lookup
@@ -1793,20 +1794,21 @@ export async function retrySubscriptionChannels(channels, t) {
  * a whole batch can wait for its pages together.
  * @template T
  * @param {{ id: string }} channel
+ * @param {number} failedAttempts how many other sources were asked before
  * @param {() => Promise<T>} request
  * @returns {Promise<T>}
  */
-async function requestChannelPage(channel, request) {
+async function requestChannelPage(channel, failedAttempts, request) {
   const refresh = activeRefresh
   if (!refresh) return request()
   const page = await refresh.slots.runWithoutSlot(request)
-  refresh.channelPageIds.add(channel.id)
+  if (failedAttempts === 0 && !refresh.pageOnlyChannels.has(channel.id)) refresh.pageOnlyChannels.set(channel.id, true)
   return page
 }
 
-async function getChannelPostsLocal(channel, t) {
+async function getChannelPostsLocal(channel, t, failedAttempts = 0) {
   try {
-    return await requestChannelPage(channel, () => getLocalChannelCommunity(channel.id, activeRefresh?.controller.signal))
+    return await requestChannelPage(channel, failedAttempts, () => getLocalChannelCommunity(channel.id, activeRefresh?.controller.signal))
   } catch (err) {
     // Other backends can't load a removed channel either
     const removed = isLocalChannelRemovedError(err)
@@ -1841,7 +1843,7 @@ async function getChannelPostsInvidious(channel, t) {
       store.getters.getBackendFallback
     ) {
       showInvidiousFallbackToast('invidious')
-      return await getChannelPostsLocal(channel, t)
+      return await getChannelPostsLocal(channel, t, 1)
     }
 
     return null
@@ -1850,7 +1852,7 @@ async function getChannelPostsInvidious(channel, t) {
 
 async function getChannelVideosLocalScraper(channel, t, failedAttempts = 0) {
   try {
-    const result = await requestChannelPage(channel, () => getLocalChannelVideos(channel.id, false, activeRefresh?.controller.signal))
+    const result = await requestChannelPage(channel, failedAttempts, () => getLocalChannelVideos(channel.id, false, activeRefresh?.controller.signal))
 
     return {
       ...result,
@@ -2203,7 +2205,7 @@ async function getChannelShortsInvidious(channel, t, failedAttempts = 0) {
 
 async function getChannelLiveLocal(channel, t, failedAttempts = 0) {
   try {
-    const result = await requestChannelPage(channel, () => getLocalChannelLiveStreams(channel.id, activeRefresh?.controller.signal))
+    const result = await requestChannelPage(channel, failedAttempts, () => getLocalChannelLiveStreams(channel.id, activeRefresh?.controller.signal))
 
     return {
       ...result,

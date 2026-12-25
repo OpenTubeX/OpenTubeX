@@ -1352,6 +1352,8 @@ test('a refresh pauses between batches only for requests that YouTube limits, an
   }
   assert.deepEqual(await refreshInBatches({ useRssFeeds: false }), [])
   assert.deepEqual(await refreshInBatches({ useRssFeeds: true }), [2000, 2000])
+  // The channel pages load after the RSS feeds failed
+  assert.deepEqual(await refreshInBatches({ useRssFeeds: true, rssStatus: 404 }), [2000, 2000])
   // Every source fails, so the last 40 channels count too
   assert.deepEqual(await refreshInBatches({ useRssFeeds: false, scraperError: new Error('Request failed with status code 500'), rssStatus: 500 }), [2000, 2000, 1000, 2000, 2000])
 })
