@@ -1,10 +1,8 @@
 import shaka from 'shaka-player'
-import { h, render, watch } from 'vue'
-import { Icon } from '@iconify/vue/offline'
+import { watch } from 'vue'
 
 import i18n from '../../../i18n/index'
-import { currentIconPack } from '../../../icons/iconPackState'
-import { resolveIconifyId } from '../../../icons/resolveIconifyId'
+import { drawMappedIcon } from './mappedIcon'
 
 /**
  * Switches the screen of a fullscreen player between portrait and landscape.
@@ -26,9 +24,7 @@ export class RotateScreenButton extends shaka.ui.Element {
     this.button_ = document.createElement('button')
     this.button_.classList.add('rotate-screen-button', 'shaka-tooltip')
 
-    /** @private */
-    this.icon_ = new shaka.ui.Icon(this.button_)
-    const svg = this.icon_.getSvgElement()
+    const svg = new shaka.ui.Icon(this.button_).getSvgElement()
     svg.setAttribute('aria-hidden', 'true')
 
     const label = document.createElement('label')
@@ -45,10 +41,7 @@ export class RotateScreenButton extends shaka.ui.Element {
 
     /** @private */
     this.stopWatches_ = [
-      watch(currentIconPack, () => {
-        svg.setAttribute('viewBox', '0 0 24 24')
-        render(h(Icon, { icon: resolveIconifyId('screen-rotation'), width: 24, height: 24 }), svg)
-      }, { immediate: true }),
+      drawMappedIcon(svg, () => 'screen-rotation'),
       watch(available, () => this.updateVisibility_()),
     ]
 
@@ -64,7 +57,6 @@ export class RotateScreenButton extends shaka.ui.Element {
 
   release() {
     for (const stop of this.stopWatches_) stop()
-    render(null, this.icon_.getSvgElement())
     super.release()
   }
 

@@ -1,4 +1,3 @@
-import { addIcon } from '@iconify/vue/offline'
 import { ref } from 'vue'
 
 import { CUSTOM_ICONS } from './customIcons.js'
@@ -26,7 +25,6 @@ const loadedPackCount = ref(0)
 
 for (const [name, data] of Object.entries(CUSTOM_ICONS)) {
   const id = `otx:${name}`
-  addIcon(id, data)
   loadedIcons.set(id, data)
 }
 
@@ -34,7 +32,6 @@ async function loadAndRegisterPack(pack) {
   const module = await PACK_LOADERS[pack]()
   const bundle = module.default
   for (const [id, data] of Object.entries(bundle)) {
-    addIcon(id, data)
     loadedIcons.set(id, data)
   }
   loadedPackCount.value++

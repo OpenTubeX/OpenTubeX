@@ -1,12 +1,10 @@
 import shaka from 'shaka-player'
-import { h, render, watch } from 'vue'
-import { Icon } from '@iconify/vue/offline'
+import { watch } from 'vue'
 
 import i18n from '../../../i18n/index'
 import { PlayerIcons } from '../../../../constants'
-import { currentIconPack } from '../../../icons/iconPackState'
-import { resolveIconifyId } from '../../../icons/resolveIconifyId'
 import { VIDEO_ROTATIONS } from '../../../helpers/player/videoRotation'
+import { drawMappedIcon } from './mappedIcon'
 
 /** @type {Record<number, () => string>} */
 export const ROTATION_LABELS = {
@@ -34,11 +32,7 @@ export class VideoRotationSelection extends shaka.ui.SettingsMenu {
     super(parent, controls)
 
     /** @private Follows the selected icon pack */
-    this.stopIconWatch_ = watch(currentIconPack, () => {
-      const svg = this.icon.getSvgElement()
-      svg.setAttribute('viewBox', '0 0 24 24')
-      render(h(Icon, { icon: resolveIconifyId('rotate-right'), width: 24, height: 24 }), svg)
-    }, { immediate: true })
+    this.stopIconWatch_ = drawMappedIcon(this.icon.getSvgElement(), () => 'rotate-right')
 
     this.button.classList.add('rotate-video-button', 'shaka-tooltip-status')
     this.menu.classList.add('rotate-video-menu')
@@ -82,7 +76,6 @@ export class VideoRotationSelection extends shaka.ui.SettingsMenu {
   release() {
     this.stopValueWatch_()
     this.stopIconWatch_()
-    render(null, this.icon.getSvgElement())
     super.release()
   }
 
