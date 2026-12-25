@@ -108,7 +108,6 @@ const PRIVACY_STORAGE_KEYS = new Set([
 ])
 
 const DATA_STORAGE_KEYS = new Set([
-  'Profile Directory',
   'Open Profile Directory'
 ])
 
@@ -940,9 +939,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
 export const SETTINGS_SEARCH_EXCLUDED_MESSAGE_PATHS = {
   // Options of the video description select, and the buttons of the blocked items list
   distraction: new Set([
-    'Sections.Digital Wellbeing', 'Sections.Visible While Paused', 'Hide', 'Collapsed', 'Expanded', 'Add', 'Remove',
-    // No section has this heading.
-    'Sections.Side Bar'
+    'Sections.Digital Wellbeing', 'Sections.Visible While Paused', 'Hide', 'Collapsed', 'Expanded', 'Add', 'Remove'
   ]),
   'context-menu-search': new Set(['Engine Name', 'Search URL', 'Add Engine']),
   password: new Set(['Confirm Password']),
@@ -962,9 +959,6 @@ export const SETTINGS_SEARCH_EXCLUDED_MESSAGE_PATHS = {
     'Download yt-dlp',
     'Update yt-dlp',
     'Downloading yt-dlp',
-    'Download FFmpeg',
-    'Update FFmpeg',
-    'Downloading FFmpeg',
     'Download FFmpeg and FFprobe',
     'Update FFmpeg and FFprobe',
     'Downloading FFmpeg and FFprobe',

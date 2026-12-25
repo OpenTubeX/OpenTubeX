@@ -341,8 +341,6 @@ Subscriptions:
     Channel Already Followed: 您已追隨這個頻道。
     Channel Could Not Be Loaded: 無法載入頻道。
     No Platform Channels: 您尚未追隨 {platform} 上的任何頻道。
-    Unfollow Channel: 取消追隨 {channel}
-    Go To Channel: 前往 {channel}
     Follow: 追隨
     Following: 追隨中
     Clips: 剪輯
@@ -1314,7 +1312,6 @@ Settings:
       Audio: 音訊
       Video: 影片
       Seek Bar and Overlay: 進度列與疊加層
-      Casting: 投放
       Volume Boost Description: 讓音量小的影片更大聲
       Mono Audio Description: 在每隻耳朵播放兩個聲道
       Music Mode Description: 以 1× 播放並從頭開始播放影片
@@ -1470,10 +1467,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: '偵測到的 FFmpeg/FFprobe 版本：{version}'
     FFmpeg Managed Not Downloaded: 尚未下載 FFmpeg。請按下方按鈕下載。
     System FFmpeg Missing Warning: 系統中找不到 FFmpeg。合併影片與音訊及轉換音訊時需要使用 FFmpeg。請安裝 FFmpeg、在下方設定自訂路徑，或將來源切換為「由 OpenTubeX 管理」。
-    Download FFmpeg: 下載 FFmpeg
-    Update FFmpeg: 更新 FFmpeg
     Checking FFmpeg: 正在檢查 FFmpeg…
-    Downloading FFmpeg: 正在下載 FFmpeg…
     Detected FFprobe Version Template: '偵測到的 FFprobe 版本：{version}'
     FFprobe Managed Not Downloaded: 尚未下載 FFprobe。請按下方按鈕一併下載 FFmpeg 與 FFprobe。
     System FFprobe Missing Warning: 系統中找不到 FFprobe。後製處理時需要使用 FFprobe 檢查媒體。請將它與 FFmpeg 安裝在相同資料夾，或將來源切換為「由 OpenTubeX 管理」。
@@ -1537,7 +1531,6 @@ Settings:
     Clear Video Metadata Cache: 清除影片中繼資料快取
     Are you sure you want to clear the video metadata cache?: 確定要清除快取的影片標題、縮圖和說明嗎？
     Failed to clear video metadata cache: 無法清除影片中繼資料快取
-    Video Metadata Cache Size: '影片中繼資料快取：{size}'
   Storage Settings:
     Storage: 儲存空間
     Downloaded Media: 追蹤中的已下載媒體
@@ -1863,14 +1856,12 @@ Settings:
     No supported Takeout data: "此 ZIP 中找不到支援的 YouTube 資料。"
     Unsupported ZIP compression: "此 ZIP 檔案使用了 OpenTubeX 無法讀取的壓縮方式。請匯入原始檔案，或使用標準 ZIP 壓縮重新封裝。"
     Data And Storage: 資料與儲存空間
-    Profile Directory: 設定檔資料夾
     Open Profile Directory: 開啟設定檔資料夾
     Invalid JSON row, skipping item: 第 {row} 列的 JSON 無效，略過此項目
     Import subscriptions formats: '支援的格式：OpenTubeX / FreeTube (.db)、YouTube Takeout (.csv, .json, .opml)、NewPipe (.json)、NewPipe 備份 (.zip)、LibreTube 備份或 FreeTube 匯出檔 (.json)'
     Import history formats: '支援的格式：OpenTubeX / FreeTube (.db)、YouTube Takeout (.json)、LibreTube 備份 (.json)、Invidious (.json)、NewPipe 備份 (.zip)'
     Import playlists formats: '支援的格式：OpenTubeX / FreeTube (.db)、YouTube Takeout (.csv)、Invidious (.json)、NewPipe 備份 (.zip)、LibreTube (.json)、Piped (.json)'
     Import search history formats: '支援的格式：OpenTubeX / FreeTube (.db)、YouTube Takeout (.json)、NewPipe 備份 (.zip)、LibreTube 備份 (.json)'
-    Channel playback speeds: "頻道播放速度"
     Import channel playback speeds: "匯入頻道播放速度"
     Channel playback speeds file: "頻道播放速度檔案"
     Import channel playback speeds formats: "支援的格式：{script} 使用者腳本儲存資料 (.json)"
@@ -2320,7 +2311,6 @@ About:
   Changelog: 變更紀錄
   Commit: 提交版本
   Matrix: Matrix
-  Email: 電子郵件
   Show tutorial: 顯示教學
 Profile:
   Keep Data Separate: "分開保存資料"

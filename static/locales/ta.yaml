@@ -587,15 +587,6 @@ Settings:
     Export History: 'ஏற்றுமதி வரலாறு'
     Import Playlists: 'பிளேலிச்ட்களை இறக்குமதி செய்யுங்கள்'
     Export Playlists: 'பிளேலிச்ட்கள் ஏற்றுமதி'
-    Export Playlists For Older OpenTubeX Versions:
-      Label: 'பழைய ஃப்ரீட்யூப் பதிப்புகளுக்கான பிளேலிச்ட்களை ஏற்றுமதி செய்யுங்கள்'
-      # |- = Keep newlines, No newline at end
-      Tooltip: |-
-        இந்த விருப்பம் அனைத்து பிளேலிச்ட்களிலிருந்தும் வீடியோக்களை 'பிடித்தவை' என்ற பெயரில் ஒரு பிளேலிச்ட்டில் ஏற்றுமதி செய்கிறது.
-         ஃப்ரீட்யூப்பின் பழைய பதிப்பிற்கு பிளேலிச்ட்களில் வீடியோக்களை எவ்வாறு ஏற்றுமதி செய்வது மற்றும் இறக்குமதி செய்வது:
-         1. இந்த விருப்பத்துடன் உங்கள் பிளேலிச்ட்களை ஏற்றுமதி செய்யுங்கள்.
-         2. தனியுரிமை அமைப்புகளின் கீழ் அனைத்து பிளேலிச்ட்கள் விருப்பத்தையும் அகற்று பயன்படுத்தி உங்கள் இருக்கும் பிளேலிச்ட்கள் அனைத்தையும் நீக்கு.
-         3. ஃப்ரீட்யூப்பின் பழைய பதிப்பைத் தொடங்கி ஏற்றுமதி செய்யப்பட்ட பிளேலிச்ட்களை இறக்குமதி செய்யுங்கள். "
     Profile object has insufficient data, skipping item: 'சுயவிவரப் பொருளில் போதுமான தரவு இல்லை, உருப்படியைத் தவிர்க்கிறது'
     All subscriptions and profiles have been successfully imported: 'அனைத்து சந்தாக்கள் மற்றும் சுயவிவரங்கள் வெற்றிகரமாக இறக்குமதி செய்யப்பட்டுள்ளன'
     All subscriptions have been successfully imported: 'அனைத்து சந்தாக்களும் வெற்றிகரமாக இறக்குமதி செய்யப்பட்டுள்ளன'
@@ -677,7 +668,6 @@ About:
   Downloads / Changelog: 'பதிவிறக்கங்கள் / சேஞ்ச்லாக்'
   GitHub releases: 'அறிவிலிமைய வெளியீடுகள்'
   Help: 'உதவி'
-  OpenTubeX Wiki: 'ஒரு வாரம் OpenTubeX'
   FAQ: 'கேள்விகள்'
   Discussions: 'விவாதங்கள்'
   Report a problem: 'ஒரு சிக்கலைப் புகாரளிக்கவும்'
@@ -694,7 +684,6 @@ About:
 
   Licensed under the {licenseLink}: '{licenseLink} இன் கீழ் உரிமம் பெற்றது'
   Please read the {roomRulesLink}: '{roomRulesLink} ஐப் படிக்கவும்'
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX ஆனது {creditsPageLink} மூலம் சாத்தியமானது
 Profile:
   Profile Settings: 'சுயவிவரம்'
   Toggle Profile List: 'சுயவிவர பட்டியலை மாற்றவும்'
@@ -789,7 +778,6 @@ Channel:
     View Full Post: 'முழு இடுகையைக் காண்க'
     Reveal Answers: 'பதில்களை வெளிப்படுத்துங்கள்'
     Hide Answers: 'பதில்களை மறைக்கவும்'
-    Video hidden by OpenTubeX: 'ஃப்ரீட்யூப் மறைத்த வீடியோ'
     Viewing Posts Only Supported By Invidious: 'இடுகைகளைப் பார்ப்பது வெறுப்புடன் மட்டுமே ஆதரிக்கப்படுகிறது. வன்கவர்வு இல்லாமல் உள்ளடக்கத்தைக் காண சேனலின் சமூக தாவலுக்குச் செல்லுங்கள்.'
   Home:
     Home: வீடு

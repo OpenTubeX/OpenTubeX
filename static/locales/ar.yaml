@@ -552,9 +552,6 @@ Settings:
     Subscription File: Subscription ملف
     History File: ملف التاريخ
     Playlist File: Playlist ملف
-    Export Playlists For Older OpenTubeX Versions:
-      Label: تصدير قوائم التشغيل لإصدارات OpenTubeX الأقدم
-      Tooltip: "يقوم هذا الخيار بتصدير مقاطع الفيديو من جميع قوائم التشغيل إلى قائمة تشغيل واحدة تسمى \"المفضلة\".\nكيفية تصدير واستيراد مقاطع الفيديو في قوائم التشغيل لإصدار أقدم من OpenTubeX:\n1. قم بتصدير قوائم التشغيل الخاصة بك مع تمكين هذا الخيار.\n2. احذف جميع قوائم التشغيل الموجودة لديك باستخدام خيار إزالة جميع قوائم التشغيل ضمن إعدادات الخصوصية.\n3. قم بتشغيل الإصدار الأقدم من OpenTubeX واستورد قوائم التشغيل المصدرة.\""
     Search history file: ملف سجل البحث
     Search history: سجل البحث
     Import search history: استيراد سجل البحث
@@ -691,14 +688,12 @@ About:
   room rules: قواعد الغرفة
   Please check for duplicates before posting: يرجى التحقق من التكرارات قبل النشر
   GitHub issues: مشاكل GitHub
-  OpenTubeX Wiki: ويكي OpenTubeX
   GitHub releases: إصدارات GitHub
   Downloads / Changelog: التحميلات\التغييرات
   Discussions: المناقشات
   AGPLv3: رخصة أفيرو العمومية الإصدار ٣
   Licensed under the {licenseLink}: مرخص بموجب {licenseLink}
   Please read the {roomRulesLink}: ­يرجى قراءة {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: أصبح موقع OpenTubeX ممكناً بفضل {creditsPageLink}
 Profile:
   All Channels: 'جميع القنوات'
   Profile Manager: 'مدير الملف الشخصي'
@@ -781,7 +776,6 @@ Channel:
     Hide Answers: إخفاء الأجوبة
     votes: '{votes} أصوات'
     Reveal Answers: كشف الإجابات
-    Video hidden by OpenTubeX: تم إخفاء الفيديو بواسطة OpenTubeX
     Viewing Posts Only Supported By Invidious: عرض المنشورات مدعوم فقط من قبل Invidious. توجه إلى علامة التبويب مجتمع القناة لعرض المحتوى هناك دون Invidious.
     View Full Post: عرض المنشور كاملا
   Live:

@@ -468,9 +468,6 @@ Settings:
     History File: Tệp lịch sử
     Playlist File: Tệp danh sách phát
     Subscription File: Tệp đăng ký
-    Export Playlists For Older OpenTubeX Versions:
-      Label: Xuất danh sách phát cho các phiên bản OpenTubeX cũ hơn
-      Tooltip: "Tùy chọn này sẽ gộp tất cả các danh sách phát vào một danh sách phát mang tên 'Ưa thích'.\nCách để nhập & xuất video trong danh sách phát cho một phiên bản cũ hơn của OpenTubeX:\n1. Xuất danh sách phát với tùy chọn này được bật.\n2. Xóa tất cả các danh sách phát qua tùy chọn Xóa tất cả danh sách phát trong mục Cài đặt quyền riêng tư.\n3. Mở phiên bản cũ hơn và nhập danh sách phát đã được xuất ra."
     Search history: Lịch sử tìm kiếm
     Import search history: Nhập lịch sử tìm kiếm
     Export search history: Xuất lịch sử tìm kiếm
@@ -642,7 +639,6 @@ About:
   Credits: Ghi công
   Donate: Quyên tặng
   GitHub issues: Sự cố GitHub
-  OpenTubeX Wiki: OpenTubeX Wiki
   Beta: Thử nghiệm
   Downloads / Changelog: Tải xuống / nhật ký thay đổi
   GitHub releases: Bản phát hành GitHub
@@ -654,7 +650,6 @@ About:
   AGPLv3: giấy phép AGPLv3
   Licensed under the {licenseLink}: Được cấp phép theo {licenseLink}
   Please read the {roomRulesLink}: Vui lòng đọc {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX được tạo ra bởi {creditsPageLink}
 Channel:
   Subscribe: 'Đăng ký'
   Unsubscribe: 'Hủy đăng ký'
@@ -700,7 +695,6 @@ Channel:
     votes: '{votes} bình chọn'
     Reveal Answers: Hiện Câu trả lời
     Hide Answers: Ẩn Câu trả lời
-    Video hidden by OpenTubeX: OpenTubeX đã ẩn video này
     View Full Post: Mở rộng bài đăng
     Viewing Posts Only Supported By Invidious: Việc xem các bài đăng chỉ được hỗ trợ qua Invidious. Hãy đi đến trang Cộng đồng của kênh để xem nội dung này mà không cần Invidious.
   Releases:

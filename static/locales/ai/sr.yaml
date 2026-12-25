@@ -345,8 +345,6 @@ Subscriptions:
     Channel Already Followed: Већ пратите овај канал.
     Channel Could Not Be Loaded: Канал није могао да се учита.
     No Platform Channels: Још не пратите ниједан канал на платформи {platform}.
-    Unfollow Channel: Престани да пратиш {channel}
-    Go To Channel: Иди на канал {channel}
     Follow: Прати
     Following: Праћено
     Clips: Клипови
@@ -1337,7 +1335,6 @@ Settings:
       Audio: Звук
       Video: Видео
       Seek Bar and Overlay: Трака за премотавање и преклоп
-      Casting: Емитовање
       Volume Boost Description: Појачава тихе видео снимке
       Mono Audio Description: Пушта оба аудио канала у сваком уху
       Music Mode Description: Пушта брзином 1× и покреће снимке од почетка
@@ -1493,10 +1490,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Откривена верзија програма FFmpeg/FFprobe: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg још није преузет. Кликни на дугме испод да га преузмеш.
     System FFmpeg Missing Warning: FFmpeg није пронађен на систему. Неопходан је за спајање видео-снимка и звука, као и за претварање звука. Инсталирај га, подеси прилагођену путању испод или пребаци извор на „Управља OpenTubeX“.
-    Download FFmpeg: Преузми FFmpeg
-    Update FFmpeg: Ажурирај FFmpeg
     Checking FFmpeg: Проверава се FFmpeg…
-    Downloading FFmpeg: Преузима се FFmpeg…
     Detected FFprobe Version Template: 'Откривена верзија програма FFprobe: {version}'
     FFprobe Managed Not Downloaded: FFprobe још није преузет. Кликни на дугме испод да га преузмеш са програмом FFmpeg.
     System FFprobe Missing Warning: FFprobe није пронађен на систему. Неопходан је за испитивање медијских датотека током накнадне обраде. Инсталирај га поред програма FFmpeg или пребаци извор на „Управља OpenTubeX“.
@@ -1560,7 +1554,6 @@ Settings:
     Clear Video Metadata Cache: Обриши кеш метаподатака видео-снимака
     Are you sure you want to clear the video metadata cache?: Желите ли заиста да обришете кеширане наслове, сличице и описе видео-снимака?
     Failed to clear video metadata cache: Брисање кеша метаподатака видео-снимака није успело
-    Video Metadata Cache Size: 'Кеш метаподатака видео-снимака: {size}'
   Storage Settings:
     Storage: Складиште
     Downloaded Media: Евидентирани преузети медији
@@ -1889,7 +1882,6 @@ Settings:
     No supported Takeout data: "У овом ZIP-у нису пронађени подржани YouTube подаци."
     Unsupported ZIP compression: "Ова ZIP датотека користи метод компресије који OpenTubeX не може да прочита. Увезите оригиналну датотеку или је поново спакујте стандардном ZIP компресијом."
     Data And Storage: Подаци и складиште
-    Profile Directory: Фасцикла профила
     Open Profile Directory: Отвори фасциклу профила
     Search history file: Датотека историје претраге
     Settings File: Датотека подешавања
@@ -1911,7 +1903,6 @@ Settings:
     Import history formats: 'Подржани формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube резервна копија (.json), Invidious (.json), NewPipe резервна копија (.zip)'
     Import playlists formats: 'Подржани формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe резервна копија (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Подржани формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe резервна копија (.zip), LibreTube резервна копија (.json)'
-    Channel playback speeds: "Брзине репродукције канала"
     Import channel playback speeds: "Увези брзине репродукције канала"
     Channel playback speeds file: "Фајл брзина репродукције канала"
     Import channel playback speeds formats: "Подржани формати: подаци корисничке скрипте {script} (.json)"
@@ -2371,11 +2362,7 @@ About:
   Downloads: Преузимања
   Changelog: Евиденција промена
   Commit: Ревизија
-  Licensed under the {licenseLink}: Лиценцирано под условима лиценце {licenseLink}
   Matrix: Matrix
-  Email: Е-пошта
-  Please read the {roomRulesLink}: Прочитајте {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX постоји захваљујући {creditsPageLink}
   Show tutorial: Прикажи водич
 Profile:
   Keep Data Separate: "Чувај податке одвојено"
@@ -2411,7 +2398,6 @@ Profile:
   Use Initial: Користи иницијал
   The selected image could not be loaded: Изабрана слика није могла да се учита
   Theme Color: Боја теме
-  Go To Profile Manager: Иди на управљање профилима
   Keep Settings Separate: "Задржи подешавања одвојено"
   Keep Settings Separate Tooltip: "Даје овом профилу сопствена подешавања, која су у почетку иста као ваша заједничка подешавања. Док је овај профил активан, промене у Подешавањима важе само за њега. Подешавања овог уређаја, као што су синхронизација, прокси, резервне копије и фасцикле за преузимање, остају заједничка."
   Own Settings: "Сопствена подешавања"

@@ -341,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Ακολουθείτε ήδη αυτό το κανάλι.
     Channel Could Not Be Loaded: Δεν ήταν δυνατή η φόρτωση του καναλιού.
     No Platform Channels: Δεν ακολουθείτε ακόμη κανένα κανάλι στο {platform}.
-    Unfollow Channel: Διακοπή παρακολούθησης του {channel}
-    Go To Channel: Μετάβαση στο {channel}
     Follow: Ακολούθηση
     Following: Ακολουθείτε
     Clips: Κλιπ
@@ -1314,7 +1312,6 @@ Settings:
       Audio: Ήχος
       Video: Βίντεο
       Seek Bar and Overlay: Γραμμή αναζήτησης και επικάλυψη
-      Casting: Μετάδοση
       Volume Boost Description: Κάνει τα βίντεο με χαμηλό ήχο πιο δυνατά
       Mono Audio Description: Αναπαράγει και τα δύο κανάλια ήχου σε κάθε αυτί
       Music Mode Description: Αναπαράγει σε 1× και ξεκινά τα βίντεο από την αρχή
@@ -1470,10 +1467,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Εντοπίστηκε έκδοση FFmpeg/FFprobe: {version}'
     FFmpeg Managed Not Downloaded: Δεν έχει γίνει ακόμη λήψη του FFmpeg. Κάντε κλικ στο παρακάτω κουμπί για να το κατεβάσετε.
     System FFmpeg Missing Warning: Το FFmpeg δεν βρέθηκε στο σύστημά σας. Απαιτείται για τη συγχώνευση βίντεο και ήχου, καθώς και για τη μετατροπή ήχου. Εγκαταστήστε το, ορίστε παρακάτω μια προσαρμοσμένη διαδρομή ή αλλάξτε την προέλευση σε «Διαχείριση από το OpenTubeX».
-    Download FFmpeg: Λήψη FFmpeg
-    Update FFmpeg: Ενημέρωση FFmpeg
     Checking FFmpeg: Έλεγχος FFmpeg…
-    Downloading FFmpeg: Λήψη FFmpeg…
     Detected FFprobe Version Template: 'Εντοπίστηκε έκδοση FFprobe: {version}'
     FFprobe Managed Not Downloaded: Δεν έχει γίνει ακόμη λήψη του FFprobe. Κάντε κλικ στο παρακάτω κουμπί για να το κατεβάσετε μαζί με το FFmpeg.
     System FFprobe Missing Warning: Το FFprobe δεν βρέθηκε στο σύστημά σας. Απαιτείται για την εξέταση πολυμέσων κατά τη μετεπεξεργασία. Εγκαταστήστε το δίπλα στο FFmpeg ή αλλάξτε την προέλευση σε «Διαχείριση από το OpenTubeX».
@@ -1537,7 +1531,6 @@ Settings:
     Clear Video Metadata Cache: Εκκαθάριση κρυφής μνήμης μεταδεδομένων βίντεο
     Are you sure you want to clear the video metadata cache?: Θέλετε σίγουρα να διαγράψετε τους τίτλους, τις μικρογραφίες και τις περιγραφές βίντεο από την κρυφή μνήμη;
     Failed to clear video metadata cache: Απέτυχε η εκκαθάριση της κρυφής μνήμης μεταδεδομένων βίντεο
-    Video Metadata Cache Size: 'Κρυφή μνήμη μεταδεδομένων βίντεο: {size}'
   Storage Settings:
     Storage: Αποθηκευτικός χώρος
     Downloaded Media: Καταγεγραμμένα ληφθέντα πολυμέσα
@@ -1864,14 +1857,12 @@ Settings:
     No supported Takeout data: "Δεν βρέθηκαν υποστηριζόμενα δεδομένα YouTube σε αυτό το ZIP."
     Unsupported ZIP compression: "Αυτό το αρχείο ZIP χρησιμοποιεί μια μέθοδο συμπίεσης που το OpenTubeX δεν μπορεί να διαβάσει. Εισαγάγετε το αρχικό αρχείο ή συμπιέστε το ξανά με την τυπική συμπίεση ZIP."
     Data And Storage: Δεδομένα και αποθηκευτικός χώρος
-    Profile Directory: Κατάλογος προφίλ
     Open Profile Directory: Άνοιγμα καταλόγου προφίλ
     Invalid JSON row, skipping item: Μη έγκυρο JSON στη γραμμή {row}, το στοιχείο παραλείπεται
     Import subscriptions formats: 'Υποστηριζόμενες μορφές: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), αντίγραφο ασφαλείας NewPipe (.zip), αντίγραφο ασφαλείας LibreTube ή εξαγωγή FreeTube (.json)'
     Import history formats: 'Υποστηριζόμενες μορφές: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), αντίγραφο ασφαλείας LibreTube (.json), Invidious (.json), αντίγραφο ασφαλείας NewPipe (.zip)'
     Import playlists formats: 'Υποστηριζόμενες μορφές: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), αντίγραφο ασφαλείας NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Υποστηριζόμενες μορφές: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), αντίγραφο ασφαλείας NewPipe (.zip), αντίγραφο ασφαλείας LibreTube (.json)'
-    Channel playback speeds: "Ταχύτητες αναπαραγωγής καναλιών"
     Import channel playback speeds: "Εισαγωγή ταχυτήτων αναπαραγωγής καναλιών"
     Channel playback speeds file: "Αρχείο ταχυτήτων αναπαραγωγής καναλιών"
     Import channel playback speeds formats: "Υποστηριζόμενες μορφές: δεδομένα αποθήκευσης του σεναρίου χρήστη {script} (.json)"
@@ -2330,7 +2321,6 @@ About:
   Changelog: Αρχείο αλλαγών
   Commit: Commit
   Matrix: Matrix
-  Email: Ηλεκτρονικό ταχυδρομείο
   Show tutorial: Εμφάνιση οδηγού
 Profile:
   Keep Data Separate: "Διατήρηση χωριστών δεδομένων"

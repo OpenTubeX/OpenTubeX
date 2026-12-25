@@ -341,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Seuraat jo tätä kanavaa.
     Channel Could Not Be Loaded: Kanavaa ei voitu ladata.
     No Platform Channels: Et seuraa vielä yhtään kanavaa palvelussa {platform}.
-    Unfollow Channel: Lopeta kanavan {channel} seuraaminen
-    Go To Channel: Siirry kanavalle {channel}
     Follow: Seuraa
     Following: Seurataan
     Clips: Klipit
@@ -1314,7 +1312,6 @@ Settings:
       Audio: Ääni
       Video: Video
       Seek Bar and Overlay: Hakupalkki ja peittokuva
-      Casting: Suoratoisto
       Volume Boost Description: Voimistaa hiljaisten videoiden ääntä
       Mono Audio Description: Toistaa molemmat äänikanavat kumpaankin korvaan
       Music Mode Description: Toistaa nopeudella 1× ja aloittaa videot alusta
@@ -1470,10 +1467,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Havaittu FFmpeg-/FFprobe-versio: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg-ohjelmaa ei ole vielä ladattu. Lataa se napsauttamalla alla olevaa painiketta.
     System FFmpeg Missing Warning: FFmpeg-ohjelmaa ei löytynyt järjestelmästä. Sitä tarvitaan videon ja äänen yhdistämiseen sekä äänen muuntamiseen. Asenna se, määritä mukautettu polku alla tai vaihda lähteeksi "OpenTubeX:n hallitsema".
-    Download FFmpeg: Lataa FFmpeg
-    Update FFmpeg: Päivitä FFmpeg
     Checking FFmpeg: Tarkistetaan FFmpeg-ohjelmaa…
-    Downloading FFmpeg: Ladataan FFmpeg-ohjelmaa…
     Detected FFprobe Version Template: 'Havaittu FFprobe-versio: {version}'
     FFprobe Managed Not Downloaded: FFprobe-ohjelmaa ei ole vielä ladattu. Lataa se FFmpeg-ohjelman kanssa napsauttamalla alla olevaa painiketta.
     System FFprobe Missing Warning: FFprobe-ohjelmaa ei löytynyt järjestelmästä. Sitä tarvitaan mediatiedostojen tutkimiseen jälkikäsittelyn aikana. Asenna se FFmpeg-ohjelman viereen tai vaihda lähteeksi "OpenTubeX:n hallitsema".
@@ -1537,7 +1531,6 @@ Settings:
     Clear Video Metadata Cache: Tyhjennä videon metatietovälimuisti
     Are you sure you want to clear the video metadata cache?: Haluatko varmasti poistaa välimuistissa olevat videoiden nimet, pikkukuvat ja kuvaukset?
     Failed to clear video metadata cache: Videon metatietovälimuistin tyhjentäminen epäonnistui
-    Video Metadata Cache Size: 'Videon metatietovälimuisti: {size}'
   Storage Settings:
     Storage: Tallennustila
     Downloaded Media: Seuratut ladatut mediatiedostot
@@ -1864,14 +1857,12 @@ Settings:
     No supported Takeout data: "Tästä ZIP-tiedostosta ei löytynyt tuettuja YouTube-tietoja."
     Unsupported ZIP compression: "Tämä ZIP-tiedosto käyttää pakkausmenetelmää, jota OpenTubeX ei pysty lukemaan. Tuo alkuperäinen tiedosto tai pakkaa se uudelleen tavallisella ZIP-pakkauksella."
     Data And Storage: Tiedot ja tallennustila
-    Profile Directory: Profiilikansio
     Open Profile Directory: Avaa profiilikansio
     Invalid JSON row, skipping item: Virheellinen JSON rivillä {row}, ohitetaan kohde
     Import subscriptions formats: 'Tuetut muodot: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), NewPipe-varmuuskopio (.zip), LibreTube-varmuuskopio tai FreeTube-vienti (.json)'
     Import history formats: 'Tuetut muodot: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube-varmuuskopio (.json), Invidious (.json), NewPipe-varmuuskopio (.zip)'
     Import playlists formats: 'Tuetut muodot: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe-varmuuskopio (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Tuetut muodot: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe-varmuuskopio (.zip), LibreTube-varmuuskopio (.json)'
-    Channel playback speeds: "Kanavien toistonopeudet"
     Import channel playback speeds: "Tuo kanavien toistonopeudet"
     Channel playback speeds file: "Kanavien toistonopeustiedosto"
     Import channel playback speeds formats: "Tuetut muodot: {script} -käyttäjäskriptin tallennustila (.json)"
@@ -2323,7 +2314,6 @@ About:
   Changelog: Muutosloki
   Commit: Kommitti
   Matrix: Matrix
-  Email: Sähköposti
   Show tutorial: Näytä opastus
 Profile:
   Keep Data Separate: "Pidä tiedot erillään"

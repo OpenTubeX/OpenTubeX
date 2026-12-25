@@ -213,8 +213,6 @@ Subscriptions:
     Channel Already Followed: Sa juba jälgid seda kanalit.
     Channel Could Not Be Loaded: Kanalit ei õnnestunud laadida.
     No Platform Channels: Sa ei jälgi veel ühtegi kanalit platvormil {platform}.
-    Unfollow Channel: Lõpeta kanali {channel} jälgimine
-    Go To Channel: Ava kanal {channel}
     Follow: Jälgi
     Following: Jälgid
     Clips: Klipid
@@ -1183,7 +1181,6 @@ Settings:
       Audio: Heli
       Video: Video
       Seek Bar and Overlay: Kerimisriba ja ülekate
-      Casting: Edastamine
       Volume Boost Description: Muudab vaiksed videod valjemaks
       Mono Audio Description: Esitab mõlemat helikanalit kummaski kõrvas
       Music Mode Description: Esitab kiirusel 1× ja alustab videoid algusest
@@ -1340,10 +1337,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Tuvastatud FFmpegi/FFprobei versioon: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg pole veel alla laaditud. Allalaadimiseks klõpsa allolevat nuppu.
     System FFmpeg Missing Warning: Sinu süsteemist ei leitud FFmpegi. Seda on vaja video ja heli ühendamiseks ning heli teisendamiseks. Paigalda see, määra allpool kohandatud asukoht või vali allikaks "OpenTubeXi hallatav".
-    Download FFmpeg: Laadi FFmpeg alla
-    Update FFmpeg: Uuenda FFmpegi
     Checking FFmpeg: FFmpegi kontrollimine…
-    Downloading FFmpeg: FFmpegi allalaadimine…
     Detected FFprobe Version Template: 'Tuvastatud FFprobe’i versioon: {version}'
     FFprobe Managed Not Downloaded: FFprobe pole veel alla laaditud. Selle koos FFmpegiga allalaadimiseks klõpsa allolevat nuppu.
     System FFprobe Missing Warning: Sinu süsteemist ei leitud FFprobe’i. Seda on vaja meedia kontrollimiseks järeltöötluse ajal. Paigalda see FFmpegi kõrvale või vali allikaks "OpenTubeXi hallatav".
@@ -1407,7 +1401,6 @@ Settings:
     Clear Video Metadata Cache: Tühjenda video metaandmete vahemälu
     Are you sure you want to clear the video metadata cache?: Kas soovid kindlasti vahemällu salvestatud videote pealkirjad, pisipildid ja kirjeldused kustutada?
     Failed to clear video metadata cache: Video metaandmete vahemälu tühjendamine nurjus
-    Video Metadata Cache Size: 'Video metaandmete vahemälu: {size}'
   Storage Settings:
     Storage: Salvestusruum
     Downloaded Media: Jälgitud allalaaditud meedia
@@ -1733,14 +1726,12 @@ Settings:
     No supported Takeout data: "Sellest ZIP-failist ei leitud toetatud YouTube’i andmeid."
     Unsupported ZIP compression: "See ZIP-fail kasutab tihendusmeetodit, mida OpenTubeX ei suuda lugeda. Impordi algne fail või paki see uuesti tavalise ZIP-tihendusega."
     Data And Storage: Andmed ja salvestusruum
-    Profile Directory: Profiilikaust
     Open Profile Directory: Ava profiilikaust
     Invalid JSON row, skipping item: Rea {row} JSON on vigane, üksus jäetakse vahele
     Import subscriptions formats: 'Toetatud vormingud: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), NewPipe’i varukoopia (.zip), LibreTube’i varukoopia või FreeTube’i eksport (.json)'
     Import history formats: 'Toetatud vormingud: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube’i varukoopia (.json), Invidious (.json), NewPipe’i varukoopia (.zip)'
     Import playlists formats: 'Toetatud vormingud: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe’i varukoopia (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Toetatud vormingud: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe’i varukoopia (.zip), LibreTube’i varukoopia (.json)'
-    Channel playback speeds: "Kanalite esituskiirused"
     Import channel playback speeds: "Impordi kanalite esituskiirused"
     Channel playback speeds file: "Kanalite esituskiiruste fail"
     Import channel playback speeds formats: "Toetatud vormingud: kasutajaskripti {script} salvestatud andmed (.json)"
@@ -2190,7 +2181,6 @@ About:
   Changelog: Muudatuste logi
   Commit: Commit
   Matrix: Matrix
-  Email: E-post
   Show tutorial: Näita juhendit
 Profile:
   Keep Data Separate: "Hoia andmed eraldi"

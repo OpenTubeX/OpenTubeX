@@ -608,15 +608,6 @@ Settings:
     Export History: 'Ezporzhiañ ar roll istor'
     Import Playlists: 'Enporzhiañ rolloù-videoioù'
     Export Playlists: 'Ezporzhiañ rolloù-videoioù'
-    Export Playlists For Older OpenTubeX Versions:
-      Label: 'Ezporzhiañ rolloù-videoioù evit stummoù kozh OpenTubeX'
-      # |- = Keep newlines, No newline at end
-      Tooltip: |-
-        An dibarzh-mañ a ezporzh videoioù an holl rolloù-videoioù e-barzh ur roll-videoioù anvet « Favorites ».
-        Penaos ezporzhiañ & enporzhiañ videoioù e-barzh rolloù-videoioù gant stummoù kozh OpenTubeX :
-        1. Ezporzhiañ ho rolloù-videoioù gant an dibarzh-mañ gweredekaet.
-        2. Dilemel an holl rolloù-videoioù en ur implijout an dibarzh Dilemel an holl rolloù-videoioù dindan Prevezded.
-        3. Loc'hañ stumm kozh OpenTubeX hag enporzhiañ ar rolloù-videoioù ezporzhiet."
     Profile object has insufficient data, skipping item: 'Diouer a roadennoù evit profil an elfenn-mañ, o leuskel an elfenn a-gostez'
     All subscriptions and profiles have been successfully imported: 'Enporzhiet eo bet an holl goumanantoù ha profiloù gant berzh'
     All subscriptions have been successfully imported: 'Enporzhiet eo bet an holl goumanantoù gant berzh'
@@ -712,7 +703,6 @@ About:
   Downloads / Changelog: 'Pellgargañ / Deizlevr ar cheñchamantoù'
   GitHub releases: 'Ermaeziadennoù GitHub'
   Help: 'Skoazell'
-  OpenTubeX Wiki: 'Wiki OpenTubeX'
   FAQ: 'FAG'
   Discussions: 'Kaozeadennoù'
   Report a problem: 'Menegiñ ur gudenn'
@@ -729,7 +719,6 @@ About:
 
   Licensed under the {licenseLink}: Dindan an aotre-implijout {licenseLink}
   Please read the {roomRulesLink}: Mar-plij, lennit {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: Bez ez eus deus OpenTubeX a-drugarez da {creditsPageLink}
 Profile:
   Profile Settings: 'Profil'
   Toggle Profile List: 'Diskouez roll ar profiloù'
@@ -827,7 +816,6 @@ Channel:
     View Full Post: 'Gwelet ar pennad a-bezh'
     Reveal Answers: 'Diskouez ar respontoù'
     Hide Answers: 'Kuzhat ar respontoù'
-    Video hidden by OpenTubeX: 'Video kuzhet gant OpenTubeX'
     Viewing Posts Only Supported By Invidious: 'Posupl eo gwelet ar pennadoù gant Invidious hepken. Kit war ivinell kumuniezh ur chadenn evit gwelet he fennadoù hep Invidious.'
   Home:
     Home: Degemer

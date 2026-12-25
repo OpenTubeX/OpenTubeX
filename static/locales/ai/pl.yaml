@@ -184,8 +184,6 @@ Subscriptions:
     Channel Already Followed: Już obserwujesz ten kanał.
     Channel Could Not Be Loaded: Nie udało się wczytać kanału.
     No Platform Channels: Nie obserwujesz jeszcze żadnych kanałów na platformie {platform}.
-    Unfollow Channel: Przestań obserwować {channel}
-    Go To Channel: Przejdź do kanału {channel}
     Follow: Obserwuj
     Following: Obserwujesz
     Clips: Klipy
@@ -903,7 +901,6 @@ Settings:
       Audio: Dźwięk
       Video: Wideo
       Seek Bar and Overlay: Pasek przewijania i nakładka
-      Casting: Przesyłanie
       Volume Boost Description: Zwiększa głośność cichych filmów
       Mono Audio Description: Odtwarza oba kanały dźwięku w każdym uchu
       Music Mode Description: Odtwarza z prędkością 1× i zaczyna filmy od początku
@@ -1041,7 +1038,6 @@ Settings:
     Clear Video Metadata Cache: Wyczyść pamięć podręczną metadanych filmów
     Are you sure you want to clear the video metadata cache?: Czy na pewno wyczyścić zapisane tytuły, miniatury i opisy filmów?
     Failed to clear video metadata cache: Nie udało się wyczyścić pamięci podręcznej metadanych filmów
-    Video Metadata Cache Size: 'Pamięć podręczna metadanych filmów: {size}'
   Storage Settings:
     Storage: Pamięć
     Downloaded Media: Śledzone pobrane multimedia
@@ -1317,7 +1313,6 @@ Settings:
     Not a NewPipe backup: "Ten plik ZIP nie jest kopią zapasową NewPipe."
     Settings could not be imported: "Nie udało się zaimportować ustawień"
     Some settings could not be imported: "Nie udało się zaimportować wszystkich ustawień (niepowodzenia: {failed} z {total})"
-    Channel playback speeds: "Prędkości odtwarzania kanałów"
     Import channel playback speeds: "Zaimportuj prędkości odtwarzania kanałów"
     Channel playback speeds file: "Plik prędkości odtwarzania kanałów"
     Import channel playback speeds formats: "Obsługiwane formaty: dane skryptu użytkownika {script} (.json)"
@@ -1365,7 +1360,6 @@ Settings:
     No supported Takeout data: "W tym ZIP nie znaleziono obsługiwanych danych YouTube."
     Unsupported ZIP compression: "Ten plik ZIP używa metody kompresji, której OpenTubeX nie potrafi odczytać. Zaimportuj oryginalny plik lub spakuj go ponownie ze standardową kompresją ZIP."
     Data And Storage: Dane i pamięć
-    Profile Directory: Katalog profilu
     Open Profile Directory: Otwórz katalog profilu
     Invalid JSON row, skipping item: Nieprawidłowy JSON w wierszu {row}. Element zostanie pominięty
     Playlists have been successfully imported: "Pomyślnie zaimportowano 1/{total} playlistę | Pomyślnie zaimportowano {count}/{total} playlisty | Pomyślnie zaimportowano {count}/{total} playlist"
