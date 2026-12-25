@@ -16,15 +16,9 @@
       hidden
     >{{ currentComment.author }} {{ currentComment.text }}</span>
     <span class="phoneCommentsHeading">
-      <FtIcon
-        :icon="['fas', 'comment']"
-        aria-hidden="true"
-      />
+      <FtIcon :icon="['fas', 'comment']" />
       <span class="phoneCommentsTitle">{{ $t('Comments.Comments') }}</span>
-      <FtIcon
-        :icon="['fas', 'angle-down']"
-        aria-hidden="true"
-      />
+      <FtIcon :icon="['fas', 'angle-down']" />
     </span>
     <span
       v-if="currentComment"

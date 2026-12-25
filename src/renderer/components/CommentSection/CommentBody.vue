@@ -25,19 +25,14 @@
     v-if="comment.isPinned"
     class="commentPinned"
   >
-    <FtIcon
-      :icon="['fas', 'thumbtack']"
-    />
+    <FtIcon :icon="['fas', 'thumbtack']" />
     {{ $t("Comments.Pinned by") }} <bdi>{{ channelName }}</bdi>
   </p>
   <p
     v-if="isPersonallyPinned || hasPinnedReply"
     class="commentPinned commentPersonalPin"
   >
-    <FtIcon
-      :icon="['fas', 'thumbtack']"
-      aria-hidden="true"
-    />
+    <FtIcon :icon="['fas', 'thumbtack']" />
     {{ isPersonallyPinned ? $t('Comments.Pinned by you') : $t('Comments.A reply is pinned') }}
   </p>
   <p
@@ -94,9 +89,7 @@
       :aria-pressed="isPersonallyPinned"
       @click="togglePersonalCommentPin(comment.id, rootComment)"
     >
-      <FtIcon
-        :icon="['fas', isPersonallyPinned ? 'thumbtack-slash' : 'thumbtack']"
-      />
+      <FtIcon :icon="['fas', isPersonallyPinned ? 'thumbtack-slash' : 'thumbtack']" />
     </button>
     <button
       v-if="canWatchComments && comment.authorId"
@@ -108,9 +101,7 @@
       :aria-pressed="isCommentWatched(comment)"
       @click="toggleCommentWatch(comment)"
     >
-      <FtIcon
-        :icon="['fas', isCommentWatched(comment) ? 'bell' : 'bell-outline']"
-      />
+      <FtIcon :icon="['fas', isCommentWatched(comment) ? 'bell' : 'bell-outline']" />
     </button>
     <button
       type="button"
@@ -119,9 +110,7 @@
       :aria-label="$t('Video.Copy YouTube Link')"
       @click="copyCommentYoutubeLink(comment.id)"
     >
-      <FtIcon
-        :icon="['fas', 'link']"
-      />
+      <FtIcon :icon="['fas', 'link']" />
     </button>
   </p>
   <CommentComposer
@@ -165,9 +154,7 @@
     <template
       v-else-if="!hideCommentLikes"
     >
-      <FtIcon
-        :icon="['fas', 'thumbs-up']"
-      />
+      <FtIcon :icon="['fas', 'thumbs-up']" />
       {{ formatViewCount(comment.likes, shortenViewCounts) }}
     </template>
     <span

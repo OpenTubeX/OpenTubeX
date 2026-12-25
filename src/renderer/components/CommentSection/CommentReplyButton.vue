@@ -20,10 +20,7 @@
         <slot>
           <span>{{ $t("Comments.Show More Replies") }}</span>
         </slot>
-        <FtIcon
-          :icon="['fas', icon]"
-          aria-hidden="true"
-        />
+        <FtIcon :icon="['fas', icon]" />
       </template>
     </button>
   </div>

@@ -16,7 +16,6 @@
           v-if="fullscreen || phonePanelHeader"
           :class="fullscreen ? 'liveChatDockTitleIcon' : 'phonePanelTitleIcon'"
           :icon="['fas', 'message']"
-          aria-hidden="true"
         />{{ title }}
         <slot name="title" />
       </component>
