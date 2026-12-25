@@ -138,54 +138,6 @@
               />
             </button>
           </template>
-          <button
-            v-if="mobileContextLink"
-            type="button"
-            role="menuitem"
-            @click="openMobileContextLink(false)"
-          >
-            <FtIcon
-              :icon="['fas', 'link']"
-              aria-hidden="true"
-            />
-            {{ t('Share.Open Link') }}
-          </button>
-          <button
-            v-if="mobileContextLinkCanOpenInTab"
-            type="button"
-            role="menuitem"
-            @click="openMobileContextLink(true)"
-          >
-            <FtIcon
-              :icon="['fas', 'arrow-up-right-from-square']"
-              aria-hidden="true"
-            />
-            {{ t('Context Menu.Open in a New Tab') }}
-          </button>
-          <button
-            v-if="mobileContextLinkCopyUrl"
-            type="button"
-            role="menuitem"
-            @click="copyMobileContextLink"
-          >
-            <FtIcon
-              :icon="['fas', 'copy']"
-              aria-hidden="true"
-            />
-            {{ t('Share.Copy Link') }}
-          </button>
-          <button
-            v-if="canShare && mobileContextLinkCopyUrl"
-            type="button"
-            role="menuitem"
-            @click="shareMobileContextLink"
-          >
-            <FtIcon
-              :icon="['fas', 'share-nodes']"
-              aria-hidden="true"
-            />
-            {{ t('Share.Share Link') }}
-          </button>
         </div>
       </div>
     </FtBottomSheet>
@@ -235,7 +187,6 @@ const { locale, t } = useI18n()
 const route = useRoute()
 const television = computed(() => store.getters.getTelevision)
 
-const canShare = share.isSupported
 const mobileContextLink = ref(null)
 const mobileContextLinkPlatformChannel = shallowRef(null)
 const mobileContextActions = shallowRef(null)
@@ -283,7 +234,7 @@ const mobileContextQuickActionGroups = computed(() => [
 ].filter(group => group.actions.length).map(group => ({ className: group.className, rows: balanceQuickActionRows(group.actions) })))
 const mobileContextMenuRows = computed(() => {
   const rows = mobileContextMenuItems.value.filter(action => !action.quickAction)
-  return collapseSeparators(rows)
+  return [...collapseSeparators(rows), ...mobileContextLinkActions.value]
 })
 const mobileContextMenuTitle = computed(() => mobileContextMenuStack.value.at(-1).label)
 // The button that opened the sheet gets focus back when it closes.
@@ -390,6 +341,21 @@ const mobileContextLinkCopyUrl = computed(() => {
   return href
     ? resolveMobileContextLinkCopyUrl(href, window.location.href.split('#')[0])
     : null
+})
+/** The sheet closes before it runs an action, so these hold the link's details. */
+const mobileContextLinkActions = computed(() => {
+  const link = mobileContextLink.value
+  if (!link) return []
+
+  // The channel name the sheet found for a link that doesn't name its page
+  const title = getLinkTabTitle(link) ?? mobileContextActions.value?.title ?? undefined
+  const url = mobileContextLinkCopyUrl.value
+  return [
+    { label: t('Share.Open Link'), icon: ['fas', 'link'], run: () => emit('open-link', { link, title, newTab: false }) },
+    mobileContextLinkCanOpenInTab.value && { label: t('Context Menu.Open in a New Tab'), icon: ['fas', 'arrow-up-right-from-square'], run: () => emit('open-link', { link, title, newTab: true }) },
+    url && { label: t('Share.Copy Link'), icon: ['fas', 'copy'], run: () => copyToClipboard(url) },
+    url && share.isSupported && { label: t('Share.Share Link'), icon: ['fas', 'share-nodes'], run: () => share.shareLink(url) }
+  ].filter(Boolean)
 })
 /**
  * A hold opens the sheet under the finger, and the platform's own hold then
@@ -585,34 +551,6 @@ async function runMobileContextAction(action, { focusFirstItem = false } = {}) {
   }
   await finishMobileContextMenu()
   return action.run()
-}
-
-async function copyMobileContextLink() {
-  const url = mobileContextLinkCopyUrl.value
-  if (!url) return
-
-  await finishMobileContextMenu()
-  await copyToClipboard(url)
-}
-
-async function shareMobileContextLink() {
-  const url = mobileContextLinkCopyUrl.value
-  if (!url) return
-
-  await finishMobileContextMenu()
-  await share.shareLink(url)
-}
-
-/** @param {boolean} newTab */
-async function openMobileContextLink(newTab) {
-  const link = mobileContextLink.value
-  if (!link) return
-
-  // The channel name the sheet found for a link that doesn't name its page
-  const channelName = mobileContextActions.value?.title
-  const title = getLinkTabTitle(link) ?? channelName ?? undefined
-  await finishMobileContextMenu()
-  emit('open-link', { link, title, newTab })
 }
 
 defineExpose({

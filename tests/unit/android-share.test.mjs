@@ -97,14 +97,15 @@ for (const [type, youtubePath, invidiousPath] of [
 test('long-press sharing captures the public URL before dismissing the menu', async () => {
   const calls = []
   const url = { value: 'https://youtu.be/video123?t=42' }
-  const { shareMobileContextLink } = await setUpComponent('src/renderer/components/FtMobileContextMenu/FtMobileContextMenu.vue', {
+  const link = { value: {} }
+  const { mobileContextLinkActions, runMobileContextAction } = await setUpComponent('src/renderer/components/FtMobileContextMenu/FtMobileContextMenu.vue', {
     stand: {
+      mobileContextLink: link,
       mobileContextLinkCopyUrl: url,
       closeMobileLinkActions() { calls.push('close'); url.value = null },
-      share: { isSupported: true, shareLink: async link => { calls.push(link) } },
+      share: { isSupported: true, shareLink: async url => { calls.push(url) } },
     },
   })
-  await shareMobileContextLink()
-  await shareMobileContextLink()
+  await runMobileContextAction(mobileContextLinkActions.value.find(action => action.label === 'Share.Share Link'))
   assert.deepEqual(calls, ['close', 'https://youtu.be/video123?t=42'])
 })
