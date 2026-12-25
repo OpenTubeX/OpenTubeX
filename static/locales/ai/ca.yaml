@@ -3559,7 +3559,6 @@ Chapters:
   Looping Chapter: 'S''està repetint el capítol: {chapter}'
   Chapter Loop Stopped: 'S''ha aturat la repetició del capítol'
   Sync to Video Time: 'Sincronitza amb el temps del vídeo'
-Mini Player: Minireproductor
 Comments:
   Watch Failed: "No s'han pogut seguir les respostes del comentari"
   Stop Watching for Replies: "Deixa de seguir les respostes"
@@ -3576,7 +3575,6 @@ Comments:
   Top comments: Comentaris destacats
   Newest first: Més nous primer
   Reply Count: 1 resposta | {replyCount} respostes | {replyCount} respostes
-  View {replyCount} replies: Mostra 1 resposta | Mostra {replyCount} respostes | Mostra {replyCount} respostes
   Hide {replyCount} replies: Oculta 1 resposta | Oculta {replyCount} respostes | Oculta {replyCount} respostes
   View 1 reply from {channelName}: Mostra 1 resposta de {channelName}
   View {replyCount} replies from {channelName} and others: Mostra {replyCount} respostes de {channelName} i altres

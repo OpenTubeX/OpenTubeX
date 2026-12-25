@@ -2739,7 +2739,6 @@ Video:
   Channel Volume Saved: Volumen del canal guardado
   Save Channel Setting: Guardar ajuste del canal…
   Channel Setting Already Set: '{setting} ya tiene el valor {value}'
-  Video has been saved: El video ha sido guardado
   Video has been saved to {playlistName}: El video se ha guardado en {playlistName}
   Video has been removed from {playlistName}: El video se ha eliminado de {playlistName}
   There was a problem saving the video to {playlistName}: Hubo un problema al guardar el video en {playlistName}
@@ -3427,7 +3426,6 @@ Chapters:
   Looping Chapter: 'Repitiendo capítulo: {chapter}'
   Chapter Loop Stopped: 'Se dejó de repetir el capítulo'
   Sync to Video Time: 'Sincronizar con el tiempo del video'
-Mini Player: Minirreproductor
 Comments:
   Watch Failed: "No se pudieron seguir las respuestas del comentario"
   Stop Watching for Replies: "Dejar de seguir respuestas"
@@ -3444,7 +3442,6 @@ Comments:
   Top comments: Mejores comentarios
   Newest first: Los más recientes primero
   Reply Count: 1 respuesta | {replyCount} respuestas | {replyCount} respuestas
-  View {replyCount} replies: Ver 1 respuesta | Ver {replyCount} respuestas | Ver {replyCount} respuestas
   Hide {replyCount} replies: Ocultar 1 respuesta | Ocultar {replyCount} respuestas | Ocultar {replyCount} respuestas
   View 1 reply from {channelName}: Ver 1 respuesta de {channelName}
   View {replyCount} replies from {channelName} and others: Ver {replyCount} respuesta de {channelName} y otros

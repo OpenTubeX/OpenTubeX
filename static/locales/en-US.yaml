@@ -3480,7 +3480,6 @@ Video:
   Channel Volume Saved: Channel Volume Saved
   Save Channel Setting: Save channel setting…
   Channel Setting Already Set: '{setting} already set to {value}'
-  Video has been saved: Video has been saved
   Video has been saved to {playlistName}: Video has been saved to {playlistName}
   Video has been removed from {playlistName}: Video has been removed from {playlistName}
   There was a problem saving the video to {playlistName}: There was a problem saving the video to {playlistName}
@@ -4165,7 +4164,6 @@ Chapters:
   Chapter Loop Stopped: 'Stopped looping chapter'
   Sync to Video Time: Sync to video time
 
-Mini Player: Mini Player
 Comments:
   Watch Failed: "Could not watch the comment for replies"
   Stop Watching for Replies: "Stop watching for replies"
@@ -4186,7 +4184,6 @@ Comments:
   Next timed comment at: "Next comment at {time}"
   This video has no timed comments: "This video has no timed comments"
   Reply Count: 1 reply | {replyCount} replies
-  View {replyCount} replies: View 1 reply | View {replyCount} replies
   Hide {replyCount} replies: Hide 1 reply | Hide {replyCount} replies
   View 1 reply from {channelName}: View 1 reply from {channelName}
   View {replyCount} replies from {channelName} and others: View {replyCount} replies from {channelName} and others

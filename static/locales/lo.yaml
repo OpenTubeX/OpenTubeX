@@ -1635,7 +1635,6 @@ Video:
   Save Channel Setting: ກຳລັງບັນທຶກການຕັ້ງຄ່າຊ່ອງ…
   Channel Setting Already Set: '{setting} ຖືກຕັ້ງເປັນ {value} ຢູ່ແລ້ວ'
   Save Video: ບັນທຶກວິດີໂອ
-  Video has been saved: ບັນທຶກວິດີໂອແລ້ວ
   Video has been saved to {playlistName}: ບັນທຶກວິດີໂອລົງໃນ {playlistName} ແລ້ວ
   Video has been removed from your saved list: ລຶບວິດີໂອອອກຈາກລາຍການທີ່ບັນທຶກໄວ້ແລ້ວ
   Video has been removed from {playlistName}: ລຶບວິດີໂອອອກຈາກ {playlistName} ແລ້ວ
@@ -2064,7 +2063,6 @@ Chapters:
   Open Chapters: ເປີດລາຍການບົດ
   Close Chapters: ປິດລາຍການບົດ
   Copy Timestamp Link: ຄັດລອກລິ້ງທີ່ເວລາ {timestamp}
-Mini Player: ຕົວຫຼິ້ນຂະໜາດນ້ອຍ
 Comments:
   Comments: ຄວາມຄິດເຫັນ
   Comment Count: 1 ຄວາມຄິດເຫັນ | {count} ຄວາມຄິດເຫັນ
@@ -2077,7 +2075,6 @@ Comments:
   Top comments: ຄວາມຄິດເຫັນຍອດນິຍົມ
   Newest first: ໃໝ່ລ່າສຸດກ່ອນ
   Reply Count: 1 ການຕອບກັບ | {replyCount} ການຕອບກັບ
-  View {replyCount} replies: ເບິ່ງ 1 ການຕອບກັບ | ເບິ່ງ {replyCount} ການຕອບກັບ
   Hide {replyCount} replies: ເຊື່ອງ 1 ການຕອບກັບ | ເຊື່ອງ {replyCount} ການຕອບກັບ
   View 1 reply from {channelName}: ເບິ່ງ 1 ການຕອບກັບຈາກ {channelName}
   View {replyCount} replies from {channelName} and others: ເບິ່ງ {replyCount} ການຕອບກັບຈາກ {channelName} ແລະ ຄົນອື່ນໆ

@@ -1,15 +1,13 @@
 #!/usr/bin/env node
 
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join, resolve } from 'node:path'
 import { load as loadYaml } from 'js-yaml'
 import { isMap, parseDocument } from 'yaml'
 
 import { getPluralCategories, MULTIPLE_ONLY_PLURAL_PATHS } from '../../src/renderer/i18n/plurals.js'
 
-const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
-const LOCALES_DIR = resolve(SCRIPT_DIR, '../../static/locales')
+const LOCALES_DIR = resolve(import.meta.dirname, '../../static/locales')
 const AI_LOCALES_DIR = join(LOCALES_DIR, 'ai')
 const SOURCE_LOCALE = 'en-US'
 // de-DE is translated by hand, and en-GB falls back to en-US
@@ -335,4 +333,4 @@ function main() {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main()
+if (import.meta.main) main()

@@ -3436,7 +3436,6 @@ Comments:
   Getting comment replies, please wait: Gaunami atsakymai į komentarą, palaukite
   Reload Comments: Iš naujo įkelti komentarus
   Reply Count: '{replyCount} atsakymas | {replyCount} atsakymai | {replyCount} atsakymų'
-  View {replyCount} replies: Rodyti {replyCount} atsakymą | Rodyti {replyCount} atsakymus | Rodyti {replyCount} atsakymų
   Hide {replyCount} replies: Slėpti {replyCount} atsakymą | Slėpti {replyCount} atsakymus | Slėpti {replyCount} atsakymų
   View 1 reply from {channelName}: Rodyti 1 kanalo {channelName} atsakymą
   View {replyCount} replies from {channelName} and others: Rodyti {replyCount} kanalo {channelName} ir kitų atsakymus

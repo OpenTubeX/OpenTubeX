@@ -3508,7 +3508,6 @@ Comments:
   Getting comment replies, please wait: Pridobivanje odgovorov na komentar. Počakajte …
   Reload Comments: Znova naloži komentarje
   Reply Count: '{replyCount} odgovor | {replyCount} odgovora | {replyCount} odgovori | {replyCount} odgovorov'
-  View {replyCount} replies: Prikaži {replyCount} odgovor | Prikaži {replyCount} odgovora | Prikaži {replyCount} odgovore | Prikaži {replyCount} odgovorov
   Hide {replyCount} replies: Skrij {replyCount} odgovor | Skrij {replyCount} odgovora | Skrij {replyCount} odgovore | Skrij {replyCount} odgovorov
   View 1 reply from {channelName}: Prikaži 1 odgovor kanala {channelName}
   View {replyCount} replies from {channelName} and others: Prikaži {replyCount} odgovorov kanala {channelName} in drugih
