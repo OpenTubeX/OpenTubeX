@@ -3132,12 +3132,7 @@ async function processForegroundSubscriptionResponse(input) {
       preferOriginalChannelNames: preferOriginalChannelNames(),
     }
     if (process.env.IS_ELECTRON) {
-      // Passing a parsed graph through Electron's context bridge copies it on
-      // the renderer thread. Raw JSON strings bypass both parse and stringify.
-      const data = typeof input.data === 'string'
-        ? input.data
-        : await runBackgroundJob('stringify', { value: input.data })
-      return await window.ftElectron.subscriptionAutoRefresh.processFeed({ ...options, data })
+      return await window.ftElectron.subscriptionAutoRefresh.processFeed(options)
     }
     if (process.env.IS_CAPACITOR) {
       return await runBackgroundJob('processSubscriptionFeed', options)
@@ -3153,31 +3148,18 @@ const offloadsSubscriptionFeedParsing = !!process.env.IS_NATIVE
 
 /**
  * Fetches an Innertube `/browse` payload as raw JSON text so off-thread feed
- * parsers can skip main-thread `Response` body encoding and `JSON.parse`.
+ * parsers can skip main-thread `Response` body encoding and `JSON.parse`, and
+ * Electron's context bridge doesn't copy a parsed graph.
  * @param {import('youtubei.js').Innertube} innertube
  * @param {Record<string, unknown>} payload
  */
 async function executeLocalBrowseRaw(innertube, payload) {
-  if (typeof innertube.session?.http?.fetch !== 'function') {
-    const response = await innertube.actions.execute('/browse', payload)
-    return {
-      success: response.success,
-      status_code: response.status_code,
-      rawText: null,
-      data: response.data
-    }
-  }
   const response = await innertube.session.http.fetch('/browse', {
     method: 'POST',
     body: JSON.stringify(payload),
     headers: { 'Content-Type': 'application/json' }
   })
-  return {
-    success: response.ok,
-    status_code: response.status,
-    rawText: await response.text(),
-    data: null
-  }
+  return response.text()
 }
 
 /**
@@ -3208,7 +3190,7 @@ export async function getLocalSubscriptionPlaylistVideos(id, channelId, signal) 
     const raw = await executeLocalBrowseRaw(innertube, { browseId })
     const result = await processForegroundSubscriptionResponse({
       format: 'localPlaylist',
-      data: raw.rawText ?? raw.data,
+      data: raw,
       channelId,
       language: innertube.session.lang,
     })
@@ -3219,8 +3201,7 @@ export async function getLocalSubscriptionPlaylistVideos(id, channelId, signal) 
       })
     }
     if (result) return result.videos
-    const fallbackResponse = { success: raw.success, status_code: raw.status_code, data: raw.data ?? JSON.parse(raw.rawText) }
-    const playlist = new YT.Playlist(null, fallbackResponse)
+    const playlist = new YT.Playlist(null, { data: JSON.parse(raw) })
     return parseInRequestLanguage(innertube, () => parseLocalPlaylistVideos(playlist.items, channelId))
   }
   const playlist = await innertube.getPlaylist(id)
@@ -3237,11 +3218,10 @@ export async function getLocalChannelCollaborations(id, signal) {
 
   if (offloadsSubscriptionFeedParsing) {
     const raw = await executeLocalBrowseRaw(innertube, { browseId: id })
-    const result = await processForegroundSubscriptionResponse({ format: 'local', data: raw.rawText ?? raw.data, feedType: 'collaborations', channelId: id, language: innertube.session.lang })
+    const result = await processForegroundSubscriptionResponse({ format: 'local', data: raw, feedType: 'collaborations', channelId: id, language: innertube.session.lang })
     if (result?.alert) throw new Utils.ChannelError(result.alert)
     if (result) return result.videos
-    const fallbackResponse = { success: raw.success, status_code: raw.status_code, data: raw.data ?? JSON.parse(raw.rawText) }
-    return parseInRequestLanguage(innertube, () => parseLocalChannelCollaborations(new YT.Channel(null, fallbackResponse).videos, id))
+    return parseInRequestLanguage(innertube, () => parseLocalChannelCollaborations(new YT.Channel(null, { data: JSON.parse(raw) }).videos, id))
   }
 
   const response = await innertube.actions.execute('/browse', { browseId: id })
@@ -3266,7 +3246,7 @@ export async function getLocalChannelVideos(id, safetyMode = false, signal) {
         browseId: id,
         params: 'EgZ2aWRlb3PyBgQKAjoA'
       })
-      const result = await processForegroundSubscriptionResponse({ format: 'local', data: raw.rawText ?? raw.data, feedType: 'videos', channelId: id, language: innertube.session.lang })
+      const result = await processForegroundSubscriptionResponse({ format: 'local', data: raw, feedType: 'videos', channelId: id, language: innertube.session.lang })
       if (result?.alert) throw new Utils.ChannelError(result.alert)
       if (result?.needsUploadsPlaylist) {
         try {
@@ -3280,7 +3260,7 @@ export async function getLocalChannelVideos(id, safetyMode = false, signal) {
         }
       }
       if (result) return { name: result.name, thumbnailUrl: result.thumbnailUrl, handle: result.handle, videos: result.videos }
-      response = { success: raw.success, status_code: raw.status_code, data: raw.data ?? JSON.parse(raw.rawText) }
+      response = { data: JSON.parse(raw) }
     } else {
       response = await innertube.actions.execute('/browse', {
         browseId: id,
@@ -3345,13 +3325,13 @@ export async function getLocalChannelLiveStreams(id, signal) {
         browseId: id,
         params: 'EgdzdHJlYW1z8gYECgJ6AA%3D%3D'
       })
-      let result = await processForegroundSubscriptionResponse({ format: 'local', data: raw.rawText ?? raw.data, feedType: 'live', channelId: id, language: innertube.session.lang })
+      let result = await processForegroundSubscriptionResponse({ format: 'local', data: raw, feedType: 'live', channelId: id, language: innertube.session.lang })
       if (result?.alert) throw new Utils.ChannelError(result.alert)
       while (result && result.videos.length === 0 && result.continuation) {
         const page = await executeLocalBrowseRaw(innertube, { continuation: result.continuation })
         const next = await processForegroundSubscriptionResponse({
           format: 'localContinuation',
-          data: page.rawText ?? page.data,
+          data: page,
           feedType: 'live',
           channelId: result.channelId,
           channelName: result.name,
@@ -3365,7 +3345,7 @@ export async function getLocalChannelLiveStreams(id, signal) {
         result.continuation = next.continuation
       }
       if (result) return { name: result.name, thumbnailUrl: result.thumbnailUrl, handle: result.handle, videos: result.videos }
-      response = { success: raw.success, status_code: raw.status_code, data: raw.data ?? JSON.parse(raw.rawText) }
+      response = { data: JSON.parse(raw) }
     } else {
       response = await innertube.actions.execute('/browse', {
         browseId: id,
@@ -3420,10 +3400,10 @@ export async function getLocalChannelCommunity(id, signal) {
         browseId: id,
         params: 'EgVwb3N0c_IGBAoCSgA%3D'
       })
-      const result = await processForegroundSubscriptionResponse({ format: 'local', data: raw.rawText ?? raw.data, feedType: 'posts', channelId: id, language: innertube.session.lang })
+      const result = await processForegroundSubscriptionResponse({ format: 'local', data: raw, feedType: 'posts', channelId: id, language: innertube.session.lang })
       if (result?.alert) throw new Utils.ChannelError(result.alert)
       if (result !== undefined) return result.posts
-      response = { success: raw.success, status_code: raw.status_code, data: raw.data ?? JSON.parse(raw.rawText) }
+      response = { data: JSON.parse(raw) }
     } else {
       response = await innertube.actions.execute('/browse', {
         browseId: id,
