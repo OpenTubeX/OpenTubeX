@@ -284,7 +284,7 @@ import { androidDynamicColors, getSystemAccentColor, registerMaterialTheme } fro
 import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { useColorTranslations } from '../../../composables/colors'
 import { baseThemeGroup, useThemeMode } from '../../../composables/baseThemes'
-import { useSystemDarkMode } from '../../../composables/useSystemDarkMode'
+import { usePhoneLayout } from '../../../composables/usePhoneLayout'
 
 const { t, tm } = useI18n()
 registerMaterialTheme({ materialColorScheme, materialSeedPalette })
@@ -315,7 +315,7 @@ const {
   systemPreview,
 } = useThemeMode()
 
-const systemDark = useSystemDarkMode()
+const systemDark = usePhoneLayout('(prefers-color-scheme: dark)')
 /** The theme list shown in System default mode; single theme modes always show their own. */
 const editing = ref(systemDark.value ? 'dark' : 'light')
 watch(mode, value => {

@@ -1287,16 +1287,10 @@ export async function parseYouTubeRSSFeed(rssString, channelId) {
   // A body that is not a feed (consent page, bot challenge, truncated response)
   // must surface as an error so the caller keeps the cached entries and falls
   // back, instead of treating it as a channel without videos.
-  const { name: channelName, videos } = process.env.IS_ELECTRON
-    ? await window.ftElectron.subscriptionAutoRefresh.processFeed({ format: 'rss', text: rssString, channelId })
-        .catch(() => parseSubscriptionRss(rssString, channelId))
-    : process.env.IS_CAPACITOR
-      ? await runBackgroundJob('processSubscriptionFeed', { format: 'rss', text: rssString, channelId })
-          .catch(() => parseSubscriptionRss(rssString, channelId))
-      : parseSubscriptionRss(rssString, channelId)
+  const { name, videos } = await parseRssFeedOffThread(rssString, channelId)
 
   return {
-    name: channelName,
+    name,
     // Enrichment downloads a watch page per candidate, so cap how many of them
     // a single channel can have in flight at once.
     videos: await enrichSubscriptionRssEntries(videos)

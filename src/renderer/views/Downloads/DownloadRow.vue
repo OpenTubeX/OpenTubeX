@@ -458,8 +458,8 @@ import { downloadErrorMessage, suggestsYtDlpUpdate } from '../../helpers/downloa
 import { isDownloadPlaybackSupported, downloadQueueVideos, playsDownloadFile } from '../../helpers/downloadPlayback'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { savesTwitchChat } from '../../../ytDlpArguments'
-import { canStopRecording, recordingStatusText } from '../../helpers/downloadRecording'
-import { downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadDetailLine, hasDownloadLog, hasDownloadPercent } from '../../helpers/downloadActivity'
+import { recordingStatusText } from '../../helpers/downloadRecording'
+import { canStopRecording, downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadDetailLine, hasDownloadPercent } from '../../helpers/downloadActivity'
 
 // keeps a playlist download from filling the page with one line per video
 const MAX_VISIBLE_DESTINATIONS = 3
@@ -655,7 +655,8 @@ const outputLine = computed(() => downloadOutputLine(props.download))
 const transferText = computed(() => downloadTransferText(props.download, t, locale.value))
 const detailLineShown = computed(() => hasDownloadDetailLine(props.download))
 const progressText = computed(() => [statusText.value, transferText.value].filter(Boolean).join(' • '))
-const hasLog = computed(() => hasDownloadLog(props.download))
+// The apps keep logs in memory, so downloads from before they started have none
+const hasLog = computed(() => props.download.hasLog === true)
 const progressPercentage = computed(() => (
   Number.isFinite(props.download.percent)
     ? Math.min(100, Math.max(0, props.download.percent))
