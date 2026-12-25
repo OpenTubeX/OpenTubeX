@@ -8,6 +8,7 @@ import { isPlayerRoutePath } from '../../tabs/playerDockDestination'
 import { tabs as platformTabs } from '../../platform/tabs'
 import { cloneRoute, normalizeRoute } from '../../tabs/routes'
 import { normalizeTabBarPosition } from '../../constants/tabBarPosition'
+import { areJsonValuesEqual } from '../../helpers/jsonValues'
 
 const MAX_LOGICAL_HISTORY_ENTRIES = 100
 const NAV_HISTORY_DISPLAY_LIMIT = 15
@@ -559,18 +560,8 @@ const actions = {
 
 // Snapshots contain plain serializable data. Keep existing references when IPC
 // supplies equal values so unrelated metadata does not invalidate Vue consumers.
-function equalSnapshot(left, right) {
-  if (left === right) return true
-  if (left == null || right == null || typeof left !== 'object' || typeof right !== 'object') return false
-  if (Array.isArray(left) !== Array.isArray(right)) return false
-  const keys = Object.keys(right)
-  return Object.keys(left).length === keys.length && keys.every(key => (
-    Object.hasOwn(left, key) && equalSnapshot(left[key], right[key])
-  ))
-}
-
 function reuseEqualSnapshot(previous, incoming) {
-  return equalSnapshot(previous, incoming) ? previous : incoming
+  return areJsonValuesEqual(previous, incoming) ? previous : incoming
 }
 
 function reconcileSnapshotList(previous, incoming) {

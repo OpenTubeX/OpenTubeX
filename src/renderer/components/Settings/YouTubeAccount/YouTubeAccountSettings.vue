@@ -192,6 +192,7 @@ import YouTubeSignInPrompt from './YouTubeSignInPrompt.vue'
 import store from '../../../store/index'
 import { ERROR_TOAST_ICON, showToast } from '../../../helpers/utils'
 import { getSelectedYouTubeProfile, getYouTubeSyncKey } from '../../../helpers/youtube-account-state'
+import { errorMessage } from '../../../helpers/accountSync'
 import { supportsNotificationHistory } from '../../../helpers/notificationHistory'
 import { isCommentWatchingEnabled } from '../../../helpers/commentReplyNotifications'
 import {
@@ -233,11 +234,6 @@ function selectProfile(profile) {
 onMounted(() => {
   if (account.value) refreshYouTubeProfiles().catch(error => console.warn('Could not refresh the YouTube channels', error))
 })
-
-/** @param {unknown} error */
-function errorMessage(error) {
-  return error instanceof Error ? error.message : String(error)
-}
 
 // Whether the channel in use has its YouTube watch history paused, on every
 // device. Null until known.
