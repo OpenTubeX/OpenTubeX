@@ -1225,6 +1225,10 @@ Settings:
       On Window Hide: ウィンドウがフォーカスを失うか、別のウィンドウに切り替えたとき
       Wayland Minimize Unsupported: Waylandはウィンドウの最小化をアプリに通知しないため、この条件は利用できません。最小化も対象になる「ウィンドウがフォーカスを失うか、別のウィンドウに切り替えたとき」を使用してください。
       On Tab Change Mini Player: タブを切り替えると、代わりにミニプレーヤーが表示されます。これを使うには、「動画を離れた後も再生を続ける」をオフにしてください。
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "ピクチャーインピクチャーのボタン"
+      Previous and Next: "前の動画と次の動画"
+      Rewind and Fast Forward: "巻き戻しと早送り"
     Keep Playing After Leaving Video: 動画を離れた後も再生を続ける
     Keep Player Visible When Scrolling: スクロールしてもプレーヤーを表示し続ける
     Keep Player Visible When Scrolling Tooltip: プレーヤーはウィンドウの高さの半分以下に収まる場合にのみ固定されます。それ以外の場合（横向きのスマートフォンや幅の広いウィンドウなど）は、代わりにミニプレーヤーが表示されます。
@@ -2235,6 +2239,8 @@ Settings:
       Default Playback Rate: "速度, 倍速, 速く, 遅く"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, ピクチャーインピクチャー, フローティングウィンドウ, ミニプレーヤー"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, ピクチャーインピクチャー, フローティングウィンドウ"
       Normalize Loudness: "音量, 大きい, 小さい, ボリューム"
     Privacy Settings:
       Remember History: "視聴履歴, トラッキング, プライバシー"
@@ -3138,6 +3144,7 @@ Tooltips:
     Pause on Stream Recovery: "動画ストリームが失敗し、プレーヤーが再読み込みするか別の形式やエンジンに切り替えたとき、再生を一時停止し、閉じるまでエラーをプレーヤー上部に表示します。オフにすると再生は続行され、エラーは通知として短時間表示されます。"
     Pause When Muted: "動画をミュートするか音量を 0 にすると一時停止し、音量を再び上げると再開します。Android と iOS では、デバイスのメディア音量にも適用されます。"
     Continue Playback When Screen Is Locked: 'バックグラウンドで音声の再生を続け、Android のメディアコントロールを提供します。アプリが表示されなくなったときに一時停止するには無効にしてください。'
+    Picture in Picture Buttons: "再生と一時停止の横に表示されるボタンです。動画で使用できない場合は、代わりにもう一方のボタンが表示されます。"
     Switch to Audio in Background: 'アプリがバックグラウンドにあるときや画面がオフのときに音声形式で再生し、データ通信量とバッテリーを節約します。ピクチャー・イン・ピクチャーでは動画のままです。アプリを再び開くと動画に戻ります。画面ロック中も再生を続ける設定が必要です。'
     Ignore Headphone Controls: 'Bluetooth デバイス、有線ヘッドホン、キーボードのメディアキーからの再生、一時停止、スキップのコマンドを無視し、イヤホンへの誤タップで再生が中断されないようにします。アプリ内とメディア通知のコントロールは引き続き使用できます。'
     Pause When Headphones Disconnect: '音声を再生している Bluetooth デバイスや有線ヘッドホンの接続が切れたとき、スピーカーで再生を続けずに一時停止します。'

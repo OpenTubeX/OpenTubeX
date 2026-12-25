@@ -1318,6 +1318,10 @@ Settings:
       On Window Hide: Når vindauget mistar fokus eller du byter frå det
       Wayland Minimize Unsupported: Wayland melder ikkje frå til appar når vindauge blir minimerte, så denne utløysaren er ikkje tilgjengeleg. Bruk "Når vindauget mistar fokus eller du byter frå det" i staden. Det omfattar òg minimering.
       On Tab Change Mini Player: Når du byter fane, blir minispelaren vist i staden. For å bruke dette, slå av «Hald fram med avspeling etter at du forlèt ein video».
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Knappar i bilete-i-bilete"
+      Previous and Next: "Førre og neste video"
+      Rewind and Fast Forward: "Spol tilbake og framover"
     Keep Playing After Leaving Video: Hald fram med avspeling etter at du forlèt ein video
     Keep Player Visible When Scrolling: Hald avspelaren synleg når du rullar
     Keep Player Visible When Scrolling Tooltip: Avspelaren vert berre festa så lenge han tek opp høgst halvparten av høgda til vindauget. Elles, til dømes på telefonar i liggjande modus eller i breie vindauge, vert miniavspelaren vist i staden.
@@ -2411,6 +2415,8 @@ Settings:
       Default Playback Rate: "fart, hastigheit, raskare, saktare"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, bilete-i-bilete, flytande vindauge, minispelar"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, bilete-i-bilete, flytande vindauge"
       Normalize Loudness: "volum, lydstyrke, høgt, lågt"
     Privacy Settings:
       Remember History: "visingshistorikk, sporing, personvern"
@@ -3450,6 +3456,7 @@ Tooltips:
     Pause on Stream Recovery: "Når videostraumen feilar og spelaren lastar han inn på nytt eller byter til eit anna format eller ein annan motor, vert avspelinga sett på pause, og feilen vert ståande øvst i spelaren til du lukkar han. Når dette er slått av, held avspelinga fram, og feilen vert vist kort som eit varsel."
     Pause When Muted: "Set videoen på pause når du dempar han eller skrur volumet ned til 0, og held fram når du skrur volumet opp att. På Android og iOS gjeld dette òg medievolumet til eininga."
     Continue Playback When Screen Is Locked: 'Held fram med lydavspeling i bakgrunnen og viser Android-mediekontrollar. Slå av dette for å setje på pause når appen ikkje lenger er synleg.'
+    Picture in Picture Buttons: "Knappane ved sida av Spel av og Pause. Viss dei ikkje er tilgjengelege for ein video, blir dei andre viste i staden."
     Switch to Audio in Background: 'Spelar av lydformat medan appen køyrer i bakgrunnen eller skjermen er av, noko som sparar data og batteri. Bilete-i-bilete held på videoen. Videoen kjem tilbake når du opnar appen att. Krev at avspelinga held fram når skjermen er låst.'
     Ignore Headphone Controls: 'Ignorerer avspelings-, pause- og hoppekommandoar frå Bluetooth-einingar, kabla hovudtelefonar og medietastar på tastatur, slik at utilsikta trykk på øyreplugger ikkje avbryt avspelinga. Kontrollane i appen og i medievarselet fungerer framleis.'
     Pause When Headphones Disconnect: 'Set avspelinga på pause når Bluetooth-eininga eller dei kabla hovudtelefonane som spelar av lyden, vert kopla frå, i staden for å halde fram i høgtalaren.'

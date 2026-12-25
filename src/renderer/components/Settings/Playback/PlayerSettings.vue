@@ -919,6 +919,22 @@
             @change="updateAutoPictureInPictureTriggers"
           />
         </FtSettingsRow>
+        <FtSettingsRow
+          v-if="IS_CAPACITOR && !IS_IOS"
+          :title="t('Settings.Player Settings.Picture in Picture Buttons.Picture in Picture Buttons')"
+          :description="t('Tooltips.Player Settings.Picture in Picture Buttons')"
+          :icon="['fas', 'forward-step']"
+        >
+          <FtSelect
+            hide-label
+            :placeholder="t('Settings.Player Settings.Picture in Picture Buttons.Picture in Picture Buttons')"
+            :value="store.getters.getPictureInPictureButtons"
+            setting-key="pictureInPictureButtons"
+            :select-names="pictureInPictureButtonNames"
+            :select-values="PICTURE_IN_PICTURE_BUTTON_VALUES"
+            @change="store.dispatch('updatePictureInPictureButtons', $event)"
+          />
+        </FtSettingsRow>
         <FtSettingSwitchRow
           v-if="USING_ELECTRON || IS_CAPACITOR"
           setting="keepPlayingOnNavigation"
@@ -1197,6 +1213,11 @@ const dataSaverNames = computed(() => ({
   always: t('Settings.Player Settings.Data Saver.Always'),
   custom: t('Settings.Player Settings.Data Saver.Custom')
 }))
+const PICTURE_IN_PICTURE_BUTTON_VALUES = ['previousNext', 'seek']
+const pictureInPictureButtonNames = computed(() => [
+  t('Settings.Player Settings.Picture in Picture Buttons.Previous and Next'),
+  t('Settings.Player Settings.Picture in Picture Buttons.Rewind and Fast Forward'),
+])
 const FULLSCREEN_LANDSCAPE_ROTATION_VALUES = ['always', 'button', 'never']
 const fullscreenLandscapeRotationNames = computed(() => [
   t('Settings.Player Settings.Landscape Rotation Modes.Always'),

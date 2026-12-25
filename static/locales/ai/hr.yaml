@@ -1228,6 +1228,10 @@ Settings:
       On Window Hide: Kada prozor izgubi fokus ili se prijeđe na drugi prozor
       Wayland Minimize Unsupported: Wayland aplikacijama ne dojavljuje minimiziranje prozora, pa ovaj okidač nije dostupan. Umjesto toga upotrijebite "Kada prozor izgubi fokus ili se prijeđe na drugi prozor", što obuhvaća i minimiziranje.
       On Tab Change Mini Player: Pri promjeni kartice umjesto toga prikazuje se minireproduktor. Za korištenje ove opcije isključite „Nastavi reprodukciju nakon napuštanja videozapisa”.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Gumbi slike u slici"
+      Previous and Next: "Prethodni i sljedeći videozapis"
+      Rewind and Fast Forward: "Premotaj natrag i naprijed"
     Keep Playing After Leaving Video: Nastavi reprodukciju nakon napuštanja videozapisa
     Keep Player Visible When Scrolling: Zadrži reproduktor vidljivim pri pomicanju
     Keep Player Visible When Scrolling Tooltip: Player se prikvači samo dok zauzima najviše polovicu visine prozora. Inače, primjerice na telefonima u vodoravnom položaju ili u širokim prozorima, umjesto toga prikazuje se mini player.
@@ -2247,6 +2251,8 @@ Settings:
       Default Playback Rate: "brzina, brže, sporije"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, slika u slici, plutajući prozor, mini player"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, slika u slici, plutajući prozor"
       Normalize Loudness: "glasnoća, glasno, tiho, zvuk"
     Privacy Settings:
       Remember History: "povijest gledanja, praćenje, privatnost"
@@ -3173,6 +3179,7 @@ Tooltips:
     Pause on Stream Recovery: "Kada video stream ne uspije, a player ga ponovno učita ili prijeđe na drugi format ili pogon, reprodukcija se pauzira i greška ostaje na vrhu playera dok je ne odbaciš. Kada je isključeno, reprodukcija se nastavlja, a greška se kratko prikazuje kao obavijest."
     Pause When Muted: "Pauzira videozapis kada ga utišate ili smanjite glasnoću na 0, a nastavlja ga kada ponovno pojačate glasnoću. Na Androidu i iOS-u to vrijedi i za glasnoću medija na uređaju."
     Continue Playback When Screen Is Locked: 'Nastavlja reprodukciju zvuka u pozadini i pruža Android kontrole medija. Isključite ovo za pauziranje kada aplikacija više nije vidljiva.'
+    Picture in Picture Buttons: "Gumbi pored reprodukcije i pauze. Ako nisu dostupni za videozapis, umjesto njih se prikazuju drugi."
     Switch to Audio in Background: 'Reproducira audioformate dok je aplikacija u pozadini ili je zaslon isključen, čime štedi podatke i bateriju. Slika u slici zadržava video. Video se vraća kad ponovno otvorite aplikaciju. Zahtijeva nastavak reprodukcije kad je zaslon zaključan.'
     Ignore Headphone Controls: 'Zanemaruje naredbe za reprodukciju, pauzu i preskakanje s Bluetooth uređaja, žičanih slušalica i medijskih tipki na tipkovnicama, kako slučajni dodiri slušalica ne bi prekinuli reprodukciju. Kontrole u aplikaciji i u medijskoj obavijesti i dalje rade.'
     Pause When Headphones Disconnect: 'Pauzira reprodukciju kad se Bluetooth uređaj ili žičane slušalice preko kojih ide zvuk odspoje, umjesto da se nastavi na zvučniku.'

@@ -29,6 +29,7 @@ let lastSentPayload = null
 let lastSentAt = 0
 let lastState = null
 let notificationButtons = DEFAULT_MEDIA_NOTIFICATION_BUTTONS
+let pictureInPictureSeek = false
 
 function finiteOr(value, fallback) {
   const number = Number(value)
@@ -44,7 +45,7 @@ export function createAndroidMediaSessionState({
   metadata = null,
   positionState = null,
   actionHandlers = {},
-} = {}, buttons = DEFAULT_MEDIA_NOTIFICATION_BUTTONS) {
+} = {}, buttons = DEFAULT_MEDIA_NOTIFICATION_BUTTONS, seekInPictureInPicture = false) {
   const duration = Math.max(0, finiteOr(positionState?.duration, 0))
   const position = Math.min(duration, Math.max(0, finiteOr(positionState?.position, 0)))
   const playbackRate = Math.max(0, finiteOr(positionState?.playbackRate, 1))
@@ -63,6 +64,8 @@ export function createAndroidMediaSessionState({
     actions,
     // The extra notification buttons in the user's order
     customActions: getMediaNotificationActions(buttons, new Set(actions)),
+    // Whether Picture-in-Picture prefers rewind and fast forward over previous and next
+    pictureInPictureSeek: seekInPictureInPicture,
   }
 }
 
@@ -88,6 +91,7 @@ export function shouldSendAndroidMediaSessionState(previous, next, elapsedMs) {
     previous.artwork !== next.artwork ||
     previous.duration !== next.duration ||
     previous.playbackRate !== next.playbackRate ||
+    previous.pictureInPictureSeek !== next.pictureInPictureSeek ||
     !sameStringList(previous.actions, next.actions) ||
     !sameStringList(previous.customActions, next.customActions)
   ) return true
@@ -103,7 +107,7 @@ export function updateAndroidMediaSession(state) {
   if (!AndroidMediaSession) return
 
   lastState = state
-  const payload = createAndroidMediaSessionState(state, notificationButtons)
+  const payload = createAndroidMediaSessionState(state, notificationButtons, pictureInPictureSeek)
   const now = performance.now()
   if (!shouldSendAndroidMediaSessionState(lastSentPayload, payload, now - lastSentAt)) return
   lastSentPayload = payload
@@ -124,6 +128,17 @@ export function updateAndroidMediaSession(state) {
 export function setAndroidMediaNotificationButtons(buttons) {
   if (sameStringList(buttons, notificationButtons)) return
   notificationButtons = buttons
+  if (lastState) updateAndroidMediaSession(lastState)
+}
+
+/**
+ * Sets the buttons beside play and pause in Picture-in-Picture and updates shown ones.
+ * @param {'previousNext' | 'seek'} buttons
+ */
+export function setAndroidPictureInPictureButtons(buttons) {
+  const seek = buttons === 'seek'
+  if (seek === pictureInPictureSeek) return
+  pictureInPictureSeek = seek
   if (lastState) updateAndroidMediaSession(lastState)
 }
 

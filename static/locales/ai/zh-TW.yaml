@@ -1226,6 +1226,10 @@ Settings:
       On Window Hide: 視窗失去焦點或切換到其他視窗時
       Wayland Minimize Unsupported: Wayland 不會向應用程式回報視窗最小化，因此無法使用這項觸發條件。請改用「視窗失去焦點或切換到其他視窗時」，這也涵蓋視窗最小化的情況。
       On Tab Change Mini Player: 切換頁籤時會改為顯示迷你播放器。若要使用此選項，請關閉「離開影片後繼續播放」。
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "子母畫面按鈕"
+      Previous and Next: "上一部和下一部影片"
+      Rewind and Fast Forward: "倒帶和快轉"
     Keep Playing After Leaving Video: 離開影片後繼續播放
     Keep Player Visible When Scrolling: 捲動時保持播放器可見
     Keep Player Visible When Scrolling Tooltip: 僅當播放器高度不超過視窗高度的一半時才會固定。否則（例如橫向手機或寬視窗），將改為顯示迷你播放器。
@@ -2236,6 +2240,8 @@ Settings:
       Default Playback Rate: "速度, 倍速, 加快, 放慢"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, 浮動視窗, 迷你播放器, 子母畫面"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, 浮動視窗, 子母畫面"
       Normalize Loudness: "音量, 太大聲, 太小聲"
     Privacy Settings:
       Remember History: "觀看紀錄, 追蹤, 隱私"
@@ -3142,6 +3148,7 @@ Tooltips:
     Pause on Stream Recovery: "當影片串流失敗且播放器重新載入或切換至其他格式或引擎時，暫停播放，並在播放器頂端保留錯誤訊息，直到你將其關閉。停用後，播放會繼續，錯誤會以通知短暫顯示。"
     Pause When Muted: "將影片靜音或把音量調到 0 時暫停影片，再次調高音量時繼續播放。在 Android 和 iOS 上，這也適用於裝置的媒體音量。"
     Continue Playback When Screen Is Locked: '在背景繼續播放音訊並提供 Android 媒體控制項。關閉此選項後，應用程式不再顯示時將暫停播放。'
+    Picture in Picture Buttons: "播放和暫停旁邊的按鈕。如果影片不支援這些按鈕，則會顯示另一組按鈕。"
     Switch to Audio in Background: '在應用程式於背景執行或螢幕關閉時播放音訊格式，以節省數據用量與電量。子母畫面會保留影片。重新開啟應用程式後會恢復影片。需要開啟「螢幕鎖定時繼續播放」。'
     Ignore Headphone Controls: '忽略來自藍牙裝置、有線耳機和鍵盤媒體鍵的播放、暫停和跳過指令，避免誤觸耳機中斷播放。應用程式內和媒體通知中的控制項仍可正常使用。'
     Pause When Headphones Disconnect: '正在播放音訊的藍牙裝置或有線耳機中斷連線時暫停播放，而不是改用喇叭繼續播放。'

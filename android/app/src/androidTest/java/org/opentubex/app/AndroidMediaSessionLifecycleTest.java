@@ -71,6 +71,17 @@ public class AndroidMediaSessionLifecycleTest {
             awaitPictureInPictureActions(context, R.string.media_rewind, R.string.media_pause, R.string.media_fast_forward);
             sendState(context, "{\"title\":\"PiP controls\",\"playbackState\":\"paused\"" + actions);
             awaitPictureInPictureActions(context, R.string.media_rewind, R.string.media_play, R.string.media_fast_forward);
+
+            String skip = "\"play\",\"pause\",\"previoustrack\",\"nexttrack\"";
+            String playlist = "{\"title\":\"PiP controls\",\"playbackState\":\"playing\",\"actions\":[" + skip;
+            sendState(context, playlist + ",\"seekbackward\",\"seekforward\"]}");
+            awaitPictureInPictureActions(context, R.string.media_previous, R.string.media_pause, R.string.media_next);
+            sendState(context, playlist + ",\"seekbackward\",\"seekforward\"],\"pictureInPictureSeek\":true}");
+            awaitPictureInPictureActions(context, R.string.media_rewind, R.string.media_pause, R.string.media_fast_forward);
+            // A live stream that can't rewind still offers previous and next.
+            sendState(context, playlist + "],\"pictureInPictureSeek\":true}");
+            awaitPictureInPictureActions(context, R.string.media_previous, R.string.media_pause, R.string.media_next);
+
             context.startService(new Intent(context, AndroidMediaSessionService.class)
                 .setAction(AndroidMediaSessionService.ACTION_UPDATE)
                 .putExtra(AndroidMediaSessionService.EXTRA_STATE, "{\"playbackState\":\"none\"}"));

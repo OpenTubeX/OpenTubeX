@@ -1226,6 +1226,10 @@ Settings:
       On Window Hide: Khi cửa sổ mất lấy nét hoặc bị chuyển ra sau
       Wayland Minimize Unsupported: Wayland không thông báo cho ứng dụng khi cửa sổ được thu nhỏ, nên không dùng được điều kiện này. Hãy dùng "Khi cửa sổ mất lấy nét hoặc bị chuyển ra sau", điều kiện này cũng bao gồm việc thu nhỏ.
       On Tab Change Mini Player: Khi chuyển thẻ, trình phát thu nhỏ sẽ hiện thay thế. Để dùng tùy chọn này, hãy tắt "Tiếp tục phát sau khi rời khỏi video".
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Nút Hình trong hình"
+      Previous and Next: "Video trước và tiếp theo"
+      Rewind and Fast Forward: "Tua lại và tua đi"
     Keep Playing After Leaving Video: Tiếp tục phát sau khi rời khỏi video
     Keep Player Visible When Scrolling: Giữ trình phát hiển thị khi cuộn
     Keep Player Visible When Scrolling Tooltip: Trình phát chỉ được ghim khi chiếm tối đa một nửa chiều cao cửa sổ. Nếu không, chẳng hạn trên điện thoại ở chế độ ngang hoặc trong cửa sổ rộng, trình phát mini sẽ hiển thị thay thế.
@@ -2242,6 +2246,8 @@ Settings:
       Default Playback Rate: "tốc độ, nhanh hơn, chậm hơn"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, cửa sổ nổi, trình phát mini, hình trong hình"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, cửa sổ nổi, hình trong hình"
       Normalize Loudness: "âm lượng, to, nhỏ"
     Privacy Settings:
       Remember History: "lịch sử xem, theo dõi, quyền riêng tư"
@@ -3156,6 +3162,7 @@ Tooltips:
     Pause on Stream Recovery: "Khi luồng video bị lỗi và trình phát tải lại hoặc chuyển sang định dạng hay công cụ khác, video sẽ tạm dừng và lỗi được hiển thị ở đầu trình phát cho đến khi bạn đóng nó. Khi tắt, video tiếp tục phát và lỗi xuất hiện ngắn dưới dạng thông báo."
     Pause When Muted: "Tạm dừng video khi bạn tắt tiếng hoặc giảm âm lượng xuống 0, và tiếp tục phát khi bạn tăng âm lượng trở lại. Trên Android và iOS, điều này cũng áp dụng cho âm lượng nội dung nghe nhìn của thiết bị."
     Continue Playback When Screen Is Locked: 'Tiếp tục phát âm thanh trong nền và cung cấp các nút điều khiển phương tiện của Android. Tắt tùy chọn này để tạm dừng khi ứng dụng không còn hiển thị.'
+    Picture in Picture Buttons: "Các nút bên cạnh Phát và Tạm dừng. Nếu video không hỗ trợ, các nút còn lại sẽ xuất hiện thay thế."
     Switch to Audio in Background: 'Phát định dạng âm thanh khi ứng dụng chạy nền hoặc màn hình tắt, giúp tiết kiệm dữ liệu và pin. Hình trong hình vẫn giữ video. Video sẽ trở lại khi bạn mở lại ứng dụng. Yêu cầu tiếp tục phát khi màn hình bị khóa.'
     Ignore Headphone Controls: 'Bỏ qua các lệnh phát, tạm dừng và bỏ qua từ thiết bị Bluetooth, tai nghe có dây và phím đa phương tiện trên bàn phím, để việc vô tình chạm vào tai nghe không làm gián đoạn phát lại. Các điều khiển trong ứng dụng và trong thông báo đa phương tiện vẫn hoạt động.'
     Pause When Headphones Disconnect: 'Tạm dừng phát khi thiết bị Bluetooth hoặc tai nghe có dây đang phát âm thanh bị ngắt kết nối, thay vì tiếp tục phát qua loa.'

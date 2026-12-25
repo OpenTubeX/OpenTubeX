@@ -1197,6 +1197,10 @@ Settings:
       On Window Hide: Lorsque la fenêtre perd le focus ou que vous passez à une autre fenêtre
       Wayland Minimize Unsupported: Wayland ne signale pas aux applications qu’une fenêtre est réduite. Ce déclencheur est donc indisponible. Utilisez plutôt « Lorsque la fenêtre perd le focus ou que vous passez à une autre fenêtre », qui couvre aussi la réduction.
       On Tab Change Mini Player: Le changement d’onglet affiche le mini-lecteur à la place. Pour utiliser cette option, désactivez « Continuer la lecture après avoir quitté une vidéo ».
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Boutons du mode image dans l’image"
+      Previous and Next: "Vidéo précédente et suivante"
+      Rewind and Fast Forward: "Reculer et avancer"
     Keep Playing After Leaving Video: Continuer la lecture après avoir quitté une vidéo
     Keep Player Visible When Scrolling: Garder le lecteur visible lors du défilement
     Keep Player Visible When Scrolling Tooltip: Le lecteur n’est épinglé que s’il occupe au plus la moitié de la hauteur de la fenêtre. Sinon, par exemple sur les téléphones en mode paysage ou dans les fenêtres larges, le mini-lecteur s’affiche à la place.
@@ -2207,6 +2211,8 @@ Settings:
       Default Playback Rate: "vitesse, accélérer, ralentir, plus rapide, plus lent"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, fenêtre flottante, image dans l’image, mini-lecteur"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, fenêtre flottante, image dans l’image"
       Normalize Loudness: "volume, fort, faible, son"
     Privacy Settings:
       Remember History: "historique de visionnage, pistage, suivi, vie privée"
@@ -3108,6 +3114,7 @@ Tooltips:
     Pause on Stream Recovery: "Lorsque le flux vidéo échoue et que le lecteur le recharge ou passe à un autre format ou moteur, la lecture est mise en pause et l’erreur reste affichée en haut du lecteur jusqu’à ce que vous la fermiez. Si désactivé, la lecture continue et l’erreur s’affiche brièvement sous forme de notification."
     Pause When Muted: "Met la vidéo en pause lorsque vous la coupez ou baissez son volume à 0, et reprend la lecture lorsque vous remontez le volume. Sur Android et iOS, cela s’applique aussi au volume multimédia de l’appareil."
     Continue Playback When Screen Is Locked: 'Maintient la lecture audio en arrière-plan et fournit les commandes multimédias d’Android. Désactivez cette option pour mettre en pause lorsque l’application n’est plus visible.'
+    Picture in Picture Buttons: "Les boutons à côté de Lire et Pause. S’ils ne sont pas disponibles pour une vidéo, les autres s’affichent."
     Switch to Audio in Background: 'Lit les formats audio lorsque l’application est en arrière-plan ou que l’écran est éteint, ce qui économise les données et la batterie. Le Picture-in-Picture conserve la vidéo. La vidéo revient lorsque vous rouvrez l’application. Nécessite de continuer la lecture lorsque l’écran est verrouillé.'
     Ignore Headphone Controls: 'Ignore les commandes de lecture, de pause et de saut provenant des appareils Bluetooth, des écouteurs filaires et des touches multimédias des claviers, afin que les appuis accidentels sur les écouteurs n’interrompent pas la lecture. Les commandes de l’application et de la notification multimédia continuent de fonctionner.'
     Pause When Headphones Disconnect: 'Met la lecture en pause lorsque l’appareil Bluetooth ou le casque filaire qui diffuse le son se déconnecte, au lieu de continuer sur le haut-parleur.'

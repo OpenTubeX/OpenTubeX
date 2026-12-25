@@ -1647,6 +1647,10 @@ Settings:
       On Window Minimize: Beim Minimieren des Fensters
       On Window Hide: Wenn das Fenster den Fokus verliert oder gewechselt wird
       Wayland Minimize Unsupported: Wayland meldet das Minimieren von Fenstern nicht an Anwendungen, daher ist dieser Auslöser nicht verfügbar. Verwende stattdessen „Wenn das Fenster den Fokus verliert oder gewechselt wird“, was das Minimieren ebenfalls abdeckt.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Bild-im-Bild-Schaltflächen"
+      Previous and Next: "Vorheriges und nächstes Video"
+      Rewind and Fast Forward: "Zurückspulen und Vorspulen"
     Keep Playing After Leaving Video: Nach dem Verlassen eines Videos weiter abspielen
     Keep Player Visible When Scrolling: Player beim Scrollen sichtbar halten
     Keep Player Visible When Scrolling Tooltip: Der Player wird nur angeheftet, solange er höchstens die Hälfte der Fensterhöhe einnimmt. Sonst, etwa auf Smartphones im Querformat oder in breiten Fenstern, wird stattdessen der Mini-Player angezeigt.
@@ -2846,6 +2850,8 @@ Settings:
       Default Playback Rate: "geschwindigkeit, schneller, langsamer"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, bild im bild, schwebendes fenster, miniplayer"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, bild im bild, schwebendes fenster"
       Normalize Loudness: "lautstärke, laut, leise"
     Privacy Settings:
       Remember History: "wiedergabeverlauf, verlauf, tracking, datenschutz"
@@ -3996,6 +4002,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: >-
       Spielt Audio im Hintergrund weiter und stellt Android-Mediensteuerungen bereit. Deaktiviere diese Option, um die
       Wiedergabe anzuhalten, sobald die App nicht mehr sichtbar ist.
+    Picture in Picture Buttons: "Die Schaltflächen neben Wiedergabe und Pause. Bietet ein Video sie nicht an, erscheinen stattdessen die anderen."
     Switch to Audio in Background: Spielt Audioformate ab, solange die App im Hintergrund läuft oder der Bildschirm aus ist, und spart so Daten und Akku. Im Bild-in-Bild-Modus bleibt das Video erhalten. Das Video kehrt zurück, sobald du die App wieder öffnest. Erfordert, dass die Wiedergabe bei gesperrtem Bildschirm fortgesetzt wird.
     Ignore Headphone Controls: Ignoriert Befehle zum Abspielen, Pausieren und Überspringen von Bluetooth-Geräten, kabelgebundenen Kopfhörern und Medientasten von Tastaturen, sodass versehentliches Tippen auf Earbuds die Wiedergabe nicht unterbricht. Die Steuerung in der App und in der Medienbenachrichtigung funktioniert weiterhin.
     Pause When Headphones Disconnect: Pausiert die Wiedergabe, wenn das Bluetooth-Gerät oder die kabelgebundenen Kopfhörer, über die der Ton läuft, getrennt werden, statt über den Lautsprecher weiterzuspielen.

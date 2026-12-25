@@ -202,6 +202,7 @@ const PLAYER_VIEWING_TAB_KEYS = new Set([
   'Keep Player Visible When Scrolling Tooltip',
   'Keep Playing After Leaving Video',
   'Keep Status Bar Hidden in Fullscreen',
+  'Picture in Picture Buttons',
   'Rotate Wide Videos to Landscape in Fullscreen',
   'Screenshot',
   'Timestamp Notes'
@@ -864,6 +865,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
     'Caption Appearance': [],
     'Default Viewing Mode': ['Default Viewing Mode', 'Tooltip'],
     'Auto Picture in Picture': ['Auto Picture in Picture'],
+    'Picture in Picture Buttons': ['Picture in Picture Buttons'],
     'Swipe Gestures': ['Left', 'Right', 'Fullscreen Brightness'],
     'Default Media Format': ['Default Media Format'],
     'Default Quality': ['Default Quality'],

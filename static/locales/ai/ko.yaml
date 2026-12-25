@@ -1403,6 +1403,10 @@ Settings:
       On Window Hide: 창이 포커스를 잃거나 다른 창으로 전환할 때
       Wayland Minimize Unsupported: Wayland는 앱에 창 최소화 상태를 알리지 않으므로 이 조건을 사용할 수 없습니다. 최소화도 감지하는 "창이 포커스를 잃거나 다른 창으로 전환할 때"를 대신 사용하세요.
       On Tab Change Mini Player: 탭을 전환하면 대신 미니 플레이어가 표시됩니다. 이 기능을 사용하려면 "동영상을 벗어난 후에도 계속 재생"을 끄세요.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "화면 속 화면 버튼"
+      Previous and Next: "이전 및 다음 동영상"
+      Rewind and Fast Forward: "되감기 및 빨리 감기"
     Keep Playing After Leaving Video: 동영상을 벗어난 후에도 계속 재생
     Keep Player Visible When Scrolling: 스크롤할 때 플레이어 계속 표시
     Keep Player Visible When Scrolling Tooltip: 플레이어는 창 높이의 절반 이하를 차지할 때만 고정됩니다. 그렇지 않으면, 예를 들어 가로 모드의 휴대폰이나 넓은 창에서는 대신 미니 플레이어가 표시됩니다.
@@ -2496,6 +2500,8 @@ Settings:
       Default Playback Rate: "속도, 배속, 빠르게, 느리게"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, 화면 속 화면, 플로팅 창, 미니 플레이어"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, 화면 속 화면, 플로팅 창"
       Normalize Loudness: "볼륨, 음량, 크게, 작게"
     Privacy Settings:
       Remember History: "시청 기록, 추적, 개인정보"
@@ -3530,6 +3536,7 @@ Tooltips:
     Pause on Stream Recovery: "동영상 스트림이 실패하여 플레이어가 다시 불러오거나 다른 형식 또는 엔진으로 전환하면 재생을 일시 정지하고, 닫을 때까지 플레이어 상단에 오류를 표시합니다. 끄면 재생이 계속되고 오류는 알림으로 잠시 표시됩니다."
     Pause When Muted: "동영상을 음소거하거나 볼륨을 0으로 낮추면 일시정지하고, 볼륨을 다시 높이면 재개합니다. Android 및 iOS에서는 기기의 미디어 볼륨에도 적용됩니다."
     Continue Playback When Screen Is Locked: '백그라운드에서 오디오를 계속 재생하고 Android 미디어 컨트롤을 제공합니다. 앱이 더 이상 보이지 않을 때 일시중지하려면 이 옵션을 끄세요.'
+    Picture in Picture Buttons: "재생 및 일시중지 옆의 버튼입니다. 동영상에서 사용할 수 없으면 다른 버튼이 대신 표시됩니다."
     Switch to Audio in Background: '앱이 백그라운드에 있거나 화면이 꺼져 있는 동안 오디오 형식으로 재생하여 데이터와 배터리를 절약합니다. PIP에서는 동영상이 유지됩니다. 앱을 다시 열면 동영상으로 돌아갑니다. 화면이 잠겨 있을 때도 재생 계속 설정이 필요합니다.'
     Ignore Headphone Controls: '블루투스 기기, 유선 헤드폰, 키보드 미디어 키의 재생, 일시정지, 건너뛰기 명령을 무시하여 이어폰을 실수로 탭해도 재생이 중단되지 않습니다. 앱과 미디어 알림의 컨트롤은 계속 작동합니다.'
     Pause When Headphones Disconnect: '오디오를 재생 중인 블루투스 기기나 유선 헤드폰의 연결이 끊기면 스피커로 계속 재생하지 않고 일시정지합니다.'

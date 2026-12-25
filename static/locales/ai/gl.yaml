@@ -1237,6 +1237,10 @@ Settings:
       On Window Hide: Cando a xanela perde o foco ou se cambia a outra
       Wayland Minimize Unsupported: Wayland non informa as aplicacións cando se minimiza unha xanela, polo que este activador non está dispoñible. Usa no seu lugar «Cando a xanela perde o foco ou se cambia a outra», que tamén abrangue a minimización.
       On Tab Change Mini Player: Ao cambiar de lapela amósase o minirreprodutor no seu lugar. Para usar isto, desactiva «Continuar a reprodución ao saír dun vídeo».
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Botóns de Imaxe en imaxe"
+      Previous and Next: "Vídeo anterior e seguinte"
+      Rewind and Fast Forward: "Retroceder e avanzar"
     Keep Playing After Leaving Video: Continuar a reprodución ao saír dun vídeo
     Keep Player Visible When Scrolling: Manter o reprodutor visible ao desprazarse
     Keep Player Visible When Scrolling Tooltip: O reprodutor só se fixa mentres ocupe como máximo a metade da altura da xanela. Se non, como en teléfonos en horizontal ou en xanelas anchas, amósase o minirreprodutor.
@@ -2268,6 +2272,8 @@ Settings:
       Default Playback Rate: "velocidade, máis rápido, máis lento"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, xanela flotante, minirreprodutor, imaxe en imaxe"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, xanela flotante, imaxe en imaxe"
       Normalize Loudness: "volume, alto, baixo, son"
     Privacy Settings:
       Remember History: "historial, historial de visualización, rastrexo, privacidade"
@@ -3201,6 +3207,7 @@ Tooltips:
     Pause on Stream Recovery: "Cando a emisión de vídeo falla e o reprodutor a volve cargar ou cambia a outro formato ou motor, a reprodución ponse en pausa e o erro queda na parte superior do reprodutor ata que o descartes. Se está desactivado, a reprodución continúa e o erro aparece brevemente como notificación."
     Pause When Muted: "Pausa o vídeo cando o silencias ou baixas o volume a 0, e retómao cando volves subir o volume. En Android e iOS, tamén se aplica ao volume multimedia do dispositivo."
     Continue Playback When Screen Is Locked: 'Mantén o audio reproducíndose en segundo plano e fornece controis multimedia de Android. Desactívao para pausar cando a aplicación deixe de estar visible.'
+    Picture in Picture Buttons: "Os botóns xunto a Reproducir e Pausar. Se non están dispoñibles nun vídeo, aparecen os outros."
     Switch to Audio in Background: 'Reproduce formatos de audio mentres a aplicación está en segundo plano ou a pantalla está apagada, o que aforra datos e batería. A imaxe en imaxe mantén o vídeo. O vídeo volve cando abres de novo a aplicación. Require continuar a reprodución coa pantalla bloqueada.'
     Ignore Headphone Controls: 'Ignora as ordes de reprodución, pausa e salto dos dispositivos Bluetooth, os auriculares con cable e as teclas multimedia dos teclados, para que os toques accidentais nos auriculares non interrompan a reprodución. Os controis da aplicación e da notificación multimedia seguen funcionando.'
     Pause When Headphones Disconnect: 'Pausa a reprodución cando se desconecta o dispositivo Bluetooth ou os auriculares con cable polos que soa o audio, en lugar de continuar polo altofalante.'

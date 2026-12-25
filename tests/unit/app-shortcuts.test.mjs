@@ -101,6 +101,7 @@ test('retained startup clicks and running-app clicks navigate and update localiz
     addAudioOutputLostListener: async () => () => {},
     setAndroidMediaButtonsIgnored: () => {},
     setAndroidMediaNotificationButtons: () => {},
+    setAndroidPictureInPictureButtons: () => {},
     setAndroidAppVisible() {},
     setAndroidAppActive() {},
     clearTimeout,

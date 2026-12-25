@@ -1127,6 +1127,8 @@ Settings:
       Default Playback Rate: speed, faster, slower
       Auto Picture in Picture:
         Auto Picture in Picture: PiP, floating window, mini player
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, floating window"
       Normalize Loudness: volume, loud, quiet
     Privacy Settings:
       Remember History: watch history, tracking, privacy
@@ -1933,6 +1935,10 @@ Settings:
       On Window Minimize: When minimizing the window
       On Window Hide: When the window loses focus or is switched away
       Wayland Minimize Unsupported: Wayland does not report window minimize to apps, so this trigger is unavailable. Use "When the window loses focus or is switched away" instead, which also covers minimizing.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Picture-in-Picture buttons"
+      Previous and Next: "Previous and next video"
+      Rewind and Fast Forward: "Rewind and fast forward"
     Keep Playing After Leaving Video: Keep playing after leaving a video
     Keep Player Visible When Scrolling: Keep player visible when scrolling
     Keep Player Visible When Scrolling Tooltip: The player is only pinned while it takes up at most half of the window's height. Otherwise, such as on phones in landscape or in wide windows, the mini player shows instead.
@@ -4385,6 +4391,7 @@ Tooltips:
     Rewind on Resume: Jumps back this many seconds when you resume a paused video, so you can catch the last moments again. Set to 0 to turn it off.
     Minimum Pause Before Rewinding: Only rewinds when the video was paused for at least this long. Set to 0 to rewind after every pause.
     Continue Playback When Screen Is Locked: Keeps audio playing in the background and provides Android media controls. Turn this off to pause when the app is no longer visible.
+    Picture in Picture Buttons: "The buttons beside Play and Pause. If a video doesn't offer them, the others appear instead."
     Switch to Audio in Background: Plays audio formats while the app is in the background or the screen is off, which saves data and battery. Picture-in-Picture keeps the video. The video returns when you open the app again. Requires continuing playback when the screen is locked.
     Ignore Headphone Controls: Ignores play, pause, and skip commands from Bluetooth devices, wired headphones, and keyboard media keys, so accidental earbud taps don't interrupt playback. Controls in the app and in the media notification keep working.
     Pause When Headphones Disconnect: Pauses playback when the Bluetooth device or wired headphones playing the audio disconnect, instead of continuing on the speaker.

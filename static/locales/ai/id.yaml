@@ -1226,6 +1226,10 @@ Settings:
       On Window Hide: Saat jendela kehilangan fokus atau ditinggalkan
       Wayland Minimize Unsupported: Wayland tidak melaporkan jendela yang diminimalkan kepada aplikasi, jadi pemicu ini tidak tersedia. Gunakan "Saat jendela kehilangan fokus atau ditinggalkan", yang juga mencakup tindakan meminimalkan.
       On Tab Change Mini Player: Berganti tab akan menampilkan pemutar mini sebagai gantinya. Untuk menggunakan ini, nonaktifkan “Terus putar setelah meninggalkan video”.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Tombol Gambar-dalam-Gambar"
+      Previous and Next: "Video sebelumnya dan berikutnya"
+      Rewind and Fast Forward: "Mundur dan maju cepat"
     Keep Playing After Leaving Video: Terus putar setelah meninggalkan video
     Keep Player Visible When Scrolling: Tetap tampilkan pemutar saat menggulir
     Keep Player Visible When Scrolling Tooltip: Pemutar hanya disematkan selama tingginya paling banyak setengah tinggi jendela. Jika tidak, misalnya di ponsel dalam mode lanskap atau di jendela lebar, pemutar mini ditampilkan sebagai gantinya.
@@ -2237,6 +2241,8 @@ Settings:
       Default Playback Rate: "kecepatan, lebih cepat, lebih lambat"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, gambar dalam gambar, jendela mengambang, pemutar mini"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, gambar dalam gambar, jendela mengambang"
       Normalize Loudness: "volume, suara, keras, pelan"
     Privacy Settings:
       Remember History: "riwayat tontonan, pelacakan, privasi"
@@ -3155,6 +3161,7 @@ Tooltips:
     Pause on Stream Recovery: "Saat streaming video gagal dan pemutar memuatnya ulang atau beralih ke format atau mesin lain, pemutaran dijeda dan galat tetap ditampilkan di bagian atas pemutar sampai Anda menutupnya. Jika dinonaktifkan, pemutaran berlanjut dan galat muncul sebentar sebagai notifikasi."
     Pause When Muted: "Menjeda video saat Anda membisukannya atau menurunkan volumenya ke 0, dan melanjutkannya saat Anda menaikkan volume lagi. Di Android dan iOS, ini juga berlaku untuk volume media perangkat."
     Continue Playback When Screen Is Locked: 'Menjaga audio tetap diputar di latar belakang dan menyediakan kontrol media Android. Nonaktifkan untuk menjeda saat aplikasi tidak lagi terlihat.'
+    Picture in Picture Buttons: "Tombol di samping Putar dan Jeda. Jika tidak tersedia untuk suatu video, tombol lainnya akan ditampilkan."
     Switch to Audio in Background: 'Memutar format audio selama aplikasi berjalan di latar belakang atau layar mati, sehingga menghemat data dan baterai. Picture-in-Picture tetap menampilkan video. Video kembali saat Anda membuka aplikasi lagi. Memerlukan pemutaran yang berlanjut saat layar terkunci.'
     Ignore Headphone Controls: 'Mengabaikan perintah putar, jeda, dan lewati dari perangkat Bluetooth, headphone berkabel, dan tombol media pada keyboard, sehingga ketukan tidak sengaja pada earbud tidak mengganggu pemutaran. Kontrol di aplikasi dan di notifikasi media tetap berfungsi.'
     Pause When Headphones Disconnect: 'Menjeda pemutaran saat perangkat Bluetooth atau headphone berkabel yang memutar audio terputus, alih-alih melanjutkan di speaker.'

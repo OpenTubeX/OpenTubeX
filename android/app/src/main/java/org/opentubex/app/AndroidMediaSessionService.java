@@ -240,7 +240,11 @@ public class AndroidMediaSessionService extends Service {
             ).build());
         }
         mediaSession.setPlaybackState(playback.build());
-        updatePictureInPictureActions(transportActions(actions, playbackState));
+        updatePictureInPictureActions(transportActions(
+            actions,
+            playbackState,
+            state.optBoolean("pictureInPictureSeek")
+        ));
 
         String nextNotificationSignature = AndroidMediaNotificationState.notificationSignature(
             nextMetadataSignature,
@@ -505,17 +509,33 @@ public class AndroidMediaSessionService extends Service {
         return new RemoteAction(Icon.createWithResource(this, icon), title, title, controlIntent(action, requestCode));
     }
 
-    private List<String> transportActions(Set<String> actions, String playbackState) {
+    /**
+     * Android may show only three Picture-in-Picture buttons, so previous and next
+     * share their places with rewind and fast forward. The video may lack the
+     * preferred ones, such as a live stream that can't rewind.
+     */
+    private static List<String> transportActions(Set<String> actions, String playbackState, boolean preferSeek) {
         List<String> result = new ArrayList<>();
-        if (actions.contains(AndroidMediaActions.PREVIOUS)) result.add(AndroidMediaActions.PREVIOUS);
-        else if (actions.contains(AndroidMediaActions.SEEK_BACKWARD)) result.add(AndroidMediaActions.SEEK_BACKWARD);
+        addFirstAvailable(result, actions, preferSeek, AndroidMediaActions.SEEK_BACKWARD, AndroidMediaActions.PREVIOUS);
 
         String toggle = "playing".equals(playbackState) ? AndroidMediaActions.PAUSE : AndroidMediaActions.PLAY;
         if (actions.contains(toggle)) result.add(toggle);
 
-        if (actions.contains(AndroidMediaActions.NEXT)) result.add(AndroidMediaActions.NEXT);
-        else if (actions.contains(AndroidMediaActions.SEEK_FORWARD)) result.add(AndroidMediaActions.SEEK_FORWARD);
+        addFirstAvailable(result, actions, preferSeek, AndroidMediaActions.SEEK_FORWARD, AndroidMediaActions.NEXT);
         return result;
+    }
+
+    private static void addFirstAvailable(
+        List<String> result,
+        Set<String> actions,
+        boolean preferSeek,
+        String seek,
+        String skip
+    ) {
+        String preferred = preferSeek ? seek : skip;
+        String fallback = preferSeek ? skip : seek;
+        if (actions.contains(preferred)) result.add(preferred);
+        else if (actions.contains(fallback)) result.add(fallback);
     }
 
     private int[] compactActionIndices(List<String> actions) {

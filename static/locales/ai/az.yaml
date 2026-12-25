@@ -1243,6 +1243,10 @@ Settings:
       On Window Hide: Pəncərə fokusu itirdikdə və ya başqa pəncərəyə keçdikdə
       Wayland Minimize Unsupported: Wayland pəncərənin kiçildilməsini tətbiqlərə bildirmir, buna görə bu şərt əlçatan deyil. Əvəzində kiçildilməni də əhatə edən “Pəncərə fokusu itirdikdə və ya başqa pəncərəyə keçdikdə” seçimini istifadə edin.
       On Tab Change Mini Player: Vərəqlər dəyişdirilərkən əvəzinə kiçik oynadıcı göstərilir. Bundan istifadə etmək üçün “Videodan çıxdıqdan sonra oxutmağa davam et” seçimini söndürün.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Şəkil içində şəkil düymələri"
+      Previous and Next: "Əvvəlki və növbəti video"
+      Rewind and Fast Forward: "Geri və irəli çək"
     Keep Playing After Leaving Video: Videodan çıxdıqdan sonra oxutmağa davam et
     Keep Player Visible When Scrolling: Sürüşdürərkən oynadıcını görünən saxla
     Keep Player Visible When Scrolling Tooltip: Pleyer yalnız pəncərə hündürlüyünün ən çox yarısını tutduqda sabitlənir. Əks halda, məsələn, telefonlarda üfüqi rejimdə və ya geniş pəncərələrdə, əvəzinə mini pleyer göstərilir.
@@ -2257,6 +2261,8 @@ Settings:
       Default Playback Rate: "sürət, sürətli, yavaş"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, şəkil içində şəkil, üzən pəncərə, mini oynadıcı"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, şəkil içində şəkil, üzən pəncərə"
       Normalize Loudness: "səs, səs səviyyəsi, yüksək səs, alçaq səs"
     Privacy Settings:
       Remember History: "baxış tarixçəsi, izləmə, məxfilik"
@@ -3179,6 +3185,7 @@ Tooltips:
     Enable Video Zoom: Oynadıcının tənzimləmələr menyusunda miqyas idarəsini göstərir və barmaqlarla sıxaraq və ya klaviatura qısayolları ilə miqyası dəyişməyə, sonra böyüdülmüş videonu sürüşdürməyə imkan verir.
     Enable Seek History: Tətbiq bağlanana qədər hər videoda haradan keçid etdiyinizi yadda saxlayır. Pleyerin parametrlər menyusunda keçid tarixçəsi siyahısını göstərir və onun klaviatura qısayollarını aktivləşdirir.
     Continue Playback When Screen Is Locked: Səsi arxa planda oynatmağa davam edir və Android media idarələrini təmin edir. Tətbiq artıq görünmədikdə oynatmanı dayandırmaq üçün bunu bağlayın.
+    Picture in Picture Buttons: "Oynat və Fasilə yanındakı düymələr. Video üçün əlçatan deyillərsə, onların yerinə digərləri görünür."
     Switch to Audio in Background: 'Tətbiq arxa fonda işlədikdə və ya ekran sönülü olduqda audio formatlarını oxudur, bu da məlumat və batareyaya qənaət edir. Şəkil içində şəkil rejimi videonu saxlayır. Tətbiqi yenidən açdıqda video qayıdır. Ekran kilidli olduqda oxutmanın davam etməsini tələb edir.'
     Ignore Headphone Controls: 'Bluetooth cihazlarından, simli qulaqlıqlardan və klaviaturaların media düymələrindən gələn oynatma, fasilə və keçmə əmrlərini nəzərə almır ki, qulaqcıqlara təsadüfi toxunuşlar oxutmanı dayandırmasın. Tətbiqdəki və media bildirişindəki idarəetmə vasitələri işləməyə davam edir.'
     Pause When Headphones Disconnect: 'Səsi oxudan Bluetooth cihazı və ya simli qulaqlıq ayrıldıqda, dinamikdə davam etmək əvəzinə oxutmaya fasilə verir.'

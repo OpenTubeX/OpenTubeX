@@ -1229,6 +1229,10 @@ Settings:
       On Window Hide: Pan fydd y ffenestr yn colli ffocws neu pan newidir i ffwrdd ohoni
       Wayland Minimize Unsupported: Nid yw Wayland yn rhoi gwybod i apiau pan gaiff ffenestr ei lleihau, felly nid yw'r sbardun hwn ar gael. Defnyddiwch "Pan fydd y ffenestr yn colli ffocws neu pan newidir i ffwrdd ohoni" yn ei le; mae hynny hefyd yn cynnwys lleihau.
       On Tab Change Mini Player: Mae newid tab yn dangos y chwaraewr bach yn lle hynny. I ddefnyddio hyn, diffoddwch “Parhau i chwarae ar ôl gadael fideo”.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Botymau Llun-mewn-Llun"
+      Previous and Next: "Fideo blaenorol a nesaf"
+      Rewind and Fast Forward: "Weindio’n ôl a mynd ymlaen yn gyflym"
     Keep Playing After Leaving Video: Parhau i chwarae ar ôl gadael fideo
     Keep Player Visible When Scrolling: Cadw'r chwaraewr yn weladwy wrth sgrolio
     Keep Player Visible When Scrolling Tooltip: "Dim ond tra bo'n cymryd hanner uchder y ffenestr ar y mwyaf y caiff y chwaraewr ei binio. Fel arall, fel ar ffonau yn y modd tirlun neu mewn ffenestri llydan, dangosir y chwaraewr bach yn lle hynny."
@@ -2246,6 +2250,8 @@ Settings:
       Default Playback Rate: "cyflymder, cyflymach, arafach"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, llun-mewn-llun, ffenestr arnofiol, chwaraewr bach"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, llun-mewn-llun, ffenestr arnofiol"
       Normalize Loudness: "sain, uchel, tawel"
     Privacy Settings:
       Remember History: "hanes gwylio, tracio, preifatrwydd"
@@ -3177,6 +3183,7 @@ Tooltips:
     Pause on Stream Recovery: "Pan fydd y ffrwd fideo yn methu a'r chwaraewr yn ei hail-lwytho neu'n newid i fformat neu beiriant arall, mae chwarae'n cael ei seibio ac mae'r gwall yn aros ar frig y chwaraewr nes i chi ei wrthod. Pan fydd wedi'i analluogi, mae chwarae'n parhau ac mae'r gwall yn ymddangos yn fyr fel hysbysiad."
     Pause When Muted: "Yn seibio'r fideo pan fyddwch yn ei dawelu neu'n troi'r sain i lawr i 0, ac yn ailddechrau pan fyddwch yn troi'r sain yn ôl i fyny. Ar Android ac iOS, mae hyn hefyd yn berthnasol i sain cyfryngau'r ddyfais."
     Continue Playback When Screen Is Locked: 'Yn cadw sain yn chwarae yn y cefndir ac yn darparu rheolyddion cyfryngau Android. Diffoddwch hyn i oedi pan nad yw’r ap yn weladwy mwyach.'
+    Picture in Picture Buttons: "Y botymau wrth ymyl Chwarae a Seibio. Os nad ydyn nhw ar gael ar gyfer fideo, bydd y lleill yn ymddangos yn eu lle."
     Switch to Audio in Background: 'Yn chwarae fformatau sain tra bo’r ap yn y cefndir neu’r sgrin i ffwrdd, sy’n arbed data a batri. Mae Llun-mewn-Llun yn cadw’r fideo. Mae’r fideo’n dychwelyd pan fyddwch yn agor yr ap eto. Mae angen parhau i chwarae pan fydd y sgrin wedi’i chloi.'
     Ignore Headphone Controls: 'Yn anwybyddu gorchmynion chwarae, oedi a hepgor o ddyfeisiau Bluetooth, clustffonau â gwifren ac allweddi cyfryngau ar fysellfyrddau, fel nad yw tapiau damweiniol ar glustffonau yn torri ar draws y chwarae. Mae''r rheolyddion yn yr ap ac yn yr hysbysiad cyfryngau yn dal i weithio.'
     Pause When Headphones Disconnect: 'Yn oedi chwarae pan fydd y ddyfais Bluetooth neu''r clustffonau â gwifren sy''n chwarae''r sain yn datgysylltu, yn lle parhau ar yr uchelseinydd.'

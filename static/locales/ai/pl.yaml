@@ -769,6 +769,10 @@ Settings:
       Off: Wyłączone
     Auto Picture in Picture:
       On Tab Change Mini Player: Przełączanie kart wyświetla zamiast tego mini odtwarzacz. Aby z tego korzystać, wyłącz „Kontynuuj odtwarzanie po opuszczeniu filmu”.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Przyciski trybu „obraz w obrazie”"
+      Previous and Next: "Poprzedni i następny film"
+      Rewind and Fast Forward: "Przewiń do tyłu i do przodu"
     Rewind on Resume: "Przewiń wstecz przy wznowieniu"
     Minimum Pause Before Rewinding: "Minimalna pauza przed przewinięciem"
     Mono Audio: 'Dźwięk mono'
@@ -1669,6 +1673,8 @@ Settings:
       Default Playback Rate: "prędkość, szybkość, szybciej, wolniej"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, obraz w obrazie, pływające okno, miniodtwarzacz"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, obraz w obrazie, pływające okno"
       Normalize Loudness: "głośność, głośno, cicho, wyrównanie głośności"
     Privacy Settings:
       Remember History: "historia oglądania, śledzenie, prywatność"
@@ -2339,6 +2345,7 @@ Tooltips:
     Pause on Stream Recovery: "Gdy strumień wideo zawiedzie, a odtwarzacz załaduje go ponownie lub przełączy się na inny format lub silnik, odtwarzanie zostanie wstrzymane, a błąd pozostanie u góry odtwarzacza, dopóki go nie zamkniesz. Po wyłączeniu odtwarzanie jest kontynuowane, a błąd pojawia się na chwilę jako powiadomienie."
     Pause When Muted: "Wstrzymuje film, gdy go wyciszysz lub zmniejszysz głośność do 0, i wznawia go, gdy ponownie zwiększysz głośność. Na Androidzie i iOS dotyczy to również głośności multimediów urządzenia."
     Continue Playback When Screen Is Locked: 'Utrzymuje odtwarzanie dźwięku w tle i udostępnia elementy sterowania multimediami Androida. Wyłącz, aby wstrzymywać odtwarzanie, gdy aplikacja nie jest już widoczna.'
+    Picture in Picture Buttons: "Przyciski obok odtwarzania i pauzy. Jeśli nie są dostępne dla filmu, zamiast nich pojawiają się pozostałe."
     Switch to Audio in Background: 'Odtwarza formaty audio, gdy aplikacja działa w tle lub ekran jest wyłączony, co oszczędza dane i baterię. Obraz w obrazie zachowuje wideo. Wideo wraca po ponownym otwarciu aplikacji. Wymaga kontynuowania odtwarzania przy zablokowanym ekranie.'
     Ignore Headphone Controls: 'Ignoruje polecenia odtwarzania, wstrzymania i pomijania z urządzeń Bluetooth, słuchawek przewodowych i klawiszy multimedialnych na klawiaturach, aby przypadkowe dotknięcia słuchawek nie przerywały odtwarzania. Elementy sterujące w aplikacji i w powiadomieniu multimedialnym nadal działają.'
     Pause When Headphones Disconnect: 'Wstrzymuje odtwarzanie, gdy urządzenie Bluetooth lub słuchawki przewodowe odtwarzające dźwięk zostaną odłączone, zamiast kontynuować przez głośnik.'

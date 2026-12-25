@@ -30,6 +30,7 @@ test('builds a bounded Android media state for the presented player', () => {
     playbackRate: 1.5,
     actions: ['play', 'pause', 'seekbackward'],
     customActions: ['seekbackward'],
+    pictureInPictureSeek: false,
   })
 })
 
@@ -65,7 +66,7 @@ test('media updates skip steady position ticks and retry rejected requests', asy
   console.error = () => {}
   globalThis.performance = { now: () => time }
   try {
-    const { updateAndroidMediaSession } = await import('../../src/renderer/helpers/androidMediaSession.js?retry-test')
+    const { setAndroidPictureInPictureButtons, updateAndroidMediaSession } = await import('../../src/renderer/helpers/androidMediaSession.js?retry-test')
     const state = {
       playbackState: 'playing',
       positionState: { duration: 120, position: 10, playbackRate: 1 }
@@ -99,10 +100,16 @@ test('media updates skip steady position ticks and retry rejected requests', asy
     await setImmediate()
     assert.equal(calls.length, 4)
 
+    // Choosing other Picture-in-Picture buttons updates the current video's.
+    setAndroidPictureInPictureButtons('seek')
+    await setImmediate()
+    assert.equal(calls.length, 5)
+    assert.equal(calls[4].options.state.pictureInPictureSeek, true)
+
     time = 11400
     updateAndroidMediaSession({ ...state, playbackState: 'none' })
     await setImmediate()
-    assert.deepEqual(calls.map(call => call.method), ['update', 'update', 'update', 'update', 'clear'])
+    assert.deepEqual(calls.map(call => call.method), ['update', 'update', 'update', 'update', 'update', 'clear'])
   } finally {
     capacitor.PluginHeaders = previousHeaders
     capacitor.nativePromise = previousNativePromise

@@ -1097,6 +1097,10 @@ Settings:
       On Window Hide: Kui aken kaotab fookuse või vahetatakse teise akna vastu
       Wayland Minimize Unsupported: Wayland ei teata rakendustele akna minimeerimisest, seega pole see käiviti saadaval. Kasuta selle asemel valikut "Kui aken kaotab fookuse või vahetatakse teise akna vastu", mis hõlmab ka minimeerimist.
       On Tab Change Mini Player: Vahekaardi vahetamisel kuvatakse selle asemel minipleier. Selle kasutamiseks lülita „Jätka esitamist pärast videost lahkumist“ välja.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Pilt-pildis-režiimi nupud"
+      Previous and Next: "Eelmine ja järgmine video"
+      Rewind and Fast Forward: "Keri tagasi ja edasi"
     Keep Playing After Leaving Video: Jätka esitamist pärast videost lahkumist
     Keep Player Visible When Scrolling: Hoia mängija kerimisel nähtaval
     Keep Player Visible When Scrolling Tooltip: Mängija kinnitatakse ainult siis, kui see võtab enda alla kõige rohkem poole akna kõrgusest. Muul juhul, näiteks telefonides horisontaalpaigutuses või laiades akendes, kuvatakse selle asemel minimängija.
@@ -2106,6 +2110,8 @@ Settings:
       Default Playback Rate: "kiirus, kiiremini, aeglasemalt"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, hõljuv aken, pilt pildis, minipleier"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, hõljuv aken, pilt pildis"
       Normalize Loudness: "helitugevus, vali, vaikne, heli"
     Privacy Settings:
       Remember History: "vaatamisajalugu, jälgimine, privaatsus"
@@ -3012,6 +3018,7 @@ Tooltips:
     Pause on Stream Recovery: "Kui videovoog ebaõnnestub ja mängija laadib selle uuesti või lülitub teisele vormingule või mootorile, peatatakse taasesitus ja viga jääb mängija ülaossa, kuni selle sulged. Kui see on välja lülitatud, jätkub taasesitus ja viga kuvatakse lühidalt teavitusena."
     Pause When Muted: "Peatab video, kui selle vaigistad või helitugevuse 0-ni keerad, ja jätkab, kui helitugevuse uuesti suuremaks keerad. Androidis ja iOS-is kehtib see ka seadme meedia helitugevuse kohta."
     Continue Playback When Screen Is Locked: 'Jätab heli taustal mängima ja pakub Androidi meediajuhtelemente. Lülita see välja, et esitus peatataks, kui rakendus pole enam nähtav.'
+    Picture in Picture Buttons: "Nupud esitamise ja peatamise kõrval. Kui need pole video jaoks saadaval, kuvatakse nende asemel teised."
     Switch to Audio in Background: 'Esitab helivorminguid, kui rakendus töötab taustal või ekraan on välja lülitatud, mis säästab andmesidet ja akut. Pilt pildis režiim säilitab video. Video naaseb, kui rakenduse uuesti avad. Eeldab, et esitus jätkub lukustatud ekraaniga.'
     Ignore Headphone Controls: 'Eirab Bluetooth-seadmetest, juhtmega kõrvaklappidest ja klaviatuuride meediaklahvidest tulevaid esitamise, pausi ja vahelejätmise käske, et kogemata kõrvaklappide puudutamine taasesitust ei katkestaks. Rakenduse ja meediateavituse juhtnupud töötavad edasi.'
     Pause When Headphones Disconnect: 'Peatab taasesituse, kui heli esitav Bluetooth-seade või juhtmega kõrvaklapid lahti ühendatakse, selle asemel et jätkata kõlaris.'

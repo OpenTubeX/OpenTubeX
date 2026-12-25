@@ -1291,6 +1291,10 @@ Settings:
       On Window Hide: Kiam la fenestro perdas fokuson aŭ oni ŝanĝas al alia
       Wayland Minimize Unsupported: Wayland ne raportas minimumigon de fenestroj al aplikaĵoj, do ĉi tiu ekigilo ne disponeblas. Uzu anstataŭe "Kiam la fenestro perdas fokuson aŭ oni ŝanĝas al alia", kiu ankaŭ kovras minimumigon.
       On Tab Change Mini Player: Ŝanĝo de langeto anstataŭe montras la ludileton. Por uzi tion, malŝaltu “Daŭrigi ludadon post forlaso de videaĵo”.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Butonoj de la bildenbilda reĝimo"
+      Previous and Next: "Antaŭa kaj sekva video"
+      Rewind and Fast Forward: "Revolvi kaj rapidpluigi"
     Keep Playing After Leaving Video: Daŭrigi ludadon post forlaso de videaĵo
     Keep Player Visible When Scrolling: Teni la ludilon videbla dum rulumado
     Keep Player Visible When Scrolling Tooltip: La ludilo estas fiksita nur dum ĝi okupas maksimume duonon de la alteco de la fenestro. Alie, ekzemple ĉe telefonoj en horizontala orientiĝo aŭ en larĝaj fenestroj, anstataŭe aperas la miniludilo.
@@ -2328,6 +2332,8 @@ Settings:
       Default Playback Rate: "rapido, pli rapide, pli malrapide"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, ŝveba fenestro, bildo en bildo, eta ludilo"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, ŝveba fenestro, bildo en bildo"
       Normalize Loudness: "laŭteco, laŭta, mallaŭta, sono"
     Privacy Settings:
       Remember History: "spekthistorio, spurado, privateco"
@@ -3249,6 +3255,7 @@ Tooltips:
     Pause on Stream Recovery: Kiam la videofluo malsukcesas kaj la ludilo reŝargas ĝin aŭ ŝanĝas al alia formo aŭ motoro, paŭzigi la ludadon kaj teni la eraron supre de la ludilo ĝis vi fermas ĝin. Kiam malŝaltita, la ludado daŭras kaj la eraro aperas mallonge kiel sciigo.
     Pause When Muted: "Paŭzigas la videon kiam vi silentigas ĝin aŭ malaltigas ĝian laŭtecon ĝis 0, kaj daŭrigas ĝin kiam vi denove plialtigas la laŭtecon. Ĉe Android kaj iOS, tio validas ankaŭ por la aŭdvidaĵa laŭteco de la aparato."
     Continue Playback When Screen Is Locked: Daŭrigas la sonludadon fone kaj provizas Android-aŭdvidajn regilojn. Malŝaltu ĉi tion por paŭzigi kiam la aplikaĵo ne plu estas videbla.
+    Picture in Picture Buttons: "La butonoj apud Ludi kaj Paŭzigi. Se ili ne disponeblas por video, la aliaj aperas anstataŭe."
     Switch to Audio in Background: 'Ludas sonformatojn dum la aplikaĵo estas en la fono aŭ la ekrano estas malŝaltita, kio ŝparas datumojn kaj baterion. Bildo-en-bildo konservas la videon. La video revenas kiam vi denove malfermas la aplikaĵon. Postulas daŭrigi la ludadon kiam la ekrano estas ŝlosita.'
     Ignore Headphone Controls: 'Ignoras komandojn por ludi, paŭzi kaj salti el Bluetooth-aparatoj, dratitaj aŭdiloj kaj aŭdvidaj klavoj de klavaroj, por ke hazardaj frapetoj sur aŭdiloj ne interrompu la ludadon. La regiloj en la aplikaĵo kaj en la aŭdvida sciigo plu funkcias.'
     Pause When Headphones Disconnect: 'Paŭzigas la ludadon kiam la Bluetooth-aparato aŭ la dratitaj aŭdiloj, kiuj ludas la sonon, malkonektiĝas, anstataŭ daŭrigi per la laŭtparolilo.'
