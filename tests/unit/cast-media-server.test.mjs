@@ -33,6 +33,36 @@ test('authenticated WebVTT is served locally for GET and HEAD without upstream c
   assert.equal(await head.text(), '')
 })
 
+test('SRT captions are served as the WebVTT that receivers read', async t => {
+  const { promise: largeReleased, resolve: releaseLarge } = Promise.withResolvers()
+  const upstream = createServer(async (request, response) => {
+    if (request.url === '/refused?fmt=srt') return response.writeHead(404).end()
+    if (request.url === '/broken?fmt=srt') return response.writeHead(200, { 'content-encoding': 'gzip' }).end('no gzip')
+    if (request.url === '/large?fmt=srt') {
+      response.on('close', releaseLarge)
+      return response.writeHead(200, { 'content-length': MAX_CAST_SUBTITLE_BYTES + 1 }).write('1')
+    }
+    if (request.url === '/large?fmt=vtt') await largeReleased
+    if (request.url.endsWith('?fmt=vtt')) return response.writeHead(200, { 'content-type': 'text/vtt' }).end('WEBVTT\n\nFallback & more\n')
+    // Part of the SRT can't be converted
+    assert.equal(request.headers.range, undefined)
+    response.writeHead(200, { 'content-type': 'application/x-subrip', 'content-encoding': 'gzip' })
+      .end(gzipSync('1\n00:00:01,000 --> 00:00:02,500\nCaption\n'))
+  })
+  const origin = await listen(upstream)
+  const media = createCastMediaServer({ url: `${origin}/video`, contentType: 'video/mp4' }, '127.0.0.1', 'token')
+  media.setOrigin(await listen(media.server))
+  t.after(() => Promise.all([close(upstream), close(media.server)]))
+  const response = await fetch(media.register(`${origin}/api/timedtext?kind=asr&fmt=srt`, 'text/vtt'), { headers: { range: 'bytes=0-' } })
+  assert.equal(response.status, 200)
+  assert.equal(response.headers.get('content-type'), 'text/vtt')
+  assert.equal(await response.text(), 'WEBVTT\n\n1\n00:00:01.000 --> 00:00:02.500\nCaption\n')
+  for (const path of ['refused', 'broken', 'large']) {
+    const fallback = await fetch(media.register([`${origin}/${path}?fmt=srt`, `${origin}/${path}?fmt=vtt`], 'text/vtt'))
+    assert.equal(await fallback.text(), 'WEBVTT\n\nFallback & more\n', path)
+  }
+})
+
 test('DASH resolve-to-zero XLinks pass through the relay without an upstream request', async t => {
   const zero = 'urn:mpeg:dash:resolve-to-zero:2013'
   const xml = `<MPD xmlns:xlink="http://www.w3.org/1999/xlink"><Period xlink:href="${zero}" xlink:actuate="onLoad"/><Period xlink:href="https://media.test/period.xml"/></MPD>`
