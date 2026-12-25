@@ -20,13 +20,7 @@
       card
       :message="$t('Channel.Posts.Post Load Error')"
     >
-      <FtButton
-        :label="$t('User Playlists.SinglePlaylistView.Retry')"
-        :icon="['fas', 'arrows-rotate']"
-        variant="filled"
-        theme="primary"
-        @click="loadPost"
-      />
+      <FtRetryButton @click="loadPost" />
     </FtStatusMessage>
     <template
       v-else-if="post"
@@ -61,7 +55,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useOwnRoute } from '../composables/useOwnRoute'
 import { useI18n } from 'vue-i18n'
 
-import FtButton from '../components/FtButton/FtButton.vue'
+import FtRetryButton from '../components/FtRetryButton.vue'
 import FtCard from '../components/ft-card/ft-card.vue'
 import FtStatusMessage from '../components/FtStatusMessage/FtStatusMessage.vue'
 import FtCommunityPost from '../components/FtCommunityPost/FtCommunityPost.vue'

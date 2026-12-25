@@ -21,12 +21,8 @@
       :icon="playlistErrorRetryable ? ['fas', 'circle-exclamation'] : ['fas', 'link-slash']"
       :message="playlistError"
     >
-      <FtButton
+      <FtRetryButton
         v-if="playlistErrorRetryable"
-        :label="t('User Playlists.SinglePlaylistView.Retry')"
-        :icon="['fas', 'arrows-rotate']"
-        variant="filled"
-        theme="primary"
         @click="getPlaylistInfo"
       />
     </FtStatusMessage>
@@ -158,13 +154,7 @@
         class="paginationErrorState"
         :message="seasonError"
       >
-        <FtButton
-          :label="t('User Playlists.SinglePlaylistView.Retry')"
-          :icon="['fas', 'arrows-rotate']"
-          variant="filled"
-          theme="primary"
-          @click="listSelectedSeason"
-        />
+        <FtRetryButton @click="listSelectedSeason" />
       </FtStatusMessage>
       <template
         v-else-if="availablePlaylistItems.length > 0 || moreVideoDataAvailable"
@@ -249,13 +239,7 @@
           class="paginationErrorState"
           :message="nextPageError"
         >
-          <FtButton
-            :label="t('User Playlists.SinglePlaylistView.Retry')"
-            :icon="['fas', 'arrows-rotate']"
-            variant="filled"
-            theme="primary"
-            @click="getNextPage"
-          />
+          <FtRetryButton @click="getNextPage" />
         </FtStatusMessage>
         <FtAutoLoadNextPageWrapper
           v-else-if="moreVideoDataAvailable && !isLoadingMore && !loadingPagesForSearch && !loadingPagesForSort"
@@ -302,6 +286,7 @@ import PlaylistInfo from '../../components/PlaylistInfo/PlaylistInfo.vue'
 import FtListVideoNumbered from '../../components/FtListVideoNumbered/FtListVideoNumbered.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
+import FtRetryButton from '../../components/FtRetryButton.vue'
 import FtElementList from '../../components/FtElementList/FtElementList.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'

@@ -52,13 +52,7 @@
         v-if="currentTabFailed && !isCurrentTabLoading"
         :message="$t('Channel.Tab Load Error')"
       >
-        <FtButton
-          :label="$t('User Playlists.SinglePlaylistView.Retry')"
-          :icon="['fas', 'arrows-rotate']"
-          variant="filled"
-          theme="primary"
-          @click="retryTab(currentTab)"
-        />
+        <FtRetryButton @click="retryTab(currentTab)" />
       </FtStatusMessage>
       <ChannelAbout
         v-if="currentTab === 'about' && !isElementListLoading && !currentTabFailed"
@@ -393,12 +387,8 @@
       :icon="channelLoadFailed ? ['fas', 'circle-exclamation'] : ['fas', 'link-slash']"
       :message="errorMessage"
     >
-      <FtButton
+      <FtRetryButton
         v-if="channelLoadFailed"
-        :label="$t('User Playlists.SinglePlaylistView.Retry')"
-        :icon="['fas', 'arrows-rotate']"
-        variant="filled"
-        theme="primary"
         @click="retryChannel"
       />
     </FtStatusMessage>
@@ -429,6 +419,7 @@ import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
+import FtRetryButton from '../../components/FtRetryButton.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
 
 import store from '../../store/index'

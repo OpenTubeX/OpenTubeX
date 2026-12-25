@@ -32,13 +32,7 @@
       class="summaryStatus"
       :message="t('Video.Failed to load AI summary')"
     >
-      <FtButton
-        :label="t('User Playlists.SinglePlaylistView.Retry')"
-        :icon="['fas', 'arrows-rotate']"
-        variant="filled"
-        theme="primary"
-        @click="loadSummary"
-      />
+      <FtRetryButton @click="loadSummary" />
     </FtStatusMessage>
     <FtStatusMessage
       v-else-if="paragraphs.length === 0"
@@ -80,6 +74,7 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../FtButton/FtButton.vue'
+import FtRetryButton from '../FtRetryButton.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import FtLoader from '../FtLoader/FtLoader.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'

@@ -88,13 +88,7 @@
           v-else-if="currentTab === 'shorts' ? shortsLoadFailed : loadFailed"
           :message="$t('Hashtag.Load Error')"
         >
-          <FtButton
-            :label="$t('User Playlists.SinglePlaylistView.Retry')"
-            :icon="['fas', 'arrows-rotate']"
-            variant="filled"
-            theme="primary"
-            @click="currentTab === 'shorts' ? changeTab('shorts') : reloadHashtag()"
-          />
+          <FtRetryButton @click="currentTab === 'shorts' ? changeTab('shorts') : reloadHashtag()" />
         </FtStatusMessage>
         <FtStatusMessage
           v-else
@@ -125,7 +119,7 @@
 import { computed, onMounted, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { FtIcon } from '@opentubex/icons'
 import FtCard from '../../components/ft-card/ft-card.vue'
-import FtButton from '../../components/FtButton/FtButton.vue'
+import FtRetryButton from '../../components/FtRetryButton.vue'
 import FtElementList from '../../components/FtElementList/FtElementList.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtTabs from '../../components/FtTabs/FtTabs.vue'

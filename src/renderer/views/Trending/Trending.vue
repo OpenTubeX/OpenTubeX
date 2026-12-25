@@ -123,12 +123,8 @@
           :icon="isBackendSupported ? ['fas', 'circle-exclamation'] : ['fas', 'server']"
           :message="currentErrorMessage"
         >
-          <FtButton
+          <FtRetryButton
             v-if="isBackendSupported"
-            :label="t('User Playlists.SinglePlaylistView.Retry')"
-            :icon="['fas', 'arrows-rotate']"
-            variant="filled"
-            theme="primary"
             @click="getTrendingInfo(true)"
           />
         </FtStatusMessage>
@@ -149,7 +145,7 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import FtButton from '../../components/FtButton/FtButton.vue'
+import FtRetryButton from '../../components/FtRetryButton.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtFixedBackground from '../../components/FtFixedBackground/FtFixedBackground.vue'

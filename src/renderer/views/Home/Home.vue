@@ -313,11 +313,7 @@
               role="status"
               :message="t('Home Page.Recommendations unavailable')"
             >
-              <FtButton
-                :label="t('User Playlists.SinglePlaylistView.Retry')"
-                :icon="['fas', 'arrows-rotate']"
-                variant="filled"
-                theme="primary"
+              <FtRetryButton
                 :disabled="recommendationsLoading"
                 @click="refreshRecommendations"
               />
@@ -841,6 +837,7 @@ import FtBlockedItem from '../../components/FtBlockedItem/FtBlockedItem.vue'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { downloadActivityText } from '../../helpers/downloadActivity'
 import FtButton from '../../components/FtButton/FtButton.vue'
+import FtRetryButton from '../../components/FtRetryButton.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtButtonGroup from '../../components/FtButtonGroup/FtButtonGroup.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
