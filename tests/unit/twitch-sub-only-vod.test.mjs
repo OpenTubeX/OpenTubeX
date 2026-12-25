@@ -139,10 +139,10 @@ test('stalled seekbar previews have a short deadline without preventing Twitch V
 })
 
 test('uses each Twitch transport stream quality’s declared H.264 codec', async () => {
-  const segment = (profile, constraints, level) => {
+  const segment = (header, profile, constraints, level) => {
     const bytes = Buffer.alloc(188)
     bytes[0] = 0x47
-    Buffer.from([0, 0, 1, 0x67, profile, constraints, level]).copy(bytes, 24)
+    Buffer.from([0, 0, 1, header, profile, constraints, level]).copy(bytes, 24)
     return bytes
   }
   const fetcher = async (url, options) => {
@@ -160,11 +160,12 @@ test('uses each Twitch transport stream quality’s declared H.264 codec', async
     }
     if (url.endsWith('/chunked/segment-1.ts')) {
       assert.equal(options.headers.Range, 'bytes=0-65535')
-      return new Response(segment(0x64, 0, 0x28))
+      // Encoders set the priority bits of the header differently
+      return new Response(segment(0x27, 0x64, 0, 0x28))
     }
     if (url.endsWith('/480p30/segment-1.ts')) {
       assert.equal(options.headers.Range, 'bytes=0-65535')
-      return new Response(segment(0x4d, 0x40, 0x1f))
+      return new Response(segment(0x67, 0x4d, 0x40, 0x1f))
     }
     return new Response('', { status: 404 })
   }

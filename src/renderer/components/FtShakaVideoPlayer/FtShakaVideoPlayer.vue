@@ -718,10 +718,6 @@ const props = defineProps({
     type: String,
     default: 'chapters'
   },
-  chaptersSrc: {
-    type: String,
-    default: ''
-  },
   storyboardSrc: {
     type: String,
     default: ''

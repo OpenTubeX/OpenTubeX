@@ -265,7 +265,7 @@
             force-dropdown
             mobile-sheet
           >
-            <FtAddToPlaylistDropdown :video-data="addToPlaylistVideoData" />
+            <FtAddToPlaylistDropdown :video-data="playlistVideoData" />
           </FtIconButton>
           <FtIconButton
             v-if="inToolbar('quickBookmark')"
@@ -541,9 +541,10 @@ const props = defineProps({
     type: Number,
     required: true
   },
-  premiereDate: {
-    type: Date,
-    default: undefined
+  /** What saving the video to a playlist stores */
+  playlistVideoData: {
+    type: Object,
+    required: true
   },
   viewCount: {
     type: Number,
@@ -598,10 +599,6 @@ const props = defineProps({
   /** @type {import('vue').PropType<() => { index: number, reverse: boolean, shuffle: boolean, loop: boolean }>} */
   getPlaylistState: {
     type: Function,
-    required: true
-  },
-  lengthSeconds: {
-    type: Number,
     required: true
   },
   videoThumbnail: {
@@ -1077,18 +1074,6 @@ useMediaSessionMetadata(() => ({
 const showPlaylists = computed(() => !store.getters.getHidePlaylists)
 const isInAnyPlaylist = computed(() => store.getters.getPlaylistVideoCounts.has(props.id))
 
-// Descriptions are omitted from saved playlist entries.
-const addToPlaylistVideoData = computed(() => ({
-  videoId: props.id,
-  title: props.title,
-  author: props.channelName,
-  authorId: props.channelId,
-  lengthSeconds: props.lengthSeconds,
-  published: props.published,
-  ...(props.viewCount != null ? { viewCount: props.viewCount } : {}),
-  premiereDate: props.premiereDate
-}))
-
 const quickBookmarkPlaylist = computed(() => store.getters.getQuickBookmarkPlaylist)
 
 const quickBookmarkThumbnail = computed(() => {
@@ -1134,22 +1119,11 @@ function toggleQuickBookmarked() {
 }
 
 async function addToQuickBookmarkPlaylist() {
-  const videoData = {
-    videoId: props.id,
-    title: props.title,
-    author: props.channelName,
-    authorId: props.channelId,
-    lengthSeconds: props.lengthSeconds,
-    published: props.published,
-    ...(props.viewCount != null ? { viewCount: props.viewCount } : {}),
-    premiereDate: props.premiereDate
-  }
-
   const playlistName = quickBookmarkPlaylist.value.playlistName
 
   const saved = await store.dispatch('addVideo', {
     _id: quickBookmarkPlaylist.value._id,
-    videoData,
+    videoData: { ...props.playlistVideoData },
   })
 
   showToast({

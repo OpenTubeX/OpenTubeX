@@ -628,12 +628,6 @@ let isUnmounted = false
 let userScrollGeneration = 0
 /** @type {number | null} */
 let startLiveChatFrame = null
-/** @type {ReturnType<typeof setTimeout> | null} */
-let finishLoadingTimer = null
-let skeletonShownAt = 0
-
-/** Avoid replacing a fast-loading skeleton before it can be perceived. */
-const MINIMUM_SKELETON_DURATION_MS = 1000
 
 /**
  * Replay messages, and their removals, that were fetched but that the player hasn't reached yet.
@@ -791,10 +785,6 @@ onBeforeUnmount(() => {
     cancelAnimationFrame(startLiveChatFrame)
     startLiveChatFrame = null
   }
-  if (finishLoadingTimer !== null) {
-    clearTimeout(finishLoadingTimer)
-    finishLoadingTimer = null
-  }
   clearSuperChatTimers()
   handleEnd()
 })
@@ -807,7 +797,6 @@ onMounted(() => {
   // Setup can finish after a cached continuation has already returned. Starting
   // on the next frame guarantees the loading skeleton is painted before chat
   // polling begins, so it covers the real request instead of flashing afterward.
-  skeletonShownAt = performance.now()
   startLiveChatFrame = requestAnimationFrame(() => {
     startLiveChatFrame = null
     initializeLiveChat()
@@ -855,14 +844,13 @@ function enableLiveChat() {
   chatFailed.value = false
   showEnableChat.value = false
   isLoading.value = true
-  skeletonShownAt = performance.now()
   getLiveChatLocal()
 }
 
 async function getLiveChatLocal() {
   let videoInfo
   try {
-    videoInfo = await getLocalVideoInfo(props.videoId)
+    videoInfo = (await getLocalVideoInfo(props.videoId)).info
   } catch (error) {
     if (!isUnmounted) {
       console.error(error)
@@ -1005,33 +993,13 @@ function handleStart(initialData) {
     deliverComments(initialLiveComments)
   }
 
-  finishLoading()
+  isLoading.value = false
+  scrollToLiveAfterLayout()
 
   if (isReplay.value) {
     releaseReplayComments()
     requestMoreReplayComments()
   }
-}
-
-function finishLoading() {
-  const remainingDuration = MINIMUM_SKELETON_DURATION_MS - (performance.now() - skeletonShownAt)
-
-  if (finishLoadingTimer !== null) {
-    clearTimeout(finishLoadingTimer)
-    finishLoadingTimer = null
-  }
-
-  if (remainingDuration <= 0) {
-    isLoading.value = false
-    scrollToLiveAfterLayout()
-    return
-  }
-
-  finishLoadingTimer = setTimeout(() => {
-    finishLoadingTimer = null
-    isLoading.value = false
-    scrollToLiveAfterLayout()
-  }, remainingDuration)
 }
 
 /**
@@ -1540,4 +1508,5 @@ function scrollToBottom(behavior = scrollingBehaviour.value) {
 
 </script>
 
+<style scoped src="./LiveChatBase.css" />
 <style scoped src="./WatchVideoLiveChat.css" />

@@ -423,7 +423,10 @@ async function loadMore() {
   }
 }
 
-onBeforeUnmount(() => loadController?.abort())
+onBeforeUnmount(() => {
+  loadGeneration++
+  loadController?.abort()
+})
 
 watch([() => route.query.platform, () => route.query.id, currentTab, filtersKey], loadCategory, { immediate: true })
 </script>

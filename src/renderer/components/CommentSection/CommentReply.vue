@@ -103,6 +103,8 @@
           v-if="reply.isMember && typeof reply.memberIconUrl === 'string'"
           :fallback-icon="['fas', 'user-check']"
           :src="reply.memberIconUrl"
+          :title="$t('Comments.Member')"
+          :aria-label="$t('Comments.Member')"
           class="commentMemberIcon"
           alt=""
         />
@@ -514,5 +516,5 @@ const emit = defineEmits([
 ])
 </script>
 
-<style scoped src="./CommentSection.css" />
+<style scoped src="./Comment.css" />
 <style scoped src="./CommentReply.css" />

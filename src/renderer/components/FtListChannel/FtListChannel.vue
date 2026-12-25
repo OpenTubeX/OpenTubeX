@@ -124,6 +124,7 @@ import FtRetryImage from '../FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
 import { computed, inject, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { isRendered } from '../../helpers/rendered'
+import { observeChannelResize, unobserveChannelResize, useMetadataWrapped } from '../../composables/useMetadataWrapped'
 
 import FtSubscribeButton from '../FtSubscribeButton/FtSubscribeButton.vue'
 import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
@@ -172,17 +173,7 @@ const isAiSlopWarned = computed(() => isOnAiSlopList(store.getters.getAiSlopWarn
 
 const enableChannelLinks = computed(() => !store.getters.getDisableChannelLinks)
 
-const metadataLine = useTemplateRef('metadataLine')
-const metadataWrapped = ref(false)
-/** @type {Element[]} */
-let observedMetadataElements = []
-
-function updateMetadataWrapping() {
-  if (!metadataLine.value || !isRendered(metadataLine.value)) return
-  const [firstItem, secondItem] = metadataLine.value.children
-  metadataWrapped.value = firstItem != null && secondItem != null &&
-    Math.abs(firstItem.getBoundingClientRect().top - secondItem.getBoundingClientRect().top) > 1
-}
+const metadataWrapped = useMetadataWrapped(useTemplateRef('metadataLine'))
 
 const infoAndSubscribe = useTemplateRef('infoAndSubscribe')
 const compactSubscribe = ref(false)
@@ -229,29 +220,9 @@ function observeSubscribeButton() {
 
 watch(hideUnsubscribeButton, observeSubscribeButton, { flush: 'post' })
 
-onMounted(() => {
-  updateMetadataWrapping()
+onMounted(observeSubscribeButton)
 
-  if (typeof ResizeObserver !== 'function') {
-    updateSubscribeLayout()
-    return
-  }
-
-  observedMetadataElements = [metadataLine.value, ...metadataLine.value.children]
-  for (const item of observedMetadataElements) {
-    observeChannelResize(item, updateMetadataWrapping)
-  }
-
-  observeSubscribeButton()
-})
-
-onBeforeUnmount(() => {
-  for (const item of observedMetadataElements) {
-    unobserveChannelResize(item, updateMetadataWrapping)
-  }
-  observedMetadataElements = []
-  unobserveSubscribeElements()
-})
+onBeforeUnmount(unobserveSubscribeElements)
 
 let id = ''
 let thumbnail = ''
@@ -342,43 +313,6 @@ function parseInvidiousData() {
   }
 
   description = props.data.description
-}
-</script>
-
-<script>
-/** @type {ResizeObserver | null} */
-let sharedChannelResizeObserver = null
-/** @type {WeakMap<Element, Set<() => void>>} */
-const channelResizeHandlers = new WeakMap()
-
-function observeChannelResize(element, handler) {
-  sharedChannelResizeObserver ??= new ResizeObserver((entries) => {
-    const pending = new Set()
-    for (const entry of entries) {
-      const handlers = channelResizeHandlers.get(entry.target)
-      if (handlers) {
-        for (const callback of handlers) pending.add(callback)
-      }
-    }
-    for (const callback of pending) callback()
-  })
-  let handlers = channelResizeHandlers.get(element)
-  if (!handlers) {
-    handlers = new Set()
-    channelResizeHandlers.set(element, handlers)
-    sharedChannelResizeObserver.observe(element)
-  }
-  handlers.add(handler)
-}
-
-function unobserveChannelResize(element, handler) {
-  const handlers = channelResizeHandlers.get(element)
-  if (!handlers) return
-  handlers.delete(handler)
-  if (handlers.size === 0) {
-    channelResizeHandlers.delete(element)
-    sharedChannelResizeObserver?.unobserve(element)
-  }
 }
 </script>
 

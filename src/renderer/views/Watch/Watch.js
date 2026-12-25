@@ -81,7 +81,6 @@ import { getRequestLanguage, getYouTubeTextLanguage, parseInRequestLanguage, par
 import { addAppExitTask, trackAppExitWrite } from '../../helpers/appExit.js'
 import { parseLocalVideoMusicTracks, parseVideoMusicTracks } from '../../helpers/video-music'
 import {
-  buildChaptersVttFile,
   buildVTTFileLocally,
   formatNumber,
   formatSubscriberCount,
@@ -720,7 +719,9 @@ export default defineComponent({
         lengthSeconds: this.videoLengthSeconds,
         published: this.videoPublished,
         ...(this.videoViewCount != null ? { viewCount: this.videoViewCount } : {}),
-        premiereDate: this.premiereDate
+        premiereDate: this.premiereDate,
+        isMembersOnly: this.restrictedPlaybackError === 'members' || this.isMembersOnlyVideo === true,
+        ...(this.isMusicVideo ? { isMusic: true } : {})
       }
     },
     historyEntry: function () {
@@ -984,16 +985,6 @@ export default defineComponent({
     },
     useReturnYouTubeDislikes: function () {
       return this.$store.getters.getUseReturnYouTubeDislikes
-    },
-
-    chaptersSrc() {
-      if (this.videoChapters.length > 0) {
-        const vttText = buildChaptersVttFile(this.videoChapters)
-
-        return `data:text/vtt,${encodeURIComponent(vttText)}`
-      } else {
-        return ''
-      }
     },
 
     ...shortsComputed,
