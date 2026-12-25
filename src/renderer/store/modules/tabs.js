@@ -16,8 +16,7 @@ const HALF_NAV_HISTORY_DISPLAY_LIMIT = Math.trunc(NAV_HISTORY_DISPLAY_LIMIT / 2)
 
 // Playback positions by tab, which change on every time update. Keeping them
 // out of the state lets Watch set them without a mutation.
-// Unit tests run this module without Vue
-const watchTimestampsByTabId = typeof shallowReactive === 'function' ? shallowReactive(Object.create(null)) : Object.create(null)
+const watchTimestampsByTabId = shallowReactive(Object.create(null))
 
 /**
  * @param {string} tabId

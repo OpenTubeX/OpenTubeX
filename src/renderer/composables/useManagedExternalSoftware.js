@@ -383,17 +383,8 @@ export function useManagedExternalSoftware({ store, t, showProgressStartToast })
 
   const MANAGED_TOOLS_UPDATE_PREVIEW_EVENT = 'opentubex:preview-managed-tools-update'
 
-  /**
-   * Allows the real actionable update prompt to be previewed from DevTools.
-   * @param {Event} event
-   */
-  function previewManagedExternalSoftwareUpdatePrompt(event) {
-    const detail = event instanceof CustomEvent ? event.detail : null
-    const availableUpdates = Array.isArray(detail)
-      ? detail.filter(binary => binary === 'yt-dlp' || binary === 'ffmpeg')
-      : []
-    showManagedExternalSoftwareUpdatePrompt(availableUpdates.length > 0 ? [...new Set(availableUpdates)] : ['yt-dlp'])
-  }
+  /** Lets E2E tests show the update prompt. */
+  const previewManagedExternalSoftwareUpdatePrompt = ({ detail }) => showManagedExternalSoftwareUpdatePrompt(detail)
 
   /**
    * Sets up or updates the managed tools as the settings ask, and follows

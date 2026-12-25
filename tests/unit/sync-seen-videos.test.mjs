@@ -234,6 +234,7 @@ async function cacheFixture(applied = true, logger = console) {
     handlers,
     context: {
       state,
+      rootGetters: {},
       commit: (type, payload) => mutations[type](state, payload),
       dispatch: async (type, payload) => recorded.push([type, structuredClone(payload)]),
     },

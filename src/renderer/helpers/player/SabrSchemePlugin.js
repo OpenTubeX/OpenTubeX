@@ -79,8 +79,8 @@ const ShakaError = shaka.util.Error
  * @property {number} cumulativeBackOffRequested
  * @property {number} cumulativeRetries
  * @property {number} startedAtMs
- * @property {(() => number) | undefined} getBufferedAheadSeconds
- * @property {(() => number) | undefined} getPlaybackRate
+ * @property {() => number} getBufferedAheadSeconds
+ * @property {() => number} getPlaybackRate
  * @property {string} scheme
  * @property {() => void} mintPoToken mints another token for a session pending attestation
  * @property {{ afterMs: number, beforeMs: number }} liveTimeBounds - the requested live segment lies between these times
@@ -587,7 +587,7 @@ async function doRequest(
     let shouldReloadDueToBackoffLoop = false
     let waitedForBackoff = false
     const hasDeliveredMedia = () => currentState.sabrStreamState.deliveredMediaFor.has(operationInputs.streamKind)
-    const needsMedia = () => (currentState.getBufferedAheadSeconds?.() ?? 0) < WITHHELD_MEDIA_RELOAD_BUFFER_SECONDS
+    const needsMedia = () => currentState.getBufferedAheadSeconds() < WITHHELD_MEDIA_RELOAD_BUFFER_SECONDS
     while (currentState.sabrStreamState.backoffUntilMs > Date.now()) {
       waitedForBackoff = true
       const currentBackoffTimeMs = currentState.sabrStreamState.backoffUntilMs - Date.now()
@@ -598,7 +598,7 @@ async function doRequest(
       // At the live edge, SABR paces every segment with a short backoff while
       // a few seconds still play. Captions never hold playback back.
       if (operationInputs.streamKind !== 'text') {
-        const bufferedMs = (currentState.getBufferedAheadSeconds?.() ?? 0) * 1000 / (currentState.getPlaybackRate?.() || 1)
+        const bufferedMs = currentState.getBufferedAheadSeconds() * 1000 / (currentState.getPlaybackRate() || 1)
         const playableMs = hasDeliveredMedia() ? bufferedMs - BACKOFF_STALL_BUFFER_MS : 0
         if (playableMs > 0) {
           waitMs = Math.min(waitMs, Math.max(playableMs, BACKOFF_BUFFER_POLL_MS))
@@ -1186,7 +1186,6 @@ export function setupSabrScheme(sabrData, getPlayer, getManifest, playerWidth, p
         drcEnabled: false,
         enableVoiceBoost: false,
         bandwidthEstimate: 0,
-        playbackRate: 1,
         width: playerWidth.value,
         height: playerHeight.value,
         getBufferedAheadSeconds: () => 0,
@@ -1267,7 +1266,6 @@ export function setupSabrScheme(sabrData, getPlayer, getManifest, playerWidth, p
       drcEnabled,
       enableVoiceBoost,
       bandwidthEstimate: player.getStats().estimatedBandwidth,
-      playbackRate: player.getPlaybackRate(),
       width: playerWidth.value,
       height: playerHeight.value,
       getBufferedAheadSeconds: () => getBufferedAheadSeconds(player),
@@ -1401,7 +1399,7 @@ export function createSabrTransport(sabrData, getRequestContext) {
         timeSinceLastManualFormatSelectionMs: streamIsVideo ? '0' : undefined,
         stickyResolution: resolution,
         lastManualSelectedResolution: resolution,
-        playbackRate: context.playbackRate,
+        playbackRate: context.getPlaybackRate(),
         enabledTrackTypesBitfield: captionFormatId ? ENABLED_TRACK_TYPES_WITH_CAPTIONS : streamIsAudio ? 1 : 0,
         drcEnabled,
         enableVoiceBoost,
