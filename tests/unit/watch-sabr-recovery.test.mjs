@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { MAX_RELOADS_PER_VIDEO, MAX_SABR_RELOADS, createPlaybackRecovery } from '../../src/renderer/views/Watch/playbackRecovery.js'
+import { applySource, isSourceUsable } from '../../src/renderer/helpers/player/playbackSource.js'
 import { loadWatch } from '../helpers/watch.mjs'
 
 const MANIFEST_TYPE_SABR = 'application/sabr+json'
 const logged = []
 const { methods } = await loadWatch({
   MANIFEST_TYPE_SABR,
+  applySource,
+  isSourceUsable,
   console: { warn: message => logged.push(message), error () {} },
   getShortsCompletionState: () => ({}),
   navigator: { onLine: true },
@@ -95,8 +98,8 @@ test('withheld SABR audio without another engine reports the terminal error', as
 const LEGACY_FORMATS = [{ itag: 18 }]
 const FAILURE = 'Refreshing SABR stream after playback error: [PLAYER_ERROR: 1002]'
 
-/** Replays the player's events on a view that plays a SABR stream, and returns the format after each. */
-async function replay(steps, { engineFallback = false, rejectReload = false, ...options } = {}) {
+/** A view that plays a SABR stream, with the parts of the real one that the recovery uses. */
+function createPlayingView({ engineFallback = false, rejectReload = false, ...options } = {}) {
   const view = createView({ legacyFormats: LEGACY_FORMATS, ...options })
   Object.assign(view, {
     $refs: { player: null },
@@ -105,6 +108,7 @@ async function replay(steps, { engineFallback = false, rejectReload = false, ...
     currentPlaybackRate: 1,
     currentTime: 0,
     playerHandoffState: null,
+    pendingPlaybackEngineFallback: null,
     preparingVideoLoadGeneration: null,
     refreshVisionOsStreams: null,
     streamRecoveryNotice: null,
@@ -123,6 +127,12 @@ async function replay(steps, { engineFallback = false, rejectReload = false, ...
   if (rejectReload) {
     view.performSabrReload = async () => { throw new Error('Synthetic reload failure') }
   }
+  return view
+}
+
+/** Replays the player's events on a view that plays a SABR stream, and returns the format after each. */
+async function replay(steps, options) {
+  const view = createPlayingView(options)
   const formats = []
   for (const step of steps) {
     if (step === 'error') {
@@ -224,4 +234,68 @@ test('diagnostic reports show each SABR reload against the limits and why recove
       `since playback last settled, ${index + 1} of ${MAX_RELOADS_PER_VIDEO} for this video`),
     `Not reloading the SABR stream for video after ${MAX_SABR_RELOADS} reloads since playback last settled and ${MAX_SABR_RELOADS} for this video`,
   ])
+})
+
+/** Fails yt-dlp's stream `errors` times while `builtIn` is the source of the built-in engine. */
+async function failYtDlpStream(errors, builtIn) {
+  const refreshes = []
+  const view = createPlayingView({
+    engineFallback: true,
+    view: {
+      activePlaybackEngine: 'yt-dlp',
+      activePlaybackEngineVersion: 'test',
+      manifestSrc: 'yt-dlp.mpd',
+      manifestMimeType: 'application/dash+xml',
+      builtInPlaybackSource: { manifestSrc: null, manifestMimeType: 'application/dash+xml', sabrData: null, legacyFormats: [], ...builtIn },
+      videoLoadGeneration: 1,
+      playbackEngineSwitchGeneration: 1,
+      $nextTick: async () => {},
+      keepPlaybackPositionForNextPlayer () {},
+      extractYtDlpPlaybackSource: async () => refreshes.push('refresh'),
+    },
+  })
+  for (let error = 0; error < errors; error++) {
+    await view.handlePlayerError({ code: 1002, data: ['https://example.invalid/video', 500] })
+  }
+  return { view, refreshes }
+}
+
+const soon = () => new Date(Date.now() + 60_000)
+
+test('a failing yt-dlp stream is refreshed once and then replaced by the built-in SABR stream', async () => {
+  const sabr = { manifestSrc: 'built-in', manifestMimeType: MANIFEST_TYPE_SABR, sabrData: { scheme: 'sabr-test' }, streamingDataExpiryDate: soon() }
+  const { view: refreshed, refreshes } = await failYtDlpStream(1, sabr)
+  assert.equal(refreshes.length, 1)
+  assert.equal(refreshed.activePlaybackEngine, 'yt-dlp')
+
+  const { view, refreshes: later } = await failYtDlpStream(2, sabr)
+  assert.equal(later.length, 1)
+  assert.equal(view.activePlaybackEngine, 'built-in')
+  assert.equal(view.activePlaybackEngineVersion, null)
+  assert.equal(view.playbackEngineFallbackTarget, 'built-in')
+  // Not to yt-dlp's 360p format
+  assert.equal(view.activeFormat, 'dash')
+  assert.equal(view.manifestMimeType, MANIFEST_TYPE_SABR)
+  assert.equal(view.sabrData.scheme, 'sabr-test')
+
+  // The switch happens once per video
+  view.activePlaybackEngine = 'yt-dlp'
+  assert.equal(await view.tryPlaybackEngineFallback({ code: 1002, data: [] }), false)
+})
+
+test('a failing yt-dlp stream is replaced by legacy formats when the built-in engine has nothing else', async () => {
+  const { view } = await failYtDlpStream(2, { legacyFormats: LEGACY_FORMATS, streamingDataExpiryDate: soon() })
+  assert.equal(view.activePlaybackEngine, 'built-in')
+  assert.equal(view.activeFormat, 'legacy')
+  assert.equal(view.manifestSrc, null)
+})
+
+test('a failing yt-dlp stream is not replaced by an expired or empty built-in source', async () => {
+  for (const builtIn of [{ manifestSrc: 'built-in', streamingDataExpiryDate: new Date(0) }, { streamingDataExpiryDate: null }]) {
+    const { view } = await failYtDlpStream(0, builtIn)
+    assert.equal(await view.tryPlaybackEngineFallback({ code: 1002, data: [] }), false)
+    assert.equal(view.activePlaybackEngine, 'yt-dlp')
+    assert.equal(view.manifestSrc, 'yt-dlp.mpd')
+    assert.equal(view.playbackEngineFallbackTarget, undefined)
+  }
 })
