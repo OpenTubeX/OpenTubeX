@@ -4,6 +4,7 @@ import test from 'node:test'
 import vm from 'node:vm'
 import { cacheStartupAppearance, revealStartupSplash, whenStartupSplashHidden } from '../../src/renderer/helpers/startupSplash.js'
 import { setUpApp } from '../helpers/app.mjs'
+import { stubGlobals } from '../helpers/globals.mjs'
 
 const bootScript = await readFile(new URL('../../src/renderer/startup/boot.js', import.meta.url), 'utf8')
 
@@ -88,29 +89,22 @@ test('mobile startup survives unavailable or corrupt appearance storage', () => 
   }
 })
 
-test('mobile appearance cache preserves colors and the visibility preference', () => {
+test('mobile appearance cache preserves colors and the visibility preference', t => {
   const palette = { background: '#112233', dark: true }
   const appearance = { light: palette, dark: palette, hideSplash: true }
   let saved
-  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
-  try {
-    Object.defineProperty(globalThis, 'localStorage', {
-      configurable: true,
-      value: {
-        setItem(key, value) {
-          assert.equal(key, 'opentubex-startup-appearance')
-          saved = JSON.parse(value)
-        }
+  stubGlobals(t, {
+    localStorage: {
+      setItem(key, value) {
+        assert.equal(key, 'opentubex-startup-appearance')
+        saved = JSON.parse(value)
       }
-    })
-    cacheStartupAppearance(appearance)
-    assert.deepEqual(saved, appearance)
-    Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw new Error('unavailable') } })
-    assert.doesNotThrow(() => cacheStartupAppearance(appearance))
-  } finally {
-    if (original) Object.defineProperty(globalThis, 'localStorage', original)
-    else delete globalThis.localStorage
-  }
+    }
+  })
+  cacheStartupAppearance(appearance)
+  assert.deepEqual(saved, appearance)
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw new Error('unavailable') } })
+  assert.doesNotThrow(() => cacheStartupAppearance(appearance))
 })
 
 test('Capacitor waits for data, tab presentation, and route content before revealing', async () => {
@@ -137,29 +131,22 @@ test('Capacitor waits for data, tab presentation, and route content before revea
   assert.equal(reveals, 1)
 })
 
-test('deferred startup work waits for the data when the splash is hidden', () => {
-  const original = Object.getOwnPropertyDescriptor(globalThis, 'document')
+test('deferred startup work waits for the data when the splash is hidden', t => {
   const events = new EventTarget()
-  Object.defineProperty(globalThis, 'document', {
-    configurable: true,
-    value: {
+  stubGlobals(t, {
+    document: {
       documentElement: { hasAttribute: name => name === 'data-hide-startup-splash' },
       getElementById: () => null,
       addEventListener: events.addEventListener.bind(events),
       dispatchEvent: events.dispatchEvent.bind(events)
     }
   })
-  try {
-    // Launcher shortcuts set before the locale loaded showed its message keys.
-    let runs = 0
-    whenStartupSplashHidden(() => { runs++ })
-    assert.equal(runs, 0)
-    revealStartupSplash()
-    assert.equal(runs, 1)
-    whenStartupSplashHidden(() => { runs++ })
-    assert.equal(runs, 2)
-  } finally {
-    if (original) Object.defineProperty(globalThis, 'document', original)
-    else delete globalThis.document
-  }
+  // Launcher shortcuts set before the locale loaded showed its message keys.
+  let runs = 0
+  whenStartupSplashHidden(() => { runs++ })
+  assert.equal(runs, 0)
+  revealStartupSplash()
+  assert.equal(runs, 1)
+  whenStartupSplashHidden(() => { runs++ })
+  assert.equal(runs, 2)
 })

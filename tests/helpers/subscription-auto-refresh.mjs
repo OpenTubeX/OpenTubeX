@@ -1,4 +1,5 @@
 import { loadModule } from './load-module.mjs'
+import { memoryStorage } from './globals.mjs'
 
 /**
  * Stand-ins for the composable's platform and store dependencies. Tests
@@ -176,12 +177,7 @@ function installBrowserGlobals() {
   globalThis.window = window
   globalThis.document = new EventTarget()
   const storage = new Map()
-  globalThis.localStorage = {
-    getItem: key => storage.get(key) ?? null,
-    setItem: (key, value) => storage.set(key, String(value)),
-    removeItem: key => storage.delete(key),
-    clear: () => storage.clear(),
-  }
+  globalThis.localStorage = memoryStorage(storage)
   Object.defineProperty(globalThis, 'navigator', {
     value: { onLine: true, locks: null },
     configurable: true,

@@ -9,6 +9,7 @@ import {
   parseAiSlopList,
   saveCachedAiSlopList
 } from '../../src/renderer/helpers/aiSlopList.js'
+import { memoryStorage } from '../helpers/globals.mjs'
 import { loadModule } from '../helpers/load-module.mjs'
 import { loadLocalApi } from '../helpers/local-api.mjs'
 
@@ -19,11 +20,7 @@ const { parseLocalWatchNextVideo } = await loadLocalApi()
 
 function useLocalStorage(entries = {}) {
   const values = new Map(Object.entries(entries))
-  globalThis.localStorage = {
-    getItem: key => values.get(key) ?? null,
-    setItem: (key, value) => values.set(key, value),
-    removeItem: key => values.delete(key)
-  }
+  globalThis.localStorage = memoryStorage(values)
   return values
 }
 

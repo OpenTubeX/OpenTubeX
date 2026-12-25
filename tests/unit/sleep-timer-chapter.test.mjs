@@ -2,17 +2,14 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { nextTick, ref } from 'vue'
 
+import { memoryStorage } from '../helpers/globals.mjs'
 import { loadModule } from '../helpers/load-module.mjs'
 import { mountComposable } from '../helpers/mount-component.mjs'
 
 async function createTimer(t, stored = null) {
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] })
   const entries = new Map(stored ? [['OpenTubeX/sleepTimer', JSON.stringify(stored)]] : [])
-  const storage = {
-    getItem: key => entries.get(key) ?? null,
-    setItem: (key, value) => entries.set(key, value),
-    removeItem: key => entries.delete(key),
-  }
+  const storage = memoryStorage(entries)
   const videoId = ref('video-one')
   const video = { currentTime: 9, playbackRate: 1, paused: false, seeking: false }
   let expired = 0

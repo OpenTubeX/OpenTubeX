@@ -6,12 +6,10 @@ import {
   dailyLimitStatus,
   isWithinDailyWindow,
 } from '../../src/renderer/helpers/digitalWellbeing.js'
+import { memoryStorage } from '../helpers/globals.mjs'
 
 const storage = new Map()
-globalThis.localStorage = {
-  getItem: key => storage.get(key) ?? null,
-  setItem: (key, value) => storage.set(key, String(value)),
-}
+globalThis.localStorage = memoryStorage(storage)
 const { default: wellbeing, shareWellbeingAcrossWindows } = await import('../../src/renderer/store/modules/wellbeing.js')
 const savedShortsSeconds = () => Object.values(JSON.parse(storage.get('OpenTubeX/digitalWellbeing')).windows)
   .reduce((sum, seconds) => sum + seconds, 0)

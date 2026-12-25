@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { chooseStartVariant, loadBandwidthEstimate, saveBandwidthEstimate } from '../../src/renderer/helpers/player/startQuality.js'
+import { memoryStorage, stubGlobals } from '../helpers/globals.mjs'
 
 const variant = (width, height, audioBandwidth = 128_000) => ({ video: { width, height }, audio: { bandwidth: audioBandwidth } })
 
@@ -23,13 +24,7 @@ test('a portrait video starts in the quality of its width', () => {
 
 test('automatic quality starts from the last estimate of the same kind of connection, for an hour', (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 })
-  const storage = new Map()
-  globalThis.localStorage = { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) }
-  Object.defineProperty(globalThis, 'navigator', { value: { connection: { type: 'wifi' } }, configurable: true })
-  t.after(() => {
-    delete globalThis.localStorage
-    delete globalThis.navigator
-  })
+  stubGlobals(t, { localStorage: memoryStorage(), navigator: { connection: { type: 'wifi' } } })
 
   saveBandwidthEstimate(12_345_678.4)
   assert.equal(loadBandwidthEstimate(), 12_345_678)

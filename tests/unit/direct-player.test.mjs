@@ -9,6 +9,7 @@ import {
   isDirectPlayerEnabled,
   recordDirectPlayerRefusal
 } from '../../src/renderer/helpers/api/direct-player.js'
+import { memoryStorage, stubGlobals } from '../helpers/globals.mjs'
 
 const playable = { playabilityStatus: { status: 'OK' }, streamingData: { serverAbrStreamingUrl: 'https://sabr.test' } }
 
@@ -34,13 +35,7 @@ for (const [name, response] of [
 
 /** @param {import('node:test').TestContext} t */
 function useSessionStorage(t) {
-  const items = new Map()
-  globalThis.sessionStorage = {
-    getItem: key => items.get(key) ?? null,
-    setItem: (key, value) => items.set(key, String(value)),
-    removeItem: key => items.delete(key)
-  }
-  t.after(() => { delete globalThis.sessionStorage })
+  stubGlobals(t, { sessionStorage: memoryStorage() })
   t.mock.method(console, 'warn', () => {})
   t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 })
 }

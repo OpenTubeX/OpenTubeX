@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { memoryStorage } from '../helpers/globals.mjs'
 import { loadModule } from '../helpers/load-module.mjs'
 
 const storage = new Map()
-globalThis.localStorage = {
-  getItem: key => storage.get(key) ?? null,
-  setItem: (key, value) => storage.set(key, String(value)),
-}
+globalThis.localStorage = memoryStorage(storage)
 
 const scheduled = new Map()
 let nativeDelay = Promise.resolve()

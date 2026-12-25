@@ -1,19 +1,16 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { dismissAutoSyncNotice, shouldShowAutoSyncNotice } from '../../src/renderer/helpers/sync-auto-sync-notice.js'
+import { memoryStorage } from '../helpers/globals.mjs'
 
 const settings = {
   syncServerEnabled: true,
   syncServerToken: 'test-token',
   syncServerAutoSync: false,
 }
-function createStorage() {
-  const values = new Map()
-  return { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) }
-}
 
 test('an existing client keeps the notice across launches until dismissed', () => {
-  const storage = createStorage()
+  const storage = memoryStorage()
   assert.equal(shouldShowAutoSyncNotice('0.34.0', settings, storage), true)
   assert.equal(shouldShowAutoSyncNotice('0.34.0', settings, storage), true)
   dismissAutoSyncNotice(storage)

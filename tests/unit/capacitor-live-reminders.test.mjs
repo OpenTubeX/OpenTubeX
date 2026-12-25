@@ -1,14 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { memoryStorage } from '../helpers/globals.mjs'
 import { loadModule } from '../helpers/load-module.mjs'
 
 const systemNotifications = { calls: [], all: [] }
 const saved = new Map()
-const localStorage = {
-  getItem: key => saved.get(key) ?? null,
-  setItem: (key, value) => saved.set(key, value),
-  removeItem: key => saved.delete(key)
-}
+const localStorage = memoryStorage(saved)
 const { closeCapacitorSystemNotifications, closeDeferredReminders, getCommentLocalNotificationId, getLiveStreamLocalNotificationId } = await loadModule('src/renderer/helpers/capacitorSystemNotifications.js', {
   LocalNotifications: {
     getAll: async () => ({ notifications: systemNotifications.all }),
@@ -101,7 +98,7 @@ async function loadCapacitorReminder(notifications, context = {}) {
     process: { env: { IS_CAPACITOR: true } },
     console: { error: () => {} },
     LocalNotifications: notifications,
-    localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
+    localStorage: memoryStorage(storage),
     Date: class extends Date { static now() { return clock.now } },
     isAppHidden: () => context.document?.visibilityState !== 'visible',
     ...context,

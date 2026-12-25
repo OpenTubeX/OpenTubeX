@@ -5,6 +5,7 @@ import { createNetworkRecovery } from '../../src/renderer/helpers/networkRecover
 import { managedToolErrorMessage } from '../../src/renderer/helpers/managedToolErrors.js'
 import { MINIMUM_RECOMMENDED_YT_DLP_VERSION, MINIMUM_SIGNED_IN_YT_DLP_VERSION, isOutdatedYtDlpVersion, minimumRecommendedYtDlpVersion } from '../../src/ytDlpVersion.js'
 
+import { memoryStorage } from '../helpers/globals.mjs'
 import { loadModule } from '../helpers/load-module.mjs'
 
 const flush = async () => { for (let i = 0; i < 100; i++) await Promise.resolve() }
@@ -41,7 +42,7 @@ async function setup(t, online, { checkInternet, isCapacitor = true, supportsYtD
     showToast: toast => toasts.push(toast),
     recordNotification: notification => recorded.push(notification),
     removeOverNotifications: async isOver => { removals.push(isOver) },
-    localStorage: { getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value), removeItem: key => saved.delete(key) },
+    localStorage: memoryStorage(saved),
     getSettingsNotificationTarget: section => ({ path: '/settings', query: { section } }),
     startProgressBarOperation: () => ({ update() {}, finish() {} }),
     onBeforeUnmount() {},

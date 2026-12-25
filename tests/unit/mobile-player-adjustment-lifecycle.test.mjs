@@ -4,18 +4,17 @@ import { nextTick, reactive, ref } from 'vue'
 
 import { isAppHidden, setAndroidAppVisible } from '../../src/renderer/helpers/appVisibility.js'
 import { createMobilePlayerAdjustments } from '../../src/renderer/helpers/mobilePlayerAdjustments.js'
+import { stubGlobals } from '../helpers/globals.mjs'
 import { runPlayerComposables } from '../helpers/player-composables.mjs'
 
 test('fullscreen brightness follows Android visibility when Chromium remains visible', async t => {
-  const previousDocument = globalThis.document
   const document = Object.assign(new EventTarget(), { hidden: false })
-  globalThis.document = document
   setAndroidAppVisible(true)
   t.after(() => {
     player.unmount()
     setAndroidAppVisible(null)
-    globalThis.document = previousDocument
   })
+  stubGlobals(t, { document })
   let brightness = 0.3
   const mobileAdjustments = createMobilePlayerAdjustments({
     read: async () => brightness,

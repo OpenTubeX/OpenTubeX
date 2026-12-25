@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { memoryStorage } from '../helpers/globals.mjs'
 import { loadModule } from '../helpers/load-module.mjs'
 
 const stored = [
@@ -39,7 +40,7 @@ const DBFeedCacheHandlers = {
 const storage = new Map()
 const { clearFeedCache, createFeedCacheMirror, loadMigratedFeedCache } = await loadModule('src/renderer/helpers/feedCacheStore.js', {
   DBFeedCacheHandlers,
-  localStorage: { getItem: key => storage.get(key) ?? null, removeItem: key => storage.delete(key) },
+  localStorage: memoryStorage(storage),
 })
 
 /** A window's state, which takes the documents the mirror reports */

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { memoryStorage } from '../helpers/globals.mjs'
 import { loadLocalApi } from '../helpers/local-api.mjs'
 
 const HTML_PAGE = '<script>ytcfg.set({"INNERTUBE_CONTEXT":{}});window.ytAtN({"challenge":"c"});var ytInitialData = {"contents":{"twoColumnWatchNextResults":{"results":{"results":{"contents":[{"videoPrimaryInfoRenderer":{}}]}}}}};</script>'
@@ -23,7 +24,7 @@ async function loader(redirectedPages, htmlPage = HTML_PAGE, postIds = {}) {
   }
   const { getWatchHTMLWatchPage, loadWatchNext } = await loadLocalApi({
     process: { env: { IS_ELECTRON: true } },
-    sessionStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
+    sessionStorage: memoryStorage(storage),
     parseLooseJSON: JSON.parse,
     buildSessionFromYtConfig: () => ({}),
     getLocalContentLanguage: () => 'en',

@@ -6,14 +6,17 @@ import { seenMarksState, withSeenMarkChanges } from '../../src/renderer/helpers/
 import { SEEN_VIDEO_MARKS } from '../../src/subscriptionSeenVideos.js'
 import { loadModule } from '../helpers/load-module.mjs'
 
+/** A cache of channels with 36 new videos each, which reports every read of a video ID. */
+const countingCache = (channels, onRead) => reactive(Object.fromEntries(Array.from({ length: channels }, (_, channel) => [channel, {
+  videos: Array.from({ length: 36 }, (_, video) => ({
+    get videoId() { onRead(); return `${channel}-${video}` },
+    isNewInSubscriptionFeed: true
+  }))
+}])))
+
 test('looking up one cached channel does not scan every channel with seen marks', () => {
   let reads = 0
-  const cache = reactive(Object.fromEntries(Array.from({ length: 100 }, (_, channel) => [channel, {
-    videos: Array.from({ length: 36 }, (_, video) => ({
-      get videoId() { reads++; return `${channel}-${video}` },
-      isNewInSubscriptionFeed: true
-    }))
-  }])))
+  const cache = countingCache(100, () => { reads++ })
   const feed = computed(() => applySubscriptionSeenVideosToCache(cache, '[{"videoId":"0-0","seenAt":1000}]'))
 
   assert.equal(feed.value[0].videos[0].isNewInSubscriptionFeed, false)
@@ -23,12 +26,7 @@ test('looking up one cached channel does not scan every channel with seen marks'
 
 test('refreshing a channel does not rescan seen state in unchanged channels', () => {
   let reads = 0
-  const cache = reactive(Object.fromEntries(Array.from({ length: 933 }, (_, channel) => [channel, {
-    videos: Array.from({ length: 36 }, (_, video) => ({
-      get videoId() { reads++; return `${channel}-${video}` },
-      isNewInSubscriptionFeed: true,
-    })),
-  }])))
+  const cache = countingCache(933, () => { reads++ })
   const marks = JSON.stringify([{ videoId: '1-0', seenAt: 1000 }])
   const feed = computed(() => applySubscriptionSeenVideosToCache(cache, marks))
   const unchanged = feed.value[1]
@@ -43,12 +41,7 @@ test('refreshing a channel does not rescan seen state in unchanged channels', ()
 
 test('marking another video seen only reapplies seen state in its channel', () => {
   let reads = 0
-  const cache = reactive(Object.fromEntries(Array.from({ length: 933 }, (_, channel) => [channel, {
-    videos: Array.from({ length: 36 }, (_, video) => ({
-      get videoId() { reads++; return `${channel}-${video}` },
-      isNewInSubscriptionFeed: true
-    }))
-  }])))
+  const cache = countingCache(933, () => { reads++ })
   const marks = ref(JSON.stringify([{ videoId: '1-0', seenAt: 1000 }]))
   const feed = computed(() => Object.values(applySubscriptionSeenVideosToCache(cache, marks.value)))
   assert.equal(feed.value[1].videos[0].isNewInSubscriptionFeed, false)
@@ -115,12 +108,7 @@ test('plain mutable cache and marks never reuse stale results', () => {
 test('applying a merge to the store marks reads only the changed video and its channel', () => {
   let markReads = 0
   let idReads = 0
-  const cache = reactive(Object.fromEntries(Array.from({ length: 300 }, (_, channel) => [channel, {
-    videos: Array.from({ length: 36 }, (_, video) => ({
-      get videoId() { idReads++; return `${channel}-${video}` },
-      isNewInSubscriptionFeed: true
-    }))
-  }])))
+  const cache = countingCache(300, () => { idReads++ })
   const store = { marks: seenMarksState(SEEN_VIDEO_MARKS, '[]') }
   // A full list, whose marks count their reads
   const byId = toRaw(store.marks.byId)

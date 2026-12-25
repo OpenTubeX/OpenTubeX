@@ -13,6 +13,7 @@ import {
 } from '../../src/renderer/helpers/sync-deletions.js'
 import { mergeIds } from '../../src/renderer/helpers/sync-history-merge.js'
 import { SyncServerDataLossError } from '../../src/renderer/helpers/sync-server-errors.js'
+import { memoryStorage } from '../helpers/globals.mjs'
 
 const MAIN_PROFILE_ID = 'allChannels'
 
@@ -57,11 +58,7 @@ test('emptying a list of fewer than three items is an ordinary edit', () => {
 
 test('decisions survive a restart and are shared by every window', () => {
   const values = new Map()
-  const storage = {
-    getItem: key => values.get(key) ?? null,
-    setItem: (key, value) => values.set(key, value),
-    removeItem: key => values.delete(key),
-  }
+  const storage = memoryStorage(values)
   createSyncDeletionDecisions(storage).confirm('history', ['a'])
   const otherWindow = createSyncDeletionDecisions(storage)
   const used = otherWindow.snapshot()
