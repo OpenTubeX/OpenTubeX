@@ -81,7 +81,6 @@ test('detects Takeout entries by content under any localized path', () => {
     ['subscriptions', `Kanal-ID,Kanal-URL,Kanaltitel\n${channelId},http://www.youtube.com/channel/${channelId},Kanal\n`],
     ['history', watchHistory.replaceAll('=', '\\u003d')],
     ['searchHistory', searchHistory],
-    ['searchHistory', `[${searchAd.slice(1, -1)},${searchHistory.slice(1, -1)}]`],
     ['playlists', '影片 ID,播放清單影片的建立時間戳記\n-abcdefghij,2025-01-01T00:00:00+00:00\n'],
     ['playlistMetadata', `Playlist-ID,Titel\n${playlistId},Liste\n`],
     ['playlistMetadata', `Playlist-ID,Titel\nFL${channelId.slice(2)},Favoriten\n${playlistId},Liste\n`],
@@ -95,6 +94,15 @@ test('detects Takeout entries by content under any localized path', () => {
   assert.equal(sniffTakeoutEntry('Takeout/YouTube/abonnements.opml', `<opml><body><outline xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}" /></body></opml>`, true), 'subscriptions')
   // Group columns added to the rows without extending the header
   assert.equal(sniffTakeoutEntry('Takeout/YouTube/subscriptions.csv', `Channel Id,Channel Url,Channel Title\n${channelId},http://www.youtube.com/channel/${channelId},Kanal,Tech;News\n`, true), 'subscriptions')
+})
+
+test('tells ads watched from the search results apart from watched videos', () => {
+  const [watch, search, ad] = [watchHistory, searchHistory, searchAd].map(content => content.slice(1, -1))
+  assert.equal(sniffTakeoutEntry('search-history.json', `[${ad},${search}]`, true), 'searchHistory')
+  // The details that mark an ad can be cut off
+  assert.equal(sniffTakeoutEntry('search-history.json', `[${search},${ad.slice(0, ad.indexOf('"details"'))}`, false), 'searchHistory')
+  // But the record before a cut one is whole
+  assert.equal(sniffTakeoutEntry('MyActivity.json', `[${watch},${search},{"header":"YouTube","title":"Wat`, false), null)
 })
 
 test('ignores unrelated or unrecognizable Takeout data', () => {
@@ -121,9 +129,6 @@ test('classifies a partial head by its first complete record', () => {
   const metadata = `Playlist ID,Playlist Description (Original)\n${playlistId},"Line one\nline two"\n${playlistId},"unfinished`
   assert.equal(sniffTakeoutEntry('playlists/playlists.csv', metadata, false), 'playlistMetadata')
   assert.equal(sniffTakeoutEntry('playlists/List-videos.csv', 'Video ID,Playlist video creation timestamp\nabcdefghijk,2025-01', false), null)
-  // The details that tell an ad from a watched video can be cut off
-  const searches = `[${searchHistory.slice(1, -1)},${searchAd.slice(1, searchAd.indexOf('"details"'))}`
-  assert.equal(sniffTakeoutEntry('history/search-history.json', searches, false), 'searchHistory')
 })
 
 test('imports localized playlist metadata by matching titles to file names', async () => {

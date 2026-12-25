@@ -19,8 +19,8 @@ const ACTIVITY_URL_PATTERN = /^\s*:\s*"https:\/\/www\.youtube\.com\/(watch\?v|re
  */
 function getActivityKinds(text, complete) {
   const records = text.split('"titleUrl"').slice(1)
-  // Its details may be cut off
-  if (!complete && records.length > 1) { records.pop() }
+  // Its details may be cut off, unless the next record has started
+  if (!complete && records.length > 1 && !/"header"\s*:/.test(records.at(-1))) { records.pop() }
   const kinds = new Set()
   const adKinds = new Set()
   for (const record of records) {

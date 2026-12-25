@@ -6,7 +6,9 @@ import {
   filterSubscriptionsByGroup,
   filterSubscriptionsForFeed,
   filterUngroupedSubscriptions,
+  formatExportedGroupNames,
   normalizeSubscriptionGroups,
+  parseImportedGroupNames,
   sortSubscribedChannels,
   SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS,
   UNGROUPED_SUBSCRIPTION_GROUP_ID
@@ -214,4 +216,11 @@ test('imported CSV group columns add channels to existing groups and create miss
     { id: 'tech', name: 'Tech', channelIds: ['UCc', 'UCz', 'UCa'], icon: 'code', showInAll: false },
     { id: 'new-0', name: 'Web Design', channelIds: ['UCa'] },
   ])
+})
+
+test('exported group names read back unchanged', () => {
+  const names = ['News;Tech', 'Q & A, more', 'C:\\Videos', 'Ends with \\', '\\;', 'Music']
+  assert.deepEqual(parseImportedGroupNames([formatExportedGroupNames(names)]), names)
+  // Lists written by hand
+  assert.deepEqual(parseImportedGroupNames(['Tech; News;;', '', 'A\\B']), ['Tech', 'News', 'A\\B'])
 })

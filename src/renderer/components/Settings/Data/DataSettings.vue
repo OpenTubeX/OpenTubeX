@@ -276,7 +276,7 @@ import { importResult } from '../../../helpers/import/records'
 import { parseTakeoutSearchHistory, parseTakeoutSubscriptions, parseTakeoutWatchHistory } from '../../../helpers/import/takeout'
 import { parseLineDelimitedJson } from '../../../helpers/line-delimited-json'
 import { buildOpml, getOpmlYouTubeChannelId, parseOpmlFeeds } from '../../../helpers/opml'
-import { addChannelsToNamedGroups, getGroupsByChannelId, normalizeSubscriptionGroups } from '../../../helpers/subscription-groups'
+import { addChannelsToNamedGroups, formatExportedGroupNames, getGroupsByChannelId, normalizeSubscriptionGroups } from '../../../helpers/subscription-groups'
 import { checkYoutubeChannelId } from '../../../helpers/channels'
 import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
 import { normalizeHttpUrl } from '../../../helpers/rssFeeds'
@@ -1559,9 +1559,8 @@ async function exportCsvYouTubeSubscriptions() {
     // always have channel name quoted to simplify things
     exportText += `${channel.id},${channelUrl},${quote(channel.name ?? '')}`
     if (hasGroups) {
-      // Semicolons separate the groups, see `parseImportedGroupNames`
-      const names = groupsByChannelId.get(channel.id)?.map(group => group.name.replaceAll(';', ',')) ?? []
-      exportText += `,${quote(names.join(';'))}`
+      const groups = groupsByChannelId.get(channel.id) ?? []
+      exportText += `,${quote(formatExportedGroupNames(groups.map(group => group.name)))}`
     }
     exportText += '\n'
   })

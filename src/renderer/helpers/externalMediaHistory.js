@@ -30,15 +30,13 @@ export function isExternalMediaHistoryId(videoId) {
 }
 
 /**
- * The ID of media from another site as part of a file name, where most of the
- * punctuation in its address isn't allowed.
- * @param {string} videoId
+ * Names media from another site in a file name. The query of its address is
+ * left out, as it can hold access tokens.
+ * @param {string} url
  */
-export function getExternalMediaFileNameId(videoId) {
-  return videoId.replace(/^https?:\/\/(?:www\.)?/i, '')
-    .replaceAll(/[^\p{L}\p{N}._-]+/gu, '-')
-    .slice(0, 100)
-    .replace(/-$/, '')
+export function getExternalMediaFileNameId(url) {
+  const { hostname, pathname } = new URL(url)
+  return (hostname.replace(/^www\./, '') + pathname).replaceAll(/[^\w.-]+/g, '-').slice(0, 100).replace(/-$/, '')
 }
 
 /**
