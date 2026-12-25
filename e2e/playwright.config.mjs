@@ -1,3 +1,5 @@
+import { cpus } from 'node:os'
+
 import { defineConfig } from '@playwright/test'
 
 const useFixtures = !!process.env.E2E_USE_FIXTURES
@@ -23,7 +25,11 @@ export default defineConfig({
   // drags or auto-hide timers, so on Linux each worker gets a private Xvfb
   // display (see helpers/app.mjs). CI sets E2E_XVFB=1 to require it.
   // CI runners have 4 vCPUs; a third Electron worker makes timing checks flaky.
-  workers: process.env.CI ? (process.env.E2E_XVFB ? 2 : 1) : undefined,
+  // Playwright's local default, half of all CPU threads, overloads large machines
+  // that run several suites at once, so cap it. --workers still overrides this.
+  workers: process.env.CI
+    ? (process.env.E2E_XVFB ? 2 : 1)
+    : Math.min(4, Math.max(1, Math.floor(cpus().length / 2))),
   reporter: [['list'], ['html', { outputFolder: 'report', open: 'never' }], ['./flaky-reporter.mjs']],
   use: {
     trace: 'retain-on-failure'
