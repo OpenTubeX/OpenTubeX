@@ -464,6 +464,8 @@ test('relays DASH index and switching URLs without changing boolean attributes o
 
 for (const failure of ['status', 'connection', 'policy', 'timeout']) {
   test(`DASH alternate bases survive a first-CDN ${failure} failure with nested templates and scoped credentials`, async t => {
+    if (failure === 'timeout') t.mock.timers.enable({ apis: ['setTimeout'] })
+    let timedOut = false
     const requests = []
     const checked = []
     const xml = '<MPD><BaseURL serviceLocation="first">https://first.test/vod/</BaseURL><BaseURL serviceLocation="second">https://second.test/alternate/</BaseURL><Period><BaseURL>tracks/</BaseURL><AdaptationSet><SegmentTemplate media="video-$Number$.m4s?sig=a&amp;b=2" initialization="init.mp4"/></AdaptationSet></Period></MPD>'
@@ -475,7 +477,11 @@ for (const failure of ['status', 'connection', 'policy', 'timeout']) {
       requests.push([url, options.headers.get('Authorization'), options.headers.get('Range')])
       if (new URL(url).hostname === 'first.test') {
         if (failure === 'connection') throw new Error('CDN unavailable')
-        if (failure === 'timeout') return new Promise((resolve, reject) => options.signal.addEventListener('abort', () => reject(new Error('CDN timed out')), { once: true }))
+        if (failure === 'timeout') {
+          t.mock.timers.tick(5000)
+          timedOut = options.signal.aborted
+          throw new Error('CDN timed out')
+        }
         return new Response('unavailable', { status: 503 })
       }
       return new Response('segment', { status: 206, headers: { 'content-range': 'bytes 0-6/7' } })
@@ -492,6 +498,7 @@ for (const failure of ['status', 'connection', 'policy', 'timeout']) {
     assert.equal(response.headers.get('content-range'), 'bytes 0-6/7')
     assert.deepEqual(checked, ['https://first.test/vod/tracks/video-7.m4s?sig=a&b=2', 'https://second.test/alternate/tracks/video-7.m4s?sig=a&b=2'])
     assert.deepEqual(requests.at(-1), ['https://second.test/alternate/tracks/video-7.m4s?sig=a&b=2', 'Bearer second', 'bytes=0-6'])
+    assert.equal(timedOut, failure === 'timeout')
     if (failure !== 'policy') assert.deepEqual(requests[0], ['https://first.test/vod/tracks/video-7.m4s?sig=a&b=2', 'Bearer first', 'bytes=0-6'])
     else assert.equal(requests.length, 1)
   })
