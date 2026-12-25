@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       snapshot:
-        description: Include the development or RC build number in the version
+        description: Include the nightly build number in the version
         type: boolean
         default: false
       ref:
@@ -57,13 +57,8 @@ jobs:
       run: |
         set -euo pipefail
         version="$(jq --raw-output .version package.json)"
-        lower_case_ref="$(printf '%s' "$GITHUB_REF" | tr '[:upper:]' '[:lower:]')"
-        if [[ "$SNAPSHOT" == true ]]; then
-          if [[ "$lower_case_ref" == *development* ]]; then
-            version="${version}-nightly-${GITHUB_RUN_NUMBER}"
-          elif [[ "$lower_case_ref" == *rc* ]]; then
-            version="${version}-RC-${GITHUB_RUN_NUMBER}"
-          fi
+        if [[ "$SNAPSHOT" == true && "$GITHUB_REF" == refs/heads/development ]]; then
+          version="${version}-nightly-${GITHUB_RUN_NUMBER}"
         fi
         package_json="$(jq --arg version "$version" '.version = $version' package.json)"
         printf '%s\n' "$package_json" > package.json

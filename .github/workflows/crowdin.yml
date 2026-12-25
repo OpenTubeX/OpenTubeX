@@ -45,18 +45,9 @@ jobs:
         CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
 
     - if: github.event_name == 'push'
-      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      uses: ./.github/actions/setup
       with:
-        node-version: 24.x
-        package-manager-cache: false
-
-    - if: github.event_name == 'push'
-      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      with:
-        cache: false
-
-    - if: github.event_name == 'push'
-      run: pnpm install --frozen-lockfile --ignore-scripts
+        ignore-scripts: 'true'
 
     # Only the strings that commits since the last upload changed, apart
     # from Crowdin's own, so that they don't outrank translations changed on
@@ -126,16 +117,9 @@ jobs:
       env:
         CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
 
-    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+    - uses: ./.github/actions/setup
       with:
-        node-version: 24.x
-        package-manager-cache: false
-
-    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      with:
-        cache: false
-
-    - run: pnpm install --frozen-lockfile --ignore-scripts
+        ignore-scripts: 'true'
 
     - run: node _scripts/i18n/crowdinPostprocess.mjs download
 

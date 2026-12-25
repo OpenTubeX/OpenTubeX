@@ -3,10 +3,12 @@ name: Update vendored dependencies
 # Dependabot cannot track the yt-dlp and libwebp releases that android/app/build.gradle bundles,
 # the Python runtime and PyPI pins that _scripts/ios/setupYtDlp.sh installs, the
 # FFmpegKit binaries that ios/App/FFmpegKit/Package.swift links, the Libron font in
-# src/renderer/assets/font/libron, or the AppImage tool scripts that
-# _scripts/linux/package-anylinux-appimage.sh pins to a commit, so this opens a PR when any of them has a
-# new stable release, or when the pinned tool scripts change.
-# A PR opened with GITHUB_TOKEN would not run CI, so the PR step uses UPSTREAM_SYNC_TOKEN.
+# src/renderer/assets/font/libron, the AppImage tool scripts that
+# _scripts/linux/package-anylinux-appimage.sh pins to a commit, or the Arch image that build.yml and
+# release.yml run them in, so this opens a PR when any of them has a new stable release, or when the
+# pinned tool scripts or image change.
+# A PR opened with GITHUB_TOKEN would not run CI, and editing a workflow needs Workflows write access,
+# so the PR step uses UPSTREAM_SYNC_TOKEN.
 on:
   schedule:
     - cron: "17 6 * * 1"
@@ -210,6 +212,24 @@ jobs:
             fi
           fi
 
+          image=ghcr.io/pkgforge-dev/archlinux:latest
+          files=(.github/workflows/build.yml .github/workflows/release.yml)
+          if grep -nP "${image//./\\.}(?!@sha256:[0-9a-f]{64}(?=\s|$))" "${files[@]}"; then
+            echo "::error::Pin every $image reference above by digest."
+            exit 1
+          fi
+          current=$(grep -ohP "${image//./\\.}@sha256:\K[0-9a-f]{64}" "${files[@]}" | sort -u)
+          latest=$(docker buildx imagetools inspect "$image" --format '{{.Manifest.Digest}}')
+          latest=${latest#sha256:}
+          if [[ ! "$current" =~ ^[0-9a-f]{64}$ || ! "$latest" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::Cannot update $image from ${current:-nothing} to ${latest:-nothing}."
+            exit 1
+          fi
+          if [[ "$current" != "$latest" ]]; then
+            sed -i "s|$image@sha256:$current|$image@sha256:$latest|g" "${files[@]}"
+            echo "- AppImage packaging: \`$image\` digest \`${latest:0:12}\` (from \`${current:0:12}\`)" >> "$RUNNER_TEMP/changes.md"
+          fi
+
           if [[ -f "$RUNNER_TEMP/changes.md" ]]; then
             {
               echo 'changes<<EOF'
@@ -229,11 +249,8 @@ jobs:
           commit-message: "build: update vendored dependencies"
           title: "build: update vendored dependencies"
           body: |
-            Updates the dependencies that the app bundles in `android/app/build.gradle`, `_scripts/ios/setupYtDlp.sh`, `ios/App/FFmpegKit/Package.swift` and `src/renderer/assets/font/libron`, and the AppImage tool scripts that `_scripts/linux/package-anylinux-appimage.sh` downloads:
+            Updates the dependencies that the app bundles in `android/app/build.gradle`, `_scripts/ios/setupYtDlp.sh`, `ios/App/FFmpegKit/Package.swift` and `src/renderer/assets/font/libron`, the AppImage tool scripts that `_scripts/linux/package-anylinux-appimage.sh` downloads, and the image that `build.yml` and `release.yml` run them in:
 
             ${{ steps.update.outputs.changes }}
 
             The Android yt-dlp and iOS FFmpegKit checksums come from the digests GitHub records for the release assets, which this workflow also checked the Libron download against. The libwebp checksum is the SHA-256 of the release tarball this workflow downloaded. Gradle, the libwebp build script and SwiftPM verify the downloads against them. The iOS `yt-dlp-ejs` pin follows the version yt-dlp requires.
-
-            ## Release note
-            - [x] No release note needed

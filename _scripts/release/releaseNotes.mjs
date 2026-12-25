@@ -5,6 +5,7 @@ import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
 import { DEFAULT_RELEASE_NOTE_PLATFORMS, formatPlatformLabel, RELEASE_NOTE_PLATFORMS } from '../../src/renderer/helpers/releaseNotePlatforms.js'
+import { decodeHtml } from './storeReleaseNotes.mjs'
 
 export const RELEASE_NOTES_DIRECTORY = 'release-notes'
 const RELEASE_NOTE_CATEGORIES = new Map([
@@ -46,18 +47,6 @@ const PULL_REQUEST_FIELDS = `
   mergedAt
   number
 `
-
-function decodeHtml(value) {
-  const entities = {
-    '#39': '\'',
-    amp: '&',
-    gt: '>',
-    lt: '<',
-    quot: '"',
-  }
-
-  return value.replaceAll(/&(#39|amp|gt|lt|quot);/g, (entity, name) => entities[name])
-}
 
 function extractHtmlAttribute(tag, attribute) {
   const match = tag.match(new RegExp(`(?:^|\\s)${attribute}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i'))
@@ -122,7 +111,6 @@ function parseThemedReleaseImage(picture) {
 
   return {
     alt: fallback.alt,
-    darkUrl: sources.get('dark'),
     lightUrl: sources.get('light'),
     url: fallback.url,
   }
@@ -146,7 +134,7 @@ export function parseReleaseImages(section) {
     throw new Error('Release note images must be Markdown images, <img> tags, or themed <picture> elements.')
   }
 
-  const images = matches
+  return matches
     .map((match) => {
       if (match[1] !== undefined) {
         return {
@@ -166,12 +154,6 @@ export function parseReleaseImages(section) {
         url: decodeHtml(url),
       }
     })
-
-  if (images.length === 0) {
-    throw new Error('Release note images must be Markdown images, <img> tags, or themed <picture> elements.')
-  }
-
-  return images
 }
 
 function validateImageUrl(value, allowedHosts = ALLOWED_IMAGE_HOSTS) {
@@ -307,7 +289,7 @@ async function downloadImage(url) {
   return Buffer.from(await response.arrayBuffer())
 }
 
-function escapeHtmlAttribute(value) {
+export function escapeHtmlAttribute(value) {
   return value
     .replaceAll('&', '&amp;')
     .replaceAll('"', '&quot;')

@@ -131,6 +131,7 @@ jobs:
     - run: pnpm run ci
       shell: bash
     - run: pnpm run lint
+      if: matrix.runtime == 'linux-x64'
       shell: bash
 
     - name: Use Java 21 for Android
@@ -164,25 +165,7 @@ jobs:
 
     - name: Install Linux packaging dependencies
       if: startsWith(matrix.os, 'ubuntu') && matrix.runtime != 'android'
-      shell: bash
-      run: |
-        bash _scripts/github/apt-update.sh
-        apt_package() {
-          for package_name in "$@"; do
-            if apt-cache show "$package_name" >/dev/null 2>&1; then
-              printf '%s\n' "$package_name"
-              return 0
-            fi
-          done
-
-          return 1
-        }
-        sudo apt -y install \
-          binutils dbus-x11 desktop-file-utils file gcc libarchive-tools libasound2t64 \
-          "$(apt_package libatk-bridge2.0-0t64 libatk-bridge2.0-0)" \
-          "$(apt_package libatspi2.0-0t64 libatspi2.0-0)" \
-          "$(apt_package libgtk-3-0t64 libgtk-3-0)" \
-          libnotify4 libnss3 libsecret-1-0 libxss1 libxtst6 patchelf strace wget xauth xdg-utils xvfb
+      run: bash _scripts/github/apt-update.sh && sudo apt-get install --yes libarchive-tools
 
     # electron-builder adds these to the deb and rpm packages (see ebuilder.config.mjs).
     - name: Prepare Linux package changelogs
@@ -201,27 +184,15 @@ jobs:
         node _scripts/release/storeReleaseNotes.mjs rpm "${changelog_dir}/release-notes.md" > "${changelog_dir}/rpm"
         echo "PACKAGE_CHANGELOG_DIR=${changelog_dir}" >> "$GITHUB_ENV"
 
-    - name: Build x64 with Node.js ${{ matrix.node-version}}
-      if: contains(matrix.runtime, 'x64')
+    - name: Build desktop packages with Node.js ${{ matrix.node-version}}
+      if: matrix.runtime != 'android'
       shell: bash
+      env:
+        RUNTIME: ${{ matrix.runtime }}
       run: |
+        pnpm run pack
         for attempt in {1..5}; do
-          if pnpm run pack && pnpm run build-release x64; then
-            exit 0
-          fi
-          if (( attempt == 5 )); then
-            exit 1
-          fi
-          echo "Build attempt $attempt failed; retrying in 10 seconds."
-          sleep 10
-        done
-
-    - name: Build ARM64 with Node.js ${{ matrix.node-version}}
-      if: contains(matrix.runtime, 'arm64')
-      shell: bash
-      run: |
-        for attempt in {1..5}; do
-          if pnpm run build:arm64; then
+          if pnpm run "build-release:${RUNTIME#*-}"; then
             exit 0
           fi
           if (( attempt == 5 )); then
@@ -267,33 +238,20 @@ jobs:
         ./android/gradlew --project-dir android :app:assembleRelease -PsplitApks -Plite
         python3 _scripts/android/apks.py android/app/build/outputs/apk/release android-lite-apks --release --lite --wasm-dir build/android-wasm/out
 
-    - name: Convert x64 AppImage to Anylinux AppImage
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-x64')
+    - name: Build the AppImage from the Debian package
+      if: startsWith(matrix.runtime, 'linux')
       shell: bash
       env:
+        DEB_ARCH: ${{ matrix.appimage-arch }}
         VERSION: ${{ steps.getPackageInfo.outputs.version }}
         GITHUB_TOKEN: ${{ github.token }}
         # "latest" skips prereleases, so updates stay on betas instead of
         # moving to nightlies. AppManager supports no other channel.
-        UPINFO: 'gh-releases-zsync|OpenTubeX|OpenTubeX|latest|opentubex-*-amd64.AppImage.zsync'
-        OUTNAME: opentubex-${{ steps.getPackageInfo.outputs.version }}-beta-amd64.AppImage
+        UPINFO: 'gh-releases-zsync|OpenTubeX|OpenTubeX|latest|opentubex-*-${{ matrix.appimage-arch }}.AppImage.zsync'
+        OUTNAME: opentubex-${{ steps.getPackageInfo.outputs.version }}-beta-${{ matrix.appimage-arch }}.AppImage
       run: |
         docker run --rm -v "$PWD":/work -w /work -e GITHUB_TOKEN -e UPINFO -e OUTNAME -e VERSION="${VERSION}-beta" ghcr.io/pkgforge-dev/archlinux:latest@sha256:ec0063ce8f9f4500e11c72267db95780cbae3ddfb75cb2645bfa742c67549f81 \
-          sh _scripts/linux/package-anylinux-appimage.sh "build/opentubex_${VERSION}_amd64.deb"
-
-    - name: Convert ARM64 AppImage to Anylinux AppImage
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-arm64')
-      shell: bash
-      env:
-        VERSION: ${{ steps.getPackageInfo.outputs.version }}
-        GITHUB_TOKEN: ${{ github.token }}
-        # "latest" skips prereleases, so updates stay on betas instead of
-        # moving to nightlies. AppManager supports no other channel.
-        UPINFO: 'gh-releases-zsync|OpenTubeX|OpenTubeX|latest|opentubex-*-arm64.AppImage.zsync'
-        OUTNAME: opentubex-${{ steps.getPackageInfo.outputs.version }}-beta-arm64.AppImage
-      run: |
-        docker run --rm -v "$PWD":/work -w /work -e GITHUB_TOKEN -e UPINFO -e OUTNAME -e VERSION="${VERSION}-beta" ghcr.io/pkgforge-dev/archlinux:latest@sha256:ec0063ce8f9f4500e11c72267db95780cbae3ddfb75cb2645bfa742c67549f81 \
-          sh _scripts/linux/package-anylinux-appimage.sh "build/opentubex_${VERSION}_arm64.deb"
+          sh _scripts/linux/package-anylinux-appimage.sh "build/opentubex_${VERSION}_${DEB_ARCH}.deb"
 
     - name: Resolve release tag
       id: release
@@ -314,77 +272,55 @@ jobs:
       run: |
         set -euo pipefail
         mkdir release-assets
+        # How electron-builder names its files
+        arch="${RUNTIME#*-}"
+        if [[ "$arch" == arm64 ]]; then
+          suffix=-arm64 deb_arch=arm64 rpm_arch=aarch64 pacman_suffix=-aarch64
+        else
+          suffix='' deb_arch=amd64 rpm_arch=x86_64 pacman_suffix=''
+        fi
 
         case "$RUNTIME" in
           android)
             cp android-apks/*.apk android-lite-apks/*.apk release-assets/
             ;;
-          linux-x64)
-            cp "build/opentubex-${VERSION}.zip" \
-              "release-assets/opentubex-${VERSION}-beta-linux-x64-portable.zip"
-            cp "build/opentubex-${VERSION}.7z" \
-              "release-assets/opentubex-${VERSION}-beta-linux-x64-portable.7z"
-            cp "build/opentubex_${VERSION}_amd64.deb" \
-              "release-assets/opentubex_${VERSION}_beta_amd64.deb"
-            cp "build/opentubex-${VERSION}-beta-amd64.AppImage" \
-              "build/opentubex-${VERSION}-beta-amd64.AppImage.zsync" \
+          linux-*)
+            cp "build/opentubex-${VERSION}${suffix}.zip" \
+              "release-assets/opentubex-${VERSION}-beta-linux-${arch}-portable.zip"
+            cp "build/opentubex-${VERSION}${suffix}.7z" \
+              "release-assets/opentubex-${VERSION}-beta-linux-${arch}-portable.7z"
+            cp "build/opentubex_${VERSION}_${deb_arch}.deb" \
+              "release-assets/opentubex_${VERSION}_beta_${deb_arch}.deb"
+            cp "build/opentubex-${VERSION}-beta-${deb_arch}.AppImage" \
+              "build/opentubex-${VERSION}-beta-${deb_arch}.AppImage.zsync" \
               release-assets/
-            cp "build/opentubex-${VERSION}.x86_64.rpm" \
-              "release-assets/opentubex-${VERSION}-beta.amd64.rpm"
-            cp "build/opentubex-${VERSION}.pacman" \
-              "release-assets/opentubex-${VERSION}-beta-amd64.pacman"
-            # The web app's Local API extension. Its name has no version, so
-            # releases/latest/download/ links always find the newest one.
-            (cd browser-extension && zip -q -r -X ../release-assets/opentubex-local-api-extension.zip . -x README.md)
+            cp "build/opentubex-${VERSION}.${rpm_arch}.rpm" \
+              "release-assets/opentubex-${VERSION}-beta.${deb_arch}.rpm"
+            cp "build/opentubex-${VERSION}${pacman_suffix}.pacman" \
+              "release-assets/opentubex-${VERSION}-beta-${deb_arch}.pacman"
             ;;
-          linux-arm64)
-            cp "build/opentubex-${VERSION}-arm64.zip" \
-              "release-assets/opentubex-${VERSION}-beta-linux-arm64-portable.zip"
-            cp "build/opentubex-${VERSION}-arm64.7z" \
-              "release-assets/opentubex-${VERSION}-beta-linux-arm64-portable.7z"
-            cp "build/opentubex_${VERSION}_arm64.deb" \
-              "release-assets/opentubex_${VERSION}_beta_arm64.deb"
-            cp "build/opentubex-${VERSION}-beta-arm64.AppImage" \
-              "build/opentubex-${VERSION}-beta-arm64.AppImage.zsync" \
-              release-assets/
-            cp "build/opentubex-${VERSION}.aarch64.rpm" \
-              "release-assets/opentubex-${VERSION}-beta.arm64.rpm"
-            cp "build/opentubex-${VERSION}-aarch64.pacman" \
-              "release-assets/opentubex-${VERSION}-beta-arm64.pacman"
-            ;;
-          win-x64)
+          win-*)
             cp "build/opentubex Setup ${VERSION}.exe" \
-              "release-assets/opentubex-${VERSION}-beta-setup-x64.exe"
-            cp "build/opentubex-${VERSION}-win.zip" \
-              "release-assets/opentubex-${VERSION}-beta-win-x64-portable.zip"
-            cp "build/opentubex-${VERSION}-win.7z" \
-              "release-assets/opentubex-${VERSION}-beta-win-x64-portable.7z"
+              "release-assets/opentubex-${VERSION}-beta-setup-${arch}.exe"
+            cp "build/opentubex-${VERSION}${suffix}-win.zip" \
+              "release-assets/opentubex-${VERSION}-beta-win-${arch}-portable.zip"
+            cp "build/opentubex-${VERSION}${suffix}-win.7z" \
+              "release-assets/opentubex-${VERSION}-beta-win-${arch}-portable.7z"
             ;;
-          win-arm64)
-            cp "build/opentubex Setup ${VERSION}.exe" \
-              "release-assets/opentubex-${VERSION}-beta-setup-arm64.exe"
-            cp "build/opentubex-${VERSION}-arm64-win.zip" \
-              "release-assets/opentubex-${VERSION}-beta-win-arm64-portable.zip"
-            cp "build/opentubex-${VERSION}-arm64-win.7z" \
-              "release-assets/opentubex-${VERSION}-beta-win-arm64-portable.7z"
-            ;;
-          osx-x64)
-            cp "build/opentubex-${VERSION}.dmg" \
-              "release-assets/opentubex-${VERSION}-beta-mac-x64.dmg"
-            cp "build/opentubex-${VERSION}-mac.zip" \
-              "release-assets/opentubex-${VERSION}-beta-mac-x64.zip"
-            cp "build/opentubex-${VERSION}-mac.7z" \
-              "release-assets/opentubex-${VERSION}-beta-mac-x64.7z"
-            ;;
-          osx-arm64)
-            cp "build/opentubex-${VERSION}-arm64.dmg" \
-              "release-assets/opentubex-${VERSION}-beta-mac-arm64.dmg"
-            cp "build/opentubex-${VERSION}-arm64-mac.zip" \
-              "release-assets/opentubex-${VERSION}-beta-mac-arm64.zip"
-            cp "build/opentubex-${VERSION}-arm64-mac.7z" \
-              "release-assets/opentubex-${VERSION}-beta-mac-arm64.7z"
+          osx-*)
+            cp "build/opentubex-${VERSION}${suffix}.dmg" \
+              "release-assets/opentubex-${VERSION}-beta-mac-${arch}.dmg"
+            cp "build/opentubex-${VERSION}${suffix}-mac.zip" \
+              "release-assets/opentubex-${VERSION}-beta-mac-${arch}.zip"
+            cp "build/opentubex-${VERSION}${suffix}-mac.7z" \
+              "release-assets/opentubex-${VERSION}-beta-mac-${arch}.7z"
             ;;
         esac
+        if [[ "$RUNTIME" == linux-x64 ]]; then
+          # The web app's Local API extension. Its name has no version, so
+          # releases/latest/download/ links always find the newest one.
+          (cd browser-extension && zip -q -r -X ../release-assets/opentubex-local-api-extension.zip . -x README.md)
+        fi
 
     # Uploading assets does not update the release, which GITHUB_TOKEN cannot do
     # once the default branch changes workflows after the release target.
@@ -423,46 +359,6 @@ jobs:
     with:
       ref: ${{ needs.resolve-target.outputs.sha }}
 
-  upload-ios:
-    name: Attach iOS IPA to release
-    needs: ios
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-    - name: Download iOS IPA
-      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-      with:
-        name: ${{ needs.ios.outputs.artifact-name }}
-        path: release-assets
-    - name: Resolve release tag
-      id: release
-      env:
-        GH_TOKEN: ${{ github.token }}
-        RELEASE_ID: ${{ inputs.releaseId }}
-      shell: bash
-      run: |
-        set -euo pipefail
-        tag="$(gh api "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}" --jq .tag_name)"
-        echo "tag=$tag" >> "$GITHUB_OUTPUT"
-    - name: Upload iOS release asset
-      env:
-        GH_TOKEN: ${{ github.token }}
-        TAG: ${{ steps.release.outputs.tag }}
-      shell: bash
-      run: gh release upload "$TAG" release-assets/*.ipa --clobber --repo "$GITHUB_REPOSITORY"
-    - name: Record release asset checksums
-      working-directory: release-assets
-      shell: bash
-      run: sha256sum -- *.ipa > "$RUNNER_TEMP/checksums.txt"
-    - name: Upload release asset checksums
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      with:
-        name: checksums-ios
-        path: ${{ runner.temp }}/checksums.txt
-        retention-days: 1
-        overwrite: true
-
   tvos:
     name: Build Apple TV IPA
     needs: resolve-target
@@ -472,20 +368,24 @@ jobs:
     with:
       ref: ${{ needs.resolve-target.outputs.sha }}
 
-  upload-tvos:
-    name: Attach Apple TV IPA to release
-    needs: tvos
+  upload-apple:
+    name: Attach iOS and Apple TV IPAs to release
+    needs: [ios, tvos]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+    - name: Download iOS IPA
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: ${{ needs.ios.outputs.artifact-name }}
+        path: release-assets
     - name: Download Apple TV IPA
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: ${{ needs.tvos.outputs.artifact-name }}
         path: release-assets
-    - name: Resolve release tag
-      id: release
+    - name: Upload release assets
       env:
         GH_TOKEN: ${{ github.token }}
         RELEASE_ID: ${{ inputs.releaseId }}
@@ -493,13 +393,7 @@ jobs:
       run: |
         set -euo pipefail
         tag="$(gh api "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}" --jq .tag_name)"
-        echo "tag=$tag" >> "$GITHUB_OUTPUT"
-    - name: Upload Apple TV release asset
-      env:
-        GH_TOKEN: ${{ github.token }}
-        TAG: ${{ steps.release.outputs.tag }}
-      shell: bash
-      run: gh release upload "$TAG" release-assets/*.ipa --clobber --repo "$GITHUB_REPOSITORY"
+        gh release upload "$tag" release-assets/*.ipa --clobber --repo "$GITHUB_REPOSITORY"
     - name: Record release asset checksums
       working-directory: release-assets
       shell: bash
@@ -507,14 +401,14 @@ jobs:
     - name: Upload release asset checksums
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        name: checksums-tvos
+        name: checksums-apple
         path: ${{ runner.temp }}/checksums.txt
         retention-days: 1
         overwrite: true
 
   publish-release:
     name: Publish draft release
-    needs: [build, upload-ios, upload-tvos]
+    needs: [build, upload-apple]
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.assets.outputs.tag }}
@@ -652,7 +546,7 @@ jobs:
       PACKAGE_SUBMISSION_TOKEN: ${{ secrets.PACKAGE_SUBMISSION_TOKEN }}
 
   notify-package-repositories:
-    name: Notify ${{ matrix.repository }} of release
+    name: Notify package repositories of release
     needs: publish-release
     if: inputs.publishRelease
     runs-on: ubuntu-latest
@@ -660,69 +554,17 @@ jobs:
     permissions:
       contents: read
 
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - repository: flatpak
-            pattern: '-linux-(x64|arm64)-portable[.]zip$'
-            count: 2
-          - repository: aur
-            pattern: '_(amd64|arm64)[.]deb$'
-            count: 2
-          - repository: rpm
-            pattern: '[.](amd64|arm64)[.]rpm$'
-            count: 2
-          - repository: apt
-            pattern: '[.]deb$'
-            count: 2
-          - repository: arch
-            pattern: '_(amd64|arm64)[.]deb$'
-            count: 2
-          - repository: snap
-            pattern: '_(amd64|arm64)[.]deb$'
-            count: 2
-          - repository: fdroid
-            pattern: '[.]apk$'
-            count: 10
-          - repository: sidestore
-            pattern: '-ios-unsigned[.]ipa$'
-            count: 1
-          - repository: nix
-            pattern: '(_(amd64|arm64)[.]deb|-mac-(x64|arm64)[.]zip)$'
-            count: 4
-          - repository: homebrew-tap
-            pattern: '-mac-(x64|arm64)[.]zip$'
-            count: 2
-          - repository: scoop-bucket
-            pattern: '-win-(x64|arm64)-portable[.]zip$'
-            count: 2
-
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
 
-    - name: Wait for public release assets
+    - name: Notify package repositories
       env:
+        DISPATCH_TOKEN: ${{ secrets.PUSH_TOKEN }}
         GH_TOKEN: ${{ github.token }}
-        RELEASE_ID: ${{ inputs.releaseId }}
-        ASSET_PATTERN: ${{ matrix.pattern }}
-        ASSET_COUNT: ${{ matrix.count }}
-      shell: bash
-      run: bash _scripts/release/wait-for-release-assets.sh "$RELEASE_ID" "$ASSET_PATTERN" "$ASSET_COUNT"
-
-    - name: Notify package repository
-      env:
-        GH_TOKEN: ${{ secrets.PUSH_TOKEN }}
-        REPOSITORY: ${{ matrix.repository }}
         TAG: ${{ needs.publish-release.outputs.tag }}
-      shell: bash
-      run: |
-        gh api "repos/OpenTubeX/${REPOSITORY}/dispatches" \
-          --method POST \
-          -f event_type=opentubex-release \
-          -f "client_payload[tag]=$TAG"
+      run: bash _scripts/release/notify-package-repositories.sh "$TAG"
 
   trigger-website-update:
     name: Trigger website update
