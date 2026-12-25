@@ -1861,6 +1861,12 @@ export async function openInterfaceCustomizer(page, editor) {
   await expect(customizer).toBeVisible()
   if (tab) {
     const tabButton = customizer.locator(`[data-settings-subpage-tab="${tab}"]`)
+    await expect(customizer.locator('.customizerTabs')).toHaveAttribute('data-labels-fit', /^(true|false)$/)
+    // Where its tab bar's labels don't fit, the customizer lists its tabs instead.
+    if (await tabButton.isHidden()) {
+      await customizer.locator(`[data-settings-subpage$="-${tab}"]`).click()
+      return customizer.filter({ visible: true })
+    }
     await tabButton.click()
     await expect(tabButton).toHaveAttribute('aria-selected', 'true')
   }

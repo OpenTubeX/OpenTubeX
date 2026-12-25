@@ -249,9 +249,55 @@ test.describe('interface customizer', () => {
     await expect(navigation.locator('[data-preview-mode]')).toHaveCount(2)
   })
 
+  test.describe('with long tab labels', () => {
+    test.use({
+      seed: { settings: { currentLocale: 'de-DE' } },
+      // Everything else falls back to English.
+      localeOverrides: {
+        'de-DE': { Settings: { 'Fullscreen Actions': { Title: 'Fullscreen actions with a name too long for phones' } } }
+      }
+    })
+
+    test('lists the tabs where their labels do not fit, and opens them from the list and from search', { tag: '@scale' }, async ({ page }) => {
+      const longLabel = 'Fullscreen actions with a name too long for phones'
+      await page.setViewportSize({ width: 1200, height: 800 })
+      const customizer = (await openInterfaceCustomizer(page, 'mini player')).filter({ visible: true })
+      const tabs = customizer.getByRole('tab', { name: longLabel })
+      const row = customizer.getByRole('button', { name: longLabel })
+      const breadcrumb = page.locator('.settingsBreadcrumb')
+      const back = page.locator('.settingsBackButton')
+      await expect(tabs).toBeVisible()
+
+      // Narrowing the window keeps the open tab and steps back to the list.
+      await page.setViewportSize({ width: 360, height: 700 })
+      await expect(tabs).toBeHidden()
+      await expect(customizer.locator('.miniPlayerPreview')).toBeVisible()
+      await expect(breadcrumb).toContainText('Mini player')
+      await back.click()
+      await expect(customizer.locator('.customizerPanel')).toHaveCount(0)
+      await row.click()
+      await expect(customizer.locator('.selectedAction').first()).toBeVisible()
+
+      // Widening shows the opened tab in the tab bar again.
+      await page.setViewportSize({ width: 1200, height: 800 })
+      await expect(tabs).toHaveAttribute('aria-selected', 'true')
+      await expect(breadcrumb).not.toContainText(longLabel)
+      await back.click()
+
+      // Search opens the tab, not the list.
+      await page.setViewportSize({ width: 360, height: 700 })
+      await back.click()
+      await page.getByRole('searchbox', { name: 'Search settings' }).fill('Customize mini player')
+      await page.getByRole('button', { name: 'Customize mini player', exact: true }).click()
+      await expect(customizer.locator('.miniPlayerPreview')).toBeVisible()
+      await expect(page.locator('.settingsSubpageContent.settingsSearchTarget')).toBeVisible()
+    })
+  })
+
   // The desktop sizes stay above the phone layout's 600px at every UI scale.
   const scrollingMenuLayouts = [
-    { name: 'phone grid', size: { width: 360, height: 760 }, resized: { width: 380, height: 640 }, grid: true },
+    // The labels of the customizer's tabs fit both phone sizes at every UI scale, so resizing doesn't switch to its list.
+    { name: 'phone grid', size: { width: 400, height: 760 }, resized: { width: 380, height: 640 }, grid: true },
     { name: 'desktop list', size: { width: 1200, height: 800 }, resized: { width: 1050, height: 780 }, grid: false },
   ]
   for (const layout of scrollingMenuLayouts) {

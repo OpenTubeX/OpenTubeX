@@ -11,7 +11,7 @@
       </span>
       <FtTabs
         class="previewTabs"
-        collapse-labels
+        stack-labels
       >
         <button
           v-for="(tab, index) in tabs"
@@ -96,6 +96,21 @@ const tabs = computed(() => visibleTabs.value.map(id => ({
   justify-content: center;
 
   --material-tab-padding-inline: 12px;
+}
+
+/* Like the page's tabs, which drop their icons on phones to keep their labels */
+@container (inline-size <= 520px) {
+  .previewTabs {
+    --material-tab-font-size: 0.9em;
+    --material-tab-padding-inline: 4px;
+
+    gap: 0;
+    justify-content: space-between;
+  }
+
+  .previewTabs :deep(.ft-icon) {
+    display: none;
+  }
 }
 
 .previewGrid {

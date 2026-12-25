@@ -4,7 +4,7 @@
     :description="description"
     :icon="icon"
     :subpage="subpage"
-    @open="open = true"
+    @open="openCustomizer"
   />
 
   <FtSettingsSubpage
@@ -16,224 +16,102 @@
   >
     <template #breadcrumb-action>
       <FtSyncedSettingIndicator
-        v-if="activeSyncKey"
+        v-if="activeSyncKey && !listsTabs"
         :key="activeSyncKey"
         :setting-key="activeSyncKey"
       />
     </template>
     <div class="interfaceCustomizer">
       <!-- A customizer with one tab shows it without a tab bar. -->
+      <InterfaceCustomizerTabs
+        v-if="hasTabs && !showsListedTab"
+        :id-prefix="idPrefix"
+        :label="title"
+        :tabs="tabs"
+        :active-tab-id="activeTabId"
+        :measuring="listsTabs"
+        @select="selectTab"
+        @labels-fit="handleTabsFit"
+      />
       <div
-        v-if="hasTabs"
-        class="customizerHeader"
+        v-if="listsTabs"
+        v-overlay-scrollbars
+        class="customizerTabList"
       >
-        <FtTabs
-          class="customizerTabs"
-          collapse-labels
-          :aria-label="title"
-          @keydown="handleTabKeydown($event, tabs, activeTabId, selectTab)"
+        <FtSettingsSection
+          :title="title"
+          hide-title
         >
-          <button
-            v-for="tab in tabs"
-            :id="`${idPrefix}-tab-${tab.id}`"
-            :key="tab.id"
-            type="button"
-            role="tab"
-            :aria-selected="tab.id === activeTabId"
-            :aria-controls="`${idPrefix}-panel`"
-            :tabindex="tab.id === activeTabId ? 0 : -1"
-            :data-settings-subpage-tab="tab.id"
-            :title="tab.label"
-            @click="selectTab(tab.id)"
-          >
-            <FtIcon
+          <div class="settingsRows">
+            <FtSettingsRow
+              v-for="tab in tabs"
+              :key="tab.id"
+              :title="tab.label"
               :icon="tab.icon"
-              aria-hidden="true"
+              :subpage="`${subpage}-${tab.id}`"
+              @open="selectTab(tab.id)"
             />
-            <span class="materialTabLabel">{{ tab.label }}</span>
-          </button>
-        </FtTabs>
+          </div>
+        </FtSettingsSection>
       </div>
-      <div
+      <InterfaceCustomizerPanel
+        v-else
         :id="`${idPrefix}-panel`"
-        class="customizerPanel"
+        v-model:preview-mode="activePreviewMode"
         :role="hasTabs ? 'tabpanel' : null"
         :aria-labelledby="hasTabs ? `${idPrefix}-tab-${activeTabId}` : null"
-      >
-        <section
-          class="customizerPreview"
-          :aria-label="t('Settings.Interface Customizer.Preview')"
-        >
-          <FtTabs
-            v-if="activeTab.previewModes.length > 1"
-            class="previewModes"
-            variant="segmented"
-            collapse-labels
-            :aria-label="t('Settings.Interface Customizer.Preview')"
-            @keydown="handleTabKeydown($event, activeTab.previewModes, activePreviewMode, selectPreviewMode)"
-          >
-            <button
-              v-for="mode in activeTab.previewModes"
-              :id="`${idPrefix}-preview-mode-${mode.id}`"
-              :key="mode.id"
-              type="button"
-              role="tab"
-              :aria-selected="mode.id === activePreviewMode"
-              :aria-controls="`${idPrefix}-preview`"
-              :tabindex="mode.id === activePreviewMode ? 0 : -1"
-              :data-preview-mode="mode.id"
-              :title="mode.label"
-              @click="selectPreviewMode(mode.id)"
-            >
-              <FtIcon
-                :icon="mode.icon"
-                aria-hidden="true"
-              />
-              <span class="materialTabLabel">{{ mode.label }}</span>
-            </button>
-          </FtTabs>
-          <div
-            :id="`${idPrefix}-preview`"
-            class="previewStage"
-            :role="activeTab.previewModes.length > 1 ? 'tabpanel' : null"
-            :aria-labelledby="activeTab.previewModes.length > 1 ? `${idPrefix}-preview-mode-${activePreviewMode}` : null"
-          >
-            <NavigationPreview
-              v-if="activeTabId === 'navigation'"
-              :layout="activePreviewMode"
-            />
-            <div
-              v-else-if="activeTabId === 'quickSettings'"
-              class="quickSettingsStage"
-            >
-              <FtQuickSettingsMenu preview />
-            </div>
-            <SubscriptionTabsPreview v-else-if="activeTabId === 'subscriptionTabs'" />
-            <MiniPlayerPreview
-              v-else-if="activeTabId === 'miniPlayer'"
-              :layout="activePreviewMode"
-            />
-            <MediaNotificationPreview
-              v-else-if="activeTabId === 'mediaNotification'"
-              :layout="activePreviewMode"
-              :buttons="previewMediaNotificationButtons"
-            />
-            <PlayerPreview
-              v-else
-              :state="activePreviewMode"
-              :menu="activeTabId === 'controlBar'"
-            />
-          </div>
-        </section>
-        <div
-          :key="activeTabId"
-          ref="editorScrollRef"
-          v-overlay-scrollbars
-          class="customizerEditorScroll"
-        >
-          <div
-            ref="editorContentRef"
-            class="customizerEditor"
-          >
-            <NavigationCustomizer
-              v-if="activeTabId === 'navigation'"
-              :layout="activePreviewMode"
-            />
-            <QuickSettingsCustomizer v-else-if="activeTabId === 'quickSettings'" />
-            <template v-else-if="activeTabId === 'subscriptionTabs'">
-              <p class="customizerHint">
-                {{ t('Settings.Subscription Tabs.Hint') }}
-              </p>
-              <ActionListCustomizer
-                :definitions="subscriptionTabDefinitions"
-                :items="store.getters.getSubscriptionTabs"
-                :default-items="DEFAULT_SUBSCRIPTION_TABS"
-                :update-items="items => store.dispatch('updateSubscriptionTabs', items)"
-                item-id-attribute="data-subscription-tab-id"
-                reorder-only
-                :disabled-items="hiddenSubscriptionTabs"
-                :disabled-label="t('Settings.Subscription Tabs.Hidden')"
-              />
-            </template>
-            <ControlPlacementCustomizer v-else-if="activeTabId === 'controlBar'" />
-            <template v-else-if="activeTabId === 'miniPlayer'">
-              <p class="customizerHint">
-                {{ activePreviewMode === 'mobile'
-                  ? t('Settings.Mini Player Controls.Mobile Hint')
-                  : t('Settings.Mini Player Controls.Desktop Hint') }}
-              </p>
-              <MiniPlayerCustomizer :layout="activePreviewMode" />
-            </template>
-            <template v-else-if="activeTabId === 'mediaNotification'">
-              <p class="customizerHint">
-                {{ t('Settings.Media Notification.Hint') }}
-              </p>
-              <ActionListCustomizer
-                :definitions="MEDIA_NOTIFICATION_BUTTON_DEFINITIONS"
-                :items="store.getters.getMediaNotificationButtons"
-                :default-items="DEFAULT_MEDIA_NOTIFICATION_BUTTONS"
-                :update-items="items => store.dispatch('updateMediaNotificationButtons', items)"
-                item-id-attribute="data-media-notification-button"
-                :add-label="t('Settings.Media Notification.Add Button')"
-                :empty-label="t('Settings.Media Notification.Empty')"
-                :disabled-items="disabledMediaNotificationButtons"
-                :disabled-label="t('Settings.Fullscreen Actions.Disabled')"
-              />
-            </template>
-            <template v-else>
-              <p class="customizerHint">
-                {{ t('Settings.Fullscreen Actions.Availability Hint') }}
-              </p>
-              <ActionListCustomizer
-                :definitions="FULLSCREEN_ACTION_DEFINITIONS"
-                :items="store.getters.getFullscreenActions"
-                :default-items="DEFAULT_FULLSCREEN_ACTIONS"
-                :update-items="items => store.dispatch('updateFullscreenActions', items)"
-                item-id-attribute="data-fullscreen-action-id"
-                :add-label="t('Settings.Fullscreen Actions.Add Action')"
-                :empty-label="t('Settings.Fullscreen Actions.Empty')"
-                :disabled-items="disabledFullscreenActions"
-                :disabled-label="t('Settings.Fullscreen Actions.Disabled')"
-              />
-            </template>
-          </div>
-        </div>
-      </div>
+        :tab="activeTab"
+        :scroll-tops="editorScrollTops"
+      />
+    </div>
+  </FtSettingsSubpage>
+
+  <FtSettingsSubpage
+    :open="open && showsListedTab"
+    :title="activeTab.label"
+    :icon="activeTab.icon"
+    flush
+    @close="listedTabOpen = false"
+  >
+    <template #breadcrumb-action>
+      <FtSyncedSettingIndicator
+        v-if="activeSyncKey"
+        :key="activeSyncKey"
+        :setting-key="activeSyncKey"
+      />
+    </template>
+    <div class="interfaceCustomizer">
+      <InterfaceCustomizerTabs
+        :id-prefix="idPrefix"
+        :label="title"
+        :tabs="tabs"
+        :active-tab-id="activeTabId"
+        measuring
+        @select="selectTab"
+        @labels-fit="handleTabsFit"
+      />
+      <InterfaceCustomizerPanel
+        v-model:preview-mode="activePreviewMode"
+        :tab="activeTab"
+        :scroll-tops="editorScrollTops"
+      />
     </div>
   </FtSettingsSubpage>
 </template>
 
 <script setup>
-import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, useId, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import ActionListCustomizer from '../../../ActionListCustomizer/ActionListCustomizer.vue'
-import FtQuickSettingsMenu from '../../../FtQuickSettingsMenu/FtQuickSettingsMenu.vue'
 import FtSettingsRow from '../../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingsSection from '../../../FtSettingsSection/FtSettingsSection.vue'
 import FtSettingsSubpage from '../../../FtSettingsSubpage/FtSettingsSubpage.vue'
 import FtSyncedSettingIndicator from '../../../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
-import FtTabs from '../../../FtTabs/FtTabs.vue'
-import NavigationCustomizer from '../../../NavigationCustomizer/NavigationCustomizer.vue'
-import QuickSettingsCustomizer from './QuickSettingsCustomizer.vue'
-import SubscriptionTabsPreview from './SubscriptionTabsPreview.vue'
-import NavigationPreview from './NavigationPreview.vue'
-import ControlPlacementCustomizer from './ControlPlacementCustomizer.vue'
-import PlayerPreview from './PlayerPreview.vue'
-import MiniPlayerCustomizer from './MiniPlayerCustomizer.vue'
-import MiniPlayerPreview from './MiniPlayerPreview.vue'
-import MediaNotificationPreview from './MediaNotificationPreview.vue'
+import InterfaceCustomizerPanel from './InterfaceCustomizerPanel.vue'
+import InterfaceCustomizerTabs from './InterfaceCustomizerTabs.vue'
 
 import store from '../../../../store/index'
-import { DEFAULT_FULLSCREEN_ACTIONS, FULLSCREEN_ACTION_DEFINITIONS, getDisabledFullscreenActions } from '../../../../helpers/fullscreenActions'
-import { DEFAULT_SUBSCRIPTION_TABS, SUBSCRIPTION_TAB_DEFINITIONS } from '../../../../helpers/subscriptionTabs'
-import { DEFAULT_MEDIA_NOTIFICATION_BUTTONS, MEDIA_NOTIFICATION_BUTTON_DEFINITIONS } from '../../../../helpers/mediaNotificationButtons'
-import { supportsYtDlp } from '../../../../helpers/ytDlpCapabilities'
-import { supportsPlatformFollows } from '../../../../helpers/platformFeed'
-import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../../../helpers/overlayScrollbars'
 import { usePhoneLayout } from '../../../../composables/usePhoneLayout'
-import { useScrollClamp } from '../../../../composables/useScrollClamp'
-import { useVisibleSubscriptionTabs } from '../../../../composables/useVisibleSubscriptionTabs'
 
 const props = defineProps({
   // The `data-settings-subpage` name of the launcher, which settings search opens
@@ -280,21 +158,6 @@ function handleMobileNavigationLayoutChange(event) {
 
 onMounted(() => mobileNavigationLayout.addEventListener('change', handleMobileNavigationLayoutChange))
 onBeforeUnmount(() => mobileNavigationLayout.removeEventListener('change', handleMobileNavigationLayoutChange))
-
-const disabledFullscreenActions = computed(() => [...getDisabledFullscreenActions(store.getters, supportsYtDlp)])
-// The marker button only appears while timestamp notes are on.
-const disabledMediaNotificationButtons = computed(() => store.getters.getEnableTimestampNotes ? [] : ['mark'])
-const previewMediaNotificationButtons = computed(() => store.getters.getMediaNotificationButtons
-  .filter(id => !disabledMediaNotificationButtons.value.includes(id)))
-
-// Builds without yt-dlp have neither RSS feeds nor channels on other platforms.
-const subscriptionTabDefinitions = SUBSCRIPTION_TAB_DEFINITIONS.filter(tab => (
-  (tab.id !== 'feeds' || supportsYtDlp) && (tab.id !== 'platforms' || supportsPlatformFollows)
-))
-const visibleSubscriptionTabs = useVisibleSubscriptionTabs()
-const hiddenSubscriptionTabs = computed(() => subscriptionTabDefinitions
-  .map(tab => tab.id)
-  .filter(id => !visibleSubscriptionTabs.value.includes(id)))
 
 const tabs = computed(() => {
   const playingMode = { id: 'window', icon: ['fas', 'play'], label: t('Settings.Interface Customizer.Playing') }
@@ -384,13 +247,18 @@ const activeTab = computed(() => tabs.value.find(tab => tab.id === activeTabId.v
 
 // Each tab remembers the preview state last chosen for it.
 const previewModes = reactive({})
-// The player menu state only exists in the phone layout.
-const activePreviewMode = computed(() => {
-  const modes = activeTab.value.previewModes
-  const remembered = previewModes[activeTabId.value]
-  return modes.some(mode => mode.id === remembered)
-    ? remembered
-    : activeTab.value.defaultPreviewMode ?? modes[0]?.id
+const activePreviewMode = computed({
+  get() {
+    const modes = activeTab.value.previewModes
+    const remembered = previewModes[activeTabId.value]
+    // The player menu state only exists in the phone layout.
+    return modes.some(mode => mode.id === remembered)
+      ? remembered
+      : activeTab.value.defaultPreviewMode ?? modes[0]?.id
+  },
+  set(modeId) {
+    previewModes[activeTabId.value] = modeId
+  }
 })
 
 const activeSyncKey = computed(() => {
@@ -398,49 +266,35 @@ const activeSyncKey = computed(() => {
   return syncKey !== null && typeof syncKey === 'object' ? syncKey[activePreviewMode.value] : syncKey
 })
 
-const editorScrollRef = useTemplateRef('editorScrollRef')
-const editorContentRef = useTemplateRef('editorContentRef')
-// Editing a tab, such as removing an item, can shorten the editor.
-useScrollClamp(editorScrollRef, editorContentRef)
-// Each tab returns to the editor position it was left at.
-const editorScrollTops = {}
+/** @type {Map<string, number>} */
+const editorScrollTops = new Map()
 
-async function selectTab(tabId) {
-  if (tabId === activeTabId.value) return
-  if (editorScrollRef.value) editorScrollTops[activeTabId.value] = editorScrollRef.value.scrollTop
+/** Whether the tab bar fits its labels. Where it doesn't, the customizer lists its tabs and opens them as subpages. */
+const tabsFit = ref(true)
+const listsTabs = computed(() => hasTabs.value && !tabsFit.value)
+const listedTabOpen = ref(false)
+const showsListedTab = computed(() => listsTabs.value && listedTabOpen.value)
+
+function openCustomizer() {
+  listedTabOpen.value = false
+  editorScrollTops.clear()
+  open.value = true
+}
+
+function selectTab(tabId) {
   selectedTabId.value = tabId
-  await nextTick()
-  const scroller = editorScrollRef.value
-  if (!scroller) return
-  restoreOverlayScrollTop(scroller, editorScrollTops[tabId] ?? 0)
-  // The tab's content may have become shorter while it was hidden.
-  clampOverlayScrollTop(scroller, editorContentRef.value)
+  listedTabOpen.value = true
 }
 
-function selectPreviewMode(modeId) {
-  previewModes[activeTabId.value] = modeId
-}
-
-async function handleTabKeydown(event, items, selectedId, select) {
-  const index = items.findIndex(item => item.id === selectedId)
-  const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
-  const offsets = { ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1 }
-  let nextIndex
-  if (event.key in offsets) {
-    nextIndex = (index + offsets[event.key] + items.length) % items.length
-  } else if (event.key === 'Home') {
-    nextIndex = 0
-  } else if (event.key === 'End') {
-    nextIndex = items.length - 1
-  } else {
-    return
-  }
-
-  event.preventDefault()
-  const tablist = event.currentTarget
-  select(items[nextIndex].id)
-  await nextTick()
-  tablist.querySelector('[role="tab"][aria-selected="true"]')?.focus()
+/**
+ * Where the tabs stop fitting because the window narrowed, the open tab stays
+ * open instead of giving way to the list.
+ * @param {boolean} fits
+ * @param {boolean} resized
+ */
+function handleTabsFit(fits, resized) {
+  if (!fits && resized && tabsFit.value) listedTabOpen.value = true
+  tabsFit.value = fits
 }
 </script>
 

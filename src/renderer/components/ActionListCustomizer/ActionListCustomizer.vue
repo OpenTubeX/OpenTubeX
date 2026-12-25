@@ -100,10 +100,10 @@
       />
       <span class="selectedActionLabel">
         <bdi>{{ item.label }}</bdi>
-        <span
-          v-if="disabledItems.includes(item.id)"
-          class="disabledLabel"
-        >{{ disabledLabel }}</span>
+        <!-- The space lets the line break before the note. -->
+        <template v-if="disabledItems.includes(item.id)">
+          {{ ' ' }}<span class="disabledLabel">{{ disabledLabel }}</span>
+        </template>
       </span>
       <div class="itemActions">
         <FtIconButton
@@ -498,7 +498,6 @@ function resetItems() {
 
 .disabledLabel {
   color: var(--secondary-text-color);
-  margin-inline-start: 0.5ch;
 }
 
 .itemActions {

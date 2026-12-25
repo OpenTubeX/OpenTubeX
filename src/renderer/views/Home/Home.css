@@ -150,14 +150,25 @@
   padding-block-start: var(--page-title-offset);
 }
 
-.homeHeading :deep(.btn) {
-  margin: 0;
-  margin-inline-start: auto;
+/* The room beside the title, where the button keeps at least its icon */
+.headingActionRow {
+  flex: 1 1 0;
+  min-inline-size: 48px;
+}
+
+.headingActionRow > .headingActions {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  margin-block: 0;
+}
+
+/* Shrinking would keep the label from being measured at its full width. */
+.headingActions > :deep(.btn) {
+  flex: none;
 }
 
 @container route (inline-size <= 760px) {
   .homeHeading {
-    flex-wrap: wrap;
     gap: 8px;
   }
 }
@@ -203,6 +214,31 @@
   padding-inline: 12px 16px;
   border-radius: calc(20px * var(--ui-roundness));
   transition: background-color var(--motion-fast-effects), color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
+}
+
+/* Beside a title that can't wrap further, such as a long German word, the label
+   wraps onto a second line that the link clips, which leaves its arrow. */
+.sectionHeading:has(> :deep(.viewAllLink)) > :deep(h2) {
+  flex-shrink: 1000000;
+  min-inline-size: min-content;
+}
+
+.sectionHeading > :deep(.viewAllLink) {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  place-content: flex-start flex-end;
+  gap: 10px 6px;
+  min-inline-size: 44px;
+  box-sizing: border-box;
+  block-size: calc(1lh + 20px);
+  overflow: hidden;
+}
+
+/* Keeps the arrow centered without the label. */
+.sectionHeading > :deep(.viewAllLink)::before {
+  content: '';
+  block-size: 1lh;
+  margin-inline-end: -6px;
 }
 
 :is(.sectionHeading, .viewAllFooter) :deep(.viewAllLink:active) {

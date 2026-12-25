@@ -124,29 +124,54 @@
   white-space: nowrap;
 }
 
-/* Tabs keep their size while all labels fit. Otherwise only the selected one is
-   labeled, and shortens its label if even that doesn't fit. */
-.materialTabs.collapseLabels[role='tablist'] :deep([role='tab']) {
+/* Tabs keep their size while all labels fit beside their icons. */
+.materialTabs.stackLabels[role='tablist'] :deep([role='tab']) {
   flex-shrink: 0;
 }
 
-.materialTabs.collapseLabels[data-labels-fit='false'][role='tablist'] :deep([role='tab'][aria-selected='true']) {
-  flex-shrink: 1;
-  min-inline-size: 0;
-}
-
-.materialTabs.collapseLabels[role='tablist'] :deep([role='tab'] > .materialTabLabel) {
+.materialTabs.stackLabels[role='tablist'] :deep([role='tab'] > .materialTabLabel) {
+  max-inline-size: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* Hidden only visually, to stay the tab's accessible name */
-.materialTabs.collapseLabels[data-labels-fit='false'][role='tablist'] :deep([role='tab']:not([aria-selected='true']) > .materialTabLabel) {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  clip-path: inset(50%);
+/* Otherwise smaller labels move below the icons, and the tabs share the row. */
+.materialTabs.stackLabels[data-labels-stacked] {
+  gap: 2px;
+}
+
+.materialTabs.stackLabels.segmented[data-labels-stacked] {
+  gap: 0;
+}
+
+.materialTabs.stackLabels[data-labels-stacked][role='tablist'] :deep([role='tab']) {
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: 2px;
+  padding-block: 6px;
+  padding-inline: 6px;
+  font-size: 12px;
+}
+
+/* A fully rounded highlight would cut into the corners of a label at its bottom. */
+.materialTabs.stackLabels[data-labels-stacked]:not(.segmented)[role='tablist'] :deep([role='tab']) {
+  border-radius: var(--shape-corner-large);
+}
+
+.materialTabs.stackLabels[data-labels-stacked][role='tablist'] :deep([role='tab'] .ft-icon) {
+  font-size: 18px;
+}
+
+/* Where even that doesn't fit, only the longest labels shorten. */
+.materialTabs.stackLabels[data-labels-fit='false'] {
+  display: grid;
+  grid-auto-columns: minmax(0, max-content);
+  grid-auto-flow: column;
+}
+
+.materialTabs.stackLabels[data-labels-fit='false'][role='tablist'] :deep([role='tab']) {
+  min-inline-size: 0;
 }
 
 /* Selection fades in place while the pill springs open from its center.

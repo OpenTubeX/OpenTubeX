@@ -13,13 +13,28 @@
           />
           {{ t('Home Page.Home') }}
         </h1>
-        <FtButton
-          :label="customizing ? t('Home Page.Done') : t('Home Page.Customize')"
-          :icon="customizing ? ['fas', 'check'] : ['fas', 'sliders']"
-          :background-color="customizing ? 'var(--primary-color)' : 'var(--secondary-card-bg-color)'"
-          :text-color="customizing ? 'var(--text-with-main-color)' : 'var(--primary-text-color)'"
-          @click="customizing = !customizing"
-        />
+        <div
+          ref="headingActionRow"
+          class="headingActionRow"
+        >
+          <FtButtonGroup
+            ref="headingActions"
+            class="headingActions"
+            role="none"
+          >
+            <FtButton
+              :title="customizeLabel"
+              :icon="customizing ? ['fas', 'check'] : ['fas', 'sliders']"
+              :background-color="customizing ? 'var(--primary-color)' : 'var(--secondary-card-bg-color)'"
+              :text-color="customizing ? 'var(--text-with-main-color)' : 'var(--primary-text-color)'"
+              @click="customizing = !customizing"
+            >
+              <template #label>
+                <span class="buttonLabel">{{ customizeLabel }}</span>
+              </template>
+            </FtButton>
+          </FtButtonGroup>
+        </div>
       </div>
 
       <section
@@ -86,7 +101,7 @@
       <FtTabs
         v-if="homeTabs.length > 1"
         class="homeTabs"
-        collapse-labels
+        stack-labels
         :aria-label="t('Home Page.Home')"
       >
         <button
@@ -827,6 +842,7 @@ import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/ov
 import { downloadActivityText } from '../../helpers/downloadActivity'
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
+import FtButtonGroup from '../../components/FtButtonGroup/FtButtonGroup.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
@@ -834,6 +850,7 @@ import FtRetryImage from '../../components/FtRetryImage.vue'
 import FtTabs from '../../components/FtTabs/FtTabs.vue'
 import FtTooltip from '../../components/FtTooltip/FtTooltip.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
+import { useFittedButtonLabels } from '../../composables/useFittedButtonLabels'
 import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
 import { useToday } from '../../composables/useToday'
 import HomeShelf from './HomeShelf.vue'
@@ -879,6 +896,9 @@ import { isVideoId } from '../../../sharedUtils.js'
 const { locale, t } = useI18n()
 const IS_ELECTRON = process.env.IS_ELECTRON
 const customizing = ref(false)
+const customizeLabel = computed(() => customizing.value ? t('Home Page.Done') : t('Home Page.Customize'))
+// Shows only its icon where its label doesn't fit beside the title
+useFittedButtonLabels(useTemplateRef('headingActions'), useTemplateRef('headingActionRow'))
 const activityReady = ref(false)
 const revealedSectionCount = ref(0)
 let activityFrame = null
