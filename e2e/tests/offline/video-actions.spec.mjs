@@ -356,7 +356,7 @@ test.describe('video downloads', () => {
     await expect(menu).toBeVisible()
     await expect(menu.getByRole('menuitemradio', { checked: true })).toHaveCount(0)
     await menu.getByRole('menuitem', { name: 'Customize…', exact: true }).click()
-    await expect(page.locator('.downloadPromptCard .templateSection select')).toHaveValue('video:best')
+    await expect(page.locator('.downloadPromptCard .templateSection .select-text')).toHaveAttribute('data-value', 'video:best')
   })
 
   test('requests automatic subtitles only when needed and keeps yt-dlp\'s default clients', async ({ app, page }) => {

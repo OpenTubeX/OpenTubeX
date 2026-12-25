@@ -1,6 +1,6 @@
 import path from 'node:path'
 
-import { chooseSelectOption, test, expect, goTo, goToSettingsSection, repoRoot } from '../../helpers/app.mjs'
+import { chooseSelectOption, openSelect, test, expect, goTo, goToSettingsSection, repoRoot } from '../../helpers/app.mjs'
 import { activeTab, findWatchComponent, openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -15,7 +15,7 @@ async function openBufferSettings(page) {
 
   return {
     section,
-    preset: section.locator('.select').filter({ hasText: 'Buffering preset' }).locator('select'),
+    preset: section.locator('.select').filter({ hasText: 'Buffering preset' }).locator('.select-text'),
     bufferAhead: section.getByRole('slider', { name: /Buffer ahead/ }),
     bufferBehind: section.getByRole('slider', { name: /Rewind buffer/ }),
     bufferBeforePlaying: section.getByRole('slider', { name: /Buffer before playing/ }),
@@ -48,9 +48,11 @@ test('presets and sliders set the buffer sizes', async ({ page }) => {
   const { section, preset, bufferAhead, bufferBehind, bufferBeforePlaying } = await openBufferSettings(page)
 
   await expect(section).toContainText('Choose how much video the player loads in advance and keeps loaded.')
-  await expect(preset).toHaveValue('default')
+  await expect(preset).toHaveAttribute('data-value', 'default')
   // Custom only shows up once the values stop matching a preset
-  await expect(preset.locator('option')).toHaveText(['Data saver', 'Default', 'Smooth playback'])
+  const presets = await openSelect(preset)
+  await expect(presets.getByRole('option')).toHaveText(['Data saver', 'Default', 'Smooth playback'])
+  await preset.press('Escape')
   await expect(bufferAhead).toHaveValue('180')
   await expect(bufferBehind).toHaveValue('300')
   await expect(bufferBeforePlaying).toHaveValue('0')
@@ -63,19 +65,20 @@ test('presets and sliders set the buffer sizes', async ({ page }) => {
 
   await bufferAhead.fill('60')
   await expect.poll(() => readBufferSettings(page)).toEqual({ bufferAhead: 60, bufferBehind: 300, bufferBeforePlaying: 3 })
-  await expect(preset).toHaveValue('custom')
-  await expect(preset.locator('option')).toHaveText(['Data saver', 'Default', 'Smooth playback', 'Custom'])
+  await expect(preset).toHaveAttribute('data-value', 'custom')
+  await openSelect(preset)
+  await expect(presets.getByRole('option')).toHaveText(['Data saver', 'Default', 'Smooth playback', 'Custom'])
 
   await page.reload()
   const reloaded = await openBufferSettings(page)
-  await expect(reloaded.preset).toHaveValue('custom')
+  await expect(reloaded.preset).toHaveAttribute('data-value', 'custom')
   await expect(reloaded.bufferAhead).toHaveValue('60')
 
   // Resetting the preset restores every buffer size
   await reloaded.section.locator('.select').filter({ hasText: 'Buffering preset' })
     .getByRole('button', { name: 'Reset this setting to its default' }).click()
   await expect.poll(() => readBufferSettings(page)).toEqual({ bufferAhead: 180, bufferBehind: 300, bufferBeforePlaying: 0 })
-  await expect(reloaded.preset).toHaveValue('default')
+  await expect(reloaded.preset).toHaveAttribute('data-value', 'default')
 })
 
 test('the player uses the buffer settings and follows changes', async ({ app, page }) => {

@@ -339,14 +339,13 @@ public class MobileAppearanceSettingsTest {
             prepare(view);
             String store = "document.querySelector('#app').__vue_app__.config.globalProperties.$store";
             evaluate(view, "document.querySelector('.profileTrigger').click()");
-            await(view, "!!document.querySelector('.quickSettingsContent select')");
-            if (android.os.Build.VERSION.SDK_INT < 31) {
-                // Without a wallpaper palette, Dynamic colors follows the selected accent.
-                assertEquals("Dynamic option remains available on older Android", "true", evaluate(view,
-                    "!!document.querySelector('.quickSettingsContent option[value=dynamic]')"));
-                return;
-            }
-            await(view, "!!document.querySelector('.quickSettingsContent option[value=dynamic]')");
+            String themeSelect = "document.querySelector('.quickSettingsContent [data-setting-key=baseTheme] .select-text')";
+            await(view, "!!" + themeSelect);
+            evaluate(view, themeSelect + ".click()");
+            await(view, "!!document.querySelector('[role=option][data-value=dynamic]')");
+            evaluate(view, themeSelect + ".click()");
+            // Without a wallpaper palette, Dynamic colors follows the selected accent.
+            if (android.os.Build.VERSION.SDK_INT < 31) return;
             evaluate(view, store + ".commit('setBaseTheme', 'dynamic')");
             String primary = "document.body.style.getPropertyValue('--primary-color')";
             String actualPrimary = awaitSimilarColor(view, "Renderer uses the actual system accent", systemAccent(), primary);

@@ -5,7 +5,7 @@
     :class="{ open }"
     @focusout="handleFocusOut"
   >
-    <!-- Holds the value as a form field, like the hidden native select of FtSelect. -->
+    <!-- Holds the value as a form field. -->
     <input
       class="nativeSelect"
       type="date"
