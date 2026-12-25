@@ -1,53 +1,19 @@
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
-import { SyncEvents } from '../../src/constants.js'
+import { IpcChannels, SyncEvents } from '../../src/constants.js'
 import { SEEN_MARKS_SYNC_EVENT } from '../../src/datastores/opentubex/protocol.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
 async function loadPreloadInterface() {
-  const ipcRenderer = new EventEmitter()
-  ipcRenderer.invoke = () => Promise.resolve()
-  ipcRenderer.send = () => {}
+  const ipcRenderer = Object.assign(new EventEmitter(), { invoke: async () => {}, send() {} })
   const userActivation = { isActive: false }
-
-  const IpcChannels = new Proxy({}, {
-    get: (_target, property) => String(property)
-  })
-  const subscriptionsSource = (await readFile(new URL('../../src/preload/ipcSubscriptions.js', import.meta.url), 'utf8'))
-    .replace(/^import .*$/gm, '')
-    .replaceAll('export function', 'function')
-  const tabsSource = subscriptionsSource + (await readFile(new URL('../../src/preload/tabs.js', import.meta.url), 'utf8'))
-    .replace(/^import .*$/gm, '')
-    .replace('export const tabs =', 'const tabs =')
-  const source = tabsSource + (await readFile(new URL('../../src/preload/interface.js', import.meta.url), 'utf8'))
-    .replace(/^import .*$/gm, '')
-    .replace('export default {', 'globalThis.preloadInterface = {')
-
-  const context = vm.createContext({
-    console,
-    document: { body: { dataset: {} } },
-    globalThis: null,
-    IpcChannels,
-    DBActions: { GENERAL: { FIND: 1, UPSERT: 2 } },
-    SEEN_MARKS_SYNC_EVENT,
-    ipcRenderer,
-    navigator: { userActivation },
-    process: {
-      argv: [],
-      env: {},
-      versions: { electron: '', chrome: '', node: '', v8: '' }
-    },
-    webFrame: {}
-  })
-  context.globalThis = context
-  vm.runInContext(source, context)
-  return { api: context.preloadInterface, ipcRenderer, IpcChannels, userActivation }
+  const { default: api } = await loadModule('src/preload/interface.js', { ipcRenderer, navigator: { userActivation } })
+  return { api, ipcRenderer, userActivation }
 }
 
 test('queued automatic rule writes require activation and authorize only one fixed-setting write', async () => {
-  const { api, ipcRenderer, IpcChannels, userActivation } = await loadPreloadInterface()
+  const { api, ipcRenderer, userActivation } = await loadPreloadInterface()
   const writes = []
   ipcRenderer.invoke = (...args) => {
     writes.push(JSON.parse(JSON.stringify(args)))
@@ -84,7 +50,7 @@ test('queued automatic rule writers reject invalid values without invoking IPC',
 })
 
 test('settings broadcasts older than a save this window already has are dropped', async () => {
-  const { api, ipcRenderer, IpcChannels } = await loadPreloadInterface()
+  const { api, ipcRenderer } = await loadPreloadInterface()
   const applied = []
   api.handleSyncSettings((_event, data) => applied.push(data.value))
   const broadcast = (value, revision) => ipcRenderer.emit(IpcChannels.SYNC_SETTINGS, {}, {
@@ -101,15 +67,13 @@ test('settings broadcasts older than a save this window already has are dropped'
 })
 
 test('a newer saved setting read takes over from older broadcasts, and a newer broadcast wins over it', async () => {
-  const { api, ipcRenderer, IpcChannels } = await loadPreloadInterface()
+  const { api, ipcRenderer } = await loadPreloadInterface()
   const applied = []
   api.handleSyncSettings((_event, data) => applied.push(data.value))
   const broadcast = (value, revision) => ipcRenderer.emit(IpcChannels.SYNC_SETTINGS, {}, {
     event: 2, data: { _id: 'syncServerSnapshot', value }, revision
   })
   const requests = []
-  // Values from the preload's context
-  const plain = value => JSON.parse(JSON.stringify(value))
   // The broadcast `during` arrives while the read is on its way back.
   const reply = (result, during) => {
     ipcRenderer.invoke = (_channel, request) => {
@@ -121,25 +85,25 @@ test('a newer saved setting read takes over from older broadcasts, and a newer b
 
   // An older broadcast arrives during a read of a newer save.
   reply({ revision: 2, value: 'second' }, () => broadcast('first', 1))
-  assert.deepEqual(plain(await api.findNewerSetting('syncServerSnapshot')), { value: 'second' })
-  assert.deepEqual(plain(requests.at(-1)), ['syncServerSnapshot', 0])
+  assert.deepEqual(await api.findNewerSetting('syncServerSnapshot'), { value: 'second' })
+  assert.deepEqual(requests.at(-1), ['syncServerSnapshot', 0])
   broadcast('second', 2)
   assert.deepEqual(applied, ['first'])
 
   // A newer broadcast arrives before a read of an older save returns.
   reply({ revision: 3, value: 'third' }, () => broadcast('fourth', 4))
   assert.equal(await api.findNewerSetting('syncServerSnapshot'), null)
-  assert.deepEqual(plain(requests.at(-1)), ['syncServerSnapshot', 2])
+  assert.deepEqual(requests.at(-1), ['syncServerSnapshot', 2])
   assert.deepEqual(applied, ['first', 'fourth'])
 
   // Nothing newer than what the window has
   reply(null)
   assert.equal(await api.findNewerSetting('syncServerSnapshot'), null)
-  assert.deepEqual(plain(requests.at(-1)), ['syncServerSnapshot', 4])
+  assert.deepEqual(requests.at(-1), ['syncServerSnapshot', 4])
 })
 
 test('seen-mark changes reach the window whatever revision they have', async () => {
-  const { api, ipcRenderer, IpcChannels } = await loadPreloadInterface()
+  const { api, ipcRenderer } = await loadPreloadInterface()
   const applied = []
   api.handleSyncSettings((event, data) => applied.push([event, data.changes ?? data.value]))
   const send = (event, data, revision) => ipcRenderer.emit(IpcChannels.SYNC_SETTINGS, {}, { event, data, revision })
@@ -158,7 +122,7 @@ test('seen-mark changes reach the window whatever revision they have', async () 
 })
 
 test('Cast start checks activation before asynchronous payload preparation and invokes IPC once', async () => {
-  const { api, ipcRenderer, IpcChannels, userActivation } = await loadPreloadInterface()
+  const { api, ipcRenderer, userActivation } = await loadPreloadInterface()
   const invocations = []
   const cancellations = []
   ipcRenderer.send = (...args) => cancellations.push(args)
@@ -193,7 +157,7 @@ test('Cast start checks activation before asynchronous payload preparation and i
 })
 
 test('each startup read answers only the first full read of a datastore', async () => {
-  const { api, ipcRenderer, IpcChannels } = await loadPreloadInterface()
+  const { api, ipcRenderer } = await loadPreloadInterface()
   let requests = 0
   ipcRenderer.invoke = (channel, request) => {
     const reply = { channel, request, id: ++requests }
@@ -204,7 +168,7 @@ test('each startup read answers only the first full read of a datastore', async 
   api.startStartupReads()
   assert.equal(requests, 6)
 
-  assert.deepEqual(structuredClone(await api.dbProfiles(1)), { channel: IpcChannels.DB_PROFILES, request: { action: 1 }, id: 3 })
+  assert.deepEqual(await api.dbProfiles(1), { channel: IpcChannels.DB_PROFILES, request: { action: 1 }, id: 3 })
   assert.equal((await api.dbProfiles(1)).id, 7)
   assert.equal((await api.dbSettings(1)).id, 2)
   assert.deepEqual(structuredClone(await api.tabs.getState()), { channel: IpcChannels.TABS_GET_STATE, request: undefined, id: 1 })
@@ -216,7 +180,7 @@ test('each startup read answers only the first full read of a datastore', async 
 })
 
 test('changes from other windows wait until the app listens and skip those its read contains', async () => {
-  const { api, ipcRenderer, IpcChannels } = await loadPreloadInterface()
+  const { api, ipcRenderer } = await loadPreloadInterface()
   const change = revision => ipcRenderer.emit(IpcChannels.SYNC_PROFILES, {}, { event: 1, data: revision, revision })
   let replyToRead
   ipcRenderer.invoke = () => new Promise(resolve => { replyToRead = resolve })
@@ -240,7 +204,7 @@ test('changes from other windows wait until the app listens and skip those its r
 })
 
 test('unauthorized, cancelled and failed Cast preparation never sends a start request', async () => {
-  const { api, ipcRenderer, IpcChannels, userActivation } = await loadPreloadInterface()
+  const { api, ipcRenderer, userActivation } = await loadPreloadInterface()
   const cancellations = []
   ipcRenderer.send = (...args) => cancellations.push(args)
   ipcRenderer.invoke = channel => {
@@ -258,7 +222,7 @@ test('unauthorized, cancelled and failed Cast preparation never sends a start re
 })
 
 test('overlapping Cast preparations share one IPC listener and release their progress callbacks', async () => {
-  const { api, ipcRenderer, IpcChannels, userActivation } = await loadPreloadInterface()
+  const { api, ipcRenderer, userActivation } = await loadPreloadInterface()
   const completions = []
   const stages = []
   let nextPreparation = 0
@@ -282,7 +246,7 @@ test('overlapping Cast preparations share one IPC listener and release their pro
 })
 
 test('player IPC subscriptions share one Electron listener per channel', async () => {
-  const { api, ipcRenderer, IpcChannels } = await loadPreloadInterface()
+  const { api, ipcRenderer } = await loadPreloadInterface()
   const calls = []
   const unsubscribeMinimized = Array.from({ length: 11 }, (_, index) =>
     api.handleWindowMinimizedState(value => calls.push([index, value])))
@@ -303,7 +267,7 @@ test('player IPC subscriptions share one Electron listener per channel', async (
 })
 
 test('leaving fullscreen reaches only the tab it names', async () => {
-  const { api, ipcRenderer, IpcChannels } = await loadPreloadInterface()
+  const { api, ipcRenderer } = await loadPreloadInterface()
   const calls = []
   for (let index = 0; index < 11; index++) api.tabs.onExitFullscreen(value => calls.push([index, value]), `tab-${index}`)
   assert.equal(ipcRenderer.listenerCount(IpcChannels.TABS_EXIT_FULLSCREEN), 1)

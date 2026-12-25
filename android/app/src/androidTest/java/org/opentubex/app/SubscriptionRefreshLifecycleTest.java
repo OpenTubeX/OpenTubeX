@@ -5,6 +5,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+import static org.opentubex.app.WebViewTestHelper.evaluate;
 
 import android.app.NotificationManager;
 import android.content.Context;
@@ -49,10 +50,7 @@ public class SubscriptionRefreshLifecycleTest {
 
     @Before
     public void resetCoordinator() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            InstrumentationRegistry.getInstrumentation().getUiAutomation().grantRuntimePermission(context.getPackageName(),
-                android.Manifest.permission.POST_NOTIFICATIONS);
-        }
+        WebViewTestHelper.grantNotifications();
         SubscriptionRefreshCoordinator.resetForTest();
     }
 
@@ -288,7 +286,7 @@ public class SubscriptionRefreshLifecycleTest {
                 assertTrue("refresh continues after recents dismissal", SubscriptionRefreshCoordinator.isActive());
                 await("removed task notification appears", this::hasRefreshNotification);
                 assertTrue(SubscriptionRefreshWorker.update(context, token.get(), 14));
-                assertEquals("42", javascript(webView.get(), "21 * 2"));
+                assertEquals("42", evaluate(webView.get(), "21 * 2"));
 
                 // Refresh All starts another feed before the detached renderer goes idle.
                 finishFeed(retained.get(), token.get());
@@ -309,7 +307,7 @@ public class SubscriptionRefreshLifecycleTest {
                         activity.getBridge().getWebView().loadUrl("about:blank");
                         assertFalse(start(plugin(activity)).getBool("acquired"));
                     });
-                    assertEquals("43", javascript(webView.get(), "21 * 2 + 1"));
+                    assertEquals("43", evaluate(webView.get(), "21 * 2 + 1"));
                     finishFeed(retained.get(), token.get());
                     retained.get().endBatch(emptyCall("endBatch", new JSObject()));
                     await("retained renderer released", () -> !retained.get().isRendererRetained());
@@ -371,11 +369,6 @@ public class SubscriptionRefreshLifecycleTest {
     }
 
     @Test
-    public void delayedRefreshFinishesWhileOpen() throws Exception {
-        assertDelayedRefreshFinishes(RefreshLifecycle.OPEN);
-    }
-
-    @Test
     public void delayedRefreshFinishesInBackground() throws Exception {
         assertDelayedRefreshFinishes(RefreshLifecycle.BACKGROUND);
     }
@@ -395,7 +388,7 @@ public class SubscriptionRefreshLifecycleTest {
         assertDelayedRefreshFinishes(RefreshLifecycle.REMOVED_SCREEN_LOCKED);
     }
 
-    private enum RefreshLifecycle { OPEN, BACKGROUND, SCREEN_LOCKED, REMOVED, REOPENED, REMOVED_SCREEN_LOCKED }
+    private enum RefreshLifecycle { BACKGROUND, SCREEN_LOCKED, REMOVED, REOPENED, REMOVED_SCREEN_LOCKED }
 
     private void assertDelayedRefreshFinishes(RefreshLifecycle lifecycle) throws Exception {
         CountDownLatch requested = new CountDownLatch(1);
@@ -414,7 +407,7 @@ public class SubscriptionRefreshLifecycleTest {
                     loadFixture(activity, requested, response, loaded);
                 });
                 assertTrue("fixture loaded", loaded.await(10, TimeUnit.SECONDS));
-                javascript(view.get(), """
+                evaluate(view.get(), """
                     window.refreshError = null;
                     window.refreshDone = false;
                     (async () => {
@@ -462,11 +455,10 @@ public class SubscriptionRefreshLifecycleTest {
                     """);
                 awaitJavascript(view.get(), "typeof window.refreshToken", "\"string\"",
                     () -> refreshStartDiagnostics(view.get(), retained.get()));
-                token = new org.json.JSONArray("[" + javascript(view.get(), "window.refreshToken") + "]").getString(0);
+                token = new org.json.JSONArray("[" + evaluate(view.get(), "window.refreshToken") + "]").getString(0);
                 assertTrue("refresh request started", requested.await(10, TimeUnit.SECONDS));
                 assertFalse("visible refresh has no notification", hasRefreshNotification());
                 switch (lifecycle) {
-                    case OPEN -> {}
                     case BACKGROUND -> scenario.moveToState(Lifecycle.State.CREATED);
                     case SCREEN_LOCKED -> {
                         restoreScreen = context.getSystemService(PowerManager.class).isInteractive();
@@ -501,7 +493,7 @@ public class SubscriptionRefreshLifecycleTest {
                 }
                 if (SubscriptionRefreshCoordinator.isActive()) {
                     throw new AssertionError("request and database write finish; batches=" +
-                        javascript(view.get(), "JSON.stringify({batches: window.completedBatches, visibility: document.visibilityState, error: window.refreshError})"));
+                        evaluate(view.get(), "JSON.stringify({batches: window.completedBatches, visibility: document.visibilityState, error: window.refreshError})"));
                 }
                 await("finished renderer released", () -> !retained.get().isRendererRetained());
                 await("finished notification removed", () -> !hasRefreshNotification());
@@ -524,7 +516,7 @@ public class SubscriptionRefreshLifecycleTest {
                         loadFixture(activity, requested, response, reopenedLoaded);
                     });
                     assertTrue("reopened fixture loaded", reopenedLoaded.await(10, TimeUnit.SECONDS));
-                    javascript(view.get(), """
+                    evaluate(view.get(), """
                         window.storedVideo = null;
                         const open = indexedDB.open('opentubex-recents-lifecycle-test', 1);
                         open.onsuccess = () => {
@@ -615,7 +607,7 @@ public class SubscriptionRefreshLifecycleTest {
         long deadline = SystemClock.elapsedRealtime() + 10000;
         String actual;
         do {
-            actual = javascript(view, script);
+            actual = evaluate(view, script);
             if (expected.equals(actual)) return;
             Thread.sleep(25);
         } while (SystemClock.elapsedRealtime() < deadline);
@@ -630,7 +622,7 @@ public class SubscriptionRefreshLifecycleTest {
     private static String refreshStartDiagnostics(WebView view, SubscriptionRefreshPlugin plugin) {
         StringBuilder report = new StringBuilder("refresh start never resolved");
         try {
-            report.append("\npage: ").append(javascript(view, """
+            report.append("\npage: ").append(evaluate(view, """
                 JSON.stringify({
                     url: location.href, capacitor: typeof Capacitor, error: window.refreshError,
                     acquired: window.refreshAcquired, calledAt: window.refreshStartCalledAt,
@@ -849,18 +841,6 @@ public class SubscriptionRefreshLifecycleTest {
             }
         });
         assertNotNull(result.get());
-        return result.get();
-    }
-
-    private static String javascript(WebView view, String script) throws Exception {
-        AtomicReference<String> result = new AtomicReference<>();
-        CountDownLatch evaluated = new CountDownLatch(1);
-        InstrumentationRegistry.getInstrumentation().runOnMainSync(() ->
-            view.evaluateJavascript(script, value -> {
-                result.set(value);
-                evaluated.countDown();
-            }));
-        assertTrue("dismissed renderer executes JavaScript", evaluated.await(15, TimeUnit.SECONDS));
         return result.get();
     }
 

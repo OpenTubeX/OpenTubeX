@@ -1,13 +1,8 @@
-import { tmpdir } from 'node:os'
-import path from 'node:path'
-import { mkdir } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { goToSettingsSection } from '../../e2e/helpers/app.mjs'
 import { SWIPE_VIDEO, verifyThumbnailSwipes, verifyPlaylistSwipeRemoval, verifyCopySwipe, verifySwipeDownloadAvailability, verifyReverseSwipes } from '../../e2e/helpers/thumbnail-swipe.mjs'
 import { connectAndroidApp } from '../helpers/android-webview.mjs'
-
-const evidenceDir = process.env.SWIPE_EVIDENCE_DIR || path.join(tmpdir(), 'opentubex-swipe-evidence')
 
 // Acquire the emulator's lab lock, install a current debug APK, forward its
 // WebView socket, and set ANDROID_CDP_URL to run this acceptance test.
@@ -50,11 +45,10 @@ test('Android thumbnail swipes use video actions and preserve mobile navigation'
     }, SWIPE_VIDEO)
     await expect(page.locator('.ft-list-video .title').first()).toContainText(SWIPE_VIDEO.title)
     await verifyCopySwipe(page, session, () => page.evaluate(async () => (await window.Capacitor.Plugins.Clipboard.read()).value))
-    await mkdir(evidenceDir, { recursive: true })
-    await verifyThumbnailSwipes(page, session, name => page.screenshot({ path: `${evidenceDir}/android-${name.replaceAll(' ', '-')}.png` }))
+    await verifyThumbnailSwipes(page, session)
     await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.dispatch('updateReducedMotion', 'on'))
     await expect(page.locator('html')).toHaveAttribute('data-reduced-motion', 'reduce')
-    await verifyThumbnailSwipes(page, session, name => page.screenshot({ path: `${evidenceDir}/android-reduced-motion-${name.replaceAll(' ', '-')}.png` }))
+    await verifyThumbnailSwipes(page, session)
 
     await goToSettingsSection(page, 'content-appearance')
     const left = page.getByRole('combobox', { name: 'Swipe left on thumbnails', exact: true })
@@ -70,13 +64,12 @@ test('Android thumbnail swipes use video actions and preserve mobile navigation'
     await page.getByRole('option', { name: 'Disabled', exact: true }).click()
     await expect(left.locator('..').locator('select')).toHaveValue('history')
     await expect(right.locator('..').locator('select')).toHaveValue('disabled')
-    await page.screenshot({ path: path.join(evidenceDir, 'android-settings.png') })
     await page.locator('.settingsWindow').getByRole('button', { name: 'Close', exact: true }).click()
     await expect(page.locator('.settingsWindow')).toHaveCount(0)
     await expect(page).toHaveURL(/#\/history/)
-    await verifyPlaylistSwipeRemoval(page, session, name => page.screenshot({ path: `${evidenceDir}/android-${name.replaceAll(' ', '-')}.png` }))
+    await verifyPlaylistSwipeRemoval(page, session)
     await page.evaluate(video => document.querySelector('#app').__vue_app__.config.globalProperties.$store.dispatch('updateHistory', video), SWIPE_VIDEO)
-    await verifyReverseSwipes(page, session, page.locator('.ft-list-video .videoThumbnail').first(), name => page.screenshot({ path: path.join(evidenceDir, `android-${name.replaceAll(' ', '-')}.png`) }))
+    await verifyReverseSwipes(page, session, page.locator('.ft-list-video .videoThumbnail').first())
   } finally {
     if (saved) {
       await page.evaluate(async saved => {

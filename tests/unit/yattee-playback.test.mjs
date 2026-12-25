@@ -1,16 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
 import { Misc } from 'youtubei.js'
 
-import { getYatteeUpstreamUrl } from '../../src/renderer/helpers/api/yattee.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const source = readFileSync(new URL('../../src/renderer/helpers/player/yatteePlayback.js', import.meta.url), 'utf8')
-const from = source.indexOf('function normalizeMimeType(')
-const to = source.indexOf('/**\n * yattee-server leaves out')
-assert.ok(from >= 0 && to > from, 'Update the extracted range after changing yatteePlayback.js')
-const convertYatteeToLocalFormat = vm.runInNewContext(`${source.slice(from, to)}\nconvertYatteeToLocalFormat`, { Misc, getYatteeUpstreamUrl, URL })
+const { convertYatteeToLocalFormat } = await loadModule('src/renderer/helpers/player/yatteePlayback.js', { Misc })
 
 test('audio track IDs become language tags when the stream URL has no language', () => {
   const format = convertYatteeToLocalFormat({

@@ -1,17 +1,13 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
-import vm from 'node:vm'
 import test from 'node:test'
-import { computed, nextTick, ref, watch } from 'vue'
-import { normalizeSystemAccentColor } from '../../src/materialTheme.js'
-import { connectPlayerScope, playerSource } from '../helpers/player-source.mjs'
+import { nextTick, ref } from 'vue'
 
-async function helper(name, exports, ios = true) {
+import { loadModule } from '../helpers/load-module.mjs'
+import { runPlayerComposables } from '../helpers/player-composables.mjs'
+
+async function helper(name) {
   const registrations = []
   const calls = []
-  const source = (await readFile(new URL(`../../src/renderer/helpers/${name}.js`, import.meta.url), 'utf8'))
-    .replace(/^import .*\n/gm, '')
-    .replace(/export /g, '')
   const register = name => {
     registrations.push(name)
     return new Proxy({}, {
@@ -21,122 +17,108 @@ async function helper(name, exports, ios = true) {
       }
     })
   }
-  const context = vm.createContext({
-    process: { env: { IS_CAPACITOR: true, IS_IOS: ios, IS_ANDROID: !ios } },
-    registerPlugin: name => register(name),
-    registerPluginOnce: name => register(name),
-    ref: value => ({ value }),
-    shallowRef: value => ({ value }),
-    normalizeSystemAccentColor,
-    Capacitor: { getPlatform: () => ios ? 'ios' : 'android', isNativePlatform: () => true, isPluginAvailable: () => false },
-    createSubscriptionRefreshStartController: () => ({}),
-    runAppExitTasks: async () => {},
-    Promise,
-    console,
-  })
-  vm.runInContext(`${source}\nglobalThis.result = {${exports.join(',')}}`, context)
-  return { ...context.result, registrations, calls }
+  const stand = {
+    process: { env: { IS_CAPACITOR: true, IS_IOS: true, IS_ANDROID: false } },
+    registerPlugin: register,
+    registerPluginOnce: register,
+    Capacitor: { getPlatform: () => 'ios', isNativePlatform: () => true, isPluginAvailable: () => false },
+  }
+  const module = await loadModule(`src/renderer/helpers/${name}.js`, stand, { optional: Object.keys(stand) })
+  return { module, registrations, calls }
 }
 
 test('iOS startup does not register Android UI, dynamic colors or background workers', async () => {
-  const ui = await helper('androidUi', ['getAndroidHardwareKeyboardState', 'getAndroidDeviceArchitecture', 'exitAndroidApp'])
-  assert.equal(await ui.getAndroidHardwareKeyboardState(), true)
-  assert.equal((await ui.getAndroidDeviceArchitecture()).architecture, '')
-  await ui.exitAndroidApp()
+  const ui = await helper('androidUi')
+  assert.equal(await ui.module.getAndroidHardwareKeyboardState(), true)
+  assert.equal((await ui.module.getAndroidDeviceArchitecture()).architecture, '')
+  await ui.module.exitAndroidApp()
   assert.deepEqual(ui.registrations, ['IOSUi'])
   assert.deepEqual(ui.calls.map(call => call.method), ['getHardwareKeyboardState'])
-  const colors = await helper('dynamicColors', ['getAndroidDynamicColors'])
-  assert.equal((await colors.getAndroidDynamicColors()).supported, false)
+  const colors = await helper('dynamicColors')
+  assert.equal((await colors.module.getAndroidDynamicColors()).supported, false)
   assert.deepEqual(colors.registrations, [])
-  const refresh = await helper('androidSubscriptionRefresh', ['isAndroidSubscriptionRefreshActive', 'getNextAndroidSubscriptionRefreshResults', 'configureAndroidSubscriptionRefresh', 'startAndroidSubscriptionRefresh'])
-  assert.equal(await refresh.isAndroidSubscriptionRefreshActive(), false)
-  assert.equal((await refresh.getNextAndroidSubscriptionRefreshResults()).length, 0)
-  await refresh.configureAndroidSubscriptionRefresh({})
-  assert.equal((await refresh.startAndroidSubscriptionRefresh('test', 'Refresh', 'Cancel')).acquired, true)
+  const refresh = await helper('androidSubscriptionRefresh')
+  assert.equal(await refresh.module.isAndroidSubscriptionRefreshActive(), false)
+  assert.equal((await refresh.module.getNextAndroidSubscriptionRefreshResults()).length, 0)
+  await refresh.module.configureAndroidSubscriptionRefresh({})
+  assert.equal((await refresh.module.startAndroidSubscriptionRefresh('test', 'Refresh', 'Cancel')).acquired, true)
   assert.deepEqual(refresh.registrations, [])
 })
 
 test('unsupported iOS proxy configuration rejects instead of pretending it applied', async () => {
-  const proxy = await helper('androidProxy', ['configureAndroidProxy', 'readAndroidProxySettings'])
-  await assert.rejects(proxy.configureAndroidProxy({ useProxy: true }), /unavailable on iOS/)
-  await proxy.configureAndroidProxy({ useProxy: false })
-  assert.equal(await proxy.readAndroidProxySettings(), null)
+  const proxy = await helper('androidProxy')
+  await assert.rejects(proxy.module.configureAndroidProxy({ useProxy: true }), /unavailable on iOS/)
+  await proxy.module.configureAndroidProxy({ useProxy: false })
+  assert.equal(await proxy.module.readAndroidProxySettings(), null)
   assert.deepEqual(proxy.registrations, [])
 })
 
 test('iOS pauses on app hiding when background playback is disabled', async () => {
-  const source = playerSource
-  const handler = source.match(/function handleMobileAdjustmentsVisibility\(\) \{[\s\S]*?\n\}/)?.[0]
-  assert.ok(handler)
   for (const [ios, hidden, continuePlaying, expectedPauses] of [
     [true, true, false, 1], [true, true, true, 0],
     [true, false, false, 0], [false, true, false, 0],
   ]) {
     let pauses = 0
-    const context = vm.createContext({
+    const player = await runPlayerComposables(['useMobileGestures'], {
       process: { env: { IS_IOS: ios } },
       isAppHidden: () => hidden,
+      onMounted() {},
       mobileAdjustmentsVisible: { value: true },
       store: { getters: { getContinuePlaybackWhenScreenIsLocked: continuePlaying } },
       video: { value: { pause: () => pauses++ } },
-      pauseWhenMuted: { cancelResume() {} },
     })
-    vm.runInContext(`${handler}\nhandleMobileAdjustmentsVisibility()`, context)
+    player.handleMobileAdjustmentsVisibility()
     assert.equal(pauses, expectedPauses)
-    assert.equal(context.mobileAdjustmentsVisible.value, !hidden)
+    assert.equal(player.mobileAdjustmentsVisible.value, !hidden)
   }
 })
 
 test('iOS ignores imported silence skipping preferences while other platforms retain them', async () => {
-  const source = playerSource
   for (const ios of [true, false]) {
     for (const enabled of [true, false]) {
-      const context = vm.createContext({
+      const player = await runPlayerComposables(['useMusicAudio', 'usePlayerUiConfiguration'], {
         process: { env: { IS_IOS: ios } },
-        computed: fn => ({ value: fn() }),
-        mediaTabId: 'test-tab',
-        store: { getters: { getTabSkipSilence: () => enabled, getShowSkipSilenceButton: enabled } },
+        props: { captions: [], chapters: [] },
+        onlyUseOverFlowMenu: { value: false },
+        localCaptions: { value: [] },
+        isMobilePlayer: () => false,
+        store: { getters: { getControlBarButtons: [], getHiddenPlayerMenuControls: [], getPlayerMenuControls: [], getTabSkipSilence: () => enabled, getShowSkipSilenceButton: enabled } },
       })
-      for (const name of ['skipSilence', 'showSkipSilenceButton']) {
-        const declaration = source.match(new RegExp(`const ${name} = computed\\(\\(\\) => \\{[\\s\\S]*?\\n\\}\\)`))?.[0]
-        assert.ok(declaration)
-        assert.equal(vm.runInContext(`${declaration}; ${name}.value`, context), !ios && enabled)
-      }
+      assert.equal(player.skipSilence.value, !ios && enabled)
+      assert.equal(player.showSkipSilenceButton.value, !ios && enabled)
     }
   }
 })
 
 test('iOS rotation fullscreen stays off during PiP and background transitions', async () => {
-  const source = playerSource
-  const declaration = source.match(/const fullscreenOnRotationEnabled = computed\(\(\) => \{[\s\S]*?\n\}\)/)?.[0] ?? ''
-  const shakaDeclaration = source.match(/const shakaFullscreenOnRotationEnabled = computed\([\s\S]*?\)(?=\n)/)?.[0] ?? ''
-  const rotationWatch = source.match(/watch\(shakaFullscreenOnRotationEnabled, \(newValue\) => \{[\s\S]*?\n\}(?:, \{ flush: 'sync' \})?\)/)?.[0]
-  const initialConfig = source.match(/enableFullscreenOnRotation: ([^\n]+),\n {6}fullScreenElement/)?.[1]
-  assert.ok(shakaDeclaration)
-  assert.ok(rotationWatch)
-  assert.ok(initialConfig)
   for (const platform of ['ios', 'android', 'desktop']) {
     const preference = ref(true)
     const pip = ref(false)
     const visible = ref(true)
     let enabled
-    const context = vm.createContext(connectPlayerScope({
+    const player = await runPlayerComposables(['useFullscreenOrientation', 'usePlayerUiConfiguration'], {
       process: { env: { IS_IOS: platform === 'ios', IS_CAPACITOR: platform !== 'desktop', IS_ANDROID: platform === 'android' } },
-      enterFullscreenOnDisplayRotate: preference,
+      props: { captions: [], chapters: [] },
       pictureInPictureActive: pip,
       mobileAdjustmentsVisible: visible,
-      computed,
-      watch,
-      configurePlayerControls: configure => configure(),
-      ui: { configure: options => { enabled = options.enableFullscreenOnRotation } },
-    }))
-    vm.runInContext(`${declaration}\n${shakaDeclaration}`, context)
-    enabled = vm.runInContext(initialConfig.replace(/^\w+\./, ''), context)
-    const stop = vm.runInContext(rotationWatch, context)
+      onlyUseOverFlowMenu: ref(false),
+      localCaptions: ref([]),
+      isMobilePlayer: () => false,
+      hasOwnControls: () => true,
+      fadeInControls() {},
+      player: {},
+      container: ref(null),
+      rebuildOwnControls: rebuild => rebuild(),
+      document: {},
+      video: ref({ muted: false, volume: 1 }),
+      store: { getters: { getControlBarButtons: [], getHiddenPlayerMenuControls: [], getPlayerMenuControls: [], get getEnterFullscreenOnDisplayRotate() { return preference.value } } },
+      ui: { configure: options => { enabled = options.enableFullscreenOnRotation ?? enabled }, getControls: () => ({}) },
+    })
+    player.configureUI(true)
     // iOS rotates the app's full window itself; Shaka's handler would request WebKit fullscreen.
     const rotates = () => {
       if (platform === 'ios') assert.equal(enabled, false, 'Shaka must not handle iOS rotation')
-      return platform === 'ios' ? vm.runInContext('fullscreenOnRotationEnabled.value', context) : enabled
+      return platform === 'ios' ? player.fullscreenOnRotationEnabled.value : enabled
     }
     try {
       assert.equal(rotates(), platform !== 'android')
@@ -157,9 +139,10 @@ test('iOS rotation fullscreen stays off during PiP and background transitions', 
       preference.value = true
       await nextTick()
       assert.equal(rotates(), platform === 'desktop', `${platform}: changing preference during PiP`)
-      assert.equal(vm.runInContext(initialConfig.replace(/^\w+\./, ''), context), platform === 'desktop', `${platform}: initial configuration during PiP`)
+      player.configureUI(true)
+      assert.equal(enabled, platform === 'desktop', `${platform}: initial configuration during PiP`)
     } finally {
-      stop()
+      player.unmount()
     }
   }
 })

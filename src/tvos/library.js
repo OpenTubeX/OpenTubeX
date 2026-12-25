@@ -2,7 +2,7 @@
 // The library part of the Apple TV app's core API: the shared store with the
 // profiles, subscriptions, history and playlists, loaded as App.vue loads it.
 
-import { nextTick } from 'vue'
+import { nextTick, toRaw } from 'vue'
 import store from '../renderer/store/index'
 import i18n from '../renderer/i18n/index'
 import { MAIN_PROFILE_ID } from '../constants'
@@ -14,7 +14,7 @@ import { getSubscriptionsForFeed } from '../renderer/helpers/subscription-channe
 import { subscribeToChannel, unsubscribeFromChannel } from '../renderer/helpers/channel-subscriptions.js'
 import { ToastEventBus } from '../renderer/helpers/utils'
 import { hasReachedWatchedThreshold, isHistoryEntryWatched } from '../history.js'
-import { thumbnailOf, toVideo } from './youtube.js'
+import { continueList, rememberContinuation, thumbnailOf, toVideo } from './youtube.js'
 import { status as syncStatus } from './sync.js'
 
 /** @type {(name: string, data: unknown) => void} */
@@ -178,8 +178,13 @@ export async function dataScopeSettled() {
   for (let loading = dataScopeLoading(); loading; loading = dataScopeLoading()) await loading.catch(() => {})
 }
 
+// The app reads the library outside of effects and hears of changes from the
+// watchers above, so these read the raw lists. JavaScriptCore runs without a
+// JIT here, where going through reactive proxies takes most of a second for
+// large libraries, and every other call to the core waits.
+
 export function subscriptions() {
-  return [...(activeProfile()?.subscriptions ?? [])]
+  return [...(toRaw(activeProfile()?.subscriptions) ?? [])]
     .sort((a, b) => a.name.localeCompare(b.name, currentLocale()))
     .map(channel => ({ id: channel.id, name: channel.name, thumbnail: channel.thumbnail?.replace(/^\/\//, 'https://') ?? undefined, handle: channel.handle }))
 }
@@ -221,7 +226,7 @@ export async function feed({ refresh = false }) {
   }
   const { videos } = store.getters.getSubscriptionVideosFeed
   return {
-    items: videos.filter(video => !video.isShort).slice(0, 200).map(toVideo),
+    items: firstMatching(toRaw(videos), video => !video.isShort, 200).map(toVideo),
     refreshedAt: store.getters.getSubscriptionVideosFeed.processedAt ?? null,
   }
 }
@@ -235,9 +240,27 @@ function isYouTubeVideo(entry) {
   return !isExternalMediaHistoryId(entry.videoId)
 }
 
+/**
+ * The first matching items of a list that can hold tens of thousands.
+ * @template T
+ * @param {T[]} items
+ * @param {(item: T) => boolean} matches
+ * @param {number} limit
+ */
+function firstMatching(items, matches, limit) {
+  /** @type {T[]} */
+  const found = []
+  for (const item of items) {
+    if (found.length === limit) break
+    if (matches(item)) found.push(item)
+  }
+  return found
+}
+
 /** The watch history, newest first. */
 export function history() {
-  return store.getters.getHistoryCacheSorted.filter(isYouTubeVideo).slice(0, 300).map(entry => ({ ...toVideo(entry), watched: isHistoryEntryWatched(entry) }))
+  return firstMatching(toRaw(store.getters.getHistoryCacheSorted), isYouTubeVideo, 300)
+    .map(entry => ({ ...toVideo(entry), watched: isHistoryEntryWatched(entry) }))
 }
 
 /** Videos started and not finished, as in the Continue watching section. */
@@ -285,27 +308,66 @@ export async function removeFromHistory({ id }) {
   await store.dispatch('removeFromHistory', id)
 }
 
-/** The profile's own playlists. */
-export function playlists() {
-  return store.getters.getAllPlaylists.map(playlist => {
-    const videos = playlist.videos.filter(isYouTubeVideo)
-    const first = videos.at(0)
-    return {
-      id: playlist._id,
-      title: playlist.playlistName,
-      videoCount: videos.length,
-      thumbnail: first ? thumbnailOf(first.videoId) : undefined,
-      isUserPlaylist: true,
-    }
-  })
+/** @param {{ _id: string, playlistName: string, videos: { videoId: string }[] }} playlist */
+function playlistSummary(playlist) {
+  let videoCount = 0
+  /** @type {string | undefined} */
+  let firstId
+  for (const video of toRaw(playlist.videos)) {
+    if (!isYouTubeVideo(video)) continue
+    videoCount++
+    firstId ??= video.videoId
+  }
+  return {
+    id: playlist._id,
+    title: playlist.playlistName,
+    videoCount,
+    thumbnail: firstId ? thumbnailOf(firstId) : undefined,
+    isUserPlaylist: true,
+  }
 }
 
-/** @param {{ id: string }} input */
-export function userPlaylist({ id }) {
+/** The profile's own playlists. */
+export function playlists() {
+  return store.getters.getAllPlaylists.map(playlistSummary)
+}
+
+const USER_PLAYLIST_PAGE = 100
+
+/**
+ * @param {{ videoId: string }[]} videos
+ * @param {number} start
+ * @param {number} end
+ */
+function userPlaylistPage(videos, start, end) {
+  return {
+    items: videos.slice(start, end).map(toVideo),
+    continuation: videos.length > end
+      ? rememberContinuation('userPlaylist', { videos, scope: store.getters.getActiveDataScope }, end)
+      : null,
+  }
+}
+
+/**
+ * The app reloads an open playlist when the library changes, and then asks for
+ * as many videos as it shows.
+ * @param {{ id: string, count?: number }} input
+ */
+export function userPlaylist({ id, count = 0 }) {
   const playlist = store.getters.getPlaylist(id)
   if (!playlist) throw new Error('This playlist does not exist')
-  const [summary] = playlists().filter(item => item.id === id)
-  return { playlist: summary, videos: { items: playlist.videos.filter(isYouTubeVideo).map(toVideo), continuation: null } }
+  return {
+    playlist: playlistSummary(playlist),
+    videos: userPlaylistPage(toRaw(playlist.videos).filter(isYouTubeVideo), 0, Math.max(count, USER_PLAYLIST_PAGE)),
+  }
+}
+
+/** @param {{ continuation: string }} input */
+export async function userPlaylistMore({ continuation }) {
+  return await continueList(continuation, 'userPlaylist', async ({ data: { videos, scope }, offset = 0 }) => {
+    if (scope !== store.getters.getActiveDataScope) throw new Error('This list belongs to another profile')
+    return userPlaylistPage(videos, offset, offset + USER_PLAYLIST_PAGE)
+  })
 }
 
 /**
@@ -334,5 +396,7 @@ export async function removeFromPlaylist({ playlistId, videoId }) {
 
 /** @param {{ videoId: string }} input */
 export function playlistsContaining({ videoId }) {
-  return store.getters.getAllPlaylists.filter(playlist => playlist.videos.some(video => video.videoId === videoId)).map(playlist => playlist._id)
+  return store.getters.getAllPlaylists
+    .filter(playlist => toRaw(playlist.videos).some(video => video.videoId === videoId))
+    .map(playlist => playlist._id)
 }

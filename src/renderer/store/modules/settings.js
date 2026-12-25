@@ -1989,7 +1989,6 @@ const customActions = {
       commitLoadedSyncServerSnapshot = value => commit('setSyncServerSnapshot', value)
       let landingPageToInitialize = null
 
-      const mutationIds = Object.keys(mutations)
       const settingsById = new Map(userSettings.map(entry => [entry._id, entry]))
 
       const alreadyTriggeredSideEffects = new Set()
@@ -2056,7 +2055,7 @@ const customActions = {
 
         // A separate profile shows its own seen marks, see `grabSubscriptionSeenMarks`.
         const mutationId = defaultMutationId(_id)
-        if (mutationIds.includes(mutationId) && shownSeenMarksSetting(_id, getDataScope()) !== null) {
+        if (Object.hasOwn(mutations, mutationId) && shownSeenMarksSetting(_id, getDataScope()) !== null) {
           commit(mutationId, resolvedValue)
         }
       }
@@ -2283,21 +2282,9 @@ const customActions = {
           commit('setProfileOwnSettings', { profileId, settings: isPlainObject(value) ? value : null })
           return
         }
-        // The active profile's own value keeps showing.
-        const replaced = isSettingReplaced(settingId)
-        if (settingsWithSideEffects.includes(settingId) && !replaced) {
-          dispatch(defaultSideEffectsTriggerId(settingId), value)
-        }
-
         commit(defaultMutationId(settingId), value)
-        if (
-          settingId === 'navigationItems' && !replaced &&
-          !normalizeNavigationItems(value).includes('home')
-        ) {
-          dispatch('redirectHomeTabsToLandingPage').catch(error => {
-            console.error('Failed to redirect Home tabs after syncing navigation items', error)
-          })
-        }
+        // The active profile's own value keeps showing.
+        if (!isSettingReplaced(settingId)) applySettingSideEffects({ dispatch }, settingId, value)
         if (settingId === 'syncServerEnabled') {
           dispatch('applySyncServerEnabled', value, { root: true })
         } else if (settingId === 'syncServerAutoSync') {

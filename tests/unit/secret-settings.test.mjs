@@ -2,32 +2,14 @@ import assert from 'node:assert/strict'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { registerHooks } from 'node:module'
 import test from 'node:test'
 import { createDesktopDatastore } from '../../src/datastores/sqliteNode.js'
 import { createSafeStorageCipher } from '../../src/datastores/secretCipher.js'
 import { migrateSecretSettings } from '../../src/datastores/secretSettings.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const datastore = createDesktopDatastore(':memory:')
-globalThis.__secretSettingsDatastore = datastore
-const hooks = registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier === '../index' && context.parentURL?.endsWith('/datastores/handlers/base.js')) {
-      return {
-        shortCircuit: true,
-        url: 'data:text/javascript,' + encodeURIComponent(`
-          export const settings = globalThis.__secretSettingsDatastore;
-          export const recommendations = {};
-        `),
-      }
-    }
-    if (specifier.startsWith('.') && !specifier.endsWith('.js')) return nextResolve(`${specifier}.js`, context)
-    return nextResolve(specifier, context)
-  },
-})
-const { settings } = await import('../../src/datastores/handlers/base.js')
-hooks.deregister()
-delete globalThis.__secretSettingsDatastore
+const { settings } = await loadModule('src/datastores/handlers/base.js', { db: { settings: datastore } })
 test.after(() => datastore.driver.close())
 
 const ACCOUNT = { pageId: 'page', credentials: { access_token: 'access-secret', refresh_token: 'refresh-secret' } }

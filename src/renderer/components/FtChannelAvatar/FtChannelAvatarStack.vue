@@ -7,7 +7,6 @@
       aria-hidden="true"
     >
       <FtRetryImage
-        v-if="thumbnail && !failedThumbnails?.has(thumbnail)"
         :fallback-icon="['fas', 'circle-user']"
         class="channelAvatarImage"
         :src="thumbnail"
@@ -16,20 +15,12 @@
         height="24"
         loading="lazy"
         decoding="async"
-        @error="markFailed(thumbnail)"
-      />
-      <FtIcon
-        v-else
-        class="channelAvatarFallback"
-        :icon="['fas', 'circle-user']"
       />
     </span>
   </span>
 </template>
 
 <script setup>
-import { FtIcon } from '@opentubex/icons'
-import { shallowRef } from 'vue'
 import FtRetryImage from '../FtRetryImage.vue'
 
 defineProps({
@@ -38,15 +29,6 @@ defineProps({
     required: true
   }
 })
-
-// Lazily allocate a failure set only if an avatar image actually errors.
-const failedThumbnails = shallowRef(null)
-
-function markFailed(thumbnail) {
-  const next = new Set(failedThumbnails.value)
-  next.add(thumbnail)
-  failedThumbnails.value = next
-}
 </script>
 
 <style scoped src="./FtChannelAvatar.css" />

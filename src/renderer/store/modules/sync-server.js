@@ -95,6 +95,7 @@ import { getSettingsNotificationTarget, notificationHistory, recordNotification,
 import { MAIN_PROFILE_ID } from '../../../constants'
 import { isValidSeparateProfileId } from '../../../datastores/profileDatastoreNames.js'
 import { historyChanges } from '../../helpers/sync-history-changes.js'
+import { playlistChanges } from '../../helpers/sync-playlist-changes.js'
 import { whenSyncServerUnheld } from '../../helpers/syncServerStartupHold'
 import {
   SYNC_DELETION_MARKS_COLLECTION,
@@ -149,6 +150,11 @@ let liveClient = null
 let syncCapabilities = null
 /** The remote history revision and data scope the saved baseline was merged with. */
 let mergedHistory = null
+/**
+ * What the last playlist merge started from, and the baseline it saved.
+ * @type {{ identity: string, scope: string, revision: number | undefined, changes: number, baseline: object } | null}
+ */
+let mergedPlaylists = null
 let liveLockController = null
 let liveGeneration = 0
 let eventsSince = ''
@@ -1011,6 +1017,8 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
 
   if (!automatic || !encrypted) startProgress(stages[0])
 
+  /** @type {number | undefined} undefined until the playlists stage reads it */
+  let takenPlaylistChanges
   /** @type {Set<string> | null | undefined} undefined until the history stage takes them */
   let takenHistoryChanges
   function takeHistoryChanges() {
@@ -1296,6 +1304,17 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
         break
       case 'playlists':
         savedPlaylistIds.clear()
+        takenPlaylistChanges = playlistChanges.revision
+        // Merging reads every saved video several times, and most syncs are for
+        // something else. Without edits on either side, the result is the same.
+        if (targetClient === client && mergedPlaylists?.identity === cacheIdentity && mergedPlaylists.scope === scopeKey &&
+            mergedPlaylists.changes === takenPlaylistChanges && encryptedCollections?.remote.playlists?.revision > 0 &&
+            mergedPlaylists.revision === encryptedCollections.remote.playlists.revision &&
+            !Object.keys(deletions).some(key => deletionListStage(key.split(':', 1)[0]) === 'playlists')) {
+          next.playlists = mergedPlaylists.baseline
+          result.playlists = Object.keys(next.playlists).length
+          break
+        }
         next.playlists = await syncPlaylists(
           targetClient,
           store,
@@ -1928,6 +1947,15 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       mergedHistory = takenHistoryChanges === undefined
         ? null
         : { identity: cacheIdentity, scope: scopeKey, revision: collectionCache.latest(remoteName('history'))?.revision }
+      mergedPlaylists = takenPlaylistChanges === undefined
+        ? null
+        : {
+            identity: cacheIdentity,
+            scope: scopeKey,
+            revision: collectionCache.latest(remoteName('playlists'))?.revision,
+            changes: takenPlaylistChanges,
+            baseline: next.playlists,
+          }
     }
     if (settings.syncServerResumeAutoSync) {
       await dispatch('setSyncServerAutoSync', true)
@@ -1957,8 +1985,9 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
         console.error('Failed to save the baselines of a failed sync:', persistError)
       }
     }
-    // A failed sync may have uploaded history without saving its baseline.
+    // A failed sync may have uploaded history or playlists without saving their baseline.
     mergedHistory = null
+    mergedPlaylists = null
     if (takenHistoryChanges !== undefined) historyChanges.restore(takenHistoryChanges)
     if (error instanceof SyncServerCancelledError) {
       commit('setSyncServerProgress', null)
@@ -2574,7 +2603,7 @@ const actions = {
   },
 
   async completeSyncServerPairing(
-    { commit, dispatch, rootState },
+    { dispatch, rootState },
     { serverUrl, username, token, privacyKey, privacySalt, deviceId, deviceName, deviceSystemInfo }
   ) {
     if (!rootState.settings.syncServerEnabled) {
@@ -2638,7 +2667,7 @@ const actions = {
   },
 
   async authenticateSyncServer(
-    { commit, dispatch, rootState },
+    { dispatch, rootState },
     { mode, serverUrl, username, password, token: oidcToken, privacyPassphrase, deviceId, deviceName, deviceSystemInfo }
   ) {
     if (mode !== 'login' && mode !== 'register' && mode !== 'oidc') {
@@ -3163,7 +3192,7 @@ const actions = {
     })
   },
 
-  async initializeSyncServer({ commit, dispatch, rootGetters, rootState, state }, { skipIfRecent = true } = {}) {
+  async initializeSyncServer({ commit, dispatch, rootGetters, rootState }, { skipIfRecent = true } = {}) {
     installSyncServerListeners({ dispatch, rootState })
 
     if (isUnfinishedSyncDisconnect(rootState.settings)) {

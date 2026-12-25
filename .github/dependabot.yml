@@ -104,14 +104,9 @@ updates:
       - dependency-name: "whatwg-url"
       - dependency-name: "yaml"
   - package-ecosystem: "gomod"
-    directory: "/_scripts/go/cast-sender"
-    schedule:
-      interval: "weekly"
-    labels:
-      - "PR: waiting for review"
-      - "PR: dependencies"
-  - package-ecosystem: "gomod"
-    directory: "/_scripts/go/yt-dlp-http"
+    directories:
+      - "/_scripts/go/cast-sender"
+      - "/_scripts/go/yt-dlp-http"
     schedule:
       interval: "weekly"
     labels:
@@ -151,7 +146,9 @@ updates:
       - dependency-name: "postgres"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"
-    directory: "/"
+    directories:
+      - "/"
+      - "/.github/actions/setup"
     schedule:
       interval: "weekly"
     labels:

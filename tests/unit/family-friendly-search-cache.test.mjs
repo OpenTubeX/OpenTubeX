@@ -1,40 +1,38 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
+import { nextTick, reactive } from 'vue'
 
-const settingsSource = await readFile(new URL('../../src/renderer/store/modules/settings.js', import.meta.url), 'utf8')
-const start = settingsSource.indexOf('const sideEffectHandlers = {')
-const end = settingsSource.indexOf('\nconst settingsWithSideEffects', start)
-assert.ok(start >= 0 && end > start, 'Update the harness after changing the side effect handler boundaries')
-const sideEffectHandlers = vm.runInNewContext(`${settingsSource.slice(start, end)}; sideEffectHandlers`)
+import { loadModule } from '../helpers/load-module.mjs'
+import { mountComponent } from '../helpers/mount-component.mjs'
 
-const searchSource = await readFile(new URL('../../src/renderer/views/SearchPage/SearchPage.vue', import.meta.url), 'utf8')
-const watcher = searchSource.match(/watch\(showFamilyFriendlyOnly, [\s\S]*?\n\}\)\n/)?.[0]
-assert.ok(watcher, 'Update the harness after changing the family friendly watcher')
-
-test('enabling family friendly results drops searches cached under the other setting', () => {
+test('enabling family friendly results drops searches cached under the other setting', async () => {
+  const { sideEffectHandlers } = await loadModule('src/renderer/store/modules/settings.js')
   const commits = []
   sideEffectHandlers.showFamilyFriendlyOnly({ commit: (name, value) => commits.push([name, [...value]]) }, true)
   assert.deepEqual(commits, [['setSessionSearchHistory', []]])
 })
 
-test('enabling family friendly results searches again instead of keeping unrestricted results', () => {
+test('enabling family friendly results searches again instead of keeping unrestricted results', async () => {
   for (const apiUsed of ['local', 'invidious', 'yt-dlp']) {
     const searches = []
-    let callback
-    vm.runInNewContext(watcher, {
-      watch: (_source, cb) => { callback = cb },
-      showFamilyFriendlyOnly: { value: false },
-      apiUsed: { value: apiUsed },
-      processedQuery: { value: 'query' },
-      pageSettings: { value: {} },
-      route: { query: {} },
-      checkSearchCache: payload => searches.push(payload.query),
+    const getters = reactive({ getShowFamilyFriendlyOnly: true })
+    const { bindings } = await mountComponent('src/renderer/views/SearchPage/SearchPage.vue', {
+      stand: {
+        checkSearchCache: ({ query }) => searches.push(query),
+        onMounted() {},
+        store: { getters },
+        useOwnRoute: () => () => true,
+        useRouter() {},
+        useRoute: () => ({ query: {}, params: { query: 'query' } }),
+      },
     })
-    callback(false)
+    bindings.apiUsed.value = apiUsed
+    bindings.query.value = 'query'
+    getters.getShowFamilyFriendlyOnly = false
+    await nextTick()
     assert.deepEqual(searches, [], apiUsed)
-    callback(true)
+    getters.getShowFamilyFriendlyOnly = true
+    await nextTick()
     assert.deepEqual(searches, ['query'], apiUsed)
   }
 })

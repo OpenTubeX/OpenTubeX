@@ -1,16 +1,14 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
-import { getScrollMiniInlineLayoutHeight } from '../../src/renderer/helpers/scrollMiniPlayer.js'
-import { COLLAPSE_SPRING, createSpring, createVelocityTracker, EXPAND_SPRING } from '../../src/renderer/components/FtShakaVideoPlayer/opentubex/spring.js'
 
-const source = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/opentubex/useScrollMiniPlayer.js', import.meta.url), 'utf8')
-const morphSource = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/opentubex/scrollMiniPlayerMorph.js', import.meta.url), 'utf8')
-  .replace(/^export /gm, '')
-const dragSource = source.slice(source.indexOf('  let inlineDrag ='), source.indexOf('  function updateScrollMiniVideoAspectRatio'))
+import { loadModule } from '../helpers/load-module.mjs'
+import { mountComponent } from '../helpers/mount-component.mjs'
+import { runPlayerComposables } from '../helpers/player-composables.mjs'
 
-test('mobile morph keeps player and video layout fixed between animation frames', () => {
+const store = { getters: { getAnimationSpeed: 1, getAutoPictureInPictureTriggers: [], getPhoneMiniPlayerControls: [] } }
+const page = { documentElement: { clientWidth: 800, clientHeight: 900, classList: { contains: () => false } }, querySelector: () => null }
+
+test('mobile morph keeps player and video layout fixed between animation frames', async () => {
   const writes = []
   const style = {
     setProperty(name, value) { writes.push([name, value]) },
@@ -19,7 +17,8 @@ test('mobile morph keeps player and video layout fixed between animation frames'
   const videoStyle = { setProperty(name, value) { this[name] = value }, removeProperty(name) { delete this[name]; if (name === 'clip-path') delete this.clipPath } }
   const overlayStyle = { removeProperty() { delete this.opacity } }
   const attributes = new Set()
-  const methods = vm.runInNewContext(`${morphSource}\ncreateMobileMiniMorph({ container, video, mobileMiniBarOverlay })`, {
+  const { createMobileMiniMorph } = await loadModule('src/renderer/components/FtShakaVideoPlayer/opentubex/scrollMiniPlayerMorph.js')
+  const methods = createMobileMiniMorph({
     container: {
       value: {
         style,
@@ -67,7 +66,7 @@ test('mobile morph keeps player and video layout fixed between animation frames'
   methods.clearMobileMiniMorph()
 })
 
-function fixture({ reducedMotion = false, available = true, phonePanel = false, restoring = false, finishRejects = false, activationSucceeds = true, format = 'dash', mobile = false } = {}) {
+async function fixture({ reducedMotion = false, available = true, phonePanel = false, restoring = false, finishRejects = false, activationSucceeds = true, format = 'dash', mobile = false } = {}) {
   let reads = 0
   let navigations = 0
   let previewProgress = 0
@@ -76,10 +75,7 @@ function fixture({ reducedMotion = false, available = true, phonePanel = false, 
   let haptics = 0
   let updates = 0
   const stash = { value: 'left' }
-  const clock = { now: 0 }
-  const springs = []
   const scrollMiniPlayerActive = { value: restoring }
-  let destination = null
   const frames = new Map()
   const animations = []
   const style = { removeProperty(key) { delete this[key.replace(/-([a-z])/g, (_, c) => c.toUpperCase())] } }
@@ -98,26 +94,13 @@ function fixture({ reducedMotion = false, available = true, phonePanel = false, 
       getBoundingClientRect() { reads++; return from },
     }
   }
-  const eligibility = source.slice(source.indexOf('  function canUseScrollMiniPlayerBase('), source.indexOf('  function canShowCrossTabMiniPlayer('))
-  const methods = vm.runInNewContext(`${morphSource}\nconst { renderMobileMiniMorph, clearMobileMiniMorph } = createMobileMiniMorph({ container, video, mobileMiniBarOverlay })\n${eligibility}\n${dragSource}\n({ beginScrollMiniPlayerDrag, moveScrollMiniPlayerDrag, updateScrollMiniPlayerBackProgress, finishScrollMiniPlayerDrag, cancelScrollMiniPlayerDrag, canUseScrollMiniPlayerBase })`, {
-    process: { env: { IS_CAPACITOR: false } },
-    container,
-    video: { value: { getBoundingClientRect: () => from, style: { removeProperty() {} } } },
-    usesMobileMiniBar: () => mobile,
-    performance: { now: () => clock.now },
-    SCROLL_MINI_LAYOUT_ANIMATION_DURATION_MS: 300,
-    COLLAPSE_SPRING,
-    EXPAND_SPRING,
-    createSpring: (...args) => {
-      springs.push(args)
-      return createSpring(...args)
-    },
-    createVelocityTracker,
-    holdPageGesture: () => () => {},
-    getAnimationSpeedMultiplier: () => 1,
-    store: { getters: { getAnimationSpeed: 1 } },
-    watchNavigation: {
+  let destination = null
+  const methods = await runPlayerComposables(['useScrollMiniPlayer'], {
+    document: page,
+    onMounted() {},
+    inject: () => ({
       detached: { value: true },
+      tabPresented: { value: true },
       minimize() {},
       beginMinimizePreview() { navigations++ },
       beginRestorePreview() { return true },
@@ -128,7 +111,14 @@ function fixture({ reducedMotion = false, available = true, phonePanel = false, 
         if (restoring && commit) this.detached.value = false
       },
       clearMinimizePreview() {},
-    },
+    }),
+    container,
+    video: { value: { getBoundingClientRect: () => from, style: { removeProperty() {} } } },
+    usesMobileMiniBar: () => mobile,
+    performance: { now: () => 0 },
+    holdPageGesture: () => () => {},
+    getAnimationSpeedMultiplier: () => 1,
+    store,
     nextTick: async callback => callback(),
     scrollMiniPlaceholder: { value: { getBoundingClientRect: () => ({ left: 0, top: 80, width: 390, height: 219.375 }) } },
     scrollMiniPlaceholderHeight: { value: 0 },
@@ -141,12 +131,10 @@ function fixture({ reducedMotion = false, available = true, phonePanel = false, 
     props: { format },
     fullWindowEnabled: { value: false },
     isFullscreenOrFullWindow: () => false,
-    isNativePipActive: () => false,
     cancelScrollMiniPlayerLayoutAnimation() {},
     updateScrollMiniVideoAspectRatio() {},
     clampScrollMiniPlayerRect: rect => rect,
     scrollMiniPlayerStashedSide: stash,
-    scrollMiniPlayerRestoreRect: null,
     applyScrollMiniPlayerRect(rect) { destination = rect },
     getSavedScrollMiniPlayerRect: () => to,
     reanchorScrollMiniPlayerRect: rect => rect,
@@ -158,15 +146,13 @@ function fixture({ reducedMotion = false, available = true, phonePanel = false, 
     updateScrollMiniPlayer() { updates++ },
     isReducedMotionEnabled: () => reducedMotion,
     scrollMiniPlayerAnimating: { value: false },
-    scrollMiniLayoutAnimationSequence: 0,
     animateScrollMiniPlayerLayout: (...args) => { animations.push(args) },
-    console,
   })
-  return { methods, style, frames, animations, stash, clock, springs, progress: () => previewProgress, destination: () => destination, reads: () => reads, navigations: () => navigations, activated: () => activated, deactivated: () => deactivated, haptics: () => haptics, updates: () => updates }
+  return { methods, style, frames, animations, stash, progress: () => previewProgress, destination: () => destination, reads: () => reads, navigations: () => navigations, activated: () => activated, deactivated: () => deactivated, haptics: () => haptics, updates: () => updates }
 }
 
-test('drag batches pointer samples into one transform without reading layout per move', () => {
-  const f = fixture()
+test('drag batches pointer samples into one transform without reading layout per move', async () => {
+  const f = await fixture()
   assert.equal(f.methods.beginScrollMiniPlayerDrag(), true)
   for (let y = 1; y <= 100; y++) f.methods.moveScrollMiniPlayerDrag(12.5, y)
   assert.equal(f.frames.size, 1)
@@ -177,8 +163,8 @@ test('drag batches pointer samples into one transform without reading layout per
   assert.equal(f.progress(), 1)
 })
 
-test('Android back progress follows the full dock path with fractional player geometry', () => {
-  const f = fixture()
+test('Android back progress follows the full dock path with fractional player geometry', async () => {
+  const f = await fixture()
   f.methods.beginScrollMiniPlayerDrag()
   f.methods.updateScrollMiniPlayerBackProgress(0.5)
   f.frames.get(1)()
@@ -191,7 +177,7 @@ test('Android back progress follows the full dock path with fractional player ge
 })
 
 test('cancellation removes pending frames and restores the original player without navigation', async () => {
-  const f = fixture()
+  const f = await fixture()
   f.methods.beginScrollMiniPlayerDrag()
   f.methods.moveScrollMiniPlayerDrag(0, 30)
   const finished = f.methods.finishScrollMiniPlayerDrag(false)
@@ -216,7 +202,7 @@ test('cancellation removes pending frames and restores the original player witho
 })
 
 test('committing minimizes once and reduced motion skips the release animation', async () => {
-  const f = fixture({ reducedMotion: true })
+  const f = await fixture({ reducedMotion: true })
   f.methods.beginScrollMiniPlayerDrag()
   f.methods.moveScrollMiniPlayerDrag(0, 200)
   await f.methods.finishScrollMiniPlayerDrag(true)
@@ -231,7 +217,7 @@ test('committing minimizes once and reduced motion skips the release animation',
 })
 
 test('failed preview handoff still clears inline drag state', async () => {
-  const f = fixture({ reducedMotion: true, finishRejects: true })
+  const f = await fixture({ reducedMotion: true, finishRejects: true })
   f.methods.beginScrollMiniPlayerDrag()
   f.methods.moveScrollMiniPlayerDrag(0, 200)
   await assert.rejects(f.methods.finishScrollMiniPlayerDrag(true), /handoff failed/)
@@ -241,7 +227,7 @@ test('failed preview handoff still clears inline drag state', async () => {
 })
 
 test('failed Watch restore keeps the retained mini player active', async () => {
-  const f = fixture({ restoring: true, reducedMotion: true, finishRejects: true })
+  const f = await fixture({ restoring: true, reducedMotion: true, finishRejects: true })
   f.methods.beginScrollMiniPlayerDrag(true)
   await assert.rejects(f.methods.finishScrollMiniPlayerDrag(true), /handoff failed/)
   assert.equal(f.deactivated(), false)
@@ -250,14 +236,14 @@ test('failed Watch restore keeps the retained mini player active', async () => {
   assert.equal(f.updates(), 1)
 })
 
-test('unavailable playback does not capture a drag', () => {
-  const f = fixture({ available: false })
+test('unavailable playback does not capture a drag', async () => {
+  const f = await fixture({ available: false })
   assert.equal(f.methods.beginScrollMiniPlayerDrag(), false)
   assert.equal(f.reads(), 0)
 })
 
 test('an open phone panel allows explicit minimization while blocking automatic docking', async () => {
-  const f = fixture({ phonePanel: true, reducedMotion: true })
+  const f = await fixture({ phonePanel: true, reducedMotion: true })
   assert.equal(f.methods.canUseScrollMiniPlayerBase(), false, 'the panel keeps its inline player while scrolling')
   assert.equal(f.methods.beginScrollMiniPlayerDrag(), true, 'swiping the video must still begin minimization')
   await f.methods.finishScrollMiniPlayerDrag(true)
@@ -265,20 +251,23 @@ test('an open phone panel allows explicit minimization while blocking automatic 
   assert.equal(f.haptics(), 1)
 })
 
-test('navigation can hide the watch view without losing the drag handoff dimensions', () => {
-  const measure = source.match(/function getScrollMiniPlaceholderLayoutHeight\(\) \{[\s\S]*?\n {2}\}/)[0]
-  const height = vm.runInNewContext(`(${measure})()`, {
-    inlineDrag: { from: { width: 412.19049, height: 231.857147 } },
+test('navigation can hide the watch view without losing the drag handoff dimensions', async () => {
+  const player = await runPlayerComposables(['useScrollMiniPlayer'], {
+    document: page,
+    store,
+    onMounted() {},
+    inject() {},
+    props: {},
     container: { value: { offsetWidth: 0, offsetHeight: 0 } },
-    lastKnownInlinePlayerHeight: 232,
-    getScrollMiniInlineLayoutHeight,
+    inlineDrag: { from: { width: 412.19049, height: 231.857147 } },
   })
+  const height = player.getScrollMiniPlaceholderLayoutHeight()
   assert.ok(height > 231 && height < 233)
 })
 
 for (const commit of [true, false]) {
   test(`upward drag expands toward Watch and ${commit ? 'restores' : 'keeps'} the mini player`, async () => {
-    const f = fixture({ restoring: true, reducedMotion: true })
+    const f = await fixture({ restoring: true, reducedMotion: true })
     assert.equal(f.methods.beginScrollMiniPlayerDrag(true), true)
     f.methods.moveScrollMiniPlayerDrag(0, -24)
     f.frames.get(1)()
@@ -292,8 +281,6 @@ for (const commit of [true, false]) {
 }
 
 test('Watch return resets browsing scroll before revealing the Watch route', async () => {
-  const watchSource = readFileSync(new URL('../../src/renderer/components/TabContent/TabWatchContent.vue', import.meta.url), 'utf8')
-  const finishSource = watchSource.slice(watchSource.indexOf('async function finishMinimizePreview('), watchSource.indexOf('function clearMinimizePreview('))
   const window = {
     scrollY: 420,
     scrollTo() { this.scrollY = 0 }
@@ -302,69 +289,74 @@ test('Watch return resets browsing scroll before revealing the Watch route', asy
   const browsingEntry = { scroll: { left: 0, top: 420 } }
   const tab = { historyIndex: 0, history: [browsingEntry] }
   const isWatchRoute = { value: false }
-  await vm.runInNewContext(`${finishSource}\nfinishMinimizePreview(true)`, {
-    previewRestoring: { value: true },
-    previewScroll: { left: 0, top: 420 },
-    disposed: false,
-    returnToVideo: async () => {
-      scrollAtNavigation = window.scrollY
-      browsingEntry.scroll = { left: 0, top: window.scrollY }
-      tab.history.push({ scroll: { left: 0, top: 0 } })
-      tab.historyIndex = 1
-      isWatchRoute.value = true
+  const { bindings } = await mountComponent('src/renderer/components/TabContent/TabWatchContent.vue', {
+    props: { tabId: 'watch', route: {} },
+    stand: {
+      previewRestoring: { value: true },
+      previewScroll: { left: 0, top: 420 },
+      returnToVideo: async () => {
+        scrollAtNavigation = window.scrollY
+        browsingEntry.scroll = { left: 0, top: window.scrollY }
+        tab.history.push({ scroll: { left: 0, top: 0 } })
+        tab.historyIndex = 1
+        isWatchRoute.value = true
+      },
+      isWatchRoute,
+      store: {
+        getters: { getTabById: () => tab },
+        commit: (_mutation, { historyIndex, scroll }) => { tab.history[historyIndex].scroll = scroll }
+      },
+      window
     },
-    props: { tabId: 'watch' },
-    watchRoute: { value: { fullPath: '/watch/demo' } },
-    isWatchRoute,
-    store: {
-      getters: { getTabById: () => tab },
-      commit: (_mutation, { historyIndex, scroll }) => { tab.history[historyIndex].scroll = scroll }
-    },
-    window
+    load: { shallow: true },
   })
+  await bindings.finishMinimizePreview(true)
   assert.equal(scrollAtNavigation, 0)
   assert.equal(browsingEntry.scroll.top, 420)
 })
 
 for (const navigatedAway of [false, true]) {
-  test(`close ${navigatedAway ? 'disposes a retained page' : 'only hides a player from another tab'}`, () => {
-    const handler = source.slice(source.indexOf('  function dismissCrossTabMiniPlayer('), source.indexOf('  async function scrollMiniTogglePlayPause('))
-    const dismissed = { value: false }
+  test(`close ${navigatedAway ? 'disposes a retained page' : 'only hides a player from another tab'}`, async () => {
     let disposals = 0
-    vm.runInNewContext(`${handler}\ndismissCrossTabMiniPlayer()`, {
+    const player = await runPlayerComposables(['useScrollMiniPlayer'], {
+      document: page,
+      onMounted() {},
+      props: {},
+      store,
       scrollMiniPlayerDetached: { value: true },
-      scrollMiniPlayerDismissed: dismissed,
-      watchNavigation: {
+      inject: () => ({
         detached: { value: navigatedAway },
+        tabPresented: { value: true },
         dismiss: () => {
-          assert.equal(dismissed.value, true, 'Hide the player before asynchronous disposal can paint it again')
+          assert.equal(player.scrollMiniPlayerDismissed.value, true, 'Hide the player before asynchronous disposal can paint it again')
           disposals++
         }
-      }
+      }),
     })
+    player.dismissCrossTabMiniPlayer()
     assert.equal(disposals, navigatedAway ? 1 : 0)
-    assert.equal(dismissed.value, true)
+    assert.equal(player.scrollMiniPlayerDismissed.value, true)
   })
 }
 
-test('mobile audio mini-player eligibility covers explicit minimization', () => {
-  const f = fixture({ format: 'audio', mobile: true })
+test('mobile audio mini-player eligibility covers explicit minimization', async () => {
+  const f = await fixture({ format: 'audio', mobile: true })
   assert.equal(f.methods.canUseScrollMiniPlayerBase(true), true)
 })
 
-test('mobile audio observes inline visibility for scroll docking', () => {
+test('mobile audio observes inline visibility for scroll docking', async () => {
   let observed = false
-  const setup = source.slice(source.indexOf('  function setupScrollMiniIntersectionObserver()'), source.indexOf('  /** @param {boolean} [animate] */', source.indexOf('  function setupScrollMiniIntersectionObserver()')))
-  const initialize = vm.runInNewContext(`${setup}\nsetupScrollMiniIntersectionObserver`, {
-    scrollMiniIntersectionObserver: null,
+  const player = await runPlayerComposables(['useScrollMiniPlayer'], {
+    document: page,
+    store,
+    onMounted() {},
+    inject() {},
     props: { format: 'audio' },
     usesMobileMiniBar: () => true,
     getScrollMiniAnchor: () => ({}),
     updateScrollMiniPlayer() {},
-    ENTER_MINI_RATIO: 0.1,
-    EXIT_MINI_RATIO: 0.5,
     IntersectionObserver: class { observe() { observed = true } },
   })
-  initialize()
+  player.setupScrollMiniIntersectionObserver()
   assert.equal(observed, true)
 })

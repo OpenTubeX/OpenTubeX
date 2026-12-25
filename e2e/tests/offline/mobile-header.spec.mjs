@@ -154,13 +154,17 @@ test('crowded phone header keeps actions reachable with pinned search', async ({
   })
   await enablePhoneHeader(page)
   const header = page.locator('.topNav')
-  await expect.poll(() => header.evaluate(element => {
-    const controls = [...element.querySelectorAll('button, .logo')]
-      .map(control => control.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0)
-    return controls.every(rect => rect.left >= 0 && rect.right <= window.innerWidth + 0.1) &&
-      controls.every((rect, index) => controls.slice(index + 1).every(other => rect.right <= other.left + 0.1 || other.right <= rect.left + 0.1))
-  })).toBe(true)
-  await expect.poll(() => page.locator('.pinnedSearchTrigger').evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThanOrEqual(48)
+  // The narrowest is a 411px phone at 150% UI scale.
+  for (const width of [300, 274]) {
+    await resizeToCssWidth(app, page, width, 680, 1.25)
+    await expect.poll(() => header.evaluate(element => {
+      const controls = [...element.querySelectorAll('button, .logo')]
+        .map(control => control.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0)
+      return controls.every(rect => rect.left >= 0 && rect.right <= window.innerWidth + 0.1) &&
+        controls.every((rect, index) => controls.slice(index + 1).every(other => rect.right <= other.left + 0.1 || other.right <= rect.left + 0.1))
+    })).toBe(true)
+    await expect.poll(() => page.locator('.pinnedSearchTrigger').evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThanOrEqual(48)
+  }
   await page.locator('.profileTrigger').click()
   await expect(page.locator('.downloadsShortcut')).toBeVisible()
   await expect(page.locator('.allSettingsShortcut')).toBeVisible()

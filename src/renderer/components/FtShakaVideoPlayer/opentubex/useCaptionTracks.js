@@ -451,45 +451,6 @@ export function useCaptionTracks({
    * @param {{ url: string, label: string, language: string, mimeType: string }} caption
    */
   function addVideoCaption(caption) {
-    if (props.format === 'legacy') {
-      const url = new URL(caption.url)
-
-      // Translations load once they're shown, see `addCaptionTrack`.
-      if (url.hostname.endsWith('.youtube.com') && url.pathname === '/api/timedtext' && !isTranslatedCaptionUrl(caption.url) &&
-        url.searchParams.get('caps') === 'asr' && url.searchParams.get('kind') === 'asr' && url.searchParams.get('fmt') === 'vtt') {
-        const loadedPlayer = getPlayer()
-        const generation = getLoadGeneration()
-        return (async () => {
-          try {
-            const response = await fetch(await getSubtitleRequestUrl(caption.url, store.getters))
-            let text = await response.text()
-
-            // position:0% for LTR text and position:100% for RTL text
-            text = text.replaceAll(/ align:start position:(?:10)?0%$/gm, '')
-
-            const url = `data:${caption.mimeType};charset=utf-8,${encodeURIComponent(text)}`
-
-            // A source that loaded meanwhile, such as another quality, adds its own captions
-            if (getPlayer() !== loadedPlayer || !hasLoaded.value || generation !== getLoadGeneration()) return
-
-            await getPlayer().addTextTrackAsync(
-              url,
-              caption.language,
-              'captions',
-              caption.mimeType,
-              undefined, // codec, only needed if the captions are inside a container (e.g. mp4)
-              caption.label
-            )
-          } catch (error) {
-            if (error instanceof shaka.util.Error) {
-              handleError(error, 'addTextTrackAsync', caption)
-            } else {
-              console.error(error)
-            }
-          }
-        })()
-      }
-    }
     return addCaptionTrack(caption)
       .catch(error => handleError(error, 'addTextTrackAsync', caption))
   }

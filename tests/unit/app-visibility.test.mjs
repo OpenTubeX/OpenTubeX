@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readFile } from 'node:fs/promises'
-import vm from 'node:vm'
 import { setImmediate, setTimeout as delay } from 'node:timers/promises'
 
 import { isAppHidden, getAndroidAppActive, setAndroidAppActive, setAndroidAppVisible, waitForAndroidAppState } from '../../src/renderer/helpers/appVisibility.js'
 import { createPlaybackScreenWake } from '../../src/renderer/helpers/playbackScreenWake.js'
+import { loadCapacitorIntegrations } from '../helpers/capacitor-integrations.mjs'
 
 test('Android activity readiness remains false through UI grace and an unknown startup snapshot', async () => {
   const originalDocument = globalThis.document
@@ -106,9 +105,6 @@ test('Android background playback follows Home even when Chromium stays visible 
 
 for (const eventFirst of [false, true]) {
   test(`Android initial visibility preserves ${eventFirst ? 'a newer app-state event' : 'the initial snapshot without an event'}`, async () => {
-    const source = await readFile(new URL('../../src/renderer/composables/useCapacitorIntegrations.js', import.meta.url), 'utf8')
-    const start = source.indexOf('  async function registerCapacitorIntegrations(startupTabsReady) {')
-    const integration = source.slice(start, source.indexOf('\n  }\n', start) + 4)
     const initialState = Promise.withResolvers()
     const requestedState = Promise.withResolvers()
     const changes = []
@@ -127,14 +123,11 @@ for (const eventFirst of [false, true]) {
     let backPresses = 0
     let nativeAppActive = true
     let requestedInitialState = false
-    const enable = vm.runInNewContext(`${integration}\nregisterCapacitorIntegrations`, {
-      window,
-      whenStartupSplashHidden: callback => callback(),
-      Capacitor: { getPlatform: () => 'android' },
+    const { registerCapacitorIntegrations: enable } = await loadCapacitorIntegrations({
+      store: { getters: { getContinuePlaybackWhenScreenIsLocked: false } },
       handleAndroidBack: () => { backPresses++ },
-      initializeAndroidBack: async () => () => {},
-      getAndroidBackPreview() {},
-      shouldInterceptAndroidBack() {},
+    }, {
+      window,
       CapacitorApp: {
         addListener: async (name, callback) => {
           listeners.set(name, callback)
@@ -152,28 +145,13 @@ for (const eventFirst of [false, true]) {
           requestedState.resolve()
           return initialState.promise
         },
-        getLaunchUrl: async () => null,
       },
-      initializeCapacitorLiveReminderActions: async () => () => {},
-      showInAppNotification: () => {},
-      addAndroidMediaSessionActionListener: async () => () => {},
-      addAudioOutputLostListener: async () => () => {},
-      setAndroidMediaButtonsIgnored: () => {},
-      setAndroidMediaNotificationButtons: () => {},
-      setAndroidPictureInPictureButtons: () => {},
-      AppShortcuts: { addListener: async () => ({ remove() {} }) },
-      syncHomeWidgets: () => () => {},
-      watch: () => () => {},
-      locale: {},
       setAndroidAppVisible: visible => changes.push(visible),
       setAndroidAppActive: active => activityChanges.push(active),
       isAndroidLauncherReturnInProgress: async () => !eventFirst,
       playbackScreenWake,
       shouldPauseAndroidPlaybackOnAppStateChange: active => !active,
-      store: { getters: { getContinuePlaybackWhenScreenIsLocked: false } },
       tabMediaCoordinator: { pauseAll: () => { pauses++ } },
-      setTimeout,
-      clearTimeout,
     })
     const enabling = enable(Promise.resolve())
     await requestedState.promise

@@ -69,6 +69,11 @@ test('encodes and decodes UTF-8, including surrogate pairs and invalid bytes', (
   assert.equal(new TextDecoder().decode(bytes), text)
   assert.equal(new TextDecoder().decode(new Uint8Array([0xef, 0xbb, 0xbf, 0x61])), 'a')
   assert.equal(new TextDecoder().decode(new Uint8Array([0x61, 0xff, 0xe2, 0x82])), 'a��')
+  assert.equal(new TextDecoder('utf-8', { ignoreBOM: true }).decode(new Uint8Array([0xef, 0xbb, 0xbf, 0x61])), '\ufeffa')
+  assert.deepEqual(new TextEncoder().encode('a\ud83c'), new Uint8Array([0x61, 0xef, 0xbf, 0xbd]))
+  const partial = new Uint8Array(4)
+  assert.deepEqual(new TextEncoder().encodeInto('ab🎬', partial), { read: 2, written: 2 })
+  assert.deepEqual(partial, new Uint8Array([0x61, 0x62, 0, 0]))
   assert.throws(() => new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array([0xc3])), TypeError)
   // A large malformed body, such as a broken response, decodes like Node.js decodes it.
   const malformed = new Uint8Array(300_000).fill(0xff)

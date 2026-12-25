@@ -54,7 +54,7 @@ const stubs = {
   '../datastores': datastoreModule,
   '../datastores/sqliteNode': 'export const desktopDatastorePaths = {}',
   './castMediaServer': 'export const fetchCastMedia = null, resolveCastMediaAddresses = null',
-  './utils': 'export const isNonPublicNetworkAddress = null, isOpenTubeXUrl = null',
+  './utils': 'export const isNonPublicNetworkHost = null, isOpenTubeXUrl = null',
   './ipc': 'export const handleTrusted = null, sendToAppWindows = null',
   './settings': 'export const readSetting = async id => id in globalThis.__settings ? globalThis.__settings[id] : globalThis.__settingDefaults[id]'
 }

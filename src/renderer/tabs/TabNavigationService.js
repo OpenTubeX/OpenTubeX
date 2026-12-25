@@ -256,8 +256,13 @@ export class TabNavigationService {
     return await this.navigate(tabId, location, 'push')
   }
 
-  async pushPresented(location) {
-    const tabId = this.store.getters.getPresentedTabId ?? this.store.getters.getActiveTabId
+  /**
+   * @param {any} location
+   * @param {string | null} [sourceTabId] the tab that opens the location instead of the
+   *   presented one, such as the one it was requested in. A closed one opens nothing.
+   */
+  async pushPresented(location, sourceTabId = null) {
+    const tabId = sourceTabId ?? this.getPresentedTabId()
     if (tabId) {
       return await this.push(tabId, location)
     }

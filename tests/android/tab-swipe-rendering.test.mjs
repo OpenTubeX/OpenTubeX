@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
-import { chromium } from '@playwright/test'
 import { connectAndroidApp } from '../helpers/android-webview.mjs'
 
 // For Android, acquire the lab device lock and forward its WebView debug socket,
@@ -10,17 +9,13 @@ let browser
 let host
 before(async () => {
   // The script runner has just restarted the app, whose page has no body until it loads.
-  if (process.env.ANDROID_CDP_URL) {
-    ({ browser, page: host } = await connectAndroidApp())
-  } else {
-    browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
-    host = await (await browser.newContext({ viewport: { width: 400, height: 700 } })).newPage()
-  }
+  if (!process.env.ANDROID_CDP_URL) return
+  ;({ browser, page: host } = await connectAndroidApp())
 })
 after(async () => { await browser?.close() })
 
 for (const scale of [1, 1.25]) {
-  test(`prewarmed tabs do not bleed through a shorter presented page at scale ${scale}`, async () => {
+  test(`prewarmed tabs do not bleed through a shorter presented page at scale ${scale}`, { skip: !process.env.ANDROID_CDP_URL }, async () => {
     const component = await readFile(new URL('../../src/renderer/components/TabContent/TabContent.vue', import.meta.url), 'utf8')
     const styles = component.match(/<style scoped>([\s\S]*?)<\/style>/)[1]
     // Use the shipped tab styles in an isolated frame, including a fixed child

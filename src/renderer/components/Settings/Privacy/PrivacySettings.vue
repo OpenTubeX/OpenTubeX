@@ -174,6 +174,7 @@ import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtTooltip from '../../FtTooltip/FtTooltip.vue'
 
 import { compactAllDatastores } from '../../../../datastores/handlers/index'
+import { getLocalesWithFallback } from '../../../helpers/dateFormat'
 import { normalizeRemoveWatchedVideosThreshold } from '../../../helpers/playlist-preferences-sync'
 import { showToast } from '../../../helpers/utils'
 import store from '../../../store/index'
@@ -186,7 +187,7 @@ const enableWatchStats = computed(() => store.getters.getEnableWatchStats)
 
 const WEEK_START_VALUES = ['0', '1', '2', '3', '4', '5', '6']
 const weekStartNames = computed(() => {
-  const formatter = new Intl.DateTimeFormat(locale.value, { weekday: 'long' })
+  const formatter = new Intl.DateTimeFormat(getLocalesWithFallback(locale.value), { weekday: 'long' })
   const sunday = new Date(2024, 0, 7, 12)
 
   return WEEK_START_VALUES.map((_, index) => {

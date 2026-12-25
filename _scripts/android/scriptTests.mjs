@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -39,31 +39,30 @@ const PERMISSIONS = ['android.permission.POST_NOTIFICATIONS']
 //   E2E workflow runs it on every pull request.
 const SCRIPTS = [
   ['always-show-scrollbars', 9],
-  ['audio-player-surfaces', 4],
   ['audio-player-tap', 20],
   ['background-tab-toast', 17],
   ['channel-banner-recovery', 7],
-  ['chromecast-settings', 38],
+  ['chromecast-settings', 14],
   ['comments-startup', 46],
   ['control-bar-buttons', 19],
   ['fullscreen-actions', 18],
   ['fullscreen-controls', 19],
   ['fullscreen-docks', 11],
   ['fullscreen-portrait-panels', 10],
-  ['fullscreen-seek-gesture', 83],
-  ['fullscreen-status-bar', 28],
+  ['fullscreen-seek-gesture', 61],
+  ['fullscreen-status-bar', 17],
   ['fullscreen-transition', 53],
-  ['header-organizer-swipe', 88],
-  ['header-page-swipe', 76],
+  ['header-organizer-swipe', 70],
+  ['header-page-swipe', 47],
   ['header-page-swipe-scroll', 24],
   ['image-timeout-recovery', 5],
+  ['incoming-share', 40],
   ['material-you', 18],
   ['mini-player-navigation', 36],
-  ['mobile-mini-player', 390],
+  ['mobile-mini-player', 325],
   ['notification-center', 64],
   ['offline-mini-player', 18],
   ['offline-queue-playback', 82],
-  ['offline-recommendations', 5],
   ['organizer-animation', 13],
   ['organizer-native-tap', 3],
   ['picture-in-picture-lifecycle', 90],
@@ -72,9 +71,11 @@ const SCRIPTS = [
   ['player-controls-rendering', 6],
   ['rotation-fullscreen', 30],
   ['sabr-background-start', 214],
+  ['startup-window-theme', 30],
+  ['swipe-portrait-fullscreen', 40],
   ['sync-custom-themes', 3],
   ['sync-device-position', 19],
-  ['sync-device-removal', 165],
+  ['sync-device-removal', 80],
   ['sync-device-stats', 18],
   ['tab-swipe-rendering', 9],
   ['thumbnail-swipe', 66],
@@ -84,13 +85,18 @@ const SCRIPTS = [
 // Scripts that need Android 17. Pass `api37` to run them.
 const API_37_SCRIPTS = [
   ['large-screen-fullscreen', 30],
-  ['local-network-permission', 15],
+  ['local-network-permission', 42],
 ]
 
 const CAST_RECEIVER_SCRIPTS = [['chromecast-receiver', 115]]
 
 /** @param {[string, number]} script */
 const scriptFile = ([name]) => `tests/android/${name}.test.mjs`
+
+const listed = new Set([...SCRIPTS, ...API_37_SCRIPTS, ...CAST_RECEIVER_SCRIPTS, ['mobile-performance']].map(scriptFile))
+const unlisted = readdirSync('tests/android').map(name => `tests/android/${name}`)
+  .filter(file => file.endsWith('.test.mjs') && !listed.has(file))
+if (unlisted.length > 0) throw new Error(`Add ${unlisted.join(', ')} to a list in _scripts/android/scriptTests.mjs`)
 
 /**
  * Splits the scripts into shards of similar duration, longest first.

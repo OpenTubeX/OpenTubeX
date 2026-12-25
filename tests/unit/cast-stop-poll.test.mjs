@@ -1,27 +1,38 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
-import { compileFunction } from 'node:vm'
 import test from 'node:test'
 
-const component = await readFile(new URL('../../src/renderer/components/WatchChromecast/WatchChromecast.vue', import.meta.url), 'utf8')
-const polling = component.slice(component.indexOf('async function poll()'), component.indexOf('async function handleChoice('))
+import { mountComponent } from '../helpers/mount-component.mjs'
 
 for (const outcome of ['disconnect', 'rejection', 'stale playback']) {
   for (const afterStop of [false, true]) {
-    test(`intentional stop ignores ${outcome} ${afterStop ? 'after' : 'during'} stop completion`, async () => {
+    test(`intentional stop ignores ${outcome} ${afterStop ? 'after' : 'during'} stop completion`, async t => {
       let resolveStatus, rejectStatus, resolveStop
       let errors = 0; let stops = 0; let timers = 0
-      const releases = []; const events = []
-      const castId = { value: 'session' }
-      const status = { value: { connected: true, currentTime: 18, paused: false } }
+      const seeks = []; let plays = 0; const events = []
       const api = {
         status: () => new Promise((resolve, reject) => { resolveStatus = resolve; rejectStatus = reject }),
         stop: () => { stops++; return new Promise(resolve => { resolveStop = resolve }) }
       }
-      const { poll, stopCasting } = compileFunction(`let disposed = false, pollTimer; ${polling}\nreturn { poll, stopCasting }`,
-        ['cast', 'castId', 'status', 'emit', 'releaseLocalPlayer', 'reportError', 'setTimeout', 'clearTimeout'])(
-        api, castId, status, (...args) => events.push(args),
-        (...args) => releases.push(args), () => errors++, () => { timers++ }, () => {})
+      const { bindings, unmount } = await mountComponent('src/renderer/components/WatchChromecast/WatchChromecast.vue', {
+        props: {
+          title: 'Video',
+          formats: [],
+          getSource: () => null,
+          getPlayer: () => ({ setCurrentTime: position => seeks.push(position), play: async () => { plays++ } }),
+          onCastingChange: value => events.push(value),
+        },
+        stand: {
+          chromecast: api,
+          setTimeout: () => { timers++ },
+          showToast: () => { errors++ },
+          useRoute: () => ({ path: '/watch/video' }),
+          useStore: () => ({ getters: {} }),
+        },
+      })
+      t.after(unmount)
+      const { castId, status, poll, stopCasting } = bindings
+      castId.value = 'session'
+      status.value = { connected: true, currentTime: 18, paused: false }
       const pendingPoll = poll()
       const stopping = stopCasting()
       const repeatedStop = stopCasting()
@@ -36,7 +47,7 @@ for (const outcome of ['disconnect', 'rejection', 'stale playback']) {
         assert.equal(castId.value, 'session')
         assert.equal(status.value.currentTime, 18)
         assert.deepEqual(events, [])
-        assert.deepEqual(releases, [])
+        assert.deepEqual(seeks, [])
         resolveStop({ connected: false, currentTime: 19, paused: false })
       }
       await Promise.all([stopping, repeatedStop])
@@ -44,8 +55,9 @@ for (const outcome of ['disconnect', 'rejection', 'stale playback']) {
       assert.equal(errors, 0)
       assert.equal(castId.value, null)
       assert.equal(status.value.currentTime, 19)
-      assert.deepEqual(releases, [[19, true]])
-      assert.equal(events.length, 1)
+      assert.deepEqual(seeks, [19])
+      assert.equal(plays, 1)
+      assert.deepEqual(events, [false])
     })
   }
 }

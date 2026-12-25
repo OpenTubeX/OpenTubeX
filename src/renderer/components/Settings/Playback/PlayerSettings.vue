@@ -536,23 +536,23 @@
               v-for="(option, index) in quickPlaybackSpeedBarEntries"
               :key="option.id"
               class="quickPlaybackSpeedEntry"
-              :class="{
-                dragging: draggedQuickPlaybackSpeedId === option.id,
-                settling: isQuickPlaybackSpeedDragSettling,
-                suppressTransition: suppressQuickPlaybackSpeedDragTransitions
-              }"
-              :data-quick-playback-speed-index="index"
+              :class="{ dragging: draggedQuickPlaybackSpeedId === option.id }"
+              :style="quickPlaybackSpeedRowStyle(option.id)"
               :data-quick-playback-speed-id="option.id"
             >
-              <button
+              <span
                 class="quickPlaybackSpeedDragHandle"
-                type="button"
+                aria-hidden="true"
                 :title="t('Settings.Player Settings.Reorder Playback Speed')"
-                :aria-label="t('Settings.Player Settings.Reorder Playback Speed')"
-                @pointerdown.prevent="startQuickPlaybackSpeedDrag(index, $event)"
+                @dragstart.prevent
+                @pointerdown="startQuickPlaybackSpeedDrag($event, option.id)"
+                @pointermove="moveQuickPlaybackSpeedDrag"
+                @pointerup="endQuickPlaybackSpeedDrag"
+                @pointercancel="cancelQuickPlaybackSpeedDrag"
+                @lostpointercapture="cancelQuickPlaybackSpeedDrag"
               >
                 <FtIcon :icon="['fas', 'bars']" />
-              </button>
+              </span>
               <div class="quickPlaybackSpeedFields">
                 <div
                   v-if="editingQuickPlaybackSpeedNameId !== option.id"
@@ -604,17 +604,43 @@
                 :show-action-button="false"
                 @change="updateQuickPlaybackSpeed(option.id, $event)"
               />
-              <FtIconButton
-                class="quickPlaybackSpeedIconButton delete"
-                :disabled="quickPlaybackSpeedBarEntries.length <= 1"
-                :title="t('Delete')"
-                :icon="['fas', 'trash']"
-                theme="base-no-default"
-                @click="deleteQuickPlaybackSpeed(option.id)"
-              />
+              <div class="quickPlaybackSpeedActions">
+                <FtIconButton
+                  class="quickPlaybackSpeedIconButton"
+                  :title="t('Home Page.Move section up', { section: getQuickPlaybackSpeedDisplayName(option) })"
+                  :disabled="index === 0"
+                  :icon="['fas', 'arrow-up']"
+                  theme="base-no-default"
+                  @click="moveQuickPlaybackSpeed(option.id, -1)"
+                />
+                <FtIconButton
+                  class="quickPlaybackSpeedIconButton"
+                  :title="t('Home Page.Move section down', { section: getQuickPlaybackSpeedDisplayName(option) })"
+                  :disabled="index === quickPlaybackSpeedBarEntries.length - 1"
+                  :icon="['fas', 'arrow-down']"
+                  theme="base-no-default"
+                  @click="moveQuickPlaybackSpeed(option.id, 1)"
+                />
+                <FtIconButton
+                  class="quickPlaybackSpeedIconButton delete"
+                  :disabled="quickPlaybackSpeedBarEntries.length <= 1"
+                  :title="t('Delete')"
+                  :icon="['fas', 'trash']"
+                  theme="base-no-default"
+                  @click="deleteQuickPlaybackSpeed(option.id)"
+                />
+              </div>
             </div>
           </div>
         </div>
+        <p
+          class="quickPlaybackSpeedReorderStatus"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {{ quickPlaybackSpeedReorderStatus }}
+        </p>
       </div>
     </FtSettingsSubpage>
   </template>
@@ -1090,7 +1116,7 @@
           :tooltip="t('Settings.Player Settings.Screenshot.File Name Tooltip')"
           :label="t('Settings.Player Settings.Screenshot.File Name Label')"
           :icon="['fas', 'file-lines']"
-          placeholder="%Y-%M-%D_%H-%N-%S"
+          :placeholder="DEFAULT_SETTINGS.screenshotFilenamePattern"
           :value="screenshotFilenamePattern"
           setting-key="screenshotFilenamePattern"
           :show-action-button="false"
@@ -1141,7 +1167,7 @@ import FtIconButton from '../../FtIconButton/FtIconButton.vue'
 import { displayAndroidPath } from '../../../helpers/androidStorage'
 import { folders } from '../../../platform/folders'
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
@@ -1160,6 +1186,7 @@ import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
 import InterfaceCustomizer from '../Appearance/InterfaceCustomizer/InterfaceCustomizer.vue'
 
 import store from '../../../store/index'
+import { saveMoveStep, useOrderedItemReorder } from '../../../composables/useOrderedItemReorder'
 import { useSetting } from '../../../composables/useSetting'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
@@ -1167,6 +1194,7 @@ import { getDataSaverPresets } from '../../../helpers/settingPresets'
 import { getLocalizedShortcut, showToast } from '../../../helpers/utils'
 import { getOptionIcons, MEDIA_FORMAT_ICONS } from '../../../helpers/settingOptionIcons'
 import { DEFAULT_QUICK_PLAYBACK_SPEED_BAR_OPTIONS } from '../../../../constants'
+import { moveItemByVisibleOffset } from '../../../../orderedItems'
 import {
   getHoldPlaybackRateMultiplierNames,
   HOLD_PLAYBACK_RATE_MULTIPLIERS,
@@ -1175,7 +1203,6 @@ import {
 import { initializePlatformInfo, supportsAutoPictureInPictureMinimize } from '../../../helpers/platform'
 import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../../helpers/player/autoQuality'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../../helpers/player/playbackRates'
-import { createFrameWrite } from '../../../helpers/frameWrite'
 import { hasTouchScreen } from '../../../helpers/touchScreen'
 import { usesMobilePlayer } from '../../../helpers/mobilePlayer'
 
@@ -1190,8 +1217,6 @@ defineProps({
 
 const { t } = useI18n()
 
-const QUICK_PLAYBACK_SPEED_DRAG_THRESHOLD_PX = 5
-const QUICK_PLAYBACK_SPEED_SETTLE_DURATION_MS = 180
 const QUICK_PLAYBACK_SPEED_LIMIT = 14
 
 /** @type {boolean} */
@@ -1530,28 +1555,10 @@ const useQuickPlaybackSpeedBar = computed(() => store.getters.getUseQuickPlaybac
 const showQuickPlaybackSpeedBarManager = ref(false)
 
 // Deleting, resetting, or a taller viewport can shorten the list below the scroll offset
-const quickPlaybackSpeedList = useTemplateRef('quickPlaybackSpeedListRef')
-useScrollClamp(useTemplateRef('quickPlaybackSpeedScrollRef'), quickPlaybackSpeedList)
+useScrollClamp(useTemplateRef('quickPlaybackSpeedScrollRef'), useTemplateRef('quickPlaybackSpeedListRef'))
 
 /** @type {import('vue').Ref<string | null>} */
 const editingQuickPlaybackSpeedNameId = ref(null)
-
-/** @type {import('vue').Ref<string | null>} */
-const draggedQuickPlaybackSpeedId = ref(null)
-
-/** @type {import('vue').Ref<boolean>} */
-const isQuickPlaybackSpeedDragSettling = ref(false)
-
-/** @type {import('vue').Ref<boolean>} */
-const suppressQuickPlaybackSpeedDragTransitions = ref(false)
-
-/** @type {ReturnType<typeof window.setTimeout> | null} */
-let quickPlaybackSpeedSettleTimeoutId = null
-
-/** @type {null | {id: string, sourceIndex: number, targetIndex: number, pointerStartY: number, rects: Array<{id: string, top: number, height: number}>, gap: number, started: boolean, moved: boolean, draggedOffset: number}} */
-let quickPlaybackSpeedDragSession = null
-// The speeds follow the latest drag position once per frame.
-const quickPlaybackSpeedDragWrite = createFrameWrite()
 
 /** @type {import('vue').ComputedRef<string>} */
 const quickPlaybackSpeedBarOptions = computed(() => store.getters.getQuickPlaybackSpeedBarOptions)
@@ -1583,7 +1590,7 @@ function parseQuickPlaybackSpeedBarOptions(value) {
     }
 
     const options = parsedOptions
-      .map((option, index) => {
+      .map((option) => {
         const speed = Number.parseFloat(option?.speed)
 
         return {
@@ -1761,18 +1768,6 @@ function deleteQuickPlaybackSpeed(id) {
 }
 
 /**
- * Moves the speeds by their drag offsets. The rows are written directly, since
- * reactive offsets would render all of the player settings on every frame.
- * @param {Record<string, number>} offsets
- */
-function applyQuickPlaybackSpeedDragOffsets(offsets) {
-  for (const row of quickPlaybackSpeedList.value?.children ?? []) {
-    const offset = offsets[row.dataset.quickPlaybackSpeedId] || 0
-    row.style.transform = offset !== 0 ? `translate3d(0, ${offset}px, 0)` : ''
-  }
-}
-
-/**
  * @returns {Array<{id: string, speed: number, name: string}>}
  */
 function getEditableQuickPlaybackSpeedBarOptions() {
@@ -1783,281 +1778,62 @@ function getEditableQuickPlaybackSpeedBarOptions() {
   }))
 }
 
-/**
- * @param {number} index
- * @param {PointerEvent} event
- */
-function startQuickPlaybackSpeedDrag(index, event) {
-  const rows = Array.from(document.querySelectorAll('[data-quick-playback-speed-id]'))
-    .filter((element) => element instanceof HTMLElement)
-  const sourceElement = rows[index]
-
-  if (!(sourceElement instanceof HTMLElement)) {
-    return
-  }
-
-  finishQuickPlaybackSpeedDragSettle(true)
-
-  const rects = rows.map((element) => {
-    const rect = element.getBoundingClientRect()
-    return {
-      id: element.dataset.quickPlaybackSpeedId ?? '',
-      top: rect.top,
-      height: rect.height,
-    }
-  })
-  let gap = 0
-
-  if (rects.length > 1) {
-    gap = rects[1].top - (rects[0].top + rects[0].height)
-  }
-
-  quickPlaybackSpeedDragSession = {
-    id: sourceElement.dataset.quickPlaybackSpeedId ?? '',
-    sourceIndex: index,
-    targetIndex: index,
-    pointerStartY: event.clientY,
-    rects,
-    gap,
-    started: false,
-    moved: false,
-    draggedOffset: 0,
-  }
-
-  event.currentTarget.setPointerCapture?.(event.pointerId)
-  window.addEventListener('pointermove', handleQuickPlaybackSpeedDragMove)
-  window.addEventListener('pointerup', stopQuickPlaybackSpeedDrag)
-  window.addEventListener('pointercancel', stopQuickPlaybackSpeedDrag)
-}
+const quickPlaybackSpeedIds = computed(() => quickPlaybackSpeedBarEntries.value.map(({ id }) => id))
+const quickPlaybackSpeedReorderStatus = ref('')
 
 /**
- * @param {PointerEvent} event
+ * @param {string[]} ids
+ * @returns {Promise<boolean>}
  */
-function handleQuickPlaybackSpeedDragMove(event) {
-  if (!quickPlaybackSpeedDragSession) {
-    return
-  }
-
-  const dy = event.clientY - quickPlaybackSpeedDragSession.pointerStartY
-
-  if (!quickPlaybackSpeedDragSession.started) {
-    if (Math.abs(dy) < QUICK_PLAYBACK_SPEED_DRAG_THRESHOLD_PX) {
-      return
-    }
-
-    quickPlaybackSpeedDragSession.started = true
-    draggedQuickPlaybackSpeedId.value = quickPlaybackSpeedDragSession.id
-  }
-
-  quickPlaybackSpeedDragSession.moved = true
-  event.preventDefault()
-
-  const { rects, sourceIndex, gap } = quickPlaybackSpeedDragSession
-  const sourceRect = rects[sourceIndex]
-  const lastRect = rects[rects.length - 1]
-  const newTop = Math.max(
-    rects[0].top - sourceRect.height / 2,
-    Math.min(lastRect.top + lastRect.height - sourceRect.height / 2, sourceRect.top + dy)
-  )
-  const draggedOffset = newTop - sourceRect.top
-  const draggedCenter = newTop + sourceRect.height / 2
-  let targetIndex = sourceIndex
-
-  for (let i = 0; i < rects.length; i++) {
-    if (i === sourceIndex) {
-      continue
-    }
-
-    const center = rects[i].top + rects[i].height / 2
-    if (i < sourceIndex && draggedCenter < center) {
-      targetIndex = Math.min(targetIndex, i)
-    } else if (i > sourceIndex && draggedCenter > center) {
-      targetIndex = Math.max(targetIndex, i)
-    }
-  }
-
-  quickPlaybackSpeedDragSession.targetIndex = targetIndex
-  quickPlaybackSpeedDragSession.draggedOffset = draggedOffset
-  quickPlaybackSpeedDragWrite.schedule(() => {
-    applyQuickPlaybackSpeedDragOffsets(computeQuickPlaybackSpeedDragOffsets(
-      rects,
-      sourceIndex,
-      targetIndex,
-      gap,
-      draggedOffset
-    ))
-  })
-}
-
-/**
- * @param {Array<{id: string, top: number, height: number}>} rects
- * @param {number} sourceIndex
- * @param {number} targetIndex
- * @param {number} gap
- * @param {number} draggedOffset
- * @returns {Record<string, number>}
- */
-function computeQuickPlaybackSpeedDragOffsets(rects, sourceIndex, targetIndex, gap, draggedOffset) {
-  const offsets = {}
-
-  if (sourceIndex === targetIndex) {
-    offsets[rects[sourceIndex].id] = draggedOffset
-    return offsets
-  }
-
-  const order = rects.map((_, index) => index)
-  const [source] = order.splice(sourceIndex, 1)
-  order.splice(targetIndex, 0, source)
-
-  let cursor = rects[0].top
-  for (const index of order) {
-    const rect = rects[index]
-    if (index === sourceIndex) {
-      offsets[rect.id] = draggedOffset
-    } else {
-      const delta = cursor - rect.top
-      if (delta !== 0) {
-        offsets[rect.id] = delta
-      }
-    }
-    cursor += rect.height + gap
-  }
-
-  return offsets
-}
-
-/**
- * @param {Array<{id: string, top: number, height: number}>} rects
- * @param {number} sourceIndex
- * @param {number} targetIndex
- * @param {number} gap
- * @param {number} draggedOffset
- * @returns {Record<string, number>}
- */
-function computeFinalQuickPlaybackSpeedDragOffsets(rects, sourceIndex, targetIndex, gap, draggedOffset) {
-  if (sourceIndex === targetIndex) {
-    return {}
-  }
-
-  const offsets = computeQuickPlaybackSpeedDragOffsets(rects, sourceIndex, targetIndex, gap, draggedOffset)
-  const order = rects.map((_, index) => index)
-  const [source] = order.splice(sourceIndex, 1)
-  order.splice(targetIndex, 0, source)
-
-  let cursor = rects[0].top
-  for (const index of order) {
-    if (index === sourceIndex) {
-      offsets[rects[index].id] = cursor - rects[index].top
-      break
-    }
-    cursor += rects[index].height + gap
-  }
-
-  return offsets
-}
-
-function stopQuickPlaybackSpeedDrag() {
-  cleanupQuickPlaybackSpeedDragListeners()
-
-  if (!quickPlaybackSpeedDragSession) {
-    return
-  }
-
-  const { id, sourceIndex, targetIndex, started, rects, gap, draggedOffset } = quickPlaybackSpeedDragSession
-
-  if (!started) {
-    quickPlaybackSpeedDragSession = null
-    return
-  }
-
-  draggedQuickPlaybackSpeedId.value = null
-  isQuickPlaybackSpeedDragSettling.value = true
-  // The rows slide to their places once the settling transition applies.
-  const finalOffsets = computeFinalQuickPlaybackSpeedDragOffsets(
-    rects,
-    sourceIndex,
-    targetIndex,
-    gap,
-    draggedOffset
-  )
-  nextTick(() => applyQuickPlaybackSpeedDragOffsets(finalOffsets))
-
-  quickPlaybackSpeedSettleTimeoutId = window.setTimeout(() => {
-    quickPlaybackSpeedSettleTimeoutId = null
-    commitQuickPlaybackSpeedReorder(id, sourceIndex, targetIndex)
-  }, QUICK_PLAYBACK_SPEED_SETTLE_DURATION_MS)
-
-  quickPlaybackSpeedDragSession = null
-}
-
-function cleanupQuickPlaybackSpeedDragListeners() {
-  quickPlaybackSpeedDragWrite.cancel()
-  window.removeEventListener('pointermove', handleQuickPlaybackSpeedDragMove)
-  window.removeEventListener('pointerup', stopQuickPlaybackSpeedDrag)
-  window.removeEventListener('pointercancel', stopQuickPlaybackSpeedDrag)
+function saveQuickPlaybackSpeedOrder(ids) {
+  return saveQuickPlaybackSpeedBarOptions(getEditableQuickPlaybackSpeedBarOptions()
+    .sort((left, right) => ids.indexOf(left.id) - ids.indexOf(right.id)))
 }
 
 /**
  * @param {string} id
- * @param {number} sourceIndex
- * @param {number} targetIndex
+ * @param {number} position
+ * @param {number} total
  */
-async function commitQuickPlaybackSpeedReorder(id, sourceIndex, targetIndex) {
-  if (sourceIndex !== targetIndex) {
-    const options = getEditableQuickPlaybackSpeedBarOptions()
-    const currentIndex = options.findIndex((option) => option.id === id)
+function announceQuickPlaybackSpeedMoved(id, position, total) {
+  const option = quickPlaybackSpeedBarEntries.value.find(option => option.id === id)
+  // Deleted while its move was saved
+  if (!option) return
 
-    if (currentIndex !== -1) {
-      const [option] = options.splice(currentIndex, 1)
-      options.splice(targetIndex, 0, option)
-      suppressQuickPlaybackSpeedDragTransitions.value = true
-      await saveQuickPlaybackSpeedBarOptions(options)
-    }
-  }
-
-  isQuickPlaybackSpeedDragSettling.value = false
-
-  // After the rows render in their new order
-  nextTick(() => {
-    applyQuickPlaybackSpeedDragOffsets({})
-    requestAnimationFrame(() => {
-      suppressQuickPlaybackSpeedDragTransitions.value = false
-    })
+  quickPlaybackSpeedReorderStatus.value = t('Home Page.Section moved', {
+    section: getQuickPlaybackSpeedDisplayName(option),
+    position: position + 1,
+    total,
   })
 }
 
 /**
- * @param {boolean} [immediate=false]
+ * @param {string} id
+ * @param {-1 | 1} offset
  */
-function finishQuickPlaybackSpeedDragSettle(immediate = false) {
-  if (quickPlaybackSpeedSettleTimeoutId !== null) {
-    window.clearTimeout(quickPlaybackSpeedSettleTimeoutId)
-    quickPlaybackSpeedSettleTimeoutId = null
-  }
+async function moveQuickPlaybackSpeed(id, offset) {
+  const ids = quickPlaybackSpeedIds.value
+  const reordered = moveItemByVisibleOffset(ids, ids, id, offset)
+  if (reordered === ids) return
 
-  if (immediate) {
-    suppressQuickPlaybackSpeedDragTransitions.value = true
-  }
-
-  // A drag that another handle replaces can still have a write queued.
-  quickPlaybackSpeedDragWrite.cancel()
-  applyQuickPlaybackSpeedDragOffsets({})
-  draggedQuickPlaybackSpeedId.value = null
-  isQuickPlaybackSpeedDragSettling.value = false
-  quickPlaybackSpeedDragSession = null
-
-  if (immediate) {
-    nextTick(() => {
-      requestAnimationFrame(() => {
-        suppressQuickPlaybackSpeedDragTransitions.value = false
-      })
-    })
+  if (await saveMoveStep(() => saveQuickPlaybackSpeedOrder(reordered))) {
+    announceQuickPlaybackSpeedMoved(id, reordered.indexOf(id), reordered.length)
   }
 }
 
-onBeforeUnmount(() => {
-  cleanupQuickPlaybackSpeedDragListeners()
-  finishQuickPlaybackSpeedDragSettle(true)
+const {
+  draggedItemId: draggedQuickPlaybackSpeedId,
+  rowStyle: quickPlaybackSpeedRowStyle,
+  startPointerDrag: startQuickPlaybackSpeedDrag,
+  movePointerDrag: moveQuickPlaybackSpeedDrag,
+  endPointerDrag: endQuickPlaybackSpeedDrag,
+  cancelPointerDrag: cancelQuickPlaybackSpeedDrag,
+} = useOrderedItemReorder({
+  items: quickPlaybackSpeedIds,
+  rowSelector: '.quickPlaybackSpeedEntry',
+  itemIdAttribute: 'data-quick-playback-speed-id',
+  updateItems: saveQuickPlaybackSpeedOrder,
+  announceMoved: announceQuickPlaybackSpeedMoved,
 })
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -2121,8 +1897,6 @@ async function chooseScreenshotFolder() {
 const screenshotFilenamePattern = computed(() => store.getters.getScreenshotFilenamePattern)
 const enableTimestampNotes = computed(() => store.getters.getEnableTimestampNotes)
 
-const SCREENSHOT_DEFAULT_PATTERN = '%Y%M%D-%H%N%S'
-
 /**
  * @param {string} input
  */
@@ -2133,7 +1907,7 @@ async function handleScreenshotFilenamePatternChanged(input) {
     return
   }
 
-  store.dispatch('updateScreenshotFilenamePattern', pattern || SCREENSHOT_DEFAULT_PATTERN)
+  store.dispatch('updateScreenshotFilenamePattern', pattern || DEFAULT_SETTINGS.screenshotFilenamePattern)
 }
 
 const screenshotFilenameExample = ref('')
@@ -2149,7 +1923,7 @@ watch(screenshotFilenamePattern, (pattern) => {
 async function getScreenshotFilenameExample(pattern) {
   try {
     const filename = await store.dispatch('parseScreenshotCustomFileName', {
-      pattern: pattern || SCREENSHOT_DEFAULT_PATTERN,
+      pattern: pattern || DEFAULT_SETTINGS.screenshotFilenamePattern,
       date: new Date(),
       playerTime: 123.456,
       videoId: 'dQw4w9WgXcQ'

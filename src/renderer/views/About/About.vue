@@ -9,7 +9,7 @@
         v-if="commitId"
         class="commit"
       >
-        {{ commitLabel }}
+        {{ `${t('About.Commit')}:` }}
         <a
           :href="commitUrl"
           :title="buildCommit"
@@ -110,7 +110,6 @@ const { t } = useI18n()
 const versionNumber = `v${packageDetails.version}`
 const buildCommit = process.env.BUILD_COMMIT
 const commitId = getNightlyCommit(packageDetails.version, buildCommit)
-const commitLabel = `${t('About.Commit')}:`
 const commitUrl = `https://github.com/OpenTubeX/OpenTubeX/commit/${buildCommit}`
 const runtimeVersions = process.env.IS_ELECTRON
   ? [

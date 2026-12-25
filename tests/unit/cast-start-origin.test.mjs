@@ -1,117 +1,56 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
-import { randomUUID } from 'node:crypto'
-import { EventEmitter } from 'node:events'
-import { createCastMediaServer, resolveCastMediaAddresses } from '../../src/main/castMediaServer.js'
-import { applyTwitchPlaylistOrigin } from '../../src/twitchPlaylistOrigin.js'
-import { isInvidiousInstanceUrl } from '../../src/main/invidiousAuthorization.js'
-import { normalizeYatteeServerUrl } from '../../src/apiBackends.js'
-
-/**
- * handleTrusted and onTrusted from src/main/ipc.js, registering into `handlers`
- * and `listeners`, for the OpenTubeX page at app://opentubex/index.html
- * @param {Map<string, Function>} handlers
- * @param {Map<string, Function>} listeners
- */
-function trustedIpc(handlers, listeners) {
-  const isAccepted = (event, requireFocus) => event.senderFrame?.url === 'app://opentubex/index.html' &&
-    (!requireFocus || event.sender.isFocused())
-  return {
-    isTrustedSender: event => isAccepted(event, false),
-    handleTrusted: (channel, handler, untrustedResult, { requireFocus = false } = {}) => handlers.set(channel,
-      (event, ...args) => isAccepted(event, requireFocus) ? handler(event, ...args) : untrustedResult),
-    onTrusted: (channel, listener) => listeners.set(channel, (event, ...args) => {
-      if (isAccepted(event, false)) listener(event, ...args)
-    }),
-  }
-}
+import { IpcChannels } from '../../src/constants.js'
+import { createCastMediaServer } from '../../src/main/castMediaServer.js'
+import { loadCastIpc } from '../helpers/cast-ipc.mjs'
 
 async function fixture(defaultInstance = 'http://192.168.1.2:3000', settings = {}) {
-  const mainSettings = await readFile(new URL('../../src/main/settings.js', import.meta.url), 'utf8')
-  const castIpc = await readFile(new URL('../../src/main/castIpc.js', import.meta.url), 'utf8')
-  const handlers = new Map()
-  const listeners = new Map()
+  settings = { defaultInvidiousInstance: defaultInstance, ...settings }
   let focused = true
   let destroyed = false
   let onDestroyed
-  const ipcRenderer = new EventEmitter()
   const sender = { id: 1, isFocused: () => focused, isDestroyed: () => destroyed, once: (_name, callback) => { onDestroyed = callback } }
-  const sendProgress = (channel, progress) => ipcRenderer.emit(channel, {}, progress)
-  const event = { sender, senderFrame: { url: 'app://opentubex/index.html', send: sendProgress } }
-  ipcRenderer.invoke = (channel, ...args) => handlers.get(channel)(event, ...args)
-  ipcRenderer.send = (channel, ...args) => listeners.get(channel)?.(event, ...args)
-  const userActivation = { isActive: true }
+  const event = { sender, senderFrame: { url: 'app://bundle/index.html' } }
   const resolvers = new Map()
   const headers = new Map()
   const prompts = []
   let allowPrivate = true
   let pendingConsent
-  const context = vm.createContext({
-    URL,
-    randomUUID,
-    IpcChannels: { CAST_START: 'start', CAST_PREPARE: 'prepare', CAST_CANCEL_PREPARATION: 'cancel', CAST_PROGRESS: 'progress' },
-    ...trustedIpc(handlers, listeners),
-    ipcRenderer,
-    navigator: { userActivation },
-    document: { body: { dataset: {} } },
-    webFrame: {},
-    process: { argv: [], env: {}, versions: {} },
-    console,
-    isOpenTubeXUrl: url => url === 'app://opentubex/index.html',
-    readSetting: async id => id in settings ? settings[id] : defaultInstance,
-    normalizeYatteeServerUrl,
-    invidiousAuthorizations: new Map(),
-    resolveCastMediaAddresses,
-    applyTwitchPlaylistOrigin,
-    isInvidiousInstanceUrl,
+  const chromecast = {
+    start: async (owner, _payload, getHeaders, resolve, _fetch, onProgress) => {
+      resolvers.set(owner, resolve)
+      headers.set(owner, getHeaders)
+      onProgress('connecting')
+      return { castId: 'cast-1' }
+    }
+  }
+  const { api, handlers, userActivation } = await loadCastIpc(event, { chromecast, settings }, {
     BrowserWindow: { fromWebContents: () => ({}) },
     getMainTranslator: async () => (key, values) => values?.instance ?? key,
     dialog: { showMessageBox: async (_window, options) => { prompts.push(options); return pendingConsent ? await pendingConsent : { response: allowPrivate ? 1 : 0 } } },
-    getYtDlpExternalStreamHeaders: () => ({}),
-    getYtDlpExternalStreamCookieHeader: () => null,
     session: { defaultSession: { getUserAgent: () => 'Cast test', resolveHost: async () => ({ endpoints: [{ address: '192.168.1.10', family: 'ipv4' }] }) } },
-    castManager: () => context.chromecast,
-    fcast: {},
-    chromecast: {
-      start: async (owner, _payload, getHeaders, resolve, _fetch, onProgress) => {
-        resolvers.set(owner, resolve)
-        headers.set(owner, getHeaders)
-        onProgress('connecting')
-        return { castId: 'cast-1' }
-      }
-    }
   })
-  vm.runInContext(mainSettings.match(/^export async function getConfiguredApiServerUrl\(\) \{[\s\S]*?\n\}/m)[0].replace('export ', ''), context)
-  vm.runInContext(castIpc.slice(castIpc.indexOf('  const createMediaAddressResolver ='), castIpc.indexOf('  handleTrusted(IpcChannels.DLNA_DISCOVER')), context)
-  vm.runInContext(castIpc.slice(castIpc.indexOf('  const castOwners ='), castIpc.indexOf('  handleTrusted(IpcChannels.CAST_STATUS')), context)
-  const preloadSubscriptions = (await readFile(new URL('../../src/preload/ipcSubscriptions.js', import.meta.url), 'utf8'))
-    .replace(/^import .*$/gm, '').replaceAll('export function', 'function')
-  const preloadTabs = preloadSubscriptions + (await readFile(new URL('../../src/preload/tabs.js', import.meta.url), 'utf8'))
-    .replace(/^import .*$/gm, '').replace('export const tabs =', 'const tabs =')
-  const preload = preloadTabs + (await readFile(new URL('../../src/preload/interface.js', import.meta.url), 'utf8'))
-    .replace(/^import .*$/gm, '').replace('export default {', 'globalThis.preloadInterface = {')
-  vm.runInContext(preload, context)
+  const start = handlers.get(IpcChannels.CAST_START)
+  const prepare = handlers.get(IpcChannels.CAST_PREPARE)
   return {
-    api: context.preloadInterface.chromecast,
+    api: api.chromecast,
     prompts,
     setConsent(value) { allowPrivate = value },
     holdConsent(value) { pendingConsent = value },
-    setDefault(value) { defaultInstance = value },
+    setDefault(value) { settings.defaultInvidiousInstance = value },
     destroy() { destroyed = true; onDestroyed?.() },
-    prepare: () => handlers.get('prepare')(event),
-    complete: preparationId => handlers.get('start')(event, {}, preparationId),
-    cancel: preparationId => listeners.get('cancel')(event, preparationId),
+    prepare: () => prepare(event),
+    complete: preparationId => start(event, {}, preparationId),
+    cancel: preparationId => handlers.get(IpcChannels.CAST_CANCEL_PREPARATION)(event, preparationId),
     changeFrame(id) { event.senderFrame.routingId = id },
     setProgressSender(send) { event.senderFrame.send = send },
     changeOwner(id) { sender.id = id },
     setFocus(value) { focused = value; userActivation.isActive = value },
-    async start(instance, owner = 1, focused = true, frame = 'app://opentubex/index.html') {
-      const event = { sender: { id: owner, isFocused: () => focused, isDestroyed: () => false, once: () => {} }, senderFrame: { url: frame, send: sendProgress } }
-      const preparation = await handlers.get('prepare')(event)
+    async start(instance, owner = 1, focused = true, frame = 'app://bundle/index.html') {
+      const event = { sender: { id: owner, isFocused: () => focused, isDestroyed: () => false, once: () => {} }, senderFrame: { url: frame, send() {} } }
+      const preparation = await prepare(event)
       if (preparation.error) return preparation
-      return handlers.get('start')(event, { invidiousInstanceUrl: instance }, preparation.preparationId)
+      return start(event, { invidiousInstanceUrl: instance }, preparation.preparationId)
     },
     resolve(owner, url) { return resolvers.get(owner)(new URL(url)) },
     headers(owner, url) { return headers.get(owner)(url) },

@@ -1,28 +1,17 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
-import { computed, effectScope, isProxy, nextTick, reactive, ref, shallowReactive, shallowRef, toRaw, watch } from 'vue'
+import { isProxy, nextTick, reactive, ref, toRaw } from 'vue'
 import { createStore } from 'vuex'
 import * as videoCounts from '../../src/renderer/helpers/playlist-video-counts.js'
 import { playlistKey, sortUserPlaylists, USER_PLAYLISTS_SORT_BY_OPTIONS } from '../../src/renderer/helpers/playlists.js'
 import { filterPlaylistsByGroup, playlistGroupKey, UNGROUPED_PLAYLIST_GROUP_ID } from '../../src/renderer/helpers/playlist-groups.js'
 import { moveItemByVisibleOffset } from '../../src/orderedItems.js'
 import { filterPlaylistsBySearchAsync, readPlaylistSearchFields } from '../../src/renderer/helpers/localSearch.js'
+import { loadModule } from '../helpers/load-module.mjs'
+import { mountComponent, setUpComponent } from '../helpers/mount-component.mjs'
 
-function source(path) {
-  return readFileSync(new URL(`../../src/renderer/${path}`, import.meta.url), 'utf8')
-}
-
-function withoutImports(code) {
-  return code.replace(/^import[\s\S]*?from '[^']+'\n/gm, '')
-}
-
-function playlistStore(playlists) {
-  const module = vm.runInNewContext(
-    withoutImports(source('store/modules/playlists.js')).replace('export default', 'const module =') + '\nmodule',
-    { ...videoCounts, shallowReactive, toRaw }
-  )
+async function playlistStore(playlists) {
+  const { default: module } = await loadModule('src/renderer/store/modules/playlists.js', {}, { shallow: true, modules: { 'src/renderer/helpers/playlist-video-counts.js': videoCounts } })
   module.state.targetId = 'favorites'
   module.getters.getActiveQuickBookmarkTargetPlaylistId = state => state.targetId
   module.getters.getPlaylistBookmarks = () => []
@@ -42,81 +31,58 @@ async function settle(isDone) {
   }
 }
 
-function overview(store, query = {}) {
+async function overview(store, query = {}) {
   const route = reactive({ path: '/userplaylists', query })
-  const searchRoute = withoutImports(source('composables/useLibrarySearchRoute.js')).replace('export function', 'function')
-  const code = withoutImports(source('views/UserPlaylists/UserPlaylists.vue').split('<script setup>')[1].split('</script>')[0])
   const pending = new Set()
-  const cleanups = []
-  const scope = effectScope()
-  const api = scope.run(() => vm.runInNewContext(`${searchRoute}\n${code}\n;({ activeData, query, handleQueryChange, filterPlaylist, doSearchPlaylistsWithMatchingVideos })`, {
-    computed,
-    provide() {},
-    ref,
-    shallowRef,
-    toRaw,
-    watch,
-    store,
-    nextTick,
-    playlistRepairState: { running: false },
-    metadataRepairBusy: ref(false),
-    repairCookiesConfigured: ref(false),
-    process: { env: {} },
-    onBeforeUnmount: callback => cleanups.push(callback),
-    useTemplateRef: () => ref(null),
-    useI18n: () => ({ locale: ref('en-US'), t: key => key }),
-    useTabContext: () => ({ tabId: 'test' }),
-    useRouter: () => ({ replace: async () => {} }),
-    useRoute: () => route,
-    sessionStorage: { getItem: () => null, setItem() {} },
-    useGridReorder: () => ({ draggedId: ref(null), onPointerDown() {} }),
-    useFeedRefreshShortcut() {},
-    usePhoneLayout: () => ref(false),
-    useTabLifecycle() {},
-    playlistBookmarkRefreshState: { running: false },
-    playlistKey,
-    sortUserPlaylists,
-    filterPlaylistsBySearchAsync,
-    readPlaylistSearchFields,
-    filterPlaylistsByGroup,
-    playlistGroupKey,
-    moveItemByVisibleOffset,
-    UNGROUPED_PLAYLIST_GROUP_ID,
-    SORT_BY_OPTIONS: USER_PLAYLISTS_SORT_BY_OPTIONS,
-    isValidPlaylistBookmark: () => true,
-    playlistBookmarkToListData: value => value,
-    debounce(callback) {
-      const wrapped = () => pending.add(callback)
-      wrapped.cancel = () => pending.delete(callback)
-      return wrapped
+  const router = { useRouter: () => ({ replace: async () => {} }), useRoute: () => route }
+  const { useLibrarySearchRoute } = await loadModule('src/renderer/composables/useLibrarySearchRoute.js', router)
+  const { bindings: api, unmount } = await mountComponent('src/renderer/views/UserPlaylists/UserPlaylists.vue', {
+    stand: {
+      store,
+      useTabContext: () => ({ tabId: 'test' }),
+      useLibrarySearchRoute,
+      sessionStorage: { getItem: () => null, setItem() {} },
+      useGridReorder: () => ({ draggedId: ref(null), onPointerDown() {} }),
+      playlistKey,
+      sortUserPlaylists,
+      filterPlaylistsBySearchAsync,
+      readPlaylistSearchFields,
+      filterPlaylistsByGroup,
+      playlistGroupKey,
+      moveItemByVisibleOffset,
+      UNGROUPED_PLAYLIST_GROUP_ID,
+      SORT_BY_OPTIONS: USER_PLAYLISTS_SORT_BY_OPTIONS,
+      isValidPlaylistBookmark: () => true,
+      playlistBookmarkToListData: value => value,
+      debounce(callback) {
+        const wrapped = () => pending.add(callback)
+        wrapped.cancel = () => pending.delete(callback)
+        return wrapped
+      },
     },
-  }))
+    load: { shallow: true },
+  })
   return {
     api,
     route,
     flushSearch() { for (const callback of pending) callback(); pending.clear() },
-    stop() { for (const cleanup of cleanups) cleanup(); scope.stop() },
+    stop: unmount,
   }
 }
 
-test('100 quick-bookmark controls share one scan of a 10,000-video playlist', () => {
+test('100 quick-bookmark controls share one scan of a 10,000-video playlist', async () => {
   let reads = 0
   const videos = Array.from({ length: 10_000 }, (_, index) => ({
     get videoId() { reads++; return `video-${index}` },
   }))
-  const store = playlistStore([{ _id: 'favorites', videos }])
-  const code = source('components/FtListVideo/FtListVideo.vue')
-  const membership = code.slice(code.indexOf('const isInQuickBookmarkPlaylist ='), code.indexOf('const quickBookmarkIconText ='))
+  const store = await playlistStore([{ _id: 'favorites', videos }])
   reads = 0
   for (let index = 0; index < 100; index++) {
-    const control = vm.runInNewContext(`${membership}\nisInQuickBookmarkPlaylist`, {
-      computed,
-      store,
-      id: ref(`missing-${index}`),
-      quickBookmarkPlaylist: computed(() => store.getters.getQuickBookmarkPlaylist),
-      isQuickBookmarkEnabled: ref(true),
+    const { isInQuickBookmarkPlaylist } = await setUpComponent('src/renderer/components/FtListVideo/FtListVideo.vue', {
+      props: { data: { videoId: `missing-${index}` } },
+      stand: { store },
     })
-    assert.equal(control.value, false)
+    assert.equal(isInQuickBookmarkPlaylist.value, false)
   }
   assert.ok(reads <= 10_000, `100 controls should scan the target once, read ${reads} IDs`)
 })
@@ -128,8 +94,8 @@ test('idle playlist overview never traverses the saved video metadata', async ()
     get title() { reads++; return 'Video title' },
     description: 'Unused metadata',
   }))
-  const store = playlistStore([{ _id: 'favorites', playlistName: 'Favorites', videos }])
-  const harness = overview(store)
+  const store = await playlistStore([{ _id: 'favorites', playlistName: 'Favorites', videos }])
+  const harness = await overview(store)
   try {
     const mountReads = reads
     reads = 0
@@ -143,8 +109,8 @@ test('idle playlist overview never traverses the saved video metadata', async ()
   }
 })
 
-test('bookmark membership follows duplicate removal, replacement and target changes', () => {
-  const store = playlistStore([
+test('bookmark membership follows duplicate removal, replacement and target changes', async () => {
+  const store = await playlistStore([
     {
       _id: 'favorites',
       videos: [
@@ -171,8 +137,8 @@ test('bookmark membership follows duplicate removal, replacement and target chan
   assert.equal(store.getters.getQuickBookmarkVideoIds.size, 0)
 })
 
-test('bulk playlist removal indexes selected entries once', () => {
-  const store = playlistStore([{
+test('bulk playlist removal indexes selected entries once', async () => {
+  const store = await playlistStore([{
     _id: 'favorites',
     videos: Array.from({ length: 1000 }, (_, index) => ({
       videoId: `video-${index}`, playlistItemId: `item-${index}`,
@@ -199,8 +165,8 @@ test('playlist search stays debounced and reacts to matching video edits outside
     playlistName: `Playlist ${String(index).padStart(3, '0')}`,
     videos: [{ videoId: `video-${index}`, title: 'Original title', author: 'Creator' }],
   }))
-  const store = playlistStore(playlists)
-  const harness = overview(store, { query: 'Playlist', searchDataLimit: '200', doSearchPlaylistsWithMatchingVideos: 'true' })
+  const store = await playlistStore(playlists)
+  const harness = await overview(store, { query: 'Playlist', searchDataLimit: '200', doSearchPlaylistsWithMatchingVideos: 'true' })
   try {
     await nextTick()
     harness.flushSearch()
@@ -233,8 +199,8 @@ test('playlist search stays debounced and reacts to matching video edits outside
   }
 })
 
-test('bulk playlist deletion updates membership and preserves protected and unselected playlists', () => {
-  const store = playlistStore([
+test('bulk playlist deletion updates membership and preserves protected and unselected playlists', async () => {
+  const store = await playlistStore([
     { _id: 'remove', videos: [{ videoId: 'shared' }, { videoId: 'gone' }] },
     { _id: 'keep', videos: [{ videoId: 'shared' }] },
     { _id: 'protected', protected: true, videos: [{ videoId: 'shared' }] },
@@ -245,9 +211,9 @@ test('bulk playlist deletion updates membership and preserves protected and unse
   assert.equal(store.getters.getPlaylistVideoCounts.has('gone'), false)
 })
 
-test('playlist edits publish plain video lists without rewriting the previous ones', () => {
+test('playlist edits publish plain video lists without rewriting the previous ones', async () => {
   const videos = Array.from({ length: 1000 }, (_, index) => ({ videoId: `video-${index}`, playlistItemId: `item-${index}` }))
-  const store = playlistStore([{ _id: 'favorites', videos }, { _id: 'other', videos: [] }])
+  const store = await playlistStore([{ _id: 'favorites', videos }, { _id: 'other', videos: [] }])
   const rawPlaylists = () => toRaw(store.state.playlists)
   const rawVideos = () => toRaw(rawPlaylists()[0].videos)
   const assertPlain = () => {

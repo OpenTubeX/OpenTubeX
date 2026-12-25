@@ -56,7 +56,7 @@
             >{{ thread.videoTitle }}</span>
             <time
               :datetime="new Date(thread.postedAt).toISOString()"
-              :title="new Date(thread.postedAt).toLocaleString(locale)"
+              :title="formatFullDate(thread.postedAt)"
             >{{ getRelativeTimeFromDate(thread.postedAt, true, true, now) }}</time>
           </span>
         </component>
@@ -107,6 +107,7 @@ import FtStatusMessage from '../../FtStatusMessage/FtStatusMessage.vue'
 
 import store from '../../../store/index'
 import { getWatchedComments, unwatchComment, watchedComments } from '../../../helpers/commentReplyNotifications'
+import { formatDateTime } from '../../../helpers/dateFormat'
 import { NOTIFICATION_KIND_ICONS } from '../../../helpers/notificationHistory'
 import { getMediumVideoThumbnailUrl, getRelativeTimeFromDate, openInternalPath } from '../../../helpers/utils'
 import { getWatchedCommentTarget, isOwnWatchedComment, isPostWatchedComment } from '../../../../commentReplyTracking.js'
@@ -125,6 +126,18 @@ const now = Date.now()
 const threads = computed(() => watchedComments.value.toSorted((left, right) => right.postedAt - left.postedAt))
 const showThumbnails = computed(() => store.getters.getThumbnailPreference !== 'hidden')
 const blurThumbnails = computed(() => store.getters.getBlurThumbnails)
+
+/** @param {number} timestamp */
+function formatFullDate(timestamp) {
+  return formatDateTime(
+    timestamp,
+    locale.value,
+    store.getters.getDateFormat,
+    { year: 'numeric', month: 'numeric', day: 'numeric' },
+    { hour: 'numeric', minute: 'numeric', second: 'numeric' },
+    store.getters.getTimeFormat
+  )
+}
 
 onMounted(async () => {
   try {

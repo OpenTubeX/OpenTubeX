@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import vm from 'node:vm'
 import { usesInvidiousApi } from '../../src/apiBackends.js'
-import { loadVideoInfoLoadMethods } from '../helpers/watch-video-info-load.mjs'
-import { watchMembers } from '../helpers/watch-source.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
 
 for (const metadataOnly of [false, true]) {
   test(`watch fallback warns once before a direct ${metadataOnly ? 'downloaded metadata' : 'playback'} request`, async () => {
     const events = []
-    const methods = vm.runInNewContext(`({${watchMembers('getVideoInformationInvidious')}})`, {
+    const { methods } = await loadWatch({
+      process: { env: { SUPPORTS_LOCAL_API: true } },
+      showInvidiousFallbackToast: backend => events.push(backend === 'yattee' ? 'yattee warning' : 'warning'),
+      usesInvidiousApi,
+      console: { error() {} },
       initializeNetworkRecovery: () => ({ ready: Promise.resolve() }),
       getConnectionState: () => 'online',
       invidiousGetVideoInformation: async () => { throw new Error('Invidious failed') },
@@ -16,12 +18,6 @@ for (const metadataOnly of [false, true]) {
     })
     const watch = {
       ...methods,
-      ...loadVideoInfoLoadMethods({
-        process: { env: { SUPPORTS_LOCAL_API: true } },
-        showInvidiousFallbackToast: backend => events.push(backend === 'yattee' ? 'yattee warning' : 'warning'),
-        usesInvidiousApi,
-        console: { error() {} },
-      }),
       tabRoute: { params: { id: 'video' } },
       backendPreference: 'invidious',
       backendFallback: true,
@@ -40,7 +36,9 @@ for (const metadataOnly of [false, true]) {
 for (const [kind, message] of [['private', 'This video is private'], ['restricted', 'Sign in to confirm your age']]) {
   test(`a ${kind} video error from Invidious does not replace playback that yt-dlp already started`, async () => {
     const errors = []
-    const methods = vm.runInNewContext(`({${watchMembers('getVideoInformationInvidious')}})`, {
+    const { methods } = await loadWatch({
+      usesInvidiousApi,
+      console: { error() {} },
       initializeNetworkRecovery: () => ({ ready: Promise.resolve() }),
       getConnectionState: () => 'online',
       invidiousGetVideoInformation: async () => { throw new Error(message) },
@@ -48,7 +46,6 @@ for (const [kind, message] of [['private', 'This video is private'], ['restricte
     })
     const watch = {
       ...methods,
-      ...loadVideoInfoLoadMethods({ usesInvidiousApi, console: { error() {} } }),
       tabRoute: { params: { id: 'video' } },
       backendPreference: 'invidious',
       backendFallback: false,

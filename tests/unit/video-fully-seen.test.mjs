@@ -1,47 +1,28 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
+import { ref } from 'vue'
 
-const source = await readFile(new URL('../../src/renderer/components/FtListVideo/FtListVideo.vue', import.meta.url), 'utf8')
-const handler = source.slice(source.indexOf('/** Whether the card lacks its own duration'), source.indexOf('\nasync function unmarkAsWatched'))
-const eligibility = source.slice(source.indexOf('const canMarkAsFullySeen ='), source.indexOf('\nconst watchProgress ='))
+import { setUpListVideo } from '../helpers/list-video.mjs'
 
 async function mark({ fullySeen = false, entry, allowed = true, length = 120, ownLength = length, stored } = {}) {
   const updates = []
-  const context = {
+  const historyEntry = ref(entry)
+  const { markAsWatched } = await setUpListVideo({
     canMarkAsWatched: { value: allowed },
-    historyEntry: { value: entry },
-    get historyEntryExists() { return { value: context.historyEntry.value !== undefined } },
-    props: { data: { lengthSeconds: ownLength } },
-    duration: { value: '' },
+    historyEntry,
     formatDurationAsTimestamp: String,
-    watch() {},
-    ERROR_TOAST_ICON: [],
     store: {
+      getters: {},
       dispatch: async (action, data) => {
         // The record that startup had not read yet
-        if (action === 'ensureHistoryEntries') context.historyEntry.value ??= stored
+        if (action === 'ensureHistoryEntries') historyEntry.value ??= stored
         if (action === 'updateHistory') updates.push({ action, data: data.record ?? data })
       },
     },
-    showToast() {},
-    t: key => key
-  }
-  for (const [key, value] of Object.entries({
-    id: 'video',
-    title: 'Title',
-    channelName: 'Channel',
-    channelId: 'channel',
-    published: 123,
-    description: '',
-    viewCount: 42,
-    lengthSeconds: length,
-    isMembersOnly: false,
-    isMusic: false,
-    toastThumbnail: ''
-  })) context[key] = { value }
-  await vm.runInNewContext(handler + '\nmarkAsWatched(' + fullySeen + ')', context)
+    id: { value: 'video' },
+    lengthSeconds: { value: length },
+  }, { data: { lengthSeconds: ownLength } })
+  await markAsWatched(fullySeen)
   return updates
 }
 
@@ -67,26 +48,26 @@ test('ordinary watched action preserves playback progress', async () => {
   assert.equal(rss.lengthSeconds, 300)
 })
 
-test('fully seen requires a watchable video with a finite positive duration', () => {
+test('fully seen requires a watchable video with a finite positive duration', async () => {
   for (const allowed of [true, false]) {
     for (const length of [undefined, '', 0, -1, Infinity, NaN, 120]) {
-      assert.equal(canMarkAsFullySeen({ allowed, length, entry: undefined }), allowed && length === 120)
+      assert.equal(await canMarkAsFullySeen({ allowed, length, entry: undefined }), allowed && length === 120)
     }
   }
   // A position within the last 2 seconds already counts as fully watched.
-  assert.equal(canMarkAsFullySeen({ entry: { isWatched: true, watchProgress: 118 } }), false)
-  assert.equal(canMarkAsFullySeen({ entry: { isWatched: true, watchProgress: 60 } }), true)
-  assert.equal(canMarkAsFullySeen({ entry: { isWatched: false, watchProgress: 120 } }), true)
+  assert.equal(await canMarkAsFullySeen({ entry: { isWatched: true, watchProgress: 118 } }), false)
+  assert.equal(await canMarkAsFullySeen({ entry: { isWatched: true, watchProgress: 60 } }), true)
+  assert.equal(await canMarkAsFullySeen({ entry: { isWatched: false, watchProgress: 120 } }), true)
 })
 
-function canMarkAsFullySeen({ allowed = true, entry, ...rest }) {
+async function canMarkAsFullySeen({ allowed = true, entry, ...rest }) {
   // An undefined length is one of the cases.
   const length = 'length' in rest ? rest.length : 120
-  return vm.runInNewContext(eligibility + '\ncanMarkAsFullySeen.value', {
-    computed: fn => ({ value: fn() }),
+  const card = await setUpListVideo({
     canMarkAsWatched: { value: allowed },
     lengthSeconds: { value: length },
     isWatched: { value: entry?.isWatched === true },
-    historyEntry: { value: entry }
+    historyEntry: { value: entry },
   })
+  return card.canMarkAsFullySeen.value
 }

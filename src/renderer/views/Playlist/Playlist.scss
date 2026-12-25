@@ -280,7 +280,7 @@
   }
 
   // Small thumbnails fit two rows of desktop actions without changing their size.
-  :deep(.ft-list-item.list .videoThumbnail .playlistIcons:not(.mobileThumbnailActions)) {
+  :deep(.ft-list-item.list .videoThumbnail .playlistIcons) {
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
@@ -295,7 +295,7 @@
     }
   }
 
-  :deep(.ft-list-item.list:has(.playlistIcons:not(.mobileThumbnailActions) .iconButton)) {
+  :deep(.ft-list-item.list:has(.playlistIcons .iconButton)) {
     &:hover,
     &:focus-within,
     &:has(.playlistIcons .iconDropdown, .playlistIcons .iconButton[aria-expanded='true']) {

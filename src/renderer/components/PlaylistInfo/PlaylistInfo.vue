@@ -1510,7 +1510,6 @@ async function handleRemoveDuplicateVideosPromptAnswer(option) {
   const removal = {
     _id: selectedUserPlaylist.value._id,
     playlistItemIds: selectedUserPlaylist.value.videos.filter(video => !kept.has(video)).map(video => video.playlistItemId),
-    videoIds: [],
   }
   try {
     await store.dispatch('removeVideos', removal)

@@ -26,12 +26,6 @@ Both themes use the same loaded feed and paused video. The script uses a fresh
 temporary profile and removes it when finished. Your subscriptions, settings,
 history, and cookies are not used.
 
-Settings are captured first with the app defaults. The capture process uses an
-English system locale and switches the system color scheme for each theme.
-The app's locale and theme preferences stay at System Default. Only after the
-settings captures does the script select yt-dlp for the watch page and disable
-automatic feed refresh while capturing the subscriptions.
-
 Internet access is required. Metadata, thumbnails, and playback come from
 YouTube through the app. If YouTube blocks playback or an image fails to load,
 the command fails without replacing the existing screenshots. Captures from
@@ -63,13 +57,8 @@ Recording needs the same tools as the README capture. Commit the two fixture
 directories, but not the player script it also records under
 `e2e/fixtures/innertube/shared/`.
 
-The Flatpark submission and official Flatpak release workflows reuse these
-committed images through `_scripts/linux/syncAppStreamScreenshots.mjs`. The helper
-updates the AppStream gallery with both themes, reads dimensions from the PNGs,
-and uses `development` image URLs for official Flatpak builds. Flatpark checks
-out the release tag and uses that tag in its image URLs. The helper preserves
-the rest of each package's metadata. Package releases do not run the capture
-command.
+The Flatpark and Flatpak release workflows put these committed images into the
+AppStream metadata with `_scripts/linux/syncAppStreamScreenshots.mjs`.
 
 ## Android
 
@@ -96,20 +85,14 @@ the desktop command, and saves the full screen with `adb screencap`:
 | `OpenTubeX2-mobile-dark.png`, `OpenTubeX2-mobile-light.png` | Flying over Japan, paused at 3:41:58 |
 | `OpenTubeX3-mobile-dark.png`, `OpenTubeX3-mobile-light.png` | Settings, on the General category |
 
-The phone captures enable Appearance > Navigation > Move settings to app header, so Settings
-opens as an app page without a minimize button. Emulators report the host
-keyboard as a hardware keyboard, so the command tells the app that none is
-attached, as on a phone.
-
 Unlike the desktop command, the watch page uses the default built-in playback
 engine. Clearing the app's data restores the yt-dlp version bundled in the
 APK, which can be too old for YouTube to serve its streams.
 
-While capturing, the command sets the display to 1080 × 2340 at 420 dpi,
-switches the system dark theme, and uses System UI demo mode for a clean
-status bar showing 12:00. It restores these settings afterwards. If a scene
-fails, no images are replaced, and the command prints the directory with that
-attempt's captures and a failure screenshot.
+The command changes the display size and density, the system theme, and the
+status bar while capturing, and restores them afterwards. If a scene fails, no
+images are replaced, and the command prints the directory with that attempt's
+captures and a failure screenshot.
 
 The command also copies the dark captures to
 `fastlane/metadata/android/en-US/images/phoneScreenshots/` as `1.png` to

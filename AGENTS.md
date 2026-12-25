@@ -46,6 +46,14 @@ Size, risk, a different root cause, new strings and their translations, native o
 
 Record a follow-up only when it lies in an area the task does not touch, needs something you cannot get (hardware, an account, an upstream fix or release, a reply from someone else), or the user chose to leave it for later. Something that cannot be done at all is a limitation: explain it in your reply instead. Contributors list follow-ups in the PR description; maintainers record them as their instructions describe.
 
+## Code
+
+- Search for an existing component, composable, or helper before writing one. When a new one replaces an old one, move every caller and delete the old one in the same change.
+- Add no parameter, prop, or export without a caller in the same change, and export nothing only for tests.
+- Validate data where it enters the app (network, files, IPC, routes, storage), not again behind it.
+- A comment gives a reason the code cannot show. It does not retell the code or its history.
+- A script under `_scripts` needs a caller: a workflow, `package.json`, or a document that says when to run it.
+
 ## Documentation
 
 - Create new documentation, writeups, implementation notes, plans, or summaries only when requested; explain changes and validation in the PR description. Update existing documentation only when the change makes it inaccurate.

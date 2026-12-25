@@ -10,6 +10,7 @@ import { classifyInvidiousMusicMediaType } from '../player/musicMediaType'
 import { getCompatibleAdaptiveFormats } from '../player/compatibleAdaptiveFormats'
 import autolinker from 'autolinker'
 import { FormatUtils, Misc, Player } from 'youtubei.js'
+import { parseVideoClipsParams } from './shared'
 import { ensureAndroidLocalNetworkAccess } from '../androidLocalNetwork.js'
 import { createAbortError } from './requestErrors.js'
 import { createInvalidApiResponseError, createInvidiousHttpError, formatApiFetchError } from './invidiousErrors.js'
@@ -1137,6 +1138,33 @@ export async function getHashtagInvidious(hashtag, page = 1, signal = undefined)
   setMultiplePublishedTimestamps(response.results)
 
   return response.results
+}
+
+/**
+ * @param {string} clipId
+ * @param {AbortSignal} [signal]
+ */
+export async function getClipInvidious(clipId, signal) {
+  assertSupportedByYattee('clips')
+  if (process.env.SUPPORTS_LOCAL_API) {
+    // reuse parsing from local api
+    const response = await resolveUrl('https://www.youtube.com/clip/' + clipId, signal)
+    return parseVideoClipsParams(response.videoId, response.params)
+  }
+
+  // fallback to invidious clips api when local api isn't available (makes an expensive fetch video call)
+  const clipResponse = await invidiousAPICall({
+    resource: 'clips',
+    id: clipId,
+    signal
+  })
+
+  return {
+    videoId: clipResponse.video.videoId,
+    startTime: clipResponse.startTime,
+    endTime: clipResponse.endTime,
+    clipTitle: clipResponse.clipTitle,
+  }
 }
 
 /**

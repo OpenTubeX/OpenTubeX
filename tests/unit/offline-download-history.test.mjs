@@ -1,12 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { runInNewContext } from 'node:vm'
 
-import { watchSource as source } from '../helpers/watch-source.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
 
-const { writeHistory } = runInNewContext(`({
-  ${source.slice(source.indexOf('    addToHistory:'), source.indexOf('    keepHistoryEntryAlive('))}
-})`, { trackAppExitWrite: write => write })
+const { methods: { writeHistory } } = await loadWatch({ trackAppExitWrite: write => write })
 
 test('offline download playback preserves existing history metadata while updating progress', () => {
   const historyEntry = {
@@ -95,9 +92,7 @@ test('failed metadata loading preserves a previously known publication date', ()
 
 test('offline download metadata does not create a false metadata cache observation', async () => {
   let updates = 0
-  const { updateVideoMetadataCache } = runInNewContext(`({
-    ${source.slice(source.indexOf('    async updateVideoMetadataCache()'), source.indexOf('    clearLiveReminderStartTimer()'))}
-  })`, {
+  const { methods: { updateVideoMetadataCache } } = await loadWatch({
     window: { ftElectron: { videoMetadataCache: { update: async () => { updates++ } } } },
   })
   await updateVideoMetadataCache.call({

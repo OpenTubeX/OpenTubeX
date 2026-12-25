@@ -6,47 +6,29 @@ name: Build
 on:
   push:
     branches: [ master, development, '**-RC' ]
-    paths-ignore:
-      - '.editorconfig'
-      - '.gitignore'
-      - '.vscode/**'
-      - '.whitesource'
-      - 'CONTRIBUTING.md'
-      - '**/AGENTS.md'
-      - 'LICENSE'
-      - 'README.md'
-      - 'docs/**'
-      - 'e2e/**'
-      - 'test/**'
-      - 'tests/**'
-      - '**/__tests__/**'
-      - '**/*.spec.*'
-      - '**/*.test.*'
-      - 'jsconfig.json'
-      - 'lefthook-local.yml.example'
-      - 'lefthook.yml'
-      - '.github/ISSUE_TEMPLATE/**'
-      - '.github/dependabot.yml'
-      - '.github/**/*.md'
-      - '.github/issue-labeler.yml'
-      - '.github/pr-labeler.yml'
-      - '.github/pull.yml'
-      - '.github/workflows/codeql.yml'
-      - '.github/workflows/compress-images.yml'
-      - '.github/workflows/conflicts.yml'
-      - '.github/workflows/e2e.yml'
-      - '.github/workflows/flaky-tests.yml'
-      - '.github/workflows/label-issue.yml'
-      - '.github/workflows/label-pr.yml'
-      - '.github/workflows/linter.yml'
-      - '.github/workflows/nightly.yml'
-      - '.github/workflows/no-response.yml'
-      - '.github/workflows/release.yml'
-      - '.github/workflows/remove-outdated-labels.yml'
-      - '.github/workflows/retry-unscheduled-jobs.yml'
-      - '.github/workflows/stale.yml'
-      - '.github/workflows/updateSite.yml'
-      - '.github/workflows/updateSiteScreenshots.yml'
+    paths:
+      - '**'
+      - '!**/*.md'
+      - '!.editorconfig'
+      - '!.gitignore'
+      - '!.vscode/**'
+      - '!.whitesource'
+      - '!LICENSE'
+      - '!docs/**'
+      - '!e2e/**'
+      - '!test/**'
+      - '!tests/**'
+      - '!**/__tests__/**'
+      - '!**/*.spec.*'
+      - '!**/*.test.*'
+      - '!jsconfig.json'
+      - '!lefthook*'
+      - '!release-notes/**'
+      - '!.github/**'
+      - '.github/actions/**'
+      - '.github/workflows/build.yml'
+      - '.github/workflows/package-ios.yml'
+      - '.github/workflows/package-tvos.yml'
 
   workflow_dispatch:
     inputs:
@@ -88,26 +70,41 @@ jobs:
           - win-arm64
           - osx-x64
           - osx-arm64
+        # `suffix`, `rpm-arch`, and `pacman-suffix` are how electron-builder names its files.
         include:
         - runtime: linux-x64
           os: ubuntu-latest
+          arch: x64
+          deb-arch: amd64
+          rpm-arch: x86_64
 
         - runtime: linux-arm64
           os: ubuntu-24.04-arm
+          arch: arm64
+          suffix: -arm64
+          deb-arch: arm64
+          rpm-arch: aarch64
+          pacman-suffix: -aarch64
 
         - runtime: osx-x64
           os: macos-26-intel
+          arch: x64
 
         # Hosted macOS arm64 runners are rarely available, so osx-arm64
         # cross-builds on Intel.
         - runtime: osx-arm64
           os: macos-26-intel
+          arch: arm64
+          suffix: -arm64
 
         - runtime: win-x64
           os: windows-latest
+          arch: x64
 
         - runtime: win-arm64
           os: windows-latest
+          arch: arm64
+          suffix: -arm64
 
     runs-on: ${{ matrix.os }}
 
@@ -161,9 +158,7 @@ jobs:
       with:
         key: ${{ format('native-{0}-node-{1}-node-gyp-{2}-{3}', matrix.runtime, matrix.node-version, steps.node_gyp.outputs.version, hashFiles('_scripts/build/buildCache.mjs', '_scripts/go/cast-sender/**', '_scripts/go/castSender.mjs', '_scripts/go/build.mjs', '_scripts/windows/share/**', '_scripts/windows/share.mjs', '_scripts/macos/native/**', '_scripts/macos/native.mjs', '_scripts/windows/interposer/**', '_scripts/windows/interposer.mjs')) }}
         restore-keys: ${{ format('native-{0}-', matrix.runtime) }}
-        path: |
-          .cache/native
-          .cache/windows-interposer/*/version.dll
+        path: .cache/native
 
     - name: Set up MSBuild for the Windows portable interposer
       if: matrix.runtime == 'win-x64' && steps.native_cache.outputs.cache-hit != 'true'
@@ -204,51 +199,18 @@ jobs:
 
     - name: Install Linux packaging dependencies
       if: startsWith(matrix.os, 'ubuntu')
-      shell: bash
-      run: |
-        bash _scripts/github/apt-update.sh
-        apt_package() {
-          for package_name in "$@"; do
-            if apt-cache show "$package_name" >/dev/null 2>&1; then
-              printf '%s\n' "$package_name"
-              return 0
-            fi
-          done
-
-          return 1
-        }
-        sudo apt -y install \
-          binutils dbus-x11 desktop-file-utils file gcc libarchive-tools libasound2t64 \
-          "$(apt_package libatk-bridge2.0-0t64 libatk-bridge2.0-0)" \
-          "$(apt_package libatspi2.0-0t64 libatspi2.0-0)" \
-          "$(apt_package libgtk-3-0t64 libgtk-3-0)" \
-          libnotify4 libnss3 libsecret-1-0 libxss1 libxtst6 patchelf strace wget xauth xdg-utils xvfb
+      run: bash _scripts/github/apt-update.sh && sudo apt-get install --yes libarchive-tools
 
     # electron-builder crashes when a connection drops while it downloads its
     # tools, and one failed job cancels the whole nightly, so retry packaging.
-    - name: Build x64 with Node.js ${{ matrix.node-version}}
-      if: contains(matrix.runtime, 'x64')
+    - name: Build ${{ matrix.arch }} with Node.js ${{ matrix.node-version}}
       shell: bash
+      env:
+        ARCH: ${{ matrix.arch }}
       run: |
         pnpm run pack
         for attempt in {1..3}; do
-          if pnpm run build-release:x64; then
-            exit 0
-          fi
-          if (( attempt == 3 )); then
-            exit 1
-          fi
-          echo "Build attempt $attempt failed; retrying in 10 seconds."
-          sleep 10
-        done
-
-    - name: Build ARM64 with Node.js ${{ matrix.node-version}}
-      if: contains(matrix.runtime, 'arm64')
-      shell: bash
-      run: |
-        pnpm run pack
-        for attempt in {1..3}; do
-          if pnpm run build-release:arm64; then
+          if pnpm run "build-release:$ARCH"; then
             exit 0
           fi
           if (( attempt == 3 )); then
@@ -279,248 +241,128 @@ jobs:
         restore-keys: ${{ format('pacman-{0}-{1}-', runner.os, runner.arch) }}
         path: ${{ runner.temp }}/pacman-pkg
 
-    - name: Convert x64 AppImage to Anylinux AppImage
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-x64')
+    - name: Build the AppImage from the Debian package
+      if: startsWith(matrix.os, 'ubuntu')
       shell: bash
       env:
+        DEB_ARCH: ${{ matrix.deb-arch }}
         VERSION: ${{ steps.versionNumber.outputs.version }}
         # Nightlies are the only prereleases, so "latest-pre" is the newest one.
         # Their .zsync files are published without ".AppImage" in the name, so
         # the latest-all update information in betas up to 0.38.6 cannot
         # match them. Other builds get no update information.
-        UPINFO: ${{ github.ref == 'refs/heads/development' && 'gh-releases-zsync|OpenTubeX|OpenTubeX|latest-pre|opentubex-*-amd64.zsync' || '' }}
+        UPINFO: ${{ github.ref == 'refs/heads/development' && format('gh-releases-zsync|OpenTubeX|OpenTubeX|latest-pre|opentubex-*-{0}.zsync', matrix.deb-arch) || '' }}
         GITHUB_TOKEN: ${{ github.token }}
       run: |
         mkdir -p "$RUNNER_TEMP/pacman-pkg"
         docker run --rm -v "$PWD":/work -v "$RUNNER_TEMP/pacman-pkg":/var/cache/pacman/pkg -w /work -e GITHUB_TOKEN -e UPINFO -e VERSION ghcr.io/pkgforge-dev/archlinux:latest@sha256:ec0063ce8f9f4500e11c72267db95780cbae3ddfb75cb2645bfa742c67549f81 \
-          sh _scripts/linux/package-anylinux-appimage.sh "build/opentubex_${VERSION}_amd64.deb"
+          sh _scripts/linux/package-anylinux-appimage.sh "build/opentubex_${VERSION}_${DEB_ARCH}.deb"
 
-    - name: Convert ARM64 AppImage to Anylinux AppImage
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-arm64')
-      shell: bash
-      env:
-        VERSION: ${{ steps.versionNumber.outputs.version }}
-        # Nightlies are the only prereleases, so "latest-pre" is the newest one.
-        # Their .zsync files are published without ".AppImage" in the name, so
-        # the latest-all update information in betas up to 0.38.6 cannot
-        # match them. Other builds get no update information.
-        UPINFO: ${{ github.ref == 'refs/heads/development' && 'gh-releases-zsync|OpenTubeX|OpenTubeX|latest-pre|opentubex-*-arm64.zsync' || '' }}
-        GITHUB_TOKEN: ${{ github.token }}
-      run: |
-        mkdir -p "$RUNNER_TEMP/pacman-pkg"
-        docker run --rm -v "$PWD":/work -v "$RUNNER_TEMP/pacman-pkg":/var/cache/pacman/pkg -w /work -e GITHUB_TOKEN -e UPINFO -e VERSION ghcr.io/pkgforge-dev/archlinux:latest@sha256:ec0063ce8f9f4500e11c72267db95780cbae3ddfb75cb2645bfa742c67549f81 \
-          sh _scripts/linux/package-anylinux-appimage.sh "build/opentubex_${VERSION}_arm64.deb"
-
-    - name: Upload Linux .zip x64 Artifact
+    - name: Upload Linux .zip
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-x64')
+      if: startsWith(matrix.os, 'ubuntu')
       with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}-linux-x64-portable.zip
-        path: build/opentubex-${{ steps.versionNumber.outputs.version }}.zip
+        name: opentubex-${{ steps.versionNumber.outputs.version }}-linux-${{ matrix.arch }}-portable.zip
+        path: build/opentubex-${{ steps.versionNumber.outputs.version }}${{ matrix.suffix }}.zip
         retention-days: 3
 
-    - name: Upload Linux .7z x64 Artifact
+    - name: Upload Linux .7z
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-x64')
+      if: startsWith(matrix.os, 'ubuntu')
       with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}-linux-x64-portable.7z
-        path: build/opentubex-${{ steps.versionNumber.outputs.version }}.7z
+        name: opentubex-${{ steps.versionNumber.outputs.version }}-linux-${{ matrix.arch }}-portable.7z
+        path: build/opentubex-${{ steps.versionNumber.outputs.version }}${{ matrix.suffix }}.7z
         retention-days: 3
 
-    - name: Upload Linux .zip ARM64 Artifact
+    - name: Upload .deb
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-arm64')
+      if: startsWith(matrix.os, 'ubuntu')
       with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}-linux-arm64-portable.zip
-        path: build/opentubex-${{ steps.versionNumber.outputs.version }}-arm64.zip
+        name: opentubex_${{ steps.versionNumber.outputs.version }}_${{ matrix.deb-arch }}.deb
+        path: build/opentubex_${{ steps.versionNumber.outputs.version }}_${{ matrix.deb-arch }}.deb
         retention-days: 3
 
-    - name: Upload Linux .7z ARM64 Artifact
+    - name: Upload AppImage
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-arm64')
+      if: startsWith(matrix.os, 'ubuntu')
       with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}-linux-arm64-portable.7z
-        path: build/opentubex-${{ steps.versionNumber.outputs.version }}-arm64.7z
+        name: opentubex-${{ steps.versionNumber.outputs.version }}-${{ matrix.deb-arch }}.AppImage
+        path: build/opentubex-${{ steps.versionNumber.outputs.version }}-${{ matrix.deb-arch }}.AppImage
         retention-days: 3
 
-    - name: Upload .deb x64 Artifact
+    - name: Upload AppImage zsync
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-x64')
+      if: startsWith(matrix.os, 'ubuntu') && github.ref == 'refs/heads/development'
       with:
-        name: opentubex_${{ steps.versionNumber.outputs.version }}_amd64.deb
-        path: build/opentubex_${{ steps.versionNumber.outputs.version }}_amd64.deb
-        retention-days: 3
-
-    - name: Upload .deb ARM64 Artifact
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-arm64')
-      with:
-        name: opentubex_${{ steps.versionNumber.outputs.version }}_arm64.deb
-        path: build/opentubex_${{ steps.versionNumber.outputs.version }}_arm64.deb
-        retention-days: 3
-
-    - name: Upload AppImage x64 Artifact
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-x64')
-      with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}-amd64.AppImage
-        path: build/opentubex-${{ steps.versionNumber.outputs.version }}-amd64.AppImage
-        retention-days: 3
-
-    - name: Upload AppImage x64 zsync Artifact
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-x64') && github.ref == 'refs/heads/development'
-      with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}-amd64.zsync
-        path: build/opentubex-${{ steps.versionNumber.outputs.version }}-amd64.AppImage.zsync
+        name: opentubex-${{ steps.versionNumber.outputs.version }}-${{ matrix.deb-arch }}.zsync
+        path: build/opentubex-${{ steps.versionNumber.outputs.version }}-${{ matrix.deb-arch }}.AppImage.zsync
         if-no-files-found: error
         retention-days: 3
 
-    - name: Upload AppImage ARM64 Artifact
+    - name: Upload .rpm
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-arm64')
+      if: startsWith(matrix.os, 'ubuntu')
       with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}-arm64.AppImage
-        path: build/opentubex-${{ steps.versionNumber.outputs.version }}-arm64.AppImage
+        name: opentubex-${{ steps.versionNumber.outputs.version }}.${{ matrix.deb-arch }}.rpm
+        path: build/opentubex-${{ steps.versionNumber.outputs.version }}.${{ matrix.rpm-arch }}.rpm
         retention-days: 3
 
-    - name: Upload AppImage ARM64 zsync Artifact
+    - name: Upload .pacman
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-arm64') && github.ref == 'refs/heads/development'
+      if: startsWith(matrix.os, 'ubuntu')
       with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}-arm64.zsync
-        path: build/opentubex-${{ steps.versionNumber.outputs.version }}-arm64.AppImage.zsync
-        if-no-files-found: error
+        name: opentubex-${{ steps.versionNumber.outputs.version }}-${{ matrix.deb-arch }}.pacman
+        path: build/opentubex-${{ steps.versionNumber.outputs.version }}${{ matrix.pacman-suffix }}.pacman
         retention-days: 3
 
-    - name: Upload .rpm x64 Artifact
+    - name: Upload Windows .exe
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-x64')
+      if: startsWith(matrix.os, 'windows')
       with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}.amd64.rpm
-        path: build/opentubex-${{ steps.versionNumber.outputs.version }}.x86_64.rpm
-        retention-days: 3
-
-    - name: Upload .rpm ARM64 Artifact
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-arm64')
-      with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}.arm64.rpm
-        path: build/opentubex-${{ steps.versionNumber.outputs.version }}.aarch64.rpm
-        retention-days: 3
-
-    - name: Upload Pacman .pacman x64 Artifact
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-x64')
-      with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}-amd64.pacman
-        path: build/opentubex-${{ steps.versionNumber.outputs.version }}.pacman
-        retention-days: 3
-
-    - name: Upload Pacman .pacman ARM64 Artifact
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-arm64')
-      with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}-arm64.pacman
-        path: build/opentubex-${{ steps.versionNumber.outputs.version }}-aarch64.pacman
-        retention-days: 3
-
-    - name: Upload Windows x64 .exe Artifact
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'windows') && startsWith(matrix.runtime, 'win-x64')
-      with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}-setup-x64.exe
+        name: opentubex-${{ steps.versionNumber.outputs.version }}-setup-${{ matrix.arch }}.exe
         path: build/opentubex Setup ${{ steps.versionNumber.outputs.version }}.exe
         retention-days: 3
 
-    - name: Upload Windows x64 .zip Artifact
+    - name: Upload Windows .zip
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'windows') && startsWith(matrix.runtime, 'win-x64')
+      if: startsWith(matrix.os, 'windows')
       with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}-win-x64-portable.zip
-        path: build/opentubex-${{ steps.versionNumber.outputs.version }}-win.zip
-        retention-days: 3
-
-    - name: Upload Windows x64 .7z Artifact
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'windows') && startsWith(matrix.runtime, 'win-x64')
-      with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}-win-x64-portable.7z
-        path: build/opentubex-${{ steps.versionNumber.outputs.version }}-win.7z
-        retention-days: 3
-
-    - name: Upload Windows arm64 .exe Artifact
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'windows') && startsWith(matrix.runtime, 'win-arm64')
-      with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}-setup-arm64.exe
-        path: build/opentubex Setup ${{ steps.versionNumber.outputs.version }}.exe
-        retention-days: 3
-
-    - name: Upload Windows arm64 .zip Artifact
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'windows') && startsWith(matrix.runtime, 'win-arm64')
-      with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}-win-arm64-portable.zip
-        path: build/opentubex-${{ steps.versionNumber.outputs.version }}-arm64-win.zip
+        name: opentubex-${{ steps.versionNumber.outputs.version }}-win-${{ matrix.arch }}-portable.zip
+        path: build/opentubex-${{ steps.versionNumber.outputs.version }}${{ matrix.suffix }}-win.zip
         if-no-files-found: error
         retention-days: 3
 
-    - name: Upload Windows arm64 .7z Artifact
+    - name: Upload Windows .7z
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'windows') && startsWith(matrix.runtime, 'win-arm64')
+      if: startsWith(matrix.os, 'windows')
       with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}-win-arm64-portable.7z
-        path: build/opentubex-${{ steps.versionNumber.outputs.version }}-arm64-win.7z
+        name: opentubex-${{ steps.versionNumber.outputs.version }}-win-${{ matrix.arch }}-portable.7z
+        path: build/opentubex-${{ steps.versionNumber.outputs.version }}${{ matrix.suffix }}-win.7z
         if-no-files-found: error
         retention-days: 3
 
-    - name: Upload Mac x64 .dmg Artifact
+    - name: Upload Mac .dmg
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'macos') && startsWith(matrix.runtime, 'osx-x64')
+      if: startsWith(matrix.os, 'macos')
       with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}-mac-x64.dmg
-        path: build/opentubex-${{ steps.versionNumber.outputs.version }}.dmg
+        name: opentubex-${{ steps.versionNumber.outputs.version }}-mac-${{ matrix.arch }}.dmg
+        path: build/opentubex-${{ steps.versionNumber.outputs.version }}${{ matrix.suffix }}.dmg
         retention-days: 3
 
-    - name: Upload Mac x64 .zip Artifact
+    - name: Upload Mac .zip
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'macos') && startsWith(matrix.runtime, 'osx-x64')
+      if: startsWith(matrix.os, 'macos')
       with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}-mac-x64.zip
-        path: build/opentubex-${{ steps.versionNumber.outputs.version }}-mac.zip
+        name: opentubex-${{ steps.versionNumber.outputs.version }}-mac-${{ matrix.arch }}.zip
+        path: build/opentubex-${{ steps.versionNumber.outputs.version }}${{ matrix.suffix }}-mac.zip
         retention-days: 3
 
-    - name: Upload Mac x64 .7z Artifact
+    - name: Upload Mac .7z
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'macos') && startsWith(matrix.runtime, 'osx-x64')
+      if: startsWith(matrix.os, 'macos')
       with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}-mac-x64.7z
-        path: build/opentubex-${{ steps.versionNumber.outputs.version }}-mac.7z
-        retention-days: 3
-
-    - name: Upload Mac arm64 .dmg Artifact
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'macos') && startsWith(matrix.runtime, 'osx-arm64')
-      with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}-mac-arm64.dmg
-        path: build/opentubex-${{ steps.versionNumber.outputs.version }}-arm64.dmg
-        retention-days: 3
-
-    - name: Upload Mac arm64 .zip Artifact
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'macos') && startsWith(matrix.runtime, 'osx-arm64')
-      with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}-mac-arm64.zip
-        path: build/opentubex-${{ steps.versionNumber.outputs.version }}-arm64-mac.zip
-        retention-days: 3
-
-    - name: Upload Mac arm64 .7z Artifact
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: startsWith(matrix.os, 'macos') && startsWith(matrix.runtime, 'osx-arm64')
-      with:
-        name: opentubex-${{ steps.versionNumber.outputs.version }}-mac-arm64.7z
-        path: build/opentubex-${{ steps.versionNumber.outputs.version }}-arm64-mac.7z
+        name: opentubex-${{ steps.versionNumber.outputs.version }}-mac-${{ matrix.arch }}.7z
+        path: build/opentubex-${{ steps.versionNumber.outputs.version }}${{ matrix.suffix }}-mac.7z
         retention-days: 3
 
     - name: Save pnpm cache
@@ -547,11 +389,7 @@ jobs:
         fetch-depth: 0
         persist-credentials: false
 
-    - name: Use Node.js 24
-      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-      with:
-        node-version: 24.x
-        package-manager-cache: false
+    - uses: ./.github/actions/setup
 
     - name: Set up Go for the Cast sender
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -561,11 +399,6 @@ jobs:
         cache-dependency-path: |
           _scripts/go/cast-sender/go.sum
           _scripts/go/yt-dlp-http/go.sum
-
-    - name: Install pnpm
-      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      with:
-        cache: false
 
     - name: Use Java 21
       uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -590,9 +423,6 @@ jobs:
 
     - name: Install Android runtime packer
       run: bash _scripts/github/apt-update.sh && sudo apt-get install --yes 7zip
-
-    - run: pnpm run ci
-      shell: bash
 
     - name: Test Android APK packaging
       run: python3 -m unittest discover -s tests/android
@@ -628,13 +458,9 @@ jobs:
         ANDROID_WASM_FROM_SOURCE: '1'
       run: |
         set -euo pipefail
-        base_version="$(jq --raw-output .version package.json)"
-        lower_case_ref="${GITHUB_REF,,}"
-        version="$base_version"
-        if [[ "$lower_case_ref" == *development* ]]; then
-          version="${base_version}-nightly-${GITHUB_RUN_NUMBER}"
-        elif [[ "$lower_case_ref" == *rc* ]]; then
-          version="${base_version}-RC-${GITHUB_RUN_NUMBER}"
+        version="$(jq --raw-output .version package.json)"
+        if [[ "$GITHUB_REF" == refs/heads/development ]]; then
+          version="${version}-nightly-${GITHUB_RUN_NUMBER}"
         fi
 
         package_json="$(jq --arg version "$version" '.version = $version' package.json)"
@@ -906,71 +732,23 @@ jobs:
       sha: ${{ github.sha }}
 
   notify-nightly-repositories:
-    name: Notify ${{ matrix.repository }} of nightly release
+    name: Notify package repositories of nightly release
     needs: publish-nightly
     # Publication outputs remain usable if pruning old releases fails afterward.
     if: ${{ !cancelled() && needs.publish-nightly.outputs.tag != '' }}
     runs-on: ubuntu-latest
+
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - repository: apt
-            pattern: '[.]deb$'
-            count: 2
-          - repository: rpm
-            pattern: '[.](amd64|arm64)[.]rpm$'
-            count: 2
-          - repository: arch
-            pattern: '_(amd64|arm64)[.]deb$'
-            count: 2
-          - repository: aur
-            pattern: '_(amd64|arm64)[.]deb$'
-            count: 2
-          - repository: fdroid
-            pattern: '-android-(lite-)?(arm64-v8a|armeabi-v7a|x86_64|x86|universal)[.]apk$'
-            count: 10
-          - repository: flatpak
-            pattern: '-linux-(x64|arm64)-portable[.]zip$'
-            count: 2
-          - repository: snap
-            pattern: '_(amd64|arm64)[.]deb$'
-            count: 2
-          - repository: sidestore
-            pattern: '-ios-unsigned[.]ipa$'
-            count: 1
-          - repository: homebrew-tap
-            pattern: '-mac-(x64|arm64)[.]zip$'
-            count: 2
-          - repository: scoop-bucket
-            pattern: '-win-(x64|arm64)-portable[.]zip$'
-            count: 2
+
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
 
-    - name: Wait for public release assets
+    - name: Notify package repositories
       env:
+        DISPATCH_TOKEN: ${{ secrets.PUSH_TOKEN }}
         GH_TOKEN: ${{ github.token }}
         TAG: ${{ needs.publish-nightly.outputs.tag }}
-        ASSET_PATTERN: ${{ matrix.pattern }}
-        ASSET_COUNT: ${{ matrix.count }}
-      shell: bash
-      run: bash _scripts/release/wait-for-release-assets.sh "tags/$TAG" "$ASSET_PATTERN" "$ASSET_COUNT"
-
-    - name: Notify package repository
-      env:
-        GH_TOKEN: ${{ secrets.PUSH_TOKEN }}
-        REPOSITORY: ${{ matrix.repository }}
-        TAG: ${{ needs.publish-nightly.outputs.tag }}
-        VERSION: ${{ needs.publish-nightly.outputs.version }}
-      shell: bash
-      run: |
-        gh api "repos/OpenTubeX/${REPOSITORY}/dispatches" \
-          --method POST \
-          -f event_type=opentubex-nightly \
-          -f "client_payload[tag]=$TAG" \
-          -f "client_payload[version]=$VERSION"
+      run: bash _scripts/release/notify-package-repositories.sh "$TAG"

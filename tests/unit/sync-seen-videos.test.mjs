@@ -573,7 +573,6 @@ test('seen mark persistence uses the history index instead of scanning unrelated
     { videoId: 'watched', isWatched: true },
     { videoId: 'unrelated', isWatched: true },
   ])
-  await db.history.ensureIndexAsync({ fieldName: 'videoId' })
   db.history.getAllData = () => { throw new Error('Unexpected full-history scan') }
   const changes = await Settings.mergeSeenVideos([
     { videoId: 'watched', seenAt: 2000 }, { videoId: 'keep', seenAt: 1000 },

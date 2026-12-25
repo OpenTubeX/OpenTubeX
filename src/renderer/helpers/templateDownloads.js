@@ -198,7 +198,8 @@ export async function downloadWithTemplate(templateValue, target, locale, { reme
       thumbnail: target.thumbnail ?? '',
       template: templateValue
     }, undefined, { askNotificationPermission })
-  } catch {
+  } catch (error) {
+    console.error(error)
     result = null
   }
   return { result, options }

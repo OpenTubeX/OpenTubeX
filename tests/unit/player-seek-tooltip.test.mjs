@@ -1,34 +1,27 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import vm from 'node:vm'
 
-import { connectPlayerScope, playerSource as source } from '../helpers/player-source.mjs'
+import { runPlayerComposables } from '../helpers/player-composables.mjs'
 
-const handler = source.match(/^function updateSeekBarTooltip\(seekBarContainer, hoverTime, secondsPerPixel\) \{[\s\S]*?\n\}/m)[0]
-
-function createTooltip() {
+async function createTooltip() {
   const thumbnailTime = { textContent: '0:22 · Chapter' }
-  const state = {
-    seekBarTooltipLabels: new WeakMap(),
+  const state = { mostReplayed: true, sponsorBlockLabel: '' }
+  const { updateSeekBarTooltip } = await runPlayerComposables(['useSeekBarPreview'], {
     isLive: { value: false },
-    hidePopularityGraph: { value: false },
     props: { popularityMarkers: [] },
     isMostReplayed: () => state.mostReplayed,
     getSponsorBlockSeekBarTooltipLabel: () => state.sponsorBlockLabel,
     t: () => 'Most replayed',
-    mostReplayed: true,
-    sponsorBlockLabel: '',
-  }
-  const update = vm.runInNewContext(`(${handler})`, connectPlayerScope(state))
+  })
   return {
     state,
     thumbnailTime,
-    update: () => update({ querySelector: () => thumbnailTime }, 22.6, 0.01),
+    update: () => updateSeekBarTooltip({ querySelector: () => thumbnailTime }, 22.6, 0.01),
   }
 }
 
-test('replaces and clears labels without Shaka rewriting the preview text', () => {
-  const { state, thumbnailTime, update } = createTooltip()
+test('replaces and clears labels without Shaka rewriting the preview text', async () => {
+  const { state, thumbnailTime, update } = await createTooltip()
   update()
   update()
   assert.equal(thumbnailTime.textContent, '0:22 · Chapter · Most replayed')

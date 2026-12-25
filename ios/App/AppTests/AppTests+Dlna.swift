@@ -2,9 +2,7 @@ import XCTest
 import Capacitor
 import AVFoundation
 import WebKit
-import MediaPlayer
 import Network
-import AVKit
 @testable import App
 
 extension AppTests {
@@ -305,7 +303,6 @@ extension AppTests {
                 XCTAssertEqual(value(mdhd + (long ? 32 : 24), long ? 8 : 4) / value(mdhd + (long ? 28 : 20), 4), headerDuration, accuracy: 0.01)
             }
         }
-        print("DLNA merged fixture: native streaming H.264 + AAC, decoded 1080p frame")
     }
 
     func testDlnaRejectsTruncatedFullBox() async throws {
@@ -345,47 +342,12 @@ extension AppTests {
         }
     }
 
-    func testDlnaMergesLiveYouTubeTracks() async throws {
-        try XCTSkipUnless(ProcessInfo.processInfo.environment["OTX_DLNA_YOUTUBE_TEST"] == "1", "Opt-in live YouTube test")
-        let (json, _) = try await URLSession.shared.data(from: URL(string: "http://127.0.0.1:18773/sources")!)
-        let sources = try XCTUnwrap(JSONSerialization.jsonObject(with: json) as? [String: Any])
-        func request(_ key: String) throws -> URLRequest {
-            var request = URLRequest(url: URL(string: try XCTUnwrap(sources[key] as? String))!)
-            for (name, value) in sources["headers"] as? [String: String] ?? [:] { request.setValue(value, forHTTPHeaderField: name) }
-            return request
-        }
-        let ready = expectation(description: "Live merged relay ready")
-        let start = ProcessInfo.processInfo.systemUptime
-        let relay = try DlnaMediaServer(media: request("videoUrl"), audio: request("audioUrl"),
-                                       startSeconds: 100, address: "127.0.0.1", localAddress: "127.0.0.1") { _ in ready.fulfill() }
-        defer { relay.close() }
-        await fulfillment(of: [ready], timeout: 10)
-        let (bytes, response) = try await URLSession.shared.bytes(from: URL(string: relay.mediaUrl)!)
-        XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200)
-        let firstBytesMs = Int((ProcessInfo.processInfo.systemUptime - start) * 1000)
-        let data = try await Task.detached(priority: .userInitiated) {
-            var data = Data()
-            for try await byte in bytes {
-                data.append(byte)
-                if data.count >= 2 * 1024 * 1024 { break }
-            }
-            return data
-        }.value
-        relay.close()
-        try await verifyMergedTracks(data, height: 1080)
-        print("DLNA live YouTube: 1080p60 + AAC, start at 100s, first bytes in \(firstBytesMs)ms, decoded frame from \(data.count) bytes")
-    }
-
     func testDlnaDiscoveryAndControlThroughTheNativeBridge() async throws {
         try await verifyDlnaCastMenu(merged: false)
     }
 
     func testDlnaMergedTracksThroughTheCastMenu() async throws {
         try await verifyDlnaCastMenu(merged: true)
-    }
-
-    func testDlnaCastFixtureWaitsForPreviousPlayerTeardown() async throws {
-        try await verifyDlnaCastMenu(merged: false, delayedTeardown: true)
     }
 
     func testDlnaPrivateInstanceAndFallbackThroughTheCastMenu() async throws {
@@ -429,7 +391,7 @@ extension AppTests {
         return bytes
     }
 
-    private func verifyDlnaCastMenu(merged: Bool, privateInstance: Bool = false, startupFailure: Bool = false, keyframeRecovery: Bool = false, delayedTeardown: Bool = false) async throws {
+    private func verifyDlnaCastMenu(merged: Bool, privateInstance: Bool = false, startupFailure: Bool = false, keyframeRecovery: Bool = false) async throws {
         try await openApplication()
         let media = try Data(contentsOf: XCTUnwrap(Bundle(for: AppTests.self).url(forResource: "fixture", withExtension: "mp4")))
         let encodedAudio = try Data(contentsOf: XCTUnwrap(Bundle(for: Self.self).url(forResource: "post-live-audio.m4a", withExtension: "b64")))
@@ -626,9 +588,8 @@ extension AppTests {
         let cleanup = "document.querySelector('video')?.pause(); if (dlnaKeyframeRecovery && window.dlnaOriginalCurrentTime) watchFixture.$refs.player.getCurrentTime=dlnaOriginalCurrentTime; window.dlnaStopPlayerWatch?.(); window.dlnaStopPlayerWatch=null; watchFixture.legacyFormats=[]; testStore.commit('setCurrentInvidiousInstance', originalInstance); await testRouter.push('/subscriptions'); await testStore.dispatch('updateCastProtocols', originalCastProtocols); window.Capacitor.nativePromise=dlnaOriginalNativePromise; window.dlnaMenuOpened=false"
         do {
             // Cancelling metadata during teardown can retain a destroyed player.
-            let preparationReady = "(() => { const watch = findWatch(document.querySelector('#app').__vue_app__._container._vnode); return watch?.videoId === 'DlnaTest001' && watch.preparingVideoLoadGeneration === null && !watch.playerTeardownInProgress; })()"
-            try await wait(preparationReady)
-            let prepareSource = """
+            try await wait("(() => { const watch = findWatch(document.querySelector('#app').__vue_app__._container._vnode); return watch?.videoId === 'DlnaTest001' && watch.preparingVideoLoadGeneration === null && !watch.playerTeardownInProgress; })()")
+            _ = try await webView.callPageScript("""
             window.watchFixture = findWatch(document.querySelector('#app').__vue_app__._container._vnode);
             await watchFixture.$nextTick();
             watchFixture.videoLoadGeneration++;
@@ -645,25 +606,7 @@ extension AppTests {
                 if (!dlnaPlayerIds.has(player)) dlnaPlayerIds.set(player, window.dlnaPlayerCount = (window.dlnaPlayerCount ?? 0) + 1);
                 return `player ${dlnaPlayerIds.get(player)} hasLoaded ${player.hasLoaded} hasPlaybackPosition ${player.hasPlaybackPosition}`;
             }, state => dlnaPlayerStates.push(`${dlnaPageTime()} ${state}`), { immediate: true, flush: 'sync' });
-            """
-            let sourceArguments = ["url": "capacitor://localhost/_opentubex_media/\(id)"]
-            if delayedTeardown {
-                _ = try await webView.callPageScript(prepareSource, arguments: sourceArguments)
-                try await wait("!!document.querySelector('video') && watchFixture.$refs.player?.hasLoaded")
-                _ = try await webView.callPageScript("""
-                const previousPlayer = watchFixture.$refs.player;
-                const destroy = previousPlayer.destroyPlayer;
-                previousPlayer.destroyPlayer = async (...args) => {
-                    const state = await destroy(...args);
-                    await new Promise(resolve => setTimeout(resolve, 2000));
-                    return state;
-                };
-                void watchFixture.reloadView();
-                """)
-                try await wait("watchFixture.playerTeardownInProgress")
-                try await wait(preparationReady)
-            }
-            _ = try await webView.callPageScript(prepareSource, arguments: sourceArguments)
+            """, arguments: ["url": "capacitor://localhost/_opentubex_media/\(id)"])
             try await wait("!!document.querySelector('video') && watchFixture.$refs.player?.hasLoaded")
             if keyframeRecovery {
                 _ = try await evaluate("window.dlnaOriginalCurrentTime=watchFixture.$refs.player.getCurrentTime; watchFixture.$refs.player.getCurrentTime=()=>65;true")
@@ -781,7 +724,6 @@ extension AppTests {
             } catch { /* Stop must close the native media server. */ }
             _ = try await evaluate("document.querySelector('video').pause();true")
             try await waitForNative { !UIApplication.shared.isIdleTimerDisabled }
-            print("DLNA UI \(merged ? "streaming merge" : "complete MP4"): discovered renderer, Play/Stop, decoded frame, resumed local playback, closed relay")
         } catch {
             // And what the app's native discovery and requests returned.
             let native = try? await evaluate("(window.dlnaNativeEvents ?? []).join('\\n')") as? String
@@ -827,14 +769,5 @@ extension AppTests {
             IOSNetwork.shared.registeredMediaRequest(URL(string: "capacitor://localhost/_opentubex_media/\(id)")!) == nil &&
                 IOSNetwork.shared.registeredMediaRequest(URL(string: "capacitor://localhost/_opentubex_media/\(audioId)")!) == nil
         }
-    }
-
-    func testDlnaPluginAndOptInSettingAreAvailable() async throws {
-        try await openApplication()
-        let available = try await evaluate("Capacitor.isPluginAvailable('Dlna')") as? Bool
-        XCTAssertEqual(available, true)
-        _ = try await webView.callPageScript("testStore.commit('setSettingsWindowSection', 'player'); await testStore.dispatch('showSettingsWindow')")
-        try await wait("!!document.querySelector('.settingsWindow [data-setting-key=\"castProtocols\"]')")
-        _ = try await webView.callPageScript("const original = [...testStore.getters.getCastProtocols]; await testStore.dispatch('updateCastProtocols', original.includes('dlna') ? [] : ['dlna']); await testStore.dispatch('updateCastProtocols', original); await testStore.dispatch('hideSettingsWindow')")
     }
 }

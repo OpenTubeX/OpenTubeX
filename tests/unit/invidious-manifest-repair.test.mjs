@@ -1,16 +1,12 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
 
-const utilsSource = readFileSync(new URL('../../src/renderer/helpers/player/utils.js', import.meta.url), 'utf8')
-const start = utilsSource.indexOf('export function repairInvidiousManifest(')
-const repairSource = utilsSource.slice(start, utilsSource.indexOf('\n}\n', start) + 2).replace(/^export /, '')
+import { loadModule } from '../helpers/load-module.mjs'
 
-const context = vm.createContext({ Intl, URL })
-vm.runInContext(repairSource, context)
-
-test('labels audio tracks from proxied Invidious manifests with relative stream URLs', () => {
+test('labels audio tracks from proxied Invidious manifests with relative stream URLs', async () => {
+  const { repairInvidiousManifest } = await loadModule('src/renderer/helpers/player/utils.js', {
+    i18n: { global: { locale: { value: 'en-US' } } },
+  })
   // Invidious proxies Invidious companion streams on its own origin
   const baseUrl = '/companion/videoplayback?id=abc&amp;itag=140&amp;xtags=acont%3Doriginal%3Alang%3Den'
   const adaptationSet = {
@@ -26,7 +22,7 @@ test('labels audio tracks from proxied Invidious manifests with relative stream 
     ]
   }
 
-  context.repairInvidiousManifest([{ tagName: 'Period', attributes: {}, children: [adaptationSet] }])
+  repairInvidiousManifest([{ tagName: 'Period', attributes: {}, children: [adaptationSet] }])
 
   assert.equal(adaptationSet.attributes.lang, 'en')
   assert.equal(adaptationSet.attributes.label, 'English original')

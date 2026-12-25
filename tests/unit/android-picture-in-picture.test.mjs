@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
+import { loadModule } from '../helpers/load-module.mjs'
 
-function renderer({ fit = 'contain', rect = { x: 12, y: 60, width: 400, height: 300 } } = {}) {
+async function renderer({ fit = 'contain', rect = { x: 12, y: 60, width: 400, height: 300 } } = {}) {
   const calls = []
   const frames = new Map()
   const timers = new Map()
@@ -61,13 +60,10 @@ function renderer({ fit = 'contain', rect = { x: 12, y: 60, width: 400, height: 
       if (!callbacks.get(name)?.size) listeners.delete(name)
     },
   }
-  const context = {
+  const api = await loadModule('src/renderer/helpers/androidUi.js', {
     document,
     window,
-    console,
-    Event,
     process: { env: { IS_CAPACITOR: true, IS_ANDROID: true } },
-    registerPlugin: () => plugin,
     registerPluginOnce: () => plugin,
     getComputedStyle: () => ({ objectFit: fit }),
     ResizeObserver: class {
@@ -78,10 +74,7 @@ function renderer({ fit = 'contain', rect = { x: 12, y: 60, width: 400, height: 
     cancelAnimationFrame: id => frames.delete(id),
     setTimeout: callback => { const id = ++sequence; timers.set(id, callback); return id },
     clearTimeout: id => timers.delete(id),
-  }
-  const source = readFileSync(new URL('../../src/renderer/helpers/androidUi.js', import.meta.url), 'utf8')
-    .replace(/^import .+$/gm, '').replace(/export /g, '')
-  const api = vm.runInNewContext(`${source}\n({ enterAndroidPictureInPicture, setAndroidAutoPictureInPicture, setAndroidPictureInPictureDocumentState })`, context)
+  })
   const step = () => {
     for (const [id, callback] of [...frames]) {
       if (frames.delete(id)) callback()
@@ -108,7 +101,7 @@ function renderer({ fit = 'contain', rect = { x: 12, y: 60, width: 400, height: 
 }
 
 test('manual PiP keeps the live source layout until the native mode callback, and restores without motion', async () => {
-  const r = renderer()
+  const r = await renderer()
   const entered = r.enterAndroidPictureInPicture(r.video)
   r.flush()
   await entered
@@ -126,7 +119,7 @@ test('manual PiP keeps the live source layout until the native mode callback, an
 })
 
 test('manual Android PiP captures visible content bounds while preserving the entire video element', async () => {
-  const r = renderer()
+  const r = await renderer()
   const entered = r.enterAndroidPictureInPicture(r.video)
   assert.equal(r.calls.length, 0, 'paint the video-only page before native entry')
   assert.deepEqual(Object.fromEntries(r.properties), {
@@ -143,7 +136,7 @@ test('manual Android PiP captures visible content bounds while preserving the en
 })
 
 test('automatic Android PiP tracks scrolling and resized video bounds, preserving the return target in PiP', async () => {
-  const r = renderer()
+  const r = await renderer()
   await r.setAndroidAutoPictureInPicture(true, r.video)
   r.rect.y = 20
   r.listeners.get('scroll')?.()
@@ -163,7 +156,7 @@ test('automatic Android PiP tracks scrolling and resized video bounds, preservin
 })
 
 test('focus return resends unchanged PiP bounds that native Android may have ignored', async () => {
-  const r = renderer()
+  const r = await renderer()
   await r.setAndroidAutoPictureInPicture(true, r.video)
   r.document.hasFocus = () => false
   r.resize()
@@ -178,7 +171,7 @@ test('focus return resends unchanged PiP bounds that native Android may have ign
 })
 
 test('a failed native PiP bounds update retries on the next layout event', async t => {
-  const r = renderer()
+  const r = await renderer()
   t.mock.method(console, 'warn', () => {})
   const update = r.plugin.updatePictureInPictureSourceRect
   let attemptsMade = 0
@@ -198,7 +191,7 @@ test('a failed native PiP bounds update retries on the next layout event', async
 })
 
 test('partially offscreen cover video moves into the viewport and retains its object fit', async () => {
-  const r = renderer({ fit: 'cover', rect: { x: -10, y: -20, width: 400, height: 225 } })
+  const r = await renderer({ fit: 'cover', rect: { x: -10, y: -20, width: 400, height: 225 } })
   const entered = r.enterAndroidPictureInPicture(r.video)
   r.flush()
   await entered
@@ -209,7 +202,7 @@ test('partially offscreen cover video moves into the viewport and retains its ob
 })
 
 test('native entry and resize callbacks never change the live video geometry or multiply its UI scale', async () => {
-  const r = renderer()
+  const r = await renderer()
   r.window.outerWidth = 600
   await r.setAndroidAutoPictureInPicture(true, r.video)
   r.setAndroidPictureInPictureDocumentState(true, { transitioning: true })
@@ -233,7 +226,7 @@ test('native entry and resize callbacks never change the live video geometry or 
 
 for (const [width, height] of [[400, 225], [320.8, 240.6]]) {
   test(`automatic entry freezes the accepted ${width} × ${height} layout while the mini-player is moving`, async () => {
-    const r = renderer({ rect: { x: 0, y: -200, width, height } })
+    const r = await renderer({ rect: { x: 0, y: -200, width, height } })
     await r.setAndroidAutoPictureInPicture(true, r.video)
     const { sourceRect, layout } = r.calls.at(-1)[1]
     Object.assign(r.rect, { x: 10, y: 700, width: 80, height: 45 })
@@ -249,7 +242,7 @@ for (const [width, height] of [[400, 225], [320.8, 240.6]]) {
 }
 
 test('native automatic entry replaces a newer manual paint snapshot with its accepted crop', async () => {
-  const r = renderer({ rect: { x: 0, y: -200, width: 400, height: 225 } })
+  const r = await renderer({ rect: { x: 0, y: -200, width: 400, height: 225 } })
   await r.setAndroidAutoPictureInPicture(true, r.video)
   const { layout } = r.calls.at(-1)[1]
   r.rect.y = 700
@@ -263,7 +256,7 @@ test('native automatic entry replaces a newer manual paint snapshot with its acc
 })
 
 test('disabling automatic entry while already in PiP retains the manual video target', async () => {
-  const r = renderer()
+  const r = await renderer()
   await r.setAndroidAutoPictureInPicture(true, r.video)
   r.setAndroidPictureInPictureDocumentState(true)
   await r.setAndroidAutoPictureInPicture(false, r.video)
@@ -277,7 +270,7 @@ test('disabling automatic entry while already in PiP retains the manual video ta
 
 for (const [position, y] of [['offscreen', -1000], ['partially scrolled', 700]]) {
   test(`${position} automatic PiP keeps the full video crop at y=${y}`, async () => {
-    const r = renderer()
+    const r = await renderer()
     await r.setAndroidAutoPictureInPicture(true, r.video)
     r.rect.y = y
     r.listeners.get('scroll')()
@@ -295,7 +288,7 @@ for (const [position, y] of [['offscreen', -1000], ['partially scrolled', 700]])
 
 for (const frames of [0, 1]) {
   test(`backgrounding manual PiP after ${frames} paint frames cannot enter late on return`, async () => {
-    const r = renderer()
+    const r = await renderer()
     const entered = r.enterAndroidPictureInPicture(r.video)
     if (frames) r.step()
     r.document.hidden = true
@@ -309,7 +302,7 @@ for (const frames of [0, 1]) {
 
 for (const transitioning of [false, true]) {
   test(`automatic PiP can take over an interrupted manual paint wait (transitioning=${transitioning})`, async () => {
-    const r = renderer()
+    const r = await renderer()
     const entered = r.enterAndroidPictureInPicture(r.video)
     r.window.dispatchEvent(Object.assign(new Event('opentubex:android-pip'), { active: true, transitioning }))
     r.flush()
@@ -321,7 +314,7 @@ for (const transitioning of [false, true]) {
 }
 
 test('a foreground manual paint deadline restores the page and prevents a late request', async () => {
-  const r = renderer()
+  const r = await renderer()
   const entered = r.enterAndroidPictureInPicture(r.video)
   r.expire()
   r.flush()
@@ -332,7 +325,7 @@ test('a foreground manual paint deadline restores the page and prevents a late r
 })
 
 test('transient focus loss cancels manual entry and restores the page when focus returns', async () => {
-  const r = renderer()
+  const r = await renderer()
   const entered = r.enterAndroidPictureInPicture(r.video)
   r.document.hasFocus = () => false
   r.listeners.get('blur')()
@@ -345,7 +338,7 @@ test('transient focus loss cancels manual entry and restores the page when focus
 })
 
 test('native automatic entry cancels the interrupted manual focus fallback', async () => {
-  const r = renderer()
+  const r = await renderer()
   const entered = r.enterAndroidPictureInPicture(r.video)
   r.document.hasFocus = () => false
   r.listeners.get('blur')()

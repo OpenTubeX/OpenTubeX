@@ -222,7 +222,8 @@ async function loadTabTitles(links) {
 export async function openLinksInTabs(links) {
   // Links pasted in an incognito tab open incognito, also when another tab is
   // presented by the time the titles have loaded.
-  const incognito = store.getters.getTabIncognito(store.getters.getPresentedTabId)
+  const tabId = store.getters.getPresentedTabId
+  const incognito = store.getters.getTabIncognito(tabId)
   // Tabs opened without a title would each look it up at once.
   const titles = await loadTabTitles(links)
   // Without tabs, opening them would navigate the presented tab instead.
@@ -243,7 +244,8 @@ export async function openLinksInTabs(links) {
       doCreateNewTab: true,
       makeActive: false,
       lazyLoad: true,
-      incognito
+      incognito,
+      tabId
     })
     if (tab) opened++
   }

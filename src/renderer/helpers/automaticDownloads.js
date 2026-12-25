@@ -158,11 +158,13 @@ export async function startAutomaticDownloadsForChannel(channel, videos, source,
           ...withThumbnail(video.videoId)
         }
       })
-    } catch {
-      result = null
+    } catch (error) {
+      result = { error }
     }
 
     if (result == null || 'error' in result) {
+      // The main process logged why it refused the download
+      if (result) console.error('Automatic download could not start', result.error)
       scheduledVideoIds.delete(video.videoId)
       const message = t('Downloads.Automatic Download Could Not Start', { title })
       showToastOnAllTabs(message, 5000, ['fas', 'circle-exclamation'])

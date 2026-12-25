@@ -6,16 +6,6 @@ const getStartupSplash = require('./startupSplash')
 const { SHAKA_LOCALES_TO_BE_BUNDLED } = require('./getShakaLocales')
 
 const isDevMode = process.env.NODE_ENV === 'development'
-const rendererPlatform = process.platform
-
-for (const [name, requestedPlatform] of [
-  ['OTX_PLATFORM', process.env.OTX_PLATFORM],
-  ['npm_config_platform', process.env.npm_config_platform]
-]) {
-  if (requestedPlatform && requestedPlatform !== rendererPlatform) {
-    throw new Error(`${name}=${requestedPlatform} does not match the packager platform ${rendererPlatform}`)
-  }
-}
 
 const config = createRendererConfig({
   name: 'renderer',
@@ -29,9 +19,7 @@ const config = createRendererConfig({
   compressLocales: !isDevMode,
   dbHandlers: path.resolve(__dirname, '../../src/datastores/handlers/electron.js'),
   define: {
-    // build.mjs packages for the host OS, so reject mismatched target hints
-    // above instead of compiling renderer behavior for a different platform.
-    'process.platform': JSON.stringify(rendererPlatform),
+    'process.platform': JSON.stringify(process.platform),
     'process.env.IS_ELECTRON': true,
     'process.env.IS_CAPACITOR': false,
     'process.env.IS_IOS': false,

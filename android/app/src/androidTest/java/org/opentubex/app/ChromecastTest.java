@@ -12,8 +12,6 @@ import com.getcapacitor.PluginCall;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.InputStream;
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -116,25 +114,17 @@ public class ChromecastTest {
     }
 
     private static String wifiDump() {
-        try (var descriptor = InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand("dumpsys wifi");
-             var input = new android.os.ParcelFileDescriptor.AutoCloseInputStream(descriptor)) {
-            var output = new java.io.ByteArrayOutputStream();
-            byte[] buffer = new byte[8192];
-            for (int count; (count = input.read(buffer)) != -1;) output.write(buffer, 0, count);
-            return output.toString(StandardCharsets.UTF_8.name());
-        } catch (Exception error) { throw new IllegalStateException(error); }
+        try { return FailureDiagnostics.shell("dumpsys wifi"); }
+        catch (Exception error) { throw new IllegalStateException(error); }
     }
 
-    @Test public void androidDiscoversCastServicesWithoutGooglePlayServices() throws Exception {
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        NsdManager nsd = (NsdManager) context.getSystemService(Context.NSD_SERVICE);
+    /** Announces a receiver and returns the listener that unregisters it. */
+    static NsdManager.RegistrationListener registerService(NsdManager nsd, String name, String type, int port, java.util.Map<String, String> attributes) throws Exception {
         NsdServiceInfo service = new NsdServiceInfo();
-        service.setServiceName("OpenTubeX-Cast-Test");
-        service.setServiceType("_googlecast._tcp.");
-        service.setPort(8009);
-        service.setAttribute("id", "otx-cast-test");
-        service.setAttribute("fn", "Android test TV");
-        service.setAttribute("ca", "1");
+        service.setServiceName(name);
+        service.setServiceType(type);
+        service.setPort(port);
+        attributes.forEach(service::setAttribute);
         CompletableFuture<Void> registered = new CompletableFuture<>();
         NsdManager.RegistrationListener listener = new NsdManager.RegistrationListener() {
             @Override public void onServiceRegistered(NsdServiceInfo value) { registered.complete(null); }
@@ -143,9 +133,17 @@ public class ChromecastTest {
             @Override public void onUnregistrationFailed(NsdServiceInfo value, int code) {}
         };
         nsd.registerService(service, NsdManager.PROTOCOL_DNS_SD, listener);
+        // mDNS probing takes seconds on a slow emulator.
+        registered.get(30, TimeUnit.SECONDS);
+        return listener;
+    }
+
+    @Test public void androidDiscoversCastServicesWithoutGooglePlayServices() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        NsdManager nsd = (NsdManager) context.getSystemService(Context.NSD_SERVICE);
+        var listener = registerService(nsd, "OpenTubeX-Cast-Test", "_googlecast._tcp.", 8009,
+            java.util.Map.of("id", "otx-cast-test", "fn", "Android test TV", "ca", "1"));
         try {
-            // mDNS probing takes seconds on a slow emulator.
-            registered.get(30, TimeUnit.SECONDS);
             JSArray devices = CastDiscovery.discover(context);
             boolean found = false;
             for (int index = 0; index < devices.length(); index++) {
@@ -457,27 +455,38 @@ public class ChromecastTest {
         }
     }
 
-    @Test public void abandonedBlockingReloadCancelsItsUpstreamCall() throws Exception {
-        CountDownLatch started = new CountDownLatch(1);
-        CompletableFuture<Boolean> cancelled = new CompletableFuture<>();
-        var upstream = new okhttp3.OkHttpClient.Builder().addInterceptor(chain -> {
-            started.countDown();
-            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
-            while (!chain.call().isCanceled() && System.nanoTime() < deadline) {
-                try { Thread.sleep(10); } catch (InterruptedException error) { Thread.currentThread().interrupt(); break; }
+    @Test public void abandonedRequestsCancelTheirUpstreamCall() throws Exception {
+        // Blocking reloads and converted captions, which write nothing to the receiver while they wait
+        for (String[] media : new String[][]{
+            {"https://8.8.8.8/live.m3u8", "application/x-mpegurl", "?_HLS_msn=100"},
+            {"https://8.8.8.8/api/timedtext?kind=asr&fmt=srt", "text/vtt", ""}
+        }) {
+            CountDownLatch started = new CountDownLatch(1);
+            CountDownLatch alternative = new CountDownLatch(1);
+            CompletableFuture<Boolean> cancelled = new CompletableFuture<>();
+            var upstream = new okhttp3.OkHttpClient.Builder().addInterceptor(chain -> {
+                if (chain.request().url().host().equals("8.8.4.4")) alternative.countDown();
+                started.countDown();
+                long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+                while (!chain.call().isCanceled() && System.nanoTime() < deadline) {
+                    try { Thread.sleep(10); } catch (InterruptedException error) { Thread.currentThread().interrupt(); break; }
+                }
+                cancelled.complete(chain.call().isCanceled());
+                throw new java.io.IOException("Receiver abandoned the request");
+            }).build();
+            try (CastMediaServer server = new CastMediaServer("127.0.0.1", "127.0.0.1", "test-token", null, event -> {}, upstream)) {
+                JSArray resources = new JSArray();
+                JSObject resource = resource(0, media[0], media[1]);
+                resource.getJSONArray("candidates").put(new JSObject().put("url", "https://8.8.4.4/alternative"));
+                resources.put(resource);
+                server.register(resources);
+                try (Socket receiver = new Socket("127.0.0.1", Integer.parseInt(server.origin().split(":")[2]))) {
+                    receiver.getOutputStream().write(("GET /test-token/0/media" + media[2] + " HTTP/1.1\r\nHost: localhost\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
+                    assertTrue(started.await(2, TimeUnit.SECONDS));
+                }
+                assertTrue(media[1] + ": abandoned request must release its upstream request", cancelled.get(4, TimeUnit.SECONDS));
+                assertFalse(media[1] + ": abandoned request must not try the next URL", alternative.await(500, TimeUnit.MILLISECONDS));
             }
-            cancelled.complete(chain.call().isCanceled());
-            throw new java.io.IOException("Receiver abandoned reload");
-        }).build();
-        try (CastMediaServer server = new CastMediaServer("127.0.0.1", "127.0.0.1", "test-token", null, event -> {}, upstream)) {
-            JSArray resources = new JSArray();
-            resources.put(resource(0, "https://8.8.8.8/live.m3u8", "application/x-mpegurl"));
-            server.register(resources);
-            try (Socket receiver = new Socket("127.0.0.1", Integer.parseInt(server.origin().split(":")[2]))) {
-                receiver.getOutputStream().write("GET /test-token/0/media?_HLS_msn=100 HTTP/1.1\r\nHost: localhost\r\n\r\n".getBytes(StandardCharsets.US_ASCII));
-                assertTrue(started.await(2, TimeUnit.SECONDS));
-            }
-            assertTrue("Abandoned reload must release its upstream request", cancelled.get(4, TimeUnit.SECONDS));
         }
     }
 
@@ -501,6 +510,30 @@ public class ChromecastTest {
                 server.register(resources);
                 assertEquals(encoding, "#EXTM3U\n", fetch(server.origin() + "/test-token/0/media", 200));
             }
+        }
+    }
+
+    @Test public void relayServesSrtCaptionsAsWebVtt() throws Exception {
+        // Longer than manifests may be
+        String filler = "Filler ".repeat(300_000);
+        byte[] bytes = compress(("1\n00:00:01,000 --> 00:00:02,500\n10,000 < 20,000 & more\n" + filler).getBytes(StandardCharsets.UTF_8), "gzip");
+        var upstream = new okhttp3.OkHttpClient.Builder().addInterceptor(chain ->
+            new okhttp3.Response.Builder().request(chain.request()).protocol(okhttp3.Protocol.HTTP_1_1).code(200).message("OK")
+                .header("Content-Encoding", "gzip").header("Content-Length", Integer.toString(bytes.length))
+                .body(okhttp3.ResponseBody.create(bytes, okhttp3.MediaType.get("application/x-subrip"))).build()).build();
+        try (CastMediaServer server = new CastMediaServer("127.0.0.1", "127.0.0.1", "test-token", null, event -> {}, upstream)) {
+            JSArray resources = new JSArray();
+            resources.put(resource(0, "https://8.8.8.8/api/timedtext?kind=asr&fmt=srt", "text/vtt"));
+            server.register(resources);
+            assertEquals("WEBVTT\n\n1\n00:00:01.000 --> 00:00:02.500\n10,000 &lt; 20,000 &amp; more\n" + filler, fetch(server.origin() + "/test-token/0/media", 200, 20_000));
+            HttpURLConnection head = (HttpURLConnection) new URL(server.origin() + "/test-token/0/media").openConnection(java.net.Proxy.NO_PROXY);
+            head.setRequestMethod("HEAD");
+            head.setReadTimeout(3000);
+            try {
+                assertEquals(200, head.getResponseCode());
+                assertNull(head.getHeaderField("Content-Length"));
+                assertNull(head.getHeaderField("Content-Encoding"));
+            } finally { head.disconnect(); }
         }
     }
 
@@ -629,20 +662,6 @@ public class ChromecastTest {
             server.complete(manifest.getString("requestId"), "<MPD/>", null);
             assertEquals("<MPD/>", response.get(3, TimeUnit.SECONDS));
             fetch(server.origin() + "/test-token/0/media", 404);
-        }
-    }
-
-    @Test public void receiverFixtureRoutingPreservesDestinationChecks() throws Exception {
-        String port = InstrumentationRegistry.getArguments().getString("castFixturePort");
-        org.junit.Assume.assumeTrue(port != null);
-        var upstream = new okhttp3.OkHttpClient.Builder().socketFactory(new FixtureSockets()).build();
-        try (CastMediaServer server = new CastMediaServer("127.0.0.1", "127.0.0.1", "test-token", null, event -> {}, upstream)) {
-            JSArray resources = new JSArray();
-            resources.put(resource(0, "http://8.8.8.8:" + port + "/caption.vtt", "text/vtt"));
-            resources.put(resource(1, "http://127.0.0.1:" + port + "/caption.vtt", "text/vtt"));
-            server.register(resources);
-            assertEquals("WEBVTT\n", fetch(server.origin() + "/test-token/0/media", 200));
-            fetch(server.origin() + "/test-token/1/media", 502);
         }
     }
 

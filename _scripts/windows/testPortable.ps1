@@ -8,51 +8,6 @@ if ($LASTEXITCODE -ne 0) {
   throw 'The Windows portable trace replay tests failed'
 }
 
-Add-Type @'
-using System;
-using System.Collections.Generic;
-using System.Runtime.InteropServices;
-
-public static class WindowsPortableSmoke
-{
-    private const int ShowWindowMinimize = 6;
-
-    private delegate bool EnumWindowsProc(IntPtr window, IntPtr parameter);
-
-    [DllImport("user32.dll")]
-    private static extern bool EnumWindows(EnumWindowsProc callback, IntPtr parameter);
-
-    [DllImport("user32.dll")]
-    private static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
-
-    [DllImport("user32.dll")]
-    private static extern bool IsWindowVisible(IntPtr window);
-
-    [DllImport("user32.dll")]
-    private static extern bool ShowWindow(IntPtr window, int command);
-
-    public static IntPtr[] GetVisibleWindows(uint processId)
-    {
-        var windows = new List<IntPtr>();
-        EnumWindows((window, parameter) =>
-        {
-            GetWindowThreadProcessId(window, out uint ownerProcessId);
-            if (ownerProcessId == processId && IsWindowVisible(window))
-                windows.Add(window);
-            return true;
-        }, IntPtr.Zero);
-        return windows.ToArray();
-    }
-
-    public static void MinimizeVisibleWindows(uint processId)
-    {
-        foreach (var window in GetVisibleWindows(processId))
-            ShowWindow(window, ShowWindowMinimize);
-    }
-
-}
-'@
-
 function Get-MatchingRegistryState {
   param(
     [Parameter(Mandatory)] [string] $Root,
@@ -73,19 +28,11 @@ function Get-HostState {
     (Join-Path $env:LOCALAPPDATA 'OpenTubeX')
   )
   $state = [System.Collections.Generic.List[string]]::new()
-  foreach ($item in $paths) {
-    if (Test-Path $item) {
-      $pathItem = Get-Item $item
-      $state.Add("$($pathItem.FullName)|$($pathItem.LastWriteTimeUtc.Ticks)")
-      if ($pathItem -is [System.IO.DirectoryInfo]) {
-        Get-ChildItem $item -Recurse | ForEach-Object {
-          $state.Add("$($_.FullName)|$($_.LastWriteTimeUtc.Ticks)")
-          if ($_ -isnot [System.IO.DirectoryInfo]) {
-            $state.Add("$($_.FullName)|$((Get-FileHash -LiteralPath $_.FullName).Hash)")
-          }
-        }
-      } else {
-        $state.Add("$($pathItem.FullName)|$((Get-FileHash -LiteralPath $pathItem.FullName).Hash)")
+  foreach ($path in $paths | Where-Object { Test-Path $_ }) {
+    foreach ($item in @(Get-Item $path) + @(Get-ChildItem $path -Recurse)) {
+      $state.Add("$($item.FullName)|$($item.LastWriteTimeUtc.Ticks)")
+      if ($item -isnot [System.IO.DirectoryInfo]) {
+        $state.Add("$($item.FullName)|$((Get-FileHash -LiteralPath $item.FullName).Hash)")
       }
     }
   }
@@ -93,12 +40,9 @@ function Get-HostState {
     Get-ChildItem $programsDirectory -Filter '*OpenTubeX*.lnk' -Recurse |
       ForEach-Object { $state.Add($_.FullName) }
   }
-  foreach ($root in @('HKCU\Software')) {
-    foreach ($line in @(Get-MatchingRegistryState -Root $root -Search 'OpenTubeX')) {
-      $snapshotLine = "$root`: $line"
-      if (Test-OpenTubeXRegistryPath -Path $line.Split(':', 2)[0]) {
-        $state.Add($snapshotLine)
-      }
+  foreach ($line in @(Get-MatchingRegistryState -Root 'HKCU\Software' -Search 'OpenTubeX')) {
+    if (Test-OpenTubeXRegistryPath -Path $line.Split(':', 2)[0]) {
+      $state.Add($line)
     }
   }
   return @($state | Sort-Object -Unique)
@@ -126,18 +70,17 @@ function Update-AppProcessIds {
 
 function Wait-ForMainWindow {
   param(
-    [Parameter(Mandatory)] [int] $ProcessId,
+    [Parameter(Mandatory)] [System.Diagnostics.Process] $Process,
     [int] $TimeoutSeconds = 45
   )
 
   $deadline = [DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
   do {
-    if ([WindowsPortableSmoke]::GetVisibleWindows($ProcessId).Count -gt 0) {
-      return
-    }
+    $Process.Refresh()
+    if ($Process.MainWindowHandle -ne [IntPtr]::Zero) { return }
     Start-Sleep -Milliseconds 100
   } while ([DateTime]::UtcNow -lt $deadline)
-  throw "Timed out waiting for the packaged OpenTubeX window from process $ProcessId"
+  throw "Timed out waiting for the packaged OpenTubeX window from process $($Process.Id)"
 }
 
 function Get-PortableDiagnostics {
@@ -194,7 +137,8 @@ $traceProvidersFile = Join-Path $traceDirectory "$traceSession-providers.txt"
 $kernelRegistryProvider = '{70EB4F03-C1DE-4F73-A051-33D13D5413BD}'
 $kernelProcessProvider = '{22FB2CD6-0E7B-422B-A0C7-2FAD1FD0E716}'
 $kernelFileProvider = '{EDD08927-9CC4-4E65-B970-C2560FB5C289}'
-$allRegistryKeywords = '0xffff'
+# All events that portableRegistryTrace.ps1 reads, without the many queries and enumerations
+$registryKeywords = '0x73c5'
 $processStartKeywords = '0x10'
 $fileMutationKeywords = '0x1e30'
 $verboseTraceLevel = 5
@@ -210,7 +154,7 @@ $hostFileTails = @(
     'Microsoft\Windows\Start Menu\Programs\OpenTubeX.lnk'))
 )
 $traceProviders = @(
-  "$kernelRegistryProvider $allRegistryKeywords $verboseTraceLevel",
+  "$kernelRegistryProvider $registryKeywords $verboseTraceLevel",
   "$kernelProcessProvider $processStartKeywords $verboseTraceLevel",
   "$kernelFileProvider $fileMutationKeywords $verboseTraceLevel"
 )
@@ -249,10 +193,9 @@ try {
     '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1',
     '--enable-logging=stderr'
   )
-  Wait-ForMainWindow -ProcessId $appProcess.Id
+  Wait-ForMainWindow -Process $appProcess
   Update-AppProcessIds -RootProcessId $appProcess.Id -ProcessIds $appProcessIds
 
-  [WindowsPortableSmoke]::MinimizeVisibleWindows($appProcess.Id)
   & node (Join-Path $PSScriptRoot 'testPortableNetwork.mjs') $dataDirectory
   if ($LASTEXITCODE -ne 0) {
     throw 'The packaged Windows portable application failed its network checks'
@@ -307,4 +250,6 @@ if (Test-Path $interposerLogsDirectory) {
 }
 
 Write-Output 'Windows portable network and application data isolation checks passed.'
+Remove-Item $traceFile, $traceOutputFile, $traceProvidersFile, $stdoutFile, $stderrFile `
+  -Force -ErrorAction SilentlyContinue
 exit 0

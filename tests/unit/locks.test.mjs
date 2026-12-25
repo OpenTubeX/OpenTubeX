@@ -1,20 +1,13 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 
 import { withLock } from '../../src/renderer/helpers/locks.js'
-
-const source = (await readFile(new URL('../../src/renderer/helpers/locks.js', import.meta.url), 'utf8')).replace(/^export /m, '')
+import { loadModule } from '../helpers/load-module.mjs'
 
 /** `withLock` where Web Locks are missing, as in the Apple TV app */
-function withoutWebLocks() {
-  const context = vm.createContext({ navigator: {} })
-  vm.runInContext(source, context)
-  return context.withLock
-}
+const { withLock: withoutWebLocks } = await loadModule('src/renderer/helpers/locks.js', { navigator: {} })
 
-for (const [platform, lock] of [['Web Locks', withLock], ['no Web Locks', withoutWebLocks()]]) {
+for (const [platform, lock] of [['Web Locks', withLock], ['no Web Locks', withoutWebLocks]]) {
   test(`work takes turns per lock, and work that needn't wait skips while it is held (${platform})`, async () => {
     const name = `test-${platform}`
     const order = []
@@ -35,8 +28,7 @@ for (const [platform, lock] of [['Web Locks', withLock], ['no Web Locks', withou
     // A failure releases the lock.
     assert.equal(await lock(name, () => 'free', { ifAvailable: true }), 'free')
     assert.deepEqual(order, ['first', 'second'])
-    // The lock is free as soon as its work ends, as with Web Locks. `then`
-    // continues right away, also with the promises of the other context.
+    // The lock is free as soon as its work ends, as with Web Locks.
     const next = await lock(name, () => 'held').then(() => lock(name, () => 'next', { ifAvailable: true }))
     assert.equal(next, 'next')
   })

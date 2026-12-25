@@ -8,7 +8,7 @@ import { computeReorderOffsets } from '../../src/renderer/helpers/reorderOffsets
 import { moveItemByVisibleOffset } from '../../src/orderedItems.js'
 
 const source = readFileSync(new URL('../../src/renderer/composables/useOrderedItemReorder.js', import.meta.url), 'utf8')
-  .replace(/^import .+\n/gm, '').replace('export function', 'function')
+  .replace(/^import .+\n/gm, '').replace(/^export /gm, '')
 
 function createHarness({ items = ['a', 'b', 'c'], visible = items, saved = true } = {}) {
   const frames = new Map()
@@ -51,7 +51,7 @@ function createHarness({ items = ['a', 'b', 'c'], visible = items, saved = true 
       rowSelector: '.row',
       itemIdAttribute: 'data-id',
       updateItems(order) { writes.push([...order]); return Promise.resolve(saved) },
-      announceMoved(id, position) { announcements.push({ id, position }) }
+      announceMoved(id, position, total) { announcements.push({ id, position, total }) }
     },
     getComputedStyle: element => ({ overflowY: element === scroller ? 'auto' : 'visible' }),
     ResizeObserver: class { observe() {} disconnect() {} },
@@ -111,7 +111,7 @@ test('successful settings writes announce the visible destination', async () => 
   const drag = createHarness()
   drag.start()
   await drag.drop(70)
-  assert.deepEqual(drag.announcements, [{ id: 'a', position: 1 }])
+  assert.deepEqual(drag.announcements, [{ id: 'a', position: 1, total: 3 }])
 })
 
 test('pointer reorders preserve hidden entries exactly like move buttons', async () => {

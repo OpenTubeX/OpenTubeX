@@ -1,17 +1,23 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import vm from 'node:vm'
+
 import { isRecoverableNetworkError } from '../../src/renderer/helpers/networkRecovery.js'
 import { getGoogleVideoProbeUrl } from '../../src/renderer/helpers/player/googleVideoFallback.js'
-import { captureLoad } from '../helpers/watch-capture-load.mjs'
-import { loadPlayerErrorRecoveryMethods } from '../helpers/watch-player-error-recovery.mjs'
 import { createPlaybackRecovery } from '../../src/renderer/views/Watch/playbackRecovery.js'
-import { connectPlayerScope, playerStatement } from '../helpers/player-source.mjs'
+import { setUpComponent } from '../helpers/mount-component.mjs'
+import { runPlayerComposables } from '../helpers/player-composables.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
+
+const Code = { BAD_HTTP_STATUS: 1001, HTTP_ERROR: 1002, TIMEOUT: 1003, VIDEO_ERROR: 3016, DASH_INVALID_XML: 4007 }
+const shaka = { util: { Error: { Code } } }
+
+/** The Watch view's methods. `globals` replaces what they import. */
+async function loadMethods(globals) {
+  return (await loadWatch({ console: { warn () {}, error () {} }, getGoogleVideoProbeUrl, isRecoverableNetworkError, shaka, ...globals })).methods
+}
 
 test('offline HTTP failure preserves the stream for Failed to fetch', async () => {
-  const handle = loadPlayerErrorRecoveryMethods({
-    navigator: { onLine: false }, shaka: { util: { Error: { Code: { HTTP_ERROR: 1002 } } } }
-  }).recoverFromPlayerError
+  const { recoverFromPlayerError: handle } = await loadMethods({ navigator: { onLine: false } })
   let retries = 0
   const view = {
     isLoading: false,
@@ -26,9 +32,7 @@ test('offline HTTP failure preserves the stream for Failed to fetch', async () =
 })
 
 test('online HTTP failures that are not lost connections still use the bounded transient recovery', async () => {
-  const handle = loadPlayerErrorRecoveryMethods({
-    navigator: { onLine: true }, shaka: { util: { Error: { Code: { HTTP_ERROR: 1002 } } } }, isRecoverableNetworkError
-  }).recoverFromPlayerError
+  const { recoverFromPlayerError: handle } = await loadMethods({ navigator: { onLine: true } })
   let retries = 0
   let waits = 0
   await handle.call({
@@ -41,16 +45,10 @@ test('online HTTP failures that are not lost connections still use the bounded t
   assert.deepEqual({ waits, retries }, { waits: 0, retries: 1 })
 })
 
-function createUnreachableStreamView() {
+async function createUnreachableStreamView() {
   const waits = []
-  const { recoverFromPlayerError, retryStreamWhenReachable, cancelPlaybackNetworkWait } = loadPlayerErrorRecoveryMethods({
+  const { captureLoad, recoverFromPlayerError, retryStreamWhenReachable, cancelPlaybackNetworkWait } = await loadMethods({
     navigator: { onLine: true },
-    shaka: { util: { Error: { Code: { HTTP_ERROR: 1002, BAD_HTTP_STATUS: 1001, VIDEO_ERROR: 3016, TIMEOUT: 1003 } } } },
-    isRecoverableNetworkError,
-    getGoogleVideoProbeUrl,
-    AbortController,
-    URL,
-    console: { warn () {} },
     // Resolves once the test makes the server reachable again
     waitUntilReachable: (url, signal) => new Promise((resolve, reject) => {
       waits.push({ url, resolve, reject })
@@ -100,7 +98,7 @@ function createUnreachableStreamView() {
 const lostConnection = () => ({ code: 1002, data: ['sabr://video', new TypeError('network error'), 1] })
 
 test('an unreachable stream server keeps the player and retries it in place without spending recovery budgets', async () => {
-  const { view, player, waits } = createUnreachableStreamView()
+  const { view, player, waits } = await createUnreachableStreamView()
   const handled = view.recoverFromPlayerError(lostConnection())
   await Promise.resolve()
   assert.deepEqual(waits.map(wait => wait.url), ['https://rr1---sn-abc.googlevideo.com/generate_204'])
@@ -121,7 +119,7 @@ test('an unreachable stream server keeps the player and retries it in place with
 
 test('a timeout waits for an unreachable stream server but reloads a stuck stream at once', async () => {
   const timeout = () => ({ code: 1003, data: ['sabr://video', 1] })
-  const { view, player, waits } = createUnreachableStreamView()
+  const { view, player, waits } = await createUnreachableStreamView()
   const handled = view.recoverFromPlayerError(timeout())
   await Promise.resolve()
   assert.equal(waits.length, 1)
@@ -130,7 +128,7 @@ test('a timeout waits for an unreachable stream server but reloads a stuck strea
   await handled
   assert.deepEqual({ retries: player.retries, reloads: view.reloads }, { retries: 1, reloads: [] })
 
-  const stuck = createUnreachableStreamView()
+  const stuck = await createUnreachableStreamView()
   const stuckHandled = stuck.view.recoverFromPlayerError(timeout())
   await Promise.resolve()
   stuck.waits[0].resolve(false)
@@ -139,7 +137,7 @@ test('a timeout waits for an unreachable stream server but reloads a stuck strea
 })
 
 test('navigation during the wait neither retries nor reloads the outgoing stream', async () => {
-  const { view, player, waits } = createUnreachableStreamView()
+  const { view, player, waits } = await createUnreachableStreamView()
   const error = { code: 1003, data: ['sabr://video', 1] }
   const handled = view.recoverFromPlayerError(error)
   await Promise.resolve()
@@ -153,7 +151,7 @@ test('navigation during the wait neither retries nor reloads the outgoing stream
 })
 
 test('a stream whose in-place retry cannot start reloads once the server answers', async () => {
-  const { view, player, waits } = createUnreachableStreamView()
+  const { view, player, waits } = await createUnreachableStreamView()
   player.retryStreaming = () => false
   const handled = view.recoverFromPlayerError(lostConnection())
   await Promise.resolve()
@@ -164,7 +162,7 @@ test('a stream whose in-place retry cannot start reloads once the server answers
 })
 
 test('a wait that fails without being cancelled falls back to the reload', async () => {
-  const { view, player, waits } = createUnreachableStreamView()
+  const { view, player, waits } = await createUnreachableStreamView()
   view.isAndroidTransientHttpRecoveryEnabled = () => false
   const handled = view.recoverFromPlayerError(lostConnection())
   await Promise.resolve()
@@ -175,7 +173,7 @@ test('a wait that fails without being cancelled falls back to the reload', async
 })
 
 test('a replaced player ends the wait without retrying or reloading', async () => {
-  const { view, player, waits } = createUnreachableStreamView()
+  const { view, player, waits } = await createUnreachableStreamView()
   const handled = view.recoverFromPlayerError(lostConnection())
   await Promise.resolve()
   view.playbackNetworkWaitController.abort()
@@ -186,47 +184,38 @@ test('a replaced player ends the wait without retrying or reloading', async () =
 })
 
 test('playback errors that need fresh streaming data do not wait for the network', async () => {
-  const { view, waits } = createUnreachableStreamView()
+  const { view, waits } = await createUnreachableStreamView()
   view.isAndroidTransientHttpRecoveryEnabled = () => false
   await view.recoverFromPlayerError({ code: 1002, data: ['sabr://video', new Error('Invalid PO token'), 1] })
   assert.equal(waits.length, 0)
   assert.equal(view.reloads.length, 1)
 })
 
-test('offline errors do not suppress later failures from the retained player', () => {
-  const source = playerStatement('function handleError(')
-  const Code = { HTTP_ERROR: 1002, BAD_HTTP_STATUS: 1001 }
-  const Category = { NETWORK: 1, TEXT: 2 }
+test('offline errors do not suppress later failures from the retained player', async () => {
   const emitted = []
-  const context = {
-    navigator: { onLine: false },
-    ignoreErrors: false,
+  const navigator = { onLine: false }
+  const player = await runPlayerComposables(['usePlayerErrors'], {
+    navigator,
     shortsNavigationSuspended: { value: false },
-    ErrorCode: Code,
-    ErrorCategory: Category,
-    ErrorSeverity: { RECOVERABLE: 1 },
-    shaka: { util: { Error: { Code, Category } } },
     logShakaError () {},
     props: { videoId: 'test' },
     emit: (...args) => emitted.push(args),
     tabMediaCoordinator: { setPlaybackState () {} },
-    mediaTabId: 'test',
-    process: { env: {} }
-  }
-  const handle = vm.runInNewContext(`${source}\nhandleError`, connectPlayerScope(context))
+  })
+  const handle = player.handleError
   const error = { code: 1002, severity: 2, category: 1, data: ['https://example.invalid/segment', new TypeError('Load failed')] }
   handle(error, 'shaka error handler')
   assert.equal(emitted.length, 0, 'offline failure must not trigger watch-page fallback')
-  assert.equal(context.ignoreErrors, false)
-  context.navigator.onLine = true
+  assert.equal(player.ignoreErrors, false)
+  navigator.onLine = true
   handle(error, 'shaka error handler')
   assert.equal(emitted.length, 1, 'later online failures must remain actionable')
-  assert.equal(context.ignoreErrors, true)
+  assert.equal(player.ignoreErrors, true)
 })
 
 for (const requestedVideoId of ['current-video', 'next-video']) {
   test(`stream recovery preserves player state only for its own video: ${requestedVideoId}`, async () => {
-    const reload = loadPlayerErrorRecoveryMethods().reloadAfterStreamErrorOnce
+    const { reloadAfterStreamErrorOnce: reload } = await loadMethods()
     const saved = []
     const reloads = []
     const state = { captionTimingOffset: 1.5 }
@@ -245,32 +234,25 @@ for (const requestedVideoId of ['current-video', 'next-video']) {
   })
 }
 
-function createNonSabrDashView({ visionOs = true } = {}) {
+async function createNonSabrDashView({ visionOs = true } = {}) {
   const waits = []
   const {
+    captureLoad,
     recoverFromPlayerError,
     retryStreamWhenReachable,
     cancelPlaybackNetworkWait,
     resetPlaybackNetworkRecovery,
     recoverBuiltInStreamAfterNetworkError,
     fallBackToLegacyFormat,
-  } = loadPlayerErrorRecoveryMethods(
-    {
-      navigator: { onLine: true },
-      shaka: { util: { Error: { Code: { HTTP_ERROR: 1002, BAD_HTTP_STATUS: 1001, VIDEO_ERROR: 3016, TIMEOUT: 1003, DASH_INVALID_XML: 4007 } } } },
-      MANIFEST_TYPE_DASH: 'application/dash+xml',
-      MANIFEST_TYPE_SABR: 'application/x-sabr',
-      isRecoverableNetworkError,
-      getGoogleVideoProbeUrl,
-      AbortController,
-      URL,
-      console: { warn () {}, error () {} },
-      waitUntilReachable: (url, signal) => new Promise((resolve, reject) => {
-        waits.push({ url, resolve, reject })
-        signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')))
-      })
-    }
-  )
+  } = await loadMethods({
+    navigator: { onLine: true },
+    MANIFEST_TYPE_DASH: 'application/dash+xml',
+    MANIFEST_TYPE_SABR: 'application/x-sabr',
+    waitUntilReachable: (url, signal) => new Promise((resolve, reject) => {
+      waits.push({ url, resolve, reject })
+      signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')))
+    })
+  })
   const player = {
     retries: 0,
     retryStreaming () { this.retries++; return true },
@@ -333,7 +315,7 @@ function createNonSabrDashView({ visionOs = true } = {}) {
 }
 
 test('a reachable timeout on visionOS DASH refreshes streams in place before falling back to legacy', async () => {
-  const { view, waits } = createNonSabrDashView({ visionOs: true })
+  const { view, waits } = await createNonSabrDashView({ visionOs: true })
   const timeoutError = { code: 1003, data: ['https://rr1---sn-abc.googlevideo.com/videoplayback?c=VISIONOS', 1] }
 
   const first = view.recoverFromPlayerError(timeoutError)
@@ -358,7 +340,7 @@ test('a reachable timeout on visionOS DASH refreshes streams in place before fal
 })
 
 test('a failed visionOS stream refresh falls back to the one-shot reload before legacy', async () => {
-  const { view, waits } = createNonSabrDashView({ visionOs: true })
+  const { view, waits } = await createNonSabrDashView({ visionOs: true })
   let refreshes = 0
   view.refreshVisionOsPlaybackStreams = async () => { refreshes++; return false }
   const timeoutError = { code: 1003, data: ['https://rr1---sn-abc.googlevideo.com/videoplayback?c=VISIONOS', 1] }
@@ -381,7 +363,7 @@ test('a failed visionOS stream refresh falls back to the one-shot reload before 
 })
 
 test('non-visionOS DASH reloads only the player on network errors but falls back directly on manifest errors', async () => {
-  const { view } = createNonSabrDashView({ visionOs: false })
+  const { view } = await createNonSabrDashView({ visionOs: false })
   view.playbackRecovery.networkRetry.tryConsume()
   await view.recoverFromPlayerError({ code: 1001, data: ['https://rr1---sn-abc.googlevideo.com/videoplayback', 503] })
   assert.deepEqual(
@@ -397,7 +379,7 @@ test('non-visionOS DASH reloads only the player on network errors but falls back
   )
 
   // An error of the outgoing player while a reload prepares must not hold back the reloaded streams
-  const outgoing = createNonSabrDashView({ visionOs: false })
+  const outgoing = await createNonSabrDashView({ visionOs: false })
   outgoing.view.preparingVideoLoadGeneration = 1
   await outgoing.view.recoverFromPlayerError({ code: 1001, data: ['https://rr1---sn-abc.googlevideo.com/videoplayback', 503] })
   assert.deepEqual(
@@ -405,7 +387,7 @@ test('non-visionOS DASH reloads only the player on network errors but falls back
     { sourceKey: 0, pending: false }
   )
 
-  const manifestFailure = createNonSabrDashView({ visionOs: false })
+  const manifestFailure = await createNonSabrDashView({ visionOs: false })
   await manifestFailure.view.recoverFromPlayerError({ code: 4007, data: [] })
   assert.deepEqual(
     { sourceKey: manifestFailure.view.playbackSourceKey, pageReloads: manifestFailure.view.pageReloads, legacyFallbacks: manifestFailure.view.legacyFallbacks },
@@ -413,36 +395,29 @@ test('non-visionOS DASH reloads only the player on network errors but falls back
   )
 })
 
-test('resuming a stream via retryStreaming resets the segment timeout recovery window', () => {
-  const handleSource = playerStatement('function handleError(')
-  const retrySource = playerStatement('function retryStreaming(')
+test('resuming a stream via retryStreaming resets the segment timeout recovery window', async () => {
   let now = 1_000
   let retries = 0
   const emitted = []
-  const Code = { TIMEOUT: 1003, HTTP_ERROR: 1002, BAD_HTTP_STATUS: 1001 }
-  const Category = { NETWORK: 1, TEXT: 2 }
-  const context = {
+  const player = { retryStreaming () { retries++; return true } }
+  const errors = await runPlayerComposables(['usePlayerErrors'], {
     Date: { now: () => now },
     navigator: { onLine: true },
-    ignoreErrors: false,
-    segmentTimeoutsStartedAt: null,
-    SEGMENT_TIMEOUT_RECOVERY_MS: 60_000,
     shortsNavigationSuspended: { value: false },
     isSabrPlayback: { value: false },
-    RequestType: { SEGMENT: 1 },
-    ErrorCode: Code,
-    ErrorCategory: Category,
-    ErrorSeverity: { RECOVERABLE: 1 },
-    player: { retryStreaming () { retries++; return true } },
+    player,
     logShakaError () {},
     console: { warn () {} },
     props: { videoId: 'test' },
     emit: (...args) => emitted.push(args),
     tabMediaCoordinator: { setPlaybackState () {} },
-    mediaTabId: 'test',
-    process: { env: {} }
-  }
-  const { handleError, retryStreaming } = vm.runInNewContext(`${handleSource}\n${retrySource}\n({ handleError, retryStreaming })`, connectPlayerScope(context))
+  })
+  const { handleError } = errors
+  const component = await setUpComponent('src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', {
+    props: { captions: [], chapters: [] },
+    stand: { usePlayerErrors: () => errors },
+  })
+  component.player = player
   const timeout = { code: 1003, severity: 2, category: 1, data: ['https://example.invalid/segment', 1] }
 
   handleError(timeout, 'shaka error handler')
@@ -452,7 +427,7 @@ test('resuming a stream via retryStreaming resets the segment timeout recovery w
   assert.equal(emitted.length, 1, 'an expired timeout window escalates to Watch')
 
   // Watch waits for the server and resumes streaming; the next single timeout must get a fresh window
-  assert.equal(retryStreaming(), true)
+  assert.equal(component.retryStreaming(), true)
   assert.equal(retries, 2)
   now += 5_000
   handleError(timeout, 'shaka error handler')

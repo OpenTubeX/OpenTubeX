@@ -320,16 +320,19 @@ export function rememberChannelInfo(channelId, info) {
  * @returns {Promise<ChannelInfo | null>} `null` when the channel couldn't be resolved
  */
 export async function fetchChannelInfo(channelId, backendOptions, { throttle = false, isWanted = () => true } = {}) {
-  const resolved = getResolvedChannel(channelId)
+  const platformChannel = parsePlatformChannelPreferenceKey(channelId)
+  // Another backend can find a channel that this one misses
+  const lookupKey = platformChannel ? channelId : `${channelId} ${backendOptions.preference} ${backendOptions.fallback}`
+
+  const resolved = getResolvedChannel(channelId) ?? getResolvedChannel(lookupKey)
   if (resolved !== undefined) return resolved
 
-  const pending = pendingChannels.get(channelId)
+  const pending = pendingChannels.get(lookupKey)
   if (pending) {
     pending.wanted.push(isWanted)
     return await pending.request
   }
 
-  const platformChannel = parsePlatformChannelPreferenceKey(channelId)
   // Only builds with yt-dlp open the channels of other platforms, and can request them
   if (platformChannel ? !supportsYtDlp : !checkYoutubeChannelId(channelId)) {
     return null
@@ -337,17 +340,17 @@ export async function fetchChannelInfo(channelId, backendOptions, { throttle = f
 
   const resolve = platformChannel
     ? () => resolvePlatformChannelInfo(channelId, platformChannel)
-    : () => resolveChannelInfo(channelId, backendOptions)
+    : () => resolveChannelInfo(channelId, backendOptions, lookupKey)
   const wanted = [isWanted]
   const request = throttle
     ? runChannelRequest(resolve, () => wanted.some(check => check()))
     : resolve()
-  pendingChannels.set(channelId, { request, wanted })
+  pendingChannels.set(lookupKey, { request, wanted })
 
   try {
     return await request
   } finally {
-    pendingChannels.delete(channelId)
+    pendingChannels.delete(lookupKey)
   }
 }
 
@@ -385,7 +388,12 @@ function releaseChannelRequestSlot() {
   activeChannelRequests--
 }
 
-async function resolveChannelInfo(channelId, backendOptions) {
+/**
+ * @param {string} channelId
+ * @param {{ preference: string, fallback: boolean }} backendOptions
+ * @param {string} lookupKey remembers a channel that the backends don't have
+ */
+async function resolveChannelInfo(channelId, backendOptions, lookupKey) {
   try {
     const { preferredName, icon, invalidId } = await findChannelTagInfo(channelId, backendOptions)
     // The channel's page may have loaded its details in the meantime.
@@ -394,7 +402,7 @@ async function resolveChannelInfo(channelId, backendOptions) {
     }
 
     if (invalidId) {
-      cacheResolvedChannel(channelId, null)
+      cacheResolvedChannel(lookupKey, null)
     }
     if (invalidId || !preferredName) {
       return null

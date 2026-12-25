@@ -1,19 +1,13 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 import { getYoutubeVideoShareUrl } from '../../src/renderer/helpers/share.js'
-
-const source = await readFile(new URL('../../src/renderer/components/FtListVideo/FtListVideo.vue', import.meta.url), 'utf8')
-const start = source.indexOf('function openVideoContextMenu(event) {')
-const handler = source.slice(start, source.indexOf('\nfunction handleTileKeydown', start))
-const browserMenuHelper = (await readFile(new URL('../../src/renderer/helpers/browserContextMenu.js', import.meta.url), 'utf8'))
-  .replace(/^export /gm, '')
+import { setUpListVideo } from '../helpers/list-video.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
 /**
  * @param {{ media?: false | 'img' | 'video', secure?: boolean, shift?: boolean } & Record<string, boolean>} [options]
  */
-function openMenu ({ electron = false, capacitor = false, media = false, secure = true, shift = false, selected = false, unrelatedSelection = false, touch = false } = {}) {
+async function openMenu ({ electron = false, capacitor = false, media = false, secure = true, shift = false, selected = false, unrelatedSelection = false, touch = false } = {}) {
   const dispatched = []
   const listeners = []
   const mobileMenus = []
@@ -39,36 +33,31 @@ function openMenu ({ electron = false, capacitor = false, media = false, secure 
     preventDefault () { this.defaultPrevented = true },
     stopPropagation () { this.propagationStopped = true }
   }
-  const context = {
+  const page = {
     process: { env: { IS_ELECTRON: electron, IS_CAPACITOR: capacitor } },
-    Element,
     window: {
       isSecureContext: secure,
       getSelection: () => selection,
       dispatchEvent: event => dispatched.push(event)
     },
+  }
+  const { keepsBrowserContextMenu } = await loadModule('src/renderer/helpers/browserContextMenu.js', { ...page, Element })
+  const { openVideoContextMenu } = await setUpListVideo({
+    ...page,
     document: { addEventListener: type => listeners.push(type) },
-    CustomEvent: class {
-      constructor (type, options) { this.type = type; this.detail = options.detail }
-    },
-    cancelMenuHold () {},
-    cancelThumbnailSwipe () {},
-    suppressMenuHoldClick () {},
-    resetMenuHold () {},
+    keepsBrowserContextMenu,
     displayTitle: { value: 'Test video' },
-    videoMenuOptions: { value: [{ label: 'Play Next', value: 'playNext', icon: ['fas', 'forward-step'] }] },
     mobileThumbnailActions: { value: [] },
     openMobileContextActions: menu => mobileMenus.push(menu),
     lightHaptic: () => { if (capacitor) haptics.push('impact') },
     videoContextMenuItems: { value: [{ label: 'Play Next', icon: ['fas', 'forward-step'], quickAction: true }] },
     sheetVideoContextMenuItems: { value: [{ label: 'Play Next', icon: ['fas', 'forward-step'], quickAction: true }] },
-    event
-  }
-  vm.runInNewContext(`${browserMenuHelper}\n${handler}\nopenVideoContextMenu(event)`, context)
+  })
+  openVideoContextMenu(event)
   return { event, dispatched, listeners, mobileMenus, haptics }
 }
 
-test('web keeps the browser menu for videos, Shift, and thumbnails or selections it cannot copy', () => {
+test('web keeps the browser menu for videos, Shift, and thumbnails or selections it cannot copy', async () => {
   for (const options of [
     { media: 'video' },
     { shift: true },
@@ -76,7 +65,7 @@ test('web keeps the browser menu for videos, Shift, and thumbnails or selections
     { selected: true, secure: false },
     { media: 'img', capacitor: true }
   ]) {
-    const { event, dispatched, listeners } = openMenu(options)
+    const { event, dispatched, listeners } = await openMenu(options)
     assert.equal(event.defaultPrevented, false, JSON.stringify(options))
     assert.equal(event.propagationStopped, false)
     assert.equal(dispatched.length, 0)
@@ -84,10 +73,10 @@ test('web keeps the browser menu for videos, Shift, and thumbnails or selections
   }
 })
 
-test('Electron and secure web pages merge thumbnail and selected-text actions into the video menu', () => {
+test('Electron and secure web pages merge thumbnail and selected-text actions into the video menu', async () => {
   for (const electron of [true, false]) {
     for (const options of [{ media: 'img' }, { selected: true }]) {
-      const { event, dispatched } = openMenu({ electron, ...options })
+      const { event, dispatched } = await openMenu({ electron, ...options })
       assert.equal(event.defaultPrevented, true)
       assert.equal(dispatched[0].type, 'opentubex:context-menu')
       assert.equal(dispatched[0].detail.contextEvent, event)
@@ -96,25 +85,18 @@ test('Electron and secure web pages merge thumbnail and selected-text actions in
 })
 
 test('Android video menus share a public video URL and omit private playlist IDs', async () => {
-  const start = source.indexOf('const videoContextMenuItems = computed(')
-  const menuSource = source.slice(start, source.indexOf('const phoneLayout', start))
   for (const publicPlaylist of [true, false]) {
     const shared = []
-    const context = {
-      store: { getters: {} },
+    const { videoContextMenuItems } = await setUpListVideo({
       process: { env: { IS_CAPACITOR: true } },
-      computed: get => ({ value: get() }),
       videoMenuOptions: { value: [] },
-      props: { rowMenuItems: [] },
-      t: key => key,
       id: { value: 'video-id' },
       playlistSharable: { value: publicPlaylist },
       playlistIdFinal: { value: publicPlaylist ? 'PL-public' : 'private-id' },
       getYoutubeVideoShareUrl,
-      shareLink: url => shared.push(url),
       share: { isSupported: true, shareLink: url => shared.push(url) }
-    }
-    vm.runInNewContext(menuSource + '\nvideoContextMenuItems.value.find(item => item.label === "Share.Share Link").run()', context)
+    })
+    videoContextMenuItems.value.find(item => item.label === 'Share.Share Link').run()
     assert.deepEqual(shared, [publicPlaylist ? 'https://youtu.be/video-id?list=PL-public' : 'https://youtu.be/video-id'])
   }
 })
@@ -124,17 +106,13 @@ for (const { capacitor, phone } of [
   { capacitor: false, phone: true },
   { capacitor: false, phone: false },
 ]) {
-  test(`video menu button uses the appropriate menu for capacitor=${capacitor}, phone=${phone}`, () => {
-    const start = source.indexOf('function openVideoOptionsMenu() {')
-    const handler = source.slice(start, source.indexOf('\nfunction openVideoContextMenu', start))
+  test(`video menu button uses the appropriate menu for capacitor=${capacitor}, phone=${phone}`, async () => {
     const dispatched = []
     const mobileMenus = []
     const items = { value: [{ label: 'Play Next' }] }
     const button = { focus () {} }
-    const context = {
+    const { openVideoOptionsMenu } = await setUpListVideo({
       process: { env: { IS_CAPACITOR: capacitor } },
-      PHONE_LAYOUT_QUERY: '(max-width: 600px), (max-height: 600px)',
-      cancelMenuHold () {},
       displayTitle: { value: 'Test video' },
       videoContextMenuItems: items,
       sheetVideoContextMenuItems: items,
@@ -145,11 +123,8 @@ for (const { capacitor, phone } of [
         dispatchEvent: event => dispatched.push(event),
         matchMedia: () => ({ matches: phone })
       },
-      CustomEvent: class {
-        constructor (type, options) { this.type = type; this.detail = options.detail }
-      }
-    }
-    vm.runInNewContext(handler + '\nopenVideoOptionsMenu()', context)
+    })
+    openVideoOptionsMenu()
     if (capacitor || phone) {
       assert.equal(dispatched.length, 0, 'mobile taps must not open the desktop context menu')
       assert.equal(mobileMenus.length, 1)

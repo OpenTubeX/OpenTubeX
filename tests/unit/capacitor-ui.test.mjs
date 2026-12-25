@@ -1,28 +1,18 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const source = (await readFile(new URL('../../src/renderer/helpers/capacitorUi.js', import.meta.url), 'utf8'))
-  .replace(/^import .*\n/gm, '')
-  .replace(/^export /gm, '')
-
-function loadUi(platform, ScreenOrientation, SettingsLauncher, globals) {
-  const exports = '{ setFullscreenOrientation, setLandscapeOrientation, isRequestedTurnPending, openNotificationSettings }'
-  return vm.runInNewContext(`${source}\n(${exports})`, {
-    Capacitor: { isNativePlatform: () => platform !== 'web' },
-    OrientationType: { LANDSCAPE: 'landscape' },
-    ScreenOrientation,
-    SettingsLauncher,
-    navigator: { userAgent: '' },
-    performance,
-    ...globals,
-  })
-}
+const loadUi = (platform, ScreenOrientation, SettingsLauncher, globals) => loadModule('src/renderer/helpers/capacitorUi.js', {
+  Capacitor: { isNativePlatform: () => platform !== 'web' },
+  ScreenOrientation,
+  SettingsLauncher,
+  navigator: { userAgent: '' },
+  ...globals,
+})
 
 test('android locks landscape playback and releases orientation for other player states', async () => {
   const calls = []
-  const ui = loadUi('android', {
+  const ui = await loadUi('android', {
     lock: async ({ type }) => calls.push(type),
     unlock: async () => calls.push('unlock'),
   })
@@ -38,7 +28,7 @@ test('android locks landscape playback and releases orientation for other player
 
 test('android retains the fullscreen orientation while replacement dimensions are unknown', async () => {
   const calls = []
-  const ui = loadUi('android', {
+  const ui = await loadUi('android', {
     lock: async ({ type }) => calls.push(type),
     unlock: async () => calls.push('unlock'),
   })
@@ -52,7 +42,7 @@ test('android retains the fullscreen orientation while replacement dimensions ar
 
 test('android falls back to app settings when notification settings are unavailable', async () => {
   const calls = []
-  const ui = loadUi('android', {}, {
+  const ui = await loadUi('android', {}, {
     openNotificationSettings: async () => {
       calls.push('notifications')
       throw new Error('Notification settings unavailable')
@@ -65,7 +55,7 @@ test('android falls back to app settings when notification settings are unavaila
 
 test('fullscreen uses the known aspect ratio before video dimensions arrive', async () => {
   const calls = []
-  const ui = loadUi('android', {
+  const ui = await loadUi('android', {
     lock: async ({ type }) => calls.push(type), unlock: async () => calls.push('unlock'),
   })
   const loadingVideo = { videoWidth: 0, videoHeight: 0 }
@@ -89,7 +79,7 @@ test('a turn that fullscreen requested is told apart from the user turning the d
   })
 
   // Leaving before the screen has turned to landscape: that turn still arrives.
-  const phone = load('Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X)')
+  const phone = await load('Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X)')
   await phone.setLandscapeOrientation(true)
   now += 300
   await phone.setLandscapeOrientation(false)
@@ -99,7 +89,7 @@ test('a turn that fullscreen requested is told apart from the user turning the d
   assert.equal(phone.isRequestedTurnPending(), false, 'Later turns come from the user')
 
   // Only the user turns an iPad, also while a lock that it ignores is set or freed.
-  const tablet = load('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)')
+  const tablet = await load('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)')
   await tablet.setLandscapeOrientation(true)
   assert.equal(tablet.isRequestedTurnPending(), false)
   orientation.type = 'landscape-primary'

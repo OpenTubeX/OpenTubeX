@@ -12,9 +12,8 @@ import path from 'node:path'
 import vm from 'node:vm'
 import zlib from 'node:zlib'
 import { DatabaseSync } from 'node:sqlite'
-import { fileURLToPath } from 'node:url'
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..')
+const root = path.join(import.meta.dirname, '../..')
 
 /**
  * Starts the core in a new context.
@@ -168,6 +167,8 @@ export function createNativeHost({ files, plugins = {}, log = () => {}, fetch = 
     },
     randomBytes: length => toContextBytes(crypto.randomBytes(length)),
     log,
+    encodeUtf8: text => toContextBytes(Buffer.from(text, 'utf8')),
+    decodeUtf8: (data, fatal) => new TextDecoder('utf-8', { fatal, ignoreBOM: true }).decode(bytesOf(data)),
     digest: (algorithm, data) => toContextBytes(crypto.createHash(algorithm.replace('-', '').toLowerCase()).update(bytesOf(data)).digest()),
     hmac: (hash, key, data) => toContextBytes(crypto.createHmac(hash.replace('-', '').toLowerCase(), bytesOf(key)).update(bytesOf(data)).digest()),
     pbkdf2(hash, password, salt, iterations, bits, callback) {
@@ -335,7 +336,7 @@ function createPlugins({ dataDirectory, fetch }) {
   }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
   const args = process.argv.slice(2)
   const dataIndex = args.indexOf('--data')
   const temporary = dataIndex === -1

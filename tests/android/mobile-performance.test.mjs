@@ -340,9 +340,7 @@ for (const source of ['legacy', 'empty']) {
     try {
       const result = await page.evaluate(async source => {
         const record = '{"_id":"retained","value":42}'
-        if (source === 'records') {
-          await window.module.createAndroidRecordStorage().appendFileAsync('history.db', record)
-        } else if (source === 'legacy') {
+        if (source === 'legacy') {
           const database = await new Promise(resolve => {
             const request = indexedDB.open('NeDB', 1)
             request.onupgradeneeded = () => request.result.createObjectStore('nedbdata')

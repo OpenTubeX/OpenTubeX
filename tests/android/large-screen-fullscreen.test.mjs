@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict'
 import { execFile, execFileSync } from 'node:child_process'
-import { readFile } from 'node:fs/promises'
 import { promisify } from 'node:util'
 import test from 'node:test'
 import { expect as baseExpect } from '@playwright/test'
-import { findWatchComponent } from '../../e2e/helpers/player.mjs'
 import { recordFullscreenRequests } from '../helpers/android-failure.mjs'
 import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
+import { demoVideo, leaveWatchFixture, openWatchFixture, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 const run = promisify(execFile)
 // The software-rendered large-screen emulator on CI can take more than
@@ -28,70 +27,26 @@ test('Android 17 fullscreen and playback survive large-screen resizing at fracti
   const originalSize = (await adb('shell', 'wm', 'size')).match(/Override size: (\d+x\d+)/)?.[1]
   const originalDensity = (await adb('shell', 'wm', 'density')).match(/Override density: (\d+)/)?.[1]
   const { browser, page } = await connectAndroidApp()
+  const originalRoute = await page.evaluate(() => location.hash)
   const context = browser.contexts()[0]
   const session = await context.newCDPSession(page)
-  let saved
-  let watch
   try {
     await adb('shell', 'wm', 'density', '240')
     await adb('shell', 'wm', 'size', '1600x2560')
     await page.locator('.profileTrigger').waitFor()
     await blockAppNetwork(page)
-    saved = await page.evaluate(() => {
-      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      const values = {
-        VideoPlaybackEngine: 'built-in',
-        AutoplayVideos: false,
-        UseSponsorBlock: false,
-        UseReturnYouTubeDislikes: false,
-        FullscreenLandscapeRotation: 'always',
-        EnterFullscreenOnDisplayRotate: false,
-        UiScale: 100,
-        CapacitorLayoutMode: 'auto'
-      }
-      const settings = Object.fromEntries(Object.keys(values).map(key => [key, structuredClone(store.getters['get' + key])]))
-      for (const [key, value] of Object.entries(values)) store.commit('set' + key, value)
-      const style = document.createElement('style')
-      style.id = 'large-screen-test-style'
-      style.textContent = '.tutorialOverlay { display: none !important; }'
-      document.head.append(style)
-      const route = location.hash
-      location.hash = '#/watch/jNQXAC9IVRw'
-      return { settings, route }
+    await openWatchFixture(page, {
+      FullscreenLandscapeRotation: 'always',
+      EnterFullscreenOnDisplayRotate: false,
+      UiScale: 100,
+      CapacitorLayoutMode: 'auto',
     })
-    await expect.poll(async () => {
-      const component = await page.evaluateHandle(findWatchComponent)
-      try { return await component.evaluate(component => !!component && component.proxy.preparingVideoLoadGeneration === null) } finally { await component.dispose() }
-    }).toBe(true)
-    watch = await page.evaluateHandle(findWatchComponent)
-    const media = (await readFile(new URL('../../e2e/fixtures/media/demo.webm', import.meta.url))).toString('base64')
-    await watch.evaluate((component, media) => {
-      const watch = component.proxy
-      watch.videoLoadGeneration++
-      Object.assign(watch, {
-        isLoading: false,
-        ytDlpStreamsPending: false,
-        errorMessage: null,
-        isUpcoming: false,
-        isLive: false,
-        localFilePlayback: true,
-        activeFormat: 'legacy',
-        videoTitle: 'Android 17 tablet playback',
-        videoLengthSeconds: 60,
-        legacyFormats: [{
-          itag: 0,
-          qualityLabel: 'Test',
-          mimeType: 'video/webm',
-          width: 320,
-          height: 180,
-          bitrate: 0,
-          localFile: true,
-          url: `data:video/webm;base64,${media}`
-        }]
-      })
-    }, media)
+    await replaceWatchVideo(page, {
+      ...await demoVideo(),
+      videoTitle: 'Android 17 tablet playback',
+      videoLengthSeconds: 60,
+    })
     const video = page.locator('.ftVideoPlayer video')
-    await expect.poll(() => video.evaluate(video => video.readyState)).toBe(4)
     await expect(page.locator('.shaka-fullscreen-button')).toBeEnabled()
     await video.evaluate(video => { video.loop = true; video.currentTime = 0; return video.play() })
     for (const scale of [100, 125]) {
@@ -120,7 +75,6 @@ test('Android 17 fullscreen and playback survive large-screen resizing at fracti
       await expect(page.locator('.ftVideoPlayer')).not.toHaveClass(/fullWindow/)
       assert.equal(await video.evaluate(video => video.paused), false)
     }
-    if (process.env.ANDROID_LARGE_SCREEN_SCREENSHOT) await page.screenshot({ path: process.env.ANDROID_LARGE_SCREEN_SCREENSHOT })
   } catch (error) {
     console.error(JSON.stringify(await page.evaluate(() => ({
       viewport: [innerWidth, innerHeight],
@@ -136,23 +90,12 @@ test('Android 17 fullscreen and playback survive large-screen resizing at fracti
     throw error
   } finally {
     try {
-      await page.evaluate(async saved => {
-        if (document.fullscreenElement) await document.exitFullscreen()
-        document.querySelector('video')?.pause()
-        if (saved) {
-          const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-          for (const [key, value] of Object.entries(saved.settings)) store.commit('set' + key, value)
-          location.hash = saved.route
-        }
-        window.__androidTestNetwork?.restore()
-        document.querySelector('#large-screen-test-style')?.remove()
-      }, saved)
+      await leaveWatchFixture(page, originalRoute)
     } finally {
       try {
         await adb('shell', 'wm', 'size', originalSize ?? 'reset')
           .finally(() => adb('shell', 'wm', 'density', originalDensity ?? 'reset'))
       } finally {
-        await watch?.dispose().catch(() => {})
         await session.detach().catch(() => {})
         await browser.close()
       }

@@ -44,6 +44,13 @@ jobs:
       TAG: ${{ inputs.tag }}
 
     steps:
+    - name: Check out the commit script
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        sparse-checkout: _scripts/release/create-signed-commit.sh
+        sparse-checkout-cone-mode: false
+        persist-credentials: false
+
     - name: Resolve release
       id: release
       shell: bash
@@ -194,7 +201,6 @@ jobs:
     - name: Create the signed update commit
       if: steps.release.outputs.needed == 'true'
       env:
-        BRANCH: opentubex-${{ steps.release.outputs.version }}
         UPSTREAM: ${{ steps.release.outputs.upstream }}
         UPSTREAM_SHA: ${{ steps.release.outputs.upstream_sha }}
         VERSION: ${{ steps.release.outputs.version }}
@@ -204,48 +210,8 @@ jobs:
 
         # Brings the commit into the fork, so the branch can point at it.
         gh api --method POST repos/OpenTubeX/CasaOS-AppStore/merge-upstream -f "branch=${UPSTREAM}" >/dev/null
-        upstream_sha="$UPSTREAM_SHA"
-
-        if gh api "repos/OpenTubeX/CasaOS-AppStore/git/ref/heads/${BRANCH}" >/dev/null 2>&1; then
-          gh api --method PATCH "repos/OpenTubeX/CasaOS-AppStore/git/refs/heads/${BRANCH}" -f "sha=${upstream_sha}" -F force=true >/dev/null
-        else
-          gh api --method POST repos/OpenTubeX/CasaOS-AppStore/git/refs -f "ref=refs/heads/${BRANCH}" -f "sha=${upstream_sha}" >/dev/null
-        fi
-
-        mutation="${RUNNER_TEMP}/casaos-commit.json"
-        response="${RUNNER_TEMP}/casaos-commit-response.json"
-        jq --null-input \
-          --arg query 'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }' \
-          --arg branch "$BRANCH" \
-          --arg expected_head_oid "$upstream_sha" \
-          --arg headline "chore(opentubex): update to ${VERSION}" \
-          --arg path "$COMPOSE_PATH" \
-          --rawfile compose "${RUNNER_TEMP}/docker-compose.yml" \
-          '{
-            query: $query,
-            variables: {
-              input: {
-                branch: { repositoryNameWithOwner: "OpenTubeX/CasaOS-AppStore", branchName: $branch },
-                expectedHeadOid: $expected_head_oid,
-                fileChanges: { additions: [{ path: $path, contents: ($compose | @base64) }] },
-                message: { headline: $headline }
-              }
-            }
-          }' > "$mutation"
-
-        gh api graphql --input "$mutation" > "$response"
-        commit_sha="$(jq --raw-output '.data.createCommitOnBranch.commit.oid // empty' "$response")"
-        if [[ -z "$commit_sha" ]]; then
-          jq .errors "$response" >&2
-          echo '::error::GitHub did not create the CasaOS update commit.'
-          exit 1
-        fi
-
-        # createCommitOnBranch signs with GitHub's key; don't submit unsigned commits.
-        if [[ "$(gh api "repos/OpenTubeX/CasaOS-AppStore/commits/${commit_sha}" --jq .commit.verification.verified)" != true ]]; then
-          echo '::error::GitHub did not report the CasaOS update commit as signed.'
-          exit 1
-        fi
+        bash _scripts/release/create-signed-commit.sh OpenTubeX/CasaOS-AppStore "opentubex-${VERSION}" \
+          "$UPSTREAM_SHA" "chore(opentubex): update to ${VERSION}" "${COMPOSE_PATH}=${RUNNER_TEMP}/docker-compose.yml"
 
     - name: Open the pull request
       if: steps.release.outputs.needed == 'true'

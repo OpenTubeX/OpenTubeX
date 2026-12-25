@@ -1,11 +1,12 @@
 package org.opentubex.app;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.opentubex.app.WebViewTestHelper.dismissTutorial;
+import static org.opentubex.app.WebViewTestHelper.evaluate;
+import static org.opentubex.app.WebViewTestHelper.webView;
 
 import android.Manifest;
 import android.content.pm.PackageManager;
-import android.os.ParcelFileDescriptor;
 import android.util.Base64;
 import android.webkit.WebView;
 
@@ -31,9 +32,7 @@ import java.security.SecureRandom;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 
 
 import okhttp3.tls.HandshakeCertificates;
@@ -49,7 +48,7 @@ public class PairingCameraTest {
         grantCamera();
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             WebView view = webView(scenario);
-            awaitValue(view, "location.protocol === 'https:' && document.readyState === 'complete'", "true");
+            awaitValue(view, "location.protocol === 'https:' && document.readyState === 'complete'", "true", 15);
             // The pairing scanner asks for the rear camera like this.
             evaluate(view,
                 "window.pairingCameraResult = 'pending';" +
@@ -58,7 +57,7 @@ public class PairingCameraTest {
                 "  stream.getTracks().forEach(function(track) { track.stop(); });" +
                 "}, function(error) { window.pairingCameraResult = error.name; });"
             );
-            awaitValue(view, "window.pairingCameraResult", "\"opened\"");
+            awaitValue(view, "window.pairingCameraResult", "\"opened\"", 15);
         }
     }
 
@@ -98,7 +97,7 @@ public class PairingCameraTest {
             try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
                 WebView view = webView(scenario);
                 // This also waits for .app, which renders once the saved settings have loaded.
-                TutorialTestHelper.dismissIfPending(view);
+                dismissTutorial(view);
                 // Point the app at the test server in memory only, so a device
                 // signed in to another server keeps its saved account.
                 evaluate(view, "(() => {" +
@@ -132,7 +131,7 @@ public class PairingCameraTest {
                     awaitValue(view, "__pairingTest.button('Settings.Sync Settings.Pair With Existing Device')?.disabled",
                         "false", 60);
                     evaluate(view, "__pairingTest.button('Settings.Sync Settings.Pair With Existing Device').click()");
-                    awaitValue(view, "!!__pairingTest.button('Settings.Sync Settings.Use Pairing Invite')", "true");
+                    awaitValue(view, "!!__pairingTest.button('Settings.Sync Settings.Use Pairing Invite')", "true", 15);
                     evaluate(view, "__pairingTest.button('Settings.Sync Settings.Use Pairing Invite').click()");
                     awaitValue(view, "!__pairingTest.cameraShown ? 'camera not shown' : " +
                         "(error => !error ? 'still scanning' : " +
@@ -237,47 +236,12 @@ public class PairingCameraTest {
 
     private static void grantCamera() throws Exception {
         String packageName = InstrumentationRegistry.getInstrumentation().getTargetContext().getPackageName();
-        try (ParcelFileDescriptor.AutoCloseInputStream output = new ParcelFileDescriptor.AutoCloseInputStream(
-                InstrumentationRegistry.getInstrumentation().getUiAutomation()
-                    .executeShellCommand("pm grant " + packageName + " " + Manifest.permission.CAMERA))) {
-            while (output.read() != -1) {}
-        }
+        FailureDiagnostics.shell("pm grant " + packageName + " " + Manifest.permission.CAMERA);
         assertEquals("Android must be able to grant camera access for pairing", PackageManager.PERMISSION_GRANTED,
             InstrumentationRegistry.getInstrumentation().getTargetContext().checkSelfPermission(Manifest.permission.CAMERA));
     }
 
-    private static WebView webView(ActivityScenario<MainActivity> scenario) {
-        AtomicReference<WebView> view = new AtomicReference<>();
-        scenario.onActivity(activity -> view.set(activity.getBridge().getWebView()));
-        return view.get();
-    }
-
-    private static void awaitValue(WebView view, String script, String expected) throws Exception {
-        awaitValue(view, script, expected, 15);
-    }
-
     private static void awaitValue(WebView view, String script, String expected, int seconds) throws Exception {
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(seconds);
-        String actual;
-        do {
-            actual = evaluate(view, script);
-            if (expected.equals(actual)) return;
-            Thread.sleep(100);
-        } while (System.nanoTime() < deadline);
-        assertEquals(script, expected, actual);
-    }
-
-    private static String evaluate(WebView view, String script) throws Exception {
-        CountDownLatch evaluated = new CountDownLatch(1);
-        AtomicReference<String> result = new AtomicReference<>();
-        InstrumentationRegistry.getInstrumentation().runOnMainSync(() ->
-            view.evaluateJavascript(script, value -> {
-                result.set(value);
-                evaluated.countDown();
-            })
-        );
-        // Rendering on a busy software-GPU emulator can hold the UI thread for several seconds.
-        assertTrue("WebView responds", evaluated.await(15, TimeUnit.SECONDS));
-        return result.get();
+        WebViewTestHelper.awaitValue(() -> view, script, expected, TimeUnit.SECONDS.toMillis(seconds), null);
     }
 }
