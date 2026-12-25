@@ -113,4 +113,5 @@ async function fetchPopularInfo() {
 useFeedRefreshShortcut(() => !isLoading.value, fetchPopularInfo)
 
 </script>
+<style scoped src="../stickyPageHeader.css" />
 <style scoped src="./Popular.css" />

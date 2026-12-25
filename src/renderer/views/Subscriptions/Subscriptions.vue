@@ -10,7 +10,7 @@
     <FtCard class="card">
       <div
         ref="headerRef"
-        class="subscriptionsHeader"
+        class="pageHeader subscriptionsHeader"
         :class="{
           singleRow: headerFitsOneRow,
           compactTabs,
@@ -2447,4 +2447,5 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped src="../../components/FtSelect/headerSelect.css" />
+<style scoped src="../stickyPageHeader.css" />
 <style scoped src="./Subscriptions.css" />

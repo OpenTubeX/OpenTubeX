@@ -1,6 +1,6 @@
 <template>
   <div>
-    <FtCard class="removedVideosPage">
+    <FtCard class="videoRecordsPage">
       <h2
         class="pageTitle"
         tabindex="-1"
@@ -11,12 +11,12 @@
         />
         {{ t('Removed Videos.Removed Videos') }}
       </h2>
-      <p class="removedVideosDescription">
+      <p class="pageDescription">
         {{ t('Removed Videos.Description') }}
       </p>
       <div
         v-if="!trackingEnabled"
-        class="trackingOff"
+        class="pageNotice"
       >
         <span>{{ t('Removed Videos.Tracking Off') }}</span>
         <FtButton
@@ -61,7 +61,7 @@
       </div>
       <ul
         v-if="filteredVideos.length > 0"
-        class="removedVideoList"
+        class="recordList"
       >
         <FtWindowedListItem
           v-for="(video, index) in filteredVideos"
@@ -74,7 +74,7 @@
           :keep-mounted="video.videoId === highlightedVideoId"
         >
           <RouterLink
-            class="removedVideoThumbnail"
+            class="recordThumbnail"
             :to="`/watch/${video.videoId}`"
             :data-tab-title="video.title || null"
             :data-tab-avatar="video.channelId ? channelAvatar(video.channelId) : null"
@@ -100,9 +100,9 @@
               class="removedVideoDuration"
             >{{ formatDurationAsTimestamp(video.lengthSeconds) }}</span>
           </RouterLink>
-          <div class="removedVideoDetails">
+          <div class="recordDetails">
             <RouterLink
-              class="removedVideoTitle"
+              class="recordTitle"
               :to="`/watch/${video.videoId}`"
               :data-tab-title="video.title || null"
               :data-tab-avatar="video.channelId ? channelAvatar(video.channelId) : null"
@@ -407,4 +407,5 @@ onBeforeUnmount(() => {
 })
 </script>
 
+<style scoped src="../videoRecordsPage.css" />
 <style scoped src="./RemovedVideos.css" />

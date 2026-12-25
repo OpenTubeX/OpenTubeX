@@ -365,4 +365,5 @@ watch(region, () => {
 useFeedRefreshShortcut(() => !isLoading.value[currentTab.value], () => getTrendingInfo(true))
 </script>
 
+<style scoped src="../stickyPageHeader.css" />
 <style scoped src="./Trending.css" />
