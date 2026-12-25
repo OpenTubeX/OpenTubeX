@@ -631,6 +631,22 @@ export function notifyNewSubscriptionChannelErrors(errors, t) {
 }
 
 /**
+ * How many channels a refresh fetches at once. The desktop app fetches a whole
+ * batch when the local API loads each channel with a single page, which its
+ * utility process parses. The other ways also request RSS feeds or watch pages,
+ * whose bursts YouTube answers with HTTP 429, or load the channels from an
+ * Invidious or Yattee server.
+ * @param {'videos' | 'shorts' | 'live' | 'posts'} feed
+ */
+function getSubscriptionFetchConcurrency(feed) {
+  const { getters } = store
+  const loadsOnlyChannelPages = process.env.IS_ELECTRON && !usesInvidiousApi(getters.getBackendPreference) &&
+    (feed === 'posts' || (feed !== 'shorts' && !getters.getUseRssFeeds && !getters.getFastSubscriptionRefresh &&
+      !getters.getShowExactPublishDates && getters.getShowScheduledLiveStreamsFirst))
+  return loadsOnlyChannelPages ? SUBSCRIPTION_FETCH_BATCH_SIZE : SUBSCRIPTION_FETCH_CONCURRENCY
+}
+
+/**
  * mapConcurrently waits for the channels in flight before it rejects, so the
  * refresh, and with it activeRefresh, outlives every worker.
  * @param {{ id: string }[]} channels
@@ -645,7 +661,7 @@ async function fetchSubscriptionsConcurrently(channels, fetchChannel, deferred, 
   const { signal } = refresh.controller
   await mapConcurrently(
     channels,
-    SUBSCRIPTION_FETCH_CONCURRENCY,
+    getSubscriptionFetchConcurrency(refresh.tab),
     async channel => {
       await waitForPlaybackStartup(signal)
       await waitForPageGestures(signal)
