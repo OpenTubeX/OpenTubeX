@@ -66,7 +66,6 @@
           :key="profile._id"
           class="otherProfileIcon"
           :profile="profile"
-          :fallback="profileInitials[profile._id]"
           aria-hidden="true"
         />
       </button>
@@ -171,7 +170,6 @@
                         v-else
                         class="profileChipIcon"
                         :profile="profile"
-                        :fallback="profileInitials[profile._id]"
                         aria-hidden="true"
                       />
                       <bdi>{{ translateProfileName(profile, $t) }}</bdi>
@@ -237,7 +235,6 @@ import {
   subscribeToChannel,
   unsubscribeFromChannel
 } from '../../helpers/channel-subscriptions'
-import { getFirstCharacter } from '../../helpers/strings'
 import { translateProfileName } from '../../helpers/profileSwitching'
 import { placePopup, trackPopupPlacement } from '../../helpers/popupPlacement'
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
@@ -345,19 +342,6 @@ const profileDisplayList = computed(() => {
     ...profileList.value.filter((profile, i) => i !== 0 && !isActiveProfile(profile) && subscribedProfileIdsAtOpen.value.has(profile._id)),
     ...profileList.value.filter((profile, i) => i !== 0 && !isActiveProfile(profile) && !subscribedProfileIdsAtOpen.value.has(profile._id))
   ]
-})
-
-const profileInitials = computed(() => {
-  if (!isProfileDropdownOpen.value && otherSubscribedProfiles.value.length === 0) return {}
-  const locale_ = locale.value
-
-  return profileList.value.reduce((accumulator, profile) => {
-    accumulator[profile._id] = profile.name
-      ? getFirstCharacter(translateProfileName(profile, t), locale_)
-      : ''
-
-    return accumulator
-  }, {})
 })
 
 /** @type {import('vue').ComputedRef<boolean>} */

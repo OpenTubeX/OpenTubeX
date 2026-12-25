@@ -90,7 +90,6 @@
                 <FtProfileIcon
                   class="profileAvatar"
                   :profile="profile"
-                  :fallback="profileInitials[profile._id]"
                 />
                 <span class="profileOptionName">
                   <span
@@ -138,7 +137,6 @@
               <FtProfileIcon
                 class="profileAvatar"
                 :profile="activeProfile"
-                :fallback="activeProfileInitial"
               />
               <span class="profileSummaryText">
                 <strong dir="auto">{{ translateProfileName(activeProfile, t) }}</strong>
@@ -368,7 +366,6 @@ import {
   MIN_THUMBNAIL_SIZE,
   THUMBNAIL_SIZE_STEP
 } from '../../constants/thumbnailSize'
-import { getFirstCharacter } from '../../helpers/strings'
 import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import {
   createQuickSettingCatalog,
@@ -396,7 +393,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['close', 'close-for-action', 'closed', 'update:profile-panel-open'])
 
-const { locale, t } = useI18n()
+const { t } = useI18n()
 const menuTitle = computed(() => props.profilePanelOpen ? t('Profile.Profile Select') : t('Settings.Quick Settings.Quick Settings'))
 const shortViewport = usePhoneLayout('(max-height: 600px)')
 const phoneLayout = computed(() => !props.preview && (props.compactHeader || shortViewport.value))
@@ -419,16 +416,6 @@ const clampMainContentScroll = useScrollClamp(mainScrollRef, mainContentRef, { e
 
 const profileList = computed(() => store.getters.getProfileList)
 const activeProfile = computed(() => store.getters.getActiveProfile)
-
-const activeProfileInitial = computed(() => activeProfile.value?.name
-  ? getFirstCharacter(translateProfileName(activeProfile.value, t), locale.value)
-  : '')
-const profileInitials = computed(() => profileList.value.reduce((initials, profile) => {
-  initials[profile._id] = profile?.name
-    ? getFirstCharacter(translateProfileName(profile, t), locale.value)
-    : ''
-  return initials
-}, {}))
 
 const customThemes = computed(() => store.getters.getCustomThemes)
 const { baseThemeValues, baseThemeNames, baseThemeGroupLabels } = useBaseThemeOptions(customThemes)

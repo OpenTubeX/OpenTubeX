@@ -16,7 +16,6 @@ import { tabMediaCoordinator } from '../tabs/TabMediaCoordinator'
  * @param {object} options
  * @param {import('vuex').Store} options.store
  * @param {(key: string, values?: object) => string} options.t
- * @param {import('vue').Ref<string>} options.locale
  * @param {import('vue-router').RouteLocationNormalizedLoaded} options.route
  * @param {import('vue-router').Router} options.router
  * @param {{ push: Function, go: Function } | null} options.navigation
@@ -38,7 +37,6 @@ import { tabMediaCoordinator } from '../tabs/TabMediaCoordinator'
 export function useCommandPalette({
   store,
   t,
-  locale,
   route,
   router,
   navigation,
@@ -102,7 +100,6 @@ export function useCommandPalette({
     return createCommandPaletteRegistryRef.value({
       t,
       tm: tmWithFallback,
-      locale: locale.value,
       routePath: route.path,
       store,
       downloads: commandPaletteDownloads.value,
