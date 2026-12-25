@@ -1,28 +1,12 @@
 import { DBSettingHandlers } from '../../datastores/handlers/index'
+import { readStored, writeStored } from './deviceStorage.js'
 
 export const TUTORIAL_AUDIENCE_STORAGE_KEY = 'opentubex.tutorial.audience'
 export const TUTORIAL_AUDIENCE_SETTING_ID = 'tutorialAudience'
 export const LAST_USED_VERSION_SETTING_ID = 'lastUsedVersion'
 
-function readLocalStorage(key) {
-  try {
-    return localStorage.getItem(key)
-  } catch (error) {
-    console.error(`Failed to read ${key}`, error)
-    return null
-  }
-}
-
-function writeLocalStorage(key, value) {
-  try {
-    localStorage.setItem(key, value)
-  } catch (error) {
-    console.error(`Failed to save ${key}`, error)
-  }
-}
-
 export function getTutorialAudience(persistedAudience) {
-  const localAudience = readLocalStorage(TUTORIAL_AUDIENCE_STORAGE_KEY)
+  const localAudience = readStored(TUTORIAL_AUDIENCE_STORAGE_KEY)
   if (localAudience === 'completed' || persistedAudience === 'completed') return 'completed'
   return localAudience ?? persistedAudience ?? null
 }
@@ -33,13 +17,13 @@ export function getTutorialAudience(persistedAudience) {
  * tutorial can keep 'new' there, while the database kept the completion.
  */
 export function cacheCompletedTutorialAudience() {
-  if (readLocalStorage(TUTORIAL_AUDIENCE_STORAGE_KEY) !== 'completed') {
-    writeLocalStorage(TUTORIAL_AUDIENCE_STORAGE_KEY, 'completed')
+  if (readStored(TUTORIAL_AUDIENCE_STORAGE_KEY) !== 'completed') {
+    writeStored(TUTORIAL_AUDIENCE_STORAGE_KEY, 'completed')
   }
 }
 
 export async function setTutorialAudience(audience) {
-  writeLocalStorage(TUTORIAL_AUDIENCE_STORAGE_KEY, audience)
+  writeStored(TUTORIAL_AUDIENCE_STORAGE_KEY, audience)
   try {
     await DBSettingHandlers.upsert(TUTORIAL_AUDIENCE_SETTING_ID, audience)
   } catch (error) {
@@ -79,11 +63,11 @@ export async function markTutorialCompleted() {
 }
 
 export function getLastUsedVersion(persistedVersion) {
-  return readLocalStorage('opentubex.lastUsedVersion') ?? persistedVersion ?? null
+  return readStored('opentubex.lastUsedVersion') ?? persistedVersion ?? null
 }
 
 export async function setLastUsedVersion(version, persistedVersion = undefined) {
-  writeLocalStorage('opentubex.lastUsedVersion', version)
+  writeStored('opentubex.lastUsedVersion', version)
   if (persistedVersion === version) return
   try {
     await DBSettingHandlers.upsert(LAST_USED_VERSION_SETTING_ID, version)

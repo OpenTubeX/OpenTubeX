@@ -493,6 +493,7 @@ import {
 import { SETTINGS_SEARCH_SUBPAGE_TITLES } from '../../helpers/settings-search-config'
 import { isComposingKey } from '../../helpers/imeComposition'
 import { isRendered } from '../../helpers/rendered'
+import { readStoredJson, writeStored } from '../../helpers/deviceStorage'
 
 const USING_ELECTRON = !!process.env.IS_ELECTRON
 // Short queries match hundreds of settings, so search renders the best ones
@@ -2284,16 +2285,10 @@ function getCenteredBounds() {
 }
 
 function getInitialBounds() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(SETTINGS_BOUNDS_STORAGE_KEY))
-    if ([saved?.x, saved?.y, saved?.width, saved?.height].every(Number.isFinite)) {
-      hasPlacedBounds = true
-      return clampBounds(saved)
-    }
-  } catch {
-    // Ignore corrupt state and use the centered default.
-  }
-  return getCenteredBounds()
+  const saved = readStoredJson(SETTINGS_BOUNDS_STORAGE_KEY)
+  if (![saved?.x, saved?.y, saved?.width, saved?.height].every(Number.isFinite)) return getCenteredBounds()
+  hasPlacedBounds = true
+  return clampBounds(saved)
 }
 
 // Only a placement the user chose is remembered. Saving the default would pin it
@@ -2302,13 +2297,8 @@ function scheduleBoundsSave() {
   if (!hasPlacedBounds) return
   if (boundsSaveTimer !== null) clearTimeout(boundsSaveTimer)
   boundsSaveTimer = setTimeout(() => {
-    try {
-      localStorage.setItem(SETTINGS_BOUNDS_STORAGE_KEY, JSON.stringify(windowBounds.value))
-    } catch {
-      // Bounds are convenience state; storage can be unavailable or full.
-    } finally {
-      boundsSaveTimer = null
-    }
+    boundsSaveTimer = null
+    writeStored(SETTINGS_BOUNDS_STORAGE_KEY, JSON.stringify(windowBounds.value))
   }, 150)
 }
 </script>

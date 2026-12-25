@@ -3,6 +3,7 @@ import { REMINDER_EARLY_MS, parseNotificationKey } from '../../notificationHisto
 import { isAndroidBackgroundRenderer, suppressAndroidNotifications } from './androidBackgroundSync.js'
 import { cancelAndroidUploadNotifications } from './androidSubscriptionRefresh.js'
 import { getAndroidLiveNotification, parseLiveChannel } from '../../liveNotificationTargets.js'
+import { readStoredJson } from './deviceStorage.js'
 
 const UPLOAD_FEED_TYPES = { video: 'videos', live: 'live', short: 'shorts', post: 'posts' }
 
@@ -114,12 +115,8 @@ const DEFERRED_REMINDER_LIMIT = 200
 
 /** @returns {{ kind: string, path: string, createdAt: number }[]} */
 function readDeferredReminders() {
-  try {
-    const value = JSON.parse(localStorage.getItem(DEFERRED_REMINDERS_KEY) ?? '[]')
-    return Array.isArray(value) ? value : []
-  } catch {
-    return []
-  }
+  const value = readStoredJson(DEFERRED_REMINDERS_KEY)
+  return Array.isArray(value) ? value : []
 }
 
 /** @param {import('../../notificationHistory').NotificationHistoryEntry[]} entries */

@@ -5,6 +5,7 @@ import { createPluralRules, expandMultipleOnlyPluralMessages } from './plurals'
 import { composeLocaleMessages, resolveMessagesWithFallback } from '../../localeComposition'
 // List of locales approved for use
 import activeLocales from '../../../static/locales/activeLocales.json'
+import { readStored, writeStored } from '../helpers/deviceStorage'
 
 export const localeTranslationPercentages = ref(process.env.LOCALE_TRANSLATION_PERCENTAGES)
 
@@ -129,13 +130,7 @@ const STARTUP_LOCALE_KEY = 'opentubex-startup-locale'
  * they arrive while the settings that name the locale are still being read.
  */
 export function preloadStartupLocales() {
-  let locale = null
-  try {
-    locale = localStorage.getItem(STARTUP_LOCALE_KEY)
-  } catch {
-    // Storage can be unavailable; the locale then loads once the settings did.
-  }
-
+  const locale = readStored(STARTUP_LOCALE_KEY)
   const locales = new Set(['en-US'])
   if (activeLocales.includes(locale)) {
     locales.add(locale)
@@ -151,11 +146,7 @@ export function preloadStartupLocales() {
 
 /** @param {string} locale */
 export function rememberStartupLocale(locale) {
-  try {
-    localStorage.setItem(STARTUP_LOCALE_KEY, locale)
-  } catch {
-    // Startup still works when storage is unavailable.
-  }
+  writeStored(STARTUP_LOCALE_KEY, locale)
 }
 
 export async function loadLocale(locale) {

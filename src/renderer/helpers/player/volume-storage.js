@@ -1,3 +1,5 @@
+import { readStoredJson, writeStored } from '../deviceStorage.js'
+
 const VOLUME_KEY = 'playerVolume'
 const MUTED_KEY = 'playerMuted'
 const DEVICE_VOLUMES_KEY = 'playerVolumePerOutputDevice'
@@ -6,11 +8,7 @@ const DEVICE_VOLUMES_KEY = 'playerVolumePerOutputDevice'
  * @returns {Record<string, unknown>}
  */
 function getDeviceVolumes() {
-  try {
-    return JSON.parse(localStorage.getItem(DEVICE_VOLUMES_KEY)) ?? {}
-  } catch {
-    return {}
-  }
+  return readStoredJson(DEVICE_VOLUMES_KEY) ?? {}
 }
 
 /**
@@ -42,14 +40,9 @@ export function getRememberedPlayerVolume(device) {
  */
 export function setRememberedPlayerVolume(volume, muted, device) {
   const clampedVolume = Math.min(1, Math.max(0, volume))
-  try {
-    localStorage.setItem(VOLUME_KEY, clampedVolume.toString())
-    localStorage.setItem(MUTED_KEY, String(muted))
-    if (device !== null && clampedVolume > 0) {
-      localStorage.setItem(DEVICE_VOLUMES_KEY, JSON.stringify({ ...getDeviceVolumes(), [device]: clampedVolume }))
-    }
-  } catch (error) {
-    // The storage can be full. Playback must go on without remembering the volume.
-    console.warn('Unable to remember the volume', error)
+  writeStored(VOLUME_KEY, clampedVolume.toString())
+  writeStored(MUTED_KEY, String(muted))
+  if (device !== null && clampedVolume > 0) {
+    writeStored(DEVICE_VOLUMES_KEY, JSON.stringify({ ...getDeviceVolumes(), [device]: clampedVolume }))
   }
 }

@@ -542,6 +542,7 @@ import { droppedIndex, moveItemByVisibleOffset } from '../../../orderedItems'
 import { useI18n } from 'vue-i18n'
 import store from '../../store/index'
 import { useTabContext } from '../../tabs/TabContext'
+import { readStored, writeStored } from '../../helpers/deviceStorage'
 
 const FtSubscriptionGroupPrompt = defineAsyncComponent(() => import('../../components/FtSubscriptionGroupPrompt/FtSubscriptionGroupPrompt.vue'))
 const FtSubscriptionSettingsPrompt = defineAsyncComponent(() => import('../../components/FtSubscriptionSettingsPrompt/FtSubscriptionSettingsPrompt.vue'))
@@ -805,25 +806,12 @@ function sortByActivityColumn() {
 
 const VIEW_STORAGE_KEY = 'channelsView'
 
-function readListView() {
-  // Blocked site storage throws, which must not break the page
-  try {
-    return localStorage.getItem(VIEW_STORAGE_KEY) === 'list'
-  } catch {
-    return false
-  }
-}
-
 /** The list shows the channels in rows with their groups and activity, and lets several be changed together */
-const isListView = ref(readListView())
+const isListView = ref(readStored(VIEW_STORAGE_KEY) === 'list')
 
 function toggleListView() {
   isListView.value = !isListView.value
-  try {
-    localStorage.setItem(VIEW_STORAGE_KEY, isListView.value ? 'list' : 'grid')
-  } catch (error) {
-    console.error('Failed to save the channel view', error)
-  }
+  writeStored(VIEW_STORAGE_KEY, isListView.value ? 'list' : 'grid')
 }
 
 /**
