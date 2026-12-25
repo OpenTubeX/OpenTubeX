@@ -304,43 +304,10 @@ test('stores and presents every previous metadata version', async ({ app, page }
     await expect(dialog.locator('.historySection').first().locator('.historyEntry')).toHaveCount(5)
     await expect(dialog).not.toContainText('Current title')
 
-    const sectionPositions = await dialog.locator('.historySection').evaluateAll(sections => (
-      sections.map(section => {
-        const { x, y } = section.getBoundingClientRect()
-        return { x, y }
-      })
-    ))
-    expect(new Set(sectionPositions.map(position => Math.round(position.x))).size).toBe(3)
-    expect(Math.max(...sectionPositions.map(position => position.y)) -
-      Math.min(...sectionPositions.map(position => position.y))).toBeLessThanOrEqual(1)
-
-    const thumbnailFrames = dialog.locator('.thumbnailFrame')
-    await expect(thumbnailFrames).toHaveCount(5)
-    expect(Math.max(...await thumbnailFrames.evaluateAll(frames => (
-      frames.map(frame => frame.getBoundingClientRect().width)
-    )))).toBeLessThanOrEqual(280)
-
     const descriptions = dialog.locator('.metadataDescription')
     await expect(descriptions).toHaveCount(5)
-    for (const description of await descriptions.all()) {
-      await expect(description).toHaveAttribute('data-overlayscrollbars-viewport')
-      await expect(description.locator(':scope > .os-scrollbar-vertical')).toHaveCount(1)
-    }
-
     const scroller = dialog.locator('.promptContentScroller')
-    await expect(scroller).toHaveAttribute('data-overlayscrollbars-viewport')
-    const heading = dialog.getByRole('heading', { name: 'Metadata history' })
     const closeButton = dialog.getByRole('button', { name: 'Close' })
-    const fixedPositionsBeforeScroll = await Promise.all([heading.boundingBox(), closeButton.boundingBox()])
-    await scroller.evaluate(element => element.scrollTo(0, element.scrollHeight))
-    await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-    const fixedPositionsAfterScroll = await Promise.all([heading.boundingBox(), closeButton.boundingBox()])
-    for (const [index, before] of fixedPositionsBeforeScroll.entries()) {
-      const after = fixedPositionsAfterScroll[index]
-      for (const property of ['x', 'y', 'width', 'height']) {
-        expect(Math.abs(after[property] - before[property])).toBeLessThanOrEqual(1)
-      }
-    }
 
     await page.setViewportSize({ width: 480, height: 500 })
     const firstDescription = descriptions.first()

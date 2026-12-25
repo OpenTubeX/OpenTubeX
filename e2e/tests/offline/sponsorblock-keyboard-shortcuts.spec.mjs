@@ -48,7 +48,7 @@ async function drafts(page) {
   return page.evaluate(() => window.$store.getters.getSponsorBlockDraftSegmentsByVideoId.jNQXAC9IVRw ?? [])
 }
 
-test('assigns searchable SponsorBlock shortcuts and resets them', async ({ page }, testInfo) => {
+test('assigns searchable SponsorBlock shortcuts and resets them', async ({ page }) => {
   await page.keyboard.press('Shift+?')
   const search = page.locator('.shortcutToolbar').getByRole('searchbox')
   await search.fill('SponsorBlock')
@@ -83,10 +83,9 @@ test('assigns searchable SponsorBlock shortcuts and resets them', async ({ page 
 
   await page.getByRole('button', { name: 'Reset to defaults', exact: true }).click()
   await expect(page.locator('.shortcutButton')).toHaveText(defaultBindings)
-  await page.locator('.keyboardShortcutPrompt').screenshot({ path: testInfo.outputPath('sponsorblock-shortcuts.png') })
 })
 
-test('reserves Space for playback when assigning SponsorBlock shortcuts', async ({ app, page }, testInfo) => {
+test('reserves Space for playback when assigning SponsorBlock shortcuts', async ({ app, page }) => {
   const video = await openVideo(app, page)
   await page.keyboard.press('Shift+?')
   await page.locator('.shortcutToolbar').getByRole('searchbox').fill('SponsorBlock')
@@ -97,7 +96,6 @@ test('reserves Space for playback when assigning SponsorBlock shortcuts', async 
   const conflict = page.locator('.prompt:not([inert])')
   await expect(conflict).toContainText('Toggle play/pause')
   await expect(conflict.getByRole('button', { name: 'Reassign', exact: true })).toHaveCount(0)
-  await conflict.locator('.promptCard').screenshot({ path: testInfo.outputPath('reserved-space-conflict.png') })
   await conflict.getByRole('button', { name: 'Undo', exact: true }).click()
   await expect(start).toHaveText(';')
 
@@ -116,7 +114,7 @@ test('reserves Space for playback when assigning SponsorBlock shortcuts', async 
   await expect(video).toHaveJSProperty('paused', true)
 })
 
-test('creates, ends, opens, cancels and clears drafts with configured shortcuts', async ({ app, page }, testInfo) => {
+test('creates, ends, opens, cancels and clears drafts with configured shortcuts', async ({ app, page }) => {
   const video = await openVideo(app, page)
   await assignShortcuts(page)
   const menu = page.locator('.sponsorBlockSubmissionMenu')
@@ -135,7 +133,6 @@ test('creates, ends, opens, cancels and clears drafts with configured shortcuts'
   await expect(menu).toBeVisible()
   await expect(menu.getByRole('textbox', { name: 'Segment start time' })).toHaveValue('0:02.000')
   await expect(menu.getByRole('textbox', { name: 'Segment end time' })).toHaveValue('0:06.000')
-  await menu.screenshot({ path: testInfo.outputPath('keyboard-created-segment.png') })
   await menu.getByRole('textbox', { name: 'Segment start time' }).focus()
   await page.keyboard.press('Alt+c')
   expect(await drafts(page)).toHaveLength(1)

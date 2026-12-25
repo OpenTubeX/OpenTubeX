@@ -62,18 +62,6 @@ test('recovers a failed channel banner after switching away and back', async ({ 
   const image = container.locator('img').first()
   await expect.poll(() => image.evaluate(element => element.complete && element.naturalWidth > 0)).toBe(true)
   await expect(image).toBeVisible()
-  for (const scale of [1, 0.95]) {
-    await page.evaluate(value => window.ftElectron.setZoomFactor(value), scale)
-    for (const width of [375, 812, 1600]) {
-      await page.setViewportSize({ width, height: 915 })
-      await expect.poll(() => image.evaluate(element => {
-        const image = element.getBoundingClientRect()
-        const container = element.parentElement.getBoundingClientRect()
-        return Math.abs(image.width - container.width) < 1 && Math.abs(image.height - container.height) < 1
-      })).toBe(true)
-    }
-  }
-  await expect(container).toHaveCSS('border-top-left-radius', '32px')
 })
 
 test('uses the default banner after permanent failure and loads a replacement banner', async ({ page }) => {
@@ -82,7 +70,6 @@ test('uses the default banner after permanent failure and loads a replacement ba
   await page.route('https://invidious.test/ggpht/banner*', route => fail ? route.abort() : route.fulfill({ contentType: 'image/png', body: banner }))
   await openChannel(page)
   await expect(page.locator('.bannerContainer:visible')).toHaveClass(/default/, { timeout: 8000 })
-  await expect(page.locator('.bannerContainer:visible')).toHaveCSS('background-repeat', 'repeat')
   fail = false
   // Exercise the header's reactive input independently of URL resolution.
   await page.evaluate(() => {

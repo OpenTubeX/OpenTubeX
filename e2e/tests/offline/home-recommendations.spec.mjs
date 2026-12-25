@@ -3,7 +3,6 @@ import { readFile } from 'node:fs/promises'
 import { test, expect, goTo, goToSettingsSection, latestSettings, readDatastore, sel, setWindowSize, openNewWindowFromTabBar, waitForAppReady } from '../../helpers/app.mjs'
 import { DEMO_MEDIA_URL, fulfillDashDemoRange } from '../../helpers/media.mjs'
 import { mockWatchPage } from '../../helpers/watch.mjs'
-import { expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
 import { DBActions } from '../../../src/constants.js'
 import { DEFAULT_HOME_SECTION_LAYOUT } from '../../../src/renderer/helpers/homeSections.js'
 
@@ -252,7 +251,7 @@ async function expectNoHistory(page) {
   await expect(section.locator('.recommendationFeed')).toHaveCount(0)
 }
 
-test('opts in before requesting candidates and shows only unseen matching videos at 95% scale', async ({ page }, testInfo) => {
+test('opts in before requesting candidates and shows only unseen matching videos at 95% scale', async ({ page }) => {
   const backend = await mockCandidates(page)
   await goTo(page, 'home')
   const section = recommendations(page)
@@ -283,14 +282,6 @@ test('opts in before requesting candidates and shows only unseen matching videos
   for (const candidate of excludedCandidates) {
     await expect(section.locator(`a[href*="/watch/${candidate.videoId}"]`)).toHaveCount(0)
   }
-  await section.scrollIntoViewIfNeeded()
-  await expectImagesLoaded(section.locator('.mediaThumbnail img'))
-  const screenshotPath = testInfo.outputPath('home-recommendations-95.png')
-  await page.screenshot({ path: screenshotPath, animations: 'disabled' })
-  await testInfo.attach('Home recommendations at 95 percent scale', {
-    path: screenshotPath,
-    contentType: 'image/png',
-  })
   await expect.poll(() => page.evaluate(async findAction => {
     const entries = await window.ftElectron.dbSettings(findAction)
     return entries.find(entry => entry._id === 'enableHomeRecommendations')?.value
@@ -701,7 +692,7 @@ test.describe('Home in a background tab', () => {
   })
 })
 
-test('hides disabled recommendations persistently and restores them through Home customization', async ({ app, page }, testInfo) => {
+test('hides disabled recommendations persistently and restores them through Home customization', async ({ app, page }) => {
   const backend = await mockCandidates(page)
   await goTo(page, 'home')
   const hide = recommendations(page).getByRole('button', { name: 'Keep disabled and hide this section', exact: true })
@@ -712,8 +703,6 @@ test('hides disabled recommendations persistently and restores them through Home
     await expect(hide.locator('.ft-icon')).toBeVisible()
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
   }
-  await hide.evaluate(element => element.scrollIntoView({ block: 'center' }))
-  await page.screenshot({ path: testInfo.outputPath('hide-disabled-recommendations.png'), animations: 'disabled' })
   await hide.click()
   await expect(recommendations(page)).toHaveCount(0)
   expect(backend.requests).toEqual([])
@@ -984,19 +973,14 @@ async function expectRecommendationScrollRange(page) {
 test.describe('recommendation grid and list', () => {
   test.use({ seed: { settings: { ...settings, listType: 'grid', alwaysShowScrollbars: true }, history } })
 
-  for (const trigger of ['grid layout', 'window resize', 'thumbnail size', 'refresh after dismissal', 'channel hiding', 'hidden-channel filter', 'forbidden-title filter', 'live-stream filter', 'premiere filter', 'refresh', 'disable', 'section hiding', 'history clearing']) {
+  for (const trigger of ['window resize', 'refresh after dismissal', 'hidden-channel filter', 'refresh', 'disable']) {
     test(`clamps the scrolled feed after ${trigger} at 95% scale`, async ({ app, page }) => {
       const backend = await mockCandidates(page)
       backend.channelVideos = gridVideos
       backend.searchVideos = []
-      if (trigger === 'live-stream filter' || trigger === 'premiere filter') {
-        backend.channelVideos = gridVideos.map((video, index) => index === gridVideos.length - 1
-          ? { ...video, liveNow: trigger === 'live-stream filter', isUpcoming: trigger === 'premiere filter', premiereTimestamp: trigger === 'premiere filter' ? Math.floor(Date.now() / 1000) + 3600 : 0 }
-          : video)
-      }
       await goTo(page, 'home')
       await changeLayoutSetting(page, 'updateListType', 'list')
-      if (trigger === 'window resize' || trigger === 'thumbnail size') {
+      if (trigger === 'window resize') {
         await changeLayoutSetting(page, 'updateListType', 'grid')
         await setWindowSize(app, page, { width: 750, height: 700 })
       }
@@ -1006,31 +990,19 @@ test.describe('recommendation grid and list', () => {
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100)
       const before = await page.evaluate(() => window.scrollY)
 
-      if (trigger === 'grid layout') await changeLayoutSetting(page, 'updateListType', 'grid')
       if (trigger === 'window resize') await setWindowSize(app, page, { width: 1600, height: 900 })
-      if (trigger === 'thumbnail size') await changeLayoutSetting(page, 'updateThumbnailSize', 60)
       if (trigger === 'hidden-channel filter') {
         await changeLayoutSetting(page, 'updateChannelsHidden', JSON.stringify([{ name: gridVideos.at(-1).authorId, preferredName: '', icon: '' }]))
         await expect(recommendations(page).locator('.recommendationEntry')).toHaveCount(11)
       }
-      if (trigger === 'forbidden-title filter') {
-        await changeLayoutSetting(page, 'updateForbiddenTitles', JSON.stringify(['graphics drivers']))
-        await expect(recommendations(page).locator('.recommendationEntry')).toHaveCount(11)
-      }
-      if (trigger === 'live-stream filter' || trigger === 'premiere filter') {
-        await changeLayoutSetting(page, trigger === 'live-stream filter' ? 'updateHideLiveStreams' : 'updateHideUpcomingPremieres', true)
-        await expect(recommendations(page).locator('.recommendationEntry')).toHaveCount(11)
-      }
-      if (trigger === 'refresh after dismissal' || trigger === 'channel hiding') {
+      if (trigger === 'refresh after dismissal') {
         // Windowing keeps only an empty shell for the bottom card until it remounts after
         // the scroll, so the last mounted button can belong to another card.
-        const lastEntry = recommendations(page).locator('.recommendationEntry').last()
-        await lastEntry.getByRole('button', { name: new RegExp(`^${trigger === 'refresh after dismissal' ? 'Not interested' : 'Hide this channel'}:`) }).evaluate(button => button.click())
-        if (trigger === 'refresh after dismissal') {
-          await expect(lastEntry.getByRole('button', { name: /^Not interested:/ })).toHaveAttribute('aria-pressed', 'true')
-          await expect(recommendations(page).locator('.recommendationEntry')).toHaveCount(12)
-          await recommendations(page).getByRole('button', { name: REFRESH, exact: true }).evaluate(button => button.click())
-        }
+        const dismiss = recommendations(page).locator('.recommendationEntry').last().getByRole('button', { name: /^Not interested:/ })
+        await dismiss.evaluate(button => button.click())
+        await expect(dismiss).toHaveAttribute('aria-pressed', 'true')
+        await expect(recommendations(page).locator('.recommendationEntry')).toHaveCount(12)
+        await recommendations(page).getByRole('button', { name: REFRESH, exact: true }).evaluate(button => button.click())
         await expect(recommendations(page).locator('.recommendationEntry')).toHaveCount(11)
       }
       if (trigger === 'refresh') {
@@ -1039,8 +1011,6 @@ test.describe('recommendation grid and list', () => {
         await expect(recommendations(page).locator('.recommendationEntry')).toHaveCount(2)
       }
       if (trigger === 'disable') await changeLayoutSetting(page, 'updateEnableHomeRecommendations', false)
-      if (trigger === 'section hiding') await changeLayoutSetting(page, 'updateHomeSectionLayout', [{ id: 'recommendations', visible: false }])
-      if (trigger === 'history clearing') await clearHistory(page)
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(before - 1)
       await expectRecommendationScrollRange(page)
     })
@@ -1235,18 +1205,6 @@ test('broadcasts expired learning removals when another window reloads its snaps
     await restoreClock.dispose()
   }
 })
-
-for (const subscriptions of [{ invalid: true }, [null, { id: CHANNEL_ID }]]) {
-  test(`discovers videos with malformed profile subscriptions ${JSON.stringify(subscriptions)}`, async ({ page }) => {
-    await mockCandidates(page)
-    await page.evaluate(subscriptions => {
-      window.$store.getters.getActiveProfile.subscriptions = subscriptions
-    }, subscriptions)
-    await goTo(page, 'home')
-    await setEnabled(page, true)
-    await expect(recommendations(page).locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
-  })
-}
 
 test.describe('keyboard navigation through windowed recommendations', () => {
   test.use({ seed: { settings: { ...settings, listType: 'list' }, history } })

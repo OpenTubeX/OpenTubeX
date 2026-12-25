@@ -1,5 +1,5 @@
-import { test, expect, goTo, setWindowSize, defaultThemeClass } from '../../helpers/app.mjs'
-import { fulfillVisualFixture, expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
+import { test, expect, goTo, setWindowSize } from '../../helpers/app.mjs'
+import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 const description = 'A playlist with a long description that should leave plenty of room for its videos. '.repeat(80)
 
@@ -25,7 +25,7 @@ test.describe('playlist description', { tag: '@scale' }, () => {
     }
   })
 
-  test('keeps the grid header compact and the full description scrollable', async ({ app, page, attachScreenshot }) => {
+  test('keeps the grid header compact and the full description scrollable', async ({ app, page }) => {
     await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
     await goTo(page, 'userplaylists')
     await page.getByRole('link', { name: 'Playlist with a long description', exact: true }).click()
@@ -58,14 +58,6 @@ test.describe('playlist description', { tag: '@scale' }, () => {
         element.scrollTop = element.scrollHeight
         return Math.abs(element.scrollHeight - element.clientHeight - element.scrollTop)
       })).toBeLessThanOrEqual(1)
-    }
-
-    await scroller.evaluate(element => { element.scrollTop = 0 })
-    await expectImagesLoaded(page.locator('.playlistItemsCard .thumbnailImage'))
-    for (const theme of ['dark', 'light']) {
-      await page.emulateMedia({ colorScheme: theme })
-      await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
-      await attachScreenshot(`compact playlist description ${theme}`)
     }
 
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })

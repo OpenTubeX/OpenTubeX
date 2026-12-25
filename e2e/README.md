@@ -139,18 +139,10 @@ To update the full-window README images in both themes, run
 for prerequisites and the fixed video timestamp. This capture runs separately
 from the test suites below.
 
-Failures always attach a screenshot. Passing tests do not need to attach
-screenshots, including tests with visual assertions.
-
-Use `attachScreenshot` when a capture is useful for preparing a release-note
-image. Follow the instructions under "Images" in `release-notes/README.md`;
-screenshots are optional test artifacts, not part of the assertions:
-
-```js
-test('...', async ({ page, attachScreenshot }) => {
-  await attachScreenshot('subscriptions feed')
-})
-```
+Failures always attach a screenshot. Committed tests take none for passing
+runs, including tests with visual assertions. Write a throwaway test with
+`captureAppFramebuffer` for release-note and pull request images, and follow
+"Images" in `release-notes/README.md`.
 
 To (re-)record fixtures after YouTube-facing changes or for new tests:
 

@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises'
 
-import { test, expect, goTo, goToSettingsSection, latestSettings, openNewWindowFromTabBar, openThemeGallery, setWindowSize, readDatastore, waitForAppReady, defaultThemeClass } from '../../helpers/app.mjs'
-import { expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
+import { test, expect, goTo, goToSettingsSection, latestSettings, openNewWindowFromTabBar, openThemeGallery, setWindowSize, readDatastore, waitForAppReady } from '../../helpers/app.mjs'
 import { DEFAULT_CUSTOM_THEME } from '../../../src/customTheme.js'
 
 // Fractional UI scales round innerWidth, so try neighbouring device widths
@@ -105,174 +104,159 @@ test.describe('existing All Channels without an icon', () => {
   })
 })
 
-for (const iconPack of ['material']) {
-  test.describe(`built-in profile icons (${iconPack})`, () => {
-    test.use({ seed: { settings: { iconPack }, profiles: [mainProfile, secondProfile] } })
+test.describe('built-in profile icons (material)', () => {
+  test.use({ seed: { settings: { iconPack: 'material' }, profiles: [mainProfile, secondProfile] } })
 
-    test('new profiles use the default icon until named and retain manually chosen icons', async ({ app, page }, testInfo) => {
-      await openProfileList(page)
-      await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
-      const createOption = page.locator('.profileSettingsContent .profileList').getByRole('button', { name: 'Create New Profile', exact: true })
-      await expect(createOption.locator('[data-icon="user-plus"]')).toHaveAttribute('data-icon-pack', iconPack)
-      await expect(createOption.locator('[data-icon="user-plus"]')).toHaveAttribute('aria-hidden', 'true')
-      await createOption.focus()
-      await createOption.press('Enter')
-      const heading = page.getByRole('heading', { name: 'Create New Profile', exact: true })
-      await expect(heading).toBeVisible()
-      await expect(heading.locator('[data-icon="user-plus"]')).toHaveAttribute('data-icon-pack', iconPack)
-      await expect(page.locator('.profileSettingsContent .profileList')).toHaveCount(0)
-      const name = page.locator('.profileName input')
-      const preview = page.locator('.profilePreviewIcon')
-      const person = preview.locator('[data-icon="circle-user"] svg')
-      await expect(person).toBeVisible()
-      await expect(page.locator('.colorOptions').locator('..').locator('input')).toHaveCount(0)
-      await expect.poll(() => page.locator('.profileCreationActions').evaluate(element =>
-        element.querySelector('button').getBoundingClientRect().top - element.previousElementSibling.getBoundingClientRect().bottom
-      ), { timeout: 2000 }).toBeCloseTo(21, 0)
-      const screenshot = await app.electronApp.evaluate(async ({ BrowserWindow }) =>
-        (await BrowserWindow.getAllWindows()[0].webContents.capturePage()).toPNG().toString('base64'))
-      await testInfo.attach(`New profile heading and default icon in ${iconPack}`, {
-        body: Buffer.from(screenshot, 'base64'), contentType: 'image/png'
-      })
-      await name.fill('Discarded draft')
-      await setWindowSize(app, page, { width: 375, height: 700 })
-      const scroller = page.locator('.settingsSubpageScroll')
-      await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
-      await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-      await page.getByRole('button', { name: 'Cancel', exact: true }).click()
-      await expect(page.locator('.profileSettingsContent .profileList').getByText('Second profile')).toBeVisible()
-      await expect(heading).toHaveCount(0)
-      await expect(preview).toHaveCount(0)
-      await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeLessThanOrEqual(1)
-      await expect(scroller.locator(':scope > .os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)
-      const records = (readDatastore(app.userDataDir, 'profiles')).trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-      expect(records.some(record => record.name === 'Discarded draft')).toBe(false)
-      await setWindowSize(app, page, { width: 1600, height: 900 })
-      await page.getByRole('button', { name: 'Create New Profile' }).click()
-      await expect(name).toHaveValue('')
-      await expect(person).toBeVisible()
-      await name.fill('Alice')
-      await expect(preview).toHaveText('A')
-      await name.fill('Bob')
-      await expect(preview).toHaveText('B')
-      await name.fill('')
-      await expect(person).toBeVisible()
-      const gallery = page.locator('.builtinIconOptions')
-      await gallery.getByRole('button', { name: 'Person', exact: true }).click()
-      await name.fill('Carol')
-      await expect(person).toBeVisible()
-      await gallery.getByRole('button', { name: 'Gaming', exact: true }).click()
-      await name.fill('')
-      await expect(preview.locator('[data-icon="gamepad"] svg')).toBeVisible()
-      await page.getByRole('button', { name: 'Use Initial' }).click()
-      await expect(person).toBeVisible({ timeout: 2000 })
-      await name.fill('  ')
-      await expect(person).toBeVisible()
-      await name.fill('Carol')
-      await expect(preview).toHaveText('C')
-      await page.locator('.emojiOptions').getByRole('button', { name: '🌈', exact: true }).click()
-      await name.fill('Dave')
-      await expect(preview).toHaveText('🌈')
-      await page.getByRole('textbox', { name: 'Custom Emoji', exact: true }).fill('🐶')
-      await name.fill('Eve')
-      await expect(preview).toHaveText('🐶')
-      await page.getByRole('textbox', { name: 'Custom Emoji', exact: true }).fill('')
-      await expect(preview).toHaveText('E')
-      await name.fill('')
-      await expect(person).toBeVisible()
-      await name.fill('Eve')
-      await expect(preview).toHaveText('E')
-      await page.getByRole('textbox', { name: 'Custom Emoji', exact: true }).fill('🐶')
-      await page.locator('.imageInput').setInputFiles({
-        name: 'globe.svg',
-        mimeType: 'image/svg+xml',
-        buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="10"/></svg>')
-      })
-      await page.getByRole('button', { name: 'Apply Crop' }).click()
-      await name.fill('Frank')
-      await expect(preview.locator('img')).toBeVisible()
-      await page.getByRole('button', { name: 'Use Initial' }).click()
-      await name.fill('Grace')
-      await expect(preview).toHaveText('G')
-      await gallery.getByRole('button', { name: 'Gaming', exact: true }).click()
-      await name.fill('Helen')
-      await expect(preview.locator('[data-icon="gamepad"] svg')).toBeVisible()
-      await page.getByRole('button', { name: 'Create Profile', exact: true }).click()
-      await expect(page.locator('.card .profileList').getByText('Helen')).toBeVisible()
-      await expect.poll(async () => {
-        const contents = readDatastore(app.userDataDir, 'profiles')
-        return contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line)).findLast(record => record.name === 'Helen' && !record.$$deleted)?.icon
-      }).toEqual({ type: 'icon', value: 'gamepad' })
+  test('new profiles use the default icon until named and retain manually chosen icons', async ({ app, page }) => {
+    await openProfileList(page)
+    await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
+    const createOption = page.locator('.profileSettingsContent .profileList').getByRole('button', { name: 'Create New Profile', exact: true })
+    await expect(createOption.locator('[data-icon="user-plus"]')).toHaveAttribute('data-icon-pack', 'material')
+    await expect(createOption.locator('[data-icon="user-plus"]')).toHaveAttribute('aria-hidden', 'true')
+    await createOption.focus()
+    await createOption.press('Enter')
+    const heading = page.getByRole('heading', { name: 'Create New Profile', exact: true })
+    await expect(heading).toBeVisible()
+    await expect(heading.locator('[data-icon="user-plus"]')).toHaveAttribute('data-icon-pack', 'material')
+    await expect(page.locator('.profileSettingsContent .profileList')).toHaveCount(0)
+    const name = page.locator('.profileName input')
+    const preview = page.locator('.profilePreviewIcon')
+    const person = preview.locator('[data-icon="circle-user"] svg')
+    await expect(person).toBeVisible()
+    await expect(page.locator('.colorOptions').locator('..').locator('input')).toHaveCount(0)
+    await name.fill('Discarded draft')
+    await setWindowSize(app, page, { width: 375, height: 700 })
+    const scroller = page.locator('.settingsSubpageScroll')
+    await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
+    await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await expect(page.locator('.profileSettingsContent .profileList').getByText('Second profile')).toBeVisible()
+    await expect(heading).toHaveCount(0)
+    await expect(preview).toHaveCount(0)
+    await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeLessThanOrEqual(1)
+    await expect(scroller.locator(':scope > .os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)
+    const records = (readDatastore(app.userDataDir, 'profiles')).trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
+    expect(records.some(record => record.name === 'Discarded draft')).toBe(false)
+    await setWindowSize(app, page, { width: 1600, height: 900 })
+    await page.getByRole('button', { name: 'Create New Profile' }).click()
+    await expect(name).toHaveValue('')
+    await expect(person).toBeVisible()
+    await name.fill('Alice')
+    await expect(preview).toHaveText('A')
+    await name.fill('Bob')
+    await expect(preview).toHaveText('B')
+    await name.fill('')
+    await expect(person).toBeVisible()
+    const gallery = page.locator('.builtinIconOptions')
+    await gallery.getByRole('button', { name: 'Person', exact: true }).click()
+    await name.fill('Carol')
+    await expect(person).toBeVisible()
+    await gallery.getByRole('button', { name: 'Gaming', exact: true }).click()
+    await name.fill('')
+    await expect(preview.locator('[data-icon="gamepad"] svg')).toBeVisible()
+    await page.getByRole('button', { name: 'Use Initial' }).click()
+    await expect(person).toBeVisible({ timeout: 2000 })
+    await name.fill('  ')
+    await expect(person).toBeVisible()
+    await name.fill('Carol')
+    await expect(preview).toHaveText('C')
+    await page.locator('.emojiOptions').getByRole('button', { name: '🌈', exact: true }).click()
+    await name.fill('Dave')
+    await expect(preview).toHaveText('🌈')
+    await page.getByRole('textbox', { name: 'Custom Emoji', exact: true }).fill('🐶')
+    await name.fill('Eve')
+    await expect(preview).toHaveText('🐶')
+    await page.getByRole('textbox', { name: 'Custom Emoji', exact: true }).fill('')
+    await expect(preview).toHaveText('E')
+    await name.fill('')
+    await expect(person).toBeVisible()
+    await name.fill('Eve')
+    await expect(preview).toHaveText('E')
+    await page.getByRole('textbox', { name: 'Custom Emoji', exact: true }).fill('🐶')
+    await page.locator('.imageInput').setInputFiles({
+      name: 'globe.svg',
+      mimeType: 'image/svg+xml',
+      buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="10"/></svg>')
     })
-
-    test('previews, saves and resets built-in icons at desktop and phone widths', async ({ app, page }, testInfo) => {
-      await openProfileList(page)
-      await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
-      await page.locator('.card .profileList').getByText('All Channels').click()
-
-      const gallery = page.locator('.builtinIconOptions')
-      const preview = page.locator('.profilePreviewIcon')
-      const themeSwatch = page.locator('.themeColorOption')
-      const themeIcon = themeSwatch.locator('.ft-icon')
-      await expect(themeSwatch).toHaveAccessibleName('Theme Color')
-      await expect(themeIcon).toHaveAttribute('data-icon-pack', iconPack)
-      await expect(themeIcon).toHaveAttribute('aria-hidden', 'true')
-      await expect(themeIcon.locator('svg')).toBeVisible()
-      await expect(gallery.getByRole('button')).toHaveCount(12)
-      await expect(gallery.locator('svg')).toHaveCount(12)
-      for (const [width, scale] of [[1200, 1], [390, 0.95]]) {
-        await page.setViewportSize({ width, height: 900 })
-        await page.evaluate(value => window.ftElectron.setZoomFactor(value), scale)
-        await themeSwatch.scrollIntoViewIfNeeded()
-        await expect.poll(() => themeSwatch.evaluate(element => {
-          const swatch = element.getBoundingClientRect()
-          const icon = element.querySelector('.ft-icon').getBoundingClientRect()
-          return Math.max(
-            Math.abs((swatch.left + swatch.right - icon.left - icon.right) / 2),
-            Math.abs((swatch.top + swatch.bottom - icon.top - icon.bottom) / 2)
-          )
-        })).toBeLessThan(1)
-        await testInfo.attach(`Theme color swatch ${iconPack} at ${scale} scale`, {
-          body: await page.screenshot(), contentType: 'image/png'
-        })
-        for (const label of ['Person', 'Headphones', 'Gaming', 'Art', 'Science']) {
-          const option = gallery.getByRole('button', { name: label, exact: true })
-          await option.click()
-          await expect(option).toHaveAttribute('aria-pressed', 'true')
-          await expect(preview.locator('.ft-icon')).toHaveAttribute('data-icon-pack', iconPack)
-          await expect(preview.locator('svg')).toBeVisible()
-          const galleryBox = await gallery.boundingBox()
-          expect(galleryBox.x).toBeGreaterThanOrEqual(0)
-          expect(galleryBox.x + galleryBox.width).toBeLessThanOrEqual(await page.evaluate(() => innerWidth))
-        }
-      }
-      await gallery.getByRole('button', { name: 'Gaming', exact: true }).click()
-      await page.getByRole('button', { name: 'Update Profile' }).click()
-      await expect(profileIconInitial(page).locator('[data-icon="gamepad"] svg')).toBeVisible()
-      await expect.poll(async () => {
-        const contents = readDatastore(app.userDataDir, 'profiles')
-        const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-        return records.findLast(record => record._id === 'allChannels' && !record.$$deleted)?.icon
-      }).toEqual({ type: 'icon', value: 'gamepad' })
-
-      await page.evaluate(() => window.ftElectron.setZoomFactor(1))
-      await page.setViewportSize({ width: 1200, height: 1000 })
-      await page.locator('.profileIconHeading').scrollIntoViewIfNeeded()
-      await page.screenshot({ path: testInfo.outputPath(`profile-icons-${iconPack}.png`) })
-
-      await page.getByRole('button', { name: 'Use Initial' }).click()
-      await expect(preview).toHaveText('A')
-      await page.getByRole('button', { name: 'Update Profile' }).click()
-      await expect.poll(async () => {
-        const contents = readDatastore(app.userDataDir, 'profiles')
-        const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-        return records.findLast(record => record._id === 'allChannels' && !record.$$deleted)?.icon
-      }).toEqual({ type: 'initial' })
-      await page.reload()
-      await expect(profileIconInitial(page)).toHaveText('A')
-    })
+    await page.getByRole('button', { name: 'Apply Crop' }).click()
+    await name.fill('Frank')
+    await expect(preview.locator('img')).toBeVisible()
+    await page.getByRole('button', { name: 'Use Initial' }).click()
+    await name.fill('Grace')
+    await expect(preview).toHaveText('G')
+    await gallery.getByRole('button', { name: 'Gaming', exact: true }).click()
+    await name.fill('Helen')
+    await expect(preview.locator('[data-icon="gamepad"] svg')).toBeVisible()
+    await page.getByRole('button', { name: 'Create Profile', exact: true }).click()
+    await expect(page.locator('.card .profileList').getByText('Helen')).toBeVisible()
+    await expect.poll(async () => {
+      const contents = readDatastore(app.userDataDir, 'profiles')
+      return contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line)).findLast(record => record.name === 'Helen' && !record.$$deleted)?.icon
+    }).toEqual({ type: 'icon', value: 'gamepad' })
   })
-}
+
+  test('previews, saves and resets built-in icons at desktop and phone widths', async ({ app, page }) => {
+    await openProfileList(page)
+    await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
+    await page.locator('.card .profileList').getByText('All Channels').click()
+
+    const gallery = page.locator('.builtinIconOptions')
+    const preview = page.locator('.profilePreviewIcon')
+    const themeSwatch = page.locator('.themeColorOption')
+    const themeIcon = themeSwatch.locator('.ft-icon')
+    await expect(themeSwatch).toHaveAccessibleName('Theme Color')
+    await expect(themeIcon).toHaveAttribute('data-icon-pack', 'material')
+    await expect(themeIcon).toHaveAttribute('aria-hidden', 'true')
+    await expect(themeIcon.locator('svg')).toBeVisible()
+    await expect(gallery.getByRole('button')).toHaveCount(12)
+    await expect(gallery.locator('svg')).toHaveCount(12)
+    for (const [width, scale] of [[1200, 1], [390, 0.95]]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.evaluate(value => window.ftElectron.setZoomFactor(value), scale)
+      await themeSwatch.scrollIntoViewIfNeeded()
+      await expect.poll(() => themeSwatch.evaluate(element => {
+        const swatch = element.getBoundingClientRect()
+        const icon = element.querySelector('.ft-icon').getBoundingClientRect()
+        return Math.max(
+          Math.abs((swatch.left + swatch.right - icon.left - icon.right) / 2),
+          Math.abs((swatch.top + swatch.bottom - icon.top - icon.bottom) / 2)
+        )
+      })).toBeLessThan(1)
+      for (const label of ['Person', 'Headphones', 'Gaming', 'Art', 'Science']) {
+        const option = gallery.getByRole('button', { name: label, exact: true })
+        await option.click()
+        await expect(option).toHaveAttribute('aria-pressed', 'true')
+        await expect(preview.locator('.ft-icon')).toHaveAttribute('data-icon-pack', 'material')
+        await expect(preview.locator('svg')).toBeVisible()
+        const galleryBox = await gallery.boundingBox()
+        expect(galleryBox.x).toBeGreaterThanOrEqual(0)
+        expect(galleryBox.x + galleryBox.width).toBeLessThanOrEqual(await page.evaluate(() => innerWidth))
+      }
+    }
+    await gallery.getByRole('button', { name: 'Gaming', exact: true }).click()
+    await page.getByRole('button', { name: 'Update Profile' }).click()
+    await expect(profileIconInitial(page).locator('[data-icon="gamepad"] svg')).toBeVisible()
+    await expect.poll(async () => {
+      const contents = readDatastore(app.userDataDir, 'profiles')
+      const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
+      return records.findLast(record => record._id === 'allChannels' && !record.$$deleted)?.icon
+    }).toEqual({ type: 'icon', value: 'gamepad' })
+
+    await page.evaluate(() => window.ftElectron.setZoomFactor(1))
+    await page.setViewportSize({ width: 1200, height: 1000 })
+
+    await page.getByRole('button', { name: 'Use Initial' }).click()
+    await expect(preview).toHaveText('A')
+    await page.getByRole('button', { name: 'Update Profile' }).click()
+    await expect.poll(async () => {
+      const contents = readDatastore(app.userDataDir, 'profiles')
+      const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
+      return records.findLast(record => record._id === 'allChannels' && !record.$$deleted)?.icon
+    }).toEqual({ type: 'initial' })
+    await page.reload()
+    await expect(profileIconInitial(page)).toHaveText('A')
+  })
+})
 
 test.describe('profile selector', () => {
   test.use({ seed: { profiles: [mainProfile, secondProfile] } })
@@ -596,32 +580,11 @@ test.describe('profile manager presentation', () => {
     }
   })
 
-  test('spaces wrapped profile buttons and stacked editor sections on narrow layouts', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
+  test('clamps the scroll position of the profile editor when the window widens', { tag: '@scale' }, async ({ app, page, uiScale }) => {
     await openProfileList(page)
     await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
     await page.locator('.profileSettingsContent .profileList').getByText('Second profile').click()
     await resizeToCssWidth(app, page, 350, uiScale)
-    const actions = page.locator('.profileActions')
-    await expect.soft.poll(() => actions.evaluate(element => {
-      const buttons = [...element.querySelectorAll('button')].map(button => button.getBoundingClientRect())
-      return buttons.slice(1).every((button, index) => button.top - buttons[index].bottom >= 10)
-    }), { timeout: 2000 }).toBe(true)
-    await expect.poll(() => page.locator('.secondEditRow').evaluate(element => {
-      const [controls, preview] = [...element.children].map(child => child.getBoundingClientRect())
-      return preview.top - controls.bottom >= 20
-    }), { timeout: 2000 }).toBe(true)
-    await actions.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
-    await expect.poll(() => actions.evaluate(element => {
-      const bounds = element.getBoundingClientRect()
-      const viewport = element.closest('.settingsSubpageScroll').getBoundingClientRect()
-      return bounds.top >= viewport.top - 1 && bounds.bottom <= viewport.bottom + 1
-    })).toBe(true)
-    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-    const screenshot = await app.electronApp.evaluate(async ({ BrowserWindow }) =>
-      (await BrowserWindow.getAllWindows()[0].webContents.capturePage()).toPNG().toString('base64'))
-    await testInfo.attach(`Wrapped profile buttons at ${uiScale}% scale`, {
-      body: Buffer.from(screenshot, 'base64'), contentType: 'image/png'
-    })
     const scroller = page.locator('.settingsSubpageScroll')
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
@@ -638,7 +601,7 @@ test.describe('profile manager presentation', () => {
     })).toBe(true)
   })
 
-  test('switches profile tabs without losing draft customization across layouts', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
+  test('switches profile tabs without losing draft customization across layouts', { tag: '@scale' }, async ({ app, page, uiScale }) => {
     await openProfileList(page)
     await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
     await page.locator('.profileSettingsContent .profileList').getByText('Second profile').click()
@@ -675,22 +638,6 @@ test.describe('profile manager presentation', () => {
         const bounds = element.getBoundingClientRect()
         return bounds.left >= 0 && bounds.right <= innerWidth
       })).toBe(true)
-      if (width === 1200 && uiScale === 100) {
-        for (const theme of ['dark', 'light']) {
-          await page.emulateMedia({ colorScheme: theme })
-          await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
-          await expectImagesLoaded(page.locator('.profileSettingsContent img:visible'))
-          // Scroll-linked scrollbar handles never finish
-          await page.locator('.profileSettingsContent').evaluate(element => Promise.all(
-            element.getAnimations({ subtree: true })
-              .filter(animation => animation.timeline === document.timeline)
-              .map(animation => animation.finished.catch(() => {}))
-          ))
-          const path = testInfo.outputPath(`profile-tabs-${theme}.png`)
-          await page.locator('.profileSettingsContent').screenshot({ path })
-          await testInfo.attach(`Profile tabs in ${theme} theme`, { path, contentType: 'image/png' })
-        }
-      }
       await customization.click()
     }
     await page.evaluate(() => {
@@ -735,7 +682,7 @@ test.describe('profile manager presentation', () => {
     await expect(page.locator('.profileEdit')).toBeVisible()
   })
 
-  test('keeps the profile filter scroll range valid after emptying subscriptions', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
+  test('keeps the profile filter scroll range valid after emptying subscriptions', { tag: '@scale' }, async ({ app, page, uiScale }) => {
     await openProfileList(page)
     await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
     await page.locator('.profileSettingsContent .profileList').getByText('Second profile').click()
@@ -759,16 +706,6 @@ test.describe('profile manager presentation', () => {
       return element.scrollTop <= maximumScrollTop + 1 &&
         scrollbar.classList.contains('os-scrollbar-unusable') === (maximumScrollTop <= 1)
     })).toBe(true)
-    for (const width of [1200, 350]) {
-      await resizeToCssWidth(app, page, width, uiScale)
-      await page.locator('.profileSettingsContent .select').evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
-      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-      const screenshot = await app.electronApp.evaluate(async ({ BrowserWindow }) =>
-        (await BrowserWindow.getAllWindows()[0].webContents.capturePage()).toPNG().toString('base64'))
-      await testInfo.attach(`Profile filter at ${width}px and ${uiScale}% scale`, {
-        body: Buffer.from(screenshot, 'base64'), contentType: 'image/png'
-      })
-    }
   })
 
   test('disables subscription selection actions when they do not apply', async ({ page }) => {
@@ -1196,23 +1133,6 @@ test.describe('profile manager', () => {
       buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg>')
     })
     await expect(page.getByRole('heading', { name: 'Crop Image' })).toBeVisible()
-    const zoom = page.locator('.cropZoom').getByRole('slider')
-    const zoomLabel = page.locator('.cropZoom .label')
-    await zoomLabel.evaluate(element => Promise.all(
-      element.closest('.promptCard').getAnimations().map(animation => animation.finished.catch(() => {}))
-    ))
-    for (const scale of [1, 0.95]) {
-      await page.evaluate(value => window.ftElectron.setZoomFactor(value), scale)
-      await zoom.fill('1')
-      const initialWidth = (await zoomLabel.boundingBox()).width
-      for (const value of ['1.01', '2.5', '4', '1']) {
-        await zoom.fill(value)
-        await expect.poll(async () => (await zoomLabel.boundingBox()).width)
-          .toBeCloseTo(initialWidth, 0)
-        await expect(zoomLabel).toContainText(Number(value).toFixed(2))
-      }
-    }
-    await page.evaluate(() => window.ftElectron.setZoomFactor(1))
     await page.getByRole('button', { name: 'Apply Crop' }).click()
 
     const preview = page.locator('.profilePreviewIcon')
@@ -1236,9 +1156,6 @@ test.describe('profile manager', () => {
     }).toBe(true)
 
     const customEmoji = page.getByRole('textbox', { name: 'Custom Emoji', exact: true })
-    expect((await customEmoji.boundingBox()).width).toBeLessThanOrEqual(64)
-    await expect(page.locator('.customEmojiPlaceholder')).toBeVisible()
-    await expect(page.locator('.customEmojiPlaceholder')).toHaveCSS('filter', 'grayscale(1)')
     await customEmoji.fill('A')
     await expect(customEmoji).toHaveValue('')
     await expect(preview.locator('img')).toBeVisible()

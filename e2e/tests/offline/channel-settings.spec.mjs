@@ -105,7 +105,7 @@ test.describe('channel settings', () => {
     }, channelSettingKeys)).toEqual([])
   })
 
-  test('adds subscriptions without saved channel settings', async ({ attachScreenshot, page }) => {
+  test('adds subscriptions without saved channel settings', async ({ page }) => {
     await goToSettingsSection(page, 'channel')
     await page.getByRole('button', { name: 'Manage saved channels (1)' }).click()
 
@@ -132,7 +132,6 @@ test.describe('channel settings', () => {
     await expect(picker.getByRole('button', { name: OTHER_CHANNEL_NAME, exact: true })).toHaveCount(0)
     await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0)
     await expect(scrollbar).toHaveClass(/os-scrollbar-unusable/)
-    await attachScreenshot('add subscription to saved channel settings')
 
     await picker.getByRole('button', { name: NEW_CHANNEL_NAME, exact: true }).click()
     const newChannel = settingsWindow.locator('.channelEntry', { hasText: NEW_CHANNEL_NAME })

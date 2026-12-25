@@ -6,7 +6,7 @@ import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
 test.use({ seed: { settings: { ...WATCH_PAGE_SEED, reducedMotion: 'on' } } })
 
 for (const [width, height] of [[844, 390], [390, 844]]) {
-  test(`phone slider submenus fit without a stray horizontal scrollbar at ${width}×${height} @scale`, async ({ app, page, uiScale, attachScreenshot }) => {
+  test(`phone slider submenus fit without a stray horizontal scrollbar at ${width}×${height} @scale`, async ({ app, page, uiScale }) => {
     await mockPlayableWatchPage(app, page, { captionTranslations: true })
     const video = await openMockedVideo(page)
     await video.evaluate(element => element.pause())
@@ -44,7 +44,6 @@ for (const [width, height] of [[844, 390], [390, 844]]) {
           return box.left >= parent.left - 1 && box.right <= parent.right + 1
         })
       })).toBe(true)
-      await attachScreenshot(`${selector} without a horizontal scrollbar`)
       await back.click()
       if (entry !== '.shaka-playbackrate-button') {
         await back.click()

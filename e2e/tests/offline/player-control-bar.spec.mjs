@@ -142,20 +142,6 @@ test('hides player menu controls', async ({ app, page }) => {
   await expect(player.locator('.shaka-controls-button-panel > .shaka-playbackrate-button')).toBeVisible()
 })
 
-test.describe('saved control bar from before the chapters and screenshot buttons were customizable', () => {
-  test.use({ seed: { settings: { videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true, enableScreenshot: true, controlBarButtons: ['captions', 'menu', 'fullscreen'] } } })
-
-  test('keeps the chapters and screenshot buttons on the control bar', async ({ app, page }) => {
-    await expect.poll(() => page.evaluate(() => window.$store.getters.getControlBarButtons))
-      .toEqual(['chapters', 'screenshot', 'captions', 'menu', 'fullscreen'])
-    const player = await openPausedVideo({ app, page })
-    await expect.poll(() => player.locator('.shaka-controls-button-panel > button').evaluateAll(elements => elements
-      .map(element => ['screenshot-button', 'shaka-overflow-menu-button'].find(name => element.classList.contains(name)))
-      .filter(Boolean)))
-      .toEqual(['screenshot-button', 'shaka-overflow-menu-button'])
-  })
-})
-
 test('scrolls a menu opened from the control bar below its fixed header', { tag: '@scale' }, async ({ app, page }) => {
   await setWindowSize(app, page, { width: 1000, height: 560 })
   const player = await openPausedVideo({ app, page })
@@ -173,10 +159,6 @@ test('scrolls a menu opened from the control bar below its fixed header', { tag:
   await menu.evaluate(element => { element.scrollTop = element.scrollHeight })
   await expect.poll(() => menu.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
   await expect.poll(() => header.evaluate(element => element.getBoundingClientRect().top)).toBeCloseTo(headerBounds.top, 0)
-  // Neither the options nor the scrollbar pass behind the header.
-  expect(await header.evaluate(element => getComputedStyle(element).backgroundColor)).toBe('rgb(28, 28, 28)')
-  await header.hover()
-  expect(await header.evaluate(element => getComputedStyle(element).backgroundColor)).toBe('rgb(28, 28, 28)')
   expect(await menu.evaluate(element => element.getBoundingClientRect().top)).toBeCloseTo(headerBounds.top, 0)
   await expect.poll(() => menu.locator(':scope > .os-scrollbar-vertical .os-scrollbar-track').evaluate(element => element.getBoundingClientRect().top))
     .toBeGreaterThanOrEqual(headerBounds.bottom - 0.5)

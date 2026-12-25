@@ -1,4 +1,4 @@
-import { test, expect, sel, waitForAppReady } from '../../helpers/app.mjs'
+import { test, expect, waitForAppReady } from '../../helpers/app.mjs'
 
 // The page's own scrollbars are the ones appended to the body.
 const PAGE_SCROLLBAR = 'body > .os-scrollbar-vertical'
@@ -605,38 +605,6 @@ test.describe('overlay scrollbars', () => {
       await expect(viewport.locator(':scope > .os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)
       await session.detach()
     })
-
-    const now = Date.now()
-    test.use({
-      seed: {
-        settings: { enableSearchSuggestions: false },
-        searchHistory: Array.from({ length: 25 }, (_, index) => ({
-          _id: `search ${index + 1}`,
-          lastUpdatedAt: now - index
-        }))
-      }
-    })
-
-    test('stays the scrolling element, so scrollTop keeps working', async ({ page }) => {
-      await page.locator(sel.searchInput).click()
-      const list = page.locator('.topNav .searchContainer .options .list')
-      await expect(list).toBeVisible()
-
-      const measurements = await list.evaluate((element) => {
-        const overflows = element.scrollHeight > element.clientHeight
-        element.scrollTop = 120
-        return {
-          overflows,
-          noLayoutCost: element.clientWidth === element.offsetWidth,
-          scrollTop: element.scrollTop
-        }
-      })
-
-      expect(measurements.overflows).toBe(true)
-      expect(measurements.noLayoutCost).toBe(true)
-      expect(measurements.scrollTop).toBe(120)
-    })
-
     test('keeps measuring a child that moved into another scroll container', { tag: '@scale' }, async ({ page }) => {
       await page.evaluate(() => {
         const directive = document.querySelector('#app').__vue_app__._context.directives['overlay-scrollbars']

@@ -139,48 +139,42 @@ test.describe('desktop tab switching at 125%', () => {
     const session = await page.context().newCDPSession(page)
     await session.send('Emulation.setCPUThrottlingRate', { rate: 6 })
     const savedOffsets = new Map(ids.map(id => [id, 0]))
-    try {
-      for (const id of [...ids, ...ids]) {
-        await settlePageLayout(page)
-        const metrics = await page.evaluate(id => new Promise(resolve => {
-          const originalStyle = window.getComputedStyle
-          let pageMeasurements = 0
-          window.getComputedStyle = (...args) => {
-            if (args[0] === document.documentElement) pageMeasurements++
-            return originalStyle(...args)
+    for (const id of [...ids, ...ids]) {
+      await settlePageLayout(page)
+      const metrics = await page.evaluate(id => new Promise(resolve => {
+        const originalStyle = window.getComputedStyle
+        let pageMeasurements = 0
+        window.getComputedStyle = (...args) => {
+          if (args[0] === document.documentElement) pageMeasurements++
+          return originalStyle(...args)
+        }
+        let finished = false
+        const timeout = setTimeout(() => finish(false), 5000)
+        function finish(presented) {
+          finished = true
+          clearTimeout(timeout)
+          window.getComputedStyle = originalStyle
+          resolve({ presented, pageMeasurements })
+        }
+        function frame() {
+          if (finished) return
+          const target = document.querySelector(`.tabContent[data-tab-id="${id}"]`)
+          if (target?.getAttribute('aria-hidden') === 'false') {
+            requestAnimationFrame(() => finish(true))
+          } else {
+            requestAnimationFrame(frame)
           }
-          const startedAt = performance.now()
-          let finished = false
-          const timeout = setTimeout(() => finish(false), 5000)
-          function finish(presented) {
-            finished = true
-            clearTimeout(timeout)
-            window.getComputedStyle = originalStyle
-            resolve({ presented, elapsed: performance.now() - startedAt, pageMeasurements })
-          }
-          function frame() {
-            if (finished) return
-            const target = document.querySelector(`.tabContent[data-tab-id="${id}"]`)
-            if (target?.getAttribute('aria-hidden') === 'false') {
-              requestAnimationFrame(() => finish(true))
-            } else {
-              requestAnimationFrame(frame)
-            }
-          }
-          document.querySelector(`.tab[data-tab-id="${id}"]`).click()
-          requestAnimationFrame(frame)
-        }), id)
-        console.log('Desktop tab switch:', metrics)
-        expect(metrics.presented).toBe(true)
-        // Bound work instead of machine-dependent elapsed time. Before the
-        // fix each switch performs 16+ document style measurements.
-        expect.soft(metrics.pageMeasurements).toBeLessThanOrEqual(12)
-        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(savedOffsets.get(id), 0)
-        await page.evaluate(() => window.scrollTo({ top: 350, behavior: 'instant' }))
-        savedOffsets.set(id, await page.evaluate(() => window.scrollY))
-      }
-    } finally {
-      await session.detach()
+        }
+        document.querySelector(`.tab[data-tab-id="${id}"]`).click()
+        requestAnimationFrame(frame)
+      }), id)
+      expect(metrics.presented).toBe(true)
+      // Bound work instead of machine-dependent elapsed time. Before the
+      // fix each switch performs 16+ document style measurements.
+      expect.soft(metrics.pageMeasurements).toBeLessThanOrEqual(12)
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(savedOffsets.get(id), 0)
+      await page.evaluate(() => window.scrollTo({ top: 350, behavior: 'instant' }))
+      savedOffsets.set(id, await page.evaluate(() => window.scrollY))
     }
   })
 })
@@ -248,7 +242,6 @@ test.describe('switching back to a large page', () => {
       await expect(page.locator(`.tabContent[data-tab-id="${large.id}"]`)).toHaveAttribute('aria-hidden', 'false')
       await settlePageLayout(page)
     })
-    console.log('Switch back to a large page:', work)
     // Restyling and laying out the whole page took the most time of a switch
     // to a long list. The rows alone have twice as many elements as allowed.
     expect(work.restyledElements).toBeLessThan(rowCount)
@@ -303,7 +296,6 @@ test.describe('Watch over a large page', () => {
       await openWatch()
       await goBack()
     })
-    console.log('Watch and back over a large page:', work)
     // Hiding the page with inherited properties and inert, and pausing the
     // animations of all its elements, restyled every row on the way to Watch
     // and again on the way back.

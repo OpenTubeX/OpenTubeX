@@ -25,9 +25,8 @@ const TINY_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1
 /**
  * Measures deterministic Blink layout/restyle work counts during a live-chat burst.
  *
- * @template T
  * @param {import('@playwright/test').Page} page
- * @param {() => Promise<T>} run
+ * @param {() => Promise<unknown>} run
  */
 async function measureWorkCounts(page, run) {
   const session = await page.context().newCDPSession(page)
@@ -40,7 +39,7 @@ async function measureWorkCounts(page, run) {
       transferMode: 'ReportEvents'
     })
     const before = await session.send('Performance.getMetrics')
-    const result = await run()
+    await run()
     const after = await session.send('Performance.getMetrics')
     const complete = new Promise(resolve => session.once('Tracing.tracingComplete', resolve))
     await session.send('Tracing.end')
@@ -59,11 +58,9 @@ async function measureWorkCounts(page, run) {
     }
 
     return {
-      result,
       layoutCount: Math.round(diff('LayoutCount')),
       recalcStyleCount: Math.round(diff('RecalcStyleCount')),
-      totalRestyled,
-      taskMs: +(diff('TaskDuration') * 1000).toFixed(1)
+      totalRestyled
     }
   } finally {
     await session.detach()

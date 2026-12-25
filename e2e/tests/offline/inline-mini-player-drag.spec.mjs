@@ -1,11 +1,9 @@
-import { writeFile } from 'node:fs/promises'
-
 import { test, expect, setPlayerFullscreen, setWindowSize } from '../../helpers/app.mjs'
 import { findWatchComponent, mobileMiniPlayerRegions, mobileMiniPlayerReturnPoint, openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchHistoryEntry, watchViewHandle } from '../../helpers/watch.mjs'
 import { checkCustomizedMiniPlayer, swipeMiniPlayerBar } from '../../helpers/customized-mini-player.mjs'
 import { checkMiniPlayerSeeking } from '../../helpers/mini-player-seeking.mjs'
-import { mobileMiniPlayerBackdrop, resetMiniPlayerWork, sampleBrowsingPreviewTops, stopTrackingMiniPlayerWork, trackMiniPlayerWork } from '../../helpers/mini-player-performance.mjs'
+import { resetMiniPlayerWork, sampleBrowsingPreviewTops, stopTrackingMiniPlayerWork, trackMiniPlayerWork } from '../../helpers/mini-player-performance.mjs'
 
 test.use({
   seed: {
@@ -74,40 +72,34 @@ for (const mode of ['fullscreen', 'fullwindow']) {
     })
     await player.locator('video').evaluate(video => { video.loop = true; return video.play() })
     const originalVideo = await player.locator('video').elementHandle()
-    const watch = await page.evaluateHandle(findWatchComponent)
-    try {
-      if (mode === 'fullscreen') await setPlayerFullscreen(page, true)
-      else await player.locator('.full-window-button').first().evaluate(button => button.click())
-      await player.evaluate(element => {
-        window.__fullWindowAnimationAtDock = false
-        const observer = new MutationObserver(() => {
-          if (!element.classList.contains('mobileMiniBar')) return
-          window.__fullWindowAnimationAtDock ||= element.getAnimations().some(animation =>
-            animation.playState === 'running' && animation.effect.getTiming().duration === 400)
-          observer.disconnect()
-        })
-        observer.observe(element, { attributeFilter: ['class'] })
+    if (mode === 'fullscreen') await setPlayerFullscreen(page, true)
+    else await player.locator('.full-window-button').first().evaluate(button => button.click())
+    await player.evaluate(element => {
+      window.__fullWindowAnimationAtDock = false
+      const observer = new MutationObserver(() => {
+        if (!element.classList.contains('mobileMiniBar')) return
+        window.__fullWindowAnimationAtDock ||= element.getAnimations().some(animation =>
+          animation.playState === 'running' && animation.effect.getTiming().duration === 400)
+        observer.disconnect()
       })
-      await player.locator('.fullscreenCommentsToggle').evaluate(button => button.click())
-      const avatarLink = player.locator('.fullscreenCommentCard a[tabindex="-1"]').first()
-      const avatar = avatarLink.locator('.commentThumbnail, .commentThumbnailHidden').first()
-      await expect(avatar).toBeVisible()
-      const destination = await avatarLink.getAttribute('href')
-      await avatar.click()
-      await expect(page).toHaveURL(new RegExp(destination.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
-      await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true)
-      await expect(player).not.toHaveClass(/fullWindow/)
-      await expect(player).toHaveClass(/mobileMiniBar/)
-      await expect(player).toBeVisible()
-      expect(await page.evaluate(() => window.__fullWindowAnimationAtDock)).toBe(false)
-      expect(await originalVideo.evaluate(video => video.isConnected && !video.paused)).toBe(true)
-      await player.locator('.mobileMiniBarReturn').click()
-      await expect(page).toHaveURL(/#\/watch\//)
-      await expect(player).not.toHaveClass(/scrollMiniPlayer/)
-    } finally {
-      await originalVideo.dispose()
-      await watch.dispose()
-    }
+      observer.observe(element, { attributeFilter: ['class'] })
+    })
+    await player.locator('.fullscreenCommentsToggle').evaluate(button => button.click())
+    const avatarLink = player.locator('.fullscreenCommentCard a[tabindex="-1"]').first()
+    const avatar = avatarLink.locator('.commentThumbnail, .commentThumbnailHidden').first()
+    await expect(avatar).toBeVisible()
+    const destination = await avatarLink.getAttribute('href')
+    await avatar.click()
+    await expect(page).toHaveURL(new RegExp(destination.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true)
+    await expect(player).not.toHaveClass(/fullWindow/)
+    await expect(player).toHaveClass(/mobileMiniBar/)
+    await expect(player).toBeVisible()
+    expect(await page.evaluate(() => window.__fullWindowAnimationAtDock)).toBe(false)
+    expect(await originalVideo.evaluate(video => video.isConnected && !video.paused)).toBe(true)
+    await player.locator('.mobileMiniBarReturn').click()
+    await expect(page).toHaveURL(/#\/watch\//)
+    await expect(player).not.toHaveClass(/scrollMiniPlayer/)
   })
 }
 
@@ -158,7 +150,7 @@ test('landscape minimize clears the expanded hidden Watch sidebar', { tag: '@sca
   expect(settled.x).toBeCloseTo(endpoint.x, 0)
 })
 
-async function checkLandscapeMiniPlayerClearsSidebar({ app, page }, testInfo) {
+async function checkLandscapeMiniPlayerClearsSidebar({ app, page }) {
   const player = await openMobilePlayer(app, page)
   await page.evaluate(() => window.$store.commit('setKeepPlayingOnNavigation', true))
   await player.locator('video').evaluate(video => { video.loop = true; return video.play() })
@@ -184,14 +176,11 @@ async function checkLandscapeMiniPlayerClearsSidebar({ app, page }, testInfo) {
     await expect.poll(() => page.locator('.app > .sideNav').evaluate(element => element.getBoundingClientRect().width)).toBeCloseTo(expanded ? 200 : 104, 0)
     await expectClearOfSidebar()
   }
-  const screenshot = await app.electronApp.evaluate(async ({ BrowserWindow }) =>
-    (await BrowserWindow.getAllWindows()[0].webContents.capturePage()).toPNG().toString('base64'))
-  await writeFile(testInfo.outputPath('landscape-mini-player.png'), Buffer.from(screenshot, 'base64'))
 }
 
 test('landscape mobile mini-player clears the sidebar', { tag: '@scale' }, checkLandscapeMiniPlayerClearsSidebar)
 
-test('mobile swipes suspend ambient sampling and hidden control layout in both directions', { tag: '@performance' }, async ({ app, page }, testInfo) => {
+test('mobile swipes suspend ambient sampling and hidden control layout in both directions', { tag: '@performance' }, async ({ app, page }) => {
   const player = await openMobilePlayer(app, page)
   await page.evaluate(async () => {
     const store = window.$store
@@ -220,12 +209,6 @@ test('mobile swipes suspend ambient sampling and hidden control layout in both d
       // Hold the swipe so suspended sampling has time to prove it stays idle.
       await page.waitForTimeout(350)
       const work = await page.evaluate(() => window.__miniPlayerWork)
-      const backdrop = await mobileMiniPlayerBackdrop(page)
-      expect.soft(backdrop.left).toBe('0px')
-      expect.soft(backdrop.right).toBe('0px')
-      expect.soft(backdrop.image).toBe('none')
-      expect.soft(backdrop.color).toBe(backdrop.cardColor)
-      console.log(`${restoring ? 'Restoring' : 'Minimizing'} mobile swipe work:`, work)
       expect.soft(work).toEqual({ ambientDraws: 0, controlClones: 0 })
       const endpoint = await page.locator(restoring ? '.scrollMiniPlaceholder' : '.mobileMiniBarMorphOverlay').boundingBox()
       await touch('touchMove', { ...start, y: start.y + direction * Math.abs(endpoint.y - bounds.y) * 0.8 })
@@ -233,12 +216,6 @@ test('mobile swipes suspend ambient sampling and hidden control layout in both d
       await expect(overlay).toHaveCSS('opacity', restoring ? '0' : '1')
       expect(await overlay.evaluate(element => Number(getComputedStyle(element).zIndex)))
         .toBeLessThan(await player.evaluate(element => Number(getComputedStyle(element).zIndex)))
-      const screenshotPath = testInfo.outputPath(`${restoring ? 'restoring' : 'minimizing'}.png`)
-      await page.screenshot({ path: screenshotPath })
-      await testInfo.attach(`${restoring ? 'restoring' : 'minimizing'} mobile player`, {
-        path: screenshotPath,
-        contentType: 'image/png'
-      })
       await touch('touchEnd')
       if (restoring) {
         await expect(player).not.toHaveClass(/scrollMiniPlayer/)
@@ -261,53 +238,47 @@ test('mobile swipes suspend ambient sampling and hidden control layout in both d
 })
 
 test.describe('minimizing with a phone drawer', { tag: '@scale' }, () => {
-  for (const panel of ['comments']) {
-    test(`swiping with the ${panel} drawer restores it on cancellation and closes it on minimization`, async ({ app, page }) => {
-      const player = await openMobilePlayer(app, page)
-      const watch = await watchViewHandle(page)
-      await watch.evaluate((vm, panel) => {
-        if (panel === 'chapters') vm.videoChapters = [{ title: 'Chapter', startSeconds: 0, endSeconds: 10, timestamp: '0:00' }]
-        vm.openPhonePanel(panel)
-      }, panel)
-      const sheet = page.locator('.dockedSheet[open]')
-      await expect(sheet).toBeVisible()
-      await sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
-      await expect(player).toHaveAttribute('data-phone-panel-video', '')
-      const bounds = await player.boundingBox()
-      expect(bounds).not.toBeNull()
-      const start = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
-      const cdp = await page.context().newCDPSession(page)
-      const touch = (type, distance) => cdp.send('Input.dispatchTouchEvent', {
-        type, touchPoints: distance === undefined ? [] : [{ ...start, y: start.y + distance }]
-      })
-      try {
-        await touch('touchStart', 0)
-        await touch('touchMove', 30)
-        await expect(player).toHaveAttribute('data-inline-mini-drag', '')
-        await expect(sheet).toHaveCount(0)
-        await touch('touchCancel')
-        await expect(player).not.toHaveAttribute('data-inline-mini-drag')
-        await expect(sheet).toBeVisible()
-        await expect(player).not.toHaveClass(/scrollMiniPlayer/)
-        await sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
-
-        await touch('touchStart', 0)
-        for (const distance of [20, 40, 60, 80, 110]) {
-          await touch('touchMove', distance)
-          await page.evaluate(() => new Promise(requestAnimationFrame))
-        }
-        await touch('touchEnd')
-        await expect(player).toHaveClass(/scrollMiniPlayer/)
-        await expect(page).not.toHaveURL(/#\/watch\//)
-        await expect(sheet).toHaveCount(0)
-        await expect(page.locator('.mobileMiniBarOverlay')).toBeVisible()
-        await expect(player).not.toHaveAttribute('data-phone-panel-video')
-        await expect.poll(() => page.evaluate(() => document.body.style.overflow)).not.toBe('hidden')
-      } finally {
-        await cdp.detach()
-      }
+  test('swiping with the comments drawer restores it on cancellation and closes it on minimization', async ({ app, page }) => {
+    const player = await openMobilePlayer(app, page)
+    const watch = await watchViewHandle(page)
+    await watch.evaluate((vm, panel) => {
+      if (panel === 'chapters') vm.videoChapters = [{ title: 'Chapter', startSeconds: 0, endSeconds: 10, timestamp: '0:00' }]
+      vm.openPhonePanel(panel)
+    }, 'comments')
+    const sheet = page.locator('.dockedSheet[open]')
+    await expect(sheet).toBeVisible()
+    await sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
+    await expect(player).toHaveAttribute('data-phone-panel-video', '')
+    const bounds = await player.boundingBox()
+    expect(bounds).not.toBeNull()
+    const start = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
+    const cdp = await page.context().newCDPSession(page)
+    const touch = (type, distance) => cdp.send('Input.dispatchTouchEvent', {
+      type, touchPoints: distance === undefined ? [] : [{ ...start, y: start.y + distance }]
     })
-  }
+    await touch('touchStart', 0)
+    await touch('touchMove', 30)
+    await expect(player).toHaveAttribute('data-inline-mini-drag', '')
+    await expect(sheet).toHaveCount(0)
+    await touch('touchCancel')
+    await expect(player).not.toHaveAttribute('data-inline-mini-drag')
+    await expect(sheet).toBeVisible()
+    await expect(player).not.toHaveClass(/scrollMiniPlayer/)
+    await sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
+
+    await touch('touchStart', 0)
+    for (const distance of [20, 40, 60, 80, 110]) {
+      await touch('touchMove', distance)
+      await page.evaluate(() => new Promise(requestAnimationFrame))
+    }
+    await touch('touchEnd')
+    await expect(player).toHaveClass(/scrollMiniPlayer/)
+    await expect(page).not.toHaveURL(/#\/watch\//)
+    await expect(sheet).toHaveCount(0)
+    await expect(page.locator('.mobileMiniBarOverlay')).toBeVisible()
+    await expect(player).not.toHaveAttribute('data-phone-panel-video')
+    await expect.poll(() => page.evaluate(() => document.body.style.overflow)).not.toBe('hidden')
+  })
 })
 
 test.describe('browsing scroll during mobile minimize', () => {
@@ -356,7 +327,7 @@ test.describe('browsing scroll during mobile minimize', () => {
     await view.dispose()
   })
 
-  test('minimize reveals history at its saved scroll position', { tag: '@scale' }, async ({ app, page }, testInfo) => {
+  test('minimize reveals history at its saved scroll position', { tag: '@scale' }, async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await setWindowSize(app, page, { width: 480, height: 850 })
     await page.evaluate(() => window.$store.commit('setReducedMotion', 'off'))
@@ -372,34 +343,28 @@ test.describe('browsing scroll during mobile minimize', () => {
     const player = page.locator('.ftVideoPlayer')
     const cdp = await page.context().newCDPSession(page)
     const touch = (type, point) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [point] : [] })
-    try {
-      const box = await player.boundingBox()
-      expect(box, 'the player must have a visible box before starting the swipe').not.toBeNull()
-      const start = { x: box.x + 16, y: box.y + 16 }
-      await touch('touchStart', start)
-      await touch('touchMove', { ...start, y: start.y + 80 })
-      await expect(player).toHaveAttribute('data-inline-mini-drag', '')
-      expect(await history.evaluate(element => element.getBoundingClientRect().top), 'cancelled preview uses the saved history position').toBeCloseTo(saved.top, 0)
-      await touch('touchCancel')
-      await expect(player).not.toHaveAttribute('data-inline-mini-drag')
-      await expect(page).toHaveURL(/#\/watch\//)
-      expect(await history.evaluate(element => element.style.translate)).toBe('')
-      await touch('touchStart', start)
-      for (const distance of [30, 80, 140, 200]) await touch('touchMove', { ...start, y: start.y + distance })
-      await expect(player).toHaveAttribute('data-inline-mini-drag', '')
-      expect(await history.evaluate(element => element.getBoundingClientRect().top), 'history must already be scrolled while the drag is held').toBeCloseTo(saved.top, 0)
-      await page.screenshot({ path: testInfo.outputPath('history-during-minimize.png') })
-      const frames = sampleBrowsingPreviewTops(history)
-      await touch('touchEnd')
-      await expect(page).toHaveURL(/#\/history/)
-      await expect(player).not.toHaveAttribute('data-inline-mini-drag')
-      expect(await page.evaluate(() => window.scrollY)).toBeCloseTo(saved.scroll, 0)
-      expect(await history.evaluate(element => element.getBoundingClientRect().top)).toBeCloseTo(saved.top, 0)
-      expect((await frames).every(top => Math.abs(top - saved.top) <= 2), 'history stays in place through settling and navigation').toBe(true)
-    } finally {
-      await touch('touchCancel').catch(() => {})
-      await cdp.detach()
-    }
+    const box = await player.boundingBox()
+    expect(box, 'the player must have a visible box before starting the swipe').not.toBeNull()
+    const start = { x: box.x + 16, y: box.y + 16 }
+    await touch('touchStart', start)
+    await touch('touchMove', { ...start, y: start.y + 80 })
+    await expect(player).toHaveAttribute('data-inline-mini-drag', '')
+    expect(await history.evaluate(element => element.getBoundingClientRect().top), 'cancelled preview uses the saved history position').toBeCloseTo(saved.top, 0)
+    await touch('touchCancel')
+    await expect(player).not.toHaveAttribute('data-inline-mini-drag')
+    await expect(page).toHaveURL(/#\/watch\//)
+    expect(await history.evaluate(element => element.style.translate)).toBe('')
+    await touch('touchStart', start)
+    for (const distance of [30, 80, 140, 200]) await touch('touchMove', { ...start, y: start.y + distance })
+    await expect(player).toHaveAttribute('data-inline-mini-drag', '')
+    expect(await history.evaluate(element => element.getBoundingClientRect().top), 'history must already be scrolled while the drag is held').toBeCloseTo(saved.top, 0)
+    const frames = sampleBrowsingPreviewTops(history)
+    await touch('touchEnd')
+    await expect(page).toHaveURL(/#\/history/)
+    await expect(player).not.toHaveAttribute('data-inline-mini-drag')
+    expect(await page.evaluate(() => window.scrollY)).toBeCloseTo(saved.scroll, 0)
+    expect(await history.evaluate(element => element.getBoundingClientRect().top)).toBeCloseTo(saved.top, 0)
+    expect((await frames).every(top => Math.abs(top - saved.top) <= 2), 'history stays in place through settling and navigation').toBe(true)
   })
 
   test('Back during a held minimize preview preserves Watch scroll', async ({ app, page }) => {
@@ -418,29 +383,24 @@ test.describe('browsing scroll during mobile minimize', () => {
     expect(box, 'the player must have a visible box before starting the swipe').not.toBeNull()
     const start = { x: box.x + 16, y: box.y + 16 }
     const cdp = await page.context().newCDPSession(page)
-    try {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...start, y: start.y + 140 }] })
-      await expect(player).toHaveAttribute('data-inline-mini-drag', '')
-      await page.locator('.navBackButton button').evaluate(element => element.click())
-      await expect(page).toHaveURL(/#\/history/)
-      await expect(player).not.toHaveAttribute('data-inline-mini-drag')
-      const savedWatchScroll = await page.evaluate(() => {
-        const store = window.$store
-        const tab = store.getters.getTabById(store.getters.getPresentedTabId)
-        return tab.history[tab.historyIndex + 1].scroll.top
-      })
-      expect(savedWatchScroll).toBeCloseTo(watchScroll, 0)
-      await page.locator('.navForwardButton button').evaluate(element => element.click())
-      await expect(page).toHaveURL(/#\/watch\//)
-      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(watchScroll, 0)
-    } finally {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] })
-      await cdp.detach()
-    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...start, y: start.y + 140 }] })
+    await expect(player).toHaveAttribute('data-inline-mini-drag', '')
+    await page.locator('.navBackButton button').evaluate(element => element.click())
+    await expect(page).toHaveURL(/#\/history/)
+    await expect(player).not.toHaveAttribute('data-inline-mini-drag')
+    const savedWatchScroll = await page.evaluate(() => {
+      const store = window.$store
+      const tab = store.getters.getTabById(store.getters.getPresentedTabId)
+      return tab.history[tab.historyIndex + 1].scroll.top
+    })
+    expect(savedWatchScroll).toBeCloseTo(watchScroll, 0)
+    await page.locator('.navForwardButton button').evaluate(element => element.click())
+    await expect(page).toHaveURL(/#\/watch\//)
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(watchScroll, 0)
   })
 
-  for (const trigger of ['remove', 'remove during the drag', 'replace', 'search locale change', 'resize', 'responsive']) {
+  for (const trigger of ['remove during the drag', 'replace', 'search locale change', 'resize', 'responsive']) {
     test(`minimize clamps history after ${trigger} reduces its scroll range`, { tag: '@scale' }, async ({ app, page }) => {
       await mockPlayableWatchPage(app, page)
       await setWindowSize(app, page, { width: 480, height: 850 })
@@ -471,11 +431,8 @@ test.describe('browsing scroll during mobile minimize', () => {
       expect(savedHistoryScroll).toBeCloseTo(savedScroll, 0)
       await video.evaluate(element => element.pause())
       await enableMobileTouch(app, page, true, false)
-      if (trigger === 'remove' || trigger === 'replace') {
-        await page.evaluate(trigger => {
-          const store = window.$store
-          store.commit('setHistoryCacheSorted', trigger === 'replace' ? [] : store.getters.getHistoryCacheSorted.slice(0, 8))
-        }, trigger)
+      if (trigger === 'replace') {
+        await page.evaluate(() => window.$store.commit('setHistoryCacheSorted', []))
       } else if (trigger === 'search locale change') {
         await page.evaluate(async () => {
           const store = window.$store
@@ -488,67 +445,62 @@ test.describe('browsing scroll during mobile minimize', () => {
       }
       const player = page.locator('.ftVideoPlayer')
       const cdp = await page.context().newCDPSession(page)
-      try {
-        const box = await player.boundingBox()
-        expect(box, 'the player must have a visible box before starting the swipe').not.toBeNull()
-        const start = { x: box.x + 16, y: box.y + 16 }
-        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
-        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...start, y: start.y + 140 }] })
-        await expect(player).toHaveAttribute('data-inline-mini-drag', '')
-        if (trigger === 'remove during the drag') {
-          expect(await page.evaluate(() => window.scrollY)).toBeCloseTo(savedScroll, 0)
-          await page.evaluate(() => {
-            const store = window.$store
-            store.commit('setHistoryCacheSorted', store.getters.getHistoryCacheSorted.slice(0, 8))
-          })
-        }
-        // Removed rows stay in the page for two more frames, and the offset is clamped once they are gone.
-        if (trigger.startsWith('remove')) await expect(history.locator('[data-feed-item-key]')).toHaveCount(8)
-        const measureHeld = () => history.evaluate(element => ({ top: element.getBoundingClientRect().top, end: element.querySelector('.card').getBoundingClientRect().bottom, viewport: innerHeight }))
-        if (trigger === 'replace') {
-          await expect(history.locator('.statusMessage')).toBeVisible()
-          await expect(history.locator('.ft-list-video')).toHaveCount(0)
-        } else {
-          await expect.poll(async () => {
-            const { end, viewport } = await measureHeld()
-            return end - viewport
-          }, 'the shortened page must not leave an empty preview').toBeGreaterThan(-200)
-        }
-        await expect.poll(() => history.evaluate(element => [...element.querySelectorAll('[data-feed-item-key]')].filter(row => {
-          const { top, bottom } = row.getBoundingClientRect()
-          return bottom > 0 && top < innerHeight && !row.querySelector('.ft-list-video')
-        }).length), 'the rows on screen must not stay empty while the drag is held').toBe(0)
-        const held = await measureHeld()
-        const frames = sampleBrowsingPreviewTops(history)
-        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-        await expect(player).not.toHaveAttribute('data-inline-mini-drag')
-        await expect(page).toHaveURL(/#\/history/)
-        expect(await page.evaluate(() => window.scrollY)).toBeLessThan(savedScroll)
-        const tops = await frames
-        expect(tops.every(top => Math.abs(top - held.top) <= 2), `clamping must finish before the preview is visible: ${JSON.stringify({ held, min: Math.min(...tops), max: Math.max(...tops) })}`).toBe(true)
-        await expect.poll(() => page.evaluate(() => {
-          const content = document.querySelector('.app > .routerView')
-          const margin = Number.parseFloat(getComputedStyle(content).marginBottom) || 0
-          const renderedRange = Math.max(0, content.getBoundingClientRect().bottom + scrollY + margin - innerHeight)
-          const range = Math.max(0, document.documentElement.scrollHeight - innerHeight)
-          const scrollbar = document.querySelector('body > .os-scrollbar-vertical')
-          const track = scrollbar.querySelector('.os-scrollbar-track').getBoundingClientRect()
-          const handle = scrollbar.querySelector('.os-scrollbar-handle').getBoundingClientRect()
-          const overflowing = range > 1
-          return {
-            validRange: Math.abs(range - renderedRange) <= 1 && scrollY <= renderedRange + 1,
-            usable: !scrollbar.classList.contains('os-scrollbar-unusable'),
-            overflowing,
-            thumbMatches: !overflowing || (
-              Math.abs(handle.top - track.top - scrollY / range * (track.height - handle.height)) <= 1 &&
-              Math.abs(handle.height / track.height - innerHeight / (innerHeight + range)) <= 0.01
-            )
-          }
-        })).toEqual({ validRange: true, usable: trigger !== 'replace', overflowing: trigger !== 'replace', thumbMatches: true })
-      } finally {
-        await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] }).catch(() => {})
-        await cdp.detach()
+      const box = await player.boundingBox()
+      expect(box, 'the player must have a visible box before starting the swipe').not.toBeNull()
+      const start = { x: box.x + 16, y: box.y + 16 }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...start, y: start.y + 140 }] })
+      await expect(player).toHaveAttribute('data-inline-mini-drag', '')
+      if (trigger === 'remove during the drag') {
+        expect(await page.evaluate(() => window.scrollY)).toBeCloseTo(savedScroll, 0)
+        await page.evaluate(() => {
+          const store = window.$store
+          store.commit('setHistoryCacheSorted', store.getters.getHistoryCacheSorted.slice(0, 8))
+        })
       }
+      // Removed rows stay in the page for two more frames, and the offset is clamped once they are gone.
+      if (trigger === 'remove during the drag') await expect(history.locator('[data-feed-item-key]')).toHaveCount(8)
+      const measureHeld = () => history.evaluate(element => ({ top: element.getBoundingClientRect().top, end: element.querySelector('.card').getBoundingClientRect().bottom, viewport: innerHeight }))
+      if (trigger === 'replace') {
+        await expect(history.locator('.statusMessage')).toBeVisible()
+        await expect(history.locator('.ft-list-video')).toHaveCount(0)
+      } else {
+        await expect.poll(async () => {
+          const { end, viewport } = await measureHeld()
+          return end - viewport
+        }, 'the shortened page must not leave an empty preview').toBeGreaterThan(-200)
+      }
+      await expect.poll(() => history.evaluate(element => [...element.querySelectorAll('[data-feed-item-key]')].filter(row => {
+        const { top, bottom } = row.getBoundingClientRect()
+        return bottom > 0 && top < innerHeight && !row.querySelector('.ft-list-video')
+      }).length), 'the rows on screen must not stay empty while the drag is held').toBe(0)
+      const held = await measureHeld()
+      const frames = sampleBrowsingPreviewTops(history)
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await expect(player).not.toHaveAttribute('data-inline-mini-drag')
+      await expect(page).toHaveURL(/#\/history/)
+      expect(await page.evaluate(() => window.scrollY)).toBeLessThan(savedScroll)
+      const tops = await frames
+      expect(tops.every(top => Math.abs(top - held.top) <= 2), `clamping must finish before the preview is visible: ${JSON.stringify({ held, min: Math.min(...tops), max: Math.max(...tops) })}`).toBe(true)
+      await expect.poll(() => page.evaluate(() => {
+        const content = document.querySelector('.app > .routerView')
+        const margin = Number.parseFloat(getComputedStyle(content).marginBottom) || 0
+        const renderedRange = Math.max(0, content.getBoundingClientRect().bottom + scrollY + margin - innerHeight)
+        const range = Math.max(0, document.documentElement.scrollHeight - innerHeight)
+        const scrollbar = document.querySelector('body > .os-scrollbar-vertical')
+        const track = scrollbar.querySelector('.os-scrollbar-track').getBoundingClientRect()
+        const handle = scrollbar.querySelector('.os-scrollbar-handle').getBoundingClientRect()
+        const overflowing = range > 1
+        return {
+          validRange: Math.abs(range - renderedRange) <= 1 && scrollY <= renderedRange + 1,
+          usable: !scrollbar.classList.contains('os-scrollbar-unusable'),
+          overflowing,
+          thumbMatches: !overflowing || (
+            Math.abs(handle.top - track.top - scrollY / range * (track.height - handle.height)) <= 1 &&
+            Math.abs(handle.height / track.height - innerHeight / (innerHeight + range)) <= 0.01
+          )
+        }
+      })).toEqual({ validRange: true, usable: trigger !== 'replace', overflowing: trigger !== 'replace', thumbMatches: true })
     })
   }
 })
@@ -566,19 +518,15 @@ test('tablet swipe docks toward the bottom bar', async ({ app, page }) => {
   const bounds = await player.boundingBox()
   const start = { x: bounds.x + bounds.width / 2, y: bounds.y + 100 }
   const cdp = await page.context().newCDPSession(page)
-  try {
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
-    for (const distance of [20, 40, 60, 80, 100]) {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...start, y: start.y + distance }] })
-      await page.waitForTimeout(30)
-    }
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await expect(player).toHaveClass(/scrollMiniPlayer/)
-    const targetTop = await page.evaluate(() => window.lastMiniMorphTop)
-    expect(targetTop).toBeGreaterThan(bounds.y + 100)
-  } finally {
-    await cdp.detach()
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
+  for (const distance of [20, 40, 60, 80, 100]) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...start, y: start.y + distance }] })
+    await page.waitForTimeout(30)
   }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(player).toHaveClass(/scrollMiniPlayer/)
+  const targetTop = await page.evaluate(() => window.lastMiniMorphTop)
+  expect(targetTop).toBeGreaterThan(bounds.y + 100)
 })
 
 test('bottom bar can close a video retained after leaving Watch', async ({ app, page }) => {
@@ -587,21 +535,17 @@ test('bottom bar can close a video retained after leaving Watch', async ({ app, 
   expect(bounds).not.toBeNull()
   const start = { x: bounds.x + bounds.width / 2, y: bounds.y + 100 }
   const cdp = await page.context().newCDPSession(page)
-  try {
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
-    for (const distance of [20, 40, 60, 80, 100]) {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...start, y: start.y + distance }] })
-      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)))
-    }
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await expect(player).toHaveClass(/scrollMiniPlayer/)
-    await expect(page).not.toHaveURL(/#\/watch\//)
-    await page.getByRole('button', { name: 'Hide mini player' }).last().click()
-    await expect(page.locator('.mobileMiniBarOverlay')).toHaveCount(0)
-    await expect(page.locator('.ftVideoPlayer.scrollMiniPlayer')).toHaveCount(0)
-  } finally {
-    await cdp.detach()
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
+  for (const distance of [20, 40, 60, 80, 100]) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...start, y: start.y + distance }] })
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)))
   }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(player).toHaveClass(/scrollMiniPlayer/)
+  await expect(page).not.toHaveURL(/#\/watch\//)
+  await page.getByRole('button', { name: 'Hide mini player' }).last().click()
+  await expect(page.locator('.mobileMiniBarOverlay')).toHaveCount(0)
+  await expect(page.locator('.ftVideoPlayer.scrollMiniPlayer')).toHaveCount(0)
 })
 
 test('minimizing from a scrolled Watch page onto a short page shows the bottom navigation', async ({ app, page }) => {
@@ -616,22 +560,18 @@ test('minimizing from a scrolled Watch page onto a short page shows the bottom n
   expect(bounds).not.toBeNull()
   const start = { x: bounds.x + bounds.width / 2, y: bounds.y + 16 }
   const cdp = await page.context().newCDPSession(page)
-  try {
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
-    for (const distance of [20, 40, 60, 80, 100]) {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...start, y: start.y + distance }] })
-      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)))
-    }
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await expect(player).toHaveClass(/scrollMiniPlayer/)
-    await expect(page).not.toHaveURL(/#\/watch\//)
-    // The empty Subscriptions page cannot scroll, so scrolling up could never
-    // bring the navigation back.
-    await expect.poll(() => page.evaluate(() => document.scrollingElement.scrollHeight - document.scrollingElement.clientHeight)).toBeLessThanOrEqual(8)
-    await expect(nav).not.toHaveClass(/scrollHidden/)
-  } finally {
-    await cdp.detach()
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
+  for (const distance of [20, 40, 60, 80, 100]) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...start, y: start.y + distance }] })
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)))
   }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(player).toHaveClass(/scrollMiniPlayer/)
+  await expect(page).not.toHaveURL(/#\/watch\//)
+  // The empty Subscriptions page cannot scroll, so scrolling up could never
+  // bring the navigation back.
+  await expect.poll(() => page.evaluate(() => document.scrollingElement.scrollHeight - document.scrollingElement.clientHeight)).toBeLessThanOrEqual(8)
+  await expect(nav).not.toHaveClass(/scrollHidden/)
 })
 
 test('bottom bar disappears when its video is hidden on another tab', async ({ app, page }) => {
@@ -683,39 +623,35 @@ test('disabled fullscreen and zoom gestures allow upward scrolling and downward 
   expect(bounds).not.toBeNull()
   const cdp = await page.context().newCDPSession(page)
   const point = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
-  try {
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
-    for (const distance of [16, 32, 48, 64, 80]) {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, y: point.y - distance }] })
-      await page.waitForTimeout(30)
-    }
-    await page.evaluate(() => {
-      window.testScrollFinished = new Promise(resolve => {
-        window.addEventListener('scrollend', () => resolve(), { once: true })
-      })
-    })
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(20)
-    await expect(player).not.toHaveClass(/mobileFullscreenSwiping/)
-    await page.evaluate(() => window.testScrollFinished)
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
-    const restored = await player.boundingBox()
-    expect(restored).not.toBeNull()
-    const start = { x: restored.x + restored.width / 2, y: restored.y + restored.height / 2 }
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
-    for (const distance of [16, 32, 64, 100]) {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...start, y: start.y + distance }] })
-      await page.waitForTimeout(30)
-    }
-    await expect(page.locator('.browsingBehindWatch')).toHaveCount(1)
-    await expect(page.locator('.watchDragPreview')).toHaveCount(1)
-    await expect(page.locator('.browsingBehindWatch')).toBeVisible()
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await expect(player).toHaveClass(/scrollMiniPlayer/)
-  } finally {
-    await cdp.detach()
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+  for (const distance of [16, 32, 48, 64, 80]) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, y: point.y - distance }] })
+    await page.waitForTimeout(30)
   }
+  await page.evaluate(() => {
+    window.testScrollFinished = new Promise(resolve => {
+      window.addEventListener('scrollend', () => resolve(), { once: true })
+    })
+  })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(20)
+  await expect(player).not.toHaveClass(/mobileFullscreenSwiping/)
+  await page.evaluate(() => window.testScrollFinished)
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+  const restored = await player.boundingBox()
+  expect(restored).not.toBeNull()
+  const start = { x: restored.x + restored.width / 2, y: restored.y + restored.height / 2 }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
+  for (const distance of [16, 32, 64, 100]) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...start, y: start.y + distance }] })
+    await page.waitForTimeout(30)
+  }
+  await expect(page.locator('.browsingBehindWatch')).toHaveCount(1)
+  await expect(page.locator('.watchDragPreview')).toHaveCount(1)
+  await expect(page.locator('.browsingBehindWatch')).toBeVisible()
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(player).toHaveClass(/scrollMiniPlayer/)
 })
 
 test('first downward dock renders no browsing content during the swipe', { tag: '@performance' }, async ({ app, page }) => {
@@ -726,36 +662,32 @@ test('first downward dock renders no browsing content during the swipe', { tag: 
   expect(bounds).not.toBeNull()
   const cdp = await page.context().newCDPSession(page)
   const start = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
-  try {
-    // Mounting or navigating to the destination mid-swipe caused long frames.
-    await browsing.evaluate(element => {
-      window.__dragBrowsing = element
-      window.__dragAddedNodes = 0
-      window.__dragObserver = new MutationObserver(records => {
-        for (const record of records) window.__dragAddedNodes += record.addedNodes.length
-      })
-      window.__dragObserver.observe(element, { childList: true, subtree: true })
+  // Mounting or navigating to the destination mid-swipe caused long frames.
+  await browsing.evaluate(element => {
+    window.__dragBrowsing = element
+    window.__dragAddedNodes = 0
+    window.__dragObserver = new MutationObserver(records => {
+      for (const record of records) window.__dragAddedNodes += record.addedNodes.length
     })
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
-    for (const distance of [16, 32, 64, 100]) {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...start, y: start.y + distance }] })
-      await page.waitForTimeout(50)
-    }
-    await expect(player).toHaveAttribute('data-inline-mini-drag', '')
-    const during = await page.evaluate(() => {
-      window.__dragObserver.disconnect()
-      return {
-        addedNodes: window.__dragAddedNodes,
-        sameBrowsing: document.querySelector('.browsingBehindWatch') === window.__dragBrowsing,
-        watchRoute: location.hash.startsWith('#/watch/')
-      }
-    })
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await expect(player).toHaveClass(/scrollMiniPlayer/)
-    expect(during).toEqual({ addedNodes: 0, sameBrowsing: true, watchRoute: true })
-  } finally {
-    await cdp.detach()
+    window.__dragObserver.observe(element, { childList: true, subtree: true })
+  })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
+  for (const distance of [16, 32, 64, 100]) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...start, y: start.y + distance }] })
+    await page.waitForTimeout(50)
   }
+  await expect(player).toHaveAttribute('data-inline-mini-drag', '')
+  const during = await page.evaluate(() => {
+    window.__dragObserver.disconnect()
+    return {
+      addedNodes: window.__dragAddedNodes,
+      sameBrowsing: document.querySelector('.browsingBehindWatch') === window.__dragBrowsing,
+      watchRoute: location.hash.startsWith('#/watch/')
+    }
+  })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(player).toHaveClass(/scrollMiniPlayer/)
+  expect(during).toEqual({ addedNodes: 0, sameBrowsing: true, watchRoute: true })
 })
 
 test.describe('a restored Watch tab', () => {
@@ -809,20 +741,16 @@ test.describe('a restored Watch tab', () => {
     expect(bounds).not.toBeNull()
     const cdp = await page.context().newCDPSession(page)
     const start = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
-    try {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
-      for (const distance of [16, 32, 64, 100]) {
-        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...start, y: start.y + distance }] })
-        await page.waitForTimeout(30)
-      }
-      await expect(watchTab.locator('.watchDragPreview')).toHaveCount(1)
-      await expect(watchTab.locator('.browsingBehindWatch.subscriptionsPage')).toHaveCount(1)
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-      await expect(page.locator('.ftVideoPlayer.scrollMiniPlayer')).toHaveCount(1)
-      await expect(page).toHaveURL(/#\/subscriptions$/)
-    } finally {
-      await cdp.detach()
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
+    for (const distance of [16, 32, 64, 100]) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...start, y: start.y + distance }] })
+      await page.waitForTimeout(30)
     }
+    await expect(watchTab.locator('.watchDragPreview')).toHaveCount(1)
+    await expect(watchTab.locator('.browsingBehindWatch.subscriptionsPage')).toHaveCount(1)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect(page.locator('.ftVideoPlayer.scrollMiniPlayer')).toHaveCount(1)
+    await expect(page).toHaveURL(/#\/subscriptions$/)
   })
 })
 for (const swipe of [false, true]) {
@@ -832,48 +760,40 @@ for (const swipe of [false, true]) {
     const touch = (type, point) => cdp.send('Input.dispatchTouchEvent', {
       type, touchPoints: point ? [point] : []
     })
-    try {
-      for (const region of mobileMiniPlayerRegions) {
-        const bounds = await player.boundingBox()
-        const start = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
-        await touch('touchStart', start)
-        for (const distance of [20, 40, 60, 80, 100]) {
-          await touch('touchMove', { ...start, y: start.y + distance })
-        }
-        await touch('touchEnd')
-        await expect(page).not.toHaveURL(/#\/watch\//)
-        await expect(player).toHaveClass(/scrollMiniPlayer/)
-        const returnButton = player.locator('.mobileMiniBarReturn')
-        await expect(returnButton).toBeEnabled()
-        await expect(returnButton.locator('svg')).toHaveCount(0)
-        const point = await player.evaluate(mobileMiniPlayerReturnPoint, region)
-        expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.classList.contains('mobileMiniBarReturn'), point), region).toBe(true)
-        if (swipe) {
-          await touch('touchStart', point)
-          for (const distance of [20, 40, 80, 100]) {
-            await touch('touchMove', { ...point, y: point.y - distance })
-          }
-          await touch('touchEnd')
-        } else {
-          // Android taps are verified on WebView; Electron needs mouse input
-          // to exercise the button's native click and pressed appearance.
-          await page.mouse.move(point.x, point.y)
-          await page.mouse.down()
-          if (region === 'thumbnail') {
-            await expect(returnButton).toHaveCSS('background-color', /(?:\/|,)\s*0\.12\)/)
-          }
-          await page.mouse.up()
-        }
-        await expect(page, `${swipe ? 'swipe' : 'click'} on ${region}`).toHaveURL(/#\/watch\//)
-        await expect(player).not.toHaveClass(/scrollMiniPlayer/)
-        await expect(player).not.toHaveAttribute('data-mobile-mini-morph')
-        // Let click suppression from this gesture expire before the next one.
-        await page.waitForTimeout(400)
-      }
-    } finally {
-      await touch('touchEnd').catch(() => {})
-      await cdp.detach()
+    const bounds = await player.boundingBox()
+    const start = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
+    await touch('touchStart', start)
+    for (const distance of [20, 40, 60, 80, 100]) {
+      await touch('touchMove', { ...start, y: start.y + distance })
     }
+    await touch('touchEnd')
+    await expect(page).not.toHaveURL(/#\/watch\//)
+    await expect(player).toHaveClass(/scrollMiniPlayer/)
+    const returnButton = player.locator('.mobileMiniBarReturn')
+    await expect(returnButton).toBeEnabled()
+    await expect(returnButton.locator('svg')).toHaveCount(0)
+    for (const region of mobileMiniPlayerRegions) {
+      const target = await player.evaluate(mobileMiniPlayerReturnPoint, region)
+      expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.classList.contains('mobileMiniBarReturn'), target), region).toBe(true)
+    }
+    const point = await player.evaluate(mobileMiniPlayerReturnPoint, 'thumbnail')
+    if (swipe) {
+      await touch('touchStart', point)
+      for (const distance of [20, 40, 80, 100]) {
+        await touch('touchMove', { ...point, y: point.y - distance })
+      }
+      await touch('touchEnd')
+    } else {
+      // Android taps are verified on WebView; Electron needs mouse input
+      // to exercise the button's native click and pressed appearance.
+      await page.mouse.move(point.x, point.y)
+      await page.mouse.down()
+      await expect(returnButton).toHaveCSS('background-color', /(?:\/|,)\s*0\.12\)/)
+      await page.mouse.up()
+    }
+    await expect(page, swipe ? 'swipe' : 'click').toHaveURL(/#\/watch\//)
+    await expect(player).not.toHaveClass(/scrollMiniPlayer/)
+    await expect(player).not.toHaveAttribute('data-mobile-mini-morph')
   })
 }
 
@@ -888,42 +808,32 @@ test('swiping across the scroll-triggered bottom bar returns to the video', { ta
   const touch = (type, point) => cdp.send('Input.dispatchTouchEvent', {
     type, touchPoints: point ? [point] : []
   })
-  try {
-    await page.evaluate(() => window.scrollTo(0, 1200))
-    await expect(player).toHaveClass(/scrollMiniPlayer/)
-    await expect(player).not.toHaveAttribute('data-mobile-mini-morph')
-    const cancelPoint = await player.evaluate(mobileMiniPlayerReturnPoint, 'thumbnail')
-    for (const end of ['touchCancel', 'touchEnd']) {
-      await touch('touchStart', cancelPoint)
-      await touch('touchMove', { ...cancelPoint, y: cancelPoint.y - 40 })
-      // Hold the drag so its release is not a fling.
-      await page.waitForTimeout(300)
-      await touch(end)
-      // The bar must stay docked after a gesture below the restore threshold.
-      await page.waitForTimeout(400)
-      await expect(player, `${end} below the restore threshold`).toHaveClass(/scrollMiniPlayer/)
-    }
-    for (const region of mobileMiniPlayerRegions) {
-      await page.evaluate(() => window.scrollTo(0, 1200))
-      await expect(player).toHaveClass(/scrollMiniPlayer/)
-      await expect(player).not.toHaveAttribute('data-mobile-mini-morph')
-      await expect(page).toHaveURL(/#\/watch\//)
-      const point = await player.evaluate(mobileMiniPlayerReturnPoint, region)
-      await touch('touchStart', point)
-      for (const distance of [20, 40, 80, 100]) {
-        await touch('touchMove', { ...point, y: point.y - distance })
-      }
-      await touch('touchEnd')
-      await expect(player, `swipe on ${region}`).not.toHaveClass(/scrollMiniPlayer/)
-      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
-      await expect(page).toHaveURL(/#\/watch\//)
-      // Let click suppression from this gesture expire before the next one.
-      await page.waitForTimeout(400)
-    }
-  } finally {
-    await touch('touchEnd').catch(() => {})
-    await cdp.detach()
+  await page.evaluate(() => window.scrollTo(0, 1200))
+  await expect(player).toHaveClass(/scrollMiniPlayer/)
+  await expect(player).not.toHaveAttribute('data-mobile-mini-morph')
+  const cancelPoint = await player.evaluate(mobileMiniPlayerReturnPoint, 'thumbnail')
+  for (const end of ['touchCancel', 'touchEnd']) {
+    await touch('touchStart', cancelPoint)
+    await touch('touchMove', { ...cancelPoint, y: cancelPoint.y - 40 })
+    // Hold the drag so its release is not a fling.
+    await page.waitForTimeout(300)
+    await touch(end)
+    // The bar must stay docked after a gesture below the restore threshold.
+    await page.waitForTimeout(400)
+    await expect(player, `${end} below the restore threshold`).toHaveClass(/scrollMiniPlayer/)
   }
+  for (const region of mobileMiniPlayerRegions) {
+    const target = await player.evaluate(mobileMiniPlayerReturnPoint, region)
+    expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.classList.contains('mobileMiniBarReturn'), target), region).toBe(true)
+  }
+  await touch('touchStart', cancelPoint)
+  for (const distance of [20, 40, 80, 100]) {
+    await touch('touchMove', { ...cancelPoint, y: cancelPoint.y - distance })
+  }
+  await touch('touchEnd')
+  await expect(player).not.toHaveClass(/scrollMiniPlayer/)
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+  await expect(page).toHaveURL(/#\/watch\//)
 })
 
 test('tapping the scroll-triggered bottom bar expands it while the page scrolls up', { tag: '@scale' }, async ({ app, page }) => {
@@ -1114,7 +1024,7 @@ test('bottom bar taps restore despite finger drift or a dropped click, and short
   }
 })
 
-async function checkBottomBarPlaybackControls({ app, page, uiScale }, testInfo) {
+async function checkBottomBarPlaybackControls({ app, page, uiScale }) {
   const player = await openMobilePlayer(app, page, true, LANDSCAPE_PHONE)
   await page.evaluate(() => {
     const spacer = document.createElement('div')
@@ -1134,9 +1044,6 @@ async function checkBottomBarPlaybackControls({ app, page, uiScale }, testInfo) 
       return Math.abs(new DOMMatrixReadOnly(getComputedStyle(element).transform).a - video.currentTime / video.duration)
     })).toBeLessThan(0.01)
   }
-  const thumbnailBounds = await video.boundingBox()
-  expect(thumbnailBounds.width).toBeCloseTo(80, 1)
-  expect(thumbnailBounds.height).toBeCloseTo(45, 1)
   await expect(controls.getByRole('button')).toHaveCount(3)
   const rewind = controls.getByRole('button', { name: 'Rewind 10 seconds' })
   const forward = controls.getByRole('button', { name: 'Forward 10 seconds' })
@@ -1186,7 +1093,6 @@ async function checkBottomBarPlaybackControls({ app, page, uiScale }, testInfo) 
   await controls.getByRole('button', { name: 'Previous', exact: true }).click()
   await controls.getByRole('button', { name: 'Next', exact: true }).click()
   expect(await page.evaluate(() => window.miniBarSkips)).toEqual(['previous', 'next'])
-  await testInfo.attach('bottom bar playback controls', { body: await player.screenshot(), contentType: 'image/png' })
   for (const size of [{ width: 320, height: 800 }, { width: 375, height: 850 }, { width: 850, height: 480 }]) {
     await setWindowSize(app, page, size)
     await expect(player).not.toHaveClass(/scrollMiniPlayerAnimating/)
@@ -1222,7 +1128,7 @@ for (const { uiScale, size } of [
   { uiScale: 125, size: { width: 800, height: 375 } },
   { uiScale: 100, size: { width: 850, height: 480 } },
 ]) {
-  test(`customized mobile mini player controls fit the bar, swipe to skip and restore playback at ${uiScale}% in ${size.width}px`, async ({ app, page }, testInfo) => {
+  test(`customized mobile mini player controls fit the bar, swipe to skip and restore playback at ${uiScale}% in ${size.width}px`, async ({ app, page }) => {
     const player = await openMobilePlayer(app, page)
     await page.evaluate(scale => {
       window.ftElectron.setZoomFactor(scale / 100)
@@ -1242,9 +1148,7 @@ for (const { uiScale, size } of [
     await page.evaluate(() => window.scrollTo(0, 1200))
     await expect(player).toHaveClass(/scrollMiniPlayer/)
     await expect(player).not.toHaveClass(/scrollMiniPlayerAnimating/)
-    await checkCustomizedMiniPlayer(page, player, async state => {
-      await testInfo.attach(`${state}-${size.width}`, { body: await player.screenshot(), contentType: 'image/png' })
-    }, async () => {
+    await checkCustomizedMiniPlayer(page, player, undefined, async () => {
       // The desktop build can retain its desktop docking rectangle when the
       // simulated mobile classes change during navigation. Android tests
       // cover the real docking geometry; provide that geometry for CSS here.

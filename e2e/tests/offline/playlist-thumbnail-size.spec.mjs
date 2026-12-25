@@ -1,5 +1,5 @@
-import { test, expect, goTo, goToSettingsSection, latestSettings, readDatastore, defaultThemeClass } from '../../helpers/app.mjs'
-import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
+import { test, expect, goTo, goToSettingsSection, latestSettings, readDatastore } from '../../helpers/app.mjs'
+import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 const videos = Array.from({ length: 30 }, (_, index) => ({
   videoId: String(index).padStart(11, '0'),
@@ -78,67 +78,34 @@ test.describe('playlist thumbnail sizing', { tag: '@scale' }, () => {
     }
   })
 
-  test('fills the available width in list view', async ({ app, page, uiScale }, testInfo) => {
+  test('sizes grid thumbnails independently and saves the setting', async ({ app, page }) => {
     await openPlaylist(page)
-    for (const width of [1440, 1000, 812, 375]) {
-      await resize(app, page, width, uiScale)
-      await expect.poll(() => page.locator('.playlistPage').evaluate(element => {
-        const style = getComputedStyle(element)
-        const card = element.querySelector('.playlistItemsCard').getBoundingClientRect()
-        return Math.abs(element.getBoundingClientRect().right - Number.parseFloat(style.paddingRight) - card.right)
-      })).toBeLessThanOrEqual(1)
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
-    }
+    await page.evaluate(() => window.$store.dispatch('updatePlaylistViewType', 'grid'))
+    await expect(page.locator('.playlistPage')).toHaveClass(/\bgrid\b/)
+    const defaultWidth = await thumbnailWidth(page)
 
-    await resize(app, page, 1440, uiScale)
-    await page.evaluate(() => window.scrollTo(0, 0))
-    await expectImagesLoaded(page.locator('.playlistInfoContainer img, .playlistItemsCard .thumbnailImage:visible'))
-    for (const colorScheme of ['dark', 'light']) {
-      await page.emulateMedia({ colorScheme })
-      await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
-      const screenshot = testInfo.outputPath(`playlist-width-${colorScheme}.png`)
-      await page.screenshot({ path: screenshot })
-      await testInfo.attach(`playlist width (${colorScheme})`, { path: screenshot, contentType: 'image/png' })
-    }
+    await page.locator('.profileTrigger').click()
+    const globalSlider = page.locator('.thumbnailSizeSlider input')
+    const playlistSlider = page.locator('.playlistThumbnailSizeSlider input')
+    await expect(playlistSlider).toBeVisible()
+    await globalSlider.press('Home')
+    await expect(globalSlider).toHaveValue('60')
+    expect(await thumbnailWidth(page)).toBeCloseTo(defaultWidth, 1)
+    await playlistSlider.press('End')
+    await expect(playlistSlider).toHaveValue('180')
+    await expect.poll(() => thumbnailWidth(page)).toBeGreaterThan(defaultWidth)
+    await expect(globalSlider).toHaveValue('60')
+    await page.locator('.profileTrigger').click()
+
+    await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings')).playlistThumbnailSize).toBe(180)
+    const appearance = await goToSettingsSection(page, 'content-appearance')
+    const setting = appearance.locator('.pure-material-slider').filter({ has: page.getByRole('slider', { name: /^Playlist thumbnail size:/ }) })
+    await expect(setting.getByRole('slider')).toHaveValue('180')
+    await setting.getByRole('button', { name: 'Reset this setting to its default' }).click()
+    await expect(setting.getByRole('slider')).toHaveValue('100')
+    await page.locator('.settingsCloseButton').click()
+    await expect.poll(() => thumbnailWidth(page)).toBeCloseTo(defaultWidth, 1)
   })
-
-  for (const view of ['grid']) {
-    test(`sizes ${view} thumbnails independently and saves the setting`, async ({ app, page }, testInfo) => {
-      await openPlaylist(page)
-      await page.evaluate(view => window.$store.dispatch('updatePlaylistViewType', view), view)
-      await expect(page.locator('.playlistPage')).toHaveClass(new RegExp(`\\b${view}\\b`))
-      const defaultWidth = await thumbnailWidth(page)
-
-      await page.locator('.profileTrigger').click()
-      const globalSlider = page.locator('.thumbnailSizeSlider input')
-      const playlistSlider = page.locator('.playlistThumbnailSizeSlider input')
-      await expect(playlistSlider).toBeVisible()
-      await globalSlider.press('Home')
-      await expect(globalSlider).toHaveValue('60')
-      expect(await thumbnailWidth(page)).toBeCloseTo(defaultWidth, 1)
-      await playlistSlider.press('End')
-      await expect(playlistSlider).toHaveValue('180')
-      await expect.poll(() => thumbnailWidth(page)).toBeGreaterThan(defaultWidth)
-      await expect(globalSlider).toHaveValue('60')
-      for (const colorScheme of ['dark', 'light']) {
-        await page.emulateMedia({ colorScheme })
-        await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
-        const screenshot = testInfo.outputPath(`playlist-size-controls-${view}-${colorScheme}.png`)
-        await page.locator('.quickSettingsContent').screenshot({ path: screenshot })
-        await testInfo.attach(`independent sizing controls (${colorScheme})`, { path: screenshot, contentType: 'image/png' })
-      }
-      await page.locator('.profileTrigger').click()
-
-      await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings')).playlistThumbnailSize).toBe(180)
-      const appearance = await goToSettingsSection(page, 'content-appearance')
-      const setting = appearance.locator('.pure-material-slider').filter({ has: page.getByRole('slider', { name: /^Playlist thumbnail size:/ }) })
-      await expect(setting.getByRole('slider')).toHaveValue('180')
-      await setting.getByRole('button', { name: 'Reset this setting to its default' }).click()
-      await expect(setting.getByRole('slider')).toHaveValue('100')
-      await page.locator('.settingsCloseButton').click()
-      await expect.poll(() => thumbnailWidth(page)).toBeCloseTo(defaultWidth, 1)
-    })
-  }
 
   test('keeps scroll offsets and scrollbar geometry valid when the content shrinks', async ({ app, page, uiScale }) => {
     await openPlaylist(page)

@@ -43,63 +43,59 @@ test('large-library search, metadata edits and bulk operations work with a throt
   test.setTimeout(120000)
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
-  try {
-    await goTo(page, 'history')
-    await page.getByRole('button', { name: 'Search in History' }).click()
-    const search = page.getByRole('searchbox', { name: 'Search in History' })
-    await search.fill('troubleshootnig')
-    await expect(page.locator('.historySearchLoader')).toHaveCount(0)
-    await expect(page.locator('.ft-list-video').first()).toBeVisible()
-    await expect(page.getByText('Practical troubleshooting techniques episode 0', { exact: true })).toBeVisible()
-    await search.fill('unrelatedzzzz')
-    await expect(page.getByText('There are no videos in your history that match your search')).toBeVisible()
+  await goTo(page, 'history')
+  await page.getByRole('button', { name: 'Search in History' }).click()
+  const search = page.getByRole('searchbox', { name: 'Search in History' })
+  await search.fill('troubleshootnig')
+  await expect(page.locator('.historySearchLoader')).toHaveCount(0)
+  await expect(page.locator('.ft-list-video').first()).toBeVisible()
+  await expect(page.getByText('Practical troubleshooting techniques episode 0', { exact: true })).toBeVisible()
+  await search.fill('unrelatedzzzz')
+  await expect(page.getByText('There are no videos in your history that match your search')).toBeVisible()
 
-    await goTo(page, 'userplaylists')
-    await page.getByRole('link', { name: 'Large library', exact: true }).click()
-    await page.evaluate(() => {
-      const store = window.$store
-      window.__performancePlaylistVideos = store.getters.getPlaylist('large-library').videos
+  await goTo(page, 'userplaylists')
+  await page.getByRole('link', { name: 'Large library', exact: true }).click()
+  await page.evaluate(() => {
+    const store = window.$store
+    window.__performancePlaylistVideos = store.getters.getPlaylist('large-library').videos
+  })
+  await page.getByTitle('Edit Playlist Info').click()
+  await page.getByRole('textbox', { name: 'Playlist name' }).fill('Renamed large library')
+  await page.getByRole('button', { name: 'Save Changes' }).click()
+  await expect(page.locator('.playlistTitle')).toHaveText('Renamed large library')
+  expect(await page.evaluate(() => {
+    const store = window.$store
+    return store.getters.getPlaylist('large-library').videos === window.__performancePlaylistVideos
+  })).toBe(true)
+
+  // Exercise the renderer -> IPC -> NeDB paths, including history metadata
+  // cleanup before playlist deletion and the incremental membership counts.
+  await goTo(page, 'trending')
+  await page.evaluate(async () => {
+    const store = window.$store
+    const removed = store.getters.getPlaylist('large-library').videos.slice(0, 10000)
+    await store.dispatch('removeVideos', {
+      _id: 'large-library',
+      playlistItemIds: removed.map(video => video.playlistItemId),
+      videoIds: removed.map(video => video.videoId),
     })
-    await page.getByTitle('Edit Playlist Info').click()
-    await page.getByRole('textbox', { name: 'Playlist name' }).fill('Renamed large library')
-    await page.getByRole('button', { name: 'Save Changes' }).click()
-    await expect(page.locator('.playlistTitle')).toHaveText('Renamed large library')
-    expect(await page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getPlaylist('large-library').videos === window.__performancePlaylistVideos
-    })).toBe(true)
+    const records = store.getters.getHistoryCacheSorted.slice(0, 1000).map(record => ({ ...record, isWatched: true }))
+    await store.dispatch('updateSubscriptionHistory', { records })
+    await store.dispatch('removeHistoryOlderThan', 10000)
+  })
+  expect(await page.evaluate(() => {
+    const store = window.$store
+    return {
+      playlistVideos: store.getters.getPlaylist('large-library').videos.length,
+      savedVideos: store.getters.getPlaylistVideoCounts.size,
+      history: store.getters.getHistoryCacheSorted.length,
+      watched: store.getters.getHistoryCacheSorted.filter(record => record.isWatched).length,
+    }
+  })).toEqual({ playlistVideos: 10000, savedVideos: 10000, history: 10000, watched: 1000 })
 
-    // Exercise the renderer -> IPC -> NeDB paths, including history metadata
-    // cleanup before playlist deletion and the incremental membership counts.
-    await goTo(page, 'trending')
-    await page.evaluate(async () => {
-      const store = window.$store
-      const removed = store.getters.getPlaylist('large-library').videos.slice(0, 10000)
-      await store.dispatch('removeVideos', {
-        _id: 'large-library',
-        playlistItemIds: removed.map(video => video.playlistItemId),
-        videoIds: removed.map(video => video.videoId),
-      })
-      const records = store.getters.getHistoryCacheSorted.slice(0, 1000).map(record => ({ ...record, isWatched: true }))
-      await store.dispatch('updateSubscriptionHistory', { records })
-      await store.dispatch('removeHistoryOlderThan', 10000)
-    })
-    expect(await page.evaluate(() => {
-      const store = window.$store
-      return {
-        playlistVideos: store.getters.getPlaylist('large-library').videos.length,
-        savedVideos: store.getters.getPlaylistVideoCounts.size,
-        history: store.getters.getHistoryCacheSorted.length,
-        watched: store.getters.getHistoryCacheSorted.filter(record => record.isWatched).length,
-      }
-    })).toEqual({ playlistVideos: 10000, savedVideos: 10000, history: 10000, watched: 1000 })
-
-    ;({ page } = await app.relaunch())
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return [store.getters.getPlaylist('large-library')?.videos.length, store.getters.getHistoryCacheSorted.length]
-    })).toEqual([10000, 10000])
-  } finally {
-    await cdp.detach().catch(() => {})
-  }
+  ;({ page } = await app.relaunch())
+  await expect.poll(() => page.evaluate(() => {
+    const store = window.$store
+    return [store.getters.getPlaylist('large-library')?.videos.length, store.getters.getHistoryCacheSorted.length]
+  })).toEqual([10000, 10000])
 })

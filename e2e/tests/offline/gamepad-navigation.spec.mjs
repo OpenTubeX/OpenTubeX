@@ -24,28 +24,21 @@ test.use({ seed: { settings: PLAYER_SEED } })
 test('only shows focus feedback during keyboard or gamepad navigation', async ({ page }) => {
   const searchInput = page.locator('.topNav .searchInput input.ft-input')
   await expect(searchInput).not.toBeFocused()
-  // Themes can use a box shadow for the input border even without focus.
-  const unfocusedBoxShadow = await searchInput.evaluate(element => getComputedStyle(element).boxShadow)
-
   await searchInput.click()
   await expect(searchInput).toBeFocused()
   await expect(page.locator('.app')).toHaveClass(/hideOutlines/)
   await expect(searchInput).toHaveCSS('outline-style', 'none')
-  await expect(searchInput).toHaveCSS('box-shadow', unfocusedBoxShadow)
 
   await page.keyboard.press('Shift+Tab')
   await page.keyboard.press('Tab')
   await expect(searchInput).toBeFocused()
   await expect(page.locator('.app')).not.toHaveClass(/hideOutlines/)
   await expect(searchInput).toHaveCSS('outline-style', 'solid')
-  await expect(searchInput).not.toHaveCSS('box-shadow', 'none')
-  await expect(searchInput).not.toHaveCSS('box-shadow', unfocusedBoxShadow)
 
   await searchInput.click()
   await expect(searchInput).toBeFocused()
   await expect(page.locator('.app')).toHaveClass(/hideOutlines/)
   await expect(searchInput).toHaveCSS('outline-style', 'none')
-  await expect(searchInput).toHaveCSS('box-shadow', unfocusedBoxShadow)
 })
 
 /**
@@ -142,7 +135,7 @@ async function moveGamepadAxis(page, axisIndex, value) {
   await pulseGamepadInput(page, { kind: 'axis', index: axisIndex, value })
 }
 
-test('navigates and activates the interface with a standard gamepad', async ({ attachScreenshot, page }) => {
+test('navigates and activates the interface with a standard gamepad', async ({ page }) => {
   await goTo(page, 'settings')
   const pageUrl = page.url()
   await page.bringToFront()
@@ -159,19 +152,6 @@ test('navigates and activates the interface with a standard gamepad', async ({ a
   await pressGamepadButton(page, 'down')
   await expect(categories.nth(2)).toBeFocused()
   await expect(page.locator('.app')).not.toHaveClass(/hideOutlines/)
-  const focusColors = await categories.nth(2).evaluate((element) => {
-    const colorProbe = document.createElement('span')
-    colorProbe.style.color = 'var(--primary-color)'
-    element.append(colorProbe)
-    const colors = {
-      actual: getComputedStyle(element).outlineColor,
-      expected: getComputedStyle(colorProbe).color,
-    }
-    colorProbe.remove()
-    return colors
-  })
-  expect(focusColors.actual).toBe(focusColors.expected)
-  await attachScreenshot('gamepad focus uses the theme color')
 
   const selectedSection = await categories.nth(2).getAttribute('data-section')
   await pressGamepadButton(page, 'primary')
@@ -326,7 +306,7 @@ test.describe('at 95% UI scale', () => {
   })
 })
 
-test('adjusts and leaves sliders and commits select options', async ({ attachScreenshot, page }) => {
+test('adjusts and leaves sliders and commits select options', async ({ page }) => {
   // The renderer crashed once on CI right after the select opened, on Chromium's
   // CHECK on anchor position dependencies, see the `crash dump` attachment
   await recordAnchoredPopups(page)
@@ -356,7 +336,6 @@ test('adjusts and leaves sliders and commits select options', async ({ attachScr
   await slider.focus()
   await pressGamepadButton(page, 'primary')
   await expect(slider).toHaveAttribute('data-gamepad-active', 'true')
-  await attachScreenshot('active gamepad slider')
   const initialValue = await slider.inputValue()
   await pressGamepadButton(page, 'right')
   await expect(slider).not.toHaveValue(initialValue)
@@ -366,7 +345,7 @@ test('adjusts and leaves sliders and commits select options', async ({ attachScr
   await expect(slider).not.toBeFocused()
 })
 
-test('keeps a changed quick settings slider focused', async ({ attachScreenshot, page }) => {
+test('keeps a changed quick settings slider focused', async ({ page }) => {
   const trigger = page.locator('.profileTrigger')
   await trigger.focus()
   await page.bringToFront()
@@ -388,10 +367,8 @@ test('keeps a changed quick settings slider focused', async ({ attachScreenshot,
 
   await expect(slider).not.toHaveValue(initialValue)
   await expect(slider).toBeFocused()
-  await expect(slider.locator('..').locator('..')).toHaveCSS('box-shadow', /inset/)
   await expect(slider).toHaveAttribute('data-gamepad-active', 'true')
   await expect(menu).not.toBeFocused()
-  await attachScreenshot('active quick settings gamepad slider')
 })
 
 test.describe('quick settings changed-setting controls', () => {

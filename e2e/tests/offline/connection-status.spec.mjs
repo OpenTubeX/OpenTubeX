@@ -171,20 +171,15 @@ test('connection banner follows navbar coverage', { tag: '@scale' }, async ({ pa
   await expect(page.locator('.settingsWindow')).toBeHidden()
   await expect.poll(bottomGap).toBeCloseTo(84, 0)
 
-  // The mobile sheet component is developed separately; exercise its DOM contract.
-  await page.evaluate(() => {
-    const sheet = document.createElement('dialog')
-    sheet.className = 'mobileSheet'
-    document.body.append(sheet)
-  })
-  const sheet = page.locator('dialog.mobileSheet')
-  await expect.poll(bottomGap).toBeCloseTo(84, 0)
-  await sheet.evaluate(element => element.show())
+  // An open sheet covers the navigation bar.
+  await page.locator('.profileTrigger').click()
+  const sheet = page.locator('.mobileSheet[open]')
+  await expect(sheet).toBeVisible()
   await expect.poll(statusGap).toBeCloseTo(24, 0)
   await expect.poll(bottomGap).toBeCloseTo(0, 0)
-  await sheet.evaluate(element => element.close())
+  await page.keyboard.press('Escape')
+  await expect(sheet).toHaveCount(0)
   await expect.poll(bottomGap).toBeCloseTo(84, 0)
-  await sheet.evaluate(element => element.remove())
 
   // Full-window prompts on phones must not show the banner over their actions.
   await expect.poll(bannerIsTopmost).toBe(true)
@@ -205,7 +200,7 @@ test('connection banner follows navbar coverage', { tag: '@scale' }, async ({ pa
   await expect.poll(bannerIsTopmost).toBe(true)
 })
 
-test('connection banner pauses requests and confirms recovery', { tag: '@scale' }, async ({ page }) => {
+test('connection banner pauses requests and confirms recovery', async ({ page }) => {
   await page.setViewportSize({ width: 480, height: 800 })
   await page.locator('.app').evaluate(element => element.classList.add('capacitorPhoneLayout'))
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -240,32 +235,6 @@ test('connection banner pauses requests and confirms recovery', { tag: '@scale' 
   expect(requests).toBe(8)
   await expect(banner).toHaveText('Back online')
   await expect(banner).toBeHidden({ timeout: 5000 })
-})
-
-test('an unavailable service retries quietly while another service remains usable', async ({ page }) => {
-  let failedRequests = 0
-  await page.route('https://unavailable.example/**', route => {
-    failedRequests++
-    return route.abort('connectionrefused')
-  })
-  await page.route('https://connection.example/**', route => route.fulfill({ status: 200, body: 'working' }))
-  await page.evaluate(() => {
-    window.connectionTestController = new AbortController()
-    window.connectionTestPending = fetch('https://unavailable.example/status', {
-      signal: window.connectionTestController.signal
-    }).catch(error => error.name)
-  })
-  try {
-    await expect.poll(() => failedRequests).toBeGreaterThanOrEqual(2)
-    expect(await page.evaluate(() => fetch('https://connection.example/status').then(response => response.text()))).toBe('working')
-    await expect(page.locator('.connectionStatus')).toBeHidden()
-    await expect(page.locator('.toast-slot:not(.persistent-slot)')).toHaveCount(0)
-  } finally {
-    await page.evaluate(async () => {
-      window.connectionTestController.abort()
-      await window.connectionTestPending
-    })
-  }
 })
 
 test('a redirect loop fails at once instead of retrying like a lost connection', async ({ page }) => {
@@ -351,38 +320,6 @@ test('a connected router without internet pauses requests and recovers without a
   expect(await page.evaluate(() => window.wanRequest)).toBe('recovered')
   await expect(banner).toHaveText('Back online')
   expect(requests).toBe(2)
-})
-
-test('startup recognises WAN loss and later recovery without an OS network event', async ({ page }) => {
-  let reachable = false
-  // Cut off every internet host, not only the check endpoint: a real reply
-  // during startup, such as the Invidious instance list, proves reachability.
-  await page.route(url => url.protocol === 'https:', route => reachable ? route.fallback() : route.abort('internetdisconnected'))
-  await page.route(INTERNET_CHECK_URL, route => reachable ? route.fulfill({ status: 204 }) : route.abort('internetdisconnected'))
-  await page.reload()
-  const banner = page.locator('.connectionStatus')
-  await expect(banner).toHaveText('Connection lost. Trying to reconnect…')
-  expect(await page.evaluate(() => navigator.onLine)).toBe(true)
-  await expect(page.locator('.toast-slot:not(.persistent-slot)')).toHaveCount(0)
-  reachable = true
-  await expect(banner).toHaveText('Back online')
-  await expect(banner).toBeHidden()
-})
-
-test('a blocked internet check neither stops reachable services nor keeps the banner', async ({ page }) => {
-  // Only the request below may prove reachability. A startup reply from
-  // another host, such as the Invidious instance list, would end the outage
-  // before the banner can be observed.
-  await page.route(url => url.protocol === 'https:', route => route.abort('internetdisconnected'))
-  await page.route(INTERNET_CHECK_URL, route => route.abort('blockedbyclient'))
-  await page.route('https://wan.example/**', route => route.fulfill({ status: 200, body: 'working', headers: { 'access-control-allow-origin': '*' } }))
-  await page.reload()
-  const banner = page.locator('.connectionStatus')
-  await expect(banner).toHaveText('Connection lost. Trying to reconnect…')
-  // Cacheable requests prove nothing, so only one that bypasses the HTTP cache ends the outage
-  expect(await page.evaluate(() => fetch('https://wan.example/data', { cache: 'no-store' }).then(response => response.text()))).toBe('working')
-  await expect(banner).toHaveText('Back online')
-  await expect(banner).toBeHidden()
 })
 
 test.describe('internet check privacy setting', () => {

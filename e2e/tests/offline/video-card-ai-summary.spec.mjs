@@ -1,5 +1,4 @@
 import { test, expect, goTo } from '../../helpers/app.mjs'
-import { captureAppFramebuffer } from '../../helpers/screenshots.mjs'
 
 const CHANNEL = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 const SUMMARIZED = 'aaaaaaaaaa1'
@@ -74,7 +73,7 @@ test.use({
   }
 })
 
-test('video cards show YouTube AI summaries from the context menu and on hover', async ({ app, page }, testInfo) => {
+test('video cards show YouTube AI summaries from the context menu and on hover', async ({ page }) => {
   const lookups = []
   await page.route('**/youtubei/v1/next**', (route) => {
     const videoId = route.request().postDataJSON()?.videoId
@@ -95,7 +94,6 @@ test('video cards show YouTube AI summaries from the context menu and on hover',
   await showSummary.click()
   await expect(prompt.locator('.summaryParagraph')).toHaveText(PARAGRAPHS)
   await expect(prompt.getByText('Summarized video', { exact: true })).toBeVisible()
-  await captureAppFramebuffer(app, testInfo, 'summary prompt')
   await prompt.getByRole('button', { name: 'Close' }).click()
   await expect(prompt).toHaveCount(0)
 
@@ -111,7 +109,6 @@ test('video cards show YouTube AI summaries from the context menu and on hover',
   await expect(popover).toBeVisible()
   await expect(popover.locator('.popoverParagraph')).toHaveText(PARAGRAPHS)
   expect(lookups).toEqual([SUMMARIZED, 'aaaaaaaaaa2'])
-  await captureAppFramebuffer(app, testInfo, 'summary popover')
 
   // Leaving the card hides the popover
   await page.mouse.move(1, 1)

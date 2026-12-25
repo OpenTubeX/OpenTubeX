@@ -1,4 +1,4 @@
-import { defaultThemeClass, expect, expectScrollAtRenderedEnd, goTo, goToSettingsSection, setWindowSize, test } from '../../helpers/app.mjs'
+import { expect, expectScrollAtRenderedEnd, goTo, goToSettingsSection, setWindowSize, test } from '../../helpers/app.mjs'
 
 test.use({ seed: { settings: { currentLocale: 'en-US' } } })
 
@@ -40,7 +40,7 @@ test('focuses the selected tab when opening Data and Storage with the keyboard i
   await expect(page.getByRole('tablist', { name: 'General' }).getByRole('tab', { name: 'Behavior', exact: true })).toBeFocused()
 })
 
-test('keeps both tabs above the scroller when scrolling, switching tabs and resizing', { tag: '@scale' }, async ({ app, page }, testInfo) => {
+test('keeps both tabs above the scroller when scrolling, switching tabs and resizing', { tag: '@scale' }, async ({ app, page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await setWindowSize(app, page, { width: 1100, height: 720 })
   await goToSettingsSection(page, 'data')
@@ -99,11 +99,6 @@ test('keeps both tabs above the scroller when scrolling, switching tabs and resi
 
   await tabs.getByRole('tab', { name: 'Storage', exact: true }).click()
   await scrollToBottom()
-  for (const colorScheme of ['dark', 'light']) {
-    await page.emulateMedia({ colorScheme })
-    await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
-    await page.locator('.settingsContentPane').screenshot({ path: testInfo.outputPath(`fixed-tabs-${colorScheme}.png`) })
-  }
 
   await tabs.getByRole('tab', { name: 'Data', exact: true }).click()
   await scrollToBottom()

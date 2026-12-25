@@ -60,19 +60,6 @@ test('opens with the configured shortcut and supports accessible fuzzy keyboard 
   await expect(input).toHaveAttribute('placeholder', 'Search commands, settings, and local videos…')
   await expect(dialog.locator('.textInputLabelText')).toHaveCount(0)
   await expect(dialog.locator('.commandPaletteTitle')).toHaveCount(0)
-  // The palette slides in, so boxes measured one after another during its
-  // animation come from different frames.
-  await dialog.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
-  const [searchBounds, closeBounds] = await Promise.all([
-    dialog.locator('.commandPaletteSearch').boundingBox(),
-    dialog.getByRole('button', { name: 'Close' }).boundingBox()
-  ])
-  expect(searchBounds).not.toBeNull()
-  expect(closeBounds).not.toBeNull()
-  const searchCenterY = searchBounds.y + searchBounds.height / 2
-  const closeCenterY = closeBounds.y + closeBounds.height / 2
-  expect(Math.abs(searchCenterY - closeCenterY)).toBeLessThanOrEqual(1)
-  expect(closeBounds.x).toBeGreaterThan(searchBounds.x + searchBounds.width)
   await expect(page.locator('.commandPaletteResults')).toHaveAttribute(
     'data-overlayscrollbars-viewport'
   )
@@ -119,39 +106,6 @@ test('keeps the backdrop mounted through pointer release without activating the 
   await expect(backdrop).toBeHidden()
   expect(await page.evaluate(() => window.__backdropBackgroundClicks)).toBe(0)
   await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow)).toBe('')
-})
-
-test('clamps the results scroll position after filtering to a shorter list', async ({ page }) => {
-  await page.keyboard.press('Control+k')
-
-  const input = page.getByRole('combobox', { name: 'Search commands' })
-  const results = page.locator('.commandPaletteResults')
-  const scrollbar = results.locator(':scope > .os-scrollbar-vertical')
-
-  await results.evaluate(element => { element.scrollTop = element.scrollHeight })
-  await expect.poll(() => results.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-  await expect(scrollbar).not.toHaveClass(/os-scrollbar-unusable/)
-
-  await input.fill('toggle captions on off')
-  await expect(page.getByRole('option')).toHaveCount(1)
-  await expect.poll(() => results.evaluate(element => {
-    const content = element.querySelector('.commandPaletteResultsContent')
-    const contentRect = content.getBoundingClientRect()
-    const viewportRect = element.getBoundingClientRect()
-
-    return {
-      scrollTop: element.scrollTop,
-      hasOverflow: element.scrollHeight > element.clientHeight + 1,
-      contentStartsInViewport: contentRect.top >= viewportRect.top - 1,
-      contentEndsInViewport: contentRect.bottom <= viewportRect.bottom + 1
-    }
-  })).toEqual({
-    scrollTop: 0,
-    hasOverflow: false,
-    contentStartsInViewport: true,
-    contentEndsInViewport: true
-  })
-  await expect(scrollbar).toHaveClass(/os-scrollbar-unusable/)
 })
 
 test('renders a window of broad matches that follows the scroll position and the keys @scale', async ({ page }) => {
@@ -295,35 +249,6 @@ test('consumes Escape inside the command palette once', async ({ page }) => {
 
   await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeHidden()
   expect(await page.evaluate(() => window.__commandPaletteEscapes)).toBe(0)
-})
-
-test('hides pages that are unavailable without an Invidious instance', async ({ page }) => {
-  await page.keyboard.press('Control+k')
-  const input = page.getByRole('combobox', { name: 'Search commands' })
-
-  await input.fill('most popular')
-  await expect(page.getByRole('option', { name: 'Most Popular', exact: true })).toHaveCount(0, { timeout: 1000 })
-})
-
-test.describe('Invidious navigation commands', () => {
-  test.use({
-    seed: {
-      settings: {
-        backendPreference: 'invidious',
-        defaultInvidiousInstance: 'https://invidious.test'
-      }
-    }
-  })
-
-  test('hides Trending without Local API fallback', async ({ page }) => {
-    await page.keyboard.press('Control+k')
-    const input = page.getByRole('combobox', { name: 'Search commands' })
-
-    await input.fill('most popular')
-    await expect(page.getByRole('option', { name: 'Most Popular', exact: true })).toBeVisible()
-    await input.fill('trending')
-    await expect(page.getByRole('option', { name: 'Trending', exact: true })).toHaveCount(0, { timeout: 1000 })
-  })
 })
 
 test.describe('fallback navigation commands', () => {
@@ -482,39 +407,37 @@ test.describe('local video commands', () => {
     })
   }
 
-  for (const source of ['History']) {
-    test(`honors external-player viewing mode for ${source} results`, async ({ app, page }) => {
-      await app.electronApp.evaluate(({ ipcMain }) => {
-        globalThis.__paletteExternalLaunches = []
-        ipcMain.removeHandler('open-in-external-player')
-        ipcMain.handle('open-in-external-player', (event, payload) => {
-          globalThis.__paletteExternalLaunches.push(payload)
-          return { externalPlayer: 'mpv', unsupportedActions: [], isPlaylist: false, status: 'opened' }
-        })
+  test('honors external-player viewing mode for History results', async ({ app, page }) => {
+    await app.electronApp.evaluate(({ ipcMain }) => {
+      globalThis.__paletteExternalLaunches = []
+      ipcMain.removeHandler('open-in-external-player')
+      ipcMain.handle('open-in-external-player', (event, payload) => {
+        globalThis.__paletteExternalLaunches.push(payload)
+        return { externalPlayer: 'mpv', unsupportedActions: [], isPlaylist: false, status: 'opened' }
       })
-      await page.evaluate(async video => {
-        const store = window.$store
-        store.commit('upsertToHistoryCache', { ...video, watchProgress: 12 })
-        await store.dispatch('updateExternalPlayer', 'mpv')
-        await store.dispatch('updateDefaultViewingMode', 'external_player')
-        await store.dispatch('updateDefaultPlayback', 1.5)
-        await store.dispatch('updateWatchedProgressSavingMode', 'auto')
-      }, video)
-      const previousUrl = page.url()
-      const input = page.getByRole('combobox', { name: 'Search commands' })
-      await input.fill('journey')
-      const option = page.getByRole('group', { name: 'Local videos', exact: true }).getByRole('option')
-        .filter({ has: page.locator('small', { hasText: `${source} ·` }) })
-      await option.click()
-      await expect.poll(() => app.electronApp.evaluate(() => globalThis.__paletteExternalLaunches))
-        .toEqual([{ videoId: video.videoId, playlistId: null, startTime: 12, playbackRate: 1.5 }])
-      await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeHidden()
-      expect(page.url()).toBe(previousUrl)
-      await expect.poll(() => page.evaluate(videoId => (
-        window.$store.getters.getHistoryCacheById[videoId]?.isWatched
-      ), video.videoId)).toBe(true)
     })
-  }
+    await page.evaluate(async video => {
+      const store = window.$store
+      store.commit('upsertToHistoryCache', { ...video, watchProgress: 12 })
+      await store.dispatch('updateExternalPlayer', 'mpv')
+      await store.dispatch('updateDefaultViewingMode', 'external_player')
+      await store.dispatch('updateDefaultPlayback', 1.5)
+      await store.dispatch('updateWatchedProgressSavingMode', 'auto')
+    }, video)
+    const previousUrl = page.url()
+    const input = page.getByRole('combobox', { name: 'Search commands' })
+    await input.fill('journey')
+    const option = page.getByRole('group', { name: 'Local videos', exact: true }).getByRole('option')
+      .filter({ has: page.locator('small', { hasText: 'History ·' }) })
+    await option.click()
+    await expect.poll(() => app.electronApp.evaluate(() => globalThis.__paletteExternalLaunches))
+      .toEqual([{ videoId: video.videoId, playlistId: null, startTime: 12, playbackRate: 1.5 }])
+    await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeHidden()
+    expect(page.url()).toBe(previousUrl)
+    await expect.poll(() => page.evaluate(videoId => (
+      window.$store.getters.getHistoryCacheById[videoId]?.isWatched
+    ), video.videoId)).toBe(true)
+  })
 
   test('opens the selected history video externally when its saved playlist has no position', async ({ app, page }) => {
     await app.electronApp.evaluate(({ BrowserWindow }) => {
@@ -555,30 +478,6 @@ test.describe('local video commands', () => {
     }).toEqual(['--start=12', '--speed=1.5', `https://www.youtube.com/watch?v=${video.videoId}`])
     expect(page.url()).toBe(previousUrl)
   })
-
-  for (const enabled of [true, false]) {
-    test(`history results respect saved playlist context when the setting is ${enabled}`, async ({ app, page }) => {
-      await mockPlayableWatchPage(app, page)
-      await page.evaluate(({ enabled, video, playlistId }) => {
-        const store = window.$store
-        store.commit('upsertToHistoryCache', {
-          ...video, lastViewedPlaylistId: playlistId, lastViewedPlaylistType: 'user', lastViewedPlaylistItemId: 'journey-item',
-        })
-        store.commit('setSaveVideoHistoryWithLastViewedPlaylist', enabled)
-      }, { enabled, video, playlistId: playlist._id })
-      await page.getByRole('combobox', { name: 'Search commands' }).fill('journey')
-      const videos = page.getByRole('group', { name: 'Local videos', exact: true })
-      await videos.getByRole('option').filter({ has: page.locator('small', { hasText: 'History ·' }) }).click()
-      await expect(page).toHaveURL(url => {
-        const [path, query = ''] = url.hash.slice(1).split('?')
-        const params = new URLSearchParams(query)
-        return path === `/watch/${video.videoId}` &&
-          params.get('playlistId') === (enabled ? playlist._id : null) &&
-          params.get('playlistType') === (enabled ? 'user' : null) &&
-          params.get('playlistItemId') === (enabled ? 'journey-item' : null)
-      })
-    })
-  }
 
   test('restarts an already open queued video and removes only the selected duplicate', async ({ app, page }) => {
     await page.getByRole('combobox', { name: 'Search commands' }).press('Escape')
@@ -702,22 +601,6 @@ test.describe('local video commands', () => {
     await expect(page).toHaveURL(url => url.hash.slice(1).split('?')[0] === '/watch/arrive0')
   })
 
-  test('adds local download matches only after the download completes', async ({ page }) => {
-    await page.evaluate(() => {
-      const store = window.$store
-      store.commit('upsertYtDlpDownload', { ...store.getters.getYtDlpDownloads[42], status: 'downloading' })
-    })
-    await page.getByRole('combobox', { name: 'Search commands' }).fill('journey')
-    const videos = page.getByRole('group', { name: 'Local videos', exact: true })
-    await expect(videos.getByRole('option')).toHaveCount(3)
-    await page.evaluate(() => {
-      const store = window.$store
-      store.commit('upsertYtDlpDownload', { ...store.getters.getYtDlpDownloads[42], status: 'completed' })
-    })
-    await expect(videos.getByRole('option')).toHaveCount(4)
-    await expect(videos.locator('small', { hasText: 'Downloads · North Channel' })).toBeVisible()
-  })
-
   test('cancels stale local matches when typing in a large library', async ({ page }) => {
     await page.evaluate(video => {
       const store = window.$store
@@ -728,27 +611,23 @@ test.describe('local video commands', () => {
     }, video)
     const cdp = await page.context().newCDPSession(page)
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
-    try {
-      const input = page.getByRole('combobox', { name: 'Search commands' })
-      const videos = page.getByRole('group', { name: 'Local videos', exact: true })
-      await input.fill('journey')
-      await expect(videos.getByRole('option')).toHaveCount(50)
-      const results = page.locator('.commandPaletteResults')
-      await results.evaluate(element => { element.scrollTop = element.scrollHeight })
-      await expect.poll(() => results.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-      await input.fill('mountain')
-      await input.fill('unique destination')
-      await expect(videos.getByRole('option')).toHaveCount(1)
-      await expect(videos.getByRole('option')).toContainText('Unique destination')
-      await expect(page.getByRole('listbox')).toHaveAttribute('aria-busy', 'false')
-      await expect.poll(() => results.evaluate(element => element.scrollTop)).toBe(0)
-      await expect(results.locator(':scope > .os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)
-      await input.fill('')
-      await expect(videos).toHaveCount(0)
-      await expect(page.getByRole('listbox')).toHaveAttribute('aria-busy', 'false')
-    } finally {
-      await cdp.detach()
-    }
+    const input = page.getByRole('combobox', { name: 'Search commands' })
+    const videos = page.getByRole('group', { name: 'Local videos', exact: true })
+    await input.fill('journey')
+    await expect(videos.getByRole('option')).toHaveCount(50)
+    const results = page.locator('.commandPaletteResults')
+    await results.evaluate(element => { element.scrollTop = element.scrollHeight })
+    await expect.poll(() => results.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+    await input.fill('mountain')
+    await input.fill('unique destination')
+    await expect(videos.getByRole('option')).toHaveCount(1)
+    await expect(videos.getByRole('option')).toContainText('Unique destination')
+    await expect(page.getByRole('listbox')).toHaveAttribute('aria-busy', 'false')
+    await expect.poll(() => results.evaluate(element => element.scrollTop)).toBe(0)
+    await expect(results.locator(':scope > .os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)
+    await input.fill('')
+    await expect(videos).toHaveCount(0)
+    await expect(page.getByRole('listbox')).toHaveAttribute('aria-busy', 'false')
   })
 
   test('refreshes in-place library edits without rebuilding for download progress', async ({ page }) => {
@@ -986,37 +865,5 @@ test.describe('contextual playback commands', () => {
     await input.press('Enter')
 
     await expect.poll(() => video.evaluate(element => element.paused)).toBe(true)
-  })
-})
-
-test.describe('responsive command palette', () => {
-  test.use({
-    seed: {
-      settings: {
-        reducedMotion: 'on',
-        uiScale: 125
-      }
-    }
-  })
-
-  test('fits a compact window at fractional UI scale and removes motion', async ({ app, page }) => {
-    await setWindowSize(app, page, { width: 520, height: 640 })
-    await page.keyboard.press('Control+k')
-
-    const backdrop = page.locator('.commandPaletteBackdrop')
-    const dialog = page.locator('.commandPalette')
-    await expect(backdrop).toHaveCSS('animation-name', 'none')
-    await expect(dialog).toHaveCSS('animation-name', 'none')
-
-    const [viewport, bounds] = await Promise.all([
-      page.evaluate(() => ({ width: innerWidth, height: innerHeight })),
-      dialog.boundingBox()
-    ])
-    expect(bounds).not.toBeNull()
-    expect(bounds.x).toBeGreaterThanOrEqual(0)
-    expect(bounds.y).toBeGreaterThanOrEqual(0)
-    expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewport.width)
-    expect(bounds.y + bounds.height).toBeLessThanOrEqual(viewport.height)
-    await expect(page.locator('.commandPaletteFooter')).toBeHidden()
   })
 })

@@ -44,7 +44,7 @@ for (const { encrypted, beforeFirstSync, failure } of [
   { encrypted: true, beforeFirstSync: true, failure: 'conflict' },
   { encrypted: true, beforeFirstSync: true, failure: 'later collection' },
 ]) {
-  test(`history repairs sync without repeated uploads, encrypted ${encrypted}, before first sync ${beforeFirstSync}, failure ${failure ?? 'none'}`, async ({ page }, testInfo) => {
+  test(`history repairs sync without repeated uploads, encrypted ${encrypted}, before first sync ${beforeFirstSync}, failure ${failure ?? 'none'}`, async ({ page }) => {
     const record = { ...original, lengthSeconds: beforeFirstSync ? 100 : 0 }
     const metadata = { added_date: record.timeWatched, watched_state: 'completed', position_millis: record.watchProgress * 1000 }
     const server = encrypted ? await createTakeoutSyncServer() : null
@@ -208,7 +208,6 @@ for (const { encrypted, beforeFirstSync, failure } of [
       expect(writes).toBe(originalWrites + (failure ? 2 : 1))
       await goTo(receiver.page, 'history')
       await expect(receiver.page.getByText('Recovered title', { exact: true })).toBeVisible()
-      await receiver.page.screenshot({ path: testInfo.outputPath('synced-history-repair.png') })
     } finally {
       await receiver?.electronApp.close()
       await rm(receiverData, { recursive: true, force: true })

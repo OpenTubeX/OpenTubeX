@@ -3,6 +3,7 @@ import { readFile, rm } from 'node:fs/promises'
 import path from 'node:path'
 import Datastore from '@seald-io/nedb'
 
+import { DBActions } from '../../../src/constants.js'
 import { test, expect, readDatastore, createUserDataDir, launchApp } from '../../helpers/app.mjs'
 
 const videos = Array.from({ length: 300 }, (_, index) => ({
@@ -119,8 +120,12 @@ test('tells users once that their library moved to a new format', async () => {
       }
       // Stores open in no fixed order, so neither do their notices.
       expect(seen.toSorted()).toEqual(expected.toSorted())
-      // Absence has no event to wait for: give the remaining stores time to open.
-      await page.waitForTimeout(3000)
+      // A store answers once it has imported its legacy file, so no notice can follow.
+      expect(await page.evaluate(async find => {
+        const { dbSettings, dbProfiles, dbPlaylists, dbHistory, dbSearchHistory, libraryNotices } = window.ftElectron
+        await Promise.all([dbSettings, dbProfiles, dbPlaylists, dbHistory, dbSearchHistory].map(request => request(find)))
+        return libraryNotices.get()
+      }, DBActions.GENERAL.FIND)).toEqual([])
       await expect(notices).toHaveCount(0)
     } finally {
       await electronApp.close()
