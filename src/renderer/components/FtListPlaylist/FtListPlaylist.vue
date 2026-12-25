@@ -88,11 +88,11 @@
         v-if="!isUserPlaylist"
         class="infoLine"
       >
-        <RouterLink
-          v-if="playlistMetadata.channelId && enableChannelLinks"
+        <component
+          :is="playlistMetadata.channelId && enableChannelLinks ? 'router-link' : 'bdi'"
           class="channelName"
           dir="auto"
-          :to="`/channel/${playlistMetadata.channelId}`"
+          :to="playlistMetadata.channelId && enableChannelLinks ? `/channel/${playlistMetadata.channelId}` : undefined"
           :data-tab-title="playlistMetadata.channelName"
         >
           <FtChannelAvatar
@@ -113,30 +113,7 @@
             aria-label="YouTube"
             title="YouTube"
           />
-        </RouterLink>
-        <bdi
-          v-else
-          class="channelName"
-        >
-          <FtChannelAvatar
-            v-if="showChannelAvatar"
-            :thumbnail="channelThumbnail"
-          />
-          <span class="channelNameText"><FtVerifiedBadge
-            :name="playlistMetadata.channelName"
-            :verified="data.authorVerified"
-            :artist="data.authorVerifiedArtist"
-            :subscribed="channelSubscribed"
-          /></span>
-          <FtIcon
-            v-if="showPlatformBadge"
-            class="platformIcon"
-            :icon="['fab', 'youtube']"
-            role="img"
-            aria-label="YouTube"
-            title="YouTube"
-          />
-        </bdi>
+        </component>
       </div>
       <div class="buttonStack playlistButtonStack">
         <FtIconButton
@@ -223,18 +200,13 @@ const card = useTemplateRef('card')
 // Only the Playlists page sorts pinned playlists first.
 const canPinPlaylistsToTop = inject('canPinPlaylistsToTop', false)
 const isPinnedToTop = computed(() => canPinPlaylistsToTop && store.getters.getUserPlaylistsPinnedIds.includes(playlistMetadata.value.playlistId))
-function togglePinnedToTop() {
-  const id = playlistMetadata.value.playlistId
-  const pin = !isPinnedToTop.value
-  store.dispatch('updateUserPlaylistsPinnedIds', pinnedIds => [...pinnedIds.filter(pinnedId => pinnedId !== id), ...pin ? [id] : []])
-}
 // User playlists and saved ones can show in the navigation.
 const canPinToNavigation = computed(() => isUserPlaylist.value || isPlaylistBookmark.value)
 const isPinnedToNavigation = computed(() => canPinToNavigation.value && store.getters.getPinnedPlaylistIds.includes(playlistMetadata.value.playlistId))
-function togglePinnedToNavigation() {
+/** @param {'updateUserPlaylistsPinnedIds' | 'updatePinnedPlaylistIds'} action @param {boolean} pinned whether it is pinned now */
+function togglePinned(action, pinned) {
   const id = playlistMetadata.value.playlistId
-  const pin = !isPinnedToNavigation.value
-  store.dispatch('updatePinnedPlaylistIds', pinnedIds => [...pinnedIds.filter(pinnedId => pinnedId !== id), ...pin ? [id] : []])
+  store.dispatch(action, pinnedIds => [...pinnedIds.filter(pinnedId => pinnedId !== id), ...pinned ? [] : [id]])
 }
 // The Playlists page lets its cards add playlists to groups, and opens its group editor for new ones.
 const openPlaylistGroupEditor = inject('openPlaylistGroupEditor', null)
@@ -298,14 +270,14 @@ const playlistMenuItems = computed(() => {
     items.push({
       label: isPinnedToNavigation.value ? t('User Playlists.Unpin from Navigation') : t('User Playlists.Pin to Navigation'),
       icon: ['fas', isPinnedToNavigation.value ? 'thumbtack-slash' : 'thumbtack'],
-      run: togglePinnedToNavigation,
+      run: () => togglePinned('updatePinnedPlaylistIds', isPinnedToNavigation.value),
     })
   }
   if (canPinPlaylistsToTop) {
     items.push({
       label: isPinnedToTop.value ? t('User Playlists.Unpin from Top of Playlists') : t('User Playlists.Pin to Top of Playlists'),
       icon: ['fas', 'arrow-up-to-line'],
-      run: togglePinnedToTop,
+      run: () => togglePinned('updateUserPlaylistsPinnedIds', isPinnedToTop.value),
     })
   }
   if (openPlaylistGroupEditor !== null) items.push(playlistGroupMenuItem())

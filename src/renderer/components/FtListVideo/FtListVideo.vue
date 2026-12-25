@@ -345,11 +345,11 @@
             />
           </button>
           <component
-            :is="disableChannelLinks ? 'span' : 'a'"
-            v-else-if="channelId !== null"
+            :is="disableChannelLinks || channelId === null ? 'span' : 'a'"
+            v-else-if="channelId !== null || channelName !== null"
             class="channelName"
             dir="auto"
-            :href="disableChannelLinks ? null : `#/channel/${channelId}`"
+            :href="disableChannelLinks || channelId === null ? null : `#/channel/${channelId}`"
             :data-tab-title="channelName"
             :data-tab-avatar="channelThumbnails[0] || null"
             @click="handleChannelLeftClick"
@@ -375,30 +375,6 @@
               title="YouTube"
             />
           </component>
-          <bdi
-            v-else-if="channelName !== null"
-            class="channelName"
-          >
-            <FtChannelAvatarStack
-              v-if="showChannelAvatar"
-              :thumbnails="channelThumbnails"
-            />
-            <span class="channelNameText"><FtVerifiedBadge
-              v-if="data.authorVerified || data.authorVerifiedArtist || channelSubscribed"
-              :name="channelName"
-              :verified="data.authorVerified"
-              :artist="data.authorVerifiedArtist"
-              :subscribed="channelSubscribed"
-            /><template v-else>{{ channelName }}</template></span>
-            <FtIcon
-              v-if="showPlatformBadge"
-              class="platformIcon"
-              :icon="['fab', 'youtube']"
-              role="img"
-              aria-label="YouTube"
-              title="YouTube"
-            />
-          </bdi>
           <span
             class="ftInlineMetadata iconLabels videoInfo"
           >
@@ -1430,9 +1406,6 @@ const videoMenuOptions = computed(() => {
   }
   options.push(
     {
-      type: 'divider'
-    },
-    {
       label: t('Context Menu.Copy YouTube Link'),
       value: 'copyYoutube',
       icon: ['fab', 'youtube']
@@ -1451,9 +1424,6 @@ const videoMenuOptions = computed(() => {
     },
     ...showInvidiousShareOptions.value
       ? [
-          {
-            type: 'divider'
-          },
           {
             label: t('Context Menu.Copy Invidious Link'),
             value: 'copyVideoInvidious',
@@ -1486,9 +1456,6 @@ const videoMenuOptions = computed(() => {
       },
       ...showInvidiousShareOptions.value
         ? [
-            {
-              type: 'divider'
-            },
             {
               label: t('Video.Open Channel in Invidious'),
               value: 'openInvidiousChannel',
@@ -1536,20 +1503,7 @@ const videoMenuOptions = computed(() => {
     options.push({ type: 'divider' }, ...hideOptions)
   }
 
-  const normalizedOptions = []
-  for (const option of options) {
-    if (
-      option.type === 'divider' &&
-      (normalizedOptions.length === 0 || normalizedOptions.at(-1).type === 'divider')
-    ) {
-      continue
-    }
-    normalizedOptions.push(option)
-  }
-  if (normalizedOptions.at(-1)?.type === 'divider') {
-    normalizedOptions.pop()
-  }
-  return normalizedOptions
+  return options
 })
 
 /** Callers check that the card still shows the video before scheduling the payload. */
@@ -2198,7 +2152,7 @@ const showNewSubscriptionFeedIndicator = computed(() => {
   return store.getters.getShowNewSubscriptionFeedIndicators &&
     isEntryNewInSubscriptionFeed.value &&
     props.data.hideNewSubscriptionFeedIndicator !== true &&
-    !isHistoryEntryWatched(historyEntry.value)
+    !isWatched.value
 })
 
 const showMarkAsSeen = computed(() => {
@@ -2350,24 +2304,8 @@ const watchVideoRouterLink = computed(() => ({
 }))
 
 const watchVideoHref = computed(() => {
-  const query = watchPageLinkQuery.value
-  const base = `#/watch/${id.value}`
-  if (!query) return base
-  let params = null
-  for (const key in query) {
-    const value = query[key]
-    if (value == null) continue
-    if (params === null) params = new URLSearchParams()
-    if (Array.isArray(value)) {
-      for (const item of value) {
-        if (item != null) params.append(key, String(item))
-      }
-    } else {
-      params.set(key, String(value))
-    }
-  }
-  const qs = params ? params.toString() : ''
-  return qs ? `${base}?${qs}` : base
+  const query = Object.entries(watchPageLinkQuery.value).filter(([, value]) => value != null)
+  return `#/watch/${id.value}${query.length > 0 ? `?${new URLSearchParams(query)}` : ''}`
 })
 
 /** @type {import('vue').ComputedRef<boolean>} */
