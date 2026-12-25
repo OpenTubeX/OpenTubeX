@@ -57,15 +57,18 @@ function measureRendererAction(page, scenario) {
           (channels[0].textContent ?? '').includes('Channel 932')
       }
 
-      function sampleFrame(timestamp) {
+      function sampleFrame() {
         if (settled) return
 
+        // A frame's timestamp can predate the action that started within it.
+        const timestamp = performance.now()
         longestFrame = Math.max(longestFrame, timestamp - previousFrame)
         previousFrame = timestamp
 
         if (isComplete()) {
           settled = true
-          requestAnimationFrame(finishedAt => {
+          requestAnimationFrame(() => {
+            const finishedAt = performance.now()
             clearTimeout(timeout)
             resolve({
               elapsed: finishedAt - startedAt,
@@ -137,7 +140,8 @@ export async function measureLargeFeedScroll(page) {
         reject(new Error('Large feed scrolling did not finish within the performance timeout'))
       }, actionTimeoutMs)
 
-      function sample(timestamp) {
+      function sample() {
+        const timestamp = performance.now()
         longestFrame = Math.max(longestFrame, timestamp - previousFrame)
         previousFrame = timestamp
         frame++
@@ -151,7 +155,8 @@ export async function measureLargeFeedScroll(page) {
         window.scrollTo({ top: maximum * frame / scrollFrames, behavior: 'instant' })
 
         if (frame === scrollFrames) {
-          animationFrame = requestAnimationFrame(finishedAt => {
+          animationFrame = requestAnimationFrame(() => {
+            const finishedAt = performance.now()
             clearTimeout(timeout)
             if (window.scrollY <= 0) {
               reject(new Error('The large feed did not scroll'))
@@ -193,10 +198,10 @@ async function measureHoveredWatchNavigation(page) {
     const link = document.querySelector('.tabContent[aria-hidden="false"] .ft-list-video a.title')
     const startedAt = performance.now()
     const timeout = setTimeout(() => reject(new Error('Watch did not mount within the performance timeout')), actionTimeoutMs)
-    const sampleFrame = (timestamp) => {
+    const sampleFrame = () => {
       if (document.querySelector('.tabContent[aria-hidden="false"] .videoLayout')) {
         clearTimeout(timeout)
-        resolve(timestamp - startedAt)
+        resolve(performance.now() - startedAt)
         return
       }
       requestAnimationFrame(sampleFrame)
