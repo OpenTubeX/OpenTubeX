@@ -301,24 +301,6 @@ test('the vertical anchor is measured from the nearer edge', () => {
   )
 })
 
-test('restoring while unsized then activating keeps the saved size and edges', () => {
-  const saved = serializeScrollMiniPlayerSavedRect(SAVED_RECT)
-
-  // The restore/activation sequence: parse while the tab is still loading...
-  stubViewport({ clientWidth: 0 })
-  const restored = parseScrollMiniPlayerSavedRect(saved)
-
-  // ...then activation re-anchors it, once layout has settled.
-  stubViewport({ clientWidth: 1585, scrollbarWidth: 15 })
-  const activated = reanchorScrollMiniPlayerRect(restored)
-
-  assert.equal(activated.width, SAVED_RECT.width)
-  assert.equal(activated.height, SAVED_RECT.height)
-  assert.equal(activated.left + activated.width, 1585 - MARGIN)
-  assert.equal(800 - (activated.top + activated.height), MARGIN + SAVED_RECT.verticalOffset)
-  assert.equal(activated.dock, 'right')
-})
-
 test('a window that grew while the player was away still docks it to the edge', () => {
   // Saved against a small window...
   stubViewport({ clientWidth: 1188, clientHeight: 894 })

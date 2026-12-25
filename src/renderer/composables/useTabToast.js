@@ -12,7 +12,8 @@ import { tabPresentedKey } from '../tabs/TabContext'
  * don't need it. Must be called from a component's `setup()` so it can read the
  * injected tab context.
  *
- * @returns {(message: Parameters<typeof showToast>[0], time?: number | null, action?: Function | null, abortSignal?: AbortSignal | null) => boolean} whether the toast was shown
+ * @returns {(message: Parameters<typeof showToast>[0], time?: number | null, action?: Function | null, abortSignal?: AbortSignal | null) => false | void}
+ *   returns false for a swallowed toast
  */
 export function useTabToast() {
   const isTabPresented = inject(tabPresentedKey, null)
@@ -24,6 +25,5 @@ export function useTabToast() {
     }
 
     showToast(message, time, action, abortSignal)
-    return true
   }
 }

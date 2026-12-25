@@ -118,7 +118,6 @@ test('100 quick-bookmark controls share one scan of a 10,000-video playlist', ()
     })
     assert.equal(control.value, false)
   }
-  console.log('Quick-bookmark video ID reads:', reads)
   assert.ok(reads <= 10_000, `100 controls should scan the target once, read ${reads} IDs`)
 })
 
@@ -136,7 +135,6 @@ test('idle playlist overview never traverses the saved video metadata', async ()
     reads = 0
     store.state.playlists[0].videos[0].description = 'Changed elsewhere'
     await nextTick()
-    console.log('Idle playlist title reads:', { mount: mountReads, metadataUpdate: reads })
     assert.equal(mountReads, 0)
     assert.equal(reads, 0)
     assert.equal(harness.api.activeData.value[0]._id, 'favorites')
@@ -192,7 +190,6 @@ test('bulk playlist removal indexes selected entries once', () => {
   assert.equal(store.getters.getPlaylist('favorites').videos[0].videoId, 'video-500')
   assert.ok(!store.getters.getPlaylistVideoCounts.has('video-0'))
   assert.ok(store.getters.getPlaylistVideoCounts.has('video-500'))
-  console.log('Bulk removal selection ID reads:', reads)
   assert.ok(reads <= 500, `expected one pass over the selection, got ${reads} reads`)
 })
 

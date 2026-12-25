@@ -431,27 +431,25 @@ for (const secondFinger of [false, true]) {
   })
 }
 
-for (const x of [50]) {
-  test(`inline side swipes at ${x}px enter fullscreen and minimize instead of adjusting`, async t => {
-    const { gestures: g, event, calls, paint } = fixture(t, { minimize: true })
-    t.mock.timers.enable({ apis: ['setTimeout'] })
-    g.startMobileFullscreenGesture(event(x, 150))
-    assert.equal(g.moveMobileFullscreenGesture(event(x, 50)), true)
-    g.finishMobileFullscreenGesture(event(x, 50))
-    t.mock.timers.tick(0)
-    await nextTick()
-    paint()
-    paint()
-    await Promise.resolve()
-    assert.deepEqual(calls, ['fullscreen'])
+test('inline side swipes enter fullscreen and minimize instead of adjusting', async t => {
+  const { gestures: g, event, calls, paint } = fixture(t, { minimize: true })
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  g.startMobileFullscreenGesture(event(50, 150))
+  assert.equal(g.moveMobileFullscreenGesture(event(50, 50)), true)
+  g.finishMobileFullscreenGesture(event(50, 50))
+  t.mock.timers.tick(0)
+  await nextTick()
+  paint()
+  paint()
+  await Promise.resolve()
+  assert.deepEqual(calls, ['fullscreen'])
 
-    calls.length = 0
-    g.startMobileFullscreenGesture(event(x, 150))
-    assert.equal(g.moveMobileFullscreenGesture(event(x, 250)), true)
-    g.finishMobileFullscreenGesture(event(x, 250))
-    assert.deepEqual(calls, ['drag-begin', ['drag-move', 0, 100], ['drag-finish', true]])
-  })
-}
+  calls.length = 0
+  g.startMobileFullscreenGesture(event(50, 150))
+  assert.equal(g.moveMobileFullscreenGesture(event(50, 250)), true)
+  g.finishMobileFullscreenGesture(event(50, 250))
+  assert.deepEqual(calls, ['drag-begin', ['drag-move', 0, 100], ['drag-finish', true]])
+})
 
 // A short landscape window at 125% UI Scale leaves the player less than the
 // usual commit distance between the mini bar and its inline position.
@@ -466,19 +464,17 @@ for (const [distance, dragDistance, restores] of [[24, 400, false], [120, 400, t
   })
 }
 
-test('revealing Watch preserves a drag and completed dismissal survives visibility changes, but changing video cancels', () => {
+test('revealing Watch preserves a drag, but hiding the player or changing the video cancels it', () => {
   let changed
   const resets = []
-  const dragging = { value: {} }
-  const dismissing = { value: false }
   vm.runInNewContext(playerStatement('watch([isActiveTab, scrollMiniPlayer.scrollMiniPlayerActive, mobileAdjustmentsVisible, () => props.videoId]'), connectPlayerScope({
     watch: (_sources, callback) => { changed = callback },
     isActiveTab: {},
     scrollMiniPlayerActive: {},
     mobileAdjustmentsVisible: {},
     props: { videoId: 'video' },
-    scrollMiniPlayerDragStyle: dragging,
-    mobileMiniPlayerDismissSettling: dismissing,
+    scrollMiniPlayerDragStyle: { value: {} },
+    mobileMiniPlayerDismissSettling: { value: false },
     mobileFullscreenBrightnessActive: { value: false },
     resetMobileAdjustments: preserve => resets.push(preserve),
   }))
@@ -487,14 +483,6 @@ test('revealing Watch preserves a drag and completed dismissal survives visibili
   changed([true, true, false, 'video'], [true, true, true, 'video'])
   changed([true, true, true, 'other'], [true, true, true, 'video'])
   assert.deepEqual(resets, [true, false, false, false])
-  resets.length = 0
-  dragging.value = null
-  dismissing.value = true
-  changed([false, true, false, 'video'], [false, true, true, 'video'])
-  changed([false, true, true, 'video'], [false, true, false, 'video'])
-  changed([false, true, false, 'other'], [false, true, true, 'video'])
-  changed([false, true, true, 'other'], [false, true, false, 'video'])
-  assert.deepEqual(resets, [true, true, false, false])
 })
 
 test('upward swipe also starts on the mini-player transparent touch layer', t => {
@@ -743,25 +731,21 @@ test('disabled horizontal seek leaves fullscreen swipes without seeking', t => {
   assert.equal(calls.some(call => Array.isArray(call) && call[0] === 'seek'), false)
 })
 
-for (const reducedMotion of [false]) {
-  test(`close button shares swipe dismissal timing (reduced motion: ${reducedMotion})`, async t => {
-    const { gestures: g, calls } = fixture(t, { mini: true, dismissible: () => true, reducedMotion })
-    t.mock.timers.enable({ apis: ['setTimeout'] })
-    g.dismissMobileMiniPlayer()
-    assert.equal(g.mobileMiniPlayerDismissSettling.value, true)
-    assert.equal(g.getMobileSwipeStyle()['--mobile-mini-dismiss-offset'], '296.5px')
-    g.dismissMobileMiniPlayer()
-    t.mock.timers.tick(140)
-    assert.deepEqual(calls, [], 'Dismissal waits for the rendered style update')
-    await nextTick()
-    if (!reducedMotion) {
-      t.mock.timers.tick(139)
-      assert.deepEqual(calls, [])
-    }
-    t.mock.timers.tick(reducedMotion ? 0 : 1)
-    assert.deepEqual(calls, ['dismiss'])
-  })
-}
+test('close button shares swipe dismissal timing', async t => {
+  const { gestures: g, calls } = fixture(t, { mini: true, dismissible: () => true, reducedMotion: false })
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  g.dismissMobileMiniPlayer()
+  assert.equal(g.mobileMiniPlayerDismissSettling.value, true)
+  assert.equal(g.getMobileSwipeStyle()['--mobile-mini-dismiss-offset'], '296.5px')
+  g.dismissMobileMiniPlayer()
+  t.mock.timers.tick(140)
+  assert.deepEqual(calls, [], 'Dismissal waits for the rendered style update')
+  await nextTick()
+  t.mock.timers.tick(139)
+  assert.deepEqual(calls, [])
+  t.mock.timers.tick(1)
+  assert.deepEqual(calls, ['dismiss'])
+})
 
 for (const [name, dynamic, time, duration, end, expected] of [
   ['VOD end', false, 30, 30, 30, 29.9],

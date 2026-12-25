@@ -271,24 +271,7 @@ test('the end of the replay stops further fetching without ending the chat', asy
   assert.equal(requests[2].args.continuation, INITIAL_CONTINUATION)
 })
 
-test('concurrent polls are collapsed into one request', async () => {
-  const { liveChat, requests } = createReplay((args, callIndex) => ({
-    continuation_contents: fakeContinuation({
-      continuation: `AFTER_${callIndex}`,
-      header: callIndex === 0 ? {} : null,
-    }),
-  }))
-
-  liveChat.start()
-  await flush()
-
-  await Promise.all([liveChat.pollNext(), liveChat.pollNext(), liveChat.pollNext()])
-  await flush()
-
-  assert.equal(requests.length, 2)
-})
-
-test('concurrent polls share a transient failure retry sequence', async (t) => {
+test('concurrent polls share one request and its retries', async (t) => {
   // Skip the retry delay. Mocked timers also hold back flush(), so wait for I/O callbacks instead.
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const settle = async () => {
@@ -312,7 +295,6 @@ test('concurrent polls share a transient failure retry sequence', async (t) => {
   await settle()
 
   const first = liveChat.pollNext()
-  await settle()
   const second = liveChat.pollNext()
 
   let firstResolved = false
@@ -374,27 +356,7 @@ test('a new polling generation gets a fresh retry budget', async (t) => {
   assert.deepEqual(updates, [deliveredAction])
 })
 
-test('switching views moves the chat onto the other continuation', async () => {
-  const { liveChat, requests } = createReplay((args, callIndex) => ({
-    continuation_contents: fakeContinuation({
-      continuation: `AFTER_${callIndex}`,
-      header: callIndex === 0 ? fakeViewSelector() : null,
-    }),
-  }))
-
-  liveChat.start()
-  await flush()
-  assert.equal(liveChat.filter, 'TOP_CHAT')
-
-  liveChat.setFilter('LIVE_CHAT')
-  assert.equal(liveChat.filter, 'LIVE_CHAT')
-
-  await liveChat.pollNext()
-  await flush()
-  assert.equal(requests[1].args.continuation, 'LIVE_CHAT_CONTINUATION')
-})
-
-test('switching back to the default view works', async () => {
+test('switching views moves the chat onto the other continuation and back', async () => {
   const { liveChat, requests } = createReplay((args, callIndex) => ({
     continuation_contents: fakeContinuation({
       continuation: `AFTER_${callIndex}`,
@@ -406,10 +368,13 @@ test('switching back to the default view works', async () => {
 
   liveChat.start()
   await flush()
+  assert.equal(liveChat.filter, 'TOP_CHAT')
 
   liveChat.setFilter('LIVE_CHAT')
+  assert.equal(liveChat.filter, 'LIVE_CHAT')
   await liveChat.pollNext()
   await flush()
+  assert.equal(requests[1].args.continuation, 'LIVE_CHAT_CONTINUATION')
 
   liveChat.setFilter('TOP_CHAT')
   await liveChat.pollNext()

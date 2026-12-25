@@ -27,21 +27,42 @@ let powerSaveBlocked = false
  */
 const unattendedTabIds = new Set()
 
-// Android 12+ refuses to start a foreground service from the background, and
+// Android 12+ refuses to start a foreground service from the background,
 // Android 16 also ignores audio focus requests from a background app without
-// one. Clearing the playback service when a video ends would leave the next
-// queued, playlist or autoplay video unable to play while the screen is
-// locked, so the service stays paused until the next video plays. The limit
-// covers the longest autoplay countdown (60 seconds) and loading the video.
-const ENDED_HANDOFF_MS = 120_000
-/** @type {{ tabId: string, state: object, timer: ReturnType<typeof setTimeout> } | null} */
-let endedHandoff = null
+// one, and Android 17 mutes its audio. A video that is still loading when the
+// user locks the screen or leaves the app therefore needs the playback service
+// from before, so the service stays, or starts early, until that video plays.
+// The limit covers the longest autoplay countdown (60 seconds) and loading the video.
+const SERVICE_HOLD_MS = 120_000
+/**
+ * `starting` tells a video that loads from one that ended, whose next video can open in another page.
+ * @type {{ tabId: string, starting: boolean, state: object, timer: ReturnType<typeof setTimeout> } | null}
+ */
+let serviceHold = null
 
-function releaseEndedHandoff() {
-  if (!endedHandoff) return false
-  clearTimeout(endedHandoff.timer)
-  endedHandoff = null
+function releaseServiceHold() {
+  if (!serviceHold) return false
+  clearTimeout(serviceHold.timer)
+  serviceHold = null
   return true
+}
+
+/**
+ * @param {string} tabId
+ * @param {boolean} starting
+ * @param {object} state what the media controls show until the video plays
+ */
+function holdService(tabId, starting, state) {
+  releaseServiceHold()
+  serviceHold = {
+    tabId,
+    starting,
+    state: { ...state, actionHandlers: {} },
+    timer: setTimeout(() => {
+      serviceHold = null
+      applyOwner()
+    }, SERVICE_HOLD_MS)
+  }
 }
 
 /**
@@ -145,15 +166,29 @@ function applyPositionState(owner, actionHandlers = getActionHandlers(owner)) {
     }
   }
 
-  const state = {
+  const hold = serviceHold
+  updateAndroidMediaSession(getAndroidState({
     playbackState: owner?.playbackState,
     metadata: owner?.metadata,
     positionState: owner?.positionState,
     actionHandlers,
-  }
-  updateAndroidMediaSession(endedHandoff && !['playing', 'paused'].includes(state.playbackState)
-    ? endedHandoff.state
-    : state)
+  }), () => {
+    // Without the service, a video that loads must wait for the app to come back.
+    // A newer hold of the same tab that sent the same state has no answer of its own.
+    if (hold && serviceHold?.tabId === hold.tabId) releaseServiceHold()
+  })
+}
+
+/** @param {object} state the owner's state, which the media controls show unless the service is held for another video */
+function getAndroidState(state) {
+  if (!serviceHold || state.playbackState === 'playing') return state
+  if (!serviceHold.starting) return state.playbackState === 'paused' ? state : serviceHold.state
+  return { ...serviceHold.state, actionHandlers: getActionHandlers(mediaByTabId.get(serviceHold.tabId)) }
+}
+
+/** The tab that the media controls act on. A video that starts takes them over from a paused one in another tab. */
+function getControlledTabId() {
+  return serviceHold?.starting && mediaByTabId.get(ownerTabId)?.playbackState !== 'playing' ? serviceHold.tabId : ownerTabId
 }
 
 function applyOwner(playbackStartedTabId = null) {
@@ -204,14 +239,14 @@ function applyPowerSaveState() {
 }
 
 export const tabMediaCoordinator = {
-  dispatchAction(action, details = {}, tabId = ownerTabId) {
+  dispatchAction(action, details = {}, tabId = getControlledTabId()) {
     if (!MEDIA_SESSION_ACTIONS.includes(action)) {
       return
     }
 
     const handler = getActionHandlers(mediaByTabId.get(tabId))[action]
     // Dismissing the notification of an ended video also ends its handoff.
-    if (action === 'stop' && releaseEndedHandoff() && typeof handler !== 'function') applyOwner()
+    if (action === 'stop' && releaseServiceHold() && typeof handler !== 'function') applyOwner()
     if (typeof handler === 'function') {
       handler(details)
     }
@@ -226,32 +261,52 @@ export const tabMediaCoordinator = {
     const entry = mediaByTabId.get(tabId)
     // Repeated reports of the same end keep the original deadline.
     if (process.env.IS_ANDROID && entry && ownerTabId === tabId &&
-      entry.playbackState !== 'none' && endedHandoff?.tabId !== tabId) {
-      const state = { playbackState: 'paused', metadata: entry.metadata, positionState: entry.positionState, actionHandlers: {} }
-      releaseEndedHandoff()
-      endedHandoff = {
-        tabId,
-        state,
-        timer: setTimeout(() => {
-          endedHandoff = null
-          applyOwner()
-        }, ENDED_HANDOFF_MS)
-      }
+      entry.playbackState !== 'none' && serviceHold?.tabId !== tabId) {
+      holdService(tabId, false, { playbackState: 'paused', metadata: entry.metadata, positionState: entry.positionState })
     }
     this.setPlaybackState(tabId, 'none')
   },
 
   /**
-   * Whether Android still runs the playback service for a video that ended in this tab.
+   * Runs Android's playback service for a video that plays once it has loaded,
+   * until it plays or {@link releasePlaybackStart} reports that it won't.
+   * @param {string} tabId
+   * @param {{ title: string, artist: string, artwork: { src: string }[] } | null} [metadata]
+   *   the video, or null to keep showing the one it replaces until its page sets its own
+   */
+  holdPlaybackStart(tabId, metadata = null) {
+    if (!process.env.IS_ANDROID) return
+    pauseOtherAndroidTabs(tabId)
+    const replaced = metadata ? null : mediaByTabId.get(tabId)
+    const held = serviceHold?.starting && serviceHold.tabId === tabId ? serviceHold.state.metadata : null
+    holdService(tabId, true, {
+      playbackState: 'playing',
+      // The page of the replaced video can be gone already, along with its metadata.
+      metadata: metadata ?? held ?? replaced?.metadata ?? serviceHold?.state.metadata ?? { title: 'OpenTubeX' },
+      positionState: replaced?.positionState
+    })
+    applyOwner()
+  },
+
+  /**
+   * Whether Android runs the playback service for the next video of this tab.
    * @param {string} tabId
    */
-  holdsEndedPlayback(tabId) {
-    return endedHandoff?.tabId === tabId
+  holdsPlaybackService(tabId) {
+    return serviceHold?.tabId === tabId
   },
 
   /** @param {string} tabId */
   releaseEndedPlayback(tabId) {
-    if (endedHandoff?.tabId === tabId && releaseEndedHandoff()) applyOwner()
+    if (serviceHold?.tabId === tabId && releaseServiceHold()) applyOwner()
+  },
+
+  /**
+   * Leaves the service that a video which ended in this tab holds for the next one.
+   * @param {string} tabId
+   */
+  releasePlaybackStart(tabId) {
+    if (serviceHold?.starting) this.releaseEndedPlayback(tabId)
   },
 
   /**
@@ -316,7 +371,7 @@ export const tabMediaCoordinator = {
     }
 
     if (playbackState === 'playing' && entry.playbackState !== 'playing') pauseOtherAndroidTabs(tabId)
-    if (playbackState === 'playing') releaseEndedHandoff()
+    if (playbackState === 'playing') releaseServiceHold()
 
     updatePlaybackState(tabId, entry, playbackState)
     if (playbackState === 'playing') {
@@ -343,6 +398,7 @@ export const tabMediaCoordinator = {
       entry.metadataSources.delete(source)
     }
     entry.metadata = Array.from(entry.metadataSources.values()).at(-1) ?? null
+    if (metadata != null && serviceHold?.starting && serviceHold.tabId === tabId) serviceHold.state.metadata = entry.metadata
     applyOwner()
   },
 
@@ -355,8 +411,11 @@ export const tabMediaCoordinator = {
     const playbackStarted = playbackState === 'playing' && entry.playbackState !== 'playing'
     const playbackChanged = playbackState !== null && entry.playbackState !== playbackState
     if (playbackState !== null) {
-      if (playbackStarted) pauseOtherAndroidTabs(tabId)
-      if (playbackState === 'playing') releaseEndedHandoff()
+      // A playing video that is about to be replaced keeps the next one's hold.
+      if (playbackStarted) {
+        pauseOtherAndroidTabs(tabId)
+        releaseServiceHold()
+      }
       updatePlaybackState(tabId, entry, playbackState)
       if (playbackStarted) entry.lastPlayedAt = ++playSequence
     }
@@ -429,7 +488,7 @@ export const tabMediaCoordinator = {
     mediaByTabId.delete(tabId)
     unattendedTabIds.delete(tabId)
     playbackStateByTabId.delete(tabId)
-    if (endedHandoff?.tabId === tabId) releaseEndedHandoff()
+    if (serviceHold?.tabId === tabId) releaseServiceHold()
     if (pictureInPictureTabId === tabId) {
       pictureInPictureTabId = null
       keepTabLoaded(tabId, 'pictureInPicture', false)

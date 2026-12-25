@@ -10,8 +10,9 @@ import { watchSource as watchCode } from '../helpers/watch-source.mjs'
 const code = await readFile(new URL('../../src/renderer/helpers/player/ytDlpPlayback.js', import.meta.url), 'utf8')
 const loaderCode = code.slice(code.indexOf('async function loadYtDlpPlaybackSource('))
 
-function loader({ mesh = true, flatVideo = false, flatHls = false, cached = null, panorama = true, incomplete = false, unavailable = false, combinedOnly = false, probePlayable = true, cacheExpiresDuringExtraction = false } = {}) {
+function loader({ mesh = true, flatVideo = false, flatHls = false, cached = null, panorama = true, incomplete = false, unavailable = false, combinedOnly = false, probePlayable = true, cacheExpiresDuringExtraction = false, firstManifest = null } = {}) {
   const attempts = []
+  const probed = []
   const preferHls = []
   const adaptiveUrls = []
   const info = {
@@ -41,7 +42,7 @@ function loader({ mesh = true, flatVideo = false, flatHls = false, cached = null
         attempts.push(attempts.length)
         preferHls.push(preferHlsFlag)
         if (unavailable) return { error: 'extraction failed' }
-        return { ...info, hlsManifestUrl: retry && panorama ? 'https://media.test/panorama.m3u8' : null }
+        return { ...info, hlsManifestUrl: retry ? panorama ? 'https://media.test/panorama.m3u8' : null : firstManifest }
       }
     },
     isVideoFormat: format => format.vcodec !== 'none',
@@ -57,13 +58,16 @@ function loader({ mesh = true, flatVideo = false, flatHls = false, cached = null
     getEarliestYtDlpFormatExpiry: () => new Date(Date.now() + 3600_000),
     cacheYtDlpPlaybackSource: async () => {},
     probeYtDlpHlsManifest: async () => probePlayable,
-    probeVrHlsManifest: async () => probePlayable ? flatHls ? 'flat' : 'panorama' : null,
+    probeVrHlsManifest: async url => {
+      probed.push(url)
+      return probePlayable ? flatHls ? 'flat' : 'panorama' : null
+    },
     MANIFEST_TYPE_DASH: 'application/dash+xml',
     MANIFEST_TYPE_HLS: 'application/x-mpegurl',
     console,
   }
   const load = compileFunction(`${loaderCode}\nreturn loadYtDlpPlaybackSource`, Object.keys(dependencies))(...Object.values(dependencies))
-  return { load: (preferVrHls, cachedOnly = false, vr180 = false) => load('vjBrN18wiuE', '', false, cachedOnly, true, preferVrHls, vr180), attempts, preferHls, adaptiveUrls }
+  return { load: (preferVrHls, cachedOnly = false, vr180 = false) => load('vjBrN18wiuE', '', false, cachedOnly, true, preferVrHls, vr180), attempts, probed, preferHls, adaptiveUrls }
 }
 
 const localCode = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
@@ -362,32 +366,31 @@ for (const savedPanorama of [false, true]) {
 }
 
 for (const savedPanorama of [false, true]) {
-  for (const panorama of [false, true]) {
-    test(`yt-dlp preserves ${savedPanorama ? 'saved' : 'current'} native equirectangular DASH when HLS is ${panorama ? 'rejected' : 'missing'}`, async () => {
-      const { load, attempts } = loader({ mesh: false, panorama, probePlayable: false })
-      const extract = compileExtraction(
-        (_id, _key, _authentication, _cachedOnly, _subtitles, preferVrHls) => load(preferVrHls)
-      )
-      const watch = {
-        vrProjection: 'EQUIRECTANGULAR',
-        manifestMimeType: 'application/dash+xml',
-        builtInPlaybackSource: savedPanorama ? { vrProjection: 'EQUIRECTANGULAR', manifestMimeType: 'application/dash+xml' } : null,
-        activePlaybackEngine: savedPanorama ? 'yt-dlp' : 'built-in',
-        playbackEngineSwitchGeneration: 1,
-        playbackEngineFallbackTarget: null,
-        captions: [],
-        videoStoryboardSrc: '',
-        hasResolvedVideoTitle: true,
-        captureLoad,
-        isCurrentVideoLoad: () => true,
-        alignActiveFormatWithAvailableSources: () => {},
-      }
-      assert.equal(await extract.call(watch, 1, 'vjBrN18wiuE'), true)
-      assert.equal(watch.manifestMimeType, 'application/dash+xml')
-      assert.equal(watch.vrProjection, 'EQUIRECTANGULAR')
-      assert.deepEqual(attempts, [0])
-    })
-  }
+  test(`yt-dlp preserves ${savedPanorama ? 'saved' : 'current'} native equirectangular DASH without probing its HLS manifest`, async () => {
+    const { load, attempts, probed } = loader({ mesh: false, probePlayable: false, firstManifest: 'https://media.test/flat.m3u8' })
+    const extract = compileExtraction(
+      (_id, _key, _authentication, _cachedOnly, _subtitles, preferVrHls) => load(preferVrHls)
+    )
+    const watch = {
+      vrProjection: 'EQUIRECTANGULAR',
+      manifestMimeType: 'application/dash+xml',
+      builtInPlaybackSource: savedPanorama ? { vrProjection: 'EQUIRECTANGULAR', manifestMimeType: 'application/dash+xml' } : null,
+      activePlaybackEngine: savedPanorama ? 'yt-dlp' : 'built-in',
+      playbackEngineSwitchGeneration: 1,
+      playbackEngineFallbackTarget: null,
+      captions: [],
+      videoStoryboardSrc: '',
+      hasResolvedVideoTitle: true,
+      captureLoad,
+      isCurrentVideoLoad: () => true,
+      alignActiveFormatWithAvailableSources: () => {},
+    }
+    assert.equal(await extract.call(watch, 1, 'vjBrN18wiuE'), true)
+    assert.equal(watch.manifestMimeType, 'application/dash+xml')
+    assert.equal(watch.vrProjection, 'EQUIRECTANGULAR')
+    assert.deepEqual(attempts, [0])
+    assert.deepEqual(probed, [])
+  })
 }
 
 test('an unavailable panorama returns mesh projection for the flat fallback', async () => {
@@ -418,21 +421,19 @@ test('a combined-only mesh stream still retries and prefers a recovered panorama
   assert.deepEqual(attempts, [0, 1])
 })
 
-for (const projection of [null]) {
-  test(`failed panorama extraction uses a cached ${projection ?? 'unmarked'} flat source only as the final fallback`, async () => {
-    const cached = {
-      subtitlesIncluded: true,
-      vrProjection: projection,
-      manifestSrc: 'data:application/dash+xml,<MPD/>',
-      legacyFormats: [{ url: 'https://media.test/combined' }],
-    }
-    const { load, attempts } = loader({ unavailable: true, cached })
-    const source = await load(true)
-    assert.deepEqual(attempts, [0, 1])
-    assert.deepEqual(source, { ...cached, vrProjection: 'MESH' })
-    assert.equal(cached.vrProjection, projection)
-  })
-}
+test('failed panorama extraction uses a cached flat source only as the final fallback', async () => {
+  const cached = {
+    subtitlesIncluded: true,
+    vrProjection: null,
+    manifestSrc: 'data:application/dash+xml,<MPD/>',
+    legacyFormats: [{ url: 'https://media.test/combined' }],
+  }
+  const { load, attempts } = loader({ unavailable: true, cached })
+  const source = await load(true)
+  assert.deepEqual(attempts, [0, 1])
+  assert.deepEqual(source, { ...cached, vrProjection: 'MESH' })
+  assert.equal(cached.vrProjection, null)
+})
 
 test('failed panorama extraction does not reuse a flat cache that expires during retries', async () => {
   const { load } = loader({ unavailable: true, cacheExpiresDuringExtraction: true, cached: { subtitlesIncluded: true, vrProjection: null } })

@@ -444,9 +444,9 @@ let lastApiErrorToastAt = Number.NEGATIVE_INFINITY
  * clipboard when clicked.
  * @param {string} message the message describing what failed
  * @param {Error | string} error the error to report and make copyable
- * @param {(options: ToastOptions) => boolean | void} [show] toast function to use,
- *   e.g. the tab-scoped one from {@link import('../composables/useTabToast').useTabToast},
- *   which returns false when it shows nothing
+ * @param {(options: ToastOptions) => false | void} [show] toast function to use,
+ *   e.g. the tab-scoped one from {@link import('../composables/useTabToast').useTabToast}.
+ *   When it returns false, it showed nothing, so the next error can still appear.
  */
 export function showApiErrorToast(message, error, show = showToast) {
   const now = Date.now()

@@ -54,17 +54,15 @@ function createSwitcher() {
   }
 }
 
-for (const [direction, target] of [[1, 'second']]) {
-  test(`quick Ctrl+${direction < 0 ? 'Shift+' : ''}Tab skips menu rendering and preview work`, () => {
-    const switcher = createSwitcher()
-    switcher.cycleTabSwitcher(direction)
-    assert.equal(switcher.visible.value, false, 'A quick switch must not mount the menu')
-    switcher.release()
-    switcher.openMenu()
-    assert.deepEqual(switcher.work, { previews: 0, capturePause: [], scroll: 0, activated: [target] })
-    assert.equal(switcher.visible.value, false)
-  })
-}
+test('quick Ctrl+Tab skips menu rendering and preview work', () => {
+  const switcher = createSwitcher()
+  switcher.cycleTabSwitcher(1)
+  assert.equal(switcher.visible.value, false, 'A quick switch must not mount the menu')
+  switcher.release()
+  switcher.openMenu()
+  assert.deepEqual(switcher.work, { previews: 0, capturePause: [], scroll: 0, activated: ['second'] })
+  assert.equal(switcher.visible.value, false)
+})
 
 test('holding Control opens once and commits the latest selection on release', () => {
   const switcher = createSwitcher()

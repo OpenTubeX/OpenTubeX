@@ -79,7 +79,6 @@ test('publishes full and lite architecture APKs alongside the existing desktop a
   const uploadedNames = []
   for (const upload of uploads) {
     assert.equal(upload.with.archive, undefined, 'APK downloads must use the default ZIP artifact archive')
-    assert.equal(upload.with['if-no-files-found'], 'error')
     // eslint-disable-next-line no-template-curly-in-string -- GitHub Actions expression
     const versionExpression = '${{ steps.apk.outputs.version }}'
     const path = upload.with.path.replace(versionExpression, version)

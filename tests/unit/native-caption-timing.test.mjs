@@ -56,28 +56,26 @@ test('shifts newly loaded cues and leaves metadata, disabled and MSE tracks alon
   assert.deepEqual(next, { startTime: 20, endTime: 22 })
 })
 
-for (const offset of [-2.5]) {
-  test(`adjusts and restores every cue in a live list with offset ${offset}`, () => {
-    const f = fixture(null)
-    const cues = [1, 2, 3].map(start => {
-      let currentStart = start
-      return {
-        get startTime() { return currentStart },
-        set startTime(value) {
-          currentStart = value
-          f.track.cues.sort((a, b) => a.startTime - b.startTime)
-        },
-        endTime: start + 1
-      }
-    })
-    f.track.cues = cues.slice()
-    f.setOffset(offset)
-    f.binding.update()
-    assert.deepEqual(cues.map(cue => [cue.startTime, cue.endTime]), [1, 2, 3].map(start => [Math.max(0, start + offset), Math.max(0, start + 1 + offset)]))
-    f.binding.release()
-    assert.deepEqual(cues.map(cue => [cue.startTime, cue.endTime]), [[1, 2], [2, 3], [3, 4]])
+test('adjusts and restores every cue in a live list', () => {
+  const f = fixture(null)
+  const cues = [1, 2, 3].map(start => {
+    let currentStart = start
+    return {
+      get startTime() { return currentStart },
+      set startTime(value) {
+        currentStart = value
+        f.track.cues.sort((a, b) => a.startTime - b.startTime)
+      },
+      endTime: start + 1
+    }
   })
-}
+  f.track.cues = cues.slice()
+  f.setOffset(-2.5)
+  f.binding.update()
+  assert.deepEqual(cues.map(cue => [cue.startTime, cue.endTime]), [[0, 0], [0, 0.5], [0.5, 1.5]])
+  f.binding.release()
+  assert.deepEqual(cues.map(cue => [cue.startTime, cue.endTime]), [[1, 2], [2, 3], [3, 4]])
+})
 
 test('shifts replaced and retimed interior cues without changing the track boundaries', () => {
   const f = fixture(null)

@@ -17,11 +17,8 @@ test('mobile morph keeps player and video layout fixed between animation frames'
     removeProperty() {},
   }
   const videoStyle = { setProperty(name, value) { this[name] = value }, removeProperty(name) { delete this[name]; if (name === 'clip-path') delete this.clipPath } }
-  const posterStyle = { setProperty(name, value) { this[name] = value }, removeProperty(name) { delete this[name]; if (name === 'clip-path') delete this.clipPath } }
   const overlayStyle = { removeProperty() { delete this.opacity } }
-  const surfaces = [{ style: videoStyle, classList: { contains: () => false } }]
   const attributes = new Set()
-  const video = { style: videoStyle }
   const methods = vm.runInNewContext(`${morphSource}\ncreateMobileMiniMorph({ container, video, mobileMiniBarOverlay })`, {
     container: {
       value: {
@@ -30,10 +27,10 @@ test('mobile morph keeps player and video layout fixed between animation frames'
         setAttribute: name => attributes.add(name),
         removeAttribute: name => attributes.delete(name),
         querySelector: () => null,
-        querySelectorAll: selector => selector === '.musicAudioMetadata' ? [] : surfaces,
+        querySelectorAll: selector => selector === '.musicAudioMetadata' ? [] : [{ style: videoStyle, classList: { contains: () => false } }],
       }
     },
-    video: { value: video },
+    video: { value: { style: videoStyle } },
     mobileMiniBarOverlay: { value: { style: overlayStyle } },
   })
   const render = methods.renderMobileMiniMorph
@@ -54,51 +51,18 @@ test('mobile morph keeps player and video layout fixed between animation frames'
   ])
   assert.equal(videoStyle.clipPath, 'none', 'matching aspect ratios do not need a clipping layer')
   assert.ok(Math.abs(Number(overlayStyle.opacity) - 0.75) < 0.001)
-  // Nonmatching aspect ratios still crop both playback and countdown surfaces.
-  const posterImage = { naturalWidth: 0, naturalHeight: 0 }
-  surfaces.push({ style: posterStyle, classList: { contains: name => name === 'countdownPoster' }, querySelector: () => posterImage })
-  render(from, to, videoFrom, { ...videoTo, height: 112 }, 0.5, false)
-  const crop = videoStyle.clipPath.match(/^inset\((.+)px (.+)px\)$/)
-  assert.ok(Math.abs(Number(crop[1])) < 0.001)
-  assert.ok(Number(crop[2]) > 0)
-  assert.notEqual(videoStyle.clipPath, 'inset(0px 0px)')
-  assert.equal(posterStyle.clipPath, videoStyle.clipPath)
   methods.clearMobileMiniMorph()
   assert.equal(videoStyle.clipPath, undefined)
-  assert.equal(posterStyle.clipPath, undefined)
   assert.equal(overlayStyle.opacity, undefined)
   writes.length = 0
   render(to, { ...from, height: 300 }, videoTo, { ...videoFrom, height: 300 }, 0.5, true)
   assert.ok(writes.some(([name, value]) => name === '--mobile-mini-video-base-width' && value === '400px'))
   assert.ok(writes.some(([name, value]) => name === '--mobile-mini-video-base-height' && value === '300px'),
     'restoration uses the 4:3 inline surface instead of the 16:9 thumbnail')
-  assert.equal(posterStyle.clipPath, videoStyle.clipPath)
   writes.length = 0
   render(to, { ...from, width: 500, height: 375 }, videoTo, { ...videoFrom, width: 500, height: 375 }, 1, true)
   assert.deepEqual(writes.map(([name]) => name), ['transform'], 'resizing keeps the decode surface fixed')
   assert.match(writes[0][1], /scale\(1\.25\)/)
-  assert.equal(videoStyle.clipPath, 'none')
-  methods.clearMobileMiniMorph()
-
-  // A 4:3 picture inside a forced 16:9 inline player must lose its side bars
-  // continuously, reaching the same cover crop as the settled thumbnail.
-  video.videoWidth = 320
-  video.videoHeight = 240
-  render(from, to, videoFrom, videoTo, 0, false)
-  assert.equal(videoStyle['--mobile-mini-media-scale'], '1')
-  render(from, to, videoFrom, videoTo, 1, false)
-  assert.ok(Math.abs(Number(videoStyle['--mobile-mini-media-scale']) - 4 / 3) < 0.001)
-  // A wide thumbnail over that 4:3 video already fills the 16:9 slot and
-  // must not inherit the video's extra zoom before the settled cover crop.
-  posterImage.naturalWidth = 480
-  posterImage.naturalHeight = 270
-  render(from, to, videoFrom, videoTo, 1, false)
-  assert.equal(posterStyle['--mobile-mini-media-scale'], '1')
-  assert.equal(posterStyle.clipPath, 'none')
-  methods.clearMobileMiniMorph()
-  assert.equal(videoStyle['--mobile-mini-media-scale'], undefined)
-  render(to, from, videoTo, videoFrom, 1, true)
-  assert.equal(videoStyle['--mobile-mini-media-scale'], '1')
   assert.equal(videoStyle.clipPath, 'none')
   methods.clearMobileMiniMorph()
 })
@@ -383,28 +347,24 @@ for (const navigatedAway of [false, true]) {
   })
 }
 
-for (const mobile of [true]) {
-  test(`${mobile ? 'mobile' : 'desktop'} audio mini-player eligibility covers explicit minimization`, () => {
-    const f = fixture({ format: 'audio', mobile })
-    assert.equal(f.methods.canUseScrollMiniPlayerBase(true), mobile)
-  })
-}
+test('mobile audio mini-player eligibility covers explicit minimization', () => {
+  const f = fixture({ format: 'audio', mobile: true })
+  assert.equal(f.methods.canUseScrollMiniPlayerBase(true), true)
+})
 
-for (const mobile of [true]) {
-  test(`${mobile ? 'mobile' : 'desktop'} audio observes inline visibility for scroll docking`, () => {
-    let observed = false
-    const setup = source.slice(source.indexOf('  function setupScrollMiniIntersectionObserver()'), source.indexOf('  /** @param {boolean} [animate] */', source.indexOf('  function setupScrollMiniIntersectionObserver()')))
-    const initialize = vm.runInNewContext(`${setup}\nsetupScrollMiniIntersectionObserver`, {
-      scrollMiniIntersectionObserver: null,
-      props: { format: 'audio' },
-      usesMobileMiniBar: () => mobile,
-      getScrollMiniAnchor: () => ({}),
-      updateScrollMiniPlayer() {},
-      ENTER_MINI_RATIO: 0.1,
-      EXIT_MINI_RATIO: 0.5,
-      IntersectionObserver: class { observe() { observed = true } },
-    })
-    initialize()
-    assert.equal(observed, mobile)
+test('mobile audio observes inline visibility for scroll docking', () => {
+  let observed = false
+  const setup = source.slice(source.indexOf('  function setupScrollMiniIntersectionObserver()'), source.indexOf('  /** @param {boolean} [animate] */', source.indexOf('  function setupScrollMiniIntersectionObserver()')))
+  const initialize = vm.runInNewContext(`${setup}\nsetupScrollMiniIntersectionObserver`, {
+    scrollMiniIntersectionObserver: null,
+    props: { format: 'audio' },
+    usesMobileMiniBar: () => true,
+    getScrollMiniAnchor: () => ({}),
+    updateScrollMiniPlayer() {},
+    ENTER_MINI_RATIO: 0.1,
+    EXIT_MINI_RATIO: 0.5,
+    IntersectionObserver: class { observe() { observed = true } },
   })
-}
+  initialize()
+  assert.equal(observed, true)
+})

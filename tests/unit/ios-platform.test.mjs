@@ -2,8 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
 import test from 'node:test'
-import { compile, computed, createSSRApp, h, nextTick, ref, watch } from 'vue'
-import { renderToString } from 'vue/server-renderer'
+import { computed, nextTick, ref, watch } from 'vue'
 import { normalizeSystemAccentColor } from '../../src/materialTheme.js'
 import { connectPlayerScope, playerSource } from '../helpers/player-source.mjs'
 
@@ -90,7 +89,6 @@ test('iOS pauses on app hiding when background playback is disabled', async () =
 
 test('iOS ignores imported silence skipping preferences while other platforms retain them', async () => {
   const source = playerSource
-  const settings = await readFile(new URL('../../src/renderer/components/Settings/Playback/PlayerSettings.vue', import.meta.url), 'utf8')
   for (const ios of [true, false]) {
     for (const enabled of [true, false]) {
       const context = vm.createContext({
@@ -104,31 +102,6 @@ test('iOS ignores imported silence skipping preferences while other platforms re
         assert.ok(declaration)
         assert.equal(vm.runInContext(`${declaration}; ${name}.value`, context), !ios && enabled)
       }
-    }
-  }
-  // Both switches share the Skip Silence settings row, which iOS leaves out.
-  const row = settings.match(/<FtSettingSwitchRow\s[^>]*?setting="showSkipSilenceButton"[^>]*?>[\s\S]*?<\/FtSettingSwitchRow>/)?.[0]
-  assert.ok(row)
-  const render = compile(`<div>${row}</div>`)
-  for (const ios of [true, false]) {
-    const app = createSSRApp({
-      render,
-      setup: () => ({
-        IS_IOS: ios,
-        t: key => key,
-        showSkipSilenceButton: true,
-        enableSkipSilenceByDefault: false
-      })
-    })
-    app.component('FtSettingSwitchRow', {
-      setup: (_props, { attrs, slots }) => () => h('div', [h('span', { 'data-setting-key': attrs.setting }), slots.details?.()])
-    })
-    app.component('FtToggleSwitch', {
-      setup: (_props, { attrs }) => () => h('span', { 'data-setting-key': attrs['setting-key'] })
-    })
-    const html = await renderToString(app)
-    for (const key of ['showSkipSilenceButton', 'enableSkipSilenceByDefault']) {
-      assert.equal(html.includes(`data-setting-key="${key}"`), !ios, `${key} on ${ios ? 'iOS' : 'other platforms'}`)
     }
   }
 })

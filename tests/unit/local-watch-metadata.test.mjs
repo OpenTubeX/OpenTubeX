@@ -297,25 +297,23 @@ test('removes the skeleton before community chapters finish loading', async () =
   }
 })
 
-for (const live of [false]) {
-  test(`loads popularity independently of hidden chapters for ${live ? 'live streams' : 'videos'}`, async () => {
-    const heatmap = new YTNodes.MacroMarkersListEntity({
-      markersList: {
-        markerType: 'MARKER_TYPE_HEATMAP',
-        markers: [{
-          startMillis: '1000', durationMillis: '1000', intensityScoreNormalized: 1
-        }]
-      }
-    }).toHeatmap()
-    const watch = await loadMetadata({
-      playability_status: { status: 'OK' },
-      basic_info: { title: 'Ready video', duration: 42, is_live: live, is_live_content: live },
-      page: [],
-      heat_map: heatmap
-    }, 'disabled', { watch: { hideChapters: true } })
-    assert.deepEqual(watch.videoPopularity, live ? [] : [{ startSeconds: 1, endSeconds: 2, intensity: 1 }])
-  })
-}
+test('loads popularity independently of hidden chapters', async () => {
+  const heatmap = new YTNodes.MacroMarkersListEntity({
+    markersList: {
+      markerType: 'MARKER_TYPE_HEATMAP',
+      markers: [{
+        startMillis: '1000', durationMillis: '1000', intensityScoreNormalized: 1
+      }]
+    }
+  }).toHeatmap()
+  const watch = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: { title: 'Ready video', duration: 42, is_live: false, is_live_content: false },
+    page: [],
+    heat_map: heatmap
+  }, 'disabled', { watch: { hideChapters: true } })
+  assert.deepEqual(watch.videoPopularity, [{ startSeconds: 1, endSeconds: 2, intensity: 1 }])
+})
 
 for (const change of ['none', 'navigation', 'reload', 'hide chapters']) {
   test(`handles late community chapters after ${change}`, async () => {
@@ -388,24 +386,22 @@ for (const response of [[], [{ title: 'Stale community chapter', startSeconds: 0
   })
 }
 
-for (const views of [undefined]) {
-  test(`loads player metadata without watch-page panels, view count ${views}`, async () => {
-    const watch = await loadMetadata({
-      playability_status: { status: 'OK' },
-      basic_info: { title: ' Video title ', view_count: views, channel_id: 'channel', author: 'Author', duration: 42 },
-      page: [],
-    })
-    assert.equal(watch.videoTitle, 'Video title')
-    assert.equal(watch.hasResolvedVideoTitle, true)
-    assert.equal(watch.videoViewCount, views ?? null)
-    assert.equal(watch.channelId, 'channel')
-    assert.equal(watch.channelName, 'Author')
-    assert.equal(watch.channelThumbnail, '')
-    assert.equal(watch.channelSubscriptionCountText, '')
-    assert.equal(watch.license, undefined)
-    assert.equal(watch.videoLengthSeconds, 42)
+test('loads player metadata without watch-page panels', async () => {
+  const watch = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: { title: ' Video title ', channel_id: 'channel', author: 'Author', duration: 42 },
+    page: [],
   })
-}
+  assert.equal(watch.videoTitle, 'Video title')
+  assert.equal(watch.hasResolvedVideoTitle, true)
+  assert.equal(watch.videoViewCount, null)
+  assert.equal(watch.channelId, 'channel')
+  assert.equal(watch.channelName, 'Author')
+  assert.equal(watch.channelThumbnail, '')
+  assert.equal(watch.channelSubscriptionCountText, '')
+  assert.equal(watch.license, undefined)
+  assert.equal(watch.videoLengthSeconds, 42)
+})
 
 for (const secondary of [{}, { owner: {} }, { owner: { author: {} } }]) {
   test(`loads partial watch-page panels ${JSON.stringify(secondary)}`, async () => {
@@ -693,20 +689,18 @@ test('tolerates omitted raw description-header fields after parsing', async () =
   assert.equal(watch.videoPublished, 0)
 })
 
-for (const original of [false]) {
-  test(`extracts plain-text chapters with the original-language preference ${original}`, async () => {
-    const content = descriptionPanel()
-    content.items[2] = new YTNodes.ExpandableVideoDescriptionBody({
-      attributedDescriptionBodyText: { content: '0:00 Intro & setup\n0:10 Main topic' },
-    })
-    const watch = await loadMetadata({
-      playability_status: { status: 'OK' },
-      basic_info: { short_description: original ? '0:00 Original chapter' : '' },
-      page: [{}, { engagement_panels: [{ panel_identifier: 'engagement-panel-structured-description', content }] }],
-    }, original ? 'entire_app' : 'disabled')
-    assert.deepEqual(watch.videoChapters.map(chapter => chapter.title), original ? ['Original chapter'] : ['Intro & setup', 'Main topic'])
+test('extracts plain-text chapters', async () => {
+  const content = descriptionPanel()
+  content.items[2] = new YTNodes.ExpandableVideoDescriptionBody({
+    attributedDescriptionBodyText: { content: '0:00 Intro & setup\n0:10 Main topic' },
   })
-}
+  const watch = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: { short_description: '' },
+    page: [{}, { engagement_panels: [{ panel_identifier: 'engagement-panel-structured-description', content }] }],
+  }, 'disabled')
+  assert.deepEqual(watch.videoChapters.map(chapter => chapter.title), ['Intro & setup', 'Main topic'])
+})
 
 test('parses links that YouTube shows as an icon and a label', () => {
   const video = '   • Example video, part <1> & more...  '

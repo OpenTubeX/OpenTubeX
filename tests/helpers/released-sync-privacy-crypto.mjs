@@ -146,15 +146,6 @@ export async function decryptSyncDocument(payload, exportedKey) {
   return decryptWithKey(payload, await importPrivacyKey(exportedKey))
 }
 
-export async function decryptLegacySyncDocument(payload, exportedKey) {
-  if (!payload) return null
-  return decryptWithKey(
-    payload,
-    await importPrivacyKey(exportedKey),
-    { allowLegacyDocument: true }
-  )
-}
-
 /**
  * @param {unknown} data
  * @param {string} exportedKey
@@ -199,8 +190,4 @@ export async function encryptSyncDocument(data, exportedKey, salt, { paddingByte
     }),
     ciphertext: bytesToBase64(new Uint8Array(ciphertext)),
   })
-}
-
-export function getPrivacySalt(payload) {
-  return parseEnvelope(payload).kdf.salt
 }
