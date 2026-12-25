@@ -161,8 +161,9 @@ function loadVideosFromCacheForAllActiveProfileChannels() {
 
 // Show the channels that have been fetched so far, instead of waiting for the
 // whole refresh to finish
-const publishRefresh = useSubscriptionChannelUpdates('shorts', () => {
-  if (subscriptionCacheReady.value) {
+const publishRefresh = useSubscriptionChannelUpdates('shorts', (refreshSucceeded) => {
+  // A finished refresh fills the feed even when the saved cache failed to load
+  if (refreshSucceeded || subscriptionCacheReady.value) {
     loadVideosFromCacheForAllActiveProfileChannels()
   }
 })
@@ -182,7 +183,6 @@ async function loadVideosForSubscriptionsFromRemote(automatic = false) {
   }
 
   let refreshedVideos = null
-  let published = true
   try {
     const { refreshSubscriptionFeedTogether } = await import('../helpers/feedsRefreshedTogether')
     refreshedVideos = await refreshSubscriptionFeedTogether('shorts', {
@@ -190,19 +190,14 @@ async function loadVideosForSubscriptionsFromRemote(automatic = false) {
       automatic
     })
     if (refreshedVideos !== null) {
-      published = publishRefresh()
       lastRemoteRefreshSuccessTimestamp.value = store.getters.getSubscriptionShortsLastRefreshTimestamp
     }
   } finally {
-    // A refresh that was cancelled, never ran, or failed loads nothing, but a
-    // retried cache load waited for it. Updates also wait for the cache, which
-    // may still be loading when the refresh ends.
-    if ((refreshedVideos === null) === subscriptionCacheReady.value) {
-      loadVideosFromCacheForAllActiveProfileChannels()
-    }
     remoteRefreshRunning = false
-    // A hidden feed shows the refresh once it is presented
-    isLoading.value = !published
+    // Publishes canceled and failed refreshes too, as a retried cache load waited
+    // for them. A hidden feed keeps loading until it shows the result.
+    const succeeded = refreshedVideos !== null
+    isLoading.value = (succeeded || subscriptionCacheReady.value) && !publishRefresh(succeeded)
   }
 }
 
