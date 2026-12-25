@@ -1934,7 +1934,7 @@ function openVideoOptionsMenu() {
   const button = videoMenuButton.value.$el.querySelector('button')
   button.focus({ preventScroll: true })
   window.dispatchEvent(new CustomEvent('opentubex:context-menu', {
-    detail: { trigger: button, items: videoContextMenuItems }
+    detail: { trigger: button, items: videoContextMenuItems, touchFriendly: true }
   }))
 }
 
