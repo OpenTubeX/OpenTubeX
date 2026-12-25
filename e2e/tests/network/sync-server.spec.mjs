@@ -7,6 +7,7 @@ import { DEFAULT_CUSTOM_THEME } from '../../../src/customTheme.js'
 import { decryptSyncDocument, syncCollectionContext } from '../../../src/renderer/helpers/sync-server-privacy.js'
 
 const syncServerUrl = process.env.OPENTUBEX_SYNC_SERVER_URL
+const password = 'local-test-password'
 const channelId = 'UCuAXFkgsw1L7xaCfnd5JJOw'
 const secondChannelId = 'UC-lHJZR3Gqxm24_Vd_AJ5Yw'
 const thirdChannelId = 'UCbbbbbbbbbbbbbbbbbbbbbb'
@@ -47,17 +48,73 @@ function rateLimitClient(testInfo) {
   return `10.${hash & 0xff}.${(hash >>> 8) & 0xff}.${(hash >>> 16) & 0xff}`
 }
 
+/** Gives a client the rate limit of this test alone. */
+function useOwnRateLimit(page, testInfo) {
+  return page.route('**/account/**', route => route.continue({
+    headers: { ...route.request().headers(), 'X-Forwarded-For': rateLimitClient(testInfo) }
+  }))
+}
+
+/** Fills in the form that connects to the server, and returns the sync settings. */
+async function fillAccountForm(page, username) {
+  const section = await goToSettingsSection(page, 'sync')
+  await section.getByRole('combobox', { name: 'Sync server URL' }).fill(syncServerUrl)
+  await section.getByLabel('Username').fill(username)
+  await section.getByLabel('Password', { exact: true }).fill(password)
+  return section
+}
+
+/**
+ * Registers or logs in, waits for the first sync and returns the sync settings.
+ * @param {import('@playwright/test').Page} page
+ * @param {string} username
+ * @param {{ login?: boolean, passphrase?: string | null }} [options] `passphrase: null` without enhanced privacy
+ */
+async function connect(page, username, { login = false, passphrase = 'local-test-privacy-passphrase' } = {}) {
+  const section = await fillAccountForm(page, username)
+  if (login) {
+    if (passphrase) await section.getByLabel(/Privacy passphrase/).fill(passphrase)
+    await section.getByRole('button', { name: 'Log in', exact: true }).click()
+  } else {
+    await register(page, section, passphrase)
+  }
+  await expect(section.getByText(`Connected as ${username}`)).toBeVisible()
+  await expect(section.getByText(/Last synced:/)).toBeVisible()
+  await expect(section.locator('.syncProgress')).toBeHidden()
+  return section
+}
+
+/** Turns off automatic sync and the sync of the given collections. */
+async function disableSync(page, collections) {
+  await page.evaluate(async collections => {
+    const store = window.$store
+    await store.dispatch('updateSyncServerAutoSync', false)
+    for (const collection of collections) await store.dispatch(`updateSyncServerSync${collection}`, false)
+  }, collections)
+}
+
+function requestAccount(testInfo, endpoint, body, token) {
+  return fetch(`${syncServerUrl}/v1/account/${endpoint}`, {
+    method: endpoint === 'delete' ? 'DELETE' : 'POST',
+    headers: {
+      ...(token ? { Authorization: token } : {}),
+      'Content-Type': 'application/json',
+      'X-Forwarded-For': rateLimitClient(testInfo)
+    },
+    body: JSON.stringify({ password, ...body })
+  })
+}
+
+/** Deletes the account a client is connected to, if any. */
+async function deleteAccount(page, testInfo) {
+  const token = await page.evaluate(() => window.$store.getters.getSyncServerToken)
+  if (token) expect.soft((await requestAccount(testInfo, 'delete', {}, token)).ok).toBe(true)
+}
+
 test.describe('OpenTubeX sync server', () => {
   test.skip(!syncServerUrl, 'Set OPENTUBEX_SYNC_SERVER_URL to run the local sync-server test')
 
-  test.beforeEach(async ({ page }, testInfo) => {
-    await page.route('**/account/**', route => route.continue({
-      headers: {
-        ...route.request().headers(),
-        'X-Forwarded-For': rateLimitClient(testInfo)
-      }
-    }))
-  })
+  test.beforeEach(({ page }, testInfo) => useOwnRateLimit(page, testInfo))
 
   test.use({
     seed: {
@@ -124,9 +181,6 @@ test.describe('OpenTubeX sync server', () => {
 
   test('pushes local data from multiple profiles and pulls remote changes', async ({ app, page }, testInfo) => {
     const username = `opentubex-${Date.now()}-${Math.random().toString(16).slice(2)}`
-    const capabilities = await getSyncCapabilities()
-    const enhancedPrivacy = capabilities.encrypted_sync === 1
-    const accountSessionsSupported = capabilities.account_sessions === 1
     let accountPassword = 'local-test-password'
     const bulkRequests = []
     const playbackSpeedWrites = []
@@ -144,20 +198,12 @@ test.describe('OpenTubeX sync server', () => {
     await serverUrlInput.fill(syncServerUrl)
     await syncSection.getByLabel('Username').fill(username)
     await syncSection.getByLabel('Password', { exact: true }).fill('local-test-password')
-    await register(page, syncSection, enhancedPrivacy ? 'local-test-privacy-passphrase' : undefined)
+    await register(page, syncSection, 'local-test-privacy-passphrase')
     await expect(syncSection.getByText(`Connected as ${username}`)).toBeVisible()
     await expect(syncSection.getByText(/Last synced:/)).toBeVisible()
-    if (enhancedPrivacy) {
-      await expect(syncSection.getByText(/Enhanced privacy is enabled/)).toBeVisible()
-      await expect(syncSection.getByLabel('Open tabs and session')).toBeVisible()
-      expect(bulkRequests).toEqual([])
-    } else {
-      await expect(syncSection.getByText(/does not support enhanced privacy/)).toBeVisible()
-      expect(bulkRequests).toEqual(expect.arrayContaining([
-        '/v1/subscriptions/bulk',
-        '/v1/watch_history/bulk'
-      ]))
-    }
+    await expect(syncSection.getByText(/Enhanced privacy is enabled/)).toBeVisible()
+    await expect(syncSection.getByLabel('Open tabs and session')).toBeVisible()
+    expect(bulkRequests).toEqual([])
     await expect(serverUrlInput).toHaveValue(syncServerUrl.replace(/\/$/, ''))
 
     await expect.poll(async () => {
@@ -167,251 +213,179 @@ test.describe('OpenTubeX sync server', () => {
 
     const settings = readSettings(app.userDataDir)
     expect(settings.syncServerUrl).toBe(syncServerUrl.replace(/\/$/, ''))
-    expect(settings.syncServerPrivacyMode).toBe(enhancedPrivacy ? 'enhanced' : 'legacy')
-    expect(Boolean(settings.syncServerPrivacyKey)).toBe(enhancedPrivacy)
+    expect(settings.syncServerPrivacyMode).toBe('enhanced')
+    expect(settings.syncServerPrivacyKey).toBeTruthy()
     const headers = {
       Authorization: settings.syncServerToken,
       'Content-Type': 'application/json'
     }
-    const versionedSubscriptionsResponse = await fetch(`${syncServerUrl}/v1/subscriptions/`, { headers })
-    const apiPrefix = versionedSubscriptionsResponse.status === 404 ? '' : '/v1'
-    if (enhancedPrivacy) {
-      expect(versionedSubscriptionsResponse.status).toBe(409)
-      const encryptedResponse = await fetch(`${syncServerUrl}/v1/encrypted_sync`, { headers })
-      const encryptedManifest = await encryptedResponse.json()
-      const encryptedCollectionNames = encryptedManifest.collections.map(entry => entry.collection)
-      expect(encryptedCollectionNames).toEqual(
-        expect.arrayContaining([
-          'subscriptions',
-          'playlists',
-          'history',
-          'profiles',
-          'sessionsV2',
-          'settings'
-        ])
-      )
-      expect(encryptedCollectionNames).not.toContain('playbackSpeeds')
-      for (const { collection, revision } of encryptedManifest.collections) {
-        expect(revision).toBeGreaterThan(0)
-        const collectionResponse = await fetch(
+    const plaintextResponse = await fetch(`${syncServerUrl}/v1/subscriptions/`, { headers })
+    expect(plaintextResponse.status).toBe(409)
+    const encryptedResponse = await fetch(`${syncServerUrl}/v1/encrypted_sync`, { headers })
+    const encryptedManifest = await encryptedResponse.json()
+    const encryptedCollectionNames = encryptedManifest.collections.map(entry => entry.collection)
+    expect(encryptedCollectionNames).toEqual(
+      expect.arrayContaining([
+        'subscriptions',
+        'playlists',
+        'history',
+        'profiles',
+        'sessionsV2',
+        'settings'
+      ])
+    )
+    expect(encryptedCollectionNames).not.toContain('playbackSpeeds')
+    for (const { collection, revision } of encryptedManifest.collections) {
+      expect(revision).toBeGreaterThan(0)
+      const collectionResponse = await fetch(
           `${syncServerUrl}/v1/encrypted_sync/${collection}`,
           { headers }
-        )
-        const encryptedCollection = await collectionResponse.json()
-        expect(encryptedCollection.payload).not.toContain(channelId)
-        expect(encryptedCollection.payload).not.toContain('Synced playlist')
-        expect(encryptedCollection.payload).not.toContain('dQw4w9WgXcQ')
-        expect(encryptedCollection.payload).not.toContain('Music')
-        expect(encryptedCollection.payload).not.toContain('Creators')
-        expect(encryptedCollection.payload).not.toContain('"baseTheme":"openTubeXDark"')
-        expect(encryptedCollection.payload).not.toContain('app://')
-      }
-    } else {
-      const subscriptionsResponse = apiPrefix
-        ? versionedSubscriptionsResponse
-        : await fetch(`${syncServerUrl}/subscriptions/`, { headers })
-      const subscriptions = await subscriptionsResponse.json()
-      expect(subscriptions).toEqual(expect.arrayContaining([
-        expect.objectContaining({ id: channelId }),
-        expect.objectContaining({ id: secondChannelId })
-      ]))
-
-      const playlistsResponse = await fetch(`${syncServerUrl}${apiPrefix}/playlists/`, { headers })
-      expect(await playlistsResponse.json()).toEqual(expect.arrayContaining([
-        expect.objectContaining({ title: 'Synced playlist' })
-      ]))
-
-      const historyResponse = await fetch(`${syncServerUrl}${apiPrefix}/watch_history/?page=1`, { headers })
-      expect(historyResponse.ok).toBe(true)
-      expect(await historyResponse.json()).toEqual(expect.arrayContaining([
-        expect.objectContaining({
-          video: expect.objectContaining({
-            id: 'dQw4w9WgXcQ',
-            uploader: expect.objectContaining({
-              avatar: 'https://yt3.googleusercontent.com/ytc/default'
-            })
-          })
-        })
-      ]))
-
-      const profilesResponse = await fetch(
-        `${syncServerUrl}${apiPrefix}/subscriptions/groups/`,
-        { headers }
       )
-      expect(profilesResponse.ok).toBe(true)
-      expect(await profilesResponse.json()).toEqual(expect.arrayContaining([
-        expect.objectContaining({
-          group: expect.objectContaining({ title: 'Music' }),
-          channels: expect.arrayContaining([expect.objectContaining({ id: channelId })])
-        }),
-        expect.objectContaining({
-          group: expect.objectContaining({ title: 'Creators' }),
-          channels: expect.arrayContaining([expect.objectContaining({ id: secondChannelId })])
-        })
-      ]))
-
-      const addRemoteResponse = await fetch(`${syncServerUrl}${apiPrefix}/subscriptions/`, {
-        method: 'PUT',
-        headers,
-        body: JSON.stringify({
-          id: remoteChannelId,
-          name: 'Google for Developers',
-          avatar: 'https://i.ytimg.com/vi/7V-fIGMDsmE/hqdefault.jpg',
-          verified: false
-        })
-      })
-      expect(addRemoteResponse.ok).toBe(true)
+      const encryptedCollection = await collectionResponse.json()
+      expect(encryptedCollection.payload).not.toContain(channelId)
+      expect(encryptedCollection.payload).not.toContain('Synced playlist')
+      expect(encryptedCollection.payload).not.toContain('dQw4w9WgXcQ')
+      expect(encryptedCollection.payload).not.toContain('Music')
+      expect(encryptedCollection.payload).not.toContain('Creators')
+      expect(encryptedCollection.payload).not.toContain('"baseTheme":"openTubeXDark"')
+      expect(encryptedCollection.payload).not.toContain('app://')
     }
 
-    if (accountSessionsSupported) {
-      const devices = syncSection.locator('.accountManagement')
-      await expect(devices.getByRole('heading', { name: 'Devices' })).toBeVisible()
-      const currentCard = devices.locator('.sessionCard', { hasText: 'Current device' })
-      await expect(currentCard).toBeVisible()
-      await expect(currentCard.getByRole('heading')).not.toHaveText('Unknown device')
-      const lastActiveTime = currentCard.locator('.sessionDetails > div', { hasText: 'Last active' }).locator('time')
-      await expect(lastActiveTime).toHaveText(/ago|Moments ago/)
-      await expect(lastActiveTime).toHaveAttribute('title', /\b20\d{2}\b/)
-      const deviceInfo = await page.evaluate(() => window.ftElectron.getDeviceInfo())
-      await expect(currentCard).toContainText(
+    const devices = syncSection.locator('.accountManagement')
+    await expect(devices.getByRole('heading', { name: 'Devices' })).toBeVisible()
+    const currentCard = devices.locator('.sessionCard', { hasText: 'Current device' })
+    await expect(currentCard).toBeVisible()
+    await expect(currentCard.getByRole('heading')).not.toHaveText('Unknown device')
+    const lastActiveTime = currentCard.locator('.sessionDetails > div', { hasText: 'Last active' }).locator('time')
+    await expect(lastActiveTime).toHaveText(/ago|Moments ago/)
+    await expect(lastActiveTime).toHaveAttribute('title', /\b20\d{2}\b/)
+    const deviceInfo = await page.evaluate(() => window.ftElectron.getDeviceInfo())
+    await expect(currentCard).toContainText(
         `${deviceInfo.platform}${deviceInfo.release ? ` ${deviceInfo.release}` : ''}`
-      )
-      await currentCard.getByRole('button', { name: 'Rename device' }).click()
-      const renamePrompt = page.getByRole('dialog', { name: 'Rename device' })
-      await renamePrompt.getByLabel('Device name').fill('Remote laptop')
-      await renamePrompt.getByRole('button', { name: 'Save name' }).click()
-      await expect(renamePrompt).toBeHidden()
-      await expect(currentCard.getByRole('heading')).toHaveText('Remote laptop')
+    )
+    await currentCard.getByRole('button', { name: 'Rename device' }).click()
+    const renamePrompt = page.getByRole('dialog', { name: 'Rename device' })
+    await renamePrompt.getByLabel('Device name').fill('Remote laptop')
+    await renamePrompt.getByRole('button', { name: 'Save name' }).click()
+    await expect(renamePrompt).toBeHidden()
+    await expect(currentCard.getByRole('heading')).toHaveText('Remote laptop')
 
-      const createOtherSession = async () => {
-        const response = await fetch(`${syncServerUrl}${apiPrefix}/account/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: username,
-            password: accountPassword,
-            device_id: randomBytes(16).toString('base64url')
-          })
-        })
-        expect(response.ok).toBe(true)
-        return (await response.json()).jwt
-      }
+    const createOtherSession = async () => {
+      const response = await requestAccount(testInfo, 'login', {
+        name: username,
+        password: accountPassword,
+        device_id: randomBytes(16).toString('base64url')
+      })
+      expect(response.ok).toBe(true)
+      return (await response.json()).jwt
+    }
 
-      const revokedToken = await createOtherSession()
-      await devices.getByRole('button', { name: 'Refresh devices' }).click()
-      const unknownDevice = devices.locator('.sessionCard', { hasText: 'Unknown device' })
-      await expect(unknownDevice).toBeVisible()
-      await unknownDevice.getByRole('button', { name: 'Rename device' }).click()
-      const otherRenamePrompt = page.getByRole('dialog', { name: 'Rename device' })
-      await otherRenamePrompt.getByLabel('Device name').fill('Spare laptop')
-      await otherRenamePrompt.getByRole('button', { name: 'Save name' }).click()
-      await expect(otherRenamePrompt).toBeHidden()
-      const spareLaptop = devices.locator('.sessionCard', { hasText: 'Spare laptop' })
-      await expect(spareLaptop).toBeVisible()
-      await spareLaptop.getByRole('button', { name: 'Revoke access' }).click()
-      const revokePrompt = page.getByRole('dialog', { name: 'Revoke this session?' })
-      await expect(revokePrompt).toContainText('Spare laptop will lose access')
-      await revokePrompt.getByRole('button', { name: 'Revoke session' }).click()
-      await expect(revokePrompt).toBeHidden()
-      const revokedResponse = await fetch(`${syncServerUrl}${apiPrefix}/account/sessions`, {
-        headers: { Authorization: revokedToken }
-      })
-      expect(revokedResponse.status).toBe(401)
+    const revokedToken = await createOtherSession()
+    await devices.getByRole('button', { name: 'Refresh devices' }).click()
+    const unknownDevice = devices.locator('.sessionCard', { hasText: 'Unknown device' })
+    await expect(unknownDevice).toBeVisible()
+    await unknownDevice.getByRole('button', { name: 'Rename device' }).click()
+    const otherRenamePrompt = page.getByRole('dialog', { name: 'Rename device' })
+    await otherRenamePrompt.getByLabel('Device name').fill('Spare laptop')
+    await otherRenamePrompt.getByRole('button', { name: 'Save name' }).click()
+    await expect(otherRenamePrompt).toBeHidden()
+    const spareLaptop = devices.locator('.sessionCard', { hasText: 'Spare laptop' })
+    await expect(spareLaptop).toBeVisible()
+    await spareLaptop.getByRole('button', { name: 'Revoke access' }).click()
+    const revokePrompt = page.getByRole('dialog', { name: 'Revoke this session?' })
+    await expect(revokePrompt).toContainText('Spare laptop will lose access')
+    await revokePrompt.getByRole('button', { name: 'Revoke session' }).click()
+    await expect(revokePrompt).toBeHidden()
+    const revokedResponse = await fetch(`${syncServerUrl}/v1/account/sessions`, {
+      headers: { Authorization: revokedToken }
+    })
+    expect(revokedResponse.status).toBe(401)
 
-      const passwordRevokedToken = await createOtherSession()
-      const tokenBeforePasswordChange = headers.Authorization
-      let finishStaleSessionRequest
-      let staleSessionRequestStarted
-      let staleSessionRequestFinished
-      const staleSessionRequestPending = new Promise(resolve => {
-        finishStaleSessionRequest = resolve
-      })
-      const staleSessionRequestRequested = new Promise(resolve => {
-        staleSessionRequestStarted = resolve
-      })
-      const staleSessionRequestCompleted = new Promise(resolve => {
-        staleSessionRequestFinished = resolve
-      })
-      let holdStaleSessionRequest = true
-      await page.route('**/account/sessions', async route => {
-        const request = route.request()
-        if (!holdStaleSessionRequest || request.method() !== 'GET' ||
+    const passwordRevokedToken = await createOtherSession()
+    const tokenBeforePasswordChange = headers.Authorization
+    let finishStaleSessionRequest
+    let staleSessionRequestStarted
+    let staleSessionRequestFinished
+    const staleSessionRequestPending = new Promise(resolve => {
+      finishStaleSessionRequest = resolve
+    })
+    const staleSessionRequestRequested = new Promise(resolve => {
+      staleSessionRequestStarted = resolve
+    })
+    const staleSessionRequestCompleted = new Promise(resolve => {
+      staleSessionRequestFinished = resolve
+    })
+    let holdStaleSessionRequest = true
+    await page.route('**/account/sessions', async route => {
+      const request = route.request()
+      if (!holdStaleSessionRequest || request.method() !== 'GET' ||
             request.headers().authorization !== tokenBeforePasswordChange) {
-          await route.continue()
-          return
-        }
-        holdStaleSessionRequest = false
-        const response = await route.fetch()
-        staleSessionRequestStarted()
-        await staleSessionRequestPending
-        try {
-          await route.fulfill({ response })
-        } finally {
-          staleSessionRequestFinished()
-        }
-      })
-      await devices.getByRole('button', { name: 'Refresh devices' }).click()
-      await staleSessionRequestRequested
-      try {
-        const changePasswordButton = syncSection.getByRole('button', { name: 'Change password' })
-        await expect(changePasswordButton).toBeVisible()
-        await expect(devices.getByRole('button', { name: 'Change password' })).toHaveCount(0)
-        await changePasswordButton.click()
-        const passwordPrompt = page.getByRole('dialog', { name: 'Change password' })
-        await passwordPrompt.getByLabel('Current password').fill(accountPassword)
-        await passwordPrompt.getByLabel('New password', { exact: true }).fill('new-local-test-password')
-        await passwordPrompt.getByLabel('Confirm new password').fill('different-password')
-        await passwordPrompt.getByRole('button', { name: 'Save new password' }).click()
-        await expect(passwordPrompt.getByRole('alert')).toContainText('do not match')
-
-        await passwordPrompt.getByLabel('Confirm new password').fill('new-local-test-password')
-        await passwordPrompt.getByRole('button', { name: 'Save new password' }).click()
-        await expect(passwordPrompt).toBeHidden()
-        await expect(syncSection.getByText(`Connected as ${username}`)).toBeVisible()
-        await expect(currentCard).toBeVisible()
-        accountPassword = 'new-local-test-password'
-        await expect.poll(async () => {
-          return readSettings(app.userDataDir).syncServerToken
-        }).not.toBe(headers.Authorization)
-        headers.Authorization = readSettings(app.userDataDir).syncServerToken
-        await page.evaluate(() => {
-          const store = window.$store
-          store.commit('setSyncServerDevices', { 'new-account': { name: 'New account', platform: 'linux' } })
-        })
-      } finally {
-        finishStaleSessionRequest()
+        await route.continue()
+        return
       }
-      await staleSessionRequestCompleted
-      await expect.poll(() => page.evaluate(() => {
-        const store = window.$store
-        return store.state.syncServer.syncServerDevices
-      })).toEqual({ 'new-account': { name: 'New account', platform: 'linux' } })
+      holdStaleSessionRequest = false
+      const response = await route.fetch()
+      staleSessionRequestStarted()
+      await staleSessionRequestPending
+      try {
+        await route.fulfill({ response })
+      } finally {
+        staleSessionRequestFinished()
+      }
+    })
+    await devices.getByRole('button', { name: 'Refresh devices' }).click()
+    await staleSessionRequestRequested
+    try {
+      const changePasswordButton = syncSection.getByRole('button', { name: 'Change password' })
+      await expect(changePasswordButton).toBeVisible()
+      await expect(devices.getByRole('button', { name: 'Change password' })).toHaveCount(0)
+      await changePasswordButton.click()
+      const passwordPrompt = page.getByRole('dialog', { name: 'Change password' })
+      await passwordPrompt.getByLabel('Current password').fill(accountPassword)
+      await passwordPrompt.getByLabel('New password', { exact: true }).fill('new-local-test-password')
+      await passwordPrompt.getByLabel('Confirm new password').fill('different-password')
+      await passwordPrompt.getByRole('button', { name: 'Save new password' }).click()
+      await expect(passwordPrompt.getByRole('alert')).toContainText('do not match')
+
+      await passwordPrompt.getByLabel('Confirm new password').fill('new-local-test-password')
+      await passwordPrompt.getByRole('button', { name: 'Save new password' }).click()
+      await expect(passwordPrompt).toBeHidden()
       await expect(syncSection.getByText(`Connected as ${username}`)).toBeVisible()
       await expect(currentCard).toBeVisible()
-
-      const passwordRevokedResponse = await fetch(
-        `${syncServerUrl}${apiPrefix}/account/sessions`,
-        { headers: { Authorization: passwordRevokedToken } }
-      )
-      expect(passwordRevokedResponse.status).toBe(401)
-      const currentSessionResponse = await fetch(`${syncServerUrl}${apiPrefix}/account/sessions`, {
-        headers
+      accountPassword = 'new-local-test-password'
+      await expect.poll(async () => {
+        return readSettings(app.userDataDir).syncServerToken
+      }).not.toBe(headers.Authorization)
+      headers.Authorization = readSettings(app.userDataDir).syncServerToken
+      await page.evaluate(() => {
+        const store = window.$store
+        store.commit('setSyncServerDevices', { 'new-account': { name: 'New account', platform: 'linux' } })
       })
-      expect(currentSessionResponse.ok).toBe(true)
-
-      const oldPasswordResponse = await fetch(`${syncServerUrl}${apiPrefix}/account/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: username, password: 'local-test-password' })
-      })
-      expect(oldPasswordResponse.status).toBe(403)
-      const newPasswordResponse = await fetch(`${syncServerUrl}${apiPrefix}/account/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: username, password: accountPassword })
-      })
-      expect(newPasswordResponse.ok).toBe(true)
+    } finally {
+      finishStaleSessionRequest()
     }
+    await staleSessionRequestCompleted
+    await expect.poll(() => page.evaluate(() => {
+      const store = window.$store
+      return store.state.syncServer.syncServerDevices
+    })).toEqual({ 'new-account': { name: 'New account', platform: 'linux' } })
+    await expect(syncSection.getByText(`Connected as ${username}`)).toBeVisible()
+    await expect(currentCard).toBeVisible()
+
+    const passwordRevokedResponse = await fetch(
+        `${syncServerUrl}/v1/account/sessions`,
+        { headers: { Authorization: passwordRevokedToken } }
+    )
+    expect(passwordRevokedResponse.status).toBe(401)
+    const currentSessionResponse = await fetch(`${syncServerUrl}/v1/account/sessions`, {
+      headers
+    })
+    expect(currentSessionResponse.ok).toBe(true)
+
+    const oldPasswordResponse = await requestAccount(testInfo, 'login', { name: username })
+    expect(oldPasswordResponse.status).toBe(403)
+    const newPasswordResponse = await requestAccount(testInfo, 'login', { name: username, password: accountPassword })
+    expect(newPasswordResponse.ok).toBe(true)
 
     const previousSyncAt = await page.evaluate(() => window.$store.getters.getSyncServerLastSyncAt)
     await syncSection.getByRole('button', { name: 'Sync now' }).click()
@@ -421,20 +395,6 @@ test.describe('OpenTubeX sync server', () => {
       const getters = window.$store.getters
       return getters.getSyncServerStatus !== 'syncing' && getters.getSyncServerLastSyncAt
     })).toBeGreaterThan(previousSyncAt)
-    if (!enhancedPrivacy) {
-      await expect.poll(() => readDatastore(app.userDataDir, 'profiles')
-        .find(record => record._id === 'allChannels').subscriptions.find(channel => channel.id === remoteChannelId)).toEqual(expect.objectContaining({
-        id: remoteChannelId,
-        thumbnail: null
-      }))
-      await expect.poll(async () => {
-        const syncedSettings = readSettings(app.userDataDir)
-        return JSON.parse(syncedSettings.channelPlaybackSpeeds || '{}')
-      }).toEqual({
-        [channelId]: 1.5
-      })
-    }
-
     await syncSection.getByRole('button', { name: 'Delete sync account' }).click()
     const deleteAccountPrompt = page.getByRole('dialog', { name: 'Delete sync account?' })
     const deleteAccountPassword = deleteAccountPrompt.getByLabel('Password', { exact: true })
@@ -473,14 +433,7 @@ test.describe('OpenTubeX sync server', () => {
     await expect(deleteAccountPrompt).toBeHidden()
     await expect(syncSection.getByRole('button', { name: 'Log in' })).toBeVisible()
 
-    const deletedAccountLoginResponse = await fetch(`${syncServerUrl}${apiPrefix}/account/login`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Forwarded-For': rateLimitClient(testInfo)
-      },
-      body: JSON.stringify({ name: username, password: accountPassword })
-    })
+    const deletedAccountLoginResponse = await requestAccount(testInfo, 'login', { name: username, password: accountPassword })
     expect(deletedAccountLoginResponse.ok).toBe(false)
 
     expect(JSON.stringify(readDatastore(app.userDataDir, 'profiles'))).toContain(channelId)
@@ -497,13 +450,7 @@ test.describe('OpenTubeX sync server', () => {
     )
 
     const username = `opentubex-session-${randomUUID()}`
-    const password = 'local-test-password'
-    const syncSection = await goToSettingsSection(page, 'sync')
-    await syncSection.getByRole('combobox', { name: 'Sync server URL' }).fill(syncServerUrl)
-    await syncSection.getByLabel('Username').fill(username)
-    await syncSection.getByLabel('Password', { exact: true }).fill(password)
-    await register(page, syncSection, 'local-test-privacy-passphrase')
-    await expect(syncSection.getByText(`Connected as ${username}`)).toBeVisible()
+    const syncSection = await connect(page, username)
 
     const currentCard = syncSection.locator('.sessionCard', { hasText: 'Current device' })
     await currentCard.getByRole('button', { name: 'Revoke access' }).click()
@@ -512,31 +459,15 @@ test.describe('OpenTubeX sync server', () => {
     await revokePrompt.getByRole('button', { name: 'Revoke session' }).click()
     await expect(syncSection.getByRole('button', { name: 'Log in' })).toBeVisible()
 
-    const loginResponse = await fetch(`${syncServerUrl}/v1/account/login`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Forwarded-For': rateLimitClient(testInfo)
-      },
-      body: JSON.stringify({ name: username, password })
-    })
+    const loginResponse = await requestAccount(testInfo, 'login', { name: username })
     expect(loginResponse.ok).toBe(true)
     const { jwt } = await loginResponse.json()
-    const deleteResponse = await fetch(`${syncServerUrl}/v1/account/delete`, {
-      method: 'DELETE',
-      headers: {
-        Authorization: jwt,
-        'Content-Type': 'application/json',
-        'X-Forwarded-For': rateLimitClient(testInfo)
-      },
-      body: JSON.stringify({ password })
-    })
+    const deleteResponse = await requestAccount(testInfo, 'delete', {}, jwt)
     expect(deleteResponse.ok).toBe(true)
   })
 
   test('syncs custom themes and their deletion', async ({ app, page }) => {
-    const enhancedPrivacy = (await getSyncCapabilities()).encrypted_sync === 1
-    test.skip(!enhancedPrivacy, 'Enhanced privacy server required')
+    test.skip((await getSyncCapabilities()).encrypted_sync !== 1, 'Enhanced privacy server required')
 
     const username = `opentubex-themes-${randomUUID()}`
     const theme = {
@@ -558,13 +489,7 @@ test.describe('OpenTubeX sync server', () => {
       await store.dispatch('updateSystemDarkTheme', `custom:${customTheme.id}`)
     }, theme)
 
-    const syncSection = await goToSettingsSection(page, 'sync')
-    await syncSection.getByRole('combobox', { name: 'Sync server URL' }).fill(syncServerUrl)
-    await syncSection.getByLabel('Username').fill(username)
-    await syncSection.getByLabel('Password', { exact: true }).fill('local-test-password')
-    await register(page, syncSection, 'local-test-privacy-passphrase')
-    await expect(syncSection.getByText(`Connected as ${username}`)).toBeVisible()
-    await expect(syncSection.getByText(/Last synced:/)).toBeVisible()
+    const syncSection = await connect(page, username)
     await expect.poll(async () => {
       return JSON.parse(readSyncSnapshot(app.userDataDir) || '{}').settings?.customThemes?.value
     }).toEqual([theme])
@@ -639,19 +564,10 @@ test.describe('OpenTubeX sync server', () => {
 
   test('migrates existing plaintext data before locking the account', async ({ app, page }, testInfo) => {
     const capabilities = await getSyncCapabilities()
-    const enhancedPrivacy = capabilities.encrypted_sync === 1
-    test.skip(!enhancedPrivacy, 'Enhanced privacy server required')
+    test.skip(capabilities.encrypted_sync !== 1, 'Enhanced privacy server required')
 
     const username = `opentubex-migration-${Date.now()}-${Math.random().toString(16).slice(2)}`
-    const password = 'local-test-password'
-    const registerResponse = await fetch(`${syncServerUrl}/v1/account/register`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Forwarded-For': rateLimitClient(testInfo)
-      },
-      body: JSON.stringify({ name: username, password })
-    })
+    const registerResponse = await requestAccount(testInfo, 'register', { name: username })
     expect(registerResponse.ok).toBe(true)
     const { jwt } = await registerResponse.json()
     const headers = {
@@ -686,14 +602,7 @@ test.describe('OpenTubeX sync server', () => {
       }
     })
 
-    const syncSection = await goToSettingsSection(page, 'sync')
-    await syncSection.getByRole('combobox', { name: 'Sync server URL' }).fill(syncServerUrl)
-    await syncSection.getByLabel('Username').fill(username)
-    await syncSection.getByLabel('Password', { exact: true }).fill(password)
-    await syncSection.getByLabel(/Privacy passphrase/).fill('migration-privacy-passphrase')
-    await syncSection.getByRole('button', { name: 'Log in' }).click()
-
-    await expect(syncSection.getByText(`Connected as ${username}`)).toBeVisible()
+    const syncSection = await connect(page, username, { login: true, passphrase: 'migration-privacy-passphrase' })
     await expect(syncSection.getByText(/Enhanced privacy is enabled/)).toBeVisible()
     await expect.poll(() => readDatastore(app.userDataDir, 'profiles')
       .find(record => record._id === 'allChannels').subscriptions.some(channel => channel.id === remoteChannelId)).toBe(true)
@@ -784,15 +693,7 @@ test.describe('OpenTubeX sync server', () => {
       }
     })
 
-    const syncSection = await goToSettingsSection(page, 'sync')
-    await syncSection.getByRole('combobox', { name: 'Sync server URL' }).fill(syncServerUrl)
-    await syncSection.getByLabel('Username').fill(username)
-    await syncSection.getByLabel('Password', { exact: true }).fill('local-test-password')
-    await register(page, syncSection)
-
-    await expect(syncSection.getByText(`Connected as ${username}`)).toBeVisible()
-    await expect(syncSection.getByText(/Last synced:/)).toBeVisible()
-    await expect(syncSection.locator('.syncProgress')).toBeHidden()
+    const syncSection = await connect(page, username, { passphrase: null })
     expect(bulkRequests).toEqual(expect.arrayContaining([
       '/v1/subscriptions/bulk',
       '/v1/watch_history/bulk'
@@ -810,56 +711,16 @@ test.describe('OpenTubeX sync server', () => {
 
     expect(bulkRequests).not.toContain('/v1/watch_history/bulk')
     expect(readDatastore(app.userDataDir, 'history')).toEqual(historyAfterFirstSync)
-
-    const settings = readSettings(app.userDataDir)
-    const cleanupResponse = await fetch(`${syncServerUrl}/v1/account/delete`, {
-      method: 'DELETE',
-      headers: {
-        Authorization: settings.syncServerToken,
-        'Content-Type': 'application/json',
-        'X-Forwarded-For': rateLimitClient(testInfo)
-      },
-      body: JSON.stringify({ password: 'local-test-password' })
-    })
-    expect(cleanupResponse.ok).toBe(true)
+    await deleteAccount(page, testInfo)
   })
 
   test('uploads only changed watch history entries while every device reads changes', async ({ page }, testInfo) => {
     const capabilities = await getSyncCapabilities()
     test.skip(capabilities.collection_changes !== 1, 'Server with collection changes required')
     const username = `opentubex-changes-${randomUUID()}`
-    const password = 'local-test-password'
     const otherUserData = await createUserDataDir({ settings: { syncServerEnabled: true } })
     let other
-
-    async function configure(clientPage) {
-      await clientPage.evaluate(async () => {
-        const store = window.$store
-        await store.dispatch('updateSyncServerAutoSync', false)
-        for (const collection of ['Subscriptions', 'Playlists', 'Profiles', 'Sessions', 'Settings', 'WatchStats', 'LiveReminders', 'Notifications']) {
-          await store.dispatch(`updateSyncServerSync${collection}`, false)
-        }
-      })
-      await clientPage.route('**/account/**', route => route.continue({
-        headers: { ...route.request().headers(), 'X-Forwarded-For': rateLimitClient(testInfo) }
-      }))
-    }
-
-    async function connect(clientPage, mode) {
-      const section = await goToSettingsSection(clientPage, 'sync')
-      await section.getByRole('combobox', { name: 'Sync server URL' }).fill(syncServerUrl)
-      await section.getByLabel('Username').fill(username)
-      await section.getByLabel('Password', { exact: true }).fill(password)
-      if (mode === 'register') {
-        await register(clientPage, section, 'local-test-privacy-passphrase')
-      } else {
-        await section.getByLabel(/Privacy passphrase/).fill('local-test-privacy-passphrase')
-        await section.getByRole('button', { name: /^Log in$/i }).click()
-      }
-      await expect(section.getByText(`Connected as ${username}`)).toBeVisible()
-      await expect(section.getByText(/Last synced:/)).toBeVisible()
-      await expect(section.locator('.syncProgress')).toBeHidden()
-    }
+    const unsyncedCollections = ['Subscriptions', 'Playlists', 'Profiles', 'Sessions', 'Settings', 'WatchStats', 'LiveReminders', 'Notifications']
 
     function recordHistoryRequests(clientPage) {
       const requests = []
@@ -890,10 +751,10 @@ test.describe('OpenTubeX sync server', () => {
 
     try {
       other = await launchApp(otherUserData)
-      await configure(page)
-      await configure(other.page)
-      await connect(page, 'register')
-      await connect(other.page, 'login')
+      await useOwnRateLimit(other.page, testInfo)
+      for (const clientPage of [page, other.page]) await disableSync(clientPage, unsyncedCollections)
+      await connect(page, username)
+      await connect(other.page, username, { login: true })
       expect(await watchProgress(other.page)).toBe(45)
 
       const uploads = recordHistoryRequests(page)
@@ -917,11 +778,7 @@ test.describe('OpenTubeX sync server', () => {
       expect(fullRead.status).toBe(409)
 
       // A login that has never read changes makes the next upload a full one.
-      const released = await fetch(`${syncServerUrl}/v1/account/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': rateLimitClient(testInfo) },
-        body: JSON.stringify({ name: username, password }),
-      })
+      const released = await requestAccount(testInfo, 'login', { name: username })
       expect(released.ok).toBe(true)
       const releasedToken = (await released.json()).jwt
       uploads.length = 0
@@ -940,14 +797,7 @@ test.describe('OpenTubeX sync server', () => {
       await sync(other.page)
       expect(await watchProgress(other.page)).toBe(150)
     } finally {
-      const token = await page.evaluate(() => window.$store.getters.getSyncServerToken)
-      if (token) {
-        await fetch(`${syncServerUrl}/v1/account/delete`, {
-          method: 'DELETE',
-          headers: { Authorization: token, 'Content-Type': 'application/json', 'X-Forwarded-For': rateLimitClient(testInfo) },
-          body: JSON.stringify({ password })
-        })
-      }
+      await deleteAccount(page, testInfo)
       await other?.electronApp.close()
       await rm(otherUserData, { recursive: true, force: true })
     }
@@ -957,41 +807,12 @@ test.describe('OpenTubeX sync server', () => {
     const capabilities = await getSyncCapabilities()
     test.skip(capabilities.encrypted_sync !== 1 || !(capabilities.separate_profiles >= 2), 'Server with separate profiles required')
     const username = `opentubex-separate-${randomUUID()}`
-    const password = 'local-test-password'
     const separateId = 'separate-profile'
     const scope = Buffer.from(separateId).toString('hex')
     const separateVideoId = 'jNQXAC9IVRw'
     const otherUserData = await createUserDataDir({ settings: { syncServerEnabled: true } })
     let other
-
-    async function configure(clientPage) {
-      await clientPage.evaluate(async () => {
-        const store = window.$store
-        await store.dispatch('updateSyncServerAutoSync', false)
-        for (const collection of ['Sessions', 'WatchStats', 'LiveReminders', 'Notifications']) {
-          await store.dispatch(`updateSyncServerSync${collection}`, false)
-        }
-      })
-      await clientPage.route('**/account/**', route => route.continue({
-        headers: { ...route.request().headers(), 'X-Forwarded-For': rateLimitClient(testInfo) }
-      }))
-    }
-
-    async function connect(clientPage, mode) {
-      const section = await goToSettingsSection(clientPage, 'sync')
-      await section.getByRole('combobox', { name: 'Sync server URL' }).fill(syncServerUrl)
-      await section.getByLabel('Username').fill(username)
-      await section.getByLabel('Password', { exact: true }).fill(password)
-      if (mode === 'register') {
-        await register(clientPage, section, 'local-test-privacy-passphrase')
-      } else {
-        await section.getByLabel(/Privacy passphrase/).fill('local-test-privacy-passphrase')
-        await section.getByRole('button', { name: /^Log in$/i }).click()
-      }
-      await expect(section.getByText(`Connected as ${username}`)).toBeVisible()
-      await expect(section.getByText(/Last synced:/)).toBeVisible()
-      await expect(section.locator('.syncProgress')).toBeHidden()
-    }
+    const unsyncedCollections = ['Sessions', 'WatchStats', 'LiveReminders', 'Notifications']
 
     async function switchToSeparateProfile(clientPage) {
       await clientPage.evaluate(id => window.$store.dispatch('updateActiveProfile', id), separateId)
@@ -1010,8 +831,8 @@ test.describe('OpenTubeX sync server', () => {
 
     try {
       other = await launchApp(otherUserData)
-      await configure(page)
-      await configure(other.page)
+      await useOwnRateLimit(other.page, testInfo)
+      for (const clientPage of [page, other.page]) await disableSync(clientPage, unsyncedCollections)
       await page.evaluate(async ({ separateId, channelId }) => {
         await window.$store.dispatch('createProfile', {
           _id: separateId,
@@ -1053,7 +874,7 @@ test.describe('OpenTubeX sync server', () => {
       }, { channelId })
 
       // The first sync merges the data of the active separate profile.
-      await connect(page, 'register')
+      await connect(page, username)
       expect((await readCollection(`history.${scope}`)).map(entry => entry.video.id)).toEqual([separateVideoId])
       expect((await readCollection(`subscriptions.${scope}`)).map(channel => channel.id)).toEqual([channelId])
       expect(JSON.stringify(await readCollection('history') ?? [])).not.toContain(separateVideoId)
@@ -1068,7 +889,7 @@ test.describe('OpenTubeX sync server', () => {
       expect(settingsEntries.find(entry => entry.key === 'subscriptionChannelSettings')?.value[channelId]).toBeUndefined()
 
       // Another device gets the profile, but its library only while the profile is active.
-      await connect(other.page, 'login')
+      await connect(other.page, username, { login: true })
       expect(await other.page.evaluate(id => window.$store.getters.getProfileList.find(profile => profile._id === id)?.separate, separateId)).toBe(true)
       expect(await historyIds(other.page)).not.toContain(separateVideoId)
       await switchToSeparateProfile(other.page)
@@ -1080,22 +901,9 @@ test.describe('OpenTubeX sync server', () => {
       await expect.poll(() => other.page.evaluate(({ id, channelId }) => window.$store.getters.getProfileList
         .find(profile => profile._id === id).subscriptions.find(channel => channel.id === channelId).dailyVideoLimit, { id: separateId, channelId })).toBe(3)
     } finally {
-      try {
-        const token = await page.evaluate(() => window.$store.getters.getSyncServerToken)
-        if (token) {
-          await fetch(`${syncServerUrl}/v1/account/delete`, {
-            method: 'DELETE',
-            headers: { Authorization: token, 'Content-Type': 'application/json', 'X-Forwarded-For': rateLimitClient(testInfo) },
-            body: JSON.stringify({ password })
-          })
-        }
-      } finally {
-        try {
-          await other?.electronApp.close()
-        } finally {
-          await rm(otherUserData, { recursive: true, force: true })
-        }
-      }
+      await other?.electronApp.close()
+      await rm(otherUserData, { recursive: true, force: true })
+      await deleteAccount(page, testInfo)
     }
   })
 
@@ -1118,13 +926,7 @@ test.describe('OpenTubeX sync server', () => {
         ]
       })
     }, { videoId, channelId: repairChannelId })
-    const syncSection = await goToSettingsSection(page, 'sync')
-    await syncSection.getByRole('combobox', { name: 'Sync server URL' }).fill(syncServerUrl)
-    await syncSection.getByLabel('Username').fill(username)
-    await syncSection.getByLabel('Password', { exact: true }).fill('local-test-password')
-    await register(page, syncSection)
-    await expect(syncSection.getByText(/Last synced:/)).toBeVisible()
-    await expect(syncSection.locator('.syncProgress')).toBeHidden()
+    await connect(page, username, { passphrase: null })
     const settings = readSettings(app.userDataDir)
     const headers = { Authorization: settings.syncServerToken, 'Content-Type': 'application/json' }
     const playlistHeaders = await (await fetch(`${syncServerUrl}/v1/playlists/`, { headers })).json()
@@ -1162,12 +964,7 @@ test.describe('OpenTubeX sync server', () => {
       uploader: expect.objectContaining({ id: repairChannelId, name: 'Recovered channel' })
     })])
     expect(await page.evaluate(() => window.$store.getters.getAllPlaylists.find(playlist => playlist._id === 'sync-playlist').videos.map(video => video.playlistItemId))).toEqual(repairedIds)
-    const cleanup = await fetch(`${syncServerUrl}/v1/account/delete`, {
-      method: 'DELETE',
-      headers: { ...headers, 'X-Forwarded-For': rateLimitClient(testInfo) },
-      body: JSON.stringify({ password: 'local-test-password' })
-    })
-    expect(cleanup.ok).toBe(true)
+    await deleteAccount(page, testInfo)
   })
 
   for (const privacy of ['legacy', 'enhanced']) {
@@ -1176,45 +973,26 @@ test.describe('OpenTubeX sync server', () => {
       test.skip(privacy === 'enhanced' && capabilities.encrypted_sync !== 1, 'Enhanced privacy server required')
       test.skip(privacy === 'legacy' && capabilities.playlist_thumbnails !== 1, 'Custom playlist thumbnail server required')
       const username = `opentubex-thumbnail-${randomUUID()}`
-      const password = 'local-test-password'
       const otherUserData = await createUserDataDir({ settings: { syncServerEnabled: true } })
       let other
 
       async function configure(clientPage) {
-        await clientPage.evaluate(async (syncSettings) => {
-          const store = window.$store
-          await store.dispatch('updatePlaylistViewType', 'list')
-          await store.dispatch('updateSyncServerAutoSync', false)
-          // Encrypted settings carry the playlist options.
-          for (const collection of ['Subscriptions', 'History', 'Profiles', 'Sessions', ...(syncSettings ? [] : ['Settings']), 'WatchStats', 'LiveReminders', 'Notifications']) {
-            await store.dispatch(`updateSyncServerSync${collection}`, false)
-          }
-        }, privacy === 'enhanced')
-        await clientPage.route('**/account/**', route => route.continue({
-          headers: { ...route.request().headers(), 'X-Forwarded-For': rateLimitClient(testInfo) }
-        }))
+        await clientPage.evaluate(() => window.$store.dispatch('updatePlaylistViewType', 'list'))
+        // Encrypted settings carry the playlist options.
+        await disableSync(clientPage, ['Subscriptions', 'History', 'Profiles', 'Sessions', ...(privacy === 'enhanced' ? [] : ['Settings']), 'WatchStats', 'LiveReminders', 'Notifications'])
         if (privacy === 'legacy') {
           await clientPage.route('**/health', route => route.fulfill({ json: { status: 'ok', capabilities: { ...capabilities, encrypted_sync: 0 } } }))
         }
       }
 
-      async function connect(clientPage, mode) {
-        const section = await goToSettingsSection(clientPage, 'sync')
-        await section.getByRole('combobox', { name: 'Sync server URL' }).fill(syncServerUrl)
-        await section.getByLabel('Username').fill(username)
-        await section.getByLabel('Password', { exact: true }).fill(password)
-        const passphrase = privacy === 'enhanced' ? 'local-test-privacy-passphrase' : undefined
-        if (mode === 'register') {
-          await register(clientPage, section, passphrase)
-        } else {
-          if (passphrase) await section.getByLabel(/Privacy passphrase/).fill(passphrase)
-          await section.getByRole('button', { name: /^Log in$/i }).click()
-        }
-        await expect(section.getByText(`Connected as ${username}`)).toBeVisible()
-        await expect(section.getByText(/Last synced:/)).toBeVisible()
-        await expect(section.locator('.syncProgress')).toBeHidden()
+      async function closeSettings(clientPage) {
         await clientPage.locator('.settingsCloseButton').click()
         await expect(clientPage.locator('.settingsWindow')).toHaveCount(0)
+      }
+
+      async function connectClient(clientPage, options) {
+        await connect(clientPage, username, { ...options, ...(privacy === 'legacy' ? { passphrase: null } : {}) })
+        await closeSettings(clientPage)
       }
 
       async function sync(clientPage) {
@@ -1223,8 +1001,7 @@ test.describe('OpenTubeX sync server', () => {
         await section.getByRole('button', { name: 'Sync now' }).click()
         await expect.poll(() => clientPage.evaluate(() => window.$store.getters.getSyncServerLastSyncAt)).toBeGreaterThan(previous)
         await expect(section.locator('.syncProgress')).toBeHidden()
-        await clientPage.locator('.settingsCloseButton').click()
-        await expect(clientPage.locator('.settingsWindow')).toHaveCount(0)
+        await closeSettings(clientPage)
       }
 
       async function editCover(clientPage, file) {
@@ -1253,17 +1030,18 @@ test.describe('OpenTubeX sync server', () => {
 
       try {
         other = await launchApp(otherUserData)
+        await useOwnRateLimit(other.page, testInfo)
         await configure(page)
         await configure(other.page)
         const original = await editCover(page, path.resolve('e2e/fixtures/images/opentubex-playlist.jpg'))
-        await connect(page, 'register')
+        await connectClient(page)
         if (privacy === 'enhanced') {
           const token = await page.evaluate(() => window.$store.getters.getSyncServerToken)
           const response = await fetch(`${syncServerUrl}/v1/encrypted_sync/playlists`, { headers: { Authorization: token } })
           expect(response.ok).toBe(true)
           expect((await response.json()).payload).not.toContain(original)
         }
-        await connect(other.page, 'login')
+        await connectClient(other.page, { login: true })
         await expectCover(other.page, original)
 
         if (privacy === 'enhanced') {
@@ -1332,14 +1110,7 @@ test.describe('OpenTubeX sync server', () => {
         await sync(page)
         await expectCover(page, '')
       } finally {
-        const token = await page.evaluate(() => window.$store.getters.getSyncServerToken)
-        if (token) {
-          await fetch(`${syncServerUrl}/v1/account/delete`, {
-            method: 'DELETE',
-            headers: { Authorization: token, 'Content-Type': 'application/json', 'X-Forwarded-For': rateLimitClient(testInfo) },
-            body: JSON.stringify({ password })
-          })
-        }
+        await deleteAccount(page, testInfo)
         await other?.electronApp.close()
         await rm(otherUserData, { recursive: true, force: true })
       }
@@ -1376,12 +1147,7 @@ test.describe('OpenTubeX sync server', () => {
         return route.continue()
       })
 
-      const syncSection = await goToSettingsSection(page, 'sync')
-      await syncSection.getByRole('combobox', { name: 'Sync server URL' }).fill(syncServerUrl)
-      await syncSection.getByLabel('Username').fill(username)
-      await syncSection.getByLabel('Password', { exact: true }).fill('local-test-password')
-      await register(page, syncSection)
-      await expect(syncSection.getByText(/Last synced:/)).toBeVisible()
+      const syncSection = await connect(page, username, { passphrase: null })
 
       await syncSection.getByRole('button', { name: 'Sync now' }).click()
       const warning = page.getByRole('dialog', { name: 'Confirm destructive sync?' })
@@ -1400,46 +1166,15 @@ test.describe('OpenTubeX sync server', () => {
       await warning.getByRole('button', { name: 'Delete and continue' }).click()
       await expect.poll(() => readDatastore(app.userDataDir, 'profiles')
         .find(record => record._id === 'allChannels').subscriptions.length).toBe(0)
-
-      const settings = readSettings(app.userDataDir)
-      const cleanupResponse = await fetch(`${syncServerUrl}/v1/account/delete`, {
-        method: 'DELETE',
-        headers: {
-          Authorization: settings.syncServerToken,
-          'Content-Type': 'application/json',
-          'X-Forwarded-For': rateLimitClient(testInfo)
-        },
-        body: JSON.stringify({ password: 'local-test-password' })
-      })
-      expect(cleanupResponse.ok).toBe(true)
+      await deleteAccount(page, testInfo)
     })
 
     test('applies subscriptions removed on another device without pausing sync', async ({ page }, testInfo) => {
       const capabilities = await getSyncCapabilities()
       test.skip(capabilities.sync_deletions !== 1, 'Server with shared sync deletions required')
       const username = `opentubex-shared-deletions-${randomUUID()}`
-      const password = 'local-test-password'
       const otherUserData = await createUserDataDir({ settings: { baseTheme: 'openTubeXDark', syncServerEnabled: true } })
       let other
-
-      async function connect(clientPage, mode) {
-        await clientPage.route('**/account/**', route => route.continue({
-          headers: { ...route.request().headers(), 'X-Forwarded-For': rateLimitClient(testInfo) }
-        }))
-        const section = await goToSettingsSection(clientPage, 'sync')
-        await section.getByRole('combobox', { name: 'Sync server URL' }).fill(syncServerUrl)
-        await section.getByLabel('Username').fill(username)
-        await section.getByLabel('Password', { exact: true }).fill(password)
-        if (mode === 'register') {
-          await register(clientPage, section, 'local-test-privacy-passphrase')
-        } else {
-          await section.getByLabel(/Privacy passphrase/).fill('local-test-privacy-passphrase')
-          await section.getByRole('button', { name: /^Log in$/i }).click()
-        }
-        await expect(section.getByText(`Connected as ${username}`)).toBeVisible()
-        await expect(section.getByText(/Last synced:/)).toBeVisible()
-        await expect(section.locator('.syncProgress')).toBeHidden()
-      }
 
       /** Syncs once and returns the error message, if any. */
       function sync(clientPage) {
@@ -1459,8 +1194,9 @@ test.describe('OpenTubeX sync server', () => {
 
       try {
         other = await launchApp(otherUserData)
-        await connect(page, 'register')
-        await connect(other.page, 'login')
+        await useOwnRateLimit(other.page, testInfo)
+        await connect(page, username)
+        await connect(other.page, username, { login: true })
         expect(await subscriptionCount(other.page)).toBe(3)
 
         await page.evaluate(() => window.$store.dispatch('removeChannelFromProfiles', {
@@ -1475,14 +1211,7 @@ test.describe('OpenTubeX sync server', () => {
         expect(await subscriptionCount(other.page)).toBe(0)
         expect(await other.page.evaluate(() => window.$store.state.settings.syncServerAutoSync)).toBe(true)
       } finally {
-        const token = await page.evaluate(() => window.$store.getters.getSyncServerToken)
-        if (token) {
-          await fetch(`${syncServerUrl}/v1/account/delete`, {
-            method: 'DELETE',
-            headers: { Authorization: token, 'Content-Type': 'application/json', 'X-Forwarded-For': rateLimitClient(testInfo) },
-            body: JSON.stringify({ password })
-          })
-        }
+        await deleteAccount(page, testInfo)
         await other?.electronApp.close()
         await rm(otherUserData, { recursive: true, force: true })
       }
@@ -1589,14 +1318,7 @@ test.describe('OpenTubeX sync server', () => {
     test('uploads the full history when a change exceeds the size limit', async ({ page }, testInfo) => {
       const capabilities = await getSyncCapabilities()
       test.skip(capabilities.collection_changes !== 1, 'Server with collection changes required')
-      const password = 'local-test-password'
-      const section = await goToSettingsSection(page, 'sync')
-      await section.getByRole('combobox', { name: 'Sync server URL' }).fill(syncServerUrl)
-      await section.getByLabel('Username').fill(`opentubex-large-${randomUUID()}`)
-      await section.getByLabel('Password', { exact: true }).fill(password)
-      await register(page, section, 'local-test-privacy-passphrase')
-      await expect(section.getByText(/Last synced:/)).toBeVisible()
-      await expect(section.locator('.syncProgress')).toBeHidden()
+      await connect(page, `opentubex-large-${randomUUID()}`)
 
       const writes = []
       page.on('requestfinished', async request => {
@@ -1617,12 +1339,7 @@ test.describe('OpenTubeX sync server', () => {
           ['PUT', '/v1/encrypted_sync/history', 200],
         ])
       } finally {
-        const token = await page.evaluate(() => window.$store.getters.getSyncServerToken)
-        await fetch(`${syncServerUrl}/v1/account/delete`, {
-          method: 'DELETE',
-          headers: { Authorization: token, 'Content-Type': 'application/json', 'X-Forwarded-For': rateLimitClient(testInfo) },
-          body: JSON.stringify({ password })
-        })
+        await deleteAccount(page, testInfo)
       }
     })
   })
