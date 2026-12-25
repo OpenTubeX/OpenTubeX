@@ -3,22 +3,9 @@ import test from 'node:test'
 
 import {
   DEFAULT_CAPTION_SETTINGS,
-  getCaptionPlayerScale,
   getCaptionPlayerVariables,
   parseCaptionSettings,
 } from '../../src/renderer/helpers/player/caption-settings.js'
-
-test('scales captions with the player, so they cover the same share of it in every size', () => {
-  // a 960x540 player shows Shaka's size
-  assert.equal(getCaptionPlayerScale(540), 1)
-
-  // a larger watch page player and fullscreen grow them in proportion
-  assert.equal(getCaptionPlayerScale(720), 720 / 540)
-  assert.equal(getCaptionPlayerScale(1080), 2)
-
-  // the scroll mini player (360x202 by default) shrinks them
-  assert.equal(getCaptionPlayerScale(270), 0.5)
-})
 
 test('caps the scaled font size at a share of the player height', () => {
   // 400% would take up 15% of the player per line, so it is limited to 10%

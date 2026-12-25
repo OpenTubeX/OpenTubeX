@@ -1,25 +1,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { compileFunction } from 'node:vm'
 
-import { watchSource as source } from '../helpers/watch-source.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
 
-const start = source.indexOf('    addToYouTubeWatchHistory() {')
-const end = source.indexOf('\n    },', start)
-const methods = compileFunction(
-  `return ({${source.slice(start, end)}\n} })`,
-  ['getYouTubeChannelKey', 'isSignedInToYouTube', 'addToYouTubeWatchHistory']
-)
-
-test('incognito tabs do not add videos to the YouTube account watch history', () => {
+test('incognito tabs do not add videos to the YouTube account watch history', async () => {
   for (const isIncognitoTab of [false, true]) {
     const requests = []
-    const { addToYouTubeWatchHistory } = methods(
-      () => 'channel',
-      () => true,
-      async videoId => { requests.push(videoId) }
-    )
-    addToYouTubeWatchHistory.call({
+    const { methods } = await loadWatch({
+      getYouTubeChannelKey: () => 'channel',
+      isSignedInToYouTube: () => true,
+      addToYouTubeWatchHistory: async videoId => { requests.push(videoId) },
+    })
+    methods.addToYouTubeWatchHistory.call({
       videoId: 'aaaaaaaaaaa',
       isIncognitoTab,
       youTubeHistoryKey: null,

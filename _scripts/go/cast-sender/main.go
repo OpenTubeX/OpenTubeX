@@ -157,17 +157,8 @@ func (t *transport) writeMessage(message *pb.CastMessage) error {
 	if err := t.connection.SetWriteDeadline(time.Now().Add(5 * time.Second)); err != nil {
 		return err
 	}
-	for len(frame) > 0 {
-		count, err := t.connection.Write(frame)
-		if err != nil {
-			return err
-		}
-		if count == 0 {
-			return io.ErrUnexpectedEOF
-		}
-		frame = frame[count:]
-	}
-	return nil
+	_, err = t.connection.Write(frame)
+	return err
 }
 
 func (t *transport) receive() (*pb.CastMessage, error) {

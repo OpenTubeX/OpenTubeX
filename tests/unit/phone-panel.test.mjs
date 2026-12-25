@@ -1,27 +1,30 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
+import { nextTick, ref } from 'vue'
 
-const source = await readFile(new URL('../../src/renderer/components/FtPhonePanel/FtPhonePanel.vue', import.meta.url), 'utf8')
-const watcherSource = source.slice(source.indexOf('watch(() => props.open'), source.indexOf('</script>'))
+import { mountComponent } from '../helpers/mount-component.mjs'
 
 for (const change of ['close', 'unmount']) {
   test(`panel scroll restoration stops after ${change} during the DOM update`, async () => {
-    const props = { open: true }
-    const scroller = { value: { scrollTop: 0 } }
-    let watcher
+    const scroller = ref({ scrollTop: 0 })
     let restoreCalls = 0
-    let finishUpdate
-    const updated = new Promise(resolve => { finishUpdate = resolve })
-    new Function('watch', 'props', 'scroller', 'nextTick', 'restoreOverlayScrollTop', 'clamp', 'readingPosition', 'panelRendered', watcherSource)(
-      (_source, callback) => { watcher = callback }, props, scroller, () => updated,
-      element => { element.scrollTop = 100; restoreCalls++ }, () => {}, 100, { value: false }
-    )
-    const restoring = watcher(true)
+    const update = Promise.withResolvers()
+    const { props } = await mountComponent('src/renderer/components/FtPhonePanel/FtPhonePanel.vue', {
+      props: { title: 'Panel', open: false },
+      stand: {
+        nextTick: () => update.promise,
+        restoreOverlayScrollTop() { restoreCalls++ },
+        useScrollClamp: () => () => {},
+        useTemplateRef: name => name === 'scroller' ? scroller : ref(null),
+      },
+    })
+    props.open = true
+    await nextTick()
     if (change === 'unmount') scroller.value = null
     else props.open = false
-    finishUpdate()
-    await restoring
+    await nextTick()
+    update.resolve()
+    await nextTick()
     assert.equal(restoreCalls, 0)
   })
 }

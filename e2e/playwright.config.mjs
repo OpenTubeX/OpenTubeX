@@ -13,6 +13,8 @@ export default defineConfig({
   testDir: './tests',
   globalSetup: './global-setup.mjs',
   outputDir: './results',
+  // CI uploads this folder, so it leaves out the captures of passing tests.
+  preserveOutput: process.env.CI ? 'failures-only' : 'always',
   fullyParallel: true,
   timeout: 60_000,
   // A CI retry keeps unrelated flaky tests from failing PRs. The flaky

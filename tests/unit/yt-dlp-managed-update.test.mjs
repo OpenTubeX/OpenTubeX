@@ -102,6 +102,31 @@ test('a downloaded yt-dlp that cannot run is reported as unusable', async () => 
   })
 })
 
+test('a download that goes silent ends, and one that keeps receiving data does not', async () => {
+  const downloadSource = source.slice(source.indexOf('\nasync function downloadFile('), source.indexOf('\n/**', source.indexOf('\nasync function downloadFile(')))
+  const download = chunks => vm.runInNewContext(`${downloadSource}\ndownloadFile('https://example.invalid/yt-dlp')`, {
+    AbortController,
+    Buffer,
+    MANAGED_BINARY_STALL_TIMEOUT_MS: 400,
+    setTimeout,
+    net: {
+      fetch: async (_url, { signal }) => new Response(new ReadableStream({
+        async start (controller) {
+          signal.addEventListener('abort', () => controller.error(signal.reason))
+          for (let index = 0; index < chunks; index++) {
+            controller.enqueue(new Uint8Array(1))
+            await new Promise(resolve => setTimeout(resolve, 100))
+          }
+          if (chunks > 1) controller.close()
+        }
+      }))
+    }
+  })
+
+  await assert.rejects(download(1), { name: 'AbortError' })
+  assert.equal((await download(8)).data.length, 8)
+})
+
 const ffmpegStart = source.indexOf('\n/**\n * Downloads the FFmpeg and FFprobe builds pinned in ffmpegBuilds.json')
 const ffmpegEnd = source.indexOf('\n/**\n * Checks whether the selected managed binary has a newer release', ffmpegStart)
 assert.ok(ffmpegStart !== -1 && ffmpegEnd > ffmpegStart, 'downloadManagedFfmpeg should be found in ytDlpBinaries.js')

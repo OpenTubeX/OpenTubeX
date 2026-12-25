@@ -5,6 +5,7 @@
 // - rules naming :popover-open (Chrome 114), even inside :is()
 // - subgrid (Chrome 117) and cap units (Chrome 118)
 // - linear() easings (Chrome 113) and if() (Chrome 137)
+import { list } from 'postcss'
 import stylelint from 'stylelint'
 
 const RELATIVE_COLOR = /\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(\s*from\s/gi
@@ -88,43 +89,12 @@ function hasFallback(decl, supports) {
 }
 
 /**
- * Splits a selector list at its top-level commas, outside strings and
- * parentheses.
- * @param {string} selector
- */
-function splitSelectorList(selector) {
-  const parts = []
-  let depth = 0
-  let quote = ''
-  let start = 0
-  for (let index = 0; index < selector.length; index++) {
-    const character = selector[index]
-    if (character === '\\') {
-      index++
-    } else if (quote) {
-      if (character === quote) quote = ''
-    } else if (character === '"' || character === "'") {
-      quote = character
-    } else if (character === '(') {
-      depth++
-    } else if (character === ')') {
-      depth = Math.max(0, depth - 1)
-    } else if (character === ',' && depth === 0) {
-      parts.push(selector.slice(start, index))
-      start = index + 1
-    }
-  }
-  parts.push(selector.slice(start))
-  return parts.map(part => part.trim())
-}
-
-/**
  * Whether every selector of a rule targets an element marked with
  * data-relative-colors itself, not its descendants.
  * @param {string} selector
  */
 function targetsMarkedElements(selector) {
-  return splitSelectorList(selector).every(part => {
+  return list.comma(selector).every(part => {
     // The marker counts only outside pseudo-classes such as :not() and :is(),
     // which can match elements without it.
     const subject = part.replace(/:[\w-]+\((?:[^()]|\([^()]*\))*\)/g, '')

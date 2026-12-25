@@ -7,12 +7,14 @@ on:
       - '_scripts/windows/interposer/**'
       - '_scripts/windows/registry-tests/**'
       - '_scripts/windows/interposer.mjs'
+      - '_scripts/build/buildCache.mjs'
       - '.github/workflows/windows-registry.yml'
   pull_request:
     paths:
       - '_scripts/windows/interposer/**'
       - '_scripts/windows/registry-tests/**'
       - '_scripts/windows/interposer.mjs'
+      - '_scripts/build/buildCache.mjs'
       - '.github/workflows/windows-registry.yml'
 
 permissions:
@@ -36,7 +38,7 @@ jobs:
           cmake --build .cache/registry-tests --config Release
       - name: Check isolation and verified HTTPS
         run: |
-          $dll = Get-ChildItem .cache/windows-interposer/*/version.dll | Select-Object -First 1
+          $dll = Get-Item .cache/windows-interposer/version.dll
           Copy-Item _scripts/windows/interposer/Config.yml (New-Item (Join-Path $dll.DirectoryName '.interposer') -ItemType Directory -Force)
           & .cache/registry-tests/Release/registry-tests.exe --test $dll.FullName 'Software\OpenTubeX\RegistryRegression'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -44,7 +46,7 @@ jobs:
           exit $LASTEXITCODE
       - name: Check moving only the portable data folder preserves registry state
         run: |
-          $dll = Get-ChildItem .cache/windows-interposer/*/version.dll | Select-Object -First 1
+          $dll = Get-Item .cache/windows-interposer/version.dll
           $data = Join-Path $dll.DirectoryName 'OpenTubeX-data'
           if (!(Test-Path (Join-Path $data 'Registry.hiv') -PathType Leaf)) {
             throw 'Portable registry hive is missing from OpenTubeX-data'
@@ -58,7 +60,7 @@ jobs:
       - name: Check unavailable hive stays isolated
         run: |
           $directory = New-Item .cache/unavailable-hive -ItemType Directory -Force
-          $dll = Get-ChildItem .cache/windows-interposer/*/version.dll | Select-Object -First 1
+          $dll = Get-Item .cache/windows-interposer/version.dll
           Copy-Item $dll.FullName (Join-Path $directory.FullName 'version.dll')
           New-Item (Join-Path $directory.FullName 'OpenTubeX-data/Registry.hiv') -ItemType Directory -Force
           Copy-Item _scripts/windows/interposer/Config.yml (New-Item (Join-Path $directory.FullName '.interposer') -ItemType Directory -Force)

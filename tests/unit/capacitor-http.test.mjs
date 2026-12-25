@@ -1,18 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readFile } from 'node:fs/promises'
-import vm from 'node:vm'
 
-import { createAbortError } from '../../src/renderer/helpers/api/requestErrors.js'
-import { waitForRequest } from '../../src/renderer/helpers/api/requestWait.js'
-import { BROKEN_CONNECTION_ERROR, classifyRequestFailure } from '../../src/renderer/helpers/api/requestDiagnostics.js'
-import { createNetworkRecovery, isReadOnlyRequest } from '../../src/renderer/helpers/networkRecovery.js'
+import { classifyRequestFailure } from '../../src/renderer/helpers/api/requestDiagnostics.js'
+import { createNetworkRecovery } from '../../src/renderer/helpers/networkRecovery.js'
 import { createSubscriptionNetworkRecovery, SubscriptionNetworkError } from '../../src/renderer/helpers/subscriptionNetworkRecovery.js'
 
 import {
   capacitorHttpFetch,
   fetchCapacitorAvatarDataUrl
 } from '../../src/renderer/helpers/api/capacitor-http.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const originalFetch = globalThis.fetch
 const originalFileReader = globalThis.FileReader
@@ -303,31 +300,14 @@ test('rejects invalid native avatar responses', async () => {
 })
 
 async function loadNativeHttp(request, ios = null, entryPoint = 'capacitorHttpFetch', preflight, android = { request, abort: async () => {} }) {
-  const source = (await readFile(new URL('../../src/renderer/helpers/api/capacitor-http.js', import.meta.url), 'utf8'))
-    .replace(/^import .* from .*\n/gm, '')
-    .replace(/^export /gm, '')
-  const context = vm.createContext({
+  const module = await loadModule('src/renderer/helpers/api/capacitor-http.js', {
     CapacitorHttp: { request },
     process: { env: { IS_IOS: ios !== null, IS_CAPACITOR: !!preflight, IS_ANDROID: !!preflight && ios === null } },
     ensureAndroidLocalNetworkAccess: preflight,
-    registerPlugin: name => name === 'IOSHttp' ? ios : android,
     registerPluginOnce: name => name === 'IOSHttp' ? ios : android,
-    crypto: globalThis.crypto,
     withNetworkRecovery: (input, init, task) => task(init?.signal ?? (input instanceof Request ? input.signal : undefined)),
-    isReadOnlyRequest,
-    BROKEN_CONNECTION_ERROR,
-    createAbortError,
-    waitForRequest,
-    Request,
-    Response,
-    Headers,
-    URL,
-    URLSearchParams,
-    setTimeout,
-    clearTimeout,
   })
-  vm.runInContext(`${source}\nglobalThis.fetchNative = ${entryPoint}`, context)
-  return context.fetchNative
+  return module[entryPoint]
 }
 
 test('Android checks redirect destinations before a denied LAN connection', async () => {
@@ -405,23 +385,21 @@ test('iOS follows redirects itself, so an HTTPS request cannot be redirected to 
   assert.equal(requests[0].disableRedirects, true)
 })
 
-for (const status of [302]) {
-  test(`Android follows relative ${status} redirects with GET after POST`, async () => {
-    const requests = []
-    const fetchNative = await loadNativeHttp(async options => {
-      requests.push(structuredClone(options))
-      return requests.length === 1
-        ? { status, data: '', headers: { location: '../done' }, url: options.url }
-        : { status: 200, data: 'ok', headers: {}, url: options.url }
-    }, null, 'capacitorHttpFetch', async () => {})
-    await fetchNative('https://sync.example/api/submit', { method: 'POST', body: 'payload', headers: { 'content-type': 'text/plain', authorization: 'same-origin' } })
-    assert.equal(requests[1].url, 'https://sync.example/done')
-    assert.equal(requests[1].method, 'GET')
-    assert.equal(requests[1].data, undefined)
-    assert.equal(requests[1].headers['content-type'], undefined)
-    assert.equal(requests[1].headers.authorization, 'same-origin')
-  })
-}
+test('Android follows relative 302 redirects with GET after POST', async () => {
+  const requests = []
+  const fetchNative = await loadNativeHttp(async options => {
+    requests.push(structuredClone(options))
+    return requests.length === 1
+      ? { status: 302, data: '', headers: { location: '../done' }, url: options.url }
+      : { status: 200, data: 'ok', headers: {}, url: options.url }
+  }, null, 'capacitorHttpFetch', async () => {})
+  await fetchNative('https://sync.example/api/submit', { method: 'POST', body: 'payload', headers: { 'content-type': 'text/plain', authorization: 'same-origin' } })
+  assert.equal(requests[1].url, 'https://sync.example/done')
+  assert.equal(requests[1].method, 'GET')
+  assert.equal(requests[1].data, undefined)
+  assert.equal(requests[1].headers['content-type'], undefined)
+  assert.equal(requests[1].headers.authorization, 'same-origin')
+})
 
 test('Android bounds redirect loops and respects manual/error redirect modes', async () => {
   let requests = 0
@@ -474,52 +452,50 @@ test('bounds native connection and stalled reads while retaining JavaScript canc
   }
 })
 
-for (const timeoutOption of ['readTimeout']) {
-  test(`a stalled native ${timeoutOption} releases subscription recovery without a caller timeout`, async t => {
-    t.mock.timers.enable({ apis: ['setTimeout'] })
-    let attempts = 0
-    const fetchNative = await loadNativeHttp(options => {
-      attempts++
-      if (attempts > 1) return Promise.resolve({ status: 200, data: 'recovered', headers: {} })
-      return new Promise((resolve, reject) => {
-        // Android's socket timeout of zero or an omitted timeout waits forever.
-        if (options[timeoutOption] > 0) {
-          setTimeout(() => reject(Object.assign(new Error('Read timed out'), {
-            code: 'SocketTimeoutException'
-          })), options[timeoutOption])
-        }
-      })
-    })
-    const controller = new AbortController()
-    const recovery = createSubscriptionNetworkRecovery({ recovery: createNetworkRecovery({ eventTarget: new EventTarget(), isOnline: () => true }) })
-    let body
-    const pending = recovery.run(async () => {
-      try {
-        body = await (await fetchNative('https://www.youtube.com/youtubei/v1/browse', {
-          signal: controller.signal
-        })).text()
-      } catch (error) {
-        if (classifyRequestFailure(error) === 'network') throw new SubscriptionNetworkError(error)
-        throw error
+test('a stalled native read releases subscription recovery without a caller timeout', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  let attempts = 0
+  const fetchNative = await loadNativeHttp(options => {
+    attempts++
+    if (attempts > 1) return Promise.resolve({ status: 200, data: 'recovered', headers: {} })
+    return new Promise((resolve, reject) => {
+      // Android's socket timeout of zero or an omitted timeout waits forever.
+      if (options.readTimeout > 0) {
+        setTimeout(() => reject(Object.assign(new Error('Read timed out'), {
+          code: 'SocketTimeoutException'
+        })), options.readTimeout)
       }
     })
-    const flush = async () => { for (let i = 0; i < 30; i++) await Promise.resolve() }
+  })
+  const controller = new AbortController()
+  const recovery = createSubscriptionNetworkRecovery({ recovery: createNetworkRecovery({ eventTarget: new EventTarget(), isOnline: () => true }) })
+  let body
+  const pending = recovery.run(async () => {
     try {
-      await flush()
-      t.mock.timers.tick(30_000)
-      await flush()
-      t.mock.timers.tick(5000)
-      await flush()
-      assert.equal(attempts, 2, 'the timed-out channel must retry instead of holding the queue forever')
-      await pending
-      assert.equal(body, 'recovered')
-    } finally {
-      recovery.cancel()
-      controller.abort()
-      await pending.catch(() => {})
+      body = await (await fetchNative('https://www.youtube.com/youtubei/v1/browse', {
+        signal: controller.signal
+      })).text()
+    } catch (error) {
+      if (classifyRequestFailure(error) === 'network') throw new SubscriptionNetworkError(error)
+      throw error
     }
   })
-}
+  const flush = async () => { for (let i = 0; i < 30; i++) await Promise.resolve() }
+  try {
+    await flush()
+    t.mock.timers.tick(30_000)
+    await flush()
+    t.mock.timers.tick(5000)
+    await flush()
+    assert.equal(attempts, 2, 'the timed-out channel must retry instead of holding the queue forever')
+    await pending
+    assert.equal(body, 'recovered')
+  } finally {
+    recovery.cancel()
+    controller.abort()
+    await pending.catch(() => {})
+  }
+})
 
 test('Android resends read-only requests once after a kept-alive connection broke, but not other POSTs', async () => {
   const requests = []

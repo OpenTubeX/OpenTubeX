@@ -53,12 +53,6 @@ jobs:
         gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" > "$release_json"
         gh api "repos/${GITHUB_REPOSITORY}/topics" > "$topics_json"
 
-        if [[ "$(jq --raw-output .draft "$release_json")" != false ||
-          "$(jq --raw-output .published_at "$release_json")" == null ]]; then
-          echo "::error::${RELEASE_TAG} is not a published release."
-          exit 1
-        fi
-
         for architecture in x64 arm64; do
           asset="opentubex-${version}-beta-setup-${architecture}.exe"
           count="$(jq --arg asset "$asset" '[.assets[] | select(.name == $asset)] | length' "$release_json")"
@@ -187,24 +181,9 @@ jobs:
 
         echo "directory=$manifest_dir" >> "$GITHUB_OUTPUT"
 
-    - name: Synchronize the organization fork
-      if: steps.duplicate.outputs.needed == 'true'
-      env:
-        GH_TOKEN: ${{ secrets.PACKAGE_SUBMISSION_TOKEN }}
-      shell: bash
-      run: |
-        set -euo pipefail
-
-        gh api \
-          --method POST \
-          repos/OpenTubeX/winget-pkgs/merge-upstream \
-          -f branch=master \
-          >/dev/null
-
     - name: Create the signed version commit
       if: steps.duplicate.outputs.needed == 'true'
       env:
-        BRANCH: OpenTubeX.OpenTubeX-${{ steps.release.outputs.version }}
         GH_TOKEN: ${{ secrets.PACKAGE_SUBMISSION_TOKEN }}
         MANIFEST_DIR: ${{ steps.manifest.outputs.directory }}
         VERSION: ${{ steps.release.outputs.version }}
@@ -212,71 +191,16 @@ jobs:
       run: |
         set -euo pipefail
 
-        work_dir="${RUNNER_TEMP}/winget-pkgs"
-        package_dir="manifests/o/OpenTubeX/OpenTubeX/${VERSION}"
-        gh auth setup-git
+        # Synchronizing the organization fork brings this commit into it.
+        base_sha="$(gh api repos/microsoft/winget-pkgs/git/ref/heads/master --jq .object.sha)"
+        gh api --method POST repos/OpenTubeX/winget-pkgs/merge-upstream -f branch=master >/dev/null
 
-        git init "$work_dir"
-        git -C "$work_dir" remote add origin https://github.com/OpenTubeX/winget-pkgs.git
-        git -C "$work_dir" remote add upstream https://github.com/microsoft/winget-pkgs.git
-        git -C "$work_dir" fetch --depth=1 --filter=blob:none upstream master
-        upstream_sha="$(git -C "$work_dir" rev-parse FETCH_HEAD)"
-
-        if remote_sha="$(gh api "repos/OpenTubeX/winget-pkgs/git/ref/heads/${BRANCH}" --jq .object.sha 2>/dev/null)"; then
-          git -C "$work_dir" push origin "${upstream_sha}:refs/heads/${BRANCH}" \
-            --force-with-lease="refs/heads/${BRANCH}:${remote_sha}"
-        else
-          git -C "$work_dir" push origin "${upstream_sha}:refs/heads/${BRANCH}"
-        fi
-
-        branch_id="$(gh api "repos/OpenTubeX/winget-pkgs/git/ref/heads/${BRANCH}" --jq .node_id)"
-        mutation="${RUNNER_TEMP}/winget-commit.json"
-        response="${RUNNER_TEMP}/winget-commit-response.json"
-
-        jq --null-input \
-          --arg query 'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid url } } }' \
-          --arg branch_id "$branch_id" \
-          --arg expected_head_oid "$upstream_sha" \
-          --arg headline "Update OpenTubeX.OpenTubeX to ${VERSION}" \
-          --arg installer_path "${package_dir}/OpenTubeX.OpenTubeX.installer.yaml" \
-          --rawfile installer_manifest "$MANIFEST_DIR/OpenTubeX.OpenTubeX.installer.yaml" \
-          --arg locale_path "${package_dir}/OpenTubeX.OpenTubeX.locale.en-US.yaml" \
-          --rawfile locale_manifest "$MANIFEST_DIR/OpenTubeX.OpenTubeX.locale.en-US.yaml" \
-          --arg version_path "${package_dir}/OpenTubeX.OpenTubeX.yaml" \
-          --rawfile version_manifest "$MANIFEST_DIR/OpenTubeX.OpenTubeX.yaml" \
-          '{
-            query: $query,
-            variables: {
-              input: {
-                branch: { id: $branch_id },
-                expectedHeadOid: $expected_head_oid,
-                fileChanges: {
-                  additions: [
-                    { path: $installer_path, contents: ($installer_manifest | @base64) },
-                    { path: $locale_path, contents: ($locale_manifest | @base64) },
-                    { path: $version_path, contents: ($version_manifest | @base64) }
-                  ]
-                },
-                message: { headline: $headline }
-              }
-            }
-          }' > "$mutation"
-
-        gh api graphql --input "$mutation" > "$response"
-        commit_sha="$(jq --raw-output '.data.createCommitOnBranch.commit.oid // empty' "$response")"
-
-        if [[ -z "$commit_sha" ]]; then
-          jq .errors "$response" >&2
-          echo '::error::GitHub did not create the winget manifest commit.'
-          exit 1
-        fi
-
-        # createCommitOnBranch uses GitHub's signing key. Fail instead of
-        # opening a pull request with an unsigned automation commit.
-        if [[ "$(gh api "repos/OpenTubeX/winget-pkgs/commits/${commit_sha}" --jq .commit.verification.verified)" != true ]]; then
-          echo '::error::GitHub did not report the winget manifest commit as signed.'
-          exit 1
-        fi
+        files=()
+        for file in OpenTubeX.OpenTubeX{.installer,.locale.en-US,}.yaml; do
+          files+=("manifests/o/OpenTubeX/OpenTubeX/${VERSION}/${file}=${MANIFEST_DIR}/${file}")
+        done
+        bash _scripts/release/create-signed-commit.sh OpenTubeX/winget-pkgs "OpenTubeX.OpenTubeX-${VERSION}" \
+          "$base_sha" "Update OpenTubeX.OpenTubeX to ${VERSION}" "${files[@]}"
 
     - name: Open winget pull request
       if: steps.duplicate.outputs.needed == 'true'

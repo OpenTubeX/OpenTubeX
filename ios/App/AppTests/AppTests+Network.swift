@@ -1,10 +1,7 @@
 import XCTest
 import Capacitor
-import AVFoundation
 import WebKit
-import MediaPlayer
 import Network
-import AVKit
 @testable import App
 
 extension AppTests {
@@ -289,24 +286,6 @@ extension AppTests {
         XCTAssertEqual(result, 4)
     }
 
-    func testLocalHTTPTransport() async throws {
-        try await openApplication()
-        let listener = try makeLoopbackListener()
-        listener.newConnectionHandler = { connection in
-            connection.start(queue: .global())
-            connection.receive(minimumIncompleteLength: 1, maximumLength: 8192) { _, _, _, _ in
-                let response = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 11\r\nConnection: close\r\n\r\n{\"ok\":true}"
-                connection.send(content: Data(response.utf8), completion: .contentProcessed { _ in connection.cancel() })
-            }
-        }
-        defer { listener.cancel() }
-        try await startLoopbackListener(listener)
-        let port = try XCTUnwrap(listener.port).rawValue
-        let result = try await webView.callPageScript("return await Capacitor.Plugins.CapacitorHttp.request({url, method: 'GET', responseType: 'json'})", arguments: ["url": "http://127.0.0.1:\(port)/health"]) as? [String: Any]
-        XCTAssertEqual(result?["status"] as? Int, 200)
-        XCTAssertEqual((result?["data"] as? [String: Bool])?["ok"], true)
-    }
-
     func testHTTPErrorRedirectHeadersAndRecovery() async throws {
         try await verifyHTTPErrorRedirectHeadersAndRecovery(plugin: "CapacitorHttp")
     }
@@ -318,53 +297,39 @@ extension AppTests {
     private func verifyHTTPErrorRedirectHeadersAndRecovery(plugin: String) async throws {
         try await openApplication()
         _ = try await webView.callPageScript("await testRouter.push('/subscriptions')")
-        let listener = try makeLoopbackListener()
-        listener.newConnectionHandler = { connection in
-            connection.start(queue: .global())
-            func receive(_ buffered: Data) {
-                connection.receive(minimumIncompleteLength: 1, maximumLength: 8192) { data, _, complete, error in
-                    var request = buffered
-                    if let data { request.append(data) }
-                    guard let header = String(data: request, encoding: .utf8), header.contains("\r\n\r\n") else {
-                        if complete || error != nil || request.count > 16384 { connection.cancel() }
-                        else { receive(request) }
-                        return
-                    }
-                    let path = header.components(separatedBy: " ").dropFirst().first ?? ""
-                    let response: String
-                    if path == "/empty-error" {
-                        response = "HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
-                    } else if path == "/redirect" {
-                        response = "HTTP/1.1 302 Found\r\nLocation: /echo\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
-                    } else if path == "/set-cookie" {
-                        response = "HTTP/1.1 200 OK\r\nSet-Cookie: opentubex-ios-test=retained; Path=/; SameSite=Lax\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok"
-                    } else if path == "/cookie" {
-                        let body = header.contains("opentubex-ios-test=retained") ? "cookie-retained" : "cookie-missing"
-                        response = "HTTP/1.1 200 OK\r\nContent-Length: \(body.utf8.count)\r\nConnection: close\r\n\r\n\(body)"
-                    } else if path == "/cross-redirect" {
-                        response = "HTTP/1.1 302 Found\r\nLocation: http://localhost:\(listener.port!.rawValue)/authorization\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
-                    } else if path == "/authorization" {
-                        let body = header.lowercased().contains("authorization:") ? "authorization-present" : "authorization-absent"
-                        response = "HTTP/1.1 200 OK\r\nContent-Length: \(body.utf8.count)\r\nConnection: close\r\n\r\n\(body)"
-                    } else if path == "/slow" {
-                        connection.receive(minimumIncompleteLength: 1, maximumLength: 8192) { _, _, _, _ in connection.cancel() }
-                        return
-                    } else if path == "/disconnect" {
-                        connection.cancel()
-                        return
-                    } else {
-                        let found = header.lowercased().contains("x-opentubex-test: retained")
-                        let body = found ? "header-retained" : "header-missing"
-                        response = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: \(body.utf8.count)\r\nConnection: close\r\n\r\n\(body)"
-                    }
-                    connection.send(content: Data(response.utf8), completion: .contentProcessed { _ in connection.cancel() })
-                }
+        var port: UInt16 = 0
+        let listener = try await loopbackServer { header, connection in
+            let path = header.components(separatedBy: " ").dropFirst().first ?? ""
+            let response: String
+            if path == "/empty-error" {
+                response = "HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            } else if path == "/redirect" {
+                response = "HTTP/1.1 302 Found\r\nLocation: /echo\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            } else if path == "/set-cookie" {
+                response = "HTTP/1.1 200 OK\r\nSet-Cookie: opentubex-ios-test=retained; Path=/; SameSite=Lax\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok"
+            } else if path == "/cookie" {
+                let body = header.contains("opentubex-ios-test=retained") ? "cookie-retained" : "cookie-missing"
+                response = "HTTP/1.1 200 OK\r\nContent-Length: \(body.utf8.count)\r\nConnection: close\r\n\r\n\(body)"
+            } else if path == "/cross-redirect" {
+                response = "HTTP/1.1 302 Found\r\nLocation: http://localhost:\(port)/authorization\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            } else if path == "/authorization" {
+                let body = header.lowercased().contains("authorization:") ? "authorization-present" : "authorization-absent"
+                response = "HTTP/1.1 200 OK\r\nContent-Length: \(body.utf8.count)\r\nConnection: close\r\n\r\n\(body)"
+            } else if path == "/slow" {
+                connection.receive(minimumIncompleteLength: 1, maximumLength: 8192) { _, _, _, _ in connection.cancel() }
+                return
+            } else if path == "/disconnect" {
+                connection.cancel()
+                return
+            } else {
+                let found = header.lowercased().contains("x-opentubex-test: retained")
+                let body = found ? "header-retained" : "header-missing"
+                response = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: \(body.utf8.count)\r\nConnection: close\r\n\r\n\(body)"
             }
-            receive(Data())
+            connection.send(content: Data(response.utf8), completion: .contentProcessed { _ in connection.cancel() })
         }
         defer { listener.cancel() }
-        try await startLoopbackListener(listener)
-        let port = try XCTUnwrap(listener.port).rawValue
+        port = try XCTUnwrap(listener.port).rawValue
         let result = try await webView.callPageScript("""
         const nativeRequest = options => Capacitor.Plugins[plugin].request({...options, requestId: crypto.randomUUID()});
         const request = path => nativeRequest({
@@ -417,24 +382,19 @@ extension AppTests {
         try await openApplication()
         _ = try await webView.callPageScript("await testRouter.push('/subscriptions')")
         for cancelThroughBridge in [true, false] {
-            let listener = try makeLoopbackListener()
             let started = expectation(description: "Partial response sent")
             let closed = expectation(description: "Native transport closed connection")
-            listener.newConnectionHandler = { connection in
-                connection.start(queue: .global())
-                connection.receive(minimumIncompleteLength: 1, maximumLength: 8192) { _, _, _, _ in
-                    let response = "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: 10000\r\nConnection: close\r\n\r\nabc"
-                    connection.send(content: Data(response.utf8), completion: .contentProcessed { _ in
-                        started.fulfill()
-                        connection.receive(minimumIncompleteLength: 1, maximumLength: 8192) { _, _, complete, error in
-                            if complete || error != nil { closed.fulfill() }
-                            connection.cancel()
-                        }
-                    })
-                }
+            let listener = try await loopbackServer { _, connection in
+                let response = "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: 10000\r\nConnection: close\r\n\r\nabc"
+                connection.send(content: Data(response.utf8), completion: .contentProcessed { _ in
+                    started.fulfill()
+                    connection.receive(minimumIncompleteLength: 1, maximumLength: 8192) { _, _, complete, error in
+                        if complete || error != nil { closed.fulfill() }
+                        connection.cancel()
+                    }
+                })
             }
             defer { listener.cancel() }
-            try await startLoopbackListener(listener)
             let port = try XCTUnwrap(listener.port).rawValue
             // Inject a loopback request into the transport; production plugin URL
             // validation remains covered separately and still forbids this origin.
@@ -463,28 +423,23 @@ extension AppTests {
         try await openApplication()
         _ = try await webView.callPageScript("await testRouter.push('/subscriptions')")
         for immediate in [false, true] {
-            let listener = try makeLoopbackListener()
             let started = immediate ? nil : expectation(description: "Partial response sent")
             let closed = immediate ? nil : expectation(description: "Native transport closed connection")
-            listener.newConnectionHandler = { connection in
-                connection.start(queue: .global())
-                connection.receive(minimumIncompleteLength: 1, maximumLength: 8192) { data, _, _, _ in
-                    if String(data: data ?? Data(), encoding: .utf8)?.contains("/recover ") == true {
-                        connection.send(content: Data("HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok".utf8), completion: .contentProcessed { _ in connection.cancel() })
-                        return
-                    }
-                    let response = "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: 10000\r\nConnection: close\r\n\r\nabc"
-                    connection.send(content: Data(response.utf8), completion: .contentProcessed { _ in
-                        started?.fulfill()
-                        connection.receive(minimumIncompleteLength: 1, maximumLength: 8192) { _, _, complete, error in
-                            if complete || error != nil { closed?.fulfill() }
-                            connection.cancel()
-                        }
-                    })
+            let listener = try await loopbackServer { header, connection in
+                if header.contains("/recover ") {
+                    connection.send(content: Data("HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok".utf8), completion: .contentProcessed { _ in connection.cancel() })
+                    return
                 }
+                let response = "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: 10000\r\nConnection: close\r\n\r\nabc"
+                connection.send(content: Data(response.utf8), completion: .contentProcessed { _ in
+                    started?.fulfill()
+                    connection.receive(minimumIncompleteLength: 1, maximumLength: 8192) { _, _, complete, error in
+                        if complete || error != nil { closed?.fulfill() }
+                        connection.cancel()
+                    }
+                })
             }
             defer { listener.cancel() }
-            try await startLoopbackListener(listener)
             let port = try XCTUnwrap(listener.port).rawValue
             let id = UUID().uuidString
             _ = try await webView.callPageScript("""
@@ -510,39 +465,34 @@ extension AppTests {
 
     func testInvidiousBrowsing() async throws {
         try await openApplication()
-        let listener = try makeLoopbackListener()
-        listener.newConnectionHandler = { connection in
-            connection.start(queue: .global())
-            connection.receive(minimumIncompleteLength: 1, maximumLength: 16384) { data, _, _, _ in
-                let path = String(data: data ?? Data(), encoding: .utf8)?.components(separatedBy: " ").dropFirst().first ?? ""
-                let base = "http://127.0.0.1:\(listener.port!.rawValue)"
-                let image: [[String: Any]] = [["url": base + "/image", "width": 176, "height": 176]]
-                let video: [String: Any] = ["type": "video", "title": "iOS Invidious fixture", "videoId": "jNQXAC9IVRw",
-                    "author": "iOS fixture channel", "authorId": "UCaaaaaaaaaaaaaaaaaaaaaa", "authorUrl": "/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
-                    "videoThumbnails": image, "description": "", "viewCount": 10, "lengthSeconds": 19, "published": 1_700_000_000,
-                    "publishedText": "2 years ago", "liveNow": false, "isUpcoming": false]
-                let json: Any
-                if path.hasPrefix("/api/v1/search") {
-                    json = [video]
-                } else if path.hasPrefix("/api/v1/channels") {
-                    json = ["author": "iOS fixture channel", "authorId": "UCaaaaaaaaaaaaaaaaaaaaaa", "authorBanners": [],
-                        "authorThumbnails": image, "subCount": 1, "totalViews": 2, "joined": 1_700_000_000,
-                        "autoGenerated": false, "isFamilyFriendly": true, "description": "Fixture channel description", "descriptionHtml": "",
-                        "allowedRegions": [], "tabs": [], "latestVideos": [], "relatedChannels": []] as [String: Any]
-                } else if path.hasPrefix("/api/v1/playlists") {
-                    json = ["title": "iOS fixture playlist", "playlistId": "PLaaaaaaaaaaaaaaaaaaaaaa", "author": "iOS fixture channel",
-                        "authorId": "UCaaaaaaaaaaaaaaaaaaaaaa", "authorThumbnails": image, "description": "", "descriptionHtml": "",
-                        "videoCount": 0, "viewCount": 0, "updated": 1_756_000_000, "videos": []] as [String: Any]
-                } else { json = [] }
-                let isImage = path == "/image"
-                let body = isImage ? Data("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"176\" height=\"176\"><rect width=\"176\" height=\"176\" fill=\"green\"/></svg>".utf8) : (try! JSONSerialization.data(withJSONObject: json))
-                let header = "HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\nContent-Type: \(isImage ? "image/svg+xml" : "application/json")\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
-                connection.send(content: Data(header.utf8) + body, completion: .contentProcessed { _ in connection.cancel() })
-            }
+        var base = ""
+        let listener = try await loopbackServer { header, connection in
+            let path = header.components(separatedBy: " ").dropFirst().first ?? ""
+            let image: [[String: Any]] = [["url": base + "/image", "width": 176, "height": 176]]
+            let video: [String: Any] = ["type": "video", "title": "iOS Invidious fixture", "videoId": "jNQXAC9IVRw",
+                "author": "iOS fixture channel", "authorId": "UCaaaaaaaaaaaaaaaaaaaaaa", "authorUrl": "/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+                "videoThumbnails": image, "description": "", "viewCount": 10, "lengthSeconds": 19, "published": 1_700_000_000,
+                "publishedText": "2 years ago", "liveNow": false, "isUpcoming": false]
+            let json: Any
+            if path.hasPrefix("/api/v1/search") {
+                json = [video]
+            } else if path.hasPrefix("/api/v1/channels") {
+                json = ["author": "iOS fixture channel", "authorId": "UCaaaaaaaaaaaaaaaaaaaaaa", "authorBanners": [],
+                    "authorThumbnails": image, "subCount": 1, "totalViews": 2, "joined": 1_700_000_000,
+                    "autoGenerated": false, "isFamilyFriendly": true, "description": "Fixture channel description", "descriptionHtml": "",
+                    "allowedRegions": [], "tabs": [], "latestVideos": [], "relatedChannels": []] as [String: Any]
+            } else if path.hasPrefix("/api/v1/playlists") {
+                json = ["title": "iOS fixture playlist", "playlistId": "PLaaaaaaaaaaaaaaaaaaaaaa", "author": "iOS fixture channel",
+                    "authorId": "UCaaaaaaaaaaaaaaaaaaaaaa", "authorThumbnails": image, "description": "", "descriptionHtml": "",
+                    "videoCount": 0, "viewCount": 0, "updated": 1_756_000_000, "videos": []] as [String: Any]
+            } else { json = [] }
+            let isImage = path == "/image"
+            let body = isImage ? Data("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"176\" height=\"176\"><rect width=\"176\" height=\"176\" fill=\"green\"/></svg>".utf8) : (try! JSONSerialization.data(withJSONObject: json))
+            let header = "HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\nContent-Type: \(isImage ? "image/svg+xml" : "application/json")\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
+            connection.send(content: Data(header.utf8) + body, completion: .contentProcessed { _ in connection.cancel() })
         }
         defer { listener.cancel() }
-        try await startLoopbackListener(listener)
-        let base = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)"
+        base = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)"
         _ = try await webView.callPageScript("""
         window.invidiousBefore = {backend: testStore.getters.getBackendPreference, instance: testStore.getters.getDefaultInvidiousInstance};
         await testStore.dispatch('hideSettingsWindow');

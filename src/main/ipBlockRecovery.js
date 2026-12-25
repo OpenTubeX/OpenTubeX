@@ -162,13 +162,16 @@ function startIpBlockRecoveryScript(scriptPath) {
     return false
   }
 
+  let started = false
   ipBlockRecoveryScriptPromise = executeIpBlockRecoveryScript(scriptPath, undefined, () => {
+    started = true
     ipBlockRecoveryScriptRunning = true
     // The script may take the connection down, for example to switch VPN
     // servers. Windows hold off their connection and sync errors until it ends.
     sendToAppWindows(IpcChannels.IP_BLOCK_RECOVERY_SCRIPT_STARTED)
   })
-    .finally(forgetPreviousIpAddress)
+    // A script that was refused cannot have changed the address
+    .finally(() => started ? forgetPreviousIpAddress() : undefined)
     .finally(() => {
       setTimeout(() => {
         ipBlockRecoveryScriptPromise = null

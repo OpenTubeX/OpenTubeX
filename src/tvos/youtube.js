@@ -18,6 +18,7 @@ import {
 } from '../renderer/helpers/api/local'
 import { formatViewCount, getChannelPlaylistId, getRelativeTimeFromDate, getVideoThumbnailUrl } from '../renderer/helpers/utils'
 import store from '../renderer/store/index'
+import { toTimedAutomaticCaptionUrl } from '../youtubeSubtitle'
 import i18n from '../renderer/i18n/index'
 
 /**
@@ -270,7 +271,8 @@ export function isSubscribed(channelId) {
  */
 function captionsOf(tracks) {
   return (tracks ?? []).map(track => ({
-    url: `${track.base_url}${track.base_url.includes('fmt=') ? '' : '&fmt=vtt'}`.replace(/([?&])fmt=[^&]*/, '$1fmt=vtt'),
+    // The app converts the SRT of automatic captions to WebVTT (`CaptionedHLS.swift`)
+    url: toTimedAutomaticCaptionUrl(`${track.base_url}${track.base_url.includes('fmt=') ? '' : '&fmt=vtt'}`.replace(/([?&])fmt=[^&]*/, '$1fmt=vtt')),
     label: track.name?.text ?? track.language_code,
     languageCode: track.language_code,
     isAutomatic: track.kind === 'asr',

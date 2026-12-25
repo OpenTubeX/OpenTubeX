@@ -416,7 +416,8 @@ test('audio extraction from a combined format excludes the video bitrate', () =>
 test('caption mapping separates translated tracks and rejects non-HTTPS URLs', () => {
   const result = mapPlaybackCaptions({
     en: { ext: 'vtt', url: 'https://www.youtube.com/api/timedtext?lang=en', name: 'English' },
-    de: { ext: 'vtt', url: 'https://www.youtube.com/api/timedtext?lang=en&tlang=de', name: 'German' },
+    // How yt-dlp names the translation of an uploaded track that has a name
+    'de-en-Example': { ext: 'vtt', url: 'https://www.youtube.com/api/timedtext?lang=en&tlang=de-en-Example', name: 'German' },
     fr: { ext: 'vtt', url: 'file:///private/cookies.txt' }
   })
   assert.equal(result.captions.length, 1)

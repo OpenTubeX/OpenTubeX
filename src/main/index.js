@@ -59,7 +59,7 @@ import { generatePoToken, mintPoTokenFromAttestation } from './poTokenGenerator'
 import { disableSpellChecker } from './spellChecker'
 import { createRealtimeAudio } from './realtimeAudio'
 import { getObsidianAppendUri } from './obsidian'
-import { buildProxyUrl, DEFAULT_PROXY_SETTINGS, isConfiguredProxyChallenge, isExternalBrowserUrl, isOpenTubeXUrl } from './utils'
+import { buildProxyUrl, DEFAULT_PROXY_SETTINGS, isConfiguredProxyChallenge, isExternalBrowserUrl, isNonPublicNetworkHost, isOpenTubeXUrl } from './utils'
 import { createBackgroundExternalLinkOpener } from './backgroundExternalLink'
 import { isInvidiousInstanceUrl } from './invidiousAuthorization'
 import { usesInvidiousApi, usesInvidiousInstance } from '../apiBackends'
@@ -2026,9 +2026,13 @@ function runApp() {
    * @param {BrowserWindow} browserWindow
    */
   async function confirmLocalNetworkLink(url, browserWindow) {
-    const isLocal = await pointsToLocalNetwork(url, async hostname => (
-      await session.defaultSession.resolveHost(hostname, { cacheUsage: 'disallowed' })
-    ).endpoints.map(({ address }) => address))
+    // yt-dlp opens the link through the app's own proxy, which resolves names itself, so looking
+    // them up here would only tell the local resolver. It may not use a system proxy.
+    const isLocal = await readSetting('useProxy')
+      ? isNonPublicNetworkHost(new URL(url).hostname)
+      : await pointsToLocalNetwork(url, async hostname => (
+          await session.defaultSession.resolveHost(hostname, { cacheUsage: 'disallowed' })
+        ).endpoints.map(({ address }) => address))
     if (!isLocal) return true
     const t = await getMainTranslator()
     if (browserWindow.isDestroyed()) return false

@@ -65,8 +65,8 @@ export function createRecommendationStore(db, createEpoch = () => crypto.randomU
             // saved during playback, never need the full scan.
             if (recordCount !== null) recordCount += inserted.length
             if (inserted.length && (recordCount === null || recordCount > RECOMMENDATION_RECORD_LIMIT)) {
-              const all = await db.findAsync({ _id: { $ne: 'meta' } }, { _id: 1 }).sort({ updatedAt: -1 })
-              removed = all.slice(RECOMMENDATION_RECORD_LIMIT).map(entry => entry._id)
+              const all = (await db.findFieldsAsync({}, ['_id', 'updatedAt'])).filter(([id]) => id !== 'meta')
+              removed = all.sort(([, a], [, b]) => b - a).slice(RECOMMENDATION_RECORD_LIMIT).map(([id]) => id)
               if (removed.length) await db.removeAsync(createIdQuery('_id', removed), { multi: true })
               recordCount = all.length - removed.length
             }

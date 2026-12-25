@@ -1,4 +1,9 @@
-"""Translates the subtitles YouTube machine-translates from their original track.
+"""Fixes the subtitles of YouTube's automatic captions.
+
+YouTube's WebVTT of automatic captions keeps each line until the next one starts, however long
+nobody speaks, so it is made from its srv3 format, which says when each line ends.
+
+Subtitles that YouTube machine-translates are translated from their original track.
 
 YouTube refuses caption requests for a translation (`tlang`) with HTTP 429 unless the
 account is signed in, and often even then, and a subtitle that fails stops yt-dlp's whole
@@ -20,6 +25,7 @@ import re
 import time
 import unicodedata
 import urllib.parse
+from xml.etree import ElementTree
 
 # yt-dlp stops when a `--use-postprocessor` plugin fails to import, so only the base class
 # for plugins is imported here, and yt-dlp's internals where they are used.
@@ -49,6 +55,10 @@ def _caption_params(url):
     except (TypeError, ValueError, AttributeError):
         return None
     return urllib.parse.parse_qs(parsed.query)
+
+
+def is_automatic(url):
+    return (_caption_params(url) or {}).get('kind') == ['asr']
 
 
 def translation_language(url):
@@ -121,6 +131,51 @@ def serialize_subtitle(cues, subtitle_format):
         return text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
     return 'WEBVTT\n\n' + '\n'.join(
         f'{cue["start"].replace(",", ".")} --> {cue["end"].replace(",", ".")}\n{escape(cue["text"])}\n' for cue in cues)
+
+
+def automatic_captions_to_vtt(text):
+    """Converts srv3 automatic captions to WebVTT that rolls and times each word like YouTube's own."""
+    def time_of(milliseconds):
+        return (f'{milliseconds // 3_600_000:02}:{milliseconds // 60_000 % 60:02}:'
+                f'{milliseconds // 1000 % 60:02}.{milliseconds % 1000:03}')
+
+    def escape(value):
+        return value.replace('\n', ' ').replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
+    lines = []
+    for paragraph in ElementTree.fromstring(text).iter('p'):
+        start = int(paragraph.get('t') or 0)
+        end = start + int(paragraph.get('d') or 0)
+        words = [(start, escape(paragraph.text or ''))]
+        words += [(min(start + int(word.get('t') or 0), end - 1), escape(word.text or '')) for word in paragraph]
+        # Paragraphs with only a line break scroll the lines
+        if end > start and ''.join(word for _, word in words).strip():
+            lines.append({'start': start, 'end': end, 'words': words})
+
+    cues = []
+
+    def add_cue(start, end, above, words):
+        if end > start:
+            # Players ignore times outside of the cue, and the next cue has the later words
+            timed = ''.join(word if time <= start else f'<{time_of(time)}><c>{word}</c>' for time, word in words if time < end)
+            cues.append(f'{time_of(start)} --> {time_of(end)}\n{above}{timed}\n')
+
+    for index, line in enumerate(lines):
+        start = line['start']
+        end = min(line['end'], lines[index + 1]['start']) if index + 1 < len(lines) else line['end']
+        # The previous line stays above this one until it ends. A cue can't time the words of
+        # both lines, so each word the previous line still gets starts another cue.
+        if index > 0 and lines[index - 1]['end'] > start:
+            above = lines[index - 1]['words']
+            above_end = min(lines[index - 1]['end'], end)
+            times = [start, *(time for time, _ in above if start < time < above_end), above_end]
+            for cue_start, cue_end in zip(times, times[1:]):
+                add_cue(cue_start, cue_end, ''.join(word for time, word in above if time <= cue_start) + '\n', line['words'])
+            start = max(start, above_end)
+        add_cue(start, end, '', line['words'])
+    if not cues:
+        raise ValueError('YouTube returned no subtitles')
+    return 'WEBVTT\n\n' + '\n'.join(cues)
 
 
 def group_sentences(texts):
@@ -278,8 +333,8 @@ class OpenTubeXCaptionTranslationPP(PostProcessor):
     def run(self, info):
         # Playback lookups list the subtitles with `--simulate`, which still runs this
         # Android turns it off for users translating on the device, which promises to send no text anywhere
-        disabled = (self.get_param('extractor_args') or {}).get('opentubex', {}).get('caption_translation') == ['off']
-        if (disabled or self.get_param('simulate')
+        translates = (self.get_param('extractor_args') or {}).get('opentubex', {}).get('caption_translation') != ['off']
+        if (self.get_param('simulate')
                 or not (self.get_param('writesubtitles') or self.get_param('writeautomaticsub'))
                 or info.get('extractor_key') != 'Youtube'):
             return [], info
@@ -289,17 +344,29 @@ class OpenTubeXCaptionTranslationPP(PostProcessor):
             self._raise_if_stopped()
             url = subtitle.get('url')
             subtitle_format = subtitle.get('ext')
-            target = translation_language(url) if subtitle.get('data') is None else None
-            if target is None or subtitle_format not in ('vtt', 'srt'):
+            if subtitle.get('data') is not None or subtitle_format not in ('vtt', 'srt'):
+                continue
+            target = translation_language(url)
+            if target is None and subtitle_format == 'vtt' and is_automatic(url):
+                try:
+                    subtitle['data'] = automatic_captions_to_vtt(self._fetch(caption_url(url, 'srv3'), subtitle, info))
+                except Exception as error:
+                    self._raise_if_stopped()
+                    # Left to yt-dlp, which downloads YouTube's WebVTT
+                    self.report_warning(f'Unable to fix the timing of the {language} subtitles: {error}')
+            if target is None or not translates:
                 continue
             uploaded = uploaded_track_url(info.get('subtitles'), url)
             track = uploaded or url
             if self.get_param('cookiefile') or self.get_param('cookiesfrombrowser'):
                 try:
-                    text = self._fetch(caption_url(track, subtitle_format, target) if uploaded else url, subtitle, info)
-                    if not _is_subtitle(text, subtitle_format):
+                    # The WebVTT of translated automatic captions has the same timing as the untranslated one
+                    track_format = subtitle_format if uploaded else 'srt'
+                    text = self._fetch(caption_url(track, track_format, target) if uploaded or track_format != subtitle_format
+                                       else url, subtitle, info)
+                    if not _is_subtitle(text, track_format):
                         raise ValueError('YouTube returned no subtitles')
-                    subtitle['data'] = text
+                    subtitle['data'] = text if track_format == subtitle_format else serialize_subtitle(parse_srt(text), 'vtt')
                     continue
                 except Exception as error:
                     self.to_screen(f'YouTube did not translate the {language} subtitles, so they are translated '

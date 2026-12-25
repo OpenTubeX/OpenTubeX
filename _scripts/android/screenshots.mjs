@@ -4,7 +4,6 @@ import { copyFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { fileURLToPath } from 'node:url'
 
 import { chromium, expect } from '@playwright/test'
 
@@ -17,10 +16,10 @@ const serial = process.argv[2]
 assert.ok(serial, 'Pass the serial of an emulator or device that no one else is using')
 
 const APP_ID = 'org.opentubex.app.dev'
-const APK = fileURLToPath(new URL('../../android/app/build/outputs/apk/debug/app-debug.apk', import.meta.url))
-const DESTINATION = fileURLToPath(new URL('../../docs/screenshots', import.meta.url))
+const APK = path.join(import.meta.dirname, '../../android/app/build/outputs/apk/debug/app-debug.apk')
+const DESTINATION = path.join(import.meta.dirname, '../../docs/screenshots')
 // F-Droid reads store screenshots from the fastlane metadata.
-const FASTLANE_DESTINATION = fileURLToPath(new URL('../../fastlane/metadata/android/en-US/images/phoneScreenshots', import.meta.url))
+const FASTLANE_DESTINATION = path.join(import.meta.dirname, '../../fastlane/metadata/android/en-US/images/phoneScreenshots')
 const SIZE = '1080x2340'
 const DENSITY = '420'
 const THEMES = ['dark', 'light']

@@ -1,17 +1,12 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 import { DBActions } from '../../src/constants.js'
 import { HISTORY_DESCRIPTION_MAX_LENGTH, migrateLegacyHistoryRecord, newestUniqueHistoryRecords } from '../../src/history.js'
-import * as seenVideos from '../../src/subscriptionSeenVideos.js'
-import { createIdQuery } from '../../src/datastores/idQuery.js'
 import { DATASTORE_OPTIONS } from '../../src/datastores/datastoreOptions.js'
-import { migrateStoredSettings } from '../../src/datastores/settingsMigrations.js'
 import { SqliteDatastore } from '../../src/datastores/sqlite.js'
-import { createDesktopDatastore, createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
+import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
 import { loadElectronDatastoreHandlers } from '../helpers/electron-datastore-handlers.mjs'
-import { createSerialQueue } from '../../src/serialQueue.js'
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
 
 function memory(t, options = {}) {
   const store = new SqliteDatastore({ driver: createNodeSqliteDriver(':memory:'), ...options })
@@ -104,24 +99,8 @@ test('history loads newest first and keeps the newest record of each video', () 
 })
 
 async function electronHistory(t) {
-  const base = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
-  const db = {
-    settings: createDesktopDatastore(':memory:'),
-    history: createDesktopDatastore(':memory:', undefined, { indexes: ['videoId'] }),
-  }
-  t.after(() => Object.values(db).forEach(store => store.driver.close()))
+  const { db, History: main } = await loadDatastoreHandlers(t)
   await db.settings.insertAsync({ _id: 'historyWatchedStatusMigrated', value: true })
-  const main = vm.runInNewContext(base.slice(base.indexOf('class Settings {'), base.indexOf('\nclass WatchStats {')) + '\n({ History })', {
-    db,
-    createSerialQueue,
-    ...seenVideos,
-    migrateLegacyHistoryRecord,
-    newestUniqueHistoryRecords,
-    createIdQuery,
-    migrateStoredSettings,
-    recommendations: { remove: async () => {} },
-    HISTORY_WATCHED_STATUS_MIGRATION_ID: 'historyWatchedStatusMigrated',
-  }).History
   const requests = []
   let beforeRemovingDuplicates = null
   // Mirrors the main process's history handler, including the copy across IPC.
@@ -134,7 +113,7 @@ async function electronHistory(t) {
     }
     throw new Error(`Unexpected action ${action}`)
   }
-  const { history: renderer } = loadElectronDatastoreHandlers({ window: { ftElectron: { dbHistory: handle } } })
+  const { history: renderer } = await loadElectronDatastoreHandlers({ window: { ftElectron: { dbHistory: handle } } })
   return { db, main, renderer, requests, setBeforeRemovingDuplicates: callback => { beforeRemovingDuplicates = callback } }
 }
 

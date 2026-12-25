@@ -40,6 +40,7 @@ import { ErrorCategory, ErrorCode, ErrorSeverity } from './shakaEnums'
  *   setForegroundLoadAbortController: (value: AbortController | undefined) => void,
  *   getCurrentTime: () => any,
  *   hasMultipleAudioTracks: import('vue').Ref<boolean>,
+ *   presentedOutsideTab: import('vue').ComputedRef<boolean>,
  *   shortsPaused: import('vue').Ref<boolean>,
  *   twitchLiveAds: ReturnType<typeof import('./useTwitchLiveAds').useTwitchLiveAds>,
  *   twitchLiveRewind: ReturnType<typeof import('./useTwitchLiveRewind').useTwitchLiveRewind>,
@@ -84,6 +85,7 @@ export function usePlaybackSource({
   setForegroundLoadAbortController,
   getCurrentTime,
   hasMultipleAudioTracks,
+  presentedOutsideTab,
   shortsPaused,
   twitchLiveAds,
   twitchLiveRewind,
@@ -151,17 +153,16 @@ export function usePlaybackSource({
       // A newer request doesn't wait while Shaka already unloads the pending source
       if (loadingPlayer !== getPlayer() || request !== sourceLoadRequests) return
     }
-    if (process.env.IS_ANDROID &&
-      !props.localFilePlayback && mimeType === MANIFEST_TYPE_SABR &&
-      mediaElement.autoplay && !playbackState.initialAutoplayCanceled &&
-      mediaElement.played.length === 0 && isActiveTab.value &&
+    const autoplays = () => mediaElement.autoplay && !playbackState.initialAutoplayCanceled &&
+      (isActiveTab.value || presentedOutsideTab.value)
+    if (process.env.IS_ANDROID && !props.localFilePlayback && autoplays() && mediaElement.played.length === 0 &&
       // A format switch that resumes playback keeps its running service.
       (playbackState.pendingFormatSwitchState === null || playbackState.pendingFormatSwitchState.wasPaused || playbackState.pendingFormatSwitchState.awaitingAutoplay)) {
       // Android cannot start a fresh playback service from a hidden activity.
       // Metadata can finish after the app-state pause sweep, so defer this
       // initial load until foreground protection can be established, unless
-      // the service still runs for the video that ended before this one.
-      if (getAndroidAppActive() !== true && !tabMediaCoordinator.holdsEndedPlayback(mediaTabId)) {
+      // the service already runs for this video.
+      if (getAndroidAppActive() !== true && !tabMediaCoordinator.holdsPlaybackService(mediaTabId)) {
         const controller = new AbortController()
         const generation = formatSwitchGeneration
         setForegroundLoadAbortController(controller)
@@ -174,12 +175,14 @@ export function usePlaybackSource({
         if (getForegroundLoadAbortController() === controller) setForegroundLoadAbortController(undefined)
         if (controller.signal.aborted || loadingPlayer !== getPlayer() || generation !== formatSwitchGeneration) return
       }
-      // Protect pending autoplay before the asynchronous SABR load: even its
+      const continuesHidden = store.getters.getContinuePlaybackWhenScreenIsLocked
+      // Protect pending autoplay before the asynchronous load: even its
       // first response can arrive after Android hides the activity.
       // A queued startup seek is a position, but has not played any media.
-      if (getAndroidAppActive() === true && mediaElement.autoplay && !playbackState.initialAutoplayCanceled && isActiveTab.value) {
-        tabMediaCoordinator.setPlaybackState(mediaTabId, 'playing')
-      } else if (!store.getters.getContinuePlaybackWhenScreenIsLocked) {
+      // The hold ends by itself if the media never plays, unlike playback.
+      if ((getAndroidAppActive() === true || (continuesHidden && tabMediaCoordinator.holdsPlaybackService(mediaTabId))) && autoplays()) {
+        tabMediaCoordinator.holdPlaybackStart(mediaTabId)
+      } else if (!continuesHidden) {
         // A player initialized while hidden missed the pause sweep. Cancel
         // autoplay without publishing a paused session that starts a service.
         playbackState.initialAutoplayCanceled = true

@@ -1,21 +1,19 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { compileFunction } from 'node:vm'
 
 import { FormatUtils, Misc } from 'youtubei.js'
-import { getCompatibleAdaptiveFormats } from '../../src/renderer/helpers/player/compatibleAdaptiveFormats.js'
-import { waitForYtDlpFormatAvailability } from '../../src/renderer/helpers/player/ytDlpFormatAvailability.js'
-import { getEarliestYtDlpFormatExpiry, isYtDlpPlaybackSourceCacheable, YtDlpPlaybackSourceCache } from '../../src/renderer/helpers/player/ytDlpPlaybackCache.js'
+import { isYtDlpPlaybackSourceCacheable } from '../../src/renderer/helpers/player/ytDlpPlaybackCache.js'
 import { preloadYtDlpPlaybackSources } from '../../src/renderer/helpers/player/ytDlpPlaybackPreload.js'
 import { avoidUnreachableGoogleVideoHost, setAlwaysUseGoogleVideoBackupServer } from '../../src/renderer/helpers/player/googleVideoFallback.js'
 import { settleRunningTimers } from '../helpers/fake-timers.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const code = (await readFile(new URL('../../src/renderer/helpers/player/ytDlpPlayback.js', import.meta.url), 'utf8'))
-  .replace(/^import .+$/gm, '')
-  .replace(/^export /gm, '')
+/** The module that finds the streams of yt-dlp's extractions. `stand` provides the extractions and network. */
+function loadYtDlpPlayback(stand) {
+  return loadModule('src/renderer/helpers/player/ytDlpPlayback.js', { FormatUtils, Misc, console: { error() {}, warn() {} }, ...stand }, { optional: ['FormatUtils', 'Misc'] })
+}
 
-function playbackLoader({ audioSampleRate = 44_100, timeoutAttempts = Infinity, timeoutFormatId = '137', probeError = new DOMException('signal timed out', 'TimeoutError'), panorama = false, hlsProbeResult = () => true, incompleteAfterAttempt = Infinity, legacyProbeGate, legacyUrl, rateLimited = null, ios = false, stored = null, formatQuery = 'expire=4102444800' } = {}) {
+async function playbackLoader({ audioSampleRate = 44_100, timeoutAttempts = Infinity, timeoutFormatId = '137', probeError = new DOMException('signal timed out', 'TimeoutError'), panorama = false, hlsProbeResult = () => true, incompleteAfterAttempt = Infinity, legacyProbeGate, legacyUrl, rateLimited = null, ios = false, stored = null, formatQuery = 'expire=4102444800' } = {}) {
   const extractions = []
   const saved = []
   const hlsProbes = []
@@ -82,15 +80,6 @@ function playbackLoader({ audioSampleRate = 44_100, timeoutAttempts = Infinity, 
       checkProbe(url)
       return { ok: true, body: { cancel: async () => {} } }
     },
-    console: { error() {}, warn() {} },
-    FormatUtils,
-    Misc,
-    MANIFEST_TYPE_DASH: 'application/dash+xml',
-    MANIFEST_TYPE_HLS: 'application/x-mpegurl',
-    getCompatibleAdaptiveFormats,
-    getEarliestYtDlpFormatExpiry,
-    YtDlpPlaybackSourceCache,
-    waitForYtDlpFormatAvailability,
     probeYtDlpHlsManifest: async url => {
       hlsProbes.push(url)
       return hlsProbeResult(hlsProbes.length)
@@ -105,16 +94,13 @@ function playbackLoader({ audioSampleRate = 44_100, timeoutAttempts = Infinity, 
       throw probeError
     }
   }
-  const { getYtDlpPlaybackSource: getSource, forgetYtDlpPlaybackSourcesOfPreviousIpAddress: forgetPreviousIpAddress } = compileFunction(
-    `${code}\nreturn { getYtDlpPlaybackSource, forgetYtDlpPlaybackSourcesOfPreviousIpAddress }`,
-    Object.keys(dependencies)
-  )(...Object.values(dependencies))
+  const { getYtDlpPlaybackSource: getSource, forgetYtDlpPlaybackSourcesOfPreviousIpAddress: forgetPreviousIpAddress } = await loadYtDlpPlayback(dependencies)
   return { getSource, forgetPreviousIpAddress, extractions, saved, hlsProbes, registrations }
 }
 
 test('cached progressive formats use the current backup server setting', async t => {
   const legacyUrl = 'https://rr1---sn-assigned-1.googlevideo.com/videoplayback?expire=4102444800&mn=sn-assigned-1%2Csn-backup-2&fvip=4'
-  const { getSource, extractions, saved } = playbackLoader({ legacyUrl, timeoutAttempts: 0 })
+  const { getSource, extractions, saved } = await playbackLoader({ legacyUrl, timeoutAttempts: 0 })
   setAlwaysUseGoogleVideoBackupServer(true)
   t.after(() => setAlwaysUseGoogleVideoBackupServer(false))
 
@@ -132,7 +118,7 @@ test('cached progressive formats use the current backup server setting', async t
 })
 
 test('iOS reuses a cached source after registering its media requests again', async () => {
-  const { getSource, extractions, saved, registrations } = playbackLoader({ ios: true })
+  const { getSource, extractions, saved, registrations } = await playbackLoader({ ios: true })
   const source = await getSource('video000001')
   assert.match(decodeURIComponent(source.manifestSrc), /capacitor:\/\/localhost\/_opentubex_media\/video000001137/)
   // The registered URLs have no expiry of their own
@@ -145,7 +131,7 @@ test('iOS reuses a cached source after registering its media requests again', as
   assert.deepEqual(extractions, ['video000001'])
 
   // After a restart, which drops every registration
-  const restarted = playbackLoader({ ios: true, stored: { expiryTime: source.expiryDate.getTime(), source: saved[0].source } })
+  const restarted = await playbackLoader({ ios: true, stored: { expiryTime: source.expiryDate.getTime(), source: saved[0].source } })
   assert.equal((await restarted.getSource('video000001')).manifestSrc, source.manifestSrc)
   assert.deepEqual(restarted.registrations, [source.mediaRequests])
   assert.deepEqual(restarted.extractions, [])
@@ -153,7 +139,7 @@ test('iOS reuses a cached source after registering its media requests again', as
 
 test('an extraction from before the IP block recovery is neither reused nor cached', async () => {
   let finishProbe
-  const { getSource, forgetPreviousIpAddress, extractions, saved } = playbackLoader({
+  const { getSource, forgetPreviousIpAddress, extractions, saved } = await playbackLoader({
     timeoutAttempts: 0,
     legacyProbeGate: new Promise(resolve => { finishProbe = resolve }),
   })
@@ -171,7 +157,7 @@ test('an extraction from before the IP block recovery is neither reused nor cach
 
 for (const [kind, timeoutFormatId] of [['adaptive', '137'], ['progressive', '18']]) {
   test(`does not cache a partial source after ${kind} format probe timeouts`, async () => {
-    const { getSource, saved } = playbackLoader({ timeoutFormatId })
+    const { getSource, saved } = await playbackLoader({ timeoutFormatId })
     const source = await getSource('video000001')
 
     assert.equal(source.incomplete, true)
@@ -182,7 +168,7 @@ for (const [kind, timeoutFormatId] of [['adaptive', '137'], ['progressive', '18'
 
 for (const isLive of [false, true]) {
   test(`does not extract again after the rate-limit fallback clients returned no ${isLive ? 'live ' : ''}media`, async () => {
-    const { getSource, extractions } = playbackLoader({ rateLimited: { isLive } })
+    const { getSource, extractions } = await playbackLoader({ rateLimited: { isLive } })
     await assert.rejects(getSource('video000001'), /playable formats/)
     assert.deepEqual(extractions, ['video000001'])
   })
@@ -190,7 +176,7 @@ for (const isLive of [false, true]) {
 
 test('omits unknown audio sample rates from DASH manifests', async () => {
   // ExoPlayer, used by FCast's Android receiver, rejects audioSamplingRate="NaN".
-  const { getSource } = playbackLoader({ audioSampleRate: null })
+  const { getSource } = await playbackLoader({ audioSampleRate: null })
   const manifest = decodeURIComponent((await getSource('video000001')).manifestSrc)
   assert.match(manifest, /<AdaptationSet[^>]*contentType="audio"/)
   assert.doesNotMatch(manifest, /NaN/)
@@ -198,14 +184,14 @@ test('omits unknown audio sample rates from DASH manifests', async () => {
 
 test('keeps the stream URLs of other servers in DASH manifests as yt-dlp returned them', async () => {
   // The main process adds the streams' headers, such as Bilibili's Referer, to requests for these exact URLs
-  const { getSource } = playbackLoader({ formatQuery: 'expire=4102444800&uparams=e,os' })
+  const { getSource } = await playbackLoader({ formatQuery: 'expire=4102444800&uparams=e,os' })
   const manifest = decodeURIComponent((await getSource('video000001')).manifestSrc)
   assert.match(manifest, /<BaseURL>https:\/\/media\.test\/video000001\/134\?expire=4102444800&amp;uparams=e,os<\/BaseURL>/)
   assert.doesNotMatch(manifest, /cpn=/)
 })
 
 test('keeps usable formats cacheable when another format is rejected without a timeout', async () => {
-  const { getSource, extractions, saved } = playbackLoader({ probeError: new Error('403 Forbidden') })
+  const { getSource, extractions, saved } = await playbackLoader({ probeError: new Error('403 Forbidden') })
   const source = await getSource('video000001')
 
   assert.equal(source.incomplete, false)
@@ -216,7 +202,7 @@ test('keeps usable formats cacheable when another format is rejected without a t
 
 test('recovers timed-out formats after the bulk playlist preload before reporting completion', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
-  const { getSource, extractions, saved } = playbackLoader({ timeoutAttempts: 2 })
+  const { getSource, extractions, saved } = await playbackLoader({ timeoutAttempts: 2 })
   const progressUpdates = []
   const result = await settleRunningTimers(t, preloadYtDlpPlaybackSources(['video000001', 'video000002'], {
     concurrency: 1,
@@ -235,7 +221,7 @@ test('recovers timed-out formats after the bulk playlist preload before reportin
 
 test('reports persistent format timeouts as a preload failure after bounded retries', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
-  const { getSource, extractions, saved } = playbackLoader()
+  const { getSource, extractions, saved } = await playbackLoader()
   const result = await settleRunningTimers(t, preloadYtDlpPlaybackSources(['video000001'], { loadSource: getSource }))
 
   assert.deepEqual(result, { requested: 1, preloaded: 0, failed: 1 })
@@ -244,7 +230,7 @@ test('reports persistent format timeouts as a preload failure after bounded retr
 })
 
 test('keeps a working panoramic HLS source when an unrelated adaptive format probe times out', async () => {
-  const { getSource, hlsProbes } = playbackLoader({ panorama: true })
+  const { getSource, hlsProbes } = await playbackLoader({ panorama: true })
   const source = await getSource('video000001')
 
   assert.equal(source.vrProjection, 'EQUIRECTANGULAR')
@@ -254,7 +240,7 @@ test('keeps a working panoramic HLS source when an unrelated adaptive format pro
 })
 
 test('preserves a panoramic fallback when legacy format probes keep timing out', async () => {
-  const { getSource, saved, hlsProbes } = playbackLoader({ panorama: true, timeoutFormatId: '18' })
+  const { getSource, saved, hlsProbes } = await playbackLoader({ panorama: true, timeoutFormatId: '18' })
   const source = await getSource('video000001')
 
   assert.equal(source.vrProjection, 'EQUIRECTANGULAR')
@@ -265,7 +251,7 @@ test('preserves a panoramic fallback when legacy format probes keep timing out',
 })
 
 test('returns a recovered complete DASH source when panoramic HLS remains unavailable', async () => {
-  const { getSource, extractions, hlsProbes } = playbackLoader({
+  const { getSource, extractions, hlsProbes } = await playbackLoader({
     panorama: true,
     timeoutAttempts: 1,
     hlsProbeResult: () => false,
@@ -280,7 +266,7 @@ test('returns a recovered complete DASH source when panoramic HLS remains unavai
 })
 
 test('prefers an incomplete panorama to a later complete flat DASH fallback', async () => {
-  const { getSource, extractions, hlsProbes } = playbackLoader({
+  const { getSource, extractions, hlsProbes } = await playbackLoader({
     panorama: true,
     timeoutFormatId: '18',
     timeoutAttempts: 1,
@@ -296,7 +282,7 @@ test('prefers an incomplete panorama to a later complete flat DASH fallback', as
 })
 
 test('keeps complete DASH when extraction becomes incomplete after attempt 1', async () => {
-  const { getSource, extractions, hlsProbes } = playbackLoader({
+  const { getSource, extractions, hlsProbes } = await playbackLoader({
     panorama: true,
     timeoutAttempts: 0,
     incompleteAfterAttempt: 1,
@@ -314,7 +300,7 @@ test('keeps complete DASH when extraction becomes incomplete after attempt 1', a
 test('waits for delayed legacy probes before caching an adaptive source', async () => {
   let releaseProbe
   const legacyProbeGate = new Promise(resolve => { releaseProbe = resolve })
-  const { getSource, saved, extractions } = playbackLoader({ legacyProbeGate, timeoutFormatId: '18', timeoutAttempts: 1 })
+  const { getSource, saved, extractions } = await playbackLoader({ legacyProbeGate, timeoutFormatId: '18', timeoutAttempts: 1 })
   let settled = false
   const pendingSource = getSource('video000001').finally(() => { settled = true })
 
@@ -330,8 +316,7 @@ test('waits for delayed legacy probes before caching an adaptive source', async 
 })
 
 test('plays ongoing streams from their sq segments and falls back to HLS', async () => {
-  const { getLiveHeadSegment, toLiveDashManifest } = await import('../../src/renderer/helpers/player/liveManifest.js')
-  const load = (headResponse) => {
+  const load = async (headResponse) => {
     const liveFromStartCalls = []
     const dependencies = {
       process: { env: {} },
@@ -372,25 +357,14 @@ test('plays ongoing streams from their sq segments and falls back to HLS', async
         assert.equal(init.method, 'HEAD')
         return headResponse
       },
-      console: { error() {}, warn() {} },
-      FormatUtils,
-      Misc,
-      MANIFEST_TYPE_DASH: 'application/dash+xml',
-      MANIFEST_TYPE_HLS: 'application/x-mpegurl',
-      getEarliestYtDlpFormatExpiry,
-      YtDlpPlaybackSourceCache,
-      waitForYtDlpFormatAvailability,
-      getLiveHeadSegment,
-      toLiveDashManifest,
-      hasLimitedLiveDvrWindow: () => false,
       probeYtDlpHlsManifest: async () => true,
       probeVrHlsManifest: async () => 'panorama',
     }
-    const getSource = compileFunction(`${code}\nreturn getYtDlpPlaybackSource`, Object.keys(dependencies))(...Object.values(dependencies))
+    const { getYtDlpPlaybackSource: getSource } = await loadYtDlpPlayback(dependencies)
     return { getSource, liveFromStartCalls }
   }
 
-  const dash = load({ ok: true, headers: new Headers({ 'X-Head-Seqnum': '4100807', 'X-Head-Time-Millis': '20503031733' }) })
+  const dash = await load({ ok: true, headers: new Headers({ 'X-Head-Seqnum': '4100807', 'X-Head-Time-Millis': '20503031733' }) })
   const dashSource = await dash.getSource('live0000001')
   assert.equal(dashSource.manifestMimeType, 'application/dash+xml')
   assert.equal(dashSource.isLive, true)
@@ -400,7 +374,7 @@ test('plays ongoing streams from their sq segments and falls back to HLS', async
   assert.deepEqual(dash.liveFromStartCalls, [true])
 
   // Without the head segment, the same attempt is repeated for yt-dlp's HLS formats
-  const hls = load({ ok: false, headers: new Headers() })
+  const hls = await load({ ok: false, headers: new Headers() })
   const hlsSource = await hls.getSource('live0000002')
   assert.equal(hlsSource.manifestSrc, 'https://manifest.test/live.m3u8')
   assert.deepEqual(hls.liveFromStartCalls, [true, false])
@@ -408,7 +382,7 @@ test('plays ongoing streams from their sq segments and falls back to HLS', async
 
 test('plays direct radio streams named after their URL as live, and podcast files as recordings', async () => {
   const { mapPlaybackFormat } = await import('../../src/ytDlpMetadata.js')
-  const load = (headers) => {
+  const load = async (headers) => {
     const dependencies = {
       process: { env: {} },
       ytDlp: {
@@ -425,26 +399,20 @@ test('plays direct radio streams named after their URL as live, and podcast file
       fetchGoogleVideo: async () => ({ ok: true, status: 200, headers: new Headers(headers), body: { cancel: async () => {} } }),
       parseTwitchChannelLogin: () => null,
       parseTwitchVodId: () => null,
-      console: { error() {}, warn() {} },
-      MANIFEST_TYPE_DASH: 'application/dash+xml',
-      MANIFEST_TYPE_HLS: 'application/x-mpegurl',
-      getCompatibleAdaptiveFormats,
-      waitForYtDlpFormatAvailability,
       probeYtDlpHlsManifest: async () => false,
-      YtDlpPlaybackSourceCache,
     }
-    return compileFunction(`${code}\nreturn getExternalYtDlpPlaybackSource`, Object.keys(dependencies))(...Object.values(dependencies))
+    return (await loadYtDlpPlayback(dependencies)).getExternalYtDlpPlaybackSource
   }
 
   for (const headers of [{ 'content-length': '2147483647' }, { 'icy-name': 'Station' }]) {
-    const { source } = await load(headers)('https://radio.test/stream.audio')
+    const { source } = await (await load(headers))('https://radio.test/stream.audio')
     assert.equal(source.isLive, true, JSON.stringify(headers))
     assert.equal(source.audioOnly, true)
     assert.equal(source.legacyFormats[0].mimeType, 'audio/mpeg')
   }
   // Recordings, including ones sent in chunks without a length
   for (const headers of [{ 'content-length': '41000000' }, {}]) {
-    const { source } = await load(headers)('https://podcast.test/episode.audio')
+    const { source } = await (await load(headers))('https://podcast.test/episode.audio')
     assert.equal(source.isLive, false, JSON.stringify(headers))
   }
 })

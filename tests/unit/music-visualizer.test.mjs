@@ -1,37 +1,32 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { setImmediate } from 'node:timers/promises'
-import vm from 'node:vm'
+import { ref, shallowRef } from 'vue'
 
-const source = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/opentubex/useMusicVisualizer.js', import.meta.url), 'utf8')
+import { loadModule } from '../helpers/load-module.mjs'
+import { mountComposable } from '../helpers/mount-component.mjs'
 
 async function createVisualizer() {
   const document = new EventTarget()
   document.documentElement = { dataset: {} }
   let hidden = false
-  let mount
-  let unmount
   let mutation
-  const watchers = new Map()
   const frames = new Map()
   const contexts = []
   const captures = []
-  const video = {
-    value: Object.assign(new EventTarget(), {
-      paused: false,
-      ended: false,
-      seeking: false,
-      captureStream() {
-        // Chromium's track stays live but silent when captured before an ended element restarts.
-        const track = Object.assign(new EventTarget(), { readyState: 'live', silent: this.ended || this.seeking, stop() { this.readyState = 'ended' } })
-        const stream = Object.assign(new EventTarget(), { getAudioTracks: () => [track], getTracks: () => [track] })
-        captures.push(track)
-        return stream
-      },
-    }),
-  }
-  const active = { value: true }
+  const video = shallowRef(Object.assign(new EventTarget(), {
+    paused: false,
+    ended: false,
+    seeking: false,
+    captureStream() {
+      // Chromium's track stays live but silent when captured before an ended element restarts.
+      const track = Object.assign(new EventTarget(), { readyState: 'live', silent: this.ended || this.seeking, stop() { this.readyState = 'ended' } })
+      const stream = Object.assign(new EventTarget(), { getAudioTracks: () => [track], getTracks: () => [track] })
+      captures.push(track)
+      return stream
+    },
+  }))
+  const active = ref(true)
   class AudioContext extends EventTarget {
     state = 'running'
     suspends = 0
@@ -42,25 +37,17 @@ async function createVisualizer() {
     async resume() { this.state = 'running' }
     async close() { this.state = 'closed' }
   }
-  const useMusicVisualizer = vm.runInNewContext(`${source.replace(/^import .*$/gm, '').replace('export ', '')}; useMusicVisualizer`, {
+  const { useMusicVisualizer } = await loadModule('src/renderer/components/FtShakaVideoPlayer/opentubex/useMusicVisualizer.js', {
     document,
     window: { devicePixelRatio: 1 },
     AudioContext,
-    Uint8Array,
-    console,
     isAppHidden: () => hidden,
-    ref: value => ({ value }),
-    watch: (target, callback) => watchers.set(target, callback),
-    nextTick: callback => Promise.resolve().then(callback),
-    onMounted: callback => { mount = callback },
-    onBeforeUnmount: callback => { unmount = callback },
     ResizeObserver: class { observe() {} disconnect() {} },
     MutationObserver: class { constructor(callback) { mutation = callback } observe() {} disconnect() {} },
     requestAnimationFrame: callback => { const id = frames.size + 1; frames.set(id, callback); return id },
     cancelAnimationFrame: id => frames.delete(id),
   })
-  useMusicVisualizer({ active, video, sourceKey: () => 'mp3' })
-  mount()
+  const { unmount } = mountComposable(() => useMusicVisualizer({ active, video, sourceKey: () => 'mp3' }))
   await setImmediate()
   return {
     captures,
@@ -69,7 +56,7 @@ async function createVisualizer() {
     video,
     async setHidden(value) { hidden = value; document.dispatchEvent(new Event('visibilitychange')); await setImmediate() },
     async setPaused(value) { video.value.paused = value; video.value.dispatchEvent(new Event(value ? 'pause' : 'play')); await setImmediate() },
-    async setActive(value) { active.value = value; watchers.get(active)(value); await setImmediate() },
+    async setActive(value) { active.value = value; await setImmediate() },
     async setReducedMotion(value) { document.documentElement.dataset.reducedMotion = value; mutation(); await setImmediate() },
     async end() {
       Object.assign(video.value, { paused: true, ended: true })

@@ -1,43 +1,41 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../src/renderer/helpers/restricted-playback.js'
-import { buildYtDlpSearchArguments, normalizeYtDlpSearchResults, completeYtDlpSearchPlaylists } from '../../src/ytDlpSearch.js'
+import { loadModule } from '../helpers/load-module.mjs'
+import { setUpComponent } from '../helpers/mount-component.mjs'
 
-const pageSource = await readFile(new URL('../../src/renderer/views/SearchPage/SearchPage.vue', import.meta.url), 'utf8')
-const adapterSource = (await readFile(new URL('../../src/renderer/helpers/ytDlp.js', import.meta.url), 'utf8'))
-  .replace(/^import .*\n/gm, '')
-  .replace(/^export /gm, '')
 const getters = { getYtDlpPlaybackAuthMode: 'file', getYtDlpPlaybackCookiesPath: '/private/yt-dlp-cookies.txt' }
 
-function searchSupport(env, settings = getters, lite = false) {
-  const start = pageSource.indexOf('const supportsCookieSearch =')
-  const end = pageSource.indexOf('let searchRequestId', start)
-  assert.ok(start >= 0 && end > start, 'Search support declarations must be present in the SFC')
-  return vm.runInNewContext(`${pageSource.slice(start, end)}\n;({ supportsCookieSearch, configured: cookiesConfigured.value })`, {
-    process: { env },
-    supportsYtDlp: !!(env.IS_ELECTRON || env.IS_CAPACITOR) && !lite,
-    store: { getters: settings },
-    computed: callback => ({ get value() { return callback() } }),
-    hasConfiguredRestrictedPlaybackAuthentication: (settings, supported) => hasConfiguredRestrictedPlaybackAuthentication(settings, supported, !!env.IS_CAPACITOR)
+async function searchSupport(env, settings = getters, lite = false) {
+  const { supportsCookieSearch, cookiesConfigured } = await setUpComponent('src/renderer/views/SearchPage/SearchPage.vue', {
+    stand: {
+      process: { env },
+      supportsYtDlp: !!(env.IS_ELECTRON || env.IS_CAPACITOR) && !lite,
+      store: { getters: settings },
+      hasConfiguredRestrictedPlaybackAuthentication: (settings, supported) => hasConfiguredRestrictedPlaybackAuthentication(settings, supported, !!env.IS_CAPACITOR)
+    },
   })
+  return { supportsCookieSearch, configured: cookiesConfigured.value }
 }
 
-test('Android search offers the cookie retry with a saved session', () => {
-  const result = searchSupport({ IS_CAPACITOR: true })
+test('Android search offers the cookie retry with a saved session', async () => {
+  const result = await searchSupport({ IS_CAPACITOR: true })
   assert.equal(result.supportsCookieSearch, true, 'Android must support the search notice cookie retry')
   assert.equal(result.configured, true, 'A saved Android session must enable the retry')
 })
 
-function adapter(settings, extract) {
-  return new Function('process', 'registerPlugin', 'registerPluginOnce', 'store', 'buildYtDlpSearchArguments', 'normalizeYtDlpSearchResults', 'completeYtDlpSearchPlaylists', 'chooseAndroidDirectory', `${adapterSource}\nreturn ytDlp`)(
-    { env: { IS_CAPACITOR: true, IS_ANDROID: true } }, () => ({ extract }), () => ({ extract }), { getters: settings }, buildYtDlpSearchArguments, normalizeYtDlpSearchResults, completeYtDlpSearchPlaylists, () => {})
+async function adapter(settings, extract) {
+  const { ytDlp } = await loadModule('src/renderer/helpers/ytDlp.js', {
+    process: { env: { IS_CAPACITOR: true, IS_ANDROID: true } },
+    registerPluginOnce: () => ({ extract }),
+    store: { getters: settings },
+  })
+  return ytDlp
 }
 
 test('Android cookie search uses the saved session, filters and requested page', async () => {
   const entries = Array.from({ length: 20 }, () => ({ id: 'dQw4w9WgXcQ', title: 'Authenticated search result' }))
-  const bridge = adapter(getters, async request => {
+  const bridge = await adapter(getters, async request => {
     assert.equal(request.cookies, getters.getYtDlpPlaybackCookiesPath)
     const args = request.args
     assert.equal(args.includes('--ignore-config'), false)
@@ -63,12 +61,12 @@ test('Android cookie search uses the saved session, filters and requested page',
 test('Android cookie search rejects unavailable authentication and invalid requests before extraction', async t => {
   const extract = t.mock.fn(() => assert.fail('Unexpected native extraction'))
   for (const settings of [{}, { getYtDlpPlaybackAuthMode: 'browser' }, { ...getters, getYtDlpPlaybackCookiesPath: '' }]) {
-    const result = await adapter(settings, extract).ytDlpSearch('query')
+    const result = await (await adapter(settings, extract)).ytDlpSearch('query')
     assert.ok(result.error)
     assert.equal(extract.mock.callCount(), 0)
   }
   for (const args of [[''], ['x'.repeat(101)], ['query', '', 0]]) {
-    const result = await adapter(getters, extract).ytDlpSearch(...args)
+    const result = await (await adapter(getters, extract)).ytDlpSearch(...args)
     assert.ok(result.error)
     assert.equal(extract.mock.callCount(), 0)
   }
@@ -77,7 +75,7 @@ test('Android cookie search rejects unavailable authentication and invalid reque
 test('Android enriches incomplete playlist cards with the saved session and preserves complete cards', async () => {
   const requested = []
   const thumbnail = 'https://i.ytimg.com/playlist.jpg'
-  const bridge = adapter(getters, async ({ args, cookies, timeoutMs }) => {
+  const bridge = await adapter(getters, async ({ args, cookies, timeoutMs }) => {
     assert.equal(cookies, getters.getYtDlpPlaybackCookiesPath)
     const url = new URL(args.at(-1))
     if (url.pathname === '/results') {
@@ -109,7 +107,7 @@ test('Android enriches incomplete playlist cards with the saved session and pres
 })
 
 test('Android retains playlist search results when optional metadata cannot be loaded', async () => {
-  const bridge = adapter(getters, async ({ args }) => {
+  const bridge = await adapter(getters, async ({ args }) => {
     if (new URL(args.at(-1)).pathname === '/playlist') throw new Error('Unavailable playlist')
     return { stdout: JSON.stringify({ entries: [{ id: 'PLunavailable', ie_key: 'YoutubeTab', title: 'Unavailable metadata' }] }) }
   })
@@ -121,7 +119,7 @@ test('Android retains playlist search results when optional metadata cannot be l
 test('Android bounds optional playlist metadata waits and leaves queued lookups untouched', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   let lookups = 0
-  const bridge = adapter(getters, async ({ args }) => {
+  const bridge = await adapter(getters, async ({ args }) => {
     if (new URL(args.at(-1)).pathname === '/playlist') {
       lookups++
       return new Promise(() => {})
@@ -145,7 +143,7 @@ test('Android bounds optional playlist metadata waits and leaves queued lookups 
 
 test('Android cookie search reports extraction and malformed-response failures', async () => {
   for (const extract of [async () => { throw new Error('Search failed') }, async () => ({ stdout: '{}' })]) {
-    const result = await adapter(getters, extract).ytDlpSearch('query')
+    const result = await (await adapter(getters, extract)).ytDlpSearch('query')
     assert.ok(result.error)
   }
 })

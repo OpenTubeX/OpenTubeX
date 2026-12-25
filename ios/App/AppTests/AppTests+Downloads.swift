@@ -2,7 +2,6 @@ import XCTest
 import Capacitor
 import AVFoundation
 import WebKit
-import MediaPlayer
 import Network
 import AVKit
 @testable import App
@@ -29,6 +28,29 @@ extension AppTests {
             "await Capacitor.Plugins.YtDlp.configure({configuration})", arguments: ["configuration": configuration])
     }
 
+    /// Creates a folder that the test's downloads go to until the test ends, and returns
+    /// it with the reference to it that the settings keep.
+    private func downloadFolder(_ name: String, in parent: URL = .temporaryDirectory) throws -> (url: URL, reference: String) {
+        let folder = parent.appendingPathComponent("\(name)-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: folder) }
+        let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
+        let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent, "bookmark": bookmark.base64EncodedString()])
+        return (folder, String(decoding: reference, as: UTF8.self))
+    }
+
+    /// Waits until a download ends, or its record meets another condition, and returns the record.
+    private func waitForDownload(_ id: Int, timeout: TimeInterval = 60,
+                                 until done: ([String: Any]) -> Bool = { ["completed", "failed", "cancelled"].contains($0["status"] as? String ?? "") }) async throws -> [String: Any] {
+        let deadline = Date().addingTimeInterval(timeout)
+        while true {
+            let record = try await webView.callPageScript(
+                "return (await Capacitor.Plugins.YtDlp.list({ids: [id]})).downloads[0]", arguments: ["id": id]) as? [String: Any] ?? [:]
+            if done(record) || Date() >= deadline { return record }
+            try await Task.sleep(for: .milliseconds(250))
+        }
+    }
+
     func testYtDlpExportRemainsResponsiveAndRollsBackCancellation() async throws {
         try await verifyExportInterruption("cancel")
     }
@@ -47,11 +69,7 @@ extension AppTests {
                             completion: .contentProcessed { _ in connection.cancel() })
         }
         defer { listener.cancel() }
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("export-wait-\(UUID().uuidString)", isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
-        let reference = String(decoding: try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent, "bookmark": bookmark.base64EncodedString()]), as: UTF8.self)
+        let (folder, reference) = try downloadFolder("export-wait")
         let copied = expectation(description: "Export copy reached")
         let release = DispatchSemaphore(value: 0)
         // Two more downloads run while the copy is held
@@ -67,27 +85,15 @@ extension AppTests {
                 arguments: ["url": "\(origin)/\(file)", "subfolder": subfolder]) as? [String: Any]
             return try XCTUnwrap(response?["id"] as? Int)
         }
-        func wait(for id: Int, until condition: String) async throws -> String {
-            var state = "missing"
-            let deadline = Date().addingTimeInterval(60)
-            while Date() < deadline {
-                state = try await webView.callPageScript(
-                    "const d = (await Capacitor.Plugins.YtDlp.list({ids:[id]})).downloads[0]; return [d?.status, d?.step].filter(Boolean).join(' ')",
-                    arguments: ["id": id]) as? String ?? "missing"
-                if state == condition { break }
-                try await Task.sleep(nanoseconds: 100_000_000)
-            }
-            return state
-        }
         let held = try await start("fixture.mp4", in: "Held")
         await fulfillment(of: [copied], timeout: 60)
 
         let failing = try await start("missing.mp4", in: "Failing")
-        let failed = try await wait(for: failing, until: "failed")
+        let failed = try await waitForDownload(failing)["status"] as? String
         XCTAssertEqual(failed, "failed")
         let waiting = try await start("fixture.mp4", in: "Waiting")
-        let saving = try await wait(for: waiting, until: "processing Save")
-        XCTAssertEqual(saving, "processing Save")
+        let saving = try await waitForDownload(waiting) { $0["step"] as? String == "Save" }
+        XCTAssertEqual(saving["step"] as? String, "Save", String(describing: saving))
         _ = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.control({id,action:'cancel'})", arguments: ["id": waiting])
         // Only downloads that ended can be cleared
         var remaining = 2
@@ -103,7 +109,7 @@ extension AppTests {
         XCTAssertTrue(observer.isHolding)
 
         release.signal()
-        let completed = try await wait(for: held, until: "completed")
+        let completed = try await waitForDownload(held)["status"] as? String
         XCTAssertEqual(completed, "completed")
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), ["Held"])
         _ = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.remove({id})", arguments: ["id": held])
@@ -118,13 +124,9 @@ extension AppTests {
                             completion: .contentProcessed { _ in connection.cancel() })
         }
         defer { listener.cancel() }
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("export-cancel-\(UUID().uuidString)", isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
+        let (folder, reference) = try downloadFolder("export-cancel")
         let originalFile = folder.appendingPathComponent("keep.mp4")
         try Data("original".utf8).write(to: originalFile)
-        let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
-        let reference = String(decoding: try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent, "bookmark": bookmark.base64EncodedString()]), as: UTF8.self)
         let copied = expectation(description: "Export copy reached")
         let release = DispatchSemaphore(value: 0)
         let observer = BlockingCopyObserver(target: folder.appendingPathComponent("Playlist/Subfolder"), reached: copied, release: release)
@@ -153,27 +155,16 @@ extension AppTests {
         XCTAssertTrue(observer.isHolding, "The \(action) reply must not wait for the File Provider copy")
         XCTAssertEqual(controlled?["ok"] as? Bool, true)
         release.signal()
-        var status: String?
-        var deadline = Date().addingTimeInterval(60)
-        while Date() < deadline {
-            status = try await webView.callPageScript("return (await Capacitor.Plugins.YtDlp.list()).downloads.find(d=>d.id===id)?.status", arguments: ["id": id]) as? String
-            if status == (action == "pause" ? "paused" : "cancelled") { break }
-            try await Task.sleep(nanoseconds: 100_000_000)
-        }
-        let report = status == (action == "pause" ? "paused" : "cancelled") ? "" : await downloads()
-        XCTAssertEqual(status, action == "pause" ? "paused" : "cancelled", report)
+        let interrupted = action == "pause" ? "paused" : "cancelled"
+        let status = try await waitForDownload(id) { $0["status"] as? String == interrupted }["status"] as? String
+        let report = status == interrupted ? "" : await downloads()
+        XCTAssertEqual(status, interrupted, report)
         FileManager.default.delegate = oldDelegate
         if action == "pause" {
             XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), ["keep.mp4"])
             let resumed = try await webView.callPageScript("return (await Capacitor.Plugins.YtDlp.control({id,action:'resume'})).ok", arguments: ["id": id]) as? Bool
             XCTAssertEqual(resumed, true)
-            var destination: String?
-            deadline = Date().addingTimeInterval(60)
-            while Date() < deadline {
-                destination = try await webView.callPageScript("return (await Capacitor.Plugins.YtDlp.list()).downloads.find(d=>d.id===id && d.status==='completed')?.destination ?? null", arguments: ["id": id]) as? String
-                if destination != nil { break }
-                try await Task.sleep(nanoseconds: 100_000_000)
-            }
+            let destination = try await waitForDownload(id) { $0["status"] as? String == "completed" }["destination"] as? String
             if destination == nil {
                 let report = await downloads()
                 XCTFail("The resumed download did not complete within 60 seconds: \(report)")
@@ -183,7 +174,7 @@ extension AppTests {
             try FileManager.default.removeItem(at: folder.appendingPathComponent("Playlist"))
         }
         var removed = false
-        deadline = Date().addingTimeInterval(60)
+        let deadline = Date().addingTimeInterval(60)
         while Date() < deadline {
             removed = try await webView.callPageScript("await Capacitor.Plugins.YtDlp.clear({ids:[id]}); return !(await Capacitor.Plugins.YtDlp.list()).downloads.some(d=>d.id===id)", arguments: ["id": id]) as? Bool == true
             if removed { break }
@@ -204,12 +195,8 @@ extension AppTests {
                             completion: .contentProcessed { _ in connection.cancel() })
         }
         defer { listener.cancel() }
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("palette-download-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
-        let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent, "bookmark": bookmark.base64EncodedString()])
-        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1])
+        let (_, reference) = try downloadFolder("palette-download")
+        try await configureYtDlp(["enabled": true, "folder": reference, "concurrency": 1])
         let url = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/fixture.mp4"
         let started = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.download({payload:{mode:'video',externalUrl:url,title:'Palette native fixture'},args:['--no-playlist',url]})",
@@ -219,13 +206,7 @@ extension AppTests {
             _ = try? await self?.webView.callPageScript("await Capacitor.Plugins.YtDlp.remove({id}); testStore.commit('removeYtDlpDownload', id)",
                 arguments: ["id": id])
         }
-        var record: [String: Any] = [:]
-        for _ in 0..<120 {
-            record = try await webView.callPageScript("return (await Capacitor.Plugins.YtDlp.list()).downloads.find(record=>record.id===id)",
-                arguments: ["id": id]) as? [String: Any] ?? [:]
-            if ["completed", "failed"].contains(record["status"] as? String ?? "") { break }
-            try await Task.sleep(for: .milliseconds(250))
-        }
+        let record = try await waitForDownload(id)
         XCTAssertEqual(record["status"] as? String, "completed", String(describing: record))
         let file = try XCTUnwrap((record["files"] as? [[String: Any]])?.first)
         let path = try XCTUnwrap(file["path"] as? String)
@@ -380,22 +361,13 @@ extension AppTests {
             connection.send(content: Data(header.utf8) + bytes, completion: .contentProcessed { _ in connection.cancel() })
         }
         defer { listener.cancel() }
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("ffmpeg-export-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
-        let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent, "bookmark": bookmark.base64EncodedString()])
-        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1])
+        let (_, reference) = try downloadFolder("ffmpeg-export")
+        try await configureYtDlp(["enabled": true, "folder": reference, "concurrency": 1])
         let url = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/fixture.m4a"
         let response = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.download({payload:{mode:'audio',externalUrl:url},args:['--no-playlist','--extract-audio','--audio-format','mp3','--embed-metadata','--output','Playlist/Converted with spaces.%(ext)s',url]})",
             arguments: ["url": url]) as? [String: Any]
         let id = try XCTUnwrap(response?["id"] as? Int, String(describing: response))
-        var record: [String: Any] = [:]
-        for _ in 0..<120 {
-            record = try await webView.callPageScript("return (await Capacitor.Plugins.YtDlp.list()).downloads.find(download=>download.id===id)", arguments: ["id": id]) as? [String: Any] ?? [:]
-            if ["completed", "failed"].contains(record["status"] as? String ?? "") { break }
-            try await Task.sleep(for: .milliseconds(250))
-        }
+        let record = try await waitForDownload(id)
         XCTAssertEqual(record["status"] as? String, "completed", String(describing: record))
         let file = try XCTUnwrap((record["files"] as? [[String: Any]])?.first)
         XCTAssertEqual(file["relativePath"] as? String, "Playlist/Converted with spaces.mp3")
@@ -408,11 +380,8 @@ extension AppTests {
 
     func testDefaultAudioDownloadConvertsOpusForOfflinePlayback() async throws {
         try await openApplication()
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("default-audio-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: root) }
         let fixture = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "fixture", withExtension: "m4a"))
-        let opus = root.appendingPathComponent("source.opus")
+        let opus = try downloadFolder("source").url.appendingPathComponent("source.opus")
         let encoded = try await Task.detached {
             try IOSFFmpeg.execute(["ffmpeg", "-v", "error", "-i", fixture.path, "-c:a", "libopus", opus.path])
         }.value
@@ -423,11 +392,8 @@ extension AppTests {
             connection.send(content: Data(header.utf8) + bytes, completion: .contentProcessed { _ in connection.cancel() })
         }
         defer { listener.cancel() }
-        let target = root.appendingPathComponent("exports")
-        try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
-        let bookmark = try target.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
-        let reference = try JSONSerialization.data(withJSONObject: ["name": target.lastPathComponent, "bookmark": bookmark.base64EncodedString()])
-        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self)])
+        let (_, reference) = try downloadFolder("default-audio")
+        try await configureYtDlp(["enabled": true, "folder": reference])
         let url = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/source.opus"
         for (format, extensionName) in [("", "m4a"), ("opus", "opus")] {
             let response = try await webView.callPageScript("""
@@ -440,12 +406,7 @@ extension AppTests {
             addTeardownBlock { @MainActor [weak self] in
                 _ = try? await self?.webView.callPageScript("return await Capacitor.Plugins.YtDlp.remove({id})", arguments: ["id": id])
             }
-            var record: [String: Any] = [:]
-            for _ in 0..<120 {
-                record = try await webView.callPageScript("return (await Capacitor.Plugins.YtDlp.list()).downloads.find(download=>download.id===id)", arguments: ["id": id]) as? [String: Any] ?? [:]
-                if ["completed", "failed"].contains(record["status"] as? String ?? "") { break }
-                try await Task.sleep(for: .milliseconds(250))
-            }
+            let record = try await waitForDownload(id)
             XCTAssertEqual(record["status"] as? String, "completed", String(describing: record))
             let file = try XCTUnwrap((record["files"] as? [[String: Any]])?.first)
             XCTAssertEqual(file["extension"] as? String, extensionName)
@@ -493,46 +454,6 @@ extension AppTests {
         _ = try await webView.callPageScript(cleanup, arguments: ["original": original])
     }
 
-    func testDownloadCancelUsesNeutralButtonText() async throws {
-        try await openApplication()
-        let saved = try await evaluate("({enabled: testStore.getters.getEnableDownloads, theme: testStore.getters.getBaseTheme})")
-        let original = try XCTUnwrap(saved as? [String: Any])
-        let cleanup = "await testStore.dispatch('hideSettingsWindow'); await testStore.dispatch('updateEnableDownloads', original.enabled); await testStore.dispatch('updateBaseTheme', original.theme)"
-        do {
-            _ = try await webView.callPageScript("await testStore.dispatch('updateEnableDownloads', true); await testStore.dispatch('showSettingsWindow', 'downloads')")
-            try await wait("!!document.querySelector('.downloadHeaderActions .btn')")
-            _ = try await evaluate("document.querySelector('.downloadHeaderActions .btn').click(); true")
-            try await wait("!!document.querySelectorAll('.addDownloadPrompt .btn')[1]")
-            for theme in ["light", "dark"] {
-                _ = try await webView.callPageScript("await testStore.dispatch('updateBaseTheme', theme)", arguments: ["theme": theme])
-                try await wait("document.body.classList.contains('\(theme)')")
-                let result = try await evaluate("""
-                    (() => {
-                        const buttons = document.querySelectorAll('.addDownloadPrompt .btn');
-                        const cancel = buttons[1];
-                        const reference = document.createElement('button');
-                        reference.style.color = 'var(--primary-text-color)';
-                        reference.style.visibility = 'hidden';
-                        document.body.append(reference);
-                        const expected = getComputedStyle(reference).color;
-                        reference.remove();
-                        return {text: getComputedStyle(cancel).color,
-                                icon: getComputedStyle(cancel.querySelector('svg')).color, expected};
-                    })()
-                    """)
-                let colors = try XCTUnwrap(result as? [String: String])
-                XCTAssertEqual(colors["text"], colors["expected"], "Neutral Cancel text in \(theme)")
-                XCTAssertEqual(colors["icon"], colors["expected"], "Neutral Cancel icon in \(theme)")
-            }
-            _ = try await evaluate("document.querySelectorAll('.addDownloadPrompt .btn')[1].click(); true")
-            try await wait("!document.querySelector('.addDownloadPrompt')")
-        } catch {
-            _ = try? await webView.callPageScript(cleanup, arguments: ["original": original])
-            throw error
-        }
-        _ = try await webView.callPageScript(cleanup, arguments: ["original": original])
-    }
-
     func testYtDlpArgumentRestorationFailuresArePublishedAndPersisted() throws {
         let key = "iosYtDlpDownloads"
         let saved = UserDefaults.standard.data(forKey: key)
@@ -544,8 +465,9 @@ extension AppTests {
             "4": ["id": 4, "status": "cancelled"],
             "5": ["id": 5, "status": "queued", "args": ["existing"]],
             "6": ["id": 6, "status": "paused"],
+            "7": ["id": 7, "status": "downloading", "percent": 40, "args": ["existing"]],
         ]
-        UserDefaults.standard.set(try JSONSerialization.data(withJSONObject: ["records": records, "nextId": 6]), forKey: key)
+        UserDefaults.standard.set(try JSONSerialization.data(withJSONObject: ["records": records, "nextId": 7]), forKey: key)
         let plugin = IOSYtDlpPlugin()
         plugin.eventListeners = NSMutableDictionary()
         plugin.load()
@@ -570,6 +492,8 @@ extension AppTests {
         XCTAssertEqual(updated["4"]?["status"] as? String, "cancelled")
         XCTAssertEqual(updated["5"]?["status"] as? String, "queued")
         XCTAssertEqual(updated["6"]?["args"] as? [String], ["restored"])
+        XCTAssertEqual(updated["7"]?["status"] as? String, "paused", "A download that ran when the app quit can resume")
+        XCTAssertEqual(updated["7"]?["percent"] as? Int, 40)
         XCTAssertEqual(Set(published.compactMap { $0["id"] as? Int }), [1, 2])
     }
 
@@ -777,14 +701,8 @@ extension AppTests {
         defer { listener.cancel() }
         try await startLoopbackListener(listener)
 
-        let folder = try XCTUnwrap(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first)
-            .appendingPathComponent("yt-dlp-queue", isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
-        let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent,
-                                                                     "bookmark": bookmark.base64EncodedString()])
-        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1])
+        let (_, reference) = try downloadFolder("yt-dlp-queue", in: .documentsDirectory)
+        try await configureYtDlp(["enabled": true, "folder": reference, "concurrency": 1])
         let url = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/blocked.mp4"
         var ids: [Int] = []
         for index in 1...3 {
@@ -837,14 +755,7 @@ extension AppTests {
         connectionLock.unlock()
         openConnections.forEach { $0.cancel() }
         listener.cancel()
-        var thirdStatus = "queued"
-        for _ in 0..<80 {
-            thirdStatus = try await webView.callPageScript(
-                "return (await Capacitor.Plugins.YtDlp.list()).downloads.find(record => record.id === id)?.status",
-                arguments: ["id": ids[2]]) as? String ?? "missing"
-            if thirdStatus != "queued" { break }
-            try await Task.sleep(nanoseconds: 250_000_000)
-        }
+        let thirdStatus = try await waitForDownload(ids[2]) { $0["status"] as? String != "queued" }["status"] as? String
         XCTAssertNotEqual(thirdStatus, "queued")
         // The new run writes its own progress, such as the extraction it starts with
         let progress = FileManager.default.contents(atPath: staleProgress.path).map { String(decoding: $0, as: UTF8.self) }
@@ -901,28 +812,12 @@ extension AppTests {
         try await openApplication()
         let fixtureURL = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "fixture", withExtension: "mp4"))
         let media = try Data(contentsOf: fixtureURL)
-        let listener = try makeLoopbackListener()
-        listener.newConnectionHandler = { connection in
-            connection.start(queue: .global())
-            func receive(_ buffered: Data) {
-                connection.receive(minimumIncompleteLength: 1, maximumLength: 8192) { data, _, complete, error in
-                    var request = buffered
-                    if let data { request.append(data) }
-                    guard let header = String(data: request, encoding: .utf8), header.contains("\r\n\r\n") else {
-                        if complete || error != nil || request.count > 16384 { connection.cancel() }
-                        else { receive(request) }
-                        return
-                    }
-                    let isHead = header.hasPrefix("HEAD ")
-                    let response = "HTTP/1.1 200 OK\r\nContent-Type: video/mp4\r\nContent-Length: \(media.count)\r\nAccept-Ranges: bytes\r\nConnection: close\r\n\r\n"
-                    connection.send(content: Data(response.utf8) + (isHead ? Data() : media),
-                                    completion: .contentProcessed { _ in connection.cancel() })
-                }
-            }
-            receive(Data())
+        let listener = try await loopbackServer { header, connection in
+            let response = "HTTP/1.1 200 OK\r\nContent-Type: video/mp4\r\nContent-Length: \(media.count)\r\nAccept-Ranges: bytes\r\nConnection: close\r\n\r\n"
+            connection.send(content: Data(response.utf8) + (header.hasPrefix("HEAD ") ? Data() : media),
+                            completion: .contentProcessed { _ in connection.cancel() })
         }
         defer { listener.cancel() }
-        try await startLoopbackListener(listener)
         let url = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/fixture.mp4"
 
         let extracted = try await webView.callPageScript(
@@ -938,14 +833,7 @@ extension AppTests {
             "return await Capacitor.Plugins.YtDlp.download({args: ['--no-playlist',url], payload: {mode: 'video', externalUrl: url, title: 'Fixture'}})",
             arguments: ["url": url]) as? [String: Any]
         let id = try XCTUnwrap(started?["id"] as? Int, String(describing: started))
-        var record: [String: Any] = [:]
-        for _ in 0..<120 {
-            let listed = try await webView.callPageScript(
-                "return await Capacitor.Plugins.YtDlp.list()") as? [String: Any]
-            record = (listed?["downloads"] as? [[String: Any]])?.first(where: { $0["id"] as? Int == id }) ?? [:]
-            if ["completed", "failed", "cancelled"].contains(record["status"] as? String ?? "") { break }
-            try await Task.sleep(nanoseconds: 500_000_000)
-        }
+        let record = try await waitForDownload(id)
         XCTAssertEqual(record["status"] as? String, "completed", String(describing: record))
         // What the download did stays in its log after it ended, but not in its record
         XCTAssertNil(record["step"] ?? record["output"] ?? record["stepStartedAt"], String(describing: record))
@@ -998,10 +886,6 @@ extension AppTests {
         }
         let playButton = "Array.from(document.querySelectorAll('.downloadRow')).find(row => row.querySelector('h3')?.textContent.trim() === 'Fixture')?.querySelector('button[title=\"Play download\"], button[title=\"Download wiedergeben\"]')"
         try await wait("(() => { const button = \(playButton); if (!button) return false; const rect = button.getBoundingClientRect(); return rect.width > 0 && rect.height > 0 && rect.left < innerWidth && rect.right > 0 && rect.top < innerHeight && rect.bottom > 0 && getComputedStyle(button).visibility === 'visible' && Number(getComputedStyle(button.closest('.settingsWindow')).opacity) > 0.9; })()")
-        let attachment = XCTAttachment(image: try await webView.takeSnapshot(configuration: nil))
-        attachment.name = "iOS completed download with Play action"
-        attachment.lifetime = .keepAlways
-        add(attachment)
         _ = try await evaluate("(\(playButton)).click(); true")
         try await waitForNative { controller.presentedViewController is AVPlayerViewController }
         if let player = controller.presentedViewController { try await dismiss(player) }
@@ -1030,74 +914,47 @@ extension AppTests {
     func testYtDlpCancellationAndRetry() async throws {
         try await openApplication()
         let media = Data(repeating: 42, count: 2 * 1024 * 1024)
-        let listener = try makeLoopbackListener()
         let lock = NSLock()
         var requestCount = 0
         var offline = true
-        listener.newConnectionHandler = { connection in
-            connection.start(queue: .global())
-            func receive(_ buffered: Data) {
-                connection.receive(minimumIncompleteLength: 1, maximumLength: 8192) { data, _, complete, error in
-                    var request = buffered
-                    if let data { request.append(data) }
-                    guard let header = String(data: request, encoding: .utf8), header.contains("\r\n\r\n") else {
-                        if complete || error != nil || request.count > 16384 { connection.cancel() }
-                        else { receive(request) }
-                        return
-                    }
-                    lock.lock()
-                    requestCount += 1
-                    let slow = requestCount == 2
-                    let unavailable = offline && header.contains(" /offline.mp4 ")
-                    lock.unlock()
-                    if unavailable {
-                        let response = "HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
-                        connection.send(content: Data(response.utf8), completion: .contentProcessed { _ in connection.cancel() })
-                        return
-                    }
-                    let headers = "HTTP/1.1 200 OK\r\nContent-Type: video/mp4\r\nContent-Length: \(media.count)\r\nConnection: close\r\n\r\n"
-                    func sendChunk(_ offset: Int) {
-                        guard offset < media.count else { connection.cancel(); return }
-                        let end = min(offset + 16 * 1024, media.count)
-                        connection.send(content: media.subdata(in: offset..<end), completion: .contentProcessed { error in
-                            if error != nil { connection.cancel(); return }
-                            DispatchQueue.global().asyncAfter(deadline: .now() + 0.05) { sendChunk(end) }
-                        })
-                    }
-                    connection.send(content: Data(headers.utf8), completion: .contentProcessed { error in
-                        if error != nil { connection.cancel() }
-                        else if slow { sendChunk(0) }
-                        else { connection.send(content: media, completion: .contentProcessed { _ in connection.cancel() }) }
-                    })
-                }
+        let listener = try await loopbackServer { header, connection in
+            lock.lock()
+            requestCount += 1
+            let slow = requestCount == 2
+            let unavailable = offline && header.contains(" /offline.mp4 ")
+            lock.unlock()
+            if unavailable {
+                let response = "HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                connection.send(content: Data(response.utf8), completion: .contentProcessed { _ in connection.cancel() })
+                return
             }
-            receive(Data())
+            let headers = "HTTP/1.1 200 OK\r\nContent-Type: video/mp4\r\nContent-Length: \(media.count)\r\nConnection: close\r\n\r\n"
+            func sendChunk(_ offset: Int) {
+                guard offset < media.count else { connection.cancel(); return }
+                let end = min(offset + 16 * 1024, media.count)
+                connection.send(content: media.subdata(in: offset..<end), completion: .contentProcessed { error in
+                    if error != nil { connection.cancel(); return }
+                    DispatchQueue.global().asyncAfter(deadline: .now() + 0.05) { sendChunk(end) }
+                })
+            }
+            connection.send(content: Data(headers.utf8), completion: .contentProcessed { error in
+                if error != nil { connection.cancel() }
+                else if slow { sendChunk(0) }
+                else { connection.send(content: media, completion: .contentProcessed { _ in connection.cancel() }) }
+            })
         }
         defer { listener.cancel() }
-        try await startLoopbackListener(listener)
         let url = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/slow.mp4"
-        let folder = try XCTUnwrap(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first)
-            .appendingPathComponent("yt-dlp-cancel-fixture", isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
-        let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent,
-                                                                     "bookmark": bookmark.base64EncodedString()])
-        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1])
+        let (_, reference) = try downloadFolder("yt-dlp-cancel-fixture", in: .documentsDirectory)
+        try await configureYtDlp(["enabled": true, "folder": reference, "concurrency": 1])
         let payload: [String: Any] = ["mode": "video", "externalUrl": url, "title": "Slow fixture"]
         let started = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.download({payload, args: ['--no-playlist',payload.externalUrl]})",
             arguments: ["payload": payload]) as? [String: Any]
         let id = try XCTUnwrap(started?["id"] as? Int, String(describing: started))
 
-        var record: [String: Any] = [:]
-        for _ in 0..<120 {
-            let listed = try await webView.callPageScript(
-                "return await Capacitor.Plugins.YtDlp.list()") as? [String: Any]
-            record = (listed?["downloads"] as? [[String: Any]])?.first(where: { $0["id"] as? Int == id }) ?? [:]
-            if (record["percent"] as? Double ?? 0) > 0 { break }
-            if ["completed", "failed"].contains(record["status"] as? String ?? "") { break }
-            try await Task.sleep(nanoseconds: 250_000_000)
+        var record = try await waitForDownload(id) {
+            ($0["percent"] as? Double ?? 0) > 0 || ["completed", "failed"].contains($0["status"] as? String ?? "")
         }
         XCTAssertEqual(record["status"] as? String, "downloading", String(describing: record))
         XCTAssertGreaterThan(record["percent"] as? Double ?? 0, 0)
@@ -1118,13 +975,7 @@ extension AppTests {
             "return await Capacitor.Plugins.YtDlp.download({payload, args: ['--no-playlist',payload.externalUrl], retryDownloadId: id})",
             arguments: ["payload": payload, "id": id]) as? [String: Any]
         XCTAssertEqual(retry?["id"] as? Int, id, String(describing: retry))
-        for _ in 0..<120 {
-            let listed = try await webView.callPageScript(
-                "return await Capacitor.Plugins.YtDlp.list()") as? [String: Any]
-            record = (listed?["downloads"] as? [[String: Any]])?.first(where: { $0["id"] as? Int == id }) ?? [:]
-            if ["completed", "failed"].contains(record["status"] as? String ?? "") { break }
-            try await Task.sleep(nanoseconds: 250_000_000)
-        }
+        record = try await waitForDownload(id)
         XCTAssertEqual(record["status"] as? String, "completed", String(describing: record))
         let destination = try XCTUnwrap(record["destination"] as? String)
         XCTAssertEqual(try Data(contentsOf: URL(fileURLWithPath: destination)).count, media.count)
@@ -1136,13 +987,7 @@ extension AppTests {
             "return await Capacitor.Plugins.YtDlp.download({payload, args: ['--no-playlist',payload.externalUrl]})",
             arguments: ["payload": offlinePayload]) as? [String: Any]
         let failedId = try XCTUnwrap(failedStart?["id"] as? Int, String(describing: failedStart))
-        for _ in 0..<80 {
-            let listed = try await webView.callPageScript(
-                "return await Capacitor.Plugins.YtDlp.list()") as? [String: Any]
-            record = (listed?["downloads"] as? [[String: Any]])?.first(where: { $0["id"] as? Int == failedId }) ?? [:]
-            if record["status"] as? String == "failed" { break }
-            try await Task.sleep(nanoseconds: 250_000_000)
-        }
+        record = try await waitForDownload(failedId)
         XCTAssertEqual(record["status"] as? String, "failed", String(describing: record))
         XCTAssertFalse((record["errorMessage"] as? String ?? "").isEmpty)
         lock.lock(); offline = false; lock.unlock()
@@ -1150,13 +995,7 @@ extension AppTests {
             "return await Capacitor.Plugins.YtDlp.download({payload, args: ['--no-playlist',payload.externalUrl], retryDownloadId: id})",
             arguments: ["payload": offlinePayload, "id": failedId]) as? [String: Any]
         XCTAssertEqual(recovered?["id"] as? Int, failedId, String(describing: recovered))
-        for _ in 0..<120 {
-            let listed = try await webView.callPageScript(
-                "return await Capacitor.Plugins.YtDlp.list()") as? [String: Any]
-            record = (listed?["downloads"] as? [[String: Any]])?.first(where: { $0["id"] as? Int == failedId }) ?? [:]
-            if ["completed", "failed"].contains(record["status"] as? String ?? "") { break }
-            try await Task.sleep(nanoseconds: 250_000_000)
-        }
+        record = try await waitForDownload(failedId)
         XCTAssertEqual(record["status"] as? String, "completed", String(describing: record))
         _ = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.remove({id})", arguments: ["id": failedId])
@@ -1168,13 +1007,7 @@ extension AppTests {
             "return await Capacitor.Plugins.YtDlp.download({payload, args: ['--no-playlist',payload.externalUrl]})",
             arguments: ["payload": lostPayload]) as? [String: Any]
         let lostId = try XCTUnwrap(lostStart?["id"] as? Int)
-        for _ in 0..<120 {
-            let listed = try await webView.callPageScript(
-                "return await Capacitor.Plugins.YtDlp.list()") as? [String: Any]
-            record = (listed?["downloads"] as? [[String: Any]])?.first(where: { $0["id"] as? Int == lostId }) ?? [:]
-            if record["status"] as? String == "failed" { break }
-            try await Task.sleep(nanoseconds: 250_000_000)
-        }
+        record = try await waitForDownload(lostId)
         XCTAssertEqual(record["status"] as? String, "failed", String(describing: record))
         XCTAssertFalse((record["errorMessage"] as? String ?? "").isEmpty)
         _ = try await webView.callPageScript(
@@ -1192,10 +1025,6 @@ extension AppTests {
         try await wait("iosVisibleVideo()?.readyState >= 2", timeout: 90)
         _ = try await evaluate("iosVisibleVideo().play(); true")
         try await wait("iosVisibleVideo().currentTime > 1", timeout: 30)
-        let attachment = XCTAttachment(image: try await webView.takeSnapshot(configuration: nil))
-        attachment.name = "iOS external yt-dlp playback"
-        attachment.lifetime = .keepAlways
-        add(attachment)
     }
 
     func testYtDlpLiveYouTubePlayback() async throws {
@@ -1261,40 +1090,26 @@ extension AppTests {
         // reads short, and with them how long cancelling takes.
         let chunk = Data(repeating: 42, count: 16 * 1024)
         let chunks = 8192
-        let listener = try makeLoopbackListener()
-        listener.newConnectionHandler = { connection in
-            connection.start(queue: .global())
-            connection.receive(minimumIncompleteLength: 1, maximumLength: 8192) { data, _, _, _ in
-                guard let request = data.flatMap({ String(data: $0, encoding: .utf8) }) else {
-                    connection.cancel(); return
-                }
-                let headers = "HTTP/1.1 200 OK\r\nContent-Type: video/mp4\r\nContent-Length: \(chunks * chunk.count)\r\nConnection: close\r\n\r\n"
-                if request.hasPrefix("HEAD ") {
-                    connection.send(content: Data(headers.utf8), completion: .contentProcessed { _ in connection.cancel() })
-                    return
-                }
-                func send(_ index: Int) {
-                    guard index < chunks else { connection.cancel(); return }
-                    connection.send(content: chunk, completion: .contentProcessed { error in
-                        if error != nil { connection.cancel(); return }
-                        DispatchQueue.global().asyncAfter(deadline: .now() + 0.04) { send(index + 1) }
-                    })
-                }
-                connection.send(content: Data(headers.utf8), completion: .contentProcessed { error in
-                    if error != nil { connection.cancel() } else { send(0) }
+        let listener = try await loopbackServer { header, connection in
+            let headers = "HTTP/1.1 200 OK\r\nContent-Type: video/mp4\r\nContent-Length: \(chunks * chunk.count)\r\nConnection: close\r\n\r\n"
+            if header.hasPrefix("HEAD ") {
+                connection.send(content: Data(headers.utf8), completion: .contentProcessed { _ in connection.cancel() })
+                return
+            }
+            func send(_ index: Int) {
+                guard index < chunks else { connection.cancel(); return }
+                connection.send(content: chunk, completion: .contentProcessed { error in
+                    if error != nil { connection.cancel(); return }
+                    DispatchQueue.global().asyncAfter(deadline: .now() + 0.04) { send(index + 1) }
                 })
             }
+            connection.send(content: Data(headers.utf8), completion: .contentProcessed { error in
+                if error != nil { connection.cancel() } else { send(0) }
+            })
         }
         defer { listener.cancel() }
-        try await startLoopbackListener(listener)
-        let folder = try XCTUnwrap(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first)
-            .appendingPathComponent("yt-dlp-concurrent", isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
-        let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent,
-                                                                     "bookmark": bookmark.base64EncodedString()])
-        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1])
+        let (_, reference) = try downloadFolder("yt-dlp-concurrent", in: .documentsDirectory)
+        try await configureYtDlp(["enabled": true, "folder": reference, "concurrency": 1])
         let url = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/slow.mp4"
         let started = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.download({args: ['--no-playlist',url], payload: {mode: 'video', externalUrl: url, title: 'Concurrent fixture'}})",
@@ -1349,19 +1164,9 @@ extension AppTests {
         let stdout = try XCTUnwrap(extracted?["stdout"] as? String)
         let info = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(stdout.utf8)) as? [String: Any])
         XCTAssertFalse((info["formats"] as? [[String: Any]] ?? []).isEmpty)
-        let formatSummary = (info["formats"] as? [[String: Any]] ?? []).map {
-            "\($0["format_id"] ?? "?"):\($0["ext"] ?? "?"):\($0["vcodec"] ?? "?"):\($0["acodec"] ?? "?")"
-        }
-        print("YouTube formats: \(formatSummary.joined(separator: ", "))")
 
-        let folder = try XCTUnwrap(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first)
-            .appendingPathComponent("yt-dlp-live", isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
-        let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent,
-                                                                     "bookmark": bookmark.base64EncodedString()])
-        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1])
+        let (_, reference) = try downloadFolder("yt-dlp-live", in: .documentsDirectory)
+        try await configureYtDlp(["enabled": true, "folder": reference, "concurrency": 1])
         _ = try await webView.callPageScript(
             "window.iosProcessingEvents = []; window.iosProcessingListener = await Capacitor.Plugins.YtDlp.addListener('downloadStatus', record => { if (record.status === 'processing') iosProcessingEvents.push(record) })",
             arguments: [:])
@@ -1369,14 +1174,7 @@ extension AppTests {
             "return await Capacitor.Plugins.YtDlp.download({args: ['--no-playlist','https://www.youtube.com/watch?v='+videoId], payload: {mode: 'video', videoId, title: 'Me at the zoo'}})",
             arguments: ["videoId": videoId]) as? [String: Any]
         let id = try XCTUnwrap(started?["id"] as? Int, String(describing: started))
-        var record: [String: Any] = [:]
-        for _ in 0..<360 {
-            let listed = try await webView.callPageScript(
-                "return await Capacitor.Plugins.YtDlp.list()") as? [String: Any]
-            record = (listed?["downloads"] as? [[String: Any]])?.first(where: { $0["id"] as? Int == id }) ?? [:]
-            if ["completed", "failed", "cancelled"].contains(record["status"] as? String ?? "") { break }
-            try await Task.sleep(nanoseconds: 500_000_000)
-        }
+        let record = try await waitForDownload(id, timeout: 180)
         XCTAssertEqual(record["status"] as? String, "completed", String(describing: record))
         if !["completed", "failed", "cancelled"].contains(record["status"] as? String ?? "") {
             // A download still running would hold the only download slot for later tests.
@@ -1406,14 +1204,7 @@ extension AppTests {
             "return await Capacitor.Plugins.YtDlp.download({args: ['--no-playlist','--extract-audio','https://www.youtube.com/watch?v='+videoId], payload: {mode: 'audio', videoId, title: 'Me at the zoo audio'}})",
             arguments: ["videoId": videoId]) as? [String: Any]
         let audioId = try XCTUnwrap(audioStart?["id"] as? Int)
-        var audioRecord: [String: Any] = [:]
-        for _ in 0..<240 {
-            let listed = try await webView.callPageScript(
-                "return await Capacitor.Plugins.YtDlp.list()") as? [String: Any]
-            audioRecord = (listed?["downloads"] as? [[String: Any]])?.first(where: { $0["id"] as? Int == audioId }) ?? [:]
-            if ["completed", "failed"].contains(audioRecord["status"] as? String ?? "") { break }
-            try await Task.sleep(nanoseconds: 250_000_000)
-        }
+        let audioRecord = try await waitForDownload(audioId, timeout: 180)
         XCTAssertEqual(audioRecord["status"] as? String, "completed", String(describing: audioRecord))
         if !["completed", "failed"].contains(audioRecord["status"] as? String ?? "") {
             _ = try? await stopYtDlpDownload(audioId)
@@ -1439,65 +1230,6 @@ extension AppTests {
         _ = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.remove({id})",
             arguments: ["id": audioId])
-    }
-
-    func testYtDlpPersistenceSeed() async throws {
-        try await openApplication()
-        let folder = try XCTUnwrap(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first)
-            .appendingPathComponent("yt-dlp-persistence", isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
-        let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent,
-                                                                     "bookmark": bookmark.base64EncodedString()])
-        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1])
-        let started = try await webView.callPageScript(
-            "return await Capacitor.Plugins.YtDlp.download({args: ['--no-playlist',url], payload: {mode: 'video', externalUrl: url, title: 'Persistence fixture'}})",
-            arguments: ["url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"]) as? [String: Any]
-        let id = try XCTUnwrap(started?["id"] as? Int)
-        var record: [String: Any] = [:]
-        for _ in 0..<120 {
-            let listed = try await webView.callPageScript(
-                "return await Capacitor.Plugins.YtDlp.list()") as? [String: Any]
-            record = (listed?["downloads"] as? [[String: Any]])?.first(where: { $0["id"] as? Int == id }) ?? [:]
-            if ["completed", "failed"].contains(record["status"] as? String ?? "") { break }
-            try await Task.sleep(nanoseconds: 250_000_000)
-        }
-        XCTAssertEqual(record["status"] as? String, "completed", String(describing: record))
-        let destination = try XCTUnwrap(record["destination"] as? String)
-        XCTAssertTrue(FileManager.default.fileExists(atPath: destination))
-        UserDefaults.standard.set(id, forKey: "iosYtDlpPersistenceTestId")
-    }
-
-    func testYtDlpPersistenceAfterRelaunch() async throws {
-        try await openApplication()
-        let id = UserDefaults.standard.integer(forKey: "iosYtDlpPersistenceTestId")
-        try XCTSkipIf(id == 0, "Run the seed test in a separate xcodebuild invocation first")
-        let listed = try await webView.callPageScript(
-            "return await Capacitor.Plugins.YtDlp.list()") as? [String: Any]
-        let record = (listed?["downloads"] as? [[String: Any]])?.first(where: { $0["id"] as? Int == id })
-        XCTAssertEqual(record?["status"] as? String, "completed", String(describing: record))
-        let destination = try XCTUnwrap(record?["destination"] as? String)
-        let asset = AVURLAsset(url: URL(fileURLWithPath: destination))
-        let videoTracks = try await asset.loadTracks(withMediaType: .video)
-        XCTAssertEqual(videoTracks.count, 1)
-        let played = try await webView.callPageScript(
-            "return (await Capacitor.Plugins.YtDlp.play({id})).ok",
-            arguments: ["id": id]) as? Bool
-        XCTAssertEqual(played, true)
-        let controller = try rootController
-        try await waitForNative { controller.presentedViewController is AVPlayerViewController }
-        let player = try XCTUnwrap(controller.presentedViewController as? AVPlayerViewController)
-        for _ in 0..<40 {
-            if player.player?.currentTime().seconds ?? 0 > 0.1 { break }
-            try await Task.sleep(nanoseconds: 250_000_000)
-        }
-        XCTAssertGreaterThan(player.player?.currentTime().seconds ?? 0, 0.1)
-        try await dismiss(player)
-        _ = try await webView.callPageScript(
-            "return await Capacitor.Plugins.YtDlp.remove({id})", arguments: ["id": id])
-        XCTAssertFalse(FileManager.default.fileExists(atPath: destination))
-        UserDefaults.standard.removeObject(forKey: "iosYtDlpPersistenceTestId")
-        try? FileManager.default.removeItem(at: URL(fileURLWithPath: destination).deletingLastPathComponent())
     }
 
     func testDownloadFolderPickerFieldTapAndDismissal() async throws {

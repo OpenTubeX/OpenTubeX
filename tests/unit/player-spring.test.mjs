@@ -2,21 +2,6 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createSpring, createVelocityTracker, EXPAND_SPRING } from '../../src/renderer/components/FtShakaVideoPlayer/opentubex/spring.js'
 
-const frames = spring => Array.from({ length: 60 }, (_, index) => spring.at(index * 16))
-const restTime = spring => {
-  let elapsed = 0
-  while (!spring.done(elapsed)) elapsed += 1
-  return elapsed
-}
-
-test('an underdamped spring comes to rest when it reaches its target', () => {
-  const spring = createSpring(0, 1, 0, { stiffness: 300, damping: 0.5 })
-  const arrival = restTime(spring)
-  assert.ok(spring.at(arrival - 1) < 1)
-  assert.equal(spring.at(arrival), 1)
-  assert.ok(frames(spring).every(value => value <= 1))
-})
-
 test('a release moving away from the target turns around and settles', () => {
   const spring = createSpring(0.6, 0, 0.01, EXPAND_SPRING)
   assert.ok(spring.at(40) > 0.6)

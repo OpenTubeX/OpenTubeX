@@ -1,27 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import vm from 'node:vm'
 import test from 'node:test'
 import { createStore } from 'vuex'
-import { reconcilePendingTabOrder } from '../../src/renderer/tabs/pendingTabOrder.js'
-import { cloneRoute, normalizeRoute } from '../../src/renderer/tabs/routes.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const source = readFileSync(new URL('../../src/renderer/store/modules/tabs.js', import.meta.url), 'utf8')
-  .replace(/^import .*\n/gm, '')
-  .replace(/^export default /m, 'const module = ')
-  .replace(/^export /gm, '')
-
-function createTabStore() {
-  const module = vm.runInNewContext(`${source}; module`, {
-    URL,
-    URLSearchParams,
-    cloneRoute,
-    normalizeRoute,
-    DEFAULT_VIDEO_ZOOM: 1,
-    reconcilePendingTabOrder,
-  })
-  return createStore(module)
-}
+// The store module changes the state object that it exports, so every store loads its own.
+const createTabStore = async () => createStore((await loadModule('src/renderer/store/modules/tabs.js')).default)
 
 function snapshot(count = 100) {
   return {
@@ -36,8 +19,8 @@ function snapshot(count = 100) {
   }
 }
 
-test('metadata updates preserve unrelated tab objects and collections', () => {
-  const store = createTabStore()
+test('metadata updates preserve unrelated tab objects and collections', async () => {
+  const store = await createTabStore()
   const payload = snapshot()
   store.commit('setTabsState', payload)
   const before = store.getters.getTabs.slice()
@@ -57,8 +40,8 @@ test('metadata updates preserve unrelated tab objects and collections', () => {
   assert.equal(store.getters.getTabs, tabs, 'an unchanged snapshot does not invalidate the tab list')
 })
 
-test('tab ID lookup indexes once and follows additions, removals and navigation', () => {
-  const store = createTabStore()
+test('tab ID lookup indexes once and follows additions, removals and navigation', async () => {
+  const store = await createTabStore()
   const payload = snapshot()
   let reads = 0
   store.commit('setTabsState', payload)
@@ -76,8 +59,8 @@ test('tab ID lookup indexes once and follows additions, removals and navigation'
   assert.equal(store.getters.getTabById('new').id, 'new')
 })
 
-test('stable snapshots retain local navigation and acknowledge optimistic reorders', () => {
-  const store = createTabStore()
+test('stable snapshots retain local navigation and acknowledge optimistic reorders', async () => {
+  const store = await createTabStore()
   const payload = snapshot(2)
   store.commit('setTabsState', payload)
   store.commit('setTabNavigation', { tabId: 'tab-0', route: { path: '/home' }, history: [{ route: { path: '/home' } }], historyIndex: 0 })
@@ -93,8 +76,8 @@ test('stable snapshots retain local navigation and acknowledge optimistic reorde
   assert.equal(store.getters.getTabById('tab-0').route.path, '/history')
 })
 
-test('unloading and reloading a tab keeps its back and forward history', () => {
-  const store = createTabStore()
+test('unloading and reloading a tab keeps its back and forward history', async () => {
+  const store = await createTabStore()
   const payload = snapshot(1)
   store.commit('setTabsState', payload)
   store.commit('setTabNavigation', {
@@ -117,8 +100,8 @@ test('unloading and reloading a tab keeps its back and forward history', () => {
   }
 })
 
-test('tabs dropped into a group stay there until main acknowledges the drop, through later reorders', () => {
-  const store = createTabStore()
+test('tabs dropped into a group stay there until main acknowledges the drop, through later reorders', async () => {
+  const store = await createTabStore()
   store.commit('setTabsState', snapshot(3))
   store.commit('reorderTabsOptimistically', { tabIds: ['tab-1', 'tab-0', 'tab-2'], requestId: 'join', groupChanges: { 'tab-1': 'group' } })
   store.commit('reorderTabsOptimistically', { tabIds: ['tab-1', 'tab-2', 'tab-0'], requestId: 'move', groupChanges: null })

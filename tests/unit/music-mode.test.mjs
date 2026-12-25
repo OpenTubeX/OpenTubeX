@@ -1,16 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import vm from 'node:vm'
-import { channelPreferences } from '../helpers/channel-preferences.mjs'
-import { watchSource as source } from '../helpers/watch-source.mjs'
 
-function watchMethod(name, globals = {}) {
-  const start = source.indexOf(`    ${name}`)
-  const end = source.indexOf('\n    },', start)
-  return vm.runInNewContext(`({ ${source.slice(start, end)}\n} })`, globals)
-}
-const { startTimeSeconds } = watchMethod('startTimeSeconds:')
-const { initializePlaybackRate } = watchMethod('initializePlaybackRate()', { getSavedChannelPreference: channelPreferences.getSavedChannelPreference })
+import { loadModule } from '../helpers/load-module.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
+
+const { getSavedChannelPreference } = await loadModule('src/renderer/helpers/channel-preferences.js')
+const { computed: { startTimeSeconds }, methods: { initializePlaybackRate, openSubscriptionShort } } = await loadWatch({ getSavedChannelPreference })
 const view = {
   isLoading: false,
   isLive: false,
@@ -43,7 +38,6 @@ test('music mode preserves explicit seeks and playback recovery positions', () =
 })
 
 test('music mode ignores cached progress when navigating between Shorts', () => {
-  const { openSubscriptionShort } = watchMethod('openSubscriptionShort(target)')
   for (const musicMode of [true, false]) {
     let destination
     let savedPosition = false

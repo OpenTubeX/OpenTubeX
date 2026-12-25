@@ -120,6 +120,16 @@ function inputClockOffset(session) {
 }
 
 /**
+ * The current time on the input clock in seconds, the unit of CDP touch
+ * timestamps. Touches stamped with it keep their intended durations and
+ * speeds however late a busy device handles them.
+ * @param {import('@playwright/test').CDPSession} session
+ */
+export async function inputClockNow(session) {
+  return (Date.now() + await inputClockOffset(session)) / 1000
+}
+
+/**
  * Taps a point with a touch that lasts 60 ms on the input clock. Each CDP touch
  * resolves only once the page has handled it, so a release sent after the
  * press resolved comes as late as a busy page is slow. Past Chromium's long
@@ -131,16 +141,6 @@ function inputClockOffset(session) {
  * @param {import('@playwright/test').CDPSession} session
  * @param {{ x: number, y: number }} point
  */
-/**
- * The current time on the input clock in seconds, the unit of CDP touch
- * timestamps. Touches stamped with it keep their intended durations and
- * speeds however late a busy device handles them.
- * @param {import('@playwright/test').CDPSession} session
- */
-export async function inputClockNow(session) {
-  return (Date.now() + await inputClockOffset(session)) / 1000
-}
-
 export async function tapOnInputClock(session, point) {
   const timestamp = await inputClockNow(session)
   const press = session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point], timestamp })

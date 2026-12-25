@@ -1,16 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import vm from 'node:vm'
-import { readFile } from 'node:fs/promises'
 import { strToU8, zipSync } from 'fflate'
 import { previewBackupImport, previewNewPipeImport, previewTakeoutImport } from '../../src/renderer/helpers/import-preview.js'
 import { parseTakeoutSubscriptions, parseTakeoutWatchHistory } from '../../src/renderer/helpers/import/takeout.js'
 import { mergeTakeoutHistoryRecord } from '../../src/history.js'
-import { mergeBackupProfile, mergeBackupPlaylist } from '../../src/renderer/helpers/unifiedBackup.js'
-import { processToBeAddedPlaylistVideo } from '../../src/renderer/helpers/playlists.js'
-import { SqliteDatastore } from '../../src/datastores/sqlite.js'
-import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
 import { forEachTakeoutImportEntry, listYouTubeTakeoutZipEntries } from '../../src/renderer/helpers/youtube-takeout-zip.js'
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
+import { setUpComponent } from '../helpers/mount-component.mjs'
 
 /** Set the uncompressed size that the central directory records for the archive's first entry. */
 function setFirstEntrySize(archive, size) {
@@ -94,15 +90,7 @@ test('Takeout preview reports unsupported playlist files while preserving usable
   assert.equal(rows[0].failedFiles, 2)
 })
 
-const component = await readFile(new URL('../../src/renderer/components/Settings/Data/DataSettings.vue', import.meta.url), 'utf8')
-
-function componentSection(startMarker, endMarker) {
-  const start = component.indexOf(startMarker)
-  const end = component.indexOf(endMarker)
-  assert.ok(start >= 0, `Missing component section start: ${startMarker}`)
-  assert.ok(end > start, `Missing or misplaced component section end: ${endMarker}`)
-  return component.slice(start, end)
-}
+const dataSettings = stand => setUpComponent('src/renderer/components/Settings/Data/DataSettings.vue', { stand })
 
 test('Takeout selection opens before decoding and previews only selected categories', async () => {
   const file = { name: 'large-history.zip' }
@@ -110,39 +98,30 @@ test('Takeout selection opens before decoding and previews only selected categor
   const previewCalls = []
   const reads = []
   const errors = []
-  const context = vm.createContext({
-    ref: value => ({ value }),
-    shallowRef: value => ({ value }),
-    computed: getter => ({ get value() { return getter() } }),
-    pickFileWithPicker: async () => file,
+  const settings = await dataSettings({
     platformFiles: { pickFile: async () => file },
     listYouTubeTakeoutZipEntries: async () => entries,
     readImportState: async (categories, scope) => { reads.push({ categories, scope }); return {} },
     // Takeout imports into a separate profile compare with its data.
-    store: { getters: { getActiveDataScope: 'separate' } },
-    primaryProfile: { value: { subscriptions: [] } },
-    IMPORT_DIRECTORY_ID: '',
-    START_IN_DIRECTORY: '',
-    t: key => key,
+    store: { getters: { getActiveDataScope: 'separate', getSubscriptionRootProfile: { subscriptions: [] } } },
+    deepCopy: structuredClone,
     showToast: error => errors.push(error),
     previewTakeoutImport: async (_file, selected) => {
       previewCalls.push(selected)
       return selected.map(entry => ({ category: entry.type, added: 1, existing: 0, skipped: 0 }))
     },
   })
-  vm.runInContext(componentSection('const showTakeoutImport =', 'async function importSelectedTakeoutData()'), context)
-  await context.selectTakeoutZip()
-  assert.equal(vm.runInContext('showTakeoutImport.value', context), true)
+  await settings.selectTakeoutZip()
+  assert.equal(settings.showTakeoutImport.value, true)
   assert.equal(previewCalls.length, 0, 'Opening category selection must not parse history')
   assert.equal(reads.length, 0, 'Opening category selection must not load current history')
-  vm.runInContext('selectedTakeoutTypes.value = ["subscriptions"]', context)
-  await context.previewSelectedTakeoutData()
+  settings.selectedTakeoutTypes.value = ['subscriptions']
+  await settings.previewSelectedTakeoutData()
   assert.deepEqual(previewCalls, [[entries[1]]])
-  assert.deepEqual(Array.from(reads[0].categories), [])
-  assert.equal(reads[0].scope, 'separate')
-  assert.equal(vm.runInContext('takeoutPreviewReady.value', context), true)
-  vm.runInContext('selectedTakeoutTypes.value.push("history")', context)
-  assert.equal(vm.runInContext('takeoutPreviewReady.value', context), false, 'Newly selected categories need a preview before importing')
+  assert.deepEqual(reads, [{ categories: [], scope: 'separate' }])
+  assert.equal(settings.takeoutPreviewReady.value, true)
+  settings.selectedTakeoutTypes.value.push('history')
+  assert.equal(settings.takeoutPreviewReady.value, false, 'Newly selected categories need a preview before importing')
   assert.deepEqual(errors, [])
 })
 
@@ -153,25 +132,9 @@ test('duplicate backup identities accumulate subscriptions and videos promised b
   }
   const rows = previewBackupImport(data, { profiles: [], playlists: [] })
   assert.equal(rows.find(row => row.unit).added, 2)
-  const store = options => {
-    const driver = createNodeSqliteDriver(':memory:')
-    t.after(() => driver.close())
-    return new SqliteDatastore({ ...options, driver })
-  }
-  const db = { profiles: store(), playlists: store({ childField: 'videos' }) }
-  const handlers = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
-  const { Profiles, Playlists } = vm.runInNewContext(
-    handlers.slice(handlers.indexOf('async function saveRestoredRecord('), handlers.indexOf('\nclass SearchHistory {')) + '\n({ Profiles, Playlists })',
-    { db, mergeBackupProfile, mergeBackupPlaylist, processToBeAddedPlaylistVideo, crypto }
-  )
-  const context = vm.createContext({
-    backupBusy: { value: false },
-    backupSource: { value: 'opentubex' },
-    backupData: { value: data },
-    selectedBackupSections: { value: ['profiles', 'playlists'] },
-    authorizeAutomaticDownloadRulesWrite: () => null,
+  const { db, Profiles, Playlists } = await loadDatastoreHandlers(t)
+  const settings = await dataSettings({
     DBProfileHandlers: Profiles,
-    normalizeImportedPlaylistThumbnail: async () => {},
     store: {
       getters: { getActiveDataScope: null },
       async dispatch(action, playlists) {
@@ -182,13 +145,10 @@ test('duplicate backup identities accumulate subscriptions and videos promised b
     withDataScope: (_scope, operation) => operation(),
     getDataScope: () => null,
     compactAllDatastores: async () => true,
-    closeBackupImport() {},
-    showToast() {},
-    t: key => key,
   })
-  vm.runInContext(componentSection('async function importUnifiedBackup()', 'const showTakeoutImport'), context)
-  vm.runInContext(componentSection('async function restoreBackupSections(', 'function openBackupExport()'), context)
-  await context.importUnifiedBackup()
+  settings.backupData.value = data
+  settings.selectedBackupSections.value = ['profiles', 'playlists']
+  await settings.importUnifiedBackup()
   assert.deepEqual((await db.profiles.findOneAsync({ _id: 'same-profile' })).subscriptions.map(channel => channel.id), ['A', 'B'])
   assert.deepEqual((await db.playlists.findOneAsync({ _id: 'same-playlist' })).videos.map(video => video.videoId), ['A', 'B'])
 })
@@ -196,7 +156,8 @@ test('duplicate backup identities accumulate subscriptions and videos promised b
 test('a restore while a profile switch is pending, with the other profile selected but not yet loaded, writes each profile\'s history to its own data', async () => {
   const writes = []
   let dataScope = null
-  const context = vm.createContext({
+  const DBHistoryHandlers = { mergeBackup: async () => { writes.push(['mergeBackup', dataScope]) } }
+  const { restoreBackupSections } = await dataSettings({
     // The switch to the separate profile waits for running writes.
     store: {
       getters: { getActiveDataScope: 'separate' },
@@ -208,38 +169,31 @@ test('a restore while a profile switch is pending, with the other profile select
       dataScope = scope
       try { return operation() } finally { dataScope = previous }
     },
-    DBHistoryHandlers: { mergeBackup: async () => { writes.push(['mergeBackup', dataScope]) } },
+    DBHistoryHandlers,
   })
-  vm.runInContext(componentSection('async function restoreBackupSections(', 'function openBackupExport()'), context)
   for (const scope of [null, 'separate']) {
-    await context.restoreBackupSections(scope, new Set(['history']), { history: [{ videoId: 'video' }] })
+    await restoreBackupSections(scope, new Set(['history']), { history: [{ videoId: 'video' }] })
   }
   assert.deepEqual(writes, [['mergeBackup', null], ['mergeBackup', 'separate']])
   // A failed write in another profile's data fails the restore.
-  context.DBHistoryHandlers.mergeBackup = async () => { throw new Error('disk full') }
-  await assert.rejects(context.restoreBackupSections('separate', new Set(['history']), { history: [{ videoId: 'video' }] }), /disk full/)
+  DBHistoryHandlers.mergeBackup = async () => { throw new Error('disk full') }
+  await assert.rejects(restoreBackupSections('separate', new Set(['history']), { history: [{ videoId: 'video' }] }), /disk full/)
 })
 
 test('a backup whose settings fail to save reports them instead of the backup as imported', async () => {
   const toasts = []
-  const context = vm.createContext({
-    backupBusy: { value: false },
-    backupSource: { value: 'opentubex' },
-    backupData: { value: { settings: { uiScale: 125, rememberHistory: false } } },
-    selectedBackupSections: { value: ['settings'] },
-    authorizeAutomaticDownloadRulesWrite: () => null,
+  const settings = await dataSettings({
     applyImportedSettings: async () => ({ total: 2, failed: 1 }),
     compactAllDatastores: async () => true,
     closeBackupImport () { toasts.push('closed') },
     showToast: toast => toasts.push(toast.message),
-    t: (key, values) => values ? `${key} ${JSON.stringify(values)}` : key,
+    useI18n: () => ({ t: (key, values) => values ? `${key} ${JSON.stringify(values)}` : key }),
   })
-  vm.runInContext(componentSection('async function importUnifiedBackup()', 'const showTakeoutImport'), context)
-  vm.runInContext(componentSection('async function restoreBackupSections(', 'function openBackupExport()'), context)
-  vm.runInContext(componentSection('function settingsImportFailureMessage(', 'async function applyImportedSettings('), context)
-  await context.importUnifiedBackup()
+  settings.backupData.value = { settings: { uiScale: 125, rememberHistory: false } }
+  settings.selectedBackupSections.value = ['settings']
+  await settings.importUnifiedBackup()
   assert.deepEqual(toasts, ['Settings.Data Settings.Some settings could not be imported {"failed":1,"total":2}'])
-  assert.equal(context.backupBusy.value, false)
+  assert.equal(settings.backupBusy.value, false)
 })
 
 test('watch history with empty subtitles imports the record counted in the preview', async () => {
@@ -248,15 +202,12 @@ test('watch history with empty subtitles imports the record counted in the previ
   const rows = await previewTakeoutImport(file, await listYouTubeTakeoutZipEntries(file), { history: [] })
   assert.equal(rows[0].added, 1)
   let imported
-  const context = vm.createContext({
-    store: { dispatch: async (action, payload) => { imported = { action, ...payload }; return true } },
-    showToast() {},
-    t: key => key,
+  const { runImport } = await dataSettings({
+    store: { getters: {}, dispatch: async (action, payload) => { imported = { action, ...payload }; return true } },
     getDataScope: () => null,
   })
-  vm.runInContext(componentSection('function createImportWarnings()', 'const subscriptionsExportOptions'), context)
   // Like the Takeout ZIP import
-  await context.runImport('history', parseTakeoutWatchHistory([record]), 'takeout')
+  await runImport('history', parseTakeoutWatchHistory([record]), 'takeout')
   // The datastore merges the records with the saved ones
   assert.equal(imported.action, 'importHistory')
   assert.equal(imported.rule, 'takeout')
@@ -366,11 +317,11 @@ test('preview reports existing generated playlist names as merge targets on repe
       { _id: 'second', playlistName: 'List (2)', videos: [{ videoId: 'zzzzzzzzzzz', timeAdded: 10 }] },
     ]
   }
-  const context = vm.createContext({
+  const { importExternalPlaylist } = await dataSettings({
     allPlaylists: playlists,
     deepCopy: structuredClone,
-    processToBeAddedPlaylistVideo() {},
     store: {
+      getters: {},
       dispatch: async (action, playlist) => {
         assert.equal(action, 'importPlaylist', 'Matching names must merge rather than create renamed duplicates')
         const index = playlists.value.findIndex(saved => saved._id === playlist._id)
@@ -378,11 +329,10 @@ test('preview reports existing generated playlist names as merge targets on repe
       }
     },
   })
-  vm.runInContext(componentSection('async function importExternalPlaylist(', 'async function importPlaylists()'), context)
   for (let attempt = 0; attempt < 2; attempt++) {
     const preview = await previewTakeoutImport(file, paths, { playlists: playlists.value })
     assert.deepEqual(counts(preview[0]), [0, 2, 0])
-    await forEachTakeoutImportEntry(file, new Set(['playlists']), paths, entry => context.importExternalPlaylist(entry.playlist), error => { throw error })
+    await forEachTakeoutImportEntry(file, new Set(['playlists']), paths, entry => importExternalPlaylist(entry.playlist), error => { throw error })
     assert.equal(playlists.value.length, 2)
     assert.deepEqual(Array.from(playlists.value[1].videos, video => video.videoId), ['zzzzzzzzzzz', 'lmnopqrstuv'])
   }

@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 
-const source = await readFile(new URL('../../src/renderer/components/NavigationCustomizer/NavigationCustomizer.vue', import.meta.url), 'utf8')
-const start = source.indexOf('async function updateItems(')
-const updateItemsSource = source.slice(start, source.indexOf('\nasync function addItem(', start))
+import { mountComponent } from '../helpers/mount-component.mjs'
 
 for (const electron of [true, false]) {
   for (const homeRetained of [true, false]) {
@@ -23,10 +19,15 @@ for (const electron of [true, false]) {
           }
         },
       }
-      const updateItems = vm.compileFunction(`${updateItemsSource}\nreturn updateItems`, ['store', 'process', 'route', 'router'])(
-        store, { env: { IS_ELECTRON: electron } }, { path: '/home' },
-        { replace: async ({ path }) => calls.push(path) },
-      )
+      const { bindings: { updateItems } } = await mountComponent('src/renderer/components/NavigationCustomizer/NavigationCustomizer.vue', {
+        stand: {
+          listenForOutsidePress: () => () => {},
+          store,
+          process: { env: { IS_ELECTRON: electron } },
+          useRoute: () => ({ path: '/home' }),
+          useRouter: () => ({ replace: async ({ path }) => calls.push(path) }),
+        },
+      })
       assert.equal(await updateItems(['home', 'subscriptions']), false)
       assert.deepEqual(calls, homeRetained
         ? ['updateNavigationItems']

@@ -147,8 +147,9 @@ async function profileEntrySizes(directoryPath) {
     throw error
   }
 
+  // An entry that can't be read is not a number, and neither is any sum with it, so the others stay known
   return new Map(await Promise.all(entries.map(async entry => (
-    [entry, await entrySize(join(directoryPath, entry))]
+    [entry, await readSize(() => entrySize(join(directoryPath, entry)), entry) ?? NaN]
   ))))
 }
 
