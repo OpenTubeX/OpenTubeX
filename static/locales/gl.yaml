@@ -804,7 +804,7 @@ Video:
   Scroll to Bottom: Desprácese ata abaixo
   Upcoming: Próximamente
 #& Playlists
-  IP block: YouTube bloqueou o teu enderezo IP para ver vídeos. Proba trocar a outro VPN ou proxy.
+  IP block: YouTube bloqueou o teu enderezo IP para ver vídeos, ou pode que neste vídeo aparezan menores e YouTube limite o acceso para os usuarios que non iniciaron sesión. Se se trata dun bloqueo de IP, proba a cambiar a outro VPN ou proxy.
   MembersOnly: Os vídeos só para membros non se poden ver en OpenTubeX, xa que requiren iniciar sesión en Google e unha subscrición de pago á canle do creador.
   AgeRestricted: Os vídeos con restrición de idade non se poden ver en OpenTubeX, xa que requiren iniciar sesión en Google e usar unha conta de YouTube verificada por idade.
   DRMProtected: Os vídeos protexidos con DRM non se poden reproducir en OpenTubeX, xa que requiren compoñentes propietarios e de código pechado. Se queres ver este vídeo, faino no sitio oficial de YouTube nun navegador compatible con DRM.

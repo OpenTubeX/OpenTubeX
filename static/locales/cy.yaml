@@ -885,7 +885,7 @@ Video:
   AgeRestricted: Nid oes modd gwylio fideos â chyfyngiad oedran gyda OpenTubeX gan fod angen mewngofnodi Google a defnyddio cyfrif YouTube a ddilysir yn ôl oedran arnynt.
   MembersOnly: Nid oes modd gwylio fideos aelodau-yn-unig gyda OpenTubeX gan fod angen mewngofnodi Google ac aelodaeth â thâl i sianel yr llwythwr.
   Unlisted: Heb ei restru
-  IP block: Mae YouTube wedi rhwystro'ch cyfeiriad IP rhag gwylio fideos. Ceisiwch newid i VPN neu ddirprwy arall.
+  IP block: Mae YouTube wedi rhwystro'ch cyfeiriad IP rhag gwylio fideos, neu gall y fideo hwn gynnwys pobl dan oed, ac nid yw YouTube yn gadael i ddefnyddwyr sydd heb fewngofnodi ei wylio. Os mai rhwystr IP yw hwn, ceisiwch newid i VPN neu ddirprwy arall.
   DeArrow:
     Show Modified Details: Dangos Manylion Addasedig
     Show Original Details: Dangos Manylion Gwreiddiol
