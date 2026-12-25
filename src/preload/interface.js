@@ -137,8 +137,6 @@ function requestDatastore(channel, action, data, { scope = null, replacesState =
 const datastoreRequests = channel => (action, data, options) => requestDatastore(channel, action, data, options)
 
 let currentUpdateSearchInputTextListener
-/** @type {(() => void) | undefined} */
-let removeCurrentYtDlpBinaryDownloadProgressListener
 const castProgressListeners = new Map()
 
 /**
@@ -1070,18 +1068,6 @@ export default {
   },
 
   /**
-   * Only one listener can be active at a time, pass null to remove it again
-   * @param {((progress: { binary: 'yt-dlp' | 'ffmpeg', percent: number | null, inProgress: boolean }) => void) | null} handler
-   */
-  setYtDlpBinaryDownloadProgressListener: (handler) => {
-    removeCurrentYtDlpBinaryDownloadProgressListener?.()
-    removeCurrentYtDlpBinaryDownloadProgressListener = handler
-      ? subscribeToYtDlpBinaryDownloadProgress(handler)
-      : undefined
-  },
-
-  /**
-   * Adds a binary download progress listener without replacing other listeners
    * @param {(progress: { binary: 'yt-dlp' | 'ffmpeg', percent: number | null, inProgress: boolean }) => void} handler
    * @returns {() => void}
    */

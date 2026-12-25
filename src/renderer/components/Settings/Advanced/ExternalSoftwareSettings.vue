@@ -614,10 +614,12 @@ function updateBinaryDownloadProgress(progress) {
   }
 }
 
+let removeProgressListener
+
 onMounted(() => {
   refreshBinariesInfo()
 
-  ytDlp.setYtDlpBinaryDownloadProgressListener((progress) => {
+  removeProgressListener = ytDlp.addYtDlpBinaryDownloadProgressListener((progress) => {
     const inProgress = progress.binary === 'yt-dlp'
       ? ytDlpBinaryDownloadInProgress
       : ffmpegBinaryDownloadInProgress
@@ -646,7 +648,7 @@ onBeforeUnmount(() => {
   managedInfoRequestId++
   activeBinaryDownloads.clear()
   binaryDownloadPercentages.clear()
-  ytDlp.setYtDlpBinaryDownloadProgressListener(null)
+  removeProgressListener()
 })
 
 // Re-check path-dependent system binaries after edits. Source switches use
