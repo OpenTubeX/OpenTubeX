@@ -62,6 +62,19 @@ async function clearLastViewedPlaylist(dispatch, action, payload) {
 }
 
 /**
+ * Also waits for the history, which knows the copy of a video that was last played.
+ * @param {{ dispatch: Function, state: { playlistsDeferred: boolean } }} context
+ */
+async function whenPlaylistVideosRemovable(context) {
+  await whenPlaylistsWritable(context)
+  try {
+    await context.dispatch('ensureHistoryLoaded')
+  } catch {
+    // `clearLastViewedPlaylist` loads it again, and stops the removal if that fails too
+  }
+}
+
+/**
  * The removed videos whose history entries have to forget the playlist: those
  * it has no other copy of, and those last played from a removed copy.
  * @param {{ videos: any[] } | undefined} playlist
@@ -867,7 +880,7 @@ const actions = {
 
   async removeVideo({ commit, dispatch, rootGetters, state }, payload) {
     try {
-      await whenPlaylistsWritable({ dispatch, state })
+      await whenPlaylistVideosRemovable({ dispatch, state })
       const { _id, videoId, playlistItemId } = payload
       const playlist = state.playlists.find(playlist => playlist._id === _id)
       const snapshot = youTubeSnapshot(playlist)
@@ -897,7 +910,7 @@ const actions = {
   },
 
   async removeVideos({ commit, dispatch, rootGetters, state }, payload) {
-    await whenPlaylistsWritable({ dispatch, state })
+    await whenPlaylistVideosRemovable({ dispatch, state })
     const { _id, playlistItemIds } = payload
     const playlist = state.playlists.find(playlist => playlist._id === _id)
     const snapshot = youTubeSnapshot(playlist)

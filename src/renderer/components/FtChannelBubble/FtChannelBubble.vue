@@ -7,12 +7,11 @@
     :data-tab-title="channelName"
   >
     <FtRetryImage
-      v-if="channelThumbnail != null && !thumbnailLoadFailed"
+      v-if="channelThumbnail != null"
       :fallback-icon="['fas', 'circle-user']"
       class="bubble"
       :src="channelThumbnail"
       alt=""
-      @error="handleThumbnailError"
     />
     <FtIcon
       v-else
@@ -39,12 +38,11 @@
     @keydown.space.enter.prevent="handleClick"
   >
     <FtRetryImage
-      v-if="channelThumbnail != null && !thumbnailLoadFailed"
+      v-if="channelThumbnail != null"
       :fallback-icon="['fas', 'circle-user']"
       class="bubble"
       :src="channelThumbnail"
       alt=""
-      @error="handleThumbnailError"
     />
     <FtIcon
       v-else
@@ -73,7 +71,7 @@
 <script setup>
 import FtRetryImage from '../FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
-import { ref, useId, watch } from 'vue'
+import { useId } from 'vue'
 
 const props = defineProps({
   channelId: {
@@ -104,20 +102,11 @@ const props = defineProps({
 })
 
 const id = useId()
-const thumbnailLoadFailed = ref(false)
-
-watch(() => props.channelThumbnail, () => {
-  thumbnailLoadFailed.value = false
-})
 
 const emit = defineEmits(['change'])
 
 function handleClick() {
   emit('change', !props.selected)
-}
-
-function handleThumbnailError() {
-  thumbnailLoadFailed.value = true
 }
 </script>
 

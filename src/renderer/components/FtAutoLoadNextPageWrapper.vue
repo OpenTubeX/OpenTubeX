@@ -99,7 +99,7 @@ const observeVisibilityOptions = computed(() => {
   line-height: 1.5;
   text-align: center;
   cursor: pointer;
-  transition: background-color var(--motion-fast-effects), color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
+  transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
 }
 
 :slotted(.getNextPage:hover),

@@ -1672,6 +1672,7 @@ async function getChannelVideosLocal() {
         return
       }
 
+      showVideoSortBy.value = true
       latestVideos.value = parseInRequestLanguage(playlist, () => parseLocalPlaylistVideos(playlist.items, id.value))
       videoContinuationData.value = playlist.has_continuation ? playlist : null
       tabApiUsed.set('videos', 'local')

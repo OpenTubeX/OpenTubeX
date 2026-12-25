@@ -196,7 +196,7 @@
           :icon="['fas', 'arrows-rotate']"
           variant="filled"
           theme="primary"
-          @click="load"
+          @click="load().then(highlightRequestedVideo)"
         />
       </FtStatusMessage>
     </FtCard>

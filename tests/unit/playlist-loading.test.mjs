@@ -269,12 +269,17 @@ test('removing a copy of a video keeps the history entry of the copy that stays'
   const { context, db, dispatch, load } = await fixture([{ ...playlist('custom', 'Custom'), videos: copies }])
   await load()
   const forgotten = []
-  context.dispatch = async (name, { videoIds }) => {
+  // Startup defers the history, which has to load before it tells the played copy
+  context.rootGetters.getHistoryCacheById = {}
+  context.dispatch = async (name, payload) => {
+    if (name === 'ensureHistoryLoaded') {
+      context.rootGetters.getHistoryCacheById = { copied: { lastViewedPlaylistItemId: 'b' } }
+      return true
+    }
     assert.equal(name, 'unsetLastViewedPlaylistForVideos')
-    forgotten.push(...videoIds)
+    forgotten.push(...payload.videoIds)
     return true
   }
-  context.rootGetters.getHistoryCacheById = { copied: { lastViewedPlaylistItemId: 'b' } }
 
   await dispatch('removeVideo', { _id: 'custom', videoId: 'copied', playlistItemId: 'a' })
   assert.deepEqual(forgotten, [])
