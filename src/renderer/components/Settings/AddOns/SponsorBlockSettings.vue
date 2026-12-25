@@ -415,8 +415,11 @@ watch([sponsorBlockChannelWhitelist, showSponsorBlockChannels, backendOptions, u
   if (!enabled || !showTags) return
 
   for (const id of ids) {
-    if (getChannelInfo(id) !== null) continue
-    const isWanted = () => !unmounted && sponsorBlockChannelWhitelist.value.includes(id)
+    // SponsorBlock only covers YouTube. Imported settings can name channels of other
+    // platforms, whose servers must not be asked for them.
+    if (!checkYoutubeChannelId(id) || getChannelInfo(id) !== null) continue
+    const isWanted = () => !unmounted && useSponsorBlock.value && showSponsorBlockChannels.value &&
+      sponsorBlockChannelWhitelist.value.includes(id)
     fetchChannelInfo(id, options, { throttle: true, isWanted }).then(info => {
       if (info !== null) loadedChannels.set(id, info)
     })
