@@ -1,5 +1,5 @@
 <template>
-  <div class="actionListControls">
+  <div class="reorderControls">
     <div
       v-if="!reorderOnly"
       ref="itemPickerAnchorRef"
@@ -17,7 +17,7 @@
       <div
         v-if="itemPickerOpen"
         :id="itemPickerId"
-        class="itemPickerPopover"
+        class="itemPickerPopover reorderPicker"
         data-settings-escape-scope
         role="menu"
         tabindex="-1"
@@ -76,7 +76,7 @@
     <li
       v-for="(item, index) in selectedItems"
       :key="item.id"
-      class="selectedAction"
+      class="selectedAction reorderRow"
       v-bind="{ [itemIdAttribute]: item.id }"
       :class="{ dragging: draggedItemId === item.id }"
       :style="rowStyle(item.id)"
@@ -94,7 +94,7 @@
         <FtIcon :icon="['fas', 'grip']" />
       </span>
       <FtIcon
-        class="selectedActionIcon"
+        class="reorderIcon"
         :icon="item.icon"
         aria-hidden="true"
       />
@@ -107,7 +107,6 @@
       </span>
       <div class="itemActions">
         <FtIconButton
-          class="itemAction"
           :title="t('Home Page.Move section up', { section: item.label })"
           :disabled="index === 0"
           :icon="['fas', 'arrow-up']"
@@ -115,7 +114,6 @@
           @click="moveItem(item.id, -1)"
         />
         <FtIconButton
-          class="itemAction"
           :title="t('Home Page.Move section down', { section: item.label })"
           :disabled="index === selectedItems.length - 1"
           :icon="['fas', 'arrow-down']"
@@ -124,7 +122,6 @@
         />
         <FtIconButton
           v-if="!reorderOnly"
-          class="itemAction"
           :title="`${t('Search Bar.Remove')} ${item.label}`"
           :disabled="item.required"
           :icon="['fas', 'xmark']"
@@ -344,41 +341,13 @@ function resetItems() {
 }
 </script>
 
+<style scoped src="./reorderEditor.css" />
+
 <style scoped>
-.actionListControls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  inline-size: 100%;
-  justify-content: center;
-  margin-block-end: 20px;
-  margin-inline: auto;
-  max-inline-size: 720px;
-  position: relative;
-}
-
-.itemPickerPopover {
-  /* The list reaches through the padding, so its scrollbar sits at the edge. */
-  --item-picker-padding: 12px;
-
-  background: var(--card-bg-color);
-  border: 1px solid var(--divider-color);
-  border-radius: var(--shape-corner-large);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
-  box-sizing: border-box;
-  inline-size: min(520px, 100%);
-  inset-block-start: calc(100% + 8px);
-  inset-inline-start: 50%;
-  padding: var(--item-picker-padding);
-  position: absolute;
-  translate: -50% 0;
-  z-index: 20;
-}
-
 .itemPickerList {
   max-block-size: min(50vb, 20rem);
-  margin-inline-end: calc(-1 * var(--item-picker-padding));
-  padding-inline-end: var(--item-picker-padding);
+  margin-inline-end: calc(-1 * var(--reorder-picker-padding));
+  padding-inline-end: var(--reorder-picker-padding);
   overflow-y: auto;
 }
 
@@ -419,8 +388,6 @@ function resetItems() {
   opacity: 0.6;
 }
 
-/* Rows form one segmented group: large outer corners, tight inner ones.
-   A dragged row lifts out of the group with fully rounded corners. */
 .selectedActions {
   display: grid;
   gap: 2px;
@@ -430,23 +397,6 @@ function resetItems() {
   margin-inline: auto;
   max-inline-size: 720px;
   padding: 0;
-}
-
-.selectedAction {
-  --reorder-row-color: color-mix(in srgb, var(--primary-text-color) 6%, var(--card-bg-color));
-  --icon-button-hover-color: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
-  --icon-button-hover-text-color: var(--primary-text-color);
-
-  align-items: center;
-  background: var(--reorder-row-color);
-  border-radius: var(--shape-corner-extra-small);
-  display: grid;
-  grid-template-columns: 44px 24px minmax(0, 1fr) auto;
-  min-block-size: 56px;
-  padding-inline-end: 8px;
-  position: relative;
-  transition: border-radius var(--motion-fast-spatial);
-  user-select: none;
 }
 
 .selectedAction:first-child {
@@ -463,47 +413,8 @@ function resetItems() {
   border-radius: var(--shape-corner-large-increased);
 }
 
-.dragHandle {
-  touch-action: none;
-  align-items: center;
-  align-self: stretch;
-  color: var(--secondary-text-color);
-  cursor: grab;
-  display: flex;
-  inline-size: 44px;
-  justify-content: center;
-}
-
-.dragHandle:active {
-  cursor: grabbing;
-}
-
-.selectedActionIcon {
-  align-items: center;
-  block-size: 20px;
-  color: var(--secondary-text-color);
-  display: flex;
-  inline-size: 20px;
-  justify-content: center;
-}
-
 .disabledLabel {
   color: var(--secondary-text-color);
-}
-
-.itemActions {
-  align-items: center;
-  align-self: stretch;
-  display: flex;
-}
-
-.reorderStatus {
-  block-size: 1px;
-  clip-path: inset(50%);
-  inline-size: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
 }
 
 .emptyState {
