@@ -97,7 +97,7 @@
         >
           <FtChannelAvatar
             v-if="showChannelAvatar"
-            :thumbnail="channelThumbnail"
+            :thumbnail="channelThumbnails[0]"
           />
           <span class="channelNameText"><FtVerifiedBadge
             :name="playlistMetadata.channelName"
@@ -471,7 +471,7 @@ const showChannelAvatar = computed(() => (
   playlistMetadata.value.channelId !== ''
 ))
 
-const { channelThumbnail } = useResultChannelAvatar(
+const { channelThumbnails } = useResultChannelAvatar(
   toRef(props, 'data'),
   channelId,
   showChannelAvatar
