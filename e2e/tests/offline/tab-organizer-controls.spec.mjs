@@ -90,7 +90,7 @@ test.describe('group creation failures', () => {
 test.describe('organizer controls', { tag: '@scale' }, () => {
   test.use({ seed: { settings: { currentLocale: 'en-US', baseTheme: 'openTubeXDark', fetchSubscriptionsAutomatically: false } } })
 
-  test('shares one desktop row, wraps without overflow, and creates groups in a focused dialog', async ({ app, page, uiScale }) => {
+  test('shares one desktop row, wraps without overflow, and creates groups in a focused dialog', async ({ app, page }) => {
     await setWindowSize(app, page, { width: 1920, height: 1080 })
     await page.evaluate(async () => {
       for (let index = 0; index < 30; index++) {

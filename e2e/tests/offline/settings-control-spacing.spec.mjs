@@ -79,7 +79,7 @@ test.describe('settings control spacing', { tag: '@scale' }, () => {
     await expectReadableRows(app, page, uiScale, 'general')
   })
 
-  test('channel settings searches span their subpage content at every width', async ({ app, page, uiScale }) => {
+  test('channel settings searches span their subpage content at every width', async ({ app, page }) => {
     await page.evaluate(() => {
       const settings = window.$store.state.settings
       settings.channelPlaybackSpeeds = JSON.stringify(Object.fromEntries(Array.from({ length: 8 }, (_, index) => [`UC${String(index).padStart(22, '0')}`, 1.25])))

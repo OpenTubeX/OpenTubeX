@@ -301,7 +301,7 @@ test.describe('new subscriptions feed', () => {
     await expect(titleLink(newLive)).toBeFocused()
   })
 
-  async function expectCompactNewFeedTabs(app, page, testInfo, uiScale) {
+  async function expectCompactNewFeedTabs(app, page) {
     await goTo(page, 'subscriptions')
     await page.locator('[data-subscription-feed-tab="all"]').click()
     await page.getByRole('button', { name: 'Show tabbed view' }).click()
@@ -390,8 +390,8 @@ test.describe('new subscriptions feed', () => {
     await expect(page.getByText('New community post', { exact: true })).toBeVisible()
   }
 
-  test('keeps New feed tabs on one compact row at phone widths', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
-    await expectCompactNewFeedTabs(app, page, testInfo, uiScale)
+  test('keeps New feed tabs on one compact row at phone widths', { tag: '@scale' }, async ({ app, page }) => {
+    await expectCompactNewFeedTabs(app, page)
   })
 
   test('wraps long New feed category labels without clipping desktop tabs', async ({ app, page }) => {

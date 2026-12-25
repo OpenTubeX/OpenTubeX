@@ -42,7 +42,7 @@ test.use({ seed: { settings: { ...baseSettings, uiScale: 125 }, profiles } })
 test.describe('subscription settings layout', { tag: '@scale' }, () => {
   test.use({ seed: { settings: baseSettings, profiles } })
 
-  test('subscription cards keep their controls within the card', async ({ app, page, uiScale }) => {
+  test('subscription cards keep their controls within the card', async ({ app, page }) => {
     await page.evaluate(() => localStorage.setItem('opentubex-settings-window-bounds', JSON.stringify({ x: 40, y: 40, width: 1400, height: 900 })))
     const settings = await goToSettingsSection(page, 'channel')
     await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
@@ -88,7 +88,7 @@ test.describe('subscription settings layout', { tag: '@scale' }, () => {
     await expect(popover.getByRole('button', { name: 'Use global setting', exact: true })).toBeVisible()
   })
 
-  test('keeps the selection toolbar fixed above its scrolling list', async ({ app, page, uiScale }) => {
+  test('keeps the selection toolbar fixed above its scrolling list', async ({ app, page }) => {
     await page.evaluate(() => window.$store.dispatch('updateBaseTheme', 'openTubeXDark'))
     const settings = await goToSettingsSection(page, 'channel')
     await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
