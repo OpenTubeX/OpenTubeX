@@ -1440,13 +1440,12 @@ function announceSectionMoved(sectionId, position) {
   })
 }
 
-function moveSection(sectionId, offset) {
+async function moveSection(sectionId, offset) {
   const visibleIds = configurableSections.value.map(section => section.id)
   const reordered = moveItemByVisibleOffset(sectionLayoutIds.value, visibleIds, sectionId, offset)
   if (reordered === sectionLayoutIds.value) return
 
-  updateSectionOrder(reordered)
-  announceSectionMoved(sectionId, visibleIds.indexOf(sectionId) + offset)
+  if (await updateSectionOrder(reordered)) announceSectionMoved(sectionId, visibleIds.indexOf(sectionId) + offset)
 }
 
 const {

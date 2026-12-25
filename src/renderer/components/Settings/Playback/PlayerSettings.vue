@@ -1796,8 +1796,12 @@ function saveQuickPlaybackSpeedOrder(ids) {
  */
 function announceQuickPlaybackSpeedMoved(id, position) {
   const options = quickPlaybackSpeedBarEntries.value
+  const option = options.find(option => option.id === id)
+  // Deleted while its move was saved
+  if (!option) return
+
   quickPlaybackSpeedReorderStatus.value = t('Home Page.Section moved', {
-    section: getQuickPlaybackSpeedDisplayName(options.find(option => option.id === id)),
+    section: getQuickPlaybackSpeedDisplayName(option),
     position: position + 1,
     total: options.length,
   })
@@ -1807,13 +1811,12 @@ function announceQuickPlaybackSpeedMoved(id, position) {
  * @param {string} id
  * @param {-1 | 1} offset
  */
-function moveQuickPlaybackSpeed(id, offset) {
+async function moveQuickPlaybackSpeed(id, offset) {
   const ids = quickPlaybackSpeedIds.value
   const reordered = moveItemByVisibleOffset(ids, ids, id, offset)
   if (reordered === ids) return
 
-  saveQuickPlaybackSpeedOrder(reordered)
-  announceQuickPlaybackSpeedMoved(id, reordered.indexOf(id))
+  if (await saveQuickPlaybackSpeedOrder(reordered)) announceQuickPlaybackSpeedMoved(id, reordered.indexOf(id))
 }
 
 const {

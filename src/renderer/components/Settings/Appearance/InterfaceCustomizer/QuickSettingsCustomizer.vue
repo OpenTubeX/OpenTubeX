@@ -290,7 +290,7 @@ function announceQuickSettingMoved(settingId, position, total) {
   })
 }
 
-function moveQuickSetting(section, settingId, offset) {
+async function moveQuickSetting(section, settingId, offset) {
   const visibleSettings = section.settings.map(setting => setting.id)
   const currentIndex = visibleSettings.indexOf(settingId)
   const targetIndex = currentIndex + offset
@@ -302,8 +302,9 @@ function moveQuickSetting(section, settingId, offset) {
   )
   if (reordered === quickSettings.value) return
 
-  store.dispatch('updateQuickSettings', reordered)
-  announceQuickSettingMoved(settingId, targetIndex, visibleSettings.length)
+  if (await store.dispatch('updateQuickSettings', reordered)) {
+    announceQuickSettingMoved(settingId, targetIndex, visibleSettings.length)
+  }
 }
 
 function updateSectionOrder(ids) {

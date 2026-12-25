@@ -318,7 +318,7 @@ function announceItemMoved(itemId, position) {
   })
 }
 
-function moveItem(itemId, offset) {
+async function moveItem(itemId, offset) {
   const visibleItems = selectedItems.value.map(item => item.id)
   const targetIndex = visibleItems.indexOf(itemId) + offset
   const reordered = moveItemByVisibleOffset(
@@ -329,8 +329,7 @@ function moveItem(itemId, offset) {
   )
   if (reordered === items.value) return
 
-  props.updateItems(reordered)
-  announceItemMoved(itemId, targetIndex)
+  if (await props.updateItems(reordered)) announceItemMoved(itemId, targetIndex)
 }
 
 const {

@@ -207,12 +207,11 @@ function announcer(sectionId) {
   }
 }
 
-function moveWithinSection(section, list, id, offset) {
+async function moveWithinSection(section, list, id, offset) {
   const visible = list.items.map(item => item.id)
   const reordered = moveItemByVisibleOffset(section.order, visible, id, offset)
   if (reordered === section.order) return
-  section.update(reordered)
-  announcer(section.id)(id, visible.indexOf(id) + offset)
+  if (await section.update(reordered)) announcer(section.id)(id, visible.indexOf(id) + offset)
 }
 
 const barReorder = useOrderedItemReorder({
