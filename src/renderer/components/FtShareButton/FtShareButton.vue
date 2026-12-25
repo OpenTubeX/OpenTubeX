@@ -73,7 +73,7 @@
               />
               <button
                 type="button"
-                class="linkAction promptAction"
+                class="menuAction linkAction promptAction"
                 @click="action.run"
               >
                 <FtIcon
@@ -416,4 +416,5 @@ function getFinalUrl(url) {
   return includeTimestamp.value && props.getTimestamp ? appendTimestamp(url, Math.floor(props.getTimestamp())) : url
 }
 </script>
+<style scoped src="../menuAction.css" />
 <style scoped src="./FtShareButton.css" />

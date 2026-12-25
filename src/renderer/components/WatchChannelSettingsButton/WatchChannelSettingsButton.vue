@@ -19,7 +19,7 @@
     >
       <button
         type="button"
-        class="channelSettingSave"
+        class="menuAction channelSettingSave"
         :disabled="action.disabled"
         @click="save(action.value)"
       >
@@ -187,4 +187,5 @@ async function remove(type) {
 }
 </script>
 
+<style scoped src="../menuAction.css" />
 <style scoped src="./WatchChannelSettingsButton.css" />

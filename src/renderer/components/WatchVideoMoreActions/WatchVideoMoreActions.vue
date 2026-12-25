@@ -21,7 +21,7 @@
           v-for="action in actions"
           :key="action.value"
           type="button"
-          class="moreAction"
+          class="menuAction moreAction"
           :aria-pressed="action.active ?? null"
           @click="choose(action)"
         >
@@ -105,4 +105,5 @@ function finish() {
 }
 </script>
 
+<style scoped src="../menuAction.css" />
 <style scoped src="./WatchVideoMoreActions.css" />
