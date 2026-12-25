@@ -345,11 +345,11 @@ body,
      lack round(); a steep clamp produces black or white for 8-bit colors,
      with a transition of one millionth of a brightness unit. */
   --fill-text-channel: calc(255 * clamp(0, (127.5 - r * 0.299 - g * 0.587 - b * 0.114) * 1000000, 1));
+  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
+  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
   --accent-color: rgb(var(--accent-color-rgb));
-  --accent-color-opacity1: rgb(var(--accent-color-rgb) / 4%);
   --accent-color-opacity2: rgb(var(--accent-color-rgb) / 12%);
   --accent-color-opacity3: rgb(var(--accent-color-rgb) / 16%);
-  --accent-color-opacity4: rgb(var(--accent-color-rgb) / 24%);
 
   /* divider */
 
@@ -1000,10 +1000,8 @@ the link underline setting instead, which underlines them on hover by default. *
   --accent-color-hover: #000 !important;
   --accent-color-active: #000 !important;
   --accent-color-light: #000 !important;
-  --accent-color-opacity1: rgb(0 0 0 / 4%) !important;
   --accent-color-opacity2: rgb(0 0 0 / 12%) !important;
   --accent-color-opacity3: rgb(255 255 255 / 16%) !important;
-  --accent-color-opacity4: rgb(255 255 255 / 24%) !important;
 }
 
 .pastelPink {
@@ -1295,23 +1293,11 @@ the link underline setting instead, which underlines them on hover by default. *
 
 /*************** PRIMARY THEME COLOR DEFINTIONS ***************/
 
-/* Foregrounds follow the fill brightness, including nested palettes such as Super Chats. */
-.mainPurple,
-.mainDeepPurple,
-.mainIndigo,
-.mainRed,
-.mainPink,
-.mainBlue,
-.mainLightBlue,
-.mainCyan,
-.mainTeal,
-.mainGreen,
-.mainLightGreen,
-.mainLime,
-.mainYellow,
-.mainAmber,
-.mainOrange,
-.mainDeepOrange {
+/* Elements with a main color of their own need the foreground for that color. */
+.superChat,
+.openedSuperChat,
+.superChatMessage,
+.categoryColorFace {
   --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
@@ -1431,7 +1417,6 @@ the link underline setting instead, which underlines them on hover by default. *
   --primary-color: var(--macchiato-color);
   --primary-color-hover: var(--macchiato-color-hover);
   --primary-color-active: var(--macchiato-color-active);
-  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 :is(.mainCatppuccinMacchiatoRosewater, .secCatppuccinMacchiatoRosewater) {
@@ -1532,23 +1517,6 @@ the link underline setting instead, which underlines them on hover by default. *
   --macchiato-color-active: #c5caf9;
 }
 
-.mainCatppuccinMochaRosewater,
-.mainCatppuccinMochaFlamingo,
-.mainCatppuccinMochaPink,
-.mainCatppuccinMochaMauve,
-.mainCatppuccinMochaRed,
-.mainCatppuccinMochaMaroon,
-.mainCatppuccinMochaPeach,
-.mainCatppuccinMochaYellow,
-.mainCatppuccinMochaGreen,
-.mainCatppuccinMochaTeal,
-.mainCatppuccinMochaSky,
-.mainCatppuccinMochaSapphire,
-.mainCatppuccinMochaBlue,
-.mainCatppuccinMochaLavender {
-  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
-}
-
 .mainCatppuccinMochaRosewater {
   --primary-color: #f5e0dc;
   --primary-color-hover: #fceeec;
@@ -1633,16 +1601,6 @@ the link underline setting instead, which underlines them on hover by default. *
   --primary-color-active: #8d98e4;
 }
 
-.mainDraculaCyan,
-.mainDraculaGreen,
-.mainDraculaOrange,
-.mainDraculaPink,
-.mainDraculaPurple,
-.mainDraculaRed,
-.mainDraculaYellow {
-  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
-}
-
 .mainDraculaCyan {
   --primary-color: #8be9fd;
   --primary-color-hover: #97ebfd;
@@ -1683,17 +1641,6 @@ the link underline setting instead, which underlines them on hover by default. *
   --primary-color: #f1fa8c;
   --primary-color-hover: #f2fb98;
   --primary-color-active: #d9e17e;
-}
-
-.mainSolarizedYellow,
-.mainSolarizedOrange,
-.mainSolarizedRed,
-.mainSolarizedMagenta,
-.mainSolarizedViolet,
-.mainSolarizedBlue,
-.mainSolarizedCyan,
-.mainSolarizedGreen {
-  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .mainSolarizedYellow {
@@ -1804,43 +1751,6 @@ the link underline setting instead, which underlines them on hover by default. *
   --primary-color-active: #822901;
 }
 
-.mainGruvboxLightOrange,
-.mainGruvboxLightRed,
-.mainGruvboxLightBlue,
-.mainGruvboxLightPurple {
-  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
-}
-
-
-.mainGruvboxDarkGreen,
-.mainGruvboxDarkYellow,
-.mainGruvboxDarkAqua,
-.mainGruvboxDarkOrange {
-  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
-}
-
-.mainGruvboxDarkBlue,
-.mainGruvboxDarkPurple {
-  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
-}
-
-.mainCatppuccinFrappeRosewater,
-.mainCatppuccinFrappeFlamingo,
-.mainCatppuccinFrappePink,
-.mainCatppuccinFrappeMauve,
-.mainCatppuccinFrappeRed,
-.mainCatppuccinFrappeMaroon,
-.mainCatppuccinFrappePeach,
-.mainCatppuccinFrappeYellow,
-.mainCatppuccinFrappeGreen,
-.mainCatppuccinFrappeTeal,
-.mainCatppuccinFrappeSky,
-.mainCatppuccinFrappeSapphire,
-.mainCatppuccinFrappeBlue,
-.mainCatppuccinFrappeLavender {
-  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
-}
-
 .mainCatppuccinFrappeRosewater {
   --primary-color: #f2d5cf;
   --primary-color-hover: #f2e7e3;
@@ -1925,25 +1835,6 @@ the link underline setting instead, which underlines them on hover by default. *
   --primary-color-active: #8a8abf;
 }
 
-.mainEverforestDarkRed,
-.mainEverforestDarkOrange,
-.mainEverforestDarkYellow,
-.mainEverforestDarkGreen,
-.mainEverforestDarkAqua,
-.mainEverforestDarkBlue,
-.mainEverforestDarkPurple {
-  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
-}
-
-.mainEverforestLightOrange,
-.mainEverforestLightYellow,
-.mainEverforestLightGreen,
-.mainEverforestLightAqua,
-.mainEverforestLightBlue,
-.mainEverforestLightPurple {
-  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
-}
-
 .mainEverforestDarkRed {
   --primary-color: #e67e80;
   --primary-color-hover: #e89e9f;
@@ -1990,7 +1881,6 @@ the link underline setting instead, which underlines them on hover by default. *
   --primary-color: #d83532;
   --primary-color-hover: #c8332f;
   --primary-color-active: #b83232;
-  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .mainEverforestLightOrange {
@@ -2029,11 +1919,6 @@ the link underline setting instead, which underlines them on hover by default. *
   --primary-color-active: #b64ea9;
 }
 
-.mainCatppuccinLatteMauve,
-.mainCatppuccinLatteRed {
-  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
-}
-
 .mainCatppuccinLatteMauve {
   --primary-color: #8839ef;
   --primary-color-hover: #9450e5;
@@ -2047,27 +1932,6 @@ the link underline setting instead, which underlines them on hover by default. *
 }
 
 /*************** SECONDARY THEME COLOR DEFINTIONS ***************/
-
-/* Secondary fills use the same foreground rule as primary fills. */
-.secPurple,
-.secDeepPurple,
-.secIndigo,
-.secRed,
-.secPink,
-.secBlue,
-.secLightBlue,
-.secCyan,
-.secTeal,
-.secGreen,
-.secLightGreen,
-.secLime,
-.secYellow,
-.secAmber,
-.secOrange,
-.secDeepOrange {
-  --accent-color: rgb(var(--accent-color-rgb));
-  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
-}
 
 .secRed {
   --accent-color-rgb: 244 67 54;
@@ -2201,26 +2065,6 @@ the link underline setting instead, which underlines them on hover by default. *
   --accent-color-rgb: var(--macchiato-color-rgb);
   --accent-color-hover: var(--macchiato-color-hover);
   --accent-color-active: var(--macchiato-color-active);
-  --accent-color: rgb(var(--accent-color-rgb));
-  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
-}
-
-.secCatppuccinMochaRosewater,
-.secCatppuccinMochaFlamingo,
-.secCatppuccinMochaPink,
-.secCatppuccinMochaMauve,
-.secCatppuccinMochaRed,
-.secCatppuccinMochaMaroon,
-.secCatppuccinMochaPeach,
-.secCatppuccinMochaYellow,
-.secCatppuccinMochaGreen,
-.secCatppuccinMochaTeal,
-.secCatppuccinMochaSky,
-.secCatppuccinMochaSapphire,
-.secCatppuccinMochaBlue,
-.secCatppuccinMochaLavender {
-  --accent-color: rgb(var(--accent-color-rgb));
-  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .secCatppuccinMochaRosewater {
@@ -2321,17 +2165,6 @@ the link underline setting instead, which underlines them on hover by default. *
   --accent-color-light: #d2d8fe;
 }
 
-.secDraculaCyan,
-.secDraculaGreen,
-.secDraculaOrange,
-.secDraculaPink,
-.secDraculaPurple,
-.secDraculaRed,
-.secDraculaYellow {
-  --accent-color: rgb(var(--accent-color-rgb));
-  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
-}
-
 .secDraculaCyan {
   --accent-color-rgb: 139 233 253;
   --accent-color-hover: #97ebfd;
@@ -2380,22 +2213,6 @@ the link underline setting instead, which underlines them on hover by default. *
   --accent-color-hover: #f2fb98;
   --accent-color-active: #d9e17e;
   --accent-color-light: #f4fba3;
-}
-
-.secSolarizedOrange,
-.secSolarizedRed,
-.secSolarizedMagenta,
-.secSolarizedViolet,
-.secSolarizedGreen {
-  --accent-color: rgb(var(--accent-color-rgb));
-  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
-}
-
-.secSolarizedYellow,
-.secSolarizedBlue,
-.secSolarizedCyan {
-  --accent-color: rgb(var(--accent-color-rgb));
-  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .secSolarizedYellow {
@@ -2462,8 +2279,6 @@ the link underline setting instead, which underlines them on hover by default. *
 }
 
 .secGruvboxDarkYellow {
-  --accent-color: rgb(var(--accent-color-rgb));
-  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
   --accent-color-rgb: 215 153 33;
   --accent-color-hover: #f0b839;
   --accent-color-active: #f0b839;
@@ -2499,8 +2314,6 @@ the link underline setting instead, which underlines them on hover by default. *
 }
 
 .secGruvboxLightRed {
-  --accent-color: rgb(var(--accent-color-rgb));
-  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
   --accent-color-rgb: 204 36 29;
   --accent-color-hover: #bc2313;
   --accent-color-active: #a61f1f;
@@ -2526,41 +2339,6 @@ the link underline setting instead, which underlines them on hover by default. *
   --accent-color-hover: color-mix(in srgb, var(--accent-color) 90%, #000);
   --accent-color-active: color-mix(in srgb, var(--accent-color) 80%, #000);
   --accent-color-light: #fe8019;
-}
-
-.secGruvboxDarkGreen,
-.secGruvboxDarkAqua {
-  --accent-color: rgb(var(--accent-color-rgb));
-  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
-}
-
-/* These accents are too dark for #1d2021 and too light for #fbf1c7. */
-.secGruvboxDarkOrange,
-.secGruvboxDarkBlue,
-.secGruvboxDarkPurple,
-.secGruvboxLightOrange,
-.secGruvboxLightBlue,
-.secGruvboxLightPurple {
-  --accent-color: rgb(var(--accent-color-rgb));
-  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
-}
-
-.secCatppuccinFrappeRosewater,
-.secCatppuccinFrappeFlamingo,
-.secCatppuccinFrappePink,
-.secCatppuccinFrappeMauve,
-.secCatppuccinFrappeRed,
-.secCatppuccinFrappeMaroon,
-.secCatppuccinFrappePeach,
-.secCatppuccinFrappeYellow,
-.secCatppuccinFrappeGreen,
-.secCatppuccinFrappeTeal,
-.secCatppuccinFrappeSky,
-.secCatppuccinFrappeSapphire,
-.secCatppuccinFrappeBlue,
-.secCatppuccinFrappeLavender {
-  --accent-color: rgb(var(--accent-color-rgb));
-  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .secCatppuccinFrappeRosewater {
@@ -2661,24 +2439,6 @@ the link underline setting instead, which underlines them on hover by default. *
   --accent-color-light: #c7c8f2;
 }
 
-.secEverforestDarkRed,
-.secEverforestDarkOrange,
-.secEverforestDarkYellow,
-.secEverforestDarkGreen,
-.secEverforestDarkAqua,
-.secEverforestDarkBlue,
-.secEverforestDarkPurple,
-.secEverforestLightRed,
-.secEverforestLightOrange,
-.secEverforestLightYellow,
-.secEverforestLightGreen,
-.secEverforestLightAqua,
-.secEverforestLightBlue,
-.secEverforestLightPurple {
-  --accent-color: rgb(var(--accent-color-rgb));
-  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
-}
-
 .secEverforestDarkRed {
   --accent-color-rgb: 230 126 128;
   --accent-color-hover: #e78b8d;
@@ -2775,12 +2535,6 @@ the link underline setting instead, which underlines them on hover by default. *
   --accent-color-hover: #e77dc9;
   --accent-color-active: #d85ea9;
   --accent-color-light: #f09ed0;
-}
-
-.secCatppuccinLatteMauve,
-.secCatppuccinLatteRed {
-  --accent-color: rgb(var(--accent-color-rgb));
-  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .secCatppuccinLatteMauve {
@@ -3090,23 +2844,17 @@ a:any-link {
   --primary-color-hover: rgb(from oklch(from var(--signal-accent-fill) calc(l - 0.06 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255));
   --primary-color-active: rgb(from oklch(from var(--signal-accent-fill) calc(l - 0.1 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255));
   --text-with-main-color: #fff;
-  --accent-color-opacity1: rgb(from var(--accent-color) r g b / 4%);
   --accent-color-opacity2: rgb(from var(--accent-color) r g b / 12%);
   --accent-color-opacity3: rgb(from var(--accent-color) r g b / 16%);
-  --accent-color-opacity4: rgb(from var(--accent-color) r g b / 24%);
   --accent-color-light: var(--accent-color-hover);
-  --selection-background-color: var(--signal-accent-fill);
-  --selection-text-color: #fff;
   --favorite-icon-color: var(--accent-color);
   --title-color: var(--primary-text-color);
   --divider-color: var(--border-color);
   --subtle-surface-color: var(--secondary-card-bg-color);
   --dropdown-item-hover-color: var(--side-nav-hover-color);
   --dropdown-item-hover-text-color: var(--primary-text-color);
-  --settings-search-bar-color: var(--search-bar-color);
   --scrollbar-color-hover: var(--accent-color);
   --logo-primary-color: var(--accent-color);
-  --logo-secondary-color: var(--primary-text-color);
   --logo-tertiary-color: var(--accent-color-hover);
   --logo-pressed-color: var(--accent-color-active);
   --logo-icon: url('../../_icons/iconWhiteSmall.svg');
@@ -3198,8 +2946,6 @@ a:any-link {
   --primary-color-hover: var(--accent-color-hover);
   --primary-color-active: var(--accent-color-active);
   --text-with-main-color: #111;
-  --selection-background-color: var(--accent-color);
-  --selection-text-color: #111;
   --accent-color-hover: rgb(from oklch(from var(--accent-color) min(calc(l + 0.06 * var(--oklch-l)), 0.92 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255));
   --accent-color-active: rgb(from oklch(from var(--accent-color) calc(l - 0.05 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255));
   --text-with-accent-color: #111;
@@ -3279,6 +3025,7 @@ a:any-link {
   .carbonfox,
   .catppuccinMacchiato
 ) {
+  --primary-shadow-color: rgb(0 0 0 / 35%);
   --title-color: var(--primary-text-color);
   --tertiary-text-color: var(--secondary-text-color);
   --border-color: var(--secondary-text-color);
@@ -3288,7 +3035,6 @@ a:any-link {
   --search-bar-color: var(--bg-color);
   --dropdown-item-hover-color: var(--side-nav-hover-color);
   --dropdown-item-hover-text-color: var(--primary-text-color);
-  --header-button-pressed-color: var(--side-nav-active-color);
   --scrollbar-color: var(--secondary-text-color);
   --scrollbar-color-hover: var(--primary-color);
   --scrollbar-color-active: var(--primary-color-active);
@@ -3296,17 +3042,12 @@ a:any-link {
   --settings-changed-color: var(--accent-color);
   --slider-track-color: var(--secondary-text-color);
   --input-border-color: var(--secondary-text-color);
-  --accent-color: rgb(var(--accent-color-rgb));
   --accent-color-light: var(--accent-color-hover);
-  --link-color: var(--accent-color);
   --favorite-icon-color: var(--accent-color);
   --destructive-color: var(--red-500);
   --destructive-hover-color: color-mix(in srgb, var(--red-500) 88%, var(--primary-text-color));
   --destructive-active-color: color-mix(in srgb, var(--red-500) 76%, var(--primary-text-color));
   --destructive-text-color: var(--text-with-main-color);
-  --selection-background-color: var(--primary-color);
-  --selection-text-color: var(--text-with-main-color);
-  --header-button-hover-color: var(--side-nav-hover-color);
   --header-button-hover-text-color: var(--primary-text-color);
   --header-button-pressed-text-color: var(--primary-text-color);
   --logo-icon: url('../../_icons/iconWhiteSmall.svg');
@@ -3362,8 +3103,6 @@ a:any-link {
   --accent-color-active: #97d9ff;
   --text-with-accent-color: #111;
   --red-500: #f07178;
-  --primary-shadow-color: rgb(0 0 0 / 35%);
-  --focus-ring-contrast-color: #fff;
 }
 
 .tokyoNightStorm {
@@ -3382,8 +3121,6 @@ a:any-link {
   --accent-color-active: #97d9ff;
   --text-with-accent-color: #111;
   --red-500: #f28187;
-  --primary-shadow-color: rgb(0 0 0 / 35%);
-  --focus-ring-contrast-color: #fff;
 }
 
 .tokyoNightMoon {
@@ -3402,8 +3139,6 @@ a:any-link {
   --accent-color-active: #9ee7fd;
   --text-with-accent-color: #111;
   --red-500: #f17e84;
-  --primary-shadow-color: rgb(0 0 0 / 35%);
-  --focus-ring-contrast-color: #fff;
 }
 
 .tokyoNightDay {
@@ -3423,7 +3158,6 @@ a:any-link {
   --text-with-accent-color: #fff;
   --red-500: #a63639;
   --primary-shadow-color: rgb(0 0 0 / 12%);
-  --focus-ring-contrast-color: #000;
 }
 
 .rosePine {
@@ -3442,8 +3176,6 @@ a:any-link {
   --accent-color-active: #b0d9e0;
   --text-with-accent-color: #111;
   --red-500: #f17b81;
-  --primary-shadow-color: rgb(0 0 0 / 35%);
-  --focus-ring-contrast-color: #fff;
 }
 
 .rosePineMoon {
@@ -3462,8 +3194,6 @@ a:any-link {
   --accent-color-active: #b0d9e0;
   --text-with-accent-color: #111;
   --red-500: #f38f94;
-  --primary-shadow-color: rgb(0 0 0 / 35%);
-  --focus-ring-contrast-color: #fff;
 }
 
 .rosePineDawn {
@@ -3483,7 +3213,6 @@ a:any-link {
   --text-with-accent-color: #fff;
   --red-500: #b13a3d;
   --primary-shadow-color: rgb(0 0 0 / 12%);
-  --focus-ring-contrast-color: #000;
 }
 
 .kanagawaWave {
@@ -3502,8 +3231,6 @@ a:any-link {
   --accent-color-active: #95b9b2;
   --text-with-accent-color: #111;
   --red-500: #f07178;
-  --primary-shadow-color: rgb(0 0 0 / 35%);
-  --focus-ring-contrast-color: #fff;
 }
 
 .kanagawaDragon {
@@ -3522,8 +3249,6 @@ a:any-link {
   --accent-color-active: #99c3d5;
   --text-with-accent-color: #111;
   --red-500: #f07178;
-  --primary-shadow-color: rgb(0 0 0 / 35%);
-  --focus-ring-contrast-color: #fff;
 }
 
 .kanagawaLotus {
@@ -3543,7 +3268,6 @@ a:any-link {
   --text-with-accent-color: #fff;
   --red-500: #ac383b;
   --primary-shadow-color: rgb(0 0 0 / 12%);
-  --focus-ring-contrast-color: #000;
 }
 
 .ayuDark {
@@ -3562,8 +3286,6 @@ a:any-link {
   --accent-color-active: #7aceff;
   --text-with-accent-color: #111;
   --red-500: #f07178;
-  --primary-shadow-color: rgb(0 0 0 / 35%);
-  --focus-ring-contrast-color: #fff;
 }
 
 .ayuMirage {
@@ -3582,8 +3304,6 @@ a:any-link {
   --accent-color-active: #8fd9ff;
   --text-with-accent-color: #111;
   --red-500: #f3898f;
-  --primary-shadow-color: rgb(0 0 0 / 35%);
-  --focus-ring-contrast-color: #fff;
 }
 
 .ayuLight {
@@ -3603,7 +3323,6 @@ a:any-link {
   --text-with-accent-color: #fff;
   --red-500: #b53c3e;
   --primary-shadow-color: rgb(0 0 0 / 12%);
-  --focus-ring-contrast-color: #000;
 }
 
 .oneDark {
@@ -3622,8 +3341,6 @@ a:any-link {
   --accent-color-active: #78c5ce;
   --text-with-accent-color: #111;
   --red-500: #f17c83;
-  --primary-shadow-color: rgb(0 0 0 / 35%);
-  --focus-ring-contrast-color: #fff;
 }
 
 .carbonfox {
@@ -3642,8 +3359,6 @@ a:any-link {
   --accent-color-active: #64e2e1;
   --text-with-accent-color: #111;
   --red-500: #f28187;
-  --primary-shadow-color: rgb(0 0 0 / 35%);
-  --focus-ring-contrast-color: #fff;
 }
 
 .catppuccinMacchiato {
@@ -3655,8 +3370,6 @@ a:any-link {
   --side-nav-active-color: #2f3244;
   --destructive-text-color: #111;
   --red-500: #f17e84;
-  --primary-shadow-color: rgb(0 0 0 / 35%);
-  --focus-ring-contrast-color: #fff;
 }
 
 /* Material tonal palettes supply colors; these roles keep controls visible
