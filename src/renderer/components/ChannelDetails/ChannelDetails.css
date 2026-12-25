@@ -57,8 +57,9 @@
   object-fit: cover;
 }
 
-.ft-icon.thumbnail {
+.thumbnailContainer .ft-icon.thumbnail {
   font-size: 100px;
+  color: inherit;
 }
 
 .thumbnail :deep(.ft-icon__glyph) {
