@@ -79,7 +79,7 @@
             >{{ entry.body }}</span>
             <time
               :datetime="new Date(entry.createdAt).toISOString()"
-              :title="dateTimeFormat.format(entry.createdAt)"
+              :title="formatFullDate(entry.createdAt)"
             >{{ getRelativeTimeFromDate(entry.createdAt, true, true, now) }}</time>
           </span>
         </component>
@@ -137,6 +137,7 @@ import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
 import store from '../../store/index'
 
 import { finishTransition } from '../../helpers/animationSpeed'
+import { formatDateTime } from '../../helpers/dateFormat'
 import { createFrameWrite } from '../../helpers/frameWrite'
 import { getRelativeTimeFromDate, openInternalPath } from '../../helpers/utils'
 import { getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
@@ -152,13 +153,21 @@ const props = defineProps({
 const emit = defineEmits(['open', 'opened-in-tab', 'mark-read', 'remove'])
 const hoverPlayback = useThumbnailPlayback()
 const { locale, t } = useI18n()
-// The options of Date.prototype.toLocaleString, created once for all rows.
-const dateTimeFormat = computed(() => new Intl.DateTimeFormat(locale.value, {
-  year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric'
-}))
 // Entries keep the thumbnails they were shown with; current settings still apply.
 const showThumbnails = computed(() => store.getters.getThumbnailPreference !== 'hidden')
 const blurThumbnails = computed(() => store.getters.getBlurThumbnails)
+
+/** @param {number} timestamp */
+function formatFullDate(timestamp) {
+  return formatDateTime(
+    timestamp,
+    locale.value,
+    store.getters.getDateFormat,
+    { year: 'numeric', month: 'numeric', day: 'numeric' },
+    { hour: 'numeric', minute: 'numeric', second: 'numeric' },
+    store.getters.getTimeFormat
+  )
+}
 
 /**
  * The history record of the video or feed item that a notification opens.

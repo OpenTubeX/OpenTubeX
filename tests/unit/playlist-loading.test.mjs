@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
+import { toRaw } from 'vue'
 import * as videoCounts from '../../src/renderer/helpers/playlist-video-counts.js'
 import * as playlistPreferences from '../../src/renderer/helpers/playlist-preferences-sync.js'
 import { applyEntryOrder } from '../../src/orderedItems.js'
@@ -44,6 +45,7 @@ async function fixture(records, { settingsDelay = false, settingsError = null, s
       DBPlaylistHandlers,
       ...videoCounts,
       ...playlistPreferences,
+      toRaw,
       deepCopy: value => structuredClone(value),
       processToBeAddedPlaylistVideo: () => {},
       console: { error: error => errors.push(error) },
@@ -260,4 +262,23 @@ test('a playlist created while a profile switch waits sets the quick bookmark ta
   assert.equal(await module.actions.addPlaylist(context, { _id: 'created', playlistName: 'Created', videos: [] }), true)
   assert.equal(rootState.settings.quickBookmarkTargetPlaylistId, 'created')
   assert.deepEqual([...storage.values()], [])
+})
+
+test('removing a copy of a video keeps the history entry of the copy that stays', async () => {
+  const copies = ['a', 'b', 'c'].map(playlistItemId => ({ videoId: 'copied', playlistItemId, timeAdded: 1, type: 'video' }))
+  const { context, db, dispatch, load } = await fixture([{ ...playlist('custom', 'Custom'), videos: copies }])
+  await load()
+  const forgotten = []
+  context.dispatch = async (name, { videoIds }) => {
+    assert.equal(name, 'unsetLastViewedPlaylistForVideos')
+    forgotten.push(...videoIds)
+    return true
+  }
+  context.rootGetters.getHistoryCacheById = { copied: { lastViewedPlaylistItemId: 'b' } }
+
+  await dispatch('removeVideo', { _id: 'custom', videoId: 'copied', playlistItemId: 'a' })
+  assert.deepEqual(forgotten, [])
+  await dispatch('removeVideos', { _id: 'custom', playlistItemIds: ['b'] })
+  assert.deepEqual(forgotten, ['copied'], 'the copy that was played is gone')
+  assert.deepEqual((await db.playlists.findOneAsync({ _id: 'custom' })).videos.map(video => video.playlistItemId), ['c'])
 })

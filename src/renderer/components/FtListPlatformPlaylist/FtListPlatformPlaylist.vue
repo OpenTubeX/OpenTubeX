@@ -93,6 +93,7 @@
           :icon="['fas', 'ellipsis-vertical']"
           theme="base-no-default"
           :size="16"
+          :aria-expanded="false"
           @click="openOptionsMenu(menuButton.$el.querySelector('button'))"
         />
       </div>

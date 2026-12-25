@@ -7,6 +7,7 @@ import { rememberOpenedTabAvatar } from '../tabs/openedTabAvatars'
 import { UnsupportedPlayerActions } from '../../constants'
 import { getSearchHistoryEntryKey } from '../../search-history'
 import { getPreferredShortThumbnailUrl } from './player/shorts'
+import { getLocalesWithFallback } from './dateFormat'
 import { isRoundedNumber } from './viewCounts'
 import { morphIntoNewTab } from './viewTransitions'
 import { isExternalMediaHistoryId } from './externalMediaHistory'
@@ -443,14 +444,14 @@ let lastApiErrorToastAt = Number.NEGATIVE_INFINITY
  * clipboard when clicked.
  * @param {string} message the message describing what failed
  * @param {Error | string} error the error to report and make copyable
- * @param {(options: ToastOptions) => void} [show] toast function to use,
- *   e.g. the tab-scoped one from {@link import('../composables/useTabToast').useTabToast}
+ * @param {(options: ToastOptions) => boolean | void} [show] toast function to use,
+ *   e.g. the tab-scoped one from {@link import('../composables/useTabToast').useTabToast},
+ *   which returns false when it shows nothing
  */
 export function showApiErrorToast(message, error, show = showToast) {
   const now = Date.now()
   if (now - lastApiErrorToastAt < 10000) return
-  lastApiErrorToastAt = now
-  show({
+  const shown = show({
     message: `${message}: ${error}`,
     time: 10000,
     action: () => {
@@ -458,6 +459,7 @@ export function showApiErrorToast(message, error, show = showToast) {
     },
     icon: ERROR_TOAST_ICON,
   })
+  if (shown !== false) lastApiErrorToastAt = now
 }
 
 /**
@@ -1042,7 +1044,7 @@ export function getCachedRelativeTimeFormat(locale, numeric = 'always') {
   let formatter = relativeTimeFormatCache.get(key)
 
   if (!formatter) {
-    formatter = new Intl.RelativeTimeFormat([locale, 'en'], { numeric })
+    formatter = new Intl.RelativeTimeFormat(getLocalesWithFallback(locale), { numeric })
     relativeTimeFormatCache.set(key, formatter)
   }
 

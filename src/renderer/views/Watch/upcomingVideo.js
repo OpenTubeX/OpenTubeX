@@ -1,6 +1,7 @@
 import { liveReminder } from '../../helpers/liveReminders'
 import { withThumbnail } from '../../helpers/notificationHistory'
 import { formatDateTime } from '../../helpers/dateFormat'
+import { getCachedRelativeTimeFormat } from '../../helpers/utils'
 
 const MAX_TIMEOUT_DELAY = 2_147_483_647
 
@@ -31,7 +32,7 @@ export const upcomingVideoComputed = {
       return this.t('Video.Published.In less than a minute').toLowerCase()
     }
 
-    return new Intl.RelativeTimeFormat(this.currentLocale).format(timeLeft, timeUnit)
+    return getCachedRelativeTimeFormat(this.currentLocale).format(timeLeft, timeUnit)
   },
   canToggleLiveReminder: function () {
     return this.supportsLiveReminders &&
@@ -88,7 +89,7 @@ export const upcomingVideoMethods = {
       this.upcomingTimeLeft = this.t('Video.Published.In less than a minute').toLowerCase()
     } else {
       // TODO a I18n entry for time format might be needed here
-      this.upcomingTimeLeft = new Intl.RelativeTimeFormat(this.currentLocale).format(upcomingTimeLeft, timeUnit)
+      this.upcomingTimeLeft = getCachedRelativeTimeFormat(this.currentLocale).format(upcomingTimeLeft, timeUnit)
     }
 
     this.scheduleLiveReminderStartInvalidation()

@@ -757,7 +757,8 @@ async function createYouTubeSession() {
           use === 'downloads' || ytDlpCookieUses.value.includes(use)))
       }
     }
-  } catch {
+  } catch (error) {
+    console.error('Failed to create a YouTube session', error)
     showToast({ message: t('Settings.External Software Settings.YouTube session failed'), icon: ['fas', 'circle-exclamation'] })
   } finally {
     creatingSession.value = false

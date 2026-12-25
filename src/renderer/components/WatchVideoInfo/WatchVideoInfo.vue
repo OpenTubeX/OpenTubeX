@@ -371,6 +371,7 @@
             :title="t('Downloads.Download')"
             :icon="['fas', 'download']"
             theme="base-no-default"
+            :aria-expanded="false"
             @click="openDownloadMenu"
           />
           <FtButton

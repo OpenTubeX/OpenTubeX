@@ -410,7 +410,8 @@ export function useCapacitorIntegrations({
     initializeHapticFeedback(store)
     capacitorPullToRefreshSetup = initializeCapacitorPullToRefresh()
       .catch(error => console.error('Failed to initialize pull to refresh', error))
-    store.dispatch('loadAndroidProxySettings').catch(() => {
+    store.dispatch('loadAndroidProxySettings').catch(error => {
+      console.error('Failed to read the proxy settings', error)
       showToast({
         message: t('Settings.Proxy Settings["Error getting network information. Is your proxy configured properly?"]'),
         icon: ['fas', 'circle-exclamation'],

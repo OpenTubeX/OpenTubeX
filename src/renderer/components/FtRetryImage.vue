@@ -207,7 +207,8 @@ function startLoadingTimeout() {
     if (!hasRetried && /^https?:/.test(currentSource)) {
       return recoverImage()
     }
-    if (hasRetried && !retryPending) emit('error', new Event('error'))
+    // Parents drop a failed image, but a fallback icon can wait here for a late success.
+    if (hasRetried && !retryPending && !props.fallbackIcon) emit('error', new Event('error'))
   }, SKELETON_TIMEOUT_MS)
 }
 

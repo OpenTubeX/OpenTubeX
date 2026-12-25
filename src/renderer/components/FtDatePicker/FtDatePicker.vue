@@ -248,6 +248,7 @@ import { PHONE_LAYOUT_QUERY, usePhoneLayout } from '../../composables/usePhoneLa
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import { placePopup, trackPopupPlacement } from '../../helpers/popupPlacement'
+import { getLocalesWithFallback } from '../../helpers/dateFormat'
 import { getFullscreenLayer } from '../../helpers/fullscreenLayer'
 import { trapTabKey } from '../../helpers/focusTrap'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
@@ -305,7 +306,7 @@ const weekStart = computed(() => firstDayOfWeek(locale.value))
  * @param {Intl.DateTimeFormatOptions} options
  */
 function dateFormat(options) {
-  return new Intl.DateTimeFormat(locale.value, { ...options, calendar: 'gregory' })
+  return new Intl.DateTimeFormat(getLocalesWithFallback(locale.value), { ...options, calendar: 'gregory' })
 }
 const fieldFormat = computed(() => dateFormat({ dateStyle: 'medium' }))
 const titleFormat = computed(() => dateFormat({ month: 'long', year: 'numeric' }))

@@ -531,13 +531,12 @@ test.describe('fullscreen playlist dock', () => {
       return element.scrollTop
     })).toBeGreaterThan(0)
 
-    await page.evaluate(async ({ playlistId, playlistItemIds, videoIds }) => {
+    await page.evaluate(async ({ playlistId, playlistItemIds }) => {
       const store = window.$store
-      await store.dispatch('removeVideos', { _id: playlistId, playlistItemIds, videoIds })
+      await store.dispatch('removeVideos', { _id: playlistId, playlistItemIds })
     }, {
       playlistId: FULLSCREEN_PLAYLIST_ID,
-      playlistItemIds: FULLSCREEN_PLAYLIST.videos.slice(4).map(video => video.playlistItemId),
-      videoIds: FULLSCREEN_PLAYLIST.videos.slice(4).map(video => video.videoId)
+      playlistItemIds: FULLSCREEN_PLAYLIST.videos.slice(4).map(video => video.playlistItemId)
     })
     await expect(items).toHaveCount(4)
     await page.waitForTimeout(250)
