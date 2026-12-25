@@ -630,10 +630,6 @@
 }
 
 @media only screen and (width <= 680px) {
-  .statsPage {
-    inline-size: 100%;
-  }
-
   .summaryGrid {
     grid-template-columns: 1fr 1fr;
     gap: 8px;
