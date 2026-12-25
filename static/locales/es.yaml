@@ -870,7 +870,7 @@ Video:
     Full Window: Ventana completa
     Autoplay is off: La reproducción automática está desactivada
     Autoplay is on: La reproducción automática está activada
-  IP block: YouTube ha bloqueado tu dirección IP para ver vídeos. Por favor, intenta cambiar a otra VPN o proxy.
+  IP block: YouTube ha bloqueado tu dirección IP para ver vídeos, o puede que en este vídeo aparezcan menores y YouTube limite el acceso para los usuarios que no han iniciado sesión. Si se trata de un bloqueo de IP, intenta cambiar a otra VPN o proxy.
   MembersOnly: Los videos solo para miembros no se pueden ver con OpenTubeX ya que requieren un inicio de sesión en Google y una membresía pagada al canal del cargador.
   Unlisted: No listado
   AgeRestricted: Los vídeos con restricciones de edad no se pueden ver con OpenTubeX ya que requieren iniciar sesión en Google y usar una cuenta de YouTube verificada por edad.

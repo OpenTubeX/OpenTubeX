@@ -822,7 +822,7 @@ Video:
   Unhide Channel: Mostrar canal
   More Options: Mais opções
 #& Playlists
-  IP block: O YouTube bloqueou a visualização de vídeos no seu endereço IP. Tente mudar para uma VPN ou proxy diferente.
+  IP block: O YouTube bloqueou a visualização de vídeos no seu endereço IP, ou este vídeo pode ter conteúdo com menores, ao qual o YouTube restringe o acesso para utilizadores sem sessão iniciada. Se for um bloqueio de IP, tente mudar para uma VPN ou proxy diferente.
   Player:
     Playback will resume automatically when your connection comes back: A reprodução será retomada automaticamente quando a conexão for restabelecida.
     Stats:

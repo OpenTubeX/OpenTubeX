@@ -798,7 +798,7 @@ Video:
   Unhide Channel: Näytä kanava
   Hide Channel: Piilota kanava
 #& Playlists
-  IP block: YouTube on estänyt IP-osoitteesi, joten et voi katsella videoita. Yritä vaihtaa toiseen VPN:ään tai välityspalvelimeen.
+  IP block: YouTube on estänyt videoiden katselun IP-osoitteestasi, tai tällä videolla saattaa esiintyä alaikäisiä, jolloin YouTube rajoittaa sen katselua kirjautumattomilta käyttäjiltä. Jos kyseessä on IP-esto, yritä vaihtaa toiseen VPN:ään tai välityspalvelimeen.
   MembersOnly: Vain jäsenille suunnattuja videoita ei voida katsoa OpenTubeXssa, koska ne vaativat Google-kirjautumisen ja maksullisen jäsenyyden videon lataajan kanavalle.
   AgeRestricted: Ikärajoitettuja vidoita ei voida katsoa OpenTubeXssa, koska ne vaativat Google-kirjautumisen ja ikävahvistetun YouTube-tilin.
   DRMProtected: DRM-suojattuja videoita ei voida katsoa OpenTubeXssa, koska ne vaativat ei-vapaita, suljetun koodin osia. Jos haluat katsoa tätä videota, katso se YouTuben virallisilla verkkosivuilla DRM sallittuna verkkoselaimen asetuksista.

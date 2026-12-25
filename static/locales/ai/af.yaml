@@ -102,6 +102,9 @@ Download for Arm64: 'Laai af vir Arm64'
 Outdated WebView: 'Android System WebView {version} is te oud vir OpenTubeX, dus kan dele van die app gebreek lyk of nie werk nie. Dateer Android System WebView op na weergawe {minimum} of nuwer, of kies ''n nuwer WebView-implementering in Ontwikkelaaropsies.'
 Update WebView: Werk by
 Global:
+  Counts:
+    Playlist Count: '1 afspeellys | {count} afspeellyste'
+    Hashtag Count: '1 hutsmerk | {count} hutsmerke'
   Ambient Mode: Omgewingsmodus
   Loading More: Laai meer
   New: Nuut
@@ -117,8 +120,12 @@ Search Bar:
   Channel Link: "Kanaal: {title}"
   Open in New Tabs: Maak in nuwe oortjies oop
   Videos Added to Queue: '{count} video by die tou gevoeg | {count} video''s by die tou gevoeg'
-  Videos Failed to Load: '{count} video kon nie gelaai word nie en is weggelaat | {count} video''s kon nie gelaai word nie en is weggelaat'
-  Opened Videos in Background Tabs: '{count} video in ''n agtergrondoortjie oopgemaak | {count} video''s in agtergrondoortjies oopgemaak'
+  Links Failed to Load: '{count} skakel kon nie gelaai word nie en is weggelaat | {count} skakels kon nie gelaai word nie en is weggelaat'
+  Opened Links in Background Tabs: '{count} skakel in ''n agtergrondoortjie oopgemaak | {count} skakels in agtergrondoortjies oopgemaak'
+  Open All in New Tabs: 'Maak almal in nuwe oortjies oop'
+  Save Playlists: 'Stoor afspeellyste'
+  Loading Links: 'Laai tans skakels…'
+  Playlists Saved: '{count} afspeellys gestoor | {count} afspeellyste gestoor'
   Search Platform: Soek op {platform} / Gaan na URL
   Search All Platforms: Soek op alle platforms / Gaan na URL
 Search Listing:
@@ -447,6 +454,7 @@ Channels:
   Unsubscribe Selected Prompt: Teken by 1 kanaal uit? | Teken by {count} kanale uit?
   Selected Channels Hidden: 1 daarvan word nie met die huidige soektog, filter of groep gewys nie. | {count} daarvan word nie met die huidige soektog, filter of groep gewys nie.
   Unsubscribed From Channels: By 1 kanaal uitgeteken | By {count} kanale uitgeteken
+  Subscribed To Channels: 'Op 1 kanaal ingeteken | Op {count} kanale ingeteken'
   Sort By:
     Last Upload Newest: Laaste oplaai (nuutste)
     Last Upload Oldest: Laaste oplaai (oudste)

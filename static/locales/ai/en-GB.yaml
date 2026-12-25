@@ -72,6 +72,9 @@ See changes and update: See changes and update
 Dismiss: Dismiss
 Update to {version}: Update to {version}
 Global:
+  Counts:
+    Playlist Count: '1 playlist | {count} playlists'
+    Hashtag Count: '1 hashtag | {count} hashtags'
   Ambient Mode: Ambient Mode
   Loading More: Loading more
   New: New
@@ -3428,8 +3431,12 @@ Search Bar:
   Channel Link: "Channel: {title}"
   Open in New Tabs: Open in New Tabs
   Videos Added to Queue: '{count} video added to queue | {count} videos added to queue'
-  Videos Failed to Load: '{count} video could not be loaded and was left out | {count} videos could not be loaded and were left out'
-  Opened Videos in Background Tabs: 'Opened {count} video in a background tab | Opened {count} videos in background tabs'
+  Links Failed to Load: '{count} link could not be loaded and was left out | {count} links could not be loaded and were left out'
+  Opened Links in Background Tabs: 'Opened {count} link in a background tab | Opened {count} links in background tabs'
+  Open All in New Tabs: 'Open All in New Tabs'
+  Save Playlists: 'Save Playlists'
+  Loading Links: 'Loading links…'
+  Playlists Saved: '{count} playlist saved | {count} playlists saved'
   Search Platform: Search {platform} / Go to URL
   Search All Platforms: Search all platforms / Go to URL
 Theme Discovery:
@@ -4010,6 +4017,7 @@ Channels:
   Unsubscribe Selected Prompt: Unsubscribe from 1 channel? | Unsubscribe from {count} channels?
   Selected Channels Hidden: 1 of them isn't shown with the current search, filter or group. | {count} of them aren't shown with the current search, filter or group.
   Unsubscribed From Channels: Unsubscribed from 1 channel | Unsubscribed from {count} channels
+  Subscribed To Channels: 'Subscribed to 1 channel | Subscribed to {count} channels'
   Sort By:
     Last Upload Newest: Last Upload (Newest)
     Last Upload Oldest: Last Upload (Oldest)

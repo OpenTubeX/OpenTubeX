@@ -8,6 +8,9 @@ Tabs Unloaded To Free Memory: Mälu vabastamiseks laaditi välja {count} vahekaa
 Resize Tab Bar: Muuda vahekaardiriba suurust
 Resize Panel: Muuda paneeli suurust
 Global:
+  Counts:
+    Playlist Count: '1 esitusloend | {count} esitusloendit'
+    Hashtag Count: '1 teemaviide | {count} teemaviidet'
   Ambient Mode: Ümbrusrežiim
 Stats:
   Left of daily limit: "Sinu päevalimiidist ({limit}) on jäänud {duration}"
@@ -3431,6 +3434,7 @@ Channels:
   Unsubscribe Selected Prompt: Kas lõpetada 1 kanali tellimus? | Kas lõpetada {count} kanali tellimus?
   Selected Channels Hidden: 1 neist pole praeguse otsingu, filtri või rühmaga nähtav. | {count} neist pole praeguse otsingu, filtri või rühmaga nähtavad.
   Unsubscribed From Channels: 1 kanali tellimus lõpetatud | {count} kanali tellimus lõpetatud
+  Subscribed To Channels: '1 kanal tellitud | {count} kanalit tellitud'
   Sort By:
     Last Upload Newest: Viimane üleslaadimine (uusimad)
     Last Upload Oldest: Viimane üleslaadimine (vanimad)
@@ -3989,7 +3993,11 @@ Video Hidden From Lists: Video on otsingust, soovitustest ja tellimustest peidet
 Video Shown In Lists Again: Video kuvatakse otsingus, soovitustes ja tellimustes taas
 Search Bar:
   Videos Added to Queue: '{count} video lisati järjekorda | {count} videot lisati järjekorda'
-  Videos Failed to Load: '{count} videot ei õnnestunud laadida ja see jäeti välja | {count} videot ei õnnestunud laadida ja need jäeti välja'
-  Opened Videos in Background Tabs: '{count} video avati taustal vahelehel | {count} videot avati taustal vahelehtedel'
+  Links Failed to Load: '{count} linki ei õnnestunud laadida ja see jäeti välja | {count} linki ei õnnestunud laadida ja need jäeti välja'
+  Opened Links in Background Tabs: '{count} link avati taustal vahelehel | {count} linki avati taustal vahelehtedel'
+  Open All in New Tabs: 'Ava kõik uutel vahekaartidel'
+  Save Playlists: 'Salvesta esitusloendid'
+  Loading Links: 'Linkide laadimine…'
+  Playlists Saved: '{count} esitusloend salvestatud | {count} esitusloendit salvestatud'
   Search Platform: Otsi platvormilt {platform} või ava aadress
   Search All Platforms: Otsi kõigilt platvormidelt või ava aadress

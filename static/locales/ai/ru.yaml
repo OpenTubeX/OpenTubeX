@@ -41,6 +41,9 @@ See changes and update: Посмотреть изменения и обнови�
 Dismiss: Отклонить
 Update to {version}: Обновить до версии {version}
 Global:
+  Counts:
+    Playlist Count: '{count} плейлист | {count} плейлиста | {count} плейлистов'
+    Hashtag Count: '{count} хештег | {count} хештега | {count} хештегов'
   Loading More: Загрузка…
   Show Blocked Item: Показать заблокированный элемент
   Auto: Автоматически
@@ -3523,6 +3526,7 @@ Channels:
   Unsubscribe Selected Prompt: Отписаться от {count} канала? | Отписаться от {count} каналов? | Отписаться от {count} каналов?
   Selected Channels Hidden: '{count} из них не отображается при текущем поиске, фильтре или группе. | {count} из них не отображаются при текущем поиске, фильтре или группе. | {count} из них не отображаются при текущем поиске, фильтре или группе.'
   Unsubscribed From Channels: Вы отписались от {count} канала | Вы отписались от {count} каналов | Вы отписались от {count} каналов
+  Subscribed To Channels: 'Вы подписались на {count} канал | Вы подписались на {count} канала | Вы подписались на {count} каналов'
   Sort By:
     Last Upload Newest: Последняя загрузка (сначала новые)
     Last Upload Oldest: Последняя загрузка (сначала старые)
@@ -3533,8 +3537,12 @@ Search Bar:
   Channel Link: "Канал: {title}"
   Open in New Tabs: Открыть в новых вкладках
   Videos Added to Queue: '{count} видео добавлено в очередь | {count} видео добавлены в очередь | {count} видео добавлено в очередь'
-  Videos Failed to Load: 'Не удалось загрузить {count} видео, оно пропущено | Не удалось загрузить {count} видео, они пропущены | Не удалось загрузить {count} видео, они пропущены'
-  Opened Videos in Background Tabs: '{count} видео открыто в фоновой вкладке | {count} видео открыты в фоновых вкладках | {count} видео открыто в фоновых вкладках'
+  Links Failed to Load: 'Не удалось загрузить {count} ссылку, она пропущена | Не удалось загрузить {count} ссылки, они пропущены | Не удалось загрузить {count} ссылок, они пропущены'
+  Opened Links in Background Tabs: '{count} ссылка открыта в фоне | {count} ссылки открыты в фоновых вкладках | {count} ссылок открыто в фоновых вкладках'
+  Open All in New Tabs: 'Открыть все в новых вкладках'
+  Save Playlists: 'Сохранить плейлисты'
+  Loading Links: 'Загрузка ссылок…'
+  Playlists Saved: 'Сохранён {count} плейлист | Сохранено {count} плейлиста | Сохранено {count} плейлистов'
   Search Platform: Поиск в {platform} / Перейти по адресу
   Search All Platforms: Поиск на всех платформах / Перейти по адресу
 Theme Discovery:

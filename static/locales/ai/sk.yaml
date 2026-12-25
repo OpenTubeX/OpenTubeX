@@ -73,6 +73,9 @@ See changes and update: Zobraziť zmeny a aktualizovať
 Dismiss: Zavrieť
 Update to {version}: Aktualizovať na verziu {version}
 Global:
+  Counts:
+    Playlist Count: '1 playlist | {count} playlisty | {count} playlistov'
+    Hashtag Count: '1 hashtag | {count} hashtagy | {count} hashtagov'
   Ambient Mode: Ambientný režim
   Loading More: Načítava sa ďalší obsah
   New: Nové
@@ -3557,6 +3560,7 @@ Channels:
   Unsubscribe Selected Prompt: Zrušiť odber 1 kanála? | Zrušiť odber {count} kanálov? | Zrušiť odber {count} kanálov?
   Selected Channels Hidden: 1 z nich sa pri aktuálnom vyhľadávaní, filtri alebo skupine nezobrazuje. | {count} z nich sa pri aktuálnom vyhľadávaní, filtri alebo skupine nezobrazujú. | {count} z nich sa pri aktuálnom vyhľadávaní, filtri alebo skupine nezobrazuje.
   Unsubscribed From Channels: Odber 1 kanála bol zrušený | Odber {count} kanálov bol zrušený | Odber {count} kanálov bol zrušený
+  Subscribed To Channels: 'Začali ste odoberať 1 kanál | Začali ste odoberať {count} kanály | Začali ste odoberať {count} kanálov'
   Sort By:
     Last Upload Newest: Posledné nahranie (najnovšie)
     Last Upload Oldest: Posledné nahranie (najstaršie)
@@ -3677,8 +3681,12 @@ Search Bar:
   Channel Link: "Kanál: {title}"
   Open in New Tabs: Otvoriť na nových kartách
   Videos Added to Queue: '{count} video pridané do frontu | {count} videá pridané do frontu | {count} videí pridaných do frontu'
-  Videos Failed to Load: '{count} video sa nepodarilo načítať a bolo vynechané | {count} videá sa nepodarilo načítať a boli vynechané | {count} videí sa nepodarilo načítať a boli vynechané'
-  Opened Videos in Background Tabs: '{count} video otvorené na karte na pozadí | {count} videá otvorené na kartách na pozadí | {count} videí otvorených na kartách na pozadí'
+  Links Failed to Load: '{count} odkaz sa nepodarilo načítať a bol vynechaný | {count} odkazy sa nepodarilo načítať a boli vynechané | {count} odkazov sa nepodarilo načítať a boli vynechané'
+  Opened Links in Background Tabs: '{count} odkaz otvorený na karte na pozadí | {count} odkazy otvorené na kartách na pozadí | {count} odkazov otvorených na kartách na pozadí'
+  Open All in New Tabs: 'Otvoriť všetko na nových kartách'
+  Save Playlists: 'Uložiť playlisty'
+  Loading Links: 'Načítavajú sa odkazy…'
+  Playlists Saved: '{count} playlist uložený | {count} playlisty uložené | {count} playlistov uložených'
   Search Platform: Hľadať na {platform} / Ísť na URL adresu
   Search All Platforms: Hľadať na všetkých platformách / Ísť na URL adresu
 

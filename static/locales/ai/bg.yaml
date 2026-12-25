@@ -69,6 +69,9 @@ See changes and update: Виж промените и актуализирай
 Dismiss: Отхвърли
 Update to {version}: Актуализирай до {version}
 Global:
+  Counts:
+    Playlist Count: '1 плейлист | {count} плейлиста'
+    Hashtag Count: '1 хаштаг | {count} хаштага'
   Ambient Mode: Амбиентен режим
   Loading More: Зареждат се още
   New: Ново
@@ -3582,6 +3585,7 @@ Channels:
   Unsubscribe Selected Prompt: Отписване от 1 канал? | Отписване от {count} канала?
   Selected Channels Hidden: 1 от тях не се показва с текущото търсене, филтър или група. | {count} от тях не се показват с текущото търсене, филтър или група.
   Unsubscribed From Channels: Отписахте се от 1 канал | Отписахте се от {count} канала
+  Subscribed To Channels: 'Абонирахте се за 1 канал | Абонирахте се за {count} канала'
   Sort By:
     Last Upload Newest: Последно качване (най-нови)
     Last Upload Oldest: Последно качване (най-стари)
@@ -3594,8 +3598,12 @@ Search Bar:
   Channel Link: "Канал: {title}"
   Open in New Tabs: Отваряне в нови раздели
   Videos Added to Queue: '{count} видеоклип е добавен към опашката | {count} видеоклипа са добавени към опашката'
-  Videos Failed to Load: '{count} видеоклип не можа да се зареди и беше пропуснат | {count} видеоклипа не можаха да се заредят и бяха пропуснати'
-  Opened Videos in Background Tabs: '{count} видеоклип е отворен в раздел във фонов режим | {count} видеоклипа са отворени в раздели във фонов режим'
+  Links Failed to Load: '{count} връзка не можа да се зареди и беше пропусната | {count} връзки не можаха да се заредят и бяха пропуснати'
+  Opened Links in Background Tabs: '{count} връзка е отворена в раздел във фонов режим | {count} връзки са отворени в раздели във фонов режим'
+  Open All in New Tabs: 'Отваряне на всички в нови раздели'
+  Save Playlists: 'Запазване на плейлистите'
+  Loading Links: 'Зареждане на връзките…'
+  Playlists Saved: '{count} плейлист е запазен | {count} плейлиста са запазени'
   Search Platform: Търсене в {platform} / Отиване на адрес
   Search All Platforms: Търсене във всички платформи / Отиване на адрес
 Theme Discovery:

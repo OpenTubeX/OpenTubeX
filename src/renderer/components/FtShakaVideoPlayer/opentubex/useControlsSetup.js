@@ -2,6 +2,18 @@ import { mirrorControlStates } from '../../../helpers/player/controlStateAttribu
 import store from '../../../store/index'
 
 /**
+ * Shaka moves its sliders itself and cancels their `pointerdown`, so that the
+ * browser doesn't move them too. It leaves the press alone while a slider is
+ * disabled because the controls are hidden. Lifting the finger shows the
+ * controls, and the mouse events that the browser then sends for the tap could
+ * reach the slider after it was enabled: the video jumped to the tapped spot.
+ * @param {MouseEvent} event
+ */
+function keepBrowserFromMovingSlider(event) {
+  if (event.target instanceof Element && event.target.matches('.shaka-range-element')) event.preventDefault()
+}
+
+/**
  * Adds the player's own behavior to Shaka's controls each time Shaka has built them.
  * @param {import('./playerContext').PlayerContext & {
  *   abRepeat: ReturnType<typeof import('./useAbRepeat').useAbRepeat>,
@@ -77,12 +89,14 @@ export function useControlsSetup({
     controlsContainer.removeEventListener('pointerleave', pointerGestures.handleTemporaryPlaybackRatePointerLeave)
     controlsContainer.removeEventListener('click', pointerGestures.handleTemporaryPlaybackRateClick, true)
     controlsContainer.removeEventListener('mousedown', containerClicks.handleFullscreenTitleMouseDown, true)
+    controlsContainer.removeEventListener('mousedown', keepBrowserFromMovingSlider, true)
     controlsContainer.removeEventListener('dblclick', containerClicks.handleControlsContainerDoubleClick, true)
 
     controlsContainer.addEventListener('pointerdown', pointerGestures.handleTemporaryPlaybackRatePointerDown, true)
     controlsContainer.addEventListener('pointerleave', pointerGestures.handleTemporaryPlaybackRatePointerLeave)
     controlsContainer.addEventListener('click', pointerGestures.handleTemporaryPlaybackRateClick, true)
     controlsContainer.addEventListener('mousedown', containerClicks.handleFullscreenTitleMouseDown, true)
+    controlsContainer.addEventListener('mousedown', keepBrowserFromMovingSlider, true)
     controlsContainer.addEventListener('dblclick', containerClicks.handleControlsContainerDoubleClick, true)
 
     if (!playerConfig.useVrMode.value) {

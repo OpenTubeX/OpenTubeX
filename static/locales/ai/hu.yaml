@@ -73,6 +73,9 @@ See changes and update: Változások megtekintése és frissítés
 Dismiss: Bezárás
 Update to {version}: Frissítés a(z) {version} verzióra
 Global:
+  Counts:
+    Playlist Count: '1 lejátszási lista | {count} lejátszási lista'
+    Hashtag Count: '1 címke | {count} címke'
   Ambient Mode: Hangulatvilágítás
   Loading More: Továbbiak betöltése
   New: Új
@@ -3558,6 +3561,7 @@ Channels:
   Unsubscribe Selected Prompt: Leiratkozik 1 csatornáról? | Leiratkozik {count} csatornáról?
   Selected Channels Hidden: Közülük 1 nem látható a jelenlegi kereséssel, szűrővel vagy csoporttal. | Közülük {count} nem látható a jelenlegi kereséssel, szűrővel vagy csoporttal.
   Unsubscribed From Channels: Leiratkozott 1 csatornáról | Leiratkozott {count} csatornáról
+  Subscribed To Channels: 'Feliratkozott 1 csatornára | Feliratkozott {count} csatornára'
   Sort By:
     Last Upload Newest: Utolsó feltöltés (legújabb)
     Last Upload Oldest: Utolsó feltöltés (legrégebbi)
@@ -3678,8 +3682,12 @@ Search Bar:
   Channel Link: "Csatorna: {title}"
   Open in New Tabs: Megnyitás új lapokon
   Videos Added to Queue: '{count} videó hozzáadva a lejátszási sorhoz | {count} videó hozzáadva a lejátszási sorhoz'
-  Videos Failed to Load: '{count} videót nem sikerült betölteni, ezért kimaradt | {count} videót nem sikerült betölteni, ezért kimaradtak'
-  Opened Videos in Background Tabs: '{count} videó megnyitva háttérlapon | {count} videó megnyitva háttérlapokon'
+  Links Failed to Load: '{count} hivatkozást nem sikerült betölteni, ezért kimaradt | {count} hivatkozást nem sikerült betölteni, ezért kimaradtak'
+  Opened Links in Background Tabs: '{count} hivatkozás megnyitva háttérlapon | {count} hivatkozás megnyitva háttérlapokon'
+  Open All in New Tabs: 'Összes megnyitása új lapokon'
+  Save Playlists: 'Lejátszási listák mentése'
+  Loading Links: 'Hivatkozások betöltése…'
+  Playlists Saved: '{count} lejátszási lista mentve | {count} lejátszási lista mentve'
   Search Platform: "Keresés itt: {platform} / Ugrás webcímre"
   Search All Platforms: Keresés minden platformon / Ugrás webcímre
 

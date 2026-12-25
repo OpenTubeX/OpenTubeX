@@ -641,3 +641,44 @@ test('finger drags on the seek bar show the filmstrip, taps do not', async ({ ap
   await expect(player.locator('.shaka-player-ui-thumbnail-container')).toHaveCSS('visibility', 'hidden')
   await expect(chapter).toBeHidden()
 })
+
+test('a tap on the hidden seek bar does not seek, and a screen reader change does not keep the preview up', async ({ app, page }) => {
+  const touch = await page.context().newCDPSession(page)
+  await touch.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 })
+  await mockPlayableWatchPage(app, page)
+  await routeDemoMedia(page)
+  const video = await openMockedVideo(page)
+  await video.evaluate(element => element.pause())
+  const player = page.locator('.ftVideoPlayer')
+  const bar = player.locator('.shaka-seek-bar')
+  const preview = player.locator('.shaka-player-ui-thumbnail-container')
+  const controls = player.locator('.shaka-controls-container')
+  await player.hover()
+
+  // Like a screen reader, this changes the value without a key or a pointer.
+  await bar.fill('20')
+  await expect(preview).toHaveCSS('visibility', 'hidden')
+  await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(20, 0)
+
+  await video.evaluate(element => {
+    element.loop = true
+    return element.play()
+  })
+  await expect(controls).not.toHaveAttribute('shown', { timeout: 15000 })
+  // The tap shows the controls, which enables the bar. On a fast device that
+  // comes before the browser's mouse events for the tap, so enforce that order.
+  await bar.evaluate(element => {
+    element.movedByTap = new Promise(resolve => {
+      let moved = false
+      window.addEventListener('mousemove', () => { element.disabled = false }, { capture: true, once: true })
+      element.addEventListener('input', () => { moved = true })
+      window.addEventListener('click', () => resolve(moved), { capture: true, once: true })
+    })
+  })
+  const { x, y, width, height } = await bar.boundingBox()
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x + width * 0.1, y: y + height / 2 }] })
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  expect(await bar.evaluate(element => element.movedByTap)).toBe(false)
+  await expect(controls).toHaveAttribute('shown')
+  await expect(preview).toHaveCSS('visibility', 'hidden')
+})

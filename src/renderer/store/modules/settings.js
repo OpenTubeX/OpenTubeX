@@ -1327,6 +1327,20 @@ function updateSavedPlaylistBookmarks(commit, update) {
   return runLockedSettingUpdate('playlistBookmarks', persist)
 }
 
+/** Applies `update` to a separate profile's own bookmarks, or with a null scope to the shared ones. */
+function updatePlaylistBookmarksOf(scope, commit, update) {
+  if (scope === null) return updateSavedPlaylistBookmarks(commit, update)
+  // Like the shared bookmarks, edits read the saved list inside a lock all windows share.
+  return runLockedSettingUpdate(`playlistBookmarks-${scope}`, async () => {
+    const profile = (await DBProfileHandlers.find()).find(profile => profile._id === scope)
+    if (profile?.separate !== true) throw new Error('The separate profile is gone')
+    const bookmarks = update(Array.isArray(profile.playlistBookmarks) ? profile.playlistBookmarks : [])
+    const saved = await DBProfileHandlers.updatePlaylistBookmarks(scope, bookmarks)
+    if (saved === null) throw new Error('The separate profile is gone')
+    commit('setProfilePlaylistBookmarks', { profileId: scope, playlistBookmarks: saved.playlistBookmarks })
+  })
+}
+
 /** The playlists that the shared bookmarks or a separate profile's still save */
 async function savedPlaylistBookmarkIds() {
   const ids = new Set()
@@ -1659,6 +1673,12 @@ const customActions = {
     bookmark,
   ]),
 
+  /** Saves the playlists that a data scope hasn't saved yet, also by another window meanwhile. */
+  addPlaylistBookmarks: ({ commit }, { scope, bookmarks: newBookmarks }) => updatePlaylistBookmarksOf(scope, commit, bookmarks => {
+    const savedIds = new Set(bookmarks.map(entry => entry?.playlist?.id))
+    return [...bookmarks, ...newBookmarks.filter(bookmark => !savedIds.has(bookmark.playlist.id))]
+  }),
+
   removePlaylistBookmark: async ({ dispatch }, playlistId) => {
     const removed = await dispatch(
       'updateActivePlaylistBookmarks',
@@ -1686,19 +1706,8 @@ const customActions = {
 
   // Applies `update` to the bookmarks of the active profile: a separate
   // profile's own, or the shared ones.
-  updateActivePlaylistBookmarks: ({ commit, rootGetters }, update) => {
-    const scope = rootGetters.getActiveDataScope
-    if (scope === null) return updateSavedPlaylistBookmarks(commit, update)
-    // Like the shared bookmarks, edits read the saved list inside a lock all windows share.
-    return runLockedSettingUpdate(`playlistBookmarks-${scope}`, async () => {
-      const profile = (await DBProfileHandlers.find()).find(profile => profile._id === scope)
-      if (profile?.separate !== true) throw new Error('The separate profile is gone')
-      const bookmarks = update(Array.isArray(profile.playlistBookmarks) ? profile.playlistBookmarks : [])
-      const saved = await DBProfileHandlers.updatePlaylistBookmarks(scope, bookmarks)
-      if (saved === null) throw new Error('The separate profile is gone')
-      commit('setProfilePlaylistBookmarks', { profileId: scope, playlistBookmarks: saved.playlistBookmarks })
-    })
-  },
+  updateActivePlaylistBookmarks: ({ commit, rootGetters }, update) =>
+    updatePlaylistBookmarksOf(rootGetters.getActiveDataScope, commit, update),
 
   /**
    * Saves the reset of a data scope's watch statistics: the shared reset, or a

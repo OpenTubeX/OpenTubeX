@@ -824,7 +824,7 @@ Video:
     Exit Theatre Mode: Afslut teatertilstand
   Unlisted: Ikke noteret
   MembersOnly: Videoer kun for medlemmer kan ikke ses med OpenTubeX, da de kræver Google-login og betalt medlemskab af uploaderens kanal.
-  IP block: YouTube har blokeret din IP-adresse fra at se videoer. Prøv at skifte til en anden VPN eller proxy.
+  IP block: YouTube har blokeret din IP-adresse fra at se videoer, eller også indeholder denne video muligvis indhold med mindreårige, som YouTube begrænser adgangen til for brugere, der ikke er logget ind. Hvis det er en IP-blokering, så prøv at skifte til en anden VPN eller proxy.
   AgeRestricted: Aldersbegrænsede videoer kan ikke ses med OpenTubeX, da de kræver Google-login og brug af en aldersverificeret YouTube-konto.
   DRMProtected: DRM-beskyttede videoer kan ikke afspilles i OpenTubeX, da de kræver proprietære komponenter med lukket kilde. Hvis du vil se denne video, skal du se den på det officielle YouTube-websted i en DRM-aktiveret webbrowser.
   More Options: Flere muligheder

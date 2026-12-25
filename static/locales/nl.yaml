@@ -799,7 +799,7 @@ Video:
     Exit Theatre Mode: Theater Modus Verlaten
     Theatre Mode: Theater modus
     Hide Stats: Statistieken Verbergen
-  IP block: Youtube heeft uw IP adres geblokkeerd. Hierdoor kan u geen videos meer kijken. Probeer om naar een andere VPN of proxy te wisselen.
+  IP block: YouTube heeft uw IP-adres geblokkeerd voor het bekijken van video's, of deze video bevat mogelijk beelden van minderjarigen, waartoe YouTube de toegang beperkt voor gebruikers die niet zijn ingelogd. Als het om een IP-blokkade gaat, probeer dan over te schakelen naar een andere VPN of proxy.
   DRMProtected: Videos die beschermd worden door DRM (Digital Rights Management) kunnen niet worden afgespeeld in OpenTubeX omdat ze beschermde closed source onderdelen vereisen. Als u deze video wilt bekijken, probeer het dan via de officiële YouTube website met een web browser die DRM ondersteund.
   Unlisted: Verborgen
   DeArrow:

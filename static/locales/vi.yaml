@@ -831,7 +831,7 @@ Video:
     Autoplay is on: Tự động phát đang bật
   MembersOnly: Các video trả phí không thể được xem qua OpenTubeX vì chúng yêu cầu đăng nhập qua một tài khoản Google có đăng kí trả phí với kênh đã đăng các video đó.
   AgeRestricted: Các video giới hạn độ tuổi không thể được xem qua OpenTubeX vì chúng yêu cầu đăng nhập qua Google và sử dụng một tài khoản YouTube đã được xác minh độ tuổi.
-  IP block: YouTube đang chặn địa chị IP của bạn khỏi việc xem video. Hãy thử sử dụng một VPN hoặc proxy khác.
+  IP block: YouTube đang chặn địa chỉ IP của bạn xem video, hoặc video này có thể có nội dung xuất hiện trẻ vị thành niên mà YouTube hạn chế quyền truy cập đối với người dùng chưa đăng nhập. Nếu nguyên nhân là do IP bị chặn, hãy thử chuyển sang một VPN hoặc proxy khác.
   DeArrow:
     Show Modified Details: Hiện chi tiết đã sửa đổi
     Show Original Details: Hiện chi tiết gốc

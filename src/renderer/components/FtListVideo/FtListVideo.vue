@@ -1930,14 +1930,8 @@ function openVideoOptionsMenu() {
   }
   const button = videoMenuButton.value.$el.querySelector('button')
   button.focus({ preventScroll: true })
-  const bounds = button.getBoundingClientRect()
   window.dispatchEvent(new CustomEvent('opentubex:context-menu', {
-    detail: {
-      x: document.body.dir === 'rtl' ? bounds.right : bounds.left,
-      y: bounds.bottom,
-      anchorTop: bounds.top,
-      items: videoContextMenuItems
-    }
+    detail: { trigger: button, items: videoContextMenuItems }
   }))
 }
 
