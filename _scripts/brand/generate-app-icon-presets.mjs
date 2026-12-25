@@ -28,14 +28,13 @@ export function generateAppIconPresets(outputRoot) {
       const vector = monochrome.replace(/android:fillColor="[^"]+"/g, `android:fillColor="${foreground}"`)
       write(join(res, `drawable/${resource}.xml`), vector)
       if (source === 'main') {
-        for (const version of [26, 33]) {
-          write(join(res, `mipmap-anydpi-v${version}/${resource}.xml`), `<?xml version="1.0" encoding="utf-8"?>
+        write(join(res, `mipmap-anydpi-v26/${resource}.xml`), `<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="${namespace}">
     <background android:drawable="@color/${resource}" />
     <foreground android:drawable="@drawable/${resource}" />
-${version === 33 ? '    <monochrome android:drawable="@drawable/ic_preset_monochrome" />\n' : ''}</adaptive-icon>
+    <monochrome android:drawable="@drawable/ic_preset_monochrome" />
+</adaptive-icon>
 `)
-        }
       }
       // Use the exact Android geometry, including Dev/Nightly badges, in previews.
       const groups = [...vector.matchAll(/<group\b([\s\S]*?)>([\s\S]*?)<\/group>/g)].map(([, attributes, paths]) => {
@@ -60,15 +59,13 @@ ${APP_ICON_PRESETS.slice(1).map(({ id, background }) => `    <color name="ic_pre
   const manifestPath = join(root, 'android/app/src/main/AndroidManifest.xml')
   const aliases = APP_ICON_PRESETS.map(({ id }) => {
     const icon = id === 'default' ? 'ic_launcher' : `ic_preset_${id.toLowerCase()}`
-    const round = id === 'default' ? 'ic_launcher_round' : icon
     return `        <activity-alias
             android:name="org.opentubex.app.launcher.${id}"
             android:targetActivity=".LauncherActivity"
             android:enabled="${id === 'default'}"
             android:exported="true"
             android:label="@string/app_name"
-            android:icon="@mipmap/${icon}"
-            android:roundIcon="@mipmap/${round}">
+            android:icon="@mipmap/${icon}">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
