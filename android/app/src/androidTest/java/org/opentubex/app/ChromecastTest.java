@@ -505,15 +505,26 @@ public class ChromecastTest {
     }
 
     @Test public void relayServesSrtCaptionsAsWebVtt() throws Exception {
-        byte[] bytes = compress("1\n00:00:01,000 --> 00:00:02,500\n10,000 < 20,000 & more\n".getBytes(StandardCharsets.UTF_8), "gzip");
+        // Longer than manifests may be
+        String filler = "Filler ".repeat(300_000);
+        byte[] bytes = compress(("1\n00:00:01,000 --> 00:00:02,500\n10,000 < 20,000 & more\n" + filler).getBytes(StandardCharsets.UTF_8), "gzip");
         var upstream = new okhttp3.OkHttpClient.Builder().addInterceptor(chain ->
             new okhttp3.Response.Builder().request(chain.request()).protocol(okhttp3.Protocol.HTTP_1_1).code(200).message("OK")
-                .header("Content-Encoding", "gzip").body(okhttp3.ResponseBody.create(bytes, okhttp3.MediaType.get("application/x-subrip"))).build()).build();
+                .header("Content-Encoding", "gzip").header("Content-Length", Integer.toString(bytes.length))
+                .body(okhttp3.ResponseBody.create(bytes, okhttp3.MediaType.get("application/x-subrip"))).build()).build();
         try (CastMediaServer server = new CastMediaServer("127.0.0.1", "127.0.0.1", "test-token", null, event -> {}, upstream)) {
             JSArray resources = new JSArray();
             resources.put(resource(0, "https://8.8.8.8/api/timedtext?kind=asr&fmt=srt", "text/vtt"));
             server.register(resources);
-            assertEquals("WEBVTT\n\n1\n00:00:01.000 --> 00:00:02.500\n10,000 &lt; 20,000 &amp; more\n", fetch(server.origin() + "/test-token/0/media", 200));
+            assertEquals("WEBVTT\n\n1\n00:00:01.000 --> 00:00:02.500\n10,000 &lt; 20,000 &amp; more\n" + filler, fetch(server.origin() + "/test-token/0/media", 200, 20_000));
+            HttpURLConnection head = (HttpURLConnection) new URL(server.origin() + "/test-token/0/media").openConnection(java.net.Proxy.NO_PROXY);
+            head.setRequestMethod("HEAD");
+            head.setReadTimeout(3000);
+            try {
+                assertEquals(200, head.getResponseCode());
+                assertNull(head.getHeaderField("Content-Length"));
+                assertNull(head.getHeaderField("Content-Encoding"));
+            } finally { head.disconnect(); }
         }
     }
 

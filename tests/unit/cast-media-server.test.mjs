@@ -35,6 +35,8 @@ test('authenticated WebVTT is served locally for GET and HEAD without upstream c
 
 test('SRT captions are served as the WebVTT that receivers read', async t => {
   const upstream = createServer((request, response) => {
+    // Part of the SRT can't be converted
+    assert.equal(request.headers.range, undefined)
     response.writeHead(200, { 'content-type': 'application/x-subrip', 'content-encoding': 'gzip' })
       .end(gzipSync('1\n00:00:01,000 --> 00:00:02,500\nCaption\n'))
   })
@@ -42,7 +44,8 @@ test('SRT captions are served as the WebVTT that receivers read', async t => {
   const media = createCastMediaServer({ url: `${origin}/video`, contentType: 'video/mp4' }, '127.0.0.1', 'token')
   media.setOrigin(await listen(media.server))
   t.after(() => Promise.all([close(upstream), close(media.server)]))
-  const response = await fetch(media.register(`${origin}/api/timedtext?kind=asr&fmt=srt`, 'text/vtt'))
+  const response = await fetch(media.register(`${origin}/api/timedtext?kind=asr&fmt=srt`, 'text/vtt'), { headers: { range: 'bytes=0-' } })
+  assert.equal(response.status, 200)
   assert.equal(response.headers.get('content-type'), 'text/vtt')
   assert.equal(await response.text(), 'WEBVTT\n\n1\n00:00:01.000 --> 00:00:02.500\nCaption\n')
 })

@@ -508,7 +508,8 @@ function toVttSettings(cue) {
   const { viewportAnchorX: left, viewportAnchorY: top, width, height } = cue.region
   // Captions without settings are at the bottom center too, where the ones shown at the same time,
   // such as the lines of automatic captions, stack instead of covering each other
-  if (cue.writingMode === shaka.text.Cue.writingMode.HORIZONTAL_TOP_TO_BOTTOM && cue.textAlign === shaka.text.Cue.textAlign.CENTER &&
+  if (cue.writingMode === shaka.text.Cue.writingMode.HORIZONTAL_TOP_TO_BOTTOM &&
+    cue.textAlign === shaka.text.Cue.textAlign.CENTER && cue.displayAlign === shaka.text.Cue.displayAlign.AFTER &&
     width === 100 - 2 * VIDEO_MARGIN && height === 100 - VIDEO_MARGIN) {
     return ''
   }

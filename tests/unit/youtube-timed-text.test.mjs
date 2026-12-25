@@ -133,6 +133,9 @@ second
 00:01:00.000 --> 00:01:02.000
 [Music]
 `)
+  // Captions at the top keep their position
+  assert.match(toNativeWebVtt('<timedtext format="3"><head><wp id="1" ap="1" ah="50" av="0"/></head><body><p t="0" d="1000" wp="1">Top</p></body></timedtext>'),
+    /^00:00:00\.000 --> 00:00:01\.000 line:2% position:50% align:center\nTop$/m)
 })
 
 test('YouTube captions load as srv3', () => {

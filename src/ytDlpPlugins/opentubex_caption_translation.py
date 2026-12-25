@@ -150,19 +150,26 @@ def automatic_captions_to_vtt(text):
         plain = ''.join(word for _, word in words)
         # Paragraphs with only a line break scroll the lines
         if plain.strip():
-            lines.append({
-                'start': start, 'end': start + int(paragraph.get('d') or 0), 'plain': plain,
-                'timed': ''.join(word if time == start else f'<{time_of(time)}><c>{word}</c>' for time, word in words),
-            })
-    if not lines:
-        raise ValueError('YouTube returned no subtitles')
+            lines.append({'start': start, 'end': start + int(paragraph.get('d') or 0), 'plain': plain, 'words': words})
 
     cues = []
+
+    def add_cue(start, end, above, words):
+        if end > start:
+            timed = ''.join(word if time <= start else f'<{time_of(time)}><c>{word}</c>' for time, word in words)
+            cues.append(f'{time_of(start)} --> {time_of(end)}\n{above}{timed}\n')
+
     for index, line in enumerate(lines):
+        start = line['start']
         end = min(line['end'], lines[index + 1]['start']) if index + 1 < len(lines) else line['end']
-        above = lines[index - 1]['plain'] + '\n' if index > 0 and lines[index - 1]['end'] > line['start'] else ''
-        if end > line['start']:
-            cues.append(f'{time_of(line["start"])} --> {time_of(end)}\n{above}{line["timed"]}\n')
+        # The previous line stays above this one until it ends
+        if index > 0 and lines[index - 1]['end'] > start:
+            above_end = min(lines[index - 1]['end'], end)
+            add_cue(start, above_end, lines[index - 1]['plain'] + '\n', line['words'])
+            start = max(start, above_end)
+        add_cue(start, end, '', line['words'])
+    if not cues:
+        raise ValueError('YouTube returned no subtitles')
     return 'WEBVTT\n\n' + '\n'.join(cues)
 
 

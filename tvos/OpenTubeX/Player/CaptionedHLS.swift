@@ -14,6 +14,8 @@ final class CaptionedHLS: NSObject, AVAssetResourceLoaderDelegate, @unchecked Se
     private let captions: [Caption]
     private let duration: Double
     private let queue = DispatchQueue(label: "org.opentubex.hls")
+    /// The downloads that requests of the player wait for, only used on `queue`
+    private var downloads: [ObjectIdentifier: URLSessionDataTask] = [:]
 
     init(manifest: URL, captions: [Caption], duration: Double) {
         self.manifest = manifest
@@ -51,14 +53,25 @@ final class CaptionedHLS: NSObject, AVAssetResourceLoaderDelegate, @unchecked Se
         return false
     }
 
+    func resourceLoader(_ resourceLoader: AVAssetResourceLoader, didCancel loadingRequest: AVAssetResourceLoadingRequest) {
+        downloads.removeValue(forKey: ObjectIdentifier(loadingRequest))?.cancel()
+    }
+
     private func load(_ url: URL, for request: AVAssetResourceLoadingRequest, then handle: @escaping (String, URL) -> Void) {
-        Self.session.dataTask(with: url) { data, response, error in
-            guard let data, error == nil, (response as? HTTPURLResponse)?.statusCode == 200 else {
-                request.finishLoading(with: error ?? URLError(.badServerResponse))
-                return
+        let id = ObjectIdentifier(request)
+        let download = Self.session.dataTask(with: url) { [self] data, response, error in
+            queue.async { [self] in
+                // The player no longer waits for a canceled request.
+                guard downloads.removeValue(forKey: id) != nil else { return }
+                guard let data, error == nil, (response as? HTTPURLResponse)?.statusCode == 200 else {
+                    request.finishLoading(with: error ?? URLError(.badServerResponse))
+                    return
+                }
+                handle(String(decoding: data, as: UTF8.self), response?.url ?? url)
             }
-            handle(String(decoding: data, as: UTF8.self), response?.url ?? url)
-        }.resume()
+        }
+        downloads[id] = download
+        download.resume()
     }
 
     private func respond(_ request: AVAssetResourceLoadingRequest, with text: String) {

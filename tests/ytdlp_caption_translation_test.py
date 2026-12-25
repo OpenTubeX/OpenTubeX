@@ -218,15 +218,18 @@ class CaptionTranslationTest(unittest.TestCase):
                 self.assertEqual(subtitles['en-orig']['data'], '\n'.join([
                     'WEBVTT', '',
                     '00:00:01.000 --> 00:00:03.000', 'first<00:00:01.500><c> &lt;line&gt;</c>', '',
-                    '00:00:03.000 --> 00:00:06.000', 'first &lt;line&gt;', 'second', '',
+                    '00:00:03.000 --> 00:00:05.000', 'first &lt;line&gt;', 'second', '',
+                    '00:00:05.000 --> 00:00:06.000', 'second', '',
                     '00:01:00.000 --> 00:01:02.000', '[Music]', '']))
 
         # yt-dlp downloads YouTube's WebVTT when that fails
-        _, pp = self.post_processor(fetch=lambda _url: '<html>')
-        subtitles = {'en-orig': {'ext': 'vtt', 'url': url}}
-        pp.run(self.info(subtitles))
-        self.assertNotIn('data', subtitles['en-orig'])
-        self.assertEqual(len(self.warnings), 1)
+        for text in ('<html>', '<timedtext><body><p t="1000" d="0">speech</p></body></timedtext>'):
+            with self.subTest(text=text):
+                _, pp = self.post_processor(fetch=lambda _url, text=text: text)
+                subtitles = {'en-orig': {'ext': 'vtt', 'url': url}}
+                pp.run(self.info(subtitles))
+                self.assertNotIn('data', subtitles['en-orig'])
+                self.assertEqual(len(self.warnings), 1)
 
     def test_ignores_other_sites_and_subtitles(self):
         _, pp = self.post_processor()

@@ -241,6 +241,8 @@ export function createCastMediaServer(source, deviceAddress, token, getHeaders =
           let attemptTimeout
           try {
             url = httpUrl(candidate)
+            // Receivers only read WebVTT, see `toTimedAutomaticCaptionUrl`. Converting needs the whole SRT.
+            srt = contentType === 'text/vtt' && url.searchParams.get('fmt') === 'srt'
             let path = match[2]
             const queryStart = path.indexOf('?')
             const hls = ['application/x-mpegurl', 'application/vnd.apple.mpegurl'].includes(resource.contentType) ||
@@ -270,7 +272,7 @@ export function createCastMediaServer(source, deviceAddress, token, getHeaders =
               if (!addresses) throw new Error('Unsupported Cast resource destination')
               const headers = new Headers(getHeaders(url.href) ?? {})
               headers.set('Accept-Encoding', 'identity')
-              if (request.headers.range) headers.set('Range', request.headers.range)
+              if (request.headers.range && !srt) headers.set('Range', request.headers.range)
               upstream = await fetchMedia(url.href, { headers, signal, redirect: 'manual', method: request.method, addresses })
               const location = upstream.headers.get('location')
               if (![301, 302, 303, 307, 308].includes(upstream.status) || !location) break
@@ -292,8 +294,6 @@ export function createCastMediaServer(source, deviceAddress, token, getHeaders =
         if (url.pathname.endsWith('.mpd')) contentType = 'application/dash+xml'
         if (/\.m3u8$/i.test(url.pathname)) contentType = 'application/x-mpegurl'
         manifest = ['application/dash+xml', 'application/x-mpegurl', 'application/vnd.apple.mpegurl'].includes(contentType)
-        // Receivers only read WebVTT, see `toTimedAutomaticCaptionUrl`
-        srt = contentType === 'text/vtt' && url.searchParams.get('fmt') === 'srt'
         if (upstream.ok && request.method !== 'HEAD' && (manifest || srt)) {
           const limit = srt ? MAX_CAST_SUBTITLE_BYTES : MAX_MANIFEST_SIZE
           if (Number(upstream.headers.get('content-length')) > limit) throw new Error('Cast manifest is too large')

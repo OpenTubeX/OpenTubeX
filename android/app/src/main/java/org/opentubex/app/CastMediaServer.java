@@ -31,6 +31,8 @@ import okhttp3.Response;
 final class CastMediaServer implements AutoCloseable {
     // DASH receivers may probe many representations while keeping earlier streams open.
     private static final int MAX_CONNECTIONS = 64;
+    private static final int MAX_MANIFEST_BYTES = 2_000_000;
+    private static final int MAX_SUBTITLE_BYTES = 8 * 1024 * 1024;
     private final ServerSocket server;
     private final String peer;
     private final String castId;
@@ -157,7 +159,7 @@ final class CastMediaServer implements AutoCloseable {
         return Set.of("application/dash+xml", "application/x-mpegurl", "application/vnd.apple.mpegurl").contains(type);
     }
 
-    private static byte[] manifestBody(Response response) throws Exception {
+    private static byte[] decodedBody(Response response, int limit) throws Exception {
         InputStream body = response.body().byteStream();
         String[] encodings = String.join(",", response.headers("Content-Encoding")).toLowerCase(java.util.Locale.ROOT).split(",");
         for (int index = encodings.length - 1; index >= 0; index--) {
@@ -172,9 +174,9 @@ final class CastMediaServer implements AutoCloseable {
         // Bound decoded bytes too, so compressed manifests cannot bypass the limit.
         try (InputStream decoded = body; ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             byte[] buffer = new byte[8192];
-            for (int count; (count = decoded.read(buffer, 0, Math.min(buffer.length, 2_000_001 - output.size()))) != -1;) {
+            for (int count; (count = decoded.read(buffer, 0, Math.min(buffer.length, limit + 1 - output.size()))) != -1;) {
                 output.write(buffer, 0, count);
-                if (output.size() > 2_000_000) throw new IllegalArgumentException("Cast manifest too large");
+                if (output.size() > limit) throw new IllegalArgumentException("Cast manifest too large");
             }
             return output.toByteArray();
         }
@@ -255,7 +257,7 @@ final class CastMediaServer implements AutoCloseable {
                 if (url.startsWith("data:")) {
                     if (!path[1].equals("media")) throw new IllegalArgumentException("Invalid inline path");
                     String body = URLDecoder.decode(url.substring(url.indexOf(',') + 1).replace("+", "%2B"), "UTF-8");
-                    if (body.getBytes(StandardCharsets.UTF_8).length > (type.equals("text/vtt") ? 8 * 1024 * 1024 : 2_000_000)) throw new IllegalArgumentException("Inline resource too large");
+                    if (body.getBytes(StandardCharsets.UTF_8).length > (type.equals("text/vtt") ? MAX_SUBTITLE_BYTES : MAX_MANIFEST_BYTES)) throw new IllegalArgumentException("Inline resource too large");
                     if (manifest(type)) body = rewrite(id, body, null, type);
                     responseStarted = true;
                     reply(output, 200, type, body.getBytes(StandardCharsets.UTF_8), head); return;
@@ -276,7 +278,10 @@ final class CastMediaServer implements AutoCloseable {
                 if (reloadQuery != null) target = applyHlsReloadQuery(target, reloadQuery);
                 Request.Builder upstream = new Request.Builder().url(target).tag(HttpUrl.class, original).method(request[0], null)
                     .header("Accept-Encoding", "identity");
-                for (String line : lines) if (line.regionMatches(true, 0, "Range:", 0, 6)) upstream.header("Range", line.substring(6).trim());
+                // Receivers only read WebVTT, while YouTube's automatic captions are only timed right as SRT.
+                // Converting needs the whole SRT.
+                boolean srt = type.equals("text/vtt") && "srt".equals(target.queryParameter("fmt"));
+                for (String line : lines) if (!srt && line.regionMatches(true, 0, "Range:", 0, 6)) upstream.header("Range", line.substring(6).trim());
                 boolean blocking = hls && request[0].equals("GET") && !candidate.optBoolean("template") &&
                     target.queryParameter("_HLS_msn") != null && target.queryParameter("_HLS_msn").matches("[0-9]{1,20}");
                 // Unknown timing must allow the server to wait for a future segment.
@@ -298,20 +303,19 @@ final class CastMediaServer implements AutoCloseable {
                     if (response.request().url().encodedPath().endsWith(".mpd")) type = "application/dash+xml";
                     if (response.request().url().encodedPath().endsWith(".m3u8")) type = "application/x-mpegurl";
                     if (manifest(type) && response.isSuccessful() && !head && response.body() != null) {
-                        byte[] bytes = manifestBody(response);
+                        byte[] bytes = decodedBody(response, MAX_MANIFEST_BYTES);
                         String body = rewrite(id, new String(bytes, StandardCharsets.UTF_8), finalUrl, type);
                         responseStarted = true;
                         reply(output, response.code(), type, body.getBytes(StandardCharsets.UTF_8), false); return;
                     }
-                    // Receivers only read WebVTT, while YouTube's automatic captions are only timed right as SRT
-                    if (type.equals("text/vtt") && "srt".equals(target.queryParameter("fmt")) && response.isSuccessful() && !head && response.body() != null) {
-                        String body = srtToWebVtt(new String(manifestBody(response), StandardCharsets.UTF_8));
+                    if (srt && response.isSuccessful() && !head && response.body() != null) {
+                        String body = srtToWebVtt(new String(decodedBody(response, MAX_SUBTITLE_BYTES), StandardCharsets.UTF_8));
                         responseStarted = true;
                         reply(output, response.code(), type, body.getBytes(StandardCharsets.UTF_8), false); return;
                     }
                     StringBuilder headers = new StringBuilder("HTTP/1.1 " + response.code() + " OK\r\nContent-Type: " + type + "\r\n" + cors());
-                    // Streams stay encoded, so retain the encoding and matching byte metadata.
-                    for (String name : new String[]{"Content-Encoding", "Content-Length", "Content-Range", "Accept-Ranges", "Date"}) {
+                    // Streams stay encoded, so retain the encoding and matching byte metadata, which converted captions don't share.
+                    for (String name : srt ? new String[]{"Date"} : new String[]{"Content-Encoding", "Content-Length", "Content-Range", "Accept-Ranges", "Date"}) {
                         String value = name.equals("Content-Encoding") ? String.join(", ", response.headers(name)) : response.header(name);
                         if (value != null && !value.isEmpty()) headers.append(name).append(": ").append(value).append("\r\n");
                     }
