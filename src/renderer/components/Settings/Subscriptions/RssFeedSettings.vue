@@ -97,7 +97,7 @@
           />
           <div
             v-if="isAdding"
-            class="addFeedProgress"
+            class="fieldProgress"
             role="progressbar"
             :aria-label="t('Subscriptions.RSS Feeds.Add Feed')"
           />
@@ -729,4 +729,5 @@ async function exportOpml() {
 
 </script>
 
+<style scoped src="../../FtInput/fieldProgress.css" />
 <style scoped src="./RssFeedSettings.css" />
