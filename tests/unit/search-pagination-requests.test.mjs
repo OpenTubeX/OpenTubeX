@@ -9,18 +9,9 @@ import { setUpComponent } from '../helpers/mount-component.mjs'
 const loadUtilsStore = stand => loadModule('src/renderer/store/modules/utils.js', stand, { shallow: true })
 const { default: { mutations: { addToSessionSearchHistory } } } = await loadUtilsStore({ searchFiltersMatch: () => true })
 
-function deferred () {
-  let resolve, reject
-  const promise = new Promise((_resolve, _reject) => {
-    resolve = _resolve
-    reject = _reject
-  })
-  return { promise, resolve, reject }
-}
-
 async function createSearch (backend, { searchResults = [], missingMetadata = async () => new Map(), ytDlpSearch = null, accountSearch = null, incognito = false, minimumViews = 0, continuationPages = null, searchContinuation = null, searchError = null } = {}) {
-  const previous = deferred()
-  const current = deferred()
+  const previous = Promise.withResolvers()
+  const current = Promise.withResolvers()
   const requests = []
   const errors = []
   const notices = []
@@ -219,7 +210,7 @@ test('incognito searches stay out of the cache that regular tabs reuse', async (
 })
 
 test('fills metadata that Local search results omit', async () => {
-  const dates = deferred()
+  const dates = Promise.withResolvers()
   const search = await createSearch('local', {
     searchResults: [{ type: 'video', videoId: 'topic' }, { type: 'video', videoId: 'dated', published: 1 }],
     missingMetadata: () => dates.promise
@@ -237,7 +228,7 @@ test('fills metadata that Local search results omit', async () => {
 
 for (const change of ['a different search', 'an authenticated retry']) {
   test(`ignores metadata that arrives after ${change}`, async () => {
-    const dates = deferred()
+    const dates = Promise.withResolvers()
     const search = await createSearch('local', {
       searchResults: [{ type: 'video', videoId: 'topic' }],
       missingMetadata: () => dates.promise
@@ -264,7 +255,7 @@ for (const change of ['a different search', 'an authenticated retry']) {
 }
 
 test('fills metadata that cookie search results omit without caching them', async () => {
-  const metadata = deferred()
+  const metadata = Promise.withResolvers()
   const search = await createSearch('local', {
     searchResults: [],
     missingMetadata: () => metadata.promise,
@@ -386,7 +377,7 @@ for (const method of ['account', 'cookies']) {
 
 for (const method of ['account', 'cookies']) {
   test(`loads no local page while ${method} results are pending, and resumes loading more after them`, async () => {
-    const authenticated = deferred()
+    const authenticated = Promise.withResolvers()
     const search = await createSearch('local', {
       searchResults: [{ type: 'video', videoId: 'local' }],
       searchContinuation: 'local continuation',

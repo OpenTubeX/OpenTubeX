@@ -363,8 +363,7 @@ test('malformed records cannot replace valid marks', () => {
 
 test('two windows persist both marks and delayed replies cannot overwrite newer marks', async () => {
   const { db, Settings } = await settingsFixture()
-  let releaseReply
-  const delayedReply = new Promise(resolve => { releaseReply = resolve })
+  const { promise: delayedReply, resolve: releaseReply } = Promise.withResolvers()
   const windows = []
   const makeWindow = async (delayReply = false) => {
     const window = {}

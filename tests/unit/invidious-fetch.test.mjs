@@ -108,8 +108,7 @@ test('Android Invidious never fetches a LAN instance after permission denial', a
 })
 
 test('pending consent keeps the request URL and its original credentials together', async () => {
-  let allow
-  const permission = new Promise(resolve => { allow = resolve })
+  const { promise: permission, resolve: allow } = Promise.withResolvers()
   const getters = { getApiServerUrl: 'https://first.example', getApiServerAuthorization: 'first-account' }
   const url = new URL('https://first.example/api/v1/stats')
   const fetch = await fixture({

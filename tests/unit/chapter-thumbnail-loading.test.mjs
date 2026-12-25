@@ -4,12 +4,6 @@ import { nextTick, reactive, ref } from 'vue'
 
 import { runPlayerComposables } from '../helpers/player-composables.mjs'
 
-function deferred() {
-  let resolve
-  const promise = new Promise(_resolve => { resolve = _resolve })
-  return { promise, resolve }
-}
-
 function thumbnail(url) {
   return { uris: [url], width: 160, height: 90, imageWidth: 160, imageHeight: 90 }
 }
@@ -21,7 +15,7 @@ async function setup({ opened = true } = {}) {
   const player = {
     getImageTracks: () => [{}],
     getThumbnails(_track, time) {
-      const pending = deferred()
+      const pending = Promise.withResolvers()
       requests.push({ time, ...pending })
       return pending.promise
     }

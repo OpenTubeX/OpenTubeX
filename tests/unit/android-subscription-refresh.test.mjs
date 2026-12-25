@@ -14,8 +14,7 @@ import {
 
 test('a completed refresh cannot become active after its start await resumes', async () => {
   const guard = createSubscriptionRefreshStartGuard()
-  let releaseStart
-  const nativeStart = new Promise(resolve => { releaseStart = resolve })
+  const { promise: nativeStart, resolve: releaseStart } = Promise.withResolvers()
   let inProgress
 
   const start = (async () => {
@@ -35,8 +34,7 @@ test('a completed refresh cannot become active after its start await resumes', a
 test('a pending native refresh start keeps ownership until it finishes', async () => {
   const controller = createSubscriptionRefreshStartController()
   let nativeStarts = 0
-  let releaseFirstStart
-  const firstNativeStart = new Promise(resolve => { releaseFirstStart = resolve })
+  const { promise: firstNativeStart, resolve: releaseFirstStart } = Promise.withResolvers()
 
   const firstStart = controller.begin(1, () => {
     nativeStarts++

@@ -4,8 +4,7 @@ import { setImmediate } from 'node:timers/promises'
 import { setUpApp } from '../helpers/app.mjs'
 
 test('mobile startup waits for saved settings before restoring tabs', async () => {
-  let finishSettings
-  const settingsReady = new Promise(resolve => { finishSettings = resolve })
+  const { promise: settingsReady, resolve: finishSettings } = Promise.withResolvers()
   let restored = false
   const connectivityChoices = []
   let mounted

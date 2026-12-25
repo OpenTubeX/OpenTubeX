@@ -131,8 +131,7 @@ test('limits playlist enrichment to two concurrent lookups on a full playlist pa
       id: `PL${index}`, ie_key: 'YoutubeTab', title: `Playlist ${index}`
     }))
   })
-  let release
-  const gate = new Promise(resolve => { release = resolve })
+  const { promise: gate, resolve: release } = Promise.withResolvers()
   let active = 0
   let maximumActive = 0
   const pending = completeYtDlpSearchPlaylists(results, async () => {

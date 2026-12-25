@@ -258,8 +258,7 @@ test('the desktop notifier drops notifications turned off during the original ti
   const directory = await mkdtemp(path.join(tmpdir(), 'upload-notifications-'))
   try {
     const shown = []
-    let requested
-    const lookup = new Promise(resolve => { requested = resolve })
+    const { promise: lookup, resolve: requested } = Promise.withResolvers()
     let respond
     const notifier = createUploadNotifier({
       file: path.join(directory, 'state.json'),

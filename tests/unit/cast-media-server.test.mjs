@@ -362,8 +362,7 @@ test('HTTP HEAD responses handle transport errors after their headers', async ()
 })
 
 test('aborting a streamed HTTP response closes the upstream socket', async t => {
-  let closed
-  const upstreamClosed = new Promise(resolve => { closed = resolve })
+  const { promise: upstreamClosed, resolve: closed } = Promise.withResolvers()
   const upstream = createServer((request, response) => {
     request.once('close', closed)
     response.writeHead(200, { 'content-type': 'video/mp4' })
@@ -946,8 +945,7 @@ test('initial HLS blocking reload restores the body deadline after receiving hea
   const pending = await pendingPlaylistRequest(t, '?_HLS_msn=42', '', 60, false)
   t.mock.timers.tick(181_000)
   assert.equal(pending.signal.aborted, false)
-  let reading
-  const startedReading = new Promise(resolve => { reading = resolve })
+  const { promise: startedReading, resolve: reading } = Promise.withResolvers()
   const stream = new ReadableStream({
     start(controller) { pending.signal.addEventListener('abort', () => controller.error(pending.signal.reason), { once: true }) },
     pull() { reading() }

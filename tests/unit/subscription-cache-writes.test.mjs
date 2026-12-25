@@ -169,8 +169,7 @@ for (const delayDatabaseReply of [false, true]) {
     await Cache.updateVideosByChannelId('channel', cachedVideos, new Date(1000))
 
     let releasePremiere
-    let signalWaiting
-    const waiting = new Promise(resolve => { signalWaiting = resolve })
+    const { promise: waiting, resolve: signalWaiting } = Promise.withResolvers()
     const resume = new Promise(resolve => { releasePremiere = resolve })
     const { actions, mutations, state } = await cacheStore({
       DBSubscriptionCacheHandlers: {
@@ -228,8 +227,7 @@ test('a collaboration check is stored with its time, survives uploads writes fro
   const upload = { videoId: 'upload', isNewInSubscriptionFeed: false }
   await Cache.updateVideosByChannelId('channel', [upload], new Date(1000))
   const checkWrite = Promise.withResolvers()
-  let checkWriting
-  const checkWaiting = new Promise(resolve => { checkWriting = resolve })
+  const { promise: checkWaiting, resolve: checkWriting } = Promise.withResolvers()
   const { actions, mutations, state } = await cacheStore({
     DBSubscriptionCacheHandlers: {
       find: () => Cache.find(),
@@ -500,8 +498,7 @@ for (const deletion of ['deleteAll', 'deleteMultipleChannels']) {
     ])
 
     // Hold the refresh between reading the channel and writing it back.
-    let releaseRead
-    const read = new Promise(resolve => { releaseRead = resolve })
+    const { promise: read, resolve: releaseRead } = Promise.withResolvers()
     const findAsync = db.subscriptionCache.findAsync.bind(db.subscriptionCache)
     db.subscriptionCache.findAsync = async (...args) => {
       const docs = await findAsync(...args)

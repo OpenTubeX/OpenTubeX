@@ -116,8 +116,7 @@ test('mobile appearance cache preserves colors and the visibility preference', (
 test('Capacitor waits for data, tab presentation, and route content before revealing', async () => {
   let callback
   let reveals = 0
-  let releaseRoute
-  const routeReady = new Promise(resolve => { releaseRoute = resolve })
+  const { promise: routeReady, resolve: releaseRoute } = Promise.withResolvers()
   const dataReady = { value: false }
   await setUpApp({
     process: { env: { IS_CAPACITOR: true } },

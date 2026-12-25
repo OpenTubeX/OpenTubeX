@@ -12,8 +12,7 @@ async function createOrganizer () {
   const open = ref(false)
   const animations = []
   let captures = 0
-  let finishCapture
-  const frame = new Promise(resolve => { finishCapture = resolve })
+  const { promise: frame, resolve: finishCapture } = Promise.withResolvers()
   const previews = await loadModule('src/renderer/tabs/capacitorTabPreviews.js', {
     isAppHidden: () => false,
     registerPluginOnce: () => ({ take: () => { captures++; return frame } }),

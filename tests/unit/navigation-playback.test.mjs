@@ -360,8 +360,7 @@ for (const options of [{ mounted: false }, { paused: true, enabled: false }, { h
 test('return navigation waits for disabled retained playback to finish disposal', async t => {
   const mounted = await mountWatch(t)
   await mounted.navigate('/subscriptions')
-  let finish
-  const pending = new Promise(resolve => { finish = resolve })
+  const { promise: pending, resolve: finish } = Promise.withResolvers()
   mounted.provides.get('lifecycle').register('tab', { beforeDispose: () => pending })
   mounted.getters.getKeepPlayingOnNavigation = false
   await nextTick()

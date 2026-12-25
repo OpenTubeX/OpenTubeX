@@ -127,8 +127,7 @@ test('pausing hidden playback suspends analysis and resuming restores it', async
 test('hidden playback resumes analysis when an earlier suspension completes late', async () => {
   const visualizer = await createVisualizer()
   const [context] = visualizer.contexts
-  let completeSuspension
-  const suspension = new Promise(resolve => { completeSuspension = resolve })
+  const { promise: suspension, resolve: completeSuspension } = Promise.withResolvers()
   context.suspend = async () => {
     context.suspends++
     await suspension
@@ -152,8 +151,7 @@ test('pausing hidden playback suspends analysis after a pending resume completes
   const [context] = visualizer.contexts
   await visualizer.setHidden(true)
   await visualizer.setPaused(true)
-  let completeResume
-  const resume = new Promise(resolve => { completeResume = resolve })
+  const { promise: resume, resolve: completeResume } = Promise.withResolvers()
   context.resume = async () => {
     await resume
     context.state = 'running'

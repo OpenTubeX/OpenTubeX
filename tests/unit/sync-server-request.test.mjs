@@ -204,8 +204,7 @@ test('Android sync cannot contact a LAN server after permission is denied', asyn
 
 test('cancelling Android sync while permission is pending prevents the native request', async () => {
   const requests = []
-  let allow
-  const permission = new Promise(resolve => { allow = resolve })
+  const { promise: permission, resolve: allow } = Promise.withResolvers()
   const client = await loadClient({ IS_CAPACITOR: true }, '0.36.1', requests, undefined, undefined,
     'http://192.168.1.2:8080', () => permission)
   const pending = client.health()

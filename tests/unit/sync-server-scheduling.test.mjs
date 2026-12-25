@@ -159,8 +159,7 @@ test('changing theme bgColor to its explicit fallback still schedules a profile 
 })
 
 test('remote actions do not schedule uploads while concurrent user actions still do', async () => {
-  let releaseRemote
-  const pendingRemote = new Promise(resolve => { releaseRemote = resolve })
+  const { promise: pendingRemote, resolve: releaseRemote } = Promise.withResolvers()
   const scheduled = []
   const store = createStore({
     state: { settings: { syncServerEnabled: true, autoplayVideos: true }, progress: 0 },

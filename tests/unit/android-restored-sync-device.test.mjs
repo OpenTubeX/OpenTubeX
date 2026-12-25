@@ -81,8 +81,7 @@ test('restored sync settings sign out and leave the old installation its device 
 })
 
 test('live sync waits for the restored-data sign-out before it uses the token', async () => {
-  let releaseHold
-  const hold = new Promise(resolve => { releaseHold = resolve })
+  const { promise: hold, resolve: releaseHold } = Promise.withResolvers()
   const tokens = []
   const { startSyncServerLive } = await loadSyncServerActions({
     whenSyncServerUnheld: () => hold,

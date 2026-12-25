@@ -262,8 +262,7 @@ test('a channel that fails once is fetched again after the others and not listed
 test('a channel whose retry is stopped by reopening keeps its first failure', async () => {
   let now = 0
   let attempts = 0
-  let retryStarted
-  const retrying = new Promise(resolve => { retryStarted = resolve })
+  const { promise: retrying, resolve: retryStarted } = Promise.withResolvers()
   const saved = []
   const scheduler = createSubscriptionBackgroundScheduler({
     now: () => now,

@@ -70,10 +70,7 @@ test('starts the KWin reporter despite a reused script ID and reloads it after r
   const scripts = []
   let reportInterface
   let scriptRuns = 0
-  let resolveSecondRun
-  const secondRun = new Promise(resolve => {
-    resolveSecondRun = resolve
-  })
+  const { promise: secondRun, resolve: resolveSecondRun } = Promise.withResolvers()
   const scripting = {
     unloadScript: async () => true,
     start: async () => {
@@ -339,10 +336,7 @@ test('preserves the window identity across title updates during detection', asyn
   browserWindow.getTitle = () => title
   browserWindow.isFocused = () => false
 
-  let resolveBackend
-  const backend = new Promise(resolve => {
-    resolveBackend = resolve
-  })
+  const { promise: backend, resolve: resolveBackend } = Promise.withResolvers()
   const identity = '\u2063\u200b'
   const minimized = windowInfo({ minimized: true, caption: `${title}${identity}` })
   const otherWindow = windowInfo({ uuid: 'other', minimized: true })
@@ -588,8 +582,7 @@ test('retries a reporter reload that fails after a reconnect', async t => {
   bus.connection = new EventEmitter()
   let reportInterface
   let loads = 0
-  let resolveRetried
-  const retried = new Promise(resolve => { resolveRetried = resolve })
+  const { promise: retried, resolve: resolveRetried } = Promise.withResolvers()
   const scripting = {
     unloadScript: async () => true,
     start: async () => { reportInterface.ReportActiveWindow('window', false, 'electron') },
@@ -632,8 +625,7 @@ test('closing ends a pending reporter reload retry without waiting for it', { ti
   bus.connection = new EventEmitter()
   let reportInterface
   let loads = 0
-  let resolveFailed
-  const failed = new Promise(resolve => { resolveFailed = resolve })
+  const { promise: failed, resolve: resolveFailed } = Promise.withResolvers()
   const scripting = {
     unloadScript: async () => true,
     start: async () => { reportInterface.ReportActiveWindow('window', false, 'electron') },

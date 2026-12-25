@@ -74,8 +74,7 @@ for (const sameVideo of [false, true]) {
     const timestamps = { first: 125 }
     const { menu, calls } = await setup({ timestamps })
     const nextId = sameVideo ? 'jNQXAC9IVRw' : 'aqz-KE-bpKQ'
-    let release
-    const routeChange = new Promise(resolve => { release = resolve })
+    const { promise: routeChange, resolve: release } = Promise.withResolvers()
     const watch = {
       tabId: 'first',
       videoId: 'jNQXAC9IVRw',

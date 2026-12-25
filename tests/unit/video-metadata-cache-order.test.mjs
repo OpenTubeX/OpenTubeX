@@ -275,8 +275,7 @@ test('saves the original titles that feed cards looked up instead of looking the
 
 test('does not save an original title that a shared lookup fetched before a feed showed a new one', async () => {
   const answerOembed = fetchOembed
-  let requested
-  const request = new Promise(resolve => { requested = resolve })
+  const { promise: request, resolve: requested } = Promise.withResolvers()
   let respond
   fetchOembed = () => {
     requested()

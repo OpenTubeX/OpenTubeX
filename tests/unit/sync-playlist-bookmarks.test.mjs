@@ -114,8 +114,7 @@ const PIN_ACTIONS = new Set(['updateUserPlaylistsPinnedIds', 'updatePinnedPlayli
 
 async function createSettingsStore(playlistBookmarks, savedBookmarks = playlistBookmarks, DBProfileHandlers = undefined) {
   let saved = structuredClone(savedBookmarks)
-  let releaseWrite
-  const heldWrite = new Promise(resolve => { releaseWrite = resolve })
+  const { promise: heldWrite, resolve: releaseWrite } = Promise.withResolvers()
   let writes = 0
   const state = { settings: { playlistBookmarks } }
   const pinEdits = []

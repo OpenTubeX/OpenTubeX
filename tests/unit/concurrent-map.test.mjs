@@ -4,10 +4,7 @@ import test from 'node:test'
 import { mapConcurrently } from '../../src/renderer/helpers/concurrent-map.js'
 
 test('reserves each item before the mapper awaits', async () => {
-  let releaseMappers
-  const mapperGate = new Promise(resolve => {
-    releaseMappers = resolve
-  })
+  const { promise: mapperGate, resolve: releaseMappers } = Promise.withResolvers()
   const mappedItems = []
 
   const resultPromise = mapConcurrently(['first', 'second'], 8, async item => {

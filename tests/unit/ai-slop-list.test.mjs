@@ -163,8 +163,7 @@ test('restores cached lists and ignores malformed caches', () => {
 test('coming back online during a failing download retries once it settles', async () => {
   const listeners = {}
   const eventTarget = { addEventListener: (type, listener) => { listeners[type] = listener } }
-  let failFirstDownload
-  const firstDownload = new Promise((resolve, reject) => { failFirstDownload = reject })
+  const { promise: firstDownload, reject: failFirstDownload } = Promise.withResolvers()
   firstDownload.catch(() => {})
   let fetches = 0
   const { default: module } = await loadModule('src/renderer/store/modules/ai-slop-list.js', {

@@ -62,8 +62,7 @@ for (const pauseDuringLoad of [false, true]) {
     const props = reactive({
       format: 'legacy', playbackSourceKey: 0, autoplayRequested: false, captions: [], captionTranslations: [], pauseForStreamRecovery: false,
     })
-    let finished
-    const loaded = new Promise(resolve => { finished = resolve })
+    const { promise: loaded, resolve: finished } = Promise.withResolvers()
     const context = await runPlayerComposables(['usePlaybackIntent', 'usePlaybackSource'], {
       HTMLMediaElement: { HAVE_NOTHING: 0, HAVE_ENOUGH_DATA: 4 },
       onMounted() {},
