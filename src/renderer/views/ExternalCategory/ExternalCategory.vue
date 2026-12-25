@@ -174,7 +174,6 @@
           <PlatformResultList
             :key="`${currentTab}:${filtersKey}`"
             class="items"
-            appear
             :results="results"
             :show-categories="false"
           />

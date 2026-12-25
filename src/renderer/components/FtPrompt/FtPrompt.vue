@@ -7,7 +7,6 @@
       <div
         ref="prompt"
         class="prompt"
-        :class="{ lockScroll }"
         tabindex="-1"
         :inert="inert"
         @vue:before-mount="preparePrompt"
@@ -173,10 +172,6 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
-  lockScroll: {
-    type: Boolean,
-    default: true
-  },
   contentScrollable: { type: Boolean, default: true },
   fixedLayout: {
     type: Boolean,
@@ -214,7 +209,7 @@ let registered = false
 let releaseRootClass = null
 
 function preparePrompt() {
-  if (props.lockScroll && settingsOverlayActive.value) {
+  if (settingsOverlayActive.value) {
     lockBodyScroll()
     scrollLocked = true
   }

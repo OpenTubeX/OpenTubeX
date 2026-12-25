@@ -165,10 +165,7 @@
           ref="changeLogContent"
           class="changeLogContent"
         >
-          <SaferHtmlContent
-            :html="updateChangelog"
-            lenient
-          />
+          <SaferHtmlContent :html="updateChangelog" />
         </div>
       </div>
       <p

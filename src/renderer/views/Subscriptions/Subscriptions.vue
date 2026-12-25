@@ -217,7 +217,6 @@
                   </Transition>
                 </Teleport>
                 <FtRefreshWidget
-                  embedded
                   class="headerRefreshWidget subscriptionsHeaderRefreshWidget"
                   :disable-refresh="refreshDisabled"
                   :last-refresh-timestamp="currentTabPanel.lastRefreshTimestamp"

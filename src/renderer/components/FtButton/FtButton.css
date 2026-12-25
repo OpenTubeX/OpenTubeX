@@ -132,13 +132,6 @@ body:not(.custom) .btn.destructive:not(.variant-filled:not([aria-pressed='false'
   }
 }
 
-.btn.variant-elevated {
-  --button-container: var(--card-bg-color);
-  --button-foreground: var(--primary-text-color);
-
-  box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
-}
-
 .btn.selected {
   --button-container: color-mix(in srgb, var(--button-tint) 24%, var(--card-bg-color));
   --button-foreground: var(--primary-text-color);
@@ -221,24 +214,6 @@ body:not(.custom) .btn.destructive:not(.variant-filled:not([aria-pressed='false'
   --button-padding-inline: 24px;
 
   font-size: 16px;
-}
-
-.btn.size-large {
-  --button-height: 96px;
-  --button-padding-inline: 48px;
-
-  font-size: 24px;
-  line-height: 32px;
-  gap: 12px;
-}
-
-.btn.size-extra-large {
-  --button-height: 136px;
-  --button-padding-inline: 64px;
-
-  font-size: 32px;
-  line-height: 40px;
-  gap: 16px;
 }
 
 .ripple {

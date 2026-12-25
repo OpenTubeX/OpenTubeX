@@ -1158,7 +1158,6 @@ Settings:
       Factory Reset: erase everything, delete all data, wipe, start over
   Reset Setting to Default: Reset this setting to its default
   Profile Setting: 'Only used by {profile}. Select to use the shared value instead.'
-  Experimental Badge: Experimental
   Performance Impact:
     Show Performance Impact: Show performance impact indicators
     Label: Performance

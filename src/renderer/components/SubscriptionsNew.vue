@@ -67,9 +67,6 @@
     :has-other-refresh-sources="rssFeeds.length > 0 || platformChannels.length > 0"
     :is-community="activeCategory === 'posts'"
     :youtube-style-shorts="activeCategory === 'shorts' && useCustomShortsPlayer"
-    :track-global-refresh="false"
-    :show-loading-placeholder="false"
-    stable-item-keys
     @refresh="refreshNewContent"
   >
     <template #before-list="{ hasVisibleContent }">

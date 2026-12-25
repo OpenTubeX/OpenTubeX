@@ -681,9 +681,10 @@
 }
 
 /* The transparent input over a switch's track is placed from the padding
-   edge, so it moves past the gutter with the track. */
-.highlightChangedSettings :deep(.switch-ctn:not(.trailing) > .switch-input),
-:deep(.switch-ctn:not(.trailing):has(.changedSettingIndicator) > .switch-input) {
+   edge, so it moves past the gutter with the track. In a settings row, the
+   track is at the other end. */
+.highlightChangedSettings :deep(.switch-ctn:not(.trailing, :where(.inSettingsRow.labelHidden)) > .switch-input),
+:deep(.switch-ctn:not(.trailing, :where(.inSettingsRow.labelHidden)):has(.changedSettingIndicator) > .switch-input) {
   inset-inline-start: 15px;
 }
 

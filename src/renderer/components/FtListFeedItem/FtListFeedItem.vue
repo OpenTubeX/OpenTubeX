@@ -93,7 +93,7 @@
             class="thumbnailImage thumbnailPlaceholder"
           >
             <FtIcon
-              :icon="placeholderIcon ?? platformIcon ?? ['fas', 'rss']"
+              :icon="platformIcon ?? ['fas', 'rss']"
               aria-hidden="true"
             />
           </span>
@@ -525,11 +525,6 @@ const props = defineProps({
    */
   seenMarks: {
     type: Object,
-    default: null
-  },
-  /** Shown instead of a missing thumbnail, by default the icon of the item's platform */
-  placeholderIcon: {
-    type: Array,
     default: null
   },
   /** Like YouTube videos in the history, watched items are dimmed */
