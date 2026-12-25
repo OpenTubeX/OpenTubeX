@@ -307,4 +307,6 @@ if (Test-Path $interposerLogsDirectory) {
 }
 
 Write-Output 'Windows portable network and application data isolation checks passed.'
+Remove-Item $traceFile, $traceOutputFile, $traceProvidersFile, $stdoutFile, $stderrFile `
+  -Force -ErrorAction SilentlyContinue
 exit 0
