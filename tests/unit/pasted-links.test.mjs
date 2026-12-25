@@ -62,6 +62,12 @@ test('finds playlists, channels and hashtags, but not the pages other sites have
   ])
 })
 
+test('leaves the links inside another link to it', async () => {
+  const text = 'https://www.youtube.com/playlist?list=PLaaaaaaaaaa&from=https://youtu.be/AAAAAAAAAAA+https://youtu.be/BBBBBBBBBBB'
+  assert.deepEqual(await extract(text), ['playlist PLaaaaaaaaaa'])
+  assert.equal((await getUrlInfo(text)).query.from, 'https://youtu.be/AAAAAAAAAAA https://youtu.be/BBBBBBBBBBB')
+})
+
 test('keeps links as they were pasted', async () => {
   const links = await extractPastedLinks('youtube.com/playlist?list=PLaaaaaaaaaa, https://youtu.be/AAAAAAAAAAA?si=share', getUrlInfo, '')
   assert.deepEqual(links.map(link => link.text), ['youtube.com/playlist?list=PLaaaaaaaaaa', 'https://youtu.be/AAAAAAAAAAA?si=share'])
@@ -73,6 +79,4 @@ test('opens the first of several pasted links instead of parsing them as one', a
     const { urlType, playlistId } = await getUrlInfo(text)
     assert.deepEqual({ urlType, playlistId }, { urlType: 'playlist', playlistId: 'PLaaaaaaaaaa' })
   }
-  // A link inside another one belongs to it
-  assert.equal((await getUrlInfo(`${link}&from=https://youtu.be/AAAAAAAAAAA`)).query.from, 'https://youtu.be/AAAAAAAAAAA')
 })

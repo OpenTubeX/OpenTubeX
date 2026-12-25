@@ -255,6 +255,11 @@ async function removeUnsyncedPlaylists(account) {
   if (ids.length > 0) await store.dispatch('removePlaylists', ids)
 }
 
+/** The channels in All Channels now, which the YouTube account syncs with. */
+function mainChannelIds() {
+  return new Set(store.getters.getProfileList.find(profile => profile._id === MAIN_PROFILE_ID)?.subscriptions.map(channel => channel.id))
+}
+
 /**
  * Applies the subscription changes on YouTube since the last sync. Channels
  * subscribed to on YouTube are added to All Channels, and channels
@@ -263,7 +268,6 @@ async function removeUnsyncedPlaylists(account) {
  */
 async function syncSubscriptions(account) {
   const key = getYouTubeSyncKey(account)
-  const mainChannelIds = () => new Set(store.getters.getProfileList.find(profile => profile._id === MAIN_PROFILE_ID)?.subscriptions.map(channel => channel.id))
   // Otherwise the comparison below takes a change that never reached YouTube
   // as one made there, and the two would stay apart.
   const pendingError = await sendPendingSubscriptions(account, mainChannelIds)
@@ -413,6 +417,8 @@ async function pushSubscriptions(channelIds, subscribed, account) {
         // After turning sync off, a channel switch, or signing out, the rest
         // would change subscriptions the user no longer wants changed.
         if (!store.getters.getYouTubeAccountSyncSubscriptions || getYouTubeChannelKey(getCurrentYouTubeAccount()) !== channelKey) return false
+        // Another window can unsubscribe while this change waits, and its removal can reach YouTube first.
+        if (subscribed && !mainChannelIds().has(channelId)) return true
         try {
           await sendSubscription(channelId, subscribed, key)
         } catch (error) {

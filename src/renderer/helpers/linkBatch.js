@@ -164,7 +164,8 @@ export async function subscribeToLinkedChannels(links) {
  */
 export async function saveLinkedPlaylists(links) {
   const { t } = i18n.global
-  const scope = getDataScope()
+  // Bookmarks follow a profile switch at once, before the data scope does
+  const scope = store.getters.getActiveDataScope
   const unsaved = links.filter(link => store.getters.getPlaylistBookmark(link.id) === undefined)
   const { loaded: bookmarks, failed } = await loadLinks(unsaved, async ({ id, query }, signal) => {
     const metadata = await getPlaylistMetadata(id, signal)
@@ -173,7 +174,7 @@ export async function saveLinkedPlaylists(links) {
     return bookmark
   })
   // They belong to the profile whose playlists were shown before
-  if (scope !== getDataScope()) return
+  if (scope !== store.getters.getActiveDataScope) return
   const count = links.length - failed.length
   if (bookmarks.length > 0 && !await store.dispatch('addPlaylistBookmarks', bookmarks)) {
     showToast({

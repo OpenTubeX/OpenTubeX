@@ -54,8 +54,9 @@ function toPastedLink(text, url, info, invidiousInstanceUrl) {
  */
 export async function extractPastedLinks(text, getUrlInfo, invidiousInstanceUrl) {
   // Setting a single-line field's value removes line breaks instead of turning them
-  // into spaces, which joins links that were on separate lines.
-  const separated = text.replaceAll(/(?<=\S)(?=https?:\/\/)/gi, ' ')
+  // into spaces, which joins links that were on separate lines. A link in another
+  // one's query, such as a search for links, belongs to it.
+  const separated = text.replaceAll(/(?<=[^\s=&+])(?=https?:\/\/)/gi, ' ')
   /** @type {Map<string, PastedLink>} */
   const links = new Map()
   for (const match of Autolinker.parse(separated, { email: false, phone: false, mention: false, hashtag: false })) {
