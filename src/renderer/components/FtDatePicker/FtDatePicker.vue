@@ -238,7 +238,8 @@ import { getFullscreenLayer } from '../../helpers/fullscreenLayer'
 import { trapTabKey } from '../../helpers/focusTrap'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
 import { addDays, startOfWeek, toDateKey } from '../../helpers/watchStatsPeriods'
-import { firstDayOfWeek, parseDateKey } from './calendar'
+import { firstDayOfWeek } from './calendar'
+import { parseHistoryDate as parseDateKey } from '../../helpers/historyBrowse'
 
 const props = defineProps({
   label: { type: String, required: true },
