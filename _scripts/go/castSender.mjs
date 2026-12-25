@@ -2,11 +2,11 @@ import { execFile } from 'node:child_process'
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { promisify } from 'node:util'
-import { fileURLToPath } from 'node:url'
 import { cachedBuild } from '../build/buildCache.mjs'
+import { readGoDependencyLicenses } from './build.mjs'
 
 const execFileAsync = promisify(execFile)
-const root = fileURLToPath(new URL('../../', import.meta.url))
+const root = resolve(import.meta.dirname, '../..')
 
 /** Repository-relative files that determine the desktop Cast sender build. */
 export async function getCastSenderInputs() {
@@ -40,15 +40,12 @@ export async function prepareCastSender(output = 'dist', platform = process.plat
 
 export async function writeCastSenderLicenses(directory, options) {
   await mkdir(directory, { recursive: true })
-  const helper = new URL('./build.mjs', import.meta.url)
-  helper.search = new URL(import.meta.url).search
-  const { readGoDependencyLicenses } = await import(helper.href)
   const licenses = await readGoDependencyLicenses(options)
   licenses.push(`Chromium Cast protocol definitions\n${await readFile(resolve(root, '_scripts/go/cast-sender/CastProtocol.LICENSE'), 'utf8')}`)
   licenses.push(`OpenScreen Cast trust roots\n${await readFile(resolve(root, '_scripts/go/cast-sender/OpenScreen.LICENSE'), 'utf8')}`)
   await writeFile(join(directory, 'cast-sender-licenses.txt'), licenses.join('\n\n'))
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
   await prepareCastSender(process.argv[2])
 }

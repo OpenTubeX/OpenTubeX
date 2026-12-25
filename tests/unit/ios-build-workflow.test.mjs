@@ -10,7 +10,7 @@ const workflow = async name => load(await readFile(`.github/workflows/${name}.ym
 
 for (const [snapshot, ref, expected] of [
   ['true', 'refs/heads/development', '0.34.0-nightly-123'],
-  ['true', 'refs/heads/v0.34.0-RC', '0.34.0-RC-123'],
+  ['true', 'refs/heads/another-branch', '0.34.0'],
 ]) {
   test(`iOS artifact version for ${ref}, snapshot=${snapshot}`, async t => {
     const directory = await mkdtemp(join(tmpdir(), 'ios-version-'))

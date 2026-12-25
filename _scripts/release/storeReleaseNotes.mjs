@@ -15,7 +15,7 @@ const LINE_WIDTH = 80
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
-function decodeHtml(value) {
+export function decodeHtml(value) {
   const namedEntities = new Map([
     ['amp', '&'],
     ['apos', '\''],
@@ -34,29 +34,6 @@ function decodeHtml(value) {
     }
 
     return namedEntities.get(name.toLowerCase()) ?? entity
-  })
-}
-
-function removePromotionSections(lines) {
-  const promotionHeading = /^(#{1,6})\s+(?:donate|promotion|sponsors?|support(?: us| the project)?)\s*$/i
-  let skippedHeadingLevel = null
-
-  return lines.filter((line) => {
-    const heading = line.match(/^(#{1,6})\s+/)
-
-    if (skippedHeadingLevel !== null) {
-      if (!heading || heading[1].length > skippedHeadingLevel) { return false }
-      skippedHeadingLevel = null
-    }
-
-    const promotion = line.match(promotionHeading)
-
-    if (promotion) {
-      skippedHeadingLevel = promotion[1].length
-      return false
-    }
-
-    return true
   })
 }
 
@@ -86,7 +63,7 @@ function stripHtmlMarkup(value) {
   return plainText
 }
 
-// Removes images, HTML, links, and promotions but keeps Markdown headings and bullets.
+// Removes images, HTML, and links but keeps Markdown headings and bullets.
 function cleanMarkdown(markdown) {
   // Tags inside code, such as `<video>`, are text, so take code out before removing markup.
   // Matching markup too keeps a backtick inside a tag from starting code.
@@ -97,12 +74,8 @@ function cleanMarkdown(markdown) {
     ))
 
   notes = notes.replaceAll(/<(?:picture|svg|video)\b[^]*?<\/(?:picture|svg|video)>/gi, '')
-  notes = notes.replaceAll(/<a\b[^>]*>\s*<img\b[^>]*>\s*<\/a>/gi, '')
   notes = notes.replaceAll(/<img\b[^>]*\/?\s*>/gi, '')
-  notes = notes.replaceAll(/\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)/g, '')
-  notes = notes.replaceAll(/\[!\[[^\]]*\]\[[^\]]*\]\]\[[^\]]*\]/g, '')
   notes = notes.replaceAll(/!\[[^\]]*\]\([^)]*\)/g, '')
-  notes = notes.replaceAll(/!\[[^\]]*\]\[[^\]]*\]/g, '')
 
   const firstReleaseHeading = notes.search(/^##\s+\S/m)
 
@@ -110,44 +83,16 @@ function cleanMarkdown(markdown) {
     notes = notes.slice(firstReleaseHeading)
   }
 
-  let lines = removePromotionSections(notes.split('\n'))
-  let inPromotionalQuote = false
-
-  lines = lines.flatMap((line) => {
-    if (/^>\s*\[!(?:IMPORTANT|NOTE|TIP)\]/i.test(line)) {
-      inPromotionalQuote = true
-      return []
-    }
-
-    if (inPromotionalQuote) {
-      if (/^>/.test(line) || line.trim() === '') { return [] }
-      inPromotionalQuote = false
-    }
-
-    return [line]
-  })
-
-  notes = lines.join('\n')
   notes = notes.replaceAll(/<br\s*\/?>/gi, '\n')
   notes = stripHtmlMarkup(notes)
   notes = decodeHtml(notes)
   notes = stripHtmlMarkup(notes)
   notes = notes.replaceAll(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-  notes = notes.replaceAll(/\[([^\]]+)\]\[[^\]]*\]/g, '$1')
-  notes = notes.replaceAll(/^\[[^\]]+\]:\s+\S+.*$/gm, '')
   notes = notes.replaceAll(/(\*\*|__)(.*?)\1/g, '$2')
   notes = notes.replaceAll(/`([^`]+)`/g, '$1')
   notes = notes.replaceAll(/^\s*```.*$/gm, '')
 
-  lines = notes
-    .split('\n')
-    .map((line) => line.trimEnd())
-    .filter((line) => !/^\s*(?:#{1,6}\s+)?(?:image|badge)\s*$/i.test(line))
-    .filter((line) => !/product\s*hunt/i.test(line))
-    .filter((line) => !/^\s*https?:\/\/\S+\.(?:avif|gif|jpe?g|png|svg|webp)(?:\?\S*)?\s*$/i.test(line))
-
-  return lines
-    .join('\n')
+  return notes
     .replaceAll(/[ \t]+\n/g, '\n')
     .replaceAll(/(^\s*-\s.*)\n\n(?=\s*-\s)/gm, '$1\n')
     .replaceAll(/\n{3,}/g, '\n\n')
@@ -334,21 +279,9 @@ export function rpmChangelog(markdown, date = new Date()) {
 
 const FORMATS = {
   appstream: appStreamDescription,
-  debian: (markdown) => debianChangelog(markdown, sourceDate()),
+  debian: (markdown) => debianChangelog(markdown),
   fdroid: fdroidChangelog,
-  rpm: (markdown) => rpmChangelog(markdown, sourceDate()),
-}
-
-function sourceDate() {
-  const epoch = process.env.SOURCE_DATE_EPOCH
-
-  if (!epoch) { return new Date() }
-
-  const date = new Date(Number(epoch) * 1000)
-
-  if (Number.isNaN(date.getTime())) { throw new Error(`Invalid SOURCE_DATE_EPOCH: ${epoch}`) }
-
-  return date
+  rpm: (markdown) => rpmChangelog(markdown),
 }
 
 function main() {

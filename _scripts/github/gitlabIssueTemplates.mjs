@@ -4,11 +4,10 @@
 // Run it after changing .github/ISSUE_TEMPLATE; a unit test fails while the output is stale.
 
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { join, resolve } from 'node:path'
 import { parse } from 'yaml'
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+const ROOT = resolve(import.meta.dirname, '../..')
 export const GITHUB_DIRECTORY = join(ROOT, '.github/ISSUE_TEMPLATE')
 export const GITLAB_DIRECTORY = join(ROOT, '.gitlab/issue_templates')
 
@@ -81,7 +80,7 @@ export function renderTemplates() {
   return templates
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (import.meta.main) {
   const templates = renderTemplates()
   mkdirSync(GITLAB_DIRECTORY, { recursive: true })
   for (const file of readdirSync(GITLAB_DIRECTORY)) {

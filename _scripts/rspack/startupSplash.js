@@ -17,7 +17,7 @@ function cookieShape() {
   return `\n.startupSplash { --splash-cookie: ${polygon}; }\n`
 }
 
-// index.ejs loads it as boot.js; the page's Content-Security-Policy blocks inline scripts.
+// Electron loads it as boot.js. The Capacitor apps inline it, with its hash in the Content-Security-Policy.
 const STARTUP_SCRIPT = path.join(__dirname, '../../src/renderer/startup/boot.js')
 
 module.exports = ({ stillSplash = false } = {}) => {

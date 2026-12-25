@@ -164,6 +164,3 @@ jobs:
             ${{ steps.update.outputs.changes }}
 
             The hashes are the SHA-256 of the archives this workflow downloaded. Each matched the checksum its publisher lists: the `.sha256` file next to the Linux and macOS builds, and the digest GitHub recorded when the Windows build was uploaded. The app only installs archives that match these hashes. Before merging, check that each new build comes from its publisher's expected release.
-
-            ## Release note
-            - [x] No release note needed

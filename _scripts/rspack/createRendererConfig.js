@@ -43,7 +43,6 @@ const { version: swiperVersion } = JSON.parse(readFileSync(path.join(__dirname, 
  * @param {string} options.dbHandlers file for the `DB_HANDLERS_ELECTRON_RENDERER_OR_WEB` import
  * @param {Record<string, any>} options.define build-specific DefinePlugin values
  * @param {Record<string, any>} options.templateParameters for `src/index.ejs`
- * @param {object} [options.html] additional HtmlWebpackPlugin options
  * @param {any[]} [options.copyPatterns] additional CopyRspackPlugin patterns
  * @returns {import('@rspack/core').Configuration}
  */
@@ -56,7 +55,6 @@ module.exports = function createRendererConfig({
   dbHandlers,
   define,
   templateParameters,
-  html = {},
   copyPatterns = []
 }) {
   const processLocalesPlugin = new ProcessLocalesPlugin({
@@ -220,7 +218,6 @@ module.exports = function createRendererConfig({
         'process.env.SETTINGS_SEARCH_ICONS': JSON.stringify(getSettingsSearchIcons())
       }),
       new HtmlWebpackPlugin({
-        ...html,
         filename: 'index.html',
         template: path.resolve(__dirname, '../../src/index.ejs'),
         templateParameters

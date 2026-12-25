@@ -5,7 +5,8 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 import { parseArgs } from 'node:util'
-import { fileURLToPath } from 'node:url'
+
+import { escapeHtmlAttribute } from './releaseNotes.mjs'
 
 const MEDIA_REPOSITORY = 'OpenTubeX/media'
 const MEDIA_RELEASE = 'attachments'
@@ -138,19 +139,15 @@ function createRolloverRelease(releaseTag) {
   ])
 }
 
-export function selectReleaseTag(requiredSlots, {
-  countAssets = getReleaseAssetCount,
-  createRelease = createRolloverRelease,
-  maxReleaseAssets = MAX_RELEASE_ASSETS,
-} = {}) {
+function selectReleaseTag(requiredSlots) {
   let releaseNumber = 1
 
   while (true) {
     const releaseTag = releaseNumber === 1 ? MEDIA_RELEASE : `${MEDIA_RELEASE}-${releaseNumber}`
-    const assetCount = countAssets(releaseTag)
+    const assetCount = getReleaseAssetCount(releaseTag)
 
     if (assetCount !== null) {
-      if (assetCount + requiredSlots <= maxReleaseAssets) { return releaseTag }
+      if (assetCount + requiredSlots <= MAX_RELEASE_ASSETS) { return releaseTag }
       releaseNumber += 1
       continue
     }
@@ -160,10 +157,10 @@ export function selectReleaseTag(requiredSlots, {
     }
 
     try {
-      createRelease(releaseTag)
+      createRolloverRelease(releaseTag)
     } catch (error) {
       // Another upload may have created the release after our lookup.
-      if (countAssets(releaseTag) === null) { throw error }
+      if (getReleaseAssetCount(releaseTag) === null) { throw error }
     }
   }
 }
@@ -218,14 +215,6 @@ function prepareMedia(input, timestamp, tempDirectory) {
     theme: input.theme,
     uploadPath,
   }
-}
-
-function escapeHtmlAttribute(value) {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('"', '&quot;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
 }
 
 export function renderMediaMarkup(media, alt) {
@@ -286,9 +275,7 @@ function main() {
   }
 }
 
-const isMainModule = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-
-if (isMainModule) {
+if (import.meta.main) {
   try {
     main()
   } catch (error) {

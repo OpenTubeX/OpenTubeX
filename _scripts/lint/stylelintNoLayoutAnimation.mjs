@@ -2,6 +2,7 @@
 // such as `inset`, `gap`, `padding-inline` and `margin-block`, flex and grid
 // tracks, and transition lists kept in custom properties, which its rule does
 // not read at all. Like that rule, it ignores paint-only properties.
+import { list } from 'postcss'
 import stylelint from 'stylelint'
 
 const ruleName = 'opentubex/no-layout-animation-properties'
@@ -60,39 +61,13 @@ const TRANSITION_KEYWORDS = new Set([
 ])
 
 /**
- * Splits a value at top-level separators, keeping each part's offset.
- * @param {string} value
- * @param {RegExp} separator a single-character test
- * @returns {{ text: string, index: number }[]}
- */
-function split(value, separator) {
-  const parts = []
-  let depth = 0
-  let start = 0
-  for (let index = 0; index <= value.length; index++) {
-    const character = value[index]
-    if (character === '(') depth++
-    else if (character === ')') depth--
-    else if (index === value.length || (depth === 0 && separator.test(character))) {
-      const text = value.slice(start, index)
-      const trimmed = text.trimStart()
-      if (trimmed) parts.push({ text: trimmed.trimEnd(), index: start + text.length - trimmed.length })
-      start = index + 1
-    }
-  }
-  return parts
-}
-
-/**
  * The property names a `transition` or `transition-property` value animates.
  * @param {string} value
- * @param {boolean} shorthand
  */
-function transitionedProperties(value, shorthand) {
-  return split(value, /,/).flatMap(transition => {
-    const words = shorthand ? split(transition.text, /\s/) : [{ text: transition.text, index: 0 }]
-    const property = words.find(({ text }) => /^-?[a-z][\w-]*$/i.test(text) && !TRANSITION_KEYWORDS.has(text.toLowerCase()))
-    return property ? [{ name: property.text.toLowerCase().replace(/^-\w+-/, ''), index: transition.index + property.index }] : []
+function transitionedProperties(value) {
+  return list.comma(value).flatMap(transition => {
+    const property = list.space(transition).find(word => /^-?[a-z][\w-]*$/i.test(word) && !TRANSITION_KEYWORDS.has(word.toLowerCase()))
+    return property ? [property.toLowerCase().replace(/^-\w+-/, '')] : []
   })
 }
 
@@ -116,20 +91,11 @@ const rule = (primary, secondary) => (root, result) => {
    * @param {import('postcss').Declaration} decl
    * @param {string} type
    * @param {Set<string>} properties
-   * @param {boolean} shorthand
    */
-  function check(decl, type, properties, shorthand) {
-    const valueIndex = decl.prop.length + (decl.raws.between ?? ':').length
-    for (const { name, index } of transitionedProperties(decl.value, shorthand)) {
+  function check(decl, type, properties) {
+    for (const name of transitionedProperties(decl.value)) {
       if (!properties.has(name) || ignored.has(name)) continue
-      stylelint.utils.report({
-        ruleName,
-        result,
-        node: decl,
-        message: messages.rejected(type, name),
-        index: valueIndex + index,
-        endIndex: valueIndex + index + name.length
-      })
+      stylelint.utils.report({ ruleName, result, node: decl, message: messages.rejected(type, name), word: name })
     }
   }
 
@@ -137,7 +103,7 @@ const rule = (primary, secondary) => (root, result) => {
     const property = decl.prop.toLowerCase()
     if (property.startsWith('--')) {
       // The upstream rule never sees transitions declared through a variable.
-      if (property.includes('transition')) check(decl, 'a transition variable', VARIABLE_LAYOUT_PROPERTIES, true)
+      if (property.includes('transition')) check(decl, 'a transition variable', VARIABLE_LAYOUT_PROPERTIES)
       return
     }
     if (decl.parent?.type === 'rule' && decl.parent.parent?.type === 'atrule' && /keyframes$/i.test(decl.parent.parent.name)) {
@@ -149,8 +115,9 @@ const rule = (primary, secondary) => (root, result) => {
     }
     // Like the upstream rule, leave a shorthand to a later transition-property,
     // which replaces its property list.
-    if (property === 'transition' && !hasLaterTransitionProperty(decl)) check(decl, 'a transition', EXTRA_LAYOUT_PROPERTIES, true)
-    else if (property === 'transition-property') check(decl, 'a transition', EXTRA_LAYOUT_PROPERTIES, false)
+    if (property === 'transition-property' || (property === 'transition' && !hasLaterTransitionProperty(decl))) {
+      check(decl, 'a transition', EXTRA_LAYOUT_PROPERTIES)
+    }
   })
 }
 

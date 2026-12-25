@@ -30,6 +30,8 @@ const messages = stylelint.utils.ruleMessages(ruleName, {
 
 const PAGE_ROOT_SIMPLE = /^(?::root|html|body|\.app|\.routerView)$/i
 const HAS = /:has\(/i
+// Skips balanced parentheses, so the match stays inside the :has().
+const HAS_INLINE_STYLE = /:has\((?:[^()]|\((?:[^()]|\([^()]*\))*\)|\()*\[\s*style\b/i
 
 /**
  * Splits at top-level occurrences of the characters in `separators`, outside
@@ -182,33 +184,6 @@ function unwrapVue(selector) {
 }
 
 /**
- * Returns the argument of each :has() in the selector, including nested ones.
- * @param {string} selector
- * @returns {string[]}
- */
-function hasArguments(selector) {
-  const found = []
-  for (const match of selector.matchAll(/:has\(/gi)) {
-    let depth = 1
-    let index = match.index + match[0].length
-    const start = index
-    let quote = ''
-    for (; index < selector.length && depth > 0; index++) {
-      const character = selector[index]
-      if (quote) {
-        if (character === '\\') index++
-        else if (character === quote) quote = ''
-      } else if (character === '"' || character === "'") quote = character
-      else if (character === '\\') index++
-      else if (character === '(') depth++
-      else if (character === ')') depth--
-    }
-    found.push(selector.slice(start, index - 1))
-  }
-  return found
-}
-
-/**
  * Replaces SCSS and CSS nesting with the full selectors of a rule, each with
  * the parent selectors it was built from.
  * @param {import('postcss').Rule} rule
@@ -254,12 +229,10 @@ const rule = primary => (root, result) => {
     // parent's :has(), and & can sit inside a :has(). Leave a root anchor or
     // an inline style match that came with a parent selector to the parent's
     // report.
-    /** @param {string} selector */
-    const matchesInlineStyle = selector => hasArguments(selector).some(argument => /\[\s*style\b/i.test(argument))
     for (const { selector: resolved, parents } of resolvedSelectors(node)) {
       const selector = unwrapVue(resolved)
       const fromParents = parents.map(unwrapVue)
-      if (matchesInlineStyle(selector) && !fromParents.some(matchesInlineStyle)) report('inlineStyle', resolved)
+      if (HAS_INLINE_STYLE.test(selector) && !fromParents.some(parent => HAS_INLINE_STYLE.test(parent))) report('inlineStyle', resolved)
       if (hasRootAnchor(selector) && !fromParents.some(hasRootAnchor)) report('rootAnchor', resolved)
       if (hasUniversalSubject(selector)) report('universalSubject', resolved)
     }

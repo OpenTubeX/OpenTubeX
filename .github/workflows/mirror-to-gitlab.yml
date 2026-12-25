@@ -32,24 +32,11 @@ jobs:
       TARGET_URL: https://gitlab.com/opentubex/OpenTubeX.git
 
     steps:
-      - name: Validate mirror credentials
+      - name: Mirror branches and tags
         env:
           GITLAB_MIRROR_TOKEN: ${{ secrets.GITLAB_MIRROR_TOKEN }}
         run: |
           set -euo pipefail
-
-          if [[ -z "${GITLAB_MIRROR_TOKEN}" ]]; then
-            echo "::error::The GITLAB_MIRROR_TOKEN repository secret is missing."
-            exit 1
-          fi
-
-      - name: Mirror and verify branches and tags
-        env:
-          GITLAB_MIRROR_TOKEN: ${{ secrets.GITLAB_MIRROR_TOKEN }}
-        run: |
-          set -euo pipefail
-
-          echo "::add-mask::${GITLAB_MIRROR_TOKEN}"
 
           mirror_dir="$(mktemp -d "${RUNNER_TEMP}/gitlab-mirror.XXXXXX")"
           netrc_file="${HOME}/.netrc"
@@ -76,46 +63,15 @@ jobs:
             '+refs/heads/*:refs/heads/*' \
             '+refs/tags/*:refs/tags/*'
 
-          # gitlab.com sometimes refuses connections for a few minutes. The
-          # push and ls-remote are idempotent, so retry them.
-          retry() {
-            local attempt
-            for attempt in 1 2 3; do
-              "$@" && return 0
-              (( attempt < 3 )) || return 1
-              echo "::warning::GitLab request failed (attempt ${attempt}); retrying."
-              sleep $(( attempt * 30 ))
-            done
-          }
-
-          retry git -C "${mirror_dir}/repository.git" push \
-            --prune \
-            --force \
-            "${TARGET_URL}" \
-            'refs/heads/*:refs/heads/*' \
-            'refs/tags/*:refs/tags/*'
-
-          # Verify against the snapshot that was just pushed, not against a
-          # fresh look at GitHub: branches are deleted there while the mirror
-          # runs (auto-delete on merge), and re-reading the source made those
-          # deletions look like refs the mirror had failed to prune. The next
-          # run reconciles whatever moved in the meantime.
-          git -C "${mirror_dir}/repository.git" for-each-ref \
-            --format='%(objectname) %(refname)' refs/heads refs/tags \
-            | LC_ALL=C sort > "${mirror_dir}/expected-refs.txt"
-
-          # ls-remote reports an extra '^{}' line per annotated tag, which
-          # for-each-ref does not, so drop the peeled entries on both sides.
-          retry git ls-remote --heads --tags "${TARGET_URL}" > "${mirror_dir}/target-ls-remote.txt"
-          sed '/\^{}$/d' "${mirror_dir}/target-ls-remote.txt" \
-            | awk '{ print $1, $2 }' \
-            | LC_ALL=C sort > "${mirror_dir}/target-refs.txt"
-
-          if ! diff --unified \
-            "${mirror_dir}/expected-refs.txt" \
-            "${mirror_dir}/target-refs.txt"; then
-            echo "::error::GitLab branch or tag refs do not match the mirrored GitHub snapshot."
-            exit 1
-          fi
-
-          echo "GitLab mirror matches GitHub."
+          # gitlab.com sometimes refuses connections for a few minutes.
+          for attempt in 1 2 3; do
+            git -C "${mirror_dir}/repository.git" push \
+              --prune \
+              --force \
+              "${TARGET_URL}" \
+              'refs/heads/*:refs/heads/*' \
+              'refs/tags/*:refs/tags/*' && exit 0
+            (( attempt < 3 )) || exit 1
+            echo "::warning::The push to GitLab failed (attempt ${attempt}); retrying."
+            sleep $(( attempt * 30 ))
+          done

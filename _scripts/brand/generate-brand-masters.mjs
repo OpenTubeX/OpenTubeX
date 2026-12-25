@@ -4,15 +4,13 @@
 //   _scripts/brand/icon-master.svg  -> square app icon (dark squircle + white mark)
 //   _icons/icon.svg                 -> 64px vector app icon (Linux/electron-builder)
 //   _icons/logoColor.svg            -> horizontal lockup on a dark card (README/PWA)
-//   _scripts/brand/ftlogofull.svg   -> transparent lockup fragment for FtLogoFull.vue
 //
 // Run: node _scripts/brand/generate-brand-masters.mjs
 
 import { readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 
-const here = dirname(fileURLToPath(import.meta.url))
+const here = import.meta.dirname
 const iconsDir = join(here, '..', '..', '_icons')
 
 const markSrc = readFileSync(join(here, 'mark-black.svg'), 'utf8')
@@ -102,45 +100,4 @@ writeFileSync(join(iconsDir, 'logoColor.svg'), lockup({
   radius: 36
 }))
 
-// ---------------------------------------------------------------------------
-// 3) Transparent lockup using CSS color classes -> FtLogoFull.vue fragment
-// ---------------------------------------------------------------------------
-function ftLogoFull () {
-  const H = 220
-  const markH = 132
-  const markScale = markH / MARK.artH
-  const markW = MARK.side * markScale
-  const wordH = 74
-  const wordScale = wordH / WORD.h
-  const wordW = WORD.w * wordScale
-  const gap = 40
-  const pad = 0
-  const W = round(markW + gap + wordW)
-
-  const markTx = pad
-  const markTy = H / 2 - (MARK.artY + MARK.artH / 2) * markScale
-  const wordTx = markW + gap
-  const wordTy = (H - wordH) / 2
-
-  const markEls = markPaths
-    .map((d) => `      <path class="primary-color" d="${d}" />`)
-    .join('\n')
-
-  return `  <svg
-    viewBox="0 0 ${W} ${H}"
-    version="1.1"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <g transform="translate(${round(markTx)},${round(markTy)}) scale(${round(markScale)})">
-${markEls}
-    </g>
-    <g transform="translate(${round(wordTx)},${round(wordTy)}) scale(${round(wordScale)}) translate(${round(-WORD.x)},${round(-WORD.y)})">
-      <path class="secondary-color" d="${wordPath}" />
-    </g>
-  </svg>
-`
-}
-
-writeFileSync(join(here, 'ftlogofull.svg'), ftLogoFull())
-
-console.log('Wrote icon-master.svg, _icons/icon.svg, _icons/logoColor.svg, ftlogofull.svg')
+console.log('Wrote icon-master.svg, _icons/icon.svg, _icons/logoColor.svg')

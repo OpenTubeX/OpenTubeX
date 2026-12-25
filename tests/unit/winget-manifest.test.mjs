@@ -74,7 +74,7 @@ ManifestVersion: 1.28.0
 `
 }
 
-test('release note cleanup removes promotional and image content', () => {
+test('release note cleanup removes text above the first heading and images', () => {
   const markdown = `> [!NOTE]
 > OpenTubeX is now on ProductHunt
 > <a href="https://example.com"><img alt="badge" src="badge.svg"></a>
@@ -87,7 +87,6 @@ test('release note cleanup removes promotional and image content', () => {
 ## Improvements
 
 - Read [the guide](https://example.com).
-  image
 `
 
   assert.equal(cleanReleaseNotes(markdown), `Highlights

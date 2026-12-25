@@ -16,11 +16,10 @@ import { createHash } from 'node:crypto'
 import { copyFile, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { availableParallelism } from 'node:os'
 import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
 const execFileAsync = promisify(execFile)
-const repo = join(dirname(fileURLToPath(import.meta.url)), '../..')
+const repo = join(import.meta.dirname, '../..')
 const root = join(repo, 'build/android-wasm')
 const sources = join(root, 'src')
 const output = join(root, 'out')

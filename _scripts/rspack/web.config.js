@@ -49,15 +49,12 @@ const config = createRendererConfig({
     // The Capacitor apps bundle their files, so only browsers keep older copies
     'process.env.STATIC_DATA_VERSION': isCapacitor ? false : JSON.stringify(getStaticDataVersion())
   },
-  html: {
-    excludeChunks: ['processTaskWorker']
-  },
   templateParameters: isCapacitor
     ? { startupSplash: getStartupSplash({ stillSplash: process.env.CAPACITOR_PLATFORM !== 'ios' }) }
     : { selfHosted: isSelfHosted },
   copyPatterns: [
     ...(isCapacitor
-      ? [getStartupSplash.copyPattern]
+      ? []
       : [
           {
             from: path.join(__dirname, '../../static/pwabuilder-sw.js'),
