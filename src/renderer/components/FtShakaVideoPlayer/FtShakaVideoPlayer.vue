@@ -330,7 +330,6 @@
       <FtVideoAnnotations
         v-if="!hideAnnotations"
         v-model:hidden="annotationsHidden"
-        :active="isActiveTab"
         :annotations="shownAnnotations"
         :video-aspect-ratio="annotationVideoAspectRatio"
         :video-fit="annotationVideoFit"
@@ -1282,7 +1281,6 @@ const autoPictureInPicture = useAutoPictureInPicture({
   isPictureInPictureRestorePending: () => startInPip,
   initialState: props.autoPictureInPictureState,
 })
-const { isActiveTab } = autoPictureInPicture
 
 // Mirroring and rotation only apply to the media they were chosen for. External media has no video ID.
 const mediaKey = computed(() => props.videoId || props.externalUrl)
