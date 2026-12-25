@@ -891,7 +891,6 @@ import { moveItemByVisibleOffset } from '../../../orderedItems'
 import { isVideoId } from '../../../sharedUtils.js'
 
 const { locale, t } = useI18n()
-const IS_ELECTRON = process.env.IS_ELECTRON
 const customizing = ref(false)
 const customizeLabel = computed(() => customizing.value ? t('Home Page.Done') : t('Home Page.Customize'))
 // Shows only its icon where its label doesn't fit beside the title
@@ -913,14 +912,10 @@ let reminderLoadGeneration = 0
 
 const sectionLayout = computed(() => normalizeHomeSectionLayout(store.getters.getHomeSectionLayout))
 const sectionLayoutIds = computed(() => sectionLayout.value.map(section => section.id))
-const supportedSectionIds = computed(() => new Set(sectionLayout.value
-  .map(section => section.id)
-  .filter(id => supportsYtDlp || id !== 'recentDownloads')
-  .filter(id => (supportsLiveReminders && store.getters.getNotificationMode !== 'off') || id !== 'reminders')
-  .filter(id => id !== 'youtubeRecommendations' || isSignedInToYouTube(store.getters))))
-const configurableSections = computed(() => (
-  sectionLayout.value.filter(section => supportedSectionIds.value.has(section.id))
-))
+const configurableSections = computed(() => sectionLayout.value
+  .filter(({ id }) => supportsYtDlp || id !== 'recentDownloads')
+  .filter(({ id }) => (supportsLiveReminders && store.getters.getNotificationMode !== 'off') || id !== 'reminders')
+  .filter(({ id }) => id !== 'youtubeRecommendations' || isSignedInToYouTube(store.getters)))
 const visibleSections = computed(() => {
   const sections = configurableSections.value.filter(section => section.visible)
   // A feed that is the only section fills the overview, so it needs no tab.
@@ -1156,9 +1151,6 @@ const watchStatsAvailable = computed(() => (
 ))
 const blurThumbnails = computed(() => store.getters.getBlurThumbnails)
 const thumbnailPreference = computed(() => store.getters.getThumbnailPreference)
-const thumbnailOrigin = computed(() => store.getters.getBackendPreference === 'invidious'
-  ? store.getters.getCurrentInvidiousInstanceUrl
-  : 'https://i.ytimg.com')
 
 const sectionDefinitions = computed(() => ({
   recommendations: {
@@ -1257,20 +1249,17 @@ watch([
 
 const sectionLabel = sectionId => sectionDefinitions.value[sectionId]?.label ?? sectionId
 
-const THUMBNAIL_FRAMES = new Set(['start', 'middle', 'end'])
-
 function videoThumbnail(video) {
   if (thumbnailPreference.value === 'hidden') { return thumbnailPlaceholder }
+  const defaultThumbnail = getVideoThumbnailUrl(video.videoId, store.getters.getBackendPreference,
+    store.getters.getCurrentInvidiousInstanceUrl, thumbnailPreference.value)
   // A chosen frame replaces the supplied thumbnail, as on video cards.
-  if (THUMBNAIL_FRAMES.has(thumbnailPreference.value) && isVideoId(video.videoId)) {
-    return getVideoThumbnailUrl(video.videoId, store.getters.getBackendPreference,
-      store.getters.getCurrentInvidiousInstanceUrl, thumbnailPreference.value)
-  }
+  if (thumbnailPreference.value !== '' && isVideoId(video.videoId)) return defaultThumbnail
 
   const storedVideo = store.getters.getHistoryCacheById[video.videoId]
   return video.thumbnailUrl || video.thumbnail ||
     storedVideo?.thumbnailUrl || storedVideo?.thumbnail ||
-    (isExternalMediaHistoryId(video.videoId) ? thumbnailPlaceholder : `${thumbnailOrigin.value}/vi/${video.videoId}/maxresdefault.jpg`)
+    (isExternalMediaHistoryId(video.videoId) ? thumbnailPlaceholder : defaultThumbnail)
 }
 
 function playlistThumbnail(playlist) {
@@ -1366,7 +1355,7 @@ function continueWatchingRoute(video) {
 
 function activateExistingContinueWatchingTab(event, video) {
   if (
-    !((IS_ELECTRON || process.env.IS_CAPACITOR) && store.getters.getTabsEnabled) ||
+    !((process.env.IS_ELECTRON || process.env.IS_CAPACITOR) && store.getters.getTabsEnabled) ||
     event.button !== 0 ||
     event.ctrlKey ||
     event.metaKey ||

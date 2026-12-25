@@ -446,12 +446,7 @@ watch(searchKey, (key) => {
   restoreActiveSearchFilters()
 
   setTabTitle(processedQuery.value)
-  checkSearchCache({
-    query: query.value,
-    options: {},
-    searchSettings: pageSettings.value,
-    spellCorrection: route.query.spellCorrection !== 'false'
-  })
+  search()
 })
 
 // Android keeps a search page mounted for Back. Showing it again changes no
@@ -463,14 +458,7 @@ useTabLifecycle({
 watch(showFamilyFriendlyOnly, (enabled) => {
   // Replace unrestricted results and ignore responses still loading for them,
   // the setting cleared the search cache before this runs
-  if (enabled) {
-    checkSearchCache({
-      query: processedQuery.value,
-      options: {},
-      searchSettings: pageSettings.value,
-      spellCorrection: route.query.spellCorrection !== 'false'
-    })
-  }
+  if (enabled) search()
 })
 
 onMounted(() => {
@@ -484,15 +472,18 @@ onMounted(() => {
     router.replace({ query: { ...route.query, platform: searchPlatform.value }, state: { preserveScroll: true } })
   }
 
-  const payload = {
+  search()
+})
+
+/** Searches for the page's query with its settings */
+function search() {
+  checkSearchCache({
     query: processedQuery.value,
     options: {},
-    searchSettings: searchSettings.value,
+    searchSettings: pageSettings.value,
     spellCorrection: route.query.spellCorrection !== 'false'
-  }
-
-  checkSearchCache(payload)
-})
+  })
+}
 
 function updateSearchHistoryEntry(searchSettings) {
   const persistentSearchHistoryPayload = {
