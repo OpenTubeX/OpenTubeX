@@ -119,17 +119,14 @@ export const performanceMetrics = [
     label: 'Large feed scrolling elapsed (60 frames)',
     unit: 'ms',
     relativeLimit: 1.15,
-    minimumDelta: 150,
-    optional: true
+    minimumDelta: 150
   },
   {
     key: 'largeFeedScrollTaskMs',
     label: 'Large feed scrolling renderer work',
     unit: 'ms',
     relativeLimit: 1.25,
-    minimumDelta: 25,
-    // Reports produced by the previously shipped harness lack this metric.
-    optional: true
+    minimumDelta: 25
   },
   {
     key: 'hoveredWatchNavigationElapsedMs',
@@ -145,8 +142,7 @@ export const performanceMetrics = [
     unit: 'ms',
     absoluteLimit: 500,
     relativeLimit: 1.15,
-    minimumDelta: 30,
-    optional: true
+    minimumDelta: 30
   },
   {
     key: 'homeReturnLongestFrameMs',
@@ -155,8 +151,7 @@ export const performanceMetrics = [
     absoluteLimit: 200,
     absoluteMinimumDelta: longestFrameMinimumDeltaMs,
     relativeLimit: 1.2,
-    minimumDelta: longestFrameMinimumDeltaMs,
-    optional: true
+    minimumDelta: longestFrameMinimumDeltaMs
   },
   {
     key: 'subscriptionsReturnElapsedMs',
@@ -164,8 +159,7 @@ export const performanceMetrics = [
     unit: 'ms',
     absoluteLimit: 500,
     relativeLimit: 1.15,
-    minimumDelta: 30,
-    optional: true
+    minimumDelta: 30
   },
   {
     key: 'subscriptionsReturnLongestFrameMs',
@@ -174,8 +168,7 @@ export const performanceMetrics = [
     absoluteLimit: 200,
     absoluteMinimumDelta: longestFrameMinimumDeltaMs,
     relativeLimit: 1.2,
-    minimumDelta: longestFrameMinimumDeltaMs,
-    optional: true
+    minimumDelta: longestFrameMinimumDeltaMs
   },
   {
     key: 'navigationHeapGrowthMiB',
@@ -214,8 +207,7 @@ export const performanceMetrics = [
     relativeLimit: 1.5,
     relativeBaselineFloor: 4,
     minimumDelta: 4,
-    absoluteChange: true,
-    optional: true
+    absoluteChange: true
   },
   {
     key: 'packedCodeSizeKiB',
@@ -248,34 +240,31 @@ function metricValue(definition, value) {
   return `${value.toFixed(1)} ${definition.unit}`
 }
 
-export function isValidPerformanceValue(definition, value) {
+function isValidPerformanceValue(definition, value) {
   const minimumValue = definition.minimumValue ?? 0
   return Number.isFinite(value) && value >= minimumValue
 }
 
-export function validatePerformanceSamples(samples, { requireAllMetrics = false } = {}) {
+function validatePerformanceSamples(samples) {
   if (!samples || !Array.isArray(samples.base) || !Array.isArray(samples.candidate) ||
       samples.base.length === 0 || samples.base.length !== samples.candidate.length) {
     throw new Error('Performance samples must contain equal, nonempty base and candidate arrays')
   }
-  const definitions = performanceMetrics.filter(definition => requireAllMetrics || !definition.optional ||
-    [...samples.base, ...samples.candidate].some(sample => sample?.[definition.key] !== undefined))
   for (const name of ['base', 'candidate']) {
     for (const [index, sample] of samples[name].entries()) {
-      for (const definition of definitions) {
+      for (const definition of performanceMetrics) {
         if (!isValidPerformanceValue(definition, sample?.[definition.key])) {
           throw new Error(`${name} sample ${definition.key} is invalid (sample ${index + 1})`)
         }
       }
     }
   }
-  return definitions
 }
 
-export function comparePerformanceSamples(samples, options) {
-  const definitions = validatePerformanceSamples(samples, options)
+export function comparePerformanceSamples(samples) {
+  validatePerformanceSamples(samples)
   const failures = []
-  const metrics = definitions.map(definition => {
+  const metrics = performanceMetrics.map(definition => {
     const baseValues = samples.base.map(sample => sample[definition.key])
     const candidateValues = samples.candidate.map(sample => sample[definition.key])
     const baseMedian = median(baseValues)
@@ -374,17 +363,13 @@ function formatLimit(metric) {
   return `${metricValue(metric, metric.absoluteLimit)}${absoluteMinimumDelta}<br>or ${relativeLimit}`
 }
 
-export function renderPerformanceSummary(base, candidate, comparison, reportOnly = false) {
+export function renderPerformanceSummary(base, candidate, comparison) {
   const lines = [
     '# Performance comparison',
     '',
     `Compared \`${base.commit}\` with \`${candidate.commit}\` on the same runner.`,
     ''
   ]
-
-  if (reportOnly) {
-    lines.push('This workflow reports regressions without failing while thresholds are calibrated.', '')
-  }
 
   lines.push(
     '| Metric | Base median | Candidate median | Change | Limit | Result |',
@@ -419,9 +404,6 @@ export function renderPerformanceSummary(base, candidate, comparison, reportOnly
     '</details>',
     ''
   )
-  if (comparison.metrics.length < performanceMetrics.length) {
-    lines.push('This older benchmark does not include every current metric.', '')
-  }
   lines.push('Relative gates require separated quartiles, or at least seven adjacent pairs that each exceed both relative and minimum-change budgets.', '')
   lines.push('Pass means no stable regression was detected. A passing median above an absolute limit is marked above budget; existing slow baselines do not block improvements.', '')
   if (comparison.failures.length === 0) {

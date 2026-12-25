@@ -4,6 +4,7 @@ import path from 'node:path'
 import { abortUnmockedRequest, expect, goTo, sel } from '../helpers/app.mjs'
 import { routeWatchPageHtml } from '../helpers/media.mjs'
 import { mockPlayableWatchPage } from '../helpers/watch.mjs'
+import { measureUntil } from './measure.mjs'
 import { runLargeSubscriptionsBenchmark } from './subscriptions.mjs'
 
 const actionTimeoutMs = 30_000
@@ -27,76 +28,6 @@ export async function mockPerformanceServices(page) {
   await routeWatchPageHtml(page)
 }
 
-function measureRendererAction(page, scenario) {
-  const timeoutMessage = scenario === 'navigation'
-    ? 'Subscribed Channels did not render within the performance timeout'
-    : 'Subscribed Channels search did not finish within the performance timeout'
-
-  return page.evaluate(({ scenario, timeoutMessage, actionTimeoutMs }) => {
-    return new Promise((resolve, reject) => {
-      const startedAt = performance.now()
-      let previousFrame = startedAt
-      let longestFrame = 0
-      let settled = false
-      const timeout = setTimeout(() => {
-        settled = true
-        reject(new Error(timeoutMessage))
-      }, actionTimeoutMs)
-
-      const isComplete = () => {
-        const count = document.querySelector('.countBadge')?.title ?? ''
-        if (scenario === 'navigation') {
-          return location.hash.startsWith('#/subscribedchannels') &&
-            count.includes('933') &&
-            document.querySelector('.channel') !== null
-        }
-
-        const channels = [...document.querySelectorAll('.channel')]
-        return count.includes('1 channel(s) found.') &&
-          channels.length === 1 &&
-          (channels[0].textContent ?? '').includes('Channel 932')
-      }
-
-      function sampleFrame() {
-        if (settled) return
-
-        // A frame's timestamp can predate the action that started within it.
-        const timestamp = performance.now()
-        longestFrame = Math.max(longestFrame, timestamp - previousFrame)
-        previousFrame = timestamp
-
-        if (isComplete()) {
-          settled = true
-          requestAnimationFrame(() => {
-            const finishedAt = performance.now()
-            clearTimeout(timeout)
-            resolve({
-              elapsed: finishedAt - startedAt,
-              longestFrame: Math.max(longestFrame, finishedAt - previousFrame)
-            })
-          })
-          return
-        }
-
-        requestAnimationFrame(sampleFrame)
-      }
-
-      if (scenario === 'navigation') {
-        const links = [...document.querySelectorAll('.sideNav a[href="#/subscribedchannels"]')]
-        const target = links.find(link => link.getClientRects().length > 0)
-        if (!target) throw new Error('Subscribed Channels navigation link is not visible')
-        target.click()
-      } else {
-        const input = document.querySelector('.tabContent[aria-hidden="false"] input.ft-input')
-        if (!input) throw new Error('Subscribed Channels search input is missing')
-        input.value = 'Channel 932'
-        input.dispatchEvent(new Event('input', { bubbles: true }))
-      }
-      requestAnimationFrame(sampleFrame)
-    })
-  }, { scenario, timeoutMessage, actionTimeoutMs })
-}
-
 async function expandSideNavigation(page) {
   const expandNavigation = page.getByRole('button', { name: 'Expand side navigation', exact: true })
   if (await expandNavigation.isVisible()) await expandNavigation.click()
@@ -107,7 +38,8 @@ async function measureSubscribedChannelsNavigation(page) {
   await expandSideNavigation(page)
   await goTo(page, 'trending')
 
-  const result = await measureRendererAction(page, 'navigation')
+  const result = await measureUntil(page, '.sideNav a[href="#/subscribedchannels"]', () =>
+    document.querySelector('.countBadge[title*="933"]') && document.querySelector('.channel'))
 
   await expect(page.getByText('933 channel(s) found.')).toBeVisible()
   return result
@@ -117,7 +49,15 @@ async function measureChannelSearch(page) {
   // The library header shows its search field once its button opens it.
   await page.locator('.tabContent[aria-hidden="false"]').getByRole('button', { name: 'Search Channels' }).click()
   await expect(page.locator('.tabContent[aria-hidden="false"] input.ft-input')).toBeVisible()
-  const result = await measureRendererAction(page, 'search')
+  const result = await measureUntil(page, () => {
+    const input = document.querySelector('.tabContent[aria-hidden="false"] input.ft-input')
+    input.value = 'Channel 932'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  }, () => {
+    const channels = document.querySelectorAll('.channel')
+    return document.querySelector('.countBadge[title*="1 channel(s) found."]') &&
+      channels.length === 1 && channels[0].textContent.includes('Channel 932')
+  })
 
   await expect(page.locator('.channel', { hasText: 'Channel 932' })).toBeVisible()
   return result
@@ -194,21 +134,8 @@ async function measureHoveredWatchNavigation(page) {
   await link.hover()
   await page.waitForTimeout(hoverRestMs)
 
-  const elapsed = await page.evaluate(({ actionTimeoutMs }) => new Promise((resolve, reject) => {
-    const link = document.querySelector('.tabContent[aria-hidden="false"] .ft-list-video a.title')
-    const startedAt = performance.now()
-    const timeout = setTimeout(() => reject(new Error('Watch did not mount within the performance timeout')), actionTimeoutMs)
-    const sampleFrame = () => {
-      if (document.querySelector('.tabContent[aria-hidden="false"] .videoLayout')) {
-        clearTimeout(timeout)
-        resolve(performance.now() - startedAt)
-        return
-      }
-      requestAnimationFrame(sampleFrame)
-    }
-    link.click()
-    requestAnimationFrame(sampleFrame)
-  }), { actionTimeoutMs })
+  const { elapsed } = await measureUntil(page, '.tabContent[aria-hidden="false"] .ft-list-video a.title', () =>
+    document.querySelector('.tabContent[aria-hidden="false"] .videoLayout'))
 
   await expect(page).toHaveURL(/#\/watch\//)
   // The side navigation is out of view on the watch page.
@@ -217,48 +144,21 @@ async function measureHoveredWatchNavigation(page) {
   return elapsed
 }
 
-function measureSideNavigation(page, route, scenario) {
-  return page.evaluate(({ route, scenario, actionTimeoutMs }) => new Promise((resolve, reject) => {
-    const startedAt = performance.now()
-    let previousFrame = startedAt
-    let longestFrame = 0
-    const timeout = setTimeout(() => reject(new Error(`${route} did not render within the performance timeout`)), actionTimeoutMs)
-    const isComplete = () => scenario === 'home'
-      ? document.querySelector('.tabContent[aria-hidden="false"] .homePage[aria-busy="false"] [data-home-section="newSinceLastVisit"] .mediaGrid li') !== null
-      : document.querySelector('.tabContent[aria-hidden="false"] #subscriptionsPanel.newFeed .ft-list-video') !== null
+const measureHome = page => measureUntil(page, '.sideNav a[href="#/home"]', () =>
+  document.querySelector('.tabContent[aria-hidden="false"] .homePage[aria-busy="false"] [data-home-section="newSinceLastVisit"] .mediaGrid li'))
 
-    function sampleFrame() {
-      const timestamp = performance.now()
-      longestFrame = Math.max(longestFrame, timestamp - previousFrame)
-      previousFrame = timestamp
-      if (!isComplete()) {
-        requestAnimationFrame(sampleFrame)
-        return
-      }
-      requestAnimationFrame(() => {
-        const finishedAt = performance.now()
-        clearTimeout(timeout)
-        resolve({ elapsed: finishedAt - startedAt, longestFrame: Math.max(longestFrame, finishedAt - previousFrame) })
-      })
-    }
-
-    const link = [...document.querySelectorAll(`.sideNav a[href="#/${route}"]`)]
-      .find(element => element.getClientRects().length > 0)
-    if (!link) throw new Error(`${route} navigation link is not visible`)
-    link.click()
-    requestAnimationFrame(sampleFrame)
-  }), { route, scenario, actionTimeoutMs })
-}
+const measureNewFeed = page => measureUntil(page, '.sideNav a[href="#/subscriptions"]', () =>
+  document.querySelector('.tabContent[aria-hidden="false"] #subscriptionsPanel.newFeed .ft-list-video'))
 
 // Pages remount on every navigation, as when switching the Android bottom
 // navigation. The first visits load their code, so measure returning visits.
 async function measureNewFeedPageSwitches(page) {
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   await page.evaluate(() => localStorage.setItem('Subscriptions/currentTab', 'new'))
-  await measureSideNavigation(page, 'home', 'home')
-  await measureSideNavigation(page, 'subscriptions', 'subscriptions')
-  const home = await measureSideNavigation(page, 'home', 'home')
-  const subscriptions = await measureSideNavigation(page, 'subscriptions', 'subscriptions')
+  await measureHome(page)
+  await measureNewFeed(page)
+  const home = await measureHome(page)
+  const subscriptions = await measureNewFeed(page)
   return {
     homeReturnElapsedMs: home.elapsed,
     homeReturnLongestFrameMs: home.longestFrame,
