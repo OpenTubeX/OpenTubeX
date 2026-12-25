@@ -1754,14 +1754,6 @@ export class SqliteDatastore {
     })
   }
 
-  ensureIndexAsync({ fieldName }) {
-    return this._exclusive(async () => {
-      if (fieldName === '_id' || this.indexes.has(fieldName)) return
-      await this._execute(this._indexStatements(fieldName))
-      this.indexes.add(fieldName)
-    })
-  }
-
   /** Returns freed pages to the file system and truncates the write-ahead log. */
   compactDatafileAsync() {
     return this._exclusive(async () => {

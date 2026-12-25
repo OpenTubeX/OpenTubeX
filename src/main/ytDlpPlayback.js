@@ -436,7 +436,7 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
   if (!isYouTubeVideo) info = await completeYtDlpCreator(info, (url, options) => net.fetch(url, options))
   const creatorAvatarUrl = isYouTubeVideo
     ? null
-    : await resolveYtDlpCreatorAvatarUrl(info, (url, options) => net.fetch(url, options))
+    : await resolveYtDlpCreatorAvatarUrl(info, (url, options) => net.fetch(url, options), { skipPlatforms: true })
 
   return {
     version,

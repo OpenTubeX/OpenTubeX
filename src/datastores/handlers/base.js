@@ -190,7 +190,6 @@ class Settings {
       // Checking every saved mark reads a history record per mark, so that
       // only happens once the list evicts marks, which would otherwise drop
       // recent ones; saved marks were checked when they arrived.
-      await history.ensureIndexAsync({ fieldName: 'videoId' })
       const historyById = {}
       // NeDB checks each candidate against every ID in $in. Small indexed
       // batches avoid quadratic work when merging thousands of seen marks.
@@ -466,15 +465,13 @@ class History {
     await this.migrateWatchedStatus()
     // Queue the read with the writes, so none can land on a duplicate that is
     // about to be removed.
-    const records = await Settings.runSeenStateUpdate(async () => {
+    return Settings.runSeenStateUpdate(async () => {
       // Keep the newest record of each video so updates by video ID and the
       // cache agree on one document.
       const { records, duplicateIds } = newestUniqueHistoryRecords(await this.db.history.findAsync({}))
       if (duplicateIds.length > 0) await this.db.history.removeAsync(createIdQuery('_id', duplicateIds), { multi: true })
       return records
     })
-    await this.prepareVideoIdIndex()
-    return records
   }
 
   static async findByVideoIds(videoIds) {
@@ -486,12 +483,6 @@ class History {
     return records
   }
 
-  // Prepare the index once the datastore is loaded, before playback and bulk
-  // edits start writing by video ID. Seen-mark merging is not always enabled.
-  static prepareVideoIdIndex() {
-    return this.db.history.ensureIndexAsync({ fieldName: 'videoId' })
-  }
-
   // ******************** //
   // Unique Electron main process handlers
   /**
@@ -501,9 +492,7 @@ class History {
    */
   static async _findSerialized() {
     await this.migrateWatchedStatus()
-    const records = await Settings.runSeenStateUpdate(() => this.db.history.findSerializedAsync())
-    await this.prepareVideoIdIndex()
-    return records
+    return Settings.runSeenStateUpdate(() => this.db.history.findSerializedAsync())
   }
 
   /**
@@ -966,13 +955,13 @@ class WatchStats {
     return seconds > 0 ? seconds : 0
   }
 
-  static async _getHistoryEstimates(completedAt = Number.POSITIVE_INFINITY) {
+  static async _getHistoryEstimates() {
     const history = await this.db.history.findAsync({})
     const estimatesByDate = new Map()
 
     for (const record of history) {
       const timestamp = Number(record.timeWatched)
-      if (!Number.isFinite(timestamp) || timestamp > completedAt) { continue }
+      if (!Number.isFinite(timestamp)) { continue }
 
       const seconds = this._getEstimatedSeconds(record)
       if (seconds === 0) { continue }
@@ -1012,17 +1001,15 @@ class WatchStats {
         .map(([channelId, speed]) => [channelId, Number(speed)])
         .filter(([, speed]) => Number.isFinite(speed) && speed > 0)
     )
-    const reconstructedEstimates = await this._getHistoryEstimates(migration.completedAt)
     const records = await this.db.watchStats.findAsync({ historyEstimateApplied: true })
     const adjusted = []
 
     for (const record of records) {
-      const secondsByChannel = record.historyEstimateByChannel ?? reconstructedEstimates.get(record.date) ?? {}
+      // Every release saved the imported time with the record, but an edited
+      // backup can lack it, and its day must not lose its watch time.
+      const secondsByChannel = record.historyEstimateByChannel ?? {}
       const reconstructedSeconds = Object.values(secondsByChannel)
         .reduce((total, seconds) => total + seconds, 0)
-      // Records created by the original migration did not store the imported
-      // contribution separately, so reconstruct it before falling back to the
-      // day's total (which may also contain newly recorded watch time).
       const baselineSeconds = Number(record.historyEstimateSeconds) ||
         reconstructedSeconds ||
         Number(record.seconds) ||
@@ -2444,10 +2431,10 @@ class AccountRatings {
       let removed = []
       // Most saves are below the limit, which counting finds without reading.
       if (await db.accountRatings.countAsync({}) >= MAX_ACCOUNT_RATINGS) {
-        const others = (await db.accountRatings.findAsync({}, { _id: 1, ratedAt: 1 })).filter(doc => doc._id !== rating._id)
-        removed = others.sort((a, b) => a.ratedAt - b.ratedAt)
+        const others = (await db.accountRatings.findFieldsAsync({}, ['_id', 'ratedAt'])).filter(([id]) => id !== rating._id)
+        removed = others.sort(([, a], [, b]) => a - b)
           .slice(0, Math.max(0, others.length + 1 - MAX_ACCOUNT_RATINGS))
-          .map(doc => doc._id)
+          .map(([id]) => id)
       }
       await db.accountRatings.replaceManyAsync([rating], removed)
       return removed

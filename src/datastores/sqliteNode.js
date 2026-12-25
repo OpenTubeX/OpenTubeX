@@ -73,7 +73,7 @@ export function createWorkerDrivers(workerPath) {
   // `kind` names the datastore, which a linked or separate profile's file name may not
   return (filename, backupDirectory, kind = basename(filename, '.sqlite')) => {
     const lane = BACKGROUND_CACHE_DATABASES.has(kind) ? 'background' : 'interactive'
-    const target = { filename, backupDirectory }
+    const target = { filename, backupDirectory, kind }
     return {
       inspect: () => call(lane, { ...target, method: 'inspect' }),
       execute: (statements, transaction = false) => call(lane, { ...target, method: 'execute', statements, transaction }),

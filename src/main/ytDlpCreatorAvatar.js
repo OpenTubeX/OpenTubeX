@@ -94,12 +94,15 @@ export async function completeYtDlpCreator(info, fetchPage) {
  * must not become main-process network requests.
  * @param {Record<string, unknown>} info
  * @param {Fetcher} fetchPage
+ * @param {{ skipPlatforms?: boolean }} [options] `skipPlatforms` leaves out the creators of
+ *   supported platforms, whose avatars the media page loads itself, so playback does not wait for them
  * @returns {Promise<string | null>}
  */
-export async function resolveYtDlpCreatorAvatarUrl(info, fetchPage) {
+export async function resolveYtDlpCreatorAvatarUrl(info, fetchPage, { skipPlatforms = false } = {}) {
   const supplied = httpsUrl(info.channel_thumbnail) || httpsUrl(info.channel_avatar) ||
     httpsUrl(info.uploader_thumbnail) || httpsUrl(info.uploader_avatar)
   if (supplied) return supplied
+  if (skipPlatforms && findPlatformByHost(URL.parse(info.uploader_url ?? getCreatorUrl(info))?.hostname ?? '')) return null
 
   let pageUrl
   try {
@@ -127,7 +130,7 @@ export async function resolveYtDlpCreatorAvatarUrl(info, fetchPage) {
     }
     const kickCreatorUrl = getKickCreatorUrl(info)
     if (kickCreatorUrl) {
-      // Playback waits for the avatar, so it doesn't wait for Kick's rate limit
+      // The feed waits for the avatar, so it doesn't wait for Kick's rate limit
       const channel = await kick.getChannel(boundedPlatformFetch(fetchPage, PLATFORM_API_HOSTS.kick), new URL(kickCreatorUrl).pathname.slice(1),
         AbortSignal.timeout(REQUEST_TIMEOUT_MS))
       return channel?.avatar || null

@@ -129,7 +129,6 @@ test('bulk watched edits preserve unrelated history and only supersede matching 
 test('ordinary history upserts do not scan history or rewrite seen marks', async () => {
   const { db, History } = await fixture([{ videoId: 'unrelated', seenAt: 1000 }])
   db.history.findAsync = () => { throw new Error('Unexpected history scan') }
-  db.history.ensureIndexAsync = () => { throw new Error('Unexpected seen-merge index work') }
   db.settings.updateAsync = () => { throw new Error('Unexpected seen-mark write') }
   for (const isWatched of [false, true]) {
     const result = await History.updateSubscriptionState({
