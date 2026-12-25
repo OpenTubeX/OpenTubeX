@@ -24,7 +24,7 @@ test.use({
 async function mockCast(app) {
   await app.electronApp.evaluate(({ ipcMain }) => {
     const state = { currentTime: 5, duration: 30, paused: false, connected: true, volume: 0.5, muted: false, activeTrackIds: [] }
-    globalThis.castTest = { state, starts: [], stops: [], controls: [], protocols: [], failStart: false, startDelayMs: 0, startCompletions: 0, failStatus: false, failStop: false, statusCalls: 0 }
+    globalThis.castTest = { state, starts: [], stops: [], controls: [], protocols: [], failStart: false, startCompletions: 0, failStatus: false, failStop: false, statusCalls: 0 }
     const preparations = new Map()
     let nextPreparation = 0
     for (const name of ['cast-discover', 'cast-prepare', 'cast-start', 'cast-status', 'cast-control', 'cast-stop']) ipcMain.removeHandler(name)
@@ -46,7 +46,6 @@ async function mockCast(app) {
       globalThis.castTest.progress = stage => event.sender.send('cast-progress', { preparationId, stage })
       globalThis.castTest.progress('connecting')
       if (globalThis.castTest.holdStart) await new Promise(resolve => { globalThis.castTest.finishStart = resolve })
-      await new Promise(resolve => setTimeout(resolve, globalThis.castTest.startDelayMs))
       globalThis.castTest.startCompletions++
       if (globalThis.castTest.failStart === 'throw') throw new Error('Receiver connection failed')
       if (globalThis.castTest.failStart) {
@@ -691,8 +690,12 @@ test('Cast localizes receiver disconnects in German', async ({ app, page }) => {
   const watch = await openCastVideo(app, page)
   await choice(page, 'Test TV')
   await watch.evaluate(vm => vm.$store.dispatch('updateCurrentLocale', 'de-DE'))
-  await app.electronApp.evaluate(() => { globalThis.castTest.state.connected = false })
-  await expect(page.getByText('Das Video konnte nicht übertragen werden: Die Verbindung zum Empfänger wurde getrennt.', { exact: true })).toBeVisible()
+  // Watch from inside the page, since a busy machine can miss a message that shows for three seconds.
+  await Promise.all([
+    page.waitForFunction(text => [...document.querySelectorAll('[data-sonner-toast]')].some(toast => toast.innerText.includes(text)),
+      'Das Video konnte nicht übertragen werden: Die Verbindung zum Empfänger wurde getrennt.'),
+    app.electronApp.evaluate(() => { globalThis.castTest.state.connected = false })
+  ])
   await expect(page.locator('.chromecastControl > button')).toHaveAttribute('aria-pressed', 'false')
 })
 
@@ -715,7 +718,7 @@ for (const outcome of ['success', 'reported failure', 'thrown failure']) {
     await watch.evaluate(vm => { vm.$refs.player.setCurrentTime(5); vm.$refs.player.play() })
     await expect.poll(() => page.locator('.ftVideoPlayer video').evaluate(video => video.paused)).toBe(false)
     await app.electronApp.evaluate((_, outcome) => {
-      globalThis.castTest.startDelayMs = 1800
+      globalThis.castTest.holdStart = true
       globalThis.castTest.failStart = outcome === 'thrown failure' ? 'throw' : outcome === 'reported failure'
     }, outcome)
     await choice(page, 'Test TV')
@@ -724,6 +727,7 @@ for (const outcome of ['success', 'reported failure', 'thrown failure']) {
     expect(payload.paused).toBe(false)
     expect(await page.locator('.ftVideoPlayer video').evaluate(video => video.paused)).toBe(true)
     await expect.poll(() => page.locator('.ftVideoPlayer video').evaluate(video => video.currentTime)).toBeCloseTo(payload.startSeconds, 1)
+    await app.electronApp.evaluate(() => globalThis.castTest.finishStart())
     if (outcome === 'success') {
       await expect(page.locator('.chromecastControl > button')).toHaveAttribute('aria-pressed', 'true')
       await expect.poll(() => watch.evaluate(vm => vm.currentTime)).toBeCloseTo(payload.startSeconds, 1)
