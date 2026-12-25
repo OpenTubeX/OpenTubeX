@@ -484,9 +484,6 @@ Settings:
     Subscription File: Abonnementen­bestand
     History File: Geschiedenis­bestand
     Playlist File: Afspeellĳst­bestand
-    Export Playlists For Older OpenTubeX Versions:
-      Label: Afspeel­lijsten exporteren voor oudere OpenTubeX-versies
-      Tooltip: "Deze optie exporteert video's van alle afspeel­lijsten naar één afspeel­lijst met de naam ‘Favorieten’.\nVideo's exporteren en importeren in afspeel­lijsten voor een oudere versie van OpenTubeX:\n1. Exporteer uw afspeel­lijsten met deze optie ingeschakeld.\n2. Verwijder al uw bestaande afspeel­lijsten met de optie ‘Alle afspeel­lijsten verwijderen’ onder ‘Privacy­instellingen’.\n 3. Start de oudere versie van OpenTubeX en importeer de geëxporteerde afspeel­lijsten."
     Search history file: Zoekgeschiedenisbestand
     Search history: Zoekgeschiedenis
     Import search history: Zoekgeschiedenis importeren
@@ -621,7 +618,6 @@ About:
   GitHub issues: GitHub-issues
   Report a problem: Probleem melden
   FAQ: Veelgestelde vragen
-  OpenTubeX Wiki: OpenTubeX-wiki
   Help: Hulp
   GitHub releases: GitHub-uitgaven
   Downloads / Changelog: Downloads en wijzigings­logboek
@@ -674,7 +670,6 @@ Channel:
     Hide Answers: Antwoorden verbergen
     votes: '{votes} stemmen'
     This channel currently does not have any posts: Dit kanaal heeft momenteel geen posts
-    Video hidden by OpenTubeX: Video verborgen door OpenTubeX
     Viewing Posts Only Supported By Invidious: Posts bekijken wordt alleen ondersteund door Invidious. Ga naar het community-tabblad van een kanaal om content te bekijken zonder Invidious.
     View Full Post: Volledige Post Weergeven
   Releases:
@@ -799,7 +794,7 @@ Video:
     Exit Theatre Mode: Theater Modus Verlaten
     Theatre Mode: Theater modus
     Hide Stats: Statistieken Verbergen
-  IP block: Youtube heeft uw IP adres geblokkeerd. Hierdoor kan u geen videos meer kijken. Probeer om naar een andere VPN of proxy te wisselen.
+  IP block: YouTube heeft uw IP-adres geblokkeerd voor het bekijken van video's, of deze video bevat mogelijk beelden van minderjarigen, waartoe YouTube de toegang beperkt voor gebruikers die niet zijn ingelogd. Als het om een IP-blokkade gaat, probeer dan over te schakelen naar een andere VPN of proxy.
   DRMProtected: Videos die beschermd worden door DRM (Digital Rights Management) kunnen niet worden afgespeeld in OpenTubeX omdat ze beschermde closed source onderdelen vereisen. Als u deze video wilt bekijken, probeer het dan via de officiële YouTube website met een web browser die DRM ondersteund.
   Unlisted: Verborgen
   DeArrow:

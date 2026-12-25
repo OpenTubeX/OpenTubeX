@@ -298,8 +298,6 @@ Subscriptions:
     Channel Already Followed: Вы уже отслеживаете этот канал.
     Channel Could Not Be Loaded: Не удалось загрузить канал.
     No Platform Channels: Вы пока не отслеживаете ни одного канала на {platform}.
-    Unfollow Channel: Перестать отслеживать {channel}
-    Go To Channel: Перейти на канал {channel}
     Follow: Отслеживать
     Following: Отслеживается
     Clips: Клипы
@@ -1271,7 +1269,6 @@ Settings:
       Audio: Аудио
       Video: Видео
       Seek Bar and Overlay: Полоса перемотки и наложение
-      Casting: Трансляция
       Volume Boost Description: Делает тихие видео громче
       Mono Audio Description: Воспроизводит оба канала в каждом ухе
       Music Mode Description: Воспроизводит на 1× и запускает видео с начала
@@ -1427,10 +1424,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Обнаружена версия FFmpeg/FFprobe: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg ещё не загружен. Нажмите кнопку ниже, чтобы загрузить его.
     System FFmpeg Missing Warning: FFmpeg не найден в системе. Он необходим для объединения видео и звука, а также для преобразования звука. Установите его, укажите пользовательский путь ниже или выберите источник «Управляется OpenTubeX».
-    Download FFmpeg: Загрузить FFmpeg
-    Update FFmpeg: Обновить FFmpeg
     Checking FFmpeg: Проверка FFmpeg…
-    Downloading FFmpeg: Загрузка FFmpeg…
     Detected FFprobe Version Template: 'Обнаружена версия FFprobe: {version}'
     FFprobe Managed Not Downloaded: FFprobe ещё не загружен. Нажмите кнопку ниже, чтобы загрузить его вместе с FFmpeg.
     System FFprobe Missing Warning: FFprobe не найден в системе. Он необходим для проверки медиафайлов при постобработке. Установите его рядом с FFmpeg или выберите источник «Управляется OpenTubeX».
@@ -1494,7 +1488,6 @@ Settings:
     Clear Video Metadata Cache: Очистить кеш метаданных видео
     Are you sure you want to clear the video metadata cache?: Очистить кеш заголовков, миниатюр и описаний видео?
     Failed to clear video metadata cache: Не удалось очистить кеш метаданных видео
-    Video Metadata Cache Size: 'Кеш метаданных видео: {size}'
   Storage Settings:
     Storage: Хранилище
     Downloaded Media: Отслеживаемые загруженные медиафайлы
@@ -1821,14 +1814,12 @@ Settings:
     No supported Takeout data: "В этом ZIP не найдены поддерживаемые данные YouTube."
     Unsupported ZIP compression: "Этот ZIP-файл использует метод сжатия, который OpenTubeX не может прочитать. Импортируйте исходный файл или перепакуйте его со стандартным сжатием ZIP."
     Data And Storage: Данные и хранилище
-    Profile Directory: Папка профиля
     Open Profile Directory: Открыть папку профиля
     Invalid JSON row, skipping item: Недопустимый JSON в строке {row}, элемент пропущен
     Import subscriptions formats: 'Поддерживаемые форматы: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), резервная копия NewPipe (.zip), резервная копия LibreTube или экспорт FreeTube (.json)'
     Import history formats: 'Поддерживаемые форматы: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), резервная копия LibreTube (.json), Invidious (.json), резервная копия NewPipe (.zip)'
     Import playlists formats: 'Поддерживаемые форматы: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), резервная копия NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Поддерживаемые форматы: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), резервная копия NewPipe (.zip), резервная копия LibreTube (.json)'
-    Channel playback speeds: "Скорости воспроизведения каналов"
     Import channel playback speeds: "Импортировать скорости воспроизведения каналов"
     Channel playback speeds file: "Файл скоростей воспроизведения каналов"
     Import channel playback speeds formats: "Поддерживаемые форматы: данные юзерскрипта {script} (.json)"
@@ -2280,7 +2271,6 @@ About:
   Changelog: Список изменений
   Commit: Коммит
   Matrix: Matrix
-  Email: Электронная почта
   Show tutorial: Показать обучение
 Profile:
   Keep Data Separate: "Хранить данные отдельно"

@@ -552,9 +552,6 @@ Settings:
     Playlist insufficient data: Ez dago datu nahikorik "{playlist}" erreprodukzio-zerrendarentzat, elementua saltatzen
     History File: Historikoaren fitxategia
     Playlist File: Erreprodukzio-zerrendaren fitxategia
-    Export Playlists For Older OpenTubeX Versions:
-      Label: Esportatu erreprodukzio zerrendak OpenTubeX bertsio zaharretarako
-      Tooltip: "Aukera honek erreprodukzio-zerrenda guztietako bideoak \"Gogokoak\" izeneko erreprodukzio-zerrenda batera esportatzen ditu.\nNola esportatu eta inportatubu bideoak erreprodukzio-zerrendetan OpenTubeX-ren bertsio zaharrago baterako:\n 1. Esportatu zure erreprodukzio zerrendak aukera hau gaituta.\n 2. Ezabatu lehendik dituzun erreprodukzio-zerrenda guztiak Pribatutasun-ezarpenetan dagoen Kendu zerrenda guztiak aukera erabiliz.\n 3. Abiarazi OpenTubeX-ren bertsio zaharra eta inportatu esportatutako erreprodukzio-zerrendak.\""
     Subscription File: Harpidetza-fitxategia
     Search history file: Bilaketa-historiaren fitxategia
     Search history: Bilaketa-historia
@@ -651,7 +648,6 @@ About:
   Downloads / Changelog: 'Deskargak / Aldaketen erregistroa'
   GitHub releases: 'Github-eko argitalpenak'
   Help: 'Laguntza'
-  OpenTubeX Wiki: 'OpenTubeXren wikia'
   FAQ: 'Ohiko galderak'
   Report a problem: 'Arazo baten berri eman'
   GitHub issues: 'Github-en gaiak'
@@ -669,7 +665,6 @@ About:
   AGPLv3: AGPLv3
   Licensed under the {licenseLink}: '{licenseLink} lizentziapekoa'
   Please read the {roomRulesLink}: Mesedez, irakurri {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX {creditsPageLink}-ri esker posible da
 Profile:
   Profile Select: 'Hautatu profila'
   Profile Filter: 'Profil-iragazkia'
@@ -758,7 +753,6 @@ Channel:
     votes: '{votes} boto'
     This channel currently does not have any posts: Une honetan kanal honek ez du argitalpenik
     Reveal Answers: Erakutsi erantzunak
-    Video hidden by OpenTubeX: OpenTubeXk ezkutatutako bideoa
     View Full Post: Ikusi mezu osoa
     Viewing Posts Only Supported By Invidious: Argitalpenak ikustea Invidious-ek soilik onartzen du. Zoaz kanal baten komunitatearen fitxara bertan edukia ikusteko Invidious gabe.
   Channel Tabs: Kanalaren fitxak

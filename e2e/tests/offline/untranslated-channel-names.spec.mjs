@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { test, expect, sel, abortUnmockedRequest, goTo, defaultThemeClass } from '../../helpers/app.mjs'
+import { test, expect, sel, abortUnmockedRequest, goTo } from '../../helpers/app.mjs'
 import { fulfillVisualFixture, expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
 
 const channelId = 'UCaaaaaaaaaaaaaaaaaaaaaa'
@@ -62,12 +62,11 @@ for (const avoidTranslation of ['entire_app', 'watch_only']) {
         settings: {
           avoidTranslation,
           listType: 'grid',
-          baseTheme: 'system',
         }
       }
     })
 
-    test('uses the original channel name only for Entire App', async ({ page }, testInfo) => {
+    test('uses the original channel name only for Entire App', async ({ page }) => {
       let feedRequests = 0
       await mockSearch(page, route => {
         feedRequests++
@@ -82,11 +81,6 @@ for (const avoidTranslation of ['entire_app', 'watch_only']) {
 
       if (avoidTranslation === 'entire_app') {
         await expectImagesLoaded(card.locator('img'))
-        for (const theme of ['dark', 'light']) {
-          await page.emulateMedia({ colorScheme: theme })
-          await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
-          await card.screenshot({ path: testInfo.outputPath(`original-channel-${theme}.png`), animations: 'disabled' })
-        }
         await card.getByRole('button', { name: 'Subscribe', exact: true }).click()
         await expect.poll(() => page.evaluate(() => {
           const store = window.$store

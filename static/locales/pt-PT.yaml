@@ -540,9 +540,6 @@ Settings:
     Subscription File: Ficheiro de subscrição
     History File: Ficheiro de histórico
     Playlist File: Ficheiro de lista de reprodução
-    Export Playlists For Older OpenTubeX Versions:
-      Label: Exportar listas de reprodução para versões mais antigas do OpenTubeX
-      Tooltip: "Esta opção exporta os vídeos de todas as listas de reprodução para uma lista de reprodução chamada \"Favoritos\".\nComo exportar e importar vídeos em listas de reprodução para uma versão mais antiga do OpenTubeX:\n1. Exporte as suas listas de reprodução com esta opção ativada.\n2. Elimine todas as listas de reprodução existentes usando a opção \"Remover todas as listas de reprodução\" em \"Definições de privacidade\".\n3. Abra a versão mais antiga do OpenTubeX e importe as listas de reprodução."
     Search history file: Procurar histórico de ficheiro
     Search history: Histórico de pesquisa
     Import search history: Importar histórico de pesquisa
@@ -620,13 +617,11 @@ About:
   Downloads / Changelog: Descargas / alterações
   GitHub releases: Versões do GitHub
   Help: Ajuda
-  OpenTubeX Wiki: Wiki OpenTubeX
   FAQ: FAQ
   Report a problem: Reportar um problema
   GitHub issues: Problemas no GitHub
   Please check for duplicates before posting: Antes de reportar verifique se alguém já reportou o mesmo problema
   Website: Página web
-  Email: E-mail
   Mastodon: Mastodon
   Chat on Matrix: Conversa no Matrix
   room rules: regras da sala de conversa
@@ -638,7 +633,6 @@ About:
   AGPLv3: AGPLv3
   Licensed under the {licenseLink}: Licenciado ao abrigo de {licenseLink}
   Please read the {roomRulesLink}: Por favor leia o {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: O OpenTubeX é possível graças a {creditsPageLink}
 Profile:
   All Channels: Todos os canais
   Profile Manager: Gestor de perfis
@@ -721,7 +715,6 @@ Channel:
     Reveal Answers: Mostrar respostas
     Hide Answers: Ocultar respostas
     votes: '{votes} votos'
-    Video hidden by OpenTubeX: OpenTubeX ocultou este vídeo
     View Full Post: Ver publicação na íntegra
     Viewing Posts Only Supported By Invidious: A visualização de publicações só é suportada pelo Invidious. Aceda ao separador Comunidade de um canal para ver o conteúdo sem o Invidious.
   Live:
@@ -822,7 +815,7 @@ Video:
   Unhide Channel: Mostrar canal
   More Options: Mais opções
 #& Playlists
-  IP block: O YouTube bloqueou a visualização de vídeos no seu endereço IP. Tente mudar para uma VPN ou proxy diferente.
+  IP block: O YouTube bloqueou a visualização de vídeos no seu endereço IP, ou este vídeo pode ter conteúdo com menores, ao qual o YouTube restringe o acesso para utilizadores sem sessão iniciada. Se for um bloqueio de IP, tente mudar para uma VPN ou proxy diferente.
   Player:
     Playback will resume automatically when your connection comes back: A reprodução será retomada automaticamente quando a conexão for restabelecida.
     Stats:

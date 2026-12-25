@@ -553,9 +553,6 @@ Settings:
     History File: Soubor historie
     Subscription File: Soubor odběrů
     Playlist File: Soubor playlistů
-    Export Playlists For Older OpenTubeX Versions:
-      Tooltip: "Tato možnost exportuje videa ze všech playlistů do jednoho playlistu s názvem „Favorites“.\nJak exportovat a importovat videa z playlistů do starších verzí OpenTubeX:\n1. Povolte tuto možnost a exportujte své playlisty.\n2. Odstraňte všechny své stávající playlisty možností Odstranit všechny playlisty v nastavení soukromí.\n3. Spusťte starší verzi OpenTubeX a importujte exportované playlisty."
-      Label: Exportovat playlisty pro starší verze OpenTubeX
 
     Search history file: Soubor historie vyhledávání
     Search history: Historie vyhledávání
@@ -660,7 +657,6 @@ About:
   Mastodon: Mastodon
   Website: Webové stránky
   FAQ: Často kladené dotazy
-  OpenTubeX Wiki: Wiki OpenTubeX
   Downloads / Changelog: Ke stažení / Seznam změn
   Translate: Překlady
   these people and projects: těmto lidem a projektům
@@ -673,7 +669,6 @@ About:
   AGPLv3: AGPLv3
   Licensed under the {licenseLink}: Licencováno pod {licenseLink}
   Please read the {roomRulesLink}: Přečtěte si prosím {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX existuje díky {creditsPageLink}
 Profile:
   Profile Select: 'Výběr profilu'
   All Channels: 'Všechny kanály'
@@ -759,7 +754,6 @@ Channel:
     Hide Answers: Skrýt odpovědi
     votes: '{votes} hlasů'
     Reveal Answers: Odhalit odpovědi
-    Video hidden by OpenTubeX: Video skryté programem OpenTubeX
     View Full Post: Zobrazit celý příspěvek
     Viewing Posts Only Supported By Invidious: Zobrazení příspěvků je podporováno pouze službou Invidious. Přejděte do karty komunity kanálu pro zobrazení jejího obsahu bez Invidious.
   Live:

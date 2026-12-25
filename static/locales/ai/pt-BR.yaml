@@ -294,8 +294,6 @@ Subscriptions:
     Channel Already Followed: Você já segue este canal.
     Channel Could Not Be Loaded: Não foi possível carregar o canal.
     No Platform Channels: Você ainda não segue nenhum canal de {platform}.
-    Unfollow Channel: Deixar de seguir {channel}
-    Go To Channel: Ir para {channel}
     Follow: Seguir
     Following: Seguindo
     Clips: Clipes
@@ -1266,7 +1264,6 @@ Settings:
       Audio: Áudio
       Video: Vídeo
       Seek Bar and Overlay: Barra de progresso e sobreposição
-      Casting: Transmissão
       Volume Boost Description: Aumenta o volume de vídeos baixos
       Mono Audio Description: Reproduz os dois canais de áudio em cada ouvido
       Music Mode Description: Reproduz em 1× e inicia os vídeos do começo
@@ -1422,10 +1419,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Versão do FFmpeg/FFprobe detectada: {version}'
     FFmpeg Managed Not Downloaded: O FFmpeg ainda não foi baixado. Clique no botão abaixo para o baixar.
     System FFmpeg Missing Warning: O FFmpeg não foi encontrado no sistema. Ele é necessário para combinar vídeo e áudio e para converter áudio. Instale-o, defina um caminho personalizado abaixo ou altere a origem para «Gerenciado pelo OpenTubeX».
-    Download FFmpeg: Transferir FFmpeg
-    Update FFmpeg: Atualizar FFmpeg
     Checking FFmpeg: Verificando o FFmpeg…
-    Downloading FFmpeg: Baixando o FFmpeg…
     Detected FFprobe Version Template: 'Versão do FFprobe detectada: {version}'
     FFprobe Managed Not Downloaded: O FFprobe ainda não foi baixado. Clique no botão abaixo para o baixar com o FFmpeg.
     System FFprobe Missing Warning: O FFprobe não foi encontrado no sistema. Ele é necessário para inspecionar conteúdo de mídia durante o pós-processamento. Instale-o com o FFmpeg ou altere a origem para «Gerenciado pelo OpenTubeX».
@@ -1489,7 +1483,6 @@ Settings:
     Clear Video Metadata Cache: Limpar cache de metadados dos vídeos
     Are you sure you want to clear the video metadata cache?: Tem certeza de que deseja limpar os títulos, as miniaturas e as descrições dos vídeos em cache?
     Failed to clear video metadata cache: Falha ao limpar a cache de metadados dos vídeos
-    Video Metadata Cache Size: 'Cache de metadados dos vídeos: {size}'
   Storage Settings:
     Storage: Armazenamento
     Downloaded Media: Conteúdo de mídia baixado registrado
@@ -1815,14 +1808,12 @@ Settings:
     No supported Takeout data: "Nenhum dado compatível do YouTube foi encontrado neste ZIP."
     Unsupported ZIP compression: "Este arquivo ZIP usa um método de compactação que o OpenTubeX não consegue ler. Importe o arquivo original ou compacte-o novamente com a compactação ZIP padrão."
     Data And Storage: Dados e armazenamento
-    Profile Directory: Pasta do perfil
     Open Profile Directory: Abrir pasta do perfil
     Invalid JSON row, skipping item: JSON inválido na linha {row}; o item será ignorado
     Import subscriptions formats: 'Formatos suportados: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), backup do NewPipe (.zip), backup do LibreTube ou exportação do FreeTube (.json)'
     Import history formats: 'Formatos suportados: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), backup do LibreTube (.json), Invidious (.json), backup do NewPipe (.zip)'
     Import playlists formats: 'Formatos suportados: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), backup do NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Formatos suportados: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), backup do NewPipe (.zip), backup do LibreTube (.json)'
-    Channel playback speeds: "Velocidades de reprodução dos canais"
     Import channel playback speeds: "Importar velocidades de reprodução dos canais"
     Channel playback speeds file: "Arquivo de velocidades de reprodução dos canais"
     Import channel playback speeds formats: "Formatos suportados: dados do userscript {script} (.json)"
@@ -2272,7 +2263,6 @@ About:
   Changelog: Registro de alterações
   Commit: Commit
   Matrix: Matrix
-  Email: Correio eletrónico
   Show tutorial: Mostrar tutorial
 Profile:
   Keep Data Separate: "Manter os dados separados"

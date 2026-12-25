@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { DEFAULT_CUSTOM_THEME } from '../../../src/customTheme.js'
-import { defaultThemeClass, test, expect, goToSettingsSection, latestSettings, setWindowSize, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goToSettingsSection, latestSettings, setWindowSize, readDatastore } from '../../helpers/app.mjs'
 
 async function setSetting(page, name, value) {
   await page.evaluate(async ({ name, value }) => {
@@ -24,7 +24,7 @@ async function backgroundPixel(app) {
   }, image)
 }
 
-test('tray icon choices persist and follow the active app palette', async ({ app, page }, testInfo) => {
+test('tray icon choices persist and follow the active app palette', async ({ app, page }) => {
   await goToSettingsSection(page, 'appearance')
   await page.getByRole('button', { name: 'Tray icon', exact: true }).click()
   let choices = page.getByRole('group', { name: 'Tray icon', exact: true })
@@ -50,14 +50,7 @@ test('tray icon choices persist and follow the active app palette', async ({ app
   await goToSettingsSection(page, 'appearance')
   await page.getByRole('button', { name: 'Tray icon', exact: true }).click()
   await expect(choices.locator('input[value="theme"]')).toBeChecked()
-  await setSetting(page, 'BaseTheme', 'system')
-  for (const colorScheme of ['dark', 'light']) {
-    await page.emulateMedia({ colorScheme })
-    await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
-    await expect.poll(() => choices.locator('img').evaluateAll(images => images.every(image => image.complete && image.naturalWidth > 0))).toBe(true)
-    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-    await page.locator('.settingsWindow').screenshot({ path: testInfo.outputPath(`tray-icon-selector-${colorScheme}.png`), animations: 'disabled' })
-  }
+  await expect.poll(() => choices.locator('img').evaluateAll(images => images.every(image => image.complete && image.naturalWidth > 0))).toBe(true)
   await setSetting(page, 'SystemDarkTheme', 'dracula')
   await setSetting(page, 'BaseTheme', 'system')
   await page.emulateMedia({ colorScheme: 'dark' })

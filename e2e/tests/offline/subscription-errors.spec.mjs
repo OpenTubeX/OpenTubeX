@@ -1,15 +1,11 @@
 import { DBActions, IpcChannels } from '../../../src/constants.js'
-import { defaultThemeClass, test, expect, goTo } from '../../helpers/app.mjs'
+import { test, expect, goTo } from '../../helpers/app.mjs'
 
 const channel = index => ({ id: `UC${String(index).padStart(22, '0')}`, name: `Channel ${index + 1}`, thumbnail: '' })
 
 function seed(channels, settings = {}) {
   return {
     settings: {
-      baseTheme: 'system',
-      themeColorMode: 'standard',
-      mainColor: 'Red',
-      secColor: 'Blue',
       backendPreference: 'invidious',
       backendFallback: false,
       defaultInvidiousInstance: 'https://feeds.example',
@@ -34,7 +30,7 @@ test.describe('unavailable channels', () => {
   const channels = Array.from({ length: 20 }, (_, index) => channel(index))
   test.use({ seed: seed(channels) })
 
-  test('are listed above the feed with links, technical details, and an unsubscribe button', async ({ page, app }, testInfo) => {
+  test('are listed above the feed with links, technical details, and an unsubscribe button', async ({ page, app }) => {
     await page.setViewportSize({ width: 375, height: 800 })
     await page.route('https://feeds.example/**', route => route.fulfill({ status: 404, body: 'Not found' }))
     await goTo(page, 'subscriptions')
@@ -61,12 +57,6 @@ test.describe('unavailable channels', () => {
     const overflow = await box.evaluate(element => element.scrollWidth - element.clientWidth)
     expect(overflow).toBeLessThanOrEqual(0)
     expect(await page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
-
-    for (const colorScheme of ['dark', 'light']) {
-      await page.emulateMedia({ colorScheme })
-      await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
-      await testInfo.attach(`unavailable channels ${colorScheme}`, { body: await box.screenshot(), contentType: 'image/png' })
-    }
 
     await box.getByRole('button', { name: 'Copy technical details' }).click()
     await expect.poll(() => app.electronApp.evaluate(({ clipboard }) => clipboard.readText())).toContain(channels.at(-1).id)

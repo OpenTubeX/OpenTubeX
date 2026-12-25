@@ -92,7 +92,7 @@ test.describe('playlist actions', { tag: '@scale' }, () => {
     },
   })
 
-  test('collapse labels from the end instead of wrapping', async ({ page, uiScale, attachScreenshot }) => {
+  test('collapse labels from the end instead of wrapping', async ({ page, uiScale }) => {
     await goTo(page, 'userplaylists')
     await page.getByRole('link', { name: 'Watch Later', exact: true }).click()
     const actions = page.locator('.playlistOptions')
@@ -118,7 +118,6 @@ test.describe('playlist actions', { tag: '@scale' }, () => {
         await expect(actions.getByRole('button', { name, exact: true })).toBeVisible()
       }
     }
-    await attachScreenshot('playlist actions at 375px')
 
     // Edit mode replaces the buttons, so returning from it must collapse the new ones again
     await page.getByTitle('Edit Playlist Info').click()
@@ -136,6 +135,25 @@ test.describe('playlist actions', { tag: '@scale' }, () => {
     for (const width of [320, 375, 412, 1440]) {
       await page.setViewportSize({ width: Math.round(width * uiScale / 100), height: Math.round(900 * uiScale / 100) })
       await expectOneRow(actions, null, `at ${width}px`)
+    }
+  })
+
+  test('keep a long channel name inside its row and clear of the actions in the grid layout', async ({ page, uiScale }) => {
+    await page.evaluate(() => window.$store.dispatch('updatePlaylistViewType', 'grid'))
+    const actions = await openRemotePlaylist(page)
+    const channel = page.locator('.playlistChannel')
+    await channel.locator('.channelName').evaluate(element => { element.textContent = 'A playlist channel with a very long author name '.repeat(6) })
+    for (const width of [1440, 700]) {
+      await page.setViewportSize({ width: Math.round(width * uiScale / 100), height: Math.round(900 * uiScale / 100) })
+      await expect(page.locator('.playlistPage.grid')).toBeVisible()
+      await expect(async () => {
+        const row = await channel.boundingBox()
+        const name = await channel.locator('.channelName').boundingBox()
+        const options = await actions.boundingBox()
+        expect(name.y).toBeGreaterThanOrEqual(row.y - 1)
+        expect(name.y + name.height).toBeLessThanOrEqual(row.y + row.height + 1)
+        expect(options.x >= row.x + row.width - 1 || options.y >= row.y + row.height - 1).toBe(true)
+      }).toPass({ timeout: 15_000 })
     }
   })
 
@@ -192,7 +210,7 @@ test.describe('playlist actions', { tag: '@scale' }, () => {
     }
   })
 
-  test('move user playlist actions that do not fit the side column into the More menu', async ({ page, uiScale, attachScreenshot }) => {
+  test('move user playlist actions that do not fit the side column into the More menu', async ({ page, uiScale }) => {
     await goTo(page, 'userplaylists')
     await page.getByRole('link', { name: 'Watch Later', exact: true }).click()
     const actions = page.locator('.playlistOptions')
@@ -215,7 +233,6 @@ test.describe('playlist actions', { tag: '@scale' }, () => {
     const menu = page.getByRole('menu', { name: 'Context menu', exact: true })
     const download = menu.getByRole('menuitem', { name: 'Download Playlist', exact: true })
     await expect(download).toBeVisible()
-    await attachScreenshot('playlist More menu at 860px')
     // The menu focuses its first item, which is the first moved action
     await expect(download).toBeFocused()
     await page.keyboard.press('Enter')

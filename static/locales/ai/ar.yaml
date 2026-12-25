@@ -289,8 +289,6 @@ Subscriptions:
     Channel Already Followed: أنت تتابع هذه القناة بالفعل.
     Channel Could Not Be Loaded: تعذّر تحميل القناة.
     No Platform Channels: لا تتابع أي قنوات على {platform} بعد.
-    Unfollow Channel: إلغاء متابعة {channel}
-    Go To Channel: الانتقال إلى {channel}
     Follow: متابعة
     Following: تتم المتابعة
     Clips: مقاطع
@@ -1271,7 +1269,6 @@ Settings:
       Audio: الصوت
       Video: الفيديو
       Seek Bar and Overlay: شريط التقدم والتراكب
-      Casting: البث
       Volume Boost Description: يرفع صوت مقاطع الفيديو الهادئة
       Mono Audio Description: يشغّل قناتي الصوت في كل أذن
       Music Mode Description: يشغّل بسرعة 1× ويبدأ مقاطع الفيديو من البداية
@@ -1427,10 +1424,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'تم اكتشاف إصدار FFmpeg/FFprobe: {version}'
     FFmpeg Managed Not Downloaded: لم يتم تنزيل FFmpeg بعد. انقر على الزر أدناه لتنزيله.
     System FFmpeg Missing Warning: لم يتم العثور على FFmpeg على نظامك. مطلوب لدمج الفيديو والصوت وتحويل الصوت. قم بتثبيته، أو قم بتعيين مسار مخصص أدناه، أو قم بتبديل المصدر إلى "Managed by OpenTubeX".
-    Download FFmpeg: تحميل برنامج FFmpeg
-    Update FFmpeg: تحديث إف إف إم بي إي جي
     Checking FFmpeg: جارٍ التحقق من FFmpeg...
-    Downloading FFmpeg: جارٍ تنزيل FFmpeg...
     Detected FFprobe Version Template: 'تم اكتشاف إصدار FFprobe: {version}'
     FFprobe Managed Not Downloaded: لم يتم تنزيل FFprobe بعد. انقر فوق الزر أدناه لتنزيله باستخدام FFmpeg.
     System FFprobe Missing Warning: لم يتم العثور على FFprobe على نظامك. وهو مطلوب لفحص الوسائط أثناء مرحلة ما بعد المعالجة. قم بتثبيته بجوار FFmpeg، أو قم بتبديل المصدر إلى "Managed by OpenTubeX".
@@ -1494,7 +1488,6 @@ Settings:
     Clear Video Metadata Cache: مسح ذاكرة التخزين المؤقت لبيانات تعريف الفيديو
     Are you sure you want to clear the video metadata cache?: هل أنت متأكد أنك تريد مسح عناوين الفيديو والصور المصغرة والأوصاف المخزنة مؤقتًا؟
     Failed to clear video metadata cache: فشل في مسح ذاكرة التخزين المؤقت للبيانات التعريفية للفيديو
-    Video Metadata Cache Size: 'ذاكرة التخزين المؤقت للبيانات الوصفية للفيديو: {size}'
   Storage Settings:
     Storage: تخزين
     Downloaded Media: تتبع الوسائط التي تم تنزيلها
@@ -1823,7 +1816,6 @@ Settings:
     No supported Takeout data: "لم يتم العثور على بيانات YouTube مدعومة في هذا الملف المضغوط."
     Unsupported ZIP compression: "يستخدم ملف ZIP هذا طريقة ضغط لا يستطيع OpenTubeX قراءتها. استورد الملف الأصلي، أو أعد ضغطه باستخدام ضغط ZIP القياسي."
     Data And Storage: البيانات والتخزين
-    Profile Directory: دليل الملف الشخصي
     Open Profile Directory: افتح دليل الملف الشخصي
     Settings File: ملف الإعدادات
     Import Settings: إعدادات الاستيراد
@@ -1839,7 +1831,6 @@ Settings:
     Import history formats: 'التنسيقات المدعومة: OpenTubeX / FreeTube (.db)، وYouTube Takeout (.json)، والنسخ الاحتياطي LibreTube (.json)، وInvidious (.json)، والنسخ الاحتياطي NewPipe (.zip)'
     Import playlists formats: 'التنسيقات المدعومة: OpenTubeX / FreeTube (.db)، وYouTube Takeout (.csv)، وInvidious (.json)، والنسخ الاحتياطي NewPipe (.zip)، وLibreTube (.json)، وPiped (.json)'
     Import search history formats: 'التنسيقات المدعومة: OpenTubeX / FreeTube (.db)، YouTube Takeout (.json)، النسخ الاحتياطي NewPipe (.zip)، النسخ الاحتياطي LibreTube (.json)'
-    Channel playback speeds: "سرعات تشغيل القنوات"
     Import channel playback speeds: "استيراد سرعات تشغيل القنوات"
     Channel playback speeds file: "ملف سرعات تشغيل القنوات"
     Import channel playback speeds formats: "التنسيقات المدعومة: تخزين سكربت المستخدم {script} (.json)"
@@ -2298,7 +2289,6 @@ About:
   Changelog: سجل التغييرات
   Commit: يقترف
   Matrix: Matrix
-  Email: بريد إلكتروني
   Show tutorial: عرض الدليل التعليمي
 Profile:
   Keep Data Separate: "إبقاء البيانات منفصلة"
@@ -2334,7 +2324,6 @@ Profile:
   Use Initial: استخدم الأولي
   The selected image could not be loaded: لا يمكن تحميل الصورة المحددة
   Theme Color: لون الموضوع
-  Go To Profile Manager: الانتقال إلى مدير الملفات الشخصية
   Keep Settings Separate: "إبقاء الإعدادات منفصلة"
   Keep Settings Separate Tooltip: "يمنح هذا الملف الشخصي إعداداته الخاصة، والتي تبدأ مطابقة لإعداداتك المشتركة. أثناء تفعيل هذا الملف الشخصي، تنطبق التغييرات في الإعدادات عليه فقط. تبقى إعدادات هذا الجهاز، مثل المزامنة والوكيل والنسخ الاحتياطية ومجلدات التنزيل، مشتركة."
   Own Settings: "إعدادات خاصة"

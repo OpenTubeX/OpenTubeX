@@ -341,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Dagoeneko jarraitzen diozu kanal honi.
     Channel Could Not Be Loaded: Ezin izan da kanala kargatu.
     No Platform Channels: Oraindik ez diozu {platform} plataformako kanalik jarraitzen.
-    Unfollow Channel: Utzi {channel} jarraitzeari
-    Go To Channel: Joan {channel} kanalera
     Follow: Jarraitu
     Following: Jarraitzen
     Clips: Klipak
@@ -1314,7 +1312,6 @@ Settings:
       Audio: Audioa
       Video: Bideoa
       Seek Bar and Overlay: Bilaketa-barra eta gainjartzea
-      Casting: Igorpena
       Volume Boost Description: Bideo isilen bolumena igotzen du
       Mono Audio Description: Bi audio-kanalak belarri bakoitzean erreproduzitzen ditu
       Music Mode Description: 1×-en erreproduzitzen du eta bideoak hasieratik hasten ditu
@@ -1470,10 +1467,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Hautemandako FFmpeg/FFprobe bertsioa: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg ez da deskargatu oraindik. Egin klik beheko botoian deskargatzeko.
     System FFmpeg Missing Warning: Ez da FFmpeg aurkitu sisteman. Beharrezkoa da bideoa eta audioa bateratzeko eta audioa bihurtzeko. Instalatu, ezarri bide-izen pertsonalizatu bat behean edo aldatu jatorria "OpenTubeX aplikazioak kudeatua" aukerara.
-    Download FFmpeg: Deskargatu FFmpeg
-    Update FFmpeg: Eguneratu FFmpeg
     Checking FFmpeg: FFmpeg egiaztatzen…
-    Downloading FFmpeg: FFmpeg deskargatzen…
     Detected FFprobe Version Template: 'Hautemandako FFprobe bertsioa: {version}'
     FFprobe Managed Not Downloaded: FFprobe ez da deskargatu oraindik. Egin klik beheko botoian FFmpeg-ekin batera deskargatzeko.
     System FFprobe Missing Warning: Ez da FFprobe aurkitu sisteman. Beharrezkoa da prozesatu ondoren multimedia aztertzeko. Instalatu FFmpeg-en ondoan edo aldatu jatorria "OpenTubeX aplikazioak kudeatua" aukerara.
@@ -1537,7 +1531,6 @@ Settings:
     Clear Video Metadata Cache: Garbitu bideoen metadatuen cachea
     Are you sure you want to clear the video metadata cache?: Ziur cachean gordetako bideoen izenburuak, koadro txikiak eta deskribapenak garbitu nahi dituzula?
     Failed to clear video metadata cache: Ezin izan da bideoen metadatuen cachea garbitu
-    Video Metadata Cache Size: 'Bideoen metadatuen cachea: {size}'
   Storage Settings:
     Storage: Biltegiratzea
     Downloaded Media: Erregistratutako deskargatutako multimedia
@@ -1863,14 +1856,12 @@ Settings:
     No supported Takeout data: "Ez da aurkitu onartutako YouTube daturik ZIP honetan."
     Unsupported ZIP compression: "ZIP fitxategi honek OpenTubeX-ek irakurri ezin duen konpresio-metodo bat erabiltzen du. Inportatu jatorrizko fitxategia, edo paketatu berriro ZIP konpresio estandarrarekin."
     Data And Storage: Datuak eta biltegiratzea
-    Profile Directory: Profilaren direktorioa
     Open Profile Directory: Ireki profilaren direktorioa
     Invalid JSON row, skipping item: '{row}. errenkadako JSONa ez da baliozkoa; elementua saltatzen'
     Import subscriptions formats: 'Onartutako formatuak: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), NewPipe babeskopia (.zip), LibreTube babeskopia edo FreeTube esportazioa (.json)'
     Import history formats: 'Onartutako formatuak: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube babeskopia (.json), Invidious (.json), NewPipe babeskopia (.zip)'
     Import playlists formats: 'Onartutako formatuak: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe babeskopia (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Onartutako formatuak: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe babeskopia (.zip), LibreTube babeskopia (.json)'
-    Channel playback speeds: "Kanalen erreprodukzio-abiadurak"
     Import channel playback speeds: "Inportatu kanalen erreprodukzio-abiadurak"
     Channel playback speeds file: "Kanalen erreprodukzio-abiaduren fitxategia"
     Import channel playback speeds formats: "Onartutako formatuak: {script} erabiltzaile-scriptaren biltegia (.json)"
@@ -2320,7 +2311,6 @@ About:
   Changelog: Aldaketen erregistroa
   Commit: Commit-a
   Matrix: Matrix
-  Email: Helbide elektronikoa
   Show tutorial: Erakutsi tutoriala
 Profile:
   Keep Data Separate: "Mantendu datuak bereizita"

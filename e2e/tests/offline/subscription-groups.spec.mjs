@@ -611,7 +611,7 @@ test.describe('subscription groups in the tabbed New feed', () => {
     })
   })
 
-  test('share the row of the New feed tabs while they fit beside them @scale', async ({ app, page, attachScreenshot }) => {
+  test('share the row of the New feed tabs while they fit beside them @scale', async ({ app, page }) => {
     // Room for All, Music and Ungrouped beside the centered tabs, also at 125% UI Scale
     await setWindowSize(app, page, { width: 1900, height: 820 })
     await goTo(page, 'subscriptions')
@@ -628,7 +628,6 @@ test.describe('subscription groups in the tabbed New feed', () => {
         Math.abs(groupsBounds.y + groupsBounds.height / 2 - (tabsBounds.y + tabsBounds.height / 2)) < 1 &&
         Math.abs(tabsBounds.x + tabsBounds.width / 2 - (headerBounds.x + headerBounds.width / 2)) < 1
     }).toBe(true)
-    await attachScreenshot('groups beside the New feed tabs')
 
     // Without room beside the centered tabs, they move below them
     await setWindowSize(app, page, { width: 760, height: 700 })
@@ -636,7 +635,6 @@ test.describe('subscription groups in the tabbed New feed', () => {
       const [, tabsBounds, groupsBounds] = await bounds()
       return groupsBounds.y >= tabsBounds.y + tabsBounds.height
     }).toBe(true)
-    await attachScreenshot('groups below the New feed tabs')
   })
 })
 

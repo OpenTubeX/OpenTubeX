@@ -1,6 +1,5 @@
 # Put the name of your locale in the same language
 Locale Name: 'Azərbaycanca'
-OpenTubeX: 'OpenTubeX'
 
 # Webkit Menu Bar
 File: 'Fayl'
@@ -690,7 +689,6 @@ Channel:
     View Full Post: Tam Posta Bax
     Reveal Answers: Cavabları Göstərin
     Hide Answers: Cavabları Gizlət
-    Video hidden by OpenTubeX: OpenTubeX tərəfindən gizlədilən video
   Shows:
     Shows: Verilişlər
     This channel does not currently have any shows: Bu kanalın hazırda heç bir verilişi yoxdur
@@ -1008,7 +1006,6 @@ About:
   Downloads / Changelog: Yükləmələr / Dəyişiklik Jurnalı
   GitHub releases: GitHub Buraxılışları
   Help: Kömək
-  OpenTubeX Wiki: OpenTubeX Wiki
   FAQ: FAQ
   Discussions: Müzakirələr
   Report a problem: Problemi bildir
@@ -1021,7 +1018,6 @@ About:
   room rules: otaq qaydaları
   Translate: Tərcümə et
   Credits: Müəlliflər
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX {creditsPageLink} dəstəyi ilə yaradılmışdır
   these people and projects: bu şəxslər və layihələr
   Donate: İanə et
 Keys:

@@ -66,8 +66,6 @@ Back: ກັບຄືນ
 Forward: ໄປໜ້າ
 Right-click or hold to see history: ຄລິກຂວາ ຫຼື ກົດຄ້າງໄວ້ເພື່ອເບິ່ງປະຫວັດ
 Open New Window: ເປີດປ່ອງຢ້ຽມໃໝ່
-Use Vertical Tabs: ໃຊ້ແທັບແນວຕັ້ງ
-Use Horizontal Tabs: ໃຊ້ແທັບແນວນອນ
 Resize Tab Bar: ປັບຂະໜາດແຖບແທັບ
 Go to page: ໄປທີ່ໜ້າ {page}
 Close Banner: ປິດປ້າຍໂຄສະນາ
@@ -173,7 +171,6 @@ Stats:
   Week by week: ແຕ່ລະອາທິດ
   Last 14 days: 14 ມື້ຜ່ານມາ
   Last 8 weeks: 8 ອາທິດຜ່ານມາ
-  Daily chart aria: ເວລາເບິ່ງແຕ່ລະມື້ສຳລັບ 14 ມື້ຜ່ານມາ
   Weekly chart aria: ເວລາເບິ່ງແຕ່ລະອາທິດສຳລັບ 8 ອາທິດຜ່ານມາ
   No data: ເວລາເບິ່ງຈະສະແດງຢູ່ບ່ອນນີ້ເມື່ອເຈົ້າເບິ່ງວິດີໂອ.
   Estimate note: ເວລາເບິ່ງກ່ອນການອັບເດດນີ້ ແມ່ນປະມານຈາກຄວາມຄືບໜ້າການເບິ່ງທີ່ບັນທຶກໄວ້.
@@ -194,7 +191,6 @@ Stats:
   Hours and minutes: '{hours} ຊມ {minutes} ນາທີ'
 Home Page:
   Home: ໜ້າຫຼັກ
-  Description: ເບິ່ງຕໍ່ຈາກບ່ອນທີ່ເຈົ້າຄ້າງໄວ້ ແລະ ເບິ່ງກິດຈະກຳຫຼ້າສຸດ.
   Customize: ປັບແຕ່ງໜ້າຫຼັກ
   Done: ສຳເລັດ
   Customize description: ເລືອກສ່ວນທີ່ຈະໃຫ້ສະແດງ ແລະ ຈັດລຽງຕາມລຳດັບທີ່ເຈົ້າຕ້ອງການ.
@@ -408,7 +404,6 @@ Settings:
     Add-ons: ສ່ວນເສີມ
     Add-ons Description: SponsorBlock, DeArrow, ຍອດບໍ່ຖືກໃຈ ແລະ ການແປສຽງບັນຍາຍ
     Privacy Description: ຄວາມເປັນສ່ວນຕົວໃນການເບິ່ງ ແລະ ການຄວບຄຸມການເຂົ້າເຖິງ
-    Online activity: ກິດຈະກຳອອນລາຍ
     Data And Storage Description: ນຳເຂົ້າ, ສົ່ງອອກ, ການໃຊ້ພື້ນທີ່ຈັດເກັບ ແລະ ການລ້າງຂໍ້ມູນ
     Sync Description: ຮັກສາການຕັ້ງຄ່າ ແລະ ຂໍ້ມູນໃຫ້ກົງກັນໃນທຸກອຸປະກອນ
     Advanced: ຂັ້ນສູງ
@@ -431,7 +426,6 @@ Settings:
   The app needs to restart for changes to take effect. Restart and apply change?: ແອັບຕ້ອງເລີ່ມໃໝ່ເພື່ອໃຫ້ການປ່ຽນແປງມີຜົນ. ເລີ່ມໃໝ່ ແລະ ນຳໃຊ້ການປ່ຽນແປງບໍ່?
   General Settings:
     General Settings: ທົ່ວໄປ
-    Update Relative Timestamps: ອັບເດດເວລາແບບສຳພັນໃຫ້ເປັນປັດຈຸບັນ
     Stream Extraction Method:
       Stream Extraction Method: ວິທີການດຶງຂໍ້ມູນສະຕຣີມ
       yt-dlp: yt-dlp
@@ -460,8 +454,6 @@ Settings:
       After current tab in opened order: ຫຼັງຈາກແທັບປັດຈຸບັນ, ຕາມລຳດັບການເປີດ
     Tab Close Focus:
       Tab Close Focus: ຫຼັງຈາກປິດແທັບ
-      Previous tab: ເລືອກແທັບກ່ອນໜ້າ
-      Next tab: ເລືອກແທັບຖັດໄປ
     Startup Behavior:
       Startup Behavior: ເມື່ອເລີ່ມຕົ້ນ
       Load all tabs: ໂຫຼດແທັບທັງໝົດ
@@ -477,7 +469,6 @@ Settings:
       Force Off: ບັງຄັບປິດ
     System Default: ຄ່າເລີ່ມຕົ້ນຂອງລະບົບ
     Comment Translation:
-      Title: ການແປຄວາມຄິດເຫັນ
       Enable: ເປີດໃຊ້ການແປຄວາມຄິດເຫັນ
       Never Translate: ບໍ່ຕ້ອງແປຄວາມຄິດເຫັນໃນພາສາ
       Choose Language: ເລືອກພາສາ
@@ -506,7 +497,6 @@ Settings:
       End: ຕອນທ້າຍ
       Hidden: ເຊື່ອງໄວ້
       Blur: ມົວ
-    Show Thumbnail Previews: ສະແດງຕົວຢ່າງຮູບຕົວຢ່າງ
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: ປຸ່ມຄຳສັ່ງເສີມໃນຮູບຕົວຢ່າງ
       None: ບໍ່ມີ
@@ -558,7 +548,6 @@ Settings:
     Loaded Tab Icons: 'ໂຫຼດໄອຄອນແທັບທີ່ຫາຍໄປແລ້ວ: {count}'
     Loaded Tab Icons With Failures: ໂຫຼດໄອຄອນແທັບແລ້ວ {loaded} ອັນ; ບໍ່ສາມາດໂຫຼດໄດ້ {failed} ອັນ
     Show Tab Previews: ສະແດງຕົວຢ່າງແທັບ
-    Use Fixed Tab Width: ໃຊ້ຄວາມກວ້າງແທັບແບບຄົງທີ່ໃນໂໝດແນວນອນ
     Tab Width: ຄວາມກວ້າງຂອງແທັບ
     Tab Layout:
       Tab Layout: ຮູບແບບແທັບ
@@ -624,11 +613,8 @@ Settings:
       Import Theme: ນຳເຂົ້າຮູບແບບ
       Export Theme: ສົ່ງອອກຮູບແບບ
       Share Theme: ແບ່ງປັນຮູບແບບ
-      Share Description Heading: ຄຳອະທິບາຍ
       Share Description Prompt: ອະທິບາຍກ່ຽວກັບຮູບແບບນີ້ ແລະ ສິ່ງທີ່ຄົນອື່ນຄວນຮູ້ກ່ອນການໃຊ້ງານ.
-      Share Screenshots Heading: ພາບໜ້າຈໍ
       Share Screenshots Prompt: ລາກ ແລະ ວາງ ພາບໜ້າຈໍໜຶ່ງ ຫຼື ຫຼາຍພາບຢູ່ນີ້.
-      Share Code Summary: JSON ຂອງຮູບແບບ
       Delete Theme: ລຶບຮູບແບບ
       Delete Theme Confirmation: ລຶບ “{name}” ຫຼື ບໍ່? ທ່ານບໍ່ສາມາດຍົກເລີກການລຶບນີ້ໄດ້.
       Save and Apply: ບັນທຶກ ແລະ ນຳໃຊ້
@@ -677,14 +663,9 @@ Settings:
         Header button hover and focus text and icons: ຂໍ້ຄວາມ ແລະ ໄອຄອນປຸ່ມສ່ວນຫົວເມື່ອວາງເມົາໃສ່ ແລະ ໂຟກັດ
         Header button pressed background: ພື້ນຫຼັງປຸ່ມສ່ວນຫົວເມື່ອຖືກກົດ
         Header button pressed text and icons: ຂໍ້ຄວາມ ແລະ ໄອຄອນປຸ່ມສ່ວນຫົວເມື່ອຖືກກົດ
-        Colored header button hover and focus background: ພື້ນຫຼັງປຸ່ມສ່ວນຫົວແບບມີສີເມື່ອວາງເມົາໃສ່ ແລະ ໂຟກັດ
-        Colored header button hover and focus text and icons: ຂໍ້ຄວາມ ແລະ ໄອຄອນປຸ່ມສ່ວນຫົວແບບມີສີເມື່ອວາງເມົາໃສ່ ແລະ ໂຟກັດ
-        Colored header button pressed background: ພື້ນຫຼັງປຸ່ມສ່ວນຫົວແບບມີສີເມື່ອຖືກກົດ
-        Colored header button pressed text and icons: ຂໍ້ຄວາມ ແລະ ໄອຄອນປຸ່ມສ່ວນຫົວແບບມີສີເມື່ອຖືກກົດ
         Search and dropdown background: ພື້ນຫຼັງຊ່ອງຄົ້ນຫາ ແລະ ດອບດາວ
         Settings search background: ພື້ນຫຼັງຊ່ອງຄົ້ນຫາການຕັ້ງຄ່າ
         Instance menu: ເມນູຕົວຢ່າງເຊີເວີ
-        Input background: ພື້ນຫຼັງຊ່ອງປ້ອນຂໍ້ມູນ
         Shadow color: ສີເງົາ
         Primary controls and highlights: ການຄວບຄຸມ ແລະ ຈຸດເນັ້ນຫຼັກ
         Primary control hover and focus: ການຄວບຄຸມຫຼັກເມື່ອວາງເມົາໃສ່ ແລະ ໂຟກັດ
@@ -806,8 +787,6 @@ Settings:
       Background Color: ສີພື້ນຫຼັງ
       Background Opacity: ຄວາມໂປ່ງໃສຂອງພື້ນຫຼັງ
       Font Size: ຂະໜາດຟອນ
-      Vertical Position: ຕຳແໜ່ງແນວຕັ້ງ
-      Edge Color: ສີເສັ້ນຂອບ
       Anchor:
         Anchor: ຈຸດຢຶດ
         Top Left: ເທິງຊ້າຍ
@@ -838,9 +817,6 @@ Settings:
       On Window Minimize: ເມື່ອຫຍໍ້ໜ້າຕ່າງລົງ
       On Window Hide: ເມື່ອໜ້າຕ່າງບໍ່ໄດ້ຖືກໃຊ້ງານ ຫຼື ຖືກສະຫຼັບໄປບ່ອນອື່ນ
       Wayland Minimize Unsupported: Wayland ບໍ່ແຈ້ງການຫຍໍ້ໜ້າຕ່າງໃຫ້ແອັບຮູ້, ດັ່ງນັ້ນຕົວເລືອກນີ້ຈຶ່ງໃຊ້ບໍ່ໄດ້. ກະລຸນາໃຊ້ "ເມື່ອໜ້າຕ່າງບໍ່ໄດ້ຖືກໃຊ້ງານ ຫຼື ຖືກສະຫຼັບໄປບ່ອນອື່ນ" ແທນ ຊຶ່ງລວມເຖິງການຫຍໍ້ໜ້າຕ່າງຄືກັນ.
-    Scroll Mini Player:
-      When Scrolling Down: ສະແດງເຄື່ອງຫຼິ້ນຂະໜາດນ້ອຍຄ້າງໄວ້ເມື່ອເລື່ອນລົງ
-      On All Tabs: ສະແດງເຄື່ອງຫຼິ້ນຂະໜາດນ້ອຍຄ້າງໄວ້ເມື່ອສະຫຼັບແທັບ
     Scroll Volume Over Video Player: ເລື່ອນເພື່ອປັບລະດັບສຽງເທິງເຄື່ອງຫຼິ້ນວິດີໂອ
     Scroll Playback Rate Over Video Player: ເລື່ອນເພື່ອປັບຄວາມໄວໃນການຫຼິ້ນເທິງເຄື່ອງຫຼິ້ນວິດີໂອ
     Skip by Scrolling Over Video Player: ເລື່ອນເພື່ອຂ້າມວິດີໂອເທິງເຄື່ອງຫຼິ້ນວິດີໂອ
@@ -856,7 +832,6 @@ Settings:
     Default Volume: ລະດັບສຽງເລີ່ມຕົ້ນ
     Remember Volume: ຈື່ລະດັບສຽງ
     Skip Silence: ຂ້າມຊ່ວງທີ່ບໍ່ມີສຽງ
-    Show Skip Silence Toggle: ສະແດງປຸ່ມເປີດ-ປິດການຂ້າມຊ່ວງບໍ່ມີສຽງ
     Enable Skip Silence by Default: ເປີດໃຊ້ການຂ້າມຊ່ວງບໍ່ມີສຽງເປັນຄ່າເລີ່ມຕົ້ນ
     Enable Video Zoom: ເປີດໃຊ້ການຊູມວິດີໂອ
     Voice-over Translation:
@@ -872,7 +847,6 @@ Settings:
       Russian: ຣັດເຊຍ
       English: ອັງກິດ
       Kazakh: ຄາຊັກສະຖານ
-    Hold to Double Playback Speed: ກົດຄ້າງໄວ້ເພື່ອເພີ່ມຄວາມໄວເປັນ 2 ເທົ່າ
     Default Playback Rate: ຄວາມໄວໃນການຫຼິ້ນເລີ່ມຕົ້ນ
     Use Quick Playback Speed Bar: ໃຊ້ແຖບປັບຄວາມໄວແບບດ່ວນ
     Customize Quick Playback Speed Bar: ປັບແຕ່ງແຖບປັບຄວາມໄວແບບດ່ວນ
@@ -960,7 +934,6 @@ Settings:
     Global Additional yt-dlp Arguments: ອາກິວເມນ yt-dlp ເພີ່ມເຕີມທົ່ວໄປ
     Concurrent Downloads: ຈຳນວນການດາວໂຫຼດພ້ອມກັນ
     Bandwidth Limit: ຈຳກັດແບນວິດ (KiB/s, 0 ຄືບໍ່ຈຳກັດ)
-    Choose Download Folder: ເລືອກໂຟນເດີດາວໂຫຼດ
     Download Templates: ຮູບແບບການດາວໂຫຼດ
     Manage Download Templates: ຈັດການຮູບແບບການດາວໂຫຼດ ({templateCount})
     New Template: ສ້າງຮູບແບບໃໝ່
@@ -1004,12 +977,7 @@ Settings:
     Detected FFmpeg Version Template: 'ເວີຊັນ FFmpeg ທີ່ກວດພົບ: {version}'
     FFmpeg Managed Not Downloaded: ຍັງບໍ່ໄດ້ດາວໂຫຼດ FFmpeg ເທື່ອ. ກະລຸນາກົດປຸ່ມລຸ່ມນີ້ເພື່ອດາວໂຫຼດ.
     System FFmpeg Missing Warning: ບໍ່ພົບ FFmpeg ໃນລະບົບຂອງທ່ານ. FFmpeg ຈຳເປັນສຳລັບການລວມວິດີໂອກັບສຽງ ແລະ ການແປງໄຟລ໌ສຽງ. ກະລຸນາຕິດຕັ້ງ, ຕັ້ງເສັ້ນທາງກຳນົດເອງ ຫຼື ປ່ຽນແຫຼ່ງທີ່ມາເປັນ "ຈັດການໂດຍ OpenTubeX".
-    Download FFmpeg: ດາວໂຫຼດ FFmpeg
-    Update FFmpeg: ອັບເດດ FFmpeg
     Checking FFmpeg: ກຳລັງກວດສອບ FFmpeg…
-    Downloading FFmpeg: ກຳລັງດາວໂຫຼດ FFmpeg…
-    FFmpeg Downloaded Template: ດາວໂຫຼດ FFmpeg {version} ສຳເລັດແລ້ວ
-    FFmpeg Download Error Template: 'ການດາວໂຫຼດ FFmpeg ລົ້ມເຫຼວ: {error}'
     Detected FFprobe Version Template: 'ກວດພົບເວີຊັນ FFprobe: {version}'
     FFprobe Managed Not Downloaded: ຍັງບໍ່ທັນໄດ້ດາວໂຫຼດ FFprobe ເທື່ອ. ກົດປຸ່ມລຸ່ມນີ້ເພື່ອດາວໂຫຼດພ້ອມກັບ FFmpeg.
     System FFprobe Missing Warning: ບໍ່ພົບ FFprobe ໃນລະບົບຂອງທ່ານ. ມັນຈຳເປັນສຳລັບການກວດສອບສື່ໃນລະຫວ່າງການປະມວນຜົນ. ກະລຸນາຕິດຕັ້ງມັນໄວ້ໃກ້ກັບ FFmpeg ຫຼື ປ່ຽນແຫຼ່ງຂໍ້ມູນເປັນ "ຈັດການໂດຍ OpenTubeX".
@@ -1038,14 +1006,11 @@ Settings:
     Browser Profile: ໂປຣໄຟລ໌ບຣາວເຊີ (ທາງເລືອກ)
     Browser Profile Placeholder: ຊື່ໂປຣໄຟລ໌ ຫຼື ເສັ້ນທາງ
     Select Browser: ເລືອກບຣາວເຊີ
-    Always Use Cookies: ໃຊ້ຄຸກກີ້ສະເໝີ
     Restricted Playback Authentication Hint: ໂດຍປົກກະຕິແລ້ວ, OpenTubeX ຈະສົ່ງຄຸກກີ້ເຫຼົ່ານີ້ໄປໃຫ້ yt-dlp ຫຼັງຈາກທີ່ທ່ານເລືອກ "ລອງໃຊ້ຄຸກກີ້ທີ່ຕັ້ງຄ່າໄວ້" ໃນວິດີໂອທີ່ຈຳກັດອາຍຸ ຫຼື ວິດີໂອສະເພາະສະມາຊິກ.
     Restricted Playback Authentication Warning: ການໃຊ້ yt-dlp ກັບບັນຊີ Google ອາດເຮັດໃຫ້ບັນຊີຖືກຈຳກັດຊົ່ວຄາວ ຫຼື ຖາວອນ.
   Privacy Settings:
     Privacy Settings: ຄວາມເປັນສ່ວນຕົວ
     Remember History: ຈື່ປະຫວັດການເບິ່ງ
-    Automatic History Retention: ໄລຍະເວລາເກັບປະຫວັດອັດຕະໂນມັດ (ມື້)
-    Automatic History Retention Placeholder: ປະຫວ່າງໄວ້ເພື່ອເກັບໄວ້ຕະຫຼອດໄປ
     Automatic History Retention Tooltip: ປະຫວ່າງໄວ້ເພື່ອເກັບປະຫວັດໄວ້ຕະຫຼອດໄປ. ການໃສ່ຕົວເລກຈະລຶບຂໍ້ມູນເກົ່າອອກໃນຕອນນີ້ ແລະ ຈະລຶບໂດຍອັດຕະໂນມັດໃນຂະນະທີ່ເປີດແອັບ.
     History Retention Saved: ບັນທຶກການຕັ້ງຄ່າການເກັບປະຫວັດແລ້ວ
     Invalid History Retention Days: ໃສ່ຕົວເລກຈຳນວນມື້ທີ່ຫຼາຍກວ່າສູນ
@@ -1068,8 +1033,6 @@ Settings:
     Clear Video Metadata Cache: ລຶບແຄຊ໌ຂໍ້ມູນເສີມຂອງວິດີໂອ
     Are you sure you want to clear the video metadata cache?: ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບແຄຊ໌ຊື່ວິດີໂອ, ຮູບຕົວຢ່າງ ແລະ ຄຳອະທິບາຍ?
     Failed to clear video metadata cache: ລຶບແຄຊ໌ຂໍ້ມູນເສີມຂອງວິດີໂອບໍ່ສຳເລັດ
-    Video metadata cache has been cleared: ລຶບແຄຊ໌ຂໍ້ມູນເສີມຂອງວິດີໂອສຳເລັດແລ້ວ
-    Video Metadata Cache Size: 'ແຄຊ໌ຂໍ້ມູນເສີມຂອງວິດີໂອ: {size}'
     Are you sure you want to clear out your search history and cache?: ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບປະຫວັດການຄົ້ນຫາ ແລະ ແຄຊ໌ຂອງທ່ານ?
     Search history and cache have been cleared: ລຶບປະຫວັດການຄົ້ນຫາ ແລະ ແຄຊ໌ສຳເລັດແລ້ວ
     Remove Watch History: ລຶບປະຫວັດການເບິ່ງ
@@ -1154,8 +1117,6 @@ Settings:
     Subscriptions And Profiles Effect: ການຕິດຕາມ ແລະ ໂປຣໄຟລ໌ເສີມທັງໝົດຈະຖືກລຶບຖາວອນ. ຂໍ້ມູນແຄຊ໌ຟີດກໍຈະຖືກລຶບນຳ.
     Playlists Description: ເກັບຊື່ເພລລິສ, ຄຳອະທິບາຍ ແລະ ວິດີໂອທີ່ບັນທຶກໄວ້.
     Playlists Effect: ທຸກໆເພລລິສຈະຖືກລຶບຖາວອນ. ໄຟລ໌ສື່ທີ່ດາວໂຫຼດໄວ້ຈະຍັງຄົງຢູ່.
-    Settings And Sessions: ການຕັ້ງຄ່າ, ເຊດຊັນແທັບ ແລະ ການແຈ້ງເຕືອນ
-    Settings And Sessions Description: ເກັບການຕັ້ງຄ່າແອັບ, ແທັບທີ່ກູ້ຄືນໄດ້ ແລະ ການແຈ້ງເຕືອນໄລຟ໌ສົດ. ທ່ານສາມາດໄປສຳຮອງໄຟລ໌ເຫຼົ່ານີ້ໄດ້ທີ່ໄດເຣັກທໍຣີໂປຣໄຟລ໌.
     Cleanup Complete: ການເຮັດຄວາມສະອາດບ່ອນຈັດເກັບຂໍ້ມູນສຳເລັດແລ້ວ
     Cleanup Failed: ການເຮັດຄວາມສະອາດບ່ອນຈັດເກັບຂໍ້ມູນລົ້ມເຫຼວ
   Subscription Settings:
@@ -1189,7 +1150,6 @@ Settings:
     Hide Channel Subscribers: ເຊື່ອງຍອດຜູ້ຕິດຕາມຊ່ອງ
     Hide Comment Likes: ເຊື່ອງຍອດໄລຄ໌ຄຳຄິດເຫັນ
     Hide Recommended Videos: ເຊື່ອງວິດີໂອແນະນຳ
-    Hide Home: ເຊື່ອງໜ້າຫຼັກ
     Hide Trending Videos: ເຊື່ອງວິດີໂອມາແຮງ
     Hide Popular Videos: ເຊື່ອງວິດີໂອຍອດນິຍົມ
     Hide Playlists: ເຊື່ອງເພລລິສ
@@ -1236,7 +1196,6 @@ Settings:
   Data Settings:
     Data Settings: ຂໍ້ມູນ
     Data And Storage: ຂໍ້ມູນ ແລະ ບ່ອນຈັດເກັບຂໍ້ມູນ
-    Profile Directory: ໄດເຣັກທໍຣີໂປຣໄຟລ໌
     Open Profile Directory: ເປີດໄດເຣັກທໍຣີໂປຣໄຟລ໌
     Select Export Type: ເລືອກປະເພດການສົ່ງອອກ
     Import Subscriptions: ນຳເຂົ້າການຕິດຕາມ
@@ -1352,7 +1311,6 @@ Settings:
     Password Required: ຈຳເປັນຕ້ອງມີລະຫັດຜ່ານ
     Account Deleted: ລຶບບັນຊີຊິງຄ໌ສຳເລັດແລ້ວ
     Connected as: ເຊື່ອມຕໍ່ໃນນາມ {username}
-    Automatic Sync: ຊິງຄ໌ອັດຕະໂນມັດຫຼັງຈາກມີການປ່ຽນແປງ ແລະ ທຸກໆຫ້ານາທີ
     Profiles: ໂປຣໄຟລ໌
     Open Tabs: ແທັບທີ່ເປີດຢູ່ ແລະ ເຊດຊັນ
     Disable Setting Sync: ຢຸດຊິງຄ໌ການຕັ້ງຄ່ານີ້
@@ -1408,7 +1366,6 @@ Settings:
     SponsorBlock Private User ID Tooltip: ວາງ ID ຜູ້ໃຊ້ສ່ວນຕົວຂອງ SponsorBlock ຈາກສ່ວນຂະຫຍາຍບຣາວເຊີ ຫຼື ປະຫວ່າງໄວ້ເພື່ອໃຊ້ ID ທີ່ແອັບສ້າງໃຫ້.
     Generated SponsorBlock User ID: ID ຜູ້ໃຊ້ SponsorBlock ທີ່ສ້າງຂຶ້ນ
     Generated SponsorBlock User ID Tooltip: ID ຜູ້ໃຊ້ທີ່ສ້າງຂຶ້ນນີ້ ສາມາດໃຊ້ໃນສ່ວນຂະຫຍາຍບຣາວເຊີ ຫຼື ເມື່ອທ່ານໃຊ້ແອັບໃນຄອມພິວເຕີເຄື່ອງອື່ນ.
-    Export Generated User ID: ສົ່ງອອກ ID ຜູ້ໃຊ້ທີ່ສ້າງຂຶ້ນ
     Generated SponsorBlock User ID Copy Button: ກັອບປີ້ ID ຜູ້ໃຊ້ SponsorBlock ທີ່ສ້າງຂຶ້ນ
     Generated SponsorBlock User ID Copied: ກັອບປີ້ ID ຜູ້ໃຊ້ SponsorBlock ທີ່ສ້າງຂຶ້ນໄປທີ່ຄລິບບອດແລ້ວ
     Notify when sponsor segment is skipped: ສະແດງການແຈ້ງເຕືອນຫຼັງຈາກຂ້າມຊ່ວງວິດີໂອ
@@ -1476,7 +1433,6 @@ About:
   Downloads / Changelog: ການດາວໂຫຼດ / ບັນທຶກການປ່ຽນແປງ
   GitHub releases: ລຸ້ນທີ່ປ່ອຍໃນ GitHub
   Help: ຊ່ວຍເຫຼືອ
-  OpenTubeX Wiki: OpenTubeX Wiki
   FAQ: ຄຳຖາມທີ່ພົບເລື້ອຍ
   Discussions: ການສົນທະນາ
   Matrix: Matrix
@@ -1484,14 +1440,12 @@ About:
   GitHub issues: GitHub issues
   Please check for duplicates before posting: ກະລຸນາກວດສອບບັນຫາທີ່ຊໍ້າກັນກ່ອນຈະສົ່ງ
   Website: ເວັບໄຊ
-  Email: ອີເມວ
   Mastodon: Mastodon
   Chat on Matrix: ສົນທະນາຜ່ານ Matrix
   Please read the {roomRulesLink}: ກະລຸນາອ່ານ {roomRulesLink}
   room rules: ກົດລະບຽບຂອງຫ້ອງ
   Translate: ແປພາສາ
   Credits: ລາຍຊື່ຜູ້ມີສ່ວນຮ່ວມ
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX ສໍາເລັດໄດ້ຍ້ອນ {creditsPageLink}
   these people and projects: ບຸກຄົນ ແລະ ໂຄງການເຫຼົ່ານີ້
   Donate: ບໍລິຈາກ
 Profile:
@@ -1608,7 +1562,6 @@ Channel:
     View Full Post: ເບິ່ງໂພສເຕັມ
     Reveal Answers: ສະແດງຄຳຕອບ
     Hide Answers: ເຊື່ອງຄຳຕອບ
-    Video hidden by OpenTubeX: ວິດີໂອຖືກເຊື່ອງໂດຍ OpenTubeX
 Video:
   Includes paid promotion: ມີການໂຄສະນາແບບເສຍເງິນ
   Age Restricted Badge: ຈຳກັດອາຍຸ
@@ -1682,7 +1635,6 @@ Video:
   Save Channel Setting: ກຳລັງບັນທຶກການຕັ້ງຄ່າຊ່ອງ…
   Channel Setting Already Set: '{setting} ຖືກຕັ້ງເປັນ {value} ຢູ່ແລ້ວ'
   Save Video: ບັນທຶກວິດີໂອ
-  Video has been saved: ບັນທຶກວິດີໂອແລ້ວ
   Video has been saved to {playlistName}: ບັນທຶກວິດີໂອລົງໃນ {playlistName} ແລ້ວ
   Video has been removed from your saved list: ລຶບວິດີໂອອອກຈາກລາຍການທີ່ບັນທຶກໄວ້ແລ້ວ
   Video has been removed from {playlistName}: ລຶບວິດີໂອອອກຈາກ {playlistName} ແລ້ວ
@@ -1884,8 +1836,6 @@ Video:
       EndTimeAfterStart: ເວລາສິ້ນສຸດຊ່ວງຕ້ອງຢູ່ຫຼັງເວລາເລີ່ມຕົ້ນ.
       EndTimeBeforeVideoEnd: ເວລາສິ້ນສຸດຊ່ວງຕ້ອງບໍ່ເກີນຄວາມຍາວຂອງວິດີໂອ.
       EndTimeLabel: ເວລາສິ້ນສຸດຊ່ວງ
-      DisableAutoSkipTemporarily: ປິດການຂ້າມອັດຕະໂນມັດຂອງ SponsorBlock ຊົ່ວຄາວ
-      EnableAutoSkipTemporarily: ເປີດໃຊ້ການຂ້າມອັດຕະໂນມັດຂອງ SponsorBlock ອີກຄັ້ງ
       Guidelines: ແນວທາງການໃຊ້ງານ
       InspectSegment: ກວດສອບ
       InvalidStartTime: ກະລຸນາໃສ່ເວລາເລີ່ມຕົ້ນຊ່ວງໃຫ້ຖືກຕ້ອງ.
@@ -1921,7 +1871,6 @@ Video:
       InfoPanelLoading: ກຳລັງໂຫຼດຂໍ້ມູນຊ່ວງ...
       InfoPanelHasSegments: ວິດີໂອນີ້ມີຂໍ້ມູນຊ່ວງຢູ່ໃນຖານຂໍ້ມູນ!
       InfoPanelNoSegments: ບໍ່ພົບຂໍ້ມູນຊ່ວງ
-      RefreshSegments: ໂຫຼດຂໍ້ມູນຊ່ວງໃໝ່
       RefreshInfo: ໂຫຼດຂໍ້ມູນ SponsorBlock ໃໝ່
       ContributionStatsTitle: ການປະກອບສ່ວນຂອງທ່ານ
       ContributionStatsLoading: ກຳລັງໂຫຼດສະຖິຕິການປະກອບສ່ວນ...
@@ -2114,7 +2063,6 @@ Chapters:
   Open Chapters: ເປີດລາຍການບົດ
   Close Chapters: ປິດລາຍການບົດ
   Copy Timestamp Link: ຄັດລອກລິ້ງທີ່ເວລາ {timestamp}
-Mini Player: ຕົວຫຼິ້ນຂະໜາດນ້ອຍ
 Comments:
   Comments: ຄວາມຄິດເຫັນ
   Comment Count: 1 ຄວາມຄິດເຫັນ | {count} ຄວາມຄິດເຫັນ
@@ -2127,7 +2075,6 @@ Comments:
   Top comments: ຄວາມຄິດເຫັນຍອດນິຍົມ
   Newest first: ໃໝ່ລ່າສຸດກ່ອນ
   Reply Count: 1 ການຕອບກັບ | {replyCount} ການຕອບກັບ
-  View {replyCount} replies: ເບິ່ງ 1 ການຕອບກັບ | ເບິ່ງ {replyCount} ການຕອບກັບ
   Hide {replyCount} replies: ເຊື່ອງ 1 ການຕອບກັບ | ເຊື່ອງ {replyCount} ການຕອບກັບ
   View 1 reply from {channelName}: ເບິ່ງ 1 ການຕອບກັບຈາກ {channelName}
   View {replyCount} replies from {channelName} and others: ເບິ່ງ {replyCount} ການຕອບກັບຈາກ {channelName} ແລະ ຄົນອື່ນໆ
@@ -2172,7 +2119,6 @@ Description:
 Tooltips:
   General Settings:
     Use AI Translation Completions: ຕື່ມຂໍ້ມູນສ່ວນທີ່ຂາດຫາຍໃນການແປໂດຍມະນຸດດ້ວຍຂໍ້ຄວາມທີ່ສ້າງໂດຍ AI. ການແປໂດຍມະນຸດຈະມີລຳດັບຄວາມສຳຄັນສູງສຸດສະເໝີ.
-    Update Relative Timestamps: ອັບເດດຕຳແໜ່ງເວລາສຳພັນທົ່ວແອັບໃນຂະນະທີ່ເປີດໜ້າໄວ້. ຖ້າປິດ, ພວກມັນຈະອັບເດດຫຼັງຈາກໂຫຼດໜ້າໃໝ່ ຫຼື ເຂົ້າໄປເບິ່ງໜ້ານັ້ນອີກຄັ້ງເທົ່ານັ້ນ.
     Stream Extraction Method: |
       ເລືອກວິທີທີ່ OpenTubeX ໃຊ້ດຶງຂໍ້ມູນການສະຕຣີມວິດີໂອ. ຕ້ອງມີ yt-dlp ຫາກເລືອກໃຊ້ມັນ.
       ວິດີໂອອາດໃຊ້ເວລາເລີ່ມຕົ້ນດົນຂຶ້ນເມື່ອໃຊ້ yt-dlp.
@@ -2184,7 +2130,6 @@ Tooltips:
     Preferred API Backend: ເລືອກ Backend ທີ່ OpenTubeX ໃຊ້ເພື່ອດຶງຂໍ້ມູນ. Local API ແມ່ນຕົວດຶງຂໍ້ມູນພາຍໃນ. Invidious API ຕ້ອງມີການເຊື່ອມຕໍ່ກັບເຊີບເວີ Invidious.
     Fallback to Non-Preferred Backend on Failure: ເມື່ອ API ທີ່ທ່ານເລືອກມີບັນຫາ, OpenTubeX ຈະພະຍາຍາມໃຊ້ API ອື່ນເປັນຕົວສຳຮອງໂດຍອັດຕະໂນມັດ ຫາກເປີດໃຊ້ງານນີ້ໄວ້.
     Thumbnail Preference: ຮູບຕົວຢ່າງທັງໝົດໃນ OpenTubeX ຈະຖືກແທນທີ່ດ້ວຍເຟຣມຂອງວິດີໂອ, ເຮັດໃຫ້ມົວ ຫຼື ເຊື່ອງໄວ້ ແທນທີ່ຈະໃຊ້ຮູບຕົວຢ່າງເລີ່ມຕົ້ນ.
-    Show Thumbnail Previews: ສະແດງພາບຕົວຢ່າງທີ່ເຄື່ອນໄຫວໄດ້ເມື່ອວາງເມົາສ໌ເທິງຮູບຕົວຢ່າງວິດີໂອ.
     Startup Behavior: |
       ເລືອກສິ່ງທີ່ OpenTubeX ຈະເຮັດເມື່ອເລີ່ມຕົ້ນ.
       ໂຫຼດແທັບທັງໝົດ: ກູ້ຄືນທຸກແທັບທັນທີ, ແຕ່ແທັບພື້ນຫຼັງຈະບໍ່ຫຼິ້ນວິດີໂອອັດຕະໂນມັດ.
@@ -2210,13 +2155,9 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: ຫາກເປີດໃຊ້ ແລະ ຄວາມໄວໃນການຫຼິ້ນບໍ່ແມ່ນ 1x, ຕົວຫຼິ້ນຈະສະແດງເວລາທີ່ປັບຕາມຄວາມໄວໃນວົງເລັບ.
     Use YouTube-style Shorts: ສະແດງ Shorts ໃນຮູບແບບຕາຕະລາງແນວຕັ້ງ ແລະ ໃຊ້ຕົວຫຼິ້ນ Shorts ແບບ YouTube.
     Loop Shorts: ຫາກເປີດໃຊ້, Shorts ຈະເລີ່ມໃໝ່ອັດຕະໂນມັດ. ຫາກປິດ, ມັນຈະຢຸດເມື່ອຈົບ.
-    Show Skip Silence Toggle: ສະແດງປຸ່ມເປີດ/ປິດ ສຳລັບການຂ້າມຊ່ວງທີ່ງຽບໃນເມນູການຕັ້ງຄ່າຂອງຕົວຫຼິ້ນ.
-    Enable Skip Silence by Default: ເປີດໃຊ້ການຂ້າມຊ່ວງທີ່ງຽບສຳລັບແທັບໃໝ່ເປັນຄ່າເລີ່ມຕົ້ນ.
     Enable Video Zoom: ສະແດງຕົວຄວບຄຸມການຊູມໃນເມນູການຕັ້ງຄ່າຂອງຕົວຫຼິ້ນ.
     Voice-over Translation: ສົ່ງຂໍ້ມູນວິດີໂອໄປຍັງບໍລິການແປສຽງ Yandex ເມື່ອທ່ານຕ້ອງການແປສຽງ. ປິດໄວ້ເປັນຄ່າເລີ່ມຕົ້ນ.
-    Hold to Double Playback Speed: ກົດ Spacebar ຫຼື ປຸ່ມເມົາສ໌ຊ້າຍຄ້າງໄວ້ເທິງຕົວຫຼິ້ນເພື່ອເພີ່ມຄວາມໄວເປັນ 2 ເທົ່າຊົ່ວຄາວ.
     Ambient Mode: ປະສົມສີຂອງວິດີໂອເຂົ້າກັບພື້ນທີ່ອ້ອມຮອບຕົວຫຼິ້ນ.
-    Default Volume: ຈະຖືກປິດໄວ້ຫາກເປີດ 'ຈົດຈຳລະດັບສຽງ'. ປິດ 'ຈົດຈຳລະດັບສຽງ' ເພື່ອຕັ້ງຄ່າສຽງເລີ່ມຕົ້ນຄົງທີ່.
     Parallel Segment Loading: |
       ຈຳນວນພາກສ່ວນວິດີໂອ ແລະ ສຽງທີ່ຈະໂຫລດພ້ອມກັນລ່ວງໜ້າກ່ອນການຫຼິ້ນ.
       ຄ່າທີ່ສູງກວ່າອາດຈະຊ່ວຍໃນການເຊື່ອມຕໍ່ທີ່ຊ້າ ຫຼື ບໍ່ຄົງທີ່, ແຕ່ຈະໃຊ້ແບນວິດ ແລະ ໜ່ວຍຄວາມຈຳຫຼາຍຂຶ້ນ.
@@ -2244,7 +2185,6 @@ Tooltips:
     Cookie File: ເລືອກໄຟລ໌ຄຸກກີ້ຮູບແບບ Netscape.
     Browser for Cookies: ເລືອກບຣາວເຊີທີ່ຈະໃຫ້ yt-dlp ອ່ານຄຸກກີ້.
     Browser Profile: ຊື່ໂປຣໄຟລ໌ ຫຼື ໂຟນເດີຂອງບຣາວເຊີ (ລະບຸຫຼືບໍ່ກໍໄດ້).
-    Always Use Cookies: ໃຊ້ຄຸກກີ້ທຸກຄັ້ງເມື່ອ yt-dlp ດຶງຂໍ້ມູນການສະຕຣີມ.
     FFmpeg Executable Path: ຕັ້ງຄ່າທີ່ຢູ່ໄຟລ໌ FFmpeg ທີ່ນີ້ຫາກຕ້ອງການ.
   Distraction Free Settings:
     Shorten View Counts: ສະແດງຕົວເລກຍອດເບິ່ງແບບຫຍໍ້ ເຊັ່ນ 14K ແທນທີ່ຈະເປັນ 14,000.
@@ -2263,7 +2203,6 @@ Tooltips:
     Show Progress as Notification: ສະແດງຄວາມຄືບໜ້າຂອງວຽກພື້ນຫຼັງໃນຮູບແບບການແຈ້ງເຕືອນ.
     Always Show Scrollbars: ສະແດງແຖບເລື່ອນໄວ້ຕະຫຼອດເວລາ.
     Scroll Speed: ປັບຄວາມໄວ ແລະ ໄລຍະການເລື່ອນຂອງເມົາສ໌.
-    Use Fixed Tab Width: ໃຫ້ທຸກແທັບມີຄວາມກວ້າງເທົ່າກັນ.
     Use Grid Player Menu: ຈັດວາງເມນູການຕັ້ງຄ່າຕົວຫຼິ້ນເປັນແບບຕາຕະລາງ.
   Experimental Settings:
     Replace HTTP Cache: ປ່ຽນລະບົບການເກັບແຄຊ໌ໄປໄວ້ໃນ RAM ແທນ (ໃຊ້ RAM ຫຼາຍຂຶ້ນ).

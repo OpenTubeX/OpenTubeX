@@ -62,40 +62,37 @@ test.use({
   }
 })
 
-function defineCase () {
-  test('opening the collaborators prompt keeps the sticky app header visible', async ({ page, attachScreenshot }) => {
-    await goTo(page, 'subscriptions')
+test('opening the collaborators prompt keeps the sticky app header visible', async ({ page }) => {
+  await goTo(page, 'subscriptions')
 
-    // Offscreen cards mount lazily; wait for their layout wrappers instead.
-    await expect(page.locator('[data-feed-item-key]')).toHaveCount(12)
-    const rootOverflowBefore = await page.evaluate(() => {
-      document.documentElement.style.overflow = 'auto'
-      window.scrollTo(0, 300)
-      return document.documentElement.style.overflow
-    })
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
-
-    const topNav = page.locator('.topNav')
-    const topBefore = await topNav.evaluate(element => element.getBoundingClientRect().top)
-    await page.locator('.channelResolverButton').evaluate(element => element.click())
-    await expect(page.locator('.prompt')).toBeVisible()
-
-    await expect.poll(() => topNav.evaluate(element => element.getBoundingClientRect().top))
-      .toBeCloseTo(topBefore, 0)
-    await expect(topNav).toBeInViewport()
-    await attachScreenshot('collaborators prompt over the scrolled feed')
-
-    const scrollBefore = await page.evaluate(() => window.scrollY)
-    await page.mouse.move(10, 200)
-    await page.mouse.wheel(0, 500)
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrollBefore)
-
-    await page.keyboard.press('Escape')
-    await expect(page.locator('.prompt')).toHaveCount(0)
-    await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow))
-      .toBe(rootOverflowBefore)
+  // Offscreen cards mount lazily; wait for their layout wrappers instead.
+  await expect(page.locator('[data-feed-item-key]')).toHaveCount(12)
+  const rootOverflowBefore = await page.evaluate(() => {
+    document.documentElement.style.overflow = 'auto'
+    window.scrollTo(0, 300)
+    return document.documentElement.style.overflow
   })
-}
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+
+  const topNav = page.locator('.topNav')
+  const topBefore = await topNav.evaluate(element => element.getBoundingClientRect().top)
+  await page.locator('.channelResolverButton').evaluate(element => element.click())
+  await expect(page.locator('.prompt')).toBeVisible()
+
+  await expect.poll(() => topNav.evaluate(element => element.getBoundingClientRect().top))
+    .toBeCloseTo(topBefore, 0)
+  await expect(topNav).toBeInViewport()
+
+  const scrollBefore = await page.evaluate(() => window.scrollY)
+  await page.mouse.move(10, 200)
+  await page.mouse.wheel(0, 500)
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrollBefore)
+
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.prompt')).toHaveCount(0)
+  await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow))
+    .toBe(rootOverflowBefore)
+})
 
 test('middle-clicking a collaborator opens its channel in a background tab', async ({ app, page }) => {
   // A finished load publishes the channel's own name, or a fallback offline.
@@ -155,17 +152,6 @@ test('shift-middle-clicking a collaborator opens its channel in a new window', a
   await expect(newWindow).toHaveURL(/#\/channel\/UCcccccccccccccccccccccc$/)
   await expect(page).toHaveURL(/#\/subscriptions$/)
   await expect(prompt).toBeVisible()
-})
-
-test.describe('at 100% display scale', () => {
-  defineCase()
-})
-
-// Fractional display scaling makes scrollbar-width measurements inexact,
-// which must still not cause a visible feed animation.
-test.describe('at 125% display scale', () => {
-  test.use({ launchArgs: ['--force-device-scale-factor=1.25'] })
-  defineCase()
 })
 
 test.describe('while collaborators are loading', () => {

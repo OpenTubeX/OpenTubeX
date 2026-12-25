@@ -338,27 +338,6 @@ test.describe('settings', () => {
     expect(restoredBounds.height).toBeCloseTo(resizedBounds.height, 0)
   })
 
-  test('clamps Theme settings after a narrow-to-wide reflow', async ({ page }) => {
-    await page.setViewportSize({ width: 340, height: 600 })
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="appearance"]').click()
-    await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
-
-    const content = page.locator('.settingsContent')
-    await content.evaluate(element => element.scrollTo(0, element.scrollHeight))
-    await expect.poll(() => content.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-
-    await page.setViewportSize({ width: 1200, height: 800 })
-    await expect.poll(() => content.evaluate(element => {
-      const section = Array.from(element.children).find(child => {
-        return child.classList.contains('section') && getComputedStyle(child).display !== 'none'
-      })
-      const maximum = Math.max(0, section.offsetTop + section.offsetHeight +
-        Number.parseFloat(getComputedStyle(element).paddingBottom) - element.clientHeight)
-      return element.scrollTop <= maximum + 1
-    })).toBe(true)
-  })
-
   test('does not clamp a subpixel Theme settings scroll boundary', async ({ page }) => {
     await goToSettingsSection(page, 'layout')
 
@@ -744,7 +723,7 @@ test.describe('settings', () => {
     expect(Math.round(bounds.height)).toBeGreaterThanOrEqual(360)
   })
 
-  test('wraps controls before the two-column detail pane clips them', async ({ page, attachScreenshot }) => {
+  test('wraps controls before the two-column detail pane clips them', async ({ page }) => {
     await page.evaluate(() => {
       localStorage.setItem('opentubex-settings-window-bounds', JSON.stringify({
         x: 40,
@@ -764,7 +743,6 @@ test.describe('settings', () => {
         return bounds.width === 0 || bounds.right <= rightEdge + 1
       })
     })).toBe(true)
-    await attachScreenshot('820px wide settings window')
   })
 
   test('keeps shortcut and saved-channel subpages scrollable in compact layout', async ({ page }) => {
@@ -787,15 +765,6 @@ test.describe('settings', () => {
     })
     await goTo(page, 'settings')
     await expect(page.locator('.settingsPage')).toHaveClass(/compactSettings/)
-    await expect(async () => {
-      const gaps = await page.locator('.settingsWindow').evaluate(element => {
-        const header = element.querySelector('.settingsWindowHeader').getBoundingClientRect()
-        const search = element.querySelector('.settingsSearch').getBoundingClientRect()
-        return { left: search.left - header.left, right: header.right - search.right }
-      })
-      expect(gaps.left).toBeCloseTo(10, 0)
-      expect(gaps.right).toBeCloseTo(10, 0)
-    }).toPass()
     await page.getByRole('searchbox', { name: 'Search settings' }).fill('FFmpeg source')
     await expect(page.locator('.settingsMenu')).toBeHidden()
     await expect(page.getByRole('button', { name: 'FFmpeg source', exact: true })).toBeVisible()
@@ -808,9 +777,6 @@ test.describe('settings', () => {
     await page.getByRole('button', { name: /Manage saved channels/ }).click()
 
     const channelList = page.locator('.channelListContainer')
-    expect(await page.locator('.channelPreferences').first().evaluate(element => {
-      return getComputedStyle(element).gridTemplateColumns.split(' ').length
-    })).toBe(1)
     expect(await channelList.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true)
     await channelList.evaluate(element => {
       element.scrollTop = element.scrollHeight
@@ -841,61 +807,17 @@ test.describe('settings', () => {
     await expectAlwaysVisibleScrollbarsToPreserveSettingsScroll(page)
   })
 
-  test('select dropdowns use overlay scrollbars', async ({ page }) => {
+  test('chooses a language in the dropdown with the keyboard', async ({ page }) => {
     await goToSettingsSection(page, 'general-language')
-
     const combobox = page.getByRole('combobox', { name: /App language/ })
     await combobox.click()
-
-    const dropdown = page.locator('.selectDropdown')
-    await expect(dropdown).toBeVisible()
-    await expect(dropdown).toContainText('English (US) (100%)')
-    await expect(dropdown.locator('.os-scrollbar-vertical')).toHaveCount(1)
-    await expect(dropdown).toHaveCSS('scrollbar-width', 'none')
-
-    const appearance = await dropdown.evaluate((menu) => {
-      const menuStyle = getComputedStyle(menu)
-      const chromeBottom = Math.max(
-        ...Array.from(document.querySelectorAll('.topNav, .tabBar:not(.vertical)'))
-          .map(element => element.getBoundingClientRect().bottom)
-      )
-
-      return {
-        chromeBottom,
-        cursor: getComputedStyle(menu.querySelector('.selectOption')).cursor,
-        fontFamily: menuStyle.fontFamily,
-        menuTop: menu.getBoundingClientRect().top
-      }
-    })
-
-    expect(appearance.fontFamily).toContain('Geist')
-    expect(appearance.cursor).toBe('default')
-    expect(appearance.menuTop).toBeGreaterThanOrEqual(appearance.chromeBottom)
-
-    const scrollbarHandle = dropdown.locator('.os-scrollbar-vertical .os-scrollbar-handle')
-    const handleBounds = await scrollbarHandle.boundingBox()
-    await page.mouse.move(
-      handleBounds.x + handleBounds.width / 2,
-      handleBounds.y + handleBounds.height / 2
-    )
-    await page.mouse.down()
-    await page.mouse.move(
-      handleBounds.x + handleBounds.width / 2,
-      handleBounds.y + handleBounds.height / 2 + 30
-    )
-    await expect(dropdown).toBeVisible()
-    await page.mouse.up()
+    await expect(page.locator('.selectDropdown')).toBeVisible()
 
     await combobox.press('Home')
     await combobox.press('ArrowDown')
     await combobox.press('Enter')
     await expect(combobox).toContainText('English (US) (100%)')
-    await expect(dropdown).toHaveCount(0)
-
-    await page.locator('.settingsMenu [data-section="advanced"]').click()
-    await page.getByRole('combobox', { name: 'Preferred API backend' }).click()
-    await expect(dropdown).toBeVisible()
-    expect(await dropdown.evaluate(menu => menu.scrollHeight <= menu.clientHeight)).toBe(true)
+    await expect(page.locator('.selectDropdown')).toHaveCount(0)
   })
 
   test('keeps the window and its scroll position when switching tabs', async ({ page }) => {

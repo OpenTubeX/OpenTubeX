@@ -364,8 +364,6 @@ Subscriptions:
     Channel Already Followed: شما از قبل این کانال را دنبال می‌کنید.
     Channel Could Not Be Loaded: بارگیری کانال ممکن نشد.
     No Platform Channels: هنوز هیچ کانالی را در {platform} دنبال نمی‌کنید.
-    Unfollow Channel: لغو دنبال کردن {channel}
-    Go To Channel: رفتن به {channel}
     Follow: دنبال کردن
     Following: دنبال می‌کنید
     Clips: کلیپ‌ها
@@ -1355,7 +1353,6 @@ Settings:
       Audio: صدا
       Video: ویدیو
       Seek Bar and Overlay: نوار پیشرفت و روکش
-      Casting: پخش روی دستگاه‌ها
       Volume Boost Description: صدای ویدیوهای کم‌صدا را بلندتر می‌کند
       Mono Audio Description: هر دو کانال صوتی را در هر گوش پخش می‌کند
       Music Mode Description: با سرعت 1× پخش می‌کند و ویدیوها را از ابتدا شروع می‌کند
@@ -1511,10 +1508,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'نسخهٔ شناسایی‌شدهٔ FFmpeg/FFprobe: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg هنوز بارگیری نشده است. برای بارگیری، روی دکمهٔ زیر کلیک کنید.
     System FFmpeg Missing Warning: FFmpeg در سیستم شما پیدا نشد. برای ادغام ویدیو و صدا و تبدیل صدا لازم است. آن را نصب کنید، در پایین مسیر سفارشی تعیین کنید یا منبع را به «تحت مدیریت OpenTubeX» تغییر دهید.
-    Download FFmpeg: بارگیری FFmpeg
-    Update FFmpeg: به‌روزرسانی FFmpeg
     Checking FFmpeg: در حال بررسی FFmpeg…
-    Downloading FFmpeg: در حال بارگیری FFmpeg…
     Detected FFprobe Version Template: 'نسخهٔ شناسایی‌شدهٔ FFprobe: {version}'
     FFprobe Managed Not Downloaded: FFprobe هنوز بارگیری نشده است. برای بارگیری آن همراه FFmpeg، روی دکمهٔ زیر کلیک کنید.
     System FFprobe Missing Warning: FFprobe در سیستم شما پیدا نشد. این ابزار برای بررسی رسانه هنگام پس‌پردازش لازم است. آن را کنار FFmpeg نصب کنید یا منبع را به «تحت مدیریت OpenTubeX» تغییر دهید.
@@ -1578,7 +1572,6 @@ Settings:
     Clear Video Metadata Cache: پاک‌کردن حافظهٔ نهان فرادادهٔ ویدیو
     Are you sure you want to clear the video metadata cache?: مطمئنید می‌خواهید عنوان‌ها، تصاویر بندانگشتی و توضیحات ذخیره‌شده در حافظهٔ نهان را پاک کنید؟
     Failed to clear video metadata cache: پاک‌کردن حافظهٔ نهان فرادادهٔ ویدیو ناموفق بود
-    Video Metadata Cache Size: 'حافظهٔ نهان فرادادهٔ ویدیو: {size}'
   Storage Settings:
     Storage: فضای ذخیره‌سازی
     Downloaded Media: رسانه‌های بارگیری‌شدهٔ ردیابی‌شده
@@ -1907,7 +1900,6 @@ Settings:
     No supported Takeout data: "هیچ دادهٔ پشتیبانی‌شده‌ای از YouTube در این ZIP پیدا نشد."
     Unsupported ZIP compression: "این فایل ZIP از روش فشرده‌سازی‌ای استفاده می‌کند که OpenTubeX نمی‌تواند آن را بخواند. فایل اصلی را وارد کنید یا آن را با فشرده‌سازی استاندارد ZIP دوباره بسته‌بندی کنید."
     Data And Storage: داده و فضای ذخیره‌سازی
-    Profile Directory: پوشهٔ نمایه
     Open Profile Directory: بازکردن پوشهٔ نمایه
     Search history file: فایل تاریخچهٔ جست‌وجو
     Settings File: فایل تنظیمات
@@ -1929,7 +1921,6 @@ Settings:
     Import history formats: 'قالب‌های پشتیبانی‌شده: OpenTubeX / FreeTube (.db)، YouTube Takeout (.json)، پشتیبان LibreTube (.json)، Invidious (.json)، پشتیبان NewPipe (.zip)'
     Import playlists formats: 'قالب‌های پشتیبانی‌شده: OpenTubeX / FreeTube (.db)، YouTube Takeout (.csv)، Invidious (.json)، پشتیبان NewPipe (.zip)، LibreTube (.json)، Piped (.json)'
     Import search history formats: 'قالب‌های پشتیبانی‌شده: OpenTubeX / FreeTube (.db)، YouTube Takeout (.json)، پشتیبان NewPipe (.zip)، پشتیبان LibreTube (.json)'
-    Channel playback speeds: "سرعت‌های پخش کانال‌ها"
     Import channel playback speeds: "وارد کردن سرعت‌های پخش کانال‌ها"
     Channel playback speeds file: "فایل سرعت‌های پخش کانال‌ها"
     Import channel playback speeds formats: "قالب‌های پشتیبانی‌شده: داده‌های ذخیره‌شده اسکریپت کاربری {script} (.json)"
@@ -2387,11 +2378,7 @@ About:
   Downloads: دانلودها
   Changelog: تغییرات
   Commit: کامیت
-  Licensed under the {licenseLink}: دارای مجوز {licenseLink}
   Matrix: Matrix
-  Email: ایمیل
-  Please read the {roomRulesLink}: لطفاً {roomRulesLink} را بخوانید
-  OpenTubeX is made possible by {creditsPageLink}: ساخت OpenTubeX با کمک {creditsPageLink} ممکن شده است
   Show tutorial: نمایش آموزش
 Profile:
   Keep Data Separate: "جدا نگه داشتن داده‌ها"
@@ -2427,7 +2414,6 @@ Profile:
   Use Initial: استفاده از حرف اول
   The selected image could not be loaded: تصویر انتخاب‌شده بارگیری نشد
   Theme Color: رنگ پوسته
-  Go To Profile Manager: رفتن به مدیر نمایه‌ها
   Keep Settings Separate: "جدا نگه داشتن تنظیمات"
   Keep Settings Separate Tooltip: "به این نمایه تنظیمات خودش را می‌دهد که در ابتدا همانند تنظیمات مشترک شماست. تا زمانی که این نمایه فعال است، تغییرات در تنظیمات فقط برای آن اعمال می‌شود. تنظیمات این دستگاه، مانند همگام‌سازی، پراکسی، پشتیبان‌ها و پوشه‌های بارگیری، مشترک می‌مانند."
   Own Settings: "تنظیمات خود"

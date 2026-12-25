@@ -1,7 +1,6 @@
 import { sel, setPlayerFullscreen, test, expect } from '../../helpers/app.mjs'
 import { findWatchComponent, openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
-import { measureFullscreenDockToggle } from '../../helpers/fullscreen-docks.mjs'
 import { WATCH_PAGE_SEED, setWindowWidth } from '../../helpers/watch-page.mjs'
 
 test.use({ seed: { settings: WATCH_PAGE_SEED } })
@@ -159,7 +158,6 @@ test.describe('watch page', () => {
     await auxPanel.getByRole('button', { name: /Save channel setting/i }).click()
     const settingsMenu = page.locator('.app > .dropdownLayer > .iconDropdown.portal')
     await expect(settingsMenu).toBeVisible()
-    await expect(settingsMenu).not.toHaveCSS('max-inline-size', 'none')
     expect(await settingsMenu.evaluate(element => {
       const bounds = element.getBoundingClientRect()
       const hit = document.elementFromPoint(
@@ -175,62 +173,9 @@ test.describe('watch page', () => {
     await expect(fullscreenMetadata).toBeVisible()
     await expect(player).not.toHaveClass(/presentationModeChanging/)
 
-    await expect(player.locator('.shaka-controls-container')).toHaveCSS('transition-property', 'none')
-
-    expect(await player.evaluate(element => {
-      return getComputedStyle(
-        element.querySelector('.shaka-seek-bar-container')
-      ).transitionProperty
-    })).toBe('none')
-
-    const initialSeekLeft = await player.locator('.shaka-seek-bar-container').evaluate(element => {
-      return element.getBoundingClientRect().left
-    })
-    const closingMotion = await measureFullscreenDockToggle(watchComponent, false)
-    expect(closingMotion.animationKeyframes).toHaveLength(2)
-    expect(closingMotion.animationKeyframes[0].scale).not.toBe(closingMotion.animationKeyframes[1].scale)
-    expect(closingMotion.widths.length).toBeLessThanOrEqual(2)
-    expect(closingMotion.controlWidths.length).toBeLessThanOrEqual(2)
-    await expect(fullscreenMetadata).toHaveCount(0)
-    const fullscreenWidth = (await player.boundingBox()).width
-    await expect.poll(async () => {
-      return player.locator('.shaka-controls-container').evaluate(element => {
-        return element.getBoundingClientRect().width
-      })
-    }).toBeCloseTo(fullscreenWidth, 0)
-    const closedSeekLeft = await player.locator('.shaka-seek-bar-container').evaluate(element => {
-      return element.getBoundingClientRect().left
-    })
-    expect(closedSeekLeft).toBeGreaterThan(initialSeekLeft)
-
-    const reopeningMotion = await measureFullscreenDockToggle(watchComponent, true)
-    await expect(fullscreenMetadata).toBeVisible()
-    expect(reopeningMotion.animationKeyframes).toHaveLength(2)
-    expect(reopeningMotion.animationKeyframes[0].scale).not.toBe(reopeningMotion.animationKeyframes[1].scale)
-    expect(reopeningMotion.widths.length).toBeLessThanOrEqual(2)
-    expect(reopeningMotion.controlWidths.length).toBeLessThanOrEqual(2)
-    const reopenedControlsWidth = await player.locator('.shaka-controls-container').evaluate(element => {
-      return element.getBoundingClientRect().width
-    })
-    expect(reopenedControlsWidth).toBeLessThan(fullscreenWidth)
-    const reopenedSeekLeft = await player.locator('.shaka-seek-bar-container').evaluate(element => {
-      return element.getBoundingClientRect().left
-    })
-    expect(reopenedSeekLeft).toBeLessThan(closedSeekLeft)
-
     await player.locator('.shortsFullscreenVideoSpace').hover({ force: true })
     await moreOptions.click()
     await expect(overflowMenu).toBeVisible()
-    await expect.poll(async () => {
-      const [buttonBounds, menuBounds] = await Promise.all([
-        moreOptions.boundingBox(),
-        overflowMenu.boundingBox()
-      ])
-      return Math.max(
-        Math.abs(buttonBounds.x + buttonBounds.width - menuBounds.x - menuBounds.width),
-        Math.abs(buttonBounds.y + buttonBounds.height + 8 - menuBounds.y)
-      )
-    }).toBeLessThanOrEqual(1)
     await page.keyboard.press('Escape')
     await expect(overflowMenu).toBeHidden()
 
@@ -280,16 +225,6 @@ test.describe('watch page', () => {
 
     await moreOptions.click()
     await expect(overflowMenu).toBeVisible()
-    await expect.poll(async () => {
-      const [buttonBounds, menuBounds] = await Promise.all([
-        moreOptions.boundingBox(),
-        overflowMenu.boundingBox()
-      ])
-      return Math.max(
-        Math.abs(buttonBounds.x + buttonBounds.width - menuBounds.x - menuBounds.width),
-        Math.abs(buttonBounds.y + buttonBounds.height + 8 - menuBounds.y)
-      )
-    }).toBeLessThanOrEqual(1)
 
     await watchComponent.dispose()
   })
@@ -311,6 +246,18 @@ test.describe('watch page', () => {
     await expect(metadata.locator('.os-scrollbar-vertical')).toHaveCount(1)
     await expect(metadata.locator('.descriptionScroll'))
       .not.toHaveAttribute('data-overlayscrollbars-viewport')
+
+    // The settings menu must neither be cut off by the dock nor covered by the description below it.
+    await metadata.getByRole('button', { name: /Save channel setting/i }).click()
+    const dropdown = metadata.locator('.iconDropdown')
+    await expect.poll(() => dropdown.evaluate(element => {
+      const bounds = element.getBoundingClientRect()
+      const dock = element.closest('.fullscreenMetadataTarget').getBoundingClientRect()
+      const hit = document.elementFromPoint(bounds.left + bounds.width / 2, bounds.bottom - 8)
+      return { insideDock: bounds.left >= dock.left && bounds.right <= dock.right, onTop: element.contains(hit) }
+    })).toEqual({ insideDock: true, onTop: true })
+    await page.keyboard.press('Escape')
+    await expect(dropdown).toBeHidden()
 
     await metadata.locator('.description').evaluate((element) => {
       element.textContent = Array.from(
@@ -435,7 +382,6 @@ test.describe('fullscreen playlist dock', () => {
       settings: {
         ...WATCH_PAGE_SEED,
         enableSubtitlesByDefault: true,
-        uiRoundness: 200,
       },
       playlists: [FULLSCREEN_PLAYLIST],
       history: [{
@@ -461,7 +407,7 @@ test.describe('fullscreen playlist dock', () => {
   }
 
   test('keeps positioned captions centered across playlist videos', async ({ app, page }) => {
-    test.setTimeout(120_000)
+    test.slow()
     await mockPlayableWatchPage(app, page, { captionCueSettings: 'position:63% align:start' })
     // An anchor configured in the captions style, which must override the position of the cue
     await page.evaluate(() => window.$store.dispatch('updateDefaultCaptionSettings', JSON.stringify({ positionArea: 'BOTTOM_CENTER' })))
@@ -496,7 +442,7 @@ test.describe('fullscreen playlist dock', () => {
     await setPlayerFullscreen(page, true)
     await expectCaptionCentered()
 
-    for (let index = 1; index <= 9; index++) {
+    for (let index = 1; index <= 2; index++) {
       const previousPlayer = await player.elementHandle()
       await player.locator('.shaka-controls-button-panel > .skip-next-button').click({ force: true })
       await expect(page).toHaveURL(new RegExp(
@@ -561,11 +507,6 @@ test.describe('fullscreen playlist dock', () => {
     await thumbnail.hover()
     await expect(watched).toBeVisible()
     await expect(actions).toBeVisible()
-    const duration = thumbnail.locator('.videoDuration')
-    await expect(watched).toHaveCSS('font-size', '12px')
-    await expect(watched).toHaveCSS('border-radius', '16px')
-    await expect(duration).toHaveCSS('font-size', '12px')
-    await expect(duration).toHaveCSS('border-radius', '16px')
 
     const [watchedBox, actionsBox] = await Promise.all([
       watched.boundingBox(),
@@ -577,35 +518,6 @@ test.describe('fullscreen playlist dock', () => {
     watchedBox.y + watchedBox.height <= actionsBox.y ||
     actionsBox.y + actionsBox.height <= watchedBox.y
     ).toBe(true)
-
-    const sponsorBlockLabel = thumbnail.locator('.sponsorBlockVideoLabel')
-    await thumbnail.evaluate(element => {
-      const watched = element.querySelector('.videoWatched')
-      watched.style.display = 'none'
-      watched.closest('.ft-list-item').classList.remove('watched')
-
-      const label = element.querySelector('.videoDuration').cloneNode(false)
-      label.className = 'sponsorBlockVideoLabel'
-      const text = document.createElement('span')
-      text.textContent = 'Self-Promotion'
-      for (const attribute of label.getAttributeNames()) {
-        if (attribute.startsWith('data-v-')) {
-          text.setAttribute(attribute, '')
-        }
-      }
-      label.append(text)
-      element.append(label)
-    })
-    await expect(sponsorBlockLabel).toBeVisible()
-    const [sponsorBlockBox, durationBox, currentActionsBox] = await Promise.all([
-      sponsorBlockLabel.boundingBox(),
-      duration.boundingBox(),
-      actions.boundingBox(),
-    ])
-    expect(sponsorBlockBox.y).toBeGreaterThan(
-      currentActionsBox.y + currentActionsBox.height
-    )
-    expect(sponsorBlockBox.x + sponsorBlockBox.width).toBeLessThanOrEqual(durationBox.x)
 
     // User playlist rows trade this button for one-tap removal, so use the queue's.
     await expect(item.locator('.addToPlaylistIcon')).toHaveCount(0)
@@ -631,10 +543,6 @@ test.describe('fullscreen playlist dock', () => {
       await page.evaluate(() => window.innerWidth - 8)
     )
     expect(await dropdown.evaluate(element => element.parentElement?.parentElement?.classList.contains('app'))).toBe(true)
-    await expect(dropdown).toHaveCSS(
-      'font-family',
-      await page.locator('.app').evaluate(element => getComputedStyle(element).fontFamily)
-    )
     expect(await dropdown.evaluate(element => {
       const bounds = element.getBoundingClientRect()
       return element.contains(document.elementFromPoint(

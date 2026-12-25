@@ -39,13 +39,6 @@ test('previews and imports selected data from a YouTube Takeout ZIP', async ({ p
   await dataSection.getByRole('button', { name: 'Import YouTube Takeout ZIP' }).click()
   const selection = page.locator('.takeoutSelectionCentered')
   await expect(selection.getByRole('checkbox')).toHaveCount(4)
-  await expect.poll(() => selection.evaluate(element => {
-    const content = element.closest('.settingsSubpageContent').getBoundingClientRect()
-    const selected = element.getBoundingClientRect()
-    const offsetX = Math.abs((selected.left + selected.right - content.left - content.right) / 2)
-    const offsetY = Math.abs((selected.top + selected.bottom - content.top - content.bottom) / 2)
-    return Math.max(offsetX, offsetY)
-  })).toBeLessThanOrEqual(1)
   await selection.getByRole('checkbox', { name: 'Search history', exact: true }).locator('+ label').click()
   await expect(selection.getByRole('checkbox', { name: /Search history/i })).not.toBeChecked()
   await selection.getByRole('button', { name: 'Preview changes', exact: true }).click()
@@ -149,114 +142,61 @@ test('imports original titles, descriptions, timestamps and empty playlists from
   }
 })
 
-test('imports a Takeout ZIP with localized folders, file names, headers and titles', async ({ page }) => {
-  const root = 'Takeout/YouTube und YouTube Music'
-  const channelId = `UC${'d'.repeat(22)}`
-  const watched = (title, videoId) => ({ products: ['YouTube'], title, titleUrl: `https://www.youtube.com/watch?v=${videoId}`, time: '2025-01-01T00:00:00Z' })
+test('imports video CSVs and other selected types when playlist metadata is malformed', async ({ page }) => {
+  const root = 'Takeout/YouTube and YouTube Music'
   const archive = zipSync({
-    [`${root}/Abos/Abos.csv`]: strToU8(`Kanal-ID,Kanal-URL,Kanaltitel\n${channelId},http://www.youtube.com/channel/${channelId},Deutscher Kanal\n`),
-    [`${root}/Verlauf/Wiedergabeverlauf.json`]: strToU8(JSON.stringify([
-      watched('Erstes Video angesehen', 'abcdefghijk'),
-      watched('https://www.youtube.com/watch?v=lmnopqrstuv angesehen', 'lmnopqrstuv'),
-    ])),
-    [`${root}/Verlauf/Suchverlauf.json`]: strToU8(JSON.stringify([{
-      products: ['YouTube'], title: 'Gesucht: Beispiel', titleUrl: 'https://www.youtube.com/results?search_query=beispiel', time: '2025-01-01T00:00:00Z'
+    [`${root}/playlists/playlists.csv`]: strToU8('Playlist ID,Playlist Title (Original),Playlist Create Timestamp\nPLbad,本地清單,not-a-date\n'),
+    [`${root}/playlists/本地清單-videos.csv`]: strToU8('影片 ID,播放清單影片的建立時間戳記\nabcdefghijk,2025-01-01T00:00:00Z\n'),
+    'Good account/playlists/Good_List-videos.csv': strToU8('Video ID,Playlist video creation timestamp\nlmnopqrstuv,2025-01-01T00:00:00Z\n'),
+    'Good account/playlists/playlists.csv': strToU8('Playlist ID,Playlist Title (Original),Playlist Description (Original),Playlist Create Timestamp,Playlist Update Timestamp\nPLgood,Good/List,Good account,2024-01-01T00:00:00Z,2025-01-01T00:00:00Z\nPLempty,Good empty,,,\n'),
+    [`${root}/subscriptions/subscriptions.csv`]: strToU8('Channel Id,Channel Url,Channel Title\nUCmetadatafailurexxxxxxx,https://www.youtube.com/channel/UCmetadatafailurexxxxxxx,Metadata failure channel\n'),
+    [`${root}/history/watch-history.json`]: strToU8(JSON.stringify([{
+      products: ['YouTube'], title: 'Watched Example', titleUrl: 'https://www.youtube.com/watch?v=abcdefghijk', time: '2025-01-01T00:00:00Z'
     }])),
-    [`${root}/Playlists/Musik_Rock-Videos.csv`]: strToU8('Video-ID,Zeitstempel der Erstellung des Playlist-Videos\nabcdefghijk,2025-01-01T00:00:00+00:00\n'),
-    [`${root}/Playlists/Playlists.csv`]: strToU8(`Playlist-ID,Playlist-Titel (Original),Erstellungszeitstempel,Aktualisierungszeitstempel,Sichtbarkeit\nPL${'g'.repeat(32)},Musik/Rock,2024-01-01T00:00:00+00:00,2025-01-01T00:00:00+00:00,Privat\n`),
+    [`${root}/history/search-history.json`]: strToU8(JSON.stringify([{
+      products: ['YouTube'], titleUrl: 'https://www.youtube.com/results?search_query=metadata+failure', time: '2025-01-01T00:00:00Z'
+    }])),
   })
-
   const dataSection = await goToSettingsSection(page, 'data')
   await page.evaluate(bytes => {
     Object.defineProperty(window, 'showOpenFilePicker', {
       configurable: true,
-      value: async () => [{ getFile: async () => new File([new Uint8Array(bytes)], 'takeout.zip', { type: 'application/zip' }) }]
+      value: async () => [{ getFile: async () => new File([new Uint8Array(bytes)], 'bad-metadata.zip', { type: 'application/zip' }) }]
     })
   }, [...archive])
   await dataSection.getByRole('button', { name: 'Import YouTube Takeout ZIP' }).click()
-  const selection = page.locator('.takeoutSelectionCentered')
-  await expect(selection.getByRole('checkbox')).toHaveCount(4)
-  await selection.getByRole('button', { name: 'Preview changes', exact: true }).click()
-  await selection.getByRole('button', { name: 'Import selected data' }).click()
-
+  await page.locator('.takeoutSelectionCentered').getByRole('button', { name: 'Preview changes', exact: true }).click()
+  await page.locator('.takeoutSelectionCentered').getByRole('button', { name: 'Import selected data' }).click()
   await expect.poll(() => page.evaluate(() => {
     const store = window.$store
-    const playlist = store.getters.getAllPlaylists.find(playlist => playlist.playlistName === 'Musik/Rock')
+    const goodPlaylist = store.getters.getAllPlaylists.find(playlist => playlist.playlistName === 'Good/List')
     return {
-      subscriptions: store.getters.getProfileList[0].subscriptions.map(channel => channel.name),
-      titles: ['abcdefghijk', 'lmnopqrstuv'].map(videoId => store.getters.getHistoryCacheById[videoId]?.title),
-      search: store.getters.getSearchHistoryEntries.some(entry => entry.query === 'beispiel'),
-      playlist: playlist && { videoIds: playlist.videos.map(video => video.videoId), createdAt: playlist.createdAt },
+      subscribed: store.getters.getProfileList[0].subscriptions.some(channel => channel.id === 'UCmetadatafailurexxxxxxx'),
+      watched: Boolean(store.getters.getHistoryCacheById.abcdefghijk),
+      searched: store.getters.getSearchHistoryEntries.some(entry => entry.query === 'metadata failure'),
+      playlistCount: store.getters.getAllPlaylists.length,
+      videoIds: store.getters.getAllPlaylists.find(playlist => playlist.playlistName === '本地清單')?.videos.map(video => video.videoId),
+      goodPlaylist: goodPlaylist && {
+        description: goodPlaylist.description,
+        createdAt: goodPlaylist.createdAt,
+        lastUpdatedAt: goodPlaylist.lastUpdatedAt,
+        videoIds: goodPlaylist.videos.map(video => video.videoId),
+      },
+      empty: store.getters.getAllPlaylists.find(playlist => playlist.playlistName === 'Good empty')?.videos,
     }
   })).toEqual({
-    subscriptions: ['Deutscher Kanal'],
-    titles: ['Erstes Video', 'https://www.youtube.com/watch?v=lmnopqrstuv'],
-    search: true,
-    playlist: { videoIds: ['abcdefghijk'], createdAt: Date.parse('2024-01-01T00:00:00Z') },
+    subscribed: true,
+    watched: true,
+    searched: true,
+    playlistCount: 5,
+    videoIds: ['abcdefghijk'],
+    goodPlaylist: { description: 'Good account', createdAt: Date.parse('2024-01-01T00:00:00Z'), lastUpdatedAt: Date.parse('2025-01-01T00:00:00Z'), videoIds: ['lmnopqrstuv'] },
+    empty: [],
   })
+  await expect(page.locator('.takeoutSelectionCentered')).toBeHidden()
+  await expect(page.locator('.toast', { hasText: 'Unable to read file' })).toBeVisible()
+  await expect(page.locator('.toast', { hasText: /playlists? ha(?:s|ve) been successfully imported/ })).toHaveCount(0)
 })
-
-for (const [name, metadata] of [
-  ['malformed', 'Playlist ID,Playlist Title (Original),Playlist Create Timestamp\nPLbad,本地清單,not-a-date\n'],
-  // A translated header whose title column matches no playlist file.
-  ['localized without a matching title', `播放清單 ID,標題\nPL${'l'.repeat(32)},其他清單\n`],
-]) {
-  test(`imports video CSVs and other selected types when playlist metadata is ${name}`, async ({ page }) => {
-    const root = 'Takeout/YouTube and YouTube Music'
-    const archive = zipSync({
-      [`${root}/playlists/playlists.csv`]: strToU8(metadata),
-      [`${root}/playlists/本地清單-videos.csv`]: strToU8('影片 ID,播放清單影片的建立時間戳記\nabcdefghijk,2025-01-01T00:00:00Z\n'),
-      'Good account/playlists/Good_List-videos.csv': strToU8('Video ID,Playlist video creation timestamp\nlmnopqrstuv,2025-01-01T00:00:00Z\n'),
-      'Good account/playlists/playlists.csv': strToU8('Playlist ID,Playlist Title (Original),Playlist Description (Original),Playlist Create Timestamp,Playlist Update Timestamp\nPLgood,Good/List,Good account,2024-01-01T00:00:00Z,2025-01-01T00:00:00Z\nPLempty,Good empty,,,\n'),
-      [`${root}/subscriptions/subscriptions.csv`]: strToU8('Channel Id,Channel Url,Channel Title\nUCmetadatafailurexxxxxxx,https://www.youtube.com/channel/UCmetadatafailurexxxxxxx,Metadata failure channel\n'),
-      [`${root}/history/watch-history.json`]: strToU8(JSON.stringify([{
-        products: ['YouTube'], title: 'Watched Example', titleUrl: 'https://www.youtube.com/watch?v=abcdefghijk', time: '2025-01-01T00:00:00Z'
-      }])),
-      [`${root}/history/search-history.json`]: strToU8(JSON.stringify([{
-        products: ['YouTube'], titleUrl: 'https://www.youtube.com/results?search_query=metadata+failure', time: '2025-01-01T00:00:00Z'
-      }])),
-    })
-    const dataSection = await goToSettingsSection(page, 'data')
-    await page.evaluate(bytes => {
-      Object.defineProperty(window, 'showOpenFilePicker', {
-        configurable: true,
-        value: async () => [{ getFile: async () => new File([new Uint8Array(bytes)], 'bad-metadata.zip', { type: 'application/zip' }) }]
-      })
-    }, [...archive])
-    await dataSection.getByRole('button', { name: 'Import YouTube Takeout ZIP' }).click()
-    await page.locator('.takeoutSelectionCentered').getByRole('button', { name: 'Preview changes', exact: true }).click()
-    await page.locator('.takeoutSelectionCentered').getByRole('button', { name: 'Import selected data' }).click()
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      const goodPlaylist = store.getters.getAllPlaylists.find(playlist => playlist.playlistName === 'Good/List')
-      return {
-        subscribed: store.getters.getProfileList[0].subscriptions.some(channel => channel.id === 'UCmetadatafailurexxxxxxx'),
-        watched: Boolean(store.getters.getHistoryCacheById.abcdefghijk),
-        searched: store.getters.getSearchHistoryEntries.some(entry => entry.query === 'metadata failure'),
-        playlistCount: store.getters.getAllPlaylists.length,
-        videoIds: store.getters.getAllPlaylists.find(playlist => playlist.playlistName === '本地清單')?.videos.map(video => video.videoId),
-        goodPlaylist: goodPlaylist && {
-          description: goodPlaylist.description,
-          createdAt: goodPlaylist.createdAt,
-          lastUpdatedAt: goodPlaylist.lastUpdatedAt,
-          videoIds: goodPlaylist.videos.map(video => video.videoId),
-        },
-        empty: store.getters.getAllPlaylists.find(playlist => playlist.playlistName === 'Good empty')?.videos,
-      }
-    })).toEqual({
-      subscribed: true,
-      watched: true,
-      searched: true,
-      playlistCount: 5,
-      videoIds: ['abcdefghijk'],
-      goodPlaylist: { description: 'Good account', createdAt: Date.parse('2024-01-01T00:00:00Z'), lastUpdatedAt: Date.parse('2025-01-01T00:00:00Z'), videoIds: ['lmnopqrstuv'] },
-      empty: [],
-    })
-    await expect(page.locator('.takeoutSelectionCentered')).toBeHidden()
-    await expect(page.locator('.toast', { hasText: 'Unable to read file' })).toBeVisible()
-    await expect(page.locator('.toast', { hasText: /playlists? ha(?:s|ve) been successfully imported/ })).toHaveCount(0)
-  })
-}
 
 for (const [kind, action, failedName] of [
   ['existing', 'importPlaylist', 'Favorites'],

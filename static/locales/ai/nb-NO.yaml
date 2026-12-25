@@ -341,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Du følger allerede denne kanalen.
     Channel Could Not Be Loaded: Kunne ikke laste inn kanalen.
     No Platform Channels: Du følger ingen kanaler på {platform} ennå.
-    Unfollow Channel: Slutt å følge {channel}
-    Go To Channel: Gå til {channel}
     Follow: Følg
     Following: Følger
     Clips: Klipp
@@ -1314,7 +1312,6 @@ Settings:
       Audio: Lyd
       Video: Video
       Seek Bar and Overlay: Tidslinje og overlegg
-      Casting: Casting
       Volume Boost Description: Gjør lavmælte videoer høyere
       Mono Audio Description: Spiller begge lydkanalene i hvert øre
       Music Mode Description: Spiller av i 1× og starter videoer fra begynnelsen
@@ -1470,10 +1467,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Oppdaget FFmpeg/FFprobe-versjon: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg er ikke lastet ned ennå. Klikk på knappen nedenfor for å laste det ned.
     System FFmpeg Missing Warning: Fant ikke FFmpeg på systemet. Det kreves for å slå sammen video og lyd og for å konvertere lyd. Installer det, angi en egendefinert bane nedenfor eller bytt kilde til «Administrert av OpenTubeX».
-    Download FFmpeg: Last ned FFmpeg
-    Update FFmpeg: Oppdater FFmpeg
     Checking FFmpeg: Ser etter FFmpeg…
-    Downloading FFmpeg: Laster ned FFmpeg…
     Detected FFprobe Version Template: 'Oppdaget FFprobe-versjon: {version}'
     FFprobe Managed Not Downloaded: FFprobe er ikke lastet ned ennå. Klikk på knappen nedenfor for å laste det ned sammen med FFmpeg.
     System FFprobe Missing Warning: Fant ikke FFprobe på systemet. Det kreves for å undersøke medier under etterbehandling. Installer det ved siden av FFmpeg, eller bytt kilde til «Administrert av OpenTubeX».
@@ -1537,7 +1531,6 @@ Settings:
     Clear Video Metadata Cache: Tøm hurtiglageret for videometadata
     Are you sure you want to clear the video metadata cache?: Er du sikker på at du vil tømme hurtigbufferen med videotitler, miniatyrbilder og beskrivelser?
     Failed to clear video metadata cache: Klarte ikke å tømme hurtigbufferen for videometadata
-    Video Metadata Cache Size: 'Hurtigbuffer for videometadata: {size}'
   Storage Settings:
     Storage: Lagring
     Downloaded Media: Registrerte nedlastede medier
@@ -1863,14 +1856,12 @@ Settings:
     No supported Takeout data: "Ingen støttede YouTube-data ble funnet i denne ZIP-filen."
     Unsupported ZIP compression: "Denne ZIP-filen bruker en komprimeringsmetode som OpenTubeX ikke kan lese. Importer den opprinnelige filen, eller pakk den på nytt med standard ZIP-komprimering."
     Data And Storage: Data og lagring
-    Profile Directory: Profilmappe
     Open Profile Directory: Åpne profilmappen
     Invalid JSON row, skipping item: Ugyldig JSON på rad {row}. Hopper over elementet
     Import subscriptions formats: 'Støttede formater: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), NewPipe-sikkerhetskopi (.zip), LibreTube-sikkerhetskopi eller FreeTube-eksport (.json)'
     Import history formats: 'Støttede formater: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube-sikkerhetskopi (.json), Invidious (.json), NewPipe-sikkerhetskopi (.zip)'
     Import playlists formats: 'Støttede formater: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe-sikkerhetskopi (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Støttede formater: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe-sikkerhetskopi (.zip), LibreTube-sikkerhetskopi (.json)'
-    Channel playback speeds: "Avspillingshastigheter for kanaler"
     Import channel playback speeds: "Importer avspillingshastigheter for kanaler"
     Channel playback speeds file: "Fil med avspillingshastigheter for kanaler"
     Import channel playback speeds formats: "Støttede formater: lagrede data fra brukerskriptet {script} (.json)"
@@ -2320,7 +2311,6 @@ About:
   Changelog: Endringslogg
   Commit: Revisjon
   Matrix: Matrix
-  Email: E-post
   Show tutorial: Vis veiledning
 Profile:
   Keep Data Separate: "Hold data adskilt"

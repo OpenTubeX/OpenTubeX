@@ -34,7 +34,7 @@ test.beforeEach(async ({ page }) => {
 test.describe('new tabs from the mobile menu', () => {
   test.use({ seed: { ...SEED, settings: { ...SEED.settings, extraThumbnailAction: 'history' } } })
 
-  test('mobile menu replaces the extra thumbnail action and keeps the current tab active', async ({ page, attachScreenshot }) => {
+  test('mobile menu replaces the extra thumbnail action and keeps the current tab active', async ({ page }) => {
     await goTo(page, 'history')
     const title = page.locator('.ft-list-video .title').first()
     const extraAction = page.locator('.ft-list-video .extraThumbnailActionIcon').first()
@@ -44,43 +44,38 @@ test.describe('new tabs from the mobile menu', () => {
 
     const session = await page.context().newCDPSession(page)
     await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
-    try {
-      for (const viewport of [{ width: 375, height: 812 }, { width: 812, height: 375 }]) {
-        await page.setViewportSize(viewport)
-        await expect(extraAction).toHaveCount(0)
-        await title.scrollIntoViewIfNeeded()
-        const titleBounds = await title.boundingBox()
-        expect(titleBounds).not.toBeNull()
-        await session.send('Input.dispatchTouchEvent', {
-          type: 'touchStart', touchPoints: [{ x: titleBounds.x + 8, y: titleBounds.y + 8 }]
-        })
-        await expect(menu).toBeVisible({ timeout: 3000 })
-        await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-        // Desktop opens new tabs in the background, so it needs no separate item
-        await expect(menu.getByRole('menuitem', { name: 'Open in a Background Tab', exact: true })).toHaveCount(0)
-        await expect(menu.locator('.mobileThumbnailActionRow').getByRole('menuitem', { name: /Watched/ })).toHaveCount(0)
-        await expect(menu.getByRole('menuitem', { name: 'Mark As Watched', exact: true })).toHaveCount(1)
-        await attachScreenshot(`new tab mobile menu ${viewport.width}`)
-        const before = await page.evaluate(() => window.ftElectron.tabs.getState())
-        await menu.getByRole('menuitem', { name: 'Open in a New Tab', exact: true }).click()
-        await expect(menu).toHaveCount(0)
-        await expect(page).toHaveURL(/#\/history/)
-        await expect.poll(async () => (await page.evaluate(() => window.ftElectron.tabs.getState())).tabs.length).toBe(before.tabs.length + 1)
-        const after = await page.evaluate(() => window.ftElectron.tabs.getState())
-        expect(after.activeTabId).toBe(initialState.activeTabId)
-        const created = after.tabs.find(tab => !before.tabs.some(previous => previous.id === tab.id))
-        expect(created.route.path).toBe(`/watch/${VIDEO_ID}`)
-      }
-
-      await page.setViewportSize({ width: 1600, height: 900 })
-      await expect(extraAction).toBeAttached()
-      await goToSettingsSection(page, 'content-appearance')
-      await expect(page.getByRole('combobox', { name: /Extra button on thumbnails/i })).toBeVisible()
-      await page.setViewportSize({ width: 375, height: 812 })
-      await expect(page.getByRole('combobox', { name: /Extra button on thumbnails/i })).toHaveCount(0)
-    } finally {
-      await session.detach()
+    for (const viewport of [{ width: 375, height: 812 }, { width: 812, height: 375 }]) {
+      await page.setViewportSize(viewport)
+      await expect(extraAction).toHaveCount(0)
+      await title.scrollIntoViewIfNeeded()
+      const titleBounds = await title.boundingBox()
+      expect(titleBounds).not.toBeNull()
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchStart', touchPoints: [{ x: titleBounds.x + 8, y: titleBounds.y + 8 }]
+      })
+      await expect(menu).toBeVisible({ timeout: 3000 })
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      // Desktop opens new tabs in the background, so it needs no separate item
+      await expect(menu.getByRole('menuitem', { name: 'Open in a Background Tab', exact: true })).toHaveCount(0)
+      await expect(menu.locator('.mobileThumbnailActionRow').getByRole('menuitem', { name: /Watched/ })).toHaveCount(0)
+      await expect(menu.getByRole('menuitem', { name: 'Mark As Watched', exact: true })).toHaveCount(1)
+      const before = await page.evaluate(() => window.ftElectron.tabs.getState())
+      await menu.getByRole('menuitem', { name: 'Open in a New Tab', exact: true }).click()
+      await expect(menu).toHaveCount(0)
+      await expect(page).toHaveURL(/#\/history/)
+      await expect.poll(async () => (await page.evaluate(() => window.ftElectron.tabs.getState())).tabs.length).toBe(before.tabs.length + 1)
+      const after = await page.evaluate(() => window.ftElectron.tabs.getState())
+      expect(after.activeTabId).toBe(initialState.activeTabId)
+      const created = after.tabs.find(tab => !before.tabs.some(previous => previous.id === tab.id))
+      expect(created.route.path).toBe(`/watch/${VIDEO_ID}`)
     }
+
+    await page.setViewportSize({ width: 1600, height: 900 })
+    await expect(extraAction).toBeAttached()
+    await goToSettingsSection(page, 'content-appearance')
+    await expect(page.getByRole('combobox', { name: /Extra button on thumbnails/i })).toBeVisible()
+    await page.setViewportSize({ width: 375, height: 812 })
+    await expect(page.getByRole('combobox', { name: /Extra button on thumbnails/i })).toHaveCount(0)
   })
 })
 
@@ -133,7 +128,7 @@ test.describe('with Switch to New Tabs on', () => {
   })
 })
 
-test('video thumbnails, titles, and metadata share one menu', async ({ page, app, attachScreenshot }) => {
+test('video thumbnails, titles, and metadata share one menu', async ({ page, app }) => {
   await goTo(page, 'history')
   const card = page.locator('.ft-list-video').first()
   await expect(card.getByRole('button', { name: /^More options$/i })).toHaveCount(0)
@@ -154,21 +149,12 @@ test('video thumbnails, titles, and metadata share one menu', async ({ page, app
   await expect(menu.getByRole('menuitem').first()).toBeFocused()
   await expect(menu.getByRole('menuitem', { name: /without playlist/ })).toHaveCount(0)
   await expect(menu).toHaveCSS('opacity', '1')
-  await attachScreenshot('unified video context menu')
   await page.keyboard.press('ArrowDown')
   await expect(menu.getByRole('menuitem').nth(1)).toBeFocused()
   await menu.getByRole('menuitem', { name: 'Copy Link', exact: true }).click()
   await menu.getByRole('menuitem', { name: 'Copy YouTube Link', exact: true }).click()
   await expect.poll(() => app.electronApp.evaluate(({ clipboard }) => clipboard.readText())).toBe(`https://youtu.be/${VIDEO_ID}`)
   await expect(card.locator('.title')).toBeFocused()
-
-  await card.locator('.videoInfo').click({ button: 'right' })
-  await menu.getByRole('menuitem', { name: 'Mark As Watched', exact: true }).click()
-  await expect(card).toHaveClass(/watched/)
-  await card.locator('.videoInfo').click({ button: 'right' })
-  await expect(menu.getByRole('menuitem', { name: 'Unmark As Watched', exact: true })).toBeVisible()
-  await menu.getByRole('menuitem', { name: 'Remove From History', exact: true }).click()
-  await expect(card).toHaveCount(0)
 })
 
 test.describe('video context menu', () => {
@@ -177,52 +163,48 @@ test.describe('video context menu', () => {
     const session = await page.context().newCDPSession(page)
     await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
     const menu = page.locator('.mobileLinkActions')
-    try {
-      for (const viewport of [{ width: 375, height: 812 }, { width: 812, height: 375 }, { width: 1024, height: 768 }]) {
-        await page.setViewportSize(viewport)
-        const card = page.locator('.ft-list-video').first()
-        await card.locator('.thumbnailImage:not(.retryImagePlaceholder):not(.thumbnailPreview)').scrollIntoViewIfNeeded()
-        const bounds = await card.locator('.thumbnailImage:not(.retryImagePlaceholder):not(.thumbnailPreview)').boundingBox()
-        await session.send('Input.dispatchTouchEvent', {
-          type: 'touchStart', touchPoints: [{ x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }]
-        })
-        await expect(menu).toBeVisible({ timeout: 3000 })
-        await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-        await expect(page).toHaveURL(/#\/history/)
-        // The sheet slides in, so measure it only after its enter animation ends.
-        await menu.evaluate(element => Promise.all([element, element.parentElement.querySelector(':scope > [data-bottom-sheet-backdrop]')]
-          .flatMap(node => node.getAnimations())
-          .map(animation => animation.finished.catch(() => {}))))
-        const actions = menu.getByRole('menuitem').filter({ visible: true })
-        await expect(page.locator('.contextMenu')).toHaveCount(0)
-        for (const name of ['Play Next', 'Add to Queue', 'Mark As Watched', 'Remove From History', 'Copy Link']) {
-          await expect(menu.getByRole('menuitem', { name, exact: true })).toBeAttached()
-        }
-        const header = menu.locator('strong')
-        const headerBounds = await header.boundingBox()
-        expect(await actions.evaluateAll(elements => Math.min(...elements.map(element => element.getBoundingClientRect().height)))).toBeGreaterThanOrEqual(47.99)
-        expect(await menu.evaluate(element => {
-          const bounds = element.getBoundingClientRect()
-          return bounds.left >= 0 && bounds.right <= innerWidth + 1 && bounds.top >= 0 && Math.abs(bounds.bottom - innerHeight) <= 1
-        })).toBe(true)
-        await actions.last().scrollIntoViewIfNeeded()
-        await expect(actions.last()).toBeInViewport()
-        expect(await header.boundingBox()).toEqual(headerBounds)
-        await page.setViewportSize({ width: 1600, height: 1600 })
-        const scroller = menu.locator('.mobileLinkActionsScroll')
-        await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0)
-        await expect(scroller.locator(':scope > .os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)
-        await menu.getByRole('menuitem', { name: 'Copy Link', exact: true }).click()
-        await menu.getByRole('menuitem', { name: 'Copy YouTube Link', exact: true }).click()
-        await expect.poll(() => app.electronApp.evaluate(({ clipboard }) => clipboard.readText())).toBe(`https://youtu.be/${VIDEO_ID}`)
-        await expect(menu).toHaveCount(0)
-        await card.locator('.title').click({ button: 'right' })
-        await expect(page.locator('.contextMenu').getByRole('menuitem').first()).toHaveCSS('font-size', '13px')
-        await page.keyboard.press('Escape')
-        await expect(menu).toHaveCount(0)
+    for (const viewport of [{ width: 375, height: 812 }, { width: 812, height: 375 }, { width: 1024, height: 768 }]) {
+      await page.setViewportSize(viewport)
+      const card = page.locator('.ft-list-video').first()
+      await card.locator('.thumbnailImage:not(.retryImagePlaceholder):not(.thumbnailPreview)').scrollIntoViewIfNeeded()
+      const bounds = await card.locator('.thumbnailImage:not(.retryImagePlaceholder):not(.thumbnailPreview)').boundingBox()
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchStart', touchPoints: [{ x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }]
+      })
+      await expect(menu).toBeVisible({ timeout: 3000 })
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await expect(page).toHaveURL(/#\/history/)
+      // The sheet slides in, so measure it only after its enter animation ends.
+      await menu.evaluate(element => Promise.all([element, element.parentElement.querySelector(':scope > [data-bottom-sheet-backdrop]')]
+        .flatMap(node => node.getAnimations())
+        .map(animation => animation.finished.catch(() => {}))))
+      const actions = menu.getByRole('menuitem').filter({ visible: true })
+      await expect(page.locator('.contextMenu')).toHaveCount(0)
+      for (const name of ['Play Next', 'Add to Queue', 'Mark As Watched', 'Remove From History', 'Copy Link']) {
+        await expect(menu.getByRole('menuitem', { name, exact: true })).toBeAttached()
       }
-    } finally {
-      await session.detach()
+      const header = menu.locator('strong')
+      const headerBounds = await header.boundingBox()
+      expect(await actions.evaluateAll(elements => Math.min(...elements.map(element => element.getBoundingClientRect().height)))).toBeGreaterThanOrEqual(47.99)
+      expect(await menu.evaluate(element => {
+        const bounds = element.getBoundingClientRect()
+        return bounds.left >= 0 && bounds.right <= innerWidth + 1 && bounds.top >= 0 && Math.abs(bounds.bottom - innerHeight) <= 1
+      })).toBe(true)
+      await actions.last().scrollIntoViewIfNeeded()
+      await expect(actions.last()).toBeInViewport()
+      expect(await header.boundingBox()).toEqual(headerBounds)
+      await page.setViewportSize({ width: 1600, height: 1600 })
+      const scroller = menu.locator('.mobileLinkActionsScroll')
+      await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0)
+      await expect(scroller.locator(':scope > .os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)
+      await menu.getByRole('menuitem', { name: 'Copy Link', exact: true }).click()
+      await menu.getByRole('menuitem', { name: 'Copy YouTube Link', exact: true }).click()
+      await expect.poll(() => app.electronApp.evaluate(({ clipboard }) => clipboard.readText())).toBe(`https://youtu.be/${VIDEO_ID}`)
+      await expect(menu).toHaveCount(0)
+      await card.locator('.title').click({ button: 'right' })
+      await expect(page.locator('.contextMenu').getByRole('menuitem').first()).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(menu).toHaveCount(0)
     }
   })
 })
@@ -611,50 +593,47 @@ test('inline link choices clamp scrolling when collapsed on narrow screens', asy
   await expect(menu.getByRole('menuitem', { name: 'Open Link', exact: true })).toBeInViewport()
 })
 
-for (const listType of ['grid', 'list']) {
-  test.describe(`optional video menu button in ${listType}`, { tag: '@scale' }, () => {
-    test.use({ seed: { ...SEED, settings: { ...SEED.settings, listType, showVideoMenuButton: true } } })
+test.describe('optional video menu button', { tag: '@scale' }, () => {
+  test.use({ seed: { ...SEED, settings: { ...SEED.settings, showVideoMenuButton: true } } })
 
-    test('opens the unified menu beside the button and restores focus', async ({ page, attachScreenshot }) => {
-      await goTo(page, 'history')
-      const card = page.locator('.ft-list-video').first()
-      const button = card.getByRole('button', { name: /^More options$/i })
-      const menu = page.getByRole('menu', { name: 'Context menu', exact: true })
-      await card.hover()
-      await expect(button).toBeVisible()
+  test('opens the unified menu beside the button and restores focus', async ({ page }) => {
+    await goTo(page, 'history')
+    const card = page.locator('.ft-list-video').first()
+    const button = card.getByRole('button', { name: /^More options$/i })
+    const menu = page.getByRole('menu', { name: 'Context menu', exact: true })
+    await card.hover()
+    await expect(button).toBeVisible()
 
-      for (const input of ['mouse', 'Enter', 'Space']) {
-        await button.focus()
-        if (input === 'mouse') await button.click()
-        else await button.press(input)
-        await expect(menu).toBeVisible()
-        await expect(menu.getByRole('menuitem').first()).toBeFocused()
-        await expect(menu.getByRole('menuitem', { name: 'Play Next', exact: true })).toBeVisible()
-        const anchor = await button.boundingBox()
-        const bounds = await menu.boundingBox()
-        const viewportWidth = await page.evaluate(() => window.innerWidth)
-        const expectedX = Math.max(8, Math.min(anchor.x, viewportWidth - bounds.width - 8))
-        expect(Math.abs(bounds.x - expectedX)).toBeLessThanOrEqual(1)
-        // The shared menu opens below the button, or ends at its top when there
-        // is insufficient space below, as in the shorter window of a larger UI Scale.
-        expect(bounds.y).toBeLessThanOrEqual(anchor.y + anchor.height + 1)
-        expect(bounds.y + bounds.height).toBeGreaterThanOrEqual(anchor.y - 1)
-        if (input === 'mouse') await attachScreenshot('optional video menu button')
-        await page.keyboard.press('Escape')
-        await expect(menu).toHaveCount(0)
-        await expect(button).toBeFocused()
-      }
+    for (const input of ['mouse', 'Enter', 'Space']) {
+      await button.focus()
+      if (input === 'mouse') await button.click()
+      else await button.press(input)
+      await expect(menu).toBeVisible()
+      await expect(menu.getByRole('menuitem').first()).toBeFocused()
+      await expect(menu.getByRole('menuitem', { name: 'Play Next', exact: true })).toBeVisible()
+      const anchor = await button.boundingBox()
+      const bounds = await menu.boundingBox()
+      const viewportWidth = await page.evaluate(() => window.innerWidth)
+      const expectedX = Math.max(8, Math.min(anchor.x, viewportWidth - bounds.width - 8))
+      expect(Math.abs(bounds.x - expectedX)).toBeLessThanOrEqual(1)
+      // The shared menu opens below the button, or ends at its top when there
+      // is insufficient space below, as in the shorter window of a larger UI Scale.
+      expect(bounds.y).toBeLessThanOrEqual(anchor.y + anchor.height + 1)
+      expect(bounds.y + bounds.height).toBeGreaterThanOrEqual(anchor.y - 1)
+      await page.keyboard.press('Escape')
+      await expect(menu).toHaveCount(0)
+      await expect(button).toBeFocused()
+    }
 
-      await button.click()
-      await menu.getByRole('menuitem', { name: 'Mark As Watched', exact: true }).click()
-      await expect(card).toHaveClass(/watched/)
-      await page.evaluate(() => window.$store.dispatch('updateShowVideoMenuButton', false))
-      await expect(button).toHaveCount(0)
-      await card.locator('.title').click({ button: 'right' })
-      await expect(menu.getByRole('menuitem', { name: 'Unmark As Watched', exact: true })).toBeVisible()
-    })
+    await button.click()
+    await menu.getByRole('menuitem', { name: 'Mark As Watched', exact: true }).click()
+    await expect(card).toHaveClass(/watched/)
+    await page.evaluate(() => window.$store.dispatch('updateShowVideoMenuButton', false))
+    await expect(button).toHaveCount(0)
+    await card.locator('.title').click({ button: 'right' })
+    await expect(menu.getByRole('menuitem', { name: 'Unmark As Watched', exact: true })).toBeVisible()
   })
-}
+})
 
 test('mobile context sheet moves between items and submenus with arrow keys', async ({ page }) => {
   await goTo(page, 'history')

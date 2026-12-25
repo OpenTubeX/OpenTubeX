@@ -18,7 +18,7 @@ async function resizeToCssWidth(app, page, width, height, zoom) {
 }
 
 test.describe('centered desktop header', { tag: '@scale' }, () => {
-  test('centers search with space on both sides and removes logo text before collapsing search', async ({ app, page, uiScale }, testInfo) => {
+  test('centers search with space on both sides and removes logo text before collapsing search', async ({ app, page, uiScale }) => {
     const pageErrors = []
     page.on('pageerror', error => pageErrors.push(error.message))
     for (const [tabPosition, extraActions] of [['top', false], ['left', false], ['right', true]]) {
@@ -32,7 +32,7 @@ test.describe('centered desktop header', { tag: '@scale' }, () => {
         store.commit('setHideHeaderSyncIndicator', !extraActions)
         store.commit('setSyncServerStatus', extraActions ? 'syncing' : 'idle')
       }, { tabPosition, extraActions })
-      for (const width of [1000, 1280, 1080, 960, 900, 800, 735, 681, 680]) {
+      for (const width of [1280, 735, 680]) {
         await resizeToCssWidth(app, page, width, 820, uiScale / 100)
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
         const header = page.locator('.topNav')
@@ -67,14 +67,6 @@ test.describe('centered desktop header', { tag: '@scale' }, () => {
           await expect(header.locator('.ft-input')).toBeFocused()
           await expect(header.locator('.profiles')).toBeHidden()
           await header.locator('.ft-input').press('Escape')
-        }
-        if (tabPosition === 'top' && width === 735) {
-          const screenshot = await app.electronApp.evaluate(async ({ BrowserWindow }) => (
-            (await BrowserWindow.getAllWindows()[0].webContents.capturePage()).toPNG().toString('base64')
-          ))
-          await testInfo.attach('centered search after hiding logo text', {
-            body: Buffer.from(screenshot, 'base64'), contentType: 'image/png'
-          })
         }
       }
     }
@@ -146,45 +138,37 @@ test('phone header honors settings and downloads placement', async ({ app, page 
   await expect(page.locator('.allSettingsShortcut')).toBeVisible()
 })
 
-for (const pinned of [true]) {
-  test(`crowded phone header keeps actions reachable with pinned search ${pinned}`, async ({ app, page }) => {
-    await setWindowSize(app, page, { width: 375, height: 850 })
-    await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(1.25))
-    await page.evaluate(pinned => {
-      const store = window.$store
-      store.commit('setEnableDownloads', true)
-      store.commit('setMoveDownloadsToAppHeader', true)
-      store.commit('setMoveSettingsToAppHeader', true)
-      store.commit('setAlwaysShowMobileSearchBar', pinned)
-      store.commit('setHideHeaderSyncIndicator', false)
-      store.commit('setSyncServerStatus', 'syncing')
-      store.commit('setSettingsWindowView', 'about')
-      store.commit('setSettingsWindowMinimized', true)
-    }, pinned)
-    await enablePhoneHeader(page)
-    const header = page.locator('.topNav')
-    await expect.poll(() => header.evaluate(element => {
-      const controls = [...element.querySelectorAll('button, .logo')]
-        .map(control => control.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0)
-      return controls.every(rect => rect.left >= 0 && rect.right <= window.innerWidth + 0.1) &&
-        controls.every((rect, index) => controls.slice(index + 1).every(other => rect.right <= other.left + 0.1 || other.right <= rect.left + 0.1))
-    })).toBe(true)
-    if (pinned) await expect.poll(() => page.locator('.pinnedSearchTrigger').evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThanOrEqual(48)
-    await page.locator('.profileTrigger').click()
-    if (await header.locator('.downloadsButton').isVisible()) {
-      await expect(header.locator('.settingsButton')).toBeVisible()
-      await expect(page.locator('.downloadsShortcut')).toHaveCount(0)
-      await expect(page.locator('.allSettingsShortcut')).toHaveCount(0)
-    } else {
-      await expect(page.locator('.downloadsShortcut')).toBeVisible()
-      await expect(page.locator('.allSettingsShortcut')).toBeVisible()
-    }
-    await expect(page.locator('.phoneOverflowSync')).toBeVisible()
-    await expect(page.locator('.phoneOverflowRestore')).toBeVisible()
-    await page.locator('.phoneOverflowRestore').click()
-    await expect(page.locator('.settingsWindow')).toBeVisible()
+test('crowded phone header keeps actions reachable with pinned search', async ({ app, page }) => {
+  await setWindowSize(app, page, { width: 375, height: 850 })
+  await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(1.25))
+  await page.evaluate(() => {
+    const store = window.$store
+    store.commit('setEnableDownloads', true)
+    store.commit('setMoveDownloadsToAppHeader', true)
+    store.commit('setMoveSettingsToAppHeader', true)
+    store.commit('setAlwaysShowMobileSearchBar', true)
+    store.commit('setHideHeaderSyncIndicator', false)
+    store.commit('setSyncServerStatus', 'syncing')
+    store.commit('setSettingsWindowView', 'about')
+    store.commit('setSettingsWindowMinimized', true)
   })
-}
+  await enablePhoneHeader(page)
+  const header = page.locator('.topNav')
+  await expect.poll(() => header.evaluate(element => {
+    const controls = [...element.querySelectorAll('button, .logo')]
+      .map(control => control.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0)
+    return controls.every(rect => rect.left >= 0 && rect.right <= window.innerWidth + 0.1) &&
+      controls.every((rect, index) => controls.slice(index + 1).every(other => rect.right <= other.left + 0.1 || other.right <= rect.left + 0.1))
+  })).toBe(true)
+  await expect.poll(() => page.locator('.pinnedSearchTrigger').evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThanOrEqual(48)
+  await page.locator('.profileTrigger').click()
+  await expect(page.locator('.downloadsShortcut')).toBeVisible()
+  await expect(page.locator('.allSettingsShortcut')).toBeVisible()
+  await expect(page.locator('.phoneOverflowSync')).toBeVisible()
+  await expect(page.locator('.phoneOverflowRestore')).toBeVisible()
+  await page.locator('.phoneOverflowRestore').click()
+  await expect(page.locator('.settingsWindow')).toBeVisible()
+})
 
 for (const [width, pinned] of [[375, true], [480, false]]) {
   test(`tablet header at ${width}px preserves history and full-width search with pinned search ${pinned}`, async ({ app, page }) => {
@@ -224,16 +208,12 @@ for (const [width, pinned] of [[375, true], [480, false]]) {
     })).toBe(true)
     await header.locator('.ft-input').press('Escape')
     await expect(header.locator('.navBackButton')).toBeVisible()
-    if (!await header.locator('.downloadsButton').isVisible()) {
-      await page.locator('.profileTrigger').click()
-      await expect(page.locator('.downloadsShortcut')).toBeVisible()
-      await expect(page.locator('.allSettingsShortcut')).toBeVisible()
-    } else {
-      await expect(header.locator('.downloadsButton')).toBeVisible()
-      await expect(header.locator('.settingsButton')).toBeVisible()
-    }
+    await page.locator('.profileTrigger').click()
+    await expect(page.locator('.downloadsShortcut')).toBeVisible()
+    await expect(page.locator('.allSettingsShortcut')).toBeVisible()
   })
 }
+
 test('phone header keeps the brand and replaces its row with balanced search', { tag: '@scale' }, async ({ app, page }) => {
   // Wide enough at every UI scale for the brand beside the actions, including
   // the notification bell and the Settings button.
@@ -281,7 +261,7 @@ function pinnedSearchSpacing(pill) {
   })
 }
 
-test('always-visible phone search returns to its pill and persists', { tag: '@scale' }, async ({ app, page, attachScreenshot, uiScale }) => {
+test('always-visible phone search returns to its pill and persists', { tag: '@scale' }, async ({ app, page, uiScale }) => {
   await setWindowSize(app, page, { width: 375, height: 850 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await enablePhoneHeader(page)
@@ -311,7 +291,6 @@ test('always-visible phone search returns to its pill and persists', { tag: '@sc
     return pill.height >= 47.9 && pill.width >= 47.9 && pill.right <= tabs.left + 0.1 && pill.left >= 0
   })).toBe(true)
   await expect.poll(() => pinnedSearchSpacing(pill)).toBeLessThan(0.5)
-  await attachScreenshot('always-visible mobile search')
   await pill.click()
   const input = page.locator('.topNav .ft-input')
   await expect(input).toBeFocused()

@@ -92,7 +92,7 @@ test('collapses channel search to an accessible icon at narrow widths', async ({
   }
 })
 
-test('moves channel tabs that do not fit into a More menu', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
+test('moves channel tabs that do not fit into a More menu', { tag: '@scale' }, async ({ app, page, uiScale }) => {
   // Selects and checks every tab at four widths, about 40 tab switches, which
   // outlasts the default timeout on a loaded machine.
   test.slow()
@@ -135,10 +135,6 @@ test('moves channel tabs that do not fit into a More menu', { tag: '@scale' }, a
     await expectAligned(page)
   }
   await expect(page.locator('#videosTab')).toHaveAttribute('aria-selected', 'true')
-  await testInfo.attach('channel tabs with More menu', {
-    body: await page.locator('.channelDetails:visible').screenshot(),
-    contentType: 'image/png'
-  })
 })
 
 test('keeps full channel labels and updates the More menu when labels or available tabs change', async ({ app, page }) => {

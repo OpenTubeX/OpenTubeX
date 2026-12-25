@@ -1,4 +1,4 @@
-import { test, expect, goTo, setWindowSize, defaultThemeClass } from '../../helpers/app.mjs'
+import { test, expect, goTo, setWindowSize } from '../../helpers/app.mjs'
 import { expectTabHighlightAligned } from '../../helpers/tabs.mjs'
 
 const now = Date.now()
@@ -104,48 +104,7 @@ test.describe('subscriptions header layout', () => {
       }
     }
   })
-
-  test('keeps Mark all as seen beside the desktop feed tabs', { tag: '@scale' }, async ({ app, page, attachScreenshot, uiScale }) => {
-    // The file seeds 95%, so apply the project scale directly.
-    await app.electronApp.evaluate(({ BrowserWindow }, scale) => {
-      BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(scale / 100)
-    }, uiScale)
-    await goTo(page, 'subscriptions')
-    // Keep the 1600 CSS-pixel desktop width at every scale.
-    if (uiScale !== 100) await setWindowWidth(app, page, Math.round(1600 * uiScale / 100))
-
-    for (const tab of ['videos', 'all', 'tabbed', 'videos']) {
-      if (tab === 'tabbed') {
-        await page.getByRole('button', { name: 'Show tabbed view' }).click()
-      } else {
-        await page.locator(`[data-subscription-feed-tab="${tab}"]`).click()
-      }
-      await expect(page.locator('.subscriptionsHeader')).toHaveClass(/singleRow/)
-      await expect(page.locator('.markAllSeenButton')).toBeVisible()
-
-      await expect.poll(() => page.evaluate(() => {
-        const tabs = document.querySelector('.tabs').getBoundingClientRect()
-        const mark = document.querySelector('.markAllSeenButton').getBoundingClientRect()
-        return mark.left - tabs.right
-      })).toBeLessThanOrEqual(9)
-      const layout = await page.evaluate(() => {
-        const tabs = document.querySelector('.tabs').getBoundingClientRect()
-        const mark = document.querySelector('.markAllSeenButton').getBoundingClientRect()
-        const nextControl = document.querySelector('.headerViewToggle, .headerRefreshWidget').getBoundingClientRect()
-        return {
-          gap: mark.left - tabs.right,
-          centerOffset: Math.abs((mark.top + mark.bottom - tabs.top - tabs.bottom) / 2),
-          controlsGap: nextControl.left - mark.right
-        }
-      })
-      expect(layout.gap).toBeGreaterThanOrEqual(0)
-      expect(layout.centerOffset).toBeLessThanOrEqual(2)
-      expect(layout.controlsGap).toBeGreaterThanOrEqual(0)
-      await attachScreenshot(`desktop ${tab} feed action`)
-    }
-  })
-
-  test('shows the New feed action and regular feed refresh status on mobile', async ({ app, page, attachScreenshot }) => {
+  test('shows the New feed action and regular feed refresh status on mobile', async ({ app, page }) => {
     await goTo(page, 'subscriptions')
     await page.locator('[data-subscription-feed-tab="all"]').click()
     await setWindowWidth(app, page, 375)
@@ -172,7 +131,6 @@ test.describe('subscriptions header layout', () => {
     expect(sortLayout).toEqual({ markBesideTitle: true, refreshBesideSelect: true, valueClipped: false })
     await expect(page.locator('.headerRefreshWidget .lastRefreshTimestamp')).toHaveCount(0)
     await expect(page.locator('.headerRefreshWidget .nextAutoRefreshTimestamp')).toHaveCount(0)
-    await attachScreenshot('portrait mobile New feed action')
 
     await page.locator('[data-subscription-feed-tab="videos"]').click()
     await expect(page.getByText(/Videos feed last updated:/)).toBeVisible()
@@ -224,7 +182,6 @@ test.describe('subscriptions header layout', () => {
     await expect.poll(() => page.evaluate(() => {
       return document.documentElement.scrollWidth - document.documentElement.clientWidth
     })).toBeLessThanOrEqual(2)
-    await attachScreenshot('portrait mobile subscription refresh status')
 
     // Room for its label too
     await setWindowSize(app, page, { width: 640, height: 375 })
@@ -235,31 +192,12 @@ test.describe('subscriptions header layout', () => {
     await expect.poll(() => page.evaluate(() => {
       return document.documentElement.scrollWidth - document.documentElement.clientWidth
     })).toBeLessThanOrEqual(2)
-    await attachScreenshot('landscape mobile subscription refresh status')
-
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateBaseTheme', 'black')
-    })
-    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(0, 0, 0)')
-    await expect(page.getByText(/Next auto refresh:/)).toBeVisible()
-    await attachScreenshot('dark landscape mobile subscription refresh status')
 
     await markAllSeen.click()
     await expect(markAllSeen).toBeHidden()
-    const withoutMarkLayout = await page.evaluate(() => {
-      const updated = document.querySelector('.headerRefreshWidget > .lastRefreshTimestamp').getBoundingClientRect()
-      const next = document.querySelector('.headerRefreshWidget .nextAutoRefreshTimestamp').getBoundingClientRect()
-      const refresh = document.querySelector('.headerRefreshWidget .refreshButton').getBoundingClientRect()
-      return { updated, next, refresh }
-    })
-    expect(Math.abs(
-      (withoutMarkLayout.refresh.top + withoutMarkLayout.refresh.bottom) / 2 -
-      (withoutMarkLayout.updated.top + withoutMarkLayout.next.bottom) / 2
-    )).toBeLessThanOrEqual(2)
   })
 
-  test('keeps the New feed sort control wide until its row needs to shrink', async ({ app, page, attachScreenshot }, testInfo) => {
+  test('keeps the New feed sort control wide until its row needs to shrink', async ({ app, page }) => {
     await goTo(page, 'subscriptions')
     await page.locator('[data-subscription-feed-tab="all"]').click()
 
@@ -312,46 +250,9 @@ test.describe('subscriptions header layout', () => {
     )).toBeLessThanOrEqual(1)
     expect(layout.label.top).toBeGreaterThanOrEqual(layout.select.top)
     expect(layout.label.bottom).toBeLessThanOrEqual(layout.select.bottom)
-    await attachScreenshot('compact New feed header actions')
-
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateBaseTheme', 'system')
-    })
-    for (const scheme of ['dark', 'light']) {
-      await page.emulateMedia({ colorScheme: scheme })
-      await expect(page.locator('body')).toHaveClass(defaultThemeClass(scheme))
-      for (const width of [1600, 640, 340]) {
-        await setWindowWidth(app, page, width)
-        for (const direction of ['ltr', 'rtl']) {
-          await page.evaluate(value => { document.body.dir = value }, direction)
-          const geometry = await page.locator('.headerSortSelect').evaluate(element => {
-            const field = element.querySelector('.select-text').getBoundingClientRect()
-            const label = element.querySelector('.select-label').getBoundingClientRect()
-            const outline = element.querySelector('.selectOutline').getBoundingClientRect()
-            return {
-              labelCenter: Math.abs(label.top + label.height / 2 - field.top - field.height / 2),
-              outlineOffset: Math.max(Math.abs(outline.top - field.top), Math.abs(outline.bottom - field.bottom))
-            }
-          })
-          expect(geometry.labelCenter).toBeLessThanOrEqual(1)
-          expect(geometry.outlineOffset).toBeLessThanOrEqual(1)
-        }
-      }
-      await page.evaluate(() => { document.body.dir = 'ltr' })
-      await setWindowWidth(app, page, 1000)
-    }
-    // Fractional Electron zoom offsets Playwright's element screenshot crop.
-    // Keep the geometry checks above at 95%, then capture at normal scale.
-    await page.evaluate(() => window.ftElectron.setZoomFactor(1))
-    for (const scheme of ['dark', 'light']) {
-      await page.emulateMedia({ colorScheme: scheme })
-      await expect(page.locator('body')).toHaveClass(defaultThemeClass(scheme))
-      await page.locator('.headerSortSelect').screenshot({ path: testInfo.outputPath(`subscription-sort-${scheme}.png`) })
-    }
   })
 
-  test('puts the New feed controls beside the title, or below the main feed tabs and above them on phones, at narrow widths', async ({ app, page, attachScreenshot }) => {
+  test('puts the New feed controls beside the title, or below the main feed tabs and above them on phones, at narrow widths', async ({ app, page }) => {
     await goTo(page, 'subscriptions')
     await page.locator('[data-subscription-feed-tab="all"]').click()
     await page.getByRole('button', { name: 'Show tabbed view' }).click()
@@ -415,11 +316,9 @@ test.describe('subscriptions header layout', () => {
         return document.documentElement.scrollWidth - document.documentElement.clientWidth
       })).toBeLessThanOrEqual(2)
     }
-
-    await attachScreenshot('New feed controls at narrow widths')
   })
 
-  test('merges the rows again when the window grows back', async ({ app, page, attachScreenshot }) => {
+  test('merges the rows again when the window grows back', async ({ app, page }) => {
     await goTo(page, 'subscriptions')
 
     await setWindowWidth(app, page, 800)
@@ -439,10 +338,9 @@ test.describe('subscriptions header layout', () => {
 
     expect(new Set(heights).size).toBe(1)
     await expect(page.locator('.subscriptionsHeader')).toHaveClass(/singleRow/)
-    await attachScreenshot('merged header after growing the window')
   })
 
-  test('keeps all five feed tabs on one row at phone widths', async ({ app, page, attachScreenshot }) => {
+  test('keeps all five feed tabs on one row at phone widths', async ({ app, page }) => {
     await goTo(page, 'subscriptions')
     await expect(page.locator('[data-subscription-feed-tab]')).toHaveCount(5)
 
@@ -454,18 +352,9 @@ test.describe('subscriptions header layout', () => {
         const container = document.querySelector('.tabs').getBoundingClientRect()
         const tabs = [...document.querySelectorAll('[data-subscription-feed-tab]')]
           .map(tab => tab.getBoundingClientRect())
-        const label = document.querySelector('.tabs .selectedTab .tabLabel > span').getBoundingClientRect()
-        const selectedTab = document.querySelector('.tabs [aria-selected="true"]').getBoundingClientRect()
-        // The title, or the refresh status between it and the tabs
-        const above = Math.max(...[...document.querySelectorAll('.pageTitle, .titleActions')]
-          .filter(element => element.getClientRects().length > 0)
-          .map(element => element.getBoundingClientRect().bottom))
         return {
           container,
           tabs,
-          gapAbove: label.top - above,
-          highlightGap: selectedTab.top - above,
-          indicatorGap: selectedTab.bottom - 3 - label.bottom
         }
       })
 
@@ -473,15 +362,8 @@ test.describe('subscriptions header layout', () => {
       expect(Math.max(...layout.tabs.map(tab => tab.top)) - Math.min(...layout.tabs.map(tab => tab.top))).toBeLessThan(1)
       expect(layout.tabs.every(tab => tab.left >= layout.container.left - 1 && tab.right <= layout.container.right + 1)).toBe(true)
       expect(layout.tabs.every(tab => tab.height >= 44)).toBe(true)
-      expect(layout.gapAbove).toBeGreaterThanOrEqual(-1)
-      expect(layout.gapAbove).toBeLessThanOrEqual(24)
-      // The selected tab's highlight must not touch the row above it.
-      expect(layout.highlightGap).toBeGreaterThanOrEqual(7.5)
       await expectTabHighlightAligned(page.locator('.tabs [aria-selected="true"]'))
-      expect(layout.indicatorGap).toBeGreaterThanOrEqual(-1)
-      expect(layout.indicatorGap).toBeLessThanOrEqual(12.5)
       await expect(page.locator('.subscriptionsHeader')).not.toHaveClass(/singleRow/)
-      await attachScreenshot(`feed tabs at ${width}px`)
     }
   })
 

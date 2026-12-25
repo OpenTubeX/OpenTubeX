@@ -267,14 +267,13 @@ test.describe('thumbnail size slider', () => {
     })
   }
 
-  test('shows the chosen number of grid columns', { tag: '@scale' }, async ({ page, attachScreenshot }) => {
+  test('shows the chosen number of grid columns', { tag: '@scale' }, async ({ page }) => {
     const appearance = await goToSettingsSection(page, 'content-appearance')
     const columns = appearance.getByRole('combobox', { name: 'Grid columns', exact: true })
     await expect(columns).toHaveText('Auto')
     await columns.click()
     await page.getByRole('option', { name: '5', exact: true }).click()
     await expect(columns).toHaveText('5')
-    await attachScreenshot('grid columns setting')
     await page.locator('.settingsCloseButton').click()
 
     await goTo(page, 'subscriptions')
@@ -285,13 +284,12 @@ test.describe('thumbnail size slider', () => {
     // The thumbnail size no longer decides the column count.
     await page.evaluate(() => window.$store.dispatch('updateThumbnailSize', 180))
     await expect.poll(columnCount).toBe(5)
-    await attachScreenshot('feed with five columns')
 
     await page.evaluate(() => window.$store.dispatch('updateGridColumns', 0))
     await expect.poll(columnCount).toBeLessThan(5)
   })
 
-  test('resizes the feed without re-measuring every card', async ({ page, attachScreenshot }) => {
+  test('resizes the feed without re-measuring every card', async ({ page }) => {
     await goTo(page, 'subscriptions')
     await expect(page.getByText('Feed video 00')).toBeVisible()
 
@@ -303,7 +301,6 @@ test.describe('thumbnail size slider', () => {
 
     await page.locator('.profileTrigger').click()
     await expect(page.locator('.thumbnailSizeSlider')).toBeVisible()
-    await attachScreenshot('feed at the default thumbnail size')
 
     // TransitionGroup measures every child whenever it re-renders, so a
     // reactive thumbnail size would cost one getBoundingClientRect per card per
@@ -330,7 +327,6 @@ test.describe('thumbnail size slider', () => {
     await expect
       .poll(() => grid.evaluate((element) => element.style.getPropertyValue('--thumbnail-grid-size')))
       .not.toBe(initialSize)
-    await attachScreenshot('feed at the largest thumbnail size')
 
     const listSize = await page.evaluate(() => {
       return document.body.style.getPropertyValue('--thumbnail-list-size')

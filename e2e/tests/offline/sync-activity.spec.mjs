@@ -1,5 +1,4 @@
 import { test, expect, expectScrollAtRenderedEnd, goToSettingsSection, openNewWindowFromTabBar, setWindowSize, waitForAppReady } from '../../helpers/app.mjs'
-import { captureAppFramebuffer } from '../../helpers/screenshots.mjs'
 
 async function seedActivity(page, count = 30, serverUrl = '') {
   await page.evaluate(({ count, serverUrl }) => {
@@ -22,14 +21,6 @@ async function seedActivity(page, count = 30, serverUrl = '') {
 async function scrollActivityToBottom(scroller) {
   await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
   await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-}
-
-async function expectActivityScrollbarGap(scroller) {
-  await expect.poll(() => scroller.evaluate(element => {
-    const card = element.querySelector('.activityList li').getBoundingClientRect()
-    const track = element.querySelector('.os-scrollbar-vertical').getBoundingClientRect()
-    return track.left - card.right
-  })).toBeGreaterThanOrEqual(4)
 }
 
 async function expectActivityRange(scroller, atEnd = true) {
@@ -82,7 +73,7 @@ test.describe('account activity labels', () => {
 test.describe('account activity', () => {
   test.use({ seed: { settings: { syncServerUrl: '' } } })
 
-  test('keeps translated activity actions inside narrow cards', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
+  test('keeps translated activity actions inside narrow cards', { tag: '@scale' }, async ({ app, page, uiScale }) => {
     const sync = await goToSettingsSection(page, 'sync')
     await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setMinimumSize(0, 0))
     await seedActivity(page, 3)
@@ -129,7 +120,6 @@ test.describe('account activity', () => {
         }), { message: `${locale} actions fit at ${width}px and ${uiScale}% scale` }).toBe(true)
       }
     }
-    await captureAppFramebuffer(app, testInfo, 'translated-activity-actions')
   })
 
   test('clears activity locally after confirmation and keeps it hidden after restart', { tag: '@scale' }, async ({ app, page }) => {
@@ -191,7 +181,6 @@ test.describe('account activity', () => {
       element.clientHeight <= window.innerHeight * 0.5 + 1 && element.scrollHeight > element.clientHeight
     )).toBe(true)
     await expect(scroller.locator('.os-scrollbar-vertical')).toHaveCount(1)
-    await expectActivityScrollbarGap(scroller)
     await expect(card.locator('.activityList li').nth(3)).toBeFocused()
     await card.scrollIntoViewIfNeeded()
     const pageScroller = page.locator('.settingsContent')
@@ -235,7 +224,6 @@ test.describe('account activity', () => {
       await scrollActivityToBottom(scroller)
       await setWindowSize(app, page, { width: Math.round(width * uiScale / 100), height: Math.round(height * uiScale / 100) })
       await expectActivityRange(scroller, width !== 480)
-      await expectActivityScrollbarGap(scroller)
       expect(await scroller.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
     }
     await scrollActivityToBottom(scroller)

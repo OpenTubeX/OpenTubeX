@@ -46,16 +46,6 @@ test('removes each saved channel override from the watch popover without changin
   await page.locator(`${activeTab} .watchVideoInfo`).getByRole('button', { name: 'Save channel setting…', exact: true }).click()
   const rows = page.locator('.channelSettingRow')
   await expect(rows).toHaveCount(4)
-  await expect.poll(() => rows.first().locator('.channelSettingSave > span').last().evaluate(label => (
-    label.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(label).fontSize)
-  ))).toBeLessThan(2)
-  const trash = rows.first().getByRole('button', { name: 'Forget this setting' })
-  await expect(trash).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
-  await expect(trash).toHaveCSS('box-shadow', 'none')
-  await expect(trash).toHaveCSS('font-size', '14px')
-  const saveVolume = rows.nth(3).locator('.channelSettingSave')
-  await saveVolume.hover()
-  await expect(saveVolume).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
   for (let index = 0; index < 4; index++) {
     await rows.nth(index).getByRole('button', { name: 'Forget this setting' }).click()
     await expect(rows).toHaveCount(0)

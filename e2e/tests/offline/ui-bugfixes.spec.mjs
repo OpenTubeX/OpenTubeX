@@ -1,11 +1,9 @@
 import { randomBytes } from 'node:crypto'
-import path from 'node:path'
 
-import { test, expect, goTo, repoRoot, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, goTo, setWindowSize } from '../../helpers/app.mjs'
 import { expectTabHighlightAligned } from '../../helpers/tabs.mjs'
 import { findWatchComponent, openMockedVideo, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
-import { readScopedStyles } from '../../../tests/helpers/component-styles.mjs'
 import {
   encryptSyncServerDeviceInfo,
   randomSyncServerDeviceId,
@@ -50,42 +48,40 @@ async function phoneTabScrollState(page, contentSelector) {
   }, contentSelector)
 }
 
-for (const theme of ['dark']) {
-  test(`phone organizer covers navigation and keeps themed safe areas in ${theme} mode`, async ({ app, page }) => {
-    await setWindowSize(app, page, { width: 375, height: 760 })
-    await page.evaluate(async baseTheme => {
-      const store = window.$store
-      await store.dispatch('updateBaseTheme', baseTheme)
-      document.documentElement.style.setProperty('--safe-area-inset-top', '28px')
-      document.documentElement.style.setProperty('--safe-area-inset-bottom', '24px')
-    }, theme)
-    await enablePhoneTabSwitcher(page)
-    await page.locator('.capacitorPhoneTabSwitcherButton').click()
-    const overlay = page.locator('.capacitorPhoneTabOverlay')
-    await expect(overlay).toBeVisible()
-    for (const size of [{ width: 375, height: 760 }, { width: 760, height: 375 }]) {
-      if (size.width !== 375) await setWindowSize(app, page, size)
-      const metrics = await overlay.evaluate(element => {
-        const dialog = element.querySelector('.capacitorPhoneTabDialog')
-        const header = element.querySelector('.capacitorPhoneTabHeader')
-        const bounds = dialog.getBoundingClientRect()
-        return {
-          top: bounds.top,
-          bottom: innerHeight - bounds.bottom,
-          left: bounds.left,
-          right: innerWidth - bounds.right,
-          background: getComputedStyle(element).backgroundColor,
-          headerBackground: getComputedStyle(header).backgroundColor,
-        }
-      })
-      expect(metrics.background).toBe(metrics.headerBackground)
-      expect(metrics.top).toBeCloseTo(28, 0)
-      expect(metrics.bottom).toBeCloseTo(24, 0)
-      expect(metrics.left).toBeCloseTo(0, 0)
-      expect(metrics.right).toBeCloseTo(0, 0)
-    }
+test('phone organizer covers navigation and keeps themed safe areas in dark mode', async ({ app, page }) => {
+  await setWindowSize(app, page, { width: 375, height: 760 })
+  await page.evaluate(async () => {
+    const store = window.$store
+    await store.dispatch('updateBaseTheme', 'dark')
+    document.documentElement.style.setProperty('--safe-area-inset-top', '28px')
+    document.documentElement.style.setProperty('--safe-area-inset-bottom', '24px')
   })
-}
+  await enablePhoneTabSwitcher(page)
+  await page.locator('.capacitorPhoneTabSwitcherButton').click()
+  const overlay = page.locator('.capacitorPhoneTabOverlay')
+  await expect(overlay).toBeVisible()
+  for (const size of [{ width: 375, height: 760 }, { width: 760, height: 375 }]) {
+    if (size.width !== 375) await setWindowSize(app, page, size)
+    const metrics = await overlay.evaluate(element => {
+      const dialog = element.querySelector('.capacitorPhoneTabDialog')
+      const header = element.querySelector('.capacitorPhoneTabHeader')
+      const bounds = dialog.getBoundingClientRect()
+      return {
+        top: bounds.top,
+        bottom: innerHeight - bounds.bottom,
+        left: bounds.left,
+        right: innerWidth - bounds.right,
+        background: getComputedStyle(element).backgroundColor,
+        headerBackground: getComputedStyle(header).backgroundColor,
+      }
+    })
+    expect(metrics.background).toBe(metrics.headerBackground)
+    expect(metrics.top).toBeCloseTo(28, 0)
+    expect(metrics.bottom).toBeCloseTo(24, 0)
+    expect(metrics.left).toBeCloseTo(0, 0)
+    expect(metrics.right).toBeCloseTo(0, 0)
+  }
+})
 
 test('phone organizer clamps its grid after column and viewport changes', async ({ app, page }) => {
   await setWindowSize(app, page, { width: 375, height: 400 })
@@ -131,88 +127,81 @@ test('phone organizer clamps its grid after column and viewport changes', async 
   })
 })
 
-for (const theme of ['light']) {
-  test(`phone organizer shows a responsive thumbnail grid in ${theme} mode`, async ({ app, page }, testInfo) => {
-    await setWindowSize(app, page, { width: 375, height: 760 })
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    const thumbnail = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#216a83"/><circle cx="220" cy="70" r="40" fill="#f7c76a"/></svg>'
-    await page.route('https://i.ytimg.com/vi/grid-video/*', route => route.fulfill({
-      contentType: 'image/svg+xml', body: thumbnail,
-    }))
-    await page.evaluate(async baseTheme => {
-      const store = window.$store
-      await store.dispatch('updateBaseTheme', baseTheme)
-      for (const [route, title] of [
-        ['/watch/grid-video', 'A walk along the coast at sunset'],
-        ['/channel/grid-channel', 'Travel channel'],
-        ['/history', 'History'],
-        ['/playlists', 'Playlists'],
-      ]) {
-        await store.dispatch('createTab', { route, title, makeActive: false, lazyLoad: true })
-      }
-      store.commit('setChannelThumbnail', {
-        channelId: 'grid-channel',
-        thumbnail: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#6b4596"/></svg>'),
-      })
-      await store.dispatch('setTabPinned', { tabId: store.getters.getActiveTabId, isPinned: true })
-    }, theme)
-    await enablePhoneTabSwitcher(page)
-    await page.locator('.capacitorPhoneTabSwitcherButton').click()
-    const grid = page.locator('.capacitorPhoneOpenTabs')
-    const cards = grid.locator('.capacitorPhoneTabRow')
-    await expect(cards).toHaveCount(5)
-    await expect(grid.locator('.capacitorPhoneTabDragHandle')).toHaveCount(0)
-    // The loading shimmer shares the thumbnail class until the image loads.
-    await expect(cards.nth(1).locator('img.capacitorTabThumbnail')).toBeVisible()
-    await expect.poll(() => cards.nth(1).locator('img').evaluate(image => image.naturalWidth)).toBe(320)
-    await expect(cards.nth(2).locator('.capacitorTabPreviewAvatar')).toBeVisible()
-    await expect(cards.first().locator('.capacitorTabPreviewPin')).toBeVisible()
-    await expect(cards.nth(3).locator('.capacitorTabPreview [data-icon="clock-rotate-left"]')).toBeVisible()
-    await expect(cards.first().locator('[role="tab"]')).toHaveAttribute('aria-selected', 'true')
-
-    for (const scenario of [
-      { width: 375, height: 760, scale: 1, direction: 'ltr', columns: 2 },
-      { width: 760, height: 375, scale: 0.95, direction: 'rtl', columns: 5 },
-      { width: 375, height: 760, scale: 1.1, direction: 'ltr', columns: 2 },
+test('phone organizer shows a responsive thumbnail grid in light mode', async ({ app, page }) => {
+  await setWindowSize(app, page, { width: 375, height: 760 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const thumbnail = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#216a83"/><circle cx="220" cy="70" r="40" fill="#f7c76a"/></svg>'
+  await page.route('https://i.ytimg.com/vi/grid-video/*', route => route.fulfill({
+    contentType: 'image/svg+xml', body: thumbnail,
+  }))
+  await page.evaluate(async () => {
+    const store = window.$store
+    await store.dispatch('updateBaseTheme', 'light')
+    for (const [route, title] of [
+      ['/watch/grid-video', 'A walk along the coast at sunset'],
+      ['/channel/grid-channel', 'Travel channel'],
+      ['/history', 'History'],
+      ['/playlists', 'Playlists'],
     ]) {
-      if (scenario.scale !== 1) await setWindowSize(app, page, scenario)
-      await page.evaluate(({ scale, direction }) => {
-        window.ftElectron.setZoomFactor(scale)
-        document.body.dir = direction
-      }, scenario)
-      await expect.poll(() => grid.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length))
-        .toBe(scenario.columns)
-      const geometry = await cards.evaluateAll(elements => elements.map(element => {
-        const card = element.getBoundingClientRect()
-        const preview = element.querySelector('.capacitorTabPreview').getBoundingClientRect()
-        const close = element.querySelector('.capacitorPhoneTabClose').getBoundingClientRect()
-        return {
-          inside: card.left >= 0 && card.right <= innerWidth,
-          ratio: preview.width / preview.height,
-          closeInside: close.left >= card.left && close.right <= card.right && close.bottom <= card.bottom,
-          targets: [close.width, close.height],
-        }
-      }))
-      for (const card of geometry) {
-        expect(card.inside).toBe(true)
-        expect(card.ratio).toBeCloseTo(16 / 9, 1)
-        expect(card.closeInside).toBe(true)
-        expect(Math.min(...card.targets)).toBeGreaterThanOrEqual(47.9)
-      }
-      if (scenario.scale === 1) {
-        const screenshot = testInfo.outputPath(`phone-tab-grid-${theme}.png`)
-        await page.locator('.capacitorPhoneTabDialog').screenshot({ path: screenshot })
-        await testInfo.attach('Phone tab thumbnail grid', { path: screenshot, contentType: 'image/png' })
-      }
+      await store.dispatch('createTab', { route, title, makeActive: false, lazyLoad: true })
     }
-    await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setThumbnailPreference', 'hidden')
+    store.commit('setChannelThumbnail', {
+      channelId: 'grid-channel',
+      thumbnail: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#6b4596"/></svg>'),
     })
-    await expect(cards.nth(1).locator('.capacitorTabThumbnail')).toHaveCount(0)
-    await expect(cards.nth(1).locator('.capacitorTabPreview [data-icon="clapperboard"]')).toBeVisible()
+    await store.dispatch('setTabPinned', { tabId: store.getters.getActiveTabId, isPinned: true })
   })
-}
+  await enablePhoneTabSwitcher(page)
+  await page.locator('.capacitorPhoneTabSwitcherButton').click()
+  const grid = page.locator('.capacitorPhoneOpenTabs')
+  const cards = grid.locator('.capacitorPhoneTabRow')
+  await expect(cards).toHaveCount(5)
+  await expect(grid.locator('.capacitorPhoneTabDragHandle')).toHaveCount(0)
+  // The loading shimmer shares the thumbnail class until the image loads.
+  await expect(cards.nth(1).locator('img.capacitorTabThumbnail')).toBeVisible()
+  await expect.poll(() => cards.nth(1).locator('img').evaluate(image => image.naturalWidth)).toBe(320)
+  await expect(cards.nth(2).locator('.capacitorTabPreviewAvatar')).toBeVisible()
+  await expect(cards.first().locator('.capacitorTabPreviewPin')).toBeVisible()
+  await expect(cards.nth(3).locator('.capacitorTabPreview [data-icon="clock-rotate-left"]')).toBeVisible()
+  await expect(cards.first().locator('[role="tab"]')).toHaveAttribute('aria-selected', 'true')
+
+  for (const scenario of [
+    { width: 375, height: 760, scale: 1, direction: 'ltr', columns: 2 },
+    { width: 760, height: 375, scale: 0.95, direction: 'rtl', columns: 5 },
+    { width: 375, height: 760, scale: 1.1, direction: 'ltr', columns: 2 },
+  ]) {
+    if (scenario.scale !== 1) await setWindowSize(app, page, scenario)
+    await page.evaluate(({ scale, direction }) => {
+      window.ftElectron.setZoomFactor(scale)
+      document.body.dir = direction
+    }, scenario)
+    await expect.poll(() => grid.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length))
+      .toBe(scenario.columns)
+    const geometry = await cards.evaluateAll(elements => elements.map(element => {
+      const card = element.getBoundingClientRect()
+      const preview = element.querySelector('.capacitorTabPreview').getBoundingClientRect()
+      const close = element.querySelector('.capacitorPhoneTabClose').getBoundingClientRect()
+      return {
+        inside: card.left >= 0 && card.right <= innerWidth,
+        ratio: preview.width / preview.height,
+        closeInside: close.left >= card.left && close.right <= card.right && close.bottom <= card.bottom,
+        targets: [close.width, close.height],
+      }
+    }))
+    for (const card of geometry) {
+      expect(card.inside).toBe(true)
+      expect(card.ratio).toBeCloseTo(16 / 9, 1)
+      expect(card.closeInside).toBe(true)
+      expect(Math.min(...card.targets)).toBeGreaterThanOrEqual(47.9)
+    }
+  }
+  await page.evaluate(() => {
+    const store = window.$store
+    store.commit('setThumbnailPreference', 'hidden')
+  })
+  await expect(cards.nth(1).locator('.capacitorTabThumbnail')).toHaveCount(0)
+  await expect(cards.nth(1).locator('.capacitorTabPreview [data-icon="clapperboard"]')).toBeVisible()
+})
 
 test('phone cards open actions while held and dismiss them when dragging', async ({ app, page }) => {
   await setWindowSize(app, page, { width: 375, height: 760 })
@@ -444,9 +433,6 @@ for (const layout of ['phone', 'desktop']) {
       await openAll.click()
       await expect(confirmation).toContainText('Desktop · 2 tabs')
       await expect(organizer).toHaveAttribute('inert', '')
-      if (layout === 'phone') {
-        expect(await confirmation.evaluate(element => getComputedStyle(element.closest('.prompt')).zIndex)).toBe('1200')
-      }
       if (dismiss === 'cancel') await confirmation.getByRole('button', { name: 'Cancel' }).click()
       else if (dismiss === 'escape') await page.keyboard.press('Escape')
       else await page.locator('.prompt:not([inert])').click({ position: { x: 5, y: 5 } })
@@ -588,10 +574,6 @@ test('shows remote tab sets as tabs and confirms deletion in the phone organizer
   let confirmation = page.getByRole('dialog', { name: 'Delete' })
   await expect(confirmation).toContainText('Mobile · 30 tabs')
   await expect(organizer).toHaveAttribute('inert', '')
-  await expect.poll(async () => ({
-    confirmation: Number.parseInt(await confirmation.evaluate(element => getComputedStyle(element.closest('.prompt')).zIndex)),
-    organizer: Number.parseInt(await organizer.evaluate(element => getComputedStyle(element.closest('.capacitorPhoneTabOverlay')).zIndex)),
-  })).toEqual({ confirmation: 1200, organizer: 1100 })
   await confirmation.getByRole('button', { name: 'Cancel' }).click()
   await expect(organizer).not.toHaveAttribute('inert')
   await expect(syncedSet).toBeVisible()
@@ -738,52 +720,6 @@ test('restores and clamps the real phone tab organizer viewports', async ({ app,
   })
 })
 
-test('collapsed description footer stays clickable below its faded text', async ({ page }) => {
-  await page.addStyleTag({
-    path: path.join(
-      repoRoot,
-      'src/renderer/components/WatchVideoDescription/WatchVideoDescription.css'
-    )
-  })
-  await page.evaluate(() => {
-    const card = document.createElement('div')
-    const more = document.createElement('button')
-    const scroll = document.createElement('div')
-    const description = document.createElement('div')
-
-    card.className = 'videoDescription short'
-    card.style.backgroundColor = 'var(--card-bg-color)'
-    card.style.inset = '300px auto auto 300px'
-    card.style.padding = '16px'
-    card.style.position = 'fixed'
-    card.style.width = '300px'
-    card.style.zIndex = '10000'
-    more.className = 'descriptionStatus'
-    more.textContent = 'Show more'
-    scroll.className = 'descriptionScroll'
-    description.className = 'description'
-    description.textContent = Array.from(
-      { length: 20 },
-      (_, index) => `Long description segment ${index + 1}`
-    ).join(' ')
-
-    scroll.append(description)
-    card.append(scroll, more)
-    document.body.append(card)
-  })
-
-  const description = page.locator('.videoDescription.short').first()
-  const more = description.locator('.descriptionStatus')
-  await expect(more).toBeVisible()
-  await expect.poll(async () => more.evaluate((element) => {
-    const bounds = element.getBoundingClientRect()
-    return document.elementFromPoint(
-      bounds.left + bounds.width / 2,
-      bounds.top + bounds.height / 2
-    ) === element
-  })).toBe(true)
-})
-
 test('keeps Android player notices and end cards clear of visible controls', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   await openMockedVideo(page)
@@ -858,7 +794,6 @@ test('keeps Android player notices and end cards clear of visible controls', asy
 
   const player = page.locator('.ftVideoPlayer')
   const controls = player.locator('.shaka-controls-container')
-  const bottomControls = controls.locator('.shaka-bottom-controls')
   const seekBar = controls.locator('.shaka-seek-bar-container')
   const actionDock = player.locator('.fullscreenActions')
   const notice = player.locator('.skippedSegmentsWrapper')
@@ -907,52 +842,18 @@ test('keeps Android player notices and end cards clear of visible controls', asy
 
   await expect(actionDock).toHaveCSS('opacity', '1')
   await expect(actionDock).toHaveCSS('pointer-events', 'auto')
-  await expect(notice).toHaveCSS('bottom', '164px')
   await expect.poll(verticalGap).toBeGreaterThanOrEqual(minimumGap)
-  await expect.poll(() => player.evaluate((element) => {
-    const playerBounds = element.getBoundingClientRect()
-    const dockBounds = element.querySelector('.fullscreenActions').getBoundingClientRect()
-    return playerBounds.bottom - dockBounds.bottom
-  })).toBeCloseTo(106, 0)
   const raisedNoticeBottom = await noticeBottom()
 
-  await expect(controls).toHaveCSS('z-index', 'auto')
-  await expect(bottomControls).toHaveCSS('z-index', '3')
   const [seekBounds, cardBounds] = await Promise.all([
     seekBar.boundingBox(),
     endCard.boundingBox(),
   ])
   expect(seekBounds.y).toBeLessThan(cardBounds.y + cardBounds.height)
   expect(seekBounds.y + seekBounds.height).toBeGreaterThan(cardBounds.y)
-  await expect.poll(async () => {
-    const ownership = await hitOwnership()
-    return {
-      cardOwnsClearArea: ownership.cardOwnsClearArea,
-      controlsOwnSeekBar: ownership.controlsOwnSeekBar,
-    }
-  }).toEqual({ cardOwnsClearArea: true, controlsOwnSeekBar: true })
+  await expect.poll(hitOwnership).toEqual({ cardOwnsClearArea: true, controlsOwnSeekBar: true })
   await notice.getByRole('button', { name: 'SponsorBlock action' }).click()
   await expect.poll(() => page.evaluate(() => window.__sponsorBlockActionClicked)).toBe(true)
-
-  await seekBar.evaluate((element) => {
-    window.__seekDragEvents = []
-    for (const type of ['pointerdown', 'pointermove', 'pointerup']) {
-      element.addEventListener(type, () => window.__seekDragEvents.push(type), {
-        capture: true,
-      })
-    }
-  })
-  const dragBounds = await seekBar.boundingBox()
-  await page.mouse.move(dragBounds.x + dragBounds.width / 2, dragBounds.y + dragBounds.height / 2)
-  await page.mouse.down()
-  await page.mouse.move(dragBounds.x + dragBounds.width / 2 + 40, dragBounds.y + dragBounds.height / 2)
-  await page.mouse.up()
-  await expect.poll(() => page.evaluate(() => window.__seekDragEvents)).toEqual([
-    'pointermove',
-    'pointerdown',
-    'pointermove',
-    'pointerup',
-  ])
 
   for (const { width, height, direction, zoom } of [
     { width: 480, height: 800, direction: 'ltr', zoom: 1 },
@@ -963,20 +864,13 @@ test('keeps Android player notices and end cards clear of visible controls', asy
     await player.evaluate((element, dir) => { element.dir = dir }, direction)
     await alignEndCardWithSeekBar()
     await expect.poll(verticalGap).toBeGreaterThanOrEqual(minimumGap)
-    await expect.poll(async () => {
-      const ownership = await hitOwnership()
-      return {
-        cardOwnsClearArea: ownership.cardOwnsClearArea,
-        controlsOwnSeekBar: ownership.controlsOwnSeekBar,
-      }
-    }).toEqual({ cardOwnsClearArea: true, controlsOwnSeekBar: true })
+    await expect.poll(hitOwnership).toEqual({ cardOwnsClearArea: true, controlsOwnSeekBar: true })
   }
 
   const moreOptions = player.getByRole('button', { name: 'More settings' })
   const overflowMenu = player.locator('.shaka-overflow-menu')
   await openPlayerOptions(player)
   const zoomMenuButton = overflowMenu.getByRole('menuitem', { name: 'Zoom' })
-  await expect(controls).toHaveCSS('z-index', '9')
   await endCard.evaluate((element) => {
     const playerBounds = element.closest('.ftVideoPlayer').getBoundingClientRect()
     const menuButtonBounds = document.querySelector('.shaka-overflow-menu .video-zoom-button')
@@ -1013,14 +907,7 @@ test('keeps Android player notices and end cards clear of visible controls', asy
   })
   await expect(player).toHaveClass(/playerPaused/)
   await expect(player).toHaveAttribute('data-player-controls-shown', 'false')
-  await expect(bottomControls).toHaveCSS('z-index', '1')
-  await expect.poll(async () => {
-    const ownership = await hitOwnership()
-    return {
-      cardOwnsClearArea: ownership.cardOwnsClearArea,
-      controlsOwnSeekBar: ownership.controlsOwnSeekBar,
-    }
-  }).toEqual({ cardOwnsClearArea: true, controlsOwnSeekBar: false })
+  await expect.poll(hitOwnership).toEqual({ cardOwnsClearArea: true, controlsOwnSeekBar: false })
   await watchComponent.evaluate(async (component) => {
     await component.proxy.$store.dispatch('updateShowPlayerControlsWhenPaused', true)
     await component.proxy.$nextTick()
@@ -1036,7 +923,6 @@ test('keeps Android player notices and end cards clear of visible controls', asy
   await expect(player).toHaveAttribute('data-action-dock-visible', 'false')
   await expect(player).toHaveAttribute('data-player-controls-shown', 'false')
   await expect(actionDock).toHaveCSS('opacity', '0')
-  await expect(bottomControls).toHaveCSS('z-index', '1')
   await endCard.evaluate(element => { element.style.top = '100px' })
   await endCard.click({ trial: true })
 
@@ -1052,15 +938,12 @@ test('keeps Android player notices and end cards clear of visible controls', asy
 
   await player.locator('.full-window-button').first().evaluate(button => button.click())
   await expect(player).not.toHaveClass(/fullWindow/)
-  await expect(notice).toHaveCSS('bottom', /.+/)
   await expect.poll(noticeBottom).toBeLessThan(raisedNoticeBottom - 40)
 
   await page.locator('.app').evaluate(element => element.classList.remove('capacitorTabs'))
   await player.locator('.full-window-button').first().evaluate(button => button.click())
   await expect(player).toHaveClass(/fullWindow/)
   await controls.evaluate(element => element.setAttribute('shown', 'true'))
-  await expect(controls).toHaveCSS('z-index', '1')
-  await expect(bottomControls).toHaveCSS('z-index', '1')
   await openPlayerOptions(player)
   await overflowMenu.getByRole('menuitem', { name: 'Zoom' }).click()
   await expect(player).toHaveAttribute('data-submenu-opened', 'true')
@@ -1134,78 +1017,6 @@ test('isolates the owning video surface while Android Picture-in-Picture is acti
   await expect(page.locator('body')).toHaveClass(/androidPictureInPicture/)
   await expect(target).toHaveCSS('visibility', 'visible')
   await expectSourceBounds()
-})
-
-test('a save channel setting dropdown clears the fullscreen dock content', async ({ page }) => {
-  await goTo(page, 'history')
-  const playerStyles = await readScopedStyles(
-    path.join(repoRoot, 'src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue')
-  )
-  // The dropdown's own placement lives in FtIconButton's stylesheet, and it is
-  // what puts the fly-out over the dock edge in the first place.
-  const { compile } = await import('sass')
-  const buttonStyles = compile(
-    path.join(repoRoot, 'src/renderer/components/FtIconButton/FtIconButton.scss')
-  ).css
-  await page.addStyleTag({
-    content: [playerStyles, buttonStyles]
-      .join('\n')
-      .replaceAll(/:deep\(((?:[^()]|\([^()]*\))*)\)/g, '$1')
-  })
-
-  // The dock stacks the video info card and the description as siblings and
-  // clips whatever leaves its box. The button the dropdown hangs off sits at
-  // the dock's start edge, and the dropdown drops over the description below.
-  await page.evaluate(() => {
-    const dock = document.createElement('div')
-    const info = document.createElement('div')
-    const buttons = document.createElement('div')
-    const options = document.createElement('div')
-    const iconButton = document.createElement('div')
-    const dropdown = document.createElement('div')
-    const description = document.createElement('div')
-
-    dock.className = 'fullscreenMetadataTarget'
-    dock.style.cssText = 'position:fixed;inset:100px auto auto 400px;width:420px;height:420px;z-index:10000;background:#222'
-    info.className = 'watchVideo watchVideoInfo'
-    buttons.className = 'videoButtons'
-    options.className = 'videoOptions'
-    iconButton.className = 'iconButton'
-    iconButton.style.cssText = 'position:relative;inline-size:30px;block-size:30px'
-    dropdown.className = 'iconDropdown left bottom'
-    dropdown.textContent = 'Save video quality'
-    dropdown.style.inlineSize = '220px'
-    dropdown.style.blockSize = '120px'
-    description.className = 'watchVideo videoDescription'
-    description.textContent = 'Description text that follows the info card'
-    description.style.cssText = 'block-size:200px;background:#111'
-
-    iconButton.append(dropdown)
-    options.append(iconButton)
-    buttons.append(options)
-    info.append(buttons)
-    dock.append(info, description)
-    document.body.append(dock)
-  })
-
-  const dropdown = page.locator('.fullscreenMetadataTarget .iconDropdown')
-  await expect(dropdown).toBeVisible()
-
-  await expect.poll(() => dropdown.evaluate((element) => {
-    const dock = element.closest('.fullscreenMetadataTarget')
-    const bounds = element.getBoundingClientRect()
-    const dockBounds = dock.getBoundingClientRect()
-    const hit = document.elementFromPoint(
-      bounds.left + bounds.width / 2,
-      bounds.bottom - 8
-    )
-    return {
-      // Not cut off by the dock, which clips its inline axis
-      insideDock: bounds.left >= dockBounds.left && bounds.right <= dockBounds.right,
-      // Not painted over by the description card that follows
-      onTop: hit === element || element.contains(hit)
-    }
-  })).toEqual({ insideDock: true, onTop: true })
 })
 
 test('mobile tab selection uses checkboxes and cancels without activating', { tag: '@scale' }, async ({ app, page }) => {

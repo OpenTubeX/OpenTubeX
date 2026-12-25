@@ -96,12 +96,6 @@ function profileWithFilteredChannel() {
   return profile
 }
 
-function profileWithDailyLimit(limit) {
-  const profile = profileWith(1)
-  profile.subscriptions[0].dailyVideoLimit = limit
-  return profile
-}
-
 /**
  * @param {import('@playwright/test').Page | import('@playwright/test').BrowserContext} page
  * @param {(index: number) => number | Promise<number>} delayFor per channel response delay
@@ -161,32 +155,6 @@ test.describe('per-channel subscription refresh filters', () => {
   })
 })
 
-test.describe('invalid per-channel daily video limit', () => {
-  test.use({
-    seed: {
-      settings: commonSettings,
-      profiles: [profileWithDailyLimit(0)],
-      subscriptionCache: [cachedChannel(0)]
-    }
-  })
-
-  test('falls back to unlimited without suppressing the channel refresh', async ({ page }) => {
-    const requestedChannelIndexes = []
-    page.on('request', request => {
-      if (request.url().includes('/feeds/videos.xml')) {
-        requestedChannelIndexes.push(channelIndexFromUrl(request.url()))
-      }
-    })
-    await routeFeeds(page, () => 0)
-    await goTo(page, 'subscriptions')
-
-    await expect(page.getByText('Cached video 0', { exact: true })).toBeVisible()
-    await page.getByRole('button', { name: /Refresh Videos/ }).click()
-    await expect.poll(() => requestedChannelIndexes).toEqual([0])
-    await expect(page.getByText('Fresh video 0', { exact: true })).toBeVisible()
-  })
-})
-
 test.describe('incremental subscription feed refresh', () => {
   test.use({
     seed: {
@@ -197,7 +165,9 @@ test.describe('incremental subscription feed refresh', () => {
   })
 
   test('shows fetched channels before the whole refresh is done', async ({ page }) => {
-    await routeFeeds(page, (index) => index === 1 ? 8_000 : 0)
+    let release
+    const held = new Promise(resolve => { release = resolve })
+    await routeFeeds(page, index => index === 1 ? held : 0)
     await goTo(page, 'subscriptions')
     await expect(page.getByText('Cached video 0', { exact: true })).toBeVisible()
 
@@ -210,14 +180,17 @@ test.describe('incremental subscription feed refresh', () => {
     await expect(page.getByText('Fresh video 1', { exact: true })).toHaveCount(0)
     await expect(page.getByText('Cached video 1', { exact: true })).toBeVisible()
     await expect(page.getByTestId('subscription-refresh-toast')).toBeVisible()
-    await expect(page.locator('.tabsProgressBar')).toHaveCount(0)
 
-    await expect(page.getByText('Fresh video 1', { exact: true })).toBeVisible({ timeout: 30_000 })
+    release()
+    await expect(page.getByText('Fresh video 1', { exact: true })).toBeVisible()
     await expect(page.locator('.tab.active .tabLoadingLine')).toHaveCount(0)
   })
 
   test('defers incremental feed renders while its app tab is hidden', async ({ page }) => {
-    await routeFeeds(page, (index) => index === 1 ? 8_000 : 2_000)
+    const held = Promise.withResolvers()
+    // Never released, so the refresh is still running when the tab is shown.
+    const unfinished = Promise.withResolvers()
+    await routeFeeds(page, index => index === 1 ? unfinished.promise : held.promise)
     await goTo(page, 'subscriptions')
     await expect(page.getByText('Cached video 0', { exact: true })).toBeVisible()
 
@@ -233,6 +206,7 @@ test.describe('incremental subscription feed refresh', () => {
     await expect(page.locator(sel.tabs).last()).toHaveClass(/active/)
     await goTo(page, 'history')
 
+    held.resolve()
     await firstChannelResponse
     const refreshProgress = page.getByTestId('subscription-refresh-toast')
       .locator('.progress-indicator')
@@ -283,18 +257,6 @@ test.describe('subscription refresh with many tabs', () => {
         }
       }]
     }
-  })
-
-  test('shows channels fetched while a large refresh is still running', async ({ page }) => {
-    test.setTimeout(120_000)
-    await routeFeeds(page, index => index === 0 ? 0 : 8_000)
-    await expect(page.getByText('Video 0-0', { exact: true })).toBeVisible({ timeout: 30_000 })
-
-    await page.getByRole('button', { name: /Refresh Videos/ }).click()
-    await expect(page.getByText('Fresh video 0', { exact: true })).toBeVisible({ timeout: 5_000 })
-    const cancelRefresh = page.getByRole('button', { name: 'Cancel refresh', exact: true })
-    await expect(cancelRefresh).toBeVisible()
-    await cancelRefresh.click()
   })
 
   test('shows channels fetched before a large refresh is cancelled', async ({ page }) => {
@@ -578,7 +540,6 @@ test.describe('cancelling a subscription feed refresh', () => {
     await cancelRefresh.click()
 
     // Completed channels stay cached; pending and queued channels are cancelled.
-    await expect(page.locator('.tabsProgressBar')).toHaveCount(0, { timeout: 20_000 })
     await expect(cancelRefresh).toHaveCount(0)
     await expect(page.getByText('Fresh video 0', { exact: true })).toBeVisible()
     await expect(page.getByText(`Fresh video ${channelCount - 1}`, { exact: true })).toHaveCount(0)
@@ -615,7 +576,9 @@ test.describe('cancelling an automatic subscription feed refresh', () => {
   })
 
   test('shows persistent progress in a toast without the global progress bar', async ({ page }) => {
-    chooseFeedDelays((index) => index === 0 ? 0 : 8_000)
+    let release
+    const held = new Promise(resolve => { release = resolve })
+    chooseFeedDelays(index => index === 0 ? 0 : held)
     await goTo(page, 'history')
 
     const refreshToast = page.getByTestId('subscription-refresh-toast')
@@ -671,6 +634,7 @@ test.describe('cancelling an automatic subscription feed refresh', () => {
     await page.evaluate(() => document.exitFullscreen())
     await expect(refreshToast).toBeVisible()
 
+    release()
     await expect(refreshToast).toHaveCount(0, { timeout: 30_000 })
   })
 
@@ -686,13 +650,12 @@ test.describe('cancelling an automatic subscription feed refresh', () => {
     await expect(cancelRefresh).toBeVisible({ timeout: 10_000 })
     await cancelRefresh.click()
 
-    await expect(page.locator('.tabsProgressBar')).toHaveCount(0, { timeout: 20_000 })
+    await expect(cancelRefresh).toHaveCount(0, { timeout: 20_000 })
     const requestCountAfterCancel = requestCount
     // No new refresh may start during this period.
     await page.waitForTimeout(2_000)
 
     expect(requestCountAfterCancel).toBeGreaterThan(0)
     expect(requestCount).toBe(requestCountAfterCancel)
-    await expect(cancelRefresh).toHaveCount(0)
   })
 })

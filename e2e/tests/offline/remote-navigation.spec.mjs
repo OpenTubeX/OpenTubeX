@@ -22,7 +22,7 @@ async function useTelevision(page) {
   await expect(page.locator('html')).toHaveClass(/\bappTelevision\b/)
 }
 
-test('a TV remote plays and seeks from the video and moves the focus around it', async ({ app, attachScreenshot, page }) => {
+test('a TV remote plays and seeks from the video and moves the focus around it', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   await useTelevision(page)
   const video = await openMockedVideo(page)
@@ -34,7 +34,6 @@ test('a TV remote plays and seeks from the video and moves the focus around it',
   await container.focus()
   await page.keyboard.press('Enter')
   await expect.poll(() => video.evaluate(element => element.paused)).toBe(true)
-  await attachScreenshot('focused video on a TV')
 
   let start = await time()
   await page.keyboard.press('ArrowRight')
@@ -208,7 +207,7 @@ test.describe('with a quick bookmark playlist', () => {
 
   const watchLaterIds = page => page.evaluate(() => window.$store.getters.getPlaylist('watchLater').videos.map(video => video.videoId))
 
-  test('a held TV remote\'s center and one more press save a video to the quick bookmark playlist, and the same remove it', async ({ page, attachScreenshot }) => {
+  test('a held TV remote\'s center and one more press save a video to the quick bookmark playlist, and the same remove it', async ({ page }) => {
     await goTo(page, 'history')
     await page.evaluate(() => window.$store.dispatch('updateActiveQuickBookmarkTarget', 'watchLater'))
     await useTelevision(page)
@@ -224,7 +223,6 @@ test.describe('with a quick bookmark playlist', () => {
       await expect(menu).toBeVisible()
       await expect(quickBookmark).toBeFocused()
       await expect(quickBookmark).toHaveAttribute('aria-checked', String(!saved))
-      if (saved) await attachScreenshot('held video menu on a TV, the quick bookmark focused')
       await page.keyboard.press('Enter')
       await expect(menu).toHaveCount(0)
       await expect.poll(() => watchLaterIds(page)).toEqual(saved ? ['jNQXAC9IVRw'] : [])
