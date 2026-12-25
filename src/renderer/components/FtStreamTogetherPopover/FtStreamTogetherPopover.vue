@@ -76,7 +76,8 @@ import FtRetryImage from '../FtRetryImage.vue'
 
 import store from '../../store'
 import { getFullscreenLayer, onFullscreenLayerChange } from '../../helpers/fullscreenLayer'
-import { placePopup, snapToDevicePixels, trackPopupPlacement } from '../../helpers/popupPlacement'
+import { freezeFollowingPosition, getFollowingPosition } from '../../helpers/anchoredPosition'
+import { placePopup, trackPopupPlacement } from '../../helpers/popupPlacement'
 import { useTabContext } from '../../tabs/TabContext'
 import { getPlatformChannelRoute } from '../../../platforms/routes'
 
@@ -113,6 +114,7 @@ const props = defineProps({
 
 const { t } = useI18n()
 const id = useId()
+const anchor = `--stream-together-${id}`
 const popover = useTemplateRef('popover')
 const layer = shallowRef(document.body)
 // The list renders once it first opens, so cards that are never hovered add nothing
@@ -158,7 +160,7 @@ async function open({ pin = false, focus = false } = {}) {
     element.showPopover()
     await position()
     if (!isOpen) return
-    stopTracking = trackPopupPlacement(props.target, element, position)
+    stopTracking = trackPopupPlacement(props.target, element, position, { ancestorScroll: true })
   }
   if (focus) {
     await nextTick()
@@ -180,6 +182,8 @@ function close() {
   removeFullscreenListener = null
   stopTracking?.()
   stopTracking = null
+  if (popover.value) freezeFollowingPosition(popover.value)
+  props.target?.style.removeProperty('anchor-name')
   try {
     popover.value?.hidePopover()
   } catch {
@@ -205,8 +209,7 @@ async function position() {
   })
   if (request !== placeRequest || !isOpen) return
   placement.value = result.side === 'top' ? 'above' : 'below'
-  element.style.left = `${snapToDevicePixels(result.left)}px`
-  element.style.top = `${snapToDevicePixels(result.top)}px`
+  Object.assign(element.style, getFollowingPosition(element, target, anchor, result, GAP_PX))
   element.style.maxBlockSize = result.maxHeight === null ? '' : `${result.maxHeight}px`
 }
 
@@ -282,6 +285,7 @@ function unbind(target) {
   target.removeEventListener('pointerenter', handlePointerEnter)
   target.removeEventListener('pointerleave', handlePointerLeave)
   target.removeEventListener('click', handleClick)
+  target.style.removeProperty('anchor-name')
 }
 
 watch(() => props.target, (target, previous) => {

@@ -103,6 +103,44 @@ export function getAnchoredPosition(anchor, triggerRect, left, top, limits, plac
 }
 
 /**
+ * Positions a fixed popup that is placed again whenever its trigger moves. CSS
+ * keeps it at its trigger, since scripts trail behind scrolling. Where the
+ * window's edges push it away, it gets fixed coordinates, so unlike with
+ * useAnchoredViewportBounds it needs no transform, which would become the
+ * containing block of fixed descendants.
+ * @param {HTMLElement} popup
+ * @param {HTMLElement} trigger Gets the anchor-name, which the caller removes
+ * @param {string} anchor
+ * @param {import('./popupPlacement').PopupPlacement} placement
+ * @param {number} gap
+ * @returns {Record<string, string|null>|null} null while CSS already keeps it there
+ */
+export function getFollowingPosition(popup, trigger, anchor, { left, top, height, side, referenceRect }, gap) {
+  const distance = side === 'top' ? referenceRect.top - top - height : top - referenceRect.bottom
+  // CSS only finds anchors that come before the popup in the document.
+  const anchored = supportsAnchorPositioning && Math.abs(distance - gap) <= 1 &&
+    (trigger.compareDocumentPosition(popup) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+  if (!anchored) return { positionAnchor: null, left: `${left}px`, top: `${top}px` }
+
+  if (popup.style.positionAnchor === anchor && trigger.style.anchorName === anchor) {
+    const rect = getUntransformedRect(popup)
+    if (Math.abs(rect.left - left) <= 1 && Math.abs(rect.top - top) <= 1) return null
+  }
+  trigger.style.anchorName = anchor
+  return getAnchoredPosition(anchor, referenceRect, left, top)
+}
+
+/**
+ * Keeps a closing popup where it is once its trigger loses its anchor-name.
+ * @param {HTMLElement} popup
+ */
+export function freezeFollowingPosition(popup) {
+  if (!popup.style.positionAnchor) return
+  const { left, top } = getUntransformedRect(popup)
+  Object.assign(popup.style, { positionAnchor: '', left: `${left}px`, top: `${top}px` })
+}
+
+/**
  * The translate that moves an anchored popup inside the viewport limits from
  * getAnchoredPosition, which useAnchoredViewportBounds applies.
  * @param {HTMLElement} popup
