@@ -59,7 +59,7 @@ import {
   mergeUpcomingSubscriptionFeedPublished,
   reconcileFetchedSubscriptionEntries
 } from './subscription-entries'
-import { mapConcurrently } from './concurrent-map'
+import { limitConcurrency, mapConcurrently } from './concurrent-map'
 import { waitUnlessAborted } from './abortable'
 import { waitForPageGestures } from './pageGestures'
 import { waitForPlaybackStartup } from './playbackStartup'
@@ -143,6 +143,9 @@ const SUBSCRIPTION_FETCH_BATCH_DELAY_MS = 2000
 // Mobile WebViews deliver native HTTP responses over the UI thread; fewer
 // concurrent fetches keep touch input and tab animations smooth.
 const SUBSCRIPTION_FETCH_CONCURRENCY = process.env.IS_CAPACITOR ? 4 : 8
+// When the channel pages of a whole batch fail at once, their fallbacks to RSS
+// feeds and Invidious take turns.
+const limitFallbacks = limitConcurrency(SUBSCRIPTION_FETCH_CONCURRENCY)
 const RSS_ENRICHMENT_CONCURRENCY = 3
 const UPLOAD_CACHE_ACTIONS = {
   videos: 'updateSubscriptionVideosCacheByChannel',
@@ -655,13 +658,14 @@ function getSubscriptionFetchConcurrency(feed) {
  *  the channels that failed in the first pass, with their errors, which are only listed when their retry fails or doesn't run
  * @param {boolean} retrying whether this is the retry pass
  * @param {() => void} onSettled called for each channel that loaded or whose errors were listed
+ * @param {number} concurrency
  */
-async function fetchSubscriptionsConcurrently(channels, fetchChannel, deferred, retrying, onSettled) {
+async function fetchSubscriptionsConcurrently(channels, fetchChannel, deferred, retrying, onSettled, concurrency) {
   const refresh = activeRefresh
   const { signal } = refresh.controller
   await mapConcurrently(
     channels,
-    getSubscriptionFetchConcurrency(refresh.tab),
+    concurrency,
     async channel => {
       await waitForPlaybackStartup(signal)
       await waitForPageGestures(signal)
@@ -695,7 +699,8 @@ async function fetchSubscriptionsConcurrently(channels, fetchChannel, deferred, 
           const preferredBackend = store.getters.getBackendPreference
           await refresh.networkRecovery.run(async useFallback => {
             if (useFallback && usesInvidiousApi(preferredBackend)) showInvidiousFallbackToast(preferredBackend)
-            await fetchChannel(channel, useFallback ? (preferredBackend === 'local' ? 'invidious' : 'local') : preferredBackend)
+            if (useFallback && preferredBackend === 'local') await limitFallbacks(() => fetchChannel(channel, 'invidious'))
+            else await fetchChannel(channel, useFallback ? 'local' : preferredBackend)
             fetched = true
           })
         } else {
@@ -1000,6 +1005,7 @@ async function omitRecentlyFetchedChannels(channels, feed, automatic, t) {
  */
 async function fetchSubscriptionsInBatches(channels, fetchChannel) {
   const refresh = activeRefresh
+  let concurrency = getSubscriptionFetchConcurrency(refresh.tab)
   let fetchedInBatch = 0
   const countFetch = async (channel, backend) => {
     const result = await fetchChannel(channel, backend)
@@ -1025,7 +1031,9 @@ async function fetchSubscriptionsInBatches(channels, fetchChannel) {
 
       fetchedInBatch = 0
       const batch = list.slice(index, index + SUBSCRIPTION_FETCH_BATCH_SIZE)
-      await fetchSubscriptionsConcurrently(batch, countFetch, deferred, retrying, reportProgress)
+      // The refresh applies some settings as they were when it started, and others as they are now
+      concurrency = Math.min(concurrency, getSubscriptionFetchConcurrency(refresh.tab))
+      await fetchSubscriptionsConcurrently(batch, countFetch, deferred, retrying, reportProgress, concurrency)
     }
   }
 
@@ -1779,7 +1787,7 @@ async function getChannelPostsLocal(channel, t) {
 
     if (!removed && store.getters.getBackendPreference === 'local' && store.getters.getBackendFallback) {
       showSubscriptionFallbackToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
-      return await getChannelPostsInvidious(channel, t)
+      return await limitFallbacks(() => getChannelPostsInvidious(channel, t))
     }
 
     return null
@@ -1829,7 +1837,7 @@ async function getChannelVideosLocalScraper(channel, t, failedAttempts = 0) {
 
     switch (failedAttempts) {
       case 0:
-        return await getChannelVideosLocalRSS(channel, t, failedAttempts + 1)
+        return await limitFallbacks(() => getChannelVideosLocalRSS(channel, t, failedAttempts + 1))
       case 1:
         if (store.getters.getBackendFallback) {
           showSubscriptionFallbackToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
@@ -2182,7 +2190,7 @@ async function getChannelLiveLocal(channel, t, failedAttempts = 0) {
 
     switch (failedAttempts) {
       case 0:
-        return await getChannelLiveLocalRSS(channel, t, failedAttempts + 1)
+        return await limitFallbacks(() => getChannelLiveLocalRSS(channel, t, failedAttempts + 1))
       case 1:
         if (store.getters.getBackendFallback) {
           showSubscriptionFallbackToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
