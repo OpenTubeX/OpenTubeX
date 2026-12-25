@@ -177,45 +177,32 @@ function normalizedSearchText(item, definition, locale) {
 }
 
 /**
- * Zero-allocation direct matching for case-sensitive searches: since fields
- * need no normalization, checking them directly avoids WeakMap lookups and
- * per-record wrapper array allocations on every keystroke.
+ * @param {any} item
+ * @param {string[]} fields
+ * @param {number} start
+ * @param {number} end
+ * @param {string} text
+ */
+function fieldsInclude(item, fields, start, end, text) {
+  for (let index = start; index < end; index++) {
+    const value = readField(item, fields[index])
+    if (Array.isArray(value)
+      ? value.some(entry => typeof entry === 'string' && entry.includes(text))
+      : typeof value === 'string' && value.includes(text)) return true
+  }
+  return false
+}
+
+/**
+ * Case-sensitive searches need no normalized text, so they read the fields directly.
  * @param {LocalSearch} search
  * @param {any} item
  * @param {SearchFields} definition
  * @returns {boolean}
  */
-function matchesCaseSensitive(search, item, definition) {
-  const fields = definition.fields
-  const termCount = definition.termCount
-  for (let index = termCount; index < fields.length; index++) {
-    const value = readField(item, fields[index])
-    if (typeof value === 'string') {
-      if (value.includes(search.text)) return true
-    } else if (Array.isArray(value)) {
-      for (let i = 0; i < value.length; i++) {
-        if (typeof value[i] === 'string' && value[i].includes(search.text)) return true
-      }
-    }
-  }
-  const terms = search.terms
-  for (let t = 0; t < terms.length; t++) {
-    const needle = terms[t].text
-    let matched = false
-    for (let index = 0; index < termCount; index++) {
-      const value = readField(item, fields[index])
-      if (typeof value === 'string') {
-        if (value.includes(needle)) { matched = true; break }
-      } else if (Array.isArray(value)) {
-        for (let i = 0; i < value.length; i++) {
-          if (typeof value[i] === 'string' && value[i].includes(needle)) { matched = true; break }
-        }
-        if (matched) break
-      }
-    }
-    if (!matched) return false
-  }
-  return true
+function matchesCaseSensitive({ text, terms }, item, { fields, termCount }) {
+  return fieldsInclude(item, fields, termCount, fields.length, text) ||
+    terms.every(term => fieldsInclude(item, fields, 0, termCount, term.text))
 }
 
 /**
