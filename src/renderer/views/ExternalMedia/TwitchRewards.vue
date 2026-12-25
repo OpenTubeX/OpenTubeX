@@ -9,7 +9,7 @@
         v-if="selected"
         ref="backButton"
         type="button"
-        class="twitchRewardsAction"
+        class="liveChatActionButton"
         :aria-label="t('Back')"
         :title="t('Back')"
         @click="goBack"
@@ -448,4 +448,5 @@ defineExpose({
 })
 </script>
 
+<style scoped src="../../components/WatchVideoLiveChat/chatActionButton.css" />
 <style scoped src="./TwitchRewards.css" />

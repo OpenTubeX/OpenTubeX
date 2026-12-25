@@ -8,171 +8,45 @@
       '--sidebar-panel-max-block-size': chatSize ? `${chatSize}px` : null
     }"
   >
-    <header
-      v-if="fullscreenOverlay"
-      class="liveChatDockHeader"
+    <LiveChatHeader
+      :title="isReplay ? t('Video.Live Chat Replay') : t('Video.Live Chat')"
+      :close-title="closeButtonTitle"
+      :popout-url="isReplay ? '' : `https://www.youtube.com/live_chat?is_popout=1&v=${props.videoId}`"
+      :fullscreen="fullscreenOverlay"
+      @close="emit('close')"
     >
-      <h3>
-        <FtIcon
-          class="liveChatDockTitleIcon"
-          :icon="['fas', 'message']"
-        />
-        {{ isReplay ? t('Video.Live Chat Replay') : t('Video.Live Chat') }}
-      </h3>
-      <div
-        ref="liveChatActionsRef"
-        class="liveChatDockActions"
-        @keydown.esc="closeSettingsMenu"
-      >
-        <button
-          type="button"
-          class="liveChatDockAction"
-          :class="{ active: settingsMenuOpen }"
-          :aria-label="t('Video.Live Chat Settings')"
-          :title="t('Video.Live Chat Settings')"
-          :aria-expanded="String(settingsMenuOpen)"
-          @click="settingsMenuOpen = !settingsMenuOpen"
+      <template #title>
+        <span
+          v-if="!fullscreenOverlay && !hideVideoViews && watchingCount !== null"
+          class="watchingCount"
         >
-          <FtIcon :icon="['fas', 'sliders']" />
-        </button>
-        <a
-          v-if="!isReplay"
-          :href="`https://www.youtube.com/live_chat?is_popout=1&v=${props.videoId}`"
-          :aria-label="t('Video.Popout Live Chat')"
-          :title="t('Video.Popout Live Chat')"
-          target="_blank"
-          class="liveChatDockAction"
-        >
-          <FtIcon :icon="['fas', 'arrow-up-right-from-square']" />
-        </a>
-        <button
-          type="button"
-          class="liveChatDockAction"
-          :aria-label="closeButtonTitle"
-          :title="closeButtonTitle"
-          @click="emit('close')"
-        >
-          <FtIcon :icon="['fas', 'xmark']" />
-        </button>
-        <div
-          v-if="settingsMenuOpen"
-          class="liveChatSettingsMenu panelMenu"
-        >
-          <FtToggleSwitch
-            :label="t('Video.Show Live Chat Timestamps')"
-            :default-value="showLiveChatTimestamps"
-            :compact="true"
-            @change="updateShowLiveChatTimestamps"
-          />
-          <FtToggleSwitch
-            v-if="translationEnabled"
-            :label="t('Video.Translate Chat Automatically')"
-            :default-value="autoTranslateChat"
-            :compact="true"
-            @change="store.dispatch('updateAutoTranslateLiveChat', $event)"
-          />
-          <FtRadioButton
-            v-if="canFilter"
-            :disabled="offline"
-            class="liveChatFilter"
-            :title="t('Video.Chat Filter')"
-            :labels="[t('Video.Top Chat'), t('Video.All Messages')]"
-            :values="['TOP_CHAT', 'LIVE_CHAT']"
-            :model-value="liveChatFilter"
-            @update:model-value="updateLiveChatFilter"
-          />
-        </div>
-      </div>
-    </header>
-    <Teleport
-      v-else
-      :to="phonePanelHeader || 'body'"
-      :disabled="!phonePanelHeader"
-    >
-      <div
-        class="titleContainer"
-      >
-        <h4 class="title">
-          <FtIcon
-            v-if="phonePanelHeader"
-            class="phonePanelTitleIcon"
-            :icon="['fas', 'message']"
-            aria-hidden="true"
-          />{{ isReplay ? t('Video.Live Chat Replay') : t('Video.Live Chat') }}
-          <span
-            v-if="!hideVideoViews && watchingCount !== null"
-            class="watchingCount"
-          >
-            {{ t('Global.Counts.Watching Count', { count: formattedWatchingCount }, watchingCount) }}
-          </span>
-        </h4>
-        <div
-          ref="liveChatActionsRef"
-          class="liveChatActions"
-          @keydown.esc="closeSettingsMenu"
-        >
-          <button
-            type="button"
-            class="liveChatActionButton"
-            :class="{ active: settingsMenuOpen }"
-            :aria-label="t('Video.Live Chat Settings')"
-            :title="t('Video.Live Chat Settings')"
-            :aria-expanded="String(settingsMenuOpen)"
-            @click="settingsMenuOpen = !settingsMenuOpen"
-          >
-            <FtIcon :icon="['fas', 'sliders']" />
-          </button>
-          <a
-            v-if="!isReplay"
-            :href="`https://www.youtube.com/live_chat?is_popout=1&v=${props.videoId}`"
-            :aria-label="t('Video.Popout Live Chat')"
-            :title="t('Video.Popout Live Chat')"
-            target="_blank"
-            class="liveChatActionButton"
-          >
-            <FtIcon :icon="['fas', 'arrow-up-right-from-square']" />
-          </a>
-          <button
-            v-if="!phonePanelHeader"
-            type="button"
-            class="liveChatActionButton"
-            :aria-label="closeButtonTitle"
-            :title="closeButtonTitle"
-            @click="emit('close')"
-          >
-            <FtIcon :icon="['fas', 'xmark']" />
-          </button>
-          <div
-            v-if="settingsMenuOpen"
-            class="liveChatSettingsMenu panelMenu"
-          >
-            <FtToggleSwitch
-              :label="t('Video.Show Live Chat Timestamps')"
-              :default-value="showLiveChatTimestamps"
-              :compact="true"
-              @change="updateShowLiveChatTimestamps"
-            />
-            <FtToggleSwitch
-              v-if="translationEnabled"
-              :label="t('Video.Translate Chat Automatically')"
-              :default-value="autoTranslateChat"
-              :compact="true"
-              @change="store.dispatch('updateAutoTranslateLiveChat', $event)"
-            />
-            <FtRadioButton
-              v-if="canFilter"
-              :disabled="offline"
-              class="liveChatFilter"
-              :title="t('Video.Chat Filter')"
-              :labels="[t('Video.Top Chat'), t('Video.All Messages')]"
-              :values="['TOP_CHAT', 'LIVE_CHAT']"
-              :model-value="liveChatFilter"
-              @update:model-value="updateLiveChatFilter"
-            />
-          </div>
-        </div>
-      </div>
-    </Teleport>
+          {{ t('Global.Counts.Watching Count', { count: formattedWatchingCount }, watchingCount) }}
+        </span>
+      </template>
+      <FtToggleSwitch
+        :label="t('Video.Show Live Chat Timestamps')"
+        :default-value="showLiveChatTimestamps"
+        :compact="true"
+        @change="updateShowLiveChatTimestamps"
+      />
+      <FtToggleSwitch
+        v-if="translationEnabled"
+        :label="t('Video.Translate Chat Automatically')"
+        :default-value="autoTranslateChat"
+        :compact="true"
+        @change="store.dispatch('updateAutoTranslateLiveChat', $event)"
+      />
+      <FtRadioButton
+        v-if="canFilter"
+        :disabled="offline"
+        class="liveChatFilter"
+        :title="t('Video.Chat Filter')"
+        :labels="[t('Video.Top Chat'), t('Video.All Messages')]"
+        :values="['TOP_CHAT', 'LIVE_CHAT']"
+        :model-value="liveChatFilter"
+        @update:model-value="updateLiveChatFilter"
+      />
+    </LiveChatHeader>
     <LiveChatSkeleton
       v-if="isLoading"
       data-tab-loading-indicator
@@ -549,6 +423,7 @@ import FtRetryImage from '../FtRetryImage.vue'
 import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 import FtRadioButton from '../FtRadioButton/FtRadioButton.vue'
+import LiveChatHeader from './LiveChatHeader.vue'
 import LiveChatSkeleton from '../LiveChatSkeleton/LiveChatSkeleton.vue'
 import FtPanelResizeHandle from '../FtPanelResizeHandle/FtPanelResizeHandle.vue'
 import { vSaferHtml } from '../../directives/vSaferHtml.js'
@@ -569,7 +444,6 @@ import { MAX_AUTOMATIC_CANDIDATES, useChatTranslation } from '../../composables/
 import { likelyTextLanguageKey } from '../../helpers/comment-translations'
 import { useActiveChatRow } from '../../composables/useActiveChatRow'
 import { tabPresentedKey } from '../../tabs/TabContext'
-import { listenForOutsidePress } from '../../helpers/outsidePress'
 import {
   createCoalescingPoller,
   parseReplayOffsetMs,
@@ -581,7 +455,6 @@ import { getLiveChatRemoval, removesLiveChatComment } from './liveChatRemoval.js
 const autolinker = new Autolinker()
 const router = useRouter()
 
-const phonePanelHeader = inject('phonePanelHeader', null)
 const isTabPresented = inject(tabPresentedKey, null)
 const props = defineProps({
   offline: {
@@ -670,20 +543,6 @@ const errorMessage = ref('')
 const showSuperChat = ref(false)
 // Fade the top edge only once messages have scrolled under it.
 const liveChatFadeTop = ref(false)
-const settingsMenuOpen = ref(false)
-
-/**
- * Escape closes an open settings menu without also closing the sheet or
- * leaving fullscreen. Otherwise it keeps its usual meaning.
- * @param {KeyboardEvent} event
- */
-function closeSettingsMenu(event) {
-  if (!settingsMenuOpen.value) return
-  event.stopPropagation()
-  event.preventDefault()
-  settingsMenuOpen.value = false
-}
-const liveChatActionsRef = useTemplateRef('liveChatActionsRef')
 useScrollClamp(useTemplateRef('openedSuperChatRef'), useTemplateRef('openedSuperChatContentRef'))
 const comments = shallowReactive([])
 const {
@@ -780,7 +639,6 @@ const formattedWatchingCount = computed(() => {
 onBeforeUnmount(() => {
   emit('loaded', false)
   isUnmounted = true
-  stopOutsidePress?.()
   if (startLiveChatFrame !== null) {
     cancelAnimationFrame(startLiveChatFrame)
     startLiveChatFrame = null
@@ -792,7 +650,6 @@ onBeforeUnmount(() => {
 onMounted(() => {
   // Fullscreen docks stop pointer events from bubbling into the player. Capture
   // the event first so clicking another dock can still dismiss this menu.
-  stopOutsidePress = listenForOutsidePress(handleChatSettingsClickOutside, true)
 
   // Setup can finish after a cached continuation has already returned. Starting
   // on the next frame guarantees the loading skeleton is painted before chat
@@ -1455,13 +1312,6 @@ function formatLiveChatTimestamp(comment) {
   return ''
 }
 
-let stopOutsidePress = null
-function handleChatSettingsClickOutside(event) {
-  if (settingsMenuOpen.value && !liveChatActionsRef.value?.contains(event.target)) {
-    settingsMenuOpen.value = false
-  }
-}
-
 function updateShowLiveChatTimestamps(value) {
   store.dispatch('updateShowLiveChatTimestamps', value)
 }
@@ -1509,4 +1359,6 @@ function scrollToBottom(behavior = scrollingBehaviour.value) {
 </script>
 
 <style scoped src="./LiveChatBase.css" />
+<style scoped src="./chatMessage.css" />
+<style scoped src="./chatRowButton.css" />
 <style scoped src="./WatchVideoLiveChat.css" />

@@ -1,0 +1,92 @@
+.liveChatDockHeader {
+  display: flex;
+  flex: 0 0 52px;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding-inline: 16px 8px;
+  border-block-end: 1px solid rgb(255 255 255 / 10%);
+  background-color: rgb(20 20 20 / 52%);
+}
+
+.liveChatDockHeader h3 {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  margin: 0;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.liveChatDockTitleIcon {
+  display: block;
+  flex: 0 0 18px;
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+.liveChatDockActions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.liveChatDockAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  text-decoration: none;
+  transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
+}
+
+.liveChatDockAction:active {
+  border-radius: var(--shape-corner-medium);
+}
+
+.liveChatDockAction:is(:hover, :focus-visible) {
+  background-color: rgb(255 255 255 / 20%);
+}
+
+.liveChatDockAction.active {
+  background-color: rgb(255 255 255 / 20%);
+}
+
+.title {
+  margin: 0;
+  padding: 10px;
+}
+
+.liveChatActions {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.liveChatSettingsMenu {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-end: 0;
+  inline-size: max-content;
+  max-inline-size: calc(100vi - 48px);
+  padding-block: 10px;
+  padding-inline: 12px;
+}
+
+.titleContainer {
+  display: flex;
+  justify-content: space-between;
+  margin-block: 1em;
+}

@@ -10,7 +10,7 @@
       <button
         ref="backButton"
         type="button"
-        class="twitchUserCardBack"
+        class="liveChatActionButton"
         :aria-label="t('Back')"
         :title="t('Back')"
         @click="close"
@@ -242,4 +242,5 @@ function focus() {
 defineExpose({ focus })
 </script>
 
+<style scoped src="../../components/WatchVideoLiveChat/chatActionButton.css" />
 <style scoped src="./TwitchUserCard.css" />

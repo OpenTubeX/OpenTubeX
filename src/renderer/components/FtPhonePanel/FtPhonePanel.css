@@ -83,10 +83,6 @@
   max-block-size: none;
 }
 
-.fillPanel :deep(.liveChatComments) {
-  block-size: auto !important;
-}
-
 .fillPanel :deep(.watchVideoSponsorBlock) {
   max-block-size: none;
 }

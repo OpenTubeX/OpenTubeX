@@ -51,36 +51,6 @@
   white-space: nowrap;
 }
 
-/* Like the thread's back button */
-.twitchUserCardBack {
-  --icon-width: 1em;
-
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  padding: 10px;
-  border: 0;
-  border-radius: 50%;
-  background-color: transparent;
-  color: var(--primary-text-color);
-  cursor: pointer;
-  font-size: 20px;
-  line-height: 1em;
-  transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
-}
-
-.twitchUserCardBack:is(:hover, :focus-visible) {
-  background-color: var(--side-nav-hover-color);
-  color: var(--side-nav-hover-text-color);
-}
-
-.twitchUserCardBack:active {
-  border-radius: var(--shape-corner-medium);
-  background-color: var(--side-nav-active-color);
-  color: var(--side-nav-active-text-color);
-}
-
 .twitchUserCardScroller {
   position: relative;
   flex: 1 1 auto;

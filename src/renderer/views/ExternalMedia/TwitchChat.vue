@@ -8,161 +8,46 @@
       '--sidebar-panel-max-block-size': chatSize ? `${chatSize}px` : null
     }"
   >
-    <header
-      v-if="fullscreenOverlay"
-      class="liveChatDockHeader"
+    <LiveChatHeader
+      :title="title"
+      :close-title="closeTitle"
+      :fullscreen="fullscreenOverlay"
+      @close="emit('close')"
     >
-      <h3>
-        <FtIcon
-          class="liveChatDockTitleIcon"
-          :icon="['fas', 'message']"
-          aria-hidden="true"
+      <FtToggleSwitch
+        :label="t('Video.Show Live Chat Timestamps')"
+        :default-value="showLiveChatTimestamps"
+        :compact="true"
+        @change="store.dispatch('updateShowLiveChatTimestamps', $event)"
+      />
+      <FtToggleSwitch
+        :label="t('Video.Show Chat Badges')"
+        :default-value="showBadges"
+        :compact="true"
+        @change="store.dispatch('updateShowTwitchChatBadges', $event)"
+      />
+      <FtToggleSwitch
+        v-if="translationEnabled"
+        :label="t('Video.Translate Chat Automatically')"
+        :default-value="autoTranslateChat"
+        :compact="true"
+        @change="store.dispatch('updateAutoTranslateLiveChat', $event)"
+      />
+      <div class="chatEmoteSettings">
+        <FtToggleSwitch
+          v-for="option in emoteSettings"
+          :key="option.setting"
+          :label="option.label"
+          :default-value="store.getters[option.getter]"
+          :compact="true"
+          @change="store.dispatch(option.updater, $event)"
         />
-        {{ title }}
-      </h3>
-      <div
-        ref="liveChatActionsRef"
-        class="liveChatDockActions"
-        @keydown.esc="closeSettingsMenu"
-      >
-        <button
-          type="button"
-          class="liveChatDockAction"
-          :class="{ active: settingsMenuOpen }"
-          :aria-label="t('Video.Live Chat Settings')"
-          :title="t('Video.Live Chat Settings')"
-          :aria-expanded="String(settingsMenuOpen)"
-          @click="settingsMenuOpen = !settingsMenuOpen"
-        >
-          <FtIcon :icon="['fas', 'sliders']" />
-        </button>
-        <button
-          type="button"
-          class="liveChatDockAction"
-          :aria-label="closeTitle"
-          :title="closeTitle"
-          @click="emit('close')"
-        >
-          <FtIcon :icon="['fas', 'xmark']" />
-        </button>
-        <div
-          v-if="settingsMenuOpen"
-          class="liveChatSettingsMenu panelMenu"
-        >
-          <FtToggleSwitch
-            :label="t('Video.Show Live Chat Timestamps')"
-            :default-value="showLiveChatTimestamps"
-            :compact="true"
-            @change="store.dispatch('updateShowLiveChatTimestamps', $event)"
-          />
-          <FtToggleSwitch
-            :label="t('Video.Show Chat Badges')"
-            :default-value="showBadges"
-            :compact="true"
-            @change="store.dispatch('updateShowTwitchChatBadges', $event)"
-          />
-          <FtToggleSwitch
-            v-if="translationEnabled"
-            :label="t('Video.Translate Chat Automatically')"
-            :default-value="autoTranslateChat"
-            :compact="true"
-            @change="store.dispatch('updateAutoTranslateLiveChat', $event)"
-          />
-          <div class="chatEmoteSettings">
-            <FtToggleSwitch
-              v-for="option in emoteSettings"
-              :key="option.setting"
-              :label="option.label"
-              :default-value="store.getters[option.getter]"
-              :compact="true"
-              @change="store.dispatch(option.updater, $event)"
-            />
-          </div>
-        </div>
       </div>
-    </header>
+    </LiveChatHeader>
     <div
       ref="chatInner"
       class="twitchChatInner relative"
     >
-      <!-- A phone sheet shows the header in its own title bar, like the watch page's chat. -->
-      <Teleport
-        v-if="!fullscreenOverlay"
-        :to="phonePanelHeader || 'body'"
-        :disabled="!phonePanelHeader"
-      >
-        <header class="titleContainer">
-          <h4 class="title">
-            <FtIcon
-              v-if="phonePanelHeader"
-              class="phonePanelTitleIcon"
-              :icon="['fas', 'message']"
-              aria-hidden="true"
-            />{{ title }}
-          </h4>
-          <div
-            ref="liveChatActionsRef"
-            class="liveChatActions"
-            @keydown.esc="closeSettingsMenu"
-          >
-            <button
-              type="button"
-              class="liveChatActionButton"
-              :class="{ active: settingsMenuOpen }"
-              :aria-label="t('Video.Live Chat Settings')"
-              :title="t('Video.Live Chat Settings')"
-              :aria-expanded="String(settingsMenuOpen)"
-              @click="settingsMenuOpen = !settingsMenuOpen"
-            >
-              <FtIcon :icon="['fas', 'sliders']" />
-            </button>
-            <button
-              v-if="!phonePanelHeader"
-              type="button"
-              class="liveChatActionButton"
-              :aria-label="closeTitle"
-              :title="closeTitle"
-              @click="emit('close')"
-            >
-              <FtIcon :icon="['fas', 'xmark']" />
-            </button>
-            <div
-              v-if="settingsMenuOpen"
-              class="liveChatSettingsMenu panelMenu"
-            >
-              <FtToggleSwitch
-                :label="t('Video.Show Live Chat Timestamps')"
-                :default-value="showLiveChatTimestamps"
-                :compact="true"
-                @change="store.dispatch('updateShowLiveChatTimestamps', $event)"
-              />
-              <FtToggleSwitch
-                :label="t('Video.Show Chat Badges')"
-                :default-value="showBadges"
-                :compact="true"
-                @change="store.dispatch('updateShowTwitchChatBadges', $event)"
-              />
-              <FtToggleSwitch
-                v-if="translationEnabled"
-                :label="t('Video.Translate Chat Automatically')"
-                :default-value="autoTranslateChat"
-                :compact="true"
-                @change="store.dispatch('updateAutoTranslateLiveChat', $event)"
-              />
-              <div class="chatEmoteSettings">
-                <FtToggleSwitch
-                  v-for="option in emoteSettings"
-                  :key="option.setting"
-                  :label="option.label"
-                  :default-value="store.getters[option.getter]"
-                  :compact="true"
-                  @change="store.dispatch(option.updater, $event)"
-                />
-              </div>
-            </div>
-          </div>
-        </header>
-      </Teleport>
       <!-- Like on Twitch, a shared chat names the channels that share it. -->
       <details
         v-if="sharedChatEntries.length > 0"
@@ -681,7 +566,6 @@ import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
 import FtRetryImage from '../../components/FtRetryImage.vue'
 import { clampOverlayScrollTop, restoreOverlayScrollTop, scrollOverlayToEnd } from '../../helpers/overlayScrollbars'
 import { isComposingKey } from '../../helpers/imeComposition'
-import { listenForOutsidePress } from '../../helpers/outsidePress'
 import { formatTime } from '../../helpers/dateFormat'
 import { formatDurationAsTimestamp, formatNumber } from '../../helpers/utils'
 import store from '../../store/index'
@@ -716,7 +600,6 @@ import { getPlatformChannelRoute } from '../../../platforms/routes'
 import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
 import { getTwitchChannelUrl } from '../../../twitchUrls'
 
-const phonePanelHeader = inject('phonePanelHeader', null)
 const isTabPresented = inject(tabPresentedKey, null)
 const props = defineProps({
   target: { type: Object, required: true },
@@ -758,24 +641,6 @@ const errorMessage = ref('')
 const chatCleared = ref(false)
 // Messages never change, so only the list itself needs to be reactive.
 const messages = shallowRef([])
-const settingsMenuOpen = ref(false)
-
-/**
- * Escape closes an open settings menu without also closing the sheet or
- * leaving fullscreen. Otherwise it keeps its usual meaning.
- * @param {KeyboardEvent} event
- */
-function closeSettingsMenu(event) {
-  if (!settingsMenuOpen.value) return
-  event.stopPropagation()
-  event.preventDefault()
-  settingsMenuOpen.value = false
-}
-const liveChatActionsRef = useTemplateRef('liveChatActionsRef')
-// Fullscreen docks stop pointer events from bubbling, so capture them first.
-const stopOutsidePress = listenForOutsidePress(event => {
-  if (!liveChatActionsRef.value?.contains(event.target)) settingsMenuOpen.value = false
-}, true)
 const scrollport = useTemplateRef('scrollport')
 const chatInner = useTemplateRef('chatInner')
 const commentList = useTemplateRef('commentList')
@@ -2889,7 +2754,6 @@ if (props.target.type === 'live') {
 
 onBeforeUnmount(() => {
   stopped = true
-  stopOutsidePress()
   document.removeEventListener('visibilitychange', handleVisibilityChange)
   themeObserver.disconnect()
   replayGeneration++
@@ -2911,4 +2775,6 @@ watch([renderedMessages, autoTranslateChat], ([items, automatic]) => {
 </script>
 
 <style scoped src="../../components/WatchVideoLiveChat/LiveChatBase.css" />
+<style scoped src="../../components/WatchVideoLiveChat/chatActionButton.css" />
+<style scoped src="../../components/WatchVideoLiveChat/chatRowButton.css" />
 <style scoped src="./TwitchChat.css" />
