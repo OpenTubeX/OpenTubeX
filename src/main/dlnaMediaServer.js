@@ -66,7 +66,9 @@ export function createMediaServer(mediaUrl, deviceAddress, token, getHeaders = (
       const stream = Readable.fromWeb(upstream.body)
       response.on('close', () => stream.destroy())
       stream.on('error', () => response.destroy()).pipe(response)
-    } catch {
+    } catch (error) {
+      // The host alone, as media addresses hold signed tokens. Not when the receiver hung up.
+      if (!response.destroyed) console.error(`Could not relay DLNA media from ${URL.parse(mediaUrl)?.host}:`, error.message || error.code)
       if (!response.headersSent) response.writeHead(502).end()
       else response.destroy()
     }

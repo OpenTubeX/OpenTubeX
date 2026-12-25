@@ -116,13 +116,18 @@ const BROWSER_RUNTIME_ENTRIES = [
   'shared_proto_db'
 ]
 
+/** Counts an entry that is gone or that the user may not read as empty, so the other sizes stay known. */
+function sizeOfMissingEntry(error) {
+  if (['ENOENT', 'EACCES', 'EPERM'].includes(error?.code)) return 0
+  throw error
+}
+
 async function fileSize(filePath) {
   try {
     const fileStat = await stat(filePath)
     return fileStat.isFile() ? fileStat.size : 0
   } catch (error) {
-    if (error?.code === 'ENOENT') return 0
-    throw error
+    return sizeOfMissingEntry(error)
   }
 }
 
@@ -133,8 +138,7 @@ async function entrySize(entryPath) {
     if (entryStat.isFile()) return entryStat.size
     return 0
   } catch (error) {
-    if (error?.code === 'ENOENT') return 0
-    throw error
+    return sizeOfMissingEntry(error)
   }
 }
 
@@ -171,8 +175,7 @@ export async function directorySize(directoryPath) {
   try {
     entries = await readdir(directoryPath, { withFileTypes: true })
   } catch (error) {
-    if (error?.code === 'ENOENT') return 0
-    throw error
+    return sizeOfMissingEntry(error)
   }
 
   const sizes = await Promise.all(entries.map(entry => {

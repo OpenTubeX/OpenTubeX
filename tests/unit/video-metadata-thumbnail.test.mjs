@@ -83,13 +83,16 @@ test('direct thumbnail requests refuse hosts that resolve to private addresses',
   assert.deepEqual(state.netFetches, [])
 })
 
-test('proxied thumbnail requests go through the proxy instead of a pinned direct connection', async () => {
+test('proxied thumbnail requests are not looked up locally and cannot name a private address', async () => {
   state.proxy = 'PROXY proxy.test:8080'
-  state.resolutions = [['93.184.216.34']]
+  const { signal } = new AbortController()
 
-  const response = await fetchVideoMetadataThumbnailHop(new URL('https://thumbnails.test/hq.jpg'), null, new AbortController().signal)
-
+  // No answer is prepared, so a local lookup would throw
+  const response = await fetchVideoMetadataThumbnailHop(new URL('https://thumbnails.test/hq.jpg'), null, signal)
   assert.equal(await response.text(), 'proxied')
+  for (const url of ['http://192.168.1.1/a.png', 'http://[::1]/a.png', 'http://[::ffff:10.0.0.1]/a.png', 'http://localhost/a.png']) {
+    assert.equal(await fetchVideoMetadataThumbnailHop(new URL(url), null, signal), null, url)
+  }
   assert.deepEqual(state.netFetches, ['https://thumbnails.test/hq.jpg'])
   assert.deepEqual(state.connections, [])
 })

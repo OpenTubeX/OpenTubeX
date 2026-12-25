@@ -10,7 +10,7 @@ import { desktopDatastorePaths } from '../datastores/sqliteNode'
 import { fetchCastMedia, resolveCastMediaAddresses } from './castMediaServer'
 import { fetchOriginalTitle } from './originalTitle'
 import { createSerialQueue } from '../serialQueue.js'
-import { isNonPublicNetworkAddress } from './utils'
+import { isNonPublicNetworkHost } from './utils'
 import { handleTrusted, sendToAppWindows } from './ipc'
 import { readSetting } from './settings'
 import { isVideoId } from '../sharedUtils'
@@ -601,24 +601,6 @@ const VIDEO_METADATA_THUMBNAIL_MIME_TYPES = new Set([
   'image/webp'
 ])
 
-async function isAllowedNetworkMediaUrl(parsedUrl, allowedPrivateOrigin) {
-  if (!['http:', 'https:'].includes(parsedUrl.protocol)) return false
-  if (parsedUrl.origin === allowedPrivateOrigin) return true
-
-  const hostname = parsedUrl.hostname.startsWith('[') && parsedUrl.hostname.endsWith(']')
-    ? parsedUrl.hostname.slice(1, -1)
-    : parsedUrl.hostname
-
-  try {
-    const { endpoints } = await session.defaultSession.resolveHost(hostname, {
-      cacheUsage: 'disallowed'
-    })
-    return endpoints.length > 0 && endpoints.every(({ address }) => !isNonPublicNetworkAddress(address))
-  } catch {
-    return false
-  }
-}
-
 /**
  * Requests one hop without following redirects, or returns null for a refused destination.
  * @param {URL} parsedUrl
@@ -646,7 +628,8 @@ export async function fetchVideoMetadataThumbnailHop(parsedUrl, allowedPrivateOr
   }
 
   // The proxy resolves the hostname, so this connection cannot be pinned here.
-  if (!await isAllowedNetworkMediaUrl(parsedUrl, allowedPrivateOrigin)) return null
+  if (!['http:', 'https:'].includes(parsedUrl.protocol) ||
+    (parsedUrl.origin !== allowedPrivateOrigin && isNonPublicNetworkHost(parsedUrl.hostname))) return null
 
   return net.fetch(parsedUrl.href, {
     // Thumbnail replacements often keep the same URL. Comparing a cached

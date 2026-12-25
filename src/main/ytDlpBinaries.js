@@ -19,6 +19,9 @@ import ffmpegBuilds from './ffmpegBuilds.json'
 const execFileAsync = promisify(execFile)
 
 const MANAGED_BINARY_UPDATE_CHECK_TIMEOUT_MS = 15_000
+// Installs run one at a time, so a connection that stays open but silent must
+// not block later ones. Long enough for slow proxies, such as Tor.
+const MANAGED_BINARY_STALL_TIMEOUT_MS = 60_000
 const YT_DLP_RELEASE_REPOSITORIES = {
   stable: 'yt-dlp/yt-dlp',
   nightly: 'yt-dlp/yt-dlp-nightly-builds',
@@ -391,9 +394,9 @@ async function getFfprobeVersion(executable, signal) {
 
 /**
  * @param {string} url
- * @param {BinaryDownloadProgressCallback | undefined} onProgress
- * @param {(() => void) | undefined} onDownloadStart
- * @param {BinaryDownloadValidators | null} validators
+ * @param {BinaryDownloadProgressCallback} [onProgress]
+ * @param {() => void} [onDownloadStart]
+ * @param {BinaryDownloadValidators | null} [validators]
  * @returns {Promise<{ data: Buffer | null, validators: BinaryDownloadValidators }>}
  */
 async function downloadFile(url, onProgress, onDownloadStart, validators) {
@@ -407,7 +410,10 @@ async function downloadFile(url, onProgress, onDownloadStart, validators) {
 
   // use Electron's net module instead of fetch, so that the download
   // goes through the configured proxy (including its authentication)
-  const response = await net.fetch(url, { headers })
+  const controller = new AbortController()
+  // Each chunk restarts it. Aborting a finished download does nothing.
+  const stallTimeout = setTimeout(() => controller.abort(), MANAGED_BINARY_STALL_TIMEOUT_MS)
+  const response = await net.fetch(url, { headers, signal: controller.signal })
 
   if (response.status === 304) {
     return { data: null, validators }
@@ -427,6 +433,7 @@ async function downloadFile(url, onProgress, onDownloadStart, validators) {
   let lastReportedPercent = -1
 
   for await (const chunk of response.body) {
+    stallTimeout.refresh()
     chunks.push(Buffer.from(chunk))
     receivedBytes += chunk.byteLength
 
@@ -456,11 +463,7 @@ async function downloadFile(url, onProgress, onDownloadStart, validators) {
  * @returns {Promise<Buffer>}
  */
 async function fetchBuffer(url) {
-  const response = await net.fetch(url)
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`)
-  }
-  return Buffer.from(await response.arrayBuffer())
+  return (await downloadFile(url)).data
 }
 
 /**
@@ -486,6 +489,10 @@ function getLatestReleaseDownloadUrl(repository) {
     request.on('response', () => reject(failure))
     request.on('error', reject)
     request.end()
+    setTimeout(() => {
+      reject(new Error('The release lookup timed out'))
+      request.abort()
+    }, MANAGED_BINARY_STALL_TIMEOUT_MS)
   })
 }
 
@@ -843,6 +850,8 @@ function managedToolError(code, message) {
  * @returns {{ error: string, errorCode?: string }}
  */
 function toErrorResult(error) {
+  // Only the stall timeout aborts a download
+  if (error.name === 'AbortError') return { error: 'The download timed out' }
   return typeof error.code === 'string'
     ? { error: error.message, errorCode: error.code }
     : { error: error.message }

@@ -1628,8 +1628,10 @@ class Playlists {
         processToBeAddedPlaylistVideo(copy)
         return copy
       })
-      // The restore stamps the time it started, so keep a later edit's time
-      const record = { ...merged, videos, lastUpdatedAt: Math.max(current?.lastUpdatedAt ?? 0, merged.lastUpdatedAt ?? 0) }
+      // The restore stamps the time it started, so keep a later edit's time. Added
+      // videos still change it, so that an addition checks its duplicates again.
+      const addsVideos = current !== null && videos.length > (current.videos?.length ?? 0)
+      const record = { ...merged, videos, lastUpdatedAt: Math.max((current?.lastUpdatedAt ?? 0) + Number(addsVideos), merged.lastUpdatedAt ?? 0) }
       if (!Number.isFinite(record.createdAt)) record.createdAt = record.lastUpdatedAt
       const { videos: currentVideos = [], ...currentFields } = current ?? {}
       const fieldSnapshot = JSON.stringify(currentFields)

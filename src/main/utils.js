@@ -71,6 +71,19 @@ export function isNonPublicNetworkAddress(address) {
 }
 
 /**
+ * Whether a URL's host is this computer or a private address without looking
+ * it up. A proxy resolves names itself, so for a proxied request a lookup here
+ * would only tell the local resolver which site the user visits.
+ *
+ * @param {string} hostname
+ */
+export function isNonPublicNetworkHost(hostname) {
+  return isIP(hostname.replaceAll(/^\[|\]$/g, ''))
+    ? isNonPublicNetworkAddress(hostname)
+    : /(?:^|\.)localhost\.?$/.test(hostname)
+}
+
+/**
  * Whether an authentication challenge comes from the enabled custom proxy, so
  * its saved credentials are never sent to a system or other proxy.
  * @param {{ isProxy: boolean, host: string, port: number }} authInfo

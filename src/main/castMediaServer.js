@@ -356,7 +356,9 @@ export function createCastMediaServer(source, deviceAddress, token, getHeaders =
         response.on('close', () => stream.destroy())
         stream.on('error', () => response.destroy()).pipe(response)
       }
-    } catch {
+    } catch (error) {
+      // The host alone, as media addresses hold signed tokens. Not when the receiver hung up.
+      if (!response.destroyed) console.error(`Could not relay cast media from ${URL.parse(resource.urls[0])?.host}:`, error.message || error.code)
       if (!response.headersSent) response.writeHead(502, cors).end()
       else response.destroy()
     } finally { clearTimeout(timeout) }
