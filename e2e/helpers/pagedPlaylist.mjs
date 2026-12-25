@@ -7,7 +7,7 @@ import { mockPlayableWatchPage, watchViewHandle } from './watch.mjs'
 
 /** The only video the mocked watch page can play. */
 export const PLAYABLE_VIDEO_ID = 'jNQXAC9IVRw'
-export const PLAYLIST_PAGE_SIZE = 100
+const PLAYLIST_PAGE_SIZE = 100
 const PLAYLIST_ID = 'PLpagedplaylist'
 const CONTINUATION_PREFIX = 'paged-playlist-page-'
 

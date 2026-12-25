@@ -63,7 +63,7 @@ async function measureChannelSearch(page) {
   return result
 }
 
-export async function measureLargeFeedScroll(page) {
+async function measureLargeFeedScroll(page) {
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   const session = await page.context().newCDPSession(page)
   try {
@@ -244,7 +244,7 @@ async function measurePlaybackStart(electronApp, page) {
   return page.evaluate(() => window.__performancePlaybackStart)
 }
 
-export async function measurePlaybackHeapGrowth(page) {
+async function measurePlaybackHeapGrowth(page) {
   await expandSideNavigation(page)
   await goTo(page, 'trending')
   await expect(page.locator('.ftVideoPlayer')).toHaveCount(0)

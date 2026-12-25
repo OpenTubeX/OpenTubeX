@@ -1,7 +1,7 @@
 const longestFrameMinimumDeltaMs = 20
 export const minimumPerformanceSamples = 7
 
-export const performanceMetrics = [
+const performanceMetrics = [
   {
     key: 'startupElectronConnectedMs',
     label: 'Startup: Electron connected',

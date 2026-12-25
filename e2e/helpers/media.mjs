@@ -32,7 +32,7 @@ export const DEMO_MEDIA_URL =
  * blocks are out of timecode order, Media Source Extensions accept it, so
  * Shaka plays it instead of falling back to the legacy formats.
  */
-export const DASH_DEMO_VIDEO = readFileSync(path.join(repoRoot, 'e2e', 'fixtures', 'media', 'dash-demo-video.webm'))
+const DASH_DEMO_VIDEO = readFileSync(path.join(repoRoot, 'e2e', 'fixtures', 'media', 'dash-demo-video.webm'))
 /** Byte offset of the first media cluster, which ends the initialization segment and index */
 export const DASH_DEMO_FIRST_CLUSTER = DASH_DEMO_VIDEO.indexOf(Buffer.from([0x1F, 0x43, 0xB6, 0x75]))
 // The Cues come right before the first cluster, the SeekHead also mentions their ID
