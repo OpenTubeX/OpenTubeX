@@ -182,10 +182,11 @@ final class AndroidMediaArtwork implements AutoCloseable {
 
     static boolean isSafeArtworkUrl(URL url) {
         if (!"https".equalsIgnoreCase(url.getProtocol()) || url.getUserInfo() != null) return false;
-        // Only IP literals are checked. The app's proxy relay resolves hostnames, and one
-        // that leads to the local network, such as a self-hosted instance's, stays allowed.
+        // Only localhost and IP literals are checked. The app's proxy relay resolves other
+        // hostnames, and one that leads to the local network, such as a self-hosted
+        // instance's, stays allowed.
         HttpUrl parsed = HttpUrl.parse(url.toString());
-        if (parsed == null) return false;
+        if (parsed == null || AndroidProxyRelay.isLoopbackName(parsed.host())) return false;
         String host = parsed.host();
         if (!host.contains(":") && !host.matches("[0-9.]+")) return true;
         try { return isPublicAddress(InetAddress.getByName(host)); }

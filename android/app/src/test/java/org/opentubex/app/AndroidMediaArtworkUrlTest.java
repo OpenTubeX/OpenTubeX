@@ -74,6 +74,10 @@ public class AndroidMediaArtworkUrlTest {
             "169.254.1.1",
             "100.64.0.1",
             "[::1]",
+            "localhost",
+            "LOCALHOST.",
+            "app.localhost",
+            "app.localhost.",
             "[fc00::1]"
         };
         for (String address : addresses) {
