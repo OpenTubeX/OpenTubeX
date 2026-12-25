@@ -1,8 +1,7 @@
 import { test, expect } from '../../helpers/app.mjs'
 import { openMockedVideo, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
-import { POST_LIVE_AUDIO_URL, POST_LIVE_VIDEO_URL, routePostLiveMedia } from '../../helpers/media.mjs'
-import { mockPlaybackExtraction, playbackInfo } from '../../helpers/fake-yt-dlp.mjs'
+import { mockHls } from '../../helpers/fake-yt-dlp.mjs'
 
 for (const [format, usePlayerMenuGrid] of [['dash', true], ['audio', false]]) {
   test.describe(`${format} quality in ${usePlayerMenuGrid ? 'grid' : 'list'} menus`, () => {
@@ -24,33 +23,7 @@ for (const [format, usePlayerMenuGrid] of [['dash', true], ['audio', false]]) {
     test('releases quality choices after track and submenu updates', { tag: '@performance' }, async ({ app, page }) => {
       test.setTimeout(120_000)
       await mockPlayableWatchPage(app, page)
-      await routePostLiveMedia(page)
-      await page.route('https://quality-resources.test/*.m3u8', route => {
-        const filename = new URL(route.request().url()).pathname
-        const media = filename === '/audio.m3u8' ? POST_LIVE_AUDIO_URL : POST_LIVE_VIDEO_URL
-        return route.fulfill({
-          contentType: 'application/x-mpegurl',
-          body: filename === '/master.m3u8'
-            ? `#EXTM3U
-#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="en",NAME="English",DEFAULT=YES,AUTOSELECT=YES,URI="audio.m3u8"
-#EXT-X-STREAM-INF:BANDWIDTH=84000,CODECS="avc1.42c00d,mp4a.40.2",RESOLUTION=320x180,AUDIO="audio"
-video.m3u8
-#EXT-X-STREAM-INF:BANDWIDTH=168000,CODECS="avc1.42c00d,mp4a.40.2",RESOLUTION=640x360,AUDIO="audio"
-high.m3u8
-`
-            : `#EXTM3U
-#EXT-X-TARGETDURATION:2
-#EXT-X-VERSION:7
-#EXT-X-MEDIA-SEQUENCE:0
-#EXT-X-PLAYLIST-TYPE:VOD
-#EXT-X-MAP:URI="${media}"
-#EXTINF:2,
-${media}
-#EXT-X-ENDLIST
-`
-        })
-      })
-      await mockPlaybackExtraction(app, playbackInfo({ hlsManifestUrl: 'https://quality-resources.test/master.m3u8' }))
+      await mockHls(app, page, undefined, [180, 360])
       const video = await openMockedVideo(page)
       await video.evaluate(element => element.pause())
       const player = page.locator('.ftVideoPlayer')

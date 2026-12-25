@@ -1,12 +1,10 @@
-import crypto from 'node:crypto'
-import { readFile, readdir } from 'node:fs/promises'
+import { readdir } from 'node:fs/promises'
 import path from 'node:path'
-import { gunzipSync } from 'node:zlib'
 
 import { expect } from '@playwright/test'
 
 import { abortUnmockedRequest, attachOnFailure, repoRoot, setWindowSize, waitForBottomSheet } from './app.mjs'
-import { commentTranslationResponse, decodeCommentTranslationAction, fixtureKey, SHARED_PLAYER_SCRIPT } from './innertube.mjs'
+import { commentTranslationResponse, decodeCommentTranslationAction, fixtureKey, fulfillSharedResource, isSharedResource, readFixture } from './innertube.mjs'
 import { DEMO_MEDIA_DURATION_SECONDS, demoPlayerResponse, routeDemoMedia, routeIframeApi, routeWatchPageHtml, stubPoToken } from './media.mjs'
 import { openMockedVideo } from './player.mjs'
 
@@ -25,7 +23,6 @@ export const emptyCommentsResponse = JSON.stringify({
 })
 
 const watchFixtures = path.join(repoRoot, 'e2e', 'fixtures', 'innertube', 'watch')
-const sharedDir = path.join(repoRoot, 'e2e', 'fixtures', 'innertube', 'shared')
 
 // Recordings are keyed per test title, so the responses one mocked watch page
 // needs are spread over several directories: the page itself in one, the
@@ -53,14 +50,6 @@ export const watchHistoryEntry = {
   timeWatched: Date.now(),
   isLive: false,
   type: 'video'
-}
-
-async function fixture(dir, name) {
-  try {
-    return gunzipSync(await readFile(path.join(dir, name)))
-  } catch {
-    return null
-  }
 }
 
 function mutateFirstObject(body, mutate, errorMessage) {
@@ -330,20 +319,7 @@ export async function mockWatchPage(app, page, {
       return route.fulfill({ status: 200, contentType: 'image/png', body: '' })
     }
 
-    if (/\/s\/player\//.test(url) || /\/sw\.js_data/.test(url)) {
-      const { pathname } = new URL(url)
-      const name = `shared-${crypto.createHash('sha1').update(pathname).digest('hex').slice(0, 12)}.gz`
-      const body = await fixture(sharedDir, name) ??
-        (url.includes('/s/player/') ? await fixture(sharedDir, `${SHARED_PLAYER_SCRIPT}.gz`) : null)
-      if (body) {
-        return route.fulfill({
-          status: 200,
-          contentType: url.includes('/s/player/') ? 'text/javascript' : 'application/json',
-          body
-        })
-      }
-      return route.abort()
-    }
+    if (isSharedResource(url)) return fulfillSharedResource(route)
 
     if (url.includes('/youtubei/v1/player')) {
       const videoId = JSON.parse(request.postData() ?? '{}').videoId ?? 'jNQXAC9IVRw'
@@ -423,7 +399,7 @@ export async function mockWatchPage(app, page, {
 
       let body = null
       for (const dir of fixtureDirs) {
-        body = await fixture(dir, `${key}.${index}.json.gz`) ?? await fixture(dir, `${key}.0.json.gz`)
+        body = await readFixture(dir, `${key}.${index}.json`) ?? await readFixture(dir, `${key}.0.json`)
         if (body) break
       }
 
@@ -439,7 +415,7 @@ export async function mockWatchPage(app, page, {
           const files = (await readdir(dir).catch(() => []))
             .filter((file) => file.startsWith(`${endpoint}-`))
           if (files.length > 0) {
-            body = await fixture(dir, files[0])
+            body = await readFixture(dir, files[0].replace(/\.gz$/, ''))
             if (body) break
           }
         }

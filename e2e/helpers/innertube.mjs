@@ -8,6 +8,7 @@ import { abortUnmockedRequest, test as baseAppTest, expect, setPlayerFullscreen 
 import { demoPlayerResponse, routeDemoMedia, routeIframeApi, routeWatchPageHtml, stubPoToken } from './media.mjs'
 
 const fixturesRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'fixtures', 'innertube')
+const sharedDir = path.join(fixturesRoot, 'shared')
 // A 1x1 PNG used for channel avatars while external requests are blocked.
 const AVATAR_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
 
@@ -29,7 +30,7 @@ const VOLATILE_BODY_KEYS = new Set([
 export const YOUTUBE_RESPONSE_TIMEOUT = 60_000
 
 /** The recorded player script, used whenever its id doesn't match. */
-export const SHARED_PLAYER_SCRIPT = 'shared-99c4a5c04897'
+const SHARED_PLAYER_SCRIPT = 'shared-99c4a5c04897'
 
 // Non-Innertube resources youtubei.js needs to bootstrap a session and
 // decipher stream URLs. Shared between tests, keyed by URL path.
@@ -98,7 +99,7 @@ function sharedResourceKey(url) {
   return `shared-${hash}`
 }
 
-function isSharedResource(url) {
+export function isSharedResource(url) {
   return SHARED_RESOURCE_PATTERNS.some((pattern) => pattern.test(url))
 }
 
@@ -170,12 +171,26 @@ export function fixtureDirFor(testInfo) {
   return path.join(fixturesRoot, slugify(path.basename(testInfo.file, '.spec.mjs')), slugify(testInfo.title))
 }
 
-async function readFixture(dir, name) {
+export async function readFixture(dir, name) {
   try {
     return gunzipSync(await readFile(path.join(dir, `${name}.gz`)))
   } catch {
     return null
   }
+}
+
+/** Answers a request for a resource that all recordings share. */
+export async function fulfillSharedResource(route) {
+  const url = route.request().url()
+  const isPlayerScript = url.includes('/s/player/')
+  // The player script was recorded under the real player id, but
+  // routeIframeApi pins it to a fixed one - fall back to the recorded
+  // script, there is only ever one per recording.
+  const body = await readFixture(sharedDir, sharedResourceKey(url)) ??
+    (isPlayerScript ? await readFixture(sharedDir, SHARED_PLAYER_SCRIPT) : null)
+  return body
+    ? route.fulfill({ status: 200, contentType: isPlayerScript ? 'text/javascript' : 'application/json', body })
+    : route.abort()
 }
 
 async function writeFixture(dir, name, body) {
@@ -201,7 +216,6 @@ export async function setupInnertube(app, testInfo, { alwaysReplay = false } = {
   const record = !!process.env.E2E_RECORD
   const replay = !record && (alwaysReplay || !!process.env.E2E_USE_FIXTURES || testInfo.retry > 0)
   const fixtureDir = fixtureDirFor(testInfo)
-  const sharedDir = path.join(fixturesRoot, 'shared')
   // Serves repeated identical requests (e.g. continuations) in recorded order.
   const counters = new Map()
 
@@ -237,16 +251,7 @@ export async function setupInnertube(app, testInfo, { alwaysReplay = false } = {
       }
 
       if (isSharedResource(url)) {
-        // The player script was recorded under the real player id, but
-        // routeIframeApi pins it to a fixed one - fall back to the recorded
-        // script, there is only ever one per recording.
-        const body = await readFixture(sharedDir, sharedResourceKey(url)) ??
-          (url.includes('/s/player/') ? await readFixture(sharedDir, SHARED_PLAYER_SCRIPT) : null)
-        if (body) {
-          const contentType = url.includes('/s/player/') ? 'text/javascript' : 'application/json'
-          return route.fulfill({ status: 200, contentType, body })
-        }
-        return route.abort()
+        return fulfillSharedResource(route)
       }
 
       if (url.includes('/youtubei/v1/')) {

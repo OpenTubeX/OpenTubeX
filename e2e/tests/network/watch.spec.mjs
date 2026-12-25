@@ -1030,7 +1030,22 @@ test.describe('watch page', () => {
 
 // YouTube's bot check sends the live Shorts page through the WEB streams and
 // BotGuard, which can take over 30 seconds on CI, as in openVideoOrSkip.
-const SHORT_PAGE_TIMEOUT = 60_000
+/** Returns the Shorts player once it shows, or skips the test when YouTube doesn't serve the Short. */
+async function shortsPlayerOrSkip(page) {
+  const player = page.locator('.ftVideoPlayer.shortsPlayer')
+  const errorMessage = page.locator('.errorMessage')
+  await expect(player.or(errorMessage)).toBeVisible({ timeout: 60_000 })
+  if (await errorMessage.isVisible()) {
+    test.skip(true, `Shorts watch page unavailable from the live API: ${await errorMessage.textContent()}`)
+  }
+  return player
+}
+
+async function openShort(page) {
+  await submitSearch(page, 'https://www.youtube.com/shorts/w1WKmSqwM8I')
+  await expect(page).toHaveURL(/#\/watch\/w1WKmSqwM8I\?short=true/)
+  return shortsPlayerOrSkip(page)
+}
 
 test.describe('custom Shorts player', () => {
   const SHORTS_CHANNEL = 'UCshortsfeed000000000000'
@@ -1083,14 +1098,7 @@ test.describe('custom Shorts player', () => {
     await page.evaluate(() => {
       window.$store.commit('setUseSponsorBlock', false)
     })
-    await submitSearch(page, 'https://www.youtube.com/shorts/w1WKmSqwM8I')
-
-    const firstPlayer = page.locator('.ftVideoPlayer.shortsPlayer')
-    const errorMessage = page.locator('.errorMessage')
-    await expect(firstPlayer.or(errorMessage)).toBeVisible({ timeout: SHORT_PAGE_TIMEOUT })
-    if (await errorMessage.isVisible()) {
-      test.skip(true, `First Short unavailable: ${await errorMessage.textContent()}`)
-    }
+    const firstPlayer = await openShort(page)
 
     const firstVideo = await waitForPlaybackOrSkip(test, page)
     await firstVideo.evaluate(async element => {
@@ -1105,10 +1113,7 @@ test.describe('custom Shorts player', () => {
 
     await page.locator('.shortsNavigationButton').last().click()
     await expect(page).toHaveURL(/#\/watch\/xSuIqigPUfg/)
-    await expect(firstPlayer.or(errorMessage)).toBeVisible({ timeout: SHORT_PAGE_TIMEOUT })
-    if (await errorMessage.isVisible()) {
-      test.skip(true, `Second Short unavailable: ${await errorMessage.textContent()}`)
-    }
+    await shortsPlayerOrSkip(page)
 
     const watchComponent = await page.evaluateHandle(findWatchComponent)
     await expect.poll(() => watchComponent.evaluate(component =>
@@ -1141,14 +1146,7 @@ test.describe('custom Shorts player', () => {
       status: 404,
       json: [],
     }))
-    await submitSearch(page, 'https://www.youtube.com/shorts/w1WKmSqwM8I')
-
-    const player = page.locator('.ftVideoPlayer.shortsPlayer')
-    const errorMessage = page.locator('.errorMessage')
-    await expect(player.or(errorMessage)).toBeVisible({ timeout: SHORT_PAGE_TIMEOUT })
-    if (await errorMessage.isVisible()) {
-      test.skip(true, `Shorts watch page unavailable from the live API: ${await errorMessage.textContent()}`)
-    }
+    const player = await openShort(page)
 
     const video = player.locator('video')
     await playWhenLoaded(video)
@@ -1220,21 +1218,7 @@ test.describe('custom Shorts player', () => {
 
   test('fullscreen Shorts controls follow the video hover area', async ({ app, page, innertube }) => {
     test.skip(innertube.replay, 'no recorded fixtures for this Short')
-    await submitSearch(page, 'https://www.youtube.com/shorts/w1WKmSqwM8I')
-    await expect(page).toHaveURL(/#\/watch\/w1WKmSqwM8I\?short=true/)
-
-    const player = page.locator('.ftVideoPlayer.shortsPlayer')
-    const errorMessage = page.locator('.errorMessage')
-    let playerLoaded = false
-    const settled = await expect.poll(async () => {
-      playerLoaded = await player.isVisible().catch(() => false)
-      return playerLoaded || await errorMessage.isVisible().catch(() => false) ? 'done' : 'waiting'
-    }, { timeout: 30_000 }).toBe('done').then(() => true, () => false)
-    test.skip(
-      !settled || !playerLoaded,
-      `Shorts watch page unavailable from the live API: ${(await errorMessage.textContent().catch(() => ''))?.trim() || 'unhydrated'}`
-    )
-
+    const player = await openShort(page)
     await waitForPlaybackOrSkip(test, page)
     await setPlayerFullscreen(page, true)
 
@@ -1306,16 +1290,7 @@ test.describe('custom Shorts player', () => {
       })
     })
 
-    await submitSearch(page, 'https://www.youtube.com/shorts/w1WKmSqwM8I')
-    await expect(page).toHaveURL(/#\/watch\/w1WKmSqwM8I\?short=true/)
-
-    const player = page.locator('.ftVideoPlayer.shortsPlayer')
-    const errorMessage = page.locator('.errorMessage')
-    await expect(player.or(errorMessage)).toBeVisible({ timeout: SHORT_PAGE_TIMEOUT })
-
-    if (await errorMessage.isVisible()) {
-      test.skip(true, `Shorts watch page unavailable from the live API: ${await errorMessage.textContent()}`)
-    }
+    const player = await openShort(page)
 
     await expect(page.locator('.videoLayout')).toHaveClass(/shortsPlayerActive/)
     await expect(page.locator('.shortsExternalMetadata .shortsExternalTitle')).toBeVisible()
@@ -1418,15 +1393,7 @@ test.describe('custom Shorts player', () => {
   test('only exposes applicable controls and stays in the Shorts player', async ({ page, innertube }) => {
     test.skip(innertube.replay, 'Shorts detection needs the real API')
 
-    await submitSearch(page, 'https://www.youtube.com/shorts/w1WKmSqwM8I')
-
-    const player = page.locator('.ftVideoPlayer.shortsPlayer')
-    const errorMessage = page.locator('.errorMessage')
-    await expect(player.or(errorMessage)).toBeVisible({ timeout: SHORT_PAGE_TIMEOUT })
-
-    if (await errorMessage.isVisible()) {
-      test.skip(true, `Shorts watch page unavailable from the live API: ${await errorMessage.textContent()}`)
-    }
+    const player = await openShort(page)
 
     const playingVideo = await waitForPlaybackOrSkip(test, page)
     await playingVideo.evaluate(element => element.pause())

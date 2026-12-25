@@ -1,8 +1,7 @@
 import { test, expect, submitSearch } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo, openCaptionsMenu, getVisibleBounds } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
-import { POST_LIVE_AUDIO_URL, POST_LIVE_VIDEO_URL, routePostLiveMedia } from '../../helpers/media.mjs'
-import { mockPlaybackExtraction, playbackInfo } from '../../helpers/fake-yt-dlp.mjs'
+import { mockHls } from '../../helpers/fake-yt-dlp.mjs'
 
 const SEED = { videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true }
 const SRT = '1\n00:00:05,000 --> 00:00:07,000\nUntertitel aus der Datei\n'
@@ -243,19 +242,7 @@ test.describe('local subtitle files in adaptive streams', () => {
 
   test('shows a loaded file', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
-    await routePostLiveMedia(page)
-    await page.route('https://local-captions.test/*.m3u8', (route) => {
-      const filename = new URL(route.request().url()).pathname
-      const media = filename === '/video.m3u8' ? POST_LIVE_VIDEO_URL : POST_LIVE_AUDIO_URL
-      return route.fulfill({
-        contentType: 'application/x-mpegurl',
-        body: filename === '/master.m3u8'
-          ? '#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="en",NAME="English",DEFAULT=YES,AUTOSELECT=YES,URI="audio.m3u8"\n' +
-            '#EXT-X-STREAM-INF:BANDWIDTH=84000,CODECS="avc1.42c00d,mp4a.40.2",RESOLUTION=320x180,AUDIO="audio"\nvideo.m3u8\n'
-          : `#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-VERSION:7\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-MAP:URI="${media}"\n#EXTINF:2,\n${media}\n#EXT-X-ENDLIST\n`
-      })
-    })
-    await mockPlaybackExtraction(app, playbackInfo({ hlsManifestUrl: 'https://local-captions.test/master.m3u8' }))
+    await mockHls(app, page)
 
     await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     const player = page.locator(`${activeTab} .ftVideoPlayer`)

@@ -2,7 +2,7 @@ import { writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import { choosePickerPaths, test } from './app.mjs'
-import { DEMO_MEDIA_URL, routePostLiveMedia, POST_LIVE_VIDEO_URL } from './media.mjs'
+import { DEMO_MEDIA_URL, routePostLiveMedia, POST_LIVE_AUDIO_URL, POST_LIVE_VIDEO_URL } from './media.mjs'
 
 /**
  * Shell lines for fake yt-dlp scripts that set `$file_prefix` and
@@ -123,4 +123,29 @@ export async function mockLiveHls(app, page, hlsManifestUrl) {
       ).join('')
   }))
   await mockPlaybackExtraction(app, livePlaybackInfo(hlsManifestUrl))
+}
+
+/**
+ * Makes yt-dlp return an HLS stream of `https://hls.test/` that plays the post-live media.
+ * @param {{ electronApp: import('@playwright/test').ElectronApplication }} app
+ * @param {import('@playwright/test').Page} page
+ * @param {string} [audioTags] the `#EXT-X-MEDIA` lines of the audio group
+ * @param {number[]} [heights] the qualities, whose playlists are `<height>.m3u8`
+ */
+export async function mockHls(app, page, audioTags = '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="en",NAME="English",DEFAULT=YES,AUTOSELECT=YES,URI="audio.m3u8"', heights = [180]) {
+  await routePostLiveMedia(page)
+  await page.route('https://hls.test/*.m3u8', route => {
+    const { pathname } = new URL(route.request().url())
+    const media = /^\/\d+\.m3u8$/.test(pathname) ? POST_LIVE_VIDEO_URL : POST_LIVE_AUDIO_URL
+    return route.fulfill({
+      contentType: 'application/x-mpegurl',
+      body: pathname === '/master.m3u8'
+        ? `#EXTM3U\n${audioTags}\n` + heights.map(height =>
+          `#EXT-X-STREAM-INF:BANDWIDTH=${height * 500},CODECS="avc1.42c00d,mp4a.40.2",RESOLUTION=${height * 16 / 9}x${height},AUDIO="audio"\n${height}.m3u8\n`
+      ).join('')
+        : '#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-VERSION:7\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n' +
+          `#EXT-X-MAP:URI="${media}"\n#EXTINF:2,\n${media}\n#EXT-X-ENDLIST\n`
+    })
+  })
+  await mockPlaybackExtraction(app, playbackInfo({ hlsManifestUrl: 'https://hls.test/master.m3u8' }))
 }

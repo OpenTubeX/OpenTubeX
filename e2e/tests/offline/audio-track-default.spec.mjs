@@ -1,42 +1,15 @@
 import { test, expect, submitSearch } from '../../helpers/app.mjs'
 import { activeTab, findWatchComponent, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
-import { POST_LIVE_AUDIO_URL, POST_LIVE_VIDEO_URL, routePostLiveMedia } from '../../helpers/media.mjs'
-import { mockPlaybackExtraction, playbackInfo } from '../../helpers/fake-yt-dlp.mjs'
+import { mockHls } from '../../helpers/fake-yt-dlp.mjs'
 
 /**
  * Opens a watch page whose yt-dlp source is an HLS manifest with the given audio renditions.
  * @param {string} audioTags the `#EXT-X-MEDIA` lines
  */
 async function openHlsWatchPage(app, page, audioTags) {
-  const master = `#EXTM3U
-${audioTags}
-#EXT-X-STREAM-INF:BANDWIDTH=84000,CODECS="avc1.42c00d,mp4a.40.2",RESOLUTION=320x180,AUDIO="audio"
-video.m3u8
-`
   await mockPlayableWatchPage(app, page)
-  await routePostLiveMedia(page)
-
-  await page.route('https://audio-default.test/*.m3u8', route => {
-    const filename = new URL(route.request().url()).pathname
-    const media = filename === '/video.m3u8' ? POST_LIVE_VIDEO_URL : POST_LIVE_AUDIO_URL
-    return route.fulfill({
-      contentType: 'application/x-mpegurl',
-      body: filename === '/master.m3u8'
-        ? master
-        : `#EXTM3U
-#EXT-X-TARGETDURATION:2
-#EXT-X-VERSION:7
-#EXT-X-MEDIA-SEQUENCE:0
-#EXT-X-PLAYLIST-TYPE:VOD
-#EXT-X-MAP:URI="${media}"
-#EXTINF:2,
-${media}
-#EXT-X-ENDLIST
-`
-    })
-  })
-  await mockPlaybackExtraction(app, playbackInfo({ hlsManifestUrl: 'https://audio-default.test/master.m3u8' }))
+  await mockHls(app, page, audioTags)
 
   await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
   const player = page.locator(`${activeTab} .ftVideoPlayer`)
@@ -151,7 +124,7 @@ for (const [format, quality] of [['dash', '180'], ['dash', 'auto'], ['audio', 'a
       const requestedPlaylists = []
       page.on('request', request => {
         const { hostname, pathname } = new URL(request.url())
-        if (hostname === 'audio-default.test') requestedPlaylists.push(pathname)
+        if (hostname === 'hls.test') requestedPlaylists.push(pathname)
       })
       const player = await openHlsWatchPage(app, page, TRACKS_WITH_DUB)
       await expect.poll(() => getActiveAudioLanguage(player)).toBe('en-US')

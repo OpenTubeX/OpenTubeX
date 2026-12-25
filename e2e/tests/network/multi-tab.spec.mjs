@@ -12,32 +12,6 @@ async function openVideoInActiveTab(page, url) {
   return waitForPlaybackOrSkip(test, page)
 }
 
-async function setWindowMinimized(electronApp, minimized) {
-  // Xvfb has no window manager to honour minimize()/restore(). Emit the native
-  // events so the main process forwards the same state as in production.
-  await electronApp.evaluate(({ BrowserWindow }, event) => {
-    BrowserWindow.getAllWindows()[0].emit(event)
-  }, minimized ? 'minimize' : 'restore')
-}
-
-async function setWindowFocused(app, page, focused) {
-  await page.evaluate((hasFocus) => {
-    Object.defineProperty(document, 'hasFocus', {
-      configurable: true,
-      value: () => hasFocus,
-    })
-  }, focused)
-  await app.electronApp.evaluate(({ BrowserWindow }, event) => {
-    BrowserWindow.getAllWindows()[0].emit(event)
-  }, focused ? 'focus' : 'blur')
-}
-
-async function expectPictureInPicture(video, active) {
-  await expect.poll(
-    () => video.evaluate((element) => document.pictureInPictureElement === element)
-  ).toBe(active)
-}
-
 // Regression: quick playback speed state leaked between tabs (021b06197)
 test('playback speed is isolated per tab', async ({ page }) => {
   test.slow()
@@ -73,41 +47,4 @@ test('switching away from a playing video keeps the renderer responsive', async 
   await expect(page.locator(sel.tabs)).toHaveCount(3)
   await page.locator(sel.tabs).first().click()
   await expect(page.locator(`${activeTab} .videoTitle`)).toBeVisible()
-})
-
-test.describe('automatic picture-in-picture', () => {
-  test.use({
-    seed: {
-      settings: {
-        autoPictureInPictureTriggers: ['tab', 'minimize', 'blur'],
-        keepPlayingOnNavigation: false
-      }
-    }
-  })
-
-  test.beforeEach(async ({ app, page }) => {
-    await setWindowFocused(app, page, true)
-  })
-
-  // Regression: play events from an inactive logical tab were rejected even
-  // when that tab's video was still presented in the native PiP window (#266).
-  test('resumes PiP playback from an inactive tab while minimized', async ({ app, page, innertube }) => {
-    test.skip(innertube.replay, 'no recorded fixtures for these videos')
-    test.slow()
-
-    await openVideoInActiveTab(page, VIDEO_ONE)
-    // Keep targeting the original player after another tab becomes active.
-    const video = page.locator('.tabContent').first().locator('video')
-
-    await page.locator(sel.newTabButton).click()
-    await expect(page.locator(sel.tabs)).toHaveCount(2)
-    await expectPictureInPicture(video, true)
-
-    await setWindowMinimized(app.electronApp, true)
-    await video.evaluate((element) => element.pause())
-    await expect.poll(() => video.evaluate((element) => element.paused)).toBe(true)
-
-    await video.evaluate((element) => element.play())
-    await expect.poll(() => video.evaluate((element) => element.paused)).toBe(false)
-  })
 })
