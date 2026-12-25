@@ -12,6 +12,8 @@ test('touch sliders allow scrolling without changing settings', { tag: '@scale' 
   await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true })
   async function gesture(dx, dy) {
     await slider.evaluate(element => element.scrollIntoView({ block: 'center' }))
+    // The scroll of the gesture before can still be running, so wait until the slider stays in place.
+    await slider.click({ trial: true })
     const bounds = await slider.boundingBox()
     const x = bounds.x + bounds.width * 0.2
     const y = bounds.y + bounds.height / 2
