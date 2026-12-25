@@ -137,7 +137,9 @@ export function useSponsorBlockPlayback({
   const sponsorBlockVotePending = ref(null)
   const sponsorBlockUserVotes = reactive({})
   let terminalSponsorBlockOutroStarted = false
-  const hasSponsorBlockMusicOfftopicSegment = ref(false)
+  const hasSponsorBlockMusicOfftopicSegment = computed(() => {
+    return sponsorBlockInfoSegments.value.some(segment => segment.category === 'music_offtopic')
+  })
   const activeSponsorBlockHighlightSegment = ref(null)
   let sponsorBlockHighlightLabelVisible = true
   let sponsorBlockHighlightLabelRemainingMs = SPONSORBLOCK_HIGHLIGHT_LABEL_PLAYBACK_MS
@@ -300,7 +302,6 @@ export function useSponsorBlockPlayback({
         return SPONSORBLOCK_PLAYBACK_ACTION_TYPES.includes(segment.actionType) && sponsorSkips.value.seekBar.includes(segment.category)
       }))
       setAverageVideoDuration(averageDuration)
-      hasSponsorBlockMusicOfftopicSegment.value = segments.some(segment => segment.category === 'music_offtopic')
       refreshSponsorBlockMarkers()
       syncSponsorBlockPlaybackState()
     } else {
@@ -322,7 +323,6 @@ export function useSponsorBlockPlayback({
     clearSponsorBlockMuteSegments()
     sponsorBlockInfoSegments.value = []
     terminalSponsorBlockOutroStarted = false
-    hasSponsorBlockMusicOfftopicSegment.value = false
     activeSponsorBlockHighlightSegment.value = null
     updateSponsorBlockHighlightState(0)
   }
@@ -511,7 +511,6 @@ export function useSponsorBlockPlayback({
       await voteOnSponsorBlockSegment(videoId, uuid, category)
       if (props.videoId !== videoId) return
       segment.category = category
-      hasSponsorBlockMusicOfftopicSegment.value = sponsorBlockInfoSegments.value.some(item => item.category === 'music_offtopic')
       setSegments(getSegments().filter(item => item.uuid !== uuid))
       if (SPONSORBLOCK_PLAYBACK_ACTION_TYPES.includes(segment.actionType) && sponsorSkips.value.seekBar.includes(category)) {
         getSegments().push(segment)

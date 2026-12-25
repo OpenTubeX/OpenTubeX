@@ -54,7 +54,6 @@ const OVERFLOW_MENU_BUTTON_SELECTOR = '.shaka-overflow-menu-button'
  *   rebuildOwnControls: (rebuild: () => void) => void,
  *   rotateVideoPossible: import('vue').ComputedRef<any>,
  *   showMonoAudioToggle: import('vue').ComputedRef<any>,
- *   videoVolumeMouseScroll: import('vue').ComputedRef<boolean>,
  * }} options
  */
 export function usePlayerUiConfiguration({
@@ -88,7 +87,6 @@ export function usePlayerUiConfiguration({
   rebuildOwnControls,
   rotateVideoPossible,
   showMonoAudioToggle,
-  videoVolumeMouseScroll,
 }) {
   const showRotateScreenButton = computed(() => !!process.env.IS_CAPACITOR && store.getters.getShowRotateScreenButton)
 
@@ -655,24 +653,6 @@ export function usePlayerUiConfiguration({
   watch(hasLoaded, (loaded) => {
     if (loaded && pendingUiReconfigure && getUi() && getPlayer()) {
       pendingUiReconfigure = false
-      configureUI()
-    }
-  })
-
-  watch(videoVolumeMouseScroll, (newValue, oldValue) => {
-    if (newValue !== oldValue && getUi()) {
-      configureUI()
-    }
-  })
-
-  watch(() => store.getters.getVideoPlaybackRateMouseScroll, (newValue, oldValue) => {
-    if (newValue !== oldValue && getUi()) {
-      configureUI()
-    }
-  })
-
-  watch(() => store.getters.getVideoSkipMouseScroll, (newValue, oldValue) => {
-    if (newValue !== oldValue && getUi()) {
       configureUI()
     }
   })

@@ -1,3 +1,4 @@
+import { watch } from 'vue'
 import { mirrorControlStates } from '../../../helpers/player/controlStateAttributes'
 import store from '../../../store/index'
 
@@ -57,6 +58,29 @@ export function useControlsSetup({
   timestampNotes,
   videoVolumeMouseScroll,
 }) {
+  function updateMouseScrollListeners() {
+    const controlsContainer = getUi()?.getControls()?.getControlsContainer()
+    if (!controlsContainer) return
+
+    controlsContainer.removeEventListener('wheel', mouseScroll.handleControlsContainerWheel)
+    controlsContainer.removeEventListener('click', containerClicks.handleControlsContainerClick, true)
+    if (playerConfig.useVrMode.value) return
+
+    if (videoVolumeMouseScroll.value || store.getters.getVideoSkipMouseScroll || store.getters.getVideoPlaybackRateMouseScroll) {
+      controlsContainer.addEventListener('wheel', mouseScroll.handleControlsContainerWheel)
+    }
+
+    if (store.getters.getVideoPlaybackRateMouseScroll) {
+      controlsContainer.addEventListener('click', containerClicks.handleControlsContainerClick, true)
+    }
+  }
+
+  watch([
+    videoVolumeMouseScroll,
+    () => store.getters.getVideoSkipMouseScroll,
+    () => store.getters.getVideoPlaybackRateMouseScroll,
+  ], updateMouseScrollListeners)
+
   function addUICustomizations() {
     /** @type {HTMLDivElement} */
     const controlsContainer = getUi().getControls().getControlsContainer()
@@ -71,8 +95,6 @@ export function useControlsSetup({
     cleanupControlStates?.()
     cleanupControlStates = mirrorControlStates(container.value, controlsContainer)
 
-    controlsContainer.removeEventListener('wheel', mouseScroll.handleControlsContainerWheel)
-    controlsContainer.removeEventListener('click', containerClicks.handleControlsContainerClick, true)
     controlsContainer.removeEventListener('pointerdown', pointerGestures.handleTemporaryPlaybackRatePointerDown, true)
     controlsContainer.removeEventListener('pointerleave', pointerGestures.handleTemporaryPlaybackRatePointerLeave)
     controlsContainer.removeEventListener('click', pointerGestures.handleTemporaryPlaybackRateClick, true)
@@ -85,15 +107,7 @@ export function useControlsSetup({
     controlsContainer.addEventListener('mousedown', containerClicks.handleFullscreenTitleMouseDown, true)
     controlsContainer.addEventListener('dblclick', containerClicks.handleControlsContainerDoubleClick, true)
 
-    if (!playerConfig.useVrMode.value) {
-      if (videoVolumeMouseScroll.value || store.getters.getVideoSkipMouseScroll || store.getters.getVideoPlaybackRateMouseScroll) {
-        controlsContainer.addEventListener('wheel', mouseScroll.handleControlsContainerWheel)
-      }
-
-      if (store.getters.getVideoPlaybackRateMouseScroll) {
-        controlsContainer.addEventListener('click', containerClicks.handleControlsContainerClick, true)
-      }
-    }
+    updateMouseScrollListeners()
 
     // Chromium moves a touch onto the nearest element within the finger's reach
     // that responds to taps, unless the touched element responds itself. Over

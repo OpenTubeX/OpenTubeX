@@ -2,7 +2,7 @@ import shaka from 'shaka-player'
 
 import i18n from '../../../i18n/index'
 import { KeyboardShortcuts, PlayerIcons } from '../../../../constants'
-import { addKeyboardShortcutToActionTitle } from '../../../helpers/utils'
+import { localizeAndAddKeyboardShortcutToActionTitle } from '../../../helpers/utils'
 import { appendMenuSwitch } from './menuSwitch'
 
 export class TheatreModeButton extends shaka.ui.Element {
@@ -93,7 +93,7 @@ export class TheatreModeButton extends shaka.ui.Element {
 
     const baseAriaLabel = this.theatreModeEnabled_ ? i18n.global.t('Video.Player.Exit Theatre Mode') : i18n.global.t('Video.Player.Theatre Mode')
 
-    this.nameSpan_.textContent = this.button_.ariaLabel = addKeyboardShortcutToActionTitle(
+    this.nameSpan_.textContent = this.button_.ariaLabel = localizeAndAddKeyboardShortcutToActionTitle(
       baseAriaLabel,
       KeyboardShortcuts.VIDEO_PLAYER.GENERAL.THEATRE_MODE
     )

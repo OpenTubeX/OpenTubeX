@@ -3,7 +3,7 @@ import { watch } from 'vue'
 
 import i18n from '../../../i18n/index'
 import { KeyboardShortcuts, PlayerIcons } from '../../../../constants'
-import { addKeyboardShortcutToActionTitle } from '../../../helpers/utils'
+import { localizeAndAddKeyboardShortcutToActionTitle } from '../../../helpers/utils'
 
 export class SkipButton extends shaka.ui.Element {
   /**
@@ -77,7 +77,7 @@ export class SkipButton extends shaka.ui.Element {
         ? KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.SKIP_TO_NEXT
         : KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.SKIP_TO_PREV
 
-    const label = addKeyboardShortcutToActionTitle(labelText, shortcut)
+    const label = localizeAndAddKeyboardShortcutToActionTitle(labelText, shortcut)
     this.nameSpan_.textContent = this.button_.ariaLabel = label
   }
 }

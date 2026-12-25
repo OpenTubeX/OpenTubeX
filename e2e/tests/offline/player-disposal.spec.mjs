@@ -71,14 +71,14 @@ test('A player keeps its tab when its controls are reconfigured before they are 
   // every player's controls continuously while the new one starts.
   await page.evaluate(() => {
     const store = window.$store
-    const initial = store.getters.getVideoVolumeMouseScroll
+    const initial = store.getters.getShowHideVideoToggle
     const interval = setInterval(() => {
       if (window.stopControlRebuilds) {
         clearInterval(interval)
-        store.dispatch('updateVideoVolumeMouseScroll', initial)
+        store.dispatch('updateShowHideVideoToggle', initial)
         return
       }
-      store.dispatch('updateVideoVolumeMouseScroll', !store.getters.getVideoVolumeMouseScroll)
+      store.dispatch('updateShowHideVideoToggle', !store.getters.getShowHideVideoToggle)
     }, 10)
   })
   const tabId = await page.locator(activeTab).getAttribute('data-tab-id')

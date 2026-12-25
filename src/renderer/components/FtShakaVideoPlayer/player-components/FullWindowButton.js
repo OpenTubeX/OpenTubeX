@@ -2,7 +2,7 @@ import shaka from 'shaka-player'
 
 import i18n from '../../../i18n/index'
 import { KeyboardShortcuts, PlayerIcons } from '../../../../constants'
-import { addKeyboardShortcutToActionTitle } from '../../../helpers/utils'
+import { localizeAndAddKeyboardShortcutToActionTitle } from '../../../helpers/utils'
 import { setPressed } from '../../../helpers/player/toggleState'
 import { appendMenuSwitch } from './menuSwitch'
 
@@ -79,7 +79,7 @@ export class FullWindowButton extends shaka.ui.Element {
     this.currentState_.textContent = this.localization.resolve(this.fullWindowEnabled_ ? 'ON' : 'OFF')
 
     const baseAriaLabel = this.fullWindowEnabled_ ? i18n.global.t('Video.Player.Exit Full Window') : i18n.global.t('Video.Player.Full Window')
-    const newLabel = addKeyboardShortcutToActionTitle(
+    const newLabel = localizeAndAddKeyboardShortcutToActionTitle(
       baseAriaLabel,
       KeyboardShortcuts.VIDEO_PLAYER.GENERAL.FULLWINDOW
     )

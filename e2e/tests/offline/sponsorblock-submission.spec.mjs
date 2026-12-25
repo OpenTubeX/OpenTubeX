@@ -54,6 +54,39 @@ test.describe('SponsorBlock submission', () => {
     await expect(menu.locator('.sponsorBlockSubmissionError')).toHaveCount(0)
   })
 
+  test('keeps the times typed into a segment when submitting saves the others first', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    const submissions = []
+    await page.route('**/api/skipSegments**', route => {
+      if (route.request().method() === 'POST') submissions.push(route.request().url())
+      return route.fulfill({ body: JSON.stringify([]), contentType: 'application/json' })
+    })
+    await openMockedVideo(page)
+    await page.evaluate(async () => {
+      await window.$store.dispatch('updateSponsorBlockDraftSegmentsByVideoId', {
+        jNQXAC9IVRw: [2, 8].map(startTime => ({
+          id: `draft-${startTime}`,
+          startTime,
+          endTime: startTime + 2,
+          category: 'sponsor',
+          actionType: 'skip',
+          previewed: true
+        }))
+      })
+    })
+    await page.locator('.ftVideoPlayer').hover()
+    await page.locator('.sponsorblock-open-menu-button').click({ force: true })
+
+    const menu = page.locator('.sponsorBlockSubmissionMenu')
+    const endTime = menu.getByRole('textbox', { name: 'Segment end time' }).last()
+    await endTime.fill('0:12.000')
+    await menu.getByRole('button', { name: 'Submit', exact: true }).click()
+
+    await expect(menu.locator('.sponsorBlockSubmissionError')).toHaveText('Please preview every segment before submitting.')
+    await expect(endTime).toHaveValue('0:12.000')
+    expect(submissions).toEqual([])
+  })
+
   test('keeps the draft list scrollbar at the panel edge beside its content', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
     await mockPlayableWatchPage(app, page)
     await page.route('**/api/skipSegments/**', route => route.fulfill({

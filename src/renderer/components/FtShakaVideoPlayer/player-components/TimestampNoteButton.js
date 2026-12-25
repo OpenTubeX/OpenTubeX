@@ -2,7 +2,7 @@ import shaka from 'shaka-player'
 
 import i18n from '../../../i18n/index'
 import { KeyboardShortcuts, PlayerIcons } from '../../../../constants'
-import { addKeyboardShortcutToActionTitle } from '../../../helpers/utils'
+import { localizeAndAddKeyboardShortcutToActionTitle } from '../../../helpers/utils'
 
 export class TimestampNoteButton extends shaka.ui.Element {
   /**
@@ -50,7 +50,7 @@ export class TimestampNoteButton extends shaka.ui.Element {
 
   /** @private */
   updateLocalisedStrings_() {
-    const label = addKeyboardShortcutToActionTitle(
+    const label = localizeAndAddKeyboardShortcutToActionTitle(
       i18n.global.t('Video.Player.Timestamp Notes.Take Note'),
       KeyboardShortcuts.VIDEO_PLAYER.GENERAL.TAKE_TIMESTAMP_NOTE
     )

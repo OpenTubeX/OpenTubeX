@@ -2085,7 +2085,6 @@ const uiConfiguration = usePlayerUiConfiguration({
   rebuildOwnControls: (...args) => playerControls.rebuildOwnControls(...args),
   rotateVideoPossible,
   showMonoAudioToggle,
-  videoVolumeMouseScroll,
 })
 const { controlsBuilt } = uiConfiguration
 

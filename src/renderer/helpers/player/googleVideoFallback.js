@@ -64,6 +64,8 @@ export function setGoogleVideoConnectionTimeout(request, configuredTimeout) {
 
 /** @param {string | URL} url */
 export function markGoogleVideoHostUnreachable(url) {
+  // Offline, no node responds
+  if (globalThis.navigator?.onLine === false) return
   const { hostname } = new URL(url)
   if (unreachableHosts.has(hostname) || getGoogleVideoFallbackUrl(url) === null) return
 

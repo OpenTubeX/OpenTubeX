@@ -2,7 +2,7 @@ import shaka from 'shaka-player'
 
 import i18n from '../../../i18n/index'
 import { KeyboardShortcuts, PlayerIcons } from '../../../../constants'
-import { addKeyboardShortcutToActionTitle } from '../../../helpers/utils'
+import { localizeAndAddKeyboardShortcutToActionTitle } from '../../../helpers/utils'
 
 export class ScreenshotButton extends shaka.ui.Element {
   /**
@@ -46,7 +46,7 @@ export class ScreenshotButton extends shaka.ui.Element {
 
   /** @override */
   updateLocalizedStrings() {
-    const label = addKeyboardShortcutToActionTitle(
+    const label = localizeAndAddKeyboardShortcutToActionTitle(
       i18n.global.t('Video.Player.Take Screenshot'),
       KeyboardShortcuts.VIDEO_PLAYER.GENERAL.TAKE_SCREENSHOT
     )

@@ -246,6 +246,58 @@ test('createCachedMediaTransport fulfills init/index progressively while Segment
   }
 })
 
+test('prefetches through the native plugin on iOS', { timeout: 10_000 }, async () => {
+  clearMediaPrefixCache()
+  const baseUrl = 'https://rr1---sn-a.googlevideo.com/videoplayback?id=ios&itag=248&lmt=1&clen=400000'
+  const { Capacitor, webkit, window: origWindow } = globalThis
+  const { PluginHeaders, nativePromise } = Capacitor
+  const requests = []
+  process.env.IS_IOS = 'true'
+  process.env.IS_CAPACITOR = 'true'
+  globalThis.webkit = { messageHandlers: { bridge: {} } }
+  Capacitor.PluginHeaders = [{ name: 'SabrHttp', methods: ['prepare', 'abort'].map(name => ({ name, rtype: 'promise' })) }]
+  Capacitor.nativePromise = async (_plugin, method, options) => {
+    requests.push([method, new URL(options.url).searchParams.get('range')])
+    return { requestId: 1 }
+  }
+  globalThis.window = /** @type {any} */ ({
+    fetch: async url => {
+      requests.push(url)
+      return new Response(new Uint8Array(1000), { headers: { 'content-length': '1000' } })
+    }
+  })
+
+  try {
+    await prefetchVisionOsMedia('vid-ios', {
+      streamingData: {
+        adaptiveFormats: [{
+          itag: 248,
+          url: baseUrl,
+          mimeType: 'video/webm; codecs="vp9"',
+          bitrate: 500_000,
+          width: 1280,
+          height: 720,
+          fps: 30,
+          initRange: { start: '0', end: '219' },
+          indexRange: { start: '220', end: '874' },
+          contentLength: '400000',
+        }]
+      }
+    }, { defaultQuality: '720', defaultVideoFormat: 'dash', preferredVideoCodec: 'auto', networkQualityLimit: 'none' })
+    const transport = createCachedMediaTransport(fakeShaka, () => { throw new Error('The prefetched range was not used') })
+    const { fromCache } = await transport(`${baseUrl}&range=0-219`, { headers: {} }).promise
+    assert.equal(fromCache, true)
+    assert.deepEqual(requests, [['prepare', requests[0][1]], '/_opentubex_sabr/1'])
+  } finally {
+    delete process.env.IS_IOS
+    delete process.env.IS_CAPACITOR
+    Object.assign(Capacitor, { PluginHeaders, nativePromise })
+    globalThis.webkit = webkit
+    globalThis.window = origWindow
+    clearMediaPrefixCache()
+  }
+})
+
 test('createCachedMediaTransport falls back cleanly to basePlugin when prefetch gets 403', async () => {
   clearMediaPrefixCache()
   const baseUrl = 'https://rr1---sn-a.googlevideo.com/videoplayback?id=refused1&itag=248&lmt=100&clen=400000'

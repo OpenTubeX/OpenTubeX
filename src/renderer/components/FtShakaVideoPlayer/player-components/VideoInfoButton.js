@@ -34,11 +34,15 @@ export class VideoInfoButton extends shaka.ui.Element {
       'shaka-overflow-menu-only',
       'shaka-simple-overflow-button-label-inline'
     )
-    label.textContent = i18n.global.t('Video.Metadata')
     button.appendChild(label)
-    button.ariaLabel = label.textContent
+
+    const updateLocalizedStrings = () => {
+      label.textContent = button.ariaLabel = i18n.global.t('Video.Metadata')
+    }
+    updateLocalizedStrings()
 
     this.parent.appendChild(button)
+    this.eventManager.listen(events, 'localeChanged', updateLocalizedStrings)
     this.eventManager.listen(button, 'click', () => {
       this.controls.hideSettingsMenus()
       events.dispatchEvent(new Event('toggleVideoInfo'))
