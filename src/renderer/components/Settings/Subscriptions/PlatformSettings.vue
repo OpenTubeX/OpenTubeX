@@ -91,14 +91,12 @@ const peerTubeSearchServerText = ref(savedPeerTubeSearchServer.value)
 const peerTubeSearchServerInvalid = computed(() =>
   peerTubeSearchServerText.value.trim() !== '' && peerTubeSearchServer(peerTubeSearchServerText.value) === null)
 
-/** The server the latest running save writes, or null when none runs */
-let pendingPeerTubeSearchServer = null
-let peerTubeSearchServerSaves = 0
+let savingPeerTubeSearchServer = false
 
 // Shows a server that another window or a synced device saved. While this
 // field saves, the field already shows its server or newer text.
 watch(savedPeerTubeSearchServer, (server) => {
-  if (pendingPeerTubeSearchServer !== null) return
+  if (savingPeerTubeSearchServer) return
   if ((peerTubeSearchServer(peerTubeSearchServerText.value) ?? '') !== server) peerTubeSearchServerText.value = server
 })
 
@@ -106,22 +104,17 @@ watch(savedPeerTubeSearchServer, (server) => {
  * Saves the host of a valid address, and the default for an empty field, and
  * shows the host. A failed save shows the saved server again.
  */
-function savePeerTubeSearchServer() {
+async function savePeerTubeSearchServer() {
   const text = peerTubeSearchServerText.value
   const server = text.trim() === '' ? '' : peerTubeSearchServer(text)
   if (server === null) return
   peerTubeSearchServerText.value = server
-  // Compares with a running save, so changing back to the saved server
-  // before it finishes still saves
-  if (server === (pendingPeerTubeSearchServer ?? savedPeerTubeSearchServer.value)) return
-  pendingPeerTubeSearchServer = server
-  // Counts saves, since a later save of the same server is still pending
-  const save = ++peerTubeSearchServerSaves
-  store.dispatch('updatePeerTubeSearchServer', server).then((saved) => {
-    if (save !== peerTubeSearchServerSaves) return
-    pendingPeerTubeSearchServer = null
-    if (!saved && peerTubeSearchServerText.value === server) peerTubeSearchServerText.value = savedPeerTubeSearchServer.value
-  })
+  // Changing back to the saved server while another one saves has to save too
+  if (server === savedPeerTubeSearchServer.value && !savingPeerTubeSearchServer) return
+  savingPeerTubeSearchServer = true
+  const saved = await store.dispatch('updatePeerTubeSearchServer', server)
+  savingPeerTubeSearchServer = false
+  if (!saved && peerTubeSearchServerText.value === server) peerTubeSearchServerText.value = savedPeerTubeSearchServer.value
 }
 
 // Closing Settings while typing removes the field without a change event

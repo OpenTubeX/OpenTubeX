@@ -1908,10 +1908,8 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
     'videos',
   ]
 
-  const optionalKeys = [
-    '_id',
-    'description',
-    'createdAt',
+  /** Options that also replace those of a playlist that exists already */
+  const optionKeys = [
     'customThumbnail',
     'addVideosToTop',
     'shuffleByDefault',
@@ -1922,8 +1920,9 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
     'sortOrder',
     'sourcePlaylistId',
     'addNewSourceVideos',
-    'sourceRead',
   ]
+
+  const optionalKeys = ['_id', 'description', 'createdAt', ...optionKeys, 'sourceRead']
 
   const BOOLEAN_PLAYLIST_KEYS = ['addVideosToTop', 'shuffleByDefault', 'removeWatchedVideos', 'audioOnly', 'musicMode', 'addNewSourceVideos']
 
@@ -1990,7 +1989,6 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
 
     const playlistObject = {}
     const videoIdToBeAddedSet = new Set()
-    let countRequiredKeysPresent = 0
 
     Object.keys(playlistData).forEach((key) => {
       if (!knownKeys.includes(key)) {
@@ -1999,20 +1997,13 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
         const videoArray = []
         // Media from other sites must be a plain web address, which the media page opens.
         normalizeImportedPlaylistVideos(playlistData.videos.filter(isRecord)).forEach((video) => {
-          const videoPropertyKeys = Object.keys(video)
-          const videoObjectHasAllRequiredKeys = requiredVideoKeys.every((k) => videoPropertyKeys.includes(k))
-
-          if (videoObjectHasAllRequiredKeys) {
+          if (requiredVideoKeys.every(k => Object.hasOwn(video, k))) {
             videoArray.push(video)
             videoIdToBeAddedSet.add(video.videoId)
           }
         })
 
         playlistObject.videos = videoArray
-
-        if (requiredKeys.includes(key)) {
-          countRequiredKeysPresent++
-        }
       } else if (key === 'sortOrder') {
         if (isPlaylistSortOrder(playlistData.sortOrder)) {
           playlistObject.sortOrder = playlistData.sortOrder
@@ -2028,15 +2019,11 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
       } else if (!ignoredKeys.includes(key)) {
         // Do nothing for keys to be ignored
         playlistObject[key] = BOOLEAN_PLAYLIST_KEYS.includes(key) ? playlistData[key] === true : playlistData[key]
-
-        if (requiredKeys.includes(key)) {
-          countRequiredKeysPresent++
-        }
       }
     })
 
     const allVideosSkipped = playlistData.videos.length > 0 && playlistObject.videos.length === 0
-    if (countRequiredKeysPresent !== requiredKeys.length || allVideosSkipped) {
+    if (!requiredKeys.every(k => Object.hasOwn(playlistObject, k)) || allVideosSkipped) {
       warn(t('Settings.Data Settings.Playlist insufficient data', { playlist: playlistData.playlistName }))
       return
     }
@@ -2101,16 +2088,7 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
       // Only these attributes would be updated (besides videos)
       playlistName: playlistObject.playlistName,
       description: playlistObject.description,
-      ...(Object.hasOwn(playlistObject, 'customThumbnail') ? { customThumbnail: playlistObject.customThumbnail } : {}),
-      ...(Object.hasOwn(playlistObject, 'addVideosToTop') ? { addVideosToTop: playlistObject.addVideosToTop } : {}),
-      ...(Object.hasOwn(playlistObject, 'shuffleByDefault') ? { shuffleByDefault: playlistObject.shuffleByDefault } : {}),
-      ...(Object.hasOwn(playlistObject, 'removeWatchedVideos') ? { removeWatchedVideos: playlistObject.removeWatchedVideos } : {}),
-      ...(Object.hasOwn(playlistObject, 'removeWatchedVideosThreshold') ? { removeWatchedVideosThreshold: playlistObject.removeWatchedVideosThreshold } : {}),
-      ...(Object.hasOwn(playlistObject, 'audioOnly') ? { audioOnly: playlistObject.audioOnly } : {}),
-      ...(Object.hasOwn(playlistObject, 'musicMode') ? { musicMode: playlistObject.musicMode } : {}),
-      ...(Object.hasOwn(playlistObject, 'sortOrder') ? { sortOrder: playlistObject.sortOrder } : {}),
-      ...(Object.hasOwn(playlistObject, 'sourcePlaylistId') ? { sourcePlaylistId: playlistObject.sourcePlaylistId } : {}),
-      ...(Object.hasOwn(playlistObject, 'addNewSourceVideos') ? { addNewSourceVideos: playlistObject.addNewSourceVideos } : {}),
+      ...Object.fromEntries(optionKeys.filter(key => Object.hasOwn(playlistObject, key)).map(key => [key, playlistObject[key]])),
       ...mergeSourceRead(existingPlaylist, playlistObject),
       videos: orderedVideos
     })
