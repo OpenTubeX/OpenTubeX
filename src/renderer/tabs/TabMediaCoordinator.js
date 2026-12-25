@@ -174,7 +174,8 @@ function applyPositionState(owner, actionHandlers = getActionHandlers(owner)) {
     actionHandlers,
   }), () => {
     // Without the service, a video that loads must wait for the app to come back.
-    if (hold && serviceHold === hold) releaseServiceHold()
+    // A newer hold of the same tab that sent the same state has no answer of its own.
+    if (hold && serviceHold?.tabId === hold.tabId) releaseServiceHold()
   })
 }
 

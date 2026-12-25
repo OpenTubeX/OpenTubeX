@@ -127,24 +127,29 @@ export const playbackRuntimeMethods = {
 
   /**
    * Stops the service held for this video, which gets no player.
-   * @returns {boolean} false while the playlist skips to a video that can play
+   * @returns {boolean} false while the playlist may skip to a video that can
+   *   play. {@link handleUnavailableVideoKept} follows if it can't.
    */
   releasePlaybackService() {
     if (this.watchingPlaylist && this.skipUnavailablePlaylistVideo &&
-      this.$store.getters.getSkipUnavailablePlaylistVideos &&
-      // Not known yet before the playlist has mounted
-      this.$refs.watchVideoPlaylist?.maySkipUnavailableVideo() !== false) return false
+      this.$store.getters.getSkipUnavailablePlaylistVideos) return false
     tabMediaCoordinator.releasePlaybackStart(this.tabId ?? 'web')
     return true
   },
 
+  /** The playlist has no other video to skip to from this unavailable one. */
+  handleUnavailableVideoKept() {
+    tabMediaCoordinator.releasePlaybackStart(this.tabId ?? 'web')
+    if (this.errorMessage) this.showPlaybackFailure(this.errorMessage)
+  },
+
   /**
-   * Ends the service held for a failed video. The mini player closes with an
-   * error, which only the hidden Watch page shows, so this tells the user.
+   * The mini player closes with an error, which only the hidden Watch page
+   * shows, so this tells the user.
    * @param {string} error
    */
-  handlePlaybackFailure(error) {
-    if (!this.releasePlaybackService() || !this.watchNavigation?.detached.value) return
+  showPlaybackFailure(error) {
+    if (!this.watchNavigation?.detached.value) return
     const { fullPath } = this.tabRoute
     showToast({
       message: error,

@@ -1139,7 +1139,7 @@ export default defineComponent({
         if (!this.videoTitle) this.updateTitle()
         this.showSecondaryContent()
         console.error(`Showing error for ${this.videoId}: ${error}`)
-        this.handlePlaybackFailure(error)
+        if (this.releasePlaybackService()) this.showPlaybackFailure(error)
         if (process.env.IS_ELECTRON) {
           window.ftElectron?.tabs?.setPlaybackState('failed', this.tabId)
         }

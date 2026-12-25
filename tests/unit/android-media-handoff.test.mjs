@@ -93,6 +93,8 @@ test('Android keeps the playback service while a video loads, until it plays or 
   t.mock.method(console, 'error', () => {})
   refusesService = true
   tabMediaCoordinator.holdPlaybackStart('start-tab', { title: 'Refused' })
+  // Loading its media asks again before Android answered.
+  tabMediaCoordinator.holdPlaybackStart('start-tab')
   await setImmediate()
   refusesService = false
   assert.equal(tabMediaCoordinator.holdsPlaybackService('start-tab'), false)

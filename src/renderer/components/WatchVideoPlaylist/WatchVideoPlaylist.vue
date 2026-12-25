@@ -422,7 +422,7 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['close', 'pause-player', 'restart-current-video', 'skip-availability-change', 'unavailable-video-skipped', 'upcoming-videos-change'])
+const emit = defineEmits(['close', 'pause-player', 'restart-current-video', 'skip-availability-change', 'unavailable-video-kept', 'unavailable-video-skipped', 'upcoming-videos-change'])
 
 const { locale, t } = useI18n()
 const phonePanelHeader = inject('phonePanelHeader', null)
@@ -2227,30 +2227,19 @@ const canPlayNextVideo = computed(() => skipAvailability.value.canPlayNext)
 
 const canPlayPreviousVideo = computed(() => skipAvailability.value.canPlayPrevious)
 
-/** The key of the entry to skip to from an unavailable one, or null if none is left to try. */
-function getUnavailableSkipKey() {
-  if (!canPlayNextVideo.value) return null
-  const currentKey = currentItemKey.value
-  const nextKey = playlistItemKey(nextVideo.value)
-  return nextKey && nextKey !== currentKey && !skippedUnavailableItems.has(currentKey) &&
-    !skippedUnavailableItems.has(nextKey)
-    ? nextKey
-    : null
-}
-
-/** Whether an unavailable video gets skipped, now or once the rest of the playlist has loaded. */
-function maySkipUnavailableVideo() {
-  return isLoading.value || canLoadMorePlaylistVideos.value || getUnavailableSkipKey() !== null
-}
-
 watch(
-  [() => props.autoSkipUnavailable, isLoading, () => props.watchViewLoading, nextVideo, canPlayNextVideo],
-  ([shouldSkip, playlistLoading, watchViewLoading]) => {
+  [() => props.autoSkipUnavailable, isLoading, () => props.watchViewLoading, nextVideo, canPlayNextVideo, canLoadMorePlaylistVideos],
+  ([shouldSkip, playlistLoading, watchViewLoading, nextItem, canPlayNext, canLoadMore]) => {
     if (!shouldSkip || playlistLoading || watchViewLoading) return
 
     const currentKey = currentItemKey.value
-    const nextKey = getUnavailableSkipKey()
-    if (nextKey === null) return
+    const nextKey = playlistItemKey(nextItem)
+    if (!canPlayNext || !nextKey || nextKey === currentKey || skippedUnavailableItems.has(currentKey) ||
+      skippedUnavailableItems.has(nextKey)) {
+      // The current entry only changes a moment after a skip.
+      if (!canLoadMore && expectedAutoSkipItem === null) emit('unavailable-video-kept')
+      return
+    }
 
     skippedUnavailableItems.add(currentKey)
     expectedAutoSkipItem = nextKey
@@ -2274,7 +2263,6 @@ defineExpose({
   playNextVideo,
   getNextVideoRoute,
   resetUnavailableSkipChain,
-  maySkipUnavailableVideo,
   playPreviousVideo,
   nextVideo,
   shouldStopDueToPlaylistEnd,
