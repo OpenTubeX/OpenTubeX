@@ -96,7 +96,6 @@ export const Capacitor = {
   isPluginAvailable: name => native.hasPlugin(name),
   /** @param {string} path */
   convertFileSrc: path => path,
-  Plugins: {},
 }
 
 const Http = registerPlugin('IOSHttp')
@@ -106,58 +105,12 @@ export const CapacitorHttp = {
   request: options => Http.request({ ...options, requestId: crypto.randomUUID() }),
 }
 
-export const CapacitorCookies = {
-  getCookies: async () => ({}),
-  setCookie: async () => {},
-  deleteCookie: async () => {},
-  clearCookies: async () => {},
-  clearAllCookies: async () => {},
-}
-
-export class WebPlugin {
-  constructor() {
-    /** @type {Record<string, Function[]>} */
-    this.listeners = {}
-  }
-
-  /**
-   * @param {string} event
-   * @param {Function} listener
-   */
-  async addListener(event, listener) {
-    (this.listeners[event] ??= []).push(listener)
-    return { remove: async () => { this.listeners[event] = this.listeners[event].filter(item => item !== listener) } }
-  }
-
-  async removeAllListeners() {
-    this.listeners = {}
-  }
-
-  /**
-   * @param {string} event
-   * @param {unknown} data
-   */
-  notifyListeners(event, data) {
-    for (const listener of this.listeners[event] ?? []) listener(data)
-  }
-
-  /** @param {string} [message] */
-  unimplemented(message = 'not implemented') {
-    return new CapacitorException(message, ExceptionCode.Unimplemented)
-  }
-
-  /** @param {string} [message] */
-  unavailable(message = 'not available') {
-    return new CapacitorException(message, ExceptionCode.Unavailable)
-  }
-}
+// Plugins' web implementations extend this, and registerPlugin never loads them.
+export class WebPlugin {}
 
 export const SystemBars = registerPlugin('SystemBars')
 export const SystemBarType = Object.freeze({ StatusBar: 'StatusBar', NavigationBar: 'NavigationBar' })
 export const SystemBarsStyle = Object.freeze({ Dark: 'DARK', Light: 'LIGHT', Default: 'DEFAULT' })
-export const WebView = registerPlugin('WebView')
 
-/** @param {any} options */
-export function buildRequestInit(options) {
-  return { method: options.method ?? 'GET', headers: options.headers, body: options.data }
-}
+// Imported by the Filesystem plugin's web implementation.
+export function buildRequestInit() {}

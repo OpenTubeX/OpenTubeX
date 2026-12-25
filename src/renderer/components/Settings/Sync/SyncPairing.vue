@@ -490,12 +490,7 @@ import {
   randomPairingVerificationCode,
   syncServerTokenAccountId,
 } from '../../../helpers/sync-server-pairing'
-import {
-  PRIVACY_KEY_FORMAT,
-  decryptLegacySyncDocument,
-  decryptSyncDocument,
-  syncCollectionContext,
-} from '../../../helpers/sync-server-privacy'
+import { PRIVACY_KEY_FORMAT, verifyPairedPrivacyKey } from '../../../helpers/sync-server-privacy'
 import { SyncServerClient, localizeSyncErrorMessage, normalizeSyncServerUrl } from '../../../helpers/sync-server'
 import { isSyncServerOidcUsername } from '../../../helpers/sync-server-oidc'
 import {
@@ -774,7 +769,7 @@ async function pollReceiver() {
     if (receiver !== active || !receivePromptOpen.value) return
     const verificationClient = new SyncServerClient(boundRequest.origin, privacy.token)
     try {
-      await verifyPrivacyKey(verificationClient, privacy.key)
+      await verifyPairedPrivacyKey(verificationClient, privacy.key, t('Settings.Sync Settings.Pairing Verification Unavailable'))
     } finally {
       verificationClient.cancel()
     }
@@ -832,26 +827,6 @@ async function completeReceiver(active) {
     receiveStage.value = 'error'
     releaseReceiver()
   }
-}
-
-async function verifyPrivacyKey(client, privacyKey) {
-  const manifest = await client.getEncryptedSyncManifest()
-  const firstCollection = manifest.collections[0]?.collection
-  if (firstCollection) {
-    // `since` keeps newer servers from refusing a collection with appended changes.
-    const collection = await client.getEncryptedSyncCollection(firstCollection, 0)
-    if (!collection.payload) throw new Error(t('Settings.Sync Settings.Pairing Verification Unavailable'))
-    await decryptSyncDocument(collection.payload, privacyKey, syncCollectionContext(firstCollection))
-    return
-  }
-  if (manifest.legacy_encrypted_data) {
-    const legacy = await client.getLegacyEncryptedSync()
-    if (legacy.payload) {
-      await decryptLegacySyncDocument(legacy.payload, privacyKey)
-      return
-    }
-  }
-  throw new Error(t('Settings.Sync Settings.Pairing Verification Unavailable'))
 }
 
 function releaseReceiver() {

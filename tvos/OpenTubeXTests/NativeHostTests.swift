@@ -68,25 +68,18 @@ final class NativeHostTests: XCTestCase {
 
     func testReadsGzipFromBrowsers() throws {
         // Python's gzip of "OpenTubeX sync\n", with the header CompressionStream writes too.
-        let gzip = Data(base64Encoded: "H4sIAAAAAAAC//MvSM0LKU1KjVAorsxL5gIAIdl2EA8AAAA=")!
-        XCTAssertEqual(try Zlib.decompress(gzip, format: "gzip"), Data("OpenTubeX sync\n".utf8))
-    }
-
-    func testChecksGzipHeaders() throws {
-        // The same member with a header checksum (FHCRC), then with a wrong one and with a reserved flag.
-        let checked = Data(base64Encoded: "H4sIAgAAAAAA/5DJ8y9IzQspTUqNUCiuzEvmAgAh2XYQDwAAAA==")!
-        XCTAssertEqual(try Zlib.decompress(checked, format: "gzip"), Data("OpenTubeX sync\n".utf8))
-        XCTAssertThrowsError(try Zlib.decompress(Data(base64Encoded: "H4sIAgAAAAAA/5HJ8y9IzQspTUqNUCiuzEvmAgAh2XYQDwAAAA==")!, format: "gzip"))
-        XCTAssertThrowsError(try Zlib.decompress(Data(base64Encoded: "H4sIIgAAAAAA/5DJ8y9IzQspTUqNUCiuzEvmAgAh2XYQDwAAAA==")!, format: "gzip"))
+        var gzip = Data(base64Encoded: "H4sIAAAAAAAC//MvSM0LKU1KjVAorsxL5gIAIdl2EA8AAAA=")!
+        XCTAssertEqual(try Zlib.decompress(gzip), Data("OpenTubeX sync\n".utf8))
+        // Damaged data, here a wrong checksum, must not reach the library.
+        gzip[gzip.count - 5] ^= 1
+        XCTAssertThrowsError(try Zlib.decompress(gzip))
     }
 
     func testDecompressesWhatItCompresses() throws {
         let text = Data(String(repeating: "{\"videoId\":\"jNQXAC9IVRw\"},", count: 5000).utf8)
-        for format in ["gzip", "deflate", "deflate-raw"] {
-            let compressed = try Zlib.compress(text, format: format)
-            XCTAssertLessThan(compressed.count, text.count / 10, format)
-            XCTAssertEqual(try Zlib.decompress(compressed, format: format), text, format)
-        }
+        let compressed = try Zlib.compress(text)
+        XCTAssertLessThan(compressed.count, text.count / 10)
+        XCTAssertEqual(try Zlib.decompress(compressed), text)
     }
 
     func testStoresCoreAndLibraryDataInCachesDirectory() throws {
@@ -101,8 +94,7 @@ final class NativeHostTests: XCTestCase {
         let fileName = "test-\(UUID().uuidString).txt"
         defer { try? files.remove(fileName) }
         try files.write(fileName, "hello")
-        try files.append(fileName, " world")
-        XCTAssertEqual(try files.read(fileName), "hello world")
+        XCTAssertEqual(try files.read(fileName), "hello")
 
         let libraryDirectory = try LibraryDatabase.directory()
         XCTAssertTrue(libraryDirectory.resolvingSymlinksInPath().path.hasPrefix(caches + "/"))

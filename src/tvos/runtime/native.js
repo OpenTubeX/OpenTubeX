@@ -35,12 +35,10 @@
  * @property {(hash: string, key: Uint8Array, data: Uint8Array) => Uint8Array} hmac
  * @property {(hash: string, password: Uint8Array, salt: Uint8Array, iterations: number, bits: number, callback: (error: string | null, bits: Uint8Array) => void) => void} pbkdf2
  * @property {(encrypt: boolean, key: Uint8Array, iv: Uint8Array, data: Uint8Array, additionalData: Uint8Array, tagBits: number) => Uint8Array} aesGcm throws when decryption fails
- * @property {(format: string, compress: boolean, data: Uint8Array) => Uint8Array} transformCompression `gzip`, `deflate` or `deflate-raw`
+ * @property {(compress: boolean, data: Uint8Array) => Uint8Array} transformCompression writes or reads gzip
  * @property {(name: string) => string | null} readFile
  * @property {(name: string, contents: string) => void} writeFile
- * @property {(name: string, contents: string) => void} appendFile
  * @property {(name: string) => void} removeFile
- * @property {(name: string) => boolean} fileExists
  * @property {(path: string) => string | null} readResource a file of the app's `static` folder, such as `locales/de.json`
  * @property {(plugin: string, method: string, options: string, callback: (error: string | null, result: string | null) => void) => void} callPlugin
  *   calls a method of a native plugin with JSON options; errors are JSON `{ message, code?, data? }`

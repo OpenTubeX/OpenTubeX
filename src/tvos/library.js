@@ -15,15 +15,8 @@ import { subscribeToChannel, unsubscribeFromChannel } from '../renderer/helpers/
 import { ToastEventBus } from '../renderer/helpers/utils'
 import { hasReachedWatchedThreshold, isHistoryEntryWatched } from '../history.js'
 import { continueList, rememberContinuation, thumbnailOf, toVideo } from './youtube.js'
+import { emit } from './emit.js'
 import { status as syncStatus } from './sync.js'
-
-/** @type {(name: string, data: unknown) => void} */
-let emit = () => {}
-
-/** @param {(name: string, data: unknown) => void} emitter */
-export function setEmitter(emitter) {
-  emit = emitter
-}
 
 /**
  * @param {string} key
@@ -31,15 +24,6 @@ export function setEmitter(emitter) {
  * @returns {string}
  */
 function t(key, ...args) {
-  return translate(key, ...args)
-}
-
-/**
- * @param {string} key
- * @param {...any} args
- * @returns {string}
- */
-function translate(key, ...args) {
   // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
   return /** @type {any} */ (i18n.global.t)(key, ...args)
 }
@@ -135,7 +119,8 @@ export function messages({ keys }) {
       for (const part of key.split('.')) value = value?.[part]
       if (typeof value === 'string') return value
     }
-    return translate(key)
+    // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
+    return t(key)
   }
   return { locale: currentLocale(), messages: Object.fromEntries(keys.map(key => [key, raw(key)])) }
 }

@@ -38,7 +38,6 @@ export function createTvosCore({
   const files = {
     read: name => fs.existsSync(filePath(name)) ? fs.readFileSync(filePath(name), 'utf8') : null,
     write: (name, contents) => fs.writeFileSync(filePath(name), contents),
-    append: (name, contents) => fs.appendFileSync(filePath(name), contents),
     remove: name => fs.rmSync(filePath(name), { force: true }),
   }
   const plugins = createPlugins({ dataDirectory, fetch })
@@ -57,7 +56,7 @@ export function createTvosCore({
  * Runs a bundle in a new context with the app's host functions.
  * @param {object} options
  * @param {string} options.bundle
- * @param {{ read: (name: string) => string | null, write: (name: string, contents: string) => void, append: (name: string, contents: string) => void, remove: (name: string) => void }} options.files
+ * @param {{ read: (name: string) => string | null, write: (name: string, contents: string) => void, remove: (name: string) => void }} options.files
  * @param {Record<string, Record<string, Function>>} options.plugins
  * @param {(level: string, message: string) => void} options.log
  * @param {typeof globalThis.fetch} options.fetch
@@ -83,7 +82,7 @@ function createScriptContext({ bundle, files, plugins, log, fetch, staticDirecto
  * The host functions of the app, with Node.js. Tests of the runtime modules
  * use them without a context.
  * @param {object} options
- * @param {{ read: (name: string) => string | null, write: (name: string, contents: string) => void, append: (name: string, contents: string) => void, remove: (name: string) => void }} options.files
+ * @param {{ read: (name: string) => string | null, write: (name: string, contents: string) => void, remove: (name: string) => void }} options.files
  * @param {Record<string, Record<string, Function>>} [options.plugins]
  * @param {(level: string, message: string) => void} [options.log]
  * @param {typeof globalThis.fetch} [options.fetch]
@@ -190,20 +189,10 @@ export function createNativeHost({ files, plugins = {}, log = () => {}, fetch = 
       decipher.setAuthTag(bytes.subarray(bytes.length - tagLength))
       return toContextBytes(Buffer.concat([decipher.update(bytes.subarray(0, bytes.length - tagLength)), decipher.final()]))
     },
-    transformCompression(format, compress, data) {
-      const input = bytesOf(data)
-      const output = format === 'gzip'
-        ? (compress ? zlib.gzipSync(input) : zlib.gunzipSync(input))
-        : format === 'deflate'
-          ? (compress ? zlib.deflateSync(input) : zlib.inflateSync(input))
-          : (compress ? zlib.deflateRawSync(input) : zlib.inflateRawSync(input))
-      return toContextBytes(output)
-    },
+    transformCompression: (compress, data) => toContextBytes((compress ? zlib.gzipSync : zlib.gunzipSync)(bytesOf(data))),
     readFile: name => files.read(name),
     writeFile: (name, contents) => files.write(name, contents),
-    appendFile: (name, contents) => files.append(name, contents),
     removeFile: name => files.remove(name),
-    fileExists: name => files.read(name) !== null,
     readResource(resource) {
       const file = path.join(staticDirectory, resource)
       return file.startsWith(staticDirectory + path.sep) && fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null

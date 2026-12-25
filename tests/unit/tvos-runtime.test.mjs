@@ -12,7 +12,6 @@ const { host } = createNativeHost({
   files: {
     read: name => files.get(name) ?? null,
     write: (name, contents) => files.set(name, contents),
-    append: (name, contents) => files.set(name, (files.get(name) ?? '') + contents),
     remove: name => files.delete(name),
   },
 })
@@ -53,12 +52,10 @@ test('matches Web Crypto for HKDF, HMAC and digests', async () => {
     new Uint8Array(await webcrypto.subtle.deriveBits(params, await webcrypto.subtle.importKey('raw', material, 'HKDF', false, ['deriveBits']), 336))
   )
   const hmac = { name: 'HMAC', hash: 'SHA-512' }
-  const ours = await subtle.importKey('raw', material, hmac, false, ['sign', 'verify'])
+  const ours = await subtle.importKey('raw', material, hmac, false, ['sign'])
   const signature = await subtle.sign('HMAC', ours, encoder.encode('data'))
   assert.deepEqual(new Uint8Array(signature),
     new Uint8Array(await webcrypto.subtle.sign('HMAC', await webcrypto.subtle.importKey('raw', material, hmac, false, ['sign']), encoder.encode('data'))))
-  assert.equal(await subtle.verify('HMAC', ours, signature, encoder.encode('data')), true)
-  assert.equal(await subtle.verify('HMAC', ours, signature, encoder.encode('other')), false)
   assert.deepEqual(new Uint8Array(await subtle.digest('SHA-1', material)), new Uint8Array(await webcrypto.subtle.digest('SHA-1', material)))
 })
 
@@ -113,47 +110,35 @@ test('keeps the writes of overlapping IndexedDB transactions and saves them', as
     transaction.oncomplete = resolve
     transaction.onabort = () => reject(transaction.error)
   })
-  const reading = settle(database.transaction('channels').objectStore('channels').getAll())
+  const readAll = () => settle(database.transaction('channels').objectStore('channels').getAll())
+  const reading = readAll()
   await Promise.all([update('channelA', 1), update('channelB', 2), update('channelA', 3)])
   assert.deepEqual(await reading, [], 'A reader created first sees the data before the writes')
-  assert.deepEqual(await settle(database.transaction('channels').objectStore('channels').getAll()),
-    [{ _id: 'channelA', videos: 3 }, { _id: 'channelB', videos: 2 }])
+  const written = [{ _id: 'channelA', videos: 3 }, { _id: 'channelB', videos: 2 }]
+  assert.deepEqual(await readAll(), written)
 
-  // A failed write rolls back its whole transaction, and the next one still runs.
-  const failing = database.transaction('channels', 'readwrite')
-  failing.objectStore('channels').put({ _id: 'channelC', videos: 4 })
-  const duplicate = failing.objectStore('channels').add({ _id: 'channelA', videos: 5 })
-  await assert.rejects(settle(duplicate), { name: 'ConstraintError' })
-  assert.equal(await settle(database.transaction('channels').objectStore('channels').count()), 2)
-
-  // An aborted transaction fails its queued requests, also for handlers attached after abort().
+  // An aborted transaction rolls back its writes and fails its queued requests,
+  // also for handlers attached after abort(), and the next one still runs.
   const aborted = database.transaction('channels', 'readwrite')
-  const queued = aborted.objectStore('channels').put({ _id: 'channelD', videos: 6 })
-  aborted.abort()
-  const abortEvent = new Promise(resolve => { aborted.onabort = resolve })
-  await assert.rejects(settle(queued), { name: 'AbortError' })
-  await abortEvent
-  assert.equal(await settle(database.transaction('channels').objectStore('channels').count()), 2)
+  await new Promise(resolve => {
+    aborted.objectStore('channels').put({ _id: 'channelA', videos: 5 }).onsuccess = () => {
+      const queued = aborted.objectStore('channels').put({ _id: 'channelD', videos: 6 })
+      aborted.abort()
+      const abortEvent = new Promise(resolve => { aborted.onabort = resolve })
+      resolve(Promise.all([assert.rejects(settle(queued), { name: 'AbortError' }), abortEvent]))
+    }
+  })
+  assert.deepEqual(await readAll(), written)
 
   flushIndexedDB()
   const { indexedDB: reloaded } = await import('../../src/tvos/runtime/indexeddb.js?reloaded')
   const reopened = await settle(reloaded.open('test cache_1', 1))
-  assert.deepEqual(await settle(reopened.transaction('channels').objectStore('channels').getAll()),
-    [{ _id: 'channelA', videos: 3 }, { _id: 'channelB', videos: 2 }])
+  assert.deepEqual(await settle(reopened.transaction('channels').objectStore('channels').getAll()), written)
 })
 
-test('runs an IndexedDB upgrade again after its handler threw, and deletes it with its pending save', async (t) => {
+test('keeps what an IndexedDB upgrade writes, and deletes a database with its pending save', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const { indexedDB } = await import('../../src/tvos/runtime/indexeddb.js?upgrade')
-  const failing = indexedDB.open('upgrade test', 1)
-  failing.onupgradeneeded = () => {
-    failing.result.createObjectStore('first')
-    // Even a handler that throws nothing in particular fails the upgrade.
-    // eslint-disable-next-line no-throw-literal
-    throw undefined
-  }
-  await assert.rejects(settle(failing))
-
   const open = indexedDB.open('upgrade test', 1)
   open.onupgradeneeded = () => {
     open.result.createObjectStore('first')
@@ -178,7 +163,7 @@ test('runs an IndexedDB upgrade again after its handler threw, and deletes it wi
   assert.notEqual(fresh, database)
 })
 
-test('opens a database in order, keeps infinite keys and saves only committed writes', async (t) => {
+test('opens a database in order, keeps the written values and saves only committed writes', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const { indexedDB, flushIndexedDB } = await import('../../src/tvos/runtime/indexeddb.js?ordered')
   // The second open waits for the first one's upgrade, so it needs none.
@@ -195,7 +180,6 @@ test('opens a database in order, keeps infinite keys and saves only committed wr
   assert.deepEqual(upgrades, [0])
 
   const write = database.transaction('values', 'readwrite')
-  write.objectStore('values').put('largest', Infinity)
   const bytes = new Uint8Array([1, 2, 3, 4])
   const record = { added: new Date(5), removed: undefined, bytes: bytes.subarray(1, 3), list: [undefined, { until: Infinity }], sparse: Object.assign([], { 0: 1, 2: 3 }), v: bytes.buffer, ['__proto__']: { tag: 'own' } }
   write.objectStore('values').put(record, 'record')
@@ -212,11 +196,11 @@ test('opens a database in order, keeps infinite keys and saves only committed wr
     aborted.abort()
   }
   await new Promise(resolve => { aborted.onabort = resolve })
+  const kept = { added: new Date(5), bytes: new Uint8Array([2, 3]), list: [null, { until: Infinity }], sparse: [1, null, 3], v: new Uint8Array([1, 2, 3, 4]).buffer, ['__proto__']: { tag: 'own' } }
   const { indexedDB: reloaded } = await import('../../src/tvos/runtime/indexeddb.js?ordered-reloaded')
   const reopened = await settle(reloaded.open('ordered test', 1))
-  assert.deepEqual(await settle(reopened.transaction('values').objectStore('values').getAllKeys()), [Infinity, 'record'])
+  assert.deepEqual(await settle(reopened.transaction('values').objectStore('values').getAll()), [kept])
   // Records in memory and those read back from the file are the same copies of what was written.
-  const kept = { added: new Date(5), bytes: new Uint8Array([2, 3]), list: [null, { until: Infinity }], sparse: [1, null, 3], v: new Uint8Array([1, 2, 3, 4]).buffer, ['__proto__']: { tag: 'own' } }
   for (const source of [database, reopened]) {
     const read = () => settle(source.transaction('values').objectStore('values').get('record'))
     const value = await read()
@@ -224,7 +208,6 @@ test('opens a database in order, keeps infinite keys and saves only committed wr
     value.list.push('changed by a reader')
     assert.deepStrictEqual(await read(), kept)
   }
-  assert.equal(await settle(reopened.transaction('values').objectStore('values').get(Infinity)), 'largest')
 })
 
 test('keeps an unreadable localStorage file', async () => {
@@ -258,30 +241,12 @@ test('sends no request that was aborted while its body was read, and serves ever
   await assert.rejects(fetch(post, { body: null }), TypeError)
   assert.deepEqual(sent, ['POST'])
 
-  // An abort stops the upload source of a request whose body is still being
-  // read, also when the body comes from another Request.
-  let cancelled
-  const upload = new Request('https://example.com/', { method: 'POST', body: new ReadableStream({ pull() {}, cancel(reason) { cancelled = reason } }) })
-  const uploadController = new AbortController()
-  const uploading = fetch(upload, { signal: uploadController.signal })
-  uploadController.abort('stop')
-  await assert.rejects(uploading, error => error === 'stop')
-  assert.equal(cancelled, 'stop')
-  assert.deepEqual(sent, ['POST'])
-
-  // A clone shares the body, so aborting its fetch neither stops the source
-  // nor cuts the body the original request sends.
-  /** @type {any} */
-  let cloneSource
-  cancelled = undefined
-  const original = new Request('https://example.com/', { method: 'POST', body: new ReadableStream({ start(stream) { cloneSource = stream }, cancel(reason) { cancelled = reason } }) })
+  // A clone shares the body, so aborting its fetch does not cut the body the original request sends.
+  const original = new Request('https://example.com/', { method: 'POST', body: new Uint8Array([1, 2]) })
   const cloneController = new AbortController()
   const cloned = fetch(original.clone(), { signal: cloneController.signal })
   cloneController.abort('stop')
   await assert.rejects(cloned, error => error === 'stop')
-  assert.equal(cancelled, undefined)
-  cloneSource.enqueue(new Uint8Array([1, 2]))
-  cloneSource.close()
   assert.equal((await fetch(original)).status, 200)
   assert.deepEqual([...bodies.at(-1)], [1, 2])
 

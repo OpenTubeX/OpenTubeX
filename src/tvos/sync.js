@@ -14,7 +14,7 @@ import {
   decryptPairingKey,
   pairingSessionMatchesRequest,
 } from '../renderer/helpers/sync-server-pairing'
-import { decryptLegacySyncDocument, decryptSyncDocument, syncCollectionContext } from '../renderer/helpers/sync-server-privacy'
+import { verifyPairedPrivacyKey } from '../renderer/helpers/sync-server-privacy'
 import { SyncServerClient, normalizeSyncServerUrl } from '../renderer/helpers/sync-server'
 import {
   getCurrentSyncServerDeviceInfo,
@@ -22,6 +22,7 @@ import {
   randomSyncServerDeviceId,
   resolveSyncServerDeviceName,
 } from '../renderer/helpers/sync-server-sessions'
+import { emit } from './emit.js'
 
 /** @param {string} key */
 // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
@@ -84,14 +85,6 @@ let attempt = 0
 const confirming = new Set()
 /** @type {{ stage: string, error?: string, verificationCode?: string, expiresAt?: number }} */
 let pairingState = { stage: 'idle' }
-
-/** @type {(name: string, data: unknown) => void} */
-let emit = () => {}
-
-/** @param {(name: string, data: unknown) => void} emitter */
-export function setEmitter(emitter) {
-  emit = emitter
-}
 
 /** @param {typeof pairingState} state */
 function setPairingState(state) {
@@ -172,7 +165,7 @@ async function poll(active) {
   const privacy = await decryptPairingKey(boundRequest, transfer.approving_device_id, active.recipient.recipientKey, transfer.encrypted_payload)
   const verificationClient = new SyncServerClient(boundRequest.origin, privacy.token)
   try {
-    await verifyPrivacyKey(verificationClient, privacy.key)
+    await verifyPairedPrivacyKey(verificationClient, privacy.key, t('Settings.Sync Settings.Pairing Verification Unavailable'))
   } finally {
     verificationClient.cancel()
   }
@@ -181,29 +174,6 @@ async function poll(active) {
   active.transfer = privacy
   // The user compares this code with the one the connected device shows.
   setPairingState({ stage: 'confirm', verificationCode: privacy.verificationCode })
-}
-
-/**
- * @param {SyncServerClient} client
- * @param {string} privacyKey
- */
-async function verifyPrivacyKey(client, privacyKey) {
-  const manifest = await client.getEncryptedSyncManifest()
-  const firstCollection = manifest.collections[0]?.collection
-  if (firstCollection) {
-    const collection = await client.getEncryptedSyncCollection(firstCollection, 0)
-    if (!collection.payload) throw new Error(t('Settings.Sync Settings.Pairing Verification Unavailable'))
-    await decryptSyncDocument(collection.payload, privacyKey, syncCollectionContext(firstCollection))
-    return
-  }
-  if (manifest.legacy_encrypted_data) {
-    const legacy = await client.getLegacyEncryptedSync()
-    if (legacy.payload) {
-      await decryptLegacySyncDocument(legacy.payload, privacyKey)
-      return
-    }
-  }
-  throw new Error(t('Settings.Sync Settings.Pairing Verification Unavailable'))
 }
 
 /** Completes pairing once the user confirmed that both devices show the same code. */

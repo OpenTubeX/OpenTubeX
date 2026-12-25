@@ -247,11 +247,11 @@ final class NativeHost: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
         }
         set("aesGcm", aesGcm)
 
-        let transformCompression: @convention(block) (String, Bool, JSValue) -> JSValue = { [weak self] format, compress, value in
+        let transformCompression: @convention(block) (Bool, JSValue) -> JSValue = { [weak self] compress, value in
             guard let self else { return JSValue() }
             do {
                 let input = data(value) ?? Data()
-                return bytes(try compress ? Zlib.compress(input, format: format) : Zlib.decompress(input, format: format))
+                return bytes(try compress ? Zlib.compress(input) : Zlib.decompress(input))
             } catch {
                 throwError("\(error)")
                 return JSValue(undefinedIn: context)
@@ -273,18 +273,10 @@ final class NativeHost: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
             do { try self?.files.write(name, contents) } catch { self?.throwError("\(error)") }
         }
         set("writeFile", writeFile)
-        let appendFile: @convention(block) (String, String) -> Void = { [weak self] name, contents in
-            do { try self?.files.append(name, contents) } catch { self?.throwError("\(error)") }
-        }
-        set("appendFile", appendFile)
         let removeFile: @convention(block) (String) -> Void = { [weak self] name in
             do { try self?.files.remove(name) } catch { self?.throwError("\(error)") }
         }
         set("removeFile", removeFile)
-        let fileExists: @convention(block) (String) -> Bool = { [weak self] name in
-            (try? self?.files.read(name)) != nil
-        }
-        set("fileExists", fileExists)
         let readResource: @convention(block) (String) -> Any = { path in
             // Only files inside the app's static folder, such as locales/de.json
             guard let base = Bundle.main.resourceURL?.appendingPathComponent("static", isDirectory: true),
@@ -463,15 +455,6 @@ final class CoreFiles {
 
     func write(_ name: String, _ contents: String) throws {
         try Data(contents.utf8).write(to: url(name), options: .atomic)
-    }
-
-    func append(_ name: String, _ contents: String) throws {
-        let url = try url(name)
-        guard FileManager.default.fileExists(atPath: url.path) else { return try write(name, contents) }
-        let handle = try FileHandle(forWritingTo: url)
-        defer { try? handle.close() }
-        try handle.seekToEnd()
-        try handle.write(contentsOf: Data(contents.utf8))
     }
 
     func remove(_ name: String) throws {
