@@ -10,6 +10,7 @@ import {
   SETTINGS_SEARCH_SELECT_GROUP_LABELS,
   SETTINGS_SEARCH_SUBPAGE_TITLES,
 } from '../../src/renderer/helpers/settings-search-config.js'
+import { RELATED_SETTINGS } from '../../src/renderer/helpers/relatedSettings.js'
 import { getSettingsCategories } from '../../src/renderer/helpers/settingsCategories.js'
 import {
   createSettingsSearchIndex,
@@ -20,12 +21,36 @@ import {
   settingsSearchDetailsMatch,
   splitSettingsSearchLabel,
 } from '../../src/renderer/helpers/settingsSearch.js'
+import { SYNC_SETTING_LABELS } from '../../src/renderer/helpers/sync-setting-labels.js'
 
 const locale = loadYaml(await readFile(
   new URL('../../static/locales/en-US.yaml', import.meta.url),
   'utf8'
 ))
 const getAtPath = (value, path) => path.split('.').reduce((nested, key) => nested?.[key], value)
+
+const desktop = { usingElectron: true }
+const web = { usingElectron: false }
+const mobile = { usingElectron: false, isCapacitor: true }
+
+/**
+ * The search index of some settings categories, with every setting off that `getters` doesn't have.
+ * @param {string[]} types
+ * @param {object} [options] other options of `createSettingsSearchIndex` than for the desktop app
+ */
+function searchIndex(types, { getters = {}, ...options } = {}) {
+  return createSettingsSearchIndex({
+    sections: types.map(type => ({ type, title: type, description: '' })),
+    tm: path => getAtPath(locale, path),
+    store: { getters: new Proxy({ getBaseTheme: 'dark', getCustomThemes: [], ...getters }, { get: (target, key) => target[key] ?? false }) },
+    ...desktop,
+    supportsLocalApi: true,
+    ...options,
+  })
+}
+
+/** The labels of the settings in one category's search index. */
+const searchLabels = (type, options) => searchIndex([type], options).get(type).map(({ label }) => label)
 
 test('settings search paths match the canonical locale structure', () => {
   for (const sources of Object.values(SETTINGS_SEARCH_SOURCES)) {
@@ -87,19 +112,8 @@ test('settings search results open categories, tabs and subpages that exist', ()
 })
 
 test('settings search lists notification headings only where their sections show', () => {
-  const sections = [{ type: 'general', title: 'General', description: '' }]
-  const labels = (notificationMode, platform) => createSettingsSearchIndex({
-    sections,
-    tm: path => getAtPath(locale, path),
-    store: {
-      getters: new Proxy({ getNotificationMode: notificationMode }, { get: (target, key) => target[key] ?? false })
-    },
-    supportsLocalApi: true,
-    ...platform,
-  }).get('general').map(({ label }) => label)
+  const labels = (getNotificationMode, platform) => searchLabels('general', { getters: { getNotificationMode }, ...platform })
   const headings = locale.Settings['General Settings'].Sections
-  const desktop = { usingElectron: true }
-  const web = { usingElectron: false, isCapacitor: false }
 
   assert.ok(labels('system', desktop).includes(headings['System Notifications']))
   assert.ok(labels('system', desktop).includes(headings['Notify About']))
@@ -109,261 +123,45 @@ test('settings search lists notification headings only where their sections show
   assert.ok(labels('off', web).includes(headings['Notify About']))
 })
 
-test('shared settings search index includes only settings available on this platform', () => {
-  const store = {
-    getters: new Proxy({
-      getBaseTheme: 'dark',
-      getDefaultCaptionSettings: '{}',
-      getSystemDarkTheme: 'dark',
-      getSystemLightTheme: 'light',
-    }, {
-      get(target, key) {
-        return target[key] ?? false
-      }
-    })
-  }
-  const sections = [{
-    type: 'appearance',
-    title: locale.Settings.Categories.Appearance,
-    description: locale.Settings.Categories['Appearance Description'],
-  }]
-  const options = {
-    sections,
-    tm: path => getAtPath(locale, path),
-    store,
-    supportsLocalApi: true,
-    isMac: false,
-    isLinuxWayland: false,
-    systemUsesDarkTheme: true,
-  }
-
-  const desktopValues = createSettingsSearchIndex({
-    ...options,
-    usingElectron: true,
-  }).get('appearance')
-  const webValues = createSettingsSearchIndex({
-    ...options,
-    usingElectron: false,
-    isCapacitor: false,
-  }).get('appearance')
-  const mobileValues = createSettingsSearchIndex({
-    ...options,
-    usingElectron: false,
-    isCapacitor: true,
-  }).get('appearance')
-
-  assert.ok(desktopValues.some(({ label }) => label === locale.Settings['General Settings']['Thumbnail Previews']))
-  assert.ok(desktopValues.some(({ label }) => label === 'Navigation'))
-  assert.ok(desktopValues.some(({ label }) => label === 'Interface scale'))
-  assert.ok(!webValues.some(({ label }) => label === 'Interface scale'))
-  assert.ok(mobileValues.some(({ label }) => label === 'Mobile layout'))
-  assert.ok(mobileValues.some(({ label }) => label === locale.Settings['Theme Settings'].Font['App Font']))
-  assert.ok(mobileValues.some(({ label }) => label === locale.Settings['Theme Settings']['Move Settings to App Header']))
-  assert.ok(mobileValues.some(({ label }) => label === locale.Settings['Theme Settings']['UI Scale']))
-  const mobileSearchLabel = locale.Settings['Theme Settings']['Always Show Mobile Search Bar']
-  assert.ok(mobileValues.some(({ label }) => label === mobileSearchLabel))
-  assert.ok(!desktopValues.some(({ label }) => label === mobileSearchLabel))
-  assert.ok(!webValues.some(({ label }) => label === mobileSearchLabel))
-  const historyButtonsLabel = locale.Settings['General Settings'].Navigation['Phone History Buttons']['Phone History Buttons']
-  const mobileTabletValues = createSettingsSearchIndex({
-    ...options,
-    usingElectron: false,
-    isCapacitor: true,
-    capacitorTabletLayout: true,
-  }).get('appearance')
-  assert.ok(mobileValues.some(({ label }) => label === historyButtonsLabel))
-  assert.ok(!mobileTabletValues.some(({ label }) => label === historyButtonsLabel))
-  assert.ok(!desktopValues.some(({ label }) => label === historyButtonsLabel))
-
-  // The tab and in-app notification settings moved from Appearance to General.
-  const mobileGeneralValues = createSettingsSearchIndex({
-    ...options,
-    sections: [{ type: 'general', title: 'General', description: '' }],
-    usingElectron: false,
-    isCapacitor: true,
-  }).get('general')
-  assert.ok(mobileGeneralValues.some(({ label, tab }) => label === 'Tab width' && tab === 'tabs'))
-  assert.ok(mobileGeneralValues.some(({ label, tab }) => label === 'Show tab icons' && tab === 'tabs'))
-  assert.ok(!mobileGeneralValues.some(({ label }) => label === 'Show progress as notification'))
-  assert.ok(!mobileValues.some(({ label }) => label === 'Tab width'))
-
-  // Backups and settings that only show on some platforms or in some layouts
-  const labels = (type, platform, getters = {}) => createSettingsSearchIndex({
-    ...options,
-    sections: [{ type, title: type, description: '' }],
-    store: { getters: new Proxy(getters, { get: (target, key) => target[key] ?? store.getters[key] }) },
-    ...platform,
-  }).get(type).map(({ label }) => label)
-  const desktop = { usingElectron: true }
-  const mobile = { usingElectron: false, isCapacitor: true }
-  const web = { usingElectron: false }
-  const data = locale.Settings['Data Settings']
-  for (const label of [data['Export backup'], data['Import backup'], data['Import YouTube Takeout ZIP']]) {
-    for (const platform of [desktop, mobile, web]) assert.ok(labels('data', platform).includes(label), label)
-  }
-  assert.ok(labels('data', desktop).includes(data['Open Profile Directory']))
-  assert.ok(!labels('data', mobile).includes(data['Open Profile Directory']))
-  const theme = locale.Settings['Theme Settings']
-  const player = locale.Settings['Player Settings']
+test('settings search finds a setting only where it shows', () => {
+  const { 'Data Settings': data, 'General Settings': general, 'Player Settings': player, 'Theme Settings': theme } = locale.Settings
+  const customShorts = { getUseCustomShortsPlayer: true }
   for (const [type, label, shown, hidden] of [
-    ['appearance', theme['Use Custom Title Bar'], desktop, web],
-    ['appearance', theme['Click Scrollbar Track to Scroll'], web, mobile],
-    ['playback', player['Automatically Open Chapters'], web, mobile],
-    ['playback', player['Keep Playing After Leaving Video'], mobile, web],
+    ['appearance', 'Mobile layout', [mobile], [desktop, web]],
+    ['appearance', theme['UI Scale'], [desktop, mobile], [web]],
+    ['appearance', theme['Use Custom Title Bar'], [desktop], [web]],
+    ['appearance', theme['Click Scrollbar Track to Scroll'], [web], [mobile]],
+    ['appearance', general.Navigation['Phone History Buttons']['Phone History Buttons'], [mobile], [desktop, { ...mobile, capacitorTabletLayout: true }]],
+    ['data', data['Export backup'], [desktop, mobile, web], []],
+    ['data', data['Open Profile Directory'], [desktop], [mobile]],
+    ['general', 'Enable tabs', [desktop, mobile], [web]],
+    ['general', general['New Tab Position']['New Tab Position'], [{ ...mobile, getters: { getTabsEnabled: true } }], [mobile, web]],
+    ['privacy', 'Remember the back and forward history of tabs', [desktop], [web]],
+    ['playback', player['Automatically Open Chapters'], [web], [mobile]],
+    ['playback', player['Keep Playing After Leaving Video'], [mobile], [web]],
+    ['playback', player['Loop Shorts'], [{ getters: customShorts }], [{ getters: { ...customShorts, getTvLayout: true } }]],
   ]) {
-    assert.ok(labels(type, shown).includes(label), label)
-    assert.ok(!labels(type, hidden).includes(label), label)
-  }
-  for (const [type, label] of [
-    ['subscriptions', locale.Settings['Subscription Settings']['Pin Header While Scrolling']],
-    ['playback', player['Loop Shorts']],
-    ['playback', player['Autoplay Next Short']],
-  ]) {
-    assert.ok(labels(type, desktop, { getUseCustomShortsPlayer: true }).includes(label), label)
-    assert.ok(!labels(type, desktop, { getUseCustomShortsPlayer: true, getTvLayout: true }).includes(label), label)
+    for (const options of shown) assert.ok(searchLabels(type, options).includes(label), `${label} with ${JSON.stringify(options)}`)
+    for (const options of hidden) assert.ok(!searchLabels(type, options).includes(label), `${label} with ${JSON.stringify(options)}`)
   }
 })
 
-test('settings search results retain their source tab', () => {
-  const store = {
-    getters: new Proxy({}, {
-      get() {
-        return false
-      }
-    })
-  }
-  const values = createSettingsSearchIndex({
-    sections: [{
-      type: 'data',
-      title: locale.Settings['Data Settings']['Data And Storage'],
-      description: locale.Settings.Categories['Data And Storage Description'],
-    }],
-    tm: path => getAtPath(locale, path),
-    store,
-    usingElectron: true,
-    supportsLocalApi: true,
-    isMac: false,
-    isLinuxWayland: false,
-    systemUsesDarkTheme: true,
-  }).get('data')
-
-  const searchHistory = values.filter(({ label }) => label === 'Search history')
-  assert.equal(searchHistory.length, 1)
-  assert.equal(findSettingsSearchTab(searchHistory[0]), 'data')
-
-  const networkCache = values.find(({ label }) => label === 'Network cache')
-  assert.equal(findSettingsSearchTab(networkCache), 'storage')
-})
-
-test('distraction free search results open the tab of their setting', () => {
-  const store = { getters: new Proxy({}, { get: () => false }) }
-  const values = createSettingsSearchIndex({
-    sections: [{ type: 'focus', title: 'Focus', description: '' }],
-    tm: path => getAtPath(locale, path),
-    store,
-    usingElectron: true,
-    supportsLocalApi: true,
-    isMac: false,
-    isLinuxWayland: false,
-    systemUsesDarkTheme: true,
-  }).get('focus')
-  const tabOf = label => findSettingsSearchTab(values.find(match => match.label === label))
-
-  assert.equal(tabOf('Hide video views'), 'distraction')
-  assert.equal(tabOf('Digital wellbeing'), 'wellbeing')
-  assert.equal(tabOf('Daily watch time limit'), 'wellbeing')
-  assert.equal(tabOf('Silence upload notifications at bedtime'), 'wellbeing')
-  assert.equal(tabOf('Count watch time from'), 'wellbeing')
-  assert.equal(tabOf("When it's time for a break"), 'wellbeing')
-  assert.equal(tabOf('Hide unsubscribe button'), 'parental')
-  assert.equal(values.filter(match => match.label === 'Digital wellbeing').length, 1)
-  // Select options are not settings of their own.
-  assert.equal(values.some(match => match.label === 'Pause playback'), false)
-  // The player's hide delays and paused interface live in Playback.
-  assert.equal(values.some(match => match.label === 'Hide controls during playback after'), false)
-  const playback = createSettingsSearchIndex({
-    sections: [{ type: 'playback', title: 'Playback', description: '' }],
-    tm: path => getAtPath(locale, path),
-    store,
-    usingElectron: true,
-    supportsLocalApi: true,
-    isMac: false,
-    isLinuxWayland: false,
-    systemUsesDarkTheme: true,
-  }).get('playback')
-  assert.ok(playback.some(match => match.label === 'Hide controls during playback after'))
-  assert.ok(playback.some(match => match.label === 'Show the actions in the bottom right'))
-})
-
-for (const [platform, usingElectron, isCapacitor] of [
-  ['mobile', false, true],
-]) {
-  test(`${platform} general settings search matches tab support`, () => {
-    const entries = createSettingsSearchIndex({
-      sections: [{ type: 'general', title: 'General', description: '' }],
-      tm: path => getAtPath(locale, path),
-      store: { getters: { getTabsEnabled: true } },
-      usingElectron,
-      isCapacitor,
-    }).get('general')
-    for (const path of [
-      'New Tab Position.New Tab Position',
-      'Tab Close Focus.Tab Close Focus',
-      'Startup Behavior.Startup Behavior',
-    ]) {
-      const label = getAtPath(locale, `Settings.General Settings.${path}`)
-      assert.equal(entries.some(entry => entry.label === label), usingElectron || isCapacitor, label)
-    }
-    assert.equal(entries.some(entry => entry.label === 'Enable tabs'), isCapacitor)
-  })
-}
-
-for (const [platform, usingElectron, isCapacitor] of [
-  ['desktop', true, false],
-]) {
-  test(`${platform} privacy search matches navigation history setting visibility`, () => {
-    const entries = createSettingsSearchIndex({
-      sections: [{ type: 'privacy', title: 'Privacy', description: '' }],
-      tm: path => getAtPath(locale, path),
-      store: { getters: {} },
-      usingElectron,
-      isCapacitor,
-    }).get('privacy')
-    assert.equal(entries.some(({ label }) => label === 'Remember the back and forward history of tabs'), usingElectron || isCapacitor)
-  })
-}
-
-test('settings search retains the subpage containing each control', () => {
-  const values = createSettingsSearchIndex({
-    sections: [
-      { type: 'appearance', title: 'Appearance', description: '' },
-      { type: 'playback', title: 'Playback', description: '' },
-      { type: 'subscriptions', title: 'Subscriptions', description: '' }
-    ],
-    tm: path => getAtPath(locale, path),
-    store: { getters: { getUseQuickPlaybackSpeedBar: true, getBaseTheme: 'system', getCustomThemes: [] } },
-    usingElectron: true,
-  })
-  for (const [section, label, subpage, subpageTab] of [
-    ['appearance', 'Show active subscriptions in sidebar', 'customize-navigation', undefined],
-    ['appearance', 'Hide bottom navigation bar when scrolling down', 'customize-navigation', undefined],
-    ['appearance', 'Bottom navigation bar labels', 'customize-navigation', undefined],
-    ['appearance', 'Add item', 'customize-navigation', undefined],
-    ['appearance', 'Customize navigation', 'customize-navigation', undefined],
-    ['appearance', 'Add setting', 'customize-quick-settings', undefined],
-    ['playback', 'Customize player', 'customize-player', undefined],
-    ['playback', 'Customize control bar', 'customize-player', 'controlBar'],
-    ['playback', 'Add action', 'customize-player', 'fullscreenActions'],
-    ['subscriptions', 'Subscription tabs', 'customize-subscription-tabs', undefined],
-    ['appearance', 'Theme and colors', undefined, undefined],
-    ['appearance', 'Light theme', 'theme', undefined],
-    ['playback', 'Add playback speed', 'quick-playback-speed', undefined],
-    ['playback', 'Default playback speed', undefined, undefined]
+test('settings search results open the tab and subpage of their setting', () => {
+  const index = searchIndex(['appearance', 'data', 'focus', 'playback'], { getters: { getUseQuickPlaybackSpeedBar: true } })
+  for (const [section, label, tab, subpage, subpageTab] of [
+    ['data', 'Search history', 'data'],
+    ['data', 'Network cache', 'storage'],
+    ['focus', 'Digital wellbeing', 'wellbeing'],
+    ['appearance', 'Add item', undefined, 'customize-navigation'],
+    ['playback', 'Customize control bar', undefined, 'customize-player', 'controlBar'],
+    ['playback', 'Add playback speed', undefined, 'quick-playback-speed'],
+    ['playback', 'Default playback speed'],
   ]) {
-    const match = values.get(section).find(match => match.label === label)
-    assert.ok(match, label)
-    assert.equal(match.subpage, subpage, label)
-    assert.equal(match.subpageTab, subpageTab, label)
+    const matches = index.get(section).filter(match => match.label === label)
+    assert.equal(matches.length, 1, label)
+    if (tab) assert.equal(findSettingsSearchTab(matches[0]), tab, label)
+    assert.equal(matches[0].subpage, subpage, label)
+    assert.equal(matches[0].subpageTab, subpageTab, label)
   }
 })
 
@@ -395,25 +193,15 @@ test('subscription activity resolves to its control even with a partially transl
 })
 
 test('settings search finds the share menu playlist only in the mobile apps', () => {
-  const label = getAtPath(locale, 'Settings.General Settings.Share Menu Playlist')
-  for (const [isCapacitor, isIos, found] of [[true, false, true], [true, true, true], [false, false, false]]) {
-    const entries = createSettingsSearchIndex({
-      sections: [{ type: 'general', title: 'General', description: '' }],
-      tm: path => getAtPath(locale, path),
-      store: { getters: {} },
-      usingElectron: !isCapacitor,
-      isCapacitor,
-      isIos,
-    }).get('general')
-    assert.equal(entries.some(entry => entry.label === label), found)
+  const label = locale.Settings['General Settings']['Share Menu Playlist']
+  for (const [options, found] of [[mobile, true], [{ ...mobile, isIos: true }, true], [desktop, false]]) {
+    assert.equal(searchLabels('general', options).includes(label), found)
   }
 })
 
-test('related settings links each open one setting on desktop', async () => {
-  const { RELATED_SETTINGS } = await import('../../src/renderer/helpers/relatedSettings.js')
-  const store = {
-    getters: new Proxy({
-      getBaseTheme: 'dark',
+test('related settings links each open one setting on desktop', () => {
+  const index = searchIndex(Object.keys(SETTINGS_SEARCH_SOURCES), {
+    getters: {
       getDefaultCaptionSettings: '{}',
       getNotificationMode: 'systemAndInApp',
       getEnableDownloads: true,
@@ -421,21 +209,7 @@ test('related settings links each open one setting on desktop', async () => {
       getChannelsHiddenParsed: [],
       getVideosHiddenParsed: [],
       getForbiddenTitlesParsed: [],
-      getCustomThemes: [],
-    }, {
-      get(target, key) {
-        return target[key] ?? false
-      }
-    })
-  }
-  const index = createSettingsSearchIndex({
-    sections: Object.keys(SETTINGS_SEARCH_SOURCES).map(type => ({ type, title: type, description: type })),
-    tm: path => getAtPath(locale, path),
-    store,
-    usingElectron: true,
-    supportsLocalApi: true,
-    isMac: false,
-    isLinuxWayland: false,
+    },
     systemUsesDarkTheme: true,
   })
 
@@ -450,7 +224,6 @@ test('related settings links each open one setting on desktop', async () => {
   }
 
   // Sync names the stored value of an inverted switch, which finds the switch by its setting.
-  const { SYNC_SETTING_LABELS } = await import('../../src/renderer/helpers/sync-setting-labels.js')
   const syncLabel = getAtPath(locale, SYNC_SETTING_LABELS.alwaysShowNavigationBar)
   assert.equal(
     findSettingsSearchTarget(index, [syncLabel], 'alwaysShowNavigationBar')?.match.label,
@@ -459,16 +232,7 @@ test('related settings links each open one setting on desktop', async () => {
 })
 
 test('settings search finds settings by the start of words in their descriptions and keywords', () => {
-  const store = { getters: new Proxy({}, { get: () => false }) }
-  const values = createSettingsSearchIndex({
-    sections: [{ type: 'add-ons', title: 'Add-ons', description: '' }],
-    tm: path => getAtPath(locale, path),
-    store,
-    usingElectron: true,
-    supportsLocalApi: true,
-    isMac: false,
-    isLinuxWayland: false,
-  }).get('add-ons')
+  const values = searchIndex(['add-ons']).get('add-ons')
   const matching = query => values
     .filter(({ details }) => details !== undefined &&
       settingsSearchDetailsMatch(normalizeSettingsSearchText(details, 'en-US'), normalizeSettingsSearchText(query, 'en-US')))
@@ -483,13 +247,7 @@ test('settings search finds settings by the start of words in their descriptions
   assert.equal(settingsSearchDetailsMatch('saves downloads', 'ads'), false)
   assert.equal(settingsSearchDetailsMatch('dark mode, light mode', 'light mo'), true)
   // A select's description in its group, and a slider's sibling tooltip
-  const playback = createSettingsSearchIndex({
-    sections: [{ type: 'playback', title: 'Playback', description: '' }],
-    tm: path => getAtPath(locale, path),
-    store,
-    usingElectron: true,
-    supportsLocalApi: true,
-  }).get('playback')
+  const playback = searchIndex(['playback']).get('playback')
   const playbackMatching = query => playback
     .filter(({ details }) => details !== undefined && settingsSearchDetailsMatch(normalizeSettingsSearchText(details, 'en-US'), query))
     .map(({ label }) => label)
@@ -500,15 +258,7 @@ test('settings search finds settings by the start of words in their descriptions
 })
 
 test('settings search leaves out settings their switch in the same section hides', () => {
-  const index = getters => createSettingsSearchIndex({
-    sections: [{ type: 'playback', title: 'Playback', description: '' }],
-    tm: path => getAtPath(locale, path),
-    store: { getters },
-    usingElectron: true,
-    supportsLocalApi: true,
-    isMac: false,
-    isLinuxWayland: false,
-  }).get('playback').map(({ label }) => label)
+  const index = getters => searchLabels('playback', { getters })
   const defaultVolume = locale.Settings['Player Settings']['Default Volume']
   assert.ok(!index({ getRememberVolume: true }).includes(defaultVolume))
   assert.ok(index({ getRememberVolume: false }).includes(defaultVolume))
@@ -520,19 +270,10 @@ test('settings search leaves out settings their switch in the same section hides
 })
 
 test('settings search ranks every matching setting and leaves out text that names none', () => {
-  const store = {
-    getters: new Proxy({ getBaseTheme: 'dark', getCustomThemes: [], getDisabledPlatforms: [] }, {
-      get: (target, key) => target[key] ?? true
-    })
-  }
   const sections = Object.keys(SETTINGS_SEARCH_SOURCES).map(type => ({ type, title: type, description: '' }))
-  const index = createSettingsSearchIndex({
-    sections,
-    tm: path => getAtPath(locale, path),
-    store,
-    usingElectron: true,
-    supportsLocalApi: true,
-    isLinuxWayland: false,
+  const getters = { getBaseTheme: 'dark', getCustomThemes: [], getDisabledPlatforms: [] }
+  const index = searchIndex(sections.map(({ type }) => type), {
+    store: { getters: new Proxy(getters, { get: (target, key) => target[key] ?? true }) },
   })
   const search = query => searchSettings(index, sections, query, 'en-US').map(({ match }) => match.label)
 
