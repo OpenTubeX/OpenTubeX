@@ -727,6 +727,7 @@ jobs:
   trigger-website-update:
     name: Trigger website update
     needs: publish-release
+    if: inputs.publishRelease
     runs-on: ubuntu-latest
 
     permissions:

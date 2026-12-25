@@ -218,7 +218,7 @@ for (const remainingCount of [3, 0]) {
   })
 }
 
-test('mobile header hides fully and returns on a deliberate upward scroll', { tag: '@scale' }, async ({ app, page, attachScreenshot }) => {
+test('mobile header hides fully and returns on a deliberate upward scroll', { tag: '@scale' }, async ({ app, page }) => {
   await setWindowSize(app, page, { width: 375, height: 700 })
   await expect(page.getByText('Feed video 00')).toBeVisible()
   await page.evaluate(() => document.activeElement.blur())
@@ -239,14 +239,12 @@ test('mobile header hides fully and returns on a deliberate upward scroll', { ta
 
   await scrollFeedTo(page, 600)
   await expect.poll(headerBottom).toBeLessThanOrEqual(0)
-  await attachScreenshot('mobile header hidden')
 
   // Stay deep in the feed: changing tabs must not require returning to its top.
   await scrollFeedTo(page, 580)
   await expect.poll(headerBottom).toBeLessThanOrEqual(0)
   await scrollFeedTo(page, 530)
   await expect.poll(revealedCollapsed).toBe(true)
-  await attachScreenshot('mobile header revealed')
 
   await scrollFeedTo(page, 620)
   await expect.poll(headerBottom).toBeLessThanOrEqual(0)

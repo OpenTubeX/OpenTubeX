@@ -3,7 +3,7 @@ import { test, expect, goTo, goToSettingsSection } from '../../helpers/app.mjs'
 
 const storedTestPassword = await hashPassword('test-settings-password')
 
-test('keeps both password entries after a failed save and allows retrying', async ({ page }, testInfo) => {
+test('keeps both password entries after a failed save and allows retrying', async ({ page }) => {
   const privacy = await goToSettingsSection(page, 'privacy')
   const password = privacy.getByLabel('Password', { exact: true })
   const confirmation = privacy.getByLabel('Confirm password', { exact: true })
@@ -29,13 +29,12 @@ test('keeps both password entries after a failed save and allows retrying', asyn
   const errorToast = page.locator('.toast', { hasText: 'Failed to save password.' })
   await expect(errorToast).toBeVisible()
   await expect(errorToast.locator('[data-icon="circle-exclamation"]')).toBeVisible()
-  await page.screenshot({ path: testInfo.outputPath('password-save-failure.png'), animations: 'disabled' })
   await page.evaluate(() => window.restorePasswordUpdater())
   await save.click()
   await expect(privacy.getByRole('button', { name: /^Remove password$/i })).toBeVisible()
 })
 
-test('requires matching password confirmation before protecting settings', async ({ page }, testInfo) => {
+test('requires matching password confirmation before protecting settings', async ({ page }) => {
   const privacy = await goToSettingsSection(page, 'privacy')
   const password = privacy.getByLabel('Password', { exact: true })
   const confirmation = privacy.getByLabel('Confirm password', { exact: true })
@@ -57,8 +56,6 @@ test('requires matching password confirmation before protecting settings', async
   await expect(save).toBeDisabled()
   await confirmation.press('Enter')
   await expect.poll(storedPassword).toBe('')
-  await confirmation.scrollIntoViewIfNeeded()
-  await page.screenshot({ path: testInfo.outputPath('settings-password-confirmation.png') })
 
   await confirmation.fill('test-settings-password')
   await expect(confirmation).toHaveAttribute('aria-invalid', 'false')
@@ -72,37 +69,32 @@ test('requires matching password confirmation before protecting settings', async
   await expect(save).toBeDisabled()
 })
 
-for (const width of [1600, 375]) {
-  test.describe(`protected settings at ${width}px`, () => {
-    test.use({ seed: { settings: { settingsPassword: storedTestPassword } } })
+test.describe('protected settings', () => {
+  test.use({ seed: { settings: { settingsPassword: storedTestPassword } } })
 
-    for (const entry of ['All settings', 'Profile settings']) {
-      test(`focuses the password input on opening and reopening through ${entry}`, async ({ app, page }) => {
-        await app.electronApp.evaluate(({ BrowserWindow }, width) => {
-          BrowserWindow.getAllWindows()[0].setContentSize(width, 900)
-        }, width)
-        for (let opening = 0; opening < 2; opening++) {
-          if (entry === 'All settings') {
-            await goTo(page, 'settings')
-          } else {
-            await page.locator('.profileTrigger').click()
-            await page.locator('.quickSettingsMenu .profileSummary').click()
-            await page.getByRole('button', { name: 'Profile', exact: true }).click()
-            await expect(page.locator('.settingsWindow')).toBeVisible()
-            await expect(page.locator('.quickSettingsMenu')).toBeHidden()
-          }
-          const password = page.locator('.settingsPassword').getByLabel('Password', { exact: true })
-          await expect(password).toBeFocused()
-          await page.keyboard.type('wrong-password')
-          await page.keyboard.press('Enter')
-          await expect(page.getByRole('alert')).toHaveText('Incorrect password')
-          await page.keyboard.type('test-settings-password')
-          await page.keyboard.press('Enter')
-          await expect(page.locator('.settingsPassword')).toHaveCount(0)
-          await page.locator('.settingsCloseButton').click()
-          await expect(page.locator('.settingsWindow')).toBeHidden()
+  for (const entry of ['All settings', 'Profile settings']) {
+    test(`focuses the password input on opening and reopening through ${entry}`, async ({ page }) => {
+      for (let opening = 0; opening < 2; opening++) {
+        if (entry === 'All settings') {
+          await goTo(page, 'settings')
+        } else {
+          await page.locator('.profileTrigger').click()
+          await page.locator('.quickSettingsMenu .profileSummary').click()
+          await page.getByRole('button', { name: 'Profile', exact: true }).click()
+          await expect(page.locator('.settingsWindow')).toBeVisible()
+          await expect(page.locator('.quickSettingsMenu')).toBeHidden()
         }
-      })
-    }
-  })
-}
+        const password = page.locator('.settingsPassword').getByLabel('Password', { exact: true })
+        await expect(password).toBeFocused()
+        await page.keyboard.type('wrong-password')
+        await page.keyboard.press('Enter')
+        await expect(page.getByRole('alert')).toHaveText('Incorrect password')
+        await page.keyboard.type('test-settings-password')
+        await page.keyboard.press('Enter')
+        await expect(page.locator('.settingsPassword')).toHaveCount(0)
+        await page.locator('.settingsCloseButton').click()
+        await expect(page.locator('.settingsWindow')).toBeHidden()
+      }
+    })
+  }
+})

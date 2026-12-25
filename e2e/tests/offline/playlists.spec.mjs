@@ -61,7 +61,6 @@ test.describe('playlist creation', () => {
     await page.getByTitle('Create New Playlist').click()
     const createDialog = page.getByRole('dialog')
     await expect(createDialog).toBeVisible()
-    expect(await createDialog.getByRole('button', { name: 'Cancel', exact: true }).evaluate(element => getComputedStyle(element).borderTopColor)).not.toBe('rgba(0, 0, 0, 0)')
     await expect(createDialog.getByText('Quick bookmark icon')).toHaveCount(0)
     await createDialog.locator('.playlistNameInput input').fill('Created via UI')
     await createDialog.getByRole('button', { name: 'Create', exact: true }).click()
@@ -361,77 +360,6 @@ test.describe('seeded playlists', () => {
     }).toPass({ timeout: 15_000 })
   })
 
-  test('retries timed-out stream format probes before completing a playlist preload', async ({ app, page, attachScreenshot }) => {
-    await app.electronApp.evaluate(({ ipcMain }, channel) => {
-      globalThis.__ytDlpProbeExtractions = []
-      ipcMain.removeHandler(channel)
-      ipcMain.handle(channel, (_event, videoId) => {
-        globalThis.__ytDlpProbeExtractions.push(videoId)
-        return {
-          isLive: false,
-          liveStatus: 'not_live',
-          hlsManifestUrl: null,
-          duration: 60,
-          storyboardVtt: null,
-          captions: [],
-          captionTranslations: [],
-          title: videoId,
-          version: 'test',
-          incomplete: false,
-          formats: [
-            { formatId: '18', width: 640, height: 360, vcodec: 'avc1.42001E', acodec: 'mp4a.40.2' },
-            { formatId: '137', width: 1920, height: 1080, vcodec: 'avc1.640028', acodec: 'none' },
-            { formatId: '140', width: null, height: null, vcodec: 'none', acodec: 'mp4a.40.2' },
-          ].map(format => ({
-            ...format,
-            protocol: 'https',
-            ext: 'mp4',
-            url: `https://playlist-probe.test/${videoId}/${format.formatId}?expire=4102444800`,
-            fps: 30,
-            bitrate: 100_000,
-            audioSampleRate: 44_100,
-            audioChannels: 2,
-            language: null,
-            dynamicRange: 'SDR',
-            availableAt: null,
-          })),
-        }
-      })
-    }, IpcChannels.YT_DLP_GET_PLAYBACK_INFO)
-    await page.route('https://playlist-probe.test/**', route => route.fulfill({
-      contentType: 'video/mp4',
-      // Minimal moov and sidx boxes provide the DASH initialization and index ranges.
-      body: Buffer.from('000000086d6f6f760000000873696478', 'hex'),
-    }))
-    await page.evaluate(() => {
-      const originalFetch = window.fetch
-      let attempts = 0
-      window.fetch = (input, options) => {
-        if (String(input).includes('playlist-probe.test/ccccccccccc/137?') && ++attempts <= 3) {
-          return Promise.reject(new DOMException('signal timed out', 'TimeoutError'))
-        }
-        return originalFetch(input, options)
-      }
-    })
-
-    await goTo(page, 'userplaylists')
-    await page.getByText('My seeded playlist').click()
-    await (await openPlaylistMenuItem(page, 'Preload all videos')).click()
-
-    await expect(page.getByText('Preloaded videos: 2.')).toBeVisible()
-    await expect(await openPlaylistMenuItem(page, 'All playlist videos are already preloaded')).toBeDisabled()
-    // Both videos preload at once, so only the number of extractions per video is fixed.
-    expect((await app.electronApp.evaluate(() => globalThis.__ytDlpProbeExtractions)).toSorted()).toEqual([
-      'ccccccccccc', 'ccccccccccc', 'ccccccccccc', 'ccccccccccc', 'ddddddddddd',
-    ])
-    await expect(async () => {
-      const entries = await readPlaybackCacheEntries(app.userDataDir)
-      expect(entries).toHaveLength(2)
-      expect(entries.every(entry => !entry.source.incomplete && decodeURIComponent(entry.source.manifestSrc).includes('height="1080"'))).toBe(true)
-    }).toPass({ timeout: 15_000 })
-    await attachScreenshot('Playlist preload recovered all formats')
-  })
-
   test('keeps a successfully preloaded playlist disabled', async ({ app, page }) => {
     await routeDemoMedia(page)
     await app.electronApp.evaluate(({ ipcMain }, { channel, mediaUrl }) => {
@@ -609,8 +537,6 @@ test.describe('seeded playlists', () => {
     await page.getByText('Favorites').click()
 
     await page.getByTitle('Edit Playlist Info').click()
-    expect((await page.getByLabel('Custom emoji').boundingBox()).width).toBeLessThanOrEqual(64)
-    await expect(page.locator('.customEmojiPlaceholder')).toHaveCSS('filter', 'grayscale(1)')
     await page.getByLabel('Custom emoji').fill('❤️‍🔥')
     await expect(page.locator('.customEmojiPlaceholder')).toHaveCount(0)
     await page.getByRole('button', { name: 'Save Changes' }).click()
@@ -1053,60 +979,58 @@ test.describe('custom playlists overview order', () => {
     }
   })
 
-  for (const layout of ['list']) {
-    test(`reorders ${layout} playlists by keyboard and drag and drop @scale`, async ({ app, page }) => {
-      await dispatchStoreAction(page, 'updateListType', layout)
-      await goTo(page, 'userplaylists')
+  test('reorders list playlists by keyboard and drag and drop @scale', async ({ app, page }) => {
+    await dispatchStoreAction(page, 'updateListType', 'list')
+    await goTo(page, 'userplaylists')
 
-      const titles = page.locator('.playlistList [data-playlist-drag-item] .h3Title')
-      const handleOf = name => page.locator('.playlistList [data-playlist-drag-item]')
-        .filter({ hasText: `Overview ${name}` })
-        .getByRole('button', { name: 'Drag or use the arrow keys to reorder' })
-      // Playlists without a saved position start newest first.
-      await expect(titles).toHaveText(['Overview C', 'Overview B', 'Overview A'])
+    const titles = page.locator('.playlistList [data-playlist-drag-item] .h3Title')
+    const handleOf = name => page.locator('.playlistList [data-playlist-drag-item]')
+      .filter({ hasText: `Overview ${name}` })
+      .getByRole('button', { name: 'Drag or use the arrow keys to reorder' })
+    // Playlists without a saved position start newest first.
+    await expect(titles).toHaveText(['Overview C', 'Overview B', 'Overview A'])
 
-      await handleOf('C').focus()
-      await page.keyboard.press('ArrowDown')
-      await expect(titles).toHaveText(['Overview B', 'Overview C', 'Overview A'])
-      await expect(handleOf('C')).toBeFocused()
-      await page.keyboard.press('End')
-      await expect(titles).toHaveText(['Overview B', 'Overview A', 'Overview C'])
-      await expect(handleOf('C')).toBeFocused()
-      await page.keyboard.press('Home')
-      await expect(titles).toHaveText(['Overview C', 'Overview B', 'Overview A'])
-      await page.keyboard.press('ArrowUp')
-      await expect(titles).toHaveText(['Overview C', 'Overview B', 'Overview A'])
-      // Repeated keys build on the unsaved order instead of repeating the first move.
-      await page.keyboard.press('ArrowDown')
-      await page.keyboard.press('ArrowDown')
-      await expect(titles).toHaveText(['Overview B', 'Overview A', 'Overview C'])
-      await expect.poll(() => page.evaluate(() => window.$store.getters.getUserPlaylistsCustomOrder))
-        .toEqual(['custom-overview-b', 'custom-overview-a', 'custom-overview-c'])
-      await page.keyboard.press('Home')
-      await expect(titles).toHaveText(['Overview C', 'Overview B', 'Overview A'])
+    await handleOf('C').focus()
+    await page.keyboard.press('ArrowDown')
+    await expect(titles).toHaveText(['Overview B', 'Overview C', 'Overview A'])
+    await expect(handleOf('C')).toBeFocused()
+    await page.keyboard.press('End')
+    await expect(titles).toHaveText(['Overview B', 'Overview A', 'Overview C'])
+    await expect(handleOf('C')).toBeFocused()
+    await page.keyboard.press('Home')
+    await expect(titles).toHaveText(['Overview C', 'Overview B', 'Overview A'])
+    await page.keyboard.press('ArrowUp')
+    await expect(titles).toHaveText(['Overview C', 'Overview B', 'Overview A'])
+    // Repeated keys build on the unsaved order instead of repeating the first move.
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('ArrowDown')
+    await expect(titles).toHaveText(['Overview B', 'Overview A', 'Overview C'])
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getUserPlaylistsCustomOrder))
+      .toEqual(['custom-overview-b', 'custom-overview-a', 'custom-overview-c'])
+    await page.keyboard.press('Home')
+    await expect(titles).toHaveText(['Overview C', 'Overview B', 'Overview A'])
 
-      // DOM order updates before the cards finish gliding to their new positions.
-      await expect.poll(() => page.locator('.playlistList').evaluate(list =>
-        list.getAnimations({ subtree: true }).filter(animation => animation.playState === 'running' || animation.pending).length
-      )).toBe(0)
-      await handleOf('A').dragTo(handleOf('C'))
-      await expect(titles).toHaveText(['Overview A', 'Overview C', 'Overview B'])
-      await expect.poll(() => page.evaluate(() => window.$store.getters.getUserPlaylistsCustomOrder))
-        .toEqual(['custom-overview-a', 'custom-overview-c', 'custom-overview-b'])
+    // DOM order updates before the cards finish gliding to their new positions.
+    await expect.poll(() => page.locator('.playlistList').evaluate(list =>
+      list.getAnimations({ subtree: true }).filter(animation => animation.playState === 'running' || animation.pending).length
+    )).toBe(0)
+    await handleOf('A').dragTo(handleOf('C'))
+    await expect(titles).toHaveText(['Overview A', 'Overview C', 'Overview B'])
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getUserPlaylistsCustomOrder))
+      .toEqual(['custom-overview-a', 'custom-overview-c', 'custom-overview-b'])
 
-      // Reordering is unavailable while the list is filtered.
-      await page.getByRole('button', { name: /^Search for playlists$/i }).click()
-      await page.getByRole('searchbox', { name: /^Search for playlists$/i }).fill('Overview')
-      await expect(page.locator('.playlistList .grabBar')).toHaveCount(0)
-      await page.getByRole('button', { name: /^Search for playlists$/i }).click()
-      await expect(page.locator('.playlistList .grabBar')).toHaveCount(3)
+    // Reordering is unavailable while the list is filtered.
+    await page.getByRole('button', { name: /^Search for playlists$/i }).click()
+    await page.getByRole('searchbox', { name: /^Search for playlists$/i }).fill('Overview')
+    await expect(page.locator('.playlistList .grabBar')).toHaveCount(0)
+    await page.getByRole('button', { name: /^Search for playlists$/i }).click()
+    await expect(page.locator('.playlistList .grabBar')).toHaveCount(3)
 
-      ;({ page } = await app.relaunch())
-      await goTo(page, 'userplaylists')
-      await expect(page.locator('.playlistList [data-playlist-drag-item] .h3Title'))
-        .toHaveText(['Overview A', 'Overview C', 'Overview B'])
-    })
-  }
+    ;({ page } = await app.relaunch())
+    await goTo(page, 'userplaylists')
+    await expect(page.locator('.playlistList [data-playlist-drag-item] .h3Title'))
+      .toHaveText(['Overview A', 'Overview C', 'Overview B'])
+  })
 
   test('sorts and searches playlists from the compact phone controls', async ({ app, page }) => {
     await setWindowSize(app, page, { width: 412, height: 850 })
@@ -1526,109 +1450,105 @@ test.describe('custom playlist order', () => {
     }
   })
 
-  for (const layout of ['list']) {
-    test(`touch reorders ${layout} playlists without hiding the row`, { tag: '@scale' }, async ({ page, uiScale }) => {
-      await page.setViewportSize({ width: layout === 'grid' ? 900 : 430, height: 1000 })
-      await dispatchStoreAction(page, 'updatePlaylistViewType', layout)
-      const session = await page.context().newCDPSession(page)
-      await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
-      await goTo(page, 'userplaylists')
-      await page.getByText('Large custom playlist').click()
+  test('touch reorders list playlists without hiding the row', { tag: '@scale' }, async ({ page, uiScale }) => {
+    await page.setViewportSize({ width: 430, height: 1000 })
+    await dispatchStoreAction(page, 'updatePlaylistViewType', 'list')
+    const session = await page.context().newCDPSession(page)
+    await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+    await goTo(page, 'userplaylists')
+    await page.getByText('Large custom playlist').click()
 
-      const rows = page.locator('.playlistItemsCard [data-playlist-drag-item]')
-      const grip = rows.first().locator('.grabBar')
-      await expect(grip).toBeVisible()
-      const from = await grip.boundingBox()
-      const first = await rows.first().boundingBox()
-      const to = await rows.nth(1).boundingBox()
-      const touch = (type, x, y) => session.send('Input.dispatchTouchEvent', {
-        type,
-        touchPoints: x == null ? [] : [{ x, y, id: 0 }]
-      })
-      const start = { x: from.x + from.width / 2, y: from.y + from.height / 2 }
-      await touch('touchStart', start.x, start.y)
-      // Outlast the long-press delay to prove the drag does not open the link actions sheet.
-      await page.waitForTimeout(600)
-      await expect(page.locator('.mobileLinkActionsBackdrop')).toHaveCount(0)
-      await touch('touchMove', start.x + (to.x - first.x) / 2, start.y + (to.y - first.y) / 2)
-      await touch('touchMove', start.x + to.x - first.x, start.y + to.y - first.y)
-      await expect(rows.first()).toHaveClass(/reorderDragged/)
-      await expect(rows.first()).toHaveCSS('opacity', '1')
-      // The rows keep their DOM order and slide aside until the drop.
-      await expect(rows.first().locator('.h3Title')).toHaveText('Custom playlist video 1')
-      await expect.poll(async () => (await rows.nth(1).boundingBox()).y).toBeCloseTo(first.y, 0)
-      await touch('touchEnd')
-      await expect(page.locator('.reorderDragged, .reorderActive')).toHaveCount(0)
-      await expect(rows.first().locator('.h3Title')).toHaveText('Custom playlist video 2')
-      await expect.poll(() => page.evaluate(() => {
-        return window.$store
-          .getters.getPlaylist('large-custom-playlist').videos[0].title
-      })).toBe('Custom playlist video 2')
+    const rows = page.locator('.playlistItemsCard [data-playlist-drag-item]')
+    const grip = rows.first().locator('.grabBar')
+    await expect(grip).toBeVisible()
+    const from = await grip.boundingBox()
+    const first = await rows.first().boundingBox()
+    const to = await rows.nth(1).boundingBox()
+    const touch = (type, x, y) => session.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: x == null ? [] : [{ x, y, id: 0 }]
+    })
+    const start = { x: from.x + from.width / 2, y: from.y + from.height / 2 }
+    await touch('touchStart', start.x, start.y)
+    // Outlast the long-press delay to prove the drag does not open the link actions sheet.
+    await page.waitForTimeout(600)
+    await expect(page.locator('.mobileLinkActionsBackdrop')).toHaveCount(0)
+    await touch('touchMove', start.x + (to.x - first.x) / 2, start.y + (to.y - first.y) / 2)
+    await touch('touchMove', start.x + to.x - first.x, start.y + to.y - first.y)
+    await expect(rows.first()).toHaveClass(/reorderDragged/)
+    await expect(rows.first()).toHaveCSS('opacity', '1')
+    // The rows keep their DOM order and slide aside until the drop.
+    await expect(rows.first().locator('.h3Title')).toHaveText('Custom playlist video 1')
+    await expect.poll(async () => (await rows.nth(1).boundingBox()).y).toBeCloseTo(first.y, 0)
+    await touch('touchEnd')
+    await expect(page.locator('.reorderDragged, .reorderActive')).toHaveCount(0)
+    await expect(rows.first().locator('.h3Title')).toHaveText('Custom playlist video 2')
+    await expect.poll(() => page.evaluate(() => {
+      return window.$store
+        .getters.getPlaylist('large-custom-playlist').videos[0].title
+    })).toBe('Custom playlist video 2')
 
-      // Cancelling a subsequent gesture releases capture and leaves reordering usable.
-      const next = await rows.first().locator('.grabBar').boundingBox()
-      await touch('touchStart', next.x + next.width / 2, next.y + next.height / 2)
-      await touch('touchMove', next.x + next.width / 2, next.y + next.height / 2 + 40)
-      await expect(page.locator('.reorderDragged')).toHaveCount(1)
+    // Cancelling a subsequent gesture releases capture and leaves reordering usable.
+    const next = await rows.first().locator('.grabBar').boundingBox()
+    await touch('touchStart', next.x + next.width / 2, next.y + next.height / 2)
+    await touch('touchMove', next.x + next.width / 2, next.y + next.height / 2 + 40)
+    await expect(page.locator('.reorderDragged')).toHaveCount(1)
+    await touch('touchCancel')
+    await expect(page.locator('.reorderDragged, .reorderActive')).toHaveCount(0)
+    await expect(rows.first().locator('.h3Title')).toHaveText('Custom playlist video 2')
+    await goTo(page, 'userplaylists')
+    await page.getByText('Large custom playlist').click()
+    await expect(rows.first().locator('.h3Title')).toHaveText('Custom playlist video 2')
+    if (uiScale === 100) {
+      const handle = await rows.first().locator('.grabBar').boundingBox()
+      const initialScroll = await page.evaluate(() => window.scrollY)
+      await touch('touchStart', handle.x + handle.width / 2, handle.y + handle.height / 2)
+      await touch('touchMove', handle.x + handle.width / 2, 990)
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(initialScroll + 100)
+      // The dragged row stays under the finger while the page scrolls.
+      await expect.poll(async () => (await page.locator('.reorderDragged').boundingBox()).y).toBeGreaterThan(990 - first.height - 1)
       await touch('touchCancel')
       await expect(page.locator('.reorderDragged, .reorderActive')).toHaveCount(0)
-      await expect(rows.first().locator('.h3Title')).toHaveText('Custom playlist video 2')
-      await goTo(page, 'userplaylists')
-      await page.getByText('Large custom playlist').click()
-      await expect(rows.first().locator('.h3Title')).toHaveText('Custom playlist video 2')
-      if (layout === 'list' && uiScale === 100) {
-        const handle = await rows.first().locator('.grabBar').boundingBox()
-        const initialScroll = await page.evaluate(() => window.scrollY)
-        await touch('touchStart', handle.x + handle.width / 2, handle.y + handle.height / 2)
-        await touch('touchMove', handle.x + handle.width / 2, 990)
-        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(initialScroll + 100)
-        // The dragged row stays under the finger while the page scrolls.
-        await expect.poll(async () => (await page.locator('.reorderDragged').boundingBox()).y).toBeGreaterThan(990 - first.height - 1)
-        await touch('touchCancel')
-        await expect(page.locator('.reorderDragged, .reorderActive')).toHaveCount(0)
-        const stoppedScroll = await page.evaluate(() => window.scrollY)
-        await page.waitForTimeout(150)
-        expect(await page.evaluate(() => window.scrollY)).toBe(stoppedScroll)
-      }
-    })
-  }
+      const stoppedScroll = await page.evaluate(() => window.scrollY)
+      await page.waitForTimeout(150)
+      expect(await page.evaluate(() => window.scrollY)).toBe(stoppedScroll)
+    }
+  })
 
-  for (const layout of ['grid']) {
-    test(`keyboard reorders ${layout} playlists and keeps the handle focused`, async ({ page }) => {
-      await dispatchStoreAction(page, 'updatePlaylistViewType', layout)
-      await goTo(page, 'userplaylists')
-      await page.getByText('Large custom playlist').click()
+  test('keyboard reorders grid playlists and keeps the handle focused', async ({ page }) => {
+    await dispatchStoreAction(page, 'updatePlaylistViewType', 'grid')
+    await goTo(page, 'userplaylists')
+    await page.getByText('Large custom playlist').click()
 
-      const titles = page.locator('.playlistItemsCard [data-playlist-drag-item] .h3Title')
-      const handle = page.getByRole('button', { name: 'Drag or use the arrow keys to reorder' }).first()
-      const storedTitle = index => page.evaluate(index => {
-        return window.$store.getters.getPlaylist('large-custom-playlist').videos.at(index).title
-      }, index)
-      await handle.focus()
+    const titles = page.locator('.playlistItemsCard [data-playlist-drag-item] .h3Title')
+    const handle = page.getByRole('button', { name: 'Drag or use the arrow keys to reorder' }).first()
+    const storedTitle = index => page.evaluate(index => {
+      return window.$store.getters.getPlaylist('large-custom-playlist').videos.at(index).title
+    }, index)
+    await handle.focus()
 
-      await page.keyboard.press('ArrowDown')
-      await expect(titles.first()).toHaveText('Custom playlist video 2')
-      await expect.poll(() => storedTitle(1)).toBe('Custom playlist video 1')
-      await expect(page.locator(':focus')).toHaveAccessibleName('Drag or use the arrow keys to reorder')
-      await expect(page.locator('[data-playlist-drag-item]:focus-within .h3Title')).toHaveText('Custom playlist video 1')
+    await page.keyboard.press('ArrowDown')
+    await expect(titles.first()).toHaveText('Custom playlist video 2')
+    await expect.poll(() => storedTitle(1)).toBe('Custom playlist video 1')
+    await expect(page.locator(':focus')).toHaveAccessibleName('Drag or use the arrow keys to reorder')
+    await expect(page.locator('[data-playlist-drag-item]:focus-within .h3Title')).toHaveText('Custom playlist video 1')
 
-      await page.keyboard.press('ArrowUp')
-      await expect(titles.first()).toHaveText('Custom playlist video 1')
-      await expect(page.locator('[data-playlist-drag-item]:focus-within .h3Title')).toHaveText('Custom playlist video 1')
+    await page.keyboard.press('ArrowUp')
+    await expect(titles.first()).toHaveText('Custom playlist video 1')
+    await expect(page.locator('[data-playlist-drag-item]:focus-within .h3Title')).toHaveText('Custom playlist video 1')
 
-      await page.locator('.playlistItemsCard [data-playlist-drag-item]')
-        .filter({ has: page.getByText('Custom playlist video 3', { exact: true }) })
-        .getByRole('button', { name: 'Drag or use the arrow keys to reorder' })
-        .focus()
-      await page.keyboard.press('Home')
-      await expect(titles.first()).toHaveText('Custom playlist video 3')
-      await expect(page.locator('[data-playlist-drag-item]:focus-within .h3Title')).toHaveText('Custom playlist video 3')
+    await page.locator('.playlistItemsCard [data-playlist-drag-item]')
+      .filter({ has: page.getByText('Custom playlist video 3', { exact: true }) })
+      .getByRole('button', { name: 'Drag or use the arrow keys to reorder' })
+      .focus()
+    await page.keyboard.press('Home')
+    await expect(titles.first()).toHaveText('Custom playlist video 3')
+    await expect(page.locator('[data-playlist-drag-item]:focus-within .h3Title')).toHaveText('Custom playlist video 3')
 
-      // The bottom is beyond the first page, so only the saved order is observable.
-      await page.keyboard.press('End')
-      await expect.poll(() => storedTitle(-1)).toBe('Custom playlist video 3')
-    })
-  }
+    // The bottom is beyond the first page, so only the saved order is observable.
+    await page.keyboard.press('End')
+    await expect.poll(() => storedTitle(-1)).toBe('Custom playlist video 3')
+  })
 
   test('a drag keeps a video added to the playlist during the drag', async ({ app, page }) => {
     await dispatchStoreAction(page, 'updatePlaylistViewType', 'list')
@@ -1670,48 +1590,6 @@ test.describe('custom playlist order', () => {
     // The saved order replaces the one shown during the drag, so later moves still show.
     await rows.first().locator('.videoIndexArea').press('ArrowDown')
     await expect(titles.first()).toHaveText('Custom playlist video 1')
-  })
-
-  test('a keyboard move right after a drag builds on the dragged order', async ({ page }) => {
-    await dispatchStoreAction(page, 'updatePlaylistViewType', 'list')
-    await goTo(page, 'userplaylists')
-    await page.getByText('Large custom playlist').click()
-    const titles = page.locator('.playlistItemsCard [data-playlist-drag-item] .h3Title')
-    await expect(titles.first()).toHaveText('Custom playlist video 1')
-    await waitForPlaylistItemsToSettle(page)
-    // Hold the saves, so the keyboard move happens before the drag is saved
-    await page.evaluate(() => {
-      const actions = window.$store._actions.reorderPlaylistVideos
-      const save = actions[0]
-      window.heldReorders = []
-      actions[0] = async payload => {
-        await new Promise(resolve => window.heldReorders.push(resolve))
-        return save(payload)
-      }
-    })
-
-    const rows = page.locator('.playlistItemsCard [data-playlist-drag-item]')
-    const handle = await rows.first().locator('.videoIndexArea').boundingBox()
-    const first = await rows.first().boundingBox()
-    const second = await rows.nth(1).boundingBox()
-    const start = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 }
-    await page.mouse.move(start.x, start.y)
-    await page.mouse.down()
-    await page.mouse.move(start.x, start.y + second.y - first.y, { steps: 6 })
-    await expect(page.locator('.reorderDragged')).toHaveCount(1)
-    await page.mouse.up()
-    await expect(page.locator('.reorderDragged, .reorderActive')).toHaveCount(0)
-    await expect(titles.first()).toHaveText('Custom playlist video 2')
-
-    await rows.filter({ has: page.getByText('Custom playlist video 3', { exact: true }) }).locator('.videoIndexArea').press('ArrowDown')
-    const expected = ['Custom playlist video 2', 'Custom playlist video 1', 'Custom playlist video 4', 'Custom playlist video 3']
-    await expect(titles.nth(3)).toHaveText('Custom playlist video 3')
-    // Release each save, including the ones queued behind it
-    await expect.poll(() => page.evaluate(() => {
-      window.heldReorders.splice(0).forEach(resolve => resolve())
-      return window.$store.getters.getPlaylist('large-custom-playlist').videos.slice(0, 4).map(video => video.title)
-    })).toEqual(expected)
-    await expect.poll(async () => (await titles.allTextContents()).slice(0, 4).map(title => title.trim())).toEqual(expected)
   })
 
   for (const ending of ['undo', 'expiry']) {

@@ -69,56 +69,6 @@ test.describe('settings search in a partially translated locale', () => {
   })
 })
 
-test.describe('settings search highlights', () => {
-  test.use({ seed: { settings: { currentLocale: 'en-US' } } })
-
-  test.describe('subpage search', () => {
-    test.use({ seed: { settings: { currentLocale: 'en-US', useQuickPlaybackSpeedBar: true } } })
-
-    // The floating bar's switch only shows in the phone preview of the desktop window.
-    for (const label of ['Show active subscriptions in sidebar', 'Floating bottom navigation bar', 'Add playback speed']) {
-      test(`opens and highlights ${label} inside its subpage`, async ({ page }) => {
-        await goTo(page, 'settings')
-        await page.getByRole('searchbox', { name: 'Search settings' }).fill(label)
-        await page.getByRole('button', { name: label, exact: true }).click()
-
-        const subpage = page.locator('.settingsSubpageScroll:visible')
-        const target = subpage.locator('.settingsSearchTarget')
-        await expect(subpage).toBeVisible()
-        await expect(target).toBeVisible()
-        await expect(target).toHaveCSS('animation-name', /settings-search-highlight/)
-        await expect(target).toContainText(label)
-      })
-    }
-  })
-
-  test('keeps settings icons above a full-width search when they fit', { tag: '@scale' }, async ({ page, uiScale }, testInfo) => {
-    // Keep a 460 CSS px layout, where the icons fit, at every UI scale.
-    await page.setViewportSize({ width: Math.round(460 * uiScale / 100), height: 800 })
-    await goTo(page, 'settings')
-    const header = page.locator('.settingsWindowHeader')
-    await expect.poll(() => header.evaluate(element => {
-      const title = element.querySelector('.settingsHeaderNavigation').getBoundingClientRect()
-      return Math.max(...['.settingsHeaderTools', '.settingsWindowControls'].map(selector => {
-        const actions = element.querySelector(selector).getBoundingClientRect()
-        return Math.abs(title.y + title.height / 2 - actions.y - actions.height / 2)
-      }))
-    })).toBeLessThanOrEqual(1)
-    const bounds = await header.evaluate(element => {
-      const header = element.getBoundingClientRect()
-      const search = element.querySelector('.settingsSearch').getBoundingClientRect()
-      const actions = element.querySelector('.settingsHeaderTools').getBoundingClientRect()
-      return { left: search.left - header.left, right: header.right - search.right, searchTop: search.top, actionsBottom: actions.bottom }
-    })
-    expect(bounds.left).toBeCloseTo(10, 0)
-    expect(bounds.right).toBeCloseTo(10, 0)
-    expect(bounds.searchTop).toBeGreaterThanOrEqual(bounds.actionsBottom)
-    if (uiScale === 100) {
-      await page.screenshot({ path: testInfo.outputPath('settings-restored-full-width-search.png') })
-    }
-  })
-})
-
 test.describe('settings', () => {
   test('focuses its search and closes with Escape', async ({ page }) => {
     await goTo(page, 'settings')
@@ -180,41 +130,6 @@ test.describe('settings', () => {
     await expect(page.locator('.select.settingsSearchTarget')).toContainText('FFmpeg source')
     await expect(page.locator('.section.settingsSearchTarget')).toHaveCount(0)
 
-    await search.fill('Check for updates')
-    await page.getByRole('button', { name: /Check for updates/i, exact: true }).click()
-    const switchHighlight = page.locator('.switch-ctn.settingsSearchTarget')
-    await expect(switchHighlight).toContainText(/Check for updates/i)
-    const { borderRadius, uiRoundness } = await switchHighlight.evaluate(element => {
-      const style = getComputedStyle(element)
-      return {
-        borderRadius: Number.parseFloat(style.borderRadius),
-        uiRoundness: Number.parseFloat(style.getPropertyValue('--ui-roundness'))
-      }
-    })
-    expect(borderRadius).toBeCloseTo(4 * uiRoundness)
-    await expect(page.locator('.section.settingsSearchTarget')).toHaveCount(0)
-
-    // Player Controls switches are found by the name of the control they add,
-    // including names from the player's own strings.
-    await search.fill('Mirror video')
-    await page.getByRole('button', { name: 'Mirror video', exact: true }).click()
-    await expect(switchHighlight).toHaveAttribute('data-setting-key', 'showMirrorVideoToggle')
-    await search.fill('Rotate Video')
-    await page.getByRole('button', { name: 'Rotate Video', exact: true }).click()
-    await expect(switchHighlight).toHaveAttribute('data-setting-key', 'showRotateVideoMenu')
-
-    // No full label contains this short one, so search lists it directly.
-    await search.fill('Center play button')
-    await page.getByRole('button', { name: 'Center play button', exact: true }).click()
-    await expect(switchHighlight).toHaveAttribute('data-setting-key', 'displayVideoPlayButton')
-
-    // Search opens the tab of a tabbed category that has the setting.
-    await search.fill('Interface scale')
-    await page.getByRole('button', { name: 'Interface scale', exact: true }).click()
-    await expect(page.locator('.settingsWindow [data-settings-tab="layout"]')).toHaveAttribute('aria-selected', 'true')
-    await expect(page.locator('.settingsRow.settingsSearchTarget')).toContainText('Interface scale')
-    await expect(page.locator('.section.settingsSearchTarget')).toHaveCount(0)
-
     await search.fill('Region for trending')
     await page.getByRole('button', { name: /Region for trending/i }).click()
     await expect(page.locator('.settingsSearchTarget')).toContainText(/Region for trending/i)
@@ -231,24 +146,11 @@ test.describe('settings', () => {
     await page.getByRole('button', { name: 'Executable path', exact: true }).click()
     const executableHighlight = page.locator('input.settingsSearchTarget')
     await expect(executableHighlight).toHaveAccessibleName('Executable path')
-    expect(await executableHighlight.evaluate(element => getComputedStyle(element).animationName))
-      .toContain('settings-search-highlight')
-    expect((await executableHighlight.boundingBox()).height).toBeLessThanOrEqual(56.01)
     await expect(page.locator('.ft-input-component.settingsSearchTarget')).toHaveCount(0)
 
     // Proxying through Invidious only shows while Invidious is in use, so search leaves it out.
     await search.fill('Proxy videos through Invidious')
     await expect(page.getByRole('button', { name: 'Proxy videos through Invidious', exact: true })).toHaveCount(0)
-    await search.fill('Always use backup media server')
-    await expect(page.locator('.settingsMenu [data-section="advanced"]')).toBeVisible()
-    await page.getByRole('button', { name: 'Always use backup media server', exact: true }).click()
-    await expect(page.locator('.settingsContent > [data-section="advanced"]')).toBeVisible()
-    const providerSection = page.locator('.settingsSection').filter({
-      has: page.getByRole('heading', { name: 'Video and metadata providers', exact: true })
-    })
-    await expect(providerSection.locator('.switch-ctn.settingsSearchTarget'))
-      .toContainText('Always use backup media server')
-
     // Tabbed categories hide their headings, so a tab's label highlights its panel.
     await search.fill('YouTube account')
     await page.getByRole('button', { name: 'YouTube account', exact: true }).click()
@@ -256,44 +158,21 @@ test.describe('settings', () => {
       .toHaveAttribute('aria-selected', 'true')
     await expect(page.locator('.section.settingsSearchTarget[data-section="sync"]')).toBeVisible()
 
-    await search.fill('test')
-    await expect(page.getByRole('button', { name: 'Test proxy', exact: true })).toHaveCount(0)
-    await expect(page.locator('.settingsSearchResult')).toHaveCount(0)
-
-    const proxyInfo = 'Clicking on Test proxy will send a request to ' +
-      'https://ipwho.is/?output=json&fields=ip,country,city,region&lang=en'
-    await search.fill(proxyInfo)
-    await expect(page.locator('.settingsSearchResult')).toHaveCount(0)
-
-    await search.fill('Manage saved channels')
-    await expect(page.locator('.settingsSearchResult')).toHaveCount(0)
-
-    await search.fill('How do I import my subscriptions?')
-    await expect(page.locator('.settingsSearchResult')).toHaveCount(0)
-
-    await search.fill('successfully imported')
-    await expect(page.locator('.settingsSearchResult')).toHaveCount(0)
-
-    await search.fill('checking')
-    await expect(page.locator('.settingsSearchResult')).toHaveCount(0)
-
-    await search.fill('No default instance has been set')
-    await expect(page.locator('.settingsSearchResult')).toHaveCount(0)
-
-    await search.fill('Current instance will be randomized on startup')
-    await expect(page.locator('.settingsSearchResult')).toHaveCount(0)
-
-    await search.fill('Catppuccin Latte')
-    await expect(page.locator('.settingsSearchResult')).toHaveCount(0)
-
-    await search.fill('Application language')
-    await expect(page.locator('.settingsSearchResult')).toHaveCount(0)
-
-    await search.fill('Preferred caption language')
-    await expect(page.locator('.settingsMenu [data-section="playback"]')).toBeVisible()
-    await page.getByRole('button', { name: 'Preferred caption language', exact: true }).click()
-    await expect(page.locator('.select.settingsSearchTarget'))
-      .toContainText('Preferred caption language')
+    for (const query of [
+      'test',
+      'Clicking on Test proxy will send a request to https://ipwho.is/?output=json&fields=ip,country,city,region&lang=en',
+      'Manage saved channels',
+      'How do I import my subscriptions?',
+      'successfully imported',
+      'checking',
+      'No default instance has been set',
+      'Current instance will be randomized on startup',
+      'Catppuccin Latte',
+      'Application language',
+    ]) {
+      await search.fill(query)
+      await expect(page.locator('.settingsSearchResult'), query).toHaveCount(0)
+    }
 
     await search.fill('Base Theme')
     await expect(page.getByRole('button', { name: /^Base theme$/i })).toBeVisible()

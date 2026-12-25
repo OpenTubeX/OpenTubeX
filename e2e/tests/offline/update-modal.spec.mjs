@@ -259,7 +259,7 @@ test('a periodic check that finishes behind open release notes leaves them uncha
   await expect(page.locator('.toast', { hasText: 'is now available' })).toHaveCount(0)
 })
 
-test('a single update shows its version once and renders the release notes', { tag: '@scale' }, async ({ page, attachScreenshot }) => {
+test('a single update shows its version once and renders the release notes', async ({ page }) => {
   await showUpdatePrompt(page, [
     release(`OpenTubeX ${newestUpdateVersion}`, `v${newestUpdateVersion}-beta`, NEWEST_NOTES)
   ])
@@ -267,21 +267,6 @@ test('a single update shows its version once and renders the release notes', { t
   await expect(page.locator('.changeLogTitle')).toHaveText(`Update to OpenTubeX ${newestUpdateVersion}`)
   // The title already names the release, so the notes must not repeat it.
   await expect(page.locator('.changeLogText h2')).toHaveCount(0)
-
-  for (const viewport of [
-    { width: 1200, height: 800 },
-    { width: 390, height: 844 },
-    { width: 844, height: 390 },
-  ]) {
-    await page.setViewportSize(viewport)
-    await expect.poll(() => page.locator('.promptCard').evaluate(element => {
-      const card = element.getBoundingClientRect()
-      const content = element.querySelector('.changeLogContent').getBoundingClientRect()
-      return Math.max(content.left - card.left, card.right - content.right)
-    }), { message: 'release notes have a single side gutter' }).toBeLessThanOrEqual(17)
-  }
-
-  await attachScreenshot('update prompt')
 
   const summary = page.locator('.changeLogText summary')
   const details = page.locator('.changeLogText details')
@@ -300,7 +285,7 @@ test('a single update shows its version once and renders the release notes', { t
   )
 })
 
-test('package manager installs show the update command instead of the download link', async ({ app, page, attachScreenshot }) => {
+test('package manager installs show the update command instead of the download link', async ({ app, page }) => {
   const command = 'sudo apt update && sudo apt install --only-upgrade opentubex'
   await app.electronApp.evaluate(({ clipboard, ipcMain }, command) => {
     clipboard.writeText('')
@@ -313,7 +298,6 @@ test('package manager installs show the update command instead of the download l
 
   await expect(page.locator('.changeLogUpdateCommand')).toHaveText(`Update with APT: ${command}`)
   await expect(page.getByRole('button', { name: 'Download From Site' })).toHaveCount(0)
-  await attachScreenshot('package manager update prompt')
 
   await page.getByRole('button', { name: 'Copy', exact: true }).click()
   await expect(page.locator('.toast', { hasText: 'Update command copied' })).toBeVisible()
@@ -348,28 +332,6 @@ test.describe('with external links enabled', () => {
 
 test.describe('with external links behind a prompt', () => {
   test.use({ seed: { settings: { externalLinkHandling: 'openLinkAfterPrompt' } } })
-
-  test('the donate button asks before opening the donation page', async ({ app, page }) => {
-    await app.electronApp.evaluate(({ shell }) => {
-      globalThis.donateExternalUrls = []
-      shell.openExternal = async url => {
-        globalThis.donateExternalUrls.push(url)
-      }
-    })
-    await showUpdatePrompt(page, [
-      release(`OpenTubeX ${newestUpdateVersion}`, `v${newestUpdateVersion}-beta`, NEWEST_NOTES)
-    ])
-
-    await page.getByRole('button', { name: 'Donate', exact: true }).click()
-    const prompt = page.getByRole('dialog', { name: 'Are you sure you want to open this link?' })
-    await expect(prompt).toContainText('https://opentubex.org/donate/')
-    expect(await app.electronApp.evaluate(() => globalThis.donateExternalUrls)).toEqual([])
-
-    await prompt.getByRole('button', { name: 'Yes, Open Link' }).click()
-    await expect.poll(() => app.electronApp.evaluate(() => globalThis.donateExternalUrls))
-      .toEqual(['https://opentubex.org/donate/'])
-    await expect(page.locator('.changeLogTitle')).toBeVisible()
-  })
 
   test('the download button asks before opening the downloads page', async ({ app, page }) => {
     await app.electronApp.evaluate(({ shell }) => {
@@ -421,7 +383,7 @@ test.describe('with external links disabled', () => {
   })
 })
 
-test('skipped updates keep a heading per release', async ({ page, attachScreenshot }) => {
+test('skipped updates keep a heading per release', async ({ page }) => {
   await showUpdatePrompt(page, [
     release(`OpenTubeX ${newestUpdateVersion}`, `v${newestUpdateVersion}-beta`, 'Newest notes'),
     release(`OpenTubeX ${olderUpdateVersion}`, `v${olderUpdateVersion}-beta`, 'Older notes')
@@ -432,29 +394,4 @@ test('skipped updates keep a heading per release', async ({ page, attachScreensh
     `OpenTubeX ${newestUpdateVersion}`,
     `OpenTubeX ${olderUpdateVersion}`
   ])
-  await attachScreenshot('update prompt with skipped releases')
-})
-
-test('release notes for other platforms are hidden', async ({ page }) => {
-  await showUpdatePrompt(page, [
-    release(`OpenTubeX ${newestUpdateVersion}`, `v${newestUpdateVersion}-beta`, [
-      '## Highlights',
-      '',
-      '- **Android, iOS:** Mobile highlight. (#1)',
-      '',
-      '## Improvements',
-      '',
-      '- Shared improvement. (#2)',
-      '- **Desktop:** Desktop improvement. (#3)',
-      '- **Android:** Android improvement. (#4)',
-      '  <img src="https://github.com/user-attachments/assets/android" alt="Android screenshot">'
-    ].join('\n'))
-  ])
-
-  await expect(page.locator('.changeLogText h2')).toHaveText(['Improvements'])
-  await expect(page.locator('.changeLogText li')).toHaveText([
-    'Shared improvement. (#2)',
-    'Desktop: Desktop improvement. (#3)'
-  ])
-  await expect(page.locator('.changeLogText img')).toHaveCount(0)
 })

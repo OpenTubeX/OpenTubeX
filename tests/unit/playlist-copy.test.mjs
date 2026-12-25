@@ -1,27 +1,34 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import vm from 'node:vm'
 import test from 'node:test'
 
-const source = readFileSync(new URL('../../src/renderer/components/PlaylistInfo/PlaylistInfo.vue', import.meta.url), 'utf8')
-const copyFunction = source.slice(source.indexOf('function copyPlaylist()'), source.indexOf('async function addPlaylistToQueue'))
+import { mountComponent } from '../helpers/mount-component.mjs'
 
-function copy(context) {
-  vm.createContext(context)
-  vm.runInContext(`${copyFunction}; copyPlaylist()`, context)
+/**
+ * Copies the playlist that `props` describes, and returns what the prompt gets.
+ */
+async function copy(props, { userPlaylist, loadPlaylistVideos }) {
+  let copied
+  const { bindings } = await mountComponent('src/renderer/components/PlaylistInfo/PlaylistInfo.vue', {
+    props: { infoSource: userPlaylist ? 'user' : 'local', channelName: '', description: '', ...props },
+    stand: {
+      loadPlaylistVideos,
+      store: {
+        getters: { getPlaylist: () => userPlaylist },
+        dispatch: (_action, payload) => { copied = payload },
+      },
+    },
+  })
+  bindings.copyPlaylist()
+  return copied
 }
 
-test('copying a remote playlist opens the prompt right away while its videos load', () => {
+test('copying a remote playlist opens the prompt right away while its videos load', async () => {
   const loading = { promise: Promise.resolve([]), cancel: () => {} }
   const loadedIds = []
-  let copied
-  copy({
-    props: { id: 'source', videos: ['a', 'b', 'c', 'd'].map(videoId => ({ videoId })), videoCount: 102, title: 'Source', channelName: '', description: '' },
-    isUserPlaylist: { value: false },
-    selectedUserPlaylist: { value: undefined },
+  const copied = await copy({
+    id: 'source', videos: ['a', 'b', 'c', 'd'].map(videoId => ({ videoId })), videoCount: 102, title: 'Source',
+  }, {
     loadPlaylistVideos: (id) => { loadedIds.push(id); return loading },
-    store: { dispatch: (_action, payload) => { copied = payload } },
-    t: key => key,
   })
   assert.deepEqual(loadedIds, ['source'])
   assert.equal(copied.videos, undefined)
@@ -32,16 +39,12 @@ test('copying a remote playlist opens the prompt right away while its videos loa
   assert.equal(copied.newPlaylistDefaultProperties.sourcePlaylistId, 'source')
 })
 
-test('copying a user playlist hands over its videos without loading anything', () => {
+test('copying a user playlist hands over its videos without loading anything', async () => {
   const videos = [{ videoId: 'a' }]
-  let copied
-  copy({
-    props: { id: 'local', videos, title: 'Local', channelName: '', description: '' },
-    isUserPlaylist: { value: true },
-    selectedUserPlaylist: { value: { sourcePlaylistId: 'source' } },
+  const copied = await copy({ id: 'local', videos, title: 'Local' }, {
+    userPlaylist: { sourcePlaylistId: 'source' },
     loadPlaylistVideos: () => assert.fail('User playlists are already loaded'),
-    store: { dispatch: (_action, payload) => { copied = payload } },
   })
-  assert.equal(copied.videos, videos)
+  assert.deepEqual(copied.videos, videos)
   assert.equal(copied.newPlaylistDefaultProperties.sourcePlaylistId, 'source')
 })

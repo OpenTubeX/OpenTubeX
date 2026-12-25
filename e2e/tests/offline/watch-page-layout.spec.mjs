@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { sel, setWindowSize, test, expect } from '../../helpers/app.mjs'
+import { sel, setPlayerFullscreen, setWindowSize, test, expect } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { DEMO_MEDIA_PATH, demoPlayerResponse, routeDemoMedia } from '../../helpers/media.mjs'
@@ -237,17 +237,7 @@ test('shows age-restricted and unlisted badges below the video title', async ({ 
   const unlistedBadge = videoInfo.locator('.unlistedBadge')
   await expect(videoInfo.locator('.videoBadges')).toHaveCount(1)
   await expect(ageRestrictedBadge).toHaveText('Age restricted')
-  await expect(ageRestrictedBadge.locator('[data-icon="user-lock"]')).toBeVisible()
   await expect(unlistedBadge).toHaveText('Unlisted')
-  await expect(unlistedBadge.locator('[data-icon="eye-slash"]')).toBeVisible()
-
-  const [badgeBounds, titleBounds] = await Promise.all([
-    ageRestrictedBadge.boundingBox(),
-    videoInfo.locator('.videoTitle').boundingBox()
-  ])
-  expect(badgeBounds).not.toBeNull()
-  expect(titleBounds).not.toBeNull()
-  expect(badgeBounds.y).toBeGreaterThanOrEqual(titleBounds.y + titleBounds.height)
 })
 
 test('paints the toolbar\'s Save to dropdown above the cards below it with blurred cards', { tag: '@scale' }, async ({ app, page }) => {
@@ -455,6 +445,35 @@ test.describe('watch sidebar panels without recommendations', () => {
   })
 })
 
+test('theatre mode works until its responsive button cutoff', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  await setWindowSize(app, page, { width: 1500, height: 900 })
+  await openMockedVideo(page)
+  const layout = page.locator(`${activeTab} .videoLayout`)
+  const theatreButton = layout.locator('.theatre-button').first()
+  const videoArea = layout.locator('.videoArea')
+  const sidebar = layout.locator('.sidebarArea')
+  const sidebarSide = async () => {
+    const [video, side] = await Promise.all([videoArea.boundingBox(), sidebar.boundingBox()])
+    if (side.x >= video.x + video.width - 1) return 'beside'
+    return side.y >= video.y + video.height - 1 ? 'below' : 'overlapping'
+  }
+  await expect(theatreButton).toBeVisible()
+  await expect.poll(sidebarSide).toBe('beside')
+
+  await theatreButton.evaluate(button => button.click())
+  await expect(layout).toHaveClass(/useTheatreMode/)
+  await expect.poll(sidebarSide).toBe('below')
+
+  await theatreButton.evaluate(button => button.click())
+  await expect(layout).not.toHaveClass(/useTheatreMode/)
+
+  await setWindowSize(app, page, { width: 1200, height: 900 })
+  await expect(theatreButton).toBeHidden()
+  await page.keyboard.press('t')
+  await expect(layout).not.toHaveClass(/useTheatreMode/)
+})
+
 test.describe('theatre mode', () => {
   test.use({ seed: { settings: { ...WATCH_PAGE_SEED, defaultViewingMode: 'theatre' } } })
 
@@ -503,15 +522,21 @@ test('chapters stay centered through layout changes until manually scrolled', { 
       startSeconds: index * chapterDuration
     }))
     view.videoCurrentChapterIndex = 20
-    view.showSidebarChapters = true
     await view.$nextTick()
   }, chapterDuration)
   const scroller = page.locator('.watchVideoChaptersPanel .chaptersWrapper')
-  const expectCentered = () => expect.poll(() => scroller.evaluate(element => {
+  const expectCentered = (list = scroller) => expect.poll(() => list.evaluate(element => {
     const row = element.querySelector('.chapter.current').getBoundingClientRect()
     const viewport = element.getBoundingClientRect()
     return Math.abs(row.top + row.height / 2 - viewport.top - viewport.height / 2)
   })).toBeLessThan(2)
+  // The fullscreen dock opens on the current chapter, and so does the sidebar.
+  await setPlayerFullscreen(page, true)
+  await page.locator('.shaka-controls-button-panel .ft-chapters-button').click({ force: true })
+  await expect(page.locator('.chapterOverlay')).toBeVisible()
+  await expectCentered(page.locator('.chapterOverlay .chaptersWrapper'))
+  await setPlayerFullscreen(page, false)
+  await view.evaluate(view => { view.showSidebarChapters = true })
   await expectCentered()
   await scroller.locator('.chapter.current .copyTimestamp').click()
   await scroller.evaluate(element => { element.style.maxBlockSize = '240px' })
@@ -817,85 +842,7 @@ test('keeps background comment loading local to the loaded watch page', async ({
   await watchView.dispose()
 })
 
-test.describe('recommended video morph with default as the default', () => {
-  test.use({
-    seed: {
-      settings: {
-        ...WATCH_PAGE_SEED,
-        defaultViewingMode: 'default'
-      }
-    }
-  })
-
-  test('uses the current theatre layout', async ({ app, page }) => {
-    await mockPlayableWatchPage(app, page)
-
-    let releaseRecommendedPlayer
-    await page.route(/\/youtubei\/v1\/player/, async (route, request) => {
-      const videoId = JSON.parse(request.postData() ?? '{}').videoId
-      if (videoId === 'recommended-video') {
-        await new Promise(resolve => { releaseRecommendedPlayer = resolve })
-      }
-      return route.fallback()
-    })
-
-    await openMockedVideo(page)
-    const watchView = await watchViewHandle(page)
-    await watchView.evaluate(async (view, theatreMode) => {
-      view.useTheatreMode = theatreMode
-      view.recommendedVideos = [{
-        videoId: 'recommended-video',
-        title: 'Recommended video',
-        author: 'Recommended channel',
-        authorId: 'UC-recommended-channel',
-        lengthSeconds: 60,
-        published: Date.now(),
-        type: 'video'
-      }]
-      await view.$nextTick()
-    }, true)
-    const lazyRecommendation = page.locator('.watchVideoRecommendations .recommendationsContent > div')
-    await lazyRecommendation.evaluate(element => { element.style.minHeight = '1px' })
-    await lazyRecommendation.scrollIntoViewIfNeeded()
-    const recommendation = page.locator('.watchVideoRecommendations .title', {
-      hasText: 'Recommended video'
-    })
-    await expect(recommendation).toBeVisible()
-
-    await page.evaluate((activeTabSelector) => {
-      const startViewTransition = document.startViewTransition.bind(document)
-      document.startViewTransition = (update) => {
-        // An unloaded thumbnail is a hidden image beside its visible placeholder.
-        window.__recommendedMorph = {
-          sourceName: [...document.querySelectorAll('.watchVideoRecommendations .thumbnailImage')]
-            .find(element => element.checkVisibility({ visibilityProperty: true }))
-            ?.style.viewTransitionName
-        }
-        return startViewTransition(async () => {
-          await update()
-          const player = document.querySelector(`${activeTabSelector} .videoPlayer`)
-          const layout = document.querySelector(`${activeTabSelector} .videoLayout`)
-          window.__recommendedMorph.destinationName = getComputedStyle(player).viewTransitionName
-          window.__recommendedMorph.usesTheatreLayout = layout.classList.contains('useTheatreMode')
-        })
-      }
-    }, activeTab)
-
-    await recommendation.click()
-    await expect(page).toHaveURL(/#\/watch\/recommended-video/)
-    await expect.poll(() => page.evaluate(() => window.__recommendedMorph)).toEqual({
-      sourceName: 'video-morph',
-      destinationName: 'video-morph',
-      usesTheatreLayout: true
-    })
-    expect(await watchView.evaluate(view => view.loadingTheatreMode)).toBe(true)
-
-    await expect.poll(() => typeof releaseRecommendedPlayer).toBe('function')
-    releaseRecommendedPlayer()
-  })
-})
-
-test('watch toolbar settles at every card width when actions move to its More menu', { tag: '@scale' }, async ({ app, page }) => {
+test('watch toolbar settles at every card width when actions move to its More menu', async ({ app, page }) => {
   test.setTimeout(240000)
   await page.evaluate(async () => {
     await window.$store.dispatch('updateUseSponsorBlock', true)

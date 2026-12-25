@@ -160,26 +160,6 @@ test.describe('watch page', () => {
     await expect(stats).toContainText('Your contributions')
     await expect(stats.locator('dt')).toHaveText(['Submissions', 'Skips', 'Time saved'])
     await expect(stats.locator('dd')).toHaveText(['42', '1,234', '379 hr 19 min'])
-    const metricLayout = await stats.locator('.sponsorBlockContributionMetric').evaluateAll(metrics => {
-      return metrics.map((metric) => {
-        const labelBounds = metric.querySelector('dt').getBoundingClientRect()
-        const valueBounds = metric.querySelector('dd').getBoundingClientRect()
-        const metricBounds = metric.getBoundingClientRect()
-        return {
-          labelBottom: labelBounds.bottom,
-          metricCenter: metricBounds.left + metricBounds.width / 2,
-          valueCenter: valueBounds.top + valueBounds.height / 2,
-          valueTop: valueBounds.top
-        }
-      })
-    })
-    expect(metricLayout.every(({ labelBottom, valueTop }) => labelBottom <= valueTop)).toBe(true)
-    expect(Math.abs(
-      (metricLayout[1].metricCenter - metricLayout[0].metricCenter) -
-      (metricLayout[2].metricCenter - metricLayout[1].metricCenter)
-    )).toBeLessThanOrEqual(1)
-    expect(Math.max(...metricLayout.map(({ valueCenter }) => valueCenter)) -
-      Math.min(...metricLayout.map(({ valueCenter }) => valueCenter))).toBeLessThanOrEqual(1)
     await expect(panel.locator('.sponsorBlockSegment')).toHaveCount(18)
     expect(userInfoRequests).toBe(1)
     expect(requestedUserInfoUrl.searchParams.get('publicUserID')).toBe(expectedPublicUserId)

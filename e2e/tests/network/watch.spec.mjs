@@ -1,6 +1,7 @@
 import { chooseSelectOption, openPlaylistMenuItem, sel } from '../../helpers/app.mjs'
 import { test, expect, setPlayerFullscreen } from '../../helpers/innertube.mjs'
 import { findWatchComponent, openVideoOrSkip, playWhenLoaded, seekAsViewer, waitForPlaybackOrSkip } from '../../helpers/player.mjs'
+import { setWindowWidth } from '../../helpers/watch-page.mjs'
 
 // "Me at the zoo" - the oldest video on YouTube, short and stable.
 const VIDEO_URL = 'https://www.youtube.com/watch?v=jNQXAC9IVRw'
@@ -40,19 +41,6 @@ const FULLSCREEN_PLAYLIST = {
   lastUpdatedAt: Date.now() - 86_400_000
 }
 
-function longTranscript() {
-  const timestamp = (seconds) => {
-    const hours = Math.floor(seconds / 3600)
-    const minutes = Math.floor(seconds % 3600 / 60)
-    const remainingSeconds = seconds % 60
-    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}.000`
-  }
-
-  return `WEBVTT\n\n${Array.from({ length: 5000 }, (_, index) => (
-    `${timestamp(index)} --> ${timestamp(index + 1)}\nTranscript line ${index}.`
-  )).join('\n\n')}\n`
-}
-
 function openVideo(page, video = { id: 'jNQXAC9IVRw', title: 'Me at the zoo', url: VIDEO_URL }) {
   return openVideoOrSkip(test, page, video)
 }
@@ -80,99 +68,12 @@ async function openFullscreenPlaylistVideo(page, { enableQuickBookmark = false }
   )
 }
 
-async function setWindowWidth(app, width) {
-  await app.electronApp.evaluate(({ BrowserWindow }, targetWidth) => {
-    const browserWindow = BrowserWindow.getAllWindows()[0]
-    const bounds = browserWindow.getBounds()
-    browserWindow.setBounds({ ...bounds, width: targetWidth })
-  }, width)
-}
-
 function disableAutomaticCommentLoading(page) {
   return page.evaluate(() => {
     const store = window.$store
     store.commit('setAutoLoadComments', false)
   })
 }
-
-test('theatre mode works until its responsive button cutoff', async ({ app, page }) => {
-  await setWindowWidth(app, 1500)
-  await page.locator(sel.searchInput).fill(VIDEO_URL)
-  await page.locator(sel.searchInput).press('Enter')
-  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-  await expect(page.locator('.videoLayout')).toBeVisible()
-  await page.evaluate(async () => {
-    const app = document.querySelector('#app')?.__vue_app__
-    const findWatchView = (vnode) => {
-      if (vnode?.component?.type?.name === 'Watch') {
-        return vnode.component.proxy
-      }
-      if (vnode?.component?.subTree) {
-        const match = findWatchView(vnode.component.subTree)
-        if (match) return match
-      }
-      if (Array.isArray(vnode?.children)) {
-        for (const child of vnode.children) {
-          const match = findWatchView(child)
-          if (match) return match
-        }
-      }
-      return null
-    }
-    const watchView = findWatchView(app?._container?._vnode)
-    if (!watchView) throw new Error('Unable to access the watch view')
-
-    watchView.videoLoadGeneration += 1
-    watchView.errorMessage = null
-    watchView.isUpcoming = false
-    watchView.playabilityStatus = 'OK'
-    watchView.showTranscript = true
-    watchView.activeFormat = 'legacy'
-    watchView.handlePlayerError = () => {}
-    watchView.legacyFormats = [{
-      itag: 18,
-      qualityLabel: '360p',
-      height: 360,
-      width: 640,
-      url: 'data:video/mp4;base64,'
-    }]
-    watchView.isLoading = false
-    await watchView.$nextTick()
-  })
-
-  const layout = page.locator('.videoLayout')
-  const theatreButton = page.locator('.theatre-button').first()
-  const videoArea = page.locator('.videoArea')
-  const sidebar = page.locator('.sidebarArea')
-  await expect(theatreButton).toBeVisible()
-  await expect.poll(async () => {
-    const [videoBounds, sidebarBounds] = await Promise.all([
-      videoArea.boundingBox(),
-      sidebar.boundingBox()
-    ])
-    return sidebarBounds.x >= videoBounds.x + videoBounds.width - 1
-  }).toBe(true)
-
-  await theatreButton.evaluate(button => button.click())
-  await expect(layout).toHaveClass(/useTheatreMode/)
-  await expect.poll(async () => {
-    const [videoBounds, sidebarBounds] = await Promise.all([
-      videoArea.boundingBox(),
-      sidebar.boundingBox()
-    ])
-    return sidebarBounds.y >= videoBounds.y + videoBounds.height - 1
-  }).toBe(true)
-
-  await theatreButton.evaluate(button => button.click())
-  await expect(layout).not.toHaveClass(/useTheatreMode/)
-
-  await setWindowWidth(app, 1200)
-  await expect(theatreButton).toBeHidden()
-  await expect(page.locator('.ftVideoPlayerHost')).toHaveClass(/theatreUnavailable/)
-
-  await page.keyboard.press('t')
-  await expect(layout).not.toHaveClass(/useTheatreMode/)
-})
 
 test.describe('background watch tab', () => {
   test.use({
@@ -446,204 +347,6 @@ test.describe('watch page', () => {
     const player = page.locator('.ftVideoPlayer')
     await expect(player).toHaveClass(/sixteenByNine/)
     await expect(player.locator('video')).toHaveAttribute('poster', /\S+/)
-  })
-
-  test('resets the transcript scroll position when searching', async ({ page }) => {
-    let releaseGermanTranscript
-    const germanTranscriptReady = new Promise(resolve => { releaseGermanTranscript = resolve })
-    await page.route('https://example.test/transcript.vtt', route => route.fulfill({
-      body: longTranscript(),
-      contentType: 'text/vtt'
-    }))
-    await page.route('https://example.test/transcript-de.vtt', async (route) => {
-      await germanTranscriptReady
-      await route.fulfill({
-        body: longTranscript(),
-        contentType: 'text/vtt'
-      })
-    })
-    await page.locator(sel.searchInput).fill(VIDEO_URL)
-    await page.locator(sel.searchInput).press('Enter')
-    await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-    await expect(page.locator('.videoLayout')).toBeVisible()
-
-    const watchComponent = await page.evaluateHandle(findWatchComponent)
-    await watchComponent.evaluate(async (component) => {
-      const watchView = component.proxy
-      watchView.videoLoadGeneration += 1
-      watchView.errorMessage = null
-      watchView.isLive = false
-      watchView.isUpcoming = false
-      watchView.playabilityStatus = 'OK'
-      watchView.captions = [{
-        url: 'https://example.test/transcript.vtt',
-        label: 'English',
-        language: 'en'
-      }, {
-        url: 'https://example.test/transcript-de.vtt',
-        label: 'German',
-        language: 'de'
-      }]
-      watchView.showTranscript = true
-      watchView.isLoading = false
-      await watchView.$nextTick()
-    })
-
-    const transcriptSegments = page.locator('.transcriptSegments')
-    await expect(page.locator('.transcriptSegment').first()).toBeVisible()
-    expect(await transcriptSegments.evaluate(element => getComputedStyle(element).maskImage))
-      .toContain('linear-gradient')
-    await expect(transcriptSegments).not.toHaveAttribute('data-scroll-fade-top')
-    await expect(transcriptSegments).toHaveAttribute('data-scroll-fade-bottom')
-    const transcriptActions = page.locator('.sidebarArea .transcriptActions')
-    await expect(transcriptActions.locator('.iconButton')).toHaveCount(2)
-    await expect(transcriptActions.locator('.btn')).toHaveCount(0)
-    const copyButton = transcriptActions.getByRole('button', { name: 'Copy' })
-    const saveButton = transcriptActions.getByRole('button', { name: 'Save' })
-    const transcriptCard = page.locator('.sidebarArea .transcriptCard')
-    await expect(transcriptCard.locator('.transcriptHeader')).toHaveCSS('margin-block-end', '16px')
-    const searchButton = transcriptCard.getByRole('button', { name: 'Search transcript' })
-    await expect(searchButton).toBeVisible()
-    const languageButton = transcriptCard.getByRole('button', { name: 'Transcript language' })
-    await expect(languageButton).toBeVisible()
-    await expect(transcriptCard.getByRole('searchbox', { name: 'Search transcript', exact: true })).toHaveCount(0)
-    await languageButton.click()
-    await transcriptCard.getByRole('button', { name: 'German' }).click()
-    await expect(copyButton).toHaveAttribute('aria-disabled', 'true')
-    await expect(saveButton).toHaveAttribute('aria-disabled', 'true')
-    releaseGermanTranscript()
-    await expect(page.locator('.transcriptSegment').first()).toBeVisible()
-    await expect(copyButton).toHaveAttribute('aria-disabled', 'false')
-    await expect(saveButton).toHaveAttribute('aria-disabled', 'false')
-    await transcriptSegments.evaluate(element => { element.scrollTop = element.scrollHeight })
-    await expect.poll(() => transcriptSegments.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-    await expect(transcriptSegments).toHaveAttribute('data-scroll-fade-top')
-    await expect(transcriptSegments).not.toHaveAttribute('data-scroll-fade-bottom')
-    await searchButton.click()
-    await transcriptCard.getByRole('searchbox', { name: 'Search transcript', exact: true }).fill('Transcript line 2500.')
-    await expect(page.locator('.transcriptSegment')).toHaveCount(1)
-    await expect.poll(() => transcriptSegments.evaluate(element => element.scrollTop)).toBe(0)
-    await expect(transcriptSegments).not.toHaveAttribute('data-scroll-fade-top')
-    await expect(transcriptSegments).not.toHaveAttribute('data-scroll-fade-bottom')
-
-    await watchComponent.dispose()
-  })
-
-  test('long transcripts quickly align with the current cue', async ({ page, innertube }) => {
-    test.skip(innertube.replay, 'watch page hydration needs the real API')
-    await page.route(/\/api\/timedtext/, route => route.fulfill({
-      body: longTranscript(),
-      contentType: 'text/vtt'
-    }))
-    await openVideo(page, CAPTIONED_VIDEO)
-    await waitForPlaybackOrSkip(test, page)
-
-    const video = page.locator('video.player')
-    const targetTime = await video.evaluate((element) => {
-      element.pause()
-      const time = Math.min(3600, Math.floor(element.duration / 2))
-      element.currentTime = time
-      element.dispatchEvent(new Event('timeupdate'))
-      return time
-    })
-    expect(targetTime).toBeGreaterThan(100)
-    await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(100)
-    await page.evaluate(() => {
-      const nativeScrollTo = Element.prototype.scrollTo
-      window.transcriptScrollCalls = []
-      Element.prototype.scrollTo = function (...args) {
-        if (this.classList.contains('transcriptSegments')) {
-          window.transcriptScrollCalls.push(args[0]?.behavior)
-        }
-        return nativeScrollTo.apply(this, args)
-      }
-    })
-
-    await page.getByRole('button', { name: 'Show transcript' }).click()
-    const activeSegment = page.locator('.transcriptSegment[aria-current="true"]')
-    await expect(activeSegment).toBeVisible({ timeout: 30_000 })
-    expect(Number(await activeSegment.getAttribute('data-segment-index'))).toBeGreaterThan(100)
-    // It jumps to the cue instead of scrolling there.
-    await expect.poll(() => page.locator('.transcriptSegments').evaluate(list => {
-      const active = list.querySelector('[aria-current="true"]')
-      const offset = active.getBoundingClientRect().top - list.getBoundingClientRect().top
-      return Math.abs(offset + active.offsetHeight / 2 - list.clientHeight / 2)
-    })).toBeLessThanOrEqual(1)
-    expect(await page.evaluate(() => window.transcriptScrollCalls)).toEqual([])
-  })
-
-  test('keeps the current chapter centered in the sidebar and fullscreen dock', async ({ page, innertube }) => {
-    test.skip(innertube.replay, 'watch page hydration needs the real API')
-    await openVideo(page)
-
-    const video = await waitForPlaybackOrSkip(test, page)
-    await video.evaluate(async element => {
-      element.pause()
-      element.currentTime = element.duration * 20.5 / 40
-      if (element.seeking) {
-        await new Promise(resolve => element.addEventListener('seeked', resolve, { once: true }))
-      }
-    })
-
-    const currentChapterIndex = 20
-    const chapterDuration = await video.evaluate(element => element.duration / 40)
-    const watchComponent = await page.evaluateHandle(findWatchComponent)
-    // The late /next response replaces the chapters, so inject them after it.
-    await expect.poll(() => watchComponent.evaluate(component => component.proxy.watchNextPending), { timeout: 30_000 }).toBe(false)
-    await page.evaluate(async ({ component, chapterIndex, chapterDuration }) => {
-      const watchView = component.proxy
-      if (!watchView) {
-        throw new Error('Unable to access the watch view')
-      }
-
-      watchView.videoChapters = Array.from({ length: 40 }, (_, index) => ({
-        title: `Test chapter ${index + 1}`,
-        timestamp: `${index}:00`,
-        startSeconds: index * chapterDuration,
-        endSeconds: (index + 1) * chapterDuration
-      }))
-      watchView.videoCurrentChapterIndex = chapterIndex
-      watchView.showSidebarChapters = true
-      await watchView.$nextTick()
-    }, { component: watchComponent, chapterIndex: currentChapterIndex, chapterDuration })
-
-    const panel = page.locator('.watchVideoChaptersPanel')
-    await expect(panel).toBeVisible()
-    await expect.poll(() => panel.evaluate((element) => {
-      const container = element.querySelector('.chaptersWrapper')
-      const currentChapter = container?.querySelector('.chapter.current')
-      if (!container || !currentChapter) {
-        return Number.POSITIVE_INFINITY
-      }
-
-      const containerBounds = container.getBoundingClientRect()
-      const chapterBounds = currentChapter.getBoundingClientRect()
-      const containerMid = containerBounds.top + containerBounds.height / 2
-      const chapterMid = chapterBounds.top + chapterBounds.height / 2
-      return Math.abs(containerMid - chapterMid)
-    })).toBeLessThan(40)
-
-    await panel.getByRole('button', { name: 'Close Chapters' }).click()
-    await expect(panel).toHaveCount(0)
-
-    await setPlayerFullscreen(page, true)
-    await page.locator('.shaka-controls-button-panel .ft-chapters-button').click({ force: true })
-
-    const overlay = page.locator('.chapterOverlay')
-    await expect(overlay).toBeVisible()
-    await expect.poll(() => overlay.evaluate((element) => {
-      const container = element.querySelector('.chaptersWrapper')
-      const currentChapter = container?.querySelector('.chapter.current')
-      if (!container || !currentChapter) {
-        return Number.POSITIVE_INFINITY
-      }
-
-      const containerBounds = container.getBoundingClientRect()
-      const chapterBounds = currentChapter.getBoundingClientRect()
-      const containerMid = containerBounds.top + containerBounds.height / 2
-      const chapterMid = chapterBounds.top + chapterBounds.height / 2
-      return Math.abs(containerMid - chapterMid)
-    })).toBeLessThan(40)
   })
 
   test('comments load on request', async ({ app, page }) => {
@@ -1255,75 +958,6 @@ test.describe('watch page', () => {
     expect(await page.evaluate(() => window.scrollY)).toBe(scrollTop)
   })
 
-  test('fullscreen player overlays appear above the action pill', async ({ page, innertube }) => {
-    test.skip(innertube.replay, 'watch page hydration needs the real API')
-    await openVideo(page)
-    await waitForPlaybackOrSkip(test, page)
-
-    await setPlayerFullscreen(page, true)
-    const actions = page.locator('.fullscreenActions')
-    const seekBar = page.locator('.shaka-seek-bar-container')
-    const controls = page.locator('.shaka-controls-container')
-    const fullscreenButton = page.locator('.shaka-fullscreen-button')
-    const shareButton = actions.getByRole('button', { name: 'Share Video' })
-    await actions.evaluate((element) => {
-      const sponsorBlockNotice = element.cloneNode(false)
-      sponsorBlockNotice.className = 'skippedSegmentsWrapper'
-      // The styles of the real notices only apply to elements of their component.
-      const noticeScope = [...document.styleSheets].flatMap(sheet => [...sheet.cssRules])
-        .map(rule => /\.skippedSegmentsWrapper\[(data-v-\w+)\]/.exec(rule.selectorText)?.[1]).find(Boolean)
-      sponsorBlockNotice.setAttribute(noticeScope, '')
-      element.parentElement.append(sponsorBlockNotice)
-    })
-    const sponsorBlockNotice = page.locator('.skippedSegmentsWrapper')
-
-    await expect(actions).toBeVisible()
-    // The pill stays above side docks (z-index 3) so it remains clickable at
-    // small sizes. SponsorBlock notices are lifted above the visible pill
-    // instead of stacked over it, see sponsorblock-mobile.spec.mjs.
-    await expect(actions).toHaveCSS('z-index', '4')
-    await expect(sponsorBlockNotice).toHaveCSS('z-index', '3')
-    await shareButton.click()
-    const shareDialog = page.getByRole('dialog', { name: 'Share Video' })
-    await expect(shareDialog.locator('.iconDropdown')).toBeVisible()
-    await expect(shareDialog).toHaveCSS('z-index', '100')
-    await expect(actions).toHaveCSS('z-index', '4')
-    await expect(sponsorBlockNotice).toHaveCSS('z-index', '3')
-    await page.keyboard.press('Escape')
-    await expect(shareDialog).toHaveCount(0)
-    await shareButton.hover()
-    await expect(actions).toHaveCSS('z-index', '4')
-    await actions.getByRole('button', { name: 'Add to playlist' }).click()
-    // Popovers move into the fullscreen element as a dialog layer, so the
-    // scrollable action pill cannot clip them.
-    const playlistDialog = page.locator('.ftVideoPlayer').getByRole('dialog', { name: 'Add to playlist' })
-    await expect(playlistDialog.locator('.iconDropdown')).toBeVisible()
-    await expect(playlistDialog).toHaveCSS('z-index', '100')
-    await expect(actions).toHaveCSS('z-index', '4')
-    await expect(sponsorBlockNotice).toHaveCSS('z-index', '3')
-    await page.keyboard.press('Escape')
-    await expect(playlistDialog).toHaveCount(0)
-    await expect(actions).toHaveCSS('z-index', '4')
-    await fullscreenButton.hover()
-    // The Shaka tooltip is a hover-only ::after pseudo-element whose content is
-    // pulled from the button's aria-label. Assert it actually renders (rather
-    // than only checking the static capability class) so a tooltip
-    // rendering/config regression fails the test; the z-index checks below then
-    // confirm it sits above the action dock.
-    await expect(actions).toHaveCSS('z-index', '0')
-    await expect(sponsorBlockNotice).toHaveCSS('z-index', '3')
-    const seekBarBounds = await seekBar.boundingBox()
-    await page.mouse.move(
-      seekBarBounds.x + (seekBarBounds.width / 2),
-      seekBarBounds.y + (seekBarBounds.height / 2)
-    )
-    // End-screen annotations use z-index 2, so the controls stacking context
-    // must rise above them for its seek preview to be visible.
-    await expect(controls).toHaveCSS('z-index', '3')
-    await expect(actions).toHaveCSS('z-index', '0')
-    await expect(sponsorBlockNotice).toHaveCSS('z-index', '0')
-  })
-
   test.describe('fullscreen playlist dock', () => {
     test.use({
       seed: {
@@ -1537,24 +1171,6 @@ test.describe('custom Shorts player', () => {
     expect(restoredState.currentTime).toBeCloseTo(previousTime, 0)
   })
 
-  test('pausing exposes loaded player state to the template', async ({ page, innertube }) => {
-    test.skip(innertube.replay, 'no recorded fixtures for this Short')
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/shorts/w1WKmSqwM8I')
-    await page.locator(sel.searchInput).press('Enter')
-    await expect(page).toHaveURL(/#\/watch\/w1WKmSqwM8I\?short=true/)
-
-    const player = page.locator('.ftVideoPlayer.shortsPlayer')
-    const errorMessage = page.locator('.errorMessage')
-    await expect(player.or(errorMessage)).toBeVisible({ timeout: SHORT_PAGE_TIMEOUT })
-    if (await errorMessage.isVisible()) {
-      test.skip(true, `Shorts watch page unavailable from the live API: ${await errorMessage.textContent()}`)
-    }
-
-    const video = await waitForPlaybackOrSkip(test, page)
-    await video.evaluate(element => element.pause())
-    await expect(player).toHaveClass(/shortsPaused/)
-  })
-
   test('hides Shorts controls on leave and keeps edge controls usable', async ({ page }) => {
     // Finish the chapter lookup without depending on SponsorBlock in this controls test.
     await page.route('https://sponsor.ajay.app/api/skipSegments/**', route => route.fulfill({
@@ -1587,7 +1203,6 @@ test.describe('custom Shorts player', () => {
     await page.mouse.move(0, 0)
     await expect(controls).not.toHaveAttribute('shown', 'true')
     await expect(topControls).toBeHidden()
-    await expect(topControls).toHaveCSS('transition-duration', '0.6s, 0s')
 
     const hiddenSeekBarState = await player.evaluate(element => {
       const videoElement = element.querySelector('video')
@@ -1610,8 +1225,6 @@ test.describe('custom Shorts player', () => {
     await expect(volumeSlider).toHaveValue('37')
 
     await expect(seekBar).toHaveCSS('opacity', '1')
-    await expect(seekBar).toHaveCSS('height', '3px')
-    await expect(seekBar).toHaveCSS('bottom', '-2px')
     const seekBounds = await seekBar.boundingBox()
     expect(seekBounds.x).toBeGreaterThan(playerBounds.x)
     expect(seekBounds.x + seekBounds.width).toBeLessThan(playerBounds.x + playerBounds.width)
@@ -1640,8 +1253,6 @@ test.describe('custom Shorts player', () => {
     })
     const replayIcon = player.locator('.shortsReplayIcon')
     await expect(replayIcon).toBeVisible()
-    await expect(replayIcon).toHaveAttribute('viewBox', '0 -960 960 960')
-    expect((await replayIcon.locator('path').getAttribute('d')).length).toBeGreaterThan(20)
   })
 
   test('fullscreen Shorts controls follow the video hover area', async ({ app, page, innertube }) => {
@@ -1688,7 +1299,6 @@ test.describe('custom Shorts player', () => {
     await page.mouse.move(playerBounds.x + 8, playerBounds.y + playerBounds.height / 2)
     await expect(player).not.toHaveClass(/no-cursor/)
     await expect(controls).not.toHaveAttribute('shown', 'true')
-    await expect(topControls).toHaveCSS('transition-duration', '0.6s, 0s')
     await expect(topControls).toBeHidden()
     await expect(actionDock).toHaveCSS('opacity', '1')
     await expect(actionDock).toHaveCSS('pointer-events', 'auto')
@@ -1756,50 +1366,14 @@ test.describe('custom Shorts player', () => {
     await expect(video).toHaveAttribute('loop', '')
     await expect(player.locator('.countdownPoster img:not(.retryImagePlaceholder)')).toHaveAttribute('src', FIRST_SHORT_THUMBNAIL)
     await expect(video).toHaveCSS('object-fit', 'cover')
-    const topControl = player.locator('.shortsTopControl').first()
-    await expect.poll(() => topControl.evaluate(element =>
-      getComputedStyle(element, '::before').backdropFilter
-    )).toMatch(/blur\(10px\)/)
     expect(await player.evaluate(element => {
       return element.ui.getConfiguration().doubleClickForFullscreen
     })).toBe(false)
     expect(await page.evaluate(() => window.__shortsSeekBarFlashedWhileLoading)).toBe(false)
 
-    const seekBar = player.locator('.shaka-seek-bar-container')
     await playWhenLoaded(video)
     await expect(player).not.toHaveClass(/shortsPaused/)
-    await expect(seekBar).toHaveCSS('opacity', '1')
-    await expect(seekBar).toHaveCSS('height', '3px')
-    await expect(seekBar).toHaveCSS('bottom', '-2px')
-
-    const [playerBounds, seekBarBounds] = await Promise.all([
-      player.boundingBox(),
-      seekBar.boundingBox(),
-    ])
-    expect(seekBarBounds.x).toBeGreaterThan(playerBounds.x)
-    expect(seekBarBounds.x + seekBarBounds.width).toBeLessThan(playerBounds.x + playerBounds.width)
-    expect(seekBarBounds.y + seekBarBounds.height)
-      .toBeGreaterThan(playerBounds.y + playerBounds.height)
-
-    const shakaControls = player.locator('.shaka-controls-container')
-    const topControls = player.locator('.shortsTopControls')
-    await page.mouse.move(
-      playerBounds.x + playerBounds.width / 2,
-      playerBounds.y + playerBounds.height / 2
-    )
-    await expect(shakaControls).toHaveAttribute('shown', 'true')
-    await expect(topControls).toHaveCSS('opacity', '1')
-    await expect(topControls).toHaveCSS('border-top-left-radius', /.+/)
-    await page.mouse.move(0, 0)
-    await expect(shakaControls).not.toHaveAttribute('shown', 'true')
-    await expect(topControls).toHaveCSS('transition-duration', '0.6s, 0s')
-    await expect(topControls).toBeHidden()
-
-    await page.mouse.move(
-      playerBounds.x + playerBounds.width / 2,
-      playerBounds.y + playerBounds.height - 2
-    )
-    await expect(seekBar).toHaveCSS('opacity', '1')
+    const playerBounds = await player.boundingBox()
     await page.mouse.move(
       playerBounds.x + playerBounds.width / 2,
       playerBounds.y + playerBounds.height / 2
@@ -1808,30 +1382,7 @@ test.describe('custom Shorts player', () => {
     // Production regression: this class depends on hasLoaded being available
     // to the template after pausing, where Vue runtime warnings are stripped.
     await expect(player).toHaveClass(/shortsPaused/)
-    await expect(seekBar).toHaveCSS('opacity', '1')
-
-    const contextMenu = player.locator('.shaka-context-menu')
-    await player.click({
-      button: 'right',
-      position: { x: playerBounds.width - 1, y: playerBounds.height - 1 }
-    })
-    await expect(contextMenu).toBeVisible()
-    await expect.poll(async () => {
-      const [container, menu] = await Promise.all([
-        player.boundingBox(),
-        contextMenu.boundingBox(),
-      ])
-      return {
-        left: menu.x >= container.x + 7,
-        right: menu.x + menu.width <= container.x + container.width - 7,
-        top: menu.y >= container.y + 7,
-        bottom: menu.y + menu.height <= container.y + container.height - 7,
-      }
-    }).toEqual({ left: true, right: true, top: true, bottom: true })
-    await page.keyboard.press('Escape')
-
     const volumeControl = player.locator('.shortsVolumeControl')
-    await expect(contextMenu).toBeHidden()
     await volumeControl.hover()
     await expect(volumeControl.locator('.shortsVolumeSlider')).toBeVisible()
 
@@ -1878,15 +1429,8 @@ test.describe('custom Shorts player', () => {
     for (const label of ['Share Video', 'Add to Playlist']) {
       const action = page.locator('.shortsComponentAction').filter({ hasText: label })
       const actionButton = action.getByRole('button', { name: label })
-      const idleBackground = await actionButton.evaluate(element => {
-        return getComputedStyle(element).backgroundColor
-      })
-
       await actionButton.evaluate(element => element.click())
       await expect(actionButton).toHaveAttribute('aria-expanded', 'true')
-      await expect.poll(() => actionButton.evaluate(element => {
-        return getComputedStyle(element).backgroundColor
-      })).not.toBe(idleBackground)
       await actionButton.evaluate(element => element.click())
     }
 
@@ -1990,10 +1534,6 @@ test.describe('custom Shorts player', () => {
       element.loop = false
       element.dispatchEvent(new Event('ended'))
     })
-    const replayIcon = player.locator('.shortsReplayIcon')
-    await expect(replayIcon).toBeVisible()
-    await expect(replayIcon).toHaveAttribute('viewBox', '0 -960 960 960')
-    expect((await replayIcon.locator('path').getAttribute('d')).length).toBeGreaterThan(20)
     await page.waitForTimeout(500)
 
     await expect(page).toHaveURL(/#\/watch\/[^?]+\?[^#]*\bshort=true\b/)

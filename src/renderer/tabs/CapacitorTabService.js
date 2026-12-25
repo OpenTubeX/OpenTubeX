@@ -661,7 +661,8 @@ export class CapacitorTabService {
       .map(element => [element.dataset.tabId, element]))
     return session.tabs.filter(tab => {
       if (tab.id === session.activeTabId || tab.id === this.store.getters.getPresentedTabId || kept.has(tab.id) ||
-          tab.isPlaying || tabMediaCoordinator.isPlaying(tab.id) || tab.isLoading || tab.loadState !== 'loaded') return false
+          tab.isPlaying || tabMediaCoordinator.isPlaying(tab.id) || tabMediaCoordinator.holdsPlaybackService(tab.id) ||
+          tab.isLoading || tab.loadState !== 'loaded') return false
       const root = roots.get(tab.id)
       return !root?.querySelector('[contenteditable="true"]') &&
         ![...(root?.querySelectorAll('input, textarea, select') ?? [])].some(input => input.tagName === 'SELECT' || ['checkbox', 'radio', 'range'].includes(input.type)

@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { test, expect, goTo, goToSettingsSection, openPlaylistMenuItem, readDatastore, defaultThemeClass } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, openPlaylistMenuItem, readDatastore } from '../../helpers/app.mjs'
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 const playlistId = 'custom-thumbnail-playlist'
@@ -256,7 +256,7 @@ test('playlist imports reject malformed and oversized data and resize oversized 
   expect(dimensions).toEqual([1280, 720])
 })
 
-test('thumbnail controls fit list and grid layouts', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
+test('thumbnail controls fit list and grid layouts', { tag: '@scale' }, async ({ app, page, uiScale }) => {
   await openPlaylist(page)
   await page.getByTitle('Edit Playlist Info').click()
   await setImage(page)
@@ -281,14 +281,6 @@ test('thumbnail controls fit list and grid layouts', { tag: '@scale' }, async ({
       expect(overflow.overflow).toBeLessThanOrEqual(1)
       await page.getByRole('button', { name: 'Save Changes' }).scrollIntoViewIfNeeded()
       await expect(page.getByRole('button', { name: 'Save Changes' })).toBeInViewport()
-    }
-  }
-  if (uiScale === 100) {
-    for (const colorScheme of ['dark', 'light']) {
-      await page.emulateMedia({ colorScheme })
-      await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
-      await expectImagesLoaded(preview(page))
-      await picker(page).screenshot({ path: testInfo.outputPath(`playlist-thumbnail-${colorScheme}.png`) })
     }
   }
   await page.getByRole('button', { name: 'Save Changes' }).click()

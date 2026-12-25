@@ -1,79 +1,59 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import vm from 'node:vm'
-import { getLiveDvrWindowSeconds } from '../../src/renderer/helpers/player/liveManifest.js'
-import { watchSource as source } from '../helpers/watch-source.mjs'
 
-const start = source.indexOf('          if (useRemoteManifest) {')
-const end = source.indexOf('          this.streamingDataExpiryDate', start)
-const selectManifest = vm.runInNewContext(`(function (result, androidLiveHlsManifestUrl, androidLiveDashManifestUrl) {
-  const useRemoteManifest = true
-  ${source.slice(start, end)}
-})`, { MANIFEST_TYPE_DASH: 'application/dash+xml', MANIFEST_TYPE_HLS: 'application/x-mpegurl', getLiveDvrWindowSeconds })
+import { loadLocalVideo } from '../helpers/watch-local-load.mjs'
 
-test('ongoing streams and premieres use WEB HLS even when DASH is available', () => {
-  for (const isPremiere of [true, false]) {
-    for (const duration of [30, 21600]) {
-      const watch = { isLive: true, isPremiere, isPostLiveDvr: false }
-      const hls = `https://example.com/manifest_duration/${duration}/live.m3u8`
-      selectManifest.call(watch, {
-        streaming_data: {
-          hls_manifest_url: hls,
-          dash_manifest_url: 'https://example.com/live.mpd'
-        }
-      }, 'https://example.com/android.m3u8', 'https://example.com/android.mpd')
-      assert.equal(watch.manifestSrc, hls)
-      assert.equal(watch.manifestMimeType, 'application/x-mpegurl')
-    }
+/** The manifest that a live stream, or one that ended recently, plays from. */
+async function selectManifest({ ended = false, androidHls = null, androidDash = null, ...manifests } = {}) {
+  const { watch, errors } = await loadLocalVideo({
+    playability_status: { status: 'OK' },
+    basic_info: { title: 'Stream', duration: 42, start_timestamp: new Date(0), is_live: !ended, is_post_live_dvr: ended },
+    page: [],
+    streaming_data: { formats: [], adaptive_formats: [], ...manifests },
+  }, { videoInfo: { androidLiveHlsManifestUrl: androidHls, androidLiveDashManifestUrl: androidDash } })
+  assert.deepEqual(errors, [])
+  return { src: watch.manifestSrc, type: watch.manifestMimeType }
+}
+
+test('ongoing streams and premieres use WEB HLS even when DASH is available', async () => {
+  for (const duration of [30, 21600]) {
+    const hls = `https://example.com/manifest_duration/${duration}/live.m3u8`
+    assert.deepEqual(await selectManifest({
+      hls_manifest_url: hls,
+      dash_manifest_url: 'https://example.com/live.mpd',
+      androidHls: 'https://example.com/android.m3u8',
+      androidDash: 'https://example.com/android.mpd',
+    }), { src: hls, type: 'hls' })
   }
 })
 
-test('uses Android HLS when WEB omits its live manifest', () => {
-  const watch = { isLive: true }
-  selectManifest.call(watch, {}, 'https://example.com/android.m3u8')
-  assert.equal(watch.manifestSrc, 'https://example.com/android.m3u8')
-  assert.equal(watch.manifestMimeType, 'application/x-mpegurl')
+test('uses Android HLS when WEB omits its live manifest', async () => {
+  assert.deepEqual(await selectManifest({ androidHls: 'https://example.com/android.m3u8' }), { src: 'https://example.com/android.m3u8', type: 'hls' })
 })
 
-test('keeps a missing live HLS source null so playback engine fallback can recover', () => {
-  const watch = { isLive: true }
-  selectManifest.call(watch, { streaming_data: { dash_manifest_url: 'https://example.com/live.mpd' } }, null, 'https://example.com/android.mpd')
-  assert.equal(watch.manifestSrc, null)
-  assert.equal(watch.manifestMimeType, 'application/x-mpegurl')
+test('keeps a missing live HLS source null so playback engine fallback can recover', async () => {
+  assert.deepEqual(await selectManifest({ dash_manifest_url: 'https://example.com/live.mpd', androidDash: 'https://example.com/android.mpd' }), { src: null, type: 'hls' })
 })
 
-test('recently ended streams retain their remote DASH fallback', () => {
-  const watch = { isLive: false, isPostLiveDvr: true }
-  selectManifest.call(watch, {
-    streaming_data: {
-      dash_manifest_url: 'https://example.com/post-live.mpd',
-      hls_manifest_url: 'https://example.com/post-live.m3u8'
-    }
-  }, null)
-  assert.equal(watch.manifestSrc, 'https://example.com/post-live.mpd')
-  assert.equal(watch.manifestMimeType, 'application/dash+xml')
+test('recently ended streams retain their remote DASH fallback', async () => {
+  assert.deepEqual(await selectManifest({
+    ended: true,
+    dash_manifest_url: 'https://example.com/post-live.mpd',
+    hls_manifest_url: 'https://example.com/post-live.m3u8',
+  }), { src: 'https://example.com/post-live.mpd', type: 'dash' })
 })
 
-test('recently ended streams retain HLS when no remote DASH is available', () => {
-  const watch = { isLive: false, isPostLiveDvr: true }
-  selectManifest.call(watch, {}, 'https://example.com/post-live.m3u8')
-  assert.equal(watch.manifestSrc, 'https://example.com/post-live.m3u8')
-  assert.equal(watch.manifestMimeType, 'application/x-mpegurl')
+test('recently ended streams retain HLS when no remote DASH is available', async () => {
+  assert.deepEqual(await selectManifest({ ended: true, androidHls: 'https://example.com/post-live.m3u8' }), { src: 'https://example.com/post-live.m3u8', type: 'hls' })
 })
 
-test('recently ended streams retain Android DASH when WEB DASH is missing and HLS is limited or absent', () => {
+test('recently ended streams retain Android DASH when WEB DASH is missing and HLS is limited or absent', async () => {
   for (const hls of [null, 'https://example.com/manifest_duration/30/post-live.m3u8']) {
-    const watch = { isLive: false, isPostLiveDvr: true }
-    selectManifest.call(watch, { streaming_data: { hls_manifest_url: hls } }, null, 'https://example.com/android-post-live.mpd')
-    assert.equal(watch.manifestSrc, 'https://example.com/android-post-live.mpd')
-    assert.equal(watch.manifestMimeType, 'application/dash+xml')
+    assert.deepEqual(await selectManifest({ ended: true, hls_manifest_url: hls, androidDash: 'https://example.com/android-post-live.mpd' }), { src: 'https://example.com/android-post-live.mpd', type: 'dash' })
   }
 })
 
-test('recently ended streams keep longer HLS windows instead of substituting Android DASH', () => {
-  const watch = { isLive: false, isPostLiveDvr: true }
+test('recently ended streams keep longer HLS windows instead of substituting Android DASH', async () => {
   const hls = 'https://example.com/manifest_duration/21600/post-live.m3u8'
-  selectManifest.call(watch, { streaming_data: { hls_manifest_url: hls } }, null, 'https://example.com/android-post-live.mpd')
-  assert.equal(watch.manifestSrc, hls)
-  assert.equal(watch.manifestMimeType, 'application/x-mpegurl')
+  assert.deepEqual(await selectManifest({ ended: true, hls_manifest_url: hls, androidDash: 'https://example.com/android-post-live.mpd' }), { src: hls, type: 'hls' })
 })

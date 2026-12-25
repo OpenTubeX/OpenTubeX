@@ -25,7 +25,7 @@ async function longPressCard(card, menu) {
 }
 
 for (const input of ['touch', 'mouse']) {
-  test(`fullscreen recommendations context menu accepts ${input} input`, async ({ app, page }, testInfo) => {
+  test(`fullscreen recommendations context menu accepts ${input} input`, async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await page.locator(sel.searchInput).press('Enter')
@@ -59,7 +59,6 @@ for (const input of ['touch', 'mouse']) {
       const bounds = button.getBoundingClientRect()
       return button.contains(document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2))
     })).toBe(true)
-    await page.screenshot({ path: testInfo.outputPath(`fullscreen-${input}-menu.png`) })
     await page.keyboard.press('Escape')
     await expect(menu).toHaveCount(0)
     await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true)

@@ -86,40 +86,12 @@ test('legacy playlist updates explicitly clear a custom thumbnail', async () => 
   assert.ok(!Object.hasOwn(JSON.parse(requests.at(-1).body), 'custom_thumbnail'))
 })
 
-for (const [operation, run] of [
-  ['small collection upload', client => client.putEncryptedSyncCollection('settings', 1, 'encrypted')],
-  ['manifest', client => client.getEncryptedSyncManifest()],
-  ['collection download', client => client.getEncryptedSyncCollection('history')],
-  ['legacy download', client => client.getLegacyEncryptedSync()],
-  ['activity download', client => client.getSyncEvents()],
-  ['large collection upload', client => client.putEncryptedSyncCollection('history', 1, 'a'.repeat(4 * 1024 * 1024))],
-]) {
-  test(`Android encrypted sync ${operation} can take longer than 30 seconds`, async t => {
-    t.mock.timers.enable({ apis: ['setTimeout'] })
-    const client = await loadClient({ IS_CAPACITOR: true }, '0.34.0', [], options => new Promise((resolve, reject) => {
-      const responseTimer = setTimeout(() => {
-        clearTimeout(timeoutTimer)
-        resolve({ status: 200, data: '{"revision":2}', headers: {} })
-      }, 31_000)
-      const timeoutTimer = setTimeout(() => {
-        clearTimeout(responseTimer)
-        reject(Object.assign(new Error('timeout'), { code: 'SocketTimeoutException' }))
-      }, options.readTimeout)
-    }))
-    const result = run(client)
-    const completed = assert.doesNotReject(async () => {
-      assert.equal((await result).revision, 2)
-    })
-    await nextEventLoopTurn()
-    t.mock.timers.tick(31_000)
-    await completed
-  })
-}
-
 for (const [operation, run, timeoutMs] of [
   ['health check', client => client.health(), 60_000],
   ['change wait', client => client.waitForSyncChanges(''), 85_000],
+  ['manifest', client => client.getEncryptedSyncManifest(), 300_000],
   ['collection download', client => client.getEncryptedSyncCollection('history'), 300_000],
+  ['legacy download', client => client.getLegacyEncryptedSync(), 300_000],
   ['activity download', client => client.getSyncEvents(), 300_000],
   ['small collection upload', client => client.putEncryptedSyncCollection('history', 1, 'encrypted'), 300_000],
   ['large collection upload', client => client.putEncryptedSyncCollection('history', 1, 'a'.repeat(4 * 1024 * 1024)), 300_000],
@@ -222,25 +194,23 @@ test('requires live sync only for servers advertising encrypted sync', async () 
   }
 })
 
-for (const payload of ['a'.repeat(4 * 1024 * 1024)]) {
-  test(`Electron encrypted upload tolerates a slow response (${payload.length} bytes)`, async t => {
-    t.mock.timers.enable({ apis: ['setTimeout'] })
-    const client = await loadClient({ IS_ELECTRON: true }, '0.35.0', [], undefined, options => new Promise((resolve, reject) => {
-      const timer = setTimeout(() => resolve(new Response('{"revision":2}')), 60_000)
-      options.signal.addEventListener('abort', () => {
-        clearTimeout(timer)
-        reject(new DOMException('Aborted', 'AbortError'))
-      }, { once: true })
-    }))
-    const completed = assert.doesNotReject(async () => {
-      assert.equal((await client.putEncryptedSyncCollection('history', 1, payload)).revision, 2)
-    })
-    await nextEventLoopTurn()
-    t.mock.timers.tick(60_000)
-    await completed
-    assert.equal(client.requestControllers.size, 0)
+test('Electron encrypted upload tolerates a slow response', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const client = await loadClient({ IS_ELECTRON: true }, '0.35.0', [], undefined, options => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => resolve(new Response('{"revision":2}')), 60_000)
+    options.signal.addEventListener('abort', () => {
+      clearTimeout(timer)
+      reject(new DOMException('Aborted', 'AbortError'))
+    }, { once: true })
+  }))
+  const completed = assert.doesNotReject(async () => {
+    assert.equal((await client.putEncryptedSyncCollection('history', 1, 'a'.repeat(4 * 1024 * 1024))).revision, 2)
   })
-}
+  await nextEventLoopTurn()
+  t.mock.timers.tick(60_000)
+  await completed
+  assert.equal(client.requestControllers.size, 0)
+})
 
 test('Capacitor sync can use an explicitly configured HTTP local server', async () => {
   const requests = []

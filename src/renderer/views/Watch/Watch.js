@@ -1130,6 +1130,7 @@ export default defineComponent({
         if (!this.videoTitle) this.updateTitle()
         this.showSecondaryContent()
         console.error(`Showing error for ${this.videoId}: ${error}`)
+        if (this.releasePlaybackService()) this.showPlaybackFailure(error)
         if (process.env.IS_ELECTRON) {
           window.ftElectron?.tabs?.setPlaybackState('failed', this.tabId)
         }
@@ -1409,7 +1410,10 @@ export default defineComponent({
     this.useCustomShortsPlayerForCurrentVideo = this.shortsPlayerEnabled()
     this.videoAspectRatio = this.isShort ? 9 / 16 : null
     // The queue moved on from media on another page.
-    if (takeQueuedPlayback(this.tabId, this.tabRoute.fullPath)) this.queuedPlaybackVideoId = this.videoId
+    if (takeQueuedPlayback(this.tabId, this.tabRoute.fullPath)) {
+      this.queuedPlaybackVideoId = this.videoId
+      this.holdPlaybackService()
+    }
     if (this.applyBackgroundStart()) {
       // Its Watch page has never been shown, so it cannot measure the inline
       // player. The smallest dockable height lets returning to it measure one.
@@ -4089,9 +4093,11 @@ export default defineComponent({
       this.currentPlaybackRate = newRate
     },
 
-    destroyPlayer: async function(player = this.$refs.player, options = undefined) {
+    destroyPlayer: async function(player = this.$refs.player, { closing = false, ...options } = {}) {
       this.cancelPlaybackNetworkWait()
       this.playerTeardownInProgress = true
+      // The next video or the reloaded one plays on, also while the app is hidden
+      if (!closing && tabMediaCoordinator.isPlaying(this.tabId ?? 'web')) this.holdPlaybackService()
       try {
         const miniPlayerStartHeight = player.getMiniPlayerHandoffHeight?.() ?? 0
         const uiState = await player.destroyPlayer(options)

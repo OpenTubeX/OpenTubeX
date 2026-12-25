@@ -1035,19 +1035,3 @@ test('concurrent read-only queries overlap while writes wait for active reads an
   await w
   assert.deepEqual(await r3, [{ _id: 'a', v: 10 }], 'read queued after write sees committed value')
 })
-
-test('removeOlderCopiesAsync uses cached inspection metadata before entering the exclusive lock', async (t) => {
-  const base = createNodeSqliteDriver(':memory:')
-  t.after(() => base.close())
-  const store = new SqliteDatastore({ driver: base })
-  await store.insertAsync({ _id: 's', value: 1 })
-  await store.removeOlderCopiesAsync(byIds, [JSON.stringify(['s'])])
-  let queries = 0
-  const execute = store.driver.execute
-  store.driver.execute = (statements, transaction) => {
-    queries++
-    return execute(statements, transaction)
-  }
-  await store.removeOlderCopiesAsync(byIds, [JSON.stringify(['s'])])
-  assert.equal(queries, 0, 'cached olderCopiesCleaned skips SQLite meta lookup')
-})

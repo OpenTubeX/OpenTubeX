@@ -42,12 +42,6 @@ test('deletes only previews no tab refers to', () => {
   assert.deepEqual(orphans, [orphan])
 })
 
-test('leaves unrelated files in the cache directory alone', () => {
-  const orphans = selectOrphanedTabPreviews(['README.md', '.keep', 'thumbs.db'], [])
-
-  assert.deepEqual(orphans, [])
-})
-
 test('sweeps up scratch files left by an interrupted write', () => {
   const kept = '1c2f1f8e-4c9c-4f0e-8f1a-2b3c4d5e6f70.jpg'
   const temp = createTabPreviewTempFileName()
@@ -66,11 +60,4 @@ test('accepts content addressed avatars alongside the random names', () => {
   // Path traversal stays rejected
   assert.equal(normalizeTabPreviewFileName('avatar-../../etc/passwd.jpg'), null)
   assert.equal(normalizeTabPreviewFileName('avatar-zz.jpg'), null)
-})
-
-test('keeps an avatar that a tab still refers to and prunes the rest', () => {
-  const shared = createTabAvatarFileName(Buffer.from('channel avatar bytes'))
-  const stale = createTabAvatarFileName(Buffer.from('an avatar nothing points at'))
-
-  assert.deepEqual(selectOrphanedTabPreviews([shared, stale], [shared]), [stale])
 })

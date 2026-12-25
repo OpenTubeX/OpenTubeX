@@ -3,25 +3,6 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
 
-import { shouldRotateFullscreenToLandscape } from '../../src/renderer/helpers/capacitorUi.js'
-
-test('fullscreen landscape videos request landscape display orientation', () => {
-  assert.equal(shouldRotateFullscreenToLandscape(true, { videoWidth: 1920, videoHeight: 1080 }), true)
-})
-
-test('portrait, square, unknown, and inline videos keep the user display orientation', () => {
-  assert.equal(shouldRotateFullscreenToLandscape(true, { videoWidth: 1080, videoHeight: 1920 }), false)
-  assert.equal(shouldRotateFullscreenToLandscape(true, { videoWidth: 1080, videoHeight: 1080 }), false)
-  assert.equal(shouldRotateFullscreenToLandscape(true, { videoWidth: 0, videoHeight: 0 }), false)
-  assert.equal(shouldRotateFullscreenToLandscape(false, { videoWidth: 1920, videoHeight: 1080 }), false)
-})
-
-test('fullscreen uses metadata until the video reports its own dimensions', () => {
-  assert.equal(shouldRotateFullscreenToLandscape(true, { videoWidth: 0, videoHeight: 0 }, true, 16 / 9), true)
-  assert.equal(shouldRotateFullscreenToLandscape(true, { videoWidth: 0, videoHeight: 0 }, true, 9 / 16), false)
-  assert.equal(shouldRotateFullscreenToLandscape(true, { videoWidth: 1080, videoHeight: 1920 }, true, 16 / 9), false)
-})
-
 test('Android fullscreen observes display rotation without subscribing to the physical sensor', async () => {
   const source = readFileSync(new URL('../../src/renderer/helpers/androidUi.js', import.meta.url), 'utf8')
   const start = source.indexOf('function createAndroidRotationObserver(')

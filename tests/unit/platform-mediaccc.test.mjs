@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import mediaccc from '../../src/platforms/mediaccc.js'
+import { fakeFetch } from '../helpers/platform-fetch.mjs'
 
 const API = 'https://api.media.ccc.de/public'
 
@@ -33,19 +34,6 @@ function event(index, overrides = {}) {
     conference_url: `${API}/conferences/exc24`,
     ...overrides
   }
-}
-
-/**
- * Answers requests with the response the handler returns for them.
- * @param {(url: URL) => Response} handler
- */
-function fakeFetch(handler) {
-  const requests = []
-  const fetch = async (url, init) => {
-    requests.push({ url: new URL(url), init })
-    return handler(new URL(url))
-  }
-  return { fetch, requests }
 }
 
 test('reads conference acronyms from conference pages only', () => {

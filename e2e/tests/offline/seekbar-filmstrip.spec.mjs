@@ -74,7 +74,7 @@ async function openVideoWithStoryboard(page) {
   return { video, duration }
 }
 
-test('dragging the seek bar shows a storyboard filmstrip at the thumb', { tag: '@scale' }, async ({ app, page, attachScreenshot }) => {
+test('dragging the seek bar shows a storyboard filmstrip at the thumb', { tag: '@scale' }, async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   await routeDemoMedia(page)
   const { video, duration } = await openVideoWithStoryboard(page)
@@ -164,7 +164,6 @@ test('dragging the seek bar shows a storyboard filmstrip at the thumb', { tag: '
   expect(timeBox.y).toBeGreaterThanOrEqual(playerBox.y)
   const frameCount = await filmstrip.locator('.ft-seek-filmstrip-frame').count()
   expect(frameCount).toBeGreaterThan(2)
-  await attachScreenshot('seek bar filmstrip while dragging')
 
   await page.mouse.up()
   await expect(filmstrip).toBeHidden()
@@ -260,7 +259,7 @@ test('the filmstrip shows earlier frames of sprite-sheet storyboards with long t
   await page.mouse.up()
 })
 
-test('pulling the dragged thumb up past the filmstrip middle seeks at its scale', { tag: '@scale' }, async ({ app, page, attachScreenshot }) => {
+test('pulling the dragged thumb up past the filmstrip middle seeks at its scale', { tag: '@scale' }, async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   await routeDemoMedia(page)
   const { video } = await openVideoWithStoryboard(page)
@@ -330,7 +329,6 @@ test('pulling the dragged thumb up past the filmstrip middle seeks at its scale'
   await page.mouse.move(start.x + 100, start.y, { steps: 2 })
   await expect(hint).toHaveText('Pull up for precise seeking')
   await expect.poll(async () => Math.abs(await markerCenter() - (start.x + 100))).toBeLessThan(1.5)
-  await attachScreenshot('seek hint after leaving precise seeking')
   const barScaleTime = await barTime()
   await page.mouse.move(start.x + 140, start.y, { steps: 2 })
   await expect.poll(async () => Math.abs(await markerCenter() - (start.x + 140))).toBeLessThan(1.5)
@@ -457,7 +455,7 @@ test.describe('with the filmstrip turned off', () => {
     }
   })
 
-  test('dragging the seek bar knob shows the single thumbnail', { tag: '@scale' }, async ({ app, page, attachScreenshot }) => {
+  test('dragging the seek bar knob shows the single thumbnail', { tag: '@scale' }, async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await routeDemoMedia(page)
     const { video, duration } = await openVideoWithStoryboard(page)
@@ -481,7 +479,6 @@ test.describe('with the filmstrip turned off', () => {
     // Pulling up over where the strip would be keeps seeking at the bar's scale.
     await page.mouse.move(pointAt(0.6).x, bounds.y - 60, { steps: 4 })
     await expect(filmstrip).toBeHidden()
-    await attachScreenshot('single thumbnail while dragging the knob')
     await page.mouse.up()
     await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(duration * 0.6, 0)
   })

@@ -1,16 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import vm from 'node:vm'
 
-import { watchSource as source } from '../helpers/watch-source.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
 
-const lifecycle = source.slice(source.indexOf('    activateWatchRuntime()'), source.indexOf('\n    async cleanupWatchRuntime()'))
-const reset = source.slice(source.indexOf('    resetAutoplayInterruptionTimeout() {'), source.indexOf('\n    updatePlaybackRate('))
-
-test('watch activation and disposal do not accumulate autoplay inactivity timers', () => {
+test('watch activation and disposal do not accumulate autoplay inactivity timers', async () => {
   const timers = new Map()
   let nextId = 0
-  const methods = vm.runInNewContext(`({${lifecycle}${reset}})`, {
+  const { methods } = await loadWatch({
     document: { addEventListener() {}, removeEventListener() {} },
     setTimeout(callback, delay) {
       const id = ++nextId

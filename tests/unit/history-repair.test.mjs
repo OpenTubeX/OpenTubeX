@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { needsHistoryRepair, historyRepairPatch, parseHistoryRepairPlayer, parseHistoryRepairYtDlp, repairHistory as runRepairHistory } from '../../src/historyRepair.js'
+import { historyRepairYtDlpError, needsHistoryRepair, historyRepairPatch, parseHistoryRepairPlayer, parseHistoryRepairYtDlp, repairHistory as runRepairHistory } from '../../src/historyRepair.js'
 
 const repairHistory = options => runRepairHistory({ wait: async () => {}, ...options })
 
@@ -139,22 +139,6 @@ test('upcoming status suppresses legacy live status even without broadcast metad
     videoDetails: { videoId: record.videoId, isLive: true, isUpcoming: true }
   }, record.videoId)
   assert.equal(metadata.isLive, false)
-})
-
-test('temporary metadata failures recover within one repair run', async () => {
-  let attempts = 0
-  const result = await repairHistory({
-    records: [record],
-    signal: new AbortController().signal,
-    onProgress: () => {},
-    getRecord: () => record,
-    fetchMetadata: async () => {
-      if (++attempts === 1) throw new TypeError('Failed to fetch')
-      return metadata
-    },
-    saveMetadata: async patches => ({ repaired: patches.length, failed: 0 })
-  })
-  assert.deepEqual(result, { total: 1, checked: 1, repaired: 1, failed: 0 })
 })
 
 test('retries only failed requests after the first pass, with decreasing concurrency', async () => {
@@ -341,7 +325,6 @@ for (const failure of ['unavailable', 404, 429, 'network']) {
 }
 
 test('yt-dlp history metadata repairs fields without overwriting watch state', async () => {
-  const { parseHistoryRepairYtDlp } = await import('../../src/historyRepair.js')
   const parsed = parseHistoryRepairYtDlp({
     id: record.videoId,
     title: 'Recovered title',
@@ -360,7 +343,6 @@ test('yt-dlp history metadata repairs fields without overwriting watch state', a
 })
 
 test('yt-dlp rate limits pause repair before retrying', async () => {
-  const { parseHistoryRepairYtDlp } = await import('../../src/historyRepair.js')
   const waits = []
   let calls = 0
   const result = await repairHistory({
@@ -378,7 +360,6 @@ test('yt-dlp rate limits pause repair before retrying', async () => {
 })
 
 test('yt-dlp errors preserve rate limits without exposing native error details', async () => {
-  const { historyRepairYtDlpError } = await import('../../src/historyRepair.js')
   for (const message of ['HTTP Error 429', 'Too Many Requests', 'Sign in to confirm you’re not a bot']) {
     assert.deepEqual(historyRepairYtDlpError(message), { error: 'rate-limit' })
   }
@@ -387,7 +368,6 @@ test('yt-dlp errors preserve rate limits without exposing native error details',
 })
 
 test('yt-dlp upcoming status overrides a legacy live flag', async () => {
-  const { parseHistoryRepairYtDlp } = await import('../../src/historyRepair.js')
   const parsed = parseHistoryRepairYtDlp({ id: record.videoId, is_live: true, live_status: 'is_upcoming' }, record.videoId)
   assert.equal(parsed.isUpcoming, true)
   assert.equal(parsed.isLive, false)

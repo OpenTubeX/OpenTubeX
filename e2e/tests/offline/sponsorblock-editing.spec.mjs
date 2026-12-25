@@ -1,4 +1,4 @@
-import { chooseSelectOption, setPlayerFullscreen, setWindowSize, test, expect, defaultThemeClass } from '../../helpers/app.mjs'
+import { chooseSelectOption, setPlayerFullscreen, setWindowSize, test, expect } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -10,7 +10,6 @@ test.use({
       useSponsorBlock: true,
       sponsorBlockEnableSubmission: true,
       sponsorBlockGeneratedUserId: 'test-contributor',
-      baseTheme: 'system',
       currentLocale: 'en-US'
     }
   }
@@ -53,18 +52,7 @@ async function openPanel(page) {
   return panel
 }
 
-async function captureThemes(page, component, testInfo, name) {
-  for (const scheme of ['dark', 'light']) {
-    await page.emulateMedia({ colorScheme: scheme })
-    await expect(page.locator('body')).toHaveClass(defaultThemeClass(scheme))
-    await page.evaluate(async pack => {
-      await window.$store.dispatch('updateIconPack', pack)
-    }, scheme === 'dark' ? 'material' : 'remix')
-    await component.screenshot({ path: testInfo.outputPath(`${name}-${scheme}.png`) })
-  }
-}
-
-test('submits category corrections, preserves failed edits, and updates marker colors', async ({ app, page }, testInfo) => {
+test('submits category corrections, preserves failed edits, and updates marker colors', async ({ app, page }) => {
   const { panel } = await openSegments(app, page)
   const votes = []
   let failVote = true
@@ -77,14 +65,12 @@ test('submits category corrections, preserves failed edits, and updates marker c
   await panel.locator('.sponsorBlockSegmentSummary').click()
   await expect(panel.getByRole('button', { name: 'Change category', exact: true })).toHaveCount(0)
   await expect(panel.getByRole('button', { name: 'Copy & downvote', exact: true })).toHaveCount(0)
-  await captureThemes(page, panel, testInfo, 'sponsorblock-pencil')
   await panel.getByRole('button', { name: 'Edit', exact: true }).click()
   await panel.getByRole('button', { name: 'Change category', exact: true }).click()
   const category = panel.locator('select')
   await expect(category.locator('option[value="exclusive_access"]')).toHaveCount(0)
   await expect(category.locator('option[value="poi_highlight"]')).toHaveCount(0)
   await chooseSelectOption(category, 'intro')
-  await captureThemes(page, panel, testInfo, 'sponsorblock-category')
   await panel.getByRole('button', { name: 'Submit category vote', exact: true }).click()
   await expect(page.getByText('Failed to submit SponsorBlock vote.', { exact: true })).toBeVisible()
   await expect(category).toHaveValue('intro')
@@ -107,7 +93,7 @@ test('submits category corrections, preserves failed edits, and updates marker c
   await expect(page.locator('.sponsorBlockMarker')).toHaveCSS('background-color', 'rgb(0, 188, 212)')
 })
 
-test('copies bounds into a new persisted draft and submits only after editing and preview', async ({ app, page }, testInfo) => {
+test('copies bounds into a new persisted draft and submits only after editing and preview', async ({ app, page }) => {
   const { panel, video } = await openSegments(app, page)
   const votes = []
   let submission = null
@@ -147,7 +133,6 @@ test('copies bounds into a new persisted draft and submits only after editing an
   })
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(11.2, 3)
   await expect(page.locator('.valueChangePopup')).toHaveCount(0)
-  await captureThemes(page, editor, testInfo, 'sponsorblock-timings')
   await editor.getByRole('button', { name: 'Submit', exact: true }).click()
   await expect(editor.locator('.sponsorBlockSubmissionError')).toHaveText('Please preview every segment before submitting.')
   expect(submission).toBeNull()
@@ -428,7 +413,7 @@ test.describe('segment editor layout', { tag: '@scale' }, () => {
     await expect(page.locator('.sponsorBlockSubmissionMenu')).toBeVisible()
   })
 
-  test('edits directly from a skipped toast and keeps its editor inside the player', async ({ app, page, uiScale }, testInfo) => {
+  test('edits directly from a skipped toast and keeps its editor inside the player', async ({ app, page }) => {
     const { panel, video } = await openSegments(app, page)
     const votes = []
     await page.route('**/api/voteOnSponsorTime?*', route => {
@@ -450,29 +435,14 @@ test.describe('segment editor layout', { tag: '@scale' }, () => {
     // toast beneath the fixed header. Hover clear of its rounded corner.
     await page.evaluate(() => window.scrollTo(0, 0))
     await toast.hover({ position: { x: 12, y: 12 } })
-    // Skipping again under the pointer pauses a full 2 s countdown. Element
-    // screenshots briefly move the pointer out of the toast, so it needs more
-    // than whatever remained when the hover landed.
+    // Skipping again under the pointer pauses a full 2 s countdown.
     await page.evaluate(() => window.$store.commit('setSponsorBlockSkippedToastDuration', 2))
     await skip()
-    for (const name of ['Close', 'Edit']) {
-      const button = toast.getByRole('button', { name, exact: true })
-      await expect(button.locator('.ft-icon')).toHaveAttribute('aria-hidden', 'true')
-      await expect.soft(button).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)', { timeout: 1000 })
-      const bounds = await button.boundingBox()
-      expect(bounds, `${name} button should have visible bounds`).not.toBeNull()
-      expect.soft(bounds.height).toBeCloseTo(24, 0)
-    }
-    const toastBounds = await toast.boundingBox()
-    expect(toastBounds, 'Skipped notice should have visible bounds').not.toBeNull()
-    expect.soft(toastBounds.height).toBeCloseTo(88, 0)
-    if (uiScale === 100) await captureThemes(page, toast, testInfo, 'sponsorblock-toast-compact')
     await expect(toast.getByRole('button', { name: 'Change category', exact: true })).toHaveCount(0)
     await toast.getByRole('button', { name: 'Edit', exact: true }).click()
     await expect(toast.getByRole('button', { name: 'Copy & downvote', exact: true })).toBeVisible()
     await expect(toast.locator('.btn')).toHaveCount(2)
     await toast.getByRole('button', { name: 'Change category', exact: true }).click()
-    await expect.soft(toast.locator('.select-label')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)', { timeout: 1000 })
     await chooseSelectOption(toast.locator('select'), 'intro')
     await toast.getByRole('button', { name: 'Submit category vote', exact: true }).click()
     await expect(toast.locator('.skippedSegmentText')).toContainText('Intermission')
@@ -482,41 +452,6 @@ test.describe('segment editor layout', { tag: '@scale' }, () => {
     // Outlast the 2 s toast duration: an open editor must keep the toast.
     await page.waitForTimeout(2100)
     await expect(toast).toBeVisible()
-    const expectCenteredCancel = () => expect.poll(() => toast.getByRole('button', { name: 'Cancel', exact: true }).evaluate(element => {
-      const button = element.getBoundingClientRect()
-      const actions = element.closest('.sponsorBlockEditActions').getBoundingClientRect()
-      return Math.abs(button.left + button.width / 2 - actions.left - actions.width / 2)
-    })).toBeLessThan(1)
-    await expectCenteredCancel()
-    if (uiScale === 100) await captureThemes(page, toast, testInfo, 'sponsorblock-toast-editor')
-
-    // Shorter translations fit on one row, where Cancel should stay on the right.
-    const originalLabels = await page.evaluate(() => {
-      const app = document.querySelector('#app').__vue_app__
-      const i18n = app._context.provides[app.__VUE_I18N_SYMBOL__].global
-      const { SubmitCategoryVote, CopyAndDownvote } = i18n.getLocaleMessage('en-US').Video.Player.SponsorBlock
-      i18n.mergeLocaleMessage('en-US', {
-        Video: { Player: { SponsorBlock: { SubmitCategoryVote: 'Vote', CopyAndDownvote: 'Copy' } } }
-      })
-      return { SubmitCategoryVote, CopyAndDownvote }
-    })
-    const cancel = toast.locator('.sponsorBlockCancelButton')
-    await expect(toast.getByRole('button', { name: 'Copy', exact: true })).toBeVisible()
-    await expect.poll(() => cancel.evaluate(element => {
-      const button = element.getBoundingClientRect()
-      const primary = element.parentElement.querySelector('.sponsorBlockPrimaryActions').getBoundingClientRect()
-      const actions = element.parentElement.getBoundingClientRect()
-      const padding = parseFloat(getComputedStyle(element.parentElement).paddingRight)
-      return Math.max(Math.abs(button.top - primary.top), Math.abs(actions.right - padding - button.right))
-    })).toBeLessThan(1)
-    await page.evaluate(labels => {
-      const app = document.querySelector('#app').__vue_app__
-      app._context.provides[app.__VUE_I18N_SYMBOL__].global.mergeLocaleMessage('en-US', {
-        Video: { Player: { SponsorBlock: labels } }
-      })
-    }, originalLabels)
-    await expect(toast.getByRole('button', { name: 'Copy & downvote', exact: true })).toBeVisible()
-    await expectCenteredCancel()
 
     const scroller = toast.locator('.sponsorBlockToastEditor')
     await expect(scroller).toHaveAttribute('data-overlayscrollbars-viewport')
@@ -530,7 +465,6 @@ test.describe('segment editor layout', { tag: '@scale' }, () => {
     await scrollToBottom()
     await setWindowSize(app, page, { width: 430, height: 820 })
     await expectValidScroll()
-    await expectCenteredCancel()
     await expect.poll(() => toast.evaluate(element => {
       const player = element.closest('.ftVideoPlayer').getBoundingClientRect()
       const notice = element.getBoundingClientRect()

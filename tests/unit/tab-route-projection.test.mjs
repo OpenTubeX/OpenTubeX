@@ -10,23 +10,21 @@ const source = readFileSync(new URL('../../src/renderer/tabs/TabNavigationServic
   .replace(/^export /gm, '')
 const Service = vm.runInNewContext(`${source}; TabNavigationService`, { START_LOCATION: {} })
 
-for (const name of ['retired-history-route']) {
-  test(`restored routes with name ${name} still project their saved path`, async () => {
-    const router = createRouter({
-      history: createMemoryHistory(),
-      routes: [
-        { path: '/', component: {} },
-        { path: '/history', name: 'history', component: {} }
-      ]
-    })
-    await router.push('/')
-    const navigation = new Service(router, {})
-    const route = { name, path: '/history', query: { video: 'abc' }, hash: '#resume', fullPath: '/history?video=abc#resume' }
-    await navigation.projectRoute(route)
-    assert.equal(router.currentRoute.value.fullPath, route.fullPath)
-    assert.equal(navigation.resolve(route).name, 'history')
+test('restored routes with a retired name still project their saved path', async () => {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/', component: {} },
+      { path: '/history', name: 'history', component: {} }
+    ]
   })
-}
+  await router.push('/')
+  const navigation = new Service(router, {})
+  const route = { name: 'retired-history-route', path: '/history', query: { video: 'abc' }, hash: '#resume', fullPath: '/history?video=abc#resume' }
+  await navigation.projectRoute(route)
+  assert.equal(router.currentRoute.value.fullPath, route.fullPath)
+  assert.equal(navigation.resolve(route).name, 'history')
+})
 
 test('restored routes of redirects resolve to their target', async () => {
   const router = createRouter({

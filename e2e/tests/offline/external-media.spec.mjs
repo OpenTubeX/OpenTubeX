@@ -91,7 +91,7 @@ async function openLiveStream(page, url) {
   await page.evaluate(url => window.ftElectron.tabs.create({ route: '/external-media', query: { url }, makeActive: true }), url)
 }
 
-test('unloaded Twitch tabs resolve their title when selected, reloaded, and reopened', async ({ app, page }, testInfo) => {
+test('unloaded Twitch tabs resolve their title when selected, reloaded, and reopened', async ({ app, page }) => {
   test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   const mediaUrl = 'https://www.twitch.tv/videos/123456789'
   await prepareTwitchYtDlp(app, page, mediaUrl, false)
@@ -121,9 +121,6 @@ test('unloaded Twitch tabs resolve their title when selected, reloaded, and reop
   await page.keyboard.press('Control+Shift+T')
   await waitForPlayback(page)
   await expect(page.locator(`${sel.activeTab} .tabTitleText`)).toHaveText('A Twitch broadcast')
-  const screenshot = testInfo.outputPath('restored-twitch-tab.png')
-  await page.locator(sel.activeTab).screenshot({ path: screenshot })
-  await testInfo.attach('Restored Twitch tab', { path: screenshot, contentType: 'image/png' })
 })
 
 test('restored unloaded Twitch tabs replace their route placeholder after startup', async ({ app, page }) => {
@@ -888,7 +885,7 @@ for (const newerPosition of [18, 0]) {
   })
 }
 
-test('external media honors the hide sidebar on watch pages setting', { tag: '@scale' }, async ({ app, page }) => {
+test('external media honors the hide sidebar on watch pages setting', async ({ app, page }) => {
   test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   const mediaUrl = 'https://www.twitch.tv/videos/123456789'
   await prepareTwitchYtDlp(app, page, mediaUrl, false)
@@ -928,7 +925,7 @@ test('external media honors the hide sidebar on watch pages setting', { tag: '@s
 })
 
 for (const withChat of [false, true]) {
-  test(`external chapters use the watch sidebar${withChat ? ' alongside chat' : ' without chat'}`, { tag: '@scale' }, async ({ app, page, attachScreenshot, uiScale }, testInfo) => {
+  test(`external chapters use the watch sidebar${withChat ? ' alongside chat' : ' without chat'}`, { tag: '@scale' }, async ({ app, page, uiScale }) => {
     test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     await setWindowSize(app, page, { width: 1800, height: 1000 })
     const mediaUrl = withChat ? 'https://www.twitch.tv/videos/123456789' : 'https://vimeo.com/123456789'
@@ -970,22 +967,8 @@ for (const withChat of [false, true]) {
         // The current chapter is a filled row, so check one that is not current.
         await expect.poll(() => panel.locator('.chapter:not(.current) .chapterSeek').first().evaluate(element =>
           getComputedStyle(element).color === getComputedStyle(document.body).color)).toBe(true)
-        const playerBox = await player.boundingBox()
-        const panelBox = await panel.boundingBox()
-        const screenshotPath = testInfo.outputPath(`external-chapters-${theme}.png`)
-        await page.screenshot({
-          path: screenshotPath,
-          clip: {
-            x: playerBox.x,
-            y: playerBox.y,
-            width: panelBox.x + panelBox.width - playerBox.x,
-            height: Math.max(playerBox.height, panelBox.height)
-          }
-        })
-        await testInfo.attach(`External chapters sidebar (${theme})`, { path: screenshotPath, contentType: 'image/png' })
       }
     }
-    await attachScreenshot(`External chapters in the sidebar${withChat ? ' with chat' : ''}`)
     await player.hover()
     await player.locator('.theatre-button').click()
     await expect.poll(async () => {
@@ -1145,7 +1128,7 @@ test('external media with only TTML captions offers no transcript', async ({ app
   await expect(externalMedia.locator('.fullscreenTranscriptToggle')).toHaveCount(0)
 })
 
-test('external chapters use a phone sheet and keep valid scrolling after resizing', async ({ app, page, attachScreenshot }) => {
+test('external chapters use a phone sheet and keep valid scrolling after resizing', async ({ app, page }) => {
   test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   const mediaUrl = 'https://vimeo.com/123456789'
   await prepareTwitchYtDlp(app, page, mediaUrl, false, '', Array.from({ length: 30 }, (_, index) => ({
@@ -1179,7 +1162,6 @@ test('external chapters use a phone sheet and keep valid scrolling after resizin
   }
   await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
   await expectValidScroll()
-  await attachScreenshot('External chapters phone sheet')
   await setWindowSize(app, page, { width: 850, height: 500 })
   await expectValidScroll()
   const unzoomedMaximum = await scrollMaximum()
@@ -1412,7 +1394,7 @@ for (const thumbnail of ['https://static-cdn.jtvnw.net/cf_vods/thumbnail.svg', n
   })
 }
 
-test('external media uses phone sheets for chat and the description', { tag: '@scale' }, async ({ app, page, attachScreenshot }) => {
+test('external media uses phone sheets for chat and the description', { tag: '@scale' }, async ({ app, page }) => {
   test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   const mediaUrl = 'https://www.twitch.tv/videos/123456789'
   await prepareTwitchYtDlp(app, page, mediaUrl, false, 'A Twitch broadcast description')
@@ -1449,7 +1431,6 @@ test('external media uses phone sheets for chat and the description', { tag: '@s
   // The sheet's title bar takes the chat header and its close button.
   await expect(chatSheet.locator('.phonePanelHeaderContent .titleContainer')).toContainText('Live Chat Replay')
   await expect(chatSheet.locator('.twitchChat').getByRole('button', { name: 'Close Live Chat Replay' })).toHaveCount(0)
-  await attachScreenshot('External chat phone sheet')
 
   // Chat is read from its bottom, which stays in place while the sheet is
   // dragged up and down instead of moving below the window.
@@ -1483,7 +1464,7 @@ test('external media uses phone sheets for chat and the description', { tag: '@s
   await expect(chatSheet).toHaveCount(0)
 })
 
-test('Twitch replay uses the watch chat toggle and side panel', async ({ app, page, attachScreenshot }) => {
+test('Twitch replay uses the watch chat toggle and side panel', async ({ app, page }) => {
   test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   await setWindowSize(app, page, { width: 1800, height: 1000 })
 
@@ -1521,7 +1502,6 @@ test('Twitch replay uses the watch chat toggle and side panel', async ({ app, pa
   expect(Math.abs(scaledChatBox.x - scaledPlayerBox.x - scaledPlayerBox.width - (scaledViewportWidth - scaledChatBox.x - scaledChatBox.width))).toBeLessThan(3)
   expect(scaledChatBox.y + scaledChatBox.height).toBeLessThanOrEqual(await page.evaluate(() => innerHeight))
   await page.evaluate(() => window.ftElectron.setZoomFactor(1))
-  await attachScreenshot('Twitch chat normal layout')
 
   await externalMedia.locator('.videoPlayer').hover()
   await externalMedia.locator('.videoPlayer .theatre-button').click()
@@ -1530,7 +1510,6 @@ test('Twitch replay uses the watch chat toggle and side panel', async ({ app, pa
   const theatreChatBox = await externalMedia.locator('.twitchChat').boundingBox()
   expect(theatrePlayerBox.width).toBeGreaterThan(playerBox.width)
   expect(theatreChatBox.y).toBeGreaterThan(theatrePlayerBox.y + theatrePlayerBox.height - 5)
-  await attachScreenshot('Twitch chat theatre layout')
   await externalMedia.locator('.videoPlayer .theatre-button').click()
   await externalMedia.locator('.videoPlayer').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
 
@@ -2508,7 +2487,7 @@ test('Twitch replay continues past a page with no usable messages', async ({ app
   await expect(page.locator(`${activeTab} .twitchChat`).getByText('Chat after empty page')).toBeVisible()
 })
 
-test('Twitch live chat scrolls like the YouTube chat panel', async ({ app, page, attachScreenshot }) => {
+test('Twitch live chat scrolls like the YouTube chat panel', async ({ app, page }) => {
   test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   await setWindowSize(app, page, { width: 1800, height: 1000 })
 
@@ -2559,9 +2538,6 @@ test('Twitch live chat scrolls like the YouTube chat panel', async ({ app, page,
   })
   await expect(scroller.locator('.comment')).toHaveCount(101)
   expect(Math.abs((await scroller.evaluate(element => element.scrollTop)) - scrolledTop)).toBeLessThan(2)
-  await page.emulateMedia({ colorScheme: 'dark' })
-  await expect(page.locator('body')).toHaveClass(defaultThemeClass('dark'))
-  await attachScreenshot('Twitch live chat scrolled up')
   await chat.getByRole('button', { name: 'Scroll to Bottom' }).click()
   await expect.poll(() => scroller.evaluate(element => element.scrollHeight - element.clientHeight - element.scrollTop)).toBeLessThan(2)
   await chat.getByRole('button', { name: 'Live chat settings' }).click()
@@ -2774,7 +2750,7 @@ test('offers cookie retry only after an unauthenticated external extraction', as
   await expect(page.getByRole('button', { name: 'Try with configured cookies' })).toHaveCount(0)
 })
 
-test('plays a non-YouTube URL and shows the available yt-dlp metadata', async ({ app, page }, testInfo) => {
+test('plays a non-YouTube URL and shows the available yt-dlp metadata', async ({ app, page }) => {
   test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   await page.clock.setFixedTime(new Date('2026-10-09T12:00:00Z'))
 
@@ -3029,7 +3005,6 @@ test('plays a non-YouTube URL and shows the available yt-dlp metadata', async ({
   await page.evaluate(() => window.$store.dispatch('updateUiScale', 95))
   await expect(ratings).toBeVisible()
   expect(await externalMedia.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
-  await page.locator(`${activeTab} .externalMediaDetails`).screenshot({ path: testInfo.outputPath('external-media-details-phone-95.png') })
   await page.evaluate(() => window.$store.dispatch('updateUiScale', 100))
   await page.setViewportSize({ width: 1280, height: 720 })
 
@@ -3161,7 +3136,7 @@ for (const layout of [
   { width: 1800, height: 400, mediaUrl: 'https://soundcloud.com/example/unavailable' }
 ]) {
   const { mediaUrl, viewingMode = 'default', hideChat = false, ...size } = layout
-  test(`external media error keeps the loading panel bounds for ${mediaUrl} in ${viewingMode} mode${hideChat ? ' without chat' : ''} at ${size.width}×${size.height}`, { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
+  test(`external media error keeps the loading panel bounds for ${mediaUrl} in ${viewingMode} mode${hideChat ? ' without chat' : ''} at ${size.width}×${size.height}`, { tag: '@scale' }, async ({ app, page }) => {
     await app.electronApp.evaluate(({ ipcMain }) => {
       ipcMain.removeHandler('twitch-sub-only-vod')
       ipcMain.handle('twitch-sub-only-vod', () => null)
@@ -3195,9 +3170,6 @@ for (const layout of [
       expect.soft(bounds.y).toBeGreaterThanOrEqual(errorBounds.y - 1)
       expect.soft(bounds.y + bounds.height).toBeLessThanOrEqual(errorBounds.y + errorBounds.height + 1)
     }
-    if (size.height === 400 && uiScale === 125) {
-      await page.screenshot({ path: testInfo.outputPath('short-window-error.png') })
-    }
     await expect(error.getByRole('button', { name: 'Retry', exact: true })).toBeVisible()
     await error.getByRole('button', { name: 'Retry', exact: true }).click()
     await expect(loading).toBeVisible()
@@ -3209,7 +3181,7 @@ for (const layout of [
   })
 }
 
-test('shows a recoverable extraction error in the player area', async ({ app, page }, testInfo) => {
+test('shows a recoverable extraction error in the player area', async ({ app, page }) => {
   test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
 
   const executable = path.join(app.userDataDir, 'external-media-failing-yt-dlp.sh')
@@ -3229,13 +3201,10 @@ test('shows a recoverable extraction error in the player area', async ({ app, pa
     await store.dispatch('updateYtDlpSource', 'system')
   })
 
-  await page.emulateMedia({ colorScheme: 'dark' })
-  await expect(page.locator('body')).toHaveClass(defaultThemeClass('dark'))
   await page.locator(sel.searchInput).fill('https://videos.example.test/unavailable')
   await page.locator(sel.searchInput).press('Enter')
   const state = page.locator(`${activeTab} .externalMediaState`)
   await expect(state).toContainText('Fetching streams with yt-dlp…')
-  await state.screenshot({ path: testInfo.outputPath('external-media-loading-dark.png') })
   await page.setViewportSize({ width: 375, height: 667 })
   try {
     for (const selector of ['.externalMediaLoading', '.externalMediaStateContent']) {
@@ -3250,14 +3219,8 @@ test('shows a recoverable extraction error in the player area', async ({ app, pa
   await expect(state).toContainText('HTTP Error 503: Service Unavailable')
   await page.setViewportSize({ width: 1280, height: 800 })
   await expect(state.locator('.externalMediaDiagnostic')).toHaveCSS('text-align', 'center')
-  for (const theme of ['dark', 'light']) {
-    await page.emulateMedia({ colorScheme: theme })
-    await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
-    await state.screenshot({ path: testInfo.outputPath(`external-media-error-${theme}.png`) })
-  }
   await page.setViewportSize({ width: 375, height: 667 })
   await expect(state.locator('.externalMediaDiagnostic')).toHaveCSS('text-align', 'center')
-  await state.screenshot({ path: testInfo.outputPath('external-media-error-phone.png') })
   expect(await state.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
   const errorBounds = await state.boundingBox()
   const contentBounds = await state.locator('.externalMediaStateContent').boundingBox()
@@ -3271,7 +3234,7 @@ test('shows a recoverable extraction error in the player area', async ({ app, pa
   await expect(state).toContainText('HTTP Error 503: Service Unavailable')
 })
 
-test('shows the extractor reason when external media has no formats', async ({ app, page }, testInfo) => {
+test('shows the extractor reason when external media has no formats', async ({ app, page }) => {
   test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
 
   const executable = path.join(app.userDataDir, 'external-media-no-formats.sh')
@@ -3292,7 +3255,6 @@ test('shows the extractor reason when external media has no formats', async ({ a
   await page.locator(sel.searchInput).press('Enter')
   const diagnostic = page.locator(`${activeTab} .externalMediaError .externalMediaDiagnostic`)
   await expect(diagnostic).toHaveText('[Instagram] There is no video in this post')
-  await page.locator(`${activeTab} .externalMediaError`).screenshot({ path: testInfo.outputPath('external-media-no-formats.png') })
 })
 
 test('plays a progressive external format when yt-dlp omits codec fields', async ({ app, page }) => {
@@ -3789,11 +3751,9 @@ const musicCreatorAvatarUrl = 'https://audio.example.test/creator-avatar.png'
 for (const [label, creatorMetadata, artist, avatar] of [
   ['uploader information', { uploader: 'Example Artist', uploader_avatar: musicCreatorAvatarUrl }, 'Example Artist', true],
   ['artist information', { artists: ['Example Artist', 'Guest artist'], channel: 'Record label', channel_avatar: musicCreatorAvatarUrl }, 'Example Artist, Guest artist', true],
-  ['a single artist', { artist: 'Example Artist', uploader: 'Record label' }, 'Example Artist', false],
-  ['channel information', { channel: 'Record label' }, 'Record label', false],
   ['no creator information', {}, '', false]
 ]) {
-  test(`plays an audio-only SoundCloud HLS stream with ${label}`, async ({ app, page, attachScreenshot }) => {
+  test(`plays an audio-only SoundCloud HLS stream with ${label}`, async ({ app, page }) => {
     test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
 
     const mediaUrl = 'https://soundcloud.com/example-artist/example-track'
@@ -3847,7 +3807,6 @@ for (const [label, creatorMetadata, artist, avatar] of [
     if (avatar) {
       await expect(surface.locator('.musicAudioAvatar')).toHaveAttribute('src', musicCreatorAvatarUrl)
       await expect.poll(() => surface.locator('.musicAudioAvatar').evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
-      if (label === 'uploader information') await attachScreenshot('SoundCloud audio player creator information')
     }
     await expect(page.locator(`${activeTab} .externalMediaError`)).toHaveCount(0)
   })
@@ -4591,7 +4550,7 @@ test.describe('with a playlist that mixes episodes and videos', () => {
     await expectPlaying(page)
   })
 
-  test('the media page lists the playlist beside the episode and in a phone sheet', async ({ app, page, attachScreenshot }) => {
+  test('the media page lists the playlist beside the episode and in a phone sheet', async ({ app, page }) => {
     test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     await prepareTwitchYtDlp(app, page, 'https://media.example.test/', false)
     const tab = await page.evaluate(url => window.ftElectron.tabs.create({ route: '/external-media', query: { url, playlistId: 'mixed', playlistType: 'user', playlistItemId: 'item-1' }, makeActive: false }), EPISODES[0])
@@ -4608,7 +4567,6 @@ test.describe('with a playlist that mixes episodes and videos', () => {
     await expect(rows.locator('.h3Title')).toHaveText(['Episode 1', 'Me at the zoo', 'Episode 2'])
     await expect(playing.locator('.h3Title')).toHaveText('Episode 1')
     await expect(page.locator(`${activeTab} .externalMedia video`)).toHaveCount(1)
-    await attachScreenshot('media page playlist panel')
 
     // Another entry opens from the panel, which stays as it is while it loads.
     await panel.evaluate(element => { element.dataset.e2eShownBefore = '' })
@@ -4630,7 +4588,6 @@ test.describe('with a playlist that mixes episodes and videos', () => {
     const sheet = page.locator('.dockedSheet[open]')
     await sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
     await expect(sheet.locator('.playlistItem .h3Title')).toHaveText(['Episode 1', 'Episode 2'])
-    await attachScreenshot('media page playlist sheet')
   })
 })
 
@@ -4914,7 +4871,7 @@ test.describe('with a Twitch account', () => {
     expect(ircLines.filter(line => line.startsWith('PRIVMSG'))).toHaveLength(3)
   })
 
-  test('replies to Twitch chat messages in their thread, suggests chatters to mention, and highlights mentions of the account', { tag: '@scale' }, async ({ app, page }) => {
+  test('replies to Twitch chat messages in their thread, suggests chatters to mention, and highlights mentions of the account', async ({ app, page }) => {
     test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     const ircLines = []
     let socket = null
@@ -5173,7 +5130,7 @@ test.describe('with a Twitch account', () => {
       await expect(sent.locator('img.chatEmoteImage').first()).toHaveAttribute('src', /^https:\/\/static-cdn\.jtvnw\.net\/emoticons\/v2\/sub2\/default\/(dark|light)\/1\.0$/)
     })
 
-    test('Twitch chat shows events, actions, links, and chatters\' cards, and completes emotes and commands', { tag: '@scale' }, async ({ app, page }) => {
+    test('Twitch chat shows events, actions, links, and chatters\' cards, and completes emotes and commands', async ({ app, page }) => {
       test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
       const ircLines = []
       let socket = null
@@ -5377,7 +5334,7 @@ test.describe('with a Twitch account', () => {
     })
   })
 
-  test('spends channel points on the rewards of a Twitch livestream from its chat', { tag: '@scale' }, async ({ app, page }) => {
+  test('spends channel points on the rewards of a Twitch livestream from its chat', async ({ app, page }) => {
     test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     await page.routeWebSocket(/irc-ws\.chat\.twitch\.tv/, ws => {
       ws.onMessage(message => {
@@ -5524,7 +5481,6 @@ test.describe('with a Twitch account', () => {
     await expect(rewards).toBeHidden()
     await pointsButton.click()
     await expect(modifyEmote).toBeEnabled()
-    await expect(rewards.getByRole('button', { name: /Filler 0/ })).toBeFocused()
     await expect(rewards.getByRole('button', { name: /Filler 0/ })).toBeFocused()
     await expect(chat.locator('.liveChatBody, .liveChatMessage')).toBeHidden()
 

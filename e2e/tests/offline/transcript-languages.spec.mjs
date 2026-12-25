@@ -78,6 +78,33 @@ test('transcript languages stay compact and scroll', { tag: '@scale' }, async ({
   await watch.dispose()
 })
 
+test('copying and saving wait for the transcript of another language', async ({ app, page }) => {
+  let releaseGerman
+  const germanReady = new Promise(resolve => { releaseGerman = resolve })
+  await mockPlayableWatchPage(app, page)
+  await page.route('https://example.test/*.vtt', async route => {
+    if (route.request().url().includes('/de.vtt')) await germanReady
+    await route.fulfill({ contentType: 'text/vtt', body: 'WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nTranscript line\n' })
+  })
+  await openMockedVideo(page)
+  const watch = await watchViewHandle(page)
+  await watch.evaluate(vm => {
+    vm.captions = [['English', 'en'], ['German', 'de']].map(([label, language]) => ({ url: `https://example.test/${language}.vtt`, label, language }))
+    vm.showTranscript = true
+  })
+  const card = page.locator('.sidebarArea .transcriptCard')
+  const copy = card.locator('.transcriptActions').getByRole('button', { name: 'Copy' })
+  const save = card.locator('.transcriptActions').getByRole('button', { name: 'Save' })
+  await expect(copy).toHaveAttribute('aria-disabled', 'false')
+  await card.getByRole('button', { name: 'Transcript language' }).click()
+  await card.getByRole('button', { name: 'German' }).click()
+  await expect(copy).toHaveAttribute('aria-disabled', 'true')
+  await expect(save).toHaveAttribute('aria-disabled', 'true')
+  releaseGerman()
+  await expect(copy).toHaveAttribute('aria-disabled', 'false')
+  await expect(save).toHaveAttribute('aria-disabled', 'false')
+})
+
 /**
  * Reads the fullscreen transcript header, which must stay one row with every
  * shown part inside it. The icon hides first, then Copy and Save move into

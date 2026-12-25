@@ -4,30 +4,27 @@ import { expectTabStripSettled } from '../../helpers/tabs.mjs'
 
 test.use({ seed: { settings: { alwaysShowScrollbars: true } } })
 
-for (const position of ['bottom']) {
-  test(`quick settings stay inside the viewport above the reserved scrollbar row at ${position}`, async ({ app, page }) => {
-    await setWindowSize(app, page, { width: 1400, height: 700 })
-    await page.evaluate(async ({ position, quickSettings }) => {
-      window.ftElectron.setZoomFactor(0.95)
-      const store = window.$store
-      store.commit('setTabBarPosition', position)
-      store.commit('setScrollbarThumbWidth', 20)
-      store.commit('setQuickSettings', quickSettings)
-      for (let index = 0; index < 18; index++) {
-        await window.ftElectron.tabs.create({ route: '/history', title: `History ${index + 1}`, makeActive: false, lazyLoad: true })
-      }
-    }, { position, quickSettings: [...DEFAULT_QUICK_SETTINGS, 'useProxy'] })
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    await expect(page.locator('.tabsContainer > .os-scrollbar-horizontal')).toHaveClass(/os-scrollbar-visible/)
-    await page.locator('.profileTrigger').click()
-    const menu = page.locator('.quickSettingsMenu')
-    await expect(menu).toHaveCSS('transform', 'none')
-    await expect.poll(() => menu.evaluate((element, position) => {
-      const boundary = position === 'bottom' ? document.querySelector('.tabBar').getBoundingClientRect().top : innerHeight
-      return boundary - element.getBoundingClientRect().bottom
-    }, position)).toBeGreaterThanOrEqual(4)
-  })
-}
+test('quick settings stay inside the viewport above the reserved scrollbar row of a bottom tab bar', async ({ app, page }) => {
+  await setWindowSize(app, page, { width: 1400, height: 700 })
+  await page.evaluate(async quickSettings => {
+    window.ftElectron.setZoomFactor(0.95)
+    const store = window.$store
+    store.commit('setTabBarPosition', 'bottom')
+    store.commit('setScrollbarThumbWidth', 20)
+    store.commit('setQuickSettings', quickSettings)
+    for (let index = 0; index < 18; index++) {
+      await window.ftElectron.tabs.create({ route: '/history', title: `History ${index + 1}`, makeActive: false, lazyLoad: true })
+    }
+  }, [...DEFAULT_QUICK_SETTINGS, 'useProxy'])
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(page.locator('.tabsContainer > .os-scrollbar-horizontal')).toHaveClass(/os-scrollbar-visible/)
+  await page.locator('.profileTrigger').click()
+  const menu = page.locator('.quickSettingsMenu')
+  await expect(menu).toHaveCSS('transform', 'none')
+  await expect.poll(() => menu.evaluate(element =>
+    document.querySelector('.tabBar').getBoundingClientRect().top - element.getBoundingClientRect().bottom
+  )).toBeGreaterThanOrEqual(4)
+})
 
 test.describe('RTL horizontal scrolling', () => {
   test.use({ seed: { settings: { alwaysShowScrollbars: true, currentLocale: 'ar' } } })

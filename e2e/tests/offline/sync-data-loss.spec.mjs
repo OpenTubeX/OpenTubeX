@@ -171,7 +171,7 @@ test.describe('destructive sync', () => {
     expect(await page.evaluate(() => window.$store.getters.getProfileList.length)).toBe(profiles.length + 1)
   })
 
-  test('lists affected profiles and keeps long deletion lists usable', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
+  test('lists affected profiles and keeps long deletion lists usable', { tag: '@scale' }, async ({ app, page }) => {
     await page.route('https://sync.example/**', route => route.fulfill({
       contentType: 'application/json',
       body: JSON.stringify(route.request().url().endsWith('/health')
@@ -205,13 +205,6 @@ test.describe('destructive sync', () => {
     expect(await header.evaluate(element => element.getBoundingClientRect().top)).toBeCloseTo(headerTop, 1)
     await expect(warning.getByRole('button', { name: 'Delete and continue' })).toBeInViewport()
     expect(await scroller.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
-    // Native capture includes the entire window at non-100% Electron zoom.
-    const screenshot = await app.electronApp.evaluate(async ({ BrowserWindow }) => (
-      (await BrowserWindow.getAllWindows()[0].webContents.capturePage()).toPNG().toString('base64')
-    ))
-    await testInfo.attach(`Destructive sync details at ${uiScale}%`, {
-      body: Buffer.from(screenshot, 'base64'), contentType: 'image/png'
-    })
 
     // Widening the dialog unwraps names and shortens its content.
     await setWindowSize(app, page, { width: 1200, height: 900 })
@@ -322,7 +315,7 @@ test.describe('automatic sync recovery', () => {
       })
     })
 
-    test('shows the review again and resumes previously enabled automatic sync after confirmation', async ({ app, page }, testInfo) => {
+    test('shows the review again and resumes previously enabled automatic sync after confirmation', async ({ app, page }) => {
       const sync = await goToSettingsSection(page, 'sync')
       const enabled = sync.getByRole('checkbox', { name: /^Enable sync/ })
       await enabled.press('Space')
@@ -335,7 +328,6 @@ test.describe('automatic sync recovery', () => {
       await reconnect(page)
       const notification = page.locator('.toast', { hasText: 'Sync stopped to prevent data loss.' })
       await expect(notification).toBeVisible()
-      await notification.screenshot({ path: testInfo.outputPath('sync-notification.png') })
 
       await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings')).syncServerResumeAutoSync).toBe(true)
       await app.relaunch()
@@ -349,7 +341,6 @@ test.describe('automatic sync recovery', () => {
       await expect(warning).toBeVisible()
       await expect(warning.locator('.dataLossItems')).toContainText('Music')
       await expect(warning).toHaveCSS('transform', 'none')
-      await warning.screenshot({ path: testInfo.outputPath('sync-confirmation.png') })
       await warning.getByRole('button', { name: 'Cancel', exact: true }).click()
 
       // Sync settings explains the pause until the deletions are reviewed.
@@ -357,7 +348,6 @@ test.describe('automatic sync recovery', () => {
       await expect(autoSync).not.toBeChecked()
       const paused = restartedSync.getByRole('status').filter({ hasText: 'Automatic sync is paused' })
       await expect(paused).toBeVisible()
-      await paused.screenshot({ path: testInfo.outputPath('sync-paused.png') })
       await paused.getByRole('button', { name: 'Review deletions', exact: true }).click()
       await warning.getByRole('button', { name: 'Delete and continue' }).click()
       await expect(autoSync).toBeChecked()

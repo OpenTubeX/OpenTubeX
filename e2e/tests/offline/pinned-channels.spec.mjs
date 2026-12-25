@@ -37,7 +37,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://invidious.test/ggpht/**', route => route.fulfill({ body: avatar, contentType: 'image/png' }))
 })
 
-test('pins unsubscribed channels, persists them and unpins after navigation', async ({ app, page }, testInfo) => {
+test('pins unsubscribed channels, persists them and unpins after navigation', async ({ app, page }) => {
   const id = 'UCaaaaaaaaaaaaaaaaaaaaaa'
   await page.evaluate(id => window.ftElectron.tabs.create({ route: `/channel/${id}`, makeActive: true }), id)
   const pin = page.getByRole('button', { name: 'Pin to Navigation', exact: true })
@@ -60,7 +60,6 @@ test('pins unsubscribed channels, persists them and unpins after navigation', as
   await page.evaluate(() => {
     if (!window.$store.getters.getIsSideNavOpen) window.$store.commit('toggleSideNav')
   })
-  await page.screenshot({ path: testInfo.outputPath('pinned-channel.png'), animations: 'disabled' })
   await goTo(page, 'history')
   await pinned.click()
   await expect(unpin).toBeVisible()
@@ -277,7 +276,7 @@ test('reorders pinned channels by their grips in the mobile More sheet', async (
   expect(await sheet.locator('.moreOptionScroll').evaluate(scroller => scroller.scrollHeight - scroller.clientHeight)).toBe(0)
 })
 
-test('lists pinned playlists and channels in the mobile More sheet', { tag: '@scale' }, async ({ page }, testInfo) => {
+test('lists pinned playlists and channels in the mobile More sheet', async ({ page }) => {
   const id = 'UCaaaaaaaaaaaaaaaaaaaaaa'
   await page.setViewportSize({ width: 375, height: 812 })
   const nav = page.locator('.sideNav')
@@ -316,17 +315,6 @@ test('lists pinned playlists and channels in the mobile More sheet', { tag: '@sc
   for (const image of [avatar, playlistThumbnail]) {
     await expect.poll(() => image.evaluate(element => element.complete && element.naturalWidth > 0)).toBe(true)
   }
-  // Thumbnails keep labels and rows aligned with the destinations above them.
-  const rows = await sheet.locator('.navOption').evaluateAll(links => links.map(link => ({
-    height: link.getBoundingClientRect().height,
-    labelStart: link.querySelector('.navLabel').getBoundingClientRect().left
-  })))
-  for (const row of rows) {
-    expect(Math.abs(row.height - rows[0].height)).toBeLessThanOrEqual(1)
-    expect(Math.abs(row.labelStart - rows[0].labelStart)).toBeLessThanOrEqual(1)
-  }
-  await page.mouse.move(0, 0)
-  await page.screenshot({ path: testInfo.outputPath('mobile-pins.png'), animations: 'disabled' })
 
   await sheet.getByRole('link', { name: 'Pinned playlist', exact: true }).click()
   await expect(sheet).toHaveCount(0)

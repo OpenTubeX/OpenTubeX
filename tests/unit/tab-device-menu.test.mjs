@@ -1,17 +1,13 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 
-import { watchMembers } from '../helpers/watch-source.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
 
-const source = (await readFile(new URL('../../src/renderer/helpers/tab-device-menu.js', import.meta.url), 'utf8'))
-  .replace(/^import .*\n/gm, '').replace('export function', 'function')
-
-function setup({ enabled = true, live = true, devices = [{ id: 'laptop', name: 'Laptop', platform: 'linux' }], error = null, errorVideoId = null, timestamps = {} } = {}) {
+async function setup({ enabled = true, live = true, devices = [{ id: 'laptop', name: 'Laptop', platform: 'linux' }], error = null, errorVideoId = null, timestamps = {} } = {}) {
   const calls = []
   const toasts = []
-  const context = vm.createContext({
+  const { getTabDeviceMenuItem } = await loadModule('src/renderer/helpers/tab-device-menu.js', {
     store: {
       getters: { getSyncServerEnabled: enabled, getSyncServerLiveSupported: live, getSyncServerDevices: devices, getWatchTimestamp: id => timestamps[id] ?? null },
       async dispatch(action, request) {
@@ -22,22 +18,21 @@ function setup({ enabled = true, live = true, devices = [{ id: 'laptop', name: '
     getSyncServerDeviceIcon: platform => ['fas', platform === 'android' ? 'smartphone' : 'display'],
     showToast: toast => toasts.push(toast),
   })
-  vm.runInContext(source, context)
-  return { menu: tabs => context.getTabDeviceMenuItem(tabs, key => key), calls, toasts }
+  return { menu: tabs => getTabDeviceMenuItem(tabs, key => key), calls, toasts }
 }
 
 const video = { route: { fullPath: '/watch/jNQXAC9IVRw?timestamp=12' }, title: 'Video', contentTitle: 'Video title' }
 
-test('device menu requires live sync', () => {
-  assert.equal(setup({ live: false }).menu([video]), null)
+test('device menu requires live sync', async () => {
+  assert.equal((await setup({ live: false })).menu([video]), null)
 })
 
 test('device menu sends every selected video with its title to the chosen device', async () => {
-  const { menu, calls, toasts } = setup()
+  const { menu, calls, toasts } = await setup()
   const item = menu([video, { route: { fullPath: '/watch/aqz-KE-bpKQ' }, title: 'Second video' }])
   assert.equal(item.enabled, true)
   assert.equal(item.submenu[0].label, 'Laptop')
-  assert.deepEqual([...item.submenu[0].icon], ['fas', 'display'])
+  assert.deepEqual(item.submenu[0].icon, ['fas', 'display'])
   await item.submenu[0].run()
   assert.deepEqual(calls, [
     { action: 'sendSyncServerVideo', recipient: 'laptop', videoId: 'jNQXAC9IVRw', title: 'Video title', position: 0 },
@@ -48,7 +43,7 @@ test('device menu sends every selected video with its title to the chosen device
 })
 
 test('a partial bulk send reports which videos succeeded and failed and continues', async () => {
-  const { menu, calls, toasts } = setup({ error: 'Device unavailable', errorVideoId: 'aqz-KE-bpKQ' })
+  const { menu, calls, toasts } = await setup({ error: 'Device unavailable', errorVideoId: 'aqz-KE-bpKQ' })
   const videos = [
     video,
     { route: { fullPath: '/watch/aqz-KE-bpKQ' }, title: 'Second video' },
@@ -66,7 +61,7 @@ test('a partial bulk send reports which videos succeeded and failed and continue
 
 test('device handoff reads each tab playback position when sending, independently of synced history', async () => {
   const timestamps = { first: 30, second: 0 }
-  const { menu, calls } = setup({ timestamps })
+  const { menu, calls } = await setup({ timestamps })
   const item = menu([{ ...video, id: 'first' }, { ...video, id: 'second' }])
   timestamps.first = 125.75
   await item.submenu[0].run()
@@ -75,9 +70,9 @@ test('device handoff reads each tab playback position when sending, independentl
 
 for (const sameVideo of [false, true]) {
   test(`sending during ${sameVideo ? 'a reload keeps its position' : 'same-tab navigation drops the previous video position'}`, async () => {
-    const reload = vm.runInNewContext(`({ ${watchMembers('reloadView')} }).reloadView`)
+    const { methods: { reloadView: reload } } = await loadWatch()
     const timestamps = { first: 125 }
-    const { menu, calls } = setup({ timestamps })
+    const { menu, calls } = await setup({ timestamps })
     const nextId = sameVideo ? 'jNQXAC9IVRw' : 'aqz-KE-bpKQ'
     let release
     const routeChange = new Promise(resolve => { release = resolve })
@@ -111,11 +106,9 @@ for (const sameVideo of [false, true]) {
 }
 
 test('late time updates from the outgoing video cannot restore its handoff position', async () => {
-  const update = vm.runInNewContext(`({ ${watchMembers('handleTimeUpdate')} }).handleTimeUpdate`, {
-    getShortsCompletionState: () => ({}),
-  })
+  const { methods: { handleTimeUpdate: update } } = await loadWatch({ getShortsCompletionState: () => ({}) })
   const timestamps = {}
-  const { menu, calls } = setup({ timestamps })
+  const { menu, calls } = await setup({ timestamps })
   const watch = {
     tabId: 'first',
     videoId: 'jNQXAC9IVRw',

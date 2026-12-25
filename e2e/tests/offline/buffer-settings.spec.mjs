@@ -44,7 +44,7 @@ function readPlayerBuffering(page) {
   })
 }
 
-test('presets and sliders set the buffer sizes', async ({ page, attachScreenshot }) => {
+test('presets and sliders set the buffer sizes', async ({ page }) => {
   const { section, preset, bufferAhead, bufferBehind, bufferBeforePlaying } = await openBufferSettings(page)
 
   await expect(section).toContainText('Choose how much video the player loads in advance and keeps loaded.')
@@ -70,10 +70,6 @@ test('presets and sliders set the buffer sizes', async ({ page, attachScreenshot
   const reloaded = await openBufferSettings(page)
   await expect(reloaded.preset).toHaveValue('custom')
   await expect(reloaded.bufferAhead).toHaveValue('60')
-
-  await reloaded.section.scrollIntoViewIfNeeded()
-  await page.locator('.settingsWindow').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
-  await attachScreenshot('buffer-settings')
 
   // Resetting the preset restores every buffer size
   await reloaded.section.locator('.select').filter({ hasText: 'Buffering preset' })

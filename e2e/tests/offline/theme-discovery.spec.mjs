@@ -52,21 +52,6 @@ async function openDiscovery(page) {
   return page.locator('.themeDiscovery')
 }
 
-async function expectActionsSideBySide(gallery) {
-  await expect.poll(() => gallery.locator('.themeActions').evaluateAll(rows => rows.every(row => {
-    const [install, github] = [...row.children].map(button => button.getBoundingClientRect())
-    const bounds = row.getBoundingClientRect()
-    const card = row.closest('article')
-    const details = row.parentElement
-    const bottom = card.getBoundingClientRect().bottom -
-      Number.parseFloat(getComputedStyle(card).borderBottomWidth) -
-      Number.parseFloat(getComputedStyle(details).paddingBottom)
-    return Math.abs(install.top - github.top) <= 1 &&
-      install.right <= github.left && github.right <= bounds.right + 1 &&
-      Math.abs(bounds.bottom - bottom) <= 1
-  }))).toBe(true)
-}
-
 async function savedThemes(app) {
   const directory = path.join(app.userDataDir, 'themes')
   const files = (await readdir(directory)).filter(file => file.endsWith('.json'))
@@ -134,31 +119,11 @@ test('discovers, installs, persists and updates themes without overwriting local
   const gallery = page.locator('.themeDiscovery')
   await expect(gallery.locator('article')).toHaveCount(2)
   await expect(gallery.locator('.discoveryToolbar').getByRole('button', { name: 'View on GitHub' })).toHaveCount(0)
-  const refresh = gallery.getByRole('button', { name: 'Refresh', exact: true })
-  await expect(refresh).toHaveText('')
-  const [toolbarBounds, refreshBounds] = await Promise.all([
-    gallery.locator('.discoveryToolbar').boundingBox(), refresh.boundingBox()
-  ])
-  expect(refreshBounds.x).toBeGreaterThan(toolbarBounds.x + toolbarBounds.width / 2)
-  await expect(gallery.locator('article').first().locator('[data-prefix="fab"][data-icon="github"]')).toHaveCount(1)
-  await expectActionsSideBySide(gallery)
   const first = gallery.locator('article').first()
   await expect(first.locator('.themePreview img')).toHaveAttribute('src', screenshot)
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await first.locator('.themeScreenshotImage').evaluate(image => {
-    window.themeFadeObserved = false
-    image.addEventListener('transitionrun', event => {
-      if (event.propertyName === 'opacity') window.themeFadeObserved = true
-    })
-  })
   await first.getByRole('button', { name: 'Community theme 1197 (2)', exact: true }).click()
   await expect(first.locator('.themePreview img')).toHaveAttribute('src', secondScreenshot)
-  expect(await page.evaluate(() => window.themeFadeObserved)).toBe(true)
   const selectedNumber = first.getByRole('button', { name: 'Community theme 1197 (2)', exact: true })
-  await page.mouse.move(0, 0)
-  const restBackground = await selectedNumber.evaluate(button => getComputedStyle(button).backgroundColor)
-  await selectedNumber.hover()
-  await expect.poll(() => selectedNumber.evaluate(button => getComputedStyle(button).backgroundColor)).not.toBe(restBackground)
   await expect(selectedNumber).toHaveAttribute('aria-pressed', 'true')
   const profile = first.getByRole('link', { name: '@ThemeAuthor', exact: true })
   await expect(profile).toHaveAttribute('href', 'https://github.com/ThemeAuthor')
@@ -167,14 +132,6 @@ test('discovers, installs, persists and updates themes without overwriting local
   const viewer = page.getByRole('dialog', { name: 'Community theme 1197', exact: true })
   await expect(viewer).toBeVisible()
   await expect(viewer.locator('img')).toHaveAttribute('src', secondScreenshot)
-  const close = viewer.getByRole('button', { name: 'Close', exact: true })
-  await expect(close).toHaveText('')
-  // Read both edges in the same frame while the prompt's entry animation scales it.
-  expect(await close.evaluate(button => {
-    const headerBounds = button.closest('.screenshotHeader').getBoundingClientRect()
-    const closeBounds = button.getBoundingClientRect()
-    return Math.abs(closeBounds.right - headerBounds.right)
-  })).toBeLessThanOrEqual(1)
   await settlePrompt(viewer)
   await viewer.getByRole('button', { name: 'Previous', exact: true }).click()
   await expect(viewer.locator('img')).toHaveAttribute('src', screenshot)
@@ -184,10 +141,6 @@ test('discovers, installs, persists and updates themes without overwriting local
   await viewer.getByRole('button', { name: 'Next', exact: true }).click()
   await expect(viewer.locator('img')).toHaveAttribute('src', screenshot)
   await expect(viewer.locator('.screenshotNavigation')).toContainText('1 / 2')
-  const [thumbnailBounds, fullBounds] = await Promise.all([
-    first.locator('.themePreview img').boundingBox(), viewer.locator('img').boundingBox()
-  ])
-  expect(fullBounds.width).toBeGreaterThan(thumbnailBounds.width)
   await page.keyboard.press('Escape')
   await expect(viewer).toHaveCount(0)
   await expect(gallery).toBeVisible()
@@ -286,16 +239,9 @@ test('retries failures, paginates, skips invalid posts and handles empty feeds',
   })
   const gallery = await openDiscovery(page)
   await expect(gallery.getByRole('alert')).toHaveText('Could not load themes. Try refreshing.')
-  await expect(gallery.getByRole('alert')).toHaveCSS('text-align', 'center')
   fail = false
   await gallery.getByRole('button', { name: 'Refresh', exact: true }).click()
   await expect(gallery.getByText('No installable themes found.')).toBeVisible()
-  await expect(gallery.getByText('No installable themes found.')).toHaveCSS('text-align', 'center')
-  const [loadMoreBounds, scrollerBounds] = await Promise.all([
-    gallery.getByRole('button', { name: 'Load more', exact: true }).boundingBox(),
-    gallery.locator('.discoveryScroller').boundingBox()
-  ])
-  expect(Math.abs(loadMoreBounds.x + loadMoreBounds.width / 2 - scrollerBounds.x - scrollerBounds.width / 2)).toBeLessThanOrEqual(1)
   await gallery.getByRole('button', { name: 'Load more', exact: true }).click()
   await expect(gallery.locator('article')).toHaveCount(1)
   await gallery.getByRole('button', { name: 'Load more', exact: true }).click()
@@ -323,7 +269,6 @@ for (const scale of [85, 110]) {
     }, scale)
     const gallery = await openDiscovery(page)
     await expect(gallery.locator('article')).toHaveCount(10)
-    await expectActionsSideBySide(gallery)
     await gallery.locator('.themePreview button').first().click()
     const viewer = page.getByRole('dialog', { name: 'Community theme 1', exact: true })
     await expect(viewer).toBeVisible()

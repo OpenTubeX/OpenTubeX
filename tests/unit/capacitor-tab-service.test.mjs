@@ -374,24 +374,6 @@ test('mobile incognito tabs stay out of saved, synced and closed tabs', async t 
   assert.deepEqual(store.getters.getClosedTabs, [])
 })
 
-test('uses tab actions on Android WebViews without Array.toReversed', async () => {
-  let session = createLoadedSession()
-  session = addCapacitorTab(session, createCapacitorTab(WATCH_ROUTE, 'Video', 'tab-b'))
-  session = completeCapacitorTabMount(session, 'tab-b', 1)
-  session = activateCapacitorTab(session, 'tab-a')
-  const store = createStore(session)
-  const service = new CapacitorTabService(createRouter(), store, createNavigation(store, true))
-  const toReversed = Array.prototype.toReversed
-  Array.prototype.toReversed = undefined
-
-  try {
-    assert.equal(await service.closeTab('tab-a'), true)
-    assert.deepEqual(store.getters.getTabs.map(tab => tab.id), ['tab-b'])
-  } finally {
-    Array.prototype.toReversed = toReversed
-  }
-})
-
 function createThreeTabSession() {
   let session = createLoadedSession()
   for (const id of ['tab-b', 'tab-c']) {

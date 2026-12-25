@@ -74,7 +74,7 @@ test.describe('channel settings scroll layout', { tag: '@scale' }, () => {
   seed.profiles[0].subscriptions = subscriptions.slice(0, 99)
   test.use({ seed })
 
-  test('keeps the subscribed channel search above scrolling results and clamps shorter lists', async ({ app, page, attachScreenshot }) => {
+  test('keeps the subscribed channel search above scrolling results and clamps shorter lists', async ({ app, page }) => {
     await goToSettingsSection(page, 'channel')
     await page.getByRole('button', { name: 'Manage saved channels (49)', exact: true }).click()
     await page.getByRole('button', { name: 'Add subscribed channel', exact: true }).click()
@@ -108,7 +108,6 @@ test.describe('channel settings scroll layout', { tag: '@scale' }, () => {
       expect(await search.evaluate(element => element.getBoundingClientRect().top)).toBeCloseTo(searchTop, 1)
       const searchBottom = await search.evaluate(element => element.getBoundingClientRect().bottom)
       expect(await scroller.evaluate(element => element.getBoundingClientRect().top)).toBeGreaterThanOrEqual(searchBottom)
-      await attachScreenshot(`Fixed channel search at ${size.width}px`)
       await search.fill('Channel 098')
       await expect(picker.locator('.addSubscribedChannelOption')).toHaveCount(1)
       await expectShortResults()

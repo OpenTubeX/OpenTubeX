@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import bilibili from '../../src/platforms/bilibili.js'
 import { findPlatformChannel } from '../../src/platforms/index.js'
+import { fakeFetch } from '../helpers/platform-fetch.mjs'
 
 const CHANNEL = { platform: 'bilibili', id: '123456', name: 'Example User', url: 'https://space.bilibili.com/123456', avatar: 'https://i0.hdslb.com/bfs/face/a.jpg@176w_176h_1c.webp' }
 
@@ -42,19 +43,6 @@ function room(overrides = {}) {
     area_v2_name: 'Music',
     ...overrides
   }
-}
-
-/**
- * Answers requests with the response the handler returns for them.
- * @param {(url: URL) => Response} handler
- */
-function fakeFetch(handler) {
-  const requests = []
-  const fetch = async (url, init) => {
-    requests.push({ url: new URL(url), init })
-    return handler(new URL(url))
-  }
-  return { fetch, requests }
 }
 
 const ok = data => Response.json({ code: 0, message: 'OK', data })

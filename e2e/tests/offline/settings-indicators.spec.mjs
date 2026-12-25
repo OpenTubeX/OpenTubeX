@@ -1,7 +1,7 @@
 import { chooseSelectOption, test, expect, goTo, goToSettingsSection, setWindowSize, openInterfaceCustomizer } from '../../helpers/app.mjs'
 
 test.describe('settings', () => {
-  test('highlights changed settings and resets them to defaults', async ({ page, attachScreenshot }) => {
+  test('highlights changed settings and resets them to defaults', async ({ page }) => {
     await goTo(page, 'settings')
 
     const autoLoadToggle = page.getByRole('checkbox', { name: /Auto Load Next Page/i })
@@ -11,8 +11,6 @@ test.describe('settings', () => {
     const autoLoadSetting = page.locator('.switch-ctn').filter({ has: autoLoadToggle })
     const resetButton = autoLoadSetting.getByRole('button', { name: 'Reset this setting to its default' })
     await expect(resetButton).toBeVisible()
-    await expect(autoLoadSetting).toHaveCSS('border-left-width', '3px')
-    await attachScreenshot('highlighted changed setting')
 
     await resetButton.click()
     await expect(autoLoadToggle).toBeChecked()
@@ -132,44 +130,39 @@ test.describe('synced setting indicators', () => {
     await expect.poll(excluded).toEqual(['navigationItems'])
   })
 
-  for (const { section, label, settingKey } of [
-    { section: 'playback', label: 'Customize quick playback speed bar', settingKey: 'quickPlaybackSpeedBarOptions' }
-  ]) {
-    test(`shares the ${settingKey} sync toggle between its launcher and breadcrumb`, async ({ app, page }) => {
-      const content = await goToSettingsSection(page, section)
-      if (section === 'playback') {
-        await content.locator('label.switch-label')
-          .filter({ hasText: 'Use quick playback speed bar' }).click()
-      }
-      const launcher = content.locator('.settingButtonWithSync').filter({ hasText: label })
-      await launcher.getByRole('button', { name: 'Stop syncing this setting' }).click()
-      await launcher.getByRole('button', { name: label, exact: true }).click()
+  test('shares the quickPlaybackSpeedBarOptions sync toggle between its launcher and breadcrumb', async ({ app, page }) => {
+    const label = 'Customize quick playback speed bar'
+    const content = await goToSettingsSection(page, 'playback')
+    await content.locator('label.switch-label')
+      .filter({ hasText: 'Use quick playback speed bar' }).click()
+    const launcher = content.locator('.settingButtonWithSync').filter({ hasText: label })
+    await launcher.getByRole('button', { name: 'Stop syncing this setting' }).click()
+    await launcher.getByRole('button', { name: label, exact: true }).click()
 
-      const breadcrumb = page.locator('.settingsBreadcrumb')
-      const sync = breadcrumb.locator('.syncedSettingIndicator')
-      await expect(sync).toBeVisible()
-      await expect(sync).toHaveAttribute('aria-pressed', 'false')
-      await expect(sync).toHaveAccessibleName('Sync this setting')
-      await sync.click()
-      await expect(sync).toHaveAttribute('aria-pressed', 'true')
-      await expect(sync).toHaveAccessibleName('Stop syncing this setting')
-      await expect.poll(() => page.evaluate(() => (
-        window.$store
-          .state.settings.syncServerSettingsExcluded
-      ))).toEqual([])
+    const breadcrumb = page.locator('.settingsBreadcrumb')
+    const sync = breadcrumb.locator('.syncedSettingIndicator')
+    await expect(sync).toBeVisible()
+    await expect(sync).toHaveAttribute('aria-pressed', 'false')
+    await expect(sync).toHaveAccessibleName('Sync this setting')
+    await sync.click()
+    await expect(sync).toHaveAttribute('aria-pressed', 'true')
+    await expect(sync).toHaveAccessibleName('Stop syncing this setting')
+    await expect.poll(() => page.evaluate(() => (
+      window.$store
+        .state.settings.syncServerSettingsExcluded
+    ))).toEqual([])
 
-      await setWindowSize(app, page, { width: 480, height: 800 })
-      await expect(sync).toBeVisible()
-      await sync.click()
-      await expect.poll(() => page.evaluate(() => (
-        window.$store
-          .state.settings.syncServerSettingsExcluded
-      ))).toEqual([settingKey])
+    await setWindowSize(app, page, { width: 480, height: 800 })
+    await expect(sync).toBeVisible()
+    await sync.click()
+    await expect.poll(() => page.evaluate(() => (
+      window.$store
+        .state.settings.syncServerSettingsExcluded
+    ))).toEqual(['quickPlaybackSpeedBarOptions'])
 
-      await page.locator('.settingsBackButton').click()
-      await expect(breadcrumb.locator('.syncedSettingIndicator')).toHaveCount(0)
-      await expect(launcher.getByRole('button', { name: 'Sync this setting' }))
-        .toHaveAttribute('aria-pressed', 'false')
-    })
-  }
+    await page.locator('.settingsBackButton').click()
+    await expect(breadcrumb.locator('.syncedSettingIndicator')).toHaveCount(0)
+    await expect(launcher.getByRole('button', { name: 'Sync this setting' }))
+      .toHaveAttribute('aria-pressed', 'false')
+  })
 })

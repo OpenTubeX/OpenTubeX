@@ -38,13 +38,12 @@ async function backgroundTabRoute(page) {
   })
 }
 
-test('Up Next names every collaborator and middle-clicking them offers the collaborators', async ({ app, page }, testInfo) => {
+test('Up Next names every collaborator and middle-clicking them offers the collaborators', async ({ app, page }) => {
   const recommendations = await openWatchPageWithRecommendation(app, page, collaborationLockup)
 
   await expect(recommendations.getByText('Sample collaboration', { exact: true })).toBeVisible()
   const byline = recommendations.locator('.channelResolverButton')
   await expect(byline).toHaveText('Channel One and Channel Two')
-  await recommendations.screenshot({ path: testInfo.outputPath('up-next-collaboration.png') })
 
   await byline.click({ button: 'middle' })
 

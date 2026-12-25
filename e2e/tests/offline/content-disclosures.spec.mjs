@@ -1,7 +1,7 @@
-import { test, expect, setWindowSize, defaultThemeClass } from '../../helpers/app.mjs'
+import { test, expect, setWindowSize } from '../../helpers/app.mjs'
 import { mockWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
-import { fulfillVisualFixture, expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
+import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 const disclosure = {
   label: 'Altered or synthetic content',
@@ -22,7 +22,7 @@ test.describe('content disclosures', { tag: '@scale' }, () => {
     }
   })
 
-  test('shows disclosures with the existing AI badge and preserves description scrolling', async ({ app, page }, testInfo) => {
+  test('shows disclosures with the existing AI badge and preserves description scrolling', async ({ app, page }) => {
     await mockWatchPage(app, page, { playable: true, contentDisclosures: [disclosure] })
     await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
     await page.route('https://yt3.ggpht.com/**', route => fulfillVisualFixture(route, 'avatar'))
@@ -56,13 +56,6 @@ test.describe('content disclosures', { tag: '@scale' }, () => {
     await watch.evaluate(vm => { vm.videoDescription = 'A video about how content is created.' })
     await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0)
     await expect(scroller.locator('.os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)
-
-    if (await card.locator('img').count()) await expectImagesLoaded(card.locator('img'))
-    for (const theme of ['dark', 'light']) {
-      await page.emulateMedia({ colorScheme: theme })
-      await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
-      await card.screenshot({ path: testInfo.outputPath(`content-disclosures-${theme}.png`) })
-    }
 
     await watch.evaluate(vm => { vm.videoDescription = 'Long description. '.repeat(200) })
     await expect.poll(() => scroller.evaluate(element => element.scrollHeight - element.clientHeight)).toBeGreaterThan(0)

@@ -77,7 +77,7 @@ test.describe('download progress', () => {
     }
   })
 
-  test('scrolls long download errors with overlay scrollbars', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
+  test('scrolls long download errors with overlay scrollbars', { tag: '@scale' }, async ({ app, page }) => {
     const setDownload = download => page.evaluate(download => {
       window.$store.commit('upsertYtDlpDownload', {
         id: 42,
@@ -116,7 +116,6 @@ test.describe('download progress', () => {
     await scrollToBottom(progress)
     await expectScrollAtRenderedEnd(progress)
     await expectOverlayScrollRange(progress)
-    if (uiScale === 100) await prompt.screenshot({ path: testInfo.outputPath('download-progress-scrollbar.png') })
 
     // A taller window shows more of the error at once.
     await setWindowSize(app, page, { width: 1001, height: 800 })

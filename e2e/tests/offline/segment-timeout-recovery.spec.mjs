@@ -149,14 +149,10 @@ test.describe('caption request failures', () => {
     await captionError
     const video = await waitForPlayback(page)
     const element = await video.elementHandle()
-    try {
-      const playedTo = await element.evaluate(node => node.currentTime)
-      await expect.poll(() => element.evaluate(node => node.isConnected && node.currentTime)).toBeGreaterThan(playedTo + 1)
-      expect(await watch.evaluate(component => [component.proxy.activeFormat, component.proxy.errorMessage]))
-        .toEqual(['dash', null])
-    } finally {
-      await element.dispose()
-    }
+    const playedTo = await element.evaluate(node => node.currentTime)
+    await expect.poll(() => element.evaluate(node => node.isConnected && node.currentTime)).toBeGreaterThan(playedTo + 1)
+    expect(await watch.evaluate(component => [component.proxy.activeFormat, component.proxy.errorMessage]))
+      .toEqual(['dash', null])
   })
 })
 

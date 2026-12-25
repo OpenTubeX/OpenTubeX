@@ -2,7 +2,7 @@ import { test, expect, goTo } from '../../helpers/app.mjs'
 import { mockCapacitorPhoneLayout } from '../../helpers/mobile.mjs'
 
 test.describe('landscape sidebar', { tag: '@scale' }, () => {
-  test('stays below the header while the page scrolls with a safe-area inset', async ({ app, page, uiScale }, testInfo) => {
+  test('stays below the header while the page scrolls with a safe-area inset', async ({ app, page, uiScale }) => {
     await app.electronApp.evaluate(({ BrowserWindow }, scale) => {
       BrowserWindow.getAllWindows()[0].setContentSize(Math.round(932 * scale), Math.round(430 * scale))
     }, uiScale / 100)
@@ -47,8 +47,6 @@ test.describe('landscape sidebar', { tag: '@scale' }, () => {
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
     await expect(inner.locator(':scope > .os-scrollbar-vertical')).not.toHaveClass(/os-scrollbar-unusable/)
     await inner.evaluate(element => { element.scrollTop = 0 })
-    await testInfo.attach('landscape sidebar', { body: await page.screenshot(), contentType: 'image/png' })
-
     await inner.evaluate(element => { element.scrollTop = element.scrollHeight })
     // Updating keyboard outlines also rerenders Vue-managed layout classes.
     await page.evaluate(() => {

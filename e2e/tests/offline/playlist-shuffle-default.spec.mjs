@@ -71,7 +71,7 @@ async function playFromThumbnail(page, videoId) {
   return page.locator('.watchVideoPlaylist').filter({ visible: true }).getByRole('button', { name: 'Shuffle Playlist' })
 }
 
-test('a playlist set to shuffle by default starts shuffled from a random video', async ({ app, page, attachScreenshot }) => {
+test('a playlist set to shuffle by default starts shuffled from a random video', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   await openPlaylist(page)
 
@@ -83,7 +83,6 @@ test('a playlist set to shuffle by default starts shuffled from a random video',
   await expect(toggle).not.toBeChecked()
   await page.getByText(label, { exact: true }).click()
   await expect(toggle).toBeChecked()
-  await attachScreenshot('playlist-shuffle-default-setting')
   // Pin the random start to the last video so the test is deterministic.
   await page.evaluate(() => { Math.random = () => 0.999 })
   await page.getByRole('button', { name: 'Save Changes' }).click()
@@ -116,7 +115,6 @@ test('a playlist set to shuffle by default starts shuffled from a random video',
   await expect(thumbnailLink(page)).toHaveAttribute('href', new RegExp(`/watch/${videos.at(-1).videoId}\\?`))
   const shuffle = await playFromThumbnail(page, videos.at(-1).videoId)
   await expect(shuffle).toHaveAttribute('aria-pressed', 'true')
-  await attachScreenshot('playlist-shuffle-default-watch')
 
   // Turning shuffle off for this session leaves the saved preference alone.
   await shuffle.click()
@@ -124,25 +122,36 @@ test('a playlist set to shuffle by default starts shuffled from a random video',
   expect((await storedPlaylist(page)).shuffleByDefault).toBe(true)
 })
 
-test('playlist import restores the shuffle by default, watched removal, audio only, and Music Mode preferences without unknown key warnings', async ({ page }) => {
+test('playlist import restores the saved preferences and source playlist without unknown key warnings', async ({ page }) => {
   await openPlaylist(page)
   await page.evaluate(async id => {
     const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-    await store.dispatch('updatePlaylist', { _id: id, shuffleByDefault: true, removeWatchedVideos: true, removeWatchedVideosThreshold: 100, audioOnly: true, musicMode: true })
+    await store.dispatch('updatePlaylist', { _id: id, addVideosToTop: true, sourcePlaylistId: 'source-order', shuffleByDefault: true, removeWatchedVideos: true, removeWatchedVideosThreshold: 100, audioOnly: true, musicMode: true })
     const playlist = store.getters.getPlaylist(id)
     const contents = JSON.stringify(playlist) + '\n' + JSON.stringify({ ...playlist, _id: 'imported-shuffle-default', playlistName: 'Imported mix' })
     window.showOpenFilePicker = async () => [{ getFile: async () => new File([contents], 'playlists.db', { type: 'application/x-freetube-db' }) }]
-    await store.dispatch('updatePlaylist', { _id: id, shuffleByDefault: false, removeWatchedVideos: false, removeWatchedVideosThreshold: null, audioOnly: false, musicMode: false })
+    await store.dispatch('updatePlaylist', { _id: id, addVideosToTop: false, sourcePlaylistId: undefined, shuffleByDefault: false, removeWatchedVideos: false, removeWatchedVideosThreshold: null, audioOnly: false, musicMode: false })
   }, playlistId)
   const section = await goToSettingsSection(page, 'data')
   await section.getByRole('button', { name: /^Import playlists$/i }).click()
   await expect.poll(() => page.evaluate(id => {
     const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-    return [id, 'imported-shuffle-default'].flatMap(id => {
-      const playlist = store.getters.getPlaylist(id)
-      return [playlist?.shuffleByDefault, playlist?.removeWatchedVideos, playlist?.removeWatchedVideosThreshold, playlist?.audioOnly, playlist?.musicMode]
+    return [id, 'imported-shuffle-default'].map(id => {
+      const { addVideosToTop, sourcePlaylistId, preferencesUpdatedAt, shuffleByDefault, removeWatchedVideos, removeWatchedVideosThreshold, audioOnly, musicMode } = store.getters.getPlaylist(id) ?? {}
+      // Sync keeps imported options over the server's copy only with their edit time.
+      const hasEditTime = Number.isSafeInteger(preferencesUpdatedAt)
+      return { addVideosToTop, sourcePlaylistId, hasEditTime, shuffleByDefault, removeWatchedVideos, removeWatchedVideosThreshold, audioOnly, musicMode }
     })
-  }, playlistId)).toEqual([true, true, 100, true, true, true, true, 100, true, true])
+  }, playlistId)).toEqual(Array(2).fill({
+    addVideosToTop: true,
+    sourcePlaylistId: 'source-order',
+    hasEditTime: true,
+    shuffleByDefault: true,
+    removeWatchedVideos: true,
+    removeWatchedVideosThreshold: 100,
+    audioOnly: true,
+    musicMode: true,
+  }))
   await expect(page.getByText(/^Unknown data key: /)).toHaveCount(0)
 })
 
