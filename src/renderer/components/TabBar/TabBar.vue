@@ -188,7 +188,6 @@ import { normalizeVerticalTabHeight } from '../../constants/tabHeight'
 import { isVerticalTabBarPosition, normalizeTabBarPosition } from '../../constants/tabBarPosition'
 import { getTabAvatarUrl } from '../../tabs/tabPreview'
 import { getTabAccentColor } from '../../constants/tabColors'
-import { removeLegacyTabAvatar } from '../../helpers/channelThumbnailStorage'
 import { cacheTabAvatar } from '../../helpers/tabAvatar'
 import { getPlatformPageLink } from '../../helpers/platformPageLinks'
 import { computeReorderOffsets } from '../../helpers/reorderOffsets'
@@ -395,10 +394,7 @@ watch([showTabIcons, tabs], ([enabled, currentTabs]) => {
 async function cacheRemoteTabAvatar(tab, routeKey, avatarUrl) {
   try {
     // The page may have saved its own avatar in the meantime, which takes precedence.
-    const cached = await cacheTabAvatar(tab.id, routeKey, avatarUrl, () => !store.getters.getTabById(tab.id)?.avatarUrl)
-    if (cached) {
-      removeLegacyTabAvatar(tab.route)
-    }
+    await cacheTabAvatar(tab.id, routeKey, avatarUrl, () => !store.getters.getTabById(tab.id)?.avatarUrl)
   } catch (error) {
     console.error('Failed to cache tab avatar:', error)
   }

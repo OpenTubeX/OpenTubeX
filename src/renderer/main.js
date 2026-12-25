@@ -104,6 +104,11 @@ async function showStorageScreen(props) {
 }
 
 function startApp() {
+  // v0.30.2 and older kept avatars here, by the IDs of the opened videos
+  try {
+    localStorage.removeItem('channelThumbnailCache')
+    localStorage.removeItem('videoAvatarCache')
+  } catch {}
   // On Android, open the native SQLite datastores FIRST so inspectAll and the
   // initial settings/profiles/seenMarks queries lead Capacitor's bridge queue.
   const androidDatastoresReady = process.env.IS_ANDROID
