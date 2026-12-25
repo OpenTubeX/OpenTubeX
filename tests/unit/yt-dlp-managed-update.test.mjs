@@ -12,6 +12,15 @@ const loadBinaries = stand => loadModule('src/main/ytDlpBinaries.js', {
   createSerialQueue, getPinnedFfmpegBuild, verifyPinnedFfmpegArchive, ...stand,
 }, { shallow: true })
 
+/** `stand` provides the downloaded release and its installation. */
+const loadManagedYtDlp = stand => loadBinaries({
+  readSetting: async () => 'stable',
+  getLatestReleaseDownloadUrl: async () => 'https://example.invalid/release',
+  fetchBuffer: async () => Buffer.alloc(0),
+  sendToAppWindows: () => {},
+  ...stand,
+})
+
 test('concurrent managed yt-dlp updates verify against the baseline the previous update committed', async () => {
   let installed = { signedAt: 100 }
   const releases = [
@@ -20,18 +29,15 @@ test('concurrent managed yt-dlp updates verify against the baseline the previous
     { signedAt: 200, delay: 20 }
   ]
   const installs = []
-  const { downloadManagedYtDlp } = await loadBinaries({
-    readSetting: async () => 'stable',
+  const { downloadManagedYtDlp } = await loadManagedYtDlp({
     getYtDlpAssetName: () => 'yt-dlp_linux',
     getManagedBinaryPath: () => '/managed/yt-dlp',
-    getLatestReleaseDownloadUrl: async () => 'https://example.invalid/release',
     readDownloadValidators: async () => ({ ...installed }),
     downloadFile: async () => {
       const release = releases.shift()
       await new Promise(resolve => setTimeout(resolve, release.delay))
       return { data: Buffer.from(String(release.signedAt)), validators: {} }
     },
-    fetchBuffer: async () => Buffer.alloc(0),
     verifyYtDlpReleaseAsset: (data, assetName, checksums, signature, minimumSignedAt) => {
       const signedAt = Number(data.toString())
       if (minimumSignedAt !== undefined && signedAt < minimumSignedAt) throw new Error('rollback')
@@ -43,7 +49,6 @@ test('concurrent managed yt-dlp updates verify against the baseline the previous
     },
     getYtDlpVersion: async () => '2026.10.21',
     writeDownloadValidators: async (path, validators) => { installed = { ...validators } },
-    sendToAppWindows: () => {},
     process: { platform: 'linux', arch: 'x64', env: {} },
   })
 
@@ -57,21 +62,17 @@ test('concurrent managed yt-dlp updates verify against the baseline the previous
  * @param {boolean} binaryExists
  */
 async function downloadUnusableYtDlp(binaryExists) {
-  const { downloadManagedYtDlp } = await loadBinaries({
-    readSetting: async () => 'stable',
+  const { downloadManagedYtDlp } = await loadManagedYtDlp({
     getYtDlpAssetName: () => 'yt-dlp.exe',
     getManagedBinaryPath: () => 'C:\\managed\\yt-dlp.exe',
-    getLatestReleaseDownloadUrl: async () => 'https://example.invalid/release',
     readDownloadValidators: async () => null,
     downloadFile: async () => ({ data: Buffer.from('yt-dlp'), validators: {} }),
-    fetchBuffer: async () => Buffer.alloc(0),
     verifyYtDlpReleaseAsset: () => 100,
     // the version check must run inside the transaction, so a failure restores the previous binary
     installBinariesAtomically: async (binaries, validate) => validate(),
     getYtDlpVersion: async () => null,
     existsSync: () => binaryExists,
     writeDownloadValidators: async () => {},
-    sendToAppWindows: () => {},
     process: { platform: 'win32', arch: 'x64', env: {} },
   })
   return downloadManagedYtDlp()
@@ -92,29 +93,48 @@ test('a downloaded yt-dlp that cannot run is reported as unusable', async () => 
 })
 
 test('a download that goes silent ends, and one that keeps receiving data does not', async () => {
-  let chunks
+  // Node's mocked timers do not support refresh()
+  let now = 0
+  let timer
+  const tick = (ms) => {
+    now += ms
+    if (now >= timer.due) timer.callback()
+  }
+  let stream
   const { downloadFile } = await loadBinaries({
-    MANAGED_BINARY_STALL_TIMEOUT_MS: 400,
+    setTimeout(callback, delay) {
+      timer = { callback, due: now + delay, refresh() { this.due = now + delay } }
+      return timer
+    },
     net: {
       fetch: async (_url, { signal }) => new Response(new ReadableStream({
-        async start (controller) {
+        start (controller) {
+          stream = controller
           signal.addEventListener('abort', () => controller.error(signal.reason))
-          for (let index = 0; index < chunks; index++) {
-            controller.enqueue(new Uint8Array(1))
-            await new Promise(resolve => setTimeout(resolve, 100))
-          }
-          if (chunks > 1) controller.close()
         }
       }))
     }
   })
-
-  const download = count => {
-    chunks = count
-    return downloadFile('https://example.invalid/yt-dlp')
+  const settle = () => new Promise(resolve => setImmediate(resolve))
+  const receiveByte = async () => {
+    stream.enqueue(new Uint8Array(1))
+    await settle()
   }
-  await assert.rejects(download(1), { name: 'AbortError' })
-  assert.equal((await download(8)).data.length, 8)
+
+  const receiving = downloadFile('https://example.invalid/yt-dlp')
+  await settle()
+  for (let index = 0; index < 8; index++) {
+    tick(59_000)
+    await receiveByte()
+  }
+  stream.close()
+  assert.equal((await receiving).data.length, 8)
+
+  const silent = assert.rejects(downloadFile('https://example.invalid/yt-dlp'), { name: 'AbortError' })
+  await settle()
+  await receiveByte()
+  tick(60_000)
+  await silent
 })
 
 /**
