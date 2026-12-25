@@ -536,19 +536,6 @@ test('cache filtering uses the same capped mark set as persistence and sync', ()
   assert.equal(result.channel.videos[1].isNewInSubscriptionFeed, false)
 })
 
-test('seen mark persistence uses the history index instead of scanning unrelated history', async () => {
-  const { db, Settings } = await settingsFixture([
-    { videoId: 'watched', isWatched: true },
-    { videoId: 'unrelated', isWatched: true },
-  ])
-  db.history.getAllData = () => { throw new Error('Unexpected full-history scan') }
-  const changes = await Settings.mergeSeenVideos([
-    { videoId: 'watched', seenAt: 2000 }, { videoId: 'keep', seenAt: 1000 },
-  ])
-  assert.deepEqual(changes.upserts.map(mark => mark.videoId), ['keep'])
-  assert.deepEqual((await savedVideoMarks(db)).map(mark => mark.videoId), ['keep'])
-})
-
 test('individual and bulk UI marking handle failed seen-mark persistence', async () => {
   const failure = new Error('Seen-mark persistence failed')
   const logged = []

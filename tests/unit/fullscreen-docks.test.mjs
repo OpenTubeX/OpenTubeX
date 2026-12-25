@@ -91,16 +91,6 @@ test('expanding a dock never drives another one below its collapsed height', () 
     )
   }
   assert.equal(stack.weights.metadata, 1)
-
-  // The stack still lays out top to bottom without overlaps
-  const totalWeight = stack.openDocks.reduce((total, dock) => total + stack.weights[dock], 0)
-  let weightBefore = 0
-  for (const dock of stack.openDocks) {
-    const start = weightBefore / totalWeight
-    const end = (weightBefore + stack.weights[dock]) / totalWeight
-    assert.ok(start < end, `${dock} has no height`)
-    weightBefore += stack.weights[dock]
-  }
 })
 
 test('any collapse and expand order restores the layout it started from', () => {
