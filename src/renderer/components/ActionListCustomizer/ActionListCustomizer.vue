@@ -132,7 +132,7 @@
     </li>
   </ul>
   <p
-    class="reorderStatus"
+    class="reorderStatus visuallyHidden"
     role="status"
     aria-live="polite"
     aria-atomic="true"

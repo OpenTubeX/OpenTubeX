@@ -44,7 +44,7 @@
             <I18nT
               keypath="Display Label"
               tag="span"
-              class="hiddenLabel"
+              class="visuallyHidden"
               scope="global"
             >
               <template #label>{{ label }}</template>

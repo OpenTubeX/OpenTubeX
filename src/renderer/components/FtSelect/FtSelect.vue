@@ -111,7 +111,7 @@
     <span
       v-if="hideLabel"
       :id="`${id}-label`"
-      class="selectHiddenLabel"
+      class="visuallyHidden"
     >{{ placeholder }}</span>
     <span
       class="selectIndicators"

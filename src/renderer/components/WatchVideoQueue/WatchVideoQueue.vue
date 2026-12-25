@@ -72,7 +72,7 @@
 
     <p
       :id="reorderInstructionsId"
-      class="queueReorderInstructions"
+      class="visuallyHidden"
     >
       {{ t('Video.Reorder Queue Item Instructions') }}
     </p>
@@ -198,7 +198,7 @@
       </TransitionGroup>
     </div>
     <p
-      class="queueReorderStatus"
+      class="visuallyHidden"
       role="status"
       aria-live="polite"
       aria-atomic="true"

@@ -89,7 +89,7 @@
           </li>
         </ol>
         <p
-          class="reorderStatus"
+          class="visuallyHidden"
           role="status"
           aria-live="polite"
           aria-atomic="true"

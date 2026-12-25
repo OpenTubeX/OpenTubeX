@@ -102,7 +102,7 @@
     </section>
 
     <p
-      class="reorderStatus"
+      class="reorderStatus visuallyHidden"
       role="status"
       aria-live="polite"
       aria-atomic="true"
@@ -373,5 +373,4 @@ async function resetPlacement() {
 .emptyState {
   margin-block: 8px;
 }
-
 </style>

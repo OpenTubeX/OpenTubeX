@@ -158,7 +158,7 @@
     :message="t('Settings.No Settings Found')"
   />
   <p
-    class="reorderStatus"
+    class="reorderStatus visuallyHidden"
     role="status"
     aria-live="polite"
     aria-atomic="true"

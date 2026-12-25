@@ -243,7 +243,7 @@
     </div>
     <!-- A plain live region, as pages own the status role. -->
     <p
-      class="pinReorderStatus"
+      class="pinReorderStatus visuallyHidden"
       aria-live="polite"
       aria-atomic="true"
     >
