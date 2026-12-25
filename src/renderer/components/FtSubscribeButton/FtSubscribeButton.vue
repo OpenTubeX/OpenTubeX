@@ -79,7 +79,7 @@
       :title="subscriptionOptionsTitle"
       bottom
       @close="profileSheetOpen = false"
-      @closed="finishProfileSheet"
+      @closed="isProfileDropdownOpen = false"
     >
       <Teleport
         :to="profileDropdownTarget"
@@ -94,13 +94,8 @@
             ref="profileDropdown"
             tabindex="-1"
             class="profileDropdown"
-            :class="{
-              profileSheet,
-              profileDropdownAnchoredLeftEdge,
-              profileDropdownPositioned: isProfileDropdownPositioned,
-              profileDropdownOpensAbove: profileDropdownOpensAbove
-            }"
-            :style="profileSheet ? null : profileDropdownStyle"
+            :class="dropdownClass"
+            :style="dropdownStyle"
             @focusout="handleProfileDropdownFocusOut"
             @keydown.esc.stop.prevent="closeProfileDropdown"
           >
@@ -213,7 +208,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, effectScope, nextTick, onBeforeUnmount, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../FtButton/FtButton.vue'
@@ -228,20 +223,16 @@ import store from '../../store/index'
 import { sharedSubscribeButtonLabels } from '../../helpers/sharedLabels'
 
 import { showToast } from '../../helpers/utils'
-import { useTabContext } from '../../tabs/TabContext'
 import {
   isProfileSubscribed as isProfileSubscribedToChannel,
   subscribeToChannel,
   unsubscribeFromChannel
 } from '../../helpers/channel-subscriptions'
 import { translateProfileName } from '../../helpers/profileSwitching'
-import { placePopup, trackPopupPlacement } from '../../helpers/popupPlacement'
-import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
-import { PHONE_LAYOUT_QUERY } from '../../composables/usePhoneLayout'
+import { useOptionsDropdown } from '../../composables/useOptionsDropdown'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { useSubscriptionChannelSettings } from '../../composables/useSubscriptionChannelSettings'
 import { hasSubscriptionNotifications, SUBSCRIPTION_FEED_TYPES } from '../../helpers/subscription-channels'
-import { isRendered } from '../../helpers/rendered'
 
 const { locale, t } = useI18n()
 const subscribeLabels = sharedSubscribeButtonLabels
@@ -407,45 +398,39 @@ const isNotificationBellEnabled = computed(() => (
   uploadNotificationsAvailable.value && isSubscriptionOptionsEnabled.value
 ))
 
-const isProfileDropdownOpen = ref(false)
-// Content outside a fullscreen element is not rendered, so the dropdown must
-// open inside the fullscreen player when the button is part of its overlay.
-const profileDropdownTarget = shallowRef(document.body)
+const subscribeButton = useTemplateRef('subscribeButton')
 const buttonList = useTemplateRef('buttonList')
 const profileDropdown = useTemplateRef('profileDropdown')
-// Whether the open options use the phone bottom sheet instead of the dropdown
-const profileSheet = ref(false)
-const profileSheetOpen = ref(false)
 const preferencesScroller = useTemplateRef('preferencesScroller')
 const preferencesContent = useTemplateRef('preferencesContent')
 const profileDropdownScroller = useTemplateRef('profileDropdownScroller')
 const profileListContent = useTemplateRef('profileListContent')
-const profileDropdownStyle = ref({ left: '8px', top: '8px' })
-const profileDropdownAnchoredLeftEdge = ref(false)
-const isProfileDropdownPositioned = ref(false)
-const profileDropdownOpensAbove = ref(false)
-/** @type {import('vue').EffectScope | null} */
-let dropdownTrackingScope = null
-
-function ensureDropdownTracking() {
-  if (dropdownTrackingScope !== null) return
-  dropdownTrackingScope = effectScope()
-  dropdownTrackingScope.run(() => {
-    useAnchoredViewportBounds(buttonList, profileDropdown, computed(() => isProfileDropdownOpen.value && !profileSheet.value))
+const {
+  isOpen: isProfileDropdownOpen,
+  isSheet: profileSheet,
+  isSheetOpen: profileSheetOpen,
+  teleportTarget: profileDropdownTarget,
+  dropdownClass,
+  dropdownStyle,
+  toggle,
+  close: closeProfileDropdown,
+  handleFocusOut: handleProfileDropdownFocusOut,
+} = useOptionsDropdown({
+  control: subscribeButton,
+  trigger: buttonList,
+  dropdown: profileDropdown,
+  anchor: profileDropdownAnchor,
+  onFirstOpen() {
     // Both sections shrink in short windows; hiding or removing rows shortens them.
     useScrollClamp(preferencesScroller, preferencesContent)
     useScrollClamp(profileDropdownScroller, profileListContent)
-  })
-}
+  },
+})
 /** @type {import('vue').ShallowRef<Profile | null>} */
 const showUnsubscribePopupForProfile = shallowRef(null)
 const profileSheetRef = useTemplateRef('profileSheetRef')
 /** What had focus when the sheet opened, which it would return focus to */
 let profileSheetTrigger = null
-
-function finishProfileSheet() {
-  isProfileDropdownOpen.value = false
-}
 
 /**
  * Closes the modal sheet, which would cover the dialog, without waiting for
@@ -464,37 +449,8 @@ function handOffProfileSheet(openDialog) {
     profileSheetRef.value.handoff(open)
   } else {
     open()
-    finishProfileSheet()
+    isProfileDropdownOpen.value = false
   }
-}
-
-let profileListObservationGeneration = 0
-let stopTrackingProfileDropdownPlacement = null
-let profileDropdownPlacementRequest = 0
-
-watch(isProfileDropdownOpen, async (open) => {
-  const generation = ++profileListObservationGeneration
-  removeProfileDropdownPositionTracking()
-  if (!open) return
-
-  ensureDropdownTracking()
-  await nextTick()
-  if (generation !== profileListObservationGeneration ||
-    !isProfileDropdownOpen.value || profileDropdown.value === null) return
-
-  if (!profileSheet.value) await trackProfileDropdownPosition(generation)
-})
-
-/** @param {number} generation */
-async function trackProfileDropdownPosition(generation) {
-  await positionProfileDropdown()
-  await nextTick()
-  if (generation !== profileListObservationGeneration ||
-    !isProfileDropdownOpen.value || profileDropdown.value === null || buttonList.value === null) return
-
-  profileDropdown.value.focus({ preventScroll: true })
-  stopTrackingProfileDropdownPlacement = trackPopupPlacement(buttonList.value, profileDropdown.value, positionProfileDropdown)
-  document.addEventListener('fullscreenchange', closeProfileDropdownOnFullscreenChange)
 }
 
 // The store caches one id set per active profile, so the subscribed channels
@@ -538,78 +494,9 @@ watch(isSubscribed, (subscribed) => {
   if (!subscribed && !isOptionsToggleEnabled.value) isProfileDropdownOpen.value = false
 })
 
-// The dropdown renders outside the page, so it would stay open over the tab
-// switched to, whose page keeps the trigger without showing it. Closed
-// dropdowns don't follow the tab, as long lists have a button per row.
-const { isTabPresented } = useTabContext()
-watch(() => isProfileDropdownOpen.value && isTabPresented?.value === false, (hidden) => {
-  if (hidden) isProfileDropdownOpen.value = false
-})
-
 onBeforeUnmount(() => {
   clearTimeout(justToggledTimeoutId)
-  profileListObservationGeneration += 1
-  removeProfileDropdownPositionTracking()
-  dropdownTrackingScope?.stop()
-  dropdownTrackingScope = null
 })
-
-async function positionProfileDropdown() {
-  const dropdown = profileDropdown.value
-  const trigger = buttonList.value
-  if (dropdown === null || trigger === null) return
-
-  // A hidden trigger, such as the Shorts overlay after leaving full window,
-  // leaves nothing to anchor to.
-  if (!isRendered(trigger)) {
-    isProfileDropdownOpen.value = false
-    return
-  }
-
-  // Measure the height the popover wants, not the limit from a previous placement.
-  dropdown.style.maxBlockSize = ''
-  const request = ++profileDropdownPlacementRequest
-  const placement = await placePopup(trigger, dropdown, {
-    placement: 'bottom-end',
-    fitHeight: true,
-    anchor: profileDropdownAnchor
-  })
-  if (request !== profileDropdownPlacementRequest || !isProfileDropdownOpen.value) return
-
-  profileDropdownStyle.value = {
-    ...placement.style,
-    maxBlockSize: placement.maxHeight === null ? null : `${placement.maxHeight}px`
-  }
-  profileDropdownAnchoredLeftEdge.value = getComputedStyle(trigger).direction === 'rtl'
-  profileDropdownOpensAbove.value = placement.side === 'top'
-  isProfileDropdownPositioned.value = true
-}
-
-// The dropdown's teleport target only matches the fullscreen state it opened in.
-function closeProfileDropdownOnFullscreenChange() {
-  isProfileDropdownOpen.value = false
-}
-
-function removeProfileDropdownPositionTracking() {
-  profileDropdownPlacementRequest++
-  document.removeEventListener('fullscreenchange', closeProfileDropdownOnFullscreenChange)
-  stopTrackingProfileDropdownPlacement?.()
-  stopTrackingProfileDropdownPlacement = null
-}
-
-/**
- * @param {FocusEvent} event
- */
-function handleProfileDropdownFocusOut(event) {
-  if (profileSheet.value) return
-  const nextTarget = event.relatedTarget
-  const focusStaysInControl = nextTarget instanceof Node && (
-    subscribeButton.value?.contains(nextTarget) ||
-    profileDropdown.value?.contains(nextTarget)
-  )
-
-  if (!focusStaysInControl) isProfileDropdownOpen.value = false
-}
 
 /**
  * @param {Profile} profile
@@ -647,32 +534,12 @@ function handleSubscription(profile) {
   }
 }
 
-const subscribeButton = useTemplateRef('subscribeButton')
-
 function toggleProfileDropdown() {
-  if (isProfileDropdownOpen.value) {
-    closeProfileDropdown()
-  } else {
+  if (!isProfileDropdownOpen.value) {
     subscribedProfileIdsAtOpen.value = new Set(profileList.value.filter(isProfileSubscribed).map(profile => profile._id))
-    profileSheet.value = window.matchMedia(PHONE_LAYOUT_QUERY).matches
-    profileSheetOpen.value = true
     profileSheetTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    profileDropdownTarget.value = subscribeButton.value?.closest(':fullscreen') ?? document.body
-    isProfileDropdownPositioned.value = false
-    isProfileDropdownOpen.value = true
   }
-}
-
-function closeProfileDropdown() {
-  // The sheet closes with its animation and restores focus itself.
-  if (profileSheet.value) {
-    profileSheetOpen.value = false
-    return
-  }
-  isProfileDropdownOpen.value = false
-  nextTick(() => {
-    subscribeButton.value?.querySelector('.profileDropdownToggle')?.focus({ preventScroll: true })
-  })
+  toggle()
 }
 
 /**
