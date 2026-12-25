@@ -30,32 +30,27 @@ test.describe('player options grid', () => {
     expect(translations).toHaveLength(2)
     const captionsMenu = player.locator('.shaka-text-languages')
     const rows = await captionsMenu.evaluateHandle(element => [...element.querySelectorAll(':scope > button:not(.ft-caption-auto-translate-button)')])
-    try {
-      await player.getByRole('button', { name: 'More settings' }).click()
-      for (const choices of [[], translations.slice(0, 1), translations.slice(1)]) {
-        // Change only the reactive props, without a Shaka caption event.
-        await watch.evaluate(async (component, value) => {
-          component.proxy.captionTranslations = value
-          await component.proxy.$nextTick()
-        }, choices)
-        await openCaptionLanguages(player)
-        await expect(captionsMenu).toBeVisible()
-        const autoTranslate = captionsMenu.getByRole('button', { name: 'Auto-translate', exact: true })
-        await expect(autoTranslate).toHaveCount(choices.length === 0 ? 0 : 1)
-        if (choices.length > 0) {
-          await autoTranslate.click()
-          const translationMenu = player.locator('.ft-caption-translation-menu')
-          await expect(translationMenu).toBeVisible()
-          await expect(translationMenu.locator('.ft-caption-translation-options button')).toHaveText(choices.map(choice => choice.translationName))
-          await translationMenu.locator(':scope > .shaka-back-to-overflow-button').click()
-        }
-        // The track controls survive each translation refresh.
-        expect(await rows.evaluate(elements => elements.every(element => element.isConnected))).toBe(true)
-        await captionsMenu.locator(':scope > .shaka-back-to-overflow-button').click()
+    await player.getByRole('button', { name: 'More settings' }).click()
+    for (const choices of [[], translations.slice(0, 1), translations.slice(1)]) {
+      // Change only the reactive props, without a Shaka caption event.
+      await watch.evaluate(async (component, value) => {
+        component.proxy.captionTranslations = value
+        await component.proxy.$nextTick()
+      }, choices)
+      await openCaptionLanguages(player)
+      await expect(captionsMenu).toBeVisible()
+      const autoTranslate = captionsMenu.getByRole('button', { name: 'Auto-translate', exact: true })
+      await expect(autoTranslate).toHaveCount(choices.length === 0 ? 0 : 1)
+      if (choices.length > 0) {
+        await autoTranslate.click()
+        const translationMenu = player.locator('.ft-caption-translation-menu')
+        await expect(translationMenu).toBeVisible()
+        await expect(translationMenu.locator('.ft-caption-translation-options button')).toHaveText(choices.map(choice => choice.translationName))
+        await translationMenu.locator(':scope > .shaka-back-to-overflow-button').click()
       }
-    } finally {
-      await rows.dispose()
-      await watch.dispose()
+      // The track controls survive each translation refresh.
+      expect(await rows.evaluate(elements => elements.every(element => element.isConnected))).toBe(true)
+      await captionsMenu.locator(':scope > .shaka-back-to-overflow-button').click()
     }
   })
 })

@@ -64,7 +64,7 @@ test.describe('download dialog sizing', { tag: '@scale' }, () => {
     }
   })
 
-  test('fits collapsed options and adjusts after expansion, collapse, and resize', async ({ page, attachScreenshot }) => {
+  test('fits collapsed options and adjusts after expansion, collapse, and resize', async ({ page }) => {
     await goTo(page, 'userplaylists')
     await page.getByRole('link', { name: 'Download sizing playlist', exact: true }).click()
     await page.setViewportSize({ width: 461, height: 1026 })
@@ -88,7 +88,6 @@ test.describe('download dialog sizing', { tag: '@scale' }, () => {
     await advanced.evaluate(element => { element.open = false })
     await expectCompactOptions(prompt)
     await expectFixedSections(prompt)
-    await attachScreenshot('compact mobile download dialog')
 
     // A short viewport needs scrolling even with Advanced collapsed.
     await page.setViewportSize({ width: 375, height: 580 })
@@ -113,7 +112,6 @@ test.describe('download dialog sizing', { tag: '@scale' }, () => {
       await scrollToBottom(scroller)
       await expectFixedSections(prompt)
       await expect.poll(() => scroller.evaluate(element => element.clientHeight)).toBeGreaterThanOrEqual(48)
-      await attachScreenshot(`landscape mobile download dialog at ${viewport.width}px`)
       await advanced.evaluate(element => { element.open = false })
       await expectScrollAtRenderedEnd(scroller)
       await expectScrollbarMatchesOverflow(scroller)

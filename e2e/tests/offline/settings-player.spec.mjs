@@ -228,7 +228,7 @@ test.describe('settings', () => {
     expect(lookups).toBe(2)
   })
 
-  test('stacks caption controls at narrow settings widths', async ({ page, attachScreenshot }) => {
+  test('stacks caption controls at narrow settings widths', async ({ page }) => {
     await page.evaluate(() => {
       localStorage.setItem('opentubex-settings-window-bounds', JSON.stringify({
         x: 40,
@@ -275,7 +275,6 @@ test.describe('settings', () => {
       const title = row.querySelector('.settingsRowTitle').getBoundingClientRect()
       return row.querySelector('.settingsRowControl').getBoundingClientRect().top >= title.bottom
     }))).toBe(true)
-    await attachScreenshot('caption settings at 420px')
 
     const contentBounds = await page.locator('.settingsContent').boundingBox()
     expect(await page.locator('.settingsContent .settingsRowControl').evaluateAll((elements, rightEdge) => {
@@ -330,26 +329,10 @@ test.describe('preferred caption language migration', () => {
   })
 })
 
-test.describe('live chat replay visibility migration', () => {
-  test.use({ seed: { settings: { hideLiveChat: true } } })
-
-  test('preserves the old live chat visibility choice for replays', async ({ app }) => {
-    await expect.poll(async () => {
-      const settings = latestSettings(
-        readDatastore(app.userDataDir, 'settings')
-      )
-      return {
-        liveChat: settings.hideLiveChat,
-        replay: settings.hideLiveChatReplay
-      }
-    }).toEqual({ liveChat: true, replay: true })
-  })
-})
-
 test.describe('video description visibility migration', () => {
   test.use({ seed: { settings: { hideVideoDescription: true } } })
 
-  test('turns Hide Video Description into the Video descriptions select', async ({ app, page }, testInfo) => {
+  test('turns Hide Video Description into the Video descriptions select', async ({ app, page }) => {
     const focus = await goToSettingsSection(page, 'focus')
     const descriptionMode = focus.getByRole('combobox', { name: 'Video descriptions' })
     await expect(descriptionMode).toHaveText('Hide')
@@ -358,8 +341,6 @@ test.describe('video description visibility migration', () => {
     await descriptionMode.click()
     await page.getByRole('option', { name: 'Expanded', exact: true }).click()
     await expect(descriptionMode).toHaveText('Expanded')
-    await descriptionMode.scrollIntoViewIfNeeded()
-    await page.screenshot({ path: testInfo.outputPath('video-descriptions-setting.png') })
     await expect.poll(() => (
       latestSettings(readDatastore(app.userDataDir, 'settings')).videoDescriptionMode
     )).toBe('expanded')

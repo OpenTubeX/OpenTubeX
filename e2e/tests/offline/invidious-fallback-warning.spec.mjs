@@ -18,7 +18,7 @@ test.use({
   },
 })
 
-test('warns once per direct fallback and respects disabled fallback @scale', async ({ page }, testInfo) => {
+test('warns once per direct fallback and respects disabled fallback', async ({ page }) => {
   await page.evaluate(() => {
     window.__directSuggestionRequests = []
     window.__invidiousSuggestionRequests = []
@@ -55,7 +55,6 @@ test('warns once per direct fallback and respects disabled fallback @scale', asy
   expect(bounds.y).toBeGreaterThanOrEqual(0)
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewport.width)
   expect(bounds.y + bounds.height).toBeLessThanOrEqual(viewport.height)
-  await page.screenshot({ path: testInfo.outputPath('invidious-fallback-warning.png') })
 
   await input.fill('second query')
   await expect(suggestions).toHaveText(['second query suggestion'])

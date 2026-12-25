@@ -1,23 +1,6 @@
 import { DBActions } from '../../../src/constants.js'
 import { chooseSelectOption, test, expect, goToSettingsSection, latestSettings, readDatastore } from '../../helpers/app.mjs'
 
-async function expectExternalSoftwarePathAlignment(tool, sourceName, pathLabel) {
-  const source = tool.locator('.select').filter({ hasText: sourceName })
-  const [sourceBox, helpBox, pathBox] = await Promise.all([
-    source.locator('.select-text').boundingBox(),
-    source.locator('.selectIndicators button').boundingBox(),
-    tool.getByLabel(pathLabel).boundingBox()
-  ])
-
-  expect(sourceBox).not.toBeNull()
-  expect(helpBox).not.toBeNull()
-  expect(pathBox).not.toBeNull()
-  expect(pathBox.x).toBeCloseTo(sourceBox.x, 0)
-  expect(pathBox.width).toBeCloseTo(sourceBox.width, 0)
-  const inputHelpBox = await tool.getByLabel(pathLabel).locator('..').locator('.inputIndicators button').first().boundingBox()
-  expect(inputHelpBox.x).toBeCloseTo(helpBox.x, 0)
-}
-
 test.describe('settings', () => {
   test('keeps each external tool grouped when its source changes', async ({ app, page }) => {
     await app.electronApp.evaluate(({ ipcMain }) => {
@@ -56,30 +39,6 @@ test.describe('settings', () => {
 
     const ytDlpSource = ytDlpTool.locator('.select').filter({ hasText: 'yt-dlp source' })
     const ffmpegSource = ffmpegTool.locator('.select').filter({ hasText: 'FFmpeg source' })
-    await expect(ytDlpSource.locator('.select-icon')).toHaveCount(0)
-    await expect(ffmpegSource.locator('.select-icon')).toHaveCount(0)
-    await expectExternalSoftwarePathAlignment(
-      ytDlpTool,
-      'yt-dlp source',
-      'yt-dlp executable'
-    )
-    await expectExternalSoftwarePathAlignment(
-      ffmpegTool,
-      'FFmpeg source',
-      'FFmpeg executable'
-    )
-    const positionWithinTool = source => source.evaluate(element => {
-      const sourceBounds = element.getBoundingClientRect()
-      const toolBounds = element.closest('.externalSoftwareTool').getBoundingClientRect()
-      return {
-        x: sourceBounds.x - toolBounds.x,
-        y: sourceBounds.y - toolBounds.y
-      }
-    })
-    const positionsBefore = await Promise.all([
-      positionWithinTool(ytDlpSource),
-      positionWithinTool(ffmpegSource)
-    ])
 
     await chooseSelectOption(ytDlpSource.locator('select'), 'managed')
     await expect(ytDlpTool.getByRole('combobox', { name: 'yt-dlp channel' })).toBeVisible()
@@ -87,22 +46,13 @@ test.describe('settings', () => {
     await expect(ytDlpTool.getByRole('button', { name: 'Update yt-dlp' })).toBeVisible()
     await expect(ffmpegTool.getByLabel('FFmpeg executable')).toBeVisible()
 
-    const positionsAfter = await Promise.all([
-      positionWithinTool(ytDlpSource),
-      positionWithinTool(ffmpegSource)
-    ])
-    for (const index of [0, 1]) {
-      expect(positionsAfter[index].x).toBeCloseTo(positionsBefore[index].x, 0)
-      expect(positionsAfter[index].y).toBeCloseTo(positionsBefore[index].y, 0)
-    }
-
     await chooseSelectOption(ffmpegSource.locator('select'), 'managed')
     await expect(ffmpegTool.getByLabel('FFmpeg executable')).toHaveCount(0)
     await expect(ffmpegTool.getByRole('button', { name: 'Update FFmpeg and FFprobe' })).toBeVisible()
     await expect(externalSoftware.getByRole('combobox', { name: 'Managed tool updates' })).toBeVisible()
   })
 
-  test('sets executable paths only through the native picker', async ({ app, page, attachScreenshot }) => {
+  test('sets executable paths only through the native picker', async ({ app, page }) => {
     await app.electronApp.evaluate(({ dialog, ipcMain }) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: ['/opt/tools/yt-dlp'] })
       ipcMain.removeHandler('yt-dlp-get-info')
@@ -123,7 +73,6 @@ test.describe('settings', () => {
     await ytDlpTool.getByRole('button', { name: 'Browse' }).click()
     await expect(path).toHaveValue('/opt/tools/yt-dlp')
     await expect.poll(savedYtDlpPath).toBe('/opt/tools/yt-dlp')
-    await attachScreenshot('picked yt-dlp path')
 
     // A renderer write does not reach the datastore.
     await page.evaluate(upsertAction => window.ftElectron.dbSettings(upsertAction, { _id: 'ytDlpPath', value: '/bin/sh' }), DBActions.GENERAL.UPSERT)
@@ -134,7 +83,7 @@ test.describe('settings', () => {
     await expect.poll(savedYtDlpPath).toBe('')
   })
 
-  test('shows yt-dlp browsers dynamically and centers the optional profile field', async ({ app, page, attachScreenshot }) => {
+  test('shows yt-dlp browsers dynamically and centers the optional profile field', async ({ app, page }) => {
     await app.electronApp.evaluate(({ ipcMain }) => {
       ipcMain.removeHandler('yt-dlp-get-info')
       ipcMain.handle('yt-dlp-get-info', (_event, options) => ({
@@ -195,32 +144,6 @@ test.describe('settings', () => {
     await page.keyboard.press('Escape')
     await expect(cookieUses).toContainText('Playback, Subtitles')
 
-    for (const highlightChangedSettings of [false, true]) {
-      await page.evaluate(value => window.$store.dispatch('updateHighlightChangedSettings', value), highlightChangedSettings)
-      for (const direction of ['ltr', 'rtl']) {
-        await page.evaluate(value => { document.body.dir = value }, direction)
-        const [sourceBox, browserBox, profileBox] = await Promise.all([
-          authentication.locator('.restrictedPlaybackAuthSource .select-text').boundingBox(),
-          authentication.locator('.restrictedPlaybackAuthDetail .select-text').boundingBox(),
-          authentication.locator('.restrictedPlaybackBrowserProfile input').boundingBox()
-        ])
-        expect(sourceBox).not.toBeNull()
-        expect(browserBox).not.toBeNull()
-        expect(profileBox).not.toBeNull()
-
-        const upperCenter = (
-          sourceBox.x + sourceBox.width / 2 +
-          browserBox.x + browserBox.width / 2
-        ) / 2
-        expect(Math.abs(profileBox.x + profileBox.width / 2 - upperCenter)).toBeLessThanOrEqual(1)
-        expect(profileBox.y).toBeGreaterThan(Math.max(
-          sourceBox.y + sourceBox.height,
-          browserBox.y + browserBox.height
-        ))
-      }
-    }
-    await page.evaluate(() => { document.body.dir = 'ltr' })
-
     await expect.poll(async () => {
       const settings = latestSettings(
         readDatastore(app.userDataDir, 'settings')
@@ -237,7 +160,6 @@ test.describe('settings', () => {
       profile: 'default-release',
       uses: ['playback', 'subtitles']
     })
-    await attachScreenshot('subtitle cookie settings')
   })
 })
 

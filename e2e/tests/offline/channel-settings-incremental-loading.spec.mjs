@@ -14,7 +14,7 @@ test.describe('channel settings incremental loading', { tag: '@scale' }, () => {
     }
   })
 
-  test('keeps selection while loading more and resets scrolling for shorter results', async ({ app, page, attachScreenshot, uiScale }) => {
+  test('keeps selection while loading more and resets scrolling for shorter results', async ({ app, page }) => {
     const settings = await goToSettingsSection(page, 'channel')
     await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
     const loadMore = page.getByRole('button', { name: 'Load more channels', exact: true })
@@ -32,7 +32,6 @@ test.describe('channel settings incremental loading', { tag: '@scale' }, () => {
 
     await setWindowSize(app, page, { width: 375, height: 700 })
     await expect.poll(() => page.locator('.channelSettingsHeader').evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
-    await attachScreenshot(`channel settings incremental loading at ${uiScale}%`)
     await expect(page.locator('.channelSettings')).toHaveCount(24)
     await expect(page.locator('.channelSettingsPagination')).toHaveCount(0)
     await scrollToBottom()

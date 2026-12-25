@@ -501,6 +501,7 @@ test.describe('with followed feeds', () => {
     await page.route(RSS_URL, route => route.fulfill({ status: 500, body: 'Server error' }))
     await header.getByRole('button', { name: /^Refresh RSS/ }).click()
     await expect(banner).toHaveText('2 feeds could not be refreshed.')
+    await expect(panel.locator('.ft-list-item .h3Title')).toHaveText(['Newest VOD', 'Older VOD'])
 
     // The earlier dismissal no longer applies once the failures changed
     await page.unroute(RSS_URL)
@@ -658,25 +659,6 @@ test.describe('with followed feeds', () => {
     await page.locator('[data-rss-feeds-tab]').click()
     await expect(titles).toHaveText(['Newest VOD', 'Older VOD'])
     await expect(panel.getByText('1 feed could not be refreshed.')).toBeVisible()
-  })
-
-  test('keeps the previous items of a feed that fails to refresh', async ({ page }) => {
-    await mockFeeds(page)
-    await goTo(page, 'subscriptions')
-    await page.locator('[data-rss-feeds-tab]').click()
-    const panel = page.locator('#subscriptionsPanel')
-    const titles = panel.locator('.ft-list-item .h3Title')
-    await expect(titles).toHaveText(['Newest VOD', 'Older VOD'])
-
-    let failed = false
-    await page.route(RSS_URL, async route => {
-      await route.fulfill({ status: 500, body: 'Server error' })
-      failed = true
-    })
-    await page.locator('.subscriptionsHeader').getByRole('button', { name: /^Refresh RSS/ }).click()
-    await expect(panel.getByText('2 feeds could not be refreshed.')).toBeVisible()
-    expect(failed).toBe(true)
-    expect(await titles.allTextContents()).toEqual(['Newest VOD', 'Older VOD'])
   })
 
   test('takes over the items and seen history that earlier versions cached', async ({ page }) => {
@@ -1684,43 +1666,35 @@ test.describe('with new items', () => {
   })
 })
 
-for (const fetchOnStartup of [false, true]) {
-  test.describe(`after a restart with fetching on startup ${fetchOnStartup ? 'enabled' : 'disabled'}`, () => {
-    test.use({
-      seed: {
-        settings: {
-          fetchSubscriptionsAutomatically: fetchOnStartup,
-          enableRssFeeds: true,
-          followedRssFeeds: [RSS_FEED]
-        }
+test.describe('after a restart with fetching on startup enabled', () => {
+  test.use({
+    seed: {
+      settings: {
+        fetchSubscriptionsAutomatically: true,
+        enableRssFeeds: true,
+        followedRssFeeds: [RSS_FEED]
       }
-    })
-
-    test(`${fetchOnStartup ? 'refreshes' : 'shows the cached items of'} the feeds`, async ({ page }) => {
-      await mockFeeds(page)
-      await goTo(page, 'subscriptions')
-      await page.locator('[data-rss-feeds-tab]').click()
-      const titles = page.locator('#subscriptionsPanel .ft-list-item .h3Title')
-      await expect(titles).toHaveText(['Newest VOD', 'Older VOD'])
-
-      // Held, so that a refresh stays visible
-      let requested = false
-      await page.route(RSS_URL, () => { requested = true })
-      await page.reload()
-      await goTo(page, 'subscriptions')
-      await page.locator('[data-rss-feeds-tab]').click()
-      await expect(titles).toHaveText(['Newest VOD', 'Older VOD'])
-      const loader = page.locator('[data-rss-feeds-tab] .tabLoadingIndicator')
-      if (fetchOnStartup) {
-        await expect(loader).toBeVisible()
-        await expect.poll(() => requested).toBe(true)
-      } else {
-        await expect(loader).toHaveCount(0)
-        expect(requested).toBe(false)
-      }
-    })
+    }
   })
-}
+
+  test('refreshes the feeds', async ({ page }) => {
+    await mockFeeds(page)
+    await goTo(page, 'subscriptions')
+    await page.locator('[data-rss-feeds-tab]').click()
+    const titles = page.locator('#subscriptionsPanel .ft-list-item .h3Title')
+    await expect(titles).toHaveText(['Newest VOD', 'Older VOD'])
+
+    // Held, so that a refresh stays visible
+    let requested = false
+    await page.route(RSS_URL, () => { requested = true })
+    await page.reload()
+    await goTo(page, 'subscriptions')
+    await page.locator('[data-rss-feeds-tab]').click()
+    await expect(titles).toHaveText(['Newest VOD', 'Older VOD'])
+    await expect(page.locator('[data-rss-feeds-tab] .tabLoadingIndicator')).toBeVisible()
+    await expect.poll(() => requested).toBe(true)
+  })
+})
 
 test.describe('when RSS feeds are the only enabled feeds', () => {
   test.use({

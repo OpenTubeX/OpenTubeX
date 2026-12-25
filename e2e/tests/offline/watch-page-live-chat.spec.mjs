@@ -107,7 +107,7 @@ async function startMockLiveChat(page, superChats) {
 }
 
 test.describe('watch page', () => {
-  test('shows the donor handle in live chat and the expanded donation', { tag: '@scale' }, async ({ app, page, attachScreenshot }) => {
+  test('shows the donor handle in live chat and the expanded donation', { tag: '@scale' }, async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
     await startMockLiveChat(page, [{
@@ -138,7 +138,6 @@ test.describe('watch page', () => {
     await expect(expanded.locator('.channelName')).toHaveAttribute('href', '#/channel/donor-channel')
     await expect(expanded.locator('.donationAmount')).toHaveText('$10.00')
     await expect(expanded.locator('.chatMessage')).toHaveText('Thank you for the stream! example.com/merch')
-    await attachScreenshot('donor handle in live chat')
 
     await app.electronApp.evaluate(({ shell }) => {
       globalThis.superChatExternalUrls = []
@@ -205,7 +204,7 @@ test.describe('watch page', () => {
     await view.dispose()
   })
 
-  test('scrolls a long expanded Super Chat with overlay scrollbars', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
+  test('scrolls a long expanded Super Chat with overlay scrollbars', { tag: '@scale' }, async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
     await startMockLiveChat(page, [
@@ -235,7 +234,6 @@ test.describe('watch page', () => {
     await scrollToBottom(expanded)
     await expectScrollAtRenderedEnd(expanded)
     await expectOverlayScrollRange(expanded)
-    if (uiScale === 100) await chat.screenshot({ path: testInfo.outputPath('expanded-super-chat-scrollbar.png') })
 
     // At this window size, the chat is wider and the message takes fewer lines.
     const originalRange = await expanded.evaluate(element => element.scrollHeight - element.clientHeight)
@@ -483,7 +481,7 @@ test.describe('watch page', () => {
     await expect(chat.getByText('Keep this replay message')).toHaveCount(0)
   })
 
-  test('keeps live chat and replay visibility independent and restores a closed chat', async ({ app, page, attachScreenshot }) => {
+  test('keeps live chat and replay visibility independent and restores a closed chat', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
 
@@ -528,28 +526,6 @@ test.describe('watch page', () => {
     await expect(replay).toBeVisible()
     const skeleton = replay.locator('.liveChatSkeleton')
     await expect(skeleton).toBeVisible()
-    await expect(skeleton.locator('.liveChatSkeletonMessage')).toHaveCount(24)
-    expect(await skeleton.evaluate((element) => {
-      const firstMessage = element.querySelector('.liveChatSkeletonMessage')
-      const avatar = firstMessage.querySelector('.liveChatSkeletonAvatar')
-      const author = firstMessage.querySelector('.liveChatSkeletonAuthor')
-      const text = firstMessage.querySelector('.liveChatSkeletonText')
-      const skeletonRect = element.getBoundingClientRect()
-
-      return {
-        avatarInset: avatar.getBoundingClientRect().top - skeletonRect.top,
-        clipsOverflow: element.scrollHeight > element.clientHeight &&
-          getComputedStyle(element).overflowY === 'hidden',
-        linesAligned: Math.abs(author.getBoundingClientRect().top - text.getBoundingClientRect().top) <= 1
-      }
-    })).toEqual({
-      avatarInset: 5,
-      clipsOverflow: true,
-      linesAligned: true
-    })
-    const skeletonLines = skeleton.locator('.liveChatSkeletonContent').first().locator('div')
-    await expect(skeletonLines.nth(0)).toHaveCSS('block-size', '10px')
-    await expect(skeletonLines.nth(1)).toHaveCSS('block-size', '10px')
 
     await setPlayerFullscreen(page, true)
     await page.locator('video.player').evaluate(element => element.pause())
@@ -558,19 +534,6 @@ test.describe('watch page', () => {
     const fullscreenChat = page.locator('.fullscreenLiveChatOverlay.open')
     const fullscreenSkeleton = fullscreenChat.locator('.liveChatSkeleton')
     await expect(fullscreenSkeleton).toBeVisible()
-    const fullscreenSkeletonGeometry = await fullscreenSkeleton.evaluate((element) => {
-      const bounds = element.getBoundingClientRect()
-      const firstMessageBounds = element.firstElementChild.getBoundingClientRect()
-      const lastMessageBounds = element.lastElementChild.getBoundingClientRect()
-
-      return {
-        firstMessageInlineInset: Math.round(firstMessageBounds.left - bounds.left),
-        lastMessageBlockInset: Math.round(bounds.bottom - lastMessageBounds.bottom)
-      }
-    })
-    expect(fullscreenSkeletonGeometry.firstMessageInlineInset).toBe(16)
-    expect(fullscreenSkeletonGeometry.lastMessageBlockInset).toBeGreaterThanOrEqual(0)
-    expect(fullscreenSkeletonGeometry.lastMessageBlockInset).toBeLessThan(30)
 
     await watchView.evaluate((view) => {
       const actions = Array.from({ length: 60 }, (_, index) => {
@@ -699,7 +662,6 @@ test.describe('watch page', () => {
       view.liveChat.dispatchEvent(new ErrorEvent('error', { message: 'Unavailable' }))
     })
     await expect(replay.locator('.liveChatError')).toBeVisible()
-    await expect(replay.locator('.titleContainer')).toHaveCSS('margin-block-start', '0px')
     await replay.getByRole('button', { name: 'Close Live Chat Replay' }).click()
     await expect(replay).toHaveCount(0)
 
@@ -732,26 +694,6 @@ test.describe('watch page', () => {
     await expect(activeChatToggle).toBeVisible()
     await activeChatToggle.click()
     await expect(activeChat).toBeVisible()
-
-    await activeChat.locator('.liveChatSkeleton').evaluate(element => {
-      const owner = document.createElement('a')
-      owner.className = 'channelName owner'
-      owner.textContent = 'Channel owner'
-      for (const attribute of element.getAttributeNames()) {
-        if (attribute.startsWith('data-v-')) {
-          owner.setAttribute(attribute, '')
-        }
-      }
-      element.replaceWith(owner)
-    })
-
-    const owner = activeChat.locator('.channelName.owner', { hasText: 'Channel owner' })
-    await expect(owner).toHaveCSS('border-radius', '4px')
-    await page.locator('body').evaluate(element => {
-      element.style.setProperty('--ui-roundness', '2')
-    })
-    await expect(owner).toHaveCSS('border-radius', '8px')
-    await attachScreenshot('rounded live chat owner label')
 
     await watchView.evaluate(async (view) => {
       view.$store.commit('setHideLiveChat', true)

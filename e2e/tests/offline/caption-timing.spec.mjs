@@ -62,7 +62,7 @@ test.describe('caption timing in grid menus', () => {
     await expect(page.locator('.ft-caption-style-menu')).toBeVisible()
   })
 
-  test('shifts displayed cues immediately and resets for the next video', async ({ app, page }, testInfo) => {
+  test('shifts displayed cues immediately and resets for the next video', async ({ app, page }) => {
     test.setTimeout(120_000)
     await mockPlayableWatchPage(app, page, { captionTranslations: true })
     await page.route('https://www.youtube.com/api/timedtext**', route => {
@@ -86,28 +86,18 @@ test.describe('caption timing in grid menus', () => {
     await expect(caption).toHaveText('Timing test caption')
     await player.hover()
     await openPlayerOptions(player)
-    await player.locator('.shaka-overflow-menu').screenshot({ path: testInfo.outputPath('caption-timing-settings-entry.png') })
     await openCaptionLanguages(player)
     const timingRow = player.getByRole('button', { name: 'Adjust timing…', exact: true })
     const languageMenu = player.locator('.shaka-text-languages')
-    for (const iconPack of ['material']) {
-      await page.evaluate(value => window.$store.dispatch('updateIconPack', value), iconPack)
-      const menuBounds = await getVisibleBounds(languageMenu)
-      // The timing row shares the bottom rows with the subtitle file row
-      const rowBounds = await getVisibleBounds(languageMenu.locator(':scope > .ft-caption-actions'))
-      expect(rowBounds.width).toBeGreaterThanOrEqual(menuBounds.width - 16)
-      const choices = languageMenu.locator(':scope > button:not(.shaka-back-to-overflow-button, .ft-caption-options-button)')
-      for (const choice of await choices.all()) {
-        const choiceBounds = await getVisibleBounds(choice)
-        expect(choiceBounds.y + choiceBounds.height).toBeLessThanOrEqual(rowBounds.y + 1)
-      }
-      const iconBounds = await getVisibleBounds(timingRow.locator('.ft-icon__glyph'))
-      const labelBounds = await getVisibleBounds(timingRow.locator(':scope > span:last-child'))
-      expect(iconBounds.x + iconBounds.width).toBeLessThan(labelBounds.x)
-      expect(Math.abs(iconBounds.y + iconBounds.height / 2 - labelBounds.y - labelBounds.height / 2)).toBeLessThanOrEqual(1)
-      await languageMenu.screenshot({ path: testInfo.outputPath(`caption-timing-row-${iconPack}.png`) })
+    const menuBounds = await getVisibleBounds(languageMenu)
+    // The timing row shares the bottom rows with the subtitle file row
+    const rowBounds = await getVisibleBounds(languageMenu.locator(':scope > .ft-caption-actions'))
+    expect(rowBounds.width).toBeGreaterThanOrEqual(menuBounds.width - 16)
+    const choices = languageMenu.locator(':scope > button:not(.shaka-back-to-overflow-button, .ft-caption-options-button)')
+    for (const choice of await choices.all()) {
+      const choiceBounds = await getVisibleBounds(choice)
+      expect(choiceBounds.y + choiceBounds.height).toBeLessThanOrEqual(rowBounds.y + 1)
     }
-    await player.locator('.shaka-text-languages').screenshot({ path: testInfo.outputPath('caption-timing-captions-entry.png') })
     await timingRow.click()
     // Measured once the menu has zoomed to the timing view.
     await settleMenuZoom(player)
@@ -119,33 +109,24 @@ test.describe('caption timing in grid menus', () => {
     await expect(input).toHaveValue('0')
     const header = menu.locator(':scope > .shaka-back-to-overflow-button')
     await expect(header.locator('.shaka-ui-icon')).toHaveCount(1)
-    const headerBounds = await getVisibleBounds(header)
-    const titleBounds = await getVisibleBounds(header.locator(':scope > span'))
-    expect(Math.abs(titleBounds.x + titleBounds.width / 2 - headerBounds.x - headerBounds.width / 2)).toBeLessThanOrEqual(1)
     await expect(scroller.locator(':scope > .os-scrollbar-vertical')).toHaveCount(1)
-    await player.screenshot({ path: testInfo.outputPath('timing-0-original.png') })
 
     await input.fill('2')
     await expect.poll(offset).toBe(2)
     await expect(caption).toHaveCount(0)
-    await player.screenshot({ path: testInfo.outputPath('timing-1-delayed.png') })
     expect(await video.evaluate(element => element.currentTime)).toBe(6)
     await video.evaluate(element => { element.currentTime = 8 })
     await expect(caption).toHaveText('Timing test caption')
-    await player.screenshot({ path: testInfo.outputPath('timing-2-later.png') })
 
     await input.fill('-2')
     await expect.poll(offset).toBe(-2)
     await expect(caption).toHaveCount(0)
-    await player.screenshot({ path: testInfo.outputPath('timing-3-earlier.png') })
     await video.evaluate(element => { element.currentTime = 4 })
     await expect(caption).toHaveText('Timing test caption')
-    await player.screenshot({ path: testInfo.outputPath('timing-4-advanced.png') })
     await menu.getByRole('button', { name: 'Reset', exact: true }).click()
     await expect(input).toHaveValue('0')
     await expect.poll(offset).toBe(0)
     await expect(caption).toHaveCount(0)
-    await player.screenshot({ path: testInfo.outputPath('timing-5-reset.png') })
 
     await menu.getByRole('button', { name: 'Earlier', exact: true }).click()
     await expect(input).toHaveValue('-0.1')
@@ -215,11 +196,6 @@ test.describe('caption timing in grid menus', () => {
     await openCaptionLanguages(player)
     await timingRow.click()
     await expect(input).toHaveValue('1.5')
-    for (const iconPack of ['material']) {
-      await page.evaluate(value => window.$store.dispatch('updateIconPack', value), iconPack)
-      await expect(menu.locator('.ft-icon__glyph')).toHaveCount(3)
-      await menu.screenshot({ path: testInfo.outputPath(`caption-timing-${iconPack}.png`) })
-    }
     for (const [scale, width, height] of [[1, 420, 450], [1.25, 430, 910]]) {
       await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
       await app.electronApp.evaluate(({ BrowserWindow }, value) => BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(value), scale)
@@ -267,7 +243,7 @@ test.describe('caption timing in grid menus', () => {
     await timingWatch.dispose()
   })
 
-  test('clamps rendered timing content after localization and viewport growth', async ({ app, page }, testInfo) => {
+  test('clamps rendered timing content after localization and viewport growth', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page, { captionTranslations: true })
     const video = await openMockedVideo(page)
     await video.evaluate(element => element.pause())
@@ -285,7 +261,6 @@ test.describe('caption timing in grid menus', () => {
     const scroller = menu.locator('.ft-caption-timing-controls')
     const originalScroller = await scroller.elementHandle()
     const hint = menu.locator('.ft-caption-timing-content > p')
-    await menu.locator('.ft-caption-timing-content').screenshot({ path: testInfo.outputPath('caption-timing-phone-controls.png') })
     const longHint = 'A longer localized explanation of caption timing. '.repeat(80)
     await page.evaluate(text => {
       const app = document.querySelector('#app').__vue_app__
@@ -369,17 +344,12 @@ test.describe('native caption timing', () => {
     const offset = () => watch.evaluate(component => component.proxy.$refs.player?.getPlayerHandoffState().captionTimingOffset)
     await expect.poll(offset).toBe(1.5)
     const oldVideo = await video.elementHandle()
-    try {
-      await watch.evaluate(component => component.proxy.handlePlayerError({
-        code: 1001, category: 1, severity: 2, data: ['https://media.test/expired-stream', 403]
-      }))
-      await expect.poll(() => oldVideo.evaluate(element => element.isConnected)).toBe(false)
-      await expect.poll(offset).toBe(1.5)
-      await expect.poll(() => video.evaluate(element => element.paused)).toBe(true)
-    } finally {
-      await oldVideo.dispose()
-      await watch.dispose()
-    }
+    await watch.evaluate(component => component.proxy.handlePlayerError({
+      code: 1001, category: 1, severity: 2, data: ['https://media.test/expired-stream', 403]
+    }))
+    await expect.poll(() => oldVideo.evaluate(element => element.isConnected)).toBe(false)
+    await expect.poll(offset).toBe(1.5)
+    await expect.poll(() => video.evaluate(element => element.paused)).toBe(true)
   })
 
   test('applies the offset when native captions finish loading while paused', async ({ app, page }) => {

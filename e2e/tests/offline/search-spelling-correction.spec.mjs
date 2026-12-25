@@ -73,7 +73,7 @@ function searchResponse(request) {
   }
 }
 
-test('searches for the original query when YouTube corrects its spelling', async ({ page, attachScreenshot }) => {
+test('searches for the original query when YouTube corrects its spelling', async ({ page }) => {
   const requests = []
   await page.route(/^https?:\/\//, abortUnmockedRequest)
   await page.route('https://www.youtube.com/youtubei/v1/search**', async route => {
@@ -93,7 +93,6 @@ test('searches for the original query when YouTube corrects its spelling', async
   await expect(page.getByText('Corrected spelling result')).toBeVisible()
   await expect(correction).toContainText('Showing results for minecraft speedrun')
   await expect(correction).toContainText('Search instead for minecarft speedrn')
-  await attachScreenshot('automatic spelling correction')
 
   await correction.getByRole('link', { name: 'minecarft speedrn' }).click()
   await expect(page.getByText('Original spelling result')).toBeVisible()
@@ -102,7 +101,6 @@ test('searches for the original query when YouTube corrects its spelling', async
   await expect(page.locator(sel.searchInput)).toHaveValue('minecarft speedrn')
   // The filters stay encoded, followed by YouTube's flag that turns off spelling correction.
   expect(decodeParams(requests[1].params)).toEqual([...decodeParams(requests[0].params), ...NO_SPELL_CORRECTION_BYTES])
-  await attachScreenshot('spelling suggestion')
 
   // The corrected search is cached separately and keeps its notice.
   await page.locator(sel.searchInput).fill('minecarft speedrn')

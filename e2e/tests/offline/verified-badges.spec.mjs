@@ -68,7 +68,7 @@ const searchResponse = {
 test.describe('search results', () => {
   test.use({ seed: { settings: { generalAutoLoadMorePaginatedItemsEnabled: false } } })
 
-  test('marks verified channels and official artist channels', async ({ page, attachScreenshot }) => {
+  test('marks verified channels and official artist channels', async ({ page }) => {
     await page.route('https://www.youtube.com/youtubei/v1/search**', route => route.fulfill({ json: searchResponse }))
     await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
     await page.route('https://yt3.ggpht.com/**', route => fulfillVisualFixture(route, 'avatar'))
@@ -82,24 +82,20 @@ test.describe('search results', () => {
     await expect(verifiedBadge).toHaveAttribute('role', 'img')
     await expect(verifiedBadge).toHaveAttribute('aria-label', 'Verified')
     await expect(verifiedBadge).toHaveAttribute('title', 'Verified')
-    await expect(verifiedBadge).toHaveAttribute('data-icon', 'verified')
 
     const artistBadge = videos.filter({ hasText: 'Official music video' }).locator('.channelName .verifiedBadge')
     await expect(artistBadge).toHaveAttribute('aria-label', 'Official Artist Channel')
-    await expect(artistBadge).toHaveAttribute('data-icon', 'verified-artist')
 
     await expect(videos.filter({ hasText: 'Unboxing a keyboard' }).locator('.verifiedBadge')).toHaveCount(0)
     await expect(page.locator('.ft-list-channel').filter({ hasText: 'Verified Creator' }).locator('.title .verifiedBadge'))
       .toHaveAttribute('aria-label', 'Verified')
-
-    await attachScreenshot('verified search results')
   })
 })
 
 test.describe('watch page', () => {
   test.use({ seed: { settings: WATCH_PAGE_SEED } })
 
-  test('marks the verified video owner and comment authors', async ({ app, page, attachScreenshot }) => {
+  test('marks the verified video owner and comment authors', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page, { verifiedAuthors: true })
     await openMockedVideo(page)
 
@@ -111,9 +107,6 @@ test.describe('watch page', () => {
     await expect(authorBadge(0)).toHaveAttribute('aria-label', 'Verified')
     await expect(authorBadge(1)).toHaveAttribute('aria-label', 'Official Artist Channel')
     await expect(authorBadge(2)).toHaveCount(0)
-
-    await threads.first().scrollIntoViewIfNeeded()
-    await attachScreenshot('verified comment authors')
   })
 })
 

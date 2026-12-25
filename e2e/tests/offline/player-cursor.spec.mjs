@@ -39,6 +39,7 @@ test('hides the idle mouse cursor during fullscreen playback', async ({ app, pag
   // A pointer resting on Shaka's seek bar or on our fullscreen actions keeps
   // the controls and the cursor up past the idle timeout.
   await page.evaluate(() => window.$store.dispatch('updatePlayingInterfaceHideDelay', 0.5))
+  await page.clock.install()
   await expect(player).toHaveAttribute('data-playing-interface-hide-delay', '0.5')
   for (const target of [player.locator('.shaka-seek-bar-container'), player.locator('.fullscreenCommentsToggle')]) {
     point.x += 10
@@ -47,7 +48,7 @@ test('hides the idle mouse cursor during fullscreen playback', async ({ app, pag
     const box = await target.boundingBox()
     const rest = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
     await page.mouse.move(rest.x, rest.y)
-    await page.waitForTimeout(1500)
+    await page.clock.fastForward(1500)
     await expect(controls).toHaveAttribute('shown', 'true')
     expect(await page.evaluate(({ x, y }) => getComputedStyle(document.elementFromPoint(x, y)).cursor, rest))
       .not.toBe('none')
@@ -59,7 +60,7 @@ test('hides the idle mouse cursor during fullscreen playback', async ({ app, pag
   const fullscreenButton = player.locator('.shaka-fullscreen-button')
   await fullscreenButton.focus()
   // Keyboard navigation must keep the focused controls visible past the idle timeout.
-  await page.waitForTimeout(3500)
+  await page.clock.fastForward(3500)
   await expect(fullscreenButton).toBeFocused()
   await expect(controls).toHaveAttribute('shown', 'true')
   await expect(controls).toHaveCSS('opacity', '1')

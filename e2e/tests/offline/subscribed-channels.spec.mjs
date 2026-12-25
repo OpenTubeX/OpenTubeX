@@ -362,61 +362,6 @@ test.describe('subscribed channels', () => {
   })
 })
 
-test.describe('large subscribed channel lists', () => {
-  test.use({
-    seed: {
-      settings: {
-        generalAutoLoadMorePaginatedItemsEnabled: false
-      },
-      profiles: [
-        {
-          _id: 'allChannels',
-          name: 'All Channels',
-          bgColor: '#000000',
-          textColor: '#FFFFFF',
-          subscriptions: Array.from({ length: 900 }, (_, index) => ({
-            id: `UC${index.toString().padStart(22, '0')}`,
-            name: `Channel ${index.toString().padStart(3, '0')}`,
-            thumbnail: ''
-          }))
-        }
-      ]
-    }
-  })
-
-  test('renders large lists incrementally while keeping every channel searchable', async ({ page }) => {
-    await goTo(page, 'subscribedchannels')
-
-    await expect(page.getByText('900 channel(s) found.')).toBeVisible()
-    await expect(page.locator('.channel')).toHaveCount(50)
-    await expect(page.locator('.navChannel')).toHaveCount(50)
-
-    await page.locator('.sideNav .inner').evaluate((element) => {
-      element.scrollTop = element.scrollHeight
-    })
-    await expect(page.locator('.navChannel')).toHaveCount(100)
-
-    await page.evaluate(() => {
-      const store = window.$store
-      store.commit('removeChannelFromProfiles', {
-        channelIds: ['UC0000000000000000000000'],
-        profileIds: ['allChannels']
-      })
-    })
-    await expect(page.locator('.navChannel')).toHaveCount(50)
-
-    await page.getByRole('button', { name: 'Search Channels' }).click()
-    const search = page.getByRole('searchbox', { name: 'Search Channels' })
-    await search.fill('Channel 899')
-    await expect(page.getByText('1 channel(s) found.')).toBeVisible()
-    await expect(page.locator('.channel', { hasText: 'Channel 899' })).toBeVisible()
-
-    await search.fill('')
-    await page.getByRole('button', { name: 'Load more channels' }).click()
-    await expect(page.locator('.channel')).toHaveCount(100)
-  })
-})
-
 test.describe('subscribed channel pagination', () => {
   const subscriptions = Array.from({ length: 123 }, (_, index) => ({
     id: `UC${String(index).padStart(22, '0')}`,
@@ -455,5 +400,15 @@ test.describe('subscribed channel pagination', () => {
     await search.fill('')
     await expect(channels).toHaveCount(50)
     await expect(loadMore).toBeVisible()
+
+    const navChannels = page.locator('.navChannel')
+    await expect(navChannels).toHaveCount(50)
+    await page.locator('.sideNav .inner').evaluate(element => { element.scrollTop = element.scrollHeight })
+    await expect(navChannels).toHaveCount(100)
+    await page.evaluate(() => window.$store.commit('removeChannelFromProfiles', {
+      channelIds: ['UC0000000000000000000000'],
+      profileIds: ['allChannels']
+    }))
+    await expect(navChannels).toHaveCount(50)
   })
 })

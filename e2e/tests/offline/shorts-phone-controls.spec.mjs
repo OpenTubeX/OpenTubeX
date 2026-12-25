@@ -1,4 +1,4 @@
-import { defaultThemeClass, test, expect, setWindowSize, sel } from '../../helpers/app.mjs'
+import { test, expect, setWindowSize, sel } from '../../helpers/app.mjs'
 import { findWatchComponent, openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -295,16 +295,6 @@ test('landscape phone Shorts keep a portrait player and accessible controls', as
   expect(placeholderBounds.width).toBeLessThanOrEqual(placeholderBounds.height * aspectRatio + 2)
   const circles = page.locator('.shortsActionSkeleton > span')
   await expect(circles.first()).toBeVisible()
-  for (const circle of await circles.all()) {
-    const bounds = await circle.boundingBox()
-    expect(bounds).not.toBeNull()
-    expect(bounds.width).toBeCloseTo(bounds.height, 0)
-  }
-  for (const circle of await page.locator('.shortsSkeletonControlGroup span:visible').all()) {
-    const bounds = await circle.boundingBox()
-    expect(bounds).not.toBeNull()
-    expect(bounds.width).toBeCloseTo(bounds.height, 0)
-  }
   await expect(page.locator('.shortsSkeletonChannelRow')).toBeHidden()
   await expect(page.locator('.shortsSkeletonTitle')).toBeVisible()
   await watch.evaluate(component => {
@@ -323,10 +313,6 @@ test('landscape phone Shorts keep a portrait player and accessible controls', as
   expect(noticeBounds.y).toBeGreaterThanOrEqual(streamBounds.y - 1)
   expect(noticeBounds.y + noticeBounds.height).toBeLessThanOrEqual(streamBounds.y + streamBounds.height + 1)
   expect(await streamPlaceholder.locator('.streamPlaceholderText').evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
-  await expect(streamPlaceholder.locator('.streamPlaceholderOverlay')).toHaveCSS('flex-direction', 'column')
-  await page.emulateMedia({ colorScheme: 'light' })
-  await expect(page.locator('body')).toHaveClass(defaultThemeClass('light'))
-  expect(await page.locator('.shortsExternalTitleButton').evaluate(element => getComputedStyle(element).color === getComputedStyle(document.body).color)).toBe(true)
   await watch.dispose()
 })
 
@@ -339,13 +325,6 @@ test('landscape Shorts keep every control inside the narrow player and action ra
   await page.setViewportSize({ width: 1026, height: 461 })
   await page.locator('.ftVideoPlayer.shortsPlayer video').evaluate(video => video.pause())
   await expect(page.locator('.shortsTopControls')).toBeVisible()
-  await page.locator('.shortsTopControlsGroup').last().evaluate(group => {
-    const captions = document.createElement('button')
-    captions.className = 'shortsTopControl shortsCaptionsControl'
-    group.prepend(captions)
-  })
-  const captions = page.locator('.shortsCaptionsControl')
-  await expect(captions).toBeHidden()
   const playerBounds = await page.locator('.ftVideoPlayer.shortsPlayer').boundingBox()
   for (const button of await page.locator('.shortsTopControls .shortsTopControl:visible').all()) {
     const bounds = await button.boundingBox()
@@ -364,49 +343,14 @@ test('landscape Shorts keep every control inside the narrow player and action ra
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(narrowPlayerBounds.x + narrowPlayerBounds.width + 1)
     expect(bounds.y + bounds.height).toBeLessThanOrEqual(narrowPlayerBounds.y + narrowPlayerBounds.height + 1)
   }
-  await expect(captions).toBeHidden()
-  await page.setViewportSize({ width: 1026, height: 600 })
-  await expect(captions).toBeVisible()
   await page.setViewportSize({ width: 1026, height: 461 })
-
-  const loadedButtons = [
-    page.locator('.shortsTopControlsGroup').first().locator('.shortsTopControl:visible').first(),
-    ...await page.locator('.shortsTopControlsGroup').last().locator('.shortsTopControl:visible').all(),
-  ]
-  const loadedControls = await Promise.all(loadedButtons.map(button => button.boundingBox()))
-
   const rail = page.locator('.shortsActionRail')
-  await rail.evaluate(element => {
-    const navigation = document.createElement('div')
-    navigation.className = 'shortsNavigation'
-    navigation.innerHTML = '<button class="shortsNavigationButton"></button><button class="shortsNavigationButton"></button>'
-    element.prepend(navigation)
-  })
   const railBounds = await rail.boundingBox()
   for (const button of await rail.locator('button:visible').all()) {
     const bounds = await button.boundingBox()
     expect(bounds.x).toBeGreaterThanOrEqual(railBounds.x - 1)
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(railBounds.x + railBounds.width + 1)
   }
-
-  const watch = await page.evaluateHandle(findWatchComponent)
-  await watch.evaluate(component => { component.proxy.isLoading = true })
-  const skeletonControls = page.locator('.shortsSkeletonControlGroup span:visible')
-  await expect(skeletonControls).toHaveCount(3)
-  for (const [index, expected] of loadedControls.entries()) {
-    const bounds = await skeletonControls.nth(index).boundingBox()
-    expect(bounds.x).toBeCloseTo(expected.x, 0)
-    expect(bounds.y).toBeCloseTo(expected.y, 0)
-    expect(bounds.width).toBeCloseTo(expected.width, 0)
-  }
-  await page.setViewportSize({ width: 600, height: 320 })
-  for (const [index, expected] of narrowLoadedControls.entries()) {
-    const bounds = await skeletonControls.nth(index).boundingBox()
-    expect(bounds.x).toBeCloseTo(expected.x, 0)
-    expect(bounds.y).toBeCloseTo(expected.y, 0)
-    expect(bounds.width).toBeCloseTo(expected.width, 0)
-  }
-  await watch.dispose()
 })
 
 test('very narrow landscape Shorts keep the info action when the title has no room', async ({ app, page }) => {

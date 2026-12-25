@@ -66,7 +66,7 @@ test.describe('screenshot settings', { tag: '@scale' }, () => {
     await expectValidScrollRange(content)
   })
 
-  test('keeps screenshot controls inside the settings viewport on narrow screens', async ({ app, page }, testInfo) => {
+  test('keeps screenshot controls inside the settings viewport on narrow screens', async ({ app, page }) => {
     await setWindowSize(app, page, { width: 375, height: 850 })
     await goToSettingsSection(page, 'player-viewing')
     const content = page.locator('.settingsContent')
@@ -79,14 +79,6 @@ test.describe('screenshot settings', { tag: '@scale' }, () => {
       })).toBeLessThanOrEqual(1)
       await expect(content.locator('.os-scrollbar-horizontal')).toHaveClass(/os-scrollbar-unusable/)
     }
-    await content.locator('.screenshotFilenamePatternInput').scrollIntoViewIfNeeded()
-    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-    // Capture the full Electron framebuffer, including at non-default zoom.
-    const screenshot = await app.electronApp.evaluate(async ({ BrowserWindow }) =>
-      (await BrowserWindow.getAllWindows()[0].webContents.capturePage()).toPNG().toString('base64'))
-    await testInfo.attach('screenshot settings on phone', {
-      body: Buffer.from(screenshot, 'base64'), contentType: 'image/png',
-    })
     await setWindowSize(app, page, { width: 850, height: 375 })
     await expect.poll(() => content.evaluate(element => {
       const viewport = element.querySelector('[data-overlayscrollbars-viewport]') ?? element

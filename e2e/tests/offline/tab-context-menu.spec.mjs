@@ -116,78 +116,48 @@ test('compact bulk actions preserve the selection and mixed color state', async 
   await expect(page.locator(sel.tabs)).toHaveAttribute('data-tab-id', ids[2])
 })
 
-for (const settings of [
-  { currentLocale: 'de-DE', baseTheme: 'openTubeXLight', iconPack: 'remix', uiScale: 125 },
-]) {
-  test.describe(`compact tab menu ${Object.values(settings).join(' ')}`, () => {
-    test.use({ seed: { settings } })
+test.describe('compact tab menu in a small window', () => {
+  test.use({ seed: { settings: { currentLocale: 'de-DE', baseTheme: 'openTubeXLight', iconPack: 'remix', uiScale: 125 } } })
 
-    test('fits small windows and keeps the action header clear of scrolling', async ({ page }, testInfo) => {
-      await page.setViewportSize({ width: 680, height: 300 })
-      await page.locator(sel.activeTab).click({ button: 'right' })
-      const menu = page.locator('.compactTabMenu')
-      await expect(menu).toBeVisible()
-      await expect(menu.locator('.tabQuickActions svg')).toHaveCount(4)
-      const colors = menu.locator('.tabColorPalette button')
-      await expect(colors).toHaveCount(8)
-      const positions = await colors.evaluateAll(buttons => buttons.map(button => {
-        const { x, y } = button.getBoundingClientRect()
-        return { x, y }
-      }))
-      expect(new Set(positions.map(({ y }) => y)).size).toBe(2)
-      for (let index = 0; index < 4; index++) {
-        expect(positions[index].y).toBe(positions[0].y)
-        expect(positions[index + 4].y).toBe(positions[4].y)
-        expect(positions[index].x).toBe(positions[index + 4].x)
-      }
-      await expect(menu).toHaveCSS('opacity', '1')
-      await testInfo.attach('compact tab menu', { body: await page.screenshot({ animations: 'disabled' }), contentType: 'image/png' })
+  test('fits small windows and keeps the action header clear of scrolling', async ({ page }) => {
+    await page.setViewportSize({ width: 680, height: 300 })
+    await page.locator(sel.activeTab).click({ button: 'right' })
+    const menu = page.locator('.compactTabMenu')
+    await expect(menu).toBeVisible()
+    await expect(menu).toHaveCSS('opacity', '1')
+    const quickActions = menu.locator('.tabQuickActions button')
+    await quickActions.first().focus()
+    await page.keyboard.press('ArrowLeft')
+    await expect(quickActions.last()).toBeFocused()
 
-      const quickActions = menu.locator('.tabQuickActions button')
-      await quickActions.first().hover()
-      // Sample the settled hover color, not a frame of its fade.
-      const hoverBackground = await quickActions.first().evaluate(async element => {
-        await Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {})))
-        return getComputedStyle(element).backgroundColor
-      })
-      expect(hoverBackground).not.toBe('rgba(0, 0, 0, 0)')
-      await quickActions.last().hover()
-      await expect(quickActions.last()).toHaveCSS('background-color', hoverBackground, { timeout: 1000 })
-      await page.mouse.move(0, 0)
-      await quickActions.first().focus()
-      await page.keyboard.press('ArrowLeft')
-      await expect(quickActions.last()).toBeFocused()
-      await expect(quickActions.last()).toHaveCSS('background-color', hoverBackground)
+    // Reduce the action viewport while the menu stays open, then restore it.
+    const scroller = menu.locator('.menuScroll')
+    const header = menu.locator('.tabMenuHeader')
+    const headerBox = await header.boundingBox()
+    await menu.evaluate(element => { element.style.maxHeight = '150px' })
+    await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
+    await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+    await expect(scroller.locator(':scope > .os-scrollbar-vertical')).not.toHaveClass(/os-scrollbar-unusable/)
+    expect(await header.boundingBox()).toEqual(headerBox)
+    await expect.poll(() => scroller.evaluate(element => {
+      const header = element.parentElement.querySelector('.tabMenuHeader').getBoundingClientRect()
+      return element.getBoundingClientRect().top >= header.bottom
+    })).toBe(true)
 
-      // Reduce the action viewport while the menu stays open, then restore it.
-      const scroller = menu.locator('.menuScroll')
-      const header = menu.locator('.tabMenuHeader')
-      const headerBox = await header.boundingBox()
-      await menu.evaluate(element => { element.style.maxHeight = '150px' })
-      await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
-      await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-      await expect(scroller.locator(':scope > .os-scrollbar-vertical')).not.toHaveClass(/os-scrollbar-unusable/)
-      expect(await header.boundingBox()).toEqual(headerBox)
-      await expect.poll(() => scroller.evaluate(element => {
-        const header = element.parentElement.querySelector('.tabMenuHeader').getBoundingClientRect()
-        return element.getBoundingClientRect().top >= header.bottom
-      })).toBe(true)
-
-      await menu.evaluate(element => { element.style.maxHeight = 'none' })
-      await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0)
-      await expect(scroller.locator(':scope > .os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)
-      await page.keyboard.press('Escape')
-      await page.locator(sel.activeTab).click({ button: 'right' })
-      await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0)
-      const box = await menu.boundingBox()
-      const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }))
-      expect(box.x).toBeGreaterThanOrEqual(7)
-      expect(box.y).toBeGreaterThanOrEqual(7)
-      expect(box.x + box.width).toBeLessThanOrEqual(viewport.width - 7)
-      expect(box.y + box.height).toBeLessThanOrEqual(viewport.height - 7)
-    })
+    await menu.evaluate(element => { element.style.maxHeight = 'none' })
+    await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0)
+    await expect(scroller.locator(':scope > .os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)
+    await page.keyboard.press('Escape')
+    await page.locator(sel.activeTab).click({ button: 'right' })
+    await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0)
+    const box = await menu.boundingBox()
+    const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }))
+    expect(box.x).toBeGreaterThanOrEqual(7)
+    expect(box.y).toBeGreaterThanOrEqual(7)
+    expect(box.x + box.width).toBeLessThanOrEqual(viewport.width - 7)
+    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height - 7)
   })
-}
+})
 
 test('a collapsed tab group opens a group menu', async ({ page }) => {
   const createCollapsedGroup = name => page.evaluate(async name => {

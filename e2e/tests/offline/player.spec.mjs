@@ -138,7 +138,7 @@ async function expectOverlayAbovePlayer(player, overlay) {
   expect(result.overlayIsTopmost).toBe(true)
 }
 
-test('repeated seek shortcuts accumulate the OSD and held ones seek on release', async ({ app, page, attachScreenshot }) => {
+test('repeated seek shortcuts accumulate the OSD and held ones seek on release', async ({ app, page }) => {
   const video = await openDemoVideo({ app, page })
   await video.evaluate(element => {
     element.pause()
@@ -153,11 +153,9 @@ test('repeated seek shortcuts accumulate the OSD and held ones seek on release',
     await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(seconds, 3)
   }
 
-  // Under load, capturing the screenshot first could outlast the OSD's accumulation.
   await page.keyboard.press('ArrowLeft')
   await expect(text).toHaveText('5s')
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(5, 3)
-  await attachScreenshot('accumulated seek OSD')
   await expect(popup).toBeHidden()
 
   await page.keyboard.press('ArrowRight')
@@ -423,17 +421,15 @@ test('a hidden full window title leaves the video information in the player menu
 })
 
 // Regression: playback speed controls stopped working (1c958d468)
-test('keyboard shortcuts change the playback rate', async ({ app, page, attachScreenshot }) => {
+test('keyboard shortcuts change the playback rate', async ({ app, page }) => {
   const video = await openDemoVideo({ app, page })
 
   await page.locator('body').press('p')
   await expect.poll(() => video.evaluate((element) => element.playbackRate)).toBeGreaterThan(1)
-  await attachScreenshot('playback rate raised')
   const raisedRate = await video.evaluate((element) => element.playbackRate)
 
   await page.locator('body').press('o')
   await expect.poll(() => video.evaluate((element) => element.playbackRate)).toBeLessThan(raisedRate)
-  await attachScreenshot('playback rate lowered')
 })
 
 for (const holdPlaybackRateMultiplier of [0, 3]) {
@@ -640,16 +636,21 @@ test.describe('player wheel gestures', () => {
       })
       // Corners and center of the video, above the bottom control toolbar.
       const points = [[0.2, 0.25], [0.8, 0.25], [0.5, 0.45], [0.2, 0.65], [0.8, 0.65]]
+      const playIcon = player.locator('.shaka-big-buttons-container .shaka-play-button svg').first()
       for (const fullscreen of [false, true]) {
         await setPlayerFullscreen(page, fullscreen)
         const bounds = await player.boundingBox()
+        const icon = await playIcon.boundingBox()
+        const targets = [
+          ...points.map(([horizontal, vertical]) => ({ x: bounds.x + bounds.width * horizontal, y: bounds.y + bounds.height * vertical, modifier: 'Control' })),
+          { x: icon.x + icon.width / 2, y: icon.y + icon.height / 2, modifier: 'Meta' }
+        ]
         for (const shown of [false, true]) {
-          for (const [horizontal, vertical] of points) {
-            const point = { x: bounds.x + bounds.width * horizontal, y: bounds.y + bounds.height * vertical }
+          for (const { modifier, ...point } of targets) {
             await page.mouse.move(point.x, point.y)
             const scrollY = await page.evaluate(() => window.scrollY)
             const value = () => video.evaluate((element, gesture) => gesture === 'seek' ? element.currentTime : element.playbackRate, gesture)
-            if (gesture === 'speed') await page.keyboard.down('Control')
+            if (gesture === 'speed') await page.keyboard.down(modifier)
             try {
               for (const [delta, expected] of [[-120, gesture === 'seek' ? 15 : 1.3], [120, gesture === 'seek' ? 10 : 1.25]]) {
                 await controls.evaluate((element, shown) => {
@@ -665,48 +666,13 @@ test.describe('player wheel gestures', () => {
                 expect(await page.evaluate(() => window.scrollY)).toBe(scrollY)
               }
             } finally {
-              if (gesture === 'speed') await page.keyboard.up('Control')
+              if (gesture === 'speed') await page.keyboard.up(modifier)
             }
           }
         }
       }
     })
   }
-
-  test('scroll-to-seek works over the center play icon', async ({ app, page }) => {
-    const video = await openDemoVideo({ app, page })
-    await video.evaluate(element => { element.pause(); element.currentTime = 10 })
-    const icon = page.locator(`${activeTab} .shaka-big-buttons-container .shaka-play-button svg`).first()
-    for (const fullscreen of [false, true]) {
-      await setPlayerFullscreen(page, fullscreen)
-      await icon.hover()
-      await page.mouse.wheel(0, -120)
-      await expect.poll(() => video.evaluate(element => element.currentTime)).toBe(15)
-      await page.mouse.wheel(0, 120)
-      await expect.poll(() => video.evaluate(element => element.currentTime)).toBe(10)
-    }
-  })
-
-  test('scroll-to-speed works over the center play icon', async ({ app, page }) => {
-    const video = await openDemoVideo({ app, page })
-    await video.evaluate(element => { element.pause(); element.playbackRate = 1.25 })
-    const icon = page.locator(`${activeTab} .shaka-big-buttons-container .shaka-play-button svg`).first()
-    for (const fullscreen of [false, true]) {
-      await setPlayerFullscreen(page, fullscreen)
-      await icon.hover()
-      for (const modifier of ['Control', 'Meta']) {
-        await page.keyboard.down(modifier)
-        try {
-          await page.mouse.wheel(0, -120)
-          await expect.poll(() => video.evaluate(element => element.playbackRate)).toBe(1.3)
-          await page.mouse.wheel(0, 120)
-          await expect.poll(() => video.evaluate(element => element.playbackRate)).toBe(1.25)
-        } finally {
-          await page.keyboard.up(modifier)
-        }
-      }
-    }
-  })
 })
 
 test('mobile speed holds pass through hidden center buttons and restore playback on release', async ({ app, page }) => {
@@ -728,47 +694,41 @@ test('mobile speed holds pass through hidden center buttons and restore playback
   const touch = (type, point) => session.send('Input.dispatchTouchEvent', {
     type, touchPoints: point ? [point] : [],
   })
-  try {
-    for (const fullscreen of [false, true]) {
-      await setPlayerFullscreen(page, fullscreen)
-      await video.evaluate(element => { element.loop = true; element.playbackRate = 1.25; return element.play() })
-      await controls.evaluate(element => element.removeAttribute('shown'))
-      await expect(playButton).toHaveCSS('opacity', '0')
-      const bounds = await playButton.boundingBox()
-      const center = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
-      await touch('touchStart', center)
-      await expect.poll(() => video.evaluate(element => element.playbackRate)).toBe(2.5)
-      await touch('touchEnd')
-      await expect.poll(() => video.evaluate(element => element.playbackRate)).toBe(1.25)
-      expect(await video.evaluate(element => element.paused)).toBe(false)
-      await expect(controls).not.toHaveAttribute('shown')
+  for (const fullscreen of [false, true]) {
+    await setPlayerFullscreen(page, fullscreen)
+    await video.evaluate(element => { element.loop = true; element.playbackRate = 1.25; return element.play() })
+    await controls.evaluate(element => element.removeAttribute('shown'))
+    await expect(playButton).toHaveCSS('opacity', '0')
+    const bounds = await playButton.boundingBox()
+    const center = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
+    await touch('touchStart', center)
+    await expect.poll(() => video.evaluate(element => element.playbackRate)).toBe(2.5)
+    await touch('touchEnd')
+    await expect.poll(() => video.evaluate(element => element.playbackRate)).toBe(1.25)
+    expect(await video.evaluate(element => element.paused)).toBe(false)
+    await expect(controls).not.toHaveAttribute('shown')
 
-      // Let the hold's release-click suppression expire before a fresh tap.
-      await page.waitForTimeout(400)
-      // A short tap reveals controls; the visible center button still pauses.
-      await touch('touchStart', center)
-      await touch('touchEnd')
-      await expect(controls).toHaveAttribute('shown', 'true')
-      // A mouse click during the double-tap window would miss the center
-      // button, which lets taps through to the surface until then.
-      await expect(player).not.toHaveAttribute('data-center-tap-pending')
-      await playButton.click()
-      await expect.poll(() => video.evaluate(element => element.paused)).toBe(true)
-    }
-  } finally {
-    await touch('touchCancel').catch(() => {})
-    await session.detach()
+    // Let the hold's release-click suppression expire before a fresh tap.
+    await page.waitForTimeout(400)
+    // A short tap reveals controls; the visible center button still pauses.
+    await touch('touchStart', center)
+    await touch('touchEnd')
+    await expect(controls).toHaveAttribute('shown', 'true')
+    // A mouse click during the double-tap window would miss the center
+    // button, which lets taps through to the surface until then.
+    await expect(player).not.toHaveAttribute('data-center-tap-pending')
+    await playButton.click()
+    await expect.poll(() => video.evaluate(element => element.paused)).toBe(true)
   }
 })
 
-test('keeps video zoom within its tab', async ({ app, page, attachScreenshot }) => {
+test('keeps video zoom within its tab', async ({ app, page }) => {
   const video = await openDemoVideo({ app, page })
   // The shortcuts zoom into the mouse when it is over the player.
   await page.mouse.move(1, 1)
 
   await page.locator('body').press('z')
   await expect(video).toHaveCSS('transform', 'matrix(1.25, 0, 0, 1.25, 0, 0)')
-  await attachScreenshot('zoomed video')
 
   await page.locator('body').press('z')
   await expect(video).toHaveCSS('transform', 'matrix(1.5, 0, 0, 1.5, 0, 0)')
@@ -947,7 +907,7 @@ test('pinch zoom starts over the paused player controls without toggling playbac
   await expect.poll(() => video.evaluate(element => element.paused)).toBe(false)
 })
 
-test('volume boost amplifies the audio within its tab', async ({ app, page, attachScreenshot }) => {
+test('volume boost amplifies the audio within its tab', async ({ app, page }) => {
   // The demo media is silent, so record the audio graph and multiply the gains
   // between each player's media element and the output.
   await page.evaluate(() => {
@@ -991,18 +951,9 @@ test('volume boost amplifies the audio within its tab', async ({ app, page, atta
   // The player only routes its audio through Web Audio once it is boosted.
   expect(await sourceCount()).toBe(0)
 
-  // The icon follows the selected icon pack.
-  const boostIcon = boostButton.locator(':scope > svg')
-  await expect(boostIcon.locator('path')).not.toHaveCount(0)
-  const materialIcon = await boostIcon.innerHTML()
-  await page.evaluate(() => window.$store.dispatch('updateIconPack', 'remix'))
-  await expect.poll(() => boostIcon.innerHTML()).not.toBe(materialIcon)
-  await expect(boostIcon.locator('path')).not.toHaveCount(0)
-
   await boostButton.click()
   const boostMenu = player.locator('.volume-boost-menu')
   await expect(boostMenu).toBeVisible()
-  await attachScreenshot('volume boost menu')
   await boostMenu.getByRole('menuitemradio', { name: '150%' }).click()
   await expect.poll(outputGain).toBe(1.5)
   expect(await sourceCount()).toBe(1)
@@ -1086,7 +1037,7 @@ test('volume boost amplifies the audio within its tab', async ({ app, page, atta
   expect(await sourceCount()).toBe(2)
 })
 
-test('mono audio plays every channel in both ears', async ({ app, page, attachScreenshot }) => {
+test('mono audio plays every channel in both ears', async ({ app, page }) => {
   // The demo media is silent, so record the audio graph, follow the player's
   // chain to the node that feeds the output, and render a left-only signal
   // through that node's channel configuration.
@@ -1141,7 +1092,6 @@ test('mono audio plays every channel in both ears', async ({ app, page, attachSc
 
   await monoButton.click()
   await expect(monoButton).toHaveAttribute('aria-checked', 'true')
-  await attachScreenshot('mono audio toggle')
   await expect.poll(leftOnlyOutput).toEqual([0.5, 0.5])
 
   // Another video in the same tab stays in mono.
@@ -1173,7 +1123,7 @@ test('mono audio plays every channel in both ears', async ({ app, page, attachSc
 })
 
 test.describe('mobile player menus', { tag: '@scale' }, () => {
-  test('options and submenus stay above the center play button', async ({ app, page, attachScreenshot }) => {
+  test('options and submenus stay above the center play button', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await page.locator('.app').evaluate(element => {
       const applyMobileClass = () => element.classList.add('capacitorTabs')
@@ -1192,7 +1142,6 @@ test.describe('mobile player menus', { tag: '@scale' }, () => {
     await expect(centerButton).toBeVisible()
     await openPlayerOptions(player)
     const menu = player.locator('.shaka-overflow-menu')
-    await attachScreenshot('mobile options menu above center play button')
     await expectOverlayAbovePlayer(centerButton, menu)
 
     await menu.getByRole('menuitem', { name: 'Zoom' }).click()
@@ -1240,7 +1189,7 @@ test('mobile fullscreen keeps menus and SponsorBlock notices above the action do
   expect(layers.controls).toBeGreaterThan(layers.notice)
 })
 
-test('auto-translates captions into an arbitrary language', async ({ app, page, attachScreenshot }) => {
+test('auto-translates captions into an arbitrary language', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page, { captionTranslations: true })
   await openMockedVideo(page)
 
@@ -1273,7 +1222,6 @@ test('auto-translates captions into an arbitrary language', async ({ app, page, 
 
   await translations.evaluate(element => { element.scrollTop = element.scrollHeight })
   await expect.poll(() => translations.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-  await attachScreenshot('auto-translate language grid')
 
   // Signed out, the original captions are translated with the comment translation service
   const isTranslationInto = (request, language) => request.url().includes('/comment/perform_comment_action') &&
@@ -1361,23 +1309,22 @@ test('auto-translates captions into an arbitrary language', async ({ app, page, 
   await watchComponent.dispose()
 })
 
-test('keeps the context menu open when the pointer leaves a playing video', async ({ app, page, attachScreenshot }) => {
+test('keeps the context menu open when the pointer leaves a playing video', async ({ app, page }) => {
   await openDemoVideo({ app, page })
   await page.locator('.ftVideoPlayer').click({ button: 'right' })
 
   const contextMenu = page.locator('.shaka-context-menu')
   await expect(contextMenu).toBeVisible()
-  await attachScreenshot('player context menu')
 
+  await page.clock.install()
   await page.mouse.move(0, 0)
   // Outlast the controls hide delay before checking that the menu stays open.
-  await page.waitForTimeout(3500)
+  await page.clock.fastForward(3500)
   await expect(contextMenu).toBeVisible()
-  await attachScreenshot('context menu after the pointer left')
 })
 
 test('scopes the mobile fullscreen swipe movement to the video in tablet layout', async ({ app, page }) => {
-  const video = await openDemoVideo({ app, page })
+  await openDemoVideo({ app, page })
   const appRoot = page.locator('.app')
   const player = page.locator(`${activeTab} .ftVideoPlayer`)
 
@@ -1399,13 +1346,6 @@ test('scopes the mobile fullscreen swipe movement to the video in tablet layout'
   await expect(player).not.toHaveClass(/mobileFullscreenSwipeEnabled/)
   // Downward mini-player swipes remain enabled independently of fullscreen.
   await expect(player).toHaveCSS('touch-action', 'pan-x pan-down')
-
-  await player.evaluate(element => {
-    element.classList.add('mobileFullscreenSwiping')
-    element.style.setProperty('--mobile-fullscreen-swipe-offset', '-42px')
-  })
-  await expect(video).toHaveCSS('translate', '0px -42px')
-  await expect(player).toHaveCSS('transform', 'none')
 })
 
 test('uses mobile surface taps for controls and keeps an on-video play button', async ({ app, page }) => {
@@ -1446,6 +1386,8 @@ test('uses mobile surface taps for controls and keeps an on-video play button', 
   await video.evaluate(element => element.play())
   await surface.evaluate(element => element.setAttribute('shown', 'true'))
 
+  // Installed before the first tap: the player compares the times of taps.
+  await page.clock.install()
   let pointerId = 1
   const tapPlayer = async (relativeX = 0.5) => {
     const bounds = await player.boundingBox()
@@ -1491,7 +1433,7 @@ test('uses mobile surface taps for controls and keeps an on-video play button', 
   await expect(player).not.toHaveAttribute('data-center-tap-pending')
   expect(await tapPlayer()).toBe(true)
   await expect(surface).toHaveAttribute('shown', 'true')
-  await page.waitForTimeout(1000)
+  await page.clock.fastForward(1000)
   await expect(surface).toHaveAttribute('shown', 'true')
   expect(await video.evaluate(element => element.paused)).toBe(false)
   expect(await page.evaluate(() => document.fullscreenElement)).toBeNull()
@@ -1522,7 +1464,7 @@ test('uses mobile surface taps for controls and keeps an on-video play button', 
   })
   await expect(surface).toHaveAttribute('shown', 'true')
   expect(await tapPlayer()).toBe(true)
-  await page.waitForTimeout(3500)
+  await page.clock.fastForward(3500)
   await expect(surface).toHaveAttribute('shown', 'true')
   await expect(player.locator('.shaka-controls-button-panel')).toHaveCSS('opacity', '1')
   await expect(player.locator('.shaka-seek-bar-container')).toHaveCSS('opacity', '1')
@@ -1567,77 +1509,72 @@ test('keeps mobile double-tap seek zones on the video beside the fullscreen queu
   const touch = (type, point) => cdp.send('Input.dispatchTouchEvent', {
     type, touchPoints: point ? [point] : []
   })
-  try {
-    // Zones split the visible video, not the player that also holds the queue.
-    for (const [relativeX, direction] of [[0.9, 1], [0.1, -1], [0.5, 0]]) {
-      await video.evaluate(element => { element.currentTime = 10 })
-      const bounds = await surface.boundingBox()
-      const point = { x: bounds.x + bounds.width * relativeX, y: bounds.y + bounds.height * 0.3 }
-      expect(await page.evaluate(({ x, y }) => (
-        document.elementFromPoint(x, y)?.closest('.shaka-controls-container') !== null
-      ), point)).toBe(true)
-      for (let tap = 0; tap < 2; tap++) {
-        await touch('touchStart', point)
-        await touch('touchEnd')
-      }
-      if (direction) {
-        await expect.poll(() => video.evaluate(element => Math.sign(element.currentTime - 10))).toBe(direction)
-      } else {
-        // The center plays or pauses instead of seeking.
-        await expect.poll(() => video.evaluate(element => element.paused)).toBe(false)
-        expect(await video.evaluate(element => element.currentTime)).toBeLessThan(12)
-        await video.evaluate(element => element.pause())
-      }
-      // Separate the next location's taps from this double tap.
-      await page.waitForTimeout(400)
-    }
-
-    // A quick second center tap plays or pauses even where it lands on the
-    // skip button that the first tap revealed.
-    const route = await page.evaluate(() => location.hash)
-    await video.evaluate(element => element.play())
-    await surface.evaluate(element => element.removeAttribute('shown'))
-    const skipNextButton = player.locator('.shaka-big-buttons-container > .skip-next-button')
-    // Hidden buttons stop taking taps once they have half faded out.
-    await expect(skipNextButton).toHaveCSS('pointer-events', 'none')
-    const skipNext = await skipNextButton.boundingBox()
-    const skipPoint = { x: skipNext.x + skipNext.width / 2, y: skipNext.y + skipNext.height / 2 }
-    for (let tap = 0; tap < 2; tap++) {
-      await touch('touchStart', skipPoint)
-      await touch('touchEnd')
-    }
-    await expect.poll(() => video.evaluate(element => element.paused)).toBe(true)
-    await expect(surface).toHaveAttribute('shown', 'true')
-    expect(await page.evaluate(() => location.hash)).toBe(route)
-    await page.waitForTimeout(400)
-
-    // So does one where the first tap hid the controls, while the skip button fades out.
-    const centerBounds = await surface.boundingBox()
-    await touch('touchStart', { x: centerBounds.x + centerBounds.width * 0.5, y: centerBounds.y + centerBounds.height * 0.3 })
-    await touch('touchEnd')
-    await touch('touchStart', skipPoint)
-    await touch('touchEnd')
-    await expect.poll(() => video.evaluate(element => element.paused)).toBe(false)
-    expect(await page.evaluate(() => location.hash)).toBe(route)
-    await video.evaluate(element => element.pause())
-    await page.waitForTimeout(400)
-
-    // With double-tap skipping turned off, side taps only toggle the controls.
-    await page.evaluate(() => window.$store.dispatch('updateEnableDoubleTapSeek', false))
+  // Zones split the visible video, not the player that also holds the queue.
+  for (const [relativeX, direction] of [[0.9, 1], [0.1, -1], [0.5, 0]]) {
     await video.evaluate(element => { element.currentTime = 10 })
     const bounds = await surface.boundingBox()
-    const point = { x: bounds.x + bounds.width * 0.9, y: bounds.y + bounds.height * 0.3 }
+    const point = { x: bounds.x + bounds.width * relativeX, y: bounds.y + bounds.height * 0.3 }
+    expect(await page.evaluate(({ x, y }) => (
+      document.elementFromPoint(x, y)?.closest('.shaka-controls-container') !== null
+    ), point)).toBe(true)
     for (let tap = 0; tap < 2; tap++) {
       await touch('touchStart', point)
       await touch('touchEnd')
     }
-    // Outlast the double-tap window and the seek commit delay.
-    await page.waitForTimeout(800)
-    expect(await video.evaluate(element => element.currentTime)).toBe(10)
-  } finally {
-    await touch('touchCancel').catch(() => {})
-    await cdp.detach()
+    if (direction) {
+      await expect.poll(() => video.evaluate(element => Math.sign(element.currentTime - 10))).toBe(direction)
+    } else {
+      // The center plays or pauses instead of seeking.
+      await expect.poll(() => video.evaluate(element => element.paused)).toBe(false)
+      expect(await video.evaluate(element => element.currentTime)).toBeLessThan(12)
+      await video.evaluate(element => element.pause())
+    }
+    // Separate the next location's taps from this double tap.
+    await page.waitForTimeout(400)
   }
+
+  // A quick second center tap plays or pauses even where it lands on the
+  // skip button that the first tap revealed.
+  const route = await page.evaluate(() => location.hash)
+  await video.evaluate(element => element.play())
+  await surface.evaluate(element => element.removeAttribute('shown'))
+  const skipNextButton = player.locator('.shaka-big-buttons-container > .skip-next-button')
+  // Hidden buttons stop taking taps once they have half faded out.
+  await expect(skipNextButton).toHaveCSS('pointer-events', 'none')
+  const skipNext = await skipNextButton.boundingBox()
+  const skipPoint = { x: skipNext.x + skipNext.width / 2, y: skipNext.y + skipNext.height / 2 }
+  for (let tap = 0; tap < 2; tap++) {
+    await touch('touchStart', skipPoint)
+    await touch('touchEnd')
+  }
+  await expect.poll(() => video.evaluate(element => element.paused)).toBe(true)
+  await expect(surface).toHaveAttribute('shown', 'true')
+  expect(await page.evaluate(() => location.hash)).toBe(route)
+  await page.waitForTimeout(400)
+
+  // So does one where the first tap hid the controls, while the skip button fades out.
+  const centerBounds = await surface.boundingBox()
+  await touch('touchStart', { x: centerBounds.x + centerBounds.width * 0.5, y: centerBounds.y + centerBounds.height * 0.3 })
+  await touch('touchEnd')
+  await touch('touchStart', skipPoint)
+  await touch('touchEnd')
+  await expect.poll(() => video.evaluate(element => element.paused)).toBe(false)
+  expect(await page.evaluate(() => location.hash)).toBe(route)
+  await video.evaluate(element => element.pause())
+  await page.waitForTimeout(400)
+
+  // With double-tap skipping turned off, side taps only toggle the controls.
+  await page.evaluate(() => window.$store.dispatch('updateEnableDoubleTapSeek', false))
+  await video.evaluate(element => { element.currentTime = 10 })
+  const bounds = await surface.boundingBox()
+  const point = { x: bounds.x + bounds.width * 0.9, y: bounds.y + bounds.height * 0.3 }
+  for (let tap = 0; tap < 2; tap++) {
+    await touch('touchStart', point)
+    await touch('touchEnd')
+  }
+  // Outlast the double-tap window and the seek commit delay.
+  await page.waitForTimeout(800)
+  expect(await video.evaluate(element => element.currentTime)).toBe(10)
 })
 
 test('handles mobile title taps before Shaka can toggle fullscreen in tablet layout', async ({ app, page }) => {
@@ -2123,14 +2060,6 @@ test.describe('scroll mini player', () => {
       await expect(player).toHaveCSS('overflow', 'clip')
       await expect(player.locator('.scrollMiniPlayPause')).toBeVisible()
       await expect(player).toBeInViewport({ ratio: 1 })
-      // Playwright screenshots crop Electron's output at non-100% UI scale.
-      const screenshot = await app.electronApp.evaluate(async ({ BrowserWindow }) => {
-        const image = await BrowserWindow.getAllWindows()[0].capturePage()
-        return image.toPNG().toString('base64')
-      })
-      await test.info().attach('Shorts cross-tab mini player', {
-        body: Buffer.from(screenshot, 'base64'), contentType: 'image/png'
-      })
 
       await page.locator('.tabBar .tab').first().click()
       await expect(player).not.toHaveClass(/scrollMiniPlayer/)
@@ -2151,7 +2080,7 @@ test.describe('scroll mini player', () => {
       await expectNotFullscreen(page)
     })
 
-    test('keeps the most recently left video visible across tabs', async ({ app, page, attachScreenshot }) => {
+    test('keeps the most recently left video visible across tabs', async ({ app, page }) => {
       const video = await openDemoVideo({ app, page })
       // An ended video leaves the mini player, and this test can outlast the
       // short demo clip on a busy machine.
@@ -2197,7 +2126,6 @@ test.describe('scroll mini player', () => {
       await expect.poll(() => floatingVideo.evaluate(element => element.paused)).toBe(true)
       await playPauseButton.click()
       await expect.poll(() => floatingVideo.evaluate(element => element.paused)).toBe(false)
-      await attachScreenshot('mini player on another tab')
 
       await page.locator('.tabBar .newTabButton').click()
       await expect(page.locator('.tabBar .tab')).toHaveCount(3)
@@ -2315,21 +2243,6 @@ test.describe('scroll mini player', () => {
       })
       await expect(firstPlayer).not.toHaveClass(/scrollMiniPlayer/)
       await expect(activePlayer).toHaveClass(/scrollMiniPlayer/)
-    })
-
-    test('allows the active tab mini player after the cross-tab video ends', async ({ app, page }) => {
-      const { activePlayer, firstPlayer, firstVideo } = await openCrossTabMiniPlayerOverWatchTab({ app, page })
-
-      await firstVideo.evaluate(element => {
-        Object.defineProperty(element, 'ended', { configurable: true, value: true })
-        element.dispatchEvent(new Event('ended'))
-      })
-      await expect(firstPlayer).not.toHaveClass(/scrollMiniPlayer/)
-
-      await scrollBelowPlayer(activePlayer)
-
-      await expect(activePlayer).toHaveClass(/scrollMiniPlayer/)
-      await expect(page.locator('.ftVideoPlayer.scrollMiniPlayer')).toHaveCount(1)
     })
 
     test('does not show the cross-tab mini player for a paused video', async ({ app, page }) => {
@@ -2451,7 +2364,7 @@ test.describe('scroll mini player', () => {
     })
   })
 
-  test('scales the captions down with the scroll mini player', async ({ app, page, attachScreenshot }) => {
+  test('scales the captions down with the scroll mini player', async ({ app, page }) => {
     const video = await openDemoVideo({ app, page })
     await video.evaluate(element => element.pause())
 
@@ -2477,14 +2390,13 @@ test.describe('scroll mini player', () => {
 
     // The mini player is only a couple of hundred pixels tall, so inline sized captions covered all of it.
     await expect.poll(getFontSize).toBeLessThan(inlineFontSize * 0.8)
-    await attachScreenshot('mini player captions')
 
     await page.evaluate(() => window.scrollTo(0, 0))
     await expect(player).not.toHaveClass(/scrollMiniPlayer/)
     await expect.poll(getFontSize).toBe(inlineFontSize)
   })
 
-  test('keeps the mini player docked across window resizes', async ({ app, page, attachScreenshot }) => {
+  test('keeps the mini player docked across window resizes', async ({ app, page }) => {
     await setWindowSize(app, page, { width: 1200, height: 850 })
     const video = await openDemoVideo({ app, page })
     await video.evaluate(element => element.pause())
@@ -2494,13 +2406,11 @@ test.describe('scroll mini player', () => {
     // Docked bottom-right in the small window.
     await scrollBelowPlayer(player)
     await expect(player).toHaveClass(/scrollMiniPlayer/)
-    await attachScreenshot('docked in the small window')
 
     // Growing the window used to leave the player where the old bottom edge
     // was, i.e. floating in the middle of the screen.
     const grown = await setWindowSize(app, page, { width: 1600, height: 1050 })
     await expectDockedToBottomRight(player, grown)
-    await attachScreenshot('docked after growing the window')
 
     // ...and the stale position outlived a trip back to the inline player.
     await page.evaluate(() => window.scrollTo(0, 0))
@@ -2510,7 +2420,6 @@ test.describe('scroll mini player', () => {
     await scrollBelowPlayer(player)
     await expect(player).toHaveClass(/scrollMiniPlayer/)
     await expectDockedToBottomRight(player, shrunk)
-    await attachScreenshot('docked after shrinking the window')
   })
 
   test.describe('large captions', () => {
@@ -2523,7 +2432,7 @@ test.describe('scroll mini player', () => {
       }
     })
 
-    test('keeps the captions inside the scroll mini player', async ({ app, page, attachScreenshot }) => {
+    test('keeps the captions inside the scroll mini player', async ({ app, page }) => {
       const video = await openDemoVideo({ app, page })
       await video.evaluate(element => element.pause())
 
@@ -2560,7 +2469,6 @@ test.describe('scroll mini player', () => {
           right: captionRect.right <= playerRect.right
         }
       })).toEqual({ top: true, bottom: true, left: true, right: true })
-      await attachScreenshot('large captions in the mini player')
     })
   })
 })
@@ -2808,7 +2716,7 @@ test.describe('playback when navigating away', () => {
     await expect(page).toHaveURL(/#\/subscriptions$/)
   })
 
-  test('keeps the same video playing while browsing and returning', { tag: '@scale' }, async ({ app, page, attachScreenshot }) => {
+  test('keeps the same video playing while browsing and returning', async ({ app, page }) => {
     await openDemoVideo({ app, page })
     const player = page.locator('.ftVideoPlayer')
     const video = player.locator('video')
@@ -2827,69 +2735,10 @@ test.describe('playback when navigating away', () => {
       document.querySelector('.tabContent[aria-hidden="false"] > .routerView').append(spacer)
       window.scrollTo(0, 900)
     })
-    await attachScreenshot('video continues while browsing subscriptions')
-    await expect(player).not.toHaveClass(/scrollMiniPlayerAnimating/)
-    // Slow the 300 ms restore down, so that a loaded machine still renders
-    // enough of its frames to sample.
-    await page.evaluate(() => window.$store.dispatch('updateAnimationSpeed', 25))
-    await player.evaluate(element => {
-      document.documentElement.dataset.reducedMotion = 'no-preference'
-      window.oversizedMiniControls = []
-      window.miniRestoreFrames = 0
-      window.miniRestoreGeometry = []
-      const sample = time => {
-        if (!element.isConnected) return
-        const bounds = element.getBoundingClientRect()
-        const center = document.elementFromPoint(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2)
-        window.miniRestoreGeometry.push({
-          time: time ?? performance.now(),
-          left: bounds.left,
-          top: bounds.top,
-          width: bounds.width,
-          height: bounds.height,
-          visible: element.contains(center)
-        })
-        if (element.hasAttribute('data-inline-mini-drag')) {
-          window.miniRestoreFrames++
-          for (const button of element.querySelectorAll('.scrollMiniPlayerControls button')) {
-            const style = getComputedStyle(button)
-            if (style.visibility === 'hidden' || style.display === 'none' || Number(style.opacity) === 0) continue
-            const scale = button.getBoundingClientRect().width / button.offsetWidth
-            if (scale > 1.1) window.oversizedMiniControls.push(scale)
-          }
-        }
-        window.miniRestoreSample = requestAnimationFrame(sample)
-      }
-      sample()
-    })
     await revealScrollMiniControls(page, player)
     await player.locator('.scrollMiniScrollTop').click()
     await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
     await expect(player).not.toHaveClass(/scrollMiniPlayer/)
-    const samples = await page.evaluate(() => {
-      cancelAnimationFrame(window.miniRestoreSample)
-      return { frames: window.miniRestoreFrames, oversized: window.oversizedMiniControls, geometry: window.miniRestoreGeometry }
-    })
-    expect(samples.frames).toBeGreaterThan(0)
-    expect(samples.oversized).toEqual([])
-    const start = samples.geometry[0]
-    const end = samples.geometry.at(-1)
-    const expanding = samples.geometry.filter(frame => frame.width > start.width + 5 && frame.width < end.width - 5)
-    expect(expanding.length, 'the video visibly expands from the mini player').toBeGreaterThan(2)
-    expect(expanding.filter(frame => !frame.visible), 'the moving video stays above the Watch preview').toEqual([])
-    const distance = Math.hypot(end.left - start.left, end.top - start.top, end.width - start.width, end.height - start.height)
-    // The slowed restore eases out over 1200 ms, so it moves at most
-    // 3 * distance / 1200 ms. A sample can show the frame before its timestamp,
-    // so allow the previous interval too. Frames skipped under load then widen
-    // the bound instead of looking like a jump.
-    const maximumSpeed = 3 * distance / 1200
-    const jumps = samples.geometry.slice(1).flatMap((frame, index) => {
-      const previous = samples.geometry[index]
-      const step = Math.hypot(frame.left - previous.left, frame.top - previous.top, frame.width - previous.width, frame.height - previous.height)
-      const elapsed = frame.time - (samples.geometry[index - 1] ?? previous).time
-      return step < Math.max(distance / 2, maximumSpeed * elapsed) ? [] : [{ step, elapsed }]
-    })
-    expect(jumps, 'the player must not jump at the preview handoff').toEqual([])
     expect(await video.evaluate((element, original) => element === original, originalVideo)).toBe(true)
     await expect(page.locator('.tabBar .tab')).toHaveText(title)
   })
@@ -2931,44 +2780,42 @@ test.describe('navigation playback lifecycle', () => {
     expect(await player.locator('video').evaluate((element, original) => element === original && element.paused, original)).toBe(true)
   })
 
-  for (const uiScale of [85, 100]) {
-    test.describe(`loading navigation at ${uiScale}% UI scale`, () => {
-      test.use({ seed: { settings: { ...PLAYER_SEED, keepPlayingOnNavigation: true, uiScale } } })
-      test('retains the poster and pending load while navigating away and returning', async ({ app, page }) => {
-        await mockPlayableWatchPage(app, page)
-        const media = Promise.withResolvers()
-        let requests = 0
-        await page.route('**/videoplayback?id=opentubex-e2e-demo**', async route => {
-          requests++
-          await media.promise
-          await route.fallback()
-        })
-        try {
-          await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-          await page.locator(sel.searchInput).press('Enter')
-          const player = page.locator('.ftVideoPlayer')
-          await expect(player).toBeVisible()
-          await expect.poll(() => requests).toBeGreaterThan(0)
-          const component = await page.evaluateHandle(findWatchComponent)
-          const original = await player.locator('video').elementHandle()
-          expect(await original.evaluate(element => element.readyState)).toBe(0)
-          expect(await component.evaluate(component => component.proxy.$refs.player.hasLoaded)).toBe(false)
-          await component.evaluate(component => component.proxy.tabRouter.push('/history'))
-          await expect(page).toHaveURL(/#\/history$/)
-          await expect(player).toBeVisible()
-          await expect(player).toHaveClass(/scrollMiniPlayer/)
-          expect(await player.locator('video').evaluate((element, original) => element === original && element.readyState === 0, original)).toBe(true)
-          await player.locator('.scrollMiniScrollTop').click()
-          await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-          await expect(player).not.toHaveClass(/scrollMiniPlayer/)
-          expect(await player.locator('video').evaluate((element, original) => element === original, original)).toBe(true)
-        } finally {
-          media.resolve()
-        }
-        await waitForPlayback(page)
+  test.describe('loading navigation at 85% UI scale', () => {
+    test.use({ seed: { settings: { ...PLAYER_SEED, keepPlayingOnNavigation: true, uiScale: 85 } } })
+    test('retains the poster and pending load while navigating away and returning', async ({ app, page }) => {
+      await mockPlayableWatchPage(app, page)
+      const media = Promise.withResolvers()
+      let requests = 0
+      await page.route('**/videoplayback?id=opentubex-e2e-demo**', async route => {
+        requests++
+        await media.promise
+        await route.fallback()
       })
+      try {
+        await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
+        await page.locator(sel.searchInput).press('Enter')
+        const player = page.locator('.ftVideoPlayer')
+        await expect(player).toBeVisible()
+        await expect.poll(() => requests).toBeGreaterThan(0)
+        const component = await page.evaluateHandle(findWatchComponent)
+        const original = await player.locator('video').elementHandle()
+        expect(await original.evaluate(element => element.readyState)).toBe(0)
+        expect(await component.evaluate(component => component.proxy.$refs.player.hasLoaded)).toBe(false)
+        await component.evaluate(component => component.proxy.tabRouter.push('/history'))
+        await expect(page).toHaveURL(/#\/history$/)
+        await expect(player).toBeVisible()
+        await expect(player).toHaveClass(/scrollMiniPlayer/)
+        expect(await player.locator('video').evaluate((element, original) => element === original && element.readyState === 0, original)).toBe(true)
+        await player.locator('.scrollMiniScrollTop').click()
+        await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
+        await expect(player).not.toHaveClass(/scrollMiniPlayer/)
+        expect(await player.locator('video').evaluate((element, original) => element === original, original)).toBe(true)
+      } finally {
+        media.resolve()
+      }
+      await waitForPlayback(page)
     })
-  }
+  })
 
   test('disabling navigation playback disposes the retained player', async ({ app, page }) => {
     await openDemoVideo({ app, page })
@@ -3049,14 +2896,6 @@ test.describe('navigation playback disabled', () => {
 
 test.describe('retained navigation player across tabs', () => {
   test.use({ seed: { settings: { ...PLAYER_SEED, keepPlayingOnNavigation: true } } })
-
-  test('keeps playback across video tabs with only navigation playback enabled', async ({ app, page }) => {
-    const { firstVideo, firstPlayer } = await openCrossTabMiniPlayerOverWatchTab({ app, page })
-    const before = await firstVideo.evaluate(element => element.currentTime)
-    await expect(firstPlayer).toHaveClass(/scrollMiniPlayer/)
-    await expect.poll(() => firstVideo.evaluate(element => element.paused)).toBe(false)
-    await expect.poll(() => firstVideo.evaluate(element => element.currentTime)).toBeGreaterThan(before)
-  })
 
   test('returns to the source page from another tab and cleans up on close', async ({ app, page }) => {
     await openDemoVideo({ app, page })

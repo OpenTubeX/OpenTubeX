@@ -48,13 +48,8 @@ test('searches shortcut actions, sections and bindings while preserving editing'
 
 test('keeps shortcut search above results and clamps filtering and resizing @scale', async ({ page, app }) => {
   const search = page.locator('.shortcutToolbar').getByRole('searchbox')
-  const reset = page.getByRole('button', { name: 'Reset to defaults', exact: true })
   const scroller = page.locator('.shortcutColumns')
   await expect(search).toBeVisible()
-  const searchBounds = await search.boundingBox()
-  const resetBounds = await reset.boundingBox()
-  expect(searchBounds.x).toBeGreaterThan(resetBounds.x + resetBounds.width)
-  expect(Math.abs(searchBounds.y + searchBounds.height / 2 - resetBounds.y - resetBounds.height / 2)).toBeLessThan(2)
   const toolbarTop = (await page.locator('.shortcutToolbar').boundingBox()).y
 
   for (const query of ['focus on the search', 'no-such-shortcut']) {

@@ -50,14 +50,13 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
 })
 
-test('lists the first videos and counts the rest when adding many', async ({ page, attachScreenshot }) => {
+test('lists the first videos and counts the rest when adding many', async ({ page }) => {
   await showPrompt(page, [1, 2, 3, 4, 5].map(video))
   const prompt = page.getByRole('dialog', { name: 'Select a playlist to add your 5 videos to', exact: true })
 
   await expect(prompt.locator('.videoSummaryTitle')).toHaveText(['Video number 1', 'Video number 2', 'Video number 3'])
   await expect(prompt.locator('.videoSummaryMore')).toHaveText('and 2 more videos')
   await expectImagesLoaded(prompt.locator('.videoSummaryThumbnail'))
-  await attachScreenshot('add-to-playlist-many-videos')
 })
 
 test('opens the playlist sheet for one video and previews only one of many in the phone layout', async ({ app, page }) => {

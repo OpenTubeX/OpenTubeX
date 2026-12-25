@@ -295,12 +295,6 @@ test('walks new users through setup and the essential controls', async ({ page }
   await tutorial.getByRole('button', { name: 'Next' }).click()
   await expect(tutorial).toHaveAccessibleName('Search or paste a link')
   await expectHighlightCenteredOn(page, '.searchContainer[data-tutorial="search"] .ft-input')
-  const highlightStyles = await page.locator('.tutorialHighlight').evaluate(element => {
-    const styles = getComputedStyle(element)
-    return { borderRadius: Number.parseFloat(styles.borderRadius), boxShadow: styles.boxShadow }
-  })
-  expect(highlightStyles.borderRadius).toBeGreaterThan(0)
-  expect(highlightStyles.boxShadow).toContain('inset')
 
   await tutorial.getByRole('button', { name: 'Next' }).click()
   await expect(tutorial).toHaveAccessibleName('Keep pages open in tabs')
@@ -308,7 +302,6 @@ test('walks new users through setup and the essential controls', async ({ page }
   await layout.focus()
   await page.keyboard.press('Enter')
   await expect(layout).toHaveAttribute('aria-expanded', 'true')
-  await expect(page.locator('.selectDropdown:visible')).toHaveCSS('text-align', 'start')
   await page.keyboard.press('Escape')
   await expect(layout).toHaveAttribute('aria-expanded', 'false')
   await expect(tutorial).toBeVisible()

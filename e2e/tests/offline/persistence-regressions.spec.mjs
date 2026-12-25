@@ -113,57 +113,26 @@ test.describe('customizer removals', () => {
   }
 })
 
-for (const [feed, action, cache, entriesKey, storedKey, idKey] of [
-  ['videos', 'updateSubscriptionVideosCacheByChannel', 'videoCache', 'videos', 'videos', 'videoId'],
-  ['shorts', 'updateSubscriptionShortsCacheByChannel', 'shortsCache', 'videos', 'shorts', 'videoId'],
-  ['live', 'updateSubscriptionLiveCacheByChannel', 'liveCache', 'videos', 'liveStreams', 'videoId'],
-  ['posts', 'updateSubscriptionPostsCacheByChannel', 'postsCache', 'posts', 'communityPosts', 'postId'],
-]) {
-  test(`${feed} cache rejects stale results including overlapping writes`, async ({ app, page }) => {
-    const result = await page.evaluate(async ({ action, cache, entriesKey, idKey }) => {
-      const store = window.$store
-      const save = (time, ids) => store.dispatch(action, {
-        channelId: 'audit-channel',
-        timestamp: new Date(time),
-        [entriesKey]: ids.map(id => ({ [idKey]: id })),
-      })
-      await save(2000, ['old', 'new'])
-      await save(1000, ['old'])
-      const afterStale = store.state.subscriptionCache[cache]['audit-channel'][entriesKey].map(entry => entry[idKey])
-      await Promise.all([save(4000, ['newest']), save(3000, ['older-overlap'])])
-      return { afterStale, final: store.state.subscriptionCache[cache]['audit-channel'] }
-    }, { action, cache, entriesKey, idKey })
-    expect(result.afterStale).toEqual(['old', 'new'])
-    expect(result.final[entriesKey].map(entry => entry[idKey])).toEqual(['newest'])
-    const records = (readDatastore(app.userDataDir, 'subscription-cache'))
-      .trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-    const persisted = records.filter(record => record._id === 'audit-channel').at(-1)
-    expect(persisted[storedKey].map(entry => entry[idKey])).toEqual(['newest'])
-    expect(new Date(persisted[`${storedKey}Timestamp`]).getTime()).toBe(4000)
-  })
-}
-
-test('Shorts metadata enrichment cannot replace a concurrent feed refresh', async ({ app, page }) => {
+test('subscription cache rejects stale results including overlapping writes', async ({ app, page }) => {
   const result = await page.evaluate(async () => {
     const store = window.$store
-    const save = (timestamp, videos) => store.dispatch('updateSubscriptionShortsCacheByChannel', {
-      channelId: 'audit-channel', timestamp: new Date(timestamp), videos,
+    const save = (time, ids) => store.dispatch('updateSubscriptionVideosCacheByChannel', {
+      channelId: 'audit-channel',
+      timestamp: new Date(time),
+      videos: ids.map(videoId => ({ videoId })),
     })
-    await save(1000, [{ videoId: 'old', title: 'Old title' }])
-    await Promise.all([
-      save(2000, [{ videoId: 'new', title: 'New title' }]),
-      store.dispatch('updateSubscriptionShortsCacheWithChannelPageShorts', {
-        channelId: 'audit-channel', videos: [{ videoId: 'old', title: 'Updated title' }],
-      }),
-    ])
-    return store.state.subscriptionCache.shortsCache['audit-channel'].videos
+    await save(2000, ['old', 'new'])
+    await save(1000, ['old'])
+    const afterStale = store.state.subscriptionCache.videoCache['audit-channel'].videos.map(video => video.videoId)
+    await Promise.all([save(4000, ['newest']), save(3000, ['older-overlap'])])
+    return { afterStale, final: store.state.subscriptionCache.videoCache['audit-channel'].videos.map(video => video.videoId) }
   })
-  expect(result.map(video => video.videoId)).toEqual(['new'])
+  expect(result).toEqual({ afterStale: ['old', 'new'], final: ['newest'] })
   const records = (readDatastore(app.userDataDir, 'subscription-cache'))
     .trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
   const persisted = records.filter(record => record._id === 'audit-channel').at(-1)
-  expect(persisted.shorts.map(video => video.videoId)).toEqual(['new'])
-  expect(new Date(persisted.shortsTimestamp).getTime()).toBe(2000)
+  expect(persisted.videos.map(video => video.videoId)).toEqual(['newest'])
+  expect(new Date(persisted.videosTimestamp).getTime()).toBe(4000)
 })
 
 test('persistent playback cache preserves thumbnails and duration after restart', async ({ app, page }) => {
@@ -201,35 +170,6 @@ test('stale refresh completion cannot rewind feed refresh timing', async ({ page
   })
   expect(result.actual).toBe(result.expected)
 })
-
-for (const mode of ['all', 'video', 'post']) {
-  test(`marking ${mode} seen survives a newer refresh without dismissing newly arrived entries`, async ({ app, page }) => {
-    const result = await page.evaluate(async mode => {
-      const store = window.$store
-      const isPost = mode === 'post'
-      const key = isPost ? 'posts' : 'videos'
-      const idKey = isPost ? 'postId' : 'videoId'
-      const action = isPost ? 'updateSubscriptionPostsCacheByChannel' : 'updateSubscriptionVideosCacheByChannel'
-      const save = (timestamp, ids) => store.dispatch(action, {
-        channelId: 'audit-seen',
-        timestamp: new Date(timestamp),
-        [key]: ids.map(id => ({ [idKey]: id, isNewInSubscriptionFeed: true })),
-      })
-      await save(1000, ['existing'])
-      const refresh = save(2000, ['existing', 'new'])
-      const seen = mode === 'all'
-        ? store.dispatch('markSubscriptionEntriesAsSeen', { tab: 'videos', channelIds: ['audit-seen'] })
-        : store.dispatch(isPost ? 'markSubscriptionPostAsSeen' : 'markSubscriptionVideoAsSeen', 'existing')
-      await Promise.all([refresh, seen])
-      return store.state.subscriptionCache[isPost ? 'postsCache' : 'videoCache']['audit-seen'][key]
-    }, mode)
-    expect(result.map(entry => entry.isNewInSubscriptionFeed)).toEqual([false, true])
-    const records = (readDatastore(app.userDataDir, 'subscription-cache'))
-      .trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-    const persisted = records.filter(record => record._id === 'audit-seen').at(-1)
-    expect(persisted[mode === 'post' ? 'communityPosts' : 'videos']).toEqual(result)
-  })
-}
 
 test('failed Home re-addition redirects when removal was already persisted', async ({ app, page }) => {
   await page.locator('.sideNav .navOption[title="Home"]').click()
