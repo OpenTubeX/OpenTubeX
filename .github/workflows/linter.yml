@@ -96,8 +96,16 @@ jobs:
     - *pnpm-cache-dir
     - *restore-pnpm-cache
     - *pnpm-install
+    # Without FFmpeg, the tests of merged DLNA streams skip themselves
+    - name: Install FFmpeg
+      run: bash _scripts/github/install-ffmpeg.sh
+      shell: bash
     - name: Run unit tests
       run: pnpm run test:unit
+      shell: bash
+    # Not a unit test, as it searches the local network for renderers
+    - name: Test DLNA discovery and casting
+      run: node --test tests/integration/dlna-local.test.mjs
       shell: bash
 
   native-tests:
