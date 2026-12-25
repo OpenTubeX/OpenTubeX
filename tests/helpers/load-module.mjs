@@ -44,11 +44,12 @@ const shakaModule = { default: new Proxy({}, { get: (_, name) => loadShaka()[nam
 /** Names of functions whose results are used as objects right away. */
 const FACTORY = /^(?:use|create)[A-Z]|^get\w*Service$/
 
-/** What isn't there because a load doesn't need it: a function, a class, and an empty ref whose properties are the same. */
+/** What isn't there because a load doesn't need it: a function, a class, an empty list, and an empty ref whose properties are the same. */
 export const inert = new Proxy(function () {}, {
   set: () => true,
   get(_, name) {
     if (name === Symbol.toPrimitive) return () => ''
+    if (name === Symbol.iterator) return () => [].values()
     if (typeof name === 'symbol' || /^(?:value|then|__v_.*)$/.test(name)) return undefined
     return FACTORY.test(name) ? () => inert : inert
   },
@@ -57,7 +58,10 @@ globalThis.__testLoader = {
   loads,
   standIns,
   inert,
-  withBindings: (value, bindings) => Object.defineProperties({ ...value }, Object.getOwnPropertyDescriptors(bindings)),
+  // A composable can also return an array, a function, or an instance of a class.
+  withBindings: (value, bindings) => value === undefined || Object.getPrototypeOf(value) === Object.prototype
+    ? Object.defineProperties({ ...value }, Object.getOwnPropertyDescriptors(bindings))
+    : value,
 }
 let nextLoad = 0
 
@@ -203,7 +207,7 @@ function rewrite(file, key, { isRoot, isComponent }) {
     bindings = `\nexport const __bindings = ${accessors([...provided, ...isComponent ? [] : analysis.declared])}`
     source = exposeComposables(source, key)
     if (isComponent) source = source.replace(/^ {2}setup\(.*\) \{$/m, start => `${start} ${functions}`)
-    else bindings += `\n${functions}`
+    else scope += functions
   }
   /** @type {Map<string, string[]>} */
   const importedNames = new Map()

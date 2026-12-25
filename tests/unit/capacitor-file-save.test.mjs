@@ -1,32 +1,28 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
-import { loadPlatformFiles, loadPlatformFolders } from '../helpers/platform-files.mjs'
-import { connectPlayerScope, playerStatement } from '../helpers/player-source.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
+import { setUpComponent } from '../helpers/mount-component.mjs'
+import { runPlayerComposables } from '../helpers/player-composables.mjs'
 
-const source = await readFile(new URL('../../src/renderer/helpers/utils.js', import.meta.url), 'utf8')
-const saveSource = source.match(/export async function writeFileWithPicker\([\s\S]*?^\}/m)[0].replace('export ', '')
+const loadUtils = stand => loadModule('src/renderer/helpers/utils.js', stand)
 
-function loadPicker(saveAndroidFile, overrides = {}) {
-  const globals = {
+async function loadPicker(saveAndroidFile, stand = {}) {
+  const { writeFileWithPicker } = await loadUtils({
     process: { env: { IS_CAPACITOR: true } },
     window: {},
-    Blob,
     URL: { createObjectURL: () => 'blob:screenshot', revokeObjectURL() {} },
     document: { createElement: () => ({ click() {} }) },
     setTimeout: callback => callback(),
     saveAndroidFile,
-    ...overrides,
-  }
-  globals.files = loadPlatformFiles(globals)
-  return vm.runInNewContext(`${saveSource}\nwriteFileWithPicker`, globals)
+    ...stand,
+  })
+  return writeFileWithPicker
 }
 
 test('Android screenshot saving reaches native file export with the original filename, PNG bytes and chosen folder', async () => {
   const calls = []
   const image = new Blob(['PNG bytes'], { type: 'image/png' })
-  const save = loadPicker(async (...args) => { calls.push(args); return true })
+  const save = await loadPicker(async (...args) => { calls.push(args); return true })
 
   const directory = 'content://documents/tree/primary%3APictures%2FScreenshots'
 
@@ -37,7 +33,7 @@ test('Android screenshot saving reaches native file export with the original fil
 test('native exports resolve deferred backup content before calling the bridge', async () => {
   const calls = []
   const archive = new Blob(['ZIP bytes'], { type: 'application/zip' })
-  const save = loadPicker(async (...args) => { calls.push(args); return true })
+  const save = await loadPicker(async (...args) => { calls.push(args); return true })
   assert.equal(await save('backup.zip', async () => archive, 'Backup', 'application/zip', '.zip'), true)
   assert.deepEqual(calls, [['backup.zip', archive, 'application/zip', undefined]])
 })
@@ -45,7 +41,7 @@ test('native exports resolve deferred backup content before calling the bridge',
 test('browsers without a save picker download deferred backup content', async () => {
   const archive = new Blob(['ZIP bytes'], { type: 'application/zip' })
   const downloads = []
-  const save = loadPicker(() => assert.fail('Browser export must not call the Android bridge'), {
+  const save = await loadPicker(() => assert.fail('Browser export must not call the Android bridge'), {
     process: { env: {} },
     URL: { createObjectURL: blob => { assert.equal(blob, archive); return 'blob:backup' }, revokeObjectURL() {} },
     document: { createElement: () => ({ click() { downloads.push(this.download) } }) },
@@ -54,18 +50,14 @@ test('browsers without a save picker download deferred backup content', async ()
   assert.deepEqual(downloads, ['backup.zip'])
 })
 
-const storageSource = (await readFile(new URL('../../src/renderer/helpers/androidStorage.js', import.meta.url), 'utf8'))
-  .replace(/^import .*\n/gm, '').replace(/^export /gm, '')
-
 for (const [name, mimeType, content] of [
   ['screenshot.png', 'image/png', new Blob([new Uint8Array([0, 128, 255])], { type: 'image/png' })],
   ['transcript.txt', 'text/plain', 'Grüße 日本語 🎥\n'],
 ]) {
   test(`native export preserves the exact bytes of ${name}`, async () => {
     const writes = []
-    const save = vm.runInNewContext(`${storageSource}\nsaveAndroidFile`, {
-      process: { env: { IS_CAPACITOR: true } },
-      Blob,
+    const { saveAndroidFile: save } = await loadModule('src/renderer/helpers/androidStorage.js', {
+      process: { env: { IS_CAPACITOR: true, IS_ANDROID: true } },
       blobToDataUrl: async blob => `data:${blob.type};base64,${Buffer.from(await blob.arrayBuffer()).toString('base64')}`,
       registerPluginOnce: () => ({ saveFile: async options => { writes.push(options); return { saved: true } } }),
     })
@@ -78,9 +70,13 @@ for (const [name, mimeType, content] of [
   })
 }
 
-const screenshotSource = playerStatement('async function takeScreenshot(')
+const loadFolders = async (store, chooseAndroidDirectory) => (await loadModule('src/renderer/platform/folders.js', {
+  process: { env: { IS_CAPACITOR: true } },
+  store,
+  chooseAndroidDirectory,
+})).folders
 
-function loadScreenshot({ directory = 'content://documents/tree/screenshots', chosenDirectory, mode = 'default_folder', image = new Blob(['frame'], { type: 'image/png' }) } = {}) {
+async function loadScreenshot({ directory = 'content://documents/tree/screenshots', chosenDirectory, mode = 'default_folder', image = new Blob(['frame'], { type: 'image/png' }) } = {}) {
   const saved = []
   const copied = []
   const settings = []
@@ -93,32 +89,28 @@ function loadScreenshot({ directory = 'content://documents/tree/screenshots', ch
       settings.push([action, value])
     },
   }
-  const chooseAndroidDirectory = async () => chosenDirectory
-  const takeScreenshot = vm.runInNewContext(`${screenshotSource}\ntakeScreenshot`, connectPlayerScope({
+  const { takeScreenshot } = await runPlayerComposables(['useScreenshots'], {
     process: { env: { IS_CAPACITOR: true, IS_ANDROID: true, IS_NATIVE: true } },
     video: { value: video },
     timestampNote: { value: null },
     automaticResumeCanceled: false,
-    capturePlayerFrame: async source => source,
     playMedia: element => element?.play(),
     screenshotMode: { value: mode },
     screenshotFormat: { value: 'png' },
     screenshotQuality: { value: 95 },
     props: { videoId: 'video' },
     store,
-    folders: loadPlatformFolders({ process: { env: { IS_CAPACITOR: true } }, store, chooseAndroidDirectory }),
+    folders: await loadFolders(store, async () => chosenDirectory),
     writeFileWithPicker: async (...args) => { saved.push(args); return true },
     copyToClipboard: async content => copied.push(content),
     showToast: toast => toasts.push(toast.message),
-    t: key => key,
-    console,
     document: { createElement: () => ({ getContext: () => ({ drawImage() {} }), toBlob: callback => callback(image), remove() {} }) },
-  }))
+  })
   return { takeScreenshot, saved, copied, settings, video, toasts }
 }
 
 test('the player saves screenshots automatically to its configured Android folder', async () => {
-  const state = loadScreenshot()
+  const state = await loadScreenshot()
   await state.takeScreenshot()
   assert.equal(state.saved[0][7], 'content://documents/tree/screenshots')
   assert.deepEqual(state.settings, [])
@@ -128,14 +120,14 @@ test('the player saves screenshots automatically to its configured Android folde
 })
 
 test('the first automatic screenshot asks for a folder and remembers the selection', async () => {
-  const state = loadScreenshot({ directory: '', chosenDirectory: 'content://documents/tree/new' })
+  const state = await loadScreenshot({ directory: '', chosenDirectory: 'content://documents/tree/new' })
   await state.takeScreenshot()
   assert.deepEqual(state.settings, [['updateScreenshotFolderPath', 'content://documents/tree/new']])
   assert.equal(state.saved[0][7], 'content://documents/tree/new')
 })
 
 test('canceling initial folder selection saves nothing and restores playback', async () => {
-  const state = loadScreenshot({ directory: '' })
+  const state = await loadScreenshot({ directory: '' })
   await state.takeScreenshot()
   assert.deepEqual(state.saved, [])
   assert.deepEqual(state.toasts, [])
@@ -143,26 +135,22 @@ test('canceling initial folder selection saves nothing and restores playback', a
 })
 
 test('a failed screenshot encode is reported instead of copied', async () => {
-  const state = loadScreenshot({ mode: 'clipboard', image: null })
+  const state = await loadScreenshot({ mode: 'clipboard', image: null })
   await state.takeScreenshot()
   assert.deepEqual(state.copied, [])
   assert.deepEqual(state.toasts, ['Screenshot Error'])
 })
 
 test('Android screenshot settings offer automatic saving and persist the chosen folder', async () => {
-  const source = await readFile(new URL('../../src/renderer/components/Settings/Playback/PlayerSettings.vue', import.meta.url), 'utf8')
-  const fragment = source.slice(source.indexOf('const screenshotModeNames'), source.indexOf('const screenshotFilenamePattern'))
   const changes = []
   const store = { getters: {}, dispatch: async (...args) => changes.push(args) }
-  const chooseAndroidDirectory = async () => 'content://documents/tree/chosen'
-  const controls = vm.runInNewContext(`${fragment}\n({ screenshotModeValues, chooseScreenshotFolder })`, {
-    process: { env: { IS_CAPACITOR: true, IS_NATIVE: true } },
-    computed: callback => ({ get value() { return callback() } }),
-    useSetting: () => ({ value: undefined }),
-    t: key => key,
-    store,
-    folders: loadPlatformFolders({ process: { env: { IS_CAPACITOR: true } }, store, chooseAndroidDirectory }),
-    showToast: () => assert.fail('Selecting a valid folder should succeed'),
+  const controls = await setUpComponent('src/renderer/components/Settings/Playback/PlayerSettings.vue', {
+    stand: {
+      process: { env: { IS_CAPACITOR: true, IS_NATIVE: true } },
+      store,
+      folders: await loadFolders(store, async () => 'content://documents/tree/chosen'),
+      showToast: () => assert.fail('Selecting a valid folder should succeed'),
+    },
   })
   assert.ok(controls.screenshotModeValues.value.includes('default_folder'))
   await controls.chooseScreenshotFolder()
@@ -171,7 +159,7 @@ test('Android screenshot settings offer automatic saving and persist the chosen 
 
 test('desktop save dialogs still write and close their file stream', async () => {
   const writes = []
-  const save = loadPicker(() => assert.fail('Desktop must not call the Android bridge'), {
+  const save = await loadPicker(() => assert.fail('Desktop must not call the Android bridge'), {
     process: { env: { IS_ELECTRON: true } },
     window: {
       showSaveFilePicker: async () => ({
@@ -185,17 +173,10 @@ test('desktop save dialogs still write and close their file stream', async () =>
   assert.deepEqual(writes, ['{}', 'closed'])
 })
 
-const readSource = source.match(/export async function readFileWithPicker\([\s\S]*?^\}/m)[0].replace('export ', '')
-
-function loadPickers(globals) {
-  const files = loadPlatformFiles(globals)
-  return vm.runInNewContext(`${readSource}\n({ readFileWithPicker, pickFileWithPicker: (description, acceptedTypes) => files.pickFile({ description, acceptedTypes }) })`, { ...globals, files })
-}
-
 test('iOS can select exported database files whose extension WebKit does not recognize', async () => {
   const file = { name: 'history.db', text: async () => '{"videoId":"fixture"}\n' }
   let accept
-  const { readFileWithPicker: read } = loadPickers({
+  const { readFileWithPicker: read } = await loadUtils({
     process: { env: { IS_CAPACITOR: true, IS_IOS: true } },
     window: { addEventListener() {} },
     document: {
@@ -213,7 +194,7 @@ test('iOS can select exported database files whose extension WebKit does not rec
 
 test('Android can select files whose extensions it has no MIME types for', async () => {
   const accepts = []
-  const { pickFileWithPicker: pick } = loadPickers({
+  const { files } = await loadModule('src/renderer/platform/files.js', {
     process: { env: { IS_CAPACITOR: true } },
     window: { addEventListener() {} },
     document: {
@@ -223,6 +204,7 @@ test('Android can select files whose extensions it has no MIME types for', async
       })
     },
   })
+  const pick = (description, acceptedTypes) => files.pickFile({ description, acceptedTypes })
   // Subtitle files on Android 8
   assert.equal((await pick('Subtitle files', { 'text/vtt': '.vtt', 'application/x-subrip': '.srt' })).name, 'movie.srt')
   // OPML exports from podcast apps such as AntennaPod

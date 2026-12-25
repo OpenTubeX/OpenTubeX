@@ -1,33 +1,22 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 
 import { getProfileWithUpdatedSubscriptionDetails } from '../../src/renderer/helpers/subscription-profile-details.js'
-import { DEFAULT_PROFILE_ICON } from '../../src/renderer/helpers/profileIcons.js'
-import { copySubscriptionChannelSettings, getChannelWithUpdatedSettings, getNextSubscriptionSettingsTimestamp, isValidSubscriptionSettingsTimestamp } from '../../src/renderer/helpers/subscription-channels.js'
 import { getSubscriptionSettingsForSync } from '../../src/renderer/helpers/subscription-settings-sync.js'
 import { mergeSettingItemsEntry } from '../../src/renderer/helpers/sync-settings-conflict.js'
-import { toRaw } from 'vue'
-import { memoryDatastore } from '../helpers/memory-datastore.mjs'
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const profileSource = await readFile(new URL('../../src/renderer/store/modules/profiles.js', import.meta.url), 'utf8')
-const handlersSource = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
-
-async function profileStore(subscriptions = [{ id: 'channel', name: 'Old name', thumbnail: '', showMembersOnly: true }]) {
-  const db = { profiles: memoryDatastore('profiles') }
+async function profileStore(t, subscriptions = [{ id: 'channel', name: 'Old name', thumbnail: '', showMembersOnly: true }]) {
+  const { db, Profiles: DBProfileHandlers } = await loadDatastoreHandlers(t)
   const profiles = ['allChannels', 'custom'].map(_id => ({
     _id,
     name: _id,
     subscriptions
   }))
   await db.profiles.insertAsync(profiles)
-  const DBProfileHandlers = vm.runInNewContext(
-    handlersSource.slice(handlersSource.indexOf('class Profiles {'), handlersSource.indexOf('class Playlists {')) + '\nProfiles',
-    { db, loadProfilesDatastore: async () => {}, copySubscriptionChannelSettings, getChannelWithUpdatedSettings, getProfileWithUpdatedSubscriptionDetails, console }
-  )
   const stores = []
-  function createStore() {
+  async function createStore() {
     const handlers = Object.create(DBProfileHandlers)
     const broadcast = (mutation, payload) => {
       for (const other of stores) {
@@ -55,25 +44,7 @@ async function profileStore(subscriptions = [{ id: 'channel', name: 'Old name', 
       broadcast('updateSubscriptionDetails', { channels, profileIds })
       return result
     }
-    const context = vm.createContext({
-      MAIN_PROFILE_ID: 'allChannels',
-      THEME_BG_COLOR: '#000000',
-      THEME_TEXT_COLOR: '#ffffff',
-      DEFAULT_PROFILE_ICON,
-      DBProfileHandlers: handlers,
-      getProfileWithUpdatedSubscriptionDetails,
-      toRaw,
-      copySubscriptionChannelSettings,
-      getChannelWithUpdatedSettings,
-      getNextSubscriptionSettingsTimestamp,
-      isValidSubscriptionSettingsTimestamp,
-      deepCopy: value => JSON.parse(JSON.stringify(value)),
-      console
-    })
-    vm.runInContext(profileSource
-      .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-      .replace('export default {', 'globalThis.profileModule = {'), context)
-    const module = context.profileModule
+    const module = (await loadModule('src/renderer/store/modules/profiles.js', { DBProfileHandlers: handlers, console }, { modules: { 'src/renderer/store/modules/settings.js': {} } })).default
     module.state.profileList = structuredClone(profiles)
     module.state.profilesLoaded = true
     const getters = new Proxy({}, { get: (_, name) => module.getters[name](module.state, getters, {}, getters) })
@@ -86,11 +57,11 @@ async function profileStore(subscriptions = [{ id: 'channel', name: 'Old name', 
     stores.push(store)
     return store
   }
-  return { db, store: createStore(), createStore, DBProfileHandlers }
+  return { db, store: await createStore(), createStore, DBProfileHandlers }
 }
 
 test('subscription writes fail after bounded contention instead of retrying indefinitely', async t => {
-  const { db, DBProfileHandlers } = await profileStore()
+  const { db, DBProfileHandlers } = await profileStore(t)
   const errors = t.mock.method(console, 'error', () => {})
   let attempts = 0
   db.profiles.updateAsync = async () => {
@@ -111,7 +82,7 @@ test('subscription writes fail after bounded contention instead of retrying inde
 
 for (const action of ['updateSubscriptionDetails', 'batchUpdateSubscriptionDetails']) {
   test(`${action} reports failed persistence without changing renderer metadata`, async t => {
-    const { db, store } = await profileStore()
+    const { db, store } = await profileStore(t)
     t.mock.method(console, 'error', () => {})
     db.profiles.updateAsync = async () => { throw new Error('Save failed') }
     const channel = { channelId: 'channel', channelName: 'New name' }
@@ -122,8 +93,8 @@ for (const action of ['updateSubscriptionDetails', 'batchUpdateSubscriptionDetai
   })
 }
 
-test('subscription details refreshed before profiles load still reach the datastore', async () => {
-  const { db, store } = await profileStore()
+test('subscription details refreshed before profiles load still reach the datastore', async t => {
+  const { db, store } = await profileStore(t)
   store.state.profilesLoaded = false
   store.state.profileList = [{ _id: 'allChannels', subscriptions: [] }]
   assert.equal(await store.dispatch('batchUpdateSubscriptionDetails', [{ channelId: 'channel', channelName: 'New name' }]), true)
@@ -139,8 +110,8 @@ test('bulk disables 939 subscriptions with one write per profile and synchronize
     feedTypes: index % 2 ? ['videos'] : ['shorts', 'live'],
     dailyVideoLimit: index % 3 + 1
   }))
-  const { db, store, createStore } = await profileStore(subscriptions)
-  const other = createStore()
+  const { db, store, createStore } = await profileStore(t, subscriptions)
+  const other = await createStore()
   const write = t.mock.method(db.profiles, 'updateAsync')
   assert.equal(await store.dispatch('batchUpdateChannelSettings', subscriptions.map(channel => ({
     channelId: channel.id, settings: { showMembersOnly: false }
@@ -170,8 +141,8 @@ test('bulk edits keep one channel’s future timestamp out of other channels’ 
   const subscriptions = ['first', 'second'].map(id => ({
     id, showMembersOnly: true, subscriptionSettingsUpdatedAt: now - 1000
   }))
-  const { db, store, createStore } = await profileStore(subscriptions)
-  const other = createStore()
+  const { db, store, createStore } = await profileStore(t, subscriptions)
+  const other = await createStore()
   const profile = store.state.profileList[1]
   profile.subscriptions = structuredClone(profile.subscriptions)
   profile.subscriptions[0].subscriptionSettingsUpdatedAtByField = { showMembersOnly: future }
@@ -218,7 +189,7 @@ for (const action of ['batchUpdateChannelSettings', 'updateChannelSettings']) {
       subscriptionSettingsUpdatedAtByField: { showMembersOnly: 1e300 }
     })
     for (const subscription of subscriptions) {
-      const { db, store } = await profileStore([subscription])
+      const { db, store } = await profileStore(t, [subscription])
       const write = t.mock.method(db.profiles, 'updateAsync')
       const update = { channelId: 'channel', settings: { showMembersOnly: false } }
       assert.equal(await store.dispatch(action, action === 'batchUpdateChannelSettings' ? [update] : update), false)
@@ -237,8 +208,8 @@ for (const action of ['batchUpdateChannelSettings', 'updateChannelSettings']) {
     assert.ok(errors.mock.calls.every(call => /Invalid subscription settings timestamp/.test(call.arguments[0].message)))
   })
 
-  test(`${action} saves an edit queued before a switch to a separate profile in the profiles it was made in`, async () => {
-    const { db, store } = await profileStore()
+  test(`${action} saves an edit queued before a switch to a separate profile in the profiles it was made in`, async t => {
+    const { db, store } = await profileStore(t)
     const separate = { _id: 'separate', name: 'separate', separate: true, subscriptions: [{ id: 'channel', showMembersOnly: true }] }
     await db.profiles.insertAsync(structuredClone(separate))
     store.state.profileList.push(structuredClone(separate))
@@ -252,13 +223,13 @@ for (const action of ['batchUpdateChannelSettings', 'updateChannelSettings']) {
     }
   })
 
-  test(`${action} applies repeated explicit edits despite future saved timestamps`, async () => {
+  test(`${action} applies repeated explicit edits despite future saved timestamps`, async t => {
     const future = Date.now() + 86400000
     const subscriptions = ['first', 'second'].map(id => ({
       id, showMembersOnly: true, dailyVideoLimit: 7, subscriptionSettingsUpdatedAt: future
     }))
-    const { db, store, createStore } = await profileStore(subscriptions)
-    const other = createStore()
+    const { db, store, createStore } = await profileStore(t, subscriptions)
+    const other = await createStore()
     // A custom profile can have a newer observed field time than the primary copy.
     const profile = store.state.profileList[1]
     profile.subscriptions = structuredClone(profile.subscriptions)
@@ -291,8 +262,8 @@ for (const dailyVideoLimit of [7, undefined]) {
     const subscriptions = ['first', 'second'].map(id => ({
       id, name: id, showMembersOnly: true, dailyVideoLimit: 3, feedTypes: ['shorts']
     }))
-    const { db, store, createStore } = await profileStore(subscriptions)
-    const other = createStore()
+    const { db, store, createStore } = await profileStore(t, subscriptions)
+    const other = await createStore()
     const old = { value: getSubscriptionSettingsForSync(store.state.profileList[0]) }
     const laterUpdatedAt = Date.now() + 1000
     let remoteEntry
@@ -349,8 +320,8 @@ for (const timestampOffset of [0, 1000]) {
       const subscriptions = ['first', 'second'].map(id => ({
         id, showMembersOnly: true, dailyVideoLimit: 7, feedTypes: ['shorts']
       }))
-      const { db, store, createStore } = await profileStore(subscriptions)
-      const other = createStore()
+      const { db, store, createStore } = await profileStore(t, subscriptions)
+      const other = await createStore()
       const laterUpdatedAt = now + timestampOffset
       const update = db.profiles.updateAsync.bind(db.profiles)
       let changed = false
@@ -380,8 +351,8 @@ for (const timestampOffset of [0, 1000]) {
 for (const removeAll of [false, true]) {
   test(`a queued bulk edit keeps surviving updates after unsubscribe, all removed: ${removeAll}`, async t => {
     const subscriptions = ['removed', 'remaining'].map(id => ({ id, showMembersOnly: true }))
-    const { db, store, createStore, DBProfileHandlers } = await profileStore(subscriptions)
-    const other = createStore()
+    const { db, store, createStore, DBProfileHandlers } = await profileStore(t, subscriptions)
+    const other = await createStore()
     const updates = subscriptions.map(channel => ({ channelId: channel.id, settings: { showMembersOnly: false } }))
     const profileIds = ['allChannels', 'custom']
     // Another window's unsubscribe reaches the store before the queued edit starts.
@@ -404,8 +375,8 @@ for (const removeAll of [false, true]) {
 for (const action of ['updateSubscriptionDetails', 'batchUpdateSubscriptionDetails', 'updateChannelSettings', 'batchUpdateChannelSettings']) {
   for (const failure of ['write error', 'retry exhaustion']) {
     test(`${action} synchronizes saved profiles after a later ${failure}`, async t => {
-      const { db, store, createStore } = await profileStore()
-      const other = createStore()
+      const { db, store, createStore } = await profileStore(t)
+      const other = await createStore()
       t.mock.method(console, 'error', () => {})
       const update = db.profiles.updateAsync.bind(db.profiles)
       let savedProfileId
@@ -442,9 +413,9 @@ for (const action of ['updateSubscriptionDetails', 'batchUpdateSubscriptionDetai
 }
 
 for (const settingsFirst of [true, false]) {
-  test(`a metadata refresh in another window preserves a members-only disable with settings first: ${settingsFirst}`, async () => {
-    const { db, store, createStore } = await profileStore()
-    const other = createStore()
+  test(`a metadata refresh in another window preserves a members-only disable with settings first: ${settingsFirst}`, async t => {
+    const { db, store, createStore } = await profileStore(t)
+    const other = await createStore()
     const disable = () => store.dispatch('updateChannelSettings', { channelId: 'channel', settings: { showMembersOnly: false } })
     const refresh = () => other.dispatch('batchUpdateSubscriptionDetails', [{ channelId: 'channel', channelName: 'New name' }])
     await Promise.all(settingsFirst ? [disable(), refresh()] : [refresh(), disable()])
@@ -460,8 +431,8 @@ for (const settingsFirst of [true, false]) {
 
 for (const action of ['updateSubscriptionDetails', 'batchUpdateSubscriptionDetails']) {
   for (const settingsFirst of [true, false]) {
-    test(`${action} preserves a concurrent members-only disable with settings first: ${settingsFirst}`, async () => {
-      const { db, store } = await profileStore()
+    test(`${action} preserves a concurrent members-only disable with settings first: ${settingsFirst}`, async t => {
+      const { db, store } = await profileStore(t)
       const update = { channelId: 'channel', channelName: 'New name', channelThumbnailUrl: 'https://yt3.googleusercontent.com/avatar=s88' }
       const disable = () => store.dispatch('updateChannelSettings', { channelId: 'channel', settings: { showMembersOnly: false } })
       const refresh = () => store.dispatch(action, action === 'batchUpdateSubscriptionDetails' ? [update] : update)
@@ -479,8 +450,8 @@ for (const action of ['updateSubscriptionDetails', 'batchUpdateSubscriptionDetai
 }
 
 for (const action of ['updateSubscriptionDetails', 'updateChannelSettings']) {
-  test(`${action} does not restore a subscription removed during the save`, async () => {
-    const { db, store } = await profileStore()
+  test(`${action} does not restore a subscription removed during the save`, async t => {
+    const { db, store } = await profileStore(t)
     const update = db.profiles.updateAsync.bind(db.profiles)
     let removed = false
     db.profiles.updateAsync = async (...args) => {
