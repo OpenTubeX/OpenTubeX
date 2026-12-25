@@ -134,18 +134,19 @@ extension AppTests {
             }
             XCTAssertTrue(isExcluded, "\(directory.path) is backed up")
         }
-        // The share menu's configuration sits at the App Group's root
-        if let group = HomeWidgetStore.groupContainer {
-            let configuration = ShareActionStore.configuration() ?? ShareMenuConfiguration(playlistName: "", downloads: true, scope: nil)
-            try ShareActionStore.save(configuration)
+        // The app moves the share menu's settings of earlier versions into the widgets' folder.
+        if let earlier = ShareActionStore.earlierConfigurationFile, let widgets = HomeWidgetStore.directory {
+            let file = widgets.appendingPathComponent("share-menu.json")
+            let saved = ShareActionStore.configuration() ?? ShareMenuConfiguration(playlistName: "", downloads: true, scope: nil)
+            defer { try? ShareActionStore.save(saved) }
+            let configuration = ShareMenuConfiguration(playlistName: "Earlier", downloads: false, scope: "separate-profile")
+            try? manager.removeItem(at: file)
+            try JSONEncoder().encode(configuration).write(to: earlier)
             XCTAssertEqual(ShareActionStore.configuration(), configuration)
-            let file = group.appendingPathComponent("share-menu.json")
-            XCTAssertEqual(try file.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
-            XCTAssertFalse(try manager.contentsOfDirectory(atPath: group.path).contains { $0.hasPrefix(".share-menu-") })
-            // A save that stopped before publishing leaves its staged copy, which launch removes
-            try Data("{}".utf8).write(to: group.appendingPathComponent(".share-menu-\(UUID().uuidString).json"))
-            BackupExclusion.apply()
-            XCTAssertFalse(try manager.contentsOfDirectory(atPath: group.path).contains { $0.hasPrefix(".share-menu-") })
+            try ShareActionStore.save(configuration)
+            XCTAssertFalse(manager.fileExists(atPath: earlier.path))
+            XCTAssertTrue(manager.fileExists(atPath: file.path))
+            XCTAssertEqual(ShareActionStore.configuration(), configuration)
         }
     }
 

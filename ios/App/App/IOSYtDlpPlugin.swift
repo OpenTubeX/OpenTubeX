@@ -394,7 +394,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
     public let identifier = "IOSYtDlpPlugin"
     public let jsName = "YtDlp"
     public let pluginMethods: [CAPPluginMethod] = [
-        "info", "extract", "registerMedia", "download", "list", "log", "configure", "control", "queue", "clear", "deletePartialFiles", "remove", "share", "play", "openFiles", "closeFiles", "chooseLocalTwitchVodFile", "addLocalTwitchVod", "cache", "checkUpdate", "update", "fetchRumblePage", "passRumbleChallenge"
+        "info", "extract", "registerMedia", "download", "list", "log", "configure", "control", "queue", "clear", "deletePartialFiles", "remove", "share", "play", "openFiles", "closeFiles", "chooseLocalTwitchVodFile", "addLocalTwitchVod", "cache", "fetchRumblePage", "passRumbleChallenge"
     ].map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
 
     private let exports = DispatchQueue(label: "org.opentubex.ytdlp.export", qos: .userInitiated)
@@ -766,8 +766,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
             call.reject("Invalid media URL")
             return
         }
-        let cookies = call.getString("cookies") ?? ""
-        IOSYtDlpRuntime.run(["operation": "extract", "args": args, "cookies": cookies]) { result in
+        IOSYtDlpRuntime.run(["operation": "extract", "args": args]) { result in
             DispatchQueue.main.async {
                 switch result {
                 case .success(let value): call.resolve(value)
@@ -898,7 +897,6 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         startLog(for: id)
         publish(id)
         IOSYtDlpRuntime.run(["operation": "download", "payload": payload, "args": args,
-                             "cookies": configuration["useCookies"] as? Bool == true ? configuration["cookies"] ?? "" : "",
                              "bandwidth": configuration["bandwidth"] ?? "",
                              "translateCaptions": configuration["translateCaptions"] as? Bool ?? false,
                              "concurrency": limit, "parts": parts,
@@ -1360,16 +1358,5 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         while let presented = controller.presentedViewController { controller = presented }
         let challenge = RumbleChallengeController(url: url) { call.resolve() }
         controller.present(UINavigationController(rootViewController: challenge), animated: true)
-    }
-    @objc func checkUpdate(_ call: CAPPluginCall) { call.resolve(["available": false]) }
-    @objc func update(_ call: CAPPluginCall) {
-        IOSYtDlpRuntime.run(["operation": "version"]) { result in
-            DispatchQueue.main.async {
-                switch result {
-                case .success(let info): call.resolve(["updated": false, "version": info["version"] as? String ?? ""])
-                case .failure(let error): call.reject(error.localizedDescription)
-                }
-            }
-        }
     }
 }
