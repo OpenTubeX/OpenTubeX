@@ -6,7 +6,7 @@ import { formatBytes } from '../fileSize'
 import { showToast } from '../utils'
 import { ENGINE_MAJOR_VERSION, getCatalog, getDirectionKey, MODEL_MAJOR_VERSION } from './catalog'
 import { confirmTranslationDownload, TranslationDownloadNotConfirmedError } from './downloadConfirmation'
-import { getTranslationSteps, MODEL_LANGUAGES, toModelLanguage } from './languages'
+import { getTranslationSteps, toModelLanguage } from './languages'
 import { TRANSLATION_ATTACHMENTS_HOST, TRANSLATION_DOWNLOAD_USER_AGENT } from '../../../translationDownloads'
 import {
   deleteStoredEngine,
@@ -275,13 +275,8 @@ const getModelSize = model => Object.values(model.files).reduce((sum, file) => s
  * Lists what translating the steps still needs: the downloads to start, and
  * the ones that already run for files that aren't stored yet.
  * @param {[string, string][]} steps
- * @param {() => boolean} mayFetchCatalog checked before each catalog request, as the setting can change between them
  */
-async function getMissingDownloads(steps, mayFetchCatalog) {
-  const fetchCatalog = () => {
-    if (!mayFetchCatalog()) throw new TranslationDownloadNotConfirmedError()
-    return getCatalog()
-  }
+async function getMissingDownloads(steps) {
   await engineDeletion?.catch(() => {})
   /** @type {import('./catalog').Catalog['engine'] | null} */
   let engine = null
@@ -289,7 +284,7 @@ async function getMissingDownloads(steps, mayFetchCatalog) {
   let engineDownload
   if (!hasMajorVersion((await getStoredEngine())?.version ?? null, ENGINE_MAJOR_VERSION)) {
     engineDownload = runningDownloads.get('engine')
-    if (!engineDownload) engine = (await fetchCatalog()).engine
+    if (!engineDownload) engine = (await getCatalog()).engine
   }
 
   /** @type {Promise<void>[]} */
@@ -306,7 +301,7 @@ async function getMissingDownloads(steps, mayFetchCatalog) {
       running.push(download)
       continue
     }
-    const model = (await fetchCatalog()).models.get(key)
+    const model = (await getCatalog()).models.get(key)
     if (!model) {
       const missing = source === 'en' ? target : source
       throw new Error(i18n.global.t('Text Translation.Language Not Available On Device', { language: getLanguageName(missing) }))
@@ -364,8 +359,7 @@ async function startDownloads(steps, sourceLanguage, targetLanguage, automatic) 
       if (await hasStoredFiles(steps)) return []
       throw new TranslationDownloadNotConfirmedError()
     }
-    const { engine, engineDownload, models, running } = await getMissingDownloads(steps,
-      () => !automatic || getDownloadMode() !== 'manual')
+    const { engine, engineDownload, models, running } = await getMissingDownloads(steps)
     // The setting can change while the catalog loads.
     const mode = getDownloadMode()
     if (automatic && mode === 'manual' && (engine || models.length > 0)) throw new TranslationDownloadNotConfirmedError()
@@ -431,31 +425,23 @@ async function updateInBackground(keys) {
   if (unchecked.length === 0) return
   for (const key of unchecked) checkedForUpdates.add(key)
 
-  const remaining = new Set(unchecked)
-  const stop = () => {
-    for (const key of remaining) checkedForUpdates.delete(key)
-  }
   // Updates replace stored files only. Ones that the user deleted meanwhile stay deleted.
   const deletions = new Map(unchecked.map(key => [key, modelDeletions.get(key)]))
 
   try {
     const { engine, models } = await getCatalog()
-    if (!updatesModels()) return stop()
-    if (remaining.has('engine')) {
-      const stored = engineDeletion ? null : (await getStoredEngine())?.version ?? null
-      if (!updatesModels()) return stop()
-      remaining.delete('engine')
-      if (stored !== null && stored !== engine.version && !engineDeletion) await downloadEngine(engine)
-    }
     for (const key of unchecked) {
-      if (key === 'engine') continue
-      if (!updatesModels()) return stop()
-      const model = models.get(key)
-      const stored = model ? await getStoredModelVersion(key) : null
-      if (!updatesModels()) return stop()
-      remaining.delete(key)
-      if (stored !== null && stored !== model.version && modelDeletions.get(key) === deletions.get(key)) {
-        await downloadModel(key, model)
+      if (!updatesModels()) {
+        checkedForUpdates.delete(key)
+      } else if (key === 'engine') {
+        const stored = engineDeletion ? null : (await getStoredEngine())?.version ?? null
+        if (stored !== null && stored !== engine.version && !engineDeletion) await downloadEngine(engine)
+      } else {
+        const model = models.get(key)
+        const stored = model ? await getStoredModelVersion(key) : null
+        if (stored !== null && stored !== model.version && modelDeletions.get(key) === deletions.get(key)) {
+          await downloadModel(key, model)
+        }
       }
     }
   } catch (error) {
@@ -502,17 +488,13 @@ export async function translateOnDevice(texts, sourceLanguage, targetLanguage, {
  * @param {string} language a code of `MODEL_LANGUAGES` other than English
  */
 export async function downloadLanguage(language) {
-  if (language === 'en' || !MODEL_LANGUAGES.includes(language)) {
-    throw new Error(i18n.global.t('Text Translation.Language Not Available On Device', { language: getLanguageName(language) }))
-  }
-
   // Counted like a translation, so the engine isn't deleted under it.
   activeTranslations++
-  const deletions = new Map([getDirectionKey(language, 'en'), getDirectionKey('en', language)].map(key => [key, modelDeletions.get(key)]))
+  const keys = [getDirectionKey(language, 'en'), getDirectionKey('en', language)]
+  const deletions = new Map(keys.map(key => [key, modelDeletions.get(key)]))
   try {
     await ensureEngine()
     const { models } = await getCatalog()
-    const keys = [getDirectionKey(language, 'en'), getDirectionKey('en', language)]
     // Without both directions, translating the language would still need a download later.
     if (!keys.every(key => models.has(key))) {
       throw new Error(i18n.global.t('Text Translation.Language Not Available On Device', { language: getLanguageName(language) }))
@@ -561,35 +543,24 @@ export async function keepModelsLoaded(keys) {
   const kept = pinnedModels.filter(key => stored.has(key))
   if (kept.length === 0 && keptModels.length === 0) return
   keptModels = kept
-  if (kept.length === 0) {
-    // The worker frees them once it is idle.
-    if (worker) await keptModelsRequest([])
-    scheduleIdleStop()
-    return
-  }
 
   activeTranslations++
   try {
-    // The stored models need the engine, which only downloads unasked when models update unasked.
-    await ensureEngine(updatesModels)
-    // Without a model deleted meanwhile
-    if (generation === keepLoadedRequest) await keptModelsRequest(keptModels)
+    if (kept.length > 0) {
+      // The stored models need the engine, which only downloads unasked when models update unasked.
+      await ensureEngine(updatesModels)
+      // Without a model deleted meanwhile
+      if (generation === keepLoadedRequest) await request({ type: 'keep-loaded', keys: keptModels })
+    } else if (worker) {
+      // The worker frees them once it is idle.
+      await request({ type: 'keep-loaded', keys: [] })
+    }
   } catch (error) {
     console.warn('Could not load the language models', error)
   } finally {
     activeTranslations--
   }
-}
-
-/**
- * @param {string[]} keys
- */
-async function keptModelsRequest(keys) {
-  try {
-    await request({ type: 'keep-loaded', keys })
-  } catch (error) {
-    console.warn('Could not load the language models', error)
-  }
+  scheduleIdleStop()
 }
 
 /**
