@@ -1,20 +1,13 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 
 import * as apiBackends from '../../src/apiBackends.js'
 import { createInvidiousFeedParsers } from '../../src/renderer/helpers/api/invidious-feed-parsers.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const source = (await readFile(new URL('../../src/renderer/store/modules/invidious.js', import.meta.url), 'utf8'))
-  .replace(/^import .* from .*\n/gm, '')
-  .replace('export default', 'globalThis.module =')
-const { getters, mutations } = vm.runInNewContext(`${source}; module`, {
-  ...apiBackends,
-  URL,
-  process: { env: { IS_ELECTRON: false } },
-  base64EncodeUtf8: value => Buffer.from(value).toString('base64')
-})
+const { default: { getters, mutations } } = await loadModule('src/renderer/store/modules/invidious.js', {
+  base64EncodeUtf8: value => Buffer.from(value).toString('base64'),
+}, { shallow: true, modules: { 'src/apiBackends.js': apiBackends } })
 
 /** The header the current instance receives with the saved credentials. */
 function authorization(state, credentials) {

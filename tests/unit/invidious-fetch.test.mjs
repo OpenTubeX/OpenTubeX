@@ -1,25 +1,23 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
-import { createAbortError } from '../../src/renderer/helpers/api/requestErrors.js'
-import { waitForRequest } from '../../src/renderer/helpers/api/requestWait.js'
 
-const source = readFileSync(new URL('../../src/renderer/helpers/api/invidious.js', import.meta.url), 'utf8')
-const fetchSource = source.match(/export (?:async )?function invidiousFetch\([\s\S]*?(?=\nfunction invidiousAPICall\()/)[0]
-  .replace(/^export /, '')
+import { loadModule } from '../helpers/load-module.mjs'
 
-function fixture ({ env = {}, authorization = null, serverUrl = '', getters = { getApiServerUrl: serverUrl, getApiServerAuthorization: authorization }, permission = async () => {}, request = async () => 'response', yattee = false, nativeRequest } = {}) {
-  return vm.runInNewContext(`${fetchSource.replace("await import('./capacitor-http')", 'capacitorHttp')}; invidiousFetch`, {
+const loadInvidious = (stand, options) => loadModule('src/renderer/helpers/api/invidious.js', stand, options)
+
+let sendNativeRequest
+const modules = { 'src/renderer/helpers/api/capacitor-http.js': { capacitorHttpFetch: (...request) => sendNativeRequest(...request) } }
+
+async function fixture({ env = {}, authorization = null, serverUrl = '', getters = { getApiServerUrl: serverUrl, getApiServerAuthorization: authorization }, permission = async () => {}, request = async () => 'response', yattee = false, nativeRequest } = {}) {
+  sendNativeRequest = nativeRequest
+  getters.getBackendPreference = yattee ? 'yattee' : 'invidious'
+  const { invidiousFetch } = await loadInvidious({
     process: { env },
-    createAbortError,
-    waitForRequest,
     store: { getters },
-    isYatteeBackend: () => yattee,
-    capacitorHttp: { capacitorHttpFetch: nativeRequest },
     ensureAndroidLocalNetworkAccess: permission,
     fetch: request,
-  })
+  }, { modules, reuse: true })
+  return invidiousFetch
 }
 
 test('mobile Yattee and iOS Invidious requests use native HTTP instead of the WebView', async () => {
@@ -31,7 +29,7 @@ test('mobile Yattee and iOS Invidious requests use native HTTP instead of the We
   ]) {
     const calls = []
     const signal = new AbortController().signal
-    const fetch = fixture({
+    const fetch = await fixture({
       env,
       yattee,
       serverUrl: 'http://192.168.1.2:8085',
@@ -53,7 +51,7 @@ test('authenticated Invidious API requests bypass the browser cache and preserve
   for (const authorization of ['test-account', null]) {
     let requestedOptions
     const signal = new AbortController().signal
-    const fetch = fixture({ authorization, serverUrl: 'https://instance.example', request: async (_url, options) => { requestedOptions = options; return 'response' } })
+    const fetch = await fixture({ authorization, serverUrl: 'https://instance.example', request: async (_url, options) => { requestedOptions = options; return 'response' } })
     assert.equal(await fetch('https://instance.example/api/v1/account', signal), 'response')
     assert.equal(requestedOptions.signal, signal)
     assert.equal(requestedOptions.headers?.Authorization ?? null, authorization)
@@ -70,7 +68,7 @@ test('Invidious requests send only the credentials of the server they go to', as
     getCurrentInvidiousInstanceAuthorization: 'Basic invidious',
   }
   const sent = []
-  const fetch = fixture({ getters, request: async (url, options) => { sent.push([url, options.headers?.Authorization ?? null]); return 'response' } })
+  const fetch = await fixture({ getters, request: async (url, options) => { sent.push([url, options.headers?.Authorization ?? null]); return 'response' } })
   await fetch('https://yattee.example/base/api/v1/videos/id')
   await fetch('https://invidious.example/feed/channel/UC')
   await fetch('https://yattee.example/based/api/v1/videos/id')
@@ -87,7 +85,7 @@ test('Android Invidious waits for LAN consent before its WebView request', async
   let allow
   let fetched = false
   const permission = new Promise(resolve => { allow = resolve })
-  const fetch = fixture({
+  const fetch = await fixture({
     env: { IS_CAPACITOR: true, IS_ANDROID: true, IS_NATIVE: true },
     permission: async ({ url }) => { assert.equal(url, 'http://192.168.1.2/api/v1/stats'); await permission },
     request: async () => { fetched = true; return 'response' },
@@ -100,7 +98,7 @@ test('Android Invidious waits for LAN consent before its WebView request', async
 
 test('Android Invidious never fetches a LAN instance after permission denial', async () => {
   let fetched = false
-  const fetch = fixture({
+  const fetch = await fixture({
     env: { IS_CAPACITOR: true, IS_ANDROID: true, IS_NATIVE: true },
     permission: async () => { throw Object.assign(new Error('Permission denied'), { code: 'LOCAL_ACCESS_DENIED' }) },
     request: async () => { fetched = true },
@@ -114,7 +112,7 @@ test('pending consent keeps the request URL and its original credentials togethe
   const permission = new Promise(resolve => { allow = resolve })
   const getters = { getApiServerUrl: 'https://first.example', getApiServerAuthorization: 'first-account' }
   const url = new URL('https://first.example/api/v1/stats')
-  const fetch = fixture({
+  const fetch = await fixture({
     env: { IS_CAPACITOR: true, IS_ANDROID: true, IS_NATIVE: true },
     getters,
     permission: () => permission,
@@ -135,7 +133,7 @@ test('cancelling Invidious preflight rejects before shared consent settles', { t
   let fetched = false
   const permission = new Promise(resolve => { allow = resolve })
   const controller = new AbortController()
-  const fetch = fixture({
+  const fetch = await fixture({
     env: { IS_CAPACITOR: true, IS_ANDROID: true, IS_NATIVE: true },
     permission: () => permission,
     request: async () => { fetched = true },
@@ -148,10 +146,9 @@ test('cancelling Invidious preflight rejects before shared consent settles', { t
   assert.equal(fetched, false)
 })
 
-test('proxied video URLs keep the path of an instance served under one', () => {
-  const proxySource = source.match(/export function getProxyUrl\([\s\S]*?\n}\n/)[0].replace(/^export /, '')
+test('proxied video URLs keep the path of an instance served under one', async () => {
   for (const instance of ['https://video.example', 'https://video.example/proxy']) {
-    const getProxyUrl = vm.runInNewContext(`${proxySource}; getProxyUrl`, { URL, getCurrentInstanceUrl: () => instance })
+    const { getProxyUrl } = await loadInvidious({ store: { getters: { getApiServerUrl: instance } } })
     assert.equal(getProxyUrl('https://rr1.googlevideo.com/videoplayback?id=1'), `${instance}/videoplayback?id=1&host=rr1.googlevideo.com`)
     // URLs the instance returns already go through it
     assert.equal(getProxyUrl(`${instance}/videoplayback?id=1&host=rr1.googlevideo.com`), `${instance}/videoplayback?id=1&host=rr1.googlevideo.com`)

@@ -1,0 +1,225 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { loadModule } from '../helpers/load-module.mjs'
+
+/** The app's yt-dlp bridge on a phone, whose native plugin a test provides */
+async function loadBridge(native, { platform = 'IS_IOS', getters = {}, log = console } = {}) {
+  const { ytDlp } = await loadModule('src/renderer/helpers/ytDlp.js', {
+    process: { env: { IS_CAPACITOR: true, [platform]: true } },
+    appFetch: async () => { throw new Error('Unexpected request') },
+    console: log,
+    registerPluginOnce: () => ({ info: async () => ({ ytDlp: { version: 'fixture' } }), ...native }),
+    store: { getters },
+  })
+  return ytDlp
+}
+
+/** An extraction's output, and native media URLs for the requests in `registered` */
+function playbackPlugin(info, registered = []) {
+  return {
+    extract: async () => ({ stdout: JSON.stringify(info) }),
+    registerMedia: async ({ formats }) => {
+      registered.push(...formats)
+      return { urls: formats.map((_, index) => `capacitor://localhost/_opentubex_media/${index}`) }
+    },
+  }
+}
+
+test('iOS restores arguments for saved paused downloads without changing completed files', async () => {
+  const downloads = [
+    { id: 1, status: 'paused', retryPayload: { mode: 'video', videoId: 'abcdefghijk', quality: '720' } },
+    { id: 2, status: 'completed', retryPayload: { mode: 'audio', videoId: 'abcdefghijk' }, files: [{ path: '/saved.m4a' }] },
+    { id: 3, status: 'paused', args: ['existing arguments'], retryPayload: { mode: 'video', videoId: 'abcdefghijk' } }
+  ]
+  const calls = []
+  const ytDlp = await loadBridge({ list: async () => ({ downloads }), configure: async value => calls.push(value) })
+  assert.equal(await ytDlp.ytDlpListDownloads(), downloads)
+  assert.equal(calls.length, 1)
+  assert.deepEqual(Object.keys(calls[0].resumeArguments), ['1'])
+  const args = calls[0].resumeArguments[1]
+  assert.equal(args[args.indexOf('-S') + 1], 'res:720')
+  assert.equal(args.at(-1), 'https://www.youtube.com/watch?v=abcdefghijk')
+  assert.equal(downloads[1].files[0].path, '/saved.m4a')
+})
+
+test('iOS reports argument restoration failures and returns the updated native status', async () => {
+  for (const customArgs of ['', '--exec command']) {
+    const downloads = [
+      { id: 1, status: 'queued', retryPayload: { mode: 'video', videoId: 'invalid' } },
+      { id: 2, status: 'paused', retryPayload: { mode: 'audio', videoId: 'abcdefghijk' } },
+      { id: 3, status: 'completed', retryPayload: { mode: 'video', videoId: 'invalid' } },
+      { id: 4, status: 'cancelled', retryPayload: { mode: 'video', videoId: 'invalid' } },
+    ]
+    let updated = downloads
+    const calls = []
+    const ytDlp = await loadBridge({
+      list: async () => ({ downloads: updated }),
+      configure: async value => {
+        calls.push(value)
+        updated = downloads.map(download => value.failedResumeArguments?.[download.id]
+          ? { ...download, status: 'failed', errorMessage: value.failedResumeArguments[download.id] }
+          : download)
+      },
+    }, { getters: { getYtDlpDownloadCustomArgs: customArgs }, log: { warn() {} } })
+    const result = await ytDlp.ytDlpListDownloads()
+    assert.equal(calls.length, 1)
+    assert.deepEqual(Object.keys(calls[0].failedResumeArguments), customArgs ? ['1', '2'] : ['1'])
+    assert.equal(result[0].status, 'failed')
+    assert.equal(result[0].errorMessage, 'invalid-video-id')
+    assert.equal(result[1].status, customArgs ? 'failed' : 'paused')
+    assert.equal(result[1].errorMessage, customArgs ? 'unsupported-custom-argument' : undefined)
+    assert.equal(result[2].status, 'completed')
+    assert.equal(result[3].status, 'cancelled')
+    assert.deepEqual(Object.keys(calls[0].resumeArguments), customArgs ? [] : ['2'])
+  }
+})
+
+test('byte-range probes send a Range header through the iOS proxy and to other CDNs than googlevideo', async () => {
+  const requests = []
+  const { probeStreamByteRanges: probe } = await loadModule('src/renderer/helpers/player/streamByteRanges.js', {
+    fetchGoogleVideo: async (url, options) => {
+      requests.push({ url, options })
+      return { ok: false, status: 416, statusText: 'fixture' }
+    },
+  })
+
+  const mediaUrl = 'capacitor://localhost/_opentubex_media/fixture'
+  await assert.rejects(probe(mediaUrl, false), /416 fixture/)
+  assert.equal(requests[0].url, mediaUrl)
+  assert.equal(requests[0].options.headers.Range, 'bytes=0-16383')
+
+  await assert.rejects(probe('https://rr.googlevideo.com/videoplayback?token=fixture', false), /416 fixture/)
+  assert.equal(requests[1].url, 'https://rr.googlevideo.com/videoplayback?token=fixture&range=0-16383')
+  assert.equal(requests[1].options.headers, undefined)
+
+  // Other platforms' CDNs ignore the parameter, and their streams' headers are registered for the unchanged URL
+  const cdnUrl = 'https://cdn.example.test/video.m4s?token=fixture'
+  await assert.rejects(probe(cdnUrl, false), /416 fixture/)
+  assert.equal(requests[2].url, cdnUrl)
+  assert.equal(requests[2].options.headers.Range, 'bytes=0-16383')
+})
+
+test('iOS does not select an HLS manifest rejected by every probe', async () => {
+  const { getExternalYtDlpPlaybackSource } = await loadModule('src/renderer/helpers/player/ytDlpPlayback.js', {
+    process: { env: { IS_IOS: true } },
+    ytDlp: {
+      ytDlpGetPlaybackInfo: async () => ({
+        formats: [{ protocol: 'm3u8', url: 'https://example.test/broken.m3u8', manifestUrl: 'https://example.test/broken.m3u8' }],
+        hlsManifestUrl: 'https://example.test/broken.m3u8',
+        isLive: true,
+      }),
+    },
+    probeYtDlpHlsManifest: async () => false,
+  })
+  await assert.rejects(getExternalYtDlpPlaybackSource('https://example.test/watch'), /stream URLs could not be accessed/)
+})
+
+test('iOS excludes external HLS manifests whose segments cannot use native transport', async () => {
+  const manifest = 'https://external.test/master.m3u8'
+  const { ytDlpGetPlaybackInfo } = await loadBridge(playbackPlugin({
+    manifest_url: manifest,
+    formats: [{ protocol: 'm3u8_native', url: manifest, manifest_url: manifest }],
+  }))
+  const result = await ytDlpGetPlaybackInfo('https://external.test/watch')
+  assert.equal(result.error, undefined, result.error)
+  assert.equal(result.hlsManifestUrl, null)
+  assert.equal(result.formats.length, 0)
+  // Kick's segments allow WebKit's origin, and its main playlists load natively
+  const kick = await ytDlpGetPlaybackInfo('https://kick.com/example')
+  assert.equal(kick.hlsManifestUrl, manifest)
+  assert.equal(kick.formats.length, 1)
+})
+
+test('iOS native subtitle registration retains translated and authored track identities', async () => {
+  const original = 'https://www.youtube.com/api/timedtext?lang=en'
+  const translated = `${original}&tlang=de`
+  const headers = { Referer: 'https://example.test/' }
+  const registered = []
+  const { ytDlpGetPlaybackInfo } = await loadBridge(playbackPlugin({
+    requested_subtitles: {
+      en: { ext: 'vtt', url: original, name: 'English', http_headers: headers },
+      de: { ext: 'vtt', url: translated, name: 'German' },
+    },
+    subtitles: { en: [{ ext: 'vtt', url: original }] },
+    formats: [],
+  }, registered))
+  const result = await ytDlpGetPlaybackInfo('https://example.test/watch')
+  assert.equal(result.error, undefined, result.error)
+  assert.equal(result.captions[0].isAutoGenerated, false)
+  assert.equal(result.captionTranslations[0].language, 'de')
+  assert.equal(result.captionTranslations[0].originalLanguage, 'en')
+  assert.match(result.captionTranslations[0].url, /^capacitor:\/\/localhost\//)
+  // The native proxy needs the headers yt-dlp requires for the subtitle
+  assert.deepEqual(registered.find(entry => entry.url === original).http_headers, headers)
+})
+
+test('iOS routes YouTube playback formats through the native media bridge', async () => {
+  const format = {
+    format_id: '140',
+    protocol: 'https',
+    url: 'https://rr1.googlevideo.com/videoplayback?expire=2000000000',
+    http_headers: { 'User-Agent': 'yt-dlp fixture' },
+    acodec: 'mp4a.40.2',
+    vcodec: 'none',
+  }
+  const registered = []
+  const { ytDlpGetPlaybackInfo } = await loadBridge(playbackPlugin({ formats: [format] }, registered))
+  const result = await ytDlpGetPlaybackInfo('jNQXAC9IVRw')
+  assert.equal(result.error, undefined, result.error)
+  assert.equal(registered.length, 1)
+  assert.equal(registered[0].url, format.url)
+  assert.equal(registered[0].http_headers['User-Agent'], 'yt-dlp fixture')
+  assert.equal(result.formats[0].url, 'capacitor://localhost/_opentubex_media/0')
+})
+
+test('mobile playback retries YouTube extractions that YouTube rate-limited with the fallback clients', async () => {
+  const rateLimitWarning = 'WARNING: [youtube] jNQXAC9IVRw: Unable to download webpage: HTTP Error 429: Too Many Requests'
+  const format = { format_id: '137', protocol: 'https', url: 'https://rr1.googlevideo.com/videoplayback', vcodec: 'avc1.640028', acodec: 'none' }
+  let responses
+  const extractions = []
+  const { ytDlpGetPlaybackInfo } = await loadBridge({
+    extract: async ({ args }) => {
+      extractions.push(args)
+      const response = responses.shift()
+      if (response instanceof Error) throw response
+      return response
+    },
+  }, { platform: 'IS_ANDROID' })
+  const fallbackClients = ['--extractor-args', 'youtube:player_client=web_embedded,ios_producer']
+  const usesFallbackClients = args => args.join('\n').includes(fallbackClients.join('\n'))
+
+  // --ignore-no-formats-error turns the rate limit into an extraction without formats
+  responses = [
+    { stdout: JSON.stringify({ formats: [{ format_id: 'sb0', protocol: 'mhtml' }] }), stderr: `${rateLimitWarning}\nWARNING: No video formats found!` },
+    { stdout: JSON.stringify({ formats: [format] }), stderr: rateLimitWarning },
+  ]
+  let result = await ytDlpGetPlaybackInfo('jNQXAC9IVRw')
+  assert.equal(result.error, undefined, result.error)
+  assert.equal(result.rateLimitFallback, true)
+  assert.deepEqual(result.formats.map(entry => entry.formatId), ['137'])
+  assert.deepEqual(extractions.map(usesFallbackClients), [false, true])
+
+  // A failed fallback is reported as such, so the player does not retry it
+  extractions.length = 0
+  responses = [new Error(`${rateLimitWarning}\nERROR: [youtube] jNQXAC9IVRw: Requested format is not available`), new Error('ERROR: fallback failed')]
+  result = await ytDlpGetPlaybackInfo('jNQXAC9IVRw')
+  assert.equal(result.error, 'ERROR: fallback failed')
+  assert.equal(result.rateLimitFallback, true)
+  assert.deepEqual(extractions.map(usesFallbackClients), [false, true])
+
+  // Formats from the default clients play despite a rate-limited webpage request
+  extractions.length = 0
+  responses = [{ stdout: JSON.stringify({ formats: [format] }), stderr: rateLimitWarning }]
+  result = await ytDlpGetPlaybackInfo('jNQXAC9IVRw')
+  assert.equal(result.rateLimitFallback, false)
+  assert.equal(extractions.length, 1)
+
+  // Other failures keep their error without another extraction
+  extractions.length = 0
+  responses = [new Error('ERROR: [youtube] jNQXAC9IVRw: Video unavailable')]
+  result = await ytDlpGetPlaybackInfo('jNQXAC9IVRw')
+  assert.equal(result.error, 'ERROR: [youtube] jNQXAC9IVRw: Video unavailable')
+  assert.equal(result.rateLimitFallback, undefined)
+  assert.equal(extractions.length, 1)
+})

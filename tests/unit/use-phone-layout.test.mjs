@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
-import { ref } from 'vue'
 
-function loadComposable() {
+import { loadModule } from '../helpers/load-module.mjs'
+
+async function loadComposable() {
   const lists = []
   const window = {
     matchMedia(media) {
@@ -25,11 +24,8 @@ function loadComposable() {
     },
   }
   const unmounts = []
-  const code = readFileSync(new URL('../../src/renderer/composables/usePhoneLayout.js', import.meta.url), 'utf8')
-    .replace(/^import .*\n/gm, '')
-    .replace(/^export /gm, '')
-  const { usePhoneLayout, PHONE_LAYOUT_QUERY } = vm.runInNewContext(`${code}\n;({ usePhoneLayout, PHONE_LAYOUT_QUERY })`, {
-    ref, window, onBeforeUnmount: callback => unmounts.push(callback),
+  const { usePhoneLayout, PHONE_LAYOUT_QUERY } = await loadModule('src/renderer/composables/usePhoneLayout.js', {
+    window, onBeforeUnmount: callback => unmounts.push(callback),
   })
   return {
     PHONE_LAYOUT_QUERY,
@@ -41,8 +37,8 @@ function loadComposable() {
   }
 }
 
-test('200 cards with two buttons each share one MediaQueryList and listener per query', () => {
-  const { PHONE_LAYOUT_QUERY, lists, mount } = loadComposable()
+test('200 cards with two buttons each share one MediaQueryList and listener per query', async () => {
+  const { PHONE_LAYOUT_QUERY, lists, mount } = await loadComposable()
   const modalQuery = '(max-width: 900px), (max-height: 600px)'
   const consumers = Array.from({ length: 200 }, () => [
     mount(PHONE_LAYOUT_QUERY), mount(PHONE_LAYOUT_QUERY), mount(modalQuery),

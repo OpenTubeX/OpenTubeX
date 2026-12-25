@@ -1,32 +1,16 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { compileFunction } from 'node:vm'
-import { isYouTubeHostname } from '../../src/youTubeHostname.js'
-import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
 
-const checkYoutubeChannelId = id => /^UC[\w-]{22}$/.test(id)
+import { loadModules } from '../helpers/load-module.mjs'
 
-/** The real code of a function, without the store and router that the rest of its file loads. */
-function loadFunction(path, startText, endText, scope = {}) {
-  const source = readFileSync(path, 'utf8')
-  const start = source.indexOf(startText)
-  const end = source.indexOf(endText, start) + endText.length
-  assert.ok(start >= 0 && end > start, `Update the harness after changing ${startText}`)
-  const code = source.slice(start, end).trim().replace(/^export /, '').replace(/,$/, '')
-  return compileFunction(startText.startsWith('export') ? `return (${code})` : `return ({ ${code} }).getYoutubeUrlInfo`, Object.keys(scope))(...Object.values(scope))
-}
-const getVideoParamsFromUrl = loadFunction('src/renderer/helpers/utils.js', 'export function getVideoParamsFromUrl(', '\n}\n')
-const getYoutubeUrlInfo = loadFunction('src/renderer/store/modules/utils.js', '  async getYoutubeUrlInfo(', '\n  },\n', {
-  CHANNEL_HANDLE_REGEX: /^@[\w.-]+$/, checkYoutubeChannelId, getVideoParamsFromUrl, isYouTubeHostname,
-})
-const getUrlInfo = url => getYoutubeUrlInfo({
+const [{ extractPastedLinks }, { default: { actions } }] = await loadModules([
+  'src/renderer/helpers/pastedLinks.js',
+  'src/renderer/store/modules/utils.js',
+])
+const getUrlInfo = url => actions.getYoutubeUrlInfo({
   rootState: { settings: {} }, getters: {}, rootGetters: { getBackendPreference: 'local' },
 }, url)
 
-const [{ extractPastedLinks }] = await importWithStubs([sourceUrl('src/renderer/helpers/pastedLinks.js')], {
-  [sourceUrl('src/renderer/helpers/channels.js')]: { checkYoutubeChannelId },
-})
 const extract = async text => (await extractPastedLinks(text, getUrlInfo, 'https://invidious.example'))
   .map(({ type, id }) => `${type} ${id}`)
 

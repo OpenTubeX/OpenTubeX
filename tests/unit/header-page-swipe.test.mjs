@@ -1,44 +1,54 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import vm from 'node:vm'
-import { findSwipeTab, shouldFinishPageSwipe } from '../../src/renderer/helpers/capacitorPageSwipe.js'
+import { ref } from 'vue'
 
-const source = readFileSync(new URL('../../src/renderer/composables/usePageSwipe.js', import.meta.url), 'utf8')
-// The frame write helper runs in the context, so it uses the test's animation frames.
-const frameWrite = readFileSync(new URL('../../src/renderer/helpers/frameWrite.js', import.meta.url), 'utf8').replace(/^export /gm, '')
-const handlers = source.slice(source.indexOf('const pageSwipe ='), source.indexOf('\n  return {', source.indexOf('const pageSwipe =')))
+import { loadModule } from '../helpers/load-module.mjs'
+import { setUpComponent } from '../helpers/mount-component.mjs'
 
-function headerGesture(targetSelector = 'button') {
+/** A tab's element, which reports the transforms it gets. */
+class TabElement {
+  constructor(writes) {
+    this.style = { setProperty: (name, value) => { if (name === 'transform') writes.push(value) }, removeProperty() {} }
+  }
+}
+
+async function headerGesture(targetSelector = 'button') {
   const captures = []
   const activations = []
   const timers = new Map()
   let sequence = 0
-  const context = vm.createContext({
-    shallowRef: value => ({ value }),
-    watch() {},
-    holdPageGesture: () => () => {},
-    isCapacitor: true,
-    topNav: { value: null },
-    organizerSwipeActive: { value: false },
-    isAnyPromptOpen: { value: false },
-    activeTabId: { value: 'first' },
-    presentedTabId: { value: 'first' },
-    store: { getters: { getTabs: [{ id: 'first', loadState: 'loaded' }, { id: 'second', loadState: 'loaded' }] } },
-    findSwipeTab,
-    shouldFinishPageSwipe,
+  // A test can replace these while the gesture runs
+  const context = {
     nextTick: async () => {},
-    CSS: { escape: value => value },
-    HTMLElement: class {},
-    getFixedBackgroundContainment: () => [],
-    applyAnimationSpeed: animation => animation,
     requestAnimationFrame: callback => callback(),
     cancelAnimationFrame() {},
-    capacitorTabService: { activateTab: async id => activations.push(id) },
-    window: { scrollY: 640, setTimeout: fn => { timers.set(++sequence, fn); return sequence }, clearTimeout: id => timers.delete(id) },
     document: { documentElement: { dataset: { reducedMotion: 'reduce' } }, querySelector: () => ({ getBoundingClientRect: () => ({ width: 375, top: 56 }) }) },
+    topNav: ref(null),
+    isAnyPromptOpen: ref(false),
+    activeTabId: ref('first'),
+    presentedTabId: ref('first'),
+  }
+  const { usePageSwipe } = await loadModule('src/renderer/composables/usePageSwipe.js', {
+    process: { env: { IS_CAPACITOR: true } },
+    nextTick: () => context.nextTick(),
+    CSS: { escape: value => value },
+    HTMLElement: TabElement,
+    getFixedBackgroundContainment: () => [],
+    applyAnimationSpeed: animation => animation,
+    requestAnimationFrame: callback => context.requestAnimationFrame(callback),
+    cancelAnimationFrame: id => context.cancelAnimationFrame(id),
+    window: { scrollY: 640, setTimeout: fn => { timers.set(++sequence, fn); return sequence }, clearTimeout: id => timers.delete(id) },
+    document: context.document,
   })
-  vm.runInContext(`${frameWrite}\n${handlers}`, context)
+  const { topNav, isAnyPromptOpen, activeTabId, presentedTabId } = context
+  Object.defineProperties(context, Object.getOwnPropertyDescriptors(usePageSwipe({
+    store: { getters: { getTabs: [{ id: 'first', loadState: 'loaded' }, { id: 'second', loadState: 'loaded' }] } },
+    topNav,
+    isAnyPromptOpen,
+    activeTabId,
+    presentedTabId,
+    capacitorTabService: { activateTab: async id => activations.push(id) },
+  })))
   const event = {
     pointerType: 'touch',
     pointerId: 1,
@@ -50,11 +60,11 @@ function headerGesture(targetSelector = 'button') {
     currentTarget: { setPointerCapture: id => captures.push(id) },
     preventDefault() {},
   }
-  return { context, event, captures, timers, activations, swipe: () => vm.runInContext('pageSwipe.value', context) }
+  return { context, event, captures, timers, activations, swipe: () => context.pageSwipe.value }
 }
 
-test('header swipes can start on button without capturing taps', () => {
-  const { context, event, captures, swipe } = headerGesture('button')
+test('header swipes can start on button without capturing taps', async () => {
+  const { context, event, captures, swipe } = await headerGesture('button')
   context.startPageSwipe(event)
   assert.deepEqual(captures, [], 'a tap must remain on the original control')
   context.movePageSwipe({ ...event, clientX: 150, timeStamp: 200 })
@@ -63,16 +73,16 @@ test('header swipes can start on button without capturing taps', () => {
   assert.deepEqual(captures, [1], 'capture only after horizontal dragging')
 })
 
-test('header swipes leave input interactions alone', () => {
-  const { context, event, captures, swipe } = headerGesture('input')
+test('header swipes leave input interactions alone', async () => {
+  const { context, event, captures, swipe } = await headerGesture('input')
   context.startPageSwipe(event)
   context.movePageSwipe({ ...event, clientX: 150, timeStamp: 200 })
   assert.equal(swipe(), null)
   assert.deepEqual(captures, [])
 })
 
-test('vertical movement abandons a pending header swipe', () => {
-  const { context, event, captures, swipe } = headerGesture()
+test('vertical movement abandons a pending header swipe', async () => {
+  const { context, event, captures, swipe } = await headerGesture()
   context.startPageSwipe(event)
   context.movePageSwipe({ ...event, clientY: 70 })
   context.movePageSwipe({ ...event, clientX: 150, clientY: 70 })
@@ -80,8 +90,8 @@ test('vertical movement abandons a pending header swipe', () => {
   assert.deepEqual(captures, [])
 })
 
-test('only a deliberate drag suppresses the resulting touch click', () => {
-  const { context, event } = headerGesture()
+test('only a deliberate drag suppresses the resulting touch click', async () => {
+  const { context, event } = await headerGesture()
   let suppressed = false
   const click = { pointerId: 1, detail: 1, preventDefault() { suppressed = true }, stopPropagation() {} }
   context.startPageSwipe(event)
@@ -99,8 +109,8 @@ test('only a deliberate drag suppresses the resulting touch click', () => {
   assert.equal(suppressed, false, 'the next touch remains tappable')
 })
 
-test('a swipe beyond the end still cancels the control click', () => {
-  const { context, event, captures, swipe } = headerGesture()
+test('a swipe beyond the end still cancels the control click', async () => {
+  const { context, event, captures, swipe } = await headerGesture()
   context.startPageSwipe(event)
   context.movePageSwipe({ ...event, clientX: 300 })
   assert.equal(swipe(), null)
@@ -112,7 +122,7 @@ test('a swipe beyond the end still cancels the control click', () => {
 
 for (const cancelled of [false, true]) {
   test(`swipe click suppression expires after ${cancelled ? 'cancellation' : 'release'} without a click`, async () => {
-    const { context, event, timers } = headerGesture()
+    const { context, event, timers } = await headerGesture()
     context.startPageSwipe(event)
     context.movePageSwipe({ ...event, clientX: 300 }) // No neighboring tab, so no animation.
     await context.finishPageSwipe(event, cancelled)
@@ -124,7 +134,7 @@ for (const cancelled of [false, true]) {
 }
 
 test('release keeps immediate click suppression and does not expire a newer drag', async () => {
-  const { context, event, timers } = headerGesture()
+  const { context, event, timers } = await headerGesture()
   const drag = () => {
     context.startPageSwipe(event)
     context.movePageSwipe({ ...event, clientX: 300 })
@@ -145,7 +155,7 @@ test('release keeps immediate click suppression and does not expire a newer drag
 
 for (const interruptedBy of ['activeTabId', 'presentedTabId', 'isAnyPromptOpen']) {
   test(`a drag interrupted by ${interruptedBy} suppresses release and cannot resume`, async () => {
-    const { context, event, swipe, timers } = headerGesture()
+    const { context, event, swipe, timers } = await headerGesture()
     context.startPageSwipe(event)
     context.movePageSwipe({ ...event, clientX: 150 })
     assert.equal(swipe()?.toId, 'second')
@@ -168,7 +178,7 @@ for (const interruptedBy of ['activeTabId', 'presentedTabId', 'isAnyPromptOpen']
   })
 
   test(`a drag interrupted by ${interruptedBy} clears suppression after release without a click`, async () => {
-    const { context, event, timers } = headerGesture()
+    const { context, event, timers } = await headerGesture()
     context.startPageSwipe(event)
     context.movePageSwipe({ ...event, clientX: 150 })
     context[interruptedBy].value = interruptedBy === 'isAnyPromptOpen' ? true : 'second'
@@ -184,7 +194,7 @@ for (const interruptedBy of ['activeTabId', 'presentedTabId', 'isAnyPromptOpen']
 
 for (const opensDuringSettlement of [false, true]) {
   test(`a prompt opening ${opensDuringSettlement ? 'during settlement' : 'before release'} prevents tab activation`, async () => {
-    const { context, event, activations, swipe } = headerGesture()
+    const { context, event, activations, swipe } = await headerGesture()
     context.startPageSwipe(event)
     context.movePageSwipe({ ...event, clientX: 100 })
     if (opensDuringSettlement) context.nextTick = async () => { context.isAnyPromptOpen.value = true }
@@ -208,15 +218,10 @@ function queueFrames(context) {
 }
 
 test('header swipes write the latest position once per frame and settle from the release position', async () => {
-  const { context, event } = headerGesture()
+  const { context, event } = await headerGesture()
   const runFrame = queueFrames(context)
   const writes = { first: [], second: [] }
-  context.HTMLElement = class {
-    constructor(id) {
-      this.style = { setProperty: (name, value) => { if (name === 'transform') writes[id].push(value) }, removeProperty() {} }
-    }
-  }
-  const tabs = { first: new context.HTMLElement('first'), second: new context.HTMLElement('second') }
+  const tabs = { first: new TabElement(writes.first), second: new TabElement(writes.second) }
   const area = { getBoundingClientRect: () => ({ width: 375, top: 56 }) }
   context.document.querySelector = selector => tabs[selector.match(/data-tab-id="(\w+)"/)?.[1]] ?? area
   context.startPageSwipe(event)
@@ -232,7 +237,7 @@ test('header swipes write the latest position once per frame and settle from the
 })
 
 test('the organizer pull follows the latest position once per frame and finishes from the release position', async () => {
-  const { context, event } = headerGesture()
+  const { context, event } = await headerGesture()
   const runFrame = queueFrames(context)
   const calls = []
   context.topNav.value = {
@@ -261,7 +266,7 @@ test('the organizer pull follows the latest position once per frame and finishes
 })
 
 test('an uninterrupted swipe still activates the neighboring tab on release', async () => {
-  const { context, event, activations, swipe } = headerGesture()
+  const { context, event, activations, swipe } = await headerGesture()
   context.startPageSwipe(event)
   context.movePageSwipe({ ...event, clientX: 100 })
   await context.finishPageSwipe({ ...event, clientX: 100, timeStamp: 250 })
@@ -270,7 +275,7 @@ test('an uninterrupted swipe still activates the neighboring tab on release', as
 })
 
 test('a swipe ends where the finger lifts when a busy page merged its last moves into the release', async () => {
-  const { context, event, activations } = headerGesture()
+  const { context, event, activations } = await headerGesture()
   context.startPageSwipe(event)
   context.movePageSwipe({ ...event, clientX: 235 })
   await context.finishPageSwipe({ ...event, clientX: 100, timeStamp: 250 })
@@ -278,7 +283,7 @@ test('a swipe ends where the finger lifts when a busy page merged its last moves
 })
 
 test('a swipe whose moves all merged into the release still switches tabs without the control click', async () => {
-  const { context, event, captures, activations } = headerGesture()
+  const { context, event, captures, activations } = await headerGesture()
   let suppressed = false
   context.startPageSwipe(event)
   const release = context.finishPageSwipe({ ...event, type: 'pointerup', clientX: 100, timeStamp: 250 })
@@ -290,7 +295,7 @@ test('a swipe whose moves all merged into the release still switches tabs withou
 })
 
 test('an organizer pull whose moves all merged into the release still opens', async () => {
-  const { context, event, captures } = headerGesture()
+  const { context, event, captures } = await headerGesture()
   const calls = []
   context.topNav.value = {
     organizerSwipe: {
@@ -307,7 +312,7 @@ test('an organizer pull whose moves all merged into the release still opens', as
 })
 
 test('downward organizer drags lock direction and suppress the originating icon click', async () => {
-  const { context, event, captures, swipe } = headerGesture()
+  const { context, event, captures, swipe } = await headerGesture()
   const calls = []
   context.topNav.value = {
     organizerSwipe: {
@@ -334,8 +339,8 @@ test('downward organizer drags lock direction and suppress the originating icon 
   assert.equal(context.organizerSwipeActive.value, false)
 })
 
-test('horizontal drags cannot become organizer pulls', () => {
-  const { context, event, swipe } = headerGesture()
+test('horizontal drags cannot become organizer pulls', async () => {
+  const { context, event, swipe } = await headerGesture()
   context.topNav.value = { organizerSwipe: { begin() { assert.fail('horizontal direction must stay locked') } } }
   context.startPageSwipe(event)
   context.movePageSwipe({ ...event, clientX: 200 })
@@ -345,7 +350,7 @@ test('horizontal drags cannot become organizer pulls', () => {
 
 for (const interruption of ['cancel', 'prompt', 'tab']) {
   test(`organizer pull cleans up after ${interruption}`, async () => {
-    const { context, event } = headerGesture()
+    const { context, event } = await headerGesture()
     const calls = []
     context.topNav.value = {
       organizerSwipe: {
@@ -366,38 +371,28 @@ for (const interruption of ['cancel', 'prompt', 'tab']) {
   })
 }
 
-function iconGesture(disabled = false) {
-  const readModule = path => readFileSync(new URL(path, import.meta.url), 'utf8')
-    .replace(/^import .*\n/gm, '')
-    .replaceAll(/^export /gm, '')
-  const iconSource = readFileSync(new URL('../../src/renderer/components/FtIconButton/FtIconButton.vue', import.meta.url), 'utf8')
-  const handlerNames = ['handleIconPointerDown']
-  if (disabled) handlerNames.push('handleIconClick')
-  const iconHandlers = [
-    iconSource.match(/const longPress = usePointerHold\(\(\) => \{[\s\S]*?\n\}\)/)[0].replace('const longPress', 'var longPress'),
-    ...handlerNames.map(name => iconSource.match(new RegExp(`function ${name}\\(.*?\\) \\{[\\s\\S]*?\\n\\}`))[0]),
-  ].join('\n')
+async function iconGesture(disabled = false) {
   const timers = new Map()
   const listeners = new Map()
   let sequence = 0
   let opened = 0
   const emitted = []
-  const context = vm.createContext({
-    props: { openOnRightOrLongClick: true, disabled },
-    settingsOverlayActive: { value: true },
+  const { usePointerHold } = await loadModule('src/renderer/composables/usePointerHold.js', {
     setTimeout: fn => { timers.set(++sequence, fn); return sequence },
     clearTimeout: id => timers.delete(id),
-    onBeforeUnmount() {},
-    handleIconClick: () => opened++,
-    emit: event => emitted.push(event),
     window: {
       addEventListener: (type, fn) => { if (!listeners.has(type)) listeners.set(type, new Set()); listeners.get(type).add(fn) },
       removeEventListener: (type, fn) => listeners.get(type)?.delete(fn),
     },
   })
-  vm.runInContext(readModule('../../src/renderer/helpers/pointerHold.js'), context)
-  vm.runInContext(readModule('../../src/renderer/composables/usePointerHold.js'), context)
-  vm.runInContext(iconHandlers, context)
+  const context = await setUpComponent('src/renderer/components/FtIconButton/FtIconButton.vue', {
+    props: { title: '', icon: [], openOnRightOrLongClick: true, disabled, onDisabledClick: () => emitted.push('disabled-click') },
+    stand: {
+      usePointerHold,
+      useSettingsOverlay: () => ref(true),
+      ...disabled ? {} : { handleIconClick: () => opened++ },
+    },
+  })
   const event = { button: 0, isPrimary: true, pointerId: 1, pointerType: 'touch', clientX: 20, clientY: 20 }
   const dispatch = (type, event) => { for (const listener of [...listeners.get(type) ?? []]) listener(event) }
   /** @returns {boolean} whether the release-click suppression skipped the click */
@@ -427,8 +422,8 @@ function iconGesture(disabled = false) {
   }
 }
 
-test('icon button long presses are cancelled by dragging and pointer cancellation', () => {
-  const { context, event, timers, dispatch } = iconGesture()
+test('icon button long presses are cancelled by dragging and pointer cancellation', async () => {
+  const { context, event, timers, dispatch } = await iconGesture()
   context.handleIconPointerDown(event)
   assert.equal(timers.size, 1)
   dispatch('pointermove', { ...event, clientX: 24 })
@@ -440,8 +435,8 @@ test('icon button long presses are cancelled by dragging and pointer cancellatio
   assert.equal(timers.size, 0, 'pointer cancellation must not leave a pending hold')
 })
 
-test('inactive icon controls reject delayed clicks and pointer presses', () => {
-  const { context, event, timers, emitted, listenerCount } = iconGesture(true)
+test('inactive icon controls reject delayed clicks and pointer presses', async () => {
+  const { context, event, timers, emitted, listenerCount } = await iconGesture(true)
   context.settingsOverlayActive.value = false
   context.handleIconClick({ detail: 0 })
   context.handleIconPointerDown(event)
@@ -451,8 +446,8 @@ test('inactive icon controls reject delayed clicks and pointer presses', () => {
   assert.deepEqual(emitted, [])
 })
 
-test('an icon hold that expires after deactivation neither opens nor suppresses a future click', () => {
-  const { context, event, timers, opened, dispatch, click, listenerCount, runTimers } = iconGesture()
+test('an icon hold that expires after deactivation neither opens nor suppresses a future click', async () => {
+  const { context, event, timers, opened, dispatch, click, listenerCount, runTimers } = await iconGesture()
   context.handleIconPointerDown(event)
   context.settingsOverlayActive.value = false
   runTimers()
@@ -465,8 +460,8 @@ test('an icon hold that expires after deactivation neither opens nor suppresses 
 })
 
 for (const type of ['pointermove', 'pointercancel']) {
-  test(`icon hold ends on ${type} outside the button and ignores other pointers`, () => {
-    const { context, event, timers, dispatch, listenerCount } = iconGesture()
+  test(`icon hold ends on ${type} outside the button and ignores other pointers`, async () => {
+    const { context, event, timers, dispatch, listenerCount } = await iconGesture()
     context.handleIconPointerDown(event)
     dispatch(type, { ...event, pointerId: 2, clientX: 80 })
     assert.equal(timers.size, 1, 'another pointer must not cancel the hold')
@@ -476,8 +471,8 @@ for (const type of ['pointermove', 'pointercancel']) {
   })
 }
 
-test('a stationary icon hold still opens the dropdown and removes tracking listeners', () => {
-  const { context, event, timers, opened, dispatch, listenerCount, runTimers } = iconGesture()
+test('a stationary icon hold still opens the dropdown and removes tracking listeners', async () => {
+  const { context, event, timers, opened, dispatch, listenerCount, runTimers } = await iconGesture()
   context.handleIconPointerDown(event)
   runTimers()
   assert.equal(opened(), 1)
@@ -486,8 +481,8 @@ test('a stationary icon hold still opens the dropdown and removes tracking liste
   assert.equal(listenerCount(), 3, 'only release-click cleanup remains')
 })
 
-test('a long hold suppresses a delayed release click and preserves keyboard and subsequent taps', () => {
-  const { context, event, dispatch, click, listenerCount, runTimers } = iconGesture()
+test('a long hold suppresses a delayed release click and preserves keyboard and subsequent taps', async () => {
+  const { context, event, dispatch, click, listenerCount, runTimers } = await iconGesture()
   const hold = () => {
     context.handleIconPointerDown(event)
     runTimers()
@@ -505,8 +500,8 @@ test('a long hold suppresses a delayed release click and preserves keyboard and 
   assert.equal(listenerCount(), 0)
 })
 
-test('a disabled icon hold emits once and preserves subsequent tap and keyboard activation', () => {
-  const { context, event, emitted, dispatch, clickIcon, listenerCount, runTimers } = iconGesture(true)
+test('a disabled icon hold emits once and preserves subsequent tap and keyboard activation', async () => {
+  const { context, event, emitted, dispatch, clickIcon, listenerCount, runTimers } = await iconGesture(true)
   context.handleIconPointerDown(event)
   runTimers()
   assert.deepEqual(emitted, ['disabled-click'])

@@ -1,16 +1,11 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
-import { nextTick, ref, watch } from 'vue'
+import { ref } from 'vue'
 
-import { computeReorderOffsets } from '../../src/renderer/helpers/reorderOffsets.js'
 import { moveItemByVisibleOffset } from '../../src/orderedItems.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const source = readFileSync(new URL('../../src/renderer/composables/useOrderedItemReorder.js', import.meta.url), 'utf8')
-  .replace(/^import .+\n/gm, '').replace(/^export /gm, '')
-
-function createHarness({ items = ['a', 'b', 'c'], visible = items, saved = true } = {}) {
+async function createHarness({ items = ['a', 'b', 'c'], visible = items, saved = true } = {}) {
   const frames = new Map()
   let frameId = 0
   let time = 0
@@ -38,28 +33,22 @@ function createHarness({ items = ['a', 'b', 'c'], visible = items, saved = true 
     releasePointerCapture() {}
   }))
   rows.forEach(row => { row.parentElement = list })
-  const api = vm.runInNewContext(`${source}\nuseOrderedItemReorder(options)`, {
-    ref,
-    watch,
-    nextTick,
+  const { useOrderedItemReorder } = await loadModule('src/renderer/composables/useOrderedItemReorder.js', {
     onBeforeUnmount() {},
-    computeReorderOffsets,
-    moveItemByVisibleOffset,
     isReducedMotionEnabled: () => true,
-    options: {
-      items: ref(items),
-      rowSelector: '.row',
-      itemIdAttribute: 'data-id',
-      updateItems(order) { writes.push([...order]); return Promise.resolve(saved) },
-      announceMoved(id, position, total) { announcements.push({ id, position, total }) }
-    },
     getComputedStyle: element => ({ overflowY: element === scroller ? 'auto' : 'visible' }),
     ResizeObserver: class { observe() {} disconnect() {} },
     window: { addEventListener() {}, removeEventListener() {} },
     document: { addEventListener() {}, removeEventListener() {} },
-    performance: { now: () => time },
     requestAnimationFrame(callback) { frames.set(++frameId, callback); return frameId },
-    cancelAnimationFrame(id) { frames.delete(id) }
+    cancelAnimationFrame(id) { frames.delete(id) },
+  })
+  const api = useOrderedItemReorder({
+    items: ref(items),
+    rowSelector: '.row',
+    itemIdAttribute: 'data-id',
+    updateItems(order) { writes.push([...order]); return Promise.resolve(saved) },
+    announceMoved(id, position, total) { announcements.push({ id, position, total }) }
   })
   const event = y => ({ isPrimary: true, button: 0, pointerId: 1, clientX: 100, clientY: y, preventDefault() {} })
   return {
@@ -82,8 +71,8 @@ function createHarness({ items = ['a', 'b', 'c'], visible = items, saved = true 
   }
 }
 
-test('idle drags stop frame work and restart scrolling when moved to an edge', () => {
-  const drag = createHarness()
+test('idle drags stop frame work and restart scrolling when moved to an edge', async () => {
+  const drag = await createHarness()
   drag.start()
   drag.move(70)
   drag.frame()
@@ -100,7 +89,7 @@ test('idle drags stop frame work and restart scrolling when moved to an edge', (
 })
 
 test('failed settings writes do not announce a successful move', async () => {
-  const drag = createHarness({ saved: false })
+  const drag = await createHarness({ saved: false })
   drag.start()
   await drag.drop(70)
   assert.deepEqual(drag.writes, [['b', 'a', 'c']])
@@ -108,7 +97,7 @@ test('failed settings writes do not announce a successful move', async () => {
 })
 
 test('successful settings writes announce the visible destination', async () => {
-  const drag = createHarness()
+  const drag = await createHarness()
   drag.start()
   await drag.drop(70)
   assert.deepEqual(drag.announcements, [{ id: 'a', position: 1, total: 3 }])
@@ -118,7 +107,7 @@ test('pointer reorders preserve hidden entries exactly like move buttons', async
   const items = ['a', 'hidden', 'b', 'other-category', 'c']
   const visible = ['a', 'b', 'c']
   for (const [sourceIndex, destination] of [[0, 1], [0, 2], [2, 0], [1, 0]]) {
-    const drag = createHarness({ items, visible })
+    const drag = await createHarness({ items, visible })
     drag.start(sourceIndex)
     await drag.drop(destination * 48 + 20)
     assert.deepEqual(drag.writes, [moveItemByVisibleOffset(items, visible, visible[sourceIndex], destination - sourceIndex)])

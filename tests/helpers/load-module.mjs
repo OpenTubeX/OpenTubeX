@@ -60,10 +60,13 @@ globalThis.__testLoader = {
   loads,
   standIns,
   inert,
-  // A composable can also return an array, a function, or an instance of a class.
-  withBindings: (value, bindings) => value === undefined || Object.getPrototypeOf(value) === Object.prototype
-    ? Object.defineProperties({ ...value }, Object.getOwnPropertyDescriptors(bindings))
-    : value,
+  withBindings(value, bindings) {
+    // A composable can also return an array, a function, or an instance of a class.
+    if (value !== undefined && Object.getPrototypeOf(value) !== Object.prototype) return value
+    const returned = Object.getOwnPropertyDescriptors(value ?? {})
+    const getters = Object.fromEntries(Object.entries(returned).filter(([, { get }]) => get))
+    return Object.defineProperties({}, { ...returned, ...Object.getOwnPropertyDescriptors(bindings), ...getters })
+  },
 }
 let nextLoad = 0
 

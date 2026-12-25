@@ -1,15 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
-import { computed, effectScope, nextTick, reactive, ref, shallowRef, watch } from 'vue'
+import { effectScope, nextTick, reactive, ref, shallowRef } from 'vue'
 import { getAndroidBackSheet, registerAndroidBackSheet, settleAndroidBackAnimation } from '../../src/renderer/helpers/androidBackGesture.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const source = (await readFile(new URL('../../src/renderer/components/FtMobileSheet/FtMobileSheet.vue', import.meta.url), 'utf8'))
-  .split('<script setup>')[1].split('</script>')[0].replace(/^import .*\n/gm, '')
-const frameWriteSource = (await readFile(new URL('../../src/renderer/helpers/frameWrite.js', import.meta.url), 'utf8')).replace(/^export /gm, '')
-
-function mountSheet(t, { reducedMotion = false } = {}) {
+async function mountSheet(t, { reducedMotion = false } = {}) {
   const scope = effectScope()
   const cleanup = []
   const frames = []
@@ -79,16 +74,11 @@ function mountSheet(t, { reducedMotion = false } = {}) {
   })
   const window = Object.assign(new EventTarget(), { innerHeight: 800, scrollBy() {} })
   const events = []
-  const context = {
-    computed,
-    ref,
-    shallowRef,
-    watch,
-    nextTick,
+  class HTMLElement {}
+  const { default: component } = await loadModule('src/renderer/components/FtMobileSheet/FtMobileSheet.vue', {
     document,
     window,
-    HTMLElement: class {},
-    innerHeight: 800,
+    HTMLElement,
     getViewportHeight: () => 800,
     holdPageGesture: () => () => {},
     isAppHidden: () => !!document.hidden,
@@ -96,11 +86,8 @@ function mountSheet(t, { reducedMotion = false } = {}) {
     process: { env: { IS_CAPACITOR: true, IS_ANDROID: true } },
     registerAndroidBackSheet,
     settleAndroidBackAnimation,
-    defineProps: () => props,
-    defineEmits: () => (...args) => events.push(args),
-    defineExpose(exposed) { context.exposed = exposed },
-    defineOptions() {},
-    useTemplateRef: () => dialog,
+    dialog,
+    useTemplateRef() {},
     usePhoneLayout: () => landscape,
     inject: name => name === 'phonePanelPlayer'
       ? () => player
@@ -124,16 +111,18 @@ function mountSheet(t, { reducedMotion = false } = {}) {
     lockBodyScroll() {},
     unlockBodyScroll() {},
     motionTiming: (_token, duration, easing) => reducedMotion ? { duration: 0, easing: 'linear' } : { duration, easing },
-    matchMedia: () => ({ matches: true }),
     getComputedStyle: () => ({ transform: 'none', opacity: 1, getPropertyValue: () => '' }),
     requestAnimationFrame: callback => frames.push(callback),
     cancelAnimationFrame: id => { if (id) frames[id - 1] = null },
-  }
-  scope.run(() => vm.runInNewContext(frameWriteSource + source + '\nglobalThis.state = { expanded, updatePresentation, sheetStyle, startDrag, moveDrag, endDrag, cancelDrag, handleHeaderClick };\nglobalThis.RealmPromise = Promise;', context))
+  }, { reuse: true })
+  // Without the parent that passes them, a test can change props between two steps of a transition.
+  const state = scope.run(() => component.setup(props, { emit: (...args) => events.push(args), expose() {} }))
   const unmount = () => { cleanup.splice(0).forEach(callback => callback()); scope.stop() }
   t.after(unmount)
   return {
-    ...context,
+    document,
+    HTMLElement,
+    state,
     element,
     player,
     inlinePlayer,
@@ -158,7 +147,7 @@ function mountSheet(t, { reducedMotion = false } = {}) {
 
 for (const commit of [false, true]) {
   test(`a video minimize drag suspends its panel and ${commit ? 'closes it when Watch leaves' : 'restores it on cancellation'}`, async t => {
-    const sheet = mountSheet(t)
+    const sheet = await mountSheet(t)
     sheet.props.open = true
     await sheet.settle()
     assert.equal(sheet.player.hasAttribute('data-phone-panel-video'), true)
@@ -179,7 +168,7 @@ for (const commit of [false, true]) {
 
 for (const commit of [false, true]) {
   test(`predictive back ${commit ? 'dismisses' : 'restores'} a bottom sheet without changing its reading state`, async t => {
-    const sheet = mountSheet(t)
+    const sheet = await mountSheet(t)
     sheet.props.open = true
     await sheet.settle()
     const preview = getAndroidBackSheet(sheet.element)
@@ -199,7 +188,7 @@ for (const commit of [false, true]) {
 }
 
 test('nested Back and compact modal sheets keep their ordinary Back behavior', async t => {
-  const sheet = mountSheet(t)
+  const sheet = await mountSheet(t)
   sheet.props.open = true
   await sheet.settle()
   const preview = getAndroidBackSheet(sheet.element)
@@ -212,7 +201,7 @@ test('nested Back and compact modal sheets keep their ordinary Back behavior', a
 })
 
 test('suspending or unmounting a held sheet cancels its preview without dismissing it', async t => {
-  const sheet = mountSheet(t)
+  const sheet = await mountSheet(t)
   sheet.props.open = true
   await sheet.settle()
   const preview = getAndroidBackSheet(sheet.element)
@@ -229,7 +218,7 @@ test('suspending or unmounting a held sheet cancels its preview without dismissi
 })
 
 test('sheet header controls allow dragging without capturing ordinary taps', async t => {
-  const sheet = mountSheet(t)
+  const sheet = await mountSheet(t)
   sheet.props.open = true
   await sheet.settle()
   const captures = []
@@ -261,7 +250,7 @@ test('sheet header controls allow dragging without capturing ordinary taps', asy
 })
 
 test('sheet drags suppress control clicks while horizontal gestures and keyboard activation still work', async t => {
-  const sheet = mountSheet(t)
+  const sheet = await mountSheet(t)
   sheet.props.open = true
   await sheet.settle()
   const event = {
@@ -299,7 +288,7 @@ test('sheet drags suppress control clicks while horizontal gestures and keyboard
 
 for (const mode of ['browser', 'fullwindow']) {
   test(`a fullscreen dock sheet stays open in ${mode} fullscreen`, async t => {
-    const sheet = mountSheet(t)
+    const sheet = await mountSheet(t)
     sheet.props.fullscreen = true
     if (mode === 'browser') sheet.document.fullscreenElement = sheet.player
     else sheet.player.coversWindow = true
@@ -317,7 +306,7 @@ for (const mode of ['browser', 'fullwindow']) {
   })
 
   test(`an open below-player sheet hides during ${mode} fullscreen and returns below the player`, async t => {
-    const sheet = mountSheet(t)
+    const sheet = await mountSheet(t)
     sheet.props.open = true
     await sheet.settle()
     assert.equal(sheet.element.open, true)
@@ -338,7 +327,7 @@ for (const mode of ['browser', 'fullwindow']) {
 }
 
 test('closing a suspended panel does not reopen it on return', async t => {
-  const sheet = mountSheet(t)
+  const sheet = await mountSheet(t)
   sheet.props.open = true
   await sheet.settle()
   sheet.player.coversWindow = true
@@ -354,7 +343,7 @@ test('closing a suspended panel does not reopen it on return', async t => {
 })
 
 test('ordinary modal sheets remain available while the player is fullscreen', async t => {
-  const sheet = mountSheet(t)
+  const sheet = await mountSheet(t)
   sheet.props.belowPlayer = false
   sheet.player.coversWindow = true
   sheet.state.updatePresentation()
@@ -365,7 +354,7 @@ test('ordinary modal sheets remain available while the player is fullscreen', as
 })
 
 test('reopening a sheet as its closing animation resolves keeps it open', async t => {
-  const sheet = mountSheet(t)
+  const sheet = await mountSheet(t)
   sheet.props.open = true
   await sheet.settle()
   assert.equal(sheet.element.open, true)
@@ -376,7 +365,7 @@ test('reopening a sheet as its closing animation resolves keeps it open', async 
   sheet.element.animate = (frames, options) => {
     const animation = originalAnimate(frames, options)
     closingAnimation = animation
-    animation.finished = new sheet.RealmPromise(resolve => { resolveClose = resolve })
+    animation.finished = new Promise(resolve => { resolveClose = resolve })
     return animation
   }
 
@@ -396,7 +385,7 @@ test('reopening a sheet as its closing animation resolves keeps it open', async 
 })
 
 test('handoff exits modal mode immediately without stealing focus and closes once covered', async t => {
-  const sheet = mountSheet(t)
+  const sheet = await mountSheet(t)
   let triggerFocused = 0
   let triggerInertDuringClose = null
   const trigger = Object.assign(new sheet.HTMLElement(), {
@@ -419,7 +408,7 @@ test('handoff exits modal mode immediately without stealing focus and closes onc
   let finishCover
   let openedWhileNonModal = false
   sheet.props.open = false
-  sheet.exposed.handoff(
+  sheet.state.handoff(
     () => { openedWhileNonModal = sheet.element.open && !sheet.element.modal },
     { waitUntilCovered: () => new Promise(resolve => { finishCover = resolve }) }
   )
@@ -443,14 +432,14 @@ test('handoff exits modal mode immediately without stealing focus and closes onc
 })
 
 test('handoff closes immediately without keeping the sheet behind under reduced motion', async t => {
-  const sheet = mountSheet(t, { reducedMotion: true })
+  const sheet = await mountSheet(t, { reducedMotion: true })
   sheet.props.belowPlayer = false
   sheet.props.open = true
   await sheet.settle()
 
   let openCount = 0
   sheet.props.open = false
-  sheet.exposed.handoff(
+  sheet.state.handoff(
     () => { openCount++ },
     { waitUntilCovered: () => new Promise(() => {}) }
   )

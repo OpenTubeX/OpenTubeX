@@ -1,20 +1,13 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
-import { getVideoThumbnailSource, getVideoThumbnailFallbackUrl, getVideoThumbnailSrcset, isMissingThumbnailPlaceholder } from '../../src/renderer/helpers/videoThumbnail.js'
 import { getPreferredShortThumbnailUrl } from '../../src/renderer/helpers/player/shorts.js'
+import { getVideoThumbnailSource, getVideoThumbnailFallbackUrl, getVideoThumbnailSrcset, isMissingThumbnailPlaceholder } from '../../src/renderer/helpers/videoThumbnail.js'
 import { YTNodes } from 'youtubei.js'
 import { createLocalFeedParsers } from '../../src/renderer/helpers/api/local-feed-parsers.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const source = await readFile(new URL('../../src/renderer/helpers/utils.js', import.meta.url), 'utf8')
-const start = source.indexOf('export function getVideoThumbnailUrl(')
-const end = source.indexOf('\n/**', start)
-const getVideoThumbnailUrl = vm.runInNewContext(source.slice(start, end).replace('export ', '') + '\ngetVideoThumbnailUrl')
+const { getShortThumbnailUrl } = await loadModule('src/renderer/helpers/utils.js', { getPreferredShortThumbnailUrl }, { shallow: true })
 const { parseShort, parseLocalPlaylistVideo } = createLocalFeedParsers(() => false)
-const shortsStart = source.indexOf('export function getShortThumbnailUrl(')
-const shortsEnd = source.indexOf('\nexport const ToastEventBus', shortsStart)
-const getShortThumbnailUrl = vm.runInNewContext(source.slice(shortsStart, shortsEnd).replace('export ', '') + '\ngetShortThumbnailUrl', { getVideoThumbnailUrl, getPreferredShortThumbnailUrl })
 
 for (const type of ['ReelItem', 'ShortsLockupView']) {
   test(`${type} selects the largest supplied portrait image in feeds and playlists`, () => {

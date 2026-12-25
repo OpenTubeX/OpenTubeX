@@ -1,21 +1,17 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
 
-const source = readFileSync(new URL('../../src/renderer/helpers/organizerSwipe.js', import.meta.url), 'utf8')
-  .replace(/^import .*\n/gm, '').replaceAll('export function', 'function')
-const regionSource = readFileSync(new URL('../../src/renderer/helpers/capacitorTabPreviewRegion.js', import.meta.url), 'utf8')
-  .replaceAll('export function', 'function')
-const context = vm.createContext({})
-vm.runInContext(source, context)
+import { loadModules } from '../helpers/load-module.mjs'
 
-test('organizer release accepts deliberate pulls and flicks but rejects jitter and short slow pulls', () => {
-  assert.equal(context.shouldOpenSwipedOrganizer(120, 800, 1000), true)
-  assert.equal(context.shouldOpenSwipedOrganizer(50, 800, 80), true)
-  assert.equal(context.shouldOpenSwipedOrganizer(20, 800, 10), false)
-  assert.equal(context.shouldOpenSwipedOrganizer(50, 800, 500), false)
-  assert.equal(context.shouldOpenSwipedOrganizer(0, 800, 500), false)
+const load = (stand, options) => loadModules(['src/renderer/helpers/organizerSwipe.js', 'src/renderer/helpers/capacitorTabPreviewRegion.js'], stand, options)
+
+test('organizer release accepts deliberate pulls and flicks but rejects jitter and short slow pulls', async () => {
+  const [{ shouldOpenSwipedOrganizer }] = await load()
+  assert.equal(shouldOpenSwipedOrganizer(120, 800, 1000), true)
+  assert.equal(shouldOpenSwipedOrganizer(50, 800, 80), true)
+  assert.equal(shouldOpenSwipedOrganizer(20, 800, 10), false)
+  assert.equal(shouldOpenSwipedOrganizer(50, 800, 500), false)
+  assert.equal(shouldOpenSwipedOrganizer(0, 800, 500), false)
 })
 
 test('page animation follows the pull and cleans up', async () => {
@@ -32,7 +28,7 @@ test('page animation follows the pull and cleans up', async () => {
     return animation
   }
   let pageGestureHolds = 0
-  const ctx = vm.createContext({
+  const [{ createOrganizerSwipeAnimation }] = await load({
     holdPageGesture: () => {
       pageGestureHolds++
       return () => { pageGestureHolds-- }
@@ -44,10 +40,7 @@ test('page animation follows the pull and cleans up', async () => {
     applyAnimationSpeed: animation => animation,
     getWindowFieldPlacement: () => ({ size: '375.5px 800px', position: '0px -80.5px' }),
     getFixedBackgroundContainment: () => [{ element: field, name: '--fixed-background-inset', value: '-80.5px 0px 0px 0px' }],
-    requestAnimationFrame: () => 1,
-    cancelAnimationFrame() {},
   })
-  vm.runInContext(regionSource + source, ctx)
   const page = {
     animate,
     classList: { add: name => classes.add(name), remove: name => classes.delete(name) },
@@ -59,7 +52,7 @@ test('page animation follows the pull and cleans up', async () => {
     classList: { add: name => previewClasses.add(name), remove: name => previewClasses.delete(name) },
     getBoundingClientRect: () => ({ left: 16.25, top: 180.75, width: 160.5, height: 90.28125 })
   }
-  const transition = ctx.createOrganizerSwipeAnimation(page, preview, { animate })
+  const transition = createOrganizerSwipeAnimation(page, preview, { animate })
   assert.equal(pageGestureHolds, 1, 'the moving page keeps its rows')
   transition.update(0.4)
   assert.ok(animations.every(animation => animation.currentTime === 400))
