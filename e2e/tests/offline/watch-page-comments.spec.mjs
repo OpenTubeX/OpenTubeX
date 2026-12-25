@@ -1229,9 +1229,7 @@ test.describe('manual comment loading', () => {
       await expect.poll(() => commentsList.evaluate(element => element.offsetHeight))
         .toBeLessThan(previousContentHeight)
       await expect.poll(() => scroller.evaluate(element => {
-        const contentElement = element.querySelector('.commentThread')?.parentElement
-        if (!contentElement) return false
-
+        const contentElement = element.querySelector('.commentsContent')
         const viewportBounds = element.getBoundingClientRect()
         const contentBounds = contentElement.getBoundingClientRect()
         const contentMarginBlockEnd = Number.parseFloat(getComputedStyle(contentElement).marginBlockEnd) || 0

@@ -115,7 +115,6 @@ test('phone comment preview rotates the first five comments and opens the commen
     expect(await button.evaluate(element => element.getBoundingClientRect().height)).toBeCloseTo(originalHeight, 1)
   }
 
-  await expect(button.locator('button')).toHaveCount(1)
   await button.focus()
   await page.clock.fastForward(5000)
   await expect.poll(activeDot).toBe(1)
@@ -123,7 +122,8 @@ test('phone comment preview rotates the first five comments and opens the commen
   await page.clock.fastForward(5000)
   await expect.poll(activeDot).toBe(2)
 
-  await button.getByRole('button', { name: 'Comments', exact: true }).focus()
+  await expect(button).toHaveAccessibleName('Comments')
+  await button.focus()
   await page.clock.fastForward(5000)
   await expect.poll(activeDot).toBe(3)
   await page.keyboard.press('Enter')
@@ -164,13 +164,11 @@ test('phone comment preview respects reduced motion and resets when comments rel
   const button = await openPhoneVideo(app, page)
   const view = await watchViewHandle(page)
   const firstAuthor = await button.locator('.phoneCommentAuthor').innerText()
-  await expect(button.locator('button')).toHaveCount(1)
   await page.clock.fastForward(15_000)
   await expect(button.locator('.phoneCommentAuthor')).toHaveText(firstAuthor)
   await expect(button.locator('.phoneCommentDot').first()).toHaveCSS('transition-duration', '0s')
 
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await expect(button.locator('button')).toHaveCount(1)
   await page.clock.fastForward(5000)
   await expect(button.locator('.phoneCommentDot').nth(1)).toHaveClass(/active/)
   const originalHeight = await button.evaluate(element => element.getBoundingClientRect().height)
@@ -179,13 +177,12 @@ test('phone comment preview respects reduced motion and resets when comments rel
   })
   await expect(button.locator('.phoneCommentAuthor')).toHaveText(['@replacement'])
   await expect(button.locator('.phoneCommentDot:visible')).toHaveCount(0)
-  await expect(button.locator('button')).toHaveCount(1)
   // A single comment keeps the dots row's room, so the cards below stay in place
   expect(Math.abs(await button.evaluate(element => element.getBoundingClientRect().height) - originalHeight)).toBeLessThanOrEqual(1)
   await view.evaluate(component => { component.commentPreviews = [] })
   await expect(button.locator('.phoneCommentPreview')).toHaveCount(0)
-  await expect(button.getByRole('button', { name: 'Comments', exact: true })).toBeVisible()
-  await expect(button.getByRole('button', { name: 'Comments', exact: true })).toHaveAccessibleDescription('')
+  await expect(button).toBeVisible()
+  await expect(button).toHaveAccessibleDescription('')
 })
 
 test('a link to a comment opens the comments sheet on phones once', async ({ app, page }) => {
