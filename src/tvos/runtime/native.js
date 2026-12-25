@@ -29,6 +29,8 @@
  * @property {(id: number) => void} clearTimer
  * @property {(length: number) => Uint8Array} randomBytes
  * @property {(level: string, message: string) => void} log
+ * @property {(text: string) => Uint8Array} encodeUtf8 encodes lone surrogates as U+FFFD
+ * @property {(data: Uint8Array, fatal: boolean) => string} decodeUtf8 keeps a byte order mark, and throws on invalid bytes if `fatal`
  * @property {(algorithm: string, data: Uint8Array) => Uint8Array} digest
  * @property {(hash: string, key: Uint8Array, data: Uint8Array) => Uint8Array} hmac
  * @property {(hash: string, password: Uint8Array, salt: Uint8Array, iterations: number, bits: number, callback: (error: string | null, bits: Uint8Array) => void) => void} pbkdf2

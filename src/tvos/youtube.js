@@ -3,6 +3,7 @@
 // src/renderer/helpers/api/local.js, with its results in the shapes of
 // tvos/OpenTubeX/Core/Models.swift.
 
+import { toRaw } from 'vue'
 import {
   getLocalAppleTvVideoInfo,
   getLocalChannelVideos,
@@ -22,8 +23,8 @@ import { toTimedAutomaticCaptionUrl } from '../youtubeSubtitle'
 import i18n from '../renderer/i18n/index'
 
 /**
- * Continuations hold youtubei.js objects, which stay in the core. The app gets
- * a token for each.
+ * Continuations hold youtubei.js objects or a saved playlist's videos, which
+ * stay in the core. The app gets a token for each.
  * @type {Map<string, { kind: string, data: any, offset?: number }>}
  */
 const continuations = new Map()
@@ -35,7 +36,7 @@ const MAX_CONTINUATIONS = 50
  * @param {any} data
  * @param {number} [offset]
  */
-function rememberContinuation(kind, data, offset) {
+export function rememberContinuation(kind, data, offset) {
   /** @type {string | null} */
   const none = null
   if (!data) return none
@@ -57,7 +58,7 @@ function rememberContinuation(kind, data, offset) {
  * @param {string} kind
  * @param {(continuation: { data: any, offset?: number }) => Promise<T>} load
  */
-async function continueList(token, kind, load) {
+export async function continueList(token, kind, load) {
   const continuation = continuations.get(token)
   if (!continuation || continuation.kind !== kind) throw new Error('This list can no longer be continued')
   const page = await load(continuation)
@@ -91,7 +92,7 @@ function numberOrUndefined(value) {
  */
 export function toVideo(video) {
   const id = video.videoId ?? video.id
-  const history = store.getters.getHistoryCacheById?.[id]
+  const history = toRaw(store.getters.getHistoryCacheById)?.[id]
   const viewCount = numberOrUndefined(video.viewCount)
   const published = numberOrUndefined(video.published)
   return {
@@ -262,7 +263,7 @@ export async function channelMore({ continuation }) {
 
 /** @param {string} channelId */
 export function isSubscribed(channelId) {
-  return store.getters.getActiveProfile?.subscriptions?.some(channel => channel.id === channelId) ?? false
+  return toRaw(store.getters.getActiveProfile?.subscriptions)?.some(channel => channel.id === channelId) ?? false
 }
 
 /**
@@ -314,7 +315,7 @@ export async function playback({ id }) {
       return []
     }
   })
-  const history = store.getters.getHistoryCacheById?.[id]
+  const history = toRaw(store.getters.getHistoryCacheById)?.[id]
   const lengthSeconds = numberOrUndefined(details.duration)
   return {
     video: toVideo({

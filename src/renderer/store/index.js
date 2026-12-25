@@ -27,6 +27,7 @@ import {
   isRemoteSyncDispatch,
 } from '../helpers/sync-server-scheduling'
 import { historyChanges } from '../helpers/sync-history-changes.js'
+import { playlistChanges } from '../helpers/sync-playlist-changes.js'
 import { trackLocalSyncDeletions } from '../helpers/sync-deletions.js'
 import { MAIN_PROFILE_ID } from '../../constants'
 import { scopedActions } from '../helpers/dataScopeActions'
@@ -116,9 +117,10 @@ function syncOnLocalChanges(store) {
   })
 }
 
-function trackHistoryChanges(store) {
+function trackLibraryChanges(store) {
   store.subscribe(mutation => {
     if (Object.hasOwn(history.mutations, mutation.type)) historyChanges.record(mutation)
+    else if (Object.hasOwn(playlists.mutations, mutation.type)) playlistChanges.record(mutation.type)
   })
 }
 
@@ -175,7 +177,7 @@ export default createStore({
   // but we have to turn it off despite its usefulness as we have so much data in the store
   // that it causes a noticable slow-down :(
   strict: false,
-  plugins: [profileSettingsPlugin, syncOnLocalChanges, trackHistoryChanges, confirmLocalSyncDeletions, reloadRecommendationEvidenceAfterHistoryRemoval, persistWatchQueue, shareWellbeingAcrossWindows]
+  plugins: [profileSettingsPlugin, syncOnLocalChanges, trackLibraryChanges, confirmLocalSyncDeletions, reloadRecommendationEvidenceAfterHistoryRemoval, persistWatchQueue, shareWellbeingAcrossWindows]
 
   // TODO: Enable when deploy
   // plugins: [createPersistedState()]

@@ -2068,43 +2068,24 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
     }
 
     const playlistVideos = deepCopy(existingPlaylist.videos)
+    // Tells duplicate (by videoId) videos apart by `playlistItemId`. Older playlist
+    // exports have none but have `timeAdded`, which might be duplicate for copied
+    // playlists with duplicate `videoId`.
+    const itemKey = video => JSON.stringify([video.videoId, 'item', video.playlistItemId])
+    const timeKey = video => JSON.stringify([video.videoId, 'time', video.timeAdded])
+    const existingKeys = new Set(shouldAddDuplicateVideos ? playlistVideos.flatMap(video => [itemKey(video), timeKey(video)]) : [])
 
     playlistObject.videos.forEach((video) => {
-      let videoExists = false
-      if (shouldAddDuplicateVideos) {
-        if (video.playlistItemId != null) {
-          // Find by `playlistItemId` if present
-          videoExists = playlistVideos.some((x) => {
-            // Allow duplicate (by videoId) videos to be added
-            return x.videoId === video.videoId && x.playlistItemId === video.playlistItemId
-          })
-        } else {
-          // Older playlist exports have no `playlistItemId` but have `timeAdded`
-          // Which might be duplicate for copied playlists with duplicate `videoId`
-          videoExists = playlistVideos.some((x) => {
-            // Allow duplicate (by videoId) videos to be added
-            return x.videoId === video.videoId && x.timeAdded === video.timeAdded
-          })
-        }
-      } else if (existingVideoIdSet !== undefined) {
-        // Disallow duplicate (by videoId) videos to be added
-
-        if (existingVideoIdSet.has(video.videoId)) {
-          videoExists = true
-        } else {
-          existingVideoIdSet.add(video.videoId)
-        }
-      } else {
-        videoExists = playlistVideos.some((x) => {
-          // Disallow duplicate (by videoId) videos to be added
-          return x.videoId === video.videoId
-        })
-      }
+      const videoExists = shouldAddDuplicateVideos
+        ? existingKeys.has(video.playlistItemId != null ? itemKey(video) : timeKey(video))
+        : existingVideoIdSet.has(video.videoId)
 
       if (!videoExists) {
         // Keep original `timeAdded` value
         processToBeAddedPlaylistVideo(video)
         playlistVideos.push(video)
+        if (shouldAddDuplicateVideos) existingKeys.add(itemKey(video)).add(timeKey(video))
+        else existingVideoIdSet.add(video.videoId)
       }
     })
     const addVideosToTop = Object.hasOwn(playlistObject, 'addVideosToTop')

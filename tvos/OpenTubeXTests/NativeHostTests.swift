@@ -36,6 +36,19 @@ final class NativeHostTests: XCTestCase {
         XCTAssertEqual(evaluate("bytes instanceof Uint8Array && Array.from(bytes).join(',')").toString(), "5,6,7")
     }
 
+    func testConvertsUtf8LikeTextEncoderAndTextDecoder() {
+        XCTAssertEqual(host.data(evaluate("native.encodeUtf8('a\\u0000é日🎬')")), Data("a\0é日🎬".utf8))
+        // A lone surrogate becomes U+FFFD.
+        XCTAssertEqual(host.data(evaluate("native.encodeUtf8('a\\ud83c')")), Data([0x61, 0xef, 0xbf, 0xbd]))
+        XCTAssertTrue(evaluate("native.decodeUtf8(native.encodeUtf8('a\\u0000é日🎬'), true) === 'a\\u0000é日🎬'").toBool())
+        XCTAssertTrue(evaluate("native.decodeUtf8(new Uint8Array(0), true) === ''").toBool())
+        // The caller removes a byte order mark.
+        XCTAssertTrue(evaluate("native.decodeUtf8(new Uint8Array([0xef, 0xbb, 0xbf, 0x61]), false) === '\\ufeffa'").toBool())
+        // Each incomplete sequence becomes one U+FFFD, as does each byte that can't start one.
+        XCTAssertTrue(evaluate("native.decodeUtf8(new Uint8Array([0x61, 0xff, 0xe2, 0x82, 0x62, 0xed, 0xa0, 0x80]), false) === 'a\\ufffd\\ufffdb\\ufffd\\ufffd\\ufffd'").toBool())
+        XCTAssertTrue(evaluate("(() => { try { native.decodeUtf8(new Uint8Array([0xc3]), true) } catch { return true } })()").toBool())
+    }
+
     func testDecryptsWhatAesGcmEncrypts() throws {
         let key = SymmetricKey(size: .bits256)
         let nonce = AES.GCM.Nonce()
