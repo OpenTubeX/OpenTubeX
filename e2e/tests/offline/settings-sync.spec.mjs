@@ -33,7 +33,9 @@ const pairingSession = fields => ({
   approving_device_id: null,
   expires_at: Date.now() + 120_000,
   approved: false,
-  ...fields
+  ...fields,
+  // Clients reject sessions with fields they don't know.
+  recipient_token_hash: undefined
 })
 
 const recipientFields = request => ({

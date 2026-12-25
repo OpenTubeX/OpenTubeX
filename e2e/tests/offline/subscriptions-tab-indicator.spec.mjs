@@ -125,6 +125,8 @@ test.describe('subscriptions feed tab indicator', () => {
     const tabs = page.getByRole('tablist', { name: 'Subscriptions Tabs' }).getByRole('tab')
     const videosTab = page.locator('[data-subscription-feed-tab="videos"]')
     await expect(videosTab).toHaveAttribute('aria-selected', 'true')
+    // The arrow keys also switch feeds while the clicked app tab has the focus.
+    await page.locator(sel.activeTab).click()
     for (const [key, tab] of [
       ['ArrowRight', page.locator('[data-subscription-feed-tab="shorts"]')],
       ['ArrowLeft', videosTab],

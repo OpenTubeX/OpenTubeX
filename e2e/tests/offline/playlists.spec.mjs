@@ -1287,8 +1287,8 @@ test.describe('long custom playlists overview', () => {
 
   test('scrolls while a dragged playlist card nears the window edge', { tag: '@scale' }, async ({ page }) => {
     await goTo(page, 'userplaylists')
-    const titles = page.locator('.playlistList [data-playlist-drag-item] .h3Title')
-    await expect(titles.first()).toHaveText('Long overview 0')
+    const cards = page.locator('.playlistList [data-playlist-drag-item]')
+    await expect(cards.first()).toContainText('Long overview 0')
     const handle = await page.locator('.playlistList .grabBar').first().boundingBox()
     const viewportHeight = await page.evaluate(() => window.innerHeight)
     await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2)
@@ -1299,11 +1299,12 @@ test.describe('long custom playlists overview', () => {
     const stoppedScroll = await page.evaluate(() => window.scrollY)
     await page.mouse.up()
     await expect(page.locator('.reorderDragged')).toHaveCount(0)
-    // The card lands where it was dropped, below the rows scrolled past.
-    const index = (await titles.allTextContents()).indexOf('Long overview 0')
+    // The card lands where it was dropped, below the rows scrolled past. Those
+    // lose their content once they are far enough away, so look for the ID.
+    const index = await cards.evaluateAll(elements => elements.findIndex(element => element.dataset.videoId === 'long-overview-0'))
     expect(index).toBeGreaterThan(2)
     await expect.poll(() => page.evaluate(() => window.$store.getters.getUserPlaylistsCustomOrder?.indexOf('long-overview-0'))).toBe(index)
-    const dropped = await page.locator('.playlistList [data-playlist-drag-item]').nth(index).boundingBox()
+    const dropped = await cards.nth(index).boundingBox()
     expect(Math.abs(dropped.y + dropped.height / 2 - viewportHeight / 2)).toBeLessThan(dropped.height)
     expect(await page.evaluate(() => window.scrollY)).toBe(stoppedScroll)
   })
