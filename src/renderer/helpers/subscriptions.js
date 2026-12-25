@@ -2,7 +2,6 @@ import { toRaw } from 'vue'
 import {
   isRssUpcomingPremiere,
   isUpcomingPremiere,
-  isVideoHiddenByPreferences,
   updateVideoListAfterProcessing
 } from './subscriptionFilters'
 import { enrichShortPublicationDates } from './api/short-publication'
@@ -78,12 +77,9 @@ import {
   isSubscriptionFeedRecentlyFetched
 } from './subscriptionUploadCheck'
 import { selectSubscriptionCollaborationChecks } from './subscriptionCollaborationChecks'
+import { SUBSCRIPTION_REFRESH_CHANNEL_EVENT } from './subscriptionRefreshEvents'
 
 const AUTO_REFRESH_TOAST_DURATION = 5000
-// Kept in sync with ./subscriptionRefreshEvents.js so components listening for
-// refresh events do not pull this module's API graph into the startup bundle.
-// Unit tests evaluate this file without its imports, so it cannot import it.
-export const SUBSCRIPTION_REFRESH_CHANNEL_EVENT = 'opentubex-subscription-refresh-channel'
 export const SUBSCRIPTION_REFRESH_CANCELLED_EVENT = 'opentubex-subscription-refresh-cancelled'
 export const SUBSCRIPTION_REFRESH_COMPLETED_EVENT = 'opentubex-subscription-refresh-completed'
 export const SUBSCRIPTION_REFRESH_FINISHED_EVENT = 'opentubex-subscription-refresh-finished'
@@ -1108,7 +1104,6 @@ function handleSubscriptionFetchError(channel, error, title, context, unavailabl
 export {
   isRssUpcomingPremiere,
   isUpcomingPremiere,
-  isVideoHiddenByPreferences,
   updateVideoListAfterProcessing
 }
 
@@ -2139,8 +2134,13 @@ function hasInvidiousRssFeeds() {
 
 async function getChannelShortsYattee(channel, t) {
   try {
-    const result = await getInvidiousChannelShorts(channel.id)
-    return { videos: await fillYatteeShortDates(result.videos, store.getters.getShortsCache[channel.id]?.videos, invidiousGetVideoInformation) }
+    const signal = activeRefresh?.controller.signal
+    const result = await getInvidiousChannelShorts(channel.id, undefined, undefined, signal)
+    const videos = await fillYatteeShortDates(result.videos, store.getters.getShortsCache[channel.id]?.videos,
+      videoId => invidiousGetVideoInformation(videoId, signal))
+    // The dates that a cancelled refresh did not look up would replace the cached Shorts' order
+    signal?.throwIfAborted()
+    return { videos }
   } catch (err) {
     handleSubscriptionFetchError(channel, err, getInvidiousApiErrorMessage('yattee'), {
       category: 'subscription Shorts',

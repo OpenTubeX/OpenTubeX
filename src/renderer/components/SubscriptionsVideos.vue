@@ -31,7 +31,6 @@ import store from '../store/index'
 import { useKeepAliveEffectScope } from '../composables/useKeepAliveEffectScope'
 import { useSubscriptionChannelUpdates } from '../composables/useSubscriptionChannelUpdates'
 import { useSubscriptionFeedStatus } from '../composables/useSubscriptionFeedStatus'
-import { afterPageGestures } from '../helpers/pageGestures'
 import { getUpcomingPremiereTimestamp } from '../helpers/subscription-entries'
 import {
   getSubscriptionsForFeed,
@@ -186,18 +185,6 @@ watch(() => activeSubscriptionList.value.map((channel) => channel.id).join(','),
   loadVideosFromCacheSometimes()
 })
 
-watch(
-  () => store.getters.getSubscriptionFeedLastRefreshTimestamp,
-  () => {
-    // A refresh that ends during a tab swipe must not stall it
-    afterPageGestures(() => {
-      if (subscriptionCacheReady.value) {
-        loadVideosFromCacheForAllActiveProfileChannels()
-      }
-    })
-  }
-)
-
 if (!subscriptionCacheReady.value) {
   watch(subscriptionCacheReady, () => {
     if (!alreadyLoadedRemotely) {
@@ -270,7 +257,7 @@ function loadVideosFromCacheForAllActiveProfileChannels() {
 
 // Large cached feeds publish refreshed channels in batches because each
 // update rebuilds and sorts every cached entry.
-useSubscriptionChannelUpdates('videos', () => {
+const publishRefresh = useSubscriptionChannelUpdates('videos', () => {
   if (subscriptionCacheReady.value) {
     loadVideosFromCacheForAllActiveProfileChannels()
   }
@@ -291,6 +278,7 @@ async function loadVideosForSubscriptionsFromRemote(automatic = false) {
   }
 
   let refreshedVideos = null
+  let published = true
   try {
     const { refreshSubscriptionFeedTogether } = await import('../helpers/feedsRefreshedTogether')
     refreshedVideos = await refreshSubscriptionFeedTogether('videos', {
@@ -298,21 +286,19 @@ async function loadVideosForSubscriptionsFromRemote(automatic = false) {
       automatic
     })
     if (refreshedVideos !== null) {
-      afterPageGestures(() => {
-        if (isTabPresented?.value !== false) {
-          loadVideosFromCacheForAllActiveProfileChannels()
-        }
-      })
+      published = publishRefresh()
       lastRemoteRefreshSuccessTimestamp.value = store.getters.getSubscriptionFeedLastRefreshTimestamp
     }
   } finally {
     // A refresh that was cancelled, never ran, or failed loads nothing, but a
-    // retried cache load waited for it
-    if (refreshedVideos === null && subscriptionCacheReady.value) {
+    // retried cache load waited for it. Updates also wait for the cache, which
+    // may still be loading when the refresh ends.
+    if ((refreshedVideos === null) === subscriptionCacheReady.value) {
       loadVideosFromCacheForAllActiveProfileChannels()
     }
     remoteRefreshRunning = false
-    isLoading.value = false
+    // A hidden feed shows the refresh once it is presented
+    isLoading.value = !published
   }
 }
 

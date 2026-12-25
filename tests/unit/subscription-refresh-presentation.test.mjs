@@ -32,6 +32,7 @@ function setup(channelCount, presented = true, feed = 'videos', isLargeFeed = un
     store: { getters: state },
     getSubscriptionsForFeed,
     SUBSCRIPTION_REFRESH_CHANNEL_EVENT: 'channel',
+    FEED_STATUS_SOURCES: { [feed]: { lastRefresh: 'lastRefresh' } },
     useTabContext: () => ({ isTabPresented: visibility }),
     isPageGestureActive: pageGesture,
     onActivated() {},

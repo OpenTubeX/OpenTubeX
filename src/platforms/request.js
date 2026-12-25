@@ -70,21 +70,32 @@ export class ResponseTooLargeError extends Error {
 }
 
 /**
- * Reads the text of a response, up to a size. Responses that declare or turn
- * out to be larger are cancelled.
+ * Reads a response, up to a size. Responses that declare or turn out to be
+ * larger are cancelled.
+ * @param {Response} response
+ * @param {number} maxBytes
+ * @returns {Promise<Uint8Array>}
+ * @throws {ResponseTooLargeError} once the response is larger
+ */
+export async function readLimitedBytes(response, maxBytes) {
+  if (Number(response.headers.get('content-length')) > maxBytes) {
+    await response.body?.cancel()
+    throw new ResponseTooLargeError()
+  }
+  const { bytes, complete } = await readUpTo(response, maxBytes)
+  if (!complete) throw new ResponseTooLargeError()
+  return bytes
+}
+
+/**
+ * Reads the text of a response like {@link readLimitedBytes}.
  * @param {Response} response
  * @param {number} maxBytes
  * @returns {Promise<string>}
  * @throws {ResponseTooLargeError} once the response is larger
  */
 export async function readLimitedText(response, maxBytes) {
-  if (Number(response.headers.get('content-length')) > maxBytes) {
-    await response.body?.cancel()
-    throw new ResponseTooLargeError()
-  }
-  const { text, complete } = await readUpTo(response, maxBytes)
-  if (!complete) throw new ResponseTooLargeError()
-  return text
+  return new TextDecoder().decode(await readLimitedBytes(response, maxBytes))
 }
 
 /**
@@ -94,32 +105,33 @@ export async function readLimitedText(response, maxBytes) {
  * @returns {Promise<string>}
  */
 export async function readTextPrefix(response, maxBytes) {
-  return (await readUpTo(response, maxBytes)).text
+  return new TextDecoder().decode((await readUpTo(response, maxBytes)).bytes)
 }
 
 /**
  * @param {Response} response
  * @param {number} maxBytes
- * @returns {Promise<{ text: string, complete: boolean }>} `complete` is false once
+ * @returns {Promise<{ bytes: Uint8Array, complete: boolean }>} `complete` is false once
  *   the body turned out larger, which is then cancelled
  */
 async function readUpTo(response, maxBytes) {
-  if (response.body === null) return { text: '', complete: true }
+  if (response.body === null) return { bytes: new Uint8Array(), complete: true }
   const reader = response.body.getReader()
-  const decoder = new TextDecoder()
-  let text = ''
-  let bytes = 0
+  const chunks = []
+  let size = 0
+  let complete = false
   try {
-    for (;;) {
+    while (!complete && size <= maxBytes) {
       const { done, value } = await reader.read()
-      if (done) return { text: text + decoder.decode(), complete: true }
-      bytes += value.byteLength
-      text += decoder.decode(value, { stream: true })
-      if (bytes > maxBytes) {
-        await reader.cancel()
-        return { text, complete: false }
+      if (done) {
+        complete = true
+      } else {
+        size += value.byteLength
+        chunks.push(value)
       }
     }
+    if (!complete) await reader.cancel()
+    return { bytes: new Uint8Array(await new Blob(chunks).arrayBuffer()), complete }
   } finally {
     reader.releaseLock()
   }

@@ -13,6 +13,8 @@ import { parseSubscriptionRss, parseRssUpcomingInfo, isRssUpcomingPremiereCandid
 import { createNetworkRecovery } from '../../src/renderer/helpers/networkRecovery.js'
 import { createAbortError } from '../../src/renderer/helpers/api/requestErrors.js'
 import { createSubscriptionNetworkRecovery, SubscriptionNetworkError } from '../../src/renderer/helpers/subscriptionNetworkRecovery.js'
+import { fillYatteeShortDates } from '../../src/renderer/helpers/api/yattee.js'
+import { SUBSCRIPTION_REFRESH_CHANNEL_EVENT } from '../../src/renderer/helpers/subscriptionRefreshEvents.js'
 import { createSlots, mapConcurrently } from '../../src/renderer/helpers/concurrent-map.js'
 import { waitForPlaybackStartup } from '../../src/renderer/helpers/playbackStartup.js'
 import { waitUnlessAborted } from '../../src/renderer/helpers/abortable.js'
@@ -84,7 +86,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     getPostsCache: {},
   }
   const updatedFeeds = []
-  window.addEventListener('opentubex-subscription-refresh-channel', ({ detail }) => updatedFeeds.push(detail.tab))
+  window.addEventListener(SUBSCRIPTION_REFRESH_CHANNEL_EVENT, ({ detail }) => updatedFeeds.push(detail.tab))
   for (const event of ['completed', 'finished']) {
     window.addEventListener(`opentubex-subscription-refresh-${event}`, () => events.push(event))
   }
@@ -120,6 +122,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
   const context = vm.createContext({
     shallowReactive,
     syncYouTubeSubscriptionsBeforeRefresh: () => null,
+    SUBSCRIPTION_REFRESH_CHANNEL_EVENT,
     isMissingChannelError: err => err?.message === 'This channel does not exist.',
     openInternalPath: location => navigations.push(location),
     window,
@@ -242,6 +245,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
       return [...context.api.subscriptionChannelErrors.values()].flatMap(errors => Object.values(errors).map(error => error.trace)).join('\n')
     },
     errors: context.api.subscriptionChannelErrors,
+    context,
     navigations,
     ...context.api,
     refresh: context.api[`refreshSubscription${feed}FromRemote`],
@@ -533,6 +537,32 @@ for (const online of [false, true]) {
     assert.equal(app.requests.length, online ? 20 + MOBILE_CONCURRENCY : 20)
   })
 }
+
+test('cancelling a Shorts refresh from a Yattee server aborts its requests and keeps the cached Shorts', async () => {
+  const app = createRefresh({ backend: 'yattee' })
+  app.getters.getShortsCache = Object.fromEntries(app.getters.getActiveProfile.subscriptions
+    .map(({ id }) => [id, { videos: [{ videoId: 'known', published: 1 }] }]))
+  const signals = []
+  const lookups = []
+  app.context.getInvidiousChannelShorts = async (_id, _sort, _continuation, signal) => {
+    signals.push(signal)
+    return { videos: [{ videoId: 'known' }, { videoId: 'new' }] }
+  }
+  app.context.fillYatteeShortDates = fillYatteeShortDates
+  app.context.invidiousGetVideoInformation = (_id, signal) => new Promise((resolve, reject) => {
+    signals.push(signal)
+    signal?.addEventListener('abort', () => reject(createAbortError()), { once: true })
+    lookups.push(resolve)
+  })
+  const refresh = app.refresh({ t: key => key })
+  await settle()
+  app.cancelSubscriptionRefresh()
+  lookups.forEach(resolve => resolve({ published: 2 }))
+  assert.equal(await refresh, null)
+  assert.ok(signals.length > 0 && signals.every(signal => signal?.aborted))
+  assert.equal(app.writes.filter(write => write.key.endsWith('CacheByChannel')).length, 0)
+  assert.equal(app.toasts.length, 0)
+})
 
 for (const error of [404, 500, 503].map(status => Object.assign(new Error(`HTTP ${status}`), { status })).concat(new SyntaxError('Invalid JSON'))) {
   test(`${error.message} keeps the existing error and fallback behavior`, async () => {

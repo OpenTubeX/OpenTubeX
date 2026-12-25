@@ -58,7 +58,7 @@ import { FtIcon } from '@opentubex/icons'
 import { computed } from 'vue'
 import FtElementList from '../FtElementList/FtElementList.vue'
 import store from '../../store/index'
-import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
+import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 
 const props = defineProps({
   shelves: {

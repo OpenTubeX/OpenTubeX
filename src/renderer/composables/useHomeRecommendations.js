@@ -6,7 +6,7 @@ import { collectRecommendationCandidates, mergeRecommendationCandidates, require
 import { requestWithFallback } from '../helpers/api/fallback'
 import { getLocalChannelVideos, getLocalSearchResults, getLocalRelatedVideos } from '../helpers/api/local'
 import { getInvidiousChannelVideos, getInvidiousSearchResults, getInvidiousRelatedVideos } from '../helpers/api/invidious'
-import { isVideoHiddenByPreferences } from '../helpers/subscriptions'
+import { isVideoHiddenByPreferences } from '../helpers/subscriptionFilters'
 import { getUpcomingPremiereTimestamp } from '../helpers/subscription-entries'
 import { isMusicVideo } from '../helpers/player/musicMediaType'
 import { findLiveMusic } from '../helpers/liveMusic'

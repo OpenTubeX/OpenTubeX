@@ -338,7 +338,7 @@ import FtPanelResizeHandle from '../FtPanelResizeHandle/FtPanelResizeHandle.vue'
 import WatchPanelSyncButton from '../WatchPanelSyncButton/WatchPanelSyncButton.vue'
 
 import store from '../../store/index'
-import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
+import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import { usesInvidiousApi } from '../../../apiBackends'
 import { invidiousFallbackSignal, requestLocalWithFallback } from '../../helpers/api/fallback'
 

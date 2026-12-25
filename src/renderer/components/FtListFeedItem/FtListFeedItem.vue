@@ -145,7 +145,7 @@
         >
           {{ t('Video.Watched') }}
         </div>
-        <FtIconButton
+        <FtActionIconButton
           v-if="canOpenInExternalPlayer && !externalPlayerIsDefaultViewingMode"
           :title="externalPlayerItem.label"
           :icon="externalPlayerItem.icon"
@@ -160,7 +160,7 @@
           v-if="!useMobileThumbnailActions && (extraThumbnailActionButton || playlistSaving.canSave.value || inUserPlaylist)"
           class="playlistIcons"
         >
-          <FtIconButton
+          <FtActionIconButton
             v-if="extraThumbnailActionButton"
             :title="extraThumbnailActionButton.label"
             :icon="extraThumbnailActionButton.icon"
@@ -186,7 +186,7 @@
           >
             <FtAddToPlaylistDropdown :video-data="playlistEntry" />
           </FtIconButton>
-          <FtIconButton
+          <FtActionIconButton
             v-if="showQuickBookmarkButton"
             :title="playlistSaving.quickBookmarkLabel.value"
             :icon="playlistSaving.quickBookmarkIcon.value"
@@ -200,7 +200,7 @@
             :size="playlistIconSize"
             @click="playlistSaving.toggleQuickBookmark()"
           />
-          <FtIconButton
+          <FtActionIconButton
             v-if="!playlistRowMenu && inUserPlaylist && canMoveVideoUp"
             :title="t('User Playlists.Move Video Up')"
             :icon="verticalMoveControls ? ['fas', 'arrow-up'] : ['fas', 'arrow-left']"
@@ -209,7 +209,7 @@
             :size="playlistIconSize"
             @click="emitPlaylistEvent('move-video-up')"
           />
-          <FtIconButton
+          <FtActionIconButton
             v-if="!playlistRowMenu && inUserPlaylist && canMoveVideoDown"
             :title="t('User Playlists.Move Video Down')"
             :icon="verticalMoveControls ? ['fas', 'arrow-down'] : ['fas', 'arrow-right']"
@@ -218,7 +218,7 @@
             :size="playlistIconSize"
             @click="emitPlaylistEvent('move-video-down')"
           />
-          <FtIconButton
+          <FtActionIconButton
             v-if="inUserPlaylist && canRemoveFromPlaylist"
             :title="t('User Playlists.Remove from Playlist')"
             :icon="['fas', 'trash']"
@@ -385,7 +385,7 @@
           </div>
         </div>
         <div class="buttonStack">
-          <FtIconButton
+          <FtActionIconButton
             v-if="store.getters.getShowVideoMenuButton"
             ref="menuButton"
             class="optionsButton"
@@ -439,6 +439,7 @@ import FtChannelAvatarStack from '../FtChannelAvatar/FtChannelAvatarStack.vue'
 import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
 import FtStreamTogetherPopover from '../FtStreamTogetherPopover/FtStreamTogetherPopover.vue'
 import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
+import FtActionIconButton from '../FtIconButton/FtActionIconButton.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtInlineMetadata from '../FtInlineMetadata/FtInlineMetadata.vue'
 import FtNewContentDot from '../FtNewContentDot/FtNewContentDot.vue'

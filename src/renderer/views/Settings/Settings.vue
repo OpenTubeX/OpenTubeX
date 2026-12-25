@@ -365,8 +365,7 @@
                   :tabindex="activeSectionTab === tab.id ? 0 : -1"
                   :data-settings-tab="tab.id"
                   @click="activateSectionTab(tab.id)"
-                  @keydown.left.prevent="activateSectionTab(activeSettingsSection.tabs.at(index - 1).id, true)"
-                  @keydown.right.prevent="activateSectionTab(activeSettingsSection.tabs[(index + 1) % activeSettingsSection.tabs.length].id, true)"
+                  @keydown.left.right="activateAdjacentSectionTab($event, index)"
                   @keydown.home.prevent="activateSectionTab(activeSettingsSection.tabs[0].id, true)"
                   @keydown.end.prevent="activateSectionTab(activeSettingsSection.tabs.at(-1).id, true)"
                 >
@@ -1447,6 +1446,19 @@ async function activateSectionTab(tab, focus = false) {
   if (changed && settingsContentRef.value) {
     restoreOverlayScrollTop(settingsContentRef.value, 0)
   }
+}
+
+/**
+ * @param {KeyboardEvent} event
+ * @param {number} index of the focused tab
+ */
+function activateAdjacentSectionTab(event, index) {
+  // Alt+Left and Alt+Right navigate back and forward
+  if (event.altKey) return
+  event.preventDefault()
+  const { tabs } = activeSettingsSection.value
+  const back = (event.key === 'ArrowLeft') !== (getComputedStyle(event.currentTarget).direction === 'rtl')
+  activateSectionTab(tabs[(index + (back ? tabs.length - 1 : 1)) % tabs.length].id, true)
 }
 
 /**

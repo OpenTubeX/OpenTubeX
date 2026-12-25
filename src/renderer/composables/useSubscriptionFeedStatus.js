@@ -14,7 +14,7 @@ import { getRelativeTimeFromDate } from '../helpers/utils'
  * entry that holds its items
  * @type {Record<SubscriptionFeed, { lastRefresh: string, nextAutoRefresh: string, autoRefreshInterval: string, entries: string }>}
  */
-const FEED_STATUS_SOURCES = {
+export const FEED_STATUS_SOURCES = {
   videos: {
     lastRefresh: 'getSubscriptionFeedLastRefreshTimestamp',
     nextAutoRefresh: 'getSubscriptionFeedNextAutoRefreshTimestamp',

@@ -1,7 +1,7 @@
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { Capacitor } from '@capacitor/core'
 import { applySource, isSourceUsable, snapshotSource } from '../../helpers/player/playbackSource'
-import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
+import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import {
   downloadedFileMimeType,
   downloadWatchRoute,

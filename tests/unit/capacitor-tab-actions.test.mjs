@@ -301,6 +301,7 @@ test('tablet selection arrows move focus without toggling or activating tabs', a
     activeTabId: { value: 'first' },
     tabsViewportRef: { value: { querySelectorAll: () => targets } },
     activateTab() { throw new Error('Arrow keys must not toggle selection') },
+    getComputedStyle: () => ({ direction: 'ltr' }),
   })
   vm.runInContext(method, context)
   for (const [key, current, expected] of [
