@@ -88,7 +88,10 @@ function stripHtmlMarkup(value) {
 
 // Removes images, HTML, links, and promotions but keeps Markdown headings and bullets.
 function cleanMarkdown(markdown) {
+  // Tags inside code, such as `<video>`, are text, so take code out before removing markup.
+  const codeSpans = []
   let notes = markdown.replaceAll('\r\n', '\n')
+    .replaceAll(/`([^`\n]+)`/g, (_, code) => `\0${codeSpans.push(code) - 1}\0`)
 
   notes = notes.replaceAll(/<(?:picture|svg|video)\b[^]*?<\/(?:picture|svg|video)>/gi, '')
   notes = notes.replaceAll(/<a\b[^>]*>\s*<img\b[^>]*>\s*<\/a>/gi, '')
@@ -145,6 +148,7 @@ function cleanMarkdown(markdown) {
     .replaceAll(/[ \t]+\n/g, '\n')
     .replaceAll(/(^\s*-\s.*)\n\n(?=\s*-\s)/gm, '$1\n')
     .replaceAll(/\n{3,}/g, '\n\n')
+    .replaceAll(/\0(\d+)\0/g, (_, index) => codeSpans[index])
     .trim()
 }
 

@@ -145,7 +145,6 @@ function validateLocaleManifest(manifest, { releaseNotes, releaseUrl, tags, vers
   assert.equal(scalar(manifest, 'PackageName'), 'OpenTubeX')
   assert.equal(scalar(manifest, 'ReleaseNotesUrl'), releaseUrl)
   assert(releaseNotes.length <= MAX_WINGET_RELEASE_NOTES_LENGTH, 'Release notes exceed the WinGet schema limit')
-  assert(!/<[^>]+>/.test(releaseNotes), 'Release notes still contain HTML')
   assert(!/!\[[^\]]*\]/.test(releaseNotes), 'Release notes still contain a Markdown image')
   assert(!/^\s*image\s*$/im.test(releaseNotes), 'Release notes still contain a stray image label')
   assert(!/product\s*hunt/i.test(releaseNotes), 'Release notes still contain a promotional block')
