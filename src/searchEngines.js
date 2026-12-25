@@ -51,18 +51,13 @@ function isValidCustomEngine(value) {
   if (value == null || typeof value !== 'object') return false
 
   const engine = /** @type {Record<string, unknown>} */ (value)
-  if (
-    typeof engine.id !== 'string' ||
-    !engine.id.startsWith('custom-') ||
-    typeof engine.name !== 'string' ||
-    engine.name.trim().length === 0 ||
-    engine.name.length > 50 ||
-    !isValidSearchUrlTemplate(engine.url) ||
-    typeof engine.enabled !== 'boolean'
-  ) {
-    return false
-  }
-  return true
+  return typeof engine.id === 'string' &&
+    engine.id.startsWith('custom-') &&
+    typeof engine.name === 'string' &&
+    engine.name.trim().length > 0 &&
+    engine.name.length <= 50 &&
+    isValidSearchUrlTemplate(engine.url) &&
+    typeof engine.enabled === 'boolean'
 }
 
 /**

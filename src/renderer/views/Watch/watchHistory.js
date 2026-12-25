@@ -298,15 +298,7 @@ export const watchHistoryMethods = {
       return
     }
 
-    if (!isFinished && this.isPlaybackPaused()) {
-      return
-    }
-
-    if (isFinished || hasReachedWatchedThreshold(
-      currentSeconds,
-      this.videoLengthSeconds,
-      this.watchedPercentageThreshold
-    )) {
+    if (this.hasWatchedEnough(currentSeconds, isFinished)) {
       const watchProgress = this.watchedProgressSavingEnabled
         ? currentSeconds
         : () => this.historyEntry?.watchProgress ?? 0
@@ -319,6 +311,12 @@ export const watchHistoryMethods = {
     }
   },
 
+  /** Whether the video ended or played past the threshold, which seeking while paused doesn't count for */
+  hasWatchedEnough(currentSeconds, isFinished, threshold = this.watchedPercentageThreshold) {
+    return isFinished ||
+      (!this.isPlaybackPaused() && hasReachedWatchedThreshold(currentSeconds, this.videoLengthSeconds, threshold))
+  },
+
   /**
    * Counts the video as completed in the watch statistics once it reaches
    * the watched threshold, even when the history marked it watched before.
@@ -327,14 +325,7 @@ export const watchHistoryMethods = {
    */
   markWatchTimeCompleted(currentSeconds, isFinished) {
     if (this.isUpcoming || this.isPaidTrailer || this.isLive || this.playsSectionDownload) return
-    if (!isFinished && (this.isPlaybackPaused() || !hasReachedWatchedThreshold(
-      currentSeconds,
-      this.videoLengthSeconds,
-      this.watchedPercentageThreshold
-    ))) {
-      return
-    }
-    this.watchTimeTracker.markCompleted()
+    if (this.hasWatchedEnough(currentSeconds, isFinished)) this.watchTimeTracker.markCompleted()
   },
 
   /**
@@ -359,13 +350,8 @@ export const watchHistoryMethods = {
       return
     }
 
-    if (!isFinished && (this.isPlaybackPaused() || !hasReachedWatchedThreshold(
-      currentSeconds,
-      this.videoLengthSeconds,
-      normalizeRemoveWatchedVideosThreshold(playlist.removeWatchedVideosThreshold) ?? this.watchedPercentageThreshold
-    ))) {
-      return
-    }
+    if (!this.hasWatchedEnough(currentSeconds, isFinished,
+      normalizeRemoveWatchedVideosThreshold(playlist.removeWatchedVideosThreshold) ?? undefined)) return
 
     // Without an entry ID, remove the duplicate the playlist panel shows as playing
     const shownItem = this.playlistItemId ? null : this.$refs.watchVideoPlaylist?.getPlayingItem()

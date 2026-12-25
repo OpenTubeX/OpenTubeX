@@ -20,7 +20,7 @@ for (const [android, backend, mode] of [[false, 'Local', 'video'], [true, 'Invid
     let requests = 0
     const pendingMetadata = () => { requests++; return new Promise(() => {}) }
     const methods = runInNewContext(`({
-      ${watchMembers('applyDownloadedPlaybackSource')}
+      ${watchMembers('applyDownloadedPlaybackSource', 'showDownloadedFileMetadata')}
       ${watchMembers('finishDownloadedPlaybackWithoutMetadata', 'scheduleDownloadedPlaybackFallback', 'finishMetadataLoad', 'settleDownloadedPlaybackFallback')}
       ${watchMembers('getVideoInformationLocal', 'applyLateWatchNext')}
       ${watchMembers('getVideoInformationInvidious', 'getIpBlockMessage')}
@@ -301,7 +301,7 @@ test('history keeps its stored metadata while a download plays without metadata'
 })
 
 test('Electron selects the requested path among duplicate downloaded video IDs', () => {
-  const methods = runInNewContext(`({ ${watchMembers('applyDownloadedPlaybackSource')} })`, {
+  const methods = runInNewContext(`({ ${watchMembers('applyDownloadedPlaybackSource', 'showDownloadedFileMetadata')} })`, {
     process: { env: { IS_CAPACITOR: false } },
     Capacitor: { convertFileSrc: path => `native:${path}` },
     downloadedFileMimeType,

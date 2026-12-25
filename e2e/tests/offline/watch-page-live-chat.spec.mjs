@@ -715,7 +715,6 @@ test.describe('watch page', () => {
       watchView.isUpcoming = true
       watchView.playabilityStatus = 'UNPLAYABLE'
       watchView.upcomingTimestamp = 'August 11 at 5:00 PM'
-      watchView.upcomingTimeLeft = 'in less than a minute'
       watchView.premiereDate = new Date(Date.now() + 60_000)
       watchView.scheduleLiveReminderStartInvalidation()
       await watchView.$nextTick()

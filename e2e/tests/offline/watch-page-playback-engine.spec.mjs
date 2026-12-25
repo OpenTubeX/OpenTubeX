@@ -390,7 +390,7 @@ test('opens yt-dlp captions with the remembered auto-translation', async ({ app,
     view.captions = []
     view.captionTranslations = []
     view.playbackEngineFallbackTarget = 'yt-dlp'
-    await view.extractYtDlpPlaybackSource(view.videoLoadGeneration, view.videoId, view.playbackEngineSwitchGeneration)
+    await view.extractYtDlpPlaybackSource(view.captureLoad({ engine: true }))
     return view.captions.filter(caption => caption.isPreferredTranslation).map(caption => caption.url)
   })).toEqual(['https://example.invalid/ko-de.vtt'])
 })
@@ -420,11 +420,7 @@ test('uses configured cookies for every yt-dlp extraction when enabled', async (
   const watchView = await watchViewHandle(page)
   expect(await watchView.evaluate((view) => {
     view.playbackEngineFallbackTarget = 'yt-dlp'
-    return view.extractYtDlpPlaybackSource(
-      view.videoLoadGeneration,
-      view.videoId,
-      view.playbackEngineSwitchGeneration
-    )
+    return view.extractYtDlpPlaybackSource(view.captureLoad({ engine: true }))
   })).toBe(false)
   expect(await app.electronApp.evaluate(() => globalThis.__alwaysUseCookiesCalls)).toEqual([true, true])
 })
@@ -788,11 +784,7 @@ test.describe('watch page', () => {
     expect(await watchView.evaluate(async (view) => {
       view.captions = []
       view.playbackEngineFallbackTarget = 'yt-dlp'
-      return view.extractYtDlpPlaybackSource(
-        view.videoLoadGeneration,
-        view.videoId,
-        view.playbackEngineSwitchGeneration
-      )
+      return view.extractYtDlpPlaybackSource(view.captureLoad({ engine: true }))
     })).toBe(true)
     expect(await app.electronApp.evaluate(() => globalThis.__ytDlpRetryIncludeSubtitles))
       .toEqual([false, true, true])
@@ -1127,11 +1119,7 @@ test.describe('watch page', () => {
     await watchView.evaluate((view) => view.handlePlaybackEngineChange('yt-dlp'))
     expect(await watchView.evaluate((view) => view.isLive)).toBe(true)
 
-    await watchView.evaluate((view) => view.extractYtDlpPlaybackSource(
-      view.videoLoadGeneration,
-      view.videoId,
-      view.playbackEngineSwitchGeneration
-    ))
+    await watchView.evaluate((view) => view.extractYtDlpPlaybackSource(view.captureLoad({ engine: true })))
     expect(await app.electronApp.evaluate(() => globalThis.__ytDlpLiveStatusCalls)).toBe(2)
   })
 

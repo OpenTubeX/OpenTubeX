@@ -74,6 +74,25 @@ const FULLSCREEN_DOCK_HOOKS = {
 
 /** The panels beside, below or over the player, such as the comments, live chat, transcript and chapters, and the player's docks. */
 export const panelsComputed = {
+  /** What the SponsorBlock panel shows in the sidebar and in the Shorts panel. */
+  sponsorBlockPanelProps() {
+    return {
+      ...this.sponsorBlockInfo,
+      offline: this.isOffline,
+      autoSkipDisabled: this.sponsorBlockAutoSkipTemporarilyDisabled,
+      channelWhitelisted: this.isSponsorBlockChannelWhitelisted,
+      canWhitelistChannel: Boolean(this.channelId),
+      currentTime: this.getLiveChatCurrentTime,
+      onClose: this.closeSidebarSponsorBlock,
+      onRefresh: this.refreshSponsorBlockInfo,
+      onSkip: this.skipSponsorBlockInfoSegment,
+      onAutoSkipChange: this.handleSponsorBlockAutoSkipToggle,
+      onChannelWhitelistChange: this.handleSponsorBlockChannelWhitelistToggle,
+      onVote: this.voteOnSponsorBlockInfoSegment,
+      onCategoryVote: this.changeSponsorBlockInfoSegmentCategory,
+      onCopyAndDownvote: this.copyAndDownvoteSponsorBlockInfoSegment,
+    }
+  },
   phonePanelsEnabled() {
     const { metadata, comments, transcript, liveChat } = this.fullscreenDocks
     return this.phoneLayout && !this.customShortsPlayerActive && !metadata.open &&
@@ -269,28 +288,11 @@ export const panelsMethods = {
     this.videoChapterThumbnails = thumbnails
   },
 
-  handleSponsorBlockInfoChange({
-    open,
-    loading,
-    pendingUuid,
-    segments,
-    submissionEnabled,
-    contributionStats,
-    contributionStatsError,
-    contributionStatsLoaded,
-    contributionStatsLoading,
-  }) {
+  handleSponsorBlockInfoChange({ open, ...info }) {
     if (!open && this.mobilePanel === 'sponsorBlock') this.mobilePanel = null
     if (open && !this.showSidebarSponsorBlock && this.phonePanelsEnabled) this.mobilePanel = 'sponsorBlock'
     this.showSidebarSponsorBlock = open
-    this.sponsorBlockInfoLoading = loading
-    this.sponsorBlockInfoPendingUuid = pendingUuid
-    this.sponsorBlockInfoSegments = segments
-    this.sponsorBlockInfoSubmissionEnabled = submissionEnabled
-    this.sponsorBlockContributionStats = contributionStats
-    this.sponsorBlockContributionStatsError = contributionStatsError
-    this.sponsorBlockContributionStatsLoaded = contributionStatsLoaded
-    this.sponsorBlockContributionStatsLoading = contributionStatsLoading
+    this.sponsorBlockInfo = info
 
     if (!open && this.customShortsPlayerActive) {
       this.clampShortsAuxPanelScroll()
@@ -303,38 +305,42 @@ export const panelsMethods = {
     }
   },
 
+  /** @returns {boolean} whether the panel opens as a phone panel, which this did */
+  toggleShortsPhonePanel(panel) {
+    if (!this.shortsPhonePanelsEnabled) return false
+    if (this.mobilePanel === panel) this.closeShortsPhonePanel()
+    else this.openShortsPhonePanel(panel)
+    return true
+  },
+
+  /** @param {'metadata' | 'transcript' | 'sponsorBlock' | 'comments'} opening the panel that takes their place */
+  closeOtherShortsPanels(opening) {
+    if (opening !== 'metadata') this.shortsMetadataOpen = false
+    if (opening !== 'transcript' && this.showTranscript) this.closeTranscript()
+    if (opening !== 'sponsorBlock' && this.showSidebarSponsorBlock) this.closeSidebarSponsorBlock()
+    if (opening !== 'comments') this.closeShortsComments()
+  },
+
   closeSidebarSponsorBlock() {
     if (this.mobilePanel === 'sponsorBlock') this.mobilePanel = null
     this.$refs.player?.closeSponsorBlockInfo()
   },
 
   toggleSponsorBlockInfo() {
-    if (this.shortsPhonePanelsEnabled) {
-      if (this.mobilePanel === 'sponsorBlock') this.closeShortsPhonePanel()
-      else this.openShortsPhonePanel('sponsorBlock')
-      return
-    }
+    if (this.toggleShortsPhonePanel('sponsorBlock')) return
     if (this.phonePanelsEnabled && this.showSidebarSponsorBlock && this.mobilePanel !== 'sponsorBlock') {
       this.mobilePanel = 'sponsorBlock'
       return
     }
     if (this.customShortsPlayerActive && !this.showSidebarSponsorBlock) {
       this.resetShortsAuxPanelScroll()
-      this.shortsMetadataOpen = false
-      if (this.showTranscript) {
-        this.closeTranscript()
-      }
-      this.closeShortsComments()
+      this.closeOtherShortsPanels('sponsorBlock')
     }
     this.$refs.player?.toggleSponsorBlockInfo()
   },
 
   toggleTranscript() {
-    if (this.shortsPhonePanelsEnabled) {
-      if (this.mobilePanel === 'transcript') this.closeShortsPhonePanel()
-      else this.openShortsPhonePanel('transcript')
-      return
-    }
+    if (this.toggleShortsPhonePanel('transcript')) return
     if (this.phonePanelsEnabled) {
       this.openPhonePanel('transcript')
       return
@@ -345,11 +351,7 @@ export const panelsMethods = {
 
     if (this.customShortsPlayerActive && !this.showTranscript) {
       this.resetShortsAuxPanelScroll()
-      this.shortsMetadataOpen = false
-      if (this.showSidebarSponsorBlock) {
-        this.closeSidebarSponsorBlock()
-      }
-      this.closeShortsComments()
+      this.closeOtherShortsPanels('transcript')
     }
     this.showTranscript = !this.showTranscript
     if (this.showTranscript && this.fullscreenDocks.metadata.open) {
@@ -373,11 +375,7 @@ export const panelsMethods = {
   },
 
   toggleShortsMetadata() {
-    if (this.shortsPhonePanelsEnabled) {
-      if (this.mobilePanel === 'metadata') this.closeShortsPhonePanel()
-      else this.openShortsPhonePanel('metadata')
-      return
-    }
+    if (this.toggleShortsPhonePanel('metadata')) return
     const shouldOpen = this.$refs.player?.reopenClosingDockPanel('metadata') || !this.shortsMetadataOpen
     if (shouldOpen) {
       this.resetShortsAuxPanelScroll()
@@ -386,16 +384,8 @@ export const panelsMethods = {
 
     if (!shouldOpen) {
       this.clampShortsAuxPanelScroll()
-    }
-
-    if (shouldOpen) {
-      if (this.showTranscript) {
-        this.closeTranscript()
-      }
-      if (this.showSidebarSponsorBlock) {
-        this.closeSidebarSponsorBlock()
-      }
-      this.closeShortsComments()
+    } else {
+      this.closeOtherShortsPanels('metadata')
     }
   },
 
@@ -463,24 +453,14 @@ export const panelsMethods = {
   },
 
   toggleShortsComments: function () {
-    if (this.shortsPhonePanelsEnabled) {
-      if (this.mobilePanel === 'comments') this.closeShortsPhonePanel()
-      else this.openShortsPhonePanel('comments')
-      return
-    }
+    if (this.toggleShortsPhonePanel('comments')) return
     if (this.shortsCommentsPanelOpen) {
       this.shortsCommentsOpen = false
       return
     }
 
     if (this.$refs.shortsCommentsTarget) {
-      this.shortsMetadataOpen = false
-      if (this.showTranscript) {
-        this.closeTranscript()
-      }
-      if (this.showSidebarSponsorBlock) {
-        this.closeSidebarSponsorBlock()
-      }
+      this.closeOtherShortsPanels('comments')
       this.shortsCommentsOpen = true
     }
   },

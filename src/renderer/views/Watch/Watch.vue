@@ -44,71 +44,44 @@
           }"
         >
           <div
-            v-if="isLoading && customShortsPlayerActive"
-            class="videoPlayer videoPlayerPlaceholder shortsPlayerPlaceholder"
+            v-if="isLoading"
+            class="videoPlayer videoPlayerPlaceholder"
+            :class="{
+              shortsPlayerPlaceholder: customShortsPlayerActive,
+              'ft-shimmer': !customShortsPlayerActive,
+              fullWindowCover: loadingInFullWindow
+            }"
             data-tab-loading-indicator
           >
-            <FtRetryImage
-              v-if="shortsNavigation.state.transitionPreview"
-              :src="shortsNavigation.state.transitionPreview"
-              class="shortsTransitionPreview"
-              :class="{
-                shortsTransitionNext: shortsNavigation.state.transitionDirection > 0,
-                shortsTransitionPrevious: shortsNavigation.state.transitionDirection < 0
-              }"
-              alt=""
-            />
-            <div
-              v-else
-              class="shortsSkeleton"
-              aria-hidden="true"
-            >
-              <div class="shortsSkeletonControls">
-                <div class="shortsSkeletonControlGroup">
-                  <span class="ft-shimmer" />
-                  <span class="shortsSkeletonVolume ft-shimmer" />
-                </div>
-                <div class="shortsSkeletonControlGroup">
-                  <span class="ft-shimmer" />
-                  <span class="ft-shimmer" />
-                </div>
-              </div>
-              <span class="shortsSkeletonSeek ft-shimmer" />
-            </div>
-            <div
-              v-if="waitingForConnection"
-              class="connectionWaitNotice"
-              role="status"
-            >
-              <span>{{ $t('Video.Waiting For Connection') }}</span>
-              <FtButton
-                background-color="var(--primary-color)"
-                text-color="var(--text-with-main-color)"
-                :aria-disabled="retryingConnection"
-                :aria-busy="retryingConnection"
-                @click="retryConnection"
+            <template v-if="customShortsPlayerActive">
+              <FtRetryImage
+                v-if="shortsNavigation.state.transitionPreview"
+                :src="shortsNavigation.state.transitionPreview"
+                class="shortsTransitionPreview"
+                :class="{
+                  shortsTransitionNext: shortsNavigation.state.transitionDirection > 0,
+                  shortsTransitionPrevious: shortsNavigation.state.transitionDirection < 0
+                }"
+                alt=""
+              />
+              <div
+                v-else
+                class="shortsSkeleton"
+                aria-hidden="true"
               >
-                <FtIcon
-                  :icon="['fas', 'arrows-rotate']"
-                  :spin="retryingConnection"
-                  aria-hidden="true"
-                />
-                {{ $t('Video.Retry Now') }}
-              </FtButton>
-            </div>
-            <ft-loader
-              v-else
-              compact
-              class="videoPlayerPlaceholderLoader"
-              :tab-loading-indicator="false"
-            />
-          </div>
-          <div
-            v-else-if="isLoading"
-            class="videoPlayer videoPlayerPlaceholder ft-shimmer"
-            :class="{ fullWindowCover: loadingInFullWindow }"
-            data-tab-loading-indicator
-          >
+                <div class="shortsSkeletonControls">
+                  <div class="shortsSkeletonControlGroup">
+                    <span class="ft-shimmer" />
+                    <span class="shortsSkeletonVolume ft-shimmer" />
+                  </div>
+                  <div class="shortsSkeletonControlGroup">
+                    <span class="ft-shimmer" />
+                    <span class="ft-shimmer" />
+                  </div>
+                </div>
+                <span class="shortsSkeletonSeek ft-shimmer" />
+              </div>
+            </template>
             <div
               v-if="waitingForConnection"
               class="connectionWaitNotice"
@@ -838,74 +811,34 @@
               v-if="shortsMetadataOpen && !isLoading"
               :id="videoId"
               :title="videoTitle"
-              :display-title="displayVideoTitle"
-              :can-show-original-title="deArrowTitle !== null"
-              :showing-original-title="showOriginalTitle"
+              v-bind="videoInfoProps"
               :channel-id="channelId"
               :channel-name="channelName"
-              :channel-verified="channelVerified"
-              :channel-verified-artist="channelVerifiedArtist"
               :channel-thumbnail="channelThumbnail"
-              :channel-collaborators="channelCollaborators"
-              :metadata-pending="watchNextPending"
               :published="videoPublished"
-              :playlist-video-data="addToPlaylistVideoData"
               :subscription-count-text="channelSubscriptionCountText"
-              :offline="isOffline"
               :like-count="videoLikeCount"
               :dislike-count="videoDislikeCount"
-              :category="videoCategory"
               :view-count="videoViewCount"
               :get-timestamp="getTimestamp"
               :is-live-content="isLiveContent"
               :is-live="isLive"
               :is-upcoming="isUpcoming"
-              :download-available="downloadAvailable"
-              :can-change-playback-engine="canChangePlaybackEngine"
               :playlist-id="playlistId"
               :get-playlist-state="getPlaylistState"
               :video-thumbnail="thumbnail"
-              :metadata-history="videoMetadataHistory"
               :in-user-playlist="!!selectedUserPlaylist"
               :is-unlisted="isUnlisted"
-              :is-age-restricted="isFamilyFriendly === false"
-              :has-ai-generated-content="hasAiGeneratedContent"
-              :sponsor-block-full-video-category="sponsorBlockFullVideoCategory"
-              :active-format="activeFormat"
-              :playback-engine="activePlaybackEngine"
-              :playback-engine-version="activePlaybackEngineVersion"
-              :playback-engine-selection="playbackEngineSelection"
-              :stream-type="playbackStreamType"
-              :dash-available="dashFormatAvailable"
-              :legacy-available="legacyFormatAvailable"
-              :audio-available="audioFormatAvailable"
-              :local-file-playback="localFilePlayback"
-              :local-playback-downloads="localPlaybackDownloads"
               :can-save-watched-progress="canSaveWatchProgress"
-              :current-playback-rate="currentPlaybackRate"
-              :playback-rate-adjustable="playbackRateAdjustable"
-              :current-video-quality="currentVideoQuality"
-              :current-audio-track="currentAudioTrack"
-              :current-subtitles-state="currentSubtitlesState"
-              :current-volume="currentVolume"
               :sponsor-block-panel-open="showSidebarSponsorBlock"
-              :sponsor-block-available="useSponsorBlock"
-              :transcript-open="phonePanelsEnabled ? mobilePanel === 'transcript' : showTranscript"
-              :transcript-available="transcriptAvailable"
               channel-setting-dropdown-portal
               hide-share-button
               hide-playlist-actions
               hide-fullscreen-dock-actions
               class="watchVideo"
               @change-format="handleFormatChange"
-              @change-playback-engine="handlePlaybackEngineChange"
-              @use-local-source="useLocalPlaybackSource"
-              @use-online-source="useOnlinePlaybackSource"
               @pause-player="pausePlayer"
-              @toggle-original-title="showOriginalTitle = !showOriginalTitle"
-              @open-download="openVideoDownloadPrompt"
               @save-watched-progress="handleWatchProgressManualSave"
-              @save-channel-preference="saveChannelPreferenceManually"
             />
             <WatchVideoInfoPanels
               v-if="shortsMetadataOpen && !isLoading && infoPanels"
@@ -914,14 +847,7 @@
             />
             <watch-video-description
               v-if="shortsMetadataOpen && !isLoading && videoDescriptionMode !== 'hide'"
-              :description="videoDescription"
-              :description-html="videoDescriptionHtml"
-              :tags="videoTags"
-              :license="license"
-              :content-disclosures="contentDisclosures"
-              :games="videoGames"
-              :sections="videoDescriptionSections"
-              :music-tracks="videoMusicTracks"
+              v-bind="videoDescriptionProps"
               always-expanded
               class="watchVideo"
               @timestamp-event="changeTimestamp"
@@ -937,27 +863,7 @@
             <watch-video-sponsor-block
               v-if="showSidebarSponsorBlock && !isLoading && !shortsPhonePanelsEnabled"
               class="watchVideoSideBar watchVideoSponsorBlock"
-              :offline="isOffline"
-              :loading="sponsorBlockInfoLoading"
-              :pending-uuid="sponsorBlockInfoPendingUuid"
-              :segments="sponsorBlockInfoSegments"
-              :submission-enabled="sponsorBlockInfoSubmissionEnabled"
-              :contribution-stats="sponsorBlockContributionStats"
-              :contribution-stats-error="sponsorBlockContributionStatsError"
-              :contribution-stats-loaded="sponsorBlockContributionStatsLoaded"
-              :contribution-stats-loading="sponsorBlockContributionStatsLoading"
-              :auto-skip-disabled="sponsorBlockAutoSkipTemporarilyDisabled"
-              :channel-whitelisted="isSponsorBlockChannelWhitelisted"
-              :can-whitelist-channel="Boolean(channelId)"
-              :current-time="getLiveChatCurrentTime"
-              @close="closeSidebarSponsorBlock"
-              @refresh="refreshSponsorBlockInfo"
-              @skip="skipSponsorBlockInfoSegment"
-              @auto-skip-change="handleSponsorBlockAutoSkipToggle"
-              @channel-whitelist-change="handleSponsorBlockChannelWhitelistToggle"
-              @vote="voteOnSponsorBlockInfoSegment"
-              @category-vote="changeSponsorBlockInfoSegmentCategory"
-              @copy-and-downvote="copyAndDownvoteSponsorBlockInfoSegment"
+              v-bind="sponsorBlockPanelProps"
             />
             <watch-video-transcript
               v-if="(showTranscript || (isOffline && transcriptLoaded)) && transcriptAvailable && !isLoading && !isLive && !isUpcoming && !shortsPhonePanelsEnabled"
@@ -1002,60 +908,26 @@
           v-if="!isLoading && !isPrivateVideo && (!customShortsPlayerActive || fullscreenDocks.metadata.open)"
           :id="videoId"
           :title="videoTitle"
-          :display-title="displayVideoTitle"
-          :can-show-original-title="deArrowTitle !== null"
-          :showing-original-title="showOriginalTitle"
+          v-bind="videoInfoProps"
           :channel-id="channelId"
           :channel-name="channelName"
-          :channel-verified="channelVerified"
-          :channel-verified-artist="channelVerifiedArtist"
           :channel-thumbnail="channelThumbnail"
-          :channel-collaborators="channelCollaborators"
-          :metadata-pending="watchNextPending"
           :published="videoPublished"
-          :playlist-video-data="addToPlaylistVideoData"
           :subscription-count-text="channelSubscriptionCountText"
-          :offline="isOffline"
           :like-count="videoLikeCount"
           :dislike-count="videoDislikeCount"
-          :category="videoCategory"
           :view-count="videoViewCount"
           :get-timestamp="getTimestamp"
           :is-live-content="isLiveContent"
           :is-live="isLive"
           :is-upcoming="isUpcoming"
-          :download-available="downloadAvailable"
-          :can-change-playback-engine="canChangePlaybackEngine"
           :playlist-id="playlistId"
           :get-playlist-state="getPlaylistState"
           :video-thumbnail="thumbnail"
-          :metadata-history="videoMetadataHistory"
           :in-user-playlist="!!selectedUserPlaylist"
           :is-unlisted="isUnlisted"
-          :is-age-restricted="isFamilyFriendly === false"
-          :has-ai-generated-content="hasAiGeneratedContent"
-          :sponsor-block-full-video-category="sponsorBlockFullVideoCategory"
-          :active-format="activeFormat"
-          :playback-engine="activePlaybackEngine"
-          :playback-engine-version="activePlaybackEngineVersion"
-          :playback-engine-selection="playbackEngineSelection"
-          :stream-type="playbackStreamType"
-          :dash-available="dashFormatAvailable"
-          :legacy-available="legacyFormatAvailable"
-          :audio-available="audioFormatAvailable"
-          :local-file-playback="localFilePlayback"
-          :local-playback-downloads="localPlaybackDownloads"
           :can-save-watched-progress="canSaveWatchProgress"
-          :current-playback-rate="currentPlaybackRate"
-          :playback-rate-adjustable="playbackRateAdjustable"
-          :current-video-quality="currentVideoQuality"
-          :current-audio-track="currentAudioTrack"
-          :current-subtitles-state="currentSubtitlesState"
-          :current-volume="currentVolume"
           :sponsor-block-panel-open="phonePanelsEnabled ? mobilePanel === 'sponsorBlock' : showSidebarSponsorBlock"
-          :sponsor-block-available="useSponsorBlock"
-          :transcript-open="phonePanelsEnabled ? mobilePanel === 'transcript' : showTranscript"
-          :transcript-available="transcriptAvailable"
           :live-chat-available="liveChatAvailable"
           :live-chat-open="phonePanelsEnabled ? mobilePanel === 'chat' : showLiveChat"
           :live-chat-replay="liveChatIsReplay"
@@ -1070,14 +942,8 @@
           class="watchVideo"
           :class="{ theatreWatchVideo: useTheatreMode }"
           @change-format="handleFormatChange"
-          @change-playback-engine="handlePlaybackEngineChange"
-          @use-local-source="useLocalPlaybackSource"
-          @use-online-source="useOnlinePlaybackSource"
           @pause-player="pausePlayer"
-          @toggle-original-title="showOriginalTitle = !showOriginalTitle"
-          @open-download="openVideoDownloadPrompt"
           @save-watched-progress="handleWatchProgressManualSave"
-          @save-channel-preference="saveChannelPreferenceManually"
           @toggle-sponsorblock-info="toggleSponsorBlockInfo"
           @toggle-transcript="toggleTranscript"
           @toggle-live-chat="toggleLiveChat"
@@ -1112,14 +978,7 @@
         </watch-video-info>
         <PhoneDescriptionButton
           v-if="phonePanelsEnabled && !isLoading && !isPrivateVideo && videoDescriptionMode !== 'hide'"
-          :description="videoDescription"
-          :description-html="videoDescriptionHtml"
-          :tags="videoTags"
-          :license="license"
-          :content-disclosures="contentDisclosures"
-          :games="videoGames"
-          :sections="videoDescriptionSections"
-          :music-tracks="videoMusicTracks"
+          v-bind="videoDescriptionProps"
           :panel-open="mobilePanel === 'description'"
           class="watchVideo phoneDescriptionPreview"
           @open="openPhonePanel('description')"
@@ -1175,14 +1034,7 @@
         >
           <watch-video-description
             v-if="!isLoading && !isPrivateVideo && videoDescriptionMode !== 'hide' && (!customShortsPlayerActive || fullscreenDocks.metadata.open)"
-            :description="videoDescription"
-            :description-html="videoDescriptionHtml"
-            :tags="videoTags"
-            :license="license"
-            :content-disclosures="contentDisclosures"
-            :games="videoGames"
-            :sections="videoDescriptionSections"
-            :music-tracks="videoMusicTracks"
+            v-bind="videoDescriptionProps"
             :always-expanded="fullscreenDocks.metadata.open || phonePanelsEnabled"
             :expanded="videoDescriptionMode === 'expanded'"
             class="watchVideo"
@@ -1305,27 +1157,7 @@
           v-if="showSidebarSponsorBlock && !isLoading && (!customShortsPlayerActive || fullscreenDocks.sponsorBlock.open || shortsPhonePanelsEnabled)"
           class="watchVideoSideBar watchVideoSponsorBlock"
           :resizable="!fullscreenDocks.sponsorBlock.open"
-          :offline="isOffline"
-          :loading="sponsorBlockInfoLoading"
-          :pending-uuid="sponsorBlockInfoPendingUuid"
-          :segments="sponsorBlockInfoSegments"
-          :submission-enabled="sponsorBlockInfoSubmissionEnabled"
-          :contribution-stats="sponsorBlockContributionStats"
-          :contribution-stats-error="sponsorBlockContributionStatsError"
-          :contribution-stats-loaded="sponsorBlockContributionStatsLoaded"
-          :contribution-stats-loading="sponsorBlockContributionStatsLoading"
-          :auto-skip-disabled="sponsorBlockAutoSkipTemporarilyDisabled"
-          :channel-whitelisted="isSponsorBlockChannelWhitelisted"
-          :can-whitelist-channel="Boolean(channelId)"
-          :current-time="getLiveChatCurrentTime"
-          @close="closeSidebarSponsorBlock"
-          @refresh="refreshSponsorBlockInfo"
-          @skip="skipSponsorBlockInfoSegment"
-          @auto-skip-change="handleSponsorBlockAutoSkipToggle"
-          @channel-whitelist-change="handleSponsorBlockChannelWhitelistToggle"
-          @vote="voteOnSponsorBlockInfoSegment"
-          @category-vote="changeSponsorBlockInfoSegmentCategory"
-          @copy-and-downvote="copyAndDownvoteSponsorBlockInfoSegment"
+          v-bind="sponsorBlockPanelProps"
         />
       </WatchSidebarPanel>
       <WatchSidebarPanel
