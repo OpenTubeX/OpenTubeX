@@ -624,7 +624,7 @@ function runApp() {
     createMediaMenuItems: dockMedia.createMediaMenuItems,
     getNewWindowLabel: dockMedia.getNewWindowLabel,
   })
-  const notifications = setupNotifications({ userDataPath, rootAppUrl: ROOT_APP_URL, openUrl: openNotificationUrl })
+  const notifications = setupNotifications({ userDataPath, rootAppUrl: ROOT_APP_URL, openUrl: openNotificationUrl, showWindow: showWindowForUrl })
   const { markBackgroundTabNotificationsRead, showUrlNotification } = notifications
 
   /** @param {string} url */
@@ -2643,8 +2643,7 @@ function runApp() {
 
     const openDeepLinksInNewWindow = await readSetting('openDeepLinksInNewWindow')
     if (!openDeepLinksInNewWindow) {
-      if (mainWindow.isMinimized()) mainWindow.restore()
-      mainWindow.focus()
+      showWindowForUrl(mainWindow)
       openUrlInWindow(mainWindow, newStartupUrl)
       return
     }
@@ -2723,14 +2722,7 @@ function runApp() {
         contents.send(IpcChannels.SYNC_SERVER_OIDC_CALLBACK, url)
       }
     }
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      if (tray.isHidden(mainWindow)) {
-        tray.showWindow(mainWindow)
-      } else if (mainWindow.isMinimized()) {
-        mainWindow.restore()
-      }
-      mainWindow.focus()
-    }
+    if (mainWindow && !mainWindow.isDestroyed()) showWindowForUrl(mainWindow)
     return true
   }
 

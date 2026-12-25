@@ -23,8 +23,9 @@ import { setEndedDownloadListener, setFinishedDownloadListener } from './ytDlp'
  * @param {string} options.userDataPath
  * @param {string} options.rootAppUrl the app page that in-app routes open in
  * @param {(url: string) => void} options.openUrl opens a clicked system notification's link
+ * @param {(window: BrowserWindow) => void} options.showWindow brings a window to the front, also from the tray
  */
-export function setupNotifications({ userDataPath, rootAppUrl, openUrl }) {
+export function setupNotifications({ userDataPath, rootAppUrl, openUrl, showWindow }) {
   const systemNotificationLinks = createSystemNotificationLinks(id => notificationHistory.markRead(id))
   const notificationHistory = createNotificationHistory({
     file: path.join(userDataPath, 'notification-history.json'),
@@ -65,7 +66,7 @@ export function setupNotifications({ userDataPath, rootAppUrl, openUrl }) {
     showInApp: (window, entry) => window.webContents.send(IpcChannels.NOTIFICATION_SHOW_IN_APP, entry),
     link: systemNotificationLinks.link
   })
-  setAutomaticDownloadNotifier(notify)
+  setAutomaticDownloadNotifier(notify, showWindow)
   // The bell keeps the downloads the user started, which only the renderers' toasts announce.
   // The entry that announced an automatic download's start is over once it ended,
   // which can happen while no window is open.
