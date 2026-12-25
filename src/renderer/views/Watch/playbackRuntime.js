@@ -131,7 +131,9 @@ export const playbackRuntimeMethods = {
    */
   releasePlaybackService() {
     if (this.watchingPlaylist && this.skipUnavailablePlaylistVideo &&
-      this.$store.getters.getSkipUnavailablePlaylistVideos) return false
+      this.$store.getters.getSkipUnavailablePlaylistVideos &&
+      // Not known yet before the playlist has mounted
+      this.$refs.watchVideoPlaylist?.maySkipUnavailableVideo() !== false) return false
     tabMediaCoordinator.releasePlaybackStart(this.tabId ?? 'web')
     return true
   },
@@ -143,12 +145,14 @@ export const playbackRuntimeMethods = {
    */
   handlePlaybackFailure(error) {
     if (!this.releasePlaybackService() || !this.watchNavigation?.detached.value) return
+    const { fullPath } = this.tabRoute
     showToast({
       message: error,
       time: 7000,
       icon: this.customErrorIcon ?? ['fas', 'circle-exclamation'],
       action: () => {
-        if (!this.watchNavigation.detached.value) return
+        // Another video may have replaced it meanwhile.
+        if (!this.watchNavigation.detached.value || this.tabRoute.fullPath !== fullPath) return
         this.watchNavigation.returnToVideo()
         this.$store.dispatch('activateTab', this.tabId)
       }

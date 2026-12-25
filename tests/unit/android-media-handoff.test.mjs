@@ -6,13 +6,14 @@ import '@capacitor/core'
 // The Android plugin is registered when the helper is first imported, so this
 // file sets up Capacitor before loading the coordinator.
 const calls = []
+let refusesService = false
 globalThis.Capacitor.PluginHeaders = [{
   name: 'AndroidMediaSession',
   methods: [{ name: 'update', rtype: 'promise' }, { name: 'clear', rtype: 'promise' }]
 }]
 globalThis.Capacitor.nativePromise = (plugin, method, options) => {
   if (plugin === 'AndroidMediaSession') calls.push(method === 'clear' ? 'clear' : `${options.state.playbackState} ${options.state.title}`)
-  return Promise.resolve()
+  return refusesService ? Promise.reject(new Error('Refused')) : Promise.resolve()
 }
 process.env.IS_CAPACITOR = '1'
 process.env.IS_ANDROID = '1'
@@ -76,6 +77,25 @@ test('Android keeps the playback service while a video loads, until it plays or 
   tabMediaCoordinator.releasePlaybackStart('start-tab')
   await setImmediate()
   assert.equal(calls.at(-1), 'clear')
+
+  // The controls show it instead of a mini player that is paused in another tab.
+  t.after(() => tabMediaCoordinator.unregister('mini-tab'))
+  tabMediaCoordinator.setMetadata('mini-tab', { title: 'Mini' })
+  tabMediaCoordinator.setPlaybackState('mini-tab', 'playing')
+  tabMediaCoordinator.setMiniPlayer('mini-tab', true)
+  tabMediaCoordinator.setPlaybackState('mini-tab', 'paused')
+  tabMediaCoordinator.holdPlaybackStart('start-tab', { title: 'Next' })
+  await setImmediate()
+  assert.equal(calls.at(-1), 'playing Next')
+  tabMediaCoordinator.setMiniPlayer('mini-tab', false)
+
+  // A hidden player waits for the app if Android refused the service.
+  t.mock.method(console, 'error', () => {})
+  refusesService = true
+  tabMediaCoordinator.holdPlaybackStart('start-tab', { title: 'Refused' })
+  await setImmediate()
+  refusesService = false
+  assert.equal(tabMediaCoordinator.holdsPlaybackService('start-tab'), false)
 
   // Closing the page of an ended video leaves the service to the next page's media.
   tabMediaCoordinator.setPlaybackState('start-tab', 'playing')

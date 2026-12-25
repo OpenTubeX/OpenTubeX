@@ -384,7 +384,7 @@ import { commentThreadKey } from './commentThreads'
 import { useCommentWatching } from './commentWatching'
 import { getWatchedComments } from '../../helpers/commentReplyNotifications'
 
-import { debounce, formatDurationAsTimestamp, getInvidiousApiErrorMessage, showInvidiousFallbackToast, copyToClipboard, formatViewCount, showApiErrorToast, showToast } from '../../helpers/utils'
+import { debounce, formatDurationAsTimestamp, getInvidiousApiErrorMessage, showInvidiousFallbackToast, copyToClipboard, formatViewCount, showApiErrorToast } from '../../helpers/utils'
 import { useTabToast } from '../../composables/useTabToast'
 import { useTextTranslationSettings } from '../../composables/useTextTranslation'
 import { likelyTextLanguageKey, queueAutomaticTranslation } from '../../helpers/comment-translations'
@@ -2184,7 +2184,7 @@ async function loadInitialCommentsAutomatically() {
 
 function getMoreComments() {
   if (commentData.value.length === 0 || nextPageToken.value == null) {
-    showToast({ message: t('Comments.There are no more comments for this video'), icon: ['fas', 'comment'] })
+    showTabToast({ message: t('Comments.There are no more comments for this video'), icon: ['fas', 'comment'] })
   } else {
     const generation = commentListGeneration
     isLoadingMoreComments.value = true
@@ -2630,7 +2630,7 @@ async function getCommentRepliesLocal(index, commentId = null) {
       replyTokens.delete(comment.id)
       comment.hasReplyToken = false
       comment.numReplies = 0
-      showToast({
+      showTabToast({
         message: t('Comments.YouTube did not provide advertised replies'),
         time: 10000,
         icon: ['fas', 'comment']
@@ -2697,7 +2697,7 @@ async function getCommentRepliesLocal(index, commentId = null) {
       shown.hasReplyToken = false
       shown.numReplies = shown.replies.length
       shown.showReplies = shown.replies.length > 0
-      showToast({
+      showTabToast({
         message: t('Comments.YouTube did not provide advertised replies'),
         time: 10000,
         icon: ['fas', 'comment']
@@ -2744,7 +2744,7 @@ async function getCommentRepliesLocal(index, commentId = null) {
 
     if (isMissingReplyResponseError(err)) {
       if (canFallBack) {
-        showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
+        showTabToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
         await getCommentRepliesInvidious(index, commentId, invidiousReplyToken, comment, continuation)
         return
       }
@@ -2757,7 +2757,7 @@ async function getCommentRepliesLocal(index, commentId = null) {
         shown.showReplies = shown.replies.length > 0
       }
 
-      showToast({
+      showTabToast({
         message: t('Comments.YouTube did not provide advertised replies'),
         time: 10000,
         icon: ['fas', 'comment']
@@ -2767,7 +2767,7 @@ async function getCommentRepliesLocal(index, commentId = null) {
 
     showLocalCommentsError(err)
     if (canFallBack) {
-      showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
+      showTabToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
       await getCommentRepliesInvidious(index, commentId, invidiousReplyToken, comment, continuation)
     } else {
       // The comments stay, as another backend could only load them again from the first page.
@@ -2920,7 +2920,7 @@ async function getCommentRepliesInvidious(
 
     console.error(error)
     const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
-    showApiErrorToast(errorMessage, error)
+    showApiErrorToast(errorMessage, error, showTabToast)
     isLoading.value = false
   }
 }
@@ -3018,7 +3018,7 @@ async function getPostCommentRepliesInvidious(index) {
 
     console.error(error)
     const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
-    showApiErrorToast(errorMessage, error)
+    showApiErrorToast(errorMessage, error, showTabToast)
     isLoading.value = false
   }
 }

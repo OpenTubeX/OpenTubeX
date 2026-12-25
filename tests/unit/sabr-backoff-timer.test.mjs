@@ -59,6 +59,8 @@ function fixture() {
       setPlaybackState: (_id, state) => playbackStates.push(state),
       endPlayback: () => playbackStates.push('none'),
       holdsPlaybackService: () => false,
+      // Android's playback service shows a video that loads as playing
+      holdPlaybackStart: () => playbackStates.push('playing'),
       setActionHandlers: (_id, _source, handlers) => { context.handlers = handlers },
     },
     mediaTabId: 'test',

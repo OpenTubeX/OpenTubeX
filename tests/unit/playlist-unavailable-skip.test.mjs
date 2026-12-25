@@ -20,8 +20,8 @@ const component = [
   slice(source, 'function shufflePlaylistItems(', 'const playlistItemsWrapper ='),
   slice(source, 'function playNextVideo(', '/**\n * @param {{ autoplay?: boolean }} [options] whether to start the previous entry'),
   slice(source, 'const currentItemKey = computed(', 'watch(() => props.playlistItemId,'),
-  slice(source, 'watch(\n  [() => props.autoSkipUnavailable,', '// The watch view owns the skip actions'),
-  'globalThis.actions = { playNextVideo, resetUnavailableSkipChain }',
+  slice(source, 'function getUnavailableSkipKey(', '// The watch view owns the skip actions'),
+  'globalThis.actions = { playNextVideo, resetUnavailableSkipChain, maySkipUnavailableVideo }',
 ].join('\n')
 
 function resolveRoute({ path, query }) {
@@ -127,7 +127,9 @@ test('a shuffled loop tries every unavailable entry once before stopping', async
   const playlist = setup(t)
   const attempted = [playlist.props.playlistItemId]
   for (let index = 0; index < 3; index++) {
+    const maySkip = playlist.actions.maySkipUnavailableVideo()
     await playlist.failCurrentVideo()
+    assert.equal(maySkip, playlist.navigations.length > 0, 'the Watch page keeps the service only for a skip')
     if (playlist.navigations.length === 0) break
     await playlist.finishNavigation()
     attempted.push(playlist.props.playlistItemId)

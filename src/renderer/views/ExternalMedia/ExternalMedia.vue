@@ -2460,6 +2460,7 @@ function handlePlayerError(error) {
     loadMedia(mediaUrl.value, attemptUsedCookies.value, failedPlayback, true)
     return
   }
+  tabMediaCoordinator.releasePlaybackStart(tabId ?? 'web')
   drmError.value = error?.code === 6001
   errorMessage.value = drmError.value
     ? t('Video.External DRM Protected')

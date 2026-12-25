@@ -179,8 +179,9 @@ export function usePlaybackSource({
       // Protect pending autoplay before the asynchronous load: even its
       // first response can arrive after Android hides the activity.
       // A queued startup seek is a position, but has not played any media.
+      // The hold ends by itself if the media never plays, unlike playback.
       if ((getAndroidAppActive() === true || (continuesHidden && tabMediaCoordinator.holdsPlaybackService(mediaTabId))) && autoplays()) {
-        tabMediaCoordinator.setPlaybackState(mediaTabId, 'playing')
+        tabMediaCoordinator.holdPlaybackStart(mediaTabId)
       } else if (!continuesHidden) {
         // A player initialized while hidden missed the pause sweep. Cancel
         // autoplay without publishing a paused session that starts a service.

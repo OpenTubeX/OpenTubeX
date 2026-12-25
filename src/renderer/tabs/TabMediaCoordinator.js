@@ -166,15 +166,24 @@ function applyPositionState(owner, actionHandlers = getActionHandlers(owner)) {
     }
   }
 
-  const state = {
+  const hold = serviceHold
+  updateAndroidMediaSession(getAndroidState({
     playbackState: owner?.playbackState,
     metadata: owner?.metadata,
     positionState: owner?.positionState,
     actionHandlers,
-  }
-  updateAndroidMediaSession(serviceHold && !['playing', 'paused'].includes(state.playbackState)
-    ? serviceHold.state
-    : state)
+  }), () => {
+    // Without the service, a video that loads must wait for the app to come back.
+    if (hold && serviceHold === hold) releaseServiceHold()
+  })
+}
+
+/** @param {object} state the owner's state, which the media controls show unless the service is held for another video */
+function getAndroidState(state) {
+  if (!serviceHold || state.playbackState === 'playing') return state
+  if (!serviceHold.starting) return state.playbackState === 'paused' ? state : serviceHold.state
+  // A video that starts also takes over from a paused one in another tab, whose buttons don't apply to it.
+  return { ...serviceHold.state, actionHandlers: ownerTabId === serviceHold.tabId ? state.actionHandlers : {} }
 }
 
 function applyOwner(playbackStartedTabId = null) {
@@ -258,16 +267,17 @@ export const tabMediaCoordinator = {
    * until it plays or {@link releasePlaybackStart} reports that it won't.
    * @param {string} tabId
    * @param {{ title: string, artist: string, artwork: { src: string }[] } | null} [metadata]
-   *   the video, or null to keep showing the one it replaces
+   *   the video, or null to keep showing the one it replaces until its page sets its own
    */
   holdPlaybackStart(tabId, metadata = null) {
     if (!process.env.IS_ANDROID) return
     pauseOtherAndroidTabs(tabId)
     const replaced = metadata ? null : mediaByTabId.get(tabId)
+    const held = serviceHold?.starting && serviceHold.tabId === tabId ? serviceHold.state.metadata : null
     holdService(tabId, true, {
       playbackState: 'playing',
       // The page of the replaced video can be gone already, along with its metadata.
-      metadata: metadata ?? replaced?.metadata ?? serviceHold?.state.metadata ?? { title: 'OpenTubeX' },
+      metadata: metadata ?? held ?? replaced?.metadata ?? serviceHold?.state.metadata ?? { title: 'OpenTubeX' },
       positionState: replaced?.positionState
     })
     applyOwner()
@@ -355,10 +365,8 @@ export const tabMediaCoordinator = {
       return
     }
 
-    if (playbackState === 'playing' && entry.playbackState !== 'playing') {
-      pauseOtherAndroidTabs(tabId)
-      releaseServiceHold()
-    }
+    if (playbackState === 'playing' && entry.playbackState !== 'playing') pauseOtherAndroidTabs(tabId)
+    if (playbackState === 'playing') releaseServiceHold()
 
     updatePlaybackState(tabId, entry, playbackState)
     if (playbackState === 'playing') {
@@ -385,6 +393,7 @@ export const tabMediaCoordinator = {
       entry.metadataSources.delete(source)
     }
     entry.metadata = Array.from(entry.metadataSources.values()).at(-1) ?? null
+    if (metadata != null && serviceHold?.starting && serviceHold.tabId === tabId) serviceHold.state.metadata = entry.metadata
     applyOwner()
   },
 
