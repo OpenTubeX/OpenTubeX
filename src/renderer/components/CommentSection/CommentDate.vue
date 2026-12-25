@@ -11,7 +11,7 @@
 import { computed, inject } from 'vue'
 
 import { commentThreadNearKey } from './commentThreads'
-import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
+import { useRelativeTimeNow } from '../../composables/useRelativeTimeClock'
 import { getRelativeTimeFromDate } from '../../helpers/utils'
 
 // The time of a comment or reply. Only this renders again as the clock ticks,
@@ -24,15 +24,15 @@ const props = defineProps({
 })
 
 const near = inject(commentThreadNearKey, null)
-const relativeTimeNow = useRelativeTimeClock()
-let shownNow = relativeTimeNow.value
+const getNow = useRelativeTimeNow(() => props.comment.published)
+let shownNow = Date.now()
 
 const time = computed(() => {
   const published = props.comment.published
   if (!published) return props.comment.time
   // Far from the viewport, the time keeps the clock it was last shown with.
-  if (near?.value !== false) shownNow = relativeTimeNow.value
-  // A comment posted since the clock last ticked would read "in a few seconds".
+  if (near?.value !== false) shownNow = getNow()
+  // A server clock ahead of this one would make a new comment read "in a few seconds".
   return getRelativeTimeFromDate(published, false, true, Math.max(shownNow, published))
 })
 </script>
