@@ -146,7 +146,7 @@
 }
 
 .settingsBreadcrumbLabel {
-  min-inline-size: fit-content;
+  min-inline-size: 0;
 }
 
 .settingsBreadcrumbSeparator {
@@ -197,18 +197,21 @@
   font-size: 16px;
 }
 
-/* Without a teleported action, the slot must not take a gap from the title. */
-.settingsBreadcrumbAction:empty {
+/* Without a teleported action, the slot must not take a gap from the title. Nor
+   must the room reserved for the reset button of a setting that isn't changed. */
+.settingsBreadcrumbAction:not(:has(> :not(.changedSettingIndicatorPlaceholder))),
+.settingsBreadcrumbAction > :deep(.changedSettingIndicatorPlaceholder) {
   display: none;
 }
 
 /* Where the trail is too long, the parents give way first, down to their icons,
-   so the current page keeps its whole name while it fits. Shrinking it by any
-   fraction of a pixel would cut it off with an ellipsis. */
+   so the current page keeps its whole name while it fits. With a smaller ratio,
+   it would still take a fraction of a pixel of the shrinking, which cuts its
+   text off with an ellipsis. */
 .settingsBreadcrumbRoot,
 .settingsBreadcrumbRootLabel,
 .settingsBreadcrumbParent {
-  flex-shrink: 1000;
+  flex-shrink: 1000000;
   min-inline-size: 18px;
 }
 
@@ -1004,29 +1007,21 @@
 /* Three unlabeled buttons are at most 160px wide beside the title. */
 @container settings-header-tools (inline-size >= 170px) {
   /* The buttons start at their labeled width. When the row is too narrow,
-     they all shrink below it, and each label wraps onto a second line that
-     the button clips. So either every label shows or none does, instead of
-     being cut off with an ellipsis. */
+     they all shrink below it, and each label wraps below its icon. */
   .settingsHeaderTools .settingsHeaderButton {
     flex: 1 1 auto;
     min-inline-size: 0;
     inline-size: auto;
+    min-block-size: var(--settings-header-button-size);
+    block-size: auto;
     display: flex;
     flex-wrap: wrap;
-    place-content: flex-start center;
+    place-content: center;
     align-items: center;
-    column-gap: 8px;
+    gap: 2px 8px;
     padding-inline: 12px;
     overflow: hidden;
     border-radius: var(--shape-corner-full);
-  }
-
-  /* Keeps the first line as tall as the button, so the icon stays centered
-     when the label wraps away. */
-  .settingsHeaderTools .settingsHeaderButton::before {
-    content: '';
-    block-size: var(--settings-header-button-size);
-    margin-inline-end: -8px;
   }
 
   /* The space kept free for the window controls is empty on this row. */
@@ -1038,6 +1033,9 @@
     display: block;
     font-size: 14px;
     font-weight: 500;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
 }

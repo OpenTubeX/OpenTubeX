@@ -1555,7 +1555,8 @@ async function openSearchResult(sectionType, match) {
     await nextTick()
     if (match.subpageTab) {
       settingsSubpageContentRef.value?.querySelector(`[data-settings-subpage-tab="${match.subpageTab}"]`)?.click()
-      await nextTick()
+      // Tabs whose labels don't fit open as a subpage of their own, which is known once they are laid out.
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     }
     if (match.subpagePreviewMode) {
       settingsSubpageContentRef.value?.querySelector(`[data-preview-mode="${match.subpagePreviewMode}"]`)?.click()
@@ -1588,7 +1589,8 @@ async function openSearchResult(sectionType, match) {
       target = content.querySelector('.settingsSubpageContent')
     }
     if (match.targetsSubpageTab) {
-      target = content.querySelector(`[data-settings-subpage-tab="${match.subpageTab}"]`)
+      target = [...content.querySelectorAll(`[data-settings-subpage-tab="${match.subpageTab}"], .settingsSubpageContent`)]
+        .findLast(isShown) ?? null
     }
     if (target === null) {
       const subsectionTarget = settingsSearchSubsectionTargets.value[sectionType]?.find(
