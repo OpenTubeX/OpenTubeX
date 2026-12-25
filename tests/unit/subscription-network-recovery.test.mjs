@@ -1338,8 +1338,9 @@ test('a refresh pauses between batches only for requests that YouTube limits, an
       feed: 'Videos',
       startTimer: (callback, ms) => {
         // The pause of a batch grows with its channels, up to 2 seconds for 80
-        if (ms >= 1000 && ms <= 2000) pauses.push(ms)
-        return setTimeout(callback, Math.min(ms, 1))
+        const isPause = ms >= 1000 && ms <= 2000
+        if (isPause) pauses.push(ms)
+        return setTimeout(callback, isPause ? 0 : ms)
       },
       ...options
     })
