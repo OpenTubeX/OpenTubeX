@@ -22,6 +22,7 @@ import { getAvailableSearchSettings, loadLastSearchPlatform, saveLastSearchPlatf
 import { getSearchFilterTabId } from '../../../search-history'
 import { fitSearchSettings, getSearchRouteQuery, YOUTUBE } from '../../../searchSettings.js'
 import { getLinkedCommentQuery } from '../../../sharedUtils.js'
+import { getExternalMediaFileNameId, isExternalMediaHistoryId } from '../../helpers/externalMediaHistory.js'
 import { isYouTubeHostname } from '../../../youTubeHostname.js'
 import {
   mergeYouTubeCaptionLanguageCodes,
@@ -415,7 +416,7 @@ const actions = {
       ['%T', date.getMilliseconds().toString().padStart(3, '0')], // millisecond 3 digits
       ['%s', Math.floor(playerTimeMs / 1000)], // video position second n digits
       ['%t', (playerTimeMs % 1000).toString().padStart(3, '0')], // video position millisecond 3 digits
-      ['%i', videoId] // video id
+      ['%i', isExternalMediaHistoryId(videoId) ? getExternalMediaFileNameId(videoId) : videoId] // video id
     ]
 
     let parsedString = pattern

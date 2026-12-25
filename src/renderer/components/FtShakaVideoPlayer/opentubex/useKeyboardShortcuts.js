@@ -12,6 +12,9 @@ import { playMedia } from './playMedia'
 
 const TEMPORARY_PLAYBACK_RATE_KEYBOARD_SOURCE = 'keyboard'
 
+/** For stepping through sources whose frame rate is unknown */
+const DEFAULT_FRAME_RATE = 30
+
 const NAVIGATION_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End']
 
 /**
@@ -150,17 +153,12 @@ export function useKeyboardShortcuts({
     pauseWhenMuted.cancelResume()
     video.value.pause()
 
-    /** @type {number} */
-    let fps
-    if (props.format === 'legacy') {
-      fps = activeLegacyFormat.value.fps
-    } else {
-      fps = getPlayer().getVariantTracks().find(track => track.active).frameRate
-    }
+    // Unknown for some sources, such as downloads
+    const frameRate = props.format === 'legacy'
+      ? activeLegacyFormat.value?.fps
+      : getPlayer().getVariantTracks().find(track => track.active)?.frameRate
 
-    const frameTime = 1 / fps
-    const dist = frameTime * step
-    seeking.seekBySeconds(dist, true)
+    seeking.seekBySeconds(step / (frameRate || DEFAULT_FRAME_RATE), true)
   }
 
   // Blur player buttons to remove :focus-visible state, preventing tooltips from staying visible

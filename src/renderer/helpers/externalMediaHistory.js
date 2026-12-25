@@ -30,6 +30,18 @@ export function isExternalMediaHistoryId(videoId) {
 }
 
 /**
+ * The ID of media from another site as part of a file name, where most of the
+ * punctuation in its address isn't allowed.
+ * @param {string} videoId
+ */
+export function getExternalMediaFileNameId(videoId) {
+  return videoId.replace(/^https?:\/\/(?:www\.)?/i, '')
+    .replaceAll(/[^\p{L}\p{N}._-]+/gu, '-')
+    .slice(0, 100)
+    .replace(/-$/, '')
+}
+
+/**
  * Whether a playlist can save a video. Playlists synced with a YouTube account
  * only take YouTube videos: they leave this device with everything saved in
  * them when the sign-in, its channel or playlist sync changes, or YouTube
