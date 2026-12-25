@@ -278,6 +278,7 @@ test('full-window docks preserve zoom, stacked panel controls and rapid toggles'
   await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).fullscreenDockWidth).toBe(savedWidth)
   await widthHandle.press('ArrowRight')
   await expect.poll(() => widthOf(metadata)).toBeLessThan(dockWidth + 99)
+  await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).fullscreenDockWidth).toBe(savedWidth - 20)
   await widthHandle.dblclick()
   await expect.poll(() => page.evaluate(() => window.$store.getters.getFullscreenDockWidth)).toBe(0)
   await expect.poll(() => widthOf(metadata)).toBeCloseTo(dockWidth, 1)
