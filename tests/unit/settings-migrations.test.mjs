@@ -344,7 +344,7 @@ test('startup persists the new sync URL and sign-in ID, and retries after a fail
     const loaded = {}
     await vm.runInNewContext(`(async () => { ${source.slice(start, end)} })()`, {
       userSettings: Object.entries(stored).map(([_id, value]) => ({ _id, value })),
-      mutationIds: Object.keys(stored),
+      mutations: stored,
       defaultMutationId: key => key,
       settingsWithSideEffects: [],
       migrateSyncServerUrl,

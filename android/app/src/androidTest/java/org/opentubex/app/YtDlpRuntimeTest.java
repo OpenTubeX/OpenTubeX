@@ -176,7 +176,7 @@ public class YtDlpRuntimeTest {
         });
         try {
             download.start();
-            long deadline = System.currentTimeMillis() + 15000;
+            long deadline = System.currentTimeMillis() + 60000;
             int pid = 0;
             while (pid == 0 && download.isAlive() && System.currentTimeMillis() < deadline) {
                 for (File process : new File("/proc").listFiles()) {

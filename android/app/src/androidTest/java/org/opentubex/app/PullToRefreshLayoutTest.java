@@ -40,6 +40,8 @@ public class PullToRefreshLayoutTest {
                     const app = document.querySelector('#app').__vue_app__.config.globalProperties;
                     app.$store.commit('setEnablePullToRefresh', true);
                     app.$store.commit('setFetchSubscriptionsAutomatically', false);
+                    // Reloading a video that has played adds its position to the route.
+                    app.$store.commit('setAutoplayVideos', false);
                     app.$router.push('/subscriptions');
                 })()
                 """);

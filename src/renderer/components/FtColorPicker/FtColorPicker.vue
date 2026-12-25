@@ -319,7 +319,12 @@ const resetDisabled = computed(() =>
   normalizedColor(props.modelValue) === normalizedColor(colorWhenOpened.value) &&
   (!supportsBlur.value || blurStrength.value === blurWhenOpened.value))
 
-watch(() => props.modelValue, syncFromModel, { immediate: true })
+// The picker's own colors come back through the model, where their rounded hex
+// would reset the saturation of black and shift dark colors.
+watch(() => props.modelValue, color => {
+  if (color !== lastEmittedColor) syncFromModel(color)
+  lastEmittedColor = null
+}, { immediate: true })
 watch(() => props.blurValue, blur => {
   if (blur !== null) blurStrength.value = blur
 })
@@ -371,11 +376,7 @@ function placeColorSources() {
   const bounds = button.getBoundingClientRect()
   colorSourcesAbove.value = window.innerHeight - bounds.bottom - shift < 230 && bounds.top + shift > 230
 }
-function syncFromModel(color, force = false) {
-  if (!force && color === lastEmittedColor) {
-    lastEmittedColor = null
-    return
-  }
+function syncFromModel(color) {
   const parsed = parseHex(color)
   if (parsed === null) return
   const hsv = rgbToHsv(parsed)
@@ -510,10 +511,9 @@ function commitHexInput() {
   }
   if (!props.allowAlpha) parsed.a = 255
   const color = formatHex(parsed, parsed.a)
-  lastEmittedColor = color
   emit('update:modelValue', color)
   emit('change')
-  syncFromModel(color, true)
+  syncFromModel(color)
 }
 
 async function copyColor() {
@@ -536,9 +536,8 @@ function resetColor() {
   if (parsed === null) return
   if (!props.allowAlpha) parsed.a = 255
   const color = formatHex(parsed, parsed.a)
-  lastEmittedColor = color
   emit('update:modelValue', color)
-  syncFromModel(color, true)
+  syncFromModel(color)
   if (supportsBlur.value) {
     blurStrength.value = blurWhenOpened.value
     emit('update:blurValue', blurStrength.value)
@@ -558,10 +557,9 @@ function copyFromColor(color) {
   if (parsed === null) return
   if (!props.allowAlpha) parsed.a = 255
   const normalized = formatHex(parsed, parsed.a)
-  lastEmittedColor = normalized
   emit('update:modelValue', normalized)
   emit('change')
-  syncFromModel(normalized, true)
+  syncFromModel(normalized)
   showColorSources.value = false
 }
 
@@ -807,7 +805,7 @@ onBeforeUnmount(() => {
   background: var(--card-bg-color);
   backdrop-filter: var(--card-bg-blur, none);
   box-shadow: 0 12px 36px rgb(0 0 0 / 45%);
-  font-family: Roboto, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  font-family: var(--app-font-family);
 }
 
 .pickerBody {
@@ -959,6 +957,13 @@ onBeforeUnmount(() => {
   background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
 }
 
+/* Firefox drops rules that name a -webkit- slider part, so its parts have their own. */
+.hueSlider::-moz-range-track {
+  block-size: 10px;
+  border-radius: var(--shape-corner-full);
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+
 .blurSlider {
   grid-column: 1 / -1;
   block-size: 16px;
@@ -967,6 +972,12 @@ onBeforeUnmount(() => {
 }
 
 .blurSlider::-webkit-slider-runnable-track {
+  block-size: 10px;
+  border-radius: var(--shape-corner-full);
+  background: var(--subtle-surface-color);
+}
+
+.blurSlider::-moz-range-track {
   block-size: 10px;
   border-radius: var(--shape-corner-full);
   background: var(--subtle-surface-color);
@@ -1008,6 +1019,26 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   background: #222;
   box-shadow: 0 0 0 1px #000;
+}
+
+.alphaSlider::-moz-range-track {
+  background: transparent;
+}
+
+.hueSlider::-moz-range-thumb,
+.alphaSlider::-moz-range-thumb,
+.blurSlider::-moz-range-thumb {
+  box-sizing: border-box;
+  inline-size: 16px;
+  block-size: 16px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #222;
+  box-shadow: 0 0 0 1px #000;
+}
+
+.hueSlider::-moz-range-thumb {
+  background: transparent;
 }
 
 .hueSlider::-webkit-slider-thumb {

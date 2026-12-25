@@ -186,6 +186,42 @@ test('shared settings search index includes only settings available on this plat
   assert.ok(mobileGeneralValues.some(({ label, tab }) => label === 'Show tab icons' && tab === 'tabs'))
   assert.ok(!mobileGeneralValues.some(({ label }) => label === 'Show progress as notification'))
   assert.ok(!mobileValues.some(({ label }) => label === 'Tab width'))
+
+  // Backups and settings that only show on some platforms or in some layouts
+  const labels = (type, platform, getters = {}) => createSettingsSearchIndex({
+    ...options,
+    sections: [{ type, title: type, description: '' }],
+    store: { getters: new Proxy(getters, { get: (target, key) => target[key] ?? store.getters[key] }) },
+    ...platform,
+  }).get(type).map(({ label }) => label)
+  const desktop = { usingElectron: true }
+  const mobile = { usingElectron: false, isCapacitor: true }
+  const web = { usingElectron: false }
+  const data = locale.Settings['Data Settings']
+  for (const label of [data['Export backup'], data['Import backup'], data['Import YouTube Takeout ZIP']]) {
+    for (const platform of [desktop, mobile, web]) assert.ok(labels('data', platform).includes(label), label)
+  }
+  assert.ok(labels('data', desktop).includes(data['Open Profile Directory']))
+  assert.ok(!labels('data', mobile).includes(data['Open Profile Directory']))
+  const theme = locale.Settings['Theme Settings']
+  const player = locale.Settings['Player Settings']
+  for (const [type, label, shown, hidden] of [
+    ['appearance', theme['Use Custom Title Bar'], desktop, web],
+    ['appearance', theme['Click Scrollbar Track to Scroll'], web, mobile],
+    ['playback', player['Automatically Open Chapters'], web, mobile],
+    ['playback', player['Keep Playing After Leaving Video'], mobile, web],
+  ]) {
+    assert.ok(labels(type, shown).includes(label), label)
+    assert.ok(!labels(type, hidden).includes(label), label)
+  }
+  for (const [type, label] of [
+    ['subscriptions', locale.Settings['Subscription Settings']['Pin Header While Scrolling']],
+    ['playback', player['Loop Shorts']],
+    ['playback', player['Autoplay Next Short']],
+  ]) {
+    assert.ok(labels(type, desktop, { getUseCustomShortsPlayer: true }).includes(label), label)
+    assert.ok(!labels(type, desktop, { getUseCustomShortsPlayer: true, getTvLayout: true }).includes(label), label)
+  }
 })
 
 test('settings search results retain their source tab', () => {
