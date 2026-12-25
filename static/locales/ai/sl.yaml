@@ -985,6 +985,10 @@ Settings:
     Auto Load Comments:
       Label: Samodejno naloži komentarje
       Tooltip: Naloži komentarje ob odprtju strani in med pomikanjem naloži več komentarjev.
+    Default Comment Order:
+      Default Comment Order: "Privzeti vrstni red komentarjev"
+      Description: "Kako so komentarji razvrščeni, ko odprete videoposnetek ali objavo. Privzeti vrstni red videoposnetka izbere kanal."
+      Video Default: "Privzeto za videoposnetek"
     Autoplay Comment Animations:
       Label: Samodejno predvajaj GIF-e v komentarjih
       Tooltip: Predvajaj animirane slike v komentarjih in odgovorih, ne da bi se z miško pomaknili nadnje. Zmanjšano gibanje jih ohrani pri miru.

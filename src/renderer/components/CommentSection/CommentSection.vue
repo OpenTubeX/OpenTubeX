@@ -1662,8 +1662,21 @@ const canPerformInitialCommentLoading = computed(() => {
   return !props.commentsDisabled && commentData.value.length === 0 && !isLoading.value && !showComments.value
 })
 
+/** @type {import('vue').ComputedRef<'video' | 'top' | 'newest'>} */
+const defaultCommentOrder = computed(() => store.getters.getDefaultCommentOrder)
+
 /** @type {import('vue').Ref<'top' | 'newest' | 'timed'>} */
 const sortOrder = ref('top')
+// Leaves the order to YouTube, which uses the one the video's channel chose.
+// The first page then tells which one that is.
+let usesVideoOrder = true
+
+function resetSortOrder() {
+  usesVideoOrder = defaultCommentOrder.value === 'video'
+  sortOrder.value = defaultCommentOrder.value === 'newest' ? 'newest' : 'top'
+}
+resetSortOrder()
+
 const sortNewest = computed(() => sortOrder.value === 'newest')
 const accountCommentRatings = useAccountCommentRatings(() => props.id, () => sortNewest.value)
 const isTimedSort = computed(() => sortOrder.value === 'timed')
@@ -1745,6 +1758,11 @@ watch(() => props.highlightedCommentId, (commentId, previousCommentId) => {
   }
 }, { immediate: true })
 
+// Comments that are already shown keep their order.
+watch(defaultCommentOrder, () => {
+  if (canPerformInitialCommentLoading.value) resetSortOrder()
+})
+
 watch(autoLoadComments, (autoLoadEnabled) => {
   initialLoadFailed.value = false
   if (autoLoadEnabled && canPerformInitialCommentLoading.value) {
@@ -1811,9 +1829,13 @@ const canSortByTime = computed(() => {
     !usesInvidiousApi(backendPreference.value)
 })
 
-// Offline, the switch to Top waits until the connection returns.
+// Offline, the switch to the default order waits until the connection returns.
 watch([canSortByTime, () => props.offline], ([canSort, offline]) => {
-  if (!canSort && !offline && isTimedSort.value) handleSortChange('top')
+  if (canSort || offline || !isTimedSort.value) return
+  closeCommentMenus()
+  resetSortOrder()
+  discardLoadedComments()
+  getCommentData()
 })
 
 const sortValues = computed(() => canSortByTime.value ? ['top', 'newest', 'timed'] : ['top', 'newest'])
@@ -1889,6 +1911,7 @@ function handleSortChange(value) {
     return
   }
 
+  usesVideoOrder = false
   sortOrder.value = value
   discardLoadedComments()
   getCommentData()
@@ -2428,6 +2451,7 @@ async function loadHighlightedReply() {
  */
 async function getCommentDataLocal(more = false) {
   const generation = commentListGeneration
+  const chosenSort = sortNewest.value ? 'NEWEST_FIRST' : 'TOP_COMMENTS'
 
   try {
     /** @type {import('youtubei.js').YT.Comments} */
@@ -2436,14 +2460,11 @@ async function getCommentDataLocal(more = false) {
     if (more) {
       const previousPage = nextPageToken.value
       comments = setRequestLanguage(await previousPage.getContinuation(), getRequestLanguage(previousPage))
-    } else if (localCommentsInstance?.header?.sort_menu?.sub_menu_items?.[sortNewest.value ? 1 : 0] && !props.highlightedCommentId) {
+    } else if (!usesVideoOrder && localCommentsInstance?.header?.sort_menu?.sub_menu_items?.[sortNewest.value ? 1 : 0] && !props.highlightedCommentId) {
       const previousInstance = localCommentsInstance
-      comments = setRequestLanguage(
-        await previousInstance.applySort(sortNewest.value ? 'NEWEST_FIRST' : 'TOP_COMMENTS'),
-        getRequestLanguage(previousInstance)
-      )
+      comments = setRequestLanguage(await previousInstance.applySort(chosenSort), getRequestLanguage(previousInstance))
     } else {
-      const sortBy = sortNewest.value ? 'NEWEST_FIRST' : undefined
+      const sortBy = usesVideoOrder ? undefined : chosenSort
       comments = await requestLocalWithFallback({ backend: backendPreference.value, fallback: backendFallback.value }, commentLoadController.signal, signal => props.isPostComments
         ? getLocalCommunityPostComments(props.id, props.postAuthorId, sortBy, getHighlightedRootCommentId() ?? undefined, undefined, { signal })
         : getLocalComments(props.id, sortBy, getHighlightedRootCommentId() ?? undefined, { signal }))
@@ -2534,7 +2555,7 @@ async function getTimedCommentDataLocal() {
 
     if (comments.length === 0) {
       showToast({ message: t('Comments.This video has no timed comments'), icon: ['fas', 'comment'] })
-      sortOrder.value = 'top'
+      resetSortOrder()
       return getCommentDataLocal()
     }
 
@@ -2557,9 +2578,9 @@ async function getTimedCommentDataLocal() {
     }
 
     console.error(err)
-    // Top comments explain the refusal if YouTube refuses them too
+    // The default order explains the refusal if YouTube refuses it too
     if (!(err instanceof CommentsRefusedError)) showLocalCommentsError(err)
-    sortOrder.value = 'top'
+    resetSortOrder()
     return getCommentDataLocal()
   }
 }
@@ -2784,6 +2805,8 @@ async function getCommentDataInvidious() {
     nextPageToken.value = response.continuation
     isLoading.value = false
     showComments.value = true
+    // Yattee servers always return the top comments
+    if (backendPreference.value === 'yattee') sortOrder.value = 'top'
     accountCommentRatings.pageLoaded(more)
     if (!more) await armHighlightedCommentScroll(generation)
   } catch (err) {
@@ -2927,6 +2950,8 @@ function getPostCommentsInvidious() {
     nextPageToken.value = response?.continuation ?? continuation
     isLoading.value = false
     showComments.value = true
+    // Invidious always returns the top comments of posts
+    sortOrder.value = 'top'
   }).catch((err) => {
     if (generation !== commentListGeneration) return
     console.error(err)

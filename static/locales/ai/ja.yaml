@@ -857,6 +857,10 @@ Settings:
     Auto Load Comments:
       Label: コメントを自動で読み込む
       Tooltip: ページを開いたときにコメントを読み込み、スクロールに合わせてさらに読み込みます。
+    Default Comment Order:
+      Default Comment Order: "コメントのデフォルトの並び順"
+      Description: "動画や投稿を開いたときのコメントの並び順です。動画のデフォルトはチャンネルが選びます。"
+      Video Default: "動画のデフォルト"
     Autoplay Comment Animations:
       Label: コメントのGIFを自動再生
       Tooltip: コメントや返信のアニメーション画像を、カーソルを合わせなくても再生します。「視覚効果を減らす」がオンの場合は静止したままです。

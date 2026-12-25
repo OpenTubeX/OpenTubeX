@@ -857,6 +857,10 @@ Settings:
     Auto Load Comments:
       Label: Ladda kommentarer automatiskt
       Tooltip: Ladda kommentarer när sidan öppnas och ladda fler när du rullar.
+    Default Comment Order:
+      Default Comment Order: "Standardordning för kommentarer"
+      Description: "Hur kommentarer sorteras när du öppnar en video eller ett inlägg. Kanalen väljer videons standard."
+      Video Default: "Videons standard"
     Autoplay Comment Animations:
       Label: Spela upp GIF:ar i kommentarer automatiskt
       Tooltip: Spela upp animerade bilder i kommentarer och svar utan att hålla pekaren över dem. Minskade rörelser håller dem stilla.

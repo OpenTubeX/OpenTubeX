@@ -862,6 +862,10 @@ Settings:
     Auto Load Comments:
       Label: טעינת תגובות אוטומטית
       Tooltip: טעינת תגובות בעת פתיחת הדף וטעינת תגובות נוספות בזמן הגלילה.
+    Default Comment Order:
+      Default Comment Order: "סדר ברירת המחדל של התגובות"
+      Description: "איך התגובות ממוינות כשפותחים סרטון או פוסט. הערוץ בוחר את ברירת המחדל של הסרטון."
+      Video Default: "ברירת המחדל של הסרטון"
     Autoplay Comment Animations:
       Label: הפעלה אוטומטית של GIF בתגובות
       Tooltip: הפעלת תמונות מונפשות בתגובות ובתשובות בלי לרחף מעליהן. „הפחתת תנועה” משאירה אותן סטטיות.

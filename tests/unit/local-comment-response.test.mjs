@@ -4,7 +4,7 @@ import test from 'node:test'
 import { compileFunction } from 'node:vm'
 import { Parser, YTNodes } from 'youtubei.js'
 import { createLocalFeedParsers } from '../../src/renderer/helpers/api/local-feed-parsers.js'
-import { FLAT_REPLY_RENDERING_PRIORITY, getTimedCommentPayloads, normalizeCommentFetchResponse, normalizeCommentResponse, parseLocalCommentImageAttachment } from '../../src/renderer/helpers/api/local-comment-response.js'
+import { COMMENT_SORT_TOP, FLAT_REPLY_RENDERING_PRIORITY, getCommentsContinuation, getTimedCommentPayloads, normalizeCommentFetchResponse, normalizeCommentResponse, parseLocalCommentImageAttachment } from '../../src/renderer/helpers/api/local-comment-response.js'
 
 const { parseLocalTextRuns } = createLocalFeedParsers(() => false)
 
@@ -146,6 +146,12 @@ test('preserves unavailable comment images without a source', () => {
   assert.equal(parsed.unavailableText, 'Image unavailable')
   assert.equal(parseLocalCommentImageAttachment(null), undefined)
   assert.equal(parseLocalCommentImageAttachment(undefined), undefined)
+})
+
+test("requests Top like YouTube's sort menu, since YouTube uses the channel's order when the sort is missing", () => {
+  const videoId = Buffer.from('abcdefghijk').toString('hex')
+  const token = Buffer.from(decodeURIComponent(getCommentsContinuation('abcdefghijk', COMMENT_SORT_TOP)), 'base64').toString('hex')
+  assert.equal(token, `120d120b${videoId}180632252211220b${videoId}300078024210${Buffer.from('comments-section').toString('hex')}`)
 })
 
 test('pairs Timed comments with their video time and skips the welcome and end messages', () => {

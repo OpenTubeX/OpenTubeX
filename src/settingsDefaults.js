@@ -705,6 +705,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     subscribedChannelsCustomOrder: [],
     generalAutoLoadMorePaginatedItemsEnabled: true,
     autoLoadComments: true,
+    // 'video' (the order the video's channel chose), 'top' or 'newest'
+    defaultCommentOrder: 'video',
     // Plays animated comment images without hovering over them.
     autoplayCommentAnimations: false,
     // Watching comments for replies, with the bell on comments.

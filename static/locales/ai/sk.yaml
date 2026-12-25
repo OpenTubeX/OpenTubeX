@@ -857,6 +857,10 @@ Settings:
     Auto Load Comments:
       Label: Automaticky načítať komentáre
       Tooltip: Načíta komentáre pri otvorení stránky a pri posúvaní načíta ďalšie.
+    Default Comment Order:
+      Default Comment Order: "Predvolené zoradenie komentárov"
+      Description: "Ako sa zoradia komentáre po otvorení videa alebo príspevku. Predvolené zoradenie videa určuje kanál."
+      Video Default: "Predvolené podľa videa"
     Autoplay Comment Animations:
       Label: Automaticky prehrávať GIFy v komentároch
       Tooltip: Prehrávať animované obrázky v komentároch a odpovediach bez toho, aby ste na ne museli prejsť myšou. Pri obmedzení pohybu zostanú nehybné.

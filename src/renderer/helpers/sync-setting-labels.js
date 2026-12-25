@@ -88,6 +88,7 @@ export const SYNC_SETTING_LABELS = {
   defaultAutoplayInterruptionIntervalHours: 'Settings.Player Settings.Autoplay Interruption Timer',
   defaultCaptionSettings: 'Settings.Player Settings.Caption Appearance.Caption Appearance',
   defaultInterval: 'Settings.Player Settings.Next Video Interval',
+  defaultCommentOrder: 'Settings.General Settings.Default Comment Order.Default Comment Order',
   defaultInvidiousInstance: 'Settings.General Settings.Current Invidious Instance',
   defaultPlayback: 'Settings.Player Settings.Default Playback Rate',
   defaultProfile: 'Profile.Make Default Profile',
@@ -619,6 +620,7 @@ export const SYNC_SETTING_VALUE_LABELS = {
   contentLanguage: { app: `${general}Content Language.App Language` },
   currentLocale: { system: `${general}System Default` },
   dateFormat: { locale: `${general}Language Default` },
+  defaultCommentOrder: { video: `${general}Default Comment Order.Video Default`, top: 'Comments.Top comments', newest: 'Comments.Newest first' },
   defaultQuality: { ...qualities, auto: `${player}Default Quality.Auto` },
   defaultVideoFormat: { dash: `${player}Default Media Format.Dash Formats`, legacy: `${player}Default Media Format.Legacy Formats`, audio: `${player}Default Media Format.Audio Formats` },
   defaultViewingMode: {

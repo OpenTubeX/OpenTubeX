@@ -810,6 +810,10 @@ Settings:
     Auto Load Comments:
       Label: Carregamento automático de comentários
       Tooltip: Carregar os comentários ao abrir a página e carregar mais enquanto você rola.
+    Default Comment Order:
+      Default Comment Order: "Ordem padrão dos comentários"
+      Description: "Como os comentários são ordenados quando você abre um vídeo ou uma postagem. O canal escolhe a ordem padrão do vídeo."
+      Video Default: "Padrão do vídeo"
     Autoplay Comment Animations:
       Label: Reproduzir automaticamente GIFs nos comentários
       Tooltip: Reproduz as imagens animadas dos comentários e das respostas sem precisar passar o cursor sobre elas. Com Movimento reduzido elas ficam paradas.

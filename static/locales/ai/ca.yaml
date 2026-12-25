@@ -1027,6 +1027,10 @@ Settings:
     Auto Load Comments:
       Label: Carrega automàticament els comentaris
       Tooltip: Carrega els comentaris en obrir la pàgina i carrega’n més mentre et desplaces.
+    Default Comment Order:
+      Default Comment Order: "Ordre predeterminat dels comentaris"
+      Description: "Com s'ordenen els comentaris quan obriu un vídeo o una publicació. El canal tria l'ordre predeterminat del vídeo."
+      Video Default: "Predeterminat del vídeo"
     Autoplay Comment Animations:
       Label: Reprodueix automàticament els GIF als comentaris
       Tooltip: Reprodueix les imatges animades dels comentaris i les respostes sense haver de passar-hi el ratolí per sobre. Amb «Moviment reduït» es mantenen quietes.

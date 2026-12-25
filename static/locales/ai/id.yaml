@@ -857,6 +857,10 @@ Settings:
     Auto Load Comments:
       Label: Otomatis Memuat Komentar
       Tooltip: Muat komentar saat halaman dibuka dan muat lebih banyak komentar saat Anda menggulir.
+    Default Comment Order:
+      Default Comment Order: "Urutan komentar default"
+      Description: "Cara komentar diurutkan saat Anda membuka video atau postingan. Channel memilih urutan default video."
+      Video Default: "Default video"
     Autoplay Comment Animations:
       Label: Putar otomatis GIF di komentar
       Tooltip: Putar gambar animasi di komentar dan balasan tanpa perlu mengarahkan kursor ke atasnya. Kurangi Gerakan membuatnya tetap diam.

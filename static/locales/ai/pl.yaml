@@ -585,6 +585,10 @@ Settings:
     Auto Load Comments:
       Label: Automatyczne wczytywanie komentarzy
       Tooltip: Wczytuj komentarze po otwarciu strony i kolejne podczas przewijania.
+    Default Comment Order:
+      Default Comment Order: "Domyślna kolejność komentarzy"
+      Description: "Sposób sortowania komentarzy po otwarciu filmu lub posta. Domyślną kolejność dla filmu wybiera kanał."
+      Video Default: "Domyślna dla filmu"
     Autoplay Comment Animations:
       Label: Automatycznie odtwarzaj GIF-y w komentarzach
       Tooltip: Odtwarzaj animowane obrazy w komentarzach i odpowiedziach bez najeżdżania na nie kursorem. Opcja „Ogranicz animacje” zatrzymuje je w miejscu.

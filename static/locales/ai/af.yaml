@@ -1072,6 +1072,10 @@ Settings:
     Auto Load Comments:
       Label: Laai kommentaar outomaties
       Tooltip: Laai kommentaar wanneer die blad oopmaak en laai meer kommentaar soos jy blaai.
+    Default Comment Order:
+      Default Comment Order: "Verstekvolgorde van kommentaar"
+      Description: "Hoe kommentaar gesorteer word wanneer jy 'n video of plasing oopmaak. Die kanaal kies die video se verstek."
+      Video Default: "Video se verstek"
     Autoplay Comment Animations:
       Label: Speel GIF's in kommentaar outomaties
       Tooltip: Speel geanimeerde prente in kommentaar en antwoorde sonder om daaroor te beweeg. Verminderde beweging hou hulle stil.

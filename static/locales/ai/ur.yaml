@@ -959,6 +959,10 @@ Settings:
     Auto Load Comments:
       Label: تبصرے خود بخود لوڈ کریں
       Tooltip: صفحہ کھلنے پر تبصرے لوڈ کریں اور اسکرول کرتے ہوئے مزید تبصرے لوڈ کریں۔
+    Default Comment Order:
+      Default Comment Order: "تبصروں کی ڈیفالٹ ترتیب"
+      Description: "ویڈیو یا پوسٹ کھولنے پر تبصروں کی ترتیب۔ ویڈیو کی ڈیفالٹ ترتیب چینل منتخب کرتا ہے۔"
+      Video Default: "ویڈیو کی ڈیفالٹ ترتیب"
     Autoplay Comment Animations:
       Label: تبصروں میں GIF خودکار چلائیں
       Tooltip: تبصروں اور جوابات میں متحرک تصاویر کو ان پر کرسر لے جائے بغیر چلائیں۔ کم حرکت انہیں ساکن رکھتی ہے۔

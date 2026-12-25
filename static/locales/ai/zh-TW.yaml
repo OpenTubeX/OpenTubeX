@@ -857,6 +857,10 @@ Settings:
     Auto Load Comments:
       Label: 自動載入留言
       Tooltip: 開啟頁面時載入留言，並在捲動時載入更多留言。
+    Default Comment Order:
+      Default Comment Order: "預設留言排序"
+      Description: "開啟影片或貼文時留言的排序方式。影片的預設排序由頻道選擇。"
+      Video Default: "影片預設"
     Autoplay Comment Animations:
       Label: 自動播放留言中的 GIF
       Tooltip: 不需將滑鼠停在上面，即可播放留言和回覆中的動畫圖片。開啟「減少動態效果」時，它們會保持靜止。
