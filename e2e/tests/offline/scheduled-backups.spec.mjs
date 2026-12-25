@@ -1,7 +1,7 @@
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { expect, goToSettingsSection, test } from '../../helpers/app.mjs'
+import { expect, goToSettingsSection, test, expectOverlayScrollRange } from '../../helpers/app.mjs'
 import { createDesktopDatastore, desktopDatastorePaths } from '../../../src/datastores/sqliteNode.js'
 import { BACKUP_SECTIONS, createUnifiedBackup, readUnifiedBackup } from '../../../src/renderer/helpers/unifiedBackup.js'
 import { DBActions, IpcChannels } from '../../../src/constants.js'
@@ -214,20 +214,7 @@ test('cancels folder selection without enabling backups and keeps controls usabl
   for (const width of [1600, 390, 1600]) {
     await viewport.evaluate(element => { element.scrollTop = element.scrollHeight })
     await app.page.setViewportSize({ width, height: 900 })
-    await expect.poll(() => viewport.evaluate(element => {
-      const content = element.querySelector(':scope > [data-section="data"]')
-      const renderedEnd = content.getBoundingClientRect().bottom - element.getBoundingClientRect().top +
-        element.scrollTop + Number.parseFloat(getComputedStyle(element).paddingBottom)
-      const maximum = Math.max(0, renderedEnd - element.clientHeight)
-      const nativeRange = element.scrollHeight - element.clientHeight
-      const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-      if (Math.abs(nativeRange - maximum) > 1 || element.scrollTop > maximum + 1) return false
-      if (maximum <= 1) return scrollbar.classList.contains('os-scrollbar-unusable')
-      const track = scrollbar.querySelector('.os-scrollbar-track').getBoundingClientRect()
-      const thumb = scrollbar.querySelector('.os-scrollbar-handle').getBoundingClientRect()
-      return !scrollbar.classList.contains('os-scrollbar-unusable') &&
-        Math.abs(thumb.height / track.height - element.clientHeight / element.scrollHeight) < 0.02
-    }), { message: 'resizing leaves no empty scroll range and keeps the scrollbar proportional to the content' }).toBe(true)
+    await expectOverlayScrollRange(viewport)
     await controls.scrollIntoViewIfNeeded()
     await expect.poll(() => controls.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
     for (const name of ['Backup frequency', 'Backups to keep']) {

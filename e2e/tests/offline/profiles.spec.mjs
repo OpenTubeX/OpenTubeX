@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 
-import { test, expect, goTo, goToSettingsSection, readSettings, openNewWindowFromTabBar, openThemeGallery, setWindowSize, readDatastore, waitForAppReady } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, readSettings, openNewWindowFromTabBar, openThemeGallery, setWindowSize, readDatastore, waitForAppReady, expectOverlayScrollRange } from '../../helpers/app.mjs'
 import { DEFAULT_CUSTOM_THEME } from '../../../src/customTheme.js'
 
 const channelAvatar = `data:image/svg+xml;base64,${(await readFile(new URL('../../fixtures/media/avatar.svg', import.meta.url))).toString('base64')}`
@@ -551,16 +551,7 @@ test.describe('profile manager presentation', () => {
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
     await setWindowSize(app, page, { width: 940 }, uiScale)
-    await expect.poll(() => scroller.evaluate(element => {
-      const content = element.firstElementChild
-      const contentEnd = content.getBoundingClientRect().bottom -
-        element.getBoundingClientRect().top + element.scrollTop +
-        Number.parseFloat(getComputedStyle(element).paddingBottom)
-      const maximumScrollTop = Math.max(0, contentEnd - element.clientHeight)
-      const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-      return element.scrollTop <= maximumScrollTop + 1 &&
-        scrollbar.classList.contains('os-scrollbar-unusable') === (maximumScrollTop <= 1)
-    })).toBe(true)
+    await expectOverlayScrollRange(scroller)
   })
 
   test('switches profile tabs without losing draft customization across layouts', { tag: '@scale' }, async ({ app, page, uiScale }) => {
@@ -654,16 +645,7 @@ test.describe('profile manager presentation', () => {
     await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
     await page.getByRole('button', { name: 'Yes, Delete', exact: true }).click()
     await expect(page.locator('.selectedCount')).toHaveText('0 selected')
-    await expect.poll(() => scroller.evaluate(element => {
-      const content = element.firstElementChild
-      const contentEnd = content.getBoundingClientRect().bottom -
-        element.getBoundingClientRect().top + element.scrollTop +
-        Number.parseFloat(getComputedStyle(element).paddingBottom)
-      const maximumScrollTop = Math.max(0, contentEnd - element.clientHeight)
-      const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-      return element.scrollTop <= maximumScrollTop + 1 &&
-        scrollbar.classList.contains('os-scrollbar-unusable') === (maximumScrollTop <= 1)
-    })).toBe(true)
+    await expectOverlayScrollRange(scroller)
   })
 
   test('disables subscription selection actions when they do not apply', async ({ page }) => {
@@ -734,16 +716,7 @@ test.describe('profile manager', () => {
           await current.evaluate(element => element.focus({ preventScroll: true }))
           await page.keyboard.press('ArrowRight')
           await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeLessThanOrEqual(1)
-          await expect.poll(() => scroller.evaluate(element => {
-            const content = element.firstElementChild
-            const contentEnd = content.getBoundingClientRect().bottom -
-              element.getBoundingClientRect().top + element.scrollTop +
-              Number.parseFloat(getComputedStyle(element).paddingBottom)
-            const maximumScrollTop = Math.max(0, contentEnd - element.clientHeight)
-            const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-            return element.scrollTop <= maximumScrollTop + 1 &&
-              scrollbar.classList.contains('os-scrollbar-unusable') === (maximumScrollTop <= 1)
-          })).toBe(true)
+          await expectOverlayScrollRange(scroller)
         }
       })
     }
@@ -759,14 +732,7 @@ test.describe('profile manager', () => {
       await page.getByRole('button', { name: 'Yes, Delete' }).click()
       await expect(page.locator('.card .profileList').getByText('Second profile')).toHaveCount(0)
 
-      await expect.poll(() => scroller.evaluate(element => {
-        const content = element.firstElementChild
-        const contentEnd = content.getBoundingClientRect().bottom -
-          element.getBoundingClientRect().top + element.scrollTop +
-          Number.parseFloat(getComputedStyle(element).paddingBottom)
-        const maximumScrollTop = Math.max(0, contentEnd - element.clientHeight)
-        return element.scrollTop - maximumScrollTop
-      })).toBeLessThanOrEqual(1)
+      await expectOverlayScrollRange(scroller)
     })
 
     test('clamps the scroll positions after searching and deleting from the bottom', { tag: '@scale' }, async ({ page }) => {
@@ -789,16 +755,7 @@ test.describe('profile manager', () => {
       })
       await expect(page.getByText('No channels match your search', { exact: true })).toBeVisible()
 
-      await expect.poll(() => scroller.evaluate(element => {
-        const content = element.firstElementChild
-        const contentEnd = content.getBoundingClientRect().bottom -
-          element.getBoundingClientRect().top + element.scrollTop +
-          Number.parseFloat(getComputedStyle(element).paddingBottom)
-        const maximumScrollTop = Math.max(0, contentEnd - element.clientHeight)
-        const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-        return element.scrollTop <= maximumScrollTop + 1 &&
-          scrollbar.classList.contains('os-scrollbar-unusable') === (maximumScrollTop <= 1)
-      })).toBe(true)
+      await expectOverlayScrollRange(scroller)
       await expect(channelScroller).toBeHidden()
 
       await search.evaluate(input => {
@@ -807,15 +764,7 @@ test.describe('profile manager', () => {
       })
       // Channel 1, 10 to 19, and 21
       await expect(channelScroller.getByRole('checkbox')).toHaveCount(12)
-      const channelScrollRangeIsValid = () => channelScroller.evaluate(element => {
-        const content = [...element.children].filter(child => !child.classList.contains('os-scrollbar')).at(-1)
-        const contentEnd = content.getBoundingClientRect().bottom - element.getBoundingClientRect().top + element.scrollTop
-        const maximumScrollTop = Math.max(0, contentEnd - element.clientHeight)
-        const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-        return element.scrollTop <= maximumScrollTop + 1 &&
-          scrollbar.classList.contains('os-scrollbar-unusable') === (maximumScrollTop <= 1)
-      })
-      await expect.poll(channelScrollRangeIsValid).toBe(true)
+      await expectOverlayScrollRange(channelScroller)
 
       // Deleting the channels at the end shortens the list below its offset
       await search.fill('')
@@ -830,7 +779,7 @@ test.describe('profile manager', () => {
       await actions.getByRole('button', { name: 'Delete Selected', exact: true }).click()
       await page.getByRole('button', { name: 'Yes, delete', exact: true }).click()
       await expect(channelScroller.getByRole('checkbox')).toHaveCount(4)
-      await expect.poll(channelScrollRangeIsValid).toBe(true)
+      await expectOverlayScrollRange(channelScroller)
     })
   })
 

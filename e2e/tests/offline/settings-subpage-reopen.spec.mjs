@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection, setWindowSize, openInterfaceCustomizer, openCustomThemeEditor, mainProfile } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, setWindowSize, openInterfaceCustomizer, openCustomThemeEditor, mainProfile, expectOverlayScrollRange } from '../../helpers/app.mjs'
 import { hashPassword } from '../../../src/renderer/helpers/passwords.js'
 
 const password = 'test-settings-password'
@@ -832,15 +832,7 @@ test.describe('settings subpage reopening', () => {
         return Math.abs(scrollTop - Math.min(saved, maximum)) * devicePixelRatio
       }, scrollTop)).toBeLessThanOrEqual(2)
       await expect(scrollbar).not.toHaveClass(/os-scrollbar-unusable/)
-      await expect.poll(() => content.evaluate(element => {
-        const section = element.querySelector(':scope > [data-section="appearance"]')
-        const end = section.getBoundingClientRect().bottom + Number.parseFloat(getComputedStyle(element).paddingBottom)
-        const bounds = element.getBoundingClientRect()
-        const track = element.querySelector(':scope > .os-scrollbar-vertical .os-scrollbar-track').getBoundingClientRect()
-        const thumb = element.querySelector(':scope > .os-scrollbar-vertical .os-scrollbar-handle').getBoundingClientRect()
-        return end >= bounds.bottom - 2 / devicePixelRatio && element.scrollTop <= element.scrollHeight - element.clientHeight + 1 &&
-          Math.abs(thumb.height / track.height - element.clientHeight / element.scrollHeight) < 0.02
-      })).toBe(true)
+      await expectOverlayScrollRange(content)
     }
   })
 

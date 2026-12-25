@@ -1,4 +1,4 @@
-import { test, expect, goTo, keepAppClasses, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, goTo, keepAppClasses, setWindowSize, expectOverlayScrollRange } from '../../helpers/app.mjs'
 
 test.describe('centered desktop header', { tag: '@scale' }, () => {
   test('centers search with space on both sides and removes logo text before collapsing search', async ({ app, page, uiScale }) => {
@@ -391,21 +391,10 @@ test('phone tab history clamps its rendered scroll range after resize and fewer 
   await page.locator('.capacitorPhoneTabTarget[aria-selected="true"]').click({ button: 'right' })
   await page.getByRole('menuitem', { name: 'Tab history', exact: true }).click()
   const panel = page.locator('.capacitorPhoneTabHistory')
-  const checkRange = () => panel.evaluate(element => {
-    const content = element.querySelector('.capacitorPhoneTabHistoryContent')
-    const bottom = content.getBoundingClientRect().bottom + Number.parseFloat(getComputedStyle(element).paddingBottom)
-    const end = element.getBoundingClientRect().bottom
-    const maximum = Math.max(0, bottom - end + element.scrollTop)
-    const track = element.querySelector('.os-scrollbar-vertical .os-scrollbar-track')
-    const thumb = track.querySelector('.os-scrollbar-handle')
-    return element.scrollTop <= maximum + 1 && (maximum === 0
-      ? element.querySelector('.os-scrollbar-vertical').classList.contains('os-scrollbar-unusable')
-      : Math.abs(thumb.getBoundingClientRect().height / track.getBoundingClientRect().height - element.clientHeight / element.scrollHeight) < 0.02)
-  })
   await panel.evaluate(element => { element.scrollTop = element.scrollHeight })
   await expect.poll(() => panel.evaluate(element => element.scrollTop)).toBeGreaterThan(100)
   await setWindowSize(app, page, { width: 760, height: 850 })
-  await expect.poll(checkRange).toBe(true)
+  await expectOverlayScrollRange(panel, '.capacitorPhoneTabHistoryContent')
   await panel.evaluate(element => { element.scrollTop = element.scrollHeight })
   await page.evaluate(() => {
     const store = window.$store
@@ -413,7 +402,7 @@ test('phone tab history clamps its rendered scroll range after resize and fewer 
     store.commit('setTabNavigation', { tabId: tab.id, route: tab.route, history: tab.history.slice(0, 2), historyIndex: 1 })
   })
   await expect.poll(() => panel.evaluate(element => element.scrollTop)).toBe(0)
-  await expect.poll(checkRange).toBe(true)
+  await expectOverlayScrollRange(panel, '.capacitorPhoneTabHistoryContent')
 })
 
 test('cancels a mouse hold outside the button and preserves stationary holds and clicks', async ({ page }) => {

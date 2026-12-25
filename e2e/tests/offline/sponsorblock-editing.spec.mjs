@@ -1,4 +1,4 @@
-import { chooseSelectOption, setPlayerFullscreen, setWindowSize, test, expect } from '../../helpers/app.mjs'
+import { chooseSelectOption, setPlayerFullscreen, setWindowSize, test, expect, expectOverlayScrollRange } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -367,36 +367,28 @@ test.describe('segment editor layout', { tag: '@scale' }, () => {
     await panel.getByRole('button', { name: 'Edit', exact: true }).click()
     await panel.getByRole('button', { name: 'Change category', exact: true }).click()
     const scrollToBottom = () => content.evaluate(element => { element.scrollTop = element.scrollHeight })
-    const expectValidScroll = () => expect.poll(() => content.evaluate(element => {
-      const viewport = element.getBoundingClientRect()
-      const end = element.querySelector('.sponsorBlockFooter').getBoundingClientRect().bottom
-      const maximum = Math.max(0, element.scrollTop + end - viewport.bottom)
-      const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-      return element.scrollTop <= maximum + 2 &&
-        scrollbar.classList.contains('os-scrollbar-visible') === (maximum > 1)
-    })).toBe(true)
     await scrollToBottom()
     await panel.getByRole('button', { name: 'Cancel', exact: true }).click()
-    await expectValidScroll()
+    await expectOverlayScrollRange(content, '.sponsorBlockFooter')
     await panel.getByRole('button', { name: 'Change category', exact: true }).click()
     await scrollToBottom()
     await panel.getByRole('button', { name: 'Edit', exact: true }).click()
-    await expectValidScroll()
+    await expectOverlayScrollRange(content, '.sponsorBlockFooter')
     await panel.getByRole('button', { name: 'Edit', exact: true }).click()
     await panel.getByRole('button', { name: 'Change category', exact: true }).click()
     await scrollToBottom()
     await lastSegment.click()
-    await expectValidScroll()
+    await expectOverlayScrollRange(content, '.sponsorBlockFooter')
     await lastSegment.click()
     await panel.getByRole('button', { name: 'Edit', exact: true }).click()
     await panel.getByRole('button', { name: 'Change category', exact: true }).click()
     await scrollToBottom()
     await setWindowSize(app, page, { width: 430, height: 820 })
-    await expectValidScroll()
+    await expectOverlayScrollRange(content, '.sponsorBlockFooter')
     await expect.poll(() => panel.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true)
     await scrollToBottom()
     await setWindowSize(app, page, { width: 1400, height: 940 })
-    await expectValidScroll()
+    await expectOverlayScrollRange(content, '.sponsorBlockFooter')
 
     await page.route('**/api/voteOnSponsorTime?*', route => route.fulfill({ status: 200 }))
     await setPlayerFullscreen(page, true)
@@ -456,15 +448,9 @@ test.describe('segment editor layout', { tag: '@scale' }, () => {
     const scroller = toast.locator('.sponsorBlockToastEditor')
     await expect(scroller).toHaveAttribute('data-overlayscrollbars-viewport')
     const scrollToBottom = () => scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
-    const expectValidScroll = () => expect.poll(() => scroller.evaluate(element => {
-      const end = element.querySelector('.sponsorBlockEditActions').getBoundingClientRect().bottom
-      const maximum = Math.max(0, element.scrollTop + end - element.getBoundingClientRect().bottom)
-      const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-      return element.scrollTop <= maximum + 2 && scrollbar.classList.contains('os-scrollbar-visible') === (maximum > 1)
-    })).toBe(true)
     await scrollToBottom()
     await setWindowSize(app, page, { width: 430, height: 820 })
-    await expectValidScroll()
+    await expectOverlayScrollRange(scroller, '.sponsorBlockEditActions')
     await expect.poll(() => toast.evaluate(element => {
       const player = element.closest('.ftVideoPlayer').getBoundingClientRect()
       const notice = element.getBoundingClientRect()
@@ -472,11 +458,11 @@ test.describe('segment editor layout', { tag: '@scale' }, () => {
     })).toBe(true)
     await scrollToBottom()
     await toast.getByRole('button', { name: 'Cancel', exact: true }).click()
-    await expectValidScroll()
+    await expectOverlayScrollRange(scroller, '.sponsorBlockEditActions')
     await toast.getByRole('button', { name: 'Change category', exact: true }).click()
     await scrollToBottom()
     await setWindowSize(app, page, { width: 1360, height: 940 })
-    await expectValidScroll()
+    await expectOverlayScrollRange(scroller, '.sponsorBlockEditActions')
     await toast.getByRole('button', { name: 'Edit', exact: true }).click()
     await expect(toast.getByRole('button', { name: 'Copy & downvote', exact: true })).toHaveCount(0)
     await toast.getByRole('button', { name: 'Edit', exact: true }).click()

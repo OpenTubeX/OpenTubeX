@@ -251,21 +251,7 @@ test.describe('settings', () => {
     await expect.poll(() => content.evaluate(element => element.scrollTop)).toBe(0)
     await expect.poll(() => content.evaluate(element => element.scrollHeight - element.clientHeight))
       .toBeLessThan(appearanceRange)
-    await expect.poll(() => content.evaluate(element => {
-      const section = element.querySelector(':scope > [data-section="privacy"]')
-      const renderedEnd = section.getBoundingClientRect().bottom - element.getBoundingClientRect().top +
-        element.scrollTop + Number.parseFloat(getComputedStyle(element).paddingBottom)
-      const maximum = Math.max(0, renderedEnd - element.clientHeight)
-      const nativeRange = element.scrollHeight - element.clientHeight
-      if (Math.abs(nativeRange - maximum) > 1) return false
-      const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-      if (maximum <= 1) return scrollbar.classList.contains('os-scrollbar-unusable')
-      const track = scrollbar.querySelector('.os-scrollbar-track').getBoundingClientRect()
-      const thumb = scrollbar.querySelector('.os-scrollbar-handle').getBoundingClientRect()
-      return !scrollbar.classList.contains('os-scrollbar-unusable') &&
-        Math.abs(thumb.top - track.top) <= 1 &&
-        Math.abs(thumb.height / track.height - element.clientHeight / element.scrollHeight) < 0.02
-    }), { message: 'the shorter category has no retained empty range and its thumb matches the rendered content' }).toBe(true)
+    await expectOverlayScrollRange(content)
   })
 
   test('minimizes utility windows into the header and restores their view', async ({ page }) => {
@@ -511,12 +497,7 @@ test.describe('settings', () => {
     await page.mouse.move(handleBounds.x + 600, handleBounds.y + handleBounds.height / 2)
     await page.mouse.up()
 
-    await expect.poll(() => downloadsScroll.evaluate(element => {
-      const content = element.firstElementChild
-      const maximumScrollTop = Math.max(0, content.offsetTop + content.offsetHeight +
-        Number.parseFloat(getComputedStyle(element).paddingBottom) - element.clientHeight)
-      return element.scrollTop <= maximumScrollTop + 1
-    })).toBe(true)
+    await expectOverlayScrollRange(downloadsScroll)
   })
 
   test('resets standalone scroll position when switching views', async ({ page }) => {

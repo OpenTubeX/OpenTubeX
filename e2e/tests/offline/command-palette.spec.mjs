@@ -1,4 +1,4 @@
-import { answerNextMessageBox, choosePickerPaths, test, expect, goTo, setWindowSize } from '../../helpers/app.mjs'
+import { answerNextMessageBox, choosePickerPaths, test, expect, goTo, setWindowSize, expectOverlayScrollRange } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchHistoryEntry } from '../../helpers/watch.mjs'
 import { DEMO_MEDIA_PATH } from '../../helpers/media.mjs'
@@ -31,21 +31,6 @@ async function scrollResultsToBottom(page) {
   const results = page.locator('.commandPaletteResults')
   await results.evaluate(element => { element.scrollTop = element.scrollHeight })
   await expect.poll(() => results.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-}
-
-async function expectValidResultsScroll(page) {
-  const results = page.locator('.commandPaletteResults')
-  await expect.poll(() => results.evaluate(element => {
-    const content = element.querySelector('.commandPaletteResultsContent').getBoundingClientRect()
-    const viewport = element.getBoundingClientRect()
-    const overflow = element.scrollHeight > element.clientHeight + 1
-    const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-    return {
-      validOffset: element.scrollTop >= 0 && element.scrollTop <= Math.max(0, element.scrollHeight - element.clientHeight) + 1,
-      noEmptySpace: overflow ? content.bottom >= viewport.bottom - 1 : content.top >= viewport.top - 1 && content.bottom <= viewport.bottom + 1,
-      matchingScrollbar: scrollbar.classList.contains('os-scrollbar-unusable') === !overflow,
-    }
-  })).toEqual({ validOffset: true, noEmptySpace: true, matchingScrollbar: true })
 }
 
 test('opens with the configured shortcut and supports accessible fuzzy keyboard search', async ({ page }) => {
@@ -145,7 +130,7 @@ test('renders a window of broad matches that follows the scroll position and the
   await expect(options.last()).toBeInViewport()
   await expect(options).toHaveCount(100)
   const last = await options.last().getAttribute('id')
-  await expectValidResultsScroll(page)
+  await expectOverlayScrollRange(page.locator('.commandPaletteResults'), '.commandPaletteResultsContent')
   await input.press('ControlOrMeta+Home')
   await expect(page.locator(`#${first}`)).toHaveAttribute('aria-selected', 'true')
   await expect(page.locator(`#${first}`)).toBeInViewport()
@@ -157,7 +142,7 @@ test('renders a window of broad matches that follows the scroll position and the
   await scrollResultsToBottom(page)
   await expect(page.locator(`#${last}`)).toBeInViewport()
   await expect(options).toHaveCount(100)
-  await expectValidResultsScroll(page)
+  await expectOverlayScrollRange(page.locator('.commandPaletteResults'), '.commandPaletteResultsContent')
   // The first result is still selected, but scrolled away
   await input.press('ControlOrMeta+Home')
   await expect(page.locator(`#${first}`)).toBeInViewport()
@@ -167,7 +152,7 @@ test('renders a window of broad matches that follows the scroll position and the
   await input.fill('a')
   await expect(options.first()).toHaveAttribute('aria-selected', 'true')
   await expect(options.first()).toBeInViewport()
-  await expectValidResultsScroll(page)
+  await expectOverlayScrollRange(page.locator('.commandPaletteResults'), '.commandPaletteResultsContent')
 })
 
 test('uses arrow keys and opens a specific settings section', async ({ page }) => {
@@ -537,7 +522,7 @@ test.describe('local video commands', () => {
       expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewport.width)
       expect(bounds.y + bounds.height).toBeLessThanOrEqual(viewport.height)
       expect(await dialog.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
-      await expectValidResultsScroll(page)
+      await expectOverlayScrollRange(page.locator('.commandPaletteResults'), '.commandPaletteResultsContent')
     }
   })
 
@@ -560,7 +545,7 @@ test.describe('local video commands', () => {
         store.commit('removeYtDlpDownload', 42)
       }, mutation)
       await expect(videos.getByRole('option')).toHaveCount(1)
-      await expectValidResultsScroll(page)
+      await expectOverlayScrollRange(page.locator('.commandPaletteResults'), '.commandPaletteResultsContent')
       await expect(page.locator('.commandPaletteResults')).toHaveJSProperty('scrollTop', 0)
     })
   }
@@ -596,7 +581,7 @@ test.describe('local video commands', () => {
     await expect(videos.getByRole('option')).toHaveCount(34)
     await expect(page.getByRole('listbox')).toHaveAttribute('aria-busy', 'false')
     await expect.poll(() => results.evaluate(element => element.scrollTop)).toBeCloseTo(scrollTop, 0)
-    await expectValidResultsScroll(page)
+    await expectOverlayScrollRange(page.locator('.commandPaletteResults'), '.commandPaletteResultsContent')
     await input.press('Enter')
     await expect(page).toHaveURL(url => url.hash.slice(1).split('?')[0] === '/watch/arrive0')
   })

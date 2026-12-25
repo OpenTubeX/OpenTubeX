@@ -1,22 +1,6 @@
-import { test, expect, goTo, goToSettingsSection, setWindowSize, chooseSelectOption } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, setWindowSize, chooseSelectOption, expectOverlayScrollRange } from '../../helpers/app.mjs'
 
 test.use({ seed: { settings: { currentLocale: 'en-US' } } })
-
-async function expectValidCategoryScrollbars(menu) {
-  await expect.poll(() => menu.evaluate(element => {
-    const lastCategory = element.querySelector('.titleItem:last-of-type')
-    const renderedEnd = lastCategory.getBoundingClientRect().bottom - element.getBoundingClientRect().top +
-      element.scrollTop + Number.parseFloat(getComputedStyle(element).paddingBottom)
-    const maximum = Math.max(0, renderedEnd - element.clientHeight)
-    if (element.scrollTop > maximum + 1 || Math.abs(element.scrollHeight - element.clientHeight - maximum) > 1) return false
-    const scrollbar = element.querySelector('.os-scrollbar-vertical')
-    if (maximum <= 1) return scrollbar.classList.contains('os-scrollbar-unusable')
-    const track = scrollbar.querySelector('.os-scrollbar-track').getBoundingClientRect()
-    const thumb = scrollbar.querySelector('.os-scrollbar-handle').getBoundingClientRect()
-    return !scrollbar.classList.contains('os-scrollbar-unusable') &&
-      Math.abs(thumb.height / track.height - element.clientHeight / element.scrollHeight) < 0.02
-  })).toBe(true)
-}
 
 /** @param {import('@playwright/test').Locator} appearance */
 function densitySelect(appearance) {
@@ -43,7 +27,7 @@ for (const reveal of ['back', 'resize']) {
         await setWindowSize(app, page, { width: 1500 })
       }
       await expect(menu).toBeVisible()
-      await expectValidCategoryScrollbars(menu)
+      await expectOverlayScrollRange(menu)
     })
   })
 }
@@ -67,7 +51,7 @@ test.describe('UI density at 480px', { tag: '@scale' }, () => {
     await page.evaluate(() => window.$store.dispatch('updateUiDensity', 'compact'))
     await expect.poll(() => category.evaluate(element => element.getBoundingClientRect().height))
       .toBeLessThan(defaultHeight - 3)
-    await expectValidCategoryScrollbars(menu)
+    await expectOverlayScrollRange(menu)
 
     const appearance = await goToSettingsSection(page, 'layout')
     await chooseSelectOption(densitySelect(appearance), 'default')

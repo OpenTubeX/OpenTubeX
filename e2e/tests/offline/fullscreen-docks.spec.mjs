@@ -1,4 +1,4 @@
-import { test, expect, expectScrollAtRenderedEnd, readSettings, setPlayerFullscreen, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, expectScrollAtRenderedEnd, readSettings, setPlayerFullscreen, setWindowSize, expectOverlayScrollRange } from '../../helpers/app.mjs'
 import { findWatchComponent, openMockedVideo } from '../../helpers/player.mjs'
 import { measureFullscreenDockToggle } from '../../helpers/fullscreen-docks.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
@@ -228,27 +228,19 @@ test('full-window docks preserve zoom, stacked panel controls and rapid toggles'
     await page.mouse.wheel(0, 10000)
     await expectScrollAtRenderedEnd(scroller)
   }
-  const expectValidScrollbar = async () => {
-    await expectScrollAtRenderedEnd(scroller)
-    await expect.poll(() => scroller.evaluate(element => {
-      const hasOverflow = element.scrollHeight > element.clientHeight + 1
-      const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-      return scrollbar.classList.contains('os-scrollbar-visible') === hasOverflow
-    })).toBe(true)
-  }
   await scrollToBottom()
   const height = await metadata.evaluate(element => element.clientHeight)
   const header = metadata.locator('.fullscreenMetadataHeader')
   await header.dblclick()
   await expect.poll(() => metadata.evaluate(element => element.clientHeight)).toBeLessThan(height / 2)
-  await expectValidScrollbar()
+  await expectOverlayScrollRange(scroller)
   await header.dblclick()
   await expect.poll(() => metadata.evaluate(element => element.clientHeight)).toBe(height)
   const handle = metadata.locator('.fullscreenDockResizeHandle')
   await scrollToBottom()
   await handle.press('ArrowUp')
   await expect.poll(() => metadata.evaluate(element => element.clientHeight)).toBeLessThan(height)
-  await expectValidScrollbar()
+  await expectOverlayScrollRange(scroller)
   await handle.dblclick()
   await expect.poll(() => metadata.evaluate(element => element.clientHeight)).toBe(height)
 
@@ -267,7 +259,7 @@ test('full-window docks preserve zoom, stacked panel controls and rapid toggles'
   expect(Math.abs(await widthOf(metadata) - dockWidth - 100)).toBeLessThan(1)
   expect(Math.abs(await widthOf(chapters) - dockWidth - 100)).toBeLessThan(1)
   expect(Math.abs(videoWidth - await video.evaluate(element => element.clientWidth) - 100)).toBeLessThanOrEqual(1)
-  await expectValidScrollbar()
+  await expectOverlayScrollRange(scroller)
   const savedWidth = await page.evaluate(() => window.$store.getters.getFullscreenDockWidth)
   // The saved width spans from the column edge to the player's end.
   const columnStart = (await widthHandle.boundingBox()).x

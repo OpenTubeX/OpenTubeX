@@ -333,3 +333,38 @@ export async function openCaptionStyleMenu(player, button) {
   await player.locator('.shaka-overflow-menu .ft-caption-options-button').click()
   await player.locator(`.shaka-overflow-menu ${button}`).click()
 }
+
+/**
+ * Opens the player's menu with its controls kept visible.
+ * @param {import('@playwright/test').Page} page
+ */
+export async function openOverflowMenu(page) {
+  const player = page.locator(`${activeTab} .ftVideoPlayer`)
+  await player.locator('.shaka-controls-container').evaluate(element => element.setAttribute('casting', 'true'))
+  await player.hover({ position: { x: 5, y: 5 } })
+  await openPlayerOptions(player)
+  return player
+}
+
+/**
+ * Replaces the player's audio tracks, which rebuilds the audio track menu.
+ * @param {import('@playwright/test').Locator} player
+ * @param {string[]} languages
+ * @param {string} [activeLanguage]
+ */
+export function setAudioTracks(player, languages, activeLanguage = languages[0]) {
+  return player.evaluate((element, { languages, activeLanguage }) => {
+    const shakaPlayer = element.ui.getControls().getPlayer()
+    const tracks = languages.map((language, index) => ({
+      id: index,
+      active: language === activeLanguage,
+      language,
+      label: `${language} audio`,
+      channelsCount: 2,
+      spatialAudio: false,
+      roles: [],
+    }))
+    shakaPlayer.getAudioTracks = () => tracks
+    shakaPlayer.dispatchEvent({ type: 'trackschanged' })
+  }, { languages, activeLanguage })
+}

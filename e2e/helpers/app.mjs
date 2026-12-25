@@ -355,30 +355,38 @@ export async function expectPageScrollWithinRenderedRange(page) {
  * space past the content, and that its scrollbar matches the new range.
  *
  * @param {import('@playwright/test').Locator} scroller
+ * @param {string} [contentSelector] the element that ends the content, unless it is the last visible child
  */
-export async function expectOverlayScrollRange(scroller) {
-  await expect.poll(() => scroller.evaluate((element) => {
-    const content = Array.from(element.children).findLast(child => !child.classList.contains('os-scrollbar'))
+export async function expectOverlayScrollRange(scroller, contentSelector) {
+  await expect.poll(() => scroller.evaluate((element, contentSelector) => {
+    const content = contentSelector
+      ? element.querySelector(contentSelector)
+      : Array.from(element.children).findLast(child => !child.classList.contains('os-scrollbar') && child.checkVisibility())
     const contentEnd = content.getBoundingClientRect().bottom - element.getBoundingClientRect().top +
       element.scrollTop + Number.parseFloat(getComputedStyle(content).marginBottom) +
       Number.parseFloat(getComputedStyle(element).paddingBottom)
     const realMaximum = Math.max(0, contentEnd - element.clientHeight)
     const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-    const thumb = scrollbar?.querySelector('.os-scrollbar-handle')?.getBoundingClientRect()
+    const handle = scrollbar?.querySelector('.os-scrollbar-handle')
+    const thumb = handle?.getBoundingClientRect()
     const track = scrollbar?.querySelector('.os-scrollbar-track')?.getBoundingClientRect()
+    const unusable = scrollbar?.classList.contains('os-scrollbar-unusable')
     let scrollbarMatches
-    if (realMaximum <= 1) scrollbarMatches = scrollbar?.classList.contains('os-scrollbar-unusable')
-    else if (element.scrollTop >= realMaximum - 2) scrollbarMatches = thumb && track && Math.abs(thumb.bottom - track.bottom) <= 2
-    else if (thumb && track) {
-      const expectedOffset = element.scrollTop / realMaximum * (track.height - thumb.height)
-      scrollbarMatches = Math.abs(thumb.top - track.top - expectedOffset) <= 2
+    if (realMaximum <= 1) scrollbarMatches = unusable
+    else if (thumb && track && !unusable) {
+      const thumbOffset = element.scrollTop >= realMaximum - 2
+        ? thumb.bottom - track.bottom
+        : thumb.top - track.top - element.scrollTop / realMaximum * (track.height - thumb.height)
+      const thumbRatio = Math.max(element.clientHeight / element.scrollHeight,
+        (Number.parseFloat(getComputedStyle(handle).minHeight) || 0) / track.height)
+      scrollbarMatches = Math.abs(thumbOffset) <= 2 && Math.abs(thumb.height / track.height - thumbRatio) < 0.02
     }
     return {
       validOffset: element.scrollTop <= realMaximum + 2,
       noEmptySpace: element.scrollHeight - element.clientHeight <= realMaximum + 2,
       scrollbarMatches: Boolean(scrollbarMatches)
     }
-  })).toEqual({ validOffset: true, noEmptySpace: true, scrollbarMatches: true })
+  }, contentSelector)).toEqual({ validOffset: true, noEmptySpace: true, scrollbarMatches: true })
 }
 
 /**

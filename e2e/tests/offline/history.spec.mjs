@@ -1,4 +1,4 @@
-import { chooseSelectOption, test, expect, goTo, goToSettingsSection, setWindowSize, updateInputWithoutScrolling, sel, readDatastore, scrollPageToEnd, expectPageScrollWithinRenderedRange, mainProfile } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, goTo, goToSettingsSection, setWindowSize, updateInputWithoutScrolling, sel, readDatastore, scrollPageToEnd, expectPageScrollWithinRenderedRange, mainProfile, expectOverlayScrollRange } from '../../helpers/app.mjs'
 
 const now = Date.now()
 const DAY = 86_400_000
@@ -1301,9 +1301,7 @@ test.describe('lazy history channel picker', () => {
     await sheet.getByRole('searchbox', { name: 'Search', exact: true }).fill('0123')
     await expect(options).toHaveCount(1)
     await expect(options.first()).toBeInViewport()
-    await expect.poll(() => dropdown.evaluate(menu =>
-      menu.scrollTop <= 1 && menu.scrollHeight <= menu.clientHeight + 1
-    )).toBe(true)
+    await expectOverlayScrollRange(dropdown)
     await expect(scrollbar).toHaveClass(/os-scrollbar-unusable/)
   })
 

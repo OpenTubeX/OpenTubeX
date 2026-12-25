@@ -1,4 +1,4 @@
-import { test, expect, goToSettingsSection, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, goToSettingsSection, setWindowSize, expectOverlayScrollRange } from '../../helpers/app.mjs'
 
 async function openCategory(page, category) {
   const menuSection = category === 'channel' ? 'subscriptions' : category
@@ -52,15 +52,7 @@ async function expectReadableRows(app, page, uiScale, category) {
     }
     await page.evaluate(() => { document.body.dir = 'ltr' })
     expect(await content.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
-    await expect.poll(() => content.evaluate(element => {
-      const section = element.querySelector(':scope > .section:not([style*="display: none"])')
-      const maximum = Math.max(0, section.offsetTop + section.offsetHeight + Number.parseFloat(getComputedStyle(element).paddingBottom) - element.clientHeight)
-      const scrollbar = element.querySelector('.os-scrollbar-vertical')
-      if (maximum <= 1) return element.scrollTop <= 1 && scrollbar.classList.contains('os-scrollbar-unusable')
-      const track = scrollbar.querySelector('.os-scrollbar-track').getBoundingClientRect()
-      const thumb = scrollbar.querySelector('.os-scrollbar-handle').getBoundingClientRect()
-      return element.scrollTop <= maximum + 1 && Math.abs(thumb.height / track.height - element.clientHeight / element.scrollHeight) < 0.02
-    })).toBe(true)
+    await expectOverlayScrollRange(content)
   }
   await content.evaluate(element => { element.style.inlineSize = '' })
 }

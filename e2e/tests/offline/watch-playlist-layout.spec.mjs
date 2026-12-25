@@ -1,28 +1,6 @@
-import { test, expect, goTo, sel, setPlayerFullscreen, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, goTo, sel, setPlayerFullscreen, setWindowSize, expectOverlayScrollRange } from '../../helpers/app.mjs'
 import { clickFullscreenAction, waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
-
-async function expectValidScrollRange(scroller) {
-  await expect.poll(() => scroller.evaluate(element => {
-    const scrollbar = element.querySelector('.os-scrollbar-vertical')
-    const lastItem = [...element.querySelectorAll(':scope > .playlistItem')].at(-1)
-    const viewport = element.getBoundingClientRect()
-    const end = lastItem
-      ? lastItem.getBoundingClientRect().bottom + (Number.parseFloat(getComputedStyle(lastItem).marginBlockEnd) || 0)
-      : viewport.top
-    const scrollable = element.scrollHeight > element.clientHeight
-    return {
-      // scrollHeight and clientHeight are rounded, while the end offset at a
-      // fractional UI scale is not. Allow both roundings, in device pixels.
-      offsetValid: (element.scrollTop - Math.max(0, element.scrollHeight - element.clientHeight)) * devicePixelRatio <= 2,
-      contentEndValid: element.scrollTop === 0 || end >= viewport.bottom - 1,
-      scrollbarValid: !!scrollbar && (scrollable || !scrollbar.classList.contains('os-scrollbar-visible') || scrollbar.classList.contains('os-scrollbar-unusable')),
-      scrollTop: element.scrollTop,
-      contentEnd: end,
-      viewportEnd: viewport.bottom
-    }
-  })).toMatchObject({ offsetValid: true, contentEndValid: true, scrollbarValid: true })
-}
 
 const videos = Array.from({ length: 12 }, (_, index) => ({
   videoId: index === 0 ? 'jNQXAC9IVRw' : `layoutvideo${index}`,
@@ -409,7 +387,7 @@ test('portrait playlist opens below the video and clamps after resize and remova
   })
   // A taller sheet increases the viewport while the list is at its old end.
   await setWindowSize(app, page, { width: 480, height: 950 }, uiScale)
-  await expectValidScrollRange(list)
+  await expectOverlayScrollRange(list)
   await list.evaluate(el => { el.scrollTop = el.scrollHeight })
   await watch.evaluate(async vm => {
     for (const video of vm.$store.getters.getPlaylist('layout-playlist').videos.slice(1)) {
@@ -417,7 +395,7 @@ test('portrait playlist opens below the video and clamps after resize and remova
     }
   })
   await expect(list.locator('.playlistItem')).toHaveCount(1)
-  await expectValidScrollRange(list)
+  await expectOverlayScrollRange(list)
   await expect.poll(() => list.evaluate(el => el.scrollTop)).toBe(0)
   await sheet.press('Escape')
   await expect(sheet).toHaveCount(0)
@@ -613,7 +591,7 @@ test('landscape fullscreen playlist shows more videos and keeps controls outside
   })).toBeGreaterThanOrEqual(4)
   const headerBefore = await dock.locator('.playlistHeader').boundingBox()
   await list.evaluate(el => { el.scrollTop = el.scrollHeight })
-  await expectValidScrollRange(list)
+  await expectOverlayScrollRange(list)
   const headerAfter = await dock.locator('.playlistHeader').boundingBox()
   expect(headerAfter.y).toBe(headerBefore.y)
   await dock.getByRole('button', { name: 'Reverse Playlist' }).click()
@@ -701,7 +679,7 @@ test.describe('long watch playlist', () => {
     await jump.click()
     await expect(jump).toHaveCount(0)
     await expect(currentRow).toBeInViewport()
-    await expectValidScrollRange(list)
+    await expectOverlayScrollRange(list)
   })
 
   test('remeasures released rows when a height-only breakpoint restyles the fullscreen playlist', { tag: '@scale' }, async ({ app, page, uiScale }) => {
