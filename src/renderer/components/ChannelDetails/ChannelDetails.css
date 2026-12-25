@@ -236,7 +236,7 @@
 }
 
 /* Outrank the primary color of tab icons; this one belongs to the label. */
-.tabsContent > .tab.moreTab > .moreTabIcon {
+.tabsContent[role='tablist'] > .tab.moreTab > .moreTabIcon {
   color: inherit;
 }
 
