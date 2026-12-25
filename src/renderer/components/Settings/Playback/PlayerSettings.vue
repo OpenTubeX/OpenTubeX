@@ -1583,7 +1583,7 @@ function parseQuickPlaybackSpeedBarOptions(value) {
     }
 
     const options = parsedOptions
-      .map((option, index) => {
+      .map((option) => {
         const speed = Number.parseFloat(option?.speed)
 
         return {
