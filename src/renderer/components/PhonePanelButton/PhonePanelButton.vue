@@ -1,7 +1,7 @@
 <template>
   <button
     type="button"
-    class="phonePanelButton phonePanelCard phoneQueueButton"
+    class="phonePanelButton phonePanelCard"
     aria-haspopup="dialog"
     :aria-expanded="expanded"
     @click="emit('open')"
@@ -9,15 +9,16 @@
     @keyup.space.stop
   >
     <FtIcon
-      :icon="['fas', 'queue']"
+      :icon="icon"
       aria-hidden="true"
     />
-    <span class="phoneQueueLabel">
-      <span>{{ t('Video.Queue') }}</span>
+    <span class="phonePanelLabel">
+      <span>{{ label }}</span>
       <span
-        class="phoneQueuePreview"
+        v-if="preview !== null"
+        class="phonePanelPreview"
         dir="auto"
-      >{{ nextTitle }}</span>
+      >{{ preview }}</span>
     </span>
     <FtIcon
       :icon="['fas', 'angle-down']"
@@ -27,16 +28,16 @@
 </template>
 
 <script setup>
-import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
 defineProps({
-  nextTitle: { type: String, default: '' },
+  icon: { type: Array, required: true },
+  label: { type: String, required: true },
+  preview: { type: String, default: null },
   expanded: { type: Boolean, default: false }
 })
 const emit = defineEmits(['open'])
-const { t } = useI18n()
 </script>
 
-<style scoped src="./PhoneQueueButton.css" />
+<style scoped src="./PhonePanelButton.css" />
 <style scoped src="../phonePanelCard.css" />

@@ -1,17 +1,3 @@
-/* phonePanelCard.css styles the surface; the watch page's .phonePanelButton rule adds the margins. */
-.phoneDescriptionButton {
-  display: flex;
-  box-sizing: border-box;
-  inline-size: 100%;
-  min-block-size: var(--phone-touch-target, 48px);
-  padding-block: 12px;
-  padding-inline: 16px;
-  border: 0;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-
 .phoneDescriptionContent {
   display: flex;
   flex: 1;

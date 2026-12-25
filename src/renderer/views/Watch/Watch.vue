@@ -1002,16 +1002,20 @@
           :panels="infoPanels"
           class="watchVideo"
         />
-        <PhoneQueueButton
+        <PhonePanelButton
           v-if="phonePanelsEnabled && $store.getters.getNextQueuedVideo && !isLoading"
-          class="watchVideo"
-          :next-title="$store.getters.getNextQueuedVideo.title"
+          class="watchVideo phoneQueueButton"
+          :icon="['fas', 'queue']"
+          :label="$t('Video.Queue')"
+          :preview="$store.getters.getNextQueuedVideo.title"
           :expanded="mobilePanel === 'queue'"
           @open="openPhonePanel('queue')"
         />
-        <PhonePlaylistButton
+        <PhonePanelButton
           v-if="phonePanelsEnabled && watchingPlaylist && !isLoading"
-          class="watchVideo"
+          class="watchVideo phonePlaylistButton"
+          :icon="['fas', 'list']"
+          :label="$t('Playlist.Playlist')"
           :expanded="mobilePanel === 'playlist'"
           @open="openPhonePanel('playlist')"
         />

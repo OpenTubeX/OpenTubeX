@@ -43,8 +43,7 @@ import CommentSection from '../../components/CommentSection/CommentSection.vue'
 import WatchVideoLiveChat from '../../components/WatchVideoLiveChat/WatchVideoLiveChat.vue'
 import WatchVideoPlaylist from '../../components/WatchVideoPlaylist/WatchVideoPlaylist.vue'
 import WatchVideoQueue from '../../components/WatchVideoQueue/WatchVideoQueue.vue'
-import PhoneQueueButton from '../../components/PhoneQueueButton/PhoneQueueButton.vue'
-import PhonePlaylistButton from '../../components/PhonePlaylistButton/PhonePlaylistButton.vue'
+import PhonePanelButton from '../../components/PhonePanelButton/PhonePanelButton.vue'
 import WatchVideoRecommendations from '../../components/WatchVideoRecommendations/WatchVideoRecommendations.vue'
 import WatchTvUpNext from '../../components/WatchTvUpNext/WatchTvUpNext.vue'
 import FtAgeRestricted from '../../components/FtAgeRestricted/FtAgeRestricted.vue'
@@ -234,8 +233,7 @@ export default defineComponent({
     'watch-video-live-chat': WatchVideoLiveChat,
     'watch-video-playlist': WatchVideoPlaylist,
     'watch-video-queue': WatchVideoQueue,
-    PhoneQueueButton,
-    PhonePlaylistButton,
+    PhonePanelButton,
     'watch-video-recommendations': WatchVideoRecommendations,
     'ft-age-restricted': FtAgeRestricted,
     FtSubscribeButton,
