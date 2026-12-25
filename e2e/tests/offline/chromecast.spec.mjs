@@ -943,12 +943,7 @@ for (const selected of [false, true]) {
       vm.$refs.player.play()
     }, selected)
     if (selected) {
-      await page.locator('.ftVideoPlayer video').evaluate(async video => {
-        const player = video.ui.getControls().getPlayer()
-        const english = await player.addTextTrackAsync('https://cast-media.test/en.vtt', 'en', 'captions', 'text/vtt', undefined, 'English')
-        player.selectTextTrack(english)
-      })
-      await expect.poll(() => watch.evaluate(vm => vm.$refs.player.getActiveCaption()?.language)).toBe('en')
+      await selectLocalEnglishCaption(page, watch)
     }
     await choice(page, 'Test TV')
     await expect(page.locator('.chromecastControl > button')).toHaveAttribute('aria-pressed', 'true')
@@ -979,12 +974,7 @@ test('Cast prepares selected authenticated captions and retains public optional 
     vm.currentSubtitlesState = true
     vm.$refs.player.play()
   })
-  await page.locator('.ftVideoPlayer video').evaluate(async video => {
-    const player = video.ui.getControls().getPlayer()
-    const english = await player.addTextTrackAsync('https://cast-media.test/en.vtt', 'en', 'captions', 'text/vtt', undefined, 'English')
-    player.selectTextTrack(english)
-  })
-  await expect.poll(() => watch.evaluate(vm => vm.$refs.player.getActiveCaption()?.language)).toBe('en')
+  await selectLocalEnglishCaption(page, watch)
   await choice(page, 'Test TV')
   await expect(page.locator('.chromecastControl > button')).toHaveAttribute('aria-pressed', 'true')
   const [started] = await app.electronApp.evaluate(() => globalThis.castTest.starts)
@@ -1036,12 +1026,7 @@ test('an active authenticated Cast caption failure leaves local playback running
     vm.currentSubtitlesState = true
     vm.$refs.player.play()
   })
-  await page.locator('.ftVideoPlayer video').evaluate(async video => {
-    const player = video.ui.getControls().getPlayer()
-    const english = await player.addTextTrackAsync('https://cast-media.test/en.vtt', 'en', 'captions', 'text/vtt', undefined, 'English')
-    player.selectTextTrack(english)
-  })
-  await expect.poll(() => watch.evaluate(vm => vm.$refs.player.getActiveCaption()?.language)).toBe('en')
+  await selectLocalEnglishCaption(page, watch)
   await expect.poll(() => page.locator('.ftVideoPlayer video').evaluate(video => video.paused)).toBe(false)
   await choice(page, 'Test TV')
   await expect(page.getByText('Could not cast the video: Unable to load subtitle with configured cookies', { exact: true })).toBeVisible()

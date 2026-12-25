@@ -96,6 +96,19 @@ function readSkipAvailability(page, withNextVideo = false) {
   }, withNextVideo)
 }
 
+async function openPlaylistVideo(page, title, playlist = 'Skip button playlist') {
+  await goTo(page, 'userplaylists')
+  await page.getByText(playlist).click()
+  await page.getByText(title).first().click()
+}
+
+async function expectVideoLoaded(video, readyState = 1) {
+  // The video waits for a cold watch page load, so allow as long as waitForPlayback does.
+  await expect
+    .poll(() => video.evaluate(element => element.readyState).catch(() => 0), { timeout: 60_000 })
+    .toBeGreaterThanOrEqual(readyState)
+}
+
 test('only offers skipping to playlist videos that exist', async ({ page }) => {
   await page.route(/^https?:\/\//, (route) => route.fulfill({ status: 404, body: '' }))
 
@@ -143,9 +156,7 @@ test('only offers skipping to playlist videos that exist', async ({ page }) => {
 
 test('does not highlight another video after removing the playing one', async ({ page }) => {
   await page.route(/^https?:\/\//, (route) => route.fulfill({ status: 404, body: '' }))
-  await goTo(page, 'userplaylists')
-  await page.getByText('Skip button playlist').click()
-  await page.getByText(VIDEO_TITLES[1]).first().click()
+  await openPlaylistVideo(page, VIDEO_TITLES[1])
   await expect(page).toHaveURL(/#\/watch\/skipvideo1\?.*playlistId=e2eskipplaylist/)
 
   const playlistItems = page.locator('.watchVideoPlaylist.resizablePlaylist .playlistItem')
@@ -167,9 +178,7 @@ test('does not highlight another video after removing the playing one', async ({
 test('continues a playlist after a Short ends', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
 
-  await goTo(page, 'userplaylists')
-  await page.getByText(SHORT_PLAYLIST_NAME).click()
-  await page.getByText(VIDEO_TITLES[0]).first().click()
+  await openPlaylistVideo(page, VIDEO_TITLES[0], SHORT_PLAYLIST_NAME)
   await expect(page).toHaveURL(new RegExp(`#\\/watch\\/skipvideo0\\?.*playlistId=${SHORT_PLAYLIST_ID}`))
 
   const video = await waitForPlayback(page)
@@ -191,9 +200,7 @@ test('continues a playlist after a Short ends', async ({ app, page }) => {
 test('skips an upcoming playlist video that has nothing to play', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page, { upcomingVideoIds: ['skipvideo1'] })
 
-  await goTo(page, 'userplaylists')
-  await page.getByText('Skip button playlist').click()
-  await page.getByText(VIDEO_TITLES[0]).first().click()
+  await openPlaylistVideo(page, VIDEO_TITLES[0])
   await expect(page).toHaveURL(/#\/watch\/skipvideo0\?/)
 
   const video = await waitForPlayback(page)
@@ -208,9 +215,7 @@ test('skips an upcoming playlist video that has nothing to play', async ({ app, 
 test('seeks and skips from the desktop mini player', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
 
-  await goTo(page, 'userplaylists')
-  await page.getByText('Skip button playlist').click()
-  await page.getByText(VIDEO_TITLES[1]).first().click()
+  await openPlaylistVideo(page, VIDEO_TITLES[1])
   await expect(page).toHaveURL(/#\/watch\/skipvideo1\?.*playlistId=e2eskipplaylist/)
 
   const video = await waitForPlayback(page)
@@ -279,9 +284,7 @@ test('continues the playlist after the queued videos that interrupted it', async
   await queuedVideo.locator('.title').click({ button: 'right' })
   await page.getByRole('menuitem', { name: 'Add to Queue' }).click()
 
-  await goTo(page, 'userplaylists')
-  await page.getByText('Skip button playlist').click()
-  await page.getByText(VIDEO_TITLES[0]).first().click()
+  await openPlaylistVideo(page, VIDEO_TITLES[0])
   await expect(page).toHaveURL(/#\/watch\/skipvideo0\?/)
 
   const endVideo = async () => {
@@ -334,16 +337,11 @@ for (const { name, defaultInterval } of [
     test('starts the next playlist video', async ({ app, page }) => {
       await mockPlayableWatchPage(app, page)
 
-      await goTo(page, 'userplaylists')
-      await page.getByText('Skip button playlist').click()
-      await page.getByText(VIDEO_TITLES[0]).first().click()
+      await openPlaylistVideo(page, VIDEO_TITLES[0])
       await expect(page).toHaveURL(/#\/watch\/skipvideo0\?/)
 
       const video = page.locator(`${activeTab} video`)
-      // The video waits for a cold watch page load, so allow as long as waitForPlayback does.
-      await expect
-        .poll(() => video.evaluate(element => element.readyState).catch(() => 0), { timeout: 60_000 })
-        .toBeGreaterThanOrEqual(1)
+      await expectVideoLoaded(video)
       expect(await video.evaluate(element => element.paused), 'a manually selected video must not start').toBe(true)
 
       await playWhenLoaded(video)
@@ -367,16 +365,11 @@ test.describe('skipping with Start Videos Automatically turned off', () => {
   test('keeps the play state of the video it skips from', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
 
-    await goTo(page, 'userplaylists')
-    await page.getByText('Skip button playlist').click()
-    await page.getByText(VIDEO_TITLES[0]).first().click()
+    await openPlaylistVideo(page, VIDEO_TITLES[0])
     await expect(page).toHaveURL(/#\/watch\/skipvideo0\?/)
 
     const video = page.locator(`${activeTab} video`)
-    // The video waits for a cold watch page load, so allow as long as waitForPlayback does.
-    await expect
-      .poll(() => video.evaluate(element => element.readyState).catch(() => 0), { timeout: 60_000 })
-      .toBeGreaterThanOrEqual(1)
+    await expectVideoLoaded(video)
     await playWhenLoaded(video)
     await waitForPlayback(page)
 
@@ -388,9 +381,7 @@ test.describe('skipping with Start Videos Automatically turned off', () => {
     await video.evaluate(element => element.pause())
     await page.keyboard.press('Shift+N')
     await expect(page).toHaveURL(/#\/watch\/skipvideo2\?/)
-    await expect
-      .poll(() => video.evaluate(element => element.readyState).catch(() => 0), { timeout: 60_000 })
-      .toBeGreaterThanOrEqual(2)
+    await expectVideoLoaded(video, 2)
     expect(await video.evaluate(element => element.paused), 'a video skipped to while paused must not start').toBe(true)
   })
 })
@@ -401,17 +392,12 @@ test.describe('with a looping single-video playlist', () => {
   test('replays the video when the countdown ends', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
 
-    await goTo(page, 'userplaylists')
-    await page.getByText('Single video playlist').click()
-    await page.getByText(VIDEO_TITLES[2]).first().click()
+    await openPlaylistVideo(page, VIDEO_TITLES[2], 'Single video playlist')
     await expect(page).toHaveURL(/#\/watch\/skipvideo2\?/)
     await page.locator(`${activeTab} .watchVideoPlaylist`).getByRole('button', { name: 'Loop Playlist' }).click()
 
     const video = page.locator(`${activeTab} video`)
-    // The video waits for a cold watch page load, so allow as long as waitForPlayback does.
-    await expect
-      .poll(() => video.evaluate(element => element.readyState).catch(() => 0), { timeout: 60_000 })
-      .toBeGreaterThanOrEqual(1)
+    await expectVideoLoaded(video)
     await playWhenLoaded(video)
     await waitForPlayback(page)
 

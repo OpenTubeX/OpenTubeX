@@ -1,13 +1,6 @@
 import { test, expect, setWindowSize } from '../../helpers/app.mjs'
-import { findWatchComponent, openMockedVideo, openCaptionLanguages, openPlayerOptions, settleMenuZoom } from '../../helpers/player.mjs'
+import { findWatchComponent, openMockedVideo, openCaptionLanguages, openPlayerOptions, settleMenuZoom, getVisibleBounds } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, openVideoAtSize } from '../../helpers/watch.mjs'
-
-/** @param {import('@playwright/test').Locator} locator */
-async function getVisibleBounds(locator) {
-  const bounds = await locator.boundingBox()
-  expect(bounds, `Expected visible bounds for ${locator}`).not.toBeNull()
-  return bounds
-}
 
 /** @param {string} locale */
 function setTestLocale(locale) {

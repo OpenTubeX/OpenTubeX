@@ -1,5 +1,5 @@
 import { test, expect, submitSearch } from '../../helpers/app.mjs'
-import { activeTab, openMockedVideo, openCaptionLanguages, openPlayerOptions } from '../../helpers/player.mjs'
+import { activeTab, openMockedVideo, openCaptionsMenu, getVisibleBounds } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { POST_LIVE_AUDIO_URL, POST_LIVE_VIDEO_URL, routePostLiveMedia } from '../../helpers/media.mjs'
 import { mockPlaybackExtraction, playbackInfo } from '../../helpers/fake-yt-dlp.mjs'
@@ -25,28 +25,6 @@ function pickFile(page, name, contents) {
 function textTracks(video) {
   return video.evaluate(element => element.ui.getControls().getPlayer().getTextTracks()
     .map(track => ({ label: track.label, active: track.active })))
-}
-
-/**
- * @param {import('@playwright/test').Page} page
- */
-async function openCaptionsMenu(page) {
-  const player = page.locator(`${activeTab} .ftVideoPlayer`)
-  await player.hover()
-  // Keep the controls shown, they can fade out before the click on slow machines
-  await player.locator('.shaka-controls-container').evaluate(element => element.setAttribute('casting', 'true'))
-  await openPlayerOptions(player)
-  await openCaptionLanguages(player)
-  const captionsMenu = player.locator('.shaka-text-languages')
-  await expect(captionsMenu).toBeVisible()
-  return captionsMenu
-}
-
-/** @param {import('@playwright/test').Locator} locator */
-async function getVisibleBounds(locator) {
-  const bounds = await locator.boundingBox()
-  expect(bounds, `Expected visible bounds for ${locator}`).not.toBeNull()
-  return bounds
 }
 
 /**

@@ -386,3 +386,27 @@ export async function setFocused(app, page, focused) {
 export function pictureInPictureActive(page) {
   return page.evaluate(() => document.pictureInPictureElement !== null)
 }
+
+/**
+ * Opens the caption languages in the options of the active tab's player.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+export async function openCaptionsMenu(page) {
+  const player = page.locator(`${activeTab} .ftVideoPlayer`)
+  await player.hover()
+  // Keep the controls shown, they can fade out before the click on slow machines
+  await player.locator('.shaka-controls-container').evaluate(element => element.setAttribute('casting', 'true'))
+  await openPlayerOptions(player)
+  await openCaptionLanguages(player)
+  const captionsMenu = player.locator('.shaka-text-languages')
+  await expect(captionsMenu).toBeVisible()
+  return captionsMenu
+}
+
+/** @param {import('@playwright/test').Locator} locator */
+export async function getVisibleBounds(locator) {
+  const bounds = await locator.boundingBox()
+  expect(bounds, `Expected visible bounds for ${locator}`).not.toBeNull()
+  return bounds
+}
