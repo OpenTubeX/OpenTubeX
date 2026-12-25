@@ -37,7 +37,7 @@ for (const [tab, field, update] of [
     }
   })
   test(`marking ${tab} seen survives competing refreshes and reopening IndexedDB`, async ({ page }) => {
-    const result = await page.evaluate(async ({ tab, field, update }) => {
+    const result = await page.evaluate(async ({ tab, update }) => {
       const name = `seen-race-${tab}`
       const cache = window.createTestCache(async () => [], name)
       const other = window.createTestCache(async () => [], name)
@@ -72,7 +72,7 @@ for (const [tab, field, update] of [
       await cache.deleteAll()
       await cache.markEntriesAsSeen('channel', tab, marks)
       return { first, reopened, redundantWrites, cleared: await cache.find() }
-    }, { tab, field, update })
+    }, { tab, update })
     for (const record of [result.first, result.reopened]) {
       expect(record[field].map(entry => entry.isNewInSubscriptionFeed)).toEqual([false, true])
       expect(record[field][0].title).toBe('Refreshed')

@@ -8,12 +8,12 @@ Build features fast from the start: most past performance fixes were in new feat
 
 - Gestures, drags, and animations change only `transform` and `opacity` per frame, and apply size changes once, after settling. Don't write reactive state or read layout on each pointer event: use the cached size from `src/renderer/helpers/viewport.js`, and read all measurements before writing in one pass per frame. Keep elements that move promoted for as long as they can move; adding `will-change` when a gesture starts flickers on Android.
 - Hide large subtrees with `content-visibility: hidden`, not by toggling `display`, `visibility`, `inert`, or `pointer-events` on them, and don't set inherited custom properties on large containers. Register properties that only their own element reads with `@property { inherits: false }` in `src/renderer/themes.css`.
-- Don't put `:has()` on the page root or ahead of a subject that matches many elements, and don't set custom properties on `:root` in lazily loaded CSS. Set a class from the component or `useRootClass()` instead.
+- Don't set custom properties on `:root` in lazily loaded CSS. Set a class from the component or `useRootClass()` instead.
 - Lists that can grow, such as feeds, chat, history, transcripts, and notifications: no per-row observers, transitions, components that are expensive to mount, or parsers. Share one observer, cap how many rows stay in the DOM, and batch streaming updates. Use `shallowRef` for large arrays, keep computed results stable when their content is unchanged, and don't rebuild a whole list when one item changes. Pause list windowing (`holdWindowedLists()`) while an animation transforms or clips the page.
 - Pass changing values such as `currentTime`, progress, or countdowns as getters or to small components, not as props of large templates. Never measure layout during render.
 - Work that grows with the library (subscriptions, history, playlists, the channel index) must not use nested lookups, full scans, or whole-file rewrites per update.
 - Hidden and offscreen UI does no work: stop offscreen animations, timers, and observers, ignore the 0×0 sizes of hidden elements, and defer background refreshes during gestures (`holdPageGesture()`).
-- On phones, avoid `backdrop-filter` behind or around anything that moves. Use `FtFixedBackground` instead of `background-attachment: fixed`, which repaints the whole scroller on every scroll frame.
+- On phones, avoid `backdrop-filter` behind or around anything that moves.
 - Overlays that open other overlays hand off directly instead of waiting for the first one's exit animation.
 - Before handoff, measure anything with animations, gestures, growing lists, or work that scales with the library: count layouts, restyled elements, renders, or DOM mutations with a large data set and `E2E_CPU_THROTTLE=4`, and check gestures on an Android emulator as `android/AGENTS.md` describes. Report the numbers, and don't claim a speedup you didn't measure. Add or extend a `*-performance.spec.mjs` when the change meets the test bar.
 - After fixing a performance problem, fix the same pattern in sibling code.
@@ -29,8 +29,7 @@ Build features fast from the start: most past performance fixes were in new feat
 ## UI controls
 
 - Before adding or changing Shaka player controls or how they are enabled, shown, or hidden, read `src/renderer/components/FtShakaVideoPlayer/README.md`.
-- Labeled action buttons, such as Enable, Load more, Refresh, and Reset, need a relevant icon from the registry beside their visible label; hide decorative icons from assistive technology.
-
+- Labeled action buttons, such as Enable, Load more, Refresh, and Reset, need a relevant icon from the registry beside their visible label. `FtIcon` already hides itself from assistive technology, so don't add `aria-hidden`.
 - Keep a settings row's visible `description` to one or two short sentences, about 100 characters in English (translations run up to a third longer), that say what the setting does. Shorten the text first, then put exceptions, conditions, and explanations of options in the row's `tooltip`. Deleted data and privacy effects, such as what a service learns, stay visible.
 
 ### Icons
@@ -40,9 +39,8 @@ Build features fast from the start: most past performance fixes were in new feat
 
 ## WebView support
 
-The renderer also runs in Android WebViews from Chrome 111 (`MIN_CHROME_VERSION` in `_scripts/rspack/minimizers.js`), such as TV boxes that the Play Store does not update. The build lowers syntax and most CSS, but not newer built-ins, selectors in code, or values that come from custom properties. ESLint and Stylelint flag the common cases. The web build and the iOS app also target Firefox 125 and Safari 17.4 (`WEB_TARGETS`, same file).
+The renderer also runs in Android WebViews from Chrome 111 (`MIN_CHROME_VERSION` in `_scripts/rspack/minimizers.js`), such as TV boxes that the Play Store does not update. The build lowers syntax and most CSS, but not newer built-ins, selectors in code, or values that come from custom properties. ESLint and Stylelint flag the common cases and say what to write instead. The web build and the iOS app also target Firefox 125 and Safari 17.4 (`WEB_TARGETS`, same file).
 
-- Give newer JavaScript APIs feature detection or a polyfill in `src/renderer/helpers/polyfills.js`. Don't pass `:dir()` or other newer selectors to `matches()`, `closest()`, or `querySelector()`.
+- Give JavaScript APIs missing from Chrome 111, Firefox 125, or Safari 17.4 feature detection or a polyfill in `src/renderer/helpers/polyfills.js`, and use all others without a check. `BroadcastChannel` stays guarded, because the Apple TV runtime lacks it. Don't pass newer selectors to `matches()`, `closest()`, or `querySelector()`.
 - Declare relative colors (`rgb(from …)`) as theme tokens in `src/renderer/themes.css`, which `src/renderer/helpers/relativeColorPolyfill.js` resolves, and use the token as the fallback for a component's own relative color in `@supports (color: rgb(from red r g b))`.
-- Give each rule that names `:popover-open` a rule of its own, and the popover polyfill's `.\:popover-open` class another. Put a supported declaration before `subgrid` and `cap` units.
 - Check new CSS and APIs in Chromium 111, which `pnpm dlx playwright@1.31.2 install chromium` downloads, against the web build (`pnpm run pack:web`).

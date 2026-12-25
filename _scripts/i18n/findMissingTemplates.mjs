@@ -42,7 +42,7 @@ function addErrors(originalData, newData, originalKeys, newKeys, file) {
     if (originalKeys.includes(newKey)) {
       if (typeof originalData[newKey] === 'object') {
         addErrors(originalData[newKey], newData[newKey], Object.keys(originalData[newKey]), Object.keys(newData[newKey]), file)
-      } else if (isMissingInterpolation(originalData[newKey], newData[newKey], file)) {
+      } else if (isMissingInterpolation(originalData[newKey], newData[newKey])) {
         errors.push({ fileName: file, error: 'value is missing a template or has an extra template', key: newKey, defaultValue: originalData[newKey], value: newData[newKey] })
       }
     } else {
@@ -59,7 +59,7 @@ function addErrors(originalData, newData, originalKeys, newKeys, file) {
  * @param {String} defaultValue
  * @param {String} otherValue
  */
-function isMissingInterpolation(defaultValue, otherValue, filename) {
+function isMissingInterpolation(defaultValue, otherValue) {
   if (otherValue === '') {
     // not translated yet, we don't care
     return false
