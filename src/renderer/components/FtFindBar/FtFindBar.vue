@@ -78,6 +78,7 @@ import { useI18n } from 'vue-i18n'
 import store from '../../store/index'
 import { KeyboardShortcuts } from '../../../constants'
 import { matchesKeyboardShortcut } from '../../helpers/keyboardShortcuts'
+import { isRendered } from '../../helpers/rendered'
 import { findTextMatches } from '../../helpers/textSearch'
 import { tabRuntimeRegistry } from '../../tabs/TabRuntimeRegistry'
 
@@ -343,9 +344,7 @@ function isHiddenTextNode(node) {
     return true
   }
 
-  const style = window.getComputedStyle(element)
-  return style.display === 'none' ||
-    style.visibility === 'hidden' ||
+  return !isRendered(element, { visibilityProperty: true }) ||
     element.closest('[aria-hidden="true"]') != null
 }
 

@@ -179,6 +179,7 @@ export function closeCapacitorTab(session, tabId, fallbackRoute) {
     const tab = createCapacitorTab(fallbackRoute, '', tabId)
     tab.mountRevision = session.tabs[0].mountRevision + 1
     tab.refreshKey = session.tabs[0].refreshKey + 1
+    tab.syncedNavigationRevision = (session.tabs[0].syncedNavigationRevision ?? 0) + 1
     return {
       ...session,
       tabs: [tab],
@@ -289,7 +290,8 @@ export function toRuntimeTabState(session, presentedTabId = session.activeTabId)
   return {
     tabs: session.tabs.map(tab => ({
       ...tab,
-      syncedNavigationRevision: session.selectionRevision,
+      // Raised where the app opens another page in the tab, such as a synced one
+      syncedNavigationRevision: tab.syncedNavigationRevision ?? 0,
       isActive: tab.id === session.activeTabId,
       isActivatable: tab.loadState !== 'unloading',
       isUnloaded: tab.loadState === 'unloaded',

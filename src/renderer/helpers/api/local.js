@@ -2717,12 +2717,13 @@ const WATCH_NEXT_LOOKUP_TIMEOUT_MS = 25_000
  * playback requests, and paid-promotion metadata.
  * @template T
  * @param {(response: any) => T} parse
- * @returns {(id: string, language?: string) => Promise<T>} takes the YouTube `hl` code to request, instead of the content language
+ * @returns {(id: string, language?: string, signal?: AbortSignal) => Promise<T>} takes the YouTube `hl` code to
+ *   request, instead of the content language, and a signal for a lookup that isn't cached yet
  */
 function createWatchNextLookup(parse) {
   const cache = new Map()
 
-  return (id, language = undefined) => {
+  return (id, language = undefined, callerSignal = undefined) => {
     const key = language ? `${id}\n${language}` : id
     const cachedRequest = cache.get(key)
     if (cachedRequest) {
@@ -2731,7 +2732,8 @@ function createWatchNextLookup(parse) {
 
     const request = (async () => {
       // A deadline for the whole lookup, as result lists share a small request queue
-      const signal = AbortSignal.timeout(WATCH_NEXT_LOOKUP_TIMEOUT_MS)
+      const deadline = AbortSignal.timeout(WATCH_NEXT_LOOKUP_TIMEOUT_MS)
+      const signal = callerSignal ? anyRequestSignal([callerSignal, deadline]) : deadline
       const fetchFunc = (input, init) => localApiFetch(input, { ...init, signal })
       const innertube = await createInnertube({ fetchFunc, language })
       const { data } = await loadWatchNext(
@@ -2758,7 +2760,7 @@ function createWatchNextLookup(parse) {
 
 /**
  * Resolves the channels of a video, including all collaborators.
- * @type {(id: string) => Promise<ReturnType<typeof parseLocalVideoChannels>>}
+ * @type {(id: string, language?: string, signal?: AbortSignal) => Promise<ReturnType<typeof parseLocalVideoChannels>>}
  */
 export const getLocalVideoChannels = createWatchNextLookup(response => parseLocalVideoChannels({
   secondary_info: response.contents_memo?.getType(YTNodes.VideoSecondaryInfo)[0]

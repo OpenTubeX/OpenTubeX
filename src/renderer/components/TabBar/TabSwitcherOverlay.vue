@@ -42,7 +42,7 @@
           <FtRetryImage
             v-if="getUsableTabSwitcherPreviewUrl(tab)"
             :src="tabSwitcherPreviewUrls[tab.id]"
-            :alt="`${tab.title} preview`"
+            alt=""
             :class="{ tabPageCapture: isPageCapture(tabSwitcherPreviewUrls[tab.id]) }"
             loading="lazy"
             decoding="async"
@@ -53,7 +53,7 @@
             v-else-if="!tabSwitcherPreviewPending[tab.id] && getUsableTabSwitcherAvatarUrl(tab)"
             :fallback-icon="getTabPageIcon(tab) || ['fas', 'display']"
             :src="getUsableTabSwitcherAvatarUrl(tab)"
-            :alt="`${tab.title} preview`"
+            alt=""
             class="tabSwitcherPreviewAvatar"
             loading="lazy"
             decoding="async"

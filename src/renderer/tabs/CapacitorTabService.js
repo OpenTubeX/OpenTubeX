@@ -58,8 +58,9 @@ export class CapacitorTabService {
     this.presentationOrder = 0
     this.flushOnHide = () => { if (isAppHidden()) this.flushPersistence() }
     this.flushOnPageHide = () => this.flushPersistence()
-    // Vue sets bound selects and toggles through DOM properties, so their
-    // defaults never match. Only `change` events mark a user's own choice.
+    // Vue sets bound toggles through DOM properties, so their defaults never
+    // match. Only `change` events, and FtSelect's `selectchange`, mark a
+    // user's own choice.
     this.changedControls = new WeakSet()
     this.recordControlChange = event => this.changedControls.add(event.target)
     this.sessionGeneration = 0
@@ -146,6 +147,7 @@ export class CapacitorTabService {
 
     globalThis.document?.addEventListener('visibilitychange', this.flushOnHide)
     globalThis.document?.addEventListener('change', this.recordControlChange, true)
+    globalThis.document?.addEventListener('selectchange', this.recordControlChange, true)
     globalThis.window?.addEventListener?.('pagehide', this.flushOnPageHide)
     this.lastPresented.set(session.activeTabId, ++this.presentationOrder)
     this.scheduleTabBudget()
@@ -299,11 +301,14 @@ export class CapacitorTabService {
       const isPinned = tab.isPinned === true
       const current = previousTabs.get(tab.id)
       if (current && isChangedSince(current)) return [tab.id, { ...current, isPinned }]
+      // Makes the store follow the synced page and title
+      const syncedNavigationRevision = (current?.syncedNavigationRevision ?? 0) + 1
       // Unchanged pages stay as they are, also mounted ones
-      if (current?.route.fullPath === route.fullPath) return [tab.id, { ...current, title: title || current.title, isPinned }]
+      if (current?.route.fullPath === route.fullPath) return [tab.id, { ...current, title: title || current.title, isPinned, syncedNavigationRevision }]
       return [tab.id, {
         ...createCapacitorTab(route, title, tab.id),
         isPinned,
+        syncedNavigationRevision,
         // Tabs in the background load once selected, like after a restart
         loadState: 'unloaded',
         isLoading: false,
@@ -320,7 +325,6 @@ export class CapacitorTabService {
       ...previous,
       tabs: [...tabs.values(), ...localTabs].sort((a, b) => Number(b.isPinned === true) - Number(a.isPinned === true)),
       activeTabId,
-      // Also makes the pages of the tabs that stay open follow the synced ones
       selectionRevision: previous.selectionRevision + 1,
       syncSessionId: synced.sessionId ?? previous.syncSessionId,
     }, activeTabId)
@@ -528,6 +532,7 @@ export class CapacitorTabService {
         isLoading: tab.isLoading,
         isPlaying: tab.isPlaying,
         automaticallyUnloaded: tab.automaticallyUnloaded === true,
+        syncedNavigationRevision: tab.syncedNavigationRevision,
         pendingReloadRoute: tab.pendingReloadRoute
       })),
       closedTabs: this.store.getters.getClosedTabs.slice().reverse().map(tab => ({
@@ -664,7 +669,7 @@ export class CapacitorTabService {
           tab.isPlaying || tabMediaCoordinator.isPlaying(tab.id) || tab.isLoading || tab.loadState !== 'loaded') return false
       const root = roots.get(tab.id)
       return !root?.querySelector('[contenteditable="true"]') &&
-        ![...(root?.querySelectorAll('input, textarea, select') ?? [])].some(input => input.tagName === 'SELECT' || ['checkbox', 'radio', 'range'].includes(input.type)
+        ![...(root?.querySelectorAll('input, textarea, [role="combobox"]') ?? [])].some(input => input.tagName === 'BUTTON' || ['checkbox', 'radio', 'range'].includes(input.type)
           ? this.changedControls.has(input)
           : !['button', 'submit', 'hidden'].includes(input.type) && input.value !== input.defaultValue)
     }).sort((left, right) => (this.lastPresented.get(left.id) ?? 0) - (this.lastPresented.get(right.id) ?? 0))
@@ -732,6 +737,7 @@ export class CapacitorTabService {
     this.budgetTimer = null
     globalThis.document?.removeEventListener('visibilitychange', this.flushOnHide)
     globalThis.document?.removeEventListener('change', this.recordControlChange, true)
+    globalThis.document?.removeEventListener('selectchange', this.recordControlChange, true)
     globalThis.window?.removeEventListener?.('pagehide', this.flushOnPageHide)
     this.removeRouterHook()
     this.removeStoreSubscription()

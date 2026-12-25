@@ -92,10 +92,13 @@ test('adds, activates, and closes Capacitor tabs while retaining one tab', () =>
   assert.equal(session.activeTabId, 'tab-2')
   assert.deepEqual(session.tabs.map(tab => tab.id), ['tab-2'])
 
+  const { syncedNavigationRevision } = toRuntimeTabState(session, 'tab-2').tabs[0]
   session = closeCapacitorTab(session, 'tab-2', HOME_ROUTE)
   assert.equal(session.tabs.length, 1)
   assert.equal(session.tabs[0].id, 'tab-2')
   assert.equal(session.tabs[0].route.fullPath, '/home')
+  // Makes the store navigate the tab it keeps
+  assert.ok(toRuntimeTabState(session, 'tab-2').tabs[0].syncedNavigationRevision > syncedNavigationRevision)
 })
 
 test('loads, unloads, and completes Capacitor tab mounts', () => {
