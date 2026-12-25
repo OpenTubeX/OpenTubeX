@@ -28,25 +28,6 @@
         class="searchFilterGroup"
       />
     </div>
-    <!-- YouTube takes the most filters. Room for them on every platform keeps
-         the dialog in place when the platform changes. -->
-    <template
-      v-if="platform !== YOUTUBE"
-      #reserve
-    >
-      <div class="filterGroups">
-        <FtFilterChips
-          v-for="group in getFilterGroups(YOUTUBE, YOUTUBE_DEFAULTS.type)"
-          :key="group.name"
-          :model-value="YOUTUBE_DEFAULTS[group.name]"
-          :multiple="group.multiple"
-          :title="group.title"
-          :labels="group.labels"
-          :values="group.values"
-          :icons="group.icons"
-        />
-      </div>
-    </template>
     <template #footer>
       <FtButtonGroup>
         <FtButton
@@ -88,8 +69,7 @@ import {
   fitSearchSettings,
   getSearchFilters,
   getSearchTypes,
-  hasSearchFilters,
-  YOUTUBE
+  hasSearchFilters
 } from '../../../searchSettings.js'
 import { SEARCH_TIMES } from '../../../platforms/searchFilters.js'
 
@@ -121,8 +101,6 @@ const FEATURE_ICONS = [
   ['fas', 'hdr'],
   ['fas', 'location-dot']
 ]
-
-const YOUTUBE_DEFAULTS = defaultSearchSettings(YOUTUBE)
 
 const PRIORITIZE_ICONS = {
   relevance: ['fas', 'bullseye'],
@@ -182,13 +160,12 @@ const models = {
 }
 
 /**
- * The filters to show for a platform and type. The ones that fewer platforms
+ * The filters that the platform and type take. The ones that fewer platforms
  * take come later, so that the others keep their place when the platform changes.
- * @param {string} platform
- * @param {string} type
- * @returns {{ name: keyof typeof models, title: string, values: readonly string[], labels: string[], icons?: string[][], multiple?: boolean }[]}
+ * @type {import('vue').ComputedRef<{ name: keyof typeof models, title: string, values: readonly string[], labels: string[], icons?: string[][], multiple?: boolean }[]>}
  */
-function getFilterGroups(platform, type) {
+const groups = computed(() => {
+  const { platform, type } = settings.value
   const types = getSearchTypes(platform)
   const { durations, times, sorts, features } = getSearchFilters(platform, type)
   const groups = []
@@ -256,9 +233,7 @@ function getFilterGroups(platform, type) {
     })
   }
   return groups
-}
-
-const groups = computed(() => getFilterGroups(settings.value.platform, settings.value.type))
+})
 
 function hideSearchFilters() {
   store.dispatch('hideSearchFilters')
