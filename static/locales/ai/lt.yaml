@@ -4081,7 +4081,7 @@ Search Bar:
   Open in New Tabs: Atidaryti naujose kortelėse
   Videos Added to Queue: '{count} vaizdo įrašas įtrauktas į eilę | {count} vaizdo įrašai įtraukti į eilę | {count} vaizdo įrašų įtraukta į eilę'
   Links Failed to Load: 'Nepavyko įkelti {count} nuorodos, ji praleista | Nepavyko įkelti {count} nuorodų, jos praleistos | Nepavyko įkelti {count} nuorodų, jos praleistos'
-  Opened Links in Background Tabs: '{count} nuoroda atidaryta fono kortelėje | {count} nuorodos atidarytos fono kortelėse | {count} nuorodų atidaryta fono kortelėse'
+  Opened Links in Background Tabs: '{count} nuoroda atidaryta fone | {count} nuorodos atidarytos fono kortelėse | {count} nuorodų atidaryta fono kortelėse'
   Open All in New Tabs: 'Atidaryti visas naujose kortelėse'
   Save Playlists: 'Išsaugoti grojaraščius'
   Loading Links: 'Įkeliamos nuorodos…'

@@ -647,8 +647,9 @@ const actions = {
       urlStr = `https://www.youtube.com/${urlStr}`
     }
 
-    // The first of several pasted links opens. Together they would parse as one URL.
-    const [firstLink, ...rest] = urlStr.trim().split(/\s+/)
+    // The first of several pasted links opens. Together they would parse as one URL,
+    // also when a single-line field removed the line breaks between them.
+    const [firstLink, ...rest] = urlStr.trim().split(/\s+|(?<=[^\s/=?&])(?=https?:\/\/)/i)
     if (/^https?:\/\//i.test(firstLink) && rest.some(part => /^https?:\/\//i.test(part))) urlStr = firstLink
 
     const { videoId, timestamp, playlistId, commentId, isShort } = getVideoParamsFromUrl(urlStr)

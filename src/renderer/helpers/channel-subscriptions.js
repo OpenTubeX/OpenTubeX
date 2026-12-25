@@ -1,5 +1,6 @@
 import store from '../store/index'
 import { MAIN_PROFILE_ID } from '../../constants'
+import { getCurrentYouTubeAccount } from './api/youtube-account'
 import { channelGroupPrompt } from './contextMenuPrompts'
 import { normalizeChannelHandle } from './feed-metadata'
 import { normalizeSubscriptionChannelSettings } from './subscription-channels'
@@ -74,6 +75,8 @@ export function subscribeToChannels(profile, channels, t, options) {
 
 /** @type {typeof subscribeToChannels} */
 async function saveSubscriptions(profile, channels, t, { settings, offerGroups = false } = {}) {
+  // The account can change before the last channel is saved
+  const account = getCurrentYouTubeAccount()
   /** @type {string[]} */
   const mirroredIds = []
   let savedAll = true
@@ -89,7 +92,7 @@ async function saveSubscriptions(profile, channels, t, { settings, offerGroups =
 
   if (savedAll) showSubscribedToast(channels, t, offerGroups)
   else showSaveFailedToast(t)
-  if (mirroredIds.length > 0) mirrorYouTubeSubscription(mirroredIds, true)
+  if (mirroredIds.length > 0) mirrorYouTubeSubscription(mirroredIds, true, account)
   return savedAll
 }
 

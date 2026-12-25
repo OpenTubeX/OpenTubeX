@@ -3685,7 +3685,7 @@ Search Bar:
   Open in New Tabs: Digeriñ en ivinelloù nevez
   Videos Added to Queue: '{count} video ouzhpennet d''al lost | {count} video ouzhpennet d''al lost | {count} video ouzhpennet d''al lost | {count} a videoioù ouzhpennet d''al lost | {count} video ouzhpennet d''al lost'
   Links Failed to Load: 'N''haller ket kargañ {count} liamm, lezet eo bet a-gostez | N''haller ket kargañ {count} liamm, lezet int bet a-gostez | N''haller ket kargañ {count} liamm, lezet int bet a-gostez | N''haller ket kargañ {count} a liammoù, lezet int bet a-gostez | N''haller ket kargañ {count} liamm, lezet int bet a-gostez'
-  Opened Links in Background Tabs: '{count} liamm digoret en un ivinell drekleur | {count} liamm digoret en ivinelloù drekleur | {count} liamm digoret en ivinelloù drekleur | {count} a liammoù digoret en ivinelloù drekleur | {count} liamm digoret en ivinelloù drekleur'
+  Opened Links in Background Tabs: '{count} liamm digoret en drekleur | {count} liamm digoret en ivinelloù drekleur | {count} liamm digoret en ivinelloù drekleur | {count} a liammoù digoret en ivinelloù drekleur | {count} liamm digoret en ivinelloù drekleur'
   Open All in New Tabs: 'Digeriñ an holl en ivinelloù nevez'
   Save Playlists: 'Enrollañ ar rolloù-lenn'
   Loading Links: 'O kargañ al liammoù…'

@@ -1654,15 +1654,16 @@ const customActions = {
     return settingWrites.track('ytDlpAutomaticDownloadRules', () => pendingAutomaticDownloadRuleUpdate)
   },
 
-  savePlaylistBookmark: ({ dispatch }, bookmark) => dispatch('savePlaylistBookmarks', [bookmark]),
+  savePlaylistBookmark: ({ dispatch }, bookmark) => dispatch('updateActivePlaylistBookmarks', bookmarks => [
+    ...bookmarks.filter(entry => entry?.playlist?.id !== bookmark.playlist.id),
+    bookmark,
+  ]),
 
-  savePlaylistBookmarks: ({ dispatch }, newBookmarks) => {
-    const newIds = new Set(newBookmarks.map(bookmark => bookmark.playlist.id))
-    return dispatch('updateActivePlaylistBookmarks', bookmarks => [
-      ...bookmarks.filter(entry => !newIds.has(entry?.playlist?.id)),
-      ...newBookmarks,
-    ])
-  },
+  /** Saves the playlists that aren't saved yet, also by another window meanwhile. */
+  addPlaylistBookmarks: ({ dispatch }, newBookmarks) => dispatch('updateActivePlaylistBookmarks', bookmarks => {
+    const savedIds = new Set(bookmarks.map(entry => entry?.playlist?.id))
+    return [...bookmarks, ...newBookmarks.filter(bookmark => !savedIds.has(bookmark.playlist.id))]
+  }),
 
   removePlaylistBookmark: async ({ dispatch }, playlistId) => {
     const removed = await dispatch(

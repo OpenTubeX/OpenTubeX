@@ -3600,7 +3600,7 @@ Search Bar:
   Open in New Tabs: Otvori u novim karticama
   Videos Added to Queue: '{count} videozapis dodan je u red | {count} videozapisa dodana su u red | {count} videozapisa dodano je u red'
   Links Failed to Load: '{count} poveznica nije se mogla učitati pa je izostavljena | {count} poveznice nisu se mogle učitati pa su izostavljene | {count} poveznica nije se moglo učitati pa su izostavljene'
-  Opened Links in Background Tabs: '{count} poveznica otvorena je u kartici u pozadini | {count} poveznice otvorene su u karticama u pozadini | {count} poveznica otvoreno je u karticama u pozadini'
+  Opened Links in Background Tabs: '{count} poveznica otvorena je u pozadini | {count} poveznice otvorene su u karticama u pozadini | {count} poveznica otvoreno je u karticama u pozadini'
   Open All in New Tabs: 'Otvori sve u novim karticama'
   Save Playlists: 'Spremi popise za reprodukciju'
   Loading Links: 'Učitavanje poveznica…'

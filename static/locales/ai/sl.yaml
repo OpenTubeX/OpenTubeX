@@ -91,7 +91,7 @@ Search Bar:
   Open in New Tabs: Odpri v novih zavihkih
   Videos Added to Queue: '{count} videoposnetek dodan v čakalno vrsto | {count} videoposnetka dodana v čakalno vrsto | {count} videoposnetki dodani v čakalno vrsto | {count} videoposnetkov dodanih v čakalno vrsto'
   Links Failed to Load: '{count} povezave ni bilo mogoče naložiti, zato je bila izpuščena | {count} povezav ni bilo mogoče naložiti, zato sta bili izpuščeni | {count} povezav ni bilo mogoče naložiti, zato so bile izpuščene | {count} povezav ni bilo mogoče naložiti, zato so bile izpuščene'
-  Opened Links in Background Tabs: '{count} povezava odprta v zavihku v ozadju | {count} povezavi odprti v zavihkih v ozadju | {count} povezave odprte v zavihkih v ozadju | {count} povezav odprtih v zavihkih v ozadju'
+  Opened Links in Background Tabs: '{count} povezava odprta v ozadju | {count} povezavi odprti v zavihkih v ozadju | {count} povezave odprte v zavihkih v ozadju | {count} povezav odprtih v zavihkih v ozadju'
   Open All in New Tabs: 'Odpri vse v novih zavihkih'
   Save Playlists: 'Shrani sezname predvajanja'
   Loading Links: 'Nalaganje povezav…'

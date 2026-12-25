@@ -379,11 +379,11 @@ let subscriptionPushes = Promise.resolve()
  * the user turned on subscription sync.
  * @param {string | string[]} channelIds
  * @param {boolean} subscribed
+ * @param {YouTubeAccount | null} [account] the sign-in and channel in use when the change was made
  */
-export function mirrorYouTubeSubscription(channelIds, subscribed) {
+export function mirrorYouTubeSubscription(channelIds, subscribed, account = getCurrentYouTubeAccount()) {
   // Only YouTube channels can be subscribed to on YouTube.
   const youTubeChannelIds = [channelIds].flat().filter(channelId => /^UC[\w-]{22}$/.test(channelId))
-  const account = getCurrentYouTubeAccount()
   if (!account || !store.getters.getYouTubeAccountSyncSubscriptions || youTubeChannelIds.length === 0) {
     return Promise.resolve()
   }

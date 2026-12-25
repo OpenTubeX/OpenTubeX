@@ -36,8 +36,8 @@ async function getLocalMetadata(playlistId, signal) {
   }
 }
 
-async function getInvidiousMetadata(playlistId) {
-  const result = await invidiousGetPlaylistInfo(playlistId)
+async function getInvidiousMetadata(playlistId, signal) {
+  const result = await invidiousGetPlaylistInfo(playlistId, undefined, signal)
   return {
     title: result.title,
     description: result.description,
@@ -59,8 +59,8 @@ export async function getPlaylistMetadata(playlistId, signal) {
   const useInvidious = !process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(store.getters.getBackendPreference)
   const fallback = process.env.SUPPORTS_LOCAL_API && store.getters.getBackendFallback
   const [primary, secondary] = useInvidious
-    ? [() => getInvidiousMetadata(playlistId), () => getLocalMetadata(playlistId, signal)]
-    : [() => getLocalMetadata(playlistId, signal), () => getInvidiousMetadata(playlistId)]
+    ? [() => getInvidiousMetadata(playlistId, signal), () => getLocalMetadata(playlistId, signal)]
+    : [() => getLocalMetadata(playlistId, signal), () => getInvidiousMetadata(playlistId, signal)]
 
   try {
     return await primary()

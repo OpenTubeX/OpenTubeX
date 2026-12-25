@@ -21,10 +21,11 @@ const REQUEST_TIMEOUT = 30_000
  * Loads the details of each link, and leaves out those that fail to load.
  * @template T
  * @param {PastedLink[]} links
- * @param {(link: PastedLink) => Promise<T>} load
+ * @param {(link: PastedLink, signal: AbortSignal) => Promise<T>} load
+ * @param {AbortSignal} [deadline] for all links together, instead of one for each
  * @returns {Promise<{ loaded: T[], failed: PastedLink[] }>}
  */
-async function loadLinks(links, load) {
+async function loadLinks(links, load, deadline) {
   /** @type {T[]} */
   const loaded = []
   /** @type {PastedLink[]} */
@@ -40,7 +41,7 @@ async function loadLinks(links, load) {
     let settled = 0
     const results = await mapConcurrently(links, CONCURRENT_REQUESTS, async (link) => {
       try {
-        return { value: await load(link) }
+        return { value: await load(link, deadline ?? AbortSignal.timeout(REQUEST_TIMEOUT)) }
       } catch (error) {
         console.error('Unable to load the details of a link', error)
         return null
@@ -73,7 +74,7 @@ function showFailedLinksToast(links) {
     buttons: [{
       label: links.length === 1 ? t('Context Menu.Copy Link') : t('Context Menu.Copy Links'),
       icon: ['fas', 'copy'],
-      action: () => copyToClipboard(links.map(link => link.url).join('\n'))
+      action: () => copyToClipboard(links.map(link => link.text).join('\n'))
     }]
   })
 }
@@ -82,10 +83,11 @@ function showFailedLinksToast(links) {
  * Loads the details that the queue and playlists keep of linked videos,
  * watched ones from the history.
  * @param {PastedLink[]} links
+ * @param {AbortSignal} [deadline]
  * @returns {Promise<{ loaded: { videoId: string, title: string }[], failed: PastedLink[] } | null>}
  *   null when the profile changed meanwhile
  */
-async function loadLinkedVideos(links) {
+async function loadLinkedVideos(links, deadline) {
   const scope = getDataScope()
   let scopeChanged = false
   try {
@@ -93,14 +95,14 @@ async function loadLinkedVideos(links) {
   } catch (error) {
     console.error(error)
   }
-  const result = await loadLinks(links, async ({ id }) => {
+  const result = await loadLinks(links, async ({ id }, signal) => {
     // Another profile's history must not reach this one's queue, also when
     // its profile is shown again before the batch finishes.
     if (scope !== getDataScope()) scopeChanged = true
     if (scopeChanged) return null
     const entry = store.getters.getHistoryCacheById[id]
-    return entry ? { ...entry, type: 'video' } : await loadVideoMetadata(id, new AbortController().signal)
-  })
+    return entry ? { ...entry, type: 'video' } : await loadVideoMetadata(id, signal)
+  }, deadline)
   return scopeChanged || scope !== getDataScope() ? null : result
 }
 
@@ -144,9 +146,9 @@ export async function subscribeToLinkedChannels(links) {
   const { _id, separate } = store.getters.getActiveProfile
   const savedChannels = store.getters.getSubscribedChannelsById
   const backendOptions = { preference: store.getters.getBackendPreference, fallback: store.getters.getBackendFallback }
-  const { loaded, failed } = await loadLinks(links, async ({ id, query }) => {
+  const { loaded, failed } = await loadLinks(links, async ({ id, query }, signal) => {
     const channel = savedChannels.get(id) ??
-      await loadChannelSummary(id, query.url, backendOptions, AbortSignal.timeout(REQUEST_TIMEOUT))
+      await loadChannelSummary(id, query.url, backendOptions, signal)
     if (channel === null) throw new Error('There is no channel at this address')
     return channel
   })
@@ -164,23 +166,23 @@ export async function saveLinkedPlaylists(links) {
   const { t } = i18n.global
   const scope = getDataScope()
   const unsaved = links.filter(link => store.getters.getPlaylistBookmark(link.id) === undefined)
-  const { loaded: bookmarks, failed } = await loadLinks(unsaved, async ({ id, query }) => {
-    const metadata = await getPlaylistMetadata(id, AbortSignal.timeout(REQUEST_TIMEOUT))
+  const { loaded: bookmarks, failed } = await loadLinks(unsaved, async ({ id, query }, signal) => {
+    const metadata = await getPlaylistMetadata(id, signal)
     const bookmark = createPlaylistBookmark({ ...metadata, id, isShow: query.show === '1' })
     if (!isValidPlaylistBookmark(bookmark)) throw new Error('There is no playlist at this address')
     return bookmark
   })
   // They belong to the profile whose playlists were shown before
   if (scope !== getDataScope()) return
-  if (bookmarks.length > 0 && !await store.dispatch('savePlaylistBookmarks', bookmarks)) {
+  const count = links.length - failed.length
+  if (bookmarks.length > 0 && !await store.dispatch('addPlaylistBookmarks', bookmarks)) {
     showToast({
       message: t('User Playlists.SinglePlaylistView.Toast["There was an issue with updating this playlist."]'),
       icon: ['fas', 'circle-exclamation']
     })
-    return
+  } else if (count > 0) {
+    showToast({ message: t('Search Bar.Playlists Saved', { count }, count), icon: ['fas', 'bookmark'] })
   }
-  const count = links.length - failed.length
-  if (count > 0) showToast({ message: t('Search Bar.Playlists Saved', { count }, count), icon: ['fas', 'bookmark'] })
   showFailedLinksToast(failed)
 }
 
@@ -191,20 +193,22 @@ export async function saveLinkedPlaylists(links) {
  */
 async function loadTabTitles(links) {
   const scope = getDataScope()
+  // No tab opens before, also those whose titles are known
+  const deadline = AbortSignal.timeout(REQUEST_TIMEOUT)
   const titles = new Map()
   const videoLinks = links.filter(link => link.type === 'video')
   if (videoLinks.length > 0) {
-    const result = await loadLinkedVideos(videoLinks)
+    const result = await loadLinkedVideos(videoLinks, deadline)
     if (!result) return null
     for (const { videoId, title } of result.loaded) titles.set(`/watch/${videoId}`, title)
   }
   for (const { type, id, path } of links) {
     if (type === 'hashtag') titles.set(path, `#${decode(id)}`)
   }
-  await loadLinks(links.filter(link => link.type === 'channel' || link.type === 'playlist'), async ({ path, query }) => {
-    const title = await lookUpTitle(path, query)
+  await loadLinks(links.filter(link => link.type === 'channel' || link.type === 'playlist'), async ({ path, query }, signal) => {
+    const title = await lookUpTitle(path, query, signal)
     if (title) titles.set(path, title)
-  })
+  }, deadline)
   return scope === getDataScope() ? titles : null
 }
 

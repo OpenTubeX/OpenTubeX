@@ -3529,7 +3529,7 @@ Search Bar:
   Open in New Tabs: Открыть в новых вкладках
   Videos Added to Queue: '{count} видео добавлено в очередь | {count} видео добавлены в очередь | {count} видео добавлено в очередь'
   Links Failed to Load: 'Не удалось загрузить {count} ссылку, она пропущена | Не удалось загрузить {count} ссылки, они пропущены | Не удалось загрузить {count} ссылок, они пропущены'
-  Opened Links in Background Tabs: '{count} ссылка открыта в фоновой вкладке | {count} ссылки открыты в фоновых вкладках | {count} ссылок открыто в фоновых вкладках'
+  Opened Links in Background Tabs: '{count} ссылка открыта в фоне | {count} ссылки открыты в фоновых вкладках | {count} ссылок открыто в фоновых вкладках'
   Open All in New Tabs: 'Открыть все в новых вкладках'
   Save Playlists: 'Сохранить плейлисты'
   Loading Links: 'Загрузка ссылок…'

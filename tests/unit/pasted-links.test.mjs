@@ -44,6 +44,8 @@ test('finds playlists, channels and hashtags, but not the pages other sites have
     'https://www.youtube.com/@Some.Handle https://www.youtube.com/@some.handle (https://www.youtube.com/@ユーザー) ' +
     'https://www.youtube.com/hashtag/Music https://www.youtube.com/hashtag/music https://www.youtube.com/hashtag/100% ' +
     `https://invidious.example/@other https://yewtu.example/channel/${channelId.replaceAll('a', 'b')} ` +
+    `https://www.youtube.com/channel/${channelId.replaceAll('a', 'A')} https://social.example/playlist?list=summer ` +
+    'https://www.youtube.com/playlist?list=../channels/x ftp://social.example/@person ' +
     'https://social.example/@person https://social.example/hashtag/music https://www.youtube.com/watch?v=AAAAAAAAAAA&list=PLbbbbbbbbbb'
 
   assert.deepEqual(await extract(text), [
@@ -55,11 +57,22 @@ test('finds playlists, channels and hashtags, but not the pages other sites have
     'hashtag 100%',
     'channel @other',
     `channel ${channelId.replaceAll('a', 'b')}`,
+    `channel ${channelId.replaceAll('a', 'A')}`,
     'video AAAAAAAAAAA',
   ])
 })
 
+test('keeps links as they were pasted', async () => {
+  const links = await extractPastedLinks('youtube.com/playlist?list=PLaaaaaaaaaa, https://youtu.be/AAAAAAAAAAA?si=share', getUrlInfo, '')
+  assert.deepEqual(links.map(link => link.text), ['youtube.com/playlist?list=PLaaaaaaaaaa', 'https://youtu.be/AAAAAAAAAAA?si=share'])
+})
+
 test('opens the first of several pasted links instead of parsing them as one', async () => {
-  const { urlType, playlistId } = await getUrlInfo('https://www.youtube.com/playlist?list=PLaaaaaaaaaa https://www.youtube.com/playlist?list=PLbbbbbbbbbb')
-  assert.deepEqual({ urlType, playlistId }, { urlType: 'playlist', playlistId: 'PLaaaaaaaaaa' })
+  const link = 'https://www.youtube.com/playlist?list=PLaaaaaaaaaa'
+  for (const text of [`${link} ${link}b`, `${link}${link}b`]) {
+    const { urlType, playlistId } = await getUrlInfo(text)
+    assert.deepEqual({ urlType, playlistId }, { urlType: 'playlist', playlistId: 'PLaaaaaaaaaa' })
+  }
+  // A link inside another one belongs to it
+  assert.equal((await getUrlInfo(`${link}&from=https://youtu.be/AAAAAAAAAAA`)).query.from, 'https://youtu.be/AAAAAAAAAAA')
 })
