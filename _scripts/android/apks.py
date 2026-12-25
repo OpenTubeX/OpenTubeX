@@ -251,8 +251,6 @@ if __name__ == "__main__":
     parser.add_argument("destination", type=Path)
     parser.add_argument("--release", action="store_true")
     parser.add_argument("--lite", action="store_true", help="validate APKs built without the yt-dlp runtime")
-    parser.add_argument("--max-abi-mib", type=float)
-    parser.add_argument("--max-universal-mib", type=float)
     parser.add_argument("--wasm-dir", type=Path, help="require WebAssembly built from source in this directory")
     args = parser.parse_args()
     print(prepare(**vars(args)), end="")
