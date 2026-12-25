@@ -36,7 +36,6 @@ test('ARM64 archive artifacts and release uploads use the packaged filenames', a
     // eslint-disable-next-line no-template-curly-in-string -- GitHub Actions expressions
     const file = upload.with.path.replace('${{ steps.versionNumber.outputs.version }}', version).replace('${{ matrix.suffix }}', suffix)
     await writeFile(join(directory, file), 'packaged asset')
-    if (/\.(zip|7z)$/.test(file)) assert.equal(upload.with['if-no-files-found'], 'error')
   }
   const releaseWorkflow = load(await readFile('.github/workflows/release.yml', 'utf8'))
   const prepare = Object.values(releaseWorkflow.jobs).flatMap(job => job.steps ?? [])

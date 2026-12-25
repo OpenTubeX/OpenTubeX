@@ -18,8 +18,7 @@ test('authenticated WebVTT is served locally for GET and HEAD without upstream c
   const media = createMediaServer({ url: 'https://media.test/video', contentType: 'video/mp4' }, '127.0.0.1', 'token',
     () => assert.fail('Inline captions must not request headers'), () => assert.fail('Inline captions must not resolve a destination'),
     () => assert.fail('Inline captions must not fetch upstream'))
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   const text = 'WEBVTT\n\n00:00.000 --> 00:30.000\nÜbersetzung\n'
   const url = media.register(`data:text/vtt;charset=utf-8,${encodeURIComponent(text)}`, 'text/vtt')
   const response = await fetch(url)
@@ -49,10 +48,9 @@ test('SRT captions are served as the WebVTT that receivers read', async t => {
     response.writeHead(200, { 'content-type': 'application/x-subrip', 'content-encoding': 'gzip' })
       .end(gzipSync('1\n00:00:01,000 --> 00:00:02,500\nCaption\n'))
   })
-  const origin = await listen(upstream)
+  const origin = await listen(t, upstream)
   const media = createCastMediaServer({ url: `${origin}/video`, contentType: 'video/mp4' }, '127.0.0.1', 'token')
-  media.setOrigin(await listen(media.server))
-  t.after(() => Promise.all([close(upstream), close(media.server)]))
+  media.setOrigin(await listen(t, media.server))
   const response = await fetch(media.register(`${origin}/api/timedtext?kind=asr&fmt=srt`, 'text/vtt'), { headers: { range: 'bytes=0-' } })
   assert.equal(response.status, 200)
   assert.equal(response.headers.get('content-type'), 'text/vtt')
@@ -69,9 +67,8 @@ test('DASH resolve-to-zero XLinks pass through the relay without an upstream req
   const media = createMediaServer({ url: `data:application/dash+xml,${encodeURIComponent(xml)}`, contentType: 'application/dash+xml' }, '127.0.0.1', 'token',
     () => assert.fail('Resolve-to-zero does not request headers'), () => assert.fail('Resolve-to-zero does not resolve a destination'),
     () => assert.fail('Resolve-to-zero does not fetch upstream'))
-  const origin = await listen(media.server)
+  const origin = await listen(t, media.server)
   media.setOrigin(origin)
-  t.after(() => close(media.server))
   const response = await fetch(media.mediaUrl())
   assert.equal(response.status, 200)
   const result = await response.text()
@@ -97,13 +94,11 @@ for (const contentType of ['application/dash+xml', 'application/xml']) {
       else if (['/vod/period/init.mp4', '/vod/period/chunk.m4s'].includes(request.url)) response.end(request.url)
       else response.writeHead(404).end()
     })
-    const upstreamUrl = await listen(upstream)
-    t.after(() => close(upstream))
+    const upstreamUrl = await listen(t, upstream)
     const media = createCastMediaServer({ url: `${upstreamUrl}/manifest/start.mpd`, contentType: 'application/dash+xml' }, '127.0.0.1', 'token',
       url => new URL(url).origin === upstreamUrl ? { Authorization: 'Bearer scoped-test' } : {})
-    const relayOrigin = await listen(media.server)
+    const relayOrigin = await listen(t, media.server)
     media.setOrigin(relayOrigin)
-    t.after(() => close(media.server))
     let url = media.mediaUrl()
     for (const root of ['MPD', 'Period', 'AdaptationSet', 'SegmentList']) {
       const response = await fetch(url)
@@ -129,13 +124,11 @@ test('shared DASH XLink URLs retain separate inherited media contexts', async t 
     if (request.url === '/shared.xml') response.end('<SegmentList><SegmentURL media="chunk.m4s"/></SegmentList>')
     else response.end(request.url)
   })
-  const upstreamUrl = await listen(upstream)
-  t.after(() => close(upstream))
+  const upstreamUrl = await listen(t, upstream)
   const xml = `<MPD xmlns:xlink="http://www.w3.org/1999/xlink">${['first', 'second'].map(path =>
     `<Period><BaseURL>${upstreamUrl}/${path}/</BaseURL><AdaptationSet><Representation><SegmentList xlink:href="${upstreamUrl}/shared.xml"/></Representation></AdaptationSet></Period>`).join('')}</MPD>`
   const media = createCastMediaServer({ url: `data:application/dash+xml,${encodeURIComponent(xml)}`, contentType: 'application/dash+xml' }, '127.0.0.1', 'token')
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   const body = await (await fetch(media.mediaUrl())).text()
   const links = [...body.matchAll(/xlink:href="([^"]+)"/g)].map(match => match[1])
   assert.equal(links.length, 2)
@@ -177,12 +170,10 @@ test('DASH XML bases on external fragments use their redirected document URL and
     if (['/public/assets/media/init.mp4', '/public/assets/media/chunk.m4s'].includes(request.url)) return response.end(request.url)
     response.writeHead(404).end()
   })
-  const origin = await listen(upstream)
-  t.after(() => close(upstream))
+  const origin = await listen(t, upstream)
   const media = createCastMediaServer({ url: `${origin}/manifest/start.mpd`, contentType: 'application/dash+xml' }, '127.0.0.1', 'token',
     url => new URL(url).pathname.startsWith('/private/') ? { Authorization: 'Bearer private' } : {})
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   let url = media.mediaUrl()
   for (const name of ['MPD', 'Period', 'AdaptationSet']) {
     const response = await fetch(url)
@@ -207,12 +198,10 @@ test('DASH XML bases on external fragments use their redirected document URL and
 for (const fragment of ['<MPD/>', '<!DOCTYPE Period><Period/>', '<Period><BaseURL>file:///secret/</BaseURL></Period>']) {
   test(`external DASH fragments reject invalid content: ${fragment}`, async t => {
     const upstream = createServer((request, response) => response.end(fragment))
-    const upstreamUrl = await listen(upstream)
-    t.after(() => close(upstream))
+    const upstreamUrl = await listen(t, upstream)
     const xml = `<MPD><Period xlink:href="${upstreamUrl}/period.xml"/></MPD>`
     const media = createCastMediaServer({ url: `data:application/dash+xml,${encodeURIComponent(xml)}`, contentType: 'application/dash+xml' }, '127.0.0.1', 'token')
-    media.setOrigin(await listen(media.server))
-    t.after(() => close(media.server))
+    media.setOrigin(await listen(t, media.server))
     const body = await (await fetch(media.mediaUrl())).text()
     assert.equal((await fetch(body.match(/xlink:href="([^"]+)"/)[1])).status, 502)
   })
@@ -220,8 +209,7 @@ for (const fragment of ['<MPD/>', '<!DOCTYPE Period><Period/>', '<Period><BaseUR
 
 test('inline caption resources reject unsupported types, malformed encoding and oversized content', async t => {
   const media = createMediaServer({ url: 'https://media.test/video', contentType: 'video/mp4' }, '127.0.0.1', 'token')
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   assert.throws(() => media.register('data:text/html;charset=utf-8,caption', 'text/vtt'), /Unsupported/)
   assert.throws(() => media.register('data:text/vtt;charset=utf-8,caption', 'video/mp4'), /Unsupported/)
   assert.throws(() => media.register(`data:text/vtt;charset=utf-8,${'x'.repeat(MAX_CAST_SUBTITLE_BYTES * 3 + 64)}`, 'text/vtt'), /Unsupported/)
@@ -271,8 +259,7 @@ test('each relay redirect passes its own validated addresses to the transport', 
       ? new Response(null, { status: 302, headers: { location: 'https://second.test/video' } })
       : new Response('media')
   })
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   assert.equal(await (await fetch(media.mediaUrl())).text(), 'media')
   assert.deepEqual(requests, [[source.url, first], ['https://second.test/video', second]])
 })
@@ -368,8 +355,7 @@ test('aborting a streamed HTTP response closes the upstream socket', async t => 
     response.writeHead(200, { 'content-type': 'video/mp4' })
     response.write('first chunk')
   })
-  const origin = await listen(upstream)
-  t.after(() => close(upstream))
+  const origin = await listen(t, upstream)
   const controller = new AbortController()
   const response = await fetchCastMedia({ request: httpRequest }, `${origin}/video`, {
     method: 'GET', headers: new Headers(), signal: controller.signal, addresses: [{ address: '127.0.0.1', family: 4 }]
@@ -419,12 +405,14 @@ test('destination resolution rejects non-public results without explicit authori
   assert.equal(await resolveCastMediaAddresses(publicUrl, null, async () => { throw new Error('DNS failed') }), null)
 })
 
-async function listen(server) {
+/** Starts the server until the test ends and returns its origin. */
+async function listen(t, server) {
   // The client and server share this event loop. When synchronous test work
   // stalls it past the idle timeout, the server can close a kept-alive socket
   // just as the next request reuses it. close() ends every connection instead.
   server.keepAliveTimeout = 0
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => close(server))
   const host = `127.0.0.1:${server.address().port}`
   // Tools on a developer's machine, such as editor port detection, probe new
   // loopback listeners as `localhost`. Every request a test causes targets the
@@ -486,8 +474,7 @@ for (const failure of ['status', 'connection', 'policy', 'timeout']) {
       }
       return new Response('segment', { status: 206, headers: { 'content-range': 'bytes 0-6/7' } })
     })
-    media.setOrigin(await listen(media.server))
-    t.after(() => close(media.server))
+    media.setOrigin(await listen(t, media.server))
     const body = await (await fetch(media.mediaUrl())).text()
     assert.match(body, /serviceLocation="first"/)
     assert.match(body, /serviceLocation="second"/)
@@ -584,12 +571,10 @@ test('DASH clock GET requests retain scoped credentials across redirects', async
     if (request.url === '/public-clock') return response.end(time)
     response.writeHead(404).end()
   })
-  const origin = await listen(upstream)
-  t.after(() => close(upstream))
+  const origin = await listen(t, upstream)
   const media = createCastMediaServer({ url: `${origin}/private/live.mpd` }, '127.0.0.1', 'token', url =>
     new URL(url).pathname.startsWith('/private/') ? { Authorization: 'Bearer private' } : {})
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   const mpd = await (await fetch(media.mediaUrl())).text()
   const clock = mpd.match(/value="([^"]+)"/)[1]
   assert.match(clock, new RegExp(`^${media.mediaUrl().split('/token/')[0]}/token/`))
@@ -606,11 +591,9 @@ test('relayed HTTP clock HEAD preserves and exposes the upstream Date', async t 
   const upstream = createServer((request, response) => response.writeHead(200, { Date: date }).end(request.url === '/live.mpd'
     ? '<MPD type="dynamic"><UTCTiming schemeIdUri="urn:mpeg:dash:utc:http-head:2014" value="clock"/></MPD>'
     : 'clock'))
-  const origin = await listen(upstream)
-  t.after(() => close(upstream))
+  const origin = await listen(t, upstream)
   const media = createCastMediaServer({ url: `${origin}/live.mpd` }, '127.0.0.1', 'token')
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   const manifest = await fetch(media.mediaUrl())
   assert.equal(manifest.headers.get('date'), date)
   const clock = (await manifest.text()).match(/value="([^"]+)"/)[1]
@@ -640,13 +623,11 @@ test('dynamic DASH refreshes keep scoped credentials and rewrite the refreshed m
       : '<MPD type="dynamic"><Location>third</Location><PatchLocation>next-patch.mpp</PatchLocation></MPD>'
     response.writeHead(200, { 'content-type': 'application/dash+xml' }).end(xml)
   })
-  const origin = await listen(upstream)
-  t.after(() => close(upstream))
+  const origin = await listen(t, upstream)
   const media = createCastMediaServer({ url: `${origin}/live/start`, contentType: 'application/dash+xml' }, '127.0.0.1', 'token', url =>
     new URL(url).origin === origin ? { Authorization: 'Bearer scoped-test' } : {})
-  const relayOrigin = await listen(media.server)
+  const relayOrigin = await listen(t, media.server)
   media.setOrigin(relayOrigin)
-  t.after(() => close(media.server))
   const initial = await (await fetch(media.mediaUrl())).text()
   assert.ok(!initial.includes('PatchLocation'))
   const location = initial.match(/<Location>([^<]+)<\/Location>/)[1]
@@ -672,8 +653,7 @@ test('HLS variable substitution covers URI lines, keys, imported values and orig
 
 test('HLS relay resources isolate import contexts and do not interpret substituted values as templates', async t => {
   const media = createCastMediaServer({ url: 'https://media.test/master.m3u8' }, '127.0.0.1', 'token')
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   const first = media.register('https://media.test/child.m3u8', undefined, { token: 'first' })
   const second = media.register('https://media.test/child.m3u8', undefined, { token: 'second' })
   assert.notEqual(first, second)
@@ -708,11 +688,9 @@ test('HLS child playlists retain imported variables across the relay', async t =
     if (request.url === '/segment-720.ts') return response.writeHead(200, { 'content-type': 'video/mp2t' }).end('segment')
     response.writeHead(404).end()
   })
-  const origin = await listen(upstream)
-  t.after(() => close(upstream))
+  const origin = await listen(t, upstream)
   const media = createCastMediaServer({ url: `${origin}/master.m3u8` }, '127.0.0.1', 'token', () => ({}), () => true)
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   const master = await (await fetch(media.mediaUrl())).text()
   const child = master.trim().split('\n').at(-1)
   const playlist = await (await fetch(child)).text()
@@ -731,13 +709,11 @@ for (const type of ['application/x-mpegurl', 'application/vnd.apple.mpegurl']) {
       if (request.url === '/segment-720.ts') return response.end('segment')
       response.writeHead(404).end()
     })
-    const origin = await listen(upstream)
-    t.after(() => close(upstream))
+    const origin = await listen(t, upstream)
     const playlist = `#EXTM3U\n#EXT-X-DEFINE:NAME="id",VALUE="720"\n#EXT-X-STREAM-INF:BANDWIDTH=500000\n${origin}/private/playlist\n`
     const media = createCastMediaServer({ url: `data:${type};charset=UTF-8,${encodeURIComponent(playlist)}`, contentType: type }, '127.0.0.1', 'token',
       url => new URL(url).pathname.startsWith('/private/') ? { Authorization: 'Bearer private' } : {})
-    media.setOrigin(await listen(media.server))
-    t.after(() => close(media.server))
+    media.setOrigin(await listen(t, media.server))
     const root = media.mediaUrl()
     const response = await fetch(root)
     assert.equal(response.status, 200)
@@ -761,8 +737,7 @@ test('inline HLS infers its MIME type and still validates every child destinatio
   const media = createMediaServer({ url: `DATA:application/x-mpegurl,${encodeURIComponent(playlist)}` }, '127.0.0.1', 'token',
     () => assert.fail('Denied destinations must not receive headers'), url => { destinations.push(url.href); return null },
     () => assert.fail('Denied destinations must not be fetched'))
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   const root = await fetch(media.mediaUrl())
   assert.equal(root.status, 200)
   assert.equal(root.headers.get('content-type'), 'application/x-mpegurl')
@@ -775,8 +750,7 @@ test('inline HLS rejects malformed, oversized and unresolvable manifests', async
   const media = createMediaServer({ url: 'https://media.test/video', contentType: 'video/mp4' }, '127.0.0.1', 'token',
     () => assert.fail('Invalid manifests must not request headers'), () => assert.fail('Invalid manifests must not resolve a destination'),
     () => assert.fail('Invalid manifests must not fetch upstream'))
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   assert.throws(() => media.register('data:application/x-mpegurl;base64,I0VYVE0zVQ==', 'application/x-mpegurl'), /Unsupported/)
   assert.throws(() => media.register('data:application/x-mpegurl,%23EXTM3U', 'application/dash+xml'), /Unsupported/)
   assert.throws(() => media.register(`data:application/x-mpegurl,${'x'.repeat(6_000_064)}`, 'application/x-mpegurl'), /Unsupported/)
@@ -812,11 +786,9 @@ for (const reference of [
       if (request.url === '/segment.ts?token=scoped') return response.end('binary segment')
       response.writeHead(404).end()
     })
-    const origin = await listen(upstream)
-    t.after(() => close(upstream))
+    const origin = await listen(t, upstream)
     const media = createCastMediaServer({ url: `${origin}/master`, contentType: 'application/x-mpegurl' }, '127.0.0.1', 'token')
-    media.setOrigin(await listen(media.server))
-    t.after(() => close(media.server))
+    media.setOrigin(await listen(t, media.server))
     const master = await (await fetch(media.mediaUrl())).text()
     const childUrl = master.match(/URI="([^"]+)"/)?.[1] ?? master.trim().split('\n').at(-1)
     const child = await fetch(childUrl)
@@ -841,13 +813,11 @@ for (const type of ['application/x-mpegurl', 'application/vnd.apple.mpegurl', un
       if (request.url === '/private/part.ts') return response.end('part')
       response.writeHead(404).end()
     })
-    const origin = await listen(upstream)
-    t.after(() => close(upstream))
+    const origin = await listen(t, upstream)
     const originalQuery = 'sig=a%20b~c%2Fd&token=one&token=two&_HLS_msn=1'
     const media = createCastMediaServer({ url: `${origin}/private/live.m3u8?${originalQuery}`, contentType: type }, '127.0.0.1', 'token',
       url => new URL(url).pathname.startsWith('/private/') ? { Authorization: 'Bearer private' } : {})
-    media.setOrigin(await listen(media.server))
-    t.after(() => close(media.server))
+    media.setOrigin(await listen(t, media.server))
     const root = media.mediaUrl()
     const reload = await fetch(`${root}?_HLS_msn=42&_HLS_part=2&_HLS_skip=v2`)
     assert.equal(reload.status, 200)
@@ -881,8 +851,7 @@ async function pendingPlaylistRequest(t, query, upstreamQuery = '', targetDurati
         begin()
       })
     })
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   const root = media.mediaUrl()
   if (prime) {
     // fetch() would keep its connection alive and arm undici's keep-alive
@@ -988,13 +957,11 @@ test('extensionless HLS child reloads preserve variable imports, redirect author
     if (request.url === '/public/part-720.ts') return response.end('part')
     response.writeHead(404).end()
   })
-  const origin = await listen(upstream)
-  t.after(() => close(upstream))
+  const origin = await listen(t, upstream)
   const media = createCastMediaServer({ url: `${origin}/master`, contentType: 'application/x-mpegurl' }, '127.0.0.1', 'token',
     url => new URL(url).pathname.startsWith('/private/') ? { Authorization: 'Bearer private' } : {},
     url => { destinations.push(url.href); return url.hostname === '127.0.0.1' })
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   const master = await (await fetch(media.mediaUrl())).text()
   const child = master.trim().split('\n').at(-1)
   const reload = await fetch(`${child}?_HLS_msn=42&_HLS_part=0`)
@@ -1014,8 +981,7 @@ test('HLS reload queries reject unknown, duplicate and invalid directives and no
   const media = createMediaServer({ url: 'https://media.test/live', contentType: 'application/x-mpegurl' }, '127.0.0.1', 'token',
     () => assert.fail('Invalid reloads must not request headers'), () => assert.fail('Invalid reloads must not resolve a destination'),
     () => assert.fail('Invalid reloads must not fetch upstream'))
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   const root = media.mediaUrl()
   for (const query of ['token=changed', '_HLS_msn=-1', '_HLS_msn=1.5', '_HLS_msn=1&_HLS_msn=2', '_HLS_part=1', '_HLS_skip=NO', `_HLS_msn=${'1'.repeat(21)}`]) {
     assert.equal((await fetch(`${root}?${query}`)).status, 502)
@@ -1050,11 +1016,9 @@ test('live HLS refreshes reclaim retired parts beyond the session resource budge
     }
     response.end(request.url)
   })
-  const origin = await listen(upstream)
-  t.after(() => close(upstream))
+  const origin = await listen(t, upstream)
   const media = createCastMediaServer({ url: `${origin}/live.m3u8` }, '127.0.0.1', 'token')
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   const root = media.mediaUrl()
   async function refresh() {
     const response = await get(root)
@@ -1088,11 +1052,9 @@ test('dynamic DASH Location refreshes retire old media windows beyond the sessio
     }
     response.end(request.url)
   })
-  const origin = await listen(upstream)
-  t.after(() => close(upstream))
+  const origin = await listen(t, upstream)
   const media = createCastMediaServer({ url: `${origin}/manifests/0.mpd`, contentType: 'application/dash+xml' }, '127.0.0.1', 'token')
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   async function refresh(url) {
     const response = await get(url)
     assert.equal(response.status, 200)
@@ -1122,11 +1084,9 @@ test('DASH fragments inherit the MPD time-shift window and update grace', async 
     if (period !== undefined) return response.end(`<Period><BaseURL>media-${period}/</BaseURL><SegmentList><SegmentURL media="segment.m4s"/></SegmentList></Period>`)
     response.end(request.url)
   })
-  const origin = await listen(upstream)
-  t.after(() => close(upstream))
+  const origin = await listen(t, upstream)
   const media = createCastMediaServer({ url: `${origin}/live.mpd` }, '127.0.0.1', 'token')
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   const root = media.mediaUrl()
   const fragment = (await (await fetch(root)).text()).match(/xlink:href="([^"]+)"/)[1]
   const segment = (await (await fetch(fragment)).text()).match(/<SegmentURL media="([^"]+)"/)[1]
@@ -1159,11 +1119,9 @@ test('HLS retirement preserves shared references, long windows, VOD, captions an
     }
     response.end(request.url)
   })
-  const origin = await listen(upstream)
-  t.after(() => close(upstream))
+  const origin = await listen(t, upstream)
   const media = createCastMediaServer({ url: `${origin}/master.m3u8` }, '127.0.0.1', 'token')
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   const root = media.mediaUrl()
   const caption = media.register('data:text/vtt;charset=utf-8,WEBVTT', 'text/vtt')
   const playlists = (await (await fetch(root)).text()).split('\n').filter(line => line.startsWith('http'))
@@ -1196,11 +1154,9 @@ test('removed HLS playlist cycles retire together and old URLs are never reassig
     if (request.url === '/b.m3u8') return response.end('#EXTM3U\n#EXT-X-RENDITION-REPORT:URI="a.m3u8",LAST-MSN=1\n#EXTINF:5,\nsegment\n')
     response.end(request.url)
   })
-  const origin = await listen(upstream)
-  t.after(() => close(upstream))
+  const origin = await listen(t, upstream)
   const media = createCastMediaServer({ url: `${origin}/master.m3u8` }, '127.0.0.1', 'token')
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   const root = media.mediaUrl()
   const a = (await (await fetch(root)).text()).trim().split('\n').at(-1)
   const aText = await (await fetch(a)).text()
@@ -1231,12 +1187,10 @@ test('serves session resources with ranges, CORS, subtitles and per-origin crede
       response.writeHead(206, { 'content-type': 'video/mp4', 'content-range': 'bytes 2-5/10', 'content-length': 4, 'accept-ranges': 'bytes' }).end('cdef')
     }
   })
-  const upstreamUrl = await listen(upstream)
-  t.after(() => close(upstream))
+  const upstreamUrl = await listen(t, upstream)
   const media = createCastMediaServer({ url: `${upstreamUrl}/video.mp4`, contentType: 'video/mp4' }, '127.0.0.1', 'test-token', url =>
     url.startsWith(upstreamUrl) ? { Authorization: 'Bearer scoped-test' } : {})
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   const url = media.mediaUrl()
   const response = await fetch(url, { headers: { Range: 'bytes=2-5' } })
   assert.equal(response.status, 206)
@@ -1256,12 +1210,10 @@ test('serves session resources with ranges, CORS, subtitles and per-origin crede
 
 test('serves local data manifests and rejects directory traversal in segment templates', async t => {
   const upstream = createServer((request, response) => response.end(request.url))
-  const upstreamUrl = await listen(upstream)
-  t.after(() => close(upstream))
+  const upstreamUrl = await listen(t, upstream)
   const xml = `<MPD><Period><AdaptationSet><SegmentTemplate media="${upstreamUrl}/segments/$Number$.m4s" initialization="${upstreamUrl}/segments/init.mp4"/></AdaptationSet></Period></MPD>`
   const media = createCastMediaServer({ url: `data:application/dash+xml;charset=UTF-8,${encodeURIComponent(xml)}`, contentType: 'application/dash+xml' }, '127.0.0.1', 'token')
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   const manifest = await fetch(media.mediaUrl())
   assert.equal(manifest.status, 200)
   const body = await manifest.text()
@@ -1288,11 +1240,9 @@ for (const [contentType, filename, body] of [
       })
       response.end(request.method === 'HEAD' ? undefined : body)
     })
-    const upstreamUrl = await listen(upstream)
-    t.after(() => close(upstream))
+    const upstreamUrl = await listen(t, upstream)
     const media = createCastMediaServer({ url: `${upstreamUrl}/${filename}`, contentType }, '127.0.0.1', 'token')
-    media.setOrigin(await listen(media.server))
-    t.after(() => close(media.server))
+    media.setOrigin(await listen(t, media.server))
     const head = await fetch(media.mediaUrl(), { method: 'HEAD' })
     assert.equal(head.status, 200)
     assert.equal(head.headers.get('content-type'), contentType)
@@ -1309,8 +1259,7 @@ for (const [contentType, filename, body] of [
 
 test('rejects requests from a different device address', async t => {
   const media = createCastMediaServer({ url: 'https://media.test/video.mp4', contentType: 'video/mp4' }, '192.0.2.1', 'token')
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   assert.equal((await fetch(media.mediaUrl())).status, 404)
 })
 
@@ -1327,11 +1276,9 @@ test('does not truncate compressed subtitles or advertise compressed byte ranges
       'accept-ranges': 'bytes'
     }).end(compressed)
   })
-  const upstreamUrl = await listen(upstream)
-  t.after(() => close(upstream))
+  const upstreamUrl = await listen(t, upstream)
   const media = createCastMediaServer({ url: `${upstreamUrl}/caption.vtt`, contentType: 'text/vtt' }, '127.0.0.1', 'token')
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   const response = await fetch(media.mediaUrl())
   assert.equal(await response.text(), subtitle)
   assert.equal(response.headers.get('content-length'), null)
@@ -1344,15 +1291,13 @@ test('relays DASH media, index and switching templates with scoped credentials',
     if (request.headers.authorization !== 'Bearer scoped-test') return response.writeHead(401).end()
     response.end(request.url)
   })
-  const upstreamUrl = await listen(upstream)
-  t.after(() => close(upstream))
+  const upstreamUrl = await listen(t, upstream)
   const xml = `<MPD><Period><AdaptationSet><SegmentTemplate media="${upstreamUrl}/vod/$RepresentationID$/chunk-$Number$.m4s" initialization="${upstreamUrl}/vod/$RepresentationID$/init.mp4" index="${upstreamUrl}/vod/$RepresentationID$/index-$Number%05d$.idx" bitstreamSwitching="${upstreamUrl}/vod/$RepresentationID$/switch.mp4"/>
     <Representation><SegmentList><SegmentURL media="${upstreamUrl}/video.mp4" index="${upstreamUrl}/index.idx"/></SegmentList></Representation>
     </AdaptationSet></Period></MPD>`
   const media = createCastMediaServer({ url: `data:application/dash+xml,${encodeURIComponent(xml)}`, contentType: 'application/dash+xml' }, '127.0.0.1', 'token', url =>
     new URL(url).origin === upstreamUrl ? { Authorization: 'Bearer scoped-test' } : {})
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   const body = await (await fetch(media.mediaUrl())).text()
   const template = body.match(/media="([^"]+)"/)[1]
   assert.match(template, /\$RepresentationID\$\/chunk-\$Number\$/)
@@ -1375,18 +1320,15 @@ test('recalculates Invidious authorization on redirects without leaking it to th
     requests.push({ target: true, authorization: request.headers.authorization, range: request.headers.range })
     response.writeHead(206, { 'content-type': 'video/mp4', 'content-range': 'bytes 0-3/4', 'content-length': 4 }).end('test')
   })
-  const targetUrl = await listen(target)
-  t.after(() => close(target))
+  const targetUrl = await listen(t, target)
   const instance = createServer((request, response) => {
     requests.push({ target: false, authorization: request.headers.authorization, range: request.headers.range })
     response.writeHead(302, { location: `${targetUrl}/video.mp4` }).end()
   })
-  const instanceUrl = await listen(instance)
-  t.after(() => close(instance))
+  const instanceUrl = await listen(t, instance)
   const media = createCastMediaServer({ url: `${instanceUrl}/videoplayback`, contentType: 'video/mp4' }, '127.0.0.1', 'token', url =>
     isInvidiousInstanceUrl(url, instanceUrl) ? { Authorization: 'Bearer cast-test' } : {})
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   const response = await fetch(media.mediaUrl(), { headers: { Range: 'bytes=0-3' } })
   assert.equal(response.status, 206)
   assert.equal(await response.text(), 'test')
@@ -1399,11 +1341,9 @@ test('recalculates Invidious authorization on redirects without leaking it to th
 test('rejects untrusted upstream destinations before any request', async t => {
   let fetched = false
   const upstream = createServer((request, response) => { fetched = true; response.end('private service') })
-  const upstreamUrl = await listen(upstream)
-  t.after(() => close(upstream))
+  const upstreamUrl = await listen(t, upstream)
   const media = createCastMediaServer({ url: `${upstreamUrl}/video.mp4`, contentType: 'video/mp4' }, '127.0.0.1', 'token', () => ({}), () => false)
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   assert.equal((await fetch(media.mediaUrl())).status, 502)
   assert.equal(fetched, false)
 })
@@ -1411,18 +1351,15 @@ test('rejects untrusted upstream destinations before any request', async t => {
 test('checks manifest resources and redirects against the destination policy', async t => {
   let privateRequests = 0
   const privateService = createServer((request, response) => { privateRequests++; response.end('private') })
-  const privateUrl = await listen(privateService)
-  t.after(() => close(privateService))
+  const privateUrl = await listen(t, privateService)
   const instance = createServer((request, response) => {
     if (request.url === '/manifest.m3u8') {
       response.writeHead(200, { 'content-type': 'application/x-mpegurl' }).end(`#EXTM3U\n${privateUrl}/segment.ts\n`)
     } else response.writeHead(302, { location: `${privateUrl}/video.mp4` }).end()
   })
-  const instanceUrl = await listen(instance)
-  t.after(() => close(instance))
+  const instanceUrl = await listen(t, instance)
   const media = createCastMediaServer({ url: `${instanceUrl}/manifest.m3u8`, contentType: 'application/x-mpegurl' }, '127.0.0.1', 'token', () => ({}), url => url.origin === instanceUrl)
-  media.setOrigin(await listen(media.server))
-  t.after(() => close(media.server))
+  media.setOrigin(await listen(t, media.server))
   const manifest = await (await fetch(media.mediaUrl())).text()
   const segment = manifest.trim().split('\n').at(-1)
   assert.equal((await fetch(segment)).status, 502)
@@ -1433,8 +1370,7 @@ test('checks manifest resources and redirects against the destination policy', a
 test('a receiver on this computer may fetch from another local address', async t => {
   const fetchFrom = async deviceAddress => {
     const media = createMediaServer({ url: 'data:text/vtt;charset=utf-8,WEBVTT', contentType: 'text/vtt' }, deviceAddress, 'token')
-    media.setOrigin(await listen(media.server))
-    t.after(() => close(media.server))
+    media.setOrigin(await listen(t, media.server))
     return (await fetch(media.mediaUrl())).status
   }
   // The fixture connects from loopback, as the FCast desktop receiver may
