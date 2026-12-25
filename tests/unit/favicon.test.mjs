@@ -171,12 +171,26 @@ test('proxied engine requests keep the local network check', async () => {
   assert.equal(await resolveSearchEngineIcon('https://search.example.com/?q=%s', network), ICON)
   assert.deepEqual(network.requests, ['https://search.example.com proxy', 'https://search.example.com/favicon.ico proxy'])
 
-  // nor does the local resolver learn it
-  const ownIcon = engineNetwork({ 'https://search.example.com': page('/icon.png'), 'https://search.example.com/icon.png': 'icon' }, 'PROXY proxy.example:8080')
-  const lookups = []
-  ownIcon.resolveAddresses = async hostname => lookups.push(hostname) && []
-  assert.equal(await resolveSearchEngineIcon('https://search.example.com/?q=%s', ownIcon), ICON)
-  assert.deepEqual(lookups, [])
+  // nor does the local resolver learn it, or the host of its icon
+  for (const icon of ['https://search.example.com/icon.png', 'https://cdn.example.net/icon.png']) {
+    const proxied = engineNetwork({ 'https://search.example.com': page(icon), [icon]: 'icon' }, 'PROXY proxy.example:8080')
+    const lookups = []
+    proxied.resolveAddresses = async hostname => lookups.push(hostname) && []
+    assert.equal(await resolveSearchEngineIcon('https://search.example.com/?q=%s', proxied), ICON)
+    assert.deepEqual(proxied.requests, ['https://search.example.com proxy', `${icon} proxy`])
+    assert.deepEqual(lookups, [])
+  }
+
+  const named = engineNetwork({ 'https://search.example.com': page('http://nas.lan/icon.png'), 'http://nas.lan/icon.png': 'icon' }, 'PROXY proxy.example:8080')
+  assert.equal(await resolveSearchEngineIcon('https://search.example.com/?q=%s', named), '')
+  // Chromium connects directly when the proxy of such a route fails, so its addresses are checked
+  const mixed = engineNetwork({ 'https://search.example.com': page('https://cdn.example.net/icon.png'), 'https://cdn.example.net/icon.png': 'icon' }, 'PROXY proxy.example:8080; DIRECT')
+  mixed.resolveAddresses = async hostname => hostname === 'cdn.example.net' ? ['192.168.1.1'] : ADDRESSES[hostname]
+  assert.equal(await resolveSearchEngineIcon('https://search.example.com/?q=%s', mixed), '')
+  assert.deepEqual(mixed.requests, ['https://search.example.com proxy', 'https://search.example.com/favicon.ico proxy'])
+  mixed.resolveAddresses = async hostname => ADDRESSES[hostname]
+  assert.equal(await resolveSearchEngineIcon('https://search.example.com/?q=%s', mixed), ICON)
+  assert.equal(mixed.requests.at(-1), 'https://cdn.example.net/icon.png proxy')
 })
 
 test('proxied requests report redirects instead of following them', async () => {
