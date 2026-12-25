@@ -322,6 +322,7 @@ final class HomeWidgets {
 
     static void update(Context context, Class<?> provider) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        if (manager == null) return;
         int[] ids = manager.getAppWidgetIds(new ComponentName(context, provider));
         for (int id : ids) manager.updateAppWidget(id, views(context, provider, id, manager.getAppWidgetOptions(id)));
     }
@@ -626,9 +627,7 @@ final class HomeWidgets {
 
     private static synchronized OkHttpClient client() {
         if (client == null) {
-            // Same public-address and size limits as media notification artwork.
             client = new OkHttpClient.Builder()
-                .dns(AndroidMediaArtwork.publicDns(okhttp3.Dns.SYSTEM))
                 .proxyAuthenticator(AndroidProxy.proxyAuthenticator())
                 .followRedirects(false).followSslRedirects(false)
                 .connectTimeout(5, TimeUnit.SECONDS).readTimeout(5, TimeUnit.SECONDS)
