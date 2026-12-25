@@ -285,36 +285,15 @@ export const QUICK_SETTING_DEFINITIONS = Object.freeze([
   ...BASIC_QUICK_SETTING_DEFINITIONS,
 ])
 
-const SECTION_DEFINITIONS = Object.freeze({
-  appearance: Object.freeze({
-    labelKey: 'Settings.Quick Settings.Appearance',
-    icon: Object.freeze(['fas', 'display']),
-  }),
-  playback: Object.freeze({
-    labelKey: 'Settings.Quick Settings.Playback',
-    icon: Object.freeze(['fas', 'circle-play']),
-  }),
-  content: Object.freeze({
-    labelKey: 'Settings.Quick Settings.Content',
-    icon: Object.freeze(['fas', 'eye-slash']),
-  }),
-  language: Object.freeze({
-    labelKey: 'Settings.Quick Settings.Language and Region',
-    icon: Object.freeze(['fas', 'globe']),
-  }),
-  'add-ons': Object.freeze({
-    labelKey: 'Settings.Categories.Add-ons',
-    icon: Object.freeze(['fas', 'puzzle-piece']),
-  }),
-  advanced: Object.freeze({
-    labelKey: 'Settings.Categories.Advanced',
-    icon: Object.freeze(['fas', 'flask']),
-  }),
-  privacy: Object.freeze({
-    labelKey: 'Settings.Privacy Settings.Privacy Settings',
-    icon: Object.freeze(['fas', 'lock']),
-  }),
-})
+const SECTION_DEFINITIONS = {
+  appearance: { labelKey: 'Settings.Quick Settings.Appearance', icon: ['fas', 'display'] },
+  playback: { labelKey: 'Settings.Quick Settings.Playback', icon: ['fas', 'circle-play'] },
+  content: { labelKey: 'Settings.Quick Settings.Content', icon: ['fas', 'eye-slash'] },
+  language: { labelKey: 'Settings.Quick Settings.Language and Region', icon: ['fas', 'globe'] },
+  'add-ons': { labelKey: 'Settings.Categories.Add-ons', icon: ['fas', 'puzzle-piece'] },
+  advanced: { labelKey: 'Settings.Categories.Advanced', icon: ['fas', 'flask'] },
+  privacy: { labelKey: 'Settings.Privacy Settings.Privacy Settings', icon: ['fas', 'lock'] },
+}
 
 export function createQuickSettingCatalog(t, usingElectron, isCapacitor = false, isIos = false, mobilePlayer = isCapacitor) {
   return QUICK_SETTING_DEFINITIONS

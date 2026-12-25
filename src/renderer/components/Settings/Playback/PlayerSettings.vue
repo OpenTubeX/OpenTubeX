@@ -914,9 +914,9 @@
             :placeholder="t('Settings.Player Settings.Default Viewing Mode.Default Viewing Mode')"
             :value="defaultViewingMode"
             setting-key="defaultViewingMode"
-            :select-names="viewingModeNames"
-            :select-values="viewingModeValues"
-            :option-icons="getOptionIcons(viewingModeValues, VIEWING_MODE_ICONS)"
+            :select-names="viewingModes.map(({ name }) => name)"
+            :select-values="viewingModes.map(({ value }) => value)"
+            :option-icons="viewingModes.map(({ icon }) => icon)"
             @change="store.dispatch('updateDefaultViewingMode', $event)"
           />
         </FtSettingsRow>
@@ -1339,76 +1339,36 @@ const externalPlayer = computed(() => store.getters.getExternalPlayer)
 // Android starts these in its rotation fullscreen, which needs no user gesture.
 const fullscreenViewingModesSupported = process.env.IS_ELECTRON || process.env.IS_ANDROID
 
-const defaultViewingMode = computed(() => {
-  /** @type {'default' | 'theatre' | 'fullwindow' | 'fullscreen' | 'pip' | 'external_player'} */
-  const defaultViewingMode = store.getters.getDefaultViewingMode
+const viewingModes = computed(() => [
+  { value: 'default', name: t('Settings.General Settings.Thumbnail Preference.Default'), icon: ['fas', 'circle-play'] },
+  { value: 'theatre', name: t('Settings.Player Settings.Default Viewing Mode.Theater'), icon: ['fas', 'theatre-mode'] },
+  ...process.env.IS_CAPACITOR
+    ? []
+    : [
+        { value: 'fullwindow', name: t('Video.Player.Full Window'), icon: ['fas', 'full-window'] },
+        { value: 'fullwindow_always_on', name: t('Settings.Player Settings.Default Viewing Mode.Full Window (Always On)'), icon: ['fas', 'full-window'] },
+      ],
+  ...fullscreenViewingModesSupported
+    ? [
+        { value: 'fullscreen', name: t('Settings.Player Settings.Default Viewing Mode.Full Screen'), icon: ['fas', 'fullscreen'] },
+        { value: 'fullscreen_always_on', name: t('Settings.Player Settings.Default Viewing Mode.Full Screen (Always On)'), icon: ['fas', 'fullscreen'] },
+      ]
+    : [],
+  ...process.env.IS_ELECTRON
+    ? [{ value: 'pip', name: t('Settings.Player Settings.Default Viewing Mode.Picture in Picture'), icon: ['fas', 'picture-in-picture'] }]
+    : [],
+  ...process.env.IS_ELECTRON && externalPlayer.value !== ''
+    ? [{
+        value: 'external_player',
+        name: t('Settings.Player Settings.Default Viewing Mode.External Player', { externalPlayerName: externalPlayer.value }),
+        icon: ['fas', 'external-player']
+      }]
+    : [],
+])
 
-  if ((process.env.IS_CAPACITOR && ['fullwindow', 'fullwindow_always_on'].includes(defaultViewingMode)) ||
-    (defaultViewingMode === 'external_player' && (!process.env.IS_ELECTRON || externalPlayer.value === '')) ||
-    (!process.env.IS_ELECTRON && defaultViewingMode === 'pip') ||
-    (!fullscreenViewingModesSupported && ['fullscreen', 'fullscreen_always_on'].includes(defaultViewingMode))) {
-    return 'default'
-  }
-
-  return defaultViewingMode
-})
-
-const viewingModeNames = computed(() => {
-  const viewingModeNames = [
-    t('Settings.General Settings.Thumbnail Preference.Default'),
-    t('Settings.Player Settings.Default Viewing Mode.Theater'),
-    ...(!process.env.IS_CAPACITOR
-      ? [
-          t('Video.Player.Full Window'),
-          t('Settings.Player Settings.Default Viewing Mode.Full Window (Always On)'),
-        ]
-      : []),
-
-    ...fullscreenViewingModesSupported
-      ? [
-          t('Settings.Player Settings.Default Viewing Mode.Full Screen'),
-          t('Settings.Player Settings.Default Viewing Mode.Full Screen (Always On)'),
-        ]
-      : [],
-    ...process.env.IS_ELECTRON ? [t('Settings.Player Settings.Default Viewing Mode.Picture in Picture')] : []
-  ]
-
-  if (process.env.IS_ELECTRON && externalPlayer.value !== '') {
-    viewingModeNames.push(
-      t('Settings.Player Settings.Default Viewing Mode.External Player', { externalPlayerName: externalPlayer.value })
-    )
-  }
-
-  return viewingModeNames
-})
-
-const viewingModeValues = computed(() => {
-  const viewingModeValues = [
-    'default',
-    'theatre',
-    ...(!process.env.IS_CAPACITOR ? ['fullwindow', 'fullwindow_always_on'] : []),
-
-    ...fullscreenViewingModesSupported ? ['fullscreen', 'fullscreen_always_on'] : [],
-    ...process.env.IS_ELECTRON ? ['pip'] : []
-  ]
-
-  if (process.env.IS_ELECTRON && externalPlayer.value !== '') {
-    viewingModeValues.push('external_player')
-  }
-
-  return viewingModeValues
-})
-
-const VIEWING_MODE_ICONS = {
-  default: ['fas', 'circle-play'],
-  theatre: ['fas', 'theatre-mode'],
-  fullwindow: ['fas', 'full-window'],
-  fullwindow_always_on: ['fas', 'full-window'],
-  fullscreen: ['fas', 'fullscreen'],
-  fullscreen_always_on: ['fas', 'fullscreen'],
-  pip: ['fas', 'picture-in-picture'],
-  external_player: ['fas', 'external-player'],
-}
+// Synced settings can hold a mode that this device doesn't offer.
+const defaultViewingMode = computed(() => viewingModes.value
+  .find(({ value }) => value === store.getters.getDefaultViewingMode)?.value ?? 'default')
 
 const AUTO_PIP_TRIGGER_VALUES = ['tab', 'minimize', 'blur']
 
