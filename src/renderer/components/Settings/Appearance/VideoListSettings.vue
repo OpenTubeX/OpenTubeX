@@ -48,7 +48,7 @@
           :max-value="maxThumbnailSize"
           :step="THUMBNAIL_SIZE_STEP"
           value-extension="%"
-          @input="previewThumbnailSize"
+          @input="store.dispatch('previewSetting', { settingId: 'thumbnailSize', value: $event })"
           @change="store.dispatch('updateThumbnailSize', $event)"
         />
       </FtSettingsRow>
@@ -96,7 +96,7 @@
           :max-value="maxPlaylistThumbnailSize"
           :step="THUMBNAIL_SIZE_STEP"
           value-extension="%"
-          @input="previewPlaylistThumbnailSize"
+          @input="store.dispatch('previewSetting', { settingId: 'playlistThumbnailSize', value: $event })"
           @change="store.dispatch('updatePlaylistThumbnailSize', $event)"
         />
       </FtSettingsRow>
@@ -297,17 +297,6 @@ const playlistGridColumns = useSetting('playlistGridColumns')
 
 const { thumbnailSize, maxThumbnailSize } = useThumbnailSizeSlider()
 const { thumbnailSize: playlistThumbnailSize, maxThumbnailSize: maxPlaylistThumbnailSize } = useThumbnailSizeSlider('playlistThumbnailSize')
-
-/**
- * @param {number} value
- */
-function previewThumbnailSize(value) {
-  store.dispatch('previewSetting', { settingId: 'thumbnailSize', value })
-}
-
-function previewPlaylistThumbnailSize(value) {
-  store.dispatch('previewSetting', { settingId: 'playlistThumbnailSize', value })
-}
 
 const THUMBNAIL_PREVIEW_MODE_VALUES = Object.keys(THUMBNAIL_PREVIEW_LABELS)
 // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys -- Static keys shared with Quick Settings and sync.

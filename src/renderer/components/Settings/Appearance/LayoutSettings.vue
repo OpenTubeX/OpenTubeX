@@ -91,7 +91,7 @@
           :max-value="200"
           :step="5"
           value-extension="%"
-          @input="previewUiRoundness"
+          @input="store.dispatch('previewSetting', { settingId: 'uiRoundness', value: $event })"
           @change="uiRoundness = $event"
         />
       </FtSettingsRow>
@@ -156,7 +156,7 @@
           :step="5"
           :disabled="reducedMotionEnabled"
           value-extension="%"
-          @input="previewAnimationSpeed"
+          @input="setAnimationSpeed"
           @change="animationSpeed = $event"
         />
       </FtSettingsRow>
@@ -222,7 +222,7 @@
           :max-value="MAX_SCROLLBAR_THUMB_WIDTH"
           :step="SCROLLBAR_THUMB_WIDTH_STEP"
           value-extension="px"
-          @input="previewScrollbarThumbWidth"
+          @input="store.dispatch('previewSetting', { settingId: 'scrollbarThumbWidth', value: $event })"
           @change="store.dispatch('updateScrollbarThumbWidth', $event)"
         />
       </FtSettingsRow>
@@ -232,8 +232,8 @@
       autosize
       :label="$t('Settings.Restart Required')"
       :extra-labels="[$t('Settings[\'The app needs to restart for changes to take effect. Restart and apply change?\']')]"
-      :option-names="restartPromptNames"
-      :option-values="RESTART_PROMPT_VALUES"
+      :option-names="[t('Yes, Restart'), t('Cancel')]"
+      :option-values="['restart', 'cancel']"
       :option-icons="[['fas', 'arrows-rotate'], ['fas', 'xmark']]"
       @click="handleRestartPrompt"
     />
@@ -241,7 +241,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
@@ -253,6 +253,8 @@ import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
 
 import store from '../../../store/index'
+import { defaultUpdaterId } from '../../../store/modules/settings'
+import { usePhoneLayout } from '../../../composables/usePhoneLayout'
 import { useSetting } from '../../../composables/useSetting'
 import {
   MAX_SCROLLBAR_THUMB_WIDTH,
@@ -331,53 +333,10 @@ const scrollbarThumbWidth = computed(
 const scrollSpeed = computed(() => normalizeScrollSpeed(store.getters.getScrollSpeed))
 const animationSpeed = useSetting('animationSpeed')
 
-const systemReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-const systemReducedMotionEnabled = ref(systemReducedMotion.matches)
+const systemReducedMotion = usePhoneLayout('(prefers-reduced-motion: reduce)')
 const reducedMotion = computed(() => store.getters.getReducedMotion)
 const reducedMotionEnabled = computed(() => reducedMotion.value === 'on' ||
-  (reducedMotion.value === 'system' && systemReducedMotionEnabled.value))
-
-function updateSystemReducedMotion(event) {
-  systemReducedMotionEnabled.value = event.matches
-}
-
-onMounted(() => {
-  systemReducedMotion.addEventListener('change', updateSystemReducedMotion)
-})
-onUnmounted(() => {
-  systemReducedMotion.removeEventListener('change', updateSystemReducedMotion)
-})
-
-/**
- * @param {number} value
- */
-function previewUiRoundness(value) {
-  store.dispatch('previewSetting', { settingId: 'uiRoundness', value })
-}
-
-/**
- * @param {number} value
- */
-function previewScrollbarThumbWidth(value) {
-  store.dispatch('previewSetting', { settingId: 'scrollbarThumbWidth', value })
-}
-
-/**
- * @param {number} value
- */
-function previewAnimationSpeed(value) {
-  setAnimationSpeed(value)
-}
-
-const RESTART_PROMPT_VALUES = [
-  'restart',
-  'cancel'
-]
-
-const restartPromptNames = computed(() => [
-  t('Yes, Restart'),
-  t('Cancel')
-])
+  (reducedMotion.value === 'system' && systemReducedMotion.value))
 
 /** Settings that only take effect after the app restarts. */
 const restartSettingValues = reactive({
@@ -404,16 +363,12 @@ async function handleRestartPrompt(value) {
   restartPromptSetting.value = null
 
   // Asked before saving, so cancelling the running downloads prompt keeps the setting
-  if (value === null || value === 'cancel' || (process.env.IS_ELECTRON && !await window.ftElectron.confirmRestart())) {
+  if (value !== 'restart' || !await window.ftElectron.confirmRestart()) {
     restartSettingValues[setting] = !restartSettingValues[setting]
     return
   }
 
-  if (process.env.IS_ELECTRON) {
-    const action = `update${setting[0].toUpperCase()}${setting.slice(1)}`
-    store.dispatch(action, restartSettingValues[setting]).then(() => {
-      window.ftElectron.relaunch()
-    })
-  }
+  await store.dispatch(defaultUpdaterId(setting), restartSettingValues[setting])
+  window.ftElectron.relaunch()
 }
 </script>

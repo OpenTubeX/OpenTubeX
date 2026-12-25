@@ -193,7 +193,7 @@
         @error-find-tag-info="handleChannelAPIError"
         @change="handleChannelsHidden"
         @already-exists="handleChannelsExists"
-        @toggle-show-tags="handleAddedChannelsHidden"
+        @toggle-show-tags="store.dispatch('updateShowAddedChannelsHidden', !showAddedChannelsHidden)"
       />
     </FtFlexBox>
     <FtFlexBox
@@ -222,7 +222,7 @@
         :min-input-length="1"
         :tooltip="t('Tooltips.Distraction Free Settings.Hide Videos, Playlists and Channels Containing Text')"
         @change="handleForbiddenTitles"
-        @toggle-show-tags="handleAddedForbiddenTitles"
+        @toggle-show-tags="store.dispatch('updateShowAddedForbiddenTitles', !showAddedForbiddenTitles)"
       />
     </FtFlexBox>
   </FtSettingsSection>
@@ -242,7 +242,7 @@ import FtInputTags from '../../FtInputTags/FtInputTags.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 
 import store from '../../../store/index'
-import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
+import { DEFAULT_SETTINGS, defaultGetterId, defaultUpdaterId } from '../../../store/modules/settings'
 import { getFocusPresets } from '../../../helpers/settingPresets'
 
 import { formatNumber, showToast } from '../../../helpers/utils'
@@ -262,14 +262,6 @@ const VISIBILITY_MODES = ['hide', 'collapsed', 'expanded']
 const channelHiderDisabled = ref(false)
 
 /**
- * @param {string} settingKey
- * @returns {string}
- */
-function upperFirst(settingKey) {
-  return settingKey.charAt(0).toUpperCase() + settingKey.slice(1)
-}
-
-/**
  * A chip for a switch that hides something. The full label names the chip's
  * checkbox and finds it in Settings search; the short label is shown.
  * @param {string} settingKey
@@ -283,7 +275,7 @@ function chip(settingKey, label, shortLabel, overrides = {}) {
     settingKey,
     label,
     shortLabel,
-    value: store.getters[`get${upperFirst(settingKey)}`],
+    value: store.getters[defaultGetterId(settingKey)],
     ...overrides
   }
 }
@@ -418,7 +410,7 @@ function updateChip({ settingKey }, value) {
   if (settingKey === 'hideRecommendedVideos' && value) {
     store.dispatch('updatePlayNextVideo', false)
   }
-  store.dispatch(`update${upperFirst(settingKey)}`, value)
+  store.dispatch(defaultUpdaterId(settingKey), value)
 }
 
 const searchMinimumViewsNames = computed(() => SEARCH_MINIMUM_VIEWS_VALUES.map(value => value === 0
@@ -467,10 +459,6 @@ const backendOptions = computed(() => ({
 /** @type {import('vue').ComputedRef<boolean>} */
 const showAddedChannelsHidden = computed(() => store.getters.getShowAddedChannelsHidden)
 
-function handleAddedChannelsHidden() {
-  store.dispatch('updateShowAddedChannelsHidden', !showAddedChannelsHidden.value)
-}
-
 /** @type {import('vue').ComputedRef<any[]>} */
 const channelsHidden = computed(() => store.getters.getChannelsHiddenParsed)
 
@@ -513,10 +501,6 @@ function handleVideosHidden(value) {
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const showAddedForbiddenTitles = computed(() => store.getters.getShowAddedForbiddenTitles)
-
-function handleAddedForbiddenTitles() {
-  store.dispatch('updateShowAddedForbiddenTitles', !showAddedForbiddenTitles.value)
-}
 
 /** @type {import('vue').ComputedRef<string[]>} */
 const forbiddenTitles = computed(() => JSON.parse(store.getters.getForbiddenTitles))

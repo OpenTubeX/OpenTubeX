@@ -55,7 +55,7 @@
             :label="$t('Profile.Custom Color')"
             :model-value="customColorPickerValue"
             :allow-alpha="false"
-            @update:model-value="updateProfileBgColorFromPicker"
+            @update:model-value="profileBgColor = $event"
             @apply="rememberSemanticProfileBgColor"
             @cancel="restoreSemanticProfileBgColor"
             @reset="restoreSemanticProfileBgColor"
@@ -513,10 +513,6 @@ async function restoreSemanticProfileBgColor() {
   if (semanticProfileBgColor.value === semanticColor) profileBgColor.value = semanticColor
 }
 
-function updateProfileBgColorFromPicker(color) {
-  profileBgColor.value = color
-}
-
 const translatedProfileName = computed(() => {
   return props.isMainProfile ? t('Profile.All Channels') : profileName.value
 })
@@ -631,13 +627,11 @@ async function saveProfileNow(confirmedSharedSettings) {
 function selectBuiltinIcon(icon) {
   automaticProfileIcon = false
   profileIcon.value = { type: 'icon', value: icon }
-  restoreOpaqueProfileColor()
 }
 
 function selectEmoji(emoji) {
   automaticProfileIcon = false
   profileIcon.value = { type: 'emoji', value: emoji }
-  restoreOpaqueProfileColor()
 }
 
 function filterCustomEmoji(value) {
@@ -822,7 +816,6 @@ function closeCropEditor() {
 function clearProfileIcon() {
   automaticProfileIcon = true
   profileIcon.value = { ...(profileName.value.trim() ? INITIAL_PROFILE_ICON : DEFAULT_PROFILE_ICON) }
-  restoreOpaqueProfileColor()
 }
 
 function restoreOpaqueProfileColor() {

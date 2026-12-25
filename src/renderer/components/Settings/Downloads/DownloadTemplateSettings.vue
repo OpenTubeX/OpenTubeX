@@ -145,7 +145,7 @@
             v-model="sponsorBlockCategories"
             class="sponsorCategories"
             :labels="sponsorBlockCategoryLabels"
-            :values="SPONSORBLOCK_CATEGORIES"
+            :values="DOWNLOAD_SPONSORBLOCK_CATEGORIES"
           />
         </div>
       </section>
@@ -281,8 +281,6 @@ const showManager = ref(false)
 const selectedSourceValue = ref('')
 const selectedTemplateName = ref('')
 const draftName = ref('')
-
-const SPONSORBLOCK_CATEGORIES = DOWNLOAD_SPONSORBLOCK_CATEGORIES
 
 function baseOptions() {
   return baseDownloadOptions(locale.value)

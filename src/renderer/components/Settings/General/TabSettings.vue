@@ -184,8 +184,8 @@
           :min-value-label="t('Global.Auto')"
           :disabled="!store.getters.getTabsEnabled"
           value-extension="px"
-          @input="previewFixedTabWidth"
-          @change="updateFixedTabWidth"
+          @input="store.dispatch('previewSetting', { settingId: 'fixedTabWidth', value: tabWidthFromSlider($event) })"
+          @change="store.dispatch('updateFixedTabWidth', tabWidthFromSlider($event))"
         />
       </FtSettingsRow>
       <FtSettingsRow
@@ -204,7 +204,7 @@
           :step="VERTICAL_TAB_HEIGHT_STEP"
           :disabled="!store.getters.getTabsEnabled"
           value-extension="px"
-          @input="previewVerticalTabHeight"
+          @input="store.dispatch('previewSetting', { settingId: 'verticalTabHeight', value: $event })"
           @change="verticalTabHeight = $event"
         />
       </FtSettingsRow>
@@ -333,28 +333,7 @@ function tabWidthFromSlider(value) {
   return value === AUTO_TAB_WIDTH_SLIDER_VALUE ? 0 : value
 }
 
-/**
- * @param {number} value
- */
-function previewFixedTabWidth(value) {
-  store.dispatch('previewSetting', { settingId: 'fixedTabWidth', value: tabWidthFromSlider(value) })
-}
-
-/**
- * @param {number} value
- */
-function updateFixedTabWidth(value) {
-  store.dispatch('updateFixedTabWidth', tabWidthFromSlider(value))
-}
-
 const verticalTabHeight = useSetting('verticalTabHeight')
-
-/**
- * @param {number} value
- */
-function previewVerticalTabHeight(value) {
-  store.dispatch('previewSetting', { settingId: 'verticalTabHeight', value })
-}
 </script>
 
 <style scoped>

@@ -418,11 +418,11 @@
           <FtSelect
             hide-label
             :placeholder="t('Settings.Player Settings.Video Playback Rate Interval')"
-            :value="videoPlaybackRateIntervalString"
+            :value="videoPlaybackRateInterval"
             setting-key="videoPlaybackRateInterval"
-            :select-names="PLAYBACK_RATE_INTERVAL_VALUES"
+            :select-names="PLAYBACK_RATE_INTERVAL_NAMES"
             :select-values="PLAYBACK_RATE_INTERVAL_VALUES"
-            @change="updateVideoPlaybackRateInterval"
+            @change="videoPlaybackRateInterval = $event"
           />
         </FtSettingsRow>
         <FtSettingsRow
@@ -1051,7 +1051,7 @@
               :select-names="screenshotModeNames"
               :select-values="screenshotModeValues"
               :option-icons="getOptionIcons(screenshotModeValues, SCREENSHOT_MODE_ICONS)"
-              @change="handleUpdateScreenshotMode"
+              @change="screenshotMode = $event"
             />
           </FtSettingsRow>
           <template v-if="screenshotMode !== 'clipboard'">
@@ -1071,7 +1071,7 @@
                   legacy: t('Settings.Player Settings.Screenshot.Legacy Formats'),
                   modern: t('Settings.Player Settings.Screenshot.Modern Formats')
                 }"
-                @change="handleUpdateScreenshotFormat"
+                @change="screenshotFormat = $event"
               />
             </FtSettingsRow>
             <FtSettingsRow
@@ -1435,10 +1435,7 @@ const autoPictureInPictureTooltip = computed(() => [
 ].join('\n'))
 
 /** @type {import('vue').WritableComputedRef<string[]>} */
-const autoPictureInPictureTriggers = computed({
-  get: () => store.getters.getAutoPictureInPictureTriggers,
-  set: (value) => store.dispatch('updateAutoPictureInPictureTriggers', value)
-})
+const autoPictureInPictureTriggers = useSetting('autoPictureInPictureTriggers')
 
 // Unavailable triggers show as off, but stay saved for when they are available again.
 const activeAutoPictureInPictureTriggers = computed(() => autoPictureInPictureTriggers.value
@@ -1509,20 +1506,9 @@ const networkQualityLimitNames = computed(() => [
 const meteredNetworkQualityLimit = useSetting('meteredNetworkQualityLimit')
 const roamingQualityLimit = useSetting('roamingQualityLimit')
 
-const PLAYBACK_RATE_INTERVAL_VALUES = ['0.1', '0.25', '0.5', '1']
-
-/** @type {import('vue').ComputedRef<number>} */
-const videoPlaybackRateInterval = computed(() => store.getters.getVideoPlaybackRateInterval)
-
-/** @type {import('vue').ComputedRef<string>} */
-const videoPlaybackRateIntervalString = computed(() => store.getters.getVideoPlaybackRateInterval.toString())
-
-/**
- * @param {string} value
- */
-function updateVideoPlaybackRateInterval(value) {
-  store.dispatch('updateVideoPlaybackRateInterval', parseFloat(value))
-}
+const PLAYBACK_RATE_INTERVAL_VALUES = [0.1, 0.25, 0.5, 1]
+const PLAYBACK_RATE_INTERVAL_NAMES = PLAYBACK_RATE_INTERVAL_VALUES.map(String)
+const videoPlaybackRateInterval = useSetting('videoPlaybackRateInterval')
 
 const defaultInterval = useSetting('defaultInterval')
 
@@ -1841,16 +1827,8 @@ const SCREENSHOT_FORMAT_NAMES = ['PNG', 'JPEG', 'WebP', 'JPEG XL']
 const SCREENSHOT_FORMAT_VALUES = ['png', 'jpeg', 'webp', 'jxl']
 const SCREENSHOT_FORMAT_GROUPS = ['legacy', 'legacy', 'modern', 'modern']
 
-/** @type {import('vue').ComputedRef<'png' | 'jpeg' | 'webp' | 'jxl'>} */
-const screenshotFormat = computed(() => store.getters.getScreenshotFormat)
-
-/**
- * @param {'png' | 'jpeg' | 'webp' | 'jxl'} format
- */
-async function handleUpdateScreenshotFormat(format) {
-  await store.dispatch('updateScreenshotFormat', format)
-  getScreenshotFilenameExample(screenshotFilenamePattern.value)
-}
+/** @type {import('vue').WritableComputedRef<'png' | 'jpeg' | 'webp' | 'jxl'>} */
+const screenshotFormat = useSetting('screenshotFormat')
 
 const screenshotModeNames = computed(() => [
   t('Settings.Player Settings.Screenshot.Modes.Ask Path'),
@@ -1868,15 +1846,8 @@ const screenshotModeValues = computed(() => [
   'clipboard'
 ])
 
-/** @type {import('vue').ComputedRef<'prompt_folder' | 'default_folder' | 'clipboard'>} */
-const screenshotMode = computed(() => store.getters.getScreenshotMode)
-
-/**
- * @param {'prompt_folder' | 'default_folder' | 'clipboard'} mode
- */
-async function handleUpdateScreenshotMode(mode) {
-  await store.dispatch('updateScreenshotMode', mode)
-}
+/** @type {import('vue').WritableComputedRef<'prompt_folder' | 'default_folder' | 'clipboard'>} */
+const screenshotMode = useSetting('screenshotMode')
 
 const screenshotQuality = useSetting('screenshotQuality')
 
@@ -1911,7 +1882,7 @@ async function handleScreenshotFilenamePatternChanged(input) {
 const screenshotFilenameExample = ref('')
 
 // Also covers store-side changes, such as a reset or a synced pattern.
-watch(screenshotFilenamePattern, (pattern) => {
+watch([screenshotFilenamePattern, screenshotFormat], ([pattern]) => {
   getScreenshotFilenameExample(pattern)
 }, { immediate: true })
 
