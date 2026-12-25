@@ -289,6 +289,10 @@ test('parental control hides external media for adults until it is turned off', 
   await expect(page.locator(`${activeTab} .externalMedia video`)).toHaveCount(1)
 })
 
+// Media that starts over already plays while a test pauses it, for a few seconds on a
+// busy machine. A position restored by mistake would be at 8 seconds or later.
+const STARTED_OVER_LIMIT = 6
+
 test('external media resets completed playback and clears positions with watch history', async ({ app, page }) => {
   test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   const mediaUrl = 'https://www.twitch.tv/videos/123456789'
@@ -315,7 +319,7 @@ test('external media resets completed playback and clears positions with watch h
   await goTo(page, 'history')
   video = await open()
   await video.evaluate(element => element.pause())
-  expect(await video.evaluate(element => element.currentTime)).toBeLessThan(2)
+  expect(await video.evaluate(element => element.currentTime)).toBeLessThan(STARTED_OVER_LIMIT)
   await video.evaluate(seekAsViewer, 12)
   await expect.poll(() => savedExternalPosition(page, mediaUrl)).toBeCloseTo(12, 0)
   await goTo(page, 'history')
@@ -323,7 +327,7 @@ test('external media resets completed playback and clears positions with watch h
   expect(await savedExternalEntry(page, mediaUrl)).toBeNull()
   video = await open()
   await video.evaluate(element => element.pause())
-  expect(await video.evaluate(element => element.currentTime)).toBeLessThan(2)
+  expect(await video.evaluate(element => element.currentTime)).toBeLessThan(STARTED_OVER_LIMIT)
 })
 
 test('external media joins the watch history, where its menu marks it as watched and removes it', async ({ app, page }) => {
@@ -426,7 +430,7 @@ test('external media restarts when its extracted duration is shorter than the sa
   await page.locator(sel.searchInput).press('Enter')
   video = await waitForPlayback(page)
   await video.evaluate(element => element.pause())
-  expect(await video.evaluate(element => element.currentTime)).toBeLessThan(2)
+  expect(await video.evaluate(element => element.currentTime)).toBeLessThan(STARTED_OVER_LIMIT)
 })
 
 /**
@@ -636,7 +640,7 @@ for (const { label, settings, live, timestamp } of [
     }
     const video = await waitForPlayback(page)
     await video.evaluate(element => element.pause())
-    if (timestamp === undefined) expect(await video.evaluate(element => element.currentTime)).toBeLessThan(2)
+    if (timestamp === undefined) expect(await video.evaluate(element => element.currentTime)).toBeLessThan(STARTED_OVER_LIMIT)
     else expect(await video.evaluate(element => element.currentTime)).toBeGreaterThanOrEqual(timestamp)
     await video.evaluate(element => { element.currentTime = 18 })
     await expect.poll(() => video.evaluate(element => element.seeking)).toBe(false)
@@ -659,7 +663,7 @@ test('external media in an incognito tab saves no position, even when the tab cl
   await page.locator(sel.searchInput).fill(mediaUrl)
   await page.locator(sel.searchInput).press('Enter')
   const regular = await waitForPlayback(page)
-  expect(await regular.evaluate(element => element.currentTime)).toBeLessThan(2)
+  expect(await regular.evaluate(element => element.currentTime)).toBeLessThan(STARTED_OVER_LIMIT)
 })
 
 test('external media keeps a watched mark that is still saving when the length changes', async ({ app, page }) => {
