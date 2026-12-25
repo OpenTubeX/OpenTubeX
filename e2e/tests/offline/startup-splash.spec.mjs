@@ -1,5 +1,5 @@
 import { readFile, readdir } from 'node:fs/promises'
-import { defaultThemeClass, test, expect, goToSettingsSection, latestSettings, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goToSettingsSection, latestSettings, readDatastore } from '../../helpers/app.mjs'
 
 for (const [theme, background, zoom] of [
   ['dark', 'rgb(15, 15, 15)', 1.25],
@@ -8,7 +8,7 @@ for (const [theme, background, zoom] of [
   test.describe(`startup splash in ${theme} mode`, () => {
     test.use({ seed: { settings: { baseTheme: theme, currentLocale: 'de-DE', landingPage: 'history', uiScale: zoom * 100 } } })
 
-    test('paints before the renderer and reveals the first presented tab', async ({ page, app }, testInfo) => {
+    test('paints before the renderer and reveals the first presented tab', async ({ page, app }) => {
       await expect(page.locator('#startup-splash')).toHaveCount(0)
       await page.evaluate(factor => window.ftElectron.setZoomFactor(factor), zoom)
       let releaseRenderer
@@ -44,10 +44,6 @@ for (const [theme, background, zoom] of [
         expect(Math.abs(geometry.logoX - geometry.width / 2)).toBeLessThan(1)
         expect(Math.abs(geometry.logoY - geometry.height / 2)).toBeLessThan(1)
         expect(geometry.progressing).toBe(true)
-        // Diagnostic only. On CI, Chromium can restart a GPU process that failed
-        // to initialize while this capture runs, which rejects it.
-        const screenshot = await page.screenshot().catch(() => null)
-        if (screenshot) await testInfo.attach(`${theme}-startup`, { body: screenshot, contentType: 'image/png' })
         await page.evaluate(() => {
           window.__startupReveal = null
           window.__startupColors = []
@@ -183,7 +179,7 @@ test.describe('slow initial route', () => {
   }
 })
 
-test('distraction-free switch disables the early splash in new windows and can restore it', async ({ page, app }, testInfo) => {
+test('distraction-free switch disables the early splash in new windows and can restore it', async ({ page, app }) => {
   const settings = await goToSettingsSection(page, 'focus')
   const toggle = settings.getByRole('checkbox', { name: /^Hide startup splash/ })
   await expect(toggle).not.toBeChecked()
@@ -194,15 +190,6 @@ test('distraction-free switch disables the early splash in new windows and can r
     await expect.poll(async () => latestSettings(
       readDatastore(app.userDataDir, 'settings')
     ).hideStartupSplash).toBe(hidden)
-    if (hidden) {
-      for (const colorScheme of ['dark', 'light']) {
-        await page.emulateMedia({ colorScheme })
-        await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
-        await testInfo.attach(`hide-startup-splash-setting-${colorScheme}`, {
-          body: await settings.locator('.settingsRow').filter({ has: page.getByRole('checkbox', { name: /^Hide startup splash/ }) }).screenshot(), contentType: 'image/png'
-        })
-      }
-    }
 
     let releaseRenderer
     const gate = new Promise(resolve => { releaseRenderer = resolve })

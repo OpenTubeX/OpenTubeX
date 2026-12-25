@@ -75,6 +75,9 @@ See changes and update: Погледај измене и ажурирај
 Dismiss: Одбаци
 Update to {version}: Ажурирај на {version}
 Global:
+  Counts:
+    Playlist Count: '{count} плејлиста | {count} плејлисте | {count} плејлиста'
+    Hashtag Count: '{count} хеш-ознака | {count} хеш-ознаке | {count} хеш-ознака'
   Ambient Mode: Амбијентални режим
   Loading More: Учитава се још
   New: Ново
@@ -342,8 +345,6 @@ Subscriptions:
     Channel Already Followed: Већ пратите овај канал.
     Channel Could Not Be Loaded: Канал није могао да се учита.
     No Platform Channels: Још не пратите ниједан канал на платформи {platform}.
-    Unfollow Channel: Престани да пратиш {channel}
-    Go To Channel: Иди на канал {channel}
     Follow: Прати
     Following: Праћено
     Clips: Клипови
@@ -1334,7 +1335,6 @@ Settings:
       Audio: Звук
       Video: Видео
       Seek Bar and Overlay: Трака за премотавање и преклоп
-      Casting: Емитовање
       Volume Boost Description: Појачава тихе видео снимке
       Mono Audio Description: Пушта оба аудио канала у сваком уху
       Music Mode Description: Пушта брзином 1× и покреће снимке од почетка
@@ -1490,10 +1490,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Откривена верзија програма FFmpeg/FFprobe: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg још није преузет. Кликни на дугме испод да га преузмеш.
     System FFmpeg Missing Warning: FFmpeg није пронађен на систему. Неопходан је за спајање видео-снимка и звука, као и за претварање звука. Инсталирај га, подеси прилагођену путању испод или пребаци извор на „Управља OpenTubeX“.
-    Download FFmpeg: Преузми FFmpeg
-    Update FFmpeg: Ажурирај FFmpeg
     Checking FFmpeg: Проверава се FFmpeg…
-    Downloading FFmpeg: Преузима се FFmpeg…
     Detected FFprobe Version Template: 'Откривена верзија програма FFprobe: {version}'
     FFprobe Managed Not Downloaded: FFprobe још није преузет. Кликни на дугме испод да га преузмеш са програмом FFmpeg.
     System FFprobe Missing Warning: FFprobe није пронађен на систему. Неопходан је за испитивање медијских датотека током накнадне обраде. Инсталирај га поред програма FFmpeg или пребаци извор на „Управља OpenTubeX“.
@@ -1557,7 +1554,6 @@ Settings:
     Clear Video Metadata Cache: Обриши кеш метаподатака видео-снимака
     Are you sure you want to clear the video metadata cache?: Желите ли заиста да обришете кеширане наслове, сличице и описе видео-снимака?
     Failed to clear video metadata cache: Брисање кеша метаподатака видео-снимака није успело
-    Video Metadata Cache Size: 'Кеш метаподатака видео-снимака: {size}'
   Storage Settings:
     Storage: Складиште
     Downloaded Media: Евидентирани преузети медији
@@ -1886,7 +1882,6 @@ Settings:
     No supported Takeout data: "У овом ZIP-у нису пронађени подржани YouTube подаци."
     Unsupported ZIP compression: "Ова ZIP датотека користи метод компресије који OpenTubeX не може да прочита. Увезите оригиналну датотеку или је поново спакујте стандардном ZIP компресијом."
     Data And Storage: Подаци и складиште
-    Profile Directory: Фасцикла профила
     Open Profile Directory: Отвори фасциклу профила
     Search history file: Датотека историје претраге
     Settings File: Датотека подешавања
@@ -1908,7 +1903,6 @@ Settings:
     Import history formats: 'Подржани формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube резервна копија (.json), Invidious (.json), NewPipe резервна копија (.zip)'
     Import playlists formats: 'Подржани формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe резервна копија (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Подржани формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe резервна копија (.zip), LibreTube резервна копија (.json)'
-    Channel playback speeds: "Брзине репродукције канала"
     Import channel playback speeds: "Увези брзине репродукције канала"
     Channel playback speeds file: "Фајл брзина репродукције канала"
     Import channel playback speeds formats: "Подржани формати: подаци корисничке скрипте {script} (.json)"
@@ -2368,11 +2362,7 @@ About:
   Downloads: Преузимања
   Changelog: Евиденција промена
   Commit: Ревизија
-  Licensed under the {licenseLink}: Лиценцирано под условима лиценце {licenseLink}
   Matrix: Matrix
-  Email: Е-пошта
-  Please read the {roomRulesLink}: Прочитајте {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX постоји захваљујући {creditsPageLink}
   Show tutorial: Прикажи водич
 Profile:
   Keep Data Separate: "Чувај податке одвојено"
@@ -2408,7 +2398,6 @@ Profile:
   Use Initial: Користи иницијал
   The selected image could not be loaded: Изабрана слика није могла да се учита
   Theme Color: Боја теме
-  Go To Profile Manager: Иди на управљање профилима
   Keep Settings Separate: "Задржи подешавања одвојено"
   Keep Settings Separate Tooltip: "Даје овом профилу сопствена подешавања, која су у почетку иста као ваша заједничка подешавања. Док је овај профил активан, промене у Подешавањима важе само за њега. Подешавања овог уређаја, као што су синхронизација, прокси, резервне копије и фасцикле за преузимање, остају заједничка."
   Own Settings: "Сопствена подешавања"
@@ -3646,6 +3635,7 @@ Channels:
   Unsubscribe Selected Prompt: Прекинути праћење {count} канала? | Прекинути праћење {count} канала? | Прекинути праћење {count} канала?
   Selected Channels Hidden: '{count} од њих се не приказује уз тренутну претрагу, филтер или групу. | {count} од њих се не приказују уз тренутну претрагу, филтер или групу. | {count} од њих се не приказује уз тренутну претрагу, филтер или групу.'
   Unsubscribed From Channels: Прекинуто праћење {count} канала | Прекинуто праћење {count} канала | Прекинуто праћење {count} канала
+  Subscribed To Channels: 'Запраћен је {count} канал | Запраћена су {count} канала | Запраћено је {count} канала'
   Sort By:
     Last Upload Newest: Последње отпремање (најновије)
     Last Upload Oldest: Последње отпремање (најстарије)
@@ -3658,8 +3648,12 @@ Search Bar:
   Channel Link: "Канал: {title}"
   Open in New Tabs: Отвори у новим картицама
   Videos Added to Queue: '{count} видео је додат у ред | {count} видеа су додата у ред | {count} видеа је додато у ред'
-  Videos Failed to Load: '{count} видео није могао да се учита и изостављен је | {count} видеа нису могла да се учитају и изостављена су | {count} видеа није могло да се учита и изостављено је'
-  Opened Videos in Background Tabs: '{count} видео је отворен у картици у позадини | {count} видеа су отворена у картицама у позадини | {count} видеа је отворено у картицама у позадини'
+  Links Failed to Load: '{count} веза није могла да се учита и изостављена је | {count} везе нису могле да се учитају и изостављене су | {count} веза није могло да се учита и изостављено је'
+  Opened Links in Background Tabs: '{count} веза је отворена у позадини | {count} везе су отворене у картицама у позадини | {count} веза је отворено у картицама у позадини'
+  Open All in New Tabs: 'Отвори све у новим картицама'
+  Save Playlists: 'Сачувај плејлисте'
+  Loading Links: 'Учитавање веза…'
+  Playlists Saved: '{count} плејлиста је сачувана | {count} плејлисте су сачуване | {count} плејлиста је сачувано'
   Search Platform: Претражи {platform} / Иди на URL
   Search All Platforms: Претражи све платформе / Иди на URL
 Theme Discovery:

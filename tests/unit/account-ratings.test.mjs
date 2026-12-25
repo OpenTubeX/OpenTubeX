@@ -1,34 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
-import { registerHooks } from 'node:module'
 import test from 'node:test'
-import vm from 'node:vm'
 import { reactive } from 'vue'
 import { accountRatingId, isAccountRating } from '../../src/accountRatings.js'
 import { SyncEvents } from '../../src/constants.js'
-import { SqliteDatastore } from '../../src/datastores/sqlite.js'
-import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
-import { createSerialQueue } from '../../src/serialQueue.js'
-import { createIdQuery } from '../../src/datastores/idQuery.js'
-
-// The handlers module imports the platform datastore through a bundler alias.
-// Run the actual class on an in-memory SQLite datastore, with a small limit.
-const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
-const start = source.indexOf('class AccountRatings {')
-const classSource = source.slice(start, source.indexOf('\nclass ', start + 1))
-
-function createRatings(t, limit) {
-  const store = new SqliteDatastore({ driver: createNodeSqliteDriver(':memory:') })
-  t.after(() => store.driver.close())
-  return vm.runInNewContext(`${classSource}\nAccountRatings`, {
-    db: { accountRatings: store },
-    Promise,
-    Math,
-    createSerialQueue,
-    createIdQuery,
-    MAX_ACCOUNT_RATINGS: limit,
-  })
-}
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const commentRatingId = (signInId, pageId, commentId) => accountRatingId(signInId, pageId, 'comment', commentId)
 const rating = (commentId, ratedAt, pageId = '') => ({
@@ -44,7 +20,7 @@ const rating = (commentId, ratedAt, pageId = '') => ({
 })
 
 test('keeps the newest comment ratings of each channel up to the limit', async t => {
-  const Ratings = createRatings(t, 3)
+  const { AccountRatings: Ratings } = await loadDatastoreHandlers(t, { MAX_ACCOUNT_RATINGS: 3 })
   await Ratings.save(rating('a', 1))
   await Ratings.save(rating('a', 1, 'brand'))
   await Ratings.save(rating('b', 2))
@@ -101,25 +77,16 @@ const mocks = reactive({
   errors: [],
   loadRatings: false,
 })
-globalThis.__accountRatingMocks = mocks
-const mockedModules = {
-  '../store/index': 'export default { getters: { get getYouTubeAccount() { return globalThis.__accountRatingMocks.account }, get getYouTubeAccountLoadRatings() { return globalThis.__accountRatingMocks.loadRatings } } }',
-  '../i18n/index': 'export default { global: { t: (key, { error }) => { globalThis.__accountRatingMocks.errors.push(error); return key } } }',
-  '../../datastores/handlers/index': 'export const DBAccountRatingHandlers = new Proxy({}, { get: (_, name) => (...args) => globalThis.__accountRatingMocks.handlers[name](...args) })',
-  './api/youtube-account': 'export const performYouTubeCommentAction = (...args) => globalThis.__accountRatingMocks.perform(...args); export const rateYouTubeVideo = async () => {}; export const getCurrentYouTubeAccount = () => globalThis.__accountRatingMocks.account',
-  './utils': "export const ERROR_TOAST_ICON = 'error'; export const showToast = () => {}",
-}
-const hooks = registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (Object.hasOwn(mockedModules, specifier) && /\/helpers\/(accountRatings|accountActionState)\.js$/.test(context.parentURL ?? '')) {
-      return { shortCircuit: true, url: `data:text/javascript,${encodeURIComponent(mockedModules[specifier])}` }
-    }
-    if (specifier.startsWith('.') && !specifier.endsWith('.js')) return nextResolve(`${specifier}.js`, context)
-    return nextResolve(specifier, context)
-  }
+const store = { getters: { get getYouTubeAccount() { return mocks.account }, get getYouTubeAccountLoadRatings() { return mocks.loadRatings } } }
+const { getCommentRating, getShownCommentLikeCount, getVideoRating, rateComment, rateVideo, startAccountRatingRecord, startAccountRatingsRead } = await loadModule('src/renderer/helpers/accountRatings.js', {
+  store,
+  i18n: { global: { t: (key, { error }) => { mocks.errors.push(error); return key } } },
+  DBAccountRatingHandlers: new Proxy({}, { get: (_, name) => (...args) => mocks.handlers[name](...args) }),
+  performYouTubeCommentAction: (...args) => mocks.perform(...args),
+  rateYouTubeVideo: async () => {},
+  getCurrentYouTubeAccount: () => mocks.account,
+  showToast() {},
 })
-const { getCommentRating, getShownCommentLikeCount, getVideoRating, rateComment, rateVideo, startAccountRatingRecord, startAccountRatingsRead } = await import('../../src/renderer/helpers/accountRatings.js')
-hooks.deregister()
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0))
 const target = { videoId: 'video' }

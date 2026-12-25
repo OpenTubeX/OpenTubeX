@@ -170,16 +170,6 @@ export function usePlayerRequests({
           response.headers = redirectResponse.headers
           response.uri = redirectResponse.uri
         })
-      } else {
-        // Fix positioning for auto-generated subtitles
-        if (url.hostname.endsWith('.youtube.com') && url.pathname === '/api/timedtext' &&
-          url.searchParams.get('caps') === 'asr' && url.searchParams.get('kind') === 'asr' && url.searchParams.get('fmt') === 'vtt') {
-          const stringBody = new TextDecoder().decode(response.data)
-          // position:0% for LTR text and position:100% for RTL text
-          const cleaned = stringBody.replaceAll(/ align:start position:(?:10)?0%$/gm, '')
-
-          response.data = new TextEncoder().encode(cleaned).buffer
-        }
       }
     } else if (type === RequestType.MANIFEST && context.type === AdvancedRequestType.MASTER_PLAYLIST) {
       const manifest = new TextDecoder().decode(response.data)

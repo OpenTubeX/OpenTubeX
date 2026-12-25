@@ -73,6 +73,9 @@ See changes and update: Ver alterações e atualizar
 Dismiss: Ignorar
 Update to {version}: Atualizar para {version}
 Global:
+  Counts:
+    Playlist Count: '{count} lista de reprodução | {count} de listas de reprodução | {count} listas de reprodução'
+    Hashtag Count: '{count} hashtag | {count} de hashtags | {count} hashtags'
   Ambient Mode: Modo ambiente
   Loading More: A carregar mais
   New: Novo
@@ -338,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Já segue este canal.
     Channel Could Not Be Loaded: Não foi possível carregar o canal.
     No Platform Channels: Ainda não segue nenhum canal de {platform}.
-    Unfollow Channel: Deixar de seguir {channel}
-    Go To Channel: Ir para {channel}
     Follow: Seguir
     Following: A seguir
     Clips: Clips
@@ -1311,7 +1312,6 @@ Settings:
       Audio: Áudio
       Video: Vídeo
       Seek Bar and Overlay: Barra de progresso e sobreposição
-      Casting: Transmissão
       Volume Boost Description: Aumenta o volume de vídeos com som baixo
       Mono Audio Description: Reproduz ambos os canais de áudio em cada ouvido
       Music Mode Description: Reproduz a 1× e inicia os vídeos desde o início
@@ -1467,10 +1467,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Versão do FFmpeg/FFprobe detetada: {version}'
     FFmpeg Managed Not Downloaded: O FFmpeg ainda não foi transferido. Clique no botão abaixo para o transferir.
     System FFmpeg Missing Warning: O FFmpeg não foi encontrado no sistema. É necessário para combinar vídeo e áudio e para converter áudio. Instale-o, defina um caminho personalizado abaixo ou altere a origem para «Gerido pelo OpenTubeX».
-    Download FFmpeg: Transferir FFmpeg
-    Update FFmpeg: Atualizar FFmpeg
     Checking FFmpeg: A verificar o FFmpeg…
-    Downloading FFmpeg: A transferir o FFmpeg…
     Detected FFprobe Version Template: 'Versão do FFprobe detetada: {version}'
     FFprobe Managed Not Downloaded: O FFprobe ainda não foi transferido. Clique no botão abaixo para o transferir com o FFmpeg.
     System FFprobe Missing Warning: O FFprobe não foi encontrado no sistema. É necessário para inspecionar conteúdo multimédia durante o pós-processamento. Instale-o junto do FFmpeg ou altere a origem para «Gerido pelo OpenTubeX».
@@ -1534,7 +1531,6 @@ Settings:
     Clear Video Metadata Cache: Limpar cache de metadados dos vídeos
     Are you sure you want to clear the video metadata cache?: Tem a certeza de que pretende limpar os títulos, as miniaturas e as descrições dos vídeos em cache?
     Failed to clear video metadata cache: Falha ao limpar a cache de metadados dos vídeos
-    Video Metadata Cache Size: 'Cache de metadados dos vídeos: {size}'
   Storage Settings:
     Storage: Armazenamento
     Downloaded Media: Conteúdo multimédia transferido registado
@@ -1860,14 +1856,12 @@ Settings:
     No supported Takeout data: "Não foram encontrados dados do YouTube compatíveis neste ZIP."
     Unsupported ZIP compression: "Este ficheiro ZIP usa um método de compressão que o OpenTubeX não consegue ler. Importe o ficheiro original ou volte a comprimi-lo com a compressão ZIP padrão."
     Data And Storage: Dados e armazenamento
-    Profile Directory: Pasta do perfil
     Open Profile Directory: Abrir pasta do perfil
     Invalid JSON row, skipping item: JSON inválido na linha {row}; o item será ignorado
     Import subscriptions formats: 'Formatos suportados: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), cópia de segurança do NewPipe (.zip), cópia de segurança do LibreTube ou exportação do FreeTube (.json)'
     Import history formats: 'Formatos suportados: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), cópia de segurança do LibreTube (.json), Invidious (.json), cópia de segurança do NewPipe (.zip)'
     Import playlists formats: 'Formatos suportados: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), cópia de segurança do NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Formatos suportados: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), cópia de segurança do NewPipe (.zip), cópia de segurança do LibreTube (.json)'
-    Channel playback speeds: "Velocidades de reprodução dos canais"
     Import channel playback speeds: "Importar velocidades de reprodução dos canais"
     Channel playback speeds file: "Ficheiro de velocidades de reprodução dos canais"
     Import channel playback speeds formats: "Formatos suportados: dados do userscript {script} (.json)"
@@ -2317,7 +2311,6 @@ About:
   Changelog: Registro de alterações
   Commit: Commit
   Matrix: Matrix
-  Email: Correio eletrónico
   Show tutorial: Mostrar tutorial
 Profile:
   Keep Data Separate: "Manter os dados separados"
@@ -3559,6 +3552,7 @@ Channels:
   Unsubscribe Selected Prompt: Remover a inscrição de {count} canal? | Remover a inscrição de {count} de canais? | Remover a inscrição de {count} canais?
   Selected Channels Hidden: '{count} deles não é mostrado com a pesquisa, o filtro ou o grupo atuais. | {count} deles não são mostrados com a pesquisa, o filtro ou o grupo atuais. | {count} deles não são mostrados com a pesquisa, o filtro ou o grupo atuais.'
   Unsubscribed From Channels: Inscrição removida de {count} canal | Inscrição removida de {count} de canais | Inscrição removida de {count} canais
+  Subscribed To Channels: 'Inscrito em {count} canal | Inscrito em {count} de canais | Inscrito em {count} canais'
   Sort By:
     Last Upload Newest: Último carregamento (mais recente)
     Last Upload Oldest: Último carregamento (mais antigo)
@@ -3569,8 +3563,12 @@ Search Bar:
   Channel Link: "Canal: {title}"
   Open in New Tabs: Abrir em novos separadores
   Videos Added to Queue: '{count} vídeo adicionado à fila | {count} de vídeos adicionados à fila | {count} vídeos adicionados à fila'
-  Videos Failed to Load: 'Não foi possível carregar {count} vídeo, que foi omitido | Não foi possível carregar {count} de vídeos, que foram omitidos | Não foi possível carregar {count} vídeos, que foram omitidos'
-  Opened Videos in Background Tabs: '{count} vídeo aberto num separador em segundo plano | {count} de vídeos abertos em separadores em segundo plano | {count} vídeos abertos em separadores em segundo plano'
+  Links Failed to Load: 'Não foi possível carregar {count} hiperligação, que foi omitida | Não foi possível carregar {count} de hiperligações, que foram omitidas | Não foi possível carregar {count} hiperligações, que foram omitidas'
+  Opened Links in Background Tabs: '{count} hiperligação aberta num separador em segundo plano | {count} de hiperligações abertas em separadores em segundo plano | {count} hiperligações abertas em separadores em segundo plano'
+  Open All in New Tabs: 'Abrir tudo em novos separadores'
+  Save Playlists: 'Guardar listas de reprodução'
+  Loading Links: 'A carregar hiperligações…'
+  Playlists Saved: '{count} lista de reprodução guardada | {count} de listas de reprodução guardadas | {count} listas de reprodução guardadas'
   Search Platform: Buscar em {platform} ou digite um URL
   Search All Platforms: Buscar em todas as plataformas ou digite um URL
 Theme Discovery:

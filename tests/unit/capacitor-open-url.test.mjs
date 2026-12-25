@@ -1,15 +1,6 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
-import { getNotificationOpenFeedItem, getNotificationOpenLiveStream, getNotificationOpenUrl } from '../../src/notificationHistory.js'
-import { shouldOpenExternalMediaUrl } from '../../src/renderer/helpers/externalMediaUrl.js'
-import { isSyncServerOidcCallbackUrl } from '../../src/renderer/helpers/sync-server-oidc.js'
-import { isTwitchSitePage } from '../../src/twitchUrls.js'
-
-const source = readFileSync('src/renderer/composables/useCapacitorIntegrations.js', 'utf8')
-const start = source.indexOf('    const openUrl = async url => {', source.indexOf('async function registerCapacitorIntegrations('))
-const fragment = source.slice(start, source.indexOf('    const backButtonHandle', start))
+import { loadCapacitorIntegrations } from '../helpers/capacitor-integrations.mjs'
 
 function urlOpener(supportsYtDlp = true, platform = 'android') {
   const youtube = []
@@ -19,41 +10,38 @@ function urlOpener(supportsYtDlp = true, platform = 'android') {
   const browserClosed = []
   const newTabs = []
   const internalPaths = []
-  const openUrl = vm.runInNewContext(`${fragment}\nopenUrl`, {
-    URL,
-    startupTabsReady: Promise.resolve(),
-    isSyncServerOidcCallbackUrl,
+  const stand = {
     Capacitor: { getPlatform: () => platform },
     Browser: { close: async () => { browserClosed.push(true) } },
-    getHomeWidgetPage: () => null,
-    getNotificationOpenUrl,
-    getNotificationOpenFeedItem,
-    getNotificationOpenLiveStream,
     openInternalPath: (route) => {
       internalPaths.push(route)
       // On a cold start, a new tab is presented only after the app's setup, which awaits the launch link.
       if (route.doCreateNewTab) return new Promise(() => {})
     },
-    handleYoutubeLink: (url, { doCreateNewTab } = {}) => {
-      youtube.push(url)
-      if (doCreateNewTab) newTabs.push(url)
-    },
-    openExternalMedia: async (url, doCreateNewTab) => {
-      externalMedia.push(url)
-      if (!doCreateNewTab) return
-      newTabs.push(url)
-      // On a cold start, a new tab is presented only after the app's setup, which awaits this.
-      await new Promise(() => {})
-    },
-    handleExternalLink: url => externalLinks.push(url),
-    shouldOpenExternalMediaUrl,
-    isTwitchSitePage,
     supportsYtDlp,
-    store: {
-      dispatch: async (...args) => { dispatched.push(args) },
-      getters: { getCurrentInvidiousInstanceUrl: 'https://invidious.example' },
-    }
-  })
+  }
+  // Starts the app with the link, which waits for what opening it waits for
+  const openUrl = async url => {
+    const { registerCapacitorIntegrations } = await loadCapacitorIntegrations({
+      store: {
+        dispatch: async (...args) => { dispatched.push(args) },
+        getters: { getCurrentInvidiousInstanceUrl: 'https://invidious.example' },
+      },
+      handleYoutubeLink: (url, { doCreateNewTab } = {}) => {
+        youtube.push(url)
+        if (doCreateNewTab) newTabs.push(url)
+      },
+      openExternalMedia: async (url, doCreateNewTab) => {
+        externalMedia.push(url)
+        if (!doCreateNewTab) return
+        newTabs.push(url)
+        // On a cold start, a new tab is presented only after the app's setup, which awaits this.
+        await new Promise(() => {})
+      },
+      handleExternalLink: url => externalLinks.push(url),
+    }, { ...stand, CapacitorApp: { getLaunchUrl: async () => ({ url }) } })
+    await registerCapacitorIntegrations(Promise.resolve())
+  }
   return { openUrl, youtube, externalMedia, externalLinks, dispatched, browserClosed, newTabs, internalPaths }
 }
 

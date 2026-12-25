@@ -70,37 +70,33 @@ ${media}
       await expect(player.locator('.shaka-resolutions .explicit-resolution').first()).toBeAttached()
       await page.evaluate(() => { window.__discardedQualityChoices = [] })
       const session = await page.context().newCDPSession(page)
-      try {
-        for (const scale of [1, 1.25]) {
-          await page.evaluate(scale => window.ftElectron.setZoomFactor(scale), scale)
-          for (let index = 0; index < 40; index++) {
-            await player.evaluate(element => {
-              const controls = element.ui.getControls()
-              for (const type of ['adaptation', 'trackschanged', 'variantchanged', 'abrstatuschanged', 'submenuopen', 'submenuclose']) {
-                for (const button of element.querySelectorAll('.shaka-resolutions button:not(.shaka-back-to-overflow-button)')) {
-                  window.__discardedQualityChoices.push(new WeakRef(button))
-                }
-                const target = type.startsWith('submenu') ? controls : controls.getPlayer()
-                target.dispatchEvent({ type })
+      for (const scale of [1, 1.25]) {
+        await page.evaluate(scale => window.ftElectron.setZoomFactor(scale), scale)
+        for (let index = 0; index < 40; index++) {
+          await player.evaluate(element => {
+            const controls = element.ui.getControls()
+            for (const type of ['adaptation', 'trackschanged', 'variantchanged', 'abrstatuschanged', 'submenuopen', 'submenuclose']) {
+              for (const button of element.querySelectorAll('.shaka-resolutions button:not(.shaka-back-to-overflow-button)')) {
+                window.__discardedQualityChoices.push(new WeakRef(button))
               }
-            })
-          }
-          await session.send('HeapProfiler.collectGarbage')
-          const retained = await page.evaluate(() => window.__discardedQualityChoices.filter(ref => ref.deref() && !ref.deref().isConnected).length)
-          console.log('Retained discarded quality choices:', { format, usePlayerMenuGrid, scale, retained })
-          expect.soft(retained).toBe(0)
+              const target = type.startsWith('submenu') ? controls : controls.getPlayer()
+              target.dispatchEvent({ type })
+            }
+          })
         }
-        await player.hover()
-        await openPlayerOptions(player)
-        await player.locator('.shaka-resolution-button').click()
-        await player.locator('.shaka-resolutions .explicit-resolution').first().click()
-        await expect.poll(() => player.evaluate(element => element.ui.getControls().getPlayer().getConfiguration().abr.enabled)).toBe(false)
-        await player.locator('.shaka-resolution-button').click()
-        await player.locator('.shaka-resolutions .shaka-enable-abr-button').click()
-        await expect.poll(() => player.evaluate(element => element.ui.getControls().getPlayer().getConfiguration().abr.enabled)).toBe(true)
-      } finally {
-        await session.detach()
+        await session.send('HeapProfiler.collectGarbage')
+        const retained = await page.evaluate(() => window.__discardedQualityChoices.filter(ref => ref.deref() && !ref.deref().isConnected).length)
+        console.log('Retained discarded quality choices:', { format, usePlayerMenuGrid, scale, retained })
+        expect.soft(retained).toBe(0)
       }
+      await player.hover()
+      await openPlayerOptions(player)
+      await player.locator('.shaka-resolution-button').click()
+      await player.locator('.shaka-resolutions .explicit-resolution').first().click()
+      await expect.poll(() => player.evaluate(element => element.ui.getControls().getPlayer().getConfiguration().abr.enabled)).toBe(false)
+      await player.locator('.shaka-resolution-button').click()
+      await player.locator('.shaka-resolutions .shaka-enable-abr-button').click()
+      await expect.poll(() => player.evaluate(element => element.ui.getControls().getPlayer().getConfiguration().abr.enabled)).toBe(true)
     })
   })
 }

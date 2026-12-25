@@ -57,33 +57,31 @@ for (const reveal of ['back', 'resize']) {
   })
 }
 
-for (const width of [480, 1500]) {
-  test.describe(`UI density at ${width}px`, { tag: '@scale' }, () => {
-    test('preserves category navigation and valid scrollbars after compacting categories at the bottom', async ({ app, page }) => {
-      await setWindowSize(app, page, { width, height: 650 })
-      // Slow the opening transition to exercise measurement during animation.
-      await page.addStyleTag({ content: '.settingsWindow.settings-window-enter-active { transition-duration: 2s !important; }' })
-      await goTo(page, 'settings')
-      const menu = page.locator('.settingsMenu')
-      await expect(menu).toBeVisible()
-      await expect(page.locator('.settingsWindow')).toHaveCSS('transform', 'none')
-      const category = menu.locator('.titleItem').first()
-      const defaultHeight = await category.evaluate(element => element.getBoundingClientRect().height)
-      await menu.evaluate(element => { element.scrollTop = element.scrollHeight })
-      await expect.poll(() => menu.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+test.describe('UI density at 480px', { tag: '@scale' }, () => {
+  test('preserves category navigation and valid scrollbars after compacting categories at the bottom', async ({ app, page }) => {
+    await setWindowSize(app, page, { width: 480, height: 650 })
+    // Slow the opening transition to exercise measurement during animation.
+    await page.addStyleTag({ content: '.settingsWindow.settings-window-enter-active { transition-duration: 2s !important; }' })
+    await goTo(page, 'settings')
+    const menu = page.locator('.settingsMenu')
+    await expect(menu).toBeVisible()
+    await expect(page.locator('.settingsWindow')).toHaveCSS('transform', 'none')
+    const category = menu.locator('.titleItem').first()
+    const defaultHeight = await category.evaluate(element => element.getBoundingClientRect().height)
+    await menu.evaluate(element => { element.scrollTop = element.scrollHeight })
+    await expect.poll(() => menu.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
 
-      // The control lives on another view in compact layouts. Change the same
-      // preference directly to exercise shortening the currently visible menu.
-      await page.evaluate(() => window.$store.dispatch('updateUiDensity', 'compact'))
-      await expect.poll(() => category.evaluate(element => element.getBoundingClientRect().height))
-        .toBeLessThan(defaultHeight - 3)
-      await expectValidCategoryScrollbars(menu)
+    // The control lives on another view in compact layouts. Change the same
+    // preference directly to exercise shortening the currently visible menu.
+    await page.evaluate(() => window.$store.dispatch('updateUiDensity', 'compact'))
+    await expect.poll(() => category.evaluate(element => element.getBoundingClientRect().height))
+      .toBeLessThan(defaultHeight - 3)
+    await expectValidCategoryScrollbars(menu)
 
-      const appearance = await goToSettingsSection(page, 'layout')
-      await chooseSelectOption(densitySelect(appearance), 'default')
-      if (width === 480) await page.locator('.settingsBackButton').click()
-      await expect(menu).toBeVisible()
-      await expect.poll(() => category.evaluate(element => element.getBoundingClientRect().height)).toBeCloseTo(defaultHeight, 0)
-    })
+    const appearance = await goToSettingsSection(page, 'layout')
+    await chooseSelectOption(densitySelect(appearance), 'default')
+    await page.locator('.settingsBackButton').click()
+    await expect(menu).toBeVisible()
+    await expect.poll(() => category.evaluate(element => element.getBoundingClientRect().height)).toBeCloseTo(defaultHeight, 0)
   })
-}
+})

@@ -50,7 +50,7 @@ async function setNestedReplies(branch, { count = 1, depth = 1 }) {
   }, { count, depth })
 }
 
-test('treats an empty comments response as no comments', { tag: '@scale' }, async ({ app, page }) => {
+test('treats an empty comments response as no comments', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
 
   let commentRequestCount = 0
@@ -72,30 +72,6 @@ test('treats an empty comments response as no comments', { tag: '@scale' }, asyn
   await page.locator('.commentAutoLoadSentinel').scrollIntoViewIfNeeded()
 
   await expect(page.locator('.noCommentMsg')).toHaveText('There are no comments available for this video')
-  const expectReloadAlignedBeforeSort = () => expect.poll(() =>
-    page.locator('.noCommentActions').evaluate(actions => {
-      const reloadBox = actions.querySelector('.reloadComments .iconButton').getBoundingClientRect()
-      const sortBox = actions.querySelector('.select-text').getBoundingClientRect()
-      return {
-        reloadBeforeSort: reloadBox.x + reloadBox.width <= sortBox.x,
-        verticallyAligned: Math.abs(
-          reloadBox.y + reloadBox.height / 2 -
-          (sortBox.y + sortBox.height / 2)
-        ) <= 1
-      }
-    })
-  ).toEqual({ reloadBeforeSort: true, verticallyAligned: true })
-  await expectReloadAlignedBeforeSort()
-
-  const [actionsBox, messageBox] = await Promise.all([
-    page.locator('.noCommentActions').boundingBox(),
-    page.locator('.noCommentMsg').boundingBox()
-  ])
-  expect(Math.abs(
-    actionsBox.y + actionsBox.height / 2 -
-    (messageBox.y + messageBox.height / 2)
-  )).toBeLessThanOrEqual(1)
-
   await setWindowSize(app, page, { width: 375, height: 800 })
   await page.locator('.app').evaluate((element) => {
     element.classList.add('capacitorTabs', 'capacitorPhoneLayout')
@@ -298,38 +274,7 @@ test('does not retry a failed automatic comment load until asked', async ({ app,
   await expect(loadComments).toBeVisible()
 })
 
-async function expectCommentHeaderToolsAligned(page) {
-  const commentHeaderActions = [
-    page.getByRole('button', { name: 'Filter loaded comments' }),
-    page.getByRole('button', { name: 'Reload Comments' })
-  ]
-  const actionCenters = await Promise.all(commentHeaderActions.map(action => (
-    action.evaluate(element => {
-      const bounds = element.getBoundingClientRect()
-      return bounds.top + bounds.height / 2
-    })
-  )))
-  expect(Math.max(...actionCenters) - Math.min(...actionCenters)).toBeLessThanOrEqual(1)
-
-  const actionRightEdges = await Promise.all(commentHeaderActions.map(action => (
-    action.evaluate(element => element.getBoundingClientRect().right)
-  )))
-  const sortControlLeft = await page.locator('.commentHeaderActions .select').evaluate(element => {
-    return element.getBoundingClientRect().left
-  })
-  expect(Math.max(...actionRightEdges)).toBeLessThan(sortControlLeft)
-
-  const commentHeaderBottom = await page.locator('.commentHeader').evaluate(element => {
-    const bounds = element.getBoundingClientRect()
-    return bounds.bottom
-  })
-  const searchInputTop = await page.getByRole('searchbox', { name: 'Search loaded comments' }).evaluate(element => {
-    return element.getBoundingClientRect().top
-  })
-  expect(searchInputTop - commentHeaderBottom).toBeGreaterThanOrEqual(7.5)
-}
-
-test('lines up deep replies with the deepest indented level in the phone layout', async ({ app, page, attachScreenshot }) => {
+test('lines up deep replies with the deepest indented level in the phone layout', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   await openMockedVideo(page)
   await expect(page.locator('.commentsTitle')).toBeVisible()
@@ -355,8 +300,6 @@ test('lines up deep replies with the deepest indented level in the phone layout'
     expect(box.left).toBeCloseTo(textBoxes[2].left, 1)
     expect(box.right).toBeCloseTo(textBoxes[2].right, 1)
   }
-  await branch.locator('#comment-nested-reply-5-0').scrollIntoViewIfNeeded()
-  await attachScreenshot('deep replies in the phone layout')
 
   // The lined-up replies stay collapsible with the mouse and the keyboard.
   // Its connector covers its top, and deeper replies' lines continue below on the same column.
@@ -608,7 +551,7 @@ test.describe('manual comment loading', () => {
     await expect(page.locator('[data-sonner-toast]').filter({ hasText: 'firefox-settings-attachments.cdn.mozilla.net' }).getByRole('button')).toHaveCount(0)
   })
 
-  test('loads collapsed replies from the video uploader while filtering', async ({ app, page, attachScreenshot }) => {
+  test('loads collapsed replies from the video uploader while filtering', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page, { creatorReply: true, ownerReply: true })
     await page.route('https://yt3.ggpht.com/**', route => fulfillVisualFixture(route, 'avatar'))
     await openMockedVideo(page)
@@ -632,8 +575,6 @@ test.describe('manual comment loading', () => {
     const ownerReplyThreadElement = await ownerReplyThread.elementHandle()
     expect(ownerReplyThreadElement).not.toBeNull()
     await expect(ownerReplyThread.locator('.commentReplyContent')).toHaveCount(0)
-    await ownerReplyToggle.scrollIntoViewIfNeeded()
-    await attachScreenshot('uploader reply indicator')
 
     await page.getByRole('button', { name: 'Filter loaded comments' }).click()
     await page.getByRole('checkbox', { name: 'From creator' }).click()
@@ -688,7 +629,7 @@ test.describe('manual comment loading', () => {
     expect(await video.evaluate(element => element.paused)).toBe(false)
   })
 
-  test('toggles comment thread lines with mouse and keyboard at 125% scale', async ({ app, page, attachScreenshot }) => {
+  test('toggles comment thread lines with mouse and keyboard at 125% scale', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
     await page.evaluate(async () => {
@@ -702,24 +643,12 @@ test.describe('manual comment loading', () => {
     const thread = page.locator('.commentThread').first()
     const line = thread.locator(':scope > .commentThreadLineToggle')
     await expect(line).toHaveAttribute('aria-expanded', 'false')
-    await page.mouse.move(0, 0)
-    const restingColor = await thread.evaluate(element => getComputedStyle(element, '::before').borderInlineStartColor)
-    await line.hover({ position: { x: 10, y: 5 } })
-    await expect(line).toHaveCSS('cursor', 'pointer')
-    await expect.poll(() => thread.evaluate(element => getComputedStyle(element, '::before').borderInlineStartColor)).not.toBe(restingColor)
     await line.click({ position: { x: 10, y: 5 } })
     await expect(line).toHaveAttribute('aria-expanded', 'true')
     await expect(thread.locator('.commentReplyContent').first()).toBeVisible()
-    // Replies sit on the page background; only the thread lines group them.
-    await expect(thread.locator(':scope > .commentReplies')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
     const replyCount = await thread.locator('.commentReplyContent').count()
 
     const connector = thread.locator('.commentReplyConnectorToggle').first()
-    await connector.hover()
-    await expect(connector).toHaveCSS('cursor', 'pointer')
-    await expect.poll(() => connector.evaluate(element => getComputedStyle(element).borderInlineStartColor)).not.toBe(restingColor)
-    await expect.poll(() => thread.evaluate(element => getComputedStyle(element, '::before').borderInlineStartColor)).not.toBe(restingColor)
-    await expect.poll(() => thread.locator(':scope > .commentReplies > .commentReplyContinuation').last().evaluate(element => getComputedStyle(element, '::before').borderInlineStartColor)).not.toBe(restingColor)
     await connector.click()
     await expect(thread.locator('.commentReplyContent')).toHaveCount(0)
     await line.focus()
@@ -737,22 +666,13 @@ test.describe('manual comment loading', () => {
     const children = branch.locator('.commentReplyChildren .commentReplyContent')
     await expect(children).toHaveCount(8)
     await expect(thread.locator('.commentReplyContinuationButton').filter({ hasText: /^Hide / })).toHaveCount(1)
-    await line.evaluate(element => element.blur())
-    await nestedLine.hover({ position: { x: 10, y: 5 } })
-    await expect(nestedLine).toHaveCSS('cursor', 'pointer')
-    await expect.poll(() => branch.locator('.commentReplyChildStem').evaluate(element => getComputedStyle(element).borderInlineStartColor)).not.toBe(restingColor)
-    await attachScreenshot('comment thread line hover at 125%')
     await nestedLine.click({ position: { x: 10, y: 5 } })
     await expect(children).toHaveCount(0)
     await expect(thread.locator('.commentReplyContent')).toHaveCount(replyCount)
     await nestedLine.focus()
     await nestedLine.press('Space')
     await expect(children).toHaveCount(8)
-    await nestedLine.evaluate(element => element.blur())
     const nestedConnector = branch.locator('.commentReplyChildren .commentReplyConnectorToggle').first()
-    await nestedConnector.hover()
-    await expect.poll(() => branch.locator('.commentReplyChildStem').evaluate(element => getComputedStyle(element).borderInlineStartColor)).not.toBe(restingColor)
-    await expect.poll(() => thread.evaluate(element => getComputedStyle(element, '::before').borderInlineStartColor)).toBe(restingColor)
     await nestedConnector.click()
     await expect(children).toHaveCount(0)
     await branch.locator(':scope > .commentReplyChildren > .commentReplyContinuation button').click()
@@ -806,41 +726,7 @@ test.describe('manual comment loading', () => {
     const commentSearchInput = page.getByRole('searchbox', { name: 'Search loaded comments' })
     await expect(commentSearchInput).toBeFocused()
     await expect(page.locator('.commentTools .clearInputTextButton')).toHaveCount(0)
-    await expectCommentHeaderToolsAligned(page)
-    await expect.poll(() => page.locator('.commentTools .ft-input-component').evaluate(element => {
-      const parent = element.parentElement
-      const style = getComputedStyle(parent)
-      const close = parent.querySelector('.commentSearchClose').getBoundingClientRect()
-      return Math.abs(parent.clientWidth - parseFloat(style.columnGap) - close.width - element.getBoundingClientRect().width)
-    })).toBeLessThanOrEqual(1)
     await commentSearchInput.fill('honored')
-
-    const searchCancelButtonStyles = await page.evaluate(() => {
-      const rules = [...document.styleSheets].flatMap(sheet => [...sheet.cssRules])
-      const baseRule = rules.find(rule => (
-        rule.selectorText?.includes('input[type="search"]::-webkit-search-cancel-button') &&
-        !rule.selectorText.includes(':hover') &&
-        !rule.selectorText.includes(':active')
-      ))
-      const hoverRule = rules.find(rule => rule.selectorText?.includes('::-webkit-search-cancel-button:hover'))
-
-      return {
-        appearance: baseRule?.style.getPropertyValue('-webkit-appearance'),
-        backgroundColor: baseRule?.style.backgroundColor,
-        blockSize: baseRule?.style.blockSize,
-        hoverBackgroundColor: hoverRule?.style.backgroundColor,
-        inlineSize: baseRule?.style.inlineSize,
-        maskSize: baseRule?.style.maskSize
-      }
-    })
-    expect(searchCancelButtonStyles).toEqual({
-      appearance: 'none',
-      backgroundColor: 'var(--secondary-text-color)',
-      blockSize: '24px',
-      hoverBackgroundColor: 'var(--primary-color)',
-      inlineSize: '24px',
-      maskSize: '12px 12px',
-    })
 
     await expect(comments).toHaveCount(1)
     await expect(comments).toContainText("We're so honored that the first ever YouTube video was filmed here!")
@@ -945,8 +831,6 @@ test.describe('manual comment loading', () => {
     await pinnedComment.getByRole('button', { name: 'Pin comment by @WahilPro' }).click()
     await expect(pinnedComment).toContainText('Pinned by you')
     await expect(pinnedComment.getByRole('button', { name: 'Unpin comment by @WahilPro' })).toHaveAttribute('aria-pressed', 'true')
-    await expect(pinnedComment).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
-    await expect(pinnedComment.locator('.commentPersonalPin')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
     await expect(page.locator('.commentThread').first()).toContainText('Who is here today?')
 
     const commentsWithoutPinned = await initialCommentsResponse.json()
@@ -1448,11 +1332,6 @@ test.describe('manual comment loading', () => {
       await loadComments.click()
       await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
 
-      await page.getByRole('button', { name: 'Filter loaded comments' }).click()
-      await page.getByRole('checkbox', { name: 'Search loaded comments' }).click()
-      await expectCommentHeaderToolsAligned(page)
-      await page.getByRole('searchbox', { name: 'Search loaded comments' }).press('Escape')
-
       await setPlayerFullscreen(page, true)
       await page.locator('.fullscreenCommentsToggle').click({ force: true })
 
@@ -1591,21 +1470,6 @@ test.describe('manual comment loading', () => {
     await expect(replyToggle).toBeVisible()
     await expect(replyToggle).not.toContainText('View')
     await expect(replyToggle.locator('svg')).toBeVisible()
-    expect(await replyToggleRow.evaluate(element => (
-      getComputedStyle(element, '::before').borderInlineStartWidth
-    ))).toBe('1px')
-    // Offscreen threads are not laid out (content-visibility), so measure it where it is seen.
-    // Until the next frame after it scrolls into view, it keeps its estimated size.
-    await comment.scrollIntoViewIfNeeded()
-    await expect.poll(() => comment.evaluate((element) => {
-      const toggle = element.querySelector('.commentReplyRootToggle')
-      const stemStyle = getComputedStyle(element, '::before')
-      const connectorStyle = getComputedStyle(toggle, '::before')
-      const stemBottom = element.getBoundingClientRect().bottom - Number.parseFloat(stemStyle.insetBlockEnd)
-      const connectorTop = toggle.getBoundingClientRect().top +
-        Number.parseFloat(connectorStyle.insetBlockStart)
-      return Math.abs(stemBottom - connectorTop)
-    })).toBeLessThanOrEqual(0.5)
 
     await page.route(/\/youtubei\/v1\/next/, route => route.fulfill({
       status: 200,

@@ -22,6 +22,11 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
     /** @private */
     this.mousePressed = false
     /**
+     * Whether a finger or a mouse makes the current change, rather than a key or a screen reader.
+     * @private
+     */
+    this.pointerChange = false
+    /**
      * Whether a mouse drag keeps the controls shown.
      * @private
      */
@@ -172,6 +177,7 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
     this.clearLayoutCache()
     if (fromTouchEvent) this.cancelPreviewHiding()
     this.cancelTime = this.video.currentTime
+    this.pointerChange = fromTouchEvent || this.mousePressed
     super.onChangeStart(fromTouchEvent)
     this.dragStartValue = this.getValue()
     this.lastDragValue = this.getValue()
@@ -284,6 +290,9 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
     this.dragStartValue = null
     this.hideSeekPreview()
     this.clearLayoutCache()
+    // Shaka hides the time after a touch, a key press, and once a mouse leaves
+    // the bar, but would keep it up after a change by a screen reader.
+    if (!this.pointerChange) this.hidePreviewTime()
     if (this.stopKeepingControlsShown()) {
       // Shaka hides the time when the pointer leaves the bar, which the drag may already have done.
       if (!this.container.matches(':hover')) this.hidePreviewTime()

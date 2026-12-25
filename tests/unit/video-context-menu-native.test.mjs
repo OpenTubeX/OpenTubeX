@@ -95,25 +95,6 @@ test('Electron and secure web pages merge thumbnail and selected-text actions in
   }
 })
 
-test('ordinary card targets retain the video menu, including with a selection elsewhere', () => {
-  for (const unrelatedSelection of [false, true]) {
-    const { event, dispatched } = openMenu({ unrelatedSelection })
-    assert.equal(event.defaultPrevented, true)
-    assert.equal(dispatched[0].type, 'opentubex:context-menu')
-  }
-})
-
-test('touch hold uses the shared bottom menu for media on Capacitor', () => {
-  const { event, dispatched, mobileMenus, haptics } = openMenu({ capacitor: true, media: 'img', touch: true })
-  assert.equal(event.defaultPrevented, true)
-  assert.equal(event.propagationStopped, true)
-  assert.equal(dispatched.length, 0)
-  assert.equal(mobileMenus.length, 1)
-  assert.equal(mobileMenus[0].title, 'Test video')
-  assert.equal(mobileMenus[0].actions.value[0].label, 'Play Next')
-  assert.equal(haptics.length, 1)
-})
-
 test('Android video menus share a public video URL and omit private playlist IDs', async () => {
   const start = source.indexOf('const videoContextMenuItems = computed(')
   const menuSource = source.slice(start, source.indexOf('const phoneLayout', start))
@@ -149,6 +130,7 @@ for (const { capacitor, phone } of [
     const dispatched = []
     const mobileMenus = []
     const items = { value: [{ label: 'Play Next' }] }
+    const button = { focus () {} }
     const context = {
       process: { env: { IS_CAPACITOR: capacitor } },
       PHONE_LAYOUT_QUERY: '(max-width: 600px), (max-height: 600px)',
@@ -158,17 +140,7 @@ for (const { capacitor, phone } of [
       sheetVideoContextMenuItems: items,
       mobileThumbnailActions: { value: [] },
       openMobileContextActions: menu => mobileMenus.push(menu),
-      videoMenuButton: {
-        value: {
-          $el: {
-            querySelector: () => ({
-              focus () {},
-              getBoundingClientRect: () => ({ left: 10, right: 30, bottom: 40 })
-            })
-          }
-        }
-      },
-      document: { body: { dir: 'ltr' } },
+      videoMenuButton: { value: { $el: { querySelector: () => button } } },
       window: {
         dispatchEvent: event => dispatched.push(event),
         matchMedia: () => ({ matches: phone })
@@ -187,8 +159,7 @@ for (const { capacitor, phone } of [
       assert.equal(mobileMenus.length, 0)
       assert.equal(dispatched[0].type, 'opentubex:context-menu')
       assert.equal(dispatched[0].detail.items, items)
-      assert.equal(dispatched[0].detail.x, 10)
-      assert.equal(dispatched[0].detail.y, 40)
+      assert.equal(dispatched[0].detail.trigger, button, 'the menu follows its button')
     }
   })
 }

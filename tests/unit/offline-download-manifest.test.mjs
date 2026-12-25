@@ -1,45 +1,100 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { runInNewContext } from 'node:vm'
 import { createPlaybackRecovery } from '../../src/renderer/views/Watch/playbackRecovery.js'
-import { loadVideoInfoLoadMethods } from '../helpers/watch-video-info-load.mjs'
-import { watchMembers, watchSource as source } from '../helpers/watch-source.mjs'
+import { loadLocalVideo } from '../helpers/watch-local-load.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
 
-const connectionHandler = watchMembers('handleDownloadConnectionChange')
+const { methods } = await loadWatch({ console: { error() {} } })
+const { handleDownloadConnectionChange } = methods
 
-for (const expression of ['createLocalDashManifest(result, true)', 'createLocalDashManifest(result)', 'createInvidiousDashManifest(result)']) {
-  test(`late ${expression} does not replace downloaded audio after connection loss`, async () => {
-    const awaitIndex = source.indexOf(`await this.${expression}`)
-    assert.notEqual(awaitIndex, -1)
-    const start = source.lastIndexOf('\n', awaitIndex) + 1
-    const end = source.indexOf('this.manifestMimeType = MANIFEST_TYPE_DASH', awaitIndex) + 'this.manifestMimeType = MANIFEST_TYPE_DASH'.length
-    const { load, handleDownloadConnectionChange } = runInNewContext(`({
-      ${connectionHandler}
-      async load(loadGeneration, videoId) {
-        ${source.slice(start, end)}
-      }
-    })`, { result: {}, MANIFEST_TYPE_DASH: 'application/dash+xml' })
+const createLoadingWatch = () => ({
+  handleDownloadConnectionChange,
+  abortAutoplayCountdown() {},
+  localFilePlayback: false,
+})
+/** @this {Record<string, any>} */
+function isCurrentVideoLoad(generation) {
+  return generation === this.videoLoadGeneration
+}
+/** @this {Record<string, any>} */
+function finishDownloadedPlaybackWithoutMetadata() {
+  this.manifestSrc = 'content://downloads/document/audio'
+  this.manifestMimeType = 'audio/mp4'
+  this.localFilePlayback = true
+  this.isLoading = false
+  return true
+}
+
+function loadLocal(watch, createLocalDashManifest, ended) {
+  return loadLocalVideo({
+    playability_status: { status: 'OK' },
+    basic_info: { title: 'Video', duration: 42, is_post_live_dvr: ended, start_timestamp: new Date(0) },
+    page: [],
+    streaming_data: { formats: [], adaptive_formats: [{ url: 'https://example.com/video' }], dash_manifest_url: 'https://example.com/remote.mpd' },
+  }, { watch, createLocalDashManifest, isCurrentVideoLoad, finishDownloadedPlaybackWithoutMetadata })
+}
+
+async function loadInvidious(watch, createInvidiousDashManifest) {
+  const { methods } = await loadWatch({
+    initializeNetworkRecovery: () => ({ ready: Promise.resolve() }),
+    getConnectionState: () => 'online',
+    invidiousGetVideoInformation: async () => ({
+      title: 'Video',
+      authorThumbnails: [],
+      recommendedVideos: [],
+      captions: [],
+      videoThumbnails: [{ url: '/thumbnail.jpg' }],
+      adaptiveFormats: [{ url: 'https://example.com/video?expire=1' }],
+      formatStreams: [],
+      lengthSeconds: 42,
+    }),
+    buildCaptionList: () => [],
+    sortCaptions: captions => captions,
+    console: { error: error => assert.fail(error) },
+  })
+  await methods.getVideoInformationInvidious.call(Object.assign(watch, {
+    ...methods,
+    createInvidiousDashManifest,
+    isCurrentVideoLoad,
+    finishDownloadedPlaybackWithoutMetadata,
+    firstLoad: true,
+    videoLoadGeneration: 0,
+    tabRoute: { params: { id: 'downloaded1' } },
+    currentInvidiousInstanceUrl: 'https://invidious.example',
+    hideVideoLikesAndDislikes: true,
+    backendPreference: 'invidious',
+    $store: { commit() {}, getters: {} },
+    getAfterPlaybackStarts: () => async () => {},
+    getSponsorBlockCommunityChapters: async () => [],
+    holdCurrentMedia: () => null,
+    settleDownloadedPlaybackFallback: () => false,
+    scheduleDownloadedPlaybackFallback() {},
+    setTabAvatar() {},
+    updateSubscriptionDetails() {},
+    initializePlaybackRate() {},
+    initializeVideoQuality() {},
+    updateTitle() {},
+    updateShortsPlayerState() {},
+    resolveVrProjection: async () => null,
+    applyDownloadedPlaybackSource: () => false,
+  }))
+}
+
+for (const [name, load] of [
+  ['manifest of an ended stream', (watch, createManifest) => loadLocal(watch, createManifest, true)],
+  ['manifest of a video', (watch, createManifest) => loadLocal(watch, createManifest, false)],
+  ['Invidious manifest', loadInvidious],
+]) {
+  test(`a late ${name} does not replace downloaded audio after connection loss`, async () => {
+    const watch = createLoadingWatch()
     let resolveManifest
-    const createManifest = () => new Promise(resolve => { resolveManifest = resolve })
-    const watch = {
-      load,
-      handleDownloadConnectionChange,
-      abortAutoplayCountdown() {},
-      videoLoadGeneration: 1,
-      isLoading: true,
-      localFilePlayback: false,
-      createLocalDashManifest: createManifest,
-      createInvidiousDashManifest: createManifest,
-      isCurrentVideoLoad(generation) { return generation === this.videoLoadGeneration },
-      finishDownloadedPlaybackWithoutMetadata() {
-        this.manifestSrc = 'content://downloads/document/audio'
-        this.manifestMimeType = 'audio/mp4'
-        this.localFilePlayback = true
-        this.isLoading = false
-        return true
-      },
-    }
-    const pendingLoad = watch.load(1, 'downloaded1')
+    let pendingLoad
+    await new Promise(resolve => {
+      pendingLoad = load(watch, () => {
+        resolve()
+        return new Promise(resolve => { resolveManifest = resolve })
+      })
+    })
     watch.handleDownloadConnectionChange({ detail: 'offline' })
     resolveManifest('data:application/dash+xml,online-manifest')
     await pendingLoad
@@ -49,35 +104,17 @@ for (const expression of ['createLocalDashManifest(result, true)', 'createLocalD
 }
 
 test('a stale failed DVR manifest does not fall back to an online source', async () => {
-  const awaitIndex = source.indexOf('await this.createLocalDashManifest(result, true)')
-  const start = source.lastIndexOf('try {', awaitIndex)
-  const end = source.indexOf('          if (useRemoteManifest)', awaitIndex)
-  const { load } = runInNewContext(`({
-    async load(loadGeneration, videoId) {
-      let useRemoteManifest = true
-      ${source.slice(start, end).replace(/\s*}\s*}\s*$/, '')}
-      return useRemoteManifest
-    }
-  })`, { result: {}, MANIFEST_TYPE_DASH: 'application/dash+xml', console: { error() {} } })
-  let rejectManifest
-  const watch = {
-    load,
-    videoLoadGeneration: 1,
-    createLocalDashManifest: () => new Promise((resolve, reject) => { rejectManifest = reject }),
-    isCurrentVideoLoad(generation) { return generation === this.videoLoadGeneration },
-  }
-  const pendingLoad = watch.load(1, 'downloaded1')
-  watch.videoLoadGeneration++
-  rejectManifest(new Error('offline'))
-  assert.equal(await pendingLoad, undefined, 'a superseded load must return before selecting a remote fallback')
+  const watch = createLoadingWatch()
+  await loadLocal(watch, async () => {
+    watch.videoLoadGeneration++
+    throw new Error('offline')
+  }, true)
+  assert.equal(watch.manifestSrc, undefined, 'a superseded load must return before selecting a remote fallback')
 })
 
 test('late recovery completion after a failed load does not restart downloaded playback', async () => {
   // Both backends' loaders end in this when they fail
-  const { handleVideoInfoError } = loadVideoInfoLoadMethods({ console: { error() {} } })
-  const { handleDownloadConnectionChange } = runInNewContext(`({
-    ${connectionHandler}
-  })`)
+  const { handleVideoInfoError } = methods
   let resolveRecovery
   let localLoads = 0
   const watch = {
@@ -112,9 +149,7 @@ test('finishing an IP recovery script cannot reload a superseded offline downloa
   let resolveScript
   let reloads = 0
   let forgotten = 0
-  const { runIpBlockRecoveryScriptAndReload } = runInNewContext(`({
-    ${watchMembers('runIpBlockRecoveryScriptAndReload')}
-  })`, {
+  const { methods: { runIpBlockRecoveryScriptAndReload } } = await loadWatch({
     process: { env: { IS_ELECTRON: true } },
     window: {
       ftElectron: {

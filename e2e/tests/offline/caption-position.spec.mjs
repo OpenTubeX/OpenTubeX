@@ -12,7 +12,7 @@ test.use({
   }
 })
 
-test('scales every word of word-timed captions by the font size once', { tag: '@scale' }, async ({ app, page, attachScreenshot }) => {
+test('scales every word of word-timed captions by the font size once', { tag: '@scale' }, async ({ app, page }) => {
   await mockPlayableWatchPage(app, page, {
     captionText: '<c>Every</c><c> word</c><c> keeps</c>\n<c>the</c><c> same</c><c> size</c>'
   })
@@ -39,10 +39,9 @@ test('scales every word of word-timed captions by the font size once', { tag: '@
       return lineRects.some(rect => top >= rect.top - 0.5 && bottom <= rect.bottom + 0.5)
     })
   })).toBe(true)
-  await attachScreenshot('word-timed captions at 200% font size')
 })
 
-test('sizes captions relative to the player in fullscreen and full window', { tag: '@scale' }, async ({ app, page, attachScreenshot }) => {
+test('sizes captions relative to the player in fullscreen and full window', { tag: '@scale' }, async ({ app, page }) => {
   await mockPlayableWatchPage(app, page, { captionText: 'Sized with the player' })
   const video = await openMockedVideo(page)
   await video.evaluate(element => element.pause())
@@ -67,7 +66,6 @@ test('sizes captions relative to the player in fullscreen and full window', { ta
   await setPlayerFullscreen(page, true)
   await expect.poll(async () => (await measure()).playerHeight).toBeGreaterThan(windowedHeight)
   await expect.poll(shareOfPlayer).toBeCloseTo(27 / 540, 3)
-  await attachScreenshot('captions at 135% in fullscreen')
   await setPlayerFullscreen(page, false)
 
   await page.locator('body').press('s')

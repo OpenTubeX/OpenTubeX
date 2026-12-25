@@ -51,7 +51,6 @@ Right-click or hold to see history: Za ogled zgodovine kliknite z desno tipko al
 Resize Tab Bar: Spremeni velikost vrstice z zavihki
 Resize Panel: Spremeni velikost plošče
 Go to page: Pojdi na stran {page}
-Close Banner: Zapri pasico
 Find in page: Najdi na strani
 Previous match: Prejšnji zadetek
 Next match: Naslednji zadetek
@@ -70,6 +69,8 @@ Global:
   Counts:
     Video Count: '{count} videoposnetek | {count} videoposnetka | {count} videoposnetki | {count} videoposnetkov'
     Channel Count: '{count} kanal | {count} kanala | {count} kanali | {count} kanalov'
+    Playlist Count: '{count} seznam predvajanja | {count} seznama predvajanja | {count} seznami predvajanja | {count} seznamov predvajanja'
+    Hashtag Count: '{count} ključnik | {count} ključnika | {count} ključniki | {count} ključnikov'
     Subscriber Count: '{count} naročnik | {count} naročnika | {count} naročniki | {count} naročnikov'
     View Count: '{count} ogled | {count} ogleda | {count} ogledi | {count} ogledov'
     Like Count: '{count} všeček | {count} všečka | {count} všečki | {count} všečkov'
@@ -88,8 +89,12 @@ Search Bar:
   Channel Link: "Kanal: {title}"
   Open in New Tabs: Odpri v novih zavihkih
   Videos Added to Queue: '{count} videoposnetek dodan v čakalno vrsto | {count} videoposnetka dodana v čakalno vrsto | {count} videoposnetki dodani v čakalno vrsto | {count} videoposnetkov dodanih v čakalno vrsto'
-  Videos Failed to Load: '{count} videoposnetka ni bilo mogoče naložiti, zato je bil izpuščen | {count} videoposnetkov ni bilo mogoče naložiti, zato sta bila izpuščena | {count} videoposnetkov ni bilo mogoče naložiti, zato so bili izpuščeni | {count} videoposnetkov ni bilo mogoče naložiti, zato so bili izpuščeni'
-  Opened Videos in Background Tabs: '{count} videoposnetek odprt v zavihku v ozadju | {count} videoposnetka odprta v zavihkih v ozadju | {count} videoposnetki odprti v zavihkih v ozadju | {count} videoposnetkov odprtih v zavihkih v ozadju'
+  Links Failed to Load: '{count} povezave ni bilo mogoče naložiti, zato je bila izpuščena | {count} povezav ni bilo mogoče naložiti, zato sta bili izpuščeni | {count} povezav ni bilo mogoče naložiti, zato so bile izpuščene | {count} povezav ni bilo mogoče naložiti, zato so bile izpuščene'
+  Opened Links in Background Tabs: '{count} povezava odprta v ozadju | {count} povezavi odprti v zavihkih v ozadju | {count} povezave odprte v zavihkih v ozadju | {count} povezav odprtih v zavihkih v ozadju'
+  Open All in New Tabs: 'Odpri vse v novih zavihkih'
+  Save Playlists: 'Shrani sezname predvajanja'
+  Loading Links: 'Nalaganje povezav…'
+  Playlists Saved: '{count} seznam predvajanja shranjen | {count} seznama predvajanja shranjena | {count} seznami predvajanja shranjeni | {count} seznamov predvajanja shranjenih'
   Search Platform: Išči na {platform}/pojdi na URL naslov
   Search All Platforms: Išči na vseh platformah/pojdi na URL naslov
 Search character limit: Iskalna poizvedba presega omejitev {searchCharacterLimit} znakov
@@ -379,8 +384,6 @@ Subscriptions:
     Channel Already Followed: Ta kanal že spremljate.
     Channel Could Not Be Loaded: Kanala ni bilo mogoče naložiti.
     No Platform Channels: Ne spremljate še nobenega kanala na platformi {platform}.
-    Unfollow Channel: Prenehaj spremljati {channel}
-    Go To Channel: Pojdi na kanal {channel}
     Follow: Spremljaj
     Following: Spremljate
     Clips: Izrezki
@@ -502,11 +505,9 @@ User Playlists:
       Video has been removed: Videoposnetek je odstranjen
       Video has been removed. Click here to undo.: Videoposnetek je odstranjen. Kliknite tukaj za razveljavitev.
       There was a problem with removing this video: Pri odstranjevanju videoposnetka je prišlo do težave
-      This playlist is already being used for quick bookmark.: Ta seznam predvajanja se že uporablja za hitri zaznamek.
       This playlist is now used for quick bookmark: Ta seznam predvajanja se zdaj uporablja za hitri zaznamek
       This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo: Ta seznam predvajanja se zdaj uporablja za hitri zaznamek namesto {oldPlaylistName}. Kliknite tukaj za razveljavitev
       Reverted to use {oldPlaylistName} for quick bookmark: Za hitri zaznamek se znova uporablja {oldPlaylistName}
-      Some videos in the playlist are not loaded yet. Click here to copy anyway.: Nekateri videoposnetki na seznamu predvajanja še niso naloženi. Kliknite tukaj, če jih želite vseeno kopirati.
       Playlist name cannot be empty. Please input a name.: Ime seznama predvajanja ne sme biti prazno. Vnesite ime.
       Playlist has been updated.: Seznam predvajanja je posodobljen.
       There was an issue with updating this playlist.: Pri posodabljanju seznama predvajanja je prišlo do težave.
@@ -756,7 +757,6 @@ Settings:
       Network: omrežje
       Disk: disk
     Label: Zmogljivost
-  Return to Settings Menu: Nazaj v meni z nastavitvami
   Restart Required: 'Potreben je ponovni zagon'
   General Settings:
     Vim Navigation:
@@ -1523,7 +1523,6 @@ Settings:
       Audio: Zvok
       Video: Video
       Seek Bar and Overlay: Vrstica za previjanje in prekrivanje
-      Casting: Predvajanje v napravah
       Volume Boost Description: Ojača tihe videoposnetke
       Mono Audio Description: Predvaja oba zvočna kanala v vsakem ušesu
       Music Mode Description: Predvaja pri 1× in začne videoposnetke od začetka
@@ -1683,10 +1682,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Zaznana različica FFmpeg/FFprobe: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg še ni prenesen. Za prenos kliknite spodnji gumb.
     System FFmpeg Missing Warning: Orodja FFmpeg ni bilo mogoče najti v sistemu. Potrebno je za združevanje slike in zvoka ter pretvorbo zvoka. Namestite ga, spodaj nastavite pot po meri ali kot vir izberite »Upravlja OpenTubeX«.
-    Download FFmpeg: Prenesi FFmpeg
-    Update FFmpeg: Posodobi FFmpeg
     Checking FFmpeg: Preverjanje FFmpeg…
-    Downloading FFmpeg: Prenašanje FFmpeg…
     Detected FFprobe Version Template: 'Zaznana različica FFprobe: {version}'
     FFprobe Managed Not Downloaded: FFprobe še ni prenesen. Za prenos skupaj z orodjem FFmpeg kliknite spodnji gumb.
     System FFprobe Missing Warning: Orodja FFprobe ni bilo mogoče najti v sistemu. Potrebno je za pregled predstavnostnih datotek med naknadno obdelavo. Namestite ga poleg orodja FFmpeg ali kot vir izberite »Upravlja OpenTubeX«.
@@ -1758,11 +1754,7 @@ Settings:
     Clear Video Metadata Cache: Počisti predpomnilnik metapodatkov videoposnetkov
     Are you sure you want to clear the video metadata cache?: Ali res želite počistiti predpomnjene naslove, sličice in opise videoposnetkov?
     Failed to clear video metadata cache: Predpomnilnika metapodatkov videoposnetkov ni bilo mogoče počistiti
-    Video Metadata Cache Size: 'Predpomnilnik metapodatkov videoposnetkov: {size}'
-    Are you sure you want to clear out your search history and cache?: Ali res želite počistiti zgodovino iskanja in predpomnilnik?
-    Search history and cache have been cleared: Zgodovina iskanja in predpomnilnik sta počiščena
     Remove All Playlists: Odstrani vse sezname predvajanja
-    All playlists have been removed: Vsi seznami predvajanja so odstranjeni
     Are you sure you want to remove all your playlists?: Ali res želite odstraniti vse sezname predvajanja?
   Storage Settings:
     Storage: Shramba
@@ -1984,7 +1976,6 @@ Settings:
     Hide Recommendation Details: Skrij razloge za priporočila in povratne informacije
     Sections:
       Digital Wellbeing: "Digitalno dobro počutje"
-      Side Bar: Stranska vrstica
       Subscriptions Page: Stran z naročninami
       Channel Page: Stran kanala
       Watch Page: Stran za ogled
@@ -2122,7 +2113,6 @@ Settings:
     No supported Takeout data: "V tem ZIP-u ni bilo najdenih podprtih podatkov YouTube."
     Unsupported ZIP compression: "Ta datoteka ZIP uporablja način stiskanja, ki ga OpenTubeX ne zna prebrati. Uvozite izvirno datoteko ali jo znova zapakirajte s standardnim stiskanjem ZIP."
     Data And Storage: Podatki in shramba
-    Profile Directory: Mapa profila
     Open Profile Directory: Odpri mapo profila
     Subscription File: Datoteka z naročninami
     History File: Datoteka z zgodovino
@@ -2151,7 +2141,6 @@ Settings:
     Import history formats: 'Podprte oblike: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), varnostna kopija LibreTube (.json), Invidious (.json), varnostna kopija NewPipe (.zip)'
     Import playlists formats: 'Podprte oblike: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), varnostna kopija NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Podprte oblike: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), varnostna kopija NewPipe (.zip), varnostna kopija LibreTube (.json)'
-    Channel playback speeds: "Hitrosti predvajanja kanalov"
     Import channel playback speeds: "Uvozi hitrosti predvajanja kanalov"
     Channel playback speeds file: "Datoteka s hitrostmi predvajanja kanalov"
     Import channel playback speeds formats: "Podprte oblike: podatki uporabniškega skripta {script} (.json)"
@@ -2644,13 +2633,9 @@ About:
   Downloads: Prenosi
   Changelog: Dnevnik sprememb
   Commit: Revizija
-  Licensed under the {licenseLink}: Izdano pod licenco {licenseLink}
   AGPLv3: AGPLv3
   Discussions: Razprave
   Matrix: Matrix
-  Email: E-pošta
-  Please read the {roomRulesLink}: Preberite {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX omogočajo {creditsPageLink}
   Show tutorial: Prikaži vodnik
 Profile:
   Keep Data Separate: "Ohrani podatke ločeno"
@@ -2675,7 +2660,6 @@ Profile:
     Sun: Sonce
     Moon: Luna
     Trophy: Pokal
-  Toggle Profile List: Preklopi seznam profilov
   Edit Profile Name: Uredi ime profila
   Create Profile Name: Ustvari ime profila
   Profile Name: Ime profila
@@ -2690,9 +2674,6 @@ Profile:
   Use Initial: Uporabi začetnico
   The selected image could not be loaded: Izbrane slike ni bilo mogoče naložiti
   Theme Color: Barva teme
-  Close Profile Dropdown: Zapri spustni meni profila
-  Open Profile Dropdown: Odpri spustni meni profila
-  Go To Profile Manager: Pojdi v upravitelja profilov
   Keep Settings Separate: "Ločene nastavitve"
   Keep Settings Separate Tooltip: "Temu profilu da lastne nastavitve, ki so na začetku enake skupnim nastavitvam. Dokler je ta profil aktiven, spremembe v Nastavitvah veljajo samo zanj. Nastavitve te naprave, kot so sinhronizacija, posredniški strežnik, varnostne kopije in mape za prenose, ostanejo skupne."
   Own Settings: "Lastne nastavitve"
@@ -3070,7 +3051,6 @@ Video:
     Hide: Skrij
     Show: Prikaži
     Stats:
-      Stats: Statistika
       Video ID: 'ID videoposnetka: {videoId}'
       Media Formats: 'Predstavnostne oblike: {formats}'
       Resolution: 'Ločljivost: {width}x{height}{''@''}{frameRate}'
@@ -3528,7 +3508,6 @@ Comments:
   Getting comment replies, please wait: Pridobivanje odgovorov na komentar. Počakajte …
   Reload Comments: Znova naloži komentarje
   Reply Count: '{replyCount} odgovor | {replyCount} odgovora | {replyCount} odgovori | {replyCount} odgovorov'
-  View {replyCount} replies: Prikaži {replyCount} odgovor | Prikaži {replyCount} odgovora | Prikaži {replyCount} odgovore | Prikaži {replyCount} odgovorov
   Hide {replyCount} replies: Skrij {replyCount} odgovor | Skrij {replyCount} odgovora | Skrij {replyCount} odgovore | Skrij {replyCount} odgovorov
   View 1 reply from {channelName}: Prikaži 1 odgovor kanala {channelName}
   View {replyCount} replies from {channelName} and others: Prikaži {replyCount} odgovorov kanala {channelName} in drugih
@@ -3816,7 +3795,6 @@ Channel Unhidden: '{channel} je odstranjen iz filtra kanalov'
 Trimmed input must be at least N characters long: Vnos brez okoliških presledkov mora biti dolg najmanj {length} znak | Vnos brez okoliških presledkov mora biti dolg najmanj {length} znaka | Vnos brez okoliških presledkov mora biti dolg najmanj {length} znake | Vnos brez okoliških presledkov mora biti dolg najmanj {length} znakov
 Tag already exists: Oznaka »{tagName}« že obstaja
 Hashtag:
-  Hashtag: Ključnik
   This hashtag does not currently have any videos: Ta ključnik trenutno nima videoposnetkov
   Load Error: Videoposnetkov s to oznako ni bilo mogoče naložiti.
 Moments Ago: pred nekaj trenutki
@@ -4169,6 +4147,7 @@ Channels:
   Unsubscribe Selected Prompt: Želite prekiniti naročnino na {count} kanal? | Želite prekiniti naročnino na {count} kanala? | Želite prekiniti naročnino na {count} kanale? | Želite prekiniti naročnino na {count} kanalov?
   Selected Channels Hidden: '{count} od njih ni prikazan pri trenutnem iskanju, filtru ali skupini. | {count} od njih nista prikazana pri trenutnem iskanju, filtru ali skupini. | {count} od njih niso prikazani pri trenutnem iskanju, filtru ali skupini. | {count} od njih ni prikazanih pri trenutnem iskanju, filtru ali skupini.'
   Unsubscribed From Channels: Naročnina na {count} kanal je prekinjena | Naročnina na {count} kanala je prekinjena | Naročnina na {count} kanale je prekinjena | Naročnina na {count} kanalov je prekinjena
+  Subscribed To Channels: 'Naročeni ste na {count} kanal | Naročeni ste na {count} kanala | Naročeni ste na {count} kanale | Naročeni ste na {count} kanalov'
   Sort By:
     Last Upload Newest: Zadnje nalaganje (najnovejše)
     Last Upload Oldest: Zadnje nalaganje (najstarejše)

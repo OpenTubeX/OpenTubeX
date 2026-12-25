@@ -79,7 +79,7 @@ test.describe('shared community posts', () => {
     }])
   })
 
-  test('nests the original post inside the shared post', async ({ page, attachScreenshot }) => {
+  test('nests the original post inside the shared post', async ({ page }) => {
     await goTo(page, 'subscriptions')
     await page.locator('[data-subscription-feed-tab="posts"]').click()
 
@@ -102,8 +102,6 @@ test.describe('shared community posts', () => {
     const deleted = page.locator('.ft-list-post.ft-list-item').filter({ hasText: 'This one was removed' })
     await expect(deleted.locator('.unavailablePost')).toHaveText('[Original post unavailable]')
     await expect(deleted.locator('.sharedPostCard')).toHaveCount(0)
-
-    await attachScreenshot('shared community posts')
 
     await original.locator('.commentsLink').click()
     await expect.poll(() => page.evaluate(() => location.hash)).toBe(`#/post/original-post?authorId=${ORIGINAL_AUTHOR_ID}`)

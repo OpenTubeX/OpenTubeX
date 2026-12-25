@@ -211,7 +211,9 @@ import { useRoute } from 'vue-router'
 import store from '../../store/index'
 import { getChannelLinkDetails, getChannelLinkMenuItems } from '../../helpers/channel-context-menu'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
-import { placePopup } from '../../helpers/popupPlacement'
+import { freezeFollowingPosition, getFollowingPosition, getTopChromeBottom } from '../../helpers/anchoredPosition'
+import { placePopup, trackPopupPlacement } from '../../helpers/popupPlacement'
+import { isRendered } from '../../helpers/rendered'
 import FtContextMenuItemIcon from './FtContextMenuItemIcon.vue'
 import { getTabDeviceMenuItem } from '../../helpers/tab-device-menu'
 import { collapseSeparators } from '../../helpers/menuSeparators'
@@ -240,7 +242,10 @@ const touchFriendly = ref(false)
 const fullscreenDockTheme = ref(false)
 const sessionId = ref(null)
 const position = ref({ x: 0, y: 0 })
-// The pointer position the menu opened at, which its open animation expands from
+const TRIGGER_ANCHOR = '--context-menu-trigger'
+/** Keeps the menu at the button that opened it, instead of at `position` */
+const followingStyle = shallowRef(null)
+// The pointer position or button edge the menu opened at, which its open animation expands from
 const anchor = ref({ x: 0, y: 0 })
 const anchorBottom = ref(false)
 const submenuAnchorBottom = ref(new Set())
@@ -251,6 +256,11 @@ let openRequest = 0
 const hoverMaxHeight = ref(null)
 let hoverPointerType = null
 let scrollResizeObserver = null
+/** @type {(() => void) | null} */
+let stopFollowingTrigger = null
+let placementRequest = 0
+/** Where the menu was last placed, as `position` stays while CSS moves it with its button */
+let lastPosition = { x: 0, y: 0 }
 let previousFocus = null
 /** @type {HTMLElement | null} */
 let previousFocusContainer = null
@@ -268,6 +278,7 @@ function restoreFocus() {
 const menuStyle = computed(() => ({
   left: `${position.value.x}px`,
   top: `${position.value.y}px`,
+  ...followingStyle.value,
   '--menu-origin': `${anchor.value.x - position.value.x}px ${anchor.value.y - position.value.y}px`,
   ...(hoverMaxHeight.value === null ? {} : { maxBlockSize: `${hoverMaxHeight.value}px` })
 }))
@@ -609,7 +620,7 @@ function closeLocalMenu(event) {
 watch(() => route.fullPath, () => close())
 
 async function openLocalMenu(event) {
-  const { items, x, y, anchorTop, contextEvent } = event.detail
+  const { items, trigger, contextEvent } = event.detail
   const request = ++openRequest
   contextLink = null
   touchFriendly.value = event.detail.touchFriendly === true
@@ -629,12 +640,82 @@ async function openLocalMenu(event) {
     contextualMenu.items = getWebContextMenuItems(contextEvent.target, { ignoreLinks: true })
   }
   if (request !== openRequest) return
-  await showMenu(contextualMenu.items, contextualMenu.sessionId, x, y, request, false, anchorTop)
+  // Menus open at the button that opened them, or else at the pointer.
+  const { x, y } = trigger ? getTriggerAnchor(trigger) : event.detail
+  await showMenu(contextualMenu.items, contextualMenu.sessionId, x, y, request, false, trigger)
 }
 
-// `anchorTop` is the top of the button that opened the menu below it. The menu
-// opens above the button instead when it only fits there.
-async function showMenu(menuItems, menuSessionId, clientX, clientY, request, focusFirstItem = false, anchorTop = undefined) {
+/**
+ * The corner of a menu button that its menu opens from.
+ * @param {HTMLElement} trigger
+ * @param {boolean} [above]
+ */
+function getTriggerAnchor(trigger, above = false) {
+  const { left, right, top, bottom } = trigger.getBoundingClientRect()
+  return { x: document.body.dir === 'rtl' ? right : left, y: above ? top : bottom }
+}
+
+/**
+ * Places the menu at the pointer, or at the button that opened it: below, or
+ * above where it only fits there.
+ * @param {HTMLElement | null} trigger
+ * @returns {Promise<import('../../helpers/popupPlacement').PopupPlacement | null>} null once the menu closed
+ */
+async function placeMenu(trigger) {
+  const menu = menuRef.value
+  if (!menu) return null
+  const request = ++placementRequest
+  const { x, y } = anchor.value
+  // Menus open anywhere, including over the app chrome, but don't follow their
+  // button behind it.
+  const behindChrome = trigger !== null && trigger.getBoundingClientRect().bottom < getTopChromeBottom() + 4
+  const placement = await placePopup(trigger ?? { getBoundingClientRect: () => new DOMRect(x, y, 0, 0), contextElement: menu }, menu, {
+    placement: 'bottom-start',
+    fallbackPlacements: trigger ? ['top-start'] : [],
+    gap: 0,
+    belowTopChrome: behindChrome,
+    rtl: document.body.dir === 'rtl'
+  })
+  if (menuRef.value !== menu || !isOpen.value) return null
+  if (request !== placementRequest) return placement
+  lastPosition = { x: placement.left, y: placement.top }
+  if (trigger) {
+    const style = getFollowingPosition(menu, trigger, TRIGGER_ANCHOR, placement, 0)
+    if (style === null) return placement
+    followingStyle.value = style
+    anchor.value = getTriggerAnchor(trigger, placement.side === 'top')
+  }
+  position.value = lastPosition
+  return placement
+}
+
+/**
+ * Keeps the menu at its button, and inside the window, while the page scrolls
+ * or moves the button.
+ * @param {HTMLElement} trigger
+ */
+async function followTrigger(trigger) {
+  // The menu can outlive its button, such as one of a removed list row.
+  if (!isRendered(trigger)) {
+    followingStyle.value = null
+    position.value = lastPosition
+    return
+  }
+  if (await placeMenu(trigger) === null) return
+  await nextTick()
+  positionOpenSubmenu()
+}
+
+/**
+ * @param {object[]} menuItems
+ * @param {number | null} menuSessionId
+ * @param {number} clientX
+ * @param {number} clientY
+ * @param {number} request
+ * @param {boolean} [focusFirstItem]
+ * @param {HTMLElement | null} [trigger] The button that opened the menu
+ */
+async function showMenu(menuItems, menuSessionId, clientX, clientY, request, focusFirstItem = false, trigger = null) {
   items.value = menuItems
   resolveItemFavicons(items.value)
   sessionId.value = menuSessionId
@@ -642,6 +723,8 @@ async function showMenu(menuItems, menuSessionId, clientX, clientY, request, foc
   submenuAnchorBottom.value = new Set()
   hoverMaxHeight.value = null
   hoverPointerType = null
+  stopFollowingTrigger?.()
+  followingStyle.value = null
   position.value = { x: clientX, y: clientY }
   anchor.value = { x: clientX, y: clientY }
   submenusOpenStart.value = clientX > window.innerWidth / 2
@@ -658,7 +741,8 @@ async function showMenu(menuItems, menuSessionId, clientX, clientY, request, foc
     for (const scroller of scrollports) {
       clampOverlayScrollTop(scroller, scroller.querySelector(':scope > .menuContent'))
     }
-    if (localItems.value && menuRef.value) {
+    // Button menus follow their button instead, and are bottom sheets in narrow windows.
+    if (localItems.value && menuRef.value && !trigger) {
       // In narrow windows, video menus expand fly-outs inline. Moving the menu up
       // to fit one that a mouse or pen hovers would move its entry out from under
       // the pointer, so the next click would land on the fly-out's items instead.
@@ -681,24 +765,18 @@ async function showMenu(menuItems, menuSessionId, clientX, clientY, request, foc
     scrollResizeObserver.observe(scroller.querySelector(':scope > .menuContent'))
   }
 
-  // Button menus open below the button, or above it, like other popups. Menus
-  // open at the pointer anywhere, including over the app chrome.
-  const menu = menuRef.value
-  const anchorRect = new DOMRect(clientX, anchorTop ?? clientY, 0, clientY - (anchorTop ?? clientY))
-  const placement = await placePopup({ getBoundingClientRect: () => anchorRect, contextElement: menu }, menu, {
-    placement: 'bottom-start',
-    fallbackPlacements: anchorTop === undefined ? [] : ['top-start'],
-    gap: 0,
-    belowTopChrome: false,
-    rtl: document.body.dir === 'rtl'
-  })
-  if (request !== openRequest || menuRef.value !== menu) return
-  const opensAbove = placement.side === 'top'
-  const menuHeight = placement.height
-  const y = placement.top
-  if (opensAbove) anchor.value = { ...anchor.value, y: anchorTop }
-  position.value = { x: placement.left, y }
-  const nearBottom = opensAbove || (anchorTop !== undefined && (anchorTop + clientY) / 2 > y + menuHeight / 2)
+  if (trigger) {
+    const stopTracking = trackPopupPlacement(trigger, menuRef.value, () => followTrigger(trigger), { ancestorScroll: true })
+    stopFollowingTrigger = () => {
+      stopFollowingTrigger = null
+      stopTracking()
+      trigger.style.removeProperty('anchor-name')
+    }
+  }
+  const placement = await placeMenu(trigger)
+  if (request !== openRequest || placement === null) return
+  const { top, height, side, referenceRect } = placement
+  const nearBottom = side === 'top' || (trigger !== null && referenceRect.top + referenceRect.height / 2 > top + height / 2)
   if (nearBottom && menuRows.value.some(row => row.nearAnchor)) {
     anchorBottom.value = true
     await nextTick()
@@ -719,6 +797,8 @@ function close(event) {
   if (menuRef.value?.contains(document.activeElement)) restoreFocus()
   openRequest++
   scrollResizeObserver?.disconnect()
+  if (menuRef.value) freezeFollowingPosition(menuRef.value)
+  stopFollowingTrigger?.()
   isOpen.value = false
   localItems.value = null
   touchFriendly.value = false
@@ -925,6 +1005,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   scrollResizeObserver?.disconnect()
+  stopFollowingTrigger?.()
   document.removeEventListener('contextmenu', open)
   window.removeEventListener('opentubex:context-menu', openLocalMenu)
   window.removeEventListener('opentubex:close-context-menu', closeLocalMenu)

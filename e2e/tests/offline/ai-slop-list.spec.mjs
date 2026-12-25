@@ -128,7 +128,7 @@ const searchResponse = {
   }
 }
 
-test('hides blocklisted channels and labels warnlisted channels in search results', async ({ page, attachScreenshot }) => {
+test('hides blocklisted channels and labels warnlisted channels in search results', async ({ page }) => {
   const listRequests = []
   await page.route(`${LIST_URL}*`, route => {
     const url = route.request().url()
@@ -146,7 +146,6 @@ test('hides blocklisted channels and labels warnlisted channels in search result
   await addOns.locator('label.switch-label').filter({ hasText: 'Hide channels that post low-effort AI videos' }).click()
   await expect(addOns.getByText('Blocked channels: 1 · Flagged channels: 1')).toBeVisible()
   expect(listRequests).toHaveLength(2)
-  await attachScreenshot('AiSList settings')
   await page.keyboard.press('Escape')
 
   await page.locator(sel.searchInput).fill('ai slop')
@@ -163,7 +162,6 @@ test('hides blocklisted channels and labels warnlisted channels in search result
   const channels = page.locator('.ft-list-channel')
   await expect(channels.filter({ hasText: 'Maybe Narrated' }).locator('.aiSlopTag')).toHaveText('Possibly AI-generated')
   await expect(channels.filter({ hasText: 'Slop Factory' })).toHaveCount(0)
-  await attachScreenshot('AiSList search results')
 
   await page.evaluate(() => window.$store.dispatch('updateUseAiSlopList', false))
   await expect(results.filter({ hasText: 'Cat saves the world' })).toBeVisible()

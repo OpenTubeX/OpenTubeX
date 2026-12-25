@@ -73,6 +73,9 @@ See changes and update: הצגת השינויים ועדכון
 Dismiss: דחייה
 Update to {version}: עדכון לגרסה {version}
 Global:
+  Counts:
+    Playlist Count: 'פלייליסט אחד | {count} פלייליסטים | {count} פלייליסטים'
+    Hashtag Count: 'תגית הקבץ אחת | {count} תגיות הקבץ | {count} תגיות הקבץ'
   Ambient Mode: מצב אווירה
   Loading More: נטענים פריטים נוספים
   New: חדש
@@ -340,8 +343,6 @@ Subscriptions:
     Channel Already Followed: כבר עוקבים אחר הערוץ הזה.
     Channel Could Not Be Loaded: לא ניתן היה לטעון את הערוץ.
     No Platform Channels: עדיין לא עוקבים אחר אף ערוץ ב־{platform}.
-    Unfollow Channel: הפסקת המעקב אחר {channel}
-    Go To Channel: מעבר אל {channel}
     Follow: מעקב
     Following: במעקב
     Clips: קליפים
@@ -1326,7 +1327,6 @@ Settings:
       Audio: שמע
       Video: וידאו
       Seek Bar and Overlay: סרגל התקדמות ושכבת־על
-      Casting: שידור
       Volume Boost Description: מגביר סרטונים שקטים
       Mono Audio Description: מנגן את שני ערוצי השמע בכל אוזן
       Music Mode Description: מנגן במהירות 1× ומתחיל סרטונים מההתחלה
@@ -1482,10 +1482,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'גרסת FFmpeg/FFprobe שזוהתה: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg עדיין לא הורד. לחצו על הכפתור למטה כדי להוריד אותו.
     System FFmpeg Missing Warning: FFmpeg לא נמצא במערכת. הוא דרוש למיזוג וידאו ושמע ולהמרת שמע. התקינו אותו, הגדירו נתיב מותאם אישית למטה או החליפו את המקור ל"מנוהל בידי OpenTubeX".
-    Download FFmpeg: הורדת FFmpeg
-    Update FFmpeg: עדכון FFmpeg
     Checking FFmpeg: FFmpeg נבדק…
-    Downloading FFmpeg: FFmpeg בהורדה…
     Detected FFprobe Version Template: 'גרסת FFprobe שזוהתה: {version}'
     FFprobe Managed Not Downloaded: FFprobe עדיין לא הורד. לחצו על הכפתור למטה כדי להוריד אותו עם FFmpeg.
     System FFprobe Missing Warning: FFprobe לא נמצא במערכת. הוא דרוש לבדיקת מדיה במהלך עיבוד סופי. התקינו אותו לצד FFmpeg או החליפו את המקור ל"מנוהל בידי OpenTubeX".
@@ -1549,7 +1546,6 @@ Settings:
     Clear Video Metadata Cache: ניקוי מטמון מטא-נתוני הווידאו
     Are you sure you want to clear the video metadata cache?: האם לנקות את הכותרות, התמונות הממוזערות והתיאורים שנשמרו במטמון?
     Failed to clear video metadata cache: ניקוי מטמון מטא-נתוני הווידאו נכשל
-    Video Metadata Cache Size: 'מטמון מטא-נתוני וידאו: {size}'
   Storage Settings:
     Storage: אחסון
     Downloaded Media: מדיה שהורדה ונמצאת במעקב
@@ -1878,7 +1874,6 @@ Settings:
     No supported Takeout data: "לא נמצאו נתוני YouTube נתמכים בקובץ ZIP זה."
     Unsupported ZIP compression: "קובץ ה־ZIP הזה משתמש בשיטת דחיסה ש־OpenTubeX לא יכול לקרוא. יש לייבא את הקובץ המקורי, או לארוז אותו מחדש בדחיסת ZIP רגילה."
     Data And Storage: נתונים ואחסון
-    Profile Directory: תיקיית הפרופיל
     Open Profile Directory: פתיחת תיקיית הפרופיל
     Settings File: קובץ הגדרות
     Import Settings: ייבוא הגדרות
@@ -1894,7 +1889,6 @@ Settings:
     Import history formats: 'תבניות נתמכות: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), גיבוי LibreTube (.json), Invidious (.json), גיבוי NewPipe (.zip)'
     Import playlists formats: 'תבניות נתמכות: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), גיבוי NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'תבניות נתמכות: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), גיבוי NewPipe (.zip), גיבוי LibreTube (.json)'
-    Channel playback speeds: "מהירויות הפעלה של ערוצים"
     Import channel playback speeds: "ייבוא מהירויות הפעלה של ערוצים"
     Channel playback speeds file: "קובץ מהירויות הפעלה של ערוצים"
     Import channel playback speeds formats: "תבניות נתמכות: אחסון סקריפט המשתמש {script} (.json)"
@@ -2353,7 +2347,6 @@ About:
   Changelog: יומן שינויים
   Commit: קומיט
   Matrix: Matrix
-  Email: דוא״ל
   Show tutorial: הצגת המדריך
 Profile:
   Keep Data Separate: "שמירת הנתונים בנפרד"
@@ -2389,7 +2382,6 @@ Profile:
   Use Initial: שימוש באות הראשונה
   The selected image could not be loaded: לא ניתן לטעון את התמונה שנבחרה
   Theme Color: צבע ערכת הנושא
-  Go To Profile Manager: מעבר למנהל הפרופילים
   Keep Settings Separate: "לשמור הגדרות בנפרד"
   Keep Settings Separate Tooltip: "נותן לפרופיל הזה הגדרות משלו, שבהתחלה זהות להגדרות המשותפות שלך. כל עוד הפרופיל הזה פעיל, שינויים בהגדרות חלים רק עליו. ההגדרות של המכשיר הזה, כמו סנכרון, שרת מתווך, גיבויים ותיקיות הורדה, נשארות משותפות."
   Own Settings: "הגדרות משלו"
@@ -3621,6 +3613,7 @@ Channels:
   Unsubscribe Selected Prompt: לבטל את המינוי על ערוץ אחד? | לבטל את המינוי על {count} ערוצים? | לבטל את המינוי על {count} ערוצים?
   Selected Channels Hidden: אחד מהם אינו מוצג עם החיפוש, המסנן או הקבוצה הנוכחיים. | {count} מהם אינם מוצגים עם החיפוש, המסנן או הקבוצה הנוכחיים. | {count} מהם אינם מוצגים עם החיפוש, המסנן או הקבוצה הנוכחיים.
   Unsubscribed From Channels: המינוי על ערוץ אחד בוטל | המינויים על {count} ערוצים בוטלו | המינויים על {count} ערוצים בוטלו
+  Subscribed To Channels: 'נרשמת כמנוי לערוץ אחד | נרשמת כמנוי ל־{count} ערוצים | נרשמת כמנוי ל־{count} ערוצים'
   Sort By:
     Last Upload Newest: העלאה אחרונה (החדשה ביותר)
     Last Upload Oldest: העלאה אחרונה (הישנה ביותר)
@@ -3633,8 +3626,12 @@ Search Bar:
   Channel Link: "ערוץ: {title}"
   Open in New Tabs: פתיחה בכרטיסיות חדשות
   Videos Added to Queue: 'סרטון {count} נוסף לתור | {count} סרטונים נוספו לתור | {count} סרטונים נוספו לתור'
-  Videos Failed to Load: 'לא ניתן היה לטעון סרטון {count} והוא הושמט | לא ניתן היה לטעון {count} סרטונים והם הושמטו | לא ניתן היה לטעון {count} סרטונים והם הושמטו'
-  Opened Videos in Background Tabs: 'סרטון {count} נפתח בכרטיסיית רקע | {count} סרטונים נפתחו בכרטיסיות רקע | {count} סרטונים נפתחו בכרטיסיות רקע'
+  Links Failed to Load: 'לא ניתן היה לטעון קישור {count} והוא הושמט | לא ניתן היה לטעון {count} קישורים והם הושמטו | לא ניתן היה לטעון {count} קישורים והם הושמטו'
+  Opened Links in Background Tabs: 'קישור {count} נפתח בכרטיסיית רקע | {count} קישורים נפתחו בכרטיסיות רקע | {count} קישורים נפתחו בכרטיסיות רקע'
+  Open All in New Tabs: 'פתיחת הכול בכרטיסיות חדשות'
+  Save Playlists: 'שמירת הפלייליסטים'
+  Loading Links: 'הקישורים נטענים…'
+  Playlists Saved: 'פלייליסט {count} נשמר | {count} פלייליסטים נשמרו | {count} פלייליסטים נשמרו'
   Search Platform: חיפוש ב-{platform} / מעבר לכתובת
   Search All Platforms: חיפוש בכל הפלטפורמות / מעבר לכתובת
 Theme Discovery:

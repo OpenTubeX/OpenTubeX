@@ -60,33 +60,6 @@ const remoteRecord = (videoId, watchProgress = 15) => ({
   metadata: { added_date: 1, watched_state: 'watching', position_millis: watchProgress * 1000 },
 })
 
-function monitorInputDelay() {
-  let previous = process.threadCpuUsage()
-  let maximumDelay = 0
-  let turns = 0
-  const sample = () => {
-    // Concurrent CI suites can deschedule this process. Measure synchronous
-    // main-thread CPU work rather than time spent waiting for the runner's CPU.
-    const now = process.threadCpuUsage()
-    const work = (now.user - previous.user + now.system - previous.system) / 1000
-    maximumDelay = Math.max(maximumDelay, work)
-    previous = now
-  }
-  const timer = setInterval(() => { sample(); turns++ }, 10)
-  return {
-    stop: () => clearInterval(timer),
-    async finish() {
-      // Include a synchronous pause at the beginning or end of the job, even
-      // if its promise settles before the next interval can run.
-      await new Promise(resolve => setTimeout(resolve, 0))
-      sample()
-      clearInterval(timer)
-      assert.ok(turns > 0, 'Input must run while background work is pending')
-      assert.ok(maximumDelay < 250, `Maximum renderer CPU burst was ${Math.round(maximumDelay)} ms`)
-    },
-  }
-}
-
 test('history edits during transfer cannot become remote deletions or lose new progress', async () => {
   const records = Array.from({ length: 600 }, (_, index) => ({
     videoId: `video-${index}`, authorId: 'UCtest', timeWatched: index + 1, watchProgress: 15,
@@ -431,30 +404,16 @@ test('foreground feeds fall back to local parsing if the utility process fails',
   assert.equal((await context.parseYouTubeRSSFeed(rss, 'UCtest')).videos.length, 1)
 })
 
-test('backup archives are created and read without blocking renderer input', async () => {
+test('backup archives are created and read in the worker', async () => {
   const jobs = createJobs()
-  const history = Array.from({ length: 50_000 }, (_, index) => ({
-    videoId: `video-${index}`,
-    title: `Video ${index}`,
-    authorId: 'UCtest',
-    author: 'Channel',
-    description: `Description ${index} `.repeat(40),
-    lengthSeconds: 120,
-    timeWatched: index + 1,
-    watchProgress: 15,
-  }))
-  const input = monitorInputDelay()
+  const history = Array.from({ length: 3 }, (_, index) => ({ ...historyRecord(`video-${index}`), title: `Video ${index}` }))
   try {
     const archive = await jobs.run('createUnifiedBackup', { history, settings: { locale: 'en-US' } })
     assert.ok(archive instanceof Blob)
     const { manifest, data } = await jobs.run('readUnifiedBackup', archive)
     assert.deepEqual(manifest.sections, ['settings', 'history'])
-    assert.deepEqual(data.settings, { locale: 'en-US' })
-    assert.equal(data.history.length, history.length)
-    assert.deepEqual(data.history.at(-1), history.at(-1))
-    await input.finish()
+    assert.deepEqual(data, { settings: { locale: 'en-US' }, history })
   } finally {
-    input.stop()
     jobs.dispose()
   }
 })

@@ -1,27 +1,16 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 
-import { createAppShortcuts, getAppShortcutPath } from '../../src/renderer/helpers/appShortcuts.js'
+import { getAppShortcutPath } from '../../src/renderer/helpers/appShortcuts.js'
 import {
   requestSubscriptionFeedRefresh,
   takeSubscriptionFeedRefreshRequest,
 } from '../../src/renderer/helpers/subscriptionFeedRefreshRequest.js'
-import { getHomeWidgetPage } from '../../src/renderer/helpers/homeWidgetData.js'
-import { getNotificationOpenFeedItem, getNotificationOpenLiveStream, getNotificationOpenUrl } from '../../src/notificationHistory.js'
-import { shouldOpenExternalMediaUrl } from '../../src/renderer/helpers/externalMediaUrl.js'
-import { isSyncServerOidcCallbackUrl } from '../../src/renderer/helpers/sync-server-oidc.js'
 import { getTabShareLink } from '../../src/renderer/helpers/share.js'
+import { loadCapacitorIntegrations } from '../helpers/capacitor-integrations.mjs'
+import { setUpApp } from '../helpers/app.mjs'
 
 const pages = ['subscriptions', 'refreshSubscriptions', 'userplaylists', 'history', 'downloads']
-
-async function loadKeyboardShortcutHandler(context) {
-  const source = await readFile(new URL('../../src/renderer/App.vue', import.meta.url), 'utf8')
-  const start = source.indexOf('function handleKeyboardShortcuts(event) {')
-  const handlerSource = source.slice(start, source.indexOf('\n/**', start))
-  return vm.runInNewContext(`${handlerSource}\nhandleKeyboardShortcuts`, context)
-}
 
 test('unknown shortcut IDs cannot navigate to arbitrary routes', () => {
   for (const id of ['settings', '../history', '/history', '__proto__', '', null, undefined]) {
@@ -30,9 +19,6 @@ test('unknown shortcut IDs cannot navigate to arbitrary routes', () => {
 })
 
 test('retained startup clicks and running-app clicks navigate and update localized shortcuts', async () => {
-  const source = await readFile(new URL('../../src/renderer/composables/useCapacitorIntegrations.js', import.meta.url), 'utf8')
-  const start = source.indexOf('  async function registerCapacitorIntegrations(startupTabsReady) {')
-  const integration = source.slice(start, source.indexOf('\n  }\n', start) + 4)
   const listeners = new Map()
   const paths = []
   const youtubeLinks = []
@@ -51,27 +37,13 @@ test('retained startup clicks and running-app clicks navigate and update localiz
   // A link tapped while the app is still starting, after the launch URL.
   let newerStartupTap = null
   const oidcCallbacks = []
-  const context = {
+  const linkErrors = []
+  const stand = {
     window: appWindow,
     document: { getElementById: () => null },
-    CustomEvent,
-    whenStartupSplashHidden: callback => callback(),
-    dataReady: { value: true },
-    isAnyPromptOpen: { value: false },
-    getHomeWidgetPage,
-    getNotificationOpenUrl,
-    getNotificationOpenFeedItem,
-    getNotificationOpenLiveStream,
-    shouldOpenExternalMediaUrl,
-    isSyncServerOidcCallbackUrl,
+    console: { error: (...args) => linkErrors.push(args) },
     syncHomeWidgets: () => () => { widgetSyncStopped = true },
     playDownloadFromHomeWidget: async id => { paths.push(`download:${id}`) },
-    Capacitor: { getPlatform: () => 'android' },
-    supportsYtDlp: true,
-    handleAndroidBack() {},
-    initializeAndroidBack: async () => () => {},
-    getAndroidBackPreview() {},
-    shouldInterceptAndroidBack() {},
     CapacitorApp: {
       addListener: async (name, callback) => {
         listeners.set(name, callback)
@@ -95,17 +67,22 @@ test('retained startup clicks and running-app clicks navigate and update localiz
       },
       set: async ({ shortcuts }) => { updates.push(shortcuts) },
     },
-    initializeCapacitorLiveReminderActions: async () => () => {},
-    showInAppNotification: () => {},
-    addAndroidMediaSessionActionListener: async () => () => {},
-    addAudioOutputLostListener: async () => () => {},
-    setAndroidMediaButtonsIgnored: () => {},
-    setAndroidMediaNotificationButtons: () => {},
-    setAndroidPictureInPictureButtons: () => {},
-    setAndroidAppVisible() {},
-    setAndroidAppActive() {},
-    clearTimeout,
     playbackScreenWake: { setAppActive: active => wakeStates.push(active) },
+    watch: (labels, callback, options) => {
+      if (typeof labels === 'function') return () => {}
+      assert.equal(options.immediate, true)
+      // The labels are watched rather than the locale, as messages can change without it.
+      updateLocale = () => callback(labels.map(label => label()))
+      updateLocale()
+      return () => { stopped = true }
+    },
+    requestSubscriptionFeedRefresh: () => { refreshRequests.push(paths.length) },
+    openInternalPath: ({ path, query }) => {
+      assert.equal(settingsOpen, false, 'settings must not cover the destination')
+      paths.push(query ? `${path}?${new URLSearchParams(query)}` : path)
+    },
+  }
+  const integrations = await loadCapacitorIntegrations({
     store: {
       getters: {},
       dispatch: async (action, view) => {
@@ -121,25 +98,12 @@ test('retained startup clicks and running-app clicks navigate and update localiz
         settingsOpen = false
       },
     },
-    watch: (labels, callback, options) => {
-      if (typeof labels === 'function') return () => {}
-      assert.equal(options.immediate, true)
-      // The labels are watched rather than the locale, as messages can change without it.
-      updateLocale = () => callback(labels.map(label => label()))
-      updateLocale()
-      return () => { stopped = true }
-    },
     t: key => `${locale.value}:${key}`,
-    createAppShortcuts,
-    getAppShortcutPath,
-    requestSubscriptionFeedRefresh: () => { refreshRequests.push(paths.length) },
-    openInternalPath: ({ path, query }) => {
-      assert.equal(settingsOpen, false, 'settings must not cover the destination')
-      paths.push(query ? `${path}?${new URLSearchParams(query)}` : path)
-    },
+    dataReady: { value: true },
+    isAnyPromptOpen: { value: false },
     handleYoutubeLink: url => { youtubeLinks.push(url) },
-  }
-  const enable = vm.runInNewContext(`${integration}\nregisterCapacitorIntegrations`, context)
+  }, stand)
+  const enable = integrations.registerCapacitorIntegrations
   const cleanup = await enable(Promise.resolve())
   assert.deepEqual(wakeStates, [true])
   assert.deepEqual(paths, ['/subscriptions'])
@@ -199,9 +163,7 @@ test('retained startup clicks and running-app clicks navigate and update localiz
   // fails, is reported and does not hold up startup.
   startupLaunchUrl = 'opentubex://open/download/7'
   newerStartupTap = null
-  const linkErrors = []
-  context.console = { error: (...args) => linkErrors.push(args) }
-  context.playDownloadFromHomeWidget = async () => { throw new Error('Could not list downloads') }
+  integrations.playDownloadFromHomeWidget = async () => { throw new Error('Could not list downloads') }
   ;(await enable(Promise.resolve()))()
   assert.equal(linkErrors.length, 1)
   assert.equal(linkErrors[0][1].message, 'Could not list downloads')
@@ -234,14 +196,9 @@ test('a feed refresh request runs once, after the page has loaded', () => {
 
 test('tab organizer shortcut opens and closes it again with its search focused', async () => {
   const tabOrganizerOpen = { value: false }
-  const handler = await loadKeyboardShortcutHandler({
-    showTutorial: { value: false },
-    commandPaletteOpen: { value: false },
-    tabOrganizerOpen,
-    findbarVisible: { value: false },
-    tabSwitcherVisible: { value: false },
+  const { handleKeyboardShortcuts: handler } = await setUpApp({
     process: { env: { IS_ELECTRON: true } },
-    isElectron: true,
+    tabOrganizerOpen,
     KeyboardShortcuts: { APP: { GENERAL: { OPEN_TAB_ORGANIZER: 'organizer' } } },
     matchesKeyboardShortcut: (_event, shortcut) => shortcut === 'organizer',
     isTypingTarget: () => tabOrganizerOpen.value,
@@ -267,19 +224,13 @@ test('copy-current-URL shortcut copies only portable active-route URLs', async (
       href: 'file:///opt/OpenTubeX/resources/app.asar/dist/index.html#/watch/abcdefghijk?playlistId=PL123&timestamp=42'
     }
   }
-  const handler = await loadKeyboardShortcutHandler({
-    showTutorial: { value: false },
-    isElectron: false,
-    commandPaletteOpen: { value: false },
-    tabOrganizerOpen: { value: false },
+  const { handleKeyboardShortcuts: handler } = await setUpApp({
     window: appWindow,
     KeyboardShortcuts: { APP: { GENERAL: { COPY_CURRENT_URL: 'copy-url' } } },
     matchesKeyboardShortcut: (_event, shortcut) => shortcut === 'copy-url',
-    URL,
     // The platform pages that the renderer adds need the store
     loadPlatformPageLinks: async () => ({ getTabLink: getTabShareLink }),
     copyToClipboard: async (url, options) => { copied.push({ url, options }) },
-    t: key => key,
   })
 
   handler({ preventDefault: () => { prevented = true } })

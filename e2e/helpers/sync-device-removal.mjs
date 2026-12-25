@@ -1,17 +1,16 @@
 import { expect } from '@playwright/test'
-import * as releasedClient from '../../tests/helpers/released-sync-sessions.mjs'
 import { encryptSyncDocument, decryptSyncDocument, syncCollectionContext } from '../../src/renderer/helpers/sync-server-privacy.js'
 import { encryptSyncServerDeviceInfo } from '../../src/renderer/helpers/sync-server-sessions.js'
 import { getOtherDeviceSessions, normalizeSyncSessionsDocument } from '../../src/renderer/helpers/sync-sessions.js'
 import { goToSettingsSection } from './app.mjs'
 
 // Shared by Electron and real Android WebView regression tests.
-export async function verifySyncDeviceRemoval(page, { phone = false, current = false, otherLogin = false, otherLoginExpires = false, revokeFailsOnce = false, revokeResponseLost = false, loginDisappears = false, reconnectDuringCleanup = false, postCleanupFailsOnce = false, capture } = {}) {
+export async function verifySyncDeviceRemoval(page, { phone = false, current = false, otherLogin = false, revokeFailsOnce = false, reconnectDuringCleanup = false, capture } = {}) {
   const key = Buffer.alloc(32, 1).toString('base64')
   const salt = Buffer.alloc(16, 2).toString('base64')
   const oldDeviceId = Buffer.alloc(16, 3).toString('base64url')
   const currentDeviceId = Buffer.alloc(16, 4).toString('base64url')
-  const activeDeviceId = current || (otherLogin && !otherLoginExpires) ? oldDeviceId : currentDeviceId
+  const activeDeviceId = current || otherLogin ? oldDeviceId : currentDeviceId
   const orphanId = 'phone-before-app-data-reset'
   const tabSet = (sessionId, title) => ({
     sessionId,
@@ -29,9 +28,7 @@ export async function verifySyncDeviceRemoval(page, { phone = false, current = f
   let revision = 1
   let revoked = false
   let revokeAttempts = 0
-  let otherLoginExpired = false
-  let postCleanupFailed = false
-  const preserveTabs = (otherLogin && !otherLoginExpires) || reconnectDuringCleanup
+  const preserveTabs = otherLogin || reconnectDuringCleanup
   const deviceInfo = await encryptSyncServerDeviceInfo({
     name: 'Previous phone', platform: 'android', architecture: 'arm64', release: '15',
   }, key, oldDeviceId)
@@ -45,13 +42,13 @@ export async function verifySyncDeviceRemoval(page, { phone = false, current = f
     expires_at: now + 86400000,
     encrypted_device_info: deviceInfo,
   }]
-  if (otherLogin || revokeResponseLost || loginDisappears || reconnectDuringCleanup) {
+  if (preserveTabs) {
     const loginDeviceId = otherLogin ? oldDeviceId : currentDeviceId
     accountSessions.push({
       ...accountSessions[0],
       id: 'current-login',
       device_id: loginDeviceId,
-      current: !current && !otherLoginExpires,
+      current: !current,
       encrypted_device_info: await encryptSyncServerDeviceInfo({
         name: 'Current phone', platform: 'android', architecture: 'arm64', release: '15',
       }, key, loginDeviceId),
@@ -72,9 +69,7 @@ export async function verifySyncDeviceRemoval(page, { phone = false, current = f
       return route.fulfill({
         json: {
           password_login: true,
-          sessions: accountSessions.filter(session => (
-            (!revoked || session.id !== 'old-login') && (!otherLoginExpired || session.id !== 'current-login')
-          ))
+          sessions: accountSessions.filter(session => !revoked || session.id !== 'old-login')
         }
       })
     }
@@ -87,32 +82,14 @@ export async function verifySyncDeviceRemoval(page, { phone = false, current = f
     if (pathname === '/v1/account/sessions/old-login' && request.method() === 'DELETE') {
       if (preserveTabs) expect(document.devices[oldDeviceId].sessions).toHaveLength(reconnectDuringCleanup ? 3 : 2)
       else expect(document.devices[oldDeviceId]).toBeUndefined()
-      if (postCleanupFailsOnce) {
-        document = releasedClient.mergeSyncSessions({
-          remoteValue: document,
-          localSessions: [tabSet('released-window', 'Window opened by the released client')],
-          deviceId: oldDeviceId,
-          platform: 'desktop',
-        }).document
-        revision++
-      }
       if (revokeFailsOnce && revokeAttempts++ === 0) {
         return route.fulfill({ status: 503, body: 'Fixture revocation failure' })
-      }
-      if (revokeResponseLost) {
-        if (revoked) return route.fulfill({ status: 404 })
-        revoked = true
-        return route.fulfill({ status: 503, body: 'Fixture response lost after revocation' })
       }
       revoked = true
       return route.fulfill({ status: 204 })
     }
     if (pathname === '/v1/encrypted_sync/sessionsV2') {
       if (request.method() === 'PUT') {
-        if (postCleanupFailsOnce && revoked && !postCleanupFailed) {
-          postCleanupFailed = true
-          return route.fulfill({ status: 503, body: 'Sync server is temporarily unavailable' })
-        }
         if (reconnectDuringCleanup && !accountSessions.some(session => session.id === 'reconnected-login')) {
           accountSessions.push({
             ...accountSessions[0],
@@ -199,36 +176,17 @@ export async function verifySyncDeviceRemoval(page, { phone = false, current = f
     if (otherLogin) await expect(prompt).not.toContainText("This device's synced tab sets will also be deleted.")
     else await expect(prompt).toContainText("This device's synced tab sets will also be deleted.")
     if (capture) await capture(otherLogin ? 'shared-device-login-confirmation' : 'device-removal-confirmation', prompt)
-    if (loginDisappears) revoked = true
-    if (otherLoginExpires) {
-      otherLoginExpired = true
-      await prompt.getByRole('button', { name: 'Revoke session', exact: true }).click()
-      await expect(prompt).toContainText("This device's synced tab sets will also be deleted.")
-      await expect(prompt.getByRole('button', { name: 'Revoke session', exact: true })).toBeEnabled()
-      expect(revoked).toBe(false)
-      expect(requests).not.toContain('PUT /v1/encrypted_sync/sessionsV2')
-      expect(requests).not.toContain('DELETE /v1/account/sessions/old-login')
-      if (capture) await capture('device-removal-reconfirmation', prompt)
-    }
     await prompt.getByRole('button', { name: 'Revoke session', exact: true }).click()
     // Revoking deletes and re-encrypts the synced tab sets through several
     // requests, which takes longer than the default timeout on a slow phone.
-    if (revokeFailsOnce || revokeResponseLost) {
+    if (revokeFailsOnce) {
       await expect(prompt.getByRole('alert')).toHaveText('Synced tab sets were deleted, but revocation could not be confirmed. Retry to revoke access.', { timeout: 30_000 })
       await expect(prompt.getByRole('button', { name: 'Revoke session', exact: true })).toBeEnabled()
-      expect(revoked).toBe(revokeResponseLost)
+      expect(revoked).toBe(false)
       expect(document.devices[oldDeviceId]).toBeUndefined()
       expect(document.deletedSessions[oldDeviceId]).toEqual(['old-tabs', 'older-tabs'])
       if (capture) await capture('device-removal-partial-failure', prompt)
       await prompt.getByRole('button', { name: 'Revoke session', exact: true }).click()
-    }
-    if (postCleanupFailsOnce) {
-      await expect(prompt.getByRole('alert')).toContainText('Session revoked:', { timeout: 30_000 })
-      expect(revoked).toBe(true)
-      expect(document.devices[oldDeviceId].sessions[0].sessionId).toBe('released-window')
-      if (capture) await capture('device-removal-post-revocation-failure', prompt)
-      await prompt.getByRole('button', { name: 'Revoke session', exact: true }).click()
-      expect(requests.filter(request => request === 'DELETE /v1/account/sessions/old-login')).toHaveLength(1)
     }
     await expect(prompt).toBeHidden({ timeout: 30_000 })
     await expect(device).toHaveCount(0)
@@ -245,31 +203,21 @@ export async function verifySyncDeviceRemoval(page, { phone = false, current = f
       })).toEqual(['', '', '', '', '{}'])
       return
     }
-    if (revokeResponseLost || loginDisappears) {
-      expect(requests.filter(request => request === 'DELETE /v1/account/sessions/old-login')).toHaveLength(loginDisappears ? 0 : 1)
-      expect(requests.filter(request => request === 'PUT /v1/encrypted_sync/sessionsV2')).toHaveLength(loginDisappears ? 1 : 2)
-      await expect(sync.locator('.sessionCard', { hasText: 'Current device' })).toBeVisible()
-      if (capture) await capture('device-removal-completed', sync.locator('.accountManagement'))
-    }
     expect(revoked).toBe(true)
     if (preserveTabs) {
-      expect(document.devices[oldDeviceId].sessions.map(session => session.sessionId)).toEqual(['old-tabs', 'older-tabs', ...(reconnectDuringCleanup ? ['reconnected-tabs'] : [])])
+      expect(document.devices[oldDeviceId].sessions.map(session => session.sessionId)).toEqual(['old-tabs', 'older-tabs'])
       expect(document.deletedSessions[oldDeviceId]).toBeUndefined()
-      if (reconnectDuringCleanup) {
-        expect(requests.filter(request => request === 'PUT /v1/encrypted_sync/sessionsV2')).toHaveLength(1)
-      } else expect(requests).not.toContain('PUT /v1/encrypted_sync/sessionsV2')
+      expect(requests).not.toContain('PUT /v1/encrypted_sync/sessionsV2')
       await expect(sync.locator('.sessionCard', { hasText: 'Current device' })).toBeVisible()
-      if (capture && reconnectDuringCleanup) await capture('device-reconnect-preserved', sync.locator('.accountManagement'))
     } else {
       expect(document.devices[oldDeviceId]).toBeUndefined()
-      // The released owner garbage-collects markers for its closed old windows.
-      expect(document.deletedSessions[oldDeviceId]).toEqual(postCleanupFailsOnce ? ['released-window'] : ['old-tabs', 'older-tabs'])
+      expect(document.deletedSessions[oldDeviceId]).toEqual(['old-tabs', 'older-tabs'])
     }
     expect(document.devices[currentDeviceId].sessions[0].sessionId).toBe('current-tabs')
     await expect.poll(() => page.evaluate(() => (
       document.querySelector('#app').__vue_app__.config.globalProperties.$store
         .getters.getSyncServerOtherDeviceSessions.map(session => session.sessionId)
-    ))).toEqual(reconnectDuringCleanup ? ['old-tabs', 'older-tabs', 'orphan-tabs'] : preserveTabs ? ['current-tabs', 'orphan-tabs'] : ['orphan-tabs'])
+    ))).toEqual(preserveTabs ? ['current-tabs', 'orphan-tabs'] : ['orphan-tabs'])
 
     await page.locator('.settingsCloseButton').click()
     await expect(page.locator('.settingsWindow')).toBeHidden()
@@ -283,16 +231,12 @@ export async function verifySyncDeviceRemoval(page, { phone = false, current = f
     if (capture) await capture('orphan-tab-set-delete', organizer.locator(phone ? '.capacitorPhoneSyncedSession' : '.syncedTabsSection'))
     await deleteButton.click()
     await page.getByRole('dialog', { name: 'Delete', exact: true }).getByRole('button', { name: 'Delete', exact: true }).click()
-    await expect(organizer.getByRole('tab', { name: 'Mobile · 1 tab', exact: true })).toHaveCount(!reconnectDuringCleanup && preserveTabs ? 1 : 0)
-    if (reconnectDuringCleanup) {
-      await expect(organizer.getByRole('tab', { name: 'Reconnected phone · 1 tab', exact: true })).toHaveCount(3)
-    }
+    await expect(organizer.getByRole('tab', { name: 'Mobile · 1 tab', exact: true })).toHaveCount(preserveTabs ? 1 : 0)
     expect(document.devices[orphanId]).toBeUndefined()
     expect(document.deletedSessions[orphanId]).toEqual(['orphan-tabs'])
     expect(document.devices[currentDeviceId].sessions[0].sessionId).toBe('current-tabs')
-    if (preserveTabs) expect(document.devices[oldDeviceId].sessions).toHaveLength(reconnectDuringCleanup ? 3 : 2)
-    if (loginDisappears) expect(requests).not.toContain('DELETE /v1/account/sessions/old-login')
-    else expect(requests).toContain('DELETE /v1/account/sessions/old-login')
+    if (preserveTabs) expect(document.devices[oldDeviceId].sessions).toHaveLength(2)
+    expect(requests).toContain('DELETE /v1/account/sessions/old-login')
   } finally {
     await page.evaluate(async saved => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store

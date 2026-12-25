@@ -1,7 +1,6 @@
 import { chooseSelectOption, test, expect, goTo } from '../../helpers/app.mjs'
 import { waitForPlayback } from '../../helpers/player.mjs'
-import { captureAppFramebuffer } from '../../helpers/screenshots.mjs'
-import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
+import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
 const lastUpdatedAt = 1_700_000_000_000
@@ -55,12 +54,11 @@ function titles(page) {
   return page.locator('.playlistItems .h3Title').filter({ visible: true })
 }
 
-test('each playlist keeps its own sort order across restarts', async ({ app, page, attachScreenshot }) => {
+test('each playlist keeps its own sort order across restarts', async ({ app, page }) => {
   await openPlaylist(page, 'Sorted mix')
   await expect(titles(page)).toHaveText(customTitles)
   await chooseSelectOption(page.locator('.sortSelect select'), 'video_title_ascending')
   await expect(titles(page)).toHaveText(ascendingTitles)
-  await attachScreenshot('playlist-sorted-by-title')
 
   expect(await page.evaluate(() => {
     const { getters } = window.$store
@@ -96,7 +94,7 @@ test('the watch page playlist follows the playlist sort order', async ({ app, pa
   await expect(panelTitles).toHaveText(ascendingTitles.toReversed())
 })
 
-test('the watch page uses a sort preference saved during navigation', async ({ app, page }, testInfo) => {
+test('the watch page uses a sort preference saved during navigation', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   await openPlaylist(page, 'Sorted mix')
   await page.evaluate(() => {
@@ -112,10 +110,6 @@ test('the watch page uses a sort preference saved during navigation', async ({ a
   await waitForPlayback(page)
 
   await expect(page.locator('.watchVideoPlaylist .playlistItem .h3Title')).toHaveText(ascendingTitles)
-  await testInfo.attach('Sorted watch playlist', {
-    body: await page.locator('.watchVideoPlaylist').screenshot(),
-    contentType: 'image/png',
-  })
 })
 
 test.describe('a playlist synced from YouTube', () => {
@@ -296,7 +290,7 @@ test.describe('a remote YouTube playlist', () => {
     },
   })
 
-  test('sorts multi-page YouTube playlists by duration and carries the order to queue and watch page', async ({ app, page }, testInfo) => {
+  test('sorts multi-page YouTube playlists by duration and carries the order to queue and watch page', async ({ page }) => {
     await page.route('https://invidious.test/vi/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
     await page.route('https://invidious.test/ggpht/**', route => fulfillVisualFixture(route, 'avatar'))
     await page.route('https://invidious.test/api/v1/videos/**', route => route.fulfill({
@@ -411,20 +405,16 @@ test.describe('a remote YouTube playlist', () => {
     await expect(sortLoadingStatus).toHaveAttribute('aria-valuetext', 'Loading videos to sort: 100 of 102')
     await chooseSelectOption(sortSelect, 'video_duration_descending')
     await expect(titles(page).first()).toHaveText('Page 1 video 001')
-    await captureAppFramebuffer(app, testInfo, 'remote-playlist-sort-loading')
     await chooseSelectOption(sortSelect, 'video_duration_ascending')
     releasePage2()
     await expect(sortLoadingStatus).toHaveCount(0)
     await expect(titles(page).first()).toHaveText('Shortest on page 2')
     await expect(page.locator('.playlistInfo .playlistThumbnail a')).toHaveAttribute('href', /\/watch\/remp2short0\b/)
     await expect(page.locator('.playlistItems .playlistItem')).toHaveCount(102)
-    await expectImagesLoaded(page.locator('.playlistItemsCard .thumbnailImage:visible'))
-    await captureAppFramebuffer(app, testInfo, 'remote-playlist-sorted-duration-shortest')
 
     await chooseSelectOption(sortSelect, 'video_duration_descending')
     await expect(titles(page).first()).toHaveText('Longest on page 2')
     await expect(page.locator('.playlistInfo .playlistThumbnail a')).toHaveAttribute('href', /\/watch\/remp2long00\b/)
-    await captureAppFramebuffer(app, testInfo, 'remote-playlist-sorted-duration-longest')
 
     // Adding to the queue follows the active sort order.
     await page.getByTitle('Add Playlist to Queue', { exact: true }).click()

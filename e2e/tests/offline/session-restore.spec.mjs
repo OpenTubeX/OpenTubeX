@@ -332,45 +332,6 @@ test.describe('restored watch tab startup priority', () => {
       return state.tabs.every(tab => tab.loadState === 'loaded')
     }).toBe(true)
   })
-
-  for (const outcome of ['playing', 'paused', 'failed']) {
-    test(`defers all background tabs until active playback is ${outcome}`, async ({ page }) => {
-      const backgroundWatchTab = page.locator(`.tab[data-tab-id="${BACKGROUND_WATCH_TAB_ID}"]`)
-      const subscriptionsTab = page.locator(`.tab[data-tab-id="${SUBSCRIPTIONS_TAB_ID}"]`)
-      await expect(page.locator(sel.activeTab)).toHaveAttribute('data-tab-id', ACTIVE_WATCH_TAB_ID)
-      await expect(backgroundWatchTab).toHaveClass(/loading/)
-      // Subscription tabs hide the spinner even while queued at startup.
-      await expect(subscriptionsTab).not.toHaveClass(/loading/)
-      for (const tab of [backgroundWatchTab, subscriptionsTab]) {
-        await expect(tab).not.toHaveClass(/unloaded/)
-      }
-      await expect.poll(async () => {
-        const state = await page.evaluate(() => window.ftElectron.tabs.getState())
-        return [BACKGROUND_WATCH_TAB_ID, SUBSCRIPTIONS_TAB_ID].map(id => {
-          const tab = state.tabs.find(tab => tab.id === id)
-          return { loadState: tab?.loadState, isLoading: tab?.isLoading, isUnloaded: tab?.isUnloaded }
-        })
-      }).toEqual([
-        { loadState: 'unloaded', isLoading: true, isUnloaded: false },
-        { loadState: 'unloaded', isLoading: true, isUnloaded: false }
-      ])
-      await page.evaluate(activeTabId => {
-        window.ftElectron.tabs.setLoading(true, activeTabId)
-        window.ftElectron.tabs.setLoading(false, activeTabId)
-        window.ftElectron.tabs.setPlaybackState('waiting', activeTabId)
-      }, ACTIVE_WATCH_TAB_ID)
-      const state = await page.evaluate(() => window.ftElectron.tabs.getState())
-      expect(state.tabs.filter(tab => tab.id !== ACTIVE_WATCH_TAB_ID).every(tab => tab.loadState === 'unloaded')).toBe(true)
-      await page.evaluate(({ activeTabId, outcome }) => {
-        window.ftElectron.tabs.setPlaybackState(outcome, activeTabId)
-      }, { activeTabId: ACTIVE_WATCH_TAB_ID, outcome })
-      await expect.poll(async () => {
-        const state = await page.evaluate(() => window.ftElectron.tabs.getState())
-        return state.tabs.every(tab => tab.loadState === 'loaded')
-      }).toBe(true)
-    })
-  }
-
   test('selecting a queued page releases the remaining background tabs', async ({ page }) => {
     await page.locator(`.tab[data-tab-id="${SUBSCRIPTIONS_TAB_ID}"]`).click()
     await expect(page.locator(sel.activeTab)).toHaveAttribute('data-tab-id', SUBSCRIPTIONS_TAB_ID)

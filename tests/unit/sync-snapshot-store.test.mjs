@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import vm from 'node:vm'
 import { SqliteDatastore } from '../../src/datastores/sqlite.js'
 import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
 import { createSyncSnapshotStore } from '../../src/datastores/syncSnapshotStore.js'
-import { createSerialQueue } from '../../src/serialQueue.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const history = count => Object.fromEntries(Array.from({ length: count }, (_, index) => [
   `video-${index}`, { added_date: index, watched_state: 'watched', position_millis: index * 1000 },
@@ -193,15 +192,11 @@ test('a save after another process saved never mixes their parts', async (t) => 
 })
 
 test('the settings keep the snapshot in its own datastore', async (t) => {
-  const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
   const db = { settings: datastore(t).store, syncSnapshot: datastore(t).store }
   const snapshot = JSON.stringify({ history: history(10) })
   // Saved by an earlier version
   await db.settings.insertAsync([{ _id: 'syncServerSnapshot', value: snapshot }, { _id: 'theme', value: 'dark' }])
-  const Settings = vm.runInNewContext(
-    source.slice(source.indexOf('const syncSnapshot = '), source.indexOf('\n// Records are replaced by video ID')) + '\nSettings',
-    { db, createSyncSnapshotStore, createSerialQueue, console }
-  )
+  const { Settings } = await loadModule('src/datastores/handlers/base.js', { db })
 
   assert.equal((await Settings._findOne('syncServerSnapshot')).value, snapshot)
   assert.deepEqual(await db.settings.findAsync({}), [{ _id: 'theme', value: 'dark' }])

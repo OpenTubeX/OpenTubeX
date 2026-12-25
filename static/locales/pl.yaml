@@ -297,7 +297,6 @@ Settings:
       Disabled: Wyłączone
       Entire App: Cała aplikacja
       Watch Only: Tylko na stronie odtwarzacza
-    Confirm Before Closing App: Potwierdzaj zamknięcie OpenTubeX
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: Dodatkowy przycisk akcji na miniaturze
       None: Żaden
@@ -310,16 +309,12 @@ Settings:
       System: systemowe
       Force On: wymuś włączenie
       Force Off: wymuś wyłączenie
-    Show Tab Icons: Pokaż ikony kart
     Tab Close Focus:
       Tab Close Focus: Po zamknięciu karty
-      Previous tab: Przełącz na poprzednią kartę
-      Next tab: Przełącz na następną kartę
     Stream Extraction Method:
       Stream Extraction Method: Metoda ekstrakcji strumienia
       yt-dlp: yt-dlp
       Built-in: Wbudowany
-    Update Relative Timestamps: Aktualizuj względne znaczniki czasu
     Confirm Before: Potwierdź przed…
     Confirmation Options:
       Closing App: Zamknięciem OpenTubeX
@@ -454,7 +449,6 @@ Settings:
     Always Show Scrollbars: Zawsze pokazuj paski przewijania
     Animation Speed: Szybkość animacji
     Show Tab Icons: Pokaż ikony kart
-    Use Fixed Tab Width: Użyj stałej szerokości kart w trybie poziomym
     Tab Width: Szerokość karty
     Show Toast Timeout Indicator: Pokaż wskaźnik czasu powiadomień
     Show Progress as Notification: Pokaż postęp jako powiadomienie
@@ -482,7 +476,6 @@ Settings:
       Edit Custom Theme: Edytuj niestandardowy motyw
       Custom Theme Creator: Kreator niestandardowych motywów
       Theme Name: Nazwa motywu
-      Is Dark Theme: Ciemny motyw
       Based On: Na podstawie
       Import Theme: Importuj motyw
       Export Theme: Eksportuj motyw
@@ -591,24 +584,11 @@ Settings:
       Full Window (Always On): Pełne okno (zawsze włączone)
       Full Screen (Always On): Pełny ekran (zawsze włączony)
       Tooltip: Większość domyślnych trybów oglądania jest stosowana tylko na początku każdej sesji oglądania. Zmiany wprowadzone w trakcie sesji są zachowywane do jej zakończenia. Tryby oglądania „zawsze włączony” są stosowane za każdym razem, gdy przełączasz się na nowy film, niezależnie od zmian trybu oglądania dokonanych podczas oglądania poprzedniego filmu.
-    Auto Picture in Picture on Tab Change: Automatycznie włączaj obraz w obrazie podczas przełączania kart
     Multiply Seek Interval by Playback Rate: Dostosuj interwał przewijania do prędkości odtwarzania
     Show Playback Rate Adjusted Timestamp: Pokaż znacznik czasu dostosowany do prędkości odtwarzania
     Remember Volume: Zapamiętaj głośność odtwarzania
-    Remember Playback Speed Per Channel: Pamiętaj prędkość odtwarzania na każdym kanale
-    Auto Update Channel Playback Speed: Zapamiętuj automatycznie przy każdej zmianie
     Use Quick Playback Speed Bar: Wyświetl podręczny pasek wyboru prędkości odtwarzania
-    Manage Channel Playback Speeds: Zarządzaj zapisanymi prędkościami odtwarzania
-    Channel Playback Speed Manager: Menedżer zarządzania prędkościami odtwarzania
-    No Saved Playback Speeds: Brak zapisanych prędkości odtwarzania
-    Remember Video Quality Per Channel: Zapamiętuj rozdzielczość obrazu na każdym kanale
-    Auto Update Channel Video Quality: Zapamiętuj automatycznie przy każdej zmianie
-    Manage Channel Video Qualities: Zarządzaj zapisanymi ustawieniami rozdzielczości wideo
-    Channel Video Quality Manager: Menedżer zarządzania zapisanymi rozdzielczościami wideo
-    No Saved Video Qualities: Brak zapisanych ustawień rozdzielczości
     Playback Speed: Prędkość odtwarzania
-    Scroll Mini Player:
-      When Scrolling Down: Utrzymuj mini odtwarzacz na widoku podczas przewijania w dół
     Customize Quick Playback Speed Bar: Dostosuj pasek wyboru prędkości odtwarzania
     Quick Playback Speed Bar Manager: Pasek wyboru prędkości odtwarzania
     Add Playback Speed: Dodaj prędkość odtwarzania
@@ -627,8 +607,6 @@ Settings:
       Background Color: Kolor tła
       Background Opacity: Przezroczystość tła
       Font Size: Rozmiar czcionki
-      Vertical Position: Pozycja pionowa
-      Edge Color: Kolor krawędzi
       Anchor:
         Anchor: Położenie
         Top Left: Górny lewy
@@ -650,8 +628,6 @@ Settings:
       On Window Hide: Gdy okno traci skupienie lub jest przełączane
       Wayland Minimize Unsupported: Wayland nie zgłasza aplikacjom minimalizacji okna, więc ten wyzwalacz jest niedostępny. Zamiast tego użyj opcji „Gdy okno traci skupienie lub jest przełączane”, która obejmuje również minimalizowanie.
     Skip Silence: Pomijanie ciszy
-    Show Skip Silence Toggle: Pokaż przełącznik pomijania ciszy
-    Hold to Double Playback Speed: Przytrzymaj, aby podwoić prędkość odtwarzania
     Automatically Open Chapters: Automatycznie otwieraj rozdziały
     Use YouTube-style Shorts: Użyj stylu Filmów Short z YouTube
     Loop Shorts: Zapętlaj filmy short
@@ -710,8 +686,6 @@ Settings:
         Never: Nie zapisuj
         Auto: Automatyczny
       Tooltip: Automatyczny – zapisuje przy każdym zamknięciu strony odtwarzania, po zakończeniu odtwarzania oraz gdy wystąpi błąd (np. ograniczenie przesyłu, wygaśnięcie sesji odtwarzania). Półautomatyczny – podobny do automatycznego, ale bez zapisu przy zamknięciu strony oraz z możliwością ręcznego zapisu postępu przyciskiem „Zapisz postęp odtwarzania”, umieszczonym pod odtwarzaczem.
-    Automatic History Retention: Przechowywanie historii (dni)
-    Automatic History Retention Placeholder: Pozostaw puste, aby zachować na zawsze
     Automatic History Retention Tooltip: Pozostaw puste, aby historia została zachowana na zawsze. Wpisanie liczby usuwa starsze wpisy teraz i automatycznie, gdy aplikacja jest otwierana.
     History Retention Saved: Tryb zachowywania historii został zapisany
     Invalid History Retention Days: Wprowadź liczbę całkowitą dni większą od zera
@@ -750,9 +724,6 @@ Settings:
     History File: Plik historii
     Playlist File: Plik playlist
     Subscription File: Plik subskrypcji
-    Export Playlists For Older OpenTubeX Versions:
-      Tooltip: "Opcja ta wyeksportuje filmy ze wszystkich playlist, jako jedną playlistę o nazwie „Ulubione”.\nOto jak wyeksportować i zaimportować filmy z playlist do starszych wersji OpenTubeX:\n1. Wyeksportuj swoje playlisty z tą opcją włączoną.\n 2. Usuń wszystkie swoje istniejące playlisty przy użyciu opcji „Usuń wszystkie playlisty” z ustawień prywatności.\n3. Uruchom starszą wersję OpenTubeX, następnie zaimportuj wyeksportowane playlisty."
-      Label: Wyeksportuj playlisty dla starszych wersji OpenTubeX
     Search history file: Plik historii wyszukiwania
     Search history: Historia wyszukiwania
     Import search history: Zaimportuj historię wyszukiwania
@@ -869,7 +840,6 @@ Settings:
     SponsorBlock Private User ID Tooltip: Prywatny ID użytkownika SponsorBlock skopiowany z rozszerzenia przeglądarki. Pozostaw puste by używać ID użytkownika wygenerowane przez OpenTubeX.
     Generated SponsorBlock User ID: Wygenerowany ID użytkownika SponsorBlock
     Generated SponsorBlock User ID Tooltip: Ten wygenerowany przez OpenTubeX ID użytkownika SponsorBlock może być używany w rozszerzeniu przeglądarki, lub w OpenTubeX na innym komputerze.
-    Export Generated User ID: Wyeksportuj wygenerowany ID
     Generated SponsorBlock User ID Copy Button: Skopiuj wygenerowany ID użytkownika SponsorBlock
     Generated SponsorBlock User ID Copied: Wygenerowany ID użytkownika SponsorBlock został skopiowany do schowka
     Skip notification timeout: Czas trwania powiadomienia o cofnięciu pominięcia
@@ -924,13 +894,10 @@ Settings:
     Managed Tools Update Finished Template: Zakończono aktualizację {tools}
     Managed Tools Download Error Template: 'Nie można pobrać zarządzanych narzędzi: {errors}'
     Download Folder: 'Pobierane pliki zapisuj do:'
-    Choose Download Folder: Wybierz folder pobierania
-    Templates Hint: Niestandardowe szablony pobierania można tworzyć i zarządzać nimi w oknie pobierania, które znajduje się pod odtwarzaczem wideo.
     Enable Downloads: Włącz pobieranie filmów
     Managed Tools Update Available Template: Dostępna jest aktualizacja dla {tools}.
     Update Managed Tools: Aktualizuj
     Global Additional yt-dlp Arguments: Dodatkowe globalne argumenty yt-dlp
-    External Software Hint: yt-dlp, FFmpeg i FFprobe są konfigurowane w ustawieniach oprogramowania zewnętrznego.
     Download Templates: Szablony pobierania
     Manage Download Templates: Zarządzaj szablonami pobierania ({templateCount})
     New Template: Nowy szablon
@@ -944,9 +911,7 @@ Settings:
     Automatic Downloads Description: Wybierz szablon pobierania i filtry dla każdego subskrybowanego kanału. Pasujące filmy będą pobierane w tle po odświeżeniu kanałów subskrypcji.
     Automatic Downloads New Only: Włączenie kanału rozpocznie się wraz z jego kolejnym przesłaniem. Istniejące filmy i lista zaległości kanału nie zostaną pobrane.
     Automatic Downloads No Channels: Zanim skonfigurujesz automatyczne pobieranie, zasubskrybuj kanał.
-    Search Automatic Download Channels: Wyszukaj kanały
     No Matching Automatic Download Channels: Brak kanałów odpowiadających Twojemu wyszukiwaniu.
-    Automatic Downloads Videos: Filmy
     Automatic Downloads Livestreams: Transmisje na żywo
     Minimum Duration Seconds: Minimalny czas trwania (sekundy)
     Maximum Duration Seconds: Maksymalny czas trwania (sekundy)
@@ -975,12 +940,7 @@ Settings:
     Detected FFmpeg Version Template: 'Wykryta wersja FFmpeg: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg nie został jeszcze pobrany. Kliknij przycisk poniżej, aby go pobrać.
     System FFmpeg Missing Warning: FFmpeg nie został znaleziony w Twoim systemie. Jest on wymagany do scalania wideo i dźwięku oraz do konwersji audio. Zainstaluj go, ustaw poniżej niestandardową ścieżkę lub zmień źródło na „Zarządzane przez OpenTubeX”.
-    Download FFmpeg: Pobierz FFmpeg
-    Update FFmpeg: Zaktualizuj FFmpeg
     Checking FFmpeg: Sprawdzanie FFmpeg…
-    Downloading FFmpeg: Pobieranie FFmpeg…
-    FFmpeg Downloaded Template: Pobrano FFmpeg w wersji {version}
-    FFmpeg Download Error Template: 'Pobieranie FFmpeg nie powiodło się: {error}'
     Managed Tool Already Current Template: '{tool} {version} jest już aktualne'
     yt-dlp Executable Path: Ścieżka do pliku wykonywalnego yt-dlp
     FFmpeg Executable Path: Ścieżka do pliku wykonywalnego FFmpeg
@@ -995,7 +955,6 @@ Settings:
     Privacy Passphrase: Hasło dostępu
     Enhanced Privacy Enabled: Włączono rozszerzoną prywatność. Serwer przechowuje tylko zaszyfrowane dane synchronizacji.
     Enhanced Privacy Unsupported: Ostrzeżenie — ten serwer nie obsługuje rozszerzonej prywatności. Zsynchronizowane dane są widoczne dla jego operatora.
-    Password: Hasło
     Log In: Zaloguj się
     Register: Rejestracja
     Disconnect: Rozłącz
@@ -1006,10 +965,7 @@ Settings:
     Password Required: Hasło jest wymagane
     Account Deleted: Konto synchronizacji zostało usunięte
     Connected as: Połączono jako {username}
-    Automatic Sync: Synchronizuj automatycznie po dokonaniu zmian i co pięć minut
-    Channel Playback Speeds: Prędkości odtwarzania poszczególnych kanałów
     Profiles: Profile
-    Settings: Ustawienia
     Disable Setting Sync: Zatrzymaj synchronizację tego ustawienia
     Enable Setting Sync: Zsynchronizuj to ustawienie
     Sync Now: Zsynchronizuj teraz
@@ -1017,7 +973,6 @@ Settings:
     Syncing subscriptions: Synchronizowanie subskrypcji…
     Syncing playlists: Synchronizowanie playlist…
     Syncing history: Synchronizowanie historii oglądania…
-    Syncing playback speeds: Synchronizowanie prędkości odtwarzania kanałów…
     Syncing profiles: Synchronizowanie profili…
     Syncing settings: Synchronizowanie ustawień…
     Uploading encrypted data: Przesyłanie zaszyfrowanych danych synchronizacji…
@@ -1025,8 +980,6 @@ Settings:
     Sync progress percentage: '{percentage}%'
     Last synced: 'Ostatnia synchronizacja: {date}'
     History not supported: Ta wersja serwera nie obsługuje synchronizacji historii oglądania.
-    Playback speeds not supported: Ta wersja serwera nie obsługuje synchronizacji prędkości odtwarzania kanałów.
-    Playback speeds and settings not supported: Ta wersja serwera nie obsługuje prędkości odtwarzania kanałów ani synchronizacji ustawień.
     Settings not supported: Ta wersja serwera nie obsługuje synchronizacji ustawień.
     Sync completed: Synchronizacja zakończona
     Data Loss Confirmation: Potwierdzić synchronizację z ryzykiem utraty danych?
@@ -1086,9 +1039,7 @@ Settings:
     Forget Channel: Wyczyść wszystkie ustawienia dla tego kanału
     Forget Value: Wyczyść to ustawienie
     Add Setting: Zapamiętaj inne ustawienie dla tego kanału
-    Playback Speed: Prędkość odtwarzania
     Video Quality: Rozdzielczość wideo
-    Subtitles State: Napisy
     Subtitles Enabled: Napisy włączone
     Volume: Głośność
 About:
@@ -1099,7 +1050,6 @@ About:
   Website: Strona internetowa
   Credits: Zasługi
   FAQ: FAQ
-  Email: E-mail
   Beta: Beta
   Donate: Wesprzyj
   Help: Pomoc
@@ -1111,7 +1061,6 @@ About:
   Please check for duplicates before posting: Proszę poszukać duplikatów przed wysłaniem
   GitHub issues: problemy na GitHub
   Report a problem: Zgłoś problem
-  OpenTubeX Wiki: Wiki OpenTubeX
   GitHub releases: Wydania na GitHub
   Downloads / Changelog: Wydania / Lista zmian
   Source code: Kod źródłowy
@@ -1119,7 +1068,6 @@ About:
   AGPLv3: AGPLv3
   Licensed under the {licenseLink}: Licencjonowany na {licenseLink}
   Please read the {roomRulesLink}: Proszę przeczytać {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX powstał dzięki {creditsPageLink}
 Channel:
   Subscribe: 'Zasubskrybuj'
   Unsubscribe: 'Odsubskrybuj'
@@ -1163,7 +1111,6 @@ Channel:
     votes: '{votes} głos | {votes} głosy | {votes} głosów'
     Reveal Answers: Pokaż odpowiedzi
     Hide Answers: Schowaj odpowiedzi
-    Video hidden by OpenTubeX: Film schowany przez OpenTubeX
     View Full Post: Zobacz całe wpisy
     Viewing Posts Only Supported By Invidious: Wyświetlanie postów jest wspierane tylko przez Invidious. Możesz zobaczyć zawartość nie korzystając z Invidious, przechodząc do karty „Społeczność” danego kanału.
   Live:
@@ -1308,16 +1255,12 @@ Video:
       ClearSegmentsPrompt: Czy na pewno chcesz wyczyścić wszystkie utworzone segmenty SponsorBlock dla tego filmu?
       CompleteSegmentsBeforeSubmitting: Przed wysłaniem należy dokończyć tworzenie każdego segmentu.
       CategoryLabel: Kategoria
-      DeleteSegment: Usuń
       DuplicateSegments: Duplikowanie segmentów roboczych jest niedozwolone.
-      EditSegment: Edytuj
       EndAction: (Koniec)
       EndActionLabel: Koniec
       EndTimeAfterStart: Czas zakończenia segmentu musi przypadać po czasie rozpoczęcia.
       EndTimeBeforeVideoEnd: Czas zakończenia segmentu musi mieścić się w czasie trwania filmu.
       EndTimeLabel: Czas zakończenia segmentu
-      DisableAutoSkipTemporarily: Tymczasowo wyłącz automatyczne pomijanie SponsorBlock
-      EnableAutoSkipTemporarily: Włącz ponownie automatyczne pomijanie SponsorBlock
       Guidelines: Wytyczne
       InspectSegment: Sprawdź
       InvalidStartTime: Wprowadź prawidłowy czas rozpoczęcia segmentu.
@@ -1348,11 +1291,9 @@ Video:
       SkippedToHighlight: Przewinięto do Wyróżnione
       CloseInfoPanel: Zamknij panel SponsorBlock
       OpenInfoPanel: Otwórz panel SponsorBlock
-      InfoPanelTitle: SponsorBlock
       InfoPanelLoading: Segmenty nadal się ładują...
       InfoPanelHasSegments: 'Ten film ma segmenty w bazie danych!'
       InfoPanelNoSegments: Nie znaleziono segmentów
-      RefreshSegments: Odśwież segmenty
       AutoSkipEnabled: Automatyczne pomijanie segmentów
       AutoSkipOn: włączone
       AutoSkipOff: wyłączone
@@ -1368,13 +1309,11 @@ Video:
       VoteFailed: Nie udało się przesłać oceny segmentu do SponsorBlock.
     Scroll Mini Player:
       Back to Top: Powrót na górę
-      Volume: Głośność
       Play: Odtwarzaj
       Pause: Pauza
       Drag Handle: Przesuń mini odtwarzacz
     Caption Appearance:
       Options: Opcje
-      Title: Wygląd napisów
       Sample: Napisy wyglądają tak
     Sleep Timer:
       Sleep Timer: Wyłącznik czasowy
@@ -1420,7 +1359,6 @@ Video:
     Title: Transkrypcja
     Search: Wyszukaj transkrypcję
     Language: Język transkrypcji
-    Copy: Kopiuj
     Save: Zapisz
     Show: Pokaż transkrypcję
     Hide: Ukryj transkrypcję
@@ -1531,7 +1469,6 @@ Comments:
   View 1 reply from {channelName}: Zobacz 1 odpowiedź od {channelName}
   View {replyCount} replies from {channelName} and others: Zobacz {replyCount} odpowiedzi od {channelName} i innych
   Reload Comments: Przeładuj komentarze
-  Copy YouTube Link: Skopiuj odnośnik do YouTube
   YouTube comment link copied to clipboard: Odnośnik do komentarza YouTube został skopiowany do schowka
   Edited: (edytowano)
 Up Next: 'Następne'
@@ -1632,10 +1569,7 @@ Tooltips:
     Use Quick Playback Speed Bar: Wyświetla pasek szybkiego wyboru prędkości odtwarzania po prawej stronie odtwarzacza. Jeśli włączona jest funkcja ręcznego zapisywania prędkości odtwarzania dla poszczególnych kanałów, pasek zawiera również przycisk do zapisywania prędkości dla bieżącego kanału.
     Multiply Seek Interval by Playback Rate: Jeśli włączone, interwały przewijania (klawisze strzałek i J/L) są mnożone przez aktualną prędkość odtwarzania. Jeśli wyłączone, interwały przewijania pozostają stałe, niezależnie od prędkości odtwarzania.
     Show Playback Rate Adjusted Timestamp: Jeśli włączone, a prędkość odtwarzania jest inna niż 1x, odtwarzacz wyświetla w nawiasach po normalnym wyświetlaniu znaczników czasu znaczniki czasu dostosowane do prędkości odtwarzania.
-    Default Volume: Wyłączone, gdy opcja zapamiętywania głośności na kanale jest włączona. Wyłącz zapamiętywanie głośności na kanale, aby ustawić stałą głośność początkową dla każdego filmu.
     Auto-select Translated Captions: Po włączeniu, przycisk napisów i skrót C będą preferować automatycznie przetłumaczoną ścieżkę w preferowanym języku napisów, jeśli film nie zawiera pasującej oryginalnej ścieżki. Przetłumaczone ścieżki pozostają dostępne w menu napisów niezależnie od tego ustawienia.
-    Show Skip Silence Toggle: Pokazuje przełącznik pomijania ciszy w menu ustawień odtwarzacza.
-    Hold to Double Playback Speed: Przytrzymaj klawisz spacji lub lewy przycisk myszy nad odtwarzaczem, aby tymczasowo podwoić aktualną prędkość odtwarzania.
     Ambient Mode: Rzutuje kolory odtwarzanego wideo na obszar wokół odtwarzacza.
   External Player Settings:
     Ignore Warnings: Nie pokazuj ostrzeżeń o nieobsługiwanych akcjach przez zewnętrzny odtwarzacz (n.p. odwracanie playlist, itp.).
@@ -1830,7 +1764,6 @@ KeyboardShortcutPrompt:
   Shortcut Conflict: '{shortcut} jest już przypisany do {actions}. Czy chcesz go ponownie przypisać?'
   Reserved Shortcut Conflict: '{shortcut} jest zarezerwowany dla {actions} i nie można go ponownie przypisać.'
   Reassign: Przypisz ponownie
-  Undo: Cofnij
   Toggle Skip Silence: Przełącz pomijanie ciszy
   Toggle Tab Orientation: Przełączanie między układami kart
 shortcutLabelSeparator: ｜
@@ -1873,7 +1806,6 @@ Stats:
   Week by week: Tydzień po tygodniu
   Last 14 days: Ostatnie 14 dni
   Last 8 weeks: Ostatnie 8 tygodni
-  Daily chart aria: Dzienny czas oglądania w ciągu ostatnich 14 dni
   Weekly chart aria: Tygodniowy czas oglądania w ciągu ostatnich 8 tygodni
   No data: Czas oglądania będzie wyświetlany tutaj, jak zaczniesz oglądać filmy.
   Estimate note: Czas oglądania sprzed tej aktualizacji jest szacowany na podstawie zapisanego postępu odtwarzania.
@@ -1892,14 +1824,9 @@ Stats:
   Minutes: '{minutes} min'
   Hours: '{hours} hr'
   Hours and minutes: '{hours} hr {minutes} min'
-Use Vertical Tabs: Używaj pionowych kart
-Use Horizontal Tabs: Używaj poziomych kart
 Resize Tab Bar: Zmień rozmiar paska kart
 Context Menu:
   Context Menu: Menu kontekstowe
-  Cut: Wytnij
-  Copy: Kopiuj
-  Paste: Wklej
   Select All: Zaznacz wszystko
   Save Image As…: Zapisz obraz jako…
   Copy Image: Kopiuj obraz
@@ -1909,7 +1836,6 @@ Context Menu:
   Reload Live: Załaduj ponownie transmisje na żywo
   Reload Posts: Załaduj ponownie wpisy
   Reload All Feeds: Załaduj ponownie wszystkie subskrypcje
-  Close Tab: Zamknij kartę
   Close Multiple Tabs: Zamknij {count} kart(y)
   Duplicate Tab: Duplikuj kartę
   Duplicate Multiple Tabs: Duplikuj {count} kart(y)
@@ -1931,13 +1857,7 @@ Context Menu:
   Unpin Tabs: Odepnij karty
   Tab Color: Kolor karty
   Default: Domyślny
-  Red: Czerwony
-  Orange: Pomarańczowy
-  Yellow: Żółty
-  Green: Zielony
-  Blue: Niebieski
   Purple: Fioletowy
-  New Tab: Nowa karta
   Reopen Closed Tab: Otwórz ponownie zamkniętą kartę
   Reload Tab: Załaduj ponownie kartę
   Reload Tabs: Załaduj ponownie karty
@@ -1978,7 +1898,6 @@ Downloads:
     Video Resolution: Wideo - {resolution}
     Audio Best: Dźwięk - najlepsza jakość
     Audio Format: Dźwięk - {format}
-    Custom Arguments: Niestandardowe argumenty dla yt-dlp
 Update to {version}: Zaktualizuj do wersji {version}
 Maximize: Maksymalizuj
 Restore: Przywróć

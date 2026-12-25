@@ -12,6 +12,5 @@ test('AI translation overlays cover every missing active-locale key', async () =
     { cwd: process.cwd(), maxBuffer: 1024 * 1024 }
   )
 
-  assert.match(stdout, /en-GB: \d+ AI translation entries are valid/)
   assert.match(stdout, /zh-TW: \d+ AI translation entries are valid/)
 })

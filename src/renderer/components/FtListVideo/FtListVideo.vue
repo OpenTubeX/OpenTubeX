@@ -1930,14 +1930,8 @@ function openVideoOptionsMenu() {
   }
   const button = videoMenuButton.value.$el.querySelector('button')
   button.focus({ preventScroll: true })
-  const bounds = button.getBoundingClientRect()
   window.dispatchEvent(new CustomEvent('opentubex:context-menu', {
-    detail: {
-      x: document.body.dir === 'rtl' ? bounds.right : bounds.left,
-      y: bounds.bottom,
-      anchorTop: bounds.top,
-      items: videoContextMenuItems
-    }
+    detail: { trigger: button, items: videoContextMenuItems }
   }))
 }
 
@@ -2045,7 +2039,11 @@ function handleOptionsClick(option) {
       hideSubscriptionFeedType()
       break
     case 'playInBackground':
-      playInBackground({ path: `/watch/${id.value}`, query: watchPageLinkQuery.value })
+      playInBackground({ path: `/watch/${id.value}`, query: watchPageLinkQuery.value }, {
+        title: displayTitle.value,
+        artist: channelName.value ?? '',
+        artwork: [{ src: thumbnail.value }]
+      })
       break
     case 'openExternalPlayer':
       openInExternalPlayer()

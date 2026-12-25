@@ -1,28 +1,23 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
-import vm from 'node:vm'
 import test from 'node:test'
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 
-import { watchSource } from '../helpers/watch-source.mjs'
+import { mountComponent, setUpComponent } from '../helpers/mount-component.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
 
 test('offline reloadCommentData preserves loaded comments without starting a request', async () => {
-  const source = await readFile(new URL('../../src/renderer/components/CommentSection/CommentSection.vue', import.meta.url), 'utf8')
-  const start = source.indexOf('function reloadCommentData(')
-  const end = source.indexOf('\n}\n', start) + 2
   const commentData = ref([{ id: 'loaded-comment' }])
   const sortOrder = ref('top')
   let requests = 0
-  const run = vm.runInNewContext(`${source.slice(start, end)}\nreloadCommentData`, {
+  const { reloadCommentData: run } = await setUpComponent('src/renderer/components/CommentSection/CommentSection.vue', {
     props: { offline: true },
-    commentData,
-    sortOrder,
-    nextPageToken: ref('continuation'),
-    localCommentsInstance: {},
-    replyTokens: new Map(),
-    closeCommentMenus() {},
-    resetCommentsScroll() {},
-    getCommentData() { requests++ },
+    stand: {
+      store: { getters: { getActiveProfile: {} } },
+      loadCommentPins: async () => [],
+      commentData,
+      sortOrder,
+      getCommentData() { requests++ },
+    },
   })
   run('newest')
   assert.equal(commentData.value[0]?.id, 'loaded-comment')
@@ -31,12 +26,7 @@ test('offline reloadCommentData preserves loaded comments without starting a req
 })
 
 test('changing videos clears the previous video SponsorBlock segments', async () => {
-  const source = watchSource
-  const start = source.indexOf('    resetVideoState: function (')
-  const end = source.indexOf('\n    },', start)
-  const reset = vm.runInNewContext(`({ ${source.slice(start, end)}\n} }).resetVideoState`, {
-    MANIFEST_TYPE_DASH: 'dash', MUSIC_MEDIA_TYPE: { UNKNOWN: 'unknown' },
-  })
+  const { methods: { resetVideoState: reset } } = await loadWatch({ MANIFEST_TYPE_DASH: 'dash', MUSIC_MEDIA_TYPE: { UNKNOWN: 'unknown' } })
   const watch = {
     sponsorBlockInfoSegments: [{ uuid: 'previous-video' }],
     playlistScrollPositions: {},
@@ -50,69 +40,59 @@ test('changing videos clears the previous video SponsorBlock segments', async ()
 })
 
 test('offline replay seeks preserve messages and resume at the latest position on reconnect', async () => {
-  const source = await readFile(new URL('../../src/renderer/components/WatchVideoLiveChat/WatchVideoLiveChat.vue', import.meta.url), 'utf8')
-  const start = source.indexOf('watch([() => typeof props.currentTime')
-  const end = source.indexOf('\n})', start) + 3
-  let callback
   let clears = 0
   const seeks = []
-  const props = { offline: true }
-  const context = {
-    props,
-    pendingReplaySeekSeconds: null,
-    isReplay: ref(true),
-    liveChatInstance: { seekTo(position) { seeks.push(position) } },
-    watch: (_source, handler) => { callback = handler },
-    clearChat() { clears++ },
-    releaseReplayComments() {},
-    requestMoreReplayComments() {},
-  }
-  vm.runInNewContext(source.slice(start, end), context)
+  const { props } = await mountComponent('src/renderer/components/WatchVideoLiveChat/WatchVideoLiveChat.vue', {
+    props: { offline: true, currentTime: 60, seekRequest: null, videoId: 'video', channelId: 'channel' },
+    stand: {
+      store: { getters: {} },
+      isReplay: ref(true),
+      liveChatInstance: { seekTo(position) { seeks.push(position) } },
+      clearChat() { clears++ },
+      releaseReplayComments() {},
+      requestMoreReplayComments() {},
+      onMounted() {},
+    },
+    load: { shallow: true },
+  })
   const seek = { seconds: 120 }
-  callback([120, seek, true], [60, null, false])
-  callback([150, seek, true], [120, seek, true])
+  Object.assign(props, { currentTime: 120, seekRequest: seek })
+  await nextTick()
+  props.currentTime = 150
+  await nextTick()
   assert.equal(clears, 0)
   assert.deepEqual(seeks, [])
   props.offline = false
-  callback([150, seek, false], [150, seek, true])
+  await nextTick()
   assert.equal(clears, 1)
   assert.deepEqual(seeks, [150_000])
 })
 
-test('offline caption preference changes preserve the selection and apply after reconnect', async () => {
-  const source = await readFile(new URL('../../src/renderer/components/WatchVideoTranscript/WatchVideoTranscript.vue', import.meta.url), 'utf8')
-  const start = source.indexOf('watch(', source.indexOf('if (Number(selectedCaptionIndex.value) >= captions.length)'))
-  const end = source.indexOf('\n})', start) + 3
-  let callback
-  let watched
-  const props = { offline: true, preferredCaptionIndex: 1 }
-  const selectedCaptionIndex = ref('0')
-  vm.runInNewContext(source.slice(start, end), {
-    props, selectedCaptionIndex, appliedPreferredCaptionIndex: 0, watch: (sources, handler) => { watched = sources; callback = handler },
+async function mountTranscript() {
+  const { props, bindings: { selectedCaptionIndex } } = await mountComponent('src/renderer/components/WatchVideoTranscript/WatchVideoTranscript.vue', {
+    props: { offline: false, captions: [{ url: 'first' }, { url: 'second' }], preferredCaptionIndex: 0 },
+    stand: { ResizeObserver: class {}, document: { fonts: { addEventListener() {} } }, store: { getters: {} } },
+    load: { shallow: true },
   })
-  callback(Array.isArray(watched) ? [1, true] : 1)
+  return { props, selectedCaptionIndex }
+}
+
+test('offline caption preference changes preserve the selection and apply after reconnect', async () => {
+  const { props, selectedCaptionIndex } = await mountTranscript()
+  Object.assign(props, { offline: true, preferredCaptionIndex: 1 })
+  await nextTick()
   assert.equal(selectedCaptionIndex.value, '0')
-  assert.equal(Array.isArray(watched), true)
   props.offline = false
-  callback([1, false])
+  await nextTick()
   assert.equal(selectedCaptionIndex.value, '1')
 })
 
 test('reconnecting preserves a manually selected caption when the preference did not change', async () => {
-  const source = await readFile(new URL('../../src/renderer/components/WatchVideoTranscript/WatchVideoTranscript.vue', import.meta.url), 'utf8')
-  const start = source.indexOf('watch(', source.indexOf('if (Number(selectedCaptionIndex.value) >= captions.length)'))
-  const end = source.indexOf('\n})', start) + 3
-  let callback
-  const props = { offline: true, preferredCaptionIndex: 0 }
-  const selectedCaptionIndex = ref('1')
-  vm.runInNewContext(source.slice(start, end), {
-    props,
-    selectedCaptionIndex,
-    appliedPreferredCaptionIndex: 0,
-    watch: (_sources, handler) => { callback = handler },
-  })
-  callback([0, true])
+  const { props, selectedCaptionIndex } = await mountTranscript()
+  selectedCaptionIndex.value = '1'
+  props.offline = true
+  await nextTick()
   props.offline = false
-  callback([0, false])
+  await nextTick()
   assert.equal(selectedCaptionIndex.value, '1')
 })

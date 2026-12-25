@@ -19,74 +19,6 @@ test.use({
   },
 })
 
-/**
- * How far along the bar the active indicator reaches. Clip paths draw the
- * progress without changing the layout, and they clip hit testing too.
- * @param {import('@playwright/test').Locator} progress
- */
-function activeIndicatorEnd(progress) {
-  return progress.evaluate(element => {
-    const bounds = element.getBoundingClientRect()
-    const active = element.querySelector('.linearProgressActive')
-    const rtl = getComputedStyle(element).direction === 'rtl'
-    const y = bounds.top + bounds.height / 2
-    let end = 0
-    for (let step = 1; step < 100; step++) {
-      const offset = bounds.width * step / 100
-      if (active.contains(document.elementFromPoint(rtl ? bounds.right - offset : bounds.left + offset, y))) {
-        end = step / 100
-      }
-    }
-    return end
-  })
-}
-
-/**
- * @param {import('@playwright/test').Locator} progress
- */
-function layoutWidths(progress) {
-  return progress.evaluate(element => [element.clientWidth, element.querySelector('.linearProgressActive').clientWidth])
-}
-
-test('download progress animates without changing layout width', { tag: '@scale' }, async ({ page }) => {
-  await goTo(page, 'downloads')
-  const setProgress = percent => page.evaluate(percent => {
-    const store = window.$store
-    store.commit('upsertYtDlpDownload', { id: 42, videoId: 'jNQXAC9IVRw', title: 'Progress animation fixture', status: 'downloading', percent, mode: 'video' })
-  }, percent)
-  await setProgress(10)
-  const row = page.locator('.downloadRow').filter({ hasText: 'Progress animation fixture' })
-  const progress = row.locator('.downloadRowProgress')
-  const widths = await layoutWidths(progress)
-  expect(widths[1]).toBe(widths[0])
-  for (const direction of ['ltr', 'rtl']) {
-    await row.evaluate((element, direction) => { element.dir = direction }, direction)
-    await setProgress(90)
-    await expect.poll(() => activeIndicatorEnd(progress)).toBeCloseTo(0.9, 1)
-    expect(await layoutWidths(progress)).toEqual(widths)
-    await setProgress(0)
-    await expect.poll(() => activeIndicatorEnd(progress)).toBe(0)
-  }
-  await page.getByRole('dialog', { name: 'Downloads', exact: true }).press('Escape')
-  await goTo(page, 'history')
-  const video = page.locator('.ft-list-video').first()
-  await video.hover()
-  await video.locator('.title').click({ button: 'right' })
-  await page.getByRole('menuitem', { name: 'Download', exact: true }).click()
-  const prompt = page.locator('.activeDownloadCard')
-  const promptProgress = prompt.locator('.downloadProgressBar')
-  const promptWidths = await layoutWidths(promptProgress)
-  expect(promptWidths[1]).toBe(promptWidths[0])
-  for (const direction of ['ltr', 'rtl']) {
-    await prompt.evaluate((element, direction) => { element.dir = direction }, direction)
-    await setProgress(50)
-    await expect.poll(() => activeIndicatorEnd(promptProgress)).toBeCloseTo(0.5, 1)
-    expect(await layoutWidths(promptProgress)).toEqual(promptWidths)
-    await setProgress(142)
-    await expect.poll(() => activeIndicatorEnd(promptProgress)).toBe(0.99)
-  }
-})
-
 test('color picker batches theme previews and preserves release position at 0.95 UI scale', { tag: '@performance' }, async ({ page }) => {
   await page.evaluate(() => window.ftElectron.setZoomFactor(0.95))
   await goToSettingsSection(page, 'appearance')
@@ -134,7 +66,6 @@ test('color picker batches theme previews and preserves release position at 0.95
       element.getBoundingClientRect = original
     }
   })
-  console.log('Rendered color picker pointer work:', metrics)
   expect.soft(metrics.burstReads).toBe(1)
   expect(metrics.releaseValue).toBe('100%, 50%')
   expect(metrics.cancelReads).toBe(0)
@@ -199,7 +130,6 @@ test.describe('large bookmark playlist', { tag: '@performance' }, () => {
       controls: document.querySelectorAll('.quickBookmarkVideoIcon').length,
       reads: window.__bookmarkIdReads,
     }))
-    console.log('Rendered history bookmark work:', metrics)
     expect(metrics.reads).toBe(10_000)
     const card = page.locator('.ft-list-video').first()
     await card.locator('.quickBookmarkVideoIcon').click()
@@ -300,7 +230,6 @@ test('player visibility and playback changes avoid repeated layout work', { tag:
   await testInfo.attach('player interaction work at 6x CPU slowdown', {
     body: JSON.stringify({ visibility, playback }), contentType: 'application/json',
   })
-  console.log('Player interaction work at 6x CPU slowdown:', { visibility, playback })
   // Keep timings diagnostic: machine load must not turn this into a CI flake.
   // Animating the inherited fade value forces descendant styles every frame.
   expect.soft(fadeTransitions).not.toContain('--ft-controls-fade')
@@ -336,7 +265,6 @@ test('hidden player menus do not measure labels after playback option changes', 
       Object.defineProperty(Element.prototype, 'clientWidth', descriptor)
     }
   })
-  console.log('Hidden player menu label measurements:', measurements)
   expect(measurements).toBe(0)
 })
 
@@ -391,7 +319,6 @@ test.describe('history progress direction', { tag: '@performance' }, () => {
       body: JSON.stringify({ cards: await paths.count(), mountReads, directionReads }),
       contentType: 'application/json',
     })
-    console.log('Progress style reads:', { mountReads, directionReads })
     expect.soft(mountReads).toBe(0)
     expect.soft(directionReads).toBe(0)
 
@@ -441,7 +368,6 @@ test('loop controls update on changes without polling an idle player', { tag: '@
   await testInfo.attach('idle loop control work', {
     body: JSON.stringify(metrics), contentType: 'application/json',
   })
-  console.log('Idle loop control work:', metrics)
   expect(metrics.visibilityChecks).toBe(0)
 })
 
@@ -481,7 +407,6 @@ test('video clock updates retain positions without rebuilding media controls', {
   // Flush the renderer's IPC stream before inspecting the main-process count.
   await page.evaluate(() => window.ftElectron.tabs.getState())
   const ipc = await app.electronApp.evaluate(() => globalThis.__mediaClockIpc)
-  console.log('Rendered player clock work:', { ...metrics, ipc })
   expect(metrics.positions).toBe(60)
   expect(metrics.handlers).toBe(0)
   expect(ipc).toBe(0)

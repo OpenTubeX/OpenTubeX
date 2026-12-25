@@ -255,6 +255,11 @@ async function removeUnsyncedPlaylists(account) {
   if (ids.length > 0) await store.dispatch('removePlaylists', ids)
 }
 
+/** The channels in All Channels now, which the YouTube account syncs with. */
+function mainChannelIds() {
+  return new Set(store.getters.getProfileList.find(profile => profile._id === MAIN_PROFILE_ID)?.subscriptions.map(channel => channel.id))
+}
+
 /**
  * Applies the subscription changes on YouTube since the last sync. Channels
  * subscribed to on YouTube are added to All Channels, and channels
@@ -263,7 +268,6 @@ async function removeUnsyncedPlaylists(account) {
  */
 async function syncSubscriptions(account) {
   const key = getYouTubeSyncKey(account)
-  const mainChannelIds = () => new Set(store.getters.getProfileList.find(profile => profile._id === MAIN_PROFILE_ID)?.subscriptions.map(channel => channel.id))
   // Otherwise the comparison below takes a change that never reached YouTube
   // as one made there, and the two would stay apart.
   const pendingError = await sendPendingSubscriptions(account, mainChannelIds)
@@ -379,11 +383,11 @@ let subscriptionPushes = Promise.resolve()
  * the user turned on subscription sync.
  * @param {string | string[]} channelIds
  * @param {boolean} subscribed
+ * @param {YouTubeAccount | null} [account] the sign-in and channel in use when the change was made
  */
-export function mirrorYouTubeSubscription(channelIds, subscribed) {
+export function mirrorYouTubeSubscription(channelIds, subscribed, account = getCurrentYouTubeAccount()) {
   // Only YouTube channels can be subscribed to on YouTube.
   const youTubeChannelIds = [channelIds].flat().filter(channelId => /^UC[\w-]{22}$/.test(channelId))
-  const account = getCurrentYouTubeAccount()
   if (!account || !store.getters.getYouTubeAccountSyncSubscriptions || youTubeChannelIds.length === 0) {
     return Promise.resolve()
   }
@@ -402,6 +406,11 @@ export function mirrorYouTubeSubscription(channelIds, subscribed) {
 async function pushSubscriptions(channelIds, subscribed, account) {
   const channelKey = getYouTubeChannelKey(account)
   const key = getYouTubeSyncKey(account)
+  // Another window can undo a change while it waits, and send that to YouTube first.
+  const withoutUndone = ids => {
+    const mainIds = mainChannelIds()
+    return ids.filter(id => mainIds.has(id) === subscribed)
+  }
   try {
     // One at a time, and stop at the first failure instead of repeating it.
     // The next sync sends the failed change and the rest again.
@@ -413,12 +422,13 @@ async function pushSubscriptions(channelIds, subscribed, account) {
         // After turning sync off, a channel switch, or signing out, the rest
         // would change subscriptions the user no longer wants changed.
         if (!store.getters.getYouTubeAccountSyncSubscriptions || getYouTubeChannelKey(getCurrentYouTubeAccount()) !== channelKey) return false
+        if (withoutUndone([channelId]).length === 0) return true
         try {
           await sendSubscription(channelId, subscribed, key)
         } catch (error) {
           await updateSyncState(key, {
             pendingSubscriptions: updatePendingAccountChannelChanges(getSyncState(key).pendingSubscriptions, {
-              failed: channelIds.slice(index),
+              failed: withoutUndone(channelIds.slice(index)),
               subscribed
             })
           }).catch(console.error)

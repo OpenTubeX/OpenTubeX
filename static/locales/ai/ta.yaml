@@ -73,6 +73,9 @@ See changes and update: மாற்றங்களைப் பார்த்�
 Dismiss: புறக்கணி
 Update to {version}: '{version}-க்குப் புதுப்பி'
 Global:
+  Counts:
+    Playlist Count: '1 பிளேலிஸ்ட் | {count} பிளேலிஸ்ட்கள்'
+    Hashtag Count: '1 ஹேஷ்டேக் | {count} ஹேஷ்டேக்குகள்'
   Ambient Mode: சூழல் பயன்முறை
   Loading More: மேலும் ஏற்றப்படுகிறது
   New: புதியது
@@ -354,8 +357,6 @@ Subscriptions:
     Channel Already Followed: இந்தச் சேனலை ஏற்கனவே பின்தொடர்கிறீர்கள்.
     Channel Could Not Be Loaded: சேனலை ஏற்ற முடியவில்லை.
     No Platform Channels: நீங்கள் இன்னும் {platform} இல் எந்தச் சேனலையும் பின்தொடரவில்லை.
-    Unfollow Channel: '{channel} ஐப் பின்தொடர்வதை நிறுத்து'
-    Go To Channel: '{channel} க்குச் செல்'
     Follow: பின்தொடர்
     Following: பின்தொடர்கிறீர்கள்
     Clips: கிளிப்புகள்
@@ -1336,7 +1337,6 @@ Settings:
       Audio: ஒலி
       Video: காணொளி
       Seek Bar and Overlay: சீக் பட்டியும் மேலடுக்கும்
-      Casting: ஒளிபரப்பு
       Volume Boost Description: அமைதியான காணொளிகளின் ஒலியை அதிகரிக்கும்
       Mono Audio Description: இரு ஆடியோ சேனல்களையும் ஒவ்வொரு காதிலும் இயக்கும்
       Music Mode Description: 1× வேகத்தில் இயக்கி, காணொளிகளைத் தொடக்கத்திலிருந்து தொடங்கும்
@@ -1492,10 +1492,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'கண்டறிந்த FFmpeg/FFprobe பதிப்பு: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg இன்னும் பதிவிறக்கப்படவில்லை. அதைப் பதிவிறக்கக் கீழுள்ள பொத்தானைக் கிளிக் செய்யவும்.
     System FFmpeg Missing Warning: உங்கள் கணினியில் FFmpeg கிடைக்கவில்லை. காணொளியையும் ஒலியையும் ஒன்றிணைக்கவும் ஒலியை மாற்றவும் இது தேவை. அதை நிறுவவும், கீழே தனிப்பயன் பாதையை அமைக்கவும் அல்லது மூலத்தை "OpenTubeX நிர்வகிப்பது" என மாற்றவும்.
-    Download FFmpeg: FFmpeg-ஐப் பதிவிறக்கு
-    Update FFmpeg: FFmpeg-ஐப் புதுப்பி
     Checking FFmpeg: FFmpeg சரிபார்க்கப்படுகிறது…
-    Downloading FFmpeg: FFmpeg பதிவிறக்கப்படுகிறது…
     Detected FFprobe Version Template: 'கண்டறிந்த FFprobe பதிப்பு: {version}'
     FFprobe Managed Not Downloaded: FFprobe இன்னும் பதிவிறக்கப்படவில்லை. அதை FFmpeg உடன் பதிவிறக்கக் கீழுள்ள பொத்தானைக் கிளிக் செய்யவும்.
     System FFprobe Missing Warning: உங்கள் கணினியில் FFprobe கிடைக்கவில்லை. பிந்தைய செயலாக்கத்தின்போது ஊடகத்தை ஆய்வு செய்ய இது தேவை. அதை FFmpeg-க்கு அருகில் நிறுவவும் அல்லது மூலத்தை "OpenTubeX நிர்வகிப்பது" என மாற்றவும்.
@@ -1559,7 +1556,6 @@ Settings:
     Clear Video Metadata Cache: காணொளி மெட்டாதரவுத் தேக்ககத்தை அழி
     Are you sure you want to clear the video metadata cache?: தேக்கப்பட்ட காணொளித் தலைப்புகள், சிறுபடங்கள் மற்றும் விளக்கங்களை அழிக்க விரும்புகிறீர்களா?
     Failed to clear video metadata cache: காணொளி மெட்டாதரவுத் தேக்ககத்தை அழிக்க முடியவில்லை
-    Video Metadata Cache Size: 'காணொளி மெட்டாதரவுத் தேக்ககம்: {size}'
   Storage Settings:
     Storage: சேமிப்பகம்
     Downloaded Media: கண்காணிக்கப்படும் பதிவிறக்கிய ஊடகம்
@@ -1888,7 +1884,6 @@ Settings:
     No supported Takeout data: "இந்த ZIP இல் ஆதரிக்கப்படும் YouTube தரவு எதுவும் இல்லை."
     Unsupported ZIP compression: "இந்த ZIP கோப்பு OpenTubeX படிக்க முடியாத சுருக்க முறையைப் பயன்படுத்துகிறது. அசல் கோப்பை இறக்குமதி செய்யவும், அல்லது நிலையான ZIP சுருக்கத்துடன் மீண்டும் தொகுக்கவும்."
     Data And Storage: தரவும் சேமிப்பகமும்
-    Profile Directory: சுயவிவரக் கோப்புறை
     Open Profile Directory: சுயவிவரக் கோப்புறையைத் திற
     Settings File: அமைப்புக் கோப்பு
     Import Settings: அமைப்புகளை இறக்குமதி செய்
@@ -1904,7 +1899,6 @@ Settings:
     Import history formats: 'ஆதரிக்கப்படும் வடிவங்கள்: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube காப்புநகல் (.json), Invidious (.json), NewPipe காப்புநகல் (.zip)'
     Import playlists formats: 'ஆதரிக்கப்படும் வடிவங்கள்: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe காப்புநகல் (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'ஆதரிக்கப்படும் வடிவங்கள்: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe காப்புநகல் (.zip), LibreTube காப்புநகல் (.json)'
-    Channel playback speeds: "சேனல் இயக்க வேகங்கள்"
     Import channel playback speeds: "சேனல் இயக்க வேகங்களை இறக்குமதி செய்"
     Channel playback speeds file: "சேனல் இயக்க வேகக் கோப்பு"
     Import channel playback speeds formats: "ஆதரிக்கப்படும் வடிவங்கள்: {script} பயனர் ஸ்கிரிப்ட் சேமிப்பகம் (.json)"
@@ -2363,7 +2357,6 @@ About:
   Changelog: மாற்றப் பதிவு
   Commit: கமிட்
   Matrix: Matrix
-  Email: மின்னஞ்சல்
   Show tutorial: பயிற்சியைக் காட்டு
 Profile:
   Keep Data Separate: "தரவைத் தனியாக வைத்திருங்கள்"
@@ -2399,7 +2392,6 @@ Profile:
   Use Initial: முதலெழுத்தைப் பயன்படுத்து
   The selected image could not be loaded: தேர்ந்தெடுத்த படத்தை ஏற்ற முடியவில்லை
   Theme Color: அலங்கார நிறம்
-  Go To Profile Manager: சுயவிவர மேலாளருக்குச் செல்
   Keep Settings Separate: "அமைப்புகளைத் தனியாக வைத்திரு"
   Keep Settings Separate Tooltip: "இந்தச் சுயவிவரத்துக்குச் சொந்த அமைப்புகளைத் தருகிறது, அவை தொடக்கத்தில் உங்கள் பகிரப்பட்ட அமைப்புகளைப் போலவே இருக்கும். இந்தச் சுயவிவரம் செயலில் இருக்கும்போது, அமைப்புகளில் செய்யும் மாற்றங்கள் இதற்கு மட்டுமே பொருந்தும். ஒத்திசைவு, ப்ராக்ஸி, காப்புப்பிரதிகள், பதிவிறக்கக் கோப்புறைகள் போன்ற இந்தச் சாதனத்தின் அமைப்புகள் பகிரப்பட்டவையாகவே இருக்கும்."
   Own Settings: "சொந்த அமைப்புகள்"
@@ -3635,6 +3627,7 @@ Channels:
   Unsubscribe Selected Prompt: 1 சேனலிலிருந்து குழுவிலகவா? | {count} சேனல்களிலிருந்து குழுவிலகவா?
   Selected Channels Hidden: அவற்றில் 1 தற்போதைய தேடல், வடிகட்டி அல்லது குழுவில் காட்டப்படவில்லை. | அவற்றில் {count} தற்போதைய தேடல், வடிகட்டி அல்லது குழுவில் காட்டப்படவில்லை.
   Unsubscribed From Channels: 1 சேனலிலிருந்து குழுவிலகப்பட்டது | {count} சேனல்களிலிருந்து குழுவிலகப்பட்டது
+  Subscribed To Channels: '1 சேனலுக்குக் குழுசேர்ந்தீர்கள் | {count} சேனல்களுக்குக் குழுசேர்ந்தீர்கள்'
   Sort By:
     Last Upload Newest: கடைசிப் பதிவேற்றம் (புதியது)
     Last Upload Oldest: கடைசிப் பதிவேற்றம் (பழையது)
@@ -3647,8 +3640,12 @@ Search Bar:
   Channel Link: "அலைவரிசை: {title}"
   Open in New Tabs: புதிய தாவல்களில் திற
   Videos Added to Queue: '{count} காணொளி வரிசையில் சேர்க்கப்பட்டது | {count} காணொளிகள் வரிசையில் சேர்க்கப்பட்டன'
-  Videos Failed to Load: '{count} காணொளியை ஏற்ற முடியவில்லை, அது தவிர்க்கப்பட்டது | {count} காணொளிகளை ஏற்ற முடியவில்லை, அவை தவிர்க்கப்பட்டன'
-  Opened Videos in Background Tabs: '{count} காணொளி பின்னணி தாவலில் திறக்கப்பட்டது | {count} காணொளிகள் பின்னணி தாவல்களில் திறக்கப்பட்டன'
+  Links Failed to Load: '{count} இணைப்பை ஏற்ற முடியவில்லை, அது தவிர்க்கப்பட்டது | {count} இணைப்புகளை ஏற்ற முடியவில்லை, அவை தவிர்க்கப்பட்டன'
+  Opened Links in Background Tabs: '{count} இணைப்பு பின்னணி தாவலில் திறக்கப்பட்டது | {count} இணைப்புகள் பின்னணி தாவல்களில் திறக்கப்பட்டன'
+  Open All in New Tabs: 'அனைத்தையும் புதிய தாவல்களில் திற'
+  Save Playlists: 'பிளேலிஸ்ட்களைச் சேமி'
+  Loading Links: 'இணைப்புகள் ஏற்றப்படுகின்றன…'
+  Playlists Saved: '{count} பிளேலிஸ்ட் சேமிக்கப்பட்டது | {count} பிளேலிஸ்ட்கள் சேமிக்கப்பட்டன'
   Search Platform: "{platform} இல் தேடு / முகவரிக்குச் செல்லவும்"
   Search All Platforms: அனைத்து தளங்களிலும் தேடு / முகவரிக்குச் செல்லவும்
 Theme Discovery:

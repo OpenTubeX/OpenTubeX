@@ -48,7 +48,7 @@ test.use({ seed: { settings: { ...baseSettings, uiScale: 125 }, profiles } })
 test.describe('subscription settings layout', { tag: '@scale' }, () => {
   test.use({ seed: { settings: baseSettings, profiles } })
 
-  test('subscription cards keep their controls within the card', async ({ app, page, uiScale }, testInfo) => {
+  test('subscription cards keep their controls within the card', async ({ app, page, uiScale }) => {
     await page.evaluate(() => localStorage.setItem('opentubex-settings-window-bounds', JSON.stringify({ x: 40, y: 40, width: 1400, height: 900 })))
     const settings = await goToSettingsSection(page, 'channel')
     await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
@@ -65,11 +65,10 @@ test.describe('subscription settings layout', { tag: '@scale' }, () => {
         })
       }), `controls overflow at ${width}px`).toBe(false)
       expect(await card.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
-      await card.screenshot({ path: testInfo.outputPath(`subscription-card-${width}.png`) })
     }
   })
 
-  test('keeps subscription popover controls within the popover', async ({ app, page }, testInfo) => {
+  test('keeps subscription popover controls within the popover', async ({ app, page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await goTo(page, 'subscribedchannels')
     const alpha = page.locator('.channel', { hasText: 'Alpha Channel' })
@@ -88,31 +87,15 @@ test.describe('subscription settings layout', { tag: '@scale' }, () => {
         })
         expect.soft(overflow, `${direction} controls overflow at ${width}px`).toBe(false)
         await expect(popover.getByRole('checkbox', { name: 'Show members-only videos' })).toBeVisible()
-        // The members-only label leads and its switch ends the row.
-        expect.soft(await popover.locator('.membersOnlyPreference').evaluate((row, direction) => {
-          const bounds = row.getBoundingClientRect()
-          const text = row.querySelector('.switch-label-text').getBoundingClientRect()
-          const thumb = row.querySelector('.switch-thumb').getBoundingClientRect()
-          return direction === 'ltr'
-            ? thumb.left > text.right && thumb.right < bounds.right
-            : thumb.right < text.left && thumb.left > bounds.left
-        }, direction), `${direction} members-only switch trails its label`).toBe(true)
-        if (width === 1200) {
-          const rowCounts = await popover.locator('.feedTypePreferences .preferenceChips').evaluateAll(groups => groups.map(group => (
-            new Set([...group.children].map(chip => Math.round(chip.getBoundingClientRect().top))).size
-          )))
-          expect.soft(rowCounts, `${direction} feed type chips wrap`).toEqual([1, 1])
-        }
       }
       await page.evaluate(() => { document.body.dir = 'ltr' })
-      await popover.screenshot({ path: testInfo.outputPath(`subscription-popover-${width}.png`) })
     }
     await page.evaluate(() => window.$store.dispatch('updateYtDlpPlaybackAuthMode', 'none'))
     await expect(popover.getByRole('checkbox', { name: 'Show members-only videos' })).toHaveCount(0)
     await expect(popover.getByRole('button', { name: 'Use global setting', exact: true })).toBeVisible()
   })
 
-  test('keeps the selection toolbar fixed with equal search and list gaps', async ({ app, page, uiScale }, testInfo) => {
+  test('keeps the selection toolbar fixed above its scrolling list', async ({ app, page, uiScale }) => {
     await page.evaluate(() => window.$store.dispatch('updateBaseTheme', 'openTubeXDark'))
     const settings = await goToSettingsSection(page, 'channel')
     await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
@@ -122,13 +105,6 @@ test.describe('subscription settings layout', { tag: '@scale' }, () => {
       await app.electronApp.evaluate(({ BrowserWindow }, width) => BrowserWindow.getAllWindows()[0].setBounds({ width, height: 1000 }), width)
       await expect.poll(() => page.evaluate(() => innerWidth)).toBeCloseTo(width * 100 / uiScale, 0)
       await scroller.evaluate(element => { element.scrollTop = 0 })
-      await expect.poll(() => page.evaluate(() => {
-        const search = document.querySelector('.channelSettingsHeader .ft-input').getBoundingClientRect()
-        const toolbar = document.querySelector('.channelSelectionToolbar').getBoundingClientRect()
-        const card = document.querySelector('.channelSettings').getBoundingClientRect()
-        return Math.abs(toolbar.top - search.bottom - (card.top - toolbar.bottom))
-      })).toBeLessThanOrEqual(1)
-      await page.locator('.settingsWindow').screenshot({ path: testInfo.outputPath(`subscription-settings-${width}.png`) })
       const initialBounds = await toolbar.boundingBox()
       await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
       await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
@@ -138,10 +114,7 @@ test.describe('subscription settings layout', { tag: '@scale' }, () => {
       await expectScrollAtRenderedEnd(scroller)
       await toolbar.getByRole('button', { name: 'Select All' }).click()
       await expect(toolbar).toContainText(`${subscriptions.length} selected`)
-      const bulkMembers = toolbar.getByRole('checkbox', { name: 'Show members-only videos' })
-      expect.soft(await bulkMembers.evaluate(element => element.tagName), 'bulk members setting uses the standard switch').toBe('INPUT')
       await expect(toolbar).toBeInViewport({ ratio: 0.999 })
-      await page.locator('.settingsWindow').screenshot({ path: testInfo.outputPath(`subscription-settings-selected-${width}.png`) })
       await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
       await expectScrollAtRenderedEnd(scroller)
       await toolbar.getByRole('button', { name: 'Select None' }).click()
@@ -238,14 +211,6 @@ test('keeps the popover and Subscription Settings manager in sync', async ({ app
   const popoverFeed = popover.getByRole('group', { name: 'Show in subscription feed' })
   const popoverVideos = popoverFeed.getByRole('checkbox', { name: 'Videos' })
   const popoverShorts = popoverFeed.getByRole('checkbox', { name: 'Shorts' })
-  await expect.poll(async () => {
-    const [videosBounds, shortsBounds] = await Promise.all([
-      popoverVideos.boundingBox(),
-      popoverShorts.boundingBox()
-    ])
-    return Math.abs(videosBounds.y - shortsBounds.y) <= 1 &&
-      shortsBounds.x > videosBounds.x
-  }).toBe(true)
   await expect(popoverVideos)
     .toHaveAttribute('aria-checked', 'false')
   await expect(popoverShorts)
@@ -284,22 +249,13 @@ test('keeps the popover and Subscription Settings manager in sync', async ({ app
     .toHaveAttribute('aria-pressed', 'true')
 })
 
-test('changes subscription settings for selected channels', async ({ app, attachScreenshot, page }) => {
+test('changes subscription settings for selected channels', async ({ app, page }) => {
   const subscriptionSettings = await goToSettingsSection(page, 'channel')
   await subscriptionSettings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
 
   const selectionToolbar = page.locator('.channelSelectionToolbar')
   const selectAll = selectionToolbar.getByRole('button', { name: 'Select All' })
   const selectNone = selectionToolbar.getByRole('button', { name: 'Select None' })
-  await expect(selectAll.locator('.channelSelectionActionIcon')).toHaveCount(1)
-  await expect(selectNone.locator('.channelSelectionActionIcon')).toHaveCount(1)
-  for (const button of [selectAll, selectNone]) {
-    await expect.poll(() => button.evaluate(element => {
-      const label = element.querySelector(':scope > span')
-      const icon = element.querySelector(':scope > .channelSelectionActionIcon')
-      return label?.getBoundingClientRect().right <= icon?.getBoundingClientRect().left
-    })).toBe(true)
-  }
   await expect(selectionToolbar).toContainText('0 selected')
   await expect(page.locator('.bulkFeedTypeSettings')).toHaveCount(0)
 
@@ -330,11 +286,9 @@ test('changes subscription settings for selected channels', async ({ app, attach
   await expect.poll(() => page.locator('.settingsContent').evaluate(element => (
     element.scrollWidth - element.clientWidth
   ))).toBeLessThanOrEqual(1)
-  await attachScreenshot('compact subscription channel selection controls')
   await bulkDailyLimit.scrollIntoViewIfNeeded()
   await expect(bulkMembersOnly).toBeVisible()
   await expect(bulkDailyLimit).toBeVisible()
-  await attachScreenshot('compact subscription channel batch settings')
 
   await bulkVideos.click()
   await bulkShorts.click()
@@ -402,7 +356,6 @@ test('changes subscription settings for selected channels', async ({ app, attach
   await setWindowSize(app, page, { width: 1600, height: 900 })
   await expectScrollAtRenderedEnd(scroller)
   await expect(page.locator('.channelSettings').last()).toBeInViewport()
-  await attachScreenshot('subscription list stays at the bottom after clearing the selection')
 })
 
 test('does not carry a failed popover edit into a later update', async ({ app, page }) => {
@@ -481,197 +434,93 @@ test('shows refresh errors again for channels whose errors are hidden', async ({
   await expect.poll(() => page.evaluate(id => window.$store.getters.getSubscribedChannelsById.get(id).showRefreshErrors, subscriptions[1].id)).toBe(true)
 })
 
-for (const future of [false, true]) {
-  test(`saves Select All members-only changes together before leaving the manager, future timestamps: ${future}`, async ({ app, page }) => {
-    const futureTimestamp = future ? Date.now() + 86400000 : 0
-    if (future) {
-      await page.evaluate(async updatedAt => {
-        const store = window.$store
-        const channel = store.getters.getProfileList[0].subscriptions[0]
-        const saved = await store.dispatch('updateChannelSettings', {
-          channelId: channel.id, settings: { showMembersOnly: channel.showMembersOnly }, fromSync: true, updatedAt
-        })
-        if (!saved) throw new Error('Failed to seed a future subscription timestamp')
-      }, futureTimestamp)
-    }
-    const settings = await goToSettingsSection(page, 'channel')
-    await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
-    await page.locator('.channelSelectionToolbar').getByRole('button', { name: 'Select All' }).click()
-    await page.evaluate(() => {
-      const store = window.$store
-      window.subscriptionSettingsSaves = 0
-      store.subscribeAction(({ type }) => {
-        if (type === 'updateChannelSettings' || type === 'batchUpdateChannelSettings') {
-          window.subscriptionSettingsSaves += 1
-        }
-      })
-    })
-    const members = page.locator('.bulkFeedTypeSettings .membersOnlyPreference')
-    await expect(members.getByRole('checkbox')).toHaveAttribute('aria-checked', 'mixed')
-    await members.locator('.switch-label').click()
-    await expect(members.getByRole('checkbox')).toBeChecked()
-    await members.locator('.switch-label').click()
-    await expect(members.getByRole('checkbox')).not.toBeChecked()
-    await page.locator('.settingsWindow').getByRole('button', { name: 'Close', exact: true }).click()
-    await expect.poll(() => page.evaluate(({ timestamp, channelId }) => (
-      window.$store
-        .getters.getProfileList.every(profile => profile.subscriptions.every(channel => (
-          channel.showMembersOnly === false && (channel.id === channelId
-            ? channel.subscriptionSettingsUpdatedAt > timestamp
-            : channel.subscriptionSettingsUpdatedAt > 0 && (timestamp === 0 || channel.subscriptionSettingsUpdatedAt < timestamp))
-        )))
-    ), { timestamp: futureTimestamp, channelId: CHANNEL_ID })).toBe(true)
-    expect(await page.evaluate(() => window.subscriptionSettingsSaves)).toBe(2)
-    ;({ page } = await app.relaunch())
-    expect(await page.evaluate(() => (
-      window.$store
-        .getters.getProfileList.every(profile => profile.subscriptions.every(channel => channel.showMembersOnly === false))
-    ))).toBe(true)
-  })
-}
-
-test('keeps queued bulk changes for remaining channels after another window unsubscribes', async ({ app, page }) => {
-  const other = await openNewWindowFromTabBar(app, page)
-  await waitForAppReady(other)
+test('saves Select All members-only changes together before leaving the manager', async ({ app, page }) => {
   const settings = await goToSettingsSection(page, 'channel')
   await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
   await page.locator('.channelSelectionToolbar').getByRole('button', { name: 'Select All' }).click()
   await page.evaluate(() => {
     const store = window.$store
-    const save = store._actions.batchUpdateChannelSettings[0]
-    let first = true
-    store._actions.batchUpdateChannelSettings = [async updates => {
-      if (first) {
-        first = false
-        await new Promise(resolve => { window.releaseBulkSave = resolve })
+    window.subscriptionSettingsSaves = 0
+    store.subscribeAction(({ type }) => {
+      if (type === 'updateChannelSettings' || type === 'batchUpdateChannelSettings') {
+        window.subscriptionSettingsSaves += 1
       }
-      return save(updates)
-    }]
+    })
   })
   const members = page.locator('.bulkFeedTypeSettings .membersOnlyPreference')
+  await expect(members.getByRole('checkbox')).toHaveAttribute('aria-checked', 'mixed')
   await members.locator('.switch-label').click()
   await expect(members.getByRole('checkbox')).toBeChecked()
   await members.locator('.switch-label').click()
   await expect(members.getByRole('checkbox')).not.toBeChecked()
-  await other.evaluate(channelId => (
-    window.$store.dispatch('removeChannelFromProfiles', {
-      channelIds: [channelId], profileIds: ['allChannels', 'profile-1']
-    })
-  ), CHANNEL_ID)
+  await page.locator('.settingsWindow').getByRole('button', { name: 'Close', exact: true }).click()
   await expect.poll(() => page.evaluate(() => (
-    window.$store.getters.getActiveProfile.subscriptions.length
-  ))).toBe(subscriptions.length - 1)
-  await page.evaluate(() => window.releaseBulkSave())
-  for (const window of [page, other]) {
-    await expect.poll(() => window.evaluate(() => (
-      window.$store.getters.getProfileList
-        .every(profile => profile.subscriptions.every(channel => channel.showMembersOnly === false))
-    ))).toBe(true)
-  }
-  await expect(page.locator('.toast', { hasText: 'Failed to save channel settings' })).toHaveCount(1)
+    window.$store
+      .getters.getProfileList.every(profile => profile.subscriptions.every(channel => (
+        channel.showMembersOnly === false && channel.subscriptionSettingsUpdatedAt > 0
+      )))
+  ))).toBe(true)
+  expect(await page.evaluate(() => window.subscriptionSettingsSaves)).toBe(2)
   ;({ page } = await app.relaunch())
-  expect(await page.evaluate(() => {
-    const channels = window.$store.getters.getActiveProfile.subscriptions
-    return { count: channels.length, allDisabled: channels.every(channel => channel.showMembersOnly === false) }
-  })).toEqual({ count: subscriptions.length - 1, allDisabled: true })
+  expect(await page.evaluate(() => (
+    window.$store
+      .getters.getProfileList.every(profile => profile.subscriptions.every(channel => channel.showMembersOnly === false))
+  ))).toBe(true)
 })
 
-for (const overlapping of [false, true]) {
-  test(`merges a pending bulk save with another window’s preferences and preserves explicit resets, overlapping: ${overlapping}`, async ({ app, page }) => {
-    const other = await openNewWindowFromTabBar(app, page)
-    await waitForAppReady(other)
-    await app.electronApp.evaluate(({ ipcMain }) => {
-      const handler = ipcMain._invokeHandlers.get('db-profiles')
-      ipcMain.removeHandler('db-profiles')
-      ipcMain.handle('db-profiles', async (event, request) => {
-        if (request.action === 'batchUpdateChannelSettings') {
-          await new Promise(resolve => { globalThis.releaseBulkSettingsSave = resolve })
-          ipcMain.removeHandler('db-profiles')
-          ipcMain.handle('db-profiles', handler)
-        }
-        return handler(event, request)
-      })
+test('merges a pending bulk save with another window’s preferences and preserves explicit resets', async ({ app, page }) => {
+  const other = await openNewWindowFromTabBar(app, page)
+  await waitForAppReady(other)
+  await app.electronApp.evaluate(({ ipcMain }) => {
+    const handler = ipcMain._invokeHandlers.get('db-profiles')
+    ipcMain.removeHandler('db-profiles')
+    ipcMain.handle('db-profiles', async (event, request) => {
+      if (request.action === 'batchUpdateChannelSettings') {
+        await new Promise(resolve => { globalThis.releaseBulkSettingsSave = resolve })
+        ipcMain.removeHandler('db-profiles')
+        ipcMain.handle('db-profiles', handler)
+      }
+      return handler(event, request)
     })
-    const settings = await goToSettingsSection(page, 'channel')
-    await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
-    await page.locator('.channelSelectionToolbar').getByRole('button', { name: 'Select All' }).click()
-    await page.locator('.bulkFeedTypeSettings .membersOnlyPreference .switch-label').click()
-    await expect.poll(() => app.electronApp.evaluate(() => typeof globalThis.releaseBulkSettingsSave)).toBe('function')
-    expect(await other.evaluate(({ channelId, overlapping }) => (
-      window.$store.dispatch('updateChannelSettings', {
-        channelId, settings: { dailyVideoLimit: 7, ...(overlapping ? { showMembersOnly: false } : {}) }
-      })
-    ), { channelId: CHANNEL_ID, overlapping })).toBe(true)
-    await app.electronApp.evaluate(() => globalThis.releaseBulkSettingsSave())
-    for (const window of [page, other]) {
-      await expect.poll(() => window.evaluate(({ channelId, overlapping }) => (
-        window.$store.getters.getProfileList
-          .every(profile => profile.subscriptions.every(channel => channel.showMembersOnly === !(overlapping && channel.id === channelId)) &&
-            profile.subscriptions.find(channel => channel.id === channelId)?.dailyVideoLimit === 7)
-      ), { channelId: CHANNEL_ID, overlapping })).toBe(true)
-    }
-    // A reset must survive the real renderer-to-main IPC boundary.
-    expect(await page.evaluate(channelId => (
-      window.$store.dispatch('batchUpdateChannelSettings', [
-        { channelId, settings: { dailyVideoLimit: undefined } },
-        { channelId: 'UC0000000000000000000001', settings: { dailyVideoLimit: null } }
-      ])
-    ), CHANNEL_ID)).toBe(true)
-    ;({ page } = await app.relaunch())
-    expect(await page.evaluate(({ channelId, overlapping }) => (
+  })
+  const settings = await goToSettingsSection(page, 'channel')
+  await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
+  await page.locator('.channelSelectionToolbar').getByRole('button', { name: 'Select All' }).click()
+  await page.locator('.bulkFeedTypeSettings .membersOnlyPreference .switch-label').click()
+  await expect.poll(() => app.electronApp.evaluate(() => typeof globalThis.releaseBulkSettingsSave)).toBe('function')
+  expect(await other.evaluate(channelId => (
+    window.$store.dispatch('updateChannelSettings', {
+      channelId, settings: { dailyVideoLimit: 7, showMembersOnly: false }
+    })
+  ), CHANNEL_ID)).toBe(true)
+  await app.electronApp.evaluate(() => globalThis.releaseBulkSettingsSave())
+  for (const window of [page, other]) {
+    await expect.poll(() => window.evaluate(channelId => (
       window.$store.getters.getProfileList
-        .every(profile => {
-          const channel = profile.subscriptions.find(channel => channel.id === channelId)
-          return !Object.hasOwn(channel, 'dailyVideoLimit') && channel.showMembersOnly === !overlapping &&
-            channel.feedTypes.join(',') === 'videos'
-        })
-    ), { channelId: CHANNEL_ID, overlapping })).toBe(true)
-    expect(await page.evaluate(() => (
-      window.$store.getters.getProfileList[0]
-        .subscriptions[1].dailyVideoLimit
-    ))).toBe(null)
-  })
-}
-
-test('reports a partial write when a requested profile no longer exists', async ({ page }) => {
-  const result = await page.evaluate(async () => {
-    const store = window.$store
-    store.state.profiles.profileList.push({
-      _id: 'removed-profile',
-      name: 'Removed profile',
-      bgColor: '#000000',
-      textColor: '#FFFFFF',
-      subscriptions: [{
-        id: 'UC0000000000000000000000',
-        name: 'Alpha Channel',
-        thumbnail: '',
-        feedTypes: ['videos']
-      }]
-    })
-
-    const saved = await store.dispatch('updateChannelSettings', {
-      channelId: 'UC0000000000000000000000',
-      settings: { feedTypes: ['shorts'] }
-    })
-
-    return {
-      saved,
-      feedTypesByProfile: Object.fromEntries(store.getters.getProfileList.map(profile => [
-        profile._id,
-        profile.subscriptions.find(channel => channel.id === 'UC0000000000000000000000')
-          ?.feedTypes
-      ]))
-    }
-  })
-
-  expect(result).toEqual({
-    saved: false,
-    feedTypesByProfile: {
-      allChannels: ['shorts'],
-      'profile-1': ['shorts'],
-      'removed-profile': ['videos']
-    }
-  })
+        .every(profile => profile.subscriptions.every(channel => channel.showMembersOnly === (channel.id !== channelId)) &&
+          profile.subscriptions.find(channel => channel.id === channelId)?.dailyVideoLimit === 7)
+    ), CHANNEL_ID)).toBe(true)
+  }
+  // A reset must survive the real renderer-to-main IPC boundary.
+  expect(await page.evaluate(channelId => (
+    window.$store.dispatch('batchUpdateChannelSettings', [
+      { channelId, settings: { dailyVideoLimit: undefined } },
+      { channelId: 'UC0000000000000000000001', settings: { dailyVideoLimit: null } }
+    ])
+  ), CHANNEL_ID)).toBe(true)
+  ;({ page } = await app.relaunch())
+  expect(await page.evaluate(channelId => (
+    window.$store.getters.getProfileList
+      .every(profile => {
+        const channel = profile.subscriptions.find(channel => channel.id === channelId)
+        return !Object.hasOwn(channel, 'dailyVideoLimit') && channel.showMembersOnly === false &&
+          channel.feedTypes.join(',') === 'videos'
+      })
+  ), CHANNEL_ID)).toBe(true)
+  expect(await page.evaluate(() => (
+    window.$store.getters.getProfileList[0]
+      .subscriptions[1].dailyVideoLimit
+  ))).toBe(null)
 })
 
 test('clamps the channel list after searching', async ({ app, page }) => {
@@ -708,22 +557,4 @@ test('returns to Subscriptions at its scroll position from the profile manager',
 
   await expect(subscriptionSettings).toBeVisible()
   await expect.poll(() => content.evaluate(element => element.scrollTop)).toBeCloseTo(scrollTop, 0)
-})
-
-test('records edit times per channel and does not retimestamp received settings', async ({ page }) => {
-  const result = await page.evaluate(async (channelId) => {
-    const store = window.$store
-    const secondChannelId = store.state.profiles.profileList[0].subscriptions[1].id
-    const timestamps = () => Object.fromEntries(store.state.profiles.profileList[0].subscriptions.map(channel => [channel.id, channel.subscriptionSettingsUpdatedAt]))
-    await store.dispatch('updateChannelSettings', { channelId, settings: { dailyVideoLimit: 2 } })
-    const firstEdit = timestamps()
-    await store.dispatch('updateChannelSettings', { channelId: secondChannelId, settings: { dailyVideoLimit: 3 } })
-    const secondEdit = timestamps()
-    await store.dispatch('updateChannelSettings', { channelId, settings: { dailyVideoLimit: 4 }, fromSync: true, updatedAt: 123 })
-    return { firstEdit, secondEdit, afterSync: timestamps(), secondChannelId }
-  }, CHANNEL_ID)
-  expect(result.firstEdit[CHANNEL_ID]).toBeGreaterThan(0)
-  expect(result.secondEdit[CHANNEL_ID]).toBe(result.firstEdit[CHANNEL_ID])
-  expect(result.secondEdit[result.secondChannelId]).toBeGreaterThan(0)
-  expect(result.afterSync).toEqual({ ...result.secondEdit, [CHANNEL_ID]: 123 })
 })

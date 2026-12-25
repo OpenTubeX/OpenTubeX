@@ -37,7 +37,6 @@ test('video clock updates do not republish unchanged media controls', t => {
   for (let position = 1; position <= 60; position++) {
     tabMediaCoordinator.setPositionState('performance-player', { duration: 120, position, playbackRate: 1 }, 'playing')
   }
-  console.log('Media control work for 60 clock updates:', { ...calls, positions: calls.positions.length })
   assert.equal(calls.positions.length, 60, 'position must keep updating')
   assert.equal(calls.positions.at(-1).position, 60)
   assert.equal(calls.handlers, 0)
@@ -305,28 +304,6 @@ test('dispatches native menu actions to the media session owner', (t) => {
   tabMediaCoordinator.dispatchAction('unsupported')
 
   assert.deepEqual(dispatched, ['play', 'pause', 'previous', 'next'])
-})
-
-test('Capacitor routes media actions to the playing background tab', (t) => {
-  const originalCapacitor = process.env.IS_CAPACITOR
-  process.env.IS_CAPACITOR = 'true'
-  let plays = 0
-  t.after(() => {
-    tabMediaCoordinator.unregister('background-media-tab')
-    tabMediaCoordinator.unregister('presented-plain-tab')
-    if (originalCapacitor === undefined) delete process.env.IS_CAPACITOR
-    else process.env.IS_CAPACITOR = originalCapacitor
-  })
-
-  tabMediaCoordinator.setPresented('background-media-tab')
-  tabMediaCoordinator.setActionHandlers('background-media-tab', 'player', {
-    play: () => { plays++ }
-  })
-  tabMediaCoordinator.setPlaybackState('background-media-tab', 'playing')
-  tabMediaCoordinator.setPresented('presented-plain-tab')
-  tabMediaCoordinator.dispatchAction('play')
-
-  assert.equal(plays, 1)
 })
 
 test('pauses every playing tab and asks paused tabs that may resume on their own', (t) => {

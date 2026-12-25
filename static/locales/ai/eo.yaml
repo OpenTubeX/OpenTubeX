@@ -100,6 +100,9 @@ Download for Arm64: 'Elŝuti por Arm64'
 Outdated WebView: 'Android System WebView {version} estas tro malnova por OpenTubeX, do partoj de la aplikaĵo povas aspekti difektitaj aŭ ne funkcii. Ĝisdatigu Android System WebView al versio {minimum} aŭ pli nova, aŭ elektu pli novan WebView-realigon en la Programistaj agordoj.'
 Update WebView: Ĝisdatigi
 Global:
+  Counts:
+    Playlist Count: '1 ludlisto | {count} ludlistoj'
+    Hashtag Count: '1 kradvorto | {count} kradvortoj'
   Ambient Mode: Ĉirkaŭa reĝimo
   Loading More: Ŝargado de pli
   New: Nova
@@ -113,8 +116,12 @@ Search Bar:
   Channel Link: "Kanalo: {title}"
   Open in New Tabs: Malfermi en novaj langetoj
   Videos Added to Queue: '{count} video aldoniĝis al la vico | {count} videoj aldoniĝis al la vico'
-  Videos Failed to Load: '{count} video ne ŝargeblis kaj estis preterlasita | {count} videoj ne ŝargeblis kaj estis preterlasitaj'
-  Opened Videos in Background Tabs: '{count} video malfermiĝis en fona langeto | {count} videoj malfermiĝis en fonaj langetoj'
+  Links Failed to Load: '{count} ligilo ne ŝargeblis kaj estis preterlasita | {count} ligiloj ne ŝargeblis kaj estis preterlasitaj'
+  Opened Links in Background Tabs: '{count} ligilo malfermiĝis en fona langeto | {count} ligiloj malfermiĝis en fonaj langetoj'
+  Open All in New Tabs: 'Malfermi ĉiujn en novaj langetoj'
+  Save Playlists: 'Konservi ludlistojn'
+  Loading Links: 'Ŝargante ligilojn…'
+  Playlists Saved: '{count} ludlisto konserviĝis | {count} ludlistoj konserviĝis'
   Search Platform: Serĉi en {platform} / Iri al URL
   Search All Platforms: Serĉi en ĉiuj platformoj / Iri al URL
 Search Listing:
@@ -388,8 +395,6 @@ Subscriptions:
     Channel Already Followed: Vi jam sekvas ĉi tiun kanalon.
     Channel Could Not Be Loaded: Ne eblis ŝargi la kanalon.
     No Platform Channels: Vi ankoraŭ sekvas neniun kanalon en {platform}.
-    Unfollow Channel: Ĉesi sekvi {channel}
-    Go To Channel: Iri al {channel}
     Follow: Sekvi
     Following: Sekvata
     Clips: Eltondaĵoj
@@ -420,6 +425,7 @@ Channels:
   Unsubscribe Selected Prompt: Ĉu malaboni 1 kanalon? | Ĉu malaboni {count} kanalojn?
   Selected Channels Hidden: 1 el ili ne montriĝas kun la nuna serĉo, filtrilo aŭ grupo. | {count} el ili ne montriĝas kun la nuna serĉo, filtrilo aŭ grupo.
   Unsubscribed From Channels: Malabonis 1 kanalon | Malabonis {count} kanalojn
+  Subscribed To Channels: 'Abonis 1 kanalon | Abonis {count} kanalojn'
   Sort By:
     Last Upload Newest: Lasta alŝuto (plej nova)
     Last Upload Oldest: Lasta alŝuto (plej malnova)
@@ -1399,7 +1405,6 @@ Settings:
       Audio: Sono
       Video: Video
       Seek Bar and Overlay: Serĉbreto kaj surmetaĵo
-      Casting: Elsendado
       Volume Boost Description: Plilaŭtigas mallaŭtajn videojn
       Mono Audio Description: Ludas ambaŭ sonkanalojn en ĉiu orelo
       Music Mode Description: Ludas je 1× kaj komencas videojn de la komenco
@@ -1555,10 +1560,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Detektita versio de FFmpeg/FFprobe: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg ankoraŭ ne estas elŝutita. Alklaku la suban butonon por elŝuti ĝin.
     System FFmpeg Missing Warning: FFmpeg ne troviĝis en via sistemo. Ĝi necesas por kunfandi videon kaj sonon kaj por sonkonvertado. Instalu ĝin, difinu laŭmendan vojon sube aŭ ŝanĝu la fonton al "Administrata de OpenTubeX".
-    Download FFmpeg: Elŝuti FFmpeg
-    Update FFmpeg: Ĝisdatigi FFmpeg
     Checking FFmpeg: Kontrolado de FFmpeg…
-    Downloading FFmpeg: Elŝutado de FFmpeg…
     Detected FFprobe Version Template: 'Detektita versio de FFprobe: {version}'
     FFprobe Managed Not Downloaded: FFprobe ankoraŭ ne estas elŝutita. Alklaku la suban butonon por elŝuti ĝin kun FFmpeg.
     System FFprobe Missing Warning: FFprobe ne troviĝis en via sistemo. Ĝi necesas por ekzameni aŭdvidaĵojn dum postprilaborado. Instalu ĝin apud FFmpeg aŭ ŝanĝu la fonton al "Administrata de OpenTubeX".
@@ -1622,7 +1624,6 @@ Settings:
     Clear Video Metadata Cache: Viŝi kaŝmemoron de videaĵaj metadatumoj
     Are you sure you want to clear the video metadata cache?: Ĉu vi certas, ke vi volas viŝi la kaŝmemoritajn titolojn, bildetojn kaj priskribojn de videaĵoj?
     Failed to clear video metadata cache: Malsukcesis viŝi la kaŝmemoron de videaĵaj metadatumoj
-    Video Metadata Cache Size: 'Kaŝmemoro de videaĵaj metadatumoj: {size}'
   Storage Settings:
     Storage: Konservejo
     Downloaded Media: Spurataj elŝutitaj aŭdvidaĵoj
@@ -1948,14 +1949,12 @@ Settings:
     No supported Takeout data: Neniuj subtenataj datumoj de YouTube troviĝis en ĉi tiu ZIP-dosiero.
     Unsupported ZIP compression: "Ĉi tiu ZIP-dosiero uzas densigan metodon, kiun OpenTubeX ne povas legi. Enportu la originalan dosieron aŭ repaku ĝin per norma ZIP-densigo."
     Data And Storage: Datumoj kaj konservejo
-    Profile Directory: Profila dosierujo
     Open Profile Directory: Malfermi profilan dosierujon
     Invalid JSON row, skipping item: Nevalida JSON en vico {row}, elemento estos saltita
     Import subscriptions formats: 'Subtenataj formoj: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), savkopio de NewPipe (.zip), savkopio de LibreTube aŭ elporto de FreeTube (.json)'
     Import history formats: 'Subtenataj formoj: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), savkopio de LibreTube (.json), Invidious (.json), savkopio de NewPipe (.zip)'
     Import playlists formats: 'Subtenataj formoj: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), savkopio de NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Subtenataj formoj: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), savkopio de NewPipe (.zip), savkopio de LibreTube (.json)'
-    Channel playback speeds: Kanalaj ludrapidoj
     Import channel playback speeds: Enporti kanalajn ludrapidojn
     Channel playback speeds file: Dosiero de kanalaj ludrapidoj
     Import channel playback speeds formats: 'Subtenataj formoj: konservejo de la uzantskripto {script} (.json)'
@@ -2409,7 +2408,6 @@ About:
   Changelog: Ŝanĝoprotokolo
   Commit: Enmeto
   Matrix: Matrix
-  Email: Retpoŝto
   Show tutorial: Montri gvidilon
 Profile:
   Keep Data Separate: "Konservi datumojn aparte"

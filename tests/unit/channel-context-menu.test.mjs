@@ -1,11 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
 
-const source = readFileSync(new URL('../../src/renderer/helpers/channel-context-menu.js', import.meta.url), 'utf8')
+import { loadModule } from '../helpers/load-module.mjs'
 
-test('channel context menus tolerate non-string imported subscription thumbnails', () => {
+test('channel context menus tolerate non-string imported subscription thumbnails', async () => {
   const id = 'UCaaaaaaaaaaaaaaaaaaaaaa'
   const prefix = 'app://index.html#'
   const link = {
@@ -18,20 +16,16 @@ test('channel context menus tolerate non-string imported subscription thumbnails
   }
 
   for (const thumbnail of [{ url: 'invalid' }, true, 123]) {
-    const getDetails = vm.runInNewContext(
-      source.slice(source.indexOf('export function')).replaceAll('export ', '') + '\ngetChannelLinkDetails',
-      {
-        URLSearchParams,
-        window: { location: { href: `${prefix}/history` } },
-        store: {
-          getters: {
-            getSubscribedChannelsById: new Map([[id, { thumbnail }]]),
-            getChannelThumbnail: () => null
-          }
+    const { getChannelLinkDetails } = await loadModule('src/renderer/helpers/channel-context-menu.js', {
+      window: { location: { href: `${prefix}/history` } },
+      store: {
+        getters: {
+          getSubscribedChannelsById: new Map([[id, { thumbnail }]]),
+          getChannelThumbnail: () => null
         }
       }
-    )
-    const details = getDetails(link)
+    }, { shallow: true })
+    const details = getChannelLinkDetails(link)
     assert.equal(details.id, id)
     assert.equal(details.name, 'Imported channel')
     assert.equal(details.thumbnail, null)

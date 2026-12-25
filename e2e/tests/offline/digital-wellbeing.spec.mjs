@@ -302,7 +302,7 @@ test.describe('grayscale videos and images only', () => {
     }
   })
 
-  test('grays content and keeps the interface and the user\'s own images in color', async ({ app, page, attachScreenshot }) => {
+  test('grays content and keeps the interface and the user\'s own images in color', async ({ app, page }) => {
     await page.route(/^https:\/\/i\.ytimg\.com\/vi\//, route => route.fulfill({
       contentType: 'image/svg+xml',
       body: '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="rgb(255,0,0)"/></svg>'
@@ -318,7 +318,6 @@ test.describe('grayscale videos and images only', () => {
     expect(await thumbnail.evaluate(element => getComputedStyle(element).filter)).toBe('grayscale(1)')
     const [[red, green, blue]] = await sampleColors(app, thumbnail, [[20, 20]])
     expect(Math.max(red, green, blue) - Math.min(red, green, blue)).toBeLessThanOrEqual(2)
-    await attachScreenshot('videos and images only')
 
     // Blurred thumbnails keep their blur and turn gray too.
     await page.evaluate(() => window.$store.dispatch('updateBlurThumbnails', true))

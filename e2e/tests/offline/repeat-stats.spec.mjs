@@ -29,7 +29,7 @@ async function toggleLoop(page) {
   await page.keyboard.press('Escape')
 }
 
-test('repeat stats count native loops and retain totals across pauses and toggles', async ({ app, page, attachScreenshot }) => {
+test('repeat stats count native loops and retain totals across pauses and toggles', async ({ app, page }) => {
   const video = await openVideo(app, page)
   const stats = page.getByRole('region', { name: 'Repeat stats', exact: true })
   await expect(stats).toHaveCount(0)
@@ -60,7 +60,6 @@ test('repeat stats count native loops and retain totals across pauses and toggle
   await toggleLoop(page)
   await expect(stats.locator('.repeatStatsTime')).toHaveText(spent)
   await expect(stats.locator('.repeatStatsCount')).toHaveText('1')
-  await attachScreenshot('repeat stats below the video')
 })
 
 test('repeat stats count A-B boundaries, ignore range correction seeks, and reset after range edits', async ({ app, page }) => {
@@ -90,7 +89,7 @@ test('repeat stats count A-B boundaries, ignore range correction seeks, and rese
   await expect(stats).toContainText('0:06.1')
 })
 
-test('repeat stats wrap below the player at fractional UI scale and stay out of fullscreen', async ({ app, page }, testInfo) => {
+test('repeat stats wrap below the player at fractional UI scale and stay out of fullscreen', async ({ app, page }) => {
   await openVideo(app, page)
   await toggleLoop(page)
   await setWindowSize(app, page, { width: 640, height: 800 })
@@ -107,13 +106,6 @@ test('repeat stats wrap below the player at fractional UI scale and stay out of 
         return rect.left >= bounds.left && rect.right <= bounds.right
       })
   })).toBe(true)
-  // Electron capturePage uses the window's actual bounds at fractional zoom.
-  const screenshot = await app.electronApp.evaluate(async ({ BrowserWindow }) => {
-    return (await BrowserWindow.getAllWindows()[0].webContents.capturePage()).toPNG().toString('base64')
-  })
-  await testInfo.attach('repeat stats at 125 percent UI scale', {
-    body: Buffer.from(screenshot, 'base64'), contentType: 'image/png'
-  })
   await setPlayerFullscreen(page, true)
   await expect(stats).toHaveCount(0)
   await setPlayerFullscreen(page, false)

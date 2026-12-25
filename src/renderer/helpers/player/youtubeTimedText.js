@@ -8,7 +8,9 @@ import { CAPTION_FONT_FAMILIES } from './caption-settings.js'
   styles justify and orient them. Its WebVTT export keeps only the text colors, in a header block
   Shaka doesn't read, puts the spaces between differently colored words in spans of their own,
   which Shaka drops, and replaces the positions with ones that move centered captions to the side.
-  So uploaded captions are loaded as srv3 and parsed here, like YouTube's player renders them.
+  Its WebVTT of automatic captions also keeps each line until the next one starts, however long
+  nobody speaks, while srv3 says when the line ends.
+  So captions are loaded as srv3 and parsed here, like YouTube's player renders them.
 
   Attributes of the format (https://github.com/arcusmaximus/YTSubConverter/blob/master/ytt.ytt):
   - pen: b, i, u (bold, italic, underline), fc/fo (text color and opacity), bc/bo (background),
@@ -17,6 +19,9 @@ import { CAPTION_FONT_FAMILIES } from './caption-settings.js'
   - window style (ws): ju (justification), pd/sd (print and scroll direction)
   - paragraph (p): t/d (start and duration in ms), p/wp/ws (pen, position and style ids), with
     text and spans (s) that may name their own pen and start t ms after the paragraph
+  - window (w): the lines of automatic captions name one (w) that scrolls two lines at the bottom
+    left. Each line lasts until it scrolls out, so showing them as captions of their own at the
+    bottom center, where all captions without a position are, looks the same.
 */
 
 /** YouTube's player keeps windows 2% away from the edges of the video, see `toVideoPercentage`. */
@@ -448,8 +453,8 @@ export function normalizeWebVtt(text) {
 }
 
 /**
- * The srv3 URL of a YouTube caption track that is uploaded, which are the ones that can be styled.
- * Automatic captions, whose WebVTT has the timing of each word, and translations keep their format.
+ * The srv3 URL of a YouTube caption track. Translations keep their format, as YouTube refuses most
+ * requests for them.
  * @param {string} url
  * @returns {string}
  */
@@ -462,7 +467,7 @@ export function toStyledYouTubeCaptionUrl(url) {
   }
   const params = parsed.searchParams
   if (parsed.protocol !== 'https:' || !parsed.hostname.endsWith('.youtube.com') || parsed.pathname !== '/api/timedtext' ||
-    params.get('fmt') !== 'vtt' || params.get('kind') === 'asr' || params.has('tlang')) {
+    params.get('fmt') !== 'vtt' || params.has('tlang')) {
     return url
   }
   params.set('fmt', 'srv3')
@@ -501,6 +506,13 @@ function escapeVttText(text) {
  */
 function toVttSettings(cue) {
   const { viewportAnchorX: left, viewportAnchorY: top, width, height } = cue.region
+  // Captions without settings are at the bottom center too, where the ones shown at the same time,
+  // such as the lines of automatic captions, stack instead of covering each other
+  if (cue.writingMode === shaka.text.Cue.writingMode.HORIZONTAL_TOP_TO_BOTTOM &&
+    cue.textAlign === shaka.text.Cue.textAlign.CENTER && cue.displayAlign === shaka.text.Cue.displayAlign.AFTER &&
+    width === 100 - 2 * VIDEO_MARGIN && height === 100 - VIDEO_MARGIN) {
+    return ''
+  }
   const round = value => Math.round(value * 100) / 100
   const settings = []
   if (cue.writingMode === shaka.text.Cue.writingMode.VERTICAL_RIGHT_TO_LEFT) settings.push('vertical:rl')

@@ -21,7 +21,7 @@ function playerResponse() {
 }
 
 for (const selectAll of [false, true]) {
-  test(`repairs ${selectAll ? 'all' : 'selected'} playlists, fetching shared videos once`, async ({ page, app }, testInfo) => {
+  test(`repairs ${selectAll ? 'all' : 'selected'} playlists, fetching shared videos once`, async ({ page, app }) => {
     let requests = 0
     await page.route('**/youtubei/v1/player*', route => { requests++; return route.fulfill({ json: playerResponse() }) })
     const dialog = await openRepair(page)
@@ -29,11 +29,9 @@ for (const selectAll of [false, true]) {
     await expect(start).toBeDisabled()
     await dialog.getByText(selectAll ? 'Select all' : 'Takeout playlist', { exact: true }).click()
     await expect(start).toBeEnabled()
-    await dialog.screenshot({ path: testInfo.outputPath('playlist-repair-selection.png'), animations: 'disabled' })
     await start.click()
     await expect(page.getByRole('status')).toContainText('Checked 1/1 · Repaired 1 · Failed 0')
     expect(requests).toBe(1)
-    await page.screenshot({ path: testInfo.outputPath('playlist-repair-finished.png'), animations: 'disabled' })
     const saved = await savedPlaylists(page)
     const takeout = saved.find(p => p._id === 'takeout')
     expect(takeout).toMatchObject({ createdAt: 1, lastUpdatedAt: 1 })
@@ -81,7 +79,7 @@ test('cancels without saving late metadata', async ({ page }) => {
   } finally { release() }
 })
 
-test('keeps dialog heading and actions visible at fractional zoom and small sizes', async ({ page, app }, testInfo) => {
+test('keeps dialog heading and actions visible at fractional zoom and small sizes', async ({ page, app }) => {
   await page.evaluate(async () => {
     const store = window.$store
     await store.dispatch('addPlaylists', Array.from({ length: 20 }, (_, i) => ({ _id: `long-${i}`, playlistName: `Imported playlist ${i} with a long title`, videos: [] })))
@@ -109,7 +107,6 @@ test('keeps dialog heading and actions visible at fractional zoom and small size
     scrollTop: el.scrollTop,
     visibleScrollbar: el.querySelector(':scope > .os-scrollbar-vertical')?.classList.contains('os-scrollbar-visible') ?? false
   }))).toEqual({ scrollTop: 0, visibleScrollbar: false })
-  await dialog.screenshot({ path: testInfo.outputPath('playlist-repair-resized.png'), animations: 'disabled' })
 })
 
 test.describe('playlist repair retries', () => {

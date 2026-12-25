@@ -73,6 +73,9 @@ See changes and update: Wijzigingen bekijken en bijwerken
 Dismiss: Negeren
 Update to {version}: Bijwerken naar {version}
 Global:
+  Counts:
+    Playlist Count: '1 afspeellijst | {count} afspeellijsten'
+    Hashtag Count: '1 hashtag | {count} hashtags'
   Ambient Mode: Sfeermodus
   Loading More: Meer laden
   New: Nieuw
@@ -340,8 +343,6 @@ Subscriptions:
     Channel Already Followed: Je volgt dit kanaal al.
     Channel Could Not Be Loaded: Het kanaal kon niet worden geladen.
     No Platform Channels: Je volgt nog geen kanalen op {platform}.
-    Unfollow Channel: '{channel} ontvolgen'
-    Go To Channel: '{channel} openen'
     Follow: Volgen
     Following: Volgend
     Clips: Clips
@@ -1326,7 +1327,6 @@ Settings:
       Audio: Audio
       Video: Video
       Seek Bar and Overlay: Zoekbalk en overlay
-      Casting: Casten
       Volume Boost Description: Maakt zachte video's luider
       Mono Audio Description: Speelt beide audiokanalen in elk oor af
       Music Mode Description: Speelt af op 1× en start video's vanaf het begin
@@ -1482,10 +1482,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Gedetecteerde FFmpeg/FFprobe-versie: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg is nog niet gedownload. Klik op de knop hieronder om het te downloaden.
     System FFmpeg Missing Warning: FFmpeg is niet op je systeem gevonden. Het is vereist om video en audio samen te voegen en audio te converteren. Installeer het, stel hieronder een aangepast pad in of wijzig de bron in "Beheerd door OpenTubeX".
-    Download FFmpeg: FFmpeg downloaden
-    Update FFmpeg: FFmpeg bijwerken
     Checking FFmpeg: FFmpeg controleren…
-    Downloading FFmpeg: FFmpeg downloaden…
     Detected FFprobe Version Template: 'Gedetecteerde FFprobe-versie: {version}'
     FFprobe Managed Not Downloaded: FFprobe is nog niet gedownload. Klik op de knop hieronder om het samen met FFmpeg te downloaden.
     System FFprobe Missing Warning: FFprobe is niet op je systeem gevonden. Het is vereist om media tijdens de nabewerking te inspecteren. Installeer het naast FFmpeg of wijzig de bron in "Beheerd door OpenTubeX".
@@ -1549,7 +1546,6 @@ Settings:
     Clear Video Metadata Cache: Cache met videometadata wissen
     Are you sure you want to clear the video metadata cache?: Weet je zeker dat je de gecachte videotitels, miniaturen en beschrijvingen wilt wissen?
     Failed to clear video metadata cache: Wissen van cache met videometadata mislukt
-    Video Metadata Cache Size: 'Cache met videometadata: {size}'
   Storage Settings:
     Storage: Opslag
     Downloaded Media: Bijgehouden gedownloade media
@@ -1878,7 +1874,6 @@ Settings:
     No supported Takeout data: "Geen ondersteunde YouTube-gegevens gevonden in deze ZIP."
     Unsupported ZIP compression: "Dit ZIP-bestand gebruikt een compressiemethode die OpenTubeX niet kan lezen. Importeer het oorspronkelijke bestand of pak het opnieuw in met standaard ZIP-compressie."
     Data And Storage: Gegevens en opslag
-    Profile Directory: Profielmap
     Open Profile Directory: Profielmap openen
     Settings File: Instellingenbestand
     Import Settings: Instellingen importeren
@@ -1894,7 +1889,6 @@ Settings:
     Import history formats: 'Ondersteunde indelingen: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube-back-up (.json), Invidious (.json), NewPipe-back-up (.zip)'
     Import playlists formats: 'Ondersteunde indelingen: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe-back-up (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Ondersteunde indelingen: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe-back-up (.zip), LibreTube-back-up (.json)'
-    Channel playback speeds: "Afspeelsnelheden per kanaal"
     Import channel playback speeds: "Afspeelsnelheden per kanaal importeren"
     Channel playback speeds file: "Bestand met afspeelsnelheden per kanaal"
     Import channel playback speeds formats: "Ondersteunde indelingen: opslag van het userscript {script} (.json)"
@@ -2352,11 +2346,7 @@ About:
   Downloads: Downloads
   Changelog: Wijzigingslogboek
   Commit: Commit
-  Licensed under the {licenseLink}: Uitgebracht onder de {licenseLink}
   Matrix: Matrix
-  Email: E-mail
-  Please read the {roomRulesLink}: Lees de {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX wordt mogelijk gemaakt door {creditsPageLink}
   Show tutorial: Rondleiding tonen
 Profile:
   Keep Data Separate: "Gegevens gescheiden houden"
@@ -2392,7 +2382,6 @@ Profile:
   Use Initial: Initiaal gebruiken
   The selected image could not be loaded: De geselecteerde afbeelding kan niet worden geladen
   Theme Color: Themakleur
-  Go To Profile Manager: Naar profielbeheer
   Keep Settings Separate: "Instellingen apart houden"
   Keep Settings Separate Tooltip: "Geeft dit profiel eigen instellingen, die in het begin gelijk zijn aan je gedeelde instellingen. Zolang dit profiel actief is, gelden wijzigingen in Instellingen alleen voor dit profiel. Instellingen van dit apparaat, zoals synchronisatie, proxy, back-ups en downloadmappen, blijven gedeeld."
   Own Settings: "Eigen instellingen"
@@ -3630,6 +3619,7 @@ Channels:
   Unsubscribe Selected Prompt: Deabonneren van 1 kanaal? | Deabonneren van {count} kanalen?
   Selected Channels Hidden: 1 daarvan wordt niet getoond met de huidige zoekopdracht, filter of groep. | {count} daarvan worden niet getoond met de huidige zoekopdracht, filter of groep.
   Unsubscribed From Channels: Gedeabonneerd van 1 kanaal | Gedeabonneerd van {count} kanalen
+  Subscribed To Channels: 'Geabonneerd op 1 kanaal | Geabonneerd op {count} kanalen'
   Sort By:
     Last Upload Newest: Laatste upload (nieuwste)
     Last Upload Oldest: Laatste upload (oudste)
@@ -3642,8 +3632,12 @@ Search Bar:
   Channel Link: "Kanaal: {title}"
   Open in New Tabs: Openen in nieuwe tabbladen
   Videos Added to Queue: '{count} video aan de wachtrij toegevoegd | {count} video''s aan de wachtrij toegevoegd'
-  Videos Failed to Load: '{count} video kon niet worden geladen en is weggelaten | {count} video''s konden niet worden geladen en zijn weggelaten'
-  Opened Videos in Background Tabs: '{count} video geopend in een achtergrondtabblad | {count} video''s geopend in achtergrondtabbladen'
+  Links Failed to Load: '{count} link kon niet worden geladen en is weggelaten | {count} links konden niet worden geladen en zijn weggelaten'
+  Opened Links in Background Tabs: '{count} link geopend in een achtergrondtabblad | {count} links geopend in achtergrondtabbladen'
+  Open All in New Tabs: 'Alles openen in nieuwe tabbladen'
+  Save Playlists: 'Afspeellijsten opslaan'
+  Loading Links: 'Links laden…'
+  Playlists Saved: '{count} afspeellijst opgeslagen | {count} afspeellijsten opgeslagen'
   Search Platform: Zoeken op {platform} / Ga naar URL
   Search All Platforms: Zoeken op alle platforms / Ga naar URL
 Theme Discovery:

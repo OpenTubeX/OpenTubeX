@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { captureLoad } from '../helpers/watch-capture-load.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
+
+const { methods: { captureLoad } } = await loadWatch()
 
 test('a captured load turns stale when a dimension it captured changes, and only then', () => {
   const player = {}

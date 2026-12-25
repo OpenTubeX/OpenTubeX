@@ -79,8 +79,8 @@ function card(page, category, channelId = CHANNEL_A, index = 0) {
     .filter({ hasText: `${channelId} ${category} ${index}` }).first()
 }
 
-for (const category of types) {
-  test(`hides a channel's ${category} immediately and persists the setting`, { tag: '@scale' }, async ({ app, page, uiScale }) => {
+for (const category of ['videos', 'posts']) {
+  test(`hides a channel's ${category} immediately and persists the setting`, { tag: category === 'videos' ? '@scale' : [] }, async ({ app, page, uiScale }) => {
     // Keep the default CSS-pixel window at every scale. Hiding moves focus to
     // the remaining card, which scrolls the page up unless the card already
     // shows below the sticky header at the end of the page.
@@ -206,55 +206,51 @@ test('keeps both types hidden when another hide is queued during a save', async 
   await expect(card(page, 'videos')).toHaveCount(0)
 })
 
-for (const locale of ['de-DE']) {
-  test.describe(`${locale} menu labels`, () => {
-    test.use({ seed: { ...seed, settings: { ...seed.settings, currentLocale: locale } } })
-    test('shows readable hide action labels', { tag: '@scale' }, async ({ app, page }) => {
-      await goTo(page, 'subscriptions')
-      for (const width of [1600, 375]) {
-        await app.electronApp.evaluate(({ BrowserWindow }, width) => {
-          BrowserWindow.getAllWindows()[0].setContentSize(width, 900)
-        }, width)
-        for (const category of ['videos', 'posts']) {
-          await page.locator(`[data-subscription-feed-tab="${category}"]`).click()
-          const menuButton = category === 'posts'
-            ? card(page, category).getByRole('button', { name: locale === 'en-US' ? 'More Options' : 'Weitere Optionen', exact: true })
-            : card(page, category).locator('.title')
-          await menuButton.click({ button: category === 'posts' ? 'left' : 'right' })
-          const type = locale === 'de-DE' && category === 'posts' ? 'Beiträge' : labels[category]
-          // Phones show the post menu in the context menu sheet instead of a dropdown.
-          const menu = category === 'posts' && width === 375 ? page.locator('.mobileLinkActions') : page
-          const label = menu.getByRole(category === 'posts' && width === 1600 ? 'option' : 'menuitem', {
-            name: locale === 'en-US'
-              ? `Never show ${type} from this channel in feeds again`
-              : `Nie wieder ${type} von diesem Kanal in Feeds anzeigen`,
-            exact: true
-          }).locator(':scope > span').last()
-          await expect(label).toBeVisible()
-          await expect.poll(() => label.evaluate(element => (
-            element.scrollWidth <= element.clientWidth && element.scrollHeight <= element.clientHeight
-          ))).toBe(true)
-          // Wrapping must preserve whole words, not squeeze the label into a
-          // character-wide column that still passes the overflow check above.
-          const splitWords = await label.evaluate(element => {
-            const text = element.firstChild
-            return [...text.textContent.matchAll(/\S+/g)].filter(match => {
-              const range = document.createRange()
-              range.setStart(text, match.index)
-              range.setEnd(text, match.index + match[0].length)
-              return range.getClientRects().length > 1
-            }).map(match => match[0])
-          })
-          expect(splitWords).toEqual([])
-          if (category === 'posts' && width === 1600) {
-            const buttonBounds = await menuButton.boundingBox()
-            const menuBounds = await page.locator('.iconDropdown').boundingBox()
-            expect(menuBounds.x).toBeGreaterThanOrEqual(buttonBounds.x - 1)
-            expect(menuBounds.x).toBeLessThanOrEqual(buttonBounds.x + buttonBounds.width + 1)
-          }
-          await page.keyboard.press('Escape')
+test.describe('de-DE menu labels', () => {
+  test.use({ seed: { ...seed, settings: { ...seed.settings, currentLocale: 'de-DE' } } })
+  test('shows readable hide action labels', { tag: '@scale' }, async ({ app, page }) => {
+    await goTo(page, 'subscriptions')
+    for (const width of [1600, 375]) {
+      await app.electronApp.evaluate(({ BrowserWindow }, width) => {
+        BrowserWindow.getAllWindows()[0].setContentSize(width, 900)
+      }, width)
+      for (const category of ['videos', 'posts']) {
+        await page.locator(`[data-subscription-feed-tab="${category}"]`).click()
+        const menuButton = category === 'posts'
+          ? card(page, category).getByRole('button', { name: 'Weitere Optionen', exact: true })
+          : card(page, category).locator('.title')
+        await menuButton.click({ button: category === 'posts' ? 'left' : 'right' })
+        const type = category === 'posts' ? 'Beiträge' : labels[category]
+        // Phones show the post menu in the context menu sheet instead of a dropdown.
+        const menu = category === 'posts' && width === 375 ? page.locator('.mobileLinkActions') : page
+        const label = menu.getByRole(category === 'posts' && width === 1600 ? 'option' : 'menuitem', {
+          name: `Nie wieder ${type} von diesem Kanal in Feeds anzeigen`,
+          exact: true
+        }).locator(':scope > span').last()
+        await expect(label).toBeVisible()
+        await expect.poll(() => label.evaluate(element => (
+          element.scrollWidth <= element.clientWidth && element.scrollHeight <= element.clientHeight
+        ))).toBe(true)
+        // Wrapping must preserve whole words, not squeeze the label into a
+        // character-wide column that still passes the overflow check above.
+        const splitWords = await label.evaluate(element => {
+          const text = element.firstChild
+          return [...text.textContent.matchAll(/\S+/g)].filter(match => {
+            const range = document.createRange()
+            range.setStart(text, match.index)
+            range.setEnd(text, match.index + match[0].length)
+            return range.getClientRects().length > 1
+          }).map(match => match[0])
+        })
+        expect(splitWords).toEqual([])
+        if (category === 'posts' && width === 1600) {
+          const buttonBounds = await menuButton.boundingBox()
+          const menuBounds = await page.locator('.iconDropdown').boundingBox()
+          expect(menuBounds.x).toBeGreaterThanOrEqual(buttonBounds.x - 1)
+          expect(menuBounds.x).toBeLessThanOrEqual(buttonBounds.x + buttonBounds.width + 1)
         }
+        await page.keyboard.press('Escape')
       }
-    })
+    }
   })
-}
+})

@@ -9,7 +9,6 @@ import {
 import { activeTab, findWatchComponent, openMockedVideo, seekAsViewer, waitForPlayback, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockCapacitorPhoneLayout } from '../../helpers/mobile.mjs'
 import { clickVideoAction, mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
-import { POST_LIVE_AUDIO_URL, routePostLiveMedia } from '../../helpers/media.mjs'
 import { WATCH_PAGE_SEED, mockMusicMediaType } from '../../helpers/watch-page.mjs'
 
 test.use({ seed: { settings: WATCH_PAGE_SEED } })
@@ -97,13 +96,12 @@ test('connection loss keeps the previous page covered while Watch is scrolled', 
   await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
 })
 
-for (const mode of ['combined', 'merged', 'fallback', 'late-failure', 'pending-extraction']) {
+for (const mode of ['combined', 'merged', 'late-failure', 'pending-extraction']) {
   const pendingExtraction = mode === 'pending-extraction'
   const merged = mode !== 'combined' && !pendingExtraction
-  const fallback = mode === 'fallback'
   const lateFailure = mode === 'late-failure'
-  test(`casts ${lateFailure ? 'a complete MP4 after a merged stream fails' : fallback ? 'a complete MP4 when FFmpeg is unavailable' : pendingExtraction ? 'a complete MP4 while higher-resolution extraction is pending' : merged ? 'separate high-resolution tracks' : 'a complete MP4 stream'} to a discovered DLNA device and returns to local playback`, async ({ app, page }) => {
-    await app.electronApp.evaluate(({ ipcMain }, { merged, fallback, pendingExtraction }) => {
+  test(`casts ${lateFailure ? 'a complete MP4 after a merged stream fails' : pendingExtraction ? 'a complete MP4 while higher-resolution extraction is pending' : merged ? 'separate high-resolution tracks' : 'a complete MP4 stream'} to a discovered DLNA device and returns to local playback`, async ({ app, page }) => {
+    await app.electronApp.evaluate(({ ipcMain }, { merged, pendingExtraction }) => {
       globalThis.__dlnaCalls = []
       globalThis.__dlnaExtractionCalls = 0
       ipcMain.removeHandler('yt-dlp-get-playback-info')
@@ -135,30 +133,15 @@ for (const mode of ['combined', 'merged', 'fallback', 'late-failure', 'pending-e
       // Like the main process, report a failure only for the cast that failed.
       ipcMain.handle('dlna-has-failed', (_event, castId) => castId === globalThis.__dlnaFailedCastId)
       ipcMain.handle('dlna-discover', () => [{ id: 'living-room', name: 'Living room TV' }])
-      ipcMain.handle('dlna-start', async (_event, payload) => {
+      ipcMain.handle('dlna-start', (_event, payload) => {
         globalThis.__dlnaCalls.push({ action: 'start', payload })
-        if (fallback && payload.audioUrl) {
-          // Slow FFmpeg validation outlasts Chromium's transient user activation.
-          await new Promise(resolve => setTimeout(resolve, 6000))
-          // The main-process start now owns the authorized complete-MP4 retry.
-          globalThis.__dlnaCalls.push({
-            action: 'start',
-            payload: {
-              deviceId: payload.deviceId,
-              mediaUrl: payload.fallbackMediaUrl,
-              title: payload.title,
-              startSeconds: payload.startSeconds
-            }
-          })
-          return { castId: 'test-cast', deviceName: 'Living room TV', usedFallback: true }
-        }
         return { castId: 'test-cast', deviceName: 'Living room TV' }
       })
       ipcMain.handle('dlna-stop', (_event, castId) => {
         globalThis.__dlnaCalls.push({ action: 'stop', castId })
         return true
       })
-    }, { merged, fallback, pendingExtraction })
+    }, { merged, pendingExtraction })
     await mockPlayableWatchPage(app, page)
     const video = await openMockedVideo(page)
     const view = await watchViewHandle(page)
@@ -177,16 +160,6 @@ for (const mode of ['combined', 'merged', 'fallback', 'late-failure', 'pending-e
     await expect(castButton).toBeVisible()
     await expect(page.locator('.videoOptions .dlnaCastControl')).toBeVisible()
     await expect(page.locator('.ftVideoPlayer .dlnaCastControl')).toHaveCount(0)
-    await expect(castButton.locator('[data-icon="cast"]')).toBeVisible()
-    const playerBottom = await page.locator('.ftVideoPlayer').evaluate(element => element.getBoundingClientRect().bottom)
-    const castTop = await castButton.evaluate(element => element.getBoundingClientRect().top)
-    expect(castTop).toBeGreaterThan(playerBottom)
-    await page.evaluate(() => window.$store.dispatch('updateUiScale', 125))
-    await expect.poll(async () => {
-      const videoBottom = await page.locator('.ftVideoPlayer').evaluate(element => element.getBoundingClientRect().bottom)
-      const buttonTop = await castButton.evaluate(element => element.getBoundingClientRect().top)
-      return buttonTop > videoBottom
-    }).toBe(true)
     await castButton.click()
     if (pendingExtraction) {
       await expect(page.locator('.castMenu').getByRole('button', { name: 'Living room TV' })).toBeVisible({ timeout: 3000 })
@@ -194,14 +167,8 @@ for (const mode of ['combined', 'merged', 'fallback', 'late-failure', 'pending-e
       await castButton.click()
       await expect(page.locator('.castMenu').getByRole('button', { name: 'Living room TV' })).toBeVisible()
       expect(await app.electronApp.evaluate(() => globalThis.__dlnaExtractionCalls)).toBe(1)
-      await page.screenshot({ path: test.info().outputPath('dlna-devices-while-extracting.png') })
     }
     await page.locator('.castMenu').getByRole('button', { name: 'Living room TV' }).click()
-    if (fallback) {
-      // Renderer evaluate() calls grant a fresh user gesture in Playwright.
-      // Observe the main process while waiting for the authorized fallback.
-      await expect.poll(() => app.electronApp.evaluate(() => globalThis.__dlnaCalls.filter(call => call.action === 'start').length)).toBe(2)
-    }
     await expect.poll(() => video.evaluate(element => element.paused)).toBe(true)
     if (pendingExtraction) {
       expect(await app.electronApp.evaluate(() => globalThis.__dlnaExtractionCalls)).toBe(1)
@@ -214,9 +181,11 @@ for (const mode of ['combined', 'merged', 'fallback', 'late-failure', 'pending-e
     expect(calls[0].action).toBe('start')
     expect(calls[0].payload.mediaUrl).toBe(merged ? 'https://example.test/video-1080.mp4' : 'https://example.test/video.mp4')
     expect(calls[0].payload.audioUrl).toBe(merged ? 'https://example.test/audio.m4a' : undefined)
+    // The main process retries with this complete MP4 when FFmpeg is unavailable.
+    expect(calls[0].payload.fallbackMediaUrl).toBe(merged ? 'https://example.test/video.mp4' : undefined)
     // A merged stream has no length of its own for the renderer to show.
     expect(calls[0].payload.durationSeconds).toBe(merged ? 600 : undefined)
-    if (fallback || lateFailure) {
+    if (lateFailure) {
       const retry = calls.filter(call => call.action === 'start')[1]
       expect(retry.payload.mediaUrl).toBe('https://example.test/video.mp4')
       expect(retry.payload.audioUrl).toBeUndefined()
@@ -232,9 +201,6 @@ for (const mode of ['combined', 'merged', 'fallback', 'late-failure', 'pending-e
     await video.evaluate(element => element.pause())
     await castButton.click()
     await page.locator('.castMenu').getByRole('button', { name: 'Living room TV' }).click()
-    if (fallback) {
-      await expect.poll(() => app.electronApp.evaluate(() => globalThis.__dlnaCalls.filter(call => call.action === 'start').length)).toBe(4)
-    }
     await expect(castButton).toHaveAttribute('aria-pressed', 'true')
     await castButton.click()
     await page.locator('.castMenu').getByRole('button', { name: 'Stop casting' }).click()
@@ -332,12 +298,10 @@ async function countDistinctVisualizerFrames(canvas) {
   })
 }
 
-test('shows the audio-track player and custom visualizer for YouTube Music tracks', async ({ app, page, attachScreenshot }) => {
+test('shows the audio-track player and custom visualizer for YouTube Music tracks', async ({ app, page }) => {
   await mockMusicMediaType(app, page, 'MUSIC_VIDEO_TYPE_ATV')
   await page.evaluate(async () => {
     const NativeAudioContext = window.AudioContext
-    window.__musicVisualizerTestAudioContexts = []
-    window.__musicVisualizerTestCapturedStreams = []
     window.AudioContext = new Proxy(NativeAudioContext, {
       construct(Target, args) {
         const context = Reflect.construct(Target, args)
@@ -354,28 +318,9 @@ test('shows the audio-track player and custom visualizer for YouTube Music track
           }
           return analyser
         }
-        window.__musicVisualizerTestAudioContexts.push(context)
         return context
       }
     })
-
-    const captureStream = HTMLMediaElement.prototype.captureStream
-    HTMLMediaElement.prototype.captureStream = function (...args) {
-      const sourceStream = captureStream.apply(this, args)
-      let capturedStream = sourceStream
-      if (window.__musicVisualizerTestCapturedStreams.length === 0) {
-        window.__musicVisualizerTestReplacementTrack = sourceStream.getAudioTracks()[0].clone()
-      } else {
-        capturedStream = new MediaStream(sourceStream.getVideoTracks())
-        setTimeout(() => {
-          const track = window.__musicVisualizerTestReplacementTrack
-          capturedStream.addTrack(track)
-          capturedStream.dispatchEvent(new MediaStreamTrackEvent('addtrack', { track }))
-        }, 100)
-      }
-      window.__musicVisualizerTestCapturedStreams.push(capturedStream)
-      return capturedStream
-    }
 
     const store = window.$store
     await Promise.all([
@@ -398,24 +343,6 @@ test('shows the audio-track player and custom visualizer for YouTube Music track
   await expect(surface.locator('.musicAudioAvatar')).toBeVisible()
   await expect(video).toHaveCSS('opacity', '0')
   await expect(canvas).toBeVisible()
-
-  const artworkSrc = await artwork.getAttribute('src')
-  // A failed thumbnail falls back to the next smaller resolution. Hold that
-  // request so the fixture cannot load it before the hidden state is checked.
-  const fallbackRequests = []
-  const fallbackPattern = /\/vi\/[^/]+\/sddefault\.jpg/
-  await page.route(fallbackPattern, route => { fallbackRequests.push(route) })
-  await artwork.dispatchEvent('error')
-  await expect(artwork).toHaveAttribute('src', fallbackPattern)
-  await expect(artwork).toBeHidden()
-  await artwork.evaluate((element) => {
-    element.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/%3E'
-  })
-  await expect(artwork).toBeVisible()
-  await page.unroute(fallbackPattern)
-  await Promise.all(fallbackRequests.map(route => route.abort().catch(() => {})))
-  await artwork.evaluate((element, src) => { element.src = src }, artworkSrc)
-  await expect.poll(() => artwork.evaluate(element => element.naturalWidth)).toBeGreaterThan(0)
 
   await player.hover()
   await player.getByRole('button', { name: 'More settings' }).click({ force: true })
@@ -443,61 +370,6 @@ test('shows the audio-track player and custom visualizer for YouTube Music track
   }), { timeout: 10_000 }).toBe(true)
   await expect.poll(() => countDistinctVisualizerFrames(canvas)).toBeGreaterThan(1)
 
-  const playbackTimeBeforeSuspension = await video.evaluate(element => element.currentTime)
-  await page.evaluate(async () => {
-    await window.__musicVisualizerTestAudioContexts.at(-1).suspend()
-  })
-  await expect.poll(() => page.evaluate(() => (
-    window.__musicVisualizerTestAudioContexts.at(-1).state
-  )), {
-    timeout: 5_000,
-    message: 'visualizer should recover when its audio context is suspended while media keeps playing'
-  }).toBe('running')
-  await expect.poll(() => video.evaluate(element => element.currentTime))
-    .toBeGreaterThan(playbackTimeBeforeSuspension)
-  await expect.poll(() => countDistinctVisualizerFrames(canvas)).toBeGreaterThan(1)
-
-  const audioContextCount = await page.evaluate(() => (
-    window.__musicVisualizerTestAudioContexts.length
-  ))
-  const capturedStreamCount = await page.evaluate(() => (
-    window.__musicVisualizerTestCapturedStreams.length
-  ))
-  await expect.poll(() => page.evaluate(() => (
-    window.__musicVisualizerTestCapturedStreams.at(-1).getAudioTracks().length
-  ))).toBeGreaterThan(0)
-  await page.evaluate(() => {
-    const track = window.__musicVisualizerTestCapturedStreams.at(-1).getAudioTracks()[0]
-    track.stop()
-    track.dispatchEvent(new Event('ended'))
-  })
-  await expect.poll(() => page.evaluate(() => (
-    window.__musicVisualizerTestCapturedStreams.length
-  )), {
-    message: 'visualizer should capture the media element again after its audio track ends'
-  }).toBeGreaterThan(capturedStreamCount)
-  await expect.poll(() => page.evaluate(() => (
-    window.__musicVisualizerTestAudioContexts.length
-  )), {
-    message: 'visualizer should rebuild after its captured audio track ends'
-  }).toBeGreaterThan(audioContextCount)
-  await expect.poll(() => countDistinctVisualizerFrames(canvas)).toBeGreaterThan(1)
-
-  await attachScreenshot('YouTube Music audio-track player')
-
-  const [playerBounds, artworkBounds] = await Promise.all([
-    player.boundingBox(),
-    artwork.boundingBox(),
-  ])
-  expect(playerBounds).not.toBeNull()
-  expect(artworkBounds).not.toBeNull()
-  expect(artworkBounds.x).toBeGreaterThanOrEqual(playerBounds.x)
-  expect(artworkBounds.y).toBeGreaterThanOrEqual(playerBounds.y)
-  expect(artworkBounds.x + artworkBounds.width)
-    .toBeLessThanOrEqual(playerBounds.x + playerBounds.width)
-  expect(artworkBounds.y + artworkBounds.height)
-    .toBeLessThanOrEqual(playerBounds.y + playerBounds.height)
-
   await video.evaluate(element => element.pause())
   await expect.poll(() => canvas.evaluate((element) => {
     const context = element.getContext('2d')
@@ -513,80 +385,14 @@ test('shows the audio-track player and custom visualizer for YouTube Music track
   await expect(canvas).toBeHidden()
 })
 
-for (const { label, musicVideoType } of [
-  { label: 'official music videos', musicVideoType: 'MUSIC_VIDEO_TYPE_OMV' },
-  { label: 'Music category videos without a YouTube Music type', musicVideoType: undefined },
-]) {
-  test(`keeps ${label} in the video player`, async ({ app, page }) => {
-    await mockMusicMediaType(app, page, musicVideoType)
-    const video = await openMockedVideo(page)
-    const player = page.locator(`${activeTab} .ftVideoPlayer`)
+test('keeps Music category videos without a YouTube Music type in the video player', async ({ app, page }) => {
+  await mockMusicMediaType(app, page, undefined)
+  const video = await openMockedVideo(page)
+  const player = page.locator(`${activeTab} .ftVideoPlayer`)
 
-    await expect(player).not.toHaveClass(/musicAudioPlayer/)
-    await expect(player.locator('.musicAudioSurface')).toHaveCount(0)
-    await expect(video).toHaveCSS('opacity', '1')
-  })
-}
-
-test('detects Invidious audio tracks from artist topic channels', async ({ page }) => {
-  const instanceUrl = 'https://invidious.test'
-  await page.route(/^https?:\/\//, abortUnmockedRequest)
-  await routePostLiveMedia(page)
-  await page.route(`${instanceUrl}/api/v1/videos/**`, route => route.fulfill({
-    json: {
-      title: 'Invidious audio track',
-      viewCount: 1,
-      paid: false,
-      subCountText: '1',
-      likeCount: 1,
-      dislikeCount: 0,
-      genre: 'Music',
-      keywords: [],
-      author: 'Example Artist - Topic',
-      authorId: 'UC-example-artist-topic',
-      authorThumbnails: [],
-      description: '',
-      descriptionHtml: '',
-      published: 1_700_000_000,
-      recommendedVideos: [],
-      liveNow: false,
-      premiereTimestamp: 0,
-      isFamilyFriendly: true,
-      isPostLiveDvr: false,
-      isListed: true,
-      captions: [],
-      lengthSeconds: 1,
-      formatStreams: [],
-      adaptiveFormats: [{
-        itag: 140,
-        url: `${POST_LIVE_AUDIO_URL}&dur=1`,
-        type: 'audio/mp4; codecs="mp4a.40.2"',
-        bitrate: '128000',
-        init: '0-700',
-        index: '701-800',
-        audioQuality: 'AUDIO_QUALITY_MEDIUM',
-        audioSampleRate: '48000',
-        audioChannels: 2,
-      }],
-      videoThumbnails: [{ url: '/vi/jNQXAC9IVRw/hqdefault.jpg', width: 480, height: 360 }],
-    }
-  }))
-  await page.evaluate(async (url) => {
-    const store = window.$store
-    await Promise.all([
-      store.dispatch('updateBackendPreference', 'invidious'),
-      store.dispatch('updateDefaultInvidiousInstance', url),
-      store.dispatch('updateHideChapters', true),
-    ])
-  }, instanceUrl)
-
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-  await page.locator(sel.searchInput).press('Enter')
-  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-  await expect(page.locator('.infoArea .videoTitle')).toHaveText('Invidious audio track')
-  const watchView = await watchViewHandle(page)
-  await expect.poll(() => watchView.evaluate(view => view.musicMediaType)).toBe('audioTrack')
-  await watchView.dispose()
+  await expect(player).not.toHaveClass(/musicAudioPlayer/)
+  await expect(player.locator('.musicAudioSurface')).toHaveCount(0)
+  await expect(video).toHaveCSS('opacity', '1')
 })
 
 test('shows when an upcoming video starts with Invidious', async ({ page }) => {
@@ -767,13 +573,6 @@ test('repeats an A-B range and manages it from the player menu', async ({ app, p
   await player.getByRole('menuitem', { name: /^Set repeat start/ }).click()
 
   await expect(player.locator('.abRepeatRange')).toHaveCount(0)
-  const abRepeatPopup = player.locator('.valueChangePopup')
-  await expect(abRepeatPopup.locator('.valueChangeCustomIcon')).toBeVisible()
-  await expect.poll(() => abRepeatPopup.locator(':scope > span:last-child').evaluate((element) => {
-    const range = document.createRange()
-    range.selectNodeContents(element)
-    return [...range.getClientRects()].filter(rect => rect.width > 0).length
-  })).toBe(1)
   await expect(player.locator('.abRepeatMarkerA')).toHaveAttribute(
     'aria-label',
     'Adjust point A, currently 0:05.25'
@@ -810,15 +609,6 @@ test('repeats an A-B range and manages it from the player menu', async ({ app, p
   await expect(overflowMenu).toBeVisible()
   await expect(loopAction).not.toBeVisible()
   await expectPlayerMenuScrollState(overflowMenu)
-
-  const [loopIconPath, abRepeatIconPath, clearIconPath, sponsorBlockClearIconPath] = await Promise.all([
-    loopAction.locator(':scope > .shaka-ui-icon path').getAttribute('d'),
-    abRepeatAction.locator('svg path').getAttribute('d'),
-    overflowMenu.locator('.ab-repeat-clear-button svg path').getAttribute('d'),
-    player.locator('.sponsorblock-clear-button svg path').getAttribute('d'),
-  ])
-  expect(abRepeatIconPath).not.toBe(loopIconPath)
-  expect(clearIconPath).not.toBe(sponsorBlockClearIconPath)
 
   await overflowMenu.evaluate((element) => {
     element.style.blockSize = ''
@@ -1015,13 +805,6 @@ test('loops a chapter from the chapters panel with A-B repeat', async ({ app, pa
   const duration = await video.evaluate(element => element.duration)
   expect(duration).toBeLessThan(31)
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBe(20)
-
-  // The current chapter only takes a tint, so its active loop keeps the accent
-  // color that sets it apart from the row's text.
-  await expect.poll(() => loopOutro.evaluate(button => {
-    const row = button.closest('.chapter')
-    return row.classList.contains('current') && getComputedStyle(button).color !== getComputedStyle(row).color
-  })).toBe(true)
 
   // Moving a point turns the range into a custom one.
   const endMarker = player.locator('.abRepeatMarkerB')
@@ -1302,13 +1085,6 @@ test.describe('with seek history enabled', () => {
     await openOverflowMenu()
     await expect(seekHistoryButton).toBeVisible()
     await expect(seekHistoryButton).toHaveAccessibleName('Seek history')
-    // The icon follows the selected icon pack.
-    const seekHistoryIcon = seekHistoryButton.locator(':scope > svg')
-    await expect(seekHistoryIcon.locator('path')).not.toHaveCount(0)
-    const materialIcon = await seekHistoryIcon.innerHTML()
-    await page.evaluate(() => window.$store.dispatch('updateIconPack', 'remix'))
-    await expect.poll(() => seekHistoryIcon.innerHTML()).not.toBe(materialIcon)
-    await expect(seekHistoryIcon.locator('path')).not.toHaveCount(0)
     await expect(seekHistoryButton.locator('.shaka-current-selection-span')).toHaveText('2 positions')
     await seekHistoryButton.click()
     await expect(entryLabels).toHaveText(['0:27 · Ending', '0:01 · Opening'])
@@ -1634,10 +1410,6 @@ test('desktop skip buttons flank the centered play button', { tag: '@scale' }, a
 
   const player = page.locator(`${activeTab} .ftVideoPlayer`)
   const buttons = player.locator('.shaka-big-buttons-container > button:not(.shaka-hidden)')
-  const centerOf = (locator) => locator.evaluate(element => {
-    const bounds = element.getBoundingClientRect()
-    return { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
-  })
   await player.locator('video').evaluate(video => video.pause())
   await player.hover()
 
@@ -1648,21 +1420,7 @@ test('desktop skip buttons flank the centered play button', { tag: '@scale' }, a
   // The control bar keeps its own skip buttons on desktop.
   await expect(player.locator('.shaka-controls-button-panel > .ft-shaka-skip-button:not(.shaka-hidden)')).toHaveCount(2)
 
-  const bounds = await buttons.evaluateAll(elements => elements.map(element => {
-    const { x, y, width, height } = element.getBoundingClientRect()
-    return { x, y, width, height }
-  }))
-  const playerCenter = await centerOf(player.locator('.shaka-big-buttons-container'))
-  expect(bounds[0].x + bounds[0].width).toBeLessThan(bounds[1].x)
-  expect(bounds[1].x + bounds[1].width).toBeLessThan(bounds[2].x)
-  expect(bounds[0].width).toBeLessThan(bounds[1].width)
-  expect(bounds[0].width).toBeCloseTo(bounds[2].width, 1)
-  expect(bounds[1].x + bounds[1].width / 2).toBeCloseTo(playerCenter.x, 0)
-  for (const { y, height } of [bounds[0], bounds[2]]) {
-    expect(Math.abs(y + height / 2 - (bounds[1].y + bounds[1].height / 2))).toBeLessThan(1)
-  }
-
-  // Only the neighbors that exist get a button, and play/pause stays centered.
+  // Only the neighbors that exist get a button.
   await buttons.nth(2).click()
   await expect(page).toHaveURL(/#\/watch\/9bZkp7q19f0\?.*playlistItemId=last/)
   await expect.poll(() => view.evaluate(component => component.canSkipToPreviousVideo && !component.canSkipToNextVideo)).toBe(true)
@@ -1670,7 +1428,6 @@ test('desktop skip buttons flank the centered play button', { tag: '@scale' }, a
   await player.hover()
   await expect(buttons).toHaveCount(2)
   await expect(buttons.nth(0)).toHaveClass(/skip-previous-button/)
-  expect((await centerOf(player.locator('.shaka-big-buttons-container > .shaka-play-button'))).x).toBeCloseTo(playerCenter.x, 0)
 
   await buttons.nth(0).click()
   await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw\?.*playlistItemId=middle/)

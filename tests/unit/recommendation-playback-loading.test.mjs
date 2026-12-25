@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { compileFunction } from 'node:vm'
 import { sampleRecommendationPlayback } from '../../src/recommendation-learning.js'
-import { watchSource as source } from '../helpers/watch-source.mjs'
-
-const playbackMethod = source.slice(source.indexOf('    isPlaybackPaused() {'), source.indexOf('    handleChromecastState(state)'))
-const method = source.slice(source.indexOf('    trackRecommendationWatch(time) {'), source.indexOf('    async flushRecommendationWatch()'))
+import { loadWatch } from '../helpers/watch.mjs'
 
 for (const outcome of ['rejection', 'missing epoch']) {
   test(`backs off playback learning loads after ${outcome} and resumes after recovery`, async () => {
@@ -13,9 +9,9 @@ for (const outcome of ['rejection', 'missing epoch']) {
     let calls = 0
     let recover = false
     const getters = { getEnableHomeRecommendations: true, getRecommendationEpoch: null }
-    const { trackRecommendationWatch, isPlaybackPaused } = compileFunction(`return {${method}${playbackMethod}}`, ['Date', 'console', 'sampleRecommendationPlayback'])(
-      { now: () => now }, { error() {} }, sampleRecommendationPlayback,
-    )
+    const { methods: { trackRecommendationWatch, isPlaybackPaused } } = await loadWatch({
+      Date: { now: () => now }, console: { error() {} }, sampleRecommendationPlayback,
+    })
     const watch = {
       isPlaybackPaused,
       rememberHistory: true,

@@ -495,9 +495,6 @@ Settings:
     Playlist File: Файл плейлистов
     Subscription File: Файл подписок
     History File: Файл истории
-    Export Playlists For Older OpenTubeX Versions:
-      Label: Экспортировать подборки для старых выпусков OpenTubeX
-      Tooltip: "Эта настройка экспортирует видео из всех плейлистов в один с названием «Избранное».\nКак экспортировать и импортировать видео в плейлистах для старых версий OpenTubeX:\n1. Экспортируй свои плейлисты с этой включённой настройкой.\n 2. Удали все свои существующие плейлисты, используя настройку удаления всех плейлистов под разделом Настройки Конфиденциальности.\n3. Запусти старую версию OpenTubeX и импортируй экспортированные ранее плейлисты."
     Search history file: Файл истории поиска
     Search history: История поиска
     Import search history: Импортировать историю поиска
@@ -650,7 +647,6 @@ About:
   Website: Сайт
   Report a problem: Сообщить о проблеме
   FAQ: ЧАВО
-  OpenTubeX Wiki: Вики OpenTubeX
   Help: Помощь
   GitHub releases: Релизы на GitHub
   Downloads / Changelog: Скачать / Список изменений
@@ -662,7 +658,6 @@ About:
   AGPLv3: Лицензия AGPLv3
   Licensed under the {licenseLink}: Лицензируется на условиях {licenseLink}
   Please read the {roomRulesLink}: Пожалуйста, прочтите {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX стал возможен благодаря {creditsPageLink}
 Channel:
   Subscribe: 'Подписаться'
   Unsubscribe: 'Отписаться'
@@ -705,7 +700,6 @@ Channel:
     votes: 'Голосов: {votes}'
     Hide Answers: Скрыть ответы
     Reveal Answers: Раскрыть ответы
-    Video hidden by OpenTubeX: Видео скрыто OpenTubeX'ом
     Viewing Posts Only Supported By Invidious: Просмотр постов поддерживается только в Invidious. Перейдите на вкладку "Сообщество" канала, чтобы просматривать контент там без Invidious.
     View Full Post: Просмотреть полный пост
   Live:
@@ -835,7 +829,7 @@ Video:
     Hide Stats: Скрыть Статистику
     Autoplay is on: Автопроигрывание включено
     Autoplay is off: Автопроигрывание выключено
-  IP block: YouTube заблокировал ваш IP-адрес для просмотра видео. Пожалуйста, попробуйте переключиться на другой VPN или прокси.
+  IP block: YouTube заблокировал просмотр видео с вашего IP-адреса, либо в этом видео, возможно, показаны несовершеннолетние, и YouTube ограничивает доступ к нему для пользователей, не вошедших в аккаунт. Если дело в блокировке IP-адреса, попробуйте переключиться на другой VPN или прокси.
   MembersOnly: Видео только для подписчиков нельзя смотреть на OpenTubeX, так как для них требуется вход в Google и платная подписка на автора канала.
   Unlisted: Отсутствует в списках
   AgeRestricted: Видео с возрастными ограничениями нельзя смотреть через OpenTubeX, так как для этого требуется вход в Google и использование подтвержденной учетной записи YouTube.
@@ -1173,8 +1167,6 @@ Close Confirmation:
   Message: Вы уверены что хотите выйти из OpenTubeX?
   Quit: Выйти
   Never Ask Again: Больше не спрашивать
-Use Vertical Tabs: Использовать вертикальные вкладки
-Use Horizontal Tabs: Использовать горизонтальные вкладки
 Find in page: Найти на странице
 Previous match: Предидущий результат
 Next match: Следующий результат

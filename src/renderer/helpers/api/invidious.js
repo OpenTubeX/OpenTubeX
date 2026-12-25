@@ -299,7 +299,8 @@ async function yatteeGetChannelId(url, throwOnRequestFailure, signal) {
     const handle = /^\/(@[^/]+)(?:\/|$)/.exec(pathname)?.[1]
     if (!handle) return null
 
-    const channel = await invidiousAPICall({ resource: 'channels', id: decodeURIComponent(handle), doLogError: false, signal })
+    // Stays encoded, as a decoded slash would lead to another path on the server
+    const channel = await invidiousAPICall({ resource: 'channels', id: handle, doLogError: false, signal })
     return channel.authorId ?? null
   } catch (error) {
     if (signal?.aborted || (throwOnRequestFailure && isFailedChannelLookup(error))) throw error

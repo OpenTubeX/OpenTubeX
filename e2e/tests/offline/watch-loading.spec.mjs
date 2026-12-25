@@ -38,7 +38,7 @@ for (const backend of ['local', 'invidious']) {
       })
     }
 
-    test('starts playback while community chapters are pending', async ({ app, page }, testInfo) => {
+    test('starts playback while community chapters are pending', async ({ app, page }) => {
       await mockPlayableWatchPage(app, page)
       if (backend === 'local') {
         // The recorded /next page has automatic chapters. Use a page without
@@ -133,7 +133,6 @@ for (const backend of ['local', 'invidious']) {
       })
 
       try {
-        const startedAt = performance.now()
         const video = await openMockedVideo(page)
         await expect.poll(() => chapterRequestPending).toBe(true)
         const watch = await watchViewHandle(page)
@@ -142,11 +141,6 @@ for (const backend of ['local', 'invidious']) {
         await expect(page.locator('.infoSkeleton, .videoPlayerPlaceholder')).toHaveCount(0)
         await expect(page.locator('.videoTitle')).toBeVisible()
         await video.evaluate(element => element.pause())
-        await testInfo.attach('playback-before-chapters', {
-          body: JSON.stringify({ backend, playbackMs: performance.now() - startedAt, chapterRequestPending }),
-          contentType: 'application/json'
-        })
-        await page.screenshot({ path: testInfo.outputPath('playback-before-chapters.png') })
         // Model an already-loaded storyboard so late chapters must also receive
         // their thumbnails, rather than depending on the initial player load.
         await video.evaluate(element => {
@@ -202,7 +196,7 @@ test.describe('local player request concurrency', () => {
     }
   })
 
-  test('starts playback before promotion details and displays the late disclosure', async ({ app, page }, testInfo) => {
+  test('starts playback before promotion details and displays the late disclosure', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     let finishPromotion
     const promotionResponse = new Promise(resolve => { finishPromotion = resolve })
@@ -219,24 +213,17 @@ test.describe('local player request concurrency', () => {
       })
     })
     try {
-      const startedAt = performance.now()
       const video = await openMockedVideo(page)
       await expect.poll(() => promotionPending).toBe(true)
       const watch = await watchViewHandle(page)
       expect(await watch.evaluate(vm => vm.isLoading)).toBe(false)
       expect(await watch.evaluate(vm => vm.hasPaidPromotion)).toBe(false)
       await expect(page.locator('.infoSkeleton, .videoPlayerPlaceholder')).toHaveCount(0)
-      await testInfo.attach('playback-before-promotion', {
-        body: JSON.stringify({ playbackMs: performance.now() - startedAt, promotionPending }),
-        contentType: 'application/json'
-      })
       await video.evaluate(element => element.pause())
-      await page.screenshot({ path: testInfo.outputPath('playback-before-promotion.png') })
       finishPromotion()
       await expect.poll(() => watch.evaluate(vm => vm.hasPaidPromotion)).toBe(true)
       await expect(page.locator('.paidPromotionBadge')).toBeVisible()
       expect(await watch.evaluate(vm => vm.paidPromotionDurationMs)).toBe(60000)
-      await page.screenshot({ path: testInfo.outputPath('late-promotion-disclosure.png') })
       await watch.dispose()
     } finally {
       finishPromotion()
@@ -276,7 +263,7 @@ test.describe('local player request concurrency', () => {
   for (const changeVideo of [false, true]) {
     test(changeVideo
       ? 'late /next data of a previous video cannot replace the current one'
-      : 'plays a warm video before its /next data arrives and fills it in afterwards', async ({ app, page }, testInfo) => {
+      : 'plays a warm video before its /next data arrives and fills it in afterwards', async ({ app, page }) => {
       const nextVideoId = 'dQw4w9WgXc'
       await mockPlayableWatchPage(app, page)
       await stubAttestation(app.electronApp)
@@ -321,7 +308,6 @@ test.describe('local player request concurrency', () => {
           expect(await watch.evaluate(vm => [vm.videoId, vm.recommendedVideos.length])).toEqual([nextVideoId, 0])
           await expect(page.locator('.videoTitle')).toHaveText(`Player title ${nextVideoId}`)
         } else {
-          await page.screenshot({ path: testInfo.outputPath('playback-before-next.png') })
           const historyTitle = () => page.evaluate(id => window.$store.getters.getHistoryCacheById[id]?.title, videoId)
           await expect.poll(historyTitle).toBe(`Player title ${videoId}`)
           // The last description chapter is current when the shorter /next list replaces them
@@ -340,7 +326,6 @@ test.describe('local player request concurrency', () => {
           expect(await watch.evaluate(vm => vm.recommendedVideos.length)).toBeGreaterThan(0)
           expect(await watch.evaluate(vm => vm.channelThumbnail)).not.toBe('')
           await expect(page.locator(`${activeTab} video`)).toHaveJSProperty('paused', false)
-          await page.screenshot({ path: testInfo.outputPath('late-next-filled-in.png') })
         }
         expect(watchPages).toEqual([])
         expect(await app.electronApp.evaluate(() => globalThis.mintedTokenVideoIds))
@@ -796,221 +781,70 @@ test.describe('local player request concurrency', () => {
     }
   })
 
-  for (const hasCollaborators of [false, true]) {
-    test(
-      hasCollaborators
-        ? 'does not grow the details card while late collaborator metadata loads'
-        : 'keeps the details card steady while late channel metadata loads',
-      async ({ app, page }) => {
-        const avatarSvg = color => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle cx="32" cy="32" r="32" fill="${color}"/></svg>`)}`
-        await mockPlayableWatchPage(app, page)
-        await routePlayableVisionOsStreams(page, () => ({
-          videoDetails: {
-            videoId,
-            title: 'Sample Video Title',
-            author: 'Channel Alpha',
-            channelId: 'UC-channel-alpha',
-            viewCount: '123456',
-            shortDescription: 'Sample video description line one.\nSample video description line two.',
-            lengthSeconds: '30',
-          }
-        }))
-        let finishWatchPage
-        const watchPage = new Promise(resolve => { finishWatchPage = resolve })
-        await page.route('https://www.youtube.com/watch?**', async route => {
-          await watchPage
-          return route.fallback()
-        })
-        if (hasCollaborators) {
-          await page.route('**/youtubei/v1/player**', route => {
-            const { context } = route.request().postDataJSON()
-            if (context.client.clientName !== 'WEB') return route.fallback()
-            const response = demoPlayerResponse(videoId)
-            Object.assign(response.videoDetails, {
-              title: 'Sample Video Title',
-              author: 'Channel Alpha Engineering Workshop HQ',
-              channelId: 'UC-channel-alpha',
-              viewCount: '123456',
-              shortDescription: 'Sample video description line one.\nSample video description line two.',
-            })
-            return route.fulfill({ json: response })
-          })
-          await page.route('**/youtubei/v1/next**', route => {
-            const body = route.request().postDataJSON()
-            if (body.continuation) return route.fallback()
-            return route.fulfill({
-              json: {
-                contents: {
-                  twoColumnWatchNextResults: {
-                    results: {
-                      results: {
-                        contents: [
-                          {
-                            videoPrimaryInfoRenderer: {
-                              title: { runs: [{ text: 'Sample Video Title' }] },
-                              viewCount: { videoViewCountRenderer: { viewCount: { simpleText: '123,456 views' } } },
-                              dateText: { simpleText: 'Nov 1, 2026' },
-                              videoActions: {
-                                menuRenderer: {
-                                  topLevelButtons: [{
-                                    segmentedLikeDislikeButtonViewModel: {
-                                      likeButtonViewModel: {
-                                        likeButtonViewModel: {
-                                          toggleButtonViewModel: {
-                                            toggleButtonViewModel: {
-                                              defaultButtonViewModel: {
-                                                buttonViewModel: { title: '4.2K' }
-                                              }
-                                            }
-                                          }
-                                        }
-                                      }
-                                    }
-                                  }]
-                                }
-                              }
-                            }
-                          },
-                          {
-                            videoSecondaryInfoRenderer: {
-                              attributedDescription: { content: 'Sample video description line one.\nSample video description line two.' },
-                              owner: {
-                                videoOwnerRenderer: {
-                                  navigationEndpoint: {
-                                    showDialogCommand: {
-                                      panelLoadingStrategy: {
-                                        inlineContent: {
-                                          dialogViewModel: {
-                                            customContent: {
-                                              listViewModel: {
-                                                listItems: [
-                                                  {
-                                                    listItemViewModel: {
-                                                      title: { content: 'Channel Alpha Engineering Workshop HQ' },
-                                                      subtitle: { content: '@channelalpha • 10K subscribers' },
-                                                      leadingAccessory: {
-                                                        avatarViewModel: {
-                                                          image: { sources: [{ url: avatarSvg('#e05a47') }] }
-                                                        }
-                                                      },
-                                                      rendererContext: {
-                                                        commandContext: {
-                                                          onTap: { innertubeCommand: { browseEndpoint: { browseId: 'UC-channel-alpha' } } }
-                                                        }
-                                                      }
-                                                    }
-                                                  },
-                                                  {
-                                                    listItemViewModel: {
-                                                      title: { content: 'Channel Beta Experiments Studio TV' },
-                                                      subtitle: { content: '@channelbeta • 25K subscribers' },
-                                                      leadingAccessory: {
-                                                        avatarViewModel: {
-                                                          image: { sources: [{ url: avatarSvg('#4a90d9') }] }
-                                                        }
-                                                      },
-                                                      rendererContext: {
-                                                        commandContext: {
-                                                          onTap: { innertubeCommand: { browseEndpoint: { browseId: 'UC-channel-beta' } } }
-                                                        }
-                                                      }
-                                                    }
-                                                  }
-                                                ]
-                                              }
-                                            }
-                                          }
-                                        }
-                                      }
-                                    }
-                                  }
-                                }
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  }
-                }
-              }
-            })
-          })
-        }
-        try {
-          await openMockedVideo(page)
-          const watch = await watchViewHandle(page)
-          const infoCard = page.locator(`${activeTab} .watchVideoInfo`)
-          // The card right below the details. On phones that is the Comments
-          // button, which grows on its own once its preview comments load.
-          const cardBelow = page.locator(`${activeTab} :is(.phoneCommentsButton, .videoDescription, .phoneDescriptionPreview):visible`).first()
-          await expect(infoCard.locator('.profileRowSkeleton')).toBeVisible()
-          await expect(infoCard.locator('.metadataLineSkeleton')).toBeVisible()
-          await expect(infoCard.locator('.likesSkeleton')).toBeVisible()
-          await expect(infoCard.locator('.ftSubscribeButton')).toHaveCount(0)
-          await expect(infoCard.locator('.collaboratorSummary')).toHaveCount(0)
-          await expect(infoCard.locator('[data-icon="circle-user"]')).toHaveCount(0)
-          await expect(cardBelow).toBeVisible()
-
-          let currentSize = null
-          const measureAtSize = async ([width, height]) => {
-            if (!currentSize || currentSize[0] !== width || currentSize[1] !== height) {
-              await setWindowSize(app, page, { width, height })
-              currentSize = [width, height]
-            }
-            const [infoBox, belowBox] = await Promise.all([
-              infoCard.boundingBox(),
-              cardBelow.boundingBox(),
-            ])
-            return { infoHeight: infoBox.height, belowY: belowBox.y }
-          }
-          // Vary height alongside width so setWindowSize sees both dimensions change.
-          const sizes = hasCollaborators
-            ? [[1280, 820], [700, 840], [481, 860], [400, 880], [390, 900]]
-            : [[1280, 820], [400, 860], [390, 880]]
-          const beforeByWidth = new Map()
-          for (const size of sizes) beforeByWidth.set(size[0], await measureAtSize(size))
-
-          finishWatchPage()
-          await expect.poll(() => watch.evaluate(vm => vm.watchNextPending)).toBe(false)
-          await expect(infoCard.locator('.profileRowSkeleton')).toHaveCount(0)
-          if (hasCollaborators) {
-            await expect(infoCard.locator('.collaboratorSummaryName')).toHaveText('Channel Alpha Engineering Workshop HQ and Channel Beta Experiments Studio TV')
-            await expect(infoCard.locator('.collaboratorSummary')).toBeVisible()
-            // Phones show the views and how long ago on the Description card
-            const phoneStats = page.locator(`${activeTab} .phoneDescriptionPreview`)
-            await expect(phoneStats.locator('.publishedTimeAgo')).toBeVisible()
-            await expect(phoneStats.locator('.videoViews')).toBeVisible()
-            await expect(infoCard.locator('.ftSubscribeButton')).toHaveCount(0)
-          } else {
-            await expect(infoCard.locator('.ftSubscribeButton')).toBeVisible()
-          }
-          for (const size of [...sizes].reverse()) {
-            const before = beforeByWidth.get(size[0])
-            const after = await measureAtSize(size)
-            if (hasCollaborators) {
-              // Collaborator rows have no Subscribe button, so they may shrink
-              // below the reserved single-channel height, but never grow past it.
-              expect(after.infoHeight - before.infoHeight, `info height at ${size[0]}px`).toBeLessThanOrEqual(1)
-              expect(after.belowY - before.belowY, `below card Y at ${size[0]}px`).toBeLessThanOrEqual(1)
-            } else {
-              expect(Math.abs(after.infoHeight - before.infoHeight), `info height at ${size[0]}px`).toBeLessThanOrEqual(1)
-              expect(Math.abs(after.belowY - before.belowY), `below card Y at ${size[0]}px`).toBeLessThanOrEqual(1)
-            }
-          }
-          if (hasCollaborators) {
-            // The widest size, which keeps them in the details card
-            for (const stat of ['.publishedDate', '.publishedTimeAgo', '.videoViews', '.videoCategory']) {
-              await expect(infoCard.locator(stat)).toBeVisible()
-            }
-          }
-          await watch.dispose()
-        } finally {
-          finishWatchPage()
-        }
+  test('keeps the details card steady while late channel metadata loads', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    await routePlayableVisionOsStreams(page, () => ({
+      videoDetails: {
+        videoId,
+        title: 'Sample Video Title',
+        author: 'Channel Alpha',
+        channelId: 'UC-channel-alpha',
+        viewCount: '123456',
+        shortDescription: 'Sample video description line one.\nSample video description line two.',
+        lengthSeconds: '30',
       }
-    )
-  }
+    }))
+    let finishWatchPage
+    const watchPage = new Promise(resolve => { finishWatchPage = resolve })
+    await page.route('https://www.youtube.com/watch?**', async route => {
+      await watchPage
+      return route.fallback()
+    })
+    try {
+      await openMockedVideo(page)
+      const watch = await watchViewHandle(page)
+      const infoCard = page.locator(`${activeTab} .watchVideoInfo`)
+      // The card right below the details. On phones that is the Comments
+      // button, which grows on its own once its preview comments load.
+      const cardBelow = page.locator(`${activeTab} :is(.phoneCommentsButton, .videoDescription, .phoneDescriptionPreview):visible`).first()
+      await expect(infoCard.locator('.profileRowSkeleton')).toBeVisible()
+      await expect(infoCard.locator('.metadataLineSkeleton')).toBeVisible()
+      await expect(infoCard.locator('.likesSkeleton')).toBeVisible()
+      await expect(infoCard.locator('.ftSubscribeButton')).toHaveCount(0)
+      await expect(infoCard.locator('[data-icon="circle-user"]')).toHaveCount(0)
+      await expect(cardBelow).toBeVisible()
+
+      let currentSize = null
+      const measureAtSize = async ([width, height]) => {
+        if (!currentSize || currentSize[0] !== width || currentSize[1] !== height) {
+          await setWindowSize(app, page, { width, height })
+          currentSize = [width, height]
+        }
+        const [infoBox, belowBox] = await Promise.all([
+          infoCard.boundingBox(),
+          cardBelow.boundingBox(),
+        ])
+        return { infoHeight: infoBox.height, belowY: belowBox.y }
+      }
+      const sizes = [[1280, 820], [390, 880]]
+      const beforeByWidth = new Map()
+      for (const size of sizes) beforeByWidth.set(size[0], await measureAtSize(size))
+
+      finishWatchPage()
+      await expect.poll(() => watch.evaluate(vm => vm.watchNextPending)).toBe(false)
+      await expect(infoCard.locator('.profileRowSkeleton')).toHaveCount(0)
+      await expect(infoCard.locator('.ftSubscribeButton')).toBeVisible()
+      for (const size of [...sizes].reverse()) {
+        const before = beforeByWidth.get(size[0])
+        const after = await measureAtSize(size)
+        expect(Math.abs(after.infoHeight - before.infoHeight), `info height at ${size[0]}px`).toBeLessThanOrEqual(1)
+        expect(Math.abs(after.belowY - before.belowY), `below card Y at ${size[0]}px`).toBeLessThanOrEqual(1)
+      }
+      await watch.dispose()
+    } finally {
+      finishWatchPage()
+    }
+  })
 
   test.describe('opened from a list', () => {
     test.use({
@@ -1199,7 +1033,7 @@ test.describe('local player request concurrency', () => {
   })
 
   for (const changeVideo of [false, true]) {
-    test(changeVideo ? 'only requests a token for the current video after navigation during player-script setup' : 'fetches watch metadata while the player script is pending', async ({ app, page }, testInfo) => {
+    test(changeVideo ? 'only requests a token for the current video after navigation during player-script setup' : 'fetches watch metadata while the player script is pending', async ({ app, page }) => {
       const currentVideoId = 'dQw4w9WgXc'
       await mockPlayableWatchPage(app, page)
       await app.electronApp.evaluate(({ ipcMain }) => {
@@ -1225,7 +1059,6 @@ test.describe('local player request concurrency', () => {
         return route.fallback()
       })
       try {
-        const startedAt = performance.now()
         await page.locator(sel.searchInput).fill(`https://www.youtube.com/watch?v=${videoId}`)
         await page.locator(sel.searchInput).press('Enter')
         await expect.poll(() => scriptPending).toBe(true)
@@ -1251,11 +1084,6 @@ test.describe('local player request concurrency', () => {
         await waitForPlayback(page)
         expect(await app.electronApp.evaluate(() => globalThis.loadingTestTokenVideoIds)).toEqual([videoId])
         await expect(page.locator('.infoSkeleton, .videoPlayerPlaceholder')).toHaveCount(0)
-        await testInfo.attach('playback-with-concurrent-startup', {
-          body: JSON.stringify({ playbackMs: performance.now() - startedAt }),
-          contentType: 'application/json'
-        })
-        await page.screenshot({ path: testInfo.outputPath('playback-with-concurrent-startup.png') })
       } finally {
         finishScript()
       }

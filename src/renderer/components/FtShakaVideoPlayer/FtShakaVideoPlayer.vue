@@ -2851,6 +2851,7 @@ const playbackSource = usePlaybackSource({
   setForegroundLoadAbortController: value => { foregroundLoadAbortController = value },
   getCurrentTime,
   hasMultipleAudioTracks,
+  presentedOutsideTab,
   shortsPaused,
   twitchLiveAds,
   twitchLiveRewind,

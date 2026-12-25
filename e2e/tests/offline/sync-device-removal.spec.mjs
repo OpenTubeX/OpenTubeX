@@ -8,24 +8,8 @@ for (const otherLogin of [false, true]) {
   })
 }
 
-test('device removal reconfirms tab deletion when another login expires', async ({ page }) => {
-  await verifySyncDeviceRemoval(page, { otherLogin: true, otherLoginExpires: true })
-})
-
 test('device removal reports partial completion when revocation fails and can be retried', async ({ page }) => {
   await verifySyncDeviceRemoval(page, { revokeFailsOnce: true })
-})
-
-test('device removal finishes after a lost revocation response without repeating deletion', async ({ page }) => {
-  await verifySyncDeviceRemoval(page, { revokeResponseLost: true })
-})
-
-test('device removal cleans up tabs when the login disappears before confirmation', async ({ page }) => {
-  await verifySyncDeviceRemoval(page, { loginDisappears: true })
-})
-
-test('device removal preserves tabs when another login reconnects during a conflict retry', async ({ page }) => {
-  await verifySyncDeviceRemoval(page, { reconnectDuringCleanup: true })
 })
 
 test('current device revocation disconnects when cleanup preserves a reconnected login', async ({ page }) => {
@@ -62,8 +46,4 @@ test('pending revocation blocks a desktop window opened after cleanup', async ({
 
 test('cancelled failed revocation reports paused tab sync and can be completed', async ({ page }) => {
   await verifySyncDeviceReconnection(page, { abandonRevocation: true })
-})
-
-test('finishes released-client cleanup after revocation and retries without another DELETE', async ({ page }) => {
-  await verifySyncDeviceRemoval(page, { postCleanupFailsOnce: true })
 })

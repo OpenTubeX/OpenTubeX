@@ -1,19 +1,12 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 import * as channels from '../../src/renderer/helpers/watchStatsChannels.js'
 import { createWatchTimeTracker } from '../../src/renderer/helpers/watchTimeTracker.js'
 import { mergeBackupWatchStatsRecord } from '../../src/renderer/helpers/unifiedBackup.js'
 import { createWatchStatsHelpers } from '../helpers/sync-watch-stats.mjs'
-import { memoryDatastore } from '../helpers/memory-datastore.mjs'
-import { createSerialQueue } from '../../src/serialQueue.js'
-import * as backupReaders from '../../src/datastores/backupReaders.js'
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
 
 const { summarizeChannelWatchTime, summarizeGroupWatchTime } = channels
-
-const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
-const classSource = source.slice(source.indexOf('class WatchStats {'), source.indexOf('\nclass ', source.indexOf('class WatchStats {') + 1))
 
 const entry = (id, seconds, videos, completed = []) => ({ id, name: `Name ${id}`, seconds, videos, completed })
 
@@ -81,9 +74,7 @@ test('a restored day keeps the channels of a backup with the same total', () => 
 })
 
 test('watch time adds to the channels of its day', async t => {
-  const db = { watchStats: memoryDatastore('watch-stats') }
-  t.after(() => db.watchStats.driver.close())
-  const WatchStats = vm.runInNewContext(`${classSource}\nWatchStats`, { db, createSerialQueue, ...backupReaders, ...channels })
+  const { WatchStats } = await loadDatastoreHandlers(t)
 
   await WatchStats.addWatchTime('2026-10-20', 30, { id: 'UCa', name: 'Old name', videoId: 'one' })
   await WatchStats.addWatchTime('2026-10-20', 20, { id: 'UCa', name: 'New name', videoId: 'two', completed: true })

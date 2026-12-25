@@ -1,41 +1,6 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
-import { hasReachedWatchedThreshold, migrateLegacyHistoryRecord, newestUniqueHistoryRecords } from '../../src/history.js'
-import * as seenVideos from '../../src/subscriptionSeenVideos.js'
-import { migrateStoredSettings } from '../../src/datastores/settingsMigrations.js'
-import { createIdQuery } from '../../src/datastores/idQuery.js'
-import { memoryDatastore } from '../helpers/memory-datastore.mjs'
-import { createSerialQueue } from '../../src/serialQueue.js'
-import * as backupReaders from '../../src/datastores/backupReaders.js'
-
-const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
-
-function fixture(recommendations = { remove: async () => {} }) {
-  const db = {
-    settings: memoryDatastore('settings'),
-    history: memoryDatastore('history'),
-    watchStats: memoryDatastore('watch-stats'),
-  }
-  const handlers = vm.runInNewContext(
-    source.slice(source.indexOf('class Settings {'), source.indexOf('\nclass Profiles {')) + '\n({ History, WatchStats })',
-    {
-      db,
-      createSerialQueue,
-      ...backupReaders,
-      ...seenVideos,
-      hasReachedWatchedThreshold,
-      migrateLegacyHistoryRecord,
-      newestUniqueHistoryRecords,
-      migrateStoredSettings,
-      createIdQuery,
-      recommendations,
-      HISTORY_WATCHED_STATUS_MIGRATION_ID: 'historyWatchedStatusMigrated',
-    }
-  )
-  return { db, ...handlers }
-}
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
 
 function failOnce(datastore, method) {
   const original = datastore[method].bind(datastore)
@@ -47,8 +12,8 @@ function failOnce(datastore, method) {
   }
 }
 
-test('history reads recover after a failed watched status migration', async () => {
-  const { db, History } = fixture()
+test('history reads recover after a failed watched status migration', async t => {
+  const { db, History } = await loadDatastoreHandlers(t)
   await db.history.insertAsync({ videoId: 'video', title: 'Video', watchProgress: 10, lengthSeconds: 100, timeWatched: 1 })
   failOnce(db.settings, 'findOneAsync')
 
@@ -58,8 +23,8 @@ test('history reads recover after a failed watched status migration', async () =
   assert.deepEqual(records.map(record => [record.videoId, record.isWatched]), [['video', false]])
 })
 
-test('watch stats recover after a failed history migration', async () => {
-  const { db, WatchStats } = fixture()
+test('watch stats recover after a failed history migration', async t => {
+  const { db, WatchStats } = await loadDatastoreHandlers(t)
   await db.settings.insertAsync({ _id: 'historyWatchedStatusMigrated', value: true })
   failOnce(db.watchStats, 'findOneAsync')
 
@@ -69,13 +34,15 @@ test('watch stats recover after a failed history migration', async () => {
   assert.ok(await db.watchStats.findOneAsync({ _id: WatchStats.migrationId }))
 })
 
-test('deleting old history keeps a video watched again while the deletion runs', async () => {
+test('deleting old history keeps a video watched again while the deletion runs', async t => {
   const removingRecommendations = Promise.withResolvers()
   const releaseRecommendations = Promise.withResolvers()
-  const { db, History } = fixture({
-    remove: async () => {
-      removingRecommendations.resolve()
-      await releaseRecommendations.promise
+  const { db, History } = await loadDatastoreHandlers(t, {
+    recommendations: {
+      remove: async () => {
+        removingRecommendations.resolve()
+        await releaseRecommendations.promise
+      },
     },
   })
   await db.history.insertAsync({ videoId: 'video', title: 'Video', isWatched: true, watchProgress: 0, timeWatched: 1 })
@@ -92,15 +59,17 @@ test('deleting old history keeps a video watched again while the deletion runs',
   assert.deepEqual((await db.history.findAsync({ videoId: 'video' })).map(record => record.timeWatched), [20])
 })
 
-test('clearing history waits for history writes queued before it', async () => {
+test('clearing history waits for history writes queued before it', async t => {
   const removingRecommendations = Promise.withResolvers()
   const releaseRecommendations = Promise.withResolvers()
-  const { db, History } = fixture({
-    remove: async () => {
-      removingRecommendations.resolve()
-      await releaseRecommendations.promise
+  const { db, History } = await loadDatastoreHandlers(t, {
+    recommendations: {
+      remove: async () => {
+        removingRecommendations.resolve()
+        await releaseRecommendations.promise
+      },
+      reset: async () => {},
     },
-    reset: async () => {},
   })
   await db.history.insertAsync({ videoId: 'old', title: 'Old', isWatched: true, watchProgress: 0, timeWatched: 1 })
 

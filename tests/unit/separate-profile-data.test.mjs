@@ -1,52 +1,26 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
-import { migrateLegacyHistoryRecord, newestUniqueHistoryRecords } from '../../src/history.js'
-import { getSearchHistoryEntryKeyFromEntry, mergeSearchHistoryEntries, normalizeSearchHistoryEntry, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt } from '../../src/search-history.js'
-import * as seenVideos from '../../src/subscriptionSeenVideos.js'
-import * as seenMarks from '../../src/seenMarks.js'
-import { createIdQuery } from '../../src/datastores/idQuery.js'
-import { createRecommendationStore } from '../../src/datastores/recommendations.js'
-import { PROFILE_DATASTORES, isValidSeparateProfileId, profileDatastorePrefix } from '../../src/datastores/profileDatastoreNames.js'
+import { PROFILE_DATASTORES, profileDatastorePrefix } from '../../src/datastores/profileDatastoreNames.js'
 import { MAIN_PROFILE_ID } from '../../src/constants.js'
-import { mergeBackupProfile, mergeImportedProfile, withProfileSeparation } from '../../src/renderer/helpers/unifiedBackup.js'
-import { profileSyncSnapshot } from '../../src/renderer/helpers/profileSyncSnapshot.js'
 import * as seenMarkSettings from '../../src/subscriptionSeenMarkSettings.js'
-import { canHaveOwnSettings, profileSettingsId } from '../../src/profileSettings.js'
-import * as seenPosts from '../../src/subscriptionSeenPosts.js'
-import { migrateStoredSettings } from '../../src/datastores/settingsMigrations.js'
-import * as secretSettings from '../../src/datastores/secretSettings.js'
-import { getSecretCipher } from '../../src/datastores/secretCipher.js'
-import * as watchStatsChannels from '../../src/renderer/helpers/watchStatsChannels.js'
 import { memoryDatastore } from '../helpers/memory-datastore.mjs'
-import { createSerialQueue } from '../../src/serialQueue.js'
-import * as backupReaders from '../../src/datastores/backupReaders.js'
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
-function section(start, end) {
-  const from = source.indexOf(start)
-  const to = source.indexOf(end, from)
-  assert.ok(from >= 0 && to > from, `Missing handler source between ${start} and ${end}`)
-  return source.slice(from, to)
-}
-const handlerSource = section('class Settings {', '\nclass SubscriptionCache {') +
-  section('/** @type {Map<string, ReturnType<typeof createScopedHandlers>>} */', 'function loadDatastores()')
-
-function fixture() {
+async function fixture(t) {
   const scoped = new Map()
+  const open = kind => {
+    const datastore = memoryDatastore(kind)
+    t.after(() => datastore.driver.close())
+    return datastore
+  }
   const dropped = []
-  const db = {
-    settings: memoryDatastore('settings'),
-    profiles: memoryDatastore('profiles'),
-    history: memoryDatastore('history'),
-    playlists: memoryDatastore('playlists'),
-    searchHistory: memoryDatastore('search-history'),
-    watchStats: memoryDatastore('watch-stats'),
-    recommendations: memoryDatastore('recommendations'),
+  const handlers = await loadDatastoreHandlers(t)
+  const { db } = handlers
+  Object.assign(db, {
     profileDatastores(scope) {
       if (!scoped.has(scope)) {
-        scoped.set(scope, Object.fromEntries(Object.entries(PROFILE_DATASTORES).map(([name, kind]) => [name, memoryDatastore(kind)])))
+        scoped.set(scope, Object.fromEntries(Object.entries(PROFILE_DATASTORES).map(([name, kind]) => [name, open(kind)])))
       }
       return scoped.get(scope)
     },
@@ -54,48 +28,12 @@ function fixture() {
       dropped.push(scope)
       scoped.delete(scope)
     },
-  }
-  const handlers = vm.runInNewContext(`${handlerSource}\n({ scopedHandlers, onScopeDataDeleted, Profiles, Settings })`, {
-    db,
-    createSerialQueue,
-    ...backupReaders,
-    ...watchStatsChannels,
-    ...seenVideos,
-    ...seenMarks,
-    migrateLegacyHistoryRecord,
-    newestUniqueHistoryRecords,
-    getSearchHistoryEntryKeyFromEntry,
-    normalizeSearchHistoryEntry,
-    mergeSearchHistoryEntries,
-    resolveSearchHistoryEntry,
-    sortSearchHistoryByLastUpdatedAt,
-    createIdQuery,
-    createRecommendationStore,
-    mergeBackupProfile,
-    mergeImportedProfile,
-    withProfileSeparation,
-    profileSyncSnapshot,
-    recommendations: createRecommendationStore(db.recommendations),
-    loadProfilesDatastore: async () => {},
-    DEFAULT_PROFILE_ICON: {},
-    MAIN_PROFILE_ID,
-    isValidSeparateProfileId,
-    canHaveOwnSettings,
-    profileSettingsId,
-    ...seenMarkSettings,
-    ...seenPosts,
-    ...secretSettings,
-    getSecretCipher,
-    migrateStoredSettings,
-    HISTORY_WATCHED_STATUS_MIGRATION_ID: 'historyWatchedStatusMigrated',
-    crypto,
-    console,
   })
-  return { db, scoped, dropped, ...handlers }
+  return { scoped, dropped, ...handlers }
 }
 
-test('a separate profile’s history, playlists, searches and watch time never reach the shared data', async () => {
-  const { db, scoped, scopedHandlers } = fixture()
+test('a separate profile’s history, playlists, searches and watch time never reach the shared data', async t => {
+  const { db, scoped, scopedHandlers } = await fixture(t)
   await db.settings.insertAsync({ _id: 'historyWatchedStatusMigrated', value: true })
   const shared = scopedHandlers(null)
   const separate = scopedHandlers('separate')
@@ -125,8 +63,8 @@ test('a separate profile’s history, playlists, searches and watch time never r
   assert.deepEqual((await db.searchHistory.findAsync({})).map(entry => entry.query), ['query'])
 })
 
-test('deleting a separate profile deletes its data, and deleting another profile keeps it', async () => {
-  const { db, dropped, scopedHandlers, onScopeDataDeleted, Profiles } = fixture()
+test('deleting a separate profile deletes its data, and deleting another profile keeps it', async t => {
+  const { db, dropped, scopedHandlers, onScopeDataDeleted, Profiles } = await fixture(t)
   const deletedQueues = []
   onScopeDataDeleted(scope => { deletedQueues.push(scope) })
   await Profiles.create({ _id: 'separate', name: 'Kids', separate: true, subscriptions: [] })
@@ -170,8 +108,8 @@ test('deleting a separate profile deletes its data, and deleting another profile
   assert.deepEqual(dropped, ['separate', 'writing', 'retry'])
 })
 
-test('a profile keeps whether its data is separate, and the main profile never is', async () => {
-  const { Profiles } = fixture()
+test('a profile keeps whether its data is separate, and the main profile never is', async t => {
+  const { Profiles } = await fixture(t)
   await Profiles.create({ _id: MAIN_PROFILE_ID, name: null, separate: true, subscriptions: [] })
   await Profiles.create({ _id: 'separate', name: 'Kids', separate: true, subscriptions: [] })
   await Profiles.create({ _id: 'shared', name: 'Music', subscriptions: [] })
@@ -271,8 +209,8 @@ test('other devices apply a separate profile’s shared deletions only to that p
   ])
 })
 
-test('sync saves a separate profile’s details only while nobody changed them, icon included', async () => {
-  const { Profiles } = fixture()
+test('sync saves a separate profile’s details only while nobody changed them, icon included', async t => {
+  const { Profiles } = await fixture(t)
   const read = { _id: 'separate', name: 'Kids', bgColor: '#000', textColor: '#fff', icon: { type: 'emoji', value: '🎵' }, separate: true, subscriptions: [] }
   await Profiles.create(read)
   // Another window changed the icon after sync read the profile.
@@ -290,20 +228,7 @@ test('a profile switch whose read fails shows none of the previous profile’s d
   const { settleScopedActions } = await import('../../src/renderer/helpers/dataScopeActions.js')
   const { getDataScope, setDataScope } = await import('../../src/datastores/handlers/dataScope.js')
   const { trackDataScopeLoad } = await import('../../src/renderer/helpers/sync-data-scope.js')
-  const code = (await readFile(new URL('../../src/renderer/store/modules/profiles.js', import.meta.url), 'utf8'))
-    .replace(/^import[\s\S]*?from '[^']+'\n/gm, '')
-    .replace('export default', 'const module =')
-  const { actions } = vm.runInNewContext(`${code}\nmodule`, {
-    MAIN_PROFILE_ID,
-    THEME_BG_COLOR: '#000000',
-    THEME_TEXT_COLOR: '#ffffff',
-    DEFAULT_PROFILE_ICON: {},
-    getDataScope,
-    setDataScope,
-    settleScopedActions,
-    trackDataScopeLoad,
-    console: { error() {} },
-  })
+  const { actions } = (await loadModule('src/renderer/store/modules/profiles.js', { getDataScope, setDataScope, settleScopedActions, trackDataScopeLoad, console: { error() {} } })).default
   // The playlist Autoplay choices stand for the previous profile's playlists, which can share IDs with this one's.
   const shown = { history: ['previous'], watchStats: ['previous'], syncedWatchStats: ['previous'], playlistAutoplay: ['previous'] }
   let failHistory = true
@@ -353,8 +278,8 @@ test('a profile switch whose read fails shows none of the previous profile’s d
   }
 })
 
-test('a separate profile keeps its own feed seen marks, pruned by its own history and deleted with it', async () => {
-  const { db, scopedHandlers, Profiles, Settings } = fixture()
+test('a separate profile keeps its own feed seen marks, pruned by its own history and deleted with it', async t => {
+  const { db, scopedHandlers, Profiles, Settings } = await fixture(t)
   await db.settings.insertAsync({ _id: 'historyWatchedStatusMigrated', value: true })
   await db.profiles.insertAsync({ _id: 'separate', separate: true, subscriptions: [] })
   const marks = setting => db.settings.findOneAsync({ _id: setting }).then(doc => JSON.parse(doc?.value ?? '[]').map(mark => mark.videoId ?? mark.postId))

@@ -194,9 +194,9 @@ test('playlists split into processes that keep playlist order and numbering', ()
   assert.equal(splitDownloadArguments(single, buildYtDlpDownloadArguments(single).args, 3).parts.length, 1)
 })
 
-test('local playlist titles cannot expand into home or environment paths', () => {
+test('local playlist titles cannot expand into home or environment paths or name a Windows device', () => {
   // eslint-disable-next-line no-template-curly-in-string -- a literal shell expansion in a title
-  for (const [title, folder] of [['$HOME', '_HOME'], ['${HOME}', '_{HOME}'], ['~root', '_root']]) {
+  for (const [title, folder] of [['$HOME', '_HOME'], ['${HOME}', '_{HOME}'], ['~root', '_root'], ['CON.txt', '_CON.txt']]) {
     const args = buildYtDlpDownloadArguments({ videoIds: [videoId], mode: 'video', isPlaylist: true, title }).args
     assert.ok(args[args.indexOf('--output') + 1].startsWith(`${folder}/`), title)
   }
@@ -206,7 +206,7 @@ test('invalid IDs and custom executable overrides cannot reach either runtime', 
   assert.throws(() => buildYtDlpDownloadArguments({ videoId: 'bad', mode: 'audio' }), /invalid-video-id/)
   assert.throws(() => buildYtDlpDownloadArguments({ videoIds: Array(501).fill(videoId), mode: 'video' }), /too-many-videos/)
   for (const customArgs of ['--exec "touch /tmp/pwned"', '--ffmpeg-location=/tmp/ffmpeg', '--avconv-location=/tmp/ffmpeg',
-    '--remote-components ejs:github',
+    '--remote-components ejs:github', '--external-downloader custom-binary', '--plugin-dirs /tmp/plugins',
     "--exec-befor 'touch /tmp/pwned'", '--use-postprocessor Exec:exec_cmd=id', '--netrc-cmd id', '--js-runtimes=node:/tmp/node']) {
     assert.throws(() => buildYtDlpDownloadArguments({ videoId, mode: 'custom', customArgs }), /unsupported-custom-argument/)
     assert.throws(() => buildYtDlpDownloadArguments({ videoId, mode: 'video' }, customArgs), /unsupported-custom-argument/)
@@ -223,7 +223,7 @@ test('custom arguments cannot write files, load inputs or replace yt-dlp', () =>
     // `__finaldir` moves the finished file to any folder, and `all` includes allow-unsafe-ext.
     '--parse-metadata "post_process:/home/user/.config/autostart:(?P<__finaldir>.+)"', '--parse-m=title:%(filepath)s',
     '--replace-in-metadata __finaldir .* /tmp', '--metadata-from-title %(__finaldir)s', '--compat-options all',
-    '--compat=allow-unsafe-ext', '--no-simulate --', '--trim-filenames 1', '--trim-file=1', '--trim 1',
+    '--compat=allow-unsafe-ext', '--config-location=/tmp/yt-dlp.conf', '--no-simulate --', '--trim-filenames 1', '--trim-file=1', '--trim 1',
     // Quotes inside an argument join its parts, as in a shell.
     '"--ex"ec id', '--o"utput" /tmp/x']) {
     assert.throws(() => buildYtDlpDownloadArguments({ videoId, mode: 'custom', customArgs }), /unsupported-custom-argument/, customArgs)
@@ -447,6 +447,7 @@ test('external metadata keeps optional counts, context, and chapter boundaries',
   assert.equal(result.concurrentViewCount, 123)
   assert.deepEqual(result.artists, ['Artist A', 'Artist B'])
   assert.deepEqual(result.tags, ['topic'])
+  assert.deepEqual(mapExternalPlaybackMetadata({ artist: 'Single artist' }).artists, ['Single artist'])
   assert.deepEqual(result.chapters, [
     { startSeconds: 0, endSeconds: 10, title: 'Intro' },
     { startSeconds: 10, endSeconds: 20, title: 'Part one' },

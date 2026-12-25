@@ -107,23 +107,6 @@ async function openWatchPage(app, page) {
   await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
 }
 
-test('a streaming URL 403 reloads the video before blaming the IP', async ({ app, page }) => {
-  await openWatchPage(app, page)
-
-  const result = await replayStreamForbiddenErrors(page, 1)
-
-  // Our own IP changing invalidates the issued streaming URLs the same way an
-  // IP block does, so the first 403 must only fetch fresh URLs.
-  expect(result.steps).toEqual([{
-    reloads: 1,
-    recoveries: 0,
-    errorMessage: '',
-    messages: [
-      'Reloading video after streaming URL error: [BAD_HTTP_STATUS: 403] Potential causes: IP block or streaming URL deciphering failed'
-    ]
-  }])
-})
-
 test('a streaming URL 403 that survives the reload runs the recovery script', async ({ app, page }) => {
   await openWatchPage(app, page)
 

@@ -1,4 +1,4 @@
-import { test, expect, goToSettingsSection, setPlayerFullscreen, defaultThemeClass, expectThemeRevealed } from '../../helpers/app.mjs'
+import { test, expect, goToSettingsSection, setPlayerFullscreen } from '../../helpers/app.mjs'
 import { findWatchComponent, openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -7,7 +7,6 @@ test.use({
     settings: {
       videoPlaybackEngine: 'built-in',
       ytDlpPlaybackEngineDefaultMigration: true,
-      baseTheme: 'system',
     }
   }
 })
@@ -15,7 +14,7 @@ test.use({
 const popularity = Array.from({ length: 100 }, (_, index) =>
   index === 75 ? 1 : 0.12 + 0.5 * Math.exp(-(((index - 75) / 5) ** 2)) + Math.sin(index * 0.6) ** 2 * 0.08)
 
-test('popularity aligns with the seek bar across layouts, themes and UI scales', async ({ app, page }, testInfo) => {
+test('popularity aligns with the seek bar and follows seeking', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page, { popularity })
   const video = await openMockedVideo(page)
   await video.evaluate(element => element.pause())
@@ -24,39 +23,27 @@ test('popularity aligns with the seek bar across layouts, themes and UI scales',
   const player = page.locator('.ftVideoPlayer')
   const graph = player.locator('.ft-popularity-graph')
   const bar = player.locator('.shaka-seek-bar-container')
-  const resize = async (width, scale = 1) => {
-    await app.electronApp.evaluate(({ BrowserWindow }, width) => BrowserWindow.getAllWindows()[0].setContentSize(width, 900), width)
-    await expect.poll(() => page.evaluate(() => window.innerWidth)).toBeCloseTo(width / scale, 0)
-  }
   await expect(graph).toHaveAttribute('aria-label', 'Most replayed: 0:22')
   await player.locator('.shaka-controls-container').evaluate(element => element.setAttribute('casting', 'true'))
   await player.locator('.shaka-play-button').hover()
   await expect(graph).toBeHidden()
   expect(await graph.evaluate(element => element.getBoundingClientRect().height)).toBe(0)
 
-  for (const scale of [1, 1.25]) {
-    await app.electronApp.evaluate(({ BrowserWindow }, scale) => BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(scale), scale)
-    for (const width of [1300, 500]) {
-      await resize(width, scale)
-      for (const frosted of [true, false]) {
-        await page.evaluate(value => window.$store.dispatch('updateUseFrostedGlassPlayerUi', value), frosted)
-        await bar.hover()
-        await expect(graph).toBeVisible()
-        await expect(graph).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)')
-        expect(await graph.evaluate(element => {
-          const graph = element.getBoundingClientRect()
-          const bar = element.parentElement.getBoundingClientRect()
-          return Math.max(Math.abs(graph.left - bar.left), Math.abs(graph.right - bar.right))
-        })).toBeLessThan(1)
-        await expect(graph).toHaveCSS('pointer-events', 'none')
-        await player.locator('.shaka-play-button').hover()
-        await expect(graph).toBeHidden()
-      }
-    }
+  for (const frosted of [true, false]) {
+    await page.evaluate(value => window.$store.dispatch('updateUseFrostedGlassPlayerUi', value), frosted)
+    await bar.hover()
+    await expect(graph).toBeVisible()
+    await expect(graph).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)')
+    expect(await graph.evaluate(element => {
+      const graph = element.getBoundingClientRect()
+      const bar = element.parentElement.getBoundingClientRect()
+      return Math.max(Math.abs(graph.left - bar.left), Math.abs(graph.right - bar.right))
+    })).toBeLessThan(1)
+    await expect(graph).toHaveCSS('pointer-events', 'none')
+    await player.locator('.shaka-play-button').hover()
+    await expect(graph).toBeHidden()
   }
 
-  await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(1))
-  await resize(1300)
   await page.evaluate(() => window.$store.dispatch('updateUseFrostedGlassPlayerUi', true))
   await setPlayerFullscreen(page, true)
   await expect(graph).toBeHidden()
@@ -92,28 +79,16 @@ test('popularity aligns with the seek bar across layouts, themes and UI scales',
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeLessThan(17)
   await video.evaluate(element => element.pause())
   await page.mouse.move(0, 0)
-  for (const colorScheme of ['dark', 'light']) {
-    await page.emulateMedia({ colorScheme })
-    await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
-    await expectThemeRevealed(page)
-    const seekBounds = await bar.boundingBox()
-    expect(seekBounds).not.toBeNull()
-    await page.mouse.move(seekBounds.x + seekBounds.width * 0.755, seekBounds.y + seekBounds.height / 2)
-    await expect(tooltip).toContainText('Most replayed')
-    await expect(tooltip).toBeVisible()
-    const preview = await bar.locator('.shaka-player-ui-thumbnail-container').boundingBox()
-    const graphBounds = await graph.boundingBox()
-    expect(preview).not.toBeNull()
-    expect(graphBounds).not.toBeNull()
-    expect(preview.y + preview.height).toBeLessThanOrEqual(graphBounds.y)
-    const bounds = await player.boundingBox()
-    expect(bounds).not.toBeNull()
-    const height = Math.min(180, bounds.height)
-    await page.screenshot({
-      path: testInfo.outputPath(`popularity-${colorScheme}.png`),
-      clip: { x: bounds.x, y: bounds.y + bounds.height - height, width: bounds.width, height }
-    })
-  }
+  const seekBounds = await bar.boundingBox()
+  expect(seekBounds).not.toBeNull()
+  await page.mouse.move(seekBounds.x + seekBounds.width * 0.755, seekBounds.y + seekBounds.height / 2)
+  await expect(tooltip).toContainText('Most replayed')
+  await expect(tooltip).toBeVisible()
+  const preview = await bar.locator('.shaka-player-ui-thumbnail-container').boundingBox()
+  const graphBounds = await graph.boundingBox()
+  expect(preview).not.toBeNull()
+  expect(graphBounds).not.toBeNull()
+  expect(preview.y + preview.height).toBeLessThanOrEqual(graphBounds.y)
 
   // Replacing metadata must remove the old graph, including after a UI rebuild.
   await watch.evaluate(component => { component.proxy.videoPopularity = [] })

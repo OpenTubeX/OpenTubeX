@@ -75,6 +75,9 @@ See changes and update: 변경 사항 확인 및 업데이트
 Dismiss: 닫기
 Update to {version}: '{version}(으)로 업데이트'
 Global:
+  Counts:
+    Playlist Count: '재생목록 {count}개'
+    Hashtag Count: '해시태그 {count}개'
   Ambient Mode: 앰비언트 모드
   Loading More: 더 불러오는 중
   New: 신규
@@ -358,8 +361,6 @@ Subscriptions:
     Channel Already Followed: 이미 이 채널을 팔로우하고 있습니다.
     Channel Could Not Be Loaded: 채널을 불러올 수 없습니다.
     No Platform Channels: 아직 {platform}에서 팔로우한 채널이 없습니다.
-    Unfollow Channel: '{channel} 팔로우 취소'
-    Go To Channel: '{channel} 채널로 이동'
     Follow: 팔로우
     Following: 팔로잉
     Clips: 클립
@@ -471,11 +472,9 @@ User Playlists:
       Video has been removed: 동영상을 제거했습니다
       Video has been removed. Click here to undo.: 동영상을 제거했습니다. 여기를 클릭하면 실행 취소합니다.
       There was a problem with removing this video: 동영상을 제거하는 중 문제가 발생했습니다
-      This playlist is already being used for quick bookmark.: 이 재생목록은 이미 빠른 북마크로 사용 중입니다.
       This playlist is now used for quick bookmark: 이제 이 재생목록을 빠른 북마크로 사용합니다
       This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo: 이제 {oldPlaylistName} 대신 이 재생목록을 빠른 북마크로 사용합니다. 여기를 클릭하면 실행 취소합니다
       Reverted to use {oldPlaylistName} for quick bookmark: 빠른 북마크에 {oldPlaylistName}을(를) 사용하도록 되돌렸습니다
-      Some videos in the playlist are not loaded yet. Click here to copy anyway.: 재생목록의 일부 동영상을 아직 불러오지 않았습니다. 그래도 복사하려면 여기를 클릭하세요.
       Playlist name cannot be empty. Please input a name.: 재생목록 이름을 입력하세요.
       Playlist has been updated.: 재생목록을 업데이트했습니다.
       There was an issue with updating this playlist.: 재생목록을 업데이트하는 중 문제가 발생했습니다.
@@ -731,7 +730,6 @@ Settings:
       Network: 네트워크
       Disk: 디스크
     Label: 성능
-  Return to Settings Menu: 설정 메뉴로 돌아가기
   Restart Required: '다시 시작 필요'
   General Settings:
     Vim Navigation:
@@ -1493,7 +1491,6 @@ Settings:
       Audio: 오디오
       Video: 동영상
       Seek Bar and Overlay: 탐색 바 및 오버레이
-      Casting: 전송
       Volume Boost Description: 소리가 작은 동영상의 음량을 키웁니다
       Mono Audio Description: 두 오디오 채널을 양쪽 귀에서 모두 재생합니다
       Music Mode Description: 1× 속도로 재생하고 동영상을 처음부터 시작합니다
@@ -1651,10 +1648,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: '감지된 FFmpeg/FFprobe 버전: {version}'
     FFmpeg Managed Not Downloaded: 아직 FFmpeg를 다운로드하지 않았습니다. 아래 버튼을 클릭하여 다운로드하세요.
     System FFmpeg Missing Warning: 시스템에서 FFmpeg를 찾을 수 없습니다. 동영상과 오디오 병합 및 오디오 변환에 필요합니다. 설치하거나 아래에서 사용자 지정 경로를 설정하거나 소스를 "OpenTubeX에서 관리"로 변경하세요.
-    Download FFmpeg: FFmpeg 다운로드
-    Update FFmpeg: FFmpeg 업데이트
     Checking FFmpeg: FFmpeg 확인 중…
-    Downloading FFmpeg: FFmpeg 다운로드 중…
     Detected FFprobe Version Template: '감지된 FFprobe 버전: {version}'
     FFprobe Managed Not Downloaded: 아직 FFprobe를 다운로드하지 않았습니다. 아래 버튼을 클릭하여 FFmpeg와 함께 다운로드하세요.
     System FFprobe Missing Warning: 시스템에서 FFprobe를 찾을 수 없습니다. 후처리 중 미디어를 검사하는 데 필요합니다. FFmpeg 옆에 설치하거나 소스를 "OpenTubeX에서 관리"로 변경하세요.
@@ -1727,11 +1721,7 @@ Settings:
     Clear Video Metadata Cache: 동영상 메타데이터 캐시 지우기
     Are you sure you want to clear the video metadata cache?: 캐시된 동영상 제목, 썸네일 및 설명을 지우시겠습니까?
     Failed to clear video metadata cache: 동영상 메타데이터 캐시를 지우지 못했습니다
-    Video Metadata Cache Size: '동영상 메타데이터 캐시: {size}'
-    Are you sure you want to clear out your search history and cache?: 검색 기록과 캐시를 지우시겠습니까?
-    Search history and cache have been cleared: 검색 기록과 캐시를 지웠습니다
     Remove All Playlists: 모든 재생목록 제거
-    All playlists have been removed: 모든 재생목록을 제거했습니다
     Are you sure you want to remove all your playlists?: 모든 재생목록을 제거하시겠습니까?
   Storage Settings:
     Storage: 저장 공간
@@ -1953,7 +1943,6 @@ Settings:
     Hide Recommendation Details: 추천 이유 및 피드백 숨기기
     Sections:
       Digital Wellbeing: "디지털 웰빙"
-      Side Bar: 사이드바
       Subscriptions Page: 구독 페이지
       Channel Page: 채널 페이지
       Watch Page: 시청 페이지
@@ -2089,7 +2078,6 @@ Settings:
     No supported Takeout data: "이 ZIP에서 지원되는 YouTube 데이터를 찾지 못했습니다."
     Unsupported ZIP compression: "이 ZIP 파일은 OpenTubeX가 읽을 수 없는 압축 방식을 사용합니다. 원본 파일을 가져오거나 표준 ZIP 압축으로 다시 압축하세요."
     Data And Storage: 데이터 및 저장 공간
-    Profile Directory: 프로필 디렉터리
     Open Profile Directory: 프로필 디렉터리 열기
     Search history file: 검색 기록 파일
     Settings File: 설정 파일
@@ -2111,7 +2099,6 @@ Settings:
     Import history formats: '지원 형식: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube 백업 (.json), Invidious (.json), NewPipe 백업 (.zip)'
     Import playlists formats: '지원 형식: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe 백업 (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: '지원 형식: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe 백업 (.zip), LibreTube 백업 (.json)'
-    Channel playback speeds: "채널별 재생 속도"
     Import channel playback speeds: "채널별 재생 속도 가져오기"
     Channel playback speeds file: "채널별 재생 속도 파일"
     Import channel playback speeds formats: "지원 형식: {script} 사용자 스크립트 저장소 (.json)"
@@ -2576,13 +2563,9 @@ About:
   Downloads: 다운로드
   Changelog: 변경 로그
   Commit: 커밋
-  Licensed under the {licenseLink}: '{licenseLink} 라이선스로 배포'
   AGPLv3: AGPLv3
   Discussions: 토론
   Matrix: Matrix
-  Email: 이메일
-  Please read the {roomRulesLink}: '{roomRulesLink}을(를) 읽어 주세요'
-  OpenTubeX is made possible by {creditsPageLink}: '{creditsPageLink}의 도움으로 OpenTubeX를 만들 수 있었습니다'
   Show tutorial: 튜토리얼 보기
 Profile:
   Keep Data Separate: "데이터 별도 보관"
@@ -2607,7 +2590,6 @@ Profile:
     Sun: 태양
     Moon: 달
     Trophy: 트로피
-  Toggle Profile List: 프로필 목록 전환
   Edit Profile Name: 프로필 이름 편집
   Create Profile Name: 프로필 이름 만들기
   Profile Name: 프로필 이름
@@ -2622,9 +2604,6 @@ Profile:
   Use Initial: 이니셜 사용
   The selected image could not be loaded: 선택한 이미지를 불러올 수 없습니다
   Theme Color: 테마 색상
-  Close Profile Dropdown: 프로필 드롭다운 닫기
-  Open Profile Dropdown: 프로필 드롭다운 열기
-  Go To Profile Manager: 프로필 관리자로 이동
   Keep Settings Separate: "설정 분리"
   Keep Settings Separate Tooltip: "이 프로필에 자체 설정을 제공합니다. 처음에는 공유 설정과 동일합니다. 이 프로필이 활성화된 동안 설정의 변경 사항은 이 프로필에만 적용됩니다. 동기화, 프록시, 백업, 다운로드 폴더 등 이 기기의 설정은 계속 공유됩니다."
   Own Settings: "자체 설정"
@@ -2961,7 +2940,6 @@ Video:
     Hide: 숨기기
     Show: 표시
     Stats:
-      Stats: 통계
       Video ID: '동영상 ID: {videoId}'
       Media Formats: '미디어 형식: {formats}'
       Resolution: '해상도: {width}x{height}{''@''}{frameRate}'
@@ -3683,7 +3661,6 @@ Channel Unhidden: '{channel}을(를) 채널 필터에서 제거했습니다'
 Trimmed input must be at least N characters long: 공백을 제거한 입력은 {length}자 이상이어야 합니다
 Tag already exists: '"{tagName}" 태그가 이미 있습니다'
 Hashtag:
-  Hashtag: 해시태그
   This hashtag does not currently have any videos: 이 해시태그에는 현재 동영상이 없습니다
   Load Error: 이 해시태그의 동영상을 불러올 수 없습니다.
 Moments Ago: 방금 전
@@ -4027,6 +4004,7 @@ Channels:
   Unsubscribe Selected Prompt: 채널 {count}개의 구독을 취소하시겠습니까?
   Selected Channels Hidden: 그중 {count}개는 현재 검색, 필터 또는 그룹에서 표시되지 않습니다.
   Unsubscribed From Channels: 채널 {count}개의 구독을 취소했습니다
+  Subscribed To Channels: '채널 {count}개를 구독했습니다'
   Sort By:
     Last Upload Newest: 마지막 업로드 (최신순)
     Last Upload Oldest: 마지막 업로드 (오래된순)
@@ -4039,8 +4017,12 @@ Search Bar:
   Channel Link: "채널: {title}"
   Open in New Tabs: 새 탭에서 열기
   Videos Added to Queue: '동영상 {count}개를 대기열에 추가했습니다'
-  Videos Failed to Load: '동영상 {count}개를 불러올 수 없어 제외했습니다'
-  Opened Videos in Background Tabs: '동영상 {count}개를 백그라운드 탭에서 열었습니다'
+  Links Failed to Load: '링크 {count}개를 불러올 수 없어 제외했습니다'
+  Opened Links in Background Tabs: '링크 {count}개를 백그라운드 탭에서 열었습니다'
+  Open All in New Tabs: '모두 새 탭에서 열기'
+  Save Playlists: '재생목록 저장'
+  Loading Links: '링크 불러오는 중…'
+  Playlists Saved: '재생목록 {count}개를 저장했습니다'
   Search Platform: "{platform}에서 검색 / URL로 이동"
   Search All Platforms: 모든 플랫폼에서 검색 / URL로 이동
 Theme Discovery:

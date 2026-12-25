@@ -1,39 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
-import { mergeUndatedHistoryRecord, mergeTakeoutHistoryRecord, migrateLegacyHistoryRecord, newestUniqueHistoryRecords } from '../../src/history.js'
-import * as seenVideos from '../../src/subscriptionSeenVideos.js'
-import { migrateStoredSettings } from '../../src/datastores/settingsMigrations.js'
-import { createIdQuery } from '../../src/datastores/idQuery.js'
-import { memoryDatastore } from '../helpers/memory-datastore.mjs'
-import { createSerialQueue } from '../../src/serialQueue.js'
-
-const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
 
 async function fixture(t) {
-  const db = {
-    settings: memoryDatastore('settings'),
-    history: memoryDatastore('history'),
-  }
-  t.after(() => Object.values(db).forEach(store => store.driver.close()))
+  const { db, History } = await loadDatastoreHandlers(t)
   await db.settings.insertAsync({ _id: 'historyWatchedStatusMigrated', value: true })
-  const { History } = vm.runInNewContext(
-    source.slice(source.indexOf('class Settings {'), source.indexOf('\nclass WatchStats {')) + '\n({History})',
-    {
-      db,
-      createSerialQueue,
-      ...seenVideos,
-      migrateLegacyHistoryRecord,
-      mergeUndatedHistoryRecord,
-      mergeTakeoutHistoryRecord,
-      newestUniqueHistoryRecords,
-      migrateStoredSettings,
-      createIdQuery,
-      recommendations: { remove: async () => {} },
-      HISTORY_WATCHED_STATUS_MIGRATION_ID: 'historyWatchedStatusMigrated',
-    }
-  )
   return { db, History }
 }
 

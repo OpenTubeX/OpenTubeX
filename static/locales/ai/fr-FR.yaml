@@ -45,6 +45,9 @@ See changes and update: Voir les modifications et mettre à jour
 Dismiss: Ignorer
 Update to {version}: Mettre à jour vers {version}
 Global:
+  Counts:
+    Playlist Count: '{count} playlist | {count} de playlists | {count} playlists'
+    Hashtag Count: '{count} mot-clé | {count} de mots-clés | {count} mots-clés'
   Ambient Mode: Mode ambiant
   Loading More: Chargement en cours
   New: Nouveau
@@ -310,8 +313,6 @@ Subscriptions:
     Channel Already Followed: Vous suivez déjà cette chaîne.
     Channel Could Not Be Loaded: Impossible de charger la chaîne.
     No Platform Channels: Vous ne suivez encore aucune chaîne sur {platform}.
-    Unfollow Channel: Ne plus suivre {channel}
-    Go To Channel: Accéder à {channel}
     Follow: Suivre
     Following: Suivi
     Clips: Clips
@@ -1282,7 +1283,6 @@ Settings:
       Audio: Audio
       Video: Vidéo
       Seek Bar and Overlay: Barre de progression et superposition
-      Casting: Diffusion
       Volume Boost Description: Rend les vidéos trop basses plus fortes
       Mono Audio Description: Diffuse les deux canaux audio dans chaque oreille
       Music Mode Description: Lit à 1× et démarre les vidéos depuis le début
@@ -1438,10 +1438,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Version de FFmpeg/FFprobe détectée : {version}'
     FFmpeg Managed Not Downloaded: FFmpeg n’a pas encore été téléchargé. Cliquez sur le bouton ci-dessous pour le télécharger.
     System FFmpeg Missing Warning: FFmpeg est introuvable sur votre système. Il est nécessaire pour fusionner la vidéo et le son, ainsi que pour convertir le son. Installez-le, indiquez un chemin personnalisé ci-dessous ou choisissez la source « Géré par OpenTubeX ».
-    Download FFmpeg: Télécharger FFmpeg
-    Update FFmpeg: Mettre à jour FFmpeg
     Checking FFmpeg: Vérification de FFmpeg…
-    Downloading FFmpeg: Téléchargement de FFmpeg…
     Detected FFprobe Version Template: 'Version de FFprobe détectée : {version}'
     FFprobe Managed Not Downloaded: FFprobe n’a pas encore été téléchargé. Cliquez sur le bouton ci-dessous pour le télécharger avec FFmpeg.
     System FFprobe Missing Warning: FFprobe est introuvable sur votre système. Il est nécessaire pour analyser les médias pendant le post-traitement. Installez-le à côté de FFmpeg ou choisissez la source « Géré par OpenTubeX ».
@@ -1505,7 +1502,6 @@ Settings:
     Clear Video Metadata Cache: Vider le cache des métadonnées vidéo
     Are you sure you want to clear the video metadata cache?: Voulez-vous vraiment supprimer du cache les titres, miniatures et descriptions des vidéos ?
     Failed to clear video metadata cache: Échec du vidage du cache des métadonnées vidéo
-    Video Metadata Cache Size: 'Cache des métadonnées vidéo : {size}'
   Storage Settings:
     Storage: Stockage
     Downloaded Media: Médias téléchargés suivis
@@ -1831,14 +1827,12 @@ Settings:
     No supported Takeout data: "Aucune donnée YouTube prise en charge dans ce ZIP."
     Unsupported ZIP compression: "Ce fichier ZIP utilise une méthode de compression que OpenTubeX ne peut pas lire. Importez le fichier d'origine ou recompressez-le avec la compression ZIP standard."
     Data And Storage: Données et stockage
-    Profile Directory: Dossier du profil
     Open Profile Directory: Ouvrir le dossier du profil
     Invalid JSON row, skipping item: JSON non valide à la ligne {row}, élément ignoré
     Import subscriptions formats: 'Formats pris en charge : OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), sauvegarde NewPipe (.zip), sauvegarde LibreTube ou exportation FreeTube (.json)'
     Import history formats: 'Formats pris en charge : OpenTubeX / FreeTube (.db), YouTube Takeout (.json), sauvegarde LibreTube (.json), Invidious (.json), sauvegarde NewPipe (.zip)'
     Import playlists formats: 'Formats pris en charge : OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), sauvegarde NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Formats pris en charge : OpenTubeX / FreeTube (.db), YouTube Takeout (.json), sauvegarde NewPipe (.zip), sauvegarde LibreTube (.json)'
-    Channel playback speeds: "Vitesses de lecture des chaînes"
     Import channel playback speeds: "Importer les vitesses de lecture des chaînes"
     Channel playback speeds file: "Fichier des vitesses de lecture des chaînes"
     Import channel playback speeds formats: "Formats pris en charge : stockage du script utilisateur {script} (.json)"
@@ -3527,6 +3521,7 @@ Channels:
   Unsubscribe Selected Prompt: Se désabonner de {count} chaîne ? | Se désabonner de {count} de chaînes ? | Se désabonner de {count} chaînes ?
   Selected Channels Hidden: '{count} d’entre elles n’est pas affichée avec la recherche, le filtre ou le groupe actuels. | {count} d’entre elles ne sont pas affichées avec la recherche, le filtre ou le groupe actuels. | {count} d’entre elles ne sont pas affichées avec la recherche, le filtre ou le groupe actuels.'
   Unsubscribed From Channels: Désabonné de {count} chaîne | Désabonné de {count} de chaînes | Désabonné de {count} chaînes
+  Subscribed To Channels: 'Abonné à {count} chaîne | Abonné à {count} de chaînes | Abonné à {count} chaînes'
   Sort By:
     Last Upload Newest: Dernière mise en ligne (la plus récente)
     Last Upload Oldest: Dernière mise en ligne (la plus ancienne)
@@ -3647,8 +3642,12 @@ Search Bar:
   Channel Link: "Chaîne: {title}"
   Open in New Tabs: Ouvrir dans de nouveaux onglets
   Videos Added to Queue: '{count} vidéo ajoutée à la file d’attente | {count} de vidéos ajoutées à la file d’attente | {count} vidéos ajoutées à la file d’attente'
-  Videos Failed to Load: '{count} vidéo n’a pas pu être chargée et a été ignorée | {count} de vidéos n’ont pas pu être chargées et ont été ignorées | {count} vidéos n’ont pas pu être chargées et ont été ignorées'
-  Opened Videos in Background Tabs: '{count} vidéo ouverte dans un onglet en arrière-plan | {count} de vidéos ouvertes dans des onglets en arrière-plan | {count} vidéos ouvertes dans des onglets en arrière-plan'
+  Links Failed to Load: '{count} lien n’a pas pu être chargé et a été ignoré | {count} de liens n’ont pas pu être chargés et ont été ignorés | {count} liens n’ont pas pu être chargés et ont été ignorés'
+  Opened Links in Background Tabs: '{count} lien ouvert dans un onglet en arrière-plan | {count} de liens ouverts dans des onglets en arrière-plan | {count} liens ouverts dans des onglets en arrière-plan'
+  Open All in New Tabs: 'Tout ouvrir dans de nouveaux onglets'
+  Save Playlists: 'Enregistrer les playlists'
+  Loading Links: 'Chargement des liens…'
+  Playlists Saved: '{count} playlist enregistrée | {count} de playlists enregistrées | {count} playlists enregistrées'
   Search Platform: Rechercher sur {platform} / ouvrir l'URL
   Search All Platforms: Rechercher sur toutes les plateformes / ouvrir l'URL
 

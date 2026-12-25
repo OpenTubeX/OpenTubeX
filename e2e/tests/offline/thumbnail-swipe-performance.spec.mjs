@@ -93,14 +93,11 @@ async function measureSwipe(page, card) {
   const start = at('drag start')
   const end = at('drag end')
   const drag = events.filter(event => event.tid === start.tid && event.ts >= start.ts && event.ts <= end.ts)
-  const ms = names => Math.round(drag.filter(event => names.includes(event.name)).reduce((total, event) => total + (event.dur ?? 0), 0) / 100) / 10
-  const work = {
+  return {
     restyled: drag.filter(event => event.name === 'UpdateLayoutTree').reduce((total, event) => total + (event.args?.elementCount ?? 0), 0),
     layouts: drag.filter(event => event.name === 'Layout').length,
     cardSize: await card.evaluate(element => element.querySelectorAll('*').length + 1),
   }
-  console.log({ ...work, frameMs: ms(['FireAnimationFrame']), dispatchMs: ms(['EventDispatch']) })
-  return work
 }
 
 /** @param {{ restyled: number, layouts: number, cardSize: number }} work */

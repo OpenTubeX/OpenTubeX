@@ -15,7 +15,7 @@ test.use({
   }
 })
 
-test('keeps short-video thumbnails centered on the cursor at different widths', { tag: '@scale' }, async ({ app, page, attachScreenshot }) => {
+test('keeps short-video thumbnails centered on the cursor at different widths', { tag: '@scale' }, async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   await routeDemoMedia(page, await readFile(new URL('../../fixtures/media/short-demo.webm', import.meta.url)))
   await page.route('https://images.test/seek-thumbnail.svg', route => fulfillVisualFixture(route, 'video-thumbnail'))
@@ -75,5 +75,4 @@ test('keeps short-video thumbnails centered on the cursor at different widths', 
     return Number(element.min) + 0.37 * (Number(element.max) - Number(element.min))
   })
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(seekTime, 2)
-  await attachScreenshot('short-video thumbnail follows the cursor')
 })

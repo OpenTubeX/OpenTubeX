@@ -1,67 +1,50 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
+import { ref } from 'vue'
 import { SqliteDatastore } from '../../src/datastores/sqlite.js'
 import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
 import { DBActions, IpcChannels, PlaylistVideoAddResult, SyncEvents } from '../../src/constants.js'
-import { incrementPlaylistVideoCounts } from '../../src/renderer/helpers/playlist-video-counts.js'
 import { playlistTakesVideo } from '../../src/renderer/helpers/externalMediaHistory.js'
-import { toRaw } from 'vue'
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
+import { setUpComponent } from '../helpers/mount-component.mjs'
 
-const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
-const storeSource = await readFile(new URL('../../src/renderer/store/modules/playlists.js', import.meta.url), 'utf8')
-const mutations = vm.runInNewContext(storeSource.slice(storeSource.indexOf('const mutations ='), storeSource.indexOf('\nexport default')) + '\nmutations', { incrementPlaylistVideoCounts, toRaw, updateQuickBookmarkCountsForPlaylist () {} })
-const playlistTasksSource = await readFile(new URL('../../src/renderer/helpers/playlistTasks.js', import.meta.url), 'utf8')
-const refreshSource = playlistTasksSource.slice(playlistTasksSource.indexOf('export async function addMissingPlaylistVideos('), playlistTasksSource.indexOf('/**', playlistTasksSource.indexOf('export async function addMissingPlaylistVideos(')))
-  .replace('export ', '')
-const datastoreIpcSource = await readFile(new URL('../../src/main/datastoreIpc.js', import.meta.url), 'utf8')
-const bulkIpcSource = datastoreIpcSource.slice(datastoreIpcSource.indexOf('      case DBActions.PLAYLISTS.UPSERT_VIDEOS:'), datastoreIpcSource.indexOf('      case DBActions.GENERAL.DELETE:', datastoreIpcSource.indexOf('      case DBActions.PLAYLISTS.UPSERT_VIDEOS:')))
-const bulkActionSource = storeSource.slice(storeSource.indexOf('  async addVideos({ commit, dispatch, state }'), storeSource.indexOf('  async grabAllPlaylists('))
-const singleActionSource = storeSource.slice(storeSource.indexOf('  addVideo({ commit, dispatch, state }'), storeSource.indexOf('  async addVideos({ commit, dispatch, state }'))
-const promptSource = await readFile(new URL('../../src/renderer/components/FtPlaylistAddVideoPrompt/FtPlaylistAddVideoPrompt.vue', import.meta.url), 'utf8')
-const promptSaveSource = promptSource.slice(promptSource.search(/(?:async )?function addSelectedToPlaylists\(/), promptSource.indexOf("/** @type {import('vue').ComputedRef<object>} */\nconst newPlaylistDefaultProperties"))
+const { mutations } = (await loadModule('src/renderer/store/modules/playlists.js')).default
 
-// The prompt's save reads the playlists from the store, as it can finish after the prompt has closed.
-function promptSave({ allPlaylists, store, ...context }) {
-  return vm.runInNewContext(promptSaveSource + '\naddSelectedToPlaylists', {
-    toRaw,
-    pendingVideos: { value: null },
-    playlistTakesVideo,
-    ...context,
-    store: { ...store, getters: { getPlaylist: id => allPlaylists.value.find(playlist => playlist._id === id) } },
+/**
+ * The multi-video prompt with all of these playlists selected. Its save reads
+ * them from the store, as it can finish after the prompt has closed.
+ */
+async function openPrompt({ playlists, videos, addVideos }) {
+  const toasts = []
+  const prompt = await setUpComponent('src/renderer/components/FtPlaylistAddVideoPrompt/FtPlaylistAddVideoPrompt.vue', {
+    stand: {
+      playlistTakesVideo,
+      showToast: toast => toasts.push(toast),
+      useI18n: () => ({ t: (key, params) => params ? `${key} ${JSON.stringify(params)}` : key, locale: ref('en-US') }),
+      store: {
+        dispatch: async (action, payload) => { if (action === 'addVideos') return addVideos(payload) },
+        commit() {},
+        getters: { getAllPlaylists: playlists, getPlaylist: id => playlists.find(playlist => playlist._id === id), getToBeAddedToPlaylistVideoList: videos },
+      },
+    },
   })
+  prompt.selectedPlaylistIdList.value = playlists.map(({ _id }) => _id)
+  return { prompt, toasts }
 }
 
-function storeActions(handlers) {
-  return vm.runInNewContext(`({ ${singleActionSource} ${bulkActionSource} })`, {
-    DBPlaylistHandlers: handlers,
-    PlaylistVideoAddResult,
-    whenPlaylistsWritable: async () => {},
-    pendingVideoAdds: new Map(),
-    generateRandomUniqueId: () => crypto.randomUUID(),
-    deepCopy: value => JSON.parse(JSON.stringify(value)),
-    processToBeAddedPlaylistVideo: () => {},
-    removeUndesiredVideoAttributes: () => {},
-    reportYouTubePlaylistChange: () => {},
-    playlistTakesVideo,
-    console,
-  })
-}
+const storeActions = async DBPlaylistHandlers => (await loadModule('src/renderer/store/modules/playlists.js', { DBPlaylistHandlers })).default.actions
 
-const loadPlaylists = db => vm.runInNewContext(source.slice(source.indexOf('class Playlists {'), source.indexOf('\nclass SearchHistory {')) + '\nPlaylists', { db, PlaylistVideoAddResult })
-
-async function fixture(addVideosToTop) {
-  const db = { playlists: new SqliteDatastore({ driver: createNodeSqliteDriver(':memory:'), childField: 'videos' }) }
-  const Playlists = loadPlaylists(db)
+async function fixture(t, addVideosToTop) {
+  const { db, Playlists } = await loadDatastoreHandlers(t)
   const playlist = { _id: 'custom', videos: [{ videoId: 'first' }, { videoId: 'second' }], ...(addVideosToTop === undefined ? {} : { addVideosToTop }) }
   await db.playlists.insertAsync(playlist)
   return { db, Playlists, state: { playlists: [playlist], playlistVideoCounts: new Map([['first', 1], ['second', 1]]) } }
 }
 
 for (const preference of [undefined, false, true]) {
-  test(`single and bulk additions respect per-playlist insertion preference ${preference}`, async () => {
-    const { db, Playlists, state } = await fixture(preference)
+  test(`single and bulk additions respect per-playlist insertion preference ${preference}`, async t => {
+    const { db, Playlists, state } = await fixture(t, preference)
     const videoData = { videoId: 'single' }
     const single = await Playlists.upsertVideoByPlaylistId('custom', 10, videoData)
     assert.equal(single.status, PlaylistVideoAddResult.ADDED)
@@ -84,8 +67,8 @@ for (const preference of [undefined, false, true]) {
   })
 }
 
-test('top insertion still deduplicates simultaneous single-video adds and never recreates a deleted playlist', async () => {
-  const { db, Playlists } = await fixture(true)
+test('top insertion still deduplicates simultaneous single-video adds and never recreates a deleted playlist', async t => {
+  const { db, Playlists } = await fixture(t, true)
   const results = await Promise.all(Array.from({ length: 3 }, () => Playlists.upsertVideoByPlaylistId('custom', 10, { videoId: 'new' })))
   assert.equal(results.filter(result => result.status === PlaylistVideoAddResult.ADDED).length, 1)
   assert.equal(results.filter(result => result.status === PlaylistVideoAddResult.ALREADY_PRESENT).length, 2)
@@ -95,8 +78,8 @@ test('top insertion still deduplicates simultaneous single-video adds and never 
   assert.equal(await db.playlists.findOneAsync({ _id: 'custom' }), null)
 })
 
-test('retries after concurrent removal and preference changes without restoring removed videos', async () => {
-  const { db, Playlists } = await fixture(true)
+test('retries after concurrent removal and preference changes without restoring removed videos', async t => {
+  const { db, Playlists } = await fixture(t, true)
   const prepend = db.playlists.prependMembersAsync.bind(db.playlists)
   let intercepted = false
   db.playlists.prependMembersAsync = async (...args) => {
@@ -113,14 +96,13 @@ test('retries after concurrent removal and preference changes without restoring 
   assert.equal(saved.addVideosToTop, false)
 })
 
-test('a concurrent reorder stamped in the same millisecond is detected', async () => {
-  const { db, Playlists } = await fixture(false)
+test('appending keeps a reorder and rename saved in the same millisecond', async t => {
+  const { db, Playlists } = await fixture(t, false)
   await db.playlists.updateAsync({ _id: 'custom' }, { $set: { lastUpdatedAt: 15 } })
   const update = db.playlists.updateAsync.bind(db.playlists)
   let intercepted = false
   db.playlists.updateAsync = async (query, changes, options) => {
-    // Prepending compares the list; appending checks the timestamp.
-    if (!intercepted && (query.$where || changes.$push)) {
+    if (!intercepted && changes.$push) {
       intercepted = true
       await update({ _id: 'custom' }, { $set: { videos: [{ videoId: 'second' }, { videoId: 'first', title: 'Renamed' }], lastUpdatedAt: 15 } })
     }
@@ -129,28 +111,11 @@ test('a concurrent reorder stamped in the same millisecond is detected', async (
   await Playlists.upsertVideoByPlaylistId('custom', 20, { videoId: 'new' })
   const saved = await db.playlists.findOneAsync({ _id: 'custom' })
   assert.deepEqual(saved.videos, [{ videoId: 'second' }, { videoId: 'first', title: 'Renamed' }, { videoId: 'new' }])
-})
-
-test('a concurrent edit that keeps the video count is detected by its timestamp', async () => {
-  const { db, Playlists } = await fixture(false)
-  const update = db.playlists.updateAsync.bind(db.playlists)
-  let intercepted = false
-  db.playlists.updateAsync = async (query, changes, options) => {
-    // Prepending compares the list; appending checks the timestamp.
-    if (!intercepted && (query.$where || changes.$push)) {
-      intercepted = true
-      await update({ _id: 'custom' }, { $set: { videos: [{ videoId: 'second' }, { videoId: 'first' }], lastUpdatedAt: 15 } })
-    }
-    return update(query, changes, options)
-  }
-  await Playlists.upsertVideoByPlaylistId('custom', 20, { videoId: 'new' })
-  const saved = await db.playlists.findOneAsync({ _id: 'custom' })
-  assert.deepEqual(Array.from(saved.videos, v => v.videoId), ['second', 'first', 'new'])
   assert.equal(saved.lastUpdatedAt, 20)
 })
 
-test('simultaneous bulk and single additions preserve every entry', async () => {
-  const { db, Playlists } = await fixture(true)
+test('simultaneous bulk and single additions preserve every entry', async t => {
+  const { db, Playlists } = await fixture(t, true)
   await Promise.all([
     Playlists.upsertVideosByPlaylistId('custom', 10, [{ videoId: 'batch-a' }, { videoId: 'batch-b' }]),
     Playlists.upsertVideoByPlaylistId('custom', 20, { videoId: 'single' }),
@@ -163,18 +128,14 @@ test('simultaneous bulk and single additions preserve every entry', async () => 
 })
 
 for (const preference of [false, true]) {
-  test(`source refresh preserves missing videos in source order with top insertion ${preference}`, async () => {
-    const { db, Playlists, state } = await fixture(preference)
+  test(`source refresh preserves missing videos in source order with top insertion ${preference}`, async t => {
+    const { db, Playlists, state } = await fixture(t, preference)
     const playlist = state.playlists[0]
     const sourceVideos = [{ videoId: 'first' }, { videoId: 'source-a' }, { videoId: 'source-b' }, { videoId: 'source-a' }]
-    const actions = storeActions(Playlists)
+    const actions = await storeActions(Playlists)
     let firstSave = true
     playlist.sourcePlaylistId = 'source'
-    const refresh = vm.runInNewContext(refreshSource + '\naddMissingPlaylistVideos', {
-      addingMissingVideos: new Set(),
-      addsNewSourceVideos: () => false,
-      getDataScope: () => null,
-      sourceLockName: id => id,
+    const { addMissingPlaylistVideos: refresh } = await loadModule('src/renderer/helpers/playlistTasks.js', {
       withLock: (_name, callback) => callback(),
       loadPlaylistVideos: () => ({ promise: Promise.resolve(sourceVideos) }),
       store: {
@@ -189,10 +150,8 @@ for (const preference of [false, true]) {
           return saved
         },
       },
-      i18n: { global: { t: value => value } },
       showToast: () => {},
       showUpdateFailedToast: () => assert.fail('The refresh must be saved'),
-      console,
     })
     await refresh('custom')
     const expected = preference ? ['source-a', 'source-b', 'first', 'second'] : ['first', 'second', 'source-a', 'source-b']
@@ -202,8 +161,8 @@ for (const preference of [false, true]) {
   })
 }
 
-test('more than five simultaneous additions all persist without losing entries', async () => {
-  const { db, Playlists } = await fixture(true)
+test('more than five simultaneous additions all persist without losing entries', async t => {
+  const { db, Playlists } = await fixture(t, true)
   const results = await Promise.allSettled(Array.from({ length: 12 }, (_, index) =>
     Playlists.upsertVideoByPlaylistId('custom', 30, { videoId: `concurrent-${index}` })))
   assert.equal(results.filter(result => result.status === 'rejected').length, 0)
@@ -211,40 +170,39 @@ test('more than five simultaneous additions all persist without losing entries',
   assert.equal((await db.playlists.findOneAsync({ _id: 'custom' })).videos.length, 14)
 })
 
-test('bulk IPC reports a missing playlist without broadcasting unpersisted additions', async () => {
-  const { db, Playlists } = await fixture(true)
+/** The main process's handler for windows that add videos to a playlist */
+async function playlistsIpc(playlists) {
   const broadcasts = []
-  const handle = vm.runInNewContext(`(async (data) => { switch (${DBActions.PLAYLISTS.UPSERT_VIDEOS}) { ${bulkIpcSource} } })`, {
+  let handle
+  const { setupDatastoreIpc } = await loadModule('src/main/datastoreIpc.js', {
+    baseHandlers: { scopedHandlers: () => ({ playlists }) },
+    handleTrusted: (channel, handler) => { if (channel === IpcChannels.DB_PLAYLISTS) handle = handler },
+    sendToOtherAppWindows: (_sender, _channel, message) => broadcasts.push(message),
     DBActions,
     IpcChannels,
-    SyncEvents,
     PlaylistVideoAddResult,
-    handlers: { playlists: Playlists },
-    scope: null,
-    syncOtherWindows: (...args) => broadcasts.push(args),
-    event: {},
-  })
+    SyncEvents,
+    numberSyncMessage: message => message,
+    writeSynced: (_channels, write) => write(),
+  }, { shallow: true })
+  setupDatastoreIpc({ datastoreRequests: { track: request => request } })
+  return { broadcasts, addVideos: data => handle({}, { action: DBActions.PLAYLISTS.UPSERT_VIDEOS, data }) }
+}
+
+test('bulk IPC reports a missing playlist without broadcasting unpersisted additions', async t => {
+  const { db, Playlists } = await fixture(t, true)
+  const { broadcasts, addVideos } = await playlistsIpc(Playlists)
   await db.playlists.removeAsync({ _id: 'custom' })
-  assert.equal((await handle({ _id: 'custom', lastUpdatedAt: 30, videos: [{ videoId: 'missing' }] })).status, PlaylistVideoAddResult.PLAYLIST_MISSING)
+  assert.equal((await addVideos({ _id: 'custom', lastUpdatedAt: 30, videos: [{ videoId: 'missing' }] })).result.status, PlaylistVideoAddResult.PLAYLIST_MISSING)
   assert.equal(broadcasts.length, 0)
 })
 
-test('bulk IPC broadcasts the committed direction and only the entries actually inserted', async () => {
-  const { db, Playlists, state } = await fixture(true)
-  const broadcasts = []
-  const handle = vm.runInNewContext(`(async (data) => { switch (${DBActions.PLAYLISTS.UPSERT_VIDEOS}) { ${bulkIpcSource} } })`, {
-    DBActions,
-    IpcChannels,
-    SyncEvents,
-    PlaylistVideoAddResult,
-    handlers: { playlists: Playlists },
-    scope: null,
-    syncOtherWindows: (...args) => broadcasts.push(args),
-    event: {},
-  })
-  await handle({ _id: 'custom', lastUpdatedAt: 30, deduplicate: true, videos: [{ videoId: 'first' }, { videoId: 'new' }, { videoId: 'new' }] })
+test('bulk IPC broadcasts the committed direction and only the entries actually inserted', async t => {
+  const { db, Playlists, state } = await fixture(t, true)
+  const { broadcasts, addVideos } = await playlistsIpc(Playlists)
+  await addVideos({ _id: 'custom', lastUpdatedAt: 30, deduplicate: true, videos: [{ videoId: 'first' }, { videoId: 'new' }, { videoId: 'new' }] })
   assert.equal(broadcasts.length, 1)
-  const payload = broadcasts[0][3].data
+  const payload = broadcasts[0].data
   assert.equal(payload.addVideosToTop, true)
   assert.deepEqual(Array.from(payload.videos, video => video.videoId), ['new'])
   state.playlists[0].addVideosToTop = false
@@ -252,30 +210,22 @@ test('bulk IPC broadcasts the committed direction and only the entries actually 
   assert.deepEqual(Array.from(state.playlists[0].videos, video => video.videoId), Array.from((await db.playlists.findOneAsync({ _id: 'custom' })).videos, video => video.videoId))
 })
 
-test('bulk store action never commits additions rejected by the datastore', async () => {
-  const { db, Playlists } = await fixture(true)
+test('bulk store action never commits additions rejected by the datastore', async t => {
+  const { db, Playlists } = await fixture(t, true)
   await db.playlists.removeAsync({ _id: 'custom' })
   const commits = []
-  const action = vm.runInNewContext(`({ ${bulkActionSource} }).addVideos`, {
-    DBPlaylistHandlers: Playlists,
-    PlaylistVideoAddResult,
-    whenPlaylistsWritable: async () => {},
-    generateRandomUniqueId: () => 'new-item',
-    removeUndesiredVideoAttributes: () => {},
-    playlistTakesVideo,
-    console,
-  })
-  const saved = await action({ state: { playlists: [] }, commit: (...args) => commits.push(args) }, { _id: 'custom', videos: [{ videoId: 'missing' }] })
+  const { addVideos } = await storeActions(Playlists)
+  const saved = await addVideos({ state: { playlists: [] }, commit: (...args) => commits.push(args) }, { _id: 'custom', videos: [{ videoId: 'missing' }] })
   assert.equal(saved, false)
   assert.equal(commits.length, 0)
 })
 
-test('playlists synced with YouTube refuse media from other sites, which sync would remove with them', async () => {
-  const { db, Playlists, state } = await fixture(false)
+test('playlists synced with YouTube refuse media from other sites, which sync would remove with them', async t => {
+  const { db, Playlists, state } = await fixture(t, false)
   const linked = { _id: 'linked', playlistName: 'Watch later', youTube: { playlistId: 'WL', accountKey: 'key' }, videos: [] }
   await db.playlists.insertAsync(linked)
   state.playlists.push(linked)
-  const actions = storeActions(Playlists)
+  const actions = await storeActions(Playlists)
   const context = { state, commit: (name, payload) => mutations[name](state, payload) }
   const episode = { videoId: 'https://podcast.example.test/episodes/1.mp3', title: 'Episode' }
   const savedIds = async id => Array.from((await db.playlists.findOneAsync({ _id: id })).videos, video => video.videoId)
@@ -291,53 +241,40 @@ test('playlists synced with YouTube refuse media from other sites, which sync wo
 
   // The multi-video prompt leaves it out of the synced playlist, too.
   const writes = []
-  await promptSave({
-    saving: { value: false },
-    selectedPlaylistIdList: { value: ['linked'] },
-    allPlaylists: { value: [{ ...linked, videos: [] }] },
-    toBeAddedToPlaylistVideoList: { value: [episode, { videoId: 'lmnopqrstuv' }] },
-    addingDuplicateVideosEnabled: { value: false },
-    store: { dispatch: async (_action, payload) => { writes.push(payload); return true } },
-    showToast: () => {},
-    t: value => value,
-    hide: () => {},
-  })()
+  const { prompt } = await openPrompt({
+    playlists: [{ ...linked, videos: [] }],
+    videos: [episode, { videoId: 'lmnopqrstuv' }],
+    addVideos: payload => { writes.push(payload); return true },
+  })
+  await prompt.addSelectedToPlaylists()
   assert.deepEqual(writes.map(payload => payload.videos.map(video => video.videoId)), [['lmnopqrstuv']])
 })
 
 test('the bulk prompt waits for writes and reports failure without a success toast', async () => {
   let finishWrite
   const pendingWrite = new Promise(resolve => { finishWrite = resolve })
-  const toasts = []
-  const saving = { value: false }
   let writes = 0
-  const save = promptSave({
-    saving,
-    selectedPlaylistIdList: { value: ['custom'] },
-    allPlaylists: { value: [{ _id: 'custom', playlistName: 'Weekend watching', videos: [] }] },
-    toBeAddedToPlaylistVideoList: { value: [{ videoId: 'new' }, { videoId: 'other' }] },
-    addingDuplicateVideosEnabled: { value: false },
-    store: { dispatch: () => { writes++; return pendingWrite } },
-    showToast: toast => toasts.push(toast),
-    t: value => value,
-    hide: () => {},
+  const { prompt, toasts } = await openPrompt({
+    playlists: [{ _id: 'custom', playlistName: 'Weekend watching', videos: [] }],
+    videos: [{ videoId: 'new' }, { videoId: 'other' }],
+    addVideos: () => { writes++; return pendingWrite },
   })
-  const pending = save()
+  const pending = prompt.addSelectedToPlaylists()
   assert.equal(toasts.length, 0)
-  assert.equal(saving.value, true)
-  await save()
+  assert.equal(prompt.saving.value, true)
+  await prompt.addSelectedToPlaylists()
   assert.equal(writes, 1, 'repeated Save activation must not duplicate an in-flight batch')
   finishWrite(false)
   await pending
-  assert.equal(saving.value, false)
+  assert.equal(prompt.saving.value, false)
   assert.equal(toasts.length, 1)
   assert.ok(toasts[0].message.includes('There was an issue with updating this playlist.'))
   assert.ok(toasts[0].message.startsWith('Weekend watching: '))
 })
 
-test('renderer insertion uses the committed direction when the preference changes before the reply', async () => {
-  const { db, Playlists, state } = await fixture(true)
-  const actions = storeActions({
+test('renderer insertion uses the committed direction when the preference changes before the reply', async t => {
+  const { db, Playlists, state } = await fixture(t, true)
+  const actions = await storeActions({
     upsertVideoByPlaylistId: async (...args) => {
       const result = await Playlists.upsertVideoByPlaylistId(...args)
       state.playlists[0].addVideosToTop = false
@@ -350,31 +287,28 @@ test('renderer insertion uses the committed direction when the preference change
 
 for (const allowDuplicates of [false, true]) {
   test(`bulk saves keep duplicate policy ${allowDuplicates} after it changes while saving`, async () => {
-    const toggle = { value: allowDuplicates }
     const writes = []
-    const toasts = []
-    const save = promptSave({
-      saving: { value: false },
-      selectedPlaylistIdList: { value: ['first', 'second'] },
-      allPlaylists: { value: ['first', 'second'].map(_id => ({ _id, videos: [{ videoId: 'existing' }] })) },
-      toBeAddedToPlaylistVideoList: { value: [{ videoId: 'existing' }, { videoId: 'new' }] },
-      addingDuplicateVideosEnabled: toggle,
-      store: { dispatch: async (_action, payload) => { writes.push(payload); toggle.value = !allowDuplicates; return true } },
-      showToast: toast => toasts.push(toast),
-      t: (_key, params) => `Saved to ${params.playlistCount}`,
-      hide: () => {},
+    const { prompt, toasts } = await openPrompt({
+      playlists: ['first', 'second'].map(_id => ({ _id, videos: [{ videoId: 'existing' }] })),
+      videos: [{ videoId: 'existing' }, { videoId: 'new' }],
+      addVideos(payload) {
+        writes.push(payload)
+        prompt.addingDuplicateVideosEnabled.value = !allowDuplicates
+        return true
+      },
     })
-    await save()
+    prompt.addingDuplicateVideosEnabled.value = allowDuplicates
+    await prompt.addSelectedToPlaylists()
     assert.equal(writes.length, 2)
     for (const payload of writes) {
       assert.deepEqual(Array.from(payload.videos, video => video.videoId), allowDuplicates ? ['existing', 'new'] : ['new'])
     }
-    assert.equal(toasts[0].message, 'Saved to 2')
+    assert.match(toasts[0].message, /"playlistCount":2/)
   })
 }
 
-test('an insertion retry does not overwrite a newer playlist timestamp', async () => {
-  const { db, Playlists } = await fixture(true)
+test('an insertion retry does not overwrite a newer playlist timestamp', async t => {
+  const { db, Playlists } = await fixture(t, true)
   const prepend = db.playlists.prependMembersAsync.bind(db.playlists)
   let intercepted = false
   db.playlists.prependMembersAsync = async (...args) => {
@@ -405,7 +339,7 @@ test('adding videos to a large playlist reads and writes only the entries it nee
       },
     },
   })
-  const Playlists = loadPlaylists({ playlists })
+  const { Playlists } = await loadModule('src/datastores/handlers/base.js', { db: { playlists } })
   const videos = Array.from({ length: 10000 }, (_, index) => ({ videoId: `video-${index}`, playlistItemId: `item-${index}`, title: `Video ${index}` }))
   await playlists.insertAsync({ _id: 'large', playlistName: 'Large', videos, lastUpdatedAt: 1 })
   const measure = async operation => {
@@ -435,8 +369,8 @@ test('adding videos to a large playlist reads and writes only the entries it nee
   assert.equal(saved.lastUpdatedAt, 30)
 })
 
-test('an appended video is checked again when another write changes the playlist first', async () => {
-  const { db, Playlists } = await fixture(false)
+test('an appended video is checked again when another write changes the playlist first', async t => {
+  const { db, Playlists } = await fixture(t, false)
   const update = db.playlists.updateAsync.bind(db.playlists)
   let intercepted = false
   db.playlists.updateAsync = async (query, changes, options) => {
@@ -453,8 +387,8 @@ test('an appended video is checked again when another write changes the playlist
   assert.equal(saved.lastUpdatedAt, 100)
 })
 
-test('a top insertion does not add a video that a write keeping the timestamp added meanwhile', async () => {
-  const { db, Playlists } = await fixture(true)
+test('a top insertion does not add a video that a write keeping the timestamp added meanwhile', async t => {
+  const { db, Playlists } = await fixture(t, true)
   const prepend = db.playlists.prependMembersAsync.bind(db.playlists)
   let intercepted = false
   // Restores add videos without a newer timestamp

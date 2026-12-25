@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
+import { loadModule } from '../helpers/load-module.mjs'
 import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
-import { showsInAppNotifications, showsSystemNotifications } from '../../src/notificationModes.js'
 
 const systemNotifications = { calls: [], all: [] }
 const [{ closeCapacitorSystemNotifications, closeDeferredReminders, getCommentLocalNotificationId, getLiveStreamLocalNotificationId }] = await importWithStubs([sourceUrl('src/renderer/helpers/capacitorSystemNotifications.js')], {
@@ -99,21 +97,14 @@ test('closing live stream entries on iOS and comment reply entries removes the n
 })
 
 async function loadCapacitorReminder(notifications, context = {}) {
-  const source = await readFile(new URL('../../src/renderer/helpers/liveReminders.js', import.meta.url), 'utf8')
   const storage = new Map()
   const clock = { now: START }
-  const { liveReminder, applyCapacitorNotificationMode, initializeCapacitorLiveReminderActions } = vm.runInNewContext(`${source.replace(/^import .*$/gm, '').replaceAll('export ', '')}
-    ({ liveReminder, applyCapacitorNotificationMode, initializeCapacitorLiveReminderActions })`, {
+  const { liveReminder, applyCapacitorNotificationMode, initializeCapacitorLiveReminderActions } = await loadModule('src/renderer/helpers/liveReminders.js', {
     process: { env: { IS_CAPACITOR: true } },
     console: { error: () => {} },
     LocalNotifications: notifications,
     localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
     Date: class extends Date { static now() { return clock.now } },
-    getLiveReminderTarget: videoId => ({ kind: 'live-reminder', path: `/watch/${videoId}` }),
-    showsInAppNotifications,
-    showsSystemNotifications,
-    setTimeout,
-    clearTimeout,
     isAppHidden: () => context.document?.visibilityState !== 'visible',
     ...context,
   })

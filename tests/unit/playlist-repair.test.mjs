@@ -1,18 +1,15 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
-import { computed, reactive } from 'vue'
+import { reactive } from 'vue'
 import { applyPlaylistRepairUpdate, needsPlaylistRepair, playlistRepairPatch, playlistRepairRecords } from '../../src/playlistRepair.js'
 import { repairHistory } from '../../src/historyRepair.js'
-import { memoryDatastore } from '../helpers/memory-datastore.mjs'
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const video = { videoId: 'abcdefghijk', title: 'Imported title', author: '', authorId: '', published: 0, lengthSeconds: 0, playlistItemId: 'first', timeAdded: 10 }
 const metadata = { videoId: video.videoId, title: 'Fetched title', author: 'Channel', authorId: 'UCchannel', published: 100, lengthSeconds: 120, isLive: false, isUpcoming: false, description: 'Details' }
-const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
-async function fixture() {
-  const db = { playlists: memoryDatastore('playlists') }
-  const Playlists = vm.runInNewContext(source.slice(source.indexOf('class Playlists {'), source.indexOf('\nclass SearchHistory {')) + '\nPlaylists', { db, playlistRepairPatch, console, PlaylistVideoAddResult: {} })
+async function fixture(t) {
+  const { db, Playlists } = await loadDatastoreHandlers(t)
   await db.playlists.insertAsync({ _id: 'selected', playlistName: 'Takeout', description: 'Keep', protected: true, lastPlayedAt: 50, createdAt: 1, lastUpdatedAt: 2, videos: [video, { ...video, playlistItemId: 'duplicate', author: 'Existing channel' }] })
   await db.playlists.insertAsync({ _id: 'unselected', videos: [video] })
   return { db, Playlists }
@@ -32,13 +29,13 @@ test('fills public metadata without changing existing titles or adding history-o
   assert.equal(patch.pendingDurationRepair, undefined)
 })
 
-test('clears an existing liveNow flag once a playlist video becomes a recording', async () => {
+test('clears an existing liveNow flag once a playlist video becomes a recording', async t => {
   const recorded = { ...metadata, liveNow: true, playlistItemId: 'recorded' }
   assert.equal(needsPlaylistRepair(recorded), true)
   const patch = playlistRepairPatch(recorded, metadata)
   assert.equal(patch?.liveNow, false)
   assert.equal(needsPlaylistRepair({ ...recorded, ...patch }), false)
-  const { db, Playlists } = await fixture()
+  const { db, Playlists } = await fixture(t)
   await db.playlists.updateAsync({ _id: 'selected' }, { $set: { videos: [recorded] } })
   const result = await Playlists.repairMetadata({ playlistIds: ['selected'], metadata: [metadata] })
   assert.equal(result.repaired, 1)
@@ -47,8 +44,8 @@ test('clears an existing liveNow flag once a playlist video becomes a recording'
   assert.equal(needsPlaylistRepair(saved.videos[0]), false)
 })
 
-test('repairs every occurrence only in selected playlists and preserves playlist context', async () => {
-  const { db, Playlists } = await fixture()
+test('repairs every occurrence only in selected playlists and preserves playlist context', async t => {
+  const { db, Playlists } = await fixture(t)
   const unselected = await db.playlists.findOneAsync({ _id: 'unselected' })
   const result = await Playlists.repairMetadata({ playlistIds: ['selected'], metadata: [metadata] })
   assert.equal(result.repaired, 1)
@@ -66,8 +63,8 @@ test('repairs every occurrence only in selected playlists and preserves playlist
   assert.deepEqual(await db.playlists.findOneAsync({ _id: 'unselected' }), unselected)
 })
 
-test('repairs rewrite only the matching entries of the selected playlists', async () => {
-  const { db, Playlists } = await fixture()
+test('repairs rewrite only the matching entries of the selected playlists', async t => {
+  const { db, Playlists } = await fixture(t)
   const other = { videoId: 'otherVideo1', title: 'Other', author: '', authorId: '', playlistItemId: 'other' }
   await db.playlists.updateAsync({ _id: 'selected' }, { $push: { videos: other } })
   const unselected = await db.playlists.findOneAsync({ _id: 'unselected' })
@@ -84,8 +81,8 @@ test('repairs rewrite only the matching entries of the selected playlists', asyn
   assert.equal(await db.playlists.findOneAsync({ _id: 'missing' }), null)
 })
 
-test('repairs the entries saved when it writes and does not resurrect a removed entry', async () => {
-  const { db, Playlists } = await fixture()
+test('repairs the entries saved when it writes and does not resurrect a removed entry', async t => {
+  const { db, Playlists } = await fixture(t)
   const patchMembers = db.playlists.patchMembersAsync.bind(db.playlists)
   let intercepted = false
   db.playlists.patchMembersAsync = async (...args) => {
@@ -104,16 +101,16 @@ test('repairs the entries saved when it writes and does not resurrect a removed 
   assert.equal(saved.videos[0].authorId, 'UCchannel')
 })
 
-test('does not recreate a playlist deleted during repair', async () => {
-  const { db, Playlists } = await fixture()
+test('does not recreate a playlist deleted during repair', async t => {
+  const { db, Playlists } = await fixture(t)
   await db.playlists.removeAsync({ _id: 'selected' })
   const result = await Playlists.repairMetadata({ playlistIds: ['selected'], metadata: [metadata] })
   assert.equal(result.repaired, 0)
   assert.equal(await db.playlists.findOneAsync({ _id: 'selected' }), null)
 })
 
-test('shared repair runner sends full metadata for different missing fields in duplicate entries', async () => {
-  const { db, Playlists } = await fixture()
+test('shared repair runner sends full metadata for different missing fields in duplicate entries', async t => {
+  const { db, Playlists } = await fixture(t)
   let requests = 0
   const getPlaylists = () => db.playlists.findAsync({ _id: 'selected' })
   const playlists = await getPlaylists()
@@ -150,8 +147,8 @@ test('replaces Takeout video-ID title placeholders even when other metadata is c
   assert.equal(saved[0].title, metadata.title)
 })
 
-test('a partial save failure counts the shared video as failed while keeping successful repairs', async () => {
-  const { db, Playlists } = await fixture()
+test('a partial save failure counts the shared video as failed while keeping successful repairs', async t => {
+  const { db, Playlists } = await fixture(t)
   const patchMembers = db.playlists.patchMembersAsync.bind(db.playlists)
   db.playlists.patchMembersAsync = (_id, ...args) => {
     if (_id === 'selected') return Promise.reject(new Error('Write failed'))
@@ -175,12 +172,7 @@ test('playlist lookup scans once between changes and follows removed or repaired
       get title() { reads++; return 'Imported title' },
     }))
   }])
-  const helper = await readFile(new URL('../../src/renderer/helpers/playlistRepair.js', import.meta.url), 'utf8')
-  const start = vm.runInNewContext(helper.replace(/^import[^\n]+\n/gm, '').replaceAll('export ', '') + '\nstartPlaylistRepair', {
-    computed,
-    needsPlaylistRepair,
-    playlistRepairRecords,
-    createRepairState: () => ({}),
+  const { startPlaylistRepair: start } = await loadModule('src/renderer/helpers/playlistRepair.js', {
     cancelMetadataRepair: () => {},
     runMetadataRepair: (_state, options) => options,
     store: { getters: { getAllPlaylists: playlists } },
@@ -202,8 +194,8 @@ test('playlist lookup scans once between changes and follows removed or repaired
   assert.equal(options.getRecord('00000000001'), undefined)
 })
 
-test('conditional repair updates preserve newer fields, membership, and playlist details', async () => {
-  const { Playlists } = await fixture()
+test('conditional repair updates preserve newer fields, membership, and playlist details', async t => {
+  const { Playlists } = await fixture(t)
   const result = await Playlists.repairMetadata({ playlistIds: ['selected'], metadata: [metadata] })
   const update = JSON.parse(JSON.stringify(result.updates[0]))
   const current = [{
@@ -274,8 +266,8 @@ test('cancellation discards metadata that has not reached a persistence checkpoi
 })
 
 for (const change of ['delete', 'rename', 'remove entry']) {
-  test(`conditional sync writes reject a concurrent ${change}`, async () => {
-    const { db, Playlists } = await fixture()
+  test(`conditional sync writes reject a concurrent ${change}`, async t => {
+    const { db, Playlists } = await fixture(t)
     const previous = await db.playlists.findOneAsync({ _id: 'selected' })
     if (change === 'delete') await db.playlists.removeAsync({ _id: previous._id })
     else if (change === 'rename') await db.playlists.updateAsync({ _id: previous._id }, { $set: { playlistName: 'Renamed later' } })
@@ -286,8 +278,8 @@ for (const change of ['delete', 'rename', 'remove entry']) {
   })
 }
 
-test('conditional sync writes update an unchanged playlist', async () => {
-  const { db, Playlists } = await fixture()
+test('conditional sync writes update an unchanged playlist', async t => {
+  const { db, Playlists } = await fixture(t)
   const previous = await db.playlists.findOneAsync({ _id: 'selected' })
   assert.equal(await Playlists.upsertIfUnchanged({ ...previous, playlistName: 'Synced name' }, previous), true)
   assert.equal((await db.playlists.findOneAsync({ _id: previous._id })).playlistName, 'Synced name')

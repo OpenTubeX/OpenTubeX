@@ -50,11 +50,9 @@ test('defers the browsing feed beneath a background watch tab until it is presen
   expect(await retained.evaluate(element => element.isConnected)).toBe(true)
 })
 
-test('opens background videos promptly from a large subscriptions feed', async ({ page }) => {
+test('opens background videos from a large subscriptions feed without rebuilding it', async ({ page }) => {
   await goTo(page, 'subscriptions')
   await expect(page.locator('.ft-list-video').first()).toBeVisible()
-  // Load Watch's async bundle before sampling. Its one-time initialization
-  // would otherwise measure module parsing alongside each tab's creation.
   const warmLink = page.locator('.ft-list-video .title').first()
   const warmVideoId = /\/watch\/([^?]+)/.exec(await warmLink.getAttribute('href'))[1]
   await warmLink.click({ button: 'middle' })
@@ -66,8 +64,6 @@ test('opens background videos promptly from a large subscriptions feed', async (
     return [...store.getters.getSubscriptionSeenVideos.byId.values()]
       .some(entry => entry.videoId === id && entry.seenAt > (entry.unseenAt ?? 0))
   }, warmVideoId)).toBe(true)
-  const session = await page.context().newCDPSession(page)
-  await session.send('Emulation.setCPUThrottlingRate', { rate: 4 })
   await page.evaluate(() => {
     window.__backgroundDocumentSnapshots = 0
     const startViewTransition = document.startViewTransition.bind(document)
@@ -87,30 +83,9 @@ test('opens background videos promptly from a large subscriptions feed', async (
       const videoId = /\/watch\/([^?]+)/.exec(await link.getAttribute('href'))[1]
       const cards = await page.evaluateHandle(() => [...document.querySelectorAll('#subscriptionsPanel .ft-list-video')])
       expect(await cards.evaluate(elements => elements.length)).toBeGreaterThan(0)
-      await page.evaluate(() => {
-        const initialTabs = document.querySelectorAll('.tabBar .tab').length
-        window.__backgroundTabTiming = new Promise(resolve => {
-          document.addEventListener('auxclick', () => {
-            const startedAt = performance.now()
-            let previous = startedAt
-            let longestFrame = 0
-            function frame() {
-              const now = performance.now()
-              longestFrame = Math.max(longestFrame, now - previous)
-              previous = now
-              if (document.querySelectorAll('.tabBar .tab').length > initialTabs) {
-                resolve({ elapsed: now - startedAt, longestFrame })
-              } else {
-                requestAnimationFrame(frame)
-              }
-            }
-            requestAnimationFrame(frame)
-          }, { capture: true, once: true })
-        })
-      })
+      const tabCount = await page.locator(sel.tabs).count()
       await link.click({ button: 'middle' })
-      const metrics = await page.evaluate(() => window.__backgroundTabTiming)
-      console.log('Background tab opening:', { reducedMotion, ...metrics })
+      await expect(page.locator(sel.tabs)).toHaveCount(tabCount + 1)
       await expect(page.locator(sel.tabs).first()).toHaveClass(/active/)
       // Opening the tab must neither rebuild the feed nor snapshot the document.
       expect(await cards.evaluate(elements => elements.every(element => element.isConnected))).toBe(true)
@@ -124,7 +99,6 @@ test('opens background videos promptly from a large subscriptions feed', async (
       }, videoId)).toBe(true)
     }
   }
-  await session.detach()
 })
 
 test('keeps the feed behind Watch as it was while a video opens and on Back', async ({ page }) => {

@@ -77,6 +77,8 @@ Global:
   Loading More: S'està carregant més contingut
   New: Nou
   Counts:
+    Playlist Count: '1 llista de reproducció | {count} de llistes de reproducció | {count} llistes de reproducció'
+    Hashtag Count: '1 etiqueta | {count} d''etiquetes | {count} etiquetes'
     Like Count: 1 m'agrada | {count} m'agrades | {count} m'agrades
     Comment Count: 1 comentari | {count} comentaris | {count} comentaris
     Watching Count: 1 espectador | {count} espectadors | {count} espectadors
@@ -93,8 +95,12 @@ Search Bar:
   Channel Link: "Canal: {title}"
   Open in New Tabs: Obre en pestanyes noves
   Videos Added to Queue: 'S''ha afegit {count} vídeo a la cua | S''han afegit {count} de vídeos a la cua | S''han afegit {count} vídeos a la cua'
-  Videos Failed to Load: 'No s''ha pogut carregar {count} vídeo i s''ha omès | No s''han pogut carregar {count} de vídeos i s''han omès | No s''han pogut carregar {count} vídeos i s''han omès'
-  Opened Videos in Background Tabs: 'S''ha obert {count} vídeo en una pestanya en segon pla | S''han obert {count} de vídeos en pestanyes en segon pla | S''han obert {count} vídeos en pestanyes en segon pla'
+  Links Failed to Load: 'No s''ha pogut carregar {count} enllaç i s''ha omès | No s''han pogut carregar {count} d''enllaços i s''han omès | No s''han pogut carregar {count} enllaços i s''han omès'
+  Opened Links in Background Tabs: 'S''ha obert {count} enllaç en una pestanya en segon pla | S''han obert {count} d''enllaços en pestanyes en segon pla | S''han obert {count} enllaços en pestanyes en segon pla'
+  Open All in New Tabs: 'Obre-ho tot en pestanyes noves'
+  Save Playlists: 'Desa les llistes de reproducció'
+  Loading Links: 'S''estan carregant els enllaços…'
+  Playlists Saved: 'S''ha desat {count} llista de reproducció | S''han desat {count} de llistes de reproducció | S''han desat {count} llistes de reproducció'
   Search Platform: Cerca a {platform} / Ves a l'URL
   Search All Platforms: Cerca a totes les plataformes / Ves a l'URL
 Search character limit: La consulta supera el límit de {searchCharacterLimit} caràcters
@@ -396,8 +402,6 @@ Subscriptions:
     Channel Already Followed: Ja seguiu aquest canal.
     Channel Could Not Be Loaded: No s'ha pogut carregar el canal.
     No Platform Channels: Encara no seguiu cap canal de {platform}.
-    Unfollow Channel: Deixa de seguir {channel}
-    Go To Channel: Ves a {channel}
     Follow: Segueix
     Following: Seguint
     Clips: Clips
@@ -431,6 +435,7 @@ Channels:
   Unsubscribe Selected Prompt: Voleu cancel·lar la subscripció a 1 canal? | Voleu cancel·lar la subscripció a {count} de canals? | Voleu cancel·lar la subscripció a {count} canals?
   Selected Channels Hidden: 1 d'ells no es mostra amb la cerca, el filtre o el grup actuals. | {count} d'ells no es mostren amb la cerca, el filtre o el grup actuals. | {count} d'ells no es mostren amb la cerca, el filtre o el grup actuals.
   Unsubscribed From Channels: S'ha cancel·lat la subscripció a 1 canal | S'ha cancel·lat la subscripció a {count} de canals | S'ha cancel·lat la subscripció a {count} canals
+  Subscribed To Channels: 'S''ha fet la subscripció a 1 canal | S''ha fet la subscripció a {count} de canals | S''ha fet la subscripció a {count} canals'
   Sort By:
     Last Upload Newest: Última pujada (més recent)
     Last Upload Oldest: Última pujada (més antiga)
@@ -542,11 +547,9 @@ User Playlists:
       Video has been removed: S'ha suprimit el vídeo
       Video has been removed. Click here to undo.: S'ha suprimit el vídeo. Feu clic aquí per desfer-ho.
       There was a problem with removing this video: Hi ha hagut un problema en suprimir aquest vídeo
-      This playlist is already being used for quick bookmark.: Aquesta llista de reproducció ja s'utilitza per a l'adreça d'interès ràpida.
       This playlist is now used for quick bookmark: Ara aquesta llista de reproducció s'utilitza per a l'adreça d'interès ràpida
       This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo: Ara s'utilitza aquesta llista de reproducció per a l'adreça d'interès ràpida en lloc de {oldPlaylistName}. Feu clic aquí per desfer-ho
       Reverted to use {oldPlaylistName} for quick bookmark: S'ha tornat a utilitzar {oldPlaylistName} per a l'adreça d'interès ràpida
-      Some videos in the playlist are not loaded yet. Click here to copy anyway.: Encara no s'han carregat alguns vídeos de la llista. Feu clic aquí per copiar-la igualment.
       Playlist name cannot be empty. Please input a name.: El nom de la llista de reproducció no pot estar buit. Introduïu-ne un.
       Playlist has been updated.: S'ha actualitzat la llista de reproducció.
       There was an issue with updating this playlist.: Hi ha hagut un problema en actualitzar la llista de reproducció.
@@ -798,7 +801,6 @@ Settings:
       Network: xarxa
       Disk: disc
     Label: Rendiment
-  Return to Settings Menu: Torna al menú de configuració
   Restart Required: 'Cal reiniciar'
   General Settings:
     Vim Navigation:
@@ -1589,7 +1591,6 @@ Settings:
       Audio: Àudio
       Video: Vídeo
       Seek Bar and Overlay: Barra de cerca i superposició
-      Casting: Transmissió
       Volume Boost Description: Fa que els vídeos fluixos sonin més alt
       Mono Audio Description: Reprodueix els dos canals d’àudio a cada orella
       Music Mode Description: Reprodueix a 1× i comença els vídeos des del principi
@@ -1750,10 +1751,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Versió de FFmpeg/FFprobe detectada: {version}'
     FFmpeg Managed Not Downloaded: Encara no s'ha baixat FFmpeg. Feu clic al botó de sota per baixar-lo.
     System FFmpeg Missing Warning: No s'ha trobat FFmpeg al sistema. És necessari per combinar vídeo i àudio i per convertir àudio. Instal·leu-lo, definiu un camí personalitzat a sota o canvieu l'origen a "Gestionat per l'OpenTubeX".
-    Download FFmpeg: Baixa FFmpeg
-    Update FFmpeg: Actualitza FFmpeg
     Checking FFmpeg: S'està comprovant FFmpeg…
-    Downloading FFmpeg: S'està baixant FFmpeg…
     Detected FFprobe Version Template: 'Versió de FFprobe detectada: {version}'
     FFprobe Managed Not Downloaded: Encara no s'ha baixat FFprobe. Feu clic al botó de sota per baixar-lo amb FFmpeg.
     System FFprobe Missing Warning: No s'ha trobat FFprobe al sistema. És necessari per inspeccionar els fitxers multimèdia durant el postprocessament. Instal·leu-lo al costat de FFmpeg o canvieu l'origen a "Gestionat per l'OpenTubeX".
@@ -1826,11 +1824,7 @@ Settings:
     Clear Video Metadata Cache: Neteja la memòria cau de metadades dels vídeos
     Are you sure you want to clear the video metadata cache?: Segur que voleu netejar de la memòria cau els títols, les miniatures i les descripcions dels vídeos?
     Failed to clear video metadata cache: No s'ha pogut netejar la memòria cau de metadades dels vídeos
-    Video Metadata Cache Size: 'Memòria cau de metadades dels vídeos: {size}'
-    Are you sure you want to clear out your search history and cache?: Segur que voleu netejar l'historial de cerques i la memòria cau?
-    Search history and cache have been cleared: S'han netejat l'historial de cerques i la memòria cau
     Remove All Playlists: Suprimeix totes les llistes de reproducció
-    All playlists have been removed: S'han suprimit totes les llistes de reproducció
     Are you sure you want to remove all your playlists?: Segur que voleu suprimir totes les llistes de reproducció?
   Storage Settings:
     Storage: Emmagatzematge
@@ -2052,7 +2046,6 @@ Settings:
     Hide Recommendation Details: Amaga els motius de les recomanacions i les valoracions
     Sections:
       Digital Wellbeing: "Benestar digital"
-      Side Bar: Barra lateral
       Subscriptions Page: Pàgina de subscripcions
       Channel Page: Pàgina del canal
       Watch Page: Pàgina de reproducció
@@ -2196,7 +2189,6 @@ Settings:
     No supported Takeout data: "No s’han trobat dades de YouTube compatibles en aquest ZIP."
     Unsupported ZIP compression: "Aquest fitxer ZIP utilitza un mètode de compressió que OpenTubeX no pot llegir. Importeu el fitxer original o torneu a empaquetar-lo amb la compressió ZIP estàndard."
     Data And Storage: Dades i emmagatzematge
-    Profile Directory: Directori del perfil
     Open Profile Directory: Obre el directori del perfil
     Subscription File: Fitxer de subscripcions
     History File: Fitxer de l'historial
@@ -2221,7 +2213,6 @@ Settings:
     Import history formats: 'Formats admesos: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), còpia de seguretat de LibreTube (.json), Invidious (.json), còpia de seguretat de NewPipe (.zip)'
     Import playlists formats: 'Formats admesos: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), còpia de seguretat de NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Formats admesos: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), còpia de seguretat de NewPipe (.zip), còpia de seguretat de LibreTube (.json)'
-    Channel playback speeds: "Velocitats de reproducció dels canals"
     Import channel playback speeds: "Importa les velocitats de reproducció dels canals"
     Channel playback speeds file: "Fitxer de velocitats de reproducció dels canals"
     Import channel playback speeds formats: "Formats admesos: emmagatzematge de l'script d'usuari {script} (.json)"
@@ -2710,13 +2701,9 @@ About:
   Downloads: Descàrregues
   Changelog: Registre de canvis
   Commit: Commit
-  Licensed under the {licenseLink}: Amb llicència {licenseLink}
   AGPLv3: AGPLv3
   Discussions: Debats
   Matrix: Matrix
-  Email: Correu electrònic
-  Please read the {roomRulesLink}: Llegiu les {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: L'OpenTubeX és possible gràcies a {creditsPageLink}
   Show tutorial: Mostra el tutorial
 Profile:
   Keep Data Separate: "Mantén les dades separades"
@@ -2741,7 +2728,6 @@ Profile:
     Sun: Sol
     Moon: Lluna
     Trophy: Trofeu
-  Toggle Profile List: Commuta la llista de perfils
   Edit Profile Name: Edita el nom del perfil
   Create Profile Name: Crea un nom de perfil
   Profile Name: Nom del perfil
@@ -2756,9 +2742,6 @@ Profile:
   Use Initial: Utilitza la inicial
   The selected image could not be loaded: No s'ha pogut carregar la imatge seleccionada
   Theme Color: Color del tema
-  Close Profile Dropdown: Tanca el desplegable del perfil
-  Open Profile Dropdown: Obre el desplegable del perfil
-  Go To Profile Manager: Ves al gestor de perfils
   Keep Settings Separate: "Mantén la configuració separada"
   Keep Settings Separate Tooltip: "Dona a aquest perfil la seva pròpia configuració, que al principi és igual que la configuració compartida. Mentre aquest perfil estigui actiu, els canvis a Configuració només s'hi apliquen a ell. La configuració d'aquest dispositiu, com la sincronització, el servidor intermediari, les còpies de seguretat i les carpetes de baixada, continua compartida."
   Own Settings: "Configuració pròpia"
@@ -3126,7 +3109,6 @@ Video:
     Hide: Oculta
     Show: Mostra
     Stats:
-      Stats: Estadístiques
       Video ID: 'ID del vídeo: {videoId}'
       Media Formats: 'Formats multimèdia: {formats}'
       Resolution: 'Resolució: {width}x{height}{''@''}{frameRate}'
@@ -3402,7 +3384,6 @@ Share:
   Share failed: "No s’ha pogut compartir l’enllaç"
   Share Post: Comparteix la publicació
   Share Channel: Comparteix el canal
-  YouTube Channel URL copied to clipboard: S'ha copiat al porta-retalls l'URL del canal de YouTube
   Timestamp Link Copied: S'ha copiat al porta-retalls l'enllaç amb la marca de temps
   No Media Link: El text compartit no conté cap enllaç a un vídeo o episodi que es pugui desar.
 Clipboard:
@@ -3578,7 +3559,6 @@ Chapters:
   Looping Chapter: 'S''està repetint el capítol: {chapter}'
   Chapter Loop Stopped: 'S''ha aturat la repetició del capítol'
   Sync to Video Time: 'Sincronitza amb el temps del vídeo'
-Mini Player: Minireproductor
 Comments:
   Watch Failed: "No s'han pogut seguir les respostes del comentari"
   Stop Watching for Replies: "Deixa de seguir les respostes"
@@ -3595,7 +3575,6 @@ Comments:
   Top comments: Comentaris destacats
   Newest first: Més nous primer
   Reply Count: 1 resposta | {replyCount} respostes | {replyCount} respostes
-  View {replyCount} replies: Mostra 1 resposta | Mostra {replyCount} respostes | Mostra {replyCount} respostes
   Hide {replyCount} replies: Oculta 1 resposta | Oculta {replyCount} respostes | Oculta {replyCount} respostes
   View 1 reply from {channelName}: Mostra 1 resposta de {channelName}
   View {replyCount} replies from {channelName} and others: Mostra {replyCount} respostes de {channelName} i altres
@@ -3870,7 +3849,6 @@ Tooltips:
     Sync Follows: "Manté sincronitzats en totes dues direccions els canals que segueixes aquí i a Twitch. La primera sincronització només hi afegeix els canals que segueixes a Twitch."
     Earn Channel Points: "Informa Twitch cada minut de l'emissió en directe que mires, excepte a les pestanyes d'incògnit, per guanyar punts del canal, mantenir les ratxes i reclamar bonificacions."
 Local API Error (Click to copy): Error de l'API local (feu clic per copiar-lo)
-Falling back to Local API: S'està utilitzant l'API local com a alternativa
 This video is unavailable because of missing formats. This can happen due to country unavailability.: Aquest vídeo no està disponible perquè falten formats. Pot ser que no estigui disponible al país.
 Unknown YouTube url type, cannot be opened in app: El tipus d'URL de YouTube és desconegut i no es pot obrir a l'aplicació
 Loop is now disabled: S'ha desactivat el bucle
@@ -3903,7 +3881,6 @@ Channel Unhidden: 'S''ha suprimit {channel} del filtre de canals'
 Trimmed input must be at least N characters long: L'entrada retallada ha de tenir com a mínim 1 caràcter | L'entrada retallada ha de tenir com a mínim {length} caràcters | L'entrada retallada ha de tenir com a mínim {length} caràcters
 Tag already exists: 'L''etiqueta "{tagName}" ja existeix'
 Hashtag:
-  Hashtag: Etiqueta
   This hashtag does not currently have any videos: Aquesta etiqueta no té cap vídeo ara mateix
   Load Error: No s’han pogut carregar els vídeos d’aquesta etiqueta.
 Ok: D'acord
