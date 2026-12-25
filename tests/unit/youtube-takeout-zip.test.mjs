@@ -101,8 +101,10 @@ test('tells ads watched from the search results apart from watched videos', () =
   assert.equal(sniffTakeoutEntry('search-history.json', `[${ad},${search}]`, true), 'searchHistory')
   // The details that mark an ad can be cut off
   assert.equal(sniffTakeoutEntry('search-history.json', `[${search},${ad.slice(0, ad.indexOf('"details"'))}`, false), 'searchHistory')
-  // But the record before a cut one is whole
-  assert.equal(sniffTakeoutEntry('MyActivity.json', `[${watch},${search},{"hea`, false), null)
+  // But not a search, or the record before a cut one
+  assert.equal(sniffTakeoutEntry('MyActivity.json', `[${watch},${search.slice(0, -10)}`, false), null)
+  assert.equal(sniffTakeoutEntry('MyActivity.json', `[${search},${watch},{"hea`, false), null)
+  assert.equal(sniffTakeoutEntry('watch-history.json', `[${watch.slice(0, -10)}`, false), 'history')
 })
 
 test('ignores unrelated or unrecognizable Takeout data', () => {

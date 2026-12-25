@@ -28,13 +28,15 @@ function isActivityRecordClosed(text) {
  */
 function getActivityKinds(text, complete) {
   const records = text.split('"titleUrl"').slice(1)
-  // Its details may be cut off
-  if (!complete && records.length > 1 && !isActivityRecordClosed(records.at(-1))) { records.pop() }
   const kinds = new Set()
   const adKinds = new Set()
-  for (const record of records) {
+  for (const [index, record] of records.entries()) {
     const kind = record.match(ACTIVITY_URL_PATTERN)?.[1]
-    if (kind) { (/"details"\s*:/.test(record) ? adKinds : kinds).add(kind) }
+    if (!kind) { continue }
+    // The details of a watched ad may be cut off
+    const mayBeAd = /"details"\s*:/.test(record) ||
+      (!complete && kind === 'watch?v' && index === records.length - 1 && !isActivityRecordClosed(record))
+    if (mayBeAd) { adKinds.add(kind) } else { kinds.add(kind) }
   }
   return kinds.size > 0 ? kinds : adKinds
 }
