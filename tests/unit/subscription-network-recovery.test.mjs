@@ -47,7 +47,7 @@ const source = (await readFile(new URL('../../src/renderer/helpers/subscriptions
 
 // Exercise the real refresh, fallback, cache, and notification paths with fake
 // platform APIs. Bundler-only imports are supplied in the isolated context.
-function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('Failed to fetch'), webCors = false, backend = 'local', fallbackWorks = false, rssStatus = 200, channelInfo = { has_shorts: true, getShorts: async () => ({ videos: [] }) }, playlistError = null, playlistItems = [], stallChannelProbe = false, channelStatus = rssStatus, scraperError = null, shortPublishDate = '2026-09-06T12:00:00Z', watchPageStatus = 200, beforeShortMetadata = async () => {}, beforeWrite = async () => {}, finishNative = async () => {}, useRssFeeds = true, channelFeeds = {}, beforeCollaborations = async () => {}, beforeAutomaticDownloads = async () => {}, desktop = false, beforeRequest = async () => {} } = {}) {
+function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('Failed to fetch'), webCors = false, backend = 'local', fallbackWorks = false, rssStatus = 200, channelInfo = { has_shorts: true, getShorts: async () => ({ videos: [] }) }, playlistError = null, playlistItems = [], stallChannelProbe = false, channelStatus = rssStatus, scraperError = null, shortPublishDate = '2026-09-06T12:00:00Z', watchPageStatus = 200, beforeShortMetadata = async () => {}, beforeWrite = async () => {}, finishNative = async () => {}, useRssFeeds = true, channelFeeds = {}, beforeCollaborations = async () => {}, beforeAutomaticDownloads = async () => {}, desktop = false, beforeRequest = async () => {}, startTimer = setTimeout } = {}) {
   const window = new EventTarget()
   if (desktop) {
     window.ftElectron = {
@@ -133,7 +133,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     EventTarget,
     createAbortError,
     location: { href: 'https://localhost/', origin: 'https://localhost' },
-    setTimeout,
+    setTimeout: startTimer,
     clearTimeout,
     console: { error() {}, warn() {} },
     process: { env: { IS_ELECTRON: desktop, IS_CAPACITOR: !desktop, SUPPORTS_LOCAL_API: true } },
@@ -487,7 +487,7 @@ test('mobile Shorts refresh waits offline without requests or error toasts, then
   }
 })
 
-const MOBILE_CONCURRENCY = 4
+const MOBILE_CONCURRENCY = 8
 
 for (const feed of ['Videos', 'Shorts', 'Live', 'Posts']) {
   test(`mobile ${feed} connection failure pauses the channel queue and fallbacks without toast spam`, async () => {
@@ -1329,4 +1329,28 @@ test('a desktop refresh stops contacting Invidious once the user switches to the
   servers.YouTube = app.fallbackRequests.length
   assert.equal(app.requests.length, servers.Invidious, 'no channel starts on Invidious after the switch')
   assert.deepEqual(servers, { Invidious: 8, YouTube: 32 })
+})
+
+test('a refresh pauses between batches only for requests that YouTube limits, and before it retries failed channels', async () => {
+  const refreshInBatches = async options => {
+    const pauses = []
+    const app = createRefresh({
+      feed: 'Videos',
+      startTimer: (callback, ms) => {
+        // The pause of a batch grows with its channels, up to 2 seconds for 80
+        if (ms >= 1000 && ms <= 2000) pauses.push(ms)
+        return setTimeout(callback, Math.min(ms, 1))
+      },
+      ...options
+    })
+    app.getters.getShowScheduledLiveStreamsFirst = true
+    app.getters.getActiveProfile.subscriptions = Array.from({ length: 200 }, (_, index) => ({ id: `UC${index}` }))
+    app.reconnect()
+    await app.refresh({ t: key => key })
+    return pauses
+  }
+  assert.deepEqual(await refreshInBatches({ useRssFeeds: false }), [])
+  assert.deepEqual(await refreshInBatches({ useRssFeeds: true }), [2000, 2000])
+  // Every source fails, so the last 40 channels count too
+  assert.deepEqual(await refreshInBatches({ useRssFeeds: false, scraperError: new Error('Request failed with status code 500'), rssStatus: 500 }), [2000, 2000, 1000, 2000, 2000])
 })

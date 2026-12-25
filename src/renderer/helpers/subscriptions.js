@@ -114,7 +114,7 @@ export function holdsSubscriptionRefreshLock() {
 /**
  * Cancellation state of the refresh this renderer is running, if any.
  * `partial` refreshes only fetch some channels again, so they don't count as a refresh of the feed.
- * @type {{ cancelled: boolean, tab: 'videos' | 'shorts' | 'live' | 'posts', profileId: string, refreshId: number, controller: AbortController, slots: ReturnType<typeof createSlots>, lostConnection: SubscriptionNetworkError | null, errors: Map<string, Map<string, string>>, unavailableChannelIds: Set<string>, removedChannelIds: Set<string>, rateLimitedChannelIds: Set<string>, newErrorChannelIds: Set<string>, partial: boolean, networkRecovery: ReturnType<typeof createSubscriptionNetworkRecovery> | null } | null}
+ * @type {{ cancelled: boolean, tab: 'videos' | 'shorts' | 'live' | 'posts', profileId: string, refreshId: number, controller: AbortController, slots: ReturnType<typeof createSlots>, channelPageIds: Set<string>, lostConnection: SubscriptionNetworkError | null, errors: Map<string, Map<string, string>>, unavailableChannelIds: Set<string>, removedChannelIds: Set<string>, rateLimitedChannelIds: Set<string>, newErrorChannelIds: Set<string>, partial: boolean, networkRecovery: ReturnType<typeof createSubscriptionNetworkRecovery> | null } | null}
  */
 let activeRefresh = null
 let nextRefreshId = 0
@@ -140,9 +140,10 @@ let cancelCount = 0
 
 const SUBSCRIPTION_FETCH_BATCH_SIZE = 80
 const SUBSCRIPTION_FETCH_BATCH_DELAY_MS = 2000
-// Mobile WebViews deliver native HTTP responses over the UI thread; fewer
-// concurrent fetches keep touch input and tab animations smooth.
-const SUBSCRIPTION_FETCH_CONCURRENCY = process.env.IS_CAPACITOR ? 4 : 8
+// Mobile WebViews deliver native HTTP responses over the UI thread. On Android,
+// eight at once refresh faster than four without more slow frames, and sixteen
+// gain nothing. iOS has not been measured.
+const SUBSCRIPTION_FETCH_CONCURRENCY = process.env.IS_IOS ? 4 : 8
 // The desktop app requests the channel pages of a whole batch at once and parses
 // them in its utility process. Other requests keep the limit above, since YouTube
 // answers bursts of RSS feed and watch page requests with HTTP 429.
@@ -375,6 +376,7 @@ async function runWithSubscriptionRefreshLock(tab, profileId, refresh, { t, chan
       partial: channelIds !== null,
       controller,
       slots: createSlots(SUBSCRIPTION_FETCH_CONCURRENCY),
+      channelPageIds: new Set(),
       lostConnection: null,
       tab,
       profileId,
@@ -999,20 +1001,27 @@ async function omitRecentlyFetchedChannels(channels, feed, automatic, t) {
 }
 
 /**
- * Pauses between batches in proportion to the channels that were fetched in
- * full, so channels kept unchanged after their upload check add no delay.
+ * Pauses between batches in proportion to the channels that needed more than
+ * their channel page, as YouTube answers bursts of RSS feed and watch page
+ * requests with HTTP 429. Channels kept unchanged after their upload check add
+ * no delay either.
  * Channels that failed are fetched once more after all the others, and only
  * listed when that fails too, or doesn't happen because the refresh was
- * cancelled or failed.
+ * cancelled or failed. Every fetched channel of the last batch counts towards
+ * the pause before that, which gives short outages time to pass.
  * @param {{ id: string }[]} channels
  * @param {(channel: any, backend?: string) => Promise<unknown>} fetchChannel Resolves to false when it kept the cached feed
  */
 async function fetchSubscriptionsInBatches(channels, fetchChannel) {
   const refresh = activeRefresh
   let fetchedInBatch = 0
+  let limitedInBatch = 0
   const countFetch = async (channel, backend) => {
     const result = await fetchChannel(channel, backend)
-    if (result !== false) fetchedInBatch++
+    if (result !== false) {
+      fetchedInBatch++
+      if (!refresh.channelPageIds.has(channel.id)) limitedInBatch++
+    }
     return result
   }
   let settled = 0
@@ -1027,12 +1036,14 @@ async function fetchSubscriptionsInBatches(channels, fetchChannel) {
         break
       }
 
-      if (fetchedInBatch > 0) {
-        const delay = SUBSCRIPTION_FETCH_BATCH_DELAY_MS * Math.min(fetchedInBatch / SUBSCRIPTION_FETCH_BATCH_SIZE, 1)
+      const counted = retrying ? fetchedInBatch : limitedInBatch
+      if (counted > 0) {
+        const delay = SUBSCRIPTION_FETCH_BATCH_DELAY_MS * Math.min(counted / SUBSCRIPTION_FETCH_BATCH_SIZE, 1)
         await new Promise(resolve => setTimeout(resolve, delay))
       }
 
       fetchedInBatch = 0
+      limitedInBatch = 0
       const batch = list.slice(index, index + SUBSCRIPTION_FETCH_BATCH_SIZE)
       await fetchSubscriptionsConcurrently(batch, countFetch, deferred, retrying, reportProgress)
     }
@@ -1312,6 +1323,7 @@ export async function enrichScrapedPublicationDates(
     lacksExactPublicationDates(videos, (feed === 'live' ? getLiveCache : getVideoCache)[channelId]?.videos)
   if (!needsAnnouncements && !needsExactDates) return videos
 
+  activeRefresh?.channelPageIds.delete(channelId)
   const lookup = getChannelUploads(channelId, invidious)
   // Cancelling the refresh must not wait for this optional lookup, not even for its parsing.
   const uploads = activeRefresh ? await waitUnlessAborted(lookup, activeRefresh.controller.signal) : await lookup
@@ -1780,16 +1792,21 @@ export async function retrySubscriptionChannels(channels, t) {
  * that a few channels need. The channel gives up its slot until they arrive, so
  * a whole batch can wait for its pages together.
  * @template T
+ * @param {{ id: string }} channel
  * @param {() => Promise<T>} request
  * @returns {Promise<T>}
  */
-function requestChannelPage(request) {
-  return activeRefresh ? activeRefresh.slots.runWithoutSlot(request) : request()
+async function requestChannelPage(channel, request) {
+  const refresh = activeRefresh
+  if (!refresh) return request()
+  const page = await refresh.slots.runWithoutSlot(request)
+  refresh.channelPageIds.add(channel.id)
+  return page
 }
 
 async function getChannelPostsLocal(channel, t) {
   try {
-    return await requestChannelPage(() => getLocalChannelCommunity(channel.id, activeRefresh?.controller.signal))
+    return await requestChannelPage(channel, () => getLocalChannelCommunity(channel.id, activeRefresh?.controller.signal))
   } catch (err) {
     // Other backends can't load a removed channel either
     const removed = isLocalChannelRemovedError(err)
@@ -1833,7 +1850,7 @@ async function getChannelPostsInvidious(channel, t) {
 
 async function getChannelVideosLocalScraper(channel, t, failedAttempts = 0) {
   try {
-    const result = await requestChannelPage(() => getLocalChannelVideos(channel.id, false, activeRefresh?.controller.signal))
+    const result = await requestChannelPage(channel, () => getLocalChannelVideos(channel.id, false, activeRefresh?.controller.signal))
 
     return {
       ...result,
@@ -2186,7 +2203,7 @@ async function getChannelShortsInvidious(channel, t, failedAttempts = 0) {
 
 async function getChannelLiveLocal(channel, t, failedAttempts = 0) {
   try {
-    const result = await requestChannelPage(() => getLocalChannelLiveStreams(channel.id, activeRefresh?.controller.signal))
+    const result = await requestChannelPage(channel, () => getLocalChannelLiveStreams(channel.id, activeRefresh?.controller.signal))
 
     return {
       ...result,

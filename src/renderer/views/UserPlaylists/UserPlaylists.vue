@@ -732,7 +732,7 @@ function updatePlaylistResults() {
   }
 }
 
-const filterPlaylistAsync = debounce(filterPlaylist, 500)
+const filterPlaylistAsync = debounce(filterPlaylist, 250)
 
 function createNewPlaylist() {
   store.dispatch('showCreatePlaylistPrompt', { title: '' })

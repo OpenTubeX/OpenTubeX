@@ -1602,7 +1602,7 @@ function enableQuickBookmarkForThisPlaylist() {
 const updateQueryDebounced = debounce((newQuery) => {
   query.value = newQuery
   emit('search-video-query-change', newQuery)
-}, 500)
+}, 250)
 
 const searchInput = useTemplateRef('searchInput')
 
