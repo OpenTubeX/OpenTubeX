@@ -777,7 +777,7 @@ async function performSearchWithCookies() {
     const response = await ytDlp.ytDlpSearch(processedQuery.value, searchParams.value, page)
     if (requestId !== searchRequestId || showFamilyFriendlyOnly.value) return
     if (!response || response.error || (page === 1 && response.results.length === 0)) {
-      throw new Error('Authenticated search failed')
+      throw new Error(response?.error ?? 'The cookie search returned no results')
     }
     searchNotice.value = null
     if (page === 1) nextPageFailed.value = false
@@ -790,8 +790,9 @@ async function performSearchWithCookies() {
     // Account-derived results stay in this tab and do not enter the shared cache.
     updateSubscriptionDetails(response.results)
     fillMissingMetadata(processedQuery.value, response.results)
-  } catch {
+  } catch (error) {
     if (requestId === searchRequestId) {
+      console.error(error)
       failedRetry.value = 'cookies'
       if (page > 1) hasMoreResults.value = false
     }

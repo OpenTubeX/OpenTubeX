@@ -558,6 +558,7 @@
             v-if="phonePanelsEnabled && nextInQueue"
             class="watchVideo"
             :next-title="nextInQueue.title"
+            :expanded="mobilePanel === 'queue'"
             @open="mobilePanel = 'queue'"
           />
           <PhonePlaylistButton
@@ -800,7 +801,7 @@ import {
   saveChannelPreferenceWithToast
 } from '../../helpers/channel-preferences'
 import { getPlatformChannelPreferenceKey } from '../../helpers/platformChannelPreferenceKey'
-import { formatDate } from '../../helpers/dateFormat'
+import { formatDate, formatDateTime } from '../../helpers/dateFormat'
 import { escapeHTML } from '../../helpers/feed-metadata'
 import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetadata'
 import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAvatar'
@@ -1712,19 +1713,17 @@ const metadataRows = computed(() => {
       : Array.isArray(value) ? value.join(', ') : value
     return [{ label, value: displayValue }]
   })
-  const releaseDate = metadata.value.releaseTimestamp !== null && metadata.value.releaseTimestamp !== undefined
+  const hasReleaseTime = metadata.value.releaseTimestamp !== null && metadata.value.releaseTimestamp !== undefined
+  const releaseDate = hasReleaseTime
     ? new Date(metadata.value.releaseTimestamp * 1000)
     : metadata.value.releaseDate ? new Date(`${parseYtDlpDate(metadata.value.releaseDate)}T00:00:00Z`) : null
   if (releaseDate && !Number.isNaN(releaseDate.getTime())) {
-    const options = {
-      dateStyle: 'medium',
-      ...(metadata.value.releaseTimestamp !== null && metadata.value.releaseTimestamp !== undefined
-        ? { timeStyle: 'short' }
-        : { timeZone: 'UTC' })
-    }
+    const { getDateFormat, getTimeFormat } = store.getters
     rows.push({
       label: t('Video.External Media.Release Date'),
-      value: new Intl.DateTimeFormat(locale.value, options).format(releaseDate)
+      value: hasReleaseTime
+        ? formatDateTime(releaseDate, locale.value, getDateFormat, { dateStyle: 'medium' }, { timeStyle: 'short' }, getTimeFormat)
+        : formatDate(releaseDate, locale.value, getDateFormat, { dateStyle: 'medium', timeZone: 'UTC' })
     })
   }
   return rows

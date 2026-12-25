@@ -153,6 +153,7 @@
   flex: 0 0 auto;
   inline-size: 24px;
   block-size: 24px;
+  color: var(--secondary-text-color);
   object-fit: contain;
 }
 
@@ -160,10 +161,6 @@
   block-size: 100%;
   inline-size: 100%;
   scale: 1;
-}
-
-.fallbackIcon {
-  color: var(--secondary-text-color);
 }
 
 .removeEngine {

@@ -525,8 +525,8 @@ async function saveAndApply() {
     const themes = await store.dispatch('updateCustomThemes', () => saveCustomTheme(theme))
     const savedTheme = themes.find(({ id }) => id === theme.id)
     setDraft(savedTheme)
-    if (!keepSystemThemeOnSave) {
-      await store.dispatch('updateBaseTheme', customThemeValue(savedTheme.id))
+    if (!keepSystemThemeOnSave && !await store.dispatch('updateBaseTheme', customThemeValue(savedTheme.id))) {
+      throw new Error('The base theme was not saved')
     }
     showToast({
       message: t('Settings.Theme Settings.Custom Theme.Theme Saved'),

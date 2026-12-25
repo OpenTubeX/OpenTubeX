@@ -57,6 +57,7 @@
           :title="t('Video.More Options')"
           :icon="['fas', 'ellipsis-vertical']"
           theme="base-no-default"
+          :aria-expanded="false"
           @click="openBulkMenu"
         />
       </div>

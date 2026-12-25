@@ -154,7 +154,7 @@ test('removes videos whose undo expired while the playlist loaded once it has lo
   assert.deepEqual(harness.removals, [])
   harness.isLoading.value = false
   await settle()
-  assert.deepEqual(harness.removals, [{ action: 'removeVideos', _id: 'playlist', playlistItemIds: ['b'], videoIds: ['video-b'] }])
+  assert.deepEqual(harness.removals, [{ action: 'removeVideos', _id: 'playlist', playlistItemIds: ['b'] }])
   assert.equal(harness.editing.toBeDeletedPlaylistItemIds.value.length, 0)
 })
 

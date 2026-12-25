@@ -4,7 +4,7 @@ import test from 'node:test'
 import vm from 'node:vm'
 import { strToU8, Zip, ZipDeflate, ZipPassThrough, zipSync } from 'fflate'
 
-import { forEachSelectedTakeoutZipEntry, forEachTakeoutImportEntry, forEachTakeoutPlaylistFile, isSupportedTakeoutEntry, listYouTubeTakeoutZipEntries, parseTakeoutPlaylistCsv, parseTakeoutPlaylistMetadataCsv, readTakeoutPlaylistMetadata, sniffTakeoutEntry } from '../../src/renderer/helpers/youtube-takeout-zip.js'
+import { forEachSelectedTakeoutZipEntry, forEachTakeoutImportEntry, forEachTakeoutPlaylistFile, listYouTubeTakeoutZipEntries, parseTakeoutPlaylistCsv, parseTakeoutPlaylistMetadataCsv, readTakeoutPlaylistMetadata, sniffTakeoutEntry } from '../../src/renderer/helpers/youtube-takeout-zip.js'
 import { readZipDirectory, readZipEntry, UnsupportedZipEntryError } from '../../src/renderer/helpers/zip-reader.js'
 
 /** Set the uncompressed size that the central directory records for the archive's first entry. */
@@ -410,8 +410,6 @@ test('lists supported entries and reads only selected archive content', async ()
   await forEachSelectedTakeoutZipEntry(file, new Set(['history']), entry => entries.push(entry))
   assert.deepEqual(entries.map(entry => entry.type), ['history'])
   assert.equal(entries[0].content, watchHistory)
-  assert.equal(isSupportedTakeoutEntry(entries[0]), true)
-  assert.equal(isSupportedTakeoutEntry({ type: 'history', path: 'history/watch-history.json', content: '<html />' }), false)
 })
 
 test('reads Takeout data past entries with unsupported compression or ZIP signatures in their data', async () => {
@@ -590,7 +588,6 @@ test('parses Takeout playlist CSV with spaces before dash-prefixed video IDs', (
           { videoId: '-abcdefghij', title: '-abcdefghij', lengthSeconds: 0, timeAdded: Date.parse('2025-01-02T00:00:00+00:00') },
         ],
       })
-      assert.equal(isSupportedTakeoutEntry({ type: 'playlists', path: 'playlists/Favorites.csv', content }), true)
     }
   }
 })

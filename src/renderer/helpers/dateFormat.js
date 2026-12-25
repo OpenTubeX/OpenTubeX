@@ -62,6 +62,18 @@ function resolveTimeOptions(timeFormat, options) {
 }
 
 /**
+ * Chromium accepts some locales it has no date texts for, such as Azerbaijani,
+ * and then prints "-1 d" for "1 day ago" and "M01" for January. Those use English.
+ * See https://issues.chromium.org/issues/396060189
+ * @param {string} locale
+ * @returns {string[]}
+ */
+export function getLocalesWithFallback(locale) {
+  const january = new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' }).format(0)
+  return january === 'M01' ? ['en'] : [locale, 'en']
+}
+
+/**
  * @param {string} locale
  * @param {Intl.DateTimeFormatOptions} options
  * @returns {Intl.DateTimeFormat}
@@ -71,7 +83,7 @@ function getFormatter(locale, options) {
   let formatter = formatterCache.get(key)
 
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat([locale, 'en'], options)
+    formatter = new Intl.DateTimeFormat(getLocalesWithFallback(locale), options)
     formatterCache.set(key, formatter)
   }
 
