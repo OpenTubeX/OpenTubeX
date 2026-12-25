@@ -1,5 +1,5 @@
 <template>
-  <Teleport :to="target">
+  <Teleport :to="modalSheet ?? target">
     <FtBottomSheet
       ref="mobileContextSheetRef"
       :open="!!(mobileContextLink || mobileContextActions)"
@@ -214,6 +214,7 @@ import { isInFullscreenDock } from '../../helpers/fullscreenLayer'
 import { getLinkTabTitle } from '../../helpers/linkTabDetails'
 import { collapseSeparators } from '../../helpers/menuSeparators'
 import { lightHaptic } from '../../helpers/mobileHaptics'
+import { getModalSheet, leaveModalSheet } from '../../helpers/modalSheet'
 import { resolveMobileContextLinkCopyUrl } from '../../helpers/mobileLinkActions'
 import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { useScrollClamp } from '../../composables/useScrollClamp'
@@ -238,6 +239,18 @@ const canShare = share.isSupported
 const mobileContextLink = ref(null)
 const mobileContextLinkPlatformChannel = shallowRef(null)
 const mobileContextActions = shallowRef(null)
+/**
+ * The modal sheet that holds the menu's link and shows the menu inside it.
+ * @type {import('vue').ShallowRef<HTMLDialogElement | null>}
+ */
+const modalSheet = shallowRef(null)
+watch(modalSheet, (sheet, _previous, onCleanup) => {
+  if (!sheet) return
+  // It can close below the menu, such as when the window leaves the phone layout.
+  const showOnPage = () => { modalSheet.value = null }
+  sheet.addEventListener('close', showOnPage)
+  onCleanup(() => sheet.removeEventListener('close', showOnPage))
+})
 const mobileContextMenuPath = ref([])
 const mobileContextMenuStack = computed(() => {
   const stack = [{ label: mobileContextLinkLabel.value, items: unref(mobileContextActions.value?.actions) ?? [] }]
@@ -348,6 +361,7 @@ const mobileContextLinkLabel = computed(() => {
 
   const itemTitle = link.closest('.ft-list-item')?.querySelector('.h3Title, .playlistTitle')?.textContent
   return link.dataset.tabTitle?.trim() ||
+    link.dataset.menuTitle?.trim() ||
     link.getAttribute('aria-label')?.trim() ||
     link.textContent?.trim() ||
     itemTitle?.trim() ||
@@ -390,6 +404,7 @@ watch(mobileContextMenuOpen, (isOpen) => {
 })
 function releaseMobileContextSheet() {
   if (mobileContextLink.value || mobileContextActions.value || !mobileLinkActionsLocked) return
+  modalSheet.value = null
   store.commit('removeOpenPrompt', mobileLinkActionsPromptId)
   unlockBodyScroll()
   document.removeEventListener('selectstart', preventMobileContextSelection, true)
@@ -430,11 +445,12 @@ async function openMobileLinkContextMenu(link) {
   ])
   // Navigating, closing, or another menu request while they loaded ends this one.
   if (request !== mobileLinkContextRequest) return
+  modalSheet.value = getModalSheet(link)
   const video = getVideoLinkDetails(link)
   if (video) {
     // The video's commands include opening, copying and sharing its link
     openMobileContextActions({
-      title: video.title || link.textContent?.trim() || link.href,
+      title: video.title || link.dataset.menuTitle?.trim() || link.textContent?.trim() || link.href,
       actions: getVideoLinkMenuItems(video, { t, locale }),
       source: link
     })
@@ -466,6 +482,17 @@ function closeOwnedMobileContextMenu(actions) {
 }
 
 watch(() => route.fullPath, closeMobileLinkActions)
+
+/** Closes the menu for the command picked in it, with the modal sheet it opened from. */
+async function finishMobileContextMenu() {
+  if (modalSheet.value) {
+    leaveModalSheet(modalSheet.value)
+    modalSheet.value = null
+    // The menu slides out over the page instead of vanishing with the sheet.
+    await nextTick()
+  }
+  closeMobileLinkActions()
+}
 
 function closeMobileLinkActions() {
   mobileLinkContextRequest++
@@ -539,7 +566,7 @@ async function runMobileContextAction(action, { focusFirstItem = false } = {}) {
     target?.focus({ preventScroll: true })
     return
   }
-  closeMobileLinkActions()
+  await finishMobileContextMenu()
   return action.run()
 }
 
@@ -547,7 +574,7 @@ async function copyMobileContextLink() {
   const url = mobileContextLinkCopyUrl.value
   if (!url) return
 
-  closeMobileLinkActions()
+  await finishMobileContextMenu()
   await copyToClipboard(url)
 }
 
@@ -555,19 +582,19 @@ async function shareMobileContextLink() {
   const url = mobileContextLinkCopyUrl.value
   if (!url) return
 
-  closeMobileLinkActions()
+  await finishMobileContextMenu()
   await share.shareLink(url)
 }
 
 /** @param {boolean} newTab */
-function openMobileContextLink(newTab) {
+async function openMobileContextLink(newTab) {
   const link = mobileContextLink.value
   if (!link) return
 
   // The channel name the sheet found for a link that doesn't name its page
   const channelName = mobileContextActions.value?.title
   const title = getLinkTabTitle(link) ?? channelName ?? undefined
-  closeMobileLinkActions()
+  await finishMobileContextMenu()
   emit('open-link', { link, title, newTab })
 }
 

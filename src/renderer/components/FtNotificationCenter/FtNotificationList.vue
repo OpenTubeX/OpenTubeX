@@ -23,12 +23,14 @@
         @pointermove="moveSwipe"
         @pointerup="finishSwipe"
         @pointercancel="cancelSwipe"
+        @dragstart="handleDragStart"
       >
         <component
           :is="opensTab(entry) ? RouterLink : 'button'"
           :type="opensTab(entry) ? null : 'button'"
           :to="opensTab(entry) ? { path: entry.path, query: entry.query } : null"
           :data-tab-title="opensTab(entry) ? getNotificationTabTitle(entry) : null"
+          :data-menu-title="opensTab(entry) ? entry.title : null"
           class="notificationEntry"
           @click.capture="handleClick(entry, $event)"
           @auxclick="handleAuxClick(entry, $event)"
@@ -201,12 +203,12 @@ function previewUpload(event, entry) {
 }
 
 /**
- * The desktop app opens middle clicks on internal links in background tabs.
- * Entries that lead to a view of the app, like the downloads, have no page to open.
+ * Entries that open a page are links, which have a context menu and open in
+ * tabs. Those that lead to a view of the app, like the downloads, have no page to open.
  * @param {import('../../../notificationHistory').NotificationHistoryEntry} entry
  */
 function opensTab(entry) {
-  return !!process.env.IS_ELECTRON && !VIEW_NOTIFICATION_PATHS.includes(entry.path)
+  return !VIEW_NOTIFICATION_PATHS.includes(entry.path)
 }
 
 /**
@@ -267,6 +269,11 @@ function moveSwipe(event) {
   const row = /** @type {HTMLElement} */ (event.currentTarget)
   const offset = event.clientX - swipe.x
   if (!swipe.locked) {
+    // The finger still rests on an entry whose menu its hold opened.
+    if (store.getters.isAnyPromptOpen) {
+      swipe = null
+      return
+    }
     const vertical = Math.abs(event.clientY - swipe.y)
     if (vertical > 10 && vertical >= Math.abs(offset)) {
       swipe = null
@@ -321,6 +328,15 @@ function cancelSwipe(event) {
   if (locked) settle(/** @type {HTMLElement} */ (event.currentTarget))
 }
 
+/**
+ * A held finger opens the entry's menu. Android would also drag the link,
+ * which ends a swipe too. Only the mouse, which never swipes, drags links.
+ * @param {DragEvent} event
+ */
+function handleDragStart(event) {
+  if (swipe) event.preventDefault()
+}
+
 /** @param {HTMLElement} row */
 function settle(row) {
   row.dataset.swipe = 'settling'
@@ -362,11 +378,12 @@ function handleClick(entry, event) {
 }
 
 /**
+ * Only the desktop app opens middle clicks on internal links in background tabs.
  * @param {import('../../../notificationHistory').NotificationHistoryEntry} entry
  * @param {MouseEvent} event
  */
 function handleAuxClick(entry, event) {
-  if (opensTab(entry) && event.button === 1) emit('opened-in-tab', entry, true)
+  if (process.env.IS_ELECTRON && opensTab(entry) && event.button === 1) emit('opened-in-tab', entry, true)
 }
 </script>
 
