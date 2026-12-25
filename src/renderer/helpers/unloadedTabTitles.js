@@ -34,6 +34,7 @@ function findSavedVideoTitles(videoIds) {
     if (title && missing.delete(videoId)) titles.set(videoId, title)
   }
   for (const videoId of videoIds) addTitle(videoId, store.getters.getHistoryCacheById[videoId]?.title)
+  if (missing.size === 0) return titles
 
   // Feeds and playlists replace their video lists, so this follows the lists
   // without tracking the thousands of videos in them.

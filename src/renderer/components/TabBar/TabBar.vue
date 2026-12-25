@@ -1730,6 +1730,10 @@ onMounted(() => {
   })
 })
 
+// A reload ends the animation a dropped tab waits for.
+const commitDroppedTabs = () => finishSettle(false)
+window.addEventListener('pagehide', commitDroppedTabs)
+
 onUnmounted(() => {
   if (isElectron) {
     document.removeEventListener('pointerdown', handleContextMenuPointerDown, true)
@@ -1742,6 +1746,7 @@ onUnmounted(() => {
   }
 
   cleanupDragListeners()
+  window.removeEventListener('pagehide', commitDroppedTabs)
   if (settleTimeoutId != null) {
     clearTimeout(settleTimeoutId)
     settleTimeoutId = null
