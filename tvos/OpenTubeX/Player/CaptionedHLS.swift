@@ -30,9 +30,14 @@ final class CaptionedHLS: NSObject, AVAssetResourceLoaderDelegate, @unchecked Se
                         shouldWaitForLoadingOfRequestedResource loadingRequest: AVAssetResourceLoadingRequest) -> Bool {
         guard let url = loadingRequest.request.url, url.scheme == Self.scheme else { return false }
         if url.path == "/master.m3u8" {
-            load(manifest, for: loadingRequest) { [self] text, base in
-                // Relative references resolve against where the manifest came from, not this loader's URL.
-                respond(loadingRequest, with: Self.master(text, captions: captions, base: base))
+            load(manifest, for: loadingRequest) { [self] result in
+                switch result {
+                case .success(let (text, base)):
+                    // Relative references resolve against where the manifest came from, not this loader's URL.
+                    respond(loadingRequest, with: Self.master(text, captions: captions, base: base))
+                case .failure(let error):
+                    loadingRequest.finishLoading(with: error)
+                }
             }
             return true
         }
@@ -43,9 +48,13 @@ final class CaptionedHLS: NSObject, AVAssetResourceLoaderDelegate, @unchecked Se
                 respond(loadingRequest, with: Self.captionPlaylist(url: caption, duration: duration))
                 return true
             }
-            load(sourceURL, for: loadingRequest) { [self] text, _ in
+            load(sourceURL, for: loadingRequest) { [self] result in
                 // AVPlayer only takes playlists from a resource loader, so the playlist contains the captions.
-                let segment = "data:text/vtt;base64,\(Data(Self.webVTT(fromSRT: text).utf8).base64EncodedString())"
+                let converted = (try? result.get()).map { text, _ in
+                    "data:text/vtt;base64,\(Data(Self.webVTT(fromSRT: text).utf8).base64EncodedString())"
+                }
+                // YouTube's WebVTT is better than no captions.
+                let segment = converted ?? caption.replacingOccurrences(of: "fmt=srt", with: "fmt=vtt")
                 respond(loadingRequest, with: Self.captionPlaylist(url: segment, duration: duration))
             }
             return true
@@ -57,17 +66,17 @@ final class CaptionedHLS: NSObject, AVAssetResourceLoaderDelegate, @unchecked Se
         downloads.removeValue(forKey: ObjectIdentifier(loadingRequest))?.cancel()
     }
 
-    private func load(_ url: URL, for request: AVAssetResourceLoadingRequest, then handle: @escaping (String, URL) -> Void) {
+    private func load(_ url: URL, for request: AVAssetResourceLoadingRequest, then handle: @escaping (Result<(String, URL), Error>) -> Void) {
         let id = ObjectIdentifier(request)
         let download = Self.session.dataTask(with: url) { [self] data, response, error in
             queue.async { [self] in
                 // The player no longer waits for a canceled request.
                 guard downloads.removeValue(forKey: id) != nil else { return }
                 guard let data, error == nil, (response as? HTTPURLResponse)?.statusCode == 200 else {
-                    request.finishLoading(with: error ?? URLError(.badServerResponse))
+                    handle(.failure(error ?? URLError(.badServerResponse)))
                     return
                 }
-                handle(String(decoding: data, as: UTF8.self), response?.url ?? url)
+                handle(.success((String(decoding: data, as: UTF8.self), response?.url ?? url)))
             }
         }
         downloads[id] = download

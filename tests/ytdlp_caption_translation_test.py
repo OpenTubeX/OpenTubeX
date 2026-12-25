@@ -201,7 +201,8 @@ class CaptionTranslationTest(unittest.TestCase):
 <head><ws id="1" mh="2" ju="0" sd="3"/><wp id="1" ap="6" ah="20" av="100" rc="2" cc="40"/></head>
 <body>
 <w t="0" id="1" wp="1" ws="1"/>
-<p t="1000" d="4000" w="1"><s ac="0">first</s><s t="500" ac="0"> &lt;line&gt;</s></p>
+<p t="1000" d="4000" w="1"><s ac="0">first</s><s t="500" ac="0"> &lt;line&gt;</s><s t="3000" ac="0"> end</s></p>
+<p t="2000" d="0" w="1">hidden</p>
 <p t="2990" w="1" a="1">
 </p>
 <p t="3000" d="3000" w="1"><s ac="0">second</s><s t="2500" ac="0"> line</s></p>
@@ -218,7 +219,8 @@ class CaptionTranslationTest(unittest.TestCase):
                 self.assertEqual(subtitles['en-orig']['data'], '\n'.join([
                     'WEBVTT', '',
                     '00:00:01.000 --> 00:00:03.000', 'first<00:00:01.500><c> &lt;line&gt;</c>', '',
-                    '00:00:03.000 --> 00:00:05.000', 'first &lt;line&gt;', 'second', '',
+                    '00:00:03.000 --> 00:00:04.000', 'first &lt;line&gt;', 'second', '',
+                    '00:00:04.000 --> 00:00:05.000', 'first &lt;line&gt; end', 'second', '',
                     '00:00:05.000 --> 00:00:06.000', 'second<00:00:05.500><c> line</c>', '',
                     '00:01:00.000 --> 00:01:02.000', '[Music]', '']))
 

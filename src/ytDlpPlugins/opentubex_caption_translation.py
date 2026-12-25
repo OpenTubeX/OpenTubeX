@@ -148,10 +148,9 @@ def automatic_captions_to_vtt(text):
         end = start + int(paragraph.get('d') or 0)
         words = [(start, escape(paragraph.text or ''))]
         words += [(min(start + int(word.get('t') or 0), end - 1), escape(word.text or '')) for word in paragraph]
-        plain = ''.join(word for _, word in words)
         # Paragraphs with only a line break scroll the lines
-        if plain.strip():
-            lines.append({'start': start, 'end': end, 'plain': plain, 'words': words})
+        if end > start and ''.join(word for _, word in words).strip():
+            lines.append({'start': start, 'end': end, 'words': words})
 
     cues = []
 
@@ -164,10 +163,14 @@ def automatic_captions_to_vtt(text):
     for index, line in enumerate(lines):
         start = line['start']
         end = min(line['end'], lines[index + 1]['start']) if index + 1 < len(lines) else line['end']
-        # The previous line stays above this one until it ends
+        # The previous line stays above this one until it ends. A cue can't time the words of
+        # both lines, so each word the previous line still gets starts another cue.
         if index > 0 and lines[index - 1]['end'] > start:
+            above = lines[index - 1]['words']
             above_end = min(lines[index - 1]['end'], end)
-            add_cue(start, above_end, lines[index - 1]['plain'] + '\n', line['words'])
+            times = [start, *(time for time, _ in above if start < time < above_end), above_end]
+            for cue_start, cue_end in zip(times, times[1:]):
+                add_cue(cue_start, cue_end, ''.join(word for time, word in above if time <= cue_start) + '\n', line['words'])
             start = max(start, above_end)
         add_cue(start, end, '', line['words'])
     if not cues:

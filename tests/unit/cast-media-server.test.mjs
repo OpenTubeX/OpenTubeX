@@ -35,6 +35,8 @@ test('authenticated WebVTT is served locally for GET and HEAD without upstream c
 
 test('SRT captions are served as the WebVTT that receivers read', async t => {
   const upstream = createServer((request, response) => {
+    if (request.url === '/refused?fmt=srt') return response.writeHead(404).end()
+    if (request.url === '/refused?fmt=vtt') return response.writeHead(200, { 'content-type': 'text/vtt' }).end('WEBVTT\n\nFallback & more\n')
     // Part of the SRT can't be converted
     assert.equal(request.headers.range, undefined)
     response.writeHead(200, { 'content-type': 'application/x-subrip', 'content-encoding': 'gzip' })
@@ -48,6 +50,8 @@ test('SRT captions are served as the WebVTT that receivers read', async t => {
   assert.equal(response.status, 200)
   assert.equal(response.headers.get('content-type'), 'text/vtt')
   assert.equal(await response.text(), 'WEBVTT\n\n1\n00:00:01.000 --> 00:00:02.500\nCaption\n')
+  const fallback = await fetch(media.register([`${origin}/refused?fmt=srt`, `${origin}/refused?fmt=vtt`], 'text/vtt'))
+  assert.equal(await fallback.text(), 'WEBVTT\n\nFallback & more\n')
 })
 
 test('DASH resolve-to-zero XLinks pass through the relay without an upstream request', async t => {

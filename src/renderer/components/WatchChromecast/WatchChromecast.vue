@@ -32,7 +32,6 @@ import { chromecast, fcast } from '../../helpers/player/chromecast'
 import { selectCastSource } from '../../helpers/player/castSource'
 import { getSubtitleRequestUrl, shouldUseSubtitleCookies } from '../../helpers/player/subtitleCookies'
 import { getCaptionTranslationLanguage } from '../../helpers/player/captionTranslation'
-import { toTimedAutomaticCaptionUrl } from '../../../youtubeSubtitle'
 
 // Google Cast and FCast share this sender UI; FCast has no subtitle tracks.
 const props = defineProps({
@@ -286,8 +285,6 @@ async function handleChoice(choice) {
         const selected = captions[captionIndex]
         captions[captionIndex] = { ...selected, url: await getSubtitleRequestUrl(selected.url, store.getters) }
       }
-      // The media server converts it to WebVTT for the receiver
-      captions = captions.map(item => ({ ...item, url: toTimedAutomaticCaptionUrl(item.url) }))
       if (disposed) return null
       player = props.getPlayer()
       watchPath = route.path
