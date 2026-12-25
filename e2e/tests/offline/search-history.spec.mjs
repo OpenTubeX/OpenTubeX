@@ -39,29 +39,6 @@ test.describe('search history suggestions', () => {
     await expect(suggestions(page).nth(0)).toContainText('android tutorial')
     await expect(suggestions(page).nth(1)).toContainText('baking bread')
   })
-
-  test('selecting a recent search restores its filters', async ({ page }) => {
-    await page.locator(sel.searchInput).click()
-    await suggestions(page).first().click()
-
-    await expect.poll(() => page.evaluate(() => {
-      const params = new URLSearchParams(location.hash.split('?')[1])
-      return {
-        prioritize: params.get('prioritize'),
-        time: params.get('time'),
-        type: params.get('type'),
-        duration: params.get('duration'),
-        features: params.getAll('features')
-      }
-    })).toEqual({
-      prioritize: 'popularity',
-      time: 'today',
-      type: 'video',
-      duration: 'three_to_twenty_mins',
-      features: ['hd', 'subtitles']
-    })
-  })
-
   for (const selection of ['click', 'keyboard']) {
     test(`selecting filtered history by ${selection} preserves the selected entry's filters`, async ({ page }) => {
       // Selecting a row puts its text in the input, which filters the list

@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readFileSync } from 'node:fs'
-import vm from 'node:vm'
 import { Capacitor } from '@capacitor/core'
-import { nextTick, reactive, ref, shallowRef } from 'vue'
+import { reactive, ref, shallowRef } from 'vue'
 import { createFilesystem, filesystemPluginHeader } from '../helpers/capacitor-filesystem.mjs'
+import { mountPhoneTabSwitcher } from '../helpers/phone-tab-switcher.mjs'
 
 // Register the plugins against a native bridge so their real proxies call our mocks.
 globalThis.androidBridge = {}
@@ -157,32 +156,20 @@ test('a scheduled capture rechecks whether previews are enabled', async t => {
   assert.equal(getCapacitorTabPreview(state.tab), null)
 })
 
-/** Runs the phone tab organizer's gesture methods against a stubbed component. */
-function loadOrganizerSwipe(document, open, updates) {
-  const source = readFileSync(new URL('../../src/renderer/components/TabBar/CapacitorPhoneTabSwitcher.vue', import.meta.url), 'utf8')
-  const methods = source.slice(source.indexOf('let organizerTransition ='), source.indexOf('defineExpose({ organizerSwipe })'))
-  const ctx = vm.createContext({
-    props: { enabled: true },
-    open,
-    disposed: false,
+/** The gesture of a phone tab organizer that opens as `open` */
+async function loadOrganizerSwipe(document, open, updates) {
+  const { bindings } = await mountPhoneTabSwitcher({
     document,
     window: globalThis.window,
+    open,
     getViewportHeight: () => globalThis.window.innerHeight,
-    organizerGesture: ref(false),
     holdPageGesture: () => () => {},
-    skipDialogTransition: ref(false),
-    activeView: ref('open'),
     prepareForTabOrganizer,
-    nextTick,
-    requestAnimationFrame: callback => setImmediate(callback),
-    presentedTabId: ref('tab'),
-    CSS: { escape: value => value },
-    dialogRef: { value: { querySelector: () => ({ querySelector: () => ({}) }), closest: () => ({}) } },
-    openTabsScrollRef: ref(null),
+    dialogRef: { value: { dataset: {}, querySelector: () => ({ querySelector: () => ({}) }), closest: () => ({}) } },
     organizerSwipeProgress: distance => distance / 320,
     createOrganizerSwipeAnimation: () => ({ update: value => updates.push(value), dispose() {}, finish: async () => {} }),
   })
-  return vm.runInContext(`${methods}; organizerSwipe`, ctx)
+  return bindings.organizerSwipe
 }
 
 for (const cancellation of ['none', 'direct', 'pointercancel']) {
@@ -201,7 +188,7 @@ for (const cancellation of ['none', 'direct', 'pointercancel']) {
     state.document.querySelector = selector => selector === '.app > .routerView' ? {} : null
     state.document.querySelectorAll = () => open.value ? [{ getBoundingClientRect: () => ({ width: 375 }) }] : []
     const updates = []
-    const gesture = loadOrganizerSwipe(state.document, open, updates)
+    const gesture = await loadOrganizerSwipe(state.document, open, updates)
     assert.equal(gesture.begin(), true)
     assert.equal(open.value, true, 'the organizer opens synchronously using the cached preview')
     gesture.update(160)
@@ -232,7 +219,7 @@ test('opening the organizer during its prewarm takes over', async t => {
   const open = ref(false)
   state.document.querySelector = selector => selector === '.app > .routerView' ? {} : null
   const updates = []
-  const gesture = loadOrganizerSwipe(state.document, open, updates)
+  const gesture = await loadOrganizerSwipe(state.document, open, updates)
   const prewarm = gesture.prewarm()
   assert.equal(open.value, true)
   assert.equal(gesture.begin(), true, 'a real opening is not ignored')

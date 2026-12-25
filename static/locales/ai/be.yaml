@@ -75,6 +75,9 @@ See changes and update: Паглядзець змены і абнавіць
 Dismiss: Адхіліць
 Update to {version}: Абнавіць да версіі {version}
 Global:
+  Counts:
+    Playlist Count: '{count} плэйліст | {count} плэйлісты | {count} плэйлістоў'
+    Hashtag Count: '{count} хэштэг | {count} хэштэгі | {count} хэштэгаў'
   Ambient Mode: Фонавая падсветка
   Loading More: Загружаецца яшчэ
   New: Новае
@@ -357,8 +360,6 @@ Subscriptions:
     Channel Already Followed: Вы ўжо адсочваеце гэты канал.
     Channel Could Not Be Loaded: Не ўдалося загрузіць канал.
     No Platform Channels: Вы пакуль не адсочваеце ніводнага канала на {platform}.
-    Unfollow Channel: Перастаць адсочваць {channel}
-    Go To Channel: Перайсці да канала {channel}
     Follow: Адсочваць
     Following: Адсочваецца
     Clips: Кліпы
@@ -1349,7 +1350,6 @@ Settings:
       Audio: Аўдыя
       Video: Відэа
       Seek Bar and Overlay: Паласа перамоткі і накладкі
-      Casting: Трансляцыя
       Volume Boost Description: Робіць ціхія відэа гучнейшымі
       Mono Audio Description: Прайгравае абодва аўдыяканалы ў кожным вуху
       Music Mode Description: Прайгравае на 1× і пачынае відэа з пачатку
@@ -1505,10 +1505,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Выяўленая версія FFmpeg/FFprobe: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg яшчэ не спампаваны. Каб спампаваць яго, націсніце кнопку ніжэй.
     System FFmpeg Missing Warning: FFmpeg не знойдзены ў сістэме. Ён патрэбны для аб’яднання відэа і гуку, а таксама для пераўтварэння гуку. Усталюйце яго, задайце карыстальніцкі шлях ніжэй або выберыце крыніцу «Пад кіраваннем OpenTubeX».
-    Download FFmpeg: Спампаваць FFmpeg
-    Update FFmpeg: Абнавіць FFmpeg
     Checking FFmpeg: Праверка FFmpeg…
-    Downloading FFmpeg: Спампоўванне FFmpeg…
     Detected FFprobe Version Template: 'Выяўленая версія FFprobe: {version}'
     FFprobe Managed Not Downloaded: FFprobe яшчэ не спампаваны. Каб спампаваць яго разам з FFmpeg, націсніце кнопку ніжэй.
     System FFprobe Missing Warning: FFprobe не знойдзены ў сістэме. Ён патрэбны для праверкі медыяфайлаў падчас апрацоўкі. Усталюйце яго побач з FFmpeg або выберыце крыніцу «Пад кіраваннем OpenTubeX».
@@ -1572,7 +1569,6 @@ Settings:
     Clear Video Metadata Cache: Ачысціць кэш метаданых відэа
     Are you sure you want to clear the video metadata cache?: Ачысціць кэшаваныя назвы, мініяцюры і апісанні відэа?
     Failed to clear video metadata cache: Не ўдалося ачысціць кэш метаданых відэа
-    Video Metadata Cache Size: 'Кэш метаданых відэа: {size}'
   Storage Settings:
     Storage: Сховішча
     Downloaded Media: Улічаныя спампаваныя медыяфайлы
@@ -1901,7 +1897,6 @@ Settings:
     No supported Takeout data: "У гэтым ZIP не знойдзены падтрымліваемыя даныя YouTube."
     Unsupported ZIP compression: "Гэты ZIP-файл выкарыстоўвае метад сціскання, які OpenTubeX не можа прачытаць. Імпартуйце арыгінальны файл або перапакуйце яго са стандартным сцісканнем ZIP."
     Data And Storage: Даныя і сховішча
-    Profile Directory: Папка профілю
     Open Profile Directory: Адкрыць папку профілю
     Search history file: Файл гісторыі пошуку
     Settings File: Файл налад
@@ -1923,7 +1918,6 @@ Settings:
     Import history formats: 'Фарматы, якія падтрымліваюцца: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), рэзервовая копія LibreTube (.json), Invidious (.json), рэзервовая копія NewPipe (.zip)'
     Import playlists formats: 'Фарматы, якія падтрымліваюцца: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), рэзервовая копія NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Фарматы, якія падтрымліваюцца: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), рэзервовая копія NewPipe (.zip), рэзервовая копія LibreTube (.json)'
-    Channel playback speeds: "Хуткасці прайгравання каналаў"
     Import channel playback speeds: "Імпартаваць хуткасці прайгравання каналаў"
     Channel playback speeds file: "Файл хуткасцей прайгравання каналаў"
     Import channel playback speeds formats: "Фарматы, якія падтрымліваюцца: сховішча карыстальніцкага скрыпту {script} (.json)"
@@ -2384,11 +2378,7 @@ About:
   Downloads: Спампоўванні
   Changelog: Журнал змяненняў
   Commit: Каміт
-  Licensed under the {licenseLink}: Ліцэнзія — {licenseLink}
   Matrix: Matrix
-  Email: Электронная пошта
-  Please read the {roomRulesLink}: Азнаёмцеся з {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX створаны дзякуючы {creditsPageLink}
   Show tutorial: Паказаць навучанне
 Profile:
   Keep Data Separate: "Трымаць даныя асобна"
@@ -2424,7 +2414,6 @@ Profile:
   Use Initial: Выкарыстоўваць ініцыял
   The selected image could not be loaded: Не ўдалося загрузіць выбраную выяву
   Theme Color: Колер тэмы
-  Go To Profile Manager: Перайсці да кіравання профілямі
   Keep Settings Separate: "Захоўваць налады асобна"
   Keep Settings Separate Tooltip: "Дае гэтаму профілю ўласныя налады, якія спачатку супадаюць з агульнымі. Пакуль гэты профіль актыўны, змены ў Наладах датычацца толькі яго. Налады гэтай прылады, такія як сінхранізацыя, проксі, рэзервовыя копіі і папкі спампоўкі, застаюцца агульнымі."
   Own Settings: "Уласныя налады"
@@ -3672,6 +3661,7 @@ Channels:
   Unsubscribe Selected Prompt: Адпісацца ад {count} канала? | Адпісацца ад {count} каналаў? | Адпісацца ад {count} каналаў?
   Selected Channels Hidden: '{count} з іх не паказваецца пры бягучым пошуку, фільтры або групе. | {count} з іх не паказваюцца пры бягучым пошуку, фільтры або групе. | {count} з іх не паказваюцца пры бягучым пошуку, фільтры або групе.'
   Unsubscribed From Channels: Вы адпісаліся ад {count} канала | Вы адпісаліся ад {count} каналаў | Вы адпісаліся ад {count} каналаў
+  Subscribed To Channels: 'Вы падпісаліся на {count} канал | Вы падпісаліся на {count} каналы | Вы падпісаліся на {count} каналаў'
   Sort By:
     Last Upload Newest: Апошняя загрузка (з навейшых)
     Last Upload Oldest: Апошняя загрузка (са старэйшых)
@@ -3684,8 +3674,12 @@ Search Bar:
   Channel Link: "Канал: {title}"
   Open in New Tabs: Адкрыць у новых укладках
   Videos Added to Queue: '{count} відэа дададзена ў чаргу | {count} відэа дададзена ў чаргу | {count} відэа дададзена ў чаргу'
-  Videos Failed to Load: 'Не ўдалося загрузіць {count} відэа, яго прапушчана | Не ўдалося загрузіць {count} відэа, іх прапушчана | Не ўдалося загрузіць {count} відэа, іх прапушчана'
-  Opened Videos in Background Tabs: '{count} відэа адкрыта ў фонавай укладцы | {count} відэа адкрыта ў фонавых укладках | {count} відэа адкрыта ў фонавых укладках'
+  Links Failed to Load: 'Не ўдалося загрузіць {count} спасылку, яе прапушчана | Не ўдалося загрузіць {count} спасылкі, іх прапушчана | Не ўдалося загрузіць {count} спасылак, іх прапушчана'
+  Opened Links in Background Tabs: '{count} спасылка адкрыта ў фоне | {count} спасылкі адкрыты ў фонавых укладках | {count} спасылак адкрыта ў фонавых укладках'
+  Open All in New Tabs: 'Адкрыць усе ў новых укладках'
+  Save Playlists: 'Захаваць плэйлісты'
+  Loading Links: 'Загрузка спасылак…'
+  Playlists Saved: 'Захаваны {count} плэйліст | Захавана {count} плэйлісты | Захавана {count} плэйлістоў'
   Search Platform: Пошук у {platform} / Перайсці да URL
   Search All Platforms: Пошук на ўсіх платформах / Перайсці да URL
 Theme Discovery:

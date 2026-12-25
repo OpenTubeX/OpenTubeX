@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { mkdtemp, rm } from 'node:fs/promises'
-import { registerHooks } from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
@@ -9,6 +8,7 @@ import { PROFILE_DATASTORES, profileDatastorePrefix } from '../../src/datastores
 import { createDesktopDatastore } from '../../src/datastores/sqliteNode.js'
 import { createBackupArchiveFactory } from '../../src/main/backupArchive.js'
 import { BACKUP_SECTIONS, createUnifiedBackup, readUnifiedBackup } from '../../src/renderer/helpers/unifiedBackup.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const SEPARATE_PROFILE = 'kids'
 
@@ -52,54 +52,26 @@ test('Electron and web back up the same data, including playlists whose YouTube 
   ])
 
   // The web and mobile handlers on the same datastores
-  globalThis.__backupReaderDatastores = { databases, prefix, SEPARATE_PROFILE }
-  const hooks = registerHooks({
-    resolve(specifier, context, nextResolve) {
-      if (specifier === '../index' && context.parentURL?.endsWith('/datastores/handlers/base.js')) {
-        return {
-          shortCircuit: true,
-          url: 'data:text/javascript,' + encodeURIComponent(`
-            const { databases, prefix, SEPARATE_PROFILE } = globalThis.__backupReaderDatastores;
-            export const settings = databases.settings;
-            export const profiles = databases.profiles;
-            export const playlists = databases.playlists;
-            export const history = databases.history;
-            export const watchStats = databases['watch-stats'];
-            export const searchHistory = databases['search-history'];
-            export const commentPins = databases['comment-pins'];
-            export const recommendations = databases.recommendations;
-            export const syncSnapshot = databases['sync-snapshot'];
-            export function profileDatastores(id) {
-              if (id !== SEPARATE_PROFILE) throw new Error('Unknown profile ' + id);
-              return Object.fromEntries(${JSON.stringify(Object.entries(PROFILE_DATASTORES))}.map(([key, kind]) => [key, databases[prefix + kind]]));
-            }
-          `)
-        }
-      }
-      if (specifier.startsWith('.') && !/\.(?:m?js|json)$/.test(specifier)) {
-        try {
-          return nextResolve(`${specifier}.js`, context)
-        } catch {
-          return nextResolve(`${specifier}/index.js`, context)
-        }
-      }
-      return nextResolve(specifier, context)
+  const { backupLibrary } = await loadModule('src/datastores/handlers/base.js', {
+    db: {
+      ...databases,
+      watchStats: databases['watch-stats'],
+      searchHistory: databases['search-history'],
+      commentPins: databases['comment-pins'],
+      syncSnapshot: databases['sync-snapshot'],
+      profileDatastores(id) {
+        assert.equal(id, SEPARATE_PROFILE)
+        return Object.fromEntries(Object.entries(PROFILE_DATASTORES).map(([key, kind]) => [key, databases[prefix + kind]]))
+      },
     },
   })
-  let handlers
-  try {
-    handlers = await import('../../src/datastores/handlers/base.js')
-  } finally {
-    hooks.deregister()
-    delete globalThis.__backupReaderDatastores
-  }
 
   const settings = { backendPreference: 'local' }
   const createArchive = createBackupArchiveFactory(directory, new URL('../../src/main/backupArchiveWorker.js', import.meta.url), {
     waitForDatastores: async () => {}, settings: { migrate: async () => {} }, watchStats: { migrateHistory: async () => {} },
   })
   const electron = (await readUnifiedBackup(new Blob([await createArchive({ sections: BACKUP_SECTIONS, settings })]))).data
-  const webData = await readBackupData({ ...handlers.backupLibrary, readSettings: () => settings }, BACKUP_SECTIONS)
+  const webData = await readBackupData({ ...backupLibrary, readSettings: () => settings }, BACKUP_SECTIONS)
   const web = (await readUnifiedBackup(createUnifiedBackup(webData))).data
 
   assert.deepEqual(web, electron)

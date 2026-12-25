@@ -75,6 +75,9 @@ See changes and update: Se ændringer, og opdater
 Dismiss: Afvis
 Update to {version}: Opdater til {version}
 Global:
+  Counts:
+    Playlist Count: '1 playliste | {count} playlister'
+    Hashtag Count: '1 hashtag | {count} hashtags'
   Ambient Mode: Omgivende tilstand
   Loading More: Indlæser mere
   New: Ny
@@ -342,8 +345,6 @@ Subscriptions:
     Channel Already Followed: Du følger allerede denne kanal.
     Channel Could Not Be Loaded: Kanalen kunne ikke indlæses.
     No Platform Channels: Du følger ikke nogen kanaler på {platform} endnu.
-    Unfollow Channel: Stop med at følge {channel}
-    Go To Channel: Gå til {channel}
     Follow: Følg
     Following: Følger
     Clips: Klip
@@ -1335,7 +1336,6 @@ Settings:
       Audio: Lyd
       Video: Video
       Seek Bar and Overlay: Statuslinje og overlejring
-      Casting: Casting
       Volume Boost Description: Gør stille videoer højere
       Mono Audio Description: Afspiller begge lydkanaler i hvert øre
       Music Mode Description: Afspiller ved 1× og starter videoer fra begyndelsen
@@ -1491,10 +1491,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Registreret FFmpeg/FFprobe-version: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg er ikke downloadet endnu. Klik på knappen nedenfor for at downloade det.
     System FFmpeg Missing Warning: FFmpeg blev ikke fundet på dit system. Det kræves for at flette video og lyd og konvertere lyd. Installer det, angiv en brugerdefineret sti nedenfor, eller skift kilden til "Administreret af OpenTubeX".
-    Download FFmpeg: Download FFmpeg
-    Update FFmpeg: Opdater FFmpeg
     Checking FFmpeg: Kontrollerer FFmpeg…
-    Downloading FFmpeg: Downloader FFmpeg…
     Detected FFprobe Version Template: 'Registreret FFprobe-version: {version}'
     FFprobe Managed Not Downloaded: FFprobe er ikke downloadet endnu. Klik på knappen nedenfor for at downloade det sammen med FFmpeg.
     System FFprobe Missing Warning: FFprobe blev ikke fundet på dit system. Det kræves for at undersøge medier under efterbehandling. Installer det ved siden af FFmpeg, eller skift kilden til "Administreret af OpenTubeX".
@@ -1558,7 +1555,6 @@ Settings:
     Clear Video Metadata Cache: Ryd cache med videometadata
     Are you sure you want to clear the video metadata cache?: Er du sikker på, at du vil rydde de cachelagrede videotitler, miniaturebilleder og beskrivelser?
     Failed to clear video metadata cache: Cachen med videometadata kunne ikke ryddes
-    Video Metadata Cache Size: 'Cache med videometadata: {size}'
   Storage Settings:
     Storage: Lager
     Downloaded Media: Registrerede downloadede medier
@@ -1888,7 +1884,6 @@ Settings:
     No supported Takeout data: "Der blev ikke fundet understøttede YouTube-data i denne ZIP."
     Unsupported ZIP compression: "Denne ZIP-fil bruger en komprimeringsmetode, som OpenTubeX ikke kan læse. Importér den oprindelige fil, eller pak den igen med standard ZIP-komprimering."
     Data And Storage: Data og lager
-    Profile Directory: Profilmappe
     Open Profile Directory: Åbn profilmappe
     Search history file: Fil med søgehistorik
     Settings File: Indstillingsfil
@@ -1910,7 +1905,6 @@ Settings:
     Import history formats: 'Understøttede formater: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube-sikkerhedskopi (.json), Invidious (.json), NewPipe-sikkerhedskopi (.zip)'
     Import playlists formats: 'Understøttede formater: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe-sikkerhedskopi (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Understøttede formater: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe-sikkerhedskopi (.zip), LibreTube-sikkerhedskopi (.json)'
-    Channel playback speeds: "Afspilningshastigheder for kanaler"
     Import channel playback speeds: "Importér afspilningshastigheder for kanaler"
     Channel playback speeds file: "Fil med afspilningshastigheder for kanaler"
     Import channel playback speeds formats: "Understøttede formater: lagerdata fra brugerscriptet {script} (.json)"
@@ -2371,11 +2365,7 @@ About:
   Downloads: Downloads
   Changelog: Ændringslog
   Commit: Commit
-  Licensed under the {licenseLink}: Licenseret under {licenseLink}
   Matrix: Matrix
-  Email: E-mail
-  Please read the {roomRulesLink}: Læs venligst {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX er gjort muligt af {creditsPageLink}
   Show tutorial: Vis vejledning
 Profile:
   Keep Data Separate: "Hold data adskilt"
@@ -2411,7 +2401,6 @@ Profile:
   Use Initial: Brug forbogstav
   The selected image could not be loaded: Det valgte billede kunne ikke indlæses
   Theme Color: Temafarve
-  Go To Profile Manager: Gå til profilhåndtering
   Keep Settings Separate: "Hold indstillinger adskilt"
   Keep Settings Separate Tooltip: "Giver denne profil sine egne indstillinger, som til at begynde med er de samme som dine delte indstillinger. Mens denne profil er aktiv, gælder ændringer i Indstillinger kun for den. Indstillinger for denne enhed, såsom synkronisering, proxy, sikkerhedskopier og downloadmapper, forbliver delte."
   Own Settings: "Egne indstillinger"
@@ -3654,6 +3643,7 @@ Channels:
   Unsubscribe Selected Prompt: Afmeld 1 kanal? | Afmeld {count} kanaler?
   Selected Channels Hidden: 1 af dem vises ikke med den aktuelle søgning, filter eller gruppe. | {count} af dem vises ikke med den aktuelle søgning, filter eller gruppe.
   Unsubscribed From Channels: Afmeldt 1 kanal | Afmeldt {count} kanaler
+  Subscribed To Channels: 'Abonnerer på 1 kanal | Abonnerer på {count} kanaler'
   Sort By:
     Last Upload Newest: Seneste upload (nyeste)
     Last Upload Oldest: Seneste upload (ældste)
@@ -3666,8 +3656,12 @@ Search Bar:
   Channel Link: "Kanal: {title}"
   Open in New Tabs: Åbn i nye faner
   Videos Added to Queue: '{count} video føjet til køen | {count} videoer føjet til køen'
-  Videos Failed to Load: '{count} video kunne ikke indlæses og blev udeladt | {count} videoer kunne ikke indlæses og blev udeladt'
-  Opened Videos in Background Tabs: '{count} video åbnet i en baggrundsfane | {count} videoer åbnet i baggrundsfaner'
+  Links Failed to Load: '{count} link kunne ikke indlæses og blev udeladt | {count} links kunne ikke indlæses og blev udeladt'
+  Opened Links in Background Tabs: '{count} link åbnet i en baggrundsfane | {count} links åbnet i baggrundsfaner'
+  Open All in New Tabs: 'Åbn alle i nye faner'
+  Save Playlists: 'Gem playlister'
+  Loading Links: 'Indlæser links…'
+  Playlists Saved: '{count} playliste gemt | {count} playlister gemt'
   Search Platform: Søg på {platform} / gå til URL
   Search All Platforms: Søg på alle platforme / gå til URL
 Theme Discovery:

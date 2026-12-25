@@ -60,7 +60,7 @@ async function openPlaylistTab(page, route) {
   await expect(page).toHaveURL(/#\/playlist\//)
 }
 
-test('loads an Invidious Mix response from the playlist endpoint', async ({ page, attachScreenshot }) => {
+test('loads an Invidious Mix response from the playlist endpoint', async ({ page }) => {
   await page.route('https://invidious.test/vi/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
   const playlistId = 'RDnGusAJYHcjo'
   const errors = []
@@ -89,7 +89,6 @@ test('loads an Invidious Mix response from the playlist endpoint', async ({ page
   await expect(playlistPage.locator('.ft-auto-load-next-page-wrapper')).toHaveCount(0)
   await expect(playlistPage.locator('.playlistThumbnail a')).toHaveAttribute('href', /\/watch\/nGusAJYHcjo/)
   expect(errors).toEqual([])
-  await attachScreenshot('loaded-invidious-mix')
 
   await playlistPage.getByText('Playlist video 1', { exact: true }).click()
   const watchPlaylist = page.locator('.watchVideoPlaylist')
@@ -99,7 +98,7 @@ test('loads an Invidious Mix response from the playlist endpoint', async ({ page
   await expect(watchPlaylist.locator('.videoIndexIcon')).toHaveCount(1)
 })
 
-test('displays an unknown Mix video count without a negative badge', async ({ page, attachScreenshot }) => {
+test('displays an unknown Mix video count without a negative badge', async ({ page }) => {
   await page.route('https://invidious.test/api/v1/search/**', route => route.fulfill({
     json: [{
       type: 'playlist',
@@ -119,7 +118,6 @@ test('displays an unknown Mix video count without a negative badge', async ({ pa
   const mix = page.getByRole('link', { name: 'Mix - Playlist video 1' }).last()
     .locator('xpath=ancestor::div[contains(@class, "ft-list-item")]')
   await expect(mix.locator('.videoCountContainer')).toHaveText('∞')
-  await attachScreenshot('mix-search-count')
 })
 
 test('settles a missing user playlist into a persistent not-found state', async ({ page }) => {
@@ -543,7 +541,7 @@ test.describe('YouTube playlist search', () => {
     }
   })
 
-  test('loads the remaining pages and filters every video', async ({ page, attachScreenshot }) => {
+  test('loads the remaining pages and filters every video', async ({ page }) => {
     const requestedPages = []
     await page.route(/\/api\/v1\/playlists\/search-test\?/, async (route) => {
       const pageNumber = Number(new URL(route.request().url()).searchParams.get('page') ?? 1)
@@ -570,7 +568,6 @@ test.describe('YouTube playlist search', () => {
     await expect(playlistPage.getByText('Playlist video 250', { exact: true })).toBeVisible()
     await expect(playlistPage.locator('.ft-auto-load-next-page-wrapper')).toHaveCount(0)
     expect(requestedPages).toEqual([2, 3])
-    await attachScreenshot('youtube-playlist-search')
 
     await search.fill('no such video')
     await expect(playlistPage.getByText('There are no videos in this playlist that match your search', { exact: true })).toBeVisible()

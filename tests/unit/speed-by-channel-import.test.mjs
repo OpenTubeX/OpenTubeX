@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 import { parseSpeedByChannelValues, resolveSpeedByChannelValues } from '../../src/renderer/helpers/speed-by-channel-import.js'
+import { setUpComponent } from '../helpers/mount-component.mjs'
 
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 const OTHER_CHANNEL_ID = 'UCbbbbbbbbbbbbbbbbbbbbbb'
@@ -81,46 +80,41 @@ test('matches names from older versions against the subscriptions', async () => 
   assert.deepEqual(notFound, ['Shared', 'Unknown'])
 })
 
-const channelSettings = await readFile(new URL('../../src/renderer/components/Settings/Subscriptions/ChannelSettings.vue', import.meta.url), 'utf8')
-const importer = channelSettings.slice(
-  channelSettings.indexOf('const channelPlaybackSpeedsBusy'),
-  channelSettings.indexOf('// #endregion channel playback speeds')
-)
-
 async function importFile(values, { failingSettings = [] } = {}) {
   const settings = { channelPlaybackSpeeds: '{}' }
   const toasts = []
-  const run = vm.runInNewContext(`${importer}\nimportChannelPlaybackSpeeds`, {
-    ref: value => ({ value }),
-    readFileWithPicker: async () => ({ content: JSON.stringify(values) }),
-    parseSpeedByChannelValues,
-    resolveSpeedByChannelValues,
-    updateChannelPreferences: async (store, type, change) => {
-      const values = JSON.parse(store.getters.getChannelPlaybackSpeeds)
-      change(values)
-      return store.dispatch('updateChannelPlaybackSpeeds', JSON.stringify(values))
-    },
-    resolveChannelId: async () => null,
-    startProgressBarOperation: () => ({ update() {}, finish() {} }),
-    console: { error() {}, warn() {} },
-    store: {
-      getters: {
-        get getChannelPlaybackSpeeds() { return settings.channelPlaybackSpeeds },
-        getBackendPreference: 'local',
-        getSubscriptionRootProfile: { subscriptions: [] },
+  const { importChannelPlaybackSpeeds } = await setUpComponent('src/renderer/components/Settings/Subscriptions/ChannelSettings.vue', {
+    stand: {
+      readFileWithPicker: async () => ({ content: JSON.stringify(values) }),
+      parseSpeedByChannelValues,
+      resolveSpeedByChannelValues,
+      updateChannelPreferences: async (store, type, change) => {
+        const values = JSON.parse(store.getters.getChannelPlaybackSpeeds)
+        change(values)
+        return store.dispatch('updateChannelPlaybackSpeeds', JSON.stringify(values))
       },
-      // Like the settings store, resolves whether the update was saved
-      dispatch: async (action, value) => {
-        const setting = action[6].toLowerCase() + action.slice(7)
-        if (failingSettings.includes(setting)) return false
-        settings[setting] = value
-        return true
+      resolveChannelId: async () => null,
+      startProgressBarOperation: () => ({ update() {}, finish() {} }),
+      console: { error() {}, warn() {} },
+      store: {
+        getters: {
+          get getChannelPlaybackSpeeds() { return settings.channelPlaybackSpeeds },
+          getBackendPreference: 'local',
+          getSubscriptionRootProfile: { subscriptions: [] },
+        },
+        // Like the settings store, resolves whether the update was saved
+        dispatch: async (action, value) => {
+          const setting = action[6].toLowerCase() + action.slice(7)
+          if (failingSettings.includes(setting)) return false
+          settings[setting] = value
+          return true
+        },
       },
-    },
-    showToast: toast => toasts.push(toast.message),
-    t: (key, named) => named ? `${key}: ${named.count}` : key,
+      showToast: toast => toasts.push(toast.message),
+      useI18n: () => ({ t: (key, named) => named ? `${key}: ${named.count}` : key }),
+    }
   })
-  await run()
+  await importChannelPlaybackSpeeds()
   return { settings, toasts }
 }
 

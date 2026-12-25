@@ -17,7 +17,7 @@ const attachments = [[300, 300], [120, 240]].map(([width, height], index) => ({
   rendererContext: { accessibilityContext: { label: 'Comment image attachment' } }
 }))
 
-test('renders animated attachments in empty comments, text comments and replies without overflow', async ({ app, page }, testInfo) => {
+test('renders animated attachments in empty comments, text comments and replies without overflow', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page, { commentImages: attachments })
   await page.route('https://i.ytimg.com/c_exp/**', async route => route.fulfill({
     contentType: 'image/webp',
@@ -92,7 +92,6 @@ test('renders animated attachments in empty comments, text comments and replies 
       }
     }
   }
-  await testInfo.attach('comment attachments', { body: await page.screenshot(), contentType: 'image/png' })
 })
 
 test('shows the supplied unavailable message when an attachment has no usable image', async ({ app, page }) => {

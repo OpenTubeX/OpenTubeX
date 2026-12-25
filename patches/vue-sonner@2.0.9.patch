@@ -1,5 +1,5 @@
 diff --git a/lib/index.js b/lib/index.js
-index cd01bb1f1563571946c1470dfdea9d009655d9cd..903e2ccb13d79b451e183a61425773546e38e19c 100644
+index cd01bb1f1563571946c1470dfdea9d009655d9cd..ba5b52d52d9c864a7d3e263728c45a9c7c05979e 100644
 --- a/lib/index.js
 +++ b/lib/index.js
 @@ -305,12 +305,12 @@ const TIME_BEFORE_UNMOUNT = 200;
@@ -17,7 +17,30 @@ index cd01bb1f1563571946c1470dfdea9d009655d9cd..903e2ccb13d79b451e183a6142577354
  	});
  	return { isDocumentHidden };
  }
-@@ -514,6 +514,7 @@ var Toast_vue_vue_type_script_setup_true_lang_default = /* @__PURE__ */ defineCo
+@@ -496,10 +496,22 @@ var Toast_vue_vue_type_script_setup_true_lang_default = /* @__PURE__ */ defineCo
+ 			mounted.value = true;
+ 			remainingTime.value = duration.value;
+ 		});
++		// OpenTubeX: the message wraps differently once the window's width changes.
++		const rowWidth = ref(0);
++		watchEffect((onInvalidate) => {
++			if (!mounted.value || !toastRef.value) return;
++			const observer = new ResizeObserver(([entry]) => {
++				rowWidth.value = entry.contentRect.width;
++			});
++			observer.observe(toastRef.value);
++			onInvalidate(() => observer.disconnect());
++		});
+ 		watchEffect(async () => {
++			rowWidth.value;
+ 			if (!mounted.value || !toastRef.value) return;
+ 			await nextTick();
+ 			const toastNode = toastRef.value;
++			if (!toastNode || removed.value) return;
+ 			const originalHeight = toastNode.style.height;
+ 			toastNode.style.height = "auto";
+ 			const newHeight = toastNode.getBoundingClientRect().height;
+@@ -514,6 +526,7 @@ var Toast_vue_vue_type_script_setup_true_lang_default = /* @__PURE__ */ defineCo
  		function deleteToast() {
  			removed.value = true;
  			offsetBeforeRemove.value = offset.value;
@@ -25,7 +48,7 @@ index cd01bb1f1563571946c1470dfdea9d009655d9cd..903e2ccb13d79b451e183a6142577354
  			setTimeout(() => {
  				emit("removeToast", props.toast);
  			}, TIME_BEFORE_UNMOUNT);
-@@ -980,6 +981,9 @@ var Toaster_vue_vue_type_script_setup_true_lang_default = /* @__PURE__ */ define
+@@ -980,6 +993,9 @@ var Toaster_vue_vue_type_script_setup_true_lang_default = /* @__PURE__ */ define
  		const hotkeyLabel = props.hotkey.join("+").replace(/Key/g, "").replace(/Digit/g, "");
  		function removeToast(toastToRemove) {
  			if (!toasts.value.find((toast$1) => toast$1.id === toastToRemove.id)?.delete) ToastState.dismiss(toastToRemove.id);
@@ -35,6 +58,38 @@ index cd01bb1f1563571946c1470dfdea9d009655d9cd..903e2ccb13d79b451e183a6142577354
  			toasts.value = toasts.value.filter(({ id }) => id !== toastToRemove.id);
  			setTimeout(() => {
  				if (!toasts.value.find((t) => t.id === toastToRemove.id)) heights.value = heights.value.filter((h) => h.toastId !== toastToRemove.id);
+diff --git a/src/packages/Toast.vue b/src/packages/Toast.vue
+index 5e41b595804cc82560fd1cb0b1b56b0a7fe2e883..52380605dddfc55060ab1137f9c1bf62594cab03 100644
+--- a/src/packages/Toast.vue
++++ b/src/packages/Toast.vue
+@@ -251,14 +251,27 @@ onMounted(() => {
+   remainingTime.value = duration.value
+ })
+ 
++// OpenTubeX: the message wraps differently once the window's width changes.
++const rowWidth = ref(0)
++watchEffect((onInvalidate) => {
++  if (!mounted.value || !toastRef.value) return
++  const observer = new ResizeObserver(([entry]) => {
++    rowWidth.value = entry.contentRect.width
++  })
++  observer.observe(toastRef.value)
++  onInvalidate(() => observer.disconnect())
++})
++
+ // Use watchEffect to monitor mounted state changes and ensure height calculation after DOM rendering
+ watchEffect(async () => {
++  rowWidth.value
+   if (!mounted.value || !toastRef.value) return
+ 
+   // Wait for DOM update to complete
+   await nextTick()
+   
+   const toastNode = toastRef.value
++  if (!toastNode || removed.value) return
+   const originalHeight = toastNode.style.height
+   toastNode.style.height = 'auto'
+   const newHeight = toastNode.getBoundingClientRect().height
 diff --git a/src/packages/Toaster.vue b/src/packages/Toaster.vue
 index 17b20dae0474c466515bd92bde01b26a814bd86f..fdcadae6373e1b46904d226ead8be1048d361849 100644
 --- a/src/packages/Toaster.vue

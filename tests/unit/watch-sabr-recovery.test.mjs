@@ -1,13 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import vm from 'node:vm'
-import { loadPlayerErrorRecoveryMethods } from '../helpers/watch-player-error-recovery.mjs'
 import { createPlaybackRecovery } from '../../src/renderer/views/Watch/playbackRecovery.js'
-import { watchSource } from '../helpers/watch-source.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
 
-const start = watchSource.indexOf('    isSabrVideoStream() {')
-const end = watchSource.indexOf('\n    /**', watchSource.indexOf('    isSabrAudioStream() {'))
 const MANIFEST_TYPE_SABR = 'application/sabr+json'
+const { methods } = await loadWatch({ MANIFEST_TYPE_SABR, console: { warn () {}, error () {} } })
 const RELOAD_ERROR = '[PLAYER_ERROR: SABR_RELOAD] Unable to recover the video stream'
 
 /**
@@ -15,10 +12,7 @@ const RELOAD_ERROR = '[PLAYER_ERROR: SABR_RELOAD] Unable to recover the video st
  * @param {{ format?: 'dash' | 'audio', legacyFormats?: object[], engineFallback?: boolean }} [options]
  */
 function createView({ format = 'dash', legacyFormats = [], engineFallback = false } = {}) {
-  const streamTypes = vm.runInNewContext(`({${watchSource.slice(start, end)}})`, { MANIFEST_TYPE_SABR })
-  const methods = loadPlayerErrorRecoveryMethods({ console: { warn () {}, error () {} } })
   return {
-    ...streamTypes,
     ...methods,
     videoId: 'video',
     isLoading: false,

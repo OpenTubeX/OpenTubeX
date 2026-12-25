@@ -3,26 +3,41 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 import { cacheStartupAppearance, revealStartupSplash, whenStartupSplashHidden } from '../../src/renderer/helpers/startupSplash.js'
+import { setUpApp } from '../helpers/app.mjs'
+
+const bootScript = await readFile(new URL('../../src/renderer/startup/boot.js', import.meta.url), 'utf8')
+
+/** Runs the script that styles the page before the renderer loads. */
+function boot({ window = {}, getItem = () => null }) {
+  const properties = new Map()
+  const attributes = new Set()
+  const page = { properties, attributes, removed: false, inert: true, paint: null, parsed() {} }
+  vm.runInNewContext(bootScript, {
+    window,
+    localStorage: { getItem },
+    document: {
+      documentElement: { style: { setProperty: (name, value) => properties.set(name, value) }, setAttribute: name => attributes.add(name) },
+      timeline: { currentTime: 0 },
+      addEventListener(type, listener) { if (type === 'readystatechange') page.parsed = listener },
+      getElementById: id => id === 'startup-splash'
+        ? { remove() { page.removed = true }, getAnimations: () => [] }
+        : { removeAttribute(name) { if (name === 'inert') page.inert = false } },
+    },
+    requestAnimationFrame(callback) { page.paint = callback },
+  })
+  return page
+}
 
 test('the initial splash uses native appearance without the renderer', async () => {
-  const properties = new Map()
-  const script = await readFile(new URL('../../src/renderer/startup/boot.js', import.meta.url), 'utf8')
   let presented = false
-  let paint
-  const context = {
+  const { properties, paint } = boot({
     window: {
       ftElectron: {
         startupAppearance: { background: '#1e1e2e', dark: true },
         startupSplashReady: () => { presented = true }
       }
     },
-    requestAnimationFrame: callback => { paint = callback },
-    document: {
-      documentElement: { style: { setProperty: (name, value) => properties.set(name, value) } },
-      addEventListener: () => {}
-    }
-  }
-  vm.runInNewContext(script, context)
+  })
   assert.equal(properties.get('--startup-background'), '#1e1e2e')
   assert.equal(properties.get('--startup-foreground'), '#eeeeee')
   assert.equal(presented, false)
@@ -32,89 +47,44 @@ test('the initial splash uses native appearance without the renderer', async () 
 
 for (const hideSplash of [true, false]) {
   test(`early startup honors hideSplash=${hideSplash} before loading the renderer`, async () => {
-    const script = await readFile(new URL('../../src/renderer/startup/boot.js', import.meta.url), 'utf8')
-    let removed = false
-    let inert = true
     let presented = false
-    const rootAttributes = new Set()
-    let parsed = () => {}
-    vm.runInNewContext(script, {
-      window: {
-        ftElectron: {
-          startupAppearance: { hideSplash },
-          startupSplashReady: () => { presented = true }
-        }
-      },
-      document: {
-        documentElement: { setAttribute: name => rootAttributes.add(name) },
-        timeline: { currentTime: 0 },
-        addEventListener: (type, listener) => { if (type === 'readystatechange') parsed = listener },
-        getElementById: id => id === 'startup-splash'
-          ? { remove: () => { removed = true }, getAnimations: () => [] }
-          : { removeAttribute: name => { if (name === 'inert') inert = false } }
-      },
-      requestAnimationFrame: callback => callback()
+    const page = boot({
+      window: { ftElectron: { startupAppearance: { hideSplash }, startupSplashReady: () => { presented = true } } },
     })
+    page.paint()
     // The script runs in <head>, before the splash has been parsed.
-    assert.equal(rootAttributes.has('data-hide-startup-splash'), hideSplash === true)
-    parsed()
-    assert.equal(removed, hideSplash === true)
-    assert.equal(inert, hideSplash !== true)
+    assert.equal(page.attributes.has('data-hide-startup-splash'), hideSplash === true)
+    page.parsed()
+    assert.equal(page.removed, hideSplash === true)
+    assert.equal(page.inert, hideSplash !== true)
     assert.equal(presented, true, 'the native window still becomes visible')
   })
 }
 
-test('mobile startup uses cached appearance and can hide the splash before loading Vue', async () => {
-  const script = await readFile(new URL('../../src/renderer/startup/boot.js', import.meta.url), 'utf8')
+test('mobile startup uses cached appearance and can hide the splash before loading Vue', () => {
   for (const hideSplash of [false, true]) {
-    const properties = new Map()
-    let removed = false
-    let inert = true
-    let parsed = () => {}
-    vm.runInNewContext(script, {
+    const page = boot({
       window: { matchMedia: () => ({ matches: false }) },
-      localStorage: {
-        getItem: key => {
-          assert.equal(key, 'opentubex-startup-appearance')
-          return JSON.stringify({
-            light: { background: '#f1f1f1', dark: false },
-            dark: { background: '#0f0f0f', dark: true },
-            hideSplash
-          })
-        }
+      getItem(key) {
+        assert.equal(key, 'opentubex-startup-appearance')
+        return JSON.stringify({
+          light: { background: '#f1f1f1', dark: false },
+          dark: { background: '#0f0f0f', dark: true },
+          hideSplash
+        })
       },
-      document: {
-        documentElement: {
-          style: { setProperty: (name, value) => properties.set(name, value) },
-          setAttribute: () => {}
-        },
-        timeline: { currentTime: 0 },
-        addEventListener: (type, listener) => { if (type === 'readystatechange') parsed = listener },
-        getElementById: id => id === 'startup-splash'
-          ? { remove: () => { removed = true }, getAnimations: () => [] }
-          : { removeAttribute: () => { inert = false } }
-      },
-      requestAnimationFrame: callback => callback()
     })
-    parsed()
-    assert.equal(properties.get('--startup-background'), '#f1f1f1')
-    assert.equal(properties.get('--startup-foreground'), '#212121')
-    assert.equal(removed, hideSplash)
-    assert.equal(inert, !hideSplash)
+    page.parsed()
+    assert.equal(page.properties.get('--startup-background'), '#f1f1f1')
+    assert.equal(page.properties.get('--startup-foreground'), '#212121')
+    assert.equal(page.removed, hideSplash)
+    assert.equal(page.inert, !hideSplash)
   }
 })
 
-test('mobile startup survives unavailable or corrupt appearance storage', async () => {
-  const script = await readFile(new URL('../../src/renderer/startup/boot.js', import.meta.url), 'utf8')
+test('mobile startup survives unavailable or corrupt appearance storage', () => {
   for (const getItem of [() => null, () => '{', () => { throw new Error('storage disabled') }]) {
-    let painted = false
-    assert.doesNotThrow(() => vm.runInNewContext(script, {
-      window: {},
-      localStorage: { getItem },
-      document: { documentElement: { setAttribute: () => {} }, addEventListener: () => {} },
-      requestAnimationFrame: callback => { painted = true; callback() }
-    }))
-    assert.ok(painted)
+    assert.ok(boot({ getItem }).paint)
   }
 })
 
@@ -144,28 +114,19 @@ test('mobile appearance cache preserves colors and the visibility preference', (
 })
 
 test('Capacitor waits for data, tab presentation, and route content before revealing', async () => {
-  const source = await readFile(new URL('../../src/renderer/App.vue', import.meta.url), 'utf8')
-  const watcher = source.slice(source.indexOf('const STARTUP_PRELOAD_TIMEOUT_MS'), source.indexOf('watch(historyRetentionDays'))
   let callback
   let reveals = 0
   let releaseRoute
   const routeReady = new Promise(resolve => { releaseRoute = resolve })
-  vm.runInNewContext(watcher, {
-    isElectron: false,
-    isCapacitor: true,
-    usesLogicalTabs: true,
-    dataReady: {},
-    presentedTabId: {},
-    store: {},
-    router: { resolve: fullPath => fullPath },
+  const dataReady = { value: false }
+  await setUpApp({
+    process: { env: { IS_CAPACITOR: true } },
+    dataReady,
+    useRouter: () => ({ resolve: fullPath => fullPath }),
     isStartupRevealPending: () => true,
-    watch: (_, handler) => { callback = handler },
+    watch: (source, handler) => { if (source[0] === dataReady) callback = handler },
     preloadResolvedRoute: () => routeReady,
     revealStartupSplash: () => { reveals++ },
-    nextTick: async () => {},
-    setTimeout,
-    clearTimeout,
-    console
   })
   await callback([false, 'tab', 'loaded', '/history'], null, () => {})
   await callback([true, null, 'loading', '/history'], null, () => {})

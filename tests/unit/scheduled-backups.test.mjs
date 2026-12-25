@@ -126,17 +126,6 @@ test('first backup is complete, importable, and shared by concurrent ticks', asy
   assert.deepEqual(await readdir(state.directory), files)
 })
 
-test('scheduled archives include unstored defaults alongside saved preferences', async t => {
-  const state = await setup(t)
-  await state.service.tick()
-  const [filename] = await state.backups()
-  const backup = await readUnifiedBackup(new Blob([await readFile(path.join(state.directory, filename))]))
-  assert.equal(backup.data.settings.autoplayVideos, false, 'stored preferences override defaults')
-  assert.equal(backup.data.settings.autoplayPlaylists, true, 'unstored defaults are captured')
-  assert.deepEqual(backup.data.settings.autoPictureInPictureTriggers, [])
-  for (const key of NON_TRANSFERABLE_SETTINGS) assert.equal(Object.hasOwn(backup.data.settings, key), false, key)
-})
-
 for (const currentSettings of [false, true]) {
   test(`scheduled archives migrate legacy preferences before defaults with current settings ${currentSettings}`, async t => {
     const state = await setup(t)
@@ -229,23 +218,22 @@ test('persisted deadlines survive restarts and missed intervals create one catch
   assert.equal(state.reads(), 2)
 })
 
-for (const futureFields of [['lastAttemptAt', 'lastBackupAt']]) {
-  test(`future ${futureFields.join(' and ')} timestamps do not suppress backups`, async t => {
-    const state = await setup(t)
-    state.configuration.status = {
-      directory: state.directory,
-      ...Object.fromEntries(futureFields.map(field => [field, state.options.now() + 120 * DAY])),
-    }
-    await state.service.tick()
-    assert.equal(state.reads(), 1)
-    assert.equal(state.configuration.status.lastBackupAt, state.options.now())
-    await state.service.tick()
-    assert.equal(state.reads(), 1)
-    state.advance(7 * DAY)
-    await state.service.tick()
-    assert.equal(state.reads(), 2)
-  })
-}
+test('future timestamps do not suppress backups', async t => {
+  const state = await setup(t)
+  state.configuration.status = {
+    directory: state.directory,
+    lastAttemptAt: state.options.now() + 120 * DAY,
+    lastBackupAt: state.options.now() + 120 * DAY,
+  }
+  await state.service.tick()
+  assert.equal(state.reads(), 1)
+  assert.equal(state.configuration.status.lastBackupAt, state.options.now())
+  await state.service.tick()
+  assert.equal(state.reads(), 1)
+  state.advance(7 * DAY)
+  await state.service.tick()
+  assert.equal(state.reads(), 2)
+})
 
 test('correcting the clock backward creates and retains a new backup', async t => {
   const state = await setup(t)

@@ -1,6 +1,6 @@
 import { test, expect, sel, setWindowSize } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage, recordWatchViewChanges, watchViewHandle } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 test.use({ seed: { settings: { videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } } })
@@ -81,22 +81,9 @@ test('phone comment previews hold still during playback and keep rotating while 
   await expect.poll(activeDot).toBe(4)
 })
 
-test('phone comment preview rotates the first five comments and opens the comments sheet', async ({ app, page }, testInfo) => {
+test('phone comment preview rotates the first five comments and opens the comments sheet', async ({ app, page }) => {
   await page.clock.install()
   const button = await openPhoneVideo(app, page)
-  // This test flakes rarely on CI with the reopened comments sheet closing
-  // again. Record what opens and closes it for the failure report.
-  await recordWatchViewChanges(page, ['mobilePanel'])
-  await page.evaluate(() => {
-    const events = window.__e2eEvents
-    new MutationObserver(records => {
-      for (const { target } of records) {
-        if (target.matches('dialog.mobileSheet')) {
-          events.push({ t: Math.round(performance.now()), type: 'sheet', label: target.getAttribute('aria-label'), open: target.open })
-        }
-      }
-    }).observe(document.body, { attributes: true, attributeFilter: ['open'], subtree: true })
-  })
   const view = await watchViewHandle(page)
   const comments = await view.evaluate(component => component.commentPreviews)
   const excerpt = button.locator('.phoneCommentExcerpt')
@@ -148,46 +135,6 @@ test('phone comment preview rotates the first five comments and opens the commen
   await button.click({ position: { x: 1, y: (await button.boundingBox()).height / 2 } })
   await expect(page.locator('.mobileSheet[open] .comment').first()).toBeVisible()
   await page.locator('.mobileSheet[open]').getByRole('button', { name: 'Close', exact: true }).click()
-  await page.clock.fastForward(1000)
-  await page.mouse.move(0, 0)
-  for (const { width, height, zoom } of [
-    { width: 375, height: 800, zoom: 1 },
-    { width: 450, height: 900, zoom: 1.25 },
-    { width: 850, height: 450, zoom: 1 }
-  ]) {
-    await page.evaluate(zoom => window.ftElectron.setZoomFactor(zoom), zoom)
-    await setWindowSize(app, page, { width, height })
-    await button.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
-    await expect.poll(() => button.evaluate(element => {
-      const bounds = element.getBoundingClientRect()
-      const heading = element.querySelector('.phoneCommentsHeading').getBoundingClientRect()
-      const control = element.querySelector('button').getBoundingClientRect()
-      const cardStyle = getComputedStyle(element)
-      const icon = element.querySelector('.phoneCommentsHeading').firstElementChild.getBoundingClientRect()
-      const title = element.querySelector('.phoneCommentsTitle').getBoundingClientRect()
-      const chevron = element.querySelector('.phoneCommentsHeading').lastElementChild.getBoundingClientRect()
-      const preview = element.querySelector('.phoneCommentPreview').getBoundingClientRect()
-      const avatar = element.querySelector('.phoneCommentAvatar').getBoundingClientRect()
-      const excerpt = element.querySelector('.phoneCommentExcerpt').getBoundingClientRect()
-      const dots = element.querySelector('.phoneCommentDots').getBoundingClientRect()
-      const circles = [...element.querySelectorAll('.phoneCommentDot')].map(dot => dot.getBoundingClientRect())
-      const dotCenter = (circles[0].left + circles.at(-1).right) / 2
-      return cardStyle.paddingTop === '0px' && cardStyle.paddingRight === '0px' &&
-        cardStyle.paddingBottom === '0px' && cardStyle.paddingLeft === '0px' &&
-        Math.abs(bounds.left - control.left) < 1 && Math.abs(bounds.right - control.right) < 1 &&
-        Math.abs(bounds.top - control.top) < 1 && Math.abs(bounds.bottom - control.bottom) < 1 &&
-        bounds.left >= 0 && bounds.right <= window.innerWidth + 1 &&
-        element.scrollWidth <= element.clientWidth + 1 && preview.top >= heading.bottom &&
-        Math.abs(icon.left - heading.left) < 1 && title.left > icon.right &&
-        Math.abs(chevron.right - heading.right) < 1 &&
-        Math.abs(icon.top + icon.height / 2 - title.top - title.height / 2) < 1 &&
-        avatar.width === 32 && avatar.height === 32 && excerpt.left > avatar.right &&
-        dots.top >= preview.bottom && Math.abs(dotCenter - (bounds.left + bounds.width / 2)) < 1
-    })).toBe(true)
-    await testInfo.attach(`comment-preview-${width}-${zoom}`, { body: await button.screenshot(), contentType: 'image/png' })
-  }
-  await view.evaluate(component => component.$store.dispatch('updateBaseTheme', 'openTubeXDark'))
-  await testInfo.attach('comment-preview-dark', { body: await button.screenshot(), contentType: 'image/png' })
 })
 
 test('phone comment avatars respect photo privacy, creator photos and missing or failed images', async ({ app, page }) => {

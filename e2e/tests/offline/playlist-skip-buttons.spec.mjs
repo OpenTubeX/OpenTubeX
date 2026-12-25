@@ -119,7 +119,7 @@ function readSkipAvailability(page, withNextVideo = false) {
   }, withNextVideo)
 }
 
-test('only offers skipping to playlist videos that exist', async ({ page, attachScreenshot }) => {
+test('only offers skipping to playlist videos that exist', async ({ page }) => {
   await page.route(/^https?:\/\//, (route) => route.fulfill({ status: 404, body: '' }))
 
   await goTo(page, 'userplaylists')
@@ -137,7 +137,6 @@ test('only offers skipping to playlist videos that exist', async ({ page, attach
     canPlayNext: true,
     canPlayPrevious: false
   })
-  await attachScreenshot('first playlist video')
 
   // Loop wraps the playlist around in both directions
   const loopButton = page.locator('.watchVideoPlaylist.resizablePlaylist').getByRole('button', { name: 'Loop Playlist' })
@@ -165,7 +164,7 @@ test('only offers skipping to playlist videos that exist', async ({ page, attach
   })
 })
 
-test('does not highlight another video after removing the playing one', async ({ page, attachScreenshot }) => {
+test('does not highlight another video after removing the playing one', async ({ page }) => {
   await page.route(/^https?:\/\//, (route) => route.fulfill({ status: 404, body: '' }))
   await goTo(page, 'userplaylists')
   await page.getByText('Skip button playlist').click()
@@ -186,7 +185,6 @@ test('does not highlight another video after removing the playing one', async ({
     canPlayPrevious: true,
     nextVideoId: 'skipvideo2'
   })
-  await attachScreenshot('queue after removing the playing video')
 })
 
 test('continues a playlist after a Short ends', async ({ app, page }) => {
@@ -230,7 +228,7 @@ test('skips an upcoming playlist video that has nothing to play', async ({ app, 
   await waitForPlayback(page)
 })
 
-test('seeks and skips from the desktop mini player', async ({ app, page, attachScreenshot }) => {
+test('seeks and skips from the desktop mini player', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
 
   await goTo(page, 'userplaylists')
@@ -276,7 +274,6 @@ test('seeks and skips from the desktop mini player', async ({ app, page, attachS
   await mute.click()
   await expect.poll(() => video.evaluate(element => element.muted)).toBe(false)
   await expect(mute).toHaveAttribute('aria-pressed', 'false')
-  await attachScreenshot('desktop mini player controls')
   await expect(player.getByRole('button', { name: 'Previous', exact: true })).toBeVisible()
 
   // Customized controls keep their order and leave out the hidden ones.
@@ -291,7 +288,6 @@ test('seeks and skips from the desktop mini player', async ({ app, page, attachS
   await expect.poll(() => video.evaluate(element => element.seeking)).toBe(false)
   await player.getByRole('button', { name: 'Rewind 10 seconds' }).click()
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(10, 0)
-  await attachScreenshot('customized desktop mini player controls')
 
   await player.getByRole('button', { name: 'Next', exact: true }).click()
   await expect(page).toHaveURL(/#\/watch\/skipvideo2\?.*playlistId=e2eskipplaylist/)

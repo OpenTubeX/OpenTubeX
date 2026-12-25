@@ -10,10 +10,12 @@ export const locales = JSON.parse(read('static/locales/activeLocales.json'))
 
 export function loadTranslator(locale) {
   const human = load(read(`static/locales/${locale}.yaml`))
-  let ai = {}
-  try { ai = load(read(`static/locales/ai/${locale}.yaml`)) ?? {} } catch (error) { if (error.code !== 'ENOENT') throw error }
+  // en-GB has no AI overlay and falls back to en-US
+  const overlay = locale === 'en-GB' ? 'en-US' : `ai/${locale}`
+  let fallback = {}
+  try { fallback = load(read(`static/locales/${overlay}.yaml`)) ?? {} } catch (error) { if (error.code !== 'ENOENT') throw error }
   return (...path) => {
-    const message = path.reduce((value, key) => value?.[key], human) || path.reduce((value, key) => value?.[key], ai)
+    const message = path.reduce((value, key) => value?.[key], human) || path.reduce((value, key) => value?.[key], fallback)
     if (!message) throw new Error(`Missing ${path.join(' > ')} translation: ${locale}`)
     return message
   }

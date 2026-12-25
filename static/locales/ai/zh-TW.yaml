@@ -73,6 +73,9 @@ See changes and update: 查看變更並更新
 Dismiss: 關閉
 Update to {version}: 更新至 {version}
 Global:
+  Counts:
+    Playlist Count: '{count} 個播放清單'
+    Hashtag Count: '{count} 個主題標籤'
   Ambient Mode: 微光模式
   Loading More: 正在載入更多內容
   New: 新
@@ -338,8 +341,6 @@ Subscriptions:
     Channel Already Followed: 您已追隨這個頻道。
     Channel Could Not Be Loaded: 無法載入頻道。
     No Platform Channels: 您尚未追隨 {platform} 上的任何頻道。
-    Unfollow Channel: 取消追隨 {channel}
-    Go To Channel: 前往 {channel}
     Follow: 追隨
     Following: 追隨中
     Clips: 剪輯
@@ -1311,7 +1312,6 @@ Settings:
       Audio: 音訊
       Video: 影片
       Seek Bar and Overlay: 進度列與疊加層
-      Casting: 投放
       Volume Boost Description: 讓音量小的影片更大聲
       Mono Audio Description: 在每隻耳朵播放兩個聲道
       Music Mode Description: 以 1× 播放並從頭開始播放影片
@@ -1467,10 +1467,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: '偵測到的 FFmpeg/FFprobe 版本：{version}'
     FFmpeg Managed Not Downloaded: 尚未下載 FFmpeg。請按下方按鈕下載。
     System FFmpeg Missing Warning: 系統中找不到 FFmpeg。合併影片與音訊及轉換音訊時需要使用 FFmpeg。請安裝 FFmpeg、在下方設定自訂路徑，或將來源切換為「由 OpenTubeX 管理」。
-    Download FFmpeg: 下載 FFmpeg
-    Update FFmpeg: 更新 FFmpeg
     Checking FFmpeg: 正在檢查 FFmpeg…
-    Downloading FFmpeg: 正在下載 FFmpeg…
     Detected FFprobe Version Template: '偵測到的 FFprobe 版本：{version}'
     FFprobe Managed Not Downloaded: 尚未下載 FFprobe。請按下方按鈕一併下載 FFmpeg 與 FFprobe。
     System FFprobe Missing Warning: 系統中找不到 FFprobe。後製處理時需要使用 FFprobe 檢查媒體。請將它與 FFmpeg 安裝在相同資料夾，或將來源切換為「由 OpenTubeX 管理」。
@@ -1534,7 +1531,6 @@ Settings:
     Clear Video Metadata Cache: 清除影片中繼資料快取
     Are you sure you want to clear the video metadata cache?: 確定要清除快取的影片標題、縮圖和說明嗎？
     Failed to clear video metadata cache: 無法清除影片中繼資料快取
-    Video Metadata Cache Size: '影片中繼資料快取：{size}'
   Storage Settings:
     Storage: 儲存空間
     Downloaded Media: 追蹤中的已下載媒體
@@ -1860,14 +1856,12 @@ Settings:
     No supported Takeout data: "此 ZIP 中找不到支援的 YouTube 資料。"
     Unsupported ZIP compression: "此 ZIP 檔案使用了 OpenTubeX 無法讀取的壓縮方式。請匯入原始檔案，或使用標準 ZIP 壓縮重新封裝。"
     Data And Storage: 資料與儲存空間
-    Profile Directory: 設定檔資料夾
     Open Profile Directory: 開啟設定檔資料夾
     Invalid JSON row, skipping item: 第 {row} 列的 JSON 無效，略過此項目
     Import subscriptions formats: '支援的格式：OpenTubeX / FreeTube (.db)、YouTube Takeout (.csv, .json, .opml)、NewPipe (.json)、NewPipe 備份 (.zip)、LibreTube 備份或 FreeTube 匯出檔 (.json)'
     Import history formats: '支援的格式：OpenTubeX / FreeTube (.db)、YouTube Takeout (.json)、LibreTube 備份 (.json)、Invidious (.json)、NewPipe 備份 (.zip)'
     Import playlists formats: '支援的格式：OpenTubeX / FreeTube (.db)、YouTube Takeout (.csv)、Invidious (.json)、NewPipe 備份 (.zip)、LibreTube (.json)、Piped (.json)'
     Import search history formats: '支援的格式：OpenTubeX / FreeTube (.db)、YouTube Takeout (.json)、NewPipe 備份 (.zip)、LibreTube 備份 (.json)'
-    Channel playback speeds: "頻道播放速度"
     Import channel playback speeds: "匯入頻道播放速度"
     Channel playback speeds file: "頻道播放速度檔案"
     Import channel playback speeds formats: "支援的格式：{script} 使用者腳本儲存資料 (.json)"
@@ -2317,7 +2311,6 @@ About:
   Changelog: 變更紀錄
   Commit: 提交版本
   Matrix: Matrix
-  Email: 電子郵件
   Show tutorial: 顯示教學
 Profile:
   Keep Data Separate: "分開保存資料"
@@ -3561,6 +3554,7 @@ Channels:
   Unsubscribe Selected Prompt: 要取消訂閱 {count} 個頻道嗎？
   Selected Channels Hidden: 其中 {count} 個在目前的搜尋、篩選條件或群組下不會顯示。
   Unsubscribed From Channels: 已取消訂閱 {count} 個頻道
+  Subscribed To Channels: '已訂閱 {count} 個頻道'
   Sort By:
     Last Upload Newest: 最後上傳（最新）
     Last Upload Oldest: 最後上傳（最舊）
@@ -3681,8 +3675,12 @@ Search Bar:
   Channel Link: "頻道：{title}"
   Open in New Tabs: 在新分頁中開啟
   Videos Added to Queue: '已將 {count} 部影片加入佇列'
-  Videos Failed to Load: '{count} 部影片無法載入，已略過'
-  Opened Videos in Background Tabs: '已在背景分頁中開啟 {count} 部影片'
+  Links Failed to Load: '{count} 個連結無法載入，已略過'
+  Opened Links in Background Tabs: '已在背景分頁中開啟 {count} 個連結'
+  Open All in New Tabs: '全部在新分頁中開啟'
+  Save Playlists: '儲存播放清單'
+  Loading Links: '正在載入連結…'
+  Playlists Saved: '已儲存 {count} 個播放清單'
   Search Platform: 在 {platform} 上搜尋 / 前往網址
   Search All Platforms: 搜尋所有平台 / 前往網址
 

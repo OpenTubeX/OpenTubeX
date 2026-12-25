@@ -73,6 +73,9 @@ See changes and update: Gweld y newidiadau a diweddaru
 Dismiss: Cau
 Update to {version}: Diweddaru i {version}
 Global:
+  Counts:
+    Playlist Count: '{count} rhestr chwarae | 1 rhestr chwarae | {count} restr chwarae | {count} rhestr chwarae | {count} rhestr chwarae | {count} rhestr chwarae'
+    Hashtag Count: '{count} hashnod | 1 hashnod | {count} hashnod | {count} hashnod | {count} hashnod | {count} hashnod'
   Ambient Mode: Modd amgylchynol
   Loading More: Wrthi'n llwytho rhagor
   New: Newydd
@@ -338,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Rydych eisoes yn dilyn y sianel hon.
     Channel Could Not Be Loaded: Doedd dim modd llwytho'r sianel.
     No Platform Channels: Dydych chi ddim yn dilyn unrhyw sianeli ar {platform} eto.
-    Unfollow Channel: Dad-ddilyn {channel}
-    Go To Channel: Mynd i {channel}
     Follow: Dilyn
     Following: Yn dilyn
     Clips: Clipiau
@@ -1314,7 +1315,6 @@ Settings:
       Audio: Sain
       Video: Fideo
       Seek Bar and Overlay: Bar chwilio a throshaen
-      Casting: Castio
       Volume Boost Description: Yn gwneud fideos tawel yn uwch
       Mono Audio Description: Yn chwarae’r ddwy sianel sain ym mhob clust
       Music Mode Description: Yn chwarae ar 1× ac yn dechrau fideos o’r dechrau
@@ -1470,10 +1470,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Fersiwn FFmpeg/FFprobe a ganfuwyd: {version}'
     FFmpeg Managed Not Downloaded: Nid yw FFmpeg wedi'i lawrlwytho eto. Cliciwch y botwm isod i'w lawrlwytho.
     System FFmpeg Missing Warning: Ni chanfuwyd FFmpeg ar eich system. Mae ei angen i uno fideo a sain ac i drosi sain. Gosodwch ef, gosodwch lwybr personol isod, neu newidiwch y ffynhonnell i "Rheolir gan OpenTubeX".
-    Download FFmpeg: Lawrlwytho FFmpeg
-    Update FFmpeg: Diweddaru FFmpeg
     Checking FFmpeg: Wrthi'n gwirio FFmpeg…
-    Downloading FFmpeg: Wrthi'n lawrlwytho FFmpeg…
     Detected FFprobe Version Template: 'Fersiwn FFprobe a ganfuwyd: {version}'
     FFprobe Managed Not Downloaded: Nid yw FFprobe wedi'i lawrlwytho eto. Cliciwch y botwm isod i'w lawrlwytho gyda FFmpeg.
     System FFprobe Missing Warning: Ni chanfuwyd FFprobe ar eich system. Mae ei angen i archwilio cyfryngau wrth ôl-brosesu. Gosodwch ef wrth ymyl FFmpeg, neu newidiwch y ffynhonnell i "Rheolir gan OpenTubeX".
@@ -1537,7 +1534,6 @@ Settings:
     Clear Video Metadata Cache: Clirio storfa metadata fideo
     Are you sure you want to clear the video metadata cache?: Ydych chi'n siŵr eich bod am glirio'r teitlau, y mân-luniau a'r disgrifiadau fideo sydd yn y storfa?
     Failed to clear video metadata cache: Methodd clirio storfa metadata fideo
-    Video Metadata Cache Size: 'Storfa metadata fideo: {size}'
   Storage Settings:
     Storage: Storfa
     Downloaded Media: Cyfryngau wedi'u lawrlwytho sy'n cael eu holrhain
@@ -1864,14 +1860,12 @@ Settings:
     No supported Takeout data: "Ni chanfuwyd data YouTube a gefnogir yn y ZIP hwn."
     Unsupported ZIP compression: "Mae'r ffeil ZIP hon yn defnyddio dull cywasgu na all OpenTubeX ei ddarllen. Mewnforiwch y ffeil wreiddiol, neu ei hailbacio gyda chywasgiad ZIP safonol."
     Data And Storage: Data a storfa
-    Profile Directory: Cyfeiriadur y proffil
     Open Profile Directory: Agor cyfeiriadur y proffil
     Invalid JSON row, skipping item: JSON annilys yn rhes {row}; yn hepgor yr eitem
     Import subscriptions formats: 'Fformatau a gynhelir: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), copi wrth gefn NewPipe (.zip), copi wrth gefn LibreTube neu allforyn FreeTube (.json)'
     Import history formats: 'Fformatau a gynhelir: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), copi wrth gefn LibreTube (.json), Invidious (.json), copi wrth gefn NewPipe (.zip)'
     Import playlists formats: 'Fformatau a gynhelir: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), copi wrth gefn NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Fformatau a gynhelir: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), copi wrth gefn NewPipe (.zip), copi wrth gefn LibreTube (.json)'
-    Channel playback speeds: "Cyflymderau chwarae sianeli"
     Import channel playback speeds: "Mewnforio cyflymderau chwarae sianeli"
     Channel playback speeds file: "Ffeil cyflymderau chwarae sianeli"
     Import channel playback speeds formats: "Fformatau a gynhelir: storfa'r sgript defnyddiwr {script} (.json)"
@@ -2327,7 +2321,6 @@ About:
   Changelog: Cofnod newid
   Commit: Cyflwyniad
   Matrix: Matrix
-  Email: E-bost
   Show tutorial: Dangos y tiwtorial
 Profile:
   Keep Data Separate: "Cadw data ar wahân"
@@ -2363,7 +2356,6 @@ Profile:
   Use Initial: Defnyddio llythyren gyntaf
   The selected image could not be loaded: Nid oedd modd llwytho'r ddelwedd a ddewiswyd
   Theme Color: Lliw'r thema
-  Go To Profile Manager: Mynd i'r rheolwr proffiliau
   Keep Settings Separate: "Cadw gosodiadau ar wahân"
   Keep Settings Separate Tooltip: "Yn rhoi ei osodiadau ei hun i'r proffil hwn, sy'n dechrau yr un fath â'ch gosodiadau a rennir. Tra bod y proffil hwn yn weithredol, dim ond iddo ef y mae newidiadau yn y Gosodiadau'n berthnasol. Mae gosodiadau'r ddyfais hon, fel cysoni, dirprwy, copïau wrth gefn a ffolderi llwytho i lawr, yn parhau i gael eu rhannu."
   Own Settings: "Gosodiadau ei hun"
@@ -3598,6 +3590,7 @@ Channels:
   Unsubscribe Selected Prompt: Dad-danysgrifio o {count} sianel? | Dad-danysgrifio o 1 sianel? | Dad-danysgrifio o {count} sianel? | Dad-danysgrifio o {count} sianel? | Dad-danysgrifio o {count} sianel? | Dad-danysgrifio o {count} sianel?
   Selected Channels Hidden: Nid yw {count} ohonynt yn cael eu dangos gyda'r chwiliad, yr hidlydd na'r grŵp presennol. | Nid yw 1 ohonynt yn cael ei dangos gyda'r chwiliad, yr hidlydd na'r grŵp presennol. | Nid yw {count} ohonynt yn cael eu dangos gyda'r chwiliad, yr hidlydd na'r grŵp presennol. | Nid yw {count} ohonynt yn cael eu dangos gyda'r chwiliad, yr hidlydd na'r grŵp presennol. | Nid yw {count} ohonynt yn cael eu dangos gyda'r chwiliad, yr hidlydd na'r grŵp presennol. | Nid yw {count} ohonynt yn cael eu dangos gyda'r chwiliad, yr hidlydd na'r grŵp presennol.
   Unsubscribed From Channels: Wedi dad-danysgrifio o {count} sianel | Wedi dad-danysgrifio o 1 sianel | Wedi dad-danysgrifio o {count} sianel | Wedi dad-danysgrifio o {count} sianel | Wedi dad-danysgrifio o {count} sianel | Wedi dad-danysgrifio o {count} sianel
+  Subscribed To Channels: 'Wedi tanysgrifio i {count} sianel | Wedi tanysgrifio i 1 sianel | Wedi tanysgrifio i {count} sianel | Wedi tanysgrifio i {count} sianel | Wedi tanysgrifio i {count} sianel | Wedi tanysgrifio i {count} sianel'
   Sort By:
     Last Upload Newest: Uwchlwythiad Diwethaf (Mwyaf Newydd)
     Last Upload Oldest: Uwchlwythiad Diwethaf (Hynaf)
@@ -3608,8 +3601,12 @@ Search Bar:
   Channel Link: "Sianel: {title}"
   Open in New Tabs: Agor mewn tabiau newydd
   Videos Added to Queue: '{count} o fideos wedi''u hychwanegu at y ciw | {count} fideo wedi''i ychwanegu at y ciw | {count} fideo wedi''u hychwanegu at y ciw | {count} fideo wedi''u hychwanegu at y ciw | {count} fideo wedi''u hychwanegu at y ciw | {count} o fideos wedi''u hychwanegu at y ciw'
-  Videos Failed to Load: 'Methu llwytho {count} o fideos, felly cawsant eu hepgor | Methu llwytho {count} fideo, felly cafodd ei hepgor | Methu llwytho {count} fideo, felly cawsant eu hepgor | Methu llwytho {count} fideo, felly cawsant eu hepgor | Methu llwytho {count} fideo, felly cawsant eu hepgor | Methu llwytho {count} o fideos, felly cawsant eu hepgor'
-  Opened Videos in Background Tabs: '{count} o fideos wedi''u hagor mewn tabiau cefndir | {count} fideo wedi''i agor mewn tab cefndir | {count} fideo wedi''u hagor mewn tabiau cefndir | {count} fideo wedi''u hagor mewn tabiau cefndir | {count} fideo wedi''u hagor mewn tabiau cefndir | {count} o fideos wedi''u hagor mewn tabiau cefndir'
+  Links Failed to Load: 'Methu llwytho {count} o ddolenni, felly cawsant eu hepgor | Methu llwytho {count} ddolen, felly cafodd ei hepgor | Methu llwytho {count} ddolen, felly cawsant eu hepgor | Methu llwytho {count} dolen, felly cawsant eu hepgor | Methu llwytho {count} dolen, felly cawsant eu hepgor | Methu llwytho {count} o ddolenni, felly cawsant eu hepgor'
+  Opened Links in Background Tabs: '{count} o ddolenni wedi''u hagor mewn tabiau cefndir | {count} ddolen wedi''i hagor mewn tab cefndir | {count} ddolen wedi''u hagor mewn tabiau cefndir | {count} dolen wedi''u hagor mewn tabiau cefndir | {count} dolen wedi''u hagor mewn tabiau cefndir | {count} o ddolenni wedi''u hagor mewn tabiau cefndir'
+  Open All in New Tabs: 'Agor y cyfan mewn tabiau newydd'
+  Save Playlists: 'Cadw''r rhestrau chwarae'
+  Loading Links: 'Wrthi''n llwytho dolenni…'
+  Playlists Saved: '{count} rhestr chwarae wedi''u cadw | {count} rhestr chwarae wedi''i chadw | {count} restr chwarae wedi''u cadw | {count} rhestr chwarae wedi''u cadw | {count} rhestr chwarae wedi''u cadw | {count} rhestr chwarae wedi''u cadw'
   Search Platform: Chwilio ar {platform} / Mynd i URL
   Search All Platforms: Chwilio pob llwyfan / Mynd i URL
 Theme Discovery:

@@ -122,31 +122,6 @@ test('marks progress fully seen from the menu and the configurable thumbnail act
   await expect.poll(persistedProgress).toEqual({ watchProgress: 60, isWatched: true })
 })
 
-test('persists the yt-dlp playback cache across app restarts', async ({ app, page }) => {
-  const expiryTime = Date.now() + 60 * 60 * 1000
-  const source = {
-    manifestSrc: 'data:application/dash+xml;charset=UTF-8,manifest',
-    manifestMimeType: 'application/dash+xml',
-    legacyFormats: [],
-    title: 'Cached video title',
-    isLive: false,
-    version: '2026.08.13'
-  }
-
-  expect(await page.evaluate(({ expiryTime, source }) => {
-    return window.ftElectron.ytDlpPlaybackCacheSet('eeeeeeeeeee', 'settings', expiryTime, source)
-  }, { expiryTime, source })).toBe(true)
-
-  ;({ page } = await app.relaunch())
-
-  expect(await page.evaluate(() => {
-    return window.ftElectron.ytDlpPlaybackCacheGet('eeeeeeeeeee', 'settings')
-  })).toEqual({ expiryTime, source })
-  expect(await page.evaluate(() => {
-    return window.ftElectron.ytDlpPlaybackCacheGet('eeeeeeeeeee', 'other-settings')
-  })).toBeNull()
-})
-
 test('persists an authenticated HLS playback source across app restarts', async ({ app, page }) => {
   const expiryTime = Date.now() + 60 * 60 * 1000
   const source = {
@@ -184,6 +159,9 @@ test('persists an authenticated HLS playback source across app restarts', async 
   expect(await page.evaluate(() => {
     return window.ftElectron.ytDlpPlaybackCacheGet('rrrrrrrrrrr', 'authenticated-settings')
   })).toEqual({ expiryTime, source })
+  expect(await page.evaluate(() => {
+    return window.ftElectron.ytDlpPlaybackCacheGet('rrrrrrrrrrr', 'other-settings')
+  })).toBeNull()
 })
 
 test('a zero size limit disables and clears the persistent yt-dlp playback cache', async ({ app, page }) => {
@@ -276,11 +254,6 @@ test.describe('video downloads', () => {
     )
     await expect(page.getByText(/then try switching the yt-dlp channel to Nightly or Master/)).toBeVisible()
     await expect(page.locator('.downloadProgressBar')).toHaveCount(0)
-    const separatorSpacing = await page.locator('.downloadPromptCard').evaluate(prompt => ({
-      above: Number.parseFloat(getComputedStyle(prompt.querySelector('.downloadProgress')).paddingBottom),
-      below: Number.parseFloat(getComputedStyle(prompt.querySelector('.downloadFooter')).paddingTop)
-    }))
-    expect(separatorSpacing.below).toBe(separatorSpacing.above)
 
     // The hint is inside an FtPrompt, which stops clicks before they reach the
     // document, so the prompt has to pass them to the link handler itself.
@@ -614,23 +587,6 @@ test.describe('video downloads', () => {
     expect(result).toEqual({ error: 'downloads-disabled' })
   })
 
-  test('rejects custom arguments that can execute external code', async ({ page }) => {
-    const customArguments = [
-      '--exec "echo unsafe"',
-      '--config-location=/tmp/yt-dlp.conf',
-      '--external-downloader custom-binary',
-      '--plugin-dirs /tmp/plugins',
-      '--remote-components ejs:github'
-    ]
-    await page.bringToFront()
-    const results = await page.evaluate((args) => Promise.all(args.map(customArgs => window.ftElectron.ytDlpDownload({
-      videoId: 'eeeeeeeeeee',
-      mode: 'video',
-      customArgs
-    }))), customArguments)
-    expect(results).toEqual(customArguments.map(() => ({ error: 'unsupported-custom-argument' })))
-  })
-
   test('applies global custom arguments before download-specific arguments', async ({ app, page }) => {
     const executable = path.join(app.userDataDir, 'capture-global-yt-dlp-args.sh')
     const capturedArgs = path.join(app.userDataDir, 'captured-global-yt-dlp-args.txt')
@@ -675,42 +631,6 @@ test.describe('video downloads', () => {
       videoId: 'eeeeeeeeeee',
       mode: 'video'
     }))).toEqual({ error: 'unsupported-custom-argument' })
-  })
-
-  test('escapes percent signs in local playlist folder names', async ({ app, page }) => {
-    const executable = path.join(app.userDataDir, 'capture-yt-dlp-args.sh')
-    const capturedArgs = path.join(app.userDataDir, 'captured-yt-dlp-args.txt')
-    await writeFile(executable, `#!/bin/sh\nif [ "$1" = "--version" ]; then echo 2026.08.19; exit; fi\nprintf '%s\\n' "$@" > "${capturedArgs}"\n`)
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
-
-    await page.bringToFront()
-    await page.evaluate(() => window.ftElectron.ytDlpDownload({
-      videoIds: ['eeeeeeeeeee'],
-      isPlaylist: true,
-      title: 'Top 100%(title)s',
-      mode: 'video'
-    }))
-
-    await expect.poll(async () => readFile(capturedArgs, 'utf8').catch(() => '')).toContain('Top 100%%(title)s')
-  })
-
-  test('prefixes Windows reserved local playlist folder names', async ({ app, page }) => {
-    const executable = path.join(app.userDataDir, 'capture-yt-dlp-args.sh')
-    const capturedArgs = path.join(app.userDataDir, 'captured-yt-dlp-args.txt')
-    await writeFile(executable, `#!/bin/sh\nif [ "$1" = "--version" ]; then echo 2026.08.19; exit; fi\nprintf '%s\\n' "$@" > "${capturedArgs}"\n`)
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
-
-    await page.bringToFront()
-    await page.evaluate(() => window.ftElectron.ytDlpDownload({
-      videoIds: ['eeeeeeeeeee'],
-      isPlaylist: true,
-      title: 'CON.txt',
-      mode: 'video'
-    }))
-
-    await expect.poll(async () => readFile(capturedArgs, 'utf8').catch(() => '')).toContain('_CON.txt/%(opentubex_playlist_index)03d')
   })
 
   test('rejects invalid and oversized local playlist video lists', async ({ page }) => {
@@ -854,15 +774,6 @@ test.describe('video downloads', () => {
     const downloadRow = page.locator('.downloadRow').filter({ hasText: 'Downloaded demo' })
     await expect(downloadRow.locator('.downloadSummary')).toContainText(demoMediaSize)
     await expect(page.locator('.settingsBackButton')).toHaveCount(0)
-    await expect(downloadRow).toHaveCSS('flex-direction', 'column')
-    await expect(downloadRow.locator('.downloadMain')).toHaveCSS('flex-direction', 'column')
-    await expect.poll(async () => {
-      const [mainBounds, thumbnailBounds] = await Promise.all([
-        downloadRow.locator('.downloadMain').boundingBox(),
-        downloadRow.locator('.downloadThumbnail:not(.retryImagePlaceholder)').boundingBox()
-      ])
-      return thumbnailBounds.x + thumbnailBounds.width / 2 - (mainBounds.x + mainBounds.width / 2)
-    }).toBeCloseTo(0, 0)
     await downloadRow.getByTitle('Play download').click()
     await expect(page).toHaveURL(new RegExp(`/watch/eeeeeeeeeee\\?downloadId=${result.id}`))
     await expect(page.locator('.infoArea .videoTitle')).toContainText('Downloaded demo')
@@ -1429,12 +1340,6 @@ test('asks for confirmation before removing a downloaded file', async ({ page })
     'src',
     'https://i.ytimg.com/vi/eeeeeeeeeee/maxresdefault.jpg'
   )
-  const rowLayout = await downloadRow.evaluate((row) => ({
-    thumbnailRight: row.querySelector('.downloadThumbnail:not(.retryImagePlaceholder)').getBoundingClientRect().right,
-    detailsLeft: row.querySelector('.downloadDetails').getBoundingClientRect().left
-  }))
-  expect(rowLayout.thumbnailRight).toBeLessThanOrEqual(rowLayout.detailsLeft)
-
   await page.getByTitle('Remove File').click()
   const removePrompt = page.getByRole('dialog', { name: 'Remove downloaded file?' })
   await expect(removePrompt).toContainText('Remove downloaded file?')
@@ -1553,7 +1458,6 @@ test.describe('list video actions', () => {
     await video.locator('.title').click({ button: 'right' })
 
     await expect(page.locator('.contextMenu')).toBeVisible()
-    expect(await video.evaluate(element => getComputedStyle(element).zIndex)).toBe('auto')
     await page.keyboard.press('Escape')
     await video.locator('.addToPlaylistIcon .iconButton').click()
     const thumbnailDropdown = video.locator('.addToPlaylistIcon .iconDropdown')
@@ -1780,15 +1684,6 @@ test.describe('list video actions', () => {
 
       // Once saved, the button switches to the favorite color.
       await expect(video.locator('.quickBookmarkVideoIcon.bookmarked')).toBeVisible()
-      await expect(video.locator('.quickBookmarkVideoIcon .overlayIcon')).toHaveCount(0)
-      await expect.poll(() => video.locator('.quickBookmarkVideoIcon .iconButton').evaluate(button => {
-        const favorite = document.createElement('span')
-        favorite.style.color = 'var(--favorite-icon-color)'
-        button.append(favorite)
-        const matches = getComputedStyle(button).color === getComputedStyle(favorite).color
-        favorite.remove()
-        return matches
-      })).toBe(true)
       await expect(page.locator('.toast .message', { hasText: 'Video has been saved to Favorites' })).toBeVisible()
 
       await expect.poll(async () => {

@@ -555,9 +555,6 @@ Settings:
     Unknown data key: 'Невядомы ключ даных'
     How do I import my subscriptions?: 'Як мне імпартаваць свае падпіскі?'
     Manage Subscriptions: 'Кіраванне падпіскамі'
-    Export Playlists For Older OpenTubeX Versions:
-      Label: Экспарт плэй-лістоў для старых версій OpenTubeX
-      Tooltip: "Гэты параметр экспартуе відэа з усіх плэй-лістоў у адзін плэй-ліст пад назвай «Выбранае».\nЯк экспартаваць і імпартаваць відэа ў плэй-лісты для старой версіі OpenTubeX:\n1. Экспартуйце свае плэй-лісты з уключанай опцыяй.\n 2. Выдаліце ўсе існуючыя плэй-лісты, выкарыстоўваючы опцыю «Выдаліць усе плэй-лісты» ў раздзеле «Налады прыватнасці».\n3. Запусціце старую версію OpenTubeX і імпартуйце экспартаваныя плэй-лісты.\""
   Proxy Settings:
     Proxy Settings: 'Проксі'
     Enable Tor / Proxy: 'Уключыць Tor / Проксі'
@@ -615,7 +612,6 @@ About:
   Downloads / Changelog: 'Спампоўванне / Журнал змяненняў'
   GitHub releases: 'Выпускі на GitHub'
   Help: 'Даведка'
-  OpenTubeX Wiki: 'OpenTubeX Вікі'
   FAQ: 'Частыя пытанні'
   Discussions: 'Абмеркаванні'
   Report a problem: 'Паведаміць пра праблему'
@@ -724,7 +720,6 @@ Channel:
     votes: '{votes} галасоў'
     Reveal Answers: 'Адкрыць адказы'
     Hide Answers: 'Схаваць адказы'
-    Video hidden by OpenTubeX: Відэа схавана OpenTubeX'ам
     View Full Post: Глядзець поўны пост
     Viewing Posts Only Supported By Invidious: Прагляд паведамленняў падтрымліваецца толькі ў Invidious. Перайдзіце на ўкладку супольнасці канала, каб праглядзець там змесціва без Invidious.
   Home:
@@ -805,7 +800,7 @@ Video:
   Hide Channel: Схаваць канал
   Unhide Channel: Паказаць канал
   More Options: Іншыя параметры
-  IP block: YouTube заблакіраваў ваш IP-адрас для прагляду відэа. Паспрабуйце пераключыцца на іншы VPN або проксі.
+  IP block: YouTube заблакіраваў прагляд відэа з вашага IP-адраса, або ў гэтым відэа могуць быць паказаны непаўналетнія, і YouTube абмяжоўвае доступ да яго для карыстальнікаў, якія не ўвайшлі ва ўліковы запіс. Калі справа ў блакіроўцы IP-адраса, паспрабуйце пераключыцца на іншы VPN або проксі.
   Player:
     Audio Tracks: Гукавыя дарожкі
     Full Window: Поўнаэкранны рэжым

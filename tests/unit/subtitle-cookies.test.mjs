@@ -61,12 +61,19 @@ test('preserves the SRT format used by automatic caption translations', async ()
   assert.equal(await (await fetch(result)).text(), srt)
 })
 
-test('keeps authenticated automatic captions centered instead of forcing position:0%', async () => {
+test('authenticated automatic captions keep the end times that only YouTube\'s SRT has', async () => {
   const caption = vtt.replace('00:00:01.000', '00:00:01.000 align:start position:0%')
   const authenticatedUrl = await getSubtitleRequestUrl(`${url}&caps=asr&kind=asr`, {
     getYtDlpCookieUses: ['subtitles']
-  }, { ytDlpGetSubtitle: async () => caption })
-  assert.equal(await (await fetch(authenticatedUrl)).text(), vtt)
+  }, {
+    ytDlpGetSubtitle: async (requestedUrl) => {
+      assert.equal(new URL(requestedUrl).searchParams.get('fmt'), 'srt')
+      return '1\n00:00:00,000 --> 00:00:01,000\n10,000 < 20,000 & more\n'
+    }
+  })
+  assert.match(authenticatedUrl, /^data:text\/vtt;/)
+  assert.equal(await (await fetch(authenticatedUrl)).text(),
+    'WEBVTT\n\n1\n00:00:00.000 --> 00:00:01.000\n10,000 &lt; 20,000 &amp; more\n')
 
   // Uploaded captions retain the author's positioning.
   const uploadedUrl = await getSubtitleRequestUrl(url, {

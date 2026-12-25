@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readFile } from 'node:fs/promises'
-import { compileFunction } from 'node:vm'
 import { selectCastSource } from '../../src/renderer/helpers/player/castSource.js'
 import { castSourceAvailable } from '../../src/main/chromecast.js'
 import { YtDlpPlaybackSourceCache } from '../../src/renderer/helpers/player/ytDlpPlaybackCache.js'
-import { watchMembers } from '../helpers/watch-source.mjs'
+
+import { loadModule } from '../helpers/load-module.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
 
 test('selects a complete H.264 MP4 rather than an adaptive track or an unsupported codec', () => {
   const formats = [
@@ -67,12 +67,7 @@ for (const type of ['application/x-mpegurl', 'application/vnd.apple.mpegurl']) {
   }
 }
 
-const methodCode = watchMembers('getChromecastSource')
-
 test('Cast refreshes reuse normal yt-dlp playback cache entries without subtitle extraction', async () => {
-  const code = await readFile(new URL('../../src/renderer/helpers/player/ytDlpPlayback.js', import.meta.url), 'utf8')
-  const keyCode = code.slice(code.indexOf('function effectivePlaybackSourceCacheKey('), code.indexOf('\n/**', code.indexOf('function effectivePlaybackSourceCacheKey(')))
-  const loaderCode = code.slice(code.indexOf('export function getYtDlpPlaybackSource(')).replace('export function', 'function')
   const cache = new YtDlpPlaybackSourceCache()
   const cached = {
     legacyFormats: [],
@@ -84,14 +79,16 @@ test('Cast refreshes reuse normal yt-dlp playback cache entries without subtitle
   }
   cache.set('video', JSON.stringify(['cache-key', false]), cached)
   let extractions = 0
-  const getSource = compileFunction(`${keyCode}\n${loaderCode}\nreturn getYtDlpPlaybackSource`,
-    ['playbackSourceCache', 'pendingPlaybackSourceLoads', 'ytDlp'])(cache, new Map(), {
-    ytDlpPlaybackCacheGet: async () => null,
-    ytDlpGetPlaybackInfo: async () => { extractions++; throw new Error('Unexpected extraction') }
+  const { getYtDlpPlaybackSource } = await loadModule('src/renderer/helpers/player/ytDlpPlayback.js', {
+    playbackSourceCache: cache,
+    ytDlp: {
+      ytDlpPlaybackCacheGet: async () => null,
+      ytDlpGetPlaybackInfo: async () => { extractions++; throw new Error('Unexpected extraction') }
+    },
   })
-  const { getChromecastSource } = compileFunction(`return {${methodCode}}`,
-    ['selectCastSource', 'supportsYtDlp', 'MANIFEST_TYPE_SABR', 'getYtDlpPlaybackSource'])(
-    selectCastSource, true, 'application/sabr+json', getSource)
+  const { methods: { getChromecastSource } } = await loadWatch({
+    selectCastSource, supportsYtDlp: true, MANIFEST_TYPE_SABR: 'application/sabr+json', getYtDlpPlaybackSource,
+  })
   const watch = {
     videoId: 'video',
     ytDlpPlaybackCacheKey: 'cache-key',
@@ -111,14 +108,14 @@ for (const outcome of ['adaptive', 'failed extraction', 'non-SABR']) {
     let lookups = 0
     const progressive = { url: 'https://media.test/360.mp4', mimeType: 'video/mp4', height: 360 }
     const adaptive = { legacyFormats: [], manifestSrc: 'https://media.test/4k.mpd', manifestMimeType: 'application/dash+xml' }
-    const getSource = async () => {
+    const getYtDlpPlaybackSource = async () => {
       lookups++
       if (outcome === 'failed extraction') throw new Error('Extraction failed')
       return adaptive
     }
-    const { getChromecastSource } = compileFunction(`return {${methodCode}}`, ['selectCastSource', 'supportsYtDlp', 'MANIFEST_TYPE_SABR', 'getYtDlpPlaybackSource'])(
-      selectCastSource, true, 'application/sabr+json', getSource,
-    )
+    const { methods: { getChromecastSource } } = await loadWatch({
+      selectCastSource, supportsYtDlp: true, MANIFEST_TYPE_SABR: 'application/sabr+json', getYtDlpPlaybackSource,
+    })
     const source = await getChromecastSource.call({
       legacyFormats: [progressive],
       manifestSrc: null,

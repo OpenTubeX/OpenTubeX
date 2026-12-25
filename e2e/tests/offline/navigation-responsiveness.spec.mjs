@@ -98,19 +98,11 @@ test.describe('Home navigation', () => {
         { width: 1440, height: 900 }
       ]) {
         await page.setViewportSize(viewport)
-        const elapsed = await page.evaluate(() => new Promise(resolve => {
+        await page.evaluate(() => {
           window.navigationHomeOverflow = null
           window.navigationHomeObserver.observe(document.querySelector('#app'), { childList: true, subtree: true })
-          const startedAt = performance.now()
           document.querySelector('.sideNav a[href="#/home"]').click()
-          function rendered() {
-            if (document.querySelector('[data-home-section="newSinceLastVisit"] .mediaGrid li')) {
-              requestAnimationFrame(() => resolve(performance.now() - startedAt))
-            } else requestAnimationFrame(rendered)
-          }
-          requestAnimationFrame(rendered)
-        }))
-        console.log(`Home navigation (${viewport.width}px): ${elapsed.toFixed(1)} ms`)
+        })
         const shelf = page.locator('[data-home-section="newSinceLastVisit"]')
         await expect(shelf).toContainText('Video 0-0')
         expect(await page.evaluate(() => window.navigationHomeOverflow)).toBeNull()

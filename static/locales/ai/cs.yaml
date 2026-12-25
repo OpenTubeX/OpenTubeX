@@ -73,6 +73,9 @@ See changes and update: Zobrazit změny a aktualizovat
 Dismiss: Zavřít
 Update to {version}: Aktualizovat na verzi {version}
 Global:
+  Counts:
+    Playlist Count: '1 playlist | {count} playlisty | {count} playlistů'
+    Hashtag Count: '1 hashtag | {count} hashtagy | {count} hashtagů'
   Ambient Mode: Ambientní režim
   Loading More: Načítání dalšího obsahu
   New: Nové
@@ -338,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Tento kanál již sledujete.
     Channel Could Not Be Loaded: Kanál se nepodařilo načíst.
     No Platform Channels: Zatím nesledujete žádné kanály na platformě {platform}.
-    Unfollow Channel: Přestat sledovat {channel}
-    Go To Channel: Přejít na kanál {channel}
     Follow: Sledovat
     Following: Sledováno
     Clips: Klipy
@@ -1310,7 +1311,6 @@ Settings:
       Audio: Zvuk
       Video: Video
       Seek Bar and Overlay: Posuvník a překryv
-      Casting: Vysílání
       Volume Boost Description: Zesílí tichá videa
       Mono Audio Description: Přehrává oba zvukové kanály v každém uchu
       Music Mode Description: Přehrává rychlostí 1× a spouští videa od začátku
@@ -1466,10 +1466,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Zjištěná verze FFmpeg/FFprobe: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg zatím není stažený. Stáhnete jej kliknutím na tlačítko níže.
     System FFmpeg Missing Warning: FFmpeg nebyl v systému nalezen. Je nutný ke slučování obrazu se zvukem a k převodu zvuku. Nainstalujte jej, nastavte níže vlastní cestu nebo změňte zdroj na „Spravováno aplikací OpenTubeX“.
-    Download FFmpeg: Stáhnout FFmpeg
-    Update FFmpeg: Aktualizovat FFmpeg
     Checking FFmpeg: Kontrola FFmpeg…
-    Downloading FFmpeg: Stahování FFmpeg…
     Detected FFprobe Version Template: 'Zjištěná verze FFprobe: {version}'
     FFprobe Managed Not Downloaded: FFprobe zatím není stažený. Stáhnete jej spolu s FFmpeg kliknutím na tlačítko níže.
     System FFprobe Missing Warning: FFprobe nebyl v systému nalezen. Je nutný ke kontrole médií při následném zpracování. Nainstalujte jej vedle FFmpeg nebo změňte zdroj na „Spravováno aplikací OpenTubeX“.
@@ -1533,7 +1530,6 @@ Settings:
     Clear Video Metadata Cache: Vymazat mezipaměť metadat videí
     Are you sure you want to clear the video metadata cache?: Opravdu chcete vymazat uložené názvy, miniatury a popisy videí?
     Failed to clear video metadata cache: Mezipaměť metadat videí se nepodařilo vymazat
-    Video Metadata Cache Size: 'Mezipaměť metadat videí: {size}'
   Storage Settings:
     Storage: Úložiště
     Downloaded Media: Evidovaná stažená média
@@ -1859,14 +1855,12 @@ Settings:
     No supported Takeout data: "V tomto ZIP nebyla nalezena podporovaná data YouTube."
     Unsupported ZIP compression: "Tento soubor ZIP používá metodu komprese, kterou OpenTubeX neumí přečíst. Importujte původní soubor nebo jej znovu zabalte se standardní kompresí ZIP."
     Data And Storage: Data a úložiště
-    Profile Directory: Složka profilu
     Open Profile Directory: Otevřít složku profilu
     Invalid JSON row, skipping item: Neplatný JSON na řádku {row}, položka se přeskočí
     Import subscriptions formats: 'Podporované formáty: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), záloha NewPipe (.zip), záloha LibreTube nebo export FreeTube (.json)'
     Import history formats: 'Podporované formáty: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), záloha LibreTube (.json), Invidious (.json), záloha NewPipe (.zip)'
     Import playlists formats: 'Podporované formáty: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), záloha NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Podporované formáty: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), záloha NewPipe (.zip), záloha LibreTube (.json)'
-    Channel playback speeds: "Rychlosti přehrávání kanálů"
     Import channel playback speeds: "Importovat rychlosti přehrávání kanálů"
     Channel playback speeds file: "Soubor s rychlostmi přehrávání kanálů"
     Import channel playback speeds formats: "Podporované formáty: úložiště uživatelského skriptu {script} (.json)"
@@ -2316,7 +2310,6 @@ About:
   Changelog: Seznam změn
   Commit: Commit
   Matrix: Matrix
-  Email: E-mail
   Show tutorial: Zobrazit průvodce
 Profile:
   Keep Data Separate: "Uchovávat data odděleně"
@@ -3557,6 +3550,7 @@ Channels:
   Unsubscribe Selected Prompt: Zrušit odběr 1 kanálu? | Zrušit odběr {count} kanálů? | Zrušit odběr {count} kanálů?
   Selected Channels Hidden: 1 z nich se při aktuálním hledání, filtru nebo skupině nezobrazuje. | {count} z nich se při aktuálním hledání, filtru nebo skupině nezobrazují. | {count} z nich se při aktuálním hledání, filtru nebo skupině nezobrazuje.
   Unsubscribed From Channels: Odběr 1 kanálu byl zrušen | Odběr {count} kanálů byl zrušen | Odběr {count} kanálů byl zrušen
+  Subscribed To Channels: 'Zahájen odběr 1 kanálu | Zahájen odběr {count} kanálů | Zahájen odběr {count} kanálů'
   Sort By:
     Last Upload Newest: Poslední nahrání (nejnovější)
     Last Upload Oldest: Poslední nahrání (nejstarší)
@@ -3677,8 +3671,12 @@ Search Bar:
   Channel Link: "Kanál: {title}"
   Open in New Tabs: Otevřít v nových kartách
   Videos Added to Queue: '{count} video přidáno do fronty | {count} videa přidána do fronty | {count} videí přidáno do fronty'
-  Videos Failed to Load: '{count} video se nepodařilo načíst a bylo vynecháno | {count} videa se nepodařilo načíst a byla vynechána | {count} videí se nepodařilo načíst a bylo vynecháno'
-  Opened Videos in Background Tabs: '{count} video otevřeno na kartě na pozadí | {count} videa otevřena na kartách na pozadí | {count} videí otevřeno na kartách na pozadí'
+  Links Failed to Load: '{count} odkaz se nepodařilo načíst a byl vynechán | {count} odkazy se nepodařilo načíst a byly vynechány | {count} odkazů se nepodařilo načíst a bylo vynecháno'
+  Opened Links in Background Tabs: '{count} odkaz otevřen na kartě na pozadí | {count} odkazy otevřeny na kartách na pozadí | {count} odkazů otevřeno na kartách na pozadí'
+  Open All in New Tabs: 'Otevřít vše v nových kartách'
+  Save Playlists: 'Uložit playlisty'
+  Loading Links: 'Načítání odkazů…'
+  Playlists Saved: '{count} playlist uložen | {count} playlisty uloženy | {count} playlistů uloženo'
   Search Platform: Hledat na {platform} / Přejít na URL
   Search All Platforms: Hledat na všech platformách / Přejít na URL
 

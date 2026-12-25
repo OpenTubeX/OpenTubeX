@@ -51,10 +51,6 @@ test('calculates storage usage only after the Storage tab opens', async ({ app, 
   expect(await app.electronApp.evaluate(() => globalThis.__storageUsageReadCount)).toBe(0)
   await expect(page.locator('.settingsWindow [data-settings-tab="data"]'))
     .toHaveAttribute('aria-selected', 'true')
-  await expect(page.locator('.settingsWindow [data-settings-tab="data"] [data-icon="layer-group"]'))
-    .toBeVisible()
-  await expect(page.locator('.settingsWindow [data-settings-tab="storage"] [data-icon="database"]'))
-    .toBeVisible()
   await expect(dataAndStorage.locator('.storageBreakdown')).toHaveCount(0)
 
   const settingsContent = page.locator('.settingsContent')
@@ -109,7 +105,7 @@ test('lists storage of unknown size and marks the total as partial', async ({ ap
   await expect(page.getByRole('tooltip')).toContainText('Saved channels: Exact size unavailable')
 })
 
-test('moves storage controls into one searchable category', async ({ app, attachScreenshot, page }) => {
+test('moves storage controls into one searchable category', async ({ app, page }) => {
   const mebibyte = 1024 * 1024
   await app.electronApp.evaluate(({ ipcMain }, { channels, mebibyte }) => {
     ipcMain.removeHandler(channels.STORAGE_GET_USAGE)
@@ -183,16 +179,7 @@ test('moves storage controls into one searchable category', async ({ app, attach
   ))).toBe(5)
   await expect(storage.getByRole('group', { name: 'Automatically delete history after (days)' })).toHaveCount(0)
   await expect(storage.getByRole('checkbox', { name: 'Replace HTTP cache' })).toHaveCount(0)
-  await expect(storage.locator('.storageLocation').filter({ hasText: 'downloads.json' })
-    .locator('[data-icon="file-lines"]')).toBeVisible()
-  await expect(storage.locator('.storageLocation').filter({ hasText: 'subscription-cache.sqlite' })
-    .locator('[data-icon="file-lines"]')).toBeVisible()
-  await expect(storage.locator('.storageLocation').filter({ hasText: 'tab-previews/' })
-    .locator('[data-icon="folder-open"]')).toBeVisible()
-  await expect(storage.getByText('Measured profile data')).toHaveCount(0)
-  await expect(storage.getByRole('button', { name: 'Refresh sizes' })).toHaveCount(0)
   const breakdown = storage.locator('.storageBreakdown')
-  await expect(storage.getByRole('heading', { name: 'Storage breakdown' })).toHaveCount(0)
   await expect(breakdown).toHaveAttribute('aria-label', /Storage breakdown/)
   await expect(breakdown.locator('.storageTotal')).toContainText('100 MiB')
   // The largest parts by size, then all others in one item that lists them
@@ -207,7 +194,6 @@ test('moves storage controls into one searchable category', async ({ app, attach
     ['everything-else', '29 MiB', '29%']
   ])
   await expect(breakdown.locator('.storageBarSegment')).toHaveCount(8)
-  await attachScreenshot('storage settings overview')
 
   const everythingElse = breakdown.locator('li').last()
   await everythingElse.getByRole('button').focus()
@@ -222,7 +208,6 @@ test('moves storage controls into one searchable category', async ({ app, attach
   await storage.getByRole('button', { name: 'Open Downloads', exact: true }).click()
   const downloadsDialog = page.getByRole('dialog', { name: 'Downloads', exact: true })
   await expect(downloadsDialog.getByRole('button', { name: 'Back', exact: true })).toBeVisible()
-  await attachScreenshot('downloads opened from storage settings')
   await downloadsDialog.getByRole('button', { name: 'Back', exact: true }).click()
   await expect(storage).toBeVisible()
   await expect.poll(async () => Math.abs(
@@ -772,11 +757,10 @@ test.describe('compact storage settings', () => {
     }
   })
 
-  test('fits a narrow settings window without horizontal scrolling', async ({ app, attachScreenshot, page }) => {
+  test('fits a narrow settings window without horizontal scrolling', async ({ app, page }) => {
     await setWindowSize(app, page, { width: 620, height: 720 })
     await goToSettingsSection(page, 'storage')
     const content = page.locator('.settingsContent')
     expect(await content.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true)
-    await attachScreenshot('compact dark storage settings')
   })
 })

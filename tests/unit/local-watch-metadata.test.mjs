@@ -1,143 +1,20 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { compileFunction } from 'node:vm'
 import { Misc, YTNodes } from 'youtubei.js'
-import { createLocalFeedParsers, getAuthorVerification, isOriginalLocalText } from '../../src/renderer/helpers/api/local-feed-parsers.js'
-import { parseLocalVideoSummary } from '../../src/renderer/helpers/video-summary.js'
-import { parseLocalVideoGames } from '../../src/renderer/helpers/video-games.js'
-import { parseLocalVideoDescriptionSections } from '../../src/renderer/helpers/video-description-sections.js'
-import { escapeHTML, parseViewCountText } from '../../src/renderer/helpers/feed-metadata.js'
-import { getYouTubeTextLanguage, parseInRequestLanguage, parseYouTubeDate } from '../../src/renderer/helpers/youtube-text.js'
-import { parseLocalVideoMusicTracks } from '../../src/renderer/helpers/video-music.js'
-import { parseLocalVideoCollaborators } from '../../src/renderer/helpers/video-collaborators.js'
-import { getVideoPopularity } from '../../src/renderer/helpers/player/videoPopularity.js'
-import { getAudioFormatLoudness } from '../../src/renderer/helpers/player/loudnessNormalization.js'
-import { MUSIC_MEDIA_TYPE } from '../../src/renderer/helpers/player/musicMediaType.js'
-import { withTimeoutFallback } from '../../src/sharedUtils.js'
-import { loadVideoInfoLoadMethods } from '../helpers/watch-video-info-load.mjs'
-import { watchSource as source } from '../helpers/watch-source.mjs'
 
-const { parseLocalSubscriberCount, parseLocalTextRuns } = createLocalFeedParsers(() => false)
+import { isOriginalLocalText } from '../../src/renderer/helpers/api/local-feed-parsers.js'
+import { loadModule } from '../helpers/load-module.mjs'
+import { loadLocalVideo, parseLocalTextRuns } from '../helpers/watch-local-load.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
 
-const start = source.indexOf('    getVideoInformationLocal:')
-const end = source.indexOf('\n    },', start)
-const chapterStart = source.indexOf('    extractChaptersFromDescription:')
-const chapterEnd = source.indexOf('\n    },', chapterStart)
-const extractChaptersFromDescription = compileFunction(`return ({${source.slice(chapterStart, chapterEnd)}\n} }).extractChaptersFromDescription`)()
-const regionStart = source.indexOf('    getRegionRestrictedMessage:')
-const getRegionRestrictedMessage = compileFunction(`return ({${source.slice(regionStart, source.indexOf('\n    },', regionStart))}\n} }).getRegionRestrictedMessage`)()
-const paidStart = source.indexOf('    getPaidContentMessage:')
-const getPaidContentMessage = compileFunction(`return ({${source.slice(paidStart, source.indexOf('\n    },', paidStart))}\n} }).getPaidContentMessage`)()
-const localSource = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
-const nonRetryableStart = source.indexOf('    setNonRetryablePlaybackError:')
-const setNonRetryablePlaybackError = compileFunction(`return ({${source.slice(nonRetryableStart, source.indexOf('\n    },', nonRetryableStart))}\n} }).setNonRetryablePlaybackError`)()
-const subreasonStart = localSource.indexOf('export function getPlayabilitySubreason(')
-const getPlayabilitySubreason = compileFunction(`${localSource.slice(subreasonStart + 'export '.length, localSource.indexOf('\n}\n', subreasonStart) + 2)}\nreturn getPlayabilitySubreason`)()
+const { methods: { getPaidContentMessage, getRegionRestrictedMessage, setNonRetryablePlaybackError } } = await loadWatch()
 
 async function loadMetadata(info, avoidTranslation = 'disabled', options = {}) {
   info.streaming_data = { formats: [], adaptive_formats: [{ url: 'https://example.com/video' }], hls_manifest_url: 'manifest' }
-  const errors = []
-  const dependencies = {
-    initializeNetworkRecovery: () => ({ ready: Promise.resolve() }),
-    getConnectionState: () => 'online',
-    localFallbackSignal: (_options, signal) => signal,
-    preferredApiSignal: (_options, signal) => signal,
-    requestLocalWithFallback: (_options, signal, request) => request(signal),
-    getLocalVideoInfo: async () => ({
-      info,
-      paidPromotionDurationMs: options.paidPromotionDurationMs ?? null,
-      paidPromotionPromise: options.paidPromotionPromise,
-      contentDisclosures: options.contentDisclosures,
-      ...options.videoInfo,
-    }),
-    getOembedTitle: options.getOembedTitle ?? (async () => null),
-    showsOriginalText: options.showsOriginalText ?? (() => true),
-    getOriginalVideoLanguage: options.getOriginalVideoLanguage ?? (() => undefined),
-    getRequestLanguage: () => 'en',
-    getLocalVideoDescription: options.getLocalVideoDescription ?? (async () => assert.fail('The original description must not be requested')),
-    withTimeoutFallback,
-    LANGUAGE_DETECTION_TIMEOUT_MS: 1000,
-    areLocalCommentsDisabled: options.areLocalCommentsDisabled ?? (() => true),
-    parseLocalEndscreen: () => [],
-    parseLocalVideoGames,
-    parseLocalVideoDescriptionSections,
-    escapeHTML,
-    parseLocalVideoMusicTracks,
-    parseLocalVideoSummary,
-    getVideoPopularity,
-    getAudioFormatLoudness,
-    YTNodes,
-    parseLocalTextRuns,
-    MANIFEST_TYPE_DASH: 'dash',
-    MANIFEST_TYPE_HLS: 'hls',
-    MUSIC_MEDIA_TYPE,
-    parseLocalVideoCollaborators,
-    parseLocalSubscriberCount,
-    parseViewCountText,
-    parseYouTubeDate,
-    getYouTubeTextLanguage,
-    parseInRequestLanguage,
-    getAuthorVerification,
-    isOriginalLocalText,
-    getPlayabilitySubreason,
-    getViewportWidth: () => options.windowWidth ?? 1000,
-    formatNumber: String,
-    formatSubscriberCount: String,
-    showApiErrorToast() {},
-    console: { error: error => errors.push(String(error)) },
-  }
-  const load = compileFunction(`return ({${source.slice(start, end)}\n} }).getVideoInformationLocal`, Object.keys(dependencies))(...Object.values(dependencies))
-  let completed = false
-  const watch = Object.assign(options.watch ?? {}, loadVideoInfoLoadMethods({
-    getPlayabilitySubreason,
-    console: dependencies.console,
-  }), {
-    getAfterPlaybackStarts: () => async () => {},
-    restrictedPlaybackError: null,
-    createLocalDashManifest: options.createLocalDashManifest ?? (async () => 'manifest'),
-    createLocalStoryboardUrls: storyboard => {
-      assert.ok(storyboard, 'Thumbnail previews must not be generated without a storyboard')
-      return `storyboard:${storyboard.thumbnail_height}`
-    },
-    applyDownloadedPlaybackSource: () => false,
-    alignActiveFormatWithAvailableSources() {},
-    applyYtDlpPlaybackSource: options.applyYtDlpPlaybackSource ?? (() => {}),
-    firstLoad: true,
-    videoLoadGeneration: 0,
-    videoId: 'testVideo01',
-    tabRoute: { params: { id: 'testVideo01' } },
-    isCurrentVideoLoad: () => true,
-    $store: { getters: { getAvoidTranslation: avoidTranslation }, commit() {} },
-    setTabAvatar() {},
-    updateSubscriptionDetails() {},
-    initializePlaybackRate() {},
-    initializeVideoQuality() {},
-    extractChaptersFromDescription,
-    finalizeChapters() {},
-    getSponsorBlockCommunityChapters: options.getSponsorBlockCommunityChapters ?? (async () => []),
-    updateShortsPlayerState() {},
-    updateShortThumbnail() {},
-    updateTitle() { completed = true },
-    runIpBlockRecoveryScriptAndReload: async () => false,
-    finishDownloadedPlaybackWithoutMetadata: options.finishDownloadedPlaybackWithoutMetadata ?? (() => false),
-    scheduleDownloadedPlaybackFallback() {},
-    holdCurrentMedia: () => null,
-    settleDownloadedPlaybackFallback: () => false,
-    finishMetadataLoad() { this.isLoading = false; this.downloadedPlaybackWithoutMetadata = false },
-    getUnavailableVideoThumbnail: () => '',
-    hideVideoLikesAndDislikes: options.hideVideoLikesAndDislikes ?? true,
-    backendPreference: 'local',
-    backendFallback: options.backendFallback ?? false,
-    getVideoInformationInvidious: options.getVideoInformationInvidious,
-    t: options.t ?? (value => value),
-    showTabToast() {},
-  })
-  await load.call(watch)
+  const { watch, errors } = await loadLocalVideo(info, { ...options, avoidTranslation })
   assert.deepEqual(errors, options.expectedErrors ?? [])
   assert.equal(watch.errorMessage, options.expectedErrorMessage)
   assert.equal(watch.isLoading, false)
-  assert.equal(completed, true)
   assert.equal(watch.manifestSrc, options.expectedErrorMessage ? undefined : 'manifest')
   return watch
 }
@@ -297,25 +174,23 @@ test('removes the skeleton before community chapters finish loading', async () =
   }
 })
 
-for (const live of [false]) {
-  test(`loads popularity independently of hidden chapters for ${live ? 'live streams' : 'videos'}`, async () => {
-    const heatmap = new YTNodes.MacroMarkersListEntity({
-      markersList: {
-        markerType: 'MARKER_TYPE_HEATMAP',
-        markers: [{
-          startMillis: '1000', durationMillis: '1000', intensityScoreNormalized: 1
-        }]
-      }
-    }).toHeatmap()
-    const watch = await loadMetadata({
-      playability_status: { status: 'OK' },
-      basic_info: { title: 'Ready video', duration: 42, is_live: live, is_live_content: live },
-      page: [],
-      heat_map: heatmap
-    }, 'disabled', { watch: { hideChapters: true } })
-    assert.deepEqual(watch.videoPopularity, live ? [] : [{ startSeconds: 1, endSeconds: 2, intensity: 1 }])
-  })
-}
+test('loads popularity independently of hidden chapters', async () => {
+  const heatmap = new YTNodes.MacroMarkersListEntity({
+    markersList: {
+      markerType: 'MARKER_TYPE_HEATMAP',
+      markers: [{
+        startMillis: '1000', durationMillis: '1000', intensityScoreNormalized: 1
+      }]
+    }
+  }).toHeatmap()
+  const watch = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: { title: 'Ready video', duration: 42, is_live: false, is_live_content: false },
+    page: [],
+    heat_map: heatmap
+  }, 'disabled', { watch: { hideChapters: true } })
+  assert.deepEqual(watch.videoPopularity, [{ startSeconds: 1, endSeconds: 2, intensity: 1 }])
+})
 
 for (const change of ['none', 'navigation', 'reload', 'hide chapters']) {
   test(`handles late community chapters after ${change}`, async () => {
@@ -388,24 +263,22 @@ for (const response of [[], [{ title: 'Stale community chapter', startSeconds: 0
   })
 }
 
-for (const views of [undefined]) {
-  test(`loads player metadata without watch-page panels, view count ${views}`, async () => {
-    const watch = await loadMetadata({
-      playability_status: { status: 'OK' },
-      basic_info: { title: ' Video title ', view_count: views, channel_id: 'channel', author: 'Author', duration: 42 },
-      page: [],
-    })
-    assert.equal(watch.videoTitle, 'Video title')
-    assert.equal(watch.hasResolvedVideoTitle, true)
-    assert.equal(watch.videoViewCount, views ?? null)
-    assert.equal(watch.channelId, 'channel')
-    assert.equal(watch.channelName, 'Author')
-    assert.equal(watch.channelThumbnail, '')
-    assert.equal(watch.channelSubscriptionCountText, '')
-    assert.equal(watch.license, undefined)
-    assert.equal(watch.videoLengthSeconds, 42)
+test('loads player metadata without watch-page panels', async () => {
+  const watch = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: { title: ' Video title ', channel_id: 'channel', author: 'Author', duration: 42 },
+    page: [],
   })
-}
+  assert.equal(watch.videoTitle, 'Video title')
+  assert.equal(watch.hasResolvedVideoTitle, true)
+  assert.equal(watch.videoViewCount, null)
+  assert.equal(watch.channelId, 'channel')
+  assert.equal(watch.channelName, 'Author')
+  assert.equal(watch.channelThumbnail, '')
+  assert.equal(watch.channelSubscriptionCountText, '')
+  assert.equal(watch.license, undefined)
+  assert.equal(watch.videoLengthSeconds, 42)
+})
 
 for (const secondary of [{}, { owner: {} }, { owner: { author: {} } }]) {
   test(`loads partial watch-page panels ${JSON.stringify(secondary)}`, async () => {
@@ -591,15 +464,15 @@ test('retrieves a missing title from oEmbed', async () => {
 
 for (const state of ['cached', 'in flight']) {
   test(`reuses the ${state} original-language title request`, async () => {
-    const utils = await readFile(new URL('../../src/renderer/helpers/utils.js', import.meta.url), 'utf8')
-    const oembed = utils.slice(utils.indexOf('const OEMBED_CACHE_LIMIT')).replace(/^export /gm, '')
     let requests = 0
     let respond
     const response = new Promise(resolve => { respond = resolve })
-    const getOembedTitle = compileFunction(`${oembed}\nreturn getOembedTitle`, ['fetch'])(() => {
-      requests++
-      return response
-    })
+    const { getOembedTitle } = await loadModule('src/renderer/helpers/utils.js', {
+      fetch() {
+        requests++
+        return response
+      },
+    }, { shallow: true })
     // The video list starts this lookup for the original-language preference.
     const listTitle = getOembedTitle('testVideo01')
     const finish = () => respond({ ok: true, status: 200, json: async () => ({ title: 'Original title' }) })
@@ -693,20 +566,18 @@ test('tolerates omitted raw description-header fields after parsing', async () =
   assert.equal(watch.videoPublished, 0)
 })
 
-for (const original of [false]) {
-  test(`extracts plain-text chapters with the original-language preference ${original}`, async () => {
-    const content = descriptionPanel()
-    content.items[2] = new YTNodes.ExpandableVideoDescriptionBody({
-      attributedDescriptionBodyText: { content: '0:00 Intro & setup\n0:10 Main topic' },
-    })
-    const watch = await loadMetadata({
-      playability_status: { status: 'OK' },
-      basic_info: { short_description: original ? '0:00 Original chapter' : '' },
-      page: [{}, { engagement_panels: [{ panel_identifier: 'engagement-panel-structured-description', content }] }],
-    }, original ? 'entire_app' : 'disabled')
-    assert.deepEqual(watch.videoChapters.map(chapter => chapter.title), original ? ['Original chapter'] : ['Intro & setup', 'Main topic'])
+test('extracts plain-text chapters', async () => {
+  const content = descriptionPanel()
+  content.items[2] = new YTNodes.ExpandableVideoDescriptionBody({
+    attributedDescriptionBodyText: { content: '0:00 Intro & setup\n0:10 Main topic' },
   })
-}
+  const watch = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: { short_description: '' },
+    page: [{}, { engagement_panels: [{ panel_identifier: 'engagement-panel-structured-description', content }] }],
+  }, 'disabled')
+  assert.deepEqual(watch.videoChapters.map(chapter => chapter.title), ['Intro & setup', 'Main topic'])
+})
 
 test('parses links that YouTube shows as an icon and a label', () => {
   const video = '   • Example video, part <1> & more...  '

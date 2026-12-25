@@ -31,7 +31,7 @@ async function drag(session, target, distance) {
 
 const mode = 'phone'
 
-test(`${mode} tab sheet supports gestures and submenus`, { tag: '@scale' }, async ({ app, page }, testInfo) => {
+test(`${mode} tab sheet supports gestures and submenus`, { tag: '@scale' }, async ({ app, page }) => {
   await setWindowSize(app, page, { width: 375, height: 760 })
   await enableTabMenus(page, mode)
   await page.locator('.capacitorPhoneTabSwitcherButton').click()
@@ -53,94 +53,89 @@ test(`${mode} tab sheet supports gestures and submenus`, { tag: '@scale' }, asyn
   const list = menu.locator('.capacitorTabActionList')
   await expect(list).toHaveCSS('touch-action', 'pan-down')
   expect(await menu.evaluate(element => element.getBoundingClientRect().width)).toBeCloseTo(await page.evaluate(() => visualViewport.width), 0)
-  await testInfo.attach(`${mode} tab sheet`, { body: await page.screenshot(), contentType: 'image/png' })
   const session = await page.context().newCDPSession(page)
   await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
-  try {
-    // Hold beyond the flick interval so a pull above the flick-distance
-    // threshold settles without selecting the touched action.
-    await drag(session, menu.getByRole('menuitem', { name: 'Select Tab', exact: true }), 30)
-    await page.waitForTimeout(180)
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await settled(menu)
-    await expect(menu).toBeVisible()
-    await expect(page.locator('.capacitorPhoneTabRow input[type="checkbox"]')).toHaveCount(0)
-    await expect(menu).toHaveCSS('transform', 'none')
+  // Hold beyond the flick interval so a pull above the flick-distance
+  // threshold settles without selecting the touched action.
+  await drag(session, menu.getByRole('menuitem', { name: 'Select Tab', exact: true }), 30)
+  await page.waitForTimeout(180)
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await settled(menu)
+  await expect(menu).toBeVisible()
+  await expect(page.locator('.capacitorPhoneTabRow input[type="checkbox"]')).toHaveCount(0)
+  await expect(menu).toHaveCSS('transform', 'none')
 
-    await drag(session, menu.getByRole('menuitem', { name: 'Select Tab', exact: true }), 110)
-    await expect.poll(() => menu.evaluate(element => new DOMMatrixReadOnly(getComputedStyle(element).transform).m42)).toBeGreaterThan(80)
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await expect(menu).toHaveCount(0)
-    await expect(page.locator('.capacitorPhoneTabDialog')).toBeVisible()
+  await drag(session, menu.getByRole('menuitem', { name: 'Select Tab', exact: true }), 110)
+  await expect.poll(() => menu.evaluate(element => new DOMMatrixReadOnly(getComputedStyle(element).transform).m42)).toBeGreaterThan(80)
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(menu).toHaveCount(0)
+  await expect(page.locator('.capacitorPhoneTabDialog')).toBeVisible()
 
-    await open()
-    await setWindowSize(app, page, { width: 760, height: 375 })
-    await list.evaluate(element => { element.scrollTop = element.scrollHeight })
-    await expect.poll(() => list.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-    await expect(list).toHaveCSS('touch-action', 'pan-y')
-    await drag(session, menu.getByRole('menuitem', { name: 'Close Tab', exact: true }), 30)
-    // Hold before release so native scrolling does not fling while the
-    // following submenu assertion records its starting offset.
-    await page.waitForTimeout(180)
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await expect(menu).toHaveCSS('transform', 'none')
-    await expect(menu).toBeVisible()
-    await list.evaluate(element => { element.scrollTop = element.scrollHeight })
-    const scrollTop = await list.evaluate(element => element.scrollTop)
-    await menu.getByRole('menuitem', { name: 'Close Tabs', exact: true }).click()
-    await expect.poll(() => list.evaluate(element => element.scrollTop)).toBe(0)
-    await expect(list.locator('.os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)
-    await expect(list).toHaveCSS('touch-action', 'pan-down')
-    await page.keyboard.press('Escape')
-    await expect(menu.getByRole('menuitem', { name: 'Close Tabs', exact: true })).toBeFocused()
-    await expect.poll(() => list.evaluate(element => element.scrollTop)).toBeCloseTo(scrollTop, 0)
-    await expect(list).toHaveCSS('touch-action', 'pan-y')
-    // Enlarging the viewport removes overflow while the sheet stays open.
-    await list.evaluate(element => { element.scrollTop = element.scrollHeight })
-    await setWindowSize(app, page, { width: 375, height: 760 })
-    await expect.poll(() => list.evaluate(element => element.scrollTop)).toBe(0)
-    await expectScrollAtRenderedEnd(list)
-    await expect(list.locator('.os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)
-    await expect(list).toHaveCSS('touch-action', 'pan-down')
-    await setWindowSize(app, page, { width: 760, height: 375 })
-    await list.evaluate(element => { element.scrollTop = element.scrollHeight })
-    await expect.poll(() => list.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-    await expect(list.locator('.os-scrollbar-vertical')).not.toHaveClass(/os-scrollbar-unusable/)
-    // The fixed handle dismisses even when the list is scrolled.
-    await drag(session, handle, 100)
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await expect(menu).toHaveCount(0)
+  await open()
+  await setWindowSize(app, page, { width: 760, height: 375 })
+  await list.evaluate(element => { element.scrollTop = element.scrollHeight })
+  await expect.poll(() => list.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+  await expect(list).toHaveCSS('touch-action', 'pan-y')
+  await drag(session, menu.getByRole('menuitem', { name: 'Close Tab', exact: true }), 30)
+  // Hold before release so native scrolling does not fling while the
+  // following submenu assertion records its starting offset.
+  await page.waitForTimeout(180)
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(menu).toHaveCSS('transform', 'none')
+  await expect(menu).toBeVisible()
+  await list.evaluate(element => { element.scrollTop = element.scrollHeight })
+  const scrollTop = await list.evaluate(element => element.scrollTop)
+  await menu.getByRole('menuitem', { name: 'Close Tabs', exact: true }).click()
+  await expect.poll(() => list.evaluate(element => element.scrollTop)).toBe(0)
+  await expect(list.locator('.os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)
+  await expect(list).toHaveCSS('touch-action', 'pan-down')
+  await page.keyboard.press('Escape')
+  await expect(menu.getByRole('menuitem', { name: 'Close Tabs', exact: true })).toBeFocused()
+  await expect.poll(() => list.evaluate(element => element.scrollTop)).toBeCloseTo(scrollTop, 0)
+  await expect(list).toHaveCSS('touch-action', 'pan-y')
+  // Enlarging the viewport removes overflow while the sheet stays open.
+  await list.evaluate(element => { element.scrollTop = element.scrollHeight })
+  await setWindowSize(app, page, { width: 375, height: 760 })
+  await expect.poll(() => list.evaluate(element => element.scrollTop)).toBe(0)
+  await expectScrollAtRenderedEnd(list)
+  await expect(list.locator('.os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)
+  await expect(list).toHaveCSS('touch-action', 'pan-down')
+  await setWindowSize(app, page, { width: 760, height: 375 })
+  await list.evaluate(element => { element.scrollTop = element.scrollHeight })
+  await expect.poll(() => list.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+  await expect(list.locator('.os-scrollbar-vertical')).not.toHaveClass(/os-scrollbar-unusable/)
+  // The fixed handle dismisses even when the list is scrolled.
+  await drag(session, handle, 100)
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(menu).toHaveCount(0)
 
-    await open()
-    await menu.getByRole('menuitem', { name: 'Close Tabs', exact: true }).click()
-    await drag(session, handle, 100)
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await expect(menu).toHaveCount(0)
+  await open()
+  await menu.getByRole('menuitem', { name: 'Close Tabs', exact: true }).click()
+  await drag(session, handle, 100)
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(menu).toHaveCount(0)
 
-    await open()
-    const exit = await menu.evaluate(element => {
-      element.parentElement.querySelector(':scope > [data-bottom-sheet-backdrop]').click()
-      return new Promise(resolve => requestAnimationFrame(() => {
-        resolve({
-          retained: element.isConnected,
-          sliding: element.getAnimations().some(animation => animation.effect.getKeyframes().at(-1).transform === 'translateY(100%)'),
-          rows: element.querySelectorAll('button').length
-        })
-      }))
-    })
-    expect(exit.retained).toBe(true)
-    expect(exit.sliding).toBe(true)
-    expect(exit.rows).toBeGreaterThan(0)
-    await expect(menu).toHaveCount(0)
+  await open()
+  const exit = await menu.evaluate(element => {
+    element.parentElement.querySelector(':scope > [data-bottom-sheet-backdrop]').click()
+    return new Promise(resolve => requestAnimationFrame(() => {
+      resolve({
+        retained: element.isConnected,
+        sliding: element.getAnimations().some(animation => animation.effect.getKeyframes().at(-1).transform === 'translateY(100%)'),
+        rows: element.querySelectorAll('button').length
+      })
+    }))
+  })
+  expect(exit.retained).toBe(true)
+  expect(exit.sliding).toBe(true)
+  expect(exit.rows).toBeGreaterThan(0)
+  await expect(menu).toHaveCount(0)
 
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    await open()
-    await drag(session, handle, 100)
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await expect(menu).toHaveCount(0)
-  } finally {
-    await session.detach()
-  }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open()
+  await drag(session, handle, 100)
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(menu).toHaveCount(0)
 })
 
 test(`${mode} tab sheet restores keyboard focus and keeps long-title actions reachable`, { tag: '@scale' }, async ({ app, page }) => {

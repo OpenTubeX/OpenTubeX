@@ -1,4 +1,4 @@
-import { isYouTubeSubtitleUrl } from '../../../youtubeSubtitle.js'
+import { isYouTubeSubtitleUrl, srtToWebVtt, toTimedAutomaticCaptionUrl } from '../../../youtubeSubtitle.js'
 import { isLiteBuild } from '../ytDlpCapabilities.js'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses.js'
 import { getCaptionTranslationLanguage, getTranslatedCaptionUrl } from './captionTranslation.js'
@@ -107,16 +107,13 @@ async function getAuthenticatedSubtitleUrl(url, getters, bridge) {
   }
   if (!bridge) return url
 
-  const result = await bridge.ytDlpGetSubtitle(url)
+  const requestUrl = toTimedAutomaticCaptionUrl(url)
+  const result = await bridge.ytDlpGetSubtitle(requestUrl)
   if (result === null) return url
   if (typeof result !== 'string') throw new Error(result.error)
   const params = new URL(url).searchParams
   // The WebVTT parser also reads YouTube's srv3 captions (`youtubeTimedText.js`)
   const mimeType = params.get('fmt') === 'srt' ? 'text/srt' : 'text/vtt'
-  // The data URL hides the YouTube URL from Shaka's response filter, so apply
-  // its automatic-caption positioning correction before handing over the text.
-  const text = params.get('fmt') === 'vtt' && params.get('caps') === 'asr' && params.get('kind') === 'asr'
-    ? result.replaceAll(/ align:start position:(?:10)?0%$/gm, '')
-    : result
+  const text = requestUrl === url ? result : srtToWebVtt(result)
   return `data:${mimeType};charset=utf-8,${encodeURIComponent(text)}`
 }

@@ -294,25 +294,23 @@ for (const fallbackEnabled of [false, true]) {
   })
 }
 
-for (const defaultEngine of ['yt-dlp']) {
-  test(`disabled playback-engine fallback leaves authenticated retry manual with ${defaultEngine} as default`, async ({ app, page }) => {
-    await mockPlayableWatchPage(app, page)
-    await openMockedVideo(page)
-    await choosePickerPaths(app, page, { ytDlpPlaybackCookiesPath: '/tmp/test-cookies.txt' })
-    const watchView = await watchViewHandle(page)
-    const result = await watchView.evaluate(async (view, selectedEngine) => {
-      await view.$store.dispatch('updatePlaybackEngineFallback', false)
-      await view.$store.dispatch('updateVideoPlaybackEngine', selectedEngine)
-      view.playbackEngineFallbackTarget = 'built-in'
-      await view.$store.dispatch('updateYtDlpPlaybackAuthMode', 'file')
-      let cacheAttempts = 0
-      view.tryCachedRestrictedPlayback = async () => { cacheAttempts++ }
-      view.setRestrictedPlaybackError('age')
-      return { cacheAttempts, engine: view.activePlaybackEngine, canRetry: view.canTryRestrictedPlaybackWithCookies }
-    }, defaultEngine)
-    expect(result).toEqual({ cacheAttempts: 0, engine: 'built-in', canRetry: true })
-  })
-}
+test('disabled playback-engine fallback leaves authenticated retry manual with yt-dlp as default', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  await openMockedVideo(page)
+  await choosePickerPaths(app, page, { ytDlpPlaybackCookiesPath: '/tmp/test-cookies.txt' })
+  const watchView = await watchViewHandle(page)
+  const result = await watchView.evaluate(async (view, selectedEngine) => {
+    await view.$store.dispatch('updatePlaybackEngineFallback', false)
+    await view.$store.dispatch('updateVideoPlaybackEngine', selectedEngine)
+    view.playbackEngineFallbackTarget = 'built-in'
+    await view.$store.dispatch('updateYtDlpPlaybackAuthMode', 'file')
+    let cacheAttempts = 0
+    view.tryCachedRestrictedPlayback = async () => { cacheAttempts++ }
+    view.setRestrictedPlaybackError('age')
+    return { cacheAttempts, engine: view.activePlaybackEngine, canRetry: view.canTryRestrictedPlaybackWithCookies }
+  }, 'yt-dlp')
+  expect(result).toEqual({ cacheAttempts: 0, engine: 'built-in', canRetry: true })
+})
 
 test('offline WebKit errors retain the player and reconnect restores error handling', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
@@ -832,7 +830,7 @@ test('a stale yt-dlp rejection probe preserves a newer cache entry', async ({ ap
 })
 
 for (const posterAvailable of [true, false]) {
-  test(`yt-dlp 403 recovery keeps the player height with poster ${posterAvailable ? 'available' : 'unavailable'}`, { tag: '@scale' }, async ({ app, page }, testInfo) => {
+  test(`yt-dlp 403 recovery keeps the player height with poster ${posterAvailable ? 'available' : 'unavailable'}`, { tag: '@scale' }, async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     if (posterAvailable) {
       // A 4:3 poster must not change the playing video's 16:9 geometry.
@@ -877,10 +875,6 @@ for (const posterAvailable of [true, false]) {
     await expect(player.locator('.countdownPoster img:not(.retryImagePlaceholder)')).toHaveAttribute('src', /i\.ytimg\.com/)
     const during = await player.boundingBox()
     expect(Math.abs(during.height - before.height)).toBeLessThanOrEqual(1)
-    await testInfo.attach('player-during-teardown', {
-      body: await player.screenshot(),
-      contentType: 'image/png'
-    })
 
     await page.evaluate(() => { window.__releasePlayerTeardown() })
     const placeholder = page.locator('.streamPlaceholder')

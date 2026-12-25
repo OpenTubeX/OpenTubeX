@@ -187,6 +187,10 @@ for (const audioOnly of [false, true]) {
     for (const distance of [30, 60, 100, 150]) {
       await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, y: point.y + distance }] })
     }
+    // Rest the finger before lifting it. Chromium drops the click of a tap that
+    // follows a swipe released at full speed within about a second.
+    await new Promise(resolve => setTimeout(resolve, 150))
+    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, y: point.y + 151 }] })
     await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
     await expect(page).toHaveURL(/#\/channel\/UC-title-test/)
     await expect(player).toHaveClass(/mobileMiniBar/)
@@ -221,6 +225,13 @@ test('fullscreen comment avatar navigation opens the channel and docks the same 
   // The stubbed comment, whose author has no thumbnail to load.
   const destination = await link.getAttribute('href')
   assert.equal(destination, '#/channel/UC-test-commenter')
+  // The comments still move while their panel opens, and a tap at the avatar's earlier place misses it.
+  let place = null
+  await expect.poll(async () => {
+    const previous = place
+    place = JSON.stringify(await avatar.boundingBox())
+    return place === previous
+  }, { timeout: 30_000, intervals: [150] }).toBe(true)
   await tap(avatar)
   await expect(page).toHaveURL(`https://localhost/${destination}`)
   await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true)

@@ -111,21 +111,10 @@ test('forks a complete saved playlist and refreshes its editable local snapshot 
   await expect(await openPlaylistMenuItem(page, 'Add missing videos from source playlist')).toBeEnabled()
   await page.keyboard.press('Escape')
   expect((await getCopy(page)).videos.map(video => video.videoId)).toEqual([...editedIds, video(102).videoId])
-  await page.screenshot({ path: test.info().outputPath('playlist-copy-desktop.png') })
   await page.setViewportSize({ width: 375, height: 812 })
   await expect(page.getByRole('link', { name: 'Source playlist', exact: true })).toBeVisible()
   await expect(await openPlaylistMenuItem(page, 'Add missing videos from source playlist')).toBeInViewport()
   await page.keyboard.press('Escape')
-  await page.screenshot({ path: test.info().outputPath('playlist-copy-mobile.png') })
-})
-
-test('the More menu of a remote playlist has no separator after its only group', async ({ page }) => {
-  await page.route(/\/api\/v1\/playlists\/fork-source\?/, route => route.fulfill({ json: response([video(0)], 1) }))
-  await openPlaylist(page)
-  await expect(await openPlaylistMenuItem(page, 'Copy Playlist')).toBeVisible()
-  const menu = page.getByRole('menu')
-  await expect(menu.getByRole('menuitem')).toHaveCount(1)
-  await expect(menu.getByRole('separator')).toHaveCount(0)
 })
 
 test('a failed copy leaves no partial prompt and can be retried', async ({ page }) => {

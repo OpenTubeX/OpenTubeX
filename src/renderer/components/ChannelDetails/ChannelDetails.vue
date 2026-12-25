@@ -570,7 +570,7 @@ function focusTab(currentTab, event) {
   const index = visibleTabs.indexOf(currentTab)
 
   // focus left or right tab with wrap around
-  const tab = (event.key === 'ArrowLeft')
+  const tab = (event.key === 'ArrowLeft') !== (getComputedStyle(event.currentTarget).direction === 'rtl')
     ? visibleTabs[(index > 0 ? index : visibleTabs.length) - 1]
     : visibleTabs[(index + 1) % visibleTabs.length]
 

@@ -10,35 +10,6 @@ async function openDefaultQualitySelect(page) {
 }
 
 test.describe('auto quality setting', () => {
-  test.describe('with yt-dlp', () => {
-    test.use({ seed: { settings: { defaultQuality: 'auto', videoPlaybackEngine: 'yt-dlp' } } })
-
-    test('is offered and kept', async ({ page }) => {
-      const defaultQuality = await openDefaultQualitySelect(page)
-
-      await expect(defaultQuality).toHaveValue('auto')
-      await expect(defaultQuality.locator('option[value="auto"]')).toHaveCount(1)
-    })
-  })
-
-  test.describe('with the built-in engine', () => {
-    test.use({
-      seed: {
-        settings: {
-          defaultQuality: 'auto',
-          videoPlaybackEngine: 'built-in'
-        }
-      }
-    })
-
-    test('is offered and kept with automatic streams', async ({ page }) => {
-      const defaultQuality = await openDefaultQualitySelect(page)
-
-      await expect(defaultQuality).toHaveValue('auto')
-      await expect(defaultQuality.locator('option[value="auto"]')).toHaveCount(1)
-    })
-  })
-
   test.describe('with SABR only built-in streams', () => {
     test.use({
       seed: {

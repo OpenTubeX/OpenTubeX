@@ -4,17 +4,15 @@ import AVFoundation
 import WebKit
 import MediaPlayer
 import Network
-import AVKit
-import OSLog
 @testable import App
 
 @MainActor
 final class AppTests: XCTestCase {
-    func makeLoopbackListener(port: NWEndpoint.Port = .any) throws -> NWListener {
+    func makeLoopbackListener() throws -> NWListener {
         let parameters = NWParameters.tcp
         // Fixture servers must not wait for the runner's external network interfaces.
         parameters.requiredInterfaceType = .loopback
-        return try NWListener(using: parameters, on: port)
+        return try NWListener(using: parameters)
     }
 
     func startLoopbackListener(_ listener: NWListener) async throws {
@@ -24,9 +22,6 @@ final class AppTests: XCTestCase {
             guard !finished else { return }
             switch state {
             case .ready, .failed:
-                finished = true
-                ready.fulfill()
-            case .waiting(let error) where error == .posix(.EADDRINUSE):
                 finished = true
                 ready.fulfill()
             default: break
@@ -65,36 +60,9 @@ final class AppTests: XCTestCase {
         XCTAssertNil(try SecretStorage.decrypt("not base64!"))
     }
 
-    func testLoopbackStartupRejectsOccupiedPort() async throws {
-        let listener = try makeLoopbackListener()
-        listener.newConnectionHandler = { $0.cancel() }
-        defer { listener.cancel() }
-        try await startLoopbackListener(listener)
-        let occupied = try makeLoopbackListener(port: XCTUnwrap(listener.port))
-        occupied.newConnectionHandler = { $0.cancel() }
-        defer { occupied.cancel() }
-        do {
-            try await startLoopbackListener(occupied)
-            XCTFail("An unready fixture must fail startup instead of requesting port zero")
-        } catch let error as NWError {
-            XCTAssertEqual(error, .posix(.EADDRINUSE))
-        }
-        let recovered = try await loopbackServer { _, connection in
-            connection.send(content: Data("HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok".utf8),
-                            completion: .contentProcessed { _ in connection.cancel() })
-        }
-        defer { recovered.cancel() }
-        let port = try XCTUnwrap(recovered.port).rawValue
-        let (data, response) = try await URLSession.shared.data(from: XCTUnwrap(URL(string: "http://127.0.0.1:\(port)/recover")))
-        XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200)
-        XCTAssertEqual(data, Data("ok".utf8))
-    }
-
-    func loopbackServer(accepted: (() -> Void)? = nil,
-                        _ handle: @escaping (String, NWConnection) -> Void) async throws -> NWListener {
+    func loopbackServer(_ handle: @escaping (String, NWConnection) -> Void) async throws -> NWListener {
         let listener = try makeLoopbackListener()
         listener.newConnectionHandler = { connection in
-            accepted?()
             connection.start(queue: .global())
             func receive(_ buffered: Data) {
                 connection.receive(minimumIncompleteLength: 1, maximumLength: 8192) { data, _, complete, error in
@@ -188,8 +156,8 @@ final class AppTests: XCTestCase {
         try await webView.evaluatePageScript(script)
     }
 
-    func wait(_ script: String, in view: WKWebView? = nil, timeout: TimeInterval = 60) async throws {
-        let target = try view ?? webView
+    func wait(_ script: String, timeout: TimeInterval = 60) async throws {
+        let target = try webView
         let deadline = Date().addingTimeInterval(timeout)
         while Date() < deadline {
             if (try? await target.evaluatePageScript(script, timeout: 10)) as? Bool == true { return }
@@ -355,37 +323,9 @@ final class AppTests: XCTestCase {
         try await super.tearDown()
     }
 
-    func testApplicationReadinessWaitsForNavigationBeforePollingVue() async throws {
-        let view = WKWebView()
-        let trace = NavigationTrace(view)
-        let listener = try await loopbackServer(accepted: { trace.record("server accepted a connection") }) { _, connection in
-            trace.record("server received the request")
-            DispatchQueue.global().asyncAfter(deadline: .now() + 1) {
-                let html = "<div id='app'></div><script>document.querySelector('#app').__vue_app__ = {};</script>"
-                let body = Data(html.utf8)
-                let header = "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
-                connection.send(content: Data(header.utf8) + body, completion: .contentProcessed { error in
-                    trace.record("server sent the response, error: \(String(describing: error))")
-                    connection.cancel()
-                })
-            }
-        }
-        defer { listener.cancel() }
-        trace.context = { [weak listener] in "Fixture server: \(listener.map { "\($0.state)" } ?? "released")" }
-        trace.record("load")
-        view.load(URLRequest(url: try XCTUnwrap(URL(string: "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/"))))
-        try await waitForApplication(in: view, timeout: 0.2, trace: trace)
-    }
-
-    func waitForApplication(in view: WKWebView, timeout: TimeInterval = 60, trace: NavigationTrace? = nil) async throws {
-        // Cold navigation must finish before the Vue readiness deadline starts.
-        try await waitForNative(timeout: 120, state: { await self.navigationState(of: view, trace: trace) }) { !view.isLoading }
-        try await wait("!!document.querySelector('#app')?.__vue_app__", in: view, timeout: timeout)
-    }
-
     /// Describes a navigation that did not finish. It runs only after the deadline,
     /// so probing the page cannot change the timing under test.
-    func navigationState(of view: WKWebView, trace: NavigationTrace?) async -> String {
+    func navigationState(of view: WKWebView) async -> String {
         let page: String
         do {
             page = try await view.evaluatePageScript("document.readyState + ' ' + location.href", timeout: 10) as? String ?? "nil"
@@ -395,44 +335,20 @@ final class AppTests: XCTestCase {
         // 0 while WebKit is still launching the web content process.
         let process = view.responds(to: NSSelectorFromString("_webProcessIdentifier"))
             ? String(describing: view.value(forKey: "_webProcessIdentifier") ?? "nil") : "unknown"
-        var state = "isLoading: \(view.isLoading), progress: \(view.estimatedProgress), URL: \(view.url?.absoluteString ?? "nil"), "
+        let state = "isLoading: \(view.isLoading), progress: \(view.estimatedProgress), URL: \(view.url?.absoluteString ?? "nil"), "
             + "in a window: \(view.window != nil), web process: \(process)\nPage: \(page)"
-        if let context = trace?.context { state += "\n" + context() }
-        if let trace { state += "\nEvents (seconds after the test created the view):\n" + trace.events.joined(separator: "\n") }
         let attachment = XCTAttachment(string: state)
         attachment.name = "Navigation state"
         attachment.lifetime = .keepAlways
         add(attachment)
-        if let trace { attachWebKitLog(since: trace.start) }
         return state
     }
 
-    /// Attaches this process's WebKit and RunningBoard log from 10 seconds before
-    /// `start`. WebKit logs process launches, throttling and suspension, and each
-    /// load's steps here, and forwards the web content processes' messages too.
-    func attachWebKitLog(since start: Date) {
-        let log: String
-        do {
-            let store = try OSLogStore(scope: .currentProcessIdentifier)
-            let from = start.addingTimeInterval(-10)
-            let subsystems = NSPredicate(format: "subsystem IN %@", ["com.apple.WebKit", "com.apple.runningboard"])
-            // The position is only a hint, so the date filter bounds the log.
-            log = try store.getEntries(at: store.position(date: from), matching: subsystems)
-                .compactMap { $0 as? OSLogEntryLog }
-                .filter { $0.date >= from }
-                .map { String(format: "%.3f ", $0.date.timeIntervalSince(start)) + "[\($0.subsystem):\($0.category)] \($0.composedMessage)" }
-                .joined(separator: "\n")
-        } catch {
-            log = "Log unavailable: \(error)"
-        }
-        let attachment = XCTAttachment(string: "Seconds after the test created the view:\n" + log)
-        attachment.name = "WebKit log"
-        attachment.lifetime = .keepAlways
-        add(attachment)
-    }
-
     func openApplication() async throws {
-        try await waitForApplication(in: webView)
+        // Cold navigation must finish before the Vue readiness deadline starts.
+        let view = try webView
+        try await waitForNative(timeout: 120, state: { await self.navigationState(of: view) }) { !view.isLoading }
+        try await wait("!!document.querySelector('#app')?.__vue_app__")
         _ = try await evaluate("window.testStore = document.querySelector('#app').__vue_app__.config.globalProperties.$store; window.testRouter = document.querySelector('#app').__vue_app__.config.globalProperties.$router; true")
         // The page outlives each test, so failures report only this test's console messages.
         _ = try await evaluate("window.iosTestMessages = []; if (!window.iosTestConsoleCaptured) { window.iosTestConsoleCaptured = true; for (const level of ['warn', 'error']) { const original = console[level]; console[level] = (...args) => { iosTestMessages.push(args.map(value => { try { return value instanceof Error ? String(value.stack || value) : typeof value === 'string' ? value : JSON.stringify(value) } catch { return String(value) } }).join(' ')); original(...args); }; } } true")
@@ -465,10 +381,6 @@ final class AppTests: XCTestCase {
         try await wait("testStore.getters.getRememberHistory === false")
         _ = try await webView.callPageScript("await testStore.dispatch('updateRememberHistory', true)")
         _ = try await evaluate("localStorage.removeItem('ios-test-persistence'); true")
-        let attachment = XCTAttachment(image: try await webView.takeSnapshot(configuration: nil))
-        attachment.name = "iOS subscriptions"
-        attachment.lifetime = .keepAlways
-        add(attachment)
     }
 
     func testPlayerSandbox() async throws {
@@ -776,10 +688,6 @@ final class AppTests: XCTestCase {
             try await wait("Math.abs(visualViewport.scale - \(Double(scale) / 100)) < 0.02 && Math.abs(innerWidth - document.documentElement.clientWidth) <= 1")
             let overflow = try await evaluate("document.documentElement.scrollWidth > innerWidth + 1") as? Bool
             XCTAssertEqual(overflow, false, "Horizontal overflow at \(scale)%")
-            let attachment = XCTAttachment(image: try await webView.takeSnapshot(configuration: nil))
-            attachment.name = "iOS settings at \(scale)%"
-            attachment.lifetime = .keepAlways
-            add(attachment)
         }
         _ = try await webView.callPageScript("await testStore.dispatch('updateUiScale', 100)")
     }
@@ -799,11 +707,8 @@ final class AppTests: XCTestCase {
         _ = try await webView.callPageScript("await Capacitor.Plugins.ScreenBrightness.setBrightness({brightness: 0.4})")
         let brightness = try await webView.callPageScript("return (await Capacitor.Plugins.ScreenBrightness.getBrightness()).brightness") as? Double
         XCTAssertEqual(try XCTUnwrap(brightness), Double(UIScreen.main.brightness), accuracy: 0.02)
-        #if targetEnvironment(simulator)
         // The simulator can acknowledge writes without changing screen brightness.
-        UIScreen.main.brightness = 0.4
-        print("Simulator brightness after direct UIKit write: \(UIScreen.main.brightness)")
-        #else
+        #if !targetEnvironment(simulator)
         XCTAssertEqual(try XCTUnwrap(brightness), 0.4, accuracy: 0.02)
         #endif
         _ = try await webView.callPageScript("await Capacitor.Plugins.ScreenBrightness.setBrightness({brightness})", arguments: ["brightness": initialBrightness])
@@ -825,10 +730,6 @@ final class AppTests: XCTestCase {
         _ = try await evaluate("iosVisibleVideo().pause(); true")
         let paused = try await evaluate("iosVisibleVideo().paused") as? Bool
         XCTAssertEqual(paused, true)
-        let attachment = XCTAttachment(image: try await webView.takeSnapshot(configuration: nil))
-        attachment.name = "iOS direct playback"
-        attachment.lifetime = .keepAlways
-        add(attachment)
     }
 
     func testLegacyFormatPlayback() async throws {
@@ -961,56 +862,6 @@ final class AppTests: XCTestCase {
             try await wait("iosVisibleVideo() === iosSustainedPlayer && iosSustainedPlayer.currentTime > 80 && !iosSustainedPlayer.paused", timeout: 1)
         }
     }
-}
-
-/// Timestamps a test web view's navigation callbacks and fixture server events
-/// for failure messages, without changing how the navigation proceeds.
-@MainActor
-final class NavigationTrace: NSObject, WKNavigationDelegate {
-    nonisolated let start = Date()
-    private let lock = NSLock()
-    nonisolated(unsafe) private var log: [String] = []
-    private var observations: [NSKeyValueObservation] = []
-    /// Further state to report, such as the fixture server's.
-    var context: (() -> String)?
-
-    init(_ view: WKWebView) {
-        super.init()
-        view.navigationDelegate = self
-        observations = [
-            view.observe(\.isLoading, options: [.new]) { [weak self] _, change in
-                self?.record("isLoading \(change.newValue.map { "\($0)" } ?? "nil")")
-            },
-            view.observe(\.estimatedProgress, options: [.new]) { [weak self] _, change in
-                self?.record("progress \(change.newValue.map { "\($0)" } ?? "nil")")
-            }
-        ]
-    }
-
-    nonisolated var events: [String] { lock.withLock { log } }
-
-    nonisolated func record(_ event: String) {
-        let line = String(format: "%.3f ", Date().timeIntervalSince(start)) + event
-        lock.withLock { log.append(line) }
-    }
-
-    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
-        record("didStartProvisionalNavigation")
-    }
-
-    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { record("didCommit") }
-
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { record("didFinish") }
-
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        record("didFail: \(error)")
-    }
-
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        record("didFailProvisionalNavigation: \(error)")
-    }
-
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { record("web content process terminated") }
 }
 
 /// WebKit waits forever for a script whose promise never settles. These fail

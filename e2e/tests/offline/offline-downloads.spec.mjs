@@ -312,7 +312,7 @@ for (const mobile of [false, true]) {
       }
     })
 
-    test('adds saved audio and available playlist videos to the queue and plays them offline', async ({ app, page }, testInfo) => {
+    test('adds saved audio and available playlist videos to the queue and plays them offline', async ({ app, page }) => {
       if (mobile) await setWindowSize(app, page, { width: 480, height: 850 })
       await page.context().route(/^https?:/, route => route.abort('internetdisconnected'))
       await page.evaluate(() => {
@@ -334,7 +334,6 @@ for (const mobile of [false, true]) {
       await expect.poll(() => page.evaluate(() => window.$store.getters.getWatchQueueLength)).toBe(3)
       const downloadsDialog = page.getByRole('dialog', { name: 'Downloads', exact: true })
       await expect(downloadsDialog).toBeVisible()
-      await downloadsDialog.screenshot({ path: testInfo.outputPath('download-queue.png') })
       await downloadsDialog.getByRole('button', { name: 'Close', exact: true }).click()
 
       await goTo(page, 'home')
@@ -415,24 +414,21 @@ for (const mobile of [false, true]) {
       })
     }
 
-    test('clearing a download removes all its queued copies', async ({ app, page }) => {
-      if (mobile) {
-        await setWindowSize(app, page, { width: 480, height: 850 })
-        await page.getByRole('button', { name: 'Quick settings', exact: true }).click()
-        await page.getByRole('button', { name: 'Downloads', exact: true }).click()
-      } else {
+    // Clearing a download takes the same path on phones.
+    if (!mobile) {
+      test('clearing a download removes all its queued copies', async ({ page }) => {
         await goTo(page, 'downloads')
-      }
-      const audio = page.locator('.downloadRow').filter({ hasText: 'Downloaded audio' })
-      await audio.getByRole('button', { name: 'Add to Queue', exact: true }).click()
-      await audio.getByRole('button', { name: 'Add to Queue', exact: true }).click()
-      await page.locator('.downloadRow').filter({ hasText: 'Downloaded playlist' }).getByRole('button', { name: 'Add to Queue', exact: true }).click()
-      const queuedIds = () => page.evaluate(() => window.$store.getters.getWatchQueue.map(video => video.route.query.downloadId))
-      await expect.poll(queuedIds).toEqual(['2', '2', '3', '3'])
-      await audio.getByRole('button', { name: 'Clear From List', exact: true }).click()
-      await expect(audio).toHaveCount(0)
-      await expect.poll(queuedIds).toEqual(['3', '3'])
-    })
+        const audio = page.locator('.downloadRow').filter({ hasText: 'Downloaded audio' })
+        await audio.getByRole('button', { name: 'Add to Queue', exact: true }).click()
+        await audio.getByRole('button', { name: 'Add to Queue', exact: true }).click()
+        await page.locator('.downloadRow').filter({ hasText: 'Downloaded playlist' }).getByRole('button', { name: 'Add to Queue', exact: true }).click()
+        const queuedIds = () => page.evaluate(() => window.$store.getters.getWatchQueue.map(video => video.route.query.downloadId))
+        await expect.poll(queuedIds).toEqual(['2', '2', '3', '3'])
+        await audio.getByRole('button', { name: 'Clear From List', exact: true }).click()
+        await expect(audio).toHaveCount(0)
+        await expect.poll(queuedIds).toEqual(['3', '3'])
+      })
+    }
   })
 }
 
@@ -519,7 +515,7 @@ test.describe('playlist in the mini player', () => {
   }
 })
 
-test.describe('mobile downloaded audio mini player', { tag: '@scale' }, () => {
+test.describe('mobile downloaded audio mini player', () => {
   const audioPath = path.join(repoRoot, 'e2e/fixtures/media/demo-audio.mp3')
   const audioDownload = (id, videoId, title) => ({
     id,
@@ -595,7 +591,7 @@ test.describe('mobile downloaded audio mini player', { tag: '@scale' }, () => {
     await expect.poll(() => video.evaluate(element => !element.paused)).toBe(true)
   })
 
-  test('scrolling, navigation and swiping dock local audio and preserve playback', async ({ app, page }) => {
+  test('scrolling, navigation and swiping dock local audio and preserve playback', { tag: '@scale' }, async ({ app, page }) => {
     const row = await openPhoneDownloads(app, page)
     await row('Downloaded audio').getByRole('button', { name: 'Play download', exact: true }).click()
     await expect.poll(() => page.locator('.ftVideoPlayer video').evaluate(element => element.readyState)).toBeGreaterThanOrEqual(2)
@@ -632,22 +628,16 @@ test.describe('mobile downloaded audio mini player', { tag: '@scale' }, () => {
     const bounds = await player.boundingBox()
     const start = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
     const session = await page.context().newCDPSession(page)
-    try {
-      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
-      for (const distance of [30, 60, 100, 160]) {
-        await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...start, y: start.y + distance }] })
-      }
-      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-      await expect(player).toHaveClass(/mobileMiniBar/)
-      await expect(page).toHaveURL(/#\/subscriptions/)
-      await settle()
-      await expect(player.locator('.countdownPoster img')).toBeVisible()
-      expect(await originalVideo.evaluate(element => element === document.querySelector('.ftVideoPlayer video') && !element.paused)).toBe(true)
-    } finally {
-      await session.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] }).catch(() => {})
-      await session.detach()
-      await originalVideo.dispose()
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
+    for (const distance of [30, 60, 100, 160]) {
+      await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...start, y: start.y + distance }] })
     }
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect(player).toHaveClass(/mobileMiniBar/)
+    await expect(page).toHaveURL(/#\/subscriptions/)
+    await settle()
+    await expect(player.locator('.countdownPoster img')).toBeVisible()
+    expect(await originalVideo.evaluate(element => element === document.querySelector('.ftVideoPlayer video') && !element.paused)).toBe(true)
   })
 })
 

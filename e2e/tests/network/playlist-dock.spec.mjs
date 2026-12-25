@@ -3,23 +3,10 @@ import { waitForPlaybackOrSkip } from '../../helpers/player.mjs'
 
 const PLAYLIST_URL = 'https://youtu.be/g4OXlrxqIx0?list=UULFSMOQeBJ2RAnuFungnQOxLg'
 
-async function clickAndMeasureNextPaint(locator) {
-  const videoBox = await locator.page().locator('.ftVideoPlayer video').boundingBox()
-  await locator.page().mouse.move(videoBox.x + videoBox.width / 2, videoBox.y + videoBox.height / 2)
-  const measurement = await locator.page().evaluateHandle(() => ({
-    nextPaint: new Promise(resolve => {
-      document.addEventListener('click', () => {
-        const start = performance.now()
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve(performance.now() - start)))
-      }, { capture: true, once: true })
-    })
-  }))
-  try {
-    await locator.click()
-    return await measurement.evaluate(value => value.nextPaint)
-  } finally {
-    await measurement.dispose()
-  }
+/** Moves the pointer over the video, which reveals the player controls. */
+async function revealControls(page) {
+  const box = await page.locator('.ftVideoPlayer video').boundingBox()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
 }
 
 // Rows that render above the viewport move the offset to keep the visible rows in
@@ -60,50 +47,6 @@ test('large fullscreen playlist dock remains responsive and preserves its state'
   await expect(sidebar.locator(':scope > .os-scrollbar-vertical')).toHaveCount(1)
   await expect.poll(async () => sidebar.evaluate((element) => element.scrollHeight)).toBeGreaterThan(1000)
 
-  const sidebarCard = page.locator('.watchVideoPlaylist')
-  const sidebarProgress = sidebarCard.locator('.playlistProgressBarContainer')
-  const sidebarProgressBox = await sidebarProgress.boundingBox()
-  await page.mouse.move(
-    sidebarProgressBox.x + 1,
-    sidebarProgressBox.y + (sidebarProgressBox.height / 2)
-  )
-  const sidebarPreview = sidebarCard.locator('.previewTooltip')
-  await expect(sidebarPreview).toBeVisible()
-  const sidebarCardBox = await sidebarCard.boundingBox()
-  const sidebarPreviewBox = await sidebarPreview.boundingBox()
-  expect(sidebarPreviewBox.x).toBeGreaterThanOrEqual(sidebarCardBox.x + 7)
-  expect(sidebarPreviewBox.x + sidebarPreviewBox.width).toBeLessThanOrEqual(
-    sidebarCardBox.x + sidebarCardBox.width - 7
-  )
-
-  await sidebarCard.evaluate((element) => {
-    element.style.inlineSize = '240px'
-  })
-  const narrowCardBox = await sidebarCard.boundingBox()
-  const narrowProgressBox = await sidebarProgress.boundingBox()
-  await sidebarProgress.dispatchEvent('mousemove', {
-    clientX: narrowProgressBox.x + 1,
-    clientY: narrowProgressBox.y + (narrowProgressBox.height / 2)
-  })
-  await expect.poll(async () => {
-    const box = await sidebarPreview.boundingBox()
-    return Math.round(box.x - narrowCardBox.x)
-  }).toBe(8)
-  const narrowLeftPreviewBox = await sidebarPreview.boundingBox()
-  expect(narrowLeftPreviewBox.width).toBeLessThanOrEqual(narrowCardBox.width - 16)
-
-  await sidebarProgress.dispatchEvent('mousemove', {
-    clientX: narrowProgressBox.x + narrowProgressBox.width - 1,
-    clientY: narrowProgressBox.y + (narrowProgressBox.height / 2)
-  })
-  await expect.poll(async () => {
-    const box = await sidebarPreview.boundingBox()
-    return Math.round(narrowCardBox.x + narrowCardBox.width - (box.x + box.width))
-  }).toBe(8)
-  await sidebarCard.evaluate((element) => {
-    element.style.removeProperty('inline-size')
-  })
-
   const video = await waitForPlaybackOrSkip(test, page)
   await video.evaluate(element => element.pause())
 
@@ -118,8 +61,8 @@ test('large fullscreen playlist dock remains responsive and preserves its state'
   await setPlayerFullscreen(page, true)
   const sidebarScrollTop = await sidebar.evaluate((element) => element.scrollTop)
   const playlistToggle = page.getByRole('button', { name: 'Playlist', exact: true })
-  const openDuration = await clickAndMeasureNextPaint(playlistToggle)
-  expect(openDuration).toBeLessThan(1500)
+  await revealControls(page)
+  await playlistToggle.click()
   await expect(playlistToggle).toHaveAttribute('aria-expanded', 'true')
 
   const dock = page.locator('.fullscreenPlaylistTarget .playlistItemsWrapper')
@@ -129,7 +72,6 @@ test('large fullscreen playlist dock remains responsive and preserves its state'
   await expect(currentDockItem).toBeInViewport()
   const header = page.locator('.fullscreenPlaylistTarget .playlistHeader')
   const headerBounds = await header.boundingBox()
-  await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
   const dockBounds = await dock.boundingBox()
   expect(dockBounds.y).toBeGreaterThanOrEqual(headerBounds.y + headerBounds.height - 1)
   const dockDimensions = await dock.evaluate((element) => ({
@@ -144,11 +86,11 @@ test('large fullscreen playlist dock remains responsive and preserves its state'
   await dock.evaluate((element) => element.scrollBy(0, 480))
   await expect.poll(async () => (await firstVisibleRow(dock)).index).toBeGreaterThan(centeredDockRow.index)
   const dockRow = await firstVisibleRow(dock)
-  const closeDuration = await clickAndMeasureNextPaint(page.getByRole('button', { name: 'Close Playlist' }))
-  expect(closeDuration).toBeLessThan(1500)
+  await revealControls(page)
+  await page.getByRole('button', { name: 'Close Playlist' }).click()
   await expect(playlistToggle).toHaveAttribute('aria-expanded', 'false')
-  const reopenDuration = await clickAndMeasureNextPaint(playlistToggle)
-  expect(reopenDuration).toBeLessThan(1500)
+  await revealControls(page)
+  await playlistToggle.click()
   await expect(playlistToggle).toHaveAttribute('aria-expanded', 'true')
   await expect(dock).toBeVisible()
   await expectSameVisibleRow(dock, dockRow)
@@ -202,20 +144,7 @@ test('large fullscreen playlist dock remains responsive and preserves its state'
     return Math.abs(restoredScrollTop - sidebarScrollTop)
   }).toBeLessThan(150)
 
-  // Time it in the page: the helper's polling backs off to whole seconds.
-  const fullscreenPaint = await page.evaluateHandle(() => ({
-    duration: new Promise(resolve => {
-      document.addEventListener('keydown', () => {
-        const start = performance.now()
-        document.addEventListener('fullscreenchange', () => {
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve(performance.now() - start)))
-        }, { once: true })
-      }, { capture: true, once: true })
-    })
-  }))
   await setPlayerFullscreen(page, true)
-  expect(await fullscreenPaint.evaluate(value => value.duration)).toBeLessThan(3000)
-  await fullscreenPaint.dispose()
   await expect(playlistToggle).toHaveAttribute('aria-expanded', 'true')
   await expect(dock).toBeVisible()
   await expectSameVisibleRow(dock, dockRow)

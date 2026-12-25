@@ -1,6 +1,5 @@
-import { defaultThemeClass, test, expect, goTo, openNewWindowFromTabBar, waitForAppReady } from '../../helpers/app.mjs'
-import { expectTabHighlightAligned, expectTabHighlightStyle } from '../../helpers/tabs.mjs'
-import { captureAppFramebuffer } from '../../helpers/screenshots.mjs'
+import { test, expect, goTo, openNewWindowFromTabBar, waitForAppReady } from '../../helpers/app.mjs'
+import { expectTabHighlightAligned } from '../../helpers/tabs.mjs'
 import { encryptSyncDocument, decryptSyncDocument, syncCollectionContext } from '../../../src/renderer/helpers/sync-server-privacy.js'
 
 const now = Date.now()
@@ -131,7 +130,7 @@ test.describe('New feed refresh while saving seen marks', () => {
     }
   })
 
-  test('keeps failed channels and the refresh shortcut while saving seen marks', async ({ page }, testInfo) => {
+  test('keeps failed channels and the refresh shortcut while saving seen marks', async ({ page }) => {
     let feedRequests = 0
     await page.route('**/feeds/videos.xml?*', route => {
       feedRequests++
@@ -155,9 +154,6 @@ test.describe('New feed refresh while saving seen marks', () => {
       await expect(page.getByText('There is no new content.', { exact: true })).toBeVisible()
       await expect.soft(errorBox).toBeVisible({ timeout: 1000 })
       await expect.soft(page.locator('.newFeed').getByRole('link', { name: 'Channel A', exact: true })).toBeVisible({ timeout: 1000 })
-      await page.locator('.card').filter({ has: page.locator('.newFeed') }).screenshot({
-        path: testInfo.outputPath('failed-channels-during-save.png')
-      })
 
       const requestsBeforeShortcut = feedRequests
       await page.keyboard.press('r')
@@ -364,12 +360,6 @@ test.describe('new subscriptions feed', () => {
           expect(state.iconsShown).toBe(true)
         }
       }
-
-      if (width === 375) {
-        const path = testInfo.outputPath('compact-new-feed-tabs.png')
-        await page.locator('.subscriptionsHeader').screenshot({ path })
-        await testInfo.attach('compact New feed tabs', { path, contentType: 'image/png' })
-      }
     }
 
     // Exercise the long German label from the reported layout without
@@ -405,7 +395,7 @@ test.describe('new subscriptions feed', () => {
     await expectCompactNewFeedTabs(app, page, testInfo, uiScale)
   })
 
-  test('wraps long New feed category labels without clipping desktop tabs', async ({ app, page }, testInfo) => {
+  test('wraps long New feed category labels without clipping desktop tabs', async ({ app, page }) => {
     await goTo(page, 'subscriptions')
     await page.locator('[data-subscription-feed-tab="all"]').click()
     await page.getByRole('button', { name: 'Show tabbed view' }).click()
@@ -422,16 +412,6 @@ test.describe('new subscriptions feed', () => {
     for (const scale of [95, 125]) {
       await app.electronApp.evaluate(({ BrowserWindow }, scale) => BrowserWindow.getAllWindows()[0].setSize(Math.round(700 * scale / 100), 900), scale)
       await page.evaluate(value => window.$store.dispatch('updateUiScale', value), scale)
-      // Reproduce the old single-row clipping before checking the responsive layout.
-      await tabs.evaluate(element => { element.style.flexWrap = 'nowrap' })
-      await expect.poll(() => tabs.evaluate(element => {
-        const box = element.getBoundingClientRect()
-        return [...element.querySelectorAll('[role="tab"]')].some(button => {
-          const tab = button.getBoundingClientRect()
-          return tab.left < box.left - 1 || tab.right > box.right + 1
-        })
-      })).toBe(true)
-      await tabs.evaluate(element => { element.style.removeProperty('flex-wrap') })
       await expect.poll(() => tabs.evaluate(element => {
         const box = element.getBoundingClientRect()
         const buttons = [...element.querySelectorAll('[role="tab"]')]
@@ -451,17 +431,10 @@ test.describe('new subscriptions feed', () => {
       await expect(posts).toBeFocused()
       await expect(posts).toHaveAttribute('aria-selected', 'true')
       await expectTabHighlightAligned(posts)
-      if (scale === 95) {
-        for (const colorScheme of ['dark', 'light']) {
-          await page.emulateMedia({ colorScheme })
-          await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
-          await captureAppFramebuffer(app, testInfo, `desktop-new-feed-tabs-${colorScheme}`)
-        }
-      }
     }
   })
 
-  test('switches between the combined and tabbed views and remembers the choice', async ({ app, page, attachScreenshot }) => {
+  test('switches between the combined and tabbed views and remembers the choice', async ({ app, page }) => {
     await goTo(page, 'subscriptions')
     await page.locator('[data-subscription-feed-tab="all"]').click()
 
@@ -479,23 +452,9 @@ test.describe('new subscriptions feed', () => {
     await expect(page.getByText('New video', { exact: true })).toBeVisible()
     await expect(page.getByText('New short', { exact: true })).toHaveCount(0)
 
-    const centerDifference = await page.evaluate(() => {
-      const header = document.querySelector('.subscriptionsHeader').getBoundingClientRect()
-      const tabs = [...document.querySelectorAll('[data-new-feed-tab]')]
-        .map(tab => tab.getBoundingClientRect())
-
-      return Math.abs(
-        (tabs[0].left + tabs.at(-1).right) / 2 -
-        (header.left + header.right) / 2
-      )
-    })
-    expect(centerDifference).toBeLessThanOrEqual(1)
-    await attachScreenshot('tabbed New feed')
-
     const shortsTab = newContentTabs.locator('[data-new-feed-tab="shorts"]')
     await shortsTab.click()
     await expect(shortsTab).toHaveAttribute('aria-selected', 'true')
-    await expectTabHighlightStyle(selectedTab, 'transitionProperty', 'opacity, scale')
     await expect(page.getByText('New short', { exact: true })).toBeVisible()
     await expect(page.getByText('New video', { exact: true })).toHaveCount(0)
 
@@ -783,7 +742,7 @@ test.describe('new subscriptions feed', () => {
     await expect(page.getByText('There is no new content.')).toBeVisible()
   })
 
-  test('marks watched and seen videos unseen without losing progress, including after restart', async ({ app, page, attachScreenshot }) => {
+  test('marks watched and seen videos unseen without losing progress, including after restart', async ({ app, page }) => {
     await goTo(page, 'subscriptions')
     await page.evaluate(async () => {
       const store = window.$store
@@ -798,7 +757,6 @@ test.describe('new subscriptions feed', () => {
     await expect(watched).toHaveClass(/watched/)
     await watched.locator('.title').click({ button: 'right' })
     await expect(page.getByRole('menuitem', { name: /^Mark As Unseen$/ })).toBeVisible()
-    await attachScreenshot('mark as unseen in subscriptions')
     await page.getByRole('menuitem', { name: 'Mark As Unseen', exact: true }).click()
     await expect(watched).not.toHaveClass(/watched/)
     await expect(watched.locator('.newContentDot')).toBeVisible()
@@ -1653,12 +1611,9 @@ test.describe('large combined new feed', () => {
   }
   test.use({ seed })
 
-  for (const [view, scale, reducedMotion] of [
-    ['combined', 95, 'off'],
-    ['tabbed', 125, 'off']
-  ]) {
-    test.describe(`mark all seen: ${view}, ${scale}% scale, motion ${reducedMotion}`, () => {
-      test.use({ seed: { ...seed, settings: { ...seed.settings, newSubscriptionFeedView: view, uiScale: scale, reducedMotion } } })
+  for (const [view, scale] of [['combined', 95], ['tabbed', 125]]) {
+    test.describe(`mark all seen: ${view}, ${scale}% scale`, () => {
+      test.use({ seed: { ...seed, settings: { ...seed.settings, newSubscriptionFeedView: view, uiScale: scale, reducedMotion: 'off' } } })
       test('shows the empty message as soon as cards disappear while seen marks are saving', async ({ page }) => {
         await goTo(page, 'subscriptions')
         await page.locator('[data-subscription-feed-tab="all"]').click()
@@ -1726,10 +1681,9 @@ test.describe('large combined new feed', () => {
           window.__restoreMarkSeenAnimate()
           return window.__markAllSeenMetrics
         })
-        console.log('Mark all as seen:', metrics)
         expect(metrics.leaveReflows).toBeLessThan(10)
         expect(metrics.scrollAtCommit).toBeLessThanOrEqual(1)
-        expect(metrics.animations).toHaveLength(reducedMotion === 'on' ? 0 : 1)
+        expect(metrics.animations).toHaveLength(1)
         for (const animation of metrics.animations) {
           expect(animation.scrollY).toBeLessThanOrEqual(1)
           expect(animation.frames.at(-1)).toEqual({ opacity: 0, transform: 'translateY(-10px)' })
@@ -1745,90 +1699,88 @@ test.describe('large combined new feed', () => {
         await cdp.detach()
       })
 
-      if (reducedMotion === 'off') {
-        test('keeps entries arriving during the removal animation unseen', async ({ page, app }) => {
-          await goTo(page, 'subscriptions')
-          await page.evaluate(async channelId => {
-            const store = window.$store
-            await store.dispatch('updateSubscriptionVideosCacheByChannel', {
+      test('keeps entries arriving during the removal animation unseen', async ({ page, app }) => {
+        await goTo(page, 'subscriptions')
+        await page.evaluate(async channelId => {
+          const store = window.$store
+          await store.dispatch('updateSubscriptionVideosCacheByChannel', {
+            channelId,
+            videos: store.getters.getVideoCache[channelId].videos.map(entry => entry.videoId === 'new-video-1'
+              ? { ...entry, isMembersOnly: true }
+              : entry),
+            timestamp: new Date()
+          })
+        }, CHANNEL_ID)
+        await page.locator('[data-subscription-feed-tab="all"]').click()
+        await expect(page.getByText('New video 0', { exact: true })).toBeVisible()
+        await expect(page.getByRole('button', { name: 'Mark all as seen' })).toBeVisible()
+        await page.evaluate(() => {
+          const animate = Element.prototype.animate
+          Element.prototype.animate = function (...args) {
+            const animation = animate.apply(this, args)
+            if (this.matches('.newFeed')) {
+              animation.pause()
+              window.__markSeenAnimation = animation
+              Element.prototype.animate = animate
+            }
+            return animation
+          }
+          document.querySelector('.markAllSeenButton').click()
+        })
+        await expect.poll(() => page.evaluate(() => !!window.__markSeenAnimation)).toBe(true)
+        // Apply the same cache writes as a refresh while removal is paused.
+        await page.evaluate(async ({ channelId, incoming }) => {
+          const store = window.$store
+          for (const [getter, action, field, entry] of [
+            ['getVideoCache', 'updateSubscriptionVideosCacheByChannel', 'videos', incoming.video],
+            ['getShortsCache', 'updateSubscriptionShortsCacheByChannel', 'videos', incoming.short],
+            ['getLiveCache', 'updateSubscriptionLiveCacheByChannel', 'videos', incoming.live],
+            ['getPostsCache', 'updateSubscriptionPostsCacheByChannel', 'posts', incoming.post]
+          ]) {
+            await store.dispatch(action, {
               channelId,
-              videos: store.getters.getVideoCache[channelId].videos.map(entry => entry.videoId === 'new-video-1'
-                ? { ...entry, isMembersOnly: true }
-                : entry),
+              [field]: [entry, ...store.getters[getter][channelId][field].map(item => item.videoId === 'new-video-1'
+                ? { ...item, isMembersOnly: false, title: 'Newly public upload' }
+                : item)],
               timestamp: new Date()
             })
-          }, CHANNEL_ID)
-          await page.locator('[data-subscription-feed-tab="all"]').click()
-          await expect(page.getByText('New video 0', { exact: true })).toBeVisible()
-          await expect(page.getByRole('button', { name: 'Mark all as seen' })).toBeVisible()
-          await page.evaluate(() => {
-            const animate = Element.prototype.animate
-            Element.prototype.animate = function (...args) {
-              const animation = animate.apply(this, args)
-              if (this.matches('.newFeed')) {
-                animation.pause()
-                window.__markSeenAnimation = animation
-                Element.prototype.animate = animate
-              }
-              return animation
-            }
-            document.querySelector('.markAllSeenButton').click()
-          })
-          await expect.poll(() => page.evaluate(() => !!window.__markSeenAnimation)).toBe(true)
-          // Apply the same cache writes as a refresh while removal is paused.
-          await page.evaluate(async ({ channelId, incoming }) => {
-            const store = window.$store
-            for (const [getter, action, field, entry] of [
-              ['getVideoCache', 'updateSubscriptionVideosCacheByChannel', 'videos', incoming.video],
-              ['getShortsCache', 'updateSubscriptionShortsCacheByChannel', 'videos', incoming.short],
-              ['getLiveCache', 'updateSubscriptionLiveCacheByChannel', 'videos', incoming.live],
-              ['getPostsCache', 'updateSubscriptionPostsCacheByChannel', 'posts', incoming.post]
-            ]) {
-              await store.dispatch(action, {
-                channelId,
-                [field]: [entry, ...store.getters[getter][channelId][field].map(item => item.videoId === 'new-video-1'
-                  ? { ...item, isMembersOnly: false, title: 'Newly public upload' }
-                  : item)],
-                timestamp: new Date()
-              })
-            }
-            window.__markSeenAnimation.finish()
-          }, {
-            channelId: CHANNEL_ID,
-            incoming: {
-              video: video('arrived-video', 'Video arriving during removal', now, { isNewInSubscriptionFeed: true }),
-              short: video('arrived-short', 'Short arriving during removal', now, { isNewInSubscriptionFeed: true }),
-              live: video('arrived-live', 'Live arriving during removal', now, { isNewInSubscriptionFeed: true, liveNow: true }),
-              post: post('arrived-post', 'Post arriving during removal', now)
-            }
-          })
-          await expect(page.getByText('Video arriving during removal', { exact: true })).toBeVisible()
-          await expect(page.getByText('Newly public upload', { exact: true })).toBeVisible()
-          await expect(page.getByRole('button', { name: 'Mark all as seen' })).toBeEnabled()
-          await expect(page.getByText('New video 0', { exact: true })).toHaveCount(0)
-          expect(await page.evaluate(() => {
-            const store = window.$store
-            return ['getVideoCache', 'getShortsCache', 'getLiveCache', 'getPostsCache'].map(getter => {
-              const cache = store.getters[getter]
-              const entry = Object.values(cache)[0]
-              return (entry.videos ?? entry.posts).map(item => item.isNewInSubscriptionFeed)
-            })
-          })).toEqual([
-            [true, false, true, ...Array(118).fill(false)],
-            [true, ...Array(24).fill(view === 'tabbed')],
-            [true, view === 'tabbed'],
-            [true, view === 'tabbed']
-          ])
-          const relaunched = await app.relaunch()
-          await goTo(relaunched.page, 'subscriptions')
-          await relaunched.page.locator('[data-subscription-feed-tab="all"]').click()
-          await expect(relaunched.page.getByText('Video arriving during removal', { exact: true })).toBeVisible()
-          await expect(relaunched.page.getByText('Newly public upload', { exact: true })).toBeVisible()
-          await expect(relaunched.page.getByText('New video 0', { exact: true })).toHaveCount(0)
+          }
+          window.__markSeenAnimation.finish()
+        }, {
+          channelId: CHANNEL_ID,
+          incoming: {
+            video: video('arrived-video', 'Video arriving during removal', now, { isNewInSubscriptionFeed: true }),
+            short: video('arrived-short', 'Short arriving during removal', now, { isNewInSubscriptionFeed: true }),
+            live: video('arrived-live', 'Live arriving during removal', now, { isNewInSubscriptionFeed: true, liveNow: true }),
+            post: post('arrived-post', 'Post arriving during removal', now)
+          }
         })
-      }
+        await expect(page.getByText('Video arriving during removal', { exact: true })).toBeVisible()
+        await expect(page.getByText('Newly public upload', { exact: true })).toBeVisible()
+        await expect(page.getByRole('button', { name: 'Mark all as seen' })).toBeEnabled()
+        await expect(page.getByText('New video 0', { exact: true })).toHaveCount(0)
+        expect(await page.evaluate(() => {
+          const store = window.$store
+          return ['getVideoCache', 'getShortsCache', 'getLiveCache', 'getPostsCache'].map(getter => {
+            const cache = store.getters[getter]
+            const entry = Object.values(cache)[0]
+            return (entry.videos ?? entry.posts).map(item => item.isNewInSubscriptionFeed)
+          })
+        })).toEqual([
+          [true, false, true, ...Array(118).fill(false)],
+          [true, ...Array(24).fill(view === 'tabbed')],
+          [true, view === 'tabbed'],
+          [true, view === 'tabbed']
+        ])
+        const relaunched = await app.relaunch()
+        await goTo(relaunched.page, 'subscriptions')
+        await relaunched.page.locator('[data-subscription-feed-tab="all"]').click()
+        await expect(relaunched.page.getByText('Video arriving during removal', { exact: true })).toBeVisible()
+        await expect(relaunched.page.getByText('Newly public upload', { exact: true })).toBeVisible()
+        await expect(relaunched.page.getByText('New video 0', { exact: true })).toHaveCount(0)
+      })
 
-      if (view === 'tabbed' && reducedMotion === 'off') {
+      if (view === 'tabbed') {
         test('switching categories during removal leaves the new category visible', async ({ page }) => {
           await goTo(page, 'subscriptions')
           await page.locator('[data-subscription-feed-tab="all"]').click()

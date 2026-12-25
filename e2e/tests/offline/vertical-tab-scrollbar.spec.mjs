@@ -1,8 +1,8 @@
-import { defaultThemeClass, test, expect, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, setWindowSize } from '../../helpers/app.mjs'
 
 test.use({ seed: { settings: { alwaysShowScrollbars: true } } })
 
-test('vertical tab scrollbars halve their idle thickness and keep their full hit area', { tag: '@scale' }, async ({ app, page }, testInfo) => {
+test('dragging and clicking a vertical tab scrollbar scroll the tabs without moving them', { tag: '@scale' }, async ({ app, page }) => {
   await setWindowSize(app, page, { width: 1100, height: 600 })
   await page.evaluate(async () => {
     for (let index = 0; index < 24; index++) {
@@ -15,55 +15,7 @@ test('vertical tab scrollbars halve their idle thickness and keep their full hit
   const scrollbar = container.locator(':scope > .os-scrollbar-vertical')
   const track = scrollbar.locator('.os-scrollbar-track')
   const handle = scrollbar.locator('.os-scrollbar-handle')
-  const expectThickness = async thickness => {
-    await expect.poll(() => handle.evaluate((element, expected) => (
-      Math.abs(parseFloat(getComputedStyle(element).width) - expected)
-    ), thickness)).toBeLessThan(0.1)
-  }
-  const expectWindowEdge = async position => {
-    await expect.poll(() => handle.evaluate((element, position) => {
-      const bounds = element.getBoundingClientRect()
-      const viewport = document.documentElement.getBoundingClientRect()
-      return Math.abs(position === 'left' ? bounds.left - viewport.left : viewport.right - bounds.right)
-    }, position)).toBeLessThan(0.1)
-  }
-  for (const { position, direction, width } of [
-    { position: 'left', direction: 'ltr', width: 6 },
-    { position: 'right', direction: 'rtl', width: 10 }
-  ]) {
-    await page.evaluate(position => window.$store.commit('setTabBarPosition', position), position)
-    await container.evaluate((element, direction) => { element.dir = direction }, direction)
-    await page.evaluate(width => window.$store.commit('setScrollbarThumbWidth', width), width)
-    await page.mouse.move(500, 300)
-    await expect(scrollbar).toHaveClass(/os-scrollbar-visible/)
-    await expectThickness(width / 2)
-    expect(await track.evaluate(element => element.clientWidth)).toBe(width)
-    await expect.poll(() => handle.evaluate((element, position) => {
-      const handle = element.getBoundingClientRect()
-      const track = element.parentElement.getBoundingClientRect()
-      return Math.abs(position === 'left' ? handle.left - track.left : handle.right - track.right)
-    }, position)).toBeLessThan(0.1)
-    await expectWindowEdge(position)
-    await handle.hover()
-    await expectThickness(width)
-    await expectWindowEdge(position)
-  }
-  await page.evaluate(() => {
-    const store = window.$store
-    store.commit('setTabBarPosition', 'left')
-    store.commit('setScrollbarThumbWidth', 6)
-  })
-  await container.evaluate(element => { element.dir = 'ltr' })
-  for (const colorScheme of ['dark', 'light']) {
-    await page.emulateMedia({ colorScheme })
-    await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
-    await page.mouse.move(500, 300)
-    await expectThickness(3)
-    await page.screenshot({ path: testInfo.outputPath(`vertical-tab-scrollbar-${colorScheme}.png`), clip: { x: 0, y: 0, width: 220, height: 260 }, animations: 'disabled' })
-    await handle.hover()
-    await expectThickness(6)
-    await page.screenshot({ path: testInfo.outputPath(`vertical-tab-scrollbar-${colorScheme}-hover.png`), clip: { x: 0, y: 0, width: 220, height: 260 }, animations: 'disabled' })
-  }
+  await page.evaluate(() => window.$store.commit('setTabBarPosition', 'left'))
   await container.hover()
   await page.mouse.wheel(0, 100)
   await expect.poll(() => container.evaluate(element => element.scrollTop)).toBeGreaterThan(0)

@@ -36,28 +36,6 @@ async function readPrefetchState(page) {
 }
 
 test.describe('concurrent segment downloads', () => {
-  test.describe('with yt-dlp', () => {
-    test.use({
-      seed: {
-        settings: {
-          segmentPrefetchLimit: CONFIGURED_LIMIT,
-          videoPlaybackEngine: 'yt-dlp'
-        }
-      }
-    })
-
-    test('applies the configured limit to shaka-player', async ({ page, innertube }) => {
-      test.skip(innertube.replay, 'needs the adaptive formats of the real API')
-      await openVideoOrSkip(test, page, VIDEO)
-      await waitForPlaybackOrSkip(test, page)
-
-      const { engine, segmentPrefetchLimit } = await readPrefetchState(page)
-      test.skip(engine !== 'yt-dlp', 'yt-dlp is unavailable, the built-in engine served the streams')
-
-      expect(segmentPrefetchLimit).toBe(CONFIGURED_LIMIT)
-    })
-  })
-
   test.describe('with the built-in engine', () => {
     test.use({
       seed: {

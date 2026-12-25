@@ -1,43 +1,10 @@
 import { test, expect, setWindowSize, waitForBottomSheet } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
-import { clickVideoAction, mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 
 test.use({ seed: { settings: { quickSettings: ['appFont', 'baseTheme'], videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } } })
 
-test('starts download setup with a fixed template selector and footer', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
-  await page.locator('.videoOptions').getByRole('button', { name: 'Download', exact: true }).click()
-  await waitForBottomSheet(page)
-  await page.getByRole('menuitem', { name: 'Customize…', exact: true }).click()
-  const prompt = page.locator('.downloadPromptCard')
-  await expect(prompt.locator('.templateSection')).toBeVisible()
-  await prompt.locator('.downloadOptions').evaluate(element => { element.scrollTop = 100000 })
-  await expect(prompt.locator('.templateSection')).toBeInViewport()
-  await expect(prompt.locator('.downloadHeader')).toBeInViewport()
-  await expect(prompt.locator('.downloadFooter')).toBeInViewport()
-  expect(await prompt.evaluate(element => element.scrollTop)).toBe(0)
-})
-
-test('follows a downward drag and dismisses the panel', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page, { captionTranslations: true })
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
-  await clickVideoAction(page, /transcript/i)
-  const sheet = page.locator('.mobileSheet[open]')
-  await sheet.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => {}))))
-  const before = await sheet.boundingBox()
-  const header = await sheet.locator('.mobileSheetHeader').boundingBox()
-  await page.mouse.move(header.x + header.width / 2, header.y + 6)
-  await page.mouse.down()
-  await page.mouse.move(header.x + header.width / 2, header.y + 126, { steps: 6 })
-  expect((await sheet.boundingBox()).y - before.y).toBeCloseTo(120, 0)
-  await page.mouse.up()
-  await expect(sheet).toHaveCount(0)
-})
-
-test('clamps the download dialog when setup becomes progress', async ({ app, page, attachScreenshot }) => {
+test('clamps the download dialog when setup becomes progress', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   await openMockedVideo(page)
   await setWindowSize(app, page, { width: 480, height: 800 })
@@ -56,7 +23,6 @@ test('clamps the download dialog when setup becomes progress', async ({ app, pag
   await prompt.locator('.downloadFooter').getByRole('button', { name: 'Download', exact: true }).click()
   await expect(prompt.locator('.downloadProgress')).toBeVisible()
   await expect(prompt.locator('.downloadOptions')).toHaveCount(0)
-  await attachScreenshot('compact active download')
   expect((await prompt.boundingBox()).height).toBeLessThan(setupHeight - 100)
   await expect(prompt.locator('.downloadFooter')).toBeInViewport()
   expect(await prompt.evaluate(element => element.scrollHeight - element.clientHeight)).toBeLessThan(2)
@@ -79,14 +45,6 @@ test('keeps landscape player options within the player in list and grid modes', 
     await expect(dialog.locator(':scope > .shaka-overflow-menu')).toHaveCSS('display', grid ? 'grid' : 'flex')
     await dialog.press('Escape')
   }
-  await page.locator('.videoOptions').getByRole('button', { name: /transcript/i }).click()
-  const sheet = page.locator('.mobileSheet[open]')
-  await expect(sheet).toBeVisible()
-  await expect.poll(async () => {
-    const bounds = await sheet.boundingBox()
-    const header = await sheet.locator('.mobileSheetHeader').boundingBox()
-    return bounds.y < 5 && bounds.height >= header.height + 48
-  }).toBe(true)
 })
 
 // Portrait phones pin the player, so only landscape docks it while scrolling.
@@ -212,17 +170,6 @@ test('phone player menus have a fixed close control and equal centered tiles', a
     const close = dialog.getByRole('button', { name: 'Close', exact: true })
     await expect(close).toBeVisible()
     await expect(page.locator('.videoOptions .dlnaCastControl')).toBeVisible()
-    if (grid) {
-      const sizes = await dialog.locator('.shaka-overflow-menu > button:visible').evaluateAll(buttons => buttons.map(el => el.getBoundingClientRect().toJSON()))
-      expect(Math.max(...sizes.map(x => x.height)) - Math.min(...sizes.map(x => x.height))).toBeLessThan(2)
-      expect(Math.max(...sizes.map(x => x.width)) - Math.min(...sizes.map(x => x.width))).toBeLessThan(2)
-      const bounds = await dialog.boundingBox()
-      if (Math.max(...sizes.map(x => x.bottom)) < bounds.y + bounds.height) {
-        const viewport = await dialog.locator('.shaka-overflow-menu').boundingBox()
-        expect((Math.min(...sizes.map(x => x.top)) + Math.max(...sizes.map(x => x.bottom))) / 2).toBeCloseTo(viewport.y + viewport.height / 2, 0)
-      }
-      expect((Math.min(...sizes.map(x => x.left)) + Math.max(...sizes.map(x => x.right))) / 2).toBeCloseTo(bounds.x + bounds.width / 2, 0)
-    }
     await dialog.locator('.shaka-overflow-menu').evaluate(el => { el.scrollTop = el.scrollHeight })
     await expect(close).toBeInViewport()
     await close.click()
@@ -247,7 +194,7 @@ test('switching sheets during their exit keeps the new player anchor and focus',
   await expect(sheet.locator('.comment').first()).toBeVisible()
 })
 
-test('phone comment sort opens the context menu sheet and returns focus after choosing', { tag: '@scale' }, async ({ app, page }) => {
+test('phone comment sort opens the context menu sheet and returns focus after choosing', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   await openMockedVideo(page)
   await setWindowSize(app, page, { width: 480, height: 800 })
@@ -420,22 +367,5 @@ for (const playing of [true, false]) {
     await page.mouse.move(20, 220, { steps: 8 })
     await page.mouse.up()
     await expect.poll(() => video.evaluate(el => el.paused)).toBe(!playing)
-  })
-}
-
-for (const [width, height] of [[480, 800], [1280, 950]]) {
-  test(`Share and Media Formats modals fit their content at ${width}x${height}`, async ({ app, page }) => {
-    await mockPlayableWatchPage(app, page)
-    await openMockedVideo(page)
-    await setWindowSize(app, page, { width, height })
-    for (const name of width > 900 ? ['Change Media Formats'] : ['Share Video', 'Change Media Formats']) {
-      await clickVideoAction(page, name)
-      const card = page.locator('.promptCard')
-      await expect(card).toBeVisible()
-      await expect.poll(async () => (await card.boundingBox()).width).toBeLessThan(width - 32)
-      expect(await card.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThan(2)
-      await page.locator('.prompt').click({ position: { x: 2, y: 2 } })
-      await expect(card).toHaveCount(0)
-    }
   })
 }

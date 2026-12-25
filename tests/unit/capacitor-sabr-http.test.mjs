@@ -1,15 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readFile } from 'node:fs/promises'
-import vm from 'node:vm'
 
-import { capacitorHttpFetch, DESKTOP_USER_AGENT } from '../../src/renderer/helpers/api/capacitor-http.js'
-import { createAbortError } from '../../src/renderer/helpers/api/requestErrors.js'
-import { bytesToBase64 } from '../../src/renderer/helpers/sync-server-protocol.js'
-
-const source = (await readFile(new URL('../../src/renderer/helpers/api/capacitor-sabr-http.js', import.meta.url), 'utf8'))
-  .replace(/^import .*\n/gm, '')
-  .replace('export async function ', 'async function ')
+import { capacitorHttpFetch } from '../../src/renderer/helpers/api/capacitor-http.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
 async function metadataUserAgent(t) {
   let userAgent
@@ -21,25 +14,19 @@ async function metadataUserAgent(t) {
   return userAgent
 }
 
-function load(prepare, overrides = {}) {
-  return vm.runInNewContext(`${source}\ncapacitorSabrFetch`, {
+async function load(prepare, stand = {}) {
+  const { capacitorSabrFetch } = await loadModule('src/renderer/helpers/api/capacitor-sabr-http.js', {
     registerPluginOnce: () => ({ prepare, abort: async () => {} }),
-    createAbortError,
-    DESKTOP_USER_AGENT,
-    bytesToBase64,
-    Uint8Array,
-    Headers,
-    Response,
-    ReadableStream,
     location: { origin: 'https://localhost' },
     fetch: async () => new Response(Uint8Array.of(1, 2, 3)),
-    ...overrides,
+    ...stand,
   })
+  return capacitorSabrFetch
 }
 
 test('SABR transport resolves against the WebView even with an opaque URL origin', async () => {
   let requested
-  const fetchSabr = load(async () => ({ requestId: 'ios-request' }), {
+  const fetchSabr = await load(async () => ({ requestId: 'ios-request' }), {
     location: { origin: 'null' },
     fetch: async url => { requested = url; return new Response('stream') },
   })
@@ -51,7 +38,7 @@ test('SABR transport resolves against the WebView even with an opaque URL origin
 test('Android SABR uses the same browser identity as its YouTube metadata request', async t => {
   const userAgent = await metadataUserAgent(t)
   let prepared
-  const fetchSabr = load(async request => {
+  const fetchSabr = await load(async request => {
     prepared = request
     return { requestId: 'sabr-request' }
   })
@@ -68,7 +55,7 @@ test('Android SABR uses the same browser identity as its YouTube metadata reques
 
 test('Android SABR preserves an explicit client user agent', async () => {
   let prepared
-  const fetchSabr = load(async request => {
+  const fetchSabr = await load(async request => {
     prepared = request
     return { requestId: 'sabr-request' }
   })

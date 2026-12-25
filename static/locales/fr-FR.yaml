@@ -516,9 +516,6 @@ Settings:
     History File: Fichier de l'historique
     Subscription File: Fichier des abonnements
     Playlist File: Fichier des playlists
-    Export Playlists For Older OpenTubeX Versions:
-      Tooltip: "Cette option permet d'exporter les vidéos de toutes les listes de lecture vers une seule liste de lecture nommée « Favorites ».\nComment exporter et importer des vidéos dans des sélections pour une ancienne version de OpenTubeX :\n 1. Exportez vos sélections avec cette option activée.\n2. Supprimez toutes vos sélections existantes à l'aide de l'option Supprimer toutes les sélections sous Paramètres de confidentialité.\n3. Lancez l'ancienne version de OpenTubeX et importez les listes de lecture exportées. »"
-      Label: Exportation des listes de lecture pour les anciennes versions de OpenTubeX
     Search history file: Fichier d'historique de recherche
     Search history: Historique des recherches
     Import search history: Importer l'historique des recherches
@@ -668,7 +665,6 @@ About:
   #& About
 #On Channel Page
   Website: Site web
-  Email: Courriel
   Help: Aide
   Credits: Crédits
   FAQ: FAQ
@@ -683,14 +679,12 @@ About:
   room rules: règles du salon
   Please check for duplicates before posting: Veuillez vérifier s'il y a des doublons avant de publier
   GitHub issues: Les problèmes identifiés par la communauté sur GitHub
-  OpenTubeX Wiki: Wiki de OpenTubeX
   GitHub releases: Versions GitHub
   Downloads / Changelog: Téléchargements / Journal des modifications
   Discussions: Discussions
   AGPLv3: AGPLv3
   Licensed under the {licenseLink}: Sous licence {licenseLink}
   Please read the {roomRulesLink}: Veuillez lire les {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX est rendu possible grâce à {creditsPageLink}
 Channel:
   Subscribe: 'S’abonner'
   Unsubscribe: 'Se désabonner'
@@ -734,7 +728,6 @@ Channel:
     votes: '{votes} votes'
     Reveal Answers: Afficher les réponses
     Hide Answers: Masquer les réponses
-    Video hidden by OpenTubeX: Vidéo cachée par OpenTubeX
     View Full Post: Voir le message complet
     Viewing Posts Only Supported By Invidious: L'affichage des messages n'est possible qu'avec Indivious. Allez dans l'onglet communauté de la chaîne pour visualiser le contenu sans Indivious.
   Live:

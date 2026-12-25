@@ -1,30 +1,22 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import vm from 'node:vm'
 import { createPlaybackRecovery } from '../../src/renderer/views/Watch/playbackRecovery.js'
-import { watchSource as source } from '../helpers/watch-source.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
 
-function slice(name, nextName) {
-  const start = source.indexOf(`    ${name}`)
-  return source.slice(start, source.indexOf(`\n    ${nextName}`, start))
-}
-
-function load(requests, { env = {}, options = [] } = {}) {
-  return vm.runInNewContext(
-    `({ ${slice('async reloadView(', 'getPendingVideoTitle:')} ${slice('prefetchLocalVideoInfo:', 'getVideoInformationLocal:')} })`,
-    {
-      initializeNetworkRecovery: () => ({ ready: Promise.resolve() }),
-      getConnectionState: () => 'online',
-      localFallbackSignal: () => undefined,
-      getLocalVideoInfo: async (videoId, requestOptions) => {
-        requests.push(videoId)
-        options.push(requestOptions)
-        return { videoId }
-      },
-      supportsYtDlp: true,
-      process: { env },
-    }
-  )
+async function load(requests, { env = {}, options = [] } = {}) {
+  const { methods: { prefetchLocalVideoInfo, reloadView } } = await loadWatch({
+    initializeNetworkRecovery: () => ({ ready: Promise.resolve() }),
+    getConnectionState: () => 'online',
+    localFallbackSignal: () => undefined,
+    getLocalVideoInfo: async (videoId, requestOptions) => {
+      requests.push(videoId)
+      options.push(requestOptions)
+      return { videoId }
+    },
+    supportsYtDlp: true,
+    process: { env },
+  })
+  return { prefetchLocalVideoInfo, reloadView }
 }
 
 function watchFor(methods, { backendPreference = 'local', short = false } = {}) {
@@ -56,7 +48,7 @@ function watchFor(methods, { backendPreference = 'local', short = false } = {}) 
 
 test('the next video is requested while the previous one is still saving its progress', async () => {
   const requests = []
-  const { watch, finish } = watchFor(load(requests))
+  const { watch, finish } = watchFor(await load(requests))
   const reloading = watch.reloadView()
   await new Promise(resolve => setImmediate(resolve))
   assert.deepEqual(requests, ['nextVideo01'])
@@ -67,7 +59,7 @@ test('the next video is requested while the previous one is still saving its pro
 // Only its player waits for other hidden tabs, so its details load in parallel
 test('a hidden tab requests its video without waiting for other tabs', async () => {
   const requests = []
-  const { watch, finish } = watchFor(load(requests))
+  const { watch, finish } = watchFor(await load(requests))
   watch.isPlaybackPresented = () => false
   watch.waitForBackgroundPlaybackTurn = () => new Promise(() => {})
   const reloading = watch.reloadView()
@@ -79,7 +71,7 @@ test('a hidden tab requests its video without waiting for other tabs', async () 
 })
 
 test('Play in Background starts its video in the mini player without waiting for hidden tabs', async () => {
-  const { watch } = watchFor(load([]))
+  const { watch } = watchFor(await load([]))
   let turnRequested = false
   Object.assign(watch, {
     // The docked Watch page of a browsing tab isn't presented and has no player yet
@@ -110,7 +102,7 @@ for (const sameVideo of [true, false]) {
   test(`SABR reload context ${sameVideo ? 'reaches the prefetch once' : 'does not follow navigation to another video'}`, async () => {
     const requests = []
     const options = []
-    const { watch, finish } = watchFor(load(requests, { options }))
+    const { watch, finish } = watchFor(await load(requests, { options }))
     if (sameVideo) watch.videoId = watch.tabRoute.params.id
     const context = { reloadPlaybackParams: { token: 'reload-token' } }
     watch.pendingSabrReloadContext = { videoId: watch.videoId, context }
@@ -125,7 +117,7 @@ for (const sameVideo of [true, false]) {
 
 test('Invidious videos are not requested early', async () => {
   const requests = []
-  const { watch, finish } = watchFor(load(requests), { backendPreference: 'invidious' })
+  const { watch, finish } = watchFor(await load(requests), { backendPreference: 'invidious' })
   const reloading = watch.reloadView()
   await new Promise(resolve => setImmediate(resolve))
   finish()
@@ -136,7 +128,7 @@ test('Invidious videos are not requested early', async () => {
 test('on Android, the previous video\'s yt-dlp fallback does not skip the next video\'s PoToken', async () => {
   const requests = []
   const options = []
-  const { watch, finish } = watchFor(load(requests, { env: { IS_CAPACITOR: true }, options }))
+  const { watch, finish } = watchFor(await load(requests, { env: { IS_CAPACITOR: true }, options }))
   Object.assign(watch, {
     videoPlaybackEngine: 'built-in',
     // The previous video fell back to yt-dlp; that resets only after its player is gone.

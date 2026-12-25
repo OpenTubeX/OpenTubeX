@@ -20,7 +20,7 @@ test.use({
   }
 })
 
-test('playlist types render in both icon packs and Invidious channel tabs', async ({ page, attachScreenshot }) => {
+test('playlist types render in both icon packs and Invidious channel tabs', async ({ page }) => {
   await page.route('https://invidious.test/api/v1/channels/**', route => {
     const tab = new URL(route.request().url()).pathname.split('/').at(-1)
     const selected = types.filter(type => tab === 'playlists' || type.tab === tab)
@@ -57,23 +57,15 @@ test('playlist types render in both icon packs and Invidious channel tabs', asyn
   await page.locator(`.tab[data-tab-id="${tab.id}"]`).click()
   await page.locator('#playlistsTab').click()
 
-  for (const pack of ['material']) {
-    await page.evaluate(value => window.$store.dispatch('updateIconPack', value), pack)
-    for (const width of [1440]) {
-      await page.setViewportSize({ width, height: 900 })
-      for (const type of types) {
-        const card = page.locator('.ft-list-item', { has: page.getByRole('heading', { name: type.title, exact: true }) })
-        const icon = card.locator('.videoCountContainer .ft-icon')
-        await expect(icon).toHaveAttribute('data-icon', type.icon)
-        await expect(icon).toHaveAttribute('data-icon-pack', pack)
-        await expect(icon.locator('svg')).toBeVisible()
-        await expect(card.locator('.videoCountContainer')).toHaveText('12')
-      }
-      if (width === 1440) await attachScreenshot(`playlist types ${pack}`)
-    }
+  await page.setViewportSize({ width: 1440, height: 900 })
+  for (const type of types) {
+    const card = page.locator('.ft-list-item', { has: page.getByRole('heading', { name: type.title, exact: true }) })
+    const icon = card.locator('.videoCountContainer .ft-icon')
+    await expect(icon).toHaveAttribute('data-icon', type.icon)
+    await expect(icon.locator('svg')).toBeVisible()
+    await expect(card.locator('.videoCountContainer')).toHaveText('12')
   }
 
-  await page.setViewportSize({ width: 1440, height: 900 })
   for (const type of types.filter(type => type.tab)) {
     await page.locator(`#${type.tab}Tab`).click()
     await expect(page.locator('.ft-list-item .videoCountContainer .ft-icon'))

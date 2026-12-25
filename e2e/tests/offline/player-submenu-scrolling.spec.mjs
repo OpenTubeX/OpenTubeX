@@ -88,7 +88,7 @@ for (const usePlayerMenuGrid of [true, false]) {
   test.describe(`${usePlayerMenuGrid ? 'grid' : 'list'} player menu`, () => {
     test.use({ seed: { settings: { ...WATCH_PAGE_SEED, usePlayerMenuGrid } } })
 
-    test('keeps a submenu header in view above its scrolling options @scale', async ({ app, page, attachScreenshot }) => {
+    test('keeps a submenu header in view above its scrolling options @scale', async ({ app, page }) => {
       await setWindowSize(app, page, { width: 1500, height: 1000 })
       await mockPlayableWatchPage(app, page)
       await openMockedVideo(page)
@@ -124,7 +124,6 @@ for (const usePlayerMenuGrid of [true, false]) {
         headerVisible: true,
         optionsClippedBelowHeader: true,
       })
-      await attachScreenshot('audio tracks scrolled to the end')
 
       // The header still goes back to the menu.
       await submenu.locator(':scope > .shaka-back-to-overflow-button').click()

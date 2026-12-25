@@ -109,12 +109,6 @@ test.describe('comment header spacing', { tag: '@scale' }, () => {
         return Math.max(Math.abs(bounds.width - Math.min(480, contentWidth)), close.right - bounds.right)
       })).toBeLessThanOrEqual(1)
     }
-
-    await search.fill('honored')
-    await expect(page.locator('.commentFilterCount')).toBeVisible()
-    await page.locator('.commentTools').getByRole('button', { name: 'Close search', exact: true }).click()
-    await expect(search).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'Filter loaded comments' })).toBeFocused()
   })
 })
 

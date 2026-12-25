@@ -296,9 +296,9 @@
     />
     <FtSubscriptionGroupPrompt
       v-if="channelGroupPrompt"
-      :key="channelGroupPrompt.channelId"
-      :channel-ids="[channelGroupPrompt.channelId]"
-      :description="channelGroupPrompt.channelName"
+      :key="channelGroupPrompt.channelIds.join()"
+      :channel-ids="channelGroupPrompt.channelIds"
+      :description="channelGroupPrompt.description"
       @close="closeChannelGroupPrompt"
     />
     <WatchVideoDownloadPrompt

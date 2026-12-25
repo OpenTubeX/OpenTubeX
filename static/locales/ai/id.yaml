@@ -73,6 +73,9 @@ See changes and update: Lihat perubahan dan perbarui
 Dismiss: Abaikan
 Update to {version}: Perbarui ke {version}
 Global:
+  Counts:
+    Playlist Count: '{count} playlist'
+    Hashtag Count: '{count} tagar'
   Ambient Mode: Mode Ambien
   Loading More: Memuat lainnya
   New: Baru
@@ -338,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Anda sudah mengikuti kanal ini.
     Channel Could Not Be Loaded: Kanal tidak dapat dimuat.
     No Platform Channels: Anda belum mengikuti kanal apa pun di {platform}.
-    Unfollow Channel: Berhenti mengikuti {channel}
-    Go To Channel: Buka {channel}
     Follow: Ikuti
     Following: Mengikuti
     Clips: Klip
@@ -1311,7 +1312,6 @@ Settings:
       Audio: Audio
       Video: Video
       Seek Bar and Overlay: Bilah Progres dan Overlay
-      Casting: Transmisi
       Volume Boost Description: Membuat video yang pelan lebih keras
       Mono Audio Description: Memutar kedua saluran audio di setiap telinga
       Music Mode Description: Memutar pada 1× dan memulai video dari awal
@@ -1467,10 +1467,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Versi FFmpeg/FFprobe yang terdeteksi: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg belum diunduh. Klik tombol di bawah untuk mengunduhnya.
     System FFmpeg Missing Warning: FFmpeg tidak ditemukan di sistem Anda. FFmpeg diperlukan untuk menggabungkan video dan audio serta mengonversi audio. Pasang FFmpeg, tentukan jalur khusus di bawah, atau ubah sumber ke "Dikelola oleh OpenTubeX".
-    Download FFmpeg: Unduh FFmpeg
-    Update FFmpeg: Perbarui FFmpeg
     Checking FFmpeg: Memeriksa FFmpeg…
-    Downloading FFmpeg: Mengunduh FFmpeg…
     Detected FFprobe Version Template: 'Versi FFprobe yang terdeteksi: {version}'
     FFprobe Managed Not Downloaded: FFprobe belum diunduh. Klik tombol di bawah untuk mengunduhnya bersama FFmpeg.
     System FFprobe Missing Warning: FFprobe tidak ditemukan di sistem Anda. FFprobe diperlukan untuk memeriksa media selama pascapemrosesan. Pasang FFprobe di sebelah FFmpeg, atau ubah sumber ke "Dikelola oleh OpenTubeX".
@@ -1534,7 +1531,6 @@ Settings:
     Clear Video Metadata Cache: Bersihkan Cache Metadata Video
     Are you sure you want to clear the video metadata cache?: Anda yakin ingin menghapus judul, gambar mini, dan deskripsi video yang tersimpan dalam cache?
     Failed to clear video metadata cache: Gagal membersihkan cache metadata video
-    Video Metadata Cache Size: 'Cache metadata video: {size}'
   Storage Settings:
     Storage: Penyimpanan
     Downloaded Media: Media unduhan yang dilacak
@@ -1861,14 +1857,12 @@ Settings:
     No supported Takeout data: "Tidak ada data YouTube yang didukung dalam ZIP ini."
     Unsupported ZIP compression: "File ZIP ini menggunakan metode kompresi yang tidak dapat dibaca OpenTubeX. Impor file aslinya, atau kemas ulang dengan kompresi ZIP standar."
     Data And Storage: Data & Penyimpanan
-    Profile Directory: Direktori profil
     Open Profile Directory: Buka direktori profil
     Invalid JSON row, skipping item: JSON pada baris {row} tidak valid, melewati item
     Import subscriptions formats: 'Format yang didukung: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), cadangan NewPipe (.zip), cadangan LibreTube, atau ekspor FreeTube (.json)'
     Import history formats: 'Format yang didukung: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), cadangan LibreTube (.json), Invidious (.json), cadangan NewPipe (.zip)'
     Import playlists formats: 'Format yang didukung: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), cadangan NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Format yang didukung: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), cadangan NewPipe (.zip), cadangan LibreTube (.json)'
-    Channel playback speeds: "Kecepatan pemutaran kanal"
     Import channel playback speeds: "Impor kecepatan pemutaran kanal"
     Channel playback speeds file: "Berkas kecepatan pemutaran kanal"
     Import channel playback speeds formats: "Format yang didukung: penyimpanan skrip pengguna {script} (.json)"
@@ -2318,7 +2312,6 @@ About:
   Changelog: Catatan Perubahan
   Commit: Commit
   Matrix: Matrix
-  Email: Email
   Show tutorial: Tampilkan tutorial
 Profile:
   Keep Data Separate: "Pisahkan data"
@@ -3574,6 +3567,7 @@ Channels:
   Unsubscribe Selected Prompt: Berhenti berlangganan {count} kanal?
   Selected Channels Hidden: '{count} di antaranya tidak ditampilkan dengan pencarian, filter, atau grup saat ini.'
   Unsubscribed From Channels: Berhenti berlangganan {count} kanal
+  Subscribed To Channels: 'Berlangganan {count} kanal'
   Sort By:
     Last Upload Newest: Unggahan Terakhir (Terbaru)
     Last Upload Oldest: Unggahan Terakhir (Terlama)
@@ -3694,8 +3688,12 @@ Search Bar:
   Channel Link: "Kanal: {title}"
   Open in New Tabs: Buka di Tab Baru
   Videos Added to Queue: '{count} video ditambahkan ke antrean'
-  Videos Failed to Load: '{count} video tidak dapat dimuat dan dilewati'
-  Opened Videos in Background Tabs: '{count} video dibuka di tab latar belakang'
+  Links Failed to Load: '{count} tautan tidak dapat dimuat dan dilewati'
+  Opened Links in Background Tabs: '{count} tautan dibuka di tab latar belakang'
+  Open All in New Tabs: 'Buka Semua di Tab Baru'
+  Save Playlists: 'Simpan playlist'
+  Loading Links: 'Memuat tautan…'
+  Playlists Saved: '{count} playlist disimpan'
   Search Platform: Cari di {platform} / Pergi ke URL
   Search All Platforms: Cari di semua platform / Pergi ke URL
 

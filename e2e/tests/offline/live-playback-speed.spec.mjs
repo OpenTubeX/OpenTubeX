@@ -5,7 +5,7 @@ import { POST_LIVE_VIDEO_URL, routePostLiveMedia } from '../../helpers/media.mjs
 
 test.use({ seed: { settings: { videoPlaybackEngine: 'yt-dlp', useQuickPlaybackSpeedBar: true } } })
 
-test('DVR livestream offers both playback speed controls', async ({ app, page, attachScreenshot }) => {
+test('DVR livestream offers both playback speed controls', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   await routePostLiveMedia(page)
   const manifest = 'https://example.invalid/playlist_type/DVR/live.m3u8'
@@ -71,7 +71,6 @@ test('DVR livestream offers both playback speed controls', async ({ app, page, a
   await expect.poll(() => video.evaluate(element => element.playbackRate)).toBe(1.5)
   await openPlayerOptions(player)
   await expect(rateMenuItem).toBeVisible()
-  await attachScreenshot('DVR playback speed controls')
   await player.locator('.shaka-playbackrate-button').click()
   await player.locator('.shaka-playback-rates .shaka-playback-rate-preset-btn[data-rate="2"]').click()
   await expect.poll(() => video.evaluate(element => element.playbackRate)).toBe(2)

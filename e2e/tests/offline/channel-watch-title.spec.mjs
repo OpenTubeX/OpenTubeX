@@ -21,7 +21,7 @@ test.use({
   }
 })
 
-test('retained channel titles stay with their page when loaded behind Watch', async ({ app, page }, testInfo) => {
+test('retained channel titles stay with their page when loaded behind Watch', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   const released = Promise.withResolvers()
   let channelRequests = 0
@@ -77,13 +77,11 @@ test('retained channel titles stay with their page when loaded behind Watch', as
   await expect(page.locator('.channelDetails:visible')).toBeVisible()
   await expect(tabTitle).toHaveText('jawed')
   expect(channelRequests, 'reopening the channel must reuse its loaded page').toBe(1)
-  await page.screenshot({ path: testInfo.outputPath('channel-title.png') })
 
   await page.locator(sel.backButton).click()
   await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw$/)
   await expect(tabTitle).toHaveText(VIDEO_TITLE)
   await expect(video).toHaveAttribute('data-retained-title-test', 'original')
-  await page.screenshot({ path: testInfo.outputPath('video-title.png') })
 })
 
 test('an old post response cannot replace the retained post or its title behind Watch', async ({ app, page }) => {

@@ -27,40 +27,34 @@ test.describe('SponsorBlock settings', () => {
     await expect(input).toHaveValue('edited-private-id')
   })
 
-  test('shows complete skip values inside the viewport across window sizes', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
+  test('shows complete skip values inside the viewport across window sizes', { tag: '@scale' }, async ({ app, page, uiScale }) => {
     await openCategories(page)
     const categories = page.locator('.sponsorBlockCategory')
-    for (const locale of ['de-DE']) {
-      await page.evaluate(locale => window.$store.dispatch('updateCurrentLocale', locale), locale)
-      for (const value of ['promptToSkip', 'showInSeekBar']) {
-        await categories.locator('.nativeSelect').evaluateAll((selects, value) => {
-          for (const select of selects.filter(select => Array.from(select.options).some(option => option.value === value))) {
-            select.value = value
-            select.dispatchEvent(new Event('change', { bubbles: true }))
-          }
-        }, value)
-        for (const width of [1600, 375]) {
-          await app.electronApp.evaluate(({ BrowserWindow }, width) => {
-            const window = BrowserWindow.getAllWindows()[0]
-            window.setBounds({ ...window.getBounds(), width, height: 900 })
-          }, Math.round(width * uiScale / 100))
-          await expect.poll(() => categories.locator('.selectedValue').evaluateAll(elements => elements.every(element =>
-            element.scrollWidth <= element.clientWidth + 1 && element.scrollHeight <= element.clientHeight + 1
-          ))).toBe(true)
-          await expect.poll(() => categories.evaluateAll(elements => elements.every(element => {
-            const bounds = element.getBoundingClientRect()
-            return bounds.left >= -1 && bounds.right <= innerWidth + 1
-          }))).toBe(true)
-          if (value === 'promptToSkip' && [1600, 375].includes(width)) {
-            await categories.first().scrollIntoViewIfNeeded()
-            await page.screenshot({ path: testInfo.outputPath(`sponsorblock-${locale}-${width}.png`) })
-          }
+    await page.evaluate(() => window.$store.dispatch('updateCurrentLocale', 'de-DE'))
+    for (const value of ['promptToSkip', 'showInSeekBar']) {
+      await categories.locator('.nativeSelect').evaluateAll((selects, value) => {
+        for (const select of selects.filter(select => Array.from(select.options).some(option => option.value === value))) {
+          select.value = value
+          select.dispatchEvent(new Event('change', { bubbles: true }))
         }
+      }, value)
+      for (const width of [1600, 375]) {
+        await app.electronApp.evaluate(({ BrowserWindow }, width) => {
+          const window = BrowserWindow.getAllWindows()[0]
+          window.setBounds({ ...window.getBounds(), width, height: 900 })
+        }, Math.round(width * uiScale / 100))
+        await expect.poll(() => categories.locator('.selectedValue').evaluateAll(elements => elements.every(element =>
+          element.scrollWidth <= element.clientWidth + 1 && element.scrollHeight <= element.clientHeight + 1
+        ))).toBe(true)
+        await expect.poll(() => categories.evaluateAll(elements => elements.every(element => {
+          const bounds = element.getBoundingClientRect()
+          return bounds.left >= -1 && bounds.right <= innerWidth + 1
+        }))).toBe(true)
       }
     }
   })
 
-  test('widens narrow dropdowns around their select and keeps complete options inside viewport edges', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
+  test('widens narrow dropdowns around their select and keeps complete options inside viewport edges', { tag: '@scale' }, async ({ app, page, uiScale }) => {
     await openCategories(page)
     const category = page.locator('.sponsorBlockCategory').first()
     const select = category.getByRole('combobox', { name: 'Skip option' })
@@ -84,7 +78,6 @@ test.describe('SponsorBlock settings', () => {
             text.right <= bounds.right - parseFloat(style.paddingRight) + 1
         })
     })).toBe(true)
-    await menu.screenshot({ path: testInfo.outputPath('widened-dropdown.png') })
     await select.press('Escape')
 
     // A label wider than the viewport must wrap rather than lose its ending.

@@ -27,7 +27,7 @@ test('unloads the least recently used background tabs to free memory', async ({ 
   await expect(content(activeTabId).first()).toBeAttached()
 })
 
-test('automatic unload badges @scale distinguish manual tabs and clear on activation', async ({ page }, testInfo) => {
+test('automatic unload badges distinguish manual tabs and clear on activation', async ({ page }) => {
   await expect(page.locator('.topNav')).toBeVisible()
   const original = (await page.evaluate(() => window.ftElectron.tabs.getState())).activeTabId
   const auto = await page.evaluate(() => window.ftElectron.tabs.create({ route: '/history', makeActive: true }))
@@ -40,25 +40,13 @@ test('automatic unload badges @scale distinguish manual tabs and clear on activa
   const manualTab = page.locator(`.tab[data-tab-id="${manual.id}"]`)
   await expect(autoTab.locator('.autoUnloadIcon')).toBeVisible()
   await expect(autoTab).toHaveAttribute('aria-label', /Automatically unloaded to free memory/)
-  const tabBounds = await autoTab.boundingBox()
-  const badgeBounds = await autoTab.locator('.autoUnloadIcon').boundingBox()
-  expect(tabBounds, 'automatically unloaded tab is rendered').not.toBeNull()
-  expect(badgeBounds, 'automatic unloading badge is rendered').not.toBeNull()
-  expect(badgeBounds.x).toBeGreaterThanOrEqual(tabBounds.x)
-  expect(badgeBounds.y).toBeGreaterThanOrEqual(tabBounds.y)
-  expect(badgeBounds.x + badgeBounds.width).toBeLessThanOrEqual(tabBounds.x + tabBounds.width)
-  expect(badgeBounds.y + badgeBounds.height).toBeLessThanOrEqual(tabBounds.y + tabBounds.height)
   await expect(manualTab.locator('.autoUnloadIcon')).toHaveCount(0)
-  await testInfo.attach('automatic and manually unloaded tabs - Material', { body: await page.locator('.tabsContent').screenshot(), contentType: 'image/png' })
-  await page.evaluate(() => window.$store.dispatch('updateIconPack', 'remix'))
-  await expect(autoTab.locator('.autoUnloadIcon')).toHaveAttribute('data-icon-pack', 'remix')
-  await testInfo.attach('automatic and manually unloaded tabs - Remix', { body: await page.locator('.tabsContent').screenshot(), contentType: 'image/png' })
   await autoTab.click()
   await expect(autoTab.locator('.autoUnloadIcon')).toHaveCount(0)
   await expect(page.locator(`.tabContent[data-tab-id="${auto.id}"] > *`).first()).toBeAttached()
 })
 
-test('automatic unloading settings @scale can be changed and disabled', async ({ page, attachScreenshot }) => {
+test('automatic unloading settings can be changed and disabled', async ({ page }) => {
   await expect(page.locator('.topNav')).toBeVisible()
   const general = await goToSettingsSection(page, 'general')
   await expect(general.locator('[data-setting-key="autoUnloadTabs"]')).toHaveCount(0)
@@ -94,6 +82,4 @@ test('automatic unloading settings @scale can be changed and disabled', async ({
   await expect(percentage.locator('.selectedValue')).toHaveText('25%')
   await expect(threshold.locator('.select-text')).toBeEnabled()
   await expect(percentage.locator('.select-text')).toBeEnabled()
-  await page.getByRole('heading', { name: 'Automatically unload tabs', exact: true }).scrollIntoViewIfNeeded()
-  await attachScreenshot('automatic tab unloading settings')
 })

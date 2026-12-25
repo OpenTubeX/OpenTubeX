@@ -1,14 +1,8 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
-import { nextTick } from 'vue'
-import { settleAndroidBackAnimation } from '../../src/renderer/helpers/androidBackGesture.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const source = readFileSync(new URL('../../src/renderer/helpers/androidBackDialog.js', import.meta.url), 'utf8')
-  .replace(/^import .*$/gm, '').replace(/^export /gm, '')
-
-function fixture({ reducedMotion = false, busy = false, closes = true, rejects = false } = {}) {
+async function fixture({ reducedMotion = false, busy = false, closes = true, rejects = false } = {}) {
   let available = true
   let backs = 0
   const properties = new Map([
@@ -46,9 +40,7 @@ function fixture({ reducedMotion = false, busy = false, closes = true, rejects =
     },
     animate,
   }
-  const create = vm.runInNewContext(`${source}; createAndroidBackDialogPreview`, {
-    nextTick,
-    settleAndroidBackAnimation,
+  const { createAndroidBackDialogPreview: create } = await loadModule('src/renderer/helpers/androidBackDialog.js', {
     applyAnimationSpeed: animation => animation,
     requestAnimationFrame: callback => queueMicrotask(callback),
     isReducedMotionEnabled: () => reducedMotion,
@@ -65,7 +57,7 @@ function fixture({ reducedMotion = false, busy = false, closes = true, rejects =
 
 for (const commit of [false, true]) {
   test(`modal progress ${commit ? 'commits its existing Back action' : 'cancels without dismissing'}`, async () => {
-    const f = fixture()
+    const f = await fixture()
     assert.equal(f.preview.begin(), true)
     f.preview.update(0.6)
     const animation = f.animations[0]
@@ -86,7 +78,7 @@ for (const commit of [false, true]) {
 }
 
 test('nested Back restores the surviving dialog after changing its view', async () => {
-  const f = fixture({ closes: false })
+  const f = await fixture({ closes: false })
   f.preview.begin()
   await f.preview.finish(true)
   assert.equal(f.backs(), 1)
@@ -99,7 +91,7 @@ test('nested Back restores the surviving dialog after changing its view', async 
 
 test('a replaced layer or cancelled preview cannot dismiss a different dialog', async () => {
   for (const cancel of [true, false]) {
-    const f = fixture()
+    const f = await fixture()
     f.preview.begin()
     if (cancel) f.preview.cancel()
     else f.replaceLayer()
@@ -112,15 +104,15 @@ test('a replaced layer or cancelled preview cannot dismiss a different dialog', 
 })
 
 for (const options of [{ reducedMotion: true }, { busy: true }]) {
-  test(`ordinary Back handles dialogs with ${JSON.stringify(options)}`, () => {
-    const f = fixture(options)
+  test(`ordinary Back handles dialogs with ${JSON.stringify(options)}`, async () => {
+    const f = await fixture(options)
     assert.equal(f.preview.begin(), false)
     assert.equal(f.animations.length, 0)
   })
 }
 
 test('a failed Back action still restores the dialog animation and styles', async () => {
-  const f = fixture({ rejects: true })
+  const f = await fixture({ rejects: true })
   f.preview.begin()
   await assert.rejects(f.preview.finish(true), /Back failed/)
   assert.equal(f.animations[0].playState, 'idle')

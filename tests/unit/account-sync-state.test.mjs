@@ -1,15 +1,8 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
+import { loadModule } from '../helpers/load-module.mjs'
 
-// The module imports the store, which needs the whole app, so run the function
-// on its own with a store copy that lags behind the saved setting.
-const source = await readFile(new URL('../../src/renderer/helpers/accountSync.js', import.meta.url), 'utf8')
-const start = source.indexOf('export function createAccountSyncState(')
-const functionSource = source.slice(start, source.indexOf('\n}\n', start) + 2).replace(/^export /, '')
-
-function fixture({ saved, shown, readFails = false }) {
+async function fixture({ saved, shown, readFails = false }) {
   const database = { state: saved }
   const store = {
     getters: { getSyncState: shown },
@@ -19,7 +12,7 @@ function fixture({ saved, shown, readFails = false }) {
       return true
     },
   }
-  const createAccountSyncState = vm.runInNewContext(`${functionSource}\ncreateAccountSyncState`, {
+  const { createAccountSyncState } = await loadModule('src/renderer/helpers/accountSync.js', {
     store,
     DBSettingHandlers: {
       findValue: async () => {
@@ -43,7 +36,7 @@ function fixture({ saved, shown, readFails = false }) {
 
 test('work in the sync lock builds on the saved state, not an older copy in the store', async () => {
   // Another window sent the change, but its save has not reached this window's store.
-  const { database, syncState } = fixture({
+  const { database, syncState } = await fixture({
     saved: { key: 'account', pending: [], syncedAt: 2 },
     shown: { key: 'account', pending: ['channel'], syncedAt: 1 },
   })
@@ -59,7 +52,7 @@ test('work in the sync lock builds on the saved state, not an older copy in the 
 })
 
 test('sync work still runs on the store\'s copy when the saved state cannot be read', async () => {
-  const { syncState } = fixture({
+  const { syncState } = await fixture({
     saved: { key: 'account', pending: [] },
     shown: { key: 'account', pending: ['channel'] },
     readFails: true,

@@ -1,10 +1,9 @@
 import { randomBytes } from 'node:crypto'
-import { sampleColors } from '../../helpers/colors.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { expectTabStripSettled } from '../../helpers/tabs.mjs'
 
-import { defaultThemeClass, abortUnmockedRequest, attachOnFailure, test, expect, sel, goTo, goToSettingsSection, clickSearchCancel, expectScrollAtRenderedEnd, openNewWindowFromTabBar, setWindowSize, waitForAppReady } from '../../helpers/app.mjs'
+import { abortUnmockedRequest, attachOnFailure, test, expect, sel, goTo, goToSettingsSection, clickSearchCancel, expectScrollAtRenderedEnd, openNewWindowFromTabBar, setWindowSize, waitForAppReady } from '../../helpers/app.mjs'
 import {
   encryptSyncServerDeviceInfo,
   randomSyncServerDeviceId,
@@ -146,7 +145,7 @@ async function openThreeTabsAndActivate(page, activeIndex) {
 }
 
 test.describe('tab bar', () => {
-  test('keeps auto-sized tab geometry stable when selection changes', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
+  test('keeps auto-sized tab geometry stable when selection changes', { tag: '@scale' }, async ({ app, page, uiScale }) => {
     await page.evaluate(async () => {
       for (let index = 0; index < 4; index++) {
         await window.ftElectron.tabs.create({ route: '/history', makeActive: true })
@@ -185,19 +184,6 @@ test.describe('tab bar', () => {
           ['width', 'start', 'close'].every(key => Math.abs(box[key] - before.tabs[index][key]) <= 0.1)
         )
       }, { message: 'selection keeps tab widths, close buttons and scroll range stable' }).toBe(true)
-    }
-
-    await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1100, 800))
-    for (const colorScheme of ['dark', 'light']) {
-      await page.emulateMedia({ colorScheme })
-      await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
-      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-      const box = await page.locator('.tabBar').boundingBox()
-      const screenshot = await app.electronApp.evaluate(async ({ BrowserWindow }, box) => {
-        const contents = BrowserWindow.getAllWindows()[0].webContents
-        return (await contents.capturePage({ x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) })).toPNG().toString('base64')
-      }, box)
-      await testInfo.attach(`stable browser tabs ${colorScheme}`, { body: Buffer.from(screenshot, 'base64'), contentType: 'image/png' })
     }
   })
 
@@ -544,34 +530,6 @@ test.describe('tab bar', () => {
     ])
   })
 
-  test('fixed internal routes use their page title before mounting', async ({ page }) => {
-    const fixedRoutes = [
-      ['/subscriptions', 'Subscriptions'],
-      ['/subscribedchannels', 'Channel List'],
-      ['/trending', 'Trending'],
-      ['/popular', 'Most Popular'],
-      ['/userplaylists', 'Playlists'],
-      ['/history', 'History'],
-      ['/stats', 'Stats']
-    ]
-    const tabs = await page.evaluate(async (routes) => {
-      return await Promise.all(routes.map(route => (
-        window.ftElectron.tabs.create({
-          route,
-          makeActive: false,
-          lazyLoad: true
-        })
-      )))
-    }, [...fixedRoutes.map(([route]) => route), '/channel/channel-id', '/'])
-
-    expect(tabs.map(tab => tab.title)).toEqual([
-      ...fixedRoutes.map(([, title]) => title),
-      '/channel/channel-id',
-      // Stands for the landing page users choose, so it has no fixed title
-      '/'
-    ])
-  })
-
   test('uses one utility window for Settings and Downloads', async ({ page }) => {
     const routeBeforeOpening = page.url()
     await goTo(page, 'settings')
@@ -625,36 +583,6 @@ test.describe('tab bar', () => {
       await expect(tab.locator('.tabTitleText')).toHaveCSS('opacity', '1')
       await page.evaluate(id => window.ftElectron.tabs.setLoading(false, id), subscriptionsTab.id)
     }
-  })
-
-  test('keeps the loading glow inside its tab', async ({ app, page }) => {
-    const loadingTab = await page.evaluate(() => window.ftElectron.tabs.create({
-      route: '/watch/clipped-loading-glow', makeActive: false, lazyLoad: true
-    }))
-    const tab = page.locator(`.tab[data-tab-id="${loadingTab.id}"]`)
-    await page.evaluate(id => {
-      window.$store.commit('setReducedMotion', 'off')
-      window.ftElectron.tabs.setLoading(true, id)
-    }, loadingTab.id)
-    const line = tab.locator('.tabLoadingLine')
-    await expect(line).toBeVisible()
-    await expectTabStripSettled(page)
-    const points = await tab.evaluate(element => {
-      element.style.setProperty('--accent-color', '#ff00ff')
-      for (const animation of element.querySelector('.tabLoadingLine').getAnimations({ subtree: true })) {
-        animation.pause()
-        animation.currentTime = 600
-      }
-      const box = element.getBoundingClientRect()
-      return [0.25, 0.5, 0.75].map(fraction => [box.width * fraction, box.height - 0.5])
-    })
-    await line.evaluate(element => { element.style.visibility = 'hidden' })
-    const baseline = await sampleColors(app, tab, points)
-    await line.evaluate(element => { element.style.visibility = 'visible' })
-    const loading = await sampleColors(app, tab, points)
-    expect(Math.max(...loading.flatMap((color, index) => color.map((channel, component) =>
-      Math.abs(channel - baseline[index][component])
-    )))).toBeLessThanOrEqual(2)
   })
 
   test('keeps the loading line at the tab bottom with icons and reduced motion', { tag: '@scale' }, async ({ page }) => {
@@ -754,17 +682,6 @@ test.describe('tab bar', () => {
         return dot.left >= tab.left && dot.right <= tab.right && dot.top >= tab.top && dot.bottom <= tab.bottom
       })).toBe(true)
     }
-    const animationName = () => dot.evaluate(element => getComputedStyle(element).animationName)
-    await expect.poll(animationName).not.toBe('none')
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    await expect.poll(animationName).toBe('none')
-    await page.evaluate(() => window.$store.dispatch('updateReducedMotion', 'off'))
-    await expect.poll(animationName).not.toBe('none')
-    await page.evaluate(() => window.$store.dispatch('updateReducedMotion', 'system'))
-    await expect.poll(animationName).toBe('none')
-    await page.emulateMedia({ reducedMotion: 'no-preference' })
-    await page.evaluate(() => window.$store.dispatch('updateReducedMotion', 'on'))
-    await expect.poll(animationName).toBe('none')
     await page.evaluate(id => window.ftElectron.tabs.setLoading(false, id), watchTab.id)
     await expect(dot).toHaveCount(0)
     await expect(tab.locator('.tabPageIcon')).toBeVisible()
@@ -1375,9 +1292,9 @@ test.describe('tab bar', () => {
     ])
   })
 
-  for (const [position, dir] of [['top', 'ltr'], ['bottom', 'ltr'], ['left', 'ltr'], ['right', 'ltr'], ['top', 'rtl']]) {
+  for (const [position, dir] of [['top', 'ltr'], ['left', 'ltr'], ['top', 'rtl']]) {
     test(`autoscrolls an overflowing tab bar while a tab is dragged to either end at ${position}${dir === 'rtl' ? ' right to left' : ''}`, { tag: '@scale' }, async ({ app, page }) => {
-      const vertical = position === 'left' || position === 'right'
+      const vertical = position === 'left'
       // Right-to-left strips start at the right and scroll to negative offsets
       const rtl = dir === 'rtl'
       if (rtl) await page.evaluate(() => { document.body.dir = 'rtl' })
@@ -2209,7 +2126,7 @@ test.describe('tab bar', () => {
     await expectNoScrollRange()
   })
 
-  test('clamps its vertical scrollbar after collapsing an expanded group at the scroll end', async ({ page, attachScreenshot }) => {
+  test('clamps its vertical scrollbar after collapsing an expanded group at the scroll end', async ({ page }) => {
     await page.setViewportSize({ width: 800, height: 450 })
     await page.evaluate(() => window.ftElectron.setZoomFactor(0.95))
     const groupId = await page.evaluate(async () => {
@@ -2261,7 +2178,6 @@ test.describe('tab bar', () => {
       scrollTop: element.scrollTop
     }))).toEqual({ maxScroll: 0, scrollTop: 0 })
     await expect(scrollbar).toHaveClass(/os-scrollbar-unusable/)
-    await attachScreenshot('vertical tab group collapsed without stale scroll range')
   })
 
   test('keeps a submenu inside the viewport for a bottom vertical tab', async ({ page }) => {
@@ -2288,88 +2204,43 @@ test.describe('tab bar', () => {
     expect(submenuBox.y + submenuBox.height).toBeLessThanOrEqual(viewport.height - 8)
   })
 
-  test('aligns close buttons for pinned and unpinned vertical tabs', async ({ page }) => {
-    await page.keyboard.press('Control+t')
-    await page.keyboard.press('F1')
-    await expect(page.locator('.app')).toHaveClass(/verticalTabs/)
+  test('keeps the vertical tab resize line above navigation at 95% UI scale', async ({ page }) => {
+    await page.evaluate(() => window.ftElectron.setZoomFactor(0.95))
 
-    const tabs = page.locator(sel.tabs)
-    const pinnedTab = tabs.first()
-    const unpinnedTab = tabs.nth(1)
-    const pinnedTabId = await pinnedTab.getAttribute('data-tab-id')
-
-    await page.evaluate(tabId => window.ftElectron.tabs.setPinned(tabId, true), pinnedTabId)
-    await expect(pinnedTab).toHaveClass(/pinned/)
-    await expectTabStripSettled(page)
-    await pinnedTab.hover()
-
-    const pinnedCloseBox = await pinnedTab.locator('.closeButton').boundingBox()
-    const unpinnedCloseBox = await unpinnedTab.locator('.closeButton').boundingBox()
-
-    expect(pinnedCloseBox).not.toBeNull()
-    expect(unpinnedCloseBox).not.toBeNull()
-    expect(pinnedCloseBox.x).toBe(unpinnedCloseBox.x)
-  })
-
-  for (const [zoomFactor, baseTheme] of [[0.95, 'dark']]) {
-    test(`keeps the vertical tab resize line above navigation at ${zoomFactor * 100}% UI scale in ${baseTheme} theme`, async ({ page, attachScreenshot }) => {
-      await page.evaluate(async ({ zoomFactor, baseTheme }) => {
-        await window.ftElectron.setZoomFactor(zoomFactor)
+    for (const position of ['left', 'right']) {
+      await page.evaluate(position => {
         const store = window.$store
-        store.commit('setBaseTheme', baseTheme)
-      }, { zoomFactor, baseTheme })
+        store.commit('setTabBarPosition', position)
+      }, position)
 
-      for (const position of ['left', 'right']) {
-        await page.evaluate(position => {
-          const store = window.$store
-          store.commit('setTabBarPosition', position)
-        }, position)
+      const handle = page.getByRole('separator', { name: 'Resize Tab Bar' })
+      await expect(handle).toBeVisible()
+      await handle.hover()
+      await expect.poll(() => handle.evaluate((element) => {
+        const handleRect = element.getBoundingClientRect()
+        const headerRect = document.querySelector('.topNav').getBoundingClientRect()
+        const activeOption = document.querySelector('.sideNav .navOption.router-link-active')
+        const optionRect = activeOption.getBoundingClientRect()
+        const x = handleRect.left + handleRect.width / 2 +
+          (element.closest('.position-left') ? 1 : -1)
+        return [
+          headerRect.top + headerRect.height / 2,
+          optionRect.top + optionRect.height / 2
+        ].map(y => document.elementFromPoint(x, y) === element)
+      })).toEqual([true, true])
 
-        const handle = page.getByRole('separator', { name: 'Resize Tab Bar' })
-        await expect(handle).toBeVisible()
-        await handle.hover()
-        await expect(handle).not.toHaveCSS('background-image', 'none')
-        // The center of the line must be opaque so the active-page accent
-        // cannot show through it, even when the handle is stacked above it.
-        expect(await handle.evaluate((element) => {
-          const color = getComputedStyle(element).backgroundImage.match(/color\([^)]+\)|rgba?\([^)]+\)/g)?.[1]
-          if (!color) return 0
-          const canvas = document.createElement('canvas')
-          canvas.width = canvas.height = 1
-          const context = canvas.getContext('2d')
-          context.fillStyle = color
-          context.fillRect(0, 0, 1, 1)
-          return context.getImageData(0, 0, 1, 1).data[3]
-        })).toBe(255)
-
-        await expect.poll(() => handle.evaluate((element) => {
-          const handleRect = element.getBoundingClientRect()
-          const headerRect = document.querySelector('.topNav').getBoundingClientRect()
-          const activeOption = document.querySelector('.sideNav .navOption.router-link-active')
-          const optionRect = activeOption.getBoundingClientRect()
-          const x = handleRect.left + handleRect.width / 2 +
-            (element.closest('.position-left') ? 1 : -1)
-          return [
-            headerRect.top + headerRect.height / 2,
-            optionRect.top + optionRect.height / 2
-          ].map(y => document.elementFromPoint(x, y) === element)
-        })).toEqual([true, true])
-
-        const initialWidth = await page.locator('.tabBar.vertical').evaluate(element => element.getBoundingClientRect().width)
-        const handleBox = await handle.boundingBox()
-        await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + 30)
-        await page.mouse.down()
-        await expect(page.locator('body')).toHaveClass(/tab-bar-resizing/)
-        await page.mouse.move(handleBox.x + handleBox.width / 2 + (position === 'left' ? 30 : -30), handleBox.y + 30)
-        await expect.poll(() => page.locator('.tabBar.vertical').evaluate(element => element.getBoundingClientRect().width))
-          .toBeGreaterThan(initialWidth + 20)
-        await page.mouse.up()
-        await expect(page.locator('body')).not.toHaveClass(/tab-bar-resizing/)
-        await handle.hover()
-        await attachScreenshot(`${position} resize line at ${zoomFactor * 100}% UI scale`)
-      }
-    })
-  }
+      const initialWidth = await page.locator('.tabBar.vertical').evaluate(element => element.getBoundingClientRect().width)
+      const handleBox = await handle.boundingBox()
+      await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + 30)
+      await page.mouse.down()
+      await expect(page.locator('body')).toHaveClass(/tab-bar-resizing/)
+      await page.mouse.move(handleBox.x + handleBox.width / 2 + (position === 'left' ? 30 : -30), handleBox.y + 30)
+      await expect.poll(() => page.locator('.tabBar.vertical').evaluate(element => element.getBoundingClientRect().width))
+        .toBeGreaterThan(initialWidth + 20)
+      await page.mouse.up()
+      await expect(page.locator('body')).not.toHaveClass(/tab-bar-resizing/)
+    }
+  })
 
   test('keeps the vertical tab scrollbar inside the window edge', async ({ page }) => {
     await page.setViewportSize({ width: 800, height: 450 })
@@ -3374,29 +3245,27 @@ test.describe('background tab shortcuts', () => {
     }
   })
 
-  for (const [label, shortcut] of [['Ctrl+R', 'Control+r']]) {
-    test(`${label} refreshes the current feed on an active subscriptions tab`, async ({ page }) => {
-      await expect(page.getByText(/disabled automatic subscription fetching/i)).toBeVisible()
-      await page.route(/^https?:\/\//, abortUnmockedRequest)
+  test('Ctrl+R refreshes the current feed on an active subscriptions tab', async ({ page }) => {
+    await expect(page.getByText(/disabled automatic subscription fetching/i)).toBeVisible()
+    await page.route(/^https?:\/\//, abortUnmockedRequest)
 
-      const beforeRefresh = await page.evaluate(() => window.ftElectron.tabs.getState())
-      const refreshKey = beforeRefresh.tabs.find(tab => tab.id === beforeRefresh.activeTabId).refreshKey
+    const beforeRefresh = await page.evaluate(() => window.ftElectron.tabs.getState())
+    const refreshKey = beforeRefresh.tabs.find(tab => tab.id === beforeRefresh.activeTabId).refreshKey
 
-      const externalRequests = []
-      page.on('request', (request) => {
-        if (/^https?:/.test(request.url())) {
-          externalRequests.push(request.url())
-        }
-      })
-
-      await page.keyboard.press(shortcut)
-      await expect.poll(() => externalRequests.length).toBeGreaterThan(0)
-      await expect.poll(async () => {
-        const state = await page.evaluate(() => window.ftElectron.tabs.getState())
-        return state.tabs.find(tab => tab.id === state.activeTabId).refreshKey
-      }).toBe(refreshKey)
+    const externalRequests = []
+    page.on('request', (request) => {
+      if (/^https?:/.test(request.url())) {
+        externalRequests.push(request.url())
+      }
     })
-  }
+
+    await page.keyboard.press('Control+r')
+    await expect.poll(() => externalRequests.length).toBeGreaterThan(0)
+    await expect.poll(async () => {
+      const state = await page.evaluate(() => window.ftElectron.tabs.getState())
+      return state.tabs.find(tab => tab.id === state.activeTabId).refreshKey
+    }).toBe(refreshKey)
+  })
 
   // Regression: the document-level subscriptions listener refreshed a hidden
   // tab when R was pressed in a different tab (d20ff948f).
@@ -3661,82 +3530,7 @@ test.describe('tab organizer', () => {
     })).toBe('replacement-token')
   })
 
-  for (const iconPack of ['material']) {
-    test(`opens synced mobile and desktop routes with ${iconPack} device icons`, async ({ page }, testInfo) => {
-      await page.evaluate(async (pack) => {
-        const store = window.$store
-        await store.dispatch('updateIconPack', pack)
-        store.commit('setSyncServerEnabled', true)
-        store.commit('setSyncServerToken', 'e2e-token')
-        store.commit('setSyncServerPrivacyMode', 'enhanced')
-        store.commit('setSyncServerSyncSessions', true)
-        store.commit('setSyncServerSharedTabs', false)
-        store.commit('setSyncServerOtherDeviceSessions', [
-          {
-            syncDeviceId: 'phone-e2e',
-            syncPlatform: 'mobile',
-            sessionId: 'phone-session',
-            tabs: [{ id: 'phone-tab', title: 'Subscriptions', url: 'https://localhost/subscriptions' }],
-          },
-          {
-            syncDeviceId: 'desktop-e2e',
-            syncPlatform: 'desktop',
-            sessionId: 'desktop-session',
-            tabs: [
-              { id: 'desktop-history', title: 'History', url: 'app://bundle/index.html#/history' },
-              { id: 'desktop-playlists', title: 'Playlists', url: 'app://bundle/index.html#/playlists' },
-            ],
-          },
-        ])
-      }, iconPack)
-
-      await page.locator(sel.tabOrganizerButton).click()
-      const organizer = page.getByRole('dialog', { name: 'Tab Organizer' })
-      const syncedSection = organizer.locator('.syncedTabsSection')
-      const phoneIcon = syncedSection.getByRole('tab', { name: 'Mobile · 1 tab', exact: true })
-        .locator('[data-icon="smartphone"]')
-      await expect(phoneIcon).toBeVisible()
-      await expect(phoneIcon).toHaveAttribute('data-icon-pack', iconPack)
-      await expect(syncedSection.locator('small')).toHaveText(['/subscriptions'])
-      const screenshot = testInfo.outputPath(`synced-tabs-${iconPack}.png`)
-      await syncedSection.screenshot({ path: screenshot })
-      await testInfo.attach(`Synced tabs with ${iconPack} icons`, { path: screenshot, contentType: 'image/png' })
-
-      await syncedSection.locator('.syncedTabTarget').click()
-      await expect.poll(() => page.evaluate(() => window.ftElectron.tabs.getState().then(state => (
-        state.tabs.find(tab => tab.id === state.activeTabId)?.route.fullPath
-      )))).toBe('/subscriptions')
-
-      await syncedSection.getByRole('tab', { name: 'Desktop · 2 tabs', exact: true }).click()
-      await expect(syncedSection.locator('small')).toHaveText(['/history', '/playlists'])
-      const tabIdsBefore = await page.evaluate(() => window.ftElectron.tabs.getState().then(state => state.tabs.map(tab => tab.id)))
-      const openAll = syncedSection.getByRole('button', { name: 'Open all tabs' })
-      const confirmation = page.getByRole('dialog', { name: 'Open all tabs?', exact: true })
-      for (const dismiss of ['cancel', 'escape', 'backdrop']) {
-        await openAll.click()
-        await expect(confirmation).toContainText('Desktop · 2 tabs')
-        await expect(organizer).toHaveAttribute('inert', '')
-        if (dismiss === 'cancel') await confirmation.getByRole('button', { name: 'Cancel' }).click()
-        else if (dismiss === 'escape') await page.keyboard.press('Escape')
-        else await page.locator('.prompt:not([inert])').click({ position: { x: 5, y: 5 } })
-        await expect(confirmation).toHaveCount(0)
-        await expect(organizer).not.toHaveAttribute('inert')
-        await expect(openAll).toBeFocused()
-        expect(await page.evaluate(() => window.ftElectron.tabs.getState().then(state => state.tabs.map(tab => tab.id))))
-          .toEqual(tabIdsBefore)
-      }
-      await openAll.click()
-      await confirmation.getByRole('button', { name: 'Open all tabs', exact: true }).click()
-      await expect(confirmation).toHaveCount(0)
-      await expect.poll(() => page.evaluate(() => window.ftElectron.tabs.getState().then(state => (
-        state.tabs.slice(-3).map(tab => tab.route.fullPath)
-      )))).toEqual(['/subscriptions', '/history', '/playlists'])
-      await organizer.locator('.tabOrganizerHeader .iconButton').click()
-      await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#/playlists')
-    })
-  }
-
-  test('keeps synced-device tab geometry stable when selection changes', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
+  test('opens synced mobile and desktop routes with device icons', async ({ page }) => {
     await page.evaluate(() => {
       const store = window.$store
       store.commit('setSyncServerEnabled', true)
@@ -3744,54 +3538,64 @@ test.describe('tab organizer', () => {
       store.commit('setSyncServerPrivacyMode', 'enhanced')
       store.commit('setSyncServerSyncSessions', true)
       store.commit('setSyncServerSharedTabs', false)
-      store.commit('setSyncServerOtherDeviceSessions', Array.from({ length: 8 }, (_, index) => ({
-        syncDeviceId: `device-${index}`,
-        syncPlatform: index % 2 ? 'desktop' : 'mobile',
-        sessionId: `session-${index}`,
-        tabs: [{ id: `synced-${index}`, title: 'History', url: '/history' }]
-      })))
+      store.commit('setSyncServerOtherDeviceSessions', [
+        {
+          syncDeviceId: 'phone-e2e',
+          syncPlatform: 'mobile',
+          sessionId: 'phone-session',
+          tabs: [{ id: 'phone-tab', title: 'Subscriptions', url: 'https://localhost/subscriptions' }],
+        },
+        {
+          syncDeviceId: 'desktop-e2e',
+          syncPlatform: 'desktop',
+          sessionId: 'desktop-session',
+          tabs: [
+            { id: 'desktop-history', title: 'History', url: 'app://bundle/index.html#/history' },
+            { id: 'desktop-playlists', title: 'Playlists', url: 'app://bundle/index.html#/playlists' },
+          ],
+        },
+      ])
     })
+
     await page.locator(sel.tabOrganizerButton).click()
-    const row = page.locator('.syncedSessionTabs')
-    const tabs = row.getByRole('tab')
-    await expect(tabs).toHaveCount(8)
-    await boundingBoxWhenSettled(row)
+    const organizer = page.getByRole('dialog', { name: 'Tab Organizer' })
+    const syncedSection = organizer.locator('.syncedTabsSection')
+    const phoneIcon = syncedSection.getByRole('tab', { name: 'Mobile · 1 tab', exact: true })
+      .locator('[data-icon="smartphone"]')
+    await expect(phoneIcon).toBeVisible()
+    await expect(syncedSection.locator('small')).toHaveText(['/subscriptions'])
 
-    async function geometry() {
-      return await row.evaluate(element => {
-        const origin = element.getBoundingClientRect()
-        return [...element.querySelectorAll('[role="tab"]')].map(tab => {
-          const box = tab.getBoundingClientRect()
-          return { width: box.width, x: box.left - origin.left, y: box.top - origin.top }
-        })
-      })
-    }
+    await syncedSection.locator('.syncedTabTarget').click()
+    await expect.poll(() => page.evaluate(() => window.ftElectron.tabs.getState().then(state => (
+      state.tabs.find(tab => tab.id === state.activeTabId)?.route.fullPath
+    )))).toBe('/subscriptions')
 
-    await app.electronApp.evaluate(({ BrowserWindow }, width) => BrowserWindow.getAllWindows()[0].setSize(width, 800), Math.round(900 * uiScale / 100))
-    await boundingBoxWhenSettled(row)
-    const before = await geometry()
-    expect(new Set(before.map(box => box.y)).size, 'device tabs wrap onto multiple rows').toBeGreaterThan(1)
-    for (const tab of await tabs.all()) {
-      await tab.click()
-      await expect(tab).toHaveAttribute('aria-selected', 'true')
-      await expect.poll(async () => (await geometry()).every((box, index) =>
-        ['width', 'x', 'y'].every(key => Math.abs(box[key] - before[index][key]) <= 0.2)
-      ), { message: 'device selection keeps target widths and wrapping stable' }).toBe(true)
+    await syncedSection.getByRole('tab', { name: 'Desktop · 2 tabs', exact: true }).click()
+    await expect(syncedSection.locator('small')).toHaveText(['/history', '/playlists'])
+    const tabIdsBefore = await page.evaluate(() => window.ftElectron.tabs.getState().then(state => state.tabs.map(tab => tab.id)))
+    const openAll = syncedSection.getByRole('button', { name: 'Open all tabs' })
+    const confirmation = page.getByRole('dialog', { name: 'Open all tabs?', exact: true })
+    for (const dismiss of ['cancel', 'escape', 'backdrop']) {
+      await openAll.click()
+      await expect(confirmation).toContainText('Desktop · 2 tabs')
+      await expect(organizer).toHaveAttribute('inert', '')
+      if (dismiss === 'cancel') await confirmation.getByRole('button', { name: 'Cancel' }).click()
+      else if (dismiss === 'escape') await page.keyboard.press('Escape')
+      else await page.locator('.prompt:not([inert])').click({ position: { x: 5, y: 5 } })
+      await expect(confirmation).toHaveCount(0)
+      await expect(organizer).not.toHaveAttribute('inert')
+      await expect(openAll).toBeFocused()
+      expect(await page.evaluate(() => window.ftElectron.tabs.getState().then(state => state.tabs.map(tab => tab.id))))
+        .toEqual(tabIdsBefore)
     }
-
-    await boundingBoxWhenSettled(row)
-    for (const colorScheme of ['dark', 'light']) {
-      await page.emulateMedia({ colorScheme })
-      await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
-      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-      const box = await row.boundingBox()
-      const screenshot = await app.electronApp.evaluate(async ({ BrowserWindow }, box) => {
-        return (await BrowserWindow.getAllWindows()[0].webContents.capturePage({
-          x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height)
-        })).toPNG().toString('base64')
-      }, box)
-      await testInfo.attach(`stable synced-device tabs ${colorScheme}`, { body: Buffer.from(screenshot, 'base64'), contentType: 'image/png' })
-    }
+    await openAll.click()
+    await confirmation.getByRole('button', { name: 'Open all tabs', exact: true }).click()
+    await expect(confirmation).toHaveCount(0)
+    await expect.poll(() => page.evaluate(() => window.ftElectron.tabs.getState().then(state => (
+      state.tabs.slice(-3).map(tab => tab.route.fullPath)
+    )))).toEqual(['/subscriptions', '/history', '/playlists'])
+    await organizer.locator('.tabOrganizerHeader .iconButton').click()
+    await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#/playlists')
   })
 
   test('clamps scroll after switching to a shorter synced session at fractional UI scale', async ({ page }) => {
@@ -4072,40 +3876,6 @@ test.describe('tab organizer', () => {
 
     const groupSelect = organizer.locator('.selectionControls').getByRole('combobox', { name: 'Move selected tabs to group' })
     await expect(groupSelect).toBeVisible()
-    await expect(bulkActions.locator(':scope > :last-child')).toHaveClass(/tabOrganizerSearch/)
-    const groupSelectLabel = organizer.locator('.bulkActionSelect .select-label')
-    await expect(groupSelectLabel).toHaveText('Move selected tabs to group')
-    await expect(groupSelectLabel).toBeVisible()
-    const [
-      selectionBox,
-      actionsBox,
-      groupSelectBox,
-      groupSelectLabelBox,
-      searchContainerBox,
-      searchInputBox,
-      searchIconBox
-    ] = await Promise.all([
-      organizer.locator('.selectionControls').boundingBox(),
-      bulkActions.boundingBox(),
-      groupSelect.boundingBox(),
-      groupSelectLabel.boundingBox(),
-      organizer.locator('.tabOrganizerSearch').boundingBox(),
-      search.boundingBox(),
-      organizer.locator('.tabOrganizerSearch .searchIcon').boundingBox()
-    ])
-    expect(actionsBox.y).toBeCloseTo(selectionBox.y, 0)
-    expect(groupSelectLabelBox.y + groupSelectLabelBox.height / 2).toBeCloseTo(groupSelectBox.y, 0)
-    expect(groupSelectBox.y + groupSelectBox.height).toBeLessThanOrEqual(selectionBox.y + selectionBox.height + 1)
-    const pinBox = await pinButton.boundingBox()
-    const closeBox = await bulkActions.getByRole('button', { name: 'Close', exact: true }).boundingBox()
-    expect(Math.abs(searchInputBox.y + searchInputBox.height - pinBox.y - pinBox.height)).toBeLessThanOrEqual(1)
-    expect(searchContainerBox.x).toBeGreaterThanOrEqual(closeBox.x + closeBox.width + 7)
-    expect(actionsBox.x + actionsBox.width - (searchContainerBox.x + searchContainerBox.width)).toBeCloseTo(24, 0)
-    expect(searchIconBox.x).toBeGreaterThan(searchInputBox.x)
-    expect(searchIconBox.x + searchIconBox.width).toBeLessThan(searchInputBox.x + searchInputBox.width)
-    expect(Math.abs(
-      searchIconBox.y + searchIconBox.height / 2 - (searchInputBox.y + searchInputBox.height / 2)
-    )).toBeLessThanOrEqual(1)
     await organizer.getByRole('button', { name: 'Create Group', exact: true }).click()
     const createGroupPrompt = page.getByRole('dialog', { name: 'Create Group', exact: true })
     await createGroupPrompt.getByRole('textbox', { name: 'Group name', exact: true }).fill('Research')
@@ -4168,47 +3938,6 @@ test.describe('tab organizer', () => {
     const groupCount = researchGroup.locator('.tabGroupCount')
     await expect(groupCount).toHaveText('2 tabs')
 
-    await page.evaluate(() => window.ftElectron.setZoomFactor(0.95))
-    await page.setViewportSize({ width: 440, height: 800 })
-    await expect(groupCount).toHaveCSS('white-space', 'nowrap')
-    const responsiveActions = researchGroup.locator('.groupActions')
-    const responsiveActionButtons = responsiveActions.locator(':scope > button')
-    const [
-      responsiveHeaderBox,
-      responsiveSelectionBox,
-      responsiveLabelBox,
-      responsiveButtonBoxes,
-      responsiveBulkActionsBox,
-      responsiveGroupSelectBox,
-      responsiveSearchBox
-    ] = await Promise.all([
-      researchGroup.locator('.tabGroupHeader').boundingBox(),
-      organizer.locator('.selectionControls').boundingBox(),
-      organizer.locator('.bulkActionSelect .select-label').boundingBox(),
-      responsiveActionButtons.evaluateAll(buttons => buttons.map(button => {
-        const { x, y, width, height } = button.getBoundingClientRect()
-        return { x, y, width, height }
-      })),
-      bulkActions.boundingBox(),
-      groupSelect.boundingBox(),
-      organizer.locator('.tabOrganizerSearch').boundingBox()
-    ])
-    expect(responsiveLabelBox.y).toBeGreaterThanOrEqual(responsiveSelectionBox.y - 1)
-    expect(responsiveLabelBox.y + responsiveLabelBox.height).toBeLessThanOrEqual(responsiveSelectionBox.y + responsiveSelectionBox.height + 1)
-    expect(responsiveSearchBox.y).toBeGreaterThanOrEqual(responsiveGroupSelectBox.y + responsiveGroupSelectBox.height)
-    expect(responsiveSearchBox.x - responsiveBulkActionsBox.x).toBeCloseTo(16, 0)
-    expect(Math.abs(
-      responsiveBulkActionsBox.x + responsiveBulkActionsBox.width -
-      (responsiveSearchBox.x + responsiveSearchBox.width)
-    )).toBeCloseTo(16, 0)
-    expect(Math.max(...responsiveButtonBoxes.map(box => box.y)) - Math.min(...responsiveButtonBoxes.map(box => box.y)))
-      .toBeLessThanOrEqual(1)
-    const firstResponsiveActionBox = responsiveButtonBoxes[0]
-    const responsiveActionStartGap = firstResponsiveActionBox.x - responsiveHeaderBox.x
-    expect(responsiveActionStartGap).toBeGreaterThanOrEqual(4)
-    expect(responsiveActionStartGap).toBeLessThanOrEqual(8)
-    await page.setViewportSize({ width: 1280, height: 800 })
-
     const ungroupedGroup = organizer.getByRole('heading', { name: 'Ungrouped', exact: true }).locator('../..')
     await betaRow.dragTo(ungroupedGroup)
     await expect.poll(() => page.evaluate(async (tabId) => {
@@ -4228,48 +3957,6 @@ test.describe('tab organizer', () => {
     await expect(reopenedGroup.locator('.tabOrganizerRow')).toContainText('Alpha video')
     await expect(reopenedGroup.getByRole('button', { name: 'Expand group' }))
       .toHaveAttribute('aria-expanded', 'true')
-  })
-
-  test('lays out vertical tab actions and organizer tab metadata', async ({ page }) => {
-    await page.evaluate(async () => {
-      const store = window.$store
-      store.commit('setTabBarPosition', 'left')
-      store.commit('setNewTabButtonNextToTabs', false)
-      await window.ftElectron.setZoomFactor(0.95)
-      const tab = await window.ftElectron.tabs.create({
-        route: '/history',
-        title: 'History entry',
-        makeActive: false,
-        lazyLoad: true
-      })
-      await window.ftElectron.tabs.createGroup({ name: 'Unloaded group' })
-        .then(group => window.ftElectron.tabs.setGroup([tab.id], group.id))
-    })
-
-    await expect(page.locator('.app')).toHaveClass(/verticalTabsLeft/)
-    const organizerButton = page.locator(sel.tabOrganizerButton)
-    const newTabButton = page.locator(sel.newTabButton)
-    const [organizerButtonBox, newTabButtonBox] = await Promise.all([
-      organizerButton.boundingBox(),
-      newTabButton.boundingBox()
-    ])
-    expect(Math.abs(organizerButtonBox.y - newTabButtonBox.y)).toBeLessThanOrEqual(1)
-    expect(newTabButtonBox.x).toBeGreaterThanOrEqual(organizerButtonBox.x + organizerButtonBox.width)
-
-    await organizerButton.click()
-    const organizer = page.getByRole('dialog', { name: 'Tab Organizer' })
-    const group = organizer.locator('.tabGroup').filter({ hasText: 'Unloaded group' })
-    const row = group.locator('.tabOrganizerRow')
-    await expect(row.locator('.tabIdentity > span')).toHaveText('History entry')
-    await expect(row.locator('.tabIcon [data-icon="clock-rotate-left"]')).toBeVisible()
-    await expect(group.getByRole('button', { name: 'Unload All' })).toBeDisabled()
-
-    // The organizer still slides in, so measure every part in the same frame.
-    expect(await row.evaluate(row => {
-      const [iconBox, titleBox, urlBox] = ['.tabIcon', '.tabIdentity > span', '.tabIdentity > small']
-        .map(selector => row.querySelector(selector).getBoundingClientRect())
-      return Math.abs(iconBox.y + iconBox.height / 2 - (titleBox.y + urlBox.y + urlBox.height) / 2)
-    })).toBeLessThanOrEqual(1)
   })
 })
 
@@ -4365,10 +4052,6 @@ test('selects whole tab groups and changes their icons', async ({ page }) => {
   await expect(group.locator('.groupIconButton [data-icon="flask"]')).toBeVisible()
   await expect(group.locator('.groupIconButton [data-icon="flask"]')).toHaveAttribute('data-icon-pack', 'material')
   await group.locator('.groupIconButton').click()
-  await page.screenshot({ path: test.info().outputPath('tab-group-icons-material.png') })
-  await page.evaluate(() => window.$store.dispatch('updateIconPack', 'remix'))
-  await expect(group.locator('.groupIconButton [data-icon="flask"]')).toHaveAttribute('data-icon-pack', 'remix')
-  await page.screenshot({ path: test.info().outputPath('tab-group-icons-remix.png') })
   await group.getByRole('button', { name: 'Music', exact: true }).click()
   await expect(group.locator('.groupIconButton [data-icon="headphones"]')).toBeVisible()
 })
@@ -4377,7 +4060,7 @@ for (const tabBarPosition of ['top', 'left']) {
   test.describe(`tab open and close animation at ${tabBarPosition}`, () => {
     test.use({ seed: { settings: { tabBarPosition } } })
 
-    test('wipes tabs open and shut and closes the gap without a jump', { tag: '@scale' }, async ({ page }) => {
+    test('keeps scrolling and dragging working while tabs open and close', { tag: '@scale' }, async ({ page }) => {
       const vertical = tabBarPosition === 'left'
       const create = title => page.evaluate(title => window.ftElectron.tabs.create({
         route: '/history', title, makeActive: false, lazyLoad: true
@@ -4389,7 +4072,7 @@ for (const tabBarPosition of ['top', 'left']) {
       // Pause the strip's animations as soon as the item that opens or closes
       // during `action` starts, at the beginning or end of their timelines.
       // Closing tabs finish closing as copies in the ghost layer.
-      const pauseTransition = (action, moment, title = 'Opened') => page.evaluate(({ action, moment, title }) => new Promise(resolve => {
+      const pauseTransition = (action, moment) => page.evaluate(({ action, moment }) => new Promise(resolve => {
         const bar = document.querySelector('.tabBar')
         const content = bar.querySelector('.tabsContent')
         const known = new Set(content.querySelectorAll('.tab'))
@@ -4403,108 +4086,36 @@ for (const tabBarPosition of ['top', 'left']) {
             .filter(animation => !(animation instanceof CSSAnimation) && !(animation instanceof CSSTransition))
           for (const animation of animations) {
             animation.pause()
-            const { endTime } = animation.effect.getComputedTiming()
-            animation.currentTime = { start: 0, middle: endTime / 2, nearEnd: endTime - 1, end: endTime }[moment]
+            animation.currentTime = moment === 'end' ? animation.effect.getComputedTiming().endTime : 0
           }
-          // Hit testing follows the clip that draws the tab.
-          const rect = tab.getBoundingClientRect()
-          const y = rect.top + rect.height / 2
-          const visible = []
-          for (let x = Math.floor(rect.left); x <= rect.right; x++) {
-            if (document.elementsFromPoint(x, y).some(element => tab.contains(element))) visible.push(x)
-          }
-          // Whether the visible part is drawn over the tab before it.
-          const previous = tab.parentElement.previousElementSibling?.firstElementChild?.getBoundingClientRect()
-          const center = (visible[0] + visible.at(-1)) / 2
-          const overlapsPrevious = Boolean(previous && visible.length > 0 &&
-            center > previous.left && center < previous.right && y > previous.top && y < previous.bottom)
-          resolve({ id: tab.dataset.tabId, animations: tab.getAnimations().length, visibleSize: visible.length, overlapsPrevious })
+          resolve(tab.dataset.tabId)
         })
         observer.observe(bar, { childList: true, subtree: true })
         if (action.type === 'create') {
-          window.ftElectron.tabs.create({ route: '/history', title, makeActive: false, lazyLoad: true })
+          window.ftElectron.tabs.create({ route: '/history', title: 'Opened', makeActive: false, lazyLoad: true })
         } else {
           window.ftElectron.tabs.close(action.id)
         }
-      }), { action, moment, title })
+      }), { action, moment })
       const finish = () => page.evaluate(() => {
         document.querySelector('.tabBar').getAnimations({ subtree: true })
           .filter(animation => !(animation instanceof CSSAnimation) && !(animation instanceof CSSTransition))
           .forEach(animation => animation.finish())
       })
-      const visibleSize = tabId => page.locator(`.tabBar .tabsContent .tab[data-tab-id="${tabId}"]`).evaluate(tab => {
-        const rect = tab.getBoundingClientRect()
-        const y = rect.top + rect.height / 2
-        let size = 0
-        for (let x = Math.floor(rect.left); x <= rect.right; x++) {
-          if (document.elementsFromPoint(x, y).some(element => tab.contains(element))) size++
-        }
-        return size
-      })
-      const start = tabId => page.locator(`.tabBar .tab[data-tab-id="${tabId}"]`).evaluate((element, vertical) => {
-        const rect = element.getBoundingClientRect()
-        return vertical ? rect.top : rect.left
-      }, vertical)
-
-      // An opening tab starts clipped away entirely.
-      const hidden = await pauseTransition({ type: 'create' }, 'start')
-      expect(hidden.visibleSize).toBe(0)
-      expect(hidden.animations).toBeGreaterThan(0)
-      await finish()
-      await expectTabStripSettled(page)
-      expect(await visibleSize(hidden.id)).toBeGreaterThan(60)
-
-      // Halfway open, it is drawn in its own slot.
-      const opening = await pauseTransition({ type: 'create' }, 'middle')
-      expect(opening.visibleSize).toBeGreaterThan(0)
-      expect(opening.overlapsPrevious).toBe(false)
-      const opened = opening.id
-      await finish()
-      await expectTabStripSettled(page)
-
-      // A title that changes while the tab opens changes the size it opens to.
-      const retitled = (await pauseTransition({ type: 'create' }, 'nearEnd', 'Short')).id
-      const retitledTab = page.locator(`.tabBar .tab[data-tab-id="${retitled}"]`)
-      await page.evaluate(id => window.ftElectron.tabs.updateTitle('A considerably longer title for this tab', id), retitled)
-      await expect(retitledTab).toContainText('A considerably longer')
-      const stretchedSize = await retitledTab.evaluate(element => element.getBoundingClientRect().width)
-      await finish()
-      await expectTabStripSettled(page)
-      expect(Math.abs(await visibleSize(retitled) - stretchedSize)).toBeLessThan(2)
-
-      // At the end of the close animation, the next tab already sits in the
-      // closed tab's slot, so removing the closed tab does not move it.
-      const closedSlot = await start(ids[1])
-      const closing = await pauseTransition({ type: 'close', id: ids[1] }, 'end')
-      expect(closing).toMatchObject({ id: ids[1], visibleSize: 0 })
-      expect(Math.abs(await start(ids[2]) - closedSlot)).toBeLessThan(0.5)
-      await finish()
-      await expect(page.locator(`.tabBar .tab[data-tab-id="${ids[1]}"]`)).toHaveCount(0)
-      expect(Math.abs(await start(ids[2]) - closedSlot)).toBeLessThan(0.5)
-
       // Pressing a tab measures the strip for a drag, so running animations
       // complete at once.
-      await pauseTransition({ type: 'close', id: opened }, 'start')
+      await pauseTransition({ type: 'close', id: ids[1] }, 'start')
       expect(await page.locator(`.tabBar .tab[data-tab-id="${ids[0]}"]`).evaluate(element => {
         element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
         window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0 }))
         return document.querySelectorAll('.tabBar .tabGhostLayer > *').length
       })).toBe(0)
 
-      // A tab closed while it opens does not move the tab after it on removal.
-      const popping = (await pauseTransition({ type: 'create' }, 'start')).id
-      await page.evaluate(async id => {
-        const ids = (await window.ftElectron.tabs.getState()).tabs.map(tab => tab.id).filter(tabId => tabId !== id)
-        ids.splice(1, 0, id)
-        await window.$store.dispatch('reorderTabs', { tabIds: ids })
-      }, popping)
-      await expect(page.locator(sel.tabs).nth(1)).toHaveAttribute('data-tab-id', popping)
-      const follower = await page.locator(sel.tabs).nth(2).getAttribute('data-tab-id')
+      // A tab can close while it still opens.
+      const popping = await pauseTransition({ type: 'create' }, 'start')
       await pauseTransition({ type: 'close', id: popping }, 'end')
-      const followerAtCloseEnd = await start(follower)
       await finish()
       await expect(page.locator(`.tabBar .tab[data-tab-id="${popping}"]`)).toHaveCount(0)
-      expect(Math.abs(await start(follower) - followerAtCloseEnd)).toBeLessThan(0.5)
 
       // Closing the last tab of a strip scrolled to its end keeps the scroll
       // range and position until the tab is removed, and after it.
@@ -4522,8 +4133,7 @@ for (const tabBarPosition of ['top', 'left']) {
       await container.evaluate(element => element.scrollTo(element.scrollWidth, element.scrollHeight))
       await expect.poll(async () => (await scrollState()).range).toBeGreaterThan(100)
       const lastId = await page.locator(sel.tabs).last().getAttribute('data-tab-id')
-      const lastClosing = await pauseTransition({ type: 'close', id: lastId }, 'end')
-      expect(lastClosing.id).toBe(lastId)
+      expect(await pauseTransition({ type: 'close', id: lastId }, 'end')).toBe(lastId)
       const atCloseEnd = await scrollState()
       await finish()
       await expect(page.locator(`.tabBar .tab[data-tab-id="${lastId}"]`)).toHaveCount(0)

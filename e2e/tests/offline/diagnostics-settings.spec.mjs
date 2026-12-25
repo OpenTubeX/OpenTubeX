@@ -60,7 +60,6 @@ test('diagnostic logging records redacted renderer and main process logs only wh
   for (const text of ['before', '203.0.113.9', 'secret-signature', 'secret-cookie', 'secret-token', 'alice', 'sn-abc123']) {
     expect(report).not.toContain(text)
   }
-  await testInfo.attach('diagnostics-settings.png', { body: await section.screenshot(), contentType: 'image/png' })
 
   await section.getByRole('button', { name: 'Clear log' }).press('Enter')
   await expect(page.getByText('Diagnostic log cleared')).toBeVisible()

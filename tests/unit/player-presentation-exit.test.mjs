@@ -1,13 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import vm from 'node:vm'
 
-import { connectPlayerScope, playerSource as source } from '../helpers/player-source.mjs'
+import { runPlayerComposables } from '../helpers/player-composables.mjs'
 
-const start = source.indexOf('async function exitPresentationModes() {')
-const exitSource = source.slice(start, source.indexOf('\n/**', start))
-
-function createExit({ native = true, active = true, eventBeforePromise = false } = {}) {
+async function createExit({ native = true, active = true, eventBeforePromise = false } = {}) {
   const document = Object.assign(new EventTarget(), { fullscreenElement: native && active ? {} : null })
   const isFullscreen = { value: native && active }
   const fullWindowEnabled = { value: !native && active }
@@ -16,7 +12,7 @@ function createExit({ native = true, active = true, eventBeforePromise = false }
     isFullscreen.value = false
     calls.push('close docks')
   })
-  const exit = vm.runInNewContext(`${exitSource}\nexitPresentationModes`, connectPlayerScope({
+  const { exitPresentationModes: exit } = await runPlayerComposables(['usePresentationModes'], {
     document,
     isFullscreen,
     fullWindowEnabled,
@@ -33,13 +29,12 @@ function createExit({ native = true, active = true, eventBeforePromise = false }
     },
     nextTick: async () => { calls.push('render') },
     fullWindowAnimation: { cancel: () => calls.push('cancel animation') },
-    console,
-  }))
+  })
   return { exit, document, calls }
 }
 
 test('presentation exit waits for dock cleanup when fullscreenchange follows the exit promise', async () => {
-  const { exit, document, calls } = createExit()
+  const { exit, document, calls } = await createExit()
   let finished = false
   const navigation = exit().then(() => { finished = true })
   await new Promise(resolve => setImmediate(resolve))
@@ -51,19 +46,19 @@ test('presentation exit waits for dock cleanup when fullscreenchange follows the
 })
 
 test('presentation exit does not wait again when fullscreenchange precedes the exit promise', { timeout: 1000 }, async () => {
-  const { exit, calls } = createExit({ eventBeforePromise: true })
+  const { exit, calls } = await createExit({ eventBeforePromise: true })
   await exit()
   assert.deepEqual(calls, ['toggle', 'close docks', 'render', 'cancel animation'])
 })
 
 test('app-owned full-window exit does not wait for a native fullscreen event', { timeout: 1000 }, async () => {
-  const { exit, calls } = createExit({ native: false })
+  const { exit, calls } = await createExit({ native: false })
   await exit()
   assert.deepEqual(calls, ['toggle', 'render', 'cancel animation'])
 })
 
 test('inactive presentation is not toggled into fullscreen', { timeout: 1000 }, async () => {
-  const { exit, calls } = createExit({ active: false })
+  const { exit, calls } = await createExit({ active: false })
   await exit()
   assert.deepEqual(calls, ['render', 'cancel animation'])
 })

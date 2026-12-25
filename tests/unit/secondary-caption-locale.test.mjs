@@ -38,6 +38,7 @@ function fixture (storedLocale) {
     console,
     fetch: () => new Promise(() => {}),
     getSubtitleRequestUrl: async url => url,
+    toStyledYouTubeCaptionUrl: url => url,
     getPlayer: () => ({ getTextTracks: () => [{ active: true, language: 'en', label: 'English' }], isLive: () => false }),
     props: { captions: [GERMAN] }
   })

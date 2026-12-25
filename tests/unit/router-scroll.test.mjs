@@ -1,26 +1,27 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
+import { createMemoryHistory } from 'vue-router'
 
-const source = await readFile(new URL('../../src/renderer/router/index.js', import.meta.url), 'utf8')
-const start = source.indexOf('  scrollBehavior(')
-const behavior = source.slice(start, source.indexOf('\n})', start))
+import { loadModule } from '../helpers/load-module.mjs'
 
-for (const platform of ['IS_CAPACITOR']) {
-  test(`${platform} leaves saved scroll restoration to the tab navigation service`, () => {
-    const timers = []
-    const scroll = vm.runInNewContext(`({${behavior}}).scrollBehavior`, {
-      process: { env: { [platform]: true, IS_NATIVE: true } },
-      setTimeout: callback => timers.push(callback)
-    })
-    assert.equal(scroll({}, {}, null), false, 'A delayed router reset would overwrite the restored tab position')
-    assert.equal(timers.length, 0)
-  })
+/** The router's scroll behavior, with globals such as `process` and `window`. */
+async function loadScrollBehavior(stand) {
+  const { router } = await loadModule('src/renderer/router/index.js', { createWebHashHistory: createMemoryHistory, ...stand })
+  return router.options.scrollBehavior
 }
 
+test('Capacitor leaves saved scroll restoration to the tab navigation service', async () => {
+  const timers = []
+  const scroll = await loadScrollBehavior({
+    process: { env: { IS_CAPACITOR: true, IS_NATIVE: true } },
+    setTimeout: callback => timers.push(callback)
+  })
+  assert.equal(scroll({}, {}, null), false, 'A delayed router reset would overwrite the restored tab position')
+  assert.equal(timers.length, 0)
+})
+
 test('web navigation still restores browser history scrolling', async () => {
-  const scroll = vm.runInNewContext(`({${behavior}}).scrollBehavior`, {
+  const scroll = await loadScrollBehavior({
     process: { env: {} }, window: { history: { state: null } }, setTimeout: callback => callback()
   })
   const position = { left: 0, top: 750 }
@@ -33,7 +34,7 @@ test('web query-state saves preserve the viewport for only one navigation', asyn
     state: { preserveScroll: true, current: '/history', unrelated: 'retain' },
     replaceState(state) { this.state = state }
   }
-  const scroll = vm.runInNewContext(`({${behavior}}).scrollBehavior`, {
+  const scroll = await loadScrollBehavior({
     process: { env: {} },
     window: { history },
     setTimeout: callback => timers.push(callback)
@@ -54,7 +55,7 @@ test('web Back navigation restores its saved position even on a preserved route'
     state: { preserveScroll: true },
     replaceState(state) { this.state = state }
   }
-  const scroll = vm.runInNewContext(`({${behavior}}).scrollBehavior`, {
+  const scroll = await loadScrollBehavior({
     process: { env: {} },
     window: { history },
     setTimeout: callback => callback()

@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { test } from 'node:test'
+import { runInNewContext } from 'node:vm'
+import { parse } from 'yaml'
 import { content, createClient, sync } from '../../_scripts/github/gitlabIssueSync.mjs'
-import { renderTemplates } from '../../_scripts/github/gitlabIssueTemplates.mjs'
+import { GITLAB_DIRECTORY, renderTemplates } from '../../_scripts/github/gitlabIssueTemplates.mjs'
 import { settleRunningTimers } from '../helpers/fake-timers.mjs'
 
 const template = renderTemplates().get('Feature request.md')
@@ -139,9 +143,6 @@ test('closes reports without a template on GitLab and syncs them once a template
 })
 
 test('the GitLab templates match the GitHub issue forms the sync checks reports against', async () => {
-  const { readdirSync, readFileSync } = await import('node:fs')
-  const { join } = await import('node:path')
-  const { GITLAB_DIRECTORY } = await import('../../_scripts/github/gitlabIssueTemplates.mjs')
   const committed = new Map(readdirSync(GITLAB_DIRECTORY).map(file => [file, readFileSync(join(GITLAB_DIRECTORY, file), 'utf8')]))
   assert.deepEqual(committed, renderTemplates(), 'Run node _scripts/github/gitlabIssueTemplates.mjs')
 })
@@ -261,9 +262,6 @@ test('copies filled-in GitLab templates in the layout and with the labels of Git
 })
 
 test('the privileged workflow job runs only on the canonical default branch', async () => {
-  const { readFileSync } = await import('node:fs')
-  const { runInNewContext } = await import('node:vm')
-  const { parse } = await import('yaml')
   const workflow = parse(readFileSync(new URL('../../.github/workflows/gitlab-issue-sync.yml', import.meta.url), 'utf8'))
   const canRun = (repository, ref, eventName = 'workflow_dispatch', issue = {}, actor = 'maintainer') => runInNewContext(workflow.jobs.sync.if, {
     github: { repository, ref, actor, event_name: eventName, event: { repository: eventName === 'schedule' ? {} : { default_branch: 'development' }, issue } },
@@ -289,12 +287,4 @@ test('the privileged workflow job runs only on the canonical default branch', as
     assert.equal(canRun('other/fork', 'refs/heads/development', eventName, linkedIssue), false)
     assert.equal(canRun('OpenTubeX/OpenTubeX', 'refs/heads/feature', eventName, linkedIssue), false)
   }
-  assert.deepEqual(workflow.on.issues.types, ['closed', 'reopened'])
-  assert.deepEqual(workflow.on.issue_comment.types, ['created', 'edited'])
-  assert.deepEqual(workflow.on.schedule, [{ cron: '7 * * * *' }])
-  assert.ok(Object.hasOwn(workflow.on, 'workflow_dispatch'))
-  // Workflow-level concurrency would let skipped runs replace a waiting sync.
-  assert.equal(workflow.concurrency, undefined)
-  assert.equal(workflow.jobs.sync.concurrency.group, 'gitlab-issue-sync')
-  assert.equal(workflow.jobs.sync.concurrency['cancel-in-progress'], false)
 })

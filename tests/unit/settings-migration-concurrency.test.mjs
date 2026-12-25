@@ -1,28 +1,10 @@
 import assert from 'node:assert/strict'
-import { registerHooks } from 'node:module'
 import test from 'node:test'
 import { createDesktopDatastore } from '../../src/datastores/sqliteNode.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const datastore = createDesktopDatastore(':memory:')
-globalThis.__settingsMigrationDatastore = datastore
-const hooks = registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier === '../index' && context.parentURL?.endsWith('/datastores/handlers/base.js')) {
-      return {
-        shortCircuit: true,
-        url: 'data:text/javascript,' + encodeURIComponent(`
-          export const settings = globalThis.__settingsMigrationDatastore;
-          export const recommendations = {};
-        `),
-      }
-    }
-    if (specifier.startsWith('.') && !specifier.endsWith('.js')) return nextResolve(`${specifier}.js`, context)
-    return nextResolve(specifier, context)
-  },
-})
-const { settings } = await import('../../src/datastores/handlers/base.js')
-hooks.deregister()
-delete globalThis.__settingsMigrationDatastore
+const { settings } = await loadModule('src/datastores/handlers/base.js', { db: { settings: datastore } })
 test.after(() => datastore.driver.close())
 // Migrations read every legacy setting in one query.
 const isLegacyLookup = query => Array.isArray(query?._id?.$in) && query._id.$in.includes('defaultTheatreMode')

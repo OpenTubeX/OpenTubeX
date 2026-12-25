@@ -73,6 +73,9 @@ See changes and update: Pogledaj promjene i ažuriraj
 Dismiss: Odbaci
 Update to {version}: Ažuriraj na {version}
 Global:
+  Counts:
+    Playlist Count: '{count} popis za reprodukciju | {count} popisa za reprodukciju | {count} popisa za reprodukciju'
+    Hashtag Count: '{count} hashtag | {count} hashtaga | {count} hashtagova'
   Ambient Mode: Ambijentalni način rada
   Loading More: Učitavanje dodatnog sadržaja
   New: Novo
@@ -340,8 +343,6 @@ Subscriptions:
     Channel Already Followed: Već pratite ovaj kanal.
     Channel Could Not Be Loaded: Kanal se nije mogao učitati.
     No Platform Channels: Još ne pratite nijedan kanal na platformi {platform}.
-    Unfollow Channel: Prestani pratiti {channel}
-    Go To Channel: Idi na kanal {channel}
     Follow: Prati
     Following: Praćeno
     Clips: Isječci
@@ -1313,7 +1314,6 @@ Settings:
       Audio: Zvuk
       Video: Videozapis
       Seek Bar and Overlay: Traka za premotavanje i preklapanje
-      Casting: Emitiranje
       Volume Boost Description: Pojačava tihe videozapise
       Mono Audio Description: Reproducira oba audiokanala u svakom uhu
       Music Mode Description: Reproducira brzinom 1× i pokreće videozapise od početka
@@ -1469,10 +1469,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Otkrivena verzija alata FFmpeg/FFprobe: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg još nije preuzet. Kliknite gumb u nastavku da biste ga preuzeli.
     System FFmpeg Missing Warning: FFmpeg nije pronađen na sustavu. Potreban je za spajanje videozapisa i zvuka te za pretvorbu zvuka. Instalirajte ga, u nastavku postavite prilagođenu putanju ili promijenite izvor na "Upravlja OpenTubeX".
-    Download FFmpeg: Preuzmi FFmpeg
-    Update FFmpeg: Ažuriraj FFmpeg
     Checking FFmpeg: Provjera alata FFmpeg…
-    Downloading FFmpeg: Preuzimanje alata FFmpeg…
     Detected FFprobe Version Template: 'Otkrivena verzija alata FFprobe: {version}'
     FFprobe Managed Not Downloaded: FFprobe još nije preuzet. Kliknite gumb u nastavku da biste ga preuzeli zajedno s alatom FFmpeg.
     System FFprobe Missing Warning: FFprobe nije pronađen na sustavu. Potreban je za pregled medijskih sadržaja tijekom naknadne obrade. Instalirajte ga uz FFmpeg ili promijenite izvor na "Upravlja OpenTubeX".
@@ -1536,7 +1533,6 @@ Settings:
     Clear Video Metadata Cache: Očisti predmemoriju metapodataka videozapisa
     Are you sure you want to clear the video metadata cache?: Želite li doista iz predmemorije izbrisati naslove, minijature i opise videozapisa?
     Failed to clear video metadata cache: Čišćenje predmemorije metapodataka videozapisa nije uspjelo
-    Video Metadata Cache Size: 'Predmemorija metapodataka videozapisa: {size}'
   Storage Settings:
     Storage: Pohrana
     Downloaded Media: Evidentirane preuzete medijske datoteke
@@ -1865,14 +1861,12 @@ Settings:
     No supported Takeout data: "U ovom ZIP-u nisu pronađeni podržani YouTube podaci."
     Unsupported ZIP compression: "Ova ZIP datoteka koristi metodu sažimanja koju OpenTubeX ne može pročitati. Uvezite izvornu datoteku ili je ponovno zapakirajte standardnim ZIP sažimanjem."
     Data And Storage: Podaci i pohrana
-    Profile Directory: Mapa profila
     Open Profile Directory: Otvori mapu profila
     Invalid JSON row, skipping item: Neispravan JSON u retku {row}, stavka se preskače
     Import subscriptions formats: 'Podržani formati: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), sigurnosna kopija NewPipea (.zip), sigurnosna kopija LibreTubea ili izvoz iz FreeTubea (.json)'
     Import history formats: 'Podržani formati: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), sigurnosna kopija LibreTubea (.json), Invidious (.json), sigurnosna kopija NewPipea (.zip)'
     Import playlists formats: 'Podržani formati: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), sigurnosna kopija NewPipea (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Podržani formati: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), sigurnosna kopija NewPipea (.zip), sigurnosna kopija LibreTubea (.json)'
-    Channel playback speeds: "Brzine reprodukcije kanala"
     Import channel playback speeds: "Uvezi brzine reprodukcije kanala"
     Channel playback speeds file: "Datoteka brzina reprodukcije kanala"
     Import channel playback speeds formats: "Podržani formati: pohrana korisničke skripte {script} (.json)"
@@ -2328,7 +2322,6 @@ About:
   Changelog: Dnevnik promjena
   Commit: Commit
   Matrix: Matrix
-  Email: E-pošta
   Show tutorial: Prikaži vodič
 Profile:
   Keep Data Separate: "Čuvaj podatke odvojeno"
@@ -2364,7 +2357,6 @@ Profile:
   Use Initial: Upotrijebi početno slovo
   The selected image could not be loaded: Odabranu sliku nije moguće učitati
   Theme Color: Boja teme
-  Go To Profile Manager: Otvori upravitelja profila
   Keep Settings Separate: "Zadrži postavke odvojeno"
   Keep Settings Separate Tooltip: "Daje ovom profilu vlastite postavke, koje su na početku iste kao tvoje zajedničke postavke. Dok je ovaj profil aktivan, promjene u Postavkama vrijede samo za njega. Postavke ovog uređaja, poput sinkronizacije, proxyja, sigurnosnih kopija i mapa za preuzimanje, ostaju zajedničke."
   Own Settings: "Vlastite postavke"
@@ -3594,6 +3586,7 @@ Channels:
   Unsubscribe Selected Prompt: Otkazati pretplatu na {count} kanal? | Otkazati pretplatu na {count} kanala? | Otkazati pretplatu na {count} kanala?
   Selected Channels Hidden: '{count} od njih nije prikazan uz trenutno pretraživanje, filtar ili grupu. | {count} od njih nisu prikazana uz trenutno pretraživanje, filtar ili grupu. | {count} od njih nije prikazano uz trenutno pretraživanje, filtar ili grupu.'
   Unsubscribed From Channels: Otkazana pretplata na {count} kanal | Otkazana pretplata na {count} kanala | Otkazana pretplata na {count} kanala
+  Subscribed To Channels: 'Pretplaćeno na {count} kanal | Pretplaćeno na {count} kanala | Pretplaćeno na {count} kanala'
   Sort By:
     Last Upload Newest: Zadnja objava (najnovija)
     Last Upload Oldest: Zadnja objava (najstarija)
@@ -3604,8 +3597,12 @@ Search Bar:
   Channel Link: "Kanal: {title}"
   Open in New Tabs: Otvori u novim karticama
   Videos Added to Queue: '{count} videozapis dodan je u red | {count} videozapisa dodana su u red | {count} videozapisa dodano je u red'
-  Videos Failed to Load: '{count} videozapis nije se mogao učitati pa je izostavljen | {count} videozapisa nisu se mogla učitati pa su izostavljena | {count} videozapisa nije se moglo učitati pa su izostavljeni'
-  Opened Videos in Background Tabs: '{count} videozapis otvoren je u kartici u pozadini | {count} videozapisa otvorena su u karticama u pozadini | {count} videozapisa otvoreno je u karticama u pozadini'
+  Links Failed to Load: '{count} poveznica nije se mogla učitati pa je izostavljena | {count} poveznice nisu se mogle učitati pa su izostavljene | {count} poveznica nije se moglo učitati pa su izostavljene'
+  Opened Links in Background Tabs: '{count} poveznica otvorena je u pozadini | {count} poveznice otvorene su u karticama u pozadini | {count} poveznica otvoreno je u karticama u pozadini'
+  Open All in New Tabs: 'Otvori sve u novim karticama'
+  Save Playlists: 'Spremi popise za reprodukciju'
+  Loading Links: 'Učitavanje poveznica…'
+  Playlists Saved: '{count} popis za reprodukciju je spremljen | {count} popisa za reprodukciju su spremljena | {count} popisa za reprodukciju je spremljeno'
   Search Platform: Pretraži {platform} / Idi na URL
   Search All Platforms: Pretraži sve platforme / Idi na URL
 Theme Discovery:

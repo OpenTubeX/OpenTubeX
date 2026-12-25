@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const source = readFileSync(new URL('../../src/renderer/helpers/channel-subscriptions.js', import.meta.url), 'utf8')
-  .replace(/^import[\s\S]*?from '[^']+'\n/gm, '')
-  .replaceAll('export ', '')
+const loadHelpers = stand => loadModule('src/renderer/helpers/channel-subscriptions.js', {
+  MAIN_PROFILE_ID: 'allChannels',
+  getCurrentYouTubeAccount: () => null,
+  normalizeSubscriptionChannelSettings: () => ({ feedTypes: [], notificationFeedTypes: [], showMembersOnly: false }),
+  ...stand,
+}, { shallow: true })
 
 test('a separate profile subscribes and unsubscribes only itself, without the YouTube account', async () => {
   const channel = 'UCaaaaaaaaaaaaaaaaaaaaaa'
@@ -16,15 +18,11 @@ test('a separate profile subscribes and unsubscribes only itself, without the Yo
   ]
   const dispatched = []
   const mirrored = []
-  const helpers = vm.runInNewContext(`${source}\n({ subscribeToChannel, unsubscribeFromChannel })`, {
-    MAIN_PROFILE_ID: 'allChannels',
+  const helpers = await loadHelpers({
     store: {
       getters: { getProfileList: profiles, getSubscribedChannelsById: new Map() },
       dispatch: async (type, payload) => { dispatched.push([type, [...payload.profileIds]]); return true },
     },
-    normalizeChannelHandle: () => null,
-    normalizeSubscriptionChannelSettings: () => ({ feedTypes: [], notificationFeedTypes: [], showMembersOnly: false }),
-    showToast: () => {},
     mirrorYouTubeSubscription: (...args) => mirrored.push(args),
   })
   const t = key => key
@@ -39,7 +37,7 @@ test('a separate profile subscribes and unsubscribes only itself, without the Yo
   dispatched.length = 0
   await helpers.unsubscribeFromChannel(profiles[0], channel, t)
   assert.deepEqual(dispatched, [['removeChannelFromProfiles', ['allChannels', 'shared']]])
-  assert.deepEqual(structuredClone(mirrored), [[[channel], false]])
+  assert.deepEqual(structuredClone(mirrored), [[[channel], false, null]])
 })
 
 test('a queued subscription is dropped when its profile is replaced by one that shares subscriptions', async () => {
@@ -52,8 +50,7 @@ test('a queued subscription is dropped when its profile is replaced by one that 
   let releaseFirst, firstStarted
   const firstSaved = new Promise(resolve => { releaseFirst = resolve })
   const firstSaving = new Promise(resolve => { firstStarted = resolve })
-  const helpers = vm.runInNewContext(`${source}\n({ subscribeToChannel })`, {
-    MAIN_PROFILE_ID: 'allChannels',
+  const helpers = await loadHelpers({
     store: {
       getters: { getProfileList: profiles, getSubscribedChannelsById: new Map(), getSubscriptionGroupList: [] },
       dispatch: async (type, payload) => {
@@ -65,10 +62,7 @@ test('a queued subscription is dropped when its profile is replaced by one that 
         return true
       },
     },
-    normalizeChannelHandle: () => null,
-    normalizeSubscriptionChannelSettings: () => ({ feedTypes: [], notificationFeedTypes: [], showMembersOnly: false }),
     showToast: toast => toasts.push(toast.message),
-    mirrorYouTubeSubscription: () => {},
   })
   const t = key => key
 
