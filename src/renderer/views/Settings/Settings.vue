@@ -446,7 +446,7 @@
                       @click="openSearchResult(result.section.type, result.match)"
                     >
                       <span
-                        class="settingsSearchResultIcon"
+                        class="categoryIcon"
                         aria-hidden="true"
                       >
                         <FtIcon :icon="result.match.icon ?? result.section.icon" />
@@ -2407,4 +2407,5 @@ function scheduleBoundsSave() {
 }
 </script>
 
+<style scoped src="../../components/FtSettingsMenu/categoryIcon.css" />
 <style scoped src="./Settings.css" />

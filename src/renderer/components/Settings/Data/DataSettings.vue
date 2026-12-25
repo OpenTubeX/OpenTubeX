@@ -7,7 +7,7 @@
     <div class="dataHighlights">
       <section class="dataHighlight">
         <span
-          class="dataIcon"
+          class="settingsIconTile dataIcon"
           aria-hidden="true"
         >
           <FtIcon :icon="['fas', 'box-archive']" />
@@ -36,7 +36,7 @@
       </section>
       <section class="dataHighlight">
         <span
-          class="dataIcon"
+          class="settingsIconTile dataIcon"
           aria-hidden="true"
         >
           <FtIcon :icon="['fab', 'youtube']" />
@@ -65,7 +65,7 @@
         class="dataItem"
       >
         <span
-          class="dataIcon"
+          class="settingsIconTile dataIcon"
           aria-hidden="true"
         >
           <FtIcon :icon="item.icon" />
@@ -2408,4 +2408,5 @@ async function exportSettings() {
 watch(() => backupBusy.value || takeoutBusy.value, busy => emit('busy', busy))
 </script>
 
+<style scoped src="../../FtSettingsRow/settingsIconTile.css" />
 <style scoped src="./DataSettings.css" />

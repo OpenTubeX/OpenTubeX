@@ -105,12 +105,11 @@
                 :src="channel.thumbnail"
                 alt=""
               />
-              <span
+              <FtIcon
                 v-else
-                class="channelThumbnail channelThumbnailPlaceholder"
-              >
-                <FtIcon :icon="['fas', 'circle-user']" />
-              </span>
+                class="channelThumbnail"
+                :icon="['fas', 'circle-user']"
+              />
               <FtToggleSwitch
                 class="channelToggle"
                 :label="channel.name || channel.id"
@@ -518,10 +517,6 @@ function displayNumber(value) {
   border-radius: 50%;
   object-fit: cover;
   font-size: 44px;
-}
-
-.channelThumbnailPlaceholder {
-  display: flex;
 }
 
 .channelToggle {

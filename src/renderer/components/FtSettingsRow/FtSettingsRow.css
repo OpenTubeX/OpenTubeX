@@ -95,18 +95,9 @@
 /* Centered on the text and control, so it stays level with a one-line title
    however tall the control is, and sits in the middle of longer text. */
 .settingsRowIcon {
-  align-items: center;
   align-self: center;
-  background-color: color-mix(in srgb, var(--primary-tint) 18%, transparent);
-  block-size: 40px;
-  border-radius: var(--shape-corner-medium);
-  color: var(--primary-text-color);
-  display: flex;
-  font-size: 18px;
   grid-column: 1;
   grid-row: 1;
-  inline-size: 40px;
-  justify-content: center;
 }
 
 .settingsRowText {
