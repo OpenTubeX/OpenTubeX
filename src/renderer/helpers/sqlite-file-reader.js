@@ -219,8 +219,6 @@ export function openSqliteDatabase(bytes) {
   }
 
   return {
-    /** @param {string} name */
-    hasTable: name => tables.has(name.toLowerCase()),
     /**
      * The rows of a table in row ID order. Columns that were added after a
      * row was written read as null.

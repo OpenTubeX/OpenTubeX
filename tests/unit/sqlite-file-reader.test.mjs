@@ -44,8 +44,6 @@ test('reads rows across several levels of pages, overflow pages and later added 
   })
 
   const database = openSqliteDatabase(bytes)
-  assert.equal(database.hasTable('streams'), true)
-  assert.equal(database.hasTable('index_streams_url'), false)
   const rows = database.rows('streams')
   assert.equal(rows.length, 20_001)
   assert.deepEqual(rows.map(row => row.uid), Array.from({ length: 20_001 }, (_, index) => index + 1))

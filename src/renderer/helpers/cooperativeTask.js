@@ -25,10 +25,3 @@ export async function runCooperatively(steps, isCancelled = () => false) {
   }
   return null
 }
-
-/** Use the same algorithm for synchronous callers and unit tests. */
-export function runSynchronously(steps) {
-  let step = steps.next()
-  while (!step.done) step = steps.next()
-  return step.value
-}

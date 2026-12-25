@@ -40,12 +40,14 @@ const SKIPPED_COMMENT_TREE_KEYS = new Set([
 ])
 
 /**
+ * YouTube serves both flat and nested comment replies. youtubei.js expects
+ * nested threads, including in continuation responses, for both variants.
  * Walks only the subtrees that can contain comment reply renderers or
  * continuation actions, returning whether any node was mutated.
  * @param {object} node
  * @returns {boolean}
  */
-function normalizeCommentTree(node) {
+export function normalizeCommentTree(node) {
   if (!node || typeof node !== 'object') return false
   let mutated = false
 
@@ -87,15 +89,6 @@ function normalizeCommentTree(node) {
     }
   }
   return mutated
-}
-
-/**
- * YouTube serves both flat and nested comment replies. youtubei.js expects
- * nested threads, including in continuation responses, for both variants.
- * @param {object} data
- */
-export function normalizeCommentResponse(data) {
-  normalizeCommentTree(data)
 }
 
 function asThread(item) {

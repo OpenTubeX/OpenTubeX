@@ -1,4 +1,4 @@
-import { runCooperatively, runSynchronously } from './cooperativeTask.js'
+import { runCooperatively } from './cooperativeTask.js'
 import { isExternalMediaHistoryId } from './externalMediaHistory.js'
 import { HISTORY_DESCRIPTION_MAX_LENGTH } from '../../history.js'
 
@@ -490,16 +490,8 @@ function keptRecommendationItems(videos = [], profile) {
   }))
 }
 
-export function buildRecommendationProfile(history, options) {
-  return runSynchronously(buildRecommendationProfileSteps(history, options))
-}
-
 export function buildRecommendationProfileAsync(history, options, isCancelled) {
   return runCooperatively(buildRecommendationProfileSteps(history, options), isCancelled)
-}
-
-export function scoreRecommendationCandidates(candidates, profile, options) {
-  return runSynchronously(scoreRecommendationCandidateSteps(candidates, profile, options))
 }
 
 export async function rankRecommendationCandidatesAsync(candidates, profile, options, isCancelled) {
