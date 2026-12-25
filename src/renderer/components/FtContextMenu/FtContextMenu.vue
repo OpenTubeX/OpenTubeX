@@ -701,7 +701,6 @@ async function followTrigger(trigger) {
     position.value = lastPosition
     return
   }
-  hoverMaxHeight.value = null
   if (await placeMenu(trigger) === null) return
   await nextTick()
   positionOpenSubmenu()
@@ -742,17 +741,16 @@ async function showMenu(menuItems, menuSessionId, clientX, clientY, request, foc
     for (const scroller of scrollports) {
       clampOverlayScrollTop(scroller, scroller.querySelector(':scope > .menuContent'))
     }
-    if (localItems.value && menuRef.value) {
+    // Button menus follow their button instead, and are bottom sheets in narrow windows.
+    if (localItems.value && menuRef.value && !trigger) {
       // In narrow windows, video menus expand fly-outs inline. Moving the menu up
       // to fit one that a mouse or pen hovers would move its entry out from under
       // the pointer, so the next click would land on the fly-out's items instead.
       // Such a menu keeps its place and scrolls; touch and keyboard still move it.
       const hoverExpanded = hoverPointerType !== 'touch' &&
         menuRef.value.querySelector('.submenuContainer:hover') !== null
-      hoverMaxHeight.value = hoverExpanded ? window.innerHeight - menuRef.value.getBoundingClientRect().top - 8 : null
-      if (!hoverExpanded && trigger) {
-        followTrigger(trigger)
-      } else if (!hoverExpanded) {
+      hoverMaxHeight.value = hoverExpanded ? window.innerHeight - position.value.y - 8 : null
+      if (!hoverExpanded) {
         position.value = {
           ...position.value,
           y: Math.max(8, Math.min(position.value.y, window.innerHeight - menuRef.value.offsetHeight - 8))
@@ -768,7 +766,7 @@ async function showMenu(menuItems, menuSessionId, clientX, clientY, request, foc
   }
 
   if (trigger) {
-    const stopTracking = trackPopupPlacement(trigger, menuRef.value, () => followTrigger(trigger), { elementResize: false, ancestorScroll: true })
+    const stopTracking = trackPopupPlacement(trigger, menuRef.value, () => followTrigger(trigger), { ancestorScroll: true })
     stopFollowingTrigger = () => {
       stopFollowingTrigger = null
       stopTracking()
