@@ -95,7 +95,7 @@ function parseNames(names) {
     .map(name => name.split(/\s+as\s+/)).map(([imported, local = imported]) => ({ imported, local }))
 }
 
-const DESTRUCTURING = /^( *)((?:const|let) \{)([^{}]*)(?=\} = )/gm
+const DESTRUCTURING = /^( *)((?:export )?(?:const|let) \{)([^{}]*)(?=\} =\s)/gm
 
 /** @param {string} names what stands between the braces of a destructuring */
 function parseDestructured(names) {
@@ -175,7 +175,7 @@ function replaceDeclarations(code, indentation, names, used) {
     if (indent !== indentation) return statement
     const replaced = parseDestructured(declared).filter(name => names.includes(name))
     replaced.forEach(name => used.add(name))
-    return indent + replaced.map(name => `const ${name} = ${LOAD}.stand.${name}; `).join('') + start +
+    return indent + replaced.map(name => `${start.startsWith('export') ? 'export ' : ''}const ${name} = ${LOAD}.stand.${name}; `).join('') + start +
       replaced.reduce((rest, name) => rest.replace(new RegExp(`(:\\s*)?(?<![\\w$])${name}(?!\\w|\\s*:)`), (_, renamed) => `${renamed ?? `${name}: `}__original_${name}`), declared)
   })
   return { code, functions }
