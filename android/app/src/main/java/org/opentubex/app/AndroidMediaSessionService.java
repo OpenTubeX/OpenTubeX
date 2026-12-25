@@ -7,6 +7,8 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.Icon;
 import android.media.MediaMetadata;
 import android.media.session.MediaSession;
@@ -24,6 +26,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -471,6 +474,24 @@ public class AndroidMediaSessionService extends Service {
         PictureInPictureActions.set(remoteActions);
     }
 
+    /**
+     * System UI loads resource icons as the device's main user. Android 17 (unlike
+     * 15) no longer lets it find an app that only another profile, such as a work
+     * profile, has installed, so its buttons work but stay invisible. Send the
+     * picture itself instead, compressed because the page sends the icons along
+     * with the video's position for every frame it scrolls.
+     */
+    private Icon pictureInPictureIcon(int id) {
+        Drawable drawable = getDrawable(id);
+        Bitmap bitmap = Bitmap.createBitmap(
+            drawable.getIntrinsicWidth(), drawable.getIntrinsicHeight(), Bitmap.Config.ARGB_8888);
+        drawable.setBounds(0, 0, bitmap.getWidth(), bitmap.getHeight());
+        drawable.draw(new Canvas(bitmap));
+        ByteArrayOutputStream png = new ByteArrayOutputStream();
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, png);
+        return Icon.createWithData(png.toByteArray(), 0, png.size());
+    }
+
     private RemoteAction buildPictureInPictureAction(String action, int requestCode) {
         int icon;
         int label;
@@ -502,7 +523,7 @@ public class AndroidMediaSessionService extends Service {
                 break;
         }
         String title = text(label);
-        return new RemoteAction(Icon.createWithResource(this, icon), title, title, controlIntent(action, requestCode));
+        return new RemoteAction(pictureInPictureIcon(icon), title, title, controlIntent(action, requestCode));
     }
 
     private List<String> transportActions(Set<String> actions, String playbackState) {
