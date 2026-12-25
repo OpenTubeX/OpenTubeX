@@ -1,6 +1,6 @@
 import { test, expect, setWindowSize, submitSearch, setOnline } from '../../helpers/app.mjs'
 import { openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, watchViewHandle, startFakeLiveChat, mockSponsorSegments } from '../../helpers/watch.mjs'
 
 test.use({
   seed: {
@@ -82,13 +82,7 @@ test('offers Retry now while watch metadata waits to reconnect to YouTube', asyn
 for (const width of [1600, 480]) {
   test(`keeps loaded watch content after losing connectivity at ${width}px`, async ({ app, page }) => {
     await mockPlayableWatchPage(app, page, { captionVideoIds: ['jNQXAC9IVRw'], commentTimestamp: true })
-    await page.route('**/api/skipSegments/**', route => route.fulfill({
-      contentType: 'application/json',
-      body: JSON.stringify([{
-        videoID: 'jNQXAC9IVRw',
-        segments: [{ UUID: 'loaded-sponsor', actionType: 'skip', category: 'sponsor', segment: [15, 20], videoDuration: 30, votes: 1 }]
-      }])
-    }))
+    await mockSponsorSegments(page, [{ UUID: 'loaded-sponsor', category: 'sponsor', segment: [15, 20], videoDuration: 30 }])
     await openMockedVideo(page)
     await page.locator('video.player').evaluate(video => video.pause())
     const watch = await watchViewHandle(page)
@@ -171,56 +165,13 @@ for (const isReplay of [false, true]) {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
     const watch = await watchViewHandle(page)
-    await watch.evaluate(async (vm, replay) => {
-      const listeners = new Map()
-      vm.liveChat = {
-        is_replay: replay,
-        seeks: [],
-        seekTo(seconds) { this.seeks.push(seconds) },
-        async pollNext() {},
-        stopped: false,
-        on: (event, listener) => listeners.set(listener, event),
-        once: (event, listener) => listeners.set(listener, event),
-        off: (_event, listener) => listeners.delete(listener),
-        emitError(error) {
-          for (const [listener, event] of listeners) {
-            if (event === 'error') listener(error)
-          }
-        },
-        stop() { this.stopped = true },
-        start() {
-          for (const [listener, event] of listeners) {
-            if (event !== 'start') continue
-            listener({
-              actions: [{
-                is: type => type.type === 'AddChatItemAction',
-                item: {
-                  is: type => type.type === 'LiveChatTextMessage',
-                  id: 'loaded-chat-message',
-                  message: { runs: [{ text: 'Already loaded chat message' }] },
-                  author: {
-                    id: 'chat-author',
-                    name: 'Chat author',
-                    badges: [],
-                    thumbnails: [{ url: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' }]
-                  }
-                }
-              }]
-            })
-          }
-        }
-      }
-      vm.isLive = !replay
-      vm.liveChatIsReplay = replay
-      vm.liveChatOpen = true
-      await vm.$nextTick()
-    }, isReplay)
+    await startFakeLiveChat(watch, { replay: isReplay, messages: [{ id: 'loaded-chat-message', text: 'Already loaded chat message' }] })
     const message = page.locator('.chatMessage')
     await expect(message).toHaveText('Already loaded chat message')
     await page.route(/^https?:\/\//, route => route.abort('internetdisconnected'))
     await setOnline(page, false)
     await expect(page.locator('.connectionStatus')).toHaveText('Offline')
-    await watch.evaluate(vm => vm.liveChat.emitError(new TypeError('Failed to fetch')))
+    await watch.evaluate(vm => vm.liveChat.emit('error', new TypeError('Failed to fetch')))
     if (isReplay) {
       const previousSeeks = await watch.evaluate(vm => vm.liveChat.seeks.length)
       await watch.evaluate(vm => {

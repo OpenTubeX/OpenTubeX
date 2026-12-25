@@ -578,6 +578,21 @@ export async function openVideoAtSize(app, page, size, options) {
   return video
 }
 
+/**
+ * Gives the mocked video SponsorBlock segments, which are skipped unless their
+ * `actionType` says otherwise.
+ * @param {import('@playwright/test').Page} page
+ * @param {{ UUID: string, category: string, segment: [number, number], videoDuration: number }[]} segments
+ */
+export async function mockSponsorSegments(page, segments) {
+  await page.route('**/api/skipSegments/**', route => route.fulfill({
+    json: [{
+      videoID: 'jNQXAC9IVRw',
+      segments: segments.map(segment => ({ actionType: 'skip', description: '', locked: 0, votes: 1, ...segment }))
+    }]
+  }))
+}
+
 /** Loads the comments of the open video, which wait for a click until then. */
 export async function loadComments(page) {
   const loadButton = page.locator('.getCommentsTitle')
@@ -674,4 +689,78 @@ export async function expectVideoAction(page, name) {
   await expect(menu.getByRole('button', { name })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(menu).toHaveCount(0)
+}
+
+/**
+ * Gives the open video a live chat with the interface of YouTube.js' LiveChat.
+ * In the page, `liveChat.start(messages)` delivers first messages later than
+ * the chat, `liveChat.update(messages)` sends new ones, and `emit` any event.
+ *
+ * @typedef {{ id: string, text: string, author?: string, amount?: string, offset?: number, avatar?: string, memberBadge?: { url: string }[] }} FakeChatMessage
+ *   `amount` makes it a Super Chat, and `offset` in milliseconds places it in a replay
+ * @param {import('@playwright/test').JSHandle} watchView from {@link watchViewHandle}
+ * @param {{ replay?: boolean, messages?: FakeChatMessage[] }} [options] Without `messages`, the chat keeps loading
+ */
+export async function startFakeLiveChat(watchView, { replay = false, messages } = {}) {
+  await watchView.evaluate(async (view, { replay, messages }) => {
+    const is = name => type => type.type === name
+    const toAction = ({ id, text, author = 'Chat author', amount, offset, avatar, memberBadge }) => {
+      const action = {
+        is: is('AddChatItemAction'),
+        item: {
+          is: is(amount ? 'LiveChatPaidMessage' : 'LiveChatTextMessage'),
+          id,
+          timestamp: Date.now(),
+          message: amount ? { text } : { runs: [{ text }] },
+          purchase_amount: amount,
+          author: {
+            id: `${id}-author`,
+            name: author,
+            badges: memberBadge ? [{ is: () => true, custom_thumbnail: memberBadge, tooltip: 'Member' }] : [],
+            thumbnails: [{ url: avatar ?? 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' }],
+            is_moderator: false
+          }
+        }
+      }
+      return offset === undefined
+        ? action
+        : { is: is('ReplayChatItemAction'), video_offset_time_msec: String(offset), actions: [action] }
+    }
+
+    const listeners = new Map()
+    const chat = Object.assign(new EventTarget(), {
+      is_replay: replay,
+      seeks: [],
+      stopped: false,
+      on(event, listener) {
+        listeners.set(listener, event)
+        chat.addEventListener(event, listener)
+      },
+      once: (event, listener) => chat.on(event, listener),
+      off(event, listener) {
+        listeners.delete(listener)
+        chat.removeEventListener(event, listener)
+      },
+      emit(event, value) {
+        for (const [listener, listenerEvent] of listeners) {
+          if (listenerEvent === event) listener(value)
+        }
+      },
+      start(first = messages) {
+        if (first) chat.emit('start', { actions: first.map(toAction) })
+      },
+      update: added => added.forEach(message => chat.emit('chat-update', toAction(message))),
+      stop() { chat.stopped = true },
+      seekTo: position => chat.seeks.push(position),
+      async pollNext() {}
+    })
+    view.$store.commit(replay ? 'setHideLiveChatReplay' : 'setHideLiveChat', false)
+    if (replay) view.currentTime = 0
+    view.liveChat = chat
+    view.liveChatIsReplay = replay
+    view.liveChatOpen = true
+    view.isLive = !replay
+    view.isUpcoming = false
+    await view.$nextTick()
+  }, { replay, messages })
 }

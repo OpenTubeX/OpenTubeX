@@ -2,6 +2,7 @@ import { test, expect, submitSearch } from '../../helpers/app.mjs'
 import { activeTab, findWatchComponent, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { POST_LIVE_AUDIO_URL, POST_LIVE_VIDEO_URL, routePostLiveMedia } from '../../helpers/media.mjs'
+import { mockPlaybackExtraction, playbackInfo } from '../../helpers/fake-yt-dlp.mjs'
 
 /**
  * Opens a watch page whose yt-dlp source is an HLS manifest with the given audio renditions.
@@ -35,21 +36,7 @@ ${media}
 `
     })
   })
-  await app.electronApp.evaluate(({ ipcMain }) => {
-    ipcMain.removeHandler('yt-dlp-get-playback-info')
-    ipcMain.handle('yt-dlp-get-playback-info', () => ({
-      isLive: false,
-      liveStatus: 'not_live',
-      hlsManifestUrl: 'https://audio-default.test/master.m3u8',
-      formats: [],
-      duration: 2,
-      storyboardVtt: null,
-      title: 'Original audio test',
-      captions: [],
-      captionTranslations: [],
-      version: 'test'
-    }))
-  })
+  await mockPlaybackExtraction(app, playbackInfo({ hlsManifestUrl: 'https://audio-default.test/master.m3u8' }))
 
   await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
   const player = page.locator(`${activeTab} .ftVideoPlayer`)

@@ -1,7 +1,7 @@
 import { test, expect, submitSearch } from '../../helpers/app.mjs'
 import { activeTab, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
-import { mockLiveHls } from '../../helpers/media.mjs'
+import { mockLiveHls } from '../../helpers/fake-yt-dlp.mjs'
 
 test.use({ seed: { settings: { videoPlaybackEngine: 'yt-dlp', useQuickPlaybackSpeedBar: true } } })
 

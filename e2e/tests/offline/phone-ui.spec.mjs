@@ -1,6 +1,6 @@
 import { expectScrollAtRenderedEnd, setWindowSize, test, expect, waitForBottomSheet, settleAnimations } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
-import { clickVideoAction, mockPlayableWatchPage, watchViewHandle, openVideoAtSize } from '../../helpers/watch.mjs'
+import { clickVideoAction, mockPlayableWatchPage, watchViewHandle, openVideoAtSize, startFakeLiveChat } from '../../helpers/watch.mjs'
 import { sendTouch } from '../../helpers/touch.mjs'
 
 async function expectNoScrollbarOverflow(scroller) {
@@ -347,23 +347,7 @@ test.describe('phone UI', () => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
     const view = await watchViewHandle(page)
-    await view.evaluate(view => {
-      const listeners = new Map()
-      view.$store.commit('setHideLiveChatReplay', false)
-      view.liveChatIsReplay = true
-      view.liveChat = {
-        is_replay: true,
-        on(event, listener) { listeners.set(listener, event) },
-        once(event, listener) { listeners.set(listener, event) },
-        off(_event, listener) { listeners.delete(listener) },
-        start() { this.emit('start', { actions: [] }) },
-        stop() {},
-        seekTo() {},
-        emit(event, value) {
-          for (const [listener, name] of listeners) if (name === event) listener(value)
-        }
-      }
-    })
+    await startFakeLiveChat(view, { replay: true, messages: [] })
     await setWindowSize(app, page, { width: 360, height: 760 })
     await clickVideoAction(page, /Live Chat/i)
     const chat = page.locator('dialog[open] .phoneLiveChat')
@@ -385,23 +369,7 @@ test.describe('phone UI', () => {
         observer.observe(dialog, { childList: true, subtree: true })
       })
     })
-    await view.evaluate(view => {
-      view.liveChat.emit('start', {
-        actions: Array.from({ length: 45 }, (_, index) => {
-          let checks = 0
-          return {
-            is: () => ++checks === 2,
-            item: {
-              is: () => true,
-              id: `phone-chat-${index}`,
-              timestamp: Date.now(),
-              message: { runs: [{ text: `Phone message ${index}` }] },
-              author: { badges: [], id: `viewer-${index}`, name: 'Viewer', thumbnails: [{ url: '' }], is_moderator: false }
-            }
-          }
-        })
-      })
-    })
+    await view.evaluate(view => view.liveChat.start(Array.from({ length: 45 }, (_, index) => ({ id: `phone-chat-${index}`, text: `Phone message ${index}` }))))
     await page.evaluate(() => window.phoneChatScrolledAway)
     const scroller = chat.locator('.liveChatComments')
     await expect(scroller.locator('.chatMessage')).toHaveCount(45)

@@ -1,6 +1,6 @@
 import { test, expect } from '../../helpers/app.mjs'
 import { findWatchComponent, openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, mockSponsorSegments } from '../../helpers/watch.mjs'
 
 const helpUrl = 'https://support.google.com/youtube?p=ppp&nohelpkit=1'
 
@@ -19,20 +19,7 @@ test.use({
 async function openPaidPromotionVideo(app, page, { sponsorBlock = false } = {}) {
   await mockPlayableWatchPage(app, page)
   if (sponsorBlock) {
-    await page.route('**/api/skipSegments/**', route => route.fulfill({
-      contentType: 'application/json',
-      body: JSON.stringify([{
-        videoID: 'jNQXAC9IVRw',
-        segments: [{
-          UUID: 'paid-promotion-sponsor',
-          actionType: 'skip',
-          category: 'sponsor',
-          segment: [15, 20],
-          videoDuration: 30,
-          votes: 1
-        }]
-      }])
-    }))
+    await mockSponsorSegments(page, [{ UUID: 'paid-promotion-sponsor', category: 'sponsor', segment: [15, 20], videoDuration: 30 }])
     await page.evaluate(() => {
       const store = window.$store
       store.commit('setUseSponsorBlock', true)

@@ -336,39 +336,3 @@ export function stubPoToken(electronApp) {
     ipcMain.handle('generate-po-token', () => 'test-po-token')
   })
 }
-
-/**
- * Makes yt-dlp return a live HLS stream that plays the post-live media, and
- * counts its extractions in the main process as `__liveExtractions`.
- * @param {{ electronApp: import('@playwright/test').ElectronApplication }} app
- * @param {import('@playwright/test').Page} page
- * @param {string} hlsManifestUrl
- */
-export async function mockLiveHls(app, page, hlsManifestUrl) {
-  await routePostLiveMedia(page)
-  await page.route(hlsManifestUrl, route => route.fulfill({
-    contentType: 'application/x-mpegURL',
-    body: '#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:0\n' +
-      Array.from({ length: 20 }, (_, index) =>
-        `${index ? '#EXT-X-DISCONTINUITY\n' : ''}#EXTINF:2,\n${POST_LIVE_VIDEO_URL}&segment=${index}\n`
-      ).join('')
-  }))
-  await app.electronApp.evaluate(({ ipcMain }, hlsManifestUrl) => {
-    globalThis.__liveExtractions = 0
-    ipcMain.removeHandler('yt-dlp-get-playback-info')
-    ipcMain.handle('yt-dlp-get-playback-info', () => {
-      globalThis.__liveExtractions++
-      return {
-        isLive: true,
-        liveStatus: 'is_live',
-        hlsManifestUrl,
-        formats: [],
-        duration: null,
-        storyboardVtt: null,
-        captions: [],
-        captionTranslations: [],
-        version: 'test'
-      }
-    })
-  }, hlsManifestUrl)
-}

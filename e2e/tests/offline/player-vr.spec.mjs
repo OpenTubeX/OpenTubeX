@@ -2,6 +2,7 @@ import { test, expect, submitSearch } from '../../helpers/app.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { DEMO_MEDIA_URL, demoPlayerResponse } from '../../helpers/media.mjs'
 import { invidiousVideo } from '../../helpers/invidious.mjs'
+import { playbackInfo, PROGRESSIVE_FORMAT, mockPlaybackExtraction, playbackExtractions } from '../../helpers/fake-yt-dlp.mjs'
 
 test.use({
   seed: { settings: { videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } },
@@ -9,43 +10,13 @@ test.use({
 })
 
 async function mockVrYtDlpInfo(app, initialHls = true, panoramicHls = true) {
-  await app.electronApp.evaluate(({ ipcMain }, { mediaUrl, initialHls, panoramicHls }) => {
-    globalThis.__vrAttempts = []
-    ipcMain.removeHandler('yt-dlp-get-playback-info')
-    ipcMain.handle('yt-dlp-get-playback-info', () => {
-      const retry = globalThis.__vrAttempts.length > 0
-      globalThis.__vrAttempts.push(globalThis.__vrAttempts.length)
-      return {
-        isLive: false,
-        liveStatus: 'not_live',
-        hlsManifestUrl: panoramicHls && (initialHls || retry) ? 'https://vr.example.test/master.m3u8' : null,
-        formats: [{
-          formatId: '18',
-          url: `${mediaUrl}&expire=4102444800`,
-          protocol: 'https',
-          ext: 'webm',
-          vcodec: 'vp9',
-          acodec: 'opus',
-          width: 640,
-          height: 360,
-          fps: 30,
-          bitrate: 500_000,
-          audioSampleRate: 44_100,
-          audioChannels: 2,
-          language: null,
-          formatNote: '360s, mesh',
-          dynamicRange: 'SDR',
-          availableAt: null
-        }],
-        duration: 30,
-        storyboardVtt: null,
-        captions: [],
-        captionTranslations: [],
-        title: '360 video',
-        version: 'test'
-      }
-    })
-  }, { mediaUrl: DEMO_MEDIA_URL, initialHls, panoramicHls })
+  const info = hls => playbackInfo({
+    title: '360 video',
+    hlsManifestUrl: panoramicHls && hls ? 'https://vr.example.test/master.m3u8' : null,
+    formats: [{ ...PROGRESSIVE_FORMAT, formatNote: '360s, mesh' }],
+    duration: 30
+  })
+  await mockPlaybackExtraction(app, info(initialHls), info(true))
 }
 
 async function openWatchPage(page) {
@@ -88,7 +59,7 @@ for (const rejectedHls of [false, true]) {
       error: view.errorMessage,
     }))).toEqual({ engine: 'yt-dlp', projection: 'MESH', format: 'legacy', manifest: null, error: null })
     await expect.poll(() => page.locator('.ftVideoPlayer video').first().evaluate(video => video.currentTime)).toBeGreaterThan(0)
-    expect(await app.electronApp.evaluate(() => globalThis.__vrAttempts)).toEqual([0, 1])
+    expect(await playbackExtractions(app)).toHaveLength(2)
   })
 }
 
@@ -101,7 +72,7 @@ test('yt-dlp retries panoramic extraction when backend projection metadata is ab
   const watch = await openWatchPage(page)
   await expect.poll(() => watch.evaluate(view => view.vrProjection)).toBe('EQUIRECTANGULAR')
   await expect(page.locator('.ftVideoPlayer .vrCanvas')).toBeVisible()
-  expect(await app.electronApp.evaluate(() => globalThis.__vrAttempts)).toEqual([0, 1])
+  expect(await playbackExtractions(app)).toHaveLength(2)
   await expect.poll(() => page.locator('.ftVideoPlayer video').first().evaluate(element => element.ui.getControls().isPlayingVR())).toBe(true)
   playerManifest.resolve()
 })
@@ -153,11 +124,7 @@ for (const suppliedHls of ['valid', 'missing', 'rejected', 'failed-child']) {
     })
     await page.evaluate(() => window.$store
       .dispatch('updatePlaybackEngineFallback', false))
-    await app.electronApp.evaluate(({ ipcMain }) => {
-      globalThis.__builtinVrExtractions = 0
-      ipcMain.removeHandler('yt-dlp-get-playback-info')
-      ipcMain.handle('yt-dlp-get-playback-info', () => { globalThis.__builtinVrExtractions++; return { error: 'Unexpected extraction' } })
-    })
+    await mockPlaybackExtraction(app, { error: 'Unexpected extraction' })
     const watch = await openWatchPage(page)
     try {
       await expect.poll(() => watch.evaluate(view => ({ loading: view.isLoading, pending: view.vrStreamsPending })))
@@ -182,7 +149,7 @@ for (const suppliedHls of ['valid', 'missing', 'rejected', 'failed-child']) {
         .toEqual({ format: 'legacy', error: null })
       await expect.poll(() => page.locator('.ftVideoPlayer video').first().evaluate(video => video.currentTime)).toBeGreaterThan(0)
       expect(childRequests).toBeGreaterThan(0)
-      expect(await app.electronApp.evaluate(() => globalThis.__builtinVrExtractions)).toBe(0)
+      expect(await playbackExtractions(app)).toEqual([])
       return
     }
     await expect.poll(() => watch.evaluate(view => ({
@@ -193,7 +160,7 @@ for (const suppliedHls of ['valid', 'missing', 'rejected', 'failed-child']) {
     }))).toEqual({ loading: false, engine: 'built-in', projection: 'EQUIRECTANGULAR', manifest: 'https://vr.example.test/master.m3u8' })
     await expect(page.locator('.ftVideoPlayer .vrCanvas')).toBeVisible()
     await expect.poll(() => page.locator('.ftVideoPlayer video').first().evaluate(element => element.ui.getControls().isPlayingVR())).toBe(true)
-    expect(await app.electronApp.evaluate(() => globalThis.__builtinVrExtractions)).toBe(0)
+    expect(await playbackExtractions(app)).toEqual([])
     expect(vrRequests).toBe(suppliedHls === 'valid' ? 0 : 1)
     releaseManifest?.()
   })
@@ -209,11 +176,7 @@ test('disabled playback-engine fallback keeps a YouTube mesh video on built-in p
   })
   await page.evaluate(() => window.$store
     .dispatch('updatePlaybackEngineFallback', false))
-  await app.electronApp.evaluate(({ ipcMain }) => {
-    globalThis.__disabledVrExtractions = 0
-    ipcMain.removeHandler('yt-dlp-get-playback-info')
-    ipcMain.handle('yt-dlp-get-playback-info', () => { globalThis.__disabledVrExtractions++; return { error: 'Unexpected extraction' } })
-  })
+  await mockPlaybackExtraction(app, { error: 'Unexpected extraction' })
   const watch = await openWatchPage(page)
   await expect.poll(() => watch.evaluate(view => ({
     loading: view.isLoading,
@@ -221,7 +184,7 @@ test('disabled playback-engine fallback keeps a YouTube mesh video on built-in p
     engine: view.activePlaybackEngine,
     fallback: view.playbackEngineFallbackTarget
   }))).toEqual({ loading: false, projection: 'MESH', engine: 'built-in', fallback: null })
-  expect(await app.electronApp.evaluate(() => globalThis.__disabledVrExtractions)).toBe(0)
+  expect(await playbackExtractions(app)).toEqual([])
 })
 
 test('uses panoramic HLS for a YouTube mesh video', async ({ app, page }) => {

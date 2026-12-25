@@ -1,6 +1,6 @@
 import { chooseSelectOption, setPlayerFullscreen, setWindowSize, test, expect, expectOverlayScrollRange } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, mockSponsorSegments } from '../../helpers/watch.mjs'
 
 test.use({
   seed: {
@@ -28,10 +28,7 @@ const timedSegment = {
 
 async function openSegments(app, page, segments = [timedSegment]) {
   await mockPlayableWatchPage(app, page)
-  await page.route('**/api/skipSegments/**', route => route.fulfill({
-    body: JSON.stringify([{ videoID: 'jNQXAC9IVRw', segments }]),
-    contentType: 'application/json'
-  }))
+  await mockSponsorSegments(page, segments)
   await page.route('**/api/userInfo?*', route => route.fulfill({
     body: JSON.stringify({ segmentCount: 1, viewCount: 0, minutesSaved: 0 }),
     contentType: 'application/json'

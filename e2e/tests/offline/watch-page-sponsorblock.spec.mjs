@@ -2,7 +2,7 @@ import crypto from 'node:crypto'
 
 import { chooseSelectOption, test, expect } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, mockSponsorSegments } from '../../helpers/watch.mjs'
 import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
 
 test.use({ seed: { settings: WATCH_PAGE_SEED } })
@@ -32,22 +32,7 @@ async function expectSponsorBlockContentClamp(content, previousScrollTop) {
 
 async function measureSponsorBlockSkipStartTime(app, page) {
   await mockPlayableWatchPage(app, page)
-  await page.route('**/api/skipSegments/**', route => route.fulfill({
-    body: JSON.stringify([{
-      videoID: 'jNQXAC9IVRw',
-      segments: [{
-        UUID: 'timed-skip-segment',
-        actionType: 'skip',
-        category: 'sponsor',
-        description: '',
-        locked: 0,
-        segment: [15, 20],
-        videoDuration: 30,
-        votes: 1
-      }]
-    }]),
-    contentType: 'application/json'
-  }))
+  await mockSponsorSegments(page, [{ UUID: 'timed-skip-segment', category: 'sponsor', segment: [15, 20], videoDuration: 30 }])
   await page.evaluate(() => {
     const store = window.$store
     store.commit('setUseSponsorBlock', true)
@@ -242,22 +227,7 @@ test.describe('watch page', () => {
 
   test('hides SponsorBlock prompts for whitelisted channels and does not restore one when a skip remains inside the segment', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
-    await page.route('**/api/skipSegments/**', route => route.fulfill({
-      body: JSON.stringify([{
-        videoID: 'jNQXAC9IVRw',
-        segments: [{
-          UUID: 'terminal-outro',
-          actionType: 'skip',
-          category: 'outro',
-          description: '',
-          locked: 0,
-          segment: [15, 40],
-          videoDuration: 40,
-          votes: 1
-        }]
-      }]),
-      contentType: 'application/json'
-    }))
+    await mockSponsorSegments(page, [{ UUID: 'terminal-outro', category: 'outro', segment: [15, 40], videoDuration: 40 }])
     await page.evaluate(() => {
       const store = window.$store
       store.commit('setUseSponsorBlock', true)
@@ -296,22 +266,7 @@ test.describe('watch page', () => {
   test('stops at a SponsorBlock segment end finer than the media clock', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     // Chromium stores positions in microseconds, so the skip lands at 20.123456
-    await page.route('**/api/skipSegments/**', route => route.fulfill({
-      body: JSON.stringify([{
-        videoID: 'jNQXAC9IVRw',
-        segments: [{
-          UUID: 'precise-sponsor',
-          actionType: 'skip',
-          category: 'sponsor',
-          description: '',
-          locked: 0,
-          segment: [15, 20.1234567],
-          videoDuration: 30,
-          votes: 1
-        }]
-      }]),
-      contentType: 'application/json'
-    }))
+    await mockSponsorSegments(page, [{ UUID: 'precise-sponsor', category: 'sponsor', segment: [15, 20.1234567], videoDuration: 30 }])
     await page.evaluate(() => {
       const store = window.$store
       store.commit('setUseSponsorBlock', true)
@@ -351,10 +306,7 @@ test.describe('watch page', () => {
       videoDuration: 30,
       votes: 1
     }))
-    await page.route('**/api/skipSegments/**', route => route.fulfill({
-      body: JSON.stringify([{ videoID: 'jNQXAC9IVRw', segments }]),
-      contentType: 'application/json'
-    }))
+    await mockSponsorSegments(page, segments)
     await page.evaluate(() => {
       const store = window.$store
       store.commit('setUseSponsorBlock', true)
@@ -516,13 +468,7 @@ test.describe('watch page', () => {
     }
     let submittedBody = null
 
-    await page.route('**/api/skipSegments/**', route => route.fulfill({
-      body: JSON.stringify([{
-        videoID: 'jNQXAC9IVRw',
-        segments: [fullVideoSegment]
-      }]),
-      contentType: 'application/json'
-    }))
+    await mockSponsorSegments(page, [fullVideoSegment])
     await page.route('**/api/skipSegments', async route => {
       submittedBody = route.request().postDataJSON()
       await route.fulfill({

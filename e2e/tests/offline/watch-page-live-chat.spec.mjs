@@ -1,6 +1,6 @@
 import { expectOverlayScrollRange, expectScrollAtRenderedEnd, setPlayerFullscreen, setWindowSize, test, expect } from '../../helpers/app.mjs'
 import { activeTab, findWatchComponent, openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, watchViewHandle, startFakeLiveChat } from '../../helpers/watch.mjs'
 import { demoPlayerResponse } from '../../helpers/media.mjs'
 import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
 
@@ -59,70 +59,19 @@ async function scrollToBottom(scroller) {
   await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
 }
 
-/**
- * Starts a mocked live chat that delivers the given Super Chats.
- * @param {import('@playwright/test').Page} page
- * @param {{ id: string, message: string, amount: string, authorId: string, authorName: string }[]} superChats
- */
-async function startMockLiveChat(page, superChats) {
-  const view = await watchViewHandle(page)
-  await view.evaluate(async (view, superChats) => {
-    const listeners = new Map()
-    const chat = new EventTarget()
-    chat.is_replay = false
-    chat.on = (event, listener) => listeners.set(listener, event)
-    chat.once = chat.on
-    chat.off = (_event, listener) => listeners.delete(listener)
-    chat.stop = () => {}
-    chat.start = () => {
-      for (const [listener, event] of listeners) {
-        if (event !== 'start') continue
-        listener({
-          actions: superChats.map(superChat => ({
-            is: type => type.type === 'AddChatItemAction',
-            item: {
-              is: type => type.type === 'LiveChatPaidMessage',
-              id: superChat.id,
-              timestamp: Date.now(),
-              message: { text: superChat.message },
-              purchase_amount: superChat.amount,
-              author: {
-                id: superChat.authorId,
-                name: superChat.authorName,
-                thumbnails: [{ url: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' }]
-              }
-            }
-          }))
-        })
-      }
-    }
-    view.$store.commit('setHideLiveChat', false)
-    view.liveChat = chat
-    view.liveChatIsReplay = false
-    view.liveChatOpen = true
-    view.isLive = true
-    view.isUpcoming = false
-    await view.$nextTick()
-  }, superChats)
-}
-
 test.describe('watch page', () => {
   test('shows the donor handle in live chat and the expanded donation', { tag: '@scale' }, async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
-    await startMockLiveChat(page, [{
-      id: 'donation',
-      message: 'Thank you for the stream! https://example.com/merch',
-      amount: '$10.00',
-      authorId: 'donor-channel',
-      authorName: '@donor'
-    }])
+    await startFakeLiveChat(await watchViewHandle(page), {
+      messages: [{ id: 'donation', text: 'Thank you for the stream! https://example.com/merch', amount: '$10.00', author: '@donor' }]
+    })
 
     const chat = page.locator(`${activeTab} .watchVideoPlaylist`).filter({ hasText: 'Live Chat' })
     const author = chat.locator('.liveChatComments .channelName')
     await expect(author).toBeVisible()
     await expect(author).toHaveText('@donor')
-    await expect(author).toHaveAttribute('href', '#/channel/donor-channel')
+    await expect(author).toHaveAttribute('href', '#/channel/donation-author')
 
     // The fade mask leaves the scrollbar's strip solid, so messages must end before it.
     const scroller = chat.locator('.liveChatComments')
@@ -135,7 +84,7 @@ test.describe('watch page', () => {
     const expanded = chat.locator('.openedSuperChat')
     await expect(expanded.locator('.channelName')).toBeVisible()
     await expect(expanded.locator('.channelName')).toHaveText('@donor')
-    await expect(expanded.locator('.channelName')).toHaveAttribute('href', '#/channel/donor-channel')
+    await expect(expanded.locator('.channelName')).toHaveAttribute('href', '#/channel/donation-author')
     await expect(expanded.locator('.donationAmount')).toHaveText('$10.00')
     await expect(expanded.locator('.chatMessage')).toHaveText('Thank you for the stream! example.com/merch')
 
@@ -160,13 +109,10 @@ test.describe('watch page', () => {
     await openMockedVideo(page)
     // Keep the sidebar layout at every scale.
     await setWindowSize(app, page, { width: Math.round(1400 * uiScale / 100), height: Math.round(1100 * uiScale / 100) })
-    await startMockLiveChat(page, Array.from({ length: 14 }, (_, index) => ({
-      id: `message-${index}`,
-      message: `Message ${index + 1}`,
-      amount: '$1.00',
-      authorId: `author-${index}`,
-      authorName: `@author${index + 1}`
-    })))
+    const view = await watchViewHandle(page)
+    await startFakeLiveChat(view, {
+      messages: Array.from({ length: 14 }, (_, index) => ({ id: `message-${index}`, text: `Message ${index + 1}`, amount: '$1.00' }))
+    })
 
     const chat = page.locator(`${activeTab} .watchVideoPlaylist`).filter({ hasText: 'Live Chat' })
     const scroller = chat.locator('.liveChatComments')
@@ -188,7 +134,6 @@ test.describe('watch page', () => {
     await expectOverlayScrollRange(scroller)
     const resized = await cardHeight()
 
-    const view = await watchViewHandle(page)
     await view.evaluate(async view => {
       view.liveChatOpen = false
       await view.$nextTick()
@@ -207,16 +152,12 @@ test.describe('watch page', () => {
   test('scrolls a long expanded Super Chat with overlay scrollbars', { tag: '@scale' }, async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
-    await startMockLiveChat(page, [
-      {
-        id: 'long-donation',
-        message: 'Thank you for the stream, this is a very long Super Chat message. '.repeat(40),
-        amount: '$50.00',
-        authorId: 'long-donor',
-        authorName: '@longdonor'
-      },
-      { id: 'short-donation', message: 'Short', amount: '$5.00', authorId: 'short-donor', authorName: '@shortdonor' }
-    ])
+    await startFakeLiveChat(await watchViewHandle(page), {
+      messages: [
+        { id: 'long-donation', text: 'Thank you for the stream, this is a very long Super Chat message. '.repeat(40), amount: '$50.00' },
+        { id: 'short-donation', text: 'Short', amount: '$5.00' }
+      ]
+    })
 
     const chat = page.locator(`${activeTab} .watchVideoPlaylist`).filter({ hasText: 'Live Chat' })
     const chips = chat.locator('.superChatComments .superChat')
@@ -267,38 +208,7 @@ test.describe('watch page', () => {
     })
 
     const watchView = await watchViewHandle(page)
-    await watchView.evaluate(async (view) => {
-      const listeners = new Map()
-      const liveChat = new EventTarget()
-      liveChat.is_replay = false
-      liveChat.on = (event, listener) => {
-        listeners.set(listener, event)
-        liveChat.addEventListener(event, listener)
-      }
-      liveChat.once = (event, listener) => {
-        listeners.set(listener, event)
-        liveChat.addEventListener(event, listener, { once: true })
-      }
-      liveChat.off = (_event, listener) => {
-        liveChat.removeEventListener(listeners.get(listener), listener)
-        listeners.delete(listener)
-      }
-      liveChat.emit = (event, value) => {
-        for (const [listener, listenerEvent] of listeners) {
-          if (listenerEvent === event) listener(value)
-        }
-      }
-      liveChat.start = () => {}
-      liveChat.stop = () => {}
-
-      view.$store.commit('setHideLiveChat', false)
-      view.liveChat = liveChat
-      view.liveChatIsReplay = false
-      view.liveChatOpen = true
-      view.isLive = true
-      view.isUpcoming = false
-      await view.$nextTick()
-    })
+    await startFakeLiveChat(watchView)
 
     await expect(page.locator(`${activeTab} .liveChatSkeleton`)).toBeVisible()
     await page.evaluate(async () => {
@@ -315,27 +225,9 @@ test.describe('watch page', () => {
       .toBe('https://www.youtube.com/live_chat?is_popout=1&v=jNQXAC9IVRw')
     await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
 
-    await watchView.evaluate((view) => {
-      let actionTypeChecks = 0
-      view.liveChat.emit('start', {
-        actions: [{
-          is: () => ++actionTypeChecks === 2,
-          item: {
-            is: () => true,
-            id: 'avatar-retry-message',
-            timestamp: Date.now(),
-            message: { runs: [{ text: 'Avatar retry' }] },
-            author: {
-              badges: [],
-              id: 'avatar-retry-author',
-              name: 'Avatar retry author',
-              thumbnails: [{ url: 'https://yt4.ggpht.com/e2e-live-chat-avatar' }],
-              is_moderator: false
-            }
-          }
-        }]
-      })
-    })
+    await watchView.evaluate(view => view.liveChat.start([{
+      id: 'avatar-retry-message', text: 'Avatar retry', avatar: 'https://yt4.ggpht.com/e2e-live-chat-avatar'
+    }]))
 
     const avatar = page.locator(`${activeTab} .liveChatComments .channelThumbnail`).first()
     await expect(avatar).toHaveAttribute('src', /^https:\/\/yt3\.ggpht\.com\/e2e-live-chat-avatar/)
@@ -349,49 +241,9 @@ test.describe('watch page', () => {
     await openMockedVideo(page)
     await page.locator('video.player').evaluate(element => element.pause())
     const view = await watchViewHandle(page)
-    await view.evaluate(async view => {
-      const listeners = new Map()
-      const chat = new EventTarget()
-      chat.is_replay = true
-      chat.on = (event, listener) => listeners.set(listener, event)
-      chat.once = chat.on
-      chat.off = (_event, listener) => listeners.delete(listener)
-      chat.stop = () => {}
-      chat.pollNext = async () => {}
-      chat.seekTo = () => {}
-      chat.start = () => {
-        for (const [listener, event] of listeners) {
-          if (event !== 'start') continue
-          listener({
-            actions: Array.from({ length: 300 }, (_, id) => ({
-              is: type => type.type === 'ReplayChatItemAction',
-              video_offset_time_msec: id < 150 ? '1000' : '2000',
-              actions: [{
-                is: type => type.type === 'AddChatItemAction',
-                item: {
-                  is: type => type.type === 'LiveChatTextMessage',
-                  id: `burst-${id}`,
-                  message: { runs: [{ text: `Replay burst message ${id}` }] },
-                  author: {
-                    id: 'burst-author',
-                    name: 'Replay author',
-                    badges: [],
-                    thumbnails: [{ url: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' }]
-                  }
-                }
-              }]
-            }))
-          })
-        }
-      }
-      view.$store.commit('setHideLiveChatReplay', false)
-      view.currentTime = 0
-      view.liveChat = chat
-      view.liveChatIsReplay = true
-      view.liveChatOpen = true
-      view.isLive = false
-      view.isUpcoming = false
-      await view.$nextTick()
+    await startFakeLiveChat(view, {
+      replay: true,
+      messages: Array.from({ length: 300 }, (_, id) => ({ id: `burst-${id}`, text: `Replay burst message ${id}`, offset: id < 150 ? 1000 : 2000 }))
     })
     const chat = page.locator(`${activeTab} .watchVideoPlaylist`).filter({ hasText: 'Live Chat Replay' })
     await expect(chat.locator('.liveChatMessage')).toBeVisible()
@@ -421,47 +273,7 @@ test.describe('watch page', () => {
     const video = page.locator('video.player')
     await video.evaluate(element => element.pause())
     const view = await watchViewHandle(page)
-    await view.evaluate(async view => {
-      const listeners = new Map()
-      const chat = new EventTarget()
-      chat.is_replay = true
-      chat.on = (event, listener) => listeners.set(listener, event)
-      chat.once = chat.on
-      chat.off = (_event, listener) => listeners.delete(listener)
-      chat.stop = () => {}
-      chat.pollNext = async () => {}
-      chat.seekTo = position => { chat.lastSeek = position }
-      chat.start = () => {
-        for (const [listener, event] of listeners) {
-          if (event === 'start') {
-            listener({
-              actions: [{
-                is: type => type.type === 'AddChatItemAction',
-                item: {
-                  is: type => type.type === 'LiveChatTextMessage',
-                  id: 'delayed-update-message',
-                  message: { runs: [{ text: 'Keep this replay message' }] },
-                  author: {
-                    id: 'replay-author',
-                    name: 'Replay author',
-                    badges: [],
-                    thumbnails: [{ url: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' }]
-                  }
-                }
-              }]
-            })
-          }
-        }
-      }
-      view.$store.commit('setHideLiveChatReplay', false)
-      view.currentTime = 0
-      view.liveChat = chat
-      view.liveChatIsReplay = true
-      view.liveChatOpen = true
-      view.isLive = false
-      view.isUpcoming = false
-      await view.$nextTick()
-    })
+    await startFakeLiveChat(view, { replay: true, messages: [{ id: 'delayed-update-message', text: 'Keep this replay message' }] })
     const chat = page.locator(`${activeTab} .watchVideoPlaylist`).filter({ hasText: 'Live Chat Replay' })
     await expect(chat.getByText('Keep this replay message')).toBeVisible()
 
@@ -472,11 +284,11 @@ test.describe('watch page', () => {
     })
     await expect(chat.getByText('Keep this replay message')).toBeVisible()
     await expect(chat.locator('.liveChatMessage')).toHaveCount(0)
-    expect(await view.evaluate(view => view.liveChat.lastSeek)).toBeUndefined()
+    expect(await view.evaluate(view => view.liveChat.seeks)).toEqual([])
 
     // Exercise the real media event through the player and Watch into chat.
     await video.evaluate(element => { element.currentTime = 2.25 })
-    await expect.poll(() => view.evaluate(view => view.liveChat.lastSeek)).toBe(2250)
+    await expect.poll(() => view.evaluate(view => view.liveChat.seeks.at(-1))).toBe(2250)
     await expect(chat.locator('.liveChatMessage')).toBeVisible()
     await expect(chat.getByText('Keep this replay message')).toHaveCount(0)
   })
@@ -486,41 +298,8 @@ test.describe('watch page', () => {
     await openMockedVideo(page)
 
     const watchView = await watchViewHandle(page)
-    await watchView.evaluate(async (view) => {
-      const listeners = new Map()
-      const liveChat = new EventTarget()
-      liveChat.is_replay = true
-      liveChat.on = (event, listener) => {
-        listeners.set(listener, event)
-        liveChat.addEventListener(event, listener)
-      }
-      liveChat.once = (event, listener) => {
-        listeners.set(listener, event)
-        liveChat.addEventListener(event, listener, { once: true })
-      }
-      liveChat.off = (_event, listener) => {
-        liveChat.removeEventListener(listeners.get(listener), listener)
-        listeners.delete(listener)
-      }
-      liveChat.emit = (event, value) => {
-        for (const [listener, listenerEvent] of listeners) {
-          if (listenerEvent === event) {
-            listener(value)
-          }
-        }
-      }
-      liveChat.start = () => {}
-      liveChat.stop = () => {}
-
-      view.$store.commit('setHideLiveChat', true)
-      view.$store.commit('setHideLiveChatReplay', false)
-      view.liveChat = liveChat
-      view.liveChatIsReplay = true
-      view.liveChatOpen = true
-      view.isLive = false
-      view.isUpcoming = false
-      await view.$nextTick()
-    })
+    await watchView.evaluate(view => view.$store.commit('setHideLiveChat', true))
+    await startFakeLiveChat(watchView, { replay: true })
 
     const replay = page.locator(`${activeTab} .watchVideoPlaylist`).filter({ hasText: 'Live Chat Replay' })
     await expect(replay).toBeVisible()
@@ -535,28 +314,8 @@ test.describe('watch page', () => {
     const fullscreenSkeleton = fullscreenChat.locator('.liveChatSkeleton')
     await expect(fullscreenSkeleton).toBeVisible()
 
-    await watchView.evaluate((view) => {
-      const actions = Array.from({ length: 60 }, (_, index) => {
-        let actionTypeChecks = 0
-        return {
-          is: () => ++actionTypeChecks === 2,
-          item: {
-            is: () => true,
-            id: `mock-live-chat-message-${index}`,
-            timestamp: Date.now(),
-            message: { runs: [{ text: `Mock live chat message ${index}` }] },
-            author: {
-              badges: [],
-              id: `mock-live-chat-author-${index}`,
-              name: `Chat author ${index}`,
-              thumbnails: [{ url: '' }],
-              is_moderator: false
-            }
-          }
-        }
-      })
-      view.liveChat.emit('start', { actions })
-    })
+    const messages = Array.from({ length: 520 }, (_, index) => ({ id: `mock-live-chat-message-${index}`, text: `Mock live chat message ${index}` }))
+    await watchView.evaluate((view, first) => view.liveChat.start(first), messages.slice(0, 60))
 
     const liveChatComments = fullscreenChat.locator('.liveChatComments')
     await expect(liveChatComments).toBeVisible()
@@ -585,27 +344,7 @@ test.describe('watch page', () => {
       element.getBoundingClientRect().top - element.closest('.liveChatComments').getBoundingClientRect().top
     ))
 
-    await watchView.evaluate((view) => {
-      for (let index = 60; index < 520; index++) {
-        let actionTypeChecks = 0
-        view.liveChat.emit('chat-update', {
-          is: () => ++actionTypeChecks === 2,
-          item: {
-            is: () => true,
-            id: `mock-live-chat-message-${index}`,
-            timestamp: Date.now(),
-            message: { runs: [{ text: `Mock live chat message ${index}` }] },
-            author: {
-              badges: [],
-              id: `mock-live-chat-author-${index}`,
-              name: `Chat author ${index}`,
-              thumbnails: [{ url: '' }],
-              is_moderator: false
-            }
-          }
-        })
-      }
-    })
+    await watchView.evaluate((view, added) => view.liveChat.update(added), messages.slice(60))
 
     await expect(liveChatComments.locator('.comment')).toHaveCount(500)
     await expect(liveChatComments.locator('.chatMessage').first()).toHaveText('Mock live chat message 20')

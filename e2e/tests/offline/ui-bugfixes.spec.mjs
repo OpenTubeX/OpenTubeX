@@ -9,6 +9,17 @@ import {
   randomSyncServerDeviceId,
 } from '../../../src/renderer/helpers/sync-server-sessions.js'
 
+async function enableSyncedSessions(page) {
+  await page.evaluate(() => {
+    const store = window.$store
+    store.commit('setSyncServerEnabled', true)
+    store.commit('setSyncServerToken', 'e2e-token')
+    store.commit('setSyncServerPrivacyMode', 'enhanced')
+    store.commit('setSyncServerSyncSessions', true)
+    store.commit('setSyncServerSharedTabs', false)
+  })
+}
+
 async function enablePhoneTabSwitcher(page) {
   await page.evaluate(() => { window.$component('CapacitorPhoneTabSwitcher').props.enabled = true })
   await expect(page.locator('.capacitorPhoneTabSwitcherButton')).toBeVisible()
@@ -296,13 +307,9 @@ test('phone card dragging keeps its finger offset while scrolling and stops at t
 test('fits synced-device tabs in the phone tab organizer', async ({ app, page }) => {
   await setWindowSize(app, page, { width: 375, height: 760 })
   await enablePhoneTabSwitcher(page)
+  await enableSyncedSessions(page)
   await page.evaluate(() => {
     const store = window.$store
-    store.commit('setSyncServerEnabled', true)
-    store.commit('setSyncServerToken', 'e2e-token')
-    store.commit('setSyncServerPrivacyMode', 'enhanced')
-    store.commit('setSyncServerSyncSessions', true)
-    store.commit('setSyncServerSharedTabs', false)
     store.commit('setSyncServerOtherDeviceSessions', [
       {
         syncDeviceId: 'desktop-e2e',
@@ -362,13 +369,9 @@ for (const layout of ['phone', 'desktop']) {
       await setWindowSize(app, page, { width: 375, height: 760 })
       await enablePhoneTabSwitcher(page)
     }
+    await enableSyncedSessions(page)
     await page.evaluate(() => {
       const store = window.$store
-      store.commit('setSyncServerEnabled', true)
-      store.commit('setSyncServerToken', 'e2e-token')
-      store.commit('setSyncServerPrivacyMode', 'enhanced')
-      store.commit('setSyncServerSyncSessions', true)
-      store.commit('setSyncServerSharedTabs', false)
       store.commit('setSyncServerOtherDeviceSessions', [{
         syncDeviceId: 'desktop-e2e',
         syncPlatform: 'desktop',
@@ -462,13 +465,9 @@ test('shows remote tab sets as tabs and confirms deletion in the phone organizer
   await setWindowSize(app, page, { width: 375, height: 760 })
   await page.evaluate(() => window.ftElectron.setZoomFactor(0.95))
   await enablePhoneTabSwitcher(page)
+  await enableSyncedSessions(page)
   await page.evaluate(() => {
     const store = window.$store
-    store.commit('setSyncServerEnabled', true)
-    store.commit('setSyncServerToken', 'e2e-token')
-    store.commit('setSyncServerPrivacyMode', 'enhanced')
-    store.commit('setSyncServerSyncSessions', true)
-    store.commit('setSyncServerSharedTabs', false)
     store.commit('setSyncServerOtherDeviceSessions', [
       {
         syncDeviceId: 'phone-e2e',
@@ -617,14 +616,10 @@ test('restores and clamps the real phone tab organizer viewports', async ({ app,
   await setWindowSize(app, page, { width: 375, height: 760 })
   await page.evaluate(() => window.ftElectron.setZoomFactor(0.95))
   await enablePhoneTabSwitcher(page)
+  await enableSyncedSessions(page)
   await page.evaluate(async ({ desktopDeviceId, privacyKey }) => {
     const store = window.$store
-    store.commit('setSyncServerEnabled', true)
-    store.commit('setSyncServerToken', 'e2e-token')
     store.commit('setSyncServerPrivacyKey', privacyKey)
-    store.commit('setSyncServerPrivacyMode', 'enhanced')
-    store.commit('setSyncServerSyncSessions', true)
-    store.commit('setSyncServerSharedTabs', false)
     store.commit('setSyncServerOtherDeviceSessions', [
       {
         syncDeviceId: desktopDeviceId,

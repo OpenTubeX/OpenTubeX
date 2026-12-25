@@ -1,7 +1,7 @@
 import { chooseSelectOption, openPlaylistMenuItem, sel, submitSearch, mainProfile, setWindowSize } from '../../helpers/app.mjs'
 import { test, expect, setPlayerFullscreen } from '../../helpers/innertube.mjs'
 import { findWatchComponent, openVideoOrSkip, playWhenLoaded, seekAsViewer, waitForPlaybackOrSkip } from '../../helpers/player.mjs'
-import { loadComments } from '../../helpers/watch.mjs'
+import { loadComments, mockSponsorSegments } from '../../helpers/watch.mjs'
 
 // "Me at the zoo" - the oldest video on YouTube, short and stable.
 const VIDEO_URL = 'https://www.youtube.com/watch?v=jNQXAC9IVRw'
@@ -506,22 +506,7 @@ test.describe('watch page', () => {
     test.skip(innertube.replay, 'watch page hydration needs the real API')
 
     let submittedBody = null
-    await page.route('**/api/skipSegments/**', route => route.fulfill({
-      body: JSON.stringify([{
-        videoID: 'jNQXAC9IVRw',
-        segments: [{
-          UUID: 'mute-segment',
-          actionType: 'mute',
-          category: 'sponsor',
-          description: '',
-          locked: 0,
-          segment: [2, 10],
-          videoDuration: 19,
-          votes: 1
-        }]
-      }]),
-      contentType: 'application/json'
-    }))
+    await mockSponsorSegments(page, [{ UUID: 'mute-segment', actionType: 'mute', category: 'sponsor', segment: [2, 10], videoDuration: 19 }])
     await page.route('**/api/skipSegments', async route => {
       submittedBody = route.request().postDataJSON()
       await route.fulfill({

@@ -2,6 +2,7 @@ import { test, expect, submitSearch } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo, openCaptionLanguages, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { POST_LIVE_AUDIO_URL, POST_LIVE_VIDEO_URL, routePostLiveMedia } from '../../helpers/media.mjs'
+import { mockPlaybackExtraction, playbackInfo } from '../../helpers/fake-yt-dlp.mjs'
 
 const SEED = { videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true }
 const SRT = '1\n00:00:05,000 --> 00:00:07,000\nUntertitel aus der Datei\n'
@@ -276,21 +277,7 @@ test.describe('local subtitle files in adaptive streams', () => {
           : `#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-VERSION:7\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-MAP:URI="${media}"\n#EXTINF:2,\n${media}\n#EXT-X-ENDLIST\n`
       })
     })
-    await app.electronApp.evaluate(({ ipcMain }) => {
-      ipcMain.removeHandler('yt-dlp-get-playback-info')
-      ipcMain.handle('yt-dlp-get-playback-info', () => ({
-        isLive: false,
-        liveStatus: 'not_live',
-        hlsManifestUrl: 'https://local-captions.test/master.m3u8',
-        formats: [],
-        duration: 2,
-        storyboardVtt: null,
-        title: 'Local captions test',
-        captions: [],
-        captionTranslations: [],
-        version: 'test'
-      }))
-    })
+    await mockPlaybackExtraction(app, playbackInfo({ hlsManifestUrl: 'https://local-captions.test/master.m3u8' }))
 
     await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     const player = page.locator(`${activeTab} .ftVideoPlayer`)

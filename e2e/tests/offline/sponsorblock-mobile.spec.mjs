@@ -1,25 +1,10 @@
 import { setPlayerFullscreen, setWindowSize, test, expect, keepAppClasses } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, mockSponsorSegments } from '../../helpers/watch.mjs'
 
 async function openSponsorBlockPrompt(app, page, mobile = true) {
   await mockPlayableWatchPage(app, page)
-  await page.route('**/api/skipSegments/**', route => route.fulfill({
-    body: JSON.stringify([{
-      videoID: 'jNQXAC9IVRw',
-      segments: [{
-        UUID: 'mobile-sponsor',
-        actionType: 'skip',
-        category: 'sponsor',
-        description: '',
-        locked: 0,
-        segment: [15, 20],
-        videoDuration: 30,
-        votes: 1
-      }]
-    }]),
-    contentType: 'application/json'
-  }))
+  await mockSponsorSegments(page, [{ UUID: 'mobile-sponsor', category: 'sponsor', segment: [15, 20], videoDuration: 30 }])
   await page.evaluate(() => {
     const store = window.$store
     store.commit('setUseSponsorBlock', true)

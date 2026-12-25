@@ -1,4 +1,7 @@
-/** An Invidious channel response without content, with the given fields. */
+/**
+ * An Invidious channel response without content, with the given fields. The
+ * channel's video, playlist and post endpoints can answer with it too.
+ */
 export const invidiousChannel = overrides => ({
   author: 'Channel',
   authorThumbnails: [],
@@ -9,6 +12,10 @@ export const invidiousChannel = overrides => ({
   joined: 0,
   tabs: ['videos'],
   relatedChannels: [],
+  videos: [],
+  latestVideos: [],
+  playlists: [],
+  comments: [],
   ...overrides
 })
 

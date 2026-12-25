@@ -2,7 +2,7 @@ import { expect, test } from '../../helpers/app.mjs'
 import { DEMO_MEDIA_URL, routeDemoMedia } from '../../helpers/media.mjs'
 import { activeTab, openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
-import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, watchViewHandle, startFakeLiveChat } from '../../helpers/watch.mjs'
 import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
 import { installFakeYtDlp } from '../../helpers/fake-yt-dlp.mjs'
 
@@ -72,20 +72,8 @@ test('busy YouTube live chat coalesces layouts and limits restyles', async ({ ap
   await page.locator('video.player').evaluate(element => element.pause())
 
   const view = await watchViewHandle(page)
-  await view.evaluate(async (view, tinyPng) => {
-    const listeners = new Map()
-    const chat = new EventTarget()
-    chat.is_replay = false
-    chat.on = (event, listener) => listeners.set(listener, event)
-    chat.once = chat.on
-    chat.off = (_event, listener) => listeners.delete(listener)
-    chat.emit = (event, value) => {
-      for (const [listener, listenerEvent] of listeners) {
-        if (listenerEvent === event) listener(value)
-      }
-    }
-    chat.stop = () => {}
-    chat.start = () => {}
+  await startFakeLiveChat(view)
+  await view.evaluate((view, tinyPng) => {
     window.__makeYtAction = (id) => ({
       is: type => type.type === 'AddChatItemAction',
       item: {
@@ -109,13 +97,6 @@ test('busy YouTube live chat coalesces layouts and limits restyles', async ({ ap
       }
     })
     window.__emitYtMsg = (id) => view.liveChat.emit('chat-update', window.__makeYtAction(id))
-    view.$store.commit('setHideLiveChat', false)
-    view.liveChat = chat
-    view.liveChatIsReplay = false
-    view.liveChatOpen = true
-    view.isLive = true
-    view.isUpcoming = false
-    await view.$nextTick()
   }, TINY_PNG)
 
   await expect(page.locator(`${activeTab} .liveChatSkeleton`)).toBeVisible()

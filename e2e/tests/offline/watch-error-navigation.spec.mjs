@@ -5,7 +5,7 @@ import { goTo, repoRoot, sel, test, expect, submitSearch } from '../../helpers/a
 import { demoPlayerResponse } from '../../helpers/media.mjs'
 import { waitForPlayback } from '../../helpers/player.mjs'
 import { mockUnplayableWatchPage, mockWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
-import { installFakeYtDlp } from '../../helpers/fake-yt-dlp.mjs'
+import { installFakeYtDlp, mockPlaybackExtraction, playbackExtractions } from '../../helpers/fake-yt-dlp.mjs'
 
 test.use({
   seed: {
@@ -108,14 +108,7 @@ test('disabled playback-engine fallback keeps an IP-blocked watch page on built-
     await store.dispatch('updatePlaybackEngineFallback', false)
     await store.dispatch('updateBackendFallback', false)
   })
-  await app.electronApp.evaluate(({ ipcMain }) => {
-    globalThis.__disabledIpBlockExtractions = 0
-    ipcMain.removeHandler('yt-dlp-get-playback-info')
-    ipcMain.handle('yt-dlp-get-playback-info', () => {
-      globalThis.__disabledIpBlockExtractions++
-      return { error: 'Unexpected extraction' }
-    })
-  })
+  await mockPlaybackExtraction(app, { error: 'Unexpected extraction' })
   await goTo(page, 'history')
   await page.getByText('Blocked test video').click()
   await expect(page.locator('.errorMessage')).toContainText('blocked')
@@ -125,7 +118,7 @@ test('disabled playback-engine fallback keeps an IP-blocked watch page on built-
     engine: view.activePlaybackEngine,
     fallback: view.playbackEngineFallbackTarget
   }))).toEqual({ ipBlocked: true, engine: 'built-in', fallback: null })
-  expect(await app.electronApp.evaluate(() => globalThis.__disabledIpBlockExtractions)).toBe(0)
+  expect(await playbackExtractions(app)).toEqual([])
 })
 
 test('an IP-blocked response retries a timed-out yt-dlp extraction and recovers the title', async ({ app, page }) => {
@@ -268,11 +261,7 @@ for (const { name, firstManifest, secondManifest, firstFormats } of [
       contentType: 'application/x-mpegURL',
       body: '#EXTM3U\n'
     }))
-    await app.electronApp.evaluate(({ ipcMain }, values) => {
-      let calls = 0
-      ipcMain.removeHandler('yt-dlp-get-playback-info')
-      ipcMain.handle('yt-dlp-get-playback-info', () => values[Math.min(calls++, values.length - 1)])
-    }, responses)
+    await mockPlaybackExtraction(app, ...responses)
     await page.evaluate(async () => {
       const store = window.$store
       await store.dispatch('updateVideoPlaybackEngine', 'yt-dlp')

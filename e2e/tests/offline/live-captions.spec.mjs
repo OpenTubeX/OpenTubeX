@@ -1,7 +1,7 @@
 import { test, expect, submitSearch } from '../../helpers/app.mjs'
 import { activeTab } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
-import { mockLiveHls } from '../../helpers/media.mjs'
+import { mockLiveHls, playbackExtractions } from '../../helpers/fake-yt-dlp.mjs'
 
 test.use({ seed: { settings: { videoPlaybackEngine: 'yt-dlp' } } })
 
@@ -29,6 +29,6 @@ test('keeps live HLS playback when external captions are advertised', async ({ a
   expect(await page.locator(`${activeTab} .ftVideoPlayer`).evaluate(element =>
     element.ui.getControls().getPlayer().isLive()
   )).toBe(true)
-  expect(await app.electronApp.evaluate(() => globalThis.__liveExtractions)).toBe(1)
+  expect(await playbackExtractions(app)).toHaveLength(1)
   expect(await watch.evaluate(view => view.activePlaybackEngine)).toBe('yt-dlp')
 })

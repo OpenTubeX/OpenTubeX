@@ -16,7 +16,7 @@ import {
   externalResumePosition as savedExternalPosition,
   saveExternalHistoryEntry,
 } from '../../helpers/external-media-history.mjs'
-import { installFakeYtDlp } from '../../helpers/fake-yt-dlp.mjs'
+import { installFakeYtDlp, playbackInfo } from '../../helpers/fake-yt-dlp.mjs'
 
 const TWITCH_VOD_URL = 'https://www.twitch.tv/videos/123456789'
 
@@ -1521,18 +1521,13 @@ ${segments.map((name, index) => `${index > 0 ? '#EXT-X-DISCONTINUITY\n' : ''}#EX
     ipcMain.removeHandler('yt-dlp-get-playback-info')
     // A test can fail the extraction with an error message
     ipcMain.handle('yt-dlp-get-playback-info', () => globalThis.extractionError ? { error: globalThis.extractionError } : info)
-  }, {
+  }, playbackInfo({
     title: 'A Twitch broadcast',
-    isLive: false,
     liveStatus: 'was_live',
     hlsManifestUrl: masterUrl,
-    formats: [],
     duration: segments.length * 4,
-    storyboardVtt: null,
-    captions: [],
-    captionTranslations: [],
     externalMetadata: mapExternalPlaybackMetadata({})
-  })
+  }))
 }
 
 test('Twitch VOD plays on past an audio frame that the decoder rejects', async ({ app, page }) => {

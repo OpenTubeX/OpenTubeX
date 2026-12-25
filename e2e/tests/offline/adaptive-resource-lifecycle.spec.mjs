@@ -2,6 +2,7 @@ import { test, expect } from '../../helpers/app.mjs'
 import { openMockedVideo, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { POST_LIVE_AUDIO_URL, POST_LIVE_VIDEO_URL, routePostLiveMedia } from '../../helpers/media.mjs'
+import { mockPlaybackExtraction, playbackInfo } from '../../helpers/fake-yt-dlp.mjs'
 
 for (const [format, usePlayerMenuGrid] of [['dash', true], ['audio', false]]) {
   test.describe(`${format} quality in ${usePlayerMenuGrid ? 'grid' : 'list'} menus`, () => {
@@ -49,21 +50,7 @@ ${media}
 `
         })
       })
-      await app.electronApp.evaluate(({ ipcMain }) => {
-        ipcMain.removeHandler('yt-dlp-get-playback-info')
-        ipcMain.handle('yt-dlp-get-playback-info', () => ({
-          isLive: false,
-          liveStatus: 'not_live',
-          hlsManifestUrl: 'https://quality-resources.test/master.m3u8',
-          formats: [],
-          duration: 2,
-          storyboardVtt: null,
-          title: 'Quality resources',
-          captions: [],
-          captionTranslations: [],
-          version: 'test'
-        }))
-      })
+      await mockPlaybackExtraction(app, playbackInfo({ hlsManifestUrl: 'https://quality-resources.test/master.m3u8' }))
       const video = await openMockedVideo(page)
       await video.evaluate(element => element.pause())
       const player = page.locator('.ftVideoPlayer')

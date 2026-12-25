@@ -1,6 +1,6 @@
 import { test, expect, goTo } from '../../helpers/app.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
-import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, watchViewHandle, startFakeLiveChat } from '../../helpers/watch.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 
 const channelId = 'UCaaaaaaaaaaaaaaaaaaaaaa'
@@ -86,51 +86,14 @@ test('renders live chat members with empty badge thumbnails without image setup 
   })
   await openMockedVideo(page)
   const view = await watchViewHandle(page)
-  await view.evaluate(async view => {
-    const listeners = new Map()
-    const chat = {
-      is_replay: false,
-      on: (event, listener) => listeners.set(listener, event),
-      once: (event, listener) => listeners.set(listener, event),
-      off: (_event, listener) => listeners.delete(listener),
-      start() {},
-      stop() {},
-      emit(event, value) {
-        for (const [listener, listenerEvent] of listeners) if (listenerEvent === event) listener(value)
-      }
-    }
-    view.$store.commit('setHideLiveChat', false)
-    view.liveChat = chat
-    view.liveChatIsReplay = false
-    view.liveChatOpen = true
-    view.isLive = true
-    view.isUpcoming = false
-    await view.$nextTick()
-  })
+  await startFakeLiveChat(view)
   await expect(page.locator('.liveChatSkeleton')).toBeVisible()
-  await view.evaluate(view => {
-    view.liveChat.emit('start', {
-      actions: ['Empty', 'Broken'].map(name => {
-        let checks = 0
-        return {
-          is: () => ++checks === 2,
-          item: {
-            is: () => true,
-            id: `member-${name}`,
-            timestamp: Date.now(),
-            message: { runs: [{ text: `${name} badge message` }] },
-            author: {
-              id: `member-${name}`,
-              name: `${name} badge member`,
-              thumbnails: [{ url: 'data:image/png;base64,AAAA' }],
-              badges: [{ is: () => true, custom_thumbnail: name === 'Empty' ? [] : [{ url: 'data:image/png;base64,AAAA' }], tooltip: 'Member' }],
-              is_moderator: false
-            }
-          }
-        }
-      })
-    })
-  })
+  await view.evaluate(view => view.liveChat.start(['Empty', 'Broken'].map(name => ({
+    id: `member-${name}`,
+    text: `${name} badge message`,
+    avatar: 'data:image/png;base64,AAAA',
+    memberBadge: name === 'Empty' ? [] : [{ url: 'data:image/png;base64,AAAA' }]
+  }))))
   const empty = page.locator('.liveChatComments .comment', { hasText: 'Empty badge message' })
   await expect(empty).toBeVisible()
   await expect(empty.locator('.channelName.member')).toBeVisible()

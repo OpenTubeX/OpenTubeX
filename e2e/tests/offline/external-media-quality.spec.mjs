@@ -4,6 +4,7 @@ import path from 'node:path'
 import { expect, repoRoot, test, submitSearch } from '../../helpers/app.mjs'
 import { activeTab, openPlayerOptions } from '../../helpers/player.mjs'
 import { mapExternalPlaybackMetadata } from '../../../src/ytDlpMetadata.js'
+import { mockPlaybackExtraction, playbackInfo } from '../../helpers/fake-yt-dlp.mjs'
 
 /**
  * Plays an HLS stream with Twitch's qualities for Twitch media.
@@ -46,21 +47,13 @@ ${`#EXTINF:2,\n${segmentUrl}\n`.repeat(segments)}#EXT-X-ENDLIST
   for (const [url, body] of [[initUrl, media.subarray(0, segmentStart)], [segmentUrl, media.subarray(segmentStart)]]) {
     await page.route(url, route => route.fulfill({ contentType: 'video/mp4', body }))
   }
-  await app.electronApp.evaluate(({ ipcMain }, info) => {
-    ipcMain.removeHandler('yt-dlp-get-playback-info')
-    ipcMain.handle('yt-dlp-get-playback-info', () => info)
-  }, {
+  await mockPlaybackExtraction(app, playbackInfo({
     title: 'Example quality test',
-    isLive: false,
     liveStatus: 'was_live',
     hlsManifestUrl: masterUrl,
-    formats: [],
     duration: 2 * segments,
-    storyboardVtt: null,
-    captions: [],
-    captionTranslations: [],
     externalMetadata: mapExternalPlaybackMetadata({})
-  })
+  }))
 }
 
 /**

@@ -7,6 +7,7 @@ import {
   watchHistoryEntry,
   watchViewHandle
 } from '../../helpers/watch.mjs'
+import { mockPlaybackExtraction } from '../../helpers/fake-yt-dlp.mjs'
 
 // Mirror the module-level Watch constants, which cannot be imported here.
 const MAX_SABR_ERROR_RECOVERIES = 3
@@ -263,10 +264,7 @@ test('disabled playback-engine fallback reports missing live formats without ext
 for (const fallbackEnabled of [false, true]) {
   test(`initial yt-dlp extraction failure ${fallbackEnabled ? 'retains default built-in fallback' : 'respects disabled playback-engine fallback'}`, async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
-    await app.electronApp.evaluate(({ ipcMain }) => {
-      ipcMain.removeHandler('yt-dlp-get-playback-info')
-      ipcMain.handle('yt-dlp-get-playback-info', () => ({ error: 'Synthetic initial extraction failure' }))
-    })
+    await mockPlaybackExtraction(app, { error: 'Synthetic initial extraction failure' })
     await page.evaluate(async enabled => {
       const store = window.$store
       await store.dispatch('updatePlaybackEngineFallback', enabled)

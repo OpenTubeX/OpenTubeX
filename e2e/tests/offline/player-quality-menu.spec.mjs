@@ -2,6 +2,7 @@ import { test, expect, setWindowSize } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo, openPlayerOptions, settleMenuZoom } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { POST_LIVE_VIDEO_URL, routePostLiveMedia } from '../../helpers/media.mjs'
+import { mockPlaybackExtraction, playbackInfo } from '../../helpers/fake-yt-dlp.mjs'
 
 const TRACKS = [
   { id: 1, codecs: 'av01.0.12M.08', width: 3840, height: 2160, frameRate: 60, bandwidth: 18e6 },
@@ -58,21 +59,7 @@ ${POST_LIVE_VIDEO_URL}
 #EXT-X-ENDLIST
 `
   }))
-  await app.electronApp.evaluate(({ ipcMain }) => {
-    ipcMain.removeHandler('yt-dlp-get-playback-info')
-    ipcMain.handle('yt-dlp-get-playback-info', () => ({
-      isLive: false,
-      liveStatus: 'not_live',
-      hlsManifestUrl: 'https://quality-menu.test/master.m3u8',
-      formats: [],
-      duration: 2,
-      storyboardVtt: null,
-      title: 'Quality menu',
-      captions: [],
-      captionTranslations: [],
-      version: 'test'
-    }))
-  })
+  await mockPlaybackExtraction(app, playbackInfo({ hlsManifestUrl: 'https://quality-menu.test/master.m3u8' }))
   const video = await openMockedVideo(page)
   await video.evaluate(element => element.pause())
 }
