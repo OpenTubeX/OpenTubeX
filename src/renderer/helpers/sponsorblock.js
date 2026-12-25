@@ -6,9 +6,9 @@ const SPONSOR_BLOCK_ID_CHARSET = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST
 const SPONSOR_BLOCK_USER_ID_LENGTH = 30
 // Each entry covers every video sharing a hash prefix, so cards with the same
 // prefix and remounted cards reuse one response.
-const SPONSOR_BLOCK_VIDEO_LABEL_CACHE_SIZE = 256
-/** @type {Map<string, Promise<{ videoID: string, segments: object[] }[]>>} */
-const sponsorBlockVideoLabelCache = new Map()
+const HASH_PREFIX_CACHE_SIZE = 512
+/** @type {Map<string, Promise<any>>} the video labels and DeArrow brandings by request URL */
+const hashPrefixCache = new Map()
 const VIDEO_HASH_CACHE_SIZE = 1024
 /** @type {Map<string, Promise<string>>} */
 const videoHashCache = new Map()
@@ -160,6 +160,39 @@ export async function sponsorBlockSkipSegments(videoId, categories, actionTypes 
 }
 
 /**
+ * Failed requests are not cached, so the next lookup retries.
+ * @param {'videoLabels' | 'branding'} endpoint
+ * @param {string} videoId
+ * @param {[] | {}} emptyValue the result when no video with this hash prefix has data
+ */
+async function fetchByHashPrefix(endpoint, videoId, emptyValue) {
+  const requestUrl = `${store.getters.getSponsorBlockUrl}/api/${endpoint}/${await getVideoHash(videoId)}`
+  let results = hashPrefixCache.get(requestUrl)
+
+  if (!results) {
+    results = (async () => {
+      try {
+        const response = await fetch(requestUrl)
+        if (response.status === 404) return emptyValue
+        if (!response.ok) throw new Error(await readSponsorBlockErrorMessage(response))
+        return await response.json()
+      } catch (error) {
+        if (hashPrefixCache.get(requestUrl) === results) hashPrefixCache.delete(requestUrl)
+        console.error('failed to fetch SponsorBlock or DeArrow data', requestUrl, error)
+        throw error
+      }
+    })()
+
+    if (hashPrefixCache.size >= HASH_PREFIX_CACHE_SIZE) {
+      hashPrefixCache.delete(hashPrefixCache.keys().next().value)
+    }
+    hashPrefixCache.set(requestUrl, results)
+  }
+
+  return await results
+}
+
+/**
  * @param {string} videoId
  * @returns {Promise<{
  *   UUID: string,
@@ -172,47 +205,10 @@ export async function sponsorBlockSkipSegments(videoId, categories, actionTypes 
  * } | null>}
  */
 export async function getSponsorBlockVideoLabel(videoId) {
-  const sponsorBlockUrl = store.getters.getSponsorBlockUrl
-  const videoIdHashPrefix = await getVideoHash(videoId)
-  const cacheKey = `${sponsorBlockUrl}:${videoIdHashPrefix}`
-  let results = sponsorBlockVideoLabelCache.get(cacheKey)
-
-  if (!results) {
-    const requestUrl = `${sponsorBlockUrl}/api/videoLabels/${videoIdHashPrefix}`
-
-    results = (async () => {
-      try {
-        const response = await fetch(requestUrl)
-        // 404 means that no video with this hash prefix has labels
-        if (response.status === 404) {
-          return []
-        }
-
-        if (!response.ok) {
-          throw new Error(await readSponsorBlockErrorMessage(response))
-        }
-
-        return await response.json()
-      } catch (error) {
-        if (sponsorBlockVideoLabelCache.get(cacheKey) === results) sponsorBlockVideoLabelCache.delete(cacheKey)
-        console.error('failed to fetch SponsorBlock video label', requestUrl, error)
-        throw error
-      }
-    })()
-
-    if (sponsorBlockVideoLabelCache.size >= SPONSOR_BLOCK_VIDEO_LABEL_CACHE_SIZE) {
-      sponsorBlockVideoLabelCache.delete(sponsorBlockVideoLabelCache.keys().next().value)
-    }
-    sponsorBlockVideoLabelCache.set(cacheKey, results)
-  }
-
-  const segments = (await results).find(result => result.videoID === videoId)?.segments ?? []
+  const results = await fetchByHashPrefix('videoLabels', videoId, [])
+  const segments = results.find(result => result.videoID === videoId)?.segments ?? []
   return selectSponsorBlockFullVideoLabel(segments)
 }
-
-/** @type {Map<string, Promise<Record<string, object>>>} */
-const deArrowPrefixCache = new Map()
-const DE_ARROW_PREFIX_CACHE_SIZE = 256
 
 /** @type {Map<string, Promise<object | undefined>>} */
 const pendingDeArrowData = new Map()
@@ -264,40 +260,7 @@ export async function loadDeArrowBranding(videoId) {
 }
 
 async function fetchDeArrowData(videoId) {
-  const sponsorBlockUrl = store.getters.getSponsorBlockUrl
-  const videoIdHashPrefix = await getVideoHash(videoId)
-  const cacheKey = `${sponsorBlockUrl}:${videoIdHashPrefix}`
-  let prefixRequest = deArrowPrefixCache.get(cacheKey)
-
-  if (!prefixRequest) {
-    const requestUrl = `${sponsorBlockUrl}/api/branding/${videoIdHashPrefix}`
-    prefixRequest = (async () => {
-      try {
-        const response = await fetch(requestUrl)
-        // 404 means that there are no segments registered for this hash prefix
-        if (response.status === 404) {
-          return {}
-        }
-        // Other failures are temporary; callers must not cache them as "no data".
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`)
-        }
-        return await response.json()
-      } catch (error) {
-        if (deArrowPrefixCache.get(cacheKey) === prefixRequest) deArrowPrefixCache.delete(cacheKey)
-        console.error('failed to fetch DeArrow data', requestUrl, error)
-        throw error
-      }
-    })()
-
-    if (deArrowPrefixCache.size >= DE_ARROW_PREFIX_CACHE_SIZE) {
-      deArrowPrefixCache.delete(deArrowPrefixCache.keys().next().value)
-    }
-    deArrowPrefixCache.set(cacheKey, prefixRequest)
-  }
-
-  const json = await prefixRequest
-  return json[videoId] ?? undefined
+  return (await fetchByHashPrefix('branding', videoId, {}))[videoId] ?? undefined
 }
 
 export async function deArrowThumbnail(videoId, timestamp) {
