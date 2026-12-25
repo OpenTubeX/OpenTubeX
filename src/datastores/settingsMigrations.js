@@ -57,75 +57,6 @@ const FORMER_DEFAULT_QUICK_SETTINGS = Object.freeze([
   'region',
 ])
 
-/**
- * Treats saved Quick Settings that exactly match the former defaults as never
- * customized, so they follow the current defaults. A list deliberately reset or
- * rearranged back to the former defaults also switches; that list is
- * indistinguishable from one that was never changed.
- * @param {unknown} value
- */
-function isFormerDefaultQuickSettings(value) {
-  return Array.isArray(value) &&
-    value.length === FORMER_DEFAULT_QUICK_SETTINGS.length &&
-    value.every((id, index) => id === FORMER_DEFAULT_QUICK_SETTINGS[index])
-}
-
-/**
- * The Keep the Player Visible switch that replaced the When Scrolling Down
- * select ('mini', 'pin' or 'off') and the mini player switch before it.
- * @param {unknown} value
- */
-function keepPlayerVisibleOnScrollFromLegacy(value) {
-  return value !== false && value !== 'off'
-}
-
-/**
- * The Blocked Items select that replaced the former Enable Block Lists and
- * Blur Blocked Items switches.
- * @param {unknown} enabled
- * @param {unknown} blur
- */
-function blockedItemsModeFromSwitches(enabled, blur) {
-  if (enabled === false) return 'show'
-  return blur === true ? 'blur' : 'hide'
-}
-
-/**
- * The Tab Width that replaced the former Use Fixed Tab Width switch, 0 for
- * tabs sized to their titles.
- * @param {unknown} enabled
- * @param {unknown} width the saved width, which used to default to 180
- */
-function fixedTabWidthFromSwitch(enabled, width) {
-  if (enabled !== true) return 0
-  return typeof width === 'number' && width > 0 ? width : 180
-}
-
-/**
- * The count of upcoming videos to preload that replaced the former Preload
- * Upcoming Videos switch, 0 to turn preloading off.
- * @param {unknown} enabled
- * @param {unknown} count the saved count, which used to default to 2
- */
-function ytDlpPreloadCountFromSwitch(enabled, count) {
-  if (enabled !== true) return 0
-  // The count could already be 0, which turned preloading off too.
-  return Number.isInteger(count) && count >= 0 ? count : 2
-}
-
-/**
- * The phone mini player controls that replaced the former Compact Mobile Mini
- * Player switch, which showed only the title and play/pause until expanded.
- * @param {unknown} enabled
- * @param {unknown} [controls] the saved controls
- */
-function phoneMiniPlayerControlsFromCompactSwitch(enabled, controls) {
-  if (enabled === true) return [...COMPACT_PHONE_MINI_PLAYER_CONTROLS]
-  const compact = Array.isArray(controls) && controls.length === COMPACT_PHONE_MINI_PLAYER_CONTROLS.length &&
-    controls.every((id, index) => id === COMPACT_PHONE_MINI_PLAYER_CONTROLS[index])
-  return Array.isArray(controls) && !compact ? controls : [...DEFAULT_PHONE_MINI_PLAYER_CONTROLS]
-}
-
 /** Returned by a rule's `convert` to make a setting follow its default again. */
 const DEFAULT_VALUE = Symbol('default value')
 
@@ -275,7 +206,7 @@ export const LEGACY_SETTING_RULES = Object.freeze([
     firstSaved: true,
     convert: ({ scrollPlayerMode, scrollMiniPlayerEnabled, autoPictureInPictureMode }) => {
       if (autoPictureInPictureMode !== undefined) return autoPictureInPictureMode !== 'never'
-      return keepPlayerVisibleOnScrollFromLegacy(scrollPlayerMode ?? scrollMiniPlayerEnabled)
+      return ![false, 'off'].includes(scrollPlayerMode ?? scrollMiniPlayerEnabled)
     },
   },
   // The automatic Picture-in-Picture mode became combinable triggers. It
@@ -307,32 +238,40 @@ export const LEGACY_SETTING_RULES = Object.freeze([
     from: ['enableBlockLists', 'blurBlockedItems'],
     to: 'blockedItemsMode',
     renamesId: true,
-    convert: ({ enableBlockLists, blurBlockedItems }) => blockedItemsModeFromSwitches(enableBlockLists, blurBlockedItems),
+    convert: ({ enableBlockLists, blurBlockedItems }) => enableBlockLists === false ? 'show' : blurBlockedItems === true ? 'blur' : 'hide',
   },
-  // The phone mini player's list of controls replaced Compact Mobile Mini Player.
+  // The phone mini player's list of controls replaced Compact Mobile Mini
+  // Player, which showed only the title and play/pause until expanded.
   {
     from: ['compactMobileMiniPlayer'],
     to: 'phoneMiniPlayerControls',
     renamesId: true,
     profile: true,
     byEditTime: true,
-    convert: ({ compactMobileMiniPlayer }, controls) => phoneMiniPlayerControlsFromCompactSwitch(compactMobileMiniPlayer, controls),
+    convert: ({ compactMobileMiniPlayer }, controls) => {
+      if (compactMobileMiniPlayer === true) return [...COMPACT_PHONE_MINI_PLAYER_CONTROLS]
+      return Array.isArray(controls) && !areJsonValuesEqual(controls, COMPACT_PHONE_MINI_PLAYER_CONTROLS)
+        ? controls
+        : [...DEFAULT_PHONE_MINI_PLAYER_CONTROLS]
+    },
   },
   // Tab Width and Upcoming Videos to Preload turn off at 0 instead of with
-  // their own switch. Exports from before hold both the switch and its value.
+  // their own switch. Exports from before hold both the switch and its value,
+  // which used to default to 180 and 2.
   {
     from: ['useFixedTabWidth'],
     to: 'fixedTabWidth',
     renamesId: true,
     override: true,
-    convert: ({ useFixedTabWidth }, width) => fixedTabWidthFromSwitch(useFixedTabWidth, width),
+    convert: ({ useFixedTabWidth }, width) => useFixedTabWidth !== true ? 0 : typeof width === 'number' && width > 0 ? width : 180,
   },
   {
     from: ['ytDlpPreloadEnabled'],
     to: 'ytDlpPreloadCount',
     renamesId: true,
     override: true,
-    convert: ({ ytDlpPreloadEnabled }, count) => ytDlpPreloadCountFromSwitch(ytDlpPreloadEnabled, count),
+    // The count could already be 0, which turned preloading off too.
+    convert: ({ ytDlpPreloadEnabled }, count) => ytDlpPreloadEnabled !== true ? 0 : Number.isInteger(count) && count >= 0 ? count : 2,
   },
   // The Use Cookies For select replaced the switches for each use.
   {
@@ -392,16 +331,6 @@ export const LEGACY_SETTING_RULES = Object.freeze([
     sync: false,
     convert: ({ thumbnailSize }) => thumbnailSize ?? SETTING_DEFAULTS.thumbnailSize,
   },
-  {
-    from: ['moveDownloadsToQuickSettings'],
-    to: 'moveDownloadsToAppHeader',
-    convert: ({ moveDownloadsToQuickSettings }) => moveDownloadsToQuickSettings !== true,
-  },
-  {
-    from: ['hideAiVideoSummaries'],
-    to: 'aiVideoSummaryMode',
-    convert: ({ hideAiVideoSummaries }) => hideAiVideoSummaries === true ? 'hide' : 'collapsed',
-  },
   // A select with a mode that downloads only for translations the user starts replaced the switch.
   {
     from: ['autoDownloadTranslationModels'],
@@ -412,11 +341,13 @@ export const LEGACY_SETTING_RULES = Object.freeze([
     convert: ({ autoDownloadTranslationModels }) => autoDownloadTranslationModels === false ? 'ask' : 'always',
   },
   // Pinned Quick Settings and settings excluded from sync follow the IDs of
-  // the settings that replaced others.
+  // the settings that replaced others. Quick Settings that match the former
+  // defaults follow the current ones: a list reset or rearranged back to them
+  // is indistinguishable from one that was never changed.
   {
     from: ['quickSettings'],
     to: 'quickSettings',
-    convert: ({ quickSettings }) => isFormerDefaultQuickSettings(quickSettings)
+    convert: ({ quickSettings }) => areJsonValuesEqual(quickSettings, FORMER_DEFAULT_QUICK_SETTINGS)
       ? DEFAULT_VALUE
       : hasReplacedSettingId(quickSettings) ? migrateSettingIds(quickSettings) : undefined,
   },

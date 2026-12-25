@@ -688,7 +688,7 @@ export function trackSettingWrite(settingId, write) {
 // settings with their own updater keep data rather than a preference.
 const PROFILE_ROUTED_CUSTOM_SETTINGS = new Set([
   'preferredCaptionLocale', 'baseTheme', 'systemLightTheme', 'systemDarkTheme', 'mainColor', 'secColor',
-  'tabBarPosition', 'materialSeedColor', 'signalAccentColor', 'iconPack', 'moveDownloadsToAppHeader',
+  'tabBarPosition', 'materialSeedColor', 'signalAccentColor', 'iconPack',
   'fullscreenActions', 'mediaNotificationButtons', 'floatingMiniPlayerControls', 'phoneMiniPlayerControls', 'subscriptionTabs', 'controlBarButtons', 'playerMenuControls', 'hiddenPlayerMenuControls',
   'quickSettings', 'quickPlaybackSpeedBarOptions', 'navigationItems', 'homeSectionLayout',
 ])
@@ -1165,8 +1165,6 @@ const customGetters = {
   getTransferableSettings: (state) => {
     return getTransferableSettings({ ...state, ...state.profileSettingsState.shared })
   },
-
-  getSharedSettingValue: (state) => (settingId) => sharedSettingValue(state, settingId),
 
   /** The own settings of a profile, or null if it uses the shared settings */
   getProfileOwnSettings: (state) => (profileId) => {
@@ -1757,19 +1755,6 @@ const customActions = {
     'appFont',
     normalizeAppFont(value)
   ),
-
-  updateMoveDownloadsToAppHeader: ({ commit }, value) => {
-    const target = settingTarget('moveDownloadsToAppHeader')
-    if (target !== null) return updateProfileSetting(commit, target, 'moveDownloadsToAppHeader', value)
-    return settingWrites.track('moveDownloadsToAppHeader', async () => {
-      await saveSettingEdit(commit, 'moveDownloadsToAppHeader', () => DBSettingHandlers.upsert('moveDownloadsToAppHeader', value))
-      commit('setMoveDownloadsToAppHeader', value)
-      await DBSettingHandlers.delete('moveDownloadsToQuickSettings')
-    }).then(() => true, error => {
-      console.error(error)
-      return false
-    })
-  },
 
   updateMaterialSeedColor: ({ commit, state }, value) => updateOrderedSetting(
     commit, state, 'materialSeedColor', normalizeMaterialSeedColor(value)
