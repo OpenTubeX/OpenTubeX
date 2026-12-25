@@ -718,10 +718,6 @@ const props = defineProps({
     type: String,
     default: 'chapters'
   },
-  chaptersSrc: {
-    type: String,
-    default: ''
-  },
   storyboardSrc: {
     type: String,
     default: ''
@@ -1099,6 +1095,7 @@ const emit = defineEmits([
   'sponsorblock-info-change',
   'toggle-shorts-metadata',
   'open-phone-panel',
+  'full-window-exit',
   'seeking',
   'seeked',
   'viewer-seek',
@@ -2272,6 +2269,7 @@ watch(presentation.fullWindowEnabled, enabled => {
   if (!enabled && !presentation.isNativeFullscreenActive()) {
     fullscreenPanels.rememberAndCloseDockedPanels()
   }
+  if (!enabled) emit('full-window-exit')
 })
 
 const thumbnails = useChapterThumbnails({ ...playerContext, chaptersOverlay })

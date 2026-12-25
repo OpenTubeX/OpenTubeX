@@ -394,7 +394,10 @@ async function loadMoreStreams() {
   }
 }
 
-onBeforeUnmount(() => browseController?.abort())
+onBeforeUnmount(() => {
+  browseGeneration++
+  browseController?.abort()
+})
 
 watch([
   () => currentTab.value === 'following' ? '' : query.value,

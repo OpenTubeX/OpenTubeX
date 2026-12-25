@@ -1717,11 +1717,17 @@ onBeforeUnmount(() => {
   commentLoadController.abort()
 })
 
+/** Stops the local API's running requests. Its session ends with them, as they share a signal. */
+function endLocalCommentsSession() {
+  commentLoadController.abort()
+  commentLoadController = new AbortController()
+  localCommentsInstance = undefined
+}
+
 watch(() => props.commentsDisabled, (disabled) => {
   if (!disabled) return
   commentListGeneration++
-  commentLoadController.abort()
-  commentLoadController = new AbortController()
+  endLocalCommentsSession()
   initialLoadFailed.value = false
   moreCommentsLoadFailed.value = false
   commentsRefused.value = false
@@ -1731,7 +1737,6 @@ watch(() => props.commentsDisabled, (disabled) => {
   showComments.value = false
   commentData.value = []
   nextPageToken.value = null
-  localCommentsInstance = undefined
   replyTokens.clear()
   closeCommentMenus()
   closeSortSheet()
@@ -1741,6 +1746,7 @@ watch(() => props.highlightedCommentId, (commentId, previousCommentId) => {
   const targetChanged = previousCommentId !== undefined && previousCommentId !== commentId
   if (targetChanged) {
     commentListGeneration++
+    endLocalCommentsSession()
     initialLoadFailed.value = false
     moreCommentsLoadFailed.value = false
     commentsRefused.value = false
@@ -1750,7 +1756,6 @@ watch(() => props.highlightedCommentId, (commentId, previousCommentId) => {
     showComments.value = false
     commentData.value = []
     nextPageToken.value = null
-    localCommentsInstance = undefined
     replyTokens.clear()
     resetCommentsScroll()
   }
@@ -1922,14 +1927,16 @@ function handleSortChange(value) {
 
 function reloadCommentData() {
   if (props.offline) return
-  discardLoadedComments()
   localCommentsInstance = undefined
+  discardLoadedComments()
   replyTokens.clear()
   getCommentData()
 }
 
 function discardLoadedComments() {
   commentListGeneration++
+  // A loaded session stays, as another order loads through it
+  if (!localCommentsInstance) endLocalCommentsSession()
   moreCommentsLoadFailed.value = false
   isLoadingMoreComments.value = false
   loadingReplyIds.clear()
@@ -2776,6 +2783,16 @@ async function getCommentRepliesLocal(index, commentId = null) {
   }
 }
 
+/** Shows that there are no comments, which Invidious answers with an error. */
+function showNoComments() {
+  commentData.value = []
+  nextPageToken.value = null
+  setCommentCount(0)
+  isLoading.value = false
+  showComments.value = true
+  areCommentsDisabled.value = true
+}
+
 async function getCommentDataInvidious() {
   const generation = commentListGeneration
   const more = nextPageToken.value != null
@@ -2833,12 +2850,7 @@ async function getCommentDataInvidious() {
     if (err.message.includes('Comments not found') || err.message.includes('Comments are disabled')) {
       // For videos without any comment (comment disabled?)
       // e.g. https://youtu.be/8NBSwDEf8a8
-      commentData.value = []
-      nextPageToken.value = null
-      setCommentCount(0)
-      isLoading.value = false
-      showComments.value = true
-      areCommentsDisabled.value = true
+      showNoComments()
       return
     }
     // endregion No comment detection
@@ -2950,6 +2962,7 @@ function getPostCommentsInvidious() {
 
       return comment
     })
+    comments = prioritizeHighlightedComment(comments)
 
     setCommentData(commentData.value.concat(withLocalCommentChanges(comments)))
     nextPageToken.value = response?.continuation ?? continuation
@@ -2957,8 +2970,13 @@ function getPostCommentsInvidious() {
     showComments.value = true
     // Invidious always returns the top comments of posts
     sortOrder.value = 'top'
+    if (!more) return armHighlightedCommentScroll(generation)
   }).catch((err) => {
     if (generation !== commentListGeneration) return
+    if (!more && err.message.includes('Comments not found')) {
+      showNoComments()
+      return
+    }
     console.error(err)
     const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
     showApiErrorToast(errorMessage, err, showTabToast)
@@ -3024,4 +3042,5 @@ async function getPostCommentRepliesInvidious(index) {
 }
 </script>
 
+<style scoped src="./CommentHeaderAction.css" />
 <style scoped src="./CommentSection.css" />

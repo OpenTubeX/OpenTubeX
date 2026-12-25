@@ -17,6 +17,8 @@ globalThis.window = {
 }
 globalThis.document = {
   documentElement: { dataset: { reducedMotion: 'reduce' } },
+  channelSettings: null,
+  querySelector() { return this.channelSettings },
   ...recordListeners(listeners.document),
 }
 const frames = []
@@ -175,6 +177,7 @@ test('arrow and page keys navigate unless the user is typing or using another su
     keydown('ArrowDown', { target: { tagName: 'INPUT', closest: () => null } }),
     keydown('ArrowDown', { target: { tagName: 'DIV', isContentEditable: true, closest: () => null } }),
     keydown('ArrowDown', { target: { tagName: 'DIV', closest: selector => selector.includes('dialog') ? {} : null } }),
+    keydown('ArrowDown', { target: { tagName: 'DIV', closest: selector => selector.includes('.profileDropdown') ? {} : null } }),
     keydown('ArrowLeft'),
   ]) {
     listener(event)
@@ -246,7 +249,7 @@ test('scrolling the document down advances once and resets the scroll range', ()
 })
 
 test('document scrolling behind a fullscreen or full window player does not navigate', () => {
-  const { navigation, opened, viewport } = fixture()
+  const { navigation, opened, options, viewport } = fixture()
   navigation.addListeners()
   const scroll = listeners.window.get('scroll').listener
   // Clicking a control in the player's overlay can scroll the hidden document,
@@ -258,13 +261,23 @@ test('document scrolling behind a fullscreen or full window player does not navi
   scroll()
   window.scrollY = 40
   scroll()
+  scroll()
+  // The player can leave before the scroll event arrives.
+  window.scrollY = 40
   viewport.expandedPlayer = null
+  navigation.discardCoveredScroll()
+  scroll()
   assert.deepEqual(opened, [])
   assert.equal(window.scrollY, 0)
+
+  options.active = false
+  window.scrollY = 40
+  navigation.discardCoveredScroll()
+  assert.equal(window.scrollY, 40, 'keeps the position of a page without a feed')
   navigation.removeListeners()
 })
 
-test('document scrolling while a menu is open does not navigate', () => {
+test('document scrolling while a menu or the channel settings are open does not navigate', () => {
   const { navigation, opened, viewport } = fixture()
   navigation.addListeners()
   const scroll = listeners.window.get('scroll').listener
@@ -279,6 +292,14 @@ test('document scrolling while a menu is open does not navigate', () => {
   scroll()
 
   viewport.menus = [{ getClientRects: () => [] }]
+  document.channelSettings = {}
+  window.scrollY = 40
+  scroll()
+  assert.deepEqual(opened, [])
+  assert.equal(window.scrollY, 0, 'resets the document')
+  scroll()
+
+  document.channelSettings = null
   window.scrollY = 40
   scroll()
   assert.deepEqual(opened, ['next'], 'a closed menu does not hold the feed')

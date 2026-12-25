@@ -506,6 +506,7 @@
         :icon="['fas', 'hashtag']"
         :label="t('Downloads.Template Name')"
         :placeholder="t('Form Inputs.Template Name Example')"
+        :maxlength="100"
         :show-action-button="false"
         :show-label="true"
         :value="newTemplateName"
@@ -740,6 +741,10 @@ function setSelectedCodec(value) {
 function saveTemplate() {
   const name = newTemplateName.value.trim()
   if (name === '' || filenameTemplateInvalid.value) return
+  if (name !== selectedCustomTemplate.value?.name && customTemplates.value.some(template => template.name === name)) {
+    showToast({ message: t('Downloads.Template Name Exists', { name }), icon: ['fas', 'circle-exclamation'] })
+    return
+  }
   const templates = customTemplates.value.filter(template => template.name !== name)
   templates.push({ name, options: { ...options } })
   const value = `template:${name}`
