@@ -42,8 +42,6 @@
           :title="t('Settings.General Settings.Built-in Streams.Built-in Streams')"
           :tooltip="t('Tooltips.General Settings.Built-in Streams')"
           :icon="['fas', 'film']"
-          :select-names="builtInStreamsNames"
-          :select-values="BUILT_IN_STREAMS_VALUES"
         />
         <FtSettingSwitchRow
           setting="alwaysUseBackupMediaServer"
@@ -258,7 +256,6 @@ const SELF_HOSTED_INVIDIOUS = !!process.env.SELF_HOSTED_INVIDIOUS
 // The web app only gets the local API from its browser extension
 const SHOW_LOCAL_API_EXTENSION_HINT = !process.env.IS_ELECTRON && !IS_CAPACITOR && !SUPPORTS_LOCAL_API
 const PLAYBACK_ENGINE_VALUES = ['built-in', 'yt-dlp']
-const BUILT_IN_STREAMS_VALUES = ['auto', 'sabr']
 const CODEC_VALUES = ['auto', 'av1', 'vp9', 'h264']
 
 const { t } = useI18n()
@@ -266,11 +263,6 @@ const { t } = useI18n()
 const playbackEngineNames = computed(() => [
   t('Settings.General Settings.Stream Extraction Method.Built-in'),
   t('Settings.General Settings.Stream Extraction Method.yt-dlp')
-])
-
-const builtInStreamsNames = computed(() => [
-  t('Settings.General Settings.Built-in Streams.Automatic'),
-  t('Settings.General Settings.Built-in Streams.SABR Only')
 ])
 
 const codecNames = computed(() => [t('Settings.Player Settings.Default Quality.Auto'), 'AV1', 'VP9', 'H.264'])

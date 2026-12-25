@@ -10,8 +10,6 @@
         :tooltip="t('Tooltips.General Settings.Notifications')"
         :title="t('Settings.General Settings.Notifications.Notifications')"
         :icon="['fas', 'bell']"
-        :select-names="notificationModeNames"
-        :select-values="NOTIFICATION_MODE_VALUES"
       />
     </div>
   </FtSettingsSection>
@@ -153,7 +151,6 @@ import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import WatchedCommentsPrompt from './WatchedCommentsPrompt.vue'
 
 import store from '../../../store/index'
-import { NOTIFICATION_MODES } from '../../../../notificationModes'
 import { findPlatformMetadata } from '../../../../platforms/routes'
 import { normalizeToastPosition, TOAST_POSITION_ICONS, TOAST_POSITION_VALUES } from '../../../constants/toastPosition'
 import { enabledPlatforms } from '../../../helpers/enabledPlatforms'
@@ -168,15 +165,6 @@ const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 const IS_IOS = !!process.env.IS_IOS
 
 const { locale, t } = useI18n()
-
-const NOTIFICATION_MODE_VALUES = NOTIFICATION_MODES
-
-const notificationModeNames = computed(() => [
-  t('Settings.General Settings.Notifications.System and In-App'),
-  t('Settings.General Settings.Notifications.In-App Only'),
-  t('Settings.General Settings.Notifications.System Only'),
-  t('Settings.General Settings.Notifications.Off')
-])
 
 const notificationsOff = computed(() => store.getters.getNotificationMode === 'off')
 

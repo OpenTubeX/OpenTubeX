@@ -62,8 +62,6 @@
         :description="t('Settings.General Settings.Comment Translation.Download Models Description')"
         :tooltip="t('Settings.General Settings.Comment Translation.Download Models Tooltip')"
         :icon="['fas', 'download']"
-        :select-names="modelDownloadNames"
-        :select-values="MODEL_DOWNLOAD_VALUES"
       />
       <FtSettingsRow
         v-if="!SUPPORTS_LOCAL_API || translationService === 'device' || storedModels.length > 0"
@@ -305,12 +303,6 @@ const selectedLanguages = computed(() => ignoredLanguages.value
 
 const translationService = useSetting('translationService')
 
-const MODEL_DOWNLOAD_VALUES = ['always', 'manual', 'ask']
-const modelDownloadNames = computed(() => [
-  t('Settings.General Settings.Comment Translation.Download Model Modes.Always'),
-  t('Settings.General Settings.Comment Translation.Download Model Modes.Manual'),
-  t('Settings.General Settings.Comment Translation.Download Model Modes.Ask'),
-])
 const deviceTooltip = computed(() => t('Settings.General Settings.Comment Translation.Device Tooltip', { host: TRANSLATION_ATTACHMENTS_HOST }))
 // Without the service select, this row also explains translating on this device.
 // The first text is the visible description, the others are in the tooltip.

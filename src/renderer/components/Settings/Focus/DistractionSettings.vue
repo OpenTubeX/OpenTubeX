@@ -102,8 +102,6 @@
         setting="aiVideoSummaryMode"
         :title="t('Settings.Distraction Free Settings.AI Video Summaries')"
         :icon="['fas', 'robot']"
-        :select-names="visibilityModeNames"
-        :select-values="VISIBILITY_MODES"
         :option-icons="getOptionIcons(VISIBILITY_MODES, VISIBILITY_MODE_ICONS)"
       />
       <FtSettingSelectRow
@@ -120,8 +118,6 @@
         setting="videoDescriptionMode"
         :title="t('Settings.Distraction Free Settings.Video Descriptions')"
         :icon="['fas', 'file-lines']"
-        :select-names="videoDescriptionModeNames"
-        :select-values="VISIBILITY_MODES"
         :option-icons="getOptionIcons(VISIBILITY_MODES, VISIBILITY_MODE_ICONS)"
       />
     </div>
@@ -382,24 +378,11 @@ const searchMinimumViewsNames = computed(() => SEARCH_MINIMUM_VIEWS_VALUES.map(v
   ? t('Global.Off')
   : t('Global.Counts.View Count', { count: formatNumber(value) }, value)))
 
-const visibilityModeNames = computed(() => [
-  t('Settings.Distraction Free Settings.Hide'),
-  t('Settings.Distraction Free Settings.Collapsed'),
-  t('Settings.Distraction Free Settings.Expanded'),
-])
-
 const VIDEO_CARD_AI_SUMMARY_PLACES = ['menu', 'hover']
 
 const videoCardAiSummaryNames = computed(() => [
   t('Settings.Distraction Free Settings.Video Card AI Summaries.Context Menu'),
   t('Settings.Distraction Free Settings.Video Card AI Summaries.Hover'),
-])
-
-// Separate keys so languages can match the grammatical gender of "descriptions"
-const videoDescriptionModeNames = computed(() => [
-  t('Settings.Distraction Free Settings.Video Description Modes.Hide'),
-  t('Settings.Distraction Free Settings.Video Description Modes.Collapsed'),
-  t('Settings.Distraction Free Settings.Video Description Modes.Expanded'),
 ])
 
 const BLOCKED_ITEMS_MODES = ['hide', 'blur', 'show']

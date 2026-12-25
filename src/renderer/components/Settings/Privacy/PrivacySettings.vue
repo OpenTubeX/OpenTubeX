@@ -15,8 +15,6 @@
         :tooltip="$t('Settings.Privacy Settings.Watched Progress Saving Mode.Tooltip')"
         :title="$t('Settings.Privacy Settings.Save Watched Progress')"
         :icon="['fas', 'bars-progress']"
-        :select-names="watchedProgressSavingModeNames"
-        :select-values="WATCHED_PROGRESS_SAVING_MODE_VALUES"
       />
       <FtSettingSwitchRow
         v-if="rememberHistory"
@@ -60,8 +58,6 @@
         :tooltip="$t('Tooltips.General Settings.External Link Handling')"
         :title="$t('Settings.General Settings.External Link Handling.External Link Handling')"
         :icon="['fas', 'up-right-from-square']"
-        :select-names="externalLinkHandlingNames"
-        :select-values="EXTERNAL_LINK_HANDLING_VALUES"
         :option-icons="[['fas', 'arrow-up-right-from-square'], ['fas', 'circle-question'], ['fas', 'ban']]"
       />
       <FtSettingSwitchRow
@@ -241,21 +237,6 @@ async function saveRetention(kind) {
     icon: ['fas', 'check']
   })
 }
-
-const EXTERNAL_LINK_HANDLING_VALUES = ['', 'openLinkAfterPrompt', 'doNothing']
-
-const externalLinkHandlingNames = computed(() => [
-  t('Settings.General Settings.External Link Handling.Open Link'),
-  t('Settings.General Settings.External Link Handling.Ask Before Opening Link'),
-  t('Settings.General Settings.External Link Handling.No Action')
-])
-
-const WATCHED_PROGRESS_SAVING_MODE_VALUES = ['auto', 'semi-auto', 'never']
-const watchedProgressSavingModeNames = computed(() => [
-  t('Settings.Privacy Settings.Watched Progress Saving Mode.Modes.Auto'),
-  t('Settings.Privacy Settings.Watched Progress Saving Mode.Modes.Semi-auto'),
-  t('Settings.Privacy Settings.Watched Progress Saving Mode.Modes.Never')
-])
 
 // Playlists that remove watched videos use the threshold even without history,
 // unless they have their own

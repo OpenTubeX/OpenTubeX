@@ -15,16 +15,12 @@
           setting="newTabPosition"
           :title="t('Settings.General Settings.New Tab Position.New Tab Position')"
           :icon="['fas', 'plus']"
-          :select-names="newTabPositionNames"
-          :select-values="NEW_TAB_POSITION_VALUES"
         />
         <FtSettingSelectRow
           setting="tabCloseFocus"
           :title="t('Settings.General Settings.Tab Close Focus.Tab Close Focus')"
           :description="tabCloseFocus === 'lastActiveTab' ? t('Settings.General Settings.Tab Close Focus.Last active tab Description') : ''"
           :icon="['fas', 'xmark']"
-          :select-names="tabCloseFocusNames"
-          :select-values="TAB_CLOSE_FOCUS_VALUES"
         />
       </template>
       <template v-if="USING_ELECTRON">
@@ -64,8 +60,6 @@
         :description="tabsOffHint"
         :icon="['fas', 'vertical-tabs']"
         :value="tabBarPosition"
-        :select-names="tabBarPositionNames"
-        :select-values="TAB_BAR_POSITIONS"
         :option-icons="[['fas', 'panel-top'], ['fas', 'panel-bottom'], ['fas', 'panel-left'], ['fas', 'panel-right']]"
         :disabled="!store.getters.getTabsEnabled"
       />
@@ -131,11 +125,6 @@
           :title="t('Settings.Theme Settings.Tab Loading Indicator.Tab Loading Indicator')"
           :description="tabsOffHint"
           :icon="['fas', 'circle-half-stroke']"
-          :select-names="[
-            t('Settings.Theme Settings.Tab Loading Indicator.Bar'),
-            t('Settings.Theme Settings.Tab Loading Indicator.Dot')
-          ]"
-          :select-values="['bar', 'dot']"
           :option-icons="[['fas', 'minus'], ['fas', 'circle']]"
           :disabled="!store.getters.getTabsEnabled"
         />
@@ -205,8 +194,7 @@ import {
 } from '../../../constants/tabHeight'
 import {
   isVerticalTabBarPosition,
-  normalizeTabBarPosition,
-  TAB_BAR_POSITIONS
+  normalizeTabBarPosition
 } from '../../../constants/tabBarPosition'
 import { getMissingTabAvatarTabs, loadMissingTabAvatars } from '../../../helpers/loadTabAvatars'
 import { getLocalizedShortcut, showToast } from '../../../helpers/utils'
@@ -227,30 +215,7 @@ const tabsOffHint = computed(() => {
   return t('Settings.Turn On Above', { setting: t('Settings.General Settings.Enable Tabs') })
 })
 
-const NEW_TAB_POSITION_VALUES = ['end', 'afterCurrent', 'afterCurrentInOrder']
-
-const newTabPositionNames = computed(() => [
-  t('Settings.General Settings.New Tab Position.At the end'),
-  t('Settings.General Settings.New Tab Position.After current tab'),
-  t('Settings.General Settings.New Tab Position.After current tab in opened order')
-])
-
-const TAB_CLOSE_FOCUS_VALUES = ['lastActiveTab', 'nextTab', 'previousTab']
-
-const tabCloseFocusNames = computed(() => [
-  t('Settings.General Settings.Tab Close Focus.Last active tab'),
-  t('Settings.General Settings.Tab Close Focus.Next tab in tab order'),
-  t('Settings.General Settings.Tab Close Focus.Previous tab in tab order')
-])
-
 const tabCloseFocus = useSetting('tabCloseFocus')
-
-const tabBarPositionNames = computed(() => [
-  t('Settings.Theme Settings.Tab Layout.Horizontal Top'),
-  t('Settings.Theme Settings.Tab Layout.Horizontal Bottom'),
-  t('Settings.Theme Settings.Tab Layout.Vertical Left'),
-  t('Settings.Theme Settings.Tab Layout.Vertical Right')
-])
 
 const tabBarPosition = computed(() => normalizeTabBarPosition(store.getters.getTabBarPosition))
 

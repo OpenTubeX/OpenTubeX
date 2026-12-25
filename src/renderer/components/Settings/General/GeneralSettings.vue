@@ -19,8 +19,6 @@
         :tooltip="t('Tooltips.General Settings.Startup Behavior')"
         :title="t('Settings.General Settings.Startup Behavior.Startup Behavior')"
         :icon="['fas', 'power-off']"
-        :select-names="startupBehaviorNames"
-        :select-values="STARTUP_BEHAVIOR_VALUES"
       />
     </div>
   </FtSettingsSection>
@@ -48,8 +46,6 @@
         :tooltip="t('Settings.General Settings.Default Comment Order.Tooltip')"
         :title="t('Settings.General Settings.Default Comment Order.Default Comment Order')"
         :icon="['fas', 'arrow-down-short-wide']"
-        :select-names="defaultCommentOrderNames"
-        :select-values="DEFAULT_COMMENT_ORDER_VALUES"
         :option-icons="DEFAULT_COMMENT_ORDER_ICONS"
       />
       <FtSettingSwitchRow
@@ -230,8 +226,6 @@
         :tooltip="t('Tooltips.General Settings.Avoid translation')"
         :title="t('Settings.General Settings.Avoid translation.Avoid translation')"
         :icon="['fas', 'font']"
-        :select-names="avoidTranslationNames"
-        :select-values="AVOID_TRANSLATION_VALUES"
       />
       <FtSettingSelectRow
         v-if="SUPPORTS_LOCAL_API && (backendPreference === 'local' || backendFallback) && avoidTranslation !== 'disabled'"
@@ -239,8 +233,6 @@
         :tooltip="t('Tooltips.General Settings.Untranslated Languages')"
         :title="t('Settings.General Settings.Avoid translation.Untranslated Languages')"
         :icon="['fas', 'language']"
-        :select-names="avoidTranslationLanguageNames"
-        :select-values="AVOID_TRANSLATION_LANGUAGE_VALUES"
       />
       <FtSettingSelectRow
         v-if="regionDataLoaded"
@@ -430,26 +422,9 @@ const backendPreference = computed(() => store.getters.getBackendPreference)
 
 const { landingPageNames: defaultPageNames, landingPageValues: defaultPageValues, landingPageIcons: defaultPageIcons } = useLandingPageOptions()
 
-const DEFAULT_COMMENT_ORDER_VALUES = ['video', 'top', 'newest']
 const DEFAULT_COMMENT_ORDER_ICONS = [['fas', 'video'], ['fas', 'fire'], ['fas', 'calendar-day']]
 
-const defaultCommentOrderNames = computed(() => [
-  t('Settings.General Settings.Default Comment Order.Video Default'),
-  t('Comments.Top comments'),
-  t('Comments.Newest first')
-])
-
 const vimScrollStep = computed(() => normalizeVimScrollStep(store.getters.getVimNavigationScrollStep))
-
-const STARTUP_BEHAVIOR_VALUES = ['loadAllTabs', 'restoreTabLoadState', 'loadLastActiveTab', 'loadLandingPage', 'emptySession']
-
-const startupBehaviorNames = computed(() => [
-  t('Settings.General Settings.Startup Behavior.Load all tabs'),
-  t('Settings.General Settings.Startup Behavior.Load previously loaded tabs'),
-  t('Settings.General Settings.Startup Behavior.Load last active tab'),
-  t('Settings.General Settings.Startup Behavior.Load landing page, keep other tabs unloaded'),
-  t('Settings.General Settings.Startup Behavior.Start with an empty session')
-])
 
 const LOCALE_VALUES = ['system', ...allLocales]
 
@@ -511,21 +486,6 @@ const contentLanguageValues = computed(() => contentLanguageOptions.value.map(op
 const contentLanguageNames = computed(() => contentLanguageOptions.value.map(option => option.name))
 
 const avoidTranslation = useSetting('avoidTranslation')
-
-const AVOID_TRANSLATION_VALUES = ['disabled', 'watch_only', 'entire_app']
-
-const avoidTranslationNames = computed(() => [
-  t('Settings.General Settings.Avoid translation.Disabled'),
-  t('Settings.General Settings.Avoid translation.Watch Only'),
-  t('Settings.General Settings.Avoid translation.Entire App')
-])
-
-const AVOID_TRANSLATION_LANGUAGE_VALUES = ['all', 'readable']
-
-const avoidTranslationLanguageNames = computed(() => [
-  t('Settings.General Settings.Avoid translation.All Languages'),
-  t('Settings.General Settings.Avoid translation.Readable Languages')
-])
 
 /** @type {import('vue').ComputedRef<string[]>} */
 const regionNames = computed(() => store.getters.getRegionNames)

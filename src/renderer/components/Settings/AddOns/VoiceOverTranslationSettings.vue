@@ -23,8 +23,6 @@
         :title="t('Settings.Player Settings.Voice-over Translation.Language')"
         :icon="['fas', 'language']"
         :value="voiceOverTranslationLanguage"
-        :select-names="voiceOverTranslationLanguageNames"
-        :select-values="VOICE_OVER_TRANSLATION_LANGUAGE_VALUES"
       />
       <FtSettingSliderRow
         v-if="useVoiceOverTranslation"
@@ -71,11 +69,6 @@ const { t } = useI18n()
 
 const useVoiceOverTranslation = computed(() => store.getters.getUseVoiceOverTranslation)
 const VOICE_OVER_TRANSLATION_LANGUAGE_VALUES = ['en', 'ru', 'kk']
-const voiceOverTranslationLanguageNames = computed(() => [
-  t('Settings.Player Settings.Voice-over Translation.English'),
-  t('Settings.Player Settings.Voice-over Translation.Russian'),
-  t('Settings.Player Settings.Voice-over Translation.Kazakh')
-])
 const voiceOverTranslationLanguage = computed(() => {
   const language = store.getters.getVoiceOverTranslationLanguage
   return VOICE_OVER_TRANSLATION_LANGUAGE_VALUES.includes(language) ? language : 'en'

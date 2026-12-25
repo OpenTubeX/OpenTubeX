@@ -9,6 +9,8 @@
     <FtSelect
       v-bind="$attrs"
       hide-label
+      :select-names="selectNames ?? listedNames"
+      :select-values="selectValues ?? listedValues"
       :placeholder="title"
       :value="value ?? savedValue"
       :setting-key="setting"
@@ -28,15 +30,18 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+
 import FtSelect from '../FtSelect/FtSelect.vue'
 import FtSettingsRow from '../FtSettingsRow/FtSettingsRow.vue'
 
 import { useSetting } from '../../composables/useSetting'
+import { SYNC_SETTING_VALUE_LABELS } from '../../helpers/sync-setting-labels'
 
 // A settings row with a select that shows and saves a setting. Takes the
-// options and the other props of FtSelect as attributes. Rows whose changes
-// need more than saving the setting build theirs from FtSettingsRow and
-// FtSelect instead.
+// other props of FtSelect as attributes. Rows whose changes need more than
+// saving the setting build theirs from FtSettingsRow and FtSelect instead.
 defineOptions({ inheritAttrs: false })
 
 const props = defineProps({
@@ -65,6 +70,15 @@ const props = defineProps({
     type: String,
     default: ''
   },
+  // The options of settings that SYNC_SETTING_VALUE_LABELS doesn't list in full
+  selectNames: {
+    type: Array,
+    default: null
+  },
+  selectValues: {
+    type: Array,
+    default: null
+  },
   // Shown instead of a saved value that isn't one of the options, for example
   value: {
     type: [String, Number, Array],
@@ -72,5 +86,11 @@ const props = defineProps({
   }
 })
 
+const { t } = useI18n()
 const savedValue = useSetting(() => props.setting)
+
+const listedOptions = computed(() => SYNC_SETTING_VALUE_LABELS[props.setting])
+const listedValues = computed(() => Object.keys(listedOptions.value))
+// eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
+const listedNames = computed(() => Object.values(listedOptions.value).map(key => t(key)))
 </script>

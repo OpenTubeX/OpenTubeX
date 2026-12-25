@@ -46,8 +46,6 @@
           :title="t('Settings.Player Settings.Default Media Format.Default Media Format')"
           :tooltip="t('Tooltips.Player Settings.Default Media Format')"
           :icon="['fas', 'file-video']"
-          :select-names="formatNames"
-          :select-values="FORMAT_VALUES"
           :option-icons="getOptionIcons(FORMAT_VALUES, MEDIA_FORMAT_ICONS)"
         />
         <FtSettingSwitchRow
@@ -764,8 +762,6 @@
             :title="t('Settings.Player Settings.Swipe Gestures.Left')"
             :description="t('Settings.Player Settings.Swipe Gestures.Hint')"
             :icon="MOBILE_SWIPE_ACTION_ICONS[store.getters.getMobileLeftSwipeAction]"
-            :select-names="mobileSwipeActionNames"
-            :select-values="MOBILE_SWIPE_ACTION_VALUES"
             :option-icons="getOptionIcons(MOBILE_SWIPE_ACTION_VALUES, MOBILE_SWIPE_ACTION_ICONS)"
           />
           <FtSettingSelectRow
@@ -773,8 +769,6 @@
             :title="t('Settings.Player Settings.Swipe Gestures.Right')"
             :description="t('Settings.Player Settings.Swipe Gestures.Hint')"
             :icon="MOBILE_SWIPE_ACTION_ICONS[store.getters.getMobileRightSwipeAction]"
-            :select-names="mobileSwipeActionNames"
-            :select-values="MOBILE_SWIPE_ACTION_VALUES"
             :option-icons="getOptionIcons(MOBILE_SWIPE_ACTION_VALUES, MOBILE_SWIPE_ACTION_ICONS)"
           />
         </template>
@@ -828,8 +822,6 @@
           :title="t('Settings.Player Settings.Picture in Picture Buttons.Picture in Picture Buttons')"
           :description="t('Tooltips.Player Settings.Picture in Picture Buttons')"
           :icon="['fas', 'forward-step']"
-          :select-names="pictureInPictureButtonNames"
-          :select-values="PICTURE_IN_PICTURE_BUTTON_VALUES"
         />
         <FtSettingSwitchRow
           v-if="USING_ELECTRON || IS_CAPACITOR"
@@ -861,8 +853,6 @@
             :title="t('Settings.Player Settings.Rotate Wide Videos to Landscape in Fullscreen')"
             :description="t('Tooltips.Player Settings.Rotate Wide Videos to Landscape in Fullscreen')"
             :icon="['fas', 'rotate-right']"
-            :select-names="fullscreenLandscapeRotationNames"
-            :select-values="FULLSCREEN_LANDSCAPE_ROTATION_VALUES"
           />
           <FtSettingSwitchRow
             v-if="!IS_IOS"
@@ -1075,17 +1065,6 @@ const dataSaverNames = computed(() => ({
   always: t('Settings.Player Settings.Data Saver.Always'),
   custom: t('Settings.Player Settings.Data Saver.Custom')
 }))
-const PICTURE_IN_PICTURE_BUTTON_VALUES = ['previousNext', 'seek']
-const pictureInPictureButtonNames = computed(() => [
-  t('Settings.Player Settings.Picture in Picture Buttons.Previous and Next'),
-  t('Settings.Player Settings.Picture in Picture Buttons.Rewind and Fast Forward'),
-])
-const FULLSCREEN_LANDSCAPE_ROTATION_VALUES = ['always', 'button', 'never']
-const fullscreenLandscapeRotationNames = computed(() => [
-  t('Settings.Player Settings.Landscape Rotation Modes.Always'),
-  t('Settings.Player Settings.Landscape Rotation Modes.Fullscreen Button'),
-  t('Settings.Player Settings.Landscape Rotation Modes.Never'),
-])
 
 const MOBILE_SWIPE_ACTION_VALUES = ['disabled', 'brightness', 'volume', 'speed']
 const MOBILE_SWIPE_ACTION_ICONS = {
@@ -1094,12 +1073,6 @@ const MOBILE_SWIPE_ACTION_ICONS = {
   volume: ['fas', 'volume-high'],
   speed: ['fas', 'gauge-high'],
 }
-const mobileSwipeActionNames = computed(() => [
-  t('Settings.Player Settings.Swipe Gestures.Disabled'),
-  t('Settings.Player Settings.Swipe Gestures.Brightness'),
-  t('Settings.Player Settings.Swipe Gestures.Volume'),
-  t('Settings.Player Settings.Playback Speed'),
-])
 
 /** @type {import('vue').ComputedRef<boolean>} */
 // The mobile player has no volume to scroll.
@@ -1247,12 +1220,6 @@ function updateAutoPictureInPictureTriggers(triggers) {
 }
 
 const FORMAT_VALUES = ['dash', 'legacy', 'audio']
-
-const formatNames = computed(() => [
-  t('Settings.Player Settings.Default Media Format.Dash Formats'),
-  t('Settings.Player Settings.Default Media Format.Legacy Formats'),
-  t('Settings.Player Settings.Default Media Format.Audio Formats')
-])
 
 const { resolutionNames, qualityNames, qualityValues, defaultQuality } = useQualityOptions()
 

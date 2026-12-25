@@ -61,8 +61,6 @@
         :title="t('Settings.Theme Settings.UI Density.UI Density')"
         :description="t('Tooltips.Theme Settings.UI Density')"
         :icon="['fas', 'density']"
-        :select-names="uiDensityNames"
-        :select-values="UI_DENSITY_VALUES"
       />
       <FtSettingSliderRow
         setting="uiRoundness"
@@ -81,24 +79,18 @@
         :title="t('Settings.Theme Settings.Modal Backdrop.Modal Backdrop')"
         :description="t('Tooltips.Theme Settings.Modal Backdrop')"
         :icon="['fas', 'opacity']"
-        :select-names="modalBackdropNames"
-        :select-values="MODAL_BACKDROP_VALUES"
         :option-icons="[['fas', 'blur'], ['fas', 'circle-half-stroke']]"
       />
       <FtSettingSelectRow
         setting="linkUnderline"
         :title="t('Settings.General Settings.Link Underlines.Link Underlines')"
         :icon="['fas', 'underline']"
-        :select-names="linkUnderlineNames"
-        :select-values="LINK_UNDERLINE_VALUES"
         :option-icons="[['fas', 'arrow-pointer'], ['fas', 'font'], ['fas', 'underline']]"
       />
       <FtSettingSelectRow
         setting="reducedMotion"
         :title="t('Settings.General Settings.Reduced Motion.Reduced Motion')"
         :icon="['fas', 'pause']"
-        :select-names="reducedMotionNames"
-        :select-values="REDUCED_MOTION_VALUES"
       />
       <FtSettingSliderRow
         setting="animationSpeed"
@@ -225,35 +217,6 @@ const capacitorLayoutModeNames = computed(() => [
   t('Settings.General Settings.Mobile Layout.Automatic'),
   t('Settings.General Settings.Mobile Layout.Phone'),
   t('Settings.General Settings.Mobile Layout.Tablet')
-])
-
-const MODAL_BACKDROP_VALUES = ['blur', 'dim']
-const REDUCED_MOTION_VALUES = ['system', 'on', 'off']
-
-const reducedMotionNames = computed(() => [
-  t('Settings.General Settings.Reduced Motion.System'),
-  t('Settings.General Settings.Reduced Motion.Force On'),
-  t('Settings.General Settings.Reduced Motion.Force Off')
-])
-
-const modalBackdropNames = computed(() => [
-  t('Settings.Theme Settings.Modal Backdrop.Dim and Blur'),
-  t('Settings.Theme Settings.Modal Backdrop.Dim Only')
-])
-
-const UI_DENSITY_VALUES = ['compact', 'default', 'comfortable']
-const uiDensityNames = computed(() => [
-  t('Settings.Theme Settings.UI Density.Compact'),
-  t('Settings.Theme Settings.UI Density.Default'),
-  t('Settings.Theme Settings.UI Density.Comfortable')
-])
-
-const LINK_UNDERLINE_VALUES = ['hover', 'never', 'always']
-
-const linkUnderlineNames = computed(() => [
-  t('Settings.General Settings.Link Underlines.On Hover'),
-  t('Settings.General Settings.Link Underlines.Never'),
-  t('Settings.General Settings.Link Underlines.Always')
 ])
 
 const uiScale = useSetting('uiScale')
