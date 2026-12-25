@@ -147,7 +147,7 @@ import { invidiousFallbackSignal, requestLocalWithFallback } from '../../helpers
 import { useRoute } from 'vue-router'
 import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 import { useOwnRoute } from '../../composables/useOwnRoute'
-import { getHashtagLocal, getHashtagShortsLocal, hasHashtagShortsTab, parseLocalHashtagHeader, parseLocalListVideo, parseShort } from '../../helpers/api/local'
+import { getHashtagLocal, getHashtagShortsLocal, getHashtagVideosLocal, HASHTAG_PAGE_SIZE, hasHashtagShortsTab, parseLocalHashtagHeader, parseLocalListVideo, parseShort } from '../../helpers/api/local'
 import { parseInRequestLanguage } from '../../helpers/youtube-text'
 import { formatNumber, getInvidiousApiErrorMessage, showInvidiousFallbackToast, showApiErrorToast, showToast } from '../../helpers/utils'
 import { getHashtagInvidious } from '../../helpers/api/invidious'
@@ -170,7 +170,8 @@ const shortsTab = useTemplateRef('shortsTab')
 
 const hashtag = ref('')
 const hashtagFeed = shallowRef(null)
-const hashtagContinuationData = shallowRef(null)
+/** @type {import('vue').Ref<number | null>} */
+const nextVideosPosition = ref(null)
 /** @type {import('vue').ShallowRef<{ videoCount: number | null, channelCount: number | null }>} */
 const counts = shallowRef({ videoCount: null, channelCount: null })
 const videos = shallowRef([])
@@ -196,7 +197,7 @@ const hasShortsTab = computed(() => hashtagFeed.value !== null && hasHashtagShor
 const shownItems = computed(() => currentTab.value === 'shorts' ? shorts.value : videos.value)
 // Each loaded page checks again whether the end of the list is in view, also
 // one that finishes after switching tabs, whose request the guard dropped.
-const autoLoadRevision = useAutoLoadRevision(() => [hashtagContinuationData.value, shortsContinuationData.value, pageNumber.value])
+const autoLoadRevision = useAutoLoadRevision(() => [nextVideosPosition.value, shortsContinuationData.value, pageNumber.value])
 const hasMoreResults = computed(() => currentTab.value === 'shorts' ? shortsContinuationData.value !== null : hasMoreVideos.value)
 
 /**
@@ -258,7 +259,7 @@ function resetData() {
   loadFailed.value = false
   shortsLoadFailed.value = false
   hashtagFeed.value = null
-  hashtagContinuationData.value = null
+  nextVideosPosition.value = null
   currentTab.value = 'videos'
   shorts.value = []
   shortsContinuationData.value = null
@@ -337,8 +338,8 @@ async function getLocalHashtag(generation) {
     videos.value = parseInRequestLanguage(hashtagData, () => hashtagData.videos.map((video) => parseLocalListVideo(video)).filter(_ => _))
     apiUsed.value = 'local'
     hashtagFeed.value = hashtagData
-    hashtagContinuationData.value = hashtagData.has_continuation ? hashtagData : null
-    hasMoreVideos.value = hashtagContinuationData.value !== null
+    nextVideosPosition.value = videos.value.length > 0 ? HASHTAG_PAGE_SIZE : null
+    hasMoreVideos.value = nextVideosPosition.value !== null
     isLoading.value = false
   } catch (error) {
     if (generation !== requestGeneration) return
@@ -361,11 +362,11 @@ async function getLocalHashtag(generation) {
  */
 async function getLocalHashtagMore(generation) {
   try {
-    const continuation = await hashtagContinuationData.value.getContinuation()
+    const shownVideoIds = new Set(videos.value.map(video => video.videoId))
+    const { videos: newVideos, nextPosition } = await getHashtagVideosLocal(hashtagFeed.value, hashtag.value, nextVideosPosition.value, shownVideoIds)
     if (generation !== requestGeneration) return
-    const newVideos = parseInRequestLanguage(continuation, () => continuation.videos.map((video) => parseLocalListVideo(video)).filter(_ => _))
-    hashtagContinuationData.value = continuation.has_continuation ? continuation : null
-    hasMoreVideos.value = hashtagContinuationData.value !== null
+    nextVideosPosition.value = nextPosition
+    hasMoreVideos.value = nextPosition !== null
     videos.value = videos.value.concat(newVideos)
   } catch (error) {
     if (generation !== requestGeneration) return

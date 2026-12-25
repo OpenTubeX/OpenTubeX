@@ -33,3 +33,11 @@ function writeFields(writer, fields) {
 export function encodeProtoParams(fields) {
   return encodeURIComponent(btoa(String.fromCharCode(...writeFields(new BinaryWriter(), fields).finish())))
 }
+
+/**
+ * URL-safe base64, for parameters that are a string field of other parameters.
+ * @param {ProtoField[]} fields
+ */
+export function encodeNestedProtoParams(fields) {
+  return decodeURIComponent(encodeProtoParams(fields)).replaceAll('+', '-').replaceAll('/', '_')
+}
