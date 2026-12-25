@@ -2026,12 +2026,13 @@ function runApp() {
    * @param {BrowserWindow} browserWindow
    */
   async function confirmLocalNetworkLink(url, browserWindow) {
-    // A proxy resolves names itself, so looking them up here would only tell the local resolver
-    const isLocal = await session.defaultSession.resolveProxy(url) === 'DIRECT'
-      ? await pointsToLocalNetwork(url, async hostname => (
+    // yt-dlp opens the link through the app's own proxy, which resolves names itself, so looking
+    // them up here would only tell the local resolver. It may not use a system proxy.
+    const isLocal = await readSetting('useProxy')
+      ? isNonPublicNetworkHost(new URL(url).hostname)
+      : await pointsToLocalNetwork(url, async hostname => (
           await session.defaultSession.resolveHost(hostname, { cacheUsage: 'disallowed' })
         ).endpoints.map(({ address }) => address))
-      : isNonPublicNetworkHost(new URL(url).hostname)
     if (!isLocal) return true
     const t = await getMainTranslator()
     if (browserWindow.isDestroyed()) return false

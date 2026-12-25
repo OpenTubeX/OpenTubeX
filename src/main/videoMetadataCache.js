@@ -609,13 +609,15 @@ const VIDEO_METADATA_THUMBNAIL_MIME_TYPES = new Set([
  * @returns {Promise<Response | null>}
  */
 export async function fetchVideoMetadataThumbnailHop(parsedUrl, allowedPrivateOrigin, signal) {
-  if (await session.defaultSession.resolveProxy(parsedUrl.href) === 'DIRECT') {
+  const route = await session.defaultSession.resolveProxy(parsedUrl.href)
+  const resolveAddresses = () => resolveCastMediaAddresses(
+    parsedUrl,
+    url => url.origin === allowedPrivateOrigin,
+    hostname => session.defaultSession.resolveHost(hostname, { cacheUsage: 'disallowed' })
+  )
+  if (route === 'DIRECT') {
     // Connect only to the validated addresses, as a second lookup could rebind to the local network.
-    const addresses = await resolveCastMediaAddresses(
-      parsedUrl,
-      url => url.origin === allowedPrivateOrigin,
-      hostname => session.defaultSession.resolveHost(hostname, { cacheUsage: 'disallowed' })
-    )
+    const addresses = await resolveAddresses()
     if (!addresses) return null
 
     // Node's client sends no cookies and has no HTTP cache.
@@ -627,9 +629,11 @@ export async function fetchVideoMetadataThumbnailHop(parsedUrl, allowedPrivateOr
     })
   }
 
-  // The proxy resolves the hostname, so this connection cannot be pinned here.
-  if (!['http:', 'https:'].includes(parsedUrl.protocol) ||
-    (parsedUrl.origin !== allowedPrivateOrigin && isNonPublicNetworkHost(parsedUrl.hostname))) return null
+  // The proxy resolves the hostname, so this connection cannot be pinned here. A route
+  // such as `PROXY host; DIRECT` connects directly when the proxy fails.
+  if (!['http:', 'https:'].includes(parsedUrl.protocol)) return null
+  if (parsedUrl.origin !== allowedPrivateOrigin &&
+    (route.includes('DIRECT') ? !await resolveAddresses() : isNonPublicNetworkHost(parsedUrl.hostname))) return null
 
   return net.fetch(parsedUrl.href, {
     // Thumbnail replacements often keep the same URL. Comparing a cached

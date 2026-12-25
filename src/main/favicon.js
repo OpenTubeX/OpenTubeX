@@ -124,10 +124,12 @@ async function fetchEngineHop(url, init, engine, network) {
   const { hostname, protocol } = new URL(url)
   if (protocol !== 'https:' && protocol !== 'http:') return null
 
-  if (await network.resolveProxy(url) !== 'DIRECT') {
-    // A proxy resolves the host name itself, so its connection cannot be pinned
-    // to checked addresses, and only the URL tells whether it is on the local network.
-    return hostname === engine.host || !isNonPublicNetworkHost(hostname) || isNonPublicNetworkHost(engine.host) || await engine.isLocal
+  const route = await network.resolveProxy(url)
+  // A proxy resolves the host name itself, so its connection cannot be pinned to
+  // checked addresses, and only the URL tells whether it is on the local network.
+  if (route !== 'DIRECT' && hostname === engine.host) return network.fetchProxied(url, init)
+  if (!route.includes('DIRECT')) {
+    return !isNonPublicNetworkHost(hostname) || isNonPublicNetworkHost(engine.host) || await engine.isLocal
       ? network.fetchProxied(url, init)
       : null
   }
@@ -135,8 +137,9 @@ async function fetchEngineHop(url, init, engine, network) {
   // The first direct request, for the engine's homepage, decides without another lookup
   if (hostname === engine.host) engine.isLocal ??= Promise.resolve(addresses.some(isNonPublicNetworkAddress))
   if (addresses.length === 0 || (addresses.some(isNonPublicNetworkAddress) && !await isLocalEngine(engine, network))) return null
-  // Connect only to the checked addresses, as a second lookup could rebind to the local network
-  return network.fetchPinned(url, init, addresses)
+  // Connect only to the checked addresses, as a second lookup could rebind to the local network.
+  // A route such as `PROXY host; DIRECT` keeps its proxy, and connects directly only when that fails.
+  return route === 'DIRECT' ? network.fetchPinned(url, init, addresses) : network.fetchProxied(url, init)
 }
 
 const MAX_REDIRECTS = 5

@@ -71,16 +71,17 @@ export function isNonPublicNetworkAddress(address) {
 }
 
 /**
- * Whether a URL's host is this computer or a private address without looking
- * it up. A proxy resolves names itself, so for a proxied request a lookup here
- * would only tell the local resolver which site the user visits.
+ * Whether a URL's host is this computer, a private address or a name that only
+ * local networks use, without looking it up. A proxy resolves names itself, so
+ * for a proxied request a lookup here would only tell the local resolver which
+ * site the user visits.
  *
  * @param {string} hostname
  */
 export function isNonPublicNetworkHost(hostname) {
   return isIP(hostname.replaceAll(/^\[|\]$/g, ''))
     ? isNonPublicNetworkAddress(hostname)
-    : /(?:^|\.)localhost\.?$/.test(hostname)
+    : /^[^.]+$|\.(?:localhost|local|internal|lan|home\.arpa)$/.test(hostname.replace(/\.$/, ''))
 }
 
 /**

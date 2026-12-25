@@ -180,6 +180,17 @@ test('proxied engine requests keep the local network check', async () => {
     assert.deepEqual(proxied.requests, ['https://search.example.com proxy', `${icon} proxy`])
     assert.deepEqual(lookups, [])
   }
+
+  const named = engineNetwork({ 'https://search.example.com': page('http://nas.lan/icon.png'), 'http://nas.lan/icon.png': 'icon' }, 'PROXY proxy.example:8080')
+  assert.equal(await resolveSearchEngineIcon('https://search.example.com/?q=%s', named), '')
+  // Chromium connects directly when the proxy of such a route fails, so its addresses are checked
+  const mixed = engineNetwork({ 'https://search.example.com': page('https://cdn.example.net/icon.png'), 'https://cdn.example.net/icon.png': 'icon' }, 'PROXY proxy.example:8080; DIRECT')
+  mixed.resolveAddresses = async hostname => hostname === 'cdn.example.net' ? ['192.168.1.1'] : ADDRESSES[hostname]
+  assert.equal(await resolveSearchEngineIcon('https://search.example.com/?q=%s', mixed), '')
+  assert.ok(!mixed.requests.some(request => request.startsWith('https://cdn.example.net')))
+  mixed.resolveAddresses = async hostname => ADDRESSES[hostname]
+  assert.equal(await resolveSearchEngineIcon('https://search.example.com/?q=%s', mixed), ICON)
+  assert.equal(mixed.requests.at(-1), 'https://cdn.example.net/icon.png proxy')
 })
 
 test('proxied requests report redirects instead of following them', async () => {
