@@ -1005,15 +1005,13 @@ class WatchStats {
     const adjusted = []
 
     for (const record of records) {
-      // Every release saved the imported time with the record, but an edited
-      // backup can lack it, and its day must not lose its watch time.
       const secondsByChannel = record.historyEstimateByChannel ?? {}
       const reconstructedSeconds = Object.values(secondsByChannel)
         .reduce((total, seconds) => total + seconds, 0)
-      const baselineSeconds = Number(record.historyEstimateSeconds) ||
-        reconstructedSeconds ||
-        Number(record.seconds) ||
-        0
+      const baselineSeconds = Number(record.historyEstimateSeconds) || reconstructedSeconds
+      // Every release saved the imported time with the record. An edited backup can lack
+      // it, and then nothing tells it from the time recorded while watching.
+      if (!baselineSeconds) continue
       const previousAdjustedSeconds = Number(record.historyAdjustedSeconds) || baselineSeconds
 
       if (reconstructedSeconds < baselineSeconds) {

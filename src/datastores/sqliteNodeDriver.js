@@ -13,10 +13,9 @@ const REBUILDABLE_DATABASES = new Set(['subscription-cache', 'channel-index'])
  * a single uninterrupted step. The app runs this in sqliteNodeWorker.js.
  * @param {string} filename
  * @param {string} [backupDirectory] where backups go, beside the database by default
- * @param {string} [kind] the datastore's name, which a linked one's file name may not be
  * @returns {import('./sqlite.js').SqliteDriver}
  */
-export function createNodeSqliteDriver(filename, backupDirectory = dirname(filename), kind = basename(filename, '.sqlite')) {
+export function createNodeSqliteDriver(filename, backupDirectory = dirname(filename)) {
   /** @type {DatabaseSync | null} */
   let db = null
   const statements = new Map()
@@ -41,7 +40,7 @@ export function createNodeSqliteDriver(filename, backupDirectory = dirname(filen
         if (filename !== ':memory:') opened.exec('PRAGMA journal_mode = WAL')
       }
       // Every committed write survives power loss.
-      opened.exec(`PRAGMA synchronous = ${REBUILDABLE_DATABASES.has(kind) ? 'NORMAL' : 'FULL'}`)
+      opened.exec(`PRAGMA synchronous = ${REBUILDABLE_DATABASES.has(basename(filename, '.sqlite')) ? 'NORMAL' : 'FULL'}`)
     } catch (error) {
       opened.close()
       throw error

@@ -4,18 +4,18 @@ import { createNodeSqliteDriver } from './sqliteNodeDriver.js'
 
 const drivers = new Map()
 
-function driver(filename, backupDirectory, kind) {
+function driver(filename, backupDirectory) {
   let instance = drivers.get(filename)
   if (!instance) {
-    instance = createNodeSqliteDriver(filename, backupDirectory, kind)
+    instance = createNodeSqliteDriver(filename, backupDirectory)
     drivers.set(filename, instance)
   }
   return instance
 }
 
-parentPort.on('message', async ({ id, method, filename, backupDirectory, kind, statements, transaction }) => {
+parentPort.on('message', async ({ id, method, filename, backupDirectory, statements, transaction }) => {
   try {
-    const target = driver(filename, backupDirectory, kind)
+    const target = driver(filename, backupDirectory)
     const result = method === 'execute' ? await target.execute(statements, transaction) : await target[method](statements)
     if (method === 'drop' || method === 'close') drivers.delete(filename)
     parentPort.postMessage({ id, result })
