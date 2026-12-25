@@ -11,6 +11,17 @@ export { rewriteCastDash, rewriteCastHls, MAX_CAST_SUBTITLE_BYTES } from '../cas
 
 const MAX_RESOURCES = 65_536
 
+async function readCastText(response, limit) {
+  if (Number(response.headers.get('content-length')) > limit) throw new Error('Cast text is too large')
+  let text = ''
+  const decoder = new TextDecoder()
+  for await (const chunk of response.body) {
+    text += decoder.decode(chunk, { stream: true })
+    if (text.length > limit) throw new Error('Cast text is too large')
+  }
+  return text + decoder.decode()
+}
+
 /** Resolve once; the transport must connect only to this validated address set. */
 export async function resolveCastMediaAddresses(url, authorizePrivateUrl, resolveHost) {
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return null
@@ -284,6 +295,11 @@ export function createCastMediaServer(source, deviceAddress, token, getHeaders =
               await upstream.body?.cancel()
               continue
             }
+            // Read it here, so that the next URL is tried when that fails
+            if (srt && upstream.ok && request.method !== 'HEAD') {
+              clearTimeout(attemptTimeout)
+              data = await readCastText(upstream, MAX_CAST_SUBTITLE_BYTES)
+            }
             break
           } catch (error) {
             if (controller.signal.aborted || index === resource.urls.length - 1) throw error
@@ -294,17 +310,7 @@ export function createCastMediaServer(source, deviceAddress, token, getHeaders =
         if (url.pathname.endsWith('.mpd')) contentType = 'application/dash+xml'
         if (/\.m3u8$/i.test(url.pathname)) contentType = 'application/x-mpegurl'
         manifest = ['application/dash+xml', 'application/x-mpegurl', 'application/vnd.apple.mpegurl'].includes(contentType)
-        if (upstream.ok && request.method !== 'HEAD' && (manifest || srt)) {
-          const limit = srt ? MAX_CAST_SUBTITLE_BYTES : MAX_MANIFEST_SIZE
-          if (Number(upstream.headers.get('content-length')) > limit) throw new Error('Cast manifest is too large')
-          data = ''
-          const decoder = new TextDecoder()
-          for await (const chunk of upstream.body) {
-            data += decoder.decode(chunk, { stream: true })
-            if (data.length > limit) throw new Error('Cast manifest is too large')
-          }
-          data += decoder.decode()
-        }
+        if (upstream.ok && request.method !== 'HEAD' && manifest) data = await readCastText(upstream, MAX_MANIFEST_SIZE)
       }
       clearTimeout(timeout)
       const date = upstream?.headers.get('date')

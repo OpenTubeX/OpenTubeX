@@ -464,8 +464,10 @@ public class ChromecastTest {
             {"https://8.8.8.8/api/timedtext?kind=asr&fmt=srt", "text/vtt", ""}
         }) {
             CountDownLatch started = new CountDownLatch(1);
+            CountDownLatch alternative = new CountDownLatch(1);
             CompletableFuture<Boolean> cancelled = new CompletableFuture<>();
             var upstream = new okhttp3.OkHttpClient.Builder().addInterceptor(chain -> {
+                if (chain.request().url().host().equals("8.8.4.4")) alternative.countDown();
                 started.countDown();
                 long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
                 while (!chain.call().isCanceled() && System.nanoTime() < deadline) {
@@ -476,13 +478,16 @@ public class ChromecastTest {
             }).build();
             try (CastMediaServer server = new CastMediaServer("127.0.0.1", "127.0.0.1", "test-token", null, event -> {}, upstream)) {
                 JSArray resources = new JSArray();
-                resources.put(resource(0, media[0], media[1]));
+                JSObject resource = resource(0, media[0], media[1]);
+                resource.getJSONArray("candidates").put(new JSObject().put("url", "https://8.8.4.4/alternative"));
+                resources.put(resource);
                 server.register(resources);
                 try (Socket receiver = new Socket("127.0.0.1", Integer.parseInt(server.origin().split(":")[2]))) {
                     receiver.getOutputStream().write(("GET /test-token/0/media" + media[2] + " HTTP/1.1\r\nHost: localhost\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
                     assertTrue(started.await(2, TimeUnit.SECONDS));
                 }
                 assertTrue(media[1] + ": abandoned request must release its upstream request", cancelled.get(4, TimeUnit.SECONDS));
+                assertFalse(media[1] + ": abandoned request must not try the next URL", alternative.await(500, TimeUnit.MILLISECONDS));
             }
         }
     }

@@ -203,16 +203,17 @@ final class CastMediaServer implements AutoCloseable {
         return builder.build();
     }
 
-    private static Thread watchReceiver(Socket socket, okhttp3.Call call, java.util.concurrent.atomic.AtomicBoolean finished) throws Exception {
+    private static Thread watchReceiver(Socket socket, okhttp3.Call call, java.util.concurrent.atomic.AtomicBoolean finished,
+                                        java.util.concurrent.atomic.AtomicBoolean abandoned) throws Exception {
         socket.setSoTimeout(1000);
         Thread watcher = new Thread(() -> {
             try {
                 while (!finished.get()) {
                     try {
-                        if (socket.getInputStream().read() == -1) { call.cancel(); return; }
+                        if (socket.getInputStream().read() == -1) { abandoned.set(true); call.cancel(); return; }
                     } catch (java.net.SocketTimeoutException expected) { /* Check request completion. */ }
                 }
-            } catch (Exception error) { if (!finished.get()) call.cancel(); }
+            } catch (Exception error) { if (!finished.get()) { abandoned.set(true); call.cancel(); } }
         }, "OpenTubeX Cast receiver watcher");
         watcher.setDaemon(true);
         watcher.start();
@@ -246,6 +247,7 @@ final class CastMediaServer implements AutoCloseable {
         if (request[0].equals("OPTIONS")) { reply(output, 204, "text/plain", new byte[0], true); return; }
         boolean head = request[0].equals("HEAD");
         boolean responseStarted = false;
+        var abandoned = new java.util.concurrent.atomic.AtomicBoolean();
         var candidates = resource.getJSONArray("candidates");
         // HLS resources keep their file extension, which receivers use to detect the segment format.
         String mediaPath = candidates.getJSONObject(0).optString("suffix", "media");
@@ -293,7 +295,7 @@ final class CastMediaServer implements AutoCloseable {
                     ? deadlines.schedule(call::cancel, 5, TimeUnit.SECONDS) : null;
                 var finished = new java.util.concurrent.atomic.AtomicBoolean();
                 // Neither writes to the receiver while it waits, so a failed write can't end the request when the receiver leaves.
-                Thread watcher = blocking || srt ? watchReceiver(socket, call, finished) : null;
+                Thread watcher = blocking || srt ? watchReceiver(socket, call, finished, abandoned) : null;
                 try (Response response = call.execute()) {
                     if (deadline != null) deadline.cancel(false);
                     // Only the blocking header wait is extended, not body streaming.
@@ -334,8 +336,8 @@ final class CastMediaServer implements AutoCloseable {
                     if (watcher != null) watcher.interrupt();
                 }
             } catch (Exception error) {
-                // Close an interrupted response; a fallback or 502 would corrupt it.
-                if (responseStarted) return;
+                // Close an interrupted response; a fallback or 502 would corrupt it. Nobody reads one after the receiver left.
+                if (responseStarted || abandoned.get()) return;
                 if (attempt + 1 == candidates.length()) throw error;
             }
         }
