@@ -13,6 +13,36 @@ async function toggleSettingsFromPreferences(app) {
   })
 }
 
+async function unlock(page) {
+  const passwordInput = page.locator('.settingsPassword').getByLabel('Password', { exact: true })
+  await passwordInput.fill(password)
+  await passwordInput.press('Enter')
+  return passwordInput
+}
+
+async function openUnlockedSettings(page) {
+  await goTo(page, 'settings')
+  return await unlock(page)
+}
+
+/** @param {string | RegExp} option the end of the option's ID, or its name */
+async function runCommand(page, query, option) {
+  await page.keyboard.press('Control+k')
+  await page.getByRole('combobox', { name: 'Search commands' }).fill(query)
+  await (typeof option === 'string'
+    ? page.locator(`[role="option"][id$="${option}"]`)
+    : page.getByRole('option', { name: option })
+  ).click()
+}
+
+async function startThemeDraft(page) {
+  await goToSettingsSection(page, 'appearance')
+  await openCustomThemeEditor(page)
+  const themeName = page.locator('.customThemeEditor .themeNameField input')
+  await themeName.fill('Unfinished theme')
+  return themeName
+}
+
 async function expectPromptResourcesReleased(page) {
   await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow)).not.toBe('hidden')
   await expect.poll(() => page.evaluate(() => (
@@ -39,8 +69,7 @@ for (const protectedSettings of [false, true]) {
       await goTo(page, 'settings')
       const passwordInput = page.locator('.settingsPassword').getByLabel('Password', { exact: true })
       if (protectedSettings) {
-        await passwordInput.fill(password)
-        await passwordInput.press('Enter')
+        await unlock(page)
       }
       await openInterfaceCustomizer(page, tab)
       const addButton = page.getByRole('button', { name: new RegExp(`^${addLabel}$`, 'i') })
@@ -53,8 +82,7 @@ for (const protectedSettings of [false, true]) {
       await toggleSettingsFromPreferences(app)
       if (protectedSettings) {
         await expect(passwordInput).toBeFocused()
-        await passwordInput.fill(password)
-        await passwordInput.press('Enter')
+        await unlock(page)
       }
       await expect(page.locator('.settingsBreadcrumb')).toContainText(label)
       await expect(picker).toHaveCount(0)
@@ -72,8 +100,7 @@ for (const protectedSettings of [false, true]) {
       await toggleSettingsFromPreferences(app)
       if (protectedSettings) {
         await expect(passwordInput).toBeFocused()
-        await passwordInput.fill(password)
-        await passwordInput.press('Enter')
+        await unlock(page)
       }
       await expect(picker).toHaveCount(0)
       await expect(addButton).toHaveAttribute('aria-expanded', 'false')
@@ -90,10 +117,7 @@ test.describe('protected settings subpage reopening', () => {
   })
 
   test('opens a pending command-palette target after the first Settings unlock', async ({ page }) => {
-    await page.keyboard.press('Control+k')
-    const search = page.getByRole('combobox', { name: 'Search commands' })
-    await search.fill('thumbnail preference')
-    await page.getByRole('option', { name: /Thumbnail preference/ }).click()
+    await runCommand(page, 'thumbnail preference', /Thumbnail preference/)
     const passwordInput = page.locator('.settingsPassword').getByLabel('Password', { exact: true })
     await expect(passwordInput).toBeFocused()
     await passwordInput.fill('wrong-password')
@@ -109,10 +133,7 @@ test.describe('protected settings subpage reopening', () => {
   })
 
   test('shows sync errors while the retained Sync section is locked', async ({ page }) => {
-    await goTo(page, 'settings')
-    const passwordInput = page.locator('.settingsPassword').getByLabel('Password', { exact: true })
-    await passwordInput.fill(password)
-    await passwordInput.press('Enter')
+    const passwordInput = await openUnlockedSettings(page)
     await goToSettingsSection(page, 'sync')
     await page.evaluate(() => {
       window.$store.commit('setSyncServerError', 'Visible sync error')
@@ -131,14 +152,8 @@ test.describe('protected settings subpage reopening', () => {
 
   test('keeps a locked draft and scrolling through the Downloads shortcut', { tag: '@scale' }, async ({ page, app }) => {
     await setWindowSize(app, page, { width: 1000, height: 650 })
-    await goTo(page, 'settings')
-    const passwordInput = page.locator('.settingsPassword').getByLabel('Password', { exact: true })
-    await passwordInput.fill(password)
-    await passwordInput.press('Enter')
-    await goToSettingsSection(page, 'appearance')
-    await openCustomThemeEditor(page)
-    const themeName = page.locator('.customThemeEditor .themeNameField input')
-    await themeName.fill('Unfinished theme')
+    const passwordInput = await openUnlockedSettings(page)
+    const themeName = await startThemeDraft(page)
     const scroller = page.locator('.customThemeEditor .colorGrid')
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
@@ -162,8 +177,7 @@ test.describe('protected settings subpage reopening', () => {
     await expect(page.locator('.settingsWindow')).toBeHidden()
     await goTo(page, 'settings')
     await expect(passwordInput).toBeFocused()
-    await passwordInput.fill(password)
-    await passwordInput.press('Enter')
+    await unlock(page)
     await expect(themeName).toBeVisible()
     await expect(themeName).toHaveValue('Unfinished theme')
     await expect(page.locator('.colorPickerPopover')).toHaveCount(0)
@@ -172,10 +186,7 @@ test.describe('protected settings subpage reopening', () => {
 
   for (const overlay of ['color', 'select', 'icon', 'tooltip']) {
     test(`rejects inactive opens of a retained ${overlay} overlay through unlocking`, async ({ app, page }) => {
-      await goTo(page, 'settings')
-      const passwordInput = page.locator('.settingsPassword').getByLabel('Password', { exact: true })
-      await passwordInput.fill(password)
-      await passwordInput.press('Enter')
+      const passwordInput = await openUnlockedSettings(page)
       let trigger
       let popup
       if (overlay === 'icon') {
@@ -239,8 +250,7 @@ test.describe('protected settings subpage reopening', () => {
           await toggleSettingsFromPreferences(app)
           await expect(passwordInput).toBeFocused()
         }
-        await passwordInput.fill(password)
-        await passwordInput.press('Enter')
+        await unlock(page)
         await expect(page.locator('.settingsPassword')).toHaveCount(0)
         await expect(trigger).toBeVisible()
         await expect(popup).toHaveCount(0)
@@ -251,19 +261,11 @@ test.describe('protected settings subpage reopening', () => {
   }
 
   test('a direct section opener replaces a pending search target (header)', async ({ page }) => {
-    await goTo(page, 'settings')
-    const passwordInput = page.locator('.settingsPassword').getByLabel('Password', { exact: true })
-    await passwordInput.fill(password)
-    await passwordInput.press('Enter')
-    await goToSettingsSection(page, 'appearance')
-    await openCustomThemeEditor(page)
-    const themeName = page.locator('.customThemeEditor .themeNameField input')
-    await themeName.fill('Unfinished theme')
+    const passwordInput = await openUnlockedSettings(page)
+    const themeName = await startThemeDraft(page)
     await page.locator('.settingsCloseButton').click()
     await expect(page.locator('.settingsWindow')).toBeHidden()
-    await page.keyboard.press('Control+k')
-    await page.getByRole('combobox', { name: 'Search commands' }).fill('interface scale')
-    await page.getByRole('option', { name: /Interface scale/ }).click()
+    await runCommand(page, 'interface scale', /Interface scale/)
     await expect(passwordInput).toBeFocused()
     await page.locator('.settingsCloseButton').click()
     await expect(page.locator('.settingsWindow')).toBeHidden()
@@ -274,8 +276,7 @@ test.describe('protected settings subpage reopening', () => {
     await page.locator('.topNav .syncIndicator').click()
     await expect(passwordInput).toBeFocused()
     await expect(themeName).toHaveValue('Unfinished theme')
-    await passwordInput.fill(password)
-    await passwordInput.press('Enter')
+    await unlock(page)
     await expect(page.locator('.section[data-section="sync"]')).toBeVisible()
     await expect(page.locator('.settingsSearchTarget')).toHaveCount(0)
   })
@@ -283,33 +284,24 @@ test.describe('protected settings subpage reopening', () => {
   for (const opener of ['palette', 'keyboard']) {
     test(`a shortcut request replaces a pending search target (${opener})`, async ({ app, page }) => {
       await setWindowSize(app, page, { width: 1400, height: 750 })
-      await goTo(page, 'settings')
-      const passwordInput = page.locator('.settingsPassword').getByLabel('Password', { exact: true })
-      await passwordInput.fill(password)
-      await passwordInput.press('Enter')
+      const passwordInput = await openUnlockedSettings(page)
       const privacy = await goToSettingsSection(page, 'privacy')
       await page.locator('.settingsCloseButton').click()
       await goTo(page, 'settings')
       await expect(passwordInput).toBeFocused()
-      await page.keyboard.press('Control+k')
-      await page.getByRole('combobox', { name: 'Search commands' }).fill('thumbnail preference')
-      await page.getByRole('option', { name: /Thumbnail preference/ }).click()
+      await runCommand(page, 'thumbnail preference', /Thumbnail preference/)
       if (opener === 'palette') {
-        await page.keyboard.press('Control+k')
-        await page.getByRole('combobox', { name: 'Search commands' }).fill('keyboard shortcuts')
-        await page.locator('[role="option"][id$="-app-shortcuts"]').click()
+        await runCommand(page, 'keyboard shortcuts', '-app-shortcuts')
       } else {
         await passwordInput.evaluate(input => input.blur())
         await page.keyboard.press('Shift+?')
       }
-      await passwordInput.fill(password)
-      await passwordInput.press('Enter')
+      await unlock(page)
       await expect(page.locator('.settingsKeyboardShortcutPage')).toBeVisible()
       await expect(page.locator('.settingsSearchTarget')).toHaveCount(0)
       await page.locator('.settingsCloseButton').click()
       await goTo(page, 'settings')
-      await passwordInput.fill(password)
-      await passwordInput.press('Enter')
+      await unlock(page)
       await expect(privacy).toBeVisible()
       await expect(page.locator('.settingsSearchTarget')).toHaveCount(0)
 
@@ -318,26 +310,17 @@ test.describe('protected settings subpage reopening', () => {
       await goTo(page, 'settings')
       await expect(passwordInput).toBeFocused()
       await page.evaluate(() => window.$store.dispatch('showKeyboardShortcutPrompt'))
-      await page.keyboard.press('Control+k')
-      await page.getByRole('combobox', { name: 'Search commands' }).fill('thumbnail preference')
-      await page.getByRole('option', { name: /Thumbnail preference/ }).click()
-      await passwordInput.fill(password)
-      await passwordInput.press('Enter')
+      await runCommand(page, 'thumbnail preference', /Thumbnail preference/)
+      await unlock(page)
       await expect(page.locator('.settingsKeyboardShortcutPage')).toHaveCount(0)
       await expect(page.locator('.settingsSearchTarget')).toContainText('Thumbnail preference')
     })
 
     test(`defers shortcut navigation without discarding a locked draft (${opener})`, async ({ app, page }) => {
       await setWindowSize(app, page, { width: 1400, height: 750 })
-      await goTo(page, 'settings')
-      const passwordInput = page.locator('.settingsPassword').getByLabel('Password', { exact: true })
-      await passwordInput.fill(password)
-      await passwordInput.press('Enter')
+      const passwordInput = await openUnlockedSettings(page)
       const selectedTextColor = await page.locator('body').evaluate(element => getComputedStyle(element).getPropertyValue('--primary-text-color'))
-      await goToSettingsSection(page, 'appearance')
-      await openCustomThemeEditor(page)
-      const themeName = page.locator('.customThemeEditor .themeNameField input')
-      await themeName.fill('Unfinished theme')
+      const themeName = await startThemeDraft(page)
       await page.locator('.customThemeEditor .colorFieldTrigger').first().click()
       const picker = page.locator('.colorPickerPopover')
       await picker.locator('.hexInputControl input').fill('#123456')
@@ -348,9 +331,7 @@ test.describe('protected settings subpage reopening', () => {
       await goTo(page, 'settings')
       await expect(passwordInput).toBeFocused()
       if (opener === 'palette') {
-        await page.keyboard.press('Control+k')
-        await page.getByRole('combobox', { name: 'Search commands' }).fill('keyboard shortcuts')
-        await page.locator('[role="option"][id$="-app-shortcuts"]').click()
+        await runCommand(page, 'keyboard shortcuts', '-app-shortcuts')
       } else {
         await passwordInput.evaluate(input => input.blur())
         await page.keyboard.press('Shift+?')
@@ -364,11 +345,8 @@ test.describe('protected settings subpage reopening', () => {
       await expect(page.getByRole('alert')).toHaveText('Incorrect password')
       await expect(themeName).toHaveValue('Unfinished theme')
       // Cancelling the pending request must still restore the original draft.
-      await page.keyboard.press('Control+k')
-      await page.getByRole('combobox', { name: 'Search commands' }).fill('settings')
-      await page.locator('[role="option"][id$="-settings-root"]').click()
-      await passwordInput.fill(password)
-      await passwordInput.press('Enter')
+      await runCommand(page, 'settings', '-settings-root')
+      await unlock(page)
       await expect(themeName).toBeVisible()
       await expect(themeName).toHaveValue('Unfinished theme')
       // A new request made while locked should execute after a successful unlock.
@@ -378,8 +356,7 @@ test.describe('protected settings subpage reopening', () => {
       await expect(passwordInput).toBeFocused()
       await page.evaluate(() => window.$store.dispatch('showKeyboardShortcutPrompt'))
       await expect(themeName).toHaveValue('Unfinished theme')
-      await passwordInput.fill(password)
-      await passwordInput.press('Enter')
+      await unlock(page)
       await expect(page.locator('.settingsKeyboardShortcutPage')).toBeVisible()
       await expect(themeName).toHaveCount(0)
       await expect.poll(() => page.locator('body').evaluate(element => getComputedStyle(element).getPropertyValue('--primary-text-color'))).toBe(selectedTextColor)
@@ -387,14 +364,8 @@ test.describe('protected settings subpage reopening', () => {
   }
 
   test('keeps keyboard shortcut navigation unavailable while Settings is locked', async ({ page }) => {
-    await goTo(page, 'settings')
-    const passwordInput = page.locator('.settingsPassword').getByLabel('Password', { exact: true })
-    await passwordInput.fill(password)
-    await passwordInput.press('Enter')
-    await goToSettingsSection(page, 'appearance')
-    await openCustomThemeEditor(page)
-    const themeName = page.locator('.customThemeEditor .themeNameField input')
-    await themeName.fill('Unfinished theme')
+    const passwordInput = await openUnlockedSettings(page)
+    const themeName = await startThemeDraft(page)
     await page.locator('.settingsCloseButton').click()
     await expect(page.locator('.settingsWindow')).toBeHidden()
     await goTo(page, 'settings')
@@ -402,8 +373,7 @@ test.describe('protected settings subpage reopening', () => {
     const shortcuts = page.locator('.settingsHeaderActions').getByRole('button', { name: 'Show keyboard shortcuts', exact: true })
     await expect(shortcuts).toHaveCount(0)
     await expect(themeName).toHaveValue('Unfinished theme')
-    await passwordInput.fill(password)
-    await passwordInput.press('Enter')
+    await unlock(page)
     await expect(themeName).toBeVisible()
     await expect(themeName).toHaveValue('Unfinished theme')
     await shortcuts.click()
@@ -412,14 +382,8 @@ test.describe('protected settings subpage reopening', () => {
 
   for (const targetType of ['setting', 'root']) {
     test(`keeps a draft locked until the latest command-palette target can open (${targetType})`, async ({ page }) => {
-      await goTo(page, 'settings')
-      const passwordInput = page.locator('.settingsPassword').getByLabel('Password', { exact: true })
-      await passwordInput.fill(password)
-      await passwordInput.press('Enter')
-      await goToSettingsSection(page, 'appearance')
-      await openCustomThemeEditor(page)
-      const themeName = page.locator('.customThemeEditor .themeNameField input')
-      await themeName.fill('Unfinished theme')
+      const passwordInput = await openUnlockedSettings(page)
+      const themeName = await startThemeDraft(page)
       await page.locator('.settingsCloseButton').click()
       await expect(page.locator('.settingsWindow')).toBeHidden()
       await goTo(page, 'settings')
@@ -434,18 +398,12 @@ test.describe('protected settings subpage reopening', () => {
         await expect(themeName).toHaveValue('Unfinished theme')
       }
       if (targetType === 'root') {
-        await page.keyboard.press('Control+k')
-        const search = page.getByRole('combobox', { name: 'Search commands' })
-        await search.fill('check for updates')
-        await page.getByRole('option', { name: /Check for updates/i }).click()
+        await runCommand(page, 'check for updates', /Check for updates/i)
         await expect(themeName).toHaveValue('Unfinished theme')
-        await page.keyboard.press('Control+k')
-        await page.getByRole('combobox', { name: 'Search commands' }).fill('settings')
-        await page.locator('[role="option"][id$="-settings-root"]').click()
+        await runCommand(page, 'settings', '-settings-root')
         await expect(themeName).toHaveValue('Unfinished theme')
       }
-      await passwordInput.fill(password)
-      await passwordInput.press('Enter')
+      await unlock(page)
       await expect(page.locator('.settingsPassword')).toHaveCount(0)
       if (targetType === 'setting') {
         await expect(page.locator('.settingsSearchTarget')).toContainText('Interface scale')
@@ -480,10 +438,7 @@ test.describe('protected settings subpage reopening', () => {
   })
 
   test('dismisses a teleported prompt when Preferences closes settings', async ({ app, page }) => {
-    await goTo(page, 'settings')
-    const passwordInput = page.locator('.settingsPassword').getByLabel('Password', { exact: true })
-    await passwordInput.fill(password)
-    await passwordInput.press('Enter')
+    const passwordInput = await openUnlockedSettings(page)
     await expect(page.locator('.settingsPassword')).toHaveCount(0)
     const playback = await goToSettingsSection(page, 'channel')
     await playback.getByRole('button', { name: 'Manage saved channels (0)', exact: true }).click()
@@ -498,8 +453,7 @@ test.describe('protected settings subpage reopening', () => {
     await expect(passwordInput).toBeFocused()
     await expect(prompt).toHaveCount(0)
     await expectPromptResourcesReleased(page)
-    await passwordInput.fill(password)
-    await passwordInput.press('Enter')
+    await unlock(page)
     await expect(page.locator('.settingsPassword')).toHaveCount(0)
     await expect(page.locator('.settingsBreadcrumb')).toContainText('Saved channel settings')
     await page.getByRole('button', { name: 'Add subscribed channel', exact: true }).click()
@@ -509,10 +463,7 @@ test.describe('protected settings subpage reopening', () => {
 
   for (const outcome of ['success', 'failure']) {
     test(`dismisses a busy prompt through unlocking while its operation is still pending (${outcome})`, async ({ app, page }) => {
-      await goTo(page, 'settings')
-      const passwordInput = page.locator('.settingsPassword').getByLabel('Password', { exact: true })
-      await passwordInput.fill(password)
-      await passwordInput.press('Enter')
+      const passwordInput = await openUnlockedSettings(page)
       await expect(page.locator('.settingsPassword')).toHaveCount(0)
       const sync = await goToSettingsSection(page, 'sync')
       await page.evaluate(() => {
@@ -552,8 +503,7 @@ test.describe('protected settings subpage reopening', () => {
       await expect(passwordInput).toBeFocused()
       await expect(prompt).toHaveCount(0)
       await expectPromptResourcesReleased(page)
-      await passwordInput.fill(password)
-      await passwordInput.press('Enter')
+      await unlock(page)
       await expect(page.locator('.settingsPassword')).toHaveCount(0)
       await expect(prompt).toHaveCount(0)
       await expectPromptResourcesReleased(page)
@@ -569,10 +519,7 @@ test.describe('protected settings subpage reopening', () => {
   }
 
   test('dismisses a pending account prompt and permits retry after failure', async ({ app, page }) => {
-    await goTo(page, 'settings')
-    const passwordInput = page.locator('.settingsPassword').getByLabel('Password', { exact: true })
-    await passwordInput.fill(password)
-    await passwordInput.press('Enter')
+    const passwordInput = await openUnlockedSettings(page)
     const sync = await goToSettingsSection(page, 'sync')
     await page.evaluate(() => {
       const store = window.$store
@@ -602,8 +549,7 @@ test.describe('protected settings subpage reopening', () => {
     await expect(page.locator('.settingsWindow')).toBeHidden()
     await goTo(page, 'settings')
     await expect(passwordInput).toBeFocused()
-    await passwordInput.fill(password)
-    await passwordInput.press('Enter')
+    await unlock(page)
     await expect(prompt).toHaveCount(0)
     await expectPromptResourcesReleased(page)
     expect(await page.evaluate(() => window.accountDeletionPassword)).toBe('account-password')
@@ -657,10 +603,7 @@ test.describe('protected settings subpage reopening', () => {
           ? { capabilities: { encrypted_sync: 0 } }
           : [])
       }))
-      await goTo(page, 'settings')
-      const passwordInput = page.locator('.settingsPassword').getByLabel('Password', { exact: true })
-      await passwordInput.fill(password)
-      await passwordInput.press('Enter')
+      const passwordInput = await openUnlockedSettings(page)
       const sync = await goToSettingsSection(page, 'sync')
       await page.evaluate(() => {
         const store = window.$store
@@ -686,8 +629,7 @@ test.describe('protected settings subpage reopening', () => {
       const prompt = page.getByRole('dialog', { name: 'Confirm destructive sync?', exact: true })
       await expect(prompt).toHaveCount(0)
       await expectPromptResourcesReleased(page)
-      await passwordInput.fill(password)
-      await passwordInput.press('Enter')
+      await unlock(page)
       await expect(page.locator('.settingsPassword')).toHaveCount(0)
       // Sync stays paused until the user reviews the deletions.
       await expect(prompt).toBeVisible()
@@ -699,10 +641,7 @@ test.describe('protected settings subpage reopening', () => {
 
   for (const picker of ['select', 'color']) {
     test(`dismisses a teleported ${picker} picker when Preferences closes settings`, async ({ app, page }) => {
-      await goTo(page, 'settings')
-      const passwordInput = page.locator('.settingsPassword').getByLabel('Password', { exact: true })
-      await passwordInput.fill(password)
-      await passwordInput.press('Enter')
+      const passwordInput = await openUnlockedSettings(page)
       await expect(page.locator('.settingsPassword')).toHaveCount(0)
       await goToSettingsSection(page, 'appearance')
       await openCustomThemeEditor(page)
@@ -719,8 +658,7 @@ test.describe('protected settings subpage reopening', () => {
       await goTo(page, 'settings')
       await expect(passwordInput).toBeFocused()
       await expect(popup).toHaveCount(0)
-      await passwordInput.fill(password)
-      await passwordInput.press('Enter')
+      await unlock(page)
       await expect(page.locator('.settingsPassword')).toHaveCount(0)
       await expect(editor).toBeVisible()
       await trigger.click()
@@ -729,14 +667,8 @@ test.describe('protected settings subpage reopening', () => {
   }
 
   test('keeps an unsaved theme draft through closing the locked password screen', async ({ app, page }) => {
-    await goTo(page, 'settings')
-    const passwordInput = page.locator('.settingsPassword').getByLabel('Password', { exact: true })
-    await passwordInput.fill(password)
-    await passwordInput.press('Enter')
-    await goToSettingsSection(page, 'appearance')
-    await openCustomThemeEditor(page)
-    const themeName = page.locator('.customThemeEditor .themeNameField input')
-    await themeName.fill('Unfinished theme')
+    const passwordInput = await openUnlockedSettings(page)
+    const themeName = await startThemeDraft(page)
     await toggleSettingsFromPreferences(app)
     await expect(page.locator('.settingsWindow')).toBeHidden()
     await goTo(page, 'settings')
@@ -746,8 +678,7 @@ test.describe('protected settings subpage reopening', () => {
     await page.keyboard.press('Escape')
     await expect(page.locator('.settingsWindow')).toBeHidden()
     await goTo(page, 'settings')
-    await passwordInput.fill(password)
-    await passwordInput.press('Enter')
+    await unlock(page)
     await expect(page.locator('.settingsPassword')).toHaveCount(0)
     await expect(page.locator('.settingsBreadcrumb')).toContainText('Custom theme creator')
     await expect(themeName).toHaveValue('Unfinished theme')
@@ -755,10 +686,7 @@ test.describe('protected settings subpage reopening', () => {
 
   test('keeps Customize navigation and scroll after unlocking again in a narrow window', { tag: '@scale' }, async ({ app, page }) => {
     await setWindowSize(app, page, { width: 500, height: 700 })
-    await goTo(page, 'settings')
-    const passwordInput = page.locator('.settingsPassword').getByLabel('Password', { exact: true })
-    await passwordInput.fill(password)
-    await passwordInput.press('Enter')
+    const passwordInput = await openUnlockedSettings(page)
     await expect(page.locator('.settingsPassword')).toHaveCount(0)
     await openInterfaceCustomizer(page, 'navigation')
     const subpage = page.locator('.selectedItem').first()
@@ -783,8 +711,7 @@ test.describe('protected settings subpage reopening', () => {
     await toggleSettingsFromPreferences(app)
     await expect(passwordInput).toBeFocused()
     await expect(subpage).toBeHidden()
-    await passwordInput.fill(password)
-    await passwordInput.press('Enter')
+    await unlock(page)
     await expect(page.locator('.settingsPassword')).toHaveCount(0)
     await expect(page.locator('.settingsBreadcrumb')).toContainText('Customize navigation')
     await expect(page.locator('.selectedItem').last()).toBeVisible()
@@ -838,9 +765,7 @@ test.describe('settings subpage reopening', () => {
 
   test('opens a command-palette category before compact Settings first mounts', async ({ app, page }) => {
     await setWindowSize(app, page, { width: 375, height: 700 })
-    await page.keyboard.press('Control+k')
-    await page.getByRole('combobox', { name: 'Search commands' }).fill('appearance')
-    await page.locator('[role="option"][id$="-settings-appearance"]').click()
+    await runCommand(page, 'appearance', '-settings-appearance')
     await expect(page.locator('.section[data-section="appearance"]')).toBeVisible()
     await expect(page.locator('.mobileSettingsMenu')).toBeHidden()
   })
@@ -858,9 +783,7 @@ test.describe('settings subpage reopening', () => {
     await expect(page.locator('.settingsContentPane')).toBeHidden()
     await page.locator('.settingsCloseButton').click()
     await expect(page.locator('.settingsWindow')).toBeHidden()
-    await page.keyboard.press('Control+k')
-    await page.getByRole('combobox', { name: 'Search commands' }).fill('appearance')
-    await page.locator('[role="option"][id$="-settings-appearance"]').click()
+    await runCommand(page, 'appearance', '-settings-appearance')
     await expect(page.locator('.section[data-section="appearance"]')).toBeVisible()
   })
 

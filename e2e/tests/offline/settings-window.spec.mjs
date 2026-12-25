@@ -51,6 +51,38 @@ async function expectMinimizeToPreserveSettingsScroll(page) {
   )).toBeLessThanOrEqual(1)
 }
 
+/** Opens Downloads at its bottom in a narrow window. */
+async function openScrolledDownloads(page) {
+  await page.evaluate(() => {
+    localStorage.setItem('opentubex-settings-window-bounds', JSON.stringify({ x: 40, y: 40, width: 400, height: 650 }))
+    for (let index = 1; index <= 8; index++) {
+      window.$store.commit('upsertYtDlpDownload', {
+        id: index,
+        title: `Example download ${index}`,
+        status: 'completed',
+        mode: 'video',
+        availability: 'available',
+        destination: `/tmp/example-download-${index}.webm`,
+        sizeBytes: 1024 * index
+      })
+    }
+  })
+  await goTo(page, 'downloads')
+  const downloadsScroll = page.locator('.settingsDownloadsPage')
+  await downloadsScroll.evaluate(element => { element.scrollTop = element.scrollHeight })
+  await expect.poll(() => downloadsScroll.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+  return downloadsScroll
+}
+
+/** @param {'e' | 'se'} edge */
+async function dragResizeHandle(page, edge, x, y) {
+  const bounds = await page.locator(`.resize-${edge}`).boundingBox()
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(bounds.x + x, bounds.y + y)
+  await page.mouse.up()
+}
+
 async function pressSettingsShortcut(app) {
   await app.electronApp.evaluate(({ BrowserWindow, Menu }) => {
     const browserWindow = BrowserWindow.getAllWindows()[0]
@@ -286,14 +318,8 @@ test.describe('settings', () => {
     const settingsWindow = page.locator('.settingsWindow')
     await expect(settingsWindow).not.toHaveClass(/settings-window-enter-active/)
     const originalBounds = await settingsWindow.boundingBox()
-    const resizeHandle = page.locator('.resize-se')
-    const handleBounds = await resizeHandle.boundingBox()
-
-    await page.mouse.move(handleBounds.x + handleBounds.width / 2, handleBounds.y + handleBounds.height / 2)
-    await page.mouse.down()
     // Shrink to 680px wide, below the 760px desktop layout breakpoint.
-    await page.mouse.move(handleBounds.x - originalBounds.width + 680, handleBounds.y - 180)
-    await page.mouse.up()
+    await dragResizeHandle(page, 'se', -originalBounds.width + 680, -180)
 
     const resizedBounds = await settingsWindow.boundingBox()
     expect(resizedBounds.width).toBeLessThan(originalBounds.width)
@@ -465,65 +491,15 @@ test.describe('settings', () => {
   })
 
   test('clamps the Downloads scroll position when a wider layout becomes shorter', async ({ page }) => {
-    await page.evaluate(() => {
-      localStorage.setItem('opentubex-settings-window-bounds', JSON.stringify({
-        x: 40,
-        y: 40,
-        width: 400,
-        height: 650
-      }))
-      const store = window.$store
-      for (let index = 0; index < 8; index++) {
-        store.commit('upsertYtDlpDownload', {
-          id: index + 1,
-          title: `Responsive download ${index + 1}`,
-          status: 'completed',
-          mode: 'video',
-          availability: 'available',
-          destination: `/tmp/responsive-download-${index + 1}.webm`,
-          sizeBytes: 1024 * (index + 1)
-        })
-      }
-    })
-    await goTo(page, 'downloads')
-    const downloadsScroll = page.locator('.settingsDownloadsPage')
-    await downloadsScroll.evaluate(element => { element.scrollTop = element.scrollHeight })
-    await expect.poll(() => downloadsScroll.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+    const downloadsScroll = await openScrolledDownloads(page)
 
-    const resizeHandle = page.locator('.resize-e')
-    const handleBounds = await resizeHandle.boundingBox()
-    await page.mouse.move(handleBounds.x + handleBounds.width / 2, handleBounds.y + handleBounds.height / 2)
-    await page.mouse.down()
-    await page.mouse.move(handleBounds.x + 600, handleBounds.y + handleBounds.height / 2)
-    await page.mouse.up()
+    await dragResizeHandle(page, 'e', 600, 0)
 
     await expectOverlayScrollRange(downloadsScroll)
   })
 
   test('resets standalone scroll position when switching views', async ({ page }) => {
-    await page.evaluate(() => {
-      localStorage.setItem('opentubex-settings-window-bounds', JSON.stringify({
-        x: 40,
-        y: 40,
-        width: 400,
-        height: 650
-      }))
-      const store = window.$store
-      for (let index = 0; index < 8; index++) {
-        store.commit('upsertYtDlpDownload', {
-          id: index + 1,
-          title: `View switch download ${index + 1}`,
-          status: 'completed',
-          mode: 'video',
-          availability: 'available',
-          destination: `/tmp/view-switch-download-${index + 1}.webm`
-        })
-      }
-    })
-    await goTo(page, 'downloads')
-    const downloadsScroll = page.locator('.settingsDownloadsPage')
-    await downloadsScroll.evaluate(element => { element.scrollTop = element.scrollHeight })
-    await expect.poll(() => downloadsScroll.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+    await openScrolledDownloads(page)
 
     await page.evaluate(() => {
       const store = window.$store
@@ -542,53 +518,24 @@ test.describe('settings', () => {
     await goTo(page, 'settings')
     const settingsWindow = page.locator('.settingsWindow')
     const content = page.locator('.settingsContent')
-    const resizeHandle = page.locator('.resize-se')
     await expect(settingsWindow).not.toHaveClass(/settings-window-enter-active/)
 
-    const originalHandleBounds = await resizeHandle.boundingBox()
-    await page.mouse.move(
-      originalHandleBounds.x + originalHandleBounds.width / 2,
-      originalHandleBounds.y + originalHandleBounds.height / 2
-    )
-    await page.mouse.down()
-    await page.mouse.move(originalHandleBounds.x - 180, originalHandleBounds.y - 180)
-    await page.mouse.up()
+    await dragResizeHandle(page, 'se', -180, -180)
 
     await content.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expect.poll(() => content.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
 
-    const smallerHandleBounds = await resizeHandle.boundingBox()
-    await page.mouse.move(
-      smallerHandleBounds.x + smallerHandleBounds.width / 2,
-      smallerHandleBounds.y + smallerHandleBounds.height / 2
-    )
-    await page.mouse.down()
-    await page.mouse.move(smallerHandleBounds.x + 180, smallerHandleBounds.y + 180)
-    await page.mouse.up()
+    await dragResizeHandle(page, 'se', 180, 180)
 
     await expectOverlayScrollRange(content)
 
-    const restoredHandleBounds = await resizeHandle.boundingBox()
-    await page.mouse.move(
-      restoredHandleBounds.x + restoredHandleBounds.width / 2,
-      restoredHandleBounds.y + restoredHandleBounds.height / 2
-    )
-    await page.mouse.down()
-    await page.mouse.move(restoredHandleBounds.x - 180, restoredHandleBounds.y - 180)
-    await page.mouse.up()
+    await dragResizeHandle(page, 'se', -180, -180)
 
     const menu = page.locator('.settingsMenu')
     await menu.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expect.poll(() => menu.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
 
-    const compactHandleBounds = await resizeHandle.boundingBox()
-    await page.mouse.move(
-      compactHandleBounds.x + compactHandleBounds.width / 2,
-      compactHandleBounds.y + compactHandleBounds.height / 2
-    )
-    await page.mouse.down()
-    await page.mouse.move(compactHandleBounds.x + 180, compactHandleBounds.y + 180)
-    await page.mouse.up()
+    await dragResizeHandle(page, 'se', 180, 180)
 
     await expectOverlayScrollRange(menu)
 

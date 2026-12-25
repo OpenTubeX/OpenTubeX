@@ -14,6 +14,34 @@ function pairingComparisonCode(request) {
   return String(digest.readUInt32BE(0) % 1000000).padStart(6, '0')
 }
 
+/**
+ * Routes the pairing server. `respond` returns the response to a request, or
+ * nothing for the ones it does not know.
+ */
+async function routePairingServer(page, respond) {
+  await page.route(`${PAIRING_SERVER_URL}/**`, async route => {
+    const { pathname } = new URL(route.request().url())
+    await route.fulfill(pathname === '/health'
+      ? { json: { status: 'ok', capabilities: { encrypted_sync: 1, live_sync: 1, key_pairing: 1 } } }
+      : respond(route.request(), pathname) ?? { status: 404 })
+  })
+}
+
+const pairingSession = fields => ({
+  version: 1,
+  account_id: null,
+  approving_device_id: null,
+  expires_at: Date.now() + 120_000,
+  approved: false,
+  ...fields
+})
+
+const recipientFields = request => ({
+  recipient_public_key: request.recipientPublicKey,
+  recipient_device_id: request.recipientDeviceId,
+  recipient_device_name: request.recipientDeviceName
+})
+
 async function disableCamera(page) {
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'mediaDevices', {
@@ -32,10 +60,7 @@ test.describe('settings', () => {
       json: { status: 'ok', privacy_policy_url: 'https://operator.example/privacy', capabilities: {} }
     }))
     await page.route('https://sync.libretube.dev/health', route => route.fulfill({ body: 'OK' }))
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="sync"]').click()
-
-    const syncSection = page.locator('[data-section="sync"]')
+    const syncSection = await goToSettingsSection(page, 'sync')
     await syncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
 
     const privacyPolicy = syncSection.getByRole('link', {
@@ -58,9 +83,7 @@ test.describe('settings', () => {
       json: { capabilities: { encrypted_sync: 1 } }
     }))
     await page.route('https://sync.libretube.dev/health', route => route.fulfill({ body: 'OK' }))
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="sync"]').click()
-    const syncSection = page.locator('[data-section="sync"]')
+    const syncSection = await goToSettingsSection(page, 'sync')
     await syncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
     await expect(syncSection.locator('.error')).toHaveText('Update this server to support encrypted live sync.')
     await expect(syncSection.getByLabel(/Privacy passphrase/)).toBeHidden()
@@ -101,9 +124,7 @@ test.describe('settings', () => {
         await route.fulfill({ json: { revision: 0 } })
       }
     })
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="sync"]').click()
-    const syncSection = page.locator('[data-section="sync"]')
+    const syncSection = await goToSettingsSection(page, 'sync')
     await syncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
     await syncSection.getByRole('combobox', { name: 'Sync server URL' }).fill(serverUrl)
     await syncSection.getByRole('combobox', { name: 'Sync server URL' }).press('Tab')
@@ -165,7 +186,6 @@ test.describe('settings', () => {
   })
 
   test('waits for the device name before creating a secure sync pairing code', async ({ app, page }) => {
-    const serverUrl = 'https://pairing.example'
     let createdSession
     let pendingSession
     let cancelledSessionId
@@ -179,52 +199,25 @@ test.describe('settings', () => {
       }))
     })
 
-    await page.route(`${serverUrl}/**`, async route => {
-      const request = route.request()
-      const url = new URL(request.url())
-      if (url.pathname === '/health') {
-        await route.fulfill({
-          json: {
-            status: 'ok',
-            capabilities: { encrypted_sync: 1, live_sync: 1, key_pairing: 1 }
-          }
-        })
-        return
-      }
-      if (url.pathname === '/v1/pairing' && request.method() === 'POST') {
+    await routePairingServer(page, (request, pathname) => {
+      if (pathname === '/v1/pairing' && request.method() === 'POST') {
         createdSession = request.postDataJSON()
-        pendingSession = {
-          version: 1,
-          id: createdSession.id,
-          account_id: null,
-          recipient_public_key: createdSession.recipient_public_key,
-          recipient_device_id: createdSession.recipient_device_id,
-          recipient_device_name: createdSession.recipient_device_name,
-          approving_device_id: null,
-          expires_at: Date.now() + 120_000,
-          approved: false
-        }
-        await route.fulfill({ status: 201, json: pendingSession })
-        return
+        pendingSession = pairingSession(createdSession)
+        return { status: 201, json: pendingSession }
       }
-      if (url.pathname.startsWith('/v1/pairing/') && request.method() === 'GET') {
-        await route.fulfill({ json: pendingSession })
-        return
+      if (pathname.startsWith('/v1/pairing/') && request.method() === 'GET') {
+        return { json: pendingSession }
       }
-      if (url.pathname.startsWith('/v1/pairing/') && request.method() === 'DELETE') {
-        cancelledSessionId = url.pathname.split('/').at(-1)
+      if (pathname.startsWith('/v1/pairing/') && request.method() === 'DELETE') {
+        cancelledSessionId = pathname.split('/').at(-1)
         cancelledRecipientToken = request.headers()['x-pairing-token']
-        await route.fulfill({ status: 204 })
-        return
+        return { status: 204 }
       }
-      await route.fulfill({ status: 404 })
     })
 
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="sync"]').click()
-    const syncSection = page.locator('[data-section="sync"]')
+    const syncSection = await goToSettingsSection(page, 'sync')
     await syncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
-    await syncSection.getByRole('combobox', { name: 'Sync server URL' }).fill(serverUrl)
+    await syncSection.getByRole('combobox', { name: 'Sync server URL' }).fill(PAIRING_SERVER_URL)
     await syncSection.getByRole('combobox', { name: 'Sync server URL' }).press('Tab')
     const pairButton = syncSection.getByRole('button', { name: 'Pair with an existing device' })
     const loginButton = syncSection.getByRole('button', { name: 'Log in' })
@@ -298,45 +291,19 @@ test.describe('settings', () => {
     let pendingSession
     let pollToken
 
-    await page.route(`${PAIRING_SERVER_URL}/**`, async route => {
-      const request = route.request()
-      const url = new URL(request.url())
-      if (url.pathname === '/health') {
-        await route.fulfill({
-          json: {
-            status: 'ok',
-            capabilities: { encrypted_sync: 1, live_sync: 1, key_pairing: 1 }
-          }
-        })
-        return
-      }
-      if (url.pathname === '/v1/pairing' && request.method() === 'POST') {
+    await routePairingServer(page, (request, pathname) => {
+      if (pathname === '/v1/pairing' && request.method() === 'POST') {
         createdSession = request.postDataJSON()
-        pendingSession = {
-          version: 1,
-          id: createdSession.id,
-          account_id: null,
-          recipient_public_key: createdSession.recipient_public_key,
-          recipient_device_id: createdSession.recipient_device_id,
-          recipient_device_name: createdSession.recipient_device_name,
-          approving_device_id: null,
-          expires_at: Date.now() + 120_000,
-          approved: false
-        }
-        await route.fulfill({ status: 201, json: pendingSession })
-        return
+        pendingSession = pairingSession(createdSession)
+        return { status: 201, json: pendingSession }
       }
-      if (url.pathname === `/v1/pairing/${invite.sessionId}` && request.method() === 'GET') {
+      if (pathname === `/v1/pairing/${invite.sessionId}` && request.method() === 'GET') {
         pollToken = request.headers()['x-pairing-token']
-        await route.fulfill({ json: pendingSession })
-        return
+        return { json: pendingSession }
       }
-      await route.fulfill({ status: 404 })
     })
 
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="sync"]').click()
-    const syncSection = page.locator('[data-section="sync"]')
+    const syncSection = await goToSettingsSection(page, 'sync')
     await syncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
     await syncSection.getByRole('combobox', { name: 'Sync server URL' }).fill(PAIRING_SERVER_URL)
     await syncSection.getByRole('combobox', { name: 'Sync server URL' }).press('Tab')
@@ -374,10 +341,7 @@ test.describe('settings', () => {
       syncRequests.push(route.request().url())
       await route.fulfill({ status: 200, body: 'OK' })
     })
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="sync"]').click()
-
-    const syncSection = page.locator('[data-section="sync"]')
+    const syncSection = await goToSettingsSection(page, 'sync')
     await expect(syncSection.getByLabel('Enable sync')).not.toBeChecked()
     await expect(syncSection.getByRole('combobox', { name: 'Sync server URL' })).toHaveCount(0)
     // Give an unwanted server check time to start.
@@ -387,8 +351,6 @@ test.describe('settings', () => {
 })
 
 test.describe('secure pairing manual entry', () => {
-  const serverUrl = 'https://pairing.example'
-
   test.use({
     seed: {
       settings: {
@@ -402,7 +364,7 @@ test.describe('secure pairing manual entry', () => {
           Buffer.from(JSON.stringify({ sub: PAIRING_ACCOUNT_ID, exp: 4102444800 })).toString('base64url'),
           'signature'
         ].join('.'),
-        syncServerUrl: serverUrl,
+        syncServerUrl: PAIRING_SERVER_URL,
         syncServerUsername: 'pairing-user'
       }
     }
@@ -413,7 +375,7 @@ test.describe('secure pairing manual entry', () => {
     let approvedPayload
     const request = {
       version: 1,
-      origin: serverUrl,
+      origin: PAIRING_SERVER_URL,
       sessionId: 'ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8',
       recipientPublicKey: 'sfG4QN56MkGwJ0jPmwW3TcjF6EUSmHOIF712qo6-jCs',
       recipientDeviceId: 'MDEyMzQ1Njc4OTo7PD0-Pw',
@@ -422,48 +384,18 @@ test.describe('secure pairing manual entry', () => {
     }
     const pairingCode = `opentubex-pairing:${Buffer.from(JSON.stringify(request)).toString('base64url')}`
 
-    await page.route(`${serverUrl}/**`, async route => {
-      const url = new URL(route.request().url())
-      if (url.pathname === '/health') {
-        await route.fulfill({
-          json: {
-            status: 'ok',
-            capabilities: { encrypted_sync: 1, live_sync: 1, key_pairing: 1 }
-          }
-        })
-        return
+    await routePairingServer(page, (received, pathname) => {
+      if (pathname === `/v1/pairing/${request.sessionId}/claim`) {
+        return { json: { session: pairingSession({ ...recipientFields(request), id: request.sessionId, account_id: accountId }), jwt: 'fresh.pairing.token' } }
       }
-      if (url.pathname === `/v1/pairing/${request.sessionId}/claim`) {
-        await route.fulfill({
-          json: {
-            session: {
-              version: request.version,
-              id: request.sessionId,
-              account_id: accountId,
-              recipient_public_key: request.recipientPublicKey,
-              recipient_device_id: request.recipientDeviceId,
-              recipient_device_name: request.recipientDeviceName,
-              approving_device_id: null,
-              expires_at: Date.now() + 120_000,
-              approved: false
-            },
-            jwt: 'fresh.pairing.token'
-          }
-        })
-        return
+      if (pathname === `/v1/pairing/${request.sessionId}` &&
+          received.method() === 'PUT') {
+        approvedPayload = received.postDataJSON()
+        return { status: 204 }
       }
-      if (url.pathname === `/v1/pairing/${request.sessionId}` &&
-          route.request().method() === 'PUT') {
-        approvedPayload = route.request().postDataJSON()
-        await route.fulfill({ status: 204 })
-        return
-      }
-      await route.fulfill({ status: 404 })
     })
 
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="sync"]').click()
-    const syncSection = page.locator('[data-section="sync"]')
+    const syncSection = await goToSettingsSection(page, 'sync')
     await expect(syncSection.getByText('Enhanced privacy is enabled.')).toBeVisible()
 
     await disableCamera(page)
@@ -475,7 +407,7 @@ test.describe('secure pairing manual entry', () => {
     await dialog.getByRole('textbox', { name: 'Pairing code' }).fill(pairingCode)
     await dialog.getByRole('button', { name: 'Check code' }).click()
 
-    await expect(dialog.getByText(serverUrl, { exact: true })).toBeVisible()
+    await expect(dialog.getByText(PAIRING_SERVER_URL, { exact: true })).toBeVisible()
     await expect(dialog.getByText('Window B', { exact: true })).toBeVisible()
     await dialog.getByRole('button', { name: 'Approve pairing' }).click()
     await expect(dialog.locator('.pairingVerificationCode')).toHaveText(/^\d{6}$/)
@@ -497,61 +429,24 @@ test.describe('secure pairing manual entry', () => {
     const pollTokens = []
     let approvedPayload
 
-    function session(overrides = {}) {
-      return {
-        version: 1,
-        id: invite.sessionId,
-        account_id: null,
-        recipient_public_key: recipient.recipientPublicKey,
-        recipient_device_id: recipient.recipientDeviceId,
-        recipient_device_name: recipient.recipientDeviceName,
-        approving_device_id: null,
-        expires_at: Date.now() + 120_000,
-        approved: false,
-        ...overrides
-      }
-    }
+    const session = overrides => pairingSession({ ...recipientFields(recipient), id: invite.sessionId, ...overrides })
 
-    await page.route(`${serverUrl}/**`, async route => {
-      const request = route.request()
-      const url = new URL(request.url())
-      if (url.pathname === '/health') {
-        await route.fulfill({
-          json: {
-            status: 'ok',
-            capabilities: { encrypted_sync: 1, live_sync: 1, key_pairing: 1 }
-          }
-        })
-        return
-      }
-      if (invite && url.pathname === `/v1/pairing/${invite.sessionId}` && request.method() === 'GET') {
+    await routePairingServer(page, (request, pathname) => {
+      if (invite && pathname === `/v1/pairing/${invite.sessionId}` && request.method() === 'GET') {
         pollTokens.push(request.headers()['x-pairing-token'])
-        if (registered) await route.fulfill({ json: session() })
-        else await route.fulfill({ status: 404, body: 'pairing session not found or expired' })
-        return
+        return registered ? { json: session() } : { status: 404, body: 'pairing session not found or expired' }
       }
-      if (invite && url.pathname === `/v1/pairing/${invite.sessionId}/claim`) {
-        expect(request.postDataJSON()).toMatchObject({
-          recipient_public_key: recipient.recipientPublicKey,
-          recipient_device_id: recipient.recipientDeviceId,
-          recipient_device_name: recipient.recipientDeviceName
-        })
-        await route.fulfill({
-          json: { session: session({ account_id: accountId }), jwt: 'fresh.pairing.token' }
-        })
-        return
+      if (invite && pathname === `/v1/pairing/${invite.sessionId}/claim`) {
+        expect(request.postDataJSON()).toMatchObject(recipientFields(recipient))
+        return { json: { session: session({ account_id: accountId }), jwt: 'fresh.pairing.token' } }
       }
-      if (invite && url.pathname === `/v1/pairing/${invite.sessionId}` && request.method() === 'PUT') {
+      if (invite && pathname === `/v1/pairing/${invite.sessionId}` && request.method() === 'PUT') {
         approvedPayload = request.postDataJSON()
-        await route.fulfill({ status: 204 })
-        return
+        return { status: 204 }
       }
-      await route.fulfill({ status: 404 })
     })
 
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="sync"]').click()
-    const syncSection = page.locator('[data-section="sync"]')
+    const syncSection = await goToSettingsSection(page, 'sync')
     await expect(syncSection.getByText('Enhanced privacy is enabled.')).toBeVisible()
     await disableCamera(page)
 
@@ -570,7 +465,7 @@ test.describe('secure pairing manual entry', () => {
       'base64url'
     ).toString())
     expect(Object.keys(invite)).toEqual(['version', 'origin', 'sessionId', 'pairingSecret', 'recipientToken', 'accountId'])
-    expect(invite.origin).toBe(serverUrl)
+    expect(invite.origin).toBe(PAIRING_SERVER_URL)
     expect(invite.accountId).toBe(accountId)
 
     await expect.poll(() => pollTokens.length).toBeGreaterThan(0)
@@ -586,6 +481,17 @@ test.describe('secure pairing manual entry', () => {
     expect(JSON.stringify(approvedPayload)).not.toMatch(/fresh\.pairing\.token|pairing-user/)
   })
 })
+
+async function routeOidcDeletion(page) {
+  await page.route('https://sync.example/**', async (route) => {
+    const { pathname } = new URL(route.request().url())
+    await route.fulfill({
+      json: pathname === '/v1/account/oidc/delete'
+        ? { authorization_url: 'https://auth.example/authorize' }
+        : pathname === '/health' ? { status: 'ok', capabilities: {} } : []
+    })
+  })
+}
 
 test.describe('sync settings', () => {
   test.use({
@@ -617,10 +523,7 @@ test.describe('sync settings', () => {
       }
       return route.fulfill({ status: 404 })
     })
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="sync"]').click()
-
-    const syncSection = page.locator('[data-section="sync"]')
+    const syncSection = await goToSettingsSection(page, 'sync')
     const username = syncSection.getByLabel('Username')
     await syncSection.getByRole('button', { name: 'Disconnect' }).click()
     await expect(username).toBeEnabled()
@@ -691,8 +594,7 @@ test.describe('sync settings', () => {
       return route.fulfill({ status: 200, body: 'OK' })
     })
 
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="sync"]').click()
+    await goToSettingsSection(page, 'sync')
     await credentialedRequest
     await page.waitForTimeout(100)
     expect(downgradedRequests).toBe(0)
@@ -744,10 +646,7 @@ test.describe('sync settings', () => {
         await route.fulfill({ status: 500, body: 'Sync failed' })
       }
     })
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="sync"]').click()
-
-    const syncSection = page.locator('[data-section="sync"]')
+    const syncSection = await goToSettingsSection(page, 'sync')
     await syncSection.getByRole('button', { name: 'Sync now' }).click()
     await expect(syncSection.locator('.error')).toHaveText('Sync failed')
     await page.waitForTimeout(250)
@@ -799,10 +698,7 @@ test.describe('sync settings', () => {
       await syncRequestPending
       await route.fulfill({ status: 200, json: [] })
     })
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="sync"]').click()
-
-    const syncSection = page.locator('[data-section="sync"]')
+    const syncSection = await goToSettingsSection(page, 'sync')
     await syncSection.getByRole('button', { name: 'Sync now' }).click()
     await syncRequestRequested
     await syncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
@@ -888,9 +784,7 @@ test.describe('sync settings', () => {
       await route.fulfill({ status: 200, json: { jwt: 'late-token' } }).catch(() => {})
     })
 
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="sync"]').click()
-    const syncSection = page.locator('[data-section="sync"]')
+    const syncSection = await goToSettingsSection(page, 'sync')
     await syncSection.getByRole('button', { name: 'Disconnect' }).click()
     await syncSection.getByLabel('Username').fill('sync-user')
     await syncSection.getByLabel('Password', { exact: true }).fill('sync-password')
@@ -920,10 +814,7 @@ test.describe('sync settings', () => {
         await route.fulfill({ status: 401, body: 'Invalid credentials' })
       }
     })
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="sync"]').click()
-
-    const syncSection = page.locator('[data-section="sync"]')
+    const syncSection = await goToSettingsSection(page, 'sync')
     await syncSection.getByRole('button', { name: 'Disconnect' }).click()
     await expect(syncSection.getByLabel('Username')).toBeEnabled()
     await syncSection.getByLabel('Username').fill('sync-user')
@@ -1026,10 +917,7 @@ test.describe('sync settings', () => {
           await route.fulfill({ status: 200, json: { revision: 0 } })
         }
       })
-      await goTo(page, 'settings')
-      await page.locator('.settingsMenu [data-section="sync"]').click()
-
-      const syncSection = page.locator('[data-section="sync"]')
+      const syncSection = await goToSettingsSection(page, 'sync')
       await syncSection.getByRole('button', { name: 'Sync now' }).click()
       await expect(syncSection.locator('.error')).toHaveText(
         'Sync server session expired. Sign in again to resume syncing.'
@@ -1458,16 +1346,7 @@ test.describe('OIDC sync login', () => {
 
     test('cancels a deletion that waits for the browser', async ({ app, page }) => {
       const externalLinks = await recordExternalLinks(app)
-      await page.route('https://sync.example/**', async (route) => {
-        const { pathname } = new URL(route.request().url())
-        if (pathname === '/v1/account/oidc/delete') {
-          await route.fulfill({ json: { authorization_url: 'https://auth.example/authorize' } })
-        } else if (pathname === '/health') {
-          await route.fulfill({ json: { status: 'ok', capabilities: {} } })
-        } else {
-          await route.fulfill({ json: [] })
-        }
-      })
+      await routeOidcDeletion(page)
       const section = await goToSettingsSection(page, 'sync')
       const dialog = page.getByRole('dialog', { name: 'Delete sync account?' })
       const waiting = dialog.getByText('Continue in your browser. OpenTubeX resumes when you are done.')
@@ -1493,16 +1372,7 @@ test.describe('OIDC sync login', () => {
 
     test('keeps the account when the provider did not confirm the deletion', async ({ app, page }) => {
       const externalLinks = await recordExternalLinks(app)
-      await page.route('https://sync.example/**', async (route) => {
-        const { pathname } = new URL(route.request().url())
-        if (pathname === '/v1/account/oidc/delete') {
-          await route.fulfill({ json: { authorization_url: 'https://auth.example/authorize' } })
-        } else if (pathname === '/health') {
-          await route.fulfill({ json: { status: 'ok', capabilities: {} } })
-        } else {
-          await route.fulfill({ json: [] })
-        }
-      })
+      await routeOidcDeletion(page)
       const section = await goToSettingsSection(page, 'sync')
       await section.getByRole('button', { name: 'Delete sync account' }).click()
       const dialog = page.getByRole('dialog', { name: 'Delete sync account?' })
