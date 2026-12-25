@@ -116,7 +116,7 @@
           :aria-controls="`${homeTabsId}-panel`"
           :tabindex="activeTab === tab.id ? 0 : -1"
           @click="selectTab(tab.id)"
-          @keydown.left.right.home.end.prevent="focusAdjacentTab($event, tab.id)"
+          @keydown.left.right.home.end="focusAdjacentTab($event, tab.id)"
         >
           <FtIcon
             :icon="tab.icon"
@@ -1026,6 +1026,9 @@ function selectTab(id) {
  * @param {string} id the focused tab
  */
 function focusAdjacentTab(event, id) {
+  // Alt+Left and Alt+Right navigate back and forward
+  if (event.altKey) return
+  event.preventDefault()
   const ids = homeTabs.value.map(tab => tab.id)
   const index = ids.indexOf(id)
   const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
