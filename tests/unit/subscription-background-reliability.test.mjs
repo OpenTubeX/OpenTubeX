@@ -14,48 +14,18 @@ test('publication labels recognize capitalized time units', () => {
   assert.ok(published >= before - 7200000 && published <= Date.now() - 7200000)
 })
 
-test('restart removes abandoned temporary slots without deleting committed results', async () => {
+test('restart removes abandoned temporary slots without deleting committed results', async t => {
   const directory = await mkdtemp(path.join(tmpdir(), 'background-temp-cleanup-'))
-  try {
-    await createSubscriptionBackgroundResults(directory).save({ kind: 'channel', profileId: 'all', feedType: 'videos', channelId: 'UCtest', timestamp: 100, payload: { entries: [] } })
-    const [committed] = await readdir(directory)
-    await writeFile(path.join(directory, committed + '.tmp'), 'incomplete')
-    assert.equal((await createSubscriptionBackgroundResults(directory).next()).channelId, 'UCtest')
-    assert.deepEqual(await readdir(directory), [committed])
-  } finally { await rm(directory, { recursive: true, force: true }) }
+  t.after(() => rm(directory, { recursive: true, force: true }))
+  await createSubscriptionBackgroundResults(directory).save({ kind: 'channel', profileId: 'all', feedType: 'videos', channelId: 'UCtest', timestamp: 100, payload: { entries: [] } })
+  const [committed] = await readdir(directory)
+  await writeFile(path.join(directory, committed + '.tmp'), 'incomplete')
+  assert.equal((await createSubscriptionBackgroundResults(directory).next()).channelId, 'UCtest')
+  assert.deepEqual(await readdir(directory), [committed])
 })
 
-test('desktop transport supports a configured HTTP instance and rejects non-HTTP schemes', async () => {
-  let receive
-  class Worker extends EventEmitter {
-    postMessage(message) {
-      if (message.method) queueMicrotask(() => this.emit('message', { id: message.id, value: null }))
-      else if (message.type === 'response') receive(message)
-    }
-
-    kill() { this.emit('exit') }
-  }
-  const worker = new Worker()
-  const requests = []
-  const { createSubscriptionBackgroundService } = await loadModule('src/main/subscriptionBackground.js', {
-    utilityProcess: { fork: () => worker },
-    net: { isOnline: () => true, fetch: async url => { requests.push(url); return { ok: true, body: [Buffer.from('feed')] } } }
-  })
-  const service = createSubscriptionBackgroundService('/fixture/data')
-  try {
-    await service.configure({ enabled: true })
-    for (const url of ['http://127.0.0.1:3000/api/v1/channels/UCtest/videos', 'https://instance.example/feed', 'file:///etc/passwd']) {
-      const response = new Promise(resolve => { receive = resolve })
-      worker.emit('message', { type: 'fetch', id: url, request: { url } })
-      const result = await response
-      if (url.startsWith('file:')) assert.ok(result.error)
-      else assert.equal(result.text, 'feed', result.error)
-    }
-    assert.equal(requests.length, 2)
-  } finally { service.stop() }
-})
-
-async function serviceFixture(timers) {
+/** The background service and its worker processes, which answer every request. */
+async function serviceFixture(t, stand) {
   const children = []
   class Worker extends EventEmitter {
     messages = []
@@ -68,77 +38,89 @@ async function serviceFixture(timers) {
   }
   const { createSubscriptionBackgroundService } = await loadModule('src/main/subscriptionBackground.js', {
     existsSync: () => true,
-    ...timers,
     utilityProcess: { fork() { const child = new Worker(); children.push(child); return child } },
-    net: { isOnline: () => true }
+    net: { isOnline: () => true },
+    ...stand
   })
-  return { service: createSubscriptionBackgroundService('/fixture/data'), children }
+  const service = createSubscriptionBackgroundService('/fixture/data')
+  t.after(() => service.stop())
+  return { service, children }
 }
 
-test('foreground processing releases its idle utility after a background-state notification', async () => {
+test('desktop transport supports a configured HTTP instance and rejects non-HTTP schemes', async t => {
+  const requests = []
+  const { service, children } = await serviceFixture(t, {
+    net: { isOnline: () => true, fetch: async url => { requests.push(url); return { ok: true, body: [Buffer.from('feed')] } } }
+  })
+  await service.configure({ enabled: true })
+  const [worker] = children
+  for (const url of ['http://127.0.0.1:3000/api/v1/channels/UCtest/videos', 'https://instance.example/feed', 'file:///etc/passwd']) {
+    worker.emit('message', { type: 'fetch', id: url, request: { url } })
+    await new Promise(resolve => setImmediate(resolve))
+    const result = worker.messages.at(-1)
+    assert.deepEqual([result.type, result.id], ['response', url])
+    if (url.startsWith('file:')) assert.ok(result.error)
+    else assert.equal(result.text, 'feed', result.error)
+  }
+  assert.equal(requests.length, 2)
+})
+
+test('foreground processing releases its idle utility after a background-state notification', async t => {
   const timers = new Map()
-  const { service, children } = await serviceFixture({
+  const { service, children } = await serviceFixture(t, {
     setTimeout(callback, delay) { const handle = {}; timers.set(handle, { callback, delay }); return handle },
     clearTimeout: handle => timers.delete(handle),
   })
-  try {
-    await service.processFeed({ format: 'rss', text: '<feed/>' })
-    await service.setBackground(false)
-    assert.equal(timers.size, 1)
-    const [idle] = timers.values()
-    assert.equal(idle.delay, 15_000)
-    idle.callback()
-    assert.equal(children[0].killed, true)
-    await service.processFeed({ format: 'rss', text: '<feed/>' })
-    assert.equal(children.length, 2)
-  } finally { service.stop() }
+  await service.processFeed({ format: 'rss', text: '<feed/>' })
+  await service.setBackground(false)
+  assert.equal(timers.size, 1)
+  const [idle] = timers.values()
+  assert.equal(idle.delay, 15_000)
+  idle.callback()
+  assert.equal(children[0].killed, true)
+  await service.processFeed({ format: 'rss', text: '<feed/>' })
+  assert.equal(children.length, 2)
 })
 
-test('draining results after a worker crash restores configuration before any concurrent operations', async () => {
-  const { service, children } = await serviceFixture()
-  try {
-    const configuration = { enabled: true, profiles: [], intervals: {} }
-    await service.configure(configuration)
-    await service.setBackground(true)
-    children[0].emit('exit')
-    await Promise.all([service.next(), service.completed({ profileId: 'all' })])
-    assert.equal(children.length, 2)
-    assert.deepEqual(children[1].messages.slice(0, 2).map(message => message.method), ['configure', 'background'])
-    assert.deepEqual(children[1].messages[0].value, configuration)
-    assert.equal(children[1].messages[1].value, true)
-  } finally { service.stop() }
+test('draining results after a worker crash restores configuration before any concurrent operations', async t => {
+  const { service, children } = await serviceFixture(t)
+  const configuration = { enabled: true, profiles: [], intervals: {} }
+  await service.configure(configuration)
+  await service.setBackground(true)
+  children[0].emit('exit')
+  await Promise.all([service.next(), service.completed({ profileId: 'all' })])
+  assert.equal(children.length, 2)
+  assert.deepEqual(children[1].messages.slice(0, 2).map(message => message.method), ['configure', 'background'])
+  assert.deepEqual(children[1].messages[0].value, configuration)
+  assert.equal(children[1].messages[1].value, true)
 })
 
-test('the upload channel set reaches the worker and is restored after a crash', async () => {
-  const { service, children } = await serviceFixture()
-  try {
-    const uploads = { enabled: true, channels: { UCtest: { feedTypes: ['videos'] } } }
-    await service.configureUploads(uploads)
-    assert.equal(children.length, 0, 'The configuration alone does not start a worker')
-    await service.configure({ enabled: true, profiles: [], intervals: {} })
-    assert.deepEqual(children[0].messages.slice(0, 3).map(message => message.method), ['configureUploads', 'configure', 'background'])
-    assert.equal(children[0].messages[0].value, uploads)
-    await service.configureUploads({ enabled: false })
-    assert.equal(children[0].messages.at(-1).method, 'configureUploads')
-    children[0].emit('exit')
-    await service.next()
-    assert.deepEqual(children[1].messages.slice(0, 3).map(message => message.method), ['configureUploads', 'configure', 'background'])
-    assert.deepEqual(children[1].messages[0].value, { enabled: false })
-  } finally { service.stop() }
+test('the upload channel set reaches the worker and is restored after a crash', async t => {
+  const { service, children } = await serviceFixture(t)
+  const uploads = { enabled: true, channels: { UCtest: { feedTypes: ['videos'] } } }
+  await service.configureUploads(uploads)
+  assert.equal(children.length, 0, 'The configuration alone does not start a worker')
+  await service.configure({ enabled: true, profiles: [], intervals: {} })
+  assert.deepEqual(children[0].messages.slice(0, 3).map(message => message.method), ['configureUploads', 'configure', 'background'])
+  assert.equal(children[0].messages[0].value, uploads)
+  await service.configureUploads({ enabled: false })
+  assert.equal(children[0].messages.at(-1).method, 'configureUploads')
+  children[0].emit('exit')
+  await service.next()
+  assert.deepEqual(children[1].messages.slice(0, 3).map(message => message.method), ['configureUploads', 'configure', 'background'])
+  assert.deepEqual(children[1].messages[0].value, { enabled: false })
 })
 
-test('a worker started by feed processing before the scheduler configuration still gets the upload channels', async () => {
-  const { service, children } = await serviceFixture()
-  try {
-    const uploads = { enabled: true, channels: { UCtest: { feedTypes: ['videos'] } } }
-    await service.configureUploads(uploads)
-    await service.processFeed({ format: 'rss', text: '<feed/>' })
-    assert.deepEqual(children[0].messages.map(message => message.method), ['configureUploads', 'processFeed'])
-    assert.equal(children[0].messages[0].value, uploads)
-    await service.configure({ enabled: true, profiles: [], intervals: {} })
-    assert.deepEqual(children[0].messages.slice(2).map(message => message.method), ['configure', 'background'])
-    assert.equal(children.length, 1)
-  } finally { service.stop() }
+test('a worker started by feed processing before the scheduler configuration still gets the upload channels', async t => {
+  const { service, children } = await serviceFixture(t)
+  const uploads = { enabled: true, channels: { UCtest: { feedTypes: ['videos'] } } }
+  await service.configureUploads(uploads)
+  await service.processFeed({ format: 'rss', text: '<feed/>' })
+  assert.deepEqual(children[0].messages.map(message => message.method), ['configureUploads', 'processFeed'])
+  assert.equal(children[0].messages[0].value, uploads)
+  await service.configure({ enabled: true, profiles: [], intervals: {} })
+  assert.deepEqual(children[0].messages.slice(2).map(message => message.method), ['configure', 'background'])
+  assert.equal(children.length, 1)
 })
 
 test('the worker reports uploads only for feeds with notifications turned on', async () => {
