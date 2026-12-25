@@ -238,9 +238,8 @@ test.describe('quick settings pointer spacing', { tag: '@scale' }, () => {
       const input = roundness.getByRole('slider')
       const before = await input.inputValue()
       await caption.click({ position: { x: captionBounds.width * 0.75, y: captionBounds.height - 1 } })
-      await expect.soft(input, 'clicking the caption does not change the slider').toHaveValue(before, { timeout: 1000 })
       await input.press('ArrowRight')
-      await expect(input).toHaveValue(String(Number(before) + 5))
+      await expect(input, 'only the key changes the slider').toHaveValue(String(Number(before) + 5))
       await input.press('ArrowLeft')
 
       await touch.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })

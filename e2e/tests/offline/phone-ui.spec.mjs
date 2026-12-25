@@ -12,6 +12,28 @@ async function expectNoScrollbarOverflow(scroller) {
 }
 
 /** @param {import('@playwright/test').Locator} toolbar */
+/**
+ * Shrinks the visible viewport that a sheet fits itself into, as the keyboard or
+ * split screen does, checks that `last` can be reached, and restores the height.
+ */
+async function expectScrollsOnShortScreen(page, list, height, last) {
+  // Electron windows cannot get short enough
+  await page.evaluate(height => document.documentElement.style.setProperty('--phone-viewport-height', `${height}px`), height)
+  await expect(list.locator('.os-scrollbar-vertical')).toHaveCount(1)
+  await expect.poll(() => list.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true)
+  await list.evaluate(element => { element.scrollTop = element.scrollHeight })
+  await expectScrollAtRenderedEnd(list)
+  expect(await list.evaluate((element, last) => {
+    const item = element.querySelector(last).getBoundingClientRect()
+    const viewport = element.getBoundingClientRect()
+    return item.top >= viewport.top - 0.5 && item.bottom <= viewport.bottom + 0.5
+  }, last)).toBe(true)
+
+  // The viewport tracking restores the full height on the next resize
+  await page.evaluate(() => window.dispatchEvent(new Event('resize')))
+  await expectNoScrollbarOverflow(list)
+}
+
 function getToolbarLayout(toolbar) {
   return toolbar.evaluate(element => {
     const card = element.closest('.watchVideoInfo')
@@ -251,23 +273,7 @@ test.describe('phone UI', () => {
     const sheet = page.locator('dialog[open]')
     const list = sheet.locator('.moreActionsList')
     await expect(list).toBeVisible()
-    // Electron windows cannot get short enough, so shrink the visible viewport
-    // the sheet fits itself into, as the keyboard or split screen does
-    await page.evaluate(() => document.documentElement.style.setProperty('--phone-viewport-height', '240px'))
-    await expect(list.locator('.os-scrollbar-vertical')).toHaveCount(1)
-    await expect.poll(() => list.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true)
-    await list.evaluate(element => { element.scrollTop = element.scrollHeight })
-    await expectScrollAtRenderedEnd(list)
-    // The last action is fully reachable inside the sheet
-    expect(await list.evaluate(element => {
-      const last = element.querySelector('.moreAction:last-of-type').getBoundingClientRect()
-      const viewport = element.getBoundingClientRect()
-      return last.top >= viewport.top - 0.5 && last.bottom <= viewport.bottom + 0.5
-    })).toBe(true)
-
-    // The viewport tracking restores the full height on the next resize
-    await page.evaluate(() => window.dispatchEvent(new Event('resize')))
-    await expectNoScrollbarOverflow(list)
+    await expectScrollsOnShortScreen(page, list, 240, '.moreAction:last-of-type')
 
     const actions = list.locator('.moreAction')
     // Leave room for about two actions, as the keyboard or split screen does
@@ -304,24 +310,9 @@ test.describe('phone UI', () => {
     await comments.getByRole('button', { name: 'Filter loaded comments', exact: true }).click()
     const list = page.getByRole('dialog', { name: 'Comment filters', exact: true }).locator('.commentFilterSheet')
     await expect(list).toBeVisible()
-    // Shrink the visible viewport the sheet fits itself into, as the keyboard or split screen does.
     // Leave room for the last filter below the header, whose touch targets keep their size at
     // fractional UI scales.
-    await page.evaluate(() => document.documentElement.style.setProperty('--phone-viewport-height', '210px'))
-    await expect(list.locator('.os-scrollbar-vertical')).toHaveCount(1)
-    await expect.poll(() => list.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true)
-    await list.evaluate(element => { element.scrollTop = element.scrollHeight })
-    await expectScrollAtRenderedEnd(list)
-    // The last filter is fully reachable inside the sheet
-    expect(await list.evaluate(element => {
-      const last = element.querySelector('button:last-of-type').getBoundingClientRect()
-      const viewport = element.getBoundingClientRect()
-      return last.top >= viewport.top - 0.5 && last.bottom <= viewport.bottom + 0.5
-    })).toBe(true)
-
-    // The viewport tracking restores the full height on the next resize
-    await page.evaluate(() => window.dispatchEvent(new Event('resize')))
-    await expectNoScrollbarOverflow(list)
+    await expectScrollsOnShortScreen(page, list, 210, 'button:last-of-type')
   })
 
   test('opens chapters and transcript as independent sheets', async ({ app, page }) => {

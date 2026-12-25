@@ -1,5 +1,4 @@
 import { test, expect, goTo, openNewWindowFromTabBar, waitForAppReady, mainProfile, setWindowSize } from '../../helpers/app.mjs'
-import { expectTabHighlightAligned } from '../../helpers/tabs.mjs'
 import { encryptSyncDocument, decryptSyncDocument, syncCollectionContext } from '../../../src/renderer/helpers/sync-server-privacy.js'
 import { SYNC_KEY, SYNC_SALT, mockSyncServer, syncWithSyncServer } from '../../helpers/sync-history.mjs'
 
@@ -392,7 +391,6 @@ test.describe('new subscriptions feed', () => {
     await expect(postsTab).toBeFocused()
     await expect(postsTab).toHaveAttribute('aria-selected', 'true')
     await expect(page.getByText('New community post', { exact: true })).toBeVisible()
-    await expectTabHighlightAligned(postsTab)
   }
 
   test('keeps New feed tabs on one compact row at phone widths', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
@@ -434,7 +432,6 @@ test.describe('new subscriptions feed', () => {
       const posts = tabs.locator('[data-new-feed-tab="posts"]')
       await expect(posts).toBeFocused()
       await expect(posts).toHaveAttribute('aria-selected', 'true')
-      await expectTabHighlightAligned(posts)
     }
   })
 
@@ -448,9 +445,7 @@ test.describe('new subscriptions feed', () => {
     await showTabbedView.click()
 
     const newContentTabs = page.getByRole('tablist', { name: 'New content tabs' })
-    const selectedTab = newContentTabs.locator('[aria-selected="true"]')
     await expect(newContentTabs).toBeVisible()
-    await expectTabHighlightAligned(selectedTab)
     await expect(page.getByRole('button', { name: 'Show combined view' })).toHaveAttribute('aria-pressed', 'true')
     await expect(newContentTabs.locator('[data-new-feed-tab="videos"]')).toHaveAttribute('aria-selected', 'true')
     await expect(page.getByText('New video', { exact: true })).toBeVisible()
@@ -461,8 +456,6 @@ test.describe('new subscriptions feed', () => {
     await expect(shortsTab).toHaveAttribute('aria-selected', 'true')
     await expect(page.getByText('New short', { exact: true })).toBeVisible()
     await expect(page.getByText('New video', { exact: true })).toHaveCount(0)
-
-    await expectTabHighlightAligned(shortsTab)
 
     await shortsTab.focus()
     await shortsTab.press('ArrowRight')

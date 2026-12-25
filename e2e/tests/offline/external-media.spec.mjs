@@ -2494,16 +2494,13 @@ test('plays a non-YouTube URL and shows the available yt-dlp metadata', async ({
   })
   await routeDemoMedia(page)
   await page.route('https://videos.example.test/favicon.ico*', route => fulfillVisualFixture(route, 'avatar'))
-  await page.route(avatarUrl, route => route.fulfill({
-    contentType: 'image/png',
-    headers: { 'access-control-allow-origin': '*' },
-    body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQMAAAAl21bKAAAAA1BMVEUzZpk7I4HSAAAACklEQVQI12NgAAAAAgAB4iG8MwAAAABJRU5ErkJggg==', 'base64')
-  }))
-  await page.route(storyboardUrl, route => route.fulfill({
-    contentType: 'image/png',
-    headers: { 'access-control-allow-origin': '*' },
-    body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQMAAAAl21bAAAAA1BMVEUzZpk7I4HSAAAACklEQVQI12NgAAAAAgAB4iG8MwAAAABJRU5ErkJggg==', 'base64')
-  }))
+  for (const url of [avatarUrl, storyboardUrl]) {
+    await page.route(url, route => route.fulfill({
+      contentType: 'image/png',
+      headers: { 'access-control-allow-origin': '*' },
+      body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQMAAAAl21bKAAAAA1BMVEUzZpk7I4HSAAAACklEQVQI12NgAAAAAgAB4iG8MwAAAABJRU5ErkJggg==', 'base64')
+    }))
+  }
   await installFakeYtDlp(app, page, [
     `printf '%s\\n' "$@" > '${capturedArgs}'`,
     `case "$*" in *episode-2*) printf '%s\\n' '${nextResponse}' ;; *) printf '%s\\n' '${response}' '${storyboardResponse}' ;; esac`
@@ -2586,6 +2583,7 @@ test('plays a non-YouTube URL and shows the available yt-dlp metadata', async ({
   await player.locator('video.player').evaluate(video => video.pause())
   await player.locator('.shaka-seek-bar-container').hover({ position: { x: 120, y: 4 } })
   await expect(player.locator('.shaka-player-ui-thumbnail-image-container')).toBeVisible()
+  await expectImagesLoaded(player.locator('.shaka-player-ui-thumbnail-image'))
   await player.locator('video.player').evaluate(video => {
     video.currentTime = 0
     video.dispatchEvent(new Event('timeupdate'))

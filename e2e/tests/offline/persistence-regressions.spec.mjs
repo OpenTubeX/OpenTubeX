@@ -1,4 +1,5 @@
 import { test, expect, readSettings, readDatastore, openInterfaceCustomizer } from '../../helpers/app.mjs'
+import { DBActions } from '../../../src/constants.js'
 import { decryptSyncDocument, encryptSyncDocument, syncCollectionContext } from '../../../src/renderer/helpers/sync-server-privacy.js'
 
 test('encrypted subscription retries retain concurrent remote edits', async ({ page }) => {
@@ -174,18 +175,18 @@ test('failed Home re-addition redirects when removal was already persisted', asy
   await page.locator('.sideNav .navOption[title="Home"]').click()
   await expect.poll(() => page.evaluate(() => window.$store.getters.getActiveTab.route.path)).toBe('/home')
   await openInterfaceCustomizer(page, 'navigation')
-  await app.electronApp.evaluate(({ ipcMain }) => {
+  await app.electronApp.evaluate(({ ipcMain }, upsert) => {
     const original = ipcMain._invokeHandlers.get('db-settings')
     let writes = 0
     ipcMain.removeHandler('db-settings')
     ipcMain.handle('db-settings', async (event, request) => {
-      if (request.action !== 2 || request.data._id !== 'navigationItems') return original(event, request)
+      if (request.action !== upsert || request.data._id !== 'navigationItems') return original(event, request)
       if (++writes === 2) throw new Error('Fixture disk failure')
       const result = await original(event, request)
       await new Promise(resolve => { globalThis.releaseNavigationWrite = resolve })
       return result
     })
-  })
+  }, DBActions.GENERAL.UPSERT)
   await page.locator('[data-navigation-item-id="home"]').getByRole('button', { name: 'Remove Home' }).click()
   await expect.poll(() => app.electronApp.evaluate(() => typeof globalThis.releaseNavigationWrite)).toBe('function')
   await page.getByRole('button', { name: 'Add item', exact: true }).click()

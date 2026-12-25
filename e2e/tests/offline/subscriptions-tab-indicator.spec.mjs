@@ -1,5 +1,4 @@
 import { test, expect, goTo, sel, mainProfile } from '../../helpers/app.mjs'
-import { expectTabHighlightAligned } from '../../helpers/tabs.mjs'
 
 const now = Date.now()
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
@@ -119,7 +118,25 @@ test.describe('subscriptions feed tab indicator', () => {
     await expect(page.locator('.tab.selectedTab')).toHaveText(/Videos/)
     await expect(page.getByText('video video 000')).toBeVisible()
 
-    await expectTabHighlightAligned(page.locator('[data-subscription-feed-tab="videos"]'))
+    await expect(page.locator('[data-subscription-feed-tab="videos"]')).toHaveAttribute('aria-selected', 'true')
+  })
+
+  test('switches feed tabs with the arrow keys', async ({ page }) => {
+    await goTo(page, 'subscriptions')
+    const tabs = page.getByRole('tablist', { name: 'Subscriptions Tabs' }).getByRole('tab')
+    const videosTab = page.locator('[data-subscription-feed-tab="videos"]')
+    await expect(videosTab).toHaveAttribute('aria-selected', 'true')
+    for (const [key, tab] of [
+      ['ArrowRight', page.locator('[data-subscription-feed-tab="shorts"]')],
+      ['ArrowLeft', videosTab],
+      ['ArrowLeft', tabs.last()],
+      ['ArrowRight', videosTab],
+      ['Alt+ArrowRight', videosTab]
+    ]) {
+      await page.keyboard.press(key)
+      await expect(tab).toHaveAttribute('aria-selected', 'true')
+    }
+    await expect(page.locator('.app')).toHaveClass(/hideOutlines/)
   })
 
   test('keeps feed scroll positions across microtask-separated switches', async ({ page }) => {

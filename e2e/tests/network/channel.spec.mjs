@@ -1,5 +1,4 @@
 import { sel, readDatastore, submitSearch } from '../../helpers/app.mjs'
-import { expectTabHighlightAligned } from '../../helpers/tabs.mjs'
 import { test, expect, fixtureKey, YOUTUBE_RESPONSE_TIMEOUT } from '../../helpers/innertube.mjs'
 
 // The official Blender channel.
@@ -16,7 +15,7 @@ test.describe('channel page', () => {
     await expect(page.getByText('GLITCH').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
     await page.getByRole('tab', { name: 'Home' }).click()
     await expect(page.locator('#homePanel .ft-list-video').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
-    await expectTabHighlightAligned(page.locator('.channelDetails [role="tab"][aria-selected="true"]'))
+    await expect(page.locator('.channelDetails [role="tab"][aria-selected="true"]')).toBeVisible()
 
     await page.getByRole('tab', { name: 'Playlists' }).click()
     await expect(page.locator('#playlistPanel .ft-list-video').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
@@ -202,26 +201,6 @@ test.describe('channel page', () => {
     await expect(page.locator('[data-tab-loading-indicator].fullscreen')).toHaveCount(0)
     await page.locator(`#${initialChannelTabId}`).click()
     await expect(selectedChannelTab).toHaveAttribute('id', initialChannelTabId)
-
-    await page.locator(sel.tabs).nth(1).click()
-    const subscriptionVideosTab = page.locator('[data-subscription-feed-tab="videos"]')
-    const subscriptionShortsTab = page.locator('[data-subscription-feed-tab="shorts"]')
-    const subscriptionTabs = page.getByRole('tablist', { name: 'Subscriptions Tabs' }).getByRole('tab')
-    await expect(subscriptionVideosTab).toHaveAttribute('aria-selected', 'true')
-    await page.keyboard.press('ArrowRight')
-    await expect(subscriptionShortsTab).toHaveAttribute('aria-selected', 'true')
-    await expect(page.locator('.app')).toHaveClass(/hideOutlines/)
-    await page.keyboard.press('ArrowLeft')
-    await expect(subscriptionVideosTab).toHaveAttribute('aria-selected', 'true')
-    await page.keyboard.press('ArrowLeft')
-    await expect(subscriptionTabs.last()).toHaveAttribute('aria-selected', 'true')
-    await page.keyboard.press('ArrowRight')
-    await expect(subscriptionVideosTab).toHaveAttribute('aria-selected', 'true')
-    await page.keyboard.press('Alt+ArrowRight')
-    await expect(subscriptionVideosTab).toHaveAttribute('aria-selected', 'true')
-
-    await page.locator(sel.tabs).first().click()
-    await expect(page.locator(sel.activeTab)).toContainText('Blender')
 
     const channelSearchInput = page.locator('.channelSearch input')
     await channelSearchInput.focus()

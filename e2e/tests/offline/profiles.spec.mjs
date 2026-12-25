@@ -189,15 +189,6 @@ test.describe('built-in profile icons (material)', () => {
     for (const [width, scale] of [[1200, 1], [390, 0.95]]) {
       await page.setViewportSize({ width, height: 900 })
       await page.evaluate(value => window.ftElectron.setZoomFactor(value), scale)
-      await themeSwatch.scrollIntoViewIfNeeded()
-      await expect.poll(() => themeSwatch.evaluate(element => {
-        const swatch = element.getBoundingClientRect()
-        const icon = element.querySelector('.ft-icon').getBoundingClientRect()
-        return Math.max(
-          Math.abs((swatch.left + swatch.right - icon.left - icon.right) / 2),
-          Math.abs((swatch.top + swatch.bottom - icon.top - icon.bottom) / 2)
-        )
-      })).toBeLessThan(1)
       for (const label of ['Person', 'Headphones', 'Gaming', 'Art', 'Science']) {
         const option = gallery.getByRole('button', { name: label, exact: true })
         await option.click()

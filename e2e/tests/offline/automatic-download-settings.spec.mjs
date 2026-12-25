@@ -1,16 +1,17 @@
+import { DBActions } from '../../../src/constants.js'
 import { test, expect, goToSettingsSection } from '../../helpers/app.mjs'
 
 const ALPHA_CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 const BETA_CHANNEL_ID = 'UCbbbbbbbbbbbbbbbbbbbbbb'
 
 async function delayNextRuleWrite(app) {
-  await app.electronApp.evaluate(({ ipcMain }) => {
+  await app.electronApp.evaluate(({ ipcMain }, upsert) => {
     const original = ipcMain._invokeHandlers.get('db-settings')
     let firstWrite = true
     globalThis.automaticRuleWriteCount = 0
     ipcMain.removeHandler('db-settings')
     ipcMain.handle('db-settings', async (event, request) => {
-      if (request.action === 2 && request.data._id === 'ytDlpAutomaticDownloadRules') {
+      if (request.action === upsert && request.data._id === 'ytDlpAutomaticDownloadRules') {
         globalThis.automaticRuleWriteCount++
         if (firstWrite) {
           firstWrite = false
@@ -19,7 +20,7 @@ async function delayNextRuleWrite(app) {
       }
       return original(event, request)
     })
-  })
+  }, DBActions.GENERAL.UPSERT)
 }
 
 /** Opens the rules of the channels, `count` of which are saved. */
@@ -190,18 +191,18 @@ test('does not re-enable a removed rule through a later field edit', async ({ ap
 
 test('restores the last saved channel rules when a later edit fails', async ({ app, page }) => {
   const { alpha, beta } = await openRules(page)
-  await app.electronApp.evaluate(({ ipcMain }) => {
+  await app.electronApp.evaluate(({ ipcMain }, upsert) => {
     const original = ipcMain._invokeHandlers.get('db-settings')
     let writes = 0
     ipcMain.removeHandler('db-settings')
     ipcMain.handle('db-settings', async (event, request) => {
-      if (request.action === 2 && request.data._id === 'ytDlpAutomaticDownloadRules') {
+      if (request.action === upsert && request.data._id === 'ytDlpAutomaticDownloadRules') {
         if (++writes === 2) throw new Error('Fixture disk failure')
         await new Promise(resolve => { globalThis.releaseAutomaticDownloadWrite = resolve })
       }
       return original(event, request)
     })
-  })
+  }, DBActions.GENERAL.UPSERT)
   await alpha.getByText('Alpha Channel', { exact: true }).click()
   await ruleWriteHeld(app)
   await expect(alpha.locator('.channelRuleOptions')).toBeVisible({ timeout: 1000 })

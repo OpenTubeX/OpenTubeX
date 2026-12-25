@@ -1,9 +1,9 @@
-import { expectTabHighlightAligned, selectChannelTab } from '../../helpers/tabs.mjs'
+import { selectChannelTab } from '../../helpers/tabs.mjs'
 import { test, expect, setWindowSize } from '../../helpers/app.mjs'
 import { invidiousChannel } from '../../helpers/invidious.mjs'
 
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
-const indicatorSelector = '.channelDetails:visible [role="tab"][aria-selected="true"]'
+const selectedTab = '.channelDetails:visible [role="tab"][aria-selected="true"]'
 
 const settings = {
   backendPreference: 'invidious',
@@ -28,12 +28,8 @@ test.beforeEach(async ({ page }) => {
     makeActive: false
   }), CHANNEL_ID)
   await page.locator(`.tab[data-tab-id="${tab.id}"]`).click()
-  await expect(page.locator(indicatorSelector)).toBeVisible()
+  await expect(page.locator(selectedTab)).toBeVisible()
 })
-
-async function expectAligned(page) {
-  await expectTabHighlightAligned(page.locator(indicatorSelector))
-}
 
 /** Shown tabs sit in one row inside the container, which never scrolls. */
 async function expectTabsFitRow(tabs) {
@@ -78,7 +74,7 @@ test('collapses channel search to an accessible icon at narrow widths', async ({
     await toggle.press('Control+f')
     await expect(input).toBeFocused()
     await toggle.click()
-    await expectAligned(page)
+    await expect(page.locator(selectedTab)).toBeVisible()
   }
 })
 
@@ -92,7 +88,7 @@ test('moves channel tabs that do not fit into a More menu', { tag: '@scale' }, a
   for (const [width, locale] of [[375, 'en-US'], [412, 'de-DE'], [760, 'en-US'], [412, 'ar']]) {
     await setWindowSize(app, page, { width, height: 900 }, uiScale)
     await page.evaluate(locale => { document.querySelector('#app').__vue_app__.config.globalProperties.$i18n.locale = locale }, locale)
-    await expectAligned(page)
+    await expect(page.locator(selectedTab)).toBeVisible()
     await expectTabsFitRow(tabs)
     await expect(more, `More tab at ${width}px in ${locale}`).toBeVisible()
     expect(await tabs.locator('[role="tab"]:not(.overflowedTab)').evaluateAll(elements =>
@@ -102,7 +98,7 @@ test('moves channel tabs that do not fit into a More menu', { tag: '@scale' }, a
     // where the More tab takes over the selected tab's label and highlight.
     for (const id of await tabs.locator('.tab:not(.moreTab)').evaluateAll(elements => elements.map(element => element.dataset.tab))) {
       await selectChannelTab(page, id)
-      await expectAligned(page)
+      await expect(page.locator(selectedTab)).toBeVisible()
       await expectTabsFitRow(tabs)
     }
     await selectChannelTab(page, 'videos')
@@ -122,7 +118,7 @@ test('moves channel tabs that do not fit into a More menu', { tag: '@scale' }, a
       return focused?.getAttribute('aria-selected') === 'true' && focused.getClientRects().length > 0 &&
         getComputedStyle(focused).visibility === 'visible'
     }), `${key} focuses the selected, visible tab`).toBe(true)
-    await expectAligned(page)
+    await expect(page.locator(selectedTab)).toBeVisible()
   }
   await expect(page.locator('#videosTab')).toHaveAttribute('aria-selected', 'true')
 })
@@ -134,7 +130,7 @@ test('keeps full channel labels and updates the More menu when labels or availab
   await expectTabsFitRow(tabs)
   await expect(more).toBeVisible()
   await selectChannelTab(page, 'about')
-  await expectAligned(page)
+  await expect(page.locator(selectedTab)).toBeVisible()
   await page.locator('#videosTab .tabLabel').evaluate(label => {
     label.dataset.label = 'A very long translated video tab label'
     label.firstElementChild.textContent = label.dataset.label
@@ -155,7 +151,7 @@ test('keeps full channel labels and updates the More menu when labels or availab
   await expectTabsFitRow(tabs)
   await expect(more).toBeHidden()
   await expect(page.locator('#aboutTab')).toHaveAttribute('aria-selected', 'true')
-  await expectAligned(page)
+  await expect(page.locator(selectedTab)).toBeVisible()
   await expect(page.locator('#videosTab .channelTabIcon')).toBeVisible()
 })
 

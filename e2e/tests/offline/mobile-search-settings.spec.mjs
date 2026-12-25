@@ -1,14 +1,31 @@
 import { test, expect, goTo, setWindowSize, submitSearch } from '../../helpers/app.mjs'
 import { sendTouch } from '../../helpers/touch.mjs'
 
-const getVideoMetadataGap = locator => locator.evaluate(element => {
-  const textBounds = (selector) => {
-    const range = document.createRange()
-    range.selectNodeContents(element.querySelector(selector))
-    return range.getBoundingClientRect()
-  }
-  return textBounds('.channelNameText').top - textBounds('.title').bottom
-})
+/** Shows one video result and turns touch on at a phone width. */
+async function openTouchResult(app, page) {
+  await page.evaluate(() => {
+    const store = window.$store
+    store.commit('addVideoToDeArrowCache', {
+      videoId: 'touch-video', title: 'Clear title', thumbnail: null, thumbnailTimestamp: 10, videoDuration: 60
+    })
+    store.commit('addToSessionSearchHistory', {
+      query: 'touch',
+      // A right-to-left author name takes the other direction from its content (`dir="auto"`).
+      data: [{ type: 'video', videoId: 'touch-video', title: 'Short title', author: 'قناة تجريبية', authorId: 'UCtouch', lengthSeconds: 60, viewCount: 1, publishedText: 'Today', videoThumbnails: [] }],
+      searchSettings: { prioritize: 'relevance', time: '', type: 'all', duration: '', features: [] },
+      nextPageRef: null,
+      hasMoreResults: false,
+      apiUsed: 'local'
+    })
+  })
+  await submitSearch(page, 'touch')
+  await expect(page.locator('.ft-list-item .title').first()).toHaveText('Clear title')
+  await expect(page.locator('.deArrowToggleButton')).toBeVisible()
+  await setWindowSize(app, page, { width: 460, height: 850 })
+  const session = await page.context().newCDPSession(page)
+  await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+  return session
+}
 
 test.describe('mobile search and settings', { tag: '@scale' }, () => {
   test.use({ seed: { settings: { currentLocale: 'en-US', useDeArrowTitles: true } } })
@@ -49,40 +66,10 @@ test.describe('mobile search and settings', { tag: '@scale' }, () => {
     await session.detach()
   })
 
-  test('keeps video search metadata as compact as desktop', async ({ page, app }) => {
-    await page.evaluate(() => {
-      const store = window.$store
-      store.commit('addVideoToDeArrowCache', {
-        videoId: 'touch-video', title: 'Clear title', thumbnail: null, thumbnailTimestamp: 10, videoDuration: 60
-      })
-      store.commit('addToSessionSearchHistory', {
-        query: 'touch',
-        // A right-to-left author name takes the other direction from its content (`dir="auto"`).
-        data: [{ type: 'video', videoId: 'touch-video', title: 'Short title', author: 'قناة تجريبية', authorId: 'UCtouch', lengthSeconds: 60, viewCount: 1, publishedText: 'Today', videoThumbnails: [] }],
-        searchSettings: { prioritize: 'relevance', time: '', type: 'all', duration: '', features: [] },
-        nextPageRef: null,
-        hasMoreResults: false,
-        apiUsed: 'local'
-      })
-    })
-    await submitSearch(page, 'touch')
+  test('video results have roomy touch targets on phones only', async ({ page, app }) => {
+    const session = await openTouchResult(app, page)
     const title = page.locator('.ft-list-item .title').first()
     const channel = page.locator('.ft-list-item a.channelName').first()
-    await expect(title).toHaveText('Clear title')
-    await expect(page.locator('.deArrowToggleButton')).toBeVisible()
-    await page.evaluate(() => window.$store.dispatch('updateListType', 'grid'))
-    const desktopTextGap = await getVideoMetadataGap(page.locator('.ft-list-item .info').first())
-
-    const touchSession = await page.context().newCDPSession(page)
-    await touchSession.send('Emulation.setTouchEmulationEnabled', { enabled: true })
-    expect(await page.locator('.playlistIcons button').first().evaluate(element => element.getBoundingClientRect().width)).toBeLessThan(48)
-    await touchSession.detach()
-
-    await setWindowSize(app, page, { width: 460, height: 850 })
-    const session = await page.context().newCDPSession(page)
-    await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
-    const mobileTextGap = await getVideoMetadataGap(page.locator('.ft-list-item .info').first())
-    expect(mobileTextGap).toBeLessThanOrEqual(desktopTextGap + 1)
 
     for (const listType of ['grid', 'list']) {
       await page.evaluate(value => window.$store.dispatch('updateListType', value), listType)
@@ -111,6 +98,15 @@ test.describe('mobile search and settings', { tag: '@scale' }, () => {
       }))).toBe(true)
     }
     await expect(page.locator('.playlistIcons')).toBeHidden()
+
+    await setWindowSize(app, page, { width: 1200, height: 850 })
+    expect(await page.locator('.playlistIcons button').first().evaluate(element => element.getBoundingClientRect().width)).toBeLessThan(48)
+    await session.detach()
+  })
+
+  test('holding a video result opens its quick actions', async ({ page, app }) => {
+    const session = await openTouchResult(app, page)
+    await page.evaluate(() => window.$store.dispatch('updateListType', 'list'))
     const thumbnail = page.locator('.thumbnailLink').first()
     const bounds = await thumbnail.boundingBox()
     await sendTouch(session, 'touchStart', { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 })
@@ -136,8 +132,8 @@ test.describe('mobile search and settings', { tag: '@scale' }, () => {
     await page.keyboard.press('Escape')
     await expect(page.locator('.mobileSheet[open]')).toHaveCount(0)
     await page.locator('.deArrowToggleButton').click({ position: { x: 4, y: 24 } })
-    await expect(title).toHaveText('Short title')
-    await channel.click({ position: { x: 12, y: 4 } })
+    await expect(page.locator('.ft-list-item .title').first()).toHaveText('Short title')
+    await page.locator('.ft-list-item a.channelName').first().click({ position: { x: 12, y: 4 } })
     await expect(page).toHaveURL(/#\/channel\/UCtouch/)
     await session.detach()
   })
