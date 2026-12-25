@@ -678,14 +678,11 @@ function filterEditableKeyboardShortcutOverrides(defaults, overrides, path = [])
  * @returns {object | string}
  */
 function mergeKeyboardShortcutOverrides(defaults, overrides) {
-  if (typeof defaults === 'string') {
-    return typeof overrides === 'string' ? overrides : defaults
-  }
+  if (typeof defaults === 'string') return overrides ?? defaults
 
-  const overrideDictionary = overrides && typeof overrides === 'object' ? overrides : {}
   return Object.fromEntries(Object.entries(defaults).map(([key, value]) => [
     key,
-    mergeKeyboardShortcutOverrides(value, overrideDictionary[key])
+    mergeKeyboardShortcutOverrides(value, overrides?.[key])
   ]))
 }
 

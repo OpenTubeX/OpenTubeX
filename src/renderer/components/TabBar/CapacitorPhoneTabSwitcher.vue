@@ -892,6 +892,9 @@ const organizerSwipe = {
       ready: null,
       restoreScroll: null,
       committed: false,
+      // The shrinking page takes most of its rows out of the viewport. Evicting
+      // them, and mounting them again once the page grows back, would rebuild
+      // them twice for every opening.
       releaseGesture: holdPageGesture()
     }
     organizerTransition = state
@@ -970,7 +973,7 @@ const organizerSwipe = {
     organizerGesture.value = false
     await nextTick()
     state.animation?.dispose()
-    state.releaseGesture?.()
+    state.releaseGesture()
     organizerTransition = null
     window.removeEventListener('resize', organizerSwipe.resize)
     if (commit) skipDialogTransition.value = false
@@ -1003,7 +1006,7 @@ const organizerSwipe = {
     // The old card geometry is no longer valid, but opening was accepted.
     // End the morph and let the open organizer reflow at the new size.
     organizerTransition.animation?.dispose()
-    organizerTransition.releaseGesture?.()
+    organizerTransition.releaseGesture()
     organizerTransition = null
     skipDialogTransition.value = false
     window.removeEventListener('resize', organizerSwipe.resize)
@@ -1013,7 +1016,7 @@ const organizerSwipe = {
     setClosingToPage(false)
     if (!organizerTransition) return
     organizerTransition.animation?.dispose()
-    organizerTransition.releaseGesture?.()
+    organizerTransition.releaseGesture()
     organizerTransition.restoreScroll?.()
     organizerTransition = null
     open.value = false
@@ -1072,7 +1075,7 @@ async function closeSwitcherToPage() {
     organizerTransition = null
     skipDialogTransition.value = false
   } finally {
-    state.releaseGesture?.()
+    state.releaseGesture()
   }
 }
 

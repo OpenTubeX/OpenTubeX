@@ -3,6 +3,7 @@ import Autolinker from 'autolinker'
 import { URL_PATTERN_SOURCE } from './comment-language-detection.js'
 import { withTimeoutFallback } from '../../sharedUtils.js'
 import { mightContainAutolink } from './descriptionLinks.js'
+import { escapeHTML } from './feed-metadata.js'
 
 export {
   COMMENT_TRANSLATION_LANGUAGE_CODES,
@@ -208,12 +209,7 @@ export function formatCommentTranslation(translatedText) {
     throw new Error('YouTube did not return a comment translation')
   }
 
-  const escapedText = translatedText
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&apos;')
+  const escapedText = escapeHTML(translatedText)
 
   return mightContainAutolink(escapedText)
     ? commentTranslationAutolinker.link(escapedText)

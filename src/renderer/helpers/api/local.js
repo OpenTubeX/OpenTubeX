@@ -646,13 +646,12 @@ async function getHTMLPage(url, kind, fetchFunc, language = 'en') {
 
   // Browsers hide manual redirects behind an opaque status 0 response.
   const redirected = htmlResponse.type === 'opaqueredirect' || (htmlResponse.status >= 300 && htmlResponse.status < 400)
-  const isIpBlockResponse = redirected || htmlResponse.status === 429
 
   if (!htmlResponse.ok) {
     const error = new Error(redirected
       ? `YouTube redirected the ${kind} HTML page`
       : `YouTube returned HTTP ${htmlResponse.status} for the ${kind} HTML page`)
-    error.isIpBlock = isIpBlockResponse
+    error.isIpBlock = redirected || htmlResponse.status === 429
     error.isRedirect = redirected
     throw error
   }
@@ -662,9 +661,7 @@ async function getHTMLPage(url, kind, fetchFunc, language = 'en') {
   const ytConfigStr = htmlPage.match(/ytcfg\.set\(({.+?})\);/s)?.[1]
   if (!ytConfigStr) {
     // required for botguard
-    const error = new Error(`Could not find ytcfg in the ${kind} HTML page`)
-    error.isIpBlock = isIpBlockResponse
-    throw error
+    throw new Error(`Could not find ytcfg in the ${kind} HTML page`)
   }
 
   const ytConfig = JSON.parse(ytConfigStr)
