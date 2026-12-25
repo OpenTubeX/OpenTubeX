@@ -149,4 +149,6 @@ test('clip links are resolved as clips instead of channels', async () => {
     urlType: 'clip',
     clipId: 'Ugkxaaaa-_a',
   })
+  // Resolving a clip sends its ID to YouTube, which another site's address must not reach
+  assert.equal((await getYoutubeUrlInfo(createContext({}, 'tab-1'), 'https://example.com/clip/private')).urlType, 'unknown')
 })

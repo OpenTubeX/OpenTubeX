@@ -2703,7 +2703,8 @@ async function handleYoutubeLink(href, {
   let result = await store.dispatch('getYoutubeUrlInfo', tabId ? { url: href, tabId } : href)
   if (result.urlType === 'clip') {
     const { getClipVideoInfo } = await import('./helpers/videoMetadata')
-    result = await getClipVideoInfo(result.clipId)
+    result = await getClipVideoInfo(result.clipId, sourceTabId, doCreateNewTab || doCreateNewWindow)
+    if (result === null) return
   }
   const makeActive = !background
   const openPath = (options) => {

@@ -1093,10 +1093,10 @@ async function getExternalSearchDestination(queryText) {
 /**
  * @param {string} rawQueryText
  * @param {object | null} selectedSearchSettings
- * @param {boolean} [resolveClips] Clip links need a request, so rows that only show a link leave them unresolved
- * @returns {Promise<{ path: string, query?: object, searchQueryText: string, link?: SearchHistoryLink }>}
+ * @param {{ tabId: string | null, opensNewPage: boolean } | null} [clipSource] Clip links need a request, so rows that only show a link leave them unresolved
+ * @returns {Promise<{ path: string, query?: object, searchQueryText: string, link?: SearchHistoryLink } | null>} `null` for a clip whose tab moved on meanwhile
  */
-async function getSearchDestination(rawQueryText, selectedSearchSettings = null, resolveClips = false) {
+async function getSearchDestination(rawQueryText, selectedSearchSettings = null, clipSource = null) {
   const queryText = rawQueryText.trim()
   if (isPlainSearchText(queryText)) return getTextSearchDestination(queryText, selectedSearchSettings)
 
@@ -1105,9 +1105,10 @@ async function getSearchDestination(rawQueryText, selectedSearchSettings = null,
   }
 
   let result = await store.dispatch('getYoutubeUrlInfo', queryText)
-  if (result.urlType === 'clip' && resolveClips) {
+  if (result.urlType === 'clip' && clipSource) {
     const { getClipVideoInfo } = await import('../../helpers/videoMetadata')
-    result = await getClipVideoInfo(result.clipId)
+    result = await getClipVideoInfo(result.clipId, clipSource.tabId, clipSource.opensNewPage)
+    if (result === null) return null
   }
 
   switch (result.urlType) {
@@ -1309,7 +1310,11 @@ async function goToSearch(queryText, { event, dataListProperty }) {
     store.commit('setSearchSettings', { tabId: searchFilterTabId.value, value: getEntrySearchSettings(selectedSearchSettings) })
   }
 
-  const { link, ...destination } = await getSearchDestination(queryText, selectedSearchSettings, true)
+  // The viewer can switch tabs while the address resolves, so its page stays with the tab it was entered in
+  const sourceTabId = navigation?.getPresentedTabId() ?? null
+  const found = await getSearchDestination(queryText, selectedSearchSettings, { tabId: sourceTabId, opensNewPage: doCreateNewTab || doCreateNewWindow })
+  if (found === null) return
+  const { link, ...destination } = found
   const lazyLoad = isUnloadedBackgroundTabClick(event)
   const preview = loadedLinkPreview?.queryText === destination.searchQueryText ? loadedLinkPreview : null
   if (link && store.getters.getRememberSearchHistory) {
@@ -1329,6 +1334,7 @@ async function goToSearch(queryText, { event, dataListProperty }) {
     doCreateNewTab,
     makeActive,
     lazyLoad,
+    tabId: sourceTabId,
   })
 
   if (doCreateNewWindow) {

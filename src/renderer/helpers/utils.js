@@ -500,8 +500,9 @@ function isPresentedTabIncognito() {
  * @param {object} [params.query] the query params to use (optional)
  * @param {string} [params.searchQueryText] the text to show in the search bar in the new window (optional)
  * @param {EventTarget | null} [params.morphFrom] the clicked element, which morphs into the new tab
+ * @param {string | null} [params.tabId] the logical tab that opens the page, if not the presented one
  */
-export function openInternalPath({ path, query = undefined, doCreateNewWindow = false, doCreateNewTab = false, makeActive = true, lazyLoad = false, incognito = false, title = undefined, thumbnail = null, avatar = null, searchQueryText = null, morphFrom = null }) {
+export function openInternalPath({ path, query = undefined, doCreateNewWindow = false, doCreateNewTab = false, makeActive = true, lazyLoad = false, incognito = false, title = undefined, thumbnail = null, avatar = null, searchQueryText = null, morphFrom = null, tabId = null }) {
   // A new window has its own renderer, which loads the avatar with the page.
   if (!doCreateNewWindow) rememberOpenedTabAvatar(path, query, avatar)
 
@@ -521,7 +522,7 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
         lazyLoad,
         ...(incognito && { isIncognito: true }),
         inheritFromOpener: true,
-        openerTabId: getTabNavigationService().getPresentedTabId(),
+        openerTabId: tabId ?? getTabNavigationService().getPresentedTabId(),
         preloadInBackground: !makeActive && !lazyLoad && path.startsWith('/watch/')
       })
       const creation = morphFrom ? morphIntoNewTab(morphFrom, createTab) : createTab()
@@ -568,7 +569,7 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
         path,
         query,
         state: title ? { tabTitle: title } : undefined
-      })
+      }, tabId)
     }
   } else if (process.env.IS_CAPACITOR) {
     if ((doCreateNewTab || doCreateNewWindow) && getCapacitorTabService().tabsEnabled) {
@@ -601,7 +602,7 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
       path,
       query,
       state: title ? { tabTitle: title } : undefined
-    })
+    }, tabId)
   } else {
     // The web build has no tabs or windows of its own, so a Ctrl/middle/Shift+click
     // is handed to the browser, pointed at this app's route for the destination

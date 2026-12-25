@@ -1,3 +1,4 @@
+import router from '../router/index'
 import store from '../store'
 import { getLocalClip, getLocalHistoryMetadata } from './api/local'
 import { getClipInvidious, getInvidiousHistoryMetadata } from './api/invidious'
@@ -36,9 +37,20 @@ export async function loadVideoMetadata(videoId, signal) {
 /**
  * Finds the video and start time that a clip link stands for.
  * @param {string} clipId
- * @returns {Promise<object>} the result `getYoutubeUrlInfo` has for a link to that video
+ * @param {string | null} sourceTabId the tab with the link, `null` without tabs
+ * @param {boolean} opensNewPage whether the video opens in a new tab or window
+ * @returns {Promise<object | null>} the result `getYoutubeUrlInfo` has for a link to that video,
+ *   or `null` if its tab closed or opened another page meanwhile, which the video must not replace
  */
-export async function getClipVideoInfo(clipId) {
+export async function getClipVideoInfo(clipId, sourceTabId, opensNewPage) {
+  const getPage = () => sourceTabId ? store.getters.getTabById(sourceTabId)?.route.path : router.currentRoute.value.path
+  const page = getPage()
+  const result = await resolveClip(clipId)
+  return opensNewPage || getPage() === page ? result : null
+}
+
+/** @param {string} clipId */
+async function resolveClip(clipId) {
   try {
     const { result: { videoId, startTime } } = await requestWithFallback({
       local: signal => getLocalClip(clipId, signal),
@@ -48,7 +60,7 @@ export async function getClipVideoInfo(clipId) {
       fallback: store.getters.getBackendFallback,
       signal: AbortSignal.timeout(20_000),
     })
-    return { urlType: 'video', videoId, timestamp: startTime }
+    return { urlType: 'video', videoId, timestamp: String(startTime) }
   } catch (error) {
     console.error('Unable to resolve the clip link', error)
     return { urlType: 'unknown' }

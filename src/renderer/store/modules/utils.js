@@ -781,6 +781,8 @@ const actions = {
       }
 
       case 'clip': {
+        // Resolving a clip sends its ID to YouTube, which no other site's address may reach
+        if (!isYouTubeHostname(url.hostname)) return { urlType: 'unknown' }
         const match = url.pathname.match(clipPattern)
         const clipId = match.groups.clipId
 
