@@ -241,6 +241,11 @@ export const playlists = defineDatastoreApi('playlist', {
   upsertIfUnchanged: {
     broadcast: ([playlist], saved) => saved ? upsert(playlist) : null,
   },
+  /**
+   * Reads what a playlist remembers of its source, so that a window catches up
+   * with a save whose broadcast hasn't reached it yet.
+   */
+  findSourceRead: {},
   updateSortOrder: {
     broadcast: ([_id, sortOrder], saved) => saved ? upsert({ _id, sortOrder }) : null,
   },

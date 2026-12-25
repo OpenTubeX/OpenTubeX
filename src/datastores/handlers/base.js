@@ -1407,6 +1407,11 @@ class Playlists {
     return numAffected > 0
   }
 
+  /** The saved `sourceRead` of a playlist, see `PlaylistSourceRead`, without reading its videos */
+  static async findSourceRead(_id) {
+    return (await this.db.playlists.findOneAsync({ _id }, { sourceRead: 1 }))?.sourceRead ?? null
+  }
+
   /** Unlike `upsert`, this never recreates a playlist that was deleted */
   static async updateSortOrder(_id, sortOrder) {
     const { numAffected } = await this.db.playlists.updateAsync({ _id }, { $set: { sortOrder } }, { upsert: false })

@@ -274,6 +274,8 @@ test('a copy adds new videos of its source on its own, and leaves out the ones r
     const store = window.$store
     const removed = store.getters.getPlaylist(id).videos[1]
     await store.dispatch('removeVideo', { _id: id, playlistItemId: removed.playlistItemId, videoId: removed.videoId })
+    // As in a window that the last check of another one hasn't reached yet
+    store.commit('upsertPlaylistToList', { _id: id, sourceRead: { ...store.getters.getPlaylist(id).sourceRead, videoIds: [] } })
   }, copy._id)
   upstream = [video(3), video(1), video(2)]
   await page.evaluate(() => {

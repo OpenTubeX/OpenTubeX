@@ -2,7 +2,7 @@
 category: feature
 ---
 
-Playlists copied from YouTube can add new videos from the original playlist on their own, without signing in. Turn it on when you copy a playlist or in Edit Playlist Info; videos you remove afterwards stay removed.
+Playlists copied from YouTube can add new videos from the original playlist on their own, without signing in. Turn it on when you copy a playlist or in Edit Playlist Info.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/5d5f9cd3-9a06-4bfd-8275-8d475614ea17">

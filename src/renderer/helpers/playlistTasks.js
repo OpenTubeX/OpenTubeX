@@ -3,7 +3,7 @@ import { reactive } from 'vue'
 import store from '../store/index'
 import i18n from '../i18n/index'
 import { usesInvidiousApi } from '../../apiBackends'
-import { getDataScope } from '../../datastores/handlers/index'
+import { DBPlaylistHandlers, getDataScope } from '../../datastores/handlers/index'
 import { isExternalMediaHistoryId } from './externalMediaHistory.js'
 import { withLock } from './locks'
 import { waitForPageGestures } from './pageGestures'
@@ -98,6 +98,16 @@ export function loadPlaylistVideos(id, { icon, message }) {
 const sourceLockName = playlistId => `opentubex-playlist-source:${playlistId}`
 
 /**
+ * What the playlist remembers of its source, from the database, as this window
+ * may not have received the last check of another one yet.
+ * @param {string} playlistId
+ * @param {string} sourcePlaylistId
+ */
+async function findSourceRead(playlistId, sourcePlaylistId) {
+  return getPlaylistSourceRead({ sourcePlaylistId, sourceRead: await DBPlaylistHandlers.findSourceRead(playlistId) })
+}
+
+/**
  * Adds the videos that a user playlist's source got since the last check, when
  * the playlist is set to do so. The first check adds every missing video.
  * Runs without progress or toasts, as the user didn't start it.
@@ -127,13 +137,13 @@ export async function addNewSourceVideosToPlaylist(playlistId, { ifOlderThan = 0
 
     await waitForPageGestures()
     await withLock(sourceLockName(playlistId), async () => {
+      const read = getDataScope() === scope ? await findSourceRead(playlistId, sourcePlaylistId) : null
       // The option, the source, or the profile can change while the source loads.
       const current = getDataScope() === scope ? store.getters.getPlaylist(playlistId) : null
       if (!addsNewSourceVideos(current) || current.sourcePlaylistId !== sourcePlaylistId) return
       // A copy whose videos are about to be saved would get them twice.
       if (store.getters.getShowAddToPlaylistPrompt) return
 
-      const read = getPlaylistSourceRead(current)
       const newVideos = getNewSourceVideos(read, videos)
       if (newVideos.length > 0 && !await store.dispatch('addVideos', { _id: playlistId, videos: newVideos, deduplicate: true })) return
       // Without new videos, only the size and time of a source with more pages matter to the next check.
@@ -183,12 +193,14 @@ export async function addMissingPlaylistVideos(playlistId) {
       // preference change cannot split the refresh between the two ends.
       if (!await store.dispatch('addVideos', { _id: playlistId, videos, deduplicate: true })) return false
       // Removing one of these must last, also when the next automatic check would find it new.
-      const current = getDataScope() === scope ? store.getters.getPlaylist(playlistId) : null
-      if (addsNewSourceVideos(current)) {
-        await store.dispatch('updatePlaylistSourceRead', {
-          _id: playlistId,
-          sourceRead: extendSourceRead(getPlaylistSourceRead(current), { playlistId: sourcePlaylistId, videos, videoCount: null }),
-        })
+      if (getDataScope() === scope && addsNewSourceVideos(store.getters.getPlaylist(playlistId))) {
+        const read = await findSourceRead(playlistId, sourcePlaylistId)
+        if (getDataScope() === scope) {
+          await store.dispatch('updatePlaylistSourceRead', {
+            _id: playlistId,
+            sourceRead: extendSourceRead(read, { playlistId: sourcePlaylistId, videos, videoCount: null }),
+          })
+        }
       }
       return true
     })
