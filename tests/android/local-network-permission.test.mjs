@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { execFile, execFileSync } from 'node:child_process'
-import { writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { promisify } from 'node:util'
 import test from 'node:test'
@@ -12,6 +11,23 @@ const run = promisify(execFile)
 const serial = process.env.ANDROID_SERIAL
 const sdk = serial?.startsWith('emulator-') ? Number(execFileSync('adb', ['-s', serial, 'shell', 'getprop', 'ro.build.version.sdk'], { encoding: 'utf8' })) : 0
 
+const PERMISSION = 'android.permission.ACCESS_LOCAL_NETWORK'
+const adb = async (...args) => (await run('adb', ['-s', serial, ...args], {
+  timeout: 60000, maxBuffer: 8 * 1024 * 1024,
+})).stdout
+
+// The instrumentation shards run on Android 15, where this class skips its tests.
+test('Android 17 finds local addresses off the main thread and limits the waiting checks', {
+  skip: !process.env.ANDROID_CDP_URL || sdk < 37,
+  timeout: 90000,
+}, async () => {
+  await adb('shell', 'pm', 'revoke', androidAppId(), PERMISSION)
+  const result = await adb('shell', 'am', 'instrument', '-w', '-r', '-e', 'class', 'org.opentubex.app.AndroidLocalNetworkPluginTest',
+    `${androidAppId()}.test/androidx.test.runner.AndroidJUnitRunner`)
+  assert.match(result, /OK \(3 tests\)/, result)
+  assert.doesNotMatch(result, /INSTRUMENTATION_STATUS_CODE: -4/, 'a failed assumption skipped a test')
+})
+
 // Run against a current debug APK on an Android 17 emulator with
 // `_scripts/android/scriptTests.mjs api37`, or forward its WebView socket and
 // set ANDROID_CDP_URL=http://127.0.0.1:<forwarded-port> and ANDROID_SERIAL.
@@ -19,14 +35,10 @@ test('Android 17 denies LAN sync until consent and retries successfully after a 
   skip: !process.env.ANDROID_CDP_URL || sdk < 37,
   timeout: 180000,
 }, async () => {
-  const adb = async (...args) => (await run('adb', ['-s', serial, ...args], {
-    timeout: 20000, maxBuffer: 8 * 1024 * 1024,
-  })).stdout
   // Ask from scratch: revoke the permission and forget the earlier answer.
   // Revoking stops the app, which connectAndroidApp starts again.
-  const permission = 'android.permission.ACCESS_LOCAL_NETWORK'
-  await adb('shell', 'pm', 'revoke', androidAppId(), permission)
-  await adb('shell', 'pm', 'clear-permission-flags', androidAppId(), permission, 'user-set', 'user-fixed')
+  await adb('shell', 'pm', 'revoke', androidAppId(), PERMISSION)
+  await adb('shell', 'pm', 'clear-permission-flags', androidAppId(), PERMISSION, 'user-set', 'user-fixed')
   const requests = []
   const server = createServer((request, response) => {
     requests.push(request.url)
@@ -35,7 +47,6 @@ test('Android 17 denies LAN sync until consent and retries successfully after a 
   })
   let browser
   let page
-  let saved
   async function answerPermission (button) {
     let bounds
     let dumpError
@@ -65,12 +76,6 @@ test('Android 17 denies LAN sync until consent and retries successfully after a 
       if (dumpError) error.cause = dumpError
       throw error
     }
-    if (button === 'allow' && process.env.ANDROID_NETWORK_SCREENSHOT) {
-      const shot = await run('adb', ['-s', serial, 'exec-out', 'screencap', '-p'], {
-        encoding: 'buffer', maxBuffer: 16 * 1024 * 1024,
-      })
-      await writeFile(process.env.ANDROID_NETWORK_SCREENSHOT, shot.stdout)
-    }
     await adb('shell', 'input', 'tap',
       String((Number(bounds[1]) + Number(bounds[3])) / 2),
       String((Number(bounds[2]) + Number(bounds[4])) / 2))
@@ -86,7 +91,7 @@ test('Android 17 denies LAN sync until consent and retries successfully after a 
     await page.locator('.profileTrigger').waitFor()
     const permission = await page.evaluate(() => window.Capacitor.nativePromise('AndroidLocalNetwork', 'checkPermissions', {}))
     assert.notEqual(permission.localNetwork, 'granted', 'the app starts without local network access')
-    saved = await page.evaluate(url => {
+    await page.evaluate(url => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
       const values = {
         SyncServerEnabled: true,
@@ -95,19 +100,8 @@ test('Android 17 denies LAN sync until consent and retries successfully after a 
         SyncServerToken: '',
         CurrentLocale: 'en-US'
       }
-      const saved = Object.fromEntries(Object.keys(values).map(key => [key, structuredClone(store.getters['get' + key])]))
       for (const [key, value] of Object.entries(values)) store.commit('set' + key, value)
-      return saved
     }, url)
-    const tutorial = page.locator('.tutorialOverlay')
-    if (await tutorial.isVisible()) {
-      const back = tutorial.getByRole('button', { name: 'Back', exact: true })
-      while (await back.isVisible()) await back.click()
-      const skip = tutorial.getByRole('button', { name: 'Skip', exact: true })
-      if (await skip.isVisible()) await skip.click()
-      else await tutorial.getByRole('button', { name: 'Finish', exact: true }).click()
-      await expect(tutorial).toBeHidden()
-    }
     const content = await goToSettingsSection(page, 'sync')
     await answerPermission('deny')
     await expect(content.getByRole('alert')).toBeVisible()
@@ -120,22 +114,13 @@ test('Android 17 denies LAN sync until consent and retries successfully after a 
     assert.ok(requests.includes('/retry/health'), 'Granted LAN sync must use the real native HTTP transport')
     await expect(content.getByRole('alert')).toHaveCount(0)
   } finally {
-    try {
-      if (saved) {
-        await page.evaluate(saved => {
-          const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-          for (const [key, value] of Object.entries(saved)) store.commit('set' + key, value)
-        }, saved)
-      }
-    } finally {
-      server.closeAllConnections()
-      const cleanup = await Promise.allSettled([
-        browser?.close(),
-        new Promise(resolve => server.close(resolve)),
-      ])
-      for (const result of cleanup) {
-        if (result.status === 'rejected') console.error('Permission test cleanup failed', result.reason)
-      }
+    server.closeAllConnections()
+    const cleanup = await Promise.allSettled([
+      browser?.close(),
+      new Promise(resolve => server.close(resolve)),
+    ])
+    for (const result of cleanup) {
+      if (result.status === 'rejected') console.error('Permission test cleanup failed', result.reason)
     }
   }
 })

@@ -2,6 +2,10 @@ package org.opentubex.app;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.opentubex.app.WebViewTestHelper.await;
+import static org.opentubex.app.WebViewTestHelper.dismissTutorial;
+import static org.opentubex.app.WebViewTestHelper.evaluate;
+import static org.opentubex.app.WebViewTestHelper.webView;
 
 import android.os.SystemClock;
 import android.view.InputDevice;
@@ -10,9 +14,6 @@ import android.webkit.WebView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 import org.json.JSONArray;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -25,22 +26,13 @@ public class PlaylistTouchReorderTest {
     @Test
     public void handleDragKeepsRowVisibleAndPersistsOrder() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
-            AtomicReference<WebView> reference = new AtomicReference<>();
-            scenario.onActivity(activity -> reference.set(activity.getBridge().getWebView()));
-            WebView view = reference.get();
+            WebView view = webView(scenario);
             await(view, "!!document.querySelector('#app')?.__vue_app__ && !!document.querySelector('.profileTrigger')");
-            TutorialTestHelper.dismissIfPending(view);
+            dismissTutorial(view);
             evaluate(view, """
                 (async () => {
                     const app = document.querySelector('#app').__vue_app__.config.globalProperties;
                     const store = app.$store;
-                    window.playlistTouchOriginal = {
-                        route: app.$router.currentRoute.value.fullPath,
-                        layout: store.getters.getPlaylistViewType,
-                        sort: store.getters.getUserPlaylistSortOrder,
-                        scale: store.getters.getUiScale,
-                        bookmark: store.getters.getQuickBookmarkTargetPlaylistId
-                    };
                     await store.dispatch('addPlaylist', {
                         _id: 'touch-reorder-regression', playlistName: 'Touch reorder regression',
                         protected: false, description: '',
@@ -53,59 +45,42 @@ public class PlaylistTouchReorderTest {
                     await app.$router.push('/playlist/touch-reorder-regression?playlistType=user');
                 })()
                 """);
-            try {
-                for (int scale : new int[] {100, 95}) {
-                    evaluate(view, APP + ".$store.commit('setPlaylistViewType', 'list');" +
-                        APP + ".$store.commit('setUiScale', " + scale + "); window.scrollTo(0, 0)");
-                    await(view, "document.querySelectorAll('.playlistItemsCard .grabBar').length >= 3");
-                    Thread.sleep(250);
-                    String row = ".playlistItems > .draggable";
-                    evaluate(view, "document.querySelector('" + row + "').scrollIntoView({block: 'center'});");
-                    Thread.sleep(250);
-                    evaluate(view, "window.touchSecond = document.querySelectorAll('" + row + " .h3Title')[1].textContent.trim()");
-                    float[] start = point(view, row + " .grabBar", true);
-                    float[] end = point(view, row, false);
-                    long downTime = SystemClock.uptimeMillis();
-                    touch(downTime, MotionEvent.ACTION_DOWN, start[0], start[1]);
-                    try {
-                        Thread.sleep(800);
-                        for (int step = 1; step <= 20; step++) {
-                            touch(downTime, MotionEvent.ACTION_MOVE,
-                                start[0] + (end[0] - start[0]) * step / 20f,
-                                start[1] + (end[1] - start[1]) * step / 20f);
-                            Thread.sleep(30);
-                        }
-                        assertEquals("Dragged row remains visible at " + scale + "%", "true",
-                            evaluate(view, "!!document.querySelector('.playlistItemsCard .reorderDragged') && " +
-                                "Number(getComputedStyle(document.querySelector('.playlistItemsCard .reorderDragged')).opacity) > 0"));
-                    } finally {
-                        touch(downTime, MotionEvent.ACTION_UP, end[0], end[1]);
+            for (int scale : new int[] {100, 95}) {
+                evaluate(view, APP + ".$store.commit('setPlaylistViewType', 'list');" +
+                    APP + ".$store.commit('setUiScale', " + scale + "); window.scrollTo(0, 0)");
+                await(view, "document.querySelectorAll('.playlistItemsCard .grabBar').length >= 3");
+                Thread.sleep(250);
+                String row = ".playlistItems > .draggable";
+                evaluate(view, "document.querySelector('" + row + "').scrollIntoView({block: 'center'});");
+                Thread.sleep(250);
+                evaluate(view, "window.touchSecond = document.querySelectorAll('" + row + " .h3Title')[1].textContent.trim()");
+                float[] start = point(view, row + " .grabBar", true);
+                float[] end = point(view, row, false);
+                long downTime = SystemClock.uptimeMillis();
+                touch(downTime, MotionEvent.ACTION_DOWN, start[0], start[1]);
+                try {
+                    Thread.sleep(800);
+                    for (int step = 1; step <= 20; step++) {
+                        touch(downTime, MotionEvent.ACTION_MOVE,
+                            start[0] + (end[0] - start[0]) * step / 20f,
+                            start[1] + (end[1] - start[1]) * step / 20f);
+                        Thread.sleep(30);
                     }
-                    await(view, "!document.querySelector('.playlistItemsCard .reorderDragged') && " +
-                        "document.querySelector('" + row + " .h3Title').textContent.trim() === window.touchSecond");
-                    await(view, APP + ".$store.getters.getPlaylist('" + ID + "').videos[0].title === window.touchSecond");
-                    evaluate(view, APP + ".$router.push('/userplaylists')");
-                    // Android keeps the page a tab leaves mounted for Back, so wait
-                    // for the playlist to leave the page the tab shows.
-                    await(view, "!document.querySelector('.tabContent:not([inert]) > .routerView:not(.retainedPage) .playlistItemsCard')");
-                    evaluate(view, APP + ".$router.push('/playlist/" + ID + "?playlistType=user')");
-                    await(view, "document.querySelector('" + row + " .h3Title')?.textContent.trim() === window.touchSecond");
+                    assertEquals("Dragged row remains visible at " + scale + "%", "true",
+                        evaluate(view, "!!document.querySelector('.playlistItemsCard .reorderDragged') && " +
+                            "Number(getComputedStyle(document.querySelector('.playlistItemsCard .reorderDragged')).opacity) > 0"));
+                } finally {
+                    touch(downTime, MotionEvent.ACTION_UP, end[0], end[1]);
                 }
-            } finally {
-                evaluate(view, """
-                    (async () => {
-                        const app = document.querySelector('#app').__vue_app__.config.globalProperties;
-                        const saved = window.playlistTouchOriginal;
-                        await app.$router.push(saved.route);
-                        await app.$store.dispatch('removePlaylist', 'touch-reorder-regression');
-                        app.$store.commit('setPlaylistViewType', saved.layout);
-                        app.$store.commit('setUserPlaylistSortOrder', saved.sort);
-                        app.$store.commit('setUiScale', saved.scale);
-                        await app.$store.dispatch('updateQuickBookmarkTargetPlaylistId', saved.bookmark);
-                        window.playlistTouchRestored = true;
-                    })()
-                    """);
-                await(view, "window.playlistTouchRestored === true");
+                await(view, "!document.querySelector('.playlistItemsCard .reorderDragged') && " +
+                    "document.querySelector('" + row + " .h3Title').textContent.trim() === window.touchSecond");
+                await(view, APP + ".$store.getters.getPlaylist('" + ID + "').videos[0].title === window.touchSecond");
+                evaluate(view, APP + ".$router.push('/userplaylists')");
+                // Android keeps the page a tab leaves mounted for Back, so wait
+                // for the playlist to leave the page the tab shows.
+                await(view, "!document.querySelector('.tabContent:not([inert]) > .routerView:not(.retainedPage) .playlistItemsCard')");
+                evaluate(view, APP + ".$router.push('/playlist/" + ID + "?playlistType=user')");
+                await(view, "document.querySelector('" + row + " .h3Title')?.textContent.trim() === window.touchSecond");
             }
         }
     }
@@ -133,25 +108,5 @@ public class PlaylistTouchReorderTest {
         event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
         InstrumentationRegistry.getInstrumentation().getUiAutomation().injectInputEvent(event, true);
         event.recycle();
-    }
-
-    private static String evaluate(WebView view, String script) throws Exception {
-        CountDownLatch latch = new CountDownLatch(1);
-        AtomicReference<String> result = new AtomicReference<>();
-        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> view.evaluateJavascript(script, value -> {
-            result.set(value);
-            latch.countDown();
-        }));
-        assertTrue("JavaScript responds", latch.await(15, TimeUnit.SECONDS));
-        return result.get();
-    }
-
-    private static void await(WebView view, String script) throws Exception {
-        long deadline = SystemClock.uptimeMillis() + 15000;
-        do {
-            if ("true".equals(evaluate(view, script))) return;
-            Thread.sleep(100);
-        } while (SystemClock.uptimeMillis() < deadline);
-        assertEquals(script, "true", evaluate(view, script));
     }
 }

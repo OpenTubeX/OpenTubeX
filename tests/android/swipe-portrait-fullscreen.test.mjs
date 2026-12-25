@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect as baseExpect } from '@playwright/test'
-import { connectAndroidApp } from '../helpers/android-webview.mjs'
-import { replaceWatchVideo } from '../helpers/android-watch.mjs'
+import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
+import { demoVideo, leaveWatchFixture, openWatchFixture, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 // Run against a current debug APK on a locked emulator, forwarding its WebView
 // socket and setting ANDROID_CDP_URL=http://127.0.0.1:<forwarded-port>.
@@ -17,7 +16,6 @@ test('Android swipe-entered fullscreen stays portrait until the fullscreen butto
   const { browser, page } = await connectAndroidApp()
   const context = browser.contexts()[0]
   const session = await context.newCDPSession(page)
-  let settings
   let watch
   const originalRoute = await page.evaluate(() => location.hash)
   // Shaka ignores the button while its controls are hidden.
@@ -43,60 +41,34 @@ test('Android swipe-entered fullscreen stays portrait until the fullscreen butto
   }))
   try {
     await page.locator('.profileTrigger').waitFor()
-    const skipTour = page.getByRole('button', { name: 'Skip', exact: true })
-    if (await skipTour.isVisible()) await skipTour.click()
-    settings = await page.evaluate(() => {
-      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      const values = {
-        VideoPlaybackEngine: 'built-in',
-        AutoplayVideos: false,
-        UseSponsorBlock: false,
-        UseReturnYouTubeDislikes: false,
-        EnableMobileFullscreenSwipe: true,
-        FullscreenLandscapeRotation: 'button',
-        EnterFullscreenOnDisplayRotate: false,
-        PlayingInterfaceHideDelay: 5,
-        UiScale: 100,
-        CapacitorLayoutMode: 'phone',
-        MobileLeftSwipeAction: 'disabled',
-        MobileRightSwipeAction: 'disabled',
-      }
-      const saved = Object.fromEntries(Object.keys(values).map(key => [key, structuredClone(store.getters['get' + key])]))
-      for (const [key, value] of Object.entries(values)) store.commit('set' + key, value)
-      window.__swipePortraitFetch = window.fetch
-      window.fetch = (url, options) => String(url).startsWith('https://localhost/')
-        ? window.__swipePortraitFetch(url, options)
-        : Promise.reject(new Error('Offline fullscreen test'))
+    await blockAppNetwork(page)
+    await page.evaluate(() => {
       window.__orientationRequests = []
-      window.__swipePortraitNativePromise = window.Capacitor.nativePromise
+      const { nativePromise } = window.Capacitor
       window.Capacitor.nativePromise = function (plugin, method, options) {
         if (plugin === 'ScreenOrientation' && method !== 'getCurrentOrientation') {
           window.__orientationRequests.push(method === 'lock' ? options.type : method)
         }
-        return window.__swipePortraitNativePromise.call(this, plugin, method, options)
+        return nativePromise.call(this, plugin, method, options)
       }
-      location.hash = '#/watch/jNQXAC9IVRw'
-      return saved
     })
-    const media = (await readFile(new URL('../../e2e/fixtures/media/demo.webm', import.meta.url))).toString('base64')
+    await openWatchFixture(page, {
+      EnableMobileFullscreenSwipe: true,
+      FullscreenLandscapeRotation: 'button',
+      EnterFullscreenOnDisplayRotate: false,
+      PlayingInterfaceHideDelay: 5,
+      UiScale: 100,
+      CapacitorLayoutMode: 'phone',
+      MobileLeftSwipeAction: 'disabled',
+      MobileRightSwipeAction: 'disabled',
+    })
     watch = await replaceWatchVideo(page, {
-      activeFormat: 'legacy',
+      ...await demoVideo(),
       videoTitle: 'Swipe portrait fullscreen test',
       videoLengthSeconds: 60,
-      legacyFormats: [{
-        itag: 0,
-        qualityLabel: 'Test',
-        mimeType: 'video/webm',
-        width: 320,
-        height: 180,
-        bitrate: 0,
-        localFile: true,
-        url: `data:video/webm;base64,${media}`
-      }],
     })
     const player = page.locator('.ftVideoPlayer')
     const video = player.locator('video')
-    await expect.poll(() => video.evaluate(video => video.readyState)).toBe(4)
     await video.evaluate(video => { video.currentTime = 0; video.loop = true; return video.play() })
     await expect.poll(presentation).toEqual({ fullscreen: false, portrait: true })
 
@@ -176,22 +148,9 @@ test('Android swipe-entered fullscreen stays portrait until the fullscreen butto
     await clickFullscreenButton()
     await expect.poll(fullWindow).toEqual({ fullWindow: false, portrait: true })
   } finally {
-    await page.evaluate(async ({ settings, originalRoute }) => {
-      if (window.__swipePortraitNativePromise) {
-        window.Capacitor.nativePromise = window.__swipePortraitNativePromise
-        delete window.__swipePortraitNativePromise
-      }
-      delete window.__orientationRequests
-      if (document.fullscreenElement) await document.exitFullscreen()
-      // A failed run can leave the landscape lock behind.
-      await window.Capacitor.nativePromise('ScreenOrientation', 'unlock', {})
-      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      for (const [key, value] of Object.entries(settings ?? {})) store.commit('set' + key, value)
-      if (window.__swipePortraitFetch) window.fetch = window.__swipePortraitFetch
-      delete window.__swipePortraitFetch
-      location.hash = originalRoute
-    }, { settings, originalRoute })
-    await watch?.dispose()
+    await leaveWatchFixture(page, originalRoute)
+    // A failed run can leave the landscape lock behind.
+    await page.evaluate(() => window.Capacitor.nativePromise('ScreenOrientation', 'unlock', {}))
     await session.detach()
     await browser.close()
   }

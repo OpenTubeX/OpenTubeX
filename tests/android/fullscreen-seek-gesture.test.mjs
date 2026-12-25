@@ -1,16 +1,15 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { readFile, writeFile, rm } from 'node:fs/promises'
+import { writeFile, rm } from 'node:fs/promises'
 import { test } from 'node:test'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect } from '@playwright/test'
 import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
-import { replaceWatchVideo } from '../helpers/android-watch.mjs'
+import { demoVideo, leaveWatchFixture, openWatchFixture, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 // Run against a current debug APK on a locked emulator, forwarding its WebView
 // socket and setting ANDROID_SERIAL and ANDROID_CDP_URL=http://127.0.0.1:<forwarded-port>.
-const screenshot = path => writeFile(path, execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, 'exec-out', 'screencap', '-p']))
 const adb = (...args) => execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, 'shell', ...args], { encoding: 'utf8' }).trim()
 
 test('fullscreen horizontal swipes preview, seek, and cancel without triggering other gestures', {
@@ -21,7 +20,6 @@ test('fullscreen horizontal swipes preview, seek, and cancel without triggering 
   const context = browser.contexts()[0]
   const session = await context.newCDPSession(page)
   let settings
-  let watch
   const spritePath = join(tmpdir(), `opentubex-seek-sprite-${process.pid}.png`)
   const deviceSpritePath = `/data/local/tmp/opentubex-seek-sprite-${process.pid}.png`
   const appSpritePath = `files/fullscreen-seek-fixture-${process.pid}.png`
@@ -36,57 +34,30 @@ test('fullscreen horizontal swipes preview, seek, and cancel without triggering 
     adb('settings', 'put', 'system', 'accelerometer_rotation', '0')
     adb('settings', 'put', 'system', 'user_rotation', '0')
     await page.locator('.profileTrigger').waitFor()
-    const tutorial = page.locator('.tutorialOverlay')
-    if (await tutorial.isVisible()) {
-      await tutorial.locator('.tutorialSkip button').click()
-      await expect(tutorial).toBeHidden()
-    }
     await blockAppNetwork(page)
     settings = await page.evaluate(() => {
-      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      const values = {
-        VideoPlaybackEngine: 'built-in',
-        AutoplayVideos: false,
-        UseSponsorBlock: false,
-        UseReturnYouTubeDislikes: false,
-        EnableMobileFullscreenSwipe: false,
-        EnableMobileFullscreenSeek: true,
-        ShowMobileSeekPreview: true,
-        EnableVideoZoom: false,
-        HoldToDoublePlaybackSpeed: false,
-        FullscreenLandscapeRotation: 'never',
-        EnterFullscreenOnDisplayRotate: false,
-        PlayingInterfaceHideDelay: 5,
-        MobileLeftSwipeAction: 'speed',
-        MobileRightSwipeAction: 'speed',
-        IconPack: 'material',
-        SettingsWindowSection: 'playback',
-      }
-      const saved = Object.fromEntries(Object.keys(values).map(key => [key, structuredClone(store.getters['get' + key])]))
-      for (const [key, value] of Object.entries(values)) store.commit('set' + key, value)
-      const style = document.createElement('style')
-      style.id = 'fullscreen-seek-test-style'
-      style.textContent = '.tutorialOverlay { display: none !important; }'
-      document.head.append(style)
-      location.hash = '#/watch/jNQXAC9IVRw'
-      return saved
+      const { getIconPack, getShowMobileSeekPreview } = document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters
+      return { IconPack: getIconPack, ShowMobileSeekPreview: getShowMobileSeekPreview }
     })
-    const media = (await readFile(new URL('../../e2e/fixtures/media/demo.webm', import.meta.url))).toString('base64')
-    watch = await replaceWatchVideo(page, {
-      activeFormat: 'legacy',
+    await openWatchFixture(page, {
+      EnableMobileFullscreenSwipe: false,
+      EnableMobileFullscreenSeek: true,
+      ShowMobileSeekPreview: true,
+      EnableVideoZoom: false,
+      HoldToDoublePlaybackSpeed: false,
+      FullscreenLandscapeRotation: 'never',
+      EnterFullscreenOnDisplayRotate: false,
+      PlayingInterfaceHideDelay: 5,
+      MobileLeftSwipeAction: 'speed',
+      MobileRightSwipeAction: 'speed',
+      IconPack: 'material',
+      SettingsWindowSection: 'playback',
+    })
+    await replaceWatchVideo(page, {
+      ...await demoVideo(),
       videoTitle: 'Fullscreen seek test',
       videoLengthSeconds: 30,
       videoStoryboardSrc: '',
-      legacyFormats: [{
-        itag: 0,
-        qualityLabel: 'Test',
-        mimeType: 'video/webm',
-        width: 320,
-        height: 180,
-        bitrate: 0,
-        localFile: true,
-        url: `data:video/webm;base64,${media}`
-      }],
     })
     const player = page.locator('.ftVideoPlayer')
     const video = player.locator('video')
@@ -95,7 +66,6 @@ test('fullscreen horizontal swipes preview, seek, and cancel without triggering 
     const preview = player.locator('.shaka-player-ui-thumbnail-container')
     const previewLabel = preview.locator('.shaka-player-ui-thumbnail-time')
     const filmstrip = player.locator('.ft-seek-filmstrip')
-    await expect.poll(() => video.evaluate(video => ({ ready: video.readyState, source: video.currentSrc.slice(0, 80), error: video.error?.message })), { timeout: 15000 }).toMatchObject({ ready: 4 })
     // A slow device answers each call late, and a locator first looks up its
     // element in a call of its own, so the many reads below go to the element
     // or the page directly.
@@ -153,9 +123,6 @@ test('fullscreen horizontal swipes preview, seek, and cancel without triggering 
       await expect(filmstrip).toBeHidden()
       assert.equal(await videoElement.evaluate(video => video.currentTime), 15, 'Dragging only previews the target')
       assert.equal(await videoElement.evaluate(video => video.playbackRate), 1, 'Horizontal movement must not adjust speed')
-      if (process.env.ANDROID_ARTIFACT_DIR) {
-        await screenshot(`${process.env.ANDROID_ARTIFACT_DIR}/fullscreen-seek-${orientation}.png`)
-      }
       await touch('touchEnd')
       await expect(preview).toBeHidden()
       await expect.poll(() => videoElement.evaluate(video => video.currentTime)).toBe(21)
@@ -167,9 +134,6 @@ test('fullscreen horizontal swipes preview, seek, and cancel without triggering 
       await expect(preview).toBeHidden()
       await expect.poll(seekBarTime).toBe(21)
       assert.equal(await videoElement.evaluate(video => video.currentTime), 15)
-      if (process.env.ANDROID_ARTIFACT_DIR) {
-        await screenshot(`${process.env.ANDROID_ARTIFACT_DIR}/fullscreen-seek-no-popup-${orientation}.png`)
-      }
       await touch('touchEnd')
       await expect.poll(() => videoElement.evaluate(video => video.currentTime)).toBe(21)
       await resetTime()
@@ -242,7 +206,6 @@ test('fullscreen horizontal swipes preview, seek, and cancel without triggering 
       const uri = `https://localhost/_capacitor_file_/data/user/0/org.opentubex.app.dev/${appSpritePath}`
       const vtt = `WEBVTT\n\n00:00.000 --> 00:15.000\n${uri}#xywh=0,0,160,90\n\n00:15.000 --> 00:30.100\n${uri}#xywh=160,0,160,90\n`
       const storyboard = URL.createObjectURL(new Blob([vtt], { type: 'text/vtt' }))
-      window.__fullscreenSeekUrls = [storyboard]
       try { await element.ui.getControls().getPlayer().addThumbnailsTrack(storyboard, 'text/vtt') } catch (error) { throw Error(JSON.stringify({ code: error.code, data: error.data, message: error.message }), { cause: error }) }
     }, appSpritePath)
     for (const orientation of ['0', '1']) {
@@ -281,7 +244,6 @@ test('fullscreen horizontal swipes preview, seek, and cancel without triggering 
         assert.ok(bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= viewport.width && bounds.y + bounds.height <= viewport.height)
       }
       assert.ok(labelBounds.y + labelBounds.height <= stripBounds.y, 'The time stays above the filmstrip')
-      if (process.env.ANDROID_ARTIFACT_DIR) await screenshot(`${process.env.ANDROID_ARTIFACT_DIR}/fullscreen-seek-thumbnail-${orientation}.png`)
       await touch('touchEnd')
       await expect(filmstrip).toBeHidden()
       await resetTime()
@@ -368,27 +330,17 @@ test('fullscreen horizontal swipes preview, seek, and cancel without triggering 
     await expect(toggle.locator('input')).toBeChecked()
     await expect(previewToggle.locator('input')).toBeEnabled()
     await expect(previewToggle.locator('input')).not.toBeChecked()
-    if (process.env.ANDROID_ARTIFACT_DIR) await screenshot(`${process.env.ANDROID_ARTIFACT_DIR}/fullscreen-seek-setting.png`)
   } catch (error) {
     failed = true
     throw error
   } finally {
     try {
-      await page.evaluate(async ({ settings, originalRoute }) => {
-        if (document.fullscreenElement) await document.exitFullscreen()
-        document.querySelector('.ftVideoPlayer video')?.pause()
+      await leaveWatchFixture(page, originalRoute)
+      await page.evaluate(async settings => {
         const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-        for (const [key, value] of Object.entries(settings ?? {})) store.commit('set' + key, value)
-        if (settings?.ShowMobileSeekPreview !== undefined) await store.dispatch('updateShowMobileSeekPreview', settings.ShowMobileSeekPreview)
-        if (settings?.IconPack) await store.dispatch('updateIconPack', settings.IconPack)
-        window.__androidTestNetwork?.restore()
-        for (const uri of window.__fullscreenSeekUrls ?? []) URL.revokeObjectURL(uri)
-        delete window.__fullscreenSeekUrls
-        document.querySelector('#fullscreen-seek-test-style')?.remove()
-        location.hash = originalRoute
-      }, { settings, originalRoute })
+        for (const [key, value] of Object.entries(settings ?? {})) await store.dispatch('update' + key, value)
+      }, settings)
       await videoElement?.dispose()
-      await watch?.dispose()
     } catch (error) {
       // Throwing here would replace the test's own failure, for example when
       // that failure lost the page.
@@ -402,7 +354,6 @@ test('fullscreen horizontal swipes preview, seek, and cancel without triggering 
       adb('run-as', 'org.opentubex.app.dev', 'rm', '-f', appSpritePath)
       adb('rm', '-f', deviceSpritePath)
       await rm(spritePath, { force: true })
-      await page.emulateMedia({ reducedMotion: null }).catch(() => {})
       await session.detach().catch(() => {})
       await browser.close()
     }

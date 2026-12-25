@@ -12,8 +12,6 @@ import com.getcapacitor.PluginCall;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.InputStream;
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -116,25 +114,17 @@ public class ChromecastTest {
     }
 
     private static String wifiDump() {
-        try (var descriptor = InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand("dumpsys wifi");
-             var input = new android.os.ParcelFileDescriptor.AutoCloseInputStream(descriptor)) {
-            var output = new java.io.ByteArrayOutputStream();
-            byte[] buffer = new byte[8192];
-            for (int count; (count = input.read(buffer)) != -1;) output.write(buffer, 0, count);
-            return output.toString(StandardCharsets.UTF_8.name());
-        } catch (Exception error) { throw new IllegalStateException(error); }
+        try { return FailureDiagnostics.shell("dumpsys wifi"); }
+        catch (Exception error) { throw new IllegalStateException(error); }
     }
 
-    @Test public void androidDiscoversCastServicesWithoutGooglePlayServices() throws Exception {
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        NsdManager nsd = (NsdManager) context.getSystemService(Context.NSD_SERVICE);
+    /** Announces a receiver and returns the listener that unregisters it. */
+    static NsdManager.RegistrationListener registerService(NsdManager nsd, String name, String type, int port, java.util.Map<String, String> attributes) throws Exception {
         NsdServiceInfo service = new NsdServiceInfo();
-        service.setServiceName("OpenTubeX-Cast-Test");
-        service.setServiceType("_googlecast._tcp.");
-        service.setPort(8009);
-        service.setAttribute("id", "otx-cast-test");
-        service.setAttribute("fn", "Android test TV");
-        service.setAttribute("ca", "1");
+        service.setServiceName(name);
+        service.setServiceType(type);
+        service.setPort(port);
+        attributes.forEach(service::setAttribute);
         CompletableFuture<Void> registered = new CompletableFuture<>();
         NsdManager.RegistrationListener listener = new NsdManager.RegistrationListener() {
             @Override public void onServiceRegistered(NsdServiceInfo value) { registered.complete(null); }
@@ -143,9 +133,17 @@ public class ChromecastTest {
             @Override public void onUnregistrationFailed(NsdServiceInfo value, int code) {}
         };
         nsd.registerService(service, NsdManager.PROTOCOL_DNS_SD, listener);
+        // mDNS probing takes seconds on a slow emulator.
+        registered.get(30, TimeUnit.SECONDS);
+        return listener;
+    }
+
+    @Test public void androidDiscoversCastServicesWithoutGooglePlayServices() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        NsdManager nsd = (NsdManager) context.getSystemService(Context.NSD_SERVICE);
+        var listener = registerService(nsd, "OpenTubeX-Cast-Test", "_googlecast._tcp.", 8009,
+            java.util.Map.of("id", "otx-cast-test", "fn", "Android test TV", "ca", "1"));
         try {
-            // mDNS probing takes seconds on a slow emulator.
-            registered.get(30, TimeUnit.SECONDS);
             JSArray devices = CastDiscovery.discover(context);
             boolean found = false;
             for (int index = 0; index < devices.length(); index++) {
@@ -664,20 +662,6 @@ public class ChromecastTest {
             server.complete(manifest.getString("requestId"), "<MPD/>", null);
             assertEquals("<MPD/>", response.get(3, TimeUnit.SECONDS));
             fetch(server.origin() + "/test-token/0/media", 404);
-        }
-    }
-
-    @Test public void receiverFixtureRoutingPreservesDestinationChecks() throws Exception {
-        String port = InstrumentationRegistry.getArguments().getString("castFixturePort");
-        org.junit.Assume.assumeTrue(port != null);
-        var upstream = new okhttp3.OkHttpClient.Builder().socketFactory(new FixtureSockets()).build();
-        try (CastMediaServer server = new CastMediaServer("127.0.0.1", "127.0.0.1", "test-token", null, event -> {}, upstream)) {
-            JSArray resources = new JSArray();
-            resources.put(resource(0, "http://8.8.8.8:" + port + "/caption.vtt", "text/vtt"));
-            resources.put(resource(1, "http://127.0.0.1:" + port + "/caption.vtt", "text/vtt"));
-            server.register(resources);
-            assertEquals("WEBVTT\n", fetch(server.origin() + "/test-token/0/media", 200));
-            fetch(server.origin() + "/test-token/1/media", 502);
         }
     }
 

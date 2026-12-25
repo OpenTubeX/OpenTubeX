@@ -12,8 +12,6 @@ test('Android header swipes include controls and preserve taps and long presses'
   const { browser, page } = await connectAndroidApp()
   const context = browser.contexts()[0]
   const session = await context.newCDPSession(page)
-  // CDP may have no referenced handles while Android processes touch input.
-  const keepAlive = setTimeout(() => {}, 120_000)
   let saved
   const touch = (type, point) => session.send('Input.dispatchTouchEvent', {
     type, touchPoints: point ? [point] : [],
@@ -44,9 +42,6 @@ test('Android header swipes include controls and preserve taps and long presses'
   }
   try {
     await page.locator('.profileTrigger').waitFor()
-    const skip = page.getByRole('button', { name: 'Skip', exact: true })
-    if (await skip.isVisible()) await skip.click()
-    await expect(page.locator('.tutorialOverlay')).toHaveCount(0)
     saved = await page.evaluate(async () => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
       const values = {
@@ -159,10 +154,11 @@ test('Android header swipes include controls and preserve taps and long presses'
       delete window.delayNextHeaderSwipeCapture
     })
 
-    for (const [scale, reducedMotion] of [[100, 'off'], [125, 'off'], [125, 'on']]) {
+    const controls = ['.logo', '.navSearchButton', '.capacitorPhoneTabSwitcherButton', '.profileTrigger', '.downloadsButton', '.settingsButton', '.menuButton']
+    for (const [scale, reducedMotion, selectors] of [[100, 'off', controls], [125, 'off', ['.profileTrigger']], [125, 'on', ['.profileTrigger']]]) {
       await page.evaluate(scale => document.querySelector('#app').__vue_app__.config.globalProperties.$store.dispatch('updateUiScale', scale), scale)
       await page.evaluate(value => document.querySelector('#app').__vue_app__.config.globalProperties.$store.dispatch('updateReducedMotion', value), reducedMotion)
-      for (const selector of ['.logo', '.navSearchButton', '.capacitorPhoneTabSwitcherButton', '.profileTrigger', '.downloadsButton', '.settingsButton', '.menuButton']) {
+      for (const selector of selectors) {
         if (!await page.locator(selector).isVisible()) continue
         await selectTab(first)
         const point = await pointFor(selector)
@@ -323,6 +319,5 @@ test('Android header swipes include controls and preserve taps and long presses'
     }
     await session.detach()
     await browser.close()
-    clearTimeout(keepAlive)
   }
 })

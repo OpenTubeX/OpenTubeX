@@ -3,7 +3,6 @@ package org.opentubex.app;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.text.SpannableString;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -26,14 +25,6 @@ public class AndroidSharePluginTest {
             deliveries++;
             shared = data;
         }
-    }
-
-    @Test public void appearsAsATextShareTarget() {
-        android.content.Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        Intent intent = new Intent(Intent.ACTION_SEND).setType("text/plain").setPackage(context.getPackageName());
-        List<ResolveInfo> activities = context.getPackageManager().queryIntentActivities(intent, 0);
-        assertTrue(activities.stream().anyMatch(info -> info.activityInfo.name.equals(MainActivity.class.getName())));
-        assertTrue(context.getPackageManager().queryIntentActivities(intent.setType("image/png"), 0).isEmpty());
     }
 
     @Test public void consumesPlainAndStyledTextOnceButAcceptsRepeatedShares() {
@@ -80,6 +71,8 @@ public class AndroidSharePluginTest {
             assertEquals(BuildConfig.BUNDLES_YT_DLP, targets.contains(prefix + ".ShareDownloadActivity"));
             // The app's own entry still opens the shared link.
             assertTrue(targets.contains(MainActivity.class.getName()));
+            Intent image = new Intent(Intent.ACTION_SEND).setType("image/png").setPackage(context.getPackageName());
+            assertTrue(context.getPackageManager().queryIntentActivities(image, 0).isEmpty());
 
             ShareActions.configure(context, false, false);
             targets = textShareTargets(context);

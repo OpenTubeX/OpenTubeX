@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdir, readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { blockAppNetwork, connectAndroidApp, tapOnInputClock } from '../helpers/android-webview.mjs'
-import { replaceWatchVideo } from '../helpers/android-watch.mjs'
+import { demoAudio, demoVideo, leaveWatchFixture, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 // Run on a locked emulator with a current debug APK, ANDROID_SERIAL, and
 // ANDROID_CDP_URL pointing to its forwarded WebView socket.
@@ -27,14 +26,12 @@ async function withMobileVideo(run, { fromChannel = false } = {}) {
   const videoId = `mnv${Date.now().toString(36).slice(-8)}`
   const rotation = adb('settings', 'get', 'system', 'user_rotation')
   const automaticRotation = adb('settings', 'get', 'system', 'accelerometer_rotation')
-  let settings
-  let watch
   try {
     adb('settings', 'put', 'system', 'accelerometer_rotation', '0')
     adb('settings', 'put', 'system', 'user_rotation', '0')
     await page.locator('.profileTrigger').waitFor()
     await blockAppNetwork(page)
-    settings = await page.evaluate(({ fromChannel, videoId }) => {
+    await page.evaluate(({ fromChannel, videoId }) => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
       const values = {
         VideoPlaybackEngine: 'built-in',
@@ -54,7 +51,6 @@ async function withMobileVideo(run, { fromChannel = false } = {}) {
         // A slow load would otherwise fall back to yt-dlp, which replaces the fixture.
         PlaybackEngineFallback: false,
       }
-      const saved = Object.fromEntries(Object.keys(values).map(key => [key, structuredClone(store.getters['get' + key])]))
       for (const [key, value] of Object.entries(values)) store.commit('set' + key, value)
       window.__androidTestNetwork.respond = url => {
         if (fromChannel && String(url).includes('/api/v1/channels/UC-title-test')) {
@@ -90,12 +86,7 @@ async function withMobileVideo(run, { fromChannel = false } = {}) {
           }
         }
       }
-      const style = document.createElement('style')
-      style.id = 'mini-navigation-test-style'
-      style.textContent = '.tutorialOverlay { display: none !important; }'
-      document.head.append(style)
       location.hash = fromChannel ? '#/subscriptions' : `#/watch/${videoId}`
-      return saved
     }, { fromChannel, videoId })
     if (fromChannel) {
       await expect(page).toHaveURL(/#\/subscriptions/)
@@ -108,42 +99,23 @@ async function withMobileVideo(run, { fromChannel = false } = {}) {
       })).toBe('Test channel')
       await page.evaluate(videoId => { location.hash = `#/watch/${videoId}` }, videoId)
     }
-    const media = (await readFile(new URL('../../e2e/fixtures/media/demo.webm', import.meta.url))).toString('base64')
-    watch = await replaceWatchVideo(page, {
+    const watch = await replaceWatchVideo(page, {
       localFilePlayback: false,
-      activeFormat: 'legacy',
+      ...await demoVideo(),
       isOffline: false,
       channelId: 'UC-test-channel',
       channelName: 'Test channel',
       videoTitle: 'Mini-player navigation test',
       videoLengthSeconds: 60,
-      legacyFormats: [{
-        itag: 0,
-        qualityLabel: 'Test',
-        mimeType: 'video/webm',
-        width: 320,
-        height: 180,
-        bitrate: 0,
-        localFile: true,
-        url: `data:video/webm;base64,${media}`
-      }],
     })
     const player = page.locator('.ftVideoPlayer')
     await player.locator('video').evaluate(video => { video.loop = true; return video.play() })
-    await expect.poll(() => player.locator('video').evaluate(video => video.readyState), { timeout: 15000 }).toBe(4)
     await run({ page, player, watch, tap, session })
   } finally {
     try {
-      await page.evaluate(async ({ settings, originalRoute }) => {
-        if (document.fullscreenElement) await document.exitFullscreen()
-        document.querySelector('.ftVideoPlayer video')?.pause()
-        const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-        store.commit('setKeepPlayingOnNavigation', false)
-        location.hash = originalRoute
-        for (const [key, value] of Object.entries(settings ?? {})) store.commit('set' + key, value)
-        window.__androidTestNetwork?.restore()
-        document.querySelector('#mini-navigation-test-style')?.remove()
-      }, { settings, originalRoute })
+      await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit('setKeepPlayingOnNavigation', false))
+      await leaveWatchFixture(page, originalRoute)
+      await page.evaluate(() => window.__androidTestNetwork?.restore())
     } finally {
       try {
         for (const [key, value] of [['user_rotation', rotation], ['accelerometer_rotation', automaticRotation]]) {
@@ -151,15 +123,7 @@ async function withMobileVideo(run, { fromChannel = false } = {}) {
           else adb('settings', 'put', 'system', key, value)
         }
       } finally {
-        try {
-          await watch?.dispose()
-        } finally {
-          try {
-            await session.detach()
-          } finally {
-            await browser.close()
-          }
-        }
+        await browser.close()
       }
     }
   }
@@ -168,15 +132,14 @@ async function withMobileVideo(run, { fromChannel = false } = {}) {
 for (const audioOnly of [false, true]) {
   test(`channel tab keeps its name after swiping down and closing ${audioOnly ? 'audio' : 'video'} playback`, { skip }, () => withMobileVideo(async ({ page, player, watch, tap, session }) => {
     if (audioOnly) {
-      const audio = (await readFile(new URL('../../e2e/fixtures/media/demo-audio.mp3', import.meta.url))).toString('base64')
+      const { manifestSrc, manifestMimeType } = await demoAudio()
       await watch.evaluate((component, audio) => {
         Object.assign(component.proxy, {
           localFilePlayback: true,
-          manifestSrc: `data:audio/mpeg;base64,${audio}`,
-          manifestMimeType: 'audio/mpeg',
+          ...audio,
         })
         component.proxy.enableAudioFormat()
-      }, audio)
+      }, { manifestSrc, manifestMimeType })
       await expect(player.locator('video')).toHaveClass(/audioOnly/)
       await expect.poll(() => player.locator('video').evaluate(video => video.readyState), { timeout: 15000 }).toBe(4)
       await player.locator('video').evaluate(video => { video.loop = true; return video.play() })
@@ -205,12 +168,6 @@ for (const audioOnly of [false, true]) {
     assert.equal(await title(), 'Test channel', 'closing playback must keep the channel name')
     await tap(page.locator('.capacitorPhoneTabSwitcherButton'))
     await expect(page.locator('.capacitorPhoneTabTarget[aria-selected="true"] .capacitorPhoneTabTitle')).toHaveText('Test channel')
-    if (process.env.ANDROID_ARTIFACT_DIR) {
-      await mkdir(process.env.ANDROID_ARTIFACT_DIR, { recursive: true })
-      await page.locator('.capacitorPhoneTabTarget[aria-selected="true"]').screenshot({
-        path: `${process.env.ANDROID_ARTIFACT_DIR}/channel-title-${audioOnly ? 'audio' : 'video'}.png`,
-      })
-    }
     await page.locator('.capacitorPhoneTabHeaderButton').last().click()
   }, { fromChannel: true }))
 }

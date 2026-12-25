@@ -110,10 +110,11 @@ export async function expectDockedToBottomRight(player, viewport, margin = 16) {
  * Finds the mounted Watch component. Pass this function directly to
  * `page.evaluateHandle()` so the returned Vue component remains in the page.
  */
-export function findWatchComponent() {
+export function findWatchComponent(tabId) {
   const app = document.querySelector('#app')?.__vue_app__
   const find = (vnode) => {
-    if (vnode?.component?.type?.name === 'Watch' || vnode?.component?.refs?.player) return vnode.component
+    if ((vnode?.component?.type?.name === 'Watch' || vnode?.component?.refs?.player) &&
+      (tabId === undefined || vnode.component.proxy.tabId === tabId)) return vnode.component
     if (vnode?.component?.subTree) {
       const match = find(vnode.component.subTree)
       if (match) return match

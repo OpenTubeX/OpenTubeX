@@ -3,7 +3,6 @@ package org.opentubex.app;
 import static org.junit.Assert.*;
 import android.content.Context;
 import android.net.nsd.NsdManager;
-import android.net.nsd.NsdServiceInfo;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import com.getcapacitor.JSArray;
@@ -15,6 +14,7 @@ import java.net.Socket;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -105,22 +105,8 @@ public class FcastTest {
     @Test public void androidDiscoversFcastReceiversByInstanceName() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         NsdManager nsd = (NsdManager) context.getSystemService(Context.NSD_SERVICE);
-        NsdServiceInfo service = new NsdServiceInfo();
-        service.setServiceName("OpenTubeX FCast Test");
-        service.setServiceType("_fcast._tcp.");
-        service.setPort(46899);
-        service.setAttribute("v", "4");
-        CompletableFuture<Void> registered = new CompletableFuture<>();
-        NsdManager.RegistrationListener listener = new NsdManager.RegistrationListener() {
-            @Override public void onServiceRegistered(NsdServiceInfo value) { registered.complete(null); }
-            @Override public void onRegistrationFailed(NsdServiceInfo value, int code) { registered.completeExceptionally(new IllegalStateException("Registration failed: " + code)); }
-            @Override public void onServiceUnregistered(NsdServiceInfo value) {}
-            @Override public void onUnregistrationFailed(NsdServiceInfo value, int code) {}
-        };
-        nsd.registerService(service, NsdManager.PROTOCOL_DNS_SD, listener);
+        var listener = ChromecastTest.registerService(nsd, "OpenTubeX FCast Test", "_fcast._tcp.", 46899, Map.of("v", "4"));
         try {
-            // mDNS probing takes seconds on a slow emulator.
-            registered.get(30, TimeUnit.SECONDS);
             JSArray devices = CastDiscovery.discover(context, true);
             boolean found = false;
             for (int index = 0; index < devices.length(); index++) {

@@ -1,6 +1,7 @@
 package org.opentubex.app;
 
 import static org.junit.Assert.*;
+import static org.opentubex.app.WebViewTestHelper.evaluate;
 import android.content.Context;
 import android.media.MediaMetadataRetriever;
 import android.media.MediaExtractor;
@@ -31,38 +32,28 @@ public class DlnaCastingTest {
     @Before public void allowCastNotifications() {
         // Android 13+ hides the cast service's foreground notification without this
         // permission, and startup may otherwise cover the activity with its request.
-        if (android.os.Build.VERSION.SDK_INT >= 33) {
-            Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-            InstrumentationRegistry.getInstrumentation().getUiAutomation().grantRuntimePermission(context.getPackageName(),
-                android.Manifest.permission.POST_NOTIFICATIONS);
-        }
+        WebViewTestHelper.grantNotifications();
     }
 
     @Test public void nativeDiscoveryControlAndRangedMediaWorkThroughTheBridge() throws Exception {
-        verifyCastMenu(false);
+        verifyCastMenu(false, false, false, false);
     }
 
     @Test public void castsMergedTracksThroughTheWatchMenu() throws Exception {
-        verifyCastMenu(true);
+        verifyCastMenu(true, false, false, false);
     }
 
     @Test public void privateInstanceCredentialsSurviveMuxFallbackWithoutReachingTheReceiver() throws Exception {
-        verifyCastMenu(true, true);
+        verifyCastMenu(true, true, false, false);
     }
-
-    private void verifyCastMenu(boolean merged) throws Exception { verifyCastMenu(merged, false); }
 
     @Test public void notificationStopDoesNotRecoverOrRestartMergedCasting() throws Exception {
-        verifyCastMenu(true, false, true);
+        verifyCastMenu(true, false, true, false);
     }
-
-    private void verifyCastMenu(boolean merged, boolean privateInstance) throws Exception { verifyCastMenu(merged, privateInstance, false); }
 
     @Test public void nativeMuxStartupFailureUsesTheCompleteSourceFromTheWatchMenu() throws Exception {
         verifyCastMenu(true, false, false, true);
     }
-
-    private void verifyCastMenu(boolean merged, boolean privateInstance, boolean notificationStop) throws Exception { verifyCastMenu(merged, privateInstance, notificationStop, false); }
 
     private void verifyCastMenu(boolean merged, boolean privateInstance, boolean notificationStop, boolean startupFailure) throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
@@ -191,88 +182,12 @@ public class DlnaCastingTest {
                 """);
             await(webView, "window.__dlnaSetting && document.querySelector('.settingsWindow [data-setting-key=\"castProtocols\"]') !== null");
             evaluate(webView, "document.querySelector('#app').__vue_app__.config.globalProperties.$store.dispatch('hideSettingsWindow');true");
-            evaluate(webView, String.format(java.util.Locale.ROOT, """
-                window.__dlnaTest = null;
-                (async () => {
-                    const native = (method, options = {}) => window.Capacitor.nativePromise('Dlna', method, options);
-                    try {
-                        // The emulator's virtual Wi-Fi can drop for a moment, failing the multicast send.
-                        const discover = async attempt => {
-                            try { return await native('discover'); }
-                            catch (error) {
-                                if (attempt === 2) throw error;
-                                await new Promise(resolve => setTimeout(resolve, 1000));
-                                return discover(attempt + 1);
-                            }
-                        };
-                        const discovery = await discover(0);
-                        const device = discovery.responses.find(item => item.message.includes('/otx-dlna-test.xml'));
-                        if (!device) throw new Error('Fixture not discovered: ' + JSON.stringify(discovery));
-                        const description = await native('request', {url: '%s'});
-                        const controlUrl = 'http://%s:%d/control';
-                        const control = await native('request', {url: controlUrl,method:'POST',body:'<Play/>',headers:{SOAPACTION:'"urn:schemas-upnp-org:service:AVTransport:1#Play"'}});
-                        const position = await native('request', {url:controlUrl,method:'POST',body:'<GetPositionInfo/>',headers:{SOAPACTION:'"urn:schemas-upnp-org:service:AVTransport:1#GetPositionInfo"'}});
-                        const relay = await native('startMediaServer', {address:device.address, mediaUrl:'http://%s:%d/video.mp4'});
-                        let rejected = false;
-                        try { await native('startMediaServer', {address:device.address, mediaUrl:'http://%s:%d/video.mp4'}); }
-                        catch { rejected = true; }
-                        window.__dlnaTest = {description, control, position, relay, rejected};
-                    } catch (error) { window.__dlnaTest = {error:String(error)}; }
-                })();
-                """, descriptionUrl, host, fixture.getLocalPort(), host, fixture.getLocalPort(), host, fixture.getLocalPort()));
-            await(webView, "window.__dlnaTest !== null");
-            JSONObject result = new JSONObject(evaluate(webView, "window.__dlnaTest"));
-            // A failed multicast send depends on the network routes, so report them.
-            if (result.has("error")) {
-                StringBuilder network = new StringBuilder(result.toString());
-                for (String command : new String[] {"ip -4 addr show wlan0", "ip -4 rule", "ip -4 route show table all"}) {
-                    try (InputStream output = new android.os.ParcelFileDescriptor.AutoCloseInputStream(
-                        InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand(command))) {
-                        network.append("\n$ ").append(command).append('\n').append(new String(readBody(output), StandardCharsets.UTF_8));
-                    }
-                }
-                fail(network.toString());
+            if (!merged) verifyBridgeAndRelay(webView, host, fixture.getLocalPort(), descriptionUrl, rendererError);
+            if (merged) {
+                // The first call unpacks yt-dlp. Until that is done, the cast menu only offers the combined video.
+                evaluate(webView, "window.dlnaYtDlpReady=false;window.Capacitor.nativePromise('YtDlp','info',{}).finally(()=>window.dlnaYtDlpReady=true);true");
+                WebViewTestHelper.await(webView, "window.dlnaYtDlpReady", 60000);
             }
-            assertTrue(result.getJSONObject("description").getString("body").contains("Android test TV"));
-            assertEquals(200, result.getJSONObject("control").getInt("status"));
-            assertTrue(result.getJSONObject("position").getString("body").contains("<RelTime>00:00:08</RelTime>"));
-            assertTrue(result.getBoolean("rejected"));
-            evaluate(webView, String.format(java.util.Locale.ROOT, """
-                window.__dlnaConcurrent = null;
-                Promise.all([1, 2].map(index => window.Capacitor.nativePromise('Dlna', 'request', {
-                    url: 'http://%s:%d/otx-dlna-concurrent-' + index + '.xml'
-                }))).then(results => window.__dlnaConcurrent = results.map(result => result.status))
-                  .catch(error => window.__dlnaConcurrent = {error: String(error)}); true;
-                """, host, fixture.getLocalPort()));
-            await(webView, "window.__dlnaConcurrent !== null");
-            assertEquals("[200,200]", evaluate(webView, "window.__dlnaConcurrent"));
-            assertNull("Device descriptions must load concurrently", rendererError.get());
-            JSONObject relay = result.getJSONObject("relay");
-            String media = relay.getString("mediaUrl");
-            HttpURLConnection request = (HttpURLConnection) new URL(media).openConnection(Proxy.NO_PROXY);
-            try {
-                request.setRequestProperty("Range", "bytes=2-5");
-                assertEquals(206, request.getResponseCode());
-                assertEquals("bytes 2-5/10", request.getHeaderField("Content-Range"));
-                assertEquals("cdef", new String(readBody(request.getInputStream()), StandardCharsets.US_ASCII));
-            } finally { request.disconnect(); }
-            HttpURLConnection head = (HttpURLConnection) new URL(media).openConnection(Proxy.NO_PROXY);
-            try {
-                head.setRequestMethod("HEAD");
-                assertEquals(200, head.getResponseCode());
-                assertEquals("10", head.getHeaderField("Content-Length"));
-                assertEquals(0, readBody(head.getInputStream()).length);
-            } finally { head.disconnect(); }
-            HttpURLConnection denied = (HttpURLConnection) new URL(media.replace(relay.getString("castId"), "wrong-token")).openConnection(Proxy.NO_PROXY);
-            try { assertEquals(404, denied.getResponseCode()); } finally { denied.disconnect(); }
-            evaluate(webView, "window.__dlnaDiscoveryFinished=false;window.Capacitor.nativePromise('Dlna','discover',{}).finally(()=>window.__dlnaDiscoveryFinished=true);window.__dlnaStopped=false;window.Capacitor.nativePromise('Dlna','stopMediaServer',{castId:'" + relay.getString("castId") + "'}).then(()=>{window.__dlnaStopBlocked=window.__dlnaDiscoveryFinished;window.__dlnaStopped=true})");
-            await(webView, "window.__dlnaStopped");
-            assertEquals("Stop must not wait for rediscovery", "false", evaluate(webView, "window.__dlnaStopBlocked"));
-            await(webView, "window.__dlnaDiscoveryFinished");
-            HttpURLConnection stopped = (HttpURLConnection) new URL(media).openConnection(Proxy.NO_PROXY);
-            stopped.setConnectTimeout(1000);
-            try { stopped.getResponseCode(); fail("Stopped relay still listening"); }
-            catch (IOException expected) {} finally { stopped.disconnect(); }
 
             // Supply a local video to the normal Watch view, then use its real cast menu.
             actions.clear();
@@ -476,18 +391,7 @@ public class DlnaCastingTest {
             String base = "http://" + local.getHostAddress() + ":" + source.getLocalPort();
             HttpUrl videoUrl = HttpUrl.get(base + "/video");
             HttpUrl audioUrl = HttpUrl.get(base + "/audio");
-            String liveSources = InstrumentationRegistry.getArguments().getString("youtubeSources");
-            if (liveSources != null) {
-                JSONObject metadata;
-                try (InputStream input = new FileInputStream(liveSources)) {
-                    metadata = new JSONObject(new String(readBody(input), StandardCharsets.UTF_8));
-                }
-                ExternalStreamRequestRegistry.shared().register(metadata.getJSONArray("formats"), "");
-                videoUrl = HttpUrl.get(metadata.getString("videoUrl"));
-                audioUrl = HttpUrl.get(metadata.getString("audioUrl"));
-
-            }
-            try (DlnaMediaServer relay = new DlnaMediaServer(context, videoUrl, audioUrl, "127.0.0.1", InetAddress.getByName("127.0.0.1"), 0, liveSources == null ? 600 : 0, null)) {
+            try (DlnaMediaServer relay = new DlnaMediaServer(context, videoUrl, audioUrl, "127.0.0.1", InetAddress.getByName("127.0.0.1"), 0, 600, null)) {
                 HttpURLConnection range = (HttpURLConnection) new URL(relay.mediaUrl()).openConnection(Proxy.NO_PROXY);
                 try {
                     range.setRequestProperty("Range", "bytes=100-");
@@ -497,7 +401,6 @@ public class DlnaCastingTest {
                 request.setConnectTimeout(5000);
                 request.setReadTimeout(30000);
                 File received = File.createTempFile("dlna-merged-", ".mp4", context.getCacheDir());
-                long started = System.nanoTime();
                 try {
                     if (invalid) {
                         assertEquals(502, request.getResponseCode());
@@ -506,14 +409,9 @@ public class DlnaCastingTest {
                     }
                     assertEquals(200, request.getResponseCode());
                     assertEquals("none", request.getHeaderField("Accept-Ranges"));
-                    long firstBytesMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
-                    int total = 0;
                     try (InputStream input = request.getInputStream(); OutputStream output = new FileOutputStream(received)) {
                         byte[] bytes = new byte[32 * 1024];
-                        for (int count; (count = input.read(bytes)) != -1;) {
-                            output.write(bytes, 0, count); total += count;
-                            if (liveSources != null && total >= 2 * 1024 * 1024) break;
-                        }
+                        for (int count; (count = input.read(bytes)) != -1;) output.write(bytes, 0, count);
                     }
                     MediaExtractor extractor = new MediaExtractor();
                     try {
@@ -530,12 +428,94 @@ public class DlnaCastingTest {
                         assertNotNull("Merged video frame decodes", decoder.getFrameAtTime());
                         assertEquals("1080", decoder.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT));
                         // Renderers show the video's length from the header instead of the fragments streamed so far.
-                        if (liveSources == null) assertEquals("600000", decoder.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION));
+                        assertEquals("600000", decoder.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION));
                     } finally { decoder.release(); }
-                    System.out.println("DLNA merged " + (liveSources == null ? "fixture" : "live YouTube 1080p60") + ": H.264 + AAC, first bytes in " + firstBytesMs + "ms, decoded frame from " + total + " bytes");
                 } finally { request.disconnect(); received.delete(); }
             }
         } finally { clients.shutdownNow(); }
+    }
+
+    private static void verifyBridgeAndRelay(WebView webView, String host, int port, String descriptionUrl,
+        AtomicReference<Throwable> rendererError) throws Exception {
+        evaluate(webView, String.format(java.util.Locale.ROOT, """
+            window.__dlnaTest = null;
+            (async () => {
+                const native = (method, options = {}) => window.Capacitor.nativePromise('Dlna', method, options);
+                try {
+                    // The emulator's virtual Wi-Fi can drop for a moment, failing the multicast send.
+                    const discover = async attempt => {
+                        try { return await native('discover'); }
+                        catch (error) {
+                            if (attempt === 2) throw error;
+                            await new Promise(resolve => setTimeout(resolve, 1000));
+                            return discover(attempt + 1);
+                        }
+                    };
+                    const discovery = await discover(0);
+                    const device = discovery.responses.find(item => item.message.includes('/otx-dlna-test.xml'));
+                    if (!device) throw new Error('Fixture not discovered: ' + JSON.stringify(discovery));
+                    const description = await native('request', {url: '%s'});
+                    const controlUrl = 'http://%s:%d/control';
+                    const control = await native('request', {url: controlUrl,method:'POST',body:'<Play/>',headers:{SOAPACTION:'"urn:schemas-upnp-org:service:AVTransport:1#Play"'}});
+                    const position = await native('request', {url:controlUrl,method:'POST',body:'<GetPositionInfo/>',headers:{SOAPACTION:'"urn:schemas-upnp-org:service:AVTransport:1#GetPositionInfo"'}});
+                    const relay = await native('startMediaServer', {address:device.address, mediaUrl:'http://%s:%d/video.mp4'});
+                    let rejected = false;
+                    try { await native('startMediaServer', {address:device.address, mediaUrl:'http://%s:%d/video.mp4'}); }
+                    catch { rejected = true; }
+                    window.__dlnaTest = {description, control, position, relay, rejected};
+                } catch (error) { window.__dlnaTest = {error:String(error)}; }
+            })();
+            """, descriptionUrl, host, port, host, port, host, port));
+        await(webView, "window.__dlnaTest !== null");
+        JSONObject result = new JSONObject(evaluate(webView, "window.__dlnaTest"));
+        // A failed multicast send depends on the network routes, so report them.
+        if (result.has("error")) {
+            StringBuilder network = new StringBuilder(result.toString());
+            for (String command : new String[] {"ip -4 addr show wlan0", "ip -4 rule", "ip -4 route show table all"}) {
+                network.append("\n$ ").append(command).append('\n').append(FailureDiagnostics.shell(command));
+            }
+            fail(network.toString());
+        }
+        assertTrue(result.getJSONObject("description").getString("body").contains("Android test TV"));
+        assertEquals(200, result.getJSONObject("control").getInt("status"));
+        assertTrue(result.getJSONObject("position").getString("body").contains("<RelTime>00:00:08</RelTime>"));
+        assertTrue(result.getBoolean("rejected"));
+        evaluate(webView, String.format(java.util.Locale.ROOT, """
+            window.__dlnaConcurrent = null;
+            Promise.all([1, 2].map(index => window.Capacitor.nativePromise('Dlna', 'request', {
+                url: 'http://%s:%d/otx-dlna-concurrent-' + index + '.xml'
+            }))).then(results => window.__dlnaConcurrent = results.map(result => result.status))
+              .catch(error => window.__dlnaConcurrent = {error: String(error)}); true;
+            """, host, port));
+        await(webView, "window.__dlnaConcurrent !== null");
+        assertEquals("[200,200]", evaluate(webView, "window.__dlnaConcurrent"));
+        assertNull("Device descriptions must load concurrently", rendererError.get());
+        JSONObject relay = result.getJSONObject("relay");
+        String media = relay.getString("mediaUrl");
+        HttpURLConnection request = (HttpURLConnection) new URL(media).openConnection(Proxy.NO_PROXY);
+        try {
+            request.setRequestProperty("Range", "bytes=2-5");
+            assertEquals(206, request.getResponseCode());
+            assertEquals("bytes 2-5/10", request.getHeaderField("Content-Range"));
+            assertEquals("cdef", new String(readBody(request.getInputStream()), StandardCharsets.US_ASCII));
+        } finally { request.disconnect(); }
+        HttpURLConnection head = (HttpURLConnection) new URL(media).openConnection(Proxy.NO_PROXY);
+        try {
+            head.setRequestMethod("HEAD");
+            assertEquals(200, head.getResponseCode());
+            assertEquals("10", head.getHeaderField("Content-Length"));
+            assertEquals(0, readBody(head.getInputStream()).length);
+        } finally { head.disconnect(); }
+        HttpURLConnection denied = (HttpURLConnection) new URL(media.replace(relay.getString("castId"), "wrong-token")).openConnection(Proxy.NO_PROXY);
+        try { assertEquals(404, denied.getResponseCode()); } finally { denied.disconnect(); }
+        evaluate(webView, "window.__dlnaDiscoveryFinished=false;window.Capacitor.nativePromise('Dlna','discover',{}).finally(()=>window.__dlnaDiscoveryFinished=true);window.__dlnaStopped=false;window.Capacitor.nativePromise('Dlna','stopMediaServer',{castId:'" + relay.getString("castId") + "'}).then(()=>{window.__dlnaStopBlocked=window.__dlnaDiscoveryFinished;window.__dlnaStopped=true})");
+        await(webView, "window.__dlnaStopped");
+        assertEquals("Stop must not wait for rediscovery", "false", evaluate(webView, "window.__dlnaStopBlocked"));
+        await(webView, "window.__dlnaDiscoveryFinished");
+        HttpURLConnection stopped = (HttpURLConnection) new URL(media).openConnection(Proxy.NO_PROXY);
+        stopped.setConnectTimeout(1000);
+        try { stopped.getResponseCode(); fail("Stopped relay still listening"); }
+        catch (IOException expected) {} finally { stopped.disconnect(); }
     }
 
     private static InetAddress wifiAddress(Context context) throws Exception {
@@ -580,10 +560,7 @@ public class DlnaCastingTest {
     }
 
     private static byte[] readBody(InputStream input) throws IOException {
-        ByteArrayOutputStream output = new ByteArrayOutputStream();
-        byte[] buffer = new byte[4096];
-        for (int count; (count = input.read(buffer)) != -1;) output.write(buffer, 0, count);
-        return output.toByteArray();
+        return YtDlpFiles.read(input, 16 * 1024 * 1024);
     }
 
     /** The cast's own service keeps it going, so the screen may turn off during and after it. */
@@ -598,22 +575,7 @@ public class DlnaCastingTest {
         } while (System.nanoTime() < deadline);
         fail("The screen must be able to turn off while the local video is paused");
     }
-
-    private static String evaluate(WebView view, String script) throws Exception {
-        AtomicReference<String> result = new AtomicReference<>();
-        CountDownLatch done = new CountDownLatch(1);
-        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> view.evaluateJavascript(script, value -> {
-            result.set(value); done.countDown();
-        }));
-        assertTrue("WebView evaluation timed out", done.await(15, TimeUnit.SECONDS));
-        return result.get();
-    }
     private static void await(WebView view, String condition) throws Exception {
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
-        while (System.nanoTime() < deadline) {
-            if ("true".equals(evaluate(view, condition))) return;
-            Thread.sleep(100);
-        }
-        fail("Timed out: " + condition + "\n" + evaluate(view, "JSON.stringify({messages:window.dlnaMessages,watch:window.watchFixture && {loading:watchFixture.isLoading,pending:watchFixture.ytDlpStreamsPending,error:watchFixture.errorMessage,formats:watchFixture.legacyFormats,ready:watchFixture.playerReady,loaded:watchFixture.$refs.player?.hasLoaded},video:document.querySelector('video') && {ready:document.querySelector('video').readyState,error:document.querySelector('video').error,src:document.querySelector('video').currentSrc},castButton:!!document.querySelector('.dlnaCastControl button')})"));
+        WebViewTestHelper.await(view, condition, 30000, "JSON.stringify({messages:window.dlnaMessages,watch:window.watchFixture && {loading:watchFixture.isLoading,pending:watchFixture.ytDlpStreamsPending,error:watchFixture.errorMessage,formats:watchFixture.legacyFormats,ready:watchFixture.playerReady,loaded:watchFixture.$refs.player?.hasLoaded},video:document.querySelector('video') && {ready:document.querySelector('video').readyState,error:document.querySelector('video').error,src:document.querySelector('video').currentSrc},castButton:!!document.querySelector('.dlnaCastControl button')})");
     }
 }

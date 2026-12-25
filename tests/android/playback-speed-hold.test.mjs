@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
-import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { blockAppNetwork, connectAndroidApp, measureNativeTouchOrigin } from '../helpers/android-webview.mjs'
-import { replaceWatchVideo } from '../helpers/android-watch.mjs'
+import { demoVideo, leaveWatchFixture, openWatchFixture, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 // Run against a current debug APK on a locked emulator, forwarding its WebView
 // socket and setting ANDROID_CDP_URL=http://127.0.0.1:<forwarded-port>.
@@ -16,56 +15,27 @@ test('touch holds double playback speed and restore it on release', {
   const { browser, page } = await connectAndroidApp()
   const context = browser.contexts()[0]
   const session = await context.newCDPSession(page)
-  let settings
-  let watch
   const originalRoute = await page.evaluate(() => location.hash)
   try {
     await page.locator('.profileTrigger').waitFor()
     await blockAppNetwork(page)
-    settings = await page.evaluate(() => {
-      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      const values = {
-        VideoPlaybackEngine: 'built-in',
-        AutoplayVideos: false,
-        UseSponsorBlock: false,
-        UseReturnYouTubeDislikes: false,
-        EnableMobileFullscreenSwipe: true,
-        FullscreenLandscapeRotation: 'never',
-        EnterFullscreenOnDisplayRotate: false,
-        PlayingInterfaceHideDelay: 5,
-        HoldToDoublePlaybackSpeed: true,
-        MobileLeftSwipeAction: 'disabled',
-        MobileRightSwipeAction: 'disabled',
-      }
-      const saved = Object.fromEntries(Object.keys(values).map(key => [key, structuredClone(store.getters['get' + key])]))
-      for (const [key, value] of Object.entries(values)) store.commit('set' + key, value)
-      const style = document.createElement('style')
-      style.id = 'playback-speed-hold-test-style'
-      style.textContent = '.tutorialOverlay { display: none !important; }'
-      document.head.append(style)
-      location.hash = '#/watch/jNQXAC9IVRw'
-      return saved
+    await openWatchFixture(page, {
+      EnableMobileFullscreenSwipe: true,
+      FullscreenLandscapeRotation: 'never',
+      EnterFullscreenOnDisplayRotate: false,
+      PlayingInterfaceHideDelay: 5,
+      HoldToDoublePlaybackSpeed: true,
+      MobileLeftSwipeAction: 'disabled',
+      MobileRightSwipeAction: 'disabled',
     })
-    const media = (await readFile(new URL('../../e2e/fixtures/media/demo.webm', import.meta.url))).toString('base64')
-    watch = await replaceWatchVideo(page, {
-      activeFormat: 'legacy',
+    await replaceWatchVideo(page, {
+      ...await demoVideo(),
       videoTitle: 'Playback speed hold test',
       videoLengthSeconds: 60,
-      legacyFormats: [{
-        itag: 0,
-        qualityLabel: 'Test',
-        mimeType: 'video/webm',
-        width: 320,
-        height: 180,
-        bitrate: 0,
-        localFile: true,
-        url: `data:video/webm;base64,${media}`
-      }],
     })
     const player = page.locator('.ftVideoPlayer')
     const video = player.locator('video')
     const controls = player.locator('.shaka-controls-container')
-    await expect.poll(() => video.evaluate(video => ({ ready: video.readyState, source: video.currentSrc.slice(0, 80), error: video.error?.message })), { timeout: 15000 }).toMatchObject({ ready: 4 })
     await video.evaluate(video => { video.loop = true; return video.play() })
     await expect.poll(() => video.evaluate(video => video.paused)).toBe(false)
     await expect(controls).not.toHaveAttribute('shown', { timeout: 10000 })
@@ -124,15 +94,7 @@ test('touch holds double playback speed and restore it on release', {
       await expect.poll(() => video.evaluate(video => video.paused)).toBe(false)
     }
   } finally {
-    await page.evaluate(async ({ settings, originalRoute }) => {
-      if (document.fullscreenElement) await document.exitFullscreen()
-      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      for (const [key, value] of Object.entries(settings ?? {})) store.commit('set' + key, value)
-      window.__androidTestNetwork?.restore()
-      document.querySelector('#playback-speed-hold-test-style')?.remove()
-      location.hash = originalRoute
-    }, { settings, originalRoute })
-    await watch?.dispose()
+    await leaveWatchFixture(page, originalRoute)
     await session.detach()
     await browser.close()
   }

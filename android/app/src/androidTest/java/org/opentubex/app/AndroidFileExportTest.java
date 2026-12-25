@@ -1,11 +1,10 @@
 package org.opentubex.app;
 
 import static org.junit.Assert.*;
+import static org.opentubex.app.WebViewTestHelper.evaluate;
+import static org.opentubex.app.WebViewTestHelper.webView;
 
-import android.content.ComponentName;
 import android.content.Context;
-import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.SystemClock;
 import android.provider.DocumentsContract;
@@ -22,9 +21,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.UUID;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 
 public class AndroidFileExportTest {
     @Test
@@ -113,11 +110,11 @@ public class AndroidFileExportTest {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         String authority = InstrumentationRegistry.getInstrumentation().getContext().getPackageName() + ".documents";
         Uri rootUri = DocumentsContract.buildTreeDocumentUri(authority, "root");
-        grant(context, rootUri);
+        YtDlpDownloadsTest.grant(context, rootUri);
         DocumentFile folder = DocumentFile.fromTreeUri(context, rootUri).createDirectory(UUID.randomUUID().toString());
         assertNotNull(folder);
         Uri folderUri = DocumentsContract.buildTreeDocumentUri(authority, DocumentsContract.getDocumentId(folder.getUri()));
-        grant(context, folderUri);
+        YtDlpDownloadsTest.grant(context, folderUri);
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             awaitValue(scenario, "typeof window.Capacitor === 'object' && document.readyState === 'complete'", "true");
             String[][] cases = {
@@ -252,34 +249,7 @@ public class AndroidFileExportTest {
         return "";
     }
 
-    private static void grant(Context context, Uri uri) throws Exception {
-        context.sendBroadcast(new Intent().setComponent(new ComponentName(
-            InstrumentationRegistry.getInstrumentation().getContext().getPackageName(), YtDlpTestDocumentsProvider.GrantReceiver.class.getName()))
-            .addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES | Intent.FLAG_RECEIVER_FOREGROUND).putExtra("uri", uri.toString()).putExtra("targetPackage", context.getPackageName()));
-        long deadline = System.currentTimeMillis() + 5000;
-        while (context.checkCallingOrSelfUriPermission(uri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION) != PackageManager.PERMISSION_GRANTED && System.currentTimeMillis() < deadline) Thread.sleep(20);
-        assertEquals(PackageManager.PERMISSION_GRANTED, context.checkCallingOrSelfUriPermission(uri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION));
-    }
-
     private static void awaitValue(ActivityScenario<MainActivity> scenario, String script, String expected) throws Exception {
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(15);
-        String actual;
-        do {
-            actual = evaluate(scenario, script);
-            if (expected.equals(actual)) return;
-            Thread.sleep(100);
-        } while (System.nanoTime() < deadline);
-        assertEquals(expected, actual);
-    }
-
-    private static String evaluate(ActivityScenario<MainActivity> scenario, String script) throws Exception {
-        CountDownLatch evaluated = new CountDownLatch(1);
-        AtomicReference<String> result = new AtomicReference<>();
-        scenario.onActivity(activity -> activity.getBridge().getWebView().evaluateJavascript(script, value -> {
-            result.set(value);
-            evaluated.countDown();
-        }));
-        assertTrue(evaluated.await(15, TimeUnit.SECONDS));
-        return result.get();
+        WebViewTestHelper.awaitValue(() -> webView(scenario), script, expected, 15000, null);
     }
 }

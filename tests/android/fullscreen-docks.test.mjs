@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { measureFullscreenDockToggle } from '../../e2e/helpers/fullscreen-docks.mjs'
 import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
-import { replaceWatchVideo } from '../helpers/android-watch.mjs'
+import { demoVideo, leaveWatchFixture, openWatchFixture, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 // Run on a locked emulator with a current debug APK and a forwarded WebView.
 test('Android fullscreen docks animate without reflowing the player every frame', {
@@ -13,54 +12,25 @@ test('Android fullscreen docks animate without reflowing the player every frame'
   const { browser, page } = await connectAndroidApp()
   const originalRoute = await page.evaluate(() => location.hash)
   let settings
-  let watch
   try {
     await page.locator('.profileTrigger').waitFor()
     await blockAppNetwork(page)
     settings = await page.evaluate(async () => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      const values = {
-        VideoPlaybackEngine: 'built-in',
-        AutoplayVideos: false,
-        UseSponsorBlock: false,
-        UseReturnYouTubeDislikes: false,
-        FullscreenLandscapeRotation: 'never',
-        EnterFullscreenOnDisplayRotate: false,
-        ReducedMotion: 'off',
-        AnimationSpeed: 100,
-      }
-      const saved = Object.fromEntries(Object.keys(values).map(key => [key, structuredClone(store.getters['get' + key])]))
-      for (const [key, value] of Object.entries(values)) {
-        if (key === 'ReducedMotion' || key === 'AnimationSpeed') await store.dispatch('update' + key, value)
-        else store.commit('set' + key, value)
-      }
-      const style = document.createElement('style')
-      style.id = 'fullscreen-docks-test-style'
-      style.textContent = '.tutorialOverlay { display: none !important; }'
-      document.head.append(style)
-      location.hash = '#/watch/jNQXAC9IVRw'
+      const saved = [store.getters.getReducedMotion, store.getters.getAnimationSpeed]
+      await store.dispatch('updateReducedMotion', 'off')
+      await store.dispatch('updateAnimationSpeed', 100)
       return saved
     })
-    const media = (await readFile(new URL('../../e2e/fixtures/media/demo.webm', import.meta.url))).toString('base64')
-    watch = await replaceWatchVideo(page, {
+    await openWatchFixture(page, { FullscreenLandscapeRotation: 'never', EnterFullscreenOnDisplayRotate: false })
+    const watch = await replaceWatchVideo(page, {
       localFilePlayback: false,
-      activeFormat: 'legacy',
+      ...await demoVideo(),
       videoTitle: 'Fullscreen dock performance test',
       videoLengthSeconds: 60,
-      legacyFormats: [{
-        itag: 0,
-        qualityLabel: 'Test',
-        mimeType: 'video/webm',
-        width: 320,
-        height: 180,
-        bitrate: 0,
-        localFile: true,
-        url: `data:video/webm;base64,${media}`
-      }],
     })
     const player = page.locator('.ftVideoPlayer')
     const video = player.locator('video')
-    await expect.poll(() => video.evaluate(element => element.readyState), { timeout: 15000 }).toBe(4)
     await video.evaluate(element => { element.loop = true; return element.play() })
     await player.evaluate(element => element.requestFullscreen())
     await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(true)
@@ -92,18 +62,13 @@ test('Android fullscreen docks animate without reflowing the player every frame'
     }
     assert.equal(await video.evaluate(element => element.paused), false)
   } finally {
-    await page.evaluate(async ({ settings, originalRoute }) => {
-      if (document.fullscreenElement) await document.exitFullscreen()
+    await leaveWatchFixture(page, originalRoute)
+    await page.evaluate(async settings => {
+      if (!settings) return
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      for (const [key, value] of Object.entries(settings ?? {})) {
-        if (key === 'ReducedMotion' || key === 'AnimationSpeed') await store.dispatch('update' + key, value)
-        else store.commit('set' + key, value)
-      }
-      window.__androidTestNetwork?.restore()
-      document.querySelector('#fullscreen-docks-test-style')?.remove()
-      location.hash = originalRoute
-    }, { settings, originalRoute })
-    await watch?.dispose()
+      await store.dispatch('updateReducedMotion', settings[0])
+      await store.dispatch('updateAnimationSpeed', settings[1])
+    }, settings)
     await browser.close()
   }
 })
