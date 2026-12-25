@@ -3,6 +3,7 @@ import { routeDemoMedia } from '../../helpers/media.mjs'
 import { mockCapacitorPhoneLayout } from '../../helpers/mobile.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 test.use({
   seed: {
@@ -500,16 +501,16 @@ test('rebuilding the controls mid-drag ends the drag so play and pause keep work
   const bounds = await bar.boundingBox()
   const pointAt = fraction => ({ x: bounds.x + 6 + fraction * (bounds.width - 12), y: bounds.y + bounds.height / 2 })
   const isSeeking = () => video.evaluate(element => element.ui.getControls().isSeeking())
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pointAt(0.3)] })
+  await sendTouch(touch, 'touchStart', pointAt(0.3))
   for (let step = 1; step <= 4; step++) {
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [pointAt(0.3 + 0.05 * step)] })
+    await sendTouch(touch, 'touchMove', pointAt(0.3 + 0.05 * step))
   }
   await expect.poll(isSeeking).toBe(true)
 
   // A setting change rebuilds every control, including the seek bar under the finger.
   await page.evaluate(() => window.$store.dispatch('updateDefaultSkipInterval', 7))
   await expect.poll(isSeeking).toBe(false)
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await sendTouch(touch, 'touchEnd')
 
   // The drag ends as a release would: it seeks and resumes the playing video.
   await expect.poll(() => video.evaluate(element => element.paused)).toBe(false)
@@ -526,15 +527,15 @@ test('rebuilding the controls mid-drag ends the drag so play and pause keep work
   // Destroying the controls mid-drag has no drag to finish and must not fail,
   // also after Vue has removed the player from the page, as an unmount does.
   await expect(bar).toBeEnabled()
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pointAt(0.6)] })
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [pointAt(0.65)] })
+  await sendTouch(touch, 'touchStart', pointAt(0.6))
+  await sendTouch(touch, 'touchMove', pointAt(0.65))
   await expect.poll(isSeeking).toBe(true)
   expect(await video.evaluate(element => {
     const { ui } = element
     element.closest('.ftVideoPlayer').remove()
     return ui.destroy().then(() => 'destroyed', error => String(error))
   })).toBe('destroyed')
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await sendTouch(touch, 'touchEnd')
 })
 
 test('fullscreen swipe-to-seek shows the seek bar preview over paused controls', async ({ app, page }) => {
@@ -558,9 +559,9 @@ test('fullscreen swipe-to-seek shows the seek bar preview over paused controls',
 
   const box = await player.boundingBox()
   const start = { x: box.x + box.width * 0.35, y: box.y + box.height * 0.4 }
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
+  await sendTouch(touch, 'touchStart', start)
   for (let step = 1; step <= 5; step++) {
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: start.x + box.width * 0.04 * step, y: start.y }] })
+    await sendTouch(touch, 'touchMove', { x: start.x + box.width * 0.04 * step, y: start.y })
   }
   await expect(player.locator('.ft-seek-filmstrip')).toBeVisible()
   await expect(player.locator('.shaka-player-ui-thumbnail-time')).toHaveText('0:21')
@@ -569,7 +570,7 @@ test('fullscreen swipe-to-seek shows the seek bar preview over paused controls',
   await page.waitForTimeout(500)
   await expect(controls).toHaveAttribute('shown')
 
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await sendTouch(touch, 'touchEnd')
   await expect(player.locator('.ft-seek-filmstrip')).toBeHidden()
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBe(21)
 })
@@ -599,27 +600,27 @@ test('finger drags on the seek bar show the filmstrip, taps do not', async ({ ap
 
   // Dragging the knob, and dragging from elsewhere on the track, both show it.
   for (const startFraction of [await thumbFraction(), 0.7]) {
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pointAt(startFraction)] })
+    await sendTouch(touch, 'touchStart', pointAt(startFraction))
     for (let step = 1; step <= 4; step++) {
-      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [pointAt(startFraction - 0.05 * step)] })
+      await sendTouch(touch, 'touchMove', pointAt(startFraction - 0.05 * step))
     }
     await expect(filmstrip).toBeVisible()
     // The central play button would cover the strip on small players.
     await expect(bigButtons).toBeHidden()
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await sendTouch(touch, 'touchEnd')
     await expect(filmstrip).toBeHidden()
     await expect(bigButtons).toBeVisible()
     await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(duration * (startFraction - 0.2), 0)
   }
 
   // Fingers never hover, so the chapter title follows the dragged time.
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pointAt(0.5)] })
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [pointAt(0.55)] })
+  await sendTouch(touch, 'touchStart', pointAt(0.5))
+  await sendTouch(touch, 'touchMove', pointAt(0.55))
   await expect(chapter).toHaveText('First chapter')
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [pointAt(0.65)] })
+  await sendTouch(touch, 'touchMove', pointAt(0.65))
   await expect(chapter).toHaveText('Second chapter')
   await expect(chapter).toBeVisible()
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await sendTouch(touch, 'touchEnd')
   await expect(chapter).toBeHidden()
 
   // A tap only seeks.
@@ -630,8 +631,8 @@ test('finger drags on the seek bar show the filmstrip, taps do not', async ({ ap
       element.filmstripShown ||= container.classList.contains('ft-seek-filmstrip-active')
     }).observe(container, { attributes: true, attributeFilter: ['class'] })
   })
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pointAt(0.8)] })
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await sendTouch(touch, 'touchStart', pointAt(0.8))
+  await sendTouch(touch, 'touchEnd')
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(duration * 0.8, 0)
   expect(await player.evaluate(element => element.filmstripShown)).toBe(false)
   // Shaka shows the time at the finger and hides it again after the tap.
@@ -673,8 +674,8 @@ test('a tap on the hidden seek bar does not seek, and a screen reader change doe
     })
   })
   const { x, y, width, height } = await bar.boundingBox()
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x + width * 0.1, y: y + height / 2 }] })
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await sendTouch(touch, 'touchStart', { x: x + width * 0.1, y: y + height / 2 })
+  await sendTouch(touch, 'touchEnd')
   expect(await bar.evaluate(element => element.movedByTap)).toBe(false)
   await expect(controls).toHaveAttribute('shown')
   await expect(preview).toHaveCSS('visibility', 'hidden')

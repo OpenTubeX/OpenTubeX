@@ -1,4 +1,5 @@
 import { test, expect } from '../../helpers/app.mjs'
+import { invidiousChannel } from '../../helpers/invidious.mjs'
 
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 
@@ -19,18 +20,7 @@ test('opening a channel requests only its first tab and each other tab on its fi
     requests.push(tab)
     return route.fulfill({
       json: tab === 'channel'
-        ? {
-            author: 'Channel',
-            authorId: CHANNEL_ID,
-            authorThumbnails: [],
-            authorBanners: [],
-            description: '',
-            subCount: 0,
-            totalViews: 0,
-            joined: 0,
-            tabs: ['videos', 'shorts', 'streams', 'playlists', 'posts', 'about'],
-            relatedChannels: []
-          }
+        ? invidiousChannel({ authorId: CHANNEL_ID, tabs: ['videos', 'shorts', 'streams', 'playlists', 'posts', 'about'] })
         : { videos: [], playlists: [], comments: [], continuation: null }
     })
   })
@@ -61,18 +51,7 @@ test('the About tab of an Invidious channel can be reached with the arrow keys',
   await page.route('https://invidious.test/api/v1/channels/**', route => route.fulfill({
     json: new URL(route.request().url()).pathname.split('/')[5]
       ? { videos: [], continuation: null }
-      : {
-          author: 'Channel',
-          authorId: CHANNEL_ID,
-          authorThumbnails: [],
-          authorBanners: [],
-          description: '',
-          subCount: 0,
-          totalViews: 0,
-          joined: 0,
-          tabs: ['videos'],
-          relatedChannels: []
-        }
+      : invidiousChannel({ authorId: CHANNEL_ID })
   }))
 
   const tab = await page.evaluate(id => window.ftElectron.tabs.create({
@@ -111,18 +90,7 @@ test('opening another channel does not keep the shows of the previous channel', 
             videos: [],
             continuation: null
           }
-        : {
-            author: channelId === OTHER_ID ? 'Second' : 'First',
-            authorId: channelId,
-            authorThumbnails: [],
-            authorBanners: [],
-            description: '',
-            subCount: 0,
-            totalViews: 0,
-            joined: 0,
-            tabs: ['videos', 'shows'],
-            relatedChannels: []
-          }
+        : invidiousChannel({ author: channelId === OTHER_ID ? 'Second' : 'First', authorId: channelId, tabs: ['videos', 'shows'] })
     })
   })
 
@@ -164,18 +132,7 @@ test('switching channel tabs keeps the scroll position', async ({ page }) => {
   await page.route('https://invidious.test/api/v1/channels/**', route => route.fulfill({
     json: new URL(route.request().url()).pathname.split('/')[5]
       ? { playlists, videos: [], continuation: null }
-      : {
-          author: 'Channel',
-          authorId: CHANNEL_ID,
-          authorThumbnails: [],
-          authorBanners: [],
-          description: '',
-          subCount: 0,
-          totalViews: 0,
-          joined: 0,
-          tabs: ['videos', 'playlists', 'shows'],
-          relatedChannels: []
-        }
+      : invidiousChannel({ authorId: CHANNEL_ID, tabs: ['videos', 'playlists', 'shows'] })
   }))
 
   const tab = await page.evaluate(id => window.ftElectron.tabs.create({

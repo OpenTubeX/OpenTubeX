@@ -1,39 +1,13 @@
 import { test, expect, submitSearch } from '../../helpers/app.mjs'
 import { activeTab } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
-import { POST_LIVE_VIDEO_URL, routePostLiveMedia } from '../../helpers/media.mjs'
+import { mockLiveHls } from '../../helpers/media.mjs'
 
 test.use({ seed: { settings: { videoPlaybackEngine: 'yt-dlp' } } })
 
 test('keeps live HLS playback when external captions are advertised', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page, { captionTranslations: true })
-  await routePostLiveMedia(page)
-  const manifest = 'https://example.invalid/live-captions.m3u8'
-  await page.route(manifest, route => route.fulfill({
-    contentType: 'application/x-mpegURL',
-    body: '#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:0\n' +
-      Array.from({ length: 20 }, (_, index) =>
-        `${index ? '#EXT-X-DISCONTINUITY\n' : ''}#EXTINF:2,\n${POST_LIVE_VIDEO_URL}&segment=${index}\n`
-      ).join('')
-  }))
-  await app.electronApp.evaluate(({ ipcMain }, manifestUrl) => {
-    globalThis.__liveCaptionExtractions = 0
-    ipcMain.removeHandler('yt-dlp-get-playback-info')
-    ipcMain.handle('yt-dlp-get-playback-info', () => {
-      globalThis.__liveCaptionExtractions++
-      return {
-        isLive: true,
-        liveStatus: 'is_live',
-        hlsManifestUrl: manifestUrl,
-        formats: [],
-        duration: null,
-        storyboardVtt: null,
-        captions: [],
-        captionTranslations: [],
-        version: 'test'
-      }
-    })
-  }, manifest)
+  await mockLiveHls(app, page, 'https://example.invalid/live-captions.m3u8')
   const errors = []
   page.on('console', message => {
     if (message.type() === 'error') errors.push(message.text())
@@ -55,6 +29,6 @@ test('keeps live HLS playback when external captions are advertised', async ({ a
   expect(await page.locator(`${activeTab} .ftVideoPlayer`).evaluate(element =>
     element.ui.getControls().getPlayer().isLive()
   )).toBe(true)
-  expect(await app.electronApp.evaluate(() => globalThis.__liveCaptionExtractions)).toBe(1)
+  expect(await app.electronApp.evaluate(() => globalThis.__liveExtractions)).toBe(1)
   expect(await watch.evaluate(view => view.activePlaybackEngine)).toBe('yt-dlp')
 })

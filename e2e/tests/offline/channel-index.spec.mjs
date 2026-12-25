@@ -1,4 +1,5 @@
 import { test, expect, mainProfile } from '../../helpers/app.mjs'
+import { invidiousChannel } from '../../helpers/invidious.mjs'
 
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 const SECOND_CHANNEL_ID = 'UCcccccccccccccccccccccc'
@@ -64,18 +65,12 @@ async function mockChannel(page, state) {
       json: tab
         // Each channel's own uploads, which subscription feeds keep
         ? { videos: VIDEOS.map(item => ({ ...item, authorId: channelId })), playlists: [], comments: [], continuation: null }
-        : {
+        : invidiousChannel({
             author: 'Garden Channel',
             authorId: channelId,
-            authorThumbnails: [],
-            authorBanners: [],
             description: 'Videos about gardening and baking',
-            subCount: 1000,
-            totalViews: 0,
-            joined: 0,
-            tabs: ['videos'],
-            relatedChannels: []
-          }
+            subCount: 1000
+          })
     })
   })
 }

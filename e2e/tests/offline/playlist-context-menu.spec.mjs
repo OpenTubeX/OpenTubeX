@@ -1,4 +1,5 @@
 import { test, expect, goTo, setWindowSize } from '../../helpers/app.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 test.use({
   seed: {
@@ -29,9 +30,9 @@ test('playlist actions use the context menu and respect the menu icon setting', 
   const url = page.url()
   const session = await page.context().newCDPSession(page)
   try {
-    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2, id: 1 }] })
+    await sendTouch(session, 'touchStart', { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2, id: 1 })
     await expect(page.locator('.mobileLinkActions')).toBeVisible()
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await sendTouch(session, 'touchEnd')
     await expect(page).toHaveURL(url)
   } finally {
     await session.detach()

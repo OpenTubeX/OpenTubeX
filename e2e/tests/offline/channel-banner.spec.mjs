@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 
 import { test, expect } from '../../helpers/app.mjs'
+import { invidiousChannel } from '../../helpers/invidious.mjs'
 
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 const banner = await readFile(new URL('../../../src/renderer/assets/img/defaultBanner.png', import.meta.url))
@@ -17,20 +18,12 @@ test.use({
 
 async function mockChannel(page) {
   await page.route('https://invidious.test/api/v1/channels/**', route => route.fulfill({
-    json: {
+    json: invidiousChannel({
       author: 'Banner channel',
       authorId: new URL(route.request().url()).pathname.split('/')[4],
-      authorThumbnails: [],
       authorBanners: [{ url: 'https://yt3.ggpht.com/banner' }],
-      description: '',
-      subCount: 10,
-      totalViews: 0,
-      joined: 0,
-      tabs: ['videos'],
-      relatedChannels: [],
-      videos: [],
-      latestVideos: []
-    }
+      subCount: 10
+    })
   }))
 }
 

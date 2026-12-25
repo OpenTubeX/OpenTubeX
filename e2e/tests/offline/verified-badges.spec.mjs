@@ -3,6 +3,7 @@ import { openMockedVideo } from '../../helpers/player.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
+import { invidiousChannel } from '../../helpers/invidious.mjs'
 
 const VERIFIED = 'BADGE_STYLE_TYPE_VERIFIED'
 const VERIFIED_ARTIST = 'BADGE_STYLE_TYPE_VERIFIED_ARTIST'
@@ -121,21 +122,12 @@ test.describe('channel page', () => {
 
   test('marks a verified channel in its header', async ({ page }) => {
     await page.route('https://invidious.test/api/v1/channels/**', route => route.fulfill({
-      json: {
+      json: invidiousChannel({
         author: 'Verified Creator',
         authorId: new URL(route.request().url()).pathname.split('/')[4],
         authorVerified: true,
-        authorThumbnails: [],
-        authorBanners: [],
-        description: '',
-        subCount: 10,
-        totalViews: 0,
-        joined: 0,
-        tabs: ['videos'],
-        relatedChannels: [],
-        videos: [],
-        latestVideos: []
-      }
+        subCount: 10
+      })
     }))
 
     const tab = await page.evaluate(() => window.ftElectron.tabs.create({ route: '/channel/UCaaaaaaaaaaaaaaaaaaaaaa', makeActive: false }))

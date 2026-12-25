@@ -1,4 +1,5 @@
 import { test, expect, submitSearch } from '../../helpers/app.mjs'
+import { invidiousChannel } from '../../helpers/invidious.mjs'
 
 const CHANNEL_ID = 'UCSMOQeBJ2RAnuFungnQOxLg'
 const CHANNEL_URL = `https://www.youtube.com/channel/${CHANNEL_ID}`
@@ -25,19 +26,7 @@ test('explains when channel videos cannot be displayed and more can be fetched',
       })
     }
     return route.fulfill({
-      json: {
-        author: 'Example channel',
-        authorId: CHANNEL_ID,
-        authorThumbnails: [],
-        authorBanners: [],
-        subCount: 0,
-        totalViews: 0,
-        joined: 0,
-        description: '',
-        relatedChannels: [],
-        isFamilyFriendly: true,
-        tabs: ['videos']
-      }
+      json: invidiousChannel({ author: 'Example channel', authorId: CHANNEL_ID })
     })
   })
   await page.route(/^https:\/\/invidious\.test\/api\/v1\/resolveurl/, route => route.fulfill({
@@ -73,19 +62,7 @@ test('keeps the latest sort loading when an older videos request finishes', asyn
 
   await page.route(/^https:\/\/invidious\.test\/api\/v1\/channels\//, async route => {
     return route.fulfill({
-      json: {
-        author: 'Alpha',
-        authorId: CHANNEL_ID,
-        authorThumbnails: [],
-        authorBanners: [],
-        subCount: 0,
-        totalViews: 0,
-        joined: 0,
-        description: '',
-        relatedChannels: [],
-        isFamilyFriendly: true,
-        tabs: ['videos']
-      }
+      json: invidiousChannel({ author: 'Alpha', authorId: CHANNEL_ID })
     })
   })
   await page.route(/^https:\/\/invidious\.test\/api\/v1\/resolveurl/, route => route.fulfill({
@@ -150,19 +127,7 @@ for (const tab of ['videos', 'shorts']) {
       if (parts[5] === 'videos') return route.fulfill({ json: { videos: [] } })
 
       return route.fulfill({
-        json: {
-          author: channelId === firstId ? 'Alpha' : 'Beta',
-          authorId: channelId,
-          authorThumbnails: [],
-          authorBanners: [],
-          subCount: 0,
-          totalViews: 0,
-          joined: 0,
-          description: '',
-          relatedChannels: [],
-          isFamilyFriendly: true,
-          tabs: ['videos', 'shorts']
-        }
+        json: invidiousChannel({ author: channelId === firstId ? 'Alpha' : 'Beta', authorId: channelId, tabs: ['videos', 'shorts'] })
       })
     })
     await page.route(/^https:\/\/invidious\.test\/api\/v1\/resolveurl/, route => route.fulfill({

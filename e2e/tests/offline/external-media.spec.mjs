@@ -3,7 +3,7 @@ import { readFile, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import path from 'node:path'
 
-import { answerNextMessageBox, defaultThemeClass, choosePickerPaths, dropInlineHandlerViolations, expect, expectOverlayScrollRange, goTo, repoRoot, sel, setWindowSize, test, submitSearch } from '../../helpers/app.mjs'
+import { answerNextMessageBox, defaultThemeClass, choosePickerPaths, dropInlineHandlerViolations, expect, expectOverlayScrollRange, goTo, repoRoot, sel, setWindowSize, test, submitSearch, settleAnimations } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo, playWhenLoaded, waitForPlayback, openPlayerOptions, revealScrollMiniControls, seekAsViewer } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { DEMO_MEDIA_PATH, DEMO_MEDIA_URL, routeDemoMedia } from '../../helpers/media.mjs'
@@ -1287,7 +1287,7 @@ test('external media uses phone sheets for chat and the description', { tag: '@s
   // Chat is read from its bottom, which stays in place while the sheet is
   // dragged up and down instead of moving below the window.
   const chatGap = () => chatSheet.locator('.twitchChat').evaluate(element => window.innerHeight - element.getBoundingClientRect().bottom)
-  const settled = () => chatSheet.evaluate(element => Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished.catch(() => {}))))
+  const settled = () => settleAnimations(chatSheet, { subtree: true })
   await settled()
   const restingGap = await chatGap()
   const header = await chatSheet.locator('.mobileSheetHeader').boundingBox()
@@ -1354,13 +1354,13 @@ test('Twitch replay uses the watch chat toggle and side panel', async ({ app, pa
 
   await externalMedia.locator('.videoPlayer').hover()
   await externalMedia.locator('.videoPlayer .theatre-button').click()
-  await externalMedia.locator('.videoPlayer').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
+  await settleAnimations(externalMedia.locator('.videoPlayer'))
   const theatrePlayerBox = await externalMedia.locator('.videoPlayer').boundingBox()
   const theatreChatBox = await externalMedia.locator('.twitchChat').boundingBox()
   expect(theatrePlayerBox.width).toBeGreaterThan(playerBox.width)
   expect(theatreChatBox.y).toBeGreaterThan(theatrePlayerBox.y + theatrePlayerBox.height - 5)
   await externalMedia.locator('.videoPlayer .theatre-button').click()
-  await externalMedia.locator('.videoPlayer').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
+  await settleAnimations(externalMedia.locator('.videoPlayer'))
 
   await toggle.click()
   await expect(externalMedia.locator('.twitchChat')).toHaveCount(0)
@@ -4067,7 +4067,7 @@ test.describe('with a playlist that mixes episodes and videos', () => {
     await expect(panel).toBeHidden()
     await page.locator(`${activeTab} .externalMedia .phonePlaylistButton`).click()
     const sheet = page.locator('.dockedSheet[open]')
-    await sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
+    await settleAnimations(sheet)
     await expect(sheet.locator('.playlistItem .h3Title')).toHaveText(['Episode 1', 'Episode 2'])
   })
 })

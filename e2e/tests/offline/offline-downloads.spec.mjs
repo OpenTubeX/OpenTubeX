@@ -6,6 +6,7 @@ import { DEMO_MEDIA_DURATION_SECONDS, DEMO_MEDIA_URL, routeDemoMedia } from '../
 import { IpcChannels } from '../../../src/constants.js'
 import { activeTab, openMockedVideo, openPlayerOptions, playWhenLoaded, revealScrollMiniControls, seekAsViewer } from '../../helpers/player.mjs'
 import { installFakeYtDlp } from '../../helpers/fake-yt-dlp.mjs'
+import { sendTouch, dragTouch } from '../../helpers/touch.mjs'
 
 const downloadSource = (id, videoId, filePath) => `downloadmedia://file/${id}/${videoId}?path=${encodeURIComponent(filePath)}`
 const mediaPath = path.join(repoRoot, 'e2e/fixtures/media/demo.webm')
@@ -622,11 +623,8 @@ test.describe('mobile downloaded audio mini player', () => {
     const bounds = await player.boundingBox()
     const start = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
     const session = await page.context().newCDPSession(page)
-    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
-    for (const distance of [30, 60, 100, 160]) {
-      await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...start, y: start.y + distance }] })
-    }
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await dragTouch(session, start, [30, 60, 100, 160])
+    await sendTouch(session, 'touchEnd')
     await expect(player).toHaveClass(/mobileMiniBar/)
     await expect(page).toHaveURL(/#\/subscriptions/)
     await settle()

@@ -750,8 +750,18 @@ export function getViewport(page) {
  * @param {import('@playwright/test').Page} page
  */
 export async function waitForBottomSheet(page) {
-  await page.locator('[data-bottom-sheet]').evaluate(sheet => Promise.all(sheet.getAnimations()
-    .map(animation => animation.finished.catch(() => {}))))
+  await settleAnimations(page.locator('[data-bottom-sheet]'))
+}
+
+/**
+ * Waits until an element's running animations and transitions end.
+ *
+ * @param {import('@playwright/test').Locator} locator
+ * @param {GetAnimationsOptions} [options]
+ */
+export async function settleAnimations(locator, options) {
+  await locator.evaluate((element, options) => Promise.all(element.getAnimations(options)
+    .map(animation => animation.finished.catch(() => {}))), options)
 }
 
 /**

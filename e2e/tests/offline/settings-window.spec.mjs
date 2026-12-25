@@ -7,7 +7,7 @@ import {
   goToSettingsSection,
   pressMouseSideButton,
   recordAnimations,
-  sel
+  sel, settleAnimations
 } from '../../helpers/app.mjs'
 
 // Opens Settings from Quick Settings again, where it closes and minimizes as a
@@ -611,7 +611,7 @@ test.describe('settings', () => {
     await page.setViewportSize({ width: 340, height: 600 })
     // Vue's fallback timer can drop the enter class before a late-starting enter
     // transition ends, and its spring overshoots the window past the edges.
-    await page.locator('.settingsWindow').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
+    await settleAnimations(page.locator('.settingsWindow'))
 
     const bounds = await page.locator('.settingsWindow').boundingBox()
     expect(bounds.x).toBeGreaterThanOrEqual(0)

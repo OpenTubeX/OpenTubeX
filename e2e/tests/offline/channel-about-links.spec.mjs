@@ -1,4 +1,5 @@
 import { test, expect } from '../../helpers/app.mjs'
+import { invidiousChannel } from '../../helpers/invidious.mjs'
 
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 const WEBSITE_URL = 'https://example.org/community'
@@ -17,20 +18,13 @@ test.use({
 
 async function openChannelAbout(page, linkUrl) {
   await page.route('https://invidious.test/api/v1/channels/**', route => route.fulfill({
-    json: {
+    json: invidiousChannel({
       author: 'Example channel',
       authorId: CHANNEL_ID,
-      authorThumbnails: [],
-      authorBanners: [],
       description: `Visit ${linkUrl}`,
       subCount: 10,
-      totalViews: 0,
-      joined: 0,
-      tabs: ['videos', 'about'],
-      relatedChannels: [],
-      videos: [],
-      latestVideos: []
-    }
+      tabs: ['videos', 'about']
+    })
   }))
   const tab = await page.evaluate(id => window.ftElectron.tabs.create({
     route: `/channel/${id}/about`, makeActive: false

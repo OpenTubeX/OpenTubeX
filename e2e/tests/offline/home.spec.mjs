@@ -12,6 +12,7 @@ import {
 } from '../../helpers/app.mjs'
 import { DBActions } from '../../../src/constants.js'
 import { expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 const now = Date.now()
 const HOME_CHANNEL_ID = 'UChomehomehomehomehomeho'
@@ -223,14 +224,11 @@ test('shows local activity and keeps Home customization after relaunch', async (
     const box = await (direction < 0 ? cards.last() : cards.first()).boundingBox()
     const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
     const distance = direction * viewport.width * 0.4
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+    await sendTouch(touch, 'touchStart', point)
     for (let step = 1; step <= 5; step++) {
-      await touch.send('Input.dispatchTouchEvent', {
-        type: 'touchMove',
-        touchPoints: [{ ...point, x: point.x + distance * step / 5 }]
-      })
+      await sendTouch(touch, 'touchMove', { ...point, x: point.x + distance * step / 5 })
     }
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await sendTouch(touch, 'touchEnd')
   }
   await swipeShelf(-1)
   await expect(newSinceLastVisit.locator('[data-home-shelf-page]:not([inert])')).toHaveAttribute('data-home-shelf-page', '2')
@@ -453,7 +451,7 @@ test('shows a queued video without reloading the page', async ({ page }) => {
 test('keeps one current shelf page when the queue shrinks during a swipe', async ({ page }) => {
   await page.setViewportSize({ width: 420, height: 900 })
   const commit = (type, payload) => page.evaluate(([type, payload]) => {
-    document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit(type, payload)
+    window.$store.commit(type, payload)
   }, [type, payload])
   await commit('addVideosToWatchQueue', {
     videos: [1, 2, 3].map(number => ({ ...subscriptionVideo(`homequeue0${number}`, `Queued video ${number}`) })),
@@ -472,16 +470,16 @@ test('keeps one current shelf page when the queue shrinks during a swipe', async
   const touch = await page.context().newCDPSession(page)
   const box = await shelfPages.locator('a').first().boundingBox()
   const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+  await sendTouch(touch, 'touchStart', point)
   for (let step = 1; step <= 5; step++) {
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, x: point.x + 20 * step }] })
+    await sendTouch(touch, 'touchMove', { ...point, x: point.x + 20 * step })
   }
   await expect(shelfPages).toHaveCount(2)
   await commit('removeVideoFromWatchQueue', 'queue-1')
   const pageStates = () => shelfPages.evaluateAll(elements => elements.map(element =>
     `${element.dataset.homeShelfPage} ${element.inert ? 'inert' : 'current'} ${element.style.transform || 'in place'}`))
   await expect.poll(pageStates).toEqual(['2 current in place'])
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await sendTouch(touch, 'touchEnd')
   await expect.poll(pageStates).toEqual(['2 current in place'])
   await touch.detach()
 })

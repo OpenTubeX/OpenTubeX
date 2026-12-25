@@ -1,6 +1,7 @@
-import { expectScrollAtRenderedEnd, setWindowSize, test, expect, waitForBottomSheet } from '../../helpers/app.mjs'
+import { expectScrollAtRenderedEnd, setWindowSize, test, expect, waitForBottomSheet, settleAnimations } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
-import { clickVideoAction, mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { clickVideoAction, mockPlayableWatchPage, watchViewHandle, openVideoAtSize } from '../../helpers/watch.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 async function expectNoScrollbarOverflow(scroller) {
   await expect.poll(() => scroller.evaluate(element => {
@@ -47,9 +48,7 @@ test.describe('phone UI', () => {
   })
 
   test('opens inline player options within the player and navigates submenus', { tag: '@scale' }, async ({ app, page }) => {
-    await mockPlayableWatchPage(app, page)
-    await openMockedVideo(page)
-    await setWindowSize(app, page, { width: 360, height: 760 })
+    await openVideoAtSize(app, page, { width: 360, height: 760 })
     const player = page.locator('.ftVideoPlayer')
     await player.hover()
     await player.locator('.shaka-overflow-menu-button').click({ force: true })
@@ -74,7 +73,7 @@ test.describe('phone UI', () => {
     const quick = page.locator('.quickSettingsMenu')
     await expect(quick).toBeVisible()
     await expect(quick).toHaveCSS('position', 'relative')
-    await page.locator('.mobileSheet[open]').evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => {}))))
+    await settleAnimations(page.locator('.mobileSheet[open]'))
     const headerBox = await page.locator('.mobileSheetHeader').boundingBox()
     const quickBox = await quick.boundingBox()
     expect(quickBox.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height - 1)
@@ -115,7 +114,7 @@ test.describe('phone UI', () => {
     await page.locator('.phoneQueueButton').click()
     const sheet = page.locator('dialog[open]')
     await expect(sheet.locator('.queueItem')).toHaveCount(12)
-    await sheet.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => {}))))
+    await settleAnimations(sheet)
     const chooseQueueItemOption = async (item, option) => {
       await item.getByRole('button', { name: 'More options', exact: true }).click()
       await page.getByRole('menuitem', { name: option }).click()
@@ -130,9 +129,9 @@ test.describe('phone UI', () => {
       return element.getBoundingClientRect().bottom
     })
     expect(releaseY).toBeLessThan(scrollerBottom - 40)
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: dragStart.x + 24, y: dragStart.y + 24 }] })
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: dragStart.x + 24, y: releaseY }] })
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await sendTouch(touch, 'touchStart', { x: dragStart.x + 24, y: dragStart.y + 24 })
+    await sendTouch(touch, 'touchMove', { x: dragStart.x + 24, y: releaseY })
+    await sendTouch(touch, 'touchEnd')
     await expect(sheet.locator('.queueItem').nth(2)).toContainText('Queue item 0')
     for (let index = 0; index < 2; index++) {
       await chooseQueueItemOption(sheet.locator('.queueItem').filter({ hasText: 'Queue item 0' }), /^Move video up$/i)
@@ -144,10 +143,10 @@ test.describe('phone UI', () => {
     const queueBox = await sheet.locator('.queueItems').boundingBox()
     const x = gripBox.x + gripBox.width / 2
     const y = gripBox.y + gripBox.height / 2
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: queueBox.y + queueBox.height - 5 }] })
+    await sendTouch(touch, 'touchStart', { x, y })
+    await sendTouch(touch, 'touchMove', { x, y: queueBox.y + queueBox.height - 5 })
     await expect.poll(() => sheet.locator('.queueItems').evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] })
+    await sendTouch(touch, 'touchCancel')
     await sheet.locator('.queueItems').evaluate(element => { element.scrollTop = 0 })
     await chooseQueueItemOption(sheet.locator('.queueItem').first(), /^Move video down$/i)
     await expect(sheet.locator('.queueItem').nth(1)).toContainText('Queue item 0')
@@ -178,9 +177,7 @@ test.describe('phone UI', () => {
       await window.$store.dispatch('updateQuickBookmarkTargetPlaylistId', 'phone-list-0')
       await window.$store.dispatch('updateCastProtocols', ['dlna'])
     })
-    await mockPlayableWatchPage(app, page, { captionTranslations: true })
-    await openMockedVideo(page)
-    await setWindowSize(app, page, { width: Math.round(360 * uiScale / 100), height: 760 })
+    await openVideoAtSize(app, page, { width: Math.round(360 * uiScale / 100), height: 760 }, { captionTranslations: true })
     const toolbar = page.locator('.videoOptions')
     const more = toolbar.getByRole('button', { name: 'More options', exact: true })
     const formats = toolbar.getByRole('button', { name: 'Change Media Formats', exact: true })
@@ -247,9 +244,7 @@ test.describe('phone UI', () => {
       await window.$store.dispatch('updateQuickBookmarkTargetPlaylistId', 'phone-list-0')
       await window.$store.dispatch('updateCastProtocols', ['dlna'])
     })
-    await mockPlayableWatchPage(app, page, { captionTranslations: true })
-    await openMockedVideo(page)
-    await setWindowSize(app, page, { width: Math.round(360 * uiScale / 100), height: Math.round(781 * uiScale / 100) })
+    await openVideoAtSize(app, page, { width: Math.round(360 * uiScale / 100), height: Math.round(781 * uiScale / 100) }, { captionTranslations: true })
     const toolbar = page.locator('.videoOptions')
     await toolbar.scrollIntoViewIfNeeded()
     await toolbar.getByRole('button', { name: 'More options', exact: true }).click()
@@ -302,9 +297,7 @@ test.describe('phone UI', () => {
   })
 
   test('scrolls the comment filters sheet on short screens and clamps it when the screen grows', { tag: '@scale' }, async ({ app, page, uiScale }) => {
-    await mockPlayableWatchPage(app, page)
-    await openMockedVideo(page)
-    await setWindowSize(app, page, { width: Math.round(360 * uiScale / 100), height: Math.round(781 * uiScale / 100) })
+    await openVideoAtSize(app, page, { width: Math.round(360 * uiScale / 100), height: Math.round(781 * uiScale / 100) })
     await page.locator('.phoneCommentsButton').click()
     const comments = page.locator('.dockedSheet[open]')
     await expect(comments.locator('.comment').first()).toBeVisible()
@@ -332,9 +325,7 @@ test.describe('phone UI', () => {
   })
 
   test('opens chapters and transcript as independent sheets', async ({ app, page }) => {
-    await mockPlayableWatchPage(app, page, { captionTranslations: true })
-    await openMockedVideo(page)
-    await setWindowSize(app, page, { width: 360, height: 760 })
+    await openVideoAtSize(app, page, { width: 360, height: 760 }, { captionTranslations: true })
     for (const [label, content] of [['Chapters', '.watchVideoChaptersPanel'], ['Transcript', '.transcriptCard']]) {
       if (label === 'Chapters') {
         await page.locator('.shaka-overflow-menu-button').click({ force: true })
@@ -438,9 +429,7 @@ test.describe('phone UI', () => {
   })
 
   test('filters playlists and keeps Create reachable', { tag: '@scale' }, async ({ app, page }) => {
-    await mockPlayableWatchPage(app, page)
-    await openMockedVideo(page)
-    await setWindowSize(app, page, { width: 360, height: 760 })
+    await openVideoAtSize(app, page, { width: 360, height: 760 })
     await page.locator('.videoOptions').getByRole('button', { name: /^Add to playlist$/i }).click()
     const picker = page.locator('.phonePlaylistPicker')
     await expect(picker).toBeVisible()

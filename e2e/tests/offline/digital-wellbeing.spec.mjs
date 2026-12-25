@@ -27,7 +27,7 @@ const watchedOneHour = [{ _id: today, date: today, seconds: 3600 }, migrationDon
  */
 function commit(page, type, payload) {
   return page.evaluate(([type, payload]) => {
-    document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit(type, payload)
+    window.$store.commit(type, payload)
   }, [type, payload])
 }
 
@@ -202,7 +202,7 @@ test.describe('break and bedtime reminders', () => {
     // Playback reports time while playing, which marks it as active.
     await commit(page, 'addWellbeingPlayback', { date: today, seconds: 1, isShort: false, recorded: true, now: Date.now() })
     await page.evaluate(([start, end]) => {
-      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+      const store = window.$store
       store.dispatch('updateBedtimeStart', start)
       store.dispatch('updateBedtimeEnd', end)
       store.dispatch('updateBedtimeReminder', true)
@@ -212,7 +212,7 @@ test.describe('break and bedtime reminders', () => {
 
     const prompt = page.getByRole('dialog', { name: 'It\'s time for bed' })
     await expect.poll(() => page.evaluate(() => {
-      return document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getWellbeingBedtimeWaiting
+      return window.$store.getters.getWellbeingBedtimeWaiting
     })).toBe(true)
     await expect(prompt).toBeHidden()
     expect(await video.evaluate(element => element.paused)).toBe(false)

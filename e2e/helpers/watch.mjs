@@ -5,9 +5,10 @@ import { gunzipSync } from 'node:zlib'
 
 import { expect } from '@playwright/test'
 
-import { abortUnmockedRequest, attachOnFailure, repoRoot, waitForBottomSheet } from './app.mjs'
+import { abortUnmockedRequest, attachOnFailure, repoRoot, setWindowSize, waitForBottomSheet } from './app.mjs'
 import { commentTranslationResponse, decodeCommentTranslationAction, fixtureKey, SHARED_PLAYER_SCRIPT } from './innertube.mjs'
 import { DEMO_MEDIA_DURATION_SECONDS, demoPlayerResponse, routeDemoMedia, routeIframeApi, routeWatchPageHtml, stubPoToken } from './media.mjs'
+import { openMockedVideo } from './player.mjs'
 
 export const emptyCommentsResponse = JSON.stringify({
   onResponseReceivedEndpoints: [
@@ -553,6 +554,22 @@ export function mockUnplayableWatchPage(app, page) {
 /** @see mockWatchPage */
 export function mockPlayableWatchPage(app, page, options = {}) {
   return mockWatchPage(app, page, { ...options, playable: true })
+}
+
+/**
+ * Opens the playable watch page, then resizes the window, which changes a wide
+ * layout to the one for that size.
+ * @param {{ electronApp: import('@playwright/test').ElectronApplication }} app
+ * @param {import('@playwright/test').Page} page
+ * @param {{ width: number, height: number }} size
+ * @param {object} [options] for `mockPlayableWatchPage`
+ * @returns {Promise<import('@playwright/test').Locator>} the playing video
+ */
+export async function openVideoAtSize(app, page, size, options) {
+  await mockPlayableWatchPage(app, page, options)
+  const video = await openMockedVideo(page)
+  await setWindowSize(app, page, size)
+  return video
 }
 
 /**

@@ -1,13 +1,11 @@
-import { test, expect, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, setWindowSize, settleAnimations } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, watchViewHandle, openVideoAtSize } from '../../helpers/watch.mjs'
 
 test.use({ seed: { settings: { videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } } })
 
 test('Escape closes a foreground prompt above a docked phone panel', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
+  await openVideoAtSize(app, page, { width: 480, height: 800 })
   const watch = await watchViewHandle(page)
   await watch.evaluate(vm => vm.openPhonePanel('description'))
   await expect(page.locator('.dockedSheet[open]')).toBeVisible()
@@ -38,9 +36,7 @@ test('Escape closes only the latest of multiple prompts', async ({ page }) => {
 })
 
 test('reopens a watch sheet after switching fullscreen', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
+  await openVideoAtSize(app, page, { width: 480, height: 800 })
   await page.setViewportSize({ width: 480, height: 800 })
   const watch = await watchViewHandle(page)
   await watch.evaluate(vm => vm.openPhonePanel('description'))
@@ -60,9 +56,7 @@ test('reopens a watch sheet after switching fullscreen', async ({ app, page }) =
 })
 
 test('description preview opens the description sheet as one button', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
+  await openVideoAtSize(app, page, { width: 480, height: 800 })
   const preview = page.locator('.phoneDescriptionPreview')
   await expect(preview).toHaveRole('button')
   await expect(preview).toHaveAccessibleName('Description')
@@ -102,9 +96,7 @@ test('phone panel buttons open their sheets with Space instead of toggling playb
 })
 
 test('description preview summarizes metadata as chips', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
+  await openVideoAtSize(app, page, { width: 480, height: 800 })
   const watch = await watchViewHandle(page)
   const preview = page.locator('.phoneDescriptionPreview')
   const disclosure = { label: 'Altered or synthetic content', description: 'Edited', attribution: '' }
@@ -164,9 +156,7 @@ test('description preview summarizes metadata as chips', async ({ app, page }) =
 })
 
 test('phone transcript language menu stays inside the viewport', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page, { captionTranslations: true })
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
+  await openVideoAtSize(app, page, { width: 480, height: 800 }, { captionTranslations: true })
   const watch = await watchViewHandle(page)
   await watch.evaluate(vm => {
     vm.captions = [...vm.captions, { ...vm.captions[0], label: 'Second language' }]
@@ -180,9 +170,7 @@ test('phone transcript language menu stays inside the viewport', async ({ app, p
 })
 
 test('closing the phone chapters panel clears its desktop state', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page, { captionTranslations: true })
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
+  await openVideoAtSize(app, page, { width: 480, height: 800 }, { captionTranslations: true })
   const watch = await watchViewHandle(page)
   await watch.evaluate(vm => vm.openPhonePanel('chapters'))
   const sheet = page.locator('.mobileSheet[open]')
@@ -197,9 +185,7 @@ test('closing the phone chapters panel clears its desktop state', async ({ app, 
 })
 
 test('leaving the phone layout clears an open watch panel', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page, { captionTranslations: true })
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
+  await openVideoAtSize(app, page, { width: 480, height: 800 }, { captionTranslations: true })
   const watch = await watchViewHandle(page)
   await watch.evaluate(vm => vm.openPhonePanel('transcript'))
   await expect(page.locator('.dockedSheet[open]')).toBeVisible()
@@ -213,15 +199,13 @@ test('leaving the phone layout clears an open watch panel', async ({ app, page }
 
 for (const panel of ['description', 'transcript']) {
   test(`landscape ${panel} panel opens maximized`, async ({ app, page }) => {
-    await mockPlayableWatchPage(app, page, { captionTranslations: true })
-    await openMockedVideo(page)
-    await setWindowSize(app, page, { width: 1000, height: 480 })
+    await openVideoAtSize(app, page, { width: 1000, height: 480 }, { captionTranslations: true })
     const video = page.locator('video')
     await video.evaluate(el => el.play())
     const watch = await watchViewHandle(page)
     await watch.evaluate((vm, panel) => vm.openPhonePanel(panel), panel)
     const sheet = page.locator('.mobileSheet[open]')
-    await sheet.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => {}))))
+    await settleAnimations(sheet)
     expect((await sheet.boundingBox()).y).toBeLessThan(5)
     expect((await sheet.boundingBox()).height).toBeGreaterThan(450)
     expect(await video.evaluate(el => el.paused)).toBe(false)

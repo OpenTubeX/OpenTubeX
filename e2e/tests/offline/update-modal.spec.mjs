@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 
 import { test, expect, goTo, waitForAppReady, setWindowSize, expectScrollAtRenderedEnd } from '../../helpers/app.mjs'
+import { sendTouch, dragTouch } from '../../helpers/touch.mjs'
 
 const RELEASES_URL = /^https:\/\/api\.github\.com\/repos\/OpenTubeX\/OpenTubeX\/releases/
 const COMMIT_HASH = '3904e64f503cde6be8793606a04ad69c5d57cef0'
@@ -99,12 +100,8 @@ test('release-note scrollbar stays anchored during touch scrolling without scrol
   const session = await page.context().newCDPSession(page)
   await session.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 })
   const point = { x: box.x + box.width / 2, y: box.y + box.height - 30 }
-  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
-  for (const distance of [30, 60, 90, 120, 150, 180]) {
-    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, y: point.y - distance }] })
-    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)))
-  }
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await dragTouch(session, point, [-30, -60, -90, -120, -150, -180], () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve))))
+  await sendTouch(session, 'touchEnd')
   await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(50)
   await expect.poll(async () => Math.abs(await trackOffset() - initialOffset)).toBeLessThanOrEqual(1)
   await resumeScrollEvents.evaluate(resume => resume())

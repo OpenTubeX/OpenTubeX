@@ -2,6 +2,7 @@ import { test, expect, goTo, setWindowSize, expectScrollAtRenderedEnd, readDatas
 import { DEMO_MEDIA_URL, DEMO_MEDIA_MIME_TYPE } from '../../helpers/media.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { invidiousVideo } from '../../helpers/invidious.mjs'
 
 test.use({
   seed: {
@@ -530,34 +531,16 @@ test('casts from the current Invidious instance without a saved default', async 
   await mockPlayableWatchPage(app, page)
   const instanceUrl = 'https://invidious.test'
   await page.route(`${instanceUrl}/api/v1/videos/**`, route => route.fulfill({
-    json: {
+    json: invidiousVideo({
       title: 'Invidious Cast test',
-      author: 'Test Channel',
-      authorId: 'UC-test-channel-id',
-      authorThumbnails: [],
-      videoThumbnails: [{ url: '/vi/jNQXAC9IVRw/hqdefault.jpg', width: 480, height: 360 }],
-      description: '',
-      descriptionHtml: '',
-      viewCount: 1,
-      likeCount: 1,
-      dislikeCount: 0,
-      subCountText: '1',
-      published: 1700000000,
       genre: 'People & Blogs',
-      keywords: [],
-      recommendedVideos: [],
-      captions: [],
-      liveNow: false,
-      isPostLiveDvr: false,
-      isListed: true,
-      isFamilyFriendly: true,
       lengthSeconds: 30,
       formatStreams: [
         { itag: 43, type: DEMO_MEDIA_MIME_TYPE, url: DEMO_MEDIA_URL, size: '640x360', qualityLabel: '360p', fps: 30, bitrate: '200000' },
         { itag: 18, type: 'video/mp4; codecs="avc1, mp4a.40.2"', url: `${instanceUrl}/videoplayback`, size: '640x360', qualityLabel: '360p', fps: 30, bitrate: '200000' }
       ],
       adaptiveFormats: [{ itag: 140, url: `${DEMO_MEDIA_URL}&dur=30`, type: 'audio/mp4; codecs="mp4a.40.2"', bitrate: '128000', init: '0-700', index: '701-800', audioQuality: 'AUDIO_QUALITY_MEDIUM', audioSampleRate: '48000', audioChannels: 2 }]
-    }
+    })
   }))
   const defaultInstance = await page.evaluate(async url => {
     const store = window.$store

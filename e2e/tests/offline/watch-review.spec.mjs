@@ -1,7 +1,8 @@
 import path from 'node:path'
 import { dropInlineHandlerViolations, test, expect, repoRoot, setWindowSize } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
-import { clickVideoAction, expectVideoAction, mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { clickVideoAction, expectVideoAction, mockPlayableWatchPage, watchViewHandle, openVideoAtSize } from '../../helpers/watch.mjs'
+import { invidiousVideo } from '../../helpers/invidious.mjs'
 
 async function expectWatchScrollRange(page) {
   await expect.poll(() => page.evaluate(() => {
@@ -30,9 +31,7 @@ async function expectWatchScrollRange(page) {
 test.use({ seed: { settings: { animationSpeed: 0, useSponsorBlock: true, enableSearchSuggestions: false, videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } } })
 
 test('offline format picker keeps local sources and restores network actions on reconnect', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
+  await openVideoAtSize(app, page, { width: 480, height: 800 })
   const watch = await watchViewHandle(page)
   await watch.evaluate(vm => {
     vm.localFilePlayback = true
@@ -278,31 +277,14 @@ test.describe('download opened without a connection', () => {
   test('restores Invidious recommendations and transcript without replacing the saved player', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await page.route('https://invidious.test/api/v1/videos/**', route => route.fulfill({
-      json: {
+      json: invidiousVideo({
         title: 'Restored Invidious video',
-        viewCount: 1,
-        paid: false,
-        subCountText: '1',
-        likeCount: 1,
-        dislikeCount: 0,
-        author: 'Test Channel',
-        authorId: 'UC-test-channel-id',
-        authorThumbnails: [],
         description: 'Restored Invidious description with a link.',
         descriptionHtml: 'Restored Invidious description <a href="https://example.test/info">with a link</a>.',
-        published: 1_700_000_000,
         recommendedVideos: [{ videoId: 'onlineVideo1', title: 'Online suggestion', author: 'Test Channel', authorId: 'UC-test-channel-id' }],
-        liveNow: false,
-        premiereTimestamp: 0,
-        isFamilyFriendly: true,
-        isPostLiveDvr: false,
-        isListed: true,
         captions: [{ url: '/api/v1/captions/jNQXAC9IVRw?label=English', label: 'English', language_code: 'en' }],
-        lengthSeconds: 10,
-        formatStreams: [],
-        adaptiveFormats: [],
-        videoThumbnails: [{ url: '/vi/jNQXAC9IVRw/hqdefault.jpg', width: 480, height: 360 }],
-      }
+        lengthSeconds: 10
+      })
     }))
     await page.evaluate(async () => {
       const store = window.$store

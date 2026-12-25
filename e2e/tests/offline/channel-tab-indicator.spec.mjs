@@ -1,5 +1,6 @@
 import { expectTabHighlightAligned, selectChannelTab } from '../../helpers/tabs.mjs'
 import { test, expect, setWindowSize } from '../../helpers/app.mjs'
+import { invidiousChannel } from '../../helpers/invidious.mjs'
 
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 const indicatorSelector = '.channelDetails:visible [role="tab"][aria-selected="true"]'
@@ -16,22 +17,11 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://invidious.test/api/v1/channels/**', route => route.fulfill({
     json: new URL(route.request().url()).pathname.endsWith('/search')
       ? []
-      : {
-          author: 'Channel',
+      : invidiousChannel({
           authorId: CHANNEL_ID,
-          authorThumbnails: [],
-          authorBanners: [],
           description: 'Channel description',
-          subCount: 0,
-          totalViews: 0,
-          joined: 0,
-          tabs: ['videos', 'shorts', 'streams', 'playlists', 'posts', 'releases', 'podcasts', 'courses', 'about'],
-          relatedChannels: [],
-          videos: [],
-          latestVideos: [],
-          playlists: [],
-          comments: []
-        }
+          tabs: ['videos', 'shorts', 'streams', 'playlists', 'posts', 'releases', 'podcasts', 'courses', 'about']
+        })
   }))
   const tab = await page.evaluate(id => window.ftElectron.tabs.create({
     route: `/channel/${id}`,

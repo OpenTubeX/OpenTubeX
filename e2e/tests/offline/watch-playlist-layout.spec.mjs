@@ -1,6 +1,7 @@
-import { test, expect, goTo, sel, setPlayerFullscreen, setWindowSize, expectOverlayScrollRange } from '../../helpers/app.mjs'
+import { test, expect, goTo, sel, setPlayerFullscreen, setWindowSize, expectOverlayScrollRange, settleAnimations } from '../../helpers/app.mjs'
 import { clickFullscreenAction, waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 const videos = Array.from({ length: 12 }, (_, index) => ({
   videoId: index === 0 ? 'jNQXAC9IVRw' : `layoutvideo${index}`,
@@ -223,8 +224,8 @@ test('playlist thumbnails remove videos with one click or tap, and phones from t
   }
   const tap = async locator => {
     const point = await touchPoint(locator)
-    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await sendTouch(session, 'touchStart', point)
+    await sendTouch(session, 'touchEnd')
   }
   await page.mouse.move(0, 0)
   const touchRemove = removeButton(rowOf(panel, 'Playlist video 3'))
@@ -237,7 +238,7 @@ test('playlist thumbnails remove videos with one click or tap, and phones from t
   await setWindowSize(app, page, { width: 480, height: 800 }, uiScale)
   await page.locator('.phonePlaylistButton').click()
   const sheet = page.locator('.dockedSheet[open]')
-  await sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
+  await settleAnimations(sheet)
   const phoneRow = rowOf(sheet, 'Playlist video 4')
   await expect(phoneRow.locator('.videoThumbnail')).toBeVisible()
   await expect(phoneRow.locator('.playlistIcons button').filter({ visible: true })).toHaveCount(0)
@@ -254,14 +255,14 @@ test('playlist thumbnails remove videos with one click or tap, and phones from t
   // the row, until they time out.
   await expect(page.getByRole('status').filter({ hasText: 'Video has been removed' })).toHaveCount(0)
   const holdPoint = await touchPoint(phoneRow.locator('.thumbnailLink'))
-  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [holdPoint] })
+  await sendTouch(session, 'touchStart', holdPoint)
   await expect(menu).toBeVisible()
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await sendTouch(session, 'touchEnd')
   await expect(menu).toHaveAttribute('aria-label', 'Playlist video 4')
   await expect(menu.getByRole('menuitem', { name: 'Save, Add to playlist', exact: true })).toBeVisible()
   const menuRemove = menu.getByRole('menuitem', { name: 'Remove from playlist', exact: true })
   await expect(menuRemove).toBeVisible()
-  await menu.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
+  await settleAnimations(menu)
   await tap(menuRemove)
   await expect(menu).toHaveCount(0)
   await expect(phoneRow).toHaveCount(0)
@@ -340,7 +341,7 @@ test('portrait playlist opens below the video and clamps after resize and remova
   await page.locator('.phonePlaylistButton').press('Enter')
   const sheet = page.locator('.dockedSheet[open]')
   await expect(sheet).toBeVisible()
-  await sheet.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => {}))))
+  await settleAnimations(sheet)
   await expect(sheet.locator('.mobileSheetHeader')).toContainText('Layout test playlist')
   await expect(sheet.locator('.playlistIndex')).toBeHidden()
   await expect(sheet.locator('.playlistProgressBarContainer')).toBeHidden()

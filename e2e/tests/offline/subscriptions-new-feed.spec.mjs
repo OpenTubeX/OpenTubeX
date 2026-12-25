@@ -1,6 +1,7 @@
 import { test, expect, goTo, openNewWindowFromTabBar, waitForAppReady, mainProfile, setWindowSize } from '../../helpers/app.mjs'
 import { expectTabHighlightAligned } from '../../helpers/tabs.mjs'
 import { encryptSyncDocument, decryptSyncDocument, syncCollectionContext } from '../../../src/renderer/helpers/sync-server-privacy.js'
+import { SYNC_KEY, SYNC_SALT, mockSyncServer, syncWithSyncServer } from '../../helpers/sync-history.mjs'
 
 const now = Date.now()
 const HOUR = 3600000
@@ -103,6 +104,24 @@ async function holdSeenMarks(page) {
       return result
     }
   })
+}
+
+/** Marks all new content as seen, and pauses the animation that removes it as `__markSeenAnimation`. */
+async function markAllSeenAndPause(page) {
+  await page.evaluate(() => {
+    const animate = Element.prototype.animate
+    Element.prototype.animate = function (...args) {
+      const animation = animate.apply(this, args)
+      if (this.matches('.newFeed')) {
+        animation.pause()
+        window.__markSeenAnimation = animation
+        Element.prototype.animate = animate
+      }
+      return animation
+    }
+    document.querySelector('.markAllSeenButton').click()
+  })
+  await expect.poll(() => page.evaluate(() => !!window.__markSeenAnimation)).toBe(true)
 }
 
 test.describe('New feed refresh while saving seen marks', () => {
@@ -826,8 +845,6 @@ test.describe('new subscriptions feed', () => {
   })
 
   test('history sync merges seen videos and posts and retains them after refresh and restart', async ({ app, page }) => {
-    const key = Buffer.alloc(32, 1).toString('base64')
-    const salt = Buffer.alloc(16, 2).toString('base64')
     const marks = [newVideo, newShort, newLive, { videoId: 'fetched-later' }]
       .map(entry => ({ videoId: entry.videoId, seenAt: now, isMembersOnly: false }))
     const olderMarks = Array.from({ length: 10000 }, (_, index) => ({
@@ -835,40 +852,21 @@ test.describe('new subscriptions feed', () => {
     }))
     const retainedMarks = [...olderMarks.slice(marks.length), ...marks]
     const remote = {
-      history: await encryptSyncDocument([], key, salt, syncCollectionContext('history')),
+      history: await encryptSyncDocument([], SYNC_KEY, SYNC_SALT, syncCollectionContext('history')),
       seenVideos: await encryptSyncDocument([
         ...olderMarks, ...marks,
         { videoId: watchedVideo.videoId, seenAt: now + 1, isMembersOnly: false },
-      ], key, salt, syncCollectionContext('seenVideos')),
+      ], SYNC_KEY, SYNC_SALT, syncCollectionContext('seenVideos')),
       seenPosts: await encryptSyncDocument([
         { postId: 'new-post-1', seenAt: now },
         { postId: 'post-fetched-later', seenAt: now },
-      ], key, salt, syncCollectionContext('seenPosts')),
+      ], SYNC_KEY, SYNC_SALT, syncCollectionContext('seenPosts')),
     }
     const uploads = []
-    await page.route('https://seen-sync.example/**', async route => {
-      const request = route.request()
-      const pathname = new URL(request.url()).pathname
-      let body
-      if (pathname === '/health') {
-        body = { capabilities: { encrypted_sync: 1, live_sync: 1, seen_videos: 1, seen_posts: 1 } }
-      } else if (pathname === '/v1/encrypted_sync/events') {
-        body = []
-      } else if (pathname === '/v1/account/sessions') {
-        body = { sessions: [] }
-      } else if (pathname === '/v1/encrypted_sync') {
-        body = { collections: [], legacy_data: false, legacy_encrypted_data: false }
-      } else {
-        const collection = pathname.split('/').at(-1)
-        expect(Object.hasOwn(remote, collection)).toBe(true)
-        if (request.method() === 'PUT') {
-          uploads.push(collection)
-          remote[collection] = request.postDataJSON().payload
-        }
-        body = { revision: 1, payload: remote[collection] }
-      }
-      await route.fulfill({ json: body })
+    page.on('request', request => {
+      if (request.method() === 'PUT') uploads.push(new URL(request.url()).pathname.split('/').at(-1))
     })
+    await mockSyncServer(page, remote, { seen_videos: 1, seen_posts: 1, seen_rss_items: 0 })
 
     await goTo(page, 'subscriptions')
     await page.locator('[data-subscription-feed-tab="all"]').click()
@@ -877,35 +875,10 @@ test.describe('new subscriptions feed', () => {
     const postCard = page.locator('.ft-list-post').filter({ hasText: 'New community post' })
     await expect(postCard.locator('.newContentDot')).toBeVisible()
 
-    const result = await page.evaluate(async ({ key, salt }) => {
-      const store = window.$store
-      const settings = {
-        SyncServerEnabled: true,
-        SyncServerUrl: 'https://seen-sync.example',
-        SyncServerToken: 'test-token',
-        SyncServerPrivacyMode: 'enhanced',
-        SyncServerPrivacyKey: key,
-        SyncServerPrivacySalt: salt,
-        SyncServerAutoSync: false,
-        SyncServerSyncHistory: true,
-        SyncServerSyncSubscriptions: false,
-        SyncServerSyncPlaylists: false,
-        SyncServerSyncProfiles: false,
-        SyncServerSyncSettings: false,
-        SyncServerSyncSessions: false,
-      }
-      for (const [setting, value] of Object.entries(settings)) store.commit(`set${setting}`, value)
-      // Syncs save their baselines only for the token in the datastore, as a sign-in leaves it.
-      await store.dispatch('updateSyncServerToken', settings.SyncServerToken)
-      const historyBefore = JSON.stringify(store.getters.getHistoryCacheSorted)
-      await store.dispatch('syncWithSyncServer')
-      return {
-        status: store.state.syncServer.syncServerStatus,
-        error: store.state.syncServer.syncServerError,
-        historyUnchanged: historyBefore === JSON.stringify(store.getters.getHistoryCacheSorted),
-      }
-    }, { key, salt })
-    expect(result).toEqual({ status: 'success', error: '', historyUnchanged: true })
+    const savedHistory = () => page.evaluate(() => JSON.stringify(window.$store.getters.getHistoryCacheSorted))
+    const historyBefore = await savedHistory()
+    expect(await syncWithSyncServer(page)).toEqual(['success', ''])
+    expect(await savedHistory()).toBe(historyBefore)
     await expect(postCard.locator('.newContentDot')).toHaveCount(0)
     await page.locator('[data-subscription-feed-tab="all"]').click()
     await expect(page.getByText('New video', { exact: true })).toHaveCount(0)
@@ -930,7 +903,7 @@ test.describe('new subscriptions feed', () => {
       const store = window.$store
       await store.dispatch('syncWithSyncServer')
     })
-    expect((await decryptSyncDocument(remote.seenPosts, key, syncCollectionContext('seenPosts'))).map(entry => entry.postId).sort())
+    expect((await decryptSyncDocument(remote.seenPosts, SYNC_KEY, syncCollectionContext('seenPosts'))).map(entry => entry.postId).sort())
       .toEqual(['local-post', 'new-post-1', 'post-fetched-later'])
 
     await page.evaluate(async ({ channelId, videos }) => {
@@ -947,7 +920,7 @@ test.describe('new subscriptions feed', () => {
     await expect(page.getByText('Fetched after sync', { exact: true })).toHaveCount(0)
     expect(uploads).toContain('history')
     expect(uploads).toContain('seenVideos')
-    expect((await decryptSyncDocument(remote.seenVideos, key, syncCollectionContext('seenVideos'))).map(entry => entry.videoId).sort())
+    expect((await decryptSyncDocument(remote.seenVideos, SYNC_KEY, syncCollectionContext('seenVideos'))).map(entry => entry.videoId).sort())
       .toEqual(retainedMarks.map(entry => entry.videoId).sort())
 
     const relaunched = await app.relaunch()
@@ -1699,20 +1672,7 @@ test.describe('large combined new feed', () => {
         await page.locator('[data-subscription-feed-tab="all"]').click()
         await expect(page.getByText('New video 0', { exact: true })).toBeVisible()
         await expect(page.getByRole('button', { name: 'Mark all as seen' })).toBeVisible()
-        await page.evaluate(() => {
-          const animate = Element.prototype.animate
-          Element.prototype.animate = function (...args) {
-            const animation = animate.apply(this, args)
-            if (this.matches('.newFeed')) {
-              animation.pause()
-              window.__markSeenAnimation = animation
-              Element.prototype.animate = animate
-            }
-            return animation
-          }
-          document.querySelector('.markAllSeenButton').click()
-        })
-        await expect.poll(() => page.evaluate(() => !!window.__markSeenAnimation)).toBe(true)
+        await markAllSeenAndPause(page)
         // Apply the same cache writes as a refresh while removal is paused.
         await page.evaluate(async ({ channelId, incoming }) => {
           const store = window.$store
@@ -1773,20 +1733,7 @@ test.describe('large combined new feed', () => {
           await page.evaluate(() => window.scrollTo(0, document.scrollingElement.scrollHeight))
           await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500)
           // Pause at the real leave animation so cancellation is deterministic.
-          await page.evaluate(() => {
-            const animate = Element.prototype.animate
-            Element.prototype.animate = function (...args) {
-              const animation = animate.apply(this, args)
-              if (this.matches('.newFeed')) {
-                animation.pause()
-                window.__markSeenAnimation = animation
-                Element.prototype.animate = animate
-              }
-              return animation
-            }
-            document.querySelector('.markAllSeenButton').click()
-          })
-          await expect.poll(() => page.evaluate(() => !!window.__markSeenAnimation)).toBe(true)
+          await markAllSeenAndPause(page)
           await page.locator('[data-new-feed-tab="shorts"]').click()
           await expect(page.getByText('New short 0', { exact: true })).toBeVisible()
           await expect(page.locator('.newFeed')).toHaveCSS('opacity', '1')

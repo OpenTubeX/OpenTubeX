@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { copyFile, mkdir, unlink } from 'node:fs/promises'
 import { test, expect, goTo, goToSettingsSection, repoRoot } from '../../helpers/app.mjs'
 import { SWIPE_VIDEO, verifyThumbnailSwipes, verifyPlaylistSwipeRemoval, verifyCopySwipe, verifySwipeDownloadAvailability, verifyReverseSwipes, swipeAction } from '../../helpers/thumbnail-swipe.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 test.use({ seed: { history: [SWIPE_VIDEO] } })
 
@@ -45,13 +46,13 @@ test.describe('thumbnail swipe gestures', () => {
     await title.scrollIntoViewIfNeeded()
     const rect = await title.boundingBox()
     const point = { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }
-    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
-    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, x: point.x - 40 }] })
+    await sendTouch(session, 'touchStart', point)
+    await sendTouch(session, 'touchMove', { ...point, x: point.x - 40 })
     const feedback = page.locator('.thumbnailSwipeFeedback')
     await expect(feedback).toBeVisible()
-    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, x: point.x - 100 }] })
+    await sendTouch(session, 'touchMove', { ...point, x: point.x - 100 })
     await expect(feedback).toHaveClass(/thumbnailSwipeReady/)
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await sendTouch(session, 'touchEnd')
     await expect(thumbnail.locator('.videoWatched')).toBeVisible()
     await expect(page).toHaveURL(/#\/history/)
     await goTo(page, 'settings')

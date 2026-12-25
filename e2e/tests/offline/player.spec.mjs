@@ -3,6 +3,7 @@ import { activeTab, expectDockedToBottomRight, findWatchComponent, revealScrollM
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { DEMO_MEDIA_URL } from '../../helpers/media.mjs'
 import { decodeCommentTranslationAction } from '../../helpers/innertube.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 // These used to live in the network suite, where they only ran when YouTube
 // served both the watch page and a media stream. Everything they need is the
@@ -681,9 +682,6 @@ test('mobile speed holds pass through hidden center buttons and restore playback
   const controls = player.locator('.shaka-controls-container')
   const playButton = player.locator('.shaka-big-buttons-container .shaka-play-button')
   const session = await page.context().newCDPSession(page)
-  const touch = (type, point) => session.send('Input.dispatchTouchEvent', {
-    type, touchPoints: point ? [point] : [],
-  })
   for (const fullscreen of [false, true]) {
     await setPlayerFullscreen(page, fullscreen)
     await video.evaluate(element => { element.loop = true; element.playbackRate = 1.25; return element.play() })
@@ -691,9 +689,9 @@ test('mobile speed holds pass through hidden center buttons and restore playback
     await expect(playButton).toHaveCSS('opacity', '0')
     const bounds = await playButton.boundingBox()
     const center = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
-    await touch('touchStart', center)
+    await sendTouch(session, 'touchStart', center)
     await expect.poll(() => video.evaluate(element => element.playbackRate)).toBe(2.5)
-    await touch('touchEnd')
+    await sendTouch(session, 'touchEnd')
     await expect.poll(() => video.evaluate(element => element.playbackRate)).toBe(1.25)
     expect(await video.evaluate(element => element.paused)).toBe(false)
     await expect(controls).not.toHaveAttribute('shown')
@@ -701,8 +699,8 @@ test('mobile speed holds pass through hidden center buttons and restore playback
     // Let the hold's release-click suppression expire before a fresh tap.
     await page.waitForTimeout(400)
     // A short tap reveals controls; the visible center button still pauses.
-    await touch('touchStart', center)
-    await touch('touchEnd')
+    await sendTouch(session, 'touchStart', center)
+    await sendTouch(session, 'touchEnd')
     await expect(controls).toHaveAttribute('shown', 'true')
     // A mouse click during the double-tap window would miss the center
     // button, which lets taps through to the surface until then.
@@ -820,16 +818,10 @@ test('pinch zoom starts over the paused player controls without toggling playbac
   })
 
   const session = await page.context().newCDPSession(page)
-  await session.send('Input.dispatchTouchEvent', {
-    type: 'touchStart',
-    touchPoints: [{ ...first, id: 1 }],
-  })
+  await sendTouch(session, 'touchStart', { ...first, id: 1 })
   await page.waitForTimeout(200)
   const firstAtPinch = { x: first.x + 12, y: first.y, id: 1 }
-  await session.send('Input.dispatchTouchEvent', {
-    type: 'touchMove',
-    touchPoints: [firstAtPinch],
-  })
+  await sendTouch(session, 'touchMove', firstAtPinch)
   await page.waitForTimeout(80)
   await session.send('Input.dispatchTouchEvent', {
     type: 'touchStart',
@@ -877,7 +869,7 @@ test('pinch zoom starts over the paused player controls without toggling playbac
   expect(pinchTransform.x).toBeCloseTo(currentFocal.x - pinchTransform.scale * content.x, 0)
   expect(pinchTransform.y).toBeCloseTo(currentFocal.y - pinchTransform.scale * content.y, 0)
 
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await sendTouch(session, 'touchEnd')
   await session.detach()
 
   const persistedTransform = await video.evaluate(element => {
@@ -1477,9 +1469,6 @@ test('keeps mobile double-tap seek zones on the video beside the fullscreen queu
   ))).toBeLessThanOrEqual(0)
 
   const cdp = await page.context().newCDPSession(page)
-  const touch = (type, point) => cdp.send('Input.dispatchTouchEvent', {
-    type, touchPoints: point ? [point] : []
-  })
   // Zones split the visible video, not the player that also holds the queue.
   for (const [relativeX, direction] of [[0.9, 1], [0.1, -1], [0.5, 0]]) {
     await video.evaluate(element => { element.currentTime = 10 })
@@ -1489,8 +1478,8 @@ test('keeps mobile double-tap seek zones on the video beside the fullscreen queu
       document.elementFromPoint(x, y)?.closest('.shaka-controls-container') !== null
     ), point)).toBe(true)
     for (let tap = 0; tap < 2; tap++) {
-      await touch('touchStart', point)
-      await touch('touchEnd')
+      await sendTouch(cdp, 'touchStart', point)
+      await sendTouch(cdp, 'touchEnd')
     }
     if (direction) {
       await expect.poll(() => video.evaluate(element => Math.sign(element.currentTime - 10))).toBe(direction)
@@ -1515,8 +1504,8 @@ test('keeps mobile double-tap seek zones on the video beside the fullscreen queu
   const skipNext = await skipNextButton.boundingBox()
   const skipPoint = { x: skipNext.x + skipNext.width / 2, y: skipNext.y + skipNext.height / 2 }
   for (let tap = 0; tap < 2; tap++) {
-    await touch('touchStart', skipPoint)
-    await touch('touchEnd')
+    await sendTouch(cdp, 'touchStart', skipPoint)
+    await sendTouch(cdp, 'touchEnd')
   }
   await expect.poll(() => video.evaluate(element => element.paused)).toBe(true)
   await expect(surface).toHaveAttribute('shown', 'true')
@@ -1525,10 +1514,10 @@ test('keeps mobile double-tap seek zones on the video beside the fullscreen queu
 
   // So does one where the first tap hid the controls, while the skip button fades out.
   const centerBounds = await surface.boundingBox()
-  await touch('touchStart', { x: centerBounds.x + centerBounds.width * 0.5, y: centerBounds.y + centerBounds.height * 0.3 })
-  await touch('touchEnd')
-  await touch('touchStart', skipPoint)
-  await touch('touchEnd')
+  await sendTouch(cdp, 'touchStart', { x: centerBounds.x + centerBounds.width * 0.5, y: centerBounds.y + centerBounds.height * 0.3 })
+  await sendTouch(cdp, 'touchEnd')
+  await sendTouch(cdp, 'touchStart', skipPoint)
+  await sendTouch(cdp, 'touchEnd')
   await expect.poll(() => video.evaluate(element => element.paused)).toBe(false)
   expect(await page.evaluate(() => location.hash)).toBe(route)
   await video.evaluate(element => element.pause())
@@ -1540,8 +1529,8 @@ test('keeps mobile double-tap seek zones on the video beside the fullscreen queu
   const bounds = await surface.boundingBox()
   const point = { x: bounds.x + bounds.width * 0.9, y: bounds.y + bounds.height * 0.3 }
   for (let tap = 0; tap < 2; tap++) {
-    await touch('touchStart', point)
-    await touch('touchEnd')
+    await sendTouch(cdp, 'touchStart', point)
+    await sendTouch(cdp, 'touchEnd')
   }
   // Outlast the double-tap window and the seek commit delay.
   await page.waitForTimeout(800)
@@ -1625,8 +1614,8 @@ test.describe('scroll mini player', () => {
     const bounds = await player.boundingBox()
     const session = await page.context().newCDPSession(page)
     const point = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
-    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await sendTouch(session, 'touchStart', point)
+    await sendTouch(session, 'touchEnd')
     await session.detach()
     await expect(button).not.toHaveClass(/isHidden/)
     await expect(corners).toHaveCount(2)
@@ -2474,11 +2463,11 @@ test.describe('pinned player', () => {
     const cdp = await page.context().newCDPSession(page)
     await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true })
     const swipeUp = async (x, y) => {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+      await sendTouch(cdp, 'touchStart', { x, y })
       for (let i = 1; i <= 10; i++) {
-        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - 15 * i }] })
+        await sendTouch(cdp, 'touchMove', { x, y: y - 15 * i })
       }
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await sendTouch(cdp, 'touchEnd')
       // Let the compositor commit any scroll before reading it.
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     }

@@ -1,35 +1,13 @@
 import { test, expect, submitSearch } from '../../helpers/app.mjs'
 import { activeTab, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
-import { POST_LIVE_VIDEO_URL, routePostLiveMedia } from '../../helpers/media.mjs'
+import { mockLiveHls } from '../../helpers/media.mjs'
 
 test.use({ seed: { settings: { videoPlaybackEngine: 'yt-dlp', useQuickPlaybackSpeedBar: true } } })
 
 test('DVR livestream offers both playback speed controls', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
-  await routePostLiveMedia(page)
-  const manifest = 'https://example.invalid/playlist_type/DVR/live.m3u8'
-  await page.route(manifest, route => route.fulfill({
-    contentType: 'application/x-mpegURL',
-    body: '#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:0\n' +
-      Array.from({ length: 20 }, (_, index) =>
-        `${index ? '#EXT-X-DISCONTINUITY\n' : ''}#EXTINF:2,\n${POST_LIVE_VIDEO_URL}&segment=${index}\n`
-      ).join('')
-  }))
-  await app.electronApp.evaluate(({ ipcMain }, hlsManifestUrl) => {
-    ipcMain.removeHandler('yt-dlp-get-playback-info')
-    ipcMain.handle('yt-dlp-get-playback-info', () => ({
-      isLive: true,
-      liveStatus: 'is_live',
-      hlsManifestUrl,
-      formats: [],
-      duration: null,
-      storyboardVtt: null,
-      captions: [],
-      captionTranslations: [],
-      version: 'test'
-    }))
-  }, manifest)
+  await mockLiveHls(app, page, 'https://example.invalid/playlist_type/DVR/live.m3u8')
   await submitSearch(page, 'https://youtu.be/jNQXAC9IVRw')
   await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
   await expect(page.locator(`${activeTab} .videoTitle`)).toBeVisible()

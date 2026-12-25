@@ -25,14 +25,13 @@ async function openPlaylist(page) {
 
 async function add(page, action, videos, _id = playlistId) {
   await page.evaluate(({ action, videos, _id }) => {
-    const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+    const store = window.$store
     return store.dispatch(action, action === 'addVideo' ? { _id, videoData: videos[0] } : { _id, videos })
   }, { action, videos, _id })
 }
 
 async function videoIds(page, id = playlistId) {
-  return page.evaluate(id => document.querySelector('#app').__vue_app__.config.globalProperties.$store
-    .getters.getPlaylist(id).videos.map(video => video.videoId), id)
+  return page.evaluate(id => window.$store.getters.getPlaylist(id).videos.map(video => video.videoId), id)
 }
 
 test('saves a per-playlist top insertion preference across restarts, preserves batch order, and can return to bottom insertion', async ({ app, page }) => {
@@ -59,11 +58,9 @@ test('saves a per-playlist top insertion preference across restarts, preserves b
   await add(page, 'addVideo', [video('ccccccccccc', 'Newly saved video')])
   expect(await videoIds(page)).toEqual(['ddddddddddd', 'eeeeeeeeeee', 'ccccccccccc', 'aaaaaaaaaaa', 'bbbbbbbbbbb'])
 
-  await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store
-    .dispatch('updateUserPlaylistSortOrder', 'video_title_ascending'))
+  await page.evaluate(() => window.$store.dispatch('updateUserPlaylistSortOrder', 'video_title_ascending'))
   await expect(page.locator('.playlistItems .h3Title').filter({ visible: true })).toHaveText(['First copied video', 'First saved video', 'Newly saved video', 'Second copied video', 'Second saved video'])
-  await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store
-    .dispatch('updateUserPlaylistSortOrder', 'custom'))
+  await page.evaluate(() => window.$store.dispatch('updateUserPlaylistSortOrder', 'custom'))
 
   // Built-in playlists retain their own default independently.
   await add(page, 'addVideo', [video('fffffffffff', 'Watch later first')], 'watchLater')
@@ -100,7 +97,7 @@ test('source refresh prepends missing videos in source order without adding dupl
   }))
   await openPlaylist(page)
   await page.evaluate(async id => {
-    const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+    const store = window.$store
     await store.dispatch('updateBackendPreference', 'invidious')
     await store.dispatch('updateBackendFallback', false)
     await store.dispatch('updateDefaultInvidiousInstance', 'https://invidious.test')
@@ -122,7 +119,7 @@ test('source refresh prepends missing videos in source order without adding dupl
 test('simultaneous additions all persist across restart', async ({ app, page }) => {
   await openPlaylist(page)
   const saved = await page.evaluate(async id => {
-    const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+    const store = window.$store
     await store.dispatch('updatePlaylist', { _id: id, addVideosToTop: true })
     return Promise.all(Array.from({ length: 12 }, (_, index) => store.dispatch('addVideo', {
       _id: id,
@@ -140,17 +137,16 @@ test('simultaneous additions all persist across restart', async ({ app, page }) 
 
 test('a playlist removed immediately before Save uses a generic error without exposing its ID', async ({ page }) => {
   await goTo(page, 'userplaylists')
-  await page.evaluate(videos => document.querySelector('#app').__vue_app__.config.globalProperties.$store
-    .dispatch('showAddToPlaylistPromptForManyVideos', {
-      videos,
-      newPlaylistDefaultProperties: {},
-    }), [video('ccccccccccc', 'First new video'), video('ddddddddddd', 'Second new video')])
+  await page.evaluate(videos => window.$store.dispatch('showAddToPlaylistPromptForManyVideos', {
+    videos,
+    newPlaylistDefaultProperties: {},
+  }), [video('ccccccccccc', 'First new video'), video('ddddddddddd', 'Second new video')])
   const dialog = page.getByRole('dialog')
   await dialog.locator('.ft-playlist-selector', { hasText: 'Weekend watching' }).click()
   await dialog.getByRole('button', { name: 'Save', exact: true }).evaluate((button, id) => {
     // Apply the other window's removal and click in the same task, before the
     // prompt's watcher can prune the now-missing selection.
-    document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit('removePlaylist', id)
+    window.$store.commit('removePlaylist', id)
     button.click()
   }, playlistId)
   await expect(page.getByText('There was an issue with updating this playlist.', { exact: true })).toBeVisible()

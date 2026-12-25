@@ -1,6 +1,6 @@
 import { test, expect, setWindowSize, submitSearch } from '../../helpers/app.mjs'
-import { findWatchComponent, openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { findWatchComponent } from '../../helpers/player.mjs'
+import { mockPlayableWatchPage, openVideoAtSize } from '../../helpers/watch.mjs'
 
 test.use({
   seed: {
@@ -14,9 +14,7 @@ test.use({
 })
 
 async function openShort({ app, page }) {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 390, height: 800 })
+  await openVideoAtSize(app, page, { width: 390, height: 800 })
   const watch = await page.evaluateHandle(findWatchComponent)
   await watch.evaluate(async component => {
     component.proxy.useCustomShortsPlayerForCurrentVideo = true

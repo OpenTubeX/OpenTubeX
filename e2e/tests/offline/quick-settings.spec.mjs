@@ -1,5 +1,6 @@
-import { chooseSelectOption, test, expect, expectScrollAtRenderedEnd, goToSettingsSection, readSettings, setWindowSize, openInterfaceCustomizer } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, expectScrollAtRenderedEnd, goToSettingsSection, readSettings, setWindowSize, openInterfaceCustomizer, settleAnimations } from '../../helpers/app.mjs'
 import { DEFAULT_QUICK_SETTINGS, normalizeQuickSettings } from '../../../src/renderer/helpers/quickSettings.js'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 test('swaps the profile button actions without losing keyboard access to quick settings', async ({ app, page }) => {
   const trigger = page.locator('.profileTrigger')
@@ -174,7 +175,7 @@ test.describe('compact quick settings', { tag: '@scale' }, () => {
     await page.locator('.profileTrigger').click()
     const sheet = page.getByRole('dialog', { name: 'Quick settings' })
     await expect(sheet).toHaveClass(/mobileSheetEnabled/)
-    await sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
+    await settleAnimations(sheet)
     const bounds = await sheet.boundingBox()
     expect(Math.abs(bounds.x)).toBeLessThan(1)
     expect(Math.abs(bounds.y)).toBeLessThan(1)
@@ -191,7 +192,7 @@ test.describe('compact quick settings', { tag: '@scale' }, () => {
       if (width <= 680) {
         const sheet = page.getByRole('dialog', { name: 'Quick settings' })
         await expect(sheet).toHaveClass(/mobileSheetEnabled/)
-        await sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
+        await settleAnimations(sheet)
         const bounds = await sheet.boundingBox()
         expect(Math.abs(bounds.x)).toBeLessThan(1)
         expect(Math.abs(bounds.y)).toBeLessThan(1)
@@ -1010,13 +1011,9 @@ test.describe('grouped quick settings at narrow fractional scale', () => {
     const sourceRow = await playback.boundingBox()
     const dropY = source.y + source.height / 2 + target.y + target.height - sourceRow.y - sourceRow.height
     const session = await page.context().newCDPSession(page)
-    await session.send('Input.dispatchTouchEvent', {
-      type: 'touchStart', touchPoints: [{ x: source.x + source.width / 2, y: source.y + source.height / 2 }],
-    })
-    await session.send('Input.dispatchTouchEvent', {
-      type: 'touchMove', touchPoints: [{ x: source.x + source.width / 2, y: dropY }],
-    })
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await sendTouch(session, 'touchStart', { x: source.x + source.width / 2, y: source.y + source.height / 2 })
+    await sendTouch(session, 'touchMove', { x: source.x + source.width / 2, y: dropY })
+    await sendTouch(session, 'touchEnd')
     await session.detach()
     await expect.poll(ids).toEqual(['appearance', 'playback', 'content'])
     const viewportWidth = await page.evaluate(() => innerWidth)

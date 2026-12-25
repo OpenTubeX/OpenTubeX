@@ -2,6 +2,7 @@ import { test, expect, goTo, goToSettingsSection } from '../../helpers/app.mjs'
 import { fulfillVisualFixture, expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
 import { activeTab, findWatchComponent, openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 const VIDEO_ID = 'jNQXAC9IVRw'
 
@@ -50,11 +51,9 @@ test.describe('new tabs from the mobile menu', () => {
       await title.scrollIntoViewIfNeeded()
       const titleBounds = await title.boundingBox()
       expect(titleBounds).not.toBeNull()
-      await session.send('Input.dispatchTouchEvent', {
-        type: 'touchStart', touchPoints: [{ x: titleBounds.x + 8, y: titleBounds.y + 8 }]
-      })
+      await sendTouch(session, 'touchStart', { x: titleBounds.x + 8, y: titleBounds.y + 8 })
       await expect(menu).toBeVisible({ timeout: 3000 })
-      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await sendTouch(session, 'touchEnd')
       // Desktop opens new tabs in the background, so it needs no separate item
       await expect(menu.getByRole('menuitem', { name: 'Open in a Background Tab', exact: true })).toHaveCount(0)
       await expect(menu.locator('.mobileThumbnailActionRow').getByRole('menuitem', { name: /Watched/ })).toHaveCount(0)
@@ -100,11 +99,9 @@ test.describe('with Switch to New Tabs on', () => {
       await title.scrollIntoViewIfNeeded()
       const titleBounds = await title.boundingBox()
       expect(titleBounds).not.toBeNull()
-      await session.send('Input.dispatchTouchEvent', {
-        type: 'touchStart', touchPoints: [{ x: titleBounds.x + 8, y: titleBounds.y + 8 }]
-      })
+      await sendTouch(session, 'touchStart', { x: titleBounds.x + 8, y: titleBounds.y + 8 })
       await expect(sheet).toBeVisible({ timeout: 3000 })
-      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await sendTouch(session, 'touchEnd')
       await sheet.getByRole('menuitem', { name: 'Open in a Background Tab', exact: true }).click()
       await expect(sheet).toHaveCount(0)
       const { after, created } = await newTab(initialState)
@@ -168,11 +165,9 @@ test.describe('video context menu', () => {
       const card = page.locator('.ft-list-video').first()
       await card.locator('.thumbnailImage:not(.retryImagePlaceholder):not(.thumbnailPreview)').scrollIntoViewIfNeeded()
       const bounds = await card.locator('.thumbnailImage:not(.retryImagePlaceholder):not(.thumbnailPreview)').boundingBox()
-      await session.send('Input.dispatchTouchEvent', {
-        type: 'touchStart', touchPoints: [{ x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }]
-      })
+      await sendTouch(session, 'touchStart', { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 })
       await expect(menu).toBeVisible({ timeout: 3000 })
-      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await sendTouch(session, 'touchEnd')
       await expect(page).toHaveURL(/#\/history/)
       // The sheet slides in, so measure it only after its enter animation ends.
       await menu.evaluate(element => Promise.all([element, element.parentElement.querySelector(':scope > [data-bottom-sheet-backdrop]')]

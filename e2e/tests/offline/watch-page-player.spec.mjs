@@ -8,8 +8,10 @@ import {
 } from '../../helpers/app.mjs'
 import { activeTab, findWatchComponent, openMockedVideo, seekAsViewer, waitForPlayback, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockCapacitorPhoneLayout } from '../../helpers/mobile.mjs'
-import { clickVideoAction, mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { clickVideoAction, mockPlayableWatchPage, watchViewHandle, openVideoAtSize } from '../../helpers/watch.mjs'
 import { WATCH_PAGE_SEED, mockMusicMediaType } from '../../helpers/watch-page.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
+import { invidiousVideo } from '../../helpers/invidious.mjs'
 
 test.use({ seed: { settings: WATCH_PAGE_SEED } })
 
@@ -399,35 +401,18 @@ test('shows when an upcoming video starts with Invidious', async ({ page }) => {
   const instanceUrl = 'https://invidious.test'
   await page.route(/^https?:\/\//, abortUnmockedRequest)
   await page.route(`${instanceUrl}/api/v1/videos/**`, route => route.fulfill({
-    json: {
+    json: invidiousVideo({
       title: 'Upcoming Invidious stream',
       viewCount: 0,
-      paid: false,
-      subCountText: '1',
       likeCount: 0,
-      dislikeCount: 0,
       genre: 'Gaming',
-      keywords: [],
       author: 'Example Channel',
       authorId: 'UC-example-channel',
-      authorThumbnails: [],
-      description: '',
-      descriptionHtml: '',
       published: 1_900_000_000,
-      recommendedVideos: [],
-      liveNow: false,
       isUpcoming: true,
-      // Halfway between hours, so the rounded time left stays the same while the test runs
       premiereTimestamp: Math.floor(Date.now() / 1000) + 3.5 * 60 * 60,
-      isFamilyFriendly: true,
-      isPostLiveDvr: false,
-      isListed: true,
-      captions: [],
-      lengthSeconds: 0,
-      formatStreams: [],
-      adaptiveFormats: [],
-      videoThumbnails: [{ url: '/vi/jNQXAC9IVRw/hqdefault.jpg', width: 480, height: 360 }],
-    }
+      lengthSeconds: 0
+    })
   }))
   await page.evaluate(async (url) => {
     const store = window.$store
@@ -908,10 +893,10 @@ test('a finger moves an A-B repeat marker', async ({ app, page }) => {
   const label = await marker.getAttribute('aria-label')
   const bounds = await marker.boundingBox()
   const point = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, x: point.x + 60 }] })
+  await sendTouch(touch, 'touchStart', point)
+  await sendTouch(touch, 'touchMove', { ...point, x: point.x + 60 })
   await expect(player).toHaveClass(/abRepeatDragging/)
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await sendTouch(touch, 'touchEnd')
   await expect(player).not.toHaveClass(/abRepeatDragging/)
   await expect(marker).not.toHaveAttribute('aria-label', label)
 })
@@ -1207,9 +1192,7 @@ test('mobile skip buttons switch videos when tapped', async ({ app, page }) => {
   // container cancels the click of a tap that reaches it.
   const session = await page.context().newCDPSession(page)
   await session.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 450, height: 850 })
+  await openVideoAtSize(app, page, { width: 450, height: 850 })
   await mockCapacitorPhoneLayout(page)
 
   const view = await watchViewHandle(page)
@@ -1238,8 +1221,8 @@ test('mobile skip buttons switch videos when tapped', async ({ app, page }) => {
     await expect(controls).toHaveAttribute('shown', 'true')
     const bounds = await button.boundingBox()
     const point = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2, id: 0 }
-    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await sendTouch(session, 'touchStart', point)
+    await sendTouch(session, 'touchEnd')
   }
 
   await expect.poll(() => view.evaluate(component => component.canSkipToPreviousVideo && component.canSkipToNextVideo)).toBe(true)
@@ -1258,9 +1241,7 @@ test('mobile skip buttons switch videos when tapped', async ({ app, page }) => {
 test('mobile center play button pauses when tapped as the controls start to fade out', async ({ app, page }) => {
   const session = await page.context().newCDPSession(page)
   await session.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 450, height: 850 })
+  await openVideoAtSize(app, page, { width: 450, height: 850 })
   await mockCapacitorPhoneLayout(page)
 
   // Shaka builds the center buttons only for the phone layout.
@@ -1297,8 +1278,8 @@ test('mobile center play button pauses when tapped as the controls start to fade
 
   const bounds = await button.boundingBox()
   const point = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2, id: 0 }
-  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await sendTouch(session, 'touchStart', point)
+  await sendTouch(session, 'touchEnd')
   await expect.poll(() => video.evaluate(video => video.paused)).toBe(true)
 
   await session.detach()

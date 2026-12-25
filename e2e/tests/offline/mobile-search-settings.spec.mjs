@@ -1,4 +1,5 @@
 import { test, expect, goTo, setWindowSize, submitSearch } from '../../helpers/app.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 const getVideoMetadataGap = locator => locator.evaluate(element => {
   const textBounds = (selector) => {
@@ -112,23 +113,19 @@ test.describe('mobile search and settings', { tag: '@scale' }, () => {
     await expect(page.locator('.playlistIcons')).toBeHidden()
     const thumbnail = page.locator('.thumbnailLink').first()
     const bounds = await thumbnail.boundingBox()
-    await session.send('Input.dispatchTouchEvent', {
-      type: 'touchStart', touchPoints: [{ x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }]
-    })
+    await sendTouch(session, 'touchStart', { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 })
     const actions = page.locator('.mobileThumbnailActionRow')
     await expect(actions).toBeVisible()
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await sendTouch(session, 'touchEnd')
     const rows = page.locator('.mobileLinkQuickActions')
     await expect(rows).toHaveCount(2)
     expect((await rows.nth(1).boundingBox()).y).toBeGreaterThan((await rows.first().boundingBox()).y)
     await expect(actions.getByRole('menuitemcheckbox', { name: 'Add to Favorites', checked: false })).toBeVisible()
     await actions.getByRole('menuitemcheckbox', { name: 'Add to Favorites', checked: false }).click()
     await expect(page.locator('.mobileLinkActions')).toHaveCount(0)
-    await session.send('Input.dispatchTouchEvent', {
-      type: 'touchStart', touchPoints: [{ x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }]
-    })
+    await sendTouch(session, 'touchStart', { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 })
     await expect(actions).toBeVisible()
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await sendTouch(session, 'touchEnd')
     await expect(actions.getByRole('menuitemcheckbox', { name: 'Remove from Favorites', checked: true })).toBeVisible()
 
     const save = actions.getByRole('menuitem', { name: 'Save, Add to Playlist', exact: true })

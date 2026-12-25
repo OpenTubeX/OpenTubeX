@@ -6,6 +6,16 @@ import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 const MEMBER_CHANNEL = 'UCmmmmmmmmmmmmmmmmmmmmmm'
 const OTHER_CHANNEL = 'UCoooooooooooooooooooooo'
 
+const lockup = JSON.parse(await readFile(new URL('../../fixtures/innertube/watch/review-channel-lockup.json', import.meta.url), 'utf8'))
+
+function asMembersOnly(lockup) {
+  const video = structuredClone(lockup)
+  video.metadata.lockupMetadataViewModel.metadata.contentMetadataViewModel.metadataRows[1].badges = [{
+    badgeViewModel: { badgeText: 'Members only', badgeStyle: 'BADGE_MEMBERS_ONLY' }
+  }]
+  return video
+}
+
 test.use({
   seed: {
     settings: {
@@ -189,15 +199,10 @@ test.describe('YouTube playlists', () => {
   })
 
   test('hides members-only playlist videos unless the subscription shows them', async ({ page }) => {
-    const lockup = JSON.parse(await readFile(new URL('../../fixtures/innertube/watch/review-channel-lockup.json', import.meta.url), 'utf8'))
-    const publicVideo = structuredClone(lockup)
-    const membersVideo = structuredClone(lockup)
+    const membersVideo = asMembersOnly(lockup)
     membersVideo.contentId = 'memberVid01'
     membersVideo.metadata.lockupMetadataViewModel.title.content = 'Members playlist video'
-    membersVideo.metadata.lockupMetadataViewModel.metadata.contentMetadataViewModel.metadataRows[1].badges = [{
-      badgeViewModel: { badgeText: 'Members only', badgeStyle: 'BADGE_MEMBERS_ONLY' }
-    }]
-    await routePlaylist(page, [publicVideo, membersVideo])
+    await routePlaylist(page, [lockup, membersVideo])
     await submitSearch(page, 'https://www.youtube.com/playlist?list=PL-mixed-playlist')
 
     const items = page.locator('.playlistItemsCard')
@@ -220,7 +225,6 @@ test.describe('YouTube playlists', () => {
         return null
       })
     })
-    const lockup = JSON.parse(await readFile(new URL('../../fixtures/innertube/watch/review-channel-lockup.json', import.meta.url), 'utf8'))
     // Entries without a video ID are left out of the playlist
     const droppedEntry = structuredClone(lockup)
     droppedEntry.contentId = ''
@@ -245,13 +249,9 @@ test.describe('YouTube playlists', () => {
   })
 
   test('plays and queues YouTube playlists without hidden members-only videos', async ({ app, page }) => {
-    const lockup = JSON.parse(await readFile(new URL('../../fixtures/innertube/watch/review-channel-lockup.json', import.meta.url), 'utf8'))
-    const membersVideo = structuredClone(lockup)
+    const membersVideo = asMembersOnly(lockup)
     membersVideo.contentId = 'memberVid01'
     membersVideo.metadata.lockupMetadataViewModel.title.content = 'Members playlist video'
-    membersVideo.metadata.lockupMetadataViewModel.metadata.contentMetadataViewModel.metadataRows[1].badges = [{
-      badgeViewModel: { badgeText: 'Members only', badgeStyle: 'BADGE_MEMBERS_ONLY' }
-    }]
     await mockPlayableWatchPage(app, page)
     await routePlaylist(page, [membersVideo, lockup])
     await submitSearch(page, 'https://www.youtube.com/playlist?list=PL-mixed-playlist')
@@ -282,11 +282,7 @@ test.describe('YouTube playlists', () => {
   })
 
   test('says a YouTube playlist has no videos when all of them are hidden members-only videos', async ({ page }) => {
-    const lockup = JSON.parse(await readFile(new URL('../../fixtures/innertube/watch/review-channel-lockup.json', import.meta.url), 'utf8'))
-    lockup.metadata.lockupMetadataViewModel.metadata.contentMetadataViewModel.metadataRows[1].badges = [{
-      badgeViewModel: { badgeText: 'Members only', badgeStyle: 'BADGE_MEMBERS_ONLY' }
-    }]
-    await routePlaylist(page, [lockup])
+    await routePlaylist(page, [asMembersOnly(lockup)])
     await submitSearch(page, 'https://www.youtube.com/playlist?list=PL-mixed-playlist')
 
     await expect(page.getByText('This playlist currently has no videos.')).toBeVisible()

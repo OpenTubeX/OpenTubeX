@@ -1,6 +1,6 @@
 import { test, expect, setWindowSize } from '../../helpers/app.mjs'
 import { findWatchComponent, openMockedVideo, openCaptionLanguages, openPlayerOptions, settleMenuZoom } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, openVideoAtSize } from '../../helpers/watch.mjs'
 
 /** @param {import('@playwright/test').Locator} locator */
 async function getVisibleBounds(locator) {
@@ -40,9 +40,7 @@ test.describe('caption timing in grid menus', () => {
   })
 
   test('keeps the Options action off the caption choices in the phone layout', { tag: '@scale' }, async ({ app, page }) => {
-    await mockPlayableWatchPage(app, page, { captionTranslations: true })
-    await openMockedVideo(page)
-    await setWindowSize(app, page, { width: 420, height: 910 })
+    await openVideoAtSize(app, page, { width: 420, height: 910 }, { captionTranslations: true })
     const player = page.locator('.ftVideoPlayer')
     await player.hover()
     // Keep the controls shown, they can fade out before the clicks on slow machines

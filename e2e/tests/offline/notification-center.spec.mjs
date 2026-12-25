@@ -11,6 +11,29 @@ const seed = {
 
 test.use({ seed })
 
+const withSettings = settings => ({ seed: { ...seed, settings: { ...seed.settings, ...settings } } })
+
+const SYNC_KEY = Buffer.alloc(32, 1).toString('base64')
+const SYNC_SALT = Buffer.alloc(16, 2).toString('base64')
+// A server that would sync nothing but notifications
+const SYNC_SETTINGS = {
+  syncServerEnabled: false,
+  syncServerAutoSync: false,
+  syncServerUrl: 'https://sync-notifications.example',
+  syncServerToken: 'test-token',
+  syncServerPrivacyMode: 'enhanced',
+  syncServerPrivacyKey: SYNC_KEY,
+  syncServerPrivacySalt: SYNC_SALT,
+  syncServerSyncSubscriptions: false,
+  syncServerSyncPlaylists: false,
+  syncServerSyncHistory: false,
+  syncServerSyncProfiles: false,
+  syncServerSyncSettings: false,
+  syncServerSyncSessions: false,
+  syncServerSyncWatchStats: false,
+  syncServerSyncLiveReminders: false,
+}
+
 /**
  * Replaces system notifications with a record of them, and decides whether the
  * app counts as in use, since a test window's focus depends on the display.
@@ -487,34 +510,11 @@ test('system notifications and the bell stay in step', async ({ app, page }) => 
 })
 
 test.describe('with notification sync turned off', () => {
-  test.use({
-    seed: {
-      ...seed,
-      settings: {
-        ...seed.settings,
-        syncServerEnabled: false,
-        syncServerAutoSync: true,
-        syncServerUrl: 'https://sync-notifications-off.example',
-        syncServerToken: 'test-token',
-        syncServerPrivacyMode: 'enhanced',
-        syncServerPrivacyKey: Buffer.alloc(32, 1).toString('base64'),
-        syncServerPrivacySalt: Buffer.alloc(16, 2).toString('base64'),
-        syncServerSyncSubscriptions: false,
-        syncServerSyncPlaylists: false,
-        syncServerSyncHistory: false,
-        syncServerSyncProfiles: false,
-        syncServerSyncSettings: false,
-        syncServerSyncSessions: false,
-        syncServerSyncWatchStats: false,
-        syncServerSyncLiveReminders: false,
-        syncServerSyncNotifications: false,
-      }
-    }
-  })
+  test.use(withSettings({ ...SYNC_SETTINGS, syncServerAutoSync: true, syncServerSyncNotifications: false }))
 
   test('turning it on syncs notifications right away', async ({ page }) => {
     const downloads = []
-    await page.route('https://sync-notifications-off.example/**', async route => {
+    await page.route('https://sync-notifications.example/**', async route => {
       const path = new URL(route.request().url()).pathname
       let json
       if (path === '/health') json = { capabilities: { encrypted_sync: 1, live_sync: 1, notification_dismissals: 1 } }
@@ -546,31 +546,7 @@ test.describe('with notification sync turned off', () => {
 })
 
 test.describe('with notification sync', () => {
-  const key = Buffer.alloc(32, 1).toString('base64')
-  const salt = Buffer.alloc(16, 2).toString('base64')
-  test.use({
-    seed: {
-      ...seed,
-      settings: {
-        ...seed.settings,
-        syncServerEnabled: false,
-        syncServerAutoSync: false,
-        syncServerUrl: 'https://sync-notifications.example',
-        syncServerToken: 'test-token',
-        syncServerPrivacyMode: 'enhanced',
-        syncServerPrivacyKey: key,
-        syncServerPrivacySalt: salt,
-        syncServerSyncSubscriptions: false,
-        syncServerSyncPlaylists: false,
-        syncServerSyncHistory: false,
-        syncServerSyncProfiles: false,
-        syncServerSyncSettings: false,
-        syncServerSyncSessions: false,
-        syncServerSyncWatchStats: false,
-        syncServerSyncLiveReminders: false,
-      }
-    }
-  })
+  test.use(withSettings(SYNC_SETTINGS))
 
   test('notifications read or removed on another device are handled here, and the other way around', async ({ app, page }) => {
     const { encryptSyncDocument, decryptSyncDocument, syncCollectionContext } = await import('../../../src/renderer/helpers/sync-server-privacy.js')
@@ -589,7 +565,7 @@ test.describe('with notification sync', () => {
           { key: `video:/watch/${removedElsewhere}`, at: now, removedAt: now },
           { key: `video:/watch/${readElsewhere}`, at: now }
         ]
-      }, key, salt, syncCollectionContext('notificationDismissals'))
+      }, SYNC_KEY, SYNC_SALT, syncCollectionContext('notificationDismissals'))
     }
     await page.route('https://sync-notifications.example/**', async route => {
       const request = route.request()
@@ -631,7 +607,7 @@ test.describe('with notification sync', () => {
     await expect(bell).not.toHaveAttribute('data-unread-count')
     expect(await sync()).toBe('success')
     expect(remote.revision).toBe(2)
-    const uploaded = await decryptSyncDocument(remote.payload, key, syncCollectionContext('notificationDismissals'))
+    const uploaded = await decryptSyncDocument(remote.payload, SYNC_KEY, syncCollectionContext('notificationDismissals'))
     expect(uploaded.dismissals.map(({ key, removedAt }) => [key, removedAt !== undefined]).toSorted()).toStrictEqual([
       [`video:/watch/${readHere}`, false],
       [`video:/watch/${readElsewhere}`, false],
@@ -641,12 +617,7 @@ test.describe('with notification sync', () => {
 })
 
 test.describe('with hidden thumbnails', () => {
-  test.use({
-    seed: {
-      settings: { currentLocale: 'en-US', fetchSubscriptionsAutomatically: false, thumbnailPreference: 'hidden' },
-      profiles: [mainProfile([{ id: CHANNEL_ID, name: 'Alpha Channel', thumbnail: '', notificationFeedTypes: ['videos'] }])]
-    }
-  })
+  test.use(withSettings({ thumbnailPreference: 'hidden' }))
 
   test('notifications leave out thumbnails', async ({ app, page }) => {
     await mockSystemNotifications(app)
@@ -661,12 +632,7 @@ test.describe('with hidden thumbnails', () => {
 })
 
 test.describe('with blurred thumbnails', () => {
-  test.use({
-    seed: {
-      settings: { currentLocale: 'en-US', fetchSubscriptionsAutomatically: false, blurThumbnails: true },
-      profiles: [mainProfile([{ id: CHANNEL_ID, name: 'Alpha Channel', thumbnail: '', notificationFeedTypes: ['videos'] }])]
-    }
-  })
+  test.use(withSettings({ blurThumbnails: true }))
 
   test('notifications leave out thumbnails, which toasts and the system cannot blur', async ({ app, page }) => {
     await mockSystemNotifications(app, { foreground: true })
@@ -679,12 +645,7 @@ test.describe('with blurred thumbnails', () => {
 })
 
 test.describe('with system notifications only', () => {
-  test.use({
-    seed: {
-      settings: { currentLocale: 'en-US', fetchSubscriptionsAutomatically: false, notificationMode: 'system' },
-      profiles: [mainProfile([{ id: CHANNEL_ID, name: 'Alpha Channel', thumbnail: '', notificationFeedTypes: ['videos'] }])]
-    }
-  })
+  test.use(withSettings({ notificationMode: 'system' }))
 
   test('the system shows every notification and the app keeps none', async ({ app, page }) => {
     await mockSystemNotifications(app, { foreground: true })
@@ -697,12 +658,7 @@ test.describe('with system notifications only', () => {
 })
 
 test.describe('with in-app notifications only', () => {
-  test.use({
-    seed: {
-      settings: { currentLocale: 'en-US', fetchSubscriptionsAutomatically: false, notificationMode: 'inApp' },
-      profiles: [mainProfile([{ id: CHANNEL_ID, name: 'Alpha Channel', thumbnail: '', notificationFeedTypes: ['videos'] }])]
-    }
-  })
+  test.use(withSettings({ notificationMode: 'inApp' }))
 
   test('a visible window shows notifications without focus, and the bell keeps the others, without system notifications', async ({ app, page }) => {
     await mockSystemNotifications(app)
@@ -719,12 +675,7 @@ test.describe('with in-app notifications only', () => {
 })
 
 test.describe('with notifications off', () => {
-  test.use({
-    seed: {
-      settings: { currentLocale: 'en-US', fetchSubscriptionsAutomatically: false, notificationMode: 'off' },
-      profiles: [mainProfile([{ id: CHANNEL_ID, name: 'Alpha Channel', thumbnail: '', notificationFeedTypes: ['videos'] }])]
-    }
-  })
+  test.use(withSettings({ notificationMode: 'off' }))
 
   test('the app hides every notification option and stays silent', async ({ app, page }) => {
     await mockSystemNotifications(app)

@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { test, expect, readSettings, goTo, waitForAppReady } from '../../helpers/app.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
+import { invidiousChannel } from '../../helpers/invidious.mjs'
 
 test.use({
   seed: {
@@ -16,20 +17,12 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://invidious.test/api/v1/channels/**', route => {
     const channelId = new URL(route.request().url()).pathname.split('/')[4]
     return route.fulfill({
-      json: {
-        author: 'Channel',
+      json: invidiousChannel({
         authorId: channelId,
         authorThumbnails: [{ url: `https://yt3.googleusercontent.com/${channelId}=s176`, width: 48, height: 48 }],
-        authorBanners: [],
         description: 'Channel description',
-        subCount: 0,
-        totalViews: 0,
-        joined: 0,
-        tabs: ['videos', 'shorts', 'streams'],
-        relatedChannels: [],
-        videos: [],
-        latestVideos: []
-      }
+        tabs: ['videos', 'shorts', 'streams']
+      })
     })
   })
   // The saved avatar uses Electron's native decoder, which needs a raster image.

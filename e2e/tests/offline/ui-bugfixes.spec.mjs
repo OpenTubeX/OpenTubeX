@@ -2,8 +2,8 @@ import { randomBytes } from 'node:crypto'
 
 import { test, expect, goTo, setWindowSize } from '../../helpers/app.mjs'
 import { expectTabHighlightAligned } from '../../helpers/tabs.mjs'
-import { findWatchComponent, openMockedVideo, openPlayerOptions } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { findWatchComponent, openPlayerOptions } from '../../helpers/player.mjs'
+import { openVideoAtSize } from '../../helpers/watch.mjs'
 import {
   encryptSyncServerDeviceInfo,
   randomSyncServerDeviceId,
@@ -703,9 +703,7 @@ test('restores and clamps the real phone tab organizer viewports', async ({ app,
 })
 
 test('keeps Android player notices and end cards clear of visible controls', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 800, height: 480 })
+  await openVideoAtSize(app, page, { width: 800, height: 480 })
   await page.evaluate(() => window.ftElectron.setZoomFactor(1.25))
   await page.evaluate(async () => {
     document.documentElement.style.setProperty('--safe-area-inset-bottom', '24px')

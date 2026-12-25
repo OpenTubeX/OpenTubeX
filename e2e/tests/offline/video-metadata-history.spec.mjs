@@ -106,7 +106,7 @@ test.describe('with original titles in the entire app', () => {
     // The creator renames the video, so a refresh brings a new translated title.
     originalTitle = 'Renamed original title'
     await page.evaluate(async ({ channelId }) => {
-      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+      const store = window.$store
       const videos = store.getters.getVideoCache[channelId].videos
         .map(video => ({ ...video, title: 'Translated renamed title' }))
       await store.dispatch('updateSubscriptionVideosCacheByChannel', { channelId, videos })

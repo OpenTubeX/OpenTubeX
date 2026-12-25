@@ -1,4 +1,5 @@
 import { abortUnmockedRequest, test, expect, goTo, mainProfile } from '../../helpers/app.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 
@@ -69,13 +70,10 @@ test('holding a subscription tab opens its mobile bottom menu without selecting 
   const session = await page.context().newCDPSession(page)
   await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
   const bounds = await shorts.boundingBox()
-  await session.send('Input.dispatchTouchEvent', {
-    type: 'touchStart',
-    touchPoints: [{ x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }]
-  })
+  await sendTouch(session, 'touchStart', { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 })
   const menu = page.locator('.mobileLinkActions')
   await expect(menu).toBeVisible({ timeout: 3000 })
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await sendTouch(session, 'touchEnd')
   await expect(menu.getByRole('menuitem', { name: 'Reload Shorts', exact: true })).toBeVisible()
   await expect(videos).toHaveAttribute('aria-selected', 'true')
   await expect(shorts).toHaveAttribute('aria-selected', 'false')

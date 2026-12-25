@@ -1,4 +1,5 @@
 import { test, expect, openInterfaceCustomizer } from '../../helpers/app.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 test.describe('touch customization', { tag: '@scale' }, () => {
   const rowSelector = '[data-placement-section="bar"] .placementItem:not(.unordered)'
@@ -45,23 +46,16 @@ test.describe('touch customization', { tag: '@scale' }, () => {
         expect(y).toBeGreaterThan(editor.y + 40)
         expect(y).toBeLessThan(editor.y + editor.height - 40)
       }
-      await session.send('Input.dispatchTouchEvent', {
-        type: 'touchStart', touchPoints: [{ ...start, id: 1 }],
-      })
+      await sendTouch(session, 'touchStart', { ...start, id: 1 })
       for (let step = 1; step <= 5; step++) {
-        await session.send('Input.dispatchTouchEvent', {
-          type: 'touchMove',
-          touchPoints: [{ x: end.x, y: start.y + (end.y - start.y) * step / 5, id: 1 }],
-        })
+        await sendTouch(session, 'touchMove', { x: end.x, y: start.y + (end.y - start.y) * step / 5, id: 1 })
       }
       const preview = current.slice()
       preview.splice(to, 0, preview.splice(from, 1)[0])
       await expect.poll(() => rows.evaluateAll((elements, attribute) => elements
         .toSorted((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
         .map(element => element.getAttribute(attribute)), idAttribute)).toEqual(preview)
-      await session.send('Input.dispatchTouchEvent', {
-        type: cancel ? 'touchCancel' : 'touchEnd', touchPoints: [],
-      })
+      await sendTouch(session, cancel ? 'touchCancel' : 'touchEnd')
       await expect(page.locator(`${rowSelector}.dragging`)).toHaveCount(0)
       await expect(page.locator(`${rowSelector}.dropBefore, ${rowSelector}.dropAfter`)).toHaveCount(0)
     }

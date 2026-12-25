@@ -1,4 +1,5 @@
 import { test, expect, goTo, sel, waitForAppReady, mainProfile } from '../../helpers/app.mjs'
+import { invidiousChannel } from '../../helpers/invidious.mjs'
 
 const now = Date.now()
 const HOUR = 3600000
@@ -173,23 +174,15 @@ test.describe('while collaborators are loading', () => {
   for (const refreshedCollaborators of [undefined, []]) {
     test(`keeps fetched collaborators when a background channel refresh ${refreshedCollaborators ? 'returns an empty list' : 'omits the list'}`, async ({ app, page }) => {
       await app.electronApp.context().route('https://invidious.test/api/v1/channels/**', route => route.fulfill({
-        json: {
+        json: invidiousChannel({
           author: 'Updated Channel A',
           authorId: CHANNEL_A,
-          authorThumbnails: [],
-          authorBanners: [],
-          description: '',
-          subCount: 0,
-          totalViews: 0,
-          joined: 0,
-          tabs: ['videos'],
-          relatedChannels: [],
           videos: [feedVideo('bbbbbbbbbb1', 'Uncached collab video', now - HOUR, {
             author: 'Updated Channel A',
             collaborators: refreshedCollaborators
           })],
           continuation: null
-        }
+        })
       }))
       await page.route('**/youtubei/v1/next**', route => route.fulfill({
         json: {

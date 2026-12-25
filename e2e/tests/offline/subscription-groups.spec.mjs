@@ -1,4 +1,5 @@
-import { test, expect, expectProfileDropdownSettled, goTo, readDatastore, setWindowSize, mainProfile } from '../../helpers/app.mjs'
+import { test, expect, expectProfileDropdownSettled, goTo, readDatastore, setWindowSize, mainProfile, settleAnimations } from '../../helpers/app.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 const now = Date.now()
 const HOUR = 3_600_000
@@ -498,17 +499,17 @@ test.describe('editing subscription groups', () => {
     // Like the app's other bottom sheets, it closes when dragged down by its handle.
     await page.locator('.channel', { hasText: 'Beta Channel' }).locator('.profileDropdownToggle').click()
     // Measure the handle where the entrance animation leaves it.
-    await sheet.locator('.bottomSheet').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
+    await settleAnimations(sheet.locator('.bottomSheet'))
     const handle = await sheet.locator('.bottomSheetHandle').boundingBox()
     const session = await page.context().newCDPSession(page)
     try {
       await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
       const point = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 }
-      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+      await sendTouch(session, 'touchStart', point)
       for (let step = 1; step <= 5; step++) {
-        await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x, y: point.y + step * 20 }] })
+        await sendTouch(session, 'touchMove', { x: point.x, y: point.y + step * 20 })
       }
-      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await sendTouch(session, 'touchEnd')
     } finally {
       await session.detach()
     }

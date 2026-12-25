@@ -1,4 +1,4 @@
-import { sel, setPlayerFullscreen, setWindowSize, test, expect, submitSearch, mainProfile } from '../../helpers/app.mjs'
+import { sel, setPlayerFullscreen, setWindowSize, test, expect, submitSearch, mainProfile, settleAnimations } from '../../helpers/app.mjs'
 import { seekAsViewer, waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
@@ -222,7 +222,7 @@ test.describe('Shorts transcript navigation', () => {
     await expect(panel).toHaveClass(/shortsAuxPanelOpen/)
     await expect(list.locator('.transcriptSegment')).toHaveCount(41)
     // Measure after the panel's slide-in, which moves every bounding box.
-    await panel.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
+    await settleAnimations(panel)
     await expect.poll(() => list.evaluate(element => element.scrollHeight - element.clientHeight))
       .toBeGreaterThan(100)
 

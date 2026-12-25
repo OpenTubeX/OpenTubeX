@@ -59,7 +59,7 @@ test('saves timestamp notes and manages them on the Notes page', async ({ app, p
   await notes.nth(1).getByRole('button', { name: 'Edit note' }).click()
   await editor.getByRole('textbox', { name: 'Note' }).fill('Draft to keep')
   const savedBefore = await page.evaluate(async () => {
-    const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+    const store = window.$store
     const before = JSON.parse(JSON.stringify(store.getters.getTimestampNotes))
     await store.dispatch('updateTimestampNotes', notes => notes.filter(note => note.text !== 'Edited thought'))
     store.commit('setTimestampNotes', before)
@@ -72,7 +72,7 @@ test('saves timestamp notes and manages them on the Notes page', async ({ app, p
   await expect(editor).toBeHidden()
   // Restore the note for the steps below
   await page.evaluate((notes) => {
-    const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+    const store = window.$store
     return store.dispatch('updateTimestampNotes', notes)
   }, savedBefore)
   await expect.poll(() => (readSettings(app.userDataDir).timestampNotes ?? []).map(note => note.text))
@@ -101,7 +101,7 @@ test('saves timestamp notes and manages them on the Notes page', async ({ app, p
   // Undo restores a note as it was deleted, with an edit another window saved
   // while the confirmation was open
   await page.evaluate(() => {
-    const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+    const store = window.$store
     return store.dispatch('updateTimestampNotes', notes => notes.map(note =>
       note.text === 'Edited thought' ? { ...note, text: 'Edited elsewhere', updatedAt: Date.now() } : note))
   })
@@ -133,7 +133,7 @@ test.describe('without autoplay', () => {
     test.setTimeout(120_000)
     await mockPlayableWatchPage(app, page)
     await page.evaluate(() => {
-      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+      const store = window.$store
       return store.dispatch('updateTimestampNotes', [{
         id: 'note',
         videoId: 'jNQXAC9IVRw',
@@ -176,7 +176,7 @@ test('adds markers without pausing and shows them on the seek bar and the Notes 
 
   // Undo keeps a marker that another window added a note to meanwhile
   const setMarkerText = text => page.evaluate((text) => {
-    const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+    const store = window.$store
     return store.dispatch('updateTimestampNotes', notes => notes.map(note => ({ ...note, text, updatedAt: note.updatedAt + 1 })))
   }, text)
   await setMarkerText('Added elsewhere')

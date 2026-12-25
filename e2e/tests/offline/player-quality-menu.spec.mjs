@@ -77,21 +77,18 @@ ${POST_LIVE_VIDEO_URL}
   await video.evaluate(element => element.pause())
 }
 
+const SETTINGS = {
+  videoPlaybackEngine: 'yt-dlp',
+  ytDlpPlaybackEngineDefaultMigration: true,
+  defaultVideoFormat: 'dash',
+  defaultQuality: 'auto',
+  useSponsorBlock: false,
+  playNextVideo: false,
+  fetchSubscriptionsAutomatically: false,
+}
+
 test.describe('quality labels in the grid menu', () => {
-  test.use({
-    seed: {
-      settings: {
-        videoPlaybackEngine: 'yt-dlp',
-        ytDlpPlaybackEngineDefaultMigration: true,
-        defaultVideoFormat: 'dash',
-        defaultQuality: 'auto',
-        usePlayerMenuGrid: true,
-        useSponsorBlock: false,
-        playNextVideo: false,
-        fetchSubscriptionsAutomatically: false,
-      }
-    }
-  })
+  test.use({ seed: { settings: { ...SETTINGS, usePlayerMenuGrid: true } } })
 
   test('labels Dolby Vision, LCEVC and non-square pixels like Shaka', async ({ app, page }) => {
     await openAdaptiveVideo(app, page)
@@ -122,20 +119,7 @@ test.describe('quality labels in the grid menu', () => {
 })
 
 test.describe('channel quality from the resolution menu', () => {
-  test.use({
-    seed: {
-      settings: {
-        videoPlaybackEngine: 'yt-dlp',
-        ytDlpPlaybackEngineDefaultMigration: true,
-        defaultVideoFormat: 'dash',
-        defaultQuality: 'auto',
-        autoUpdateChannelVideoQualities: true,
-        useSponsorBlock: false,
-        playNextVideo: false,
-        fetchSubscriptionsAutomatically: false,
-      }
-    }
-  })
+  test.use({ seed: { settings: { ...SETTINGS, autoUpdateChannelVideoQualities: true } } })
 
   test('saves explicit and automatic quality choices for the channel', async ({ app, page }) => {
     await openAdaptiveVideo(app, page, ['avc1.42c00d', ['avc1.42c00d', '640x360']])
@@ -153,20 +137,7 @@ test.describe('channel quality from the resolution menu', () => {
 })
 
 test.describe('quality in the grid menu', () => {
-  test.use({
-    seed: {
-      settings: {
-        videoPlaybackEngine: 'yt-dlp',
-        ytDlpPlaybackEngineDefaultMigration: true,
-        defaultVideoFormat: 'dash',
-        defaultQuality: 'auto',
-        usePlayerMenuGrid: true,
-        useSponsorBlock: false,
-        playNextVideo: false,
-        fetchSubscriptionsAutomatically: false,
-      }
-    }
-  })
+  test.use({ seed: { settings: { ...SETTINGS, usePlayerMenuGrid: true } } })
 
   test('phone options keep a submenu that Shaka rebuilds while it is open', async ({ app, page }) => {
     await openAdaptiveVideo(app, page)
@@ -296,20 +267,7 @@ test.describe('quality in the grid menu', () => {
 })
 
 test.describe('quality codecs with classic controls', () => {
-  test.use({
-    seed: {
-      settings: {
-        videoPlaybackEngine: 'yt-dlp',
-        ytDlpPlaybackEngineDefaultMigration: true,
-        defaultVideoFormat: 'dash',
-        defaultQuality: 'auto',
-        useFrostedGlassPlayerUi: false,
-        useSponsorBlock: false,
-        playNextVideo: false,
-        fetchSubscriptionsAutomatically: false,
-      }
-    }
-  })
+  test.use({ seed: { settings: { ...SETTINGS, useFrostedGlassPlayerUi: false } } })
 
   test('keeps the codecs in the phone header without the frosted dialog', async ({ app, page }) => {
     await openAdaptiveVideo(app, page)
@@ -338,21 +296,8 @@ test.describe('quality codecs with classic controls', () => {
 })
 
 test.describe('quality codecs from the manifest', () => {
-  test.use({
-    seed: {
-      settings: {
-        videoPlaybackEngine: 'yt-dlp',
-        ytDlpPlaybackEngineDefaultMigration: true,
-        defaultVideoFormat: 'dash',
-        defaultQuality: 'auto',
-        // The test stream is H.264, so automatic quality must play it
-        preferredVideoCodec: 'h264',
-        useSponsorBlock: false,
-        playNextVideo: false,
-        fetchSubscriptionsAutomatically: false,
-      }
-    }
-  })
+  // The test stream is H.264, so automatic quality must play it
+  test.use({ seed: { settings: { ...SETTINGS, preferredVideoCodec: 'h264' } } })
 
   test('lists codecs that automatic quality would not choose', async ({ app, page }) => {
     // Shaka keeps a single codec per resolution unless the player opts out
@@ -411,20 +356,7 @@ test.describe('quality codecs from the manifest', () => {
 })
 
 test.describe('default quality with a preferred codec', () => {
-  test.use({
-    seed: {
-      settings: {
-        videoPlaybackEngine: 'yt-dlp',
-        ytDlpPlaybackEngineDefaultMigration: true,
-        defaultVideoFormat: 'dash',
-        defaultQuality: '720',
-        preferredVideoCodec: 'h264',
-        useSponsorBlock: false,
-        playNextVideo: false,
-        fetchSubscriptionsAutomatically: false,
-      }
-    }
-  })
+  test.use({ seed: { settings: { ...SETTINGS, defaultQuality: '720', preferredVideoCodec: 'h264' } } })
 
   test('falls back to a lower resolution in the preferred codec', async ({ app, page }) => {
     await openAdaptiveVideo(app, page, ['avc1.42c00d', ['av01.0.04M.08', '1280x720']])
@@ -436,21 +368,7 @@ test.describe('default quality with a preferred codec', () => {
 })
 
 test.describe('default quality with a fallback codec', () => {
-  test.use({
-    seed: {
-      settings: {
-        videoPlaybackEngine: 'yt-dlp',
-        ytDlpPlaybackEngineDefaultMigration: true,
-        defaultVideoFormat: 'dash',
-        defaultQuality: '360',
-        preferredVideoCodec: 'vp9',
-        fallbackVideoCodec: 'h264',
-        useSponsorBlock: false,
-        playNextVideo: false,
-        fetchSubscriptionsAutomatically: false,
-      }
-    }
-  })
+  test.use({ seed: { settings: { ...SETTINGS, defaultQuality: '360', preferredVideoCodec: 'vp9', fallbackVideoCodec: 'h264' } } })
 
   test('plays resolutions the preferred codec lacks in the fallback codec', async ({ app, page }) => {
     await page.evaluate(() => {
@@ -471,19 +389,7 @@ test.describe('default quality with a fallback codec', () => {
 })
 
 test.describe('automatic quality after a stream is disabled', () => {
-  test.use({
-    seed: {
-      settings: {
-        videoPlaybackEngine: 'yt-dlp',
-        ytDlpPlaybackEngineDefaultMigration: true,
-        defaultVideoFormat: 'dash',
-        defaultQuality: 'auto',
-        useSponsorBlock: false,
-        playNextVideo: false,
-        fetchSubscriptionsAutomatically: false,
-      }
-    }
-  })
+  test.use({ seed: { settings: { ...SETTINGS } } })
 
   test('drops to a lower resolution of the same codec instead of switching to AV1', async ({ app, page }) => {
     // A GPU that decodes H.264 but not AV1, so automatic quality prefers H.264

@@ -1,18 +1,16 @@
-import { test, expect, setWindowSize, waitForBottomSheet } from '../../helpers/app.mjs'
+import { test, expect, setWindowSize, waitForBottomSheet, settleAnimations } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, watchViewHandle, openVideoAtSize } from '../../helpers/watch.mjs'
 
 test.use({ seed: { settings: { quickSettings: ['appFont', 'baseTheme'], videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } } })
 
 test('clamps the download dialog when setup becomes progress', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
+  await openVideoAtSize(app, page, { width: 480, height: 800 })
   await page.locator('.videoOptions').getByRole('button', { name: 'Download', exact: true }).click()
   await waitForBottomSheet(page)
   await page.getByRole('menuitem', { name: 'Customize…', exact: true }).click()
   const prompt = page.locator('.downloadPromptCard')
-  await prompt.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => {}))))
+  await settleAnimations(prompt)
   const setupHeight = (await prompt.boundingBox()).height
   await prompt.locator('.advancedDownloadOptions summary').click()
   await prompt.locator('.downloadOptions').evaluate(element => { element.scrollTop = element.scrollHeight })
@@ -30,9 +28,7 @@ test('clamps the download dialog when setup becomes progress', async ({ app, pag
 })
 
 test('keeps landscape player options within the player in list and grid modes', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page, { captionTranslations: true })
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 1000, height: 480 })
+  await openVideoAtSize(app, page, { width: 1000, height: 480 }, { captionTranslations: true })
   for (const grid of [false, true]) {
     await page.evaluate(grid => window.$store.dispatch('updateUsePlayerMenuGrid', grid), grid)
     await page.locator('.shaka-overflow-menu-button').click({ force: true })
@@ -49,9 +45,7 @@ test('keeps landscape player options within the player in list and grid modes', 
 
 // Portrait phones pin the player, so only landscape docks it while scrolling.
 test('opens a panel at full height from the mini player in landscape', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page, { captionTranslations: true })
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 1000, height: 480 })
+  await openVideoAtSize(app, page, { width: 1000, height: 480 }, { captionTranslations: true })
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
   await expect(page.locator('.ftVideoPlayer')).toHaveClass(/(?:^|\s)scrollMiniPlayer(?:\s|$)/)
   const watch = await watchViewHandle(page)
@@ -80,9 +74,7 @@ test('phone options keep the page scrollable and omit the extra header', async (
 })
 
 test('chapter sheet scrolls to a sought chapter and closes with its player control', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
+  await openVideoAtSize(app, page, { width: 480, height: 800 })
   const watch = await watchViewHandle(page)
   await watch.evaluate(vm => {
     vm.videoChapters = Array.from({ length: 40 }, (_, index) => ({ title: `Chapter ${index}`, startSeconds: index, endSeconds: index + 1, timestamp: `0:${index}` }))
@@ -99,13 +91,11 @@ test('chapter sheet scrolls to a sought chapter and closes with its player contr
 })
 
 test('dragging a sheet to full height keeps playback running and settings stay above it', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page, { captionTranslations: true })
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
+  await openVideoAtSize(app, page, { width: 480, height: 800 }, { captionTranslations: true })
   const watch = await watchViewHandle(page)
   await watch.evaluate(vm => vm.openPhonePanel('transcript'))
   const sheet = page.locator('.dockedSheet[open]')
-  await page.locator('.dockedSheet[open]').evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => {}))))
+  await settleAnimations(page.locator('.dockedSheet[open]'))
   const header = await sheet.locator('.mobileSheetHeader').boundingBox()
   await page.locator('video').evaluate(video => video.play())
   await page.mouse.move(header.x + header.width / 2, header.y + 5)
@@ -122,9 +112,7 @@ test('dragging a sheet to full height keeps playback running and settings stay a
 })
 
 test('switching tabs dismisses the sheet and releases its scroll lock', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page, { captionTranslations: true })
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
+  await openVideoAtSize(app, page, { width: 480, height: 800 }, { captionTranslations: true })
   const watch = await watchViewHandle(page)
   await watch.evaluate(vm => vm.openPhonePanel('transcript'))
   await expect(page.locator('.dockedSheet[open]')).toBeVisible()
@@ -134,20 +122,18 @@ test('switching tabs dismisses the sheet and releases its scroll lock', async ({
 })
 
 test('expanded sheets clear Android status bars and animate on close', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page, { captionTranslations: true })
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
+  await openVideoAtSize(app, page, { width: 480, height: 800 }, { captionTranslations: true })
   await page.evaluate(() => document.documentElement.style.setProperty('--safe-area-inset-top', '28px'))
   const watch = await watchViewHandle(page)
   await watch.evaluate(vm => vm.openPhonePanel('transcript'))
   const sheet = page.locator('.dockedSheet[open]')
-  await sheet.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => {}))))
+  await settleAnimations(sheet)
   const header = await sheet.locator('.mobileSheetHeader').boundingBox()
   await page.mouse.move(header.x + header.width / 2, header.y + 5)
   await page.mouse.down()
   await page.mouse.move(header.x + header.width / 2, 5, { steps: 12 })
   await page.mouse.up()
-  await sheet.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => {}))))
+  await settleAnimations(sheet)
   expect((await sheet.locator('.mobileSheetHeader').boundingBox()).y).toBeGreaterThanOrEqual(28)
   const closing = await sheet.evaluate(async el => {
     el.querySelector('.mobileSheetHeader > button:last-child').click()
@@ -160,9 +146,7 @@ test('expanded sheets clear Android status bars and animate on close', async ({ 
 
 test('phone player menus have a fixed close control and equal centered tiles', async ({ app, page }) => {
   await page.evaluate(() => window.$store.dispatch('updateCastProtocols', ['dlna']))
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 1000, height: 480 })
+  await openVideoAtSize(app, page, { width: 1000, height: 480 })
   for (const grid of [true, false]) {
     await page.evaluate(grid => window.$store.dispatch('updateUsePlayerMenuGrid', grid), grid)
     await page.locator('.shaka-overflow-menu-button').click({ force: true })
@@ -179,9 +163,7 @@ test('phone player menus have a fixed close control and equal centered tiles', a
 })
 
 test('switching sheets during their exit keeps the new player anchor and focus', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page, { captionTranslations: true })
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
+  await openVideoAtSize(app, page, { width: 480, height: 800 }, { captionTranslations: true })
   const watch = await watchViewHandle(page)
   await watch.evaluate(vm => vm.openPhonePanel('transcript'))
   await expect(page.locator('.dockedSheet[open]')).toHaveCount(1)
@@ -195,9 +177,7 @@ test('switching sheets during their exit keeps the new player anchor and focus',
 })
 
 test('phone comment sort opens the context menu sheet and returns focus after choosing', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
+  await openVideoAtSize(app, page, { width: 480, height: 800 })
   const watch = await watchViewHandle(page)
   await watch.evaluate(vm => vm.openPhonePanel('comments'))
   const panel = page.locator('.dockedSheet[open]')
@@ -227,9 +207,7 @@ test('phone comment sort opens the context menu sheet and returns focus after ch
 })
 
 test('comment loading at the end stays visible without a second swipe or horizontal overflow', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 360, height: 760 })
+  await openVideoAtSize(app, page, { width: 360, height: 760 })
   const watch = await watchViewHandle(page)
   await watch.evaluate(vm => vm.openPhonePanel('comments'))
   const sheet = page.locator('.dockedSheet[open]')
@@ -255,9 +233,7 @@ test('comment loading at the end stays visible without a second swipe or horizon
 })
 
 test('phone options retain their menu during a page swipe', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
+  await openVideoAtSize(app, page, { width: 480, height: 800 })
   await page.locator('.shaka-overflow-menu-button').click({ force: true })
   const dialog = page.locator('.phonePlayerOptions[open]')
   await page.locator('.watchVideoInfo').evaluate(el => {
@@ -270,9 +246,7 @@ test('phone options retain their menu during a page swipe', async ({ app, page }
 })
 
 test('fullscreen playlist picker stays inside the player', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 1000, height: 480 })
+  await openVideoAtSize(app, page, { width: 1000, height: 480 })
   const player = page.locator('.ftVideoPlayer')
   await page.locator('body').press('s')
   await player.evaluate(el => el.requestFullscreen())
@@ -295,9 +269,7 @@ test('fullscreen playlist picker stays inside the player', async ({ app, page })
 })
 
 test('landscape fullscreen share consumes an outside tap', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 1000, height: 480 })
+  await openVideoAtSize(app, page, { width: 1000, height: 480 })
   await page.locator('body').press('s')
   const player = page.locator('.ftVideoPlayer')
   await player.evaluate(el => el.requestFullscreen())
@@ -323,9 +295,7 @@ test('landscape fullscreen share consumes an outside tap', async ({ app, page })
 })
 
 test('description uses the whole panel scroller without a nested clipped viewport', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 1000 })
+  await openVideoAtSize(app, page, { width: 480, height: 1000 })
   const watch = await watchViewHandle(page)
   await watch.evaluate(vm => {
     vm.videoDescription = 'Description line\n'.repeat(100)
@@ -345,15 +315,13 @@ test('description uses the whole panel scroller without a nested clipped viewpor
 
 for (const playing of [true, false]) {
   test(`expanding and lowering a panel keeps ${playing ? 'playing' : 'paused'} playback`, async ({ app, page }) => {
-    await mockPlayableWatchPage(app, page)
-    await openMockedVideo(page)
-    await setWindowSize(app, page, { width: 480, height: 800 })
+    await openVideoAtSize(app, page, { width: 480, height: 800 })
     const video = page.locator('.ftVideoPlayer video')
     await video.evaluate((el, play) => play ? el.play() : el.pause(), playing)
     const watch = await watchViewHandle(page)
     await watch.evaluate(vm => vm.openPhonePanel('comments'))
     const header = page.locator('.dockedSheet[open] .mobileSheetHeader')
-    await page.locator('.dockedSheet[open]').evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => {}))))
+    await settleAnimations(page.locator('.dockedSheet[open]'))
     const bounds = await header.boundingBox()
     await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + 5)
     await page.mouse.down()
@@ -361,7 +329,7 @@ for (const playing of [true, false]) {
     await page.mouse.up()
     await expect.poll(async () => (await header.boundingBox()).y).toBeLessThan(40)
     await expect.poll(() => video.evaluate(el => el.paused)).toBe(!playing)
-    await page.locator('.dockedSheet[open]').evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => {}))))
+    await settleAnimations(page.locator('.dockedSheet[open]'))
     await page.mouse.move(20, 20)
     await page.mouse.down()
     await page.mouse.move(20, 220, { steps: 8 })
