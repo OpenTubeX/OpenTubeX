@@ -15,6 +15,46 @@ const KEYBOARD_MOVES = {
 // cannot pull focus back to another row.
 let stopFocusRestore = null
 
+/**
+ * Moves a row with the arrow, Home and End keys on its drag handle.
+ * @param {Function} emit
+ * @param {KeyboardEvent} event
+ * @param {{ videoId: string, playlistItemId?: string }} video
+ */
+export function moveRowWithKeyboard(emit, event, video) {
+  const action = KEYBOARD_MOVES[event.key]
+  const handle = event.target.closest(HANDLE_SELECTOR)
+  if (!action || !handle || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  event.preventDefault()
+  event.stopPropagation()
+  // Reordering can reinsert the focused row, which drops focus. The list can
+  // be patched more than once, e.g. again when the saved playlist arrives,
+  // so restore focus after every patch for a while. Focusing also scrolls a
+  // moved row into view.
+  stopFocusRestore?.()
+  const list = event.currentTarget.parentElement
+  const observer = new MutationObserver(() => {
+    // Leave focus alone if the user already moved it elsewhere.
+    if (handle.isConnected && (document.activeElement === document.body || document.activeElement === null)) {
+      handle.focus()
+    }
+  })
+  const stopOnFocusElsewhere = focusEvent => {
+    if (focusEvent.target !== handle) stop()
+  }
+  const timeout = setTimeout(stop, 2000)
+  function stop() {
+    observer.disconnect()
+    clearTimeout(timeout)
+    document.removeEventListener('focusin', stopOnFocusElsewhere)
+    if (stopFocusRestore === stop) stopFocusRestore = null
+  }
+  stopFocusRestore = stop
+  observer.observe(list, { childList: true })
+  document.addEventListener('focusin', stopOnFocusElsewhere)
+  emit(action, video.videoId, video.playlistItemId)
+}
+
 /** Share touch reordering between grid cards and numbered playlist rows. */
 export function usePlaylistDrag(emit) {
   const nativeDrag = handleDragAndDrop(emit)
@@ -131,37 +171,7 @@ export function usePlaylistDrag(emit) {
   }
 
   function moveWithKeyboard(event, video) {
-    const action = KEYBOARD_MOVES[event.key]
-    const handle = event.target.closest(HANDLE_SELECTOR)
-    if (!action || !handle || session || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-    event.preventDefault()
-    event.stopPropagation()
-    // Reordering can reinsert the focused row, which drops focus. The list can
-    // be patched more than once, e.g. again when the saved playlist arrives,
-    // so restore focus after every patch for a while. Focusing also scrolls a
-    // moved row into view.
-    stopFocusRestore?.()
-    const list = event.currentTarget.parentElement
-    const observer = new MutationObserver(() => {
-      // Leave focus alone if the user already moved it elsewhere.
-      if (handle.isConnected && (document.activeElement === document.body || document.activeElement === null)) {
-        handle.focus()
-      }
-    })
-    const stopOnFocusElsewhere = focusEvent => {
-      if (focusEvent.target !== handle) stop()
-    }
-    const timeout = setTimeout(stop, 2000)
-    function stop() {
-      observer.disconnect()
-      clearTimeout(timeout)
-      document.removeEventListener('focusin', stopOnFocusElsewhere)
-      if (stopFocusRestore === stop) stopFocusRestore = null
-    }
-    stopFocusRestore = stop
-    observer.observe(list, { childList: true })
-    document.addEventListener('focusin', stopOnFocusElsewhere)
-    emit(action, video.videoId, video.playlistItemId)
+    if (!session) moveRowWithKeyboard(emit, event, video)
   }
 
   onBeforeUnmount(stopPointerDrag)

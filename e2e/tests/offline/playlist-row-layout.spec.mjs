@@ -194,8 +194,7 @@ for (const [uiScale, userPlaylistSortOrder] of [[100, 'date_added_descending'], 
               await expect.poll(visibleOverlays).toEqual({ count: 4, apart: true })
             }
             if (mobile) {
-              await expect(actions).toHaveClass(/mobileThumbnailActions/)
-              await expect(actions).toBeHidden()
+              await expect(actions).toHaveCount(0)
               continue
             }
             await page.locator('.sortSelect').hover()
@@ -246,7 +245,7 @@ for (const [uiScale, userPlaylistSortOrder] of [[100, 'date_added_descending'], 
           }
         }
         await setWindowSize(app, page, { width: 1440, height: 950 })
-        await expect(actions).not.toHaveClass(/mobileThumbnailActions/)
+        await expect(actions).toHaveCount(1)
         // Without hover, the external player button stays visible beside the labels.
         await page.locator('.profileTrigger').focus()
         const cdp = await page.context().newCDPSession(page)
