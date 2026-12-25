@@ -998,25 +998,14 @@ export function restoreOverlayScrollTop(element, scrollTop, contentElement = nul
 
 /**
  * Scrolls a container straight to its rendered content end and updates its
- * overlay scrollbars once, avoiding the back-to-back layouts of restoring to
- * `scrollHeight` and then clamping back to `contentElement`.
+ * overlay scrollbars once.
  *
  * @param {HTMLElement} element
  * @param {HTMLElement | null} [contentElement]
  */
 export function scrollOverlayToEnd(element, contentElement = null) {
-  if (isSkipped(element)) return
-  const isPage = element === document.body
-  const scrollElement = isPage ? document.documentElement : element
-  const maximumScrollTop = getMaximumOverlayScrollTop(
-    scrollElement,
-    contentElement,
-    isPage ? window.innerHeight : scrollElement.clientHeight
-  )
-  scrollElement.scrollTop = maximumScrollTop
-  const instance = instances.get(element)
-  if (!isPage) instance?.syncScrollPosition(true)
-  instance?.update()
+  // Beyond any content, and within the 32-bit offsets that some engines wrap at
+  restoreOverlayScrollTop(element, 2 ** 30, contentElement)
 }
 
 /**
