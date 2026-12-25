@@ -84,7 +84,10 @@ test('Android sends live tab progress and receives it ahead of stale history', {
     }
     const video = await preparePlayer(await activeTabId())
     await video.evaluate(element => { element.pause(); element.currentTime = 4.75 })
-    await expect.poll(() => page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getCurrentWatchTimestamp)).toBe(4.75)
+    await expect.poll(() => page.evaluate(() => {
+      const { getters } = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+      return getters.getWatchTimestamp(getters.getActiveTabId)
+    })).toBe(4.75)
     await page.getByRole('button', { name: /^Tab Organizer:/ }).click()
     await page.getByRole('tablist', { name: 'Tab Organizer', exact: true }).getByRole('tab', { selected: true }).click({ button: 'right' })
     await page.getByRole('menuitem', { name: 'Open on another device', exact: true }).click()

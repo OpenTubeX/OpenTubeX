@@ -100,15 +100,6 @@ export const tabs = {
   },
 
   /**
-   * Duplicate a tab
-   * @param {string} tabId
-   * @returns {Promise<{id: string, url: string, title: string}|null>}
-   */
-  duplicate: (tabId) => {
-    return ipcRenderer.invoke(IpcChannels.TABS_DUPLICATE, tabId)
-  },
-
-  /**
    * Move a tab to a new position
    * @param {string} tabId
    * @param {number} toIndex
