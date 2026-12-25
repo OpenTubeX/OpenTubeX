@@ -41,7 +41,6 @@ async function alignRotationOnFirstComment(page, activeDot) {
 test('phone comment previews hold still during playback and keep rotating while comments open and after focus returns on close', async ({ app, page }) => {
   await page.clock.install()
   const button = await openPhoneVideo(app, page, { pause: false })
-  const open = button.getByRole('button', { name: 'Comments', exact: true })
   const activeDot = () => button.locator('.phoneCommentDot').evaluateAll(dots => dots.findIndex(dot => dot.classList.contains('active')))
 
   const video = page.locator(`${activeTab} video`)
@@ -57,7 +56,7 @@ test('phone comment previews hold still during playback and keep rotating while 
   }
   expect(await activeDot()).toBe(0)
 
-  await open.focus()
+  await button.focus()
   await page.keyboard.press('Enter')
   const sheet = page.locator('.mobileSheet[open]')
   await expect(sheet.locator('.comment').first()).toBeVisible()
@@ -66,14 +65,14 @@ test('phone comment previews hold still during playback and keep rotating while 
 
   await sheet.press('Escape')
   await expect(sheet).toHaveCount(0)
-  await expect(open).toBeFocused()
+  await expect(button).toBeFocused()
   await page.clock.fastForward(5000)
   await expect.poll(activeDot).toBe(2)
 
   await button.hover()
   await page.clock.fastForward(5000)
   await expect.poll(activeDot).toBe(3)
-  await open.click()
+  await button.click()
   await expect(sheet.locator('.comment').first()).toBeVisible()
   await sheet.getByRole('button', { name: 'Close', exact: true }).click()
   await expect(sheet).toHaveCount(0)
@@ -96,10 +95,9 @@ test('phone comment preview rotates the first five comments and opens the commen
   await alignRotationOnFirstComment(page, activeDot)
   await page.clock.runFor(1000)
   await expect(excerpt).toContainText(comments[0].author)
-  const open = button.getByRole('button', { name: 'Comments', exact: true })
-  await expect(open).toHaveAccessibleDescription(`${comments[0].author} ${comments[0].text.replaceAll(/\s+/g, ' ').trim()}`)
-  await open.focus()
-  await open.blur()
+  await expect(button).toHaveAccessibleDescription(`${comments[0].author} ${comments[0].text.replaceAll(/\s+/g, ' ').trim()}`)
+  await button.focus()
+  await button.blur()
   await page.clock.fastForward(3000)
   await expect.poll(activeDot).toBe(0)
   // Preview transitions need the clock. Each fastForward below still fires the
@@ -111,17 +109,17 @@ test('phone comment preview rotates the first five comments and opens the commen
     await expect(excerpt).toHaveCount(1)
     await expect(excerpt).toContainText(comments[index].author)
     await expect(excerpt).toContainText(comments[index].text.replaceAll(/\s+/g, ' ').trim())
-    await expect(open).toHaveAccessibleDescription(`${comments[index].author} ${comments[index].text.replaceAll(/\s+/g, ' ').trim()}`)
+    await expect(button).toHaveAccessibleDescription(`${comments[index].author} ${comments[index].text.replaceAll(/\s+/g, ' ').trim()}`)
     await expect(button.locator('img.phoneCommentAvatarImage')).toHaveAttribute('src', comments[index].authorThumb)
     await expect(button.locator('img.phoneCommentAvatarImage')).toBeVisible()
     expect(await button.evaluate(element => element.getBoundingClientRect().height)).toBeCloseTo(originalHeight, 1)
   }
 
   await expect(button.locator('button')).toHaveCount(1)
-  await open.focus()
+  await button.focus()
   await page.clock.fastForward(5000)
   await expect.poll(activeDot).toBe(1)
-  await open.blur()
+  await button.blur()
   await page.clock.fastForward(5000)
   await expect.poll(activeDot).toBe(2)
 

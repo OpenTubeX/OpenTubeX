@@ -135,10 +135,15 @@
   cursor: pointer;
   font-size: 18px;
   flex: 0 0 36px;
+  text-decoration: none;
+  transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
 }
 
-.ftVideoPlayer :deep(.fullscreenDockClose:hover),
-.ftVideoPlayer :deep(.fullscreenDockClose:focus-visible) {
+.ftVideoPlayer :deep(.fullscreenDockClose:active) {
+  border-radius: var(--shape-corner-medium);
+}
+
+.ftVideoPlayer :deep(.fullscreenDockClose:is(:hover, :focus-visible, .active)) {
   background-color: rgb(255 255 255 / 20%);
 }
 

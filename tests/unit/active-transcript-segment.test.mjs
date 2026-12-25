@@ -20,12 +20,3 @@ test('returns no cue in transcript gaps or outside its range', () => {
   assert.equal(findActiveTranscriptSegmentIndex(segments, 11), -1)
   assert.equal(findActiveTranscriptSegmentIndex(segments, 13), -1)
 })
-
-test('checks earlier overlapping cues when activeUntil is missing', () => {
-  const legacySegments = [
-    { index: 0, start: 0, end: 10 },
-    { index: 1, start: 4, end: 5 },
-  ]
-
-  assert.equal(findActiveTranscriptSegmentIndex(legacySegments, 6), 0)
-})

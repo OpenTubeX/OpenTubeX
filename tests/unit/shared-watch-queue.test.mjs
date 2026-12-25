@@ -3,7 +3,6 @@ import { mkdtemp, readdir, rm, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { runInNewContext } from 'node:vm'
 import { createStore } from 'vuex'
 import { createSharedWatchQueue, createFileWatchQueue } from '../../src/main/watchQueue.js'
 import watchQueue, { persistWatchQueue } from '../../src/renderer/store/modules/watch-queue.js'
@@ -136,9 +135,6 @@ test('a restore error allows app startup and a later edit retries the shared que
   assert.deepEqual(store.getters.getWatchQueue.map(item => item.videoId), ['saved', 'new'])
 })
 
-const component = await readFile(new URL('../../src/renderer/components/WatchVideoQueue/WatchVideoQueue.vue', import.meta.url), 'utf8')
-const moveSource = component.slice(component.indexOf('function move(queueItemId, offset)'), component.indexOf('\nfunction setQueueDragHandle('))
-
 for (const upwards of [true, false]) {
   test(`a stale window's ${upwards ? 'upward' : 'downward'} drag keeps its target after another window removes an intervening item`, async () => {
     const windows = sharedWindows()
@@ -148,9 +144,12 @@ for (const upwards of [true, false]) {
     await settle()
     second.commit('removeVideoFromWatchQueue', second.getters.getWatchQueue[1].queueItemId)
     await settle()
-    const movedItem = first.getters.getWatchQueue[upwards ? 3 : 0]
-    const move = runInNewContext(`${moveSource}\nmove`, { store: first, items: { value: first.getters.getWatchQueue } })
-    move(movedItem.queueItemId, upwards ? -3 : 3)
+    const queue = first.getters.getWatchQueue
+    first.commit('moveVideoInWatchQueue', {
+      queueItemId: queue[upwards ? 3 : 0].queueItemId,
+      targetQueueItemId: queue[upwards ? 0 : 3].queueItemId,
+      after: !upwards
+    })
     await settle()
     assert.deepEqual(await windows.restored(), upwards ? ['four', 'one', 'three'] : ['three', 'four', 'one'])
   })

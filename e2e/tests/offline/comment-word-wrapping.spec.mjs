@@ -26,7 +26,7 @@ test('wraps long unbroken words in comments and replies at wide and narrow width
     }, { width, uiScale })
     await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width)
     if (width === 360) {
-      await page.locator('.phoneCommentsOpen').click()
+      await page.locator('.phoneCommentsButton').click()
       await expect(page.locator('.mobileSheet[open]')).toBeVisible()
     }
 

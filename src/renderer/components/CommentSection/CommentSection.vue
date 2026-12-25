@@ -11,7 +11,7 @@
         v-if="fullscreenOverlay || phonePanelHeader"
         ref="commentHeader"
         class="fullscreenCommentHeader"
-        :class="{ phoneCommentHeader: phonePanelHeader, commentHeaderIconHidden: headerIconHidden }"
+        :class="{ phoneCommentHeader: phonePanelHeader }"
       >
         <!-- Phones show only the count, so the actions fit beside it. -->
         <h3 :aria-label="phonePanelHeader ? commentsTitle : null">
@@ -20,6 +20,7 @@
             aria-hidden="true"
           />
           <span
+            ref="commentHeaderLabel"
             class="commentHeaderTitle"
             :title="commentsTitle"
           >{{ phonePanelHeader ? (formattedCommentCount || $t('Comments.Comments')) : commentsTitle }}</span>
@@ -38,9 +39,9 @@
             @update:open="setCommentFilterMenuOpen"
           />
           <button
-            v-if="canSortComments && !commentsDisabled && headerOverflow < 2"
+            v-if="canSortComments && !commentsDisabled"
             type="button"
-            class="fullscreenCommentAction"
+            class="fullscreenCommentAction commentSortAction"
             :class="{ active: sortMenuOpen }"
             :aria-label="$t('Global.Sort By')"
             :title="$t('Global.Sort By')"
@@ -51,9 +52,9 @@
             <FtIcon :icon="['fas', 'arrow-down-short-wide']" />
           </button>
           <button
-            v-if="!commentsDisabled && !headerOverflow"
+            v-if="!commentsDisabled"
             type="button"
-            class="fullscreenCommentAction"
+            class="fullscreenCommentAction commentReloadAction"
             :aria-label="$t('Comments.Reload Comments')"
             :title="$t('Comments.Reload Comments')"
             :disabled="offline"
@@ -62,9 +63,9 @@
             <FtIcon :icon="['fas', 'arrows-rotate']" />
           </button>
           <button
-            v-if="!commentsDisabled && headerOverflow"
+            v-if="canSortComments && !commentsDisabled"
             type="button"
-            class="fullscreenCommentAction"
+            class="fullscreenCommentAction commentMoreAction"
             :aria-label="$t('More')"
             :title="$t('More')"
             aria-haspopup="menu"
@@ -340,7 +341,6 @@
 <script setup>
 import { FtIcon } from '@opentubex/icons'
 import { inject, computed, nextTick, onBeforeUnmount, provide, reactive, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
-import { isRendered } from '../../helpers/rendered'
 import { useI18n } from 'vue-i18n'
 import { vVisibility } from '../../directives/vVisibility.js'
 
@@ -365,6 +365,7 @@ import { useCommentWatching } from './commentWatching'
 import { getWatchedComments } from '../../helpers/commentReplyNotifications'
 
 import { debounce, formatDurationAsTimestamp, getInvidiousApiErrorMessage, showInvidiousFallbackToast, copyToClipboard, formatViewCount, showApiErrorToast } from '../../helpers/utils'
+import { useFittedHeader } from '../../composables/useFittedHeader'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { useTabToast } from '../../composables/useTabToast'
 import { useTextTranslationSettings } from '../../composables/useTextTranslation'
@@ -374,13 +375,13 @@ import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { openButtonMenu, openMobileContextMenu, usesMobileContextSheet } from '../../helpers/buttonMenu'
 import { getYoutubeCommunityPostCommentUrl, getYoutubeVideoCommentUrl } from '../../helpers/share'
 import {
-  createCommentPinSnapshot,
   getCommentPinStorageKey,
   getCommentReplyPinMarker,
   hasPinnedCommentReply,
   loadCommentPins,
   onCommentPinsChanged,
   mergePinnedCommentSnapshots,
+  sanitizeCommentSnapshot,
   saveCommentPins
 } from '../../helpers/commentPins'
 import {
@@ -411,7 +412,7 @@ const getLikelyCommentLanguage = inject(likelyTextLanguageKey, null)
 // clip the margin in which Chromium renders the `content-visibility: auto`
 // threads ahead of time, so they would show up blank while scrolling in.
 const commentsScrollInPanel = computed(() => !!(props.fullscreenOverlay || phonePanelHeader?.value))
-const { locale, t } = useI18n()
+const { t } = useI18n()
 const shortenViewCounts = computed(() => store.getters.getShortenViewCounts)
 
 const props = defineProps({
@@ -642,7 +643,7 @@ function updateLoadedPinnedSnapshot(rootId, update) {
   const snapshot = personalPinnedCommentSnapshots.value.find(comment => comment.id === rootId)
   if (!snapshot) return
 
-  const updated = createCommentPinSnapshot(update(snapshot))
+  const updated = sanitizeCommentSnapshot(update(snapshot))
   const commentIds = new Set(personalPinnedCommentIds.value)
   const commentSnapshots = personalPinnedCommentSnapshots.value.map(comment => comment.id === rootId ? updated : comment)
   setCommentPins({ commentIds, commentSnapshots })
@@ -781,7 +782,7 @@ function forgetLoadedDeletedCommentPins(commentId, rootId) {
   const commentSnapshots = personalPinnedCommentSnapshots.value.filter(comment => comment.id !== rootId)
   if (snapshot && commentId !== rootId && (commentIds.has(rootId) || hasPinnedCommentReply(commentIds, rootId))) {
     const thread = commentData.value.find(entry => entry.id === rootId) ?? withoutReply(snapshot, commentId)
-    commentSnapshots.push(createCommentPinSnapshot(thread))
+    commentSnapshots.push(sanitizeCommentSnapshot(thread))
   }
 
   setCommentPins({ commentIds, commentSnapshots })
@@ -1263,7 +1264,7 @@ function toggleLoadedPersonalCommentPin(commentId, rootComment) {
   const commentSnapshots = personalPinnedCommentSnapshots.value
     .filter(comment => comment.id !== rootComment.id)
   if (commentIds.has(rootComment.id) || hasPinnedCommentReply(commentIds, rootComment.id)) {
-    commentSnapshots.push(createCommentPinSnapshot(rootComment))
+    commentSnapshots.push(sanitizeCommentSnapshot(rootComment))
   }
 
   setCommentPins({ commentIds, commentSnapshots })
@@ -1814,14 +1815,12 @@ function toggleSortMenu(button) {
 }
 
 const headerOverflowActions = computed(() => [
-  ...headerOverflow.value < 2 || !canSortComments.value
-    ? []
-    : [{
-        label: t('Global.Sort By'),
-        icon: ['fas', 'arrow-down-short-wide'],
-        enabled: !props.offline,
-        submenu: sortSheetActions.value.map(action => ({ ...action, enabled: !props.offline }))
-      }],
+  {
+    label: t('Global.Sort By'),
+    icon: ['fas', 'arrow-down-short-wide'],
+    enabled: !props.offline,
+    submenu: sortSheetActions.value.map(action => ({ ...action, enabled: !props.offline }))
+  },
   {
     label: t('Comments.Reload Comments'),
     icon: ['fas', 'arrows-rotate'],
@@ -1965,75 +1964,16 @@ const commentsTitle = computed(() => {
 })
 
 // Docks and phone sheets keep the header in one row. When the title and every
-// action do not fit, the title icon hides, then Reload moves into a More menu
-// (level 1), then Sort too (level 2).
+// action do not fit, the title icon hides (level 1), then Sort and Reload move
+// into a More menu (level 2).
 const commentHeader = useTemplateRef('commentHeader')
 const oneRowHeader = computed(() => props.fullscreenOverlay || !!phonePanelHeader?.value)
-const headerIconHidden = ref(false)
-const headerOverflowLevel = ref(0)
-const headerOverflow = computed(() => oneRowHeader.value ? headerOverflowLevel.value : 0)
-const headerSortable = computed(() => canSortComments.value && !props.commentsDisabled)
-// A hidden icon has no size, so fitting uses the one it last rendered at.
-let headerIconWidth = 0
-
-/** @param {number} level */
-function headerActionCount(level) {
-  const enabled = !props.commentsDisabled
-  return Number(canUseCommentTools.value) +
-    Number(headerSortable.value && level < 2) +
-    Number(enabled && level < 1) +
-    // Phone sheets have their own Close button.
-    Number(!phonePanelHeader?.value) +
-    Number(level > 0)
-}
-
-function updateHeaderOverflow() {
-  const header = commentHeader.value
-  if (!header || !oneRowHeader.value || !isRendered(header)) return
-  const heading = header.querySelector('h3')
-  const icon = heading.firstElementChild
-  if (icon.getClientRects().length > 0) {
-    headerIconWidth = icon.getBoundingClientRect().width + parseFloat(getComputedStyle(heading).columnGap)
-  }
-  const headerStyle = getComputedStyle(header)
-  const actionsGap = parseFloat(getComputedStyle(header.querySelector('.fullscreenCommentActions')).columnGap) || 0
-  const actionWidth = phonePanelHeader?.value
-    ? parseFloat(headerStyle.getPropertyValue('--phone-touch-target')) || 48
-    : header.querySelector('.fullscreenCommentAction')?.getBoundingClientRect().width ?? 36
-  const space = header.clientWidth + 0.5 - parseFloat(headerStyle.paddingInlineStart) -
-    parseFloat(headerStyle.paddingInlineEnd) - (parseFloat(headerStyle.columnGap) || 0) -
-    heading.querySelector('.commentHeaderTitle').scrollWidth
-  const maxLevel = props.commentsDisabled ? 0 : headerSortable.value ? 2 : 1
-  let best = null
-  for (const [iconHidden, level] of [[false, 0], [true, 0], [true, 1], [true, 2]]) {
-    if (level > maxLevel) break
-    const count = headerActionCount(level)
-    const width = (iconHidden ? 0 : headerIconWidth) + count * actionWidth + Math.max(0, count - 1) * actionsGap
-    // Without a fit, the narrowest row truncates the title least.
-    if (best === null || width < best.width) best = { iconHidden, level, width }
-    if (width <= space) break
-  }
-  headerIconHidden.value = best.iconHidden
-  headerOverflowLevel.value = best.level
-}
-
-const headerResizeObserver = new ResizeObserver(updateHeaderOverflow)
-// The icon is observed too because icon packs can render it after the header.
-watch(commentHeader, (header) => {
-  headerResizeObserver.disconnect()
-  if (!header) return
-  headerResizeObserver.observe(header)
-  headerResizeObserver.observe(header.querySelector('h3').firstElementChild)
-})
-watch([
-  oneRowHeader, formattedCommentCount, canUseCommentTools, headerSortable, () => props.commentsDisabled, locale,
-  () => store.getters.getAppFont
-], updateHeaderOverflow, { flush: 'post' })
-// A web font that finishes loading changes the title width, not the header's.
-document.fonts.addEventListener('loadingdone', updateHeaderOverflow)
-onBeforeUnmount(() => {
-  headerResizeObserver.disconnect()
-  document.fonts.removeEventListener('loadingdone', updateHeaderOverflow)
+const commentHeaderLabel = useTemplateRef('commentHeaderLabel')
+useFittedHeader(commentHeader, commentHeaderLabel, {
+  enabled: () => oneRowHeader.value,
+  // Without Sort, a More menu would only take the place of Reload.
+  maxLevel: () => canSortComments.value && !props.commentsDisabled ? 2 : 1,
+  contents: [formattedCommentCount, canUseCommentTools, canSortComments, () => props.commentsDisabled],
 })
 
 watch(() => props.initialCommentCount, (value) => {

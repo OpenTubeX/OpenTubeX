@@ -161,7 +161,6 @@ import { useI18n } from 'vue-i18n'
 import FtButton from '../FtButton/FtButton.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 
-import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
 import { useOrderedItemReorder } from '../../composables/useOrderedItemReorder'
 import { useScrollClamp } from '../../composables/useScrollClamp'
@@ -281,12 +280,6 @@ function closeItemPickerFromOutside(event) {
   closeItemPicker()
 }
 
-function clampItemPickerScroll() {
-  if (itemPickerListRef.value !== null && itemPickerContentRef.value !== null) {
-    clampOverlayScrollTop(itemPickerListRef.value, itemPickerContentRef.value)
-  }
-}
-
 let stopOutsidePress = null
 onMounted(() => { stopOutsidePress = listenForOutsidePress(closeItemPickerFromOutside) })
 onBeforeUnmount(() => stopOutsidePress?.())
@@ -296,7 +289,6 @@ async function addItem(itemId) {
 
   await props.updateItems([...items.value, itemId])
   await nextTick()
-  clampItemPickerScroll()
   const nextOption = itemPickerListRef.value?.querySelector('.itemPickerOption')
   if (nextOption) {
     nextOption.focus()

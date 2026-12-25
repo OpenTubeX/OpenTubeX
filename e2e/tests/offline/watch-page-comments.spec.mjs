@@ -279,7 +279,7 @@ test('lines up deep replies with the deepest indented level in the phone layout'
   await openMockedVideo(page)
   await expect(page.locator('.commentsTitle')).toBeVisible()
   await setWindowSize(app, page, { width: 400, height: 850 })
-  await page.locator('.phoneCommentsButton').getByRole('button', { name: 'Comments', exact: true }).click()
+  await page.locator('.phoneCommentsButton').click()
 
   const thread = page.locator('.phoneCommentCard .commentThread').first()
   await thread.locator('.commentReplyRootToggle button').click()

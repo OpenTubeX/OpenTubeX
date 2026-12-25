@@ -71,7 +71,7 @@ test('offline replay seeks preserve messages and resume at the latest position o
 async function mountTranscript() {
   const { props, bindings: { selectedCaptionIndex } } = await mountComponent('src/renderer/components/WatchVideoTranscript/WatchVideoTranscript.vue', {
     props: { offline: false, captions: [{ url: 'first' }, { url: 'second' }], preferredCaptionIndex: 0 },
-    stand: { ResizeObserver: class {}, document: { fonts: { addEventListener() {} } }, store: { getters: {} } },
+    stand: { ResizeObserver: class {}, store: { getters: {} } },
     load: { shallow: true },
   })
   return { props, selectedCaptionIndex }

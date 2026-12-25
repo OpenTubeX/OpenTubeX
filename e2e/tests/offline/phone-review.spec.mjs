@@ -91,7 +91,7 @@ test('phone panel buttons open their sheets with Space instead of toggling playb
   }))
   await setWindowSize(app, page, { width: 480, height: 800 })
   const sheet = page.locator('.mobileSheet[open]')
-  for (const [button, title] of [['.phoneCommentsOpen', 'Comments'], ['.phoneQueueButton', 'Queue']]) {
+  for (const [button, title] of [['.phoneCommentsButton', 'Comments'], ['.phoneQueueButton', 'Queue']]) {
     const paused = await video.evaluate(element => element.paused)
     await page.locator(button).press('Space')
     await expect(sheet.locator('.mobileSheetHeader').getByRole('heading', { name: title })).toBeVisible()

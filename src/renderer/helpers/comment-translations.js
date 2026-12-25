@@ -1,11 +1,6 @@
 import Autolinker from 'autolinker'
 
-import {
-  detectCommentTranslationAvailability,
-  detectTextLanguage as detectTextLanguageWith,
-  detectUnreadableText,
-  URL_PATTERN_SOURCE,
-} from './comment-language-detection.js'
+import { URL_PATTERN_SOURCE } from './comment-language-detection.js'
 import { withTimeoutFallback } from '../../sharedUtils.js'
 import { mightContainAutolink } from './descriptionLinks.js'
 
@@ -22,15 +17,9 @@ export {
  */
 export const likelyTextLanguageKey = Symbol('likely-text-language')
 
-let languageDetectorPromise
 let languageDetectorWorker
 let nextLanguageDetectionId = 0
 const pendingLanguageDetections = new Map()
-
-async function getLanguageDetector() {
-  languageDetectorPromise ??= import('eld/medium').then(({ eld }) => eld)
-  return await languageDetectorPromise
-}
 
 function getLanguageDetectorWorker() {
   if (languageDetectorWorker) return languageDetectorWorker
@@ -88,16 +77,6 @@ export function terminateCommentTranslationLanguageDetector() {
  * @returns {Promise<boolean>}
  */
 export async function shouldOfferCommentTranslation(text, targetLanguage, ignoredLanguages = []) {
-  if (typeof Worker === 'undefined') {
-    const detector = await getLanguageDetector()
-    return detectCommentTranslationAvailability(
-      detector,
-      text,
-      targetLanguage,
-      ignoredLanguages
-    )
-  }
-
   // A cancelled detection offers nothing
   return await detectInWorker({
     text,
@@ -113,10 +92,6 @@ export async function shouldOfferCommentTranslation(text, targetLanguage, ignore
  * @returns {Promise<boolean>} rejects when the detection is cancelled, which decides nothing
  */
 export async function isTextInUnreadableLanguage(text, readableLanguages) {
-  if (typeof Worker === 'undefined') {
-    return detectUnreadableText(await getLanguageDetector(), text, readableLanguages)
-  }
-
   const unreadable = await detectInWorker({ text, readableLanguages: [...readableLanguages] })
   if (unreadable === null) throw new Error('Language detection was cancelled')
   return unreadable
@@ -129,8 +104,6 @@ export async function isTextInUnreadableLanguage(text, readableLanguages) {
  * @returns {Promise<string>} an eld language code, or an empty string when it has no words
  */
 export async function detectTextLanguage(text, likelyLanguage) {
-  if (typeof Worker === 'undefined') return detectTextLanguageWith(await getLanguageDetector(), text, likelyLanguage ?? undefined)
-
   const language = await detectInWorker({ text, detectLanguage: true, likelyLanguage: likelyLanguage ?? undefined })
   if (language === null) throw new Error('Language detection was cancelled')
   return /** @type {string} */ (language)

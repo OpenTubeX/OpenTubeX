@@ -1,107 +1,103 @@
 <template>
-  <div
+  <button
+    type="button"
     class="phonePanelButton phonePanelCard phoneCommentsButton"
+    aria-haspopup="dialog"
+    :aria-expanded="panelOpen"
+    :aria-label="$t('Comments.Comments')"
+    :aria-describedby="currentComment ? previewId : null"
+    @click="emit('open')"
+    @keydown.space.stop
+    @keyup.space.stop
   >
-    <button
-      type="button"
-      class="phoneCommentsOpen"
-      aria-haspopup="dialog"
-      :aria-expanded="panelOpen"
-      :aria-label="$t('Comments.Comments')"
-      :aria-describedby="currentComment ? previewId : null"
-      @click="emit('open')"
-      @keydown.space.stop
-      @keyup.space.stop
+    <span
+      v-if="currentComment"
+      :id="previewId"
+      hidden
+    >{{ currentComment.author }} {{ currentComment.text }}</span>
+    <span class="phoneCommentsHeading">
+      <FtIcon
+        :icon="['fas', 'comment']"
+        aria-hidden="true"
+      />
+      <span class="phoneCommentsTitle">{{ $t('Comments.Comments') }}</span>
+      <FtIcon
+        :icon="['fas', 'angle-down']"
+        aria-hidden="true"
+      />
+    </span>
+    <span
+      v-if="currentComment"
+      class="phoneCommentPreview"
+      aria-hidden="true"
     >
-      <span
-        v-if="currentComment"
-        :id="previewId"
-        hidden
-      >{{ currentComment.author }} {{ currentComment.text }}</span>
-      <span class="phoneCommentsHeading">
-        <FtIcon
-          :icon="['fas', 'comment']"
-          aria-hidden="true"
-        />
-        <span class="phoneCommentsTitle">{{ $t('Comments.Comments') }}</span>
-        <FtIcon
-          :icon="['fas', 'angle-down']"
-          aria-hidden="true"
-        />
-      </span>
-      <span
-        v-if="currentComment"
-        class="phoneCommentPreview"
-        aria-hidden="true"
-      >
-        <Transition name="commentPreview">
+      <Transition name="commentPreview">
+        <span
+          :key="currentComment.id"
+          class="phoneCommentRow"
+        >
           <span
-            :key="currentComment.id"
-            class="phoneCommentRow"
+            class="phoneCommentAvatar"
+            aria-hidden="true"
           >
+            <FtRetryImage
+              v-if="currentComment.authorThumb && (!hideCommentPhotos || currentComment.isOwner)"
+              :src="currentComment.authorThumb"
+              :fallback-icon="['fas', 'circle-user']"
+              class="phoneCommentAvatarImage"
+              alt=""
+            />
             <span
-              class="phoneCommentAvatar"
-              aria-hidden="true"
-            >
-              <FtRetryImage
-                v-if="currentComment.authorThumb && (!hideCommentPhotos || currentComment.isOwner)"
-                :src="currentComment.authorThumb"
-                :fallback-icon="['fas', 'circle-user']"
-                class="phoneCommentAvatarImage"
-                alt=""
-              />
-              <span
-                v-else
-                class="phoneCommentAvatarInitial"
-                dir="auto"
-              >{{ currentComment.author.replace(/^@/, '').substring(0, 1) }}</span>
-            </span>
-            <span
-              class="phoneCommentExcerpt"
+              v-else
+              class="phoneCommentAvatarInitial"
               dir="auto"
-            >
-              <bdi class="phoneCommentAuthor">{{ currentComment.author }}</bdi>
-              {{ currentComment.text }}
-            </span>
+            >{{ currentComment.author.replace(/^@/, '').substring(0, 1) }}</span>
           </span>
-        </Transition>
-      </span>
-      <!-- Reserve the preview while comments load, so their arrival keeps the cards below in place -->
-      <span
-        v-if="loading && !currentComment"
-        class="phoneCommentPreview"
-        aria-hidden="true"
-      >
-        <span class="phoneCommentRow">
-          <span class="phoneCommentAvatar ft-shimmer" />
-          <span class="phoneCommentExcerptSkeleton">
-            <span class="phoneCommentLineSkeleton ft-shimmer" />
-            <span class="phoneCommentLineSkeleton short ft-shimmer" />
+          <span
+            class="phoneCommentExcerpt"
+            dir="auto"
+          >
+            <bdi class="phoneCommentAuthor">{{ currentComment.author }}</bdi>
+            {{ currentComment.text }}
           </span>
         </span>
+      </Transition>
+    </span>
+    <!-- Reserve the preview while comments load, so their arrival keeps the cards below in place -->
+    <span
+      v-if="loading && !currentComment"
+      class="phoneCommentPreview"
+      aria-hidden="true"
+    >
+      <span class="phoneCommentRow">
+        <span class="phoneCommentAvatar ft-shimmer" />
+        <span class="phoneCommentExcerptSkeleton">
+          <span class="phoneCommentLineSkeleton ft-shimmer" />
+          <span class="phoneCommentLineSkeleton short ft-shimmer" />
+        </span>
       </span>
-      <!-- A single comment or the placeholder keeps the dots row's room, so the card keeps one height -->
-      <span
-        v-if="currentComment || loading"
-        class="phoneCommentDots"
-        :class="{ phoneCommentDotsReserved: previews.length < 2 }"
-        aria-hidden="true"
-      >
-        <template v-if="previews.length > 1">
-          <span
-            v-for="(comment, index) in previews"
-            :key="comment.id"
-            class="phoneCommentDot"
-            :class="{ active: index === currentIndex }"
-          />
-        </template>
+    </span>
+    <!-- A single comment or the placeholder keeps the dots row's room, so the card keeps one height -->
+    <span
+      v-if="currentComment || loading"
+      class="phoneCommentDots"
+      :class="{ phoneCommentDotsReserved: previews.length < 2 }"
+      aria-hidden="true"
+    >
+      <template v-if="previews.length > 1">
         <span
-          v-else
+          v-for="(comment, index) in previews"
+          :key="comment.id"
           class="phoneCommentDot"
+          :class="{ active: index === currentIndex }"
         />
-      </span>
-    </button>
-  </div>
+      </template>
+      <span
+        v-else
+        class="phoneCommentDot"
+      />
+    </span>
+  </button>
 </template>
 
 <script setup>

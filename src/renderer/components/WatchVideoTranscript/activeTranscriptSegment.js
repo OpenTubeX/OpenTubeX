@@ -2,7 +2,7 @@
  * Finds the latest-starting cue that is active at the current playback time.
  * `activeUntil` is the greatest end time through each position, which lets the
  * backwards overlap check stop immediately for the usual non-overlapping case.
- * @param {{ index: number, start: number, end: number, activeUntil?: number }[]} segments
+ * @param {{ index: number, start: number, end: number, activeUntil: number }[]} segments
  * @param {number} currentTime
  * @returns {number}
  */
@@ -26,7 +26,7 @@ export function findActiveTranscriptSegmentIndex(segments, currentTime) {
     if (currentTime < segment.end) {
       return segment.index
     }
-    if ((segment.activeUntil ?? Number.POSITIVE_INFINITY) <= currentTime) {
+    if (segment.activeUntil <= currentTime) {
       break
     }
   }

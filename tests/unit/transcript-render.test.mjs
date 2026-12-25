@@ -19,7 +19,7 @@ function loadParseTranscript() {
   const parsedMarkup = []
   const source = [
     sliceConstant('CUE_STYLE_TAG'),
-    ...['formatTimestamp', 'parseTranscript', 'mergeRepeatedSegments', 'normalizeRollingCaptions', 'removeOverlappingPrefix', 'parseTimestamp', 'cleanCaptionText']
+    ...['parseTranscript', 'mergeRepeatedSegments', 'normalizeRollingCaptions', 'removeOverlappingPrefix', 'parseTimestamp', 'cleanCaptionText']
       .map(sliceFunction),
   ].join('\n')
   const parseTranscript = vm.runInNewContext(`${source}\nparseTranscript`, {

@@ -6,7 +6,7 @@
   >
     <header
       :key="fullscreen ? 'dock' : 'card'"
-      :class="fullscreen ? 'liveChatDockHeader' : 'titleContainer'"
+      :class="fullscreen ? 'fullscreenDockHeader liveChatDockHeader' : 'titleContainer'"
     >
       <component
         :is="fullscreen ? 'h3' : 'h4'"
@@ -85,7 +85,7 @@ const emit = defineEmits(['close'])
 
 const { t } = useI18n()
 const phonePanelHeader = inject('phonePanelHeader', null)
-const actionClass = computed(() => props.fullscreen ? 'liveChatDockAction' : 'liveChatActionButton')
+const actionClass = computed(() => props.fullscreen ? 'fullscreenDockClose' : 'liveChatActionButton')
 const settingsMenuOpen = ref(false)
 
 /**
