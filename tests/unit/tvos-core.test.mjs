@@ -69,6 +69,7 @@ test('starts the library and translates in a bare context, without the network',
     assert.deepEqual([playlist.videoCount, videos.items.length, more.items.length, more.continuation], [150, 100, 50, null])
     assert.equal(new Set([...videos.items, ...more.items].map(video => video.id)).size, 150)
     assert.equal((await call('userPlaylist', { id: 'watchLater', count: 150 })).videos.items.length, 150)
+    const sharedPage = (await call('userPlaylist', { id: 'watchLater' })).videos
     assert.equal((await call('syncStatus')).configured, false)
 
     // A profile that shares the data switches while a data scope action runs,
@@ -96,6 +97,8 @@ test('starts the library and translates in a bare context, without the network',
     await call('testReleaseScopedAction')
     assert.deepEqual(await reading, [])
     await switching
+    // Nor does a list the previous profile left open continue.
+    await assert.rejects(call('userPlaylistMore', { continuation: sharedPage.continuation }), /another profile/)
     assert.deepEqual(requests, [])
   } finally {
     dispose()

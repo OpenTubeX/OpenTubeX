@@ -79,6 +79,8 @@ export function createAudioOutputDeviceWatcher({
   /** @type {Promise<void> | null} */
   let refreshing = null
   let refreshAgain = false
+  // Whether `device` holds since the last event, which a failed query leaves open
+  let current = false
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let refreshTimer
   /** @type {(() => void) | null} */
@@ -97,9 +99,12 @@ export function createAudioOutputDeviceWatcher({
     refreshing = (async () => {
       do {
         refreshAgain = false
-        const current = await query().catch(() => null)
-        if (current !== null && current !== device) {
-          device = current
+        current = true
+        const name = await query().catch(() => null)
+        if (name === null) {
+          current = false
+        } else if (name !== device) {
+          device = name
           onChange(device)
         }
       } while (refreshAgain)
@@ -109,6 +114,7 @@ export function createAudioOutputDeviceWatcher({
 
   function handleEvent() {
     restartDelay = MIN_RESTART_DELAY_MS
+    current = false
     refreshTimer ??= setTimeout(() => {
       refreshTimer = undefined
       refresh()
@@ -135,7 +141,7 @@ export function createAudioOutputDeviceWatcher({
      * @returns {Promise<string | null>} `null` if the device is unknown
      */
     async getDevice() {
-      if (unsubscribe && device !== null) await refreshing
+      if (unsubscribe && current && device !== null) await refreshing
       else await follow()
       return device
     },

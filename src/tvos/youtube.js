@@ -22,7 +22,7 @@ import store from '../renderer/store/index'
 import i18n from '../renderer/i18n/index'
 
 /**
- * Continuations hold youtubei.js objects or the rest of a saved playlist, which
+ * Continuations hold youtubei.js objects or a saved playlist's videos, which
  * stay in the core. The app gets a token for each.
  * @type {Map<string, { kind: string, data: any, offset?: number }>}
  */

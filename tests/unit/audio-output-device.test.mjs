@@ -71,7 +71,15 @@ test('reports the latest device when it changes during a query, and follows the 
   assert.equal(await watcher.getDevice(), 'Headphones')
   assert.equal(queries.length, 0)
   assert.equal(subscriptions.length, 3)
-  assert.deepEqual(changes, ['Speakers', 'Headphones', 'Speakers', 'Headphones'])
+  // It asks again after a change that is not read yet, or could not be read.
+  subscriptions[2].onEvent()
+  const afterEvent = watcher.getDevice()
+  ;(await nextQuery()).reject(new Error('Timeout'))
+  assert.equal(await afterEvent, 'Headphones')
+  const afterFailure = watcher.getDevice()
+  ;(await nextQuery()).resolve('Speakers')
+  assert.equal(await afterFailure, 'Speakers')
+  assert.deepEqual(changes, ['Speakers', 'Headphones', 'Speakers', 'Headphones', 'Speakers'])
 
   watcher.stop()
   subscriptions[2].onExit()

@@ -330,9 +330,15 @@ struct PlaylistView: View {
         error = nil
         do {
             // Reloading one of the profile's own keeps the videos that already loaded, and with them the focus.
-            let page = playlist.isUserPlaylist == true
-                ? try await CoreRuntime.shared.invoke("userPlaylist", UserPlaylistRequest(id: playlist.id, count: videos.count), as: PlaylistPage.self)
-                : try await CoreRuntime.shared.invoke("playlist", ["id": playlist.id], as: PlaylistPage.self)
+            // That includes a page that arrived during the reload.
+            var page: PlaylistPage
+            var count: Int
+            repeat {
+                count = videos.count
+                page = playlist.isUserPlaylist == true
+                    ? try await CoreRuntime.shared.invoke("userPlaylist", UserPlaylistRequest(id: playlist.id, count: count), as: PlaylistPage.self)
+                    : try await CoreRuntime.shared.invoke("playlist", ["id": playlist.id], as: PlaylistPage.self)
+            } while videos.count > count
             title = page.playlist.title
             videos = page.videos.items
             continuation = page.videos.continuation
@@ -344,15 +350,20 @@ struct PlaylistView: View {
 
     private func loadMore() {
         // The token stays until its page arrives, so a failed page loads again when the end comes back into view.
-        guard let token = continuation, !loadingMore else { return }
+        guard continuation != nil, !loadingMore else { return }
         loadingMore = true
         Task {
             defer { loadingMore = false }
             let method = playlist.isUserPlaylist == true ? "userPlaylistMore" : "playlistMore"
-            // A reload meanwhile replaced the list this page continues.
-            if let more = try? await CoreRuntime.shared.invoke(method, ["continuation": token], as: Page<Video>.self), continuation == token {
-                videos += more.items
-                continuation = more.continuation
+            while let token = continuation {
+                let more = try? await CoreRuntime.shared.invoke(method, ["continuation": token], as: Page<Video>.self)
+                // A reload meanwhile replaced the list this page continues, so the new list's next page loads instead.
+                guard continuation == token else { continue }
+                if let more {
+                    videos += more.items
+                    continuation = more.continuation
+                }
+                return
             }
         }
     }

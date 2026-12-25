@@ -335,13 +335,16 @@ export function playlists() {
 const USER_PLAYLIST_PAGE = 100
 
 /**
- * @param {{ videoId: string }[]} videos the rest of a playlist
- * @param {number} count
+ * @param {{ videoId: string }[]} videos
+ * @param {number} start
+ * @param {number} end
  */
-function userPlaylistPage(videos, count) {
+function userPlaylistPage(videos, start, end) {
   return {
-    items: videos.slice(0, count).map(toVideo),
-    continuation: videos.length > count ? rememberContinuation('userPlaylist', videos.slice(count)) : null,
+    items: videos.slice(start, end).map(toVideo),
+    continuation: videos.length > end
+      ? rememberContinuation('userPlaylist', { videos, scope: store.getters.getActiveDataScope }, end)
+      : null,
   }
 }
 
@@ -355,13 +358,16 @@ export function userPlaylist({ id, count = 0 }) {
   if (!playlist) throw new Error('This playlist does not exist')
   return {
     playlist: playlistSummary(playlist),
-    videos: userPlaylistPage(toRaw(playlist.videos).filter(isYouTubeVideo), Math.max(count, USER_PLAYLIST_PAGE)),
+    videos: userPlaylistPage(toRaw(playlist.videos).filter(isYouTubeVideo), 0, Math.max(count, USER_PLAYLIST_PAGE)),
   }
 }
 
 /** @param {{ continuation: string }} input */
 export async function userPlaylistMore({ continuation }) {
-  return await continueList(continuation, 'userPlaylist', async ({ data }) => userPlaylistPage(data, USER_PLAYLIST_PAGE))
+  return await continueList(continuation, 'userPlaylist', async ({ data: { videos, scope }, offset = 0 }) => {
+    if (scope !== store.getters.getActiveDataScope) throw new Error('This list belongs to another profile')
+    return userPlaylistPage(videos, offset, offset + USER_PLAYLIST_PAGE)
+  })
 }
 
 /**
