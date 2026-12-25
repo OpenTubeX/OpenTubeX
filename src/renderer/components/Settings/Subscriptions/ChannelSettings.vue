@@ -414,6 +414,7 @@ import { Translation, useI18n } from 'vue-i18n'
 import FtButton from '../../FtButton/FtButton.vue'
 import FtAutoLoadNextPageWrapper from '../../FtAutoLoadNextPageWrapper.vue'
 import { useListPagination } from '../../../composables/useListPagination'
+import { RESOLUTION_VALUES, useQualityOptions } from '../../../composables/useQualityOptions'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtIconButton from '../../FtIconButton/FtIconButton.vue'
@@ -465,7 +466,6 @@ const disableChannelLinks = computed(() => store.getters.getDisableChannelLinks)
 /** Only offer the search field once scanning the list by eye gets tedious */
 const SEARCH_THRESHOLD = 5
 
-const RESOLUTION_VALUES = ['2160', '1440', '1080', '720', '480', '360', '240', '144']
 const QUALITY_VALUES_WITH_AUTO = [...RESOLUTION_VALUES, 'auto']
 
 /**
@@ -479,17 +479,7 @@ function isAutoQualityAvailable(channelId) {
     playbackEngineSupportsAutoQuality(store.getters.getVideoPlaybackEngine, store.getters.getBuiltInStreams)
 }
 
-const qualityNames = computed(() => [
-  t('Settings.Player Settings.Default Quality.4k'),
-  t('Settings.Player Settings.Default Quality.1440p'),
-  t('Settings.Player Settings.Default Quality.1080p'),
-  t('Settings.Player Settings.Default Quality.720p'),
-  t('Settings.Player Settings.Default Quality.480p'),
-  t('Settings.Player Settings.Default Quality.360p'),
-  t('Settings.Player Settings.Default Quality.240p'),
-  t('Settings.Player Settings.Default Quality.144p')
-])
-
+const { resolutionNames: qualityNames } = useQualityOptions()
 const qualityNamesWithAuto = computed(() => [...qualityNames.value, t('Settings.Player Settings.Default Quality.Auto')])
 
 /** Saved languages that YouTube's list lacks, such as `de-DE`. As a string, it only changes with its content. */

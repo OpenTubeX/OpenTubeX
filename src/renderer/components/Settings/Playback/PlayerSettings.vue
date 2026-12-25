@@ -1187,6 +1187,7 @@ import InterfaceCustomizer from '../Appearance/InterfaceCustomizer/InterfaceCust
 
 import store from '../../../store/index'
 import { saveMoveStep, useOrderedItemReorder } from '../../../composables/useOrderedItemReorder'
+import { RESOLUTION_VALUES, useQualityOptions } from '../../../composables/useQualityOptions'
 import { useSetting } from '../../../composables/useSetting'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
@@ -1201,7 +1202,6 @@ import {
   normalizeHoldPlaybackRateMultiplier,
 } from '../../../helpers/holdPlaybackRate.js'
 import { supportsAutoPictureInPictureMinimize } from '../../../helpers/platform'
-import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../../helpers/player/autoQuality'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../../helpers/player/playbackRates'
 import { hasTouchScreen } from '../../../helpers/touchScreen'
 import { usesMobilePlayer } from '../../../helpers/mobilePlayer'
@@ -1419,48 +1419,13 @@ const formatNames = computed(() => [
 
 const defaultVideoFormat = useSetting('defaultVideoFormat')
 
-const RESOLUTION_VALUES = ['2160', '1440', '1080', '720', '480', '360', '240', '144']
-
-/**
- * Auto quality is broken with SABR, so it is only offered unless every
- * video's streams use it.
- * @type {import('vue').ComputedRef<boolean>}
- */
-const autoQualityAvailable = computed(() => {
-  return playbackEngineSupportsAutoQuality(store.getters.getVideoPlaybackEngine, store.getters.getBuiltInStreams)
-})
-
-const qualityValues = computed(() => {
-  return autoQualityAvailable.value ? [...RESOLUTION_VALUES, 'auto'] : RESOLUTION_VALUES
-})
-
-const qualityNames = computed(() => [
-  t('Settings.Player Settings.Default Quality.4k'),
-  t('Settings.Player Settings.Default Quality.1440p'),
-  t('Settings.Player Settings.Default Quality.1080p'),
-  t('Settings.Player Settings.Default Quality.720p'),
-  t('Settings.Player Settings.Default Quality.480p'),
-  t('Settings.Player Settings.Default Quality.360p'),
-  t('Settings.Player Settings.Default Quality.240p'),
-  t('Settings.Player Settings.Default Quality.144p'),
-
-  ...(autoQualityAvailable.value ? [t('Settings.Player Settings.Default Quality.Auto')] : [])
-])
-
-/** @type {import('vue').ComputedRef<'2160' | '1440' | '1080' | '720' | '480' | '360' | '240' | '144' | 'auto'>} */
-const defaultQuality = computed(() => {
-  const value = store.getters.getDefaultQuality
-
-  if (value === 'auto' && !autoQualityAvailable.value) { return getAutoQualityFallback() }
-
-  return value
-})
+const { resolutionNames, qualityNames, qualityValues, defaultQuality } = useQualityOptions()
 
 const NETWORK_QUALITY_LIMIT_VALUES = ['none', ...RESOLUTION_VALUES]
 
 const networkQualityLimitNames = computed(() => [
   t('Settings.Player Settings.Quality Limit on Metered Networks.No Limit'),
-  ...qualityNames.value.slice(0, RESOLUTION_VALUES.length)
+  ...resolutionNames.value
 ])
 
 const meteredNetworkQualityLimit = useSetting('meteredNetworkQualityLimit')
