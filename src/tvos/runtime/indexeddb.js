@@ -52,9 +52,26 @@ function deserialize(text) {
   })
 }
 
-/** @param {any} value */
+/**
+ * Copies a value as writing it to the file and reading it back would, which
+ * drops undefined fields and keeps Dates and binary data.
+ * @param {any} value
+ * @returns {any}
+ */
 function clone(value) {
-  return value === undefined ? undefined : deserialize(serialize(value))
+  if (typeof value === 'function' || typeof value === 'symbol') return undefined
+  if (value === null || typeof value !== 'object') return value
+  if (Array.isArray(value)) return value.map(item => clone(item) ?? null)
+  if (value instanceof Date) return new Date(value.getTime())
+  if (value instanceof ArrayBuffer) return value.slice(0)
+  if (value instanceof Uint8Array) return new Uint8Array(value)
+  /** @type {Record<string, any>} */
+  const copy = {}
+  for (const key of Object.keys(value)) {
+    const item = clone(value[key])
+    if (item !== undefined) copy[key] = item
+  }
+  return copy
 }
 
 /** @param {any} key */

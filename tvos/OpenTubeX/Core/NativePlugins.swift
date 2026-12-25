@@ -37,6 +37,20 @@ final class HttpPlugin: NSObject, NativePlugin, URLSessionTaskDelegate, @uncheck
     /// Requests aborted before they started, as the plugin runs each call in its own task.
     private var aborted: Set<String> = []
     private let lock = NSLock()
+    // Kept for the plugin's lifetime, so that requests reuse their connections.
+    private lazy var followingSession = Self.makeStatelessSession(delegate: nil)
+    private lazy var noRedirectsSession = Self.makeStatelessSession(delegate: self)
+
+    /// Stateless like the other apps: no cookies or cache, so YouTube never
+    /// recognizes a returning visitor and serves it preroll ads.
+    private static func makeStatelessSession(delegate: URLSessionDelegate?) -> URLSession {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.urlCache = nil
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        configuration.httpCookieStorage = nil
+        configuration.httpShouldSetCookies = false
+        return URLSession(configuration: configuration, delegate: delegate, delegateQueue: nil)
+    }
 
     func call(_ method: String, _ options: [String: Any]) async throws -> Any? {
         switch method {
@@ -68,16 +82,7 @@ final class HttpPlugin: NSObject, NativePlugin, URLSessionTaskDelegate, @uncheck
             request.setValue("\(value)", forHTTPHeaderField: name)
         }
         if let body = options["data"] as? String { request.httpBody = Data(body.utf8) }
-        // Stateless like the other apps: no cookies or cache, so YouTube never
-        // recognizes a returning visitor and serves it preroll ads.
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.urlCache = nil
-        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
-        configuration.httpShouldSetCookies = false
-        let session = URLSession(configuration: configuration,
-                                 delegate: options["disableRedirects"] as? Bool == true ? self : nil,
-                                 delegateQueue: nil)
-        defer { session.finishTasksAndInvalidate() }
+        let session = lock.withLock { options["disableRedirects"] as? Bool == true ? noRedirectsSession : followingSession }
         let (data, response): (Data, URLResponse) = try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
                 let task = session.dataTask(with: request) { data, response, error in
