@@ -88,15 +88,6 @@
             }"
             alt=""
           />
-          <img
-            v-if="thumbnailPreviewActive && thumbnailPreviewLoaded"
-            :src="thumbnailPreviewUrl"
-            class="thumbnailImage thumbnailPreview active loaded"
-            :class="{ blur: blurThumbnails }"
-            alt=""
-            aria-hidden="true"
-            @error="resetThumbnailPreview"
-          >
           <FtEmbeddedProgress
             v-if="historyEntryExists && progressPercentage > 0"
             class="watchedProgressBar"
@@ -650,7 +641,6 @@ import { withThumbnail } from '../../helpers/notificationHistory'
 import { getUpcomingPremiereTimestamp } from '../../helpers/subscription-entries.js'
 import { getVideoBadgeState } from '../../helpers/videoBadge.js'
 import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
-import { isThumbnailPreviewImageUsable } from '../../helpers/thumbnailPreview.js'
 import { deArrowThumbnail, getSponsorBlockVideoLabel, loadDeArrowBranding } from '../../helpers/sponsorblock.js'
 import { requestWatchPageViewTransition } from '../../helpers/viewTransitions.js'
 import { setCollaboratorsLoading } from './collaboratorsLoading.js'
@@ -872,12 +862,6 @@ watch(enableDownloads, (enabled) => {
 })
 const hideViews = ref(false)
 const hoverPlayback = useThumbnailPlayback()
-const thumbnailPreviewActive = ref(false)
-const thumbnailPreviewLoaded = ref(false)
-const THUMBNAIL_PREVIEW_DELAY = 250
-let thumbnailPreviewLoader = null
-let thumbnailPreviewLoaderUrl = null
-let thumbnailPreviewTimer = null
 const deArrowTogglePinned = ref(false)
 const showCollaboratorsPrompt = ref(false)
 const isFetchingCollaborators = ref(false)
@@ -987,84 +971,13 @@ const thumbnailPreference = computed(() => store.getters.getThumbnailPreference)
 /** @type {import('vue').ComputedRef<boolean>} */
 const blurThumbnails = computed(() => store.getters.getBlurThumbnails)
 
-const thumbnailPreviewUrl = computed(() => {
-  if (
-    store.getters.getThumbnailPreviewMode === 'off' ||
-    thumbnailPreference.value === 'hidden' ||
-    props.appearance === 'youtubeShort'
-  ) {
-    return null
-  }
-
-  return typeof props.data.thumbnailPreviewUrl === 'string'
-    ? props.data.thumbnailPreviewUrl
-    : null
-})
-
-function clearThumbnailPreviewTimer() {
-  if (thumbnailPreviewTimer !== null) {
-    clearTimeout(thumbnailPreviewTimer)
-    thumbnailPreviewTimer = null
-  }
-}
-
 function startThumbnailPreview(event) {
-  // Touching a thumbnail, such as to scroll, must not download its preview
-  if (event.pointerType === 'touch') return
-  if (!isLive.value && !isUpcoming.value && hoverPlayback.start(event, props.data, {
-    fallback: startAnimatedThumbnail,
-    isShort: props.appearance === 'youtubeShort' || props.data.isShort
-  })) return
-  startAnimatedThumbnail()
-}
-
-function startAnimatedThumbnail() {
-  clearThumbnailPreviewTimer()
-
-  const previewUrl = thumbnailPreviewUrl.value
-  if (!previewUrl) {
-    return
-  }
-
-  if (thumbnailPreviewLoaderUrl !== previewUrl) {
-    const loader = new Image()
-    thumbnailPreviewLoader = loader
-    thumbnailPreviewLoaderUrl = previewUrl
-    thumbnailPreviewLoaded.value = false
-
-    loader.onload = () => {
-      if (
-        thumbnailPreviewLoader === loader &&
-        thumbnailPreviewUrl.value === previewUrl
-      ) {
-        if (isThumbnailPreviewImageUsable(loader)) {
-          thumbnailPreviewLoaded.value = true
-        } else {
-          resetThumbnailPreview()
-        }
-      }
-    }
-    loader.onerror = () => {
-      if (thumbnailPreviewLoader === loader) {
-        thumbnailPreviewLoader = null
-        thumbnailPreviewLoaderUrl = null
-        thumbnailPreviewLoaded.value = false
-      }
-    }
-    loader.src = previewUrl
-  }
-
-  thumbnailPreviewTimer = setTimeout(() => {
-    thumbnailPreviewTimer = null
-    if (thumbnailPreviewUrl.value === previewUrl) {
-      thumbnailPreviewActive.value = true
-    }
-  }, THUMBNAIL_PREVIEW_DELAY)
-}
-
-function stopThumbnailPreview() {
-  clearThumbnailPreviewTimer()
-  thumbnailPreviewActive.value = false
+  if (isLive.value || isUpcoming.value) return
+  // Moving thumbnails are landscape, unlike this layout.
+  const isShortCard = props.appearance === 'youtubeShort'
+  hoverPlayback.start(event, isShortCard ? { ...props.data, thumbnailPreviewUrl: null } : props.data, {
+    isShort: isShortCard || props.data.isShort
+  })
 }
 
 /**
@@ -1080,21 +993,7 @@ function stopThumbnailPreviewOnLeave(event) {
     return
   }
   hoverPlayback.stop()
-  stopThumbnailPreview()
 }
-
-function resetThumbnailPreview() {
-  stopThumbnailPreview()
-  if (thumbnailPreviewLoader !== null) {
-    thumbnailPreviewLoader.onload = null
-    thumbnailPreviewLoader.onerror = null
-  }
-  thumbnailPreviewLoader = null
-  thumbnailPreviewLoaderUrl = null
-  thumbnailPreviewLoaded.value = false
-}
-
-watch(thumbnailPreviewUrl, resetThumbnailPreview)
 
 /** @type {import('vue').ComputedRef<'local' | 'invidious'>} */
 const backendPreference = computed(() => store.getters.getBackendPreference)
@@ -3032,7 +2931,6 @@ watch([id, premiereTimestamp], ([_videoId, ts]) => {
 
 onBeforeUnmount(() => {
   debounceGetDeArrowThumbnail.cancel()
-  resetThumbnailPreview()
   clearPremiereStartTimer()
   removeLiveReminderUpdatedListener?.()
 })
