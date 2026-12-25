@@ -1,54 +1,51 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import test from 'node:test'
-import vm from 'node:vm'
+import test, { after } from 'node:test'
 import { Worker } from 'node:worker_threads'
 import { gunzipSync } from 'node:zlib'
-import { reactive, toRaw } from 'vue'
+import { reactive } from 'vue'
 import { createStore } from 'vuex'
-import { compareHistoryRecordsNewestFirst, migrateLegacyHistoryRecord } from '../../src/history.js'
-import { getContinueWatchingCandidates } from '../../src/renderer/helpers/homeSections.js'
-import { Utils, YT } from 'youtubei.js'
-import { createLocalFeedParsers } from '../../src/renderer/helpers/api/local-feed-parsers.js'
-import { parseInRequestLanguage } from '../../src/renderer/helpers/youtube-text.js'
 import { executeBackgroundJob } from '../../src/renderer/helpers/background-job-operations.js'
 import { BackgroundJobClient } from '../../src/renderer/helpers/background-job-client.js'
 import { SyncServerDataLossError, SyncServerCancelledError } from '../../src/renderer/helpers/sync-server-errors.js'
-import * as syncServerErrors from '../../src/renderer/helpers/sync-server-errors.js'
-import { parseSubscriptionRss } from '../../src/renderer/helpers/api/feed-rss.js'
 import { createHistoryChangeTracker } from '../../src/renderer/helpers/sync-history-changes.js'
 import { loadElectronDatastoreHandlers } from '../helpers/electron-datastore-handlers.mjs'
-
-const source = await readFile(new URL('../../src/renderer/helpers/sync-server.js', import.meta.url), 'utf8')
-const subscriptions = await readFile(new URL('../../src/renderer/helpers/subscriptions.js', import.meta.url), 'utf8')
-const historySource = await readFile(new URL('../../src/renderer/store/modules/history.js', import.meta.url), 'utf8')
+import { loadModule } from '../helpers/load-module.mjs'
+import { loadLocalApi } from '../helpers/local-api.mjs'
+import { loadSyncServer } from '../helpers/sync-server.mjs'
 
 const historyChanges = createHistoryChangeTracker()
 
+/** Workers without unfinished jobs. Starting one takes longer than most of the jobs. */
+const idleWorkers = []
+after(() => Promise.all(idleWorkers.map(worker => worker.terminate())))
+
 function createJobs(onMessage = () => {}) {
   return new BackgroundJobClient(() => {
-    const worker = new Worker(new URL('../helpers/renderer-processing-worker.mjs', import.meta.url))
+    const worker = idleWorkers.pop() ?? new Worker(new URL('../helpers/renderer-processing-worker.mjs', import.meta.url))
+    const unfinished = new Set()
+    const listeners = []
+    const listen = (type, listener) => {
+      worker.on(type, listener)
+      listeners.push([type, listener])
+    }
+    listen('message', ({ type, id }) => { if (type === 'done' || type === 'error') unfinished.delete(id) })
     return {
-      postMessage: value => { worker.postMessage(value); onMessage(value) },
-      terminate: () => worker.terminate(),
-      addEventListener: (type, listener) => worker.on(type, value => listener(type === 'message' ? { data: value } : value)),
+      postMessage: value => { unfinished.add(value.id); worker.postMessage(value); onMessage(value) },
+      terminate: () => {
+        for (const [type, listener] of listeners) worker.off(type, listener)
+        if (unfinished.size > 0) worker.terminate()
+        else idleWorkers.push(worker)
+      },
+      addEventListener: (type, listener) => listen(type, value => listener(type === 'message' ? { data: value } : value)),
     }
   })
 }
 
-function syncContext(runBackgroundJob) {
-  const context = vm.createContext({ ...syncServerErrors, runBackgroundJob, toRaw, historyChanges })
-  vm.runInContext(source
-    .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-    .replace(/^export \{[\s\S]*?\}\n/gm, '')
-    .replace(/^export (?=(async )?(function|class|const))/gm, ''), context)
-  return context
-}
+const syncContext = runBackgroundJob => loadSyncServer({ runBackgroundJob, historyChanges })
 
-function historyStore(DBHistoryHandlers) {
-  const history = vm.compileFunction(historySource
-    .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-    .replace('export default ', 'return '), ['DBHistoryHandlers', 'compareHistoryRecordsNewestFirst', 'getContinueWatchingCandidates', 'migrateLegacyHistoryRecord', 'toRaw', 'getDataScope'])(DBHistoryHandlers, compareHistoryRecordsNewestFirst, getContinueWatchingCandidates, migrateLegacyHistoryRecord, toRaw, () => null)
+async function historyStore(DBHistoryHandlers) {
+  const { default: history } = await loadModule('src/renderer/store/modules/history.js', { DBHistoryHandlers })
   const store = createStore({ modules: { history } })
   store.subscribe(mutation => historyChanges.record(mutation))
   return store
@@ -83,7 +80,7 @@ test('history edits during transfer cannot become remote deletions or lose new p
   })
   const uploaded = []
   try {
-    const sync = previous => syncContext((...args) => jobs.run(...args)).syncHistory({
+    const sync = async previous => (await syncContext((...args) => jobs.run(...args))).syncHistory({
       getWatchHistory: async () => remote,
       applyWatchHistoryChanges: async (entries, deleted) => {
         assert.deepEqual(deleted, [])
@@ -120,16 +117,16 @@ test('history edits during serialization prevent stale writes and retry with fre
     store.commit('upsertToHistoryCache', { ...local, watchProgress: 99 })
   })
   const writes = []
-  const handlers = loadElectronDatastoreHandlers({
+  const handlers = await loadElectronDatastoreHandlers({
     runBackgroundJob: (...args) => jobs.run(...args),
     window: { ftElectron: { dbHistory: async (action, value) => { writes.push(JSON.parse(value)[0]); return [] } } },
   })
-  const store = historyStore(handlers.history)
+  const store = await historyStore(handlers.history)
   store.commit('upsertToHistoryCache', local)
   const uploads = []
   let downloads = 0
   try {
-    const snapshot = await syncContext((...args) => jobs.run(...args)).syncHistory({
+    const snapshot = await (await syncContext((...args) => jobs.run(...args))).syncHistory({
       getWatchHistory: async () => { downloads++; return remote },
       applyWatchHistoryChanges: async entries => uploads.push(...entries),
     }, store)
@@ -151,7 +148,7 @@ test('a playback save while the datastore applies a sync is not overwritten and 
   const jobs = createJobs()
   const stored = new Set()
   let edited = false
-  const store = historyStore({
+  const store = await historyStore({
     applySyncChanges: async (changes, assertActive) => {
       assertActive?.()
       // Like the datastore, keep already stored records instead of inserting them again.
@@ -168,7 +165,7 @@ test('a playback save while the datastore applies a sync is not overwritten and 
   store.commit('upsertToHistoryCache', historyRecord('video'))
   stored.add('video')
   try {
-    await syncContext((...args) => jobs.run(...args)).syncHistory({
+    await (await syncContext((...args) => jobs.run(...args))).syncHistory({
       getWatchHistory: async () => [remoteRecord('video', 30), remoteRecord('incoming')],
       applyWatchHistoryChanges: async () => {},
     }, store)
@@ -187,7 +184,7 @@ for (const backend of ['encrypted', 'legacy']) {
         : {
             kept: remote[0].metadata, 're-added': remote[1].metadata,
           }
-      const store = historyStore({ applySyncChanges: async (changes, assertActive) => assertActive?.() })
+      const store = await historyStore({ applySyncChanges: async (changes, assertActive) => assertActive?.() })
       store.commit('upsertToHistoryCache', historyRecord('kept'))
       let edited = false
       const apply = async (upserts, deletions) => {
@@ -209,7 +206,7 @@ for (const backend of ['encrypted', 'legacy']) {
             }),
       }
       try {
-        const sync = previous => syncContext((...args) => jobs.run(...args)).syncHistory(client, store, previous)
+        const sync = async previous => (await syncContext((...args) => jobs.run(...args))).syncHistory(client, store, previous)
         // The edit schedules its own sync. This one must not overwrite or delete it.
         const first = await sync(previous)
         assert.equal(store.state.history.historyCacheById['re-added']?.watchProgress, 99)
@@ -228,7 +225,7 @@ for (const backend of ['encrypted', 'legacy bulk', 'legacy single']) {
   for (const edit of ['remove', 'rewind']) {
     test(`${edit} during ${backend} upload survives and uploads with the next sync`, async () => {
       const jobs = createJobs()
-      const store = historyStore({ applySyncChanges: async (changes, assertActive) => assertActive?.() })
+      const store = await historyStore({ applySyncChanges: async (changes, assertActive) => assertActive?.() })
       store.commit('upsertToHistoryCache', historyRecord('kept'))
       store.commit('upsertToHistoryCache', historyRecord('uploaded', 60))
       let remote = [remoteRecord('kept'), ...(edit === 'rewind' ? [remoteRecord('uploaded')] : [])]
@@ -254,7 +251,7 @@ for (const backend of ['encrypted', 'legacy bulk', 'legacy single']) {
             }),
       }
       try {
-        const sync = previous => syncContext((...args) => jobs.run(...args)).syncHistory(client, store, previous)
+        const sync = async previous => (await syncContext((...args) => jobs.run(...args))).syncHistory(client, store, previous)
         const first = await sync(previous)
         assert.equal(store.state.history.historyCacheById.uploaded?.watchProgress, edit === 'remove' ? undefined : 5)
         const snapshot = await sync(first)
@@ -274,12 +271,12 @@ for (const backend of ['encrypted', 'legacy bulk', 'legacy single']) {
 
 test('a rejected remote write is not retried just because history changed', async () => {
   const jobs = createJobs()
-  const store = historyStore({ applySyncChanges: () => assert.fail('An uncertain write must stop before local changes') })
+  const store = await historyStore({ applySyncChanges: () => assert.fail('An uncertain write must stop before local changes') })
   store.commit('upsertToHistoryCache', historyRecord('video', 60))
   const failure = new Error('Request failed after sending')
   let downloads = 0
   try {
-    await assert.rejects(syncContext((...args) => jobs.run(...args)).syncHistory({
+    await assert.rejects((await syncContext((...args) => jobs.run(...args))).syncHistory({
       getWatchHistory: async () => { downloads++; return [remoteRecord('video')] },
       applyWatchHistoryChanges: async () => {
         store.commit('updateRecordWatchProgressInHistoryCache', { videoId: 'video', watchProgress: 5 })
@@ -294,7 +291,7 @@ test('a rejected remote write is not retried just because history changed', asyn
 test('a partial legacy write failure preserves the error and re-added local history', async () => {
   const jobs = createJobs()
   let applyingAllowed = false
-  const store = historyStore({ applySyncChanges: async () => assert.ok(applyingAllowed) })
+  const store = await historyStore({ applySyncChanges: async () => assert.ok(applyingAllowed) })
   let snapshot = JSON.stringify({ history: ['kept', 'first', 'second'], subscriptions: ['channel'] })
   store.persistHistorySyncBaseline = async changes => {
     snapshot = await jobs.run('updateHistorySnapshot', { snapshot, ...changes })
@@ -304,7 +301,7 @@ test('a partial legacy write failure preserves the error and re-added local hist
   const failure = new Error('Second deletion failed')
   let downloads = 0
   try {
-    await assert.rejects(syncContext((...args) => jobs.run(...args)).syncHistory({
+    await assert.rejects((await syncContext((...args) => jobs.run(...args))).syncHistory({
       getWatchHistory: async () => { downloads++; return remote },
       deleteWatchHistory: async id => {
         if (id === 'second') throw failure
@@ -316,7 +313,7 @@ test('a partial legacy write failure preserves the error and re-added local hist
     assert.equal(store.state.history.historyCacheById.first.watchProgress, 99)
     assert.deepEqual(JSON.parse(snapshot), { history: { kept: null, second: null }, subscriptions: ['channel'] })
     applyingAllowed = true
-    await syncContext((...args) => jobs.run(...args)).syncHistory({
+    await (await syncContext((...args) => jobs.run(...args))).syncHistory({
       getWatchHistory: async () => remote,
       deleteWatchHistory: async id => { remote = remote.filter(entry => entry.video.id !== id) },
       supportsBulkSync: async () => true,
@@ -331,7 +328,7 @@ test('a stale data-loss error is retried, playback saves need no retry, and cont
   const history = { historyCacheSorted: [] }
   const reload = () => historyChanges.record({ type: 'setHistoryCacheSorted', payload: [] })
   let attempts = 0
-  const context = syncContext(async (operation, input) => {
+  const context = await syncContext(async (operation, input) => {
     if (++attempts === 1) {
       reload()
       throw new SyncServerDataLossError({ collection: 'history', deleted: 1, previous: 1, items: [] })
@@ -340,19 +337,19 @@ test('a stale data-loss error is retried, playback saves need no retry, and cont
   })
   const client = { getWatchHistory: async () => [], supportsBulkSync: async () => true }
   const store = { state: { history } }
-  assert.deepEqual(structuredClone(await context.syncHistory(client, store)), {})
+  assert.deepEqual(await context.syncHistory(client, store), {})
   assert.equal(attempts, 2)
   attempts = 0
   // External media saves the playing entry's progress every few seconds.
-  const playing = syncContext(async (operation, input) => {
+  const playing = await syncContext(async (operation, input) => {
     attempts++
     historyChanges.record({ type: 'updateRecordWatchProgressInHistoryCache', payload: { videoId: 'playing', watchProgress: attempts } })
     return executeBackgroundJob(operation, input)
   })
-  assert.deepEqual(structuredClone(await playing.syncHistory(client, store)), {})
+  assert.deepEqual(await playing.syncHistory(client, store), {})
   assert.equal(attempts, 1)
   attempts = 0
-  const busy = syncContext(async (operation, input) => {
+  const busy = await syncContext(async (operation, input) => {
     attempts++
     reload()
     return executeBackgroundJob(operation, input)
@@ -362,8 +359,8 @@ test('a stale data-loss error is retried, playback saves need no retry, and cont
   assert.equal(attempts, 3)
 })
 
-test('playlist metadata changes do not evict the shelf cache', () => {
-  const store = historyStore({})
+test('playlist metadata changes do not evict the shelf cache', async () => {
+  const store = await historyStore({})
   store.commit('upsertToHistoryCache', { videoId: 'video' })
   const shelfRevision = store.state.history.continueWatchingRevision
   store.commit('updateRecordLastViewedPlaylistIdInHistoryCache', { videoId: 'video', lastViewedPlaylistId: 'playlist' })
@@ -371,37 +368,28 @@ test('playlist metadata changes do not evict the shelf cache', () => {
 })
 
 test('foreground feeds fall back to local parsing if the utility process fails', async () => {
-  const local = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
   const bytes = await readFile(new URL('../../e2e/fixtures/innertube/channel/shows-channel-info-and-videos/browse-43cf009333cb.0.json.gz', import.meta.url))
   const data = JSON.parse(gunzipSync(bytes))
-  const context = vm.createContext({
+  const { getLocalChannelVideos, getLocalChannelLiveStreams, getLocalChannelCommunity } = await loadLocalApi({
     process: { env: { IS_ELECTRON: true } },
     console: { error() {}, warn() {} },
     window: { ftElectron: { subscriptionAutoRefresh: { processFeed: async () => { throw new Error('Process exited') } } } },
     createInnertube: async () => ({ session: { lang: 'de' }, actions: { execute: async () => ({ data }) } }),
-    parseInRequestLanguage,
-    store: { getters: {} },
-    shouldHideMembersOnlyContent: () => true,
+    shouldHideMembersOnlyContent: isMembersOnly => isMembersOnly,
     runBackgroundJob: executeBackgroundJob,
-    YT,
-    Utils,
-    ...createLocalFeedParsers(() => false),
   })
-  const start = local.indexOf('async function processForegroundSubscriptionResponse(')
-  const end = local.indexOf('/**\n * @param {YT.Channel} channel', start)
-  vm.runInContext(local.slice(start, end).replace(/^export /gm, ''), context)
-  const result = await context.getLocalChannelVideos('UCtest')
+  const result = await getLocalChannelVideos('UCtest')
   assert.equal(result.name, 'Blender')
   assert.equal(result.handle, '@BlenderOfficial')
   assert.equal(result.videos.length, 30)
-  assert.deepEqual(structuredClone(await context.getLocalChannelLiveStreams('UCtest')), { name: result.name, thumbnailUrl: result.thumbnailUrl, handle: result.handle, videos: [] })
-  assert.equal((await context.getLocalChannelCommunity('UCtest')).length, 0)
-  Object.assign(context, { parseSubscriptionRss, enrichSubscriptionRssEntries: async entries => entries })
-  const rssStart = subscriptions.indexOf('export async function parseYouTubeRSSFeed(')
-  const rssEnd = subscriptions.indexOf('\n/**', rssStart)
-  vm.runInContext(subscriptions.slice(rssStart, rssEnd).replace('export ', ''), context)
+  assert.deepEqual(await getLocalChannelLiveStreams('UCtest'), { name: result.name, thumbnailUrl: result.thumbnailUrl, handle: result.handle, videos: [] })
+  assert.equal((await getLocalChannelCommunity('UCtest')).length, 0)
+  const { parseYouTubeRSSFeed } = await loadModule('src/renderer/helpers/subscriptions.js', {
+    runBackgroundJob: executeBackgroundJob,
+    enrichSubscriptionRssEntries: async entries => entries,
+  })
   const rss = '<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015"><author><name>Channel</name></author><entry><yt:videoId>video</yt:videoId><title>Video</title><published>2026-10-09T10:00:00Z</published></entry></feed>'
-  assert.equal((await context.parseYouTubeRSSFeed(rss, 'UCtest')).videos.length, 1)
+  assert.equal((await parseYouTubeRSSFeed(rss, 'UCtest')).videos.length, 1)
 })
 
 test('backup archives are created and read in the worker', async () => {
@@ -528,7 +516,7 @@ test('worker processSubscriptionFeed handles RSS and closed-app background paylo
 
 test('cancelling sync during background merging prevents local and remote writes', async () => {
   const jobs = createJobs()
-  const context = syncContext((...args) => jobs.run(...args))
+  const context = await syncContext((...args) => jobs.run(...args))
   let cancelled = false
   const timer = setTimeout(() => { cancelled = true }, 0)
   try {
@@ -580,7 +568,7 @@ test('large history database writes yield while removing renderer proxies', asyn
   const jobs = createJobs()
   let written
   let inputHandled = false
-  const { history } = loadElectronDatastoreHandlers({
+  const { history } = await loadElectronDatastoreHandlers({
     runBackgroundJob: (...args) => jobs.run(...args),
     window: {
       ftElectron: {
@@ -614,7 +602,7 @@ test('cancelling sync during history serialization prevents the database write',
   const jobs = createJobs()
   let cancelled = false
   let written = false
-  const { history } = loadElectronDatastoreHandlers({
+  const { history } = await loadElectronDatastoreHandlers({
     runBackgroundJob: (...args) => jobs.run(...args),
     window: { ftElectron: { dbHistory: async () => { written = true } } },
   })
@@ -638,7 +626,7 @@ test('cancelling sync during history serialization prevents the database write',
 test('datastore writes reach the main process in call order while large payloads are serialized', async () => {
   let finishSerializing
   const sent = []
-  const context = loadElectronDatastoreHandlers({
+  const context = await loadElectronDatastoreHandlers({
     DBActions: { GENERAL: { UPSERT: 'upsert', OVERWRITE: 'overwrite' }, PLAYLISTS: { UPSERT_VIDEO: 'upsertVideo' }, HISTORY: { UPDATE_WATCH_PROGRESS: 'progress' } },
     runBackgroundJob: (operation, { value }) => new Promise(resolve => {
       finishSerializing = () => resolve(JSON.stringify(value))

@@ -57,6 +57,7 @@ export async function loadLocalVideo(info, options = {}) {
     getLiveDvrWindowSeconds,
     YTNodes,
     parseLocalTextRuns,
+    probeHlsManifest: options.probeHlsManifest,
     MANIFEST_TYPE_DASH: 'dash',
     MANIFEST_TYPE_HLS: 'hls',
     MUSIC_MEDIA_TYPE,

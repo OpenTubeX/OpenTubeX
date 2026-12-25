@@ -78,12 +78,13 @@ test('ARM64 archive artifacts and release uploads use the packaged filenames', a
   const version = '0.35.1'
   await mkdir(join(directory, 'build'))
   const buildWorkflow = load(await readFile('.github/workflows/build.yml', 'utf8'))
+  const { suffix } = buildWorkflow.jobs.build.strategy.matrix.include.find(entry => entry.runtime === 'win-arm64')
   const uploads = Object.values(buildWorkflow.jobs).flatMap(job => job.steps ?? [])
-    .filter(step => step.uses?.startsWith('actions/upload-artifact@') && step.if?.includes("'win-arm64'"))
+    .filter(step => step.uses?.startsWith('actions/upload-artifact@') && step.if?.includes("'windows'"))
   assert.equal(uploads.length, 3)
   for (const upload of uploads) {
-    // eslint-disable-next-line no-template-curly-in-string -- GitHub Actions expression
-    const file = upload.with.path.replace('${{ steps.versionNumber.outputs.version }}', version)
+    // eslint-disable-next-line no-template-curly-in-string -- GitHub Actions expressions
+    const file = upload.with.path.replace('${{ steps.versionNumber.outputs.version }}', version).replace('${{ matrix.suffix }}', suffix)
     await writeFile(join(directory, file), 'packaged asset')
     if (/\.(zip|7z)$/.test(file)) assert.equal(upload.with['if-no-files-found'], 'error')
   }

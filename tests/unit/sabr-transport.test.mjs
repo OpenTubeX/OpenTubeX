@@ -1,33 +1,18 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readFile } from 'node:fs/promises'
-import vm from 'node:vm'
 import * as utils from 'googlevideo/utils'
 import * as protos from 'googlevideo/protos'
-import { CompositeBuffer, UmpReader, UmpWriter } from 'googlevideo/ump'
+import { CompositeBuffer, UmpWriter } from 'googlevideo/ump'
 import * as protocol from '../../src/renderer/helpers/player/sabrProtocol.js'
 import * as googleVideoFallback from '../../src/renderer/helpers/player/googleVideoFallback.js'
 import { isRecoverableNetworkError } from '../../src/renderer/helpers/networkRecovery.js'
-import { isAttestedPoToken } from '../../src/main/attestedPoToken.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
 // shaka-player's compiled build reads `self` while loading, which Node lacks
 globalThis.self ??= globalThis
 const { default: shaka } = await import('shaka-player')
 
-const source = (await readFile(new URL('../../src/renderer/helpers/player/SabrSchemePlugin.js', import.meta.url), 'utf8'))
-  .replace(/^import [\s\S]*? from ['"][^'"]+['"]\n/gm, '').replaceAll('export function ', 'function ')
-
-class Operation {
-  constructor(promise, abort = async () => {}) { this.promise = promise; this.abort = abort }
-  static completed(value) { return new Operation(Promise.resolve(value)) }
-  finally(callback) { this.promise.then(callback, callback) }
-}
-class ShakaError extends Error {
-  static Severity = { RECOVERABLE: 1, CRITICAL: 2 }
-  static Category = { NETWORK: 1 }
-  static Code = { OPERATION_ABORTED: 7001, BAD_HTTP_STATUS: 1001, HTTP_ERROR: 1002, TIMEOUT: 1003 }
-  constructor(severity, category, code, ...data) { super(String(code)); this.code = code; this.severity = severity; this.data = data }
-}
+const ShakaError = shaka.util.Error
 const audioFormatId = { itag: 140, lastModified: '123' }
 const videoFormatId = { itag: 137, lastModified: '456' }
 const context = {
@@ -58,7 +43,7 @@ function response(data, isInit = false, formatId = audioFormatId, contentLength 
 
 for (const headerId of [130, 256]) {
   test(`reads SABR media header ID ${headerId} without adding ID bytes to the segment`, async () => {
-    const { createSabrTransport } = load(async () => response([1, 2, 3], false, audioFormatId, 3, headerId))
+    const { createSabrTransport } = await load(async () => response([1, 2, 3], false, audioFormatId, 3, headerId))
     const transport = createSabrTransport(sabrData, () => context)
     const uri = 'sabr1:audio?formatId=140-123-&sq=1'
     const segment = await transport.request(uri, request(uri), 1).promise
@@ -74,7 +59,7 @@ test('matches media headers that omit zero fields, as live headers omit lastModi
   writer.write(protos.UMPPartId.MEDIA_HEADER, protos.MediaHeader.encode({ formatId: { itag: 140 }, segmentNum: 1 }).finish())
   writer.write(protos.UMPPartId.MEDIA, Uint8Array.of(0, 1, 2, 3))
   writer.write(protos.UMPPartId.MEDIA_END, Uint8Array.of(0))
-  const { createSabrTransport } = load(async () => new Response(utils.concatenateChunks(buffer.chunks)))
+  const { createSabrTransport } = await load(async () => new Response(utils.concatenateChunks(buffer.chunks)))
   const transport = createSabrTransport(sabrData, () => context)
   t.after(() => transport.cleanup())
   const uri = 'sabr1:audio?formatId=140-0-&sq=1'
@@ -86,7 +71,7 @@ test('complete SABR media survives every network chunk boundary', async t => {
   const bytes = new Uint8Array(await response([1, 2, 3]).arrayBuffer())
   for (let split = 1; split < bytes.length; split++) {
     await t.test(`split at byte ${split}`, async t => {
-      const { createSabrTransport } = load(async () => new Response(new ReadableStream({
+      const { createSabrTransport } = await load(async () => new Response(new ReadableStream({
         start(controller) {
           controller.enqueue(bytes.slice(0, split))
           controller.enqueue(bytes.slice(split))
@@ -114,7 +99,7 @@ test('split MEDIA headers retain all media bytes across retries', async t => {
   writer.write(protos.UMPPartId.MEDIA_END, Uint8Array.of(1))
   const bytes = utils.concatenateChunks(buffer.chunks)
   const warnings = []
-  const { createSabrTransport } = load(async () => new Response(new ReadableStream({
+  const { createSabrTransport } = await load(async () => new Response(new ReadableStream({
     start(controller) {
       controller.enqueue(bytes.slice(0, boundary))
       controller.enqueue(bytes.slice(boundary))
@@ -135,7 +120,7 @@ test('SABR headers and media can arrive one byte at a time', async t => {
   // Both the MEDIA size and its header ID need multiple UMP varint bytes.
   const data = Array.from({ length: 256 }, (_, i) => i)
   const bytes = new Uint8Array(await response(data, false, audioFormatId, data.length, 256).arrayBuffer())
-  const { createSabrTransport } = load(async () => new Response(new ReadableStream({
+  const { createSabrTransport } = await load(async () => new Response(new ReadableStream({
     start(controller) {
       for (const byte of bytes) controller.enqueue(Uint8Array.of(byte))
       controller.close()
@@ -155,7 +140,7 @@ test('oversized SABR declarations abort the fetch and allow a fresh retry', asyn
   writer.writeVarInt(128 * 1024 * 1024 + 1)
   let signal
   let calls = 0
-  const { createSabrTransport } = load(async (_url, options) => {
+  const { createSabrTransport } = await load(async (_url, options) => {
     if (++calls > 1) return response([1, 2])
     signal = options.signal
     // The reader checks the declared size once the payload starts
@@ -184,7 +169,7 @@ for (const media of [false, true]) {
     const chunk = utils.concatenateChunks(buffer.chunks)
     let reads = 0
     let signal
-    const { createSabrTransport } = load(async (_url, options) => {
+    const { createSabrTransport } = await load(async (_url, options) => {
       signal = options.signal
       return new Response(new ReadableStream({
         start(controller) {
@@ -208,7 +193,7 @@ for (const media of [false, true]) {
 
 test('rejects a SABR segment shorter than its declared content length', async () => {
   let calls = 0
-  const { createSabrTransport } = load(async () => {
+  const { createSabrTransport } = await load(async () => {
     calls++
     return calls === 1
       ? response([1, 2], false, audioFormatId, 3)
@@ -225,7 +210,7 @@ test('rejects a SABR segment shorter than its declared content length', async ()
 })
 
 test('rejects media bytes when the SABR header declares zero content length', async () => {
-  const { createSabrTransport } = load(async () => response([1], false, audioFormatId, 0))
+  const { createSabrTransport } = await load(async () => response([1], false, audioFormatId, 0))
   const transport = createSabrTransport(sabrData, () => context)
   const uri = 'sabr1:audio?formatId=140-123-&sq=1'
   await assert.rejects(transport.request(uri, request(uri), 1).promise,
@@ -234,7 +219,7 @@ test('rejects media bytes when the SABR header declares zero content length', as
 })
 
 test('accepts a complete SABR segment when the media header omits content length', async () => {
-  const { createSabrTransport } = load(async () => response([1, 2], false, audioFormatId, null))
+  const { createSabrTransport } = await load(async () => response([1, 2], false, audioFormatId, null))
   const transport = createSabrTransport(sabrData, () => context)
   const uri = 'sabr1:audio?formatId=140-123-&sq=1'
   const segment = await transport.request(uri, request(uri), 1).promise
@@ -252,7 +237,7 @@ test('selects a media segment after an init header with the same sequence number
     writer.write(protos.UMPPartId.MEDIA, Uint8Array.of(headerId, ...data))
     writer.write(protos.UMPPartId.MEDIA_END, Uint8Array.of(headerId))
   }
-  const { createSabrTransport } = load(async () => new Response(utils.concatenateChunks(buffer.chunks)))
+  const { createSabrTransport } = await load(async () => new Response(utils.concatenateChunks(buffer.chunks)))
   const transport = createSabrTransport(sabrData, () => context)
   const uri = 'sabr1:audio?formatId=140-123-&sq=1'
   const segment = await transport.request(uri, request(uri), 1).promise
@@ -262,7 +247,7 @@ test('selects a media segment after an init header with the same sequence number
 
 test('rejects HTTP 403 even when it contains a complete init segment', async () => {
   let calls = 0
-  const { createSabrTransport } = load(async () => {
+  const { createSabrTransport } = await load(async () => {
     calls++
     const media = await response([1, 2], true).arrayBuffer()
     return new Response(media, { status: calls === 1 ? 403 : 200 })
@@ -280,7 +265,7 @@ test('rejects HTTP 403 even when it contains a complete init segment', async () 
 
 test('a SABR redirect moves later requests and the reported server URL', async t => {
   const hosts = []
-  const { createSabrTransport } = load(async url => {
+  const { createSabrTransport } = await load(async url => {
     hosts.push(new URL(url).hostname)
     if (hosts.length > 1) return response([1, 2, 3])
     const buffer = new CompositeBuffer([])
@@ -298,7 +283,7 @@ test('a SABR redirect moves later requests and the reported server URL', async t
 for (const connectionFailed of [true, false]) {
   test(`an Android ${connectionFailed ? 'connection failure' : 'server 502'} is ${connectionFailed ? '' : 'not '}a lost connection`, async t => {
     // Android's native error responses have an empty body
-    const { createSabrTransport } = load(async () => new Response('', {
+    const { createSabrTransport } = await load(async () => new Response('', {
       status: 502,
       headers: connectionFailed ? { 'X-OpenTubeX-Connection-Failed': '1' } : {}
     }), { console: { ...console, warn () {} } })
@@ -314,7 +299,7 @@ for (const connectionFailed of [true, false]) {
 
 test('a SABR request switches to the backup server when its node cannot be reached', async t => {
   const hosts = []
-  const { createSabrTransport } = load(async url => {
+  const { createSabrTransport } = await load(async url => {
     hosts.push(new URL(url).hostname)
     if (hosts.length === 1) throw new TypeError('Failed to fetch')
     return response([1, 2, 3])
@@ -332,17 +317,11 @@ test('a SABR request switches to the backup server when its node cannot be reach
     'rr5---sn-sabrbackup-2.googlevideo.com'])
 })
 
-function load(fetch, globals = {}) {
+async function load(fetch, globals) {
   const schemes = new Map()
-  const api = vm.runInNewContext(`${source}\n({ createSabrTransport, setupSabrScheme, createBufferedRange })`, {
-    ...utils,
-    ...protos,
-    ...protocol,
-    ...googleVideoFallback,
-    CompositeBuffer,
-    UmpReader,
+  const { createSabrTransport, setupSabrScheme, createBufferedRange } = await loadModule('src/renderer/helpers/player/SabrSchemePlugin.js', {
     shaka: {
-      util: { AbortableOperation: Operation, Error: ShakaError },
+      util: shaka.util,
       net: {
         NetworkingEngine: {
           registerScheme: (key, value) => schemes.set(key, value),
@@ -351,17 +330,16 @@ function load(fetch, globals = {}) {
       }
     },
     fetch,
-    process: { env: {} },
-    URL,
-    AbortController,
-    setTimeout,
-    clearTimeout,
-    console,
     disableDirectPlayer: () => {},
-    isAttestedPoToken,
     ...globals,
+  }, {
+    // The tests read and change what these remember
+    modules: {
+      'src/renderer/helpers/player/sabrProtocol.js': protocol,
+      'src/renderer/helpers/player/googleVideoFallback.js': googleVideoFallback,
+    },
   })
-  return { ...api, schemes }
+  return { createSabrTransport, setupSabrScheme, createBufferedRange, schemes }
 }
 
 function policyResponse(backoffTimeMs, protectionStatus) {
@@ -393,7 +371,7 @@ test('forwards the server reload context to the player owner', async t => {
   const buffer = new CompositeBuffer([])
   new UmpWriter(buffer).write(protos.UMPPartId.RELOAD_PLAYER_RESPONSE,
     protos.ReloadPlaybackContext.encode({ reloadPlaybackParams: { token: 'reload-token' } }).finish())
-  const { createSabrTransport } = load(async () => new Response(utils.concatenateChunks(buffer.chunks)))
+  const { createSabrTransport } = await load(async () => new Response(utils.concatenateChunks(buffer.chunks)))
   const transport = createSabrTransport(sabrData, () => context)
   t.after(() => transport.cleanup())
   let reloadContext
@@ -405,7 +383,7 @@ test('forwards the server reload context to the player owner', async t => {
 
 test('retries a context-only response with the supplied context', async t => {
   const bodies = []
-  const { createSabrTransport } = load(async (_uri, options) => {
+  const { createSabrTransport } = await load(async (_uri, options) => {
     bodies.push(protos.VideoPlaybackAbrRequest.decode(options.body))
     return bodies.length === 1 ? contextResponse(true) : response([1, 2])
   })
@@ -422,7 +400,7 @@ test('retries a context-only response with the supplied context', async t => {
 for (const withPolicy of [false, true]) {
   test(`activates a retained context when the server changes sendByDefault ${withPolicy ? 'with' : 'without'} a retry policy`, async t => {
     const bodies = []
-    const { createSabrTransport } = load(async (_uri, options) => {
+    const { createSabrTransport } = await load(async (_uri, options) => {
       bodies.push(protos.VideoPlaybackAbrRequest.decode(options.body))
       if (bodies.length === 1) return contextResponse(false, protos.SabrContextWritePolicy.OVERWRITE, withPolicy)
       if (bodies.length === 2) return contextResponse(true, protos.SabrContextWritePolicy.KEEP_EXISTING, withPolicy, 99)
@@ -447,7 +425,7 @@ for (const [sendByDefault, writePolicy] of [
   test(`stops context-only retries when ${writePolicy === protos.SabrContextWritePolicy.KEEP_EXISTING ? 'KEEP_EXISTING' : 'OVERWRITE'} updates leave the ${sendByDefault ? 'active' : 'inactive'} context unchanged`, async t => {
     let calls = 0
     let reloads = 0
-    const { createSabrTransport } = load(async () => {
+    const { createSabrTransport } = await load(async () => {
       calls++
       return contextResponse(sendByDefault, writePolicy, false,
         writePolicy === protos.SabrContextWritePolicy.KEEP_EXISTING ? calls : 42)
@@ -467,7 +445,7 @@ for (const withPolicy of [false, true]) {
   test(`bounds ${withPolicy ? 'explicit policy' : 'changing context-only'} retries before requesting a fresh player session`, async t => {
     let calls = 0
     const reloadReasons = []
-    const { createSabrTransport } = load(async () => {
+    const { createSabrTransport } = await load(async () => {
       calls++
       return contextResponse(true, protos.SabrContextWritePolicy.OVERWRITE, withPolicy, withPolicy ? 42 : calls)
     })
@@ -486,7 +464,7 @@ test('server pacing after delivered media does not reload a healthy stream', asy
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 })
   let calls = 0
   let reloads = 0
-  const { createSabrTransport } = load(async () => {
+  const { createSabrTransport } = await load(async () => {
     calls++
     return calls > 1 && calls < 6 ? policyResponse(100) : response([1])
   }, { Date })
@@ -511,7 +489,7 @@ test('a live segment that is not out yet is polled instead of requested in a loo
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 })
   let calls = 0
   let reloads = 0
-  const { createSabrTransport } = load(async () => {
+  const { createSabrTransport } = await load(async () => {
     calls++
     if (Date.now() >= 2000) return response([1])
     // Until the segment is out, SABR asks to retry without a backoff
@@ -545,7 +523,7 @@ test('withheld media pending attestation reloads after bounded backoffs despite 
   let calls = 0
   const reloadReasons = []
   const directPlayerFallbacks = []
-  const { createSabrTransport } = load(async () => {
+  const { createSabrTransport } = await load(async () => {
     return ++calls === 1 ? response([1]) : policyResponse(2000, 2)
   }, { Date, disableDirectPlayer: reason => directPlayerFallbacks.push(reason) })
   const transport = createSabrTransport(sabrData, () => context)
@@ -588,7 +566,7 @@ test('a session pending attestation sends a newly minted PO token with later req
   let mints = 0
   let finishMint
   let respond = () => {}
-  const { createSabrTransport } = load(async (_url, init) => {
+  const { createSabrTransport } = await load(async (_url, init) => {
     sentTokens.push(sentPoToken(init))
     const call = ++calls
     if (call === 2) await new Promise(resolve => { respond = resolve })
@@ -618,7 +596,7 @@ test('a session that new tokens leave pending attestation reports it once and ke
   let mints = 0
   let failures = 0
   let reloads = 0
-  const { createSabrTransport } = load(async () => protectedResponse(2, [1]), { console: { ...console, warn: () => {} } })
+  const { createSabrTransport } = await load(async () => protectedResponse(2, [1]), { console: { ...console, warn: () => {} } })
   const transport = createSabrTransport({
     ...sabrData,
     mintPoToken: async () => `${++mints}`.padStart(124, 'B')
@@ -647,10 +625,10 @@ test('a session that new tokens leave pending attestation reports it once and ke
  * @param {import('node:test').TestContext} t
  * @param {(init: RequestInit) => Promise<Response> | undefined} [attestedResponse] what the attested token gets
  */
-function withheldUntilAttested(t, attestedResponse = async () => response([2])) {
+async function withheldUntilAttested(t, attestedResponse = async () => response([2])) {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 })
   const state = { calls: 0, reloads: 0, finishMint: () => {} }
-  const { createSabrTransport } = load(async (_url, init) => {
+  const { createSabrTransport } = await load(async (_url, init) => {
     state.calls++
     if (state.calls === 1) return response([1])
     // YouTube withholds the rest until the session is attested
@@ -678,7 +656,7 @@ async function tick(t, times, ms) {
 // The token can arrive while the request backs off or once it waits for withheld media
 for (const backoffsBeforeToken of [5, 10]) {
   test(`an attested token minted after ${backoffsBeforeToken} backoffs gets withheld media without a reload`, async t => {
-    const state = withheldUntilAttested(t)
+    const state = await withheldUntilAttested(t)
     await tick(t, backoffsBeforeToken, 2000)
     state.finishMint(ATTESTED_PO_TOKEN)
     await tick(t, 3, 2000)
@@ -688,7 +666,7 @@ for (const backoffsBeforeToken of [5, 10]) {
 }
 
 test('a request resumed by an attested token still times out', async t => {
-  const state = withheldUntilAttested(t, init => new Promise((_resolve, reject) => {
+  const state = await withheldUntilAttested(t, init => new Promise((_resolve, reject) => {
     init.signal.addEventListener('abort', () => reject(init.signal.reason))
   }))
   const rejected = assert.rejects(state.pending, error => error.code === ShakaError.Code.TIMEOUT)
@@ -703,7 +681,7 @@ test('withheld media pending attestation waits to reload until playback needs it
   let calls = 0
   let reloads = 0
   let bufferedAheadSeconds = 40
-  const { createSabrTransport } = load(async () => {
+  const { createSabrTransport } = await load(async () => {
     return ++calls === 1 ? response([1]) : policyResponse(2000, 2)
   }, { Date })
   const transport = createSabrTransport(sabrData, () => ({ ...context, getBufferedAheadSeconds: () => bufferedAheadSeconds }))
@@ -737,7 +715,7 @@ test('withheld media pending attestation aborts waiting audio and video requests
   let calls = 0
   let reloads = 0
   let bufferedAheadSeconds = 40
-  const { createSabrTransport } = load(async () => {
+  const { createSabrTransport } = await load(async () => {
     calls++
     if (calls === 1) return response([1])
     if (calls === 2) return response([1], false, videoFormatId)
@@ -771,7 +749,7 @@ for (const backoffMs of [100, 10000]) {
     t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 })
     let calls = 0
     let reloads = 0
-    const { createSabrTransport } = load(async () => {
+    const { createSabrTransport } = await load(async () => {
       return ++calls === 1 ? response([1], true, videoFormatId) : policyResponse(backoffMs)
     }, { Date })
     const transport = createSabrTransport(sabrData, () => context)
@@ -798,7 +776,7 @@ for (const backoffMs of [100, 10000]) {
     t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 })
     let videoCalls = 0
     let reloads = 0
-    const { createSabrTransport } = load(async (_uri, options) => {
+    const { createSabrTransport } = await load(async (_uri, options) => {
       const body = protos.VideoPlaybackAbrRequest.decode(options.body)
       if (body.clientAbrState.enabledTrackTypesBitfield === 1) return response([1])
       videoCalls++
@@ -827,7 +805,7 @@ for (const backoffMs of [100, 10000]) {
 test('captions that keep backing off skip their segment without stopping playback', async t => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 })
   let reloads = 0
-  const { createSabrTransport } = load(async () => policyResponse(100), { Date })
+  const { createSabrTransport } = await load(async () => policyResponse(100), { Date })
   const transport = createSabrTransport(sabrData, () => ({ ...context, captionFormatId: { itag: 387, lastModified: '0' } }))
   t.after(() => transport.cleanup())
   transport.onReloadOnce(() => reloads++)
@@ -848,7 +826,7 @@ test('resumed audio and video requests retain the playback cookie from a complet
   const cookie = Uint8Array.of(0x08, 0x01, 0x10, 0x00, 0x78, 0x02)
   const resumedRequests = []
   let calls = 0
-  const { createSabrTransport } = load(async (_uri, options) => {
+  const { createSabrTransport } = await load(async (_uri, options) => {
     const body = protos.VideoPlaybackAbrRequest.decode(options.body)
     const formatId = body.clientAbrState.enabledTrackTypesBitfield === 1 ? audioFormatId : videoFormatId
     if (++calls === 1) {
@@ -884,7 +862,7 @@ for (const segmentComplete of [true, false]) {
   test(`a cookie-less policy ${segmentComplete ? 'with a completed segment' : 'requiring a retry'} retains the established playback cookie`, async t => {
     const cookie = Uint8Array.of(0x08, 0x01, 0x10, 0x00, 0x78, 0x02)
     const requests = []
-    const { createSabrTransport } = load(async (_uri, options) => {
+    const { createSabrTransport } = await load(async (_uri, options) => {
       const body = protos.VideoPlaybackAbrRequest.decode(options.body)
       requests.push(body)
       const formatId = body.clientAbrState.enabledTrackTypesBitfield === 1 ? audioFormatId : videoFormatId
@@ -949,7 +927,7 @@ for (const policyFirst of [false, true]) {
     t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 })
     let calls = 0
     const waits = []
-    const { createSabrTransport } = load(async () => {
+    const { createSabrTransport } = await load(async () => {
       calls++
       return calls === 1 ? errorWithPolicyResponse(20000, policyFirst) : response([1])
     }, { Date })
@@ -972,7 +950,7 @@ test('an HTTP error with a retry policy fails without a long backoff', async t =
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 })
   let calls = 0
   const waits = []
-  const { createSabrTransport } = load(async () => {
+  const { createSabrTransport } = await load(async () => {
     calls++
     const policy = await policyResponse(20000).arrayBuffer()
     return new Response(policy, { status: 403 })
@@ -994,7 +972,7 @@ test('incomplete media fails before applying a retry policy', async t => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 })
   let calls = 0
   const waits = []
-  const { createSabrTransport } = load(async () => {
+  const { createSabrTransport } = await load(async () => {
     calls++
     const buffer = new CompositeBuffer([])
     const writer = new UmpWriter(buffer)
@@ -1025,7 +1003,7 @@ for (const coalesced of [false, true]) {
     const chunks = coalesced ? [utils.concatenateChunks([media, policy])] : [media, policy]
     const calls = []
     const waits = []
-    const { createSabrTransport } = load(async () => {
+    const { createSabrTransport } = await load(async () => {
       calls.push(Date.now())
       if (calls.length > 1) return response([2], true, videoFormatId)
       return new Response(new ReadableStream({
@@ -1055,7 +1033,7 @@ test('staggered native audio and video initialization share the server backoff d
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 })
   const calls = []
   const waits = []
-  const { createSabrTransport } = load(async (_uri, options) => {
+  const { createSabrTransport } = await load(async (_uri, options) => {
     const body = protos.VideoPlaybackAbrRequest.decode(options.body)
     calls.push(Date.now())
     if (calls.length === 1) return policyResponse(15000)
@@ -1085,7 +1063,7 @@ test('later native segments do not repeat an expired server backoff', async t =>
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 })
   let calls = 0
   const waits = []
-  const { createSabrTransport } = load(async () => {
+  const { createSabrTransport } = await load(async () => {
     if (++calls === 1) return policyResponse(15000)
     return response([1])
   }, { Date })
@@ -1112,7 +1090,7 @@ test('a backoff shows its countdown only once playback runs out of buffered medi
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 })
   let calls = 0
   const waits = []
-  const { createSabrTransport } = load(async (_url, { signal }) => {
+  const { createSabrTransport } = await load(async (_url, { signal }) => {
     calls++
     if (calls === 2) return policyResponse(2000)
     if (calls === 3) {
@@ -1149,7 +1127,7 @@ test('a backoff shows its countdown only once playback runs out of buffered medi
 test('closing a native source cancels its backoff without sending a delayed request', async t => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 })
   let calls = 0
-  const { createSabrTransport } = load(async () => {
+  const { createSabrTransport } = await load(async () => {
     calls++
     return policyResponse(15000)
   }, { Date })
@@ -1168,7 +1146,7 @@ test('a newer server policy extends the deadline for loaders already waiting', a
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 })
   let releaseVideo
   const calls = []
-  const { createSabrTransport } = load(async (_uri, options) => {
+  const { createSabrTransport } = await load(async (_uri, options) => {
     calls.push(Date.now())
     if (calls.length === 1) return policyResponse(15000)
     if (calls.length === 2) return new Promise(resolve => { releaseVideo = resolve })
@@ -1195,7 +1173,7 @@ test('a newer server policy extends the deadline for loaders already waiting', a
 
 test('native SABR transport encodes decoder state and returns only the requested media bytes', async () => {
   const requests = []
-  const { createSabrTransport } = load(async (uri, options) => {
+  const { createSabrTransport } = await load(async (uri, options) => {
     requests.push({ uri, body: protos.VideoPlaybackAbrRequest.decode(options.body) })
     return response([5, 6, 7])
   })
@@ -1213,7 +1191,7 @@ test('native SABR transport encodes decoder state and returns only the requested
 
 test('SABR initialization stays cached until the native source closes', async () => {
   let calls = 0
-  const { createSabrTransport } = load(async () => { calls++; return response([1, 2, 3], true) })
+  const { createSabrTransport } = await load(async () => { calls++; return response([1, 2, 3], true) })
   const transport = createSabrTransport(sabrData, () => context)
   const uri = 'sabr1:audio?formatId=140-123-&init'
   await transport.request(uri, request(uri), 1).promise
@@ -1227,7 +1205,7 @@ test('SABR initialization stays cached until the native source closes', async ()
 })
 
 test('replacing a SABR source aborts its outstanding network request', async () => {
-  const { createSabrTransport } = load((_uri, options) => new Promise((_resolve, reject) => {
+  const { createSabrTransport } = await load((_uri, options) => new Promise((_resolve, reject) => {
     options.signal.addEventListener('abort', () => reject(new Error('aborted')), { once: true })
   }))
   const transport = createSabrTransport(sabrData, () => context)
@@ -1239,7 +1217,7 @@ test('replacing a SABR source aborts its outstanding network request', async () 
 
 test('the Shaka adapter retains format selection, registration and teardown behavior', async () => {
   let body
-  const { setupSabrScheme, schemes } = load(async (_uri, options) => {
+  const { setupSabrScheme, schemes } = await load(async (_uri, options) => {
     body = protos.VideoPlaybackAbrRequest.decode(options.body)
     return response([1], true)
   })
@@ -1262,7 +1240,7 @@ test('the Shaka adapter retains format selection, registration and teardown beha
 test('a live caption request asks SABR for only the caption format', async () => {
   let body
   const captionFormatId = { itag: 387, lastModified: '0', xtags: 'CgoKBGxhbmcSAmVu' }
-  const { setupSabrScheme, schemes } = load(async (_uri, options) => {
+  const { setupSabrScheme, schemes } = await load(async (_uri, options) => {
     body = protos.VideoPlaybackAbrRequest.decode(options.body)
     return response([7, 8], false, captionFormatId)
   })
@@ -1312,7 +1290,7 @@ function liveResponse(headSequenceNumber, segmentData) {
 test('a live head request returns the head without waiting for media', async () => {
   let body
   // The stream stays open, like a response that continues with media
-  const { createSabrTransport } = load(async (_uri, options) => {
+  const { createSabrTransport } = await load(async (_uri, options) => {
     body = protos.VideoPlaybackAbrRequest.decode(options.body)
     return new Response(new ReadableStream({ start: controller => controller.enqueue(liveResponse(1000)) }))
   })
@@ -1332,7 +1310,7 @@ test('a live head request returns the head without waiting for media', async () 
 test('live segment responses report the head to the live window', async t => {
   const heads = []
   t.after(protocol.onSabrLiveHead('sabr1', head => heads.push(head.sequenceNumber)))
-  const { createSabrTransport } = load(async () => new Response(liveResponse(1005, [1, 2, 3])))
+  const { createSabrTransport } = await load(async () => new Response(liveResponse(1005, [1, 2, 3])))
   const transport = createSabrTransport(sabrData, () => context)
   const uri = 'sabr1:audio?formatId=140-123-&startTimeMs=5002500&sq=1001'
   const segment = await transport.request(uri, request(uri), 1).promise
@@ -1370,7 +1348,7 @@ test('requests at the end of an ad break carry its cue point so SABR resumes the
   const cuepointList = lengthDelimited(1, [...lengthDelimited(1, cuepoint), ...lengthDelimited(4, timeRange)])
 
   const bodies = []
-  const { createSabrTransport } = load(async (_uri, options) => {
+  const { createSabrTransport } = await load(async (_uri, options) => {
     bodies.push(options.body)
     if (protos.VideoPlaybackAbrRequest.decode(options.body).ssapPlaybackInfos.length) return response([1, 2])
     const buffer = new CompositeBuffer([])
@@ -1401,7 +1379,7 @@ test('a live request that SABR answers with a neighboring segment asks again wit
     { sequenceNumber: 11, startMs: 18_400 },
   ]
   const requestedTimes = []
-  const { createSabrTransport } = load(async (_uri, options) => {
+  const { createSabrTransport } = await load(async (_uri, options) => {
     const playerTimeMs = Number(protos.VideoPlaybackAbrRequest.decode(options.body).clientAbrState.playerTimeMs)
     requestedTimes.push(playerTimeMs)
     const { sequenceNumber, startMs } = timeline.findLast(segment => segment.startMs <= playerTimeMs)
@@ -1432,7 +1410,7 @@ test('older live footage starts at the segment SABR has for the requested time',
   // ten seconds after the five-second estimate of the live window
   const realStartMs = sequenceNumber => 5_000_000 - (1000 - sequenceNumber) * 4920
   const captionFormatId = { itag: 387, lastModified: '0' }
-  const { createSabrTransport } = load(async (_uri, options) => {
+  const { createSabrTransport } = await load(async (_uri, options) => {
     const body = protos.VideoPlaybackAbrRequest.decode(options.body)
     const playerTimeMs = Number(body.clientAbrState.playerTimeMs)
     const sequenceNumber = 1000 - Math.ceil((5_000_000 - playerTimeMs) / 4920)
@@ -1474,8 +1452,8 @@ test('older live footage starts at the segment SABR has for the requested time',
   assert.equal(reported.length, 3)
 })
 
-test('a live buffered range ends with the last segment whose middle is buffered', () => {
-  const { createBufferedRange } = load(async () => new Response())
+test('a live buffered range ends with the last segment whose middle is buffered', async () => {
+  const { createBufferedRange } = await load(async () => new Response())
   const references = [100, 101, 102, 103].map((sq, index) => {
     const uris = [`sabr1:audio?formatId=140-123-&startTimeMs=${index * 5000 + 2500}&sq=${sq}`]
     return new shaka.media.SegmentReference(index * 5, index * 5 + 5, () => uris, 0, null, null, 0, 0, Infinity)

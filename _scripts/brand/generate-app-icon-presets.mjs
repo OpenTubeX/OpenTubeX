@@ -1,9 +1,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
 import { APP_ICON_PRESETS } from '../../src/appIconPresets.js'
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '../..')
+const root = join(import.meta.dirname, '../..')
 const write = (path, content) => {
   mkdirSync(dirname(path), { recursive: true })
   writeFileSync(path, content)
@@ -95,7 +94,7 @@ function tvBanner(master) {
     .map(color => `#FF${color.toUpperCase()}`)
   const markPaths = [...master.matchAll(/<path d="([^"]+)" fill="#ffffff"\/>/g)].map(([, d]) => d)
   const wordmark = readFileSync(join(root, '_scripts/brand/wordmark-paths.svg'), 'utf8').match(/\bd="([^"]+)"/)[1]
-  // The mark's own square and the wordmark's glyph bounds (see generate-brand-icons.mjs)
+  // The mark's own square and the wordmark's glyph bounds (see generate-brand-masters.mjs)
   const markSize = 657.69397
   const word = { x: 12.0117, y: 78.8086, width: 1667.92, height: 282.422 }
   const markHeight = 64
@@ -142,6 +141,6 @@ ${path(wordmark)}
 `
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
   generateAppIconPresets(join(root, 'build/generated/app-icons'))
 }

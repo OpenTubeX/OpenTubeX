@@ -1,30 +1,17 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 import { Parser, YTNodes } from 'youtubei.js'
 import { createStore } from 'vuex'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../src/renderer/helpers/restricted-playback.js'
-import { parseLocalCollaboratorItems } from '../../src/renderer/helpers/video-collaborators.js'
+import { loadModule } from '../helpers/load-module.mjs'
+import { loadLocalApi } from '../helpers/local-api.mjs'
 
-const subscriptionsSource = await readFile(new URL('../../src/renderer/helpers/subscriptionFilters.js', import.meta.url), 'utf8')
-const visibilityStart = subscriptionsSource.indexOf('export function isVideoHiddenByPreferences(')
-const isVideoHiddenByPreferences = vm.compileFunction(
-  `${subscriptionsSource.slice(visibilityStart, subscriptionsSource.indexOf('\n}\n', visibilityStart) + 2).replace('export ', '')}\nreturn isVideoHiddenByPreferences`,
-  ['isUpcomingPremiere', 'isOnAiSlopList']
-)(() => false, () => false)
+const { isVideoHiddenByPreferences } = await loadModule('src/renderer/helpers/subscriptionFilters.js', { isOnAiSlopList: () => false }, { shallow: true })
 
 async function membersOnlyStore(authMode) {
-  const code = (await readFile(new URL('../../src/renderer/store/modules/profiles.js', import.meta.url), 'utf8'))
-    .replace(/^import[\s\S]*?from '[^']+'\n/gm, '')
-    .replace('export default', 'const module =')
-  const profiles = vm.runInNewContext(`${code}\nmodule`, {
-    MAIN_PROFILE_ID: 'allChannels',
-    THEME_BG_COLOR: '#000000',
-    THEME_TEXT_COLOR: '#ffffff',
-    DEFAULT_PROFILE_ICON: {},
+  const { default: profiles } = await loadModule('src/renderer/store/modules/profiles.js', {
     hasConfiguredRestrictedPlaybackAuthentication: getters => hasConfiguredRestrictedPlaybackAuthentication(getters, true, false),
-  })
+  }, { modules: { 'src/renderer/store/modules/settings.js': {} } })
   const settings = {
     state: { authMode },
     getters: {
@@ -65,17 +52,7 @@ test('hides members-only videos from channels without the subscription setting',
 })
 
 test('marks members-only compact watch-next videos', async () => {
-  const localSource = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
-  const start = localSource.indexOf('export function parseLocalWatchNextVideo(')
-  const parseLocalWatchNextVideo = vm.runInNewContext(`${localSource.slice(start, localSource.indexOf('/**', start)).replace('export ', '')}
-parseLocalWatchNextVideo`, {
-    YTNodes,
-    parseLocalCollaboratorItems,
-    getThumbnailPreviewUrl: () => undefined,
-    getAuthorVerification: () => ({}),
-    calculatePublishedDate: () => undefined,
-    extractNumberFromString: () => null
-  })
+  const { parseLocalWatchNextVideo } = await loadLocalApi()
   const compactVideo = badges => Parser.parseItem({
     compactVideoRenderer: {
       videoId: 'abcdefghijk',

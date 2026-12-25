@@ -3,11 +3,10 @@ import { existsSync } from 'node:fs'
 import { readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 // Usage: node _scripts/generate/homepageScreenshots.mjs [WEBSITE]
 // Takes the pictures of the app on the website's homepage. See docs/screenshots/README.md.
-const root = fileURLToPath(new URL('../..', import.meta.url))
+const root = path.join(import.meta.dirname, '../..')
 const website = path.resolve(process.argv[2] ?? path.join(root, '../opentubex.github.io'))
 const destination = path.join(website, 'src/assets/home')
 const results = path.join(root, 'e2e/results/homepage')

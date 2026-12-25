@@ -43,7 +43,7 @@ if (platform === 'darwin') {
 } else if (platform === 'linux') {
   await prepareLinuxPackageScripts(packageDetails.version)
   buildRequests = [{
-    targets: Platform.LINUX.createTarget(['deb', 'zip', '7z', 'rpm', 'AppImage', 'pacman'], arch),
+    targets: Platform.LINUX.createTarget(['deb', 'zip', '7z', 'rpm', 'pacman'], arch),
     config
   }]
 }

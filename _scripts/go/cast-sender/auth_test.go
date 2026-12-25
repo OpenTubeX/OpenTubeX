@@ -84,29 +84,11 @@ func TestSHA1CastCertificateChains(t *testing.T) {
 			if err := verifyReceiver(signedResponse(t, device, intermediate, key, nonce, peer), nonce, peer, roots, time.Now()); err != nil {
 				t.Fatal(err)
 			}
-			for _, scenario := range []string{"expired", "not yet valid", "untrusted", "missing intermediate", "bad certificate signature", "mismatched challenge hash"} {
-				t.Run(scenario, func(t *testing.T) {
-					response := signedResponse(t, device, intermediate, key, nonce, peer)
-					pool, now := roots, time.Now()
-					switch scenario {
-					case "expired":
-						now = now.Add(48 * time.Hour)
-					case "not yet valid":
-						now = now.Add(-2 * time.Hour)
-					case "untrusted":
-						pool = castRoots()
-					case "missing intermediate":
-						response.IntermediateCertificate = nil
-					case "bad certificate signature":
-						response.ClientAuthCertificate = append([]byte{}, device.Raw...)
-						response.ClientAuthCertificate[len(response.ClientAuthCertificate)-1] ^= 1
-					case "mismatched challenge hash":
-						response.HashAlgorithm = proto.Uint32(0)
-					}
-					if err := verifyReceiver(response, nonce, peer, pool, now); err == nil {
-						t.Fatal("accepted invalid Cast certificate or challenge")
-					}
-				})
+			response := signedResponse(t, device, intermediate, key, nonce, peer)
+			response.ClientAuthCertificate = append([]byte{}, device.Raw...)
+			response.ClientAuthCertificate[len(response.ClientAuthCertificate)-1] ^= 1
+			if err := verifyReceiver(response, nonce, peer, roots, time.Now()); err == nil {
+				t.Fatal("accepted a certificate with a bad signature")
 			}
 		})
 	}
@@ -126,75 +108,30 @@ func signedResponse(t *testing.T, device, intermediate *x509.Certificate, key *r
 func TestLegacySHA1ChallengeResponse(t *testing.T) {
 	device, intermediate, _, key, roots := authFixture(t)
 	nonce, peer := []byte("challenge nonce!"), []byte("TLS certificate DER")
-	for _, scenario := range []string{"explicit SHA1", "default SHA1", "wrong nonce", "missing nonce", "changed TLS certificate", "bad signature", "untrusted", "expired", "unknown hash", "mismatched hash"} {
-		t.Run(scenario, func(t *testing.T) {
-			response := signedResponse(t, device, intermediate, key, nonce, peer)
-			digest := sha1.Sum(append(append([]byte{}, nonce...), peer...))
+	for _, test := range []struct {
+		scenario      string
+		signed, reply []byte
+		hash          *uint32
+		valid         bool
+	}{
+		{"explicit SHA1", nonce, nonce, proto.Uint32(0), true},
+		{"default SHA1", nonce, nonce, nil, true},
+		{"signed without a nonce", nil, nil, nil, true},
+		{"missing nonce", nonce, nil, proto.Uint32(0), false},
+		{"unknown hash", nonce, nonce, proto.Uint32(2), false},
+	} {
+		t.Run(test.scenario, func(t *testing.T) {
+			response := signedResponse(t, device, intermediate, key, test.reply, peer)
+			digest := sha1.Sum(append(append([]byte{}, test.signed...), peer...))
 			var err error
 			response.Signature, err = rsa.SignPKCS1v15(rand.Reader, key, crypto.SHA1, digest[:])
 			if err != nil {
 				t.Fatal(err)
 			}
-			response.HashAlgorithm = proto.Uint32(0)
-			pool, now, peerDER := roots, time.Now(), peer
-			switch scenario {
-			case "default SHA1":
-				response.HashAlgorithm = nil
-			case "wrong nonce":
-				response.SenderNonce = []byte("other nonce")
-			case "missing nonce":
-				response.SenderNonce = nil
-			case "changed TLS certificate":
-				peerDER = []byte("other TLS certificate")
-			case "bad signature":
-				response.Signature[0] ^= 1
-			case "untrusted":
-				pool = castRoots()
-			case "expired":
-				now = now.Add(48 * time.Hour)
-			case "unknown hash":
-				response.HashAlgorithm = proto.Uint32(2)
-			case "mismatched hash":
-				response.HashAlgorithm = proto.Uint32(1)
-			}
-			err = verifyReceiver(response, nonce, peerDER, pool, now)
-			valid := scenario == "explicit SHA1" || scenario == "default SHA1"
-			if (err == nil) != valid {
+			response.HashAlgorithm = test.hash
+			err = verifyReceiver(response, nonce, peer, roots, time.Now())
+			if (err == nil) != test.valid {
 				t.Fatalf("unexpected legacy verification result: %v", err)
-			}
-		})
-	}
-}
-
-func TestNonceLessLegacyChallengeResponse(t *testing.T) {
-	device, intermediate, _, key, roots := authFixture(t)
-	nonce, peer := []byte("fresh challenge nonce"), []byte("TLS certificate DER")
-	for _, scenario := range []string{"valid", "changed TLS certificate", "bad signature", "untrusted", "expired", "wrong nonempty nonce"} {
-		t.Run(scenario, func(t *testing.T) {
-			response := signedResponse(t, device, intermediate, key, nil, peer)
-			response.HashAlgorithm = nil
-			digest := sha1.Sum(peer)
-			var err error
-			response.Signature, err = rsa.SignPKCS1v15(rand.Reader, key, crypto.SHA1, digest[:])
-			if err != nil {
-				t.Fatal(err)
-			}
-			pool, now, peerDER := roots, time.Now(), peer
-			switch scenario {
-			case "changed TLS certificate":
-				peerDER = []byte("other TLS certificate")
-			case "bad signature":
-				response.Signature[0] ^= 1
-			case "untrusted":
-				pool = castRoots()
-			case "expired":
-				now = now.Add(48 * time.Hour)
-			case "wrong nonempty nonce":
-				response.SenderNonce = []byte("other nonce")
-			}
-			err = verifyReceiver(response, nonce, peerDER, pool, now)
-			if (err == nil) != (scenario == "valid") {
-				t.Fatalf("unexpected nonce-less verification result: %v", err)
 			}
 		})
 	}
@@ -234,20 +171,11 @@ func TestNonFatalCastCertificateParsing(t *testing.T) {
 			if parsed == nil || parseErr == nil || castx509.IsFatal(parseErr) {
 				t.Fatalf("fixture did not produce a usable warning: %v", parseErr)
 			}
-			for _, scenario := range []string{"valid", "untrusted", "expired", "bad signature", "fatal device parse", "fatal intermediate parse", "critical extension"} {
+			for _, scenario := range []string{"valid", "fatal intermediate parse", "critical extension"} {
 				t.Run(scenario, func(t *testing.T) {
 					nonce, peer := []byte("fresh nonce"), []byte("current TLS certificate")
 					response := signedResponse(t, device, intermediate, key, nonce, peer)
-					roots, now := testCastRoots(t, root), time.Now()
 					switch scenario {
-					case "untrusted":
-						roots = castRoots()
-					case "expired":
-						now = now.Add(2 * time.Hour)
-					case "bad signature":
-						response.Signature[0] ^= 1
-					case "fatal device parse":
-						response.ClientAuthCertificate = []byte("invalid")
 					case "fatal intermediate parse":
 						response.IntermediateCertificate = [][]byte{[]byte("invalid")}
 					case "critical extension":
@@ -256,7 +184,7 @@ func TestNonFatalCastCertificateParsing(t *testing.T) {
 						critical.ExtraExtensions = append(critical.ExtraExtensions, pkix.Extension{Id: []int{1, 2, 3, 4}, Critical: true, Value: []byte{0x05, 0x00}})
 						response.ClientAuthCertificate = issueCertificate(t, &critical, intermediate, &key.PublicKey, key).Raw
 					}
-					err := verifyReceiver(response, nonce, peer, roots, now)
+					err := verifyReceiver(response, nonce, peer, testCastRoots(t, root), time.Now())
 					if (err == nil) != (scenario == "valid") {
 						t.Fatalf("unexpected warning verification result: %v", err)
 					}

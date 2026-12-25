@@ -113,7 +113,7 @@ async function electronHistory(t) {
     }
     throw new Error(`Unexpected action ${action}`)
   }
-  const { history: renderer } = loadElectronDatastoreHandlers({ window: { ftElectron: { dbHistory: handle } } })
+  const { history: renderer } = await loadElectronDatastoreHandlers({ window: { ftElectron: { dbHistory: handle } } })
   return { db, main, renderer, requests, setBeforeRemovingDuplicates: callback => { beforeRemovingDuplicates = callback } }
 }
 

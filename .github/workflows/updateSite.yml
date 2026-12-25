@@ -36,10 +36,7 @@ jobs:
         version="${tag#v}"
         version="${version%-beta}"
 
-        {
-          echo "tag=$tag"
-          echo "version=$version"
-        } >> "$GITHUB_OUTPUT"
+        echo "version=$version" >> "$GITHUB_OUTPUT"
 
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
@@ -51,25 +48,7 @@ jobs:
       shell: bash
       env:
         VERSION: ${{ steps.release.outputs.version }}
-      run: |
-        node --input-type=module <<'EOF'
-        import { readFileSync, writeFileSync } from 'node:fs';
-
-        const file = 'src/data/release.ts';
-        const version = process.env.VERSION;
-        const source = readFileSync(file, 'utf8');
-        const updated = source.replace(
-          /export const releaseVersion = '[^']+';/,
-          `export const releaseVersion = '${version}';`,
-        );
-
-        if (updated === source) {
-          console.log(`releaseVersion is already ${version}`);
-        } else {
-          writeFileSync(file, updated);
-          console.log(`Updated releaseVersion to ${version}`);
-        }
-        EOF
+      run: sed -i "s/^export const releaseVersion = '.*/export const releaseVersion = '${VERSION}';/" src/data/release.ts
 
     - name: Commit and push
       shell: bash

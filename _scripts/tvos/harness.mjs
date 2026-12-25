@@ -12,9 +12,8 @@ import path from 'node:path'
 import vm from 'node:vm'
 import zlib from 'node:zlib'
 import { DatabaseSync } from 'node:sqlite'
-import { fileURLToPath } from 'node:url'
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..')
+const root = path.join(import.meta.dirname, '../..')
 
 /**
  * Starts the core in a new context.
@@ -335,7 +334,7 @@ function createPlugins({ dataDirectory, fetch }) {
   }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
   const args = process.argv.slice(2)
   const dataIndex = args.indexOf('--data')
   const temporary = dataIndex === -1
