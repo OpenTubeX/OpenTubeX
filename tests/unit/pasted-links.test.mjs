@@ -50,7 +50,7 @@ test('finds playlists, channels and hashtags, but not the pages other sites have
     'playlist PLaaaaaaaaaa',
     `channel ${channelId}`,
     'channel @Some.Handle',
-    `channel ${encodeURIComponent('@ユーザー').replace('%40', '@')}`,
+    `channel ${encodeURI('@ユーザー')}`,
     'hashtag music',
     'hashtag 100%',
     'channel @other',
