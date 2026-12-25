@@ -189,7 +189,7 @@ import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { useRelativeTimeClock } from '../../../composables/useRelativeTimeClock'
 import { formatNumber, getRelativeTimeFromDate, getLocalizedShortcut } from '../../../helpers/utils'
 import { getKeyboardShortcutLabelMappings } from '../../../helpers/keyboardShortcutLabels'
-import { formatDate, formatDateTime } from '../../../helpers/dateFormat'
+import { formatDate, formatMediumDateTime } from '../../../helpers/dateFormat'
 
 const navigation = inject(settingsSearchNavigationKey, null)
 const relativeTimeNow = useRelativeTimeClock()
@@ -432,8 +432,7 @@ async function toggleActivity() {
 }
 
 function dateLabel(timestamp) {
-  return formatDateTime(timestamp, locale.value, store.getters.getDateFormat,
-    { dateStyle: 'medium' }, { timeStyle: 'medium' }, store.getters.getTimeFormat)
+  return formatMediumDateTime(timestamp, locale.value, store.getters.getDateFormat, store.getters.getTimeFormat, 'medium')
 }
 
 async function refresh() {

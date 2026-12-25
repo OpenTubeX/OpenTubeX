@@ -236,7 +236,7 @@ import FtLoader from '../../FtLoader/FtLoader.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
 
 import { useRelativeTimeClock } from '../../../composables/useRelativeTimeClock'
-import { formatDateTime } from '../../../helpers/dateFormat'
+import { formatMediumDateTime } from '../../../helpers/dateFormat'
 import { SyncServerClient } from '../../../helpers/sync-server'
 import { isSessionExpiredError } from '../../../helpers/sync-server-errors'
 import {
@@ -297,14 +297,7 @@ function client(token = props.token) {
 }
 
 function dateLabel(timestamp) {
-  return formatDateTime(
-    timestamp,
-    locale.value,
-    dateFormat.value,
-    { dateStyle: 'medium' },
-    { timeStyle: 'medium' },
-    timeFormat.value
-  )
+  return formatMediumDateTime(timestamp, locale.value, dateFormat.value, timeFormat.value, 'medium')
 }
 
 function relativeDateLabel(timestamp) {
