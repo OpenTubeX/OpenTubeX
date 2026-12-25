@@ -261,17 +261,9 @@
                 @click="refreshRecommendations"
               />
               <HomeRecommendationOptions
-                :exploration="recommendationExploration"
-                :hide-saved="recommendationHideSaved"
-                :hide-music="recommendationHideMusic"
-                :hide-subscribed="recommendationHideSubscribed"
                 :full="sectionShownInFull('recommendations')"
                 :full-locked="onlySection"
                 @update:full="setSectionShownInFull('recommendations', $event)"
-                @update:exploration="setRecommendationExploration"
-                @update:hide-saved="setRecommendationHideSaved"
-                @update:hide-music="setRecommendationHideMusic"
-                @update:hide-subscribed="setRecommendationHideSubscribed"
                 @reset="resetRecommendations"
                 @disable="setRecommendationsEnabled(false)"
               />
@@ -934,14 +926,6 @@ const {
   recommendations,
   refresh: refreshRecommendations,
   setEnabled: setRecommendationsEnabled,
-  exploration: recommendationExploration,
-  setExploration: setRecommendationExploration,
-  hideSaved: recommendationHideSaved,
-  setHideSaved: setRecommendationHideSaved,
-  hideMusic: recommendationHideMusic,
-  setHideMusic: setRecommendationHideMusic,
-  hideSubscribed: recommendationHideSubscribed,
-  setHideSubscribed: setRecommendationHideSubscribed,
   reset: resetRecommendations,
   feedback: recommendationFeedback,
   recordImpression: recordRecommendationImpression,

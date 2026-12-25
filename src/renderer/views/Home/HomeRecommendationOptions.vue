@@ -50,7 +50,7 @@
                   :value="choice.value"
                   :checked="exploration === choice.value"
                   :aria-describedby="`${id}-description-${choice.value}`"
-                  @change="emit('update:exploration', choice.value)"
+                  @change="exploration = choice.value"
                 >
                 <span>
                   <FtIcon
@@ -95,7 +95,7 @@
                   :name="`${id}-saved`"
                   :value="choice.value"
                   :checked="hideSaved === choice.value"
-                  @change="emit('update:hideSaved', choice.value)"
+                  @change="hideSaved = choice.value"
                 >
                 <span>
                   <FtIcon
@@ -133,7 +133,7 @@
               compact
               trailing
               controlled
-              @change="value => emit('update:hideMusic', value)"
+              @change="hideMusic = $event"
             />
             <FtToggleSwitch
               :label="t('Home Page.Hide subscribed channels')"
@@ -143,7 +143,7 @@
               compact
               trailing
               controlled
-              @change="value => emit('update:hideSubscribed', value)"
+              @change="hideSubscribed = $event"
             />
           </div>
           <div class="recommendationSettingsActions">
@@ -181,18 +181,19 @@ import { useI18n } from 'vue-i18n'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
 import RecommendationOptionsSheet from '../../components/RecommendationOptionsSheet.vue'
+import { useSetting } from '../../composables/useSetting'
 
 defineProps({
-  exploration: { type: Number, required: true },
-  hideSaved: { type: String, required: true },
-  hideMusic: { type: Boolean, required: true },
-  hideSubscribed: { type: Boolean, required: true },
   /** Whether the overview shows the whole feed instead of a row */
   full: { type: Boolean, required: true },
   /** Home shows only this section, which then always shows in full */
   fullLocked: { type: Boolean, default: false },
 })
-const emit = defineEmits(['update:full', 'update:exploration', 'update:hideSaved', 'update:hideMusic', 'update:hideSubscribed', 'reset', 'disable'])
+const emit = defineEmits(['update:full', 'reset', 'disable'])
+const exploration = useSetting('recommendationExploration')
+const hideSaved = useSetting('hideSavedRecommendations')
+const hideMusic = useSetting('hideMusicInRecommendations')
+const hideSubscribed = useSetting('hideSubscribedInRecommendations')
 const { t } = useI18n()
 const id = useId()
 const sheet = useTemplateRef('sheet')
