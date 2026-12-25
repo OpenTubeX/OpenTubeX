@@ -34,7 +34,7 @@ const props = defineProps({
   variant: {
     type: String,
     default: '',
-    validator: value => ['', 'filled', 'tonal', 'outlined', 'text', 'elevated'].includes(value)
+    validator: value => ['', 'filled', 'tonal', 'outlined', 'text'].includes(value)
   },
   shape: {
     type: String,
@@ -44,7 +44,7 @@ const props = defineProps({
   size: {
     type: String,
     default: 'small',
-    validator: value => ['extra-small', 'small', 'medium', 'large', 'extra-large'].includes(value)
+    validator: value => ['extra-small', 'small', 'medium'].includes(value)
   },
   selected: {
     type: Boolean,

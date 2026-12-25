@@ -119,8 +119,6 @@ function startApp() {
         })
       })
     : null
-  // Prevent an unhandled rejection if the earlier Promise.all takes another turn.
-  androidDatastoresReady?.catch(() => {})
   // The subscription cache is the other large read before the app shows. It
   // needs neither the settings nor the profiles, and IndexedDB reads the compact
   // startup snapshot while the native datastores read theirs.
