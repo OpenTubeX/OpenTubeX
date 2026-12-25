@@ -1227,6 +1227,10 @@ Settings:
       On Window Hide: Quando la finestra perde lo stato attivo o si passa a un'altra finestra
       Wayland Minimize Unsupported: Wayland non segnala alle app quando una finestra viene ridotta a icona, quindi questa condizione non è disponibile. Usa invece "Quando la finestra perde lo stato attivo o si passa a un'altra finestra", che comprende anche la riduzione a icona.
       On Tab Change Mini Player: Cambiando scheda viene invece mostrato il mini lettore. Per usare questa opzione, disattiva «Continua la riproduzione dopo aver lasciato un video».
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Pulsanti di Picture-in-Picture"
+      Previous and Next: "Video precedente e successivo"
+      Rewind and Fast Forward: "Riavvolgi e avanti veloce"
     Keep Playing After Leaving Video: Continua la riproduzione dopo aver lasciato un video
     Keep Player Visible When Scrolling: Mantieni visibile il lettore durante lo scorrimento
     Keep Player Visible When Scrolling Tooltip: "Il lettore viene fissato solo finché occupa al massimo metà dell'altezza della finestra. Altrimenti, ad esempio sui telefoni in orizzontale o nelle finestre larghe, viene mostrato il mini lettore."
@@ -2237,6 +2241,8 @@ Settings:
       Default Playback Rate: "velocità, più veloce, più lento"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, picture in picture, finestra mobile, mini player"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, picture in picture, finestra mobile"
       Normalize Loudness: "volume, alto, basso, audio"
     Privacy Settings:
       Remember History: "cronologia visualizzazioni, tracciamento, privacy"
@@ -3140,6 +3146,7 @@ Tooltips:
     Pause on Stream Recovery: "Quando lo stream video non riesce e il lettore lo ricarica o passa a un altro formato o motore, la riproduzione viene messa in pausa e l'errore rimane nella parte superiore del lettore finché non lo chiudi. Se disattivato, la riproduzione continua e l'errore appare brevemente come notifica."
     Pause When Muted: "Mette in pausa il video quando ne disattivi l'audio o abbassi il volume a 0 e lo riprende quando alzi di nuovo il volume. Su Android e iOS vale anche per il volume multimediale del dispositivo."
     Continue Playback When Screen Is Locked: 'Mantiene l’audio in riproduzione in background e fornisce i controlli multimediali di Android. Disattiva questa opzione per mettere in pausa quando l’app non è più visibile.'
+    Picture in Picture Buttons: "I pulsanti accanto a Riproduci e Pausa. Se non sono disponibili per un video, compaiono gli altri."
     Switch to Audio in Background: 'Riproduce i formati audio mentre l’app è in background o lo schermo è spento, risparmiando dati e batteria. Il Picture-in-Picture mantiene il video. Il video torna quando riapri l’app. Richiede di continuare la riproduzione con lo schermo bloccato.'
     Ignore Headphone Controls: 'Ignora i comandi di riproduzione, pausa e salto provenienti da dispositivi Bluetooth, cuffie con filo e tasti multimediali delle tastiere, così i tocchi accidentali sugli auricolari non interrompono la riproduzione. I controlli nell''app e nella notifica multimediale continuano a funzionare.'
     Pause When Headphones Disconnect: 'Mette in pausa la riproduzione quando il dispositivo Bluetooth o le cuffie con cavo che riproducono l''audio si scollegano, invece di continuare sull''altoparlante.'

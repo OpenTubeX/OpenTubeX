@@ -1227,6 +1227,10 @@ Settings:
       On Window Hide: Amikor az ablak elveszti a fókuszt, vagy másik ablakra vált
       Wayland Minimize Unsupported: A Wayland nem jelzi az alkalmazásoknak az ablak kis méretűre állítását, ezért ez az eseményindító nem érhető el. Használja helyette az „Amikor az ablak elveszti a fókuszt, vagy másik ablakra vált” lehetőséget, amely a kis méretűre állítást is lefedi.
       On Tab Change Mini Player: Lapváltáskor helyette a minilejátszó jelenik meg. A használatához kapcsolja ki a(z) „Lejátszás folytatása a videó elhagyása után” beállítást.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "A Kép a képben mód gombjai"
+      Previous and Next: "Előző és következő videó"
+      Rewind and Fast Forward: "Visszatekerés és előretekerés"
     Keep Playing After Leaving Video: Lejátszás folytatása a videó elhagyása után
     Keep Player Visible When Scrolling: Lejátszó láthatóan tartása görgetéskor
     Keep Player Visible When Scrolling Tooltip: A lejátszó csak akkor rögzül, ha legfeljebb az ablak magasságának felét foglalja el. Ellenkező esetben, például fekvő tájolású telefonokon vagy széles ablakokban, helyette a minilejátszó jelenik meg.
@@ -2237,6 +2241,8 @@ Settings:
       Default Playback Rate: "sebesség, gyorsabb, lassabb"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, kép a képben, lebegő ablak, minilejátszó"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, kép a képben, lebegő ablak"
       Normalize Loudness: "hangerő, hangos, halk"
     Privacy Settings:
       Remember History: "megtekintési előzmények, követés, adatvédelem"
@@ -3141,6 +3147,7 @@ Tooltips:
     Pause on Stream Recovery: "Ha a videostream meghiúsul, és a lejátszó újratölti, vagy másik formátumra vagy motorra vált, a lejátszás szünetel, és a hiba a lejátszó tetején marad, amíg el nem veted. Kikapcsolva a lejátszás folytatódik, és a hiba röviden értesítésként jelenik meg."
     Pause When Muted: "Szünetelteti a videót, amikor elnémítod vagy 0-ra veszed a hangerőt, és folytatja, amikor újra felhangosítod. Androidon és iOS-en ez az eszköz médiahangerejére is vonatkozik."
     Continue Playback When Screen Is Locked: 'A háttérben folytatja a hang lejátszását, és Android-médiavezérlőket biztosít. Kapcsold ki, ha az alkalmazás elrejtésekor szüneteltetni szeretnéd a lejátszást.'
+    Picture in Picture Buttons: "A Lejátszás és a Szünet melletti gombok. Ha egy videónál nem érhetők el, helyettük a többi jelenik meg."
     Switch to Audio in Background: 'Hangformátumokat játszik le, amíg az alkalmazás a háttérben fut, vagy a képernyő ki van kapcsolva, így adatot és akkumulátort takarít meg. A kép a képben mód megtartja a videót. A videó visszatér, amikor újra megnyitod az alkalmazást. A lejátszás folytatása szükséges zárolt képernyőnél.'
     Ignore Headphone Controls: 'Figyelmen kívül hagyja a Bluetooth-eszközök, a vezetékes fejhallgatók és a billentyűzetek médiabillentyűinek lejátszás, szünet és ugrás parancsait, hogy a fülhallgató véletlen megérintése ne szakítsa meg a lejátszást. Az alkalmazás és a médiaértesítés vezérlői továbbra is működnek.'
     Pause When Headphones Disconnect: 'Szünetelteti a lejátszást, ha a hangot lejátszó Bluetooth-eszköz vagy vezetékes fejhallgató leválik, ahelyett hogy a hangszórón folytatná.'

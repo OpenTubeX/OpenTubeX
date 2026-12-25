@@ -160,6 +160,7 @@ for (const eventFirst of [false, true]) {
       addAudioOutputLostListener: async () => () => {},
       setAndroidMediaButtonsIgnored: () => {},
       setAndroidMediaNotificationButtons: () => {},
+      setAndroidPictureInPictureButtons: () => {},
       AppShortcuts: { addListener: async () => ({ remove() {} }) },
       syncHomeWidgets: () => () => {},
       watch: () => () => {},

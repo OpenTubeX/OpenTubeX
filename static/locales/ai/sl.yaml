@@ -1430,6 +1430,10 @@ Settings:
       On Window Hide: Ko okno izgubi žarišče ali preklopite drugam
       Wayland Minimize Unsupported: Wayland aplikacijam ne sporoča pomanjšanja okna, zato ta sprožilec ni na voljo. Namesto tega uporabite »Ko okno izgubi žarišče ali preklopite drugam«, kar velja tudi za pomanjšanje.
       On Tab Change Mini Player: Ob preklopu med zavihki se namesto tega prikaže mini predvajalnik. Če želite uporabiti to možnost, izklopite »Po odhodu z videoposnetka nadaljuj predvajanje«.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Gumbi slike v sliki"
+      Previous and Next: "Prejšnji in naslednji videoposnetek"
+      Rewind and Fast Forward: "Previj nazaj in naprej"
     Keep Playing After Leaving Video: Po odhodu z videoposnetka nadaljuj predvajanje
     Keep Player Visible When Scrolling: Ohrani predvajalnik viden med pomikanjem
     Keep Player Visible When Scrolling Tooltip: Predvajalnik se pripne le, dokler zavzema največ polovico višine okna. Sicer, na primer na telefonih v ležeči postavitvi ali v širokih oknih, se namesto tega prikaže mini predvajalnik.
@@ -2566,6 +2570,8 @@ Settings:
       Default Playback Rate: "hitrost, hitreje, počasneje"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, plavajoče okno, mini predvajalnik, slika v sliki"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, plavajoče okno, slika v sliki"
       Normalize Loudness: "glasnost, glasno, tiho"
     Privacy Settings:
       Remember History: "zgodovina ogledov, sledenje, zasebnost"
@@ -3647,6 +3653,7 @@ Tooltips:
     Pause on Stream Recovery: "Ko video pretok ne uspe in predvajalnik ga znova naloži ali preklopi na drug format ali pogon, se predvajanje začasno ustavi, napaka pa ostane na vrhu predvajalnika, dokler je ne opustite. Ko je izklopljeno, se predvajanje nadaljuje, napaka pa se na kratko prikaže kot obvestilo."
     Pause When Muted: "Začasno ustavi videoposnetek, ko ga utišate ali znižate glasnost na 0, in ga nadaljuje, ko glasnost znova povišate. V Androidu in iOS-u to velja tudi za glasnost predstavnosti naprave."
     Continue Playback When Screen Is Locked: 'Nadaljuje predvajanje zvoka v ozadju in omogoča predstavnostne kontrolnike Android. Izklopite, da se predvajanje začasno ustavi, ko aplikacija ni več vidna.'
+    Picture in Picture Buttons: "Gumbi ob predvajanju in premoru. Če za videoposnetek niso na voljo, se namesto njih prikažejo drugi."
     Switch to Audio in Background: 'Predvaja zvočne formate, ko aplikacija teče v ozadju ali je zaslon izklopljen, kar varčuje s podatki in baterijo. Slika v sliki ohrani videoposnetek. Videoposnetek se vrne, ko znova odprete aplikacijo. Zahteva nadaljevanje predvajanja pri zaklenjenem zaslonu.'
     Ignore Headphone Controls: 'Prezre ukaze za predvajanje, premor in preskok iz naprav Bluetooth, žičnih slušalk in predstavnostnih tipk na tipkovnicah, da nenamerni dotiki slušalk ne prekinejo predvajanja. Kontrolniki v aplikaciji in v obvestilu o predstavnosti še naprej delujejo.'
     Pause When Headphones Disconnect: 'Začasno ustavi predvajanje, ko se naprava Bluetooth ali žične slušalke, ki predvajajo zvok, odklopijo, namesto da bi se predvajanje nadaljevalo prek zvočnika.'

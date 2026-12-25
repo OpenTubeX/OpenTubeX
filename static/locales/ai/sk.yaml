@@ -1227,6 +1227,10 @@ Settings:
       On Window Hide: Keď okno stratí zameranie alebo sa prepnete inam
       Wayland Minimize Unsupported: Wayland neoznamuje aplikáciám minimalizovanie okna, preto táto možnosť nie je dostupná. Použite možnosť „Keď okno stratí zameranie alebo sa prepnete inam“, ktorá zahŕňa aj minimalizovanie.
       On Tab Change Mini Player: Pri prepnutí karty sa namiesto toho zobrazí miniatúrny prehrávač. Ak to chcete použiť, vypnite „Po opustení videa pokračovať v prehrávaní“.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Tlačidlá obrazu v obraze"
+      Previous and Next: "Predchádzajúce a nasledujúce video"
+      Rewind and Fast Forward: "Pretočiť späť a dopredu"
     Keep Playing After Leaving Video: Po opustení videa pokračovať v prehrávaní
     Keep Player Visible When Scrolling: Pri posúvaní ponechať prehrávač viditeľný
     Keep Player Visible When Scrolling Tooltip: Prehrávač sa pripne len vtedy, keď zaberá najviac polovicu výšky okna. Inak, napríklad na telefónoch na šírku alebo v širokých oknách, sa namiesto toho zobrazí miniprehrávač.
@@ -2237,6 +2241,8 @@ Settings:
       Default Playback Rate: "rýchlosť, rýchlejšie, pomalšie, zrýchlenie"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, obraz v obraze, plávajúce okno, miniprehrávač"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, obraz v obraze, plávajúce okno"
       Normalize Loudness: "hlasitosť, nahlas, potichu, vyrovnanie hlasitosti"
     Privacy Settings:
       Remember History: "história pozerania, sledovanie, súkromie"
@@ -3140,6 +3146,7 @@ Tooltips:
     Pause on Stream Recovery: "Keď video stream zlyhá a prehrávač ho znova načíta alebo prepne na iný formát či engine, prehrávanie sa pozastaví a chyba zostane v hornej časti prehrávača, kým ju nezavriete. Keď je vypnuté, prehrávanie pokračuje a chyba sa krátko zobrazí ako upozornenie."
     Pause When Muted: "Pozastaví video, keď ho stlmíte alebo znížite hlasitosť na 0, a obnoví ho, keď hlasitosť znova zvýšite. V systémoch Android a iOS to platí aj pre hlasitosť médií zariadenia."
     Continue Playback When Screen Is Locked: 'Ponechá zvuk prehrávať na pozadí a poskytne ovládanie médií systému Android. Vypnutím sa prehrávanie pozastaví, keď aplikácia prestane byť viditeľná.'
+    Picture in Picture Buttons: "Tlačidlá vedľa prehrávania a pozastavenia. Ak pre video nie sú dostupné, namiesto nich sa zobrazia tie druhé."
     Switch to Audio in Background: 'Prehráva zvukové formáty, keď aplikácia beží na pozadí alebo je obrazovka vypnutá, čo šetrí dáta aj batériu. Obraz v obraze video zachová. Video sa vráti, keď aplikáciu znova otvoríte. Vyžaduje pokračovanie prehrávania pri zamknutej obrazovke.'
     Ignore Headphone Controls: 'Ignoruje príkazy na prehrávanie, pozastavenie a preskočenie z Bluetooth zariadení, káblových slúchadiel a multimediálnych klávesov na klávesniciach, aby náhodné ťuknutia na slúchadlá neprerušili prehrávanie. Ovládanie v aplikácii a v mediálnom upozornení naďalej funguje.'
     Pause When Headphones Disconnect: 'Pozastaví prehrávanie, keď sa odpojí zariadenie Bluetooth alebo káblové slúchadlá, ktoré prehrávajú zvuk, namiesto pokračovania v reproduktore.'

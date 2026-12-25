@@ -1239,6 +1239,10 @@ Settings:
       On Window Hide: Wanneer het venster de focus verliest of je naar een ander venster gaat
       Wayland Minimize Unsupported: Wayland meldt het minimaliseren van vensters niet aan apps, waardoor deze trigger niet beschikbaar is. Gebruik in plaats daarvan "Wanneer het venster de focus verliest of je naar een ander venster gaat". Dit geldt ook voor minimaliseren.
       On Tab Change Mini Player: Bij wisselen van tabblad verschijnt in plaats daarvan de minispeler. Schakel ‘Blijven afspelen na het verlaten van een video’ uit om dit te gebruiken.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Beeld-in-beeld-knoppen"
+      Previous and Next: "Vorige en volgende video"
+      Rewind and Fast Forward: "Terug- en vooruitspoelen"
     Keep Playing After Leaving Video: Blijven afspelen na het verlaten van een video
     Keep Player Visible When Scrolling: Speler zichtbaar houden bij scrollen
     Keep Player Visible When Scrolling Tooltip: De speler wordt alleen vastgezet zolang die hoogstens de helft van de vensterhoogte inneemt. Anders, zoals op telefoons in liggende stand of in brede vensters, wordt in plaats daarvan de minispeler getoond.
@@ -2274,6 +2278,8 @@ Settings:
       Default Playback Rate: "snelheid, afspeelsnelheid, sneller, langzamer"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, beeld-in-beeld, zwevend venster, minispeler"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, beeld-in-beeld, zwevend venster"
       Normalize Loudness: "volume, geluidssterkte, luid, zacht"
     Privacy Settings:
       Remember History: "kijkgeschiedenis, tracking, volgen, privacy"
@@ -3209,6 +3215,7 @@ Tooltips:
     Pause on Stream Recovery: "Wanneer de videostream mislukt en de speler deze opnieuw laadt of overschakelt naar een ander formaat of een andere engine, wordt het afspelen gepauzeerd en blijft de fout bovenaan de speler staan tot je deze sluit. Indien uitgeschakeld, gaat het afspelen door en verschijnt de fout kort als melding."
     Pause When Muted: "Pauzeert de video wanneer je het geluid dempt of het volume naar 0 zet, en hervat hem wanneer je het volume weer verhoogt. Op Android en iOS geldt dit ook voor het mediavolume van het apparaat."
     Continue Playback When Screen Is Locked: 'Blijft audio op de achtergrond afspelen en biedt Android-mediabediening. Schakel dit uit om te pauzeren wanneer de app niet meer zichtbaar is.'
+    Picture in Picture Buttons: "De knoppen naast Afspelen en Pauzeren. Als ze voor een video niet beschikbaar zijn, verschijnen de andere."
     Switch to Audio in Background: 'Speelt audioformaten af terwijl de app op de achtergrond draait of het scherm uit is, wat data en batterij bespaart. Beeld-in-beeld behoudt de video. De video komt terug als je de app weer opent. Vereist dat het afspelen doorgaat als het scherm vergrendeld is.'
     Ignore Headphone Controls: 'Negeert afspeel-, pauzeer- en overslaanopdrachten van Bluetooth-apparaten, bedrade koptelefoons en mediatoetsen op toetsenborden, zodat per ongeluk tikken op oordopjes het afspelen niet onderbreekt. Bediening in de app en in de mediamelding blijft werken.'
     Pause When Headphones Disconnect: 'Pauzeert het afspelen wanneer het Bluetooth-apparaat of de bekabelde koptelefoon waarop het geluid speelt, wordt losgekoppeld, in plaats van verder te spelen via de luidspreker.'

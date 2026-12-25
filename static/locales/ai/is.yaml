@@ -1230,6 +1230,10 @@ Settings:
       On Window Hide: Þegar glugginn missir fókus eða skipt er frá honum
       Wayland Minimize Unsupported: Wayland tilkynnir forritum ekki þegar gluggi er lágmarkaður, svo þessi kveikja er ekki tiltæk. Notaðu "Þegar glugginn missir fókus eða skipt er frá honum" í staðinn. Sú stilling nær einnig yfir lágmörkun.
       On Tab Change Mini Player: Þegar skipt er um flipa birtist smáspilarinn í staðinn. Til að nota þetta skaltu slökkva á „Halda spilun áfram eftir að farið er úr myndskeiði“.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Hnappar í mynd-í-mynd"
+      Previous and Next: "Fyrra og næsta myndskeið"
+      Rewind and Fast Forward: "Spóla til baka og áfram"
     Keep Playing After Leaving Video: Halda spilun áfram eftir að farið er úr myndskeiði
     Keep Player Visible When Scrolling: Halda spilaranum sýnilegum þegar skrunað er
     Keep Player Visible When Scrolling Tooltip: Spilarinn er aðeins festur á meðan hann tekur að hámarki helming af hæð gluggans. Annars, t.d. í símum í láréttri stöðu eða í breiðum gluggum, birtist smáspilarinn í staðinn.
@@ -2244,6 +2248,8 @@ Settings:
       Default Playback Rate: "hraði, hraðar, hægar"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, mynd í mynd, fljótandi gluggi, smáspilari"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, mynd í mynd, fljótandi gluggi"
       Normalize Loudness: "hljóðstyrkur, hátt, lágt"
     Privacy Settings:
       Remember History: "áhorfsferill, rakning, persónuvernd"
@@ -3157,6 +3163,7 @@ Tooltips:
     Pause on Stream Recovery: "Þegar myndstreymið bregst og spilarinn endurhleður það eða skiptir yfir í annað snið eða aðra vél er gert hlé á spilun og villan helst efst í spilaranum þar til þú lokar henni. Þegar slökkt er á þessu heldur spilun áfram og villan birtist stuttlega sem tilkynning."
     Pause When Muted: "Gerir hlé á myndskeiðinu þegar þú tekur hljóðið af eða lækkar hljóðstyrkinn í 0 og heldur áfram þegar þú hækkar hljóðstyrkinn aftur. Í Android og iOS gildir þetta líka um margmiðlunarhljóðstyrk tækisins."
     Continue Playback When Screen Is Locked: 'Heldur hljóði í spilun í bakgrunni og birtir miðlunarstýringar Android. Slökktu á þessu til að gera hlé þegar forritið er ekki lengur sýnilegt.'
+    Picture in Picture Buttons: "Hnapparnir við hliðina á Spila og Gera hlé. Ef þeir eru ekki í boði fyrir myndskeið birtast hinir í staðinn."
     Switch to Audio in Background: 'Spilar hljóðsnið á meðan forritið er í bakgrunni eða slökkt er á skjánum, sem sparar gögn og rafhlöðu. Mynd í mynd heldur myndskeiðinu. Myndskeiðið kemur aftur þegar þú opnar forritið á ný. Krefst þess að spilun haldi áfram þegar skjárinn er læstur.'
     Ignore Headphone Controls: 'Hunsar skipanir um spilun, hlé og að sleppa frá Bluetooth-tækjum, heyrnartólum með snúru og margmiðlunarlyklum á lyklaborðum, svo að óviljandi snerting á heyrnartólum trufli ekki spilun. Stýringar í forritinu og í margmiðlunartilkynningunni virka áfram.'
     Pause When Headphones Disconnect: 'Gerir hlé á spilun þegar Bluetooth-tækið eða snúrutengdu heyrnartólin sem spila hljóðið aftengjast, í stað þess að halda áfram í hátalaranum.'

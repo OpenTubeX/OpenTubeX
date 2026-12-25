@@ -19,6 +19,7 @@ export const SYNC_SETTING_LABELS = {
   autoplayCommentAnimations: 'Settings.General Settings.Autoplay Comment Animations.Label',
   autoOpenChapters: 'Settings.Player Settings.Automatically Open Chapters',
   autoPictureInPictureTriggers: 'Settings.Player Settings.Auto Picture in Picture.Auto Picture in Picture',
+  pictureInPictureButtons: 'Settings.Player Settings.Picture in Picture Buttons.Picture in Picture Buttons',
   autoUpdateChannelAudioTracks: 'Settings.Channel Settings.Auto Save Audio Track',
   autoUpdateChannelPlaybackSpeeds: 'Settings.Channel Settings.Auto Save Playback Speed',
   autoUpdateChannelSubtitlesStates: 'Settings.Channel Settings.Auto Save Subtitles State',
@@ -662,6 +663,7 @@ export const SYNC_SETTING_VALUE_LABELS = {
   },
   fullscreenLandscapeRotation: { always: `${player}Landscape Rotation Modes.Always`, button: `${player}Landscape Rotation Modes.Fullscreen Button`, never: `${player}Landscape Rotation Modes.Never` },
   gridColumns: { 0: `${general}Grid Columns.Auto` },
+  pictureInPictureButtons: { previousNext: `${player}Picture in Picture Buttons.Previous and Next`, seek: `${player}Picture in Picture Buttons.Rewind and Fast Forward` },
   linkUnderline: { hover: `${general}Link Underlines.On Hover`, never: `${general}Link Underlines.Never`, always: `${general}Link Underlines.Always` },
   listType: { grid: `${general}Video View Type.Grid`, fullWidth: `${general}Video View Type.Full Width`, list: `${general}Video View Type.List` },
   ...Object.fromEntries(LIST_TYPE_PAGES.map(page => [page.settingId, {

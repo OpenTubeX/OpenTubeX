@@ -1228,6 +1228,10 @@ Settings:
       On Window Hide: Leihoak fokua galtzean edo beste leiho batera aldatzean
       Wayland Minimize Unsupported: Waylandek ez die aplikazioei jakinarazten leihoa minimizatzen denean; beraz, abiarazle hau ez dago erabilgarri. Erabili "Leihoak fokua galtzean edo beste leiho batera aldatzean" aukera, minimizatzea ere barne hartzen baitu.
       On Tab Change Mini Player: Fitxaz aldatzean minierreproduzigailua erakusten da horren ordez. Hau erabiltzeko, desaktibatu «Jarraitu erreproduzitzen bideo batetik irtetean».
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Picture-in-Picture moduko botoiak"
+      Previous and Next: "Aurreko eta hurrengo bideoa"
+      Rewind and Fast Forward: "Atzeratu eta aurreratu"
     Keep Playing After Leaving Video: Jarraitu erreproduzitzen bideo batetik irtetean
     Keep Player Visible When Scrolling: Mantendu erreproduzigailua ikusgai korritzean
     Keep Player Visible When Scrolling Tooltip: Erreproduzigailua leihoaren altueraren erdia gehienez hartzen duen bitartean bakarrik ainguratzen da. Bestela, adibidez telefonoetan horizontalean edo leiho zabaletan, mini erreproduzigailua erakusten da horren ordez.
@@ -2238,6 +2242,8 @@ Settings:
       Default Playback Rate: "abiadura, azkarrago, motelago"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, leiho flotagarria, irudia irudian, mini erreproduzitzailea"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, leiho flotagarria, irudia irudian"
       Normalize Loudness: "bolumena, ozen, isil, soinua"
     Privacy Settings:
       Remember History: "ikusitakoen historia, jarraipena, pribatutasuna"
@@ -3151,6 +3157,7 @@ Tooltips:
     Pause on Stream Recovery: "Bideo-jarioak huts egiten duenean eta erreproduzigailuak berriro kargatzen duenean edo beste formatu edo motor batera aldatzen denean, erreprodukzioa pausatu egiten da eta errorea erreproduzigailuaren goialdean geratzen da baztertu arte. Desgaituta badago, erreprodukzioak jarraitzen du eta errorea jakinarazpen gisa agertzen da laburki."
     Pause When Muted: "Bideoa pausatzen du isilarazten duzunean edo bolumena 0ra jaisten duzunean, eta berriro abiarazten du bolumena berriro igotzen duzunean. Android-en eta iOS-en, gailuaren multimedia-bolumenari ere aplikatzen zaio."
     Continue Playback When Screen Is Locked: 'Audioa atzeko planoan erreproduzitzen mantentzen du eta Android multimedia-kontrolak eskaintzen ditu. Desaktibatu aplikazioa ikusgai ez dagoenean erreprodukzioa pausatzeko.'
+    Picture in Picture Buttons: "Erreproduzitu eta Pausatu ondoko botoiak. Bideo baterako erabilgarri ez badaude, besteak agertzen dira."
     Switch to Audio in Background: 'Audio-formatuak erreproduzitzen ditu aplikazioa atzeko planoan dagoen bitartean edo pantaila itzalita dagoenean, eta horrela datuak eta bateria aurrezten ditu. Irudia irudian moduak bideoa mantentzen du. Bideoa itzultzen da aplikazioa berriro irekitzean. Pantaila blokeatuta dagoenean erreprodukzioarekin jarraitzea eskatzen du.'
     Ignore Headphone Controls: 'Bluetooth gailuetatik, kabledun entzungailuetatik eta teklatuetako multimedia-tekletatik datozen erreprodukzio-, pausa- eta saltatze-aginduei ez die jaramonik egiten, entzungailuetan nahi gabe sakatzeak erreprodukzioa eten ez dezan. Aplikazioko eta multimedia-jakinarazpeneko kontrolek funtzionatzen jarraitzen dute.'
     Pause When Headphones Disconnect: 'Erreprodukzioa pausatzen du audioa erreproduzitzen ari den Bluetooth gailua edo kable bidezko entzungailuak deskonektatzean, bozgorailuan jarraitu beharrean.'

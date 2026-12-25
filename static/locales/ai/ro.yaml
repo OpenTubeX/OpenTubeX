@@ -1227,6 +1227,10 @@ Settings:
       On Window Hide: Când fereastra pierde focalizarea sau se trece la alta
       Wayland Minimize Unsupported: Wayland nu raportează aplicațiilor minimizarea ferestrelor, deci acest declanșator nu este disponibil. Folosiți în schimb „Când fereastra pierde focalizarea sau se trece la alta”, opțiune care acoperă și minimizarea.
       On Tab Change Mini Player: La schimbarea filelor se afișează în schimb miniplayerul. Pentru a folosi această opțiune, dezactivează „Continuă redarea după părăsirea unui videoclip”.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Butoane pentru Imagine în imagine"
+      Previous and Next: "Videoclipul anterior și următor"
+      Rewind and Fast Forward: "Derulează înapoi și înainte"
     Keep Playing After Leaving Video: Continuă redarea după părăsirea unui videoclip
     Keep Player Visible When Scrolling: Păstrează playerul vizibil la derulare
     Keep Player Visible When Scrolling Tooltip: Playerul este fixat doar cât timp ocupă cel mult jumătate din înălțimea ferestrei. Altfel, de exemplu pe telefoane în modul peisaj sau în ferestre late, se afișează în schimb mini playerul.
@@ -2239,6 +2243,8 @@ Settings:
       Default Playback Rate: "viteză, mai repede, mai încet"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, imagine în imagine, fereastră plutitoare, mini player"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, imagine în imagine, fereastră plutitoare"
       Normalize Loudness: "volum, tare, încet, nivel sonor"
     Privacy Settings:
       Remember History: "istoric de vizionare, urmărire, confidențialitate"
@@ -3146,6 +3152,7 @@ Tooltips:
     Pause on Stream Recovery: "Când fluxul video eșuează și playerul îl reîncarcă sau trece la alt format sau motor, redarea este pusă pe pauză, iar eroarea rămâne în partea de sus a playerului până când o închizi. Când este dezactivat, redarea continuă, iar eroarea apare pentru scurt timp ca notificare."
     Pause When Muted: "Întrerupe videoclipul când îi dezactivezi sunetul sau reduci volumul la 0 și îl reia când mărești din nou volumul. Pe Android și iOS, acest lucru se aplică și volumului media al dispozitivului."
     Continue Playback When Screen Is Locked: 'Menține redarea audio în fundal și oferă comenzi media Android. Dezactivează pentru a întrerupe redarea când aplicația nu mai este vizibilă.'
+    Picture in Picture Buttons: "Butoanele de lângă Redă și Pauză. Dacă nu sunt disponibile pentru un videoclip, apar celelalte."
     Switch to Audio in Background: 'Redă formate audio cât timp aplicația rulează în fundal sau ecranul este oprit, economisind date și baterie. Picture-in-Picture păstrează videoclipul. Videoclipul revine când redeschizi aplicația. Necesită continuarea redării când ecranul este blocat.'
     Ignore Headphone Controls: 'Ignoră comenzile de redare, pauză și salt de la dispozitivele Bluetooth, căștile cu fir și tastele media ale tastaturilor, astfel încât atingerile accidentale ale căștilor să nu întrerupă redarea. Comenzile din aplicație și din notificarea media funcționează în continuare.'
     Pause When Headphones Disconnect: 'Pune redarea pe pauză când dispozitivul Bluetooth sau căștile cu fir prin care se aude sunetul se deconectează, în loc să continue pe difuzor.'

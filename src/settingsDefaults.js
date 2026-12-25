@@ -56,6 +56,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     // Combinable triggers for automatically entering Picture-in-Picture: 'tab', 'minimize', 'blur'
     autoPictureInPictureTriggers: [],
     mobileAutoPictureInPicture: true,
+    // The buttons beside play and pause in Android's Picture-in-Picture window: 'previousNext' or 'seek'
+    pictureInPictureButtons: 'previousNext',
     // Scrolling past the player pins it at the top when there is room and docks it into the mini player otherwise
     keepPlayerVisibleOnScroll: true,
     // The controls of the floating mini player and of the phone mini player bar

@@ -1228,6 +1228,10 @@ Settings:
       On Window Hide: Når vinduet mister fokus eller du bytter til et annet vindu
       Wayland Minimize Unsupported: Wayland varsler ikke programmer når vinduer minimeres, så denne utløseren er utilgjengelig. Bruk «Når vinduet mister fokus eller du bytter til et annet vindu» i stedet. Dette gjelder også ved minimering.
       On Tab Change Mini Player: Ved bytte av fane vises minispilleren i stedet. For å bruke dette, slå av «Fortsett avspilling etter at du forlater en video».
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Knapper i bilde-i-bilde"
+      Previous and Next: "Forrige og neste video"
+      Rewind and Fast Forward: "Spol tilbake og fremover"
     Keep Playing After Leaving Video: Fortsett avspilling etter at du forlater en video
     Keep Player Visible When Scrolling: Hold avspilleren synlig når du ruller
     Keep Player Visible When Scrolling Tooltip: Avspilleren festes bare så lenge den tar opp høyst halvparten av vinduets høyde. Ellers, for eksempel på telefoner i liggende modus eller i brede vinduer, vises miniavspilleren i stedet.
@@ -2238,6 +2242,8 @@ Settings:
       Default Playback Rate: "hastighet, fart, raskere, saktere"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, bilde-i-bilde, flytende vindu, minispiller"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, bilde-i-bilde, flytende vindu"
       Normalize Loudness: "volum, lydstyrke, høyt, lavt"
     Privacy Settings:
       Remember History: "visningshistorikk, sporing, personvern"
@@ -3146,6 +3152,7 @@ Tooltips:
     Pause on Stream Recovery: "Når videostrømmen feiler og spilleren laster den inn på nytt eller bytter til et annet format eller en annen motor, settes avspillingen på pause, og feilen vises øverst i spilleren til du lukker den. Når dette er slått av, fortsetter avspillingen, og feilen vises kort som et varsel."
     Pause When Muted: "Setter videoen på pause når du demper den eller skrur volumet ned til 0, og fortsetter den når du skrur volumet opp igjen. På Android og iOS gjelder dette også enhetens medievolum."
     Continue Playback When Screen Is Locked: 'Fortsetter lydavspillingen i bakgrunnen og viser Android-mediekontroller. Slå av dette for å sette på pause når appen ikke lenger er synlig.'
+    Picture in Picture Buttons: "Knappene ved siden av Spill av og Pause. Hvis de ikke er tilgjengelige for en video, vises de andre i stedet."
     Switch to Audio in Background: 'Spiller av lydformater mens appen kjører i bakgrunnen eller skjermen er av, noe som sparer data og batteri. Bilde-i-bilde beholder videoen. Videoen kommer tilbake når du åpner appen igjen. Krever at avspillingen fortsetter når skjermen er låst.'
     Ignore Headphone Controls: 'Ignorerer avspillings-, pause- og hoppekommandoer fra Bluetooth-enheter, kablede hodetelefoner og medietaster på tastaturer, slik at utilsiktede trykk på øreplugger ikke avbryter avspillingen. Kontrollene i appen og i medievarselet fungerer fortsatt.'
     Pause When Headphones Disconnect: 'Setter avspillingen på pause når Bluetooth-enheten eller de kablede hodetelefonene som spiller av lyden, kobles fra, i stedet for å fortsette i høyttaleren.'

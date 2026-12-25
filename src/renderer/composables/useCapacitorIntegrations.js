@@ -11,6 +11,7 @@ import {
   addAudioOutputLostListener,
   setAndroidMediaButtonsIgnored,
   setAndroidMediaNotificationButtons,
+  setAndroidPictureInPictureButtons,
   shouldPauseAndroidPlaybackOnAppStateChange,
 } from '../helpers/androidMediaSession'
 import { isAndroidLauncherReturnInProgress } from '../helpers/androidUi'
@@ -315,6 +316,7 @@ export function useCapacitorIntegrations({
     let stopHomeWidgetUpdates = () => {}
     let stopMediaButtonSetting = () => {}
     let stopNotificationButtonSetting = () => {}
+    let stopPictureInPictureButtonSetting = () => {}
     whenStartupSplashHidden(() => {
       if (disposed) return
       // Watch the labels rather than the locale: its messages can change
@@ -337,6 +339,11 @@ export function useCapacitorIntegrations({
       stopNotificationButtonSetting = watch(
         () => store.getters.getMediaNotificationButtons,
         setAndroidMediaNotificationButtons,
+        { immediate: true }
+      )
+      stopPictureInPictureButtonSetting = watch(
+        () => store.getters.getPictureInPictureButtons,
+        setAndroidPictureInPictureButtons,
         { immediate: true }
       )
     })
@@ -370,6 +377,7 @@ export function useCapacitorIntegrations({
       removeAudioOutputLost()
       stopMediaButtonSetting()
       stopNotificationButtonSetting()
+      stopPictureInPictureButtonSetting()
     }
   }
 

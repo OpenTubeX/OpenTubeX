@@ -1426,6 +1426,10 @@ Settings:
       On Window Hide: Langui praradus aktyvumą arba perėjus į kitą langą
       Wayland Minimize Unsupported: Wayland nepraneša programoms apie lango sumažinimą, todėl šis paleidiklis nepasiekiamas. Vietoj jo naudokite „Langui praradus aktyvumą arba perėjus į kitą langą“, nes tai taip pat apima sumažinimą.
       On Tab Change Mini Player: Perjungiant skirtukus vietoj to rodomas mini leistuvas. Norėdami tai naudoti, išjunkite „Tęsti atkūrimą išėjus iš vaizdo įrašo“.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Vaizdo vaizde režimo mygtukai"
+      Previous and Next: "Ankstesnis ir kitas vaizdo įrašas"
+      Rewind and Fast Forward: "Atsukti atgal ir prasukti pirmyn"
     Keep Playing After Leaving Video: Tęsti atkūrimą išėjus iš vaizdo įrašo
     Keep Player Visible When Scrolling: Slenkant palikti grotuvą matomą
     Keep Player Visible When Scrolling Tooltip: Grotuvas prisegamas tik tol, kol užima ne daugiau kaip pusę lango aukščio. Kitu atveju, pavyzdžiui, telefonuose gulsčiu režimu arba plačiuose languose, vietoj jo rodomas mini grotuvas.
@@ -2519,6 +2523,8 @@ Settings:
       Default Playback Rate: "greitis, greičiau, lėčiau"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, vaizdas vaizde, plaukiojantis langas, mini grotuvas"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, vaizdas vaizde, plaukiojantis langas"
       Normalize Loudness: "garsumas, garsiai, tyliai"
     Privacy Settings:
       Remember History: "žiūrėjimo istorija, sekimas, privatumas"
@@ -3568,6 +3574,7 @@ Tooltips:
     Pause on Stream Recovery: "Kai vaizdo srautas nepavyksta ir grotuvas jį įkelia iš naujo arba perjungia į kitą formatą ar variklį, atkūrimas pristabdomas, o klaida lieka grotuvo viršuje, kol ją uždarysite. Išjungus atkūrimas tęsiamas, o klaida trumpai parodoma kaip pranešimas."
     Pause When Muted: "Pristabdo vaizdo įrašą, kai jį nutildote arba sumažinate garsumą iki 0, ir tęsia, kai vėl padidinate garsumą. „Android“ ir „iOS“ sistemose tai taikoma ir įrenginio medijos garsumui."
     Continue Playback When Screen Is Locked: 'Toliau leidžia garsą fone ir pateikia „Android“ medijos valdiklius. Išjunkite, kad atkūrimas būtų pristabdytas, kai programa nebematoma.'
+    Picture in Picture Buttons: "Mygtukai šalia leidimo ir pristabdymo. Jei vaizdo įrašui jie negalimi, vietoj jų rodomi kiti."
     Switch to Audio in Background: 'Leidžia garso formatus, kol programa veikia fone arba ekranas išjungtas, taip taupydama duomenis ir bateriją. Vaizdo vaizde režimas išlaiko vaizdo įrašą. Vaizdo įrašas grįžta, kai vėl atidarote programą. Reikia, kad atkūrimas tęstųsi užrakinus ekraną.'
     Ignore Headphone Controls: 'Ignoruoja leidimo, pristabdymo ir praleidimo komandas iš Bluetooth įrenginių, laidinių ausinių ir klaviatūrų medijos klavišų, kad atsitiktiniai ausinių palietimai nenutrauktų atkūrimo. Valdikliai programoje ir medijos pranešime toliau veikia.'
     Pause When Headphones Disconnect: 'Pristabdo atkūrimą, kai atjungiamas garsą leidžiantis „Bluetooth“ įrenginys arba laidinės ausinės, užuot tęsus per garsiakalbį.'

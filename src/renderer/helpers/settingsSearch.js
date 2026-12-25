@@ -803,6 +803,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
   if (sectionType === 'player' && [
     'Ignore System Rotation Lock for Fullscreen',
     'Keep Status Bar Hidden in Fullscreen',
+    'Picture in Picture Buttons',
     'Quality Limit on Metered Networks',
     'Quality Limit While Roaming',
     'Ignore Headphone Controls',
