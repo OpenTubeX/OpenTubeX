@@ -288,10 +288,10 @@ function handleDeletePromptClick(value) {
     const profileIds = profiles.map(profile => profile._id)
 
     // Pull only the selected channels, like unsubscribing, so channels added elsewhere stay
-    store.dispatch('removeChannelFromProfiles', { channelIds, profileIds })
-    if (props.isMainProfile) {
-      mirrorYouTubeSubscription(channelIds, false)
-    }
+    const { isMainProfile } = props
+    store.dispatch('removeChannelFromProfiles', { channelIds, profileIds }).then(removed => {
+      if (removed && isMainProfile) mirrorYouTubeSubscription(channelIds, false)
+    })
 
     showToast({ message: t('Profile.Profile has been updated'), icon: ['fas', 'user-check'] })
     selectNone()

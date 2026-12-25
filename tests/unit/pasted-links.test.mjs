@@ -66,6 +66,8 @@ test('leaves the links inside another link to it', async () => {
   const text = 'https://www.youtube.com/playlist?list=PLaaaaaaaaaa&from=https://youtu.be/AAAAAAAAAAA+https://youtu.be/BBBBBBBBBBB'
   assert.deepEqual(await extract(text), ['playlist PLaaaaaaaaaa'])
   assert.equal((await getUrlInfo(text)).query.from, 'https://youtu.be/AAAAAAAAAAA https://youtu.be/BBBBBBBBBBB')
+  // The padding of an encoded value ends the link
+  assert.deepEqual(await extract('https://youtu.be/AAAAAAAAAAA?pp=eA==https://youtu.be/BBBBBBBBBBB'), ['video AAAAAAAAAAA', 'video BBBBBBBBBBB'])
 })
 
 test('keeps links as they were pasted', async () => {

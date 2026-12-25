@@ -159,12 +159,12 @@ export async function subscribeToLinkedChannels(links) {
 }
 
 /**
- * Saves the linked playlists that aren't saved yet.
+ * Saves the linked playlists that aren't saved yet to the profile that is active
+ * when this is called.
  * @param {PastedLink[]} links
  */
 export async function saveLinkedPlaylists(links) {
   const { t } = i18n.global
-  // Bookmarks follow a profile switch at once, before the data scope does
   const scope = store.getters.getActiveDataScope
   const unsaved = links.filter(link => store.getters.getPlaylistBookmark(link.id) === undefined)
   const { loaded: bookmarks, failed } = await loadLinks(unsaved, async ({ id, query }, signal) => {
@@ -173,10 +173,8 @@ export async function saveLinkedPlaylists(links) {
     if (!isValidPlaylistBookmark(bookmark)) throw new Error('There is no playlist at this address')
     return bookmark
   })
-  // They belong to the profile whose playlists were shown before
-  if (scope !== store.getters.getActiveDataScope) return
   const count = links.length - failed.length
-  if (bookmarks.length > 0 && !await store.dispatch('addPlaylistBookmarks', bookmarks)) {
+  if (bookmarks.length > 0 && !await store.dispatch('addPlaylistBookmarks', { scope, bookmarks })) {
     showToast({
       message: t('User Playlists.SinglePlaylistView.Toast["There was an issue with updating this playlist."]'),
       icon: ['fas', 'circle-exclamation']

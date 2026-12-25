@@ -8,7 +8,7 @@ import { recordNotification } from './notificationHistory'
 import { generateRandomUniqueId, getPlaylistSortOrder, isSortedByYouTube, SORT_BY_VALUES, YOUTUBE_PLAYLIST_ORDERS } from './playlists'
 import { getYouTubeChannelKey, getYouTubeSyncKey } from './youtube-account-state'
 import { setYouTubePlaylistChangeListener } from './youtube-playlist-changes'
-import { DBPlaylistHandlers, getDataScope, withDataScope } from '../../datastores/handlers/index'
+import { DBPlaylistHandlers, DBProfileHandlers, getDataScope, withDataScope } from '../../datastores/handlers/index'
 import { startProgressBarOperation } from './progressBar'
 import { dataScopeLoading } from './sync-data-scope.js'
 import { playlistGroupKey } from './playlist-groups'
@@ -256,8 +256,8 @@ async function removeUnsyncedPlaylists(account) {
 }
 
 /** The channels in All Channels now, which the YouTube account syncs with. */
-function mainChannelIds() {
-  return new Set(store.getters.getProfileList.find(profile => profile._id === MAIN_PROFILE_ID)?.subscriptions.map(channel => channel.id))
+function mainChannelIds(profiles = store.getters.getProfileList) {
+  return new Set(profiles.find(profile => profile._id === MAIN_PROFILE_ID)?.subscriptions.map(channel => channel.id))
 }
 
 /**
@@ -417,14 +417,20 @@ async function pushSubscriptions(channelIds, subscribed, account) {
         // After turning sync off, a channel switch, or signing out, the rest
         // would change subscriptions the user no longer wants changed.
         if (!store.getters.getYouTubeAccountSyncSubscriptions || getYouTubeChannelKey(getCurrentYouTubeAccount()) !== channelKey) return false
-        // Another window can unsubscribe while this change waits, and its removal can reach YouTube first.
-        if (subscribed && !mainChannelIds().has(channelId)) return true
+        // Another window can undo the change while it waits, and send that to YouTube first.
+        // Reads the datastore, as its broadcast may still be on its way to the store.
+        const mainIds = await DBProfileHandlers.find().then(mainChannelIds, error => {
+          console.error(error)
+          return mainChannelIds()
+        })
+        const isCurrent = id => mainIds.has(id) === subscribed
+        if (!isCurrent(channelId)) return true
         try {
           await sendSubscription(channelId, subscribed, key)
         } catch (error) {
           await updateSyncState(key, {
             pendingSubscriptions: updatePendingAccountChannelChanges(getSyncState(key).pendingSubscriptions, {
-              failed: channelIds.slice(index),
+              failed: channelIds.slice(index).filter(isCurrent),
               subscribed
             })
           }).catch(console.error)
