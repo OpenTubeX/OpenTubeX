@@ -479,6 +479,7 @@ import {
 } from '../../helpers/api/local-channel-playlists'
 import { parseInRequestLanguage, parseYouTubeDate } from '../../helpers/youtube-text'
 import { resolveChannelId } from '../../helpers/channels'
+import { canonicalChannelAvatarUrl } from '../../helpers/playlist-bookmarks'
 import { isHistoryEntryWatched } from '../../helpers/history'
 import { useIncognitoTab, useTabAvatar, useTabContext, useTabTitle } from '../../tabs/TabContext'
 import { reportLoadedPageTitle } from '../../helpers/loadedPageTitles'
@@ -1141,7 +1142,7 @@ function updateChannelDetails({ channelId, channelName, channelThumbnailUrl, cha
   store.dispatch('refreshPinnedChannelMetadata', {
     id: channelId,
     name: channelName,
-    thumbnail: channelThumbnailUrl?.replace(/^https?:\/\/[^/]+\/ggpht/, 'https://yt3.googleusercontent.com')
+    thumbnail: canonicalChannelAvatarUrl(channelThumbnailUrl)
   })
 }
 

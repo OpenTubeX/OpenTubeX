@@ -234,6 +234,7 @@ import { labeledSubscribeButtonWidth } from '../../helpers/subscribeButton'
 import { useLocalSearch } from '../../composables/useLocalSearch'
 import { useTabContext } from '../../tabs/TabContext'
 import { isRendered } from '../../helpers/rendered'
+import { canonicalChannelAvatarUrl } from '../../helpers/playlist-bookmarks'
 
 const props = defineProps({
   id: {
@@ -306,7 +307,7 @@ const pinnedChannels = computed(() => store.getters.getPinnedChannels)
 const isPinnedToNavigation = computed(() => pinnedChannels.value.some(channel => channel.id === props.id))
 
 // Store the upstream avatar, as subscriptions do, so pins can change backends.
-const pinThumbnail = computed(() => props.thumbnailUrl?.replace(/^https?:\/\/[^/]+\/ggpht/, 'https://yt3.googleusercontent.com'))
+const pinThumbnail = computed(() => canonicalChannelAvatarUrl(props.thumbnailUrl) ?? '')
 
 async function togglePinnedToNavigation() {
   if (!isPinnedToNavigation.value && !props.canPin) return
