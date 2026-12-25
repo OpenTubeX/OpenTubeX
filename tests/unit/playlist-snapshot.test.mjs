@@ -17,7 +17,33 @@ test('local snapshot follows every continuation, including pages with no playabl
     parseVideos: items => items,
   })
   assert.equal(continuations, 2)
-  assert.deepEqual(result, { title: 'Source', description: 'Description', videos: [video('a', 0), video('b', 2), video('a', 3)] })
+  assert.deepEqual(result, { title: 'Source', description: 'Description', videos: [video('a', 0), video('b', 2), video('a', 3)], videoCount: null, pageCount: 3 })
+})
+
+test('an unchanged long playlist is left after its first page, and a short one is still read', async () => {
+  const seen = []
+  const isUnchanged = page => { seen.push(page); return true }
+  const local = hasMore => loadLocalPlaylistSnapshot('source', {
+    getPlaylist: async () => ({ info: { title: 'Source' }, items: [video('a', 0)], has_continuation: hasMore }),
+    getContinuation: () => assert.fail('The other pages are not needed'),
+    parseVideos: items => items,
+    getTotal: () => 150,
+    getUpdatedAt: () => 5000,
+    isUnchanged,
+  })
+  const invidious = videoCount => loadInvidiousPlaylistSnapshot('source', {
+    getPlaylist: async (_id, page) => {
+      assert.equal(page, undefined)
+      return { title: 'Source', description: '', videoCount, updated: 5, pageVideoCount: 1, videos: [video('a', 0)] }
+    },
+    isUnchanged,
+  })
+  assert.equal(await local(true), null)
+  assert.equal(await invidious(150), null)
+  assert.deepEqual(seen, [{ videoCount: 150, updatedAt: 5000 }, { videoCount: 150, updatedAt: 5000 }])
+  assert.equal((await local(false)).pageCount, 1)
+  assert.equal((await invidious(1)).pageCount, 1)
+  assert.equal(seen.length, 2)
 })
 
 test('Invidious snapshot fetches all pages and keeps distinct occurrences through page overlaps', async () => {

@@ -396,6 +396,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Niet-beschikbare video's verwijderen? Gevonden: {count}. Kon niet controleren: {uncertain}. Niet-gecontroleerde video's worden bewaard."
   No Unavailable Videos Found With Unchecked Videos: "Geen niet-beschikbare video's gevonden. Kon niet controleren: {uncertain}."
   Add Missing Videos: "Ontbrekende video’s uit de bronafspeellijst toevoegen"
+  Add New Source Videos: "Nieuwe video’s uit de bronafspeellijst automatisch toevoegen"
+  Add New Source Videos Tooltip: "Controleert de bronafspeellijst elk uur zolang de app geopend is, en wanneer je deze afspeellijst opent. De eerste controle voegt alle ontbrekende video’s toe. Video’s die je daarna verwijdert, blijven verwijderd."
   Source Playlist: "Bronafspeellijst"
   Save Playlist: "Afspeellijst opslaan"
   Remove Saved Playlist: "Opgeslagen afspeellijst verwijderen"

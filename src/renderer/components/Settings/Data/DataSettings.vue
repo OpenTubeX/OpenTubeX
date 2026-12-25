@@ -264,6 +264,7 @@ import {
 import { files as platformFiles } from '../../../platform/files'
 import { isPlaylistSortOrder, processToBeAddedPlaylistVideo } from '../../../helpers/playlists'
 import { normalizeRemoveWatchedVideosThreshold, stampPlaylistPreferenceEdits } from '../../../helpers/playlist-preferences-sync'
+import { mergeSourceRead } from '../../../helpers/playlist-source'
 import { normalizePlaylistThumbnail } from '../../../helpers/playlist-thumbnails'
 import {
   convertLibreTubeSubscriptions,
@@ -1931,9 +1932,11 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
     'musicMode',
     'sortOrder',
     'sourcePlaylistId',
+    'addNewSourceVideos',
+    'sourceRead',
   ]
 
-  const BOOLEAN_PLAYLIST_KEYS = ['addVideosToTop', 'shuffleByDefault', 'removeWatchedVideos', 'audioOnly', 'musicMode']
+  const BOOLEAN_PLAYLIST_KEYS = ['addVideosToTop', 'shuffleByDefault', 'removeWatchedVideos', 'audioOnly', 'musicMode', 'addNewSourceVideos']
 
   const ignoredKeys = [
     'title',
@@ -2031,6 +2034,8 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
         if (typeof playlistData.sourcePlaylistId === 'string' && playlistData.sourcePlaylistId !== '') {
           playlistObject.sourcePlaylistId = playlistData.sourcePlaylistId
         }
+      } else if (key === 'sourceRead') {
+        Object.assign(playlistObject, mergeSourceRead({}, playlistData))
       } else if (!ignoredKeys.includes(key)) {
         // Do nothing for keys to be ignored
         playlistObject[key] = BOOLEAN_PLAYLIST_KEYS.includes(key) ? playlistData[key] === true : playlistData[key]
@@ -2135,6 +2140,8 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
       ...(Object.hasOwn(playlistObject, 'musicMode') ? { musicMode: playlistObject.musicMode } : {}),
       ...(Object.hasOwn(playlistObject, 'sortOrder') ? { sortOrder: playlistObject.sortOrder } : {}),
       ...(Object.hasOwn(playlistObject, 'sourcePlaylistId') ? { sourcePlaylistId: playlistObject.sourcePlaylistId } : {}),
+      ...(Object.hasOwn(playlistObject, 'addNewSourceVideos') ? { addNewSourceVideos: playlistObject.addNewSourceVideos } : {}),
+      ...mergeSourceRead(existingPlaylist, playlistObject),
       videos: orderedVideos
     })
   })

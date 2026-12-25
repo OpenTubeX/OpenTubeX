@@ -398,6 +398,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Vil du fjerne utilgængelige videoer? Fundet: {count}. Kunne ikke kontrollere: {uncertain}. Videoer, der ikke blev kontrolleret, vil blive bevaret."
   No Unavailable Videos Found With Unchecked Videos: "Der blev ikke fundet nogen utilgængelige videoer. Kunne ikke kontrollere: {uncertain}."
   Add Missing Videos: "Tilføj manglende videoer fra den oprindelige afspilningsliste"
+  Add New Source Videos: "Tilføj automatisk nye videoer fra den oprindelige afspilningsliste"
+  Add New Source Videos Tooltip: "Tjekker den oprindelige afspilningsliste hver time, mens appen er åben, og når du åbner denne afspilningsliste. Første tjek tilføjer alle manglende videoer. Videoer, du fjerner derefter, forbliver fjernet."
   Source Playlist: "Oprindelig afspilningsliste"
   Save Playlist: "Gem playliste"
   Remove Saved Playlist: "Fjern gemt playliste"

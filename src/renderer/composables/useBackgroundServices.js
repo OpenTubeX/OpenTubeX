@@ -8,7 +8,7 @@ import { supportsYtDlp } from '../helpers/ytDlpCapabilities'
 /**
  * The services that keep the library current once startup has read it: syncs
  * with other windows, the sync server and accounts, the feed auto refreshes,
- * and the monitors that notify about new and removed content.
+ * the checks of source playlists, and the monitors that notify about new and removed content.
  * @param {object} options
  * @param {import('vuex').Store} options.store
  * @param {import('vue').Ref<boolean>} options.dataReady
@@ -64,6 +64,8 @@ export function useBackgroundServices({ store, dataReady, t }) {
   let rssFeedAutoRefreshScope = null
   let platformFeedAutoRefresh = null
   let platformFeedAutoRefreshScope = null
+  let playlistSourceChecks = null
+  let playlistSourceChecksScope = null
   // Starts once the followed channels and the notification settings have loaded
   let stopPlatformLiveNotifications = null
   let stopCommentReplyNotifications = null
@@ -95,6 +97,17 @@ export function useBackgroundServices({ store, dataReady, t }) {
           platformFeedAutoRefresh.start()
         })
         .catch(error => console.error('Failed to start platform feed auto refresh', error))
+    }
+    if (playlistSourceChecks === null) {
+      playlistSourceChecks = { stop: () => {} }
+      import('./usePlaylistSourceChecks')
+        .then(({ usePlaylistSourceChecks }) => {
+          if (disposed) return
+          playlistSourceChecksScope = effectScope()
+          playlistSourceChecks = playlistSourceChecksScope.run(() => usePlaylistSourceChecks(dataReady))
+          playlistSourceChecks.start()
+        })
+        .catch(error => console.error('Failed to start the source playlist checks', error))
     }
     if (stopInactiveChannelNotifications === null) {
       // Notifies about channels that stopped uploading, see helpers/inactiveChannelNotifications.js
@@ -156,6 +169,8 @@ export function useBackgroundServices({ store, dataReady, t }) {
     rssFeedAutoRefreshScope?.stop()
     platformFeedAutoRefresh?.stop()
     platformFeedAutoRefreshScope?.stop()
+    playlistSourceChecks?.stop()
+    playlistSourceChecksScope?.stop()
     stopPlatformLiveNotifications?.()
     stopRemovedVideoChecks?.()
     stopChannelIndexCrawler?.()

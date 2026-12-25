@@ -397,6 +397,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "刪除不可用的影片？找到：{count}。無法檢查：{uncertain}。未檢查的影片將被保留。"
   No Unavailable Videos Found With Unchecked Videos: "未找到不可用的影片。無法檢查：{uncertain}。"
   Add Missing Videos: "從來源播放清單新增缺少的影片"
+  Add New Source Videos: "自動新增來源播放清單中的新影片"
+  Add New Source Videos Tooltip: "應用程式開啟時每小時檢查一次來源播放清單，開啟此播放清單時也會檢查。首次檢查會新增所有缺少的影片。之後移除的影片不會再次新增。"
   Source Playlist: "來源播放清單"
   Save Playlist: "儲存播放清單"
   Remove Saved Playlist: "移除已儲存的播放清單"

@@ -309,6 +309,7 @@ import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrappe
 
 import store from '../../store/index'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
+import { addNewSourceVideosToPlaylist } from '../../helpers/playlistTasks'
 import { refreshYouTubePlaylist } from '../../helpers/youtube-sync'
 import { usesInvidiousApi } from '../../../apiBackends'
 import { invidiousFallbackSignal, requestLocalWithFallback } from '../../helpers/api/fallback'
@@ -1558,9 +1559,12 @@ watch(userPlaylistsReady, () => {
 })
 
 // Opening a synced playlist brings in changes on YouTube, also moved videos,
-// which the sync does not see.
+// which the sync does not see, and opening a copied one can add new videos of
+// its source.
 watch([playlistId, userPlaylistsReady], () => {
-  if (isUserPlaylistRequested.value && selectedUserPlaylist.value?.youTube) refreshYouTubePlaylist(selectedUserPlaylist.value._id)
+  if (!isUserPlaylistRequested.value || !selectedUserPlaylist.value) return
+  if (selectedUserPlaylist.value.youTube) refreshYouTubePlaylist(selectedUserPlaylist.value._id)
+  addNewSourceVideosToPlaylist(selectedUserPlaylist.value._id, { ifOlderThan: 60_000 })
 }, { immediate: true })
 
 // Fetch from local store when current user playlist changed

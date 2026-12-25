@@ -511,6 +511,20 @@ const actions = {
     }
   },
 
+  /**
+   * Remembers which videos the playlist's source had. This leaves
+   * `lastUpdatedAt` alone and isn't synced, as only this device reads the source.
+   */
+  async updatePlaylistSourceRead({ commit, dispatch, state }, { _id, sourceRead }) {
+    await whenPlaylistsWritable({ dispatch, state })
+    try {
+      // Another window may have deleted the playlist, which must stay deleted
+      if (await DBPlaylistHandlers.update({ _id, sourceRead })) commit('upsertPlaylistToList', { _id, sourceRead })
+    } catch (errMessage) {
+      console.error(errMessage)
+    }
+  },
+
   async updatePlaylistSortOrder({ commit, dispatch, state }, { _id, sortOrder }) {
     await whenPlaylistsWritable({ dispatch, state })
     // Sorting is a view preference, so it leaves `lastUpdatedAt` alone

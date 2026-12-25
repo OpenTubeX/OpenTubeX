@@ -393,6 +393,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Odstranit nedostupná videa? Nalezeno: {count}. Nelze zkontrolovat: {uncertain}. Nezkontrolovaná videa budou zachována."
   No Unavailable Videos Found With Unchecked Videos: "Nebyla nalezena žádná nedostupná videa. Nelze zkontrolovat: {uncertain}."
   Add Missing Videos: "Přidat chybějící videa ze zdrojového playlistu"
+  Add New Source Videos: "Automaticky přidávat nová videa ze zdrojového playlistu"
+  Add New Source Videos Tooltip: "Kontroluje zdrojový playlist každou hodinu, když je aplikace otevřená, a při otevření tohoto playlistu. První kontrola přidá všechna chybějící videa. Videa, která poté odeberete, zůstanou odebraná."
   Source Playlist: "Zdrojový playlist"
   Save Playlist: "Uložit playlist"
   Remove Saved Playlist: "Odebrat uložený playlist"

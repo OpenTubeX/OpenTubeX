@@ -393,6 +393,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Dilemel ar videoioù n'int ket hegerz ? Kavet : {count}. N'haller ket gwiriañ : {uncertain}. Miret e vo ar videoioù na oant ket gwiriet."
   No Unavailable Videos Found With Unchecked Videos: "N'eus bet kavet video dihegerz ebet. N'haller ket gwiriañ : {uncertain}."
   Add Missing Videos: "Ouzhpennañ ar videoioù a vank eus ar roll-lenn orin"
+  Add New Source Videos: "Ouzhpennañ ent emgefre ar videoioù nevez eus ar roll-lenn orin"
+  Add New Source Videos Tooltip: "Gwiriañ a ra ar roll-lenn orin bep eur e-pad m'eo digor an arload, ha pa zigorit ar roll-lenn-mañ. Ar gwiriadenn gentañ a ouzhpenn an holl videoioù a vank. Ar videoioù a zilamit goude-se a chom dilamet."
   Source Playlist: "Roll-lenn orin"
   Save Playlist: "Enrollañ ar roll-lenn"
   Remove Saved Playlist: "Lemel ar roll-lenn enrollet"

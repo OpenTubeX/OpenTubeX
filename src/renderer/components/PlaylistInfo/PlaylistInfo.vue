@@ -80,6 +80,13 @@
         </p>
         <div class="editToggles">
           <FtToggleSwitch
+            v-if="selectedUserPlaylist?.sourcePlaylistId"
+            :label="t('User Playlists.Add New Source Videos')"
+            :tooltip="t('User Playlists.Add New Source Videos Tooltip')"
+            :default-value="newAddNewSourceVideos"
+            @change="newAddNewSourceVideos = $event"
+          />
+          <FtToggleSwitch
             :label="$t('User Playlists.Add new videos to the top (custom order)')"
             :default-value="newAddVideosToTop"
             :sync-setting-keys="preferencesSyncKeys"
@@ -469,7 +476,7 @@ import {
   deepCopy,
   getSavedVideoThumbnailUrl,
 } from '../../helpers/utils'
-import { addingMissingVideos, addMissingPlaylistVideos, loadPlaylistVideos, scanPlaylistForUnavailableVideos, unavailableVideoScans } from '../../helpers/playlistTasks'
+import { addingMissingVideos, addMissingPlaylistVideos, addNewSourceVideosToPlaylist, loadPlaylistVideos, scanPlaylistForUnavailableVideos, unavailableVideoScans } from '../../helpers/playlistTasks'
 import { fillMissingPlaylistVideoDurations, getSortedPlaylistItems, isDurationSortOrder, SORT_BY_VALUES } from '../../helpers/playlists'
 import { isHistoryEntryWatched } from '../../helpers/history'
 import { getQuickBookmarkIconValue } from '../../helpers/quickBookmarkIcons'
@@ -630,6 +637,7 @@ const showExportPrompt = ref(false)
 const showDownloadPrompt = ref(false)
 const newTitle = ref(props.title)
 const newDescription = ref(props.description)
+const newAddNewSourceVideos = ref(false)
 const newAddVideosToTop = ref(false)
 const newShuffleByDefault = ref(false)
 const newAudioOnly = ref(false)
@@ -1201,6 +1209,7 @@ function getEditedPlaylistInfo() {
   return {
     playlistName: newTitle.value,
     description: newDescription.value,
+    addNewSourceVideos: newAddNewSourceVideos.value,
     addVideosToTop: newAddVideosToTop.value,
     shuffleByDefault: newShuffleByDefault.value,
     audioOnly: newAudioOnly.value,
@@ -1231,6 +1240,7 @@ async function savePlaylistInfo() {
       icon: ['fas', 'check'],
     })
     exitEditMode()
+    if (playlist.addNewSourceVideos) addNewSourceVideosToPlaylist(playlist._id)
   } catch (e) {
     showToast({
       message: t('User Playlists.SinglePlaylistView.Toast["There was an issue with updating this playlist."]'),
@@ -1245,6 +1255,7 @@ const playlistTitleInput = useTemplateRef('playlistTitleInput')
 function enterEditMode() {
   newTitle.value = props.title
   newDescription.value = props.description
+  newAddNewSourceVideos.value = selectedUserPlaylist.value.addNewSourceVideos === true
   newAddVideosToTop.value = selectedUserPlaylist.value.addVideosToTop === true
   newShuffleByDefault.value = selectedUserPlaylist.value.shuffleByDefault === true
   newAudioOnly.value = selectedUserPlaylist.value.audioOnly === true

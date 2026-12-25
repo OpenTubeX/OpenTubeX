@@ -417,6 +417,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "ویدیوهای غیرقابل دسترس حذف شوند؟ یافت شد: {count}. بررسی ممکن نبود: {uncertain}. ویدیوهای بررسی‌نشده نگه داشته می‌شوند."
   No Unavailable Videos Found With Unchecked Videos: "ویدیوی غیرقابل دسترسی یافت نشد. بررسی ممکن نبود: {uncertain}."
   Add Missing Videos: "افزودن ویدیوهای موجود در فهرست پخش منبع که در این فهرست نیستند"
+  Add New Source Videos: "افزودن خودکار ویدیوهای جدید از فهرست پخش منبع"
+  Add New Source Videos Tooltip: "تا وقتی برنامه باز است هر ساعت، و هنگام باز کردن این فهرست پخش، فهرست پخش منبع را بررسی می‌کند. نخستین بررسی همهٔ ویدیوهای جاافتاده را اضافه می‌کند. ویدیوهایی که پس از آن حذف کنید دوباره اضافه نمی‌شوند."
   Source Playlist: "فهرست پخش منبع"
   Save Playlist: "ذخیره فهرست پخش"
   Remove Saved Playlist: "حذف فهرست پخش ذخیره‌شده"

@@ -319,6 +319,13 @@ const recorded = {
       result: false,
       reply: false,
     }],
+    findSourceRead: [{
+      name: 'reads without telling other windows',
+      args: ['p'],
+      result: { playlistId: 'source', videoIds: ['a'], videoCount: 1, readAt: 1 },
+      calls: [['findSourceRead', ['p']]],
+      reply: { playlistId: 'source', videoIds: ['a'], videoCount: 1, readAt: 1 },
+    }],
     updateSortOrder: [{
       name: 'sends the saved order',
       args: ['p', 'newest'],

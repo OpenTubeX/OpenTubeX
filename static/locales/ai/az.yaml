@@ -415,6 +415,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Əlçatan olmayan videoları silmək istəyirsiniz? Tapıldı: {count}. Yoxlamaq mümkün olmadı: {uncertain}. Yoxlanılmayan videolar saxlanılacaq."
   No Unavailable Videos Found With Unchecked Videos: "Əlçatan olmayan video tapılmadı. Yoxlamaq mümkün olmadı: {uncertain}."
   Add Missing Videos: Çatışmayan videoları mənbə pleylistdən əlavə et
+  Add New Source Videos: "Mənbə pleylistdən yeni videoları avtomatik əlavə et"
+  Add New Source Videos Tooltip: "Tətbiq açıq olduqda hər saat və bu pleylisti açdığınız zaman mənbə pleylisti yoxlayır. İlk yoxlama bütün çatışmayan videoları əlavə edir. Bundan sonra sildiyiniz videolar silinmiş qalır."
   Source Playlist: Mənbə pleylist
   Load More Playlists: Daha çox pleylist yüklə
   Save to: Buraya saxla…

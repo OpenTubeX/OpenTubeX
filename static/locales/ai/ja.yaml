@@ -393,6 +393,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "利用できない動画を削除しますか？ 見つかった数: {count}。確認できなかった数: {uncertain}。確認できなかった動画は保持されます。"
   No Unavailable Videos Found With Unchecked Videos: "利用できない動画は見つかりませんでした。確認できなかった数: {uncertain}。"
   Add Missing Videos: "コピー元の再生リストから不足している動画を追加"
+  Add New Source Videos: "コピー元の再生リストから新しい動画を自動的に追加"
+  Add New Source Videos Tooltip: "アプリを開いている間は1時間ごとに、またこの再生リストを開いたときに、コピー元の再生リストを確認します。最初の確認では不足している動画をすべて追加します。その後に削除した動画は再び追加されません。"
   Source Playlist: "コピー元の再生リスト"
   Save Playlist: "再生リストを保存"
   Remove Saved Playlist: "保存した再生リストを削除"

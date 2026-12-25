@@ -507,6 +507,8 @@ User Playlists:
   Repair Playlists: Herstel afspeellyste
   Repair Description: Herstel ontbrekende videobesonderhede nadat afspeellyste ingevoer is. Die volgorde van die afspeellys bly onveranderd.
   Add Missing Videos: Voeg ontbrekende video’s van die bronafspeellys by
+  Add New Source Videos: "Voeg nuwe video’s van die bronafspeellys outomaties by"
+  Add New Source Videos Tooltip: "Kyk elke uur na die bronafspeellys terwyl die toep oop is, en wanneer jy hierdie afspeellys oopmaak. Die eerste keer word alle ontbrekende video’s bygevoeg. Video’s wat jy daarna verwyder, bly verwyder."
   Source Playlist: Bronafspeellys
   Your Playlists: U afspeellyste
   Load More Playlists: Laai meer afspeellyste

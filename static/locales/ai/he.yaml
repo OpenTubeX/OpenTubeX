@@ -396,6 +396,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "להסיר סרטונים לא זמינים? נמצאו: {count}. לא ניתן לבדוק: {uncertain}. סרטונים שלא נבדקו יישמרו."
   No Unavailable Videos Found With Unchecked Videos: "לא נמצאו סרטונים לא זמינים. לא ניתן לבדוק: {uncertain}."
   Add Missing Videos: "הוספת סרטונים חסרים מרשימת ההשמעה המקורית"
+  Add New Source Videos: "הוספה אוטומטית של סרטונים חדשים מרשימת ההשמעה המקורית"
+  Add New Source Videos Tooltip: "בודק את רשימת ההשמעה המקורית בכל שעה כשהיישום פתוח, וכשפותחים את רשימת ההשמעה הזו. הבדיקה הראשונה מוסיפה את כל הסרטונים החסרים. סרטונים שמוסרים לאחר מכן לא יתווספו שוב."
   Source Playlist: "רשימת ההשמעה המקורית"
   Save Playlist: "שמירת הפלייליסט"
   Remove Saved Playlist: "הסרת הפלייליסט השמור"

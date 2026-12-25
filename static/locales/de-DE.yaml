@@ -355,6 +355,8 @@ User Playlists:
   Repair Playlists: Playlists reparieren
   Repair Description: Stelle fehlende Videodaten nach dem Import von Playlists wieder her. Die Reihenfolge der Playlists bleibt unverändert.
   Add Missing Videos: "Fehlende Videos aus der Quellplaylist hinzufügen"
+  Add New Source Videos: "Neue Videos aus der Quellplaylist automatisch hinzufügen"
+  Add New Source Videos Tooltip: "Prüft die Quellplaylist jede Stunde, solange die App geöffnet ist, und wenn du diese Playlist öffnest. Die erste Prüfung fügt alle fehlenden Videos hinzu. Videos, die du danach entfernst, bleiben entfernt."
   Source Playlist: "Quellplaylist"
   Your Playlists: Deine Playlists
   Load More Playlists: Weitere Playlists laden

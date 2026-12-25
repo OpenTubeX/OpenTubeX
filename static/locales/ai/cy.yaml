@@ -394,6 +394,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Dileu fideos nad ydynt ar gael? Wedi dod o hyd: {count}. Methu gwirio: {uncertain}. Bydd fideos heb eu gwirio yn cael eu cadw."
   No Unavailable Videos Found With Unchecked Videos: "Heb ddod o hyd i fideos nad ydynt ar gael. Methu gwirio: {uncertain}."
   Add Missing Videos: "Ychwanegu fideos coll o’r rhestr chwarae wreiddiol"
+  Add New Source Videos: "Ychwanegu fideos newydd o’r rhestr chwarae wreiddiol yn awtomatig"
+  Add New Source Videos Tooltip: "Yn gwirio’r rhestr chwarae wreiddiol bob awr tra bo’r ap ar agor, a phan fyddwch yn agor y rhestr chwarae hon. Mae’r gwiriad cyntaf yn ychwanegu pob fideo coll. Bydd fideos y byddwch yn eu tynnu wedyn yn aros wedi’u tynnu."
   Source Playlist: "Rhestr chwarae wreiddiol"
   Save Playlist: "Cadw'r rhestr chwarae"
   Remove Saved Playlist: "Dileu'r rhestr chwarae sydd wedi'i chadw"

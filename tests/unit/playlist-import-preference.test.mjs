@@ -4,6 +4,7 @@ import test from 'node:test'
 import vm from 'node:vm'
 
 import * as playlistPreferences from '../../src/renderer/helpers/playlist-preferences-sync.js'
+import { mergeSourceRead } from '../../src/renderer/helpers/playlist-source.js'
 import { isRecord } from '../../src/sharedUtils.js'
 import { normalizeImportedPlaylistVideos } from '../../src/renderer/helpers/externalMediaHistory.js'
 
@@ -28,6 +29,7 @@ for (const [preference, existing] of [[undefined, true], [false, true], [true, f
       isRecord,
       normalizeImportedPlaylistVideos,
       ...playlistPreferences,
+      mergeSourceRead,
       ...importScope,
       allPlaylists: { value: existing ? [current] : [] },
       ...pickers(async () => [{ name: 'playlist.db', text: async () => JSON.stringify(imported) }]),
@@ -89,6 +91,7 @@ test('playlist import applies each picked database file to the previous file\'s 
     isRecord,
     normalizeImportedPlaylistVideos,
     ...playlistPreferences,
+    mergeSourceRead,
     ...importScope,
     allPlaylists: playlists,
     ...pickers(async () => [file('first'), file('second')]),
@@ -124,6 +127,7 @@ test('playlist import reports a malformed database file and continues with the n
     isRecord,
     normalizeImportedPlaylistVideos,
     ...playlistPreferences,
+    mergeSourceRead,
     ...importScope,
     allPlaylists: { value: [] },
     ...pickers(async () => [
@@ -156,6 +160,7 @@ test('playlist import stops without writing when the profile changes while thumb
     isRecord,
     normalizeImportedPlaylistVideos,
     ...playlistPreferences,
+    mergeSourceRead,
     getDataScope: () => profileChanged ? 'other' : null,
     store: { getters: { getActiveDataScope: null }, dispatch: async (action, payload) => writes.push({ action, payload }) },
     dataScopeLoading: () => null,

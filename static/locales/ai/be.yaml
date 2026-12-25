@@ -413,6 +413,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Выдаліць недаступныя відэа? Знойдзена: {count}. Не ўдалося праверыць: {uncertain}. Неправераныя відэа будуць захаваны."
   No Unavailable Videos Found With Unchecked Videos: "Недаступных відэа не знойдзена. Не ўдалося праверыць: {uncertain}."
   Add Missing Videos: "Дадаць адсутныя відэа з зыходнага плэйліста"
+  Add New Source Videos: "Аўтаматычна дадаваць новыя відэа з зыходнага плэйліста"
+  Add New Source Videos Tooltip: "Правярае зыходны плэйліст кожную гадзіну, пакуль праграма адкрыта, і калі вы адкрываеце гэты плэйліст. Першая праверка дадае ўсе адсутныя відэа. Відэа, якія вы выдаліце пасля гэтага, не вернуцца."
   Source Playlist: "Зыходны плэйліст"
   Save Playlist: "Захаваць плэйліст"
   Remove Saved Playlist: "Выдаліць захаваны плэйліст"

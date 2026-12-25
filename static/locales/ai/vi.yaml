@@ -397,6 +397,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Xóa video không có sẵn? Đã tìm thấy: {count}. Không thể kiểm tra: {uncertain}. Các video không được kiểm tra sẽ được giữ lại."
   No Unavailable Videos Found With Unchecked Videos: "Không tìm thấy video không có sẵn. Không thể kiểm tra: {uncertain}."
   Add Missing Videos: "Thêm video còn thiếu từ danh sách phát nguồn"
+  Add New Source Videos: "Tự động thêm video mới từ danh sách phát nguồn"
+  Add New Source Videos Tooltip: "Kiểm tra danh sách phát nguồn mỗi giờ khi ứng dụng đang mở và khi bạn mở danh sách phát này. Lần kiểm tra đầu tiên thêm tất cả video còn thiếu. Những video bạn xóa sau đó sẽ không được thêm lại."
   Source Playlist: "Danh sách phát nguồn"
   Save Playlist: "Lưu danh sách phát"
   Remove Saved Playlist: "Xóa danh sách phát đã lưu"

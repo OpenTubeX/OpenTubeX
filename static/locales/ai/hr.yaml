@@ -395,6 +395,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Ukloniti nedostupne videozapise? Pronađeno: {count}. Nije moguće provjeriti: {uncertain}. Neprovjereni videozapisi će se zadržati."
   No Unavailable Videos Found With Unchecked Videos: "Nisu pronađeni nedostupni videozapisi. Nije moguće provjeriti: {uncertain}."
   Add Missing Videos: "Dodaj videozapise koji nedostaju iz izvornog popisa za reprodukciju"
+  Add New Source Videos: "Automatski dodaj nove videozapise iz izvornog popisa za reprodukciju"
+  Add New Source Videos Tooltip: "Provjerava izvorni popis za reprodukciju svakih sat vremena dok je aplikacija otvorena i kada otvorite ovaj popis. Prva provjera dodaje sve videozapise koji nedostaju. Videozapisi koje nakon toga uklonite ostaju uklonjeni."
   Source Playlist: "Izvorni popis za reprodukciju"
   Save Playlist: "Spremi popis za reprodukciju"
   Remove Saved Playlist: "Ukloni spremljeni popis za reprodukciju"

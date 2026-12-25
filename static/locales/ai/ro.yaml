@@ -397,6 +397,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Eliminați videoclipurile indisponibile? Găsite: {count}. Nu s-a putut verifica: {uncertain}. Videoclipurile neverificate vor fi păstrate."
   No Unavailable Videos Found With Unchecked Videos: "Nu s-au găsit videoclipuri indisponibile. Nu s-a putut verifica: {uncertain}."
   Add Missing Videos: "Adaugă videoclipurile lipsă din lista de redare sursă"
+  Add New Source Videos: "Adaugă automat videoclipurile noi din lista de redare sursă"
+  Add New Source Videos Tooltip: "Verifică lista de redare sursă în fiecare oră cât timp aplicația este deschisă și când deschizi această listă de redare. Prima verificare adaugă toate videoclipurile lipsă. Videoclipurile pe care le elimini ulterior nu mai sunt adăugate."
   Source Playlist: "Lista de redare sursă"
   Save Playlist: "Salvează lista de redare"
   Remove Saved Playlist: "Elimină lista de redare salvată"

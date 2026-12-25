@@ -392,6 +392,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Remove unavailable videos? Found: {count}. Could not check: {uncertain}. Videos that could not be checked will be kept."
   No Unavailable Videos Found With Unchecked Videos: "No unavailable videos found. Could not check: {uncertain}."
   Add Missing Videos: "Add missing videos from source playlist"
+  Add New Source Videos: "Add new videos from the source playlist automatically"
+  Add New Source Videos Tooltip: "Checks the source playlist every hour while the app is open, and when you open this playlist. The first check adds all missing videos. Videos you remove after that stay removed."
   Source Playlist: "Source playlist"
   Save Playlist: "Save Playlist"
   Remove Saved Playlist: "Remove Saved Playlist"

@@ -393,6 +393,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Eskuragarri ez dauden bideoak kendu? Aurkitu: {count}. Ezin izan da egiaztatu: {uncertain}. Egiaztatu gabeko bideoak gordeko dira."
   No Unavailable Videos Found With Unchecked Videos: "Ez da eskuragarri ez dagoen bideorik aurkitu. Ezin izan da egiaztatu: {uncertain}."
   Add Missing Videos: "Gehitu falta diren bideoak jatorrizko erreprodukzio-zerrendatik"
+  Add New Source Videos: "Gehitu automatikoki jatorrizko erreprodukzio-zerrendako bideo berriak"
+  Add New Source Videos Tooltip: "Jatorrizko erreprodukzio-zerrenda orduro egiaztatzen du aplikazioa irekita dagoen bitartean, eta erreprodukzio-zerrenda hau irekitzen duzunean. Lehen egiaztapenak falta diren bideo guztiak gehitzen ditu. Ondoren kentzen dituzun bideoak ez dira berriro gehitzen."
   Source Playlist: "Jatorrizko erreprodukzio-zerrenda"
   Save Playlist: "Gorde erreprodukzio-zerrenda"
   Remove Saved Playlist: "Kendu gordetako erreprodukzio-zerrenda"

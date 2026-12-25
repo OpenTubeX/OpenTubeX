@@ -237,6 +237,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Usunąć niedostępne filmy? Znaleziono: {count}. Nie można sprawdzić: {uncertain}. Niesprawdzone filmy zostaną zachowane."
   No Unavailable Videos Found With Unchecked Videos: "Nie znaleziono niedostępnych filmów. Nie można sprawdzić: {uncertain}."
   Add Missing Videos: "Dodaj brakujące filmy ze źródłowej playlisty"
+  Add New Source Videos: "Automatycznie dodawaj nowe filmy ze źródłowej playlisty"
+  Add New Source Videos Tooltip: "Sprawdza źródłową playlistę co godzinę, gdy aplikacja jest otwarta, oraz po otwarciu tej playlisty. Pierwsze sprawdzenie dodaje wszystkie brakujące filmy. Filmy usunięte później nie zostaną dodane ponownie."
   Source Playlist: "Źródłowa playlista"
   Save Playlist: "Zapisz playlistę"
   Remove Saved Playlist: "Usuń zapisaną playlistę"

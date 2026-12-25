@@ -34,6 +34,15 @@
         {{ $t('User Playlists.YouTube Invalid Characters', { characters: YOUTUBE_REJECTED_PLAYLIST_CHARACTERS }) }}
       </p>
     </FtFlexBox>
+    <FtFlexBox v-if="copiesSourcePlaylist">
+      <FtToggleSwitch
+        :label="$t('User Playlists.Add New Source Videos')"
+        :default-value="addNewSourceVideos"
+        :tooltip="$t('User Playlists.Add New Source Videos Tooltip')"
+        compact
+        @change="addNewSourceVideos = $event"
+      />
+    </FtFlexBox>
     <FtFlexBox v-if="youTubeAvailable">
       <FtToggleSwitch
         :label="$t('User Playlists.CreatePlaylistPrompt.Create on YouTube')"
@@ -133,6 +142,9 @@ const youTubeRefusesVideos = youTubeAvailable && [
 const createOnYouTube = ref(youTubeAvailable && !youTubeRefusesVideos)
 const playlistNameRejectedByYouTube = computed(() => youTubeAvailable && createOnYouTube.value && isRejectedByYouTube(playlistName.value))
 
+const copiesSourcePlaylist = !!store.getters.getNewPlaylistVideoObject.sourcePlaylistId
+const addNewSourceVideos = ref(false)
+
 onMounted(() => {
   // Faster to input required playlist name
   nextTick(() => playlistNameInput.value?.focus())
@@ -191,7 +203,10 @@ async function createNewPlaylist() {
   }
 
   const sourcePlaylistId = payload.sourcePlaylistId
-  if (sourcePlaylistId) playlistObject.sourcePlaylistId = sourcePlaylistId
+  if (sourcePlaylistId) {
+    playlistObject.sourcePlaylistId = sourcePlaylistId
+    if (addNewSourceVideos.value) playlistObject.addNewSourceVideos = true
+  }
 
   try {
     const saved = youTubeAvailable && createOnYouTube.value
