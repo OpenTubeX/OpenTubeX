@@ -164,6 +164,9 @@
 
 // Takes the place and size of the Twitch chat that opens with the media.
 .externalMediaChatSkeleton {
+  // Flat like the other loading cards, without the theme's gradient
+  --card-bg-image: none;
+
   display: flex;
   flex-direction: column;
   block-size: 500px;
