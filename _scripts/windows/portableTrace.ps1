@@ -19,18 +19,6 @@ $registryProviderName = 'Microsoft-Windows-Kernel-Registry'
 $processProviderName = 'Microsoft-Windows-Kernel-Process'
 $fileProviderName = 'Microsoft-Windows-Kernel-File'
 
-function Get-TraceEventData {
-  param([Parameter(Mandatory)] [System.Xml.XmlElement] $Event)
-
-  $eventData = @{}
-  foreach ($dataNode in $Event.SelectNodes(
-    "./*[local-name()='EventData']/*[local-name()='Data']"
-  )) {
-    $eventData[$dataNode.GetAttribute('Name')] = $dataNode.InnerText
-  }
-  return $eventData
-}
-
 function Get-NormalizedTraceEvents {
   param(
     [Parameter(Mandatory)] [string] $TraceFile,
@@ -39,37 +27,36 @@ function Get-NormalizedTraceEvents {
 
   # A system-wide trace can decode to gigabytes of XML. Keep only one event in
   # memory, and let the consumer process it before reading the next event.
+  $providerPattern = "<Provider [^>]*Name=`"(?:$($ProviderName -join '|'))`""
   $reader = [System.Xml.XmlReader]::Create($TraceFile)
   try {
-    while ($reader.Read()) {
+    while (-not $reader.EOF) {
       if ($reader.NodeType -ne [System.Xml.XmlNodeType]::Element -or
           $reader.LocalName -ne 'Event') {
+        $reader.Read() | Out-Null
         continue
       }
-      $subtree = $reader.ReadSubtree()
-      try {
-        $document = [System.Xml.XmlDocument]::new()
-        $document.Load($subtree)
-      } finally { $subtree.Dispose() }
+      $text = $reader.ReadOuterXml()
+      # Most events are of other providers, so parse only the wanted ones.
+      if ($text -notmatch $providerPattern) { continue }
+      $document = [System.Xml.XmlDocument]::new()
+      $document.LoadXml($text)
       $event = $document.DocumentElement
-      $system = $event.SelectSingleNode("./*[local-name()='System']")
-      if (-not $system) { continue }
-      $provider = $system.SelectSingleNode("./*[local-name()='Provider']")
-      $eventIdNode = $system.SelectSingleNode("./*[local-name()='EventID']")
-      if (-not $provider -or -not $eventIdNode -or
-          $provider.GetAttribute('Name') -notin $ProviderName) {
-        continue
+      $system = $event['System']
+      if (-not $system -or -not $system['Provider'] -or -not $system['EventID']) { continue }
+      $execution = $system['Execution']
+      $eventData = @{}
+      if ($event['EventData']) {
+        foreach ($node in $event['EventData'].ChildNodes) {
+          if ($node.LocalName -eq 'Data') { $eventData[$node.GetAttribute('Name')] = $node.InnerText }
+        }
       }
-      $execution = $system.SelectSingleNode("./*[local-name()='Execution']")
-      $processId = if ($execution -and $execution.HasAttribute('ProcessID')) {
-        [int] $execution.GetAttribute('ProcessID')
-      } else { $null }
 
       [PSCustomObject]@{
-        ProviderName = $provider.GetAttribute('Name')
-        EventId = [int] $eventIdNode.InnerText
-        ProcessId = $processId
-        Data = Get-TraceEventData $event
+        ProviderName = $system['Provider'].GetAttribute('Name')
+        EventId = [int] $system['EventID'].InnerText
+        ProcessId = if ($execution -and $execution.HasAttribute('ProcessID')) { [int] $execution.GetAttribute('ProcessID') }
+        Data = $eventData
       }
     }
   } finally { $reader.Dispose() }
@@ -165,12 +152,12 @@ function Assert-NoAppOwnedHostWrites {
     $eventId = $_.EventId
     $eventData = $_.Data
     if ($_.ProviderName -eq $fileProviderName) {
-      $fileObjects = @($eventData['FileObject'], $eventData['FileKey'] | Where-Object { $_ } | ForEach-Object { $_.Trim() })
+      $fileObjects = @(foreach ($name in 'FileObject', 'FileKey') { if ($eventData[$name]) { $eventData[$name].Trim() } })
       $eventPath = "$(if ($eventData.ContainsKey('FilePath')) { $eventData.FilePath } else { $eventData['FileName'] })".Trim()
       if ($eventPath) {
         foreach ($fileObject in $fileObjects) { $filePaths[$fileObject] = $eventPath }
       } else {
-        $eventPath = $fileObjects | ForEach-Object { $filePaths[$_] } | Where-Object { $_ } | Select-Object -First 1
+        foreach ($fileObject in $fileObjects) { if (-not $eventPath) { $eventPath = $filePaths[$fileObject] } }
       }
       if ($ProcessIds.Contains($eventProcessId) -and
           $eventId -in $fileMutationEventIds -and $eventPath -and
@@ -211,9 +198,6 @@ function Assert-NoAppOwnedHostWrites {
     if ($registryKeyPaths[$keyObject] -and -not "$($eventData['KeyName'])".Trim()) {
       $eventData.ResolvedKeyName = $registryKeyPaths[$keyObject]
     }
-    $payload = @($eventData.GetEnumerator() | Sort-Object Key |
-      ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ' '
-    $description = "event $eventId, process $eventProcessId`: $payload"
     if ($eventId -eq $registryEventId.Close) {
       $registryKeyPaths.Remove($keyObject)
     }
@@ -221,6 +205,9 @@ function Assert-NoAppOwnedHostWrites {
         -EventData $eventData)) {
       return
     }
+    $payload = @($eventData.GetEnumerator() | Sort-Object Key |
+      ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ' '
+    $description = "event $eventId, process $eventProcessId`: $payload"
     if ($ProcessIds.Contains($eventProcessId)) {
       if ($appRegistryWrites.Count -lt 30) { $appRegistryWrites.Add($description) }
     } elseif ($externalOpenTubeXRegistryWrites.Count -lt 30) {
