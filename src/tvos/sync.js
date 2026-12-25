@@ -33,7 +33,6 @@ export function status() {
   return {
     configured: Boolean(getters.getSyncServerEnabled && getters.getSyncServerToken),
     serverUrl: getters.getSyncServerUrl || undefined,
-    username: getters.getSyncServerUsername || undefined,
     state: getters.getSyncServerStatus ?? 'idle',
     lastSync: getters.getSyncServerLastSyncAt || undefined,
     error: getters.getSyncServerError || undefined,

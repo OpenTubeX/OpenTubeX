@@ -16,7 +16,6 @@ struct Video: Codable, Hashable, Identifiable, Sendable {
     /// Such as "2 days ago", in the interface language
     var publishedText: String?
     var liveNow: Bool?
-    var isUpcoming: Bool?
     var thumbnail: String?
     /// The position the profile stopped watching at, in seconds
     var watchProgress: Double?
@@ -35,7 +34,6 @@ struct Channel: Codable, Hashable, Identifiable, Sendable {
     var id: String
     var name: String
     var thumbnail: String?
-    var subscriberCount: Int?
     var handle: String?
 
     var thumbnailURL: URL? { thumbnail.flatMap(URL.init(string:)) }
@@ -87,10 +85,7 @@ struct Page<Item: Codable & Sendable>: Codable, Sendable {
 
 struct ChannelPage: Codable, Sendable {
     var channel: Channel
-    var banner: String?
-    var description: String?
     var videos: Page<Video>
-    var isSubscribed: Bool
 }
 
 /// Asks for one of the profile's playlists with at least `count` videos.
@@ -108,12 +103,6 @@ struct Caption: Codable, Hashable, Sendable {
     var url: String
     var label: String
     var languageCode: String
-    var isAutomatic: Bool?
-}
-
-struct Chapter: Codable, Hashable, Sendable {
-    var title: String
-    var startSeconds: Double
 }
 
 /// What the player needs for a video.
@@ -125,19 +114,15 @@ struct Playback: Codable, Sendable {
     /// A stream with both audio and video, when there is no manifest
     var muxedUrl: String?
     var captions: [Caption]
-    var chapters: [Chapter]
     var related: [Video]
     /// Where to continue, from the watch history
     var resumeSeconds: Double?
     var playNext: Bool
-    var isSubscribed: Bool
 }
 
 struct Profile: Codable, Hashable, Identifiable, Sendable {
     var id: String
     var name: String
-    var bgColor: String?
-    var textColor: String?
     var isActive: Bool
 }
 
@@ -147,11 +132,4 @@ struct SyncStatus: Codable, Sendable {
     var state: String
     var lastSync: Double?
     var error: String?
-}
-
-struct Pairing: Codable, Sendable {
-    /// What the other device scans or opens to approve this one
-    var url: String
-    /// The code the user compares on both devices
-    var code: String
 }

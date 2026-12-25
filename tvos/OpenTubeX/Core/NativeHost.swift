@@ -442,7 +442,7 @@ final class CoreFiles {
 
     private func url(_ name: String) throws -> URL {
         guard name.range(of: "^[A-Za-z0-9_.-]+$", options: .regularExpression) != nil, !name.hasPrefix(".") else {
-            throw CoreRuntime.CoreError(message: "Invalid file name", code: nil)
+            throw CoreRuntime.CoreError(message: "Invalid file name")
         }
         return directory.appendingPathComponent(name)
     }

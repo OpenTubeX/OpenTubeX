@@ -82,7 +82,7 @@ async function load() {
   // Deep watchers would walk every subscription and saved video on each change,
   // so these only read what the app shows. The store replaces the video lists,
   // apart from metadata repairs, which it counts.
-  store.watch(() => store.getters.getProfileList.map(({ _id, name, bgColor, textColor }) => [_id, name, bgColor, textColor]),
+  store.watch(() => store.getters.getProfileList.map(({ _id, name }) => [_id, name]),
     () => emit('profilesChanged', {}))
   store.watch(() => store.getters.getHistoryCacheSorted, () => emit('historyChanged', {}))
   store.watch(() => [
@@ -140,8 +140,6 @@ export function profiles() {
   return store.getters.getProfileList.map(profile => ({
     id: profile._id,
     name: profile._id === MAIN_PROFILE_ID ? t('Profile.All Channels') : profile.name,
-    bgColor: profile.bgColor,
-    textColor: profile.textColor,
     isActive: profile._id === active,
   }))
 }

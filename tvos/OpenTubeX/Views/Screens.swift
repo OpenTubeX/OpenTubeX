@@ -145,10 +145,7 @@ struct PlaylistsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 40) {
                 SectionTitle(text: t(.playlists))
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 48, alignment: .top), count: 4), alignment: .leading, spacing: 60) {
-                    ForEach(app.playlists) { PlaylistCard(playlist: $0) }
-                }
-                .padding(.horizontal, 10)
+                CardGrid(items: app.playlists, id: \.id) { PlaylistCard(playlist: $0) }
             }
             .padding(.vertical, 40)
         }

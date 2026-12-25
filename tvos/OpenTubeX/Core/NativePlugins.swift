@@ -83,28 +83,24 @@ final class HttpPlugin: NSObject, NativePlugin, URLSessionTaskDelegate, @uncheck
         }
         if let body = options["data"] as? String { request.httpBody = Data(body.utf8) }
         let session = lock.withLock { options["disableRedirects"] as? Bool == true ? noRedirectsSession : followingSession }
-        let (data, response): (Data, URLResponse) = try await withTaskCancellationHandler {
-            try await withCheckedThrowingContinuation { continuation in
-                let task = session.dataTask(with: request) { data, response, error in
-                    if let error {
-                        let message = isConnectionFailure(error) ? "Failed to fetch: \(error.localizedDescription)" : error.localizedDescription
-                        continuation.resume(throwing: PluginError(message: message, code: (error as NSError).domain))
-                    } else if let data, let response {
-                        continuation.resume(returning: (data, response))
-                    } else {
-                        continuation.resume(throwing: PluginError(message: "Missing HTTP response"))
-                    }
+        let (data, response): (Data, URLResponse) = try await withCheckedThrowingContinuation { continuation in
+            let task = session.dataTask(with: request) { data, response, error in
+                if let error {
+                    let message = isConnectionFailure(error) ? "Failed to fetch: \(error.localizedDescription)" : error.localizedDescription
+                    continuation.resume(throwing: PluginError(message: message, code: (error as NSError).domain))
+                } else if let data, let response {
+                    continuation.resume(returning: (data, response))
+                } else {
+                    continuation.resume(throwing: PluginError(message: "Missing HTTP response"))
                 }
-                let start = lock.withLock {
-                    guard !aborted.contains(id) else { return false }
-                    tasks[id] = task
-                    return true
-                }
-                // A cancelled task finishes with URLError.cancelled, like an abort after it started.
-                if start { task.resume() } else { task.cancel() }
             }
-        } onCancel: {
-            lock.withLock { tasks[id] }?.cancel()
+            let start = lock.withLock {
+                guard !aborted.contains(id) else { return false }
+                tasks[id] = task
+                return true
+            }
+            // A cancelled task finishes with URLError.cancelled, like an abort after it started.
+            if start { task.resume() } else { task.cancel() }
         }
         guard let response = response as? HTTPURLResponse else { throw PluginError(message: "Missing HTTP response") }
         var headers: [String: String] = [:]
