@@ -798,14 +798,16 @@ export async function expectProfileDropdownSettled(dropdown) {
 export async function setWindowSize({ electronApp }, page, size) {
   const before = await getViewport(page)
 
-  await electronApp.evaluate(({ BrowserWindow }, bounds) => {
+  const changed = await electronApp.evaluate(({ BrowserWindow }, bounds) => {
     const browserWindow = BrowserWindow.getAllWindows()[0]
-    browserWindow.setBounds({ ...browserWindow.getBounds(), ...bounds })
+    const before = browserWindow.getBounds()
+    browserWindow.setBounds({ ...before, ...bounds })
+    return ['width', 'height'].filter(side => bounds[side] !== undefined && bounds[side] !== before[side])
   }, size)
 
   await expect.poll(async () => {
     const viewport = await getViewport(page)
-    return viewport.width !== before.width && viewport.height !== before.height
+    return changed.every(side => viewport[side] !== before[side])
   }).toBe(true)
   // The viewport size changes before the resize event is dispatched on a later frame.
   // Wait for it so its listeners cannot undo state the caller sets up next.
