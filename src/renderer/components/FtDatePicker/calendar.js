@@ -1,19 +1,6 @@
 // @ts-check
 
 /**
- * A local date like `new Date(year, month, day)`, which maps years 0 to 99 to
- * the 1900s instead. Months and days out of range roll over like there.
- * @param {number} year
- * @param {number} month from 0
- * @param {number} day
- */
-export function makeDate(year, month, day) {
-  const date = new Date(2000, 0, 1)
-  date.setFullYear(year, month, day)
-  return date
-}
-
-/**
  * @param {string} key a local calendar day as `YYYY-MM-DD`
  * @returns {Date | null} its local midnight, or null for anything else
  */
@@ -21,7 +8,7 @@ export function parseDateKey(key) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key ?? '')
   if (match === null) return null
   const [year, month, day] = match.slice(1).map(Number)
-  const date = makeDate(year, month - 1, day)
+  const date = new Date(year, month - 1, day)
   // Rejects days that roll over into the next month, such as February 30.
   return date.getMonth() === month - 1 && date.getDate() === day ? date : null
 }

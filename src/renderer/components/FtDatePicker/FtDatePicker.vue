@@ -5,32 +5,17 @@
     :class="{ open }"
     @focusout="handleFocusOut"
   >
-    <!-- Holds the value as a form field, like the hidden native select of FtSelect. -->
-    <input
-      class="nativeSelect"
-      type="date"
-      :value="value"
-      :min="min"
-      :max="max"
-      :disabled="disabled"
-      aria-hidden="true"
-      inert
-      tabindex="-1"
-      @change="emit('change', $event.target.value)"
-    >
     <button
       :id="id"
       ref="trigger"
       type="button"
       class="select-text"
-      :class="{ disabled }"
       aria-haspopup="dialog"
       :aria-expanded="open"
       :aria-controls="open ? `${id}-dialog` : null"
       :aria-labelledby="`${id}-label`"
       :aria-describedby="`${id}-value`"
       :aria-invalid="invalid || null"
-      :disabled="disabled"
       :style="{ anchorName: rendered && !phoneLayout ? popupAnchor : null }"
       @click="open ? closePicker() : openPicker()"
       @keydown="handleTriggerKeydown"
@@ -253,7 +238,7 @@ import { getFullscreenLayer } from '../../helpers/fullscreenLayer'
 import { trapTabKey } from '../../helpers/focusTrap'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
 import { addDays, startOfWeek, toDateKey } from '../../helpers/watchStatsPeriods'
-import { firstDayOfWeek, makeDate, parseDateKey } from './calendar'
+import { firstDayOfWeek, parseDateKey } from './calendar'
 
 const props = defineProps({
   label: { type: String, required: true },
@@ -265,8 +250,7 @@ const props = defineProps({
   max: { type: String, default: null },
   // Shown while no day is chosen
   emptyLabel: { type: String, default: '' },
-  invalid: { type: Boolean, default: false },
-  disabled: { type: Boolean, default: false }
+  invalid: { type: Boolean, default: false }
 })
 
 const emit = defineEmits(['change'])
@@ -350,7 +334,7 @@ const months = computed(() => {
   const year = viewDate.value.getFullYear()
   const today = parseDateKey(todayKey.value)
   return Array.from({ length: 12 }, (_, index) => {
-    const date = makeDate(year, index, 1)
+    const date = new Date(year, index, 1)
     return {
       index,
       name: nameFormat.format(date),
@@ -363,46 +347,34 @@ const months = computed(() => {
 })
 
 // Keys compare in calendar order as strings.
-const minKey = computed(() => props.min || null)
-const maxKey = computed(() => props.max || null)
+const minKey = computed(() => props.min || '1900-01-01')
+const maxKey = computed(() => props.max || '2100-12-31')
 
 /** @param {string} key */
 function isOutOfRange(key) {
-  // Keys of years past 9999 or before 1 have more digits or a sign.
-  return !/^\d{4}-/.test(key) || key < '0001' ||
-    (minKey.value !== null && key < minKey.value) || (maxKey.value !== null && key > maxKey.value)
+  return key < minKey.value || key > maxKey.value
 }
 
-/** @param {number} year @param {number} month */
-function isMonthOutOfRange(year, month) {
-  return (maxKey.value !== null && toDateKey(makeDate(year, month, 1)) > maxKey.value) ||
-    (minKey.value !== null && toDateKey(makeDate(year, month + 1, 0)) < minKey.value)
+/** @param {number} year @param {number} month @param {number} [lastMonth] */
+function isMonthOutOfRange(year, month, lastMonth = month) {
+  return toDateKey(new Date(year, month, 1)) > maxKey.value || toDateKey(new Date(year, lastMonth + 1, 0)) < minKey.value
 }
-
-// Date keys have four-digit years.
-const MIN_YEAR = 1
-const MAX_YEAR = 9999
 
 /** @param {number} direction */
 function canStep(direction) {
   const year = viewDate.value.getFullYear()
-  if (view.value === 'months') {
-    const nextYear = year + direction
-    return nextYear >= MIN_YEAR && nextYear <= MAX_YEAR &&
-      Array.from({ length: 12 }, (_, month) => month).some(month => !isMonthOutOfRange(nextYear, month))
-  }
-  const next = makeDate(year, viewDate.value.getMonth() + direction, 1)
-  return next.getFullYear() >= MIN_YEAR && next.getFullYear() <= MAX_YEAR &&
-    !isMonthOutOfRange(year, viewDate.value.getMonth() + direction)
+  return !(view.value === 'months'
+    ? isMonthOutOfRange(year + direction, 0, 11)
+    : isMonthOutOfRange(year, viewDate.value.getMonth() + direction))
 }
 
 /** @param {number} direction */
 function step(direction) {
   const date = viewDate.value
   viewDate.value = view.value === 'months'
-    ? makeDate(date.getFullYear() + direction, 0, 1)
-    : makeDate(date.getFullYear(), date.getMonth() + direction, 1)
-  if (view.value === 'days') focusedKey.value = clampKey(toDateKey(clampDate(moveInMonth(parseDateKey(focusedKey.value), viewDate.value))))
+    ? new Date(date.getFullYear() + direction, 0, 1)
+    : new Date(date.getFullYear(), date.getMonth() + direction, 1)
+  if (view.value === 'days') focusedKey.value = clampKey(toDateKey(moveInMonth(parseDateKey(focusedKey.value), viewDate.value)))
 }
 
 /**
@@ -411,27 +383,14 @@ function step(direction) {
  * @param {Date} month
  */
 function moveInMonth(date, month) {
-  const lastDay = makeDate(month.getFullYear(), month.getMonth() + 1, 0).getDate()
-  return makeDate(month.getFullYear(), month.getMonth(), Math.min(date.getDate(), lastDay))
-}
-
-/**
- * Keeps a date within the years that date keys can hold.
- * @param {Date} date
- */
-function clampDate(date) {
-  if (date.getFullYear() < MIN_YEAR) return makeDate(MIN_YEAR, 0, 1)
-  if (date.getFullYear() > MAX_YEAR) return makeDate(MAX_YEAR, 11, 31)
-  return date
+  const lastDay = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
+  return new Date(month.getFullYear(), month.getMonth(), Math.min(date.getDate(), lastDay))
 }
 
 /** @param {string} key */
 function clampKey(key) {
-  const first = minKey.value ?? `${String(MIN_YEAR).padStart(4, '0')}-01-01`
-  const last = maxKey.value ?? `${MAX_YEAR}-12-31`
-  if (key < first) return first
-  if (key > last) return last
-  return key
+  if (key < minKey.value) return minKey.value
+  return key > maxKey.value ? maxKey.value : key
 }
 
 function toggleView() {
@@ -441,14 +400,14 @@ function toggleView() {
     return
   }
   view.value = 'months'
-  viewDate.value = makeDate(viewDate.value.getFullYear(), 0, 1)
+  viewDate.value = new Date(viewDate.value.getFullYear(), 0, 1)
   focusMonth(month)
 }
 
 /** @param {number} month */
 function chooseMonth(month) {
   view.value = 'days'
-  const date = makeDate(viewDate.value.getFullYear(), month, 1)
+  const date = new Date(viewDate.value.getFullYear(), month, 1)
   showMonth(moveInMonth(parseDateKey(focusedKey.value), date))
 }
 
@@ -466,18 +425,18 @@ async function focusMonth(month) {
  * @param {Date} date
  */
 async function showMonth(date) {
-  const key = clampKey(toDateKey(clampDate(date)))
+  const key = clampKey(toDateKey(date))
   const shown = parseDateKey(key)
   focusedKey.value = key
   if (shown.getFullYear() !== viewDate.value.getFullYear() || shown.getMonth() !== viewDate.value.getMonth()) {
-    viewDate.value = makeDate(shown.getFullYear(), shown.getMonth(), 1)
+    viewDate.value = new Date(shown.getFullYear(), shown.getMonth(), 1)
   }
   await nextTick()
   popup.value?.querySelector(`.calendarDay[data-date="${key}"]`)?.focus()
 }
 
 function openPicker() {
-  if (props.disabled || !settingsOverlayActive.value) return
+  if (!settingsOverlayActive.value) return
   todayKey.value = toDateKey(new Date())
   view.value = 'days'
   viewDate.value = new Date(0)
@@ -545,7 +504,7 @@ function handleGridKeydown(event) {
     next = event.key === 'Home' ? first : addDays(first, 6)
   } else if (event.key === 'PageUp' || event.key === 'PageDown') {
     const offset = (event.key === 'PageUp' ? -1 : 1) * (event.shiftKey ? 12 : 1)
-    next = moveInMonth(date, makeDate(date.getFullYear(), date.getMonth() + offset, 1))
+    next = moveInMonth(date, new Date(date.getFullYear(), date.getMonth() + offset, 1))
   }
   if (next === null) return
   event.preventDefault()
@@ -565,10 +524,6 @@ onBeforeUnmount(removeOpenListeners)
 watch([() => open.value && !phoneLayout.value, trigger, popup], ([shown, button, element], _, onCleanup) => {
   if (shown && button && element) onCleanup(trackPopupPlacement(button, element, updatePosition))
 }, { flush: 'post' })
-
-watch(() => props.disabled, disabled => {
-  if (disabled) closePicker()
-})
 
 /** @param {PointerEvent} event */
 function handleOutsidePress(event) {
