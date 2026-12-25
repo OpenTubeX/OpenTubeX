@@ -243,11 +243,10 @@ final class IOSNetwork: NSObject, URLSessionDataDelegate {
         }
         var headers = [String: String]()
         for (key, value) in http.allHeaderFields { headers[String(describing: key)] = String(describing: value) }
-        // SABR may be decompressed by URLSession. External media requests use
-        // identity encoding so their original byte length and ranges survive.
-        let removed = dataTask.taskDescription?.hasPrefix("media:") == true
-            ? ["content-encoding", "transfer-encoding"]
-            : ["content-encoding", "content-length", "transfer-encoding"]
+        // URLSession decompresses a response, so its length only fits when it had no encoding.
+        // The prefetch needs that length to tell whether the server kept to the range.
+        let encoding = http.value(forHTTPHeaderField: "Content-Encoding")?.lowercased() ?? "identity"
+        let removed = ["content-encoding", "transfer-encoding"] + (encoding == "identity" ? [] : ["content-length"])
         headers = headers.filter { !removed.contains($0.key.lowercased()) }
         headers["Cache-Control"] = "no-store"
         headers["X-OpenTubeX-Media-URL"] = response.url?.absoluteString
