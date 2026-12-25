@@ -231,16 +231,18 @@ export function useSubscriptionChannelSettings(selected) {
   /**
    * @param {SubscriptionChannel} channel
    * @param {{ feedTypes?: string[], notificationFeedTypes?: string[], dailyVideoLimit?: number|null|undefined, showMembersOnly?: boolean, showRefreshErrors?: boolean, trackRemovedVideos?: boolean }} patch
+   * @returns {Promise<boolean>} whether the settings were saved
    */
   function persistChannelSettings(channel, patch) {
-    persistChannelSettingsUpdates([{ channel, patch }])
+    return persistChannelSettingsUpdates([{ channel, patch }])
   }
 
   /**
    * @param {{ channel: SubscriptionChannel, patch: object }[]} updates
+   * @returns {Promise<boolean>}
    */
   function persistChannelSettingsUpdates(updates) {
-    if (updates.length === 0) return
+    if (updates.length === 0) return Promise.resolve(false)
     const sequence = ++updateSequence
     pendingChannelSettingsUpdates += 1
     // A profile switch before the queued save runs doesn't move it.
@@ -282,7 +284,9 @@ export function useSubscriptionChannelSettings(selected) {
           })
         }
       }
+      return saved
     })
+    return channelSettingsUpdateQueue
   }
 
   return {

@@ -113,16 +113,16 @@
               <div ref="preferencesContent">
                 <FtSubscriptionPreferences
                   v-model:daily-video-limit-draft="dailyVideoLimitDraft"
-                  :feed-type-states="feedTypeStates"
-                  :notification-feed-type-states="isNotificationBellEnabled ? notificationFeedTypeStates : null"
+                  :feed-type-states="selectedFeedTypeStates"
+                  :notification-feed-type-states="isNotificationBellEnabled ? selectedNotificationFeedTypeStates : null"
                   :notifications-off="!notificationsEnabled"
-                  :daily-video-limit="activeChannelSettings.dailyVideoLimit"
-                  :show-members-only="restrictedPlaybackConfigured ? activeChannelSettings.showMembersOnly : null"
-                  :track-removed-videos="removedVideoTrackingEnabled ? activeChannelSettings.trackRemovedVideos : null"
-                  @toggle-feed-type="(feedType, key) => updateFeedType(feedType, !isFeedTypeChecked(feedType, key), key)"
-                  @update-daily-video-limit="updateDailyVideoLimit"
-                  @update-show-members-only="updateShowMembersOnly"
-                  @update-track-removed-videos="value => persistChannelSettings({ trackRemovedVideos: value })"
+                  :daily-video-limit="selectedDailyVideoLimit"
+                  :show-members-only="restrictedPlaybackConfigured ? selectedMembersOnlyState : null"
+                  :track-removed-videos="removedVideoTrackingEnabled ? selectedTrackRemovedVideosState : null"
+                  @toggle-feed-type="updateSelectedFeedType"
+                  @update-daily-video-limit="updateSelectedChannelLimit"
+                  @update-show-members-only="updateSelectedShowMembersOnly"
+                  @update-track-removed-videos="updateSelectedTrackRemovedVideos"
                 />
               </div>
             </div>
@@ -226,7 +226,6 @@ import FtSubscriptionPreferences from '../FtSubscriptionPreferences/FtSubscripti
 
 import store from '../../store/index'
 import { sharedSubscribeButtonLabels } from '../../helpers/sharedLabels'
-import { supportsUploadNotifications } from '../../helpers/uploadNotifications'
 
 import { showToast } from '../../helpers/utils'
 import { useTabContext } from '../../tabs/TabContext'
@@ -240,14 +239,8 @@ import { placePopup, trackPopupPlacement } from '../../helpers/popupPlacement'
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
 import { PHONE_LAYOUT_QUERY } from '../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../composables/useScrollClamp'
-import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
-import {
-  getSubscriptionFeedTypeOptions,
-  getUpdatedSubscriptionFeedTypes,
-  hasSubscriptionNotifications,
-  normalizeSubscriptionChannelSettings,
-  parseSubscriptionDailyVideoLimit
-} from '../../helpers/subscription-channels'
+import { useSubscriptionChannelSettings } from '../../composables/useSubscriptionChannelSettings'
+import { hasSubscriptionNotifications, SUBSCRIPTION_FEED_TYPES } from '../../helpers/subscription-channels'
 import { isRendered } from '../../helpers/rendered'
 
 const { locale, t } = useI18n()
@@ -411,7 +404,7 @@ const optionsToggleTitle = computed(() => {
 })
 
 const isNotificationBellEnabled = computed(() => (
-  supportsUploadNotifications && store.getters.getNotificationMode !== 'off' && isSubscriptionOptionsEnabled.value
+  uploadNotificationsAvailable.value && isSubscriptionOptionsEnabled.value
 ))
 
 const isProfileDropdownOpen = ref(false)
@@ -507,38 +500,28 @@ async function trackProfileDropdownPosition(generation) {
 // The store caches one id set per active profile, so the subscribed channels
 // page does not scan the subscriptions once per button.
 const isSubscribed = computed(() => store.getters.getActiveSubscribedChannelIdSet.has(props.channelId))
-const restrictedPlaybackConfigured = computed(() => (
-  hasConfiguredRestrictedPlaybackAuthentication(store.getters)
+const subscribedChannel = computed(() => (
+  store.getters.getSubscribedChannelsById.get(props.channelId) ?? { id: props.channelId }
 ))
-// Removed videos are tracked on desktop, with the metadata history.
-const removedVideoTrackingEnabled = computed(() => (
-  !!process.env.IS_ELECTRON && store.getters.getTrackRemovedVideos && store.getters.getEnableVideoMetadataCache
-))
-
-const feedTypes = computed(() => getSubscriptionFeedTypeOptions(t))
-
-const storedChannelSettings = computed(() => {
-  const subscription = store.getters.getSubscribedChannelsById.get(props.channelId)
-  return normalizeSubscriptionChannelSettings(subscription)
-})
-
-/** @type {import('vue').Ref<{feedTypes: string[], notificationFeedTypes: string[], dailyVideoLimit: number|null|undefined, showMembersOnly: boolean, showRefreshErrors: boolean, trackRemovedVideos: boolean} | null>} */
-const optimisticChannelSettings = ref(null)
-const activeChannelSettings = computed(() => (
-  optimisticChannelSettings.value ?? storedChannelSettings.value
-))
-const notificationsEnabled = computed(() => hasSubscriptionNotifications(activeChannelSettings.value))
-const feedTypeStates = computed(() => isProfileDropdownOpen.value
-  ? Object.fromEntries(feedTypes.value.map(({ id }) => [id, isFeedTypeChecked(id)]))
-  : {})
+const {
+  uploadNotificationsAvailable,
+  restrictedPlaybackConfigured,
+  removedVideoTrackingEnabled,
+  channelSettings,
+  persistChannelSettings,
+  selectedFeedTypeStates,
+  selectedNotificationFeedTypeStates,
+  selectedMembersOnlyState,
+  selectedTrackRemovedVideosState,
+  selectedDailyVideoLimit,
+  updateSelectedFeedType,
+  updateSelectedShowMembersOnly,
+  updateSelectedTrackRemovedVideos,
+  updateSelectedChannelLimit,
+} = useSubscriptionChannelSettings(() => [subscribedChannel.value])
+const notificationsEnabled = computed(() => hasSubscriptionNotifications(channelSettings(subscribedChannel.value)))
 // Outlives the popover, so reopening it keeps the last stepper count.
 const dailyVideoLimitDraft = ref()
-// The group stays while the bell is off, so its chips can turn notifications back on.
-const notificationFeedTypeStates = computed(() => isProfileDropdownOpen.value
-  ? Object.fromEntries(feedTypes.value.map(({ id }) => [id, isFeedTypeChecked(id, 'notificationFeedTypes')]))
-  : {})
-let channelSettingsUpdateSequence = 0
-let channelSettingsUpdateQueue = Promise.resolve()
 
 const subscriptionOptionsTitle = computed(() => subscribeLabels.value.subscriptionSettings)
 
@@ -552,11 +535,7 @@ watch(isSubscribed, (subscribed) => {
     justToggled.value = false
   }, 400)
 
-  if (subscribed) {
-    optimisticChannelSettings.value = null
-  } else if (!isOptionsToggleEnabled.value) {
-    isProfileDropdownOpen.value = false
-  }
+  if (!subscribed && !isOptionsToggleEnabled.value) isProfileDropdownOpen.value = false
 })
 
 // The dropdown renders outside the page, so it would stay open over the tab
@@ -565,11 +544,6 @@ watch(isSubscribed, (subscribed) => {
 const { isTabPresented } = useTabContext()
 watch(() => isProfileDropdownOpen.value && isTabPresented?.value === false, (hidden) => {
   if (hidden) isProfileDropdownOpen.value = false
-})
-
-// Pending saves keep the profile they were made in, while this one shows its own settings.
-watch(rootProfileId, () => {
-  optimisticChannelSettings.value = null
 })
 
 onBeforeUnmount(() => {
@@ -663,7 +637,7 @@ function handleSubscription(profile) {
       thumbnail: props.channelThumbnail,
       handle: props.channelHandle
     }, t, {
-      settings: activeChannelSettings.value,
+      settings: channelSettings(subscribedChannel.value),
       // The open dropdown already lists the groups
       offerGroups: !opensDropdown && !isProfileDropdownOpen.value
     })
@@ -702,41 +676,14 @@ function closeProfileDropdown() {
 }
 
 /**
- * Only fetched feed types can notify.
- * @param {'videos' | 'shorts' | 'live' | 'posts'} feedType
- * @param {'feedTypes' | 'notificationFeedTypes'} [key]
- */
-function isFeedTypeChecked(feedType, key = 'feedTypes') {
-  const { feedTypes, notificationFeedTypes } = activeChannelSettings.value
-  return feedTypes.includes(feedType) &&
-    (key === 'feedTypes' || notificationFeedTypes.includes(feedType))
-}
-
-/**
- * @param {'videos' | 'shorts' | 'live' | 'posts'} feedType
- * @param {boolean} enabled
- * @param {'feedTypes' | 'notificationFeedTypes'} [key]
- */
-function updateFeedType(feedType, enabled, key = 'feedTypes') {
-  const patch = {
-    [key]: getUpdatedSubscriptionFeedTypes(
-      activeChannelSettings.value[key],
-      feedType,
-      enabled
-    )
-  }
-  persistChannelSettings(patch)
-}
-
-/**
  * Turning notifications on starts with every feed type.
  * @param {boolean} enabled
  */
 async function updateNotifications(enabled) {
   // Saves of different channels run independently, so only the latest click confirms.
   const click = ++latestBellClick
-  const saved = await persistChannelSettings({
-    notificationFeedTypes: enabled ? feedTypes.value.map(feedType => feedType.id) : []
+  const saved = await persistChannelSettings(subscribedChannel.value, {
+    notificationFeedTypes: enabled ? [...SUBSCRIPTION_FEED_TYPES] : []
   })
   if (saved && click === latestBellClick) showNotificationsToast(enabled)
 }
@@ -777,63 +724,6 @@ function showNotificationsToast(enabled) {
       }]
     })
   }
-}
-
-/**
- * @param {string} value
- */
-function updateDailyVideoLimit(value) {
-  persistChannelSettings({
-    dailyVideoLimit: parseSubscriptionDailyVideoLimit(value)
-  })
-}
-
-/**
- * @param {boolean} value
- */
-function updateShowMembersOnly(value) {
-  persistChannelSettings({ showMembersOnly: value })
-}
-
-/**
- * @param {{feedTypes?: string[], notificationFeedTypes?: string[], dailyVideoLimit?: number|null|undefined, showMembersOnly?: boolean, trackRemovedVideos?: boolean}} patch
- * @returns {Promise<boolean>} whether the settings were saved
- */
-function persistChannelSettings(patch) {
-  const settings = {
-    ...activeChannelSettings.value,
-    ...patch
-  }
-  const updateSequence = ++channelSettingsUpdateSequence
-  optimisticChannelSettings.value = settings
-  if (!isSubscribed.value) return Promise.resolve(false)
-  // A profile switch before the queued save runs doesn't move it.
-  const profileId = rootProfileId.value
-
-  channelSettingsUpdateQueue = channelSettingsUpdateQueue.then(async () => {
-    let saved = false
-    try {
-      saved = await store.dispatch('updateChannelSettings', {
-        channelId: props.channelId,
-        settings: patch,
-        profileId
-      })
-    } catch (error) {
-      console.error(error)
-    } finally {
-      if (updateSequence === channelSettingsUpdateSequence) {
-        optimisticChannelSettings.value = null
-      }
-      if (!saved) {
-        showToast({
-          message: t('Channel.Failed to save subscription settings'),
-          icon: ['fas', 'circle-exclamation']
-        })
-      }
-    }
-    return saved
-  })
-  return channelSettingsUpdateQueue
 }
 
 /**
