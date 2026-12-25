@@ -358,25 +358,31 @@ test.describe('live sync', () => {
     await expect(activity.locator('time')).toContainText(/ago/)
     await expect(activity.locator('time')).toHaveAttribute('title', /\d/)
     await attachScreenshot('encrypted account activity')
-    await sync.locator('.activityList').getByRole('button', { name: 'Subscription settings', exact: true }).click()
-    const subscriptionTarget = page.locator('.settingsSearchTarget')
-    await expect(subscriptionTarget).toContainText('Subscription settings')
+    // The highlight lasts about two seconds, so wait for it from before the click
+    await Promise.all([
+      expect(page.locator('.settingsSearchTarget')).toContainText('Subscription settings'),
+      sync.locator('.activityList').getByRole('button', { name: 'Subscription settings', exact: true }).click()
+    ])
     await expect(page.locator('.settingsContent.settingsSearchTarget')).toHaveCount(0)
     await page.locator('.settingsContent').getByRole('button', { name: 'Subscription settings', exact: true }).click()
     await expect(page.locator('.settingsSubpageContent')).toBeVisible()
     await page.getByRole('dialog', { name: 'Settings', exact: true }).getByRole('button', { name: 'Back', exact: true }).click()
     await goToSettingsSection(page, 'sync')
     await activity.getByRole('button', { name: 'Base theme', exact: true }).focus()
-    await page.keyboard.press('Enter')
-    await expect(page.locator('.themeModes.settingsSearchTarget')).toHaveAttribute('aria-label', /Base theme/i)
+    await Promise.all([
+      expect(page.locator('.themeModes.settingsSearchTarget')).toHaveAttribute('aria-label', /Base theme/i),
+      page.keyboard.press('Enter')
+    ])
     await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('.settingsWindow'))).toBe(true)
     // Base theme lives on the theme gallery subpage.
     await page.locator('.settingsBackButton').click()
     await goToSettingsSection(page, 'sync')
-    await sync.locator('.activityList').getByRole('button', {
-      name: 'Automatically save playback speed changes', exact: true
-    }).click()
-    await expect(page.locator('.switch-ctn.settingsSearchTarget')).toHaveAttribute('data-setting-key', 'autoUpdateChannelPlaybackSpeeds')
+    await Promise.all([
+      expect(page.locator('.switch-ctn.settingsSearchTarget')).toHaveAttribute('data-setting-key', 'autoUpdateChannelPlaybackSpeeds'),
+      sync.locator('.activityList').getByRole('button', {
+        name: 'Automatically save playback speed changes', exact: true
+      }).click()
+    ])
 
     await page.getByRole('dialog', { name: 'Settings', exact: true }).getByRole('button', { name: 'Close', exact: true }).click()
     await goTo(page, 'history')

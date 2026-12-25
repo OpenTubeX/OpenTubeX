@@ -109,9 +109,12 @@ test.describe('protected settings subpage reopening', () => {
     await passwordInput.press('Enter')
     await expect(page.getByRole('alert')).toHaveText('Incorrect password')
     await passwordInput.fill(password)
-    await passwordInput.press('Enter')
+    // The highlight lasts about two seconds, so wait for it from before unlocking
+    await Promise.all([
+      expect(page.locator('.settingsSearchTarget')).toContainText('Thumbnail preference'),
+      passwordInput.press('Enter')
+    ])
     await expect(page.locator('.settingsPassword')).toHaveCount(0)
-    await expect(page.locator('.settingsSearchTarget')).toContainText('Thumbnail preference')
   })
 
   test('shows sync errors while the retained Sync section is locked', async ({ page }) => {

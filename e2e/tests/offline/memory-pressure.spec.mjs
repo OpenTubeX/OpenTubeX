@@ -65,8 +65,11 @@ test('automatic unloading settings @scale can be changed and disabled', async ({
   for (const label of ['Automatically unload tabs', 'Memory threshold', 'Tabs to unload']) {
     await goToSettingsSection(page, 'general')
     await page.getByRole('searchbox', { name: 'Search settings' }).fill(label)
-    await page.getByRole('button', { name: label, exact: true }).click()
-    await expect(page.locator('.settingsSearchTarget')).toContainText(label)
+    // The highlight lasts about two seconds, so wait for it from before the click
+    await Promise.all([
+      expect(page.locator('.settingsSearchTarget')).toContainText(label),
+      page.getByRole('button', { name: label, exact: true }).click()
+    ])
   }
   await expect(page.getByRole('heading', { name: 'Automatically unload tabs', exact: true })).toBeVisible()
   const toggle = page.getByRole('checkbox', { name: /^Automatically unload tabs/ })

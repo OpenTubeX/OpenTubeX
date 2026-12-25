@@ -20,10 +20,13 @@ test.describe('settings search results', () => {
     await expect(page.getByRole('button', { name: 'Default playback speed', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Maximum playback speed', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Playback speed', exact: true })).toHaveCount(0)
-    await page.getByRole('button', { name: 'Maximum playback speed', exact: true }).click()
+    // The highlight lasts about two seconds, so wait for it from before the click
+    await Promise.all([
+      expect(page.locator('.settingsSearchTarget')).toContainText('Maximum playback speed'),
+      page.getByRole('button', { name: 'Maximum playback speed', exact: true }).click()
+    ])
     await expect(page.locator('.settingsContent > [data-section="playback"]')).toBeVisible()
     await expect(page.locator('.settingsSubpageScroll')).toBeHidden()
-    await expect(page.locator('.settingsSearchTarget')).toContainText('Maximum playback speed')
 
     // The arrow keys move from the search field through the results, and
     // Enter opens the best one.
@@ -34,9 +37,11 @@ test.describe('settings search results', () => {
     await page.keyboard.press('ArrowUp')
     await expect(search).toBeFocused()
     await search.fill('FFmpeg source')
-    await search.press('Enter')
+    await Promise.all([
+      expect(page.locator('.select.settingsSearchTarget')).toContainText('FFmpeg source'),
+      search.press('Enter')
+    ])
     await expect(page.locator('.settingsContent > [data-section="advanced"]')).toBeVisible()
-    await expect(page.locator('.select.settingsSearchTarget')).toContainText('FFmpeg source')
 
     // Opening a subpage replaces the search field, and Escape still goes back.
     await search.fill('Add playback speed')
