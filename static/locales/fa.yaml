@@ -519,9 +519,6 @@ Settings:
     History File: فایل تاریخچه
     Subscription File: فایل اشتراک
     Playlist insufficient data: داده ناکافی برای لیست پخش «{playlist}»، در حال رد شدن از مورد
-    Export Playlists For Older OpenTubeX Versions:
-      Tooltip: "این گزینه ویدئوها را از همه لیست های پخش به یک لیست پخش به نام \" مورد علاقه\" صادر می کند.\nنحوه صادر کردن و وارد کردن ویدیوها در لیست پخش برای نسخه قدیمی OpenTubeX:\n1. لیست های پخش خود را با فعال بودن این گزینه صادر کنید.\n2. با استفاده از گزینه حذف تمام لیست‌های پخش در قسمت تنظیمات حریم خصوصی، تمام لیست های پخش موجود خود را حذف کنید.\n3. نسخه قدیمی OpenTubeX را راه اندازی کنید و لیست های پخش صادر شده را وارد کنید.\""
-      Label: صادر‌کردن لیست‌های پخش برای نسخه های قدیمی OpenTubeX
   Proxy Settings:
     Proxy Host: میزبان پروکسی
     Region: منطقه
@@ -603,7 +600,6 @@ Channel:
     This channel currently does not have any posts: این کانال در حال حاضر هیچ پستی ندارد
     Hide Answers: پنهان کردن پاسخ ها
     View Full Post: مشاهده کامل پست
-    Video hidden by OpenTubeX: ویدیو توسط OpenTubeX مخفی شده
     Viewing Posts Only Supported By Invidious: مشاهده پست ها فقط توسط Invidious پشتیبانی می شود. برای مشاهده محتوا بدون Invidious، به برگه انجمن کانال بروید.
   Removed subscription from {count} other channel(s): اشتراک از {count} کانال(های) دیگر حذف شد
   About:
@@ -737,7 +733,7 @@ Video:
     Autoplay is off: پخش خودکار خاموش است
     Autoplay is on: پخش خودکار روشن است
   Hide Channel: مخفی‌کردن کانال
-  IP block: YouTube آدرس نشانی شما را از تماشای ویدیو مسدود کرده است. لطفاً سعی کنید به فیلترشکن یا پروکسی دیگری بروید.
+  IP block: YouTube نشانی IP شما را برای تماشای ویدیو مسدود کرده است، یا این ویدیو ممکن است محتوایی با حضور افراد زیر سن قانونی داشته باشد که YouTube دسترسی به آن را برای کاربرانی که وارد حساب نشده‌اند محدود می‌کند. اگر مشکل از مسدود شدن نشانی IP است، فیلترشکن یا پروکسی دیگری را امتحان کنید.
   More Options: گزینه‌های بیشتر
   Unhide Channel: نمایش کانال
   Unlisted: بدون لیست
@@ -795,7 +791,6 @@ About:
   Credits: اعتبارات
   Beta: بتا
   About: درباره
-  OpenTubeX Wiki: ویکی فریتیوب
   GitHub releases: نسخه های گیت هاب
   FAQ: پرسش و پاسخ
   room rules: قوانین اتاق

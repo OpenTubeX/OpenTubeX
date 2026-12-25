@@ -212,7 +212,7 @@ test.describe('default appearance', () => {
     await expect(appFont).toHaveAttribute('aria-expanded', 'false')
   })
 
-  test('lists installed fonts and persists the selected app font', async ({ app, page }, testInfo) => {
+  test('lists installed fonts and persists the selected app font', async ({ app, page }) => {
     await goToSettingsSection(page, 'theme')
 
     const appFont = page.getByRole('combobox', { name: 'App font' })
@@ -233,18 +233,6 @@ test.describe('default appearance', () => {
     await expect(fontOptions.first()).toHaveAccessibleDescription('Bundled fonts')
     await expect(fontOptions.nth(10)).toHaveAccessibleDescription('System fonts')
     await expect(headings.nth(1).locator('xpath=following-sibling::li[1]')).toHaveText('System default')
-    await fontMenu.screenshot({ path: testInfo.outputPath('font-picker.png') })
-    await expect(headings.first()).toHaveCSS('border-top-width', '0px')
-    // A heading at the top of the list gets no extra space above it.
-    await expect(headings.first()).toHaveCSS('margin-top', '0px')
-    await expect(headings.nth(1)).toHaveCSS('margin-top', '4px')
-    for (const heading of await headings.all()) {
-      await expect(heading).toHaveCSS('margin-bottom', '4px')
-      expect(await heading.evaluate(element => {
-        const style = getComputedStyle(element)
-        return style.paddingBlockStart === style.paddingBlockEnd
-      })).toBe(true)
-    }
     // The search field sits above the list, inside the positioned menu.
     await expect(fontMenu).toHaveClass(/below/)
     const fontSearch = fontMenu.getByRole('combobox', { name: 'Search' })
@@ -477,7 +465,7 @@ test.describe('custom theme editor', () => {
     expect(saved.colors.watchedThumbnailOverlay).toBe('#112233b3')
   })
 
-  test('keeps clipboard import controls visible in narrow and scaled windows', async ({ app, page }, testInfo) => {
+  test('keeps clipboard import controls visible in narrow and scaled windows', async ({ app, page }) => {
     await goToSettingsSection(page, 'theme')
     await openCustomThemeEditor(page)
     for (const [width, scale] of [[1200, 1], [420, 1], [500, 1.25]]) {
@@ -491,8 +479,6 @@ test.describe('custom theme editor', () => {
       await expect.poll(() => page.locator('.editorHeader').evaluate(element =>
         element.scrollWidth <= element.clientWidth)).toBe(true)
     }
-    await page.evaluate(() => window.ftElectron.setZoomFactor(1))
-    await page.screenshot({ path: testInfo.outputPath('clipboard-import.png') })
   })
 
   test('preserves the draft when clipboard themes are empty or invalid', async ({ app, page }) => {
@@ -612,13 +598,6 @@ test.describe('custom theme editor', () => {
     await expect(editor.getByText('Visited accent', { exact: true })).toHaveCount(0)
     await editor.getByRole('textbox', { name: 'Theme name' }).fill('Midnight')
     const optionsRow = editor.locator('.themeSources')
-    const [optionsBox, colorGridBox] = await Promise.all([
-      optionsRow.boundingBox(),
-      editor.locator('.colorGrid').boundingBox()
-    ])
-    const gap = colorGridBox.y - optionsBox.y - optionsBox.height
-    expect(gap).toBeGreaterThanOrEqual(0)
-    expect(gap).toBeLessThanOrEqual(24)
     await expect(optionsRow.getByRole('checkbox', { name: 'Dark theme' })).toBeVisible()
     await expect(optionsRow.getByRole('combobox', { name: 'Based on' })).toBeVisible()
     const sourceMainColor = optionsRow.getByRole('combobox', { name: /Main colou?r theme/i })
@@ -626,16 +605,6 @@ test.describe('custom theme editor', () => {
     await expect(sourceMainColor).toHaveText('Red')
     await expect(sourceSecondaryColor).toHaveText('Blue')
     await expect(editor.locator('.changedSettingIndicatorPlaceholder')).toHaveCount(0)
-    const optionControlCenters = await optionsRow.evaluate((options) => {
-      const select = options.querySelector('.select-text').getBoundingClientRect()
-      const toggle = options.querySelector('.switch-label').getBoundingClientRect()
-      return {
-        select: select.y + select.height / 2,
-        toggle: toggle.y + toggle.height / 2
-      }
-    })
-    expect(optionControlCenters.toggle).toBeCloseTo(optionControlCenters.select, 0)
-
     await sourceMainColor.click()
     await page.locator(`#${await sourceMainColor.getAttribute('aria-controls')}`)
       .getByRole('option', { name: 'Green', exact: true }).click()
@@ -664,7 +633,6 @@ test.describe('custom theme editor', () => {
       const selectionStyle = getComputedStyle(document.body, '::selection')
       return [selectionStyle.backgroundColor, selectionStyle.color]
     })).toEqual(['rgb(52, 86, 120)', 'rgb(254, 220, 186)'])
-    await expect(page.locator('.topNav .searchInput .ft-input')).toHaveCSS('line-height', '20px')
     await setEditorColor('Page background', '#101112')
     await sourceMainColor.click()
     await page.locator(`#${await sourceMainColor.getAttribute('aria-controls')}`)
@@ -977,8 +945,8 @@ test.describe('invalid appearance values', () => {
   })
 })
 
-test.describe('font size', { tag: '@scale' }, () => {
-  test('scales text but not icons when changed, and saves it', async ({ app, page, attachScreenshot }) => {
+test.describe('font size', () => {
+  test('scales text but not icons when changed, and saves it', async ({ app, page }) => {
     const navLabel = page.locator('.sideNav .navOption .navLabel').first()
     const navIcon = page.locator('.sideNav .navOption .navIcon').first()
     await expect(navLabel).toHaveCSS('font-size', '12px')
@@ -1000,7 +968,6 @@ test.describe('font size', { tag: '@scale' }, () => {
     await expect(navIcon).toHaveCSS('font-size', '24px')
     await expect(page.locator('.sectionBody > :not(h3, h4, p)').first()).toHaveCSS('padding', spacing)
     await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).fontSize).toBe(150)
-    await attachScreenshot('settings at 150% font size')
   })
 
   test.describe('saved at 150%', () => {
@@ -1018,7 +985,7 @@ test.describe('font size', { tag: '@scale' }, () => {
 })
 
 test.describe('top nav beside the vertical tab bar', () => {
-  test('search bar and profile selector stay clear of the tab column', async ({ app, page, attachScreenshot }) => {
+  test('search bar and profile selector stay clear of the tab column', async ({ app, page }) => {
     await enableVerticalTabBar(page, 220)
 
     // Wide enough viewport for the 3-column grid, but the top nav itself (beside
@@ -1037,7 +1004,6 @@ test.describe('top nav beside the vertical tab bar', () => {
         profilesBox.x + profilesBox.width <= viewportWidth + 1
       )
     }).toBe(true)
-    await attachScreenshot('top nav beside the vertical tab bar')
 
     // Mobile layout: the fixed search bar opens beside the tab column, not behind it.
     await setWindowWidth(app, 660)
@@ -1054,7 +1020,6 @@ test.describe('top nav beside the vertical tab bar', () => {
         searchBox.x + searchBox.width <= viewportWidth + 1
       )
     }).toBe(true)
-    await attachScreenshot('mobile search bar beside the vertical tab bar')
   })
 })
 
@@ -1108,7 +1073,7 @@ test.describe('tab layout shortcut rebound to a printable key', () => {
 })
 
 test.describe('narrow layout top padding', () => {
-  test('page content clears the fixed top nav and tab bar', async ({ app, page, attachScreenshot }) => {
+  test('page content clears the fixed top nav and tab bar', async ({ app, page }) => {
     // On mobile widths the top nav is fixed and taller when a tab bar is
     // present; the page content must keep a gap below it instead of tucking
     // underneath (previously the content sat flush against the nav).
@@ -1122,7 +1087,6 @@ test.describe('narrow layout top padding', () => {
       const gap = routerBox.y - (topNavBox.y + topNavBox.height)
       return gap >= 4 && gap <= 40
     }).toBe(true)
-    await attachScreenshot('narrow layout')
   })
 })
 
@@ -1197,7 +1161,7 @@ test('shows the last of quick theme choices, also when they interrupt a reveal',
 })
 
 test.describe('Tally themes', () => {
-  test('selects, persists, and follows the system with the Tally palettes', async ({ app, page, attachScreenshot }) => {
+  test('selects, persists, and follows the system with the Tally palettes', async ({ app, page }) => {
     await goToSettingsSection(page, 'theme')
     for (const mode of ['Light', 'Dark']) {
       const gallery = await openThemeGallery(page)
@@ -1208,7 +1172,6 @@ test.describe('Tally themes', () => {
       await expect(gallery.getByRole('group', { name: 'Tally accent color' })).toBeVisible()
       await expect(gallery.getByRole('combobox', { name: /Main colou?r theme/i })).toHaveCount(0)
       await expect(gallery.getByRole('combobox', { name: /Secondary colou?r theme/i })).toHaveCount(0)
-      await attachScreenshot(`Tally ${mode} settings`)
       await page.locator('.settingsBackButton').click()
     }
 

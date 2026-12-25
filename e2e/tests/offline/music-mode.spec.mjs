@@ -198,7 +198,7 @@ test('inactive Shorts cannot overwrite the active channel speed when music mode 
 test.describe('music mode visibility setting', () => {
   test.use({ seed: musicModeSeed })
 
-  test('hides the player toggle by default and saves the visibility preference', async ({ app, page }, testInfo) => {
+  test('hides the player toggle by default and saves the visibility preference', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await page.locator('.profileTrigger').click()
     await expect(page.locator('[data-setting-id="musicMode"]')).toHaveCount(0)
@@ -211,10 +211,6 @@ test.describe('music mode visibility setting', () => {
     await expect(visibility).toHaveAccessibleName(await row.locator('.settingsRowTitle').innerText())
     await expect(visibility).not.toBeChecked()
     await expect(visibility).toHaveAccessibleDescription(await row.locator('.settingsRowDescription').innerText())
-    await testInfo.attach('music-mode-visibility-setting', {
-      body: await visibility.locator('..').screenshot(),
-      contentType: 'image/png',
-    })
     await visibility.locator('..').locator('label').click()
     await expect(visibility).toBeChecked()
     await page.locator('.settingsCloseButton').click()

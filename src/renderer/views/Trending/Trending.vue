@@ -32,8 +32,7 @@
                 :class="{ selectedTab: currentTab === 'gaming' }"
                 @click="changeTab('gaming')"
                 @keydown.space.enter.prevent="changeTab('gaming')"
-                @keydown.left="focusTab('podcasts', $event)"
-                @keydown.right="focusTab('music', $event)"
+                @keydown.left.right="focusAdjacentTab('gaming', $event)"
               >
                 <FtIcon
                   :icon="['fas', 'gamepad']"
@@ -52,8 +51,7 @@
                 :class="{ selectedTab: currentTab === 'music' }"
                 @click="changeTab('music')"
                 @keydown.space.enter.prevent="changeTab('music')"
-                @keydown.left="focusTab('gaming', $event)"
-                @keydown.right="focusTab('sports', $event)"
+                @keydown.left.right="focusAdjacentTab('music', $event)"
               >
                 <FtIcon
                   :icon="['fas', 'music']"
@@ -72,8 +70,7 @@
                 :class="{ selectedTab: currentTab === 'sports' }"
                 @click="changeTab('sports')"
                 @keydown.space.enter.prevent="changeTab('sports')"
-                @keydown.left="focusTab('music', $event)"
-                @keydown.right="focusTab('podcasts', $event)"
+                @keydown.left.right="focusAdjacentTab('sports', $event)"
               >
                 <FtIcon
                   :icon="['fas', 'trophy']"
@@ -92,8 +89,7 @@
                 :class="{ selectedTab: currentTab === 'podcasts' }"
                 @click="changeTab('podcasts')"
                 @keydown.space.enter.prevent="changeTab('podcasts')"
-                @keydown.left="focusTab('sports', $event)"
-                @keydown.right="focusTab('gaming', $event)"
+                @keydown.left.right="focusAdjacentTab('podcasts', $event)"
               >
                 <FtIcon
                   :icon="['fas', 'podcast']"
@@ -311,16 +307,23 @@ const podcastsTab = useTemplateRef('podcastsTab')
 
 /**
  * @param {'gaming' | 'music' | 'sports' | 'podcasts'} tab
- * @param {KeyboardEvent | undefined} event
+ * @param {KeyboardEvent} event
  */
-function focusTab(tab, event = undefined) {
-  if (event) {
-    if (event.altKey) { return }
+function focusAdjacentTab(tab, event) {
+  if (event.altKey) { return }
 
-    event.preventDefault()
-    store.dispatch('showOutlines')
-  }
+  event.preventDefault()
+  store.dispatch('showOutlines')
 
+  const tabs = ['gaming', 'music', 'sports', 'podcasts']
+  const back = (event.key === 'ArrowLeft') !== (getComputedStyle(event.currentTarget).direction === 'rtl')
+  focusTab(tabs[(tabs.indexOf(tab) + (back ? tabs.length - 1 : 1)) % tabs.length])
+}
+
+/**
+ * @param {string} tab
+ */
+function focusTab(tab) {
   switch (tab) {
     case 'gaming':
       gamingTab.value?.focus()

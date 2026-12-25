@@ -78,166 +78,85 @@ function searchRecord(_id, lastUpdatedAt) {
   return { _id, lastUpdatedAt }
 }
 
-test('line-delimited settings keep valid rows around a malformed row', async ({ page }) => {
-  const pageErrors = []
-  page.on('pageerror', error => pageErrors.push(error.message))
-  const dataSection = await goToSettingsSection(page, 'data')
-  await mockImportFile(page, 'settings.db', lineDelimitedFixture(
-    { _id: 'uiScale', value: 125 },
-    { _id: 'rememberHistory', value: false }
-  ))
-  await dataSection.getByRole('button', { name: 'Import settings', exact: true }).click()
-  await expectRowError(page)
-  await expect.poll(() => page.evaluate(() => {
-    const store = window.$store
-    return [store.getters.getUiScale, store.getters.getRememberHistory]
-  })).toEqual([125, false])
-  expect(pageErrors).toEqual([])
-})
-
-test('a one-row settings database applies the saved setting', async ({ page }) => {
-  const dataSection = await goToSettingsSection(page, 'data')
-  await mockImportFile(page, 'settings.db', JSON.stringify({ _id: 'uiScale', value: 125 }))
-  await dataSection.getByRole('button', { name: 'Import settings', exact: true }).click()
-  await expect.poll(() => page.evaluate(() => (
-    window.$store.getters.getUiScale
-  ))).toBe(125)
-  await expect(page.locator('.toast', { hasText: 'All settings have been successfully imported' })).toBeVisible()
-})
-
-test('invalid settings import reports the source row without announcing success', async ({ page }) => {
-  const pageErrors = []
-  page.on('pageerror', error => pageErrors.push(error.message))
-  const dataSection = await goToSettingsSection(page, 'data')
-  await mockImportFile(page, 'settings.db', ' \t \r\n{"broken":')
-  await dataSection.getByRole('button', { name: 'Import settings', exact: true }).click()
-  await expect(page.locator('.toast', { hasText: 'Invalid JSON at row 2, skipping item' })).toBeVisible()
-  await expect(page.locator('.toast', { hasText: 'All settings have been successfully imported' })).toHaveCount(0)
-  expect(pageErrors).toEqual([])
-})
-
-test('line-delimited subscriptions keep valid rows around a malformed row', async ({ page }) => {
-  const pageErrors = []
-  page.on('pageerror', error => pageErrors.push(error.message))
-  const dataSection = await goToSettingsSection(page, 'data')
-
-  await mockImportFile(page, 'issue-866-subscriptions.db', lineDelimitedFixture(
-    subscriptionProfile('issue866-profile-a', 'UCissue866-a'),
-    subscriptionProfile('issue866-profile-b', 'UCissue866-b')
-  ))
-  await dataSection.getByRole('button', { name: 'Import subscriptions', exact: true }).click()
-
-  await expectRowError(page)
-  await expect(page.locator('.toast', {
-    hasText: 'All subscriptions and profiles have been successfully imported'
-  })).toBeVisible()
-  await expect.poll(() => page.evaluate(() => {
-    const store = window.$store
-    const primaryProfile = store.getters.getProfileList[0]
-    return primaryProfile.subscriptions
-      .map(({ id }) => id)
-      .filter(id => id.startsWith('UCissue866-'))
-      .sort()
-  })).toEqual(['UCissue866-a', 'UCissue866-b'])
-  expect(pageErrors).toEqual([])
-})
-
-test('line-delimited watch history keeps valid rows around a malformed row', async ({ page }) => {
-  const pageErrors = []
-  page.on('pageerror', error => pageErrors.push(error.message))
-  const dataSection = await goToSettingsSection(page, 'data')
-
-  await mockImportFile(page, 'issue-866-watch-history.db', lineDelimitedFixture(
-    watchRecord('issue866a01', 1),
-    watchRecord('issue866b02', 2)
-  ))
-  await dataSection.getByRole('button', { name: 'Import history', exact: true }).click()
-
-  await expectRowError(page)
-  await expect(page.locator('.toast', {
-    hasText: 'All watched history has been successfully imported'
-  })).toBeVisible()
-  await expect.poll(() => page.evaluate(() => {
-    const store = window.$store
-    return Object.keys(store.getters.getHistoryCacheById)
-      .filter(videoId => videoId.startsWith('issue866'))
-      .sort()
-  })).toEqual(['issue866a01', 'issue866b02'])
-  expect(pageErrors).toEqual([])
-})
-
-test('line-delimited playlists keep valid rows around a malformed row', async ({ page }) => {
-  const pageErrors = []
-  page.on('pageerror', error => pageErrors.push(error.message))
-  const dataSection = await goToSettingsSection(page, 'data')
-
-  const playlistWithInvalidVideo = playlistRecord('issue866-playlist-mixed-videos')
-  playlistWithInvalidVideo.videos = [null, playlistVideo('issue866-playlist-video')]
-  const content = [
-    JSON.stringify(playlistRecord('issue866-playlist-a')),
-    ' \t ',
-    '',
-    '{"broken":',
-    JSON.stringify(playlistWithInvalidVideo),
-    JSON.stringify({
-      _id: 'issue866-playlist-invalid-videos',
-      playlistName: 'issue866-playlist-invalid-videos',
-      videos: null
-    }),
-    JSON.stringify(playlistRecord('issue866-playlist-b'))
-  ].join('\r\n')
-
-  await mockImportFile(page, 'issue-866-playlists.db', content)
-  await dataSection.getByRole('button', { name: 'Import playlists', exact: true }).click()
-
-  await expectRowError(page)
-  await expect(page.locator('.toast', {
-    hasText: '3/4 playlists have been successfully imported'
-  })).toBeVisible()
-  await expect.poll(() => page.evaluate(() => {
-    const store = window.$store
-    const playlists = store.getters.getAllPlaylists
+for (const { type, button, filename, content, success, read, expected } of [
+  {
+    type: 'settings',
+    button: 'Import settings',
+    filename: 'settings.db',
+    content: lineDelimitedFixture({ _id: 'uiScale', value: 125 }, { _id: 'rememberHistory', value: false }),
+    success: 'All settings have been successfully imported',
+    read: () => [window.$store.getters.getUiScale, window.$store.getters.getRememberHistory],
+    expected: [125, false]
+  },
+  {
+    type: 'subscriptions',
+    button: 'Import subscriptions',
+    filename: 'subscriptions.db',
+    content: lineDelimitedFixture(
+      subscriptionProfile('issue866-profile-a', 'UCissue866-a'),
+      subscriptionProfile('issue866-profile-b', 'UCissue866-b')
+    ),
+    success: 'All subscriptions and profiles have been successfully imported',
+    read: () => window.$store.getters.getProfileList[0].subscriptions
+      .map(({ id }) => id).filter(id => id.startsWith('UCissue866-')).sort(),
+    expected: ['UCissue866-a', 'UCissue866-b']
+  },
+  {
+    type: 'watch history',
+    button: 'Import history',
+    filename: 'watch-history.db',
+    content: lineDelimitedFixture(watchRecord('issue866a01', 1), watchRecord('issue866b02', 2)),
+    success: 'All watched history has been successfully imported',
+    read: () => Object.keys(window.$store.getters.getHistoryCacheById)
+      .filter(videoId => videoId.startsWith('issue866')).sort(),
+    expected: ['issue866a01', 'issue866b02']
+  },
+  {
+    type: 'playlists',
+    button: 'Import playlists',
+    filename: 'playlists.db',
+    content: [
+      lineDelimitedFixture(
+        playlistRecord('issue866-playlist-a'),
+        { ...playlistRecord('issue866-playlist-mixed-videos'), videos: [null, playlistVideo('issue866-playlist-video')] }
+      ),
+      JSON.stringify({ ...playlistRecord('issue866-playlist-invalid-videos'), videos: null }),
+      JSON.stringify(playlistRecord('issue866-playlist-b'))
+    ].join('\r\n'),
+    success: '3/4 playlists have been successfully imported',
+    read: () => Object.fromEntries(window.$store.getters.getAllPlaylists
       .filter(({ _id }) => _id.startsWith('issue866-playlist-'))
-    const mixedPlaylist = playlists.find(({ _id }) => _id === 'issue866-playlist-mixed-videos')
-    return {
-      ids: playlists.map(({ _id }) => _id).sort(),
-      mixedVideoIds: mixedPlaylist?.videos.map(({ videoId }) => videoId)
+      .map(({ _id, videos }) => [_id, videos.map(({ videoId }) => videoId)])),
+    expected: {
+      'issue866-playlist-a': [],
+      'issue866-playlist-b': [],
+      'issue866-playlist-mixed-videos': ['issue866-playlist-video']
     }
-  })).toEqual({
-    ids: [
-      'issue866-playlist-a',
-      'issue866-playlist-b',
-      'issue866-playlist-mixed-videos'
-    ],
-    mixedVideoIds: ['issue866-playlist-video']
+  },
+  {
+    type: 'search history',
+    button: 'Import search history',
+    filename: 'search-history.db',
+    content: lineDelimitedFixture(searchRecord('issue866-search-a', 1), searchRecord('issue866-search-b', 2)),
+    success: 'All search history has been successfully imported',
+    read: () => window.$store.getters.getSearchHistoryEntries
+      .map(({ query }) => query).filter(query => query.startsWith('issue866-search-')).sort(),
+    expected: ['issue866-search-a', 'issue866-search-b']
+  }
+]) {
+  test(`line-delimited ${type} keep valid rows around a malformed row`, async ({ page }) => {
+    const pageErrors = []
+    page.on('pageerror', error => pageErrors.push(error.message))
+    const dataSection = await goToSettingsSection(page, 'data')
+    await mockImportFile(page, filename, content)
+    await dataSection.getByRole('button', { name: button, exact: true }).click()
+
+    await expectRowError(page)
+    await expect(page.locator('.toast', { hasText: success })).toBeVisible()
+    await expect.poll(() => page.evaluate(read)).toEqual(expected)
+    expect(pageErrors).toEqual([])
   })
-  expect(pageErrors).toEqual([])
-})
-
-test('line-delimited search history keeps valid rows around a malformed row', async ({ page }) => {
-  const pageErrors = []
-  page.on('pageerror', error => pageErrors.push(error.message))
-  const dataSection = await goToSettingsSection(page, 'data')
-
-  await mockImportFile(page, 'issue-866-search-history.db', lineDelimitedFixture(
-    searchRecord('issue866-search-a', 1),
-    searchRecord('issue866-search-b', 2)
-  ))
-  await dataSection.getByRole('button', { name: 'Import search history', exact: true }).click()
-
-  await expectRowError(page)
-  await expect(page.locator('.toast', {
-    hasText: 'All search history has been successfully imported'
-  })).toBeVisible()
-  await expect.poll(() => page.evaluate(() => {
-    const store = window.$store
-    return store.getters.getSearchHistoryEntries
-      .map(({ query }) => query)
-      .filter(query => query.startsWith('issue866-search-'))
-      .sort()
-  })).toEqual(['issue866-search-a', 'issue866-search-b'])
-  expect(pageErrors).toEqual([])
-})
+}
 
 test('invalid-only line-delimited imports do not report success', async ({ page }) => {
   const pageErrors = []

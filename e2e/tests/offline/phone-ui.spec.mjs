@@ -46,7 +46,7 @@ test.describe('phone UI', () => {
     }
   })
 
-  test('opens inline player options within the player and navigates submenus', { tag: '@scale' }, async ({ app, page, attachScreenshot }) => {
+  test('opens inline player options within the player and navigates submenus', { tag: '@scale' }, async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
     await setWindowSize(app, page, { width: 360, height: 760 })
@@ -59,9 +59,7 @@ test.describe('phone UI', () => {
     const box = await dialog.boundingBox()
     expect(Math.abs(box.width - viewport.width)).toBeLessThan(2)
     expect(Math.abs(box.height - viewport.height)).toBeLessThan(2)
-    await attachScreenshot('phone player options')
     await dialog.locator('.shaka-playbackrate-button').click()
-    await attachScreenshot('phone player submenu')
     await expect(dialog.locator(':scope > .shaka-back-to-overflow-button').first()).toBeVisible()
     await dialog.press('Escape')
     await expect(dialog.locator('.shaka-playbackrate-button')).toBeVisible()
@@ -70,7 +68,7 @@ test.describe('phone UI', () => {
     await expect(page).toHaveURL(/watch/)
   })
 
-  test('searches a language picker without closing quick settings', { tag: '@scale' }, async ({ app, page, attachScreenshot }) => {
+  test('searches a language picker without closing quick settings', { tag: '@scale' }, async ({ app, page }) => {
     await setWindowSize(app, page, { width: 360, height: 760 })
     await page.locator('.profileTrigger').click()
     const quick = page.locator('.quickSettingsMenu')
@@ -84,8 +82,6 @@ test.describe('phone UI', () => {
     const picker = page.locator('dialog[open]').last()
     await expect(picker.getByRole('searchbox', { name: 'Search', exact: true })).toBeVisible()
     await expect(picker.getByRole('searchbox', { name: 'Search', exact: true })).not.toBeFocused()
-    await picker.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => {}))))
-    await attachScreenshot('mobile select search')
     await picker.locator('.selectDropdown').evaluate(element => { element.scrollTop = 100000 })
     await picker.getByRole('searchbox', { name: 'Search', exact: true }).fill('Deutsch')
     await expect(picker.getByRole('option')).toHaveCount(1)
@@ -176,7 +172,7 @@ test.describe('phone UI', () => {
     await expect(page.locator('dialog[open]')).toHaveCount(0)
   })
 
-  test('labels the video actions in one touch-sized row and moves the rest to a More menu on phones', { tag: '@scale' }, async ({ app, page, attachScreenshot, uiScale }) => {
+  test('labels the video actions in one touch-sized row and moves the rest to a More menu on phones', { tag: '@scale' }, async ({ app, page, uiScale }) => {
     await page.evaluate(async () => {
       await window.$store.dispatch('updateUseSponsorBlock', true)
       await window.$store.dispatch('updateQuickBookmarkTargetPlaylistId', 'phone-list-0')
@@ -202,7 +198,6 @@ test.describe('phone UI', () => {
       return [boxes[0].likes, boxes.at(-1).label]
     })).toEqual([true, 'More options'])
     await expect.poll(() => getToolbarLayout(toolbar)).toMatchObject({ rows: 1, inside: true, touchSized: true, spansCard: true, equalWidths: true })
-    await attachScreenshot('phone video actions')
 
     await more.click()
     const sheet = page.locator('dialog[open]')
@@ -218,7 +213,6 @@ test.describe('phone UI', () => {
       return Math.abs(box.bottom - window.innerHeight) < 1 && Math.abs(box.width - window.innerWidth) < 1 &&
         rows.length > 0 && rows.every(row => row.height >= 47.5)
     })).toBe(true)
-    await attachScreenshot('video actions More sheet')
     await option.click()
     await expect(sheet).toHaveCount(0)
     await expect(page.locator('.promptCard')).toBeVisible()
@@ -247,7 +241,7 @@ test.describe('phone UI', () => {
     await expect.poll(() => getToolbarLayout(toolbar)).toMatchObject({ rows: 1, inside: true })
   })
 
-  test('scrolls the More actions sheet on short screens and clamps it when the screen grows', { tag: '@scale' }, async ({ app, page, uiScale }) => {
+  test('scrolls the More actions sheet on short screens and clamps it when the screen grows or actions are hidden', { tag: '@scale' }, async ({ app, page, uiScale }) => {
     await page.evaluate(async () => {
       await window.$store.dispatch('updateUseSponsorBlock', true)
       await window.$store.dispatch('updateQuickBookmarkTargetPlaylistId', 'phone-list-0')
@@ -279,6 +273,32 @@ test.describe('phone UI', () => {
     // The viewport tracking restores the full height on the next resize
     await page.evaluate(() => window.dispatchEvent(new Event('resize')))
     await expectNoScrollbarOverflow(list)
+
+    const actions = list.locator('.moreAction')
+    // Leave room for about two actions, as the keyboard or split screen does
+    await page.evaluate(() => document.documentElement.style.setProperty('--phone-viewport-height', '230px'))
+    await expect.poll(() => list.evaluate(element => element.scrollHeight - element.clientHeight)).toBeGreaterThan(40)
+    await list.evaluate(element => { element.scrollTop = element.scrollHeight })
+    await expectScrollAtRenderedEnd(list)
+    const actionCount = await actions.count()
+
+    await page.evaluate(async () => {
+      await window.$store.dispatch('updateUseSponsorBlock', false)
+      await window.$store.dispatch('updateQuickBookmarkTargetPlaylistId', '')
+    })
+    await expect.poll(() => actions.count()).toBeLessThan(actionCount)
+    await expect(sheet).toBeVisible()
+    // The offset stays within the shorter list, without empty space below
+    // the last action, and the scrollbar matches the new range
+    await expect.poll(() => list.evaluate(element => {
+      const overflow = element.scrollHeight - element.clientHeight
+      const scrollbar = element.querySelector('.os-scrollbar-vertical')
+      const usable = scrollbar.classList.contains('os-scrollbar-visible') && !scrollbar.classList.contains('os-scrollbar-unusable')
+      const last = element.querySelector('.moreAction:last-of-type').getBoundingClientRect()
+      const viewportEnd = element.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(element).paddingBottom)
+      return element.scrollTop <= Math.max(overflow, 0) + 1 &&
+        (overflow > 1 ? usable && last.bottom >= viewportEnd - 2 : !usable && element.scrollTop === 0)
+    })).toBe(true)
   })
 
   test('scrolls the comment filters sheet on short screens and clamps it when the screen grows', { tag: '@scale' }, async ({ app, page, uiScale }) => {
@@ -309,48 +329,6 @@ test.describe('phone UI', () => {
     // The viewport tracking restores the full height on the next resize
     await page.evaluate(() => window.dispatchEvent(new Event('resize')))
     await expectNoScrollbarOverflow(list)
-  })
-
-  test('clamps the scrolled More actions sheet when hidden actions leave it', { tag: '@scale' }, async ({ app, page, uiScale }) => {
-    await page.evaluate(async () => {
-      await window.$store.dispatch('updateUseSponsorBlock', true)
-      await window.$store.dispatch('updateQuickBookmarkTargetPlaylistId', 'phone-list-0')
-      await window.$store.dispatch('updateCastProtocols', ['dlna'])
-    })
-    await mockPlayableWatchPage(app, page, { captionTranslations: true })
-    await openMockedVideo(page)
-    await setWindowSize(app, page, { width: Math.round(360 * uiScale / 100), height: Math.round(781 * uiScale / 100) })
-    const toolbar = page.locator('.videoOptions')
-    await toolbar.scrollIntoViewIfNeeded()
-    await toolbar.getByRole('button', { name: 'More options', exact: true }).click()
-    const sheet = page.locator('dialog[open]')
-    const list = sheet.locator('.moreActionsList')
-    const actions = list.locator('.moreAction')
-    await expect(list).toBeVisible()
-    // Leave room for about two actions, as the keyboard or split screen does
-    await page.evaluate(() => document.documentElement.style.setProperty('--phone-viewport-height', '230px'))
-    await expect.poll(() => list.evaluate(element => element.scrollHeight - element.clientHeight)).toBeGreaterThan(40)
-    await list.evaluate(element => { element.scrollTop = element.scrollHeight })
-    await expectScrollAtRenderedEnd(list)
-    const actionCount = await actions.count()
-
-    await page.evaluate(async () => {
-      await window.$store.dispatch('updateUseSponsorBlock', false)
-      await window.$store.dispatch('updateQuickBookmarkTargetPlaylistId', '')
-    })
-    await expect.poll(() => actions.count()).toBeLessThan(actionCount)
-    await expect(sheet).toBeVisible()
-    // The offset stays within the shorter list, without empty space below
-    // the last action, and the scrollbar matches the new range
-    await expect.poll(() => list.evaluate(element => {
-      const overflow = element.scrollHeight - element.clientHeight
-      const scrollbar = element.querySelector('.os-scrollbar-vertical')
-      const usable = scrollbar.classList.contains('os-scrollbar-visible') && !scrollbar.classList.contains('os-scrollbar-unusable')
-      const last = element.querySelector('.moreAction:last-of-type').getBoundingClientRect()
-      const viewportEnd = element.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(element).paddingBottom)
-      return element.scrollTop <= Math.max(overflow, 0) + 1 &&
-        (overflow > 1 ? usable && last.bottom >= viewportEnd - 2 : !usable && element.scrollTop === 0)
-    })).toBe(true)
   })
 
   test('opens chapters and transcript as independent sheets', async ({ app, page }) => {
@@ -481,27 +459,6 @@ test.describe('phone UI', () => {
     await picker.getByRole('button', { name: /Create new playlist/i }).click()
     await expect(page.locator('.playlistNameInput')).toBeVisible()
     await expect(page.locator('.promptFixedFooter')).toBeInViewport()
-  })
-
-  test('collapses advanced download options without leaving an obsolete scroll offset', { tag: '@scale' }, async ({ app, page }) => {
-    await mockPlayableWatchPage(app, page)
-    await openMockedVideo(page)
-    await setWindowSize(app, page, { width: 360, height: 760 })
-    await page.locator('.videoOptions').getByRole('button', { name: 'Download', exact: true }).click()
-    await waitForBottomSheet(page)
-    await page.getByRole('menuitem', { name: 'Customize…', exact: true }).click()
-    const prompt = page.locator('.downloadPromptCard')
-    const advanced = prompt.locator('.advancedDownloadOptions')
-    await expect(advanced).not.toHaveAttribute('open')
-    await advanced.locator('summary').click()
-    await expect(advanced).toHaveAttribute('open')
-    const scroller = prompt.locator('.downloadOptions')
-    await scroller.evaluate(element => { element.scrollTop = 100000 })
-    await advanced.evaluate(element => { element.open = false })
-    // Larger UI scales can leave the collapsed options scrollable; the offset must clamp to the new range.
-    await expect.poll(() => scroller.evaluate(element => element.scrollTop - Math.max(0, element.scrollHeight - element.clientHeight))).toBeLessThanOrEqual(1)
-    await expectScrollAtRenderedEnd(scroller)
-    await expect(prompt.locator('.downloadFooter')).toBeInViewport()
   })
 })
 

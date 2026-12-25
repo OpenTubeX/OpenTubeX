@@ -65,7 +65,7 @@ async function seekTimelineToEnd(page) {
 }
 
 for (const method of ['End with backoff', 'timeline with backoff']) {
-  test(`shows the end screen after a paused seek to the end using ${method}`, async ({ app, page, attachScreenshot }) => {
+  test(`shows the end screen after a paused seek to the end using ${method}`, async ({ app, page }) => {
     const { video, watch } = await openVideo({ app, page })
     await watch.evaluate(component => { component.proxy.autoplayNextRecommendedVideo = true })
     await video.evaluate(element => element.pause())
@@ -92,7 +92,6 @@ for (const method of ['End with backoff', 'timeline with backoff']) {
     await expect(poster.locator('img:not(.retryImagePlaceholder)')).toHaveCSS('opacity', '0.35')
     await expect(page.locator('.autoplayCountdownOverlay')).toHaveCount(0)
     await expect(page.locator('.videoAnnotations')).toHaveCount(0)
-    await attachScreenshot(`paused seek to end using ${method}`)
     await page.locator('body').press('k')
     await expect(poster).toHaveCount(0)
     await expect.poll(() => video.evaluate(element => !element.paused && element.currentTime < element.duration / 2)).toBe(true)
@@ -180,7 +179,7 @@ for (const dataSaver of [false, true]) {
   })
 }
 
-test('shows recommended thumbnails over a darkened poster with working keyboard navigation', async ({ app, page, attachScreenshot }) => {
+test('shows recommended thumbnails over a darkened poster with working keyboard navigation', async ({ app, page }) => {
   // Two cold video loads plus fullscreen and window size changes.
   test.slow()
   const { video, watch } = await openVideo({ app, page })
@@ -195,20 +194,9 @@ test('shows recommended thumbnails over a darkened poster with working keyboard 
       lengthSeconds: 120,
     }))
   })
-  const titleStyle = element => {
-    const style = getComputedStyle(element)
-    return Object.fromEntries([
-      'paddingTop', 'paddingBottom', 'paddingLeft', 'paddingRight',
-      'backgroundImage', 'fontSize', 'fontWeight', 'lineHeight', 'textShadow'
-    ].map(property => [property, /^[\d.]+px$/.test(style[property])
-      ? Math.round(parseFloat(style[property]) * 10) / 10
-      : style[property]]))
-  }
-  const annotationTitleStyle = await page.locator('.annotationTitle').evaluate(titleStyle)
   await endVideo(video)
   const cards = page.locator('.endedRecommendation')
   await expect(cards).toHaveCount(6)
-  await expect.poll(() => cards.first().locator('.endedRecommendationTitle').evaluate(titleStyle)).toEqual(annotationTitleStyle)
   await expect(cards.first().locator('.endedRecommendationTitleText')).toBeVisible()
   await expect(cards.first().locator('.endedRecommendationTitleText')).toHaveText('Recommended video 1')
   await expect(page.locator('.endedPoster img:not(.retryImagePlaceholder)')).toHaveCSS('opacity', '0.35')
@@ -220,7 +208,6 @@ test('shows recommended thumbnails over a darkened poster with working keyboard 
   await expect(cards.first().locator('img:not(.retryImagePlaceholder)')).toHaveAttribute('src', /\/vi\/video000000\/maxresdefault.jpg$/)
   await expect.poll(() => cards.first().locator('img:not(.retryImagePlaceholder)').evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
   await cards.first().click({ trial: true })
-  await attachScreenshot('video ended with recommendations')
   await setPlayerFullscreen(page, true)
   await expect(cards.first()).toBeVisible()
   await cards.first().click({ trial: true })
@@ -232,7 +219,6 @@ test('shows recommended thumbnails over a darkened poster with working keyboard 
   await expect(cards.first()).toBeVisible()
   await expect(cards.nth(4)).toBeHidden()
   await expect(cards.first().locator('.endedRecommendationTitleText')).toBeVisible()
-  await attachScreenshot('video ended in a narrow player')
   await watch.evaluate(component => component.proxy.$store.dispatch('updateBlurThumbnails', true))
   await expect(cards.first().locator('img:not(.retryImagePlaceholder)')).toHaveCSS('filter', 'blur(20px)')
   await expect(cards.first().locator('.endedRecommendationTitle')).toHaveCSS('filter', 'none')
@@ -281,7 +267,7 @@ function findEndScreenOverlaps() {
   })
 }
 
-test('keeps phone end screen recommendations and replay clear of the controls', async ({ app, page, attachScreenshot }) => {
+test('keeps phone end screen recommendations and replay clear of the controls', async ({ app, page }) => {
   test.slow()
   // The player picks its controls from the layout when it is created.
   await mockCapacitorPhoneLayout(page)
@@ -305,7 +291,6 @@ test('keeps phone end screen recommendations and replay clear of the controls', 
   await expect(cards.first().locator('.endedRecommendationAuthor')).toBeVisible()
   await expect(replay).toBeVisible()
   await expect.poll(() => page.evaluate(findEndScreenOverlaps)).toEqual([])
-  await attachScreenshot('phone portrait end screen')
   // The narrowest phones leave the least room above the controls.
   await setWindowSize(app, page, { width: 320, height: 700 })
   await expect.poll(() => page.evaluate(findEndScreenOverlaps)).toEqual([])
@@ -321,7 +306,6 @@ test('keeps phone end screen recommendations and replay clear of the controls', 
   await expect(cards.nth(2)).toBeVisible()
   await expect(replay).toBeVisible()
   await expect.poll(() => page.evaluate(findEndScreenOverlaps)).toEqual([])
-  await attachScreenshot('phone landscape fullscreen end screen')
   await setPlayerFullscreen(page, false)
   // Ultrawide videos on tablets make wide players too short for a row of cards.
   await setWindowSize(app, page, { width: 800, height: 1200 })

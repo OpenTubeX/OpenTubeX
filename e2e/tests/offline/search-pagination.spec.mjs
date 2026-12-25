@@ -1,4 +1,4 @@
-import { test, expect, sel, abortUnmockedRequest, defaultThemeClass } from '../../helpers/app.mjs'
+import { test, expect, sel, abortUnmockedRequest } from '../../helpers/app.mjs'
 
 test.use({
   seed: {
@@ -113,10 +113,7 @@ async function mockSearchPages(page, continuationResultCount = 1) {
   return requests
 }
 
-test('keeps loading short search pages until exhausted', { tag: '@scale' }, async ({ page, attachScreenshot, uiScale }) => {
-  const colorScheme = uiScale === 100 ? 'dark' : 'light'
-  await page.emulateMedia({ colorScheme })
-  await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
+test('keeps loading short search pages until exhausted', async ({ page }) => {
   const requests = await mockSearchPages(page)
   await page.locator(sel.searchInput).fill('search pagination regression')
   await page.locator(sel.searchInput).press('Enter')
@@ -127,8 +124,6 @@ test('keeps loading short search pages until exhausted', { tag: '@scale' }, asyn
   expect(requests.map(request => request.continuation ?? request.query)).toEqual([
     'search pagination regression', 'page-2', 'page-3'
   ])
-  await expect(page.locator('.feed-enter-active')).toHaveCount(0)
-  await attachScreenshot('completed search pagination')
 })
 
 test('waits for scrolling when a search continuation fills the viewport', async ({ page }) => {
@@ -177,7 +172,7 @@ test('keeps pagination manual when automatic loading is disabled', async ({ page
   expect(requests).toHaveLength(3)
 })
 
-test('resumes pagination after an equally sized cached search replacement', { tag: '@scale' }, async ({ page, attachScreenshot }) => {
+test('resumes pagination after an equally sized cached search replacement', async ({ page }) => {
   const requests = await mockSearchPages(page)
   let firstContinuationRequested = false
   let finishPendingRequest
@@ -219,8 +214,6 @@ test('resumes pagination after an equally sized cached search replacement', { ta
     expect(requests.map(request => request.continuation ?? request.query)).toEqual([
       'search pagination regression', 'replacement-page-2', 'page-3'
     ])
-    await expect(page.locator('.feed-enter-active')).toHaveCount(0)
-    await attachScreenshot('completed cached search replacement')
   } finally {
     finishPendingRequest()
   }

@@ -97,7 +97,7 @@
             :data-channel-tab="tab"
             @click="changeTab(tab)"
             @keydown.space.enter.prevent="changeTab(tab)"
-            @keydown.left.right.prevent="focusNextTab(tab, $event)"
+            @keydown.left.right="focusNextTab(tab, $event)"
           >
             <FtIcon
               :icon="TAB_ICONS[tab]"
@@ -384,9 +384,13 @@ function setTabRef(tab, element) {
  * @param {KeyboardEvent} event
  */
 function focusNextTab(tab, event) {
+  // Alt+Left and Alt+Right navigate back and forward
+  if (event.altKey) return
+  event.preventDefault()
+  const back = (event.key === 'ArrowLeft') !== (getComputedStyle(event.currentTarget).direction === 'rtl')
   const tabs = platform.value.channelTabs
   const index = tabs.indexOf(tab)
-  const next = tabs[(index + (event.key === 'ArrowLeft' ? tabs.length - 1 : 1)) % tabs.length]
+  const next = tabs[(index + (back ? tabs.length - 1 : 1)) % tabs.length]
   changeTab(next)
   tabRefs.get(next)?.focus()
 }

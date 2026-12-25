@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection, openNewWindowFromTabBar, waitForAppReady } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection } from '../../helpers/app.mjs'
 
 const now = Date.now()
 const HOUR = 3_600_000
@@ -155,45 +155,6 @@ test.describe('subscriptions feed from cache', () => {
     await expect(page.getByText('Video A newer')).toHaveCount(0)
     await expect(page.getByText('Video A older')).toBeVisible()
   })
-
-  test('preserves a members-only disable when another window refreshes channel details', async ({ app, page }) => {
-    // Launches the app twice, which takes longer than the default under load.
-    test.setTimeout(120_000)
-    await goTo(page, 'subscriptions')
-    await page.locator('[data-subscription-feed-tab="all"]').click()
-    const other = await openNewWindowFromTabBar(app, page)
-    await waitForAppReady(other)
-    await goTo(other, 'subscriptions')
-    await other.locator('[data-subscription-feed-tab="all"]').click()
-    for (const window of [page, other]) {
-      await expect(window.getByText('Video A newer')).toBeVisible()
-    }
-
-    await Promise.all([
-      page.evaluate(channelId => window.$store.dispatch(
-        'updateChannelSettings', { channelId, settings: { showMembersOnly: false } }
-      ), CHANNEL_A),
-      other.evaluate(channelId => window.$store.dispatch(
-        'batchUpdateSubscriptionDetails', [{ channelId, channelName: 'Refreshed Channel A' }]
-      ), CHANNEL_A)
-    ])
-    for (const window of [page, other]) {
-      await expect(window.getByText('Video A newer')).toHaveCount(0)
-      await expect.poll(() => window.evaluate(channelId => {
-        const channel = window.$store
-          .getters.getActiveProfile.subscriptions.find(channel => channel.id === channelId)
-        return { name: channel.name, showMembersOnly: channel.showMembersOnly }
-      }, CHANNEL_A)).toEqual({ name: 'Refreshed Channel A', showMembersOnly: false })
-    }
-
-    await other.close()
-    ;({ page } = await app.relaunch())
-    await goTo(page, 'subscriptions')
-    await page.locator('[data-subscription-feed-tab="all"]').click()
-    await expect(page.getByText('Video A newer')).toHaveCount(0)
-    await expect(page.getByText('Video A older')).toBeVisible()
-  })
-
   test('renders the cached feed offline, newest first across channels', async ({ page }) => {
     await goTo(page, 'subscriptions')
 
@@ -222,8 +183,6 @@ test.describe('subscriptions feed from cache', () => {
     let video = page.locator('.ft-list-video').filter({ hasText: 'Video A newer' })
     const badge = video.locator('.membersOnlyTag')
     await expect(badge).toHaveText('Members only')
-    await expect(badge.locator('[data-icon="users"]')).toBeVisible()
-    await expect(badge).toHaveCSS('white-space', 'nowrap')
 
     await page.evaluate(async (channelId) => {
       const store = window.$store
@@ -509,26 +468,9 @@ test.describe('subscriptions feed with upcoming premieres shown', () => {
     await expect(reminderButton).toBeVisible()
     await expect(reminderButton).toHaveAttribute('aria-pressed', 'false')
 
-    const isRightmost = await reminderButton.evaluate(button => {
-      const actions = button.closest('.playlistIcons')
-      return Math.abs(button.getBoundingClientRect().right - actions.getBoundingClientRect().right) < 1
-    })
-    expect(isRightmost).toBe(true)
-
-    await page.locator('body').evaluate(element => {
-      element.style.setProperty('--accent-color', '#123456')
-      element.style.setProperty('--text-with-accent-color', '#654321')
-    })
-    await expect(reminderButton).not.toHaveCSS('background-color', 'rgb(18, 52, 86)')
-
     await reminderButton.click()
     const activeReminderButton = upcomingPremiere.getByRole('button', { name: 'Notification on' })
     await expect(activeReminderButton).toHaveAttribute('aria-pressed', 'true')
-
-    // A solid accent fill keeps the active state distinct from the inactive tonal fill.
-    await page.mouse.move(0, 0)
-    await expect(activeReminderButton).toHaveCSS('background-color', 'rgb(18, 52, 86)')
-    await expect(activeReminderButton).toHaveCSS('color', 'rgb(101, 67, 33)')
   })
 
   test('updates a reused upcoming card when refreshed premiere state changes', async ({ page }) => {

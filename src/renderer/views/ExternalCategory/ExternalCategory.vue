@@ -122,7 +122,7 @@
             :data-category-tab="tab"
             @click="changeTab(tab)"
             @keydown.space.enter.prevent="changeTab(tab)"
-            @keydown.left.right.prevent="focusNextTab(tab, $event)"
+            @keydown.left.right="focusNextTab(tab, $event)"
           >
             <FtIcon
               :icon="TAB_ICONS[tab]"
@@ -295,8 +295,12 @@ function setTabRef(tab, element) {
  * @param {KeyboardEvent} event
  */
 function focusNextTab(tab, event) {
+  // Alt+Left and Alt+Right navigate back and forward
+  if (event.altKey) return
+  event.preventDefault()
+  const back = (event.key === 'ArrowLeft') !== (getComputedStyle(event.currentTarget).direction === 'rtl')
   const index = tabs.value.indexOf(tab)
-  const next = tabs.value[(index + (event.key === 'ArrowLeft' ? tabs.value.length - 1 : 1)) % tabs.value.length]
+  const next = tabs.value[(index + (back ? tabs.value.length - 1 : 1)) % tabs.value.length]
   changeTab(next)
   tabRefs.get(next)?.focus()
 }

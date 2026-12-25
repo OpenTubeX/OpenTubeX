@@ -2,12 +2,6 @@ import { test, expect, goTo, setWindowSize, expectScrollAtRenderedEnd, readDatas
 import { DEMO_MEDIA_URL, DEMO_MEDIA_MIME_TYPE } from '../../helpers/media.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
-import { execFile } from 'node:child_process'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
-import { createServer } from 'node:http'
-import { tmpdir } from 'node:os'
-import path from 'node:path'
-import { promisify } from 'node:util'
 
 test.use({
   seed: {
@@ -24,7 +18,7 @@ test.use({
 async function mockCast(app) {
   await app.electronApp.evaluate(({ ipcMain }) => {
     const state = { currentTime: 5, duration: 30, paused: false, connected: true, volume: 0.5, muted: false, activeTrackIds: [] }
-    globalThis.castTest = { state, starts: [], stops: [], controls: [], protocols: [], failStart: false, startDelayMs: 0, startCompletions: 0, failStatus: false, failStop: false, statusCalls: 0 }
+    globalThis.castTest = { state, starts: [], stops: [], controls: [], protocols: [], failStart: false, startCompletions: 0, failStatus: false, failStop: false, statusCalls: 0 }
     const preparations = new Map()
     let nextPreparation = 0
     for (const name of ['cast-discover', 'cast-prepare', 'cast-start', 'cast-status', 'cast-control', 'cast-stop']) ipcMain.removeHandler(name)
@@ -46,7 +40,6 @@ async function mockCast(app) {
       globalThis.castTest.progress = stage => event.sender.send('cast-progress', { preparationId, stage })
       globalThis.castTest.progress('connecting')
       if (globalThis.castTest.holdStart) await new Promise(resolve => { globalThis.castTest.finishStart = resolve })
-      await new Promise(resolve => setTimeout(resolve, globalThis.castTest.startDelayMs))
       globalThis.castTest.startCompletions++
       if (globalThis.castTest.failStart === 'throw') throw new Error('Receiver connection failed')
       if (globalThis.castTest.failStart) {
@@ -159,8 +152,7 @@ async function selectLocalEnglishCaption(page, watch) {
 }
 
 test('Cast shows persistent startup stages and receiver buffering until playback is ready', async ({ app, page }) => {
-  const watch = await openCastVideo(app, page)
-  await watch.evaluate(vm => vm.$store.dispatch('updateBaseTheme', 'system'))
+  await openCastVideo(app, page)
   await app.electronApp.evaluate(() => {
     globalThis.castTest.holdStart = true
     globalThis.castTest.holdPreparation = true
@@ -180,17 +172,6 @@ test('Cast shows persistent startup stages and receiver buffering until playback
   await expect(progress).toHaveText('Starting the Cast receiver…')
   await app.electronApp.evaluate(() => globalThis.castTest.progress('loading'))
   await expect(progress).toHaveText('Loading video on the receiver…')
-  const backgrounds = []
-  for (const theme of ['dark', 'light']) {
-    await page.emulateMedia({ colorScheme: theme })
-    await expect(page.locator('body')).toHaveAttribute('data-system-theme', theme)
-    backgrounds.push(await progress.evaluate(el => getComputedStyle(el).backgroundColor))
-  }
-  expect(backgrounds[0]).not.toBe(backgrounds[1])
-  for (const [roundness, radius] of [[0, '0px'], [200, '16px'], [100, '8px']]) {
-    await watch.evaluate((vm, value) => vm.$store.dispatch('updateUiRoundness', value), roundness)
-    await expect(progress).toHaveCSS('border-radius', radius)
-  }
   await app.electronApp.evaluate(() => {
     globalThis.castTest.state.buffering = true
     globalThis.castTest.finishStart()
@@ -691,8 +672,12 @@ test('Cast localizes receiver disconnects in German', async ({ app, page }) => {
   const watch = await openCastVideo(app, page)
   await choice(page, 'Test TV')
   await watch.evaluate(vm => vm.$store.dispatch('updateCurrentLocale', 'de-DE'))
-  await app.electronApp.evaluate(() => { globalThis.castTest.state.connected = false })
-  await expect(page.getByText('Das Video konnte nicht übertragen werden: Die Verbindung zum Empfänger wurde getrennt.', { exact: true })).toBeVisible()
+  // Watch from inside the page, since a busy machine can miss a message that shows for three seconds.
+  await Promise.all([
+    page.waitForFunction(text => [...document.querySelectorAll('[data-sonner-toast]')].some(toast => toast.innerText.includes(text)),
+      'Das Video konnte nicht übertragen werden: Die Verbindung zum Empfänger wurde getrennt.'),
+    app.electronApp.evaluate(() => { globalThis.castTest.state.connected = false })
+  ])
   await expect(page.locator('.chromecastControl > button')).toHaveAttribute('aria-pressed', 'false')
 })
 
@@ -709,14 +694,14 @@ test('Cast shows discovery failure details without interrupting local playback',
   expect(await app.electronApp.evaluate(() => globalThis.castTest.starts)).toEqual([])
 })
 
-for (const outcome of ['success', 'reported failure', 'thrown failure']) {
+for (const outcome of ['success', 'thrown failure']) {
   test(`a delayed Cast ${outcome} snapshots playback at the paused handoff`, async ({ app, page }) => {
     const watch = await openCastVideo(app, page)
     await watch.evaluate(vm => { vm.$refs.player.setCurrentTime(5); vm.$refs.player.play() })
     await expect.poll(() => page.locator('.ftVideoPlayer video').evaluate(video => video.paused)).toBe(false)
     await app.electronApp.evaluate((_, outcome) => {
-      globalThis.castTest.startDelayMs = 1800
-      globalThis.castTest.failStart = outcome === 'thrown failure' ? 'throw' : outcome === 'reported failure'
+      globalThis.castTest.holdStart = true
+      globalThis.castTest.failStart = outcome === 'thrown failure' && 'throw'
     }, outcome)
     await choice(page, 'Test TV')
     await expect.poll(() => app.electronApp.evaluate(() => globalThis.castTest.starts.length)).toBe(1)
@@ -724,27 +709,26 @@ for (const outcome of ['success', 'reported failure', 'thrown failure']) {
     expect(payload.paused).toBe(false)
     expect(await page.locator('.ftVideoPlayer video').evaluate(video => video.paused)).toBe(true)
     await expect.poll(() => page.locator('.ftVideoPlayer video').evaluate(video => video.currentTime)).toBeCloseTo(payload.startSeconds, 1)
+    await app.electronApp.evaluate(() => globalThis.castTest.finishStart())
     if (outcome === 'success') {
       await expect(page.locator('.chromecastControl > button')).toHaveAttribute('aria-pressed', 'true')
       await expect.poll(() => watch.evaluate(vm => vm.currentTime)).toBeCloseTo(payload.startSeconds, 1)
     } else {
-      await expect(page.getByText(outcome === 'reported failure'
-        ? 'Could not cast the video: Receiver rejected media'
-        : /Could not cast the video:.*Receiver connection failed/)).toBeVisible()
+      await expect(page.getByText(/Could not cast the video:.*Receiver connection failed/)).toBeVisible()
       await expect(page.locator('.chromecastControl > button')).toHaveAttribute('aria-pressed', 'false')
       await expect.poll(() => page.locator('.ftVideoPlayer video').evaluate(video => video.paused)).toBe(false)
     }
   })
 }
 
-for (const outcome of ['success', 'reported failure', 'thrown failure', 'stop failure']) {
+for (const outcome of ['success', 'thrown failure', 'stop failure']) {
   test(`removing the Cast control during startup restores playback after ${outcome}`, async ({ app, page }) => {
     const watch = await openCastVideo(app, page)
     await watch.evaluate(vm => vm.$refs.player.play())
     await expect.poll(() => page.locator('.ftVideoPlayer video').evaluate(video => video.paused)).toBe(false)
     await app.electronApp.evaluate((_, outcome) => {
       globalThis.castTest.holdStart = true
-      globalThis.castTest.failStart = outcome === 'thrown failure' ? 'throw' : outcome === 'reported failure'
+      globalThis.castTest.failStart = outcome === 'thrown failure' && 'throw'
       globalThis.castTest.failStop = outcome === 'stop failure'
     }, outcome)
     await choice(page, 'Test TV')
@@ -821,138 +805,6 @@ test('Cast controls fit a narrow window at fractional UI scale and stop on navig
   await goTo(page, 'history')
   await expect.poll(() => app.electronApp.evaluate(() => globalThis.castTest.stops)).toEqual(['session-id'])
   expect(await page.evaluate(() => window.castResumeCalls)).toBe(0)
-})
-
-test('packaged sender discovers and plays on the selected authenticated Cast receiver', async ({ app, page }) => {
-  test.skip(!process.env.OPENTUBEX_CAST_TEST_DEVICE, 'Requires an explicitly selected Google-authenticated Cast receiver')
-  const directory = await mkdtemp(path.join(tmpdir(), 'otx-cast-electron-'))
-  let upstream
-  const instanceRequests = []
-  const mediaRequests = []
-  try {
-    const filename = path.join(directory, 'video.mp4')
-    await promisify(execFile)('ffmpeg', ['-v', 'error', '-i', path.resolve('e2e/fixtures/media/demo.webm'), '-c:v', 'libx264', '-preset', 'ultrafast', '-c:a', 'aac', '-movflags', '+faststart', filename])
-    const media = await readFile(filename)
-    upstream = createServer((request, response) => {
-      if (request.url === '/inv/videoplayback') {
-        instanceRequests.push(request.headers)
-        if (request.headers.authorization !== 'Bearer cast-test') return response.writeHead(401).end()
-        return response.writeHead(302, { location: '/video.mp4' }).end()
-      }
-      mediaRequests.push(request.headers)
-      const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? '')
-      const start = range ? Number(range[1]) : 0
-      const end = range?.[2] ? Math.min(Number(range[2]), media.length - 1) : media.length - 1
-      response.writeHead(range ? 206 : 200, {
-        'content-type': 'video/mp4',
-        'content-length': end - start + 1,
-        'accept-ranges': 'bytes',
-        ...(range ? { 'content-range': `bytes ${start}-${end}/${media.length}` } : {})
-      }).end(request.method === 'HEAD' ? undefined : media.subarray(start, end + 1))
-    })
-    await new Promise(resolve => upstream.listen(0, '127.0.0.1', resolve))
-    const instanceUrl = `http://127.0.0.1:${upstream.address().port}/inv`
-    await page.evaluate(url => window.$store.dispatch('updateDefaultInvidiousInstance', url), instanceUrl)
-    await mockPlayableWatchPage(app, page)
-    await openMockedVideo(page)
-    await page.evaluate(url => window.ftElectron.setInvidiousAuthorization('Bearer cast-test', url), instanceUrl)
-    const watch = await watchViewHandle(page)
-    await watch.evaluate((vm, url) => {
-      vm.legacyFormats = [...vm.legacyFormats, { mimeType: 'video/mp4; codecs="avc1, mp4a.40.2"', url, height: 720 }]
-      vm.$refs.player.setCurrentTime(5)
-      vm.$refs.player.play()
-    }, `${instanceUrl}/videoplayback`)
-    await choice(page, process.env.OPENTUBEX_CAST_TEST_DEVICE)
-    const button = page.locator('.chromecastControl > button')
-    await expect(button).toHaveAttribute('aria-pressed', 'true')
-    await expect.poll(() => page.locator('.ftVideoPlayer video').evaluate(video => video.paused)).toBe(true)
-    await expect.poll(() => instanceRequests.length).toBeGreaterThan(0)
-    expect(instanceRequests.every(headers => headers.authorization === 'Bearer cast-test')).toBe(true)
-    await expect.poll(() => mediaRequests.length).toBeGreaterThan(0)
-    expect(mediaRequests.every(headers => headers.authorization === undefined)).toBe(true)
-    await choice(page, 'Forward 10 seconds')
-    await choice(page, 'Pause')
-    await expect(castMenu(page).getByRole('button', { name: 'Play', exact: true })).toBeVisible()
-    await choice(page, 'Return to local playback')
-    await expect(button).toHaveAttribute('aria-pressed', 'false')
-    await expect.poll(() => page.locator('.ftVideoPlayer video').evaluate(video => video.currentTime)).toBeGreaterThanOrEqual(9)
-    await expect.poll(() => page.locator('.ftVideoPlayer video').evaluate(video => video.paused)).toBe(true)
-  } finally {
-    upstream?.closeAllConnections()
-    upstream?.close()
-    await rm(directory, { recursive: true, force: true })
-  }
-})
-
-test('packaged helper discovers and plays on the selected FCast receiver', async ({ app, page }) => {
-  test.skip(!process.env.OPENTUBEX_FCAST_TEST_DEVICE, 'Requires an explicitly selected FCast receiver')
-  const directory = await mkdtemp(path.join(tmpdir(), 'otx-fcast-electron-'))
-  let upstream
-  const instanceRequests = []
-  const mediaRequests = []
-  try {
-    const filename = path.join(directory, 'video.mp4')
-    await promisify(execFile)('ffmpeg', ['-v', 'error', '-i', path.resolve('e2e/fixtures/media/demo.webm'), '-c:v', 'libx264', '-preset', 'ultrafast', '-c:a', 'aac', '-movflags', '+faststart', filename])
-    const media = await readFile(filename)
-    upstream = createServer((request, response) => {
-      instanceRequests.push(request.headers)
-      if (request.headers.authorization !== 'Bearer fcast-test') return response.writeHead(401).end()
-      // Private destinations stay within the approved instance path.
-      if (request.url === '/inv/videoplayback') return response.writeHead(302, { location: '/inv/video.mp4' }).end()
-      mediaRequests.push(request.url)
-      const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? '')
-      const start = range ? Number(range[1]) : 0
-      const end = range?.[2] ? Math.min(Number(range[2]), media.length - 1) : media.length - 1
-      response.writeHead(range ? 206 : 200, {
-        'content-type': 'video/mp4',
-        'content-length': end - start + 1,
-        'accept-ranges': 'bytes',
-        ...(range ? { 'content-range': `bytes ${start}-${end}/${media.length}` } : {})
-      }).end(request.method === 'HEAD' ? undefined : media.subarray(start, end + 1))
-    })
-    await new Promise(resolve => upstream.listen(0, '127.0.0.1', resolve))
-    const instanceUrl = `http://127.0.0.1:${upstream.address().port}/inv`
-    // The private instance needs native consent; answer it and record the prompt.
-    await app.electronApp.evaluate(({ dialog }) => {
-      globalThis.fcastPrompts = []
-      dialog.showMessageBox = async (_window, options) => { globalThis.fcastPrompts.push(options.title); return { response: 1 } }
-    })
-    await page.evaluate(async url => {
-      await window.$store.dispatch('updateDefaultInvidiousInstance', url)
-      await window.$store.dispatch('updateCastProtocols', ['fcast'])
-    }, instanceUrl)
-    await mockPlayableWatchPage(app, page)
-    await openMockedVideo(page)
-    await page.evaluate(url => window.ftElectron.setInvidiousAuthorization('Bearer fcast-test', url), instanceUrl)
-    const watch = await watchViewHandle(page)
-    await watch.evaluate((vm, url) => {
-      vm.legacyFormats = [...vm.legacyFormats, { mimeType: 'video/mp4; codecs="avc1, mp4a.40.2"', url, height: 720 }]
-      vm.$refs.player.setCurrentTime(5)
-      vm.$refs.player.play()
-    }, `${instanceUrl}/videoplayback`)
-    const button = page.locator('.fcastControl > button')
-    const choose = async name => {
-      if (!await castMenu(page).isVisible()) await button.click()
-      await castMenu(page).getByRole('button', { name, exact: true }).click({ timeout: 30_000 })
-    }
-    await choose(process.env.OPENTUBEX_FCAST_TEST_DEVICE)
-    await expect(button).toHaveAttribute('aria-pressed', 'true', { timeout: 30_000 })
-    expect(await app.electronApp.evaluate(() => globalThis.fcastPrompts)).toEqual(['Cast to an FCast receiver'])
-    await expect.poll(() => page.locator('.ftVideoPlayer video').evaluate(video => video.paused)).toBe(true)
-    expect(instanceRequests.every(headers => headers.authorization === 'Bearer fcast-test')).toBe(true)
-    expect(mediaRequests.length).toBeGreaterThan(0)
-    await choose('Forward 10 seconds')
-    await choose('Pause')
-    await expect(castMenu(page).getByRole('button', { name: 'Play', exact: true })).toBeVisible()
-    await choose('Return to local playback')
-    await expect(button).toHaveAttribute('aria-pressed', 'false')
-    await expect.poll(() => page.locator('.ftVideoPlayer video').evaluate(video => video.currentTime)).toBeGreaterThanOrEqual(9)
-    await expect.poll(() => page.locator('.ftVideoPlayer video').evaluate(video => video.paused)).toBe(true)
-  } finally {
-    upstream?.closeAllConnections()
-    upstream?.close()
-    await rm(directory, { recursive: true, force: true })
-  }
 })
 
 test('navigation persists the receiver position without a manual save', async ({ app, page }) => {

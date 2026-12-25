@@ -43,7 +43,7 @@
           :data-twitch-tab="tab"
           @click="changeTab(tab)"
           @keydown.space.enter.prevent="changeTab(tab)"
-          @keydown.left.right.prevent="focusNextTab(tab, $event)"
+          @keydown.left.right="focusNextTab(tab, $event)"
         >
           <FtIcon
             :icon="TAB_ICONS[tab]"
@@ -256,7 +256,11 @@ function setTabRef(tab, element) {
  * @param {KeyboardEvent} event
  */
 function focusNextTab(tab, event) {
-  const next = TABS[(TABS.indexOf(/** @type {any} */ (tab)) + (event.key === 'ArrowLeft' ? TABS.length - 1 : 1)) % TABS.length]
+  // Alt+Left and Alt+Right navigate back and forward
+  if (event.altKey) return
+  event.preventDefault()
+  const back = (event.key === 'ArrowLeft') !== (getComputedStyle(event.currentTarget).direction === 'rtl')
+  const next = TABS[(TABS.indexOf(/** @type {any} */ (tab)) + (back ? TABS.length - 1 : 1)) % TABS.length]
   changeTab(next)
   tabRefs.get(next)?.focus()
 }

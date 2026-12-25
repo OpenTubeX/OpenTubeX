@@ -84,7 +84,7 @@ async function waitForPopupLayout(popup) {
 for (const anchors of [true, false]) {
   // The help tooltip and portaled icon menu have dedicated scrolling tests below.
   for (const surface of surfaces.filter(({ name }) => ['subscription options', 'color picker'].includes(name))) {
-    test(`${surface.name} follows its trigger with anchors ${anchors}`, { tag: anchors ? ['@scale'] : [] }, async ({ page, uiScale }, testInfo) => {
+    test(`${surface.name} follows its trigger with anchors ${anchors}`, { tag: anchors ? ['@scale'] : [] }, async ({ page }) => {
       if (!anchors) {
         await page.addInitScript(() => {
           const supports = CSS.supports.bind(CSS)
@@ -162,24 +162,6 @@ for (const anchors of [true, false]) {
       expect(result.fits).toBe(true)
       if (anchors) expect(result.reads).toBe(0)
       else expect(result.reads).toBeGreaterThan(0)
-      if (surface.name === 'subscription options' && uiScale === 100 && anchors) {
-        const buttonBounds = await page.locator(surface.trigger).boundingBox()
-        const popupBounds = await popup.boundingBox()
-        expect(buttonBounds, 'subscription options trigger remains visible for capture').not.toBeNull()
-        expect(popupBounds, 'subscription options popup remains visible for capture').not.toBeNull()
-        const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }))
-        const x = Math.max(0, Math.min(buttonBounds.x, popupBounds.x) - 24)
-        const y = Math.max(0, Math.min(buttonBounds.y, popupBounds.y) - 24)
-        await page.screenshot({
-          path: testInfo.outputPath('subscription-options.png'),
-          clip: {
-            x,
-            y,
-            width: Math.min(viewport.width, Math.max(buttonBounds.x + buttonBounds.width, popupBounds.x + popupBounds.width) + 24) - x,
-            height: Math.min(viewport.height, Math.max(buttonBounds.y + buttonBounds.height, popupBounds.y + popupBounds.height) + 24) - y
-          }
-        })
-      }
     })
   }
 }

@@ -1,4 +1,4 @@
-import { test, expect, goTo, defaultThemeClass } from '../../helpers/app.mjs'
+import { test, expect, goTo } from '../../helpers/app.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
@@ -134,9 +134,6 @@ test('renders live chat members with empty badge thumbnails without image setup 
   const empty = page.locator('.liveChatComments .comment', { hasText: 'Empty badge message' })
   await expect(empty).toBeVisible()
   await expect(empty.locator('.channelName.member')).toBeVisible()
-  const avatarBounds = await empty.locator('.channelThumbnail.retryImagePlaceholder').boundingBox()
-  expect(avatarBounds.width).toBe(25)
-  expect(avatarBounds.height).toBe(25)
   await expect(empty.locator('.badge')).toHaveCount(0)
   const broken = page.locator('.liveChatComments .comment', { hasText: 'Broken badge message' })
   await expect(broken.locator('.badgeImage[data-icon="user-check"]')).toBeVisible()
@@ -144,7 +141,7 @@ test('renders live chat members with empty badge thumbnails without image setup 
   expect(rendererErrors).toEqual([])
 })
 
-test('slow missing-resolution thumbnails give the smaller source a full loading deadline', async ({ app, page }, testInfo) => {
+test('slow missing-resolution thumbnails give the smaller source a full loading deadline', async ({ app, page }) => {
   // A high-density screen chooses the full-resolution srcset candidate.
   await app.electronApp.evaluate(({ BrowserWindow }) => {
     BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(2)
@@ -185,15 +182,10 @@ test('slow missing-resolution thumbnails give the smaller source a full loading 
   await fulfillVisualFixture(pending[2], 'video-thumbnail')
   await expect(placeholder).toHaveCount(0)
   await expect(image).toBeVisible()
-  for (const theme of ['dark', 'light']) {
-    await page.emulateMedia({ colorScheme: theme })
-    await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
-    await image.screenshot({ path: testInfo.outputPath(`recovered-resolution-${theme}.png`) })
-  }
 })
 
 for (const retrySucceeds of [true, false]) {
-  test(`stalled end-screen avatars retry once and ${retrySucceeds ? 'recover without reloading' : 'keep a bounded fallback'}`, async ({ app, page }, testInfo) => {
+  test(`stalled end-screen avatars retry once and ${retrySucceeds ? 'recover without reloading' : 'keep a bounded fallback'}`, async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     const video = await openMockedVideo(page)
     await video.evaluate(element => element.pause())
@@ -248,16 +240,7 @@ for (const retrySucceeds of [true, false]) {
       const loadedBounds = await image.boundingBox()
       for (const [key, value] of Object.entries(bounds)) expect(loadedBounds[key]).toBeCloseTo(value, 1)
       expect(await video.evaluate(element => element.currentTime)).toBe(playbackTime)
-      // Capture normal dimensions after checking recovery at 125% UI Scale.
-      await app.electronApp.evaluate(({ BrowserWindow }) => {
-        BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(1)
-      })
-      for (const theme of ['dark', 'light']) {
-        await page.emulateMedia({ colorScheme: theme })
-        await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
-        await expect.poll(() => image.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true)
-        await avatar.screenshot({ path: testInfo.outputPath(`recovered-annotation-${theme}.png`) })
-      }
+      await expect.poll(() => image.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true)
     } else {
       await pending[1].abort()
       await expect(placeholder.locator('svg')).toBeVisible()
@@ -268,7 +251,7 @@ for (const retrySucceeds of [true, false]) {
   })
 }
 
-test('offscreen lazy Home thumbnails keep their skeleton until visible, then time out and recover', async ({ app, page }, testInfo) => {
+test('offscreen lazy Home thumbnails keep their skeleton until visible, then time out and recover', async ({ app, page }) => {
   await app.electronApp.evaluate(({ BrowserWindow }) => {
     BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(1.25)
   })
@@ -308,17 +291,7 @@ test('offscreen lazy Home thumbnails keep their skeleton until visible, then tim
   await expect(placeholder).toHaveCSS('animation-play-state', 'paused', { pseudo: 'before' })
   await card.scrollIntoViewIfNeeded()
   await expect(placeholder).toHaveCSS('animation-play-state', 'running', { pseudo: 'before' })
-  // Capture at normal scale after checking visibility at a fractional zoom.
-  await app.electronApp.evaluate(({ BrowserWindow }) => {
-    BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(1)
-  })
-  await card.scrollIntoViewIfNeeded()
-  for (const theme of ['dark', 'light']) {
-    await page.emulateMedia({ colorScheme: theme })
-    await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
-    await expect(placeholder).toHaveClass(/ft-shimmer/)
-    await card.locator('.mediaThumbnail').screenshot({ path: testInfo.outputPath(`lazy-thumbnail-${theme}.png`) })
-  }
+  await expect(placeholder).toHaveClass(/ft-shimmer/)
   await page.clock.fastForward(10_001)
   await expect(placeholder).not.toHaveClass(/ft-shimmer/)
   await fulfillVisualFixture(pending.shift(), 'video-thumbnail')

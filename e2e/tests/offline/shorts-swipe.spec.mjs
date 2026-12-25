@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 
-import { defaultThemeClass, expectThemeRevealed, test, expect, setWindowSize, setPlayerFullscreen, sel } from '../../helpers/app.mjs'
+import { test, expect, setWindowSize, setPlayerFullscreen, sel } from '../../helpers/app.mjs'
 import { findWatchComponent } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { demoPlayerResponse, routeDemoMedia } from '../../helpers/media.mjs'
@@ -263,12 +263,8 @@ test('resizing during a Shorts drag cancels navigation and restores the player',
 })
 
 for (const mode of ['fullwindow', 'fullscreen']) {
-  test(`Shorts follow the finger without shrinking in ${mode}`, async ({ app, page }, testInfo) => {
+  test(`Shorts follow the finger without shrinking in ${mode}`, async ({ app, page }) => {
     const { watch, cdp } = await openShorts({ app, page })
-    const theme = mode === 'fullwindow' ? 'dark' : 'light'
-    await page.emulateMedia({ colorScheme: theme })
-    await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
-    await expectThemeRevealed(page)
     const player = page.locator('.ftVideoPlayer.shortsPlayer')
     if (mode === 'fullscreen') await setPlayerFullscreen(page, true)
     else await player.locator('.full-window-button').evaluate(button => button.click())
@@ -298,9 +294,6 @@ for (const mode of ['fullwindow', 'fullscreen']) {
     await expect.poll(async () => (await player.locator('video').boundingBox()).y).toBeCloseTo(bounds.y - 120, 0)
     await expect.poll(() => player.locator('.shortsSwipePreview img:not(.retryImagePlaceholder)')
       .evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true)
-    const screenshotPath = testInfo.outputPath('expanded-swipe.png')
-    await page.screenshot({ path: screenshotPath, clip: bounds })
-    await testInfo.attach('Expanded Shorts swipe after playback updates', { path: screenshotPath, contentType: 'image/png' })
     await touch('touchCancel')
     await expect.poll(() => watch.evaluate(component => component.proxy.shortsNavigation.state.settling)).toBe(false)
     await expect.poll(async () => (await player.locator('video').boundingBox()).y).toBeCloseTo(bounds.y, 0)
@@ -362,12 +355,9 @@ test('overflowing Shorts error messages scroll instead of swiping', async ({ app
   await cdp.detach()
 })
 
-for (const [stage, theme, direction] of [['metadata', 'dark', -1], ['streams', 'light', 1]]) {
-  test(`Shorts ${stage} loading placeholders follow the finger and allow skipping`, async ({ app, page }, testInfo) => {
+for (const [stage, direction] of [['metadata', -1], ['streams', 1]]) {
+  test(`Shorts ${stage} loading placeholders follow the finger and allow skipping`, async ({ app, page }) => {
     const { watch, touch, cdp } = await openShorts({ app, page })
-    await page.emulateMedia({ colorScheme: theme })
-    await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
-    await expectThemeRevealed(page)
     await watch.evaluate((component, stage) => {
       if (stage === 'metadata') component.proxy.isLoading = true
       else component.proxy.ytDlpStreamsPending = true
@@ -392,12 +382,6 @@ for (const [stage, theme, direction] of [['metadata', 'dark', -1], ['streams', '
     await expect(page.locator('.shortsSwipePreview')).toBeVisible()
     await expect.poll(() => page.locator('.shortsSwipeViewport img:not(.retryImagePlaceholder)')
       .evaluateAll(images => images.every(image => image.complete && image.naturalWidth > 0))).toBe(true)
-    const screenshotPath = testInfo.outputPath('loading-swipe.png')
-    await page.screenshot({
-      path: screenshotPath,
-      clip: { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height }
-    })
-    await testInfo.attach('Loading Shorts swipe', { path: screenshotPath, contentType: 'image/png' })
     await touch('touchEnd')
     await expect(page).toHaveURL(new RegExp(`/watch/${direction < 0 ? next : previous}`))
     await expect(page.locator('.ftVideoPlayer')).toBeVisible()

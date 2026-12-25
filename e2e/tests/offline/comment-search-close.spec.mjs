@@ -5,7 +5,7 @@ import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 test.use({ seed: { settings: { videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } } })
 
 for (const mode of ['desktop', 'phone']) {
-  test(`closes comment search directly in the ${mode} layout`, { tag: '@scale' }, async ({ app, page, uiScale }) => {
+  test(`closes comment search directly in the ${mode} layout`, async ({ app, page, uiScale }) => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
     await expect(page.locator('.commentsTitle')).toBeVisible()

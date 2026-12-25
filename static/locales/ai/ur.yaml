@@ -405,8 +405,6 @@ Subscriptions:
     Channel Already Followed: آپ پہلے ہی اس چینل کو فالو کر رہے ہیں۔
     Channel Could Not Be Loaded: چینل لوڈ نہیں ہو سکا۔
     No Platform Channels: آپ ابھی تک {platform} پر کسی چینل کو فالو نہیں کرتے۔
-    Unfollow Channel: '{channel} کو ان فالو کریں'
-    Go To Channel: '{channel} پر جائیں'
     Follow: فالو کریں
     Following: فالو کر رہے ہیں
     Clips: کلپس
@@ -1431,7 +1429,6 @@ Settings:
       Audio: آڈیو
       Video: ویڈیو
       Seek Bar and Overlay: سیک بار اور اوورلے
-      Casting: کاسٹنگ
       Volume Boost Description: دھیمی ویڈیوز کی آواز بلند کرتا ہے
       Mono Audio Description: دونوں آڈیو چینلز ہر کان میں چلاتا ہے
       Music Mode Description: 1× پر چلاتا ہے اور ویڈیوز شروع سے چلاتا ہے
@@ -1587,10 +1584,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'FFmpeg/FFprobe کا ورژن ملا: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg ابھی ڈاؤن لوڈ نہیں ہوا۔ اسے ڈاؤن لوڈ کرنے کے لیے نیچے دیے گئے بٹن پر کلک کریں۔
     System FFmpeg Missing Warning: آپ کے سسٹم پر FFmpeg نہیں ملا۔ ویڈیو اور آڈیو کو ملانے اور آڈیو کنورژن کے لیے یہ ضروری ہے۔ اسے انسٹال کریں، نیچے حسب ضرورت راستہ سیٹ کریں، یا ماخذ کو "OpenTubeX کے زیر انتظام" پر تبدیل کریں۔
-    Download FFmpeg: FFmpeg ڈاؤن لوڈ کریں
-    Update FFmpeg: FFmpeg اپ ڈیٹ کریں
     Checking FFmpeg: FFmpeg چیک ہو رہا ہے…
-    Downloading FFmpeg: FFmpeg ڈاؤن لوڈ ہو رہا ہے…
     Detected FFprobe Version Template: 'FFprobe کا ورژن ملا: {version}'
     FFprobe Managed Not Downloaded: FFprobe ابھی ڈاؤن لوڈ نہیں ہوا۔ اسے FFmpeg کے ساتھ ڈاؤن لوڈ کرنے کے لیے نیچے دیے گئے بٹن پر کلک کریں۔
     System FFprobe Missing Warning: آپ کے سسٹم پر FFprobe نہیں ملا۔ پوسٹ پروسیسنگ کے دوران میڈیا کا معائنہ کرنے کے لیے یہ ضروری ہے۔ اسے FFmpeg کے ساتھ انسٹال کریں، یا ماخذ کو "OpenTubeX کے زیر انتظام" پر تبدیل کریں۔
@@ -1654,7 +1648,6 @@ Settings:
     Clear Video Metadata Cache: ویڈیو میٹا ڈیٹا کیش صاف کریں
     Are you sure you want to clear the video metadata cache?: کیا آپ واقعی کیش شدہ ویڈیو عنوانات، تھمب نیلز اور تفصیلات صاف کرنا چاہتے ہیں؟
     Failed to clear video metadata cache: ویڈیو میٹا ڈیٹا کیش صاف کرنا ناکام ہو گیا
-    Video Metadata Cache Size: 'ویڈیو میٹا ڈیٹا کیش: {size}'
   Storage Settings:
     Storage: اسٹوریج
     Downloaded Media: ٹریک شدہ ڈاؤن لوڈ کردہ میڈیا
@@ -1983,7 +1976,6 @@ Settings:
     No supported Takeout data: اس ZIP میں کوئی معاون YouTube ڈیٹا نہیں ملا۔
     Unsupported ZIP compression: "یہ ZIP فائل ایسا کمپریشن طریقہ استعمال کرتی ہے جسے OpenTubeX نہیں پڑھ سکتا۔ اصل فائل درآمد کریں، یا اسے معیاری ZIP کمپریشن کے ساتھ دوبارہ پیک کریں۔"
     Data And Storage: ڈیٹا اور اسٹوریج
-    Profile Directory: پروفائل ڈائریکٹری
     Open Profile Directory: پروفائل ڈائریکٹری کھولیں
     Settings File: سیٹنگز فائل
     Import Settings: سیٹنگز امپورٹ کریں
@@ -1999,7 +1991,6 @@ Settings:
     Import history formats: 'معاون فارمیٹس: OpenTubeX / FreeTube (.db)، YouTube Takeout (.json)، LibreTube بیک اپ (.json)، Invidious (.json)، NewPipe بیک اپ (.zip)'
     Import playlists formats: 'معاون فارمیٹس: OpenTubeX / FreeTube (.db)، YouTube Takeout (.csv)، Invidious (.json)، NewPipe بیک اپ (.zip)، LibreTube (.json)، Piped (.json)'
     Import search history formats: 'معاون فارمیٹس: OpenTubeX / FreeTube (.db)، YouTube Takeout (.json)، NewPipe بیک اپ (.zip)، LibreTube بیک اپ (.json)'
-    Channel playback speeds: چینل پلے بیک اسپیڈز
     Import channel playback speeds: چینل پلے بیک اسپیڈز امپورٹ کریں
     Channel playback speeds file: چینل پلے بیک اسپیڈز فائل
     Import channel playback speeds formats: 'معاون فارمیٹس: {script} یوزر اسکرپٹ اسٹوریج (.json)'
@@ -2461,11 +2452,7 @@ About:
   Downloads: ڈاؤن لوڈز
   Changelog: تبدیلیوں کا ریکارڈ
   Commit: کمٹ
-  Licensed under the {licenseLink}: '{licenseLink} کے تحت لائسنس یافتہ'
   Matrix: Matrix
-  Email: ای میل
-  Please read the {roomRulesLink}: براہ کرم {roomRulesLink} پڑھیں
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX کو {creditsPageLink} نے ممکن بنایا ہے
   Show tutorial: ٹیوٹوریل دکھائیں
 Profile:
   Keep Data Separate: "ڈیٹا الگ رکھیں"
@@ -2501,7 +2488,6 @@ Profile:
   Use Initial: ابتدائی حرف استعمال کریں
   The selected image could not be loaded: منتخب تصویر لوڈ نہیں ہو سکی
   Theme Color: تھیم کا رنگ
-  Go To Profile Manager: پروفائل مینیجر پر جائیں
   Keep Settings Separate: "ترتیبات الگ رکھیں"
   Keep Settings Separate Tooltip: "اس پروفائل کو اس کی اپنی ترتیبات دیتا ہے، جو شروع میں آپ کی مشترکہ ترتیبات جیسی ہوتی ہیں۔ جب یہ پروفائل فعال ہو تو ترتیبات میں تبدیلیاں صرف اسی پر لاگو ہوتی ہیں۔ اس آلے کی ترتیبات، جیسے ہم آہنگی، پراکسی، بیک اپ اور ڈاؤن لوڈ فولڈر، مشترکہ رہتی ہیں۔"
   Own Settings: "اپنی ترتیبات"

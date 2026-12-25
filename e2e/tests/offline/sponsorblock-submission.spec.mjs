@@ -87,7 +87,7 @@ test.describe('SponsorBlock submission', () => {
     expect(submissions).toEqual([])
   })
 
-  test('keeps the draft list scrollbar at the panel edge beside its content', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
+  test('keeps the draft list scrollbar at the panel edge beside its content', { tag: '@scale' }, async ({ app, page, uiScale }) => {
     await mockPlayableWatchPage(app, page)
     await page.route('**/api/skipSegments/**', route => route.fulfill({
       body: JSON.stringify([]),
@@ -113,8 +113,6 @@ test.describe('SponsorBlock submission', () => {
     for (const size of [{ width: 1200, height: 700 }, { width: 450, height: 850 }]) {
       await setWindowSize(app, page, { ...size, width: Math.round(size.width * uiScale / 100) })
       await expect(scrollbar).not.toHaveClass(/os-scrollbar-unusable/)
-      await menu.locator('.sponsorBlockSubmissionSegments').hover()
-      await menu.screenshot({ path: testInfo.outputPath(`submission-scrollbar-${size.width}.png`) })
       await expect.poll(() => menu.evaluate(element => {
         const track = element.querySelector('.sponsorBlockSubmissionSegments > .os-scrollbar-vertical')
           .getBoundingClientRect()

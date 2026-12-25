@@ -491,8 +491,6 @@ Settings:
     Playlist File: Soittolistatiedosto
     History File: Historia-tiedosto
     Subscription File: Tilaustiedosto
-    Export Playlists For Older OpenTubeX Versions:
-      Label: Vie soittolistat OpenTubeXn vanhempiin versioihin
     Search history file: Hakuhistoriatiedosto
     Search history: Hakuhistoria
     Import search history: Tuo hakuhistoria
@@ -647,14 +645,12 @@ About:
   GitHub releases: GitHub-julkaisut
   Downloads / Changelog: Lataukset/muutosloki
   Beta: Beta
-  OpenTubeX Wiki: OpenTubeXn wiki
   Donate: Lahjoita
   Source code: Lähdekoodi
   Discussions: Keskustelut
   AGPLv3: AGPLv3
   Licensed under the {licenseLink}: 'Lisenssi: {licenseLink}'
   Please read the {roomRulesLink}: 'Lue: {roomRulesLink}'
-  OpenTubeX is made possible by {creditsPageLink}: 'OpenTubeXn on mahdollistanut: {creditsPageLink}'
 Channel:
   Subscribe: 'Tilaa'
   Unsubscribe: 'Peruuta tilaus'
@@ -698,7 +694,6 @@ Channel:
     Reveal Answers: Näytä vastaukset
     Hide Answers: Piilota vastaukset
     votes: '{votes} ääntä'
-    Video hidden by OpenTubeX: Video on piilotettu OpenTubeXn toimesta
     View Full Post: Näytä koko julkaisu
   Live:
     Live: Livenä
@@ -798,7 +793,7 @@ Video:
   Unhide Channel: Näytä kanava
   Hide Channel: Piilota kanava
 #& Playlists
-  IP block: YouTube on estänyt IP-osoitteesi, joten et voi katsella videoita. Yritä vaihtaa toiseen VPN:ään tai välityspalvelimeen.
+  IP block: YouTube on estänyt videoiden katselun IP-osoitteestasi, tai tällä videolla saattaa esiintyä alaikäisiä, jolloin YouTube rajoittaa sen katselua kirjautumattomilta käyttäjiltä. Jos kyseessä on IP-esto, yritä vaihtaa toiseen VPN:ään tai välityspalvelimeen.
   MembersOnly: Vain jäsenille suunnattuja videoita ei voida katsoa OpenTubeXssa, koska ne vaativat Google-kirjautumisen ja maksullisen jäsenyyden videon lataajan kanavalle.
   AgeRestricted: Ikärajoitettuja vidoita ei voida katsoa OpenTubeXssa, koska ne vaativat Google-kirjautumisen ja ikävahvistetun YouTube-tilin.
   DRMProtected: DRM-suojattuja videoita ei voida katsoa OpenTubeXssa, koska ne vaativat ei-vapaita, suljetun koodin osia. Jos haluat katsoa tätä videota, katso se YouTuben virallisilla verkkosivuilla DRM sallittuna verkkoselaimen asetuksista.

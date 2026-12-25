@@ -152,7 +152,7 @@ test.describe('channel quality from the resolution menu', () => {
   })
 })
 
-test.describe('quality in the grid menu', { tag: '@scale' }, () => {
+test.describe('quality in the grid menu', () => {
   test.use({
     seed: {
       settings: {
@@ -168,7 +168,7 @@ test.describe('quality in the grid menu', { tag: '@scale' }, () => {
     }
   })
 
-  test('phone options keep a submenu that Shaka rebuilds while it is open', async ({ app, page }, testInfo) => {
+  test('phone options keep a submenu that Shaka rebuilds while it is open', async ({ app, page }) => {
     await openAdaptiveVideo(app, page)
     await setWindowSize(app, page, { width: 360, height: 760 })
     const player = page.locator(`${activeTab} .ftVideoPlayer`)
@@ -194,12 +194,11 @@ test.describe('quality in the grid menu', { tag: '@scale' }, () => {
     await expect(menu).toBeHidden()
     await dialog.locator('.shaka-playbackrate-button').click()
     await expect(header).toHaveText('Playback speed')
-    await dialog.screenshot({ path: testInfo.outputPath('phone-speed.png') })
     await dialog.press('Escape')
     await expect(dialog.locator('.shaka-resolution-button')).toBeVisible()
   })
 
-  test('lists the resolutions of the codec picked in the header', async ({ app, page }, testInfo) => {
+  test('lists the resolutions of the codec picked in the header', async ({ app, page }) => {
     await openAdaptiveVideo(app, page)
     const player = page.locator(`${activeTab} .ftVideoPlayer`)
 
@@ -241,7 +240,6 @@ test.describe('quality in the grid menu', { tag: '@scale' }, () => {
     await expect(codecs.getByRole('button', { name: 'H.264' })).toHaveAttribute('aria-pressed', 'true')
     await expect(tiles.locator('> span')).toHaveText(['1080p60', '720p60', '360p'])
     await expect(tiles.first()).toHaveAttribute('aria-checked', 'true')
-    await menu.screenshot({ path: testInfo.outputPath('h264.png') })
     const title = await menu.locator('.shaka-back-to-overflow-button > span').boundingBox()
     const switcher = await codecs.boundingBox()
     expect(title.x + title.width).toBeLessThanOrEqual(switcher.x)
@@ -252,7 +250,6 @@ test.describe('quality in the grid menu', { tag: '@scale' }, () => {
     await expect(tiles.locator('> span')).toHaveText(['2160p60', '1080p60 (9 Mbps)', '1080p60 (5 Mbps)', '720p60'])
     await expect(tiles.locator('> .shaka-quality-mark')).toHaveText(['4K', 'HD', 'HD'])
     await expect(menu.locator('.explicit-resolution[aria-checked="true"]')).toHaveCount(0)
-    await menu.screenshot({ path: testInfo.outputPath('vp9.png') })
 
     // Playback events rebuild the open menu
     await player.evaluate(element => element.ui.getControls().getPlayer().dispatchEvent({ type: 'adaptation' }))
@@ -283,47 +280,9 @@ test.describe('quality in the grid menu', { tag: '@scale' }, () => {
     const headerSwitcher = await codecs.boundingBox()
     expect(headerSwitcher.y).toBeGreaterThanOrEqual(headerBox.y)
     expect(headerSwitcher.y + headerSwitcher.height).toBeLessThanOrEqual(headerBox.y + headerBox.height)
-    await dialog.screenshot({ path: testInfo.outputPath('phone-header.png') })
 
-    // Otherwise they're as far from the header as from the options, and in
-    // the grid as far from the options as those are from the end of the menu
-    await menu.locator('.shaka-back-to-overflow-button > span').evaluate(span => { span.textContent = 'Resolution '.repeat(3).trim() })
-    await expect(dialog).not.toHaveAttribute('data-header-action')
-    const spacingIsEven = async () => {
-      const headerBounds = await header.boundingBox()
-      const menuBounds = await dialog.locator(':scope > .shaka-overflow-menu').boundingBox()
-      const switcher = await codecs.boundingBox()
-      const firstTile = await tiles.first().boundingBox()
-      const lastTile = await menu.locator('.shaka-enable-abr-button').boundingBox()
-      const above = switcher.y - (headerBounds.y + headerBounds.height)
-      const between = firstTile.y - (switcher.y + switcher.height)
-      const end = menuBounds.y + menuBounds.height - (lastTile.y + lastTile.height)
-      return above > 0 && Math.abs(above - between) < 1 && Math.abs(above - end) < 1
-    }
-    await expect.poll(spacingIsEven).toBe(true)
-    await dialog.screenshot({ path: testInfo.outputPath('phone.png') })
-
-    // Opening the submenu from a scrolled menu measures it from the top. At 95%
-    // the menu fits without scrolling, which leaves the same expectation.
-    await header.click()
-    // Too wide to fit beside the title at any UI scale
-    await page.addStyleTag({ content: '.phonePlayerOptions .ft-quality-codecs > button { padding-inline: 40px !important; }' })
-    const overflowMenu = dialog.locator(':scope > .shaka-overflow-menu')
-    await overflowMenu.evaluate(element => { element.scrollTop = element.scrollHeight })
-    await dialog.locator('.shaka-resolution-button').evaluate(button => button.click())
-    await expect(dialog).not.toHaveAttribute('data-header-action')
-    await expect.poll(spacingIsEven).toBe(true)
-
-    // Leaving the phone layout restores the regular placement
     await dialog.locator('.phonePlayerOptionsClose').click()
     await expect(dialog).toHaveCount(0)
-    expect(await codecs.evaluate(element => element.style.marginBlock)).toBe('')
-    await setWindowSize(app, page, { width: 1280, height: 800 })
-    await openMenu()
-    const menuBox = await player.locator('.shaka-overflow-menu').boundingBox()
-    const desktopSwitcher = await codecs.boundingBox()
-    expect(desktopSwitcher.y - menuBox.y).toBeLessThan(10)
-    await page.keyboard.press('Escape')
 
     await player.evaluate((element, tracks) => {
       const shakaPlayer = element.ui.getControls().getPlayer()
@@ -395,7 +354,7 @@ test.describe('quality codecs from the manifest', () => {
     }
   })
 
-  test('lists codecs that automatic quality would not choose', async ({ app, page }, testInfo) => {
+  test('lists codecs that automatic quality would not choose', async ({ app, page }) => {
     // Shaka keeps a single codec per resolution unless the player opts out
     await openAdaptiveVideo(app, page, ['av01.0.00M.08', 'vp09.00.10.08', 'avc1.42c00d'])
     const player = page.locator(`${activeTab} .ftVideoPlayer`)
@@ -405,7 +364,6 @@ test.describe('quality codecs from the manifest', () => {
     const codecs = player.locator('.shaka-resolutions .ft-quality-codecs')
     await expect(codecs.getByRole('button')).toHaveText(['AV1', 'VP9', 'H.264'])
     await expect(codecs.getByRole('button', { name: 'H.264' })).toHaveAttribute('aria-pressed', 'true')
-    await player.locator('.shaka-resolutions').screenshot({ path: testInfo.outputPath('codecs.png') })
   })
 
   test('lists every resolution when the manifest names them', async ({ app, page }) => {

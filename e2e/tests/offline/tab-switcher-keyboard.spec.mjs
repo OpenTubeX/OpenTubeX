@@ -51,19 +51,16 @@ test.describe('tab switcher hold delay', () => {
     }
   })
 
-  for (const cancellation of ['blur']) {
-    test(`${cancellation} cancels a pending switch without opening the menu later`, async ({ page }) => {
-      const activeId = await page.locator(sel.activeTab).getAttribute('data-tab-id')
-      await page.keyboard.down('Control')
-      await page.keyboard.press('Tab')
-      if (cancellation === 'Escape') await page.keyboard.press('Escape')
-      else await page.evaluate(() => window.dispatchEvent(new Event('blur')))
-      await page.keyboard.up('Control')
-      await page.clock.runFor(500)
-      await expect(page.locator('.tabSwitcher')).toHaveCount(0)
-      await expect(page.locator(sel.activeTab)).toHaveAttribute('data-tab-id', activeId)
-      await page.keyboard.press('Control+Shift+Tab')
-      await expect(page.locator(sel.activeTab)).toContainText('Stats')
-    })
-  }
+  test('blur cancels a pending switch without opening the menu later', async ({ page }) => {
+    const activeId = await page.locator(sel.activeTab).getAttribute('data-tab-id')
+    await page.keyboard.down('Control')
+    await page.keyboard.press('Tab')
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+    await page.keyboard.up('Control')
+    await page.clock.runFor(500)
+    await expect(page.locator('.tabSwitcher')).toHaveCount(0)
+    await expect(page.locator(sel.activeTab)).toHaveAttribute('data-tab-id', activeId)
+    await page.keyboard.press('Control+Shift+Tab')
+    await expect(page.locator(sel.activeTab)).toContainText('Stats')
+  })
 })

@@ -13,6 +13,11 @@ xcuserdata
 # Cordova plugins for Capacitor
 capacitor-cordova-ios-plugins
 
+# Strings that _scripts/ios/prepare.mjs generates from static/locales
+App/App/*.lproj/InfoPlist.strings
+App/OpenTubeXWidgets/*.lproj/Localizable.strings
+App/OpenTubeXShare/*.lproj/Localizable.strings
+
 # Generated Config files
 App/App/capacitor.config.json
 App/App/config.xml

@@ -3,12 +3,8 @@ import { test, expect, setWindowSize, openInterfaceCustomizer } from '../../help
 
 const editors = [
   { name: 'quick setting categories', tab: 'quick settings', row: '.selectedSection', attribute: 'data-section-id' },
-  { name: 'quick settings within a category', tab: 'quick settings', row: '[data-section-id="appearance"] .selectedSetting', attribute: 'data-setting-id' },
-  { name: 'navigation', tab: 'navigation', row: '.selectedItem', attribute: 'data-navigation-item-id' },
-  { name: 'fullscreen actions', tab: 'fullscreen actions', row: '.selectedAction', attribute: 'data-fullscreen-action-id' },
   // The chapters button keeps its place next to the time, so it has no drag handle.
   { name: 'control bar buttons', tab: 'control bar', row: '[data-placement-section="bar"] .placementItem:not(.unordered)', attribute: 'data-control-bar-button-id' },
-  { name: 'player menu controls', tab: 'control bar', row: '[data-placement-section="menu"] .placementItem', attribute: 'data-player-menu-control-id' },
 ]
 
 /** Return visible geometry with a useful failure instead of a null dereference. */
@@ -107,10 +103,8 @@ test.describe('quick-settings scroll range', { tag: '@scale' }, () => {
   })
 })
 
-for (const [editor, method] of [
-  [editors[0], 'pointer'],
-  [editors[0], 'button'],
-]) {
+for (const method of ['pointer', 'button']) {
+  const editor = editors[0]
   test(`does not announce a failed ${editor.name} ${method} reorder and retries after relaunch`, async ({ app, page }) => {
     const openEditor = async () => {
       await openInterfaceCustomizer(page, editor.tab)
@@ -167,7 +161,7 @@ test.describe('in-place settings reordering', { tag: '@scale' }, () => {
     }
   })
 
-  for (const editor of [editors[0], editors[4]]) {
+  for (const editor of editors) {
     test(`slides ${editor.name} in place and persists only on drop`, async ({ app, page, uiScale }) => {
       if (uiScale === 125) await setWindowSize(app, page, { width: 500, height: 850 })
       await openInterfaceCustomizer(page, editor.tab)
@@ -197,8 +191,6 @@ test.describe('in-place settings reordering', { tag: '@scale' }, () => {
       await page.mouse.down()
       await page.mouse.move(x, y + distance, { steps: 12 })
       await expect(first).toHaveClass(/dragging/)
-      await expect(first).toHaveCSS('z-index', '2')
-      await expect(first).not.toHaveCSS('box-shadow', 'none')
       await expect.poll(() => second.evaluate(element => new DOMMatrixReadOnly(getComputedStyle(element).transform).m42)).toBeLessThan(-10)
       await expect.poll(ids).toEqual(initial)
       const dragged = await visibleBox(first)

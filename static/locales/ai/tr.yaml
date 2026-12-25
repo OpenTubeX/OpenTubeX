@@ -341,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Bu kanalı zaten takip ediyorsunuz.
     Channel Could Not Be Loaded: Kanal yüklenemedi.
     No Platform Channels: Henüz {platform} platformunda hiçbir kanalı takip etmiyorsunuz.
-    Unfollow Channel: '{channel} takibini bırak'
-    Go To Channel: '{channel} kanalına git'
     Follow: Takip Et
     Following: Takip Ediliyor
     Clips: Klipler
@@ -1314,7 +1312,6 @@ Settings:
       Audio: Ses
       Video: Video
       Seek Bar and Overlay: Sarma Çubuğu ve Katman
-      Casting: Yayınlama
       Volume Boost Description: Kısık sesli videoların sesini yükseltir
       Mono Audio Description: Her iki ses kanalını da her kulakta çalar
       Music Mode Description: 1× hızda oynatır ve videoları baştan başlatır
@@ -1470,10 +1467,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Algılanan FFmpeg/FFprobe sürümü: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg henüz indirilmedi. İndirmek için aşağıdaki düğmeye tıklayın.
     System FFmpeg Missing Warning: FFmpeg sisteminizde bulunamadı. Video ve sesi birleştirmenin yanı sıra ses dönüştürme için de gereklidir. Yükleyin, aşağıda özel bir yol ayarlayın veya kaynağı "OpenTubeX tarafından yönetilen" olarak değiştirin.
-    Download FFmpeg: FFmpeg'i İndir
-    Update FFmpeg: FFmpeg'i Güncelle
     Checking FFmpeg: FFmpeg Denetleniyor…
-    Downloading FFmpeg: FFmpeg İndiriliyor…
     Detected FFprobe Version Template: 'Algılanan FFprobe sürümü: {version}'
     FFprobe Managed Not Downloaded: FFprobe henüz indirilmedi. FFmpeg ile birlikte indirmek için aşağıdaki düğmeye tıklayın.
     System FFprobe Missing Warning: FFprobe sisteminizde bulunamadı. İşlem sonrası medya incelemesi için gereklidir. FFmpeg'in yanına yükleyin veya kaynağı "OpenTubeX tarafından yönetilen" olarak değiştirin.
@@ -1537,7 +1531,6 @@ Settings:
     Clear Video Metadata Cache: Video Meta Verisi Önbelleğini Temizle
     Are you sure you want to clear the video metadata cache?: Önbelleğe alınmış video başlıklarını, küçük resimleri ve açıklamaları temizlemek istediğinizden emin misiniz?
     Failed to clear video metadata cache: Video meta verisi önbelleği temizlenemedi
-    Video Metadata Cache Size: 'Video meta verisi önbelleği: {size}'
   Storage Settings:
     Storage: Depolama
     Downloaded Media: İzlenen indirilmiş medya
@@ -1863,14 +1856,12 @@ Settings:
     No supported Takeout data: "Bu ZIP dosyasında desteklenen YouTube verisi bulunamadı."
     Unsupported ZIP compression: "Bu ZIP dosyası, OpenTubeX'in okuyamadığı bir sıkıştırma yöntemi kullanıyor. Özgün dosyayı içe aktarın veya standart ZIP sıkıştırmasıyla yeniden paketleyin."
     Data And Storage: Veri ve Depolama
-    Profile Directory: Profil dizini
     Open Profile Directory: Profil dizinini aç
     Invalid JSON row, skipping item: '{row}. satırdaki JSON geçersiz, öğe atlanıyor'
     Import subscriptions formats: 'Desteklenen biçimler: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), NewPipe yedeği (.zip), LibreTube yedeği veya FreeTube dışa aktarımı (.json)'
     Import history formats: 'Desteklenen biçimler: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube yedeği (.json), Invidious (.json), NewPipe yedeği (.zip)'
     Import playlists formats: 'Desteklenen biçimler: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe yedeği (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Desteklenen biçimler: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe yedeği (.zip), LibreTube yedeği (.json)'
-    Channel playback speeds: "Kanal oynatma hızları"
     Import channel playback speeds: "Kanal oynatma hızlarını içe aktar"
     Channel playback speeds file: "Kanal oynatma hızları dosyası"
     Import channel playback speeds formats: "Desteklenen biçimler: {script} kullanıcı betiği verileri (.json)"
@@ -2320,7 +2311,6 @@ About:
   Changelog: Değişiklik günlüğü
   Commit: Commit
   Matrix: Matrix
-  Email: E-posta
   Show tutorial: Eğitimi göster
 Profile:
   Keep Data Separate: "Verileri ayrı tut"

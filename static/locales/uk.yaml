@@ -552,9 +552,6 @@ Settings:
     Playlist File: Файл списку відтворення
     Subscription File: Файл підписки
     History File: Файл історії
-    Export Playlists For Older OpenTubeX Versions:
-      Label: Експортувати добірки для старих версій OpenTubeX
-      Tooltip: "Ця опція експортує відео з усіх добірок в одну добірку під назвою \"Улюблені\".\nЯк експортувати та імпортувати відео з добірок для старої версії OpenTubeX:\n1. Експортуйте свої добірки увімкнувши цю опцію.\n2. Видаліть усі свої наявні добірки за допомогою опції \"Вилучити всі добірки\" в налаштуваннях приватності..\n3. Запустіть стару версію OpenTubeX та імпортуйте експортовані добірки."
     Search history file: Файл історії пошуку
     Search history: Історія пошуку
     Import search history: Імпортувати історію пошуку
@@ -658,7 +655,6 @@ About:
   GitHub issues: Створити звернення на GitHub
   Report a problem: Повідомити про ваду
   FAQ: ЧаПи
-  OpenTubeX Wiki: Вікі OpenTubeX
   Help: Довідка
   GitHub releases: Останні випуски на GitHub
   Downloads / Changelog: Звантаження / Журнал змін
@@ -668,7 +664,6 @@ About:
   AGPLv3: AGPLv3
   Licensed under the {licenseLink}: Ліцензовано за ліцензією {licenseLink}
   Please read the {roomRulesLink}: Будь ласка, прочитайте {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX став можливим завдяки {creditsPageLink}
 Profile:
   Profile Select: 'Вибір профілю'
   All Channels: 'Усі канали'
@@ -753,7 +748,6 @@ Channel:
     votes: 'Голосів: {votes}'
     Reveal Answers: Розгорнути відповіді
     Hide Answers: Приховати відповіді
-    Video hidden by OpenTubeX: Відео приховане OpenTubeX
     View Full Post: Переглянути повний пост
     Viewing Posts Only Supported By Invidious: Перегляд постів підтримується лише через Invidious. Перейдіть до вкладки спільноти каналу, щоб переглядати контент без Invidious.
   Live:

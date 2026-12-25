@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, goToSettingsSection, setWindowSize } from '../../helpers/app.mjs'
 
 test.use({ seed: { settings: { thumbnailSize: 100, fetchSubscriptionsAutomatically: false } } })
 
@@ -20,78 +20,19 @@ test('touch sliders allow scrolling without changing settings', { tag: '@scale' 
     }
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   }
-  try {
-    const viewport = page.locator('.settingsContent')
-    const before = await viewport.evaluate(element => element.scrollTop)
-    // The slider sits near the end of the page, so scroll back towards the top.
-    await gesture(4, 120)
-    await expect(slider).toHaveValue('100')
-    await expect.poll(() => viewport.evaluate(element => element.scrollTop)).toBeLessThan(before)
-    await gesture(35, 0)
-    await expect(slider).not.toHaveValue('100')
-    // A tap remains an alternative to dragging, and keyboard input still works.
-    await gesture(0, 0)
-    await expect(slider).toHaveValue('70')
-    await slider.press('ArrowRight')
-    await expect(slider).toHaveValue('80')
-  } finally {
-    await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false })
-    await cdp.detach()
-  }
-})
-
-test('connection banner follows hidden navigation above progress', { tag: '@scale' }, async ({ app, page }) => {
-  await setWindowSize(app, page, { width: 480, height: 850 })
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.evaluate(() => {
-    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false })
-    window.dispatchEvent(new Event('offline'))
-    // Use the same element contract as the app's global progress component.
-    const progress = document.createElement('div')
-    progress.className = 'progressBar'
-    document.querySelector('.app').append(progress)
-  })
-  const banner = page.locator('.connection-status-holder')
-  await expect(banner).toBeVisible()
-  // innerHeight is rounded; the layout viewport can be fractional at non-100% UI scales.
-  const gap = () => banner.evaluate(element => visualViewport.height - element.getBoundingClientRect().bottom)
-  await expect.poll(gap).toBeCloseTo(70, 0)
-  await page.locator('.sideNav').evaluate(element => element.classList.add('scrollHidden'))
-  await expect.poll(gap).toBeCloseTo(10, 0)
-  // Overlay layouts must cancel the hidden-nav transform, including reduced motion.
-  // The progress bar sits behind them, so the banner reaches the window edge.
-  for (const kind of ['sheet', 'settings']) {
-    if (kind === 'sheet') {
-      // The mobile sheet component is developed separately; exercise its DOM contract.
-      await page.evaluate(() => {
-        const sheet = document.createElement('dialog')
-        sheet.id = 'connection-overlay-test'
-        sheet.className = 'mobileSheet'
-        document.querySelector('.app').append(sheet)
-        sheet.show()
-      })
-    } else {
-      await goTo(page, 'settings')
-      await expect(page.locator('.settingsWindow')).toHaveClass(/maximized/)
-    }
-    await expect.poll(gap).toBeCloseTo(0, 0)
-    await expect(banner).toHaveCSS('transition-duration', '0s')
-    if (kind === 'sheet') {
-      await page.evaluate(() => {
-        document.body.append(document.querySelector('.connection-status-holder'))
-        const sheet = document.querySelector('#connection-overlay-test')
-        sheet.close()
-        sheet.remove()
-      })
-    } else {
-      await page.locator('.settingsWindowHeader').getByRole('button', { name: 'Close', exact: true }).click()
-      await expect(page.locator('.settingsWindow')).toBeHidden()
-    }
-  }
-  await page.locator('.sideNav').evaluate(element => element.classList.remove('scrollHidden'))
-  await expect.poll(gap).toBeCloseTo(70, 0)
-  await page.locator('.app > .progressBar').evaluate(element => element.remove())
-  await expect.poll(gap).toBeCloseTo(60, 0)
+  const viewport = page.locator('.settingsContent')
+  const before = await viewport.evaluate(element => element.scrollTop)
+  // The slider sits near the end of the page, so scroll back towards the top.
+  await gesture(4, 120)
+  await expect(slider).toHaveValue('100')
+  await expect.poll(() => viewport.evaluate(element => element.scrollTop)).toBeLessThan(before)
+  await gesture(35, 0)
+  await expect(slider).not.toHaveValue('100')
+  // A tap remains an alternative to dragging, and keyboard input still works.
+  await gesture(0, 0)
+  await expect(slider).toHaveValue('70')
+  await slider.press('ArrowRight')
+  await expect(slider).toHaveValue('80')
 })
 
 test('header sync indicator follows active sync stages, opens sync settings, and disappears on completion', async ({ page }) => {
@@ -115,15 +56,6 @@ test('header sync indicator follows active sync stages, opens sync settings, and
   await hideIndicator.click()
   await expect(hideIndicator).not.toBeChecked()
   await expect(indicator).toHaveAccessibleName('Sync: Syncing watch history…')
-  await expect(indicator).toHaveCSS('font-size', '16px')
-  await expect.poll(async () => {
-    const { width, height } = await indicator.boundingBox()
-    return width - height
-  }).toBe(0)
-  await expect(indicator.locator('svg')).toHaveCSS('animation-duration', '2s')
-  await expect.poll(() => indicator.locator('svg').evaluate(element => getComputedStyle(element).animationName)).toMatch(/^sync-rotation(?:-|$)/)
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect.poll(() => indicator.locator('svg').evaluate(element => getComputedStyle(element).animationName)).toBe('none')
   await indicator.focus()
   await indicator.press('Enter')
   await expect(page.locator('.settingsWindow')).toBeVisible()

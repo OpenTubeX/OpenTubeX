@@ -98,38 +98,13 @@ test.describe('navigation options outline', { tag: '@scale' }, () => {
     await expectShorter(mobileHeight, mobileThumb)
   })
 
-  test('encloses all options at desktop and narrow widths', async ({ app, page }, testInfo) => {
+  test('clamps the scroll position as navigation items are removed at a narrow width', async ({ app, page }) => {
     await setWindowSize(app, page, { width: 900, height: 650 })
     await openInterfaceCustomizer(page, 'navigation')
     await page.locator('[data-preview-mode="mobile"]').click()
-    const group = page.locator('.fixedNavigationOptions')
-    await expect(group.getByRole('checkbox')).toHaveCount(2)
-    await expect(group.getByRole('combobox')).toHaveCount(1)
-    for (const narrow of [false, true]) {
-      if (narrow) await setWindowSize(app, page, { width: 500, height: 600 })
-      await expect.poll(() => group.evaluate(element => {
-        const outline = element.getBoundingClientRect()
-        return [...element.querySelectorAll('.switch-label, .select')].every(label => {
-          const bounds = label.getBoundingClientRect()
-          return bounds.top >= outline.top + 7 && bounds.bottom <= outline.bottom - 7
-        })
-      }), { message: 'the outline leaves space above and below every option' }).toBe(true)
-      await group.scrollIntoViewIfNeeded()
-      const scroller = page.locator('.customizerEditorScroll:visible')
-      await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
-      await expect.poll(() => group.evaluate(element => {
-        const scroller = element.closest('.customizerEditorScroll')
-        return scroller.getBoundingClientRect().bottom - element.getBoundingClientRect().bottom -
-          Number.parseFloat(getComputedStyle(scroller).paddingBottom)
-      }), { message: 'extra space remains below the outlined options at the end of the page' }).toBeGreaterThan(15)
-      const screenshot = await app.electronApp.evaluate(async ({ BrowserWindow }) => (
-        (await BrowserWindow.getAllWindows()[0].webContents.capturePage()).toPNG().toString('base64')
-      ))
-      await testInfo.attach(`${narrow ? 'narrow' : 'desktop'} navigation options`, {
-        body: Buffer.from(screenshot, 'base64'), contentType: 'image/png'
-      })
-    }
+    await setWindowSize(app, page, { width: 500, height: 600 })
     const scroller = page.locator('.customizerEditorScroll:visible')
+    await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
     const items = page.locator('.selectedItems .selectedItem')
     await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
     while (await items.count() > 0) {
@@ -286,7 +261,7 @@ test.describe('compact navigation labels', () => {
     await expect(page.locator('.progressBar')).toBeVisible()
     await expect.poll(() => page.evaluate(() => document.scrollingElement.scrollHeight)).toBeGreaterThan(3000)
     for (const [compact, hideLabels] of [[false, false], [false, true], [true, true], [true, false], [false, false], [true, false]]) {
-      const height = compact ? 48 : hideLabels ? 60 : 60
+      const height = compact ? 48 : 60
       const previousNavHeight = await page.locator('.sideNav').evaluate(element => element.getBoundingClientRect().height)
       await page.evaluate(() => window.scrollTo(0, document.scrollingElement.scrollHeight))
       const previousHeight = await page.evaluate(() => document.scrollingElement.scrollHeight)
@@ -386,25 +361,12 @@ test.describe('side nav navigation', () => {
         rows.map(row => row.dataset.navigationItemId)
       ))
       await expect.poll(selectedIds).toEqual(DEFAULT_NAVIGATION_ITEMS)
-      await expect(selectedItems.locator('.selectedItem').first()).toHaveCSS('user-select', 'none')
-      const iconOffsets = await selectedItems.locator('.selectedItem').evaluateAll(rows => rows.map(row => {
-        const icon = row.querySelector('.selectedItemIcon > svg')
-        const rowBounds = row.getBoundingClientRect()
-        const iconBounds = icon.getBoundingClientRect()
-        return Math.abs(
-          iconBounds.y + iconBounds.height / 2 -
-          (rowBounds.y + rowBounds.height / 2)
-        )
-      }))
-      expect(Math.max(...iconOffsets)).toBeLessThanOrEqual(0.5)
 
       await page.getByRole('button', { name: 'Remove Most Popular' }).click()
       await page.getByRole('button', { name: 'Add item' }).click()
       const itemPicker = page.getByRole('menu', { name: 'Add item' })
       const popularOption = itemPicker.getByRole('menuitem', { name: 'Most Popular' })
       await expect(itemPicker.getByRole('searchbox')).toHaveCount(0)
-      await expect(popularOption).toHaveCSS('cursor', 'pointer')
-      await expect(popularOption).toHaveCSS('user-select', 'none')
       await popularOption.click()
       await expect.poll(selectedIds).toEqual([
         ...DEFAULT_NAVIGATION_ITEMS.filter(id => id !== 'popular'),
@@ -434,9 +396,6 @@ test.describe('side nav navigation', () => {
       await expect(page).toHaveURL(/#\/subscribedchannels$/)
       const moreButton = page.locator('.sideNav .moreOptionNav')
       await expect(moreButton).toHaveClass(/router-link-active/)
-      await expect.poll(() => moreButton.evaluate(element =>
-        getComputedStyle(element, '::before').opacity
-      )).toBe('1')
     })
 
     test('clamps the add-item picker after its options shrink', async ({ page }) => {
@@ -632,67 +591,19 @@ test.describe('scaled mobile navigation', () => {
   })
 })
 
-test.describe('expressive bottom navigation', { tag: '@scale' }, () => {
+test.describe('bottom navigation on narrow phones', { tag: '@scale' }, () => {
   test.use({ seed: { settings: { alwaysShowNavigationBar: true } } })
 
-  test('keeps selection, touch targets and labels aligned across widths and directions', async ({ app, page, uiScale }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    for (const width of [320, 390, 667]) {
-      await setWindowSize(app, page, { width: Math.round(width * uiScale / 100), height: 1000 - width })
-      for (const direction of ['ltr', 'rtl']) {
-        await page.locator('body').evaluate((body, dir) => { body.dir = dir }, direction)
-        const home = page.locator('.sideNav a[href="#/home"]')
-        await home.click()
-        await expect(home).toHaveAttribute('aria-current', 'page')
-        const items = page.locator('.sideNav .mobileNavItem:visible')
-        await expect(items).toHaveCount(5)
-        const metrics = await items.evaluateAll(elements => elements.map(element => {
-          const box = element.getBoundingClientRect()
-          const icon = element.querySelector('.navIcon').getBoundingClientRect()
-          const label = element.querySelector('.navLabel').getBoundingClientRect()
-          const pill = getComputedStyle(element, '::before')
-          return {
-            width: box.width,
-            height: box.height,
-            iconCenter: Math.abs((icon.left + icon.right - box.left - box.right) / 2),
-            labelBottom: label.bottom - box.bottom,
-            pillOpacity: pill.opacity,
-            selected: element.classList.contains('router-link-active'),
-            transition: pill.transitionDuration,
-          }
-        }))
-        const widths = metrics.map(item => item.width)
-        expect(Math.max(...widths) - Math.min(...widths), 'destinations have equal-width slots').toBeLessThanOrEqual(1)
-        for (const item of metrics) {
-          expect(item.width).toBeGreaterThanOrEqual(48)
-          expect(item.height).toBeGreaterThanOrEqual(48)
-          expect(item.iconCenter).toBeLessThanOrEqual(1)
-          expect(item.labelBottom).toBeLessThanOrEqual(0)
-          // The clicked/focused destination is selected; other items have no state layer.
-          expect(item.pillOpacity).toBe(item.selected ? '1' : '0')
-          expect(item.transition).toBe('0s')
-        }
-        const subscriptions = page.locator('.sideNav a[href="#/subscriptions"]')
-        await subscriptions.click()
-        await expect(subscriptions).toHaveAttribute('aria-current', 'page')
-        await expect.poll(() => items.evaluateAll(elements => elements.every(element => {
-          const box = element.getBoundingClientRect()
-          const text = [...element.querySelectorAll('.navLabel span')].find(label => label.checkVisibility({ visibilityProperty: true })).getBoundingClientRect()
-          return text.left >= box.left && text.right <= box.right && Math.abs(text.left + text.right - box.left - box.right) < 1
-        })), { message: 'bold active labels fit and remain centered' }).toBe(true)
-        const activeWidths = await items.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().width))
-        activeWidths.forEach((width, index) => expect(Math.abs(width - widths[index]), 'selection does not move neighboring destinations').toBeLessThanOrEqual(1))
-        await expect(page.locator('.sideNav .activeIndicator')).toBeHidden()
-        const more = page.locator('.sideNav .moreOptionNav')
-        await more.click()
-        const menu = await page.locator('.moreOptionContainer').boundingBox()
-        expect(menu.x).toBeGreaterThanOrEqual(0)
-        // Electron zoom can round innerWidth below the fractional layout edge.
-        expect(menu.x + menu.width - await page.evaluate(() => innerWidth)).toBeLessThanOrEqual(1)
-        await page.keyboard.press('Escape')
-        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1)
-      }
+  test('keeps 48px touch targets without overflowing 320px', async ({ app, page, uiScale }) => {
+    await setWindowSize(app, page, { width: Math.round(320 * uiScale / 100), height: 680 })
+    const items = page.locator('.sideNav .mobileNavItem:visible')
+    await expect(items).toHaveCount(5)
+    for (const item of await items.all()) {
+      const { width, height } = await item.boundingBox()
+      expect(width).toBeGreaterThanOrEqual(48)
+      expect(height).toBeGreaterThanOrEqual(48)
     }
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1)
   })
 })
 

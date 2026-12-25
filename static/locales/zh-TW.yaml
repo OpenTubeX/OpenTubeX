@@ -494,9 +494,6 @@ Settings:
     Subscription File: 訂閱檔案
     History File: 歷史紀錄檔案
     Playlist File: 播放清單檔案
-    Export Playlists For Older OpenTubeX Versions:
-      Label: 匯出較舊 OpenTubeX 版本的播放清單
-      Tooltip: "此選項將所有播放清單中的影片匯出到名為「我的最愛」的播放清單中。\n如何匯出和匯入舊版 OpenTubeX 播放清單中的影片：\n1. 啟用此選項後匯出播放清單。\n2. 使用「隱私設定」下的「刪除所有播放清單」選項刪除所有現有播放清單。\n3. 啟動舊版的 OpenTubeX 並導入匯出的播放清單。”"
     Search history file: 搜尋歷史紀錄檔案
     Search history: 搜尋歷史紀錄
     Import search history: 匯入搜尋歷史紀錄
@@ -652,7 +649,6 @@ About:
   Donate: 捐款
   Help: 說明
   these people and projects: 這些人與專案
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX 誕生都要感謝{creditsPageLink}
   Translate: 翻譯
   room rules: 聊天室規則
   Please read the {roomRulesLink}: 請閱讀{roomRulesLink}
@@ -661,7 +657,6 @@ About:
   Please check for duplicates before posting: 提交前請檢查有無重複的問題
   GitHub issues: GitHub 問題追蹤器
   Report a problem: 回報問題
-  OpenTubeX Wiki: OpenTubeX Wiki
   GitHub releases: GitHub 版本
   Downloads / Changelog: 下載 / 變更紀錄
   Source code: 原始碼
@@ -711,7 +706,6 @@ Channel:
     votes: '{votes} 票'
     Reveal Answers: 揭露答案
     Hide Answers: 隱藏答案
-    Video hidden by OpenTubeX: 由 OpenTubeX 隱藏的影片
     Viewing Posts Only Supported By Invidious: 僅 Invidious 支援檢視貼文。前往頻道的社群分頁即可檢視其中的內容而不需使用 Invidious。
     View Full Post: 檢視完整貼文
   Live:

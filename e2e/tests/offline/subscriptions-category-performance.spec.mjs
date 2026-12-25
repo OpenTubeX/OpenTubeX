@@ -21,7 +21,7 @@ test('switches New categories without per-card layouts under CPU load', async ({
   const session = await page.context().newCDPSession(page)
   await session.send('Emulation.setCPUThrottlingRate', { rate: 4 })
   await session.send('Performance.enable')
-  const measurements = []
+  const layouts = []
   for (const selector of [
     '[data-subscription-feed-tab="shorts"]',
     '[data-subscription-feed-tab="videos"]',
@@ -34,35 +34,26 @@ test('switches New categories without per-card layouts under CPU load', async ({
   ]) {
     await expect(page.locator('.feed-enter-active, .feed-leave-active, .feed-move')).toHaveCount(0)
     const before = await session.send('Performance.getMetrics')
-    const result = await page.evaluate(async selector => {
-      const started = performance.now()
-      const frames = []
-      let previous = started
-      const sample = time => { frames.push(time - previous); previous = time }
+    const rendered = await page.evaluate(async selector => {
       const target = document.querySelector(selector)
       const expectedTitle = selector.includes('shorts') ? 'Short Video 0-0' : 'Video 0-0'
-      let rendered = false
       target.click()
-      while (performance.now() - started < 10000) {
-        sample(await new Promise(resolve => requestAnimationFrame(resolve)))
-        rendered = target.getAttribute('aria-selected') === 'true' &&
+      const deadline = performance.now() + 10_000
+      while (performance.now() < deadline) {
+        await new Promise(resolve => requestAnimationFrame(resolve))
+        if (target.getAttribute('aria-selected') === 'true' &&
           [...document.querySelectorAll('#subscriptionsPanel .ft-list-video .title')]
-            .some(link => link.textContent.trim() === expectedTitle)
-        if (rendered) break
+            .some(link => link.textContent.trim() === expectedTitle)) return true
       }
-      const elapsed = performance.now() - started
-      await new Promise(resolve => requestAnimationFrame(resolve))
-      return { selector, elapsed, longestFrame: Math.max(...frames), rendered }
+      return false
     }, selector)
-    measurements.push(result)
+    expect(rendered, selector).toBe(true)
     const after = await session.send('Performance.getMetrics')
-    result.layouts = after.metrics.find(metric => metric.name === 'LayoutCount').value -
-      before.metrics.find(metric => metric.name === 'LayoutCount').value
-    console.log(JSON.stringify(result))
+    layouts.push(after.metrics.find(metric => metric.name === 'LayoutCount').value -
+      before.metrics.find(metric => metric.name === 'LayoutCount').value)
   }
-  expect(measurements.every(result => result.rendered)).toBe(true)
   // A per-card reflow needs at least 100 layouts. Allow unrelated windowing
   // observer deliveries while still requiring that replacing the cards is cheap.
-  expect(measurements.slice(3, 6).every(result => result.layouts < 60)).toBe(true)
+  expect(layouts.slice(3, 6).every(count => count < 60), JSON.stringify(layouts)).toBe(true)
   await session.detach()
 })

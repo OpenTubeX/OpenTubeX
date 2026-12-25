@@ -6,7 +6,7 @@ test.use({
   seed: { settings: { videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } }
 })
 
-test('portrait fullscreen docks use bottom panels and return to side docks in landscape', { tag: '@scale' }, async ({ app, page }, testInfo) => {
+test('portrait fullscreen docks use bottom panels and return to side docks in landscape', { tag: '@scale' }, async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   // A slow run must not reach the end of the demo video, which advances the
   // queue and reopens its dock collapsed.
@@ -15,75 +15,67 @@ test('portrait fullscreen docks use bottom panels and return to side docks in la
   await setPlayerFullscreen(page, true)
   const watch = await page.evaluateHandle(findWatchComponent)
   const player = page.locator('.ftVideoPlayer')
-  const screenshot = async () => Buffer.from(await app.electronApp.evaluate(async ({ BrowserWindow }) =>
-    (await BrowserWindow.getAllWindows()[0].webContents.capturePage()).toPNG().toString('base64')), 'base64')
-  try {
-    await watch.evaluate(component => component.proxy.$refs.player.setDockedPanel('metadata', true))
-    const sheet = player.locator('.fullscreenDockSheet[open]')
-    await expect(sheet).toBeVisible()
-    await expect.poll(() => sheet.evaluate(element => {
-      const bounds = element.getBoundingClientRect()
-      return bounds.width / window.innerWidth
-    })).toBeCloseTo(1, 2)
-    await expect(sheet.locator('.fullscreenMetadataOverlay.open')).toBeVisible()
-    await testInfo.attach('portrait-metadata', { body: await screenshot(), contentType: 'image/png' })
-    await watch.evaluate(component => {
-      for (let index = 0; index < 30; index++) {
-        component.proxy.$store.commit('addVideoToWatchQueue', {
-          video: { videoId: `queued${String(index).padStart(5, '0')}`, title: `Queued video ${index + 1}`, author: 'Queue channel' }
-        })
-      }
-    })
-    await watch.evaluate(component => component.proxy.$refs.player.setDockedPanel('queue', true))
-    const queue = sheet.locator('.fullscreenQueueOverlay.open')
-    await expect(queue).toBeVisible()
-    await expect(player.locator('.fullscreenMetadataOverlay.open')).toHaveCount(0)
-    await player.hover({ position: { x: 20, y: 20 } })
-    await expect.poll(() => player.locator('.fullscreenActions').evaluate(element => {
-      const bounds = element.getBoundingClientRect()
-      const sheet = element.parentElement.querySelector('.fullscreenDockSheet')
-      return matchMedia('(height <= 700px)').matches
-        ? bounds.top >= sheet.querySelector('.fullscreenQueueOverlay').getBoundingClientRect().bottom && bounds.bottom <= innerHeight
-        : bounds.top >= 0 && bounds.bottom <= sheet.getBoundingClientRect().top
-    })).toBe(true)
-    const scroller = queue.locator('.queueItems')
-    await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
-    await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-    await testInfo.attach('portrait-queue', { body: await screenshot(), contentType: 'image/png' })
-    const header = queue.locator('.fullscreenDockHeader')
-    const bounds = await header.boundingBox()
-    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + 20)
-    await page.mouse.down()
-    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y - 100, { steps: 8 })
-    await page.mouse.up()
-    await expect.poll(() => sheet.evaluate(element => element.getBoundingClientRect().top)).toBeLessThan(5)
-    await expectScrollAtRenderedEnd(scroller)
-    await expect(scroller.locator(':scope > .os-scrollbar-vertical')).toHaveClass(/os-scrollbar-visible/)
-    await watch.evaluate(component => {
-      const store = component.proxy.$store
-      for (const item of store.getters.getWatchQueue.slice(3)) {
-        store.commit('removeVideoFromWatchQueue', item.queueItemId)
-      }
-    })
-    await expectScrollAtRenderedEnd(scroller)
-    await expect.poll(() => scroller.evaluate(element => {
-      const overflowing = element.scrollHeight > element.clientHeight + 1
-      return element.querySelector(':scope > .os-scrollbar-vertical').classList.contains('os-scrollbar-visible') === overflowing
-    })).toBe(true)
-    await setWindowSize(app, page, { width: 1000, height: 600 })
-    await expect(sheet).toHaveCount(0)
-    await expect(player.locator('.fullscreenQueueOverlay.open')).toBeVisible()
-    await setWindowSize(app, page, { width: 420, height: 800 })
-    await expect(sheet).toBeVisible()
-    await sheet.getByRole('button', { name: 'Close', exact: true }).click()
-    await expect(sheet).toHaveCount(0)
-    await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true)
-  } finally {
-    await watch.dispose()
-  }
+  await watch.evaluate(component => component.proxy.$refs.player.setDockedPanel('metadata', true))
+  const sheet = player.locator('.fullscreenDockSheet[open]')
+  await expect(sheet).toBeVisible()
+  await expect.poll(() => sheet.evaluate(element => {
+    const bounds = element.getBoundingClientRect()
+    return bounds.width / window.innerWidth
+  })).toBeCloseTo(1, 2)
+  await expect(sheet.locator('.fullscreenMetadataOverlay.open')).toBeVisible()
+  await watch.evaluate(component => {
+    for (let index = 0; index < 30; index++) {
+      component.proxy.$store.commit('addVideoToWatchQueue', {
+        video: { videoId: `queued${String(index).padStart(5, '0')}`, title: `Queued video ${index + 1}`, author: 'Queue channel' }
+      })
+    }
+  })
+  await watch.evaluate(component => component.proxy.$refs.player.setDockedPanel('queue', true))
+  const queue = sheet.locator('.fullscreenQueueOverlay.open')
+  await expect(queue).toBeVisible()
+  await expect(player.locator('.fullscreenMetadataOverlay.open')).toHaveCount(0)
+  await player.hover({ position: { x: 20, y: 20 } })
+  await expect.poll(() => player.locator('.fullscreenActions').evaluate(element => {
+    const bounds = element.getBoundingClientRect()
+    const sheet = element.parentElement.querySelector('.fullscreenDockSheet')
+    return matchMedia('(height <= 700px)').matches
+      ? bounds.top >= sheet.querySelector('.fullscreenQueueOverlay').getBoundingClientRect().bottom && bounds.bottom <= innerHeight
+      : bounds.top >= 0 && bounds.bottom <= sheet.getBoundingClientRect().top
+  })).toBe(true)
+  const scroller = queue.locator('.queueItems')
+  await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
+  await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+  const header = queue.locator('.fullscreenDockHeader')
+  const bounds = await header.boundingBox()
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + 20)
+  await page.mouse.down()
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y - 100, { steps: 8 })
+  await page.mouse.up()
+  await expect.poll(() => sheet.evaluate(element => element.getBoundingClientRect().top)).toBeLessThan(5)
+  await expectScrollAtRenderedEnd(scroller)
+  await expect(scroller.locator(':scope > .os-scrollbar-vertical')).toHaveClass(/os-scrollbar-visible/)
+  await watch.evaluate(component => {
+    const store = component.proxy.$store
+    for (const item of store.getters.getWatchQueue.slice(3)) {
+      store.commit('removeVideoFromWatchQueue', item.queueItemId)
+    }
+  })
+  await expectScrollAtRenderedEnd(scroller)
+  await expect.poll(() => scroller.evaluate(element => {
+    const overflowing = element.scrollHeight > element.clientHeight + 1
+    return element.querySelector(':scope > .os-scrollbar-vertical').classList.contains('os-scrollbar-visible') === overflowing
+  })).toBe(true)
+  await setWindowSize(app, page, { width: 1000, height: 600 })
+  await expect(sheet).toHaveCount(0)
+  await expect(player.locator('.fullscreenQueueOverlay.open')).toBeVisible()
+  await setWindowSize(app, page, { width: 420, height: 800 })
+  await expect(sheet).toBeVisible()
+  await sheet.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(sheet).toHaveCount(0)
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true)
 })
 
-test('short portrait fullscreen keeps panel actions reachable', { tag: '@scale' }, async ({ app, page }, testInfo) => {
+test('short portrait fullscreen keeps panel actions reachable', { tag: '@scale' }, async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   await openMockedVideo(page)
   await setWindowSize(app, page, { width: 340, height: 380 })
@@ -131,11 +123,6 @@ test('short portrait fullscreen keeps panel actions reachable', { tag: '@scale' 
     const dock = await actions.boundingBox()
     return content.y + content.height <= dock.y
   }).toBe(true)
-  await testInfo.attach('short-portrait-footer', {
-    body: Buffer.from(await app.electronApp.evaluate(async ({ BrowserWindow }) =>
-      (await BrowserWindow.getAllWindows()[0].webContents.capturePage()).toPNG().toString('base64')), 'base64'),
-    contentType: 'image/png'
-  })
   await setWindowSize(app, page, { width: 420, height: 1000 })
   await expectScrollAtRenderedEnd(scroller)
   // Scrolling away from the end as a row is added keeps the new offset

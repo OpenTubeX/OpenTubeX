@@ -22,7 +22,7 @@ Shaka keeps state that depends on `isOpaque()` in sync only through `showingui` 
 
 ## Input
 
-Shaka handles pointer events and the `click` of a tap, not mouse or touch events (since 5.4). Canceling `pointerdown`, as its range inputs do, also keeps the browser from sending `mousedown`, `mousemove`, and `mouseup`. Our patch adds hooks that the player sets on the controls: `ftIgnoresPointer` keeps a pointer from showing the controls, without stopping an event that other code needs, `ftAllowsTapWhileHidden` lets a control take a tap while the controls are hidden, and `ftHandlesMenuKey` moves the focus through menus by position.
+Shaka handles pointer events and the `click` of a tap, not mouse or touch events (since 5.4). Canceling `pointerdown`, as its range inputs do, also keeps the browser from sending `mousedown`, `mousemove`, and `mouseup`. They don't cancel it while they are disabled, so after a tap on the hidden controls those events can reach a slider that the tap has just enabled, see `keepBrowserFromMovingSlider()`. Our patch adds hooks that the player sets on the controls: `ftIgnoresPointer` keeps a pointer from showing the controls, without stopping an event that other code needs, `ftAllowsTapWhileHidden` lets a control take a tap while the controls are hidden, and `ftHandlesMenuKey` moves the focus through menus by position.
 
 Its range inputs also stop the `pointerdown` and `pointerup` of a press, so follow a press on them in the capture phase, and they take the focus for every pointer, which `:focus-visible` can match. Check `getOutlinesHidden` too before treating a focus as keyboard use. Shaka shows its hidden controls only once one of them gets the focus, which `visibility: hidden` prevents (see `letTabReachHiddenControls()`).
 
