@@ -516,9 +516,12 @@ test('worker processSubscriptionFeed handles RSS and closed-app background paylo
 
 test('cancelling sync during background merging prevents local and remote writes', async () => {
   const jobs = createJobs()
-  const context = await syncContext((...args) => jobs.run(...args))
   let cancelled = false
-  const timer = setTimeout(() => { cancelled = true }, 0)
+  const context = await syncContext((...args) => {
+    const job = jobs.run(...args)
+    cancelled = true
+    return job
+  })
   try {
     await assert.rejects(context.syncHistory({
       getWatchHistory: async () => [],
@@ -529,7 +532,6 @@ test('cancelling sync during background merging prevents local and remote writes
       dispatch: () => assert.fail('Cancelled sync must not write'),
     }), SyncServerCancelledError)
   } finally {
-    clearTimeout(timer)
     jobs.dispose()
   }
 })
