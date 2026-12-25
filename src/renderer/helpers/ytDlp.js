@@ -193,8 +193,8 @@ const capacitor = {
   },
   ytDlpCreateSession: labels => native.createSession(labels).then(result => result.path),
   ytDlpGetInfo: () => native.info(),
-  ytDlpCheckBinaryUpdate: binary => native.checkUpdate({ binary, channel: configuration().channel }),
-  ytDlpDownloadBinary: binary => native.update({ binary, channel: configuration().channel }),
+  ytDlpCheckBinaryUpdate: binary => native.checkUpdate({ binary, channel: store.getters.getYtDlpChannel }),
+  ytDlpDownloadBinary: binary => native.update({ binary, channel: store.getters.getYtDlpChannel }),
   addYtDlpBinaryDownloadProgressListener: callback => listen('binaryProgress', callback),
   addYtDlpBinaryUpdatedListener: callback => listen('binaryUpdated', callback),
   async ytDlpSearch(query, params = '', page = 1) {

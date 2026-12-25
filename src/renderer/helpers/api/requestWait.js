@@ -4,7 +4,7 @@ import { createAbortError } from './requestErrors.js'
  * @template T
  * @param {Promise<T>} request
  * @param {AbortSignal | undefined} signal
- * @param {(() => void) | undefined} abortNative
+ * @param {() => void} [abortNative]
  */
 export function waitForRequest(request, signal, abortNative) {
   if (!signal) return request
