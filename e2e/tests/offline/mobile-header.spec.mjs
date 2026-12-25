@@ -141,7 +141,7 @@ test('crowded phone header keeps actions reachable with pinned search', async ({
   const header = page.locator('.topNav')
   // The narrowest is a 411px phone at 150% UI scale.
   for (const width of [300, 274]) {
-    await resizeToCssWidth(app, page, width, 680, 1.25)
+    await setWindowSize(app, page, { width, height: 680 }, 125)
     await expect.poll(() => header.evaluate(element => {
       const controls = [...element.querySelectorAll('button, .logo')]
         .map(control => control.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0)
