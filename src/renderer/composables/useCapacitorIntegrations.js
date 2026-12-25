@@ -1,4 +1,4 @@
-import { nextTick, onBeforeUnmount, watch } from 'vue'
+import { nextTick, watch } from 'vue'
 import { App as CapacitorApp } from '@capacitor/app'
 import { Browser } from '@capacitor/browser'
 import { Capacitor } from '@capacitor/core'
@@ -77,14 +77,6 @@ export function useCapacitorIntegrations({
   getAndroidBackPreview,
   shouldInterceptAndroidBack,
 }) {
-  let disposed = false
-  let removeCapacitorIntegrationListeners = null
-  let removeAndroidIncomingShare = null
-  let removeShareActions = null
-  let capacitorPullToRefreshSetup = null
-  let removeCapacitorTabPreviews = null
-  let removeCapacitorTabAvatars = null
-
   async function playDownloadFromHomeWidget(id) {
     const [{ ytDlp }, { playDownloadedFile, refreshDownloadRecords }] = await Promise.all([
       import('../helpers/ytDlp'),
@@ -105,7 +97,13 @@ export function useCapacitorIntegrations({
     })
   }
 
-  async function registerCapacitorIntegrations(startupTabsReady) {
+  /**
+   * Registers the native listeners and opens the launch URL. Startup calls it
+   * right away, so their bridge round-trips overlap with settings and tabs
+   * initialization.
+   * @param {Promise<void>} startupTabsReady resolves once the saved tabs are restored
+   */
+  async function enableCapacitorIntegrations(startupTabsReady) {
     const openUrl = async url => {
       if (!url) return
       await startupTabsReady
@@ -215,17 +213,8 @@ export function useCapacitorIntegrations({
       })
     })
 
-    const [
-      backButtonHandle,
-      removeAndroidBack,
-      urlHandle,
-      shortcutHandle,
-      removeReminderActions,
-      removeMediaActions,
-      removeAudioOutputLost,
-      appStateHandle,
-      appState,
-    ] = await Promise.all([
+    const [appState] = await Promise.all([
+      urlHandlePromise.then(() => CapacitorApp.getState().catch(() => ({ isActive: true }))),
       isAndroidPlatform ? CapacitorApp.addListener('backButton', handleAndroidBack) : null,
       initializeAndroidBack({
         back: handleAndroidBack,
@@ -233,9 +222,7 @@ export function useCapacitorIntegrations({
         shouldIntercept: shouldInterceptAndroidBack
       }).catch(error => {
         console.error('Unable to enable predictive back', error)
-        return null
       }),
-      urlHandlePromise,
       AppShortcuts.addListener('click', async ({ shortcutId }) => {
         // A shortcut that launched the app arrives before the saved tabs are
         // restored, which would replace the page it opens.
@@ -301,20 +288,12 @@ export function useCapacitorIntegrations({
           store.getters.getContinuePlaybackWhenScreenIsLocked
         )) tabMediaCoordinator.pauseAll()
       }),
-      urlHandlePromise.then(() => CapacitorApp.getState().catch(() => ({ isActive: true }))),
     ])
 
-    let disposed = false
-    let stopShortcutUpdates = () => {}
-    let stopHomeWidgetUpdates = () => {}
-    let stopMediaButtonSetting = () => {}
-    let stopNotificationButtonSetting = () => {}
-    let stopPictureInPictureButtonSetting = () => {}
     whenStartupSplashHidden(() => {
-      if (disposed) return
       // Watch the labels rather than the locale: its messages can change
       // without it, such as when AI translation completions are toggled.
-      stopShortcutUpdates = watch([
+      watch([
         () => t('Feed.Refresh Feed', { subscriptionName: t('Subscriptions.Subscriptions') }),
         () => t('Playlists'),
         () => t('History.History'),
@@ -323,25 +302,12 @@ export function useCapacitorIntegrations({
         const shortcuts = createAppShortcuts({ refreshSubscriptions, userplaylists, history, downloads })
         AppShortcuts.set({ shortcuts: supportsYtDlp ? shortcuts : shortcuts.filter(shortcut => shortcut.id !== 'downloads') }).catch(error => console.error('Failed to update app shortcuts', error))
       }, { immediate: true })
-      stopHomeWidgetUpdates = syncHomeWidgets(store, watch)
-      stopMediaButtonSetting = watch(
-        () => store.getters.getIgnoreHeadphoneControls,
-        setAndroidMediaButtonsIgnored,
-        { immediate: true }
-      )
-      stopNotificationButtonSetting = watch(
-        () => store.getters.getMediaNotificationButtons,
-        setAndroidMediaNotificationButtons,
-        { immediate: true }
-      )
-      stopPictureInPictureButtonSetting = watch(
-        () => store.getters.getPictureInPictureButtons,
-        setAndroidPictureInPictureButtons,
-        { immediate: true }
-      )
+      syncHomeWidgets(store, watch)
+      watch(() => store.getters.getIgnoreHeadphoneControls, setAndroidMediaButtonsIgnored, { immediate: true })
+      watch(() => store.getters.getMediaNotificationButtons, setAndroidMediaNotificationButtons, { immediate: true })
+      watch(() => store.getters.getPictureInPictureButtons, setAndroidPictureInPictureButtons, { immediate: true })
     })
-    const handleTaskRemoved = () => tabMediaCoordinator.pauseAll()
-    window.addEventListener('opentubex:android-task-removed', handleTaskRemoved)
+    window.addEventListener('opentubex:android-task-removed', () => tabMediaCoordinator.pauseAll())
     if (appStateVersion === 0) {
       if (isAndroidPlatform) setAndroidAppActive(appState.isActive)
       playbackScreenWake?.setAppActive(appState.isActive)
@@ -350,40 +316,6 @@ export function useCapacitorIntegrations({
     retainedLaunchUrl = null
     // Startup waits for the launch link, so a link that cannot open must not keep the app from showing.
     if (launchUrl) await openUrl(launchUrl).catch(error => console.error('Failed to open the launch link', error))
-
-    return () => {
-      disposed = true
-      clearTimeout(backgroundStateTimeout)
-      stopShortcutUpdates()
-      stopHomeWidgetUpdates()
-      shortcutHandle.remove()
-      backButtonHandle?.remove()
-      removeAndroidBack?.()
-      urlHandle.remove()
-      appStateHandle.remove()
-      window.removeEventListener('opentubex:android-task-removed', handleTaskRemoved)
-      playbackScreenWake?.setAppActive(false)
-      setAndroidAppActive(null)
-      setAndroidAppVisible(null)
-      removeReminderActions()
-      removeMediaActions()
-      removeAudioOutputLost()
-      stopMediaButtonSetting()
-      stopNotificationButtonSetting()
-      stopPictureInPictureButtonSetting()
-    }
-  }
-
-  /**
-   * Registers the native listeners and opens the launch URL. Startup calls it
-   * right away, so their bridge round-trips overlap with settings and tabs
-   * initialization.
-   * @param {Promise<void>} startupTabsReady resolves once the saved tabs are restored
-   */
-  async function enableCapacitorIntegrations(startupTabsReady) {
-    const cleanup = await registerCapacitorIntegrations(startupTabsReady)
-    if (disposed) cleanup()
-    else removeCapacitorIntegrationListeners = cleanup
   }
 
   /**
@@ -396,13 +328,11 @@ export function useCapacitorIntegrations({
       import('../tabs/capacitorTabPreviews'),
       import('../tabs/capacitorTabAvatars')
     ]).then(([{ initializeAppTabPreviews }, { initializeCapacitorTabAvatars }]) => {
-      if (disposed) return
-      removeCapacitorTabPreviews = initializeAppTabPreviews(store, { pageSwipe, organizerSwipeActive, organizerPrewarming }, tabsReady, navigation, getHiddenTabs)
-      removeCapacitorTabAvatars = initializeCapacitorTabAvatars(store, tabsReady, getHiddenTabs)
+      initializeAppTabPreviews(store, { pageSwipe, organizerSwipeActive, organizerPrewarming }, tabsReady, navigation, getHiddenTabs)
+      initializeCapacitorTabAvatars(store, tabsReady, getHiddenTabs)
     }).catch(error => console.error('Failed to initialize mobile tab previews', error))
     initializeHapticFeedback(store)
-    capacitorPullToRefreshSetup = initializeCapacitorPullToRefresh()
-      .catch(error => console.error('Failed to initialize pull to refresh', error))
+    initializeCapacitorPullToRefresh().catch(error => console.error('Failed to initialize pull to refresh', error))
     store.dispatch('loadAndroidProxySettings').catch(error => {
       console.error('Failed to read the proxy settings', error)
       showToast({
@@ -411,30 +341,14 @@ export function useCapacitorIntegrations({
       })
     })
     try {
-      const removeIncomingShare = await initializeAndroidIncomingShare(handleSharedText)
-      if (disposed) {
-        removeIncomingShare?.()
-        return
-      }
-      removeAndroidIncomingShare = removeIncomingShare
+      await initializeAndroidIncomingShare(handleSharedText)
       // Loaded later, as it includes the link parsers and the playlist and download code.
-      const removeActions = await import('../helpers/appShareActions').then(({ initializeAppShareActions }) => initializeAppShareActions(handleSharedText))
-      if (disposed) removeActions?.()
-      else removeShareActions = removeActions
+      const { initializeAppShareActions } = await import('../helpers/appShareActions')
+      await initializeAppShareActions(handleSharedText)
     } catch (error) {
       console.error('Failed to initialize incoming shares', error)
     }
   }
-
-  onBeforeUnmount(() => {
-    disposed = true
-    removeCapacitorTabPreviews?.()
-    removeCapacitorTabAvatars?.()
-    removeCapacitorIntegrationListeners?.()
-    removeAndroidIncomingShare?.()
-    removeShareActions?.()
-    capacitorPullToRefreshSetup?.then(remove => remove?.())
-  })
 
   return {
     enableCapacitorIntegrations,
