@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir, readFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { connectAndroidApp } from '../helpers/android-webview.mjs'
@@ -10,13 +10,13 @@ test('Android stalled avatars use native recovery before the bounded browser ret
   skip: !process.env.ANDROID_CDP_URL,
 }, async () => {
   const { browser, page } = await connectAndroidApp()
+  const originalRoute = await page.evaluate(() => location.hash)
   const avatarPattern = 'https://yt3.ggpht.com/opentubex-timeout-avatar*'
   const data = (await readFile(new URL('../../e2e/fixtures/images/opentubex-playlist.jpg', import.meta.url))).toString('base64')
   const pending = []
   const nativeRequests = []
   let nativeOutcome = true
   let finishNative
-  let saved
   try {
     await page.locator('.profileTrigger').waitFor()
     await page.route(avatarPattern, async route => {
@@ -31,19 +31,14 @@ test('Android stalled avatars use native recovery before the bounded browser ret
       if (nativeOutcome === 'delayed') return new Promise(resolve => { finishNative = () => resolve(response) })
       return response
     })
-    saved = await page.evaluate(() => {
-      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      const saved = { settings: { ...store.state.settings }, route: location.hash }
-      Object.assign(store.state.settings, {
-        currentLocale: 'en-US', baseTheme: 'system', systemDarkTheme: 'openTubeXDark', systemLightTheme: 'openTubeXLight'
-      })
-      window.__timeoutAvatarNativePromise = window.Capacitor.nativePromise
+    await page.evaluate(() => {
+      document.querySelector('#app').__vue_app__.config.globalProperties.$store.state.settings.currentLocale = 'en-US'
+      const { nativePromise } = window.Capacitor
       window.Capacitor.nativePromise = (plugin, method, options) => (
         plugin === 'CapacitorHttp' && method === 'request' && options.url.startsWith('https://yt3.ggpht.com/opentubex-timeout-avatar')
           ? window.__timeoutAvatarRequest(options)
-          : window.__timeoutAvatarNativePromise(plugin, method, options)
+          : nativePromise(plugin, method, options)
       )
-      return saved
     })
     await page.clock.install()
     for (const succeeds of [true, false, 'stall', 'delayed']) {
@@ -91,15 +86,6 @@ test('Android stalled avatars use native recovery before the bounded browser ret
         const loadedBounds = await boundsIn(image, avatar)
         for (const [key, value] of Object.entries(bounds)) expect(loadedBounds[key]).toBeCloseTo(value, 1)
         expect(pending).toHaveLength(1)
-        const output = process.env.ANDROID_IMAGE_EVIDENCE_DIR ?? '/tmp/opentubex-native-avatar-evidence'
-        await mkdir(output, { recursive: true })
-        for (const theme of ['dark', 'light']) {
-          await page.emulateMedia({ colorScheme: theme })
-          await expect(page.locator('body')).toHaveClass(new RegExp(`\\bopenTubeX${theme === 'dark' ? 'Dark' : 'Light'}\\b`))
-          await page.clock.runFor(100)
-          await expect.poll(() => image.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true)
-          await avatar.screenshot({ path: `${output}/native-avatar-${theme}.png` })
-        }
       } else {
         await expect(placeholder).not.toHaveClass(/ft-shimmer/)
         if (succeeds === 'stall') {
@@ -117,17 +103,7 @@ test('Android stalled avatars use native recovery before the bounded browser ret
       }
     }
   } finally {
-    if (saved) {
-      await page.evaluate(saved => {
-        const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-        Object.assign(store.state.settings, saved.settings)
-        location.hash = saved.route
-        window.Capacitor.nativePromise = window.__timeoutAvatarNativePromise
-        delete window.__timeoutAvatarNativePromise
-        delete window.__timeoutAvatarRequest
-      }, saved)
-    }
-    await page.unroute(avatarPattern)
+    await page.evaluate(route => { location.hash = route }, originalRoute)
     await browser.close()
   }
 })

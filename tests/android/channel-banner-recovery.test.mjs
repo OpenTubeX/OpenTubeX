@@ -10,6 +10,7 @@ test('Android Invidious banners recover through the selected proxy after WebView
   skip: !process.env.ANDROID_CDP_URL,
 }, async () => {
   const { browser, page } = await connectAndroidApp()
+  const originalRoute = await page.evaluate(() => location.hash)
   const instance = 'https://invidious.test'
   const channelId = 'UCaaaaaaaaaaaaaaaaaaaaaa'
   const bannerUrl = `${instance}/ggpht/banner`
@@ -17,7 +18,6 @@ test('Android Invidious banners recover through the selected proxy after WebView
   const nativeRequests = []
   let nativeSucceeds = true
   let browserRequests = 0
-  let saved
   try {
     await page.locator('.profileTrigger').waitFor()
     await page.route(`${instance}/api/v1/channels/**`, route => route.fulfill({
@@ -44,9 +44,8 @@ test('Android Invidious banners recover through the selected proxy after WebView
       nativeRequests.push(options)
       return { status: nativeSucceeds ? 200 : 503, url: options.url, headers: { 'content-type': 'image/jpeg' }, data }
     })
-    saved = await page.evaluate(instance => {
+    await page.evaluate(instance => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      const saved = { settings: { ...store.state.settings }, instance: store.getters.getCurrentInvidiousInstance, route: location.hash }
       // Without a default instance, the app picks a random one once it has
       // refreshed the instance list, replacing the test's.
       Object.assign(store.state.settings, {
@@ -57,13 +56,12 @@ test('Android Invidious banners recover through the selected proxy after WebView
         invidiousInstanceCredentials: { instance, username: 'user', password: 'password' }
       })
       store.commit('setCurrentInvidiousInstance', `${instance}/`)
-      window.__bannerNativePromise = window.Capacitor.nativePromise
+      const { nativePromise } = window.Capacitor
       window.Capacitor.nativePromise = (plugin, method, options) => (
         plugin === 'CapacitorHttp' && method === 'request' && options.url.startsWith(`${instance}/ggpht/banner`)
           ? window.__bannerNativeRequest(options)
-          : window.__bannerNativePromise(plugin, method, options)
+          : nativePromise(plugin, method, options)
       )
-      return saved
     }, instance)
     await page.evaluate(channelId => { location.hash = `#/channel/${channelId}` }, channelId)
     await expect(page.locator('.channelDetails:visible .name')).toHaveText('Banner channel')
@@ -96,18 +94,7 @@ test('Android Invidious banners recover through the selected proxy after WebView
     assert.equal(browserRequests, 3)
     assert.equal(nativeRequests.length, 2)
   } finally {
-    if (saved) {
-      await page.evaluate(saved => {
-        const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-        Object.assign(store.state.settings, saved.settings)
-        store.commit('setCurrentInvidiousInstance', saved.instance)
-        location.hash = saved.route
-        window.Capacitor.nativePromise = window.__bannerNativePromise
-        delete window.__bannerNativePromise
-      }, saved)
-    }
-    await page.unroute(`${instance}/api/v1/channels/**`)
-    await page.unroute(`${bannerUrl}*`)
+    await page.evaluate(route => { location.hash = route }, originalRoute)
     await browser.close()
   }
 })

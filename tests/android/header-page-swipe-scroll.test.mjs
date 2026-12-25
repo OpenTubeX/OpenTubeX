@@ -12,8 +12,6 @@ test('Android header swipes reveal the next tab at its own scroll position', {
   const { browser, page } = await connectAndroidApp()
   const context = browser.contexts()[0]
   const session = await context.newCDPSession(page)
-  // CDP may have no referenced handles while Android processes touch input.
-  const keepAlive = setInterval(() => {}, 1_000)
   let saved
   const touch = (type, point) => session.send('Input.dispatchTouchEvent', {
     type, touchPoints: point ? [point] : [],
@@ -38,9 +36,6 @@ test('Android header swipes reveal the next tab at its own scroll position', {
   }
   try {
     await page.locator('.profileTrigger').waitFor()
-    const skip = page.getByRole('button', { name: 'Skip', exact: true })
-    if (await skip.isVisible()) await skip.click()
-    await expect(page.locator('.tutorialOverlay')).toHaveCount(0)
     saved = await page.evaluate(async () => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
       const values = {
@@ -145,8 +140,6 @@ test('Android header swipes reveal the next tab at its own scroll position', {
         }, saved)
       }
     } finally {
-      // A failed state restore must still release the timer and the browser.
-      clearInterval(keepAlive)
       await session.detach().catch(() => {})
       await browser.close()
     }

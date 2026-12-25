@@ -2,17 +2,16 @@ package org.opentubex.app;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.opentubex.app.WebViewTestHelper.await;
+import static org.opentubex.app.WebViewTestHelper.evaluate;
+import static org.opentubex.app.WebViewTestHelper.webView;
 
 import android.webkit.WebView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
-import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
+import java.nio.charset.StandardCharsets;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
@@ -25,18 +24,12 @@ public class PlayerScriptWorkerTest {
         String code;
         // AAPT expands .gz assets and removes their compression suffix.
         try (InputStream input = InstrumentationRegistry.getInstrumentation()
-                .getContext().getAssets().open("7460dd14.js");
-                ByteArrayOutputStream output = new ByteArrayOutputStream()) {
-            byte[] buffer = new byte[8192];
-            int count;
-            while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
-            code = output.toString("UTF-8");
+                .getContext().getAssets().open("7460dd14.js")) {
+            code = new String(YtDlpFiles.read(input, 16 * 1024 * 1024), StandardCharsets.UTF_8);
         }
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
-            AtomicReference<WebView> view = new AtomicReference<>();
-            scenario.onActivity(activity -> view.set(activity.getBridge().getWebView()));
-            WebView webView = view.get();
-            awaitCondition(webView, "!!document.querySelector('#app')?.__vue_app__");
+            WebView webView = webView(scenario);
+            await(webView, "!!document.querySelector('#app')?.__vue_app__");
             evaluate(webView, "window.playerFixture = " + JSONObject.quote(code) + "; undefined");
             evaluate(webView, """
                 (async () => {
@@ -68,7 +61,7 @@ public class PlayerScriptWorkerTest {
                     }
                 })()
                 """);
-            awaitCondition(webView, "window.playerDecipherResult !== undefined");
+            await(webView, "window.playerDecipherResult !== undefined", 20000);
             JSONObject result = new JSONObject(evaluate(webView, "window.playerDecipherResult"));
             JSONArray decoded = result.getJSONArray("decoded");
             assertEquals(12, decoded.length());
@@ -89,10 +82,8 @@ public class PlayerScriptWorkerTest {
     @Test
     public void packagedWorkerInterpretsCodeWithoutWebViewAccess() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
-            AtomicReference<WebView> view = new AtomicReference<>();
-            scenario.onActivity(activity -> view.set(activity.getBridge().getWebView()));
-            WebView webView = view.get();
-            awaitCondition(webView, "!!document.querySelector('#app')?.__vue_app__");
+            WebView webView = webView(scenario);
+            await(webView, "!!document.querySelector('#app')?.__vue_app__");
             evaluate(webView, """
                 (() => {
                     const worker = new Worker('/player-script-worker.js');
@@ -116,7 +107,7 @@ public class PlayerScriptWorkerTest {
                     worker.postMessage({id: 1, code: 'globalThis.saved = 42; return {sig: "abc", n: "xyz", window: typeof window, fetch: typeof fetch, postMessage: typeof postMessage, bridge: typeof Capacitor}'});
                 })()
                 """);
-            awaitCondition(webView, "window.playerWorkerResult !== undefined");
+            await(webView, "window.playerWorkerResult !== undefined", 20000);
             JSONObject result = new JSONObject(evaluate(webView, "window.playerWorkerResult"));
             assertFalse(result.toString(), result.has("error"));
             JSONObject first = result.getJSONObject("first");
@@ -127,25 +118,5 @@ public class PlayerScriptWorkerTest {
             }
             assertEquals("undefined", result.getString("second"));
         }
-    }
-
-    private static String evaluate(WebView view, String script) throws Exception {
-        AtomicReference<String> result = new AtomicReference<>();
-        CountDownLatch evaluated = new CountDownLatch(1);
-        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> view.evaluateJavascript(script, value -> {
-            result.set(value);
-            evaluated.countDown();
-        }));
-        assertTrue("WebView responds", evaluated.await(15, TimeUnit.SECONDS));
-        return result.get();
-    }
-
-    private static void awaitCondition(WebView view, String script) throws Exception {
-        long deadline = android.os.SystemClock.uptimeMillis() + 20000;
-        while (android.os.SystemClock.uptimeMillis() < deadline) {
-            if ("true".equals(evaluate(view, script))) return;
-            Thread.sleep(100);
-        }
-        assertEquals(script, "true", evaluate(view, script));
     }
 }

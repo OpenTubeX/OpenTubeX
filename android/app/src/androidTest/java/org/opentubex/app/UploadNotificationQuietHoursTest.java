@@ -5,7 +5,6 @@ import static org.junit.Assert.*;
 import android.app.Notification;
 import android.app.NotificationManager;
 import android.content.Context;
-import android.os.Build;
 import android.os.SystemClock;
 import android.service.notification.StatusBarNotification;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -25,10 +24,7 @@ public class UploadNotificationQuietHoursTest {
     @Before
     public void setUp() {
         context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            InstrumentationRegistry.getInstrumentation().getUiAutomation().grantRuntimePermission(context.getPackageName(),
-                android.Manifest.permission.POST_NOTIFICATIONS);
-        }
+        WebViewTestHelper.grantNotifications();
         manager().cancelAll();
     }
 

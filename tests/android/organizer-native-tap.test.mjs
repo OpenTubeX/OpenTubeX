@@ -7,19 +7,13 @@ import { connectAndroidApp, measureNativeTouchOrigin } from '../helpers/android-
 
 // Run against an already installed debug APK on a locked device. Unlike CDP
 // touch injection, Android's native input reproduces the Pixel's missing click.
-// ANDROID_ADB_HOST optionally routes ADB through an SSH host.
-// ANDROID_WEBVIEW_TOP overrides the WebView's physical top inset, which the
-// test otherwise measures with a canceled native touch.
 const enabled = process.env.ANDROID_CDP_URL && process.env.ANDROID_SERIAL
 const exec = promisify(execFile)
 
 test('the first native Android tap after pulling the organizer selects its card', { skip: !enabled }, async () => {
   const serial = process.env.ANDROID_SERIAL
   assert.match(serial, /^[\w.:-]+$/)
-  const host = process.env.ANDROID_ADB_HOST
-  if (host) assert.match(host, /^[\w.-]+$/)
   const { browser, page } = await connectAndroidApp()
-  const keepAlive = setTimeout(() => {}, 120_000)
   const dialog = page.locator('#capacitor-phone-tab-dialog')
   const close = dialog.getByRole('button', { name: 'Close', exact: true })
   // The app opens the organizer a little once while idle after startup,
@@ -27,9 +21,7 @@ test('the first native Android tap after pulling the organizer selects its card'
   const wasOpen = await page.locator('.capacitorPhoneTabOverlay:not(.organizerGesture) #capacitor-phone-tab-dialog').count() > 0
   const traceName = '__organizerNativeTapTest'
   let savedTabs
-  const shell = async command => host
-    ? (await exec('ssh', ['-o', 'BatchMode=yes', host, `adb -s ${serial} shell '${command}'`])).stdout
-    : (await exec('adb', ['-s', serial, 'shell', command])).stdout
+  const shell = async command => (await exec('adb', ['-s', serial, 'shell', command])).stdout
   try {
     if (wasOpen) await close.click()
     // Tabs left by earlier tests can push the active card under the
@@ -41,9 +33,7 @@ test('the first native Android tap after pulling the organizer selects its card'
       return tabs
     })
     const ratio = await page.evaluate(() => devicePixelRatio)
-    const inset = process.env.ANDROID_WEBVIEW_TOP
-      ? Number(process.env.ANDROID_WEBVIEW_TOP)
-      : (await measureNativeTouchOrigin(page, shell)).y
+    const { y: inset } = await measureNativeTouchOrigin(page, shell)
     const center = async selector => {
       const rect = await page.locator(selector).boundingBox()
       assert.ok(rect)
@@ -107,6 +97,5 @@ test('the first native Android tap after pulling the organizer selects its card'
     }
     if (wasOpen) await page.locator('.capacitorPhoneTabSwitcherButton').click()
     await browser.close()
-    clearTimeout(keepAlive)
   }
 })

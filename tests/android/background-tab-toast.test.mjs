@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { SWIPE_VIDEO } from '../../e2e/helpers/thumbnail-swipe.mjs'
@@ -14,7 +13,6 @@ test('Android confirms opening a background tab while keeping the current page',
   const { browser, page } = await connectAndroidApp()
   const context = browser.contexts()[0]
   const session = await context.newCDPSession(page)
-  const keepAlive = setTimeout(() => {}, 120_000)
   const thumbnailRoute = '**/vi/jNQXAC9IVRw/*'
   const serveThumbnail = route => fulfillVisualFixture(route, 'video-thumbnail')
   let saved
@@ -25,8 +23,6 @@ test('Android confirms opening a background tab while keeping the current page',
     // load, and fails as closed when that page closes during the update.
     await page.route(thumbnailRoute, serveThumbnail)
     await page.locator('.profileTrigger').waitFor()
-    const skip = page.getByRole('button', { name: 'Skip', exact: true })
-    if (await skip.isVisible()) await skip.click()
     saved = await page.evaluate(async video => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
       const values = { CurrentLocale: 'en-US', EnableMobileTabs: true, CapacitorLayoutMode: 'phone', ListType: 'grid', ThumbnailPreference: '', BackendPreference: 'local' }
@@ -105,10 +101,6 @@ test('Android confirms opening a background tab while keeping the current page',
     assert.equal((await tabState()).presented, before.presented)
     await expect(page).toHaveURL(/#\/history/)
     await expect(page.locator('.mobileLinkActions')).toHaveCount(0)
-    if (process.env.ANDROID_EVIDENCE_DIR) {
-      await mkdir(process.env.ANDROID_EVIDENCE_DIR, { recursive: true })
-      await page.screenshot({ path: `${process.env.ANDROID_EVIDENCE_DIR}/background-tab-toast.png` })
-    }
     await expect(toast).toHaveCount(0, { timeout: 4_000 })
   } finally {
     if (originalTabs) {
@@ -127,7 +119,6 @@ test('Android confirms opening a background tab while keeping the current page',
         location.hash = saved.route
       }, saved)
     }
-    clearTimeout(keepAlive)
     await session.detach()
     await page.unroute(thumbnailRoute, serveThumbnail)
     await browser.close()

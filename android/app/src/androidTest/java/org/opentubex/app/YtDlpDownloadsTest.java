@@ -10,6 +10,8 @@ import androidx.documentfile.provider.DocumentFile;
 import androidx.test.platform.app.InstrumentationRegistry;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 import java.io.*;
 import java.net.*;
@@ -22,17 +24,30 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.Assert.*;
 
 public class YtDlpDownloadsTest {
-    @Test public void queueResumesPersistsExportsAndDeletesPlayableMedia() throws Exception {
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        Context test = InstrumentationRegistry.getInstrumentation().getContext();
-        File state = new File(context.getCacheDir(), "yt-dlp-queue-" + UUID.randomUUID());
-        state.mkdirs();
-        YtDlpFiles.write(new File(state, "yt-dlp-downloads.json"), new JSONObject().put("counter", System.currentTimeMillis()).toString().getBytes(StandardCharsets.UTF_8));
-        DocumentFile tree = tree(context);
-        DocumentFile folder = tree.createDirectory(UUID.randomUUID().toString());
+    private final Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+    private final File state = new File(context.getCacheDir(), "yt-dlp-test-" + UUID.randomUUID());
+    private DocumentFile folder;
+    private String folderUri;
+
+    @Before public void createFolders() throws Exception {
+        assertTrue(state.mkdirs());
+        Uri root = treeUri("root");
+        grant(context, root);
+        folder = DocumentFile.fromTreeUri(context, root).createDirectory(UUID.randomUUID().toString());
         assertNotNull(folder);
-        String folderUri = DocumentsContract.buildTreeDocumentUri(InstrumentationRegistry.getInstrumentation().getContext().getPackageName() + ".documents", DocumentsContract.getDocumentId(folder.getUri())).toString();
-        grant(context, Uri.parse(folderUri));
+        Uri uri = treeUri(DocumentsContract.getDocumentId(folder.getUri()));
+        grant(context, uri);
+        folderUri = uri.toString();
+    }
+
+    @After public void deleteFolders() {
+        if (folder != null) folder.delete();
+        YtDlpFiles.deleteTree(state);
+    }
+
+    @Test public void queueResumesPersistsExportsAndDeletesPlayableMedia() throws Exception {
+        Context test = InstrumentationRegistry.getInstrumentation().getContext();
+        YtDlpFiles.write(new File(state, "yt-dlp-downloads.json"), new JSONObject().put("counter", System.currentTimeMillis()).toString().getBytes(StandardCharsets.UTF_8));
         YtDlpDownloads queue = new YtDlpDownloads(context, state, () -> {});
         Thread running = null;
         try (FixtureServer server = new FixtureServer(test)) {
@@ -77,46 +92,33 @@ public class YtDlpDownloadsTest {
         } finally {
             queue.cancelAll();
             if (running != null) { running.interrupt(); running.join(5000); }
-            folder.delete();
-            YtDlpFiles.deleteTree(state);
         }
     }
 
     @Test public void deletesOnlyPartialFilesNoDownloadCanContinueFrom() throws Exception {
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        File state = new File(context.getCacheDir(), "yt-dlp-staging-" + UUID.randomUUID());
         File staging = new File(state, "yt-dlp-downloads");
         JSONArray records = new JSONArray();
         String[] statuses = {"queued", "paused", "failed", "cancelled", "completed"};
         for (int id = 1; id <= statuses.length; id++) records.put(new JSONObject().put("id", id).put("status", statuses[id - 1]));
-        try {
-            YtDlpFiles.write(new File(state, "yt-dlp-downloads.json"), new JSONObject().put("counter", 7).put("records", records).toString().getBytes(StandardCharsets.UTF_8));
-            // Download 6 has no record anymore, and an earlier deletion left one folder behind.
-            for (String name : asList("1", "2", "3", "4", "5", "6", "discarded-4-1")) {
-                File part = new File(new File(staging, name), "temp/video.f399.mp4.part");
-                assertTrue(part.getParentFile().mkdirs());
-                YtDlpFiles.write(part, new byte[16]);
-            }
-            YtDlpDownloads queue = new YtDlpDownloads(context, state, () -> {});
-            queue.deletePartialFiles(false);
-            assertEquals("Queued, paused and failed downloads keep theirs", asList("1", "2", "3"), sorted(staging.list()));
-            queue.deletePartialFiles(true);
-            assertEquals(asList("1", "2"), sorted(staging.list()));
-            assertTrue(queue.control(1, "cancel", 0));
-            long deadline = System.currentTimeMillis() + 5000;
-            while (staging.list().length > 1 && System.currentTimeMillis() < deadline) Thread.sleep(20);
-            assertEquals("A canceled download's files go", asList("2"), sorted(staging.list()));
-        } finally { YtDlpFiles.deleteTree(state); }
+        YtDlpFiles.write(new File(state, "yt-dlp-downloads.json"), new JSONObject().put("counter", 7).put("records", records).toString().getBytes(StandardCharsets.UTF_8));
+        // Download 6 has no record anymore, and an earlier deletion left one folder behind.
+        for (String name : asList("1", "2", "3", "4", "5", "6", "discarded-4-1")) {
+            File part = new File(new File(staging, name), "temp/video.f399.mp4.part");
+            assertTrue(part.getParentFile().mkdirs());
+            YtDlpFiles.write(part, new byte[16]);
+        }
+        YtDlpDownloads queue = new YtDlpDownloads(context, state, () -> {});
+        queue.deletePartialFiles(false);
+        assertEquals("Queued, paused and failed downloads keep theirs", asList("1", "2", "3"), sorted(staging.list()));
+        queue.deletePartialFiles(true);
+        assertEquals(asList("1", "2"), sorted(staging.list()));
+        assertTrue(queue.control(1, "cancel", 0));
+        long deadline = System.currentTimeMillis() + 5000;
+        while (staging.list().length > 1 && System.currentTimeMillis() < deadline) Thread.sleep(20);
+        assertEquals("A canceled download's files go", asList("2"), sorted(staging.list()));
     }
 
     @Test public void cancelingARunningDownloadDeletesItsPartialFiles() throws Exception {
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        File state = new File(context.getCacheDir(), "yt-dlp-cancel-" + UUID.randomUUID());
-        state.mkdirs();
-        DocumentFile folder = tree(context).createDirectory(UUID.randomUUID().toString());
-        assertNotNull(folder);
-        String folderUri = DocumentsContract.buildTreeDocumentUri(InstrumentationRegistry.getInstrumentation().getContext().getPackageName() + ".documents", DocumentsContract.getDocumentId(folder.getUri())).toString();
-        grant(context, Uri.parse(folderUri));
         YtDlpDownloads queue = new YtDlpDownloads(context, state, () -> {});
         Thread running = null;
         try (FixtureServer server = new FixtureServer(InstrumentationRegistry.getInstrumentation().getContext())) {
@@ -140,8 +142,6 @@ public class YtDlpDownloadsTest {
         } finally {
             queue.cancelAll();
             if (running != null) { running.interrupt(); running.join(5000); }
-            folder.delete();
-            YtDlpFiles.deleteTree(state);
         }
     }
 
@@ -152,13 +152,6 @@ public class YtDlpDownloadsTest {
     }
 
     @Test public void failedPlaylistExportsSuccessfulEntriesAndRetryDoesNotDuplicateThem() throws Exception {
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        File state = new File(context.getCacheDir(), "yt-dlp-partial-" + UUID.randomUUID());
-        state.mkdirs();
-        DocumentFile folder = tree(context).createDirectory(UUID.randomUUID().toString());
-        assertNotNull(folder);
-        String folderUri = DocumentsContract.buildTreeDocumentUri(InstrumentationRegistry.getInstrumentation().getContext().getPackageName() + ".documents", DocumentsContract.getDocumentId(folder.getUri())).toString();
-        grant(context, Uri.parse(folderUri));
         YtDlpDownloads queue = new YtDlpDownloads(context, state, () -> {});
         try (FixtureServer server = new FixtureServer(InstrumentationRegistry.getInstrumentation().getContext())) {
             JSONObject config = new JSONObject().put("enabled", true).put("folder", folderUri);
@@ -190,17 +183,10 @@ public class YtDlpDownloadsTest {
             assertNotNull(queue.firstFile(id));
             assertTrue(queue.remove(id));
             assertEquals(0, folder.listFiles().length);
-        } finally { queue.cancelAll(); folder.delete(); YtDlpFiles.deleteTree(state); }
+        } finally { queue.cancelAll(); }
     }
 
     @Test public void retriedLocalPlaylistKeepsTheFileNamesOfEntriesAfterAFailedOne() throws Exception {
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        File state = new File(context.getCacheDir(), "yt-dlp-renumbered-" + UUID.randomUUID());
-        state.mkdirs();
-        DocumentFile folder = tree(context).createDirectory(UUID.randomUUID().toString());
-        assertNotNull(folder);
-        String folderUri = DocumentsContract.buildTreeDocumentUri(InstrumentationRegistry.getInstrumentation().getContext().getPackageName() + ".documents", DocumentsContract.getDocumentId(folder.getUri())).toString();
-        grant(context, Uri.parse(folderUri));
         YtDlpDownloads queue = new YtDlpDownloads(context, state, () -> {});
         try (FixtureServer server = new FixtureServer(InstrumentationRegistry.getInstrumentation().getContext())) {
             JSONObject config = new JSONObject().put("enabled", true).put("folder", folderUri);
@@ -234,14 +220,11 @@ public class YtDlpDownloadsTest {
             expected.put("002.webm", "demo");
             assertEquals("The first video must not take the second one's file name", expected, names);
             assertTrue(queue.remove(id));
-        } finally { queue.cancelAll(); folder.delete(); YtDlpFiles.deleteTree(state); }
+        } finally { queue.cancelAll(); }
     }
 
     @Test public void concurrentProcessesKeepTheCookiesEachOfThemReceived() throws Exception {
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        File directory = new File(context.getCacheDir(), "yt-dlp-cookie-merge-" + UUID.randomUUID());
-        directory.mkdirs();
-        File cookies = new File(directory, "cookies.txt");
+        File cookies = new File(state, "cookies.txt");
         try (FixtureServer server = new FixtureServer(InstrumentationRegistry.getInstrumentation().getContext())) {
             YtDlpFiles.write(cookies, ("# Netscape HTTP Cookie File\n" + server.host() + "\tFALSE\t/\tFALSE\t4102444800\tsession\tbefore\n").getBytes(StandardCharsets.UTF_8));
             // Both processes load the cookies when they extract, before either saves them. The one
@@ -252,7 +235,7 @@ public class YtDlpDownloadsTest {
                 int part = index;
                 Thread process = new Thread(() -> {
                     try {
-                        YtDlpRuntime.execute(context, asList("--paths", directory.getAbsolutePath(), "--output", part + ".%(ext)s",
+                        YtDlpRuntime.execute(context, asList("--paths", state.getAbsolutePath(), "--output", part + ".%(ext)s",
                             "--sleep-interval", part == 0 ? "1" : "5", "--cookies", cookies.getAbsolutePath(), server.url() + "?cookie=part" + part), null, null);
                     } catch (Exception error) { errors[part] = error; }
                 });
@@ -264,17 +247,10 @@ public class YtDlpDownloadsTest {
             String saved = new String(YtDlpFiles.readFile(cookies), StandardCharsets.UTF_8);
             for (String cookie : asList("\tsession\tbefore\n", "\tpart0\trotated\n", "\tpart1\trotated\n")) assertTrue(saved, saved.contains(cookie));
             assertEquals("Private cookie copies must be removed", 0, context.getCacheDir().listFiles((dir, name) -> name.startsWith("yt-dlp-cookies-") && name.endsWith(".txt")).length);
-        } finally { YtDlpFiles.deleteTree(directory); }
+        }
     }
 
     @Test public void playlistWithUnavailableEntriesCompletesWithTheirErrors() throws Exception {
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        File state = new File(context.getCacheDir(), "yt-dlp-skipped-" + UUID.randomUUID());
-        state.mkdirs();
-        DocumentFile folder = tree(context).createDirectory(UUID.randomUUID().toString());
-        assertNotNull(folder);
-        String folderUri = DocumentsContract.buildTreeDocumentUri(InstrumentationRegistry.getInstrumentation().getContext().getPackageName() + ".documents", DocumentsContract.getDocumentId(folder.getUri())).toString();
-        grant(context, Uri.parse(folderUri));
         YtDlpDownloads queue = new YtDlpDownloads(context, state, () -> {});
         try (FixtureServer server = new FixtureServer(InstrumentationRegistry.getInstrumentation().getContext())) {
             JSONObject config = new JSONObject().put("enabled", true).put("folder", folderUri);
@@ -291,17 +267,10 @@ public class YtDlpDownloadsTest {
             assertFalse("Progress lines must not hide the skipped entries", error.contains("[download]"));
             assertFalse("Completed playlists must not keep staging data", new File(new File(state, "yt-dlp-downloads"), Long.toString(id)).exists());
             assertTrue(queue.remove(id));
-        } finally { queue.cancelAll(); folder.delete(); YtDlpFiles.deleteTree(state); }
+        } finally { queue.cancelAll(); }
     }
 
     @Test public void playlistPartsDownloadInParallelWithinTheQueueLimit() throws Exception {
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        File state = new File(context.getCacheDir(), "yt-dlp-parallel-" + UUID.randomUUID());
-        state.mkdirs();
-        DocumentFile folder = tree(context).createDirectory(UUID.randomUUID().toString());
-        assertNotNull(folder);
-        String folderUri = DocumentsContract.buildTreeDocumentUri(InstrumentationRegistry.getInstrumentation().getContext().getPackageName() + ".documents", DocumentsContract.getDocumentId(folder.getUri())).toString();
-        grant(context, Uri.parse(folderUri));
         YtDlpDownloads queue = new YtDlpDownloads(context, state, () -> {});
         try (FixtureServer server = new FixtureServer(InstrumentationRegistry.getInstrumentation().getContext())) {
             JSONObject config = new JSONObject().put("enabled", true).put("folder", folderUri).put("concurrency", 2);
@@ -338,58 +307,33 @@ public class YtDlpDownloadsTest {
             assertFalse("Finished downloads must not list running videos", completed.has("activeVideos"));
             assertEquals(2, folder.listFiles().length);
             assertEquals("Finished parts must free their slots", asList(next), queue.claim());
-        } finally { queue.cancelAll(); folder.delete(); YtDlpFiles.deleteTree(state); }
+        } finally { queue.cancelAll(); }
     }
 
     @Test public void interruptedExportReusesItsAllocatedDocument() throws Exception {
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        File root = new File(context.getCacheDir(), "yt-dlp-export-" + UUID.randomUUID());
-        root.mkdirs();
-        File source = new File(root, "video.webm");
+        File source = new File(state, "video.webm");
         byte[] content = new byte[1024];
         YtDlpFiles.write(source, content);
-        DocumentFile tree = tree(context);
-        DocumentFile folder = tree.createDirectory(UUID.randomUUID().toString());
-        String folderUri = DocumentsContract.buildTreeDocumentUri(InstrumentationRegistry.getInstrumentation().getContext().getPackageName() + ".documents", DocumentsContract.getDocumentId(folder.getUri())).toString();
-        grant(context, Uri.parse(folderUri));
-        try {
-            Uri existing = folder.createFile("video/webm", source.getName()).getUri();
-            Uri result = YtDlpFiles.export(context, root, source, folderUri, existing.toString(), allocated -> assertEquals(existing, allocated));
-            assertEquals(existing, result);
-            assertEquals(1, folder.listFiles().length);
-            try (InputStream input = context.getContentResolver().openInputStream(result)) { assertArrayEquals(content, YtDlpFiles.read(input, 2048)); }
-        } finally { folder.delete(); YtDlpFiles.deleteTree(root); }
+        Uri existing = folder.createFile("video/webm", source.getName()).getUri();
+        Uri result = YtDlpFiles.export(context, state, source, folderUri, existing.toString(), allocated -> assertEquals(existing, allocated));
+        assertEquals(existing, result);
+        assertEquals(1, folder.listFiles().length);
+        try (InputStream input = context.getContentResolver().openInputStream(result)) { assertArrayEquals(content, YtDlpFiles.read(input, 2048)); }
     }
 
     @Test public void externalDownloadsDoNotUseConfiguredCookies() throws Exception {
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        File state = new File(context.getCacheDir(), "yt-dlp-external-cookies-" + UUID.randomUUID());
-        state.mkdirs();
-        DocumentFile folder = tree(context).createDirectory(UUID.randomUUID().toString());
-        assertNotNull(folder);
-        String folderUri = DocumentsContract.buildTreeDocumentUri(InstrumentationRegistry.getInstrumentation().getContext().getPackageName() + ".documents", DocumentsContract.getDocumentId(folder.getUri())).toString();
-        grant(context, Uri.parse(folderUri));
-        try {
-            YtDlpDownloads queue = new YtDlpDownloads(context, state, () -> {});
-            JSONObject config = new JSONObject().put("enabled", true).put("folder", folderUri)
-                .put("useCookies", true).put("cookies", "/private/session.txt");
-            JSONObject payload = new JSONObject().put("mode", "video").put("externalUrl", "http://example.org/video.mp4");
-            JSONArray args = new JSONArray(asList("--output", "%(id)s.%(ext)s", "http://example.org/video.mp4"));
-            queue.add(payload, args, config, -1);
-            JSONObject record = queue.list().getJSONObject(0);
-            assertFalse(record.optBoolean("useCookies"));
-            assertEquals("", record.optString("cookies"));
-        } finally { folder.delete(); YtDlpFiles.deleteTree(state); }
+        YtDlpDownloads queue = new YtDlpDownloads(context, state, () -> {});
+        JSONObject config = new JSONObject().put("enabled", true).put("folder", folderUri)
+            .put("useCookies", true).put("cookies", "/private/session.txt");
+        JSONObject payload = new JSONObject().put("mode", "video").put("externalUrl", "http://example.org/video.mp4");
+        JSONArray args = new JSONArray(asList("--output", "%(id)s.%(ext)s", "http://example.org/video.mp4"));
+        queue.add(payload, args, config, -1);
+        JSONObject record = queue.list().getJSONObject(0);
+        assertFalse(record.optBoolean("useCookies"));
+        assertEquals("", record.optString("cookies"));
     }
 
     @Test public void translatingOnTheDeviceTurnsOffCaptionTranslationWhenADownloadStarts() throws Exception {
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        File state = new File(context.getCacheDir(), "yt-dlp-caption-translation-" + UUID.randomUUID());
-        state.mkdirs();
-        DocumentFile folder = tree(context).createDirectory(UUID.randomUUID().toString());
-        assertNotNull(folder);
-        String folderUri = DocumentsContract.buildTreeDocumentUri(InstrumentationRegistry.getInstrumentation().getContext().getPackageName() + ".documents", DocumentsContract.getDocumentId(folder.getUri())).toString();
-        grant(context, Uri.parse(folderUri));
         try (FixtureServer server = new FixtureServer(InstrumentationRegistry.getInstrumentation().getContext())) {
             JSONObject youtube = new JSONObject().put("enabled", true).put("folder", folderUri).put("translateCaptions", true);
             JSONObject onDevice = new JSONObject(youtube.toString()).put("translateCaptions", false);
@@ -407,71 +351,57 @@ public class YtDlpDownloadsTest {
             String log = queue.log(id).toString();
             assertTrue(log, log.contains("opentubex:caption_translation=on"));
             assertTrue(log, log.indexOf("opentubex:caption_translation=off") > log.indexOf("opentubex:caption_translation=on"));
-        } finally { folder.delete(); YtDlpFiles.deleteTree(state); }
+        }
     }
 
     @Test public void anAddedTwitchVodKeepsTheUsersFiles() throws Exception {
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        File state = new File(context.getCacheDir(), "yt-dlp-local-vod-" + UUID.randomUUID());
-        state.mkdirs();
-        DocumentFile folder = tree(context).createDirectory(UUID.randomUUID().toString());
-        assertNotNull(folder);
-        try {
-            Uri media = pick(context, folder.createFile("video/mp4", "stream.mp4"));
-            Uri chat = pick(context, folder.createFile("application/json", "stream.json"));
-            Uri unsavedChat = pick(context, folder.createFile("application/json", "unsaved.json"));
-            Uri otherChat = pick(context, folder.createFile("application/json", "other.json"));
-            YtDlpDownloads downloads = new YtDlpDownloads(context, state, () -> {});
-            JSONObject vod = new JSONObject().put("videoId", "2000000001").put("title", "An example stream").put("author", "ExampleStreamer")
-                .put("duration", 30).put("width", 0).put("startTime", "0:10:00").put("endTime", "never");
-            assertThrows(IllegalArgumentException.class, () -> downloads.addLocalTwitchVod(media, "mp4", 5, chat, new JSONObject().put("videoId", "../1")));
-            long id = downloads.addLocalTwitchVod(media, "mp4", 5, chat, vod);
-            // Adding the file again keeps one entry
-            assertEquals(id, downloads.addLocalTwitchVod(media, "mp4", 5, chat, vod));
-            // The app keeps its access only to the files that the saved list uses
-            assertEquals(Set.of(media, chat), persistedUris(context, folder));
-            allowSaving(state, false);
-            assertThrows(IllegalStateException.class, () -> downloads.addLocalTwitchVod(media, "mp4", 5, unsavedChat, vod));
-            assertEquals(chat.toString(), downloads.list().getJSONObject(0).getString("chatFile"));
-            assertEquals(Set.of(media, chat), persistedUris(context, folder));
-            allowSaving(state, true);
-            assertEquals(id, downloads.addLocalTwitchVod(media, "mp4", 5, otherChat, vod));
-            assertEquals(Set.of(media, otherChat), persistedUris(context, folder));
-            YtDlpDownloads persisted = new YtDlpDownloads(context, state, () -> {});
-            assertEquals(1, persisted.list().length());
-            JSONObject record = persisted.list().getJSONObject(0);
-            assertEquals("completed", record.getString("status"));
-            assertEquals("available", record.getString("availability"));
-            assertEquals(otherChat.toString(), record.getString("chatFile"));
-            JSONObject payload = record.getJSONObject("retryPayload");
-            assertEquals("https://www.twitch.tv/videos/2000000001", payload.getString("externalUrl"));
-            assertEquals("0:10:00", payload.getString("startTime"));
-            assertEquals("", payload.getString("endTime"));
-            JSONObject file = record.getJSONArray("files").getJSONObject(0);
-            assertEquals(30, file.getInt("duration"));
-            assertFalse(file.has("width"));
+        Uri media = pick(context, folder.createFile("video/mp4", "stream.mp4"));
+        Uri chat = pick(context, folder.createFile("application/json", "stream.json"));
+        Uri unsavedChat = pick(context, folder.createFile("application/json", "unsaved.json"));
+        Uri otherChat = pick(context, folder.createFile("application/json", "other.json"));
+        YtDlpDownloads downloads = new YtDlpDownloads(context, state, () -> {});
+        JSONObject vod = new JSONObject().put("videoId", "2000000001").put("title", "An example stream").put("author", "ExampleStreamer")
+            .put("duration", 30).put("width", 0).put("startTime", "0:10:00").put("endTime", "never");
+        assertThrows(IllegalArgumentException.class, () -> downloads.addLocalTwitchVod(media, "mp4", 5, chat, new JSONObject().put("videoId", "../1")));
+        long id = downloads.addLocalTwitchVod(media, "mp4", 5, chat, vod);
+        // Adding the file again keeps one entry
+        assertEquals(id, downloads.addLocalTwitchVod(media, "mp4", 5, chat, vod));
+        // The app keeps its access only to the files that the saved list uses
+        assertEquals(Set.of(media, chat), persistedUris(context, folder));
+        allowSaving(state, false);
+        assertThrows(IllegalStateException.class, () -> downloads.addLocalTwitchVod(media, "mp4", 5, unsavedChat, vod));
+        assertEquals(chat.toString(), downloads.list().getJSONObject(0).getString("chatFile"));
+        assertEquals(Set.of(media, chat), persistedUris(context, folder));
+        allowSaving(state, true);
+        assertEquals(id, downloads.addLocalTwitchVod(media, "mp4", 5, otherChat, vod));
+        assertEquals(Set.of(media, otherChat), persistedUris(context, folder));
+        YtDlpDownloads persisted = new YtDlpDownloads(context, state, () -> {});
+        assertEquals(1, persisted.list().length());
+        JSONObject record = persisted.list().getJSONObject(0);
+        assertEquals("completed", record.getString("status"));
+        assertEquals("available", record.getString("availability"));
+        assertEquals(otherChat.toString(), record.getString("chatFile"));
+        JSONObject payload = record.getJSONObject("retryPayload");
+        assertEquals("https://www.twitch.tv/videos/2000000001", payload.getString("externalUrl"));
+        assertEquals("0:10:00", payload.getString("startTime"));
+        assertEquals("", payload.getString("endTime"));
+        JSONObject file = record.getJSONArray("files").getJSONObject(0);
+        assertEquals(30, file.getInt("duration"));
+        assertFalse(file.has("width"));
 
-            assertFalse(persisted.remove(id));
-            allowSaving(state, false);
-            assertThrows(IllegalStateException.class, () -> persisted.clear(new JSONArray().put(id)));
-            assertEquals(1, persisted.list().length());
-            assertEquals(Set.of(media, otherChat), persistedUris(context, folder));
-            allowSaving(state, true);
-            assertEquals(1, persisted.clear(new JSONArray().put(id)).length());
-            assertEquals(0, persisted.list().length());
-            assertEquals(Set.of(), persistedUris(context, folder));
-            assertTrue(folder.findFile("stream.mp4").exists() && folder.findFile("other.json").exists());
-        } finally { folder.delete(); YtDlpFiles.deleteTree(state); }
+        assertFalse(persisted.remove(id));
+        allowSaving(state, false);
+        assertThrows(IllegalStateException.class, () -> persisted.clear(new JSONArray().put(id)));
+        assertEquals(1, persisted.list().length());
+        assertEquals(Set.of(media, otherChat), persistedUris(context, folder));
+        allowSaving(state, true);
+        assertEquals(1, persisted.clear(new JSONArray().put(id)).length());
+        assertEquals(0, persisted.list().length());
+        assertEquals(Set.of(), persistedUris(context, folder));
+        assertTrue(folder.findFile("stream.mp4").exists() && folder.findFile("other.json").exists());
     }
 
     @Test public void automaticDownloadsWaitForChargingAndUnmeteredNetwork() throws Exception {
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        File state = new File(context.getCacheDir(), "yt-dlp-conditions-" + UUID.randomUUID());
-        state.mkdirs();
-        DocumentFile folder = tree(context).createDirectory(UUID.randomUUID().toString());
-        assertNotNull(folder);
-        String folderUri = DocumentsContract.buildTreeDocumentUri(InstrumentationRegistry.getInstrumentation().getContext().getPackageName() + ".documents", DocumentsContract.getDocumentId(folder.getUri())).toString();
-        grant(context, Uri.parse(folderUri));
         boolean[] met = {false, false};
         List<String> wakes = new java.util.ArrayList<>();
         YtDlpDownloads queue = new YtDlpDownloads(context, state, () -> {});
@@ -501,26 +431,14 @@ public class YtDlpDownloadsTest {
             assertFalse(queue.list().getJSONObject(0).has("waitingFor"));
             assertFalse("Waiting state changes are saved", new YtDlpDownloads(context, state, () -> {}).list().getJSONObject(0).has("waitingFor"));
             assertEquals(asList(automatic), queue.claim());
-        } finally { queue.cancelAll(); folder.delete(); YtDlpFiles.deleteTree(state); }
+        } finally { queue.cancelAll(); }
     }
 
     @Test public void savedCookiesAreUsedOnlyWhenDownloadsOptInAndSurviveQueueRestart() throws Exception {
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         File cookies = new File(context.getNoBackupFilesDir(), "yt-dlp-cookies.txt");
-        org.junit.Assume.assumeFalse("Cookie regression requires a test profile without a saved session", cookies.exists());
-        File state = new File(context.getCacheDir(), "yt-dlp-cookies-" + UUID.randomUUID());
-        state.mkdirs();
-        DocumentFile folder = tree(context).createDirectory(UUID.randomUUID().toString());
-        assertNotNull(folder);
-        String folderUri = DocumentsContract.buildTreeDocumentUri(InstrumentationRegistry.getInstrumentation().getContext().getPackageName() + ".documents", DocumentsContract.getDocumentId(folder.getUri())).toString();
-        grant(context, Uri.parse(folderUri));
-        String fixtureCookie = null;
-        boolean fixtureCreated = false;
         try (FixtureServer server = new FixtureServer(InstrumentationRegistry.getInstrumentation().getContext())) {
             server.requireCookie = true;
-            org.junit.Assume.assumeTrue("A session was saved before the fixture started", cookies.createNewFile());
-            fixtureCreated = true;
-            fixtureCookie = server.host() + "\tFALSE\t/\tFALSE\t0\ttest_session\tfixture";
+            String fixtureCookie = server.host() + "\tFALSE\t/\tFALSE\t0\ttest_session\tfixture";
             YtDlpFiles.write(cookies, ("# Netscape HTTP Cookie File\n" + fixtureCookie + "\n").getBytes(StandardCharsets.UTF_8));
             JSONObject config = new JSONObject().put("enabled", true).put("folder", folderUri)
                 .put("cookies", cookies.getAbsolutePath()).put("useCookies", false);
@@ -565,53 +483,20 @@ public class YtDlpDownloadsTest {
             assertEquals("failed", failedAutomatic.getString("status"));
             assertTrue(failedAutomatic.getString("errorMessage").contains("Cookie file is unavailable"));
         } finally {
-            // yt-dlp may rewrite its header. Never remove a newer session saved while testing.
-            if (fixtureCreated) removeFixtureCookies(cookies, fixtureCookie);
-            folder.delete();
-            YtDlpFiles.deleteTree(state);
         }
     }
 
     @Test public void emptyHistoryStartsAnEmptyQueueButCorruptHistoryIsPreserved() throws Exception {
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        File state = new File(context.getCacheDir(), "yt-dlp-empty-history-" + UUID.randomUUID());
-        state.mkdirs();
         File history = new File(state, "yt-dlp-downloads.json");
-        try {
-            assertTrue(history.createNewFile());
-            assertEquals(0, new YtDlpDownloads(context, state, () -> {}).list().length());
-            YtDlpFiles.write(history, "{".getBytes(StandardCharsets.UTF_8));
-            assertThrows(IllegalStateException.class, () -> new YtDlpDownloads(context, state, () -> {}));
-            assertArrayEquals("{".getBytes(StandardCharsets.UTF_8), YtDlpFiles.readFile(history));
-        } finally {
-            YtDlpFiles.deleteTree(state);
-        }
+        assertTrue(history.createNewFile());
+        assertEquals(0, new YtDlpDownloads(context, state, () -> {}).list().length());
+        YtDlpFiles.write(history, "{".getBytes(StandardCharsets.UTF_8));
+        assertThrows(IllegalStateException.class, () -> new YtDlpDownloads(context, state, () -> {}));
+        assertArrayEquals("{".getBytes(StandardCharsets.UTF_8), YtDlpFiles.readFile(history));
     }
 
-    @Test public void cookieFixtureCleanupRemovesEmptyReservationButPreservesNewSession() throws Exception {
-        File cookies = File.createTempFile("cookie-cleanup-", ".txt", InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir());
-        try {
-            removeFixtureCookies(cookies, "fixture");
-            assertFalse("A failed fixture write must not leave its empty reservation", cookies.exists());
-            byte[] session = "# Netscape HTTP Cookie File\n.youtube.com\tTRUE\t/\tTRUE\t0\tSID\tnew-session\n".getBytes(StandardCharsets.UTF_8);
-            YtDlpFiles.write(cookies, session);
-            removeFixtureCookies(cookies, "fixture");
-            assertArrayEquals(session, YtDlpFiles.readFile(cookies));
-        } finally { cookies.delete(); }
-    }
-
-    private static void removeFixtureCookies(File cookies, String fixtureCookie) throws IOException {
-        if (!cookies.isFile()) return;
-        String current = new String(YtDlpFiles.readFile(cookies), StandardCharsets.UTF_8);
-        if (current.isEmpty() || current.contains(fixtureCookie) && java.util.Arrays.stream(current.split("\n"))
-            .filter(line -> !line.isBlank() && (!line.startsWith("#") || line.startsWith("#HttpOnly_")))
-            .allMatch(fixtureCookie::equals)) cookies.delete();
-    }
-
-    private static DocumentFile tree(Context context) throws Exception {
-        Uri uri = DocumentsContract.buildTreeDocumentUri(InstrumentationRegistry.getInstrumentation().getContext().getPackageName() + ".documents", "root");
-        grant(context, uri);
-        return DocumentFile.fromTreeUri(context, uri);
+    private static Uri treeUri(String documentId) {
+        return DocumentsContract.buildTreeDocumentUri(InstrumentationRegistry.getInstrumentation().getContext().getPackageName() + ".documents", documentId);
     }
 
     /** AtomicFile replaces the file on some Android versions and writes into it on others. */
@@ -646,8 +531,18 @@ public class YtDlpDownloadsTest {
             context.checkCallingOrSelfUriPermission(uri, android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION));
     }
 
+    /** yt-dlp and the app's requests run through the proxy relay, which refuses loopback destinations. */
+    static InetAddress interfaceAddress() throws SocketException {
+        for (NetworkInterface network : java.util.Collections.list(NetworkInterface.getNetworkInterfaces())) {
+            if (!network.isUp() || network.isLoopback()) continue;
+            for (InetAddress address : java.util.Collections.list(network.getInetAddresses())) {
+                if (address instanceof Inet4Address) return address;
+            }
+        }
+        throw new SocketException("No non-loopback IPv4 address for the fixture server");
+    }
+
     private static final class FixtureServer implements AutoCloseable {
-        // yt-dlp runs through the proxy relay, which refuses loopback destinations.
         final ServerSocket server = new ServerSocket(0, 10, interfaceAddress());
         final AtomicInteger rangeRequests = new AtomicInteger();
         volatile boolean requireCookie;
@@ -692,15 +587,6 @@ public class YtDlpDownloadsTest {
         }
         String host() { return server.getInetAddress().getHostAddress(); }
         String url() { return "http://" + host() + ":" + server.getLocalPort() + "/demo.webm"; }
-        private static InetAddress interfaceAddress() throws SocketException {
-            for (NetworkInterface network : java.util.Collections.list(NetworkInterface.getNetworkInterfaces())) {
-                if (!network.isUp() || network.isLoopback()) continue;
-                for (InetAddress address : java.util.Collections.list(network.getInetAddresses())) {
-                    if (address instanceof Inet4Address) return address;
-                }
-            }
-            throw new SocketException("No non-loopback IPv4 address for the fixture server");
-        }
         @Override public void close() throws Exception { server.close(); thread.join(5000); }
     }
 }

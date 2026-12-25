@@ -982,10 +982,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     }
   }
 
-  /**
-   * @param {CustomEvent<{refreshId: number}>} event
-   */
-  function handleSubscriptionRefreshFinished(event) {
+  function handleSubscriptionRefreshFinished() {
     subscriptionRefreshStartGuard.finish()
     activeProgressStorageState = null
     pendingGestureProgress = null

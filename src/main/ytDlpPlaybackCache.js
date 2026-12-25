@@ -507,7 +507,7 @@ export async function handleYtDlpPlaybackCacheDelete(event, videoId) {
   return true
 }
 
-export async function handleYtDlpPlaybackCacheClear(event) {
+export async function handleYtDlpPlaybackCacheClear() {
   await clearYtDlpPlaybackCache()
   return true
 }

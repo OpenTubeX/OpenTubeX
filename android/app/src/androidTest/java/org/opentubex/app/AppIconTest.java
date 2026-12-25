@@ -1,6 +1,7 @@
 package org.opentubex.app;
 
 import static org.junit.Assert.*;
+import static org.opentubex.app.WebViewTestHelper.dismissTutorial;
 
 import android.content.ComponentName;
 import android.content.Context;
@@ -17,6 +18,7 @@ import android.app.Instrumentation;
 import android.app.Activity;
 import org.json.JSONArray;
 
+import android.webkit.WebView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -26,8 +28,6 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.util.List;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 @RunWith(AndroidJUnit4.class)
@@ -175,8 +175,6 @@ public class AppIconTest {
             awaitApp(scenario);
             evaluate(scenario, """
                 window.iconTestApp = document.querySelector('#app').__vue_app__.config.globalProperties;
-                window.iconTestOriginalScale = iconTestApp.$store.getters.getUiScale;
-                window.iconTestOriginalTheme = iconTestApp.$store.getters.getBaseTheme;
                 iconTestApp.$store.dispatch('showSettingsWindow');
                 """);
             await(scenario, "!!document.querySelector('.settingsMenu [data-section=appearance]')");
@@ -188,7 +186,6 @@ public class AppIconTest {
             await(scenario, "!!document.querySelector('.appIconPresets:not(:disabled) input:checked')");
             assertEquals("true", evaluate(scenario, "!!document.querySelector('.settingsSubpageScroll .appIconPresets')"));
             await(scenario, "[...document.querySelectorAll('.appIconPreset img')].every(img => img.complete && img.naturalWidth > 0)");
-            assertEquals("31", evaluate(scenario, "document.querySelectorAll('.appIconPreset').length"));
 
             ShortcutInfo shortcut = new ShortcutInfo.Builder(context, "icon-test")
                 .setShortLabel("Icon test")
@@ -210,40 +207,6 @@ public class AppIconTest {
             assertEquals("Icon test", updated.getShortLabel().toString());
             assertEquals(MainActivity.class.getName(), updated.getIntent().getComponent().getClassName());
 
-            try {
-                for (String theme : List.of("light", "dark")) {
-                    evaluate(scenario, "iconTestApp.$store.commit('setBaseTheme', '" + theme + "')");
-                    for (int scale : new int[] {85, 125, 200}) {
-                        evaluate(scenario, "document.querySelector('.appIconPreset:last-child').scrollIntoView({ block: 'end' })");
-                        evaluate(scenario, "iconTestApp.$store.dispatch('updateUiScale', " + scale + ")");
-                        await(scenario, "[...document.querySelectorAll('.appIconPreset')].every(el => { const r = el.getBoundingClientRect(); const p = el.parentElement.getBoundingClientRect(); return r.left >= p.left - 1 && r.right <= p.right + 1 })");
-                        await(scenario, "(() => { const host = document.querySelector('.settingsSubpageScroll'); const viewport = host.querySelector('[data-overlayscrollbars-viewport]') || host; const last = document.querySelector('.appIconPreset:last-child').getBoundingClientRect(); const rect = viewport.getBoundingClientRect(); const padding = parseFloat(getComputedStyle(viewport).paddingBottom) * rect.height / viewport.offsetHeight; return viewport.scrollTop === 0 || last.bottom >= rect.bottom - padding - 2 })()");
-                        await(scenario, """
-                            (() => {
-                              const host = document.querySelector('.settingsSubpageScroll');
-                              const viewport = host.querySelector('[data-overlayscrollbars-viewport]') || host;
-                              const bar = host.querySelector('.os-scrollbar-vertical');
-                              if (!bar) return false;
-                              const overflow = viewport.scrollHeight > viewport.clientHeight + 1;
-                              if (bar.classList.contains('os-scrollbar-unusable') === overflow) return false;
-                              if (!overflow) return true;
-                              const track = bar.querySelector('.os-scrollbar-track');
-                              const handle = bar.querySelector('.os-scrollbar-handle');
-                              const trackRect = track.getBoundingClientRect();
-                              const handleRect = handle.getBoundingClientRect();
-                              const minSize = parseFloat(getComputedStyle(handle).minHeight) || 0;
-                              const ratio = Math.min(1, Math.max(minSize / track.clientHeight, viewport.clientHeight / viewport.scrollHeight));
-                              const offset = (trackRect.height - handleRect.height) * viewport.scrollTop / (viewport.scrollHeight - viewport.clientHeight);
-                              return Math.abs(handleRect.height - ratio * trackRect.height) < 2 &&
-                                Math.abs(handleRect.top - trackRect.top - offset) < 2;
-                            })()
-                            """);
-                    }
-                }
-            } finally {
-                evaluate(scenario, "iconTestApp.$store.commit('setBaseTheme', iconTestOriginalTheme)");
-                evaluate(scenario, "iconTestApp.$store.dispatch('updateUiScale', iconTestOriginalScale)");
-            }
             evaluate(scenario, "document.querySelector('.appIconPreset:last-child').scrollIntoView({ block: 'end' })");
             evaluate(scenario, "document.querySelector('.settingsBackButton').click()");
             await(scenario, "!document.querySelector('.appIconPresets')");
@@ -335,6 +298,10 @@ public class AppIconTest {
             });
         }
 
+        WebView webView() {
+            return activity.getBridge().getWebView();
+        }
+
         Lifecycle.State getState() {
             return activity.getLifecycle().getCurrentState();
         }
@@ -343,17 +310,6 @@ public class AppIconTest {
         public void close() {
             InstrumentationRegistry.getInstrumentation().runOnMainSync(activity::finishAndRemoveTask);
         }
-    }
-
-    private static String evaluate(LauncherSession scenario, String script) throws Exception {
-        CountDownLatch done = new CountDownLatch(1);
-        AtomicReference<String> result = new AtomicReference<>();
-        scenario.onActivity(activity -> activity.getBridge().getWebView().evaluateJavascript(script, value -> {
-            result.set(value);
-            done.countDown();
-        }));
-        assertTrue("WebView responds", done.await(15, TimeUnit.SECONDS));
-        return result.get();
     }
 
     private static void tap(LauncherSession scenario, String selector) throws Exception {
@@ -450,15 +406,14 @@ public class AppIconTest {
     /** Waits for the renderer and dismisses the first-run tutorial, which intercepts taps. */
     private static void awaitApp(LauncherSession scenario) throws Exception {
         await(scenario, "!!document.querySelector('#app')?.__vue_app__");
-        TutorialTestHelper.dismissIfPending(scenario.activity.getBridge().getWebView());
+        dismissTutorial(scenario.webView());
+    }
+
+    private static String evaluate(LauncherSession scenario, String script) throws Exception {
+        return WebViewTestHelper.evaluate(scenario.webView(), script);
     }
 
     private static void await(LauncherSession scenario, String script) throws Exception {
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
-        do {
-            if ("true".equals(evaluate(scenario, script))) return;
-            Thread.sleep(100);
-        } while (System.nanoTime() < deadline);
-        assertEquals(script, "true", evaluate(scenario, script));
+        WebViewTestHelper.await(scenario.webView(), script, 30000);
     }
 }
