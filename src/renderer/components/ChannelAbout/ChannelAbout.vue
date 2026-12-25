@@ -45,19 +45,12 @@
               aria-hidden="true"
             >
               <FtRetryImage
-                v-if="link.iconUrl && !failedIcons.has(link.iconUrl)"
                 :fallback-icon="['fas', 'link']"
                 class="aboutLinkImage"
                 :src="link.iconUrl"
                 alt=""
                 loading="lazy"
                 referrerpolicy="no-referrer"
-                @error="failedIcons.add(link.iconUrl)"
-              />
-              <FtIcon
-                v-else
-                class="aboutLinkImage"
-                :icon="['fas', 'link']"
               />
             </span>
             <span class="aboutLinkText">
@@ -174,9 +167,8 @@
 </template>
 
 <script setup>
-import { FtIcon } from '@opentubex/icons'
 import autolinker from 'autolinker'
-import { computed, inject, reactive } from 'vue'
+import { computed, inject } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtChannelBubble from '../../components/FtChannelBubble/FtChannelBubble.vue'
@@ -200,8 +192,6 @@ const handleExternalLink = inject('handleExternalLink')
 const dateFormat = computed(() => store.getters.getDateFormat)
 const { tabId: injectedTabId } = useTabContext()
 const tabId = injectedTabId ?? 'web'
-const failedIcons = reactive(new Set())
-
 const props = defineProps({
   /** Plain text */
   description: {

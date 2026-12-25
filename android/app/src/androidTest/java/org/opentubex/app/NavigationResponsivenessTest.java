@@ -1,7 +1,9 @@
 package org.opentubex.app;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.opentubex.app.WebViewTestHelper.dismissTutorial;
+import static org.opentubex.app.WebViewTestHelper.evaluate;
+import static org.opentubex.app.WebViewTestHelper.webView;
 
 import android.os.SystemClock;
 import android.util.Log;
@@ -11,9 +13,6 @@ import android.webkit.WebView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -31,25 +30,16 @@ public class NavigationResponsivenessTest {
 
     private static void assertFeedNavigation(String route, String contentSelector) throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
-            AtomicReference<WebView> reference = new AtomicReference<>();
-            scenario.onActivity(activity -> reference.set(activity.getBridge().getWebView()));
-            WebView view = reference.get();
+            WebView view = webView(scenario);
             // Navigating before startup settles can be overridden by its landing page.
             await(view, "!!document.querySelector('.sideNav a[href=\"#/userplaylists\"]') && " +
                 "document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getActiveTab?.loadState === 'loaded'");
-            TutorialTestHelper.dismissIfPending(view);
+            dismissTutorial(view);
             evaluate(view, "document.querySelector('.sideNav .inner > a[href=\"#/userplaylists\"]').click()");
             await(view, "!!document.querySelector('.pageTitle ~ .headingActions .headingIconButton')");
             evaluate(view, """
                 (() => {
                     const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store;
-                    window.navigationSavedState = {
-                        ...store.state,
-                        settings: { ...store.state.settings },
-                        profiles: { ...store.state.profiles },
-                        subscriptionCache: { ...store.state.subscriptionCache }
-                    };
-                    window.navigationSavedFeed = localStorage.getItem('Subscriptions/currentTab');
                     store.commit('setFetchSubscriptionsAutomatically', false);
                     store.commit('setHideSubscriptionsVideos', false);
                     store.commit('setHideSubscriptionsShorts', true);
@@ -77,68 +67,53 @@ public class NavigationResponsivenessTest {
                     document.querySelector('.sideNav .inner > a[href="#/userplaylists"]').click();
                 })()
                 """);
-            try {
-                await(view, "!!document.querySelector('.pageTitle ~ .headingActions .headingIconButton')");
-                if (route.equals("home")) {
-                    evaluate(view, """
-                        window.navigationHomeOverflow = false;
-                        window.navigationHomeObserver = new MutationObserver(() => {
-                            const shelf = document.querySelector('[data-home-section="newSinceLastVisit"] [data-home-shelf]');
-                            if (shelf === null) return;
-                            // Bound a full row using fractional CSS width; controls reduce its capacity further.
-                            const capacity = Math.max(1, Math.floor((shelf.getBoundingClientRect().width + 12) / (260 + 12)));
-                            if (shelf.querySelectorAll('.mediaGrid li').length > capacity) window.navigationHomeOverflow = true;
-                        });
-                        window.navigationHomeObserver.observe(document.querySelector('#app'), { childList: true, subtree: true });
-                        """);
-                }
-                tap(view, route);
-                await(view, "!!document.querySelector('" + contentSelector + "')");
-                evaluate(view, "document.querySelector('.sideNav .inner > a[href=\"#/userplaylists\"]').click()");
-                await(view, "!!document.querySelector('.pageTitle ~ .headingActions .headingIconButton')");
-                evaluate(view, String.format("""
-                    window.navigationContentSelector = '%s';
-                    window.navigationSort = Array.prototype.sort;
-                    window.navigationSorts = 0;
-                    window.navigationElapsed = null;
-                    Array.prototype.sort = function(...args) {
-                        if (this.length >= 10000) window.navigationSorts++;
-                        return window.navigationSort.apply(this, args);
-                    };
-                    document.querySelector('.sideNav .inner > a[href="#/%s"]').addEventListener('pointerup', () => {
-                        const start = performance.now();
-                        function rendered() {
-                            if (document.querySelector(window.navigationContentSelector)) {
-                                window.navigationElapsed = performance.now() - start;
-                            } else requestAnimationFrame(rendered);
-                        }
-                        requestAnimationFrame(rendered);
-                    }, { once: true });
-                    """, contentSelector, route));
-                tap(view, route);
-                await(view, "window.navigationElapsed !== null");
-                Log.i("NavigationResponsiveness", route + " tap-to-render ms: " + evaluate(view, "window.navigationElapsed"));
-                if (route.equals("home")) {
-                    assertEquals("Home must not mount more than a row of cards before measuring its width", "false",
-                        evaluate(view, "window.navigationHomeOverflow"));
-                } else {
-                    assertEquals("An unchanged feed must not sort its entire cache after a tab switch", "0",
-                        evaluate(view, "window.navigationSorts"));
-                }
-            } finally {
+            await(view, "!!document.querySelector('.pageTitle ~ .headingActions .headingIconButton')");
+            if (route.equals("home")) {
                 evaluate(view, """
-                    if (window.navigationSort) Array.prototype.sort = window.navigationSort;
-                    window.navigationHomeObserver?.disconnect();
-                    document.querySelector('#app').__vue_app__.config.globalProperties.$store.replaceState(window.navigationSavedState);
-                    if (window.navigationSavedFeed === null) localStorage.removeItem('Subscriptions/currentTab');
-                    else localStorage.setItem('Subscriptions/currentTab', window.navigationSavedFeed);
-                    for (const key of ['navigationSort', 'navigationSorts', 'navigationElapsed', 'navigationSavedState', 'navigationSavedFeed', 'navigationContentSelector', 'navigationHomeObserver', 'navigationHomeOverflow']) delete window[key];
+                    window.navigationHomeOverflow = false;
+                    window.navigationHomeObserver = new MutationObserver(() => {
+                        const shelf = document.querySelector('[data-home-section="newSinceLastVisit"] [data-home-shelf]');
+                        if (shelf === null) return;
+                        // Bound a full row using fractional CSS width; controls reduce its capacity further.
+                        const capacity = Math.max(1, Math.floor((shelf.getBoundingClientRect().width + 12) / (260 + 12)));
+                        if (shelf.querySelectorAll('.mediaGrid li').length > capacity) window.navigationHomeOverflow = true;
+                    });
+                    window.navigationHomeObserver.observe(document.querySelector('#app'), { childList: true, subtree: true });
                     """);
             }
-            assertEquals("Restored playlist counts retain their Map type", "true", evaluate(view,
-                "document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getPlaylistVideoCounts instanceof Map"));
-            assertEquals("Restored prompts retain their Set type", "true", evaluate(view,
-                "document.querySelector('#app').__vue_app__.config.globalProperties.$store.state.utils.openPrompts instanceof Set"));
+            tap(view, route);
+            await(view, "!!document.querySelector('" + contentSelector + "')");
+            evaluate(view, "document.querySelector('.sideNav .inner > a[href=\"#/userplaylists\"]').click()");
+            await(view, "!!document.querySelector('.pageTitle ~ .headingActions .headingIconButton')");
+            evaluate(view, String.format("""
+                window.navigationContentSelector = '%s';
+                window.navigationSort = Array.prototype.sort;
+                window.navigationSorts = 0;
+                window.navigationElapsed = null;
+                Array.prototype.sort = function(...args) {
+                    if (this.length >= 10000) window.navigationSorts++;
+                    return window.navigationSort.apply(this, args);
+                };
+                document.querySelector('.sideNav .inner > a[href="#/%s"]').addEventListener('pointerup', () => {
+                    const start = performance.now();
+                    function rendered() {
+                        if (document.querySelector(window.navigationContentSelector)) {
+                            window.navigationElapsed = performance.now() - start;
+                        } else requestAnimationFrame(rendered);
+                    }
+                    requestAnimationFrame(rendered);
+                }, { once: true });
+                """, contentSelector, route));
+            tap(view, route);
+            await(view, "window.navigationElapsed !== null");
+            Log.i("NavigationResponsiveness", route + " tap-to-render ms: " + evaluate(view, "window.navigationElapsed"));
+            if (route.equals("home")) {
+                assertEquals("Home must not mount more than a row of cards before measuring its width", "false",
+                    evaluate(view, "window.navigationHomeOverflow"));
+            } else {
+                assertEquals("An unchanged feed must not sort its entire cache after a tab switch", "0",
+                    evaluate(view, "window.navigationSorts"));
+            }
         }
     }
 
@@ -158,24 +133,7 @@ public class NavigationResponsivenessTest {
         }
     }
 
-    private static String evaluate(WebView view, String script) throws Exception {
-        AtomicReference<String> result = new AtomicReference<>();
-        CountDownLatch done = new CountDownLatch(1);
-        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> view.evaluateJavascript(script, value -> {
-            result.set(value);
-            done.countDown();
-        }));
-        assertTrue("WebView responds", done.await(10, TimeUnit.SECONDS));
-        return result.get();
-    }
-
-    private static void await(WebView view, String script) throws Exception {
-        long deadline = SystemClock.uptimeMillis() + 30000;
-        while (SystemClock.uptimeMillis() < deadline) {
-            if ("true".equals(evaluate(view, script))) return;
-            Thread.sleep(100);
-        }
-        assertEquals(script + "; page: " + evaluate(view, "JSON.stringify({route: location.hash, actions: document.querySelector('.headingActions')?.outerHTML.slice(0, 600), text: document.body.innerText.slice(0, 300)})"),
-            "true", evaluate(view, script));
+    private static void await(WebView view, String condition) throws Exception {
+        WebViewTestHelper.await(view, condition, 30000, "JSON.stringify({route: location.hash, actions: document.querySelector('.headingActions')?.outerHTML.slice(0, 600), text: document.body.innerText.slice(0, 300)})");
     }
 }

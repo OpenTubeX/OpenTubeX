@@ -92,8 +92,9 @@
           :default-value="hideWatched"
           @change="hideWatchedOverride = $event"
         />
+        <!-- Another sort order may still load after one found nothing or failed -->
         <FtSelect
-          v-if="showVideoSortBy && currentTab === 'videos' && (showFetchMoreButton || filteredVideos.length > 1)"
+          v-if="showVideoSortBy && currentTab === 'videos' && (showFetchMoreButton || filteredVideos.length > 1 || videoSortBy !== 'newest')"
           :value="videoSortBy"
           :select-names="videoLiveShortSelectNames"
           :select-values="videoLiveShortSelectValues"
@@ -102,7 +103,7 @@
           @change="videoSortBy = $event"
         />
         <FtSelect
-          v-if="!hideChannelShorts && showShortSortBy && currentTab === 'shorts' && (showFetchMoreButton || filteredShorts.length > 1)"
+          v-if="!hideChannelShorts && showShortSortBy && currentTab === 'shorts' && (showFetchMoreButton || filteredShorts.length > 1 || shortSortBy !== 'newest')"
           :value="shortSortBy"
           :select-names="videoLiveShortSelectNames"
           :select-values="videoLiveShortSelectValues"
@@ -111,7 +112,7 @@
           @change="shortSortBy = $event"
         />
         <FtSelect
-          v-if="showLiveSortBy && currentTab === 'live' && (showFetchMoreButton || filteredLive.length > 1)"
+          v-if="showLiveSortBy && currentTab === 'live' && (showFetchMoreButton || filteredLive.length > 1 || liveSortBy !== 'newest')"
           :value="liveSortBy"
           :select-names="videoLiveShortSelectNames"
           :select-values="videoLiveShortSelectValues"
@@ -457,6 +458,7 @@ import {
   showApiErrorToast,
   showToast,
 } from '../../helpers/utils'
+import { formatDateTime } from '../../helpers/dateFormat'
 import { isNullOrEmpty } from '../../helpers/strings'
 import {
   getInvidiousChannelLive,
@@ -1607,7 +1609,7 @@ async function getChannelInfoInvidious() {
 
 const latestVideos = shallowRef([])
 const videoContinuationData = shallowRef(null)
-const showVideoSortBy = ref(true)
+const showVideoSortBy = ref(backendPreference.value !== 'yattee')
 const videoSortBy = ref('newest')
 
 const filteredVideos = computed(() => {
@@ -1671,6 +1673,7 @@ async function getChannelVideosLocal() {
         return
       }
 
+      showVideoSortBy.value = true
       latestVideos.value = parseInRequestLanguage(playlist, () => parseLocalPlaylistVideos(playlist.items, id.value))
       videoContinuationData.value = playlist.has_continuation ? playlist : null
       tabApiUsed.set('videos', 'local')
@@ -1818,7 +1821,7 @@ async function channelInvidiousVideos(sortByChanged = false) {
 
 const latestShorts = shallowRef([])
 const shortContinuationData = shallowRef(null)
-const showShortSortBy = ref(true)
+const showShortSortBy = ref(backendPreference.value !== 'yattee')
 const shortSortBy = ref('newest')
 
 watch(filteredShorts, shorts => {
@@ -1991,7 +1994,7 @@ async function channelInvidiousShorts(sortByChanged = false) {
 
 const latestLive = shallowRef([])
 const liveContinuationData = shallowRef(null)
-const showLiveSortBy = ref(true)
+const showLiveSortBy = ref(backendPreference.value !== 'yattee')
 const liveSortBy = ref('newest')
 
 watch(liveSortBy, () => {
@@ -2136,7 +2139,7 @@ async function channelInvidiousLive(sortByChanged) {
 
 const latestPlaylists = shallowRef([])
 const playlistContinuationData = shallowRef(null)
-const showPlaylistSortBy = ref(true)
+const showPlaylistSortBy = ref(backendPreference.value !== 'yattee')
 const playlistSortBy = ref('newest')
 
 watch(playlistSortBy, () => {
@@ -3455,7 +3458,7 @@ async function refreshIndexedChannel() {
 const savedChannelDate = computed(() => {
   const savedAt = indexedChannel.value?.channel?.savedAt
   return showsSavedChannel.value && savedAt
-    ? new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(savedAt)
+    ? formatDateTime(savedAt, locale.value, store.getters.getDateFormat, { dateStyle: 'medium' }, { timeStyle: 'short' }, store.getters.getTimeFormat)
     : ''
 })
 

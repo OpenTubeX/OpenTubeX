@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { goToSettingsSection } from '../../e2e/helpers/app.mjs'
 import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
 import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
-import { openCastMenu, replaceWatchVideo } from '../helpers/android-watch.mjs'
+import { demoVideo, leaveWatchFixture, openCastMenu, openWatchFixture, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 // Run against a current debug APK on a locked emulator, with its WebView forwarded.
 test('Android enables Google Cast from settings and opens the native device menu', {
@@ -13,33 +12,18 @@ test('Android enables Google Cast from settings and opens the native device menu
 }, async () => {
   const { browser, page } = await connectAndroidApp()
   const originalRoute = await page.evaluate(() => location.hash)
-  let settings
+  let castProtocols
   let watch
   try {
     await page.locator('.profileTrigger').waitFor()
     await blockAppNetwork(page)
-    settings = await page.evaluate(() => {
+    castProtocols = await page.evaluate(() => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      const values = {
-        CurrentLocale: 'en-US',
-        BaseTheme: 'system',
-        SystemDarkTheme: 'openTubeXDark',
-        SystemLightTheme: 'openTubeXLight',
-        CastProtocols: [],
-        VideoPlaybackEngine: 'built-in',
-        AutoplayVideos: false,
-        UseSponsorBlock: false,
-        UseReturnYouTubeDislikes: false
-      }
-      const saved = Object.fromEntries(Object.keys(values).map(key => [key, JSON.parse(JSON.stringify(store.getters['get' + key]))]))
-      for (const [key, value] of Object.entries(values)) store.commit('set' + key, value)
+      const saved = [...store.getters.getCastProtocols]
+      store.commit('setCurrentLocale', 'en-US')
+      store.commit('setCastProtocols', [])
       return saved
     })
-    const tutorial = page.locator('.tutorialOverlay')
-    if (await tutorial.isVisible()) {
-      await tutorial.locator('.tutorialSkip button').click()
-      await expect(tutorial).toBeHidden()
-    }
     if (await page.locator('.settingsWindow').isVisible()) {
       while (!await page.locator('.settingsMenu').isVisible()) await page.locator('.settingsBackButton').click()
     }
@@ -52,70 +36,18 @@ test('Android enables Google Cast from settings and opens the native device menu
     await googleCast.click()
     // The setting reaches the list after the app stores it, which a busy phone delays.
     await expect(googleCast).toHaveAttribute('aria-selected', 'true', { timeout: 15_000 })
-    if (process.env.ANDROID_CAST_SCREENSHOT) {
-      for (const scheme of ['dark', 'light']) {
-        await page.emulateMedia({ colorScheme: scheme })
-        await expect(page.locator('body')).toHaveClass(new RegExp(`\\bopenTubeX${scheme === 'dark' ? 'Dark' : 'Light'}\\b`))
-        await page.locator('.settingsWindow').screenshot({ path: process.env.ANDROID_CAST_SCREENSHOT.replace(/\.png$/, `-${scheme}.png`) })
-      }
-      await page.emulateMedia({ colorScheme: null })
-    }
     await page.keyboard.press('Escape')
     assert.deepEqual(await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getCastProtocols), ['googleCast'])
     await page.locator('.settingsCloseButton').click()
-    await page.evaluate(() => { location.hash = '#/watch/jNQXAC9IVRw' })
-    const media = (await readFile(new URL('../../e2e/fixtures/media/demo.webm', import.meta.url))).toString('base64')
+    await openWatchFixture(page)
     watch = await replaceWatchVideo(page, {
       manifestSrc: null,
       manifestMimeType: null,
       localFilePlayback: false,
-      activeFormat: 'legacy',
+      ...await demoVideo(),
       videoTitle: 'Android Cast test',
       videoLengthSeconds: 30,
       author: 'Test channel',
-      legacyFormats: [{
-        itag: 0,
-        qualityLabel: 'Test',
-        mimeType: 'video/webm',
-        width: 640,
-        height: 360,
-        bitrate: 0,
-        localFile: true,
-        url: `data:video/webm;base64,${media}`
-      }],
-    })
-    // Records when the Cast button and the Watch state that shows it change,
-    // for the failure report.
-    await watch.evaluate(component => {
-      const events = window.__castTestEvents = []
-      const record = (type, value) => {
-        events.push({ t: Math.round(performance.now()), type, value })
-        if (events.length > 100) events.shift()
-      }
-      const watch = component.proxy
-      watch.$watch(() => ({
-        errorMessage: watch.errorMessage,
-        isLoading: watch.isLoading,
-        playerReady: watch.playerReady,
-        playerStreamsPending: watch.playerStreamsPending,
-        ytDlpStreamsPending: watch.ytDlpStreamsPending,
-        playbackEngineFallbackTarget: watch.playbackEngineFallbackTarget,
-        activeFormat: watch.activeFormat,
-        localFilePlayback: watch.localFilePlayback,
-        isUpcoming: watch.isUpcoming,
-        videoLoadGeneration: watch.videoLoadGeneration,
-        preparingVideoLoadGeneration: watch.preparingVideoLoadGeneration,
-        legacyFormats: watch.legacyFormats.length,
-        videoId: watch.videoId,
-      }), value => record('watch', value), { immediate: true })
-      let shown = null
-      window.__castTestObserver = new MutationObserver(() => {
-        const button = document.querySelector('.chromecastControl > button')
-        if (shown === button) return
-        shown = button
-        record('castButton', button ? 'attached' : 'missing')
-      })
-      window.__castTestObserver.observe(document.body, { childList: true, subtree: true })
     })
     // Phones list Cast in the toolbar's More menu, which opens it through this hidden button.
     const button = page.locator('.chromecastControl > button')
@@ -145,19 +77,13 @@ test('Android enables Google Cast from settings and opens the native device menu
         castProtocols: store.getters.getCastProtocols,
         castControls: [...document.querySelectorAll('.castControl')].map(element => element.className),
         player: document.querySelector('.ftVideoPlayer')?.className ?? null,
-        events: window.__castTestEvents ?? null,
       }
     })
   } finally {
-    await page.evaluate(() => window.__castTestObserver?.disconnect()).catch(() => {})
-    await watch?.evaluate(component => component?.proxy.$refs.player?.pause()).catch(() => {})
-    await watch?.dispose()
-    await page.evaluate(async ({ settings, originalRoute }) => {
-      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      for (const [key, value] of Object.entries(settings ?? {})) await store.dispatch('update' + key, value)
-      window.__androidTestNetwork?.restore()
-      location.hash = originalRoute
-    }, { settings, originalRoute }).catch(() => {})
+    await leaveWatchFixture(page, originalRoute).catch(() => {})
+    await page.evaluate(async protocols => {
+      if (protocols) await document.querySelector('#app').__vue_app__.config.globalProperties.$store.dispatch('updateCastProtocols', protocols)
+    }, castProtocols).catch(() => {})
     await browser.close()
   }
 })

@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { computed, ref } from 'vue'
 import { appendTimestamp, getInvidiousVideoUrl, getYoutubeVideoShareUrl, takeTimestamp } from '../../src/renderer/helpers/share.js'
+import { setUpComponent } from '../helpers/mount-component.mjs'
 
 test('chapter timestamp is placed before an external URL fragment', () => {
   assert.equal(appendTimestamp('https://media.example/watch?id=123#details', 42), 'https://media.example/watch?id=123&t=42#details')
@@ -19,7 +18,7 @@ test('timestamp links name the moment the way each site does', () => {
   assert.equal(appendTimestamp('https://cdn.example/episode.mp3?token=1', 42), 'https://cdn.example/episode.mp3?token=1#t=42')
 })
 
-test('links of other sites open at the moment they name, which leaves the link', () => {
+test('links of other sites open at the moment they name, which leaves the link', async () => {
   for (const url of [
     'https://www.twitch.tv/videos/123',
     'https://soundcloud.com/artist/track',
@@ -40,38 +39,24 @@ test('links of other sites open at the moment they name, which leaves the link',
   assert.equal(takeTimestamp('https://rumble.com/v1-title.html?start=soon'), null)
 })
 
-const shareComponent = readFileSync(new URL('../../src/renderer/components/FtShareButton/FtShareButton.vue', import.meta.url), 'utf8')
-const setup = shareComponent.match(/<script setup>([\s\S]*?)<\/script>/)[1]
-  .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-
-function createShareActions(props = {}, userPlaylist = null) {
+async function createShareActions(props = {}, userPlaylist = null) {
   const calls = []
-  const bindings = {
-    computed,
-    ref,
-    useId: () => 'share',
-    useTemplateRef: () => ({ value: { hideDropdown: () => calls.push('close') } }),
-    useI18n: () => ({ t: key => key }),
-    defineProps: () => ({ shareTargetType: 'Video', id: 'video123', playlistId: '', getTimestamp: () => 42, ...props }),
-    store: {
-      getters: {
-        getCurrentInvidiousInstanceUrl: 'https://invidious.example',
-        getPlaylist: () => userPlaylist,
-      }
+  const actions = await setUpComponent('src/renderer/components/FtShareButton/FtShareButton.vue', {
+    props: { id: 'video123', getTimestamp: () => 42, ...props },
+    stand: {
+      appendTimestamp,
+      getInvidiousVideoUrl,
+      getYoutubeVideoShareUrl,
+      useTemplateRef: () => ({ value: { hideDropdown: () => calls.push('close') } }),
+      store: { getters: { getCurrentInvidiousInstanceUrl: 'https://invidious.example', getPlaylist: () => userPlaylist } },
+      platformShare: { isSupported: true, shareLink: url => { calls.push(url) } },
     },
-    appendTimestamp,
-    getInvidiousVideoUrl,
-    getYoutubeVideoShareUrl,
-    shareLink: url => { calls.push(url) },
-    platformShare: { isSupported: true, shareLink: url => { calls.push(url) } },
-    process: { env: { IS_CAPACITOR: true } },
-  }
-  const actions = new Function(...Object.keys(bindings), `${setup}\nreturn { shareYoutube, shareInvidious, updateIncludeTimestamp }`)(...Object.values(bindings))
+  })
   return { ...actions, calls }
 }
 
-test('share panel closes and sends the public URL with the selected timestamp and playlist', () => {
-  const actions = createShareActions({ playlistId: 'PL123' })
+test('share panel closes and sends the public URL with the selected timestamp and playlist', async () => {
+  const actions = await createShareActions({ playlistId: 'PL123' })
   actions.shareYoutube()
   actions.updateIncludeTimestamp()
   actions.shareYoutube()
@@ -83,8 +68,8 @@ test('share panel closes and sends the public URL with the selected timestamp an
   ])
 })
 
-test('native sharing excludes local playlist IDs', () => {
-  const actions = createShareActions({ playlistId: 'private-playlist' }, { id: 'private-playlist' })
+test('native sharing excludes local playlist IDs', async () => {
+  const actions = await createShareActions({ playlistId: 'private-playlist' }, { id: 'private-playlist' })
   actions.shareYoutube()
   actions.shareInvidious()
   assert.deepEqual(actions.calls, [
@@ -97,8 +82,8 @@ for (const [type, youtubePath, invidiousPath] of [
   ['Channel', 'www.youtube.com/channel/id123', 'channel/id123'],
   ['Playlist', 'youtube.com/playlist?list=id123', 'playlist?list=id123'],
 ]) {
-  test(`native sharing preserves ${type} URLs without a timestamp`, () => {
-    const actions = createShareActions({ shareTargetType: type, id: 'id123', getTimestamp: null })
+  test(`native sharing preserves ${type} URLs without a timestamp`, async () => {
+    const actions = await createShareActions({ shareTargetType: type, id: 'id123', getTimestamp: null })
     actions.updateIncludeTimestamp()
     actions.shareYoutube()
     actions.shareInvidious()
@@ -110,18 +95,16 @@ for (const [type, youtubePath, invidiousPath] of [
 }
 
 test('long-press sharing captures the public URL before dismissing the menu', async () => {
-  const menu = readFileSync(new URL('../../src/renderer/components/FtMobileContextMenu/FtMobileContextMenu.vue', import.meta.url), 'utf8')
-  const handler = menu.match(/async function shareMobileContextLink\(\) \{[\s\S]*?\n\}/)[0]
   const calls = []
-  const url = ref('https://youtu.be/video123?t=42')
-  const shareLink = async link => { calls.push(link) }
-  const run = new Function('mobileContextLinkCopyUrl', 'closeMobileLinkActions', 'shareLink', 'share', `${handler}\nreturn shareMobileContextLink`)(
-    url,
-    () => { calls.push('close'); url.value = null },
-    shareLink,
-    { isSupported: true, shareLink }
-  )
-  await run()
-  await run()
+  const url = { value: 'https://youtu.be/video123?t=42' }
+  const { shareMobileContextLink } = await setUpComponent('src/renderer/components/FtMobileContextMenu/FtMobileContextMenu.vue', {
+    stand: {
+      mobileContextLinkCopyUrl: url,
+      closeMobileLinkActions() { calls.push('close'); url.value = null },
+      share: { isSupported: true, shareLink: async link => { calls.push(link) } },
+    },
+  })
+  await shareMobileContextLink()
+  await shareMobileContextLink()
   assert.deepEqual(calls, ['close', 'https://youtu.be/video123?t=42'])
 })

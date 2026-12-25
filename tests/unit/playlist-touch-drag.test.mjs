@@ -6,7 +6,7 @@ import { ref } from 'vue'
 import { handleDragAndDrop } from '../../src/renderer/helpers/dragAndDrop.js'
 
 const source = readFileSync(new URL('../../src/renderer/composables/usePlaylistDrag.js', import.meta.url), 'utf8')
-  .replace(/^import .*\n/gm, '').replace('export function', 'function')
+  .replace(/^import .*\n/gm, '').replaceAll('export function', 'function')
 
 function createDrag() {
   const moves = []

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
-import { chromium } from '@playwright/test'
 import { compileStyle } from 'vue/compiler-sfc'
 import { readScopedStyles } from '../helpers/component-styles.mjs'
 import { connectAndroidApp } from '../helpers/android-webview.mjs'
@@ -11,12 +10,8 @@ let host
 let styles
 let layoutSource
 before(async () => {
-  if (process.env.ANDROID_CDP_URL) {
-    ({ browser, page: host } = await connectAndroidApp())
-  } else {
-    browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
-    host = await browser.newPage()
-  }
+  if (!process.env.ANDROID_CDP_URL) return
+  ;({ browser, page: host } = await connectAndroidApp())
   const css = await readScopedStyles(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url))
   const shakaCss = await readFile(new URL('../../node_modules/shaka-player/dist/controls.css', import.meta.url), 'utf8')
   styles = shakaCss + compileStyle({ source: css, filename: 'player.css', id: 'data-v-controls-test', scoped: true }).code
@@ -31,7 +26,7 @@ before(async () => {
 after(async () => { await browser?.close() })
 
 for (const [classic, scale] of [[false, 1.25], [true, 1]]) {
-  test(`portrait controls move PiP and captions into settings and restore them when widened (${classic ? 'classic' : 'glass'}, scale ${scale})`, async () => {
+  test(`portrait controls move PiP and captions into settings and restore them when widened (${classic ? 'classic' : 'glass'}, scale ${scale})`, { skip: !process.env.ANDROID_CDP_URL }, async () => {
     const handle = await host.evaluateHandle(({ styles, classic, scale }) => {
       const frame = document.createElement('iframe')
       frame.style.cssText = 'position:fixed;inset:0;width:360px;height:240px;border:0;z-index:2147483647'

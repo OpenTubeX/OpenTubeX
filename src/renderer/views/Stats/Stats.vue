@@ -388,7 +388,7 @@ import StatsDeviceRepair from './StatsDeviceRepair.vue'
 import store from '../../store'
 import { showToast } from '../../helpers/utils'
 import { parseChannelPreferences } from '../../helpers/channel-preferences'
-import { formatDate } from '../../helpers/dateFormat'
+import { formatDate, getLocalesWithFallback } from '../../helpers/dateFormat'
 import { useToday } from '../../composables/useToday'
 import { containsWatchStatsDevice, syncedWatchStatsAvailable, watchChannelsForDevice, watchSecondsForDevice } from '../../helpers/sync-watch-stats'
 import { WATCH_STATS_RANGES, currentWeekWatchSeconds, fromDateKey, startOfWeek as startOfWeekOn, toDateKey, watchStatsBucketKey, watchStatsPeriod } from '../../helpers/watchStatsPeriods'
@@ -679,7 +679,7 @@ const summaries = computed(() => [
     label: t('Stats.This week'),
     seconds: currentWeekSeconds.value,
     hint: t('Stats.Since', {
-      day: new Intl.DateTimeFormat(locale.value, { weekday: 'long' }).format(startOfWeek(today.value)),
+      day: new Intl.DateTimeFormat(getLocalesWithFallback(locale.value), { weekday: 'long' }).format(startOfWeek(today.value)),
     }),
     icon: ['fas', 'calendar-days'],
   },
@@ -760,10 +760,10 @@ const periodData = computed(() => {
   }
   const channels = topChannelsByBucket(inPeriod(watchChannelsByDate.value, chartStartKey), bucketKey)
   const short = unit === 'day' && buckets.length <= 14
-  const labelFormatter = new Intl.DateTimeFormat(locale.value, short
+  const labelFormatter = new Intl.DateTimeFormat(getLocalesWithFallback(locale.value), short
     ? { weekday: 'short' }
     : unit === 'month' ? { month: 'short' } : { month: 'short', day: 'numeric' })
-  const monthFormatter = new Intl.DateTimeFormat(locale.value, { month: 'long', year: 'numeric' })
+  const monthFormatter = new Intl.DateTimeFormat(getLocalesWithFallback(locale.value), { month: 'long', year: 'numeric' })
 
   return buckets.map(({ key, start }) => {
     const date = formatDate(start, locale.value, dateFormat.value, { dateStyle: 'medium' })
@@ -858,7 +858,7 @@ function smoothPath(points) {
 }
 
 const weeklyTotals = computed(() => {
-  const labelFormatter = new Intl.DateTimeFormat(locale.value, { month: 'short', day: 'numeric' })
+  const labelFormatter = new Intl.DateTimeFormat(getLocalesWithFallback(locale.value), { month: 'short', day: 'numeric' })
   const currentWeek = startOfWeek(today.value)
   const weeks = Array.from({ length: 8 }, (_, index) => {
     const date = new Date(currentWeek)

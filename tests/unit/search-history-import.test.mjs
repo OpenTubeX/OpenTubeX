@@ -1,36 +1,12 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 import { createStore } from 'vuex'
-import { toRaw } from 'vue'
-import { createDesktopDatastore } from '../../src/datastores/sqliteNode.js'
-import {
-  getSearchHistoryEntryKeyFromEntry,
-  getSearchHistoryEntryQuery,
-  mergeSearchHistoryEntries,
-  normalizeSearchHistoryEntry,
-  resolveSearchHistoryEntry,
-  searchHistoryEntryMatches,
-  sortSearchHistoryByLastUpdatedAt,
-} from '../../src/search-history.js'
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 import { createUnifiedBackup, readUnifiedBackup } from '../../src/renderer/helpers/unifiedBackup.js'
-import { createSerialQueue } from '../../src/serialQueue.js'
-import * as backupReaders from '../../src/datastores/backupReaders.js'
-
-const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
-
-function createSearchHistory(db) {
-  return vm.runInNewContext(
-    source.slice(source.indexOf('class SearchHistory {'), source.indexOf('\nclass SubscriptionCache {')) + '\nSearchHistory',
-    { db, createSerialQueue, ...backupReaders, getSearchHistoryEntryKeyFromEntry, normalizeSearchHistoryEntry, mergeSearchHistoryEntries, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt }
-  )
-}
 
 test('a search history import keeps searches saved meanwhile, and a failed one keeps the saved history', async (t) => {
-  const db = { searchHistory: createDesktopDatastore(':memory:') }
-  t.after(() => db.searchHistory.driver.close())
-  const SearchHistory = createSearchHistory(db)
+  const { db, SearchHistory } = await loadDatastoreHandlers(t)
   const saved = { _id: 'saved', query: 'saved', lastUpdatedAt: 1 }
   await db.searchHistory.insertAsync(saved)
 
@@ -49,9 +25,7 @@ test('a search history import keeps searches saved meanwhile, and a failed one k
 })
 
 test('search history retention removes only searches last used before the cutoff', async (t) => {
-  const db = { searchHistory: createDesktopDatastore(':memory:') }
-  t.after(() => db.searchHistory.driver.close())
-  const SearchHistory = createSearchHistory(db)
+  const { db, SearchHistory } = await loadDatastoreHandlers(t)
   const legacy = { _id: 'legacy', query: 'legacy' }
   await db.searchHistory.insertAsync([
     { _id: 'old', query: 'old', lastUpdatedAt: 1 },
@@ -67,9 +41,7 @@ test('search history retention removes only searches last used before the cutoff
 })
 
 test('a link keeps its title when it is saved again and when a backup restores it', async (t) => {
-  const db = { searchHistory: createDesktopDatastore(':memory:') }
-  t.after(() => db.searchHistory.driver.close())
-  const SearchHistory = createSearchHistory(db)
+  const { SearchHistory } = await loadDatastoreHandlers(t)
   const link = { query: 'https://youtu.be/abcdefghijk', lastUpdatedAt: 1, linkType: 'video', title: 'Old Title' }
 
   const saved = await SearchHistory.upsert(link)
@@ -88,16 +60,9 @@ test('a link keeps its title when it is saved again and when a backup restores i
   ])
 })
 
-const storeSource = (await readFile(new URL('../../src/renderer/store/modules/search-history.js', import.meta.url), 'utf8'))
-  .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-  .replace('export default ', 'return ')
-
 test('a delayed link save stays in date order, and one the datastore drops after a clear stays out of the list', async () => {
   const DBSearchHistoryHandlers = { upsert: async entry => entry.query === 'dropped' ? null : entry }
-  const dependencies = {
-    toRaw, MIXED_SEARCH_HISTORY_ENTRIES_DISPLAY_LIMIT: 10, DBSearchHistoryHandlers, getRetentionCutoff: () => null, getSearchHistoryEntryQuery, mergeSearchHistoryEntries, normalizeSearchHistoryEntry, resolveSearchHistoryEntry, searchHistoryEntryMatches, sortSearchHistoryByLastUpdatedAt,
-  }
-  const searchHistory = vm.compileFunction(storeSource, Object.keys(dependencies))(...Object.values(dependencies))
+  const searchHistory = (await loadModule('src/renderer/store/modules/search-history.js', { DBSearchHistoryHandlers })).default
   const store = createStore({ modules: { searchHistory } })
 
   await store.dispatch('updateSearchHistoryEntry', { query: 'newer search', lastUpdatedAt: 2 })
@@ -109,20 +74,13 @@ test('a delayed link save stays in date order, and one the datastore drops after
 test('removals and clears made while search history sync is off reach an account that holds the searches', async () => {
   const marked = []
   let synced = false
-  const dependencies = {
-    toRaw,
+  const searchHistory = (await loadModule('src/renderer/store/modules/search-history.js', {
     DBSearchHistoryHandlers: { upsert: async entry => entry, delete: async () => {}, deleteAll: async () => {} },
     getDataScope: () => null,
     withDataScope: (scope, run) => run(),
     searchHistoryMarksScope: () => 'account',
     searchHistorySyncMarks: { remove: async (scope, key) => marked.push(['remove', key]), clear: async () => marked.push(['clear']), hasSynced: () => synced },
-    getSearchHistoryEntryKeyFromEntry,
-    mergeSearchHistoryEntries,
-    normalizeSearchHistoryEntry,
-    resolveSearchHistoryEntry,
-    sortSearchHistoryByLastUpdatedAt,
-  }
-  const searchHistory = vm.compileFunction(storeSource, Object.keys(dependencies))(...Object.values(dependencies))
+  })).default
   const settings = { namespaced: false, state: { syncServerEnabled: true, syncServerToken: 'token', syncServerSyncSearchHistory: false } }
   const store = createStore({ modules: { searchHistory, settings } })
 
@@ -140,9 +98,7 @@ test('removals and clears made while search history sync is off reach an account
 })
 
 test('a link save that finishes late neither outlives a clear or removal nor rolls back a newer save', async (t) => {
-  const db = { searchHistory: createDesktopDatastore(':memory:') }
-  t.after(() => db.searchHistory.driver.close())
-  const SearchHistory = createSearchHistory(db)
+  const { SearchHistory } = await loadDatastoreHandlers(t)
   const link = { query: 'https://youtu.be/abc', linkType: 'video' }
 
   // A second paste of the link loaded its title; the first one's title request failed and finished last.

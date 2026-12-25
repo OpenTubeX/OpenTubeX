@@ -48,6 +48,7 @@ if (typeof URL.parse !== 'function') {
 
 if (typeof URL.canParse !== 'function') {
   URL.canParse = function canParse(url, base) {
+    // eslint-disable-next-line unicorn/prefer-url-can-parse
     try {
       // eslint-disable-next-line no-new
       new URL(url, base)

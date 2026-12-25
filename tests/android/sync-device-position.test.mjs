@@ -1,27 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
-import { seekAsViewer } from '../../e2e/helpers/player.mjs'
+import { findWatchComponent, seekAsViewer } from '../../e2e/helpers/player.mjs'
 import { decryptSyncDocument, SYNC_EVENT_CONTEXT } from '../../src/renderer/helpers/sync-server-privacy.js'
 import { closeTabOrganizer, connectAndroidApp } from '../helpers/android-webview.mjs'
-
-function findWatchComponent() {
-  const find = vnode => {
-    const component = vnode?.component
-    if (component?.type?.name === 'Watch' && component.proxy.tabId === document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getActiveTabId) return component
-    const nested = component?.subTree && find(component.subTree)
-    if (nested) return nested
-    if (Array.isArray(vnode?.children)) {
-      for (const child of vnode.children) {
-        const result = find(child)
-        if (result) return result
-      }
-    }
-    return null
-  }
-  return find(document.querySelector('#app').__vue_app__._container._vnode)
-}
+import { demoVideo, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 // Run on a locked emulator with a current debug APK and a forwarded WebView.
 // Playback uses local media; the encrypted device request crosses a fixture transport.
@@ -32,25 +15,15 @@ test('Android sends live tab progress and receives it ahead of stale history', {
   page.setDefaultTimeout(15000)
   const key = Buffer.alloc(32, 1).toString('base64')
   const salt = Buffer.alloc(16, 2).toString('base64')
-  const media = (await readFile(new URL('../../e2e/fixtures/media/demo.webm', import.meta.url))).toString('base64')
   const eventId = `handoff-${Date.now()}`
   let sent
   let saved
   try {
     await page.getByRole('button', { name: 'Quick settings', exact: true }).waitFor()
     await closeTabOrganizer(page)
-    const skip = page.getByRole('button', { name: 'Skip', exact: true })
-    if (await skip.isVisible()) await skip.click()
     saved = await page.evaluate(() => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      return JSON.parse(JSON.stringify({
-        settings: store.state.settings,
-        route: location.hash,
-        tabIds: store.getters.getTabs.map(tab => tab.id),
-        activeTabId: store.getters.getActiveTabId,
-        history: store.getters.getHistoryCacheSorted,
-        sync: store.state.syncServer,
-      }))
+      return { route: location.hash, tabIds: store.getters.getTabs.map(tab => tab.id), activeTabId: store.getters.getActiveTabId }
     })
     await page.exposeBinding('__handoffRequest', async (_source, options) => {
       const method = options.method ?? 'GET'
@@ -65,18 +38,18 @@ test('Android sends live tab progress and receives it ahead of stale history', {
     })
     await page.evaluate(({ key, salt }) => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      window.__handoffNative = window.Capacitor.nativePromise
+      const { nativePromise } = window.Capacitor
       window.Capacitor.nativePromise = function(plugin, method, options, ...rest) {
         if ((plugin === 'CapacitorHttp' || plugin === 'AndroidHttp') && method === 'request') {
           return options.url.startsWith('https://sync.example/')
             ? window.__handoffRequest(options)
             : Promise.reject(new Error('Local media fixture'))
         }
-        return window.__handoffNative.call(this, plugin, method, options, ...rest)
+        return nativePromise.call(this, plugin, method, options, ...rest)
       }
-      window.__handoffFetch = window.fetch
+      const { fetch } = window
       window.fetch = (url, options) => String(url).startsWith('https://localhost/')
-        ? window.__handoffFetch(url, options)
+        ? fetch(url, options)
         : Promise.reject(new Error('Local media fixture'))
       Object.assign(store.state.settings, {
         currentLocale: 'en-US',
@@ -99,44 +72,17 @@ test('Android sends live tab progress and receives it ahead of stale history', {
       store.commit('setSyncServerDevices', { laptop: { name: 'Test laptop', platform: 'linux' } })
       location.hash = '#/watch/jNQXAC9IVRw'
     }, { key, salt })
-    const preparePlayer = async () => {
-      await expect.poll(async () => {
-        const handle = await page.evaluateHandle(findWatchComponent)
-        try { return await handle.evaluate(component => !!component?.proxy.onMountedRun && !component.proxy.isLoading && component.proxy.preparingVideoLoadGeneration === null) } finally { await handle.dispose() }
-      }, { timeout: 20000 }).toBe(true)
-      const watch = await page.evaluateHandle(findWatchComponent)
-      await watch.evaluate((component, media) => {
-        const watch = component.proxy
-        watch.videoLoadGeneration++
-        Object.assign(watch, {
-          isLoading: false,
-          ytDlpStreamsPending: false,
-          errorMessage: null,
-          isUpcoming: false,
-          isLive: false,
-          localFilePlayback: true,
-          activeFormat: 'legacy',
-          videoTitle: 'Device handoff fixture',
-          videoLengthSeconds: 60,
-          legacyFormats: [{
-            itag: 0,
-            qualityLabel: 'Test',
-            mimeType: 'video/webm',
-            width: 320,
-            height: 180,
-            bitrate: 0,
-            localFile: true,
-            url: `data:video/webm;base64,${media}`
-          }],
-        })
-      }, media)
+    const activeTabId = () => page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getActiveTabId)
+    const preparePlayer = async tabId => {
+      const watch = await replaceWatchVideo(page, {
+        ...await demoVideo(),
+        videoTitle: 'Device handoff fixture',
+        videoLengthSeconds: 60,
+      }, tabId)
       await watch.dispose()
-      const tabId = await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getActiveTabId)
-      const video = page.locator(`.tabContent[data-tab-id="${tabId}"] .ftVideoPlayer video`)
-      await expect.poll(() => video.evaluate(element => element.readyState), { timeout: 15000 }).toBe(4)
-      return video
+      return page.locator(`.tabContent[data-tab-id="${tabId}"] .ftVideoPlayer video`)
     }
-    const video = await preparePlayer()
+    const video = await preparePlayer(await activeTabId())
     await video.evaluate(element => { element.pause(); element.currentTime = 4.75 })
     await expect.poll(() => page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getCurrentWatchTimestamp)).toBe(4.75)
     await page.getByRole('button', { name: /^Tab Organizer:/ }).click()
@@ -157,7 +103,7 @@ test('Android sends live tab progress and receives it ahead of stale history', {
     })
     assert.match(received.route.fullPath, /timestamp=4(?:&|$)/)
     await page.locator(`.capacitorPhoneTabTarget[data-tab-id="${received.id}"]`).click()
-    const resumed = await preparePlayer()
+    const resumed = await preparePlayer(received.id)
     await expect.poll(() => resumed.evaluate(element => Math.floor(element.currentTime))).toBe(4)
     // The tab keeps its timestamp until the video is watched, such as by seeking.
     await resumed.evaluate(seekAsViewer, 4)
@@ -186,11 +132,11 @@ test('Android sends live tab progress and receives it ahead of stale history', {
       store.commit('upsertToHistoryCache', { videoId: 'aqz-KE-bpKQ', watchProgress: 30 })
       location.hash = '#/watch/aqz-KE-bpKQ?timestamp=0'
     })
-    const restarted = await preparePlayer()
+    const restarted = await preparePlayer(received.id)
     await expect.poll(() => restarted.evaluate(element => element.currentTime)).toBe(0)
     await restarted.evaluate(seekAsViewer, 0)
     await expect.poll(() => page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getActiveTab.route.query.timestamp)).toBeUndefined()
-    const restartedWatch = await page.evaluateHandle(findWatchComponent)
+    const restartedWatch = await page.evaluateHandle(findWatchComponent, received.id)
     try {
       await expect.poll(() => restartedWatch.evaluate(component => component.proxy.historyEntry.watchProgress)).toBe(0)
       assert.equal(await restartedWatch.evaluate(component => component.proxy.startTimeSeconds), null)
@@ -207,16 +153,7 @@ test('Android sends live tab progress and receives it ahead of stale history', {
         await page.locator('.capacitorPhoneTabRow').filter({ has: page.locator(`[data-tab-id="${id}"]`) }).locator('.capacitorPhoneTabClose').click()
       }
       await page.locator(`.capacitorPhoneTabTarget[data-tab-id="${saved.activeTabId}"]`).click()
-      await page.evaluate(saved => {
-        const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-        Object.assign(store.state.settings, saved.settings)
-        Object.assign(store.state.syncServer, saved.sync)
-        store.commit('setHistoryCacheSorted', saved.history)
-        store.commit('setHistoryCacheById', Object.fromEntries(saved.history.map(entry => [entry.videoId, entry])))
-        window.Capacitor.nativePromise = window.__handoffNative
-        window.fetch = window.__handoffFetch
-        location.hash = saved.route
-      }, saved)
+      await page.evaluate(route => { location.hash = route }, saved.route)
     }
     await browser.close()
   }

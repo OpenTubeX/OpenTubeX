@@ -45,7 +45,7 @@ const props = defineProps({
   },
   ariaExpanded: {
     type: Boolean,
-    default: false
+    default: null
   },
   theme: {
     type: String,

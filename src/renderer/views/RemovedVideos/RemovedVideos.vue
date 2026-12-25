@@ -63,12 +63,15 @@
         v-if="filteredVideos.length > 0"
         class="removedVideoList"
       >
-        <li
-          v-for="video in filteredVideos"
+        <FtWindowedListItem
+          v-for="(video, index) in filteredVideos"
           :key="video.videoId"
-          :ref="element => setRow(video.videoId, element)"
+          :ref="row => setRow(video.videoId, row)"
+          tag="li"
           class="removedVideo"
           :class="{ highlighted: video.videoId === highlightedVideoId }"
+          :initially-visible="index < INITIALLY_VISIBLE_ROWS"
+          :keep-mounted="video.videoId === highlightedVideoId"
         >
           <RouterLink
             class="removedVideoThumbnail"
@@ -175,7 +178,7 @@
               </template>
             </FtButton>
           </div>
-        </li>
+        </FtWindowedListItem>
       </ul>
       <FtStatusMessage
         v-else-if="loaded"
@@ -183,6 +186,19 @@
         :icon="videos.length > 0 ? ['fas', 'magnifying-glass'] : ['fas', 'video-slash']"
         :message="videos.length > 0 ? t('Removed Videos.Empty Filter Message') : t('Removed Videos.Empty')"
       />
+      <FtStatusMessage
+        v-else-if="loadFailed"
+        role="alert"
+        :message="t('Storage Startup Error.Title')"
+      >
+        <FtButton
+          :label="t('Storage Startup Error.Retry')"
+          :icon="['fas', 'arrows-rotate']"
+          variant="filled"
+          theme="primary"
+          @click="load().then(highlightRequestedVideo)"
+        />
+      </FtStatusMessage>
     </FtCard>
     <WatchVideoMetadataHistory
       v-if="history"
@@ -205,6 +221,7 @@ import FtChannelAvatar from '../../components/FtChannelAvatar/FtChannelAvatar.vu
 import FtRetryImage from '../../components/FtRetryImage.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
+import FtWindowedListItem from '../../components/FtWindowedListItem/FtWindowedListItem.vue'
 import WatchVideoMetadataHistory from '../../components/WatchVideoMetadataHistory/WatchVideoMetadataHistory.vue'
 
 import store from '../../store/index'
@@ -226,10 +243,13 @@ const STATUS_ICONS = {
 }
 const DAY_MS = 86_400_000
 const DETECTED_VALUES = ['', '7', '30', '365']
+/** Rows that can be on screen when the page opens */
+const INITIALLY_VISIBLE_ROWS = 12
 
 /** @type {import('vue').ShallowRef<object[]>} */
 const videos = shallowRef([])
 const loaded = ref(false)
+const loadFailed = ref(false)
 const history = shallowRef(null)
 const channelFilter = ref('')
 const statusFilter = ref('')
@@ -308,8 +328,8 @@ function isoDate(timestamp) {
 }
 
 const rows = new Map()
-function setRow(videoId, element) {
-  if (element) rows.set(videoId, element)
+function setRow(videoId, row) {
+  if (row) rows.set(videoId, row.$el)
   else rows.delete(videoId)
 }
 
@@ -335,6 +355,7 @@ async function load() {
     loaded.value = true
   } catch (error) {
     console.error('Failed to load the removed videos', error)
+    if (request === loadRequest) loadFailed.value = true
   }
 }
 

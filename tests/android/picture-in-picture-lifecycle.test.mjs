@@ -948,9 +948,6 @@ for (const scale of [100, 125]) {
         })
         return pixels.every(rgb => rgb.every((value, index) => Math.abs(value - FIXTURE.rgb[index]) < 24))
       }, { message: 'PiP must show video at every edge without clipping or black bands' }).toBe(true)
-      if (process.env.ANDROID_ARTIFACT_DIR) {
-        await writeFile(`${process.env.ANDROID_ARTIFACT_DIR}/${process.env.ANDROID_SERIAL}-${scale}-mini-morph.png`, png)
-      }
     } catch (error) {
       if (pixels) error.message += `\n${JSON.stringify(pixels)}`
       throw error

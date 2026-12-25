@@ -266,10 +266,6 @@
   inline-size: 1em;
 }
 
-.ft-list-video .videoThumbnail .playlistIcons.mobileThumbnailActions {
-  display: none;
-}
-
 // A tonal tint is too subtle to tell an active reminder apart from an inactive one.
 .liveReminderIcon.reminderActive :deep(.iconButton) {
   --icon-button-rest: var(--accent-color);

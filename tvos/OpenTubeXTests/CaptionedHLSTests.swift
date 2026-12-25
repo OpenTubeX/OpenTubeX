@@ -48,6 +48,11 @@ final class CaptionedHLSTests: XCTestCase {
         XCTAssertEqual(lines.filter { $0.hasSuffix(",SUBTITLES=\"subs\"") }.count, 2)
     }
 
+    func testConvertsSrtToWebVTT() {
+        XCTAssertEqual(CaptionedHLS.webVTT(fromSRT: "1\n00:00:01,000 --> 00:00:02,500\n10,000 < 20,000 & more\n"),
+                       "WEBVTT\n\n1\n00:00:01.000 --> 00:00:02.500\n10,000 &lt; 20,000 &amp; more\n")
+    }
+
     func testCaptionPlaylistCoversTheWholeVideo() {
         let playlist = CaptionedHLS.captionPlaylist(url: caption.url, duration: 212.4)
         XCTAssertTrue(playlist.contains("#EXT-X-TARGETDURATION:213\n"))

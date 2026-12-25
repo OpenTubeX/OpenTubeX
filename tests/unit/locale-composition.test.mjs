@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { createRequire } from 'node:module'
@@ -117,7 +117,6 @@ test('resolveMessagesWithFallback fills messages the locale lacks within a subtr
 })
 
 test('every browser-extension locale defines language and direction', async () => {
-  const { readdir, readFile } = await import('node:fs/promises')
   const localesRoot = path.resolve(import.meta.dirname, '../../browser-extension/_locales')
   const entries = await readdir(localesRoot, { withFileTypes: true })
   const localeDirs = entries.filter(entry => entry.isDirectory())
@@ -131,7 +130,6 @@ test('every browser-extension locale defines language and direction', async () =
 })
 
 test('en-US.yaml avoids Crowdin-incompatible YAML 1.1 boolean values and explicit keys', async () => {
-  const { readFile } = await import('node:fs/promises')
   const enUsPath = path.resolve(import.meta.dirname, '../../static/locales/en-US.yaml')
   const lines = (await readFile(enUsPath, 'utf8')).split('\n')
 

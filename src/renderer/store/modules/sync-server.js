@@ -2581,7 +2581,7 @@ const actions = {
   },
 
   async completeSyncServerPairing(
-    { commit, dispatch, rootState },
+    { dispatch, rootState },
     { serverUrl, username, token, privacyKey, privacySalt, deviceId, deviceName, deviceSystemInfo }
   ) {
     if (!rootState.settings.syncServerEnabled) {
@@ -2645,7 +2645,7 @@ const actions = {
   },
 
   async authenticateSyncServer(
-    { commit, dispatch, rootState },
+    { dispatch, rootState },
     { mode, serverUrl, username, password, token: oidcToken, privacyPassphrase, deviceId, deviceName, deviceSystemInfo }
   ) {
     if (mode !== 'login' && mode !== 'register' && mode !== 'oidc') {
@@ -3176,7 +3176,7 @@ const actions = {
     })
   },
 
-  async initializeSyncServer({ commit, dispatch, rootGetters, rootState, state }, { skipIfRecent = true } = {}) {
+  async initializeSyncServer({ commit, dispatch, rootGetters, rootState }, { skipIfRecent = true } = {}) {
     installSyncServerListeners({ dispatch, rootState })
 
     if (isUnfinishedSyncDisconnect(rootState.settings)) {

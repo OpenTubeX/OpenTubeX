@@ -21,44 +21,15 @@ test('refreshes a stale advertised count after newer replies load', () => {
   assert.equal(getCommentReplyCount(comment), 3)
 })
 
-test('exhausts a stale advertised reply without opening the reply panel', () => {
-  assert.deepEqual(getReplyLoadState(0, 1, false), {
-    hasMore: false,
-    hasMissingReplies: true,
-    showReplies: false
-  })
-})
-
-test('marks a completed reply load as exhausted', () => {
-  assert.deepEqual(getReplyLoadState(1, 1, false), {
-    hasMore: false,
-    hasMissingReplies: false,
-    showReplies: true
-  })
-})
-
-test('keeps a loaded reply panel open while its continuation is available', () => {
-  assert.deepEqual(getReplyLoadState(3, 4, true), {
-    hasMore: true,
-    hasMissingReplies: false,
-    showReplies: true
-  })
-})
-
-test('exhausts a zero-progress continuation after earlier replies loaded', () => {
-  assert.deepEqual(getReplyLoadState(3, 4, false), {
-    hasMore: false,
-    hasMissingReplies: true,
-    showReplies: true
-  })
-})
-
-test('reconciles an underfilled final reply page', () => {
-  assert.deepEqual(getReplyLoadState(2, 3, false), {
-    hasMore: false,
-    hasMissingReplies: true,
-    showReplies: true
-  })
+test('knows from the loaded and advertised replies whether more or missing ones remain', () => {
+  for (const [loaded, advertised, hasContinuation, hasMore, hasMissingReplies, showReplies] of [
+    [0, 1, false, false, true, false],
+    [1, 1, false, false, false, true],
+    [2, 3, false, false, true, true],
+    [3, 4, true, true, false, true],
+  ]) {
+    assert.deepEqual(getReplyLoadState(loaded, advertised, hasContinuation), { hasMore, hasMissingReplies, showReplies })
+  }
 })
 
 test('recognizes a missing reply continuation response', () => {

@@ -122,7 +122,8 @@ export default defineConfig([
         allowTaggedTemplates: true,
       }],
       'no-unused-vars': ['error', {
-        args: 'none',
+        args: 'after-used',
+        argsIgnorePattern: '^_',
         caughtErrors: 'none',
         ignoreRestSiblings: true,
         vars: 'all',
@@ -327,6 +328,9 @@ export default defineConfig([
       'unicorn/prefer-optional-catch-binding': 'error',
       'unicorn/prefer-date-now': 'error',
       'unicorn/prefer-array-index-of': 'error',
+      'unicorn/prefer-abort-signal-any': 'error',
+      'unicorn/prefer-abort-signal-timeout': 'error',
+      'unicorn/prefer-url-can-parse': 'error',
       '@intlify/vue-i18n/no-dynamic-keys': 'error',
       '@intlify/vue-i18n/no-duplicate-keys-in-locale': 'error',
 

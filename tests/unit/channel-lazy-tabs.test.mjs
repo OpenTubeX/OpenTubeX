@@ -93,7 +93,7 @@ function channelView({ routeTab, tabs = ['videos', 'shorts', 'live', 'playlists'
     route: { params: { currentTab: routeTab } },
     SUPPORTED_CHANNEL_TABS,
     YTNodes: {},
-    store: { getters: { getAvoidTranslation: 'disabled' }, dispatch: (action, payload) => { dispatched.push(action) } },
+    store: { getters: { getAvoidTranslation: 'disabled' }, dispatch: (action) => { dispatched.push(action) } },
     getOriginalChannelProfile: () => ({}),
     updateChannelDetails() {},
     resetTabContinuations() {},

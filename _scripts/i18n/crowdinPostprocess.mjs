@@ -26,12 +26,11 @@
 
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join, relative, resolve } from 'node:path'
 import { load as loadYaml } from 'js-yaml'
 import { isMap, isScalar, parseDocument, stringify } from 'yaml'
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+const ROOT = resolve(import.meta.dirname, '../..')
 const LOCALES_DIR = join(ROOT, 'static/locales')
 const EXTENSION_LOCALES_DIR = join(ROOT, 'browser-extension/_locales')
 
@@ -486,4 +485,4 @@ function main() {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main()
+if (import.meta.main) main()

@@ -1,17 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import vm from 'node:vm'
-import { nextTick, ref } from 'vue'
+import { ref } from 'vue'
 
-import { connectPlayerScope, playerStatement } from '../helpers/player-source.mjs'
+import { runPlayerComposables } from '../helpers/player-composables.mjs'
 
-// Includes coalesceTracksChanged, which only handleLoaded uses
-const handleLoadedSource = ['const tracksChangedBatches =', 'async function coalesceTracksChanged(', 'function addVideoCaption(', 'async function handleLoaded(']
-  .map(playerStatement).join('\n')
-
-const wrapSelectionSource = playerStatement('function wrapTextTrackSelection(')
-
-function createLoad () {
+async function createLoad () {
   let releaseCaption
   const calls = []
   const player = {
@@ -20,45 +13,23 @@ function createLoad () {
     getTextTracks: () => { calls.push('getTextTracks'); return [] },
   }
   const releases = []
-  const context = vm.createContext(connectPlayerScope({
-    shortsPaused: ref(false),
-    isPausedByUser: element => element.paused,
+  const context = await runPlayerComposables(['useCaptionTracks', 'usePlaybackSource'], {
     video: ref({ paused: true, duration: 30, videoWidth: 0, videoHeight: 0 }),
     hasLoaded: ref(false),
     videoLayoutReady: ref(false),
-    pendingMetadataSeek: null,
     isLive: ref(false),
-    localCaptions: ref([]),
     hasMultipleAudioTracks: ref(false),
-    togglePlaybackRate: null,
-    restoreCaptionIndex: null,
-    restoreCaptionTranslation: null,
-    mountedWithoutCaptions: false,
-    suppressInitialAutoplay: false,
     props: { shortsPlayer: false, format: 'dash', captions: [{ url: 'https://example.com/en.vtt' }], chapters: [], storyboardSrc: null },
     player,
-    loadGeneration: 0,
-    process: { env: { SUPPORTS_LOCAL_API: false } },
-    deduplicateAudioTracks: tracks => new Set(tracks),
-    nextTick,
-    emit() {},
-    restorePendingPlaybackRate() {},
-    rememberInlinePlayerLayoutHeight() {},
+    HTMLElement: class {},
     addCaptionTrack: () => new Promise(resolve => { releaseCaption = resolve; releases.push(resolve) }),
-    handleError() {},
     loadChapterThumbnails() { calls.push('loadChapterThumbnails') },
-    syncShortsCaptionsEnabled() {},
-    refreshChapterMarkers() {},
-    refreshAbRepeatMarkers() {},
-    refreshTimestampNoteMarkers() {},
-    applyPendingPresentationModes() {},
-  }))
-  const handleLoaded = vm.runInContext(`${handleLoadedSource}\nhandleLoaded`, context)
-  return { context, player, calls, start: () => handleLoaded(), releaseCaption: () => releaseCaption(), releases }
+  })
+  return { context, player, calls, start: () => context.handleLoaded(), releaseCaption: () => releaseCaption(), releases }
 }
 
 test('finishes player setup once the caption tracks are in', async () => {
-  const load = createLoad()
+  const load = await createLoad()
   const loading = load.start()
   load.releaseCaption()
   await loading
@@ -66,7 +37,7 @@ test('finishes player setup once the caption tracks are in', async () => {
 })
 
 test('stops player setup when teardown began while caption tracks were loading', async () => {
-  const load = createLoad()
+  const load = await createLoad()
   const loading = load.start()
   // destroyPlayer() clears hasLoaded synchronously and nulls the player only
   // after its own awaits, so the player object is still there at this point.
@@ -77,7 +48,7 @@ test('stops player setup when teardown began while caption tracks were loading',
 })
 
 test('stops player setup when the player was replaced while caption tracks were loading', async () => {
-  const load = createLoad()
+  const load = await createLoad()
   const loading = load.start()
   load.context.player = { ...load.player }
   load.releaseCaption()
@@ -86,7 +57,7 @@ test('stops player setup when the player was replaced while caption tracks were 
 })
 
 test('only the latest load on the same player finishes setup', async () => {
-  const load = createLoad()
+  const load = await createLoad()
   const first = load.start()
   const second = load.start()
   load.releases[0]()
@@ -98,7 +69,7 @@ test('only the latest load on the same player finishes setup', async () => {
 })
 
 test('a caption the user picks while the tracks load is not replaced by the restored one', async () => {
-  const load = createLoad()
+  const load = await createLoad()
   const tracks = [{ id: 1, label: 'English', active: true }, { id: 2, label: 'movie.srt', active: false }]
   const selected = []
   Object.assign(load.player, {
@@ -108,16 +79,8 @@ test('a caption the user picks while the tracks load is not replaced by the rest
     selectTextTrack: track => selected.push(track?.label ?? null),
   })
   // A format switch restores the caption that was on before it
-  Object.assign(load.context, {
-    restoreCaptionIndex: 0,
-    captionTranslationSelectionGeneration: 0,
-    initialCaption: null,
-    lastSelectedCaptionTrack: null,
-    findMatchingTextTrack: () => null,
-    clearDisplayedCaptions() {},
-    rememberAutoTranslatedCaption() {},
-  })
-  vm.runInContext(`${wrapSelectionSource}\nwrapTextTrackSelection()`, load.context)
+  load.context.restoreCaptionIndex = 0
+  load.context.wrapTextTrackSelection()
 
   const loading = load.start()
   load.player.selectTextTrack(tracks[1])

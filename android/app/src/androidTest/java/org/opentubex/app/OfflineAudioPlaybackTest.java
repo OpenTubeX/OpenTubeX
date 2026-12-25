@@ -2,17 +2,15 @@ package org.opentubex.app;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.opentubex.app.WebViewTestHelper.evaluate;
 
 import android.webkit.WebView;
-import android.os.ParcelFileDescriptor;
 import android.os.PowerManager;
 import androidx.lifecycle.Lifecycle;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.platform.app.InstrumentationRegistry;
 import java.io.File;
 import java.nio.file.Files;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import org.json.JSONObject;
 import org.junit.Test;
@@ -21,12 +19,9 @@ public class OfflineAudioPlaybackTest {
     @Test public void downloadedMp3KeepsItsAudioContextAcrossActivityTransitions() throws Exception {
         var instrumentation = InstrumentationRegistry.getInstrumentation();
         var context = instrumentation.getTargetContext();
-        if (android.os.Build.VERSION.SDK_INT >= 33) {
-            // Startup subscription refresh may request notifications. Settle that
-            // permission before checking the activity's background lifecycle.
-            instrumentation.getUiAutomation().grantRuntimePermission(context.getPackageName(),
-                android.Manifest.permission.POST_NOTIFICATIONS);
-        }
+        // Startup subscription refresh may request notifications. Settle that
+        // permission before checking the activity's background lifecycle.
+        WebViewTestHelper.grantNotifications();
         File media = new File(context.getCacheDir(), "offline-audio-regression.mp3");
         String videoId = "audio" + java.util.UUID.randomUUID().toString().substring(0, 6);
         try (var input = instrumentation.getContext().getAssets().open("demo-audio.mp3")) {
@@ -44,12 +39,6 @@ public class OfflineAudioPlaybackTest {
                 (() => {
                     const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store;
                     const videoId = %s;
-                    window.__offlineAudioSaved = {
-                        MusicVisualizer: store.getters.getMusicVisualizer,
-                        ContinuePlaybackWhenScreenIsLocked: store.getters.getContinuePlaybackWhenScreenIsLocked,
-                        AutoplayVideos: store.getters.getAutoplayVideos,
-                        ReducedMotion: store.getters.getReducedMotion,
-                    };
                     store.commit('setMusicVisualizer', true);
                     store.commit('setContinuePlaybackWhenScreenIsLocked', true);
                     store.commit('setAutoplayVideos', true);
@@ -58,12 +47,9 @@ public class OfflineAudioPlaybackTest {
                     // Autoplay can finish the 4-second file before a slow emulator runs the next
                     // evaluation, and replaying an ended file rebuilds the visualizer's graph.
                     window.__offlineAudioProgress = 0;
-                    window.__offlineAudioLoop = event => { event.target.loop = true; };
-                    window.__offlineAudioCountProgress = () => window.__offlineAudioProgress++;
-                    document.addEventListener('play', window.__offlineAudioLoop, true);
-                    document.addEventListener('timeupdate', window.__offlineAudioCountProgress, true);
+                    document.addEventListener('play', event => { event.target.loop = true; }, true);
+                    document.addEventListener('timeupdate', () => window.__offlineAudioProgress++, true);
                     const OriginalAudioContext = window.AudioContext;
-                    window.__offlineAudioOriginalContext = OriginalAudioContext;
                     window.AudioContext = class extends OriginalAudioContext {
                         constructor(...args) {
                             super(...args);
@@ -99,7 +85,7 @@ public class OfflineAudioPlaybackTest {
                     assertEquals("\"running\"", evaluate(view, "window.__offlineAudioContexts[0].state"));
                 }
                 int beforeLocked = Integer.parseInt(evaluate(view, "window.__offlineAudioProgress"));
-                shell("input keyevent KEYCODE_SLEEP");
+                FailureDiagnostics.shell("input keyevent KEYCODE_SLEEP");
                 Thread.sleep(1000);
                 assertTrue("Screen is locked", !context.getSystemService(PowerManager.class).isInteractive());
                 assertEquals("Visualizer keeps its audio graph running behind the lock screen",
@@ -152,24 +138,19 @@ public class OfflineAudioPlaybackTest {
                 evaluate(view, "document.querySelector('video').play(); true");
                 await(view, "!document.querySelector('video').paused && window.__offlineAudioContexts[0].state === 'running'");
                 assertTrue("Screen remains locked during pause/resume", !context.getSystemService(PowerManager.class).isInteractive());
-                shell("input keyevent KEYCODE_WAKEUP");
-                shell("wm dismiss-keyguard");
+                FailureDiagnostics.shell("input keyevent KEYCODE_WAKEUP");
+                FailureDiagnostics.shell("wm dismiss-keyguard");
                 scenario.moveToState(Lifecycle.State.RESUMED);
                 await(view, "window.__offlineAudioContexts[0].state === 'running'");
             } finally {
-                shell("input keyevent KEYCODE_WAKEUP");
-                shell("wm dismiss-keyguard");
+                FailureDiagnostics.shell("input keyevent KEYCODE_WAKEUP");
+                FailureDiagnostics.shell("wm dismiss-keyguard");
                 scenario.moveToState(Lifecycle.State.RESUMED);
                 evaluate(view, """
                     (() => {
                         document.querySelector('video')?.pause();
                         const app = document.querySelector('#app').__vue_app__.config.globalProperties;
                         app.$router.push('/subscriptions');
-                        app.$store.commit('removeYtDlpDownload', 943943);
-                        for (const [key, value] of Object.entries(window.__offlineAudioSaved ?? {})) app.$store.commit('set' + key, value);
-                        if (window.__offlineAudioOriginalContext) window.AudioContext = window.__offlineAudioOriginalContext;
-                        document.removeEventListener('play', window.__offlineAudioLoop, true);
-                        document.removeEventListener('timeupdate', window.__offlineAudioCountProgress, true);
                     })()
                     """);
                 await(view, "document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getActiveTab?.route.path === '/subscriptions'");
@@ -190,31 +171,7 @@ public class OfflineAudioPlaybackTest {
         }
     }
 
-    private static void shell(String command) throws Exception {
-        try (var input = new ParcelFileDescriptor.AutoCloseInputStream(
-            InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand(command))) {
-            while (input.read() != -1) {}
-        }
-    }
-
-    private static String evaluate(WebView view, String script) throws Exception {
-        AtomicReference<String> result = new AtomicReference<>();
-        CountDownLatch done = new CountDownLatch(1);
-        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> view.evaluateJavascript(script, value -> {
-            result.set(value);
-            done.countDown();
-        }));
-        assertTrue("WebView responds", done.await(15, TimeUnit.SECONDS));
-        return result.get();
-    }
-
     private static void await(WebView view, String condition) throws Exception {
-        long deadline = android.os.SystemClock.uptimeMillis() + 30000;
-        while (android.os.SystemClock.uptimeMillis() < deadline) {
-            if ("true".equals(evaluate(view, condition))) return;
-            Thread.sleep(100);
-        }
-        throw new AssertionError("Offline audio condition failed: " + condition + "; " + evaluate(view,
-            "JSON.stringify({text:document.body.innerText.slice(-1000),time:document.querySelector('video')?.currentTime,error:document.querySelector('video')?.error?.message,contexts:window.__offlineAudioContexts?.map(c => c.state)})"));
+        WebViewTestHelper.await(view, condition, 30000, "JSON.stringify({text:document.body.innerText.slice(-1000),time:document.querySelector('video')?.currentTime,error:document.querySelector('video')?.error?.message,contexts:window.__offlineAudioContexts?.map(c => c.state)})");
     }
 }

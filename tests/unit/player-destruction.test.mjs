@@ -4,14 +4,13 @@ import test from 'node:test'
 import vm from 'node:vm'
 import { nextTick, ref } from 'vue'
 
-import { connectPlayerScope, playerStatement } from '../helpers/player-source.mjs'
+import { mountComponent } from '../helpers/mount-component.mjs'
 
-const destruction = ['let playerDestruction = null', 'function destroyPlayer(', 'async function destroyPlayerRuntime('].map(playerStatement).join('\n')
 const castSource = readFileSync(new URL('../../node_modules/shaka-player/lib/cast/cast_proxy.js', import.meta.url), 'utf8')
 const shaka = { cast: {}, util: { FakeEventTarget: class { release() {} } }, ads: { AbstractAd: class {} } }
-vm.runInNewContext(castSource, connectPlayerScope({ shaka, goog: { provide() {}, require() {} } }))
+vm.runInNewContext(castSource, { shaka, goog: { provide() {}, require() {} } })
 
-function createPlayer() {
+async function createPlayer() {
   let finishPlayer
   let beganDestroy
   const destroying = new Promise(resolve => { beganDestroy = resolve })
@@ -40,39 +39,25 @@ function createPlayer() {
       await pending
     }
   }
-  const context = vm.createContext(connectPlayerScope({
-    player,
-    ui,
-    video,
-    container,
-    nextTick,
-    foregroundLoadAbortController: null,
-    repeatStatsTracker: null,
-    repeatStatsLoopObserver: null,
-    releaseVideoBindings() {},
-    process: { env: {} },
-    document: { pictureInPictureElement: null },
-    hasLoaded: ref(true),
-    hasPlaybackPosition: ref(true),
-    showPoster: ref(false),
-    fullWindowEnabled: ref(false),
-    swipePortraitFullscreen: ref(false),
-    isFullscreen: ref(false),
-    androidRotationFullscreenShown: ref(false),
-    getDockedPanelsForNextVideo: () => [],
-    clearSabrBackoffTimer() {},
-    cancelPlayerRequestFilters() {},
-    applyCaptionTiming() {},
-    cancelPendingVolumeUserSet() {},
-    cancelSponsorBlockSkipSchedule() {},
-  }))
-  const destroy = vm.runInContext(`${destruction}\ndestroyPlayer`, context)
-  return { destroy, destroying, finish: () => finishPlayer(), calls, context, video, container }
+  const { bindings: context } = await mountComponent('src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', {
+    props: { captions: [], chapters: [] },
+    stand: {
+      onMounted() {},
+      document: { pictureInPictureElement: null },
+      store: { getters: {} },
+      video,
+      container,
+    },
+    load: { shallow: true },
+  })
+  Object.assign(context, { player, ui })
+  context.hasLoaded.value = true
+  return { destroy: context.destroyPlayer, destroying, finish: () => finishPlayer(), calls, context, video, container }
 }
 
 for (const overlap of ['before rendering', 'during Shaka destruction']) {
   test(`overlapping player cleanup ${overlap} waits for one teardown`, async () => {
-    const player = createPlayer()
+    const player = await createPlayer()
     const first = player.destroy()
     if (overlap === 'during Shaka destruction') await player.destroying
     let secondFinished = false

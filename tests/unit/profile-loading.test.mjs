@@ -1,13 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 
 import { DEFAULT_PROFILE_ICON } from '../../src/renderer/helpers/profileIcons.js'
-import { memoryDatastore } from '../helpers/memory-datastore.mjs'
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const source = await readFile(new URL('../../src/renderer/store/modules/profiles.js', import.meta.url), 'utf8')
-const handlers = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
 const mainProfile = {
   _id: 'allChannels',
   name: 'All Channels',
@@ -17,26 +14,12 @@ const mainProfile = {
 }
 const secondProfile = { _id: 'second', name: 'Second', icon: { type: 'initial' }, subscriptions: [] }
 
-async function fixture(main = mainProfile) {
-  const db = { profiles: memoryDatastore('profiles') }
-  await db.profiles.insertAsync([main, secondProfile])
+async function fixture(t, main = mainProfile) {
   const errors = []
-  const globals = {
-    MAIN_PROFILE_ID: 'allChannels',
-    THEME_BG_COLOR: '#000000',
-    THEME_TEXT_COLOR: '#ffffff',
-    DEFAULT_PROFILE_ICON,
-    console: { error: error => errors.push(error) }
-  }
-  const DBProfileHandlers = vm.runInNewContext(
-    handlers.slice(handlers.indexOf('class Profiles {'), handlers.indexOf('class Playlists {')) + '\nProfiles',
-    { ...globals, db, loadProfilesDatastore: async () => {} }
-  )
-  const context = vm.createContext({ ...globals, DBProfileHandlers })
-  vm.runInContext(source
-    .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-    .replace('export default {', 'globalThis.profileModule = {'), context)
-  const module = context.profileModule
+  const console = { error: error => errors.push(error) }
+  const { db, Profiles: DBProfileHandlers } = await loadDatastoreHandlers(t, { console })
+  await db.profiles.insertAsync([main, secondProfile])
+  const module = (await loadModule('src/renderer/store/modules/profiles.js', { DBProfileHandlers, console }, { modules: { 'src/renderer/store/modules/settings.js': {} } })).default
   return {
     db,
     module,
@@ -49,8 +32,8 @@ async function fixture(main = mainProfile) {
   }
 }
 
-test('persists a null default icon without changing other profile fields', async () => {
-  const { db, module, errors, load } = await fixture({ ...mainProfile, icon: null })
+test('persists a null default icon without changing other profile fields', async t => {
+  const { db, module, errors, load } = await fixture(t, { ...mainProfile, icon: null })
   const expected = [{ ...mainProfile, icon: DEFAULT_PROFILE_ICON }, secondProfile]
   for (let reload = 0; reload < 2; reload++) {
     assert.equal(await load(), true)
@@ -61,8 +44,8 @@ test('persists a null default icon without changing other profile fields', async
 })
 
 for (const icon of [null, { type: 'initial' }, { type: 'icon', value: 'gamepad' }]) {
-  test(`default icon repair preserves concurrent subscriptions and icon ${JSON.stringify(icon)}`, async () => {
-    const { db, module, load } = await fixture()
+  test(`default icon repair preserves concurrent subscriptions and icon ${JSON.stringify(icon)}`, async t => {
+    const { db, module, load } = await fixture(t)
     const originalUpdate = db.profiles.updateAsync.bind(db.profiles)
     const newerProfile = { ...mainProfile, icon, subscriptions: [{ id: 'new-channel' }] }
     let firstUpdate = true
@@ -82,8 +65,8 @@ for (const icon of [null, { type: 'initial' }, { type: 'icon', value: 'gamepad' 
   })
 }
 
-test('loads existing profiles when persisting the default icon fails', async () => {
-  const { db, module, errors, load } = await fixture()
+test('loads existing profiles when persisting the default icon fails', async t => {
+  const { db, module, errors, load } = await fixture(t)
   const writeError = new Error('Profile write failed')
   db.profiles.updateAsync = async () => { throw writeError }
 
@@ -97,8 +80,8 @@ test('loads existing profiles when persisting the default icon fails', async () 
 
 // Other windows and server sync delete profiles without going through the
 // profile editor, which used to be the only path that switched profiles.
-test('deleting the active profile falls back to the main profile', async () => {
-  const { module, load } = await fixture()
+test('deleting the active profile falls back to the main profile', async t => {
+  const { module, load } = await fixture(t)
   await load()
   assert.equal(module.state.activeProfile, 'second')
 
@@ -108,8 +91,8 @@ test('deleting the active profile falls back to the main profile', async () => {
   assert.equal(module.getters.getActiveProfile(module.state)._id, 'allChannels')
 })
 
-test('deleting another profile keeps the active profile', async () => {
-  const { module, load } = await fixture()
+test('deleting another profile keeps the active profile', async t => {
+  const { module, load } = await fixture(t)
   await load()
   module.mutations.addProfileToList(module.state, { _id: 'third', name: 'Third', subscriptions: [] })
 

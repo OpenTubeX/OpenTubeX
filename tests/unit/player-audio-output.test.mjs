@@ -67,8 +67,6 @@ class FakeAudioContext extends EventTarget {
   }
 }
 
-FakeAudioContext.instances = []
-
 // Like a media element, it fires volumechange in a later task when the volume changes.
 class FakeMediaElement extends EventTarget {
   #volume = 1
@@ -85,6 +83,8 @@ class FakeMediaElement extends EventTarget {
 }
 
 globalThis.HTMLMediaElement = FakeMediaElement
+globalThis.AudioContext = FakeAudioContext
+test.beforeEach(() => { FakeAudioContext.instances = [] })
 
 const elementVolume = element => Object.getOwnPropertyDescriptor(FakeMediaElement.prototype, 'volume').get.call(element)
 const nextTask = () => new Promise(resolve => setTimeout(resolve))
@@ -112,14 +112,7 @@ function mountAudioOutput (video) {
   return { output, unmount: () => app.unmount() }
 }
 
-test('gains below unity scale the element volume without Web Audio', async (t) => {
-  const OriginalAudioContext = globalThis.AudioContext
-  globalThis.AudioContext = FakeAudioContext
-  FakeAudioContext.instances = []
-  t.after(() => {
-    globalThis.AudioContext = OriginalAudioContext
-  })
-
+test('gains below unity scale the element volume without Web Audio', async () => {
   const element = createVideo()
   const mounted = mountAudioOutput(shallowRef(element))
   mounted.output.attach(element)
@@ -177,13 +170,6 @@ test('only volume changes by the user reach volumechange listeners', async (t) =
 })
 
 test('stage values set before the graph exists apply when it is built', async (t) => {
-  const OriginalAudioContext = globalThis.AudioContext
-  globalThis.AudioContext = FakeAudioContext
-  FakeAudioContext.instances = []
-  t.after(() => {
-    globalThis.AudioContext = OriginalAudioContext
-  })
-
   const video = shallowRef(null)
   const { output, unmount } = mountAudioOutput(video)
   t.after(unmount)
@@ -202,13 +188,6 @@ test('stage values set before the graph exists apply when it is built', async (t
 })
 
 test('mono downmixes every channel and plays it in both ears', async (t) => {
-  const OriginalAudioContext = globalThis.AudioContext
-  globalThis.AudioContext = FakeAudioContext
-  FakeAudioContext.instances = []
-  t.after(() => {
-    globalThis.AudioContext = OriginalAudioContext
-  })
-
   const element = createVideo()
   const { output, unmount } = mountAudioOutput(shallowRef(element))
   t.after(unmount)
@@ -230,13 +209,6 @@ test('mono downmixes every channel and plays it in both ears', async (t) => {
 })
 
 test('a suspended graph resumes while the video plays', async (t) => {
-  const OriginalAudioContext = globalThis.AudioContext
-  globalThis.AudioContext = FakeAudioContext
-  FakeAudioContext.instances = []
-  t.after(() => {
-    globalThis.AudioContext = OriginalAudioContext
-  })
-
   const element = createVideo()
   const { output, unmount } = mountAudioOutput(shallowRef(element))
   t.after(unmount)

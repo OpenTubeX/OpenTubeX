@@ -1,29 +1,21 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { compileFunction } from 'node:vm'
 import { isProxy, toRaw } from 'vue'
 import { createStore } from 'vuex'
-import { getContinueWatchingCandidates } from '../../src/renderer/helpers/homeSections.js'
-import { canMarkHistoryEntryAsWatched, compareHistoryRecordsNewestFirst, getRetentionCutoff, migrateLegacyHistoryRecord } from '../../src/history.js'
-import { readLegacyExternalMediaPositions, removeLegacyExternalMediaPositions } from '../../src/renderer/helpers/externalMediaHistory.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const source = (await readFile(new URL('../../src/renderer/store/modules/history.js', import.meta.url), 'utf8'))
-  .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-  .replace('export default ', 'return ')
-
-function fixture(DBHistoryHandlers = {}, rootGetters = {}) {
-  const dependencies = {
-    getContinueWatchingCandidates, canMarkHistoryEntryAsWatched, compareHistoryRecordsNewestFirst, getRetentionCutoff, migrateLegacyHistoryRecord, toRaw, DBHistoryHandlers, readLegacyExternalMediaPositions, removeLegacyExternalMediaPositions, getDataScope: () => null,
-  }
-  const history = compileFunction(source, Object.keys(dependencies))(...Object.values(dependencies))
+async function fixture(DBHistoryHandlers = {}, rootGetters = {}) {
+  const { default: history } = await loadModule('src/renderer/store/modules/history.js', {
+    DBHistoryHandlers,
+    getDataScope: () => null,
+  }, { modules: { 'src/datastores/handlers/index.js': {} } })
   return createStore({ modules: { history }, getters: rootGetters })
 }
 
 const video = (videoId, watchProgress = 10) => ({ videoId, watchProgress, lengthSeconds: 100, timeWatched: 1000 })
 
-test('the shared Home shelf stays cached and updates after progress, status and structural mutations', () => {
-  const store = fixture()
+test('the shared Home shelf stays cached and updates after progress, status and structural mutations', async () => {
+  const store = await fixture()
   const entries = [video('partial'), video('unstarted', 0)]
   store.commit('setHistoryCacheSorted', entries)
   store.commit('setHistoryCacheById', Object.fromEntries(entries.map(entry => [entry.videoId, entry])))
@@ -43,8 +35,8 @@ test('the shared Home shelf stays cached and updates after progress, status and 
   assert.deepEqual(ids(), ['replacement'])
 })
 
-test('playback saves leave the history entries revision unchanged', () => {
-  const store = fixture()
+test('playback saves leave the history entries revision unchanged', async () => {
+  const store = await fixture()
   const entries = [video('first'), video('second')]
   store.commit('setHistoryCacheSorted', entries)
   store.commit('setHistoryCacheById', Object.fromEntries(entries.map(entry => [entry.videoId, entry])))
@@ -58,8 +50,8 @@ test('playback saves leave the history entries revision unchanged', () => {
   assert.equal(revision(), entriesRevision + 1)
 })
 
-test('a newer watch time for the newest entry updates it in place', () => {
-  const store = fixture()
+test('a newer watch time for the newest entry updates it in place', async () => {
+  const store = await fixture()
   const entries = [video('newest'), video('older')]
   store.commit('setHistoryCacheSorted', entries)
   store.commit('setHistoryCacheById', Object.fromEntries(entries.map(entry => [entry.videoId, entry])))
@@ -71,8 +63,8 @@ test('a newer watch time for the newest entry updates it in place', () => {
   assert.deepEqual(toRaw(store.state.history.historyCacheSorted).map(entry => entry.videoId), ['older', 'newest'])
 })
 
-test('removals publish a plain history list without rewriting the previous one', () => {
-  const store = fixture()
+test('removals publish a plain history list without rewriting the previous one', async () => {
+  const store = await fixture()
   const entries = Array.from({ length: 1000 }, (_, index) => video(`video-${index}`))
   store.commit('setHistoryCacheSorted', entries)
   store.commit('setHistoryCacheById', Object.fromEntries(entries.map(entry => [entry.videoId, entry])))
@@ -96,7 +88,7 @@ test('retention cleanup reads the datastore and changes the cache only when entr
   t.mock.method(Date, 'now', () => 100 * day)
   const calls = []
   let deleted = []
-  const store = fixture({ deleteOlderThan: async cutoff => { calls.push(cutoff); return deleted } })
+  const store = await fixture({ deleteOlderThan: async cutoff => { calls.push(cutoff); return deleted } })
   const entries = [{ ...video('recent'), timeWatched: 99 * day }, { videoId: 'progress-only', watchProgress: 5 }]
   store.commit('setHistoryCacheSorted', entries)
   store.commit('setHistoryCacheById', Object.fromEntries(entries.map(entry => [entry.videoId, entry])))
@@ -123,7 +115,7 @@ test('loading history with retention deletes only when the loaded entries contai
   t.mock.method(Date, 'now', () => 100 * day)
   let records = [{ ...video('recent'), timeWatched: 99 * day }]
   const calls = []
-  const store = fixture({
+  const store = await fixture({
     find: async () => records,
     deleteOlderThan: async cutoff => {
       calls.push(cutoff)
@@ -146,7 +138,7 @@ test('loading history drops an expired entry that another window deleted meanwhi
   const day = 24 * 60 * 60 * 1000
   t.mock.method(Date, 'now', () => 100 * day)
   let records = [{ ...video('recent'), timeWatched: 99 * day }, { ...video('expired'), timeWatched: 60 * day }]
-  const store = fixture({
+  const store = await fixture({
     find: async () => records,
     // The other window's cleanup ran between this window's read and its own
     deleteOlderThan: async () => {
@@ -164,7 +156,7 @@ test('loading history keeps an entry another window added during the retention c
   const day = 24 * 60 * 60 * 1000
   t.mock.method(Date, 'now', () => 100 * day)
   let stored = [{ ...video('expired'), timeWatched: 60 * day }]
-  const store = fixture({
+  const store = await fixture({
     find: async () => stored,
     deleteOlderThan: async () => {
       // Another window saves a new entry while this cleanup runs.
@@ -182,7 +174,7 @@ test('history sorting puts progress-only records without a watch time last', asy
   const older = { ...video('older'), timeWatched: 1 }
   const newer = { ...video('newer'), timeWatched: 3 }
   let saved = null
-  const store = fixture({ overwrite: async records => { saved = records.map(record => record.videoId) } })
+  const store = await fixture({ overwrite: async records => { saved = records.map(record => record.videoId) } })
   const order = () => store.state.history.historyCacheSorted.map(record => record.videoId)
 
   assert.equal(await store.dispatch('overwriteHistory', new Map([progressOnly, older, newer].map(record => [record.videoId, record]))), true)
@@ -198,7 +190,7 @@ test('writes during the deferred history load keep the stored record and survive
   const stored = new Map([['watched', { ...video('watched', 50), isWatched: true, lastViewedPlaylistId: 'playlist' }]])
   let finishRead
   const writes = []
-  const store = fixture({
+  const store = await fixture({
     findByVideoIds: async ids => ids.filter(id => stored.has(id)).map(id => structuredClone(stored.get(id))),
     // Reads the records as they were when the read started
     find: () => {
@@ -236,7 +228,7 @@ test('writes during the deferred history load keep the stored record and survive
 test('a failed deferred history read stops writes until a later read succeeds', async () => {
   let failRead = true
   const writes = []
-  const store = fixture({
+  const store = await fixture({
     find: async () => {
       if (failRead) throw new Error('read failed')
       return [video('stored', 40)]
@@ -267,7 +259,7 @@ test('a watched mark built before the deferred history load keeps progress anoth
   const stored = new Map([['a', video('a', 15)], ['b', video('b', 15)], ['c', video('c', 100)]])
   let finishRead
   const writes = new Map()
-  const store = fixture({
+  const store = await fixture({
     findByVideoIds: async ids => ids.filter(id => stored.has(id)).map(id => structuredClone(stored.get(id))),
     find: () => new Promise(resolve => {
       finishRead = () => resolve([...stored.values()].map(record => structuredClone(record)))
@@ -305,8 +297,8 @@ test('a watched mark built before the deferred history load keeps progress anoth
   assert.equal(writes.get('c').watchProgress, 100, 'marking fully watched sets the progress it already had')
 })
 
-test('sync changes replace records in place and place only those with a new watch time', () => {
-  const store = fixture()
+test('sync changes replace records in place and place only those with a new watch time', async () => {
+  const store = await fixture()
   const entries = [{ ...video('a'), timeWatched: 5 }, { ...video('b'), timeWatched: 4 }, { ...video('tie'), timeWatched: 4 }, { ...video('c'), timeWatched: 2 }]
   store.commit('setHistoryCacheSorted', entries)
   store.commit('setHistoryCacheById', Object.fromEntries(entries.map(entry => [entry.videoId, entry])))
@@ -329,8 +321,8 @@ test('sync changes replace records in place and place only those with a new watc
   assert.equal(store.state.history.historyCacheById.c.timeWatched, 6)
 })
 
-test('progress saves that keep a record on the Home shelf leave its selection cached', () => {
-  const store = fixture()
+test('progress saves that keep a record on the Home shelf leave its selection cached', async () => {
+  const store = await fixture()
   const entries = [video('partial'), video('other')]
   store.commit('setHistoryCacheSorted', entries)
   store.commit('setHistoryCacheById', Object.fromEntries(entries.map(entry => [entry.videoId, entry])))

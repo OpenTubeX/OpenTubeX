@@ -558,6 +558,7 @@
             v-if="phonePanelsEnabled && nextInQueue"
             class="watchVideo"
             :next-title="nextInQueue.title"
+            :expanded="mobilePanel === 'queue'"
             @open="mobilePanel = 'queue'"
           />
           <PhonePlaylistButton
@@ -800,7 +801,7 @@ import {
   saveChannelPreferenceWithToast
 } from '../../helpers/channel-preferences'
 import { getPlatformChannelPreferenceKey } from '../../helpers/platformChannelPreferenceKey'
-import { formatDate } from '../../helpers/dateFormat'
+import { formatDate, formatDateTime } from '../../helpers/dateFormat'
 import { escapeHTML } from '../../helpers/feed-metadata'
 import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetadata'
 import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAvatar'
@@ -1712,19 +1713,17 @@ const metadataRows = computed(() => {
       : Array.isArray(value) ? value.join(', ') : value
     return [{ label, value: displayValue }]
   })
-  const releaseDate = metadata.value.releaseTimestamp !== null && metadata.value.releaseTimestamp !== undefined
+  const hasReleaseTime = metadata.value.releaseTimestamp !== null && metadata.value.releaseTimestamp !== undefined
+  const releaseDate = hasReleaseTime
     ? new Date(metadata.value.releaseTimestamp * 1000)
     : metadata.value.releaseDate ? new Date(`${parseYtDlpDate(metadata.value.releaseDate)}T00:00:00Z`) : null
   if (releaseDate && !Number.isNaN(releaseDate.getTime())) {
-    const options = {
-      dateStyle: 'medium',
-      ...(metadata.value.releaseTimestamp !== null && metadata.value.releaseTimestamp !== undefined
-        ? { timeStyle: 'short' }
-        : { timeZone: 'UTC' })
-    }
+    const { getDateFormat, getTimeFormat } = store.getters
     rows.push({
       label: t('Video.External Media.Release Date'),
-      value: new Intl.DateTimeFormat(locale.value, options).format(releaseDate)
+      value: hasReleaseTime
+        ? formatDateTime(releaseDate, locale.value, getDateFormat, { dateStyle: 'medium' }, { timeStyle: 'short' }, getTimeFormat)
+        : formatDate(releaseDate, locale.value, getDateFormat, { dateStyle: 'medium', timeZone: 'UTC' })
     })
   }
   return rows
@@ -2460,6 +2459,7 @@ function handlePlayerError(error) {
     loadMedia(mediaUrl.value, attemptUsedCookies.value, failedPlayback, true)
     return
   }
+  tabMediaCoordinator.releasePlaybackStart(tabId ?? 'web')
   drmError.value = error?.code === 6001
   errorMessage.value = drmError.value
     ? t('Video.External DRM Protected')
@@ -2717,6 +2717,10 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   currentVolume.value = null
   playbackRateControlsShown.value = null
   const generation = ++loadGeneration
+  // Android refuses to start its playback service again once the app is hidden,
+  // so media that plays on keeps it while it loads.
+  if ((queuedAutoplay.value || tabMediaCoordinator.isPlaying(tabId ?? 'web')) && !autoplaysInBackground.value &&
+    store.getters.getContinuePlaybackWhenScreenIsLocked) tabMediaCoordinator.holdPlaybackStart(tabId ?? 'web')
   companionAudioNeeded.value = false
   playerErrorHandler.value = error => {
     if (generation === loadGeneration) handlePlayerError(error)
@@ -2768,6 +2772,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   if (!isExternalMediaUrl(url)) {
     errorMessage.value = t('Video.Invalid Media URL')
     loading.value = false
+    tabMediaCoordinator.releasePlaybackStart(tabId ?? 'web')
     return
   }
 
@@ -2853,6 +2858,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   } finally {
     if (generation === loadGeneration) {
       loading.value = false
+      if (source.value === null) tabMediaCoordinator.releasePlaybackStart(tabId ?? 'web')
       // Like on the watch page, the theatre default only applies to media that
       // loads with a sidebar until a panel opens.
       useTheatreMode.value &&= theatreTogglePossible.value
@@ -2903,6 +2909,7 @@ onBeforeUnmount(() => {
   fullWindowCover.hide()
   window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: downloadMenuItems }))
   tabMediaCoordinator.setActionHandlers(tabId ?? 'web', 'playlist', {})
+  tabMediaCoordinator.releasePlaybackStart(tabId ?? 'web')
   savePositionOnExit()
   releaseTwitchVodRegistration(source.value)
   releaseDownloadedFiles()

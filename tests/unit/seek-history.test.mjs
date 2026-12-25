@@ -1,12 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
 import { computed } from 'vue'
 
 import {
   EMPTY_SEEK_HISTORY,
-  SEEK_HISTORY_MIN_JUMP_SECONDS,
   clearSeekHistories,
   getSeekHistory,
   recordSeekHistoryJump,
@@ -14,7 +11,7 @@ import {
   stepSeekHistoryBack,
   stepSeekHistoryForward,
 } from '../../src/renderer/helpers/player/seekHistory.js'
-import { connectPlayerScope, playerSource } from '../helpers/player-source.mjs'
+import { runPlayerComposables } from '../helpers/player-composables.mjs'
 
 /** @param {import('../../src/renderer/helpers/player/seekHistory.js').SeekHistory} history */
 const positionsOf = history => history.entries.map(({ position }) => position)
@@ -75,39 +72,29 @@ test('shares a video\'s history between the players showing it', () => {
   assert.equal(second.value, EMPTY_SEEK_HISTORY)
 })
 
-function recorder() {
-  const state = {
-    now: 0,
-    dragging: false,
+let videos = 0
+async function recorder() {
+  const state = { now: 0, dragging: false }
+  const player = await runPlayerComposables(['useSeekHistory'], {
+    props: { videoId: `video-${videos++}`, chapters: [] },
+    enableSeekHistory: { value: true },
+    seekingIsPossible: { value: true },
+    isLive: { value: false },
     mobileMiniBarSeeking: { value: false },
     performance: { now: () => state.now },
     ui: { getControls: () => ({ isSeeking: () => state.dragging }) },
     video: { value: { currentTime: 100 } },
-    seekHistoryAvailable: { value: true },
-    seekHistoryKey: { value: 'video' },
-    seekHistory: { value: EMPTY_SEEK_HISTORY },
-    seekHistoryJump: null,
-    SEEK_HISTORY_JUMP_WINDOW_MS: 1000,
-    SEEK_HISTORY_MIN_JUMP_SECONDS,
-    recordSeekHistoryJump,
-    setSeekHistory(_key, history) { state.seekHistory.value = history },
-  }
-  const functions = ['updateSeekHistory', 'noteSeekHistoryJump'].map(name => {
-    const match = playerSource.match(new RegExp(`^function ${name}\\([^]*?\\n}`, 'm'))
-    assert.ok(match, `missing ${name}`)
-    return match[0]
-  }).join('\n')
-  const { noteSeekHistoryJump } = vm.runInNewContext(`${functions}\n({ noteSeekHistoryJump })`, connectPlayerScope(state))
+  })
   const seek = (target, after = 0) => {
     state.now += after
-    noteSeekHistoryJump(target)
-    state.video.value.currentTime = target
+    player.noteSeekHistoryJump(target)
+    player.video.value.currentTime = target
   }
-  return { state, seek, positions: () => positionsOf(state.seekHistory.value) }
+  return { state, player, seek, positions: () => positionsOf(player.seekHistory.value) }
 }
 
-test('records where a jump started once it leaves that place', () => {
-  const { seek, positions } = recorder()
+test('records where a jump started once it leaves that place', async () => {
+  const { seek, positions } = await recorder()
 
   seek(110)
   assert.deepEqual(positions(), [])
@@ -122,8 +109,8 @@ test('records where a jump started once it leaves that place', () => {
   assert.deepEqual(positions(), [100, 130])
 })
 
-test('holding the seek bar still continues the same jump', () => {
-  const { state, seek, positions } = recorder()
+test('holding the seek bar still continues the same jump', async () => {
+  const { state, seek, positions } = await recorder()
 
   state.dragging = true
   seek(105)
@@ -132,40 +119,28 @@ test('holding the seek bar still continues the same jump', () => {
   assert.deepEqual(positions(), [100])
 })
 
-test('holding the mobile mini bar still continues the same jump', () => {
-  const { state, seek, positions } = recorder()
+test('holding the mobile mini bar still continues the same jump', async () => {
+  const { player, seek, positions } = await recorder()
 
-  state.mobileMiniBarSeeking.value = true
+  player.mobileMiniBarSeeking.value = true
   seek(105)
   seek(150, 3000)
-  state.mobileMiniBarSeeking.value = false
+  player.mobileMiniBarSeeking.value = false
   assert.deepEqual(positions(), [100])
 })
 
 test('SponsorBlock draft jumps are the viewer\'s own seeks', async () => {
-  const submissionSource = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/opentubex/useSponsorBlockSubmission.js', import.meta.url), 'utf8')
-  const match = submissionSource.match(/ {2}async function previewSponsorBlockDraft\([^]*?\n {2}}/)
-  assert.ok(match, 'missing previewSponsorBlockDraft')
-
   for (const [mode, point] of [['inspect', false], ['end', false], ['preview', false], ['preview', true]]) {
     const seeks = []
-    const previewSponsorBlockDraft = vm.runInNewContext(`(${match[0].trim()})`, {
+    const { previewSponsorBlockDraft } = await runPlayerComposables(['useSponsorBlockSubmission'], {
       sponsorBlockDraftSegments: { value: [{ id: 'draft', startTime: 100, endTime: 160, actionType: point ? 'poi' : 'skip' }] },
       sponsorBlockCurrentTime: { value: 0 },
-      sponsorBlockPreviewSkipSegment: { value: null },
-      sponsorBlockSubmissionError: { value: '' },
       video: { value: { playbackRate: 1, play: async () => {} } },
-      SPONSORBLOCK_PREVIEW_SECONDS: 3,
       canSeek: () => true,
       saveSponsorBlockDraft: async () => true,
-      isSponsorBlockPointSegment: () => point,
       setCurrentTime: (time, recordSeekHistory) => seeks.push(recordSeekHistory),
-      stopSponsorBlockPreviewSkip() {},
       startSponsorBlockPreviewSkipMonitor() {},
-      replaceSponsorBlockDraftSegment() {},
       persistSponsorBlockDrafts: async () => {},
-      showOverlayControls() {},
-      console,
     })
     await previewSponsorBlockDraft('draft', mode)
     assert.deepEqual(seeks, [true], `${mode}${point ? ' point' : ''}`)

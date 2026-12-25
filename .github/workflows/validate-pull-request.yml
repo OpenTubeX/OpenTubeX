@@ -18,17 +18,11 @@ jobs:
         github.event.pull_request.user.login != 'dependabot[bot]' &&
         !(
           github.event.pull_request.head.repo.full_name == github.repository &&
-          contains(fromJSON('["l10n_development", "appimage-tools", "ffmpeg-builds", "vendored-dependencies"]'), github.head_ref)
+          contains(fromJSON('["l10n_development", "ffmpeg-builds", "vendored-dependencies"]'), github.head_ref)
         ) &&
         !(
           github.event.pull_request.head.repo.full_name == 'OpenTubeX/OpenTubeX-upstream-sync' &&
           github.head_ref == 'upstream-sync'
-        ) &&
-        !(
-          github.event.pull_request.user.login == 'pull[bot]' &&
-          github.event.pull_request.head.repo.full_name == 'FreeTubeApp/FreeTube' &&
-          github.event.pull_request.head.ref == 'development' &&
-          github.event.pull_request.base.ref == 'development'
         )
       }}
     runs-on: ubuntu-latest

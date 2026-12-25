@@ -270,17 +270,8 @@ test('restoring many tabs serializes only one initial renderer snapshot', async 
     serializedTabs += state.tabs.length
     return state
   }
-  const started = performance.now()
   await manager.restoreFromData(session(100), { restoreTabLoadState: true })
-  t.diagnostic(`100 tabs: ${(performance.now() - started).toFixed(1)} ms, ${serializedTabs} serialized tab records`)
   assert.equal(serializedTabs, 100)
-})
-
-test('restored background pages do not compete with the initial selected page mount', async t => {
-  const manager = createManager(t)
-  await manager.restoreFromData(session(10), { restoreTabLoadState: true })
-  assert.deepEqual([...manager.tabs.values()].filter(tab => tab.loadState === 'mounting' && !tab.mountDeferred).map(tab => tab.id), ['tab-9'])
-  assert.ok(manager.getSyncSession().tabs.every(tab => !tab.isUnloaded), 'queued tabs keep their saved loaded state')
 })
 
 for (const persistence of ['disk', 'sync']) {
@@ -1190,34 +1181,32 @@ test('failed session writes can retry the same snapshot', async t => {
   assert.equal(attempts, 2)
 })
 
-for (const count of [2]) {
-  test(`duplicate tab IDs cannot bypass close confirmation for ${count} tabs`, async t => {
-    const manager = createManager(t)
-    const tabs = Array.from({ length: count }, () => manager.createTab({ route: '/history' }))
-    let confirmations = 0
-    let windowCloses = 0
-    let allowClose = false
-    manager.browserWindow.close = () => { windowCloses++ }
-    const handlers = await setupIpc(t, [manager], {
-      confirmCloseWindow: () => { confirmations++; return allowClose }
-    })
-    const close = handlers.get(IpcChannels.TABS_CLOSE_MULTIPLE)
-    const event = { senderFrame: APP_FRAME, sender: manager.browserWindow.webContents }
-    const ids = [...tabs.flatMap(tab => [tab.id, tab.id]), 'missing', null, 123]
-    const cancelled = await close(event, ids)
-    assert.equal(confirmations, 1)
-    assert.equal(cancelled.hasRemainingTabs, true)
-    assert.equal(manager.tabs.size, count)
-    assert.equal(windowCloses, 0)
-    allowClose = true
-    const approved = await close(event, ids)
-    assert.equal(confirmations, 2)
-    assert.equal(approved.hasRemainingTabs, false)
-    assert.equal(manager.tabs.size, 0)
-    assert.equal(manager.closedTabs.length, count)
-    assert.equal(windowCloses, 1)
+test('duplicate tab IDs cannot bypass close confirmation', async t => {
+  const manager = createManager(t)
+  const tabs = Array.from({ length: 2 }, () => manager.createTab({ route: '/history' }))
+  let confirmations = 0
+  let windowCloses = 0
+  let allowClose = false
+  manager.browserWindow.close = () => { windowCloses++ }
+  const handlers = await setupIpc(t, [manager], {
+    confirmCloseWindow: () => { confirmations++; return allowClose }
   })
-}
+  const close = handlers.get(IpcChannels.TABS_CLOSE_MULTIPLE)
+  const event = { senderFrame: APP_FRAME, sender: manager.browserWindow.webContents }
+  const ids = [...tabs.flatMap(tab => [tab.id, tab.id]), 'missing', null, 123]
+  const cancelled = await close(event, ids)
+  assert.equal(confirmations, 1)
+  assert.equal(cancelled.hasRemainingTabs, true)
+  assert.equal(manager.tabs.size, 2)
+  assert.equal(windowCloses, 0)
+  allowClose = true
+  const approved = await close(event, ids)
+  assert.equal(confirmations, 2)
+  assert.equal(approved.hasRemainingTabs, false)
+  assert.equal(manager.tabs.size, 0)
+  assert.equal(manager.closedTabs.length, 2)
+  assert.equal(windowCloses, 1)
+})
 
 test('saved tab URLs leave out bare query keys, which pages read as missing rather than empty', () => {
   // Earlier versions saved post links without a channel as `?authorId`

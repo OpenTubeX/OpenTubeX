@@ -1,16 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import vm from 'node:vm'
-import { channelPreferences } from '../helpers/channel-preferences.mjs'
-import { watchSource as source } from '../helpers/watch-source.mjs'
 
-function watchMethod(name, globals = {}) {
-  const start = source.indexOf(`    ${name}`)
-  const end = source.indexOf('\n    },', start)
-  return vm.runInNewContext(`({ ${source.slice(start, end)}\n} })`, globals)
-}
-const { isMusicVideo } = watchMethod('isMusicVideo: function')
-const { initializePlaybackRate } = watchMethod('initializePlaybackRate()', { getSavedChannelPreference: channelPreferences.getSavedChannelPreference })
+import { loadModule } from '../helpers/load-module.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
+
+const { getSavedChannelPreference } = await loadModule('src/renderer/helpers/channel-preferences.js')
+const { computed: { isMusicVideo }, methods: { initializePlaybackRate } } = await loadWatch({ getSavedChannelPreference })
 
 test('treats videos as music from their genre or the list hint in the route', () => {
   assert.equal(isMusicVideo.call({ videoGenreIsMusic: true, tabRoute: { query: {} } }), true)

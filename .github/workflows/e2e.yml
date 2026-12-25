@@ -57,41 +57,15 @@ jobs:
         fetch-depth: ${{ github.event_name == 'pull_request' && '2' || '1' }}
         ref: ${{ inputs.checkoutRef }}
 
-    - name: Use Node.js 24.x
-      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+    - uses: ./.github/actions/setup
       with:
-        node-version: 24.x
-        package-manager-cache: false
+        cache: save
 
     - name: Set up Go for the Cast sender
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
         go-version-file: _scripts/go/cast-sender/go.mod
         cache: false
-
-    - name: Install pnpm
-      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      with:
-        cache: false
-
-    - name: Get pnpm cache directory
-      id: cache_dir
-      shell: bash
-      run: |
-        {
-          echo 'cache_dir<<EOF'
-          pnpm store path
-          echo EOF
-        } >> "$GITHUB_OUTPUT"
-
-    - name: Cache pnpm store
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        key: ${{ format('node-cache-{0}-{1}-pnpm-{2}', runner.os, runner.arch, hashFiles('pnpm-lock.yaml')) }}
-        path: ${{ steps.cache_dir.outputs.cache_dir }}
-
-    - run: pnpm run ci
-      shell: bash
 
     - name: Create E2E shard matrix
       id: shards
@@ -184,35 +158,9 @@ jobs:
         persist-credentials: false
         ref: ${{ inputs.checkoutRef }}
 
-    - name: Use Node.js 24.x
-      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+    - uses: ./.github/actions/setup
       with:
-        node-version: 24.x
-        package-manager-cache: false
-
-    - name: Install pnpm
-      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      with:
-        cache: false
-
-    - name: Get pnpm cache directory
-      id: cache_dir
-      shell: bash
-      run: |
-        {
-          echo 'cache_dir<<EOF'
-          pnpm store path
-          echo EOF
-        } >> "$GITHUB_OUTPUT"
-
-    - name: Restore pnpm cache
-      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        key: ${{ format('node-cache-{0}-{1}-pnpm-{2}', runner.os, runner.arch, hashFiles('pnpm-lock.yaml')) }}
-        path: ${{ steps.cache_dir.outputs.cache_dir }}
-
-    - run: pnpm run ci
-      shell: bash
+        cache: restore
 
     - name: Get Electron version
       id: electron

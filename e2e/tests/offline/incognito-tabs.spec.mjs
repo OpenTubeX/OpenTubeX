@@ -56,6 +56,44 @@ test('incognito tabs save no watch or search history, unlike regular tabs', asyn
   expect(await savedHistory(page, 'aaaaaaaaaaa', 'incognito query')).toEqual({ watched: false, searched: false })
 })
 
+test.describe('with a watched video', () => {
+  // Its title is known, so a link to it is saved to the search history right away
+  test.use({ seed: { settings: { enableSearchSuggestions: false }, history: [{ videoId: 'jNQXAC9IVRw', title: 'Watched video', author: 'Channel', authorId: 'UCaaaaaaaaaaaaaaaaaaaaaa', timeWatched: Date.now(), watchProgress: 1, lengthSeconds: 60 }] } })
+
+  test('a clip link from an incognito tab stays private when a regular tab shows before it resolves', async ({ app, page }) => {
+    const clip = 'https://www.youtube.com/clip/UgkxIncognitoClip'
+    const lookup = Promise.withResolvers()
+    const answer = Promise.withResolvers()
+    await page.route('**/youtubei/v1/navigation/resolve_url?**', async route => {
+      lookup.resolve()
+      await answer.promise
+      await route.fulfill({
+        json: { endpoint: { watchEndpoint: { videoId: 'jNQXAC9IVRw', params: 'kgMYCgl1bmRlZmluZWQQ1GEYoJwBIgF0KgFt' } } }
+      })
+    })
+    const regularTab = page.locator('.tab.active')
+    const regularTabId = await regularTab.getAttribute('data-tab-id')
+    await page.keyboard.press('Control+Shift+P')
+    await expect(page.locator('.tab.active .incognitoIcon')).toBeVisible()
+
+    await page.locator(sel.searchInput).fill(clip)
+    await page.locator(sel.searchInput).press('Shift+Enter')
+    await lookup.promise
+    await page.locator(`.tab[data-tab-id="${regularTabId}"]`).click()
+    await expect(page.locator('.tab.active .incognitoIcon')).toHaveCount(0)
+    const newWindow = app.electronApp.waitForEvent('window')
+    answer.resolve()
+
+    const clipWindow = await newWindow
+    await expect(clipWindow).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
+    await expect(clipWindow.locator('.tab.active .incognitoIcon')).toBeVisible()
+    // Once the regular tab's search is saved, the clip would have been too
+    await search(page, 'regular query')
+    await expect.poll(() => savedHistory(page, '', 'regular query')).toMatchObject({ searched: true })
+    expect(await savedHistory(page, '', clip)).toMatchObject({ searched: false })
+  })
+})
+
 test('finishing a playlist video in an incognito tab keeps it in a playlist that removes watched videos', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   await page.keyboard.press('Control+Shift+P')

@@ -6,7 +6,7 @@ import { createServer } from 'node:http'
 import { execFile, execFileSync } from 'node:child_process'
 import { promisify } from 'node:util'
 import { androidAppId, connectAndroidApp } from '../helpers/android-webview.mjs'
-import { openCastMenu, replaceWatchVideo } from '../helpers/android-watch.mjs'
+import { demoVideo, openCastMenu, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 // Run with _scripts/android/castReceiverTest.mjs, which builds a debug sender
 // that also trusts a temporary test root, gives unmodified openchromecast + mpv
@@ -101,21 +101,14 @@ test('Android casts MP4, DASH and HLS to the open source receiver', {
       location.hash = '#/watch/jNQXAC9IVRw'
       return { saved, route }
     }, receiverPort)
-    const tutorial = page.locator('.tutorialOverlay')
-    if (await tutorial.isVisible()) {
-      await tutorial.locator('.tutorialSkip button').click()
-      await expect(tutorial).toBeHidden()
-    }
-    const media = (await readFile(new URL('../../e2e/fixtures/media/demo.webm', import.meta.url))).toString('base64')
     watch = await replaceWatchVideo(page, {
       manifestSrc: null,
       manifestMimeType: null,
       localFilePlayback: false,
-      activeFormat: 'legacy',
+      ...await demoVideo(),
       videoTitle: 'Android Google Cast test',
       videoLengthSeconds: 30,
       author: 'Test channel',
-      legacyFormats: [{ itag: 0, qualityLabel: 'Test', mimeType: 'video/webm', width: 640, height: 360, bitrate: 0, localFile: true, url: `data:video/webm;base64,${media}` }],
     })
     // Phones list Cast in the toolbar's More menu, which opens it through this hidden button.
     const button = page.locator('.chromecastControl > button')
@@ -140,9 +133,6 @@ test('Android casts MP4, DASH and HLS to the open source receiver', {
       { timeout: 20000, message: `The receiver fetches the ${type} media` }).toBe(true)
 
       await openCastMenu(page)
-      if (process.env.ANDROID_CAST_RECEIVER_SCREENSHOT && type === 'video/mp4') {
-        await page.screenshot({ path: process.env.ANDROID_CAST_RECEIVER_SCREENSHOT })
-      }
       await page.getByRole('menuitem', { name: 'Pause', exact: true }).click()
       await expect.poll(async () => (await state()).status.paused).toBe(true)
       await openCastMenu(page)

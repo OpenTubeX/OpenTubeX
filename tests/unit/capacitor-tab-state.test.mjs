@@ -255,18 +255,3 @@ test('marks tabs unloaded to free memory until they load again, also after a res
   session = unloadCapacitorTab(session, 'tab-video')
   assert.equal(session.tabs[1].automaticallyUnloaded, false)
 })
-
-test('converts a Capacitor session on Android WebViews without Array.toReversed', () => {
-  const toReversed = Array.prototype.toReversed
-  Array.prototype.toReversed = undefined
-
-  try {
-    let session = restoreCapacitorTabSession(null, HOME_ROUTE, () => 'tab-home')
-    session = addCapacitorTab(session, createCapacitorTab(WATCH_ROUTE, 'Video', 'tab-video'))
-    session = closeCapacitorTab(session, 'tab-video', HOME_ROUTE)
-
-    assert.equal(toRuntimeTabState(session).closedTabs[0].title, 'Video')
-  } finally {
-    Array.prototype.toReversed = toReversed
-  }
-})

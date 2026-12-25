@@ -5,6 +5,8 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.opentubex.app.WebViewTestHelper.evaluate;
+import static org.opentubex.app.WebViewTestHelper.webView;
 
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -28,9 +30,6 @@ import java.io.InputStream;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 
 @RunWith(AndroidJUnit4.class)
 public class AndroidClipboardTest {
@@ -163,24 +162,6 @@ public class AndroidClipboardTest {
     }
 
     private static void awaitValue(ActivityScenario<MainActivity> scenario, String script, String expected) throws Exception {
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(15);
-        String actual;
-        do {
-            actual = evaluate(scenario, script);
-            if (expected.equals(actual)) return;
-            Thread.sleep(100);
-        } while (System.nanoTime() < deadline);
-        assertEquals(expected, actual);
-    }
-
-    private static String evaluate(ActivityScenario<MainActivity> scenario, String script) throws Exception {
-        CountDownLatch evaluated = new CountDownLatch(1);
-        AtomicReference<String> result = new AtomicReference<>();
-        scenario.onActivity(activity -> activity.getBridge().getWebView().evaluateJavascript(script, value -> {
-            result.set(value);
-            evaluated.countDown();
-        }));
-        assertTrue("WebView responds", evaluated.await(15, TimeUnit.SECONDS));
-        return result.get();
+        WebViewTestHelper.awaitValue(() -> webView(scenario), script, expected, 15000, null);
     }
 }

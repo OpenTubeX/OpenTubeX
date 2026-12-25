@@ -164,17 +164,17 @@ export class CapacitorTabService {
    * @param {string | object} [location]
    * @param {string} [title]
    * @param {boolean} [makeActive]
-   * @param {{ incognito?: boolean, fromLink?: boolean, lazyLoad?: boolean }} [options] links opened from an
-   *   incognito tab stay incognito, and lazily loaded background tabs load their page once selected
+   * @param {{ incognito?: boolean, lazyLoad?: boolean }} [options] lazily loaded background tabs
+   *   load their page once selected
    */
-  async createTab(location = `/${this.store.getters.getLandingPage}`, title = '', makeActive = true, { incognito = false, fromLink = false, lazyLoad = false } = {}) {
+  async createTab(location = `/${this.store.getters.getLandingPage}`, title = '', makeActive = true, { incognito = false, lazyLoad = false } = {}) {
     if (!this.tabsEnabled) return null
     const tab = createCapacitorTab(this.router.resolve(location), title)
     if (lazyLoad && !makeActive) {
       tab.loadState = 'unloaded'
       tab.isLoading = false
     }
-    tab.isIncognito = incognito || (fromLink && this.store.getters.getTabIncognito(this.store.getters.getPresentedTabId))
+    tab.isIncognito = incognito
     const previous = this.currentSession()
     const session = addCapacitorTab(previous, tab, makeActive, this.store.getters.getNewTabPosition ?? 'afterCurrentInOrder')
     if (!makeActive) {
@@ -666,7 +666,8 @@ export class CapacitorTabService {
       .map(element => [element.dataset.tabId, element]))
     return session.tabs.filter(tab => {
       if (tab.id === session.activeTabId || tab.id === this.store.getters.getPresentedTabId || kept.has(tab.id) ||
-          tab.isPlaying || tabMediaCoordinator.isPlaying(tab.id) || tab.isLoading || tab.loadState !== 'loaded') return false
+          tab.isPlaying || tabMediaCoordinator.isPlaying(tab.id) || tabMediaCoordinator.holdsPlaybackService(tab.id) ||
+          tab.isLoading || tab.loadState !== 'loaded') return false
       const root = roots.get(tab.id)
       return !root?.querySelector('[contenteditable="true"]') &&
         ![...(root?.querySelectorAll('input, textarea, [role="combobox"]') ?? [])].some(input => input.tagName === 'BUTTON' || ['checkbox', 'radio', 'range'].includes(input.type)

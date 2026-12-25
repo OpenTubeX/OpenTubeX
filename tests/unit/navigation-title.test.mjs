@@ -1,56 +1,25 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
-import { computed, effectScope, nextTick, reactive, watch } from 'vue'
-import { createMemoryHistory, createRouter, START_LOCATION } from 'vue-router'
+import { nextTick, reactive } from 'vue'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import { createStore } from 'vuex'
-import { reconcilePendingTabOrder } from '../../src/renderer/tabs/pendingTabOrder.js'
-import { cloneRoute, normalizeRoute } from '../../src/renderer/tabs/routes.js'
-import { tabLifecycleService } from '../../src/renderer/tabs/TabLifecycleService.js'
-import { getRouteDerivedTitle } from '../../src/internalRoutes.js'
+import { loadModule } from '../helpers/load-module.mjs'
+import { mountComposable } from '../helpers/mount-component.mjs'
 
-const storeSource = readFileSync(new URL('../../src/renderer/store/modules/tabs.js', import.meta.url), 'utf8')
-  .replace(/^import .*\n/gm, '')
-  .replace(/^export default /m, 'const module = ')
-  .replace(/^export /gm, '')
-const navigationSource = readFileSync(new URL('../../src/renderer/tabs/TabNavigationService.js', import.meta.url), 'utf8')
-  .replace(/^import[\s\S]*?from ['"][^'"]+['"]\n/gm, '')
-  .replace(/^export default .*$/gm, '')
-  .replace(/^export /gm, '')
-const contextSource = readFileSync(new URL('../../src/renderer/tabs/TabContext.js', import.meta.url), 'utf8')
-  .replace(/^import .*\n/gm, '')
-  .replace(/^export /gm, '')
-
-function mountBrowsingTitle(t, store, navigation, fullPath = '/channel/UC-test') {
+async function mountBrowsingTitle(t, store, navigation, fullPath = '/channel/UC-test') {
   const route = reactive(navigation.resolve(fullPath))
-  const unmount = []
-  const scope = effectScope()
-  const setTitle = scope.run(() => vm.runInNewContext(`${contextSource}; useTabTitle()`, {
-    computed,
-    watch,
-    inject: key => key === 'tabRoute' ? route : key.description === 'logical-tab-id' ? 'tab' : null,
-    onBeforeUnmount: callback => unmount.push(callback),
+  const { useTabTitle, tabIdKey } = await loadModule('src/renderer/tabs/TabContext.js', {
     process: { env: { IS_ELECTRON: true, IS_NATIVE: true } },
     store,
     getTabNavigationService: () => navigation,
-  }))
-  t.after(() => {
-    unmount.forEach(callback => callback())
-    scope.stop()
-  })
+  }, { shallow: true })
+  const { bindings: setTitle, unmount } = mountComposable(useTabTitle, { tabRoute: route, [tabIdKey]: 'tab' })
+  t.after(unmount)
   return { route, setTitle }
 }
 
-function setup(viewTransitions = {}) {
-  const module = vm.runInNewContext(`${storeSource}; module`, {
-    URL,
-    URLSearchParams,
-    cloneRoute,
-    normalizeRoute,
-    DEFAULT_VIDEO_ZOOM: 1,
-    reconcilePendingTabOrder,
-  })
+async function setup(viewTransitions = {}) {
+  const { default: module } = await loadModule('src/renderer/store/modules/tabs.js')
   const store = createStore(module)
   const router = createRouter({
     history: createMemoryHistory(),
@@ -61,22 +30,13 @@ function setup(viewTransitions = {}) {
       { path: '/subscriptions', name: 'subscriptions', component: {}, meta: { title: 'Subscriptions' } },
     ],
   })
-  const Service = vm.runInNewContext(`${navigationSource}; TabNavigationService`, {
-    cloneRoute,
-    normalizeRoute,
-    tabLifecycleService,
-    nextTick,
-    START_LOCATION,
+  const { TabNavigationService } = await loadModule('src/renderer/tabs/TabNavigationService.js', {
     translateWindowTitle: title => title,
-    getRouteDerivedTitle,
     runPendingViewTransition: run => run(),
-    cancelPendingViewTransition: () => {},
-    hasPendingViewTransition: () => false,
-    getViewTransitionRequestId: () => 0,
     window: { setTimeout: () => 0, clearTimeout() {} },
     ...viewTransitions,
   })
-  const navigation = new Service(router, store)
+  const navigation = new TabNavigationService(router, store)
   store.commit('setTabsState', {
     tabs: [{
       id: 'tab',
@@ -89,7 +49,7 @@ function setup(viewTransitions = {}) {
 }
 
 test('minimizing Watch restores the loaded channel name without requiring its view to reload', async () => {
-  const { navigation, tab } = setup()
+  const { navigation, tab } = await setup()
   await navigation.push('tab', { path: '/watch/video', state: { tabTitle: 'Test video' } })
   await navigation.back('tab')
   assert.equal(tab().route.path, '/channel/UC-test')
@@ -102,7 +62,7 @@ test('minimizing Watch restores the loaded channel name without requiring its vi
 })
 
 test('a page replacing its own route keeps its title', async () => {
-  const { navigation, tab } = setup()
+  const { navigation, tab } = await setup()
   await navigation.replace('tab', { path: '/channel/UC-test', query: { tab: 'clips' } })
   assert.equal(tab().contentTitle, 'Test channel')
   assert.equal(tab().history[tab().historyIndex].title, 'Test channel')
@@ -119,7 +79,7 @@ test('a page replacing its own route keeps its title', async () => {
 })
 
 test('a Short queued behind Back does not replace the page Back reached', async () => {
-  const { navigation, tab } = setup()
+  const { navigation, tab } = await setup()
   await navigation.push('tab', '/watch/first')
   await Promise.all([
     navigation.back('tab'),
@@ -131,7 +91,7 @@ test('a Short queued behind Back does not replace the page Back reached', async 
 })
 
 test('history restores an unresolved Watch title without marking its metadata resolved', async () => {
-  const { navigation, tab } = setup()
+  const { navigation, tab } = await setup()
   await navigation.push('tab', { path: '/watch/video', state: { tabTitle: 'Test video' } })
   await navigation.push('tab', '/subscriptions')
   // Model an unresolved entry restored from a saved session.
@@ -146,8 +106,8 @@ test('history restores an unresolved Watch title without marking its metadata re
 })
 
 test('a channel finishing behind Watch cannot replace the video tab title or history', async t => {
-  const { store, navigation, tab } = setup()
-  const channel = mountBrowsingTitle(t, store, navigation)
+  const { store, navigation, tab } = await setup()
+  const channel = await mountBrowsingTitle(t, store, navigation)
   await navigation.push('tab', { path: '/watch/video', state: { tabTitle: 'Test video' } })
   channel.setTitle('Test channel')
   assert.equal(tab().contentTitle, 'Test video')
@@ -159,8 +119,8 @@ test('a channel finishing behind Watch cannot replace the video tab title or his
 })
 
 test('a retained channel title cannot carry over to a different channel', async t => {
-  const { store, navigation, tab } = setup()
-  const channel = mountBrowsingTitle(t, store, navigation)
+  const { store, navigation, tab } = await setup()
+  const channel = await mountBrowsingTitle(t, store, navigation)
   channel.setTitle('Test channel')
   await navigation.push('tab', { path: '/watch/video', state: { tabTitle: 'Test video' } })
   await navigation.push('tab', '/channel/UC-other')
@@ -173,7 +133,7 @@ test('a retained channel title cannot carry over to a different channel', async 
 
 for (const mode of ['push', 'replace']) {
   test(`${mode} to the same restored external URL preserves its resolved title and history`, async () => {
-    const { store, navigation } = setup()
+    const { store, navigation } = await setup()
     const query = { url: 'https://www.twitch.tv/videos/123456789' }
     // The main process serializes saved tab routes with URLSearchParams,
     // which escapes ':' and '/' differently from Vue Router.
@@ -191,7 +151,7 @@ for (const mode of ['push', 'replace']) {
 }
 
 test('a known title shows from the start of a navigation, and loading placeholders keep it', async t => {
-  const { store, navigation, tab } = setup()
+  const { store, navigation, tab } = await setup()
   const titles = []
   const original = navigation.setTitle.bind(navigation)
   navigation.setTitle = (tabId, title, options) => {
@@ -201,7 +161,7 @@ test('a known title shows from the start of a navigation, and loading placeholde
   await navigation.push('tab', { path: '/channel/UC-other', state: { tabTitle: 'Another channel' } })
   assert.deepEqual(titles, ['Another channel', 'Another channel'], 'the route never shows as the title')
 
-  const page = mountBrowsingTitle(t, store, navigation, '/channel/UC-other')
+  const page = await mountBrowsingTitle(t, store, navigation, '/channel/UC-other')
   page.setTitle('Twitch', { placeholder: true })
   assert.equal(tab().contentTitle, 'Another channel')
 
@@ -217,7 +177,7 @@ test('a click made while a navigation waits for its morph destination opens with
   const loads = []
   const morphed = []
   const cancelled = []
-  const { store, router, navigation, tab } = setup({
+  const { store, router, navigation, tab } = await setup({
     hasPendingViewTransition: () => !cancelled.length,
     getViewTransitionRequestId: () => requestId,
     cancelPendingViewTransition: id => cancelled.push(id),

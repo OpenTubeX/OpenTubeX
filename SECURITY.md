@@ -6,11 +6,6 @@ Security fixes are provided in the latest OpenTubeX release. Update to the
 [latest release](https://github.com/OpenTubeX/OpenTubeX/releases/latest) to receive
 them. Fixes are not backported to older releases.
 
-| Version | Supported |
-| ------- | --------- |
-| Latest release | Yes |
-| Older releases | No |
-
 Nightly builds are development previews. You can report vulnerabilities found in
 them, but individual nightly builds do not receive security updates.
 

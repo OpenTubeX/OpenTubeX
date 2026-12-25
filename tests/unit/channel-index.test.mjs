@@ -1,27 +1,12 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 import * as channelIndex from '../../src/channelIndex.js'
-import * as localSearch from '../../src/renderer/helpers/localSearch.js'
-import { DATASTORE_OPTIONS } from '../../src/datastores/datastoreOptions.js'
-import { SqliteDatastore } from '../../src/datastores/sqlite.js'
-import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
-import { createSerialQueue } from '../../src/serialQueue.js'
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const { assignChannelIndexRanks } = channelIndex
-
-// The handlers module imports the platform datastore through a bundler alias.
-// Run the actual class on an in-memory SQLite datastore.
-const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
-const start = source.indexOf('class ChannelIndex {')
-const classSource = source.slice(start, source.indexOf('\nclass ', start + 1))
-
-function createIndex(t) {
-  const store = new SqliteDatastore({ driver: createNodeSqliteDriver(':memory:'), ...DATASTORE_OPTIONS['channel-index'] })
-  t.after(() => store.driver.close())
-  return vm.runInNewContext(`${classSource}\nChannelIndex`, { db: { channelIndex: store }, Promise, createSerialQueue, ...channelIndex })
-}
+// Splits writes of far fewer items than the app, which would take seconds
+const { splitChannelIndexTabWrite } = await loadModule('src/channelIndex.js', { MAX_ITEMS_PER_WRITE: 200 })
 
 const video = (videoId, published = null, extra = {}) => ({ type: 'video', videoId, title: `Title ${videoId}`, authorId: 'UCchannel', ...(published === null ? {} : { published }), ...extra })
 
@@ -46,7 +31,7 @@ test('ranks keep a tab in order across feed refreshes, later pages and lists fro
 })
 
 test('pages placed again and again above the same saved item keep their order', async t => {
-  const Index = createIndex(t)
+  const { ChannelIndex: Index } = await loadDatastoreHandlers(t)
   const ids = Array.from({ length: 31 * 30 }, (_, index) => `v${String(1000 - index).padStart(4, '0')}`)
   // The oldest page, then the newest pages one after another down to it
   await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('oldest')], anchor: 'bottom', complete: false })
@@ -76,14 +61,8 @@ test('a tab\'s items have one order, including those that popularity-sorted list
 })
 
 test('open channel lists hear of a changed last upload even when a later part of its save fails', async () => {
-  const helperSource = (await readFile(new URL('../../src/renderer/helpers/channelIndex.js', import.meta.url), 'utf8'))
-    .replace(/^import[\s\S]*?from '[^']+'\n/gm, '')
-    .replaceAll('export function', 'function')
-    .replaceAll('export async function', 'async function')
   const announced = []
-  const { saveIndexedTab } = vm.runInNewContext(`${helperSource}\n({ saveIndexedTab })`, {
-    ...channelIndex,
-    ...localSearch,
+  const { saveIndexedTab } = await loadModule('src/renderer/helpers/channelIndex.js', {
     console: { error() {} },
     DBChannelIndexHandlers: {
       async saveTab({ part }) {
@@ -102,7 +81,7 @@ test('open channel lists hear of a changed last upload even when a later part of
 })
 
 test('saved tabs merge refreshes and pages, and a complete list removes deleted items but not hidden members-only ones', async t => {
-  const Index = createIndex(t)
+  const { ChannelIndex: Index } = await loadDatastoreHandlers(t)
   const now = Date.now()
   await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('v3', now - 3000), video('v2', now - 2000)], anchor: 'top', complete: false })
   // A channel page's later page, saved after the last item it saved before
@@ -125,14 +104,14 @@ test('saved tabs merge refreshes and pages, and a complete list removes deleted 
 })
 
 test('a tab too large for one write is saved in parts, in order, and removes only what no part saved again', async t => {
-  const Index = createIndex(t)
-  const ids = Array.from({ length: 20_005 }, (_, index) => `v${String(20_005 - index).padStart(5, '0')}`)
+  const { ChannelIndex: Index } = await loadDatastoreHandlers(t)
+  const ids = Array.from({ length: 205 }, (_, index) => `v${String(205 - index).padStart(3, '0')}`)
   await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('gone')], anchor: 'top', complete: false })
 
   for (const [tab, anchor] of [['videos', 'top'], ['shorts', 'bottom']]) {
-    const parts = channelIndex.splitChannelIndexTabWrite(ids.map(id => video(id)), anchor, true, `first-${tab}`)
+    const parts = splitChannelIndexTabWrite(ids.map(id => video(id)), anchor, true, `first-${tab}`)
     // The later save also has a newer item
-    const overlapping = channelIndex.splitChannelIndexTabWrite(['newest', ...ids].map(id => video(id)), anchor, true, `second-${tab}`)
+    const overlapping = splitChannelIndexTabWrite(['newest', ...ids].map(id => video(id)), anchor, true, `second-${tab}`)
     assert.equal(parts.length, 2)
     // Two saves of the tab whose parts interleave keep each other's items,
     // whichever finishes first
@@ -140,13 +119,13 @@ test('a tab too large for one write is saved in parts, in order, and removes onl
     assert.deepEqual(await tabOrder(Index, tab), ['newest', ...ids])
     assert.deepEqual(parts.map(part => part.complete), [false, true])
     assert.equal(typeof (await Index.getChannel('UCchannel')).channel.complete[tab], 'number')
-    const again = channelIndex.splitChannelIndexTabWrite(ids.map(id => video(id)), anchor, true, `third-${tab}`)
-    const newer = channelIndex.splitChannelIndexTabWrite(['newer', 'newest', ...ids].map(id => video(id)), anchor, true, `fourth-${tab}`)
+    const again = splitChannelIndexTabWrite(ids.map(id => video(id)), anchor, true, `third-${tab}`)
+    const newer = splitChannelIndexTabWrite(['newer', 'newest', ...ids].map(id => video(id)), anchor, true, `fourth-${tab}`)
     for (const part of [again[0], newer[0], newer[1], again[1]]) await Index.saveTab({ channelId: 'UCchannel', tab, ...part })
     assert.deepEqual(await tabOrder(Index, tab), ['newer', 'newest', ...ids])
 
     // Parts after ones that expired, as after sleep, can't tell what those saved and remove nothing
-    const late = channelIndex.splitChannelIndexTabWrite(ids.slice(0, 20_001).map(id => video(id)), anchor, true, `late-${tab}`)
+    const late = splitChannelIndexTabWrite(ids.slice(0, 201).map(id => video(id)), anchor, true, `late-${tab}`)
     await Index.saveTab({ channelId: 'UCchannel', tab, ...late[0] })
     Index.batches.clear()
     await Index.saveTab({ channelId: 'UCchannel', tab, ...late[1] })
@@ -155,9 +134,9 @@ test('a tab too large for one write is saved in parts, in order, and removes onl
 })
 
 test('a save in three parts whose first part expired removes nothing', async t => {
-  const Index = createIndex(t)
-  const ids = Array.from({ length: 40_000 }, (_, index) => `v${String(40_000 - index).padStart(5, '0')}`)
-  const parts = channelIndex.splitChannelIndexTabWrite(ids.map(id => video(id)), 'top', true, 'batch')
+  const { ChannelIndex: Index } = await loadDatastoreHandlers(t)
+  const ids = Array.from({ length: 400 }, (_, index) => `v${String(400 - index).padStart(3, '0')}`)
+  const parts = splitChannelIndexTabWrite(ids.map(id => video(id)), 'top', true, 'batch')
   assert.equal(parts.length, 3)
   await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', ...parts[0] })
   Index.batches.clear()
@@ -165,7 +144,7 @@ test('a save in three parts whose first part expired removes nothing', async t =
   assert.deepEqual(await tabOrder(Index), ids)
 
   // Clearing the storage during a save leaves the rest of it incomplete
-  const cleared = channelIndex.splitChannelIndexTabWrite(ids.slice(0, 20_001).map(id => video(id)), 'top', true, 'cleared')
+  const cleared = splitChannelIndexTabWrite(ids.slice(0, 201).map(id => video(id)), 'top', true, 'cleared')
   await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', ...cleared[0] })
   await Index.deleteAll()
   await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', ...cleared[1] })
@@ -173,7 +152,7 @@ test('a save in three parts whose first part expired removes nothing', async t =
 })
 
 test('the videos of a channel include those only its playlists list, and partial playlists keep complete ones', async t => {
-  const Index = createIndex(t)
+  const { ChannelIndex: Index } = await loadDatastoreHandlers(t)
   await Index.saveChannel({ channelId: 'UCchannel', name: 'Channel', tabs: ['videos', 'playlists'] })
   await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('listed')], anchor: 'top', complete: false })
   const playlistVideos = [video('listed'), video('unlisted', null, { liveNow: true }), { ...video('other'), authorId: 'UCother' }]
@@ -207,7 +186,7 @@ test('the videos of a channel include those only its playlists list, and partial
 })
 
 test('a premiere or stream takes its release date once it is out', async t => {
-  const Index = createIndex(t)
+  const { ChannelIndex: Index } = await loadDatastoreHandlers(t)
   const now = Date.now()
   await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('old', now - 5000), video('premiere', now + 60_000, { isUpcoming: true })], anchor: 'top', complete: false })
   const released = { channelId: 'UCchannel', tab: 'videos', items: [video('premiere', now - 1000), video('old', now - 4000)], anchor: 'top', complete: false }
@@ -236,28 +215,11 @@ test('writes from windows are checked before the main process stores them', () =
   assert.equal(channelIndex.isChannelIndexPlaylistWrite({ playlistId: 'PL1', channelId: null, videos: [null], complete: true }), false)
 })
 
-async function loadModule(path, names, context) {
-  const moduleSource = (await readFile(new URL(path, import.meta.url), 'utf8'))
-    .replace(/^import[\s\S]*?from '[^']+'\n/gm, '')
-    .replaceAll(/^export (async function|function|const|class)/gm, '$1')
-  return vm.runInNewContext(`${moduleSource}\n({ ${names.join(', ')} })`, context)
-}
-
-const crawler = () => loadModule('../../src/renderer/helpers/channelIndexCrawler.js', ['walkChannelIndexTab', 'channelRequests', 'nextChannelToIndex'], {
-  ...channelIndex,
-  AbortController,
-  setTimeout: (...args) => setTimeout(...args),
-  clearTimeout: (...args) => clearTimeout(...args),
-})
+const crawler = () => loadModule('src/renderer/helpers/channelIndexCrawler.js')
 
 test('the background indexer saves a tab while it loads it, so an interrupted walk keeps its pages', async t => {
-  const Index = createIndex(t)
-  const { createIndexedTabWriter } = await loadModule('../../src/renderer/helpers/channelIndex.js', ['createIndexedTabWriter'], {
-    ...channelIndex,
-    ...localSearch,
-    DBChannelIndexHandlers: Index,
-    console: { error() {} },
-  })
+  const { ChannelIndex: Index } = await loadDatastoreHandlers(t)
+  const { createIndexedTabWriter } = await loadModule('src/renderer/helpers/channelIndex.js', { DBChannelIndexHandlers: Index })
   const { walkChannelIndexTab } = await crawler()
   await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('gone')], anchor: 'top', complete: false })
   const ids = Array.from({ length: 700 }, (_, index) => `v${String(700 - index).padStart(3, '0')}`)

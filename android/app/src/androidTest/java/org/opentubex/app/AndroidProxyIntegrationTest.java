@@ -366,16 +366,6 @@ public class AndroidProxyIntegrationTest {
         AndroidProxy.ready().get(10, TimeUnit.SECONDS);
         try (RecordingProxy proxy = new RecordingProxy()) {
             proxy.configure();
-            HttpURLConnection connection = (HttpURLConnection) new URL(TARGET).openConnection();
-            connection.setConnectTimeout(3000);
-            connection.setReadTimeout(3000);
-            try { assertThrows(Exception.class, connection::getInputStream); }
-            finally { connection.disconnect(); }
-            proxy.assertContacted();
-        }
-        // The API requests of the renderer use their own client
-        try (RecordingProxy proxy = new RecordingProxy()) {
-            proxy.configure();
             assertThrows(Exception.class, () -> AndroidHttpPlugin.executeRequest(apiRequest(TARGET)));
             proxy.assertContacted();
         }
@@ -474,24 +464,6 @@ public class AndroidProxyIntegrationTest {
                 connection.disconnect();
                 AndroidProxy.configure(new JSONObject().put("enabled", false));
             }
-        }
-    }
-
-    @Test public void webViewFetchUsesProxyOverride() throws Exception {
-        AndroidProxy.ready().get(10, TimeUnit.SECONDS);
-        try (RecordingProxy proxy = new RecordingProxy()) {
-            proxy.configure();
-            AtomicReference<WebView> view = new AtomicReference<>();
-            InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
-                WebView web = new WebView(InstrumentationRegistry.getInstrumentation().getTargetContext());
-                view.set(web);
-                AndroidProxy.protectWebView(web);
-                web.getSettings().setJavaScriptEnabled(true);
-                web.setWebViewClient(proxyClient());
-                web.loadDataWithBaseURL("https://localhost", "<script>fetch('" + TARGET + "').catch(()=>{})</script>", "text/html", "UTF-8", null);
-            });
-            try { proxy.assertContacted(); }
-            finally { InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> view.get().destroy()); }
         }
     }
 

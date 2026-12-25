@@ -1,26 +1,19 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
-import vm from 'node:vm'
 import test from 'node:test'
-import { computed, reactive, ref } from 'vue'
+import { nextTick, reactive, ref } from 'vue'
 
-import { connectPlayerScope, playerStatement } from '../helpers/player-source.mjs'
-
-const sponsorBlockSource = await readFile(new URL('../../src/renderer/components/FtShakaVideoPlayer/opentubex/useSponsorBlockPlayback.js', import.meta.url), 'utf8')
-const expression = ['const showOfflineMessage = computed(', 'const showConnectionWaitMessage = computed('].map(playerStatement).join('\n')
+import { runPlayerComposables } from '../helpers/player-composables.mjs'
 
 test('SponsorBlock refresh waits for connectivity and pending votes', async () => {
-  const start = sponsorBlockSource.indexOf('  async function refreshSponsorBlockInfo() {')
-  const end = sponsorBlockSource.indexOf('  async function refreshSponsorBlockContributionStats()', start)
   const props = { offline: true }
   const pendingVote = ref(null)
   let refreshes = 0
-  const refresh = vm.runInNewContext(`${sponsorBlockSource.slice(start, end)}\nrefreshSponsorBlockInfo`, connectPlayerScope({
+  const { refreshSponsorBlockInfo: refresh } = await runPlayerComposables(['useSponsorBlockPlayback'], {
     props,
-    sponsorBlockEnableSubmission: ref(false),
     sponsorBlockVotePending: pendingVote,
-    setupSponsorBlock: async () => { refreshes++ }
-  }))
+    skippedSponsorBlockSegments: ref([]),
+    setupSponsorBlock: async () => { refreshes++ },
+  })
   await refresh()
   assert.equal(refreshes, 0)
   props.offline = false
@@ -32,12 +25,16 @@ test('SponsorBlock refresh waits for connectivity and pending votes', async () =
   assert.equal(refreshes, 1)
 })
 
-test('offline warning stays hidden while seeking downloaded audio media', () => {
+test('offline warning stays hidden while seeking downloaded audio media', async () => {
   const props = reactive({ localFilePlayback: true, format: 'audio' })
-  const isOffline = ref(true)
   const isBuffering = ref(false)
   const mediaWaiting = ref(false)
-  const visible = vm.runInNewContext(`${expression}\nshowOfflineMessage`, connectPlayerScope({ computed, props, isOffline, isBuffering, mediaWaiting }))
+  const { isOffline, showOfflineMessage: visible } = await runPlayerComposables(['useConnectionStatus'], {
+    props,
+    isBuffering,
+    mediaWaiting,
+    navigator: { onLine: false },
+  })
   assert.equal(visible.value, false)
   isBuffering.value = true
   assert.equal(visible.value, false, 'local seeking must not show a network warning')
@@ -53,33 +50,28 @@ test('offline warning stays hidden while seeking downloaded audio media', () => 
 })
 
 for (const [loaded, loading] of [[false, false], [true, false], [false, true]]) {
-  test(`reconnecting SponsorBlock ${loaded ? 'reuses loaded segments and decisions' : loading ? 'keeps the pending request' : 'initializes missing segments'}`, () => {
-    let change
+  test(`reconnecting SponsorBlock ${loaded ? 'reuses loaded segments and decisions' : loading ? 'keeps the pending request' : 'initializes missing segments'}`, async () => {
     let setups = 0
     let schedules = 0
     const restored = []
-    const helperStart = sponsorBlockSource.indexOf('  function syncSponsorBlockPlaybackState()')
-    const helper = sponsorBlockSource.slice(helperStart, sponsorBlockSource.indexOf('  async function refreshSponsorBlockInfo()', helperStart))
-    vm.runInNewContext(`${helper}\n${playerStatement('watch(useSponsorBlock, enabled => {')}`, connectPlayerScope({
-      watch: (_source, callback) => { change = callback },
-      useSponsorBlock: ref(true),
+    const useSponsorBlock = ref(false)
+    await runPlayerComposables(['useSponsorBlockPlayback', 'useSponsorBlockSegments'], {
+      useSponsorBlock,
       sponsorBlockLoadedVideoId: loaded ? 'video' : null,
       sponsorBlockInfoLoading: ref(loading),
       props: { videoId: 'video', sponsorBlockAutoSkipDisabled: false },
       video: ref({ currentTime: 42, paused: true }),
       sponsorBlockSegments: [{}],
+      sponsorSkips: ref({ seekBar: [] }),
       canSeek: () => true,
       syncPromptSponsorBlockSegments: time => restored.push(['prompt', time]),
       updateSponsorBlockHighlightState: time => restored.push(['highlight', time]),
       syncSponsorBlockMuteSegments: (time, enabled) => restored.push(['mute', time, enabled]),
       setupSponsorBlock: () => { setups++ },
       scheduleSponsorBlockSkip() { schedules++ },
-      closeSponsorBlockInfo() {},
-      sponsorBlockMuteController: { reset() {} },
-      clearSponsorBlockMuteSegments() {},
-      cancelSponsorBlockSkipSchedule() {},
-    }))
-    change(true)
+    })
+    useSponsorBlock.value = true
+    await nextTick()
     assert.equal(setups, loaded || loading ? 0 : 1)
     assert.equal(schedules, loaded ? 1 : 0)
     assert.deepEqual(restored, loaded ? [['prompt', 42], ['highlight', 42], ['mute', 42, true]] : [])
@@ -89,73 +81,54 @@ for (const [loaded, loading] of [[false, false], [true, false], [false, true]]) 
 test('a stale SponsorBlock response cannot finish the current request for first', async () => {
   const requests = []
   const props = { videoId: 'first' }
-  const loading = ref(false)
-  const harness = vm.runInNewContext(`
-    let sponsorBlockLoadedVideoId = null;
-    let sponsorBlockRequestGeneration = 0;
-    ${playerStatement('async function setupSponsorBlock(')}
-    ({ setupSponsorBlock, loaded: () => sponsorBlockLoadedVideoId })
-  `, connectPlayerScope({
+  const harness = await runPlayerComposables(['useSponsorBlockSegments'], {
     props,
-    sponsorBlockInfoLoading: loading,
-    sponsorBlockInfoSegments: ref([]),
-    hasSponsorBlockMusicOfftopicSegment: ref(false),
     resetSponsorBlockPlaybackState() {},
     emitSponsorBlockInfoState() {},
     getSponsorBlockSegments: () => new Promise(resolve => requests.push(resolve)),
-    SPONSORBLOCK_INFO_CATEGORIES: [],
-    SPONSORBLOCK_INFO_ACTION_TYPES: [],
     ui: null,
     player: null,
-  }))
+  })
+  const loading = harness.sponsorBlockInfoLoading
   const first = harness.setupSponsorBlock()
   props.videoId = 'first'
   const second = harness.setupSponsorBlock()
   requests[0]({ segments: [], averageDuration: 0 })
   await first
   assert.equal(loading.value, true, 'the stale response must not finish the newer pending request')
-  assert.equal(harness.loaded(), null)
+  assert.equal(harness.sponsorBlockLoadedVideoId, null)
   requests[1]({ segments: [], averageDuration: 0 })
   await second
   assert.equal(loading.value, false)
-  assert.equal(harness.loaded(), 'first')
+  assert.equal(harness.sponsorBlockLoadedVideoId, 'first')
 })
 
 for (const [change, hasSegments] of [['none', false], ['none', true], ['video', false], ['generation', true]]) {
   test(`SponsorBlock refetch with ${hasSegments ? 'segments' : 'no segments'} handles ${change} change`, async () => {
-    const start = sponsorBlockSource.indexOf('  async function refetchSponsorBlockSegmentsWhenNotFound() {')
-    const end = sponsorBlockSource.indexOf('  function resetSponsorBlockPlaybackState()', start)
     let respond
     const effects = []
     const originalSegments = []
     const info = ref(originalSegments)
-    const context = vm.createContext(connectPlayerScope({
-      props: { videoId: 'first' },
+    const props = { videoId: 'first' }
+    const player = await runPlayerComposables(['useSponsorBlockPlayback', 'useSponsorBlockSegments'], {
+      props,
       sponsorBlockRequestGeneration: 1,
-      getRequestGeneration: () => context.sponsorBlockRequestGeneration,
       getSponsorBlockSegments: videoId => {
         assert.equal(videoId, 'first')
         return new Promise(resolve => { respond = resolve })
       },
-      SPONSORBLOCK_INFO_CATEGORIES: [],
-      SPONSORBLOCK_INFO_ACTION_TYPES: [],
-      SPONSORBLOCK_PLAYBACK_ACTION_TYPES: ['skip'],
       sponsorSkips: ref({ seekBar: ['sponsor'] }),
-      getUi: () => ({}),
-      getPlayer: () => ({}),
+      ui: {},
+      player: {},
       sponsorBlockInfoSegments: info,
-      setSegments() {},
-      setAverageVideoDuration() {},
-      hasSponsorBlockMusicOfftopicSegment: ref(false),
       refreshSponsorBlockMarkers: () => effects.push('markers'),
       syncSponsorBlockPlaybackState: () => effects.push('sync'),
       scheduleSponsorBlockNotFoundRefetch: () => effects.push('retry'),
       emitSponsorBlockInfoState: () => effects.push('emit'),
-    }))
-    const refetch = vm.runInContext(`${sponsorBlockSource.slice(start, end)}\nrefetchSponsorBlockSegmentsWhenNotFound`, context)
-    const pending = refetch()
-    if (change === 'video') context.props.videoId = 'second'
-    if (change === 'generation') context.sponsorBlockRequestGeneration++
+    })
+    const pending = player.sponsorBlockPlayback.refetchSponsorBlockSegmentsWhenNotFound()
+    if (change === 'video') props.videoId = 'second'
+    if (change === 'generation') player.sponsorBlockRequestGeneration++
     const segments = hasSegments ? [{ category: 'sponsor', actionType: 'skip' }] : []
     respond({ segments, averageDuration: 100 })
     await pending
@@ -164,18 +137,14 @@ for (const [change, hasSegments] of [['none', false], ['none', true], ['video', 
   })
 }
 
-test('temporary offline cleanup preserves manual SponsorBlock mute decisions', () => {
-  const start = sponsorBlockSource.indexOf('  function clearSponsorBlockMuteSegments(')
-  const end = sponsorBlockSource.indexOf('\n  }', start) + '\n  }'.length
+test('temporary offline cleanup preserves manual SponsorBlock mute decisions', async () => {
   const manuallyMuted = new Set(['manual'])
   const doNotMute = new Set(['unmuted'])
-  const clear = vm.runInNewContext(`${sponsorBlockSource.slice(start, end)}\nclearSponsorBlockMuteSegments`, connectPlayerScope({
+  const { clearSponsorBlockMuteSegments: clear } = await runPlayerComposables(['useSponsorBlockPlayback'], {
     manuallyMutedSponsorBlockSegments: manuallyMuted,
     sponsorBlockDoNotMuteSegments: doNotMute,
-    notifiedSponsorBlockMuteSegments: new Set(),
     skippedSponsorBlockSegments: ref([]),
-    sponsorBlockMuteController: { setSourceActive() {} },
-  }))
+  })
   clear(true)
   assert.equal(manuallyMuted.has('manual'), true)
   assert.equal(doNotMute.has('unmuted'), true)

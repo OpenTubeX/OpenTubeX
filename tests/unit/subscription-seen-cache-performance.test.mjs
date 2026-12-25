@@ -34,12 +34,10 @@ test('refreshing a channel does not rescan seen state in unchanged channels', ()
   const feed = computed(() => applySubscriptionSeenVideosToCache(cache, marks))
   const unchanged = feed.value[1]
   reads = 0
-  const start = performance.now()
   for (let refresh = 0; refresh < 80; refresh++) {
     cache[0] = { videos: [{ videoId: 'refreshed', title: String(refresh) }] }
     assert.equal(feed.value[0].videos[0].title, String(refresh))
   }
-  console.log(JSON.stringify({ elapsedMs: performance.now() - start, unchangedVideoReads: reads }))
   assert.equal(reads, 0, 'unchanged channels must not be scanned after each response')
   assert.equal(feed.value[1], unchanged)
 })

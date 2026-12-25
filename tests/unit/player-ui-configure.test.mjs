@@ -1,25 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import vm from 'node:vm'
-import { computed, nextTick, reactive, ref, watch } from 'vue'
+import { nextTick, reactive, ref } from 'vue'
 
 import { getDefaultPlayerMenuControls } from '../../src/renderer/helpers/playerMenuControls.js'
-import { CONTROL_BAR_BUTTON_DEFINITIONS, DEFAULT_CONTROL_BAR_BUTTONS, getRemovedControlBarButtons } from '../../src/renderer/helpers/controlBarButtons.js'
-import { connectPlayerScope, playerStatement } from '../helpers/player-source.mjs'
+import { DEFAULT_CONTROL_BAR_BUTTONS } from '../../src/renderer/helpers/controlBarButtons.js'
+import { runPlayerComposables } from '../helpers/player-composables.mjs'
 
-const configureSource = [
-  'const OVERFLOW_MENU_BUTTON_SELECTOR =',
-  'function getBigButtons(',
-  'function isDoubleClickForFullscreenEnabled(',
-  'const uiConfig = computed(',
-  'function configureUI(',
-  'function configurePlayerControls(',
-  'function applyUIConfiguration(',
-  'watch(uiConfig, ',
-  'watch(hasLoaded, (loaded) => {',
-].map(playerStatement).join('\n')
-
-function setupPlayer({ theatrePossible = true, useSponsorBlock = true } = {}) {
+async function setupPlayer({ theatrePossible = true, useSponsorBlock = true } = {}) {
   const configureCalls = []
   const props = reactive({
     chapters: [],
@@ -34,71 +21,25 @@ function setupPlayer({ theatrePossible = true, useSponsorBlock = true } = {}) {
     canSkipNext: false,
     playbackEngine: 'built-in',
   })
-  const context = vm.createContext(connectPlayerScope({
+  const context = await runPlayerComposables(['usePlayerUiConfiguration'], {
     props,
-    emit() {},
-    onActivated() {},
-    computed,
-    watch,
-    nextTick,
-    process: { env: {} },
     document: { pictureInPictureEnabled: false },
-    requestAnimationFrame: callback => callback(),
-    shaka: { util: { FakeEvent: class {} } },
-    TrackLabelFormat: { LABEL: 'label', LANGUAGE: 'language', LANGUAGE_ROLE: 'language-role' },
-    CAPTION_FONT_FAMILIES: {},
-    removeFromArrayIfExists(array, element) {
-      const index = array.indexOf(element)
-      if (index !== -1) array.splice(index, 1)
-    },
-    isMobilePlayer: () => false,
-    hasTouchScreen: () => false,
-    hasCoarsePointer: () => false,
-    DEFAULT_CONTROL_BAR_BUTTONS,
-    CONTROL_BAR_BUTTON_DEFINITIONS,
-    getRemovedControlBarButtons,
     store: { getters: { getControlBarButtons: DEFAULT_CONTROL_BAR_BUTTONS, getHiddenPlayerMenuControls: [], getPlayerMenuControls: getDefaultPlayerMenuControls(false) } },
     isLive: ref(false),
+    localCaptions: ref([]),
     onlyUseOverFlowMenu: ref(false),
     displayVideoPlayButton: ref(true),
-    contextMenuElements: ref(['ft_loop']),
     hasMultipleAudioTracks: ref(false),
     seekingIsPossible: ref(true),
-    seekHistoryAvailable: ref(false),
-    useVrMode: ref(false),
-    useQuickPlaybackSpeedBar: ref(false),
-    enableScreenshot: ref(false),
-    enableTimestampNotes: ref(false),
     useSponsorBlock: ref(useSponsorBlock),
-    audioOnlyMedia: ref(false),
-    audioPlayerMode: ref(false),
-    videoZoomPossible: ref(false),
     volumeBoostPossible: true,
-    showLightsOffToggle: ref(false),
-    showHideVideoToggle: ref(false),
-    mirrorVideoPossible: ref(false),
-    rotateVideoPossible: ref(false),
-    showRotateScreenButton: ref(false),
-    showMonoAudioToggle: ref(false),
-    showMusicModeToggle: ref(false),
-    showSkipSilenceButton: ref(false),
-    voiceOverTranslationAvailable: ref(false),
-    disableAbRepeat: ref(false),
-    shakaFullscreenOnRotationEnabled: ref(false),
-    androidFullscreenHost: null,
-    container: ref({ querySelector: () => null }),
+    isMobilePlayer: () => false,
+    container: ref(null),
     maxVideoPlaybackRate: ref(3),
-    getPlaybackRatePresets: () => [1],
-    PLAYBACK_RATE_SLIDER_MIN: 0.1,
-    PLAYBACK_RATE_SLIDER_STEP: 0.05,
-    defaultSkipInterval: ref(5),
     video: ref({ muted: false, volume: 1 }),
     hasLoaded: ref(false),
-    pendingUiReconfigure: false,
-    appliedUiConfigKey: '',
     // The player has registered its controls, as it has before its first configureUI(true)
     hasOwnControls: () => true,
-    isRebuildingControls: () => false,
     rebuildOwnControls: rebuild => rebuild(),
     showPlaybackRateControls: ref(true),
     ui: {
@@ -107,14 +48,8 @@ function setupPlayer({ theatrePossible = true, useSponsorBlock = true } = {}) {
     },
     player: {},
     getFocusedControlPath: () => null,
-    restoreControlFocus() {},
-    registerMediaSessionHandlers() {},
-    syncPlayPauseControlIcons() {},
-    syncMuteControlIcons() {},
-    syncPipToggleState() {},
     fadeInControls() {},
-  }))
-  vm.runInContext(configureSource, context)
+  })
   context.configureUI(true)
   return { context, props, configureCalls }
 }
@@ -130,7 +65,7 @@ async function load(context, { multipleAudioTracks = false } = {}) {
 const chapters = [{ title: 'Intro', startSeconds: 0 }, { title: 'Main', startSeconds: 60 }]
 
 test('chapters arriving before or after load do not rebuild the controls', async () => {
-  const { context, props, configureCalls } = setupPlayer()
+  const { context, props, configureCalls } = await setupPlayer()
   props.chapters = chapters
   await nextTick()
   await load(context)
@@ -144,7 +79,7 @@ test('chapters arriving before or after load do not rebuild the controls', async
 })
 
 test('the chapters control stays registered in the overflow-only layout', async () => {
-  const { context, configureCalls } = setupPlayer()
+  const { context, configureCalls } = await setupPlayer()
   context.onlyUseOverFlowMenu.value = true
   await load(context)
   assert.equal(configureCalls.length, 2)
@@ -152,7 +87,7 @@ test('the chapters control stays registered in the overflow-only layout', async 
 })
 
 test('deferred and load-time reconfigures coalesce into one rebuild', async () => {
-  const { context, props, configureCalls } = setupPlayer()
+  const { context, props, configureCalls } = await setupPlayer()
   // A real layout change before the player has loaded is deferred.
   context.onlyUseOverFlowMenu.value = true
   props.chapters = chapters
@@ -162,14 +97,14 @@ test('deferred and load-time reconfigures coalesce into one rebuild', async () =
 
   await load(context, { multipleAudioTracks: true })
   assert.equal(configureCalls.length, 2, 'loading should flush the pending change and the audio track label change together')
-  assert.equal(configureCalls[1].trackLabelFormat, 'label')
+  assert.equal(configureCalls[1].trackLabelFormat, 3, 'Shaka\'s LABEL format')
   assert.equal(context.pendingUiReconfigure, false)
 })
 
 test('an unchanged configuration does not rebuild the controls', async () => {
   // The theatre button condition still reads the chapter count here, so the
   // computed reruns, but its output stays the same while SponsorBlock is on.
-  const { context, props, configureCalls } = setupPlayer({ theatrePossible: false })
+  const { context, props, configureCalls } = await setupPlayer({ theatrePossible: false })
   await load(context)
   props.chapters = chapters
   // Toggling autoplay changes this, and the skip buttons hide themselves.
@@ -179,10 +114,10 @@ test('an unchanged configuration does not rebuild the controls', async () => {
 })
 
 test('a real configuration change after load still rebuilds once', async () => {
-  const { context, configureCalls } = setupPlayer()
+  const { context, configureCalls } = await setupPlayer()
   await load(context)
   context.displayVideoPlayButton.value = false
   await nextTick()
   assert.equal(configureCalls.length, 2)
-  assert.deepEqual([...configureCalls[1].bigButtons], [])
+  assert.deepEqual(configureCalls[1].bigButtons, [])
 })

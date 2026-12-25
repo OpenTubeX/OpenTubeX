@@ -1,43 +1,23 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
+import { DRAG_HOLD_DELAY } from '../../src/renderer/helpers/pointerHold.js'
+import { mountPhoneTabSwitcher } from '../helpers/phone-tab-switcher.mjs'
 
-const source = readFileSync(new URL('../../src/renderer/components/TabBar/CapacitorPhoneTabSwitcher.vue', import.meta.url), 'utf8')
-const functions = ['startTabGesture', 'moveTabGesture', 'finishTabGesture', 'finishTabTouch', 'cancelTabGesture', 'activateTab']
-  .map(name => source.slice(source.indexOf(`function ${name}(`), source.indexOf('\n}', source.indexOf(`function ${name}(`)) + 2))
-  .map(fn => fn.includes('await ') ? `async ${fn}` : fn).join('\n')
-
-function harness() {
+async function harness() {
   let now = 0
   const activated = []
   const touchSequence = []
   const target = { dataset: { tabId: 'tab' }, setPointerCapture() {} }
-  const context = vm.createContext({
-    selecting: { value: false },
-    dragSettling: { value: false },
-    pendingSwipeCloses: new Map(),
-    swipeElement: null,
-    drag: {},
-    swipe: {},
-    tabs: { value: [{ id: 'tab' }] },
-    tabHold: null,
-    DRAG_HOLD_DELAY: 400,
-    startPointerHold: () => ({ cancel() {} }),
-    activatedTouchPointerId: null,
-    pendingTouchTabId: null,
-    window: { setTimeout: () => 1 },
+  const { bindings: context } = await mountPhoneTabSwitcher({
+    window: { setTimeout: () => 1, clearTimeout() {} },
     performance: { now: () => now },
-    resetTabDrag() { Object.assign(context.drag, { tabId: null, pointerId: null, ready: false, moved: false }); context.tabHold = null },
-    resetTabSwipe() { Object.assign(context.swipe, { suppressClick: false, dragging: false }) },
-    moveTabSwipe() {},
-    finishTabSwipe() {},
-    cancelTabSwipe() {},
-    scheduleSwipeReset() {},
-    activateTabAction: async id => { touchSequence.push('activate'); activated.push(id) },
-  })
-  const thresholds = source.match(/const TAB_MOVE_THRESHOLD = .*/)[0]
-  vm.runInContext(`${thresholds}\n${functions}`, context)
+    DRAG_HOLD_DELAY,
+    startPointerHold: () => ({ cancel() {} }),
+    useCapacitorTabActions: () => ({
+      selecting: { value: false },
+      activateTab: async id => { touchSequence.push('activate'); activated.push(id) },
+    }),
+  }, { getters: { getTabs: [{ id: 'tab' }] } })
   const event = (overrides = {}) => ({
     pointerId: 41,
     pointerType: 'touch',
@@ -48,14 +28,14 @@ function harness() {
     detail: 1,
     preventDefault() {},
     target: { closest: selector => selector === '.capacitorPhoneTabTarget' ? target : null },
-    currentTarget: { getBoundingClientRect: () => ({ width: 200 }) },
+    currentTarget: { getBoundingClientRect: () => ({ width: 200 }), setPointerCapture() {}, setAttribute() {}, removeAttribute() {}, style: { setProperty() {}, removeProperty() {} } },
     ...overrides,
   })
   return { context, activated, touchSequence, event, advance: value => { now += value } }
 }
 
 test('a short card touch cancels the native click before selecting and activates once', async () => {
-  const { context, activated, touchSequence, event, advance } = harness()
+  const { context, activated, touchSequence, event, advance } = await harness()
   context.startTabGesture(event(), 'tab')
   advance(85)
   context.finishTabGesture(event())
@@ -70,8 +50,8 @@ test('a short card touch cancels the native click before selecting and activates
 })
 
 for (const kind of ['move', 'cancel', 'hold', 'mouse', 'release outside']) {
-  test(`${kind} is not a short touch activation`, () => {
-    const { context, activated, event, advance } = harness()
+  test(`${kind} is not a short touch activation`, async () => {
+    const { context, activated, event, advance } = await harness()
     context.startTabGesture(event(), 'tab')
     if (kind === 'move') context.moveTabGesture(event({ clientX: 150 }))
     if (kind === 'cancel') context.cancelTabGesture()

@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { compileFunction } from 'node:vm'
 import { Parser, YTNodes } from 'youtubei.js'
 import { createLocalFeedParsers } from '../../src/renderer/helpers/api/local-feed-parsers.js'
 import { COMMENT_SORT_TOP, FLAT_REPLY_RENDERING_PRIORITY, getCommentsContinuation, getTimedCommentPayloads, normalizeCommentFetchResponse, normalizeCommentResponse, parseLocalCommentImageAttachment } from '../../src/renderer/helpers/api/local-comment-response.js'
+import { loadLocalApi } from '../helpers/local-api.mjs'
 
 const { parseLocalTextRuns } = createLocalFeedParsers(() => false)
 
@@ -225,24 +224,12 @@ test('pairs Timed comments with their video time and skips the welcome and end m
   assert.equal(getTimedCommentPayloads({}).length, 0)
 })
 
-const localSource = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
-/** @param {RegExp} start */
-function declarationSource(start) {
-  const index = localSource.search(start)
-  assert.notEqual(index, -1, String(start))
-  return localSource.slice(index, localSource.indexOf('\n}\n', index) + 2).replace(/^export /, '')
-}
-
 /** @param {(attempt: number) => Response} answer */
-function refusedCommentsFetch(answer) {
+async function refusedCommentsFetch(answer) {
   const attempts = []
-  const { fetchRetryingRefusedComments, CommentsRefusedError, retries } = compileFunction(
-    `${localSource.match(/^const REFUSED_COMMENT_REQUEST_RETRIES = .+$/m)[0]}
-${declarationSource(/^export class CommentsRefusedError /m)}
-${declarationSource(/^async function fetchRetryingRefusedComments\(/m)}
-return { fetchRetryingRefusedComments, CommentsRefusedError, retries: REFUSED_COMMENT_REQUEST_RETRIES }`,
-    ['localApiFetch']
-  )(async input => { attempts.push(input); return answer(attempts.length) })
+  const { fetchRetryingRefusedComments, CommentsRefusedError, REFUSED_COMMENT_REQUEST_RETRIES: retries } = await loadLocalApi({
+    localApiFetch: async input => { attempts.push(input); return answer(attempts.length) },
+  })
   return { fetch: fetchRetryingRefusedComments, CommentsRefusedError, attempts, retries }
 }
 
@@ -250,16 +237,16 @@ const NEXT_URL = 'https://www.youtube.com/youtubei/v1/next?prettyPrint=false'
 const sorryPage = () => new Response('<html><title>Sorry...</title></html>', { status: 403, headers: { 'content-type': 'text/html; charset=UTF-8' } })
 
 test('explains comment requests that YouTube keeps refusing with its unusual traffic page', async () => {
-  const refused = refusedCommentsFetch(sorryPage)
+  const refused = await refusedCommentsFetch(sorryPage)
   assert.ok(refused.retries > 0)
   await assert.rejects(refused.fetch(NEXT_URL), refused.CommentsRefusedError)
   assert.equal(refused.attempts.length, refused.retries + 1)
 
-  const answered = refusedCommentsFetch(attempt => attempt <= refused.retries ? sorryPage() : Response.json({}))
+  const answered = await refusedCommentsFetch(attempt => attempt <= refused.retries ? sorryPage() : Response.json({}))
   assert.equal((await answered.fetch(NEXT_URL)).status, 200)
   assert.equal(answered.attempts.length, refused.retries + 1)
 
   // Innertube's own JSON errors reach youtubei.js, which reports them
-  const innertubeError = refusedCommentsFetch(() => Response.json({ error: { code: 403 } }, { status: 403 }))
+  const innertubeError = await refusedCommentsFetch(() => Response.json({ error: { code: 403 } }, { status: 403 }))
   assert.equal((await innertubeError.fetch(NEXT_URL)).status, 403)
 })

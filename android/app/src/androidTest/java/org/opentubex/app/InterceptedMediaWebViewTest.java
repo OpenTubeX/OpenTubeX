@@ -1,7 +1,7 @@
 package org.opentubex.app;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.opentubex.app.WebViewTestHelper.evaluate;
 
 import android.webkit.WebView;
 import android.webkit.WebResourceRequest;
@@ -11,8 +11,6 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import java.io.ByteArrayInputStream;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import org.json.JSONArray;
 import org.junit.Test;
@@ -84,24 +82,7 @@ public class InterceptedMediaWebViewTest {
         }
     }
 
-    private static String evaluate(WebView view, String script) throws Exception {
-        AtomicReference<String> result = new AtomicReference<>();
-        CountDownLatch done = new CountDownLatch(1);
-        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> view.evaluateJavascript(script, value -> {
-            result.set(value);
-            done.countDown();
-        }));
-        assertTrue("WebView responds", done.await(15, TimeUnit.SECONDS));
-        return result.get();
-    }
-
     private static void await(WebView view, String condition) throws Exception {
-        long deadline = android.os.SystemClock.uptimeMillis() + 15000;
-        while (android.os.SystemClock.uptimeMillis() < deadline) {
-            if ("true".equals(evaluate(view, condition))) return;
-            Thread.sleep(100);
-        }
-        throw new AssertionError("Media condition failed: " + condition + "; " + evaluate(view,
-            "JSON.stringify({type:window.mediaType,state:document.querySelector('video')?.readyState,network:document.querySelector('video')?.networkState,error:document.querySelector('video')?.error?.code,message:document.querySelector('video')?.error?.message})"));
+        WebViewTestHelper.await(view, condition, 15000, "JSON.stringify({type:window.mediaType,state:document.querySelector('video')?.readyState,network:document.querySelector('video')?.networkState,error:document.querySelector('video')?.error?.code,message:document.querySelector('video')?.error?.message})");
     }
 }

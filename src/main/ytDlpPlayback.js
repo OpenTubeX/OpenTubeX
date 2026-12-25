@@ -1,3 +1,4 @@
+import { redactDiagnosticText } from '../diagnosticLog'
 import { historyRepairYtDlpArguments, historyRepairYtDlpError } from '../historyRepair'
 import { YT_DLP_UTF8_OUTPUT_ARGUMENTS, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, ytDlpImpersonationArguments, playbackSubtitleArguments, jsRuntimeArguments, ytDlpMediaInput } from '../ytDlpArguments'
 import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_WITH_COOKIES_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, toFiniteNumber, toNonEmptyString, mapPlaybackFormat, mapPlaybackCaptions, mapDownloadSubtitleLanguages, getOriginalAudioLanguage, mapExternalPlaybackMetadata, getExternalStreamRequests, toReusableStreamRequests } from '../ytDlpMetadata'
@@ -409,9 +410,10 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
       return { error: 'yt-dlp returned too much playback metadata', ...(error.rateLimitFallback ? { rateLimitFallback: true } : {}) }
     }
 
-    // yt-dlp writes the reason for a failed extraction to stderr
+    // yt-dlp writes the reason for a failed extraction to stderr. The message holds
+    // the command line, with the proxy's credentials.
     const stderr = typeof error.stderr === 'string' ? error.stderr.trim() : ''
-    return { error: stderr.split('\n').at(-1) || error.message, ...(error.rateLimitFallback ? { rateLimitFallback: true } : {}) }
+    return { error: stderr.split('\n').at(-1) || redactDiagnosticText(error.message), ...(error.rateLimitFallback ? { rateLimitFallback: true } : {}) }
   } finally {
     if (cookieDirectory !== null) await rm(cookieDirectory, { recursive: true, force: true })
   }
@@ -436,7 +438,7 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
   if (!isYouTubeVideo) info = await completeYtDlpCreator(info, (url, options) => net.fetch(url, options))
   const creatorAvatarUrl = isYouTubeVideo
     ? null
-    : await resolveYtDlpCreatorAvatarUrl(info, (url, options) => net.fetch(url, options))
+    : await resolveYtDlpCreatorAvatarUrl(info, (url, options) => net.fetch(url, options), { skipPlatforms: true })
 
   return {
     version,
@@ -636,7 +638,7 @@ export async function handleYtDlpGetRecommendations(event, currentVideoId) {
     if (error.code === 'ENOENT') return { error: 'ENOENT' }
 
     const stderr = typeof error.stderr === 'string' ? error.stderr.trim() : ''
-    return { error: stderr.split('\n').at(-1) || error.message }
+    return { error: stderr.split('\n').at(-1) || redactDiagnosticText(error.message) }
   }
 
   let info

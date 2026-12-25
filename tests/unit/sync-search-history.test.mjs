@@ -1,30 +1,11 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
-import { createDesktopDatastore } from '../../src/datastores/sqliteNode.js'
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
 import {
   getSearchHistoryEntryKey,
   getSearchHistoryEntryKeyFromEntry,
-  mergeSearchHistoryEntries,
-  normalizeSearchHistoryEntry,
-  resolveSearchHistoryEntry,
-  sortSearchHistoryByLastUpdatedAt,
 } from '../../src/search-history.js'
-import { createSerialQueue } from '../../src/serialQueue.js'
-import * as backupReaders from '../../src/datastores/backupReaders.js'
 import { createSearchHistorySyncMarks, mergeSearchHistorySync, syncSearchHistory } from '../../src/renderer/helpers/sync-search-history.js'
-
-const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
-
-function createSearchHistory(t) {
-  const db = { searchHistory: createDesktopDatastore(':memory:') }
-  t.after(() => db.searchHistory.driver.close())
-  return vm.runInNewContext(
-    source.slice(source.indexOf('class SearchHistory {'), source.indexOf('\nclass SubscriptionCache {')) + '\nSearchHistory',
-    { db, createSerialQueue, ...backupReaders, getSearchHistoryEntryKeyFromEntry, normalizeSearchHistoryEntry, mergeSearchHistoryEntries, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt }
-  )
-}
 
 function memoryStorage() {
   const values = new Map()
@@ -36,8 +17,8 @@ function memoryStorage() {
 }
 
 /** A device with its own datastore and removal marks, syncing with `server` */
-function createDevice(t, server) {
-  const handlers = createSearchHistory(t)
+async function createDevice(t, server) {
+  const { SearchHistory: handlers } = await loadDatastoreHandlers(t)
   const marks = createSearchHistorySyncMarks(memoryStorage())
   const client = {
     getSearchHistory: async () => structuredClone(server.searchHistory),
@@ -179,8 +160,8 @@ test('a scope counts as synced once a sync began to share it, until the device l
 
 test('searches, removals, and clears sync between devices without bringing removed searches back', async (t) => {
   const server = { searchHistory: null, uploads: 0 }
-  const phone = createDevice(t, server)
-  const laptop = createDevice(t, server)
+  const phone = await createDevice(t, server)
+  const laptop = await createDevice(t, server)
   const now = Date.now()
   // Later than the real removals and clears below, however slowly the test runs
   const later = now + 60 * 60 * 1000
@@ -229,7 +210,7 @@ test('searches, removals, and clears sync between devices without bringing remov
 })
 
 test('a search removed in another window while a sync merges stays removed', async (t) => {
-  const handlers = createSearchHistory(t)
+  const { SearchHistory: handlers } = await loadDatastoreHandlers(t)
   const now = Date.now()
   const saved = await handlers.upsert({ query: 'removed meanwhile', lastUpdatedAt: now - 1000 })
   // The sync read the history and the marks before the removal.
@@ -240,7 +221,7 @@ test('a search removed in another window while a sync merges stays removed', asy
 })
 
 test('a title a link save resolves while a sync merges is kept', async (t) => {
-  const handlers = createSearchHistory(t)
+  const { SearchHistory: handlers } = await loadDatastoreHandlers(t)
   const link = { query: 'https://youtu.be/abcdefghijk', linkType: 'video', lastUpdatedAt: Date.now() - 1000 }
   await handlers.upsert(link)
   // The sync read the link before its title arrived.
@@ -252,8 +233,8 @@ test('a title a link save resolves while a sync merges is kept', async (t) => {
 
 test('devices with different titles for the same use of a link agree on one', async (t) => {
   const server = { searchHistory: null, uploads: 0 }
-  const phone = createDevice(t, server)
-  const laptop = createDevice(t, server)
+  const phone = await createDevice(t, server)
+  const laptop = await createDevice(t, server)
   const link = { query: 'https://youtu.be/abcdefghijk', linkType: 'video', lastUpdatedAt: Date.now() - 1000 }
   await phone.handlers.upsert({ ...link, title: 'Phone title' })
   await laptop.handlers.upsert({ ...link, title: 'Laptop title' })
@@ -266,7 +247,7 @@ test('devices with different titles for the same use of a link agree on one', as
 })
 
 test('a removal of a search with some filters leaves a pending save with others', async (t) => {
-  const handlers = createSearchHistory(t)
+  const { SearchHistory: handlers } = await loadDatastoreHandlers(t)
   const now = Date.now()
   const week = await handlers.upsert({ query: 'cats', searchSettings: { time: 'week' }, lastUpdatedAt: now - 1000 })
   await handlers.delete(week._id)
@@ -276,8 +257,8 @@ test('a removal of a search with some filters leaves a pending save with others'
 
 test('the retention period removes expired searches that another device still has', async (t) => {
   const server = { searchHistory: null, uploads: 0 }
-  const phone = createDevice(t, server)
-  const laptop = createDevice(t, server)
+  const phone = await createDevice(t, server)
+  const laptop = await createDevice(t, server)
   const now = Date.now()
   await laptop.handlers.upsert({ query: 'old', lastUpdatedAt: now - 10_000 })
   await laptop.handlers.upsert({ query: 'recent', lastUpdatedAt: now - 1000 })
@@ -292,8 +273,8 @@ test('the retention period removes expired searches that another device still ha
 
 test('searches on other platforms sync between devices, and an older version neither shares them as YouTube searches nor loses them', async t => {
   const server = { searchHistory: { entries: [], removals: [], clearedAt: 0 }, uploads: 0 }
-  const phone = createDevice(t, server)
-  const laptop = createDevice(t, server)
+  const phone = await createDevice(t, server)
+  const laptop = await createDevice(t, server)
   const twitch = { platform: 'twitch', type: 'channels' }
   await phone.handlers.upsert({ query: 'chess', lastUpdatedAt: 10 })
   await phone.handlers.upsert({ query: 'chess', lastUpdatedAt: 20, searchSettings: twitch })

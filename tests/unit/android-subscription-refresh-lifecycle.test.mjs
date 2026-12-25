@@ -1,35 +1,23 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 import { setImmediate } from 'node:timers/promises'
 
-import { createSubscriptionRefreshStartController } from '../../src/renderer/helpers/androidSubscriptionRefreshData.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
-async function loadHelpers(native, logger = console, notifications = { checkPermissions: async () => ({ display: 'granted' }) }) {
-  const source = await readFile(new URL('../../src/renderer/helpers/androidSubscriptionRefresh.js', import.meta.url), 'utf8')
-  return vm.runInNewContext(`${source.replace(/^import .*$/gm, '').replaceAll('export ', '')}
-    ({ startAndroidSubscriptionRefresh, finishAndroidSubscriptionRefresh, withAndroidSubscriptionRefreshBatch, forgetAndroidSubscriptionRefreshFingerprints })`, {
+const loadHelpers = (native, console = globalThis.console, LocalNotifications = { checkPermissions: async () => ({ display: 'granted' }) }) => (
+  loadModule('src/renderer/helpers/androidSubscriptionRefresh.js', {
     process: { env: { IS_CAPACITOR: true, IS_ANDROID: true } },
-    registerPlugin: () => native,
     registerPluginOnce: () => native,
-    LocalNotifications: notifications,
-    createSubscriptionRefreshStartController,
-    console: logger,
+    LocalNotifications,
+    console,
   })
-}
+)
 
-async function loadFeedRefresh(context) {
-  const source = await readFile(new URL('../../src/renderer/helpers/subscriptionFeedRefresh.js', import.meta.url), 'utf8')
-  return vm.runInNewContext(`${source.slice(source.indexOf('/** @typedef')).replaceAll('export ', '')}
-    ({ refreshSubscriptionFeed, refreshSubscriptionFeeds })`, {
-    withSharedChannelRequests: refresh => refresh(),
-    getSubscriptionRefreshCancelCount: () => 0,
-    refreshSubscriptionLiveFromRemote() {},
-    refreshSubscriptionPostsFromRemote() {},
-    ...context,
-  })
-}
+const loadFeedRefresh = stand => loadModule('src/renderer/helpers/subscriptionFeedRefresh.js', {
+  withSharedChannelRequests: refresh => refresh(),
+  getSubscriptionRefreshCancelCount: () => 0,
+  ...stand,
+}, { shallow: true })
 
 test('Refresh All holds its native batch until every feed and its native finish settle', async () => {
   const firstFinish = Promise.withResolvers()
@@ -53,27 +41,18 @@ test('Refresh All holds its native batch until every feed and its native finish 
     await helpers.startAndroidSubscriptionRefresh(id, 'Refresh', 'Cancel')
     await helpers.finishAndroidSubscriptionRefresh(id)
   }
-  const source = await readFile(new URL('../../src/renderer/composables/useRefreshAllSubscriptionFeeds.js', import.meta.url), 'utf8')
-  const useRefreshAll = vm.runInNewContext(`${source.slice(source.indexOf('export function useRefreshAllSubscriptionFeeds')).replace('export ', '')}
-    useRefreshAllSubscriptionFeeds`, {
-    computed: get => ({ get value() { return get() } }),
-    ref: value => ({ value }),
-    i18n: { global: { t: value => value } },
+  const { useRefreshAllSubscriptionFeeds } = await loadModule('src/renderer/composables/useRefreshAllSubscriptionFeeds.js', {
     store: { getters: { getActiveProfile: { subscriptions: [{ id: 'UC1' }] }, getUseRssFeeds: true } },
     supportsYtDlp: false,
-    refreshRssFeeds() {},
-    rssFeedsRefreshing: { value: false },
     getFollowedChannels: () => [],
-    refreshPlatformFeed() {},
-    platformFeedRefreshing: { value: false },
     getEnabledSubscriptionFeedSources: () => [{ category: 'videos' }, { category: 'shorts' }],
-    ...await loadFeedRefresh({
+    refreshSubscriptionFeeds: (await loadFeedRefresh({
       refreshSubscriptionVideosFromRemote: refreshFeed(1),
       refreshSubscriptionShortsFromRemote: refreshFeed(2),
       withAndroidSubscriptionRefreshBatch: helpers.withAndroidSubscriptionRefreshBatch,
-    }),
-  })
-  const refresh = useRefreshAll()
+    })).refreshSubscriptionFeeds,
+  }, { shallow: true })
+  const refresh = useRefreshAllSubscriptionFeeds()
   refresh.refresh()
   await finishing.promise
   assert.deepEqual(events, ['begin', 'start1', 'finish:token1'])

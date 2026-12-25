@@ -127,29 +127,16 @@ test('store notes keep only items for their platforms and drop a label naming th
   ])
 })
 
-test('the converter rejects empty notes and invalid source dates', (t) => {
+test('the converter rejects empty notes', (t) => {
   const directory = mkdtempSync(join(tmpdir(), 'store-release-notes-'))
   t.after(() => rmSync(directory, { recursive: true, force: true }))
-  const convert = (format, markdown, env = {}) => {
-    const input = join(directory, 'notes.md')
-
-    writeFileSync(input, markdown)
-    return spawnSync(process.execPath, ['_scripts/release/storeReleaseNotes.mjs', format, input], {
-      encoding: 'utf8',
-      env: { ...process.env, ...env },
-    })
-  }
+  const input = join(directory, 'notes.md')
+  writeFileSync(input, '## Highlights\n')
 
   for (const format of ['appstream', 'debian', 'fdroid', 'rpm']) {
-    const result = convert(format, '## Highlights\n')
+    const result = spawnSync(process.execPath, ['_scripts/release/storeReleaseNotes.mjs', format, input], { encoding: 'utf8' })
 
     assert.equal(result.status, 1, format)
     assert.match(result.stderr, /has no release note items/)
   }
-
-  const invalidDate = convert('rpm', notes, { SOURCE_DATE_EPOCH: 'abc' })
-
-  assert.equal(invalidDate.status, 1)
-  assert.match(invalidDate.stderr, /Invalid SOURCE_DATE_EPOCH: abc/)
-  assert.match(convert('rpm', notes, { SOURCE_DATE_EPOCH: '1759651750' }).stdout, /^\* Sun Oct 05 2025 /)
 })

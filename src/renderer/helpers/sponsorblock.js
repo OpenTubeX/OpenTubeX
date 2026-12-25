@@ -212,7 +212,7 @@ export async function getSponsorBlockVideoLabel(videoId) {
 
         return await response.json()
       } catch (error) {
-        sponsorBlockVideoLabelCache.delete(cacheKey)
+        if (sponsorBlockVideoLabelCache.get(cacheKey) === results) sponsorBlockVideoLabelCache.delete(cacheKey)
         console.error('failed to fetch SponsorBlock video label', requestUrl, error)
         throw error
       }

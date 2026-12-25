@@ -1,7 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 import { ref } from 'vue'
 import {
   createStore,
@@ -12,6 +10,7 @@ import {
   PROGRESS_STORAGE_KEY,
   settle,
 } from '../helpers/subscription-auto-refresh.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const { useSubscriptionAutoRefresh } = await loadSubscriptionAutoRefresh({ IS_CAPACITOR: 'true' })
 
@@ -183,26 +182,15 @@ async function setupCancellation(t, { deadline = Date.now() - 1000, enabled = tr
   hooks.store.commits.length = 0
 
   const calls = []
-  const context = vm.createContext({
+  const subscriptions = await loadModule('src/renderer/helpers/subscriptions.js', {
     process: { env: { IS_CAPACITOR: true } },
-    window,
-    CustomEvent,
     cancelAndroidSubscriptionRefresh: () => calls.push('cancel'),
-    activeRefresh: null,
-    cancelCount: 1,
-    collaborationChecks: null,
     store: { getters: { getSubscriptionFeedRefreshInProgress: true, getSubscriptionFeedRefreshTab: 'videos', getActiveProfile: { _id: 'all' } } },
     localStorage: { setItem() {} },
     SUBSCRIPTION_REFRESH_CANCELLED_EVENT: events.cancelled,
-    SUBSCRIPTION_REFRESH_CANCEL_STORAGE_KEY: 'cancel',
-  })
-  const subscriptions = await readFile(new URL('../../src/renderer/helpers/subscriptions.js', import.meta.url), 'utf8')
-  const localCancellationStart = subscriptions.indexOf('export function cancelSubscriptionRefresh()')
-  vm.runInContext(subscriptions.slice(localCancellationStart, subscriptions.indexOf('\n/**', localCancellationStart)).replace('export ', ''), context)
-  const cancellationStart = subscriptions.indexOf('export function requestSubscriptionRefreshCancellation()')
-  vm.runInContext(subscriptions.slice(cancellationStart, subscriptions.indexOf('\n/**', cancellationStart)).replace('export ', ''), context)
+  }, { shallow: true })
   return {
-    context,
+    subscriptions,
     calls,
     /** The stored deadline and the deadline each timer change published */
     deadlines() {
@@ -218,9 +206,9 @@ async function setupCancellation(t, { deadline = Date.now() - 1000, enabled = tr
 }
 
 test('cancelling native work from a reopened renderer postpones its overdue refresh', async t => {
-  const { context, calls, deadlines } = await setupCancellation(t)
+  const { subscriptions, calls, deadlines } = await setupCancellation(t)
   const before = Date.now()
-  context.requestSubscriptionRefreshCancellation()
+  subscriptions.requestSubscriptionRefreshCancellation()
   assert.deepEqual(calls, ['cancel'])
   const { stored, scheduled } = deadlines()
   assert.ok(stored >= before + 60000)
@@ -228,10 +216,10 @@ test('cancelling native work from a reopened renderer postpones its overdue refr
 })
 
 test('notification cancellation postpones native work without sending another native cancel request', async t => {
-  const { context, calls, deadlines } = await setupCancellation(t)
+  const { subscriptions, calls, deadlines } = await setupCancellation(t)
   const before = Date.now()
   // This is the callback registered with addAndroidSubscriptionRefreshCancelledListener.
-  context.cancelSubscriptionRefresh()
+  subscriptions.cancelSubscriptionRefresh()
   assert.deepEqual(calls, [], 'the native cancellation must not recursively request cancellation')
   const { stored, scheduled } = deadlines()
   assert.ok(stored >= before + 60000, 'the native notification must advance the overdue deadline')
@@ -252,29 +240,27 @@ test('the notification cancel action also cancels the RSS refresh of the combine
   assert.deepEqual(calls, ['subscriptions', 'rss'])
 })
 
-for (const method of ['requestSubscriptionRefreshCancellation']) {
-  test(`${method} keeps an existing future automatic-refresh deadline`, async t => {
-    const deadline = Date.now() + 120000
-    const { context, deadlines } = await setupCancellation(t, { deadline })
-    context[method]()
-    assert.deepEqual(deadlines(), { stored: deadline, scheduled: [deadline] })
-  })
+test('cancelling a refresh keeps an existing future automatic-refresh deadline', async t => {
+  const deadline = Date.now() + 120000
+  const { subscriptions, deadlines } = await setupCancellation(t, { deadline })
+  subscriptions.requestSubscriptionRefreshCancellation()
+  assert.deepEqual(deadlines(), { stored: deadline, scheduled: [deadline] })
+})
 
-  test(`${method} schedules a missing automatic-refresh deadline`, async t => {
-    const { context, deadlines } = await setupCancellation(t, { deadline: null })
-    const before = Date.now()
-    context[method]()
-    const { stored, scheduled } = deadlines()
-    assert.ok(stored >= before + 60000)
-    assert.deepEqual(scheduled, [stored])
-  })
+test('cancelling a refresh schedules a missing automatic-refresh deadline', async t => {
+  const { subscriptions, deadlines } = await setupCancellation(t, { deadline: null })
+  const before = Date.now()
+  subscriptions.requestSubscriptionRefreshCancellation()
+  const { stored, scheduled } = deadlines()
+  assert.ok(stored >= before + 60000)
+  assert.deepEqual(scheduled, [stored])
+})
 
-  test(`${method} clears the deadline when automatic refresh is disabled`, async t => {
-    const { context, deadlines } = await setupCancellation(t, { deadline: Date.now() + 120000, enabled: false })
-    context[method]()
-    assert.deepEqual(deadlines(), { stored: null, scheduled: [null] })
-  })
-}
+test('cancelling a refresh clears the deadline when automatic refresh is disabled', async t => {
+  const { subscriptions, deadlines } = await setupCancellation(t, { deadline: Date.now() + 120000, enabled: false })
+  subscriptions.requestSubscriptionRefreshCancellation()
+  assert.deepEqual(deadlines(), { stored: null, scheduled: [null] })
+})
 
 test('cancelling an automatic refresh keeps the other overdue feeds from starting in its place', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] })

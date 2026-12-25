@@ -5,10 +5,6 @@ import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { compileFunction } from 'node:vm'
-import { createSerialQueue } from '../../src/serialQueue.js'
-import { writeFileAtomic } from '../../src/main/writeFileAtomic.js'
-import { isVideoId } from '../../src/sharedUtils.js'
 
 import {
   getEarliestYtDlpFormatExpiry,
@@ -16,10 +12,8 @@ import {
   MEDIA_FILE_CACHE_LIFETIME_MS,
   YtDlpPlaybackSourceCache
 } from '../../src/renderer/helpers/player/ytDlpPlaybackCache.js'
-import {
-  DEFAULT_YT_DLP_PLAYBACK_CACHE_MAX_ENTRY_SIZE_MB,
-  normalizeYtDlpPlaybackCacheMaxEntrySize
-} from '../../src/ytDlpPlaybackCacheSettings.js'
+import { DEFAULT_YT_DLP_PLAYBACK_CACHE_MAX_ENTRY_SIZE_MB } from '../../src/ytDlpPlaybackCacheSettings.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
 function source (expiryDate) {
   return { expiryDate }
@@ -237,34 +231,15 @@ test('caching a large playlist preload does not recheck every source on each wri
   assert.equal(cache.sources.has('preloaded-1'), true)
 })
 
-async function loadPersistentCache (directory, stringified, maxTotalBytes = null) {
-  let source = (await readFile(new URL('../../src/main/ytDlpPlaybackCache.js', import.meta.url), 'utf8'))
-    .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-    .replace(/^export (?=(async )?function)/gm, '')
-  if (maxTotalBytes !== null) {
-    source = source.replace(/^const MAX_TOTAL_BYTES = .*$/m, `const MAX_TOTAL_BYTES = ${maxTotalBytes}`)
-  }
-  const dependencies = {
+function loadPersistentCache (directory, stringified, maxTotalBytes = null) {
+  return loadModule('src/main/ytDlpPlaybackCache.js', {
     app: { getPath: () => directory },
-    Buffer,
-    createHash,
-    createSerialQueue,
-    isVideoId,
-    mkdir,
-    readdir,
-    readFile,
-    rm,
-    writeFileAtomic,
-    join,
     readSetting: async () => DEFAULT_YT_DLP_PLAYBACK_CACHE_MAX_ENTRY_SIZE_MB,
-    DEFAULT_YT_DLP_PLAYBACK_CACHE_MAX_ENTRY_SIZE_MB,
-    normalizeYtDlpPlaybackCacheMaxEntrySize,
     TabManager: { getOpenVideoIds: () => new Set() },
-    isTrustedSender: () => true,
     // Counts serialized entries; the index write passes an array.
     JSON: { parse: JSON.parse, stringify: value => { if (!Array.isArray(value)) stringified.push(value.videoId); return JSON.stringify(value) } },
-  }
-  return compileFunction(`${source}\nreturn { handleYtDlpPlaybackCacheGet, handleYtDlpPlaybackCacheSet, handleYtDlpPlaybackCacheUsableUntil, handleYtDlpPlaybackCacheDelete, applyYtDlpPlaybackCacheSettings, clearYtDlpPlaybackCacheOfEarlierExtractions }`, Object.keys(dependencies))(...Object.values(dependencies))
+    ...maxTotalBytes !== null && { MAX_TOTAL_BYTES: maxTotalBytes },
+  })
 }
 
 test('persistent cache entries are serialized once and stored in their own files', async t => {
@@ -448,19 +423,14 @@ test('reading a persistent cache entry while it is first written keeps it', asyn
 })
 
 test('playback does not wait for the persistent cache write and still reports failures', async () => {
-  const code = await readFile(new URL('../../src/renderer/helpers/player/ytDlpPlayback.js', import.meta.url), 'utf8')
-  const start = code.indexOf('async function cacheYtDlpPlaybackSource(')
-  const functionSource = code.slice(start, code.indexOf('\n}\n', start) + 2)
   const writes = []
   const warnings = []
   let rejectWrite
-  const dependencies = {
+  const { cacheYtDlpPlaybackSource: cacheSource } = await loadModule('src/renderer/helpers/player/ytDlpPlayback.js', {
     playbackSourceCache: { set: () => false, generation: 0 },
-    notifyPlaybackSourceCacheChanged: () => {},
     ytDlp: { ytDlpPlaybackCacheSet: (...args) => { writes.push(args); return new Promise((resolve, reject) => { rejectWrite = reject }) } },
     console: { warn: (...args) => warnings.push(args) },
-  }
-  const cacheSource = compileFunction(`${functionSource}\nreturn cacheYtDlpPlaybackSource`, Object.keys(dependencies))(...Object.values(dependencies))
+  })
   const expiryDate = new Date(Date.now() + 60 * 60 * 1000)
   const extraction = { generation: 0, startedAt: 1234 }
   const settled = await Promise.race([

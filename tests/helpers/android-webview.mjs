@@ -87,6 +87,9 @@ export async function connectAndroidApp() {
   // rendered. A timer also polls while the app is in the background, where
   // the WebView draws no frames.
   await page.waitForFunction(() => document.querySelector('#app .app') !== null, null, { polling: 250, timeout: 120000 })
+  // The script runner completes the tour before the first script, but nothing does for a script run by hand.
+  const skipTour = page.locator('.tutorialSkip button')
+  if (await skipTour.isVisible()) await skipTour.click()
   const rate = Number(process.env.ANDROID_CPU_THROTTLE)
   if (rate > 1) {
     const session = await browser.contexts()[0].newCDPSession(page)
@@ -120,6 +123,16 @@ function inputClockOffset(session) {
 }
 
 /**
+ * The current time on the input clock in seconds, the unit of CDP touch
+ * timestamps. Touches stamped with it keep their intended durations and
+ * speeds however late a busy device handles them.
+ * @param {import('@playwright/test').CDPSession} session
+ */
+export async function inputClockNow(session) {
+  return (Date.now() + await inputClockOffset(session)) / 1000
+}
+
+/**
  * Taps a point with a touch that lasts 60 ms on the input clock. Each CDP touch
  * resolves only once the page has handled it, so a release sent after the
  * press resolved comes as late as a busy page is slow. Past Chromium's long
@@ -131,16 +144,6 @@ function inputClockOffset(session) {
  * @param {import('@playwright/test').CDPSession} session
  * @param {{ x: number, y: number }} point
  */
-/**
- * The current time on the input clock in seconds, the unit of CDP touch
- * timestamps. Touches stamped with it keep their intended durations and
- * speeds however late a busy device handles them.
- * @param {import('@playwright/test').CDPSession} session
- */
-export async function inputClockNow(session) {
-  return (Date.now() + await inputClockOffset(session)) / 1000
-}
-
 export async function tapOnInputClock(session, point) {
   const timestamp = await inputClockNow(session)
   const press = session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point], timestamp })

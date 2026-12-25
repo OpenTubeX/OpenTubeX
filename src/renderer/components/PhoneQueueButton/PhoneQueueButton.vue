@@ -2,6 +2,8 @@
   <button
     type="button"
     class="phonePanelButton phonePanelCard phoneQueueButton"
+    aria-haspopup="dialog"
+    :aria-expanded="expanded"
     @click="emit('open')"
     @keydown.space.stop
     @keyup.space.stop
@@ -29,7 +31,8 @@ import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
 defineProps({
-  nextTitle: { type: String, default: '' }
+  nextTitle: { type: String, default: '' },
+  expanded: { type: Boolean, default: false }
 })
 const emit = defineEmits(['open'])
 const { t } = useI18n()

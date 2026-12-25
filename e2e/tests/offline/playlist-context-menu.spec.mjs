@@ -82,7 +82,7 @@ test('playlist menu buttons use comfortable touch targets', async ({ app, page }
   await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
   expect(await page.evaluate(() => matchMedia('(any-pointer: coarse)').matches)).toBe(true)
   const menu = page.getByRole('menu', { name: 'Context menu', exact: true })
-  async function expectTouchFriendly(name) {
+  async function expectTouchFriendly() {
     await expect(menu).toBeVisible()
     const actions = menu.getByRole('menuitem')
     await expect(actions.first()).toBeVisible()
@@ -98,9 +98,9 @@ test('playlist menu buttons use comfortable touch targets', async ({ app, page }
   }
 
   await card.getByRole('button', { name: /More options/i }).click()
-  await expectTouchFriendly('touch-playlist-card-menu')
+  await expectTouchFriendly()
 
   await card.locator('.title').click()
   await page.locator('.playlistOptions').filter({ visible: true }).getByRole('button', { name: 'More', exact: true }).click()
-  await expectTouchFriendly('touch-playlist-more-menu')
+  await expectTouchFriendly()
 })

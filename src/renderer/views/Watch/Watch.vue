@@ -1149,6 +1149,7 @@
           v-if="phonePanelsEnabled && $store.getters.getNextQueuedVideo && !isLoading"
           class="watchVideo"
           :next-title="$store.getters.getNextQueuedVideo.title"
+          :expanded="mobilePanel === 'queue'"
           @open="openPhonePanel('queue')"
         />
         <PhonePlaylistButton
@@ -1428,6 +1429,7 @@
           @pause-player="pausePlayer"
           @restart-current-video="restartCurrentVideo"
           @skip-availability-change="handlePlaylistSkipAvailabilityChange"
+          @unavailable-video-kept="handleUnavailableVideoKept"
           @unavailable-video-skipped="handleUnavailablePlaylistVideoSkipped"
           @upcoming-videos-change="handleUpcomingPlaylistVideosChange"
         />

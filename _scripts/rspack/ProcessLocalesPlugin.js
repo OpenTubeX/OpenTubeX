@@ -78,8 +78,6 @@ class ProcessLocalesPlugin {
           console.warn('ProcessLocalesPlugin: Unable to live reload locales as `notifyLocaleChange` is not set.')
         }
 
-        this.loadCreatedLocales()
-
         const promises = []
         for (const [locale, data] of this.locales) {
           promises.push(this.processLocale(locale, data, updatedLocales, compiler, compilation))
@@ -118,12 +116,7 @@ class ProcessLocalesPlugin {
 
   /** @param {import('@rspack/core').Compilation} compilation */
   registerLocaleDependencies(compilation) {
-    for (const filePath of this.filePaths) {
-      const dependencies = existsSync(filePath)
-        ? compilation.fileDependencies
-        : compilation.missingDependencies
-      dependencies.add(filePath)
-    }
+    for (const filePath of this.filePaths) compilation.fileDependencies.add(filePath)
   }
 
   /**
@@ -181,7 +174,7 @@ class ProcessLocalesPlugin {
   async prepareOutput(locale, data) {
     if (locale !== 'en-US' && this.sourceMessages) this.removeOrphanedValues(data, this.sourceMessages)
     this.removeEmptyValues(data)
-    this.localeTranslationKeys.set(locale, this.getTranslationKeys(data))
+    if (this.collectMetadata) this.localeTranslationKeys.set(locale, this.getTranslationKeys(data))
 
     const json = JSON.stringify(data)
 
@@ -196,38 +189,24 @@ class ProcessLocalesPlugin {
 
     for (const locale of this.activeLocales) {
       const filePath = join(this.inputDir, `${locale}.yaml`)
-      this.filePaths.push(filePath)
-
       if (!existsSync(filePath)) {
         if (this.allowMissing) continue
         throw new Error(`ProcessLocalesPlugin: locale file does not exist: ${filePath}`)
       }
+      this.filePaths.push(filePath)
 
       const contents = readFileSync(filePath, 'utf-8')
       const data = loadYaml(contents)
       this.locales.set(locale, data)
-      this.localeTranslationKeys.set(locale, this.getTranslationKeys(data))
       if (locale === 'en-US') this.sourceMessages = data
 
-      if (this.collectMetadata) this.localeNames.push(data['Locale Name'] ?? locale)
+      if (this.collectMetadata) {
+        this.localeTranslationKeys.set(locale, this.getTranslationKeys(data))
+        this.localeNames.push(data['Locale Name'] ?? locale)
+      }
     }
 
     if (this.collectMetadata) this.updateTranslationPercentages()
-  }
-
-  loadCreatedLocales() {
-    if (!this.allowMissing) return
-
-    for (const locale of this.activeLocales) {
-      if (this.locales.has(locale)) continue
-
-      const filePath = join(this.inputDir, `${locale}.yaml`)
-      if (!existsSync(filePath)) continue
-
-      const data = loadYaml(readFileSync(filePath, 'utf-8'))
-      this.locales.set(locale, data)
-      this.localeTranslationKeys.set(locale, this.getTranslationKeys(data))
-    }
   }
 
   /**

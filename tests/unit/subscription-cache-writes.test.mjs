@@ -1,25 +1,15 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
-import { toRaw } from 'vue'
-import { ensureSubscriptionFeedEntryState, keepCachedSubscriptionCollaborations } from '../../src/renderer/helpers/subscription-entries.js'
-import { mergeSubscriptionCollaborations, selectSubscriptionCollaborationChecks } from '../../src/renderer/helpers/subscriptionCollaborationChecks.js'
+import { selectSubscriptionCollaborationChecks } from '../../src/renderer/helpers/subscriptionCollaborationChecks.js'
 import * as seenData from '../../src/subscriptionSeenVideos.js'
 import * as feedState from '../../src/subscriptionFeedState.js'
-import { applySubscriptionSeenVideosToCache, applySubscriptionSeenPostsToCache } from '../../src/renderer/helpers/subscription-seen-videos.js'
+import { applySubscriptionSeenVideosToCache } from '../../src/renderer/helpers/subscription-seen-videos.js'
 import { DBActions } from '../../src/constants.js'
-import { memoryDatastore } from '../helpers/memory-datastore.mjs'
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
 import { loadElectronDatastoreHandlers } from '../helpers/electron-datastore-handlers.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
-// The handlers module imports the platform datastore singleton through a bundler alias.
-// Run the actual cache class with an isolated datastore for each interleaving.
-const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
-const start = source.indexOf('class SubscriptionCache {')
-const cacheSource = source.slice(start, source.indexOf('\nclass ', start + 1))
-const storeSource = await readFile(new URL('../../src/renderer/store/modules/subscription-cache.js', import.meta.url), 'utf8')
-const moduleSource = storeSource.slice(storeSource.indexOf('/**\n * Electron datastore payloads'))
-  .replace('export default', 'globalThis.cacheModule =')
+const cacheStore = async stand => (await loadModule('src/renderer/store/modules/subscription-cache.js', { saveIndexedFeedEntries() {}, ...stand })).default
 
 for (const [tab, field, cacheKey, update, mark] of [
   ['videos', 'videos', 'videoCache', 'updateVideosByChannelId', 'markSubscriptionVideoAsSeen'],
@@ -27,9 +17,8 @@ for (const [tab, field, cacheKey, update, mark] of [
   ['live', 'liveStreams', 'liveCache', 'updateLiveStreamsByChannelId', 'markSubscriptionVideoAsSeen'],
   ['posts', 'communityPosts', 'postsCache', 'updateCommunityPostsByChannelId', 'markSubscriptionPostAsSeen'],
 ]) {
-  test(`marking ${tab} seen tolerates a malformed persisted feed`, async () => {
-    const db = { subscriptionCache: memoryDatastore('subscription-cache') }
-    const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...feedState })
+  test(`marking ${tab} seen tolerates a malformed persisted feed`, async t => {
+    const { db, SubscriptionCache: Cache } = await loadDatastoreHandlers(t)
     const idKey = tab === 'posts' ? 'postId' : 'videoId'
     for (const malformed of [{}, 'invalid', 1, true]) {
       await db.subscriptionCache.updateAsync({ _id: 'channel' }, {
@@ -42,9 +31,8 @@ for (const [tab, field, cacheKey, update, mark] of [
     }
   })
   for (const bulk of [false, true]) {
-    test(`${bulk ? 'bulk' : 'individual'} seen action survives a concurrent ${tab} refresh and sync`, async () => {
-      const db = { subscriptionCache: memoryDatastore('subscription-cache') }
-      const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...seenData, ...feedState })
+    test(`${bulk ? 'bulk' : 'individual'} seen action survives a concurrent ${tab} refresh and sync`, async t => {
+      const { SubscriptionCache: Cache } = await loadDatastoreHandlers(t)
       const idKey = tab === 'posts' ? 'postId' : 'videoId'
       const entriesKey = tab === 'posts' ? 'posts' : 'videos'
       const old = { [idKey]: 'displayed', title: 'Old metadata', isNewInSubscriptionFeed: true }
@@ -54,20 +42,11 @@ for (const [tab, field, cacheKey, update, mark] of [
       ]
       await Cache[update]('channel', [old], new Date(1000))
       const readNotifications = []
-      const context = vm.createContext({
-        saveIndexedFeedEntries() {},
-        console,
-        toRaw,
-        ...seenData,
-        ...feedState,
-        applySubscriptionSeenVideosToCache,
-        applySubscriptionSeenPostsToCache,
+      const { actions, mutations, state } = await cacheStore({
         withDataScope: (_scope, operation) => operation(),
         markFeedNotificationsRead: seen => { readNotifications.push(seen) },
         DBSubscriptionCacheHandlers: Cache,
       })
-      vm.runInContext(moduleSource, context)
-      const { actions, mutations, state } = context.cacheModule
       state[cacheKey].channel = { [entriesKey]: [old], timestamp: new Date(1000) }
       let marks = []
       const actionContext = {
@@ -132,9 +111,8 @@ for (const idKey of ['videoId', 'postId']) {
   })
 }
 
-test('duplicate and absent seen marks do not rewrite the persisted feed', async () => {
-  const db = { subscriptionCache: memoryDatastore('subscription-cache') }
-  const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...feedState })
+test('duplicate and absent seen marks do not rewrite the persisted feed', async t => {
+  const { db, SubscriptionCache: Cache } = await loadDatastoreHandlers(t)
   const entry = { videoId: 'seen', isNewInSubscriptionFeed: false }
   await Cache.updateVideosByChannelId('channel', [entry], new Date(1000))
   let writes = 0
@@ -146,9 +124,8 @@ test('duplicate and absent seen marks do not rewrite the persisted feed', async 
   assert.equal(writes, 0)
 })
 
-test('a stale members-only seen action leaves a newly public upload new', async () => {
-  const db = { subscriptionCache: memoryDatastore('subscription-cache') }
-  const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...feedState })
+test('a stale members-only seen action leaves a newly public upload new', async t => {
+  const { SubscriptionCache: Cache } = await loadDatastoreHandlers(t)
   const privateVideo = { videoId: 'video', isMembersOnly: true, isNewInSubscriptionFeed: false }
   await Cache.updateVideosByChannelId('channel', [privateVideo], new Date(1000))
   const publicVideo = { ...privateVideo, isMembersOnly: false, isNewInSubscriptionFeed: true }
@@ -160,9 +137,8 @@ test('a stale members-only seen action leaves a newly public upload new', async 
 })
 
 for (const enrichmentFirst of [false, true]) {
-  test(`Shorts refresh preserves new entries when enrichment starts ${enrichmentFirst ? 'first' : 'second'}`, async () => {
-    const db = { subscriptionCache: memoryDatastore('subscription-cache') }
-    const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...feedState })
+  test(`Shorts refresh preserves new entries when enrichment starts ${enrichmentFirst ? 'first' : 'second'}`, async t => {
+    const { db, SubscriptionCache: Cache } = await loadDatastoreHandlers(t)
     await Cache.updateShortsByChannelId('channel', [{ videoId: 'old', title: 'Old title' }], new Date(1000))
 
     const refresh = () => Cache.updateShortsByChannelId('channel', [
@@ -187,9 +163,8 @@ for (const enrichmentFirst of [false, true]) {
 }
 
 for (const delayDatabaseReply of [false, true]) {
-  test(`a premiere update cannot overwrite a full refresh when its database ${delayDatabaseReply ? 'reply' : 'write'} arrives late`, async () => {
-    const db = { subscriptionCache: memoryDatastore('subscription-cache') }
-    const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...feedState })
+  test(`a premiere update cannot overwrite a full refresh when its database ${delayDatabaseReply ? 'reply' : 'write'} arrives late`, async t => {
+    const { db, SubscriptionCache: Cache } = await loadDatastoreHandlers(t)
     const cachedVideos = [{ videoId: 'premiere', viewCount: 1000, isNewInSubscriptionFeed: false }]
     await Cache.updateVideosByChannelId('channel', cachedVideos, new Date(1000))
 
@@ -197,13 +172,7 @@ for (const delayDatabaseReply of [false, true]) {
     let signalWaiting
     const waiting = new Promise(resolve => { signalWaiting = resolve })
     const resume = new Promise(resolve => { releasePremiere = resolve })
-    const context = vm.createContext({
-      saveIndexedFeedEntries() {},
-      console,
-      toRaw,
-      ...feedState,
-      ensureSubscriptionFeedEntryState,
-      keepCachedSubscriptionCollaborations,
+    const { actions, mutations, state } = await cacheStore({
       DBSubscriptionCacheHandlers: {
         async updateVideosByChannelId(channelId, videos, timestamp) {
           if (timestamp.getTime() !== 1000) {
@@ -223,8 +192,6 @@ for (const delayDatabaseReply of [false, true]) {
         }
       }
     })
-    vm.runInContext(moduleSource, context)
-    const { actions, mutations, state } = context.cacheModule
     state.videoCache.channel = { videos: cachedVideos, timestamp: new Date(1000) }
     const actionContext = {
       state,
@@ -256,22 +223,14 @@ for (const delayDatabaseReply of [false, true]) {
   })
 }
 
-test('a collaboration check is stored with its time, survives uploads writes from this and other windows, and stays scheduled after a reload', async () => {
-  const db = { subscriptionCache: memoryDatastore('subscription-cache') }
-  const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...feedState })
+test('a collaboration check is stored with its time, survives uploads writes from this and other windows, and stays scheduled after a reload', async t => {
+  const { db, SubscriptionCache: Cache } = await loadDatastoreHandlers(t)
   const upload = { videoId: 'upload', isNewInSubscriptionFeed: false }
   await Cache.updateVideosByChannelId('channel', [upload], new Date(1000))
   const checkWrite = Promise.withResolvers()
   let checkWriting
   const checkWaiting = new Promise(resolve => { checkWriting = resolve })
-  const context = vm.createContext({
-    saveIndexedFeedEntries() {},
-    console,
-    toRaw,
-    ...feedState,
-    ensureSubscriptionFeedEntryState,
-    keepCachedSubscriptionCollaborations,
-    mergeSubscriptionCollaborations,
+  const { actions, mutations, state } = await cacheStore({
     DBSubscriptionCacheHandlers: {
       find: () => Cache.find(),
       async updateVideosByChannelId(...args) {
@@ -284,8 +243,6 @@ test('a collaboration check is stored with its time, survives uploads writes fro
       },
     },
   })
-  vm.runInContext(moduleSource, context)
-  const { actions, mutations, state } = context.cacheModule
   state.videoCache.channel = { videos: [upload], timestamp: new Date(1000) }
   // Cached entries exist only once the cache loaded
   state.subscriptionCacheReady = true
@@ -355,9 +312,7 @@ test('loading persisted video caches supplies feed markers without changing know
     { videoId: 'new', isNewInSubscriptionFeed: true },
   ]
   const embedded = { videoId: 'embedded' }
-  const context = vm.createContext({
-    saveIndexedFeedEntries() {},
-    console,
+  const { actions, mutations, state } = await cacheStore({
     DBSubscriptionCacheHandlers: {
       find: async () => [{
         _id: 'channel',
@@ -368,8 +323,6 @@ test('loading persisted video caches supplies feed markers without changing know
       }],
     },
   })
-  vm.runInContext(moduleSource, context)
-  const { actions, mutations, state } = context.cacheModule
   await actions.grabAllSubscriptions({
     rootState: { profiles: { profilesLoaded: true } },
     rootGetters: { getAllRootSubscriptions: [{ id: 'channel' }] },
@@ -385,19 +338,10 @@ test('loading persisted video caches supplies feed markers without changing know
 
 test('clearing cached channels lets closed-app refreshes queue their unchanged feeds again', async () => {
   const forgotten = []
-  const context = vm.createContext({
-    saveIndexedFeedEntries() {},
-    console,
-    toRaw,
-    ...seenData,
-    ...feedState,
-    applySubscriptionSeenVideosToCache,
-    applySubscriptionSeenPostsToCache,
+  const { actions } = await cacheStore({
     DBSubscriptionCacheHandlers: { deleteMultipleChannels: async () => {}, deleteAll: async () => {} },
     forgetAndroidSubscriptionRefreshFingerprints: async channelIds => { forgotten.push(channelIds) },
   })
-  vm.runInContext(moduleSource, context)
-  const { actions } = context.cacheModule
   await actions.clearSubscriptionsCacheForManyChannels({ commit() {} }, ['UCremoved'])
   await actions.clearSubscriptionsCache({ commit() {} })
   assert.deepEqual(forgotten, [['UCremoved'], undefined])
@@ -406,31 +350,22 @@ test('clearing cached channels lets closed-app refreshes queue their unchanged f
 test('a failed closed-app fingerprint reset keeps the cache so clearing it can be retried', async () => {
   const deleted = []
   const commits = []
-  const context = vm.createContext({
-    saveIndexedFeedEntries() {},
-    console: { ...console, error() {} },
-    toRaw,
-    ...seenData,
-    ...feedState,
-    applySubscriptionSeenVideosToCache,
-    applySubscriptionSeenPostsToCache,
+  const store = await cacheStore({
     DBSubscriptionCacheHandlers: {
       deleteMultipleChannels: async channelIds => { deleted.push(channelIds) },
       deleteAll: async () => { deleted.push('all') },
     },
     forgetAndroidSubscriptionRefreshFingerprints: async () => { throw new Error('Unable to reset fingerprints') },
   })
-  vm.runInContext(moduleSource, context)
   const commit = name => { commits.push(name) }
-  await context.cacheModule.actions.clearSubscriptionsCacheForManyChannels({ commit }, ['UCremoved'])
-  assert.equal(await context.cacheModule.actions.clearSubscriptionsCache({ commit }), false)
+  await store.actions.clearSubscriptionsCacheForManyChannels({ commit }, ['UCremoved'])
+  assert.equal(await store.actions.clearSubscriptionsCache({ commit }), false)
   assert.deepEqual(deleted, [])
   assert.deepEqual(commits, [])
 })
 
-test('a refresh stores many channel feeds in one transaction and keeps their other feeds', async () => {
-  const db = { subscriptionCache: memoryDatastore('subscription-cache') }
-  const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...feedState })
+test('a refresh stores many channel feeds in one transaction and keeps their other feeds', async t => {
+  const { db, SubscriptionCache: Cache } = await loadDatastoreHandlers(t)
   await Cache.updateShortsByChannelId('a', [{ videoId: 'short' }], new Date(1000))
   await Cache.updateVideosByChannelId('b', [{ videoId: 'newer' }], new Date(3000))
   const replaced = []
@@ -458,7 +393,7 @@ test('a refresh stores many channel feeds in one transaction and keeps their oth
 test('feed writes queued while one crosses IPC go together in the next request', async () => {
   const requests = []
   let release
-  const { subscriptionCache: Cache } = loadElectronDatastoreHandlers({
+  const { subscriptionCache: Cache } = await loadElectronDatastoreHandlers({
     window: {
       ftElectron: {
         dbSubscriptionCache: (action, [data]) => new Promise(resolve => {
@@ -491,7 +426,7 @@ test('feed writes queued while one crosses IPC go together in the next request',
 test('cache requests keep their order around batched feed writes', async () => {
   const requests = []
   const pending = []
-  const { subscriptionCache: Cache } = loadElectronDatastoreHandlers({
+  const { subscriptionCache: Cache } = await loadElectronDatastoreHandlers({
     window: {
       ftElectron: {
         dbSubscriptionCache: (action, data) => new Promise(resolve => {
@@ -519,15 +454,12 @@ test('cache requests keep their order around batched feed writes', async () => {
 })
 
 test('the cache loads from each channel\'s stored JSON text, including dates saved by older versions', async t => {
-  const store = memoryDatastore('subscription-cache')
-  t.after(() => store.driver.close())
-  await store.insertAsync([
+  const { db, SubscriptionCache: Cache } = await loadDatastoreHandlers(t)
+  await db.subscriptionCache.insertAsync([
     { _id: 'legacy', videos: [{ videoId: 'a', title: 'Mentions "$$date" in text' }], videosTimestamp: new Date(1000) },
     { _id: 'current', shorts: [], shortsTimestamp: new Date(2000).toISOString() },
   ])
-  const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db: { subscriptionCache: store }, ...feedState })
-
-  const { subscriptionCache: Bridge } = loadElectronDatastoreHandlers({
+  const { subscriptionCache: Bridge } = await loadElectronDatastoreHandlers({
     // The copy across IPC.
     window: { ftElectron: { dbSubscriptionCache: async () => structuredClone(await Cache._findSerialized()) } },
   })
@@ -538,9 +470,8 @@ test('the cache loads from each channel\'s stored JSON text, including dates sav
   assert.equal(typeof loaded.find(({ _id }) => _id === 'legacy').videosTimestamp.getTime, 'function')
 })
 
-test('marking many channel feeds seen is one write', async () => {
-  const db = { subscriptionCache: memoryDatastore('subscription-cache') }
-  const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...feedState })
+test('marking many channel feeds seen is one write', async t => {
+  const { db, SubscriptionCache: Cache } = await loadDatastoreHandlers(t)
   for (const channelId of ['a', 'b', 'c']) {
     await Cache.updateVideosByChannelId(channelId, [{ videoId: `${channelId}-video`, isNewInSubscriptionFeed: true }], new Date(1000))
   }
@@ -561,9 +492,8 @@ test('marking many channel feeds seen is one write', async () => {
 })
 
 for (const deletion of ['deleteAll', 'deleteMultipleChannels']) {
-  test(`${deletion} during a refresh is not undone by the refresh write`, async () => {
-    const db = { subscriptionCache: memoryDatastore('subscription-cache') }
-    const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...feedState })
+  test(`${deletion} during a refresh is not undone by the refresh write`, async t => {
+    const { db, SubscriptionCache: Cache } = await loadDatastoreHandlers(t)
     await Cache.updateFeeds([
       { channelId: 'channel', field: 'videos', entries: [{ videoId: 'old' }], timestamp: new Date(1000) },
       { channelId: 'channel', field: 'shorts', entries: [{ videoId: 'short' }], timestamp: new Date(1000) },
@@ -597,22 +527,13 @@ for (const [description, profilesLoaded, storedSubscriptions, removed] of [
 ]) {
   test(`loading the cache ${description}`, async () => {
     const entry = { _id: 'channel', videos: [{ videoId: 'video' }], videosTimestamp: new Date(1000) }
-    const context = vm.createContext({
-      saveIndexedFeedEntries() {},
-      console: { error() {} },
-      toRaw,
-      ...seenData,
-      ...feedState,
-      applySubscriptionSeenVideosToCache,
-      applySubscriptionSeenPostsToCache,
-      MAIN_PROFILE_ID: 'allChannels',
+    const store = await cacheStore({
       DBProfileHandlers: { find: async () => [{ _id: 'allChannels', subscriptions: storedSubscriptions }] },
       DBSubscriptionCacheHandlers: { find: async () => [entry] },
     })
-    vm.runInContext(moduleSource, context)
     const dispatched = []
     const committed = []
-    await context.cacheModule.actions.grabAllSubscriptions({
+    await store.actions.grabAllSubscriptions({
       commit: (type, payload) => committed.push([type, payload]),
       dispatch: (...args) => dispatched.push(args),
       // A failed profile load leaves only the default main profile, without subscriptions.
@@ -629,9 +550,7 @@ for (const [description, profilesLoaded, storedSubscriptions, removed] of [
 
 test('a failed startup cache load can be retried, and a failed reload keeps the loaded cache', async () => {
   let failure = new Error('Database unavailable')
-  const context = vm.createContext({
-    saveIndexedFeedEntries() {},
-    console: { error() {} },
+  const store = await cacheStore({
     DBSubscriptionCacheHandlers: {
       find: async () => {
         if (failure) throw failure
@@ -640,8 +559,7 @@ test('a failed startup cache load can be retried, and a failed reload keeps the 
       findStartupSnapshot: async () => [{ _id: 'channel', videos: [{ videoId: 'newest' }], videosTimestamp: new Date(1000) }],
     },
   })
-  vm.runInContext(moduleSource, context)
-  const { actions, mutations, state } = context.cacheModule
+  const { actions, mutations, state } = store
   const actionContext = {
     state,
     rootState: { profiles: { profilesLoaded: true } },
@@ -683,17 +601,9 @@ test('a failed startup cache load can be retried, and a failed reload keeps the 
 
 test('a channel page write in a separate profile keeps the shared feed state of a video only that profile watched', async () => {
   const written = []
-  const context = vm.createContext({
-    saveIndexedFeedEntries() {},
-    console,
-    toRaw,
-    ...feedState,
-    ensureSubscriptionFeedEntryState,
-    keepCachedSubscriptionCollaborations,
+  const { actions, mutations, state } = await cacheStore({
     DBSubscriptionCacheHandlers: { async updateVideosByChannelId(_channelId, videos) { written.push(videos) } },
   })
-  vm.runInContext(moduleSource, context)
-  const { actions, mutations, state } = context.cacheModule
   state.videoCache.channel = { videos: [{ videoId: 'video', isNewInSubscriptionFeed: true, arrivedNewInSubscriptionFeed: true }], timestamp: new Date(1000) }
   await actions.updateSubscriptionVideosCacheByChannel({
     state,
@@ -712,20 +622,11 @@ for (const [name, partialCache] of [
 ]) {
   test(`a collaboration check stores nothing while a failed full cache read ${name}`, async () => {
     const writes = []
-    const context = vm.createContext({
-      saveIndexedFeedEntries() {},
-      console: { ...console, error() {} },
-      toRaw,
-      ...feedState,
-      ensureSubscriptionFeedEntryState,
-      keepCachedSubscriptionCollaborations,
-      mergeSubscriptionCollaborations,
+    const { actions, mutations, state } = await cacheStore({
       DBSubscriptionCacheHandlers: {
         async updateVideosByChannelId(...args) { writes.push(args) },
       },
     })
-    vm.runInContext(moduleSource, context)
-    const { actions, mutations, state } = context.cacheModule
     // The snapshot holds only the channel's newest upload of many.
     if (partialCache) {
       state.videoCache.channel = { videos: [{ videoId: 'newest', isNewInSubscriptionFeed: false }], timestamp: new Date(1000) }
@@ -747,16 +648,9 @@ for (const [name, partialCache] of [
   })
 }
 
-test('a feed refresh keeps the cached uploads older than the ones it returns, as the store and other windows do', async () => {
-  const db = { subscriptionCache: memoryDatastore('subscription-cache') }
-  const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...feedState })
-  const windowStore = () => {
-    const context = vm.createContext({ console, toRaw, ...feedState })
-    vm.runInContext(moduleSource, context)
-    return context.cacheModule
-  }
-  const writer = windowStore()
-  const other = windowStore()
+test('a feed refresh keeps the cached uploads older than the ones it returns, as the store and other windows do', async t => {
+  const { db, SubscriptionCache: Cache } = await loadDatastoreHandlers(t)
+  const [writer, other] = await Promise.all([cacheStore(), cacheStore()])
   const write = async (field, mutation, cacheKey, entries, timestamp, extra = {}) => {
     const update = { channelId: 'channel', field, entries, timestamp: new Date(timestamp), ...extra }
     const replacements = []
@@ -830,16 +724,15 @@ test('a feed refresh keeps the cached uploads older than the ones it returns, as
   // Browser tabs share no state, so the tab that wrote a feed takes over what
   // the browser cache stored, which another tab can have changed
   const tabStored = [video('tab-short'), video('kept-by-other-tab', { lastListedAt: 1000 })]
-  const tab = vm.createContext({
-    console, toRaw, ...feedState, saveIndexedFeedEntries() {}, DBSubscriptionCacheHandlers: { updateShortsByChannelId: async () => tabStored },
+  const tabModule = await cacheStore({
+    DBSubscriptionCacheHandlers: { updateShortsByChannelId: async () => tabStored },
   })
-  vm.runInContext(moduleSource, tab)
-  tab.cacheModule.state.shortsCache.channel = { videos: [video('tab-short'), video('dropped-by-other-tab')], timestamp: new Date(1000) }
-  await tab.cacheModule.actions.updateSubscriptionShortsCacheByChannel({
-    state: tab.cacheModule.state,
+  tabModule.state.shortsCache.channel = { videos: [video('tab-short'), video('dropped-by-other-tab')], timestamp: new Date(1000) }
+  await tabModule.actions.updateSubscriptionShortsCacheByChannel({
+    state: tabModule.state,
     rootGetters: {},
-    commit: (type, payload) => tab.cacheModule.mutations[type](tab.cacheModule.state, payload),
+    commit: (type, payload) => tabModule.mutations[type](tabModule.state, payload),
     dispatch: async () => {},
   }, { channelId: 'channel', videos: [video('tab-short')], timestamp: new Date(2000) })
-  assert.deepEqual(structuredClone(tab.cacheModule.state.shortsCache.channel.videos), tabStored)
+  assert.deepEqual(structuredClone(tabModule.state.shortsCache.channel.videos), tabStored)
 })

@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 
 import { convertFreeTubeWatchHistory } from '../../src/renderer/helpers/import/freetube.js'
 import { detectImportFormat } from '../../src/renderer/helpers/import/formats.js'
 import { parseLineDelimitedJson } from '../../src/renderer/helpers/line-delimited-json.js'
 import { getSearchHistoryEntryKeyFromEntry, normalizeSearchHistoryEntry } from '../../src/search-history.js'
+import { setUpComponent } from '../helpers/mount-component.mjs'
 
 const freeTubeRecord = {
   _id: 'aaaaaaaaaaa',
@@ -93,54 +92,53 @@ test('OpenTubeX history keeps only the keys history saves, and skips records tha
   assert.equal(convertFreeTubeWatchHistory([freeTubeRecord]).records[0].description, '')
 })
 
-const component = await readFile(new URL('../../src/renderer/components/Settings/Data/DataSettings.vue', import.meta.url), 'utf8')
-const pipeline = component.slice(component.indexOf('function parseImportedJson('), component.indexOf('const subscriptionsExportOptions'))
-
-function loadPipeline(savedSearches = []) {
+async function loadPipeline(savedSearches = []) {
   const toasts = []
   const writes = []
-  const context = vm.createContext({
-    detectImportFormat,
-    parseLineDelimitedJson,
-    getSearchHistoryEntryKeyFromEntry,
-    normalizeSearchHistoryEntry,
-    searchHistoryEntries: { value: savedSearches },
-    getDataScope: () => null,
-    // Plain copies, as the datastore receives them
-    store: { dispatch: async (action, payload) => { writes.push({ action, payload: structuredClone(payload) }); return true } },
-    showToast: toast => toasts.push(toast.message),
-    t: key => key,
-    console: { error() {} },
+  const context = await setUpComponent('src/renderer/components/Settings/Data/DataSettings.vue', {
+    stand: {
+      detectImportFormat,
+      parseLineDelimitedJson,
+      getSearchHistoryEntryKeyFromEntry,
+      normalizeSearchHistoryEntry,
+      getDataScope: () => null,
+      // Plain copies, as the datastore receives them
+      store: {
+        getters: { getSearchHistoryEntries: savedSearches },
+        dispatch: async (action, payload) => { writes.push({ action, payload: structuredClone(payload) }); return true }
+      },
+      showToast: toast => toasts.push(toast.message),
+      console: { error() {} },
+    }
   })
-  vm.runInContext(pipeline, context)
   const file = (name, data) => ({ name, text: async () => name.endsWith('.db') ? data.map(row => JSON.stringify(row)).join('\n') : JSON.stringify(data) })
   return { context, file, toasts, writes }
 }
 
 test('a picked history file saves its records with the merge rule of its format', async () => {
   for (const [filename, data, , rule, videoId] of historyFiles) {
-    const { context, file, toasts, writes } = loadPipeline()
+    const { context, file, toasts, writes } = await loadPipeline()
     await context.importDetectedFormat('history', file(filename, data))
     assert.deepEqual(writes.map(({ action, payload }) => [action, payload.rule, payload.records.map(record => record.videoId)]), [['importHistory', rule, [videoId]]], filename)
     assert.deepEqual(toasts, ['Settings.Data Settings.All watched history has been successfully imported'], filename)
   }
 
   // A file with nothing to import says so instead of reporting success
-  const { context, file, toasts, writes } = loadPipeline()
+  const { context, file, toasts, writes } = await loadPipeline()
   await context.importDetectedFormat('history', file('libretube.json', { format: 'Piped', watchHistory: [{ title: 'No ID' }] }))
   assert.deepEqual(writes, [])
   assert.deepEqual(toasts, ['Settings.Data Settings.History object has insufficient data, skipping item', 'Settings.Data Settings.Invalid history file'])
 
   // So does an empty export of an empty history or search history
   for (const kind of ['history', 'searchHistory']) {
-    const empty = loadPipeline()
+    const empty = await loadPipeline()
     await empty.context.importDetectedFormat(kind, { name: 'opentubex-history.db', text: async () => '\n' })
     assert.deepEqual([empty.writes, empty.toasts], [[], ['Settings.Data Settings.Invalid history file']], kind)
   }
 })
 
 test('LibreTube searches, which have no times, keep the times of searches saved already', async () => {
-  const { context, file, writes } = loadPipeline([{ _id: 'saved', query: 'saved', lastUpdatedAt: 1 }])
+  const { context, file, writes } = await loadPipeline([{ _id: 'saved', query: 'saved', lastUpdatedAt: 1 }])
   await context.importDetectedFormat('searchHistory', file('libretube.json', { format: 'Piped', searchHistory: [{ query: 'saved' }, { query: 'new' }] }))
   assert.deepEqual(writes.map(({ action, payload }) => [action, payload.map(entry => entry.query)]), [['importSearchHistory', ['new']]])
 })

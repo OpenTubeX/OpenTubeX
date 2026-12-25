@@ -9,7 +9,7 @@ import { join } from 'node:path'
  * Tests that pass only on the retry are written to ANDROID_FLAKY_REPORT for
  * the flaky-test issue.
  *
- * Usage: node _scripts/android/instrumentationTests.mjs <shard index> <shard count> [extra Gradle arguments]
+ * Usage: node _scripts/android/instrumentationTests.mjs <shard index> <shard count>
  */
 
 const RESULTS = 'android/app/build/outputs/androidTest-results/connected/debug'
@@ -18,7 +18,7 @@ const REPORT = 'android/app/build/reports/androidTests/connected'
 const FIRST_ATTEMPT = 'android/app/build/outputs/androidTest-results/connected/first-attempt'
 const SOURCES = 'android/app/src/androidTest/java'
 
-const [shardIndex, shardCount, ...extraArgs] = process.argv.slice(2)
+const [shardIndex, shardCount] = process.argv.slice(2)
 const runnerArgument = (name, value) => `-Pandroid.testInstrumentationRunnerArguments.${name}=${value}`
 
 function runTests(args) {
@@ -27,8 +27,6 @@ function runTests(args) {
     // A hung test fails after ten minutes instead of using up the shard.
     runnerArgument('timeout_msec', 600000),
     runnerArgument('listener', 'org.opentubex.app.FailureDiagnostics'),
-    // Gradle keeps the last value of a property, so the retry's test filter wins.
-    ...extraArgs,
     ...args
   ], { stdio: 'inherit' })
   return gradle.status === 0

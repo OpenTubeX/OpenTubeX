@@ -2,6 +2,10 @@ package org.opentubex.app;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.opentubex.app.WebViewTestHelper.awaitValue;
+import static org.opentubex.app.WebViewTestHelper.dismissTutorial;
+import static org.opentubex.app.WebViewTestHelper.evaluate;
+import static org.opentubex.app.WebViewTestHelper.webView;
 
 import android.appwidget.AppWidgetHost;
 import android.appwidget.AppWidgetManager;
@@ -9,10 +13,8 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.os.ParcelFileDescriptor;
 import android.os.Process;
 
-import android.webkit.WebView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -26,14 +28,11 @@ import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import java.io.FileInputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 
 @RunWith(AndroidJUnit4.class)
 public class HomeWidgetsTest {
@@ -227,19 +226,13 @@ public class HomeWidgetsTest {
 
     /** Puts a widget on a home screen of this test. */
     private static void addWidget(Context context, AppWidgetHost host, Class<?> provider) throws Exception {
-        try (ParcelFileDescriptor output = InstrumentationRegistry.getInstrumentation().getUiAutomation()
-                .executeShellCommand("appwidget grantbind --package " + context.getPackageName() + " --user " + Process.myUid() / 100000);
-             FileInputStream input = new FileInputStream(output.getFileDescriptor())) {
-            while (input.read() != -1) {} // Until the command ends
-        }
+        FailureDiagnostics.shell("appwidget grantbind --package " + context.getPackageName() + " --user " + Process.myUid() / 100000);
         assertTrue(AppWidgetManager.getInstance(context)
             .bindAppWidgetIdIfAllowed(host.allocateAppWidgetId(), new ComponentName(context, provider)));
     }
 
     private static void skipTutorial(ActivityScenario<MainActivity> scenario) throws Exception {
-        AtomicReference<WebView> view = new AtomicReference<>();
-        scenario.onActivity(activity -> view.set(activity.getBridge().getWebView()));
-        TutorialTestHelper.dismissIfPending(view.get());
+        dismissTutorial(webView(scenario));
     }
 
     private static Bundle height(int dp) {
@@ -267,30 +260,6 @@ public class HomeWidgetsTest {
     }
 
     private static void await(ActivityScenario<MainActivity> scenario, String expression) throws Exception {
-        long deadline = System.currentTimeMillis() + 45000;
-        String actual = null;
-        while (System.currentTimeMillis() < deadline) {
-            // A starved software-GPU emulator can hold the UI thread, which
-            // delivers the reply, for longer than one evaluation's budget.
-            actual = evaluate(scenario, "!!(" + expression + ")", Math.max(15000, deadline - System.currentTimeMillis()));
-            if ("true".equals(actual)) return;
-            Thread.sleep(100);
-        }
-        assertEquals(expression, "true", actual);
-    }
-
-    private static String evaluate(ActivityScenario<MainActivity> scenario, String expression) throws Exception {
-        return evaluate(scenario, expression, 15000);
-    }
-
-    private static String evaluate(ActivityScenario<MainActivity> scenario, String expression, long timeoutMs) throws Exception {
-        CountDownLatch evaluated = new CountDownLatch(1);
-        AtomicReference<String> result = new AtomicReference<>();
-        scenario.onActivity(activity -> activity.getBridge().getWebView().evaluateJavascript(expression, value -> {
-            result.set(value);
-            evaluated.countDown();
-        }));
-        assertTrue("WebView responded", evaluated.await(timeoutMs, TimeUnit.MILLISECONDS));
-        return result.get();
+        awaitValue(() -> webView(scenario), "!!(" + expression + ")", "true", 45000, null);
     }
 }

@@ -66,6 +66,9 @@ test('Always show scrollbars keeps the native page scrollbar when enabled while 
     await page.evaluate(() => scrollTo(0, 800))
     await page.waitForTimeout(3000)
     assert.ok(await nativeScrollbarPixels() > 0, 'The native scrollbar faded after scrolling again')
+
+    await setAlwaysShowScrollbars(false)
+    await expect.poll(nativeScrollbarPixels, { message: 'The scrollbar fades again once the setting is off', timeout: 20000 }).toBe(0)
   } finally {
     await page.evaluate(() => {
       document.querySelector('#always-show-scrollbars-test-spacer')?.remove()

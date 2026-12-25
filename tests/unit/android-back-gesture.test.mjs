@@ -1,36 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readFileSync } from 'node:fs'
-import vm from 'node:vm'
-import { nextTick } from 'vue'
-import { combineAndroidBackPreviews, createAndroidBackGestureHandler, getAndroidBackPlayer, registerAndroidBackPlayer, settleAndroidBackAnimation } from '../../src/renderer/helpers/androidBackGesture.js'
+import { createAndroidBackGestureHandler, getAndroidBackPlayer, registerAndroidBackPlayer } from '../../src/renderer/helpers/androidBackGesture.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const backSource = readFileSync(new URL('../../src/renderer/composables/useAndroidBack.js', import.meta.url), 'utf8')
-const dialogSource = readFileSync(new URL('../../src/renderer/helpers/androidBackDialog.js', import.meta.url), 'utf8')
-  .replace(/^import .*$/gm, '').replace(/^export /gm, '')
-
-/** Evaluates useAndroidBack's preview selection, including its helpers, with test globals. */
-function loadPreviewSelection(context) {
-  const start = backSource.indexOf('function isSideNavShown()')
-  const createAndroidBackDialogPreview = vm.runInNewContext(`${dialogSource}; createAndroidBackDialogPreview`, {
-    nextTick,
-    settleAndroidBackAnimation,
-    applyAnimationSpeed: animation => animation,
-    isReducedMotionEnabled: () => false,
-    requestAnimationFrame: context.requestAnimationFrame,
-    getComputedStyle: () => ({ inlineSize: '200px' }),
-  })
-  return vm.runInNewContext(`${backSource.slice(start, backSource.indexOf('\n  return {', start))}\ngetAndroidBackPreview`, {
-    mobileContextMenuOpen: { value: false },
-    createAndroidBackDialogPreview,
-    combineAndroidBackPreviews,
-    getAndroidBackView: () => null,
-    isAnyPromptOpen: { value: false },
-    settingsWindowOpen: { value: false },
-    getComputedStyle: () => ({ inlineSize: '200px' }),
-    ...context,
-  })
-}
+const useAndroidBack = async (options, stand) => (await loadModule('src/renderer/composables/useAndroidBack.js', stand)).useAndroidBack(options)
 
 function drawerDocument(drawer, activeElement = { closest: () => null }) {
   return { activeElement, querySelector: selector => selector === '.sideNav' ? drawer : null }
@@ -150,23 +123,19 @@ test('retained players are selected by tab and an old unmount cannot remove a re
   assert.equal(getAndroidBackPlayer('one'), null)
 })
 
-test('root allows the system preview only when no confirmation, history, fullscreen or layer consumes Back', () => {
-  const source = backSource
-  const start = source.indexOf('function shouldInterceptAndroidBack()')
+test('root allows the system preview only when no confirmation, history, fullscreen or layer consumes Back', async () => {
   const getters = { getConfirmCloseApp: false, getTabHistoryState: () => ({ canGoBack: false }) }
   let wide = true
   const document = { fullscreenElement: null, querySelector: () => null }
   let layerVisible = false
   const refs = Object.fromEntries(['isSideNavOpen', 'settingsWindowOpen', 'isAnyPromptOpen', 'mobileContextMenuOpen']
     .map(name => [name, { value: null }]))
-  const shouldIntercept = vm.runInNewContext(`${source.slice(start, source.indexOf('\n  /** @param {Element} target */', start))}\nshouldInterceptAndroidBack`, {
+  const { shouldInterceptAndroidBack: shouldIntercept } = await useAndroidBack({
     store: { getters },
     presentedTabId: { value: 'one' },
-    document,
-    window: { matchMedia: () => ({ matches: wide }) },
     hasVisibleGamepadLayer: () => layerVisible,
     ...refs
-  })
+  }, { document, window: { matchMedia: () => ({ matches: wide }) } })
   assert.equal(shouldIntercept(), false)
   getters.getConfirmCloseApp = true
   assert.equal(shouldIntercept(), true)
@@ -195,22 +164,31 @@ test('root allows the system preview only when no confirmation, history, fullscr
   assert.equal(shouldIntercept(), false)
 })
 
-test('Back previews a prompt or dropdown above the side nav instead of the side nav', () => {
+test('Back previews a prompt or dropdown above the side nav instead of the side nav', async () => {
   let animated = false
   const drawer = { ...drawerElement({}), animate: () => { animated = true } }
-  const context = {
+  const getPreview = async (document, isAnyPromptOpen) => (await useAndroidBack({
     isSideNavOpen: { value: true },
     useWatchSideNavOverlay: { value: false },
     isLocaleRightToLeft: { value: false },
+    isAnyPromptOpen: { value: isAnyPromptOpen },
+    settingsWindowOpen: { value: false },
+    mobileContextMenuOpen: { value: false },
+    presentedTabId: { value: null },
+  }, {
+    document,
     window: { matchMedia: () => ({ matches: true }) },
     handleAndroidBack: async () => {},
     getAndroidBackTarget: () => ({ closest: () => null, classList: { contains: () => false } }),
-    getAndroidBackSheet: () => null,
-    presentedTabId: { value: null },
-  }
-  const prompt = loadPreviewSelection({ ...context, isAnyPromptOpen: { value: true }, document: drawerDocument(drawer) })()
+    getAndroidBackView: () => null,
+    getComputedStyle: () => ({ inlineSize: '200px' }),
+    isReducedMotionEnabled: () => false,
+    applyAnimationSpeed: animation => animation,
+  })).getAndroidBackPreview()
+  const prompt = await getPreview(drawerDocument(drawer), true)
   assert.ok(!prompt?.begin(), 'an inert side nav behind a prompt is not the Back target')
   const dropdown = { closest: selector => selector.includes('.iconDropdown') ? {} : null }
-  loadPreviewSelection({ ...context, document: drawerDocument(drawer, dropdown) })()?.begin()
+  const preview = await getPreview(drawerDocument(drawer, dropdown), false)
+  preview?.begin()
   assert.equal(animated, false)
 })

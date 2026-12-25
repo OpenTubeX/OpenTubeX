@@ -275,7 +275,7 @@ export function useHomeRecommendations(visible) {
     if (!presented.value) return
     if (!append) initialized = false
     if (!store.getters.getRecommendationEpoch) {
-      try { await store.dispatch('loadRecommendations') } catch { hasError.value = true }
+      try { await store.dispatch('loadRecommendations') } catch (error) { handleStoreError(error) }
       if (requestGeneration !== generation || !store.getters.getRecommendationEpoch) return
     }
     if (!hasSeeds.value) {
@@ -397,20 +397,24 @@ export function useHomeRecommendations(visible) {
       return result
     }
   }
+  function handleStoreError(error) {
+    console.error('Failed to load or save the recommendation data', error)
+    hasError.value = true
+  }
   async function feedback(video, type) {
     // Clicks are recorded automatically, unlike the feedback a viewer chooses
     if (type === 'click' && isIncognitoTab.value) return true
     try {
       await store.dispatch('recordRecommendationEvent', { video, type })
       return true
-    } catch {
-      hasError.value = true
+    } catch (error) {
+      handleStoreError(error)
       return false
     }
   }
   function recordImpression(video, visible, entry) {
     if (!visible || !presented.value || !enabled.value || isIncognitoTab.value || entry?.target.closest('[aria-hidden="true"]')) return
-    store.dispatch('recordRecommendationEvent', { type: 'impression', video, feedId }).catch(() => { hasError.value = true })
+    store.dispatch('recordRecommendationEvent', { type: 'impression', video, feedId }).catch(handleStoreError)
   }
   function cancelRequest() {
     generation++

@@ -1,10 +1,7 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
 
-import { selectSponsorBlockFullVideoLabel } from '../../src/renderer/helpers/player/sponsorBlockFullVideo.js'
-
+import { loadModule } from '../helpers/load-module.mjs'
 const LABELS = {
   6161: [
     { videoID: 'aa-1', segments: [{ UUID: 'sponsor-1', category: 'sponsor', actionType: 'full', segment: [0, 0], votes: 3, locked: 0, videoDuration: 100 }] },
@@ -12,18 +9,12 @@ const LABELS = {
   ],
 }
 
-function loadSponsorBlock({ failures = 0 } = {}) {
+async function loadSponsorBlock({ failures = 0 } = {}) {
   const requests = []
   const digests = []
-  const code = readFileSync(new URL('../../src/renderer/helpers/sponsorblock.js', import.meta.url), 'utf8')
-    .replace(/^import[\s\S]*?from '[^']+'\n/gm, '')
-    .replace(/^export /gm, '')
-  const api = vm.runInNewContext(`${code}\n;({ getSponsorBlockVideoLabel, deArrowData })`, {
+  const { getSponsorBlockVideoLabel, deArrowData } = await loadModule('src/renderer/helpers/sponsorblock.js', {
     store: { getters: { getSponsorBlockUrl: 'https://sponsor.test' } },
-    packageDetails: { productName: 'OpenTubeX', version: '0.0.0' },
-    selectSponsorBlockFullVideoLabel,
     console: { error() {} },
-    TextEncoder,
     crypto: {
       subtle: {
         // The first two characters stand in for the SHA-256 prefix so the test controls collisions.
@@ -44,11 +35,11 @@ function loadSponsorBlock({ failures = 0 } = {}) {
       return { status: 200, ok: true, json: async () => ({ 'aa-1': { titles: [], thumbnails: [] } }) }
     },
   })
-  return { ...api, requests, digests }
+  return { getSponsorBlockVideoLabel, deArrowData, requests, digests }
 }
 
 test('cards sharing a hash prefix share one request and one digest per video, and remounts reuse it', async () => {
-  const sponsorBlock = loadSponsorBlock()
+  const sponsorBlock = await loadSponsorBlock()
   const [first, second, duplicate] = await Promise.all([
     sponsorBlock.getSponsorBlockVideoLabel('aa-1'),
     sponsorBlock.getSponsorBlockVideoLabel('aa-2'),
@@ -71,14 +62,14 @@ test('cards sharing a hash prefix share one request and one digest per video, an
 })
 
 test('a failed prefix request is retried by the next lookup', async () => {
-  const sponsorBlock = loadSponsorBlock({ failures: 1 })
+  const sponsorBlock = await loadSponsorBlock({ failures: 1 })
   await assert.rejects(sponsorBlock.getSponsorBlockVideoLabel('aa-1'))
   assert.equal((await sponsorBlock.getSponsorBlockVideoLabel('aa-1')).UUID, 'sponsor-1')
   assert.equal(sponsorBlock.requests.length, 2)
 })
 
 test('a failed DeArrow request rejects instead of reporting no branding', async () => {
-  const sponsorBlock = loadSponsorBlock({ failures: 1 })
+  const sponsorBlock = await loadSponsorBlock({ failures: 1 })
   await assert.rejects(sponsorBlock.deArrowData('aa-1'))
   assert.deepEqual(await sponsorBlock.deArrowData('aa-1'), { titles: [], thumbnails: [] })
 })

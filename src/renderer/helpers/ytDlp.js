@@ -331,7 +331,7 @@ const capacitor = {
       // YouTube's metadata links its channels already.
       const { completeYtDlpCreator, getCreatorUrl, resolveYtDlpCreatorAvatarUrl } = isYouTubeVideo ? NO_CREATOR_LOOKUP : await loadCreatorAvatarLookup()
       info = await completeYtDlpCreator(info, appFetch)
-      const creatorAvatarUrl = await resolveYtDlpCreatorAvatarUrl(info, appFetch)
+      const creatorAvatarUrl = await resolveYtDlpCreatorAvatarUrl(info, appFetch, { skipPlatforms: true })
       return {
         version: binaries.ytDlp.version,
         rateLimitFallback,
