@@ -1,23 +1,17 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { setTimeout } from 'node:timers/promises'
-import { runInNewContext } from 'node:vm'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const source = await readFile(new URL('../../src/renderer/tabs/TabNavigationService.js', import.meta.url), 'utf8')
-const start = source.indexOf('function nextAnimationFrame() {')
-const end = source.indexOf('\n}\n', start) + 2
-
-function frameWait(hidden = false) {
+async function frameWait(hidden = false) {
   const events = new EventTarget()
   const listeners = new Set()
   let frame
   let timeout
   let cancellations = 0
   let clearedTimeouts = 0
-  const wait = runInNewContext(source.slice(start, end) + '\nnextAnimationFrame', {
+  const { nextAnimationFrame: wait } = await loadModule('src/renderer/tabs/TabNavigationService.js', {
     isAppHidden: () => hidden,
-    NAVIGATION_FRAME_TIMEOUT_MS: 1000,
     window: {
       requestAnimationFrame(callback) { frame = callback; return 1 },
       cancelAnimationFrame() { cancellations++ },
@@ -28,7 +22,7 @@ function frameWait(hidden = false) {
       addEventListener(type, listener) { listeners.add(listener); events.addEventListener(type, listener) },
       removeEventListener(type, listener) { listeners.delete(listener); events.removeEventListener(type, listener) },
     },
-  })
+  }, { shallow: true })
   return {
     wait,
     hide() { hidden = true; events.dispatchEvent(new Event('visibilitychange')) },
@@ -42,7 +36,7 @@ function frameWait(hidden = false) {
 
 for (const initiallyHidden of [true, false]) {
   test(`navigation completes without a rendered frame when ${initiallyHidden ? 'already hidden' : 'hidden during the wait'}`, async () => {
-    const frames = frameWait(initiallyHidden)
+    const frames = await frameWait(initiallyHidden)
     const pending = frames.wait()
     if (!initiallyHidden) frames.hide()
     assert.equal(await Promise.race([pending.then(() => true), setTimeout(20, false)]), true,
@@ -53,7 +47,7 @@ for (const initiallyHidden of [true, false]) {
 }
 
 test('visible navigation still waits for a rendered frame and cleans up its listener', async () => {
-  const frames = frameWait()
+  const frames = await frameWait()
   let complete = false
   const pending = frames.wait().then(() => { complete = true })
   await Promise.resolve()
@@ -68,7 +62,7 @@ test('visible navigation still waits for a rendered frame and cleans up its list
 // Electron keeps a minimized window's document visible, so a stopped
 // compositor must not hold later queue navigations forever.
 test('visible navigation completes when no frame arrives', async () => {
-  const frames = frameWait()
+  const frames = await frameWait()
   const pending = frames.wait()
   frames.expire()
   assert.equal(await Promise.race([pending.then(() => true), setTimeout(20, false)]), true)

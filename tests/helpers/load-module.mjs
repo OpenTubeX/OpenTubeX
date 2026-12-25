@@ -8,7 +8,7 @@ const root = new URL('../../', import.meta.url)
 // Build aliases, files that aren't code, the parts that start the whole app,
 // and helpers that read the page when they load. What they export is undefined
 // in a test, so a load that needs one of them provides what it uses.
-const PLACEHOLDER = /^(?:electron|youtubei\.js|DB_HANDLERS_ELECTRON_RENDERER_OR_WEB|@opentubex\/icons)$|\.(?:css|scss|svg|png|vue)$|\/src\/renderer\/(?:router\/index|helpers\/(?:anchoredPosition|animationSpeed|reducedMotion))\.js$/
+const PLACEHOLDER = /^(?:electron(?:\/renderer)?|youtubei\.js|DB_HANDLERS_ELECTRON_RENDERER_OR_WEB|@opentubex\/icons)$|\.(?:css|scss|svg|png|vue)$|\/src\/renderer\/(?:router\/index|helpers\/(?:anchoredPosition|animationSpeed|reducedMotion))\.js$/
 
 /**
  * @typedef {object} Load
@@ -16,6 +16,7 @@ const PLACEHOLDER = /^(?:electron|youtubei\.js|DB_HANDLERS_ELECTRON_RENDERER_OR_
  * @property {Record<string, object>} modules
  * @property {boolean} shallow
  * @property {boolean} composables
+ * @property {boolean} templates
  * @property {Set<string>} roots
  * @property {Set<string>} used names in `stand` that the code uses
  * @property {(() => void)[]} refresh makes the modules use a new `stand`
@@ -51,6 +52,7 @@ export const inert = new Proxy(function () {}, {
     if (name === Symbol.toPrimitive) return () => ''
     if (name === Symbol.iterator) return () => [].values()
     if (typeof name === 'symbol' || /^(?:value|then|__v_.*)$/.test(name)) return undefined
+    if (/^(?:concat|filter|flatMap|map|slice|toSorted)$/.test(name)) return () => []
     return FACTORY.test(name) ? () => inert : inert
   },
 })
@@ -65,13 +67,16 @@ globalThis.__testLoader = {
 }
 let nextLoad = 0
 
-/** The module's code. Components keep all bindings of their `<script setup>` in what `setup()` returns. */
-function readSource(file) {
+/**
+ * The module's code. What a component's `setup()` returns is all the bindings
+ * of its `<script setup>`, or the function that renders its template.
+ */
+function readSource(file, templates) {
   const source = readFileSync(file, 'utf8')
   if (file.endsWith('.json')) return `export default ${source}`
   if (!file.endsWith('.vue')) return source
   const { compileScript, parse } = require('vue/compiler-sfc')
-  return compileScript(parse(source, { filename: file }).descriptor, { id: 'test', inlineTemplate: false }).content
+  return compileScript(parse(source, { filename: file }).descriptor, { id: 'test', inlineTemplate: templates }).content
 }
 
 const IMPORT = /^import\s+(?:([\w$]+)\s*,?\s*)?(?:\*\s+as\s+([\w$]+)\s+|\{([^}]*)\}\s*)?from\s+(['"])([^'"]+)\4[^\n]*$/gm
@@ -88,11 +93,12 @@ function parseNames(names) {
 /** @type {Map<string, { source: string, imports: Import[], exports: Import[], declared: Set<string>, identifiers: Set<string> }>} */
 const analyses = new Map()
 /** What a file imports, declares, and uses, whatever a load replaces of it. */
-function analyze(file) {
-  if (!analyses.has(file)) {
-    const source = readSource(file)
+function analyze(file, templates) {
+  const key = `${templates ? 'template of ' : ''}${file}`
+  if (!analyses.has(key)) {
+    const source = readSource(file, templates)
     const withoutComments = source.replace(/\/\*[^]*?\*\/|(?:^|\s)\/\/ .*/gm, '')
-    analyses.set(file, {
+    analyses.set(key, {
       source,
       imports: Array.from(source.matchAll(IMPORT), ([statement, defaultName, namespace, names, , specifier]) => ({
         statement,
@@ -108,7 +114,7 @@ function analyze(file) {
       identifiers: new Set(withoutComments.match(/(?<![\w$])(?<!(?<!\.\.)\.)[A-Za-z_$][\w$]*/g)),
     })
   }
-  return analyses.get(file)
+  return analyses.get(key)
 }
 
 /** @param {Iterable<string>} names */
@@ -173,7 +179,7 @@ function exposeComposables(source, key) {
 /** Replaces what the load provides, without moving any line. */
 function rewrite(file, key, { isRoot, isComponent }) {
   const load = loads.get(key)
-  const analysis = analyze(file)
+  const analysis = analyze(file, load.templates)
   let { source, imports } = analysis
   const provided = Object.keys(load.stand).filter(name => analysis.identifiers.has(name) && !analysis.declared.has(name))
   provided.forEach(name => load.used.add(name))
@@ -304,19 +310,27 @@ registerHooks({
  *   composables return.
  * @param {boolean} [options.composables] whether to load modules that export
  *   only composables. If not, the same applies to these.
+ * @param {boolean} [options.templates] whether components render their templates
+ *   instead of exposing their bindings
  * @param {string[]} [options.optional] names in `stand` that the files may not use
  * @param {boolean} [options.reuse] uses the modules of the last load again that
  *   replaced the same names, so they keep what they store at their top level
  * @returns {Promise<Record<string, any>[]>}
  */
-export async function loadModules(paths, stand = {}, { modules = {}, shallow = false, composables = true, optional = [], reuse = false } = {}) {
-  // Some modules read the page when they load. They get an empty one.
-  for (const [name, value] of Object.entries({ window: new EventTarget(), localStorage: { getItem: () => null } })) {
+export async function loadModules(paths, stand = {}, { modules = {}, shallow = false, composables = true, templates = false, optional = [], reuse = false } = {}) {
+  // Code that uses the page gets an empty one.
+  const window = Object.assign(new EventTarget(), {
+    setTimeout,
+    clearTimeout,
+    requestAnimationFrame: setImmediate,
+    cancelAnimationFrame: clearImmediate,
+  })
+  for (const [name, value] of Object.entries({ window, localStorage: { getItem: () => null } })) {
     if (name in globalThis || Object.hasOwn(stand, name)) continue
     stand = { ...stand, [name]: value }
     optional = [...optional, name]
   }
-  const reuseKey = JSON.stringify([paths, Object.keys(stand).sort(), Object.keys(modules), shallow, composables])
+  const reuseKey = JSON.stringify([paths, Object.keys(stand).sort(), Object.keys(modules), shallow, composables, templates])
   const last = reuse && reused.get(reuseKey)
   if (last && Object.entries(modules).every(([path, exports]) => last.load.modules[path] === exports)) {
     const { load, result } = last
@@ -326,7 +340,7 @@ export async function loadModules(paths, stand = {}, { modules = {}, shallow = f
   }
   const key = String(nextLoad++)
   /** @type {Load} */
-  const load = { stand, modules, shallow, composables, roots: new Set(paths), used: new Set(), refresh: [], reusable: true }
+  const load = { stand, modules, shallow, composables, templates, roots: new Set(paths), used: new Set(), refresh: [], reusable: true }
   loads.set(key, load)
   const namespaces = await Promise.all(paths.map(path => import(`${root.href}${path}?load=${key}`)))
   const unused = Object.keys(stand).filter(name => !load.used.has(name) && !optional.includes(name))

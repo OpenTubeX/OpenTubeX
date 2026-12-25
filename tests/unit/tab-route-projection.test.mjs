@@ -1,14 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import vm from 'node:vm'
 import test from 'node:test'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
-const source = readFileSync(new URL('../../src/renderer/tabs/TabNavigationService.js', import.meta.url), 'utf8')
-  .replace(/^import[\s\S]*?from ['"][^'"]+['"]\n/gm, '')
-  .replace(/^export default .*$/gm, '')
-  .replace(/^export /gm, '')
-const Service = vm.runInNewContext(`${source}; TabNavigationService`, { START_LOCATION: {} })
+import { loadModule } from '../helpers/load-module.mjs'
+
+const { TabNavigationService: Service } = await loadModule('src/renderer/tabs/TabNavigationService.js', { isAppHidden: () => true })
 
 test('restored routes with a retired name still project their saved path', async () => {
   const router = createRouter({
