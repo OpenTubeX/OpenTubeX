@@ -14,10 +14,12 @@ const MAX_RESOURCES = 65_536
 async function readCastText(response, limit) {
   if (Number(response.headers.get('content-length')) > limit) throw new Error('Cast text is too large')
   let text = ''
+  let size = 0
   const decoder = new TextDecoder()
   for await (const chunk of response.body) {
+    size += chunk.byteLength
+    if (size > limit) throw new Error('Cast text is too large')
     text += decoder.decode(chunk, { stream: true })
-    if (text.length > limit) throw new Error('Cast text is too large')
   }
   return text + decoder.decode()
 }
@@ -295,14 +297,12 @@ export function createCastMediaServer(source, deviceAddress, token, getHeaders =
               await upstream.body?.cancel()
               continue
             }
-            // Read it here, so that the next URL is tried when that fails
-            if (srt && upstream.ok && request.method !== 'HEAD') {
-              clearTimeout(attemptTimeout)
-              data = await readCastText(upstream, MAX_CAST_SUBTITLE_BYTES)
-            }
+            // Read it here, so that the next URL is tried when that fails or takes too long
+            if (srt && upstream.ok && request.method !== 'HEAD') data = await readCastText(upstream, MAX_CAST_SUBTITLE_BYTES)
             break
           } catch (error) {
             if (controller.signal.aborted || index === resource.urls.length - 1) throw error
+            attempt.abort()
           } finally { clearTimeout(attemptTimeout) }
         }
         if (timeout === undefined) timeout = setTimeout(() => controller.abort(), 15_000)

@@ -251,7 +251,7 @@ final class CastMediaServer implements AutoCloseable {
         var candidates = resource.getJSONArray("candidates");
         // HLS resources keep their file extension, which receivers use to detect the segment format.
         String mediaPath = candidates.getJSONObject(0).optString("suffix", "media");
-        for (int attempt = 0; attempt < candidates.length(); attempt++) {
+        for (int attempt = 0; attempt < candidates.length() && !abandoned.get(); attempt++) {
             try {
                 var candidate = candidates.getJSONObject(attempt);
                 String url = candidate.getString("url");
@@ -297,7 +297,8 @@ final class CastMediaServer implements AutoCloseable {
                 // Neither writes to the receiver while it waits, so a failed write can't end the request when the receiver leaves.
                 Thread watcher = blocking || srt ? watchReceiver(socket, call, finished, abandoned) : null;
                 try (Response response = call.execute()) {
-                    if (deadline != null) deadline.cancel(false);
+                    // Converted captions are read in full before the response starts, so a slow download can still fall back.
+                    if (deadline != null && !srt) deadline.cancel(false);
                     // Only the blocking header wait is extended, not body streaming.
                     if (response.body() != null) response.body().source().timeout().timeout(30, TimeUnit.SECONDS);
                     if (!response.isSuccessful() && attempt + 1 < candidates.length()) continue;
@@ -336,8 +337,8 @@ final class CastMediaServer implements AutoCloseable {
                     if (watcher != null) watcher.interrupt();
                 }
             } catch (Exception error) {
-                // Close an interrupted response; a fallback or 502 would corrupt it. Nobody reads one after the receiver left.
-                if (responseStarted || abandoned.get()) return;
+                // Close an interrupted response; a fallback or 502 would corrupt it.
+                if (responseStarted) return;
                 if (attempt + 1 == candidates.length()) throw error;
             }
         }
