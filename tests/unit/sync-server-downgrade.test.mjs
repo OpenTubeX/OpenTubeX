@@ -355,7 +355,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
       if (action === 'syncSyncServerInBackground') return store.exports.actions.syncSyncServerInBackground(context, value)
     },
   }
-  return { network, connectionEvents, ipBlockRecoveryRunEvents, periodicTasks, settings, requests, commits, notifications, dispatched, context, local, actions: store.exports.actions, Client: helper.exports.SyncServerClient }
+  return { network, connectionEvents, ipBlockRecoveryRunEvents, periodicTasks, settings, requests, commits, notifications, dispatched, context, local, actions: store.exports.actions, Client: helper.exports.SyncServerClient, normalizeSyncServerUrl: helper.exports.normalizeSyncServerUrl }
 }
 
 test('unsupported watch-stat initialization preserves another window’s newer sync baseline', async () => {
@@ -1825,6 +1825,22 @@ test('unchanged collection revisions skip downloads and uploads; remote changes 
   assert.deepEqual(JSON.parse(f.settings.channelPlaybackSpeeds), { channel: 1.5 })
 })
 
+test('a sync reads only the collections an account has, and all of them while it has none', async () => {
+  const server = encryptedSyncServer()
+  const reads = f => f.requests.filter(({ url, method }) => method !== 'PUT' && /\/encrypted_sync\/(?!events)/.test(url))
+    .map(({ url }) => new URL(url).pathname.split('/').at(-1))
+  const first = fixture({ syncServerSyncSubscriptions: false, syncServerSyncSettings: true, channelPlaybackSpeeds: '{}' }, { encrypted: true, respond: server.respond })
+  await first.actions.syncWithSyncServer(first.context)
+  // Servers append changes only once every session has read a collection.
+  assert.ok(reads(first).includes('settings'))
+  assert.deepEqual([...server.collections.keys()], ['settings'])
+
+  const second = fixture({ syncServerDeviceId: 'phone', syncServerSyncSettings: true, channelPlaybackSpeeds: '{}' }, { encrypted: true, respond: server.respond })
+  await second.actions.syncWithSyncServer(second.context)
+  assert.deepEqual(reads(second), ['settings'])
+  assert.ok(server.collections.has('subscriptions'))
+})
+
 test('a sign-out received from another window stops sync and clears account activity', async () => {
   const f = fixture({ syncServerToken: '' })
   f.context.state.syncServerActivity = [{ id: 'old-account-event' }]
@@ -3113,6 +3129,41 @@ test('deleting the account signs out only the session that deleted it', async ()
   assert.deepEqual(JSON.parse(JSON.stringify(f.dispatched.filter(([action]) => action === 'disconnectSyncServer'))), [['disconnectSyncServer', {
     token: 'saved-token', account: { url: 'https://sync.example', username: 'alice' }, deleted: true,
   }]])
+})
+
+test('a deletion interrupted by a lost connection keeps the account, and a retry signs out once the server says it is gone', async () => {
+  let interrupt = true
+  const f = fixture({ syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-kept'] }) }, {
+    browser: true,
+    respond: url => {
+      if (new URL(url).pathname !== '/v1/account/delete') return
+      if (!interrupt) return new Response("account doesn't exist", { status: 404 })
+      f.network.state = 'offline'
+      f.connectionEvents.dispatchEvent(new CustomEvent('change', { detail: 'offline' }))
+      throw new TypeError('Failed to fetch')
+    },
+  })
+  await f.actions.initializeSyncServer(f.context)
+  const deletions = () => f.dispatched.filter(([action]) => action === 'disconnectSyncServer').length
+  const saved = { ...f.settings }
+
+  assert.equal(await f.actions.deleteSyncServerAccount(f.context, 'account-password'), null)
+  assert.equal(deletions(), 0)
+  assert.deepEqual(f.settings, saved)
+
+  interrupt = false
+  assert.notEqual(await f.actions.deleteSyncServerAccount(f.context, 'account-password'), null)
+  assert.equal(deletions(), 1)
+})
+
+test('a sync address without a scheme uses HTTPS, never HTTP', () => {
+  const { normalizeSyncServerUrl } = fixture()
+  for (const [address, expected] of [
+    [' sync.example ', 'https://sync.example'],
+    ['localhost:8080/v1', 'https://localhost:8080'],
+    ['http://192.168.1.5:8080', 'http://192.168.1.5:8080'],
+  ]) assert.equal(normalizeSyncServerUrl(address), expected)
+  for (const address of ['', 'ftp://sync.example', 'https://']) assert.throws(() => normalizeSyncServerUrl(address))
 })
 
 test('a pairing that cannot sign the earlier account out ends the session it was given', async () => {

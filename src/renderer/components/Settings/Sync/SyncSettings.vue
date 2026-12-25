@@ -280,6 +280,12 @@
         >
           {{ t('Settings.Sync Settings.Settings not supported') }}
         </p>
+        <p
+          v-if="showSeparateProfilesUnsupported"
+          class="compatibilityWarning"
+        >
+          {{ t('Settings.Sync Settings.Separate profiles not supported') }}
+        </p>
         <FtButtonGroup class="actions">
           <SyncPairing
             :connected="connected"
@@ -955,6 +961,10 @@ const accountSessionsSupported = computed(() => (
   privacyKey.value !== ''
 ))
 const settingsSupported = computed(() => privacyMode.value === 'enhanced')
+const showSeparateProfilesUnsupported = computed(() => (
+  store.getters.getSyncServerSeparateProfilesSupported === false &&
+  store.getters.getProfileList.some(profile => profile.separate === true)
+))
 const sessionsSupported = computed(() => (
   process.env.IS_NATIVE && privacyMode.value === 'enhanced'
 ))
@@ -1008,12 +1018,12 @@ watch([serverUrl, connected, syncEnabled], ([value, isConnected, isEnabled], [pr
 
   serverCheckTimer = setTimeout(async () => {
     if (!disconnected && !isConnected) serverCheckStatus.value = 'checking'
-    const client = new SyncServerClient(
-      value,
-      isConnected ? store.getters.getSyncServerToken : ''
-    )
-    serverCheckClient = client
+    let client
     try {
+      client = serverCheckClient = new SyncServerClient(
+        value,
+        isConnected ? store.getters.getSyncServerToken : ''
+      )
       const [capabilities, policyUrl, oidc] = await Promise.all([
         client.getCapabilities(),
         client.getPrivacyPolicyUrl(),
@@ -1383,8 +1393,8 @@ async function deleteAccount() {
   accountActionBusy.value = true
   let deleted = false
   try {
-    await store.dispatch('deleteSyncServerAccount', deleteAccountPassword.value)
-    deleted = true
+    deleted = await store.dispatch('deleteSyncServerAccount', deleteAccountPassword.value) !== null
+    if (!deleted) deleteAccountError.value = t('Settings.Sync Settings.Deletion Interrupted')
   } catch (error) {
     deleteAccountError.value = localizeSyncErrorMessage(error.message, t)
   } finally {
@@ -1402,8 +1412,8 @@ async function deleteOidcAccount() {
   // The session the deletion uses
   const token = syncServerToken.value
   try {
-    await store.dispatch('deleteSyncServerOidcAccount')
-    deleted = true
+    deleted = await store.dispatch('deleteSyncServerOidcAccount') !== null
+    if (!deleted) deleteAccountError.value = t('Settings.Sync Settings.Deletion Interrupted')
   } catch (error) {
     if (isSessionExpiredError(error)) {
       await store.dispatch('expireSyncServerSession', token)

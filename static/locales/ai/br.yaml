@@ -1877,6 +1877,8 @@ Settings:
     Import backup formats: "Mentrezhioù skoret: OpenTubeX (.zip), gwaredadenn NewPipe (.zip)"
     Feeds Skipped: Lammet eo bet ar podkastoù hag ar gwazhioù all. Evit o heuliañ, gweredekait ar gwazhioù RSS e Koumanantoù › Gwazhioù RSS, ha goude enporzhiit ar restr eno.
   Sync Settings:
+    Deletion Interrupted: "Troc'het eo bet an dilemel a-raok respont ar servijer. Marteze eo dilamet ho kont dija. Gwiriit ho kennask ha klaskit en-dro."
+    Separate profiles not supported: "Stumm ar servijer-mañ ne skor ket goubredañ ar profiloù distag. Chom a ra o roadennoù war an trevnad-mañ."
     Saved Privacy Key Login Hint: "Alc'hwez prevezded ar gont-mañ zo c'hoazh gant an trevnad-mañ, neuze e c'hallit lezel goullo ar frazenn-dremen prevezded."
     Pairing Unavailable: "Evit parañ gant un trevnad all e vez ezhomm ur servijer goubredañ gant ur chomlec'h https:// a skor ar parañ suraet."
     Saved Privacy Key Rejected: "Alc'hwez prevezded enrollet an trevnad-mañ ne zigor ket ken ar roadennoù goubredet. Roit ho frazenn-dremen prevezded."

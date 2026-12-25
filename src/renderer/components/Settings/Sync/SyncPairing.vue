@@ -722,8 +722,8 @@ async function startReceiving(invite = null) {
     schedulePoll()
   } catch (error) {
     client.cancel()
-    receiver = null
     if (sequence !== receiveSequence || !receivePromptOpen.value) return
+    receiver = null
     receiveError.value = localizeSyncErrorMessage(error?.message || t('Settings.Sync Settings.Pairing Failed'), t)
     receiveStage.value = 'error'
   }
@@ -792,6 +792,7 @@ async function pollReceiver() {
     receiveVerificationCode.value = privacy.verificationCode
     receiveStage.value = 'confirm'
   } catch (error) {
+    if (receiver !== active) return
     receiveError.value = localizeSyncErrorMessage(error?.message || t('Settings.Sync Settings.Pairing Failed'), t)
     receiveStage.value = 'error'
     releaseReceiver()
@@ -826,6 +827,7 @@ async function completeReceiver(active) {
       // already succeeded because the transferred key was verified and saved.
     })
   } catch (error) {
+    if (receiver !== active) return
     receiveError.value = localizeSyncErrorMessage(error?.message || t('Settings.Sync Settings.Pairing Failed'), t)
     receiveStage.value = 'error'
     releaseReceiver()
@@ -875,9 +877,8 @@ async function closeReceiver() {
   pollTimer = null
   const active = receiver
   receiver = null
-  qrImage.value = ''
-  pairingCode.value = ''
-  showTextCode.value = false
+  // Before the server answers, as the dialog can open again meanwhile
+  resetReceiver()
   if (active && !active.consumed) {
     try {
       await active.client.cancelPairingSession(
@@ -889,7 +890,6 @@ async function closeReceiver() {
     }
   }
   active?.client.cancel()
-  resetReceiver()
 }
 
 function resetApproval() {

@@ -210,7 +210,7 @@ export async function loadSyncServerDevices(client, exportedKey) {
 
 export function getSyncServerDeviceIcon(platform) {
   if (platform === 'web') return ['fas', 'globe']
-  return platform === 'android' ? ['fas', 'smartphone'] : ['fas', 'display']
+  return platform === 'android' || platform === 'ios' ? ['fas', 'smartphone'] : ['fas', 'display']
 }
 
 /**

@@ -149,9 +149,12 @@ export function createSyncWriteId() {
 }
 
 export function normalizeSyncServerUrl(value) {
+  const address = String(value).trim()
   let url
   try {
-    url = new URL(value)
+    // Without a scheme, credentials only go over HTTPS. A host and port, such
+    // as example.com:8080, would parse as a scheme and a path.
+    url = new URL(/^(?:https?:|[a-z][\w+.-]*:\/\/)/i.test(address) ? address : `https://${address}`)
   } catch {
     throw new SyncServerError('Invalid sync server URL')
   }
@@ -1432,8 +1435,12 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
         await client.addPlaylistVideos(remoteId, remoteVideosToAdd)
         added = remoteVideosToAdd.map(video => video.id)
       }
-      for (const videoId of remoteVideosById.keys()) {
-        if (!mergedVideoIds.has(videoId)) {
+      const videosToRemove = [...remoteVideosById.keys()].filter(videoId => !mergedVideoIds.has(videoId))
+      if (videosToRemove.length > 0 && typeof client.removePlaylistVideos === 'function') {
+        await client.removePlaylistVideos(remoteId, videosToRemove)
+        removed.push(...videosToRemove)
+      } else {
+        for (const videoId of videosToRemove) {
           await client.removePlaylistVideo(remoteId, videoId)
           removed.push(videoId)
         }

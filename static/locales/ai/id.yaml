@@ -1877,6 +1877,8 @@ Settings:
     Import backup formats: "Format yang didukung: OpenTubeX (.zip), cadangan NewPipe (.zip)"
     Feeds Skipped: Podcast dan umpan lainnya dilewati. Untuk mengikutinya, aktifkan umpan RSS di Langganan › Umpan RSS, lalu impor file di sana.
   Sync Settings:
+    Deletion Interrupted: "Penghapusan terputus sebelum server menjawab. Akun Anda mungkin sudah dihapus. Periksa koneksi Anda dan coba lagi."
+    Separate profiles not supported: "Versi server ini tidak mendukung sinkronisasi profil terpisah. Datanya tetap berada di perangkat ini."
     Saved Privacy Key Login Hint: "Perangkat ini masih menyimpan kunci privasi untuk akun ini, jadi Anda dapat mengosongkan frasa sandi privasi."
     Pairing Unavailable: "Menyandingkan dengan perangkat lain memerlukan server sinkronisasi dengan alamat https:// yang mendukung penyandingan aman."
     Saved Privacy Key Rejected: "Kunci privasi yang tersimpan di perangkat ini tidak lagi membuka data yang disinkronkan. Masukkan frasa sandi privasi Anda."

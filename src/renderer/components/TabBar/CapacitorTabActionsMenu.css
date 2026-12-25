@@ -71,7 +71,7 @@
 }
 
 .capacitorTabActions .dangerAction {
-  color: var(--error-color, #d84f4f);
+  color: var(--error-text-color);
 }
 
 .capacitorTabActionContent {
