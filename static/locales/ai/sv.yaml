@@ -397,6 +397,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Ta bort otillgängliga videor? Hittade: {count}. Kunde inte kontrollera: {uncertain}. Okontrollerade videor kommer att behållas."
   No Unavailable Videos Found With Unchecked Videos: "Inga otillgängliga videor hittades. Kunde inte kontrollera: {uncertain}."
   Add Missing Videos: "Lägg till saknade videor från den ursprungliga spellistan"
+  Add New Source Videos: "Lägg automatiskt till nya videor från den ursprungliga spellistan"
+  Add New Source Videos Tooltip: "Kontrollerar den ursprungliga spellistan varje timme medan appen är öppen och när du öppnar den här spellistan. Den första kontrollen lägger till alla videor som saknas. Videor som du tar bort efter det förblir borttagna."
   Source Playlist: "Ursprunglig spellista"
   Save Playlist: "Spara spellista"
   Remove Saved Playlist: "Ta bort sparad spellista"

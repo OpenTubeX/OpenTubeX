@@ -265,6 +265,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Kas eemaldada kättesaamatud videod? Leitud: {count}. Ei saanud kontrollida: {uncertain}. Kontrollimata videod jäävad alles."
   No Unavailable Videos Found With Unchecked Videos: "Kättesaamatuid videoid ei leitud. Ei saanud kontrollida: {uncertain}."
   Add Missing Videos: "Lisa algsest esitusloendist puuduvad videod"
+  Add New Source Videos: "Lisa algse esitusloendi uued videod automaatselt"
+  Add New Source Videos Tooltip: "Kontrollib algset esitusloendit iga tund, kui rakendus on avatud, ja siis, kui avad selle esitusloendi. Esimene kontroll lisab kõik puuduvad videod. Pärast seda eemaldatud videod jäävad eemaldatuks."
   Source Playlist: "Algne esitusloend"
   Save Playlist: "Salvesta esitusloend"
   Remove Saved Playlist: "Eemalda salvestatud esitusloend"

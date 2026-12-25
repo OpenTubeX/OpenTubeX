@@ -393,6 +393,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Poistetaanko videot, jotka eivät ole käytettävissä? Löytyi: {count}. Ei voitu tarkistaa: {uncertain}. Tarkistamattomat videot säilytetään."
   No Unavailable Videos Found With Unchecked Videos: "Videoita, jotka eivät ole käytettävissä, ei löytynyt. Ei voitu tarkistaa: {uncertain}."
   Add Missing Videos: "Lisää puuttuvat videot alkuperäisestä soittolistasta"
+  Add New Source Videos: "Lisää uudet videot alkuperäisestä soittolistasta automaattisesti"
+  Add New Source Videos Tooltip: "Tarkistaa alkuperäisen soittolistan tunnin välein sovelluksen ollessa auki ja kun avaat tämän soittolistan. Ensimmäinen tarkistus lisää kaikki puuttuvat videot. Sen jälkeen poistamasi videot pysyvät poistettuina."
   Source Playlist: "Alkuperäinen soittolista"
   Save Playlist: "Tallenna soittolista"
   Remove Saved Playlist: "Poista tallennettu soittolista"

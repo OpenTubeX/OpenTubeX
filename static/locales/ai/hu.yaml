@@ -393,6 +393,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Eltávolítja a nem elérhető videókat? Talált: {count}. Nem sikerült ellenőrizni: {uncertain}. A nem ellenőrzött videók megmaradnak."
   No Unavailable Videos Found With Unchecked Videos: "Nem található nem elérhető videó. Nem sikerült ellenőrizni: {uncertain}."
   Add Missing Videos: "Hiányzó videók hozzáadása a forráslejátszási listából"
+  Add New Source Videos: "Új videók automatikus hozzáadása a forráslejátszási listából"
+  Add New Source Videos Tooltip: "Óránként ellenőrzi a forráslejátszási listát, amíg az alkalmazás nyitva van, valamint amikor megnyitod ezt a lejátszási listát. Az első ellenőrzés minden hiányzó videót hozzáad. Az ezután eltávolított videók nem kerülnek vissza."
   Source Playlist: "Forráslejátszási lista"
   Save Playlist: "Lejátszási lista mentése"
   Remove Saved Playlist: "Mentett lejátszási lista eltávolítása"

@@ -172,6 +172,8 @@ for (const preference of [false, true]) {
     playlist.sourcePlaylistId = 'source'
     const refresh = vm.runInNewContext(refreshSource + '\naddMissingPlaylistVideos', {
       addingMissingVideos: new Set(),
+      addsNewSourceVideos: () => false,
+      getDataScope: () => null,
       loadPlaylistVideos: () => ({ promise: Promise.resolve(sourceVideos) }),
       store: {
         getters: { getPlaylist: () => playlist },

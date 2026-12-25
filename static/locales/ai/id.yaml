@@ -393,6 +393,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Hapus video yang tidak tersedia? Ditemukan: {count}. Tidak dapat diperiksa: {uncertain}. Video yang tidak dapat diperiksa akan disimpan."
   No Unavailable Videos Found With Unchecked Videos: "Tidak ditemukan video yang tidak tersedia. Tidak dapat diperiksa: {uncertain}."
   Add Missing Videos: "Tambahkan video yang belum ada dari playlist sumber"
+  Add New Source Videos: "Tambahkan video baru dari playlist sumber secara otomatis"
+  Add New Source Videos Tooltip: "Memeriksa playlist sumber setiap jam selama aplikasi terbuka, dan saat Anda membuka playlist ini. Pemeriksaan pertama menambahkan semua video yang belum ada. Video yang Anda hapus setelah itu tidak akan ditambahkan lagi."
   Source Playlist: "Playlist sumber"
   Save Playlist: "Simpan playlist"
   Remove Saved Playlist: "Hapus playlist tersimpan"

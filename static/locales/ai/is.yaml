@@ -393,6 +393,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Fjarlægja ótiltæk myndbönd? Fundin: {count}. Ekki tókst að athuga: {uncertain}. Myndbönd sem ekki voru athuguð verða varðveitt."
   No Unavailable Videos Found With Unchecked Videos: "Engin ótiltæk myndbönd fundust. Ekki tókst að athuga: {uncertain}."
   Add Missing Videos: "Bæta við myndböndum sem vantar úr upprunalega spilunarlistanum"
+  Add New Source Videos: "Bæta sjálfkrafa við nýjum myndböndum úr upprunalega spilunarlistanum"
+  Add New Source Videos Tooltip: "Athugar upprunalega spilunarlistann á klukkutíma fresti á meðan forritið er opið og þegar þú opnar þennan spilunarlista. Fyrsta athugunin bætir við öllum myndböndum sem vantar. Myndbönd sem þú fjarlægir eftir það koma ekki aftur."
   Source Playlist: "Upprunalegur spilunarlisti"
   Save Playlist: "Vista spilunarlista"
   Remove Saved Playlist: "Fjarlægja vistaðan spilunarlista"

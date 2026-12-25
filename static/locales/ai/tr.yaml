@@ -397,6 +397,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Kullanılamayan videolar kaldırılsın mı? Bulundu: {count}. Kontrol edilemedi: {uncertain}. Kontrol edilemeyen videolar saklanacak."
   No Unavailable Videos Found With Unchecked Videos: "Kullanılamayan video bulunamadı. Kontrol edilemedi: {uncertain}."
   Add Missing Videos: "Kaynak oynatma listesinden eksik videoları ekle"
+  Add New Source Videos: "Kaynak oynatma listesindeki yeni videoları otomatik olarak ekle"
+  Add New Source Videos Tooltip: "Uygulama açıkken her saat ve bu oynatma listesini açtığınızda kaynak oynatma listesini denetler. İlk denetim eksik tüm videoları ekler. Bundan sonra kaldırdığınız videolar yeniden eklenmez."
   Source Playlist: "Kaynak oynatma listesi"
   Save Playlist: "Oynatma listesini kaydet"
   Remove Saved Playlist: "Kaydedilen oynatma listesini kaldır"

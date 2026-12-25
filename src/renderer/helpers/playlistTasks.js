@@ -3,18 +3,21 @@ import { reactive } from 'vue'
 import store from '../store/index'
 import i18n from '../i18n/index'
 import { usesInvidiousApi } from '../../apiBackends'
+import { getDataScope } from '../../datastores/handlers/index'
 import { isExternalMediaHistoryId } from './externalMediaHistory.js'
 import { getPlaylistSnapshot } from './api/playlist-snapshot'
 import { createLocalPlaylistAvailabilityChecker } from './api/local'
 import { getInvidiousVideoAvailability } from './api/invidious'
 import { findDeadPlaylistItems, isUnavailableInvidiousResponse, isUnavailablePlayerResponse } from './playlist-dead-videos'
+import { addsNewSourceVideos, getNewSourceVideos, getPlaylistSourceRead, isSourceUnchanged } from './playlist-source'
 import { startProgressBarOperation } from './progressBar'
 import { isVideoHiddenByPreferences } from './subscriptionFilters'
 import { showToast } from './utils'
 
 // Playlist actions that page through YouTube run here instead of in the page
-// that started them, so leaving the page does not cancel them. Each one shows
-// its progress in a progress toast and reports its result in a toast.
+// that started them, so leaving the page does not cancel them. The ones the
+// user starts show their progress in a progress toast and report their result
+// in a toast.
 
 /** Ids of the user playlists that are getting their missing videos added */
 export const addingMissingVideos = reactive(new Set())
@@ -24,6 +27,21 @@ export const addingMissingVideos = reactive(new Set())
  * @type {Map<string, { checked: number, total: number, uncertain: number, cancel: () => void }>}
  */
 export const unavailableVideoScans = reactive(new Map())
+
+/** Ids of the user playlists whose source is being checked for new videos */
+const checkingSources = new Set()
+
+/**
+ * When this window last checked the source of each user playlist, by playlist id
+ * @type {Map<string, number>}
+ */
+const sourceCheckTimes = new Map()
+
+/** @param {{ videoId: string }[]} videos */
+function withoutHiddenVideos(videos) {
+  const membersOnlyChannelIds = store.getters.getMembersOnlyChannelIdSet
+  return videos.filter(video => !isVideoHiddenByPreferences(video, { membersOnlyChannelIds }))
+}
 
 function showUpdateFailedToast(playlistName) {
   showToast({
@@ -50,10 +68,7 @@ export function loadPlaylistVideos(id, { icon, message }) {
     onProgress: (count, total) => {
       if (total > 0) progress.update({ percentage: Math.min(100, count / total * 100) })
     },
-  }).then((snapshot) => {
-    const membersOnlyChannelIds = store.getters.getMembersOnlyChannelIdSet
-    return snapshot.videos.filter(video => !isVideoHiddenByPreferences(video, { membersOnlyChannelIds }))
-  }).catch((error) => {
+  }).then(snapshot => withoutHiddenVideos(snapshot.videos)).catch((error) => {
     if (!controller.signal.aborted) {
       console.error(error)
       showToast({
@@ -74,6 +89,79 @@ export function loadPlaylistVideos(id, { icon, message }) {
 }
 
 /**
+ * Remembers the videos a playlist's source has, so that later checks only add newer ones.
+ * @param {string} playlistId
+ * @param {{ playlistId: string, videos: { videoId: string }[], videoCount: number | null }} source
+ */
+function saveSourceRead(playlistId, { playlistId: sourcePlaylistId, videos, videoCount }) {
+  return store.dispatch('updatePlaylistSourceRead', {
+    _id: playlistId,
+    sourceRead: {
+      playlistId: sourcePlaylistId,
+      videoIds: [...new Set(videos.map(video => video.videoId))],
+      videoCount: Number.isFinite(videoCount) ? videoCount : null,
+      readAt: Date.now(),
+    },
+  })
+}
+
+/**
+ * Adds the videos that a user playlist's source got since the last check, when
+ * the playlist is set to do so. The first check adds every missing video.
+ * Runs without progress or toasts, as the user didn't start it.
+ * @param {string} playlistId
+ * @param {{ ifOlderThan?: number }} [options] skips the check when the last one is more recent, in milliseconds
+ */
+export async function addNewSourceVideosToPlaylist(playlistId, { ifOlderThan = 0 } = {}) {
+  const playlist = store.getters.getPlaylist(playlistId)
+  if (!addsNewSourceVideos(playlist) || checkingSources.has(playlistId) || addingMissingVideos.has(playlistId)) return
+  if (Date.now() - (sourceCheckTimes.get(playlistId) ?? 0) < ifOlderThan) return
+
+  const { sourcePlaylistId } = playlist
+  const scope = getDataScope()
+  checkingSources.add(playlistId)
+  try {
+    const lastRead = getPlaylistSourceRead(playlist)
+    const snapshot = await getPlaylistSnapshot(sourcePlaylistId, {
+      backend: store.getters.getBackendPreference,
+      fallback: store.getters.getBackendFallback,
+      isUnchanged: page => isSourceUnchanged(lastRead, page),
+    })
+    sourceCheckTimes.set(playlistId, Date.now())
+    if (snapshot === null) return
+    const videos = withoutHiddenVideos(snapshot.videos)
+    // More likely misread than emptied. Forgetting its videos would bring back those removed here.
+    if (videos.length === 0) return
+
+    // The option, the source, or the profile can change while the source loads.
+    const current = getDataScope() === scope ? store.getters.getPlaylist(playlistId) : null
+    if (!addsNewSourceVideos(current) || current.sourcePlaylistId !== sourcePlaylistId) return
+    // A copy whose videos are about to be saved would get them twice.
+    if (store.getters.getShowAddToPlaylistPrompt) return
+
+    const read = getPlaylistSourceRead(current)
+    const newVideos = getNewSourceVideos(read, videos)
+    if (newVideos.length > 0 && !await store.dispatch('addVideos', { _id: playlistId, videos: newVideos, deduplicate: true })) return
+    // The read of a playlist with a single page only matters for its videos.
+    const unchanged = newVideos.length === 0 && snapshot.pageCount === 1 && read.videoIds.length === new Set(videos.map(video => video.videoId)).size
+    if (!unchanged && getDataScope() === scope) {
+      await saveSourceRead(playlistId, { playlistId: sourcePlaylistId, videos, videoCount: snapshot.videoCount })
+    }
+  } catch (error) {
+    console.error(`Could not check the source of playlist ${playlistId} for new videos`, error)
+  } finally {
+    checkingSources.delete(playlistId)
+  }
+}
+
+/** Checks the playlists set to add new videos of their source one after another. */
+export async function checkPlaylistSources() {
+  await store.dispatch('ensurePlaylistsLoaded')
+  const playlistIds = store.getters.getAllPlaylists.filter(addsNewSourceVideos).map(playlist => playlist._id)
+  for (const playlistId of playlistIds) await addNewSourceVideosToPlaylist(playlistId)
+}
+
+/**
  * Adds the videos of a user playlist's source playlist that it does not contain yet.
  * @param {string} playlistId
  */
@@ -81,18 +169,25 @@ export async function addMissingPlaylistVideos(playlistId) {
   const playlist = store.getters.getPlaylist(playlistId)
   if (!playlist?.sourcePlaylistId || addingMissingVideos.has(playlistId)) return
 
+  const { sourcePlaylistId } = playlist
+  const scope = getDataScope()
   addingMissingVideos.add(playlistId)
   try {
-    const videos = await loadPlaylistVideos(playlist.sourcePlaylistId, {
+    const videos = await loadPlaylistVideos(sourcePlaylistId, {
       icon: ['fas', 'playlist-merge'],
       message: i18n.global.t('User Playlists.Background Tasks.Adding missing videos to {playlistName}', { playlistName: playlist.playlistName }),
     }).promise
-    if (!videos) return
+    // A profile switch meanwhile shows other playlists, which can have the same IDs.
+    if (!videos || getDataScope() !== scope) return
 
     const playlistName = store.getters.getPlaylist(playlistId)?.playlistName ?? playlist.playlistName
     // Insert the snapshot as one ordered, deduplicated batch so a concurrent
     // preference change cannot split the refresh between the two ends.
     if (await store.dispatch('addVideos', { _id: playlistId, videos, deduplicate: true })) {
+      // Removing one of these must last, also when the next automatic check would find it new.
+      if (addsNewSourceVideos(playlist) && getDataScope() === scope) {
+        await saveSourceRead(playlistId, { playlistId: sourcePlaylistId, videos, videoCount: null })
+      }
       showToast({
         message: `${playlistName}: ${i18n.global.t('User Playlists.SinglePlaylistView.Toast["Playlist has been updated."]')}`,
         icon: ['fas', 'check'],

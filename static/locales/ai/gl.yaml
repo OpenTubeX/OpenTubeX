@@ -396,6 +396,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Queres eliminar os vídeos non dispoñibles? Atopados: {count}. Non se puido comprobar: {uncertain}. Os vídeos sen comprobar manteranse."
   No Unavailable Videos Found With Unchecked Videos: "Non se atoparon vídeos non dispoñibles. Non se puido comprobar: {uncertain}."
   Add Missing Videos: "Engadir os vídeos que faltan desde a lista de reprodución orixinal"
+  Add New Source Videos: "Engadir automaticamente os vídeos novos da lista de reprodución orixinal"
+  Add New Source Videos Tooltip: "Comproba a lista de reprodución orixinal cada hora mentres a aplicación está aberta e cando abres esta lista. A primeira comprobación engade todos os vídeos que faltan. Os vídeos que elimines despois non se volven engadir."
   Source Playlist: "Lista de reprodución orixinal"
   Save Playlist: "Gardar lista de reprodución"
   Remove Saved Playlist: "Eliminar a lista de reprodución gardada"

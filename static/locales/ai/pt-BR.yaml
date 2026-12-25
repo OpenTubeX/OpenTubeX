@@ -350,6 +350,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Remover vídeos indisponíveis? Encontrados: {count}. Não foi possível verificar: {uncertain}. Os vídeos não verificados serão mantidos."
   No Unavailable Videos Found With Unchecked Videos: "Nenhum vídeo indisponível encontrado. Não foi possível verificar: {uncertain}."
   Add Missing Videos: "Adicionar vídeos ausentes da playlist original"
+  Add New Source Videos: "Adicionar automaticamente os novos vídeos da playlist original"
+  Add New Source Videos Tooltip: "Verifica a playlist original a cada hora enquanto o aplicativo está aberto e quando você abre esta playlist. A primeira verificação adiciona todos os vídeos ausentes. Os vídeos que você remover depois não voltam a ser adicionados."
   Source Playlist: "Playlist original"
   Save Playlist: "Salvar playlist"
   Remove Saved Playlist: "Remover playlist salva"

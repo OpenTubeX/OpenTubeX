@@ -434,6 +434,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Pašalinti nepasiekiamus vaizdo įrašus? Rasta: {count}. Nepavyko patikrinti: {uncertain}. Nepatikrinti vaizdo įrašai bus išsaugoti."
   No Unavailable Videos Found With Unchecked Videos: "Nepasiekiamų vaizdo įrašų nerasta. Nepavyko patikrinti: {uncertain}."
   Add Missing Videos: "Pridėti trūkstamus vaizdo įrašus iš šaltinio grojaraščio"
+  Add New Source Videos: "Automatiškai pridėti naujus vaizdo įrašus iš šaltinio grojaraščio"
+  Add New Source Videos Tooltip: "Tikrina šaltinio grojaraštį kas valandą, kol programa atidaryta, ir kai atidarote šį grojaraštį. Pirmasis patikrinimas prideda visus trūkstamus vaizdo įrašus. Vėliau pašalinti vaizdo įrašai nebus pridėti iš naujo."
   Source Playlist: "Šaltinio grojaraštis"
   Save Playlist: "Išsaugoti grojaraštį"
   Remove Saved Playlist: "Pašalinti išsaugotą grojaraštį"

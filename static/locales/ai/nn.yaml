@@ -394,6 +394,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Fjern utilgjengelege videoar? Funne: {count}. Kunne ikkje kontrollere: {uncertain}. Videoar som ikkje vart kontrollerte, vert behaldne."
   No Unavailable Videos Found With Unchecked Videos: "Fann ingen utilgjengelege videoar. Kunne ikkje kontrollere: {uncertain}."
   Add Missing Videos: "Legg til manglande videoar frå den opphavlege spelelista"
+  Add New Source Videos: "Legg automatisk til nye videoar frå den opphavlege spelelista"
+  Add New Source Videos Tooltip: "Sjekkar den opphavlege spelelista kvar time medan appen er open, og når du opnar denne spelelista. Den første sjekken legg til alle manglande videoar. Videoar du fjernar etter det, held fram med å vere fjerna."
   Source Playlist: "Opphavleg speleliste"
   Save Playlist: "Lagre speleliste"
   Remove Saved Playlist: "Fjern lagra speleliste"

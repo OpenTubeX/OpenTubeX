@@ -480,6 +480,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Vols suprimir els vídeos no disponibles? Trobats: {count}. No s'han pogut comprovar: {uncertain}. Els vídeos no comprovats es mantindran."
   No Unavailable Videos Found With Unchecked Videos: "No s'han trobat vídeos no disponibles. No s'han pogut comprovar: {uncertain}."
   Add Missing Videos: "Afegeix els vídeos que falten de la llista de reproducció original"
+  Add New Source Videos: "Afegeix automàticament els vídeos nous de la llista de reproducció original"
+  Add New Source Videos Tooltip: "Comprova la llista de reproducció original cada hora mentre l'aplicació és oberta i quan obres aquesta llista. La primera comprovació afegeix tots els vídeos que falten. Els vídeos que eliminis després no tornen a aparèixer."
   Source Playlist: "Llista de reproducció original"
   Save Playlist: "Desa la llista de reproducció"
   Remove Saved Playlist: "Elimina la llista de reproducció desada"

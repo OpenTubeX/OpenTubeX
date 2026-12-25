@@ -439,6 +439,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Želite odstraniti videoposnetke, ki niso na voljo? Najdeno: {count}. Ni bilo mogoče preveriti: {uncertain}. Nepreverjeni videoposnetki bodo ohranjeni."
   No Unavailable Videos Found With Unchecked Videos: "Ni najdenih videoposnetkov, ki niso na voljo. Ni bilo mogoče preveriti: {uncertain}."
   Add Missing Videos: "Dodaj manjkajoče videoposnetke iz izvornega seznama predvajanja"
+  Add New Source Videos: "Samodejno dodaj nove videoposnetke iz izvornega seznama predvajanja"
+  Add New Source Videos Tooltip: "Preveri izvorni seznam predvajanja vsako uro, ko je aplikacija odprta, in ko odprete ta seznam predvajanja. Prvo preverjanje doda vse manjkajoče videoposnetke. Videoposnetki, ki jih odstranite pozneje, ostanejo odstranjeni."
   Source Playlist: "Izvorni seznam predvajanja"
   Save Playlist: "Shrani seznam predvajanja"
   Remove Saved Playlist: "Odstrani shranjeni seznam predvajanja"

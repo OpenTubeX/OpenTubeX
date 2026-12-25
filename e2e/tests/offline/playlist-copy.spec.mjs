@@ -68,7 +68,7 @@ test('forks a complete saved playlist and refreshes its editable local snapshot 
   await expect(addDialog).toBeVisible()
   await addDialog.getByRole('button', { name: 'Create New Playlist', exact: true }).click()
   const createDialog = page.getByRole('dialog').filter({ has: page.locator('.playlistNameInput') })
-  await createDialog.locator('input').fill('My copy')
+  await createDialog.locator('.playlistNameInput input').fill('My copy')
   await createDialog.getByRole('button', { name: 'Create', exact: true }).click()
   await addDialog.getByRole('button', { name: 'Save', exact: true }).click()
   await expect.poll(async () => (await getCopy(page))?.videos.length).toBe(102)
@@ -179,7 +179,7 @@ test('the copy dialog opens while the playlist loads and the copy finishes after
 
   await addDialog.getByRole('button', { name: 'Create New Playlist', exact: true }).click()
   const createDialog = page.getByRole('dialog').filter({ has: page.locator('.playlistNameInput') })
-  await createDialog.locator('input').fill('My copy')
+  await createDialog.locator('.playlistNameInput input').fill('My copy')
   await createDialog.getByRole('button', { name: 'Create', exact: true }).click()
   await addDialog.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
@@ -242,4 +242,43 @@ test('adds every page of a remote playlist to the queue in order', async ({ page
   await expect(page.getByText('Playlist added to queue', { exact: true })).toBeVisible()
   expect(await page.evaluate(() => window.$store.getters.getWatchQueue.map(item => item.videoId)))
     .toEqual(upstream.map(video => video.videoId))
+})
+
+test('a copy adds new videos of its source on its own, and leaves out the ones removed from it', async ({ page }) => {
+  let upstream = [video(0), video(1)]
+  await page.route(/\/api\/v1\/playlists\/fork-source\?/, route => route.fulfill({ json: response(upstream, upstream.length) }))
+  const videoIds = async () => (await getCopy(page)).videos.map(entry => entry.videoId)
+
+  await openPlaylist(page)
+  await (await openPlaylistMenuItem(page, 'Copy Playlist')).click()
+  const addDialog = page.getByRole('dialog').filter({ hasText: 'Select a playlist to add your 2 videos to' })
+  await addDialog.getByRole('button', { name: 'Create New Playlist', exact: true }).click()
+  const createDialog = page.getByRole('dialog').filter({ has: page.locator('.playlistNameInput') })
+  await createDialog.locator('.playlistNameInput input').fill('My copy')
+  await createDialog.getByText('Add new videos from the source playlist automatically').click()
+  await createDialog.getByRole('button', { name: 'Create', exact: true }).click()
+  await addDialog.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect.poll(videoIds).toEqual([video(0).videoId, video(1).videoId])
+
+  // Opening the copy checks its source.
+  upstream = [...upstream, video(2)]
+  const copy = await getCopy(page)
+  await openPlaylist(page, `/playlist/${copy._id}?playlistType=user`)
+  await expect(page.getByText('Fork video 2', { exact: true })).toBeVisible()
+  expect(await videoIds()).toEqual([0, 1, 2].map(index => video(index).videoId))
+  await expect.poll(async () => (await getCopy(page)).sourceRead?.videoIds.length).toBe(3)
+
+  // The hourly check, which is due as soon as its deadline has passed, adds only
+  // what is new. A video that left the source stays.
+  await page.evaluate(async id => {
+    const store = window.$store
+    const removed = store.getters.getPlaylist(id).videos[1]
+    await store.dispatch('removeVideo', { _id: id, playlistItemId: removed.playlistItemId, videoId: removed.videoId })
+  }, copy._id)
+  upstream = [video(3), video(1), video(2)]
+  await page.evaluate(() => {
+    localStorage.setItem('playlistSourcesNextCheck', '1')
+    window.dispatchEvent(new StorageEvent('storage', { key: 'playlistSourcesNextCheck' }))
+  })
+  await expect.poll(videoIds).toEqual([0, 2, 3].map(index => video(index).videoId))
 })

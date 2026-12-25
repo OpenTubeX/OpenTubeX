@@ -342,6 +342,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "هل تريد إزالة مقاطع الفيديو غير المتوفرة؟ تم العثور على: {count}. تعذر التحقق من: {uncertain}. سيتم الاحتفاظ بمقاطع الفيديو التي لم يتم التحقق منها."
   No Unavailable Videos Found With Unchecked Videos: "لم يتم العثور على مقاطع فيديو غير متوفرة. تعذر التحقق من: {uncertain}."
   Add Missing Videos: "إضافة الفيديوهات المفقودة من قائمة التشغيل المصدر"
+  Add New Source Videos: "إضافة الفيديوهات الجديدة من قائمة التشغيل المصدر تلقائيًا"
+  Add New Source Videos Tooltip: "يتحقق من قائمة التشغيل المصدر كل ساعة أثناء فتح التطبيق، وعند فتح قائمة التشغيل هذه. يضيف التحقق الأول كل الفيديوهات المفقودة. الفيديوهات التي تزيلها بعد ذلك تبقى مُزالة."
   Source Playlist: "قائمة التشغيل المصدر"
   Save Playlist: "حفظ قائمة التشغيل"
   Remove Saved Playlist: "إزالة قائمة التشغيل المحفوظة"

@@ -5,6 +5,7 @@ import { readZipDirectory, readZipEntry } from './zip-reader.js'
 import { isValidSeparateProfileId } from '../../datastores/profileDatastoreNames.js'
 import { isPlainObject, isRecord } from '../../sharedUtils.js'
 import { normalizeImportedPlaylistVideos, playlistTakesVideo } from './externalMediaHistory.js'
+import { mergeSourceRead } from './playlist-source.js'
 
 export const BACKUP_SECTIONS = ['settings', 'profiles', 'playlists', 'history', 'searchHistory', 'watchStats', 'commentPins']
 /** The sections of the backups whose manifest does not list them */
@@ -104,7 +105,7 @@ export function mergeBackupPlaylist(current, backup) {
       add(video)
     }
   }
-  return withRestoredPreferencesTime({ ...current, ...imported, protected: current.protected, videos }, current)
+  return withRestoredPreferencesTime({ ...current, ...imported, ...mergeSourceRead(current, imported), protected: current.protected, videos }, current)
 }
 
 export function mergeBackupHistoryRecord(current, imported) {

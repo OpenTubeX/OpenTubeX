@@ -627,6 +627,8 @@ User Playlists:
   Repair Playlists: Repair Playlists
   Repair Description: Restore missing video details after importing playlists. Playlist order stays unchanged.
   Add Missing Videos: "Add missing videos from source playlist"
+  Add New Source Videos: "Add new videos from the source playlist automatically"
+  Add New Source Videos Tooltip: "Checks the source playlist every hour while the app is open, and when you open this playlist. The first check adds all missing videos. Videos you remove after that stay removed."
   Source Playlist: "Source playlist"
   Your Playlists: Your Playlists
   Load More Playlists: Load More Playlists
