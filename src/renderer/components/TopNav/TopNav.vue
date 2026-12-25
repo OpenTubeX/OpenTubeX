@@ -1093,9 +1093,10 @@ async function getExternalSearchDestination(queryText) {
 /**
  * @param {string} rawQueryText
  * @param {object | null} selectedSearchSettings
+ * @param {boolean} [resolveClips] Clip links need a request, so rows that only show a link leave them unresolved
  * @returns {Promise<{ path: string, query?: object, searchQueryText: string, link?: SearchHistoryLink }>}
  */
-async function getSearchDestination(rawQueryText, selectedSearchSettings = null) {
+async function getSearchDestination(rawQueryText, selectedSearchSettings = null, resolveClips = false) {
   const queryText = rawQueryText.trim()
   if (isPlainSearchText(queryText)) return getTextSearchDestination(queryText, selectedSearchSettings)
 
@@ -1103,7 +1104,11 @@ async function getSearchDestination(rawQueryText, selectedSearchSettings = null)
     return getExternalSearchDestination(queryText)
   }
 
-  const result = await store.dispatch('getYoutubeUrlInfo', queryText)
+  let result = await store.dispatch('getYoutubeUrlInfo', queryText)
+  if (result.urlType === 'clip' && resolveClips) {
+    const { getClipVideoInfo } = await import('../../helpers/videoMetadata')
+    result = await getClipVideoInfo(result.clipId)
+  }
 
   switch (result.urlType) {
     case 'video': {
@@ -1304,7 +1309,7 @@ async function goToSearch(queryText, { event, dataListProperty }) {
     store.commit('setSearchSettings', { tabId: searchFilterTabId.value, value: getEntrySearchSettings(selectedSearchSettings) })
   }
 
-  const { link, ...destination } = await getSearchDestination(queryText, selectedSearchSettings)
+  const { link, ...destination } = await getSearchDestination(queryText, selectedSearchSettings, true)
   const lazyLoad = isUnloadedBackgroundTabClick(event)
   const preview = loadedLinkPreview?.queryText === destination.searchQueryText ? loadedLinkPreview : null
   if (link && store.getters.getRememberSearchHistory) {

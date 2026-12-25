@@ -2700,7 +2700,11 @@ async function handleYoutubeLink(href, {
   // The viewer can switch tabs while the link resolves, so the link stays with the tab it came from
   const sourceTabId = tabId ?? (navigation ? navigation.getPresentedTabId() : null)
   const incognito = store.getters.getTabIncognito(sourceTabId)
-  const result = await store.dispatch('getYoutubeUrlInfo', tabId ? { url: href, tabId } : href)
+  let result = await store.dispatch('getYoutubeUrlInfo', tabId ? { url: href, tabId } : href)
+  if (result.urlType === 'clip') {
+    const { getClipVideoInfo } = await import('./helpers/videoMetadata')
+    result = await getClipVideoInfo(result.clipId)
+  }
   const makeActive = !background
   const openPath = (options) => {
     if (navigation && sourceTabId && !options.doCreateNewWindow && !options.doCreateNewTab) {

@@ -54,6 +54,7 @@ import { supportsYtDlp } from '../ytDlpCapabilities.js'
 import { getSavedChannelPreference } from '../channel-preferences.js'
 import { isSignedInToYouTube } from '../youtube-account-state.js'
 import { calculatePublishedDate, deepCopy, extractNumberFromString, getChannelPlaylistId, getRelativeTimeFromDate } from '../utils'
+import { parseVideoClipsParams } from './shared'
 import { withTimeoutFallback } from '../../../sharedUtils.js'
 
 // Linking every comment of a page with a new instance rebuilds its matchers each time
@@ -1708,7 +1709,7 @@ function loadPlayerScript(playerId, fetch = localApiFetch) {
  */
 export async function prepareLocalPlayerScript() {
   if (globalThis.localStorage?.getItem(PLAYER_SCRIPT_LOADED_KEY) !== '1') return
-  await loadPlayerScript(undefined, (input, init) => withoutNetworkRecovery(() => localApiFetch(input, init)))
+  await loadPlayerScript(undefined, (input, init) => withoutNetworkRecovery(() => localApiFetch(input, { ...init, skipNetworkRecovery: true })))
 }
 
 /**
@@ -4216,4 +4217,18 @@ async function fetchPublicPlayerMetadata(innertube, videoId, signal) {
     signal,
   })
   return response.json()
+}
+
+/**
+ * @param {string} clipId
+ * @param {AbortSignal} [signal]
+ */
+export async function getLocalClip(clipId, signal) {
+  const innertube = await createInnertube({ signal })
+
+  const clipResponse = await innertube.resolveURL('https://www.youtube.com/clip/' + clipId)
+
+  const videoId = clipResponse?.payload?.videoId
+
+  return parseVideoClipsParams(videoId, clipResponse.payload.params)
 }
