@@ -7,7 +7,7 @@ import { hasReachedWatchedThreshold } from '../helpers/history'
 import { normalizeRemoveWatchedVideosThreshold } from '../helpers/playlist-preferences-sync'
 import { fillMissingPlaylistVideoDurations, getPlaylistSortOrder, getSortedPlaylistItems, isDurationSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../helpers/playlists'
 import { itemsInOrder, playlistSessionKey, queuedRoutePath, routePlaylistSessionKey, shuffleItems, updateShuffledOrder } from '../helpers/playlistSession'
-import { showToast } from '../helpers/utils'
+import { removeVideoFromPlaylist } from '../helpers/playlistVideos'
 
 /**
  * The user playlist that the media page plays an entry of, so it continues
@@ -18,7 +18,7 @@ import { showToast } from '../helpers/utils'
  * @param {{ route: import('vue-router').RouteLocationNormalizedLoaded, tabId: string | null | undefined, getHistoryId: () => string | null, isIncognito: () => boolean, getThumbnail: () => string | null }} options
  */
 export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, getThumbnail }) {
-  const { locale, t } = useI18n()
+  const { locale } = useI18n()
   const sessionTabId = tabId ?? 'web'
 
   const playlist = computed(() => route.query.playlistType === 'user' && typeof route.query.playlistId === 'string'
@@ -216,17 +216,7 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
     const key = `${current._id}\n${entry.playlistItemId}`
     if (removedEntry === key) return
     removedEntry = key
-    const playlistName = current.playlistName
-    const image = getThumbnail()
-    store.dispatch('removeVideo', { _id: current._id, videoId: entry.videoId, playlistItemId: entry.playlistItemId }).then(removed => {
-      showToast({
-        message: removed
-          ? t('Video.Video has been removed from {playlistName}', { playlistName })
-          : t('Video.There was a problem removing the video from {playlistName}', { playlistName }),
-        image,
-        icon: removed ? ['fas', 'trash'] : ['fas', 'circle-exclamation'],
-      })
-    })
+    removeVideoFromPlaylist(current, { videoId: entry.videoId, playlistItemId: entry.playlistItemId }, getThumbnail())
   }
 
   return { playlist, playlistItemId, nextItem, upcomingItems, returnItem, autoplayChoice, interruptForQueue, takeReturnItem, removeIfWatched }

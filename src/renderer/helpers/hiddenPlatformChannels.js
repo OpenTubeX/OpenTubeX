@@ -44,8 +44,17 @@ export function isPlatformChannelHidden(platform, id) {
  * @param {boolean} hidden
  * @param {(key: string, parameters?: object) => string} t
  */
-export async function setPlatformChannelHidden(channel, hidden, t) {
-  const tag = getHiddenPlatformChannelTag(channel)
+export function setPlatformChannelHidden(channel, hidden, t) {
+  return setChannelTagHidden(getHiddenPlatformChannelTag(channel), hidden, t)
+}
+
+/**
+ * Adds an entry to the channel filter, or removes it
+ * @param {{ name: string, preferredName: string }} tag named by the channel ID, or see `getHiddenPlatformChannelName`
+ * @param {boolean} hidden
+ * @param {(key: string, parameters?: object) => string} t
+ */
+export async function setChannelTagHidden(tag, hidden, t) {
   // Edit the saved list, which sync or another window may have changed.
   const saved = await store.dispatch('updateChannelsHidden', saved => {
     const others = JSON.parse(saved).filter(entry => (typeof entry === 'string' ? entry : entry?.name) !== tag.name)
@@ -55,8 +64,9 @@ export async function setPlatformChannelHidden(channel, hidden, t) {
     showToast({ message: t('Channel.Failed to save subscription settings'), icon: ['fas', 'circle-exclamation'] })
     return
   }
+  const channel = tag.preferredName
   showToast({
-    message: hidden ? t('Channel Hidden', { channel: channel.name }) : t('Channel Unhidden', { channel: channel.name }),
+    message: hidden ? t('Channel Hidden', { channel }) : t('Channel Unhidden', { channel }),
     icon: hidden ? ['fas', 'eye-slash'] : ['fas', 'eye']
   })
 }

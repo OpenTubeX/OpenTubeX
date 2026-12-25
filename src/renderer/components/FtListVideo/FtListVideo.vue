@@ -660,6 +660,8 @@ import {
   deepCopy,
   debounce
 } from '../../helpers/utils.js'
+import { setChannelTagHidden } from '../../helpers/hiddenPlatformChannels.js'
+import { removeVideoFromPlaylist, saveVideoInPlaylist } from '../../helpers/playlistVideos.js'
 import { share } from '../../platform/share'
 import { getPreferredVideoTitle, showsOriginalText } from '../../helpers/original-text.js'
 import { requestWithFallback } from '../../helpers/api/fallback.js'
@@ -2122,14 +2124,10 @@ function handleOptionsClick(option) {
     case 'unhideVideo':
       unhideVideo(id.value)
       break
-    case 'hideChannel': {
-      const name = channelCollaborators.value.length > 0 ? channelCollaborators.value[0].name : channelName.value
-      setChannelHidden(name, channelId.value, true)
-      break
-    }
+    case 'hideChannel':
     case 'unhideChannel': {
       const name = channelCollaborators.value.length > 0 ? channelCollaborators.value[0].name : channelName.value
-      setChannelHidden(name, channelId.value, false)
+      setChannelTagHidden({ name: channelId.value, preferredName: name }, option === 'hideChannel', t)
       break
     }
     case 'download':
@@ -3102,28 +3100,6 @@ async function unhideVideo(videoId) {
   showToast({ message: t('Video Shown In Lists Again'), icon: ['fas', 'eye'] })
 }
 
-/**
- * Adds the channel to the channel filter, or removes it
- * @param {string} channelName
- * @param {string} channelId
- * @param {boolean} hidden
- */
-async function setChannelHidden(channelName, channelId, hidden) {
-  // Edit the saved list, which sync or another window may have changed.
-  const saved = await store.dispatch('updateChannelsHidden', saved => {
-    const others = JSON.parse(saved).filter(channel => (typeof channel === 'string' ? channel : channel?.name) !== channelId)
-    return JSON.stringify(hidden ? [...others, { name: channelId, preferredName: channelName }] : others)
-  })
-  if (!saved) {
-    showToast({ message: t('Channel.Failed to save subscription settings'), icon: ['fas', 'circle-exclamation'] })
-    return
-  }
-  showToast({
-    message: hidden ? t('Channel Hidden', { channel: channelName }) : t('Channel Unhidden', { channel: channelName }),
-    icon: hidden ? ['fas', 'eye-slash'] : ['fas', 'eye']
-  })
-}
-
 function toggleQuickBookmarked() {
   if (!isQuickBookmarkEnabled.value) {
     // This should be prevented by UI
@@ -3131,59 +3107,10 @@ function toggleQuickBookmarked() {
   }
 
   if (isInQuickBookmarkPlaylist.value) {
-    removeFromQuickBookmarkPlaylist()
+    removeVideoFromPlaylist(quickBookmarkPlaylist.value, { videoId: id.value }, toastThumbnail.value)
   } else {
-    addToQuickBookmarkPlaylist()
+    saveVideoInPlaylist(quickBookmarkPlaylist.value, addToPlaylistVideoData.value, toastThumbnail.value)
   }
-}
-
-async function addToQuickBookmarkPlaylist() {
-  const videoData = {
-    videoId: id.value,
-    title: title.value,
-    author: channelName.value,
-    authorId: channelId.value,
-    lengthSeconds: props.data.lengthSeconds,
-    published: published.value,
-    ...(viewCount.value != null ? { viewCount: viewCount.value } : {}),
-    premiereDate: props.data.premiereDate,
-    premiereTimestamp: props.data.premiereTimestamp,
-    isMembersOnly: props.data.isMembersOnly === true,
-    ...(props.data.isMusic === true ? { isMusic: true } : {}),
-  }
-
-  const playlistName = quickBookmarkPlaylist.value.playlistName
-
-  const saved = await store.dispatch('addVideo', {
-    _id: quickBookmarkPlaylist.value._id,
-    videoData,
-  })
-
-  showToast({
-    message: saved
-      ? t('Video.Video has been saved to {playlistName}', { playlistName })
-      : t('Video.There was a problem saving the video to {playlistName}', { playlistName }),
-    image: toastThumbnail.value,
-    icon: saved ? ['fas', 'bookmark'] : ['fas', 'circle-exclamation'],
-  })
-}
-
-async function removeFromQuickBookmarkPlaylist() {
-  const playlistName = quickBookmarkPlaylist.value.playlistName
-
-  const removed = await store.dispatch('removeVideo', {
-    _id: quickBookmarkPlaylist.value._id,
-    // Remove all playlist items with same videoId
-    videoId: id.value,
-  })
-
-  showToast({
-    message: removed
-      ? t('Video.Video has been removed from {playlistName}', { playlistName })
-      : t('Video.There was a problem removing the video from {playlistName}', { playlistName }),
-    image: toastThumbnail.value,
-    icon: removed ? ['fas', 'trash'] : ['fas', 'circle-exclamation'],
-  })
 }
 
 function moveVideoUp() {

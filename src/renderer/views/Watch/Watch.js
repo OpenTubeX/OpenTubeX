@@ -88,6 +88,7 @@ import {
   getShortThumbnailUrl,
   showToast,
 } from '../../helpers/utils'
+import { removeVideoFromPlaylist, saveVideoInPlaylist } from '../../helpers/playlistVideos'
 import {
   areLocalCommentsDisabled,
   generateAudioTrackField,
@@ -1465,34 +1466,11 @@ export default defineComponent({
     async toggleCurrentVideoQuickBookmarked() {
       if (!this.isQuickBookmarkEnabled) { return }
 
-      const playlistName = this.quickBookmarkPlaylist.playlistName
-
       if (this.isCurrentVideoQuickBookmarked) {
-        const removed = await this.$store.dispatch('removeVideo', {
-          _id: this.quickBookmarkPlaylist._id,
-          videoId: this.videoId
-        })
-        showToast({
-          message: removed
-            ? this.$t('Video.Video has been removed from {playlistName}', { playlistName })
-            : this.$t('Video.There was a problem removing the video from {playlistName}', { playlistName }),
-          image: this.toastThumbnail,
-          icon: removed ? ['fas', 'trash'] : ['fas', 'circle-exclamation'],
-        })
-        return
+        await removeVideoFromPlaylist(this.quickBookmarkPlaylist, { videoId: this.videoId }, this.toastThumbnail)
+      } else {
+        await saveVideoInPlaylist(this.quickBookmarkPlaylist, this.addToPlaylistVideoData, this.toastThumbnail)
       }
-
-      const saved = await this.$store.dispatch('addVideo', {
-        _id: this.quickBookmarkPlaylist._id,
-        videoData: { ...this.addToPlaylistVideoData }
-      })
-      showToast({
-        message: saved
-          ? this.$t('Video.Video has been saved to {playlistName}', { playlistName })
-          : this.$t('Video.There was a problem saving the video to {playlistName}', { playlistName }),
-        image: this.toastThumbnail,
-        icon: saved ? ['fas', 'bookmark'] : ['fas', 'circle-exclamation'],
-      })
     },
 
     async reloadView({ preserveTitle = false } = {}) {
