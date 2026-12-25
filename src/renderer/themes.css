@@ -240,8 +240,6 @@ body {
 
   /* Form controls grow with the Font Size setting so their text keeps fitting. */
   --form-control-height: calc(45px * var(--font-scale));
-  --form-control-value-padding: calc(18px * var(--font-scale)) 4px;
-  --form-control-label-top: calc(4px * var(--font-scale));
   --switch-track-width: 40px;
   --switch-track-height: 24px;
   --switch-thumb-inset: 3px;
@@ -452,8 +450,6 @@ body,
 /* Inherit native touch sizing into dialogs and other teleported controls too. */
 :where(:root.appCapacitorTabs) body {
   --form-control-height: max(calc(56px * var(--font-scale)), var(--phone-touch-target, 48px));
-  --form-control-value-padding: calc(24px * var(--font-scale)) 8px;
-  --form-control-label-top: calc(8px * var(--font-scale));
   --switch-track-width: 52px;
   --switch-track-height: 32px;
   --switch-thumb-inset: 4px;
@@ -3376,7 +3372,6 @@ a:any-link {
    against both their fill and the surrounding card. */
 .dynamicColors:is(.light, .dark, .black) {
   --input-border-color: var(--md-sys-color-outline);
-  --input-container-color: var(--md-sys-color-surface-container-highest);
   --slider-track-color: var(--md-sys-color-outline);
   --toggle-track-color: var(--md-sys-color-surface-container-highest);
   --toggle-checked-track-color: var(--md-sys-color-primary);
