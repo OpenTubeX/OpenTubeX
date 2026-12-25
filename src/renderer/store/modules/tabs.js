@@ -199,54 +199,9 @@ const mutations = {
         delete watchTimestampsByTabId[tabId]
       }
     }
-    for (const tabId of Object.keys(state.videoZoomByTabId)) {
-      if (tabId !== 'web' && !incomingIds.has(tabId)) {
-        delete state.videoZoomByTabId[tabId]
-      }
-    }
-    for (const tabId of Object.keys(state.volumeBoostByTabId)) {
-      if (tabId !== 'web' && !incomingIds.has(tabId)) {
-        delete state.volumeBoostByTabId[tabId]
-      }
-    }
-    for (const tabId of Object.keys(state.monoAudioByTabId)) {
-      if (tabId !== 'web' && !incomingIds.has(tabId)) {
-        delete state.monoAudioByTabId[tabId]
-      }
-    }
-    for (const tabId of Object.keys(state.lightsOffByTabId)) {
-      if (tabId !== 'web' && !incomingIds.has(tabId)) {
-        delete state.lightsOffByTabId[tabId]
-      }
-    }
-    for (const tabId of Object.keys(state.hideVideoByTabId)) {
-      if (tabId !== 'web' && !incomingIds.has(tabId)) {
-        delete state.hideVideoByTabId[tabId]
-      }
-    }
-    for (const tabId of Object.keys(state.mirrorVideoByTabId)) {
-      if (tabId !== 'web' && !incomingIds.has(tabId)) {
-        delete state.mirrorVideoByTabId[tabId]
-      }
-    }
-    for (const tabId of Object.keys(state.videoRotationByTabId)) {
-      if (tabId !== 'web' && !incomingIds.has(tabId)) {
-        delete state.videoRotationByTabId[tabId]
-      }
-    }
-    for (const tabId of Object.keys(state.skipSilenceByTabId)) {
-      if (tabId !== 'web' && !incomingIds.has(tabId)) {
-        delete state.skipSilenceByTabId[tabId]
-      }
-    }
-    for (const tabId of Object.keys(state.musicModeByTabId)) {
-      if (tabId !== 'web' && !incomingIds.has(tabId)) {
-        delete state.musicModeByTabId[tabId]
-      }
-    }
-    for (const tabId of Object.keys(state.musicModePlaylistByTabId)) {
-      if (tabId !== 'web' && !incomingIds.has(tabId)) {
-        delete state.musicModePlaylistByTabId[tabId]
+    for (const key of Object.keys(state).filter(key => key.endsWith('ByTabId'))) {
+      for (const tabId of Object.keys(state[key])) {
+        if (tabId !== 'web' && !incomingIds.has(tabId)) delete state[key][tabId]
       }
     }
   },
