@@ -20,7 +20,7 @@ const SENSITIVE_KEY = /^(?:authorization|cookies?|set-cookie|password|passphrase
 const SENSITIVE_ASSIGNMENT = /(\\{0,3}["']?)(?<![\w-])(authorization|cookies?|set-cookie|password|passphrase|secret|signature|sig|sapisid|visitor[_-]?(?:data|id)|[\w-]*(?:token|secret|password|api[_-]?key))\1(\s*[:=]\s*)(?:\\{1,3}"[^"]*"|"[^"]*"|'[^']*'|[^\s,;&}\]]+)/gi
 // Brackets are valid URL characters (IPv6 hosts, `filters[]=` queries), so a
 // match only ends at whitespace or quotes and loses unbalanced closers later
-const URL_PATTERN = /\b(?:https?|wss?|file|app|capacitor):\/\/[^\s"'<>]+/gi
+const URL_PATTERN = /\b(?:https?|wss?|socks[45]|file|app|capacitor):\/\/[^\s"'<>]+/gi
 const CLOSING_BRACKETS = { ')': '(', ']': '[', '}': '{' }
 const IPV4_PATTERN = /(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.])/g
 const IPV6_PATTERN = /(?<![\w:])(?:(?:[\da-f]{1,4}:){3,7}[\da-f]{1,4}|(?:[\da-f]{1,4}:){1,6}:(?:[\da-f]{1,4}(?::[\da-f]{1,4})*)?|::[\da-f]{1,4}(?::[\da-f]{1,4}){0,6})(?![\w:])/gi

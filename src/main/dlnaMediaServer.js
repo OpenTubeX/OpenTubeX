@@ -19,6 +19,10 @@ export function createMediaServer(mediaUrl, deviceAddress, token, getHeaders = (
       response.writeHead(404).end()
       return
     }
+    // The host alone, as media addresses hold signed tokens. Not when the receiver hung up.
+    const logFailure = error => {
+      if (!response.destroyed) console.error(`Could not relay DLNA media from ${URL.parse(mediaUrl)?.host}:`, error.message || error.code)
+    }
     try {
       const controller = new AbortController()
       response.on('close', () => controller.abort())
@@ -65,10 +69,12 @@ export function createMediaServer(mediaUrl, deviceAddress, token, getHeaders = (
       }
       const stream = Readable.fromWeb(upstream.body)
       response.on('close', () => stream.destroy())
-      stream.on('error', () => response.destroy()).pipe(response)
+      stream.on('error', error => {
+        logFailure(error)
+        response.destroy()
+      }).pipe(response)
     } catch (error) {
-      // The host alone, as media addresses hold signed tokens. Not when the receiver hung up.
-      if (!response.destroyed) console.error(`Could not relay DLNA media from ${URL.parse(mediaUrl)?.host}:`, error.message || error.code)
+      logFailure(error)
       if (!response.headersSent) response.writeHead(502).end()
       else response.destroy()
     }

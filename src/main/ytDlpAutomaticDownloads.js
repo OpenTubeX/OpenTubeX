@@ -1,3 +1,4 @@
+import { redactDiagnosticText } from '../diagnosticLog'
 import { AUTOMATIC_NUMBER_LIMITS, automaticNumber } from '../ytDlpArguments'
 import { toFiniteNumber } from '../ytDlpMetadata'
 import { execFile } from 'node:child_process'
@@ -214,8 +215,9 @@ async function getAutomaticVideoPublishedAt(videoId, channelId) {
     })
     info = JSON.parse(stdout)
   } catch (error) {
-    // Not a failed run's message, which holds the arguments with the proxy's credentials
-    console.error('Could not check a video for an automatic download', error.stderr?.trim() || error.signal || error.code || error.message)
+    // yt-dlp's output can name the proxy with its credentials, and a failed run's message always does
+    console.error('Could not check a video for an automatic download',
+      redactDiagnosticText(String(error.stderr?.trim() || error.signal || error.code || error.message)))
     return null
   }
 
