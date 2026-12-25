@@ -49,10 +49,7 @@ test.describe('settings', () => {
     await expect(page.getByRole('option', { name: 'Collapsed', exact: true })).toBeVisible()
     await page.getByRole('option', { name: 'Expanded', exact: true }).click()
     await expect(summaryMode).toHaveText('Expanded')
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getAiVideoSummaryMode
-    })).toBe('expanded')
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getAiVideoSummaryMode)).toBe('expanded')
     const { page: relaunchedPage } = await app.relaunch()
     const relaunchedFocus = await goToSettingsSection(relaunchedPage, 'focus')
     await expect(relaunchedFocus.getByRole('combobox', { name: 'AI video summaries' })).toHaveText('Expanded')
@@ -71,10 +68,7 @@ test.describe('settings', () => {
     await expect(channels.locator('.name')).toHaveText(channelId)
     await channels.getByRole('button', { name: 'Remove' }).click()
     await expect(channels.locator('.name')).toHaveCount(0)
-    expect(await page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getSponsorBlockChannelWhitelist
-    })).toEqual([])
+    expect(await page.evaluate(() => window.$store.getters.getSponsorBlockChannelWhitelist)).toEqual([])
   })
 
   test('loads saved SponsorBlock channel details only while the control is visible', async ({ page }) => {
@@ -109,10 +103,7 @@ test.describe('settings', () => {
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     expect(lookups).toBe(0)
 
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateUseSponsorBlock', true)
-    })
+    await page.evaluate(() => window.$store.dispatch('updateUseSponsorBlock', true))
     await expect(channels.locator('.name')).toHaveText('Example Channel')
     expect(lookups).toBe(1)
 
