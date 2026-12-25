@@ -97,6 +97,12 @@ capacitor-cordova-android-plugins
 # Copied web assets
 app/src/main/assets/public
 
+# Strings that _scripts/android/prepare.mjs generates from static/locales
+app/src/main/res/values*/widget_strings.xml
+app/src/main/res/values*/app_lock_strings.xml
+app/src/main/res/values*/share_strings.xml
+app/src/main/res/values*/outdated_webview_strings.xml
+
 # Generated Config files
 app/src/main/assets/capacitor.config.json
 app/src/main/assets/capacitor.plugins.json

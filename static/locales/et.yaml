@@ -537,9 +537,6 @@ Settings:
     Subscription File: Tellimuse fail
     History File: Ajaloo fail
     Playlist File: Esitusloendi fail
-    Export Playlists For Older OpenTubeX Versions:
-      Tooltip: "Selle valikuga ekspordid kõik esitusloendid ühte esitusloendisse „Lemmikud“.\n Kuidas saad seda eksportimise ja importimise valikut kasutada vanemate OpenTubeX'i versioonidega:\n1. Ekspordi kõik oma esitusloendid kasutades seda valikut.\n 2. Kustuta kõik oma esitusloendid Privaatsusseadistustest kasutades valikut „Kustuta kõik esitusloendid“.\n3. Käivita vanem OpenTubeX'i versioon ja impordi esimeses sammus eksporditud esitusloendid."
-      Label: Ekspordi esitusloendid vanemate OpenTubeX'i versioonide jaoks
     Search history file: Otsinguajaloo fail
     Search history: Otsinguajalugu
     Import search history: Impordi otsinguajalugu
@@ -695,7 +692,6 @@ About:
   GitHub issues: Teata vigadest GitHub'i vahendusel
   Report a problem: Vead ja probleemid
   FAQ: KKK
-  OpenTubeX Wiki: OpenTubeX viki
   Help: Abiteave
   GitHub releases: GitHub'is avaldatud versioonid
   Downloads / Changelog: Allalaadimised ja muudatuste logi
@@ -703,7 +699,6 @@ About:
   Beta: beetaversioon
   Discussions: Arutelud
   AGPLv3: AGPLv3 alusel
-  OpenTubeX is made possible by {creditsPageLink}: 'OpenTubeX on loodud järgnevate arendajate poolt: {creditsPageLink}'
   Please read the {roomRulesLink}: 'Palun loe: {roomRulesLink}'
   Licensed under the {licenseLink}: 'Kasutusel litsents: {licenseLink}'
 Profile:
@@ -794,7 +789,6 @@ Channel:
     Reveal Answers: Kuva vastused
     Hide Answers: Peida vastused
     votes: 'Üks hääl | {votes} häält'
-    Video hidden by OpenTubeX: OpenTubeX'i poolt peidetud video
     View Full Post: Vaata kogu postitust
     Viewing Posts Only Supported By Invidious: Postituste vaatamine toimib vaid Invidiouse liidestusega. Ilma selleta saad lugeda sisu, mida näed kanali kogukonna vaatest.
   This channel does not exist: Sellist kanalit ei leidu

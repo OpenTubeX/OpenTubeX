@@ -73,6 +73,9 @@ See changes and update: Xem thay đổi và cập nhật
 Dismiss: Bỏ qua
 Update to {version}: Cập nhật lên {version}
 Global:
+  Counts:
+    Playlist Count: '{count} danh sách phát'
+    Hashtag Count: '{count} hashtag'
   Ambient Mode: Chế độ ánh sáng nền
   Loading More: Đang tải thêm
   New: Mới
@@ -338,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Bạn đã theo dõi kênh này rồi.
     Channel Could Not Be Loaded: Không thể tải kênh.
     No Platform Channels: Bạn chưa theo dõi kênh nào trên {platform}.
-    Unfollow Channel: Bỏ theo dõi {channel}
-    Go To Channel: Đi đến {channel}
     Follow: Theo dõi
     Following: Đang theo dõi
     Clips: Clip
@@ -1311,7 +1312,6 @@ Settings:
       Audio: Âm thanh
       Video: Video
       Seek Bar and Overlay: Thanh tua và lớp phủ
-      Casting: Truyền phát
       Volume Boost Description: Làm video nhỏ tiếng to hơn
       Mono Audio Description: Phát cả hai kênh âm thanh ở mỗi tai
       Music Mode Description: Phát ở tốc độ 1× và phát video từ đầu
@@ -1467,10 +1467,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Phiên bản FFmpeg/FFprobe đã phát hiện: {version}'
     FFmpeg Managed Not Downloaded: Chưa tải FFmpeg. Nhấp vào nút bên dưới để tải.
     System FFmpeg Missing Warning: Không tìm thấy FFmpeg trên hệ thống. Công cụ này cần thiết để ghép video với âm thanh và chuyển đổi âm thanh. Hãy cài đặt, đặt đường dẫn tùy chỉnh bên dưới hoặc chuyển nguồn sang "Do OpenTubeX quản lý".
-    Download FFmpeg: Tải FFmpeg
-    Update FFmpeg: Cập nhật FFmpeg
     Checking FFmpeg: Đang kiểm tra FFmpeg…
-    Downloading FFmpeg: Đang tải FFmpeg…
     Detected FFprobe Version Template: 'Phiên bản FFprobe đã phát hiện: {version}'
     FFprobe Managed Not Downloaded: Chưa tải FFprobe. Nhấp vào nút bên dưới để tải cùng FFmpeg.
     System FFprobe Missing Warning: Không tìm thấy FFprobe trên hệ thống. Công cụ này cần thiết để kiểm tra nội dung đa phương tiện trong quá trình xử lý hậu kỳ. Hãy cài đặt cạnh FFmpeg hoặc chuyển nguồn sang "Do OpenTubeX quản lý".
@@ -1534,7 +1531,6 @@ Settings:
     Clear Video Metadata Cache: Xóa bộ nhớ đệm siêu dữ liệu video
     Are you sure you want to clear the video metadata cache?: Bạn có chắc muốn xóa tiêu đề, hình thu nhỏ và mô tả video trong bộ nhớ đệm không?
     Failed to clear video metadata cache: Không thể xóa bộ nhớ đệm siêu dữ liệu video
-    Video Metadata Cache Size: 'Bộ nhớ đệm siêu dữ liệu video: {size}'
   Storage Settings:
     Storage: Bộ nhớ
     Downloaded Media: Nội dung tải xuống được theo dõi
@@ -1861,7 +1857,6 @@ Settings:
     No supported Takeout data: "Không tìm thấy dữ liệu YouTube được hỗ trợ trong ZIP này."
     Unsupported ZIP compression: "Tệp ZIP này dùng phương thức nén mà OpenTubeX không đọc được. Hãy nhập tệp gốc, hoặc nén lại tệp bằng phương thức nén ZIP tiêu chuẩn."
     Data And Storage: Dữ liệu và bộ nhớ
-    Profile Directory: Thư mục hồ sơ
     Open Profile Directory: Mở thư mục hồ sơ
     Invalid JSON row, skipping item: JSON không hợp lệ ở hàng {row}, bỏ qua mục
     Setting object has insufficient data, skipping item: Đối tượng cài đặt thiếu dữ liệu, bỏ qua mục
@@ -1871,7 +1866,6 @@ Settings:
     Import history formats: 'Định dạng được hỗ trợ: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), bản sao lưu LibreTube (.json), Invidious (.json), bản sao lưu NewPipe (.zip)'
     Import playlists formats: 'Định dạng được hỗ trợ: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), bản sao lưu NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Định dạng được hỗ trợ: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), bản sao lưu NewPipe (.zip), bản sao lưu LibreTube (.json)'
-    Channel playback speeds: "Tốc độ phát của kênh"
     Import channel playback speeds: "Nhập tốc độ phát của kênh"
     Channel playback speeds file: "Tệp tốc độ phát của kênh"
     Import channel playback speeds formats: "Định dạng được hỗ trợ: dữ liệu userscript {script} (.json)"
@@ -2323,7 +2317,6 @@ About:
   Changelog: Nhật ký thay đổi
   Commit: Bản commit
   Matrix: Matrix
-  Email: Thư điện tử
   Show tutorial: Hiện hướng dẫn
 Profile:
   Keep Data Separate: "Giữ dữ liệu riêng biệt"
@@ -3577,6 +3570,7 @@ Channels:
   Unsubscribe Selected Prompt: Hủy đăng ký {count} kênh?
   Selected Channels Hidden: '{count} kênh trong số đó không hiển thị với tìm kiếm, bộ lọc hoặc nhóm hiện tại.'
   Unsubscribed From Channels: Đã hủy đăng ký {count} kênh
+  Subscribed To Channels: 'Đã đăng ký {count} kênh'
   Sort By:
     Last Upload Newest: Lần tải lên gần nhất (Mới nhất)
     Last Upload Oldest: Lần tải lên gần nhất (Cũ nhất)
@@ -3587,8 +3581,12 @@ Search Bar:
   Channel Link: "Kênh: {title}"
   Open in New Tabs: Mở trong các thẻ mới
   Videos Added to Queue: 'Đã thêm {count} video vào hàng đợi'
-  Videos Failed to Load: 'Không thể tải {count} video nên đã bỏ qua'
-  Opened Videos in Background Tabs: 'Đã mở {count} video trong các thẻ nền'
+  Links Failed to Load: 'Không thể tải {count} liên kết nên đã bỏ qua'
+  Opened Links in Background Tabs: 'Đã mở {count} liên kết trong các thẻ nền'
+  Open All in New Tabs: 'Mở tất cả trong các thẻ mới'
+  Save Playlists: 'Lưu các danh sách phát'
+  Loading Links: 'Đang tải các liên kết…'
+  Playlists Saved: 'Đã lưu {count} danh sách phát'
   Search Platform: Tìm trên {platform} / Đi đến URL
   Search All Platforms: Tìm trên tất cả nền tảng / Đi đến URL
 Theme Discovery:

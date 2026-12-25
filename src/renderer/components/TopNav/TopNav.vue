@@ -113,9 +113,9 @@
             :action-button-label="t('Search Bar.Search')"
             :data-list="activeDataList"
             :data-list-properties="activeDataListProperties"
-            :style="{ '--visible-search-suggestions': visibleSearchSuggestions }"
+            :style="{ '--visible-search-suggestions': visibleSearchSuggestions, '--link-batch-rows': linkBatchRowCount }"
             show-data-when-empty
-            :preview-has-actions="!!linkPreview?.videoIds"
+            :preview-has-actions="!!linkPreview?.links"
             :value="currentSearchText"
             @input="getSearchSuggestionsDebounce"
             @focus="getSearchSuggestionsDebounce(currentSearchText)"
@@ -140,42 +140,49 @@
               </button>
             </template>
             <template
-              v-if="linkPreview"
+              v-if="linkPreview && (!linkPreview.links || linkBatchGroups.length > 0)"
               #preview
             >
               <div
-                v-if="linkPreview.videoIds"
+                v-if="linkPreview.links"
                 class="linkBatch"
               >
-                <span class="linkPreview">
+                <div
+                  v-for="group in linkBatchGroups"
+                  :key="group.type"
+                  class="linkBatchGroup"
+                  role="group"
+                  :aria-label="group.label"
+                >
                   <span
-                    v-if="linkBatchThumbnails.length > 0"
-                    class="linkBatchThumbnails"
+                    v-if="group.thumbnails.length > 0"
+                    class="linkPreview"
                   >
-                    <img
-                      v-for="thumbnail in linkBatchThumbnails"
-                      :key="thumbnail"
-                      class="linkBatchThumbnail"
-                      :src="thumbnail"
-                      alt=""
-                    >
+                    <span class="linkBatchThumbnails">
+                      <img
+                        v-for="thumbnail in group.thumbnails"
+                        :key="thumbnail"
+                        class="linkBatchThumbnail"
+                        :src="thumbnail"
+                        alt=""
+                      >
+                    </span>
+                    <span
+                      class="linkPreviewTitle"
+                      aria-live="polite"
+                    >{{ group.label }}</span>
                   </span>
                   <span
-                    class="linkPreviewTitle"
+                    v-else
+                    class="linkBatchHeading"
                     aria-live="polite"
-                  >{{ linkBatchLabel }}</span>
-                </span>
-                <span
-                  class="linkBatchActions"
-                  role="group"
-                  :aria-label="linkBatchLabel"
-                >
+                  >{{ group.label }}</span>
                   <button
-                    v-for="action in linkBatchActions"
+                    v-for="action in group.actions"
                     :key="action.id"
                     type="button"
                     class="linkBatchAction"
-                    @click="runLinkBatchAction(action.id)"
+                    @click="runLinkBatchAction(action.id, group.links)"
                   >
                     <FtIcon
                       class="linkBatchActionIcon"
@@ -184,7 +191,20 @@
                     />
                     <span class="linkBatchActionLabel">{{ action.label }}</span>
                   </button>
-                </span>
+                </div>
+                <button
+                  v-if="opensLinkTabs && linkBatchGroups.length > 1"
+                  type="button"
+                  class="linkBatchAction linkBatchOpenAll"
+                  @click="runLinkBatchAction('tabs', linkPreview.links)"
+                >
+                  <FtIcon
+                    class="linkBatchActionIcon"
+                    :icon="['fas', 'arrow-up-right-from-square']"
+                    aria-hidden="true"
+                  />
+                  <span class="linkBatchActionLabel">{{ t('Search Bar.Open All in New Tabs') }}</span>
+                </button>
               </div>
               <a
                 v-else
@@ -550,32 +570,76 @@ const navigationHistoryDropdownOptions = computed(() => {
 const searchSuggestionsDataList = shallowRef([])
 // Shows which video or channel a link or handle opens before it is submitted. It
 // belongs to the search suggestions, as both request data for text that was not submitted.
-// Text with links to several videos shows them together with actions for all of them.
-/** @type {import('vue').ShallowRef<{ queryText: string, videoId?: string, videoIds?: string[], avatar?: string | null, title?: string, details?: string } | null>} */
+// Text with several links shows them grouped by type with actions for all of them.
+/** @type {import('vue').ShallowRef<{ queryText: string, videoId?: string, links?: import('../../helpers/pastedLinks').PastedLink[], avatar?: string | null, title?: string, details?: string } | null>} */
 const linkPreview = shallowRef(null)
 // Video thumbnails follow the thumbnail settings, which can change while a preview is loaded.
 const linkPreviewThumbnail = computed(() => {
   if (!linkPreview.value) return null
   return linkPreview.value.videoId ? getNotificationThumbnailUrl(linkPreview.value.videoId) : linkPreview.value.avatar
 })
-const linkBatchLabel = computed(() => {
-  const count = linkPreview.value?.videoIds?.length ?? 0
-  return t('Global.Counts.Video Count', { count }, count)
-})
-// The thumbnails load from the video host, like the preview of one link, which
-// only shows with search suggestions.
-const linkBatchThumbnails = computed(() => {
-  if (!enableSearchSuggestions.value) return []
-  return linkPreview.value?.videoIds?.slice(0, 3).map(getNotificationThumbnailUrl).filter(Boolean) ?? []
-})
 // The web build opens tabs in the browser, whose popup blocker stops all but the first.
-const linkBatchActions = computed(() => [
-  { id: 'queue', label: t('Video.Add to Queue'), icon: ['fas', 'add-to-queue'] },
-  { id: 'playlist', label: t('User Playlists.Add to Playlist'), icon: ['fas', 'playlist-add'] },
-  ...process.env.IS_NATIVE && store.getters.getTabsEnabled
-    ? [{ id: 'tabs', label: t('Search Bar.Open in New Tabs'), icon: ['fas', 'arrow-up-right-from-square'] }]
-    : []
-])
+const opensLinkTabs = computed(() => process.env.IS_NATIVE && store.getters.getTabsEnabled)
+const linkBatchGroups = computed(() => {
+  const links = linkPreview.value?.links
+  if (!links) return []
+  const groups = [
+    {
+      type: 'video',
+      getLabel: count => t('Global.Counts.Video Count', { count }, count),
+      getActions: () => [
+        { id: 'queue', label: t('Video.Add to Queue'), icon: ['fas', 'add-to-queue'] },
+        { id: 'playlist', label: t('User Playlists.Add to Playlist'), icon: ['fas', 'playlist-add'] }
+      ]
+    },
+    {
+      type: 'channel',
+      getLabel: count => t('Global.Counts.Channel Count', { count }, count),
+      getActions: () => [{ id: 'subscribe', label: t('Channel.Subscribe'), icon: ['fas', 'user-plus'] }]
+    },
+    {
+      type: 'playlist',
+      getLabel: count => t('Global.Counts.Playlist Count', { count }, count),
+      getActions: count => [{
+        id: 'save',
+        label: count === 1 ? t('User Playlists.Save Playlist') : t('Search Bar.Save Playlists'),
+        icon: ['far', 'bookmark']
+      }]
+    },
+    {
+      type: 'hashtag',
+      getLabel: count => t('Global.Counts.Hashtag Count', { count }, count),
+      getActions: () => []
+    }
+  ].map(({ type, getLabel, getActions }) => {
+    const linksOfType = links.filter(link => link.type === type)
+    const count = linksOfType.length
+    return {
+      type,
+      links: linksOfType,
+      label: getLabel(count),
+      thumbnails: [],
+      actions: [
+        ...getActions(count),
+        ...opensLinkTabs.value
+          ? [{
+              id: 'tabs',
+              label: count === 1 ? t('Context Menu.Open in a New Tab') : t('Search Bar.Open in New Tabs'),
+              icon: ['fas', 'arrow-up-right-from-square']
+            }]
+          : []
+      ]
+    }
+  }).filter(group => group.links.length > 0 && group.actions.length > 0)
+  // The thumbnails load from the video host, like the preview of one link, which
+  // only shows with search suggestions. With other links, the rows need the space.
+  if (groups.length === 1 && groups[0].type === 'video' && enableSearchSuggestions.value) {
+    groups[0].thumbnails = groups[0].links.slice(0, 3).map(link => getNotificationThumbnailUrl(link.id)).filter(Boolean)
+  }
+  return groups
+})
+// The headings, actions and "Open All in New Tabs", which the dropdown makes room for.
+const linkBatchRowCount = computed(() => linkBatchGroups.value.reduce((rows, group) => rows + 1 + group.actions.length, 1))
 /** The text whose preview is shown or loading. */
 let linkPreviewQuery = null
 let linkPreviewController = null
@@ -1143,7 +1207,7 @@ function containsWebLink(text) {
 }
 
 /**
- * Whether the text may link to several videos, such as links copied from a chat.
+ * Whether the text may have several links, such as ones copied from a chat.
  * @param {string} queryText trimmed text
  */
 function mayContainLinkBatch(queryText) {
@@ -1431,11 +1495,18 @@ async function loadLinkPreview(queryText, signal) {
   if (signal.aborted) return
 
   if (mayContainLinkBatch(queryText)) {
-    const { extractLinkedVideoIds } = await import('../../helpers/videoLinks')
+    const { extractPastedLinks } = await import('../../helpers/pastedLinks')
     if (signal.aborted) return
-    const videoIds = extractLinkedVideoIds(queryText)
-    if (videoIds.length >= 2) {
-      linkPreview.value = { queryText, videoIds }
+    const links = await extractPastedLinks(
+      queryText,
+      url => store.dispatch('getYoutubeUrlInfo', url),
+      store.getters.getCurrentInvidiousInstanceUrl
+    )
+    if (signal.aborted) return
+    if (links.length >= 2) {
+      linkBatch = await import('../../helpers/linkBatch')
+      if (signal.aborted) return
+      linkPreview.value = { queryText, links }
       return
     }
     if (!enableSearchSuggestions.value) return
@@ -1481,17 +1552,28 @@ async function loadVideoLinkPreview(queryText, videoId, signal) {
 }
 
 /**
- * @param {'queue' | 'playlist' | 'tabs'} action
+ * Loaded before the actions show, so that they start with the profile, account
+ * and tab in use at the click.
+ * @type {typeof import('../../helpers/linkBatch') | null}
  */
-async function runLinkBatchAction(action) {
-  const videoIds = linkPreview.value?.videoIds
-  if (!videoIds) return
+let linkBatch = null
+
+/**
+ * @param {'queue' | 'playlist' | 'subscribe' | 'save' | 'tabs'} action
+ * @param {import('../../helpers/pastedLinks').PastedLink[]} links
+ */
+async function runLinkBatchAction(action, links) {
   searchInput.value?.blur()
   if (phoneLayout.value) showSearchContainer.value = false
-  const { addLinkedVideosToPlaylist, addLinkedVideosToQueue, openLinkedVideosInTabs } = await import('../../helpers/videoLinkBatch')
-  const run = { queue: addLinkedVideosToQueue, playlist: addLinkedVideosToPlaylist, tabs: openLinkedVideosInTabs }[action]
+  const run = {
+    queue: linkBatch.addLinkedVideosToQueue,
+    playlist: linkBatch.addLinkedVideosToPlaylist,
+    subscribe: linkBatch.subscribeToLinkedChannels,
+    save: linkBatch.saveLinkedPlaylists,
+    tabs: linkBatch.openLinksInTabs
+  }[action]
   try {
-    await run(videoIds)
+    await run(links)
   } catch (error) {
     console.error('Unable to use the pasted links', error)
   }

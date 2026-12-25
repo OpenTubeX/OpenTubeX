@@ -502,9 +502,6 @@ Settings:
     Import Playlists: Importera spellistor
     Playlist insufficient data: Spellistan ”{playlist}” saknar nödvändiga uppgifter och hoppas över
 
-    Export Playlists For Older OpenTubeX Versions:
-      Label: Exportera spellistor för äldre versioner av OpenTubeX
-      Tooltip: "Det här alternativet exporterar videor från alla spellistor till en spellista med namnet \"Favoriter\".\nSå här exporterar och importerar du videor i spellistor för en äldre version av OpenTubeX:\n1. Exportera dina spellistor med det här alternativet aktiverat.\n2. Ta bort alla dina befintliga spellistor med alternativet Ta bort alla spellistor under Sekretessinställningar.\n3. Starta den äldre versionen av OpenTubeX och importera de exporterade spellistorna.\""
     Search history file: Sökhistorikfil
     Search history: Sökhistorik
     Import search history: Importera sökhistorik
@@ -660,7 +657,6 @@ About:
   GitHub issues: GitHub-ärenden
   Report a problem: Rapportera ett problem
   FAQ: Frågor och svar
-  OpenTubeX Wiki: OpenTubeX Wiki
   Help: Hjälp
   GitHub releases: GitHub-utgåvor
   Downloads / Changelog: Nedladdningar / ändringslogg
@@ -670,7 +666,6 @@ About:
   AGPLv3: AGPLv3
   Licensed under the {licenseLink}: Licensierat enligt {licenseLink}
   Please read the {roomRulesLink}: Läs {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX är möjligt tack vare {creditsPageLink}
 Profile:
   Profile Select: 'Välj profil'
   All Channels: 'Alla kanaler'
@@ -757,7 +752,6 @@ Channel:
     Reveal Answers: Visa svaren
     Hide Answers: Dölj svar
     View Full Post: Visa hela inlägget
-    Video hidden by OpenTubeX: Videon har dolts av OpenTubeX
     Viewing Posts Only Supported By Invidious: Visa Inlägg stöds endast av Invidious. Gå till en kanals community-flik för att se innehåll där utan Invidious.
   Shorts:
     This channel does not currently have any shorts: Den här kanalen har för närvarande inga Shorts-videor

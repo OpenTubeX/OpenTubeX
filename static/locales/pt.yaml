@@ -499,9 +499,6 @@ Settings:
     Subscription File: Arquivo de inscrições
     History File: Arquivo de histórico
     Playlist File: Arquivo de playlist
-    Export Playlists For Older OpenTubeX Versions:
-      Label: Exportar listas de reprodução para versões mais antigas do OpenTubeX
-      Tooltip: "Esta opção exporta os vídeos de todas as listas de reprodução para uma lista de reprodução chamada \"Favoritos\".\nComo exportar e importar vídeos em listas de reprodução para uma versão mais antiga do OpenTubeX:\n1. Exporte as suas listas de reprodução com esta opção ativada.\n2. Elimine todas as listas de reprodução existentes usando a opção \"Remover todas as listas de reprodução\" em \"Definições de privacidade\".\n3. Abra a versão mais antiga do OpenTubeX e importe as listas de reprodução."
 
     Search history file: Arquivo de histórico de buscas
     Search history: Histórico de buscas
@@ -659,7 +656,6 @@ About:
   Please check for duplicates before posting: Por favor verifique se este problema já foi informado
   GitHub issues: Publicações de relatórios (GitHub)
   Report a problem: Informar um problema
-  OpenTubeX Wiki: Wiki do OpenTubeX
   Help: Ajuda
   GitHub releases: Lançamentos do GitHub
   Downloads / Changelog: Downloads / Modificações
@@ -669,7 +665,6 @@ About:
   AGPLv3: AGPLv3
   Licensed under the {licenseLink}: Licenciado sob a {licenseLink}
   Please read the {roomRulesLink}: Leia as {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: O OpenTubeX é possível graças a {creditsPageLink}
 Profile:
   Profile Select: 'Escolha um perfil'
   All Channels: 'Todos os canais'
@@ -756,7 +751,6 @@ Channel:
     Hide Answers: Ocultar respostas
     Reveal Answers: Revelar respostas
     votes: '{votes} voto(s)'
-    Video hidden by OpenTubeX: OpenTubeX ocultou este vídeo
     View Full Post: Ver postagem completa
     Viewing Posts Only Supported By Invidious: A visualização de publicações só é suportada pelo Invidious. Aceda ao separador Comunidade de um canal para ver o conteúdo sem o Invidious.
   Live:

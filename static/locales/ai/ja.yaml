@@ -73,6 +73,9 @@ See changes and update: 変更内容を確認して更新
 Dismiss: 閉じる
 Update to {version}: バージョン{version}に更新
 Global:
+  Counts:
+    Playlist Count: '{count} 件の再生リスト'
+    Hashtag Count: '{count} 件のハッシュタグ'
   Ambient Mode: アンビエントモード
   Loading More: さらに読み込み中
   New: 新着
@@ -338,8 +341,6 @@ Subscriptions:
     Channel Already Followed: このチャンネルは既にフォローしています。
     Channel Could Not Be Loaded: チャンネルを読み込めませんでした。
     No Platform Channels: まだ {platform} のチャンネルをフォローしていません。
-    Unfollow Channel: '{channel} のフォローを解除'
-    Go To Channel: '{channel} に移動'
     Follow: フォロー
     Following: フォロー中
     Clips: クリップ
@@ -1310,7 +1311,6 @@ Settings:
       Audio: 音声
       Video: 動画
       Seek Bar and Overlay: シークバーとオーバーレイ
-      Casting: キャスト
       Volume Boost Description: 音量の小さい動画を大きくします
       Mono Audio Description: 両方の音声チャンネルを左右の耳で再生します
       Music Mode Description: 1× で再生し、動画を最初から開始します
@@ -1466,10 +1466,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: '検出したFFmpeg/FFprobeのバージョン: {version}'
     FFmpeg Managed Not Downloaded: FFmpegはまだダウンロードされていません。下のボタンをクリックしてダウンロードしてください。
     System FFmpeg Missing Warning: システムにFFmpegが見つかりません。動画と音声の結合や音声変換に必要です。インストールするか、下でカスタムパスを指定するか、入手元を「OpenTubeXで管理」に変更してください。
-    Download FFmpeg: FFmpegをダウンロード
-    Update FFmpeg: FFmpegを更新
     Checking FFmpeg: FFmpegを確認中…
-    Downloading FFmpeg: FFmpegをダウンロード中…
     Detected FFprobe Version Template: '検出したFFprobeのバージョン: {version}'
     FFprobe Managed Not Downloaded: FFprobeはまだダウンロードされていません。下のボタンからFFmpegと一緒にダウンロードしてください。
     System FFprobe Missing Warning: システムにFFprobeが見つかりません。後処理でメディアを検査するために必要です。FFmpegと同じ場所にインストールするか、入手元を「OpenTubeXで管理」に変更してください。
@@ -1533,7 +1530,6 @@ Settings:
     Clear Video Metadata Cache: 動画メタデータのキャッシュを消去
     Are you sure you want to clear the video metadata cache?: キャッシュした動画のタイトル、サムネイル、説明を消去してもよろしいですか？
     Failed to clear video metadata cache: 動画メタデータのキャッシュを消去できませんでした
-    Video Metadata Cache Size: '動画メタデータのキャッシュ: {size}'
   Storage Settings:
     Storage: ストレージ
     Downloaded Media: 追跡中のダウンロード済みメディア
@@ -1859,14 +1855,12 @@ Settings:
     No supported Takeout data: "この ZIP 内に対応する YouTube データが見つかりませんでした。"
     Unsupported ZIP compression: "この ZIP ファイルは OpenTubeX が読み取れない圧縮方式を使用しています。元のファイルをインポートするか、標準の ZIP 圧縮で再圧縮してください。"
     Data And Storage: データとストレージ
-    Profile Directory: プロフィールディレクトリ
     Open Profile Directory: プロフィールディレクトリを開く
     Invalid JSON row, skipping item: '{row}行目のJSONが無効なため、この項目をスキップします'
     Import subscriptions formats: '対応形式: OpenTubeX / FreeTube（.db）、YouTube Takeout（.csv、.json、.opml）、NewPipe（.json）、NewPipeバックアップ（.zip）、LibreTubeバックアップまたはFreeTubeエクスポート（.json）'
     Import history formats: '対応形式: OpenTubeX / FreeTube（.db）、YouTube Takeout（.json）、LibreTubeバックアップ（.json）、Invidious（.json）、NewPipeバックアップ（.zip）'
     Import playlists formats: '対応形式: OpenTubeX / FreeTube（.db）、YouTube Takeout（.csv）、Invidious（.json）、NewPipeバックアップ（.zip）、LibreTube（.json）、Piped（.json）'
     Import search history formats: '対応形式: OpenTubeX / FreeTube（.db）、YouTube Takeout（.json）、NewPipeバックアップ（.zip）、LibreTubeバックアップ（.json）'
-    Channel playback speeds: "チャンネル別の再生速度"
     Import channel playback speeds: "チャンネル別再生速度のインポート"
     Channel playback speeds file: "チャンネル別再生速度ファイル"
     Import channel playback speeds formats: "対応形式: {script} ユーザースクリプトの保存データ（.json）"
@@ -2316,7 +2310,6 @@ About:
   Changelog: 変更ログ
   Commit: コミット
   Matrix: Matrix
-  Email: メール
   Show tutorial: チュートリアルを表示
 Profile:
   Keep Data Separate: "データを分けて保持"
@@ -3557,6 +3550,7 @@ Channels:
   Unsubscribe Selected Prompt: '{count} チャンネルの登録を解除しますか？'
   Selected Channels Hidden: そのうち {count} チャンネルは、現在の検索、フィルター、グループでは表示されていません。
   Unsubscribed From Channels: '{count} チャンネルの登録を解除しました'
+  Subscribed To Channels: '{count} チャンネルを登録しました'
   Sort By:
     Last Upload Newest: 最終アップロード (新しい順)
     Last Upload Oldest: 最終アップロード (古い順)
@@ -3677,8 +3671,12 @@ Search Bar:
   Channel Link: "チャンネル：{title}"
   Open in New Tabs: 新しいタブで開く
   Videos Added to Queue: '{count} 本の動画をキューに追加しました'
-  Videos Failed to Load: '{count} 本の動画を読み込めなかったため、除外しました'
-  Opened Videos in Background Tabs: '{count} 本の動画をバックグラウンドのタブで開きました'
+  Links Failed to Load: '{count} 件のリンクを読み込めなかったため、除外しました'
+  Opened Links in Background Tabs: '{count} 件のリンクをバックグラウンドのタブで開きました'
+  Open All in New Tabs: 'すべて新しいタブで開く'
+  Save Playlists: '再生リストを保存'
+  Loading Links: 'リンクを読み込み中…'
+  Playlists Saved: '{count} 件の再生リストを保存しました'
   Search Platform: "{platform} で検索 / URL に移動"
   Search All Platforms: すべてのプラットフォームで検索 / URL に移動
 

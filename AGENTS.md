@@ -54,7 +54,7 @@ Record a follow-up only when it lies in an area the task does not touch, needs s
 
 ## Testing
 
-- Run the relevant checks: `pnpm run test:unit` (unit tests and AI locale validation), `pnpm run lint` (JavaScript/Vue, styles, release notes, static JSON, YAML, and types in files marked `// @ts-check`; its parts run alone as `eslint-lint`, `lint-style`, `lint-json`, `lint-yml`, and `typecheck`), and filtered E2E tests for affected Electron flows.
+- Run the relevant checks: `pnpm run test:unit` (unit tests and AI locale validation), `pnpm run lint` (JavaScript/Vue, styles, release notes, unused strings, static JSON, YAML, and types in files marked `// @ts-check`; its parts run alone as `eslint-lint`, `lint-style`, `lint-locales`, `lint-json`, `lint-yml`, and `typecheck`), and filtered E2E tests for affected Electron flows.
 - Before every push that changes more than documentation, run the full `pnpm run lint` and `pnpm run test:unit`, unless both passed after your last edit, rebase, or merge. This includes small review fixes: most lint and unit test failures on PRs came from edits made after the last full run.
 - Keep fixes for unrelated test failures (tests that fail locally, or fail CI even after its retry) out of the current task's branch and PR. Never skip, quarantine, or defer a failing test (`test.fixme`, `test.skip`, new follow-up issues), and never loosen an assertion to hide a regression. Widen a geometry tolerance only for the fractional UI Scale geometry described under UI, never to make an unexplained failure pass.
 - PRs don't run the full offline E2E suite, which runs after each push to `development`, or the Android, iOS, and Apple TV tests. Before a PR is merged, run its affected offline E2E tests locally, and the affected Android, iOS, and Apple TV tests as their area files describe, including iOS tests for renderer changes they cover.
@@ -91,8 +91,10 @@ Do not add tests that assert exact cosmetic styling (colors, spacing, alignment,
 When adding or changing translatable strings:
 
 1. Update `en-US`, and the human translations of other languages you know; Crowdin handles the rest.
-2. Add or update AI completions for every other active locale in `static/locales/ai`, preserving placeholders and plural forms.
+2. Add or update AI completions for every other active locale except `en-GB`, which falls back to `en-US`, in `static/locales/ai`, preserving placeholders and plural forms.
 3. Run `node _scripts/i18n/aiTranslations.mjs cleanup --all --write` to drop AI entries that now have human translations.
+
+When removing a string, also remove it from the other files in `static/locales` and `static/locales/ai`. Keep human translations that FreeTube's copy of the file still has.
 
 The Local API browser extension keeps its strings in `browser-extension/_locales/<locale>/messages.json`, a separate Crowdin file. Update its `en` file and the human translations of other languages you know, but add no AI translations for it.
 

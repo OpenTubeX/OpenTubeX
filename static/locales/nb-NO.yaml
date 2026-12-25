@@ -497,9 +497,6 @@ Settings:
     Import Playlists: Importer spillelister
     All playlists has been successfully exported: Alle spillelister har blitt eksportert
     Playlist insufficient data: Utilstrekkelig data i «{playlist}»-spillelisten. Hopper over elementet
-    Export Playlists For Older OpenTubeX Versions:
-      Label: Eksporter spillelister for eldre OpenTubeX-versjoner
-      Tooltip: "Denne funksjonen eksporterer videoer fra alle spillelister inn i en spilleliste med navnet «Favoritter».\nFor å eksportere og importere videoer i spillelister i eldre versjoner av OpenTubeX:\n1.) Eksporter spillelistene dine med denne funksjonen skrudd på.\n2.) Slett alle spillelistene dine med «Fjern alle spillelister» under «Personvern».\n3.) Start opp den eldre versjonen av OpenTubeX og importer de eksporterte spillelistene dine."
     Search history file: Søkshistorikkfil
     Search history: Søkshistorikk
     Import search history: Importer søkshistorikk
@@ -659,7 +656,6 @@ About:
   Credits: Bidragsytere
   room rules: rommreglene
   GitHub issues: GitHub-problemsporer
-  OpenTubeX Wiki: OpenTubeX-wiki
   GitHub releases: GitHub-utgivelser
   Beta: Beta
   Chat on Matrix: Snakk med oss på Matrix
@@ -667,7 +663,6 @@ About:
   AGPLv3: AGPLv3
   Licensed under the {licenseLink}: Lisensiert under {licenseLink}
   Please read the {roomRulesLink}: Les {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX blir til takket være {creditsPageLink}
 Channel:
   Subscribe: 'Abonner'
   Unsubscribe: 'Opphev abonnement'
@@ -711,7 +706,6 @@ Channel:
     Hide Answers: Skjul svar
     votes: '{votes} stemmer'
     View Full Post: Se hele innlegget
-    Video hidden by OpenTubeX: Video skjult av OpenTubeX
     Viewing Posts Only Supported By Invidious: Innlegg kan bare vises gjennom Invidious. Gå til kanalens fellesskapside for å se innholdet der uten Invidious.
     Reveal Answers: Vis svar
   Shorts:

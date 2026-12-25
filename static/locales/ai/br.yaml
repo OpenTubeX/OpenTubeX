@@ -73,6 +73,9 @@ See changes and update: "Gwelet ar c'hemmoù ha hizivaat"
 Dismiss: "Leuskel a-gostez"
 Update to {version}: "Hizivaat da {version}"
 Global:
+  Counts:
+    Playlist Count: '{count} roll-lenn | {count} roll-lenn | {count} roll-lenn | {count} a rolloù-lenn | {count} roll-lenn'
+    Hashtag Count: '{count} ger-klik | {count} c''her-klik | {count} ger-klik | {count} a c''herioù-klik | {count} ger-klik'
   Ambient Mode: "Mod endro"
   Loading More: "O kargañ muioc'h"
   New: "Nevez"
@@ -338,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Heuliañ a rit ar chadenn-mañ dija.
     Channel Could Not Be Loaded: N'eus ket bet gallet kargañ ar chadenn.
     No Platform Channels: Ne heuliit chadenn ebet war {platform} c'hoazh.
-    Unfollow Channel: Paouez da heuliañ {channel}
-    Go To Channel: Mont d'ar chadenn {channel}
     Follow: Heuliañ
     Following: O heuliañ
     Clips: Klipoù
@@ -1311,7 +1312,6 @@ Settings:
       Audio: Son
       Video: Video
       Seek Bar and Overlay: Barrenn glask ha gwiskad
-      Casting: Skignañ
       Volume Boost Description: Kreñvaat a ra son ar videoioù sioul
       Mono Audio Description: Seniñ a ra an div ganol son e pep skouarn
       Music Mode Description: Lenn a ra da 1× ha loc’hañ a ra ar videoioù adalek ar penn-kentañ
@@ -1467,10 +1467,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: "Stumm FFmpeg/FFprobe dinoet: {version}"
     FFmpeg Managed Not Downloaded: "N'eo ket bet pellgarget FFmpeg c'hoazh. Klikit war ar bouton amañ dindan evit e bellgargañ."
     System FFmpeg Missing Warning: "N'eo ket bet kavet FFmpeg war ho reizhiad. Rekis eo evit kendeuziñ ar video hag ar son hag evit amdreiñ ar son. Staliit anezhañ, lakait un hent personelaet amañ dindan pe dibabit «Meret gant OpenTubeX» evel tarzh."
-    Download FFmpeg: "Pellgargañ FFmpeg"
-    Update FFmpeg: "Hizivaat FFmpeg"
     Checking FFmpeg: "O wiriañ FFmpeg…"
-    Downloading FFmpeg: "O pellgargañ FFmpeg…"
     Detected FFprobe Version Template: "Stumm FFprobe dinoet: {version}"
     FFprobe Managed Not Downloaded: "N'eo ket bet pellgarget FFprobe c'hoazh. Klikit war ar bouton amañ dindan evit e bellgargañ gant FFmpeg."
     System FFprobe Missing Warning: "N'eo ket bet kavet FFprobe war ho reizhiad. Rekis eo evit ensellet ar mediaoù e-pad an eiltretañ. Staliit anezhañ e-kichen FFmpeg pe dibabit «Meret gant OpenTubeX» evel tarzh."
@@ -1534,7 +1531,6 @@ Settings:
     Clear Video Metadata Cache: "Skarzhañ krubuilh metaroadennoù ar videoioù"
     Are you sure you want to clear the video metadata cache?: "Ha sur oc'h e faot deoc'h skarzhañ titloù, skeudennigoù ha deskrivadurioù ar videoioù er grubuilh?"
     Failed to clear video metadata cache: "C'hwitet eo skarzhañ krubuilh metaroadennoù ar videoioù"
-    Video Metadata Cache Size: "Krubuilh metaroadennoù ar videoioù: {size}"
   Storage Settings:
     Storage: "Kadaviñ"
     Downloaded Media: "Mediaoù pellgarget heuliet"
@@ -1860,14 +1856,12 @@ Settings:
     No supported Takeout data: "N’eus bet kavet roadenn YouTube skoret ebet er ZIP-mañ."
     Unsupported ZIP compression: "Ar restr ZIP-mañ a implij un doare gwaskañ na c'hall ket OpenTubeX lenn. Enporzhiit ar restr orin, pe gwaskit anezhi en-dro gant ar gwaskañ ZIP skoueriek."
     Data And Storage: "Roadennoù ha kadaviñ"
-    Profile Directory: "Teuliad ar profil"
     Open Profile Directory: "Digeriñ teuliad ar profil"
     Invalid JSON row, skipping item: "JSON didalvoudek war al linenn {row}; lezet eo an elfenn a-gostez"
     Import subscriptions formats: "Mentrezhioù skoret: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), gwaredadenn NewPipe (.zip), gwaredadenn LibreTube pe ezporzhadenn FreeTube (.json)"
     Import history formats: "Mentrezhioù skoret: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), gwaredadenn LibreTube (.json), Invidious (.json), gwaredadenn NewPipe (.zip)"
     Import playlists formats: "Mentrezhioù skoret: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), gwaredadenn NewPipe (.zip), LibreTube (.json), Piped (.json)"
     Import search history formats: "Mentrezhioù skoret: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), gwaredadenn NewPipe (.zip), gwaredadenn LibreTube (.json)"
-    Channel playback speeds: "Tizhoù lenn ar chadennoù"
     Import channel playback speeds: "Enporzhiañ tizhoù lenn ar chadennoù"
     Channel playback speeds file: "Restr tizhoù lenn ar chadennoù"
     Import channel playback speeds formats: "Mentrezhioù skoret: stokadur ar skript implijer {script} (.json)"
@@ -2319,7 +2313,6 @@ About:
   Changelog: Deizlevr ar cheñchamantoù
   Commit: "Engouestl"
   Matrix: Matrix
-  Email: "Postel"
   Show tutorial: Diskouez ar c’helenn
 Profile:
   Keep Data Separate: "Derc'hel ar roadennoù a-hent"
@@ -3569,6 +3562,7 @@ Channels:
   Unsubscribe Selected Prompt: Digoumanantiñ diouzh {count} chadenn? | Digoumanantiñ diouzh {count} chadenn? | Digoumanantiñ diouzh {count} chadenn? | Digoumanantiñ diouzh {count} chadenn? | Digoumanantiñ diouzh {count} chadenn?
   Selected Channels Hidden: N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel. | N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel. | N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel. | N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel. | N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel.
   Unsubscribed From Channels: Digoumanantet diouzh {count} chadenn | Digoumanantet diouzh {count} chadenn | Digoumanantet diouzh {count} chadenn | Digoumanantet diouzh {count} chadenn | Digoumanantet diouzh {count} chadenn
+  Subscribed To Channels: 'Koumanantet da {count} chadenn | Koumanantet da {count} chadenn | Koumanantet da {count} chadenn | Koumanantet da {count} chadenn | Koumanantet da {count} chadenn'
   Sort By:
     Last Upload Newest: Embannadur diwezhañ (Nevesañ)
     Last Upload Oldest: Embannadur diwezhañ (Koshañ)
@@ -3689,8 +3683,12 @@ Search Bar:
   Channel Link: "Chadenn: {title}"
   Open in New Tabs: Digeriñ en ivinelloù nevez
   Videos Added to Queue: '{count} video ouzhpennet d''al lost | {count} video ouzhpennet d''al lost | {count} video ouzhpennet d''al lost | {count} a videoioù ouzhpennet d''al lost | {count} video ouzhpennet d''al lost'
-  Videos Failed to Load: 'N''haller ket kargañ {count} video, lezet eo bet a-gostez | N''haller ket kargañ {count} video, lezet int bet a-gostez | N''haller ket kargañ {count} video, lezet int bet a-gostez | N''haller ket kargañ {count} a videoioù, lezet int bet a-gostez | N''haller ket kargañ {count} video, lezet int bet a-gostez'
-  Opened Videos in Background Tabs: '{count} video digoret en un ivinell drekleur | {count} video digoret en ivinelloù drekleur | {count} video digoret en ivinelloù drekleur | {count} a videoioù digoret en ivinelloù drekleur | {count} video digoret en ivinelloù drekleur'
+  Links Failed to Load: 'N''haller ket kargañ {count} liamm, lezet eo bet a-gostez | N''haller ket kargañ {count} liamm, lezet int bet a-gostez | N''haller ket kargañ {count} liamm, lezet int bet a-gostez | N''haller ket kargañ {count} a liammoù, lezet int bet a-gostez | N''haller ket kargañ {count} liamm, lezet int bet a-gostez'
+  Opened Links in Background Tabs: '{count} liamm digoret en drekleur | {count} liamm digoret en ivinelloù drekleur | {count} liamm digoret en ivinelloù drekleur | {count} a liammoù digoret en ivinelloù drekleur | {count} liamm digoret en ivinelloù drekleur'
+  Open All in New Tabs: 'Digeriñ an holl en ivinelloù nevez'
+  Save Playlists: 'Enrollañ ar rolloù-lenn'
+  Loading Links: 'O kargañ al liammoù…'
+  Playlists Saved: '{count} roll-lenn enrollet | {count} roll-lenn enrollet | {count} roll-lenn enrollet | {count} a rolloù-lenn enrollet | {count} roll-lenn enrollet'
   Search Platform: Klask war {platform} / Mont betek un URL
   Search All Platforms: Klask war an holl savennoù / Mont betek un URL
 

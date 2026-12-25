@@ -18,6 +18,7 @@ test('a separate profile subscribes and unsubscribes only itself, without the Yo
   const mirrored = []
   const helpers = vm.runInNewContext(`${source}\n({ subscribeToChannel, unsubscribeFromChannel })`, {
     MAIN_PROFILE_ID: 'allChannels',
+    getCurrentYouTubeAccount: () => null,
     store: {
       getters: { getProfileList: profiles, getSubscribedChannelsById: new Map() },
       dispatch: async (type, payload) => { dispatched.push([type, [...payload.profileIds]]); return true },
@@ -39,7 +40,7 @@ test('a separate profile subscribes and unsubscribes only itself, without the Yo
   dispatched.length = 0
   await helpers.unsubscribeFromChannel(profiles[0], channel, t)
   assert.deepEqual(dispatched, [['removeChannelFromProfiles', ['allChannels', 'shared']]])
-  assert.deepEqual(structuredClone(mirrored), [[[channel], false]])
+  assert.deepEqual(structuredClone(mirrored), [[[channel], false, null]])
 })
 
 test('a queued subscription is dropped when its profile is replaced by one that shares subscriptions', async () => {
@@ -54,6 +55,7 @@ test('a queued subscription is dropped when its profile is replaced by one that 
   const firstSaving = new Promise(resolve => { firstStarted = resolve })
   const helpers = vm.runInNewContext(`${source}\n({ subscribeToChannel })`, {
     MAIN_PROFILE_ID: 'allChannels',
+    getCurrentYouTubeAccount: () => null,
     store: {
       getters: { getProfileList: profiles, getSubscribedChannelsById: new Map(), getSubscriptionGroupList: [] },
       dispatch: async (type, payload) => {

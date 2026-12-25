@@ -10,9 +10,10 @@ const ROUTE_PATTERN = /^\/(watch|playlist|channel|post)\/([^/]+)/
 const pendingTabIds = new Set()
 
 /**
+ * Decodes a part of a URL, or returns it as is when it's malformed.
  * @param {string} value
  */
-function decode(value) {
+export function decode(value) {
   try {
     return decodeURIComponent(value)
   } catch {
@@ -64,16 +65,17 @@ function findSavedChannelName(channelId) {
 /**
  * @param {string} channelId
  * @param {boolean} usesInvidious
+ * @param {AbortSignal} [signal]
  * @returns {Promise<string | undefined>}
  */
-async function fetchChannelName(channelId, usesInvidious) {
+async function fetchChannelName(channelId, usesInvidious, signal) {
   // Other IDs, such as custom URL names, only resolve through the channel page.
   if (!/^UC[\w-]{22}$/.test(channelId)) return
   if (usesInvidious) {
-    return (await (await import('./api/invidious')).invidiousGetChannelInfo(channelId)).author
+    return (await (await import('./api/invidious')).invidiousGetChannelInfo(channelId, signal)).author
   }
   const { getLocalChannel, parseLocalChannelHeader } = await import('./api/local')
-  const channel = await getLocalChannel(channelId)
+  const channel = await getLocalChannel(channelId, signal)
   return channel.alert ? undefined : parseLocalChannelHeader(channel).name
 }
 
@@ -114,9 +116,10 @@ export function findSavedTitle(path, query) {
  * then asks the selected backend.
  * @param {string} path
  * @param {Record<string, unknown>} query
+ * @param {AbortSignal} [signal]
  * @returns {Promise<string | undefined>}
  */
-async function lookUpTitle(path, query) {
+export async function lookUpTitle(path, query, signal) {
   const savedTitle = findSavedTitle(path, query)
   if (savedTitle) return savedTitle
 
@@ -127,24 +130,24 @@ async function lookUpTitle(path, query) {
   switch (type) {
     case 'watch': {
       const { fetchRepairMetadata } = await import('./historyRepair')
-      return (await fetchRepairMetadata(id, new AbortController().signal, false)).title
+      return (await fetchRepairMetadata(id, signal ?? new AbortController().signal, false)).title
     }
     case 'playlist': {
       if (query.playlistType === 'user') return
       // Matches the playlist page's title.
       const [title, channelName] = usesInvidious
-        ? await (await import('./api/invidious')).invidiousGetPlaylistInfo(id).then(playlist => [playlist.title, playlist.author])
+        ? await (await import('./api/invidious')).invidiousGetPlaylistInfo(id, undefined, signal).then(playlist => [playlist.title, playlist.author])
         : await import('./api/local').then(({ getLocalPlaylist, getLocalPlaylistChannelName }) =>
-            getLocalPlaylist(id).then(({ info }) => [info.title, getLocalPlaylistChannelName(info)])
+            getLocalPlaylist(id, signal).then(({ info }) => [info.title, getLocalPlaylistChannelName(info)])
           )
       return [title, channelName].filter(Boolean).join(' | ')
     }
     case 'channel':
-      return await fetchChannelName(id, usesInvidious)
+      return await fetchChannelName(id, usesInvidious, signal)
     case 'post': {
       // Without an author, the caller checks saved data again and then uses the fallback.
       const author = typeof query.authorId === 'string'
-        ? await fetchChannelName(query.authorId, usesInvidious)
+        ? await fetchChannelName(query.authorId, usesInvidious, signal)
         : undefined
       return author ? getPostTabTitle(author) : undefined
     }

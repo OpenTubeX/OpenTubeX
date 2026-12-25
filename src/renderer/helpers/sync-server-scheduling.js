@@ -66,6 +66,7 @@ export const SYNC_ACTION_REASONS = new Map([
   ['updatePlaylist', 'playlists'],
   ['updatePlaylistSortOrder', 'playlists'],
   ['reorderPlaylistVideos', 'playlists'],
+  ['addPlaylistBookmarks', 'playlists'],
   ['savePlaylistBookmark', 'playlists'],
   ['updateProfile', 'profilesOrSubscriptions'],
   ['updateProfileDetails', 'profiles'],

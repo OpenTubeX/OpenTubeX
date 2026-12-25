@@ -73,6 +73,9 @@ See changes and update: Sjå endringane og oppdater
 Dismiss: Avvis
 Update to {version}: Oppdater til {version}
 Global:
+  Counts:
+    Playlist Count: '1 speleliste | {count} spelelister'
+    Hashtag Count: '1 emneknagg | {count} emneknaggar'
   Ambient Mode: Omgjevnadsmodus
   Loading More: Lastar inn meir
   New: Ny
@@ -338,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Du følgjer allereie denne kanalen.
     Channel Could Not Be Loaded: Kunne ikkje lasta inn kanalen.
     No Platform Channels: Du følgjer ingen kanalar på {platform} enno.
-    Unfollow Channel: Slutt å følgja {channel}
-    Go To Channel: Gå til {channel}
     Follow: Følg
     Following: Følgjer
     Clips: Klipp
@@ -646,7 +647,6 @@ Settings:
       Network: nettverk
       Disk: disk
     Label: Yting
-  Return to Settings Menu: Tilbake til innstillingsmenyen
   Restart Required: 'Omstart krevst'
   General Settings:
     Vim Navigation:
@@ -1408,7 +1408,6 @@ Settings:
       Audio: Lyd
       Video: Video
       Seek Bar and Overlay: Tidslinje og overlegg
-      Casting: Kasting
       Volume Boost Description: Gjer lågmælte videoar høgare
       Mono Audio Description: Spelar begge lydkanalane i kvart øyre
       Music Mode Description: Spelar av i 1× og startar videoar frå byrjinga
@@ -1566,10 +1565,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Oppdaga FFmpeg/FFprobe-versjon: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg er ikkje lasta ned enno. Trykk på knappen nedanfor for å laste det ned.
     System FFmpeg Missing Warning: Fann ikkje FFmpeg på systemet. Det trengst for å slå saman video og lyd og for å konvertere lyd. Installer det, vel ein tilpassa stig nedanfor eller byt kjelde til "Forvalta av OpenTubeX".
-    Download FFmpeg: Last ned FFmpeg
-    Update FFmpeg: Oppdater FFmpeg
     Checking FFmpeg: Ser etter FFmpeg…
-    Downloading FFmpeg: Lastar ned FFmpeg…
     Detected FFprobe Version Template: 'Oppdaga FFprobe-versjon: {version}'
     FFprobe Managed Not Downloaded: FFprobe er ikkje lasta ned enno. Trykk på knappen nedanfor for å laste det ned saman med FFmpeg.
     System FFprobe Missing Warning: Fann ikkje FFprobe på systemet. Det trengst for å kontrollere medium under etterhandsaming. Installer det ved sida av FFmpeg, eller byt kjelde til "Forvalta av OpenTubeX".
@@ -1642,11 +1638,7 @@ Settings:
     Clear Video Metadata Cache: Tøm mellomlageret for videometadata
     Are you sure you want to clear the video metadata cache?: Er du sikker på at du vil tømme mellomlageret for videotitlar, miniatyrbilete og skildringar?
     Failed to clear video metadata cache: Klarte ikkje å tømme mellomlageret for videometadata
-    Video Metadata Cache Size: 'Mellomlager for videometadata: {size}'
-    Are you sure you want to clear out your search history and cache?: Er du sikker på at du vil tømme søkjehistorikken og mellomlageret?
-    Search history and cache have been cleared: Søkjehistorikken og mellomlageret er tømde
     Remove All Playlists: Fjern alle spelelister
-    All playlists have been removed: Alle spelelistene er fjerna
     Are you sure you want to remove all your playlists?: Er du sikker på at du vil fjerne alle spelelistene dine?
   Storage Settings:
     Storage: Lagring
@@ -1868,7 +1860,6 @@ Settings:
     Hide Recommendation Details: Gøym årsaker til tilrådingar og tilbakemeldingar
     Sections:
       Digital Wellbeing: "Digital velvære"
-      Side Bar: Sidestolpe
       Subscriptions Page: Abonnementsside
       Channel Page: Kanalside
       Watch Page: Avspelingsside
@@ -2004,7 +1995,6 @@ Settings:
     No supported Takeout data: "Fann ingen støtta YouTube-data i denne ZIP-fila."
     Unsupported ZIP compression: "Denne ZIP-fila brukar ein komprimeringsmetode som OpenTubeX ikkje kan lese. Importer den opphavlege fila, eller pakk ho på nytt med standard ZIP-komprimering."
     Data And Storage: Data og lagring
-    Profile Directory: Profilmappe
     Open Profile Directory: Opna profilmappa
     Search history file: Fil med søkjehistorikk
     Settings File: Innstillingsfil
@@ -2026,7 +2016,6 @@ Settings:
     Import history formats: 'Støtta format: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube-tryggleikskopi (.json), Invidious (.json), NewPipe-tryggleikskopi (.zip)'
     Import playlists formats: 'Støtta format: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe-tryggleikskopi (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Støtta format: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe-tryggleikskopi (.zip), LibreTube-tryggleikskopi (.json)'
-    Channel playback speeds: "Avspelingsfart for kanalar"
     Import channel playback speeds: "Importer avspelingsfart for kanalar"
     Channel playback speeds file: "Fil med avspelingsfart for kanalar"
     Import channel playback speeds formats: "Støtta format: lagra data frå brukarskriptet {script} (.json)"
@@ -2491,13 +2480,9 @@ About:
   Downloads: Nedlastingar
   Changelog: Endringslogg
   Commit: Git-innsending
-  Licensed under the {licenseLink}: Lisensiert under {licenseLink}
   AGPLv3: AGPLv3
   Discussions: Diskusjonar
   Matrix: Matrix
-  Email: E-post
-  Please read the {roomRulesLink}: Les {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX er gjort mogleg av {creditsPageLink}
   Show tutorial: Vis rettleiing
 Profile:
   Keep Data Separate: "Hald data åtskilde"
@@ -2522,7 +2507,6 @@ Profile:
     Sun: Sol
     Moon: Måne
     Trophy: Pokal
-  Toggle Profile List: Vis eller gøym profillista
   Edit Profile Name: Rediger profilnamnet
   Create Profile Name: Lag profilnamn
   Profile Name: Profilnamn
@@ -2537,9 +2521,6 @@ Profile:
   Use Initial: Bruk forbokstav
   The selected image could not be loaded: Klarte ikkje å lasta det valde biletet
   Theme Color: Temafarge
-  Close Profile Dropdown: Lukk profilmenyen
-  Open Profile Dropdown: Opna profilmenyen
-  Go To Profile Manager: Gå til profilhandsaming
   Keep Settings Separate: "Hald innstillingar skilde"
   Keep Settings Separate Tooltip: "Gjev denne profilen eigne innstillingar, som i starten er dei same som dei delte innstillingane dine. Medan denne profilen er aktiv, gjeld endringar i Innstillingar berre for han. Innstillingar for denne eininga, som synkronisering, mellomtenar, tryggingskopiar og nedlastingsmapper, forblir delte."
   Own Settings: "Eigne innstillingar"
@@ -2881,7 +2862,6 @@ Video:
     Hide: Gøym
     Show: Vis
     Stats:
-      Stats: Statistikk
       Video ID: 'Video-ID: {videoId}'
       Media Formats: 'Medieformat: {formats}'
       Resolution: 'Oppløysing: {width}x{height}{''@''}{frameRate}'
@@ -3602,7 +3582,6 @@ Channel Unhidden: '{channel} er fjerna frå kanalfilteret'
 Trimmed input must be at least N characters long: Inndata utan innleiande og avsluttande mellomrom må vere minst 1 teikn lang | Inndata utan innleiande og avsluttande mellomrom må vere minst {length} teikn lang
 Tag already exists: 'Emneordet "{tagName}" finst frå før'
 Hashtag:
-  Hashtag: Emneknagg
   This hashtag does not currently have any videos: Denne emneknaggen har ingen videoar enno
   Load Error: Videoane med denne emneknaggen kunne ikkje lastast inn.
 Moments Ago: nett no
@@ -3954,6 +3933,7 @@ Channels:
   Unsubscribe Selected Prompt: Avslutte abonnementet på 1 kanal? | Avslutte abonnementa på {count} kanalar?
   Selected Channels Hidden: 1 av dei blir ikkje vist med gjeldande søk, filter eller gruppe. | {count} av dei blir ikkje viste med gjeldande søk, filter eller gruppe.
   Unsubscribed From Channels: Avslutta abonnementet på 1 kanal | Avslutta abonnementa på {count} kanalar
+  Subscribed To Channels: 'Abonnerer på 1 kanal | Abonnerer på {count} kanalar'
   Sort By:
     Last Upload Newest: Siste opplasting (nyaste)
     Last Upload Oldest: Siste opplasting (eldste)
@@ -4074,8 +4054,12 @@ Search Bar:
   Channel Link: "Kanal: {title}"
   Open in New Tabs: Opne i nye faner
   Videos Added to Queue: '{count} video lagd til i køen | {count} videoar lagde til i køen'
-  Videos Failed to Load: '{count} video kunne ikkje lastast inn og vart utelaten | {count} videoar kunne ikkje lastast inn og vart utelatne'
-  Opened Videos in Background Tabs: '{count} video opna i ei bakgrunnsfane | {count} videoar opna i bakgrunnsfaner'
+  Links Failed to Load: '{count} lenkje kunne ikkje lastast inn og vart utelaten | {count} lenkjer kunne ikkje lastast inn og vart utelatne'
+  Opened Links in Background Tabs: '{count} lenkje opna i ei bakgrunnsfane | {count} lenkjer opna i bakgrunnsfaner'
+  Open All in New Tabs: 'Opne alle i nye faner'
+  Save Playlists: 'Lagre spelelister'
+  Loading Links: 'Lastar inn lenkjer…'
+  Playlists Saved: '{count} speleliste lagra | {count} spelelister lagra'
   Search Platform: Søk på {platform} / gå til nettadresse
   Search All Platforms: Søk på alle plattformer / gå til nettadresse
 

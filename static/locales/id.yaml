@@ -499,10 +499,6 @@ Settings:
     Subscription File: Berkas Langganan
     History File: Berkas Riwayat
     Playlist File: Berkas Daftar Putar
-    Export Playlists For Older OpenTubeX Versions:
-      Label: Ekspor Daftar Putar untuk Versi OpenTubeX yang Lebih Tua
-
-      Tooltip: "Opsi ini mengekspor video dari semua daftar putar ke dalam satu daftar putar bernama 'Favorit'.\nCara mengekspor & mengimpor video dalam daftar putar untuk OpenTubeX versi lama:\n1. Ekspor daftar putar Anda dengan mengaktifkan opsi ini.\n2. Hapus semua daftar putar Anda yang ada menggunakan opsi Hapus Semua Daftar Putar di bawah Pengaturan Privasi.\n3. Luncurkan OpenTubeX versi lama dan impor daftar putar yang diekspor.\""
     Search history file: Berkas riwayat pencarian
     Search history: Riwayat pencarian
     Import search history: Impor riwayat pencarian
@@ -658,7 +654,6 @@ About:
   GitHub issues: Isu GitHub
   Report a problem: Laporkan masalah
   FAQ: PYSD
-  OpenTubeX Wiki: Wiki OpenTubeX
   Help: Bantuan
   GitHub releases: Rilis GitHub
   Downloads / Changelog: Unduhan / Catatan Perubahan
@@ -668,7 +663,6 @@ About:
   AGPLv3: Agplv3
   Licensed under the {licenseLink}: Dilisensikan di bawah {licenseLink}
   Please read the {roomRulesLink}: Silahkan baca {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX dapat dibuat atas dukungan dari {creditsPageLink}
 Profile:
   Profile Select: 'Pilih Profil'
   All Channels: 'Semua Kanal'
@@ -749,7 +743,6 @@ Channel:
   Posts:
     Hide Answers: Sembunyikan jawaban
     Reveal Answers: Tampilkan jawaban
-    Video hidden by OpenTubeX: Video disembunyikan oleh OpenTubeX
     This channel currently does not have any posts: Kanal ini belum memiliki pos apa pun
     votes: '{votes} memilih'
     View Full Post: Lihat Postingan Lengkap
@@ -848,7 +841,7 @@ Video:
   Hide Channel: Sembunyikan Kanal
   Upcoming: Akan Datang
 #& Playlists
-  IP block: YouTube telah memblokir alamat IP Anda agar tidak dapat menonton video. Coba beralih ke VPN atau proxy lain.
+  IP block: YouTube telah memblokir alamat IP Anda agar tidak dapat menonton video, atau video ini mungkin berisi konten yang menampilkan anak di bawah umur sehingga YouTube membatasi aksesnya bagi pengguna yang belum masuk. Jika ini pemblokiran IP, coba beralih ke VPN atau proxy lain.
   DRMProtected: Video yang dilindungi DRM tidak dapat diputar di OpenTubeX, karena memerlukan komponen sumber tertutup dan berpemilik. Jika Anda ingin menonton video ini, silakan tonton di situs web YouTube resmi di peramban web yang mendukung DRM.
   Published:
     In less than a minute: Dalam waktu kurang dari satu menit

@@ -499,9 +499,6 @@ Settings:
     Playlist File: Oynatma Listesi Dosyası
     Subscription File: Abonelik Dosyası
     History File: Geçmiş Dosyası
-    Export Playlists For Older OpenTubeX Versions:
-      Label: Eski OpenTubeX Sürümleri İçin Oynatma Listelerini Dışa Aktar
-      Tooltip: "Bu seçenek, tüm oynatma listelerindeki videoları 'Favoriler' adlı tek bir oynatma listesine aktarır.\nOpenTubeX'un eski bir sürümü için oynatma listelerindeki videolar nasıl dışa ve içe aktarılır:\n1. Oynatma listelerinizi bu seçenek etkinken dışa aktarın.\n2. Gizlilik Ayarları altındaki Tüm Oynatma Listelerini Kaldır seçeneğini kullanarak var olan tüm oynatma listelerinizi silin.\n3. OpenTubeX'un eski sürümünü başlatın ve dışa aktarılan oynatma listelerini içe aktarın.\""
 
     Search history file: Arama geçmişi dosyası
     Search history: Arama geçmişi
@@ -663,7 +660,6 @@ About:
   Please check for duplicates before posting: Lütfen bildirmeden önce bildirilmiş olup olmadığına bakın
   GitHub issues: GitHub sorunları
   Report a problem: Sorun bildir
-  OpenTubeX Wiki: OpenTubeX Wiki
   GitHub releases: GitHub Sürümleri
   Downloads / Changelog: İndirmeler / Değişiklikler
   Source code: Kaynak kodları
@@ -671,7 +667,6 @@ About:
   AGPLv3: AGPLv3
   Licensed under the {licenseLink}: '{licenseLink} altında lisanslanmıştır'
   Please read the {roomRulesLink}: 'Lütfen okuyun: {roomRulesLink}'
-  OpenTubeX is made possible by {creditsPageLink}: 'OpenTubeX için emeği geçenler: {creditsPageLink}'
 Profile:
   Profile Select: 'Profil Seçimi'
   All Channels: 'Tüm Kanallar'
@@ -757,7 +752,6 @@ Channel:
     votes: '{votes} oy'
     Reveal Answers: Yanıtları Göster
     Hide Answers: Yanıtları Gizle
-    Video hidden by OpenTubeX: OpenTubeX tarafından gizlenen video
     View Full Post: Gönderinin Tamamını Görüntüle
     Viewing Posts Only Supported By Invidious: Gönderileri görüntüleme yalnızca Invidious tarafından desteklenir. Invidious olmadan içeriği görüntülemek için bir kanalın topluluk sekmesine gidin.
   Live:

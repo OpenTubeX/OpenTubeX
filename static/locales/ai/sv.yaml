@@ -73,6 +73,9 @@ See changes and update: Se ändringarna och uppdatera
 Dismiss: Avfärda
 Update to {version}: Uppdatera till {version}
 Global:
+  Counts:
+    Playlist Count: '1 spellista | {count} spellistor'
+    Hashtag Count: '1 hashtagg | {count} hashtaggar'
   Ambient Mode: Stämningsbelysning
   Loading More: Läser in mer
   New: Nytt
@@ -338,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Du följer redan den här kanalen.
     Channel Could Not Be Loaded: Kanalen kunde inte läsas in.
     No Platform Channels: Du följer inga kanaler på {platform} än.
-    Unfollow Channel: Sluta följa {channel}
-    Go To Channel: Gå till {channel}
     Follow: Följ
     Following: Följer
     Clips: Klipp
@@ -1310,7 +1311,6 @@ Settings:
       Audio: Ljud
       Video: Video
       Seek Bar and Overlay: Tidslinje och överlägg
-      Casting: Casting
       Volume Boost Description: Gör tysta videor högre
       Mono Audio Description: Spelar båda ljudkanalerna i varje öra
       Music Mode Description: Spelar i 1× och startar videor från början
@@ -1466,10 +1466,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Identifierad FFmpeg/FFprobe-version: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg har inte laddats ned ännu. Klicka på knappen nedan för att ladda ned det.
     System FFmpeg Missing Warning: FFmpeg hittades inte på systemet. Det krävs för att sammanfoga video och ljud samt för ljudkonvertering. Installera det, ange en egen sökväg nedan eller byt källa till "Hanteras av OpenTubeX".
-    Download FFmpeg: Ladda ned FFmpeg
-    Update FFmpeg: Uppdatera FFmpeg
     Checking FFmpeg: Söker efter FFmpeg…
-    Downloading FFmpeg: Laddar ned FFmpeg…
     Detected FFprobe Version Template: 'Identifierad FFprobe-version: {version}'
     FFprobe Managed Not Downloaded: FFprobe har inte laddats ned ännu. Klicka på knappen nedan för att ladda ned det tillsammans med FFmpeg.
     System FFprobe Missing Warning: FFprobe hittades inte på systemet. Det krävs för att granska media under efterbearbetning. Installera det bredvid FFmpeg eller byt källa till "Hanteras av OpenTubeX".
@@ -1533,7 +1530,6 @@ Settings:
     Clear Video Metadata Cache: Rensa cacheminnet för videometadata
     Are you sure you want to clear the video metadata cache?: Vill du rensa cachade videotitlar, miniatyrbilder och beskrivningar?
     Failed to clear video metadata cache: Det gick inte att rensa cacheminnet för videometadata
-    Video Metadata Cache Size: 'Cacheminne för videometadata: {size}'
   Storage Settings:
     Storage: Lagring
     Downloaded Media: Spårade nedladdade medier
@@ -1859,14 +1855,12 @@ Settings:
     No supported Takeout data: "Inga YouTube-data som stöds hittades i denna ZIP-fil."
     Unsupported ZIP compression: "Den här ZIP-filen använder en komprimeringsmetod som OpenTubeX inte kan läsa. Importera originalfilen eller packa om den med vanlig ZIP-komprimering."
     Data And Storage: Data och lagring
-    Profile Directory: Profilmapp
     Open Profile Directory: Öppna profilmappen
     Invalid JSON row, skipping item: Ogiltig JSON på rad {row}. Objektet hoppas över
     Import subscriptions formats: 'Format som stöds: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), NewPipe-säkerhetskopia (.zip), LibreTube-säkerhetskopia eller FreeTube-export (.json)'
     Import history formats: 'Format som stöds: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube-säkerhetskopia (.json), Invidious (.json), NewPipe-säkerhetskopia (.zip)'
     Import playlists formats: 'Format som stöds: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe-säkerhetskopia (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Format som stöds: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe-säkerhetskopia (.zip), LibreTube-säkerhetskopia (.json)'
-    Channel playback speeds: "Uppspelningshastigheter för kanaler"
     Import channel playback speeds: "Importera uppspelningshastigheter för kanaler"
     Channel playback speeds file: "Fil med uppspelningshastigheter för kanaler"
     Import channel playback speeds formats: "Format som stöds: data från användarskriptet {script} (.json)"
@@ -2316,7 +2310,6 @@ About:
   Changelog: Ändringslogg
   Commit: Incheckning
   Matrix: Matrix
-  Email: E-post
   Show tutorial: Visa guide
 Profile:
   Keep Data Separate: "Håll data separat"
@@ -3558,6 +3551,7 @@ Channels:
   Unsubscribe Selected Prompt: Avsluta prenumerationen på 1 kanal? | Avsluta prenumerationerna på {count} kanaler?
   Selected Channels Hidden: 1 av dem visas inte med den aktuella sökningen, filtret eller gruppen. | {count} av dem visas inte med den aktuella sökningen, filtret eller gruppen.
   Unsubscribed From Channels: Prenumerationen på 1 kanal avslutades | Prenumerationerna på {count} kanaler avslutades
+  Subscribed To Channels: 'Prenumererar på 1 kanal | Prenumererar på {count} kanaler'
   Sort By:
     Last Upload Newest: Senaste uppladdning (nyast)
     Last Upload Oldest: Senaste uppladdning (äldst)
@@ -3568,8 +3562,12 @@ Search Bar:
   Channel Link: "Kanal: {title}"
   Open in New Tabs: Öppna i nya flikar
   Videos Added to Queue: '{count} video har lagts till i kön | {count} videor har lagts till i kön'
-  Videos Failed to Load: '{count} video kunde inte läsas in och utelämnades | {count} videor kunde inte läsas in och utelämnades'
-  Opened Videos in Background Tabs: '{count} video öppnades i en bakgrundsflik | {count} videor öppnades i bakgrundsflikar'
+  Links Failed to Load: '{count} länk kunde inte läsas in och utelämnades | {count} länkar kunde inte läsas in och utelämnades'
+  Opened Links in Background Tabs: '{count} länk öppnades i en bakgrundsflik | {count} länkar öppnades i bakgrundsflikar'
+  Open All in New Tabs: 'Öppna alla i nya flikar'
+  Save Playlists: 'Spara spellistor'
+  Loading Links: 'Läser in länkar…'
+  Playlists Saved: '{count} spellista sparades | {count} spellistor sparades'
   Search Platform: Sök på {platform} eller ange en webbadress
   Search All Platforms: Sök på alla plattformar eller ange en webbadress
 Theme Discovery:

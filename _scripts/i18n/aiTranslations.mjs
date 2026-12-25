@@ -1,18 +1,17 @@
 #!/usr/bin/env node
 
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { dump as dumpYaml, load as loadYaml } from 'js-yaml'
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { load as loadYaml } from 'js-yaml'
 import { isMap, parseDocument } from 'yaml'
 
 import { getPluralCategories, MULTIPLE_ONLY_PLURAL_PATHS } from '../../src/renderer/i18n/plurals.js'
 
-const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
-const LOCALES_DIR = resolve(SCRIPT_DIR, '../../static/locales')
+const LOCALES_DIR = resolve(import.meta.dirname, '../../static/locales')
 const AI_LOCALES_DIR = join(LOCALES_DIR, 'ai')
 const SOURCE_LOCALE = 'en-US'
-const EXCLUDED_LOCALES = new Set([SOURCE_LOCALE, 'de-DE'])
+// de-DE is translated by hand, and en-GB falls back to en-US
+const EXCLUDED_LOCALES = new Set([SOURCE_LOCALE, 'de-DE', 'en-GB'])
 const PLURAL_SEPARATOR = ' | '
 const PLACEHOLDER_PATTERN = /\{[^{}]+\}/g
 const MULTIPLE_ONLY_PATHS = new Set(MULTIPLE_ONLY_PLURAL_PATHS.map(path => path.replaceAll('.', '\0')))
@@ -47,34 +46,6 @@ function flattenStrings(value, path = [], output = new Map()) {
   return output
 }
 
-function unflattenStrings(values) {
-  const output = {}
-
-  for (const [flatPath, value] of values) {
-    const path = flatPath.split('\0')
-    const leaf = path.pop()
-    let parent = output
-
-    for (const key of path) parent = parent[key] ??= {}
-    parent[leaf] = value
-  }
-
-  return output
-}
-
-function sourceStrings() {
-  const strings = flattenStrings(readYaml(join(LOCALES_DIR, `${SOURCE_LOCALE}.yaml`)))
-  strings.delete('Locale Name')
-  return strings
-}
-
-function missingSourceStrings(locale) {
-  const source = sourceStrings()
-  const human = flattenStrings(readYaml(join(LOCALES_DIR, `${locale}.yaml`)))
-
-  return new Map([...source].filter(([path]) => !human.has(path)))
-}
-
 function oneCoversOtherCounts(locale) {
   const pluralRules = new Intl.PluralRules(locale)
   return [0, 21, 101].some(count => pluralRules.select(count) === 'one')
@@ -98,32 +69,6 @@ function sourceFormForCategory(sourceForms, category) {
   }
 
   throw new Error(`Unsupported English plural with ${sourceForms.length} forms`)
-}
-
-function expandPluralSkeleton(locale, path, value) {
-  const sourceForms = value.split(PLURAL_SEPARATOR)
-  const multipleOnly = MULTIPLE_ONLY_PATHS.has(path)
-  if (sourceForms.length === 1 && !multipleOnly) return value
-
-  return getPluralCategories(locale, multipleOnly ? 2 : 0)
-    .map(category => sourceFormForCategory(sourceForms, sourceCategory(locale, category)))
-    .join(PLURAL_SEPARATOR)
-}
-
-function skeletonStrings(locale) {
-  return new Map([...missingSourceStrings(locale)].map(([path, value]) => [
-    path,
-    expandPluralSkeleton(locale, path, value)
-  ]))
-}
-
-function serializeOverlay(locale, strings) {
-  const heading = `# Optional AI-generated translations for keys missing from ../${locale}.yaml.\n`
-  return heading + dumpYaml(unflattenStrings(strings), {
-    lineWidth: -1,
-    noRefs: true,
-    quotingType: "'"
-  })
 }
 
 /**
@@ -150,7 +95,7 @@ export function cleanupOverlayText(locale, overlayText, humanMessages) {
 
   if (removedPaths.length === overlay.size) {
     return {
-      output: serializeOverlay(locale, new Map()),
+      output: `# Optional AI-generated translations for keys missing from ../${locale}.yaml.\n{}\n`,
       removedPaths,
     }
   }
@@ -271,30 +216,12 @@ export function validateOverlayMessages(locale, sourceMessages, humanMessages, o
   }
 
   // Product names and technical labels can stay English, but a generated file
-  // that is mostly the untouched skeleton is not a translation completion.
-  if (locale !== 'en-GB' && unchangedCount > overlay.size * 0.3) {
+  // that is mostly untouched English is not a translation completion.
+  if (unchangedCount > overlay.size * 0.3) {
     errors.push(`${unchangedCount} of ${overlay.size} values are unchanged from ${SOURCE_LOCALE}`)
   }
 
   return errors
-}
-
-function generate(locale, write) {
-  assertEligibleLocale(locale)
-  const strings = skeletonStrings(locale)
-  const output = serializeOverlay(locale, strings)
-
-  if (!write) {
-    process.stdout.write(output)
-    return
-  }
-
-  const outputPath = join(AI_LOCALES_DIR, `${locale}.yaml`)
-  if (existsSync(outputPath)) throw new Error(`${outputPath} already exists; refusing to overwrite it`)
-
-  mkdirSync(AI_LOCALES_DIR, { recursive: true })
-  writeFileSync(outputPath, output)
-  console.log(`Wrote ${strings.size} missing keys to ${outputPath}`)
 }
 
 function validate(locale) {
@@ -374,35 +301,19 @@ function cleanupAll(write) {
   if (!write && removedCount > 0) console.log('Run again with --write to update the overlay files')
 }
 
-function status() {
-  for (const locale of eligibleLocales()) {
-    const missing = missingSourceStrings(locale)
-    const overlayPath = join(AI_LOCALES_DIR, `${locale}.yaml`)
-    const overlay = existsSync(overlayPath) ? flattenStrings(readYaml(overlayPath)) : new Map()
-    const completed = [...missing.keys()].filter(path => overlay.has(path)).length
-    console.log(`${locale}\t${completed}/${missing.size} missing keys covered, ${overlay.size} entries`)
-  }
-}
-
 function usage() {
   console.error(`Usage:
-  node _scripts/i18n/aiTranslations.mjs generate <locale> [--write]
   node _scripts/i18n/aiTranslations.mjs validate <locale>
   node _scripts/i18n/aiTranslations.mjs validate --all
   node _scripts/i18n/aiTranslations.mjs cleanup <locale> [--write]
-  node _scripts/i18n/aiTranslations.mjs cleanup --all [--write]
-  node _scripts/i18n/aiTranslations.mjs status`)
+  node _scripts/i18n/aiTranslations.mjs cleanup --all [--write]`)
 }
 
 function main() {
   try {
     const [command, locale, ...flags] = process.argv.slice(2)
 
-    if (command === 'generate' && locale) {
-      const unknownFlags = flags.filter(flag => flag !== '--write')
-      if (unknownFlags.length > 0) throw new Error(`Unknown flags: ${unknownFlags.join(', ')}`)
-      generate(locale, flags.includes('--write'))
-    } else if (command === 'validate' && locale === '--all' && flags.length === 0) {
+    if (command === 'validate' && locale === '--all' && flags.length === 0) {
       validateAll()
     } else if (command === 'validate' && locale && flags.length === 0) {
       validate(locale)
@@ -412,8 +323,6 @@ function main() {
       const write = flags.includes('--write')
       if (locale === '--all') cleanupAll(write)
       else cleanup(locale, write)
-    } else if (command === 'status' && locale == null) {
-      status()
     } else {
       usage()
       process.exitCode = 1
@@ -424,4 +333,4 @@ function main() {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main()
+if (import.meta.main) main()

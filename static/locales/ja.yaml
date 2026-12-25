@@ -494,9 +494,6 @@ Settings:
     Subscription File: 登録チャンネル ファイル
     History File: 履歴ファイル
     Playlist File: 再生リスト
-    Export Playlists For Older OpenTubeX Versions:
-      Label: 古いバージョンの OpenTubeX 用に再生リストをエクスポートする
-      Tooltip: "このオプションは、すべての再生リストから動画をエクスポートし、1つの再生リスト「Favorites」にまとめます。\n古いバージョンのOpenTubeX用に再生リストの動画をエクスポートおよびインポートする方法は以下の通りです：\n 1. このオプションを有効にして再生リストをエクスポートします。\n2. プライバシー設定の「再生リストをすべて削除」オプションを使用して、既存のすべての再生リストを削除します。\n 3. 古いバージョンのOpenTubeXを起動し、エクスポートした再生リストをインポートします。"
     Search history file: 検索履歴ファイル
     Search history: 検索履歴
     Import search history: 検索履歴のインポート
@@ -654,7 +651,6 @@ About:
   GitHub issues: GitHub の課題
   Report a problem: 問題の報告
   FAQ: よくある質問
-  OpenTubeX Wiki: OpenTubeX の Wiki
   Help: ヘルプ
   GitHub releases: GitHub リリース
   Downloads / Changelog: ダウンロード / 変更ログ
@@ -664,7 +660,6 @@ About:
   AGPLv3: AGPLv3
   Licensed under the {licenseLink}: '{licenseLink} に基づいてライセンス供与されています'
   Please read the {roomRulesLink}: '{roomRulesLink} をお読みください'
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX は {creditsPageLink} によって支えられています
 Channel:
   Subscribe: 'チャンネル登録'
   Unsubscribe: '登録解除'
@@ -704,7 +699,6 @@ Channel:
     votes: '{votes} 投票'
     Reveal Answers: 回答を表示
     Hide Answers: 回答を非表示
-    Video hidden by OpenTubeX: OpenTubeX によって非表示にされた動画
     View Full Post: 全文表示
     Viewing Posts Only Supported By Invidious: 投稿の閲覧は Invidious でのみサポートされています。Invidious がなくても、チャンネルのコミュニティタブでコンテンツを見ることができます。
   This channel does not exist: このチャンネルは存在しません

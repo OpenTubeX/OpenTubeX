@@ -553,9 +553,6 @@ Settings:
     Playlist File: Playlist file
     Subscription File: Subscription file
     History File: History file
-    Export Playlists For Older OpenTubeX Versions:
-      Label: Export playlists for older OpenTubeX versions
-      Tooltip: "This option exports videos from all playlists into one playlist named ‘Favourites’.\nHow to export and import videos in playlists for an older version of OpenTubeX:\n1. Export your playlists with this option enabled.\n2. Delete all of your existing playlists using the Remove All playlists option under Privacy settings.\n3. Launch the older version of OpenTubeX and import the exported playlists.’"
 
     Search history file: Search history file
     Search history: Search history
@@ -701,7 +698,6 @@ Settings:
   Advanced Options: "Advanced options"
   Related Settings: "Related settings"
   Turn Off Elsewhere: "Turn off \"{setting}\" in {location} to change this."
-  Turn On Elsewhere: "Turn on \"{setting}\" in {location} to change this."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "ads, sponsors, skip sponsors, intros, outros, self-promotion"
@@ -794,7 +790,6 @@ About:
   Please check for duplicates before posting: Please check for duplicates before posting
   GitHub issues: GitHub issues
   Report a problem: Report a problem
-  OpenTubeX Wiki: OpenTubeX Wiki
   GitHub releases: GitHub releases
   Downloads / Changelog: Downloads / Changelog
   Source code: Source code
@@ -802,7 +797,6 @@ About:
   AGPLv3: AGPLv3
   Licensed under the {licenseLink}: Licensed under the {licenseLink}
   Please read the {roomRulesLink}: Please read the {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX is made possible by {creditsPageLink}
 Profile:
   Profile Settings: Profile
   Profile Select: 'Profile Select'
@@ -887,7 +881,6 @@ Channel:
     Reveal Answers: Reveal answers
     Hide Answers: Hide answers
     votes: '{votes} votes'
-    Video hidden by OpenTubeX: Video hidden by OpenTubeX
     View Full Post: View Full Post
     Viewing Posts Only Supported By Invidious: Viewing Posts is only supported by Invidious. Head to a channel's community tab to view content there without Invidious.
   Live:

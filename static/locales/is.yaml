@@ -552,9 +552,6 @@ Settings:
     Subscription File: Skrá með áskriftum
     History File: Skrá með atvikaferli
     Playlist File: Spilunarlistaskrá
-    Export Playlists For Older OpenTubeX Versions:
-      Label: Flytja út spilunarlista fyrir eldri útgáfur OpenTubeX
-      Tooltip: "Þessi valkostur flytur út myndskeið úr öllum spilunarlistum inn í einn spilunarlista sem kallast 'Eftirlæti'.\nHér er skýrt hvernig eigi að flytja út eða inn myndskeið í spilunarlistum fyrir eldri útgáfur OpenTubeX:\n 1. Flyttu út spilunarlistana þína með þennan valkost virkann.\n2. Eyddu út öllum fyrirliggjandi spilunarlistum hjá þér með valkostinum 'Fjarlægja alla spilunarlista' í stillingum gagnaleyndar.\n3. Ræstu eldri útgáfu OpenTubeX og flyttu inn spilunarlistana sem þú fluttir út.\""
     Search history file: Leita í ferilskrá
     Search history: Leitarferill
     Import search history: Flytja inn leitarferil
@@ -646,7 +643,6 @@ About:
   Downloads / Changelog: 'Sóttar skrár / Breytingaskrá'
   GitHub releases: 'Útgáfur af GitHub'
   Help: 'Hjálp'
-  OpenTubeX Wiki: 'OpenTubeX wikivefur'
   FAQ: 'FAQ / Algengar spurningar'
   Report a problem: 'Tilkynna vandamál'
   GitHub issues: 'GitHub verkbeiðnir'
@@ -664,7 +660,6 @@ About:
   AGPLv3: AGPLv3
   Licensed under the {licenseLink}: Notkunarleyfi samkvæmt {licenseLink}
   Please read the {roomRulesLink}: Þú ættir endilega að lesa {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX er gert mögulegt af {creditsPageLink}
 Profile:
   Profile Select: 'Val á notkunarsniði'
   Profile Filter: 'Sía notkunarsnið'
@@ -753,7 +748,6 @@ Channel:
     Reveal Answers: Birta svör
     Hide Answers: Fela svör
     votes: '{votes} atkvæði'
-    Video hidden by OpenTubeX: Myndskeið falið af OpenTubeX
     View Full Post: Skoða alla færsluna
     Viewing Posts Only Supported By Invidious: Einungis er hægt að skoða innsendar færslur á Invidious. Farðu á samfélagsflipa rásar til að skoða efni þar án Invidious.
   Shorts:
