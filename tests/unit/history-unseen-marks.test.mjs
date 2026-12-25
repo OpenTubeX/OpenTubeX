@@ -17,7 +17,7 @@ async function fixture(t, fail = false) {
   await db.settings.insertAsync({ _id: 'subscriptionSeenVideos', value: JSON.stringify(savedMarks) })
   const records = ['unseen', 'seen', 'unrelated'].map(record)
   await db.history.insertAsync(records)
-  if (fail) History.updateSubscriptionState = async t => { throw new Error('history persistence failed') }
+  if (fail) History.updateSubscriptionState = async () => { throw new Error('history persistence failed') }
   const module = (await loadModule('src/renderer/store/modules/history.js', { DBHistoryHandlers: History, console: { error() {} } })).default
   // The marks the renderer shows after each change it applies
   const appliedMarks = []
