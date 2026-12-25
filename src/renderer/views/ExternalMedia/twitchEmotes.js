@@ -74,16 +74,6 @@ export function findTwitchEmotesByName(text, emoteIds) {
 }
 
 /**
- * @param {string} id
- * @param {string} name
- * @param {boolean} dark whether the emote shows on a dark background
- * @returns {Emote}
- */
-export function getTwitchEmote(id, name, dark) {
-  return { name, ...getTwitchEmoteImage(id, dark) }
-}
-
-/**
  * Splits a message into text and emotes. Twitch names the positions of its
  * own emotes, and the other services' emotes are the words that name one.
  * Zero-width emotes cover the emote before them.
@@ -124,10 +114,6 @@ export function splitTwitchMessage(text, twitchEmotes, emotes, dark, savedImages
 
   /** @param {string} value */
   const addWords = value => {
-    if (emotes.size === 0) {
-      addText(value)
-      return
-    }
     for (const word of value.split(/(\s+)/)) {
       const emote = word.trim() === '' ? undefined : emotes.get(word)
       if (emote) addEmote(emote)
@@ -135,19 +121,13 @@ export function splitTwitchMessage(text, twitchEmotes, emotes, dark, savedImages
     }
   }
 
-  if (!twitchEmotes?.length) {
-    addWords(text)
-    return hasEmotes ? parts : null
-  }
-
   const characters = Array.from(text)
   let position = 0
-  for (const range of twitchEmotes) {
+  for (const range of twitchEmotes ?? []) {
     if (range.start < position || range.end >= characters.length) continue
     addWords(characters.slice(position, range.start).join(''))
     const name = characters.slice(range.start, range.end + 1).join('')
-    const savedImage = savedImages?.get(range.id)
-    addEmote(savedImage ? { name, ...savedImage } : getTwitchEmote(range.id, name, dark))
+    addEmote({ name, ...(savedImages?.get(range.id) ?? getTwitchEmoteImage(range.id, dark)) })
     position = range.end + 1
   }
   addWords(characters.slice(position).join(''))
@@ -274,7 +254,7 @@ export function loadEmotes(fetcher, provider, channelId) {
     if (Date.now() - entry.time >= CACHE_MS) emoteCache.delete(cachedKey)
   }
   const cached = emoteCache.get(key)
-  if (cached && Date.now() - cached.time < CACHE_MS) return cached.emotes
+  if (cached) return cached.emotes
   const source = PROVIDERS[provider]
   const emotes = (async () => {
     const response = await fetcher(channelId === null ? source.global : source.channel(channelId), {

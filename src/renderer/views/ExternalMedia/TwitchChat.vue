@@ -549,7 +549,6 @@
         <TwitchChatComposer
           ref="composer"
           :label="t('Twitch Account.Send a Message', { name: account.name })"
-          :placeholder="t('Twitch Account.Send a Message', { name: account.name })"
           :send-label="t('Twitch Account.Send')"
           :maxlength="MAX_MESSAGE_LENGTH"
           :disabled="!joined"
@@ -688,7 +687,7 @@ import { formatDurationAsTimestamp, formatNumber } from '../../helpers/utils'
 import store from '../../store/index'
 import { fetchTwitchBlockedUsers, fetchTwitchBroadcasterLanguage, fetchTwitchRecentMessages, fetchTwitchSharedChat, fetchTwitchVerifiedAccountsOnly, getReplyMentionLength, mentionsTwitchAccount, parseTwitchAction, parseTwitchChatColor, parseTwitchChatNotice, parseTwitchChatRemoval, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchMembership, parseTwitchRoomId, parseTwitchRoomState, parseTwitchUserNotice, setTwitchChatColor } from './twitchChat'
 import { getTwitchNameColor, loadTwitchCheermotes, splitTwitchMessageText } from './twitchMessageParts'
-import { getFrequentTwitchEmotes, recordTwitchEmoteUses, STORAGE_KEY as FREQUENT_EMOTES_KEY } from './twitchFrequentEmotes'
+import { getFrequentTwitchEmotes, recordTwitchEmoteUses } from './twitchFrequentEmotes'
 import TwitchUserCard from './TwitchUserCard.vue'
 import { findTwitchEmotesByName, loadEmoteMap, splitTwitchMessage } from './twitchEmotes'
 import { loadTwitchBadges, parseTwitchBadgesTag } from './twitchBadges'
@@ -1156,7 +1155,6 @@ const accountLogin = computed(() => getTwitchAccount()?.login ?? '')
 const REPLYABLE_ID = /^[\w-]{1,64}$/
 
 const NO_ASSETS = new Map()
-let partsCache = { key: '', savedImages: null, emotes: null, ownEmotes: null, badges: null, otherEmotes: null, otherBadges: null, shared: null, cheermotes: null, rewardTitles: null, rendered: new WeakMap() }
 
 /**
  * The cheermotes of the channels whose chat this is, by channel ID, which load
@@ -1281,9 +1279,9 @@ function describeNotice(notice, target) {
 
 /**
  * Each message's parts, badges, style, and timestamp, computed once per display configuration.
- * @returns {(message: any) => any}
+ * @type {import('vue').ComputedRef<(message: any) => any>}
  */
-function getMessageRenderer() {
+const messageRenderer = computed(() => {
   const thirdParty = emotes.value
   const twitch = showTwitchEmotes.value
   const dark = darkTheme.value
@@ -1295,18 +1293,16 @@ function getMessageRenderer() {
   const ownRoom = channelId.value
   const login = accountLogin.value
   const showTimestamps = showLiveChatTimestamps.value
-  const currentLocale = locale.value
-  const currentTimeFormat = showTimestamps ? timeFormat.value : ''
   const channelCheermotes = cheermotes.value
   const titles = rewardTitles.value
   const saved = savedImages.value
-  const cacheKey = `${twitch}|${dark}|${showTimestamps}|${currentLocale}|${currentTimeFormat}|${login}|${ownRoom}|${props.timeOffset}`
-  if (partsCache.key !== cacheKey || partsCache.savedImages !== saved || partsCache.emotes !== thirdParty || partsCache.ownEmotes !== own || partsCache.badges !== badges ||
-    partsCache.otherEmotes !== otherEmotes || partsCache.otherBadges !== otherBadges || partsCache.shared !== shared ||
-    partsCache.cheermotes !== channelCheermotes || partsCache.rewardTitles !== titles) {
-    partsCache = { key: cacheKey, savedImages: saved, emotes: thirdParty, ownEmotes: own, badges, otherEmotes, otherBadges, shared, cheermotes: channelCheermotes, rewardTitles: titles, rendered: new WeakMap() }
-  }
-  const cache = partsCache.rendered
+  // The rendered messages hold translated texts and times, so a change of these renders them again.
+  /* eslint-disable no-unused-expressions */
+  locale.value
+  timeFormat.value
+  props.timeOffset
+  /* eslint-enable no-unused-expressions */
+  const cache = new WeakMap()
   return message => {
     let rendered = cache.get(message)
     if (rendered !== undefined) return rendered
@@ -1386,9 +1382,9 @@ function getMessageRenderer() {
     cache.set(message, rendered)
     return rendered
   }
-}
+})
 
-const renderedMessages = computed(() => visibleMessages.value.map(getMessageRenderer()))
+const renderedMessages = computed(() => visibleMessages.value.map(messageRenderer.value))
 
 /** @type {{ key: string, promise: Promise<string>, language: string | null, failed: boolean } | null} */
 let broadcasterLanguage = null
@@ -1612,7 +1608,7 @@ function closeEmotePicker(event) {
  * @param {{ name: string }} emote
  */
 function insertEmote(emote) {
-  composer.value?.insertText(emote.name, true)
+  composer.value?.insertWord(emote.name)
 }
 
 /** Only a signed-in live chat can answer messages. */
@@ -1710,7 +1706,7 @@ const threadView = computed(() => {
       badges: []
     }
   }
-  const render = getMessageRenderer()
+  const render = messageRenderer.value
   return {
     id,
     missingStart: !start,
@@ -1779,7 +1775,7 @@ const userCardMessages = computed(() => {
   const time = message => message.timestamp ?? message.offset ?? 0
   return list.sort((a, b) => time(a) - time(b)).slice(-50)
 })
-const userCardItems = computed(() => userCardMessages.value.map(getMessageRenderer()))
+const userCardItems = computed(() => userCardMessages.value.map(messageRenderer.value))
 
 /**
  * @param {{ login: string, name: string, color: string }} user
@@ -1814,7 +1810,7 @@ async function closeUserCard() {
 function mentionUser(user) {
   userCardOpener = null
   userCard.value = null
-  composer.value?.insertText(getMentionHandle(user), true)
+  composer.value?.insertWord(getMentionHandle(user))
   composer.value?.focus()
 }
 
@@ -2074,20 +2070,8 @@ const COMMANDS = computed(() => [
   { name: '/color', description: t('Twitch Chat.Commands.Color') }
 ])
 
-/** Counts the emotes the user sends, which the suggestions and the picker show first */
-const frequentEmotesVersion = ref(0)
-/**
- * Other windows record the emotes they send too.
- * @param {StorageEvent} event
- */
-function handleStorage(event) {
-  if (event.key === FREQUENT_EMOTES_KEY || event.key === null) frequentEmotesVersion.value++
-}
-window.addEventListener('storage', handleStorage)
-const frequentEmotes = computed(() => {
-  frequentEmotesVersion.value // eslint-disable-line no-unused-expressions
-  return getFrequentTwitchEmotes()
-})
+/** The emotes the user sends most, which the suggestions and the picker show first */
+const frequentEmotes = computed(getFrequentTwitchEmotes)
 
 /** @param {string} query */
 function suggestMentions(query) {
@@ -2694,29 +2678,9 @@ function handleChatCommand(command, signedIn) {
 function describeChatNotice(notice, command) {
   const channel = props.channelName || command.channel.replace(/^#/, '')
   const duration = 'seconds' in notice ? formatModeDuration(notice.seconds) : ''
-  switch (notice.type) {
-    case 'followersOnly': return t('Twitch Chat.Chat Notices.Followers Only', { channel })
-    case 'followersOnlyFollowed': return t('Twitch Chat.Chat Notices.Followers Only Followed', { channel, duration })
-    case 'subscribersOnly': return t('Twitch Chat.Chat Notices.Subscribers Only', { channel })
-    case 'emoteOnly': return t('Twitch Chat.Chat Notices.Emote Only')
-    case 'slowMode': return t('Twitch Chat.Chat Notices.Slow Mode', { duration })
-    case 'uniqueOnly': return t('Twitch Chat.Chat Notices.Unique Only')
-    case 'duplicate': return t('Twitch Chat.Chat Notices.Duplicate')
-    case 'rateLimited': return t('Twitch Chat.Chat Notices.Rate Limited')
-    case 'timedOut': return t('Twitch Chat.Chat Notices.Timed Out', { duration })
-    case 'banned': return t('Twitch Chat.Chat Notices.Banned', { channel })
-    case 'channelSuspended': return t('Twitch Chat.Chat Notices.Channel Suspended')
-    case 'verifiedEmail': return t('Twitch Chat.Chat Notices.Verified Email')
-    case 'verifiedPhone': return t('Twitch Chat.Chat Notices.Verified Phone')
-    case 'held': return t('Twitch Chat.Chat Notices.Held')
-    case 'rejected': return t('Twitch Chat.Chat Notices.Rejected')
-    case 'notInGoodStanding': return t('Twitch Chat.Chat Notices.Not In Good Standing')
-    case 'noPermission': return t('Twitch Chat.Chat Notices.No Permission')
-    case 'badCharacters': return t('Twitch Chat.Chat Notices.Bad Characters')
-    case 'unknownCommand': return t('Twitch Chat.Chat Notices.Unknown Command')
-    // Twitch's own words, for the notices the app doesn't name
-    default: return command.text
-  }
+  // Twitch's own words, for the notices the app doesn't name
+  // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
+  return notice.type === 'other' ? command.text : t(`Twitch Chat.Chat Notices.${notice.type}`, { channel, duration })
 }
 
 function sendQueuedMessage() {
@@ -2789,7 +2753,6 @@ function sendMessage(text, queued = false, reply = replyTarget.value, source = n
   // which a refused message would lose otherwise.
   rememberSent(edit !== null ? typed : source ?? typed, edit)
   recordTwitchEmoteUses(body.split(' ').filter(word => composerEmotes.value.has(word)))
-  frequentEmotesVersion.value++
   // Shows the message once Twitch confirms it.
   liveChatList.stayAtEnd = true
 }
@@ -2928,7 +2891,6 @@ onBeforeUnmount(() => {
   stopped = true
   stopOutsidePress()
   document.removeEventListener('visibilitychange', handleVisibilityChange)
-  window.removeEventListener('storage', handleStorage)
   themeObserver.disconnect()
   replayGeneration++
   if (retryTimer) clearTimeout(retryTimer)

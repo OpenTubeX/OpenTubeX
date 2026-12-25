@@ -1615,7 +1615,7 @@ test('plays a Twitch VOD when yt-dlp reports subscriber-only access', async ({ a
     ipcMain.handle('twitch-sub-only-vod', (_event, id) => ({
       playlist: '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=5040000,CODECS="avc1.64001f",RESOLUTION=1920x1080,FRAME-RATE=30\nhttps://vod.example.test/720p60/index-dvr.m3u8\n',
       storyboardVtt: 'WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nhttps://vod.example.test/storyboards/0.jpg#xywh=0,0,320,180\n\n',
-      video: { title: 'Subscriber archive', duration: 2, owner: { login: 'example' } },
+      video: { title: 'Subscriber archive', lengthSeconds: 2, owner: { login: 'example' } },
       id
     }))
   })

@@ -518,7 +518,6 @@ function beginHistoryRepair() {
 }
 
 function closeHistoryRepairStatus() {
-  if (historyRepairState.running) return
   historyRepairState.started = false
   nextTick(() => (repairAction.value?.$el ?? historyHeading.value)?.focus({ preventScroll: true }))
 }
