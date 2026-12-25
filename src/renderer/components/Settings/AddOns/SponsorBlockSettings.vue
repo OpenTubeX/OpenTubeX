@@ -190,7 +190,7 @@
 </template>
 
 <script setup>
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtAdvancedSettings from '../../FtAdvancedSettings/FtAdvancedSettings.vue'
@@ -211,6 +211,8 @@ import FtInputTags from '../../FtInputTags/FtInputTags.vue'
 import store from '../../../store/index'
 import { useSetting } from '../../../composables/useSetting'
 import { copyToClipboard, showToast } from '../../../helpers/utils'
+import { youtubeImageUrlToInvidious } from '../../../helpers/api/invidious-image-url'
+import { fetchChannelInfo, getCachedChannelInfo, rememberChannelInfo } from '../../../helpers/channel-preferences'
 import { checkYoutubeChannelId, findChannelTagInfo } from '../../../helpers/channels.js'
 import { colorPalettes, getColorPalette, isHexColor, STANDARD_COLOR_PALETTE } from '../../../helpers/colors'
 
@@ -303,19 +305,30 @@ const showSponsorBlockUrl = computed(() => (
 const sponsorBlockUrlInputRef = useTemplateRef('sponsorBlockUrlInput')
 const showCategories = ref(false)
 
-const sponsorBlockChannelWhitelist = computed(() => store.getters.getSponsorBlockChannelWhitelist)
-const sponsorBlockChannelInfo = ref({})
-const requestedChannelIds = new Set()
-let lookupRevision = 0
-const sponsorBlockChannelTags = computed(() => (
-  Array.isArray(sponsorBlockChannelWhitelist.value)
-    ? sponsorBlockChannelWhitelist.value.map(name => ({
-        id: name,
-        name,
-        ...sponsorBlockChannelInfo.value[name]
-      }))
-    : []
-))
+const sponsorBlockChannelWhitelist = computed(() => {
+  const ids = store.getters.getSponsorBlockChannelWhitelist
+  return Array.isArray(ids) ? ids : []
+})
+/** @type {Map<string, import('../../../helpers/channel-preferences').ChannelInfo>} */
+const loadedChannels = reactive(new Map())
+const sponsorBlockChannelTags = computed(() => sponsorBlockChannelWhitelist.value.map(id => {
+  const info = getChannelInfo(id)
+  if (info === null) return { id, name: id }
+  return { id, name: id, preferredName: info.name, icon: channelIcon(info.thumbnail), iconHref: `/channel/${id}` }
+}))
+
+/** @param {string} id */
+function getChannelInfo(id) {
+  return getCachedChannelInfo(id, store.getters.getSubscribedChannelsById) ?? loadedChannels.get(id) ?? null
+}
+
+/** @param {string} url */
+function channelIcon(url) {
+  const absolute = url.startsWith('//') ? `https:${url}` : url
+  return backendPreference.value === 'invidious'
+    ? youtubeImageUrlToInvidious(absolute, store.getters.getCurrentInvidiousInstanceUrl)
+    : absolute
+}
 
 /** @type {import('vue').ComputedRef<'local' | 'invidious'>} */
 const backendPreference = computed(() => store.getters.getBackendPreference)
@@ -332,15 +345,8 @@ const backendOptions = computed(() => ({
  * @param {{ name: string }[]} value
  */
 function handleSponsorBlockChannelWhitelist(value) {
-  for (const tag of value) {
-    if (tag.preferredName || tag.icon) {
-      sponsorBlockChannelInfo.value[tag.name] = {
-        preferredName: tag.preferredName,
-        icon: tag.icon,
-        iconHref: tag.iconHref
-      }
-    }
-  }
+  const added = value.find(tag => !sponsorBlockChannelWhitelist.value.includes(tag.name))
+  if (added) rememberChannelInfo(added.name, { name: added.preferredName, thumbnail: added.icon })
   store.dispatch('updateSponsorBlockChannelWhitelist', value.map(tag => tag.name))
 }
 
@@ -402,43 +408,18 @@ async function findChannelTagInfoWrapper(text) {
   return await findChannelTagInfo(text, backendOptions.value)
 }
 
-function shouldResolveChannel(id) {
-  return useSponsorBlock.value &&
-    showSponsorBlockChannels.value &&
-    Array.isArray(sponsorBlockChannelWhitelist.value) &&
-    sponsorBlockChannelWhitelist.value.includes(id) &&
-    !sponsorBlockChannelInfo.value[id]
-}
-
-async function resolveChannelInfo(id, options, revision) {
-  if (requestedChannelIds.has(id)) return
-  requestedChannelIds.add(id)
-
-  try {
-    const { preferredName, icon, iconHref } = await findChannelTagInfo(id, options)
-    const currentOptions = backendOptions.value
-    if (Array.isArray(sponsorBlockChannelWhitelist.value) &&
-      sponsorBlockChannelWhitelist.value.includes(id) &&
-      !sponsorBlockChannelInfo.value[id] &&
-      currentOptions.preference === options.preference &&
-      currentOptions.fallback === options.fallback &&
-      (preferredName || icon)) {
-      sponsorBlockChannelInfo.value[id] = { preferredName, icon, iconHref }
-    }
-  } finally {
-    requestedChannelIds.delete(id)
-    if (revision !== lookupRevision && shouldResolveChannel(id)) {
-      resolveChannelInfo(id, backendOptions.value, lookupRevision)
-    }
-  }
-}
+let unmounted = false
+onBeforeUnmount(() => { unmounted = true })
 
 watch([sponsorBlockChannelWhitelist, showSponsorBlockChannels, backendOptions, useSponsorBlock], ([ids, showTags, options, enabled]) => {
-  const revision = ++lookupRevision
-  if (!enabled || !showTags || !Array.isArray(ids)) return
+  if (!enabled || !showTags) return
 
   for (const id of ids) {
-    if (shouldResolveChannel(id)) resolveChannelInfo(id, options, revision)
+    if (getChannelInfo(id) !== null) continue
+    const isWanted = () => !unmounted && sponsorBlockChannelWhitelist.value.includes(id)
+    fetchChannelInfo(id, options, { throttle: true, isWanted }).then(info => {
+      if (info !== null) loadedChannels.set(id, info)
+    })
   }
 }, { immediate: true })
 </script>

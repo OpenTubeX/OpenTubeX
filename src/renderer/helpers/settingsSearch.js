@@ -34,7 +34,7 @@ const NON_SETTING_MESSAGE_KEY_PATTERN = /(?:^Are you sure\b|^Failed to\b|^Invali
 const watchHistoryShown = getters => getters.getRememberHistory
 const tabsShown = getters => getters.getTabsEnabled
 const voiceOverShown = getters => getters.getUseVoiceOverTranslation
-const shortsPlayerShown = getters => getters.getUseCustomShortsPlayer
+const shortsPlayerShown = getters => getters.getUseCustomShortsPlayer && !getters.getTvLayout
 const bedtimeHoursShown = getters => getters.getBedtimeReminder || getters.getGrayscaleMode === 'bedtime'
 const unloadingShown = getters => getters.getAutoUnloadTabs
 const externalPlayerShown = getters => getters.getExternalPlayer !== ''
@@ -74,6 +74,7 @@ const DEPENDENT_SETTINGS = {
     (getters.getShowVideoTitleWhenPaused || getters.getHideFullscreenVideoTitle) &&
     getters.getShowFullscreenActionsWhenPaused
   ),
+  'Settings.General Settings.Check for Updates': () => !process.env.IS_SELF_HOSTED,
   'Settings.General Settings.Fallback Video Codec': getters => getters.getPreferredVideoCodec !== 'auto',
   'Settings.General Settings.New Tab Position': tabsShown,
   'Settings.General Settings.Tab Close Focus': tabsShown,
@@ -112,6 +113,7 @@ const DEPENDENT_SETTINGS = {
       playlist.removeWatchedVideos === true &&
       normalizeRemoveWatchedVideosThreshold(playlist.removeWatchedVideosThreshold) === null
     ))),
+  'Settings.Subscription Settings.Pin Header While Scrolling': getters => !getters.getTvLayout,
   'Settings.Subscription Settings.To': getters => getters.getOnlyShowLatestFromChannel,
   'Settings.Subscription Settings.Index Subscribed Channels': getters => getters.getSaveChannelData,
   'Settings.Distraction Free Settings.Hide Comment Likes': getters => !getters.getHideComments,
@@ -563,9 +565,10 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     if (group === 'Move Sync Now to App Header') {
       return connected && !store.getters.getSyncServerAutoSync
     }
-    if (group === 'Open Tabs') {
+    if (['Open Tabs', 'Use Shared Tabs'].includes(group)) {
       return connected && (usingElectron || isCapacitor) &&
-        store.getters.getSyncServerPrivacyMode === 'enhanced'
+        store.getters.getSyncServerPrivacyMode === 'enhanced' &&
+        (group === 'Open Tabs' || store.getters.getSyncServerSyncSessions)
     }
     return true
   }
@@ -715,8 +718,8 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
 
   if (sectionType === 'theme') {
     if (group === 'Always Show Mobile Search Bar') return isCapacitor
-    // Mobile apps never blur behind dialogs and sheets.
-    if (group === 'Modal Backdrop') return !isCapacitor
+    // Mobile apps never blur behind dialogs and sheets, and have no scrollbar track to click.
+    if (['Modal Backdrop', 'Click Scrollbar Track to Scroll'].includes(group)) return !isCapacitor
     if (isCapacitor && group === 'Show Progress as Notification') {
       return false
     }
@@ -738,6 +741,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
       return usingElectron || isCapacitor
     }
     if ([
+      'Use Custom Title Bar',
       'Disable Smooth Scrolling',
       'Toggle Playback With Tab Icon',
       'Switch Tabs on Mouse Release',
@@ -779,7 +783,12 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     'Enable Google Cast',
     'Enable FCast',
     'Enable DLNA Casting',
+    'Keep Playing After Leaving Video',
   ].includes(group)) {
+    return false
+  }
+
+  if (sectionType === 'player' && isCapacitor && group === 'Automatically Open Chapters') {
     return false
   }
 

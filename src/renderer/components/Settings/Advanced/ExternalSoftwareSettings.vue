@@ -733,11 +733,8 @@ async function downloadBinary(binary) {
       binaryDownloadProgress.value = null
       binaryDownloadPercentages.clear()
     }
-    try {
-      await refreshManagedBinariesInfo()
-    } finally {
-      inProgress.value = false
-    }
+    // The progress listener checks the tools again.
+    inProgress.value = false
   }
 }
 

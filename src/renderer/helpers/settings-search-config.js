@@ -107,10 +107,7 @@ const PRIVACY_STORAGE_KEYS = new Set([
   'Remove All Playlists'
 ])
 
-const DATA_STORAGE_KEYS = new Set([
-  'Profile Directory',
-  'Open Profile Directory'
-])
+const DATA_STORAGE_KEYS = new Set(['Open Profile Directory'])
 
 // Theme settings shown on the theme gallery subpage instead of the Appearance page.
 const THEME_GALLERY_KEYS = new Set([
@@ -905,7 +902,11 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
   data: {
     '': [
       ...SCHEDULED_BACKUP_KEYS,
+      ...DATA_STORAGE_KEYS,
       'Data Settings',
+      'Export backup',
+      'Import backup',
+      'Import YouTube Takeout ZIP',
       'Import Subscriptions',
       'Export Subscriptions',
       'Import History',

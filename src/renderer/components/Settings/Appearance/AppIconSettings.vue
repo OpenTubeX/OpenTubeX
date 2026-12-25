@@ -67,7 +67,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { registerPluginOnce } from '../../../helpers/capacitorPlugins.js'
 import { APP_ICON_PRESETS } from '../../../../appIconPresets'
@@ -75,7 +75,6 @@ import FtButton from '../../FtButton/FtButton.vue'
 import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
 import { restartAndroidApp } from '../../../helpers/androidUi'
-import { restoreOverlayScrollTop } from '../../../helpers/overlayScrollbars'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
 
 const AppIcon = registerPluginOnce('AppIcon')
@@ -102,10 +101,6 @@ async function refresh() {
 watch(open, async (isOpen) => {
   if (!isOpen) return
   failed.value = false
-  await nextTick()
-  const scroller = subpageScroller()
-  if (!scroller) return
-  restoreOverlayScrollTop(scroller, 0)
   try {
     await refresh()
   } catch (error) {

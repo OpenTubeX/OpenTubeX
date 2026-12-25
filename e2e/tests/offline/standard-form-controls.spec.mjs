@@ -45,6 +45,10 @@ test.describe('standard form controls', () => {
     }
     await row.getByRole('button', { name: 'Use automatic playback speed name' }).click()
     await expect(row.locator('.quickPlaybackSpeedName')).toContainText('1.25')
+
+    await row.getByRole('button', { name: 'Move 1.25x down' }).click()
+    await expect(page.locator('.quickPlaybackSpeedName').nth(1)).toHaveText('1.25x')
+    await expect.poll(() => page.evaluate(() => JSON.parse(window.$store.getters.getQuickPlaybackSpeedBarOptions)[1].speed)).toBe(1.25)
   })
 
   test('keeps a playback speed edit while its save is still pending', async ({ app, page }) => {

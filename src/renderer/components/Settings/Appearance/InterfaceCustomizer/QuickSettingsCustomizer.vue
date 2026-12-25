@@ -211,10 +211,7 @@ const isDefaultQuickSettings = computed(() => (
 const selectedSettings = computed(() => quickSettings.value
   .map(id => catalogById.value.get(id))
   .filter(setting => setting != null))
-const sectionDefinitions = computed(() => new Map(
-  createQuickSettingSections(t, process.env.IS_ELECTRON, process.env.IS_CAPACITOR, process.env.IS_IOS)
-    .map(section => [section.id, section])
-))
+const sectionDefinitions = computed(() => createQuickSettingSections(t))
 const selectedSections = computed(() => sectionIds.value.map(id => ({
   ...sectionDefinitions.value.get(id),
   settings: selectedSettings.value.filter(setting => setting.section === id),
