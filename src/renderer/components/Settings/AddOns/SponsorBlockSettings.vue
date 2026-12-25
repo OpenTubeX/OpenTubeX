@@ -312,7 +312,7 @@ const sponsorBlockChannelWhitelist = computed(() => {
 /** @type {Map<string, import('../../../helpers/channel-preferences').ChannelInfo>} */
 const loadedChannels = reactive(new Map())
 const sponsorBlockChannelTags = computed(() => sponsorBlockChannelWhitelist.value.map(id => {
-  const info = getChannelInfo(id)
+  const info = checkYoutubeChannelId(id) ? getChannelInfo(id) : null
   if (info === null) return { id, name: id }
   return { id, name: id, preferredName: info.name, icon: channelIcon(info.thumbnail), iconHref: `/channel/${id}` }
 }))
@@ -419,7 +419,7 @@ watch([sponsorBlockChannelWhitelist, showSponsorBlockChannels, backendOptions, u
     // platforms, whose servers must not be asked for them.
     if (!checkYoutubeChannelId(id) || getChannelInfo(id) !== null) continue
     const isWanted = () => !unmounted && useSponsorBlock.value && showSponsorBlockChannels.value &&
-      sponsorBlockChannelWhitelist.value.includes(id)
+      sponsorBlockChannelWhitelist.value.includes(id) && backendOptions.value === options
     fetchChannelInfo(id, options, { throttle: true, isWanted }).then(info => {
       if (info !== null) loadedChannels.set(id, info)
     })
