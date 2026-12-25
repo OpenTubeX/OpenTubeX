@@ -23,79 +23,24 @@
             >
               <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -->
               <div
-                ref="gamingTab"
+                v-for="(tab, index) in tabs"
+                :key="tab.id"
+                ref="tabElements"
                 class="tab"
                 role="tab"
-                :aria-selected="currentTab === 'gaming'"
+                :aria-selected="currentTab === tab.id"
                 aria-controls="trendingPanel"
-                :tabindex="currentTab === 'gaming' ? 0 : -1"
-                :class="{ selectedTab: currentTab === 'gaming' }"
-                @click="changeTab('gaming')"
-                @keydown.space.enter.prevent="changeTab('gaming')"
-                @keydown.left.right="focusAdjacentTab('gaming', $event)"
+                :tabindex="currentTab === tab.id ? 0 : -1"
+                :class="{ selectedTab: currentTab === tab.id }"
+                @click="changeTab(tab.id)"
+                @keydown.space.enter.prevent="changeTab(tab.id)"
+                @keydown.left.right="focusAdjacentTab(index, $event)"
               >
                 <FtIcon
-                  :icon="['fas', 'gamepad']"
+                  :icon="['fas', tab.icon]"
                   class="trendingIcon"
                 />
-                {{ $t("Trending.Gaming") }}
-              </div>
-              <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -->
-              <div
-                ref="musicTab"
-                class="tab"
-                role="tab"
-                :aria-selected="currentTab === 'music'"
-                aria-controls="trendingPanel"
-                :tabindex="currentTab === 'music' ? 0 : -1"
-                :class="{ selectedTab: currentTab === 'music' }"
-                @click="changeTab('music')"
-                @keydown.space.enter.prevent="changeTab('music')"
-                @keydown.left.right="focusAdjacentTab('music', $event)"
-              >
-                <FtIcon
-                  :icon="['fas', 'music']"
-                  class="trendingIcon"
-                />
-                {{ t("Trending.Music") }}
-              </div>
-              <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -->
-              <div
-                ref="sportsTab"
-                class="tab"
-                role="tab"
-                :aria-selected="currentTab === 'sports'"
-                aria-controls="trendingPanel"
-                :tabindex="currentTab === 'sports' ? 0 : -1"
-                :class="{ selectedTab: currentTab === 'sports' }"
-                @click="changeTab('sports')"
-                @keydown.space.enter.prevent="changeTab('sports')"
-                @keydown.left.right="focusAdjacentTab('sports', $event)"
-              >
-                <FtIcon
-                  :icon="['fas', 'trophy']"
-                  class="trendingIcon"
-                />
-                {{ t("Trending.Sports") }}
-              </div>
-              <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -->
-              <div
-                ref="podcastsTab"
-                class="tab"
-                role="tab"
-                :aria-selected="currentTab === 'podcasts'"
-                aria-controls="trendingPanel"
-                :tabindex="currentTab === 'podcasts' ? 0 : -1"
-                :class="{ selectedTab: currentTab === 'podcasts' }"
-                @click="changeTab('podcasts')"
-                @keydown.space.enter.prevent="changeTab('podcasts')"
-                @keydown.left.right="focusAdjacentTab('podcasts', $event)"
-              >
-                <FtIcon
-                  :icon="['fas', 'podcast']"
-                  class="trendingIcon"
-                />
-                {{ t("Channel.Podcasts.Podcasts") }}
+                {{ tab.label }}
               </div>
             </FtTabs>
             <FtRefreshWidget
@@ -295,44 +240,33 @@ async function getTrendingInfoLocal(category) {
   }
 }
 
-const gamingTab = useTemplateRef('gamingTab')
-const musicTab = useTemplateRef('musicTab')
-const sportsTab = useTemplateRef('sportsTab')
-const podcastsTab = useTemplateRef('podcastsTab')
+const tabs = computed(() => [
+  { id: 'gaming', icon: 'gamepad', label: t('Trending.Gaming') },
+  { id: 'music', icon: 'music', label: t('Trending.Music') },
+  { id: 'sports', icon: 'trophy', label: t('Trending.Sports') },
+  { id: 'podcasts', icon: 'podcast', label: t('Channel.Podcasts.Podcasts') }
+])
+const tabElements = useTemplateRef('tabElements')
 
 /**
- * @param {'gaming' | 'music' | 'sports' | 'podcasts'} tab
+ * @param {number} index
  * @param {KeyboardEvent} event
  */
-function focusAdjacentTab(tab, event) {
+function focusAdjacentTab(index, event) {
   if (event.altKey) { return }
 
   event.preventDefault()
   store.dispatch('showOutlines')
 
-  const tabs = ['gaming', 'music', 'sports', 'podcasts']
   const back = (event.key === 'ArrowLeft') !== (getComputedStyle(event.currentTarget).direction === 'rtl')
-  focusTab(tabs[(tabs.indexOf(tab) + (back ? tabs.length - 1 : 1)) % tabs.length])
+  tabElements.value.at((index + (back ? -1 : 1)) % tabElements.value.length).focus()
 }
 
 /**
  * @param {string} tab
  */
 function focusTab(tab) {
-  switch (tab) {
-    case 'gaming':
-      gamingTab.value?.focus()
-      break
-    case 'music':
-      musicTab.value?.focus()
-      break
-    case 'sports':
-      sportsTab.value?.focus()
-      break
-    case 'podcasts':
-      podcastsTab.value?.focus()
-      break
-  }
+  tabElements.value?.[tabs.value.findIndex(({ id }) => id === tab)]?.focus()
 }
 
 /**
