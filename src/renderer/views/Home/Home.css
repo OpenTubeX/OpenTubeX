@@ -224,14 +224,23 @@
 }
 
 .sectionHeading > :deep(.viewAllLink) {
+  --view-all-size: 40px;
+
   flex: 0 1 auto;
   flex-wrap: wrap;
   place-content: flex-start flex-end;
-  gap: 10px 6px;
-  min-inline-size: 44px;
+  gap: 20px 6px;
+  min-inline-size: var(--view-all-size);
   box-sizing: border-box;
-  block-size: calc(1lh + 20px);
+  block-size: var(--view-all-size);
+  padding-block: calc((var(--view-all-size) - 1lh) / 2);
   overflow: hidden;
+}
+
+@media (any-pointer: coarse) {
+  .sectionHeading > :deep(.viewAllLink) {
+    --view-all-size: var(--phone-touch-target, 48px);
+  }
 }
 
 /* Keeps the arrow centered without the label. */
