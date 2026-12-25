@@ -7,21 +7,14 @@
       {{ t('Settings.Player Settings.Buffering.Description') }}
     </p>
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingPresetRow
         :title="t('Settings.Player Settings.Buffering.Preset')"
         :icon="['fas', 'sliders']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Player Settings.Buffering.Preset')"
-          :value="preset"
-          :select-names="presetNames"
-          :select-values="presetValues"
-          :is-changed="preset !== 'default'"
-          @change="applyPreset"
-          @reset="applyPreset('default')"
-        />
-      </FtSettingsRow>
+        :presets="BUFFER_PRESETS"
+        :names="presetNames"
+        default-preset="default"
+        :show-sync="false"
+      />
       <FtSettingsRow
         v-for="slider in sliders"
         :key="slider.key"
@@ -51,17 +44,13 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import FtSelect from '../../FtSelect/FtSelect.vue'
+import FtSettingPresetRow from '../../FtSettingPresetRow/FtSettingPresetRow.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
 
 import store from '../../../store/index'
-import {
-  BUFFER_PRESETS,
-  BUFFER_SETTING_RANGES,
-  findBufferPreset,
-} from '../../../helpers/player/buffering'
+import { BUFFER_PRESETS, BUFFER_SETTING_RANGES } from '../../../helpers/player/buffering'
 
 const { t } = useI18n()
 
@@ -72,23 +61,12 @@ const settings = computed(() => ({
   bufferBeforePlaying: store.getters.getBufferBeforePlaying,
 }))
 
-const preset = computed(() => findBufferPreset(settings.value))
-
-// Custom is only an option while the values don't match a preset, picking it wouldn't change anything
-const presetValues = computed(() => {
-  const values = Object.keys(BUFFER_PRESETS)
-  return preset.value === 'custom' ? [...values, 'custom'] : values
-})
-
-const presetNames = computed(() => {
-  const names = {
-    dataSaver: t('Settings.Player Settings.Buffering.Presets.Data Saver'),
-    default: t('Settings.Player Settings.Buffering.Presets.Default'),
-    smooth: t('Settings.Player Settings.Buffering.Presets.Smooth Playback'),
-    custom: t('Settings.Player Settings.Buffering.Presets.Custom'),
-  }
-  return presetValues.value.map(value => names[value])
-})
+const presetNames = computed(() => ({
+  dataSaver: t('Settings.Player Settings.Buffering.Presets.Data Saver'),
+  default: t('Settings.Player Settings.Buffering.Presets.Default'),
+  smooth: t('Settings.Player Settings.Buffering.Presets.Smooth Playback'),
+  custom: t('Settings.Player Settings.Buffering.Presets.Custom'),
+}))
 
 const sliders = computed(() => [{
   key: 'bufferAhead',
@@ -118,20 +96,6 @@ const sliders = computed(() => [{
  */
 function defaultValueLabel(key) {
   return `${BUFFER_PRESETS.default[key]}s`
-}
-
-/**
- * @param {string} value
- */
-function applyPreset(value) {
-  const values = BUFFER_PRESETS[value]
-  if (values === undefined) return
-
-  for (const { key, action } of sliders.value) {
-    if (settings.value[key] !== values[key]) {
-      store.dispatch(action, values[key])
-    }
-  }
 }
 </script>
 

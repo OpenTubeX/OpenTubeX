@@ -50,11 +50,6 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
     section: 'appearance',
     labelKey: 'Settings.Theme Settings.Icon Pack.Icon Pack',
     control: 'select',
-    values: ['material', 'remix'],
-    optionLabelKeys: [
-      'Settings.Theme Settings.Icon Pack.Material Symbols',
-      'Settings.Theme Settings.Icon Pack.Remix Icon',
-    ],
     icon: ['fas', 'icons'],
   },
   {

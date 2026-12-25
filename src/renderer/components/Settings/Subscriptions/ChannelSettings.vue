@@ -7,38 +7,24 @@
       {{ t('Settings.Channel Settings.Channel Settings Description') }}
     </p>
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSwitchRow
+        setting="enableChannelSettings"
         :title="t('Settings.Channel Settings.Enable Channel Playback Settings')"
         :icon="['fas', 'users']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.Channel Settings.Enable Channel Playback Settings')"
-          hide-label
-          :default-value="settings.enableChannelSettings"
-          setting-key="enableChannelSettings"
-          @change="value => updateSetting('enableChannelSettings', value)"
-        />
-      </FtSettingsRow>
+      />
     </div>
     <template v-if="settings.enableChannelSettings">
       <h4 class="groupTitle">
         {{ t('Settings.Channel Settings.Auto Save Changes') }}
       </h4>
       <div class="settingsRows">
-        <FtSettingsRow
+        <FtSettingSwitchRow
           v-for="preference in PREFERENCES"
           :key="preference.type"
+          :setting="preference.autoUpdateKey"
           :title="preferenceLabels[preference.type]"
           :icon="PREFERENCE_ICONS[preference.type]"
-        >
-          <FtToggleSwitch
-            :label="preferenceLabels[preference.type]"
-            hide-label
-            :default-value="settings[preference.autoUpdateKey]"
-            :setting-key="preference.autoUpdateKey"
-            @change="value => updateSetting(preference.autoUpdateKey, value)"
-          />
-        </FtSettingsRow>
+        />
       </div>
     </template>
     <FtFlexBox>
@@ -422,7 +408,7 @@ import FtInput from '../../FtInput/FtInput.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
 import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
-import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtSyncedSettingIndicator from '../../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
@@ -612,14 +598,6 @@ watch(showManager, (open) => {
  * @type {import('vue').Ref<Map<string, { name: string, thumbnail: string }>>}
  */
 const fetchedChannels = ref(new Map())
-
-/**
- * @param {string} settingKey
- * @param {boolean} value
- */
-function updateSetting(settingKey, value) {
-  store.dispatch(`update${settingKey[0].toUpperCase()}${settingKey.slice(1)}`, value)
-}
 
 const collator = computed(() => new Intl.Collator([locale.value, 'en'], { sensitivity: 'base' }))
 
