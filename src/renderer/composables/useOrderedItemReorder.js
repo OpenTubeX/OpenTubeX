@@ -5,6 +5,21 @@ import { computeReorderOffsets } from '../helpers/reorderOffsets'
 import { isReducedMotionEnabled } from '../helpers/reducedMotion'
 
 /**
+ * Saves a step of a row's move buttons. Vue can take the row out of the document to move it,
+ * which drops the button's focus, so this restores it for the next step.
+ *
+ * @param {() => Promise<boolean>} save
+ * @returns {Promise<boolean>} whether the new order was saved
+ */
+export async function saveMoveStep(save) {
+  const button = document.activeElement
+  const saved = await save()
+  await nextTick()
+  if (document.activeElement === document.body) button?.focus()
+  return saved
+}
+
+/**
  * Reorders sibling rows in place, using the same geometry as the tab strip.
  * Only commits on release; nested lists remain independent reorder groups.
  *
@@ -13,7 +28,7 @@ import { isReducedMotionEnabled } from '../helpers/reducedMotion'
  * @param {string} options.rowSelector
  * @param {string} options.itemIdAttribute
  * @param {(items: string[]) => Promise<boolean>} options.updateItems
- * @param {(itemId: string, position: number) => void} options.announceMoved
+ * @param {(itemId: string, position: number, total: number) => void} options.announceMoved
  */
 export function useOrderedItemReorder({ items, rowSelector, itemIdAttribute, updateItems, announceMoved }) {
   const draggedItemId = ref(null)
@@ -192,7 +207,7 @@ export function useOrderedItemReorder({ items, rowSelector, itemIdAttribute, upd
     if (position !== active.sourceIndex) {
       const reordered = moveItemByVisibleOffset(items.value, active.ids, id, position - active.sourceIndex)
       stopDragging()
-      if (await updateItems(reordered)) announceMoved(id, position)
+      if (await updateItems(reordered)) announceMoved(id, position, active.ids.length)
     } else {
       stopDragging()
     }

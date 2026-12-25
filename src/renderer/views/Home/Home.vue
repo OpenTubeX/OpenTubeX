@@ -889,7 +889,7 @@ import { currentWeekWatchSeconds, toDateKey } from '../../helpers/watchStatsPeri
 import { useHomeRecommendations } from '../../composables/useHomeRecommendations'
 import { useHomeYouTubeRecommendations } from '../../composables/useHomeYouTubeRecommendations'
 import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
-import { useOrderedItemReorder } from '../../composables/useOrderedItemReorder'
+import { saveMoveStep, useOrderedItemReorder } from '../../composables/useOrderedItemReorder'
 import { moveItemByVisibleOffset } from '../../../orderedItems'
 import { isVideoId } from '../../../sharedUtils.js'
 
@@ -1432,11 +1432,11 @@ function updateSectionOrder(ids) {
   return store.dispatch('updateHomeSectionLayout', ids.map(id => sectionsById.get(id)))
 }
 
-function announceSectionMoved(sectionId, position) {
+function announceSectionMoved(sectionId, position, total) {
   reorderStatus.value = t('Home Page.Section moved', {
     section: sectionLabel(sectionId),
     position: position + 1,
-    total: configurableSections.value.length,
+    total,
   })
 }
 
@@ -1445,7 +1445,9 @@ async function moveSection(sectionId, offset) {
   const reordered = moveItemByVisibleOffset(sectionLayoutIds.value, visibleIds, sectionId, offset)
   if (reordered === sectionLayoutIds.value) return
 
-  if (await updateSectionOrder(reordered)) announceSectionMoved(sectionId, visibleIds.indexOf(sectionId) + offset)
+  if (await saveMoveStep(() => updateSectionOrder(reordered))) {
+    announceSectionMoved(sectionId, visibleIds.indexOf(sectionId) + offset, visibleIds.length)
+  }
 }
 
 const {

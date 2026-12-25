@@ -49,6 +49,14 @@ test.describe('standard form controls', () => {
     await row.getByRole('button', { name: 'Move 1.25x down' }).click()
     await expect(page.locator('.quickPlaybackSpeedName').nth(1)).toHaveText('1.25x')
     await expect.poll(() => page.evaluate(() => JSON.parse(window.$store.getters.getQuickPlaybackSpeedBarOptions)[1].speed)).toBe(1.25)
+
+    // A row leaves the document for a moment to move up, which must not take the focus from its button.
+    const moveUp = position => page.locator('.quickPlaybackSpeedEntry').nth(position).getByRole('button', { name: /^Move .* up$/ })
+    await moveUp(2).focus()
+    for (const position of [1, 0]) {
+      await page.keyboard.press('Enter')
+      await expect(moveUp(position)).toBeFocused()
+    }
   })
 
   test('keeps a playback speed edit while its save is still pending', async ({ app, page }) => {

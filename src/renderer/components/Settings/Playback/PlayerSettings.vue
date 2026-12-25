@@ -1186,7 +1186,7 @@ import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
 import InterfaceCustomizer from '../Appearance/InterfaceCustomizer/InterfaceCustomizer.vue'
 
 import store from '../../../store/index'
-import { useOrderedItemReorder } from '../../../composables/useOrderedItemReorder'
+import { saveMoveStep, useOrderedItemReorder } from '../../../composables/useOrderedItemReorder'
 import { useSetting } from '../../../composables/useSetting'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
@@ -1793,17 +1793,17 @@ function saveQuickPlaybackSpeedOrder(ids) {
 /**
  * @param {string} id
  * @param {number} position
+ * @param {number} total
  */
-function announceQuickPlaybackSpeedMoved(id, position) {
-  const options = quickPlaybackSpeedBarEntries.value
-  const option = options.find(option => option.id === id)
+function announceQuickPlaybackSpeedMoved(id, position, total) {
+  const option = quickPlaybackSpeedBarEntries.value.find(option => option.id === id)
   // Deleted while its move was saved
   if (!option) return
 
   quickPlaybackSpeedReorderStatus.value = t('Home Page.Section moved', {
     section: getQuickPlaybackSpeedDisplayName(option),
     position: position + 1,
-    total: options.length,
+    total,
   })
 }
 
@@ -1816,7 +1816,9 @@ async function moveQuickPlaybackSpeed(id, offset) {
   const reordered = moveItemByVisibleOffset(ids, ids, id, offset)
   if (reordered === ids) return
 
-  if (await saveQuickPlaybackSpeedOrder(reordered)) announceQuickPlaybackSpeedMoved(id, reordered.indexOf(id))
+  if (await saveMoveStep(() => saveQuickPlaybackSpeedOrder(reordered))) {
+    announceQuickPlaybackSpeedMoved(id, reordered.indexOf(id), reordered.length)
+  }
 }
 
 const {

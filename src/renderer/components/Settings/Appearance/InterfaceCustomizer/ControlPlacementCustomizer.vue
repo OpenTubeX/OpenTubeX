@@ -125,7 +125,7 @@ import store from '../../../../store/index'
 import { DEFAULT_SETTINGS } from '../../../../store/modules/settings'
 import { getControlBarButtonDefinitions, replaceShownControlBarButtons } from '../../../../helpers/controlBarButtons'
 import { getPlayerMenuControlDefinitions, normalizeHiddenPlayerMenuControls } from '../../../../helpers/playerMenuControls'
-import { useOrderedItemReorder } from '../../../../composables/useOrderedItemReorder'
+import { saveMoveStep, useOrderedItemReorder } from '../../../../composables/useOrderedItemReorder'
 import { moveItemByVisibleOffset } from '../../../../../orderedItems'
 
 const { t } = useI18n()
@@ -197,12 +197,12 @@ function updateBarButtons(items) {
 
 /** @param {'bar' | 'menu'} sectionId */
 function announcer(sectionId) {
-  return (id, position) => {
+  return (id, position, total) => {
     const { items } = sections.value.find(({ id: candidate }) => candidate === sectionId).lists.find(list => list.reorder)
     reorderStatus.value = t('Home Page.Section moved', {
       section: items.find(item => item.id === id)?.label ?? id,
       position: position + 1,
-      total: items.length,
+      total,
     })
   }
 }
@@ -211,7 +211,7 @@ async function moveWithinSection(section, list, id, offset) {
   const visible = list.items.map(item => item.id)
   const reordered = moveItemByVisibleOffset(section.order, visible, id, offset)
   if (reordered === section.order) return
-  if (await section.update(reordered)) announcer(section.id)(id, visible.indexOf(id) + offset)
+  if (await saveMoveStep(() => section.update(reordered))) announcer(section.id)(id, visible.indexOf(id) + offset, visible.length)
 }
 
 const barReorder = useOrderedItemReorder({

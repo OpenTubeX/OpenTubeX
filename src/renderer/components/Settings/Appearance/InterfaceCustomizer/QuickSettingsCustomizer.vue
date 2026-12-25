@@ -182,7 +182,7 @@ import FtStatusMessage from '../../../FtStatusMessage/FtStatusMessage.vue'
 
 import store from '../../../../store/index'
 import { moveItemByVisibleOffset } from '../../../../../orderedItems'
-import { useOrderedItemReorder } from '../../../../composables/useOrderedItemReorder'
+import { saveMoveStep, useOrderedItemReorder } from '../../../../composables/useOrderedItemReorder'
 import { useSettingsOverlay } from '../../../../composables/useSettingsOverlay'
 import { listenForOutsidePress } from '../../../../helpers/outsidePress'
 import { usesMobilePlayer } from '../../../../helpers/mobilePlayer'
@@ -302,7 +302,7 @@ async function moveQuickSetting(section, settingId, offset) {
   )
   if (reordered === quickSettings.value) return
 
-  if (await store.dispatch('updateQuickSettings', reordered)) {
+  if (await saveMoveStep(() => store.dispatch('updateQuickSettings', reordered))) {
     announceQuickSettingMoved(settingId, targetIndex, visibleSettings.length)
   }
 }
@@ -318,11 +318,11 @@ function updateSectionOrder(ids) {
   )))
 }
 
-function announceSectionMoved(sectionId, position) {
+function announceSectionMoved(sectionId, position, total) {
   reorderStatus.value = t('Home Page.Section moved', {
     section: sectionDefinitions.value.get(sectionId).label,
     position: position + 1,
-    total: sectionIds.value.length,
+    total,
   })
 }
 
@@ -330,7 +330,9 @@ async function moveQuickSection(sectionId, offset) {
   const ids = sectionIds.value
   const reordered = moveItemByVisibleOffset(ids, ids, sectionId, offset)
   if (reordered === ids) return
-  if (await updateSectionOrder(reordered)) announceSectionMoved(sectionId, reordered.indexOf(sectionId))
+  if (await saveMoveStep(() => updateSectionOrder(reordered))) {
+    announceSectionMoved(sectionId, reordered.indexOf(sectionId), reordered.length)
+  }
 }
 
 const {
@@ -360,8 +362,7 @@ const {
   rowSelector: '.selectedSetting',
   itemIdAttribute: 'data-setting-id',
   updateItems: items => store.dispatch('updateQuickSettings', items),
-  announceMoved: (id, position) => announceQuickSettingMoved(id, position,
-    selectedSettings.value.filter(setting => setting.section === catalogById.value.get(id).section).length),
+  announceMoved: announceQuickSettingMoved,
 })
 
 function resetQuickSettings() {
