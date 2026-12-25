@@ -5,11 +5,13 @@ import i18n from '../i18n/index'
 import { usesInvidiousApi } from '../../apiBackends'
 import { getDataScope } from '../../datastores/handlers/index'
 import { isExternalMediaHistoryId } from './externalMediaHistory.js'
+import { withLock } from './locks'
+import { waitForPageGestures } from './pageGestures'
 import { getPlaylistSnapshot } from './api/playlist-snapshot'
 import { createLocalPlaylistAvailabilityChecker } from './api/local'
 import { getInvidiousVideoAvailability } from './api/invidious'
 import { findDeadPlaylistItems, isUnavailableInvidiousResponse, isUnavailablePlayerResponse } from './playlist-dead-videos'
-import { addsNewSourceVideos, getNewSourceVideos, getPlaylistSourceRead, isSourceUnchanged } from './playlist-source'
+import { addsNewSourceVideos, extendSourceRead, getNewSourceVideos, getPlaylistSourceRead, isSourceUnchanged } from './playlist-source'
 import { startProgressBarOperation } from './progressBar'
 import { isVideoHiddenByPreferences } from './subscriptionFilters'
 import { showToast } from './utils'
@@ -89,21 +91,11 @@ export function loadPlaylistVideos(id, { icon, message }) {
 }
 
 /**
- * Remembers the videos a playlist's source has, so that later checks only add newer ones.
+ * Held while videos of a playlist's source are added and remembered, so that
+ * the checks of other windows don't overwrite each other's.
  * @param {string} playlistId
- * @param {{ playlistId: string, videos: { videoId: string }[], videoCount: number | null }} source
  */
-function saveSourceRead(playlistId, { playlistId: sourcePlaylistId, videos, videoCount }) {
-  return store.dispatch('updatePlaylistSourceRead', {
-    _id: playlistId,
-    sourceRead: {
-      playlistId: sourcePlaylistId,
-      videoIds: [...new Set(videos.map(video => video.videoId))],
-      videoCount: Number.isFinite(videoCount) ? videoCount : null,
-      readAt: Date.now(),
-    },
-  })
-}
+const sourceLockName = playlistId => `opentubex-playlist-source:${playlistId}`
 
 /**
  * Adds the videos that a user playlist's source got since the last check, when
@@ -130,23 +122,28 @@ export async function addNewSourceVideosToPlaylist(playlistId, { ifOlderThan = 0
     sourceCheckTimes.set(playlistId, Date.now())
     if (snapshot === null) return
     const videos = withoutHiddenVideos(snapshot.videos)
-    // More likely misread than emptied. Forgetting its videos would bring back those removed here.
-    if (videos.length === 0) return
+    // Hidden videos can show later without a change of the source, so the next check reads every page again.
+    const videoCount = videos.length === snapshot.videos.length ? snapshot.videoCount : null
 
-    // The option, the source, or the profile can change while the source loads.
-    const current = getDataScope() === scope ? store.getters.getPlaylist(playlistId) : null
-    if (!addsNewSourceVideos(current) || current.sourcePlaylistId !== sourcePlaylistId) return
-    // A copy whose videos are about to be saved would get them twice.
-    if (store.getters.getShowAddToPlaylistPrompt) return
+    await waitForPageGestures()
+    await withLock(sourceLockName(playlistId), async () => {
+      // The option, the source, or the profile can change while the source loads.
+      const current = getDataScope() === scope ? store.getters.getPlaylist(playlistId) : null
+      if (!addsNewSourceVideos(current) || current.sourcePlaylistId !== sourcePlaylistId) return
+      // A copy whose videos are about to be saved would get them twice.
+      if (store.getters.getShowAddToPlaylistPrompt) return
 
-    const read = getPlaylistSourceRead(current)
-    const newVideos = getNewSourceVideos(read, videos)
-    if (newVideos.length > 0 && !await store.dispatch('addVideos', { _id: playlistId, videos: newVideos, deduplicate: true })) return
-    // The read of a playlist with a single page only matters for its videos.
-    const unchanged = newVideos.length === 0 && snapshot.pageCount === 1 && read.videoIds.length === new Set(videos.map(video => video.videoId)).size
-    if (!unchanged && getDataScope() === scope) {
-      await saveSourceRead(playlistId, { playlistId: sourcePlaylistId, videos, videoCount: snapshot.videoCount })
-    }
+      const read = getPlaylistSourceRead(current)
+      const newVideos = getNewSourceVideos(read, videos)
+      if (newVideos.length > 0 && !await store.dispatch('addVideos', { _id: playlistId, videos: newVideos, deduplicate: true })) return
+      // Without new videos, only the size and time of a source with more pages matter to the next check.
+      if ((newVideos.length > 0 || snapshot.pageCount > 1) && getDataScope() === scope) {
+        await store.dispatch('updatePlaylistSourceRead', {
+          _id: playlistId,
+          sourceRead: extendSourceRead(read, { playlistId: sourcePlaylistId, videos, videoCount }),
+        })
+      }
+    })
   } catch (error) {
     console.error(`Could not check the source of playlist ${playlistId} for new videos`, error)
   } finally {
@@ -177,17 +174,28 @@ export async function addMissingPlaylistVideos(playlistId) {
       icon: ['fas', 'playlist-merge'],
       message: i18n.global.t('User Playlists.Background Tasks.Adding missing videos to {playlistName}', { playlistName: playlist.playlistName }),
     }).promise
-    // A profile switch meanwhile shows other playlists, which can have the same IDs.
-    if (!videos || getDataScope() !== scope) return
+    if (!videos) return
+
+    const added = await withLock(sourceLockName(playlistId), async () => {
+      // A profile switch meanwhile shows other playlists, which can have the same IDs.
+      if (getDataScope() !== scope) return null
+      // Insert the snapshot as one ordered, deduplicated batch so a concurrent
+      // preference change cannot split the refresh between the two ends.
+      if (!await store.dispatch('addVideos', { _id: playlistId, videos, deduplicate: true })) return false
+      // Removing one of these must last, also when the next automatic check would find it new.
+      const current = getDataScope() === scope ? store.getters.getPlaylist(playlistId) : null
+      if (addsNewSourceVideos(current)) {
+        await store.dispatch('updatePlaylistSourceRead', {
+          _id: playlistId,
+          sourceRead: extendSourceRead(getPlaylistSourceRead(current), { playlistId: sourcePlaylistId, videos, videoCount: null }),
+        })
+      }
+      return true
+    })
+    if (added === null) return
 
     const playlistName = store.getters.getPlaylist(playlistId)?.playlistName ?? playlist.playlistName
-    // Insert the snapshot as one ordered, deduplicated batch so a concurrent
-    // preference change cannot split the refresh between the two ends.
-    if (await store.dispatch('addVideos', { _id: playlistId, videos, deduplicate: true })) {
-      // Removing one of these must last, also when the next automatic check would find it new.
-      if (addsNewSourceVideos(playlist) && getDataScope() === scope) {
-        await saveSourceRead(playlistId, { playlistId: sourcePlaylistId, videos, videoCount: null })
-      }
+    if (added) {
       showToast({
         message: `${playlistName}: ${i18n.global.t('User Playlists.SinglePlaylistView.Toast["Playlist has been updated."]')}`,
         icon: ['fas', 'check'],

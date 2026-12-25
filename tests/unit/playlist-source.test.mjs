@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { getNewSourceVideos, getPlaylistSourceRead, isSourceUnchanged, mergeSourceRead } from '../../src/renderer/helpers/playlist-source.js'
+import { extendSourceRead, getNewSourceVideos, getPlaylistSourceRead, isSourceUnchanged, mergeSourceRead } from '../../src/renderer/helpers/playlist-source.js'
 
 const DAY = 24 * 60 * 60 * 1000
 const read = (videoIds, playlistId = 'source') => ({ playlistId, videoIds, videoCount: videoIds.length, readAt: 10 * DAY })
@@ -10,6 +10,14 @@ const videos = (...videoIds) => videoIds.map(videoId => ({ videoId }))
 test('only videos the source got since the last read are new, so removed ones stay removed', () => {
   assert.deepEqual(getNewSourceVideos(null, videos('a', 'b')), videos('a', 'b'))
   assert.deepEqual(getNewSourceVideos(read(['a', 'b']), videos('new', 'a', 'b')), videos('new'))
+})
+
+test('a read keeps the videos of the last one, which can be hidden, have left the source, or be from a newer check', () => {
+  const next = extendSourceRead(read(['a', 'b']), { playlistId: 'source', videos: videos('b', 'c', 'c'), videoCount: Number.NaN })
+  assert.deepEqual(next.videoIds, ['a', 'b', 'c'])
+  assert.equal(next.videoCount, null)
+  assert.deepEqual(getNewSourceVideos(next, videos('a', 'b', 'c')), [])
+  assert.deepEqual(extendSourceRead(null, { playlistId: 'source', videos: videos('a'), videoCount: 1 }).videoIds, ['a'])
 })
 
 test('a read of another source or an invalid one from an import does not count', () => {
@@ -31,10 +39,15 @@ test('a source counts as unchanged only when the last read saw its latest update
   assert.equal(isSourceUnchanged(null, { videoCount: 2, updatedAt: 7 * DAY }), false)
 })
 
-test('restoring an older playlist keeps the saved read, so videos removed since stay removed', () => {
-  const saved = { sourcePlaylistId: 'source', sourceRead: read(['a', 'b', 'removed']) }
-  const older = { sourcePlaylistId: 'source', sourceRead: read(['a']) }
-  assert.deepEqual(mergeSourceRead(saved, older), { sourceRead: saved.sourceRead })
+test('merging two versions of a playlist keeps the videos removed from either', () => {
+  const saved = { sourcePlaylistId: 'source', sourceRead: read(['a', 'removed-here']) }
+  const older = { sourcePlaylistId: 'source', sourceRead: { ...read(['a', 'removed-there']), videoCount: 9, readAt: 1 } }
+  for (const [current, imported] of [[saved, older], [older, saved]]) {
+    const { sourceRead } = mergeSourceRead(current, imported)
+    assert.deepEqual(sourceRead.videoIds.toSorted(), ['a', 'removed-here', 'removed-there'])
+    assert.equal(sourceRead.readAt, saved.sourceRead.readAt)
+    assert.equal(sourceRead.videoCount, saved.sourceRead.videoCount)
+  }
   assert.deepEqual(mergeSourceRead({}, older), { sourceRead: older.sourceRead })
   assert.deepEqual(mergeSourceRead(saved, { sourcePlaylistId: 'other', sourceRead: read(['c'], 'other') }), { sourceRead: read(['c'], 'other') })
   assert.deepEqual(mergeSourceRead({}, { sourcePlaylistId: 'source', sourceRead: 'invalid' }), {})

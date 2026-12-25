@@ -1,13 +1,15 @@
 // @ts-check
 // Which videos of a playlist's source, the YouTube playlist it was copied
-// from, are new. The playlist remembers the videos its source had at the last
-// read, so videos removed here don't come back.
+// from, are new. The playlist remembers every video it got from there, so
+// videos removed here don't come back.
 
 /**
  * @typedef {object} PlaylistSourceRead saved as `sourceRead` on the playlist
  * @property {string} playlistId the source it was read from
- * @property {string[]} videoIds
- * @property {number | null} videoCount the size the source reports, which can include unavailable videos
+ * @property {string[]} videoIds every video the source had so far, also the ones that left it. Videos hidden
+ *   by a preference are missing, so that they are new once they show.
+ * @property {number | null} videoCount the size the source reported at the last read, which can include
+ *   unavailable videos, or null when a later check must read every page
  * @property {number} readAt
  *
  * @typedef {{ sourcePlaylistId?: string, addNewSourceVideos?: boolean, sourceRead?: unknown }} CopiedPlaylist
@@ -64,16 +66,35 @@ export function getNewSourceVideos(read, videos) {
 }
 
 /**
+ * The read to save after the videos of a source were added. It keeps the
+ * videos of the last one, as those that left the source or are hidden now can
+ * return, and another check can have read a newer version of the source.
+ * @param {PlaylistSourceRead | null} read
+ * @param {{ playlistId: string, videos: { videoId: string }[], videoCount: number | null }} source
+ * @returns {PlaylistSourceRead}
+ */
+export function extendSourceRead(read, { playlistId, videos, videoCount }) {
+  return {
+    playlistId,
+    videoIds: [...new Set([...read?.videoIds ?? [], ...videos.map(video => video.videoId)])],
+    videoCount: Number.isFinite(videoCount) ? videoCount : null,
+    readAt: Date.now(),
+  }
+}
+
+/**
  * The read to save after an import or restore merged two versions of a
- * playlist. The saved one is newer than the one in the file, which would bring
- * back videos removed here since.
+ * playlist. Either can know videos that were removed from it.
  * @param {CopiedPlaylist} current
  * @param {CopiedPlaylist} imported
  * @returns {{ sourceRead?: PlaylistSourceRead }}
  */
 export function mergeSourceRead(current, imported) {
   const sourcePlaylistId = imported.sourcePlaylistId ?? current.sourcePlaylistId
-  const sourceRead = getPlaylistSourceRead({ sourcePlaylistId, sourceRead: current.sourceRead }) ??
-    getPlaylistSourceRead({ sourcePlaylistId, sourceRead: imported.sourceRead })
-  return sourceRead ? { sourceRead } : {}
+  const reads = [current, imported]
+    .map(({ sourceRead }) => getPlaylistSourceRead({ sourcePlaylistId, sourceRead }))
+    .filter(read => read !== null)
+  if (reads.length === 0) return {}
+  const latest = reads.reduce((first, second) => second.readAt > first.readAt ? second : first)
+  return { sourceRead: { ...latest, videoIds: [...new Set(reads.flatMap(read => read.videoIds))] } }
 }

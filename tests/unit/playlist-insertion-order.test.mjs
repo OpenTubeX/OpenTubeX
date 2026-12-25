@@ -174,6 +174,8 @@ for (const preference of [false, true]) {
       addingMissingVideos: new Set(),
       addsNewSourceVideos: () => false,
       getDataScope: () => null,
+      sourceLockName: id => id,
+      withLock: (_name, callback) => callback(),
       loadPlaylistVideos: () => ({ promise: Promise.resolve(sourceVideos) }),
       store: {
         getters: { getPlaylist: () => playlist },
