@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createIpcMainFake, importWithElectron, ipcEvent } from '../helpers/main-process.mjs'
+import { IpcChannels } from '../../src/constants.js'
+import { loadModule } from '../helpers/load-module.mjs'
+import { createIpcMainFake, ipcEvent } from '../helpers/main-process.mjs'
 
 const ipcMain = createIpcMainFake()
 let windows = []
-const [{ setupWatchQueueIpc }, { IpcChannels }] = await importWithElectron([
-  new URL('../../src/main/watchQueueIpc.js', import.meta.url).href,
-  new URL('../../src/constants.js', import.meta.url).href,
-], { ipcMain, BrowserWindow: { getAllWindows: () => windows } })
+const { setupWatchQueueIpc } = await loadModule('src/main/watchQueueIpc.js', {
+  ipcMain,
+  BrowserWindow: { getAllWindows: () => windows },
+})
 
 function windowFixture({ destroyed = false, contentsDestroyed = false, url = 'app://bundle/index.html', failSend = false } = {}) {
   const messages = []

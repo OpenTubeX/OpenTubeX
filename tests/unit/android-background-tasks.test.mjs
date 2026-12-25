@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const calls = []
 let loadThemes = async () => []
@@ -12,41 +12,32 @@ let notificationSync = null
 // Notifications wait for this sync, so it must not skip a recent one.
 const SYNC = 'initializeSyncServer {"skipIfRecent":false}'
 
-const [{ runAndroidBackgroundTasks }] = await importWithStubs([sourceUrl('src/renderer/startup/androidBackgroundTasks.js')], {
-  [sourceUrl('src/renderer/i18n/index.js')]: { default: { global: { t: key => key } } },
-  [sourceUrl('src/datastores/index.js')]: { waitForDatastores: async () => calls.push('datastores') },
-  [sourceUrl('src/renderer/helpers/androidBackgroundSync.js')]: {
-    finishAndroidBackgroundTasks: async () => calls.push('finish'),
-    markAndroidNotificationsSynced: () => calls.push('synced for notifications'),
-    setAndroidNotificationSync: sync => { notificationSync = sync },
-    setPeriodicBackgroundTask: (task, enabled) => calls.push(`periodic ${task} ${enabled}`),
-    syncsOnlyBeforeAndroidNotifications: false,
+const { runAndroidBackgroundTasks } = await loadModule('src/renderer/startup/androidBackgroundTasks.js', {
+  i18n: { global: { t: key => key } },
+  waitForDatastores: async () => calls.push('datastores'),
+  finishAndroidBackgroundTasks: async () => calls.push('finish'),
+  markAndroidNotificationsSynced: () => calls.push('synced for notifications'),
+  setAndroidNotificationSync: sync => { notificationSync = sync },
+  setPeriodicBackgroundTask: (task, enabled) => calls.push(`periodic ${task} ${enabled}`),
+  checkCommentRepliesInBackground: () => checkReplies(),
+  checkLiveStreamsInBackground: async () => calls.push('live'),
+  handleRestoredAndroidAppData: async () => calls.push('restore check'),
+  suppressWatchedAndroidNotifications: async () => calls.push('suppress watched'),
+  loadCustomThemes: () => loadThemes(),
+  setDataScope: scope => calls.push(`scope ${scope}`),
+  pendingShareActions: async () => sharedActions.slice(),
+  drainShareActions: async (run, accepts) => {
+    for (const entry of sharedActions.filter(accepts)) {
+      sharedActions.splice(sharedActions.indexOf(entry), 1)
+      calls.push(`toast ${await run(entry)}`)
+    }
   },
-  [sourceUrl('src/renderer/helpers/commentReplyNotifications.js')]: { checkCommentRepliesInBackground: () => checkReplies() },
-  [sourceUrl('src/renderer/helpers/platformLiveNotifications.js')]: { checkLiveStreamsInBackground: async () => calls.push('live') },
-  [sourceUrl('src/renderer/helpers/androidStorage.js')]: { handleRestoredAndroidAppData: async () => calls.push('restore check') },
-  [sourceUrl('src/renderer/helpers/androidNotificationSuppressions.js')]: {
-    suppressWatchedAndroidNotifications: async () => calls.push('suppress watched'),
+  runShareAction: async action => {
+    calls.push(`share ${action}`)
+    return { ok: true, message: `${action} done` }
   },
-  [sourceUrl('src/renderer/helpers/customTheme.js')]: { loadCustomThemes: () => loadThemes() },
-  [sourceUrl('src/datastores/handlers/index.js')]: { setDataScope: scope => calls.push(`scope ${scope}`) },
-  [sourceUrl('src/renderer/helpers/shareActionQueue.js')]: {
-    pendingShareActions: async () => sharedActions.slice(),
-    drainShareActions: async (run, accepts) => {
-      for (const entry of sharedActions.filter(accepts)) {
-        sharedActions.splice(sharedActions.indexOf(entry), 1)
-        calls.push(`toast ${await run(entry)}`)
-      }
-    },
-  },
-  [sourceUrl('src/renderer/helpers/shareActions.js')]: {
-    runShareAction: async action => {
-      calls.push(`share ${action}`)
-      return { ok: true, message: `${action} done` }
-    },
-    // A profile that no longer exists shares its actions with the shared data.
-    shareActionScope: scope => scope === 'deleted-profile' ? null : scope ?? null,
-  },
+  // A profile that no longer exists shares its actions with the shared data.
+  shareActionScope: scope => scope === 'deleted-profile' ? null : scope ?? null,
 })
 
 // What each loader resolves to after a successful read
@@ -249,9 +240,9 @@ function importHelpers() {
     delete process.env.IS_IOS
     globalThis.window ??= /** @type {any} */ ({})
     try {
-      const [helpers] = await importWithStubs([sourceUrl('src/renderer/helpers/androidBackgroundSync.js')], {
-        '@capacitor/core': { registerPlugin: () => plugin },
-        [sourceUrl('src/renderer/helpers/appVisibility.js')]: { isAppHidden: () => appHidden },
+      const helpers = await loadModule('src/renderer/helpers/androidBackgroundSync.js', {
+        registerPlugin: () => plugin,
+        isAppHidden: () => appHidden,
       })
       return helpers
     } finally {

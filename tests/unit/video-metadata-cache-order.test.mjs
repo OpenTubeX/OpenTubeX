@@ -1,19 +1,15 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
-import { registerHooks } from 'node:module'
 import test from 'node:test'
-import vm from 'node:vm'
 import { createDefaultSettings } from '../../src/settingsDefaults.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const documents = []
-globalThis.__videoMetadataDocuments = documents
 const settings = {}
-globalThis.__settings = settings
-globalThis.__settingDefaults = createDefaultSettings({ supportsLocalApi: true, isElectron: true })
+const settingDefaults = createDefaultSettings({ supportsLocalApi: true, isElectron: true })
 /** @type {Record<string, string | number>} oEmbed titles by video ID, or the HTTP status to answer with */
 const oembedTitles = {}
 const oembedRequests = []
-globalThis.__oembedFetch = async (url) => {
+let fetchOembed = async (url) => {
   const videoId = new URL(new URL(url).searchParams.get('url')).searchParams.get('v')
   oembedRequests.push(videoId)
   const answer = oembedTitles[videoId]
@@ -29,13 +25,9 @@ const matches = (doc, query) => Object.entries(query).every(([key, value]) =>
     : value?.$exists === undefined ? doc[key] === value : (key in doc) === value.$exists)
 
 // An in-memory stand-in for the datastore, with the calls the cache makes.
-const datastoreModule = `
-const documents = globalThis.__videoMetadataDocuments
-const matches = ${matches}
 let nextId = 0
-export const settings = { findOneAsync: async ({ _id }) => _id in globalThis.__settings ? { value: globalThis.__settings[_id] } : null }
 const find = query => documents.filter(doc => matches(doc, query)).map(doc => structuredClone(doc))
-export const videoMetadataCache = {
+const videoMetadataCache = {
   findAsync: query => Object.assign(Promise.resolve(find(query)), {
     sort: ({ cachedAt }) => Promise.resolve(find(query).sort((a, b) => (a.cachedAt - b.cachedAt) * cachedAt))
   }),
@@ -48,30 +40,14 @@ export const videoMetadataCache = {
       documents.splice(index === -1 ? documents.length : index, 1, structuredClone(doc))
     }
   }
-}`
-const stubs = {
-  electron: 'export const app = {}, BrowserWindow = {}, ipcMain = {}, net = { fetch: (...args) => globalThis.__oembedFetch(...args) }, session = {}',
-  '../datastores': datastoreModule,
-  '../datastores/sqliteNode': 'export const desktopDatastorePaths = {}',
-  './castMediaServer': 'export const fetchCastMedia = null, resolveCastMediaAddresses = null',
-  './utils': 'export const isNonPublicNetworkHost = null, isOpenTubeXUrl = null',
-  './ipc': 'export const handleTrusted = null, sendToAppWindows = null',
-  './settings': 'export const readSetting = async id => id in globalThis.__settings ? globalThis.__settings[id] : globalThis.__settingDefaults[id]'
 }
 
-const hooks = registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (context.parentURL?.endsWith('/src/main/videoMetadataCache.js') && specifier in stubs) {
-      return { shortCircuit: true, url: `data:text/javascript,${encodeURIComponent(stubs[specifier])}` }
-    }
-    if (specifier.startsWith('.') && !specifier.endsWith('.js') && !specifier.endsWith('.mjs')) {
-      return nextResolve(`${specifier}.js`, context)
-    }
-    return nextResolve(specifier, context)
-  }
+const { recordFeedVideoTitles, recordOriginalFeedTitles, recordSubscriptionFeedTitles, updateVideoMetadataCache } = await loadModule('src/main/videoMetadataCache.js', {
+  desktopDatastorePaths: {},
+  net: { fetch: url => fetchOembed(url) },
+  readSetting: async id => settings[id] ?? settingDefaults[id],
+  videoMetadataCache,
 })
-const { recordFeedVideoTitles, recordOriginalFeedTitles, recordSubscriptionFeedTitles, updateVideoMetadataCache } = await import('../../src/main/videoMetadataCache.js')
-hooks.deregister()
 
 test('a late older observation does not replace metadata that a newer one confirmed', async () => {
   const observe = (title, observedAt) => updateVideoMetadataCache({
@@ -298,11 +274,11 @@ test('saves the original titles that feed cards looked up instead of looking the
 })
 
 test('does not save an original title that a shared lookup fetched before a feed showed a new one', async () => {
-  const fetchOembed = globalThis.__oembedFetch
+  const answerOembed = fetchOembed
   let requested
   const request = new Promise(resolve => { requested = resolve })
   let respond
-  globalThis.__oembedFetch = () => {
+  fetchOembed = () => {
     requested()
     return new Promise(resolve => { respond = resolve })
   }
@@ -316,7 +292,7 @@ test('does not save an original title that a shared lookup fetched before a feed
   const later = observe('Translated title')
   respond(Response.json({ title: 'Old original title' }))
   await Promise.all([earlier, later])
-  globalThis.__oembedFetch = fetchOembed
+  fetchOembed = answerOembed
 
   const doc = documents.find(({ _id }) => _id === 'feed-titles:video000014')
   assert.deepEqual(doc.titles.map(({ title }) => title), ['Renamed original title'])
@@ -342,16 +318,11 @@ test('does not contact YouTube for feed titles when only Invidious may be used',
 })
 
 test('feed cards date original titles from when their lookup started', async () => {
-  const source = await readFile(new URL('../../src/renderer/helpers/utils.js', import.meta.url), 'utf8')
-  const start = source.indexOf('const OEMBED_CACHE_LIMIT')
-  const end = source.indexOf('\n}\n', source.indexOf('export async function getOembedInfo(')) + 3
-  assert.ok(start >= 0 && end > start, 'Update the harness after changing the oEmbed lookup')
   let now = 1000
   let respond
-  const { getOembedInfo } = vm.runInNewContext(
-    `${source.slice(start, end).replaceAll('export ', '')}; ({ getOembedInfo })`,
-    { Date: { now: () => now }, fetch: () => new Promise(resolve => { respond = resolve }), console }
-  )
+  const { getOembedInfo } = await loadModule('src/renderer/helpers/utils.js', {
+    Date: { now: () => now }, fetch: () => new Promise(resolve => { respond = resolve }),
+  }, { shallow: true })
 
   const lookup = getOembedInfo('video000013')
   // RSS shows a rename while YouTube still answers with the old title.

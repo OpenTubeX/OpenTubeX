@@ -1,24 +1,15 @@
 import assert from 'node:assert/strict'
-import { registerHooks } from 'node:module'
 import test from 'node:test'
 
+import { loadModule } from '../helpers/load-module.mjs'
+
 // Builds without the native Sanitizer API fall back to DOMPurify.
-globalThis.window = {}
 const configs = []
-const hooks = registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier === 'dompurify') {
-      return { shortCircuit: true, url: 'data:text/javascript,export default { sanitize: (html, config) => { globalThis.purifyConfigs.push(config); return html } }' }
-    }
-    if (specifier.endsWith('/htmlImagePlaceholder')) {
-      return { shortCircuit: true, url: 'data:text/javascript,export function addHtmlImagePlaceholders() {} export function cleanupHtmlImagePlaceholders() {}' }
-    }
-    return nextResolve(specifier, context)
-  }
+const { vSaferHtml } = await loadModule('src/renderer/directives/vSaferHtml.js', {
+  DOMPurify: { sanitize: (html, config) => { configs.push(config); return html } },
+  addHtmlImagePlaceholders() {},
+  cleanupHtmlImagePlaceholders() {},
 })
-globalThis.purifyConfigs = configs
-const { vSaferHtml } = await import('../../src/renderer/directives/vSaferHtml.js')
-hooks.deregister()
 
 function styled(tagName, style) {
   const element = { tagName, style: { ...style }, removeAttribute: name => { if (name === 'style') element.style = {} } }

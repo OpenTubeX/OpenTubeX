@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { getApiOrder } from '../../src/apiBackends.js'
-import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
+import { loadModules } from '../helpers/load-module.mjs'
 
 const events = []
 const api = {
@@ -25,33 +25,24 @@ function resolveId(name, { throwOnRequestFailure = false } = {}) {
   }
 }
 
-const [{ requestWithFallback }, { getPlaylistSnapshot }, { findChannelTagInfo, loadChannelSummary }] = await importWithStubs([
-  sourceUrl('src/renderer/helpers/api/fallback.js'),
-  sourceUrl('src/renderer/helpers/api/playlist-snapshot.js'),
-  sourceUrl('src/renderer/helpers/channels.js'),
+const [{ requestWithFallback }, { getPlaylistSnapshot }, { findChannelTagInfo, loadChannelSummary }] = await loadModules([
+  'src/renderer/helpers/api/fallback.js',
+  'src/renderer/helpers/api/playlist-snapshot.js',
+  'src/renderer/helpers/channels.js',
 ], {
-  [sourceUrl('src/renderer/helpers/utils.js')]: {
-    showInvidiousFallbackToast: backend => events.push(`${backend} warning`),
-  },
-  [sourceUrl('src/renderer/helpers/api/local.js')]: {
-    getLocalChannel: async () => respond('local', { local: true }),
-    getLocalChannelId: async (url, options) => resolveId('local', options),
-    getLocalPlaylist: async () => respond('local', {
-      info: { title: 'Local', author: {}, total_items: 1 },
-      items: [],
-      has_continuation: false,
-    }),
-    parseLocalChannelHeader: () => ({ name: 'Local channel', thumbnailUrl: 'local.jpg' }),
-    parseLocalPlaylistVideos: items => items,
-  },
-  [sourceUrl('src/renderer/helpers/api/invidious.js')]: {
-    invidiousGetChannelId: async (url, options) => resolveId('invidious', options),
-    invidiousGetChannelInfo: async () => respond('invidious', invidiousChannel),
-    invidiousGetPlaylistInfo: async () => respond('invidious', { title: 'Invidious', videos: [], videoCount: 0 }),
-  },
-}, {
-  [sourceUrl('src/renderer/helpers/api/local.js')]: ['parseLocalSubscriberCount'],
-  [sourceUrl('src/renderer/helpers/api/invidious.js')]: ['youtubeImageUrlToInvidious'],
+  showInvidiousFallbackToast: backend => events.push(`${backend} warning`),
+  getLocalChannel: async () => respond('local', { local: true }),
+  getLocalChannelId: async (url, options) => resolveId('local', options),
+  getLocalPlaylist: async () => respond('local', {
+    info: { title: 'Local', author: {}, total_items: 1 },
+    items: [],
+    has_continuation: false,
+  }),
+  parseLocalChannelHeader: () => ({ name: 'Local channel', thumbnailUrl: 'local.jpg' }),
+  parseLocalPlaylistVideos: items => items,
+  invidiousGetChannelId: async (url, options) => resolveId('invidious', options),
+  invidiousGetChannelInfo: async () => respond('invidious', invidiousChannel),
+  invidiousGetPlaylistInfo: async () => respond('invidious', { title: 'Invidious', videos: [], videoCount: 0 }),
 })
 
 const requests = { local: async () => respond('local'), invidious: async () => respond('invidious') }

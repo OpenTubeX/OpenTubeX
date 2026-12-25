@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createIpcMainFake, importWithElectron, ipcEvent } from '../helpers/main-process.mjs'
+import { IpcChannels } from '../../src/constants.js'
+import { loadModule } from '../helpers/load-module.mjs'
+import { createIpcMainFake, ipcEvent } from '../helpers/main-process.mjs'
 
 const ipcMain = createIpcMainFake()
 let notificationsSupported = true
-const [{ isValidLiveReminder, setupLiveReminderIpc }, { IpcChannels }] = await importWithElectron([
-  new URL('../../src/main/liveReminderIpc.js', import.meta.url).href,
-  new URL('../../src/constants.js', import.meta.url).href,
-], { ipcMain, Notification: { isSupported: () => notificationsSupported } })
+const { isValidLiveReminder, setupLiveReminderIpc } = await loadModule('src/main/liveReminderIpc.js', {
+  ipcMain,
+  Notification: { isSupported: () => notificationsSupported },
+})
 
 const calls = []
 setupLiveReminderIpc({

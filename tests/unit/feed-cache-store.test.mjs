@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
-import { registerHooks } from 'node:module'
 import test from 'node:test'
+
+import { loadModule } from '../helpers/load-module.mjs'
 
 const stored = [
   { _id: 'rss:https://kept.example.test/feed', items: [], seen: ['old'] },
@@ -11,7 +12,7 @@ let failingWrites = 0
 const writes = []
 let remoteListener
 let onWrite = () => {}
-globalThis.__feedCacheHandlers = {
+const DBFeedCacheHandlers = {
   find: async () => {
     if (++finds === 1) throw new Error('Database busy')
     return stored
@@ -34,20 +35,12 @@ globalThis.__feedCacheHandlers = {
   }),
 }
 
-const hooks = registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier === '../../datastores/handlers/index' && context.parentURL?.endsWith('/helpers/feedCacheStore.js')) {
-      return {
-        shortCircuit: true,
-        url: `data:text/javascript,${encodeURIComponent('export const DBFeedCacheHandlers = globalThis.__feedCacheHandlers')}`
-      }
-    }
-    if (specifier.startsWith('.') && !specifier.endsWith('.js')) return nextResolve(`${specifier}.js`, context)
-    return nextResolve(specifier, context)
-  }
+/** What earlier versions saved in the local storage */
+const storage = new Map()
+const { clearFeedCache, createFeedCacheMirror, loadMigratedFeedCache } = await loadModule('src/renderer/helpers/feedCacheStore.js', {
+  DBFeedCacheHandlers,
+  localStorage: { getItem: key => storage.get(key) ?? null, removeItem: key => storage.delete(key) },
 })
-const { clearFeedCache, createFeedCacheMirror, loadMigratedFeedCache } = await import('../../src/renderer/helpers/feedCacheStore.js')
-hooks.deregister()
 
 /** A window's state, which takes the documents the mirror reports */
 function createWindow(prefix, initial) {
@@ -149,8 +142,7 @@ test('a mirror its window has not loaded ignores other windows\' changes until i
 })
 
 test('the cache that earlier versions kept in the local storage stays there until the datastore has it', async () => {
-  const storage = new Map([['legacyItems', JSON.stringify([{ id: 'a' }])]])
-  globalThis.localStorage = { getItem: key => storage.get(key) ?? null, removeItem: key => storage.delete(key) }
+  storage.set('legacyItems', JSON.stringify([{ id: 'a' }]))
   const migrations = []
   const start = async () => {
     const window = createWindow('legacy:', [])
@@ -184,7 +176,6 @@ test('the cache that earlier versions kept in the local storage stays there unti
     assert.deepEqual(writes.map(change => change.docs.map(doc => doc._id)), [['legacy:a'], ['legacy:a']])
   } finally {
     console.error = originalError
-    delete globalThis.localStorage
   }
 
   // Later starts take the stored items
@@ -193,8 +184,7 @@ test('the cache that earlier versions kept in the local storage stays there unti
 })
 
 test('an unreadable cache of earlier versions is reported and removed', async () => {
-  const storage = new Map([['brokenItems', '{']])
-  globalThis.localStorage = { getItem: key => storage.get(key) ?? null, removeItem: key => storage.delete(key) }
+  storage.set('brokenItems', '{')
   const errors = []
   const originalError = console.error
   console.error = (...args) => errors.push(args)
@@ -212,6 +202,5 @@ test('an unreadable cache of earlier versions is reported and removed', async ()
     assert.ok(errors[0][1] instanceof SyntaxError)
   } finally {
     console.error = originalError
-    delete globalThis.localStorage
   }
 })

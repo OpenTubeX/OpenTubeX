@@ -1,18 +1,22 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { loadModule } from '../helpers/load-module.mjs'
-import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
 
 const systemNotifications = { calls: [], all: [] }
-const [{ closeCapacitorSystemNotifications, closeDeferredReminders, getCommentLocalNotificationId, getLiveStreamLocalNotificationId }] = await importWithStubs([sourceUrl('src/renderer/helpers/capacitorSystemNotifications.js')], {
-  '@capacitor/local-notifications': {
-    LocalNotifications: {
-      getAll: async () => ({ notifications: systemNotifications.all }),
-      cancel: async ({ notifications }) => { systemNotifications.calls.push(['cancel', notifications.map(({ id }) => id)]) },
-      removeDeliveredNotificationsById: async ({ ids }) => { systemNotifications.calls.push(['removeDelivered', ids]) },
-    }
+const saved = new Map()
+const localStorage = {
+  getItem: key => saved.get(key) ?? null,
+  setItem: (key, value) => saved.set(key, value),
+  removeItem: key => saved.delete(key)
+}
+const { closeCapacitorSystemNotifications, closeDeferredReminders, getCommentLocalNotificationId, getLiveStreamLocalNotificationId } = await loadModule('src/renderer/helpers/capacitorSystemNotifications.js', {
+  LocalNotifications: {
+    getAll: async () => ({ notifications: systemNotifications.all }),
+    cancel: async ({ notifications }) => { systemNotifications.calls.push(['cancel', notifications.map(({ id }) => id)]) },
+    removeDeliveredNotificationsById: async ({ ids }) => { systemNotifications.calls.push(['removeDelivered', ids]) },
   },
-  [sourceUrl('src/renderer/helpers/androidSubscriptionRefresh.js')]: { cancelAndroidUploadNotifications: async () => {} }
+  cancelAndroidUploadNotifications: async () => {},
+  localStorage,
 })
 
 const START = Date.UTC(2026, 0, 1)
@@ -45,17 +49,12 @@ test('closing reminder entries removes their notifications and overdue alarms by
 })
 
 test('reminders read or removed while the app was closed close once it opens', async t => {
-  const storage = new Map()
-  globalThis.localStorage = {
-    getItem: key => storage.get(key) ?? null,
-    setItem: (key, value) => storage.set(key, value),
-    removeItem: key => storage.delete(key)
-  }
-  // A second copy, since modules are cached
-  const [hidden] = await importWithStubs([`${sourceUrl('src/renderer/helpers/capacitorSystemNotifications.js')}?hidden`], {
-    '@capacitor/local-notifications': { LocalNotifications: {} },
-    [sourceUrl('src/renderer/helpers/androidBackgroundSync.js')]: { isAndroidBackgroundRenderer: true, suppressAndroidNotifications: async () => {} },
-    [sourceUrl('src/renderer/helpers/androidSubscriptionRefresh.js')]: { cancelAndroidUploadNotifications: async () => {} }
+  const hidden = await loadModule('src/renderer/helpers/capacitorSystemNotifications.js', {
+    LocalNotifications: {},
+    isAndroidBackgroundRenderer: true,
+    suppressAndroidNotifications: async () => {},
+    cancelAndroidUploadNotifications: async () => {},
+    localStorage,
   })
   process.env.IS_CAPACITOR = 'true'
   systemNotifications.calls = []
@@ -75,7 +74,6 @@ test('reminders read or removed while the app was closed close once it opens', a
     assert.equal(systemNotifications.calls.length, 1)
   } finally {
     delete process.env.IS_CAPACITOR
-    delete globalThis.localStorage
   }
 })
 

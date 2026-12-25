@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { NOTIFICATION_HISTORY_LIMIT } from '../../src/notificationHistory.js'
-import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const storage = new Map()
 globalThis.localStorage = {
@@ -10,11 +10,9 @@ globalThis.localStorage = {
 }
 const closed = []
 let suppressed = null
-const [{ capacitorNotificationHistory: history }] = await importWithStubs([sourceUrl('src/renderer/helpers/capacitorNotificationHistory.js')], {
-  [sourceUrl('src/renderer/helpers/capacitorSystemNotifications.js')]: {
-    closeCapacitorSystemNotifications: targets => { closed.push(...targets.map(({ path }) => path)) },
-    suppressDismissedAndroidNotifications: dismissals => { suppressed = dismissals }
-  }
+const { capacitorNotificationHistory: history } = await loadModule('src/renderer/helpers/capacitorNotificationHistory.js', {
+  closeCapacitorSystemNotifications: targets => { closed.push(...targets.map(({ path }) => path)) },
+  suppressDismissedAndroidNotifications: dismissals => { suppressed = dismissals },
 })
 
 let dismissed = 0

@@ -15,7 +15,7 @@ import {
 } from '../../src/renderer/helpers/subscription-groups.js'
 import { moveItemByVisibleOffset } from '../../src/orderedItems.js'
 import { parseTakeoutSubscriptions } from '../../src/renderer/helpers/import/takeout.js'
-import { loadGroupStoreModule } from '../helpers/group-store-module.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: true })
 
@@ -132,13 +132,7 @@ test('moving a channel within a group keeps hidden channels in place', () => {
 })
 
 test('group edits apply to the saved groups, so edits from other windows and devices stay', async () => {
-  const { actions } = await loadGroupStoreModule('subscription-groups.js', {
-    normalizeSubscriptionGroups,
-    filterSubscriptionsByGroup,
-    filterSubscriptionsForFeed,
-    filterUngroupedSubscriptions,
-    UNGROUPED_SUBSCRIPTION_GROUP_ID,
-  })
+  const { default: { actions } } = await loadModule('src/renderer/store/modules/subscription-groups.js')
   let saved = []
   let saves = 0
   let pinnedIds = ['news', 'other']

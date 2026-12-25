@@ -1,12 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const [{ getDirectOpenUrl }] = await importWithStubs([sourceUrl('src/main/openUrl.js')], {
-  electron: { BrowserWindow: {} },
-  [sourceUrl('src/main/tabs/TabManager.js')]: { TabManager: {} },
-})
+const { getDirectOpenUrl } = await loadModule('src/main/openUrl.js', {}, { modules: { 'src/main/tabs/TabManager.js': {} } })
 
 test('embed links open their playlist or video', () => {
   for (const [url, route] of [
