@@ -182,6 +182,8 @@ test('searches, removals, and clears sync between devices without bringing remov
   const phone = createDevice(t, server)
   const laptop = createDevice(t, server)
   const now = Date.now()
+  // Later than the real removals and clears below, however slowly the test runs
+  const later = now + 60 * 60 * 1000
 
   await phone.handlers.upsert({ query: 'phone search', lastUpdatedAt: now - 3000 })
   await phone.handlers.upsert({ query: 'shared search', lastUpdatedAt: now - 2000 })
@@ -199,7 +201,7 @@ test('searches, removals, and clears sync between devices without bringing remov
     await laptop.marks.remove(null, getSearchHistoryEntryKeyFromEntry(entry), now)
     await laptop.handlers.delete(entry._id)
   }
-  await phone.handlers.upsert({ query: 'shared search', lastUpdatedAt: now + 1000 })
+  await phone.handlers.upsert({ query: 'shared search', lastUpdatedAt: later + 1000 })
   await laptop.sync()
   await phone.sync()
   await laptop.sync()
@@ -210,9 +212,9 @@ test('searches, removals, and clears sync between devices without bringing remov
   assert.equal(await phone.handlers.upsert({ query: 'phone search', lastUpdatedAt: now - 3000 }), null)
 
   // Clearing on the phone clears the laptop, which keeps a search made after the clear.
-  await phone.marks.clear(null, now + 2000)
+  await phone.marks.clear(null, later + 2000)
   await phone.handlers.deleteAll()
-  await laptop.handlers.upsert({ query: 'after the clear', lastUpdatedAt: now + 3000 })
+  await laptop.handlers.upsert({ query: 'after the clear', lastUpdatedAt: later + 3000 })
   await phone.sync()
   await laptop.sync()
   await phone.sync()
