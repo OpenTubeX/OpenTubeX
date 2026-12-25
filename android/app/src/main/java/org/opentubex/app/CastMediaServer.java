@@ -303,6 +303,12 @@ final class CastMediaServer implements AutoCloseable {
                         responseStarted = true;
                         reply(output, response.code(), type, body.getBytes(StandardCharsets.UTF_8), false); return;
                     }
+                    // Receivers only read WebVTT, while YouTube's automatic captions are only timed right as SRT
+                    if (type.equals("text/vtt") && "srt".equals(target.queryParameter("fmt")) && response.isSuccessful() && !head && response.body() != null) {
+                        String body = srtToWebVtt(new String(manifestBody(response), StandardCharsets.UTF_8));
+                        responseStarted = true;
+                        reply(output, response.code(), type, body.getBytes(StandardCharsets.UTF_8), false); return;
+                    }
                     StringBuilder headers = new StringBuilder("HTTP/1.1 " + response.code() + " OK\r\nContent-Type: " + type + "\r\n" + cors());
                     // Streams stay encoded, so retain the encoding and matching byte metadata.
                     for (String name : new String[]{"Content-Encoding", "Content-Length", "Content-Range", "Accept-Ranges", "Date"}) {
@@ -328,6 +334,12 @@ final class CastMediaServer implements AutoCloseable {
                 if (attempt + 1 == candidates.length()) throw error;
             }
         }
+    }
+
+    /** Matches `srtToWebVtt` in src/youtubeSubtitle.js. */
+    static String srtToWebVtt(String text) {
+        return "WEBVTT\n\n" + text.replaceFirst("^\uFEFF", "").replace("&", "&amp;").replace("<", "&lt;")
+            .replaceAll("(?m)^(\\d+:\\d{2}:\\d{2}),(\\d{3} --> \\d+:\\d{2}:\\d{2}),(\\d{3})", "$1.$2.$3");
     }
 
     private String rewrite(int resourceId, String body, String url, String type) throws Exception {

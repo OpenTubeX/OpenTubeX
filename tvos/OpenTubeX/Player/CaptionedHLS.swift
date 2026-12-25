@@ -4,6 +4,7 @@ import AVFoundation
 /// separate WebVTT files, which AVPlayer only shows as subtitle renditions of
 /// the manifest. This serves the manifest through a resource loader and adds
 /// a rendition for each caption track, so they show in the player's subtitle menu.
+/// Automatic captions are only timed right as SRT, which this converts to WebVTT.
 final class CaptionedHLS: NSObject, AVAssetResourceLoaderDelegate, @unchecked Sendable {
     static let scheme = "opentubex-hls"
     /// Without persistent cookies or a disk cache, like the app's other requests
@@ -27,25 +28,41 @@ final class CaptionedHLS: NSObject, AVAssetResourceLoaderDelegate, @unchecked Se
                         shouldWaitForLoadingOfRequestedResource loadingRequest: AVAssetResourceLoadingRequest) -> Bool {
         guard let url = loadingRequest.request.url, url.scheme == Self.scheme else { return false }
         if url.path == "/master.m3u8" {
-            Self.session.dataTask(with: manifest) { [self] data, response, error in
-                guard let data, error == nil, (response as? HTTPURLResponse)?.statusCode == 200 else {
-                    loadingRequest.finishLoading(with: error ?? URLError(.badServerResponse))
-                    return
-                }
+            load(manifest, for: loadingRequest) { [self] text, base in
                 // Relative references resolve against where the manifest came from, not this loader's URL.
-                let base = response?.url ?? manifest
-                respond(loadingRequest, with: Data(Self.master(String(decoding: data, as: UTF8.self), captions: captions, base: base).utf8))
-            }.resume()
+                respond(loadingRequest, with: Self.master(text, captions: captions, base: base))
+            }
             return true
         }
         if url.path.hasPrefix("/captions/"), let index = Int(url.deletingPathExtension().lastPathComponent), captions.indices.contains(index) {
-            respond(loadingRequest, with: Data(Self.captionPlaylist(url: captions[index].url, duration: duration).utf8))
+            let caption = captions[index].url
+            guard let source = URLComponents(string: caption), source.queryItems?.contains(URLQueryItem(name: "fmt", value: "srt")) == true,
+                  let sourceURL = source.url else {
+                respond(loadingRequest, with: Self.captionPlaylist(url: caption, duration: duration))
+                return true
+            }
+            load(sourceURL, for: loadingRequest) { [self] text, _ in
+                // AVPlayer only takes playlists from a resource loader, so the playlist contains the captions.
+                let segment = "data:text/vtt;base64,\(Data(Self.webVTT(fromSRT: text).utf8).base64EncodedString())"
+                respond(loadingRequest, with: Self.captionPlaylist(url: segment, duration: duration))
+            }
             return true
         }
         return false
     }
 
-    private func respond(_ request: AVAssetResourceLoadingRequest, with data: Data) {
+    private func load(_ url: URL, for request: AVAssetResourceLoadingRequest, then handle: @escaping (String, URL) -> Void) {
+        Self.session.dataTask(with: url) { data, response, error in
+            guard let data, error == nil, (response as? HTTPURLResponse)?.statusCode == 200 else {
+                request.finishLoading(with: error ?? URLError(.badServerResponse))
+                return
+            }
+            handle(String(decoding: data, as: UTF8.self), response?.url ?? url)
+        }.resume()
+    }
+
+    private func respond(_ request: AVAssetResourceLoadingRequest, with text: String) {
+        let data = Data(text.utf8)
         request.contentInformationRequest?.contentType = "public.m3u-playlist"
         request.contentInformationRequest?.contentLength = Int64(data.count)
         request.contentInformationRequest?.isByteRangeAccessSupported = false
@@ -93,6 +110,15 @@ final class CaptionedHLS: NSObject, AVAssetResourceLoaderDelegate, @unchecked Se
             rest = rest[end...]
         }
         return result + rest
+    }
+
+    /// Matches `srtToWebVtt` in src/youtubeSubtitle.js.
+    static func webVTT(fromSRT text: String) -> String {
+        let escaped = text.replacingOccurrences(of: "\u{FEFF}", with: "")
+            .replacingOccurrences(of: "&", with: "&amp;")
+            .replacingOccurrences(of: "<", with: "&lt;")
+        return "WEBVTT\n\n" + escaped.replacingOccurrences(
+            of: "(?m)^(\\d+:\\d{2}:\\d{2}),(\\d{3} --> \\d+:\\d{2}:\\d{2}),(\\d{3})", with: "$1.$2.$3", options: .regularExpression)
     }
 
     /// A playlist with the whole WebVTT file as its one segment.

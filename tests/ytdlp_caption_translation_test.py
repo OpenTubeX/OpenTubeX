@@ -110,17 +110,17 @@ class CaptionTranslationTest(unittest.TestCase):
             ['所以我们去了动', '物园看到', '了那里的大象。'])
 
     def test_with_cookies_prefers_youtube_translation_and_falls_back_to_translating(self):
-        youtube_vtt = 'WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nÜbersetzung\n'
-
         def fetch(url):
             if 'tlang=it' in url:
                 raise OSError('HTTP Error 429: Too Many Requests')
-            return youtube_vtt if 'tlang' in url else ORIGINAL_SRT
+            # Only the SRT of automatic captions says when each line ends
+            self.assertIn('fmt=srt', url)
+            return '1\n00:00:00,000 --> 00:00:01,000\nÜbersetzung\n' if 'tlang' in url else ORIGINAL_SRT
         ydl, pp = self.post_processor({'cookiefile': str(self.folder / 'cookies.txt')}, fetch)
         subtitles = {'de': {'ext': 'vtt', 'url': URL.replace('fmt=srt', 'fmt=vtt')},
                      'it': {'ext': 'srt', 'url': URL.replace('tlang=de', 'tlang=it')}}
         pp.run(self.info(subtitles))
-        self.assertEqual(subtitles['de']['data'], youtube_vtt)
+        self.assertEqual(subtitles['de']['data'], 'WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nÜbersetzung\n')
         self.assertIn('it:First line continues here.', subtitles['it']['data'])
         self.assertEqual(self.warnings, [])
 
@@ -195,6 +195,38 @@ class CaptionTranslationTest(unittest.TestCase):
                                 ('zh-Hans-en', 'zh-Hans')]:
             with self.subTest(tlang=tlang):
                 self.assertEqual(translation.translation_language(URL.replace('tlang=de', f'tlang={tlang}')), expected)
+
+    def test_automatic_captions_end_with_the_speech_instead_of_the_next_line(self):
+        srv3 = '''<?xml version="1.0" encoding="utf-8" ?><timedtext format="3">
+<head><ws id="1" mh="2" ju="0" sd="3"/><wp id="1" ap="6" ah="20" av="100" rc="2" cc="40"/></head>
+<body>
+<w t="0" id="1" wp="1" ws="1"/>
+<p t="1000" d="4000" w="1"><s ac="0">first</s><s t="500" ac="0"> &lt;line&gt;</s></p>
+<p t="2990" w="1" a="1">
+</p>
+<p t="3000" d="3000" w="1"><s ac="0">second</s></p>
+<p t="60000" d="2000" w="1">[Music]</p>
+</body></timedtext>'''
+        url = URL.replace('&tlang=de', '').replace('fmt=srt', 'fmt=vtt')
+        # Translating on the device turns off only YouTube's translations
+        for params in ({}, {'extractor_args': {'opentubex': {'caption_translation': ['off']}}}):
+            with self.subTest(params=params):
+                _, pp = self.post_processor(params, fetch=lambda _url: srv3)
+                subtitles = {'en-orig': {'ext': 'vtt', 'url': url}}
+                pp.run(self.info(subtitles))
+                self.assertEqual([urllib.parse.parse_qs(request.query)['fmt'] for request in self.fetched], [['srv3']])
+                self.assertEqual(subtitles['en-orig']['data'], '\n'.join([
+                    'WEBVTT', '',
+                    '00:00:01.000 --> 00:00:03.000', 'first<00:00:01.500><c> &lt;line&gt;</c>', '',
+                    '00:00:03.000 --> 00:00:06.000', 'first &lt;line&gt;', 'second', '',
+                    '00:01:00.000 --> 00:01:02.000', '[Music]', '']))
+
+        # yt-dlp downloads YouTube's WebVTT when that fails
+        _, pp = self.post_processor(fetch=lambda _url: '<html>')
+        subtitles = {'en-orig': {'ext': 'vtt', 'url': url}}
+        pp.run(self.info(subtitles))
+        self.assertNotIn('data', subtitles['en-orig'])
+        self.assertEqual(len(self.warnings), 1)
 
     def test_ignores_other_sites_and_subtitles(self):
         _, pp = self.post_processor()

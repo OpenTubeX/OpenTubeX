@@ -8,7 +8,7 @@ globalThis.DOMParser = window.DOMParser
 globalThis.self ??= globalThis
 
 const { default: shaka } = await import('shaka-player')
-const { toStyledYouTubeCaptionUrl } = await import('../../src/renderer/helpers/player/youtubeTimedText.js')
+const { toNativeWebVtt, toStyledYouTubeCaptionUrl } = await import('../../src/renderer/helpers/player/youtubeTimedText.js')
 
 const TIME = { periodStart: 0, segmentStart: 0, segmentEnd: Infinity, vttOffset: 0 }
 
@@ -97,12 +97,51 @@ Style:
   assert.deepEqual([cue.textAlign, cue.position, cue.line], [shaka.text.Cue.textAlign.CENTER, null, 92])
 })
 
-test('uploaded YouTube captions load as srv3', () => {
-  const url = 'https://www.youtube.com/api/timedtext?v=abcdefghijk&lang=en&fmt=vtt'
-  assert.equal(toStyledYouTubeCaptionUrl(url), 'https://www.youtube.com/api/timedtext?v=abcdefghijk&lang=en&fmt=srv3')
-  // Automatic captions, translations and other sites keep their WebVTT
+test('automatic YouTube captions end when the speech does instead of when the next line starts', () => {
+  const automatic = `<?xml version="1.0" encoding="utf-8" ?><timedtext format="3">
+<head>
+<ws id="0"/>
+<ws id="1" mh="2" ju="0" sd="3"/>
+<wp id="0"/>
+<wp id="1" ap="6" ah="20" av="100" rc="2" cc="40"/>
+</head>
+<body>
+<w t="0" id="1" wp="1" ws="1"/>
+<p t="1000" d="4000" w="1"><s ac="0">first</s><s t="500" ac="0"> line</s></p>
+<p t="2990" w="1" a="1">
+</p>
+<p t="3000" d="3000" w="1"><s ac="0">second</s></p>
+<p t="59990" w="1" a="1">
+</p>
+<p t="60000" d="2000" w="1">[Music]</p>
+</body>
+</timedtext>`
+  const cues = parse(automatic)
+  assert.deepEqual(cues.map(cue => [textOf(cue), cue.startTime, cue.endTime]),
+    [['first line', 1, 5], ['second', 3, 6], ['[Music]', 60, 62]])
+  // Each word shows up when it is said
+  assert.deepEqual(cues[0].nestedCues.map(nested => nested.startTime), [1, 1.5])
+  // Lines shown at the same time have no position, or track elements would draw them over each other
+  assert.equal(toNativeWebVtt(automatic), `WEBVTT
+
+00:00:01.000 --> 00:00:05.000
+first<00:00:01.500> line
+
+00:00:03.000 --> 00:00:06.000
+second
+
+00:01:00.000 --> 00:01:02.000
+[Music]
+`)
+})
+
+test('YouTube captions load as srv3', () => {
+  for (const params of ['lang=en', 'lang=en&caps=asr&kind=asr']) {
+    const url = `https://www.youtube.com/api/timedtext?v=abcdefghijk&${params}`
+    assert.equal(toStyledYouTubeCaptionUrl(`${url}&fmt=vtt`), `${url}&fmt=srv3`)
+  }
+  // Translations and other sites keep their WebVTT
   for (const unchanged of [
-    'https://www.youtube.com/api/timedtext?v=abcdefghijk&lang=en&caps=asr&kind=asr&fmt=vtt',
     'https://www.youtube.com/api/timedtext?v=abcdefghijk&lang=en&tlang=de&fmt=vtt',
     'https://invidious.example.test/api/v1/captions/abcdefghijk?label=English&fmt=vtt',
     'data:text/vtt;charset=utf-8,WEBVTT',
