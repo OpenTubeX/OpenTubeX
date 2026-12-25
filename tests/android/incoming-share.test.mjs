@@ -58,8 +58,9 @@ test('links shared with the running app are queued, saved, or downloaded, and ot
 
     share()
     await action('Add to Playlist').click()
-    const playlists = page.locator('.prompt').filter({ has: page.locator('.playlistPromptHeading') })
-    await playlists.getByRole('button', { name: 'Cancel', exact: true }).click()
+    const playlists = page.getByRole('dialog', { name: 'Save to' })
+    await expect(playlists.getByRole('button', { name: 'Create New Playlist' })).toBeVisible()
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
     await expect(playlists).toHaveCount(0)
 
     share()
