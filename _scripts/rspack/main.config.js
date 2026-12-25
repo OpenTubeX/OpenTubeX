@@ -50,17 +50,6 @@ const config = {
       }
     }
   },
-  resolve: {
-    alias: {
-      // electron-context-menu only needs mime-db for its "save as" feature.
-      // As we only activate the save image and save as image features,
-      // we can remove all other mimetypes, as they will never get used.
-      // Which results in quite a significant reduction in file size.
-      //
-      // Only the extensions field is needed, see: https://github.com/kevva/ext-list/blob/v2.2.2/index.js
-      'mime-db$': path.join(__dirname, 'image-extensions-only-mime-db.json')
-    }
-  },
   // Rspack only minimizes production builds, so having this here is fine
   optimization: {
     minimizer: getMinimizers({ json: true })
@@ -75,21 +64,17 @@ const config = {
       apply(compiler) {
         const directory = path.join(__dirname, '../go/cast-sender')
         let preparedInputs = null
-        let inputs = []
         const prepare = async () => {
-          const { getCastSenderInputs } = await import('../go/castSender.mjs')
-          inputs = (await getCastSenderInputs()).map(file => path.join(__dirname, '../..', file))
-          const signature = (await Promise.all(inputs.map(async file => {
-            const stat = await fs.stat(file)
+          const { getCastSenderInputs, prepareCastSender } = await import('../go/castSender.mjs')
+          const signature = (await Promise.all((await getCastSenderInputs()).map(async file => {
+            const stat = await fs.stat(path.join(__dirname, '../..', file))
             return `${file}:${stat.size}:${stat.mtimeMs}`
           }))).join('|')
           if (signature === preparedInputs) return
-          const { prepareCastSender } = await import(`../go/castSender.mjs?${encodeURIComponent(signature)}`)
           await prepareCastSender(compiler.options.output.path)
           preparedInputs = signature
         }
         compiler.hooks.afterCompile.tap('CastSender', compilation => {
-          for (const file of inputs) compilation.fileDependencies.add(file)
           compilation.contextDependencies.add(directory)
         })
         compiler.hooks.beforeRun.tapPromise('CastSender', prepare)

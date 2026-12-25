@@ -2,7 +2,6 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
 // Looked up on each call, so tests can mock the timers
 import timers from 'node:timers/promises'
 import { fromMarkdown } from 'mdast-util-from-markdown'
@@ -600,7 +599,7 @@ export async function sync(client) {
   return synced
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (import.meta.main) {
   const token = process.env.GITLAB_ISSUE_SYNC_TOKEN
   const mediaToken = process.env.MEDIA_TOKEN
   if (!token || !mediaToken || !process.env.GH_TOKEN) throw new Error('GITLAB_ISSUE_SYNC_TOKEN, MEDIA_TOKEN and GH_TOKEN are required')
