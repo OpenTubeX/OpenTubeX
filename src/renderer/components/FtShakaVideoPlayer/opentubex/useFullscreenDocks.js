@@ -680,6 +680,17 @@ export function useFullscreenDocks({
 
   onUnmounted(stopFullscreenDockWidthResize)
 
+  let fullscreenDockWidthUnsaved = false
+
+  /** Saves the width once the key is released, as a held key changes it on every repeat. */
+  function saveFullscreenDockWidth() {
+    if (!fullscreenDockWidthUnsaved) return
+    fullscreenDockWidthUnsaved = false
+    store.dispatch('updateFullscreenDockWidth', store.getters.getFullscreenDockWidth)
+  }
+
+  onUnmounted(saveFullscreenDockWidth)
+
   function handleFullscreenDockWidthKeydown(event) {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
       return
@@ -693,7 +704,7 @@ export function useFullscreenDocks({
       bounds.maximumWidth
     )
     store.commit('setFullscreenDockWidth', width)
-    store.dispatch('updateFullscreenDockWidth', width)
+    fullscreenDockWidthUnsaved = true
     event.preventDefault()
   }
 
@@ -835,5 +846,6 @@ export function useFullscreenDocks({
     handleFullscreenDockWidthPointerDown,
     resetFullscreenDockHeights,
     resetFullscreenDockWidth,
+    saveFullscreenDockWidth,
   }
 }
