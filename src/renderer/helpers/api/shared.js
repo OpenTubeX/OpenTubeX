@@ -1,5 +1,5 @@
 import { Utils } from 'youtubei.js'
-import { ClipParams } from '../../../../node_modules/youtubei.js/dist/protos/generated/misc/params'
+import { ClipParams } from '../../../../node_modules/youtubei.js/dist/protos/generated/misc/params.js'
 
 // code shared between invidious and local api (like parsing or types)
 export function parseVideoClipsParams(videoId, params) {
