@@ -114,7 +114,7 @@ export function holdsSubscriptionRefreshLock() {
 /**
  * Cancellation state of the refresh this renderer is running, if any.
  * `partial` refreshes only fetch some channels again, so they don't count as a refresh of the feed.
- * @type {{ cancelled: boolean, tab: 'videos' | 'shorts' | 'live' | 'posts', profileId: string, refreshId: number, controller: AbortController, slots: ReturnType<typeof createSlots>, errors: Map<string, Map<string, string>>, unavailableChannelIds: Set<string>, removedChannelIds: Set<string>, rateLimitedChannelIds: Set<string>, newErrorChannelIds: Set<string>, partial: boolean, networkRecovery: ReturnType<typeof createSubscriptionNetworkRecovery> | null } | null}
+ * @type {{ cancelled: boolean, tab: 'videos' | 'shorts' | 'live' | 'posts', profileId: string, refreshId: number, controller: AbortController, slots: ReturnType<typeof createSlots>, lostConnection: SubscriptionNetworkError | null, errors: Map<string, Map<string, string>>, unavailableChannelIds: Set<string>, removedChannelIds: Set<string>, rateLimitedChannelIds: Set<string>, newErrorChannelIds: Set<string>, partial: boolean, networkRecovery: ReturnType<typeof createSubscriptionNetworkRecovery> | null } | null}
  */
 let activeRefresh = null
 let nextRefreshId = 0
@@ -375,6 +375,7 @@ async function runWithSubscriptionRefreshLock(tab, profileId, refresh, { t, chan
       partial: channelIds !== null,
       controller,
       slots: createSlots(SUBSCRIPTION_FETCH_CONCURRENCY),
+      lostConnection: null,
       tab,
       profileId,
       refreshId,
@@ -668,9 +669,11 @@ async function fetchSubscriptionsConcurrently(channels, fetchChannel, deferred, 
       // Network recovery returns without fetching when the refresh is cancelled
       let fetched = false
       let skipped = false
+      let attempted = false
+      let preferredBackend
       // Holds a slot only during the attempt. Channels that wait for the network
       // would otherwise keep the one that probes it from finishing.
-      const attempt = backend => refresh.slots.run(async () => {
+      const attempt = (useFallback = false) => refresh.slots.run(async () => {
         await waitForPlaybackStartup(signal)
         await waitForPageGestures(signal)
         // A failed or cancelled refresh stops waiting, while the recovery
@@ -684,16 +687,26 @@ async function fetchSubscriptionsConcurrently(channels, fetchChannel, deferred, 
         skipped = signal.aborted
         if (skipped) return
 
-        await fetchChannel(channel, backend)
+        // The user can switch the backend while the channel waits for its slot
+        preferredBackend ??= store.getters.getBackendPreference
+        const firstAttempt = !attempted
+        attempted = true
+        // The connection broke meanwhile, so wait for it with the other channels
+        if (firstAttempt && refresh.lostConnection) throw refresh.lostConnection
+
+        if (useFallback && usesInvidiousApi(preferredBackend)) showInvidiousFallbackToast(preferredBackend)
+        try {
+          await fetchChannel(channel, useFallback ? (preferredBackend === 'local' ? 'invidious' : 'local') : preferredBackend)
+        } catch (error) {
+          if (error instanceof SubscriptionNetworkError) refresh.lostConnection = error
+          throw error
+        }
+        refresh.lostConnection = null
         fetched = true
       })
       try {
         if (refresh.networkRecovery) {
-          const preferredBackend = store.getters.getBackendPreference
-          await refresh.networkRecovery.run(useFallback => {
-            if (useFallback && usesInvidiousApi(preferredBackend)) showInvidiousFallbackToast(preferredBackend)
-            return attempt(useFallback ? (preferredBackend === 'local' ? 'invidious' : 'local') : preferredBackend)
-          })
+          await refresh.networkRecovery.run(attempt)
         } else {
           await attempt()
         }
@@ -1763,8 +1776,9 @@ export async function retrySubscriptionChannels(channels, t) {
 }
 
 /**
- * Requests a channel page for a refresh. The channel gives up its slot until
- * the page arrives, so a whole batch can wait for its pages together.
+ * Requests a channel page for a refresh, and the further pages of the same API
+ * that a few channels need. The channel gives up its slot until they arrive, so
+ * a whole batch can wait for its pages together.
  * @template T
  * @param {() => Promise<T>} request
  * @returns {Promise<T>}

@@ -1297,14 +1297,36 @@ test('a desktop refresh whose channel pages fail requests at most eight feeds at
 })
 
 test('a desktop refresh loads the whole batch after its channel pages lost the connection', async () => {
-  const app = createRefresh({ desktop: true, feed: 'Videos', useRssFeeds: false })
+  // The whole batch waits for its pages before the first one fails
+  const app = createRefresh({ desktop: true, feed: 'Videos', useRssFeeds: false, beforeRequest: settle })
   app.getters.getBackendFallback = false
   app.getters.getActiveProfile.subscriptions = Array.from({ length: 60 }, (_, index) => ({ id: `UC${index}` }))
   const refresh = app.refresh({ t: key => key })
-  await settle()
-  assert.equal(new Set(app.requests).size, 60)
+  try {
+    await settle()
+    await settle()
+    assert.equal(new Set(app.requests).size, 60)
+    app.reconnect()
+    await refresh
+    assert.equal(app.writes.filter(({ key }) => key === 'updateSubscriptionVideosCacheByChannel').length, 60)
+    assert.equal(app.errors.size, 0)
+  } finally {
+    app.cancelSubscriptionRefresh()
+  }
+})
+
+test('a desktop refresh stops contacting Invidious once the user switches to the local API', async () => {
+  const servers = { Invidious: 0, YouTube: 0 }
+  const app = createRefresh({ desktop: true, feed: 'Videos', backend: 'invidious', useRssFeeds: false, fallbackWorks: true, beforeRequest: settle })
+  app.getters.getBackendFallback = false
+  app.getters.getActiveProfile.subscriptions = Array.from({ length: 40 }, (_, index) => ({ id: `UC${index}` }))
   app.reconnect()
+  const refresh = app.refresh({ t: key => key })
+  await new Promise(resolve => setTimeout(resolve, 10))
+  servers.Invidious = app.requests.length
+  app.getters.getBackendPreference = 'local'
   await refresh
-  assert.equal(app.writes.filter(({ key }) => key === 'updateSubscriptionVideosCacheByChannel').length, 60)
-  assert.equal(app.errors.size, 0)
+  servers.YouTube = app.fallbackRequests.length
+  assert.equal(app.requests.length, servers.Invidious, 'no channel starts on Invidious after the switch')
+  assert.deepEqual(servers, { Invidious: 8, YouTube: 32 })
 })
