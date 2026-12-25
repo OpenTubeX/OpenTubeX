@@ -72,7 +72,7 @@
 
       <section class="chartGrid">
         <article class="chartCard dailyChartCard">
-          <div class="chartHeading periodChartHeading">
+          <div class="chartHeading wrappingHeading">
             <div>
               <p class="eyebrow">
                 {{ periodEyebrow }}
@@ -81,7 +81,7 @@
             </div>
             <div class="headingActions">
               <FtSelect
-                class="rangeSelect"
+                class="headingSelect"
                 :placeholder="t('Stats.Period')"
                 size-to-content
                 :value="selectedRange"
@@ -893,4 +893,5 @@ const weeklyData = computed(() => weeklyTotals.value.map(week => ({
 })))
 </script>
 
+<style scoped src="./statsCard.css" />
 <style scoped src="./Stats.css" />

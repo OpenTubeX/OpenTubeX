@@ -3,7 +3,7 @@
     class="breakdownCard"
     :aria-labelledby="headingId"
   >
-    <div class="chartHeading breakdownHeading">
+    <div class="chartHeading wrappingHeading">
       <div>
         <p class="eyebrow">
           {{ t('Stats.Breakdown') }}
@@ -15,7 +15,7 @@
       <div class="headingActions">
         <FtSelect
           v-if="rows.length > 1"
-          class="sortSelect"
+          class="headingSelect"
           :placeholder="t('Stats.Sort by')"
           size-to-content
           :value="selectedSort"
@@ -356,4 +356,5 @@ function openGroup(groupId) {
 }
 </script>
 
+<style scoped src="./statsCard.css" />
 <style scoped src="./StatsBreakdown.css" />
