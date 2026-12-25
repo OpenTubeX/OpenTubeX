@@ -13,6 +13,7 @@ import {
   toRuntimeTabState,
   unloadCapacitorTab
 } from '../../src/renderer/tabs/capacitorTabState.js'
+import { stubGlobals } from '../helpers/globals.mjs'
 
 globalThis.window = {
   crypto: webcrypto,
@@ -67,6 +68,7 @@ function createStore (session, presentedTabId = session.activeTabId) {
 function createRouter () {
   return {
     currentRoute: { value: HOME_ROUTE },
+    afterEach: () => () => {},
     resolve (location) {
       if (typeof location === 'string') {
         return { path: location, fullPath: location, query: {} }
@@ -89,6 +91,30 @@ function createNavigation (store, presented = false) {
     },
     saveScroll () {}
   }
+}
+
+/** Services that share a store and restore the session in `stored`, where they also save it. */
+function createSavedServices(t, session) {
+  const stored = { session }
+  stubGlobals(t, {
+    localStorage: {
+      getItem: () => JSON.stringify(stored.session),
+      setItem: (_key, value) => { stored.session = JSON.parse(value) }
+    }
+  })
+  const store = createStore(createLoadedSession())
+  const router = createRouter()
+  const navigation = {
+    ...createNavigation(store, true),
+    projectRoute: async route => { router.currentRoute.value = route },
+    restoreScroll() {}
+  }
+  const createService = () => {
+    const service = new CapacitorTabService(router, store, navigation)
+    t.after(() => service.dispose())
+    return service
+  }
+  return { stored, store, router, navigation, createService }
 }
 
 function createLoadedSession () {
@@ -455,157 +481,114 @@ test('mobile closes tabs opened from one page in turn, then returns to that page
 })
 
 for (const behavior of ['loadAllTabs', 'restoreTabLoadState', 'loadLastActiveTab', 'emptySession']) {
-  test(`mobile startup applies ${behavior}`, async () => {
+  test(`mobile startup applies ${behavior}`, async t => {
     const session = unloadCapacitorTab(createThreeTabSession(), 'tab-c')
-    const persisted = {
+    const { stored, store, createService } = createSavedServices(t, {
       ...session,
       tabs: session.tabs.map(({ loadState, ...tab }) => ({ ...tab, isUnloaded: loadState === 'unloaded' })),
-    }
-    const previousStorage = globalThis.localStorage
-    let saved
-    globalThis.localStorage = {
-      getItem: () => JSON.stringify(saved ?? persisted),
-      setItem: (_key, value) => { saved = JSON.parse(value) },
-    }
-    const store = createStore(createLoadedSession())
+    })
     store.getters.getStartupBehavior = behavior
     store.getters.getLandingPage = 'subscriptions'
-    store.subscribe = () => () => {}
-    const router = createRouter()
-    router.afterEach = () => () => {}
-    const navigation = createNavigation(store, true)
-    navigation.projectRoute = async route => { router.currentRoute.value = route }
-    navigation.restoreScroll = () => {}
-    const service = new CapacitorTabService(router, store, navigation)
-    try {
-      await service.initialize({ path: '/', fullPath: '/' })
-      if (behavior === 'emptySession') {
-        assert.equal(store.getters.getTabs.length, 1)
-        assert.equal(store.getters.getActiveTab.route.fullPath, '/subscriptions')
-        assert.equal(store.getters.getClosedTabs.length, 0)
-      } else {
-        assert.equal(store.getters.getActiveTabId, 'tab-b')
-        assert.deepEqual(store.getters.getTabs.map(tab => tab.loadState), {
-          loadAllTabs: ['mounting', 'mounting', 'mounting'],
-          restoreTabLoadState: ['mounting', 'mounting', 'unloaded'],
-          loadLastActiveTab: ['unloaded', 'mounting', 'unloaded'],
-        }[behavior])
-        assert.deepEqual(saved.tabs.map(tab => tab.isUnloaded), store.getters.getTabs.map(tab => tab.isUnloaded))
-        store.getters.getNewTabPosition = 'afterCurrentInOrder'
-        const first = await service.createTab(WATCH_ROUTE, '', false)
-        const second = await service.createTab(WATCH_ROUTE, '', false)
-        service.persist()
-        service.dispose()
-        await service.initialize(HOME_ROUTE)
-        const third = await service.createTab(WATCH_ROUTE, '', false)
-        assert.deepEqual(store.getters.getTabs.map(tab => tab.id), ['tab-a', 'tab-b', first, second, third, 'tab-c'])
-      }
-    } finally {
+    const service = createService()
+    await service.initialize({ path: '/', fullPath: '/' })
+    if (behavior === 'emptySession') {
+      assert.equal(store.getters.getTabs.length, 1)
+      assert.equal(store.getters.getActiveTab.route.fullPath, '/subscriptions')
+      assert.equal(store.getters.getClosedTabs.length, 0)
+    } else {
+      assert.equal(store.getters.getActiveTabId, 'tab-b')
+      assert.deepEqual(store.getters.getTabs.map(tab => tab.loadState), {
+        loadAllTabs: ['mounting', 'mounting', 'mounting'],
+        restoreTabLoadState: ['mounting', 'mounting', 'unloaded'],
+        loadLastActiveTab: ['unloaded', 'mounting', 'unloaded'],
+      }[behavior])
+      assert.deepEqual(stored.session.tabs.map(tab => tab.isUnloaded), store.getters.getTabs.map(tab => tab.isUnloaded))
+      store.getters.getNewTabPosition = 'afterCurrentInOrder'
+      const first = await service.createTab(WATCH_ROUTE, '', false)
+      const second = await service.createTab(WATCH_ROUTE, '', false)
+      service.persist()
       service.dispose()
-      globalThis.localStorage = previousStorage
+      await service.initialize(HOME_ROUTE)
+      const third = await service.createTab(WATCH_ROUTE, '', false)
+      assert.deepEqual(store.getters.getTabs.map(tab => tab.id), ['tab-a', 'tab-b', first, second, third, 'tab-c'])
     }
   })
 }
 
 for (const rememberHistory of [true, false, undefined]) {
-  test(`mobile navigation history persistence honors ${rememberHistory ?? 'the default'}`, async () => {
+  test(`mobile navigation history persistence honors ${rememberHistory ?? 'the default'}`, async t => {
     const history = [HOME_ROUTE, WATCH_ROUTE, { path: '/history', fullPath: '/history' }]
       .map((route, index) => ({ route, title: route.fullPath, scroll: { left: 0, top: index * 100 } }))
     const tab = { ...createCapacitorTab(WATCH_ROUTE, 'Video', 'tab-a'), history, historyIndex: 1 }
-    let saved = { tabs: [tab], closedTabs: [{ ...tab, id: 'closed-tab' }], activeTabId: tab.id }
-    const previousStorage = globalThis.localStorage
-    globalThis.localStorage = {
-      getItem: () => JSON.stringify(saved),
-      setItem: (_key, value) => { saved = JSON.parse(value) },
-    }
-    const store = createStore(createLoadedSession())
+    const { stored, store, createService } = createSavedServices(t, {
+      tabs: [tab], closedTabs: [{ ...tab, id: 'closed-tab' }], activeTabId: tab.id
+    })
     store.getters.getRememberTabNavigationHistory = rememberHistory
-    const router = createRouter()
-    router.afterEach = () => () => {}
-    const navigation = createNavigation(store, true)
-    navigation.projectRoute = async route => { router.currentRoute.value = route }
-    navigation.restoreScroll = () => {}
-    const service = new CapacitorTabService(router, store, navigation)
-    try {
-      await service.initialize(HOME_ROUTE)
-      for (const restored of [store.getters.getActiveTab, store.getters.getClosedTabs[0]]) {
-        assert.equal(restored.history.length, rememberHistory === true ? 3 : 1)
-        assert.equal(restored.historyIndex, rememberHistory === true ? 1 : 0)
-        assert.equal(restored.route.fullPath, WATCH_ROUTE.fullPath)
+    const service = createService()
+    await service.initialize(HOME_ROUTE)
+    for (const restored of [store.getters.getActiveTab, store.getters.getClosedTabs[0]]) {
+      assert.equal(restored.history.length, rememberHistory === true ? 3 : 1)
+      assert.equal(restored.historyIndex, rememberHistory === true ? 1 : 0)
+      assert.equal(restored.route.fullPath, WATCH_ROUTE.fullPath)
+    }
+    for (const persisted of [...stored.session.tabs, ...stored.session.closedTabs]) {
+      assert.equal(Object.hasOwn(persisted, 'history'), rememberHistory === true)
+      assert.equal(Object.hasOwn(persisted, 'historyIndex'), rememberHistory === true)
+    }
+    if (rememberHistory === true) {
+      assert.equal(store.getters.getActiveTab.history[1].scroll.top, 100)
+      store.commit('setRememberTabNavigationHistory', false)
+      for (const persisted of [...stored.session.tabs, ...stored.session.closedTabs]) {
+        assert.equal(Object.hasOwn(persisted, 'history'), false)
+        assert.equal(Object.hasOwn(persisted, 'historyIndex'), false)
       }
-      for (const persisted of [...saved.tabs, ...saved.closedTabs]) {
-        assert.equal(Object.hasOwn(persisted, 'history'), rememberHistory === true)
-        assert.equal(Object.hasOwn(persisted, 'historyIndex'), rememberHistory === true)
-      }
-      if (rememberHistory === true) {
-        assert.equal(store.getters.getActiveTab.history[1].scroll.top, 100)
-        store.commit('setRememberTabNavigationHistory', false)
-        for (const persisted of [...saved.tabs, ...saved.closedTabs]) {
-          assert.equal(Object.hasOwn(persisted, 'history'), false)
-          assert.equal(Object.hasOwn(persisted, 'historyIndex'), false)
-        }
-        // Turning persistence off must leave in-session back/forward navigation intact.
-        assert.equal(store.getters.getActiveTab.history.length, 3)
-        store.commit('setRememberTabNavigationHistory', true)
-        assert.equal(saved.tabs[0].history.length, 3)
-        assert.equal(saved.closedTabs[0].history.length, 3)
-      }
-    } finally {
-      service.dispose()
-      globalThis.localStorage = previousStorage
+      // Turning persistence off must leave in-session back/forward navigation intact.
+      assert.equal(store.getters.getActiveTab.history.length, 3)
+      store.commit('setRememberTabNavigationHistory', true)
+      assert.equal(stored.session.tabs[0].history.length, 3)
+      assert.equal(stored.session.closedTabs[0].history.length, 3)
     }
   })
 }
 
 for (const existingLanding of [false, true]) {
-  test(`mobile landing-page startup ${existingLanding ? 'reuses' : 'adds'} the landing tab and unloads the previous active tab`, async () => {
+  test(`mobile landing-page startup ${existingLanding ? 'reuses' : 'adds'} the landing tab and unloads the previous active tab`, async t => {
     const session = createThreeTabSession()
-    const persisted = {
+    const { store, createService } = createSavedServices(t, {
       ...session,
       tabs: session.tabs.map(tab => ({ ...tab, isUnloaded: false })),
-    }
-    const previousStorage = globalThis.localStorage
-    globalThis.localStorage = { getItem: () => JSON.stringify(persisted), setItem() {} }
-    const store = createStore(createLoadedSession())
+    })
     store.getters.getStartupBehavior = 'loadLandingPage'
     store.getters.getLandingPage = existingLanding ? 'home' : 'subscriptions'
-    const router = createRouter()
-    router.afterEach = () => () => {}
-    const navigation = createNavigation(store, true)
-    navigation.projectRoute = async route => { router.currentRoute.value = route }
-    navigation.restoreScroll = () => {}
-    const service = new CapacitorTabService(router, store, navigation)
-    try {
-      await service.initialize({ path: '/', fullPath: '/' })
-      assert.equal(store.getters.getTabs.length, existingLanding ? 3 : 4)
-      assert.equal(store.getters.getActiveTab.route.path, existingLanding ? '/home' : '/subscriptions')
-      assert.equal(store.getters.getActiveTab.loadState, 'mounting')
-      if (existingLanding) assert.equal(store.getters.getActiveTabId, 'tab-a')
-      assert.ok(store.getters.getTabs.filter(tab => tab.id !== store.getters.getActiveTabId).every(tab => tab.loadState === 'unloaded'))
-    } finally {
-      service.dispose()
-      globalThis.localStorage = previousStorage
-    }
+    const service = createService()
+    await service.initialize({ path: '/', fullPath: '/' })
+    assert.equal(store.getters.getTabs.length, existingLanding ? 3 : 4)
+    assert.equal(store.getters.getActiveTab.route.path, existingLanding ? '/home' : '/subscriptions')
+    assert.equal(store.getters.getActiveTab.loadState, 'mounting')
+    if (existingLanding) assert.equal(store.getters.getActiveTabId, 'tab-a')
+    assert.ok(store.getters.getTabs.filter(tab => tab.id !== store.getters.getActiveTabId).every(tab => tab.loadState === 'unloaded'))
   })
 }
 
-test('tab mutation bursts produce one deferred session write and dispose flushes it', async t => {
-  const store = createStore(createLoadedSession())
-  const router = createRouter()
-  router.afterEach = () => () => {}
-  const navigation = createNavigation(store, true)
+test('session writes wait out a burst of changes, skip transient tab state, and are flushed on dispose', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const { store, createService } = createSavedServices(t, null)
   const saved = []
   t.mock.method(localStorage, 'setItem', (_key, value) => saved.push(JSON.parse(value)))
-  localStorage.getItem = () => null
-  t.mock.timers.enable({ apis: ['setTimeout'] })
-  const service = new CapacitorTabService(router, store, navigation)
+  const service = createService()
   await service.initialize(HOME_ROUTE)
   saved.length = 0
   service.setPinned(store.getters.getActiveTabId, true)
+  t.mock.timers.tick(20)
   service.setPinned(store.getters.getActiveTabId, false)
   assert.equal(saved.length, 0)
-  t.mock.timers.tick(250)
+  t.mock.timers.tick(230)
   assert.equal(saved.length, 1)
+  assert.equal(saved[0].tabs[0].isPinned, false)
+  store.runtime.tabs[0].isPlaying = true
+  service.schedulePersistence()
+  t.mock.timers.tick(250)
+  assert.equal(saved.length, 1, 'runtime-only state does not write localStorage')
   service.setPinned(store.getters.getActiveTabId, true)
   service.dispose()
   assert.equal(saved.length, 2)
@@ -615,18 +598,15 @@ test('tab mutation bursts produce one deferred session write and dispose flushes
 })
 
 test('the mobile tab budget protects pinned tabs, entered forms, editing and playback', t => {
-  const originalDocument = globalThis.document
-  globalThis.document = {
-    querySelectorAll: () => [{
-      dataset: { tabId: 'browse-2' },
-      querySelector: () => null,
-      querySelectorAll: () => [{ type: 'text', value: 'Unsaved draft', defaultValue: '' }],
-    }],
-    removeEventListener() {},
-  }
-  t.after(() => {
-    if (originalDocument === undefined) delete globalThis.document
-    else globalThis.document = originalDocument
+  stubGlobals(t, {
+    document: {
+      querySelectorAll: () => [{
+        dataset: { tabId: 'browse-2' },
+        querySelector: () => null,
+        querySelectorAll: () => [{ type: 'text', value: 'Unsaved draft', defaultValue: '' }],
+      }],
+      removeEventListener() {},
+    }
   })
   let session = createLoadedSession()
   for (let index = 0; index < 6; index++) {
@@ -674,21 +654,12 @@ test('memory pressure unloads the oldest background tabs, including pinned and p
 })
 
 test('hiding the app flushes a pending session save immediately', async t => {
-  const originalDocument = globalThis.document
-  const document = new EventTarget()
-  document.hidden = false
-  globalThis.document = document
-  t.after(() => {
-    if (originalDocument === undefined) delete globalThis.document
-    else globalThis.document = originalDocument
-  })
-  const store = createStore(createLoadedSession())
-  const router = createRouter()
-  router.afterEach = () => () => {}
-  localStorage.getItem = () => null
+  const document = Object.assign(new EventTarget(), { hidden: false })
+  stubGlobals(t, { document })
+  const { store, createService } = createSavedServices(t, null)
   const write = t.mock.method(localStorage, 'setItem')
   t.mock.timers.enable({ apis: ['setTimeout'] })
-  const service = new CapacitorTabService(router, store, createNavigation(store, true))
+  const service = createService()
   await service.initialize(HOME_ROUTE)
   const before = write.mock.callCount()
   service.setPinned(store.getters.getActiveTabId, true)
@@ -701,69 +672,28 @@ test('hiding the app flushes a pending session save immediately', async t => {
   assert.equal(write.mock.callCount(), before + 1)
 })
 
-test('mobile session writes coalesce across tasks and skip transient tab state', async t => {
-  t.mock.timers.enable({ apis: ['setTimeout'] })
-  const writes = []
-  t.mock.method(globalThis.localStorage, 'setItem', (_key, value) => writes.push(JSON.parse(value)))
-  const store = createStore(createLoadedSession())
-  const service = new CapacitorTabService(createRouter(), store, createNavigation(store, true))
-  t.after(() => service.dispose())
-  service.persist()
-  writes.length = 0
-  store.runtime.tabs[0].title = 'First'
-  service.schedulePersistence()
-  t.mock.timers.tick(20)
-  store.runtime.tabs[0].title = 'Final'
-  service.schedulePersistence()
-  assert.equal(writes.length, 0)
-  t.mock.timers.tick(230)
-  assert.equal(writes.length, 1)
-  assert.equal(writes[0].tabs[0].title, 'Final')
-  store.runtime.tabs[0].isPlaying = true
-  service.schedulePersistence()
-  t.mock.timers.tick(250)
-  assert.equal(writes.length, 1, 'runtime-only state does not write localStorage')
-  store.runtime.tabs[0].title = 'Flushed on hide'
-  service.schedulePersistence()
-  service.flushOnPageHide()
-  assert.equal(writes.length, 2)
-  t.mock.timers.tick(250)
-  assert.equal(writes.length, 2)
-})
-
 for (const behavior of ['loadLastActiveTab', 'loadLandingPage']) {
   test(`disabled mobile tabs show a single page with ${behavior} and keep the others across restarts`, async t => {
-    let saved = createThreeTabSession()
+    const saved = createThreeTabSession()
     saved.closedTabs = [createCapacitorTab(WATCH_ROUTE, 'Closed video', 'closed')]
     const ids = saved.tabs.map(tab => tab.id)
     const activeId = saved.activeTabId
     let shownPath = saved.tabs.find(tab => tab.id === activeId).route.fullPath
-    const storage = globalThis.localStorage
-    globalThis.localStorage = {
-      getItem: () => JSON.stringify(saved),
-      setItem: (_key, value) => { saved = JSON.parse(value) }
-    }
-    t.after(() => { globalThis.localStorage = storage })
-    const store = createStore(createLoadedSession())
+    const { stored, store, router, createService } = createSavedServices(t, saved)
     store.getters.getEnableMobileTabs = false
     store.getters.getStartupBehavior = behavior
     store.getters.getLandingPage = 'subscriptions'
-    const router = createRouter()
-    router.afterEach = () => () => {}
-    const navigation = createNavigation(store, true)
-    navigation.projectRoute = async route => { router.currentRoute.value = route }
-    navigation.restoreScroll = () => {}
     let service
     for (let start = 0; start < 2; start++) {
-      service = new CapacitorTabService(router, store, navigation)
+      service = createService()
       await service.initialize({ path: '/', fullPath: '/' })
       assert.deepEqual(store.getters.getTabs.map(tab => tab.id), [activeId])
       assert.equal(store.getters.getActiveTab.route.fullPath, behavior === 'loadLandingPage' ? '/subscriptions' : shownPath)
       assert.equal(store.getters.getClosedTabs.length, 0)
       // The saved session keeps the hidden tabs, and a landing page adds none
-      assert.deepEqual(saved.tabs.map(tab => tab.id), ids)
-      assert.equal(saved.activeTabId, activeId)
-      assert.deepEqual(saved.closedTabs.map(tab => tab.id), ['closed'])
+      assert.deepEqual(stored.session.tabs.map(tab => tab.id), ids)
+      assert.equal(stored.session.activeTabId, activeId)
+      assert.deepEqual(stored.session.closedTabs.map(tab => tab.id), ['closed'])
       assert.deepEqual(service.hiddenTabs.map(tab => tab.id), ids.filter(id => id !== activeId))
       if (start === 1) break
       // Another page is open when the app closes
@@ -774,7 +704,6 @@ for (const behavior of ['loadLastActiveTab', 'loadLandingPage']) {
       service.schedulePersistence()
       service.dispose()
     }
-    t.after(() => service.dispose())
     assert.equal(await service.createTab(WATCH_ROUTE), null)
     assert.equal(await service.createTab(WATCH_ROUTE, 'Background video', false), null)
     assert.equal(await service.duplicateTab(store.getters.getActiveTabId), null)
@@ -795,25 +724,13 @@ for (const behavior of ['loadLastActiveTab', 'loadLandingPage']) {
 }
 
 test('re-enabling mobile tabs restores the previous tabs', async t => {
-  const storage = globalThis.localStorage
-  let saved = createThreeTabSession()
+  const saved = createThreeTabSession()
   saved.tabs[1].isPinned = true
   saved.tabs.unshift(saved.tabs.splice(1, 1)[0])
   saved.closedTabs = [createCapacitorTab(WATCH_ROUTE, 'Closed video', 'closed')]
-  globalThis.localStorage = {
-    getItem: () => JSON.stringify(saved),
-    setItem: (_key, value) => { saved = JSON.parse(value) }
-  }
-  t.after(() => { globalThis.localStorage = storage })
-  const store = createStore(createLoadedSession())
+  const { stored, store, router, createService } = createSavedServices(t, saved)
   store.getters.getRememberTabNavigationHistory = true
-  const router = createRouter()
-  router.afterEach = () => () => {}
-  const navigation = createNavigation(store, true)
-  navigation.projectRoute = async route => { router.currentRoute.value = route }
-  navigation.restoreScroll = () => {}
-  const service = new CapacitorTabService(router, store, navigation)
-  t.after(() => service.dispose())
+  const service = createService()
   await service.initialize(HOME_ROUTE)
   const ids = store.getters.getTabs.map(tab => tab.id)
   const activeId = store.getters.getActiveTabId
@@ -821,8 +738,8 @@ test('re-enabling mobile tabs restores the previous tabs', async t => {
   for (let cycle = 0; cycle < 2; cycle++) {
     store.commit('setEnableMobileTabs', false)
     assert.deepEqual(store.getters.getTabs.map(tab => tab.id), [activeId])
-    assert.deepEqual(saved.tabs.map(tab => tab.id), ids)
-    assert.deepEqual(saved.closedTabs.map(tab => tab.id), ['closed'])
+    assert.deepEqual(stored.session.tabs.map(tab => tab.id), ids)
+    assert.deepEqual(stored.session.closedTabs.map(tab => tab.id), ['closed'])
     const current = service.currentSession()
     const tab = current.tabs[0]
     const route = router.resolve(cycle === 0 ? '/stats' : '/history')
@@ -839,7 +756,7 @@ test('re-enabling mobile tabs restores the previous tabs', async t => {
     assert.equal(store.getters.getActiveTab.isPinned, true)
     assert.ok(store.getters.getTabs.filter(tab => tab.id !== activeId).every(tab => tab.loadState === 'unloaded'))
     assert.deepEqual(store.getters.getClosedTabs.map(tab => tab.id), ['closed'])
-    assert.deepEqual(saved.tabs.map(tab => tab.id), ids)
+    assert.deepEqual(stored.session.tabs.map(tab => tab.id), ids)
   }
 
   // Also after a restart, with the page and history the shown tab had then
@@ -847,8 +764,7 @@ test('re-enabling mobile tabs restores the previous tabs', async t => {
   const visited = () => store.getters.getActiveTab.history.map(({ route, scroll }) => [route.fullPath, scroll.top])
   const history = visited()
   service.dispose()
-  const restarted = new CapacitorTabService(router, store, navigation)
-  t.after(() => restarted.dispose())
+  const restarted = createService()
   await restarted.initialize(HOME_ROUTE)
   assert.deepEqual(store.getters.getTabs.map(tab => tab.id), [activeId])
   store.commit('setEnableMobileTabs', true)
@@ -859,15 +775,8 @@ test('re-enabling mobile tabs restores the previous tabs', async t => {
 })
 
 test('disabling mobile tabs preserves the presented page and history during a pending activation', async t => {
-  const store = createStore(createLoadedSession())
-  const router = createRouter()
-  router.afterEach = () => () => {}
-  const storage = globalThis.localStorage
-  globalThis.localStorage = { getItem: () => null, setItem() {} }
-  t.after(() => { globalThis.localStorage = storage })
-  const navigation = createNavigation(store, true)
-  const service = new CapacitorTabService(router, store, navigation)
-  t.after(() => service.dispose())
+  const { store, navigation, createService } = createSavedServices(t, null)
+  const service = createService()
   await service.initialize(HOME_ROUTE)
   const presented = store.getters.getActiveTab
   const history = presented.history
