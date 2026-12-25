@@ -5,12 +5,12 @@ import {
   AndroidSubscriptionRefreshIncompleteError,
   AndroidSubscriptionRefreshPayloadError,
   createAndroidSubscriptionRefreshConfiguration,
-  createSubscriptionRefreshStartController,
   createSubscriptionRefreshStartGuard,
   importAndroidSubscriptionRefreshChannelResults,
   normalizeAndroidSubscriptionRefreshPayload,
   processAndroidSubscriptionRefreshChannelResult,
 } from '../../src/renderer/helpers/androidSubscriptionRefreshData.js'
+import { createSubscriptionRefreshStartController } from '../../src/renderer/helpers/androidSubscriptionRefreshStart.js'
 
 test('a completed refresh cannot become active after its start await resumes', async () => {
   const guard = createSubscriptionRefreshStartGuard()

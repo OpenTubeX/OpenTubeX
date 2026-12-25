@@ -243,9 +243,7 @@ export function useAppTheme({ store }) {
       return
     }
     const appearance = (dark) => {
-      const theme = baseTheme.value === 'system'
-        ? (dark ? store.getters.getSystemDarkTheme : store.getters.getSystemLightTheme)
-        : baseTheme.value
+      const theme = dark ? darkTheme : lightTheme
       const seed = store.getters.getMaterialSeedColor
       const background = getThemeBackground(theme, store.getters.getCustomThemes, dark, seed)
       const primary = getThemePrimaryColor(

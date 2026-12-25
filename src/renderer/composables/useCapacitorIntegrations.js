@@ -188,15 +188,11 @@ export function useCapacitorIntegrations({
       }
       return handleYoutubeLink(target, { doCreateNewTab })
     }
-    const backButtonHandlePromise = Capacitor.getPlatform() === 'android'
-      ? CapacitorApp.addListener('backButton', handleAndroidBack)
-      : Promise.resolve(null)
     const isAndroidPlatform = Capacitor.getPlatform() === 'android'
     // Register independent Capacitor plugin listeners concurrently instead of
     // serializing each bridge round-trip before the first frame renders.
     let launchUrl = null
     let retainedLaunchUrl = null
-    let receivedAppState = false
     let backgroundStateTimeout = null
     let appStateVersion = 0
 
@@ -230,17 +226,15 @@ export function useCapacitorIntegrations({
       appStateHandle,
       appState,
     ] = await Promise.all([
-      backButtonHandlePromise,
-      isAndroidPlatform
-        ? initializeAndroidBack({
-            back: handleAndroidBack,
-            getPreview: getAndroidBackPreview,
-            shouldIntercept: shouldInterceptAndroidBack
-          }).catch(error => {
-            console.error('Unable to enable predictive back', error)
-            return null
-          })
-        : Promise.resolve(null),
+      isAndroidPlatform ? CapacitorApp.addListener('backButton', handleAndroidBack) : null,
+      initializeAndroidBack({
+        back: handleAndroidBack,
+        getPreview: getAndroidBackPreview,
+        shouldIntercept: shouldInterceptAndroidBack
+      }).catch(error => {
+        console.error('Unable to enable predictive back', error)
+        return null
+      }),
       urlHandlePromise,
       AppShortcuts.addListener('click', async ({ shortcutId }) => {
         // A shortcut that launched the app arrives before the saved tabs are
@@ -276,7 +270,6 @@ export function useCapacitorIntegrations({
       }),
       CapacitorApp.addListener('appStateChange', ({ isActive }) => {
         if (isAndroidPlatform) setAndroidAppActive(isActive)
-        receivedAppState = true
         appStateVersion += 1
         const version = appStateVersion
         playbackScreenWake?.setAppActive(isActive)
@@ -349,7 +342,7 @@ export function useCapacitorIntegrations({
     })
     const handleTaskRemoved = () => tabMediaCoordinator.pauseAll()
     window.addEventListener('opentubex:android-task-removed', handleTaskRemoved)
-    if (!receivedAppState) {
+    if (appStateVersion === 0) {
       if (isAndroidPlatform) setAndroidAppActive(appState.isActive)
       playbackScreenWake?.setAppActive(appState.isActive)
       setAndroidAppVisible(appState.isActive)

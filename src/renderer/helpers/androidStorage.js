@@ -180,14 +180,11 @@ const LIBRARY_CATEGORIES = {
 }
 
 /**
- * Sums the library database files by storage usage key. Without file sizes,
- * which builds before them did not report, every key is unknown.
- * @param {Record<string, unknown> | undefined} files sizes by file name
+ * Sums the library database files by storage usage key.
+ * @param {Record<string, unknown>} files sizes by file name
  */
 export function libraryStorageUsage(files) {
-  const known = files !== null && typeof files === 'object'
-  const usage = Object.fromEntries(Object.values(LIBRARY_CATEGORIES).map(key => [key, known ? 0 : null]))
-  if (!known) return usage
+  const usage = Object.fromEntries(Object.values(LIBRARY_CATEGORIES).map(key => [key, 0]))
   for (const [name, bytes] of Object.entries(files)) {
     const key = LIBRARY_CATEGORIES[LIBRARY_FILE.exec(name)?.[1]]
     if (key && storageBytes(bytes) !== null) usage[key] += bytes
@@ -232,9 +229,7 @@ export async function getAndroidStorageUsage() {
     webViewData: storageBytes(result.webViewDataBytes),
     indexedDbSubscriptionCache,
     ...libraryUsage,
-    subscriptionCache: indexedDbSubscriptionCache !== null && libraryUsage.feedCache !== null
-      ? indexedDbSubscriptionCache + libraryUsage.feedCache
-      : null,
+    subscriptionCache: indexedDbSubscriptionCache === null ? null : indexedDbSubscriptionCache + libraryUsage.feedCache,
   }
 }
 

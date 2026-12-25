@@ -90,8 +90,6 @@ export function createSubscriptionRefreshStartGuard() {
   }
 }
 
-export { createSubscriptionRefreshStartController } from './androidSubscriptionRefreshStart.js'
-
 /**
  * Builds the renderer-to-native snapshot used by closed-app Android workers
  * and the desktop background refresh. The native side receives channel IDs
