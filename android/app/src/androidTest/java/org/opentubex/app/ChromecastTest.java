@@ -457,27 +457,33 @@ public class ChromecastTest {
         }
     }
 
-    @Test public void abandonedBlockingReloadCancelsItsUpstreamCall() throws Exception {
-        CountDownLatch started = new CountDownLatch(1);
-        CompletableFuture<Boolean> cancelled = new CompletableFuture<>();
-        var upstream = new okhttp3.OkHttpClient.Builder().addInterceptor(chain -> {
-            started.countDown();
-            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
-            while (!chain.call().isCanceled() && System.nanoTime() < deadline) {
-                try { Thread.sleep(10); } catch (InterruptedException error) { Thread.currentThread().interrupt(); break; }
+    @Test public void abandonedRequestsCancelTheirUpstreamCall() throws Exception {
+        // Blocking reloads and converted captions, which write nothing to the receiver while they wait
+        for (String[] media : new String[][]{
+            {"https://8.8.8.8/live.m3u8", "application/x-mpegurl", "?_HLS_msn=100"},
+            {"https://8.8.8.8/api/timedtext?kind=asr&fmt=srt", "text/vtt", ""}
+        }) {
+            CountDownLatch started = new CountDownLatch(1);
+            CompletableFuture<Boolean> cancelled = new CompletableFuture<>();
+            var upstream = new okhttp3.OkHttpClient.Builder().addInterceptor(chain -> {
+                started.countDown();
+                long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+                while (!chain.call().isCanceled() && System.nanoTime() < deadline) {
+                    try { Thread.sleep(10); } catch (InterruptedException error) { Thread.currentThread().interrupt(); break; }
+                }
+                cancelled.complete(chain.call().isCanceled());
+                throw new java.io.IOException("Receiver abandoned the request");
+            }).build();
+            try (CastMediaServer server = new CastMediaServer("127.0.0.1", "127.0.0.1", "test-token", null, event -> {}, upstream)) {
+                JSArray resources = new JSArray();
+                resources.put(resource(0, media[0], media[1]));
+                server.register(resources);
+                try (Socket receiver = new Socket("127.0.0.1", Integer.parseInt(server.origin().split(":")[2]))) {
+                    receiver.getOutputStream().write(("GET /test-token/0/media" + media[2] + " HTTP/1.1\r\nHost: localhost\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
+                    assertTrue(started.await(2, TimeUnit.SECONDS));
+                }
+                assertTrue(media[1] + ": abandoned request must release its upstream request", cancelled.get(4, TimeUnit.SECONDS));
             }
-            cancelled.complete(chain.call().isCanceled());
-            throw new java.io.IOException("Receiver abandoned reload");
-        }).build();
-        try (CastMediaServer server = new CastMediaServer("127.0.0.1", "127.0.0.1", "test-token", null, event -> {}, upstream)) {
-            JSArray resources = new JSArray();
-            resources.put(resource(0, "https://8.8.8.8/live.m3u8", "application/x-mpegurl"));
-            server.register(resources);
-            try (Socket receiver = new Socket("127.0.0.1", Integer.parseInt(server.origin().split(":")[2]))) {
-                receiver.getOutputStream().write("GET /test-token/0/media?_HLS_msn=100 HTTP/1.1\r\nHost: localhost\r\n\r\n".getBytes(StandardCharsets.US_ASCII));
-                assertTrue(started.await(2, TimeUnit.SECONDS));
-            }
-            assertTrue("Abandoned reload must release its upstream request", cancelled.get(4, TimeUnit.SECONDS));
         }
     }
 

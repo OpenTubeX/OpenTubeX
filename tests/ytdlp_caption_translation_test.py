@@ -204,7 +204,7 @@ class CaptionTranslationTest(unittest.TestCase):
 <p t="1000" d="4000" w="1"><s ac="0">first</s><s t="500" ac="0"> &lt;line&gt;</s></p>
 <p t="2990" w="1" a="1">
 </p>
-<p t="3000" d="3000" w="1"><s ac="0">second</s></p>
+<p t="3000" d="3000" w="1"><s ac="0">second</s><s t="2500" ac="0"> line</s></p>
 <p t="60000" d="2000" w="1">[Music]</p>
 </body></timedtext>'''
         url = URL.replace('&tlang=de', '').replace('fmt=srt', 'fmt=vtt')
@@ -219,7 +219,7 @@ class CaptionTranslationTest(unittest.TestCase):
                     'WEBVTT', '',
                     '00:00:01.000 --> 00:00:03.000', 'first<00:00:01.500><c> &lt;line&gt;</c>', '',
                     '00:00:03.000 --> 00:00:05.000', 'first &lt;line&gt;', 'second', '',
-                    '00:00:05.000 --> 00:00:06.000', 'second', '',
+                    '00:00:05.000 --> 00:00:06.000', 'second<00:00:05.500><c> line</c>', '',
                     '00:01:00.000 --> 00:01:02.000', '[Music]', '']))
 
         # yt-dlp downloads YouTube's WebVTT when that fails

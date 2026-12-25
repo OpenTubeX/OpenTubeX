@@ -145,18 +145,20 @@ def automatic_captions_to_vtt(text):
     lines = []
     for paragraph in ElementTree.fromstring(text).iter('p'):
         start = int(paragraph.get('t') or 0)
+        end = start + int(paragraph.get('d') or 0)
         words = [(start, escape(paragraph.text or ''))]
-        words += [(start + int(word.get('t') or 0), escape(word.text or '')) for word in paragraph]
+        words += [(min(start + int(word.get('t') or 0), end - 1), escape(word.text or '')) for word in paragraph]
         plain = ''.join(word for _, word in words)
         # Paragraphs with only a line break scroll the lines
         if plain.strip():
-            lines.append({'start': start, 'end': start + int(paragraph.get('d') or 0), 'plain': plain, 'words': words})
+            lines.append({'start': start, 'end': end, 'plain': plain, 'words': words})
 
     cues = []
 
     def add_cue(start, end, above, words):
         if end > start:
-            timed = ''.join(word if time <= start else f'<{time_of(time)}><c>{word}</c>' for time, word in words)
+            # Players ignore times outside of the cue, and the next cue has the later words
+            timed = ''.join(word if time <= start else f'<{time_of(time)}><c>{word}</c>' for time, word in words if time < end)
             cues.append(f'{time_of(start)} --> {time_of(end)}\n{above}{timed}\n')
 
     for index, line in enumerate(lines):

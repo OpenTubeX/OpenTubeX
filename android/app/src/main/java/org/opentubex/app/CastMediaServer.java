@@ -213,7 +213,7 @@ final class CastMediaServer implements AutoCloseable {
                     } catch (java.net.SocketTimeoutException expected) { /* Check request completion. */ }
                 }
             } catch (Exception error) { if (!finished.get()) call.cancel(); }
-        }, "OpenTubeX Cast blocking reload");
+        }, "OpenTubeX Cast receiver watcher");
         watcher.setDaemon(true);
         watcher.start();
         return watcher;
@@ -292,7 +292,8 @@ final class CastMediaServer implements AutoCloseable {
                 var deadline = candidates.length() > 1 && !blocking
                     ? deadlines.schedule(call::cancel, 5, TimeUnit.SECONDS) : null;
                 var finished = new java.util.concurrent.atomic.AtomicBoolean();
-                Thread watcher = blocking ? watchReceiver(socket, call, finished) : null;
+                // Neither writes to the receiver while it waits, so a failed write can't end the request when the receiver leaves.
+                Thread watcher = blocking || srt ? watchReceiver(socket, call, finished) : null;
                 try (Response response = call.execute()) {
                     if (deadline != null) deadline.cancel(false);
                     // Only the blocking header wait is extended, not body streaming.
@@ -315,7 +316,7 @@ final class CastMediaServer implements AutoCloseable {
                     }
                     StringBuilder headers = new StringBuilder("HTTP/1.1 " + response.code() + " OK\r\nContent-Type: " + type + "\r\n" + cors());
                     // Streams stay encoded, so retain the encoding and matching byte metadata, which converted captions don't share.
-                    for (String name : srt ? new String[]{"Date"} : new String[]{"Content-Encoding", "Content-Length", "Content-Range", "Accept-Ranges", "Date"}) {
+                    for (String name : srt && response.isSuccessful() ? new String[]{"Date"} : new String[]{"Content-Encoding", "Content-Length", "Content-Range", "Accept-Ranges", "Date"}) {
                         String value = name.equals("Content-Encoding") ? String.join(", ", response.headers(name)) : response.header(name);
                         if (value != null && !value.isEmpty()) headers.append(name).append(": ").append(value).append("\r\n");
                     }
