@@ -112,7 +112,8 @@ async function saveSubscription(queuedProfile, { id, name, thumbnail = null, han
   const profileIds = [profile._id]
   if (profile._id !== root._id && !isProfileSubscribed(root, id)) profileIds.push(root._id)
 
-  const saved = store.getters.getSubscribedChannelsById.get(id)
+  // Not from the active profile, which can be another one by now
+  const saved = root.subscriptions.find(channel => channel.id === id)
   const { feedTypes, notificationFeedTypes, showMembersOnly, showRefreshErrors, trackRemovedVideos, dailyVideoLimit } = settings ?? normalizeSubscriptionChannelSettings(saved)
   const channel = {
     id,

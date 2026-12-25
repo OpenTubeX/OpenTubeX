@@ -1504,6 +1504,8 @@ async function loadLinkPreview(queryText, signal) {
     )
     if (signal.aborted) return
     if (links.length >= 2) {
+      linkBatch = await import('../../helpers/linkBatch')
+      if (signal.aborted) return
       linkPreview.value = { queryText, links }
       return
     }
@@ -1550,19 +1552,25 @@ async function loadVideoLinkPreview(queryText, videoId, signal) {
 }
 
 /**
+ * Loaded before the actions show, so that they start with the profile, account
+ * and tab in use at the click.
+ * @type {typeof import('../../helpers/linkBatch') | null}
+ */
+let linkBatch = null
+
+/**
  * @param {'queue' | 'playlist' | 'subscribe' | 'save' | 'tabs'} action
  * @param {import('../../helpers/pastedLinks').PastedLink[]} links
  */
 async function runLinkBatchAction(action, links) {
   searchInput.value?.blur()
   if (phoneLayout.value) showSearchContainer.value = false
-  const batch = await import('../../helpers/linkBatch')
   const run = {
-    queue: batch.addLinkedVideosToQueue,
-    playlist: batch.addLinkedVideosToPlaylist,
-    subscribe: batch.subscribeToLinkedChannels,
-    save: batch.saveLinkedPlaylists,
-    tabs: batch.openLinksInTabs
+    queue: linkBatch.addLinkedVideosToQueue,
+    playlist: linkBatch.addLinkedVideosToPlaylist,
+    subscribe: linkBatch.subscribeToLinkedChannels,
+    save: linkBatch.saveLinkedPlaylists,
+    tabs: linkBatch.openLinksInTabs
   }[action]
   try {
     await run(links)
