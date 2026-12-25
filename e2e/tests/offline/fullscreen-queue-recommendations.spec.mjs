@@ -1,4 +1,4 @@
-import { test, expect, clickInFullscreen, setPlayerFullscreen, setWindowSize, openInterfaceCustomizer, expectOverlayScrollRange } from '../../helpers/app.mjs'
+import { test, expect, clickInFullscreen, setPlayerFullscreen, setWindowSize, openInterfaceCustomizer, expectOverlayScrollRange, setOnline } from '../../helpers/app.mjs'
 import { findWatchComponent, openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
@@ -354,10 +354,7 @@ test.describe('fullscreen queue and recommendations', () => {
       watch.localFilePlayback = false
       watch.$store.commit('setForbiddenTitles', JSON.stringify(['Cached recommendation']))
     })
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
-      window.dispatchEvent(new Event('offline'))
-    })
+    await setOnline(page, false)
     const player = page.locator('.ftVideoPlayer')
     await player.locator('video').evaluate(element => element.pause())
     await setPlayerFullscreen(page, true)
@@ -380,17 +377,11 @@ test.describe('fullscreen queue and recommendations', () => {
     await expect(dock.locator('.offlineDownloadRecommendation')).toHaveText(/Saved offline video/)
     await expectImagesLoaded(dock.locator('img:visible'))
     await expect(dock.locator('img:visible')).toHaveAttribute('src', 'https://i.ytimg.com/vi/offline0001/maxresdefault.jpg')
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true })
-      window.dispatchEvent(new Event('online'))
-    })
+    await setOnline(page, true)
     await expect(dock.getByRole('heading', { name: 'Up Next', exact: true })).toBeVisible()
     await expect(dock.getByText('Cached recommendation', { exact: true }).first()).toBeVisible()
     await expect(dock.locator('.offlineDownloadRecommendation')).toHaveCount(0)
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
-      window.dispatchEvent(new Event('offline'))
-    })
+    await setOnline(page, false)
     await expect(dock.locator('.offlineDownloadRecommendation')).toHaveText(/Saved offline video/)
     await watch.evaluate(component => { component.proxy.$store.commit('removeYtDlpDownload', 1) })
     await expect(action).toHaveCount(0)

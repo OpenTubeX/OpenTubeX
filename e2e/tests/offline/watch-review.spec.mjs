@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { dropInlineHandlerViolations, test, expect, repoRoot, setWindowSize } from '../../helpers/app.mjs'
+import { dropInlineHandlerViolations, test, expect, repoRoot, setWindowSize, setOnline } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { clickVideoAction, expectVideoAction, mockPlayableWatchPage, watchViewHandle, openVideoAtSize } from '../../helpers/watch.mjs'
 import { invidiousVideo } from '../../helpers/invidious.mjs'
@@ -41,18 +41,14 @@ test('offline format picker keeps local sources and restores network actions on 
       mode: 'video',
       files: [{ videoId: vm.videoId, path: '/offline-video.mp4' }]
     })
-    Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
-    window.dispatchEvent(new Event('offline'))
   })
+  await setOnline(page, false)
   const info = page.locator('.watchVideoInfo')
   await clickVideoAction(page, 'Change Media Formats')
   await expect(page.locator('.formatOption')).toHaveCount(1)
   await expect(page.locator('.formatOption')).toBeEnabled()
   await expect(page.locator('.engineSelector')).toHaveCount(0)
-  await page.evaluate(() => {
-    Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true })
-    window.dispatchEvent(new Event('online'))
-  })
+  await setOnline(page, true)
   await expect(page.locator('.formatOption')).toHaveCount(2)
   await expect(info.getByRole('button', { name: 'Download', exact: true })).toHaveCount(1)
   await expect(page.locator('.phoneCommentsButton')).toHaveCount(1)
@@ -67,10 +63,7 @@ test('disconnecting preserves cached end-screen recommendations and cancels thei
     vm.autoplayCountdown = { endsAt: Date.now() + 10_000, video: vm.recommendedVideos[0] }
   })
   await expect.poll(() => watch.evaluate(vm => vm.endScreenRecommendations.length)).toBe(1)
-  await page.evaluate(() => {
-    Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
-    window.dispatchEvent(new Event('offline'))
-  })
+  await setOnline(page, false)
   await expect.poll(() => watch.evaluate(vm => ({
     endScreenCount: vm.endScreenRecommendations.length,
     hasNextRecommendation: !!vm.nextRecommendedVideo,
@@ -187,10 +180,7 @@ test.describe('download opened without a connection', () => {
   test('collapses the offline page and restores metadata after reconnecting', { tag: '@scale' }, async ({ app, page }) => {
     await mockPlayableWatchPage(app, page, { captionVideoIds: ['jNQXAC9IVRw'] })
     await setWindowSize(app, page, { width: 480, height: 800 })
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
-      window.dispatchEvent(new Event('offline'))
-    })
+    await setOnline(page, false)
     await expect(page.locator('.connectionStatus')).toHaveText('Offline')
     await page.locator('.profileTrigger').click()
     await page.getByRole('dialog', { name: 'Quick settings' }).getByRole('button', { name: 'Downloads' }).click()
@@ -230,10 +220,7 @@ test.describe('download opened without a connection', () => {
     await watch.evaluate((vm, download) => vm.$store.commit('upsertYtDlpDownload', download), otherDownload)
     await expect(page.locator('.watchVideoRecommendations')).toContainText('Other saved video')
 
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true })
-      window.dispatchEvent(new Event('online'))
-    })
+    await setOnline(page, true)
     await expect(page.locator('.connectionStatus')).toHaveText('Back online')
     await expect(page.locator('.watchVideoRecommendations')).toBeVisible()
     await expect(page.locator('.watchVideoRecommendations')).not.toContainText('Other saved video')
@@ -248,10 +235,7 @@ test.describe('download opened without a connection', () => {
 
   test('lists downloads beyond the first twelve', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
-      window.dispatchEvent(new Event('offline'))
-    })
+    await setOnline(page, false)
     await expect(page.locator('.connectionStatus')).toHaveText('Offline')
     await page.locator('.profileTrigger').click()
     await page.getByRole('dialog', { name: 'Quick settings' }).getByRole('button', { name: 'Downloads' }).click()
@@ -293,9 +277,8 @@ test.describe('download opened without a connection', () => {
         store.dispatch('updateDefaultInvidiousInstance', 'https://invidious.test'),
         store.dispatch('updateHideChapters', true),
       ])
-      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
-      window.dispatchEvent(new Event('offline'))
     })
+    await setOnline(page, false)
     await expect(page.locator('.connectionStatus')).toHaveText('Offline')
     await page.locator('.profileTrigger').click()
     await page.getByRole('dialog', { name: 'Quick settings' }).getByRole('button', { name: 'Downloads' }).click()
@@ -304,10 +287,7 @@ test.describe('download opened without a connection', () => {
     const source = await video.evaluate(element => element.currentSrc)
     await expect(page.locator('.watchVideoRecommendations')).toContainText('Other saved video')
 
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true })
-      window.dispatchEvent(new Event('online'))
-    })
+    await setOnline(page, true)
     await expect(page.locator('.watchVideoRecommendations')).toContainText('Online suggestion')
     await expectVideoAction(page, /transcript/i)
     await expect(page.locator('.videoDescription .description')).toContainText('Restored Invidious description with a link.')
@@ -328,9 +308,8 @@ test.describe('download opened without a connection', () => {
         store.dispatch('updateDefaultInvidiousInstance', 'https://invidious.test'),
         store.dispatch('updateBackendFallback', true),
       ])
-      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
-      window.dispatchEvent(new Event('offline'))
     })
+    await setOnline(page, false)
     await expect(page.locator('.connectionStatus')).toHaveText('Offline')
     await page.locator('.profileTrigger').click()
     await page.getByRole('dialog', { name: 'Quick settings' }).getByRole('button', { name: 'Downloads' }).click()
@@ -339,10 +318,7 @@ test.describe('download opened without a connection', () => {
     const source = await video.evaluate(element => element.currentSrc)
     await expect(page.locator('.watchVideoRecommendations')).toContainText('Other saved video')
 
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true })
-      window.dispatchEvent(new Event('online'))
-    })
+    await setOnline(page, true)
     await expect(page.locator('.watchVideoRecommendations')).not.toContainText('Other saved video')
     await expectVideoAction(page, /transcript/i)
     expect(await video.evaluate((element, expectedSource) => element.isConnected && element.currentSrc === expectedSource, source)).toBe(true)
@@ -350,10 +326,7 @@ test.describe('download opened without a connection', () => {
 
   test('an offline suggestion opens its saved file', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
-      window.dispatchEvent(new Event('offline'))
-    })
+    await setOnline(page, false)
     await expect(page.locator('.connectionStatus')).toHaveText('Offline')
     await page.locator('.profileTrigger').click()
     await page.getByRole('dialog', { name: 'Quick settings' }).getByRole('button', { name: 'Downloads' }).click()

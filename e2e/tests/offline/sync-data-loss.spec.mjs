@@ -1,10 +1,7 @@
-import { test, expect, goToSettingsSection, readSettings, openNewWindowFromTabBar, setWindowSize, waitForAppReady, readSyncSnapshot } from '../../helpers/app.mjs'
+import { test, expect, goToSettingsSection, readSettings, openNewWindowFromTabBar, setWindowSize, waitForAppReady, readSyncSnapshot, setOnline } from '../../helpers/app.mjs'
 
 async function reconnect(page) {
-  await page.evaluate(() => {
-    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false })
-    window.dispatchEvent(new Event('offline'))
-  })
+  await setOnline(page, false)
   await expect(page.locator('.connectionStatus')).toContainText('Offline')
   await page.evaluate(() => {
     delete navigator.onLine

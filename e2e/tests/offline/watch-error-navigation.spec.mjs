@@ -1,17 +1,12 @@
-import crypto from 'node:crypto'
-import { readFile, readdir } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { gunzipSync } from 'node:zlib'
 
-import { abortUnmockedRequest, goTo, repoRoot, sel, test, expect, submitSearch } from '../../helpers/app.mjs'
-import { fixtureKey } from '../../helpers/innertube.mjs'
-import { demoPlayerResponse, routeWatchPageHtml } from '../../helpers/media.mjs'
+import { goTo, repoRoot, sel, test, expect, submitSearch } from '../../helpers/app.mjs'
+import { demoPlayerResponse } from '../../helpers/media.mjs'
 import { waitForPlayback } from '../../helpers/player.mjs'
-import { mockUnplayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { mockUnplayableWatchPage, mockWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { installFakeYtDlp } from '../../helpers/fake-yt-dlp.mjs'
 
-const fixtureDir = path.join(repoRoot, 'e2e', 'fixtures', 'innertube', 'watch', 'shows-video-metadata')
-const sharedDir = path.join(repoRoot, 'e2e', 'fixtures', 'innertube', 'shared')
 test.use({
   seed: {
     history: [{
@@ -33,11 +28,23 @@ test.use({
   }
 })
 
-async function fixture(dir, name) {
-  try {
-    return gunzipSync(await readFile(path.join(dir, name)))
-  } catch {
-    return null
+function removeVideoTitles(json) {
+  const primaryInfo = json.contents.twoColumnWatchNextResults.results.results.contents
+    .find((entry) => entry.videoPrimaryInfoRenderer)?.videoPrimaryInfoRenderer
+  if (primaryInfo) {
+    delete primaryInfo.title
+    delete primaryInfo.dateText
+    delete primaryInfo.relativeDateText
+  }
+  delete json.playerOverlays?.playerOverlayRenderer?.videoDetails?.playerOverlayVideoDetailsRenderer?.title
+  // The watch page also reads titles from the structured description.
+  for (const panel of json.engagementPanels ?? []) {
+    const items = panel.engagementPanelSectionListRenderer?.content
+      ?.structuredDescriptionContentRenderer?.items ?? []
+    for (const item of items) {
+      delete item.videoDescriptionHeaderRenderer?.title
+      delete item.videoTitleHeaderViewModel?.videoTitle
+    }
   }
 }
 
@@ -48,93 +55,24 @@ async function mockBlockedVideo({
   beforeNextResponse,
   omitVideoMetadata = false
 }) {
-  await app.electronApp.evaluate(({ ipcMain }) => {
-    ipcMain.removeHandler('generate-po-token')
-    ipcMain.handle('generate-po-token', () => 'test-po-token')
+  await mockWatchPage(app, page, { editNext: omitVideoMetadata ? removeVideoTitles : undefined })
+  await page.route('**/youtubei/v1/player**', async (route, request) => {
+    await beforePlayerResponse?.()
+    const json = demoPlayerResponse(JSON.parse(request.postData() ?? '{}').videoId ?? 'jNQXAC9IVRw')
+    if (omitVideoMetadata) {
+      // No title anywhere, so the watch page has to fall back to the route.
+      delete json.videoDetails
+      delete json.microformat
+    }
+    json.playabilityStatus = {
+      status: 'LOGIN_REQUIRED',
+      reason: 'Sign in to confirm you’re not a bot'
+    }
+    delete json.streamingData
+    return route.fulfill({ json })
   })
-
-  await page.route(/^https?:\/\//, abortUnmockedRequest)
-  await routeWatchPageHtml(page)
-  await page.route(/^https?:\/\//, async (route, request) => {
-    const url = request.url()
-
-    if (url === 'https://www.youtube.com/iframe_api') {
-      return route.fulfill({ status: 200, contentType: 'text/javascript', body: 'player\\/test-player\\/' })
-    }
-
-    if (url.includes('/img/desktop/unavailable/')) {
-      return route.fulfill({ status: 200, contentType: 'image/png', body: '' })
-    }
-
-    if (/\/s\/player\//.test(url) || /\/sw\.js_data/.test(url)) {
-      const { pathname } = new URL(url)
-      const name = `shared-${crypto.createHash('sha1').update(pathname).digest('hex').slice(0, 12)}.gz`
-      const body = await fixture(sharedDir, name) ??
-        (url.includes('/s/player/') ? await fixture(sharedDir, 'shared-99c4a5c04897.gz') : null)
-      if (body) {
-        return route.fulfill({
-          status: 200,
-          contentType: url.includes('/s/player/') ? 'text/javascript' : 'application/json',
-          body
-        })
-      }
-      return route.abort()
-    }
-
-    if (url.includes('/youtubei/v1/player')) {
-      await beforePlayerResponse?.()
-      const json = demoPlayerResponse(JSON.parse(request.postData() ?? '{}').videoId ?? 'jNQXAC9IVRw')
-      if (omitVideoMetadata) {
-        // No title anywhere, so the watch page has to fall back to the route.
-        delete json.videoDetails
-        delete json.microformat
-      }
-      json.playabilityStatus = {
-        status: 'LOGIN_REQUIRED',
-        reason: 'Sign in to confirm you’re not a bot'
-      }
-      delete json.streamingData
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(json) })
-    }
-
-    if (url.includes('/youtubei/v1/')) {
-      if (url.includes('/youtubei/v1/next')) {
-        await beforeNextResponse?.()
-      }
-      const key = fixtureKey(url, request.postData())
-      let body = await fixture(fixtureDir, `${key}.0.json.gz`)
-      if (!body) {
-        const endpoint = key.replace(/-[0-9a-f]{12}$/, '')
-        const files = (await readdir(fixtureDir)).filter((file) => file.startsWith(`${endpoint}-`))
-        if (files.length > 0) body = await fixture(fixtureDir, files[0])
-      }
-      if (body) {
-        if (omitVideoMetadata && url.includes('/youtubei/v1/next')) {
-          const json = JSON.parse(body.toString())
-          const primaryInfo = json.contents?.twoColumnWatchNextResults?.results?.results?.contents
-            ?.find((entry) => entry.videoPrimaryInfoRenderer)?.videoPrimaryInfoRenderer
-          if (primaryInfo) {
-            delete primaryInfo.title
-            delete primaryInfo.dateText
-            delete primaryInfo.relativeDateText
-          }
-          delete json.playerOverlays?.playerOverlayRenderer?.videoDetails?.playerOverlayVideoDetailsRenderer?.title
-          // The watch page also reads titles from the structured description.
-          for (const panel of json.engagementPanels ?? []) {
-            const items = panel.engagementPanelSectionListRenderer?.content
-              ?.structuredDescriptionContentRenderer?.items ?? []
-            for (const item of items) {
-              delete item.videoDescriptionHeaderRenderer?.title
-              delete item.videoTitleHeaderViewModel?.videoTitle
-            }
-          }
-          body = Buffer.from(JSON.stringify(json))
-        }
-        return route.fulfill({ status: 200, contentType: 'application/json', body })
-      }
-      return route.abort()
-    }
-
+  await page.route('**/youtubei/v1/next**', async route => {
+    await beforeNextResponse?.()
     return route.fallback()
   })
 }

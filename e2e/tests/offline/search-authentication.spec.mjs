@@ -1,7 +1,7 @@
 import { chmod, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { gunzipSync } from 'node:zlib'
-import { choosePickerPaths, test, expect, sel, setWindowSize, submitSearch } from '../../helpers/app.mjs'
+import { choosePickerPaths, test, expect, sel, setWindowSize, submitSearch, YOUTUBE_ACCOUNT } from '../../helpers/app.mjs'
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 const QUERY = 'age restricted search'
@@ -474,25 +474,13 @@ test('clears prior results and loading after replacing a pending search with an 
 })
 
 test.describe('with a YouTube account', () => {
-  const ACCESS_TOKEN = 'test-access-token'
+  const ACCESS_TOKEN = YOUTUBE_ACCOUNT.credentials.access_token
   test.use({
     seed: {
       settings: {
         generalAutoLoadMorePaginatedItemsEnabled: false,
         baseTheme: 'system',
-        youTubeAccount: {
-          credentials: {
-            access_token: ACCESS_TOKEN,
-            refresh_token: 'test-refresh-token',
-            // Far enough ahead that the sign-in is never refreshed.
-            expiry_date: '2999-01-01T00:00:00.000Z',
-            client: { client_id: 'test-client-id', client_secret: 'test-client-secret' }
-          },
-          profiles: [{ name: 'Test Channel', handle: '@testchannel', thumbnail: null, pageId: null }],
-          pageId: null,
-          channelId: 'UCtestchannel000000000000',
-          signInId: 'test-sign-in'
-        }
+        youTubeAccount: YOUTUBE_ACCOUNT
       }
     }
   })

@@ -1,21 +1,9 @@
-import { test, expect, goToSettingsSection } from '../../helpers/app.mjs'
+import { test, expect, goToSettingsSection, YOUTUBE_ACCOUNT } from '../../helpers/app.mjs'
 
 const PLAYLIST_ID = 'ft-playlist--synced-example'
 
 const settings = {
-  youTubeAccount: {
-    credentials: {
-      access_token: 'test-access-token',
-      refresh_token: 'test-refresh-token',
-      // Far enough ahead that the sign-in is never refreshed.
-      expiry_date: '2999-01-01T00:00:00.000Z',
-      client: { client_id: 'test-client-id', client_secret: 'test-client-secret' }
-    },
-    profiles: [{ name: 'Test Channel', handle: '@testchannel', thumbnail: null, pageId: null }],
-    pageId: null,
-    channelId: 'UCtestchannel000000000000',
-    signInId: 'test-sign-in'
-  },
+  youTubeAccount: YOUTUBE_ACCOUNT,
   // Without playlist sync, the synced playlist would be removed on launch.
   youTubeAccountSyncPlaylists: true
 }

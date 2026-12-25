@@ -1,6 +1,7 @@
 import { chooseSelectOption, openPlaylistMenuItem, sel, submitSearch, mainProfile, setWindowSize } from '../../helpers/app.mjs'
 import { test, expect, setPlayerFullscreen } from '../../helpers/innertube.mjs'
 import { findWatchComponent, openVideoOrSkip, playWhenLoaded, seekAsViewer, waitForPlaybackOrSkip } from '../../helpers/player.mjs'
+import { loadComments } from '../../helpers/watch.mjs'
 
 // "Me at the zoo" - the oldest video on YouTube, short and stable.
 const VIDEO_URL = 'https://www.youtube.com/watch?v=jNQXAC9IVRw'
@@ -346,11 +347,7 @@ test.describe('watch page', () => {
     await disableAutomaticCommentLoading(page)
     await openVideo(page)
 
-    const loadComments = page.locator('.getCommentsTitle')
-    await loadComments.scrollIntoViewIfNeeded()
-    await loadComments.click()
-
-    await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
+    await loadComments(page)
     expect(await page.locator('.comment').count()).toBeGreaterThan(0)
 
     const commentHeader = page.locator('.commentHeader')

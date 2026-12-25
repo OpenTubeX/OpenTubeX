@@ -368,3 +368,21 @@ export function setAudioTracks(player, languages, activeLanguage = languages[0])
     shakaPlayer.dispatchEvent({ type: 'trackschanged' })
   }, { languages, activeLanguage })
 }
+
+/**
+ * Emits the native window focus events. The renderer reads `document.hasFocus()`
+ * as well, which the test cannot control otherwise.
+ */
+export async function setFocused(app, page, focused) {
+  await page.evaluate((value) => {
+    window.__e2eFocused = value
+    document.hasFocus = () => window.__e2eFocused
+  }, focused)
+  await app.electronApp.evaluate(({ BrowserWindow }, value) => {
+    BrowserWindow.getAllWindows()[0].emit(value ? 'focus' : 'blur')
+  }, focused)
+}
+
+export function pictureInPictureActive(page) {
+  return page.evaluate(() => document.pictureInPictureElement !== null)
+}

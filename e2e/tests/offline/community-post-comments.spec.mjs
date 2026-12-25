@@ -1,4 +1,4 @@
-import { test, expect, submitSearch } from '../../helpers/app.mjs'
+import { test, expect, submitSearch, YOUTUBE_ACCOUNT } from '../../helpers/app.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
 test.use({ seed: { settings: { backendPreference: 'invidious', hideComments: true } } })
@@ -161,13 +161,7 @@ test.describe('with a YouTube account', () => {
     seed: {
       settings: {
         backendPreference: 'invidious',
-        youTubeAccount: {
-          credentials: { access_token: 't', refresh_token: 'r', expiry_date: '2999-01-01T00:00:00.000Z', client: { client_id: 'c', client_secret: 's' } },
-          profiles: [{ name: 'Test Channel', handle: '@testchannel', thumbnail: null, pageId: null }],
-          pageId: null,
-          channelId: 'UCtestchannel000000000000',
-          signInId: 'x'
-        }
+        youTubeAccount: YOUTUBE_ACCOUNT
       }
     }
   })

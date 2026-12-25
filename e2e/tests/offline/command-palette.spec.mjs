@@ -1,4 +1,4 @@
-import { answerNextMessageBox, choosePickerPaths, test, expect, goTo, setWindowSize, expectOverlayScrollRange } from '../../helpers/app.mjs'
+import { answerNextMessageBox, choosePickerPaths, test, expect, goTo, setWindowSize, expectOverlayScrollRange, setOnline } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchHistoryEntry } from '../../helpers/watch.mjs'
 import { DEMO_MEDIA_PATH } from '../../helpers/media.mjs'
@@ -725,12 +725,8 @@ test.describe('download files sharing a video ID', () => {
 
   test.beforeEach(async ({ page }) => {
     await page.context().route(/^https?:/, route => route.abort('internetdisconnected'))
-    const disconnect = () => {
-      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
-      window.dispatchEvent(new Event('offline'))
-    }
-    await page.context().addInitScript(disconnect)
-    await page.evaluate(disconnect)
+    await page.context().addInitScript(() => Object.defineProperty(navigator, 'onLine', { get: () => false }))
+    await setOnline(page, false)
   })
 
   async function verifyFile(page, expectedPath) {

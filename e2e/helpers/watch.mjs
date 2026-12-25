@@ -286,7 +286,8 @@ export async function mockWatchPage(app, page, {
   loudnessDb = {},
   upcomingVideoIds = [],
   paidTrailerVideoIds = [],
-  originalTexts
+  originalTexts,
+  editNext
 } = {}) {
   const counters = new Map()
   const served = recordServedInnertubeResponses()
@@ -445,6 +446,11 @@ export async function mockWatchPage(app, page, {
       }
 
       if (body) {
+        if (editNext && body.includes('twoColumnWatchNextResults')) {
+          const json = JSON.parse(body)
+          editNext(json)
+          body = Buffer.from(JSON.stringify(json))
+        }
         if (contentDisclosures && url.includes('/next')) {
           const json = JSON.parse(body)
           json.engagementPanels ??= []
@@ -570,6 +576,14 @@ export async function openVideoAtSize(app, page, size, options) {
   const video = await openMockedVideo(page)
   await setWindowSize(app, page, size)
   return video
+}
+
+/** Loads the comments of the open video, which wait for a click until then. */
+export async function loadComments(page) {
+  const loadButton = page.locator('.getCommentsTitle')
+  await loadButton.scrollIntoViewIfNeeded()
+  await loadButton.click()
+  await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
 }
 
 /**

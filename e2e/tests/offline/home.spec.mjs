@@ -8,7 +8,7 @@ import {
   openInterfaceCustomizer,
   openNewWindowFromTabBar,
   setWindowSize,
-  waitForAppReady, mainProfile,
+  waitForAppReady, mainProfile, YOUTUBE_ACCOUNT,
 } from '../../helpers/app.mjs'
 import { DBActions } from '../../../src/constants.js'
 import { expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
@@ -707,19 +707,7 @@ test.describe('signed-in YouTube recommendations', () => {
     seed: {
       settings: {
         listType: 'list',
-        youTubeAccount: {
-          credentials: {
-            access_token: 'test-access-token',
-            refresh_token: 'test-refresh-token',
-            // Far enough ahead that the sign-in is never refreshed.
-            expiry_date: '2999-01-01T00:00:00.000Z',
-            client: { client_id: 'test-client-id', client_secret: 'test-client-secret' }
-          },
-          profiles: [{ name: 'Test Channel', handle: '@testchannel', thumbnail: null, pageId: null }],
-          pageId: null,
-          channelId: 'UCtestchannel000000000000',
-          signInId: 'test-sign-in'
-        }
+        youTubeAccount: YOUTUBE_ACCOUNT
       }
     }
   })

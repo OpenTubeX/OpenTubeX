@@ -1,5 +1,5 @@
 import { test, expect } from '../../helpers/innertube.mjs'
-import { activeTab, openVideoOrSkip, waitForPlaybackOrSkip } from '../../helpers/player.mjs'
+import { activeTab, openVideoOrSkip, waitForPlaybackOrSkip, pictureInPictureActive } from '../../helpers/player.mjs'
 
 // "Me at the zoo" - the oldest video on YouTube, short and stable.
 const VIDEO = { id: 'jNQXAC9IVRw', title: 'Me at the zoo', url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw' }
@@ -40,10 +40,6 @@ async function setMinimized(app, minimized) {
   await app.electronApp.evaluate(({ BrowserWindow }, event) => {
     BrowserWindow.getAllWindows()[0].emit(event)
   }, minimized ? 'minimize' : 'restore')
-}
-
-function pictureInPictureActive(page) {
-  return page.evaluate(() => document.pictureInPictureElement !== null)
 }
 
 function openVideo(page) {

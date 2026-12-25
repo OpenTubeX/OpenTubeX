@@ -1,4 +1,4 @@
-import { test, expect, setWindowSize, submitSearch } from '../../helpers/app.mjs'
+import { test, expect, setWindowSize, submitSearch, setOnline } from '../../helpers/app.mjs'
 import { openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 
@@ -17,10 +17,7 @@ test.use({
 test('resumes a watch page reload started offline after reconnecting', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   await openMockedVideo(page)
-  await page.evaluate(() => {
-    Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
-    window.dispatchEvent(new Event('offline'))
-  })
+  await setOnline(page, false)
   await expect(page.locator('.connectionStatus')).toHaveText('Offline')
 
   const watch = await watchViewHandle(page)
@@ -28,10 +25,7 @@ test('resumes a watch page reload started offline after reconnecting', async ({ 
   await watch.dispose()
   const skeleton = page.locator('.videoPlayerPlaceholder.ft-shimmer')
   await expect(skeleton).toBeVisible()
-  await page.evaluate(() => {
-    Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true })
-    window.dispatchEvent(new Event('online'))
-  })
+  await setOnline(page, true)
   await expect(skeleton).toHaveCount(0)
   await waitForPlayback(page)
   await expect(page.locator('.videoTitle')).toContainText('Me at the zoo')
@@ -43,20 +37,14 @@ test('resumes watch metadata interrupted by a brief disconnect', async ({ app, p
   await page.route('https://www.youtube.com/watch?**', async route => {
     if (interrupted) return route.fallback()
     interrupted = true
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
-      window.dispatchEvent(new Event('offline'))
-    })
+    await setOnline(page, false)
     await route.abort('internetdisconnected')
   })
   await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
   await expect(page.locator('.connectionStatus')).toHaveText('Offline')
   const skeleton = page.locator('.videoPlayerPlaceholder.ft-shimmer')
   await expect(skeleton).toBeVisible()
-  await page.evaluate(() => {
-    Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true })
-    window.dispatchEvent(new Event('online'))
-  })
+  await setOnline(page, true)
   await expect(skeleton).toHaveCount(0)
   await waitForPlayback(page)
   await expect(page.locator('.videoTitle')).toContainText('Me at the zoo')
@@ -136,10 +124,7 @@ for (const width of [1600, 480]) {
     }
     const disconnectRequests = route => route.abort('internetdisconnected')
     await page.route(/^https?:\/\//, disconnectRequests)
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
-      window.dispatchEvent(new Event('offline'))
-    })
+    await setOnline(page, false)
     await expect(page.locator('.connectionStatus')).toHaveText('Offline')
     await expect.poll(commentTexts).toEqual(loadedComments)
     await expect(page.locator('.watchVideoRecommendations')).toHaveCount(0)
@@ -163,10 +148,7 @@ for (const width of [1600, 480]) {
       await expect(page.locator('.dockedSheet[open] .commentThread').first()).toBeVisible()
     }
     await page.unroute(/^https?:\/\//, disconnectRequests)
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true })
-      window.dispatchEvent(new Event('online'))
-    })
+    await setOnline(page, true)
     await expect.poll(() => watch.evaluate(vm => vm.isOffline)).toBe(false)
     await expect.poll(commentTexts).toEqual(loadedComments)
     expect(await watch.evaluate(vm => JSON.stringify(vm.recommendedVideos))).toBe(cachedRecommendations)
@@ -236,10 +218,7 @@ for (const isReplay of [false, true]) {
     const message = page.locator('.chatMessage')
     await expect(message).toHaveText('Already loaded chat message')
     await page.route(/^https?:\/\//, route => route.abort('internetdisconnected'))
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
-      window.dispatchEvent(new Event('offline'))
-    })
+    await setOnline(page, false)
     await expect(page.locator('.connectionStatus')).toHaveText('Offline')
     await watch.evaluate(vm => vm.liveChat.emitError(new TypeError('Failed to fetch')))
     if (isReplay) {

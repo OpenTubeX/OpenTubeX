@@ -1,5 +1,5 @@
 import { test, expect, sel, setPlayerFullscreen } from '../../helpers/app.mjs'
-import { activeTab, openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
+import { activeTab, openMockedVideo, waitForPlayback, setFocused, pictureInPictureActive } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, reloadWatchView, watchViewHandle } from '../../helpers/watch.mjs'
 
 test.use({
@@ -12,24 +12,10 @@ test.use({
   }
 })
 
-async function setFocused(app, page, focused) {
-  await page.evaluate((value) => {
-    window.__e2eFocused = value
-    document.hasFocus = () => window.__e2eFocused
-  }, focused)
-  await app.electronApp.evaluate(({ BrowserWindow }, value) => {
-    BrowserWindow.getAllWindows()[0].emit(value ? 'focus' : 'blur')
-  }, focused)
-}
-
 async function setMinimized(app, minimized) {
   await app.electronApp.evaluate(({ BrowserWindow }, value) => {
     BrowserWindow.getAllWindows()[0].emit(value ? 'minimize' : 'restore')
   }, minimized)
-}
-
-function pictureInPictureActive(page) {
-  return page.evaluate(() => document.pictureInPictureElement !== null)
 }
 
 async function makeDetachedPictureInPictureExitHang(page) {

@@ -168,6 +168,29 @@ export function readDatastore(userDataDir, name) {
   }
 }
 
+/** Makes the page believe that the connection was lost or came back. */
+export async function setOnline(page, online) {
+  await page.evaluate(online => {
+    Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => online })
+    window.dispatchEvent(new Event(online ? 'online' : 'offline'))
+  }, online)
+}
+
+/** Settings value of a signed-in YouTube account. */
+export const YOUTUBE_ACCOUNT = {
+  credentials: {
+    access_token: 'test-access-token',
+    refresh_token: 'test-refresh-token',
+    // Far enough ahead that the sign-in is never refreshed.
+    expiry_date: '2999-01-01T00:00:00.000Z',
+    client: { client_id: 'test-client-id', client_secret: 'test-client-secret' }
+  },
+  profiles: [{ name: 'Test Channel', handle: '@testchannel', thumbnail: null, pageId: null }],
+  pageId: null,
+  channelId: 'UCtestchannel000000000000',
+  signInId: 'test-sign-in'
+}
+
 /** The main profile, which holds every subscription, for `seed.profiles`. */
 export function mainProfile(subscriptions) {
   return { _id: 'allChannels', name: 'All Channels', bgColor: '#000000', textColor: '#FFFFFF', subscriptions }
@@ -790,8 +813,8 @@ export async function expectProfileDropdownSettled(dropdown) {
  */
 export async function setWindowSize({ electronApp }, page, size, uiScale) {
   const before = await getViewport(page)
-  // Chromium rounds the CSS size down, after adding a pixel when zoomed in.
-  const round = uiScale > 100 ? Math.floor : Math.ceil
+  // Chromium rounds the CSS size to the nearest pixel when zoomed in, else down.
+  const round = uiScale > 100 ? Math.round : Math.ceil
   const bounds = uiScale
     ? Object.fromEntries(Object.entries(size).map(([side, value]) => [side, round(value * uiScale / 100)]))
     : size

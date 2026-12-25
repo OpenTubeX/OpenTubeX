@@ -1,4 +1,4 @@
-import { chooseSelectOption, test, expect, goTo } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, goTo, YOUTUBE_ACCOUNT } from '../../helpers/app.mjs'
 import { waitForPlayback } from '../../helpers/player.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
@@ -173,19 +173,7 @@ test.describe('a playlist synced from YouTube', () => {
         animationSpeed: 0,
         userPlaylistSortOrder: 'custom',
         playlistViewType: 'list',
-        youTubeAccount: {
-          credentials: {
-            access_token: 'test-access-token',
-            refresh_token: 'test-refresh-token',
-            // Far enough ahead that the sign-in is never refreshed.
-            expiry_date: '2999-01-01T00:00:00.000Z',
-            client: { client_id: 'test-client-id', client_secret: 'test-client-secret' },
-          },
-          profiles: [{ name: 'Test Channel', handle: '@testchannel', thumbnail: null, pageId: null }],
-          pageId: null,
-          channelId: 'UCtestchannel000000000000',
-          signInId: 'test-sign-in',
-        },
+        youTubeAccount: YOUTUBE_ACCOUNT,
         youTubeAccountSyncPlaylists: true,
       },
       playlists: [{
