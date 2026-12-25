@@ -153,7 +153,7 @@ test('a cached continuation cannot replace a different playlist after navigation
   assert.deepEqual(state.playlistItems.value.map(video => video.videoId), ['different'])
 })
 
-test('a cached continuation cannot extend a later visit of the same playlist', async t => {
+test('a cached continuation cannot extend a later visit of the same playlist', async () => {
   const state = await harness()
   const loading = state.load()
   await state.changePlaylist('different-playlist')
@@ -234,7 +234,7 @@ for (const action of ['cancelAutoplay', 'replayVideo']) {
 }
 
 for (const result of ['empty', 'failed']) {
-  test(`${result === 'empty' ? 'An empty' : 'A failed'} boundary continuation clears waiting and reports the playlist end`, async t => {
+  test(`${result === 'empty' ? 'An empty' : 'A failed'} boundary continuation clears waiting and reports the playlist end`, async () => {
     const state = await harness()
     const loading = state.load()
     await state.play('second')
