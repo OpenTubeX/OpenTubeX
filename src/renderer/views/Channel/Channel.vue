@@ -382,17 +382,7 @@
           v-if="showFetchMoreButton && !isFetchMoreLoading"
           :paused="autoLoadPaused"
           @load-next-page="handleFetchMore"
-        >
-          <div
-            class="getNextPage"
-            role="button"
-            tabindex="0"
-            @click="handleFetchMore"
-            @keydown.enter.space.prevent="handleFetchMore"
-          >
-            <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ $t("Search Filters.Fetch more results") }}
-          </div>
-        </FtAutoLoadNextPageWrapper>
+        />
       </div>
     </FtCard>
     <FtStatusMessage
@@ -421,7 +411,6 @@
 </template>
 
 <script setup>
-import { FtIcon } from '@opentubex/icons'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'

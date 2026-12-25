@@ -162,17 +162,7 @@
           :loading="isLoadingMore"
           :paused="nextPageFailed"
           @load-next-page="nextPage"
-        >
-          <div
-            class="getNextPage"
-            role="button"
-            tabindex="0"
-            @click="nextPage"
-            @keydown.enter.space.prevent="nextPage"
-          >
-            <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ t("Search Filters.Fetch more results") }}
-          </div>
-        </FtAutoLoadNextPageWrapper>
+        />
         <FtStatusMessage
           v-else-if="showsEmptySearch"
           class="searchStatus"

@@ -109,17 +109,7 @@
           :loading="isLoadingMore"
           :paused="nextPageFailed"
           @load-next-page="handleFetchMore"
-        >
-          <div
-            class="getNextPage"
-            role="button"
-            tabindex="0"
-            @click="handleFetchMore"
-            @keydown.enter.space.prevent="handleFetchMore"
-          >
-            <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ $t("Search Filters.Fetch more results") }}
-          </div>
-        </FtAutoLoadNextPageWrapper>
+        />
         <p
           v-else-if="shownItems.length > 0"
           class="message paginationStatus"
