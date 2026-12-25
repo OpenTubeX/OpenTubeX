@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { test, expect, goTo, repoRoot, setWindowSize, submitSearch } from '../../helpers/app.mjs'
+import { test, expect, goTo, repoRoot, setWindowSize, submitSearch, sel } from '../../helpers/app.mjs'
 import { activeTab, openCaptionLanguages, openMockedVideo, openPlayerOptions, waitForPlayback } from '../../helpers/player.mjs'
 import { DEMO_MEDIA_MIME_TYPE, DEMO_MEDIA_URL, POST_LIVE_AUDIO_URL, POST_LIVE_VIDEO_URL, demoPlayerResponse, routePostLiveMedia, routeWatchPageHtml } from '../../helpers/media.mjs'
+import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
 import { mockPlayableWatchPage, watchHistoryEntry, watchViewHandle } from '../../helpers/watch.mjs'
 
 const videoId = 'jNQXAC9IVRw'
@@ -1197,5 +1198,42 @@ ${media}
     await expect.poll(() => watch.evaluate(view => [view.videoId, view.watchingPlaylist, view.playerStreamsPending, view.activeFormat]))
       .toEqual(['jNQXAC9IVRw', true, false, 'legacy'])
     await watch.dispose()
+  })
+})
+
+test.describe('loading indicator of a video tab', () => {
+  test.use({ seed: { settings: WATCH_PAGE_SEED } })
+
+  test('keeps reporting loading after leaving the tab', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    await openMockedVideo(page)
+    const videoTab = page.locator(sel.tabs).first()
+    await expect(videoTab).not.toHaveClass(/loading/)
+
+    await page.locator(sel.newTabButton).click()
+    await expect(page.locator(sel.tabs)).toHaveCount(2)
+    await expect(page.locator(`.tabContent[data-tab-id="${await videoTab.getAttribute('data-tab-id')}"]`))
+      .toHaveAttribute('aria-hidden', 'true')
+
+    const watch = await watchViewHandle(page)
+    await watch.evaluate(view => { view.isLoading = true })
+    await expect(videoTab).toHaveClass(/loading/)
+
+    await videoTab.click()
+    await expect(videoTab).toHaveClass(/loading/)
+    await expect(page.locator('.tabContent[aria-hidden="false"] [data-tab-loading-indicator]')).toHaveCount(1)
+  })
+
+  test('keeps loading updates when a tab activation is rejected', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    await openMockedVideo(page)
+    const videoTab = page.locator(sel.tabs).first()
+    await expect(videoTab).not.toHaveClass(/loading/)
+    await page.evaluate(() => window.$store.dispatch('activateTab', 'missing-tab'))
+
+    const watch = await watchViewHandle(page)
+    await watch.evaluate(view => { view.isLoading = true })
+    await expect(videoTab).toHaveClass(/loading/)
+    await expect(page.locator('.tabContent[aria-hidden="false"] [data-tab-loading-indicator]')).toHaveCount(1)
   })
 })
