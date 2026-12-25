@@ -214,19 +214,9 @@
       </div>
     </FtSettingsSubpage>
     <ExportTypePrompt
-      v-if="showExportSubscriptionsPrompt"
-      :options="subscriptionsExportOptions"
-      @select="exportSubscriptions"
-    />
-    <ExportTypePrompt
-      v-if="showExportWatchHistoryPrompt"
-      :options="historyExportOptions"
-      @select="exportWatchHistory"
-    />
-    <ExportTypePrompt
-      v-if="showExportSearchHistoryPrompt"
-      :options="historyExportOptions"
-      @select="exportSearchHistory"
+      v-if="exportOptions !== null"
+      :options="exportOptions"
+      @select="runExport"
     />
   </FtSettingsSection>
   <ScheduledBackupSettings v-if="USING_ELECTRON && !importOnly" />
@@ -325,7 +315,7 @@ const dataItems = computed(() => [{
   importLabel: t('Settings.Data Settings.Import Subscriptions'),
   exportLabel: t('Settings.Data Settings.Export Subscriptions'),
   import: importSubscriptions,
-  export: () => { showExportSubscriptionsPrompt.value = true },
+  export: () => { exportOptions.value = subscriptionsExportOptions.value },
 }, {
   id: 'history',
   icon: ['fas', 'clock-rotate-left'],
@@ -334,7 +324,7 @@ const dataItems = computed(() => [{
   importLabel: t('Settings.Data Settings.Import History'),
   exportLabel: t('Settings.Data Settings.Export History'),
   import: importWatchHistory,
-  export: () => { showExportWatchHistoryPrompt.value = true },
+  export: () => { exportOptions.value = getHistoryExportOptions(exportFreeTubeWatchHistory, exportYouTubeWatchHistory) },
 }, {
   id: 'playlists',
   icon: ['fas', 'list'],
@@ -352,7 +342,7 @@ const dataItems = computed(() => [{
   importLabel: t('Settings.Data Settings.Import search history'),
   exportLabel: t('Settings.Data Settings.Export search history'),
   import: importSearchHistory,
-  export: () => { showExportSearchHistoryPrompt.value = true },
+  export: () => { exportOptions.value = getHistoryExportOptions(exportFreeTubeSearchHistory, exportYouTubeSearchHistory) },
 }, {
   id: 'settings',
   icon: ['fas', 'sliders'],
@@ -993,13 +983,25 @@ const subscriptionsExportOptions = computed(() => {
   const exportYouTube = t('Settings.Data Settings.Export YouTube')
 
   return [
-    { label: `${exportFreeTube} (.db)`, value: 'freetube', icon: ['fas', 'database'] },
-    { label: `${exportYouTube} (.csv)`, value: 'youtubenew', icon: ['fab', 'youtube'] },
-    { label: `${exportYouTube} (.json)`, value: 'youtube', icon: ['fab', 'youtube'] },
-    { label: `${exportYouTube} (.opml)`, value: 'youtubeold', icon: ['fab', 'youtube'] },
-    { label: `${t('Settings.Data Settings.Export NewPipe')} (.json)`, value: 'newpipe', icon: ['fas', 'file-export'] }
+    { label: `${exportFreeTube} (.db)`, value: exportFreeTubeSubscriptions, icon: ['fas', 'database'] },
+    { label: `${exportYouTube} (.csv)`, value: exportCsvYouTubeSubscriptions, icon: ['fab', 'youtube'] },
+    { label: `${exportYouTube} (.json)`, value: exportYouTubeSubscriptions, icon: ['fab', 'youtube'] },
+    { label: `${exportYouTube} (.opml)`, value: exportOpmlYouTubeSubscriptions, icon: ['fab', 'youtube'] },
+    { label: `${t('Settings.Data Settings.Export NewPipe')} (.json)`, value: exportNewPipeSubscriptions, icon: ['fas', 'file-export'] }
   ]
 })
+
+/**
+ * The file types that the open export prompt offers, or null while it is closed
+ * @type {import('vue').ShallowRef<{ label: string, value: () => void, icon: string[] }[] | null>}
+ */
+const exportOptions = shallowRef(null)
+
+/** @param {(() => void) | null} exportData the export of the chosen file type */
+function runExport(exportData) {
+  exportOptions.value = null
+  exportData?.()
+}
 
 const profileList = computed(() => store.getters.getProfileList)
 // Imports and exports use the active profile's data: a separate profile's own
@@ -1392,37 +1394,6 @@ function importNewPipeSubscriptions(newPipeData) {
 
 // #region subscriptions export
 
-const showExportSubscriptionsPrompt = ref(false)
-
-/**
- * @param {'freetube' | 'youtubenew' | 'youtube' | 'youtubeold' | 'newpipe' | null} option
- */
-function exportSubscriptions(option) {
-  showExportSubscriptionsPrompt.value = false
-
-  if (option === null) {
-    return
-  }
-
-  switch (option) {
-    case 'freetube':
-      exportFreeTubeSubscriptions()
-      break
-    case 'youtubenew':
-      exportCsvYouTubeSubscriptions()
-      break
-    case 'youtube':
-      exportYouTubeSubscriptions()
-      break
-    case 'youtubeold':
-      exportOpmlYouTubeSubscriptions()
-      break
-    case 'newpipe':
-      exportNewPipeSubscriptions()
-      break
-  }
-}
-
 async function exportFreeTubeSubscriptions() {
   const subscriptionsDb = dataScopeProfiles.value.map((profile) => {
     return JSON.stringify(profile)
@@ -1576,10 +1547,12 @@ async function exportNewPipeSubscriptions() {
 
 // #endregion subscriptions export
 
-const historyExportOptions = computed(() => [
-  { label: `${t('Settings.Data Settings.Export OpenTubeX')} (.db)`, value: 'freetube', icon: ['fas', 'database'] },
-  { label: `${t('Settings.Data Settings.Export YouTube')} (.json)`, value: 'youtube', icon: ['fab', 'youtube'] }
-])
+function getHistoryExportOptions(exportFreeTube, exportYouTube) {
+  return [
+    { label: `${t('Settings.Data Settings.Export OpenTubeX')} (.db)`, value: exportFreeTube, icon: ['fas', 'database'] },
+    { label: `${t('Settings.Data Settings.Export YouTube')} (.json)`, value: exportYouTube, icon: ['fab', 'youtube'] }
+  ]
+}
 
 // #region watch history
 
@@ -1609,24 +1582,6 @@ async function importWatchHistory() {
     await importDetectedFormat('history', file)
   } catch (error) {
     showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
-  }
-}
-
-const showExportWatchHistoryPrompt = ref(false)
-
-/**
- * @param {'freetube' | 'youtube' | null} option
- */
-async function exportWatchHistory(option) {
-  showExportWatchHistoryPrompt.value = false
-
-  switch (option) {
-    case 'freetube':
-      exportFreeTubeWatchHistory()
-      break
-    case 'youtube':
-      exportYouTubeWatchHistory()
-      break
   }
 }
 
@@ -2136,24 +2091,6 @@ async function importSearchHistory() {
     await importDetectedFormat('searchHistory', file)
   } catch (error) {
     showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
-  }
-}
-
-const showExportSearchHistoryPrompt = ref(false)
-
-/**
- * @param {'freetube' | 'youtube' | null} option
- */
-async function exportSearchHistory(option) {
-  showExportSearchHistoryPrompt.value = false
-
-  switch (option) {
-    case 'freetube':
-      exportFreeTubeSearchHistory()
-      break
-    case 'youtube':
-      exportYouTubeSearchHistory()
-      break
   }
 }
 
