@@ -1,19 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 
-import { createDesktopDatastore } from '../../src/datastores/sqliteNode.js'
-import { createSerialQueue } from '../../src/serialQueue.js'
 import * as sharedPins from '../../src/commentPins.js'
 import * as pinEvents from '../../src/renderer/helpers/sync-comment-pins.js'
-import { isValidSeparateProfileId } from '../../src/datastores/profileDatastoreNames.js'
-
-const baseSource = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
-const helperSource = (await readFile(new URL('../../src/renderer/helpers/commentPins.js', import.meta.url), 'utf8'))
-  .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-  .replace(/^export \{[^}]*\}\n/gm, '')
-  .replace(/^export (?=(async )?(function|const|let))/gm, '')
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
 function createMemoryStorage (initialValue = null) {
   let value = initialValue
@@ -33,26 +24,16 @@ async function createDevice (t) {
   const scopes = new Map()
   let scope = null
   const handlersOf = current => {
-    if (!scopes.has(current)) {
-      const datastore = createDesktopDatastore(':memory:')
-      t.after(() => datastore.driver.close())
-      scopes.set(current, vm.runInNewContext(
-        baseSource.slice(baseSource.indexOf('class CommentPins {'), baseSource.indexOf('\nclass SubscriptionCache {')) + '\nCommentPins',
-        { db: { commentPins: datastore }, createSerialQueue, ...sharedPins }
-      ))
-    }
+    if (!scopes.has(current)) scopes.set(current, loadDatastoreHandlers(t).then(({ CommentPins }) => CommentPins))
     return scopes.get(current)
   }
   // Requests capture the scope they are made in, like the app's handlers.
-  const DBCommentPinsHandlers = new Proxy({}, { get: (_, method) => (...args) => handlersOf(scope)[method](...args) })
-  const exports = vm.compileFunction(`${helperSource}
-    return { getCommentPinStorageKey, getCommentReplyPinMarker, loadCommentPins, saveCommentPins, mergePinnedCommentSnapshots, migrateLegacyCommentPins, onCommentPinsChanged, hasPinnedCommentReply, removeProfileCommentPins }`, [
-    'DBCommentPinsHandlers', 'getDataScope', 'withDataScope', 'isValidSeparateProfileId', 'emitCommentPinsChanged', 'emitCommentPinsSaved', 'onChanged', 'localStorage', 'process',
-    ...Object.keys(sharedPins),
-  ])(
+  const DBCommentPinsHandlers = new Proxy({}, {
+    get: (_, method) => (...args) => handlersOf(scope).then(handlers => handlers[method](...args)),
+  })
+  const exports = await loadModule('src/renderer/helpers/commentPins.js', {
     DBCommentPinsHandlers,
-    () => scope,
-    (next, operation) => {
+    withDataScope(next, operation) {
       const previous = scope
       scope = next ?? null
       try {
@@ -61,14 +42,11 @@ async function createDevice (t) {
         scope = previous
       }
     },
-    isValidSeparateProfileId,
-    pinEvents.emitCommentPinsChanged,
-    pinEvents.emitCommentPinsSaved,
-    pinEvents.onCommentPinsChanged,
-    createMemoryStorage(),
-    { env: {} },
-    ...Object.values(sharedPins),
-  )
+    emitCommentPinsChanged: pinEvents.emitCommentPinsChanged,
+    emitCommentPinsSaved: pinEvents.emitCommentPinsSaved,
+    onChanged: pinEvents.onCommentPinsChanged,
+    localStorage: createMemoryStorage(),
+  })
   return { ...exports, handlers: DBCommentPinsHandlers, handlersOf }
 }
 
@@ -159,20 +137,20 @@ test('restores a pinned comment that is missing from the current response', asyn
 })
 
 test('tracks pinned replies separately from their root comment', async (t) => {
-  const { getCommentReplyPinMarker, hasPinnedCommentReply } = await createDevice(t)
+  const { getCommentReplyPinMarker } = await createDevice(t)
   const firstReplyMarker = getCommentReplyPinMarker('root/comment', 'reply:one')
   const secondReplyMarker = getCommentReplyPinMarker('root/comment', 'reply:two')
   const commentIds = new Set(['reply:one', firstReplyMarker, 'reply:two', secondReplyMarker])
 
   assert.equal(commentIds.has('root/comment'), false)
-  assert.equal(hasPinnedCommentReply(commentIds, 'root/comment'), true)
-  assert.equal(hasPinnedCommentReply(commentIds, 'other-root'), false)
+  assert.equal(sharedPins.hasPinnedCommentReply(commentIds, 'root/comment'), true)
+  assert.equal(sharedPins.hasPinnedCommentReply(commentIds, 'other-root'), false)
 
   commentIds.delete(firstReplyMarker)
-  assert.equal(hasPinnedCommentReply(commentIds, 'root/comment'), true)
+  assert.equal(sharedPins.hasPinnedCommentReply(commentIds, 'root/comment'), true)
 
   commentIds.delete(secondReplyMarker)
-  assert.equal(hasPinnedCommentReply(commentIds, 'root/comment'), false)
+  assert.equal(sharedPins.hasPinnedCommentReply(commentIds, 'root/comment'), false)
 })
 
 test('restores image-only pinned comments and replies with their attachments', async (t) => {
@@ -361,21 +339,21 @@ test('pins of older versions move into the data of their profiles once', async (
 
   await device.migrateLegacyCommentPins([{ _id: 'main' }, { _id: 'other' }, { _id: 'separate', separate: true }, { _id: 'separate:video', separate: true }], storage)
   assert.equal(storage.getItem(), null)
-  assert.deepEqual((await device.handlersOf(null).find()).map(record => [record._id, record.commentIds]).sort(), [
+  assert.deepEqual((await (await device.handlersOf(null)).find()).map(record => [record._id, record.commentIds]).sort(), [
     ['main:video:shared', ['newer']],
     ['other:post:shared', ['b']],
   ])
-  assert.deepEqual((await device.handlersOf('separate').find()).map(record => [record._id, record.commentIds, record.commentSnapshots.length]), [
+  assert.deepEqual((await (await device.handlersOf('separate')).find()).map(record => [record._id, record.commentIds, record.commentSnapshots.length]), [
     ['separate:video:own', ['c'], 1],
   ])
-  assert.deepEqual((await device.handlersOf('separate:video').find()).map(record => record._id), ['separate:video:video:colon'])
+  assert.deepEqual((await (await device.handlersOf('separate:video')).find()).map(record => record._id), ['separate:video:video:colon'])
 
   // Malformed storage of an older version is dropped without moving anything.
   const malformed = createMemoryStorage('{not-json')
   const other = await createDevice(t)
   await other.migrateLegacyCommentPins([], malformed)
   assert.equal(malformed.getItem(), null)
-  assert.deepEqual(await other.handlersOf(null).find(), [])
+  assert.deepEqual(await (await other.handlersOf(null)).find(), [])
 })
 
 test('removing a profile unpins its comments, also for the devices it syncs with', async (t) => {

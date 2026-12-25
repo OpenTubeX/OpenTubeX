@@ -1,22 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
-import { nextTick, ref, watch } from 'vue'
-import { combineAndroidBackPreviews, settleAndroidBackAnimation } from '../../src/renderer/helpers/androidBackGesture.js'
-import { HIDDEN_MODAL_BACKDROP } from '../../src/renderer/helpers/modalBackdropHandoff.js'
+import { nextTick, ref } from 'vue'
+import { combineAndroidBackPreviews } from '../../src/renderer/helpers/androidBackGesture.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const backSource = readFileSync(new URL('../../src/renderer/composables/useAndroidBack.js', import.meta.url), 'utf8')
-const sheetSource = readFileSync(new URL('../../src/renderer/composables/useBottomSheetDismiss.js', import.meta.url), 'utf8')
-  .replace(/^import .*$/gm, '').replace(/^export /gm, '')
-const frameWriteSource = readFileSync(new URL('../../src/renderer/helpers/frameWrite.js', import.meta.url), 'utf8')
-  .replace(/^export /gm, '')
-
-function backFunction(name, context = {}) {
-  const start = backSource.indexOf(`function ${name}(`)
-  const end = backSource.indexOf('\n  }\n', start) + 4
-  return vm.runInNewContext(`${backSource.slice(start, end)}\n${name}`, context)
-}
+const useAndroidBack = async (stand, options = {}) => (await loadModule('src/renderer/composables/useAndroidBack.js', stand)).useAndroidBack(options)
 
 function animation() {
   return {
@@ -47,7 +35,7 @@ test('a declined player preview falls back to the next preview for the whole ges
   assert.equal(combine([preview('player', false)]).begin(), false)
 })
 
-test('only popups close on Back, not panels controlled by expanded disclosure buttons', () => {
+test('only popups close on Back, not panels controlled by expanded disclosure buttons', async () => {
   const elements = new Map()
   const element = (role, attributes = {}) => ({
     matches: selector => selector.split(', ').some(part => part === `[role="${role}"]`),
@@ -55,14 +43,14 @@ test('only popups close on Back, not panels controlled by expanded disclosure bu
   })
   elements.set('menu', element('menu'))
   elements.set('panel', element('region'))
-  const getPopup = backFunction('getAndroidBackPopup', { document: { getElementById: id => elements.get(id) } })
+  const { getAndroidBackPopup: getPopup } = await useAndroidBack({ document: { getElementById: id => elements.get(id) } })
   assert.equal(getPopup(element(null, { controls: 'menu' })), elements.get('menu'))
   assert.equal(getPopup(element(null, { controls: 'panel' })), null)
   const scoped = { closest: selector => selector.includes('data-settings-escape-scope') ? 'picker' : null }
   assert.equal(getPopup(scoped), 'picker')
 })
 
-function bottomSheet({ canDismissOnBack, onDismiss = () => {} } = {}) {
+async function bottomSheet({ canDismissOnBack, onDismiss = () => {} } = {}) {
   const previews = []
   const backdrop = { style: {}, animate: () => animation() }
   const element = {
@@ -73,15 +61,11 @@ function bottomSheet({ canDismissOnBack, onDismiss = () => {} } = {}) {
   backdrop.querySelector = () => element
   const sheet = ref(null)
   let dismissed = 0
-  const useBottomSheetDismiss = vm.runInNewContext(`${frameWriteSource}\n${sheetSource}; useBottomSheetDismiss`, {
+  const { useBottomSheetDismiss } = await loadModule('src/renderer/composables/useBottomSheetDismiss.js', {
     requestAnimationFrame: callback => setImmediate(callback),
     cancelAnimationFrame: clearImmediate,
     process: { env: { IS_CAPACITOR: true, IS_ANDROID: true } },
-    watch,
-    nextTick,
     onBeforeUnmount() {},
-    settleAndroidBackAnimation,
-    combineAndroidBackPreviews,
     createAndroidBackSlidePreview: () => null,
     applyAnimationSpeed: animation => animation,
     isReducedMotionEnabled: () => false,
@@ -89,7 +73,6 @@ function bottomSheet({ canDismissOnBack, onDismiss = () => {} } = {}) {
     registerAndroidBackSheet: (_element, preview) => { previews.push(preview); return () => {} },
     getComputedStyle: () => ({ transform: 'none' }),
     getModalBackdropStyle: () => ({ backgroundColor: 'rgb(0 0 0 / 48%)', backdropFilter: 'none' }),
-    HIDDEN_MODAL_BACKDROP,
     window: { removeEventListener() {} },
   })
   const sheetApi = useBottomSheetDismiss(sheet, () => { dismissed++; onDismiss() }, { canDismissOnBack })
@@ -99,7 +82,7 @@ function bottomSheet({ canDismissOnBack, onDismiss = () => {} } = {}) {
 
 test('a bottom sheet keeps its ordinary Back while it would return to a parent submenu', async () => {
   const submenu = { open: true }
-  const f = bottomSheet({ canDismissOnBack: () => !submenu.open })
+  const f = await bottomSheet({ canDismissOnBack: () => !submenu.open })
   await nextTick()
   assert.equal(f.previews[0].begin(), false)
   submenu.open = false
@@ -108,7 +91,7 @@ test('a bottom sheet keeps its ordinary Back while it would return to a parent s
   assert.equal(f.dismissed(), 0)
 })
 
-test('Back targets a focused popup inside a prompt before the prompt itself', () => {
+test('Back targets a focused popup inside a prompt before the prompt itself', async () => {
   const picker = {}
   const prompt = { contains: element => element === picker }
   const document = {
@@ -116,13 +99,13 @@ test('Back targets a focused popup inside a prompt before the prompt itself', ()
     querySelector: () => null,
     querySelectorAll: selector => selector.startsWith('.prompt') ? [prompt] : [],
   }
-  const getTarget = backFunction('getAndroidBackTarget', { document, settingsWindowOpen: { value: false }, HTMLElement: Object })
+  const { getAndroidBackTarget: getTarget } = await useAndroidBack({ document, HTMLElement: Object }, { settingsWindowOpen: { value: false } })
   assert.equal(getTarget(), picker)
   document.activeElement = {}
   assert.equal(getTarget(), prompt)
 })
 
-test('Back targets a color picker teleported out of settings before the settings window', () => {
+test('Back targets a color picker teleported out of settings before the settings window', async () => {
   const settingsWindow = { contains: () => false }
   const field = {}
   const popover = { contains: element => element === field }
@@ -131,16 +114,17 @@ test('Back targets a color picker teleported out of settings before the settings
     querySelector: selector => selector === '.colorPickerPopover' ? popover : selector === '.settingsWindow' ? settingsWindow : null,
     querySelectorAll: () => [],
   }
-  const getTarget = backFunction('getAndroidBackTarget', { document, settingsWindowOpen: { value: true }, HTMLElement: Object })
+  const back = await useAndroidBack({ document, HTMLElement: Object }, { settingsWindowOpen: { value: true } })
+  const getTarget = back.getAndroidBackTarget
   assert.equal(getTarget(), field)
   document.activeElement = {}
   assert.equal(getTarget(), popover, 'the picker closes even when focus stayed outside it')
-  const getPopup = backFunction('getAndroidBackPopup', { document })
+  const getPopup = back.getAndroidBackPopup
   assert.equal(getPopup({ closest: selector => selector.includes('.colorPickerPopover') ? popover : null }), popover)
 })
 
-test('Back closes a focused context menu as a popup', () => {
+test('Back closes a focused context menu as a popup', async () => {
   const menu = {}
-  const getPopup = backFunction('getAndroidBackPopup', { document: {} })
+  const { getAndroidBackPopup: getPopup } = await useAndroidBack()
   assert.equal(getPopup({ closest: selector => selector.split(', ').includes('.contextMenu') ? menu : null }), menu)
 })

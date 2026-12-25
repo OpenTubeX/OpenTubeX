@@ -1,18 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readFile } from 'node:fs/promises'
-import vm from 'node:vm'
 
-import { createAbortError } from '../../src/renderer/helpers/api/requestErrors.js'
-import { waitForRequest } from '../../src/renderer/helpers/api/requestWait.js'
-import { BROKEN_CONNECTION_ERROR, classifyRequestFailure } from '../../src/renderer/helpers/api/requestDiagnostics.js'
-import { createNetworkRecovery, isReadOnlyRequest } from '../../src/renderer/helpers/networkRecovery.js'
+import { classifyRequestFailure } from '../../src/renderer/helpers/api/requestDiagnostics.js'
+import { createNetworkRecovery } from '../../src/renderer/helpers/networkRecovery.js'
 import { createSubscriptionNetworkRecovery, SubscriptionNetworkError } from '../../src/renderer/helpers/subscriptionNetworkRecovery.js'
 
 import {
   capacitorHttpFetch,
   fetchCapacitorAvatarDataUrl
 } from '../../src/renderer/helpers/api/capacitor-http.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const originalFetch = globalThis.fetch
 const originalFileReader = globalThis.FileReader
@@ -303,31 +300,14 @@ test('rejects invalid native avatar responses', async () => {
 })
 
 async function loadNativeHttp(request, ios = null, entryPoint = 'capacitorHttpFetch', preflight, android = { request, abort: async () => {} }) {
-  const source = (await readFile(new URL('../../src/renderer/helpers/api/capacitor-http.js', import.meta.url), 'utf8'))
-    .replace(/^import .* from .*\n/gm, '')
-    .replace(/^export /gm, '')
-  const context = vm.createContext({
+  const module = await loadModule('src/renderer/helpers/api/capacitor-http.js', {
     CapacitorHttp: { request },
     process: { env: { IS_IOS: ios !== null, IS_CAPACITOR: !!preflight, IS_ANDROID: !!preflight && ios === null } },
     ensureAndroidLocalNetworkAccess: preflight,
-    registerPlugin: name => name === 'IOSHttp' ? ios : android,
     registerPluginOnce: name => name === 'IOSHttp' ? ios : android,
-    crypto: globalThis.crypto,
     withNetworkRecovery: (input, init, task) => task(init?.signal ?? (input instanceof Request ? input.signal : undefined)),
-    isReadOnlyRequest,
-    BROKEN_CONNECTION_ERROR,
-    createAbortError,
-    waitForRequest,
-    Request,
-    Response,
-    Headers,
-    URL,
-    URLSearchParams,
-    setTimeout,
-    clearTimeout,
   })
-  vm.runInContext(`${source}\nglobalThis.fetchNative = ${entryPoint}`, context)
-  return context.fetchNative
+  return module[entryPoint]
 }
 
 test('Android checks redirect destinations before a denied LAN connection', async () => {

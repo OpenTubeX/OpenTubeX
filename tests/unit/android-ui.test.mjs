@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readFileSync } from 'node:fs'
-import vm from 'node:vm'
+import { loadModule } from '../helpers/load-module.mjs'
+
+const loadAndroidUi = ({ AndroidUi, ...stand }) => loadModule('src/renderer/helpers/androidUi.js', {
+  process: { env: { IS_ANDROID: true } },
+  registerPluginOnce: () => AndroidUi,
+  ...stand,
+})
 
 test('Android fullscreen observes display rotation without subscribing to the physical sensor', async () => {
-  const source = readFileSync(new URL('../../src/renderer/helpers/androidUi.js', import.meta.url), 'utf8')
-  const start = source.indexOf('function createAndroidRotationObserver(')
-  const end = source.indexOf('\nfunction videoDimensions(', start)
-  assert.ok(start !== -1 && end !== -1)
-
   let emit
   let removed = false
   const ScreenOrientation = {
@@ -18,10 +18,7 @@ test('Android fullscreen observes display rotation without subscribing to the ph
       return { remove: async () => { removed = true } }
     },
   }
-  const { observeAndroidDisplayRotation } = vm.runInNewContext(
-    `${source.slice(start, end).replace(/^export /gm, '')}\n;({ observeAndroidDisplayRotation })`,
-    { AndroidUi: { addListener: () => assert.fail('Physical sensing bypasses the system rotation lock') }, ScreenOrientation, console, Set, Promise }
-  )
+  const { observeAndroidDisplayRotation } = await loadAndroidUi({ AndroidUi: { addListener: () => assert.fail('Physical sensing bypasses the system rotation lock') }, ScreenOrientation })
   const received = []
   const stop = observeAndroidDisplayRotation(landscape => received.push(landscape))
   await new Promise(resolve => setImmediate(resolve))
@@ -34,10 +31,6 @@ test('Android fullscreen observes display rotation without subscribing to the ph
 })
 
 test('Android physical rotation sensing starts only for explicit subscribers and stops after the last one', async () => {
-  const source = readFileSync(new URL('../../src/renderer/helpers/androidUi.js', import.meta.url), 'utf8')
-  const start = source.indexOf('function createAndroidRotationObserver(')
-  const end = source.indexOf('\nfunction videoDimensions(', start)
-  assert.ok(start !== -1 && end !== -1)
   const calls = []
   let emit
   const AndroidUi = {
@@ -48,10 +41,7 @@ test('Android physical rotation sensing starts only for explicit subscribers and
     },
     setDeviceRotationEnabled: async ({ enabled }) => { calls.push(enabled) },
   }
-  const { observeAndroidDeviceRotation } = vm.runInNewContext(
-    `${source.slice(start, end).replace(/^export /gm, '')}\n;({ observeAndroidDeviceRotation })`,
-    { AndroidUi, ScreenOrientation: {}, console, Set, Promise }
-  )
+  const { observeAndroidDeviceRotation } = await loadAndroidUi({ AndroidUi, ScreenOrientation: {} })
   const received = []
   assert.deepEqual(calls, [])
   const stop = observeAndroidDeviceRotation(landscape => received.push(landscape))
@@ -70,9 +60,6 @@ test('Android physical rotation sensing starts only for explicit subscribers and
 })
 
 test('Android cleans up a failed sensor enable so a later subscriber can retry', async () => {
-  const source = readFileSync(new URL('../../src/renderer/helpers/androidUi.js', import.meta.url), 'utf8')
-  const start = source.indexOf('function createAndroidRotationObserver(')
-  const end = source.indexOf('\nfunction videoDimensions(', start)
   const calls = []
   let failEnable = true
   const AndroidUi = {
@@ -86,10 +73,7 @@ test('Android cleans up a failed sensor enable so a later subscriber can retry',
     },
   }
   const warnings = []
-  const { observeAndroidDeviceRotation } = vm.runInNewContext(
-    `${source.slice(start, end).replace(/^export /gm, '')}\n;({ observeAndroidDeviceRotation })`,
-    { AndroidUi, ScreenOrientation: {}, console: { warn: (...args) => warnings.push(args) }, Set, Promise }
-  )
+  const { observeAndroidDeviceRotation } = await loadAndroidUi({ AndroidUi, ScreenOrientation: {}, console: { warn: (...args) => warnings.push(args) } })
   const stop = observeAndroidDeviceRotation(() => {})
   await new Promise(resolve => setImmediate(resolve))
   assert.equal(warnings.length, 1)

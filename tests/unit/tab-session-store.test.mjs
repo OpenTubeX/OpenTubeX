@@ -1,27 +1,11 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
-import { registerHooks } from 'node:module'
 import test from 'node:test'
-import vm from 'node:vm'
 import { createDesktopDatastore } from '../../src/datastores/sqliteNode.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
 const db = { tabSession: createDesktopDatastore(':memory:') }
-globalThis.tabSessionHandlers = vm.runInNewContext(
-  source.slice(source.indexOf('class TabSession {'), source.indexOf('\nlet profilesLoadPromise')) + '\nTabSession',
-  { db }
-)
-
-const hooks = registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier.endsWith('/datastores/handlers/base.js')) {
-      return { shortCircuit: true, url: 'data:text/javascript,export const tabSession = globalThis.tabSessionHandlers' }
-    }
-    return nextResolve(specifier, context)
-  }
-})
-const { copyTabSessionWithNewIds, loadAllTabSessions, replaceAllTabSessions } = await import('../../src/main/tabs/TabSessionStore.js')
-hooks.deregister()
+const { tabSession } = await loadModule('src/datastores/handlers/base.js', { db })
+const { copyTabSessionWithNewIds, loadAllTabSessions, replaceAllTabSessions } = await loadModule('src/main/tabs/TabSessionStore.js', { baseHandlers: { tabSession } })
 test.after(() => db.tabSession.driver.close())
 
 const tabs = url => [{ id: 'tab', url, title: url }]
