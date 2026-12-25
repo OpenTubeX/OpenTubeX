@@ -22,19 +22,7 @@ final class YtDlpCookies {
 
     private YtDlpCookies() {}
 
-    static final class Checkout {
-        final List<String> args;
-        private final File shared;
-        private final File copy;
-        private final String base;
-
-        private Checkout(List<String> args, File shared, File copy, String base) {
-            this.args = args;
-            this.shared = shared;
-            this.copy = copy;
-            this.base = base;
-        }
-
+    record Checkout(List<String> args, File shared, File copy, String base) {
         void release() {
             if (copy == null) return;
             synchronized (LOCK) {
@@ -83,11 +71,7 @@ final class YtDlpCookies {
         return new String(YtDlpFiles.readFile(file), StandardCharsets.UTF_8);
     }
 
-    private static final class Cookie {
-        final String line;
-        final String state;
-        Cookie(String line, String state) { this.line = line; this.state = state; }
-    }
+    private record Cookie(String line, String state) {}
 
     /** Reads the cookies of a Netscape cookie file, keyed like yt-dlp's cookie jar. */
     private static Map<String, Cookie> parse(String text) {

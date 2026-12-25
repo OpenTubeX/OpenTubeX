@@ -51,7 +51,7 @@ public class SubscriptionRefreshLifecycleTest {
     @Before
     public void resetCoordinator() {
         WebViewTestHelper.grantNotifications();
-        SubscriptionRefreshCoordinator.resetForTest();
+        SubscriptionRefreshCoordinator.finish(SubscriptionRefreshCoordinator.snapshot().token());
     }
 
     @After
@@ -190,11 +190,11 @@ public class SubscriptionRefreshLifecycleTest {
             await("restored Cancel action reaches the scheduled worker", () -> SubscriptionRefreshCoordinator.isCancelled(token));
             SubscriptionRefreshWorker.onAppVisibilityChanged(scheduledContext);
             await("cancelled work cannot restore its notification", () -> !hasRefreshNotification());
-            SubscriptionRefreshWorker.completeWorker(scheduledContext, token);
+            SubscriptionRefreshWorker.finish(scheduledContext, token);
             SubscriptionRefreshWorker.onAppVisibilityChanged(scheduledContext);
             assertFalse("finished work cannot restore its notification", hasRefreshNotification());
         } finally {
-            SubscriptionRefreshWorker.completeWorker(context, token);
+            SubscriptionRefreshWorker.finish(context, token);
             AppVisibility.setVisible(wasVisible);
         }
     }

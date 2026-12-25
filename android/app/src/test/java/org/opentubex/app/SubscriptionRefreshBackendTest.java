@@ -98,10 +98,10 @@ public class SubscriptionRefreshBackendTest {
                 }
             };
             if (channelId.equals("UCtest")) {
-                assertEquals(0, SubscriptionRefreshHttpClient.fetch(feed(requests), "UCtest", fetcher).getJSONArray("videos").length());
+                assertEquals(0, SubscriptionRefreshHttpClient.fetch(feed(requests), "UCtest", false, fetcher).getJSONArray("videos").length());
             } else {
                 // Only the subscribed channel's page proves that the missing playlist means no uploads.
-                assertThrows(IOException.class, () -> SubscriptionRefreshHttpClient.fetch(feed(requests), "UCtest", fetcher));
+                assertThrows(IOException.class, () -> SubscriptionRefreshHttpClient.fetch(feed(requests), "UCtest", false, fetcher));
             }
         }
     }
@@ -111,7 +111,7 @@ public class SubscriptionRefreshBackendTest {
         JSONArray requests = new JSONArray().put(new JSONObject().put("format", "local")
             .put("body", "{\"context\":{\"client\":{\"hl\":\"de\"}},\"browseId\":\"%CHANNEL%\",\"params\":\"videos\"}"));
         String page = channelPage("UCtest", "videos").toString();
-        JSONObject result = SubscriptionRefreshHttpClient.fetch(feed("videos", requests), "UCtest", (request, type, id) -> page);
+        JSONObject result = SubscriptionRefreshHttpClient.fetch(feed("videos", requests), "UCtest", false, (request, type, id) -> page);
         assertEquals("local", result.getString("backgroundFormat"));
         assertEquals("de", result.getString("language"));
     }
@@ -123,7 +123,7 @@ public class SubscriptionRefreshBackendTest {
             .put(new JSONObject().put("format", "localPlaylist"))
             .put(new JSONObject().put("format", "local").put("body", "{\"browseId\":\"%CHANNEL%\",\"params\":\"shorts\"}"));
         String page = channelPage("UCtest", "videos").toString();
-        JSONObject result = SubscriptionRefreshHttpClient.fetch(feed("shorts", requests), "UCtest", (request, type, id) -> {
+        JSONObject result = SubscriptionRefreshHttpClient.fetch(feed("shorts", requests), "UCtest", false, (request, type, id) -> {
             if (!request.optString("format").equals("local") || new JSONObject(request.getString("body")).has("params")) {
                 throw new IOException("HTTP 404");
             }
@@ -142,19 +142,19 @@ public class SubscriptionRefreshBackendTest {
         List<String> formats = new ArrayList<>();
         // Its first Short is found on the tab, without asking the missing feed and playlist.
         String shortsTab = channelPage("UCtest", "shorts").toString();
-        JSONObject result = SubscriptionRefreshHttpClient.fetch(feed("shorts", requests), "UCtest", (request, type, id) -> {
+        JSONObject result = SubscriptionRefreshHttpClient.fetch(feed("shorts", requests), "UCtest", true, (request, type, id) -> {
             formats.add(request.getString("format"));
             return shortsTab;
-        }, true);
+        });
         assertEquals("local", result.getString("backgroundFormat"));
         assertFalse(SubscriptionRefreshHttpClient.hasNoEntries(result));
         assertEquals(List.of("local"), formats);
 
         formats.clear();
-        assertThrows(IOException.class, () -> SubscriptionRefreshHttpClient.fetch(feed("shorts", requests), "UCtest", (request, type, id) -> {
+        assertThrows(IOException.class, () -> SubscriptionRefreshHttpClient.fetch(feed("shorts", requests), "UCtest", true, (request, type, id) -> {
             formats.add(request.getString("format"));
             throw new IOException("HTTP 500");
-        }, true));
+        }));
         assertEquals(List.of("local", "rss", "localPlaylist"), formats);
 
         // The preferred backend's feed is still asked before the fallback backend.
@@ -164,10 +164,10 @@ public class SubscriptionRefreshBackendTest {
             .put(new JSONObject().put("format", "rss").put("url", "https://www.youtube.com/feeds/videos.xml?playlist_id=%PLAYLIST%"))
             .put(new JSONObject().put("format", "local").put("url", "https://www.youtube.com/youtubei/v1/browse"));
         formats.clear();
-        assertThrows(IOException.class, () -> SubscriptionRefreshHttpClient.fetch(feed("shorts", fallbackRequests), "UCtest", (request, type, id) -> {
+        assertThrows(IOException.class, () -> SubscriptionRefreshHttpClient.fetch(feed("shorts", fallbackRequests), "UCtest", true, (request, type, id) -> {
             formats.add(new java.net.URL(request.getString("url")).getHost() + " " + request.getString("format"));
             throw new IOException("HTTP 500");
-        }, true));
+        }));
         assertEquals(List.of("instance.example invidious", "instance.example rss", "www.youtube.com local", "www.youtube.com rss"), formats);
     }
 
@@ -180,7 +180,7 @@ public class SubscriptionRefreshBackendTest {
                 contents.put(layout.equals("mixed") ? "singleColumnBrowseResultsRenderer" : layout, contents.remove("twoColumnBrowseResultsRenderer"));
                 if (layout.equals("mixed")) contents.put("twoColumnBrowseResultsRenderer", new JSONObject());
                 JSONObject result = SubscriptionRefreshHttpClient.fetch(
-                    feed(type, new JSONArray().put(new JSONObject().put("format", "local"))), "UCtest",
+                    feed(type, new JSONArray().put(new JSONObject().put("format", "local"))), "UCtest", false,
                     (request, feedType, id) -> page.toString());
                 assertEquals(0, result.getJSONArray(type.equals("posts") ? "comments" : "videos").length());
             }
@@ -200,7 +200,7 @@ public class SubscriptionRefreshBackendTest {
             JSONArray requests = new JSONArray()
                 .put(new JSONObject().put("format", "local"))
                 .put(new JSONObject().put("format", "rss"));
-            JSONObject result = SubscriptionRefreshHttpClient.fetch(feed(type, requests), "UCtest", (request, feedType, id) -> {
+            JSONObject result = SubscriptionRefreshHttpClient.fetch(feed(type, requests), "UCtest", false, (request, feedType, id) -> {
                 if (!request.optString("format").equals("local")) throw new IOException("HTTP 404");
                 return page.toString();
             });
@@ -216,7 +216,7 @@ public class SubscriptionRefreshBackendTest {
             String page = channelPage("UCtest", "videos").toString();
             int[] calls = {0};
             try {
-                IOException error = assertThrows(IOException.class, () -> SubscriptionRefreshHttpClient.fetch(feed("shorts", requests), "UCtest", (request, type, id) -> {
+                IOException error = assertThrows(IOException.class, () -> SubscriptionRefreshHttpClient.fetch(feed("shorts", requests), "UCtest", false, (request, type, id) -> {
                     calls[0]++;
                     if (new JSONObject(request.getString("body")).has("params")) {
                         if (beforeVerification) Thread.currentThread().interrupt();
@@ -248,14 +248,14 @@ public class SubscriptionRefreshBackendTest {
             )) {
                 JSONArray requests = new JSONArray().put(new JSONObject().put("format", "local")
                     .put("body", "{\"browseId\":\"%CHANNEL%\",\"params\":\"tab\"}"));
-                assertThrows(IOException.class, () -> SubscriptionRefreshHttpClient.fetch(feed(type, requests), "UCtest", (request, feedType, id) -> {
+                assertThrows(IOException.class, () -> SubscriptionRefreshHttpClient.fetch(feed(type, requests), "UCtest", false, (request, feedType, id) -> {
                     if (new JSONObject(request.getString("body")).has("params")) throw new IOException("HTTP 404");
                     return page.toString();
                 }));
             }
             for (JSONObject page : List.of(channelPage("UCother", "videos"), new JSONObject(valid.toString()).put("metadata", JSONObject.NULL))) {
                 assertThrows(IOException.class, () -> SubscriptionRefreshHttpClient.fetch(
-                    feed(type, new JSONArray().put(new JSONObject().put("format", "local"))), "UCtest",
+                    feed(type, new JSONArray().put(new JSONObject().put("format", "local"))), "UCtest", false,
                     (request, feedType, id) -> page.toString()));
             }
         }
@@ -273,7 +273,7 @@ public class SubscriptionRefreshBackendTest {
             List<String> formats = new ArrayList<>();
             assertThrows(
                 SubscriptionRefreshHttpClient.ChannelUnavailableException.class,
-                () -> SubscriptionRefreshHttpClient.fetch(feed(type, requests), "UCtest", (request, feedType, id) -> {
+                () -> SubscriptionRefreshHttpClient.fetch(feed(type, requests), "UCtest", false, (request, feedType, id) -> {
                     formats.add(request.getString("format"));
                     if (!request.getString("format").equals("local")) throw new IOException("HTTP 404");
                     if (type.equals("live") && new JSONObject(request.getString("body")).has("params")) throw new IOException("HTTP 404");
@@ -289,7 +289,7 @@ public class SubscriptionRefreshBackendTest {
         JSONArray requests = new JSONArray().put(new JSONObject().put("format", "local").put("url", "https://www.youtube.com/youtubei/v1/browse"));
         SubscriptionRefreshConfiguration.Feed feed = feed(requests);
         List<String> urls = new ArrayList<>();
-        JSONObject result = SubscriptionRefreshHttpClient.fetch(feed, "UCtest", (request, type, id) -> {
+        JSONObject result = SubscriptionRefreshHttpClient.fetch(feed, "UCtest", false, (request, type, id) -> {
             urls.add(request.getString("url"));
             return "{\"contents\":{\"twoColumnBrowseResultsRenderer\":{\"tabs\":[{\"tabRenderer\":{\"selected\":true,\"content\":{}}}]}}}";
         });
@@ -303,7 +303,7 @@ public class SubscriptionRefreshBackendTest {
             .put(new JSONObject().put("format", "rss"))
             .put(new JSONObject().put("format", "invidious"));
         List<String> formats = new ArrayList<>();
-        JSONObject result = SubscriptionRefreshHttpClient.fetch(feed(requests), "UCtest", (request, type, id) -> {
+        JSONObject result = SubscriptionRefreshHttpClient.fetch(feed(requests), "UCtest", false, (request, type, id) -> {
             String format = request.getString("format");
             formats.add(format);
             return format.equals("rss") ? "<html>failure</html>" : "{\"videos\":[]}";
@@ -316,7 +316,7 @@ public class SubscriptionRefreshBackendTest {
     public void aFailedLocalRequestDoesNotInventAnInvidiousFallback() throws Exception {
         JSONArray requests = new JSONArray().put(new JSONObject().put("format", "local"));
         List<String> formats = new ArrayList<>();
-        assertThrows(IOException.class, () -> SubscriptionRefreshHttpClient.fetch(feed(requests), "UCtest", (request, type, id) -> {
+        assertThrows(IOException.class, () -> SubscriptionRefreshHttpClient.fetch(feed(requests), "UCtest", false, (request, type, id) -> {
             formats.add(request.getString("format"));
             throw new IOException("offline");
         }));
@@ -497,14 +497,14 @@ public class SubscriptionRefreshBackendTest {
             try {
                 JSONObject request = new JSONObject().put("format", "invidious")
                     .put("url", "http://localhost:" + server.getLocalPort() + "/api/v1/channels/UCtest/videos");
-                assertEquals(0, SubscriptionRefreshHttpClient.fetch(feed(new JSONArray().put(request)), "UCtest").getJSONArray("videos").length());
+                assertEquals(0, SubscriptionRefreshHttpClient.fetch(feed(new JSONArray().put(request)), "UCtest", false).getJSONArray("videos").length());
             } finally {
                 server.close();
                 responder.join(3000);
             }
         }
         JSONObject file = new JSONObject().put("format", "invidious").put("url", "file:///tmp/feed.json");
-        assertThrows(IOException.class, () -> SubscriptionRefreshHttpClient.fetch(feed(new JSONArray().put(file)), "UCtest"));
+        assertThrows(IOException.class, () -> SubscriptionRefreshHttpClient.fetch(feed(new JSONArray().put(file)), "UCtest", false));
     }
 
     @Test
@@ -512,7 +512,7 @@ public class SubscriptionRefreshBackendTest {
         JSONArray requests = new JSONArray().put(new JSONObject().put("format", "local")).put(new JSONObject().put("format", "invidious"));
         for (String contents : List.of("{}", "42", "{\"twoColumnBrowseResultsRenderer\":{\"tabs\":[]}}")) {
             List<String> formats = new ArrayList<>();
-            JSONObject result = SubscriptionRefreshHttpClient.fetch(feed(requests), "UCtest", (request, type, id) -> {
+            JSONObject result = SubscriptionRefreshHttpClient.fetch(feed(requests), "UCtest", false, (request, type, id) -> {
                 formats.add(request.getString("format"));
                 return request.getString("format").equals("local") ? "{\"contents\":" + contents + "}" : "{\"videos\":[]}";
             });

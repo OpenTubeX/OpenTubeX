@@ -11,6 +11,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
@@ -60,17 +61,6 @@ final class SubscriptionRefreshResultStore {
             // The channel ID lets a cache clear forget only that channel's fingerprints.
             fingerprint = channelId + "\n" + fingerprint(payload);
         }
-    }
-
-    static void writeChannel(
-        Context context,
-        String profileId,
-        String feedType,
-        String channelId,
-        JSONObject payload,
-        long timestamp
-    ) throws IOException, JSONException {
-        writeChannel(context, profileId, feedType, new ChannelPayload(channelId, payload), timestamp);
     }
 
     static synchronized void writeChannel(
@@ -210,10 +200,6 @@ final class SubscriptionRefreshResultStore {
         return read(file);
     }
 
-    static synchronized boolean acknowledge(Context context, String id) throws IOException, JSONException {
-        return acknowledge(context, id, false);
-    }
-
     /**
      * @param forgetFingerprint whether the app skipped this result, so that the
      *     next refresh queues the feed again even if it is unchanged
@@ -268,12 +254,8 @@ final class SubscriptionRefreshResultStore {
             output.getFD().sync();
         }
         if (!temporary.renameTo(target)) {
-            boolean removed = target.delete();
-            if (removed && pending != null) pending.remove(target);
-            if (!removed || !temporary.renameTo(target)) {
-                temporary.delete();
-                throw new IOException("Unable to commit pending refresh result");
-            }
+            temporary.delete();
+            throw new IOException("Unable to commit pending refresh result");
         }
         if (pending != null) pending.put(target, id, feedType);
     }
@@ -374,7 +356,7 @@ final class SubscriptionRefreshResultStore {
     private static String readFingerprint(File file) {
         if (!file.isFile()) return null;
         try {
-            return new String(readBytes(file), StandardCharsets.UTF_8);
+            return new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
         } catch (IOException error) {
             return null;
         }
@@ -382,10 +364,6 @@ final class SubscriptionRefreshResultStore {
 
     private static String createId() {
         return String.format("%013d-%s", System.currentTimeMillis(), UUID.randomUUID());
-    }
-
-    static String readId(File file) throws IOException {
-        return readHeader(file).id();
     }
 
     /**
@@ -421,22 +399,7 @@ final class SubscriptionRefreshResultStore {
     }
 
     private static JSONObject read(File file) throws IOException, JSONException {
-        return new JSONObject(new String(readBytes(file), StandardCharsets.UTF_8));
-    }
-
-    private static byte[] readBytes(File file) throws IOException {
-        byte[] bytes;
-        try (FileInputStream input = new FileInputStream(file)) {
-            bytes = new byte[(int) file.length()];
-            int offset = 0;
-            while (offset < bytes.length) {
-                int count = input.read(bytes, offset, bytes.length - offset);
-                if (count < 0) break;
-                offset += count;
-            }
-            if (offset != bytes.length) throw new IOException("Incomplete pending refresh result");
-        }
-        return bytes;
+        return new JSONObject(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8));
     }
 
     private static File directory(Context context) {

@@ -18,16 +18,14 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.ActivityCallback;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.UUID;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 
 @CapacitorPlugin(name = "AndroidStorage")
 public class AndroidStoragePlugin extends Plugin {
@@ -71,14 +69,7 @@ public class AndroidStoragePlugin extends Plugin {
             if (file.getBaseFile().exists()) marker = new String(file.readFully(), StandardCharsets.UTF_8).trim();
             if (marker.isEmpty()) {
                 marker = UUID.randomUUID().toString();
-                FileOutputStream output = file.startWrite();
-                try {
-                    output.write(marker.getBytes(StandardCharsets.UTF_8));
-                    file.finishWrite(output);
-                } catch (IOException error) {
-                    file.failWrite(output);
-                    throw error;
-                }
+                YtDlpFiles.write(file.getBaseFile(), marker.getBytes(StandardCharsets.UTF_8));
             }
             call.resolve(new JSObject().put("marker", marker));
         } catch (Exception error) {
@@ -90,15 +81,11 @@ public class AndroidStoragePlugin extends Plugin {
     public void readRecords(PluginCall call) {
         String filename = call.getString("filename");
         if (filename == null) { call.reject("Missing record filename"); return; }
-        PluginWork.execute(recordWork, call, () -> {
-            try {
-                AndroidRecordStore store = records();
-                JSObject result = new JSObject().put("initialized", store.initialized(filename));
-                if (!call.getBoolean("metadataOnly", false)) result.put("contents", store.read(filename));
-                call.resolve(result);
-            } catch (Exception error) {
-                call.reject("Unable to read app records", error);
-            }
+        PluginWork.execute(recordWork, call, "Unable to read app records", () -> {
+            AndroidRecordStore store = records();
+            JSObject result = new JSObject().put("initialized", store.initialized(filename));
+            if (!call.getBoolean("metadataOnly", false)) result.put("contents", store.read(filename));
+            call.resolve(result);
         });
     }
 
@@ -112,13 +99,9 @@ public class AndroidStoragePlugin extends Plugin {
         String filename = call.getString("filename");
         String contents = call.getString("contents");
         if (filename == null || contents == null) { call.reject("Missing app records"); return; }
-        PluginWork.execute(recordWork, call, () -> {
-            try {
-                records().write(filename, contents, importing);
-                call.resolve();
-            } catch (Exception error) {
-                call.reject("Unable to save app records", error);
-            }
+        PluginWork.execute(recordWork, call, "Unable to save app records", () -> {
+            records().write(filename, contents, importing);
+            call.resolve();
         });
     }
 
@@ -126,13 +109,9 @@ public class AndroidStoragePlugin extends Plugin {
     public void clearRecords(PluginCall call) {
         String filename = call.getString("filename");
         if (filename == null) { call.reject("Missing record filename"); return; }
-        PluginWork.execute(recordWork, call, () -> {
-            try {
-                records().clear(filename);
-                call.resolve();
-            } catch (Exception error) {
-                call.reject("Unable to clear app records", error);
-            }
+        PluginWork.execute(recordWork, call, "Unable to clear app records", () -> {
+            records().clear(filename);
+            call.resolve();
         });
     }
 
@@ -211,7 +190,7 @@ public class AndroidStoragePlugin extends Plugin {
             return;
         }
         // Writing to a document provider can be slow, so other plugin calls don't wait for it.
-        thumbnails.execute(() -> {
+        PluginWork.execute(thumbnails, call, () -> {
             try {
                 Uri saved = SavedThumbnails.get(getContext()).save(videoId, call.getString("directory"), name,
                     call.getString("mimeType", "application/octet-stream"), Base64.decode(data, Base64.DEFAULT),
@@ -226,12 +205,8 @@ public class AndroidStoragePlugin extends Plugin {
     @PluginMethod
     public void hasSavedThumbnail(PluginCall call) {
         // After the saves before it, which hold the record
-        thumbnails.execute(() -> {
-            try {
-                call.resolve(new JSObject().put("saved", SavedThumbnails.get(getContext()).has(call.getString("videoId", ""))));
-            } catch (Exception error) {
-                call.reject("Unable to read the saved thumbnails", error);
-            }
+        PluginWork.execute(thumbnails, call, "Unable to read the saved thumbnails", () -> {
+            call.resolve(new JSObject().put("saved", SavedThumbnails.get(getContext()).has(call.getString("videoId", ""))));
         });
     }
 
@@ -243,13 +218,9 @@ public class AndroidStoragePlugin extends Plugin {
             call.reject("Invalid record");
             return;
         }
-        thumbnails.execute(() -> {
-            try {
-                SavedThumbnails.get(getContext()).importRecords(record);
-                call.resolve();
-            } catch (Exception error) {
-                call.reject("Unable to import the saved thumbnails", error);
-            }
+        PluginWork.execute(thumbnails, call, "Unable to import the saved thumbnails", () -> {
+            SavedThumbnails.get(getContext()).importRecords(record);
+            call.resolve();
         });
     }
 
@@ -301,11 +272,7 @@ public class AndroidStoragePlugin extends Plugin {
                 if (staged == null) {
                     output.write(Base64.decode(call.getString("data"), Base64.DEFAULT));
                 } else {
-                    try (FileInputStream input = new FileInputStream(staged)) {
-                        byte[] buffer = new byte[8192];
-                        int length;
-                        while ((length = input.read(buffer)) != -1) output.write(buffer, 0, length);
-                    }
+                    Files.copy(staged.toPath(), output);
                 }
             }
             call.resolve(new JSObject().put("saved", true).put("uri", destination.toString()));
@@ -325,21 +292,16 @@ public class AndroidStoragePlugin extends Plugin {
 
     @PluginMethod
     public void getUsage(PluginCall call) {
-        PluginWork.execute(usageWork, call, () -> {
-            try {
-                measureUsage(call);
-            } catch (RuntimeException error) {
-                call.reject("Unable to measure storage", error);
-            }
+        PluginWork.execute(usageWork, call, "Unable to measure storage", () -> {
+            measureUsage(call);
         });
     }
 
     private void measureUsage(PluginCall call) {
         AndroidStorage.Usage usage = getUsage(getContext());
         JSObject result = new JSObject();
-        result.put("appDataBytes", usage.appDataBytes);
-        result.put("cacheBytes", usage.cacheBytes);
-        result.put("totalBytes", usage.totalBytes());
+        result.put("appDataBytes", usage.appDataBytes());
+        result.put("cacheBytes", usage.cacheBytes());
         // Parts of the app data that Storage settings shows on their own
         Context context = getContext();
         result.put("unfinishedDownloadBytes", AndroidStorage.size(YtDlpDownloads.stagingDirectory(context)));
@@ -356,29 +318,11 @@ public class AndroidStoragePlugin extends Plugin {
 
     @PluginMethod
     public void clearCache(PluginCall call) {
-        CountDownLatch webViewCacheCleared = new CountDownLatch(1);
-
         getActivity().runOnUiThread(() -> {
             getBridge().getWebView().clearCache(true);
-            webViewCacheCleared.countDown();
+            PluginWork.execute(usageWork, call, "Unable to clear the cache", () ->
+                call.resolve(new JSObject().put("cleared", clearCacheFiles(getContext()))));
         });
-
-        try {
-            if (!webViewCacheCleared.await(5, TimeUnit.SECONDS)) {
-                call.reject("Timed out while clearing the WebView cache");
-                return;
-            }
-        } catch (InterruptedException error) {
-            Thread.currentThread().interrupt();
-            call.reject("Interrupted while clearing the WebView cache", error);
-            return;
-        }
-
-        boolean cleared = clearCacheFiles(getContext());
-
-        JSObject result = new JSObject();
-        result.put("cleared", cleared);
-        call.resolve(result);
     }
 
     /**

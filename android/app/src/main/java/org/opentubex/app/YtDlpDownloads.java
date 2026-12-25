@@ -17,6 +17,7 @@ import org.json.JSONObject;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
@@ -36,7 +37,6 @@ final class YtDlpDownloads {
     private static final Pattern PROGRESS = Pattern.compile("^\\[download]\\s+(\\d+(?:\\.\\d+)?)%(?:.*?\\bat\\s+(\\S+))?(?:.*?\\bETA\\s+(\\S+))?");
     // The live line that the renderer's arguments print, which each download replaces with its own
     private static final String LIVE_PRINT = "video:__OPENTUBEX_LIVE__:%(is_live)s\t%(duration|)s";
-    private static final java.security.SecureRandom LINE_TOKENS = new java.security.SecureRandom();
     // The keys of FFmpeg's -progress output used for live recordings and FFmpeg-backed downloads
     private static final Pattern FFMPEG_PROGRESS = Pattern.compile("^(out_time_us|total_size|speed|progress)=\\s*(\\S+)$");
     private static final Pattern FFMPEG_SPEED = Pattern.compile("^(\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)x$");
@@ -63,11 +63,7 @@ final class YtDlpDownloads {
     // Partial files waiting for deletion, moved aside so a retry cannot reuse them meanwhile
     private static final String DISCARDED_PREFIX = "discarded-";
     private static final java.util.concurrent.ExecutorService STAGING_CLEANUP =
-        java.util.concurrent.Executors.newSingleThreadExecutor(task -> {
-            Thread thread = new Thread(task, "yt-dlp-staging-cleanup");
-            thread.setDaemon(true);
-            return thread;
-        });
+        java.util.concurrent.Executors.newSingleThreadExecutor();
     private final Context context;
     private final AtomicFile file;
     private long savedAt;
@@ -89,11 +85,7 @@ final class YtDlpDownloads {
     // Downloads whose throttled progress waits for a delayed publish
     private final Set<Long> pendingPublishes = new HashSet<>();
     private static final java.util.concurrent.ScheduledExecutorService DELAYED_PUBLISHES =
-        java.util.concurrent.Executors.newSingleThreadScheduledExecutor(task -> {
-            Thread thread = new Thread(task, "yt-dlp-progress");
-            thread.setDaemon(true);
-            return thread;
-        });
+        java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
     private long counter;
     private boolean paused;
     private int concurrency = 2;
@@ -173,11 +165,7 @@ final class YtDlpDownloads {
      * random token record its files or mark it live, like src/main/ytDlpDownloads.js.
      */
     static String newLineToken() {
-        byte[] bytes = new byte[16];
-        LINE_TOKENS.nextBytes(bytes);
-        StringBuilder token = new StringBuilder();
-        for (byte value : bytes) token.append(String.format(Locale.ROOT, "%02x", value));
-        return token.toString();
+        return UUID.randomUUID().toString().replace("-", "");
     }
 
     static String fileLinePrefix(String token) {
@@ -922,10 +910,6 @@ final class YtDlpDownloads {
         return hours > 0
             ? String.format(Locale.ROOT, "%02d:%02d:%02d", hours, minutes, secs)
             : String.format(Locale.ROOT, "%02d:%02d", minutes, secs);
-    }
-
-    static void updateProgress(JSONObject record, String line) throws org.json.JSONException {
-        updateProgress(record, line, null, null);
     }
 
     /** @param liveLine the prefix of the download's live line, see {@link #liveLinePrefix} */

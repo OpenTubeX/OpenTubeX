@@ -49,10 +49,6 @@ final class WebViewScreenshot {
         }
     }
 
-    static void capture(Activity activity, WebView webView, Consumer<Bitmap> success, Consumer<Exception> failure) {
-        capture(activity, webView, 0, 1, webView.getWidth(), webView.getHeight(), success, failure);
-    }
-
     static void capture(Activity activity, WebView webView, double top, double height,
                         int width, int targetHeight, Consumer<Bitmap> success, Consumer<Exception> failure) {
         if (!Double.isFinite(top) || !Double.isFinite(height) || top < 0 || height <= 0

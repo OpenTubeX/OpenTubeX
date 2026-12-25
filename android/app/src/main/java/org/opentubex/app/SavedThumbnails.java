@@ -8,7 +8,6 @@ import androidx.documentfile.provider.DocumentFile;
 import org.json.JSONException;
 import org.json.JSONObject;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -114,14 +113,7 @@ final class SavedThumbnails {
         }
         JSONObject json = new JSONObject();
         for (Map.Entry<String, Long> entry : loaded.entrySet()) json.put(entry.getKey(), entry.getValue());
-        FileOutputStream output = file.startWrite();
-        try {
-            output.write(json.toString().getBytes(StandardCharsets.UTF_8));
-            file.finishWrite(output);
-        } catch (IOException error) {
-            file.failWrite(output);
-            throw error;
-        }
+        YtDlpFiles.write(file.getBaseFile(), json.toString().getBytes(StandardCharsets.UTF_8));
         records = loaded;
     }
 
