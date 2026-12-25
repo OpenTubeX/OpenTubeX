@@ -332,6 +332,18 @@ function assertAccountUnchanged(savedToken, previousToken) {
 }
 
 /**
+ * Throws when another window signed in to another account while a prompt asked
+ * to delete this one, whose password the other server must not get.
+ * @param {{ syncServerUrl: string, syncServerUsername: string }} settings
+ * @param {{ url: string, username: string }} account the account the prompt was opened for
+ */
+function assertConfirmedAccount({ syncServerUrl, syncServerUsername }, account) {
+  if (syncServerUrl !== account.url || syncServerUsername !== account.username) {
+    throw new Error(i18n.global.t('Settings.Sync Settings.Account Changed Elsewhere'))
+  }
+}
+
+/**
  * Clears a signed-in account's token before a sign-in replaces its fields, so
  * that a failed save never pairs the new account's reset baselines with it.
  * @param {Function} dispatch
@@ -3023,13 +3035,15 @@ const actions = {
   },
 
   /** Resolves to null when the request was cancelled, and the server may or may not have deleted the account. */
-  async deleteSyncServerAccount({ commit, dispatch, rootState }, password) {
-    if (!rootState.settings.syncServerToken) {
+  async deleteSyncServerAccount({ commit, dispatch, rootState }, { password, account }) {
+    const token = rootState.settings.syncServerToken
+    if (!token) {
       throw new Error('Connect to a sync server first')
     }
     if (!password) {
       throw new Error('Password is required')
     }
+    assertConfirmedAccount(rootState.settings, account)
 
     commit('setSyncServerStatus', 'syncing')
     commit('setSyncServerProgress', null)
@@ -3037,8 +3051,7 @@ const actions = {
     await dispatch('stopSyncServerAutoSync')
 
     try {
-      const { syncServerUrl: url, syncServerToken: token, syncServerUsername: username } = rootState.settings
-      const client = trackSyncClient(new SyncServerClient(url, token))
+      const client = trackSyncClient(new SyncServerClient(account.url, token))
       try {
         try {
           await client.deleteAccount(password)
@@ -3047,7 +3060,7 @@ const actions = {
           if (!isAccountDeletedError(error)) throw error
         }
         // Another window signed in since keeps its account.
-        if (!await dispatch('disconnectSyncServer', { token, account: { url, username }, deleted: true })) {
+        if (!await dispatch('disconnectSyncServer', { token, account, deleted: true })) {
           commit('setSyncServerStatus', 'idle')
         }
       } finally {
@@ -3067,13 +3080,14 @@ const actions = {
   },
 
   /** Resolves to null when checking the outcome was cancelled, like `deleteSyncServerAccount`. */
-  async deleteSyncServerOidcAccount({ commit, dispatch, rootState }) {
-    if (!rootState.settings.syncServerToken) {
+  async deleteSyncServerOidcAccount({ commit, dispatch, rootState }, account) {
+    const token = rootState.settings.syncServerToken
+    if (!token) {
       throw new Error('Connect to a sync server first')
     }
+    assertConfirmedAccount(rootState.settings, account)
 
-    const { syncServerUrl: url, syncServerToken: token, syncServerUsername: username } = rootState.settings
-    let client = trackSyncClient(new SyncServerClient(url, token))
+    let client = trackSyncClient(new SyncServerClient(account.url, token))
     const state = createSyncServerOidcState()
     let authorizationUrl
     let checksState
@@ -3089,7 +3103,7 @@ const actions = {
     // account. A 401 only means the session ended, for example because another
     // device signed this one out. A sync may have noticed the deletion first
     // and expired the session, which keeps the account's saved state.
-    client = trackSyncClient(new SyncServerClient(url, token))
+    client = trackSyncClient(new SyncServerClient(account.url, token))
     try {
       try {
         await (await client.supportsAccountSessions()
@@ -3099,8 +3113,8 @@ const actions = {
         if (error instanceof SyncServerCancelledError) return null
         if (!isAccountDeletedError(error)) throw error
         const { syncServerUrl, syncServerUsername } = rootState.settings
-        if (syncServerUrl === url && syncServerUsername === username) {
-          await dispatch('disconnectSyncServer', { token, account: { url, username }, deleted: true })
+        if (syncServerUrl === account.url && syncServerUsername === account.username) {
+          await dispatch('disconnectSyncServer', { token, account, deleted: true })
         }
         return
       }

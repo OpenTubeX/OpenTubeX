@@ -323,7 +323,7 @@
             variant="tonal"
             :icon="['fas', 'trash']"
             :disabled="busy || accountActionBusy"
-            @click="showDeleteAccountPrompt = true"
+            @click="openDeleteAccountPrompt"
           />
         </FtButtonGroup>
         <p
@@ -665,7 +665,7 @@
         </div>
       </FtPrompt>
       <FtPrompt
-        v-if="showDeleteAccountPrompt"
+        v-if="accountToDelete"
         :label="t('Settings.Sync Settings.Delete Account Confirmation')"
         theme="readable-width"
         :busy="(busy || accountActionBusy) && oidcPending !== 'delete'"
@@ -804,7 +804,8 @@ const serverCheckStatus = ref('idle')
 const serverCheckError = ref('')
 const localError = ref('')
 const authenticating = ref(false)
-const showDeleteAccountPrompt = ref(false)
+/** @type {import('vue').Ref<{ url: string, username: string } | null>} the account the prompt was opened for */
+const accountToDelete = ref(null)
 const showSharedTabsPrompt = ref(false)
 let sharedTabsUpdateGeneration = 0
 const deleteAccountPassword = ref('')
@@ -1236,12 +1237,18 @@ function clearCredentials() {
   password.value = ''
   privacyPassphrase.value = ''
   registrationPassphrase = ''
+  recoveryPhrasePrompt.value = null
   // Disconnecting later leads back to logging in.
   authMode.value = 'login'
 }
 
+// Another window can sign in too, to another server than the one typed here,
+// which must not get the new account's token.
+watch(connected, (isConnected) => {
+  if (isConnected) clearCredentials()
+})
+
 function authenticated() {
-  clearCredentials()
   showToast({ message: t('Settings.Sync Settings.Sync completed'), icon: ['fas', 'arrows-rotate'] })
 }
 
@@ -1286,7 +1293,6 @@ async function syncNow() {
 }
 
 function pairingCompleted(result) {
-  clearCredentials()
   const message = result === 'approved'
     ? t('Settings.Sync Settings.Pairing Approved')
     : t('Settings.Sync Settings.Pairing Completed')
@@ -1365,6 +1371,18 @@ function setSyncEnabled(enabled) {
   store.dispatch('setSyncServerEnabled', enabled)
 }
 
+// These prompts confirm an action for one account with its password. When
+// another window signs in to a different account, they must not reach it.
+watch([() => store.getters.getSyncServerUrl, savedUsername], () => {
+  closeDeleteAccountPrompt(null)
+  resetPasswordPrompt()
+})
+
+function openDeleteAccountPrompt() {
+  deleteAccountError.value = ''
+  accountToDelete.value = { url: store.getters.getSyncServerUrl, username: savedUsername.value }
+}
+
 function closeDeleteAccountPrompt(value) {
   // The user may give up on the provider, so a deletion waiting for the
   // browser can always be cancelled.
@@ -1373,7 +1391,7 @@ function closeDeleteAccountPrompt(value) {
   } else if ((busy.value || accountActionBusy.value) && value !== null) {
     return
   }
-  showDeleteAccountPrompt.value = false
+  accountToDelete.value = null
   deleteAccountPassword.value = ''
   deleteAccountError.value = ''
 }
@@ -1393,7 +1411,10 @@ async function deleteAccount() {
   accountActionBusy.value = true
   let deleted = false
   try {
-    deleted = await store.dispatch('deleteSyncServerAccount', deleteAccountPassword.value) !== null
+    deleted = await store.dispatch('deleteSyncServerAccount', {
+      password: deleteAccountPassword.value,
+      account: accountToDelete.value,
+    }) !== null
     if (!deleted) deleteAccountError.value = t('Settings.Sync Settings.Deletion Interrupted')
   } catch (error) {
     deleteAccountError.value = localizeSyncErrorMessage(error.message, t)
@@ -1412,7 +1433,7 @@ async function deleteOidcAccount() {
   // The session the deletion uses
   const token = syncServerToken.value
   try {
-    deleted = await store.dispatch('deleteSyncServerOidcAccount') !== null
+    deleted = await store.dispatch('deleteSyncServerOidcAccount', accountToDelete.value) !== null
     if (!deleted) deleteAccountError.value = t('Settings.Sync Settings.Deletion Interrupted')
   } catch (error) {
     if (isSessionExpiredError(error)) {
@@ -1473,7 +1494,8 @@ async function changePassword() {
       previousToken: client.token,
       token: response.jwt,
     })) {
-      passwordPromptError.value = t('Settings.Sync Settings.Account Changed Elsewhere')
+      resetPasswordPrompt()
+      showToast({ message: t('Settings.Sync Settings.Account Changed Elsewhere'), icon: ['fas', 'circle-exclamation'] })
       return
     }
     resetPasswordPrompt()
