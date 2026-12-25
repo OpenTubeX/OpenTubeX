@@ -1,3 +1,4 @@
+import { redactDiagnosticText } from '../diagnosticLog'
 import { AUTOMATIC_NUMBER_LIMITS, automaticNumber } from '../ytDlpArguments'
 import { toFiniteNumber } from '../ytDlpMetadata'
 import { execFile } from 'node:child_process'
@@ -145,10 +146,11 @@ async function getAutomaticDiscoveryVideoIds(channelId) {
         { signal: controller.signal }
       )
       if (!response.ok) {
-        return null
+        throw new Error(`${response.status} ${response.statusText}`)
       }
       feed = await response.text()
-    } catch {
+    } catch (error) {
+      console.warn('Could not load the feed for an automatic download', error)
       return null
     } finally {
       clearTimeout(timeout)
@@ -185,7 +187,10 @@ async function getAutomaticVideoPublishedAt(videoId, channelId) {
 
   if (source === 'managed' && !existsSync(executable)) {
     const result = await downloadManagedYtDlp()
-    if ('error' in result) return null
+    if ('error' in result) {
+      console.error('Could not install yt-dlp for an automatic download', result.error)
+      return null
+    }
   }
 
   const args = [
@@ -209,7 +214,10 @@ async function getAutomaticVideoPublishedAt(videoId, channelId) {
       windowsHide: true
     })
     info = JSON.parse(stdout)
-  } catch {
+  } catch (error) {
+    // yt-dlp's output can name the proxy with its credentials, and a failed run's message always does
+    console.error('Could not check a video for an automatic download',
+      redactDiagnosticText(String(error.stderr?.trim() || error.signal || error.code || error.message)))
     return null
   }
 

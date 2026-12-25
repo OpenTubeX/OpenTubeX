@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -57,6 +57,7 @@ const SCRIPTS = [
   ['header-page-swipe', 76],
   ['header-page-swipe-scroll', 24],
   ['image-timeout-recovery', 5],
+  ['incoming-share', 40],
   ['material-you', 18],
   ['mini-player-navigation', 36],
   ['mobile-mini-player', 390],
@@ -72,6 +73,8 @@ const SCRIPTS = [
   ['player-controls-rendering', 6],
   ['rotation-fullscreen', 30],
   ['sabr-background-start', 214],
+  ['startup-window-theme', 30],
+  ['swipe-portrait-fullscreen', 40],
   ['sync-custom-themes', 3],
   ['sync-device-position', 19],
   ['sync-device-removal', 165],
@@ -91,6 +94,11 @@ const CAST_RECEIVER_SCRIPTS = [['chromecast-receiver', 115]]
 
 /** @param {[string, number]} script */
 const scriptFile = ([name]) => `tests/android/${name}.test.mjs`
+
+const listed = new Set([...SCRIPTS, ...API_37_SCRIPTS, ...CAST_RECEIVER_SCRIPTS, ['mobile-performance']].map(scriptFile))
+const unlisted = readdirSync('tests/android').map(name => `tests/android/${name}`)
+  .filter(file => file.endsWith('.test.mjs') && !listed.has(file))
+if (unlisted.length > 0) throw new Error(`Add ${unlisted.join(', ')} to a list in _scripts/android/scriptTests.mjs`)
 
 /**
  * Splits the scripts into shards of similar duration, longest first.

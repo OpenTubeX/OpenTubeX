@@ -6,6 +6,7 @@ import test from 'node:test'
 import { createStore } from 'vuex'
 import { createSharedWatchQueue, createFileWatchQueue } from '../../src/main/watchQueue.js'
 import watchQueue, { persistWatchQueue } from '../../src/renderer/store/modules/watch-queue.js'
+import { setUpComponent } from '../helpers/mount-component.mjs'
 
 function sharedWindows() {
   let saved = '[]'
@@ -144,12 +145,14 @@ for (const upwards of [true, false]) {
     await settle()
     second.commit('removeVideoFromWatchQueue', second.getters.getWatchQueue[1].queueItemId)
     await settle()
-    const queue = first.getters.getWatchQueue
-    first.commit('moveVideoInWatchQueue', {
-      queueItemId: queue[upwards ? 3 : 0].queueItemId,
-      targetQueueItemId: queue[upwards ? 0 : 3].queueItemId,
-      after: !upwards
+    const movedItem = first.getters.getWatchQueue[upwards ? 3 : 0]
+    let drag
+    await setUpComponent('src/renderer/components/WatchVideoQueue/WatchVideoQueue.vue', {
+      stand: { store: first, useOrderedItemReorder: options => { drag = options; return {} } },
     })
+    const order = drag.items.value.filter(id => id !== String(movedItem.queueItemId))
+    order.splice(upwards ? 0 : 3, 0, String(movedItem.queueItemId))
+    assert.equal(await drag.updateItems(order), true)
     await settle()
     assert.deepEqual(await windows.restored(), upwards ? ['four', 'one', 'three'] : ['three', 'four', 'one'])
   })

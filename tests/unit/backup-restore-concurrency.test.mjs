@@ -78,11 +78,35 @@ test('restoring playlists keeps videos another window adds meanwhile', async (t)
 
   const stored = await db.playlists.findOneAsync({ _id: 'list' })
   assert.deepEqual(stored.videos.map(video => video.videoId), ['saved', 'added-meanwhile', 'restored'])
-  assert.equal(stored.lastUpdatedAt, 5, 'the restore started before the other edit')
+  assert.equal(stored.lastUpdatedAt, 6, 'the restore started before the other edit, but added a video after it')
   assert.deepEqual(JSON.parse(JSON.stringify(saved.videos)), stored.videos)
   // Restored entries need a playlistItemId for reordering, without changing the backup itself
   assert.equal(typeof stored.videos[2].playlistItemId, 'string')
   assert.equal(restored.videos[0].playlistItemId, undefined)
+})
+
+test('a video that a restore saves while it is added is neither saved twice nor lost', async (t) => {
+  const { db, Playlists } = await fixture(t)
+  // The playlist was edited after the restore started, so its time is newer than the restore's
+  await db.playlists.insertAsync({ _id: 'list', playlistName: 'List', lastUpdatedAt: 5, videos: [{ videoId: 'saved', playlistItemId: 'saved-item', timeAdded: 1 }] })
+  const findMembers = db.playlists.findMembersAsync.bind(db.playlists)
+  let pending = true
+  db.playlists.findMembersAsync = async (...args) => {
+    const members = await findMembers(...args)
+    if (pending) {
+      pending = false
+      await Playlists.mergeBackup({ _id: 'list', playlistName: 'List', lastUpdatedAt: 3, videos: [{ videoId: 'both', timeAdded: 2 }, { videoId: 'restored', timeAdded: 3 }] })
+    }
+    return members
+  }
+
+  const add = videoId => Playlists.upsertVideoByPlaylistId('list', 4, { videoId, playlistItemId: `${videoId}-item`, timeAdded: 6 })
+  assert.equal((await add('both')).status, PlaylistVideoAddResult.ALREADY_PRESENT)
+  pending = true
+  assert.equal((await add('added')).status, PlaylistVideoAddResult.ADDED)
+
+  const stored = await db.playlists.findOneAsync({ _id: 'list' })
+  assert.deepEqual(stored.videos.map(video => video.videoId), ['saved', 'both', 'restored', 'added'])
 })
 
 test('restoring playlists creates missing ones and fills empty ones', async (t) => {

@@ -1,70 +1,63 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
-import { computed, effectScope, nextTick, reactive, ref, shallowRef, watch } from 'vue'
+import { nextTick, reactive } from 'vue'
 
 import { getPostTabTitle } from '../../src/renderer/helpers/tabTitles.js'
+import { mountComponent } from '../helpers/mount-component.mjs'
 
-const source = readFileSync(new URL('../../src/renderer/views/Post.vue', import.meta.url), 'utf8')
-  .split('<script setup>')[1].split('</script>')[0]
-  .replace(/^import .*\n/gm, '')
-
-function mountPost(t, backend, fallback = true) {
+async function mountPost(t, backend, fallback = true) {
   const route = reactive({ params: { id: 'post-a' }, query: { authorId: 'author-a' } })
   const requests = { local: [], invidious: [] }
   const titles = []
   const errors = []
   const toasts = []
   const replacements = []
-  const scope = effectScope()
   const request = api => (id, authorId) => {
     const pending = { ...Promise.withResolvers(), id, authorId }
     requests[api].push(pending)
     return pending.promise
   }
-  const state = scope.run(() => vm.runInNewContext(`${source}; ({ post, authorId, isLoading, unsupported })`, {
-    computed,
-    ref,
-    shallowRef,
-    watch,
-    useRoute: () => route,
-    useOwnRoute: () => () => true,
-    useRouter: () => ({ replace: value => replacements.push(value) }),
-    useI18n: () => ({ t: value => value }),
-    useTabTitle: () => title => titles.push(title),
-    useIncognitoTab: () => ({ value: false }),
-    useTabContext: () => ({ isTabPresented: null }),
-    markPostNotificationsRead() {},
-    loadAccountPostRatings() {},
-    getYouTubeSyncKey: () => null,
-    store: {
-      getters: {
-        getBackendPreference: backend,
-        getBackendFallback: fallback,
-        getHideComments: true,
-        getSubscriptionCacheReady: false
-      }
-    },
-    usesInvidiousApi: value => value !== 'local',
-    localFallbackSignal: (_options, signal) => signal,
-    preferredApiSignal: (_options, signal) => signal,
-    requestLocalWithFallback: (_options, signal, request) => request(signal),
-    getLocalCommunityPost: request('local'),
-    getInvidiousCommunityPost: request('invidious'),
-    invidiousFallbackSignal: () => undefined,
-    YatteeUnsupportedError: class extends Error {},
-    getInvidiousApiErrorMessage: value => value,
-    getPostTabTitle,
-    showApiErrorToast: (...args) => errors.push(args),
-    showToast: value => toasts.push(value),
-    showInvidiousFallbackToast: value => toasts.push(value),
-    console: { error() {} },
-    process: { env: { SUPPORTS_LOCAL_API: true } }
-  }))
-  t.after(() => scope.stop())
+  const { bindings: { post, authorId, isLoading, unsupported }, unmount } = await mountComponent('src/renderer/views/Post.vue', {
+    load: { shallow: true },
+    stand: {
+      useRoute: () => route,
+      useOwnRoute: () => () => true,
+      useRouter: () => ({ replace: value => replacements.push(value) }),
+      useTabTitle: () => title => titles.push(title),
+      useIncognitoTab: () => ({ value: false }),
+      useTabContext: () => ({ isTabPresented: null }),
+      markPostNotificationsRead() {},
+      loadAccountPostRatings() {},
+      getYouTubeSyncKey: () => null,
+      store: {
+        getters: {
+          getBackendPreference: backend,
+          getBackendFallback: fallback,
+          getHideComments: true,
+          getSubscriptionCacheReady: false
+        }
+      },
+      usesInvidiousApi: value => value !== 'local',
+      requestLocalWithFallback: (_options, signal, request) => request(signal),
+      getLocalCommunityPost: request('local'),
+      getInvidiousCommunityPost: request('invidious'),
+      invidiousFallbackSignal: () => undefined,
+      YatteeUnsupportedError: class extends Error {},
+      getInvidiousApiErrorMessage: value => value,
+      getPostTabTitle,
+      showApiErrorToast: (...args) => errors.push(args),
+      showToast: value => toasts.push(value),
+      showInvidiousFallbackToast: value => toasts.push(value),
+      console: { error() {} },
+      process: { env: { SUPPORTS_LOCAL_API: true } }
+    }
+  })
+  t.after(unmount)
   return {
-    ...state,
+    post,
+    authorId,
+    isLoading,
+    unsupported,
     requests,
     titles,
     errors,
@@ -86,7 +79,7 @@ for (const backend of ['local', 'invidious']) {
   const other = backend === 'local' ? 'invidious' : 'local'
 
   test(`${backend}: an older post response cannot replace the current post or title`, async t => {
-    const view = mountPost(t, backend)
+    const view = await mountPost(t, backend)
     const old = view.requests[backend][0]
     await view.navigate()
     view.requests[backend][1].resolve(postB)
@@ -100,7 +93,7 @@ for (const backend of ['local', 'invidious']) {
   })
 
   test(`${backend}: an older response cannot complete a newer post's loading state`, async t => {
-    const view = mountPost(t, backend)
+    const view = await mountPost(t, backend)
     const old = view.requests[backend][0]
     await view.navigate()
     old.resolve(postA)
@@ -115,7 +108,7 @@ for (const backend of ['local', 'invidious']) {
   })
 
   test(`${backend}: an older error cannot show a toast or start a fallback for the new post`, async t => {
-    const view = mountPost(t, backend)
+    const view = await mountPost(t, backend)
     const old = view.requests[backend][0]
     await view.navigate()
     old.reject(new Error('Old post failed'))
@@ -129,7 +122,7 @@ for (const backend of ['local', 'invidious']) {
   })
 
   test(`${backend}: fallback responses keep the original post's generation`, async t => {
-    const view = mountPost(t, backend)
+    const view = await mountPost(t, backend)
     view.requests[backend][0].reject(new Error('Try the other backend'))
     await settle()
     assert.equal(view.requests[other].length, 1)
@@ -145,7 +138,7 @@ for (const backend of ['local', 'invidious']) {
   })
 
   test(`${backend}: the current post can still load through the fallback backend`, async t => {
-    const view = mountPost(t, backend)
+    const view = await mountPost(t, backend)
     view.requests[backend][0].reject(new Error('Try the other backend'))
     await settle()
     assert.equal(view.requests[other].length, 1)

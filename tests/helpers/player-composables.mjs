@@ -98,7 +98,7 @@ export async function runPlayerComposables(names, scope, load) {
     late.set(name, scope[name])
   }
   const stand = Object.fromEntries([...provided, ...namespaces, 'store'].map(name => [name, scope[name]]))
-  const modules = await loadModules(paths, stand, { ...load, optional: [...namespaces, 'store', ...provided.filter(name => new RegExp(`\\b(?:${name}|get${capitalize(name)})\\b`).test(source))], reuse: true })
+  const modules = await loadModules(paths, stand, { reuse: true, ...load, optional: [...namespaces, 'store', ...provided.filter(name => new RegExp(`\\b(?:${name}|get${capitalize(name)})\\b`).test(source))] })
   const { unmount } = mountComposable(() => {
     for (const [index, name] of names.entries()) {
       if (source.includes(`= ${name}(`)) continue

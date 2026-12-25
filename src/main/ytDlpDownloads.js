@@ -1181,15 +1181,10 @@ async function startYtDlpDownload(
     if (status.estimatedSizeBytes === undefined) {
       status.spaceWarning = 'unknown-estimate'
     } else if (status.availableSpaceBytes < status.estimatedSizeBytes - continuedBytes) {
-      preparingDownloadIds.delete(id)
-      individuallyResumedDownloadIds.delete(id)
+      // The interruption check below ends the download
       status.status = 'failed'
       status.errorMessage = 'INSUFFICIENT_SPACE'
       sendStatus(true)
-      releaseDownloadSlot(slots)
-      discardTemporaryDownloadFolder(status)
-      await saveDownloadRecords()
-      return { id }
     }
   } catch {
     status.spaceWarning = 'space-check-unavailable'

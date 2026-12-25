@@ -393,7 +393,7 @@ test('a refresh stores many channel feeds in one transaction and keeps their oth
 test('feed writes queued while one crosses IPC go together in the next request', async () => {
   const requests = []
   let release
-  const { subscriptionCache: Cache } = loadElectronDatastoreHandlers({
+  const { subscriptionCache: Cache } = await loadElectronDatastoreHandlers({
     window: {
       ftElectron: {
         dbSubscriptionCache: (action, [data]) => new Promise(resolve => {
@@ -426,7 +426,7 @@ test('feed writes queued while one crosses IPC go together in the next request',
 test('cache requests keep their order around batched feed writes', async () => {
   const requests = []
   const pending = []
-  const { subscriptionCache: Cache } = loadElectronDatastoreHandlers({
+  const { subscriptionCache: Cache } = await loadElectronDatastoreHandlers({
     window: {
       ftElectron: {
         dbSubscriptionCache: (action, data) => new Promise(resolve => {
@@ -459,7 +459,7 @@ test('the cache loads from each channel\'s stored JSON text, including dates sav
     { _id: 'legacy', videos: [{ videoId: 'a', title: 'Mentions "$$date" in text' }], videosTimestamp: new Date(1000) },
     { _id: 'current', shorts: [], shortsTimestamp: new Date(2000).toISOString() },
   ])
-  const { subscriptionCache: Bridge } = loadElectronDatastoreHandlers({
+  const { subscriptionCache: Bridge } = await loadElectronDatastoreHandlers({
     // The copy across IPC.
     window: { ftElectron: { dbSubscriptionCache: async () => structuredClone(await Cache._findSerialized()) } },
   })

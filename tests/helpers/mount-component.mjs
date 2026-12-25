@@ -33,9 +33,19 @@ function mount(component, props = {}, provide = {}) {
     },
   }
   const app = createApp({ render: () => h(mounted, mountedProps) })
-  for (const [key, value] of Object.entries(provide)) app.provide(key, value)
+  for (const key of Reflect.ownKeys(provide)) app.provide(key, provide[key])
+  // A test provides only what it needs.
+  app.config.warnHandler = (message, _instance, trace) => { if (!message.startsWith('injection ')) console.warn(`[Vue warn]: ${message}${trace}`) }
   app.mount({})
-  return { props: mountedProps, bindings, unmount: () => app.unmount() }
+  let isMounted = true
+  return {
+    props: mountedProps,
+    bindings,
+    unmount() {
+      if (isMounted) app.unmount()
+      isMounted = false
+    },
+  }
 }
 
 /**
@@ -82,8 +92,9 @@ export async function setUpComponent(path, { props, stand, load } = {}) {
  * Calls a composable in a component of its own.
  * @template T
  * @param {() => T} run
+ * @param {Record<string | symbol, any>} [provide]
  * @returns {{ bindings: T, unmount: () => void }}
  */
-export function mountComposable(run) {
-  return mount({ setup: run })
+export function mountComposable(run, provide) {
+  return mount({ setup: run }, {}, provide)
 }

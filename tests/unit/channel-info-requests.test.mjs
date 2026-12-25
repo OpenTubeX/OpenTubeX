@@ -1,28 +1,21 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const source = readFileSync(new URL('../../src/renderer/helpers/channel-preferences.js', import.meta.url), 'utf8')
-
-function loadChannelInfo(findChannelTagInfo) {
-  return vm.runInNewContext(
-    source.slice(source.indexOf('/**\n * @typedef {{ name:')).replaceAll('export ', '') +
-      '\n({ fetchChannelInfo, getCachedChannelInfo })',
-    {
-      checkYoutubeChannelId: id => id.startsWith('UC'),
-      parsePlatformChannelPreferenceKey: () => null,
-      findChannelTagInfo,
-      console: { error() {} }
-    }
-  )
+async function loadChannelInfo(findChannelTagInfo) {
+  return loadModule('src/renderer/helpers/channel-preferences.js', {
+    checkYoutubeChannelId: id => id.startsWith('UC'),
+    parsePlatformChannelPreferenceKey: () => null,
+    findChannelTagInfo,
+    console: { error() {} }
+  }, { shallow: true })
 }
 
 test('result avatars request at most four unknown channels at once', async () => {
   const pending = []
   let active = 0
   let maxActive = 0
-  const api = loadChannelInfo(channelId => {
+  const api = await loadChannelInfo(channelId => {
     active++
     maxActive = Math.max(maxActive, active)
     return new Promise(resolve => pending.push(() => {
@@ -44,7 +37,7 @@ test('result avatars request at most four unknown channels at once', async () =>
 
 test('a single channel lookup does not wait behind result list lookups', async () => {
   const requested = []
-  const api = loadChannelInfo(channelId => {
+  const api = await loadChannelInfo(channelId => {
     requested.push(channelId)
     return channelId === 'UCsingle' ? { preferredName: 'Single', icon: '' } : new Promise(() => {})
   })
@@ -54,7 +47,7 @@ test('a single channel lookup does not wait behind result list lookups', async (
 
 test('a channel that does not exist is not requested again, unlike a failed request', async () => {
   const calls = []
-  const api = loadChannelInfo(async channelId => {
+  const api = await loadChannelInfo(async channelId => {
     calls.push(channelId)
     return channelId === 'UCmissing' ? { invalidId: true } : { preferredName: '', icon: '', err: new Error('offline') }
   })
@@ -71,7 +64,7 @@ test('a finished lookup hands its slot to a queued one before a new lookup can t
   const finish = new Map()
   let active = 0
   let maxActive = 0
-  const api = loadChannelInfo(channelId => {
+  const api = await loadChannelInfo(channelId => {
     active++
     maxActive = Math.max(maxActive, active)
     return new Promise(resolve => finish.set(channelId, () => {
@@ -95,7 +88,7 @@ test('a finished lookup hands its slot to a queued one before a new lookup can t
 
 test('queued lookups for results that are gone are dropped without a request', async () => {
   const finish = new Map()
-  const api = loadChannelInfo(channelId => new Promise(resolve => finish.set(channelId, () => {
+  const api = await loadChannelInfo(channelId => new Promise(resolve => finish.set(channelId, () => {
     resolve({ preferredName: channelId, icon: '' })
   })))
   for (let index = 0; index < 4; index++) api.fetchChannelInfo(`UCbusy${index}`, {}, { throttle: true })

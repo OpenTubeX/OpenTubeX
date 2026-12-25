@@ -107,7 +107,7 @@ function getDirectVideoParams(url) {
   } else if (url.hostname === 'youtu.be') {
     setVideoId(url.pathname.slice(1))
   } else {
-    const videoPath = url.pathname.match(/^\/(?:embed|shorts|live)\/(?<videoId>[\w-]+)/)?.groups?.videoId
+    const videoPath = url.pathname.match(/^\/(?:embed\/(?!videoseries\b)|shorts\/|live\/)(?<videoId>[\w-]+)/)?.groups?.videoId
     params.isShort = url.pathname.startsWith('/shorts/')
     setVideoId(videoPath)
   }

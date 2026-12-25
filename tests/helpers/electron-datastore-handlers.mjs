@@ -1,35 +1,13 @@
-import { readFile } from 'node:fs/promises'
-import vm from 'node:vm'
-import { DBActions } from '../../src/constants.js'
-import { newestUniqueHistoryRecords } from '../../src/history.js'
-import * as datastoreApi from '../../src/datastores/opentubex/api.js'
-import { installDatastoreProxy, parseStoredDocument, throwDatastoreError } from '../../src/datastores/opentubex/protocol.js'
-
-const source = (await readFile(new URL('../../src/datastores/handlers/electron.js', import.meta.url), 'utf8'))
-  .replace(/^import .+\n/gm, '')
-  .replace('export const recommendations', 'const recommendations')
-  .replace(/^export \{([\s\S]*?)\}\n/m, (_, names) => `globalThis.handlers = {${names.replace(/(\w+) as (\w+)/g, '$2: $1')}}\n`)
+import { loadModule } from './load-module.mjs'
 
 /**
- * Evaluates the Electron datastore handlers, which import through bundler
- * aliases, and returns their exports. `globals` provides the preload's
- * `window.ftElectron` and replaces the other imports.
- * @param {Record<string, unknown>} globals
+ * Loads the Electron datastore handlers.
+ * @param {Record<string, any>} stand provides the preload's
+ *   `window.ftElectron` and replaces imports, see `loadModule`
  */
-export function loadElectronDatastoreHandlers(globals) {
-  const context = vm.createContext({
-    DBActions,
-    datastoreApi,
-    installDatastoreProxy,
-    parseStoredDocument,
-    throwDatastoreError,
-    newestUniqueHistoryRecords,
-    structuredClone,
+export function loadElectronDatastoreHandlers(stand) {
+  return loadModule('src/datastores/handlers/electron.js', {
     runBackgroundJob: () => { throw new Error('Unexpected background job') },
-    getDataScope: () => null,
-    withDataScope: (_scope, operation) => operation(),
-    ...globals,
+    ...stand,
   })
-  vm.runInContext(source, context)
-  return context.handlers
 }

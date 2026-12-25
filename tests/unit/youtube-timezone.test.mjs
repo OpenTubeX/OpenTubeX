@@ -4,9 +4,9 @@ import test from 'node:test'
 import vm from 'node:vm'
 
 import { TRANSLATION_ATTACHMENTS_HOST, TRANSLATION_DOWNLOAD_USER_AGENT } from '../../src/translationDownloads.js'
+import { loadLocalApi } from '../helpers/local-api.mjs'
 
 const mainSource = await readFile(new URL('../../src/main/index.js', import.meta.url), 'utf8')
-const localSource = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
 
 function requestHook(name) {
   const start = mainSource.indexOf(`session.defaultSession.webRequest.${name}(`)
@@ -52,9 +52,7 @@ for (const url of ['https://www.youtube.com/watch?v=example', 'https://www.youtu
 
 for (const timeZone of ['Europe/Warsaw', undefined]) {
   test(`HTML fetching handles the renderer timezone ${timeZone}`, async () => {
-    const start = localSource.indexOf('async function getHTMLPage(')
-    const end = localSource.indexOf('\n/**', start)
-    const getHTMLPage = vm.runInNewContext(`(${localSource.slice(start, end)})`, {
+    const { getHTMLPage } = await loadLocalApi({
       process: { env: { IS_ELECTRON: true } },
       Intl: { DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone }) }) }
     })

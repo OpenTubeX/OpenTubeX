@@ -55,11 +55,7 @@ jobs:
       with:
         persist-credentials: false
 
-    - name: Use Node.js 24
-      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-      with:
-        node-version: 24.x
-        package-manager-cache: false
+    - uses: ./.github/actions/setup
 
     - name: Set up Go for the Cast sender
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -69,11 +65,6 @@ jobs:
         cache-dependency-path: |
           _scripts/go/cast-sender/go.sum
           _scripts/go/yt-dlp-http/go.sum
-
-    - name: Install pnpm
-      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      with:
-        cache: false
 
     - name: Use Java 21
       uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -95,10 +86,7 @@ jobs:
     - name: Set up Android SDK
       uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       with:
-        packages: platform-tools ndk;28.2.13676358
-
-    - run: pnpm run ci
-      shell: bash
+        packages: platform-tools ndk;30.0.16248370
 
     - name: Build app and test APKs
       run: |
@@ -139,15 +127,6 @@ jobs:
         emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swangle -skin 720x1600
         # The last line runs the shard and reruns failed tests once; see the
         # script for the checks it makes.
-        # On a slow emulator, the launcher's "isn't responding" dialog takes focus
-        # from the app, and notification banners cover it. Android reads the
-        # dialog setting on configuration changes only, so the font scale is
-        # changed and restored, each time waiting until the configuration shows
-        # it. Android writes each applied font scale back to the setting, and on a
-        # busy device writing back 1.01 can overwrite the restored 1.0, so the
-        # restore is repeated until it shows. FailureDiagnostics closes another
-        # app's dialog that still appears and logs whatever window held the
-        # screen when a test failed.
         # A starved runner delays the virtual access point's beacons, and after a
         # few missed ones the guest drops Wi-Fi. Android then often rejoins
         # without the network's routes, which breaks casting tests for the rest
@@ -157,10 +136,8 @@ jobs:
         # access point until a later check passes, and rejoining in between
         # leaves Wi-Fi off for the whole shard. Connecting explicitly overrides
         # that, and Android keeps a network the user picked when a check fails.
-        # A starved emulator can take longer than Android's 5-second input
-        # timeout to draw one frame, so the first line raises its timeouts.
         script: |
-          _scripts/android/raiseEmulatorTimeouts.sh
+          _scripts/android/prepareEmulator.sh
           timeout 60 sh -c "until adb root; do sleep 2; done" && adb wait-for-device && timeout 30 sh -c "until adb shell id | grep -q uid=0; do sleep 1; done"
           adb shell 'echo 100 > /sys/module/mac80211/parameters/beacon_loss_count'
           timeout 60 sh -c "until adb unroot; do sleep 2; done" && adb wait-for-device && timeout 30 sh -c "until adb shell id | grep -q uid=2000; do sleep 1; done"
@@ -170,14 +147,6 @@ jobs:
           timeout 60 sh -c "until adb shell cmd wifi status | grep -q 'Wifi is enabled'; do sleep 1; done"
           adb shell cmd wifi connect-network AndroidWifi open
           timeout 120 sh -c "until adb shell ip route show table all | grep -q 'default via .* dev wlan0 table'; do sleep 1; done"
-          adb shell settings put global hide_error_dialogs 1
-          adb shell settings put secure anr_show_background 0
-          adb shell settings put global heads_up_notifications_enabled 0
-          adb shell wm density 280
-          adb shell wm size
-          adb shell wm density
-          adb shell settings put system font_scale 1.01 && timeout 60 sh -c "until adb shell dumpsys activity activities | grep -q '{1.01 '; do sleep 1; done"
-          timeout 60 sh -c "until adb shell settings put system font_scale 1.0 && adb shell dumpsys activity activities | grep -q '{1.0 '; do sleep 1; done"
           node _scripts/android/instrumentationTests.mjs ${{ matrix.shard }} 3
 
     # The runner generates an audio fixture, and the SABR and picture-in-picture
@@ -210,16 +179,9 @@ jobs:
         disk-size: 6G
         disable-animations: false
         emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swangle -skin 720x1600
-        # The same display and dialog settings as the instrumentation tests.
         # The tests play a local fixture, so they skip the Wi-Fi workarounds.
         script: |
-          _scripts/android/raiseEmulatorTimeouts.sh
-          adb shell settings put global hide_error_dialogs 1
-          adb shell settings put secure anr_show_background 0
-          adb shell settings put global heads_up_notifications_enabled 0
-          adb shell wm density 280
-          adb shell settings put system font_scale 1.01 && timeout 60 sh -c "until adb shell dumpsys activity activities | grep -q '{1.01 '; do sleep 1; done"
-          timeout 60 sh -c "until adb shell settings put system font_scale 1.0 && adb shell dumpsys activity activities | grep -q '{1.0 '; do sleep 1; done"
+          _scripts/android/prepareEmulator.sh
           mkdir -p "$ANDROID_ARTIFACT_DIR"
           node _scripts/android/scriptTests.mjs ${{ matrix.shard }} 3
 
@@ -231,15 +193,8 @@ jobs:
       if: ${{ !cancelled() && github.event_name != 'push' && steps.instrumentation.outcome == 'success' }}
       run: |
         pgrep -f qemu-system >/dev/null || exit 0
-        out=android/app/build/outputs/androidTest-results/connected/device
-        if timeout 10 adb get-state; then
-          mkdir -p "$out"
-          timeout 60 adb logcat -d -b main,system,crash > "$out/logcat.txt" || true
-          timeout 60 adb shell dumpsys activity activities > "$out/activities.txt" || true
-          timeout 60 adb shell dumpsys window windows > "$out/windows.txt" || true
-          timeout 60 adb shell ps -A -o PID,PPID,STAT,WCHAN,TIME,NAME > "$out/processes.txt" || true
-          timeout 30 adb emu kill || true
-        fi
+        _scripts/android/saveDeviceState.sh
+        timeout 30 adb emu kill || true
         timeout 60 sh -c 'while pgrep -f qemu-system >/dev/null; do sleep 1; done' || sudo pkill -9 -f qemu-system || true
         adb kill-server || true
 
@@ -267,13 +222,7 @@ jobs:
         disable-animations: false
         emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swangle -skin 720x1600
         script: |
-          _scripts/android/raiseEmulatorTimeouts.sh
-          adb shell settings put global hide_error_dialogs 1
-          adb shell settings put secure anr_show_background 0
-          adb shell settings put global heads_up_notifications_enabled 0
-          adb shell wm density 280
-          adb shell settings put system font_scale 1.01 && timeout 60 sh -c "until adb shell dumpsys activity activities | grep -q '{1.01 '; do sleep 1; done"
-          timeout 60 sh -c "until adb shell settings put system font_scale 1.0 && adb shell dumpsys activity activities | grep -q '{1.0 '; do sleep 1; done"
+          _scripts/android/prepareEmulator.sh
           mkdir -p "$ANDROID_ARTIFACT_DIR"
           node _scripts/android/scriptTests.mjs api37
 
@@ -322,13 +271,7 @@ jobs:
         disable-animations: false
         emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swangle -skin 720x1600
         script: |
-          _scripts/android/raiseEmulatorTimeouts.sh
-          adb shell settings put global hide_error_dialogs 1
-          adb shell settings put secure anr_show_background 0
-          adb shell settings put global heads_up_notifications_enabled 0
-          adb shell wm density 280
-          adb shell settings put system font_scale 1.01 && timeout 60 sh -c "until adb shell dumpsys activity activities | grep -q '{1.01 '; do sleep 1; done"
-          timeout 60 sh -c "until adb shell settings put system font_scale 1.0 && adb shell dumpsys activity activities | grep -q '{1.0 '; do sleep 1; done"
+          _scripts/android/prepareEmulator.sh
           mkdir -p "$ANDROID_ARTIFACT_DIR"
           node _scripts/android/castReceiverTest.mjs run "$RUNNER_TEMP/cast-receiver"
 
@@ -337,16 +280,12 @@ jobs:
       run: |
         sudo dmesg --ctime | grep -iE 'out of memory|killed process|segfault|qemu' | tail -n 20 || true
         free -m
-        # Saves the device state with the reports when the emulator still runs,
-        # since a stalled test never gets its own logcat.
-        out=android/app/build/outputs/androidTest-results/connected/device
-        if timeout 10 adb get-state; then
-          mkdir -p "$out"
-          timeout 60 adb logcat -d -b main,system,crash > "$out/logcat.txt" || true
-          timeout 60 adb shell dumpsys activity activities > "$out/activities.txt" || true
-          timeout 60 adb shell dumpsys window windows > "$out/windows.txt" || true
-          timeout 60 adb shell ps -A -o PID,PPID,STAT,WCHAN,TIME,NAME > "$out/processes.txt" || true
-        fi
+        _scripts/android/saveDeviceState.sh
+
+    # They need no emulator, and run last so that a failure doesn't skip the others.
+    - name: Run JVM unit tests
+      if: ${{ !cancelled() && matrix.shard == 2 }}
+      run: ./android/gradlew --project-dir android :app:testDebugUnitTest -PtestAbi=x86_64
 
     - name: Upload test reports
       # Also after a timeout, to show which test was running.
@@ -356,6 +295,7 @@ jobs:
         name: android-test-reports-${{ matrix.shard }}
         path: |
           android/app/build/reports/androidTests/connected
+          android/app/build/reports/tests
           android/app/build/outputs/androidTest-results/connected
         if-no-files-found: ignore
 

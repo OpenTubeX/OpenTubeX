@@ -1,47 +1,32 @@
 import assert from 'node:assert/strict'
 import { usesInvidiousApi } from '../../src/apiBackends.js'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 
 import { getLocalSubscriptionPremiereUpdate, getInvidiousSubscriptionPremiereUpdate, shouldRefreshSubscriptionPremiere } from '../../src/renderer/helpers/subscription-premieres.js'
 import { mapConcurrently } from '../../src/renderer/helpers/concurrent-map.js'
 import { getSubscriptionsForFeed } from '../../src/renderer/helpers/subscription-channels.js'
 import { formatDate, formatDateTime } from '../../src/renderer/helpers/dateFormat.js'
-
-const cardSource = await readFile(new URL('../../src/renderer/components/FtListVideo/FtListVideo.vue', import.meta.url), 'utf8')
-const dateStart = cardSource.indexOf('function updateUploadedTime()')
-const dateSource = cardSource.slice(dateStart, cardSource.indexOf('\nfunction ', dateStart + 1))
+import { setUpListVideo } from '../helpers/list-video.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
 for (const backend of ['local', 'invidious']) {
-  test(`${backend} completed premiere displays its publication date instead of January 1970`, () => {
+  test(`${backend} completed premiere displays its publication date instead of January 1970`, async () => {
     const update = backend === 'local'
       ? getLocalSubscriptionPremiereUpdate(html({ live: false }), videoId)
       : getInvidiousSubscriptionPremiereUpdate({ videoId, liveNow: false, lengthSeconds: 4540 }, videoId)
     const published = 1789026626910
-    const context = {
-      props: { data: { published, ...update } },
-      uploadedTime: { value: '' },
-      uploadedTimeIsRelative: { value: false },
-      published: { value: undefined },
-      locale: { value: 'en-US' },
-      dateFormat: { value: 'locale' },
-      timeFormat: { value: 'locale' },
-      isLive: { value: false },
-      isStation: { value: false },
-      inHistory: { value: false },
-      showExactPublishDates: { value: false },
+    const card = await setUpListVideo({
       formatDate,
       formatDateTime,
       getRelativeTimeFromDate(timestamp) {
         assert.equal(timestamp, published)
         return '2 hours ago'
       }
-    }
-    vm.runInNewContext(`${dateSource}\nupdateUploadedTime()`, context)
-    assert.equal(context.uploadedTime.value, '2 hours ago')
-    assert.equal(context.published.value, published)
-    assert.equal(context.uploadedTimeIsRelative.value, true)
+    }, { data: { published, ...update } })
+    card.updateUploadedTime()
+    assert.equal(card.uploadedTime.value, '2 hours ago')
+    assert.equal(card.published.value, published)
+    assert.equal(card.uploadedTimeIsRelative.value, true)
   })
 }
 
@@ -137,12 +122,7 @@ test('a missing concurrent count keeps the cached audience instead of using tota
   assert.equal(getLocalSubscriptionPremiereUpdate(response, videoId).viewCount, undefined)
 })
 
-// Run the real refresh function without the renderer's platform singletons.
-const source = await readFile(new URL('../../src/renderer/helpers/subscriptions.js', import.meta.url), 'utf8')
-const start = source.indexOf('export async function refreshSubscriptionPremieres(')
-const refreshSource = source.slice(start, source.indexOf('\n/**', start)).replace('export ', '')
-
-function createRefresh(fetch) {
+async function createRefresh(fetch) {
   const video = { videoId, isPremiere: true, liveNow: true, viewCount: 1000, isNewInSubscriptionFeed: false }
   const getters = {
     getSubscriptionCacheReady: true,
@@ -153,13 +133,10 @@ function createRefresh(fetch) {
     getVideoCache: { channel: { videos: [video], timestamp: new Date(1000) } }
   }
   const writes = []
-  const refresh = vm.runInNewContext(`${refreshSource}\nrefreshSubscriptionPremieres`, {
+  const { refreshSubscriptionPremieres: refresh } = await loadModule('src/renderer/helpers/subscriptions.js', {
     store: { getters, dispatch: async (action, payload) => writes.push(payload) },
     process: { env: { SUPPORTS_LOCAL_API: true } },
     usesInvidiousApi,
-    AbortSignal,
-    RSS_ENRICHMENT_TIMEOUT_MS: 15_000,
-    RSS_ENRICHMENT_CONCURRENCY: 3,
     getSubscriptionsForFeed,
     shouldRefreshSubscriptionPremiere,
     mapConcurrently,
@@ -167,15 +144,14 @@ function createRefresh(fetch) {
     invidiousFetch: fetch,
     getLocalSubscriptionPremiereUpdate,
     getInvidiousSubscriptionPremiereUpdate,
-    notifySubscriptionChannelRefreshed() {}
-  })
+  }, { shallow: true })
   return { refresh, getters, writes }
 }
 
 for (const backend of ['local', 'invidious']) {
   test(`${backend} completion replaces the cached live fetch time with the fetched publication date`, async () => {
     const published = Date.parse('2026-09-10T16:00:00Z')
-    const { refresh, getters, writes } = createRefresh(async () => backend === 'local'
+    const { refresh, getters, writes } = await createRefresh(async () => backend === 'local'
       ? new Response(html({ live: false, microformat: { publishDate: '2026-09-10T16:00:00Z' } }))
       : Response.json({ videoId, liveNow: false, published: published / 1000 }))
     getters.getBackendPreference = backend
@@ -208,7 +184,7 @@ test('running and upcoming premieres keep their cached publication date', () => 
 })
 
 test('polling preserves seen state and the last full channel refresh timestamp', async () => {
-  const { refresh, writes } = createRefresh(async () => new Response(html()))
+  const { refresh, writes } = await createRefresh(async () => new Response(html()))
   await refresh(() => true)
   assert.equal(writes.length, 1)
   assert.equal(writes[0].videos[0].viewCount, 2500)
@@ -217,7 +193,7 @@ test('polling preserves seen state and the last full channel refresh timestamp',
 })
 
 test('requests English watch-page counts when the system locale uses other digits', async () => {
-  const { refresh, writes } = createRefresh(async (url, options) => new Response(html({
+  const { refresh, writes } = await createRefresh(async (url, options) => new Response(html({
     watching: options.headers?.['Accept-Language'] === 'en-US' ? '2,500' : '٢٬٥٠٠'
   })))
   await refresh(() => true)
@@ -225,7 +201,7 @@ test('requests English watch-page counts when the system locale uses other digit
 })
 
 test('polling uses the selected Invidious backend with a request timeout', async () => {
-  const { refresh, getters, writes } = createRefresh(async (url, signal) => {
+  const { refresh, getters, writes } = await createRefresh(async (url, signal) => {
     assert.equal(url, `https://invidious.example/api/v1/videos/${videoId}`)
     assert.ok(signal instanceof AbortSignal)
     return Response.json({ videoId, liveNow: false, isUpcoming: false, viewCount: 9000, lengthSeconds: 702 })
@@ -240,7 +216,7 @@ for (const change of ['cache', 'profile', 'inactive']) {
   test(`ignores a response after the ${change} changes while fetching`, async () => {
     let finish
     const response = new Promise(resolve => { finish = resolve })
-    const { refresh, getters, writes } = createRefresh(() => response)
+    const { refresh, getters, writes } = await createRefresh(() => response)
     let active = true
     const pending = refresh(() => active)
     if (change === 'cache') getters.getVideoCache.channel.videos = [{ videoId: 'newer-video' }]

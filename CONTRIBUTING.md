@@ -22,7 +22,7 @@ Ask questions on [Discussions](https://github.com/OpenTubeX/OpenTubeX/discussion
 
 ## Setting up
 
-1. Install [Node.js](https://nodejs.org/) 24 and Git.
+1. Install [Node.js](https://nodejs.org/) 24 (24.2 or newer) and Git.
 2. Enable pnpm with `corepack enable`. Corepack installs the version pinned in `package.json`.
 3. Fork and clone the repository, then run `pnpm install`. This also installs the Git hooks, which lint and typecheck staged files before each commit.
 4. Start the app:

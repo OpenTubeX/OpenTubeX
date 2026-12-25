@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { runInNewContext } from 'node:vm'
 import { createStore } from 'vuex'
-import { computed, ref } from 'vue'
+import { nextTick, ref, shallowReactive } from 'vue'
 import downloads from '../../src/renderer/store/modules/downloads.js'
 import { watchRouteForVideo } from '../../src/renderer/helpers/downloadPlayback.js'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../src/renderer/helpers/queuedPlayback.js'
@@ -15,10 +14,13 @@ import watchQueue, {
   watchQueueMutations,
   persistWatchQueue,
 } from '../../src/renderer/store/modules/watch-queue.js'
-import { connectPlayerScope, playerSource, playerStatement } from '../helpers/player-source.mjs'
-import { watchSource } from '../helpers/watch-source.mjs'
+import { runPlayerComposables } from '../helpers/player-composables.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
 
-const autoplaySource = ['const autoplayInOpenedTab = computed(', 'const autoplayVideos = computed('].map(playerStatement).join('\n')
+/** The Watch view's methods. */
+async function watchMethods () {
+  return (await loadWatch({ showToast () {}, watchRouteForVideo, requestQueuedPlayback, getQueuedRoutePath, routePlaylistSessionKey, isExternalMediaHistoryId })).methods
+}
 
 function video (videoId) {
   return { videoId, title: `Video ${videoId}` }
@@ -177,19 +179,16 @@ for (const [name, route, expected] of [
   ['opens a queued video from its download', undefined, { path: '/watch/local', query: { downloadId: '7' } }],
 ]) {
   test(`queue advancement ${name}`, async () => {
-    const source = watchSource
-    const { playNextQueuedVideo: playNext, queuedRoutePath, watchRouteWithoutTimestamp, watchRouteForVideo } = watchMethods(source, ['playNextQueuedVideo', 'queuedRoutePath', 'watchRouteWithoutTimestamp', 'watchRouteForVideo'])
     const navigations = []
     const removed = []
     const videoId = expected?.path.split('/').at(-1) ?? 'saved'
     const watch = {
-      queuedRoutePath,
-      watchRouteWithoutTimestamp,
-      watchRouteForVideo,
+      ...await watchMethods(),
       nextQueuedVideo: { videoId, queueItemId: 1, route },
       $store: {
         commit: (name, id) => removed.push([name, id]),
         getters: {
+          getWellbeingPlaybackBlock: () => null,
           getEnableDownloads: true,
           getYtDlpDownloads: { 7: { id: 7, files: [{ videoId: 'local' }] } },
           getLocalPlaybackDownloadIds: new Map([['local', 7]]),
@@ -199,26 +198,16 @@ for (const [name, route, expected] of [
       tabRouter: { resolve: route => ({ fullPath: route.path }), push: route => navigations.push(route) },
       t: key => key,
     }
-    assert.equal(playNext.call(watch), true)
-    assert.deepEqual(JSON.parse(JSON.stringify(navigations)), [route ?? expected])
+    assert.equal(watch.playNextQueuedVideo(), true)
+    assert.deepEqual(navigations, [route ?? expected])
     assert.deepEqual(removed, [['removeVideoFromWatchQueue', 1], ['setPlayedQueueVideoId', videoId]])
   })
 }
 
-function watchMethods(source, names) {
-  return runInNewContext(`({ ${names.map(name => {
-    const start = source.indexOf(`    ${name}:`)
-    const end = source.indexOf('\n    },', start)
-    return source.slice(start, end) + '\n}'
-  }).join(',')} })`, { showToast() {}, process: { env: {} }, URL, watchRouteForVideo, requestQueuedPlayback, getQueuedRoutePath, routePlaylistSessionKey, isExternalMediaHistoryId })
-}
-
 test('bedtime and the daily limit stop autoplay only after the queued videos', async () => {
-  const source = watchSource
-  const { continueAfterVideoEnded, showWellbeingPromptAtEnd } = watchMethods(source, ['continueAfterVideoEnded', 'showWellbeingPromptAtEnd'])
   const prompts = []
   const watch = {
-    showWellbeingPromptAtEnd,
+    ...await watchMethods(),
     queued: true,
     isPlaybackPresented: () => true,
     handleWatchProgressAutoSaveWhenProgressEnabled() {},
@@ -228,23 +217,22 @@ test('bedtime and the daily limit stop autoplay only after the queued videos', a
       commit: (_name, prompt) => prompts.push(prompt),
     },
   }
-  assert.equal(continueAfterVideoEnded.call(watch), true, 'the queued video plays during bedtime')
+  assert.equal(watch.continueAfterVideoEnded(), true, 'the queued video plays during bedtime')
   assert.deepEqual(prompts, [])
   watch.queued = false
-  assert.equal(continueAfterVideoEnded.call(watch), false)
+  assert.equal(watch.continueAfterVideoEnded(), false)
   assert.deepEqual(prompts, ['bedtime'], 'the reminder waits for the end of the queue')
   watch.queued = true
   watch.$store.getters.getWellbeingPlaybackBlock = () => 'watch'
   watch.playNextQueuedVideo = () => assert.fail('a limit that blocks playback must keep the queue')
-  assert.equal(continueAfterVideoEnded.call(watch), false)
+  assert.equal(watch.continueAfterVideoEnded(), false)
 })
 
 test('the playlist a queue interrupted continues once, and starts when autoplay advanced or a skip left a playing video', async () => {
-  const source = watchSource
   const route = { path: '/watch/next', query: { playlistId: 'playlist', playlistItemId: 'item' } }
   const pushes = []
   const watch = {
-    ...watchMethods(source, ['returnToPlaylistAfterQueue', 'handleSkipToNext', 'skipKeepsPlaying']),
+    ...await watchMethods(),
     $store: { commit() {} },
     playlistAfterQueue: { route, queuedPath: '/watch/queued' },
     queuedPlaybackVideoId: null,
@@ -293,19 +281,18 @@ test('the playlist a queue interrupted continues once, and starts when autoplay 
 })
 
 test('a queued video from another playlist keeps the interrupted playlist to continue with', async () => {
-  const source = watchSource
   const original = { path: '/watch/a2', query: { playlistId: 'a' } }
   const queue = [
     { videoId: 'b1', queueItemId: 1, route: { path: '/watch/b1', query: { playlistId: 'b' } } },
     { videoId: 'c', queueItemId: 2, route: { path: '/watch/c', query: { downloadId: '7' } } },
   ]
   const watch = {
-    ...watchMethods(source, ['playNextQueuedVideo', 'queuedRoutePath', 'watchRouteWithoutTimestamp', 'watchRouteForVideo']),
+    ...await watchMethods(),
     get nextQueuedVideo() { return queue[0] },
     playlistAfterQueue: null,
     watchingPlaylist: true,
     $refs: { watchVideoPlaylist: { getNextVideoRoute: () => original } },
-    $store: { commit: (name) => { if (name === 'removeVideoFromWatchQueue') queue.shift() }, getters: {} },
+    $store: { commit: (name) => { if (name === 'removeVideoFromWatchQueue') queue.shift() }, getters: { getWellbeingPlaybackBlock: () => null } },
     tabRouter: { resolve: route => ({ fullPath: `${route.path}?${new URLSearchParams(route.query)}` }), push() {} },
     tabRoute: { fullPath: '/watch/a1?playlistId=a' },
     t: key => key,
@@ -325,12 +312,10 @@ test('a queued video from another playlist keeps the interrupted playlist to con
 })
 
 test('queued downloads explicitly start after loading even when general autoplay is disabled', async () => {
-  const source = watchSource
-  const methods = watchMethods(source, ['playNextQueuedVideo', 'queuedRoutePath', 'handleVideoLoaded', 'watchRouteWithoutTimestamp'])
   const watch = {
-    ...methods,
+    ...await watchMethods(),
     nextQueuedVideo: { videoId: 'saved', queueItemId: 1, route: { path: '/watch/saved', query: { downloadId: '42' } } },
-    $store: { commit() {}, getters: { getAutoplayVideos: false } },
+    $store: { commit() {}, getters: { getAutoplayVideos: false, getWellbeingPlaybackBlock: () => null } },
     tabRouter: { resolve: route => ({ fullPath: route.path }), push() {} },
     t: key => key,
     isLoading: false,
@@ -345,29 +330,24 @@ test('queued downloads explicitly start after loading even when general autoplay
   }
   watch.playNextQueuedVideo()
   watch.videoId = 'saved'
-  const autoplay = (active, presentedOutsideTab = false, openedInBackground = false) => runInNewContext(autoplaySource + '\nautoplayVideos.value', {
-    computed,
-    suppressInitialAutoplay: false,
-    autoplayRequested: { value: watch.queuedPlaybackVideoId === watch.videoId },
+  const autoplay = async (active, presentedOutsideTab = false, openedInBackground = false) => (await runPlayerComposables(['useAutoplay'], {
     store: watch.$store,
     isActiveTab: { value: active },
     presentedOutsideTab: { value: presentedOutsideTab },
-    props: { playsSilentlyInBackground: false, openedInBackground },
-  })
-  assert.equal(autoplay(true), true, 'the next queued file starts without enabling general autoplay')
-  assert.equal(autoplay(true, false, true), true, 'a queued file that loaded in a background tab starts when the tab opens, whatever its setting')
-  assert.equal(autoplay(false), false, 'a hidden tab must not start playing')
-  assert.equal(autoplay(false, true), true, 'the mini player of a hidden Watch page starts the next queued file')
+    props: { autoplayRequested: watch.queuedPlaybackVideoId === watch.videoId, openedInBackground, playsSilentlyInBackground: false },
+  })).autoplayVideos.value
+  assert.equal(await autoplay(true), true, 'the next queued file starts without enabling general autoplay')
+  assert.equal(await autoplay(true, false, true), true, 'a queued file that loaded in a background tab starts when the tab opens, whatever its setting')
+  assert.equal(await autoplay(false), false, 'a hidden tab must not start playing')
+  assert.equal(await autoplay(false, true), true, 'the mini player of a hidden Watch page starts the next queued file')
   await watch.handleVideoLoaded({ duration: 4 })
   assert.equal(watch.queuedPlaybackVideoId, null, 'the start request is consumed for later visits')
 })
 
 test('playlist and recommendation autoplay start the next video even when general autoplay is disabled', async () => {
-  const source = watchSource
-  const methods = watchMethods(source, ['playNextVideoNow', 'handleUnavailablePlaylistVideoSkipped', 'restartCurrentVideo', 'watchRouteForVideo'])
   const actions = []
   const watch = {
-    ...methods,
+    ...await watchMethods(),
     watchingPlaylist: true,
     isOffline: false,
     videoId: 'current',
@@ -406,12 +386,10 @@ test('playlist and recommendation autoplay start the next video even when genera
 // A reload after a stream error adds oneTimeTimestamp to the current route
 for (const timestamp of ['', '&timestamp=0.25', '&oneTimeTimestamp=12']) {
   test(`a queued duplicate of the current download replays${timestamp ? ` from a route with ${timestamp.slice(1)}` : ' without a route change'}`, async () => {
-    const source = watchSource
-    const methods = watchMethods(source, ['playNextQueuedVideo', 'queuedRoutePath', 'restartCurrentVideo', 'watchRouteWithoutTimestamp'])
     const route = { path: '/watch/saved', query: { downloadId: '42' } }
     const actions = []
     const watch = {
-      ...methods,
+      ...await watchMethods(),
       nextQueuedVideo: { videoId: 'saved', queueItemId: 1, route },
       tabRoute: { fullPath: '/watch/saved?downloadId=42' + timestamp },
       tabRouter: { resolve: () => ({ fullPath: '/watch/saved?downloadId=42' }), push() { assert.fail('duplicate must not navigate') } },
@@ -427,38 +405,26 @@ for (const timestamp of ['', '&timestamp=0.25', '&oneTimeTimestamp=12']) {
 }
 
 test('queued autoplay ends after playback starts so later source loads obey the preference', async () => {
-  const playing = playerStatement('function handlePlaying(')
-  const autoplayRequested = ref(true)
-  const autoplay = runInNewContext(`${autoplaySource}\n${playing}\nautoplayVideos.value; handlePlaying(); autoplayVideos.value`, connectPlayerScope({
-    autoplayRequested,
-    computed,
-    suppressInitialAutoplay: false,
+  const player = await runPlayerComposables(['useAutoplay', 'useMediaEvents'], {
+    props: { autoplayRequested: true },
     store: { getters: { getAutoplayVideos: false } },
     isActiveTab: { value: true },
-    props: {},
     shortsNavigationSuspended: { value: false },
     hasPlaybackPosition: { value: false },
     showPoster: { value: true },
-    mediaWaiting: { value: true },
-    startPaidPromotionTimer() {},
-    emit() {},
-    process: { env: {} },
-  }))
-  assert.equal(autoplay, false, 'a consumed queue request must not leave autoplay enabled for later source loads')
+  })
+  assert.equal(player.autoplayVideos.value, true)
+  player.handlePlaying()
+  assert.equal(player.autoplayVideos.value, false, 'a consumed queue request must not leave autoplay enabled for later source loads')
 })
 
-test('an explicit queue request starts a SABR replacement without re-enabling preference autoplay', () => {
-  const autoplayRequested = ref(false)
-  const isActiveTab = ref(true)
-  const autoplay = runInNewContext(autoplaySource + '\nautoplayVideos', connectPlayerScope({
-    autoplayRequested,
-    isActiveTab,
+test('an explicit queue request starts a SABR replacement without re-enabling preference autoplay', async () => {
+  const { autoplayRequested, isActiveTab, autoplayVideos: autoplay } = await runPlayerComposables(['useAutoplay'], {
+    isActiveTab: ref(true),
     presentedOutsideTab: { value: false },
-    props: { playsSilentlyInBackground: false },
-    computed,
-    suppressInitialAutoplay: true,
+    props: { suppressAutoplayAfterSabrReload: true, playsSilentlyInBackground: false },
     store: { getters: { getAutoplayVideos: true } },
-  }))
+  })
   assert.equal(autoplay.value, false, 'a paused SABR replacement must stay paused')
   autoplayRequested.value = true
   assert.equal(autoplay.value, true, 'a later explicit queue request must start')
@@ -469,56 +435,40 @@ test('an explicit queue request starts a SABR replacement without re-enabling pr
   assert.equal(autoplay.value, false, 'consuming the queue request must retain the original suppression')
 })
 
-// Arguments for the format switch watcher, and whether a queued request restarts the source
+// What changes while the first source loads, and whether a queued request restarts the source
 const initialLoadCases = {
-  'source switches during initial loading': ['[props.format, 1], [props.format, 0]', true],
-  'format fallbacks after a source switch': ['[props.format, 1], [props.format, 0]); await initialSwitch([props.format, 1], [props.format, 1]', true],
-  'format fallbacks during initial loading': ['[props.format, 0], [props.format, 0]', false],
-  'fresh loads': [null, false],
+  'source switches during initial loading': [['source'], true],
+  'format fallbacks after a source switch': [['source', 'format'], true],
+  'format fallbacks during initial loading': [['format'], false],
+  'fresh loads': [[], false],
 }
 
 for (const format of ['dash', 'legacy']) {
   for (const queued of [true, false]) {
-    for (const [loadCase, [switchArgs, restartsSource]] of Object.entries(initialLoadCases)) {
+    for (const [loadCase, [changes, restartsSource]] of Object.entries(initialLoadCases)) {
       const restart = queued && restartsSource
       test(`${queued ? 'queued' : 'manual'} ${format} ${loadCase} ${restart ? 'start at zero' : 'preserve the requested start'}`, async () => {
-        const firstLoad = playerStatement('async function performFirstLoad(')
-        const switchStart = playerSource.indexOf('  async ([newFormat, newSourceKey], [oldFormat, oldSourceKey]) => {')
-        const initialSwitch = playerSource.slice(switchStart, playerSource.indexOf('    const video_ = video.value', switchStart)) + '\n}'
         const starts = []
-        const context = {
-          props: { format, startTime: 2, autoplayRequested: queued, localFilePlayback: true, manifestSrc: 'queued-file', manifestMimeType: 'audio/mpeg' },
-          autoplayRequested: ref(queued),
-          formatSwitchGeneration: 0,
-          pendingFormatSwitchState: null,
-          restartedSourceKey: null,
-          recoverySourceSwitch: false,
-          undecodablePacketRestart: null,
-          undecodablePacketSkip: null,
-          // No load has started yet
-          sourceStartTime: undefined,
+        const props = shallowReactive({ format, playbackSourceKey: 0, startTime: 2, autoplayRequested: queued, localFilePlayback: true, captions: [] })
+        const { performFirstLoad } = await runPlayerComposables(['usePlaybackSource'], {
+          props,
           hasLoaded: ref(false),
-          preferAutoQuality: ref(true),
           hasMultipleAudioTracks: ref(false),
-          player: { configure() {}, getConfiguration: () => ({ abr: { enabled: true } }), getVariantTracks: () => [] },
+          player: { configure () {}, getConfiguration: () => ({ abr: { enabled: true } }), getVariantTracks: () => [] },
           ui: {},
-          ignoreErrors: false,
-          foregroundLoadAbortController: null,
-          clearSabrBackoffTimer() {},
-          clearPreRollTimer() {},
           unloadForFormatSwitch: async () => {},
-          ensureSabrStream() {},
-          getPlayerConfig: () => ({}),
-          loadPlaybackSource: async (url, start) => starts.push(start),
+          loadPlaybackSource: async (_url, start) => starts.push(start),
           setLegacyQuality: async start => starts.push(start),
-          selectAudioTrack() {},
-          twitchLiveRewind: { manifestSrc: { value: 'queued-file' } },
-          process: { env: {} },
-          Date,
+        })
+        if (changes.length === 0) await performFirstLoad()
+        for (const change of changes) {
+          if (change === 'source') props.playbackSourceKey++
+          else props.format = format === 'dash' ? 'legacy' : 'dash'
+          await nextTick()
+          await new Promise(resolve => setImmediate(resolve))
         }
-        await runInNewContext(`(async () => { ${firstLoad}\nconst initialSwitch = ${initialSwitch}; await ${switchArgs ? `initialSwitch(${switchArgs})` : 'performFirstLoad()'} })()`, connectPlayerScope(context))
         assert.deepEqual(starts, starts.map(() => restart ? 0 : 2))
-        assert.ok(starts.length > 0)
+        assert.equal(starts.length, Math.max(changes.length, 1))
       })
     }
   }

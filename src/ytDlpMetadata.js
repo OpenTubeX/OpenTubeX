@@ -2,6 +2,7 @@
 /** @typedef {import('./main/ytDlp').YtDlpPlaybackCaption} YtDlpPlaybackCaption */
 
 import { isDubbedCaptionLanguage, isSameLanguage } from './captionLanguages.js'
+import { getTranslationLanguage } from './youtubeSubtitle.js'
 
 const PLAYBACK_FORMAT_OUTPUT_FIELDS = [
   'format_id',
@@ -388,10 +389,7 @@ export function mapPlaybackCaptions(requestedSubtitles, manualSubtitles = null, 
 
     const sourceLanguage = toNonEmptyString(url.searchParams.get('lang'))
     const rawTargetLanguage = toNonEmptyString(url.searchParams.get('tlang'))
-    const sourceSuffix = sourceLanguage === null ? '' : `-${sourceLanguage}`
-    const targetLanguage = rawTargetLanguage?.endsWith(sourceSuffix) && sourceSuffix !== ''
-      ? rawTargetLanguage.slice(0, -sourceSuffix.length)
-      : rawTargetLanguage
+    const targetLanguage = rawTargetLanguage && getTranslationLanguage(rawTargetLanguage, sourceLanguage)
     const isTranslation = targetLanguage !== null && targetLanguage !== sourceLanguage
     const language = isTranslation
       ? targetLanguage

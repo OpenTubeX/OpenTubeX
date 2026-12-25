@@ -1,13 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { compileFunction } from 'node:vm'
 import { YTNodes } from 'youtubei.js'
 
-const source = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
-const start = source.indexOf('export function extractLocalContentDisclosures(')
-const end = source.indexOf('\n/**', start)
-const extract = compileFunction(`${source.slice(start, end).replace('export ', '')}\nreturn extractLocalContentDisclosures`, ['YTNodes'])(YTNodes)
+import { loadLocalApi } from '../helpers/local-api.mjs'
+
+const { extractLocalContentDisclosures: extract } = await loadLocalApi()
 
 function videoInfo(items) {
   return {

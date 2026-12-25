@@ -234,6 +234,10 @@ export function createCastMediaServer(source, deviceAddress, token, getHeaders =
     const controller = new AbortController()
     response.on('close', () => { resource.active--; controller.abort() })
     let timeout = setTimeout(() => controller.abort(), 15_000)
+    // The host alone, as media addresses hold signed tokens. Not when the receiver hung up.
+    const logFailure = error => {
+      if (!response.destroyed) console.error(`Could not relay cast media from ${URL.parse(resource.urls[0])?.host}:`, error.message || error.code)
+    }
     try {
       let data
       let contentType = resource.contentType
@@ -365,9 +369,13 @@ export function createCastMediaServer(source, deviceAddress, token, getHeaders =
       } else {
         const stream = Readable.fromWeb(upstream.body)
         response.on('close', () => stream.destroy())
-        stream.on('error', () => response.destroy()).pipe(response)
+        stream.on('error', error => {
+          logFailure(error)
+          response.destroy()
+        }).pipe(response)
       }
-    } catch {
+    } catch (error) {
+      logFailure(error)
       if (!response.headersSent) response.writeHead(502, cors).end()
       else response.destroy()
     } finally { clearTimeout(timeout) }

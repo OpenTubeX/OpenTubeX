@@ -31,6 +31,8 @@ test('adjusting the historical playback speed rewrites the estimated days in one
   await db.watchStats.insertAsync([
     { date: '2026-01-01', seconds: 130, historyEstimateApplied: true, historyEstimateSeconds: 100, historyAdjustedSeconds: 100, historyEstimateByChannel: { a: 100 } },
     { date: '2026-01-02', seconds: 15 },
+    // An edited backup can leave out how much of a day was estimated.
+    { date: '2026-01-03', seconds: 130, historyEstimateApplied: true },
     { _id: WatchStats.migrationId, completedAt: 1, hadEstimates: true, adjustment: null },
   ])
   const replaceMany = t.mock.method(db.watchStats, 'replaceManyAsync')
@@ -39,7 +41,7 @@ test('adjusting the historical playback speed rewrites the estimated days in one
 
   assert.equal(replaceMany.mock.callCount(), 1)
   // 30 recorded seconds stay, the 100 estimated ones watched at 4x count as 25.
-  assert.deepEqual(result.records.map(({ date, seconds }) => [date, seconds]), [['2026-01-01', 55], ['2026-01-02', 15]])
+  assert.deepEqual(result.records.map(({ date, seconds }) => [date, seconds]), [['2026-01-01', 55], ['2026-01-02', 15], ['2026-01-03', 130]])
   assert.equal((await WatchStats.getHistoricalAdjustment()).defaultSpeed, 2)
 })
 

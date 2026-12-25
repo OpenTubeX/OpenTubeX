@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createPlaybackRecovery } from '../../src/renderer/views/Watch/playbackRecovery.js'
+import { loadInvidiousVideo } from '../helpers/watch-invidious-load.mjs'
 import { loadLocalVideo } from '../helpers/watch-local-load.mjs'
 import { loadWatch } from '../helpers/watch.mjs'
 
@@ -34,56 +35,10 @@ function loadLocal(watch, createLocalDashManifest, ended) {
   }, { watch, createLocalDashManifest, isCurrentVideoLoad, finishDownloadedPlaybackWithoutMetadata })
 }
 
-async function loadInvidious(watch, createInvidiousDashManifest) {
-  const { methods } = await loadWatch({
-    initializeNetworkRecovery: () => ({ ready: Promise.resolve() }),
-    getConnectionState: () => 'online',
-    invidiousGetVideoInformation: async () => ({
-      title: 'Video',
-      authorThumbnails: [],
-      recommendedVideos: [],
-      captions: [],
-      videoThumbnails: [{ url: '/thumbnail.jpg' }],
-      adaptiveFormats: [{ url: 'https://example.com/video?expire=1' }],
-      formatStreams: [],
-      lengthSeconds: 42,
-    }),
-    buildCaptionList: () => [],
-    sortCaptions: captions => captions,
-    console: { error: error => assert.fail(error) },
-  })
-  await methods.getVideoInformationInvidious.call(Object.assign(watch, {
-    ...methods,
-    createInvidiousDashManifest,
-    isCurrentVideoLoad,
-    finishDownloadedPlaybackWithoutMetadata,
-    firstLoad: true,
-    videoLoadGeneration: 0,
-    tabRoute: { params: { id: 'downloaded1' } },
-    currentInvidiousInstanceUrl: 'https://invidious.example',
-    hideVideoLikesAndDislikes: true,
-    backendPreference: 'invidious',
-    $store: { commit() {}, getters: {} },
-    getAfterPlaybackStarts: () => async () => {},
-    getSponsorBlockCommunityChapters: async () => [],
-    holdCurrentMedia: () => null,
-    settleDownloadedPlaybackFallback: () => false,
-    scheduleDownloadedPlaybackFallback() {},
-    setTabAvatar() {},
-    updateSubscriptionDetails() {},
-    initializePlaybackRate() {},
-    initializeVideoQuality() {},
-    updateTitle() {},
-    updateShortsPlayerState() {},
-    resolveVrProjection: async () => null,
-    applyDownloadedPlaybackSource: () => false,
-  }))
-}
-
 for (const [name, load] of [
   ['manifest of an ended stream', (watch, createManifest) => loadLocal(watch, createManifest, true)],
   ['manifest of a video', (watch, createManifest) => loadLocal(watch, createManifest, false)],
-  ['Invidious manifest', loadInvidious],
+  ['Invidious manifest', (watch, createInvidiousDashManifest) => loadInvidiousVideo({}, Object.assign(watch, { createInvidiousDashManifest, isCurrentVideoLoad, finishDownloadedPlaybackWithoutMetadata }))],
 ]) {
   test(`a late ${name} does not replace downloaded audio after connection loss`, async () => {
     const watch = createLoadingWatch()
