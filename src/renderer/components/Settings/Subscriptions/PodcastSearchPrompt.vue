@@ -5,7 +5,7 @@
     :label="t('Subscriptions.RSS Feeds.Podcasts.Title')"
     @click="emit('close')"
   >
-    <div class="podcastSearchForm">
+    <div class="feedPromptForm">
       <p class="formHint">
         {{ t('Subscriptions.RSS Feeds.Podcasts.Description') }}
       </p>
@@ -207,4 +207,5 @@ async function search(text) {
 }
 </script>
 
+<style scoped src="./feedPrompt.css" />
 <style scoped src="./PodcastSearchPrompt.css" />

@@ -67,7 +67,6 @@
           #details
         >
           <FtButton
-            class="showRemovedVideos"
             :label="$t('Settings.Subscription Settings.Show Removed Videos')"
             :icon="['fas', 'link-slash']"
             to="/removed-videos"

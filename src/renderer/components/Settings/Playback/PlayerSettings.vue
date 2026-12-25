@@ -1149,7 +1149,6 @@
             #details
           >
             <FtButton
-              class="showTimestampNotes"
               :label="t('Settings.Player Settings.Timestamp Notes.Show Notes')"
               :icon="['fas', 'note-sticky']"
               to="/notes"

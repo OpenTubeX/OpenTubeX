@@ -43,7 +43,6 @@
         />
         <template #details>
           <FtButton
-            class="rowDetailsButton"
             :label="t('Settings.Theme Settings.Toast Position.Test Toast')"
             :icon="['fas', 'message']"
             @click="showTestToast"
@@ -138,7 +137,6 @@
           #details
         >
           <FtButton
-            class="rowDetailsButton"
             :label="t('Settings.General Settings.Watched Comments')"
             :icon="['fas', 'bell']"
             @click="watchedCommentsOpen = true"
@@ -260,11 +258,3 @@ function updateReplyNotifications(value) {
   if (IS_CAPACITOR && value) requestCapacitorNotificationPermission()
 }
 </script>
-
-<style scoped>
-/* Buttons that act on a row's setting sit below its text. */
-.rowDetailsButton {
-  margin-block-start: 8px;
-  margin-inline-start: 0;
-}
-</style>

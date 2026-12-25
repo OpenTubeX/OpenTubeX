@@ -439,24 +439,9 @@ function displayNumber(value) {
 }
 </script>
 
+<style scoped src="../manageButton.css" />
+
 <style scoped>
-.manageButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  max-inline-size: 100%;
-}
-
-.manageButton :deep(.btn) {
-  min-inline-size: 0;
-  white-space: normal;
-}
-
-.manageButton :deep(.syncedSettingIndicator) {
-  font-size: 0.8em;
-  margin-inline-start: 0;
-}
-
 .automaticDownloadsHeader {
   --input-bottom-spacing: 0;
 

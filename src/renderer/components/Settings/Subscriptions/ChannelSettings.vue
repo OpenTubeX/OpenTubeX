@@ -1064,4 +1064,5 @@ async function importChannelPlaybackSpeeds() {
 // #endregion channel playback speeds
 </script>
 
+<style scoped src="../manageButton.css" />
 <style scoped src="./ChannelSettings.css" />

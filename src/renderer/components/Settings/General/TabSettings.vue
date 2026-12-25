@@ -101,7 +101,6 @@
           #details
         >
           <FtButton
-            class="loadTabIconsButton"
             :label="loadingTabIcons
               ? t('Settings.Theme Settings.Loading Missing Tab Icons')
               : t('Settings.Theme Settings.Load Missing Tab Icons')"
@@ -335,11 +334,3 @@ function tabWidthFromSlider(value) {
 
 const verticalTabHeight = useSetting('verticalTabHeight')
 </script>
-
-<style scoped>
-/* Buttons that act on a row's setting sit below its text. */
-.loadTabIconsButton {
-  margin-block-start: 8px;
-  margin-inline-start: 0;
-}
-</style>

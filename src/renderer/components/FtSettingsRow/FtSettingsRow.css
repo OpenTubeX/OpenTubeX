@@ -313,6 +313,13 @@
   grid-row: 3;
 }
 
+/* Buttons that act on the row's setting sit below its text. */
+.settingsRowDetails > :deep(.btn) {
+  inline-size: fit-content;
+  margin-block-start: 8px;
+  margin-inline: 0;
+}
+
 /* A slider's label and track start where the text does. Its padding, or the
    changed-setting marker gutter while highlighting is on, moves into the
    space below the icon. */
