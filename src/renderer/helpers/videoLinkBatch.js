@@ -4,7 +4,7 @@ import { getDataScope } from '../../datastores/handlers/dataScope.js'
 import { mapConcurrently } from './concurrent-map'
 import { startProgressBarOperation } from './progressBar'
 import { loadVideoMetadata } from './videoMetadata'
-import { openInternalPath, showToast } from './utils'
+import { copyToClipboard, openInternalPath, showToast } from './utils'
 
 // A long list of links then sends no burst of requests.
 const CONCURRENT_REQUESTS = 2
@@ -13,7 +13,7 @@ const CONCURRENT_REQUESTS = 2
  * Loads the details that the queue and playlists keep of linked videos,
  * watched ones from the history. Videos that fail to load are left out.
  * @param {string[]} videoIds
- * @returns {Promise<{ videos: { videoId: string, title: string }[], failed: number } | null>}
+ * @returns {Promise<{ videos: { videoId: string, title: string }[], failedIds: string[] } | null>}
  *   null when the profile changed meanwhile
  */
 async function loadLinkedVideos(videoIds) {
@@ -51,51 +51,75 @@ async function loadLinkedVideos(videoIds) {
     progress.finish()
   }
   if (scopeChanged || scope !== getDataScope()) return null
-  const loaded = videos.filter(video => video !== null)
-  return { videos: loaded, failed: videos.length - loaded.length }
+  return {
+    videos: videos.filter(video => video !== null),
+    failedIds: videoIds.filter((_, index) => videos[index] === null)
+  }
 }
 
 /**
- * Loads the videos for the queue or a playlist and reports those that failed.
- * @param {string[]} videoIds
- * @returns {Promise<{ videoId: string, title: string }[] | null>} null when none loaded
+ * Reports pasted links that failed to load, with a button to copy them.
+ * @param {string} message
+ * @param {string[]} urls
  */
-async function loadVideosToSave(videoIds) {
-  const result = await loadLinkedVideos(videoIds)
-  if (!result) return null
+export function showFailedLinksToast(message, urls) {
   const { t } = i18n.global
-  if (result.videos.length === 0) {
+  showToast({
+    message,
+    time: 10000,
+    icon: ['fas', 'circle-exclamation'],
+    buttons: [{
+      label: urls.length === 1 ? t('Context Menu.Copy Link') : t('Context Menu.Copy Links'),
+      icon: ['fas', 'copy'],
+      action: () => copyToClipboard(urls.join('\n'))
+    }]
+  })
+}
+
+/**
+ * Loads the videos, saves them, and reports those that failed to load.
+ * @param {string[]} videoIds
+ * @param {(videos: { videoId: string, title: string }[]) => void | Promise<void>} save
+ */
+async function saveLinkedVideos(videoIds, save) {
+  const result = await loadLinkedVideos(videoIds)
+  if (!result) return
+  const { videos, failedIds } = result
+  const { t } = i18n.global
+  if (videos.length === 0) {
     showToast({ message: t('Share.Video Information Failed'), icon: ['fas', 'circle-exclamation'] })
-    return null
+    return
   }
-  if (result.failed > 0) {
-    showToast({ message: t('Search Bar.Videos Failed to Load', { count: result.failed }, result.failed), icon: ['fas', 'circle-exclamation'] })
+  await save(videos)
+  // The newest toast covers earlier ones, so this one comes after those of the save.
+  if (failedIds.length > 0) {
+    showFailedLinksToast(
+      t('Search Bar.Videos Failed to Load', { count: failedIds.length }, failedIds.length),
+      failedIds.map(videoId => `https://www.youtube.com/watch?v=${videoId}`)
+    )
   }
-  return result.videos
 }
 
 /**
  * @param {string[]} videoIds
  */
 export async function addLinkedVideosToQueue(videoIds) {
-  const videos = await loadVideosToSave(videoIds)
-  if (!videos) return
-  store.commit('addVideosToWatchQueue', { videos })
-  showToast({ message: i18n.global.t('Search Bar.Videos Added to Queue', { count: videos.length }, videos.length), icon: ['fas', 'add-to-queue'] })
+  await saveLinkedVideos(videoIds, videos => {
+    store.commit('addVideosToWatchQueue', { videos })
+    showToast({ message: i18n.global.t('Search Bar.Videos Added to Queue', { count: videos.length }, videos.length), icon: ['fas', 'add-to-queue'] })
+  })
 }
 
 /**
  * @param {string[]} videoIds
  */
 export async function addLinkedVideosToPlaylist(videoIds) {
-  const videos = await loadVideosToSave(videoIds)
-  if (!videos) return
   // Like video cards, playlists don't keep descriptions or watch progress
-  await store.dispatch('showAddToPlaylistPromptForManyVideos', {
+  await saveLinkedVideos(videoIds, videos => store.dispatch('showAddToPlaylistPromptForManyVideos', {
     videos: videos.map(({ videoId, title, author, authorId, lengthSeconds, published }) => ({
       videoId, title, author, authorId, lengthSeconds, published
     }))
-  })
+  }))
 }
 
 /**
