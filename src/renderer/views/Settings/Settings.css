@@ -663,11 +663,6 @@
   padding-inline-start: 9px;
 }
 
-/* Reserve the marker gutter for labels that still use absolute positioning. */
-.highlightChangedSettings :deep(.select-label:where(:not(.customizerPreview *))) {
-  inset-inline-start: 25px;
-}
-
 :deep(.switch-ctn:has(.changedSettingIndicator):where(:not(.customizerPreview *))),
 :deep(.select:has(.changedSettingIndicator):where(:not(.customizerPreview *))),
 :deep(.ft-input-component:has(.changedSettingIndicator):where(:not(.customizerPreview *))),
