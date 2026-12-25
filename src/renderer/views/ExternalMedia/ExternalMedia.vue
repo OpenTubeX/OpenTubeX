@@ -471,24 +471,20 @@
                     :types="channelPreferenceTypes"
                     @save="saveChannelPreferenceManually"
                   />
-                  <FtIconButton
-                    v-if="inToolbar('liveChat')"
-                    :title="toolbarActions.liveChat.label"
-                    :icon="['fas', 'message']"
-                    :class="{ toolbarActive: toolbarActions.liveChat.active }"
-                    theme="base-no-default"
-                    :aria-pressed="toolbarActions.liveChat.active"
-                    @click="toggleChat"
-                  />
-                  <FtIconButton
-                    v-if="inToolbar('transcript')"
-                    :title="toolbarActions.transcript.label"
-                    :icon="['fas', 'file-lines']"
-                    :class="{ toolbarActive: toolbarActions.transcript.active }"
-                    theme="base-no-default"
-                    :aria-pressed="toolbarActions.transcript.active"
-                    @click="toggleTranscript"
-                  />
+                  <template
+                    v-for="key in ['liveChat', 'transcript']"
+                    :key="key"
+                  >
+                    <FtIconButton
+                      v-if="inToolbar(key)"
+                      :title="toolbarActions[key].label"
+                      :icon="toolbarActions[key].icon"
+                      :class="{ toolbarActive: toolbarActions[key].active }"
+                      theme="base-no-default"
+                      :aria-pressed="toolbarActions[key].active"
+                      @click="toolbarActions[key].run()"
+                    />
+                  </template>
                 </template>
                 <template #secondary="{ inToolbar }">
                   <FtShareButton
