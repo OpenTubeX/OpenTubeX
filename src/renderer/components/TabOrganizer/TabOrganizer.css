@@ -247,10 +247,6 @@
   padding-inline-start: 12px;
 }
 
-.compactSelect :deep(.nativeSelect) {
-  block-size: 40px;
-}
-
 .compactSelect :deep(.select-label) {
   font-size: 12px;
 }
@@ -528,8 +524,7 @@
   margin-block-start: 0;
 }
 
-.groupActions .compactSelect :deep(.select-text),
-.groupActions .compactSelect :deep(.nativeSelect) {
+.groupActions .compactSelect :deep(.select-text) {
   block-size: 32px;
   min-block-size: 32px;
 }

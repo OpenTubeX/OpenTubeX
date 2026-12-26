@@ -48,7 +48,6 @@
           <FtProfileIcon
             class="previewProfileIcon"
             :profile="activeProfile"
-            :fallback="profileInitial"
           />
         </span>
       </header>
@@ -154,8 +153,6 @@ import { useNavigationItems } from '../../../../composables/useNavigationItems'
 import { usePinnedNavigation } from '../../../../composables/usePinnedNavigation'
 import { youtubeImageUrlToInvidious } from '../../../../helpers/api/invidious'
 import { getProfileTextColor } from '../../../../helpers/colors'
-import { getFirstCharacter } from '../../../../helpers/strings'
-import { translateProfileName } from '../../../../helpers/profileSwitching'
 
 const props = defineProps({
   layout: {
@@ -165,12 +162,9 @@ const props = defineProps({
   }
 })
 
-const { locale, t } = useI18n()
+const { t } = useI18n()
 
 const activeProfile = computed(() => store.getters.getActiveProfile)
-const profileInitial = computed(() => activeProfile.value?.name
-  ? getFirstCharacter(translateProfileName(activeProfile.value, t), locale.value)
-  : '')
 const navigationBarLabels = computed(() => store.getters.getNavigationBarLabels)
 const floatingNavigationBar = computed(() => store.getters.getFloatingNavigationBar)
 const hideActiveSubscriptions = computed(() => store.getters.getHideActiveSubscriptions)

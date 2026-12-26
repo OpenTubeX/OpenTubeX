@@ -180,7 +180,6 @@
               <FtProfileIcon
                 class="profilePreviewIcon"
                 :profile="profilePreview"
-                :fallback="profileInitial"
               />
               <FtFlexBox
                 class="profileActions"
@@ -279,7 +278,6 @@ import store from '../../store/index'
 import { MAIN_PROFILE_ID, THEME_BG_COLOR, THEME_TEXT_COLOR } from '../../../constants'
 import { calculateColorLuminance, colors, resolveThemeColor } from '../../helpers/colors'
 import { deepCopy, showToast } from '../../helpers/utils'
-import { getFirstCharacter } from '../../helpers/strings'
 import { DEFAULT_PROFILE_ICON, INITIAL_PROFILE_ICON, PROFILE_ICONS } from '../../helpers/profileIcons'
 import { canHaveOwnSettings } from '../../../profileSettings'
 
@@ -297,7 +295,7 @@ import { canHaveOwnSettings } from '../../../profileSettings'
  * @property {string|undefined} subscriptions[].thumbnail
  */
 
-const { locale, t } = useI18n()
+const { t } = useI18n()
 
 const props = defineProps({
   isActive: {
@@ -435,13 +433,8 @@ const translatedProfileName = computed(() => {
   return props.isMainProfile ? t('Profile.All Channels') : profileName.value
 })
 
-const profileInitial = computed(() => {
-  return profileName.value
-    ? getFirstCharacter(translatedProfileName.value, locale.value)
-    : ''
-})
-
 const profilePreview = computed(() => ({
+  name: translatedProfileName.value,
   bgColor: profileBgColor.value,
   textColor: profileTextColor.value,
   icon: profileIcon.value

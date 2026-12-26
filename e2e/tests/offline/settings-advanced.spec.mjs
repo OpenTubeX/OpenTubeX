@@ -1,5 +1,5 @@
 import { DBActions } from '../../../src/constants.js'
-import { chooseSelectOption, test, expect, goToSettingsSection, readSettings } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, goToSettingsSection, readSettings, openSelect } from '../../helpers/app.mjs'
 
 /** Reports yt-dlp and FFmpeg as installed from the chosen sources. */
 async function mockExternalTools(app, supportedBrowsers = []) {
@@ -40,13 +40,13 @@ test.describe('settings', () => {
     const ytDlpSource = ytDlpTool.locator('.select').filter({ hasText: 'yt-dlp source' })
     const ffmpegSource = ffmpegTool.locator('.select').filter({ hasText: 'FFmpeg source' })
 
-    await chooseSelectOption(ytDlpSource.locator('select'), 'managed')
+    await chooseSelectOption(ytDlpSource.locator('.select-text'), 'managed')
     await expect(ytDlpTool.getByRole('combobox', { name: 'yt-dlp channel' })).toBeVisible()
     await expect(ytDlpTool.getByLabel('yt-dlp executable')).toHaveCount(0)
     await expect(ytDlpTool.getByRole('button', { name: 'Update yt-dlp' })).toBeVisible()
     await expect(ffmpegTool.getByLabel('FFmpeg executable')).toBeVisible()
 
-    await chooseSelectOption(ffmpegSource.locator('select'), 'managed')
+    await chooseSelectOption(ffmpegSource.locator('.select-text'), 'managed')
     await expect(ffmpegTool.getByLabel('FFmpeg executable')).toHaveCount(0)
     await expect(ffmpegTool.getByRole('button', { name: 'Update FFmpeg and FFprobe' })).toBeVisible()
     await expect(externalSoftware.getByRole('combobox', { name: 'Managed tool updates' })).toBeVisible()
@@ -85,15 +85,17 @@ test.describe('settings', () => {
     const authentication = advanced.locator('.settingsSection').filter({
       has: page.getByRole('heading', { name: 'yt-dlp cookies', exact: true })
     })
-    const cookieSource = authentication.locator('.restrictedPlaybackAuthSource select')
+    const cookieSource = authentication.locator('.restrictedPlaybackAuthSource .select-text')
     const cookieUses = authentication.getByRole('combobox', { name: 'Use cookies for' })
     const authenticationHint = authentication.locator('.restrictedPlaybackAuthHint')
     const accountRestrictionWarning = authentication.locator(
       '.restrictedPlaybackAuthHint strong'
     )
 
-    await expect(cookieSource.locator('option')).toHaveText(['None', 'File', 'Browser'])
-    await expect(cookieSource).toHaveValue('none')
+    const cookieSources = await openSelect(cookieSource)
+    await expect(cookieSources.getByRole('option')).toHaveText(['None', 'File', 'Browser'])
+    await cookieSource.press('Escape')
+    await expect(cookieSource).toHaveAttribute('data-value', 'none')
     // Without a cookie source, there is nothing to use the cookies for.
     await expect(cookieUses).toHaveCount(0)
     await expect(authenticationHint).toHaveText(
@@ -106,13 +108,14 @@ test.describe('settings', () => {
     await chooseSelectOption(cookieSource, 'browser')
     await expect(cookieUses).toContainText('Downloads')
 
-    const browser = authentication.locator('.restrictedPlaybackAuthDetail select')
-    await expect(browser.locator('option')).toHaveText([
+    const browser = authentication.locator('.restrictedPlaybackAuthDetail .select-text')
+    const browsers = await openSelect(browser)
+    await expect(browsers.getByRole('option')).toHaveText([
       'Select a browser',
       'Firefox',
       'Vivaldi'
     ])
-    await chooseSelectOption(browser, 'firefox')
+    await browsers.locator('[data-value="firefox"]').click()
 
     const profile = authentication.getByPlaceholder('Profile name or path')
     // Profile folders come only from the folder picker.

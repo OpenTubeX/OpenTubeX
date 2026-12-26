@@ -42,7 +42,7 @@ test.describe('screenshot settings', { tag: '@scale' }, () => {
     await setWindowSize(app, page, { width: 375, height: 850 })
     await goToSettingsSection(page, 'player-viewing')
     const content = page.locator('.settingsContent')
-    const mode = content.locator('.select').filter({ hasText: 'Screenshot mode' }).locator('select')
+    const mode = content.locator('.select').filter({ hasText: 'Screenshot mode' }).locator('.select-text')
     for (const value of ['prompt_folder', 'default_folder', 'clipboard', 'prompt_folder']) {
       await chooseSelectOption(mode, value)
       await expect.poll(() => content.evaluate(element => {

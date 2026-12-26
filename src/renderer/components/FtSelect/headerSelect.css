@@ -5,10 +5,6 @@
   font-size: 0.9rem;
 }
 
-.headerSortSelect :deep(.nativeSelect) {
-  block-size: 36px;
-}
-
 /* This compact control keeps its label inline rather than in an outline notch. */
 .select.headerSortSelect :deep(.selectOutline) {
   inset-block-start: 0;

@@ -231,20 +231,35 @@ export function readSyncSnapshot(userDataDir) {
 }
 
 /**
+ * Opens an FtSelect and returns its list of options.
+ * @param {import('@playwright/test').Locator} select the FtSelect's combobox
+ */
+export async function openSelect(select) {
+  await select.click()
+  return select.page().locator(`[id="${await select.getAttribute('aria-controls')}"]`)
+}
+
+/**
  * Picks an FtSelect option by value through its combobox, as a user would.
- * FtSelect keeps its native <select> inert, so Playwright cannot act on it.
- * @param {import('@playwright/test').Locator} select the FtSelect's native <select>
+ * @param {import('@playwright/test').Locator} select the FtSelect's combobox
  * @param {string} value
  */
 export async function chooseSelectOption(select, value) {
-  const { id, index } = await select.evaluate((element, wanted) => ({
-    id: element.name,
-    index: [...element.options].findIndex(option => option.value === wanted)
-  }), value)
-  if (index === -1) throw new Error(`Select ${id} has no option with the value ${value}`)
-  const page = select.page()
-  await page.locator(`[id="${id}"]`).click()
-  await page.locator(`[id="${id}-option-${index}"]`).click()
+  await (await openSelect(select)).locator(`[data-value="${value}"]`).click()
+}
+
+/**
+ * Picks an FtSelect option by value without scrolling the page to the select.
+ * @param {import('@playwright/test').Locator} select the FtSelect's combobox
+ * @param {string} value
+ */
+export async function chooseSelectOptionInPlace(select, value) {
+  const listId = await select.evaluate(button => {
+    button.focus = () => {}
+    button.click()
+    return button.getAttribute('aria-controls')
+  })
+  await select.page().locator(`[id="${listId}"] [data-value="${value}"]`).evaluate(option => option.click())
 }
 
 /**
