@@ -1,30 +1,11 @@
+import { base64ToBytes, bytesToBase64 } from './sync-server-protocol.js'
+
 const HASH_PREFIX = 'pbkdf2-sha256'
 const HASH_ITERATIONS = 210000
 const SALT_BYTES = 16
 const KEY_BYTES = 32
 
 const textEncoder = new TextEncoder()
-
-function bytesToBase64 (bytes) {
-  let binary = ''
-
-  for (const byte of bytes) {
-    binary += String.fromCharCode(byte)
-  }
-
-  return globalThis.btoa(binary)
-}
-
-function base64ToBytes (base64) {
-  const binary = globalThis.atob(base64)
-  const bytes = new Uint8Array(binary.length)
-
-  for (let index = 0; index < binary.length; index++) {
-    bytes[index] = binary.charCodeAt(index)
-  }
-
-  return bytes
-}
 
 function constantTimeEqual (actual, expected) {
   if (actual.length !== expected.length) {

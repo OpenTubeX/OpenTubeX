@@ -13,10 +13,9 @@ import { openSqliteDatabase } from '../sqlite-file-reader.js'
 const DATABASE_ENTRY = 'newpipe.db'
 const YOUTUBE_SERVICE_ID = 0
 const LIVE_STREAM_TYPES = new Set(['LIVE_STREAM', 'AUDIO_LIVE_STREAM'])
-export const NEWPIPE_BACKUP_SECTIONS = /** @type {const} */ (['subscriptions', 'history', 'playlists', 'searchHistory'])
 
 /** @typedef {ReturnType<typeof openSqliteDatabase>} Database */
-/** @typedef {typeof NEWPIPE_BACKUP_SECTIONS[number]} NewPipeBackupSection */
+/** @typedef {keyof typeof CONVERTERS} NewPipeBackupSection */
 
 /** The history and the playlists of one import share the parsed streams table */
 const streamsByDatabase = new WeakMap()
@@ -175,17 +174,11 @@ export function convertNewPipeSearchHistory(database) {
   return Array.from(searches, ([query, lastUpdatedAt]) => ({ _id: query, query, lastUpdatedAt }))
 }
 
-/**
- * @param {NewPipeBackupSection} section
- */
-function getConverter(section) {
-  switch (section) {
-    case 'subscriptions': return convertNewPipeSubscriptions
-    case 'history': return convertNewPipeWatchHistory
-    case 'playlists': return convertNewPipePlaylists
-    case 'searchHistory': return convertNewPipeSearchHistory
-    default: throw new Error(`Unknown NewPipe backup section: ${section}`)
-  }
+const CONVERTERS = {
+  subscriptions: convertNewPipeSubscriptions,
+  history: convertNewPipeWatchHistory,
+  playlists: convertNewPipePlaylists,
+  searchHistory: convertNewPipeSearchHistory,
 }
 
 /**
@@ -193,8 +186,7 @@ function getConverter(section) {
  * @param {{ file: Blob, sections?: readonly NewPipeBackupSection[] }} input
  * @returns {Promise<Partial<Record<NewPipeBackupSection, object[]>> | null>} null when the file is no NewPipe backup
  */
-export async function readNewPipeBackup({ file, sections = NEWPIPE_BACKUP_SECTIONS }) {
-  const converters = sections.map(getConverter)
+export async function readNewPipeBackup({ file, sections = Object.keys(CONVERTERS) }) {
   const archive = new Uint8Array(await file.arrayBuffer())
   let entries
   try {
@@ -205,5 +197,5 @@ export async function readNewPipeBackup({ file, sections = NEWPIPE_BACKUP_SECTIO
   const database = entries[DATABASE_ENTRY]
   if (database === undefined) return null
   const opened = openSqliteDatabase(database)
-  return Object.fromEntries(sections.map((section, index) => [section, converters[index](opened)]))
+  return Object.fromEntries(sections.map(section => [section, CONVERTERS[section](opened)]))
 }

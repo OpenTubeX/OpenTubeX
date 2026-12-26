@@ -111,7 +111,8 @@ import { useI18n } from 'vue-i18n'
 
 import store from '../../store/index'
 import { filterPlaylistsBySearch } from '../../helpers/localSearch'
-import { getSavedVideoThumbnailUrl, showToast } from '../../helpers/utils'
+import { getSavedVideoThumbnailUrl } from '../../helpers/utils'
+import { removeVideoFromPlaylist, saveVideoInPlaylist } from '../../helpers/playlistVideos'
 import { playlistTakesVideo } from '../../helpers/externalMediaHistory'
 
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
@@ -273,38 +274,12 @@ const televisionStartId = computed(() => store.getters.getTelevision
  */
 async function togglePlaylist(playlist) {
   if (refusesVideo(playlist)) return
-  const playlistName = playlist.playlistName
-
   if (containedIds.value.has(playlist._id)) {
-    const removed = await store.dispatch('removeVideo', {
-      _id: playlist._id,
-      // Remove all playlist items with the same videoId
-      videoId: props.videoData.videoId,
-    })
-
-    showToast({
-      message: removed
-        ? t('Video.Video has been removed from {playlistName}', { playlistName })
-        : t('Video.There was a problem removing the video from {playlistName}', { playlistName }),
-      image: videoThumbnail.value,
-      icon: removed ? ['fas', 'trash'] : ['fas', 'circle-exclamation'],
-    })
+    await removeVideoFromPlaylist(playlist, { videoId: props.videoData.videoId }, videoThumbnail.value)
   } else {
     // Concurrent activations are collapsed by the store, so a rapid second
     // click (or the quick bookmark button) cannot append a duplicate entry
-    const saved = await store.dispatch('addVideo', {
-      _id: playlist._id,
-      // The action mutates the passed object, so hand it a copy
-      videoData: { ...props.videoData },
-    })
-
-    showToast({
-      message: saved
-        ? t('Video.Video has been saved to {playlistName}', { playlistName })
-        : t('Video.There was a problem saving the video to {playlistName}', { playlistName }),
-      image: videoThumbnail.value,
-      icon: saved ? ['fas', 'bookmark'] : ['fas', 'circle-exclamation'],
-    })
+    await saveVideoInPlaylist(playlist, props.videoData, videoThumbnail.value)
   }
 }
 

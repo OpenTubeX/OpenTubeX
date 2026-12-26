@@ -26,8 +26,7 @@ import {
 } from '../../helpers/player/youtubeCaptionLanguages'
 
 const checkYoutubeChannelId = id => /^UC[\w-]{22}$/.test(id)
-const CHANNEL_THUMBNAIL_CACHE_LIMIT = 200
-const VIDEO_AVATAR_CACHE_LIMIT = 200
+const IMAGE_CACHE_LIMIT = 200
 // Every rendered video card adds an entry. Far more than the cards any feed or
 // list keeps mounted, so evicting the oldest never blanks a visible card.
 const DE_ARROW_CACHE_LIMIT = 5000
@@ -529,13 +528,7 @@ const actions = {
     if (state.settingsWindowOpen || state.settingsWindowMinimized) {
       return dispatch('showSettingsWindow', view)
     }
-    return morphSettingsWindow(commit, async () => {
-      commit('setIsKeyboardShortcutPromptShown', false)
-      commit('setSettingsWindowReturnView', null)
-      commit('setSettingsWindowView', view)
-      commit('setSettingsWindowMinimized', false)
-      commit('setSettingsWindowOpen', true)
-    }, () => getSettingsWindowIconButton(view))
+    return morphSettingsWindow(commit, () => dispatch('showSettingsWindow', view), () => getSettingsWindowIconButton(view))
   },
 
   // Morphs back into the app header button for the current view if it is shown
@@ -547,11 +540,7 @@ const actions = {
     if (!state.settingsWindowOpen || !getSettingsWindowIconButton(view)?.getClientRects().length) {
       return dispatch('hideSettingsWindow')
     }
-    return morphSettingsWindow(commit, () => {
-      commit('setSettingsWindowReturnView', null)
-      commit('setSettingsWindowMinimized', false)
-      commit('setSettingsWindowOpen', false)
-    }, () => getSettingsWindowIconButton(view))
+    return morphSettingsWindow(commit, () => dispatch('hideSettingsWindow'), () => getSettingsWindowIconButton(view))
   },
 
   minimizeSettingsWindow ({ state, commit, dispatch }) {
@@ -945,8 +934,7 @@ const actions = {
   },
 }
 
-/** @type {WeakMap<object, number>} */
-const deArrowCacheSizes = new WeakMap()
+let deArrowCacheSize = 0
 
 /**
  * Adds a new entry, evicting the oldest one at the limit. Object keys keep
@@ -955,23 +943,30 @@ const deArrowCacheSizes = new WeakMap()
  * @param {{ videoId: string }} entry
  */
 function addDeArrowCacheEntry(cache, entry) {
-  const raw = toRaw(cache)
-  const isNew = !Object.hasOwn(raw, entry.videoId)
-  let size = deArrowCacheSizes.get(raw)
-  if (size === undefined) size = Object.keys(raw).length
-  if (isNew) {
-    let excess = size - DE_ARROW_CACHE_LIMIT + 1
-    if (excess > 0) {
-      for (const key in raw) {
-        delete cache[key]
-        size--
-        if (--excess === 0) break
-      }
+  if (deArrowCacheSize >= DE_ARROW_CACHE_LIMIT) {
+    for (const key in toRaw(cache)) {
+      delete cache[key]
+      if (--deArrowCacheSize < DE_ARROW_CACHE_LIMIT) break
     }
-    size++
   }
+  deArrowCacheSize++
   cache[entry.videoId] = entry
-  deArrowCacheSizes.set(raw, size)
+}
+
+/**
+ * Remembers an image, evicting the oldest one at the limit.
+ * @param {Record<string, string>} cache
+ * @param {string} id
+ * @param {string} image
+ */
+function setCachedImage(cache, id, image) {
+  if (!id || !image || cache[id] === image) return
+
+  const ids = Object.keys(cache)
+  if (!(id in cache) && ids.length >= IMAGE_CACHE_LIMIT) {
+    delete cache[ids[0]]
+  }
+  cache[id] = image
 }
 
 const mutations = {
@@ -1021,35 +1016,11 @@ const mutations = {
   },
 
   setChannelThumbnail (state, { channelId, thumbnail }) {
-    if (!channelId || !thumbnail) {
-      return
-    }
-
-    const cache = state.channelThumbnailCache
-    if (cache[channelId] === thumbnail) {
-      return
-    }
-
-    const keys = Object.keys(cache)
-    if (!(channelId in cache) && keys.length >= CHANNEL_THUMBNAIL_CACHE_LIMIT) {
-      delete cache[keys[0]]
-    }
-
-    cache[channelId] = thumbnail
+    setCachedImage(state.channelThumbnailCache, channelId, thumbnail)
   },
 
   setVideoAvatar (state, { videoId, avatar }) {
-    if (!videoId || !avatar) return
-
-    const cache = state.videoAvatarCache
-    if (cache[videoId] === avatar) return
-
-    const keys = Object.keys(cache)
-    if (!(videoId in cache) && keys.length >= VIDEO_AVATAR_CACHE_LIMIT) {
-      delete cache[keys[0]]
-    }
-
-    cache[videoId] = avatar
+    setCachedImage(state.videoAvatarCache, videoId, avatar)
   },
 
   removeFromSessionSearchHistory (state, { query, searchSettings }) {
@@ -1066,22 +1037,7 @@ const mutations = {
 
     const rawData = Array.isArray(payload.data) ? markRaw(payload.data) : payload.data
     if (sameSearch !== -1) {
-      state.sessionSearchHistory[sameSearch].data = rawData
-      state.sessionSearchHistory[sameSearch].apiUsed = payload.apiUsed
-      if (Object.hasOwn(payload, 'nextPageRef')) {
-        state.sessionSearchHistory[sameSearch].nextPageRef = payload.nextPageRef
-      }
-      if (Object.hasOwn(payload, 'searchPage')) {
-        state.sessionSearchHistory[sameSearch].searchPage = payload.searchPage
-      }
-      if (Object.hasOwn(payload, 'hasMoreResults')) {
-        state.sessionSearchHistory[sameSearch].hasMoreResults = payload.hasMoreResults
-      }
-      if (Object.hasOwn(payload, 'searchNotice')) {
-        state.sessionSearchHistory[sameSearch].searchNotice = payload.searchNotice
-        state.sessionSearchHistory[sameSearch].searchCorrection = payload.searchCorrection
-        state.sessionSearchHistory[sameSearch].searchParams = payload.searchParams
-      }
+      Object.assign(state.sessionSearchHistory[sameSearch], payload, { data: rawData })
       state.sessionSearchHistory.push(...state.sessionSearchHistory.splice(sameSearch, 1))
     } else {
       state.sessionSearchHistory.push({ ...payload, data: rawData })

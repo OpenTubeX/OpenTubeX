@@ -10,7 +10,7 @@
     <FtCard class="card">
       <div
         ref="headerRef"
-        class="subscriptionsHeader"
+        class="pageHeader subscriptionsHeader"
         :class="{
           singleRow: headerFitsOneRow,
           compactTabs,
@@ -208,7 +208,6 @@
                     >
                       <FtIcon
                         :icon="['fas', 'check-double']"
-                        aria-hidden="true"
                       />
                       <span class="markAllSeenLabel">
                         {{ $t('Subscriptions.Mark All as Seen') }}
@@ -2447,4 +2446,5 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped src="../../components/FtSelect/headerSelect.css" />
+<style scoped src="../stickyPageHeader.css" />
 <style scoped src="./Subscriptions.css" />

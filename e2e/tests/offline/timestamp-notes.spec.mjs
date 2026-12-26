@@ -38,7 +38,7 @@ test('saves timestamp notes and manages them on the Notes page', async ({ app, p
   // The notes persist with the settings
   await expect.poll(() => (readSettings(app.userDataDir).timestampNotes ?? []).map(note => note.text))
     .toEqual(['First idea\nwith a second line', 'Other thought'])
-  const notesPage = page.locator('.notesPage')
+  const notesPage = page.locator('.videoRecordsPage')
   const group = notesPage.locator('.noteGroup')
   await expect(group).toHaveCount(1)
   await group.getByRole('button', { name: '2 notes' }).click()
@@ -144,7 +144,7 @@ test.describe('without autoplay', () => {
     })
     await goTo(page, 'notes')
     const group = page.locator('.noteGroup')
-    await expect(group.locator('.noteGroupTitle')).toHaveText('Placeholder video')
+    await expect(group.locator('.recordTitle')).toHaveText('Placeholder video')
     await group.getByRole('button', { name: '1 note' }).click()
     await group.getByRole('link', { name: '0:12' }).click()
     await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
@@ -208,7 +208,7 @@ test('adds markers without pausing and shows them on the seek bar and the Notes 
   // watch page hides the side navigation.
   await page.getByRole('link', { name: 'Go to Subscriptions' }).click()
   await goTo(page, 'notes')
-  const notesPage = page.locator('.notesPage')
+  const notesPage = page.locator('.videoRecordsPage')
   const group = notesPage.locator('.noteGroup')
   await group.getByRole('button', { name: '1 note' }).click()
   const note = group.locator('.note')
@@ -238,7 +238,7 @@ test.describe('Notes page scroll range', () => {
 
   test('keeps the scroll position in range when searching, filtering, collapsing and deleting', { tag: '@scale' }, async ({ page }) => {
     await goTo(page, 'notes')
-    const notesPage = page.locator('.notesPage')
+    const notesPage = page.locator('.videoRecordsPage')
     const search = notesPage.getByRole('searchbox', { name: 'Search notes' })
     const typeFilter = notesPage.locator('.notesFilters .select-text').first()
     const groups = notesPage.locator('.noteGroup')

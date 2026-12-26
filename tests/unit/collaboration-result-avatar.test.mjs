@@ -32,14 +32,14 @@ async function resolve(data, lookup = async () => [{ thumbnail: '//images.test/c
 test('collaboration cards resolve the primary channel avatar by video ID', async () => {
   const f = await resolve({ videoId: 'collab', hasCollaborators: true })
   await f.pending
-  assert.equal(f.avatar.channelThumbnail.value, 'https://images.test/creator.jpg')
+  assert.equal(f.avatar.channelThumbnails.value[0], 'https://images.test/creator.jpg')
   assert.deepEqual(f.calls, ['collab'])
 })
 
 test('direct result avatars avoid a collaborator request', async () => {
   const f = await resolve({ videoId: 'regular', authorId: 'UCregular', authorThumbnailUrl: '//images.test/direct.jpg' })
   await f.pending
-  assert.equal(f.avatar.channelThumbnail.value, 'https://images.test/direct.jpg')
+  assert.equal(f.avatar.channelThumbnails.value[0], 'https://images.test/direct.jpg')
   assert.deepEqual(f.calls, [])
 })
 
@@ -51,7 +51,7 @@ test('a late collaboration lookup cannot overwrite a replacement card avatar', a
   await f.refresh()
   finish([{ thumbnail: 'https://images.test/old.jpg' }])
   await f.pending
-  assert.equal(f.avatar.channelThumbnail.value, 'https://images.test/other.jpg')
+  assert.equal(f.avatar.channelThumbnails.value[0], 'https://images.test/other.jpg')
   assert.deepEqual(Array.from(f.avatar.channelThumbnails.value), ['https://images.test/other.jpg'])
 })
 
@@ -63,7 +63,7 @@ test('hiding avatars while a collaboration lookup is pending keeps the avatar cl
   await f.refresh()
   finish([{ thumbnail: 'https://images.test/old.jpg' }])
   await f.pending
-  assert.equal(f.avatar.channelThumbnail.value, null)
+  assert.equal(f.avatar.channelThumbnails.value[0], null)
   assert.deepEqual(Array.from(f.avatar.channelThumbnails.value), [null])
   assert.deepEqual(f.calls, ['collab'])
 })
@@ -85,7 +85,7 @@ test('a supplied avatar on an unflagged ordinary result avoids a video lookup', 
   const f = await resolve({ videoId: 'regular', author: 'Creator', authorThumbnailUrl: '//images.test/direct.jpg' })
   await f.pending
   assert.deepEqual(f.calls, [])
-  assert.equal(f.avatar.channelThumbnail.value, 'https://images.test/direct.jpg')
+  assert.equal(f.avatar.channelThumbnails.value[0], 'https://images.test/direct.jpg')
 })
 
 for (const backend of ['invidious', 'yattee']) {

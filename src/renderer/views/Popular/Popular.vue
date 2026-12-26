@@ -43,13 +43,7 @@
         role="status"
         :message="$t('Most Popular Load Error')"
       >
-        <FtButton
-          :label="$t('User Playlists.SinglePlaylistView.Retry')"
-          :icon="['fas', 'arrows-rotate']"
-          variant="filled"
-          theme="primary"
-          @click="fetchPopularInfo"
-        />
+        <FtRetryButton @click="fetchPopularInfo" />
       </FtStatusMessage>
     </ft-card>
   </div>
@@ -60,7 +54,7 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, onMounted, ref, shallowRef } from 'vue'
 
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
-import FtButton from '../../components/FtButton/FtButton.vue'
+import FtRetryButton from '../../components/FtRetryButton.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtFixedBackground from '../../components/FtFixedBackground/FtFixedBackground.vue'
@@ -119,4 +113,5 @@ async function fetchPopularInfo() {
 useFeedRefreshShortcut(() => !isLoading.value, fetchPopularInfo)
 
 </script>
+<style scoped src="../stickyPageHeader.css" />
 <style scoped src="./Popular.css" />

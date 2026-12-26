@@ -21,12 +21,8 @@
       :icon="playlistErrorRetryable ? ['fas', 'circle-exclamation'] : ['fas', 'link-slash']"
       :message="playlistError"
     >
-      <FtButton
+      <FtRetryButton
         v-if="playlistErrorRetryable"
-        :label="t('User Playlists.SinglePlaylistView.Retry')"
-        :icon="['fas', 'arrows-rotate']"
-        variant="filled"
-        theme="primary"
         @click="getPlaylistInfo"
       />
     </FtStatusMessage>
@@ -100,7 +96,6 @@
         >
           <FtIcon
             :icon="['fas', 'xmark']"
-            aria-hidden="true"
           />
         </button>
       </FtFlexBox>
@@ -158,13 +153,7 @@
         class="paginationErrorState"
         :message="seasonError"
       >
-        <FtButton
-          :label="t('User Playlists.SinglePlaylistView.Retry')"
-          :icon="['fas', 'arrows-rotate']"
-          variant="filled"
-          theme="primary"
-          @click="listSelectedSeason"
-        />
+        <FtRetryButton @click="listSelectedSeason" />
       </FtStatusMessage>
       <template
         v-else-if="availablePlaylistItems.length > 0 || moreVideoDataAvailable"
@@ -249,13 +238,7 @@
           class="paginationErrorState"
           :message="nextPageError"
         >
-          <FtButton
-            :label="t('User Playlists.SinglePlaylistView.Retry')"
-            :icon="['fas', 'arrows-rotate']"
-            variant="filled"
-            theme="primary"
-            @click="getNextPage"
-          />
+          <FtRetryButton @click="getNextPage" />
         </FtStatusMessage>
         <FtAutoLoadNextPageWrapper
           v-else-if="moreVideoDataAvailable && !isLoadingMore && !loadingPagesForSearch && !loadingPagesForSort"
@@ -302,6 +285,7 @@ import PlaylistInfo from '../../components/PlaylistInfo/PlaylistInfo.vue'
 import FtListVideoNumbered from '../../components/FtListVideoNumbered/FtListVideoNumbered.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
+import FtRetryButton from '../../components/FtRetryButton.vue'
 import FtElementList from '../../components/FtElementList/FtElementList.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
@@ -340,7 +324,6 @@ import { invidiousGetPlaylistInfo, youtubeImageUrlToInvidious } from '../../help
 import { saveIndexedPlaylist } from '../../helpers/channelIndex'
 import { filterBySearchAsync, readSearchFields, VIDEO_SEARCH_FIELDS } from '../../helpers/localSearch'
 import { hasMoreInvidiousPlaylistPages, mergeInvidiousPlaylistVideos } from '../../helpers/api/invidious-playlists'
-import { runRetryablePlaylistRequest } from '../../helpers/playlist-pagination'
 import { formatDate } from '../../helpers/dateFormat'
 import {
   createPlaylistBookmark,
@@ -1645,101 +1628,81 @@ async function getNextPage() {
   }
 }
 
+/**
+ * Loads the next page, or shows why it failed, so it can be tried again.
+ * @param {(isCurrent: () => boolean) => Promise<void>} loadPage
+ */
+async function loadNextPage(loadPage) {
+  const requestGeneration = playlistRequestGeneration
+  const requestedPlaylistId = playlistId.value
+  const isCurrent = () => requestGeneration === playlistRequestGeneration && requestedPlaylistId === playlistId.value
+
+  isLoadingMore.value = true
+  nextPageError.value = ''
+  try {
+    await loadPage(isCurrent)
+  } catch (error) {
+    if (!isCurrent()) return
+    console.error(error)
+    nextPageError.value = t("User Playlists.SinglePlaylistView['More videos could not be loaded.']")
+  } finally {
+    if (isCurrent()) isLoadingMore.value = false
+  }
+}
+
 async function getNextPageLocal() {
   if (isLoadingMore.value || continuationData.value == null) return
 
-  const requestGeneration = playlistRequestGeneration
-  const requestedPlaylistId = playlistId.value
-  const requestIsCurrent = () => requestGeneration === playlistRequestGeneration && requestedPlaylistId === playlistId.value
+  await loadNextPage(async (isCurrent) => {
+    let shouldGetNextPage
+    do {
+      shouldGetNextPage = false
+      const result = await getLocalPlaylistContinuation(continuationData.value)
+      if (!isCurrent()) return
 
-  await runRetryablePlaylistRequest({
-    request: async () => {
-      let shouldGetNextPage
-      do {
-        shouldGetNextPage = false
-        const result = await getLocalPlaylistContinuation(continuationData.value)
-        if (!requestIsCurrent()) return
+      if (result) {
+        const parsedVideos = parseListedLocalPlaylistPage(result, fetchedLocalPlaylistItemCount)
+        fetchedLocalPlaylistItemCount += result.items.length
+        playlistItems.value = playlistItems.value.concat(parsedVideos)
+        indexListedLocalPlaylistPage(result)
 
-        if (result) {
-          const parsedVideos = parseListedLocalPlaylistPage(result, fetchedLocalPlaylistItemCount)
-          fetchedLocalPlaylistItemCount += result.items.length
-          playlistItems.value = playlistItems.value.concat(parsedVideos)
-          indexListedLocalPlaylistPage(result)
+        if (result.has_continuation) {
+          continuationData.value = result
 
-          if (result.has_continuation) {
-            continuationData.value = result
-
-            // Keep crossing pages that contain filtered entries until this page is
-            // full or every advertised playlist item has been fetched.
-            shouldGetNextPage = parsedVideos.length < 100 && fetchedLocalPlaylistItemCount < videoCount.value
-          } else {
-            continuationData.value = null
-          }
+          // Keep crossing pages that contain filtered entries until this page is
+          // full or every advertised playlist item has been fetched.
+          shouldGetNextPage = parsedVideos.length < 100 && fetchedLocalPlaylistItemCount < videoCount.value
         } else {
           continuationData.value = null
         }
-      } while (shouldGetNextPage)
-    },
-    setLoading: (loading) => {
-      if (requestIsCurrent()) {
-        isLoadingMore.value = loading
-      }
-    },
-    setError: (error) => {
-      if (!requestIsCurrent()) return
-
-      if (error == null) {
-        nextPageError.value = ''
       } else {
-        console.error(error)
-        nextPageError.value = t("User Playlists.SinglePlaylistView['More videos could not be loaded.']")
+        continuationData.value = null
       }
-    },
+    } while (shouldGetNextPage)
   })
 }
 
 async function getNextPageInvidious() {
   if (isLoadingMore.value || nextInvidiousPlaylistPage.value == null) return
 
-  const requestGeneration = playlistRequestGeneration
-  const requestedPlaylistId = playlistId.value
   const requestedPage = nextInvidiousPlaylistPage.value
-  const requestIsCurrent = () => requestGeneration === playlistRequestGeneration && requestedPlaylistId === playlistId.value
+  await loadNextPage(async (isCurrent) => {
+    const result = await invidiousGetPlaylistInfo(playlistId.value, requestedPage)
+    if (!isCurrent()) return
 
-  await runRetryablePlaylistRequest({
-    request: async () => {
-      const result = await invidiousGetPlaylistInfo(requestedPlaylistId, requestedPage)
-      if (!requestIsCurrent()) return
-
-      const mergedVideos = mergeInvidiousPlaylistVideos(playlistItems.value, result.videos)
-      playlistItems.value = mergedVideos
-      firstVideoId.value ||= mergedVideos[0]?.videoId ?? ''
-      const hasMorePages = hasMoreInvidiousPlaylistPages(
-        videoCount.value,
-        requestedPage,
-        mergedVideos.length,
-        result.pageVideoCount
-      )
-      nextInvidiousPlaylistPage.value = hasMorePages
-        ? requestedPage + 1
-        : null
-      savePlaylistToChannelIndex(mergedVideos, !hasMorePages)
-    },
-    setLoading: (loading) => {
-      if (requestIsCurrent()) {
-        isLoadingMore.value = loading
-      }
-    },
-    setError: (error) => {
-      if (!requestIsCurrent()) return
-
-      if (error == null) {
-        nextPageError.value = ''
-      } else {
-        console.error(error)
-        nextPageError.value = t("User Playlists.SinglePlaylistView['More videos could not be loaded.']")
-      }
-    },
+    const mergedVideos = mergeInvidiousPlaylistVideos(playlistItems.value, result.videos)
+    playlistItems.value = mergedVideos
+    firstVideoId.value ||= mergedVideos[0]?.videoId ?? ''
+    const hasMorePages = hasMoreInvidiousPlaylistPages(
+      videoCount.value,
+      requestedPage,
+      mergedVideos.length,
+      result.pageVideoCount
+    )
+    nextInvidiousPlaylistPage.value = hasMorePages
+      ? requestedPage + 1
+      : null
+    savePlaylistToChannelIndex(mergedVideos, !hasMorePages)
   })
 }
 

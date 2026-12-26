@@ -553,16 +553,20 @@
             class="watchVideo phoneDescriptionPreview"
             @open="mobilePanel = 'description'"
           />
-          <PhoneQueueButton
+          <PhonePanelButton
             v-if="phonePanelsEnabled && nextInQueue"
-            class="watchVideo"
-            :next-title="nextInQueue.title"
+            class="watchVideo phoneQueueButton"
+            :icon="['fas', 'queue']"
+            :label="t('Video.Queue')"
+            :preview="nextInQueue.title"
             :expanded="mobilePanel === 'queue'"
             @open="mobilePanel = 'queue'"
           />
-          <PhonePlaylistButton
+          <PhonePanelButton
             v-if="phonePanelsEnabled && playlistPanelAvailable"
-            class="watchVideo"
+            class="watchVideo phonePlaylistButton"
+            :icon="['fas', 'list']"
+            :label="t('Playlist.Playlist')"
             :expanded="mobilePanel === 'playlist'"
             @open="mobilePanel = 'playlist'"
           />
@@ -758,8 +762,7 @@ import FtAgeRestricted from '../../components/FtAgeRestricted/FtAgeRestricted.vu
 import FtShakaVideoPlayer from '../../components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue'
 import WatchVideoDescription from '../../components/WatchVideoDescription/WatchVideoDescription.vue'
 import PhoneDescriptionButton from '../../components/PhoneDescriptionButton/PhoneDescriptionButton.vue'
-import PhoneQueueButton from '../../components/PhoneQueueButton/PhoneQueueButton.vue'
-import PhonePlaylistButton from '../../components/PhonePlaylistButton/PhonePlaylistButton.vue'
+import PhonePanelButton from '../../components/PhonePanelButton/PhonePanelButton.vue'
 import WatchVideoChaptersPanel from '../../components/WatchVideoChaptersPanel/WatchVideoChaptersPanel.vue'
 import WatchVideoDownloadPrompt from '../../components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 import WatchVideoLikes from '../../components/WatchVideoLikes/WatchVideoLikes.vue'

@@ -1,4 +1,4 @@
-import { defineComponent, h, normalizeStyle, ref, watch, withDirectives } from 'vue'
+import { defineComponent, h, ref, withDirectives } from 'vue'
 
 import { getIconSvgTemplate } from '../../icons/registerMappedIcons'
 import { resolveIconifyId } from '../../icons/resolveIconifyId'
@@ -20,50 +20,12 @@ export const vSvgIcon = {
 }
 
 /**
- * @param {string | number | null | undefined} size
- * @returns {string | null}
- */
-function cssFontSizeFromIconSize(size) {
-  if (size == null || size === '') {
-    return null
-  }
-  if (typeof size === 'number' || /^\d+(\.\d+)?$/.test(String(size))) {
-    return `${size}px`
-  }
-  // Already a CSS length (e.g. 1.2em, 20px)
-  return String(size)
-}
-
-/**
+ * Iconify glyphs paint with currentColor, so the `color` prop becomes CSS.
  * @param {unknown} attrStyle
- * @param {string | number | null | undefined} size
  * @param {string | null | undefined} color
  */
-export function buildIconStyle(attrStyle, size, color) {
-  const fontSize = cssFontSizeFromIconSize(size)
-  const hasColor = color != null && color !== ''
-  if ((attrStyle == null || attrStyle === '') && fontSize == null && !hasColor) {
-    return undefined
-  }
-  /** @type {Record<string, unknown>} */
-  let style = {}
-  if (attrStyle != null && attrStyle !== '') {
-    // Wrap strings so normalizeStyle parses them into an object we can merge.
-    const normalized = normalizeStyle(
-      typeof attrStyle === 'string' ? [attrStyle] : attrStyle
-    )
-    if (normalized && typeof normalized === 'object') {
-      style = { ...normalized }
-    }
-  }
-  if (fontSize != null) {
-    style.fontSize = fontSize
-  }
-  // Iconify glyphs paint with currentColor, so the `color` prop becomes CSS.
-  if (hasColor) {
-    style.color = color
-  }
-  return style
+export function buildIconStyle(attrStyle, color) {
+  return color ? [attrStyle, { color }] : attrStyle
 }
 
 /**
@@ -84,23 +46,17 @@ export function applyForwardedAttrs(attrs, target) {
   }
 }
 
-// Isolated stateful helper so ordinary glyph icons allocate zero refs/watchers.
+// Isolated stateful helper so ordinary glyph icons allocate zero refs.
 export default defineComponent({
   name: 'FtCustomImageIcon',
   inheritAttrs: false,
   props: {
     src: { type: String, required: true },
-    size: { type: [String, Number], default: null },
     color: { type: String, default: null }
   },
   setup(props, { attrs }) {
     const loadedCustomImage = ref(null)
     const failedCustomImage = ref(null)
-
-    watch(() => props.src, () => {
-      loadedCustomImage.value = null
-      failedCustomImage.value = null
-    })
 
     function checkCachedImage({ el: image, props: imageProps }) {
       if (!image.complete) return
@@ -118,7 +74,7 @@ export default defineComponent({
       /** @type {Record<string, unknown>} */
       const wrapperProps = {
         class: ['ft-custom-icon ft-custom-icon--image', attrs.class],
-        style: buildIconStyle(attrs.style, props.size, props.color)
+        style: buildIconStyle(attrs.style, props.color)
       }
       applyForwardedAttrs(attrs, wrapperProps)
 

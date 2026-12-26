@@ -45,31 +45,16 @@ export async function sendJobValue(postMessage, id, value) {
 
 /** Reassemble a collection without interpreting application-controlled keys. */
 export function receiveJobValue(state, message) {
-  if (message.type === 'chunk' && typeof message.text === 'string' && message.path.length === 0) {
-    state.value += message.text
-    return
-  }
-  if (message.path.length === 0 && message.type === 'value') {
-    state.value = message.value
-    return
-  }
-  let target = state.value
-  for (const key of message.path.slice(0, -1)) target = target[key]
-  if (message.type === 'value') {
-    Object.defineProperty(target, message.path.at(-1), {
-      value: message.value, enumerable: true, configurable: true, writable: true,
-    })
-    return
-  }
-  if (message.path.length > 0) target = target[message.path.at(-1)]
-  if (typeof message.text === 'string') {
-    let parent = state.value
-    for (const key of message.path.slice(0, -1)) parent = parent[key]
-    parent[message.path.at(-1)] += message.text
-  } else if (message.items) target.push(...message.items)
-  else {
-    for (const [key, value] of message.entries) {
-      Object.defineProperty(target, key, { value, enumerable: true, configurable: true, writable: true })
-    }
-  }
+  const path = ['value', ...message.path]
+  const key = path.pop()
+  let parent = state
+  for (const step of path) parent = parent[step]
+  if (message.type === 'value') defineValue(parent, key, message.value)
+  else if (typeof message.text === 'string') parent[key] += message.text
+  else if (message.items) parent[key].push(...message.items)
+  else for (const [entryKey, value] of message.entries) defineValue(parent[key], entryKey, value)
+}
+
+function defineValue(target, key, value) {
+  Object.defineProperty(target, key, { value, enumerable: true, configurable: true, writable: true })
 }

@@ -424,9 +424,6 @@ function moveVideoToTheBottom(videoId, playlistItemId) {
   emit('move-video-to-the-bottom', videoId, playlistItemId)
 }
 
-/** @import { VideoData } from '../../helpers/dragAndDrop' */
-
-/** @type {VideoData} */
 const videoData = {
   videoId: props.data.videoId,
   playlistItemId: props.playlistItemId,

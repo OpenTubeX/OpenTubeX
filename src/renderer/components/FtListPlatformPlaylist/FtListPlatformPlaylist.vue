@@ -37,7 +37,6 @@
           <div>
             <FtIcon
               :icon="['fas', 'list']"
-              aria-hidden="true"
             />
           </div>
         </div>
@@ -116,6 +115,7 @@ import { followsItemChannel } from '../../helpers/platformFeed'
 import { subscribedBadgesKey } from '../../helpers/subscribedBadges'
 import { useCardContextMenu } from '../../composables/useCardContextMenu'
 import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAvatar'
+import { openElsewhereMenuItems } from '../../helpers/openElsewhereMenuItems'
 import { copyToClipboard, openExternalLink, openInternalPath } from '../../helpers/utils'
 import { share } from '../../platform/share'
 import { findPlatformMetadata, getPlatformChannelRoute, getPlatformPlaylistRoute, PLATFORM_ICONS } from '../../../platforms/routes'
@@ -154,32 +154,7 @@ const showChannelAvatar = computed(() => !hideChannelAvatars.value && Boolean(ch
 const { t } = useI18n()
 
 const menuItems = computed(() => {
-  const items = []
-  if (store.getters.getTabsEnabled) {
-    items.push({
-      label: t('Context Menu.Open in a New Tab'),
-      shortLabel: t('New Tab'),
-      icon: ['fas', 'arrow-up-right-from-square'],
-      quickAction: true,
-      run: () => openInternalPath({ ...route.value, title: props.playlist.title, doCreateNewTab: true, makeActive: !store.getters.getOpenNewTabsInBackground, morphFrom: card.value })
-    })
-  }
-  if (process.env.IS_ELECTRON) {
-    items.push({
-      label: t('Context Menu.Open in a New Window'),
-      shortLabel: t('New Window'),
-      icon: ['fas', 'up-right-from-square'],
-      quickAction: true,
-      run: () => openInternalPath({ ...route.value, title: props.playlist.title, doCreateNewWindow: true })
-    })
-  }
-  if (store.getters.getIncognitoTabsEnabled) {
-    items.push({
-      label: t('Context Menu.Open in an Incognito Tab'),
-      icon: ['fas', 'user-secret'],
-      run: () => openInternalPath({ ...route.value, title: props.playlist.title, doCreateNewTab: true, incognito: true, morphFrom: card.value })
-    })
-  }
+  const items = openElsewhereMenuItems(t, options => openInternalPath({ ...route.value, title: props.playlist.title, morphFrom: card.value, ...options }))
   if (items.length > 0) items.push({ type: 'separator' })
   items.push({
     label: t('Share.Copy Link'),

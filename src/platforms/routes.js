@@ -124,14 +124,6 @@ export function findPlatformByHost(hostname) {
     platform.domains?.some(domain => hostname === domain || hostname.endsWith(`.${domain}`))) ?? null
 }
 
-/** @type {Record<string, string>} */
-export const PLATFORM_NAMES = Object.freeze(
-  Object.fromEntries(PLATFORM_METADATA.map(platform => [platform.id, platform.name]))
-)
-
-/** @type {ReadonlySet<string>} */
-export const PLATFORM_IDS = new Set(Object.keys(PLATFORM_NAMES))
-
 /** @type {((id: unknown) => import('./types.js').Platform | null) | null} */
 let loadedPlatformLookup = null
 
@@ -158,7 +150,7 @@ export function getLoadedPlatform(id) {
  * @returns {boolean}
  */
 export function isKnownPlatform(id) {
-  return typeof id === 'string' && PLATFORM_IDS.has(id)
+  return findPlatformMetadata(id) !== null
 }
 
 /**
@@ -166,7 +158,7 @@ export function isKnownPlatform(id) {
  * @returns {string | undefined}
  */
 export function getPlatformName(id) {
-  return typeof id === 'string' && Object.hasOwn(PLATFORM_NAMES, id) ? PLATFORM_NAMES[id] : undefined
+  return findPlatformMetadata(id)?.name
 }
 
 /**

@@ -1,7 +1,7 @@
 <template>
   <div
     v-first-visible="visible ? false : onFirstVisible"
-    :style="{ display }"
+    :style="{ display: shouldBeVisible ? 'block' : 'none' }"
   >
     <FtBlockedItem
       v-if="visible"
@@ -37,7 +37,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { vFirstVisible } from '../helpers/firstVisible'
 
 import FtBlockedItem from './FtBlockedItem/FtBlockedItem.vue'
@@ -174,31 +174,11 @@ const blocked = computed(() => {
   })
 })
 
-const visible = ref(props.initialVisibleState && shouldBeVisible.value)
-const display = ref(shouldBeVisible.value ? 'block' : 'none')
-const loadedByVisibilityObserver = ref(false)
-
-watch(
-  [() => props.initialVisibleState, shouldBeVisible],
-  ([initialVisibleState, isAllowed]) => {
-    if (!isAllowed) {
-      visible.value = false
-      display.value = 'none'
-      return
-    }
-
-    display.value = 'block'
-    visible.value = initialVisibleState || loadedByVisibilityObserver.value
-  }
-)
+const seen = ref(false)
+const visible = computed(() => shouldBeVisible.value && (props.initialVisibleState || seen.value))
 
 function onFirstVisible() {
-  if (shouldBeVisible.value) {
-    loadedByVisibilityObserver.value = true
-    visible.value = true
-  } else {
-    display.value = 'none'
-  }
+  seen.value = true
 }
 
 const emit = defineEmits([

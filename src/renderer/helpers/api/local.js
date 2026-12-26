@@ -1427,6 +1427,30 @@ async function loadWatchNext(videoId, requestNext, fetchFunc, language) {
 }
 
 /**
+ * @param {string} videoId
+ * @param {number} signatureTimestamp
+ * @param {string | undefined} poToken
+ * @param {import('googlevideo/protos').ReloadPlaybackContext | undefined} [reloadPlaybackContext]
+ */
+function createPlayerRequestBody(videoId, signatureTimestamp, poToken, reloadPlaybackContext) {
+  return {
+    videoId,
+    racyCheckOk: true,
+    contentCheckOk: true,
+    playbackContext: {
+      contentPlaybackContext: {
+        vis: 0,
+        splay: false,
+        lactMilliseconds: '-1',
+        signatureTimestamp
+      },
+      ...(reloadPlaybackContext && { reloadPlaybackContext })
+    },
+    serviceIntegrityDimensions: { poToken }
+  }
+}
+
+/**
  * Requests /player and /next directly with a locally generated session. The
  * watch page takes about a second longer, as YouTube only sends its end, with
  * the embedded responses, once /next is ready. Only BotGuard needs the page's
@@ -1463,21 +1487,7 @@ async function requestDirectPlayer(videoId, fetchFunc, reloadPlaybackContext) {
     const player = await loadPlayerScript(lastWatchPageClient?.playerId)
     session.player = player
 
-    const { data: playerResponse } = await session.actions.execute('/player', {
-      videoId,
-      racyCheckOk: true,
-      contentCheckOk: true,
-      playbackContext: {
-        contentPlaybackContext: {
-          vis: 0,
-          splay: false,
-          lactMilliseconds: '-1',
-          signatureTimestamp: player.signature_timestamp
-        },
-        ...(reloadPlaybackContext && { reloadPlaybackContext })
-      },
-      serviceIntegrityDimensions: { poToken }
-    })
+    const { data: playerResponse } = await session.actions.execute('/player', createPlayerRequestBody(videoId, player.signature_timestamp, poToken, reloadPlaybackContext))
 
     const fallbackReason = getDirectPlayerFallbackReason(playerResponse)
     if (fallbackReason !== null) {
@@ -1970,6 +1980,13 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
 
   let htmlExtracts
   let player
+  const generateToken = (videoId, isNeeded) => generateContentPoToken(
+    videoId,
+    htmlExtracts.session.context,
+    htmlExtracts.initialAttestationData,
+    htmlExtracts.ytConfig,
+    isNeeded
+  )
 
   // Deciphering the streams needs the interpreter right after the watch page loads
   prewarmPlayerScriptEvaluator()
@@ -2098,20 +2115,9 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
       player.po_token = contentPoToken
     } else if (!pageAccount && process.env.IS_NATIVE &&
         !watchPageIpBlocked && shouldGeneratePoToken()) {
-      const requestToken = () => generateContentPoToken(
-        id,
-        htmlExtracts.session.context,
-        htmlExtracts.initialAttestationData,
-        htmlExtracts.ytConfig,
-        shouldGeneratePoToken
-      )
+      const requestToken = () => generateToken(id, shouldGeneratePoToken)
       // Unlike the load, a SABR session outlives later loads in the same tab
-      mintPoToken = () => generateContentPoToken(
-        id,
-        htmlExtracts.session.context,
-        htmlExtracts.initialAttestationData,
-        htmlExtracts.ytConfig
-      )
+      mintPoToken = () => generateToken(id)
       if (visionOsStreams && htmlExtracts.playerResponse) {
         // The watch page's metadata and visionOS's streams need no token. Attest
         // anyway, without waiting, so later videos can skip the watch page.
@@ -2131,25 +2137,9 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
       }
     }
     // The account's streams replace the page's
-    const playerResponse = pageStreams || pageAccount
+    let playerResponse = pageStreams || pageAccount
       ? { data: pagePlayerResponse }
-      : await htmlExtracts.session.actions.execute('/player', {
-          videoId: id,
-          racyCheckOk: true,
-          contentCheckOk: true,
-          playbackContext: {
-            contentPlaybackContext: {
-              vis: 0,
-              splay: false,
-              lactMilliseconds: '-1',
-              signatureTimestamp: player.signature_timestamp
-            },
-            ...(reloadPlaybackContext && { reloadPlaybackContext })
-          },
-          serviceIntegrityDimensions: {
-            poToken: contentPoToken
-          }
-        })
+      : await htmlExtracts.session.actions.execute('/player', createPlayerRequestBody(id, player.signature_timestamp, contentPoToken, reloadPlaybackContext))
     const triedYouTubeAccount = pagePlayerResponse && !direct
       ? pageTriesAccount
       : shouldRequestAccountPlayer(playerResponse.data, useYouTubeAccount)
@@ -2160,19 +2150,10 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
       // Its preroll holds its streams back from now on
       responseTime = Date.now()
       paidPromotionDurationMs ??= getPaidPromotionDurationMs(account.data)
-      return {
-        // The WEB response can still have the details the account's lacks
-        playerResponse: { data: { ...account.data, microformat: account.data.microformat ?? playerResponse.data.microformat } },
-        contentPoToken,
-        requestWebStreamsToken,
-        mintPoToken,
-        visionOsResult,
-        visionOsStreams,
-        accountClient: account.client,
-        triedYouTubeAccount
-      }
+      // The WEB response can still have the details the account's lacks
+      playerResponse = { data: { ...account.data, microformat: account.data.microformat ?? playerResponse.data.microformat } }
     }
-    return { playerResponse, contentPoToken, requestWebStreamsToken, mintPoToken, visionOsResult, visionOsStreams, accountClient: null, triedYouTubeAccount }
+    return { playerResponse, contentPoToken, requestWebStreamsToken, mintPoToken, visionOsResult, visionOsStreams, accountClient: account?.client ?? null, triedYouTubeAccount }
   }
 
   const requestNext = () => htmlExtracts.session.actions.execute('/next', {
@@ -2368,20 +2349,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
    * @param {string | undefined} poToken
    */
   const requestWebLegacyFormats = async (poToken) => {
-    const response = await htmlExtracts.session.actions.execute('/player', {
-      videoId: id,
-      racyCheckOk: true,
-      contentCheckOk: true,
-      playbackContext: {
-        contentPlaybackContext: {
-          vis: 0,
-          splay: false,
-          lactMilliseconds: '-1',
-          signatureTimestamp: player.signature_timestamp
-        }
-      },
-      serviceIntegrityDimensions: { poToken }
-    })
+    const response = await htmlExtracts.session.actions.execute('/player', createPlayerRequestBody(id, player.signature_timestamp, poToken))
     return {
       formats: new YT.VideoInfo([response], htmlExtracts.session.actions, cpn).streaming_data?.formats ?? [],
       adEndTimeUnixMs: Date.now() + extractTotalAdTimeMilliseconds(response.data),
@@ -2421,12 +2389,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
       const trailerId = trailerInfo.basic_info.id
       try {
         if (mintPoToken) {
-          mintStreamPoToken = () => generateContentPoToken(
-            trailerId,
-            htmlExtracts.session.context,
-            htmlExtracts.initialAttestationData,
-            htmlExtracts.ytConfig
-          )
+          mintStreamPoToken = () => generateToken(trailerId)
           streamPoToken = await mintStreamPoToken()
         } else {
           // The direct /player request minted its token from the last attestation

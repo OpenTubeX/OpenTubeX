@@ -593,19 +593,10 @@ const actions = {
           subscribedChannelIdSet = new Set(storedChannelIds)
         }
       }
-      const withFeedState = entries => {
-        let needsCopy = false
-        for (let i = 0; i < entries.length; i++) {
-          if (typeof entries[i].isNewInSubscriptionFeed !== 'boolean') {
-            needsCopy = true
-            break
-          }
-        }
-        if (!needsCopy) return entries
-        return entries.map(entry => typeof entry.isNewInSubscriptionFeed === 'boolean'
-          ? entry
-          : { ...entry, isNewInSubscriptionFeed: false })
-      }
+      const hasFeedState = entry => typeof entry.isNewInSubscriptionFeed === 'boolean'
+      const withFeedState = entries => entries.every(hasFeedState)
+        ? entries
+        : entries.map(entry => hasFeedState(entry) ? entry : { ...entry, isNewInSubscriptionFeed: false })
 
       for (const dataEntry of payload) {
         const channelId = dataEntry._id

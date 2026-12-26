@@ -136,7 +136,7 @@
         <div
           v-if="isListView && (showsChannelList || selectedIds.size > 0)"
           class="listHeader"
-          :class="{ selecting: selectedIds.size > 0, reorderable: canReorder }"
+          :class="{ selecting: selectedIds.size > 0 }"
           :role="selectedIds.size > 0 ? 'toolbar' : null"
           :aria-label="selectedIds.size > 0 ? selectedCountText : null"
         >
@@ -240,20 +240,19 @@
             id="subscribedChannelsList"
             v-bind="canReorder ? { tag: 'div', name: 'channelMove' } : {}"
             class="channels"
-            :class="{ listView: isListView, reorderable: canReorder }"
+            :class="{ listView: isListView }"
             :role="selectedPlatform === 'youtube' && hasSubscriptionGroups ? 'tabpanel' : null"
+            :data-skip-move="draggedChannelId !== null ? '' : null"
+            @pointerdown.capture="startChannelDrag"
           >
             <div
               v-for="(entry, index) in displayedChannels"
               :key="entry.key"
               class="channel"
-              :class="{ reorderable: canReorder, draggedChannel: draggedChannel?.videoId === entry.key, selected: selectedIds.has(entry.key) }"
-              :draggable="canReorder && !pointerDragging"
+              :class="{ selected: selectedIds.has(entry.key) }"
               :data-playlist-drag-item="canReorder ? '' : null"
               :data-video-id="canReorder ? entry.key : null"
-              @pointerdown.capture="canReorder && startPointerDrag($event, channelDragData(entry.channel))"
-              @keydown="canReorder && moveWithKeyboard($event, channelDragData(entry.channel))"
-              v-on="canReorder ? channelDragHandlers(entry.channel) : {}"
+              @keydown="canReorder && moveWithKeyboard($event, entry.key)"
             >
               <div
                 v-if="canReorder"
@@ -282,7 +281,6 @@
                 :is="enableChannelLinks && entry.route ? 'a' : 'span'"
                 tabindex="-1"
                 class="thumbnailContainer"
-                :draggable="canReorder ? 'false' : null"
                 :href="enableChannelLinks && entry.route ? routeToHashHref(entry.route) : null"
                 :data-tab-title="entry.name"
                 @click="enableChannelLinks && entry.route && navigateChannelEntry($event, entry.route)"
@@ -294,7 +292,6 @@
                   :class="{ feedThumbnail: entry.platform === 'rss' }"
                   :src="entry.thumbnail"
                   alt=""
-                  :draggable="canReorder ? 'false' : null"
                   @error.once="entry.platform === 'youtube' && handleThumbnailError(entry.channel)"
                 />
                 <ft-icon
@@ -313,7 +310,6 @@
                   :aria-label="entry.name"
                   dir="auto"
                   :title="entry.name"
-                  :draggable="canReorder ? 'false' : null"
                   :href="enableChannelLinks && entry.route ? routeToHashHref(entry.route) : null"
                   :data-tab-title="entry.name"
                   @click="enableChannelLinks && entry.route && navigateChannelEntry($event, entry.route)"
@@ -506,11 +502,12 @@ import PlatformFollowButton from '../../components/PlatformFollowButton/Platform
 import { invidiousGetChannelInfo, youtubeImageUrlToInvidious, invidiousImageUrlToInvidious } from '../../helpers/api/invidious'
 import { getLocalChannel, getOriginalChannelName, parseLocalChannelHeader } from '../../helpers/api/local'
 import { mapConcurrently } from '../../helpers/concurrent-map'
+import { useGridReorder } from '../../composables/useGridReorder'
 import { useListPagination } from '../../composables/useListPagination'
-import { usePlaylistDrag } from '../../composables/usePlaylistDrag'
+import { moveRowWithKeyboard } from '../../composables/usePlaylistDrag'
 import { useSortMenu } from '../../composables/useSortMenu'
 import { useSwappedSelectFocus } from '../../composables/useSwappedSelectFocus'
-import { getIconForSortPreference, getRelativeTimeFromDate, showToast, throttle } from '../../helpers/utils'
+import { getIconForSortPreference, getRelativeTimeFromDate, showToast } from '../../helpers/utils'
 import { formatDate } from '../../helpers/dateFormat'
 import { getGroupIconProp } from '../../helpers/groups'
 import { formatInactivityPeriod, getActivityLevel, getPlatformLastUploads, getRssFeedLastItems, INACTIVITY_PERIODS, isInactive, loadYouTubeLastUploads } from '../../helpers/lastUploads'
@@ -541,7 +538,7 @@ import {
   sortSubscribedChannels,
   UNGROUPED_SUBSCRIPTION_GROUP_ID
 } from '../../helpers/subscription-groups'
-import { moveItemByVisibleOffset } from '../../../orderedItems'
+import { droppedIndex, moveItemByVisibleOffset } from '../../../orderedItems'
 import { useI18n } from 'vue-i18n'
 import store from '../../store/index'
 import { useTabContext } from '../../tabs/TabContext'
@@ -737,20 +734,7 @@ const selectedPlatform = computed(() => {
   return platformValues.value.includes(requested) ? requested : 'youtube'
 })
 const selectedPlatformName = computed(() => platformNames.value[platformValues.value.indexOf(selectedPlatform.value)])
-const platformOptions = computed(() => platformValues.value.map((value, index) => ({
-  label: platformNames.value[index],
-  value,
-  icon: platformOptionIcons.value[index],
-  active: value === selectedPlatform.value
-})))
-const platformMobileActions = computed(() => platformOptions.value.map(({ label, value, icon, active }) => ({
-  label,
-  icon: active ? ['fas', 'check'] : icon,
-  type: 'radio',
-  checked: active,
-  enabled: true,
-  run: () => changePlatform(value)
-})))
+const { options: platformOptions, mobileActions: platformMobileActions } = useSortMenu(platformValues, platformNames, selectedPlatform, changePlatform, platformOptionIcons)
 
 const restorePlatformFocus = useSwappedSelectFocus(useTemplateRef('platformControl'), useTemplateRef('platformButton'), 'platformMenu')
 
@@ -1185,58 +1169,29 @@ watch(displayedChannels, (entries) => {
 
 const canReorder = computed(() => selectedPlatform.value === 'youtube' && sortBy.value === SORT_BY_OPTIONS.Custom && query.value === '' && inactiveFor.value === 0)
 
-/** @type {import('vue').Ref<import('../../helpers/dragAndDrop').VideoData | null>} */
-const draggedChannel = ref(null)
-
-// The playlist drag events name the dragged item a video, here it's a channel.
-const { dragVideo, moveDraggedVideo, afterDrag, pointerDragging, startPointerDrag, moveWithKeyboard } = usePlaylistDrag((event, ...args) => {
-  switch (event) {
-    case 'drag-video':
-      draggedChannel.value = args[0]
-      break
-    case 'move-dragged-video':
-      onMoveDraggedChannel(args[0], args[1])
-      break
-    case 'drag-video-end':
-      onDragChannelEnd()
-      break
-    case 'move-video-up':
-      moveChannel(args[0], index => index - 1)
-      break
-    case 'move-video-down':
-      moveChannel(args[0], index => index + 1)
-      break
-    case 'move-video-to-the-top':
-      moveChannel(args[0], () => 0)
-      break
-    case 'move-video-to-the-bottom':
-      moveChannel(args[0], (_index, lastIndex) => lastIndex)
-      break
+const { draggedId: draggedChannelId, onPointerDown: startChannelDrag } = useGridReorder({
+  itemSelector: '[data-playlist-drag-item]',
+  handleSelector: '.grabBar',
+  getId: item => item.dataset.videoId,
+  commit: (id, order) => {
+    const index = droppedIndex(channelList.value.map(entry => entry.key), id, order)
+    if (index !== -1) return moveChannel(id, () => index)
   }
 })
 
-/** @param {{ id: string }} channel */
-function channelDragData(channel) {
-  return { videoId: channel.id, playlistItemId: null }
+const KEYBOARD_MOVES = {
+  'move-video-up': index => index - 1,
+  'move-video-down': index => index + 1,
+  'move-video-to-the-top': () => 0,
+  'move-video-to-the-bottom': (_index, lastIndex) => lastIndex
 }
 
-/** @param {{ id: string }} channel */
-function channelDragHandlers(channel) {
-  const channelData = channelDragData(channel)
-  return {
-    dragstart: (event) => {
-      // Links and images start their own drags, only the card itself reorders
-      if (event.target === event.currentTarget) dragVideo(event, channelData)
-    },
-    dragover: event => event.preventDefault(),
-    dragenter: () => {
-      if (draggedChannel.value === null) return
-      // Coming back to the dragged card allows moving onto the previous target again
-      if (channel.id === draggedChannel.value.videoId) lastNativeDragTargetId = null
-      moveDraggedVideo(channelData, draggedChannel.value)
-    },
-    dragend: afterDrag
-  }
+/**
+ * @param {KeyboardEvent} event
+ * @param {string} channelId
+ */
+function moveWithKeyboard(event, channelId) {
+  moveRowWithKeyboard(move => moveChannel(channelId, KEYBOARD_MOVES[move]), event, { videoId: channelId })
 }
 
 /**
@@ -1271,69 +1226,6 @@ async function moveChannel(channelId, getTargetIndex) {
   tempCustomOrder.value = order
   await store.dispatch('updateSubscribedChannelsCustomOrder', order)
   if (tempCustomOrder.value === order) tempCustomOrder.value = null
-}
-
-/**
- * @param {import('../../helpers/dragAndDrop').VideoData} target
- * @param {import('../../helpers/dragAndDrop').VideoData} source
- */
-function moveDraggedChannelTemporarily(target, source) {
-  pendingNativeDragMove = null
-  // The cards glide after a move, so the cursor can enter the same target again.
-  // Moving onto it twice would undo the first move. Pointer drags track this themselves.
-  if (!source.pointerDragging && target.videoId === lastNativeDragTargetId) return
-  const ids = getFullCustomOrder()
-  const targetIndex = ids.indexOf(target.videoId)
-  const sourceIndex = ids.indexOf(source.videoId)
-  if (targetIndex === -1 || sourceIndex === -1) return
-
-  ids.splice(sourceIndex, 1)
-  ids.splice(targetIndex, 0, source.videoId)
-  tempCustomOrder.value = ids
-  lastNativeDragTargetId = target.videoId
-}
-
-/** @type {string | null} Channel the natively dragged card last moved onto */
-let lastNativeDragTargetId = null
-
-/** @type {Parameters<typeof moveDraggedChannelTemporarily> | null} Latest native target skipped by the throttle */
-let pendingNativeDragMove = null
-
-// Native drags fire repeatedly while cards animate, so wait between moves. The
-// cursor can stop on a target skipped by the wait, so show that one afterwards.
-const moveDraggedChannelTemporarilyThrottled = throttle((target, source) => {
-  moveDraggedChannelTemporarily(target, source)
-  const drag = draggedChannel.value
-  setTimeout(() => {
-    if (draggedChannel.value === drag && pendingNativeDragMove !== null) {
-      moveDraggedChannelTemporarily(...pendingNativeDragMove)
-    }
-  }, 100)
-}, 100)
-
-/**
- * @param {import('../../helpers/dragAndDrop').VideoData} target
- * @param {import('../../helpers/dragAndDrop').VideoData} source
- */
-function onMoveDraggedChannel(target, source) {
-  // Pointer drags already wait for transitions and flush their final target.
-  if (source.pointerDragging) {
-    moveDraggedChannelTemporarily(target, source)
-  } else {
-    pendingNativeDragMove = [target, source]
-    moveDraggedChannelTemporarilyThrottled(target, source)
-  }
-}
-
-async function onDragChannelEnd() {
-  if (pendingNativeDragMove != null) moveDraggedChannelTemporarily(...pendingNativeDragMove)
-  lastNativeDragTargetId = null
-  draggedChannel.value = null
-  if (tempCustomOrder.value != null) {
-    const order = tempCustomOrder.value
-    await store.dispatch('updateSubscribedChannelsCustomOrder', order)
-    if (tempCustomOrder.value === order) tempCustomOrder.value = null
-  }
 }
 
 /** @type {import('vue').ComputedRef<boolean>} */
