@@ -185,10 +185,6 @@ class History {
     return records
   }
 
-  static upsert(record) {
-    return dbHistory(DBActions.GENERAL.UPSERT, record)
-  }
-
   static overwrite(records) {
     // Imports replace the whole history, which would block this window for
     // seconds while crossing the context bridge.
