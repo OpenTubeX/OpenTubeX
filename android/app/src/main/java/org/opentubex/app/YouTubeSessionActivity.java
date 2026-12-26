@@ -148,7 +148,7 @@ public final class YouTubeSessionActivity extends AppCompatActivity {
             cookies.flush();
             String exported = YouTubeSessionCookies.serialize(cookies.getCookie("https://www.youtube.com"));
             File file = new File(getNoBackupFilesDir(), "yt-dlp-cookies.txt");
-            YtDlpFiles.write(file, exported.getBytes(StandardCharsets.UTF_8));
+            YtDlpCookies.save(file, exported.getBytes(StandardCharsets.UTF_8));
             saving = false;
             setResult(RESULT_OK, new Intent().putExtra("path", file.getAbsolutePath()));
             finish();

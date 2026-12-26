@@ -9,13 +9,11 @@ import java.net.HttpURLConnection;
 import java.net.InetAddress;
 import java.net.URL;
 import java.net.UnknownHostException;
-import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import okhttp3.Call;
 import okhttp3.Callback;
-import okhttp3.Dns;
 import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -36,7 +34,6 @@ final class AndroidMediaArtwork implements AutoCloseable {
 
     private static OkHttpClient newClient() {
         return new OkHttpClient.Builder()
-            .dns(publicDns(Dns.SYSTEM))
             .proxyAuthenticator(AndroidProxy.proxyAuthenticator())
             .followRedirects(false).followSslRedirects(false)
             .connectTimeout(5, TimeUnit.SECONDS).readTimeout(5, TimeUnit.SECONDS)
@@ -89,8 +86,8 @@ final class AndroidMediaArtwork implements AutoCloseable {
             if (request.isCancelled() || !isSafeArtworkUrl(url)) return;
             Call call = client.newCall(new Request.Builder().url(url).build());
             request.onCancel(call::cancel);
-            // DNS runs on OkHttp's bounded dispatcher. Obsolete DNS cannot hold
-            // the latest-only request queue, even when the OS resolver blocks.
+            // Connecting runs on OkHttp's bounded dispatcher, so an obsolete
+            // request cannot hold the latest-only request queue.
             call.enqueue(new Callback() {
                 @Override public void onFailure(Call call, IOException error) {}
 
@@ -185,25 +182,15 @@ final class AndroidMediaArtwork implements AutoCloseable {
 
     static boolean isSafeArtworkUrl(URL url) {
         if (!"https".equalsIgnoreCase(url.getProtocol()) || url.getUserInfo() != null) return false;
-        // OkHttp bypasses Dns for IP literals. Check those without resolving a
-        // hostname; actual hostname answers are validated at connection time.
+        // Only localhost and IP literals are checked. The app's proxy relay resolves other
+        // hostnames, and one that leads to the local network, such as a self-hosted
+        // instance's, stays allowed.
         HttpUrl parsed = HttpUrl.parse(url.toString());
-        if (parsed == null) return false;
+        if (parsed == null || AndroidProxyRelay.isLoopbackName(parsed.host())) return false;
         String host = parsed.host();
         if (!host.contains(":") && !host.matches("[0-9.]+")) return true;
         try { return isPublicAddress(InetAddress.getByName(host)); }
         catch (UnknownHostException ignored) { return false; }
-    }
-
-    static Dns publicDns(Dns resolver) {
-        return hostname -> {
-            List<InetAddress> addresses = resolver.lookup(hostname);
-            if (addresses.isEmpty()) throw new UnknownHostException("No artwork addresses");
-            for (InetAddress address : addresses) {
-                if (!isPublicAddress(address)) throw new UnknownHostException("Non-public artwork address");
-            }
-            return addresses;
-        };
     }
 
     private static boolean isPublicAddress(InetAddress address) {

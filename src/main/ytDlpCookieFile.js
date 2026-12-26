@@ -26,7 +26,7 @@ function parseCookies(text) {
 
 /**
  * Applies the cookies one yt-dlp process added or changed to the current file,
- * keeping those other processes changed in the meantime.
+ * keeping those that changed there in the meantime, such as in a file the user replaced.
  * @param {string} base the file the process started with
  * @param {string} result the file the process saved
  * @param {string} current the shared file now
@@ -41,7 +41,8 @@ export function mergeYtDlpCookies(base, result, current) {
   const merged = parseCookies(current)
   let changed = false
   for (const [key, cookie] of parseCookies(result)) {
-    if (before.get(key)?.state === cookie.state || merged.get(key)?.state === cookie.state) continue
+    const previous = before.get(key)?.state
+    if (cookie.state === previous || merged.get(key)?.state !== previous) continue
     merged.set(key, cookie)
     changed = true
   }
