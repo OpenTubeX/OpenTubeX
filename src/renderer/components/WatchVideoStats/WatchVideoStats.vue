@@ -20,7 +20,6 @@
         class="statIcon"
         :role="stat.label ? 'img' : null"
         :aria-label="stat.label"
-        :aria-hidden="stat.label ? null : 'true'"
       />{{ stat.text }}</span>
       <bdi
         v-if="category && !compact"

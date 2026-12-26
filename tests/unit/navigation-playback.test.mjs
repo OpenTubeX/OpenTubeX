@@ -327,17 +327,15 @@ test('play in background disposes detached other media and plays the video inste
   assert.equal(navigation.takeBackgroundStart('/watch/other')?.path, '/watch/other')
 })
 
-for (const options of [{ hasLoaded: false, paused: true }]) {
-  test(`navigation retains the mounted player ${JSON.stringify(options)}`, async t => {
-    const mounted = await mountWatch(t, options)
-    await mounted.navigate('/subscriptions')
-    assert.equal(mounted.disposals(), 0)
-    assert.equal(mounted.provides.get('navigation').detached.value, true)
-    await mounted.navigate('/watch/video')
-    assert.equal(mounted.disposals(), 0)
-    assert.equal(mounted.provides.get('navigation').detached.value, false)
-  })
-}
+test('navigation retains a mounted player that has not loaded', async t => {
+  const mounted = await mountWatch(t, { hasLoaded: false, paused: true })
+  await mounted.navigate('/subscriptions')
+  assert.equal(mounted.disposals(), 0)
+  assert.equal(mounted.provides.get('navigation').detached.value, true)
+  await mounted.navigate('/watch/video')
+  assert.equal(mounted.disposals(), 0)
+  assert.equal(mounted.provides.get('navigation').detached.value, false)
+})
 
 test('disabling retention disposes the hidden player only once', async t => {
   const mounted = await mountWatch(t)
@@ -375,22 +373,20 @@ test('return navigation waits for disabled retained playback to finish disposal'
   assert.equal(mounted.provides.get('navigation').detached.value, false)
 })
 
-for (const paused of [true]) {
-  test(`explicit minimization retains playback with navigation retention disabled (paused=${paused})`, async t => {
-    const mounted = await mountWatch(t, { paused, enabled: false })
-    const navigation = mounted.provides.get('navigation')
-    await navigation.minimize()
-    assert.equal(mounted.props.route.path, '/history')
-    assert.equal(mounted.disposals(), 0)
-    assert.equal(navigation.detached.value, true)
-    assert.equal(navigation.minimized.value, true)
-    assert.equal(mounted.getters.getKeepPlayingOnNavigation, false)
-    await navigation.returnToVideo()
-    assert.equal(mounted.props.route.path, '/watch/video')
-    assert.equal(navigation.minimized.value, false)
-    assert.equal(navigation.detached.value, false)
-  })
-}
+test('explicit minimization retains paused playback with navigation retention disabled', async t => {
+  const mounted = await mountWatch(t, { paused: true, enabled: false })
+  const navigation = mounted.provides.get('navigation')
+  await navigation.minimize()
+  assert.equal(mounted.props.route.path, '/history')
+  assert.equal(mounted.disposals(), 0)
+  assert.equal(navigation.detached.value, true)
+  assert.equal(navigation.minimized.value, true)
+  assert.equal(mounted.getters.getKeepPlayingOnNavigation, false)
+  await navigation.returnToVideo()
+  assert.equal(mounted.props.route.path, '/watch/video')
+  assert.equal(navigation.minimized.value, false)
+  assert.equal(navigation.detached.value, false)
+})
 
 for (const previous of [null, '/watch/other']) {
   test(`minimization has a browsing fallback when history is ${previous}`, async t => {

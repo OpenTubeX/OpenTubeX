@@ -36,7 +36,15 @@ export default {
     {
       files: 'src/renderer/themes.css',
       rules: {
-        'at-rule-disallowed-list': null
+        'at-rule-disallowed-list': null,
+        'rule-selector-property-disallowed-list': null
+      }
+    },
+    {
+      // Runs before themes.css loads.
+      files: 'src/renderer/startup/splash.css',
+      rules: {
+        'rule-selector-property-disallowed-list': null
       }
     },
     {
@@ -113,6 +121,11 @@ export default {
     'at-rule-disallowed-list': [
       ['property'],
       { message: 'Register custom properties in src/renderer/themes.css; loading a stylesheet with @property restyles the whole page' }
+    ],
+    // themes.css turns transitions and animations off for every element.
+    'rule-selector-property-disallowed-list': [
+      { '/data-reduced-motion/': ['animation', 'transition'] },
+      { message: 'Reduced Motion already stops every transition and animation, see src/renderer/themes.css' }
     ],
     // On :root, html, body or .app, ahead of a universal subject, or matching
     // inline styles, a :has() restyles large parts of the page on unrelated changes.

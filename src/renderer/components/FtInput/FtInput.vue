@@ -412,10 +412,6 @@ const props = defineProps({
     type: Array,
     default: () => []
   },
-  searchResultIconNames: {
-    type: Array,
-    default: null
-  },
   showDataWhenEmpty: {
     type: Boolean,
     default: false

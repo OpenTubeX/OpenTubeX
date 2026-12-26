@@ -126,12 +126,7 @@ export async function fetchGoogleVideo(url, init = {}, fetchImpl = fetch) {
  *   or null for other hosts
  */
 export function getGoogleVideoProbeUrl(url) {
-  let probeUrl
-  try {
-    probeUrl = new URL(avoidUnreachableGoogleVideoHost(String(url)))
-  } catch {
-    return null
-  }
-  if (probeUrl.protocol !== 'https:' || !probeUrl.hostname.endsWith('.googlevideo.com')) return null
+  const probeUrl = URL.parse(avoidUnreachableGoogleVideoHost(String(url)))
+  if (probeUrl?.protocol !== 'https:' || !probeUrl.hostname.endsWith('.googlevideo.com')) return null
   return `${probeUrl.origin}/generate_204`
 }

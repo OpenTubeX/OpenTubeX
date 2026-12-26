@@ -120,8 +120,8 @@ function chooseLocalAddress(remoteAddress) {
  */
 export async function startDlnaCast(ownerId, payload, getHeaders = () => ({}), muxOptions = {}, resolveAddresses, resolveProxy, seekOptions) {
   const device = discoveredDevices.get(payload?.deviceId)
-  let url
-  try { url = new URL(payload?.mediaUrl) } catch { return { error: 'Invalid media URL' } }
+  const url = URL.parse(payload?.mediaUrl)
+  if (url === null) return { error: 'Invalid media URL' }
   if (!device || !['http:', 'https:'].includes(url.protocol) || url.username || url.password || !isIP(device.address)) {
     return { error: 'Device or media URL is unavailable' }
   }

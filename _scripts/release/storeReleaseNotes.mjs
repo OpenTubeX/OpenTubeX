@@ -1,6 +1,5 @@
 import fs from 'node:fs'
 import process from 'node:process'
-import { fileURLToPath } from 'node:url'
 
 import packageDetails from '../../package.json' with { type: 'json' }
 import { filterReleaseNotesForPlatforms, parsePlatformLabel } from '../../src/renderer/helpers/releaseNotePlatforms.js'
@@ -300,7 +299,7 @@ function main() {
   process.stdout.write(output.endsWith('\n') ? output : `${output}\n`)
 }
 
-if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(import.meta.filename)) {
   try {
     main()
   } catch (error) {

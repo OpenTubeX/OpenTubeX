@@ -788,14 +788,9 @@ export function showExternalPlayerUnsupportedActionToast(externalPlayer, action)
 }
 
 export function getVideoParamsFromUrl(url) {
-  /** @type {URL} */
-  let urlObject
+  const urlObject = URL.parse(url)
   const paramsObject = { videoId: null, timestamp: null, playlistId: null, commentId: null, isShort: false }
-  try {
-    urlObject = new URL(url)
-  } catch {
-    return paramsObject
-  }
+  if (urlObject === null) return paramsObject
 
   function extractParams(videoId) {
     paramsObject.videoId = videoId
