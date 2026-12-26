@@ -27,7 +27,6 @@
         :icon="['fas', 'check']"
         :disabled="busy"
         class="subscribeButton hasProfileDropdownToggle"
-        :class="{ dropdownOpened: optionsOpen }"
         theme="primary"
         variant="tonal"
         @click="toggle"

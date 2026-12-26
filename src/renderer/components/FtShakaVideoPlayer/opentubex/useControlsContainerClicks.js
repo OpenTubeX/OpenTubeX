@@ -122,7 +122,6 @@ export function useControlsContainerClicks({
     return target.closest('.shaka-fast-forward-container, .shaka-rewind-container') !== null || [
       'playerTouchSurface',
       'shaka-scrim-container',
-      'shaka-play-button-container',
       'shaka-controls-container',
     ].some(className => target.classList.contains(className))
   }

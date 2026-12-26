@@ -3,11 +3,6 @@
 
 @include ft-list-item.video-card;
 
-.infoLine > .viewCount,
-.infoLine > .uploadedTime {
-  vertical-align: middle;
-}
-
 .draggable:not(.draggable:only-child):focus .grabBar,
 .draggable:not(.draggable:only-child):hover .grabBar {
   display: revert;

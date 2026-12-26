@@ -55,8 +55,7 @@
         --icon-button-fill: color-mix(in srgb, var(--primary-text-color) 8%, var(--icon-button-rest));
       }
 
-      &.pressed,
-      &.active {
+      &.pressed {
         --icon-button-fill: color-mix(in srgb, var(--primary-text-color) 12%, var(--icon-button-rest));
       }
     }
@@ -87,11 +86,6 @@
     &.pressed {
       background-color: var(--icon-button-hover-color, var(--side-nav-hover-color));
       color: var(--icon-button-hover-text-color, var(--side-nav-hover-text-color));
-    }
-
-    &.active {
-      background-color: var(--side-nav-active-color);
-      color: var(--side-nav-active-text-color);
     }
   }
 

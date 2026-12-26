@@ -172,7 +172,6 @@
                     :class="{
                       listItemDivider: option.type === 'divider',
                       listItem: option.type !== 'divider',
-                      hasIcon: option.icon,
                       active: option.active,
                       disabled: option.disabled
                     }"

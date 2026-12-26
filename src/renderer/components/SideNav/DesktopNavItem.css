@@ -1,6 +1,5 @@
 @media only screen and (width > 680px) {
   .sideNav {
-    background-color: var(--side-nav-color);
     box-shadow: none;
   }
 
