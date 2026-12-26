@@ -66,7 +66,7 @@ public class AndroidStoragePlugin extends Plugin {
         AtomicFile file = new AtomicFile(new File(getContext().getNoBackupFilesDir(), "installation-marker"));
         try {
             String marker = "";
-            if (file.getBaseFile().exists()) marker = new String(file.readFully(), StandardCharsets.UTF_8).trim();
+            if (YtDlpFiles.exists(file)) marker = new String(file.readFully(), StandardCharsets.UTF_8).trim();
             if (marker.isEmpty()) {
                 marker = UUID.randomUUID().toString();
                 YtDlpFiles.write(file.getBaseFile(), marker.getBytes(StandardCharsets.UTF_8));

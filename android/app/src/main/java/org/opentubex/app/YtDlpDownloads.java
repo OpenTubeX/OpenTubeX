@@ -122,7 +122,7 @@ final class YtDlpDownloads {
         conditions = YtDlpDownloadConditionsWorker.conditions(context);
         staging = new File(directory, STAGING_NAME);
         file = new AtomicFile(new File(directory, "yt-dlp-downloads.json"));
-        if (!file.getBaseFile().exists()) return;
+        if (!YtDlpFiles.exists(file)) return;
         try (InputStream input = file.openRead()) {
             byte[] bytes = YtDlpFiles.read(input, 32 * 1024 * 1024);
             if (bytes.length == 0) return;

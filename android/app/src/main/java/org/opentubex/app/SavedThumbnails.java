@@ -124,7 +124,7 @@ final class SavedThumbnails {
     private LinkedHashMap<String, Long> load() throws IOException {
         if (records != null) return records;
         LinkedHashMap<String, Long> loaded = new LinkedHashMap<>();
-        if (file.getBaseFile().exists()) {
+        if (YtDlpFiles.exists(file)) {
             String contents = new String(file.readFully(), StandardCharsets.UTF_8);
             try {
                 JSONObject json = new JSONObject(contents);
