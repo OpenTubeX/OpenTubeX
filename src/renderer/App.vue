@@ -363,7 +363,7 @@
       @copy-current-url="copyCurrentPageLink"
       @history="goHistoryFromCommandPalette"
       @new-tab="store.dispatch('createTab', { makeActive: true })"
-      @close-tab="closeVimNavigationTabs"
+      @close-tab="closeTabsOrWindow"
       @restore-closed-tab="store.dispatch('restoreClosedTab')"
       @next-tab="store.dispatch('nextTab')"
       @previous-tab="store.dispatch('prevTab')"
@@ -1849,11 +1849,7 @@ function handleKeyboardShortcuts(event) {
     // Ctrl+W: Close tab (handled in menu, but also here for robustness)
     if (matchesKeyboardShortcut(event, shortcuts.CLOSE_TAB)) {
       event.preventDefault()
-      closeShortcutTabs().then((hasRemainingTabs) => {
-        if (!hasRemainingTabs && process.env.IS_ELECTRON) {
-          window.close()
-        }
-      })
+      closeTabsOrWindow()
       return
     }
 
@@ -1904,7 +1900,7 @@ function copyCurrentPageLink() {
     .catch(error => console.error('Failed to copy the page link', error))
 }
 
-async function closeVimNavigationTabs() {
+async function closeTabsOrWindow() {
   const hasRemainingTabs = await closeShortcutTabs()
   if (!hasRemainingTabs && process.env.IS_ELECTRON) {
     window.close()
