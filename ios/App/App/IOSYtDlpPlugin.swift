@@ -965,7 +965,9 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
                 // A finished part lowers the combined speed of a split playlist.
                 && max(1, progress["activeParts"] as? Int ?? 1) >= (slots[id] ?? 1) { continue }
             // An interrupted download names the video it stopped at, so the next video of a playlist is saved at once.
-            let isNextVideo = records[id]?["currentVideoId"] as? String != progress["currentVideoId"] as? String
+            // Only YouTube videos have an ID here.
+            let isNextVideo = records[id]?["currentVideoId"] as? String != progress["currentVideoId"] as? String ||
+                records[id]?["playlistIndex"] as? Int != progress["playlistIndex"] as? Int
             records[id]?["status"] = progress["status"] ?? "downloading"
             records[id]?["percent"] = percent
             records[id]?["speed"] = progress["speed"] ?? NSNull()
