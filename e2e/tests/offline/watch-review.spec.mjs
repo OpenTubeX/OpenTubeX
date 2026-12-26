@@ -11,7 +11,9 @@ async function expectWatchScrollRange(page) {
     const routeView = document.querySelector('.app > .routerView')
     // The connection-status banner adds intentional clearance below the view.
     const bannerSpace = routeView ? parseFloat(getComputedStyle(routeView).paddingBottom) || 0 : 0
-    const renderedEnd = layout.getBoundingClientRect().bottom + window.scrollY + bannerSpace
+    // Narrow pages end above the navigation bar.
+    const navigationSpace = parseFloat(getComputedStyle(layout).marginBottom)
+    const renderedEnd = layout.getBoundingClientRect().bottom + window.scrollY + navigationSpace + bannerSpace
     const maximum = Math.max(0, renderedEnd - window.innerHeight)
     const documentMaximum = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
     const scrollbar = document.querySelector('body > .os-scrollbar-vertical')
@@ -176,9 +178,11 @@ test.describe('download opened without a connection', () => {
     await expect.poll(() => page.evaluate(() => {
       const recommendations = document.querySelector('.watchVideoRecommendations')
       const routeView = document.querySelector('.app > .routerView')
-      // The final card margin and banner clearance are intentional page space.
+      // The final card margin and the navigation bar and banner clearance are intentional page space.
       const contentEnd = recommendations.getBoundingClientRect().bottom + window.scrollY +
-        parseFloat(getComputedStyle(recommendations).marginBottom) + parseFloat(getComputedStyle(routeView).paddingBottom)
+        parseFloat(getComputedStyle(recommendations).marginBottom) +
+        parseFloat(getComputedStyle(recommendations.closest('.routerView')).marginBottom) +
+        parseFloat(getComputedStyle(routeView).paddingBottom)
       return Math.abs(document.documentElement.scrollHeight - Math.max(window.innerHeight, contentEnd))
     })).toBeLessThanOrEqual(1)
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
