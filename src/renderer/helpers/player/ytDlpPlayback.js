@@ -18,8 +18,8 @@ import { appFetch } from '../appFetch'
 import { mapExternalPlaybackMetadata } from '../../../ytDlpMetadata'
 import { probeHlsManifest as probeYtDlpHlsManifest, probeVrHlsManifest } from './hlsManifest'
 
-/** @typedef {import('../../../main/ytDlp').YtDlpPlaybackFormat} YtDlpPlaybackFormat */
-/** @typedef {import('../../../main/ytDlp').YtDlpPlaybackInfo} YtDlpPlaybackInfo */
+/** @typedef {import('../../../main/ytDlpPlayback').YtDlpPlaybackFormat} YtDlpPlaybackFormat */
+/** @typedef {import('../../../main/ytDlpPlayback').YtDlpPlaybackInfo} YtDlpPlaybackInfo */
 
 /**
  * @typedef {object} YtDlpPlaybackSource
@@ -43,8 +43,8 @@ import { probeHlsManifest as probeYtDlpHlsManifest, probeVrHlsManifest } from '.
  * @property {string | null} [separateAudioUrl] audio supplied separately from an external video file
  * @property {number | null} duration
  * @property {string | null} storyboardSrc
- * @property {import('../../../main/ytDlp').YtDlpPlaybackCaption[]} captions
- * @property {import('../../../main/ytDlp').YtDlpPlaybackCaption[]} captionTranslations
+ * @property {import('../../../main/ytDlpPlayback').YtDlpPlaybackCaption[]} captions
+ * @property {import('../../../main/ytDlpPlayback').YtDlpPlaybackCaption[]} captionTranslations
  * @property {boolean} subtitlesIncluded whether yt-dlp checked for automatic subtitles
  * @property {string | null} version the yt-dlp version that extracted the streams
  * @property {boolean} [rateLimitFallback] whether YouTube rate-limited yt-dlp's default clients, so fallback clients with lower quality provided the streams

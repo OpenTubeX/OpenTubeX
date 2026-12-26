@@ -89,5 +89,3 @@ export const tabRuntimeRegistry = {
     runtimes.delete(tabId)
   }
 }
-
-export default tabRuntimeRegistry

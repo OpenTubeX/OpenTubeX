@@ -6,7 +6,6 @@ import { dirname, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import test from 'node:test'
 import Datastore from '@seald-io/nedb'
-import { createIdQuery } from '../../src/datastores/idQuery.js'
 import { SqliteDatastore } from '../../src/datastores/sqlite.js'
 import { createDesktopDatastore, createNedbFileSource, createNodeSqliteDriver, createWorkerDrivers, desktopDatastorePaths } from '../../src/datastores/sqliteNode.js'
 
@@ -832,14 +831,14 @@ test('indexed lookups find string and numeric IDs exactly like NeDB', async (t) 
   assert.deepEqual((await store.findAsync({ videoId: 'x', kind: 'item' })).map(doc => doc._id).sort(), ['k1', 'k2', 'k4'])
   assert.equal((await store.updateAsync({ videoId: 'x', kind: 'playlist' }, { $set: { seen: true } }, { multi: true })).numAffected, 1)
 
-  // A large selection by createIdQuery reads only its rows, through the index
+  // A large selection reads only its rows, through the index
   const read = []
   const execute = store.driver.execute
   store.driver.execute = (statements, transaction) => {
     read.push(...statements.map(([sql]) => sql))
     return execute(statements, transaction)
   }
-  const selected = await store.findAsync(createIdQuery('_id', ['k1', 'k3', ...Array.from({ length: 300 }, (_, index) => `missing-${index}`)]))
+  const selected = await store.findAsync({ _id: { $in: ['k1', 'k3', ...Array.from({ length: 300 }, (_, index) => `missing-${index}`)] } })
   assert.deepEqual(selected.map(doc => doc._id).sort(), ['k1', 'k3'])
   assert.equal(read.includes('SELECT id, data, has_children FROM docs'), false)
   store.driver.execute = execute

@@ -1,109 +1,20 @@
-import { execFile } from 'node:child_process'
-import { readFile, readdir } from 'node:fs/promises'
-import { promisify } from 'node:util'
+import { readFile } from 'node:fs/promises'
+import { parseEnv } from 'node:util'
 
-const execFileAsync = promisify(execFile)
-const UNKNOWN_VALUES = new Set(['', 'n/a', 'unknown'])
-
-function cleanValue(value) {
-  if (typeof value !== 'string') return ''
-  let cleaned = value.trim()
-  if ((cleaned.startsWith('"') && cleaned.endsWith('"')) ||
-      (cleaned.startsWith("'") && cleaned.endsWith("'"))) {
-    cleaned = cleaned.slice(1, -1)
-  }
-  return cleaned
-    .replaceAll(/\\(["'\\$`])/g, '$1')
-    .replaceAll(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ')
-    .trim()
-}
-
-function distribution(name, version) {
-  const platform = cleanValue(name)
-  let release = cleanValue(version)
-  if (UNKNOWN_VALUES.has(platform.toLowerCase())) return null
-  if (UNKNOWN_VALUES.has(release.toLowerCase()) ||
-      platform.toLowerCase().includes(release.toLowerCase())) {
-    release = ''
-  }
-  return { platform, release }
-}
-
-export function parseLsbRelease(output) {
-  const values = new Map()
-  for (const line of output.split(/\r?\n/)) {
-    const separator = line.indexOf(':')
-    if (separator === -1) continue
-    values.set(line.slice(0, separator).trim().toLowerCase(), line.slice(separator + 1))
-  }
-  return distribution(
-    values.get('description') || values.get('distributor id'),
-    values.get('release')
-  )
-}
-
-export function parseReleaseFile(contents) {
-  const values = new Map()
-  for (const line of contents.split(/\r?\n/)) {
-    const match = line.match(/^([A-Z][A-Z0-9_]*)=(.*)$/)
-    if (match) values.set(match[1], cleanValue(match[2]))
-  }
-  if (values.size === 0) return distribution(contents.split(/\r?\n/, 1)[0], '')
-  return distribution(
-    values.get('PRETTY_NAME') || values.get('DISTRIB_DESCRIPTION') ||
-      values.get('NAME') || values.get('DISTRIB_ID'),
-    values.get('VERSION_ID') || values.get('DISTRIB_RELEASE') ||
-      values.get('VERSION') || values.get('BUILD_ID')
-  )
-}
-
-async function runLsbRelease() {
-  const { stdout } = await execFileAsync('lsb_release', ['-a'], {
-    encoding: 'utf8',
-    timeout: 1000,
-    windowsHide: true,
-    maxBuffer: 16 * 1024,
-  })
-  return stdout
-}
-
-async function releaseFilePaths() {
-  const names = await readdir('/etc')
-  return names
-    .filter(name => name.endsWith('-release') && name !== 'os-release')
-    .sort()
-    .map(name => `/etc/${name}`)
-}
-
+/**
+ * The distribution's name and version from its os-release file.
+ * @returns {Promise<{ platform: string, release: string } | null>}
+ */
 export async function getLinuxDistributionInfo() {
-  const isFlatpak = process.env.FLATPAK_ID !== undefined
-  const filePaths = [
-    ...(isFlatpak ? ['/run/host/os-release'] : []),
-    '/etc/os-release',
-    '/usr/lib/os-release',
-  ]
-
-  if (!isFlatpak) {
+  // In a Flatpak, the other files name its runtime.
+  const paths = [...(process.env.FLATPAK_ID === undefined ? [] : ['/run/host/os-release']), '/etc/os-release', '/usr/lib/os-release']
+  for (const path of paths) {
     try {
-      const info = parseLsbRelease(await runLsbRelease())
-      if (info) return info
-    } catch {}
-  }
-
-  try {
-    filePaths.push(...await releaseFilePaths())
-  } catch {}
-
-  for (const filePath of [...new Set(filePaths)]) {
-    try {
-      const info = parseReleaseFile(await readFile(filePath, 'utf8'))
-      if (info) return info
-    } catch {}
-  }
-
-  if (isFlatpak) {
-    try {
-      return parseLsbRelease(await runLsbRelease())
+      const values = parseEnv(await readFile(path, 'utf8'))
+      const platform = values.PRETTY_NAME || values.NAME
+      // Rolling distributions have only a build ID.
+      const release = values.VERSION_ID || values.BUILD_ID || ''
+      if (platform) return { platform, release: platform.includes(release) ? '' : release }
     } catch {}
   }
   return null

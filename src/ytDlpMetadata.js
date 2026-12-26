@@ -1,5 +1,5 @@
-/** @typedef {import('./main/ytDlp').YtDlpPlaybackFormat} YtDlpPlaybackFormat */
-/** @typedef {import('./main/ytDlp').YtDlpPlaybackCaption} YtDlpPlaybackCaption */
+/** @typedef {import('./main/ytDlpPlayback').YtDlpPlaybackFormat} YtDlpPlaybackFormat */
+/** @typedef {import('./main/ytDlpPlayback').YtDlpPlaybackCaption} YtDlpPlaybackCaption */
 
 import { isDubbedCaptionLanguage, isSameLanguage } from './captionLanguages.js'
 import { getTranslationLanguage } from './youtubeSubtitle.js'

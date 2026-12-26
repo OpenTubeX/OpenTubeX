@@ -29,49 +29,17 @@ export function isKdePlasmaDesktop(environment) {
   ].some(value => typeof value === 'string' && KDE_DESKTOP_PATTERN.test(value))
 }
 
-/**
- * @param {{
- *   platform: NodeJS.Platform,
- *   ozonePlatform: string,
- *   environment: NodeJS.ProcessEnv
- * }} options
- * @returns {boolean}
- */
+/** @param {{ platform: NodeJS.Platform, ozonePlatform: string }} options */
 export function isWaylandPlatform({ platform, ozonePlatform }) {
   return platform === 'linux' && ozonePlatform === 'wayland'
 }
 
-/**
- * @param {{
- *   platform: NodeJS.Platform,
- *   ozonePlatform: string,
- *   environment: NodeJS.ProcessEnv
- * }} options
- * @returns {boolean}
- */
-function mayUseWayland({ platform, ozonePlatform, environment }) {
-  if (platform !== 'linux' || ozonePlatform === 'x11') return false
-  if (ozonePlatform === 'wayland') return true
-
-  return environment.XDG_SESSION_TYPE === 'wayland' ||
+/** @param {{ platform: NodeJS.Platform, ozonePlatform: string, environment: NodeJS.ProcessEnv }} options */
+export function shouldMonitorKdeWaylandWindowState({ platform, ozonePlatform, environment }) {
+  if (platform !== 'linux' || ozonePlatform === 'x11' || !isKdePlasmaDesktop(environment)) return false
+  return ozonePlatform === 'wayland' ||
+    environment.XDG_SESSION_TYPE === 'wayland' ||
     typeof environment.WAYLAND_DISPLAY === 'string'
-}
-
-/**
- * @param {{
- *   platform: NodeJS.Platform,
- *   ozonePlatform: string,
- *   environment: NodeJS.ProcessEnv
- * }} options
- * @returns {boolean}
- */
-export function shouldMonitorKdeWaylandWindowState({
-  platform,
-  ozonePlatform,
-  environment,
-}) {
-  return mayUseWayland({ platform, ozonePlatform, environment }) &&
-    isKdePlasmaDesktop(environment)
 }
 
 /**

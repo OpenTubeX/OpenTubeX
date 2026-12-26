@@ -1,6 +1,7 @@
 // @ts-check
 import { nativeTheme } from 'electron'
 import dbus from 'dbus-native'
+import { withTimeoutFallback } from '../sharedUtils.js'
 
 const NAMESPACE = 'org.freedesktop.appearance'
 const KEY = 'color-scheme'
@@ -57,15 +58,9 @@ export function readStartupColorScheme() {
  */
 export async function systemPrefersDark() {
   if (portalPrefersDark && !nativeThemeUpdated && nativeTheme.themeSource === 'system') {
-    /** @type {ReturnType<typeof setTimeout> | undefined} */
-    let timer
     // The wait starts here rather than with the read, so a busy startup
     // cannot use it up before the answer has been read.
-    const dark = await Promise.race([
-      portalPrefersDark,
-      new Promise(resolve => { timer = setTimeout(() => resolve(null), WAIT_TIMEOUT) })
-    ])
-    clearTimeout(timer)
+    const dark = await withTimeoutFallback(portalPrefersDark, WAIT_TIMEOUT, null)
     if (dark !== null && !nativeThemeUpdated) return dark
   }
   return nativeTheme.shouldUseDarkColors

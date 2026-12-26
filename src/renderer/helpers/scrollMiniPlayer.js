@@ -1,7 +1,6 @@
 import { isRendered } from './rendered.js'
 
 export const DEFAULT_SIZE = 360
-export const DEFAULT_HEIGHT = 202
 export const MIN_SIZE = 240
 export const MAX_SIZE = 560
 export const MARGIN = 16
