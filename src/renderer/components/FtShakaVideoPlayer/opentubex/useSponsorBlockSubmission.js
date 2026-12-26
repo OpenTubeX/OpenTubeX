@@ -291,12 +291,10 @@ export function useSponsorBlockSubmission({
       return false
     }
 
-    const videoId = props.videoId
     const draft = normalizeSponsorBlockDraftSegment({ ...segment, id: createSponsorBlockDraftId(), previewed: false })
     sponsorBlockDraftSegments.value.push(draft)
     setSponsorBlockDraftEditValue(draft)
     await persistSponsorBlockDrafts()
-    if (props.videoId !== videoId) return false
     openSponsorBlockSubmissionMenu()
     return true
   }

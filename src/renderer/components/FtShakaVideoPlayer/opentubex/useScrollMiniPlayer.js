@@ -1998,16 +1998,6 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
     if (visible && !stashed) nextTick(() => updateScrollMiniDragHandleContrast())
   })
 
-  watch(() => props.videoId, () => {
-    lastKnownInlinePlayerHeight = 0
-    mobileMiniBarProgress.value = 0
-    mobileMiniBarHasSeekRange.value = false
-
-    if (scrollMiniPlayerActive.value) {
-      deactivateScrollMiniPlayer()
-    }
-  })
-
   watch([isActiveTab, playerSuspended], ([active, suspended]) => {
     if (active || suspended) dockOrigin = null
     if (inlineDrag && !inlineDrag.finishing && (!active || suspended)) cancelScrollMiniPlayerDrag()

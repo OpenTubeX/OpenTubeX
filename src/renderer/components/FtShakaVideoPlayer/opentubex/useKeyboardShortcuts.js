@@ -1,5 +1,4 @@
 import { isAppHidden } from '../../../helpers/appVisibility.js'
-import { watch } from 'vue'
 import store from '../../../store/index'
 import { KeyboardShortcuts } from '../../../../constants'
 import { ROTATION_LABELS } from '../player-components/VideoRotationSelection'
@@ -862,11 +861,6 @@ export function useKeyboardShortcuts({
         break
     }
   }
-
-  // A new video gets the keys, even though the click that opened it was on the page.
-  watch(() => props.videoId, () => {
-    pageHasNavigationKeys = false
-  })
 
   return {
     keyboardShortcutKeyupHandler,

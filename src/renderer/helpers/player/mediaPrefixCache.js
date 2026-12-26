@@ -58,7 +58,6 @@ const RESUME_SEGMENT_MAX_BYTES = 1_536_000
  * @property {string} host server the player itself would request the range from
  * @property {Array<{ needBytes: number, resolve: () => void, reject: (error: any) => void }>} waiters
  * @property {AbortController | null} controller active abort controller while streaming
- * @property {number} cachedAt timestamp for TTL/LRU
  */
 
 /**
@@ -500,7 +499,6 @@ function startRangeFetch(entry, baseUrl, start, end, controller) {
     host: getHost(avoidUnreachableGoogleVideoHost(baseUrl)),
     waiters: [],
     controller,
-    cachedAt: Date.now(),
   }
   entry.ranges.push(range)
 
@@ -1172,7 +1170,6 @@ function rememberShakaSegmentResponse(uri, requestHeaders, response) {
     host: getHost(uri),
     waiters: [],
     controller: null,
-    cachedAt: Date.now(),
   })
   totalCachedBytes += copy.byteLength
   evictCacheIfNeeded(key)

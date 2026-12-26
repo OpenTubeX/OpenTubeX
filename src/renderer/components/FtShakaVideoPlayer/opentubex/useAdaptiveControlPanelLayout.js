@@ -509,9 +509,6 @@ export function useAdaptiveControlPanelLayout({
     }
 
     for (const control of controlPanel.querySelectorAll(':scope > button, :scope > .ft-volume-control-group, :scope > .ft-time-display-group')) {
-      if (control.querySelector(':scope > .ft-control-glass')) {
-        continue
-      }
       const glass = document.createElement('span')
       glass.classList.add('ft-control-glass')
       glass.setAttribute('aria-hidden', 'true')
@@ -519,7 +516,7 @@ export function useAdaptiveControlPanelLayout({
     }
 
     const spacer = controlPanel.querySelector(':scope > .shaka-spacer')
-    if (spacer instanceof HTMLElement && !controlPanel.querySelector(':scope > .ft-right-control-glass')) {
+    if (spacer) {
       const rightGlass = document.createElement('span')
       rightGlass.classList.add('ft-right-control-glass')
       rightGlass.setAttribute('aria-hidden', 'true')

@@ -57,7 +57,7 @@ for (const [loaded, loading] of [[false, false], [true, false], [false, true]]) 
     const useSponsorBlock = ref(false)
     await runPlayerComposables(['useSponsorBlockPlayback', 'useSponsorBlockSegments'], {
       useSponsorBlock,
-      sponsorBlockLoadedVideoId: loaded ? 'video' : null,
+      sponsorBlockSegmentsLoaded: loaded,
       sponsorBlockInfoLoading: ref(loading),
       props: { videoId: 'video', sponsorBlockAutoSkipDisabled: false },
       video: ref({ currentTime: 42, paused: true }),
@@ -80,9 +80,8 @@ for (const [loaded, loading] of [[false, false], [true, false], [false, true]]) 
 
 test('a stale SponsorBlock response cannot finish the current request for first', async () => {
   const requests = []
-  const props = { videoId: 'first' }
   const harness = await runPlayerComposables(['useSponsorBlockSegments'], {
-    props,
+    props: { videoId: 'first' },
     resetSponsorBlockPlaybackState() {},
     emitSponsorBlockInfoState() {},
     getSponsorBlockSegments: () => new Promise(resolve => requests.push(resolve)),
@@ -91,27 +90,25 @@ test('a stale SponsorBlock response cannot finish the current request for first'
   })
   const loading = harness.sponsorBlockInfoLoading
   const first = harness.setupSponsorBlock()
-  props.videoId = 'first'
   const second = harness.setupSponsorBlock()
   requests[0]({ segments: [], averageDuration: 0 })
   await first
   assert.equal(loading.value, true, 'the stale response must not finish the newer pending request')
-  assert.equal(harness.sponsorBlockLoadedVideoId, null)
+  assert.equal(harness.sponsorBlockSegmentsLoaded, false)
   requests[1]({ segments: [], averageDuration: 0 })
   await second
   assert.equal(loading.value, false)
-  assert.equal(harness.sponsorBlockLoadedVideoId, 'first')
+  assert.equal(harness.sponsorBlockSegmentsLoaded, true)
 })
 
-for (const [change, hasSegments] of [['none', false], ['none', true], ['video', false], ['generation', true]]) {
+for (const [change, hasSegments] of [['none', false], ['none', true], ['generation', true]]) {
   test(`SponsorBlock refetch with ${hasSegments ? 'segments' : 'no segments'} handles ${change} change`, async () => {
     let respond
     const effects = []
     const originalSegments = []
     const info = ref(originalSegments)
-    const props = { videoId: 'first' }
     const player = await runPlayerComposables(['useSponsorBlockPlayback', 'useSponsorBlockSegments'], {
-      props,
+      props: { videoId: 'first' },
       sponsorBlockRequestGeneration: 1,
       getSponsorBlockSegments: videoId => {
         assert.equal(videoId, 'first')
@@ -127,7 +124,6 @@ for (const [change, hasSegments] of [['none', false], ['none', true], ['video', 
       emitSponsorBlockInfoState: () => effects.push('emit'),
     })
     const pending = player.sponsorBlockPlayback.refetchSponsorBlockSegmentsWhenNotFound()
-    if (change === 'video') props.videoId = 'second'
     if (change === 'generation') player.sponsorBlockRequestGeneration++
     const segments = hasSegments ? [{ category: 'sponsor', actionType: 'skip' }] : []
     respond({ segments, averageDuration: 100 })

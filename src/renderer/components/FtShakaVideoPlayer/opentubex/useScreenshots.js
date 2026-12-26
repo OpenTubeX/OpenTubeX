@@ -74,20 +74,11 @@ export function useScreenshots({ props, t, events, video, playbackState, timesta
       if (screenshotMode.value === 'clipboard') {
         await copyToClipboard(await encodeScreenshot(), { messageOnSuccess: t('Screenshot Clipboard Success'), messageOnError: t('Screenshot Clipboard Error') })
       } else if (screenshotMode.value === 'prompt_folder' || screenshotMode.value === 'default_folder') {
-        let filename
-        try {
-          filename = await store.dispatch('parseScreenshotCustomFileName', {
-            date: new Date(),
-            playerTime: video_.currentTime,
-            videoId: props.videoId || props.externalUrl
-          })
-        } catch (err) {
-          console.error(`Parse failed: ${err.message}`)
-          showToast({ message: t('Screenshot Error', { error: err.message }), icon: ['fas', 'circle-exclamation'] })
-          canvas.remove()
-          return
-        }
-
+        const filename = await store.dispatch('parseScreenshotCustomFileName', {
+          date: new Date(),
+          playerTime: video_.currentTime,
+          videoId: props.videoId || props.externalUrl
+        })
         const filenameWithExtension = `${filename}.${format}`
 
         if (!process.env.IS_ELECTRON || screenshotMode.value === 'prompt_folder') {
@@ -120,10 +111,8 @@ export function useScreenshots({ props, t, events, video, playbackState, timesta
       }
     } catch (error) {
       console.error(error)
-      showToast({ message: t('Screenshot Error', { error }), icon: ['fas', 'circle-exclamation'] })
+      showToast({ message: t('Screenshot Error', { error: error.message }), icon: ['fas', 'circle-exclamation'] })
     } finally {
-      canvas.remove()
-
       if (pauseForScreenshot && wasPlaying && !playbackState.automaticResumeCanceled) {
         // A note opened meanwhile resumes playback once it closes
         if (timestampNotes.timestampNote.value !== null) {

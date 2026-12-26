@@ -424,7 +424,7 @@ export function usePlaybackSource({
       await coalesceTracksChanged(loadedPlayer, () => {
         const promises = props.captions.map(captionTracks.addVideoCaption)
 
-        if (!isLive.value && props.storyboardSrc) {
+        if (props.storyboardSrc) {
           promises.push(
             // Only log the error, as the thumbnails are a nice to have
             // If an error occurs with them, it's not critical

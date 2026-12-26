@@ -242,12 +242,11 @@ export function useSponsorBlockPlayback({
       return
     }
 
-    const videoId = props.videoId
     const refetchDelayMs = SPONSORBLOCK_NOT_FOUND_REFETCH_MIN_DELAY_MS +
       Math.random() * (SPONSORBLOCK_NOT_FOUND_REFETCH_MAX_DELAY_MS - SPONSORBLOCK_NOT_FOUND_REFETCH_MIN_DELAY_MS)
 
     sponsorBlockNotFoundRefetchTimeout = setTimeout(() => {
-      if (!getUi() || !getPlayer() || props.videoId !== videoId || sponsorBlockInfoSegments.value.length > 0) {
+      if (!getUi() || !getPlayer() || sponsorBlockInfoSegments.value.length > 0) {
         return
       }
 
@@ -256,13 +255,12 @@ export function useSponsorBlockPlayback({
   }
 
   async function refetchSponsorBlockSegmentsWhenNotFound() {
-    const videoId = props.videoId
     const generation = getRequestGeneration()
     let segments, averageDuration
 
     try {
       ({ segments, averageDuration } = await getSponsorBlockSegments(
-        videoId,
+        props.videoId,
         SPONSORBLOCK_INFO_CATEGORIES,
         SPONSORBLOCK_INFO_ACTION_TYPES
       ))
@@ -271,7 +269,7 @@ export function useSponsorBlockPlayback({
       return
     }
 
-    if (!getUi() || !getPlayer() || generation !== getRequestGeneration() || videoId !== props.videoId) {
+    if (!getUi() || !getPlayer() || generation !== getRequestGeneration()) {
       return
     }
 
@@ -419,7 +417,6 @@ export function useSponsorBlockPlayback({
     }
 
     const previousVote = sponsorBlockUserVotes[segment.uuid]
-    const videoId = props.videoId
     const nextVote = !copyToDraft && previousVote === vote ? null : vote
     const type = nextVote === null ? 20 : nextVote
     sponsorBlockVotePending.value = segment.uuid
@@ -438,8 +435,7 @@ export function useSponsorBlockPlayback({
         syncSponsorBlockPlaybackState()
         if (previousVote === 0) return
       }
-      await voteOnSponsorBlockSegment(videoId, segment.uuid, type)
-      if (props.videoId !== videoId) return
+      await voteOnSponsorBlockSegment(props.videoId, segment.uuid, type)
       const currentVotes = Number.isFinite(segment.votes) ? segment.votes : 0
       segment.votes = currentVotes - getSponsorBlockVoteContribution(previousVote) +
         getSponsorBlockVoteContribution(nextVote)
@@ -464,12 +460,10 @@ export function useSponsorBlockPlayback({
     if (!segment || segment.category === category ||
       !getSponsorBlockCategoryVoteOptions(segment.actionType).includes(category)) return
 
-    const videoId = props.videoId
     sponsorBlockVotePending.value = uuid
     emitSponsorBlockInfoState()
     try {
-      await voteOnSponsorBlockSegment(videoId, uuid, category)
-      if (props.videoId !== videoId) return
+      await voteOnSponsorBlockSegment(props.videoId, uuid, category)
       segment.category = category
       setSegments(getSegments().filter(item => item.uuid !== uuid))
       if (SPONSORBLOCK_PLAYBACK_ACTION_TYPES.includes(segment.actionType) && sponsorSkips.value.seekBar.includes(category)) {

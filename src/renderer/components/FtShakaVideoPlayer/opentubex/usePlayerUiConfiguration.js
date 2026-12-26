@@ -528,8 +528,6 @@ export function usePlayerUiConfiguration({
     if (firstTime) {
       /** @type {shaka.extern.UIConfiguration} */
       const firstTimeConfig = {
-        customContextMenu: true,
-        contextMenuElements: contextMenuElements.value,
         enableTooltips: true,
         seekBarColors: {
           // shaka-player's chapter markers only show up part of the time for the DASH and audio formats

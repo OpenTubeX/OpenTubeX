@@ -998,7 +998,6 @@ function convertYtDlpToLocalFormat(format, byteRanges, fallbackDuration) {
 function isSequencedFormat(format) {
   return format.url !== null &&
     isVideoFormat(format) !== isAudioFormat(format) &&
-    format.targetDuration !== null &&
     Number.isFinite(format.targetDuration) &&
     format.targetDuration > 0
 }
@@ -1017,7 +1016,6 @@ function isLiveSegmentedFormat(format) {
 function isPostLiveDvrSegmentedFormat(format) {
   return format.protocol === 'http_dash_segments' &&
     isSequencedFormat(format) &&
-    format.fragmentCount !== null &&
     Number.isInteger(format.fragmentCount) &&
     format.fragmentCount > 0
 }
@@ -1339,9 +1337,6 @@ async function loadYtDlpPlaybackSource(
       if (entry !== null && extraction.generation === playbackSourceCache.generation) {
         const source = {
           ...entry.source,
-          captions: entry.source.captions ?? [],
-          captionTranslations: entry.source.captionTranslations ?? [],
-          subtitlesIncluded: entry.source.subtitlesIncluded ?? false,
           expiryDate: new Date(entry.expiryTime)
         }
         if (playbackSourceCache.set(videoId, effectiveCacheKey, source)) {

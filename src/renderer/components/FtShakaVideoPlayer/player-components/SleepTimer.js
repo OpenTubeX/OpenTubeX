@@ -3,8 +3,8 @@ import { watch } from 'vue'
 
 import i18n from '../../../i18n/index'
 import { PlayerIcons } from '../../../../constants'
+import { formatDurationAsTimestamp } from '../../../helpers/utils'
 import {
-  formatSleepTimerRemaining,
   MAX_SLEEP_TIMER_MINUTES,
   MIN_SLEEP_TIMER_MINUTES,
   SLEEP_TIMER_PRESET_MINUTES,
@@ -238,7 +238,7 @@ export class SleepTimer extends shaka.ui.SettingsMenu {
 
     if (mode.value === 'duration') {
       status = i18n.global.t('Video.Player.Sleep Timer.Remaining', {
-        time: formatSleepTimerRemaining(remainingMs.value),
+        time: formatDurationAsTimestamp(Math.ceil(remainingMs.value / 1000)),
       })
     } else if (mode.value === 'end-of-video') {
       selectedButton = this.endOfVideoButton_
