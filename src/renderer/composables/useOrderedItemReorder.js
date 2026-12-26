@@ -9,8 +9,9 @@ import { isReducedMotionEnabled } from '../helpers/reducedMotion'
  * Saves a step of a row's move buttons. Vue can take the row out of the document to move it,
  * which drops the button's focus, so this restores it for the next step.
  *
- * @param {() => Promise<boolean>} save
- * @returns {Promise<boolean>} whether the new order was saved
+ * @template T
+ * @param {() => Promise<T>} save
+ * @returns {Promise<T>} the result of the save
  */
 export async function saveMoveStep(save) {
   const button = document.activeElement
