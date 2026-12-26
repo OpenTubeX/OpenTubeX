@@ -1,5 +1,4 @@
 <template>
-  <slot />
   <Teleport
     v-if="progressTarget"
     :to="progressTarget"

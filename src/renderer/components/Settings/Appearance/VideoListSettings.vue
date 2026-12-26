@@ -118,8 +118,8 @@
           :setting="side.settingKey"
           :description="t('Settings.General Settings.Thumbnail Swipe Gestures.Description')"
           :title="side.label"
-          :icon="getThumbnailSwipeIcon(store.getters[side.getter])"
-          :value="getThumbnailSwipeValue(store.getters[side.getter])"
+          :icon="thumbnailSwipeActionIcons[thumbnailSwipeActionValues.indexOf(getThumbnailSwipeValue(store.getters[defaultGetterId(side.settingKey)]))]"
+          :value="getThumbnailSwipeValue(store.getters[defaultGetterId(side.settingKey)])"
           :select-names="thumbnailSwipeActionNames"
           :select-values="thumbnailSwipeActionValues"
           :option-icons="thumbnailSwipeActionIcons"
@@ -197,7 +197,7 @@ import PageViewTypeSettings from './PageViewTypeSettings.vue'
 import { THUMBNAIL_PREVIEW_LABELS } from '../../../helpers/thumbnailPreview'
 import store from '../../../store/index'
 import { useSetting } from '../../../composables/useSetting'
-import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
+import { DEFAULT_SETTINGS, defaultGetterId } from '../../../store/modules/settings'
 import { useThumbnailSizeSlider } from '../../../composables/useThumbnailSizeSlider'
 import { useViewTypeNames, VIEW_TYPE_ICONS, VIEW_TYPE_OPTION_ICONS } from '../../../composables/useListType'
 import { VIEW_TYPE_VALUES } from '../../../../pageListTypes'
@@ -322,45 +322,28 @@ const extraThumbnailActionIcons = computed(() => extraThumbnailActions.value.map
 
 const thumbnailSwipeSides = computed(() => [{
   label: t('Settings.General Settings.Thumbnail Swipe Gestures.Left'),
-  settingKey: 'thumbnailLeftSwipeAction',
-  getter: 'getThumbnailLeftSwipeAction',
-  updater: 'updateThumbnailLeftSwipeAction'
+  settingKey: 'thumbnailLeftSwipeAction'
 }, {
   label: t('Settings.General Settings.Thumbnail Swipe Gestures.Right'),
-  settingKey: 'thumbnailRightSwipeAction',
-  getter: 'getThumbnailRightSwipeAction',
-  updater: 'updateThumbnailRightSwipeAction'
+  settingKey: 'thumbnailRightSwipeAction'
 }])
 
 const thumbnailSwipeActions = computed(() => [
-  ['disabled', t('Settings.Player Settings.Swipe Gestures.Disabled')],
-  ['addToPlaylist', t('User Playlists.Add to Playlist')],
-  ['history', t('Video.Mark As Watched')],
-  ['markAsFullySeen', t('Video.Mark As Fully Watched')],
-  ['quickBookmark', t('Tab Organizer.Icon Labels.Bookmark')],
-  ['addToQueue', t('Video.Add to Queue')],
-  ['playNext', t('Video.Play Next')],
-  ['copyYoutube', t('Video.Copy YouTube Link')],
-  ...(IS_CAPACITOR ? [['share', t('Share.Share Link')]] : []),
-  ...(supportsYtDlp && enableDownloads.value ? [['download', t('Downloads.Download')]] : []),
+  ['disabled', t('Settings.Player Settings.Swipe Gestures.Disabled'), ['fas', 'xmark']],
+  ['addToPlaylist', t('User Playlists.Add to Playlist'), ['fac', 'playlist-add']],
+  ['history', t('Video.Mark As Watched'), ['fas', 'eye']],
+  ['markAsFullySeen', t('Video.Mark As Fully Watched'), ['fas', 'flag-checkered']],
+  ['quickBookmark', t('Tab Organizer.Icon Labels.Bookmark'), ['far', 'bookmark']],
+  ['addToQueue', t('Video.Add to Queue'), ['fas', 'add-to-queue']],
+  ['playNext', t('Video.Play Next'), ['fas', 'play-next']],
+  ['copyYoutube', t('Video.Copy YouTube Link'), ['fas', 'link']],
+  ...(IS_CAPACITOR ? [['share', t('Share.Share Link'), ['fas', 'share-nodes']]] : []),
+  ...(supportsYtDlp && enableDownloads.value ? [['download', t('Downloads.Download'), ['fas', 'download']]] : []),
 ])
-function getThumbnailSwipeIcon(action) {
-  return {
-    addToPlaylist: ['fac', 'playlist-add'],
-    history: ['fas', 'eye'],
-    markAsFullySeen: ['fas', 'flag-checkered'],
-    quickBookmark: ['far', 'bookmark'],
-    addToQueue: ['fas', 'add-to-queue'],
-    playNext: ['fas', 'play-next'],
-    copyYoutube: ['fas', 'link'],
-    share: ['fas', 'share-nodes'],
-    download: ['fas', 'download'],
-  }[getThumbnailSwipeValue(action)] ?? ['fas', 'xmark']
-}
 
 const thumbnailSwipeActionValues = computed(() => thumbnailSwipeActions.value.map(([value]) => value))
 const thumbnailSwipeActionNames = computed(() => thumbnailSwipeActions.value.map(([, name]) => name))
-const thumbnailSwipeActionIcons = computed(() => thumbnailSwipeActionValues.value.map(getThumbnailSwipeIcon))
+const thumbnailSwipeActionIcons = computed(() => thumbnailSwipeActions.value.map(([, , icon]) => icon))
 
 function getThumbnailSwipeValue(action) {
   return thumbnailSwipeActionValues.value.includes(action) ? action : 'disabled'

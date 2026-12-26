@@ -256,23 +256,6 @@
                   class="chatMessage"
                   dir="auto"
                 />
-                <p
-                  v-if="chatTranslations.get(comment.id)?.status === 'loading' && (!comment.deleted || revealedComments.has(comment.id))"
-                  class="chatTranslation superChatTranslation"
-                  role="status"
-                >
-                  {{ t('Video.Translating Chat Message') }}
-                </p>
-                <p
-                  v-else-if="chatTranslations.get(comment.id)?.status === 'shown' && (!comment.deleted || revealedComments.has(comment.id))"
-                  class="chatTranslation superChatTranslation"
-                  dir="auto"
-                >
-                  <FtIcon
-                    class="chatTranslationIcon"
-                    :icon="['fas', 'language']"
-                  />{{ chatTranslations.get(comment.id).text }}
-                </p>
               </template>
               <template
                 v-else
@@ -340,16 +323,20 @@
                     class="chatMessage"
                   />
                 </p>
+              </template>
+              <template v-if="chatTranslations.has(comment.id) && (!comment.deleted || revealedComments.has(comment.id))">
                 <p
-                  v-if="chatTranslations.get(comment.id)?.status === 'loading' && (!comment.deleted || revealedComments.has(comment.id))"
+                  v-if="chatTranslations.get(comment.id).status === 'loading'"
                   class="chatTranslation"
+                  :class="{ superChatTranslation: comment.superChat }"
                   role="status"
                 >
                   {{ t('Video.Translating Chat Message') }}
                 </p>
                 <p
-                  v-else-if="chatTranslations.get(comment.id)?.status === 'shown' && (!comment.deleted || revealedComments.has(comment.id))"
+                  v-else-if="chatTranslations.get(comment.id).status === 'shown'"
                   class="chatTranslation"
+                  :class="{ superChatTranslation: comment.superChat }"
                   dir="auto"
                 >
                   <FtIcon
