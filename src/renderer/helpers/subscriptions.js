@@ -504,7 +504,7 @@ function getRefreshedSubscriptionChannels(profile, feed, channelIds) {
  * as without subscriptions, the refresh only completes instead of starting,
  * which would show its progress and, on Android, its notification for nothing.
  * @param {'videos' | 'shorts' | 'live' | 'posts'} feed
- * @param {{ t: (key: string, named?: Record<string, unknown>, plural?: number) => string, channelIds?: string[] | null, automatic?: boolean }} options
+ * @param {{ t: (key: string, named?: Record<string, unknown>, plural?: number) => string, channelIds?: string[] | null, showStartToast?: boolean, automatic?: boolean }} options
  * @returns {Promise<[] | null>} null when it was cancelled or could not start
  */
 export function refreshSubscriptionFeedFromRemote(feed, options) {
@@ -1421,11 +1421,11 @@ async function refreshChannelPosts(channel, backend, subscriptionUpdates) {
 
 /**
  * @param {'videos' | 'shorts' | 'live' | 'posts'} feed
- * @param {{ t: (key: string, named?: Record<string, unknown>) => string, automatic?: boolean }} options
+ * @param {{ t: (key: string, named?: Record<string, unknown>) => string, showStartToast?: boolean, automatic?: boolean }} options
  * @param {{ _id: string }} activeProfile
  * @param {{ id: string }[]} requestedChannels
  */
-async function refreshSubscriptionFeedUnlocked(feed, { t, automatic = false }, activeProfile, requestedChannels) {
+async function refreshSubscriptionFeedUnlocked(feed, { t, showStartToast = false, automatic = false }, activeProfile, requestedChannels) {
   const complete = () => {
     completeSubscriptionRefresh(feed, activeProfile._id)
     // Channels whose uploads were fetched recently can still be due
@@ -1446,7 +1446,7 @@ async function refreshSubscriptionFeedUnlocked(feed, { t, automatic = false }, a
   store.commit('setSubscriptionFeedRefreshInProgress', true)
   setSubscriptionRefreshProgress(0)
 
-  if (automatic && shouldShowProgressStartToast(store.getters.getEffectiveShowProgressBarToast)) {
+  if (showStartToast && shouldShowProgressStartToast(store.getters.getEffectiveShowProgressBarToast)) {
     showToastOnAllTabs(getSubscriptionRefreshTitle(feed, t), AUTO_REFRESH_TOAST_DURATION, ['fas', 'arrows-rotate'])
   }
 

@@ -359,7 +359,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
             }
           }
           cancelledSubscriptionAutoRefreshKeys.delete(key)
-          const result = await refreshSubscriptionFeedFromRemote(tab, { t, automatic: true })
+          const result = await refreshSubscriptionFeedFromRemote(tab, { t, showStartToast: true, automatic: true })
           const wasCancelled = cancelledSubscriptionAutoRefreshKeys.delete(key)
 
           if (result === null) {
