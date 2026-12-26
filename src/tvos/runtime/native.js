@@ -5,11 +5,12 @@
 
 /**
  * @typedef {object} NativeRequest
- * @property {number} id
+ * @property {number | string} id
  * @property {string} method
  * @property {string} url
  * @property {[string, string][]} headers
  * @property {string} redirect `follow`, `manual` or `error`
+ * @property {number} [timeout] the longest wait for more data in milliseconds, 30 seconds by default
  */
 
 /**
@@ -24,7 +25,7 @@
 /**
  * @typedef {object} NativeHost
  * @property {(request: NativeRequest, body: Uint8Array | null, callback: (error: string | null, head: NativeResponseHead, body: Uint8Array) => void) => void} request
- * @property {(id: number) => void} cancelRequest
+ * @property {(id: number | string) => void} cancelRequest
  * @property {(milliseconds: number, callback: () => void) => number} setTimer
  * @property {(id: number) => void} clearTimer
  * @property {(length: number) => Uint8Array} randomBytes

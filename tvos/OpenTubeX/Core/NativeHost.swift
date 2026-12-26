@@ -16,9 +16,9 @@ final class NativeHost: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     private let files: CoreFiles
     private var timers: [Int: DispatchWorkItem] = [:]
     private var nextTimer = 1
-    private var requests: [Int: URLSessionTask] = [:]
+    private var requests: [String: URLSessionTask] = [:]
     /// The `redirect` mode of each request, by task.
-    private var redirectModes: [Int: String] = [:]
+    private var redirectModes: [String: String] = [:]
     private let logger = Logger(subsystem: "org.opentubex.tv", category: "core")
     private lazy var session: URLSession = {
         // Like the other apps' API requests: no cookies or cache, so YouTube never
@@ -28,7 +28,6 @@ final class NativeHost: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
         configuration.httpCookieAcceptPolicy = .never
         configuration.urlCache = nil
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
-        configuration.timeoutIntervalForRequest = 30
         return URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
     }()
 
@@ -93,7 +92,7 @@ final class NativeHost: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
             self?.request(request, body: body, callback: callback)
         }
         set("request", request)
-        let cancelRequest: @convention(block) (Int) -> Void = { [weak self] id in
+        let cancelRequest: @convention(block) (String) -> Void = { [weak self] id in
             self?.redirectModes.removeValue(forKey: id)
             self?.requests.removeValue(forKey: id)?.cancel()
         }
@@ -355,15 +354,18 @@ final class NativeHost: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     // MARK: HTTP
 
     private func request(_ request: JSValue, body: JSValue, callback: JSValue) {
-        guard let id = request.objectForKeyedSubscript("id")?.toNumber()?.intValue,
+        guard let id = request.objectForKeyedSubscript("id")?.toString(),
               let raw = request.objectForKeyedSubscript("url")?.toString(), let url = URL(string: raw),
               ["https", "http"].contains(url.scheme?.lowercased()) else {
             callback.call(withArguments: ["Invalid request", NSNull(), NSNull()])
             return
         }
-        var urlRequest = URLRequest(url: url)
+        var urlRequest = URLRequest(url: url, timeoutInterval: 30)
         urlRequest.httpMethod = request.objectForKeyedSubscript("method")?.toString() ?? "GET"
         urlRequest.httpShouldHandleCookies = false
+        if let timeout = request.objectForKeyedSubscript("timeout"), timeout.isNumber {
+            urlRequest.timeoutInterval = timeout.toDouble() / 1000
+        }
         for pair in request.objectForKeyedSubscript("headers")?.toArray() ?? [] {
             guard let pair = pair as? [Any], pair.count == 2, let name = pair[0] as? String, let value = pair[1] as? String else { continue }
             urlRequest.addValue(value, forHTTPHeaderField: name)
@@ -397,7 +399,7 @@ final class NativeHost: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
                 callback.call(withArguments: [NSNull(), head, self.bytes(data ?? Data())])
             }
         }
-        task.taskDescription = String(id)
+        task.taskDescription = id
         requests[id] = task
         redirectModes[id] = request.objectForKeyedSubscript("redirect")?.toString() ?? "follow"
         task.resume()
@@ -406,7 +408,7 @@ final class NativeHost: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
         queue.async {
-            let mode = task.taskDescription.flatMap(Int.init).flatMap { self.redirectModes[$0] } ?? "follow"
+            let mode = task.taskDescription.flatMap { self.redirectModes[$0] } ?? "follow"
             switch mode {
             // The response then is the redirect itself, which fetch's `manual` mode returns.
             case "manual": completionHandler(nil)

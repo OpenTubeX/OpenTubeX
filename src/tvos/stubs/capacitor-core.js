@@ -68,6 +68,7 @@ globalThis.__opentubexPluginEvent = (plugin, event, data) => {
  * @returns {any}
  */
 export function registerPlugin(name, _implementations) {
+  if (name === 'IOSHttp') return IOSHttp
   return new Proxy({}, {
     get(target, property) {
       if (typeof property === 'symbol' || property === 'then') return undefined
@@ -98,12 +99,31 @@ export const Capacitor = {
   convertFileSrc: path => path,
 }
 
-const Http = registerPlugin('IOSHttp')
-
-export const CapacitorHttp = {
+/**
+ * The iOS app's plugin for API requests, for `capacitor-http.js`, which follows
+ * the redirects itself. The core only asks for text.
+ */
+const IOSHttp = {
   /** @param {any} options */
-  request: options => Http.request({ ...options, requestId: crypto.randomUUID() }),
+  request: ({ requestId, method, url, headers, data, connectTimeout }) => new Promise((resolve, reject) => {
+    native.request({
+      id: requestId,
+      method,
+      url,
+      headers: Object.entries(headers),
+      redirect: 'manual',
+      timeout: connectTimeout,
+    }, data === undefined ? null : native.encodeUtf8(data), (error, head, body) => {
+      if (error) reject(new CapacitorException(error))
+      else resolve({ status: head.status, headers: Object.fromEntries(head.headers), url: head.url, data: native.decodeUtf8(body, false) })
+    })
+  }),
+  /** @param {{ requestId: string }} options */
+  abort: async ({ requestId }) => native.cancelRequest(requestId),
 }
+
+// Only the interface's images use it.
+export const CapacitorHttp = {}
 
 // Plugins' web implementations extend this, and registerPlugin never loads them.
 export class WebPlugin {}

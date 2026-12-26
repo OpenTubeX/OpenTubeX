@@ -1,5 +1,6 @@
 import CryptoKit
 import JavaScriptCore
+import Network
 import XCTest
 @testable import OpenTubeX
 
@@ -80,6 +81,67 @@ final class NativeHostTests: XCTestCase {
         let compressed = try Zlib.compress(text)
         XCTAssertLessThan(compressed.count, text.count / 10)
         XCTAssertEqual(try Zlib.decompress(compressed), text)
+    }
+
+    /// A new connection takes longer, and a cookie would let YouTube recognize a returning visitor.
+    @MainActor
+    func testReusesOneConnectionWithoutKeepingCookies() async throws {
+        let queue = DispatchQueue(label: "native-request-test")
+        var connections = 0
+        var requests: [String] = []
+        let parameters = NWParameters.tcp
+        parameters.requiredInterfaceType = .loopback
+        let listener = try NWListener(using: parameters)
+        listener.newConnectionHandler = { connection in
+            connections += 1
+            connection.start(queue: queue)
+            func receive(_ received: Data = Data()) {
+                connection.receive(minimumIncompleteLength: 1, maximumLength: 8192) { data, _, _, _ in
+                    guard let data else { connection.cancel(); return }
+                    let request = String(decoding: received + data, as: UTF8.self)
+                    guard request.hasSuffix("\r\n\r\n") else { receive(received + data); return }
+                    requests.append(request)
+                    let status = request.contains(" /redirect ") ? "302 Found\r\nLocation: /target" : "200 OK"
+                    connection.send(content: Data("HTTP/1.1 \(status)\r\nSet-Cookie: visitor=known; Path=/\r\nContent-Length: 2\r\n\r\nok".utf8),
+                                    completion: .contentProcessed { _ in receive() })
+                }
+            }
+            receive()
+        }
+        let ready = expectation(description: "Server ready")
+        listener.stateUpdateHandler = { if case .ready = $0 { ready.fulfill() } }
+        listener.start(queue: queue)
+        defer { listener.cancel() }
+        await fulfillment(of: [ready], timeout: 30)
+        let base = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)"
+
+        let finished = expectation(description: "Requests finished")
+        let finish: @convention(block) (String) -> Void = { results in
+            XCTAssertEqual(results, "302 ok,200 ok,302 ok,200 ok,302 ok,200 ok")
+            finished.fulfill()
+        }
+        context.setObject(finish, forKeyedSubscript: "finish" as NSString)
+        _ = evaluate("""
+            const results = []
+            const next = () => {
+              if (results.length === 6) return finish(results.join())
+              native.request({
+                id: `request ${results.length}`, method: 'GET', url: '\(base)/redirect', headers: [], timeout: 20000,
+                redirect: results.length % 2 === 0 ? 'manual' : 'follow',
+              }, null, (error, head, body) => {
+                results.push(error ?? `${head.status} ${native.decodeUtf8(body, false)}`)
+                next()
+              })
+            }
+            next()
+            """)
+        await fulfillment(of: [finished], timeout: 60)
+
+        queue.sync {
+            XCTAssertEqual(requests.count, 9)
+            XCTAssertFalse(requests.contains { $0.lowercased().contains("cookie:") })
+            XCTAssertEqual(connections, 1)
+        }
     }
 
     func testStoresCoreAndLibraryDataInCachesDirectory() throws {

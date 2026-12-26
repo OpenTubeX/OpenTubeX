@@ -40,7 +40,7 @@ export function createTvosCore({
     write: (name, contents) => fs.writeFileSync(filePath(name), contents),
     remove: name => fs.rmSync(filePath(name), { force: true }),
   }
-  const plugins = createPlugins({ dataDirectory, fetch })
+  const plugins = createPlugins(dataDirectory)
   const { context, dispose } = createScriptContext({ bundle, files, plugins, log, fetch, staticDirectory: path.join(path.dirname(bundle), 'static') })
   return {
     context,
@@ -129,7 +129,7 @@ export function createNativeHost({ files, plugins = {}, log = () => {}, fetch = 
             headers: request.headers,
             body: body ? bytesOf(body) : undefined,
             redirect: request.redirect,
-            signal: controller.signal,
+            signal: AbortSignal.any([controller.signal, AbortSignal.timeout(request.timeout ?? 30000)]),
           })
           const bytes = new Uint8Array(await response.arrayBuffer())
           requests.delete(request.id)
@@ -217,10 +217,9 @@ export function createNativeHost({ files, plugins = {}, log = () => {}, fetch = 
 
 /**
  * The native plugins of the app, see tvos/OpenTubeX/Core/NativePlugins.swift.
- * @param {{ dataDirectory: string, fetch: typeof globalThis.fetch }} options
+ * @param {string} dataDirectory
  */
-function createPlugins({ dataDirectory, fetch }) {
-  const requests = new Map()
+function createPlugins(dataDirectory) {
   const databases = new Map()
   const database = name => {
     if (typeof name !== 'string' || !/^[a-z0-9-]+$/.test(name)) throw new Error('Invalid library name')
@@ -260,37 +259,6 @@ function createPlugins({ dataDirectory, fetch }) {
         }),
       }),
     },
-    IOSHttp: {
-      async request({ requestId, url, method = 'GET', headers = {}, data, responseType, disableRedirects, connectTimeout = 30000 }) {
-        const controller = new AbortController()
-        requests.set(requestId, controller)
-        const timer = setTimeout(() => controller.abort(new Error('The request timed out.')), connectTimeout)
-        try {
-          const response = await fetch(url, {
-            method,
-            headers,
-            body: data,
-            redirect: disableRedirects ? 'manual' : 'follow',
-            signal: controller.signal,
-          })
-          const bytes = Buffer.from(await response.arrayBuffer())
-          return {
-            status: response.status,
-            headers: Object.fromEntries(response.headers),
-            url: response.url,
-            data: responseType === 'arraybuffer' || responseType === 'blob' ? bytes.toString('base64') : bytes.toString('utf8'),
-          }
-        } catch (error) {
-          throw new Error(controller.signal.aborted ? 'cancelled' : `Failed to fetch: ${error.cause ?? error}`, { cause: error })
-        } finally {
-          clearTimeout(timer)
-          requests.delete(requestId)
-        }
-      },
-      abort({ requestId }) {
-        requests.get(requestId)?.abort()
-      },
-    },
     LibraryDatabase: {
       execute({ name, statements, transaction = false }) {
         const db = database(name)
@@ -319,7 +287,6 @@ function createPlugins({ dataDirectory, fetch }) {
       },
     },
     dispose() {
-      for (const request of requests.values()) request.abort()
       for (const db of databases.values()) db.close()
     },
   }
