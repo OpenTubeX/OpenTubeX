@@ -246,7 +246,7 @@ test('portrait resize limits apply to the longest edge', () => {
   const portrait = { left: 16, top: 16, width: 202.5, height: 360, dock: 'left' }
   for (const [pointerX, expectedHeight] of [[16, 240], [1000, 560]]) {
     const resized = resizeScrollMiniPlayerFromCorner(
-      portrait, 'bottom-right', pointerX, 0, getViewportInsets(), 9 / 16
+      portrait, 'bottom-right', pointerX, getViewportInsets(), 9 / 16
     )
     assert.equal(resized.height, expectedHeight)
     const landscape = reanchorScrollMiniPlayerRect(resized)

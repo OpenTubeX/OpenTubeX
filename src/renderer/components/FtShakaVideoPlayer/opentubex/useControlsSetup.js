@@ -171,8 +171,7 @@ export function useControlsSetup({
     abRepeat.refreshAbRepeatMarkers()
     timestampNotes.refreshTimestampNoteMarkers()
 
-    seekBarPreview.setupChapterPreview()
-    seekBarPreview.setupSeekBarTooltip()
+    seekBarPreview.setupSeekBarPreview()
     popularityGraph.refreshPopularityGraph()
 
     const fullscreenButton = controlsContainer.querySelector('.shaka-fullscreen-button')

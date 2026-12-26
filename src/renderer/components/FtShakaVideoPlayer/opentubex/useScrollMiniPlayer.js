@@ -1698,7 +1698,6 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
         startRect,
         /** @type {'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'} */ (corner),
         edgeX + event.clientX - startX,
-        event.clientY,
         insets,
         scrollMiniVideoAspectRatio.value
       )

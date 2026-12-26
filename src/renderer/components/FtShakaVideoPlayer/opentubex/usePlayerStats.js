@@ -37,40 +37,19 @@ export function usePlayerStats({ props, video, hasLoaded, getPlayer, videoGeomet
   }))
 
   function gatherInitialStatsValues() {
-    /** @type {HTMLVideoElement} */
-    const video_ = video.value
+    stats.volume = (video.value.volume * 100).toFixed(1)
+    updateLegacyQualityStats(activeLegacyFormat.value)
 
-    stats.volume = (video_.volume * 100).toFixed(1)
-
-    if (props.format === 'legacy') {
-      updateLegacyQualityStats(activeLegacyFormat.value)
-    }
-
-    if (!hasLoaded.value) {
-      getPlayer().addEventListener('loaded', () => {
-        if (showStats.value) {
-          if (props.format !== 'legacy') {
-            updateQualityStats({
-              newTrack: getPlayer().getVariantTracks().find(track => track.active)
-            })
-          }
-
-          updateStats()
-        }
-      }, {
-        once: true
-      })
-
-      return
-    }
-
-    if (props.format !== 'legacy') {
+    const gather = () => {
+      if (!showStats.value) return
       updateQualityStats({
         newTrack: getPlayer().getVariantTracks().find(track => track.active)
       })
+      updateStats()
     }
 
-    updateStats()
+    if (hasLoaded.value) gather()
+    else getPlayer().addEventListener('loaded', gather, { once: true })
   }
 
   /**
@@ -176,19 +155,11 @@ export function usePlayerStats({ props, video, hasLoaded, getPlayer, videoGeomet
     stats.buffered = ((bufferedSeconds / duration) * 100).toFixed(2)
   }
 
-  watch(showStats, (newValue) => {
-    if (newValue) {
-      // for abr changes/auto quality
-      getPlayer().addEventListener('adaptation', updateQualityStats)
-
-      // for manual changes e.g. in quality selector
-      getPlayer().addEventListener('variantchanged', updateQualityStats)
-    } else {
-      // for abr changes/auto quality
-      getPlayer().removeEventListener('adaptation', updateQualityStats)
-
-      // for manual changes e.g. in quality selector
-      getPlayer().removeEventListener('variantchanged', updateQualityStats)
+  watch(showStats, (shown) => {
+    // Changes by the automatic quality and manual ones, e.g. in the quality selector
+    for (const type of ['adaptation', 'variantchanged']) {
+      if (shown) getPlayer().addEventListener(type, updateQualityStats)
+      else getPlayer().removeEventListener(type, updateQualityStats)
     }
   })
 
