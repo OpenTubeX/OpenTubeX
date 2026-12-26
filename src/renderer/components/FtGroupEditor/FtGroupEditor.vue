@@ -195,7 +195,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtAutoLoadNextPageWrapper from '../FtAutoLoadNextPageWrapper.vue'
@@ -208,6 +208,7 @@ import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 
 import { useListPagination } from '../../composables/useListPagination'
+import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { GROUP_ICONS, MAX_EMOJI_LENGTH, getGroupIconProp } from '../../helpers/groups'
 import { getTabGroupIconLabels } from '../../helpers/tabGroupIconLabels'
 import { defineSearchFields, filterBySearch } from '../../helpers/localSearch'
@@ -355,19 +356,10 @@ const deleteButton = useTemplateRef('deleteButton')
 const phoneOptionsRef = useTemplateRef('phoneOptionsRef')
 
 // Phones, also when turned sideways, move the options into the scroller.
-const compactLayoutQuery = window.matchMedia('(max-width: 680px), (orientation: landscape) and (max-height: 600px)')
-const isCompactLayout = ref(compactLayoutQuery.matches)
-function updateCompactLayout(event) {
-  isCompactLayout.value = event.matches
-}
+const isCompactLayout = usePhoneLayout('(max-width: 680px), (orientation: landscape) and (max-height: 600px)')
 
 onMounted(() => {
-  compactLayoutQuery.addEventListener('change', updateCompactLayout)
   nextTick(() => nameInput.value?.focus())
-})
-
-onBeforeUnmount(() => {
-  compactLayoutQuery.removeEventListener('change', updateCompactLayout)
 })
 
 async function save() {

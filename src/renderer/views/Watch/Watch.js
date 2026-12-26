@@ -8,7 +8,7 @@ import WatchVideoStats from '../../components/WatchVideoStats/WatchVideoStats.vu
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useOwnRoute } from '../../composables/useOwnRoute'
 import { usePanelSize } from '../../composables/usePanelSize'
-import { holdRootClass } from '../../helpers/rootClasses'
+import { useRootClass } from '../../helpers/rootClasses'
 import {
   connectionEvents,
   initializeNetworkRecovery,
@@ -1005,17 +1005,6 @@ export default defineComponent({
       // Unloading this tab under memory pressure would stop the cast.
       keepTabLoaded(this.tabId, 'casting', active)
     },
-    // Ambient light extends past the layout, so the app clips its overflow.
-    ambientModeActive: {
-      handler(active) {
-        if (active && !this.releaseAmbientModeClass) this.releaseAmbientModeClass = holdRootClass('appAmbientMode')
-        else if (!active && this.releaseAmbientModeClass) {
-          this.releaseAmbientModeClass()
-          this.releaseAmbientModeClass = null
-        }
-      },
-      immediate: true
-    },
     downloadAvailable(available) {
       if (!available) this.showDownloadPrompt = false
     },
@@ -1273,6 +1262,8 @@ export default defineComponent({
     },
   },
   created: function () {
+    // Ambient light extends past the layout, so the app clips its overflow.
+    useRootClass('appAmbientMode', () => this.ambientModeActive)
     /** @type {ReturnType<typeof createPlaybackStartGate> | null} */
     this.playbackStartGate = null
     /**
@@ -1420,8 +1411,6 @@ export default defineComponent({
     this.releasePlaybackStartup?.()
     clearTimeout(this.secondaryContentTimer)
     keepTabLoaded(this.tabId, 'casting', false)
-    this.releaseAmbientModeClass?.()
-    this.releaseAmbientModeClass = null
     connectionEvents.removeEventListener('change', this.handleDownloadConnectionChange)
     connectionEvents.removeEventListener('waiting', this.updateWaitingOrigins)
     clearTimeout(this.downloadedPlaybackFallbackTimer)
