@@ -687,7 +687,6 @@
       border: 0;
       color: inherit;
       background: transparent;
-      cursor: pointer;
       font: inherit;
       text-decoration: none;
       text-shadow: 0 1px 2px #000, 0 2px 8px rgb(0 0 0 / 85%);
@@ -751,7 +750,6 @@
       border: 0;
       color: var(--primary-text-color);
       background: transparent;
-      cursor: pointer;
       font: inherit;
       flex: 0 0 auto;
       max-inline-size: 100%;
@@ -922,7 +920,6 @@
       border: 0;
       color: var(--primary-text-color);
       background-color: var(--side-nav-hover-color);
-      cursor: pointer;
       font-size: 19px;
       margin-block-start: 2px;
       overflow: hidden;
@@ -1324,7 +1321,9 @@
       }
 
       .shortsComponentAction :deep(.iconButton),
-      .shortsSoundThumbnail {
+      .shortsActionSkeleton span,
+      .shortsSoundThumbnail,
+      .shortsSkeletonSound {
         inline-size: 42px;
         block-size: 42px;
       }

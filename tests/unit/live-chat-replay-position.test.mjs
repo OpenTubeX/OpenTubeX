@@ -136,7 +136,7 @@ for (const playbackPosition of [null, 20, 23]) {
       await nextTick()
     }
 
-    resolveInfo({ livechat: {}, getLiveChat: () => chat.instance })
+    resolveInfo({ info: { livechat: {}, getLiveChat: () => chat.instance } })
     await loading
     assert.deepEqual(chat.seeks, [playbackPosition === 23 ? 23_000 : 20_900])
   })

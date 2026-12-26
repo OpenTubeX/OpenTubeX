@@ -120,7 +120,6 @@
                 :storyboard-src="source.storyboardSrc"
                 :chapters="chapters"
                 :current-chapter-index="currentChapterIndex"
-                :chapters-src="chaptersSrc"
                 :auto-open-chapters="autoOpenChapters"
                 :sidebar-chapters-open="showChapters"
                 :transcript-open="transcriptShown"
@@ -793,7 +792,7 @@ import { usePanelSize } from '../../composables/usePanelSize'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { mayBeBlockedProxy } from '../../helpers/proxyBlockHint'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
-import { buildChaptersVttFile, formatViewCount, getRelativeTimeFromDate, openInExternalPlayer as openInExternalPlayerHelper, showToast } from '../../helpers/utils'
+import { formatViewCount, getRelativeTimeFromDate, openInExternalPlayer as openInExternalPlayerHelper, showToast } from '../../helpers/utils'
 import {
   autoSaveChannelPreference,
   CHANNEL_PREFERENCE_TYPES,
@@ -1496,9 +1495,6 @@ const autoOpenChapters = computed(() => !process.env.IS_CAPACITOR && store.gette
 const downloadAvailable = computed(() => enableDownloads.value && Boolean(source.value) && !source.value.twitchSubOnlyVod &&
   !source.value.localFile)
 const currentChapterIndex = computed(() => chapters.value.findLastIndex(chapter => currentTime.value >= chapter.startSeconds))
-const chaptersSrc = computed(() => chapters.value.some(chapter => chapter.endSeconds !== null)
-  ? `data:text/vtt,${encodeURIComponent(buildChaptersVttFile(chapters.value.filter(chapter => chapter.endSeconds !== null)))}`
-  : '')
 const creatorName = computed(() => info.value?.channel || info.value?.uploader || '')
 const musicPlayerArtist = computed(() => metadata.value.artists?.join(', ') || creatorName.value)
 useMediaSessionMetadata(() => source.value && !errorMessage.value

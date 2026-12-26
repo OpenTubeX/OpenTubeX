@@ -75,8 +75,8 @@ test.describe('centered desktop header', { tag: '@scale' }, () => {
 })
 
 async function enablePhoneHeader(page) {
-  await page.evaluate(() => {
-    document.querySelector('.app').classList.add('capacitorTabs')
+  await keepAppClasses(page, 'capacitorTabs')
+  await page.evaluate(async () => {
     const seen = new Set()
     const visit = vnode => {
       if (!vnode || typeof vnode !== 'object' || seen.has(vnode)) return
@@ -89,6 +89,12 @@ async function enablePhoneHeader(page) {
       if (Array.isArray(vnode.dynamicChildren)) vnode.dynamicChildren.forEach(visit)
     }
     visit(document.querySelector('#app')._vnode)
+    // The header pins the search only in the phone apps and browsers, which it
+    // checks again once the setting changes.
+    const pinned = window.$store.getters.getAlwaysShowMobileSearchBar
+    window.$store.commit('setAlwaysShowMobileSearchBar', !pinned)
+    await new Promise(resolve => requestAnimationFrame(resolve))
+    window.$store.commit('setAlwaysShowMobileSearchBar', pinned)
   })
 }
 
@@ -311,6 +317,11 @@ test('always-visible phone search returns to its pill and persists', { tag: '@sc
   await page.keyboard.press('Escape')
   await expect(pill).toBeVisible()
   await page.reload()
+  await expect(page.locator('.navSearchButton')).toBeVisible()
+  // Desktop windows ignore the setting, however narrow they are.
+  await expect.poll(() => page.evaluate(() => window.$store.getters.getAlwaysShowMobileSearchBar)).toBe(true)
+  await expect(pill).toHaveCount(0)
+  await enablePhoneHeader(page)
   await expect(pill).toBeVisible()
   await page.evaluate(() => window.$store.commit('setHideSearchBar', true))
   await expect(pill).toHaveCount(0)

@@ -512,6 +512,7 @@ const playlistVideos = computed(() => items.value
     premiereDate: item.premiereDate,
     premiereTimestamp: item.premiereTimestamp,
     isMembersOnly: item.isMembersOnly,
+    ...(item.isMusic === true ? { isMusic: true } : {}),
   })))
 
 function saveToPlaylist() {

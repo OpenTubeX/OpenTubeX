@@ -35,7 +35,11 @@
             {{ channel.name }}
           </h3>
         </component>
-        <div class="infoLine">
+        <div
+          ref="metadataLine"
+          class="infoLine"
+          :class="{ metadataWrapped }"
+        >
           <span class="platformName">
             <FtIcon
               :icon="PLATFORM_ICONS[channel.platform] ?? ['fas', 'globe']"
@@ -61,7 +65,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
@@ -69,6 +73,7 @@ import FtRetryImage from '../FtRetryImage.vue'
 import PlatformFollowButton from '../PlatformFollowButton/PlatformFollowButton.vue'
 
 import store from '../../store/index'
+import { useMetadataWrapped } from '../../composables/useMetadataWrapped'
 import { formatSubscriberCount } from '../../helpers/utils'
 import { getPlatformChannelRoute, getPlatformName, PLATFORM_ICONS } from '../../../platforms/routes'
 
@@ -85,6 +90,7 @@ const props = defineProps({
 })
 
 const { t } = useI18n()
+const metadataWrapped = useMetadataWrapped(useTemplateRef('metadataLine'))
 
 const route = computed(() => getPlatformChannelRoute(props.channel.platform, props.channel.id))
 const hideChannelSubscriptions = computed(() => store.getters.getHideChannelSubscriptions)

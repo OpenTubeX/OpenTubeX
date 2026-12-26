@@ -4,6 +4,8 @@ import { applyAnimationSpeed } from '../../helpers/animationSpeed.js'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion.js'
 
 const EXPANDED_PLAYER_SELECTOR = '.ftVideoPlayer:is(.fullWindow, :fullscreen)'
+// The channel's settings scroll on their own. They only sit in the viewport in fullscreen.
+const CHANNEL_SETTINGS_SELECTOR = '.profileDropdown'
 
 /**
  * Closed menus stay in the document without a layout box.
@@ -129,8 +131,10 @@ export function createShortsFeedNavigation({
     // so the document only scrolls when the browser brings a focused or
     // clicked control in the player's overlay into view. The browser does the
     // same for an item of an open menu, such as the player's overflow menu.
+    // The wheel over the channel's settings scrolls the document at their end.
     const viewport = getViewport()
-    if (viewport?.querySelector(EXPANDED_PLAYER_SELECTOR) || (viewport && hasOpenMenu(viewport))) {
+    if (viewport?.querySelector(EXPANDED_PLAYER_SELECTOR) || (viewport && hasOpenMenu(viewport)) ||
+      document.querySelector(CHANNEL_SETTINGS_SELECTOR)) {
       lastWindowScrollY = scrollY
       resetDocumentScroll()
       return
@@ -168,6 +172,14 @@ export function createShortsFeedNavigation({
     }
   }
 
+  /**
+   * A scroll behind a full window player can report itself only after the
+   * player left, when it would count as a movement.
+   */
+  function discardCoveredScroll() {
+    if (isActive() && isPresented() && isTabSelected()) resetDocumentScroll()
+  }
+
   /** Tab scroll restoration on activation must not count as a scroll. */
   function resumeScrollTracking() {
     if (!isActive()) return
@@ -183,7 +195,7 @@ export function createShortsFeedNavigation({
   /** @param {Event} event */
   function isPanelEvent(event) {
     return Boolean(/** @type {Element | null} */ (event.target)?.closest?.(
-      '.shortsCommentsPanel, .shortsAuxPanel, .shaka-no-propagation'
+      `.shortsCommentsPanel, .shortsAuxPanel, .shaka-no-propagation, ${CHANNEL_SETTINGS_SELECTOR}`
     ))
   }
 
@@ -403,7 +415,7 @@ export function createShortsFeedNavigation({
       event.shiftKey ||
       ['INPUT', 'SELECT', 'TEXTAREA'].includes(target?.tagName ?? '') ||
       target?.isContentEditable ||
-      target?.closest?.('[role="dialog"], [role="menu"]')
+      target?.closest?.(`[role="dialog"], [role="menu"], ${CHANNEL_SETTINGS_SELECTOR}`)
     ) {
       return
     }
@@ -433,6 +445,7 @@ export function createShortsFeedNavigation({
     finishTransition,
     resetSwipe,
     followSwipe,
+    discardCoveredScroll,
     resumeScrollTracking,
     addListeners,
     removeListeners,

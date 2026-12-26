@@ -503,10 +503,9 @@ import { useAbRepeat } from './opentubex/useAbRepeat'
 import { useAdaptiveControlPanelLayout } from './opentubex/useAdaptiveControlPanelLayout'
 import { DOCKED_PANEL_CLOSE_ORDER } from './opentubex/dockedPanels'
 import { usePlayerPresentation } from './opentubex/usePlayerPresentation'
-import { usesMobilePlayer } from '../../helpers/mobilePlayer'
+import { isMobilePlayer, usesMobilePlayer } from '../../helpers/mobilePlayer'
 import { useAudioTracks } from './opentubex/useAudioTracks'
 import { useAutoPictureInPicture } from './opentubex/useAutoPictureInPicture'
-import { isMobilePlayer } from './opentubex/useMobileFullscreenGestures'
 import { HOLD_TO_UNLOCK_MS, useTouchControlsLock } from './opentubex/useTouchControlsLock'
 import { useScrollMiniPlayer } from './opentubex/useScrollMiniPlayer'
 import { useSecondaryCaptions } from './opentubex/useSecondaryCaptions'
@@ -717,10 +716,6 @@ const props = defineProps({
   chaptersKind: {
     type: String,
     default: 'chapters'
-  },
-  chaptersSrc: {
-    type: String,
-    default: ''
   },
   storyboardSrc: {
     type: String,
@@ -1099,6 +1094,7 @@ const emit = defineEmits([
   'sponsorblock-info-change',
   'toggle-shorts-metadata',
   'open-phone-panel',
+  'full-window-exit',
   'seeking',
   'seeked',
   'viewer-seek',
@@ -2272,6 +2268,7 @@ watch(presentation.fullWindowEnabled, enabled => {
   if (!enabled && !presentation.isNativeFullscreenActive()) {
     fullscreenPanels.rememberAndCloseDockedPanels()
   }
+  if (!enabled) emit('full-window-exit')
 })
 
 const thumbnails = useChapterThumbnails({ ...playerContext, chaptersOverlay })

@@ -79,4 +79,13 @@ watch(
 )
 </script>
 
-<style scoped src="./CommentSection.css" />
+<style scoped>
+.commentTranslation {
+  margin-block: 2px;
+  margin-inline-start: var(--comment-avatar-size, 60px);
+}
+
+.commentTranslation .commentTranslationButton {
+  max-inline-size: calc(100% - var(--comment-avatar-size, 60px));
+}
+</style>

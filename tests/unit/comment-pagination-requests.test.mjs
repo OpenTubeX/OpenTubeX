@@ -13,9 +13,10 @@ function slice(start, end) {
 }
 
 const handlers = [
+  slice('let commentLoadController', 'watch(() => props.commentsDisabled'),
   slice('function handleSortChange(', 'function handleFullscreenActionsFocusout('),
   slice('async function getCommentData()', '/** @typedef'),
-  slice('async function getCommentDataInvidious()', '/**\n * @param {number} index\n * @param {string | null} commentId\n * @param {string | null} replyTokenOverride')
+  slice('/** Shows that there are no comments', '/**\n * @param {number} index\n * @param {string | null} commentId\n * @param {string | null} replyTokenOverride')
 ].join('\n')
 
 function deferred() {
@@ -53,6 +54,8 @@ function createComments() {
     replyTokens: new Map(),
     loadingReplyIds: new Set(),
     collapsedReplyIds: new Set(),
+    AbortController,
+    onBeforeUnmount: () => {},
     setCommentData: comments => { state.commentData.value = comments },
     closeCommentMenus: () => {},
     resetCommentsScroll: () => {},

@@ -501,7 +501,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     if (group === 'Grid Columns') {
       return store.getters[item === 'Playlist Grid Columns' ? 'getPlaylistViewType' : 'getListType'] === 'grid'
     }
-    if (group === 'Thumbnail Swipe Gestures') return isCapacitor || phoneLayout
+    if (group === 'Thumbnail Swipe Gestures') return isCapacitor || phoneLayout || touchScreen
     if (group === 'Extra Thumbnail Action Button') return !isCapacitor && !phoneLayout
     // Other platforms play through yt-dlp
     if (group === 'Platforms You Use') return (usingElectron || isCapacitor) && !isLiteBuild
@@ -717,7 +717,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
   }
 
   if (sectionType === 'theme') {
-    if (group === 'Always Show Mobile Search Bar') return isCapacitor
+    if (group === 'Always Show Mobile Search Bar') return mobilePlayer
     // Mobile apps never blur behind dialogs and sheets, and have no scrollbar track to click.
     if (['Modal Backdrop', 'Click Scrollbar Track to Scroll'].includes(group)) return !isCapacitor
     if (isCapacitor && group === 'Show Progress as Notification') {
