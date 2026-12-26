@@ -45,7 +45,7 @@ test('sleep timer offers the current chapter and stops before the next one', asy
   await page.locator('.sleep-timer-button').click()
   await expect(slider).toHaveValue('45')
 
-  // Late chapters no longer rebuild the controls, so close the menu before reopening it.
+  // Late chapters do not rebuild the controls, so close the menu before reopening it.
   await page.keyboard.press('Escape')
   await expect(page.locator('.sleep-timer-button')).toBeHidden()
 

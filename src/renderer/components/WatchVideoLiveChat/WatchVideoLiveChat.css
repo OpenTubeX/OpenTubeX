@@ -132,9 +132,6 @@
   position: relative;
 }
 
-/* Header + body stack. Absolute positioning used to float the author above the
-   card and park the amount over the body; that collided with .comment's
-   two-column grid and spilled sideways (horizontal scrollbar in the dock). */
 .upperSuperChatMessage {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

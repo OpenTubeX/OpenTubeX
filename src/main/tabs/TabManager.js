@@ -843,10 +843,6 @@ export class TabManager {
     return tabInfo
   }
 
-  /**
-   * @param {object} [options]
-   * @returns {Promise<TabInfo>}
-   */
   /** The landing page of the window's active profile */
   async getLandingRoute() {
     return TabManager.getStoredLandingRoute(this.profileSettings ?? await getStoredStartupProfileSettings())
@@ -2487,9 +2483,6 @@ export class TabManager {
     }, STARTUP_TAB_MOUNT_DELAY_MS)
   }
 
-  /**
-   * @returns {object}
-   */
   /**
    * @param {{ historyForTabIds?: Set<string> | null, announcedAvatarUrls?: Map<string, string | null> | null }} [options]
    *   Which tabs the navigation history should be included for. Defaults to all

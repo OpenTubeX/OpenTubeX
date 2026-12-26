@@ -519,7 +519,7 @@
     gap: 12px 8px;
   }
 
-  /* Room for the refresh status (`fitRefreshStatus`), also without one, so that
+  /* Room for the refresh status, also without one, so that
      every feed keeps the tabs in the same place. The status is on the lines of
      the first column, with the buttons beside both of them. */
   .headerActions {

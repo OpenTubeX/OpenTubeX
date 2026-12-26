@@ -80,7 +80,6 @@ function keyOf(id) {
   return typeof id === 'string' || typeof id === 'number' ? id : `\u0001${model.serialize({ id })}`
 }
 
-/** Keys that lookups pass to SQLite as they are, which JSON keeps only for finite numbers. */
 // Below this, NeDB's own matcher is as fast
 const SET_MATCH_MIN_VALUES = 16
 
@@ -118,6 +117,7 @@ export function withSetMatching(query) {
   return rewritten
 }
 
+/** Keys that lookups pass to SQLite as they are, which JSON keeps only for finite numbers. */
 function isPrimitiveKey(value) {
   return typeof value === 'string' || Number.isFinite(value)
 }
