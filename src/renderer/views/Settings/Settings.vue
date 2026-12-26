@@ -46,7 +46,7 @@
               v-show="!hidden"
               :type="open ? 'button' : null"
               :class="crumbClass ?? (open ? 'settingsBreadcrumbParent' : 'settingsBreadcrumbLabel')"
-              @click="open?.()"
+              @click="open && open()"
             >
               <FtIcon
                 v-if="icon"
