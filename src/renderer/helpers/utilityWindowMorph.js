@@ -4,7 +4,6 @@ import { applyAnimationSpeed } from './animationSpeed'
 import { isReducedMotionEnabled } from './reducedMotion'
 import { withTimeoutFallback } from '../../sharedUtils'
 
-const MORPH_ANIMATION_ID = 'utility-window-morph'
 // Detached windows no longer report their animations, so keep them to cancel later.
 /** @type {WeakMap<HTMLElement, Animation>} */
 const morphAnimations = new WeakMap()
@@ -77,7 +76,6 @@ function playMorph(morph, element, reverse, done) {
   // Transform and opacity run on the compositor, so the morph stays smooth
   // while the main thread renders or tears down the window.
   const animation = element.animate(reverse ? [expanded, collapsed] : [collapsed, expanded], {
-    id: MORPH_ANIMATION_ID,
     duration: 260,
     easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
     // A closing window must stay collapsed until Vue removes it.

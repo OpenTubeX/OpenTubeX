@@ -257,7 +257,6 @@ android {
             // the nightly signing key is public.
             applicationIdSuffix ".dev${liteIdSuffix}"
             resValue "string", "app_name", "OpenTubeX Dev${liteName}"
-            resValue "string", "title_activity_main", "OpenTubeX Dev${liteName}"
             signingConfig signingConfigs.nightly
         }
         release {
@@ -270,7 +269,6 @@ android {
                 proguardFiles 'proguard-lite.pro'
                 applicationIdSuffix liteIdSuffix
                 resValue "string", "app_name", "OpenTubeX Lite"
-                resValue "string", "title_activity_main", "OpenTubeX Lite"
             }
             if (releaseSigningConfigured && !unsignedRelease) {
                 signingConfig signingConfigs.production
@@ -280,7 +278,6 @@ android {
             initWith release
             applicationIdSuffix ".nightly${liteIdSuffix}"
             resValue "string", "app_name", "OpenTubeX Nightly${liteName}"
-            resValue "string", "title_activity_main", "OpenTubeX Nightly${liteName}"
             signingConfig signingConfigs.nightly
             matchingFallbacks = ['release']
         }
@@ -300,7 +297,6 @@ dependencies {
     implementation "androidx.documentfile:documentfile:1.1.0"
     implementation "androidx.sqlite:sqlite-bundled:2.7.1"
     testImplementation "org.json:json:20261213"
-    implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:${rootProject.ext.androidxAppCompatVersion}"
     implementation "androidx.biometric:biometric:1.4.0"
     implementation "androidx.coordinatorlayout:coordinatorlayout:${rootProject.ext.androidxCoordinatorLayoutVersion}"

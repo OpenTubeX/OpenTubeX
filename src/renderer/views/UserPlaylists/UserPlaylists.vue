@@ -132,7 +132,7 @@
             class="playlistActionButton"
             :label="t('Cancel')"
             :icon="['fas', 'xmark']"
-            @click="cancelPlaylistRepair"
+            @click="cancelMetadataRepair"
           />
           <FtButton
             v-else
@@ -317,8 +317,8 @@ import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vu
 
 import store from '../../store/index'
 import { needsPlaylistRepair } from '../../../playlistRepair'
-import { metadataRepairBusy, repairCookiesConfigured } from '../../helpers/historyRepair'
-import { playlistRepairState, startPlaylistRepair, cancelPlaylistRepair } from '../../helpers/playlistRepair'
+import { cancelMetadataRepair, metadataRepairBusy, repairCookiesConfigured } from '../../helpers/historyRepair'
+import { playlistRepairState, startPlaylistRepair } from '../../helpers/playlistRepair'
 import { cancelPlaylistBookmarkRefresh, playlistBookmarkRefreshState, refreshPlaylistBookmarks } from '../../helpers/playlistBookmarkRefresh'
 import { getConfiguredKeyboardShortcuts } from '../../../constants'
 

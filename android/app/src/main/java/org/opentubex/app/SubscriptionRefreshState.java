@@ -5,83 +5,61 @@ import java.util.List;
 import java.util.function.Consumer;
 
 final class SubscriptionRefreshState {
-    static final class Snapshot {
-        final String token;
-        final String title;
-        final String cancelLabel;
-        final int progress;
+    record Snapshot(String token, String title, String cancelLabel, int progress) {}
 
-        Snapshot(String token, String title, String cancelLabel, int progress) {
-            this.token = token;
-            this.title = title;
-            this.cancelLabel = cancelLabel;
-            this.progress = progress;
-        }
-    }
-
-    private String token;
-    private String title;
-    private String cancelLabel;
-    private int progress;
-    private final SubscriptionRefreshNotificationProgress notificationProgress =
-        new SubscriptionRefreshNotificationProgress();
+    private Snapshot current;
+    private int notifiedProgress;
     private final List<Consumer<Boolean>> activeListeners = new ArrayList<>();
 
     synchronized void observeActive(Consumer<Boolean> listener) {
         activeListeners.add(listener);
-        listener.accept(token != null);
+        listener.accept(current != null);
     }
 
     synchronized void removeActiveListener(Consumer<Boolean> listener) {
         activeListeners.remove(listener);
     }
 
-    synchronized void begin(String nextToken, String nextTitle, String nextCancelLabel) {
-        token = nextToken;
-        title = nextTitle;
-        cancelLabel = nextCancelLabel;
-        progress = 0;
-        notificationProgress.reset();
+    synchronized void begin(String token, String title, String cancelLabel) {
+        show(new Snapshot(token, title, cancelLabel, 0));
         for (Consumer<Boolean> listener : new ArrayList<>(activeListeners)) listener.accept(true);
     }
 
-    synchronized Snapshot nextFeed(String expectedToken, String nextTitle, String nextCancelLabel) {
+    synchronized Snapshot nextFeed(String expectedToken, String title, String cancelLabel) {
         if (!isCurrent(expectedToken)) return null;
-        title = nextTitle;
-        cancelLabel = nextCancelLabel;
-        progress = 0;
-        notificationProgress.reset();
-        return snapshot(expectedToken);
+        show(new Snapshot(expectedToken, title, cancelLabel, 0));
+        return current;
     }
 
-    synchronized boolean update(String expectedToken, int nextProgress) {
+    synchronized boolean update(String expectedToken, int progress) {
         if (!isCurrent(expectedToken)) return false;
-        progress = Math.max(0, Math.min(100, nextProgress));
+        current = new Snapshot(current.token, current.title, current.cancelLabel, Math.max(0, Math.min(100, progress)));
         return true;
     }
 
     synchronized Snapshot snapshot(String expectedToken) {
-        if (!isCurrent(expectedToken)) return null;
-        return new Snapshot(token, title, cancelLabel, progress);
+        return isCurrent(expectedToken) ? current : null;
     }
 
     synchronized Snapshot takeNotificationSnapshot(String expectedToken) {
-        if (!isCurrent(expectedToken) || !notificationProgress.advanceTo(progress)) return null;
-        return new Snapshot(token, title, cancelLabel, progress);
+        if (!isCurrent(expectedToken) || notifiedProgress == current.progress) return null;
+        notifiedProgress = current.progress;
+        return current;
     }
 
     synchronized boolean finish(String expectedToken) {
         if (!isCurrent(expectedToken)) return false;
-        token = null;
-        title = null;
-        cancelLabel = null;
-        progress = 0;
-        notificationProgress.reset();
+        show(null);
         for (Consumer<Boolean> listener : new ArrayList<>(activeListeners)) listener.accept(false);
         return true;
     }
 
+    private void show(Snapshot next) {
+        current = next;
+        notifiedProgress = 0;
+    }
+
     private boolean isCurrent(String expectedToken) {
-        return token != null && token.equals(expectedToken);
+        return current != null && current.token.equals(expectedToken);
     }
 }

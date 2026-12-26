@@ -137,8 +137,6 @@ function requestDatastore(channel, action, data, { scope = null, replacesState =
 const datastoreRequests = channel => (action, data, options) => requestDatastore(channel, action, data, options)
 
 let currentUpdateSearchInputTextListener
-/** @type {(() => void) | undefined} */
-let removeCurrentYtDlpBinaryDownloadProgressListener
 const castProgressListeners = new Map()
 
 /**
@@ -657,10 +655,7 @@ export default {
     return ipcRenderer.invoke(IpcChannels.CHOOSE_DEFAULT_FOLDER)
   },
 
-  /**
-   * Picks and saves the IP block recovery script.
-   * @returns {Promise<string | undefined>}
-   */
+  /** @returns {Promise<string | undefined>} */
   chooseIpBlockRecoveryScript: () => {
     return ipcRenderer.invoke(IpcChannels.CHOOSE_IP_BLOCK_RECOVERY_SCRIPT)
   },
@@ -891,10 +886,7 @@ export default {
    */
   handleYtDlpDownloadsRemoved: handler => subscribe(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, handler),
 
-  /**
-   * Picks and saves the download folder.
-   * @returns {Promise<string | undefined>}
-   */
+  /** @returns {Promise<string | undefined>} */
   ytDlpChooseDownloadFolder: () => {
     return ipcRenderer.invoke(IpcChannels.YT_DLP_CHOOSE_DOWNLOAD_FOLDER)
   },
@@ -1070,18 +1062,6 @@ export default {
   },
 
   /**
-   * Only one listener can be active at a time, pass null to remove it again
-   * @param {((progress: { binary: 'yt-dlp' | 'ffmpeg', percent: number | null, inProgress: boolean }) => void) | null} handler
-   */
-  setYtDlpBinaryDownloadProgressListener: (handler) => {
-    removeCurrentYtDlpBinaryDownloadProgressListener?.()
-    removeCurrentYtDlpBinaryDownloadProgressListener = handler
-      ? subscribeToYtDlpBinaryDownloadProgress(handler)
-      : undefined
-  },
-
-  /**
-   * Adds a binary download progress listener without replacing other listeners
    * @param {(progress: { binary: 'yt-dlp' | 'ffmpeg', percent: number | null, inProgress: boolean }) => void} handler
    * @returns {() => void}
    */
@@ -1486,7 +1466,6 @@ export default {
     },
 
     /**
-     * Listen for app-wide subscription refresh ownership changes.
      * @param {(state: {inProgress: boolean, percentage: number, tab: string | null}) => void} handler
      * @returns {() => void}
      */

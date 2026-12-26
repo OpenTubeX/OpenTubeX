@@ -1,6 +1,4 @@
-@use '../../scss-partials/utils';
-
-/* Without specificity, so pages that place the embedded widget in their header,
+/* Without specificity, so pages that place the widget in their header,
    such as Trending, always override its margins. Lazily loaded chunks carry
    their own copy of these styles, and an equally specific override would lose
    to a copy loaded after it. */
@@ -9,35 +7,24 @@
 }
 
 .floatingRefreshSection {
-  box-sizing: border-box;
-  padding-block: 5px;
-  padding-inline: 10px;
-  box-shadow: 0 2px 1px 0 var(--primary-shadow-color);
-  background-color: var(--card-bg-color);
-  backdrop-filter: var(--card-bg-blur, none);
-  border-inline-start: 2px solid var(--primary-shadow-color);
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 12px;
   justify-content: flex-end;
-
-  @include utils.fixed-top-bar;
-}
-
-.floatingRefreshSection:not(.embedded):has(.lastRefreshTimestamp + .refreshActions) {
-  justify-content: space-between;
 }
 
 .lastRefreshTimestamp {
   margin-block: 0;
   text-align: center;
-  font-size: 16px;
+  color: var(--tertiary-text-color);
+  font-size: 14px;
 }
 
+// Keeps the button at the end while the last update is still unknown
 .refreshActions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin-inline-start: auto;
 }
 
@@ -114,36 +101,10 @@
   }
 }
 
-.floatingRefreshSection.embedded {
-  position: static;
-  inset: auto;
-  inline-size: auto;
-  padding-block: 0;
-  padding-inline: 0;
-  border: 0;
-  box-shadow: none;
-  background-color: transparent;
-  backdrop-filter: none;
-  gap: 12px;
-  justify-content: flex-end;
-  z-index: auto;
-
-  .lastRefreshTimestamp {
-    color: var(--tertiary-text-color);
-    font-size: 14px;
-  }
-
-  // Keeps the button at the end while the last update is still unknown
-  .refreshActions {
-    gap: 8px;
-    margin-inline-start: auto;
-  }
-}
-
 /* Stacking the last update and next auto refresh keeps the subscriptions
    header actions narrow enough to stay beside the tabs */
 @media only screen and (width > 680px) {
-  .floatingRefreshSection.embedded.subscriptionsHeaderRefreshWidget:has(> .lastRefreshTimestamp):has(.nextAutoRefreshTimestamp) {
+  .floatingRefreshSection.subscriptionsHeaderRefreshWidget:has(> .lastRefreshTimestamp):has(.nextAutoRefreshTimestamp) {
     display: grid;
     grid-template-columns: auto auto auto;
     place-items: center start;
@@ -179,7 +140,7 @@
 
 // Landscape phones fit it beside the title along with the header's controls
 @media only screen and (width > 680px) and (orientation: landscape) and (height <= 600px) {
-  .floatingRefreshSection.embedded.subscriptionsHeaderRefreshWidget .lastRefreshTimestamp {
+  .floatingRefreshSection.subscriptionsHeaderRefreshWidget .lastRefreshTimestamp {
     font-size: 12px;
     line-height: 1.2;
     text-align: start;
@@ -188,7 +149,7 @@
 
 // Shortened beside the tabs, its last update can take two lines
 @media only screen and (width > 680px) {
-  [data-status-mode='date'] .floatingRefreshSection.embedded.subscriptionsHeaderRefreshWidget > .lastRefreshTimestamp {
+  [data-status-mode='date'] .floatingRefreshSection.subscriptionsHeaderRefreshWidget > .lastRefreshTimestamp {
     font-size: 12px;
     line-height: 1.2;
     text-align: start;
@@ -196,27 +157,18 @@
 }
 
 @media only screen and (width <= 680px) {
-  .floatingRefreshSection,
-  .floatingRefreshSection.sideNavOpen,
-  .floatingRefreshSection.hideLabelsSideBar {
-    inline-size: 100%;
-    border-inline-start: none;
-  }
-
-  .floatingRefreshSection.embedded,
-  .floatingRefreshSection.embedded.sideNavOpen,
-  .floatingRefreshSection.embedded.hideLabelsSideBar {
+  .floatingRefreshSection {
     inline-size: 100%;
     justify-content: space-between;
   }
 
   // A wrapped last update lines up with the content above it
-  .floatingRefreshSection.embedded .lastRefreshTimestamp {
+  .floatingRefreshSection .lastRefreshTimestamp {
     text-align: start;
   }
 
   // Its items sit in the grid of the header's actions
-  .floatingRefreshSection.embedded.subscriptionsHeaderRefreshWidget {
+  .floatingRefreshSection.subscriptionsHeaderRefreshWidget {
     &,
     .refreshActions {
       display: contents;

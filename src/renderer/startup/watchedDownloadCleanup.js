@@ -46,8 +46,6 @@ function setPending(id, pending) {
   }
 }
 
-let started = false
-
 /**
  * Removes the downloads of RSS episodes once they were listened to, and those
  * of videos and other media once they were watched, when their settings are
@@ -59,9 +57,6 @@ let started = false
  * @param {{ global: { t: (key: string, params?: Record<string, unknown>) => string } }} i18n
  */
 export function startWatchedDownloadCleanup(store, i18n) {
-  if (started) return
-  started = true
-
   /** @type {Set<number>} the downloads this window waits to remove */
   const waiting = new Set()
   /** @type {Set<number>} the downloads of watched media that still download */

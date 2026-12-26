@@ -151,7 +151,6 @@ async function recordTabCloseDiagnostics(electronApp, page) {
     }
     const renderer = await page.evaluate(() => ({
       activeTabId: window.$store.state.tabs.activeTabId,
-      mainPresentedTabId: window.$store.state.tabs.mainPresentedTabId,
       tabs: window.$store.state.tabs.tabs.map(tab => tab.id),
       tabBar: Array.from(document.querySelectorAll('.tabBar .tab'), tab => [tab.dataset.tabId, tab.className])
     }))

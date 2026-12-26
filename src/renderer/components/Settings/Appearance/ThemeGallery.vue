@@ -277,14 +277,15 @@ import store from '../../../store/index'
 import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
 import { getThemeClassification, hasFixedThemeColors } from '../../../../appearanceSettings'
 import { customThemeIdFromValue, isCustomThemeValue } from '../../../../customTheme'
-import { DEFAULT_MATERIAL_SEED_COLOR, MATERIAL_SEED_PRESETS, MATERIAL_SYSTEM_SEED, MATERIAL_THEME_VALUES, materialColorScheme, materialSeedPalette } from '../../../../materialTheme.js'
+import { materialColorScheme, materialSeedPalette } from '../../../../materialTheme.js'
+import { DEFAULT_MATERIAL_SEED_COLOR, MATERIAL_SEED_PRESETS, MATERIAL_SYSTEM_SEED, MATERIAL_THEME_VALUES } from '../../../../materialThemeConstants.js'
 import { DEFAULT_SIGNAL_ACCENT_COLOR, SIGNAL_ACCENT_PRESETS, SIGNAL_THEME_VALUES } from '../../../../signalTheme.js'
 import { colors } from '../../../helpers/colors'
 import { androidDynamicColors, getSystemAccentColor, registerMaterialTheme } from '../../../helpers/dynamicColors.js'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { useColorTranslations } from '../../../composables/colors'
 import { baseThemeGroup, useThemeMode } from '../../../composables/baseThemes'
-import { useSystemDarkMode } from '../../../composables/useSystemDarkMode'
+import { usePhoneLayout } from '../../../composables/usePhoneLayout'
 
 const { t, tm } = useI18n()
 registerMaterialTheme({ materialColorScheme, materialSeedPalette })
@@ -315,7 +316,7 @@ const {
   systemPreview,
 } = useThemeMode()
 
-const systemDark = useSystemDarkMode()
+const systemDark = usePhoneLayout('(prefers-color-scheme: dark)')
 /** The theme list shown in System default mode; single theme modes always show their own. */
 const editing = ref(systemDark.value ? 'dark' : 'light')
 watch(mode, value => {

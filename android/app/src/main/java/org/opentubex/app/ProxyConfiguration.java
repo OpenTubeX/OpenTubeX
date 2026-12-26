@@ -2,36 +2,20 @@ package org.opentubex.app;
 
 import java.net.IDN;
 import java.util.Arrays;
-import java.util.Objects;
 
 /** Immutable routing policy. An invalid enabled configuration blocks networking. */
-final class ProxyConfiguration {
-    final boolean enabled;
-    final String protocol, hostname, username, password;
-    final int port;
-
+record ProxyConfiguration(boolean enabled, String protocol, String hostname, int port, String username, String password) {
     ProxyConfiguration(boolean enabled, String protocol, String hostname, String port,
                        String username, String password) {
-        this.enabled = enabled;
-        this.protocol = protocol;
-        this.hostname = hostname;
-        this.username = username;
-        this.password = password;
-        int parsed;
-        try { parsed = Integer.parseInt(port); } catch (NumberFormatException error) { parsed = 0; }
-        this.port = parsed;
+        this(enabled, protocol, hostname, parsePort(port), username, password);
     }
 
-    @Override public boolean equals(Object other) {
-        if (!(other instanceof ProxyConfiguration value)) return false;
-        return enabled == value.enabled && port == value.port &&
-            protocol.equals(value.protocol) && hostname.equals(value.hostname) &&
-            username.equals(value.username) && password.equals(value.password);
+    private static int parsePort(String port) {
+        try { return Integer.parseInt(port); } catch (NumberFormatException error) { return 0; }
     }
 
-    @Override public int hashCode() {
-        return Objects.hash(enabled, protocol, hostname, port, username, password);
-    }
+    /** Leaves out the password, so that a log never shows it. */
+    @Override public String toString() { return protocol + "://" + hostname + ":" + port; }
 
     void validate() {
         if (!enabled) return;

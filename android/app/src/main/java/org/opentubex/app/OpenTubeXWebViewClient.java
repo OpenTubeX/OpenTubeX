@@ -20,7 +20,6 @@ import java.util.regex.Pattern;
 import okhttp3.Call;
 import okhttp3.Request;
 import okhttp3.Response;
-import okhttp3.ResponseBody;
 
 public class OpenTubeXWebViewClient extends BridgeWebViewClient {
     private static final Pattern CONTENT_RANGE = Pattern.compile("bytes ([0-9]+)-([0-9]+)/", Pattern.CASE_INSENSITIVE);
@@ -29,7 +28,7 @@ public class OpenTubeXWebViewClient extends BridgeWebViewClient {
     private final SabrRequestRegistry sabrRequests;
     private final ExternalStreamRequestRegistry externalStreams;
     private final android.content.Context appContext;
-    private volatile okhttp3.OkHttpClient externalStreamClient;
+    private okhttp3.OkHttpClient externalStreamClient;
 
     public OpenTubeXWebViewClient(Bridge bridge) {
         super(bridge);
@@ -38,21 +37,14 @@ public class OpenTubeXWebViewClient extends BridgeWebViewClient {
         appContext = bridge.getContext().getApplicationContext();
     }
 
-    private okhttp3.OkHttpClient externalStreamClient() {
-        okhttp3.OkHttpClient client = externalStreamClient;
-        if (client == null) {
-            synchronized (this) {
-                client = externalStreamClient;
-                if (client == null) {
-                    okhttp3.OkHttpClient.Builder externalStreamBuilder = ExternalStreamRedirects.client().newBuilder();
-                    // Lite builds omit the Rumble HTTP helper along with yt-dlp.
-                    if (BuildConfig.BUNDLES_YT_DLP) externalStreamBuilder.addInterceptor(new RumbleManifestTransport(appContext));
-                    client = externalStreamBuilder.build();
-                    externalStreamClient = client;
-                }
-            }
+    private synchronized okhttp3.OkHttpClient externalStreamClient() {
+        if (externalStreamClient == null) {
+            okhttp3.OkHttpClient.Builder builder = ExternalStreamRedirects.client().newBuilder();
+            // Lite builds omit the Rumble HTTP helper along with yt-dlp.
+            if (BuildConfig.BUNDLES_YT_DLP) builder.addInterceptor(new RumbleManifestTransport(appContext));
+            externalStreamClient = builder.build();
         }
-        return client;
+        return externalStreamClient;
     }
 
     @Override
@@ -82,14 +74,7 @@ public class OpenTubeXWebViewClient extends BridgeWebViewClient {
         }
 
         if ("OPTIONS".equals(request.getMethod())) {
-            return new WebResourceResponse(
-                "text/plain",
-                "UTF-8",
-                204,
-                "No Content",
-                corsHeaders(),
-                new ByteArrayInputStream(new byte[0])
-            );
+            return emptyResponse(204, "No Content", corsHeaders());
         }
 
         if (!"GET".equals(request.getMethod()) && !"HEAD".equals(request.getMethod())) {
@@ -136,15 +121,13 @@ public class OpenTubeXWebViewClient extends BridgeWebViewClient {
      * response, which returns its connection to the pool.
      */
     private static WebResourceResponse mediaResponse(WebResourceRequest request, Response response) {
-        ResponseBody body = response.body();
-        InputStream stream = body == null ? new ByteArrayInputStream(new byte[0]) : body.byteStream();
         return mediaResponse(
             request,
             AndroidHttpUtils.mimeType(response.header("Content-Type"), "application/octet-stream"),
             response.code(),
             reasonPhrase(response),
             AndroidHttpUtils.flattenHeaders(response.headers().toMultimap()),
-            AndroidHttpUtils.closeOnClose(stream, response, () -> {})
+            response.body().byteStream()
         );
     }
 
@@ -172,7 +155,7 @@ public class OpenTubeXWebViewClient extends BridgeWebViewClient {
         }
 
         Call call = GoogleVideoHttp.sabrClient().newCall(GoogleVideoHttp.request(
-            request.url().toString(), "POST", request.headers(), request.body()));
+            request.url.toString(), "POST", request.headers, request.body));
         if (!sabrRequests.activate(request, call)) {
             return errorResponse(410, "Gone");
         }
@@ -184,28 +167,19 @@ public class OpenTubeXWebViewClient extends BridgeWebViewClient {
                 sabrRequests.complete(request);
                 return errorResponse(502, "Bad Gateway");
             }
-            ResponseBody body = response.body();
-            InputStream stream = body == null ? new ByteArrayInputStream(new byte[0]) : body.byteStream();
             return new WebResourceResponse(
                 AndroidHttpUtils.mimeType(response.header("Content-Type"), "application/vnd.yt-ump"),
                 null,
                 statusCode,
                 reasonPhrase(response),
                 AndroidHttpUtils.flattenHeaders(response.headers().toMultimap()),
-                AndroidHttpUtils.closeOnClose(stream, response, () -> sabrRequests.complete(request))
+                AndroidHttpUtils.onClose(response.body().byteStream(), () -> sabrRequests.complete(request))
             );
         } catch (IOException exception) {
             sabrRequests.complete(request);
             // Fetch cannot fail an intercepted request, so tell the renderer
             // that YouTube did not answer, unlike its own 502 responses.
-            return new WebResourceResponse(
-                "text/plain",
-                "UTF-8",
-                502,
-                "Bad Gateway",
-                Map.of("Cache-Control", "no-store", SABR_CONNECTION_FAILED_HEADER, "1"),
-                new ByteArrayInputStream(new byte[0])
-            );
+            return emptyResponse(502, "Bad Gateway", Map.of("Cache-Control", "no-store", SABR_CONNECTION_FAILED_HEADER, "1"));
         }
     }
 
@@ -258,14 +232,11 @@ public class OpenTubeXWebViewClient extends BridgeWebViewClient {
     }
 
     private static WebResourceResponse errorResponse(int status, String reason) {
-        return new WebResourceResponse(
-            "text/plain",
-            "UTF-8",
-            status,
-            reason,
-            Map.of("Cache-Control", "no-store"),
-            new ByteArrayInputStream(new byte[0])
-        );
+        return emptyResponse(status, reason, Map.of("Cache-Control", "no-store"));
+    }
+
+    private static WebResourceResponse emptyResponse(int status, String reason, Map<String, String> headers) {
+        return new WebResourceResponse("text/plain", "UTF-8", status, reason, headers, new ByteArrayInputStream(new byte[0]));
     }
 
     private static Map<String, String> corsHeaders() {

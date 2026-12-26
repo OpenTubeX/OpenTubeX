@@ -18,18 +18,8 @@ const AsyncRouteLoadingIndicator = {
 const routePreloaders = new WeakMap()
 
 function createAsyncRoute(loader) {
-  // Preloads and mounts share one request. A failed one is not kept, so the
-  // next attempt loads again.
-  let request = null
-  const load = () => {
-    request ??= loader().catch((error) => {
-      request = null
-      throw error
-    })
-    return request
-  }
   const component = defineAsyncComponent({
-    loader: load,
+    loader,
     loadingComponent: AsyncRouteLoadingIndicator,
     delay: 0
   })
@@ -37,7 +27,7 @@ function createAsyncRoute(loader) {
   // frame instead of a placeholder first, which a view transition would
   // capture. Vue keeps a rejected request of its own, so it only runs after a
   // successful load.
-  routePreloaders.set(component, () => load()
+  routePreloaders.set(component, () => loader()
     .then(() => component.__asyncLoader?.())
     .then(() => undefined))
   return component
@@ -73,14 +63,7 @@ const TwitchPage = createAsyncRoute(() => import('../views/TwitchPage/TwitchPage
 const Hashtag = createAsyncRoute(() => import('../views/Hashtag/Hashtag.vue'))
 const Post = createAsyncRoute(() => import('../views/Post.vue'))
 
-let settingsWindowRequest = null
-const loadSettingsWindow = () => {
-  settingsWindowRequest ??= import('../views/Settings/Settings.vue').catch((error) => {
-    settingsWindowRequest = null
-    throw error
-  })
-  return settingsWindowRequest
-}
+const loadSettingsWindow = () => import('../views/Settings/Settings.vue')
 
 export const SettingsWindow = defineAsyncComponent(loadSettingsWindow)
 const Stats = createAsyncRoute(() => import('../views/Stats/Stats.vue'))
@@ -104,8 +87,7 @@ export const routes = [
     path: '/home',
     name: 'home',
     meta: {
-      title: getFixedInternalRouteTitle('/home'),
-      hasResizableThumbnails: true
+      title: getFixedInternalRouteTitle('/home')
     },
     component: Home
   },
@@ -117,8 +99,7 @@ export const routes = [
     path: '/',
     name: 'default',
     meta: {
-      title: 'Subscriptions',
-      hasResizableThumbnails: true
+      title: 'Subscriptions'
     },
     component: Subscriptions
   },
@@ -126,8 +107,7 @@ export const routes = [
     path: '/subscriptions',
     name: 'subscriptions',
     meta: {
-      title: getFixedInternalRouteTitle('/subscriptions'),
-      hasResizableThumbnails: true
+      title: getFixedInternalRouteTitle('/subscriptions')
     },
     component: Subscriptions
   },
@@ -144,8 +124,7 @@ export const routes = [
         path: '/trending',
         name: 'trending',
         meta: {
-          title: getFixedInternalRouteTitle('/trending'),
-          hasResizableThumbnails: true
+          title: getFixedInternalRouteTitle('/trending')
         },
         component: Trending
       }]
@@ -154,8 +133,7 @@ export const routes = [
     path: '/popular',
     name: 'popular',
     meta: {
-      title: getFixedInternalRouteTitle('/popular'),
-      hasResizableThumbnails: true
+      title: getFixedInternalRouteTitle('/popular')
     },
     component: Popular
   },
@@ -163,8 +141,7 @@ export const routes = [
     path: '/userplaylists',
     name: 'userPlaylists',
     meta: {
-      title: getFixedInternalRouteTitle('/userplaylists'),
-      hasResizableThumbnails: true
+      title: getFixedInternalRouteTitle('/userplaylists')
     },
     component: UserPlaylists
   },
@@ -172,8 +149,7 @@ export const routes = [
     path: '/history',
     name: 'history',
     meta: {
-      title: getFixedInternalRouteTitle('/history'),
-      hasResizableThumbnails: true
+      title: getFixedInternalRouteTitle('/history')
     },
     component: History
   },
@@ -210,23 +186,14 @@ export const routes = [
   ...['/settings', '/settings/profile', '/downloads', '/about'].map(path => ({ path, redirect: '/' })),
   {
     path: '/search/:query',
-    meta: {
-      hasResizableThumbnails: true
-    },
     component: SearchPage
   },
   {
     path: '/playlist/:id',
-    meta: {
-      hasResizableThumbnails: true
-    },
     component: Playlist
   },
   {
     path: '/channel/:id/:currentTab?',
-    meta: {
-      hasResizableThumbnails: true
-    },
     component: Channel
   },
   {
@@ -240,28 +207,18 @@ export const routes = [
       }, {
         // Channels and playlists of other platforms, whose items play through yt-dlp
         path: '/external-channel',
-        meta: {
-          hasResizableThumbnails: true
-        },
         component: ExternalChannel
       }, {
         path: '/external-playlist',
-        meta: {
-          hasResizableThumbnails: true
-        },
         component: ExternalPlaylist
       }, {
         path: '/external-category',
-        meta: {
-          hasResizableThumbnails: true
-        },
         component: ExternalCategory
       }, {
         path: '/twitch',
         name: 'twitch',
         meta: {
-          title: getFixedInternalRouteTitle('/twitch'),
-          hasResizableThumbnails: true
+          title: getFixedInternalRouteTitle('/twitch')
         },
         component: TwitchPage
       }]
@@ -274,9 +231,6 @@ export const routes = [
       ]),
   {
     path: '/hashtag/:hashtag',
-    meta: {
-      hasResizableThumbnails: true
-    },
     component: Hashtag
   },
   {

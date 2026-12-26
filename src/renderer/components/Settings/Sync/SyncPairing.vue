@@ -491,7 +491,8 @@ import {
   syncServerTokenAccountId,
 } from '../../../helpers/sync-server-pairing'
 import { PRIVACY_KEY_FORMAT, verifyPairedPrivacyKey } from '../../../helpers/sync-server-privacy'
-import { SyncServerClient, localizeSyncErrorMessage, normalizeSyncServerUrl } from '../../../helpers/sync-server'
+import { SyncServerClient, normalizeSyncServerUrl } from '../../../helpers/sync-server'
+import { localizeSyncErrorMessage } from '../../../helpers/sync-server-errors'
 import { isSyncServerOidcUsername } from '../../../helpers/sync-server-oidc'
 import {
   encryptSyncServerDeviceInfo,

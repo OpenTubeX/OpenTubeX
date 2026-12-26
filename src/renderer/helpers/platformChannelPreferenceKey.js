@@ -1,4 +1,5 @@
-import { getPlatform, getPlatformChannelKey } from '../../platforms/index'
+import { getPlatform } from '../../platforms/index'
+import { getPlatformChannelKey } from '../../platforms/routes'
 
 /**
  * The key that remembers the settings of a channel on another platform. Its

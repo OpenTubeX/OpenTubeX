@@ -1,16 +1,10 @@
 import { TWITCH_CHAT_POSTPROCESSOR } from '../../ytDlpArguments.js'
 
 /**
- * Whether the app still has yt-dlp's log of a download. The apps keep logs in memory, so
- * downloads from before they started have none.
- * @param {{ status: string, hasLog?: boolean }} download
+ * Whether a live recording can be stopped and kept. iOS never marks a download as live.
+ * @param {{ status: string, live?: boolean }} download
  */
-export function hasDownloadLog(download) {
-  return download.hasLog === true
-}
-
-/** @param {{ status: string, live?: boolean }} download */
-function isRecording(download) {
+export function canStopRecording(download) {
   return download.live === true && download.status === 'downloading'
 }
 
@@ -51,7 +45,7 @@ const POSTPROCESSOR_TEXT = {
 export function downloadActivityText(download, t) {
   if (download.status === 'queued') return download.step === 'setup' ? t('Downloads.Activity.Setting Up Tools') : ''
   // A recording shows its own length and size, but not once it was stopped and is processed
-  if (!['preparing', 'downloading', 'processing'].includes(download.status) || isRecording(download)) return ''
+  if (!hasDownloadDetailLine(download)) return ''
 
   const output = download.output ?? ''
   const retry = RETRY_REGEX.exec(output)
@@ -82,8 +76,7 @@ export function downloadActivityText(download, t) {
  * @returns {string}
  */
 export function downloadOutputLine(download) {
-  if (!hasDownloadDetailLine(download)) return ''
-  return typeof download.output === 'string' ? download.output : ''
+  return hasDownloadDetailLine(download) ? download.output ?? '' : ''
 }
 
 /**
@@ -92,7 +85,7 @@ export function downloadOutputLine(download) {
  * @param {{ status: string, live?: boolean }} download
  */
 export function hasDownloadDetailLine(download) {
-  return ['preparing', 'downloading', 'processing'].includes(download.status) && !isRecording(download)
+  return ['preparing', 'downloading', 'processing'].includes(download.status) && !canStopRecording(download)
 }
 
 /**
@@ -148,5 +141,5 @@ export function downloadTransferText(download, t, locale) {
 export function downloadActivityStart(download) {
   const timed = download.status === 'preparing' || download.status === 'processing' ||
     (download.status === 'queued' && download.step === 'setup')
-  return timed && !isRecording(download) && Number.isFinite(download.stepStartedAt) ? download.stepStartedAt : null
+  return timed && !canStopRecording(download) && Number.isFinite(download.stepStartedAt) ? download.stepStartedAt : null
 }
