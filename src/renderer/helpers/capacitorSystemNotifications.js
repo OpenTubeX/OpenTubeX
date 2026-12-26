@@ -17,7 +17,7 @@ const isCommentKind = kind => kind === 'comment-reply' || kind === 'comment-hear
  * The same ID for the same text, so a notification can be found again.
  * @param {string} text
  */
-function getLocalNotificationId(text) {
+export function getLocalNotificationId(text) {
   let hash = 0x811c9dc5
   for (const character of text) {
     hash ^= character.codePointAt(0)
