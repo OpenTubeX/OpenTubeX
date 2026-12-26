@@ -253,11 +253,11 @@
       v-if="multipleTabsActionPrompt != null"
       autosize
       :card-class="isCapacitor ? 'capacitorTabsPrompt' : ''"
-      :label="multipleTabsActionPromptTitle"
-      :extra-labels="[multipleTabsActionPromptMessage, t('Confirmations.Settings Hint')]"
-      :option-names="multipleTabsActionPromptNames"
+      :label="multipleTabsActionPromptTexts.title"
+      :extra-labels="[multipleTabsActionPromptTexts.message, t('Confirmations.Settings Hint')]"
+      :option-names="[multipleTabsActionPromptTexts.confirm, t('Cancel'), t('Confirmations.Never Ask Again')]"
       :option-values="MULTIPLE_TABS_ACTION_PROMPT_VALUES"
-      :option-icons="multipleTabsActionPromptIcons"
+      :option-icons="[['fas', MULTIPLE_TABS_ACTIONS[multipleTabsActionPrompt].icon], ['fas', 'xmark'], ['fas', 'eye-slash']]"
       @click="handleMultipleTabsActionPromptAnswer"
     />
     <FtPrompt
@@ -416,6 +416,7 @@ import FtProgressBar from './components/FtProgressBar/FtProgressBar.vue'
 import FtLinearProgress from './components/FtLinearProgress/FtLinearProgress.vue'
 
 import store from './store/index'
+import { defaultGetterId, defaultUpdaterId } from './store/modules/settings'
 import {
   getAndroidAmazonWebView,
   getAndroidTelevision,
@@ -2004,62 +2005,33 @@ let multipleTabsActionPromptResolve = null
 /** @type {Promise<boolean> | null} */
 let multipleTabsActionPromptPromise = null
 
-const multipleTabsActionPromptTitle = computed(() => {
-  if (multipleTabsActionPrompt.value === 'load') return t('Load Multiple Tabs Confirmation.Title')
-  if (multipleTabsActionPrompt.value === 'unload') return t('Unload Multiple Tabs Confirmation.Title')
-  return t('Close Multiple Tabs Confirmation.Title')
-})
-const multipleTabsActionPromptMessage = computed(() => {
+const MULTIPLE_TABS_ACTIONS = {
+  close: { icon: 'rectangle-xmark', setting: 'confirmCloseMultipleTabs' },
+  load: { icon: 'download', setting: 'confirmLoadMultipleTabs' },
+  unload: { icon: 'right-from-bracket', setting: 'confirmUnloadMultipleTabs' },
+}
+
+const multipleTabsActionPromptTexts = computed(() => {
   const count = multipleTabsActionPromptCount.value
   const parameters = { count }
-  if (multipleTabsActionPrompt.value === 'load') return t('Load Multiple Tabs Confirmation.Message', parameters, count)
-  if (multipleTabsActionPrompt.value === 'unload') return t('Unload Multiple Tabs Confirmation.Message', parameters, count)
-  return t('Close Multiple Tabs Confirmation.Message', parameters, count)
+  return {
+    close: {
+      title: t('Close Multiple Tabs Confirmation.Title'),
+      message: t('Close Multiple Tabs Confirmation.Message', parameters, count),
+      confirm: t('Close Multiple Tabs Confirmation.Close Tabs', parameters, count),
+    },
+    load: {
+      title: t('Load Multiple Tabs Confirmation.Title'),
+      message: t('Load Multiple Tabs Confirmation.Message', parameters, count),
+      confirm: t('Load Multiple Tabs Confirmation.Load Tabs', parameters, count),
+    },
+    unload: {
+      title: t('Unload Multiple Tabs Confirmation.Title'),
+      message: t('Unload Multiple Tabs Confirmation.Message', parameters, count),
+      confirm: t('Unload Multiple Tabs Confirmation.Unload Tabs', parameters, count),
+    },
+  }[multipleTabsActionPrompt.value]
 })
-const multipleTabsActionPromptNames = computed(() => [
-  multipleTabsActionPrompt.value === 'load'
-    ? t(
-        'Load Multiple Tabs Confirmation.Load Tabs',
-        { count: multipleTabsActionPromptCount.value },
-        multipleTabsActionPromptCount.value
-      )
-    : multipleTabsActionPrompt.value === 'unload'
-      ? t(
-          'Unload Multiple Tabs Confirmation.Unload Tabs',
-          { count: multipleTabsActionPromptCount.value },
-          multipleTabsActionPromptCount.value
-        )
-      : t(
-          'Close Multiple Tabs Confirmation.Close Tabs',
-          { count: multipleTabsActionPromptCount.value },
-          multipleTabsActionPromptCount.value
-        ),
-  t('Cancel'),
-  t('Confirmations.Never Ask Again')
-])
-const multipleTabsActionPromptIcons = computed(() => [
-  ['fas', { load: 'download', unload: 'right-from-bracket' }[multipleTabsActionPrompt.value] ?? 'rectangle-xmark'],
-  ['fas', 'xmark'],
-  ['fas', 'eye-slash']
-])
-
-/**
- * @param {'close' | 'load' | 'unload'} action
- */
-function isMultipleTabsActionConfirmationEnabled(action) {
-  if (action === 'load') return store.getters.getConfirmLoadMultipleTabs
-  if (action === 'unload') return store.getters.getConfirmUnloadMultipleTabs
-  return store.getters.getConfirmCloseMultipleTabs
-}
-
-/**
- * @param {'close' | 'load' | 'unload'} action
- */
-function disableMultipleTabsActionConfirmation(action) {
-  if (action === 'load') return store.dispatch('updateConfirmLoadMultipleTabs', false)
-  if (action === 'unload') return store.dispatch('updateConfirmUnloadMultipleTabs', false)
-  return store.dispatch('updateConfirmCloseMultipleTabs', false)
-}
 
 /**
  * Ask the user to confirm an action affecting several tabs at once. Concurrent
@@ -2069,7 +2041,7 @@ function disableMultipleTabsActionConfirmation(action) {
  * @returns {Promise<boolean>}
  */
 function confirmMultipleTabsAction(count, action) {
-  if (!isMultipleTabsActionConfirmationEnabled(action)) return Promise.resolve(true)
+  if (!store.getters[defaultGetterId(MULTIPLE_TABS_ACTIONS[action].setting)]) return Promise.resolve(true)
 
   if (multipleTabsActionPromptPromise) {
     if (multipleTabsActionPrompt.value !== action) return Promise.resolve(false)
@@ -2103,7 +2075,7 @@ async function handleMultipleTabsActionPromptAnswer(option) {
   multipleTabsActionPromptPromise = null
   if (option === 'neverAskAgain' && action != null) {
     try {
-      await disableMultipleTabsActionConfirmation(action)
+      await store.dispatch(defaultUpdaterId(MULTIPLE_TABS_ACTIONS[action].setting), false)
     } catch (error) {
       console.error('Failed to disable the bulk tab action confirmation', error)
     }
