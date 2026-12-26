@@ -353,7 +353,7 @@ test('mobile audio observes inline visibility for scroll docking', async () => {
     inject() {},
     props: { format: 'audio' },
     usesMobileMiniBar: () => true,
-    getScrollMiniAnchor: () => ({}),
+    scrollMiniAnchor: { value: {} },
     updateScrollMiniPlayer() {},
     IntersectionObserver: class { observe() { observed = true } },
   })

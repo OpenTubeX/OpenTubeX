@@ -47,12 +47,7 @@ export function createMobileMiniMorph({ container, video, mobileMiniBarOverlay, 
     const videoBounds = videoElement.getBoundingClientRect()
     element.remove()
     return {
-      rect: {
-        left: bounds.left,
-        top: bounds.top,
-        width: bounds.width,
-        height: bounds.height
-      },
+      rect: bounds,
       video: getRelativeRect(videoBounds, bounds)
     }
   }
@@ -89,12 +84,7 @@ export function createMobileMiniMorph({ container, video, mobileMiniBarOverlay, 
     return {
       slotWidth: slot.width,
       rect: { left: slot.left, top: slot.top, width: rect.width, height: rect.height },
-      videoRect: {
-        left: slot.left + videoRect.left - rect.left,
-        top: slot.top + videoRect.top - rect.top,
-        width: videoRect.width,
-        height: videoRect.height
-      }
+      video: getRelativeRect(videoRect, rect)
     }
   }
 
@@ -126,17 +116,16 @@ export function createMobileMiniMorph({ container, video, mobileMiniBarOverlay, 
       style.setProperty('--mobile-mini-video-base-width', `${baseVideo.width}px`)
       style.setProperty('--mobile-mini-video-base-height', `${baseVideo.height}px`)
       element.setAttribute('data-mobile-mini-morph', '')
-      const artwork = visibleArtwork
-      if (artwork && !artwork.hidden) {
-        const bounds = artwork.getBoundingClientRect()
-        const surface = artwork.closest('.musicAudioSurface').getBoundingClientRect()
+      if (visibleArtwork && !visibleArtwork.hidden) {
+        const bounds = visibleArtwork.getBoundingClientRect()
+        const surface = visibleArtwork.closest('.musicAudioSurface').getBoundingClientRect()
         mobileMiniMorphBase.artwork = {
-          element: artwork,
+          element: visibleArtwork,
           left: bounds.left - surface.left,
           top: bounds.top - surface.top,
           width: bounds.width,
           height: bounds.height,
-          radius: Number.parseFloat(getComputedStyle(artwork).borderTopLeftRadius) || 0
+          radius: Number.parseFloat(getComputedStyle(visibleArtwork).borderTopLeftRadius) || 0
         }
         const morph = mobileMiniMorphBase
         // Capture runs before FtRetryImage handles load. Redraw next frame,
