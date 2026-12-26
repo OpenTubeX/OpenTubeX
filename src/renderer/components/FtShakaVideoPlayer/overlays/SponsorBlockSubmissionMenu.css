@@ -13,10 +13,6 @@
 }
 
 @media only screen and (width <=400px) {
-  /*
-    Captions don't need a rule here: --caption-font-size already scales them
-    with the small player that a narrow window results in.
-  */
   .sponsorBlockSubmissionWrapper {
     inset-inline: 8px;
     width: auto;
@@ -106,20 +102,10 @@
 }
 
 .sponsorBlockDraftTimes {
-  display: flex;
-  align-items: center;
   justify-content: center;
   flex-wrap: wrap;
   gap: 6px;
   font-size: 13px;
-}
-
-.sponsorBlockDraftTimes.editing {
-  max-width: 100%;
-}
-
-.sponsorBlockDraftTimes.viewing {
-  justify-content: center;
 }
 
 .sponsorBlockDraftTimeAction,

@@ -389,9 +389,7 @@ export function useAdaptiveControlPanelLayout({
       controlPanelMeasurementPending = true
     }
 
-    if (controlPanelLayoutFrame !== null) {
-      cancelAnimationFrame(controlPanelLayoutFrame)
-    }
+    cancelAnimationFrame(controlPanelLayoutFrame)
 
     runControlPanelLayout = () => {
       controlPanelLayoutFrame = null
@@ -575,26 +573,14 @@ export function useAdaptiveControlPanelLayout({
   }
 
   function cancelControlPanelLayout() {
-    if (controlPanelLayoutFrame !== null) {
-      cancelAnimationFrame(controlPanelLayoutFrame)
-      controlPanelLayoutFrame = null
-    }
+    cancelAnimationFrame(controlPanelLayoutFrame)
+    controlPanelLayoutFrame = null
   }
 
   function destroyAdaptiveControlPanelLayout() {
-    if (controlPanelResizeObserver) {
-      controlPanelResizeObserver.disconnect()
-      controlPanelResizeObserver = null
-    }
-
-    if (controlPanelMutationObserver) {
-      controlPanelMutationObserver.disconnect()
-      controlPanelMutationObserver = null
-    }
-
+    controlPanelResizeObserver?.disconnect()
+    controlPanelMutationObserver?.disconnect()
     volumePointerListeners?.abort()
-    volumePointerListeners = null
-
     cancelControlPanelLayout()
   }
 

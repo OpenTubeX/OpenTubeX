@@ -151,18 +151,13 @@ export function useFullscreenDocks({
   })
 
   watch(fullscreenDockOpen, (open) => {
-    if (fullscreenDockLayoutFrame !== null) {
-      cancelAnimationFrame(fullscreenDockLayoutFrame)
-      fullscreenDockLayoutFrame = null
-    }
-
+    cancelAnimationFrame(fullscreenDockLayoutFrame)
     if (open) {
       fullscreenDockLayoutOpen.value = true
     } else {
       // Paint the layout once after teleported dock content settles, then start the reverse transition.
       fullscreenDockLayoutFrame = requestAnimationFrame(() => {
         fullscreenDockLayoutFrame = requestAnimationFrame(() => {
-          fullscreenDockLayoutFrame = null
           fullscreenDockLayoutOpen.value = false
         })
       })
@@ -512,14 +507,7 @@ export function useFullscreenDocks({
     window.removeEventListener('pointercancel', stopFullscreenDockResize)
   }
 
-  onUnmounted(() => {
-    if (dockResizeFrame !== null) {
-      cancelAnimationFrame(dockResizeFrame)
-      dockResizeFrame = null
-    }
-    pendingDockResizeClientY = null
-    stopFullscreenDockResize()
-  })
+  onUnmounted(stopFullscreenDockResize)
 
   const fullscreenDockWidthResizing = ref(false)
   let resizingFullscreenDockWidthOffset = 0
@@ -657,10 +645,8 @@ export function useFullscreenDocks({
 
   function stopFullscreenDockWidthResize(event) {
     if (!fullscreenDockWidthResizing.value || isOtherFullscreenDockPointer(event)) return
-    if (dockWidthResizeFrame !== null) {
-      cancelAnimationFrame(dockWidthResizeFrame)
-      dockWidthResizeFrame = null
-    }
+    cancelAnimationFrame(dockWidthResizeFrame)
+    dockWidthResizeFrame = null
     fullscreenDockGesturePointerId = null
     window.removeEventListener('pointermove', handleFullscreenDockWidthPointerMove)
     window.removeEventListener('pointerup', stopFullscreenDockWidthResize)
@@ -811,9 +797,7 @@ export function useFullscreenDocks({
   }
 
   onBeforeUnmount(() => {
-    if (fullscreenDockLayoutFrame !== null) {
-      cancelAnimationFrame(fullscreenDockLayoutFrame)
-    }
+    cancelAnimationFrame(fullscreenDockLayoutFrame)
     dockPushAnimations.cancel()
     dockArrangementAnimations.cancel()
   })

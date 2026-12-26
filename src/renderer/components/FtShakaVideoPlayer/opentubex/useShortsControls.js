@@ -169,22 +169,11 @@ export function useShortsControls({
   let lastShortsQuickPlaybackRateOpacity = ''
 
   function setShortsQuickPlaybackRateOpacity(panel, value) {
-    if (shortsQuickPlaybackRatePanel && shortsQuickPlaybackRatePanel !== panel) {
-      shortsQuickPlaybackRatePanel.style.removeProperty('--shorts-quick-playback-rate-bar-opacity')
-      lastShortsQuickPlaybackRateOpacity = ''
-    }
+    if (panel === shortsQuickPlaybackRatePanel && value === lastShortsQuickPlaybackRateOpacity) return
+    shortsQuickPlaybackRatePanel?.style.removeProperty('--shorts-quick-playback-rate-bar-opacity')
     shortsQuickPlaybackRatePanel = panel
-    if (!panel) {
-      lastShortsQuickPlaybackRateOpacity = ''
-      return
-    }
-    if (lastShortsQuickPlaybackRateOpacity === value) return
     lastShortsQuickPlaybackRateOpacity = value
-    if (value === '') {
-      panel.style.removeProperty('--shorts-quick-playback-rate-bar-opacity')
-    } else {
-      panel.style.setProperty('--shorts-quick-playback-rate-bar-opacity', value)
-    }
+    panel?.style.setProperty('--shorts-quick-playback-rate-bar-opacity', value)
   }
 
   /**
@@ -194,16 +183,7 @@ export function useShortsControls({
    */
   function updateShortsQuickPlaybackRateBarProximity(event) {
     const playerContainer = container.value
-    if (!playerContainer) {
-      return
-    }
-
-    if (!props.shortsPlayer) {
-      if (lastShortsQuickPlaybackRateOpacity !== '') {
-        setShortsQuickPlaybackRateOpacity(shortsQuickPlaybackRatePanel, '')
-      }
-      return
-    }
+    if (!playerContainer || !props.shortsPlayer) return
 
     const target = event.target instanceof Element ? event.target : null
     const playbackRateBar = playerContainer.querySelector('.ft-quick-playback-rate-bar')
@@ -238,10 +218,6 @@ export function useShortsControls({
   const showShortsFullscreenButton = computed(() =>
     !process.env.IS_CAPACITOR || !props.shortsPhonePanels || presentation.isFullscreen.value)
 
-  function toggleShortsFullscreen() {
-    togglePlayerFullScreen()
-  }
-
   function requestShortsPhonePanel(panel) {
     if (presentation.isNativeFullscreenActive()) getUi()?.getControls().toggleFullScreen()
     if (presentation.fullWindowEnabled.value) events.dispatchEvent(new CustomEvent('setFullWindow', { detail: false }))
@@ -270,7 +246,7 @@ export function useShortsControls({
     setShortsQuickPlaybackRateOpacity,
     updateShortsQuickPlaybackRateBarProximity,
     showShortsFullscreenButton,
-    toggleShortsFullscreen,
+    toggleShortsFullscreen: togglePlayerFullScreen,
     requestShortsPhonePanel,
     releaseShortsContextMenu,
   }

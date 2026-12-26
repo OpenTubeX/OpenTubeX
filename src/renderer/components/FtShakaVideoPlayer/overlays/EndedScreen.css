@@ -387,19 +387,4 @@
   from {
     opacity: 0;
   }
-
-  to {
-    opacity: 1;
-  }
-}
-
-/*
-  While the player switches presentation mode (fullscreen or the animated
-  full window toggle), the side panel transitions would combine with the
-  container resize into odd motion, so they are turned off for the switch.
-  This also removes the chapter panel's slide-out when it moves back to the
-  watch page sidebar on fullscreen/full window exit.
-*/
-.ftVideoPlayer.presentationModeChanging .endedScreen {
-  transition: none !important;
 }
