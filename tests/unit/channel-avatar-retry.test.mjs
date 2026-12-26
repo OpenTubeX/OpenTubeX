@@ -617,6 +617,13 @@ test('a tab avatar stays until the next one of its page loads, fails or stalls, 
   assert.equal(isShown(), true)
   await replace('other-channel')
   assert.equal(isShown(), false, 'another page must not show the avatar of the last one')
+
+  await load()
+  await replace('unfinished')
+  assert.equal(isShown(), true)
+  page.value = 'tab:/watch/third'
+  await Vue.nextTick()
+  assert.equal(isShown(), false, 'the retained avatar must not outlive its page')
 })
 
 test('lazy images retain their skeleton until visible and get a bounded loading deadline', async t => {

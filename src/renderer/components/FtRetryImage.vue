@@ -120,9 +120,10 @@ const imageSizes = computed(() => props.sizes ?? providedSizes?.value ?? null)
 const srcset = computed(() => imageSizes.value ? getVideoThumbnailSrcset(imageUrl.value) : null)
 const hasLoaded = ref(false)
 const hasFailed = ref(false)
-// Browsers paint an element's previous image until its next one has loaded.
-const keepsPreviousImage = ref(false)
-const isShown = computed(() => hasLoaded.value || (keepsPreviousImage.value && !hasFailed.value))
+// The subject of the previous image, which browsers paint until the next one has loaded.
+const previousImageSubject = ref(null)
+const isShown = computed(() => hasLoaded.value ||
+  (!hasFailed.value && previousImageSubject.value !== null && previousImageSubject.value === props.subject))
 const isLoading = computed(() => !hasLoaded.value && !hasFailed.value && !!preferredSource.value && preferredSource.value !== thumbnailPlaceholder)
 const fallbackIconName = computed(() => Array.isArray(props.fallbackIcon) ? props.fallbackIcon[1] : props.fallbackIcon)
 const isAvatar = computed(() => fallbackIconName.value === 'circle-user')
@@ -158,10 +159,10 @@ watch(preferredSource, async (src, _previousSource, onCleanup) => {
     }
     if (cancelled) return
   }
-  const keepsImage = isShown.value && Boolean(src) && subject !== null && subject === currentSubject
+  const keepsImage = isShown.value && Boolean(src) && subject === currentSubject
   currentSubject = subject
   resetSource(src)
-  keepsPreviousImage.value = keepsImage
+  previousImageSubject.value = keepsImage ? subject : null
 }, { immediate: true })
 // Element hooks run after patching, before paint, without a separate watcher.
 function checkCachedImage({ el: image }) {
