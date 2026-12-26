@@ -2521,7 +2521,8 @@ Video:
     Empty: (пуста)
   Fetching Streams: Атрыманне патокаў праз yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube абмяжоўвае запыты з вашага злучэння, таму yt-dlp загрузіў гэта відэа іншым спосабам, магчыма ў ніжэйшай якасці."
-  Waiting For Connection: "Не ўдалося звязацца з серверам. Аўтаматычная паўторная спроба…"
+  Server Unreachable: "Не ўдалося звязацца з серверам"
+  Retrying Automatically: "Аўтаматычная паўторная спроба…"
   Retry Now: "Паўтарыць зараз"
   Transcript:
     Title: Расшыфроўка

@@ -1,21 +1,39 @@
 <!-- Notices about a lost connection or a stream that failed and was recovered. -->
 <template>
-  <!-- The wait offers Retry now, so it replaces an older recovery notice until playback resumes -->
+  <!-- Being offline or waiting for the server replaces an older recovery notice until playback resumes -->
   <div
-    v-if="showConnectionWaitMessage"
+    v-if="showOfflineMessage"
+    class="streamRecoveryNotice"
+  >
+    <ft-icon
+      class="streamRecoveryNoticeIcon"
+      :icon="['fas', 'wifi-slash']"
+    />
+    <p class="streamRecoveryNoticeText">
+      <span class="streamRecoveryNoticeTitle">{{ $t('Video.Player.You appear to be offline') }}</span>
+      <span class="streamRecoveryNoticeDescription">
+        {{ $t('Video.Player.Playback will resume automatically when your connection comes back') }}
+      </span>
+    </p>
+  </div>
+  <div
+    v-else-if="showConnectionWaitMessage"
     class="streamRecoveryNotice shaka-no-propagation"
     role="status"
     @click.stop
     @dblclick.stop
   >
     <ft-icon
-      class="streamRecoveryNoticeIcon"
-      :icon="['fas', 'wifi']"
+      class="streamRecoveryNoticeIcon streamRecoveryNoticeErrorIcon"
+      :icon="['fas', 'server']"
     />
-    <span class="streamRecoveryNoticeMessage">{{ $t('Video.Waiting For Connection') }}</span>
+    <p class="streamRecoveryNoticeText">
+      <span class="streamRecoveryNoticeTitle">{{ $t('Video.Server Unreachable') }}</span>
+      <span class="streamRecoveryNoticeDescription">{{ $t('Video.Retrying Automatically') }}</span>
+    </p>
     <button
       type="button"
-      class="streamRecoveryNoticeButton"
+      class="streamRecoveryNoticeButton streamRecoveryNoticeFilledButton"
       :aria-disabled="retryingConnection"
       :aria-busy="retryingConnection"
       @click="retryConnection"
@@ -72,6 +90,7 @@ const props = defineProps({
 })
 
 const {
+  showOfflineMessage,
   showConnectionWaitMessage,
   retryingConnection,
   retryConnection,

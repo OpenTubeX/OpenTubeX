@@ -2489,7 +2489,8 @@ Video:
     Empty: (leeg)
   Fetching Streams: Streams ophalen met yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube beperkt verzoeken van je verbinding, daarom heeft yt-dlp deze video op een andere manier geladen, mogelijk in lagere kwaliteit."
-  Waiting For Connection: "Kan de server niet bereiken. Automatisch opnieuw proberen…"
+  Server Unreachable: "Kan de server niet bereiken"
+  Retrying Automatically: "Automatisch opnieuw proberen…"
   Retry Now: "Nu opnieuw proberen"
   Transcript:
     Title: Transcript

@@ -375,23 +375,6 @@
         :value-change-popup="valueChangePopup"
         :video-zoom-gestures="videoZoomGestures"
       />
-      <div
-        v-if="showOfflineMessage"
-        class="offlineWrapper"
-      >
-        <ft-icon
-          class="offlineIcon"
-          :icon="['fas', 'wifi-slash']"
-        />
-        <p class="offlineMessage">
-          <span class="offlineMessageTitle">
-            {{ $t('Video.Player.You appear to be offline') }}
-          </span>
-          <span class="offlineMessageSubtitle">
-            {{ $t('Video.Player.Playback will resume automatically when your connection comes back') }}
-          </span>
-        </p>
-      </div>
       <WaitCountdownOverlay :wait-countdown="waitCountdown" />
       <SponsorBlockNotices
         :sponsor-block="sponsorBlock"
@@ -2770,7 +2753,6 @@ const playbackSource = usePlaybackSource({
 })
 
 const connectionStatus = useConnectionStatus({ ...playerContext, bufferingSpinner, pauseWhenMuted })
-const { showOfflineMessage } = connectionStatus
 
 onBeforeUnmount(() => {
   sponsorBlock.cancelSponsorBlockRequests()

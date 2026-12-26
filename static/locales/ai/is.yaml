@@ -2451,7 +2451,8 @@ Video:
     Empty: (autt)
   Fetching Streams: Sæki streymi með yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube takmarkar beiðnir frá tengingunni þinni, svo yt-dlp hlóð þessu myndskeiði inn á annan hátt, mögulega í lægri gæðum."
-  Waiting For Connection: "Ekki tókst að ná sambandi við netþjóninn. Reyni sjálfkrafa aftur…"
+  Server Unreachable: "Ekki tókst að ná sambandi við netþjóninn"
+  Retrying Automatically: "Reyni sjálfkrafa aftur…"
   Retry Now: "Reyna aftur núna"
   Transcript:
     Title: Textauppskrift

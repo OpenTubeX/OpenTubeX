@@ -2451,7 +2451,8 @@ Video:
     Empty: (tyhjä)
   Fetching Streams: Haetaan mediavirtoja yt-dlp:llä…
   yt-dlp Rate Limit Fallback: "YouTube rajoittaa yhteytesi pyyntöjä, joten yt-dlp latasi tämän videon toisella tavalla, mahdollisesti heikommalla laadulla."
-  Waiting For Connection: "Palvelimeen ei saatu yhteyttä. Yritetään automaattisesti uudelleen…"
+  Server Unreachable: "Palvelimeen ei saatu yhteyttä"
+  Retrying Automatically: "Yritetään automaattisesti uudelleen…"
   Retry Now: "Yritä nyt uudelleen"
   Transcript:
     Title: Litterointi

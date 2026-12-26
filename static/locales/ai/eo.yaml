@@ -2540,7 +2540,8 @@ Video:
     Empty: (malplena)
   Fetching Streams: Venigado de fluoj per yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube limigas petojn de via konekto, do yt-dlp ŝargis ĉi tiun videon alimaniere, eble en pli malalta kvalito."
-  Waiting For Connection: "Ne eblis atingi la servilon. Aŭtomate reprovante…"
+  Server Unreachable: "Ne eblis atingi la servilon"
+  Retrying Automatically: "Aŭtomate reprovante…"
   Retry Now: "Reprovi nun"
   Transcript:
     Title: Transskribo

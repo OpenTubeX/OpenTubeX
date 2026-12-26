@@ -56,6 +56,7 @@ import FtAddToPlaylistDropdown from '../../components/FtAddToPlaylistDropdown/Ft
 import FtPaidPromotionBadge from '../../components/FtPaidPromotionBadge/FtPaidPromotionBadge.vue'
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
+import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import { calculateColorLuminance } from '../../helpers/colors'
 import { createWatchLayoutAnimator, isTheatreLayoutAvailable } from '../../helpers/watchLayout'
 import { createShortsFeedNavigation } from './shortsFeedNavigation'
@@ -243,6 +244,7 @@ export default defineComponent({
     FtAddToPlaylistDropdown,
     FtPaidPromotionBadge,
     FtButton,
+    FtStatusMessage,
     'ft-loader': FtLoader,
   },
   provide() {

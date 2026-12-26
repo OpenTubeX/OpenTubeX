@@ -2489,7 +2489,8 @@ Video:
     Empty: (ריק)
   Fetching Streams: הזרמים מתקבלים באמצעות yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube מגביל בקשות מהחיבור שלך, ולכן yt-dlp טען את הסרטון הזה בדרך אחרת, ייתכן שבאיכות נמוכה יותר."
-  Waiting For Connection: "לא ניתן להגיע לשרת. מתבצע ניסיון חוזר אוטומטי…"
+  Server Unreachable: "לא ניתן להגיע לשרת"
+  Retrying Automatically: "מתבצע ניסיון חוזר אוטומטי…"
   Retry Now: "לנסות שוב עכשיו"
   Transcript:
     Title: תמלול

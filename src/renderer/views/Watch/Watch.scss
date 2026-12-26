@@ -91,27 +91,47 @@
   }
 }
 
-// Centered over the loading placeholder, which positions its skeleton absolutely.
+// Fills the loading placeholder, which positions its skeleton absolutely.
 .connectionWaitNotice {
   position: absolute;
   inset: 0;
   z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 4px 12px;
-  box-sizing: border-box;
-  inline-size: fit-content;
-  max-inline-size: calc(100% - 24px);
-  block-size: fit-content;
-  margin: auto;
-  padding-block: 8px;
-  padding-inline: 20px 8px;
-  border-radius: var(--shape-corner-large-increased);
-  background-color: rgb(0 0 0 / 90%);
-  color: #fff;
-  text-align: center;
+  display: grid;
+  place-content: center;
+  container: connection-wait / size;
+}
+
+// Shorts show their skeleton's controls or a thumbnail behind the message.
+.shortsPlayerPlaceholder .connectionWaitMessage {
+  margin-inline: 12px;
+  border-radius: var(--shape-corner-extra-large);
+  background-color: var(--card-bg-color);
+}
+
+// Short placeholders, such as the inline one on phones: the icon moves beside
+// the text, like in the player's error state.
+@container connection-wait (block-size < 300px) {
+  .videoPlayerPlaceholder .connectionWaitNotice .connectionWaitMessage {
+    --status-message-shape-size: 56px;
+    --status-message-padding-block: 12px;
+
+    flex-direction: row;
+    gap: 16px;
+    text-align: start;
+
+    :deep(.statusMessageBody) {
+      align-items: flex-start;
+      gap: 4px;
+    }
+
+    :deep(.statusMessageText) {
+      font-size: 1rem;
+    }
+
+    :deep(.statusMessageActions) {
+      margin-block-start: 8px;
+    }
+  }
 }
 
 .ageRestricted {

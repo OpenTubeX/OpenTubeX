@@ -298,52 +298,6 @@
   opacity: 0;
 }
 
-/* Material 3 Expressive notice on the player's frosted control surface. */
-.offlineWrapper {
-  position: absolute;
-  inset-block-start: 16px;
-  inset-inline-end: 16px;
-  margin-inline-start: 16px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-block: 12px;
-  padding-inline: 12px 20px;
-  color: #fff;
-  background: var(--player-notice-surface);
-  border-radius: var(--shape-corner-large);
-  box-shadow: var(--player-notice-shadow);
-  backdrop-filter: blur(12px) saturate(1.15);
-}
-
-.offlineIcon {
-  flex: none;
-  padding: 8px;
-  font-size: 24px;
-  background-color: rgb(255 255 255 / 12%);
-  border-radius: 50%;
-}
-
-.offlineMessage {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.offlineMessageTitle {
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 24px;
-}
-
-.offlineMessageSubtitle {
-  color: rgb(255 255 255 / 72%);
-  font-size: 14px;
-  line-height: 20px;
-}
-
 :deep(.markerContainer) {
   position: absolute;
   inset: 0;
