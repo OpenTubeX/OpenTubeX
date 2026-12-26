@@ -1,3 +1,4 @@
+import { legacyRecords } from './legacyLines.js'
 import { parseLegacyDatafile, SqliteDatastore } from './sqlite.js'
 import { claimLibrary, whenLibraryAvailable } from './libraryHandover.js'
 
@@ -193,14 +194,7 @@ function legacySource(filename) {
     // Android also keeps the WebView storage it was imported from.
     ...(process.env.IS_CAPACITOR && {
       async records() {
-        const retained = (await legacyStorage.readRetainedAsync?.(filename) ?? '').split('\n').flatMap(line => {
-          try {
-            const record = JSON.parse(line)
-            return record !== null && typeof record === 'object' && '_id' in record ? [record] : []
-          } catch {
-            return []
-          }
-        })
+        const retained = legacyRecords(await legacyStorage.readRetainedAsync?.(filename) ?? '')
         return [...(await read()).data, ...retained]
       },
       async removeDocuments(ids) {
