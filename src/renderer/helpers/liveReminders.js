@@ -2,6 +2,7 @@ import { LocalNotifications } from '@capacitor/local-notifications'
 import { getLiveReminderTarget } from '../../notificationHistory.js'
 import { showsInAppNotifications, showsSystemNotifications } from '../../notificationModes.js'
 import { capacitorNotificationHistory } from './capacitorNotificationHistory.js'
+import { getLocalNotificationId } from './capacitorSystemNotifications.js'
 import { isAppHidden } from './appVisibility.js'
 import { readStoredJson } from './deviceStorage.js'
 
@@ -86,12 +87,7 @@ function notificationIdForVideo(videoId, records) {
   const existing = records.find(record => record.videoId === videoId)
   if (existing) return existing.notificationId
 
-  let id = 0x811c9dc5
-  for (const character of videoId) {
-    id ^= character.codePointAt(0)
-    id = Math.imul(id, 0x01000193)
-  }
-  id = id >>> 1
+  let id = getLocalNotificationId(videoId)
   const usedIds = new Set(records.map(record => record.notificationId))
   while (usedIds.has(id)) id = (id + 1) & 0x7fffffff
   return id
