@@ -4,7 +4,7 @@ Browsers don't let web pages read YouTube's responses, so the OpenTubeX web app 
 
 It only changes requests that pages on opentubex.org and the servers you add make, on any of their ports and subdomains. Other sites, including YouTube itself, are left alone. It also removes your YouTube cookies from these requests, so the web app never uses a YouTube account you're signed in to.
 
-The extension works on opentubex.org. To use it with your own server, open the extension's options and add the server's `https://` address, or `http://localhost` for a server on your computer. Browsers can't limit extensions to one port or leave out subdomains, so it then also changes the YouTube requests of other web apps on other ports of that host name and on its subdomains.
+The extension works on opentubex.org and nightly.opentubex.org. To use it with your own server, open the extension's options and add the server's `https://` address, or `http://localhost` for a server on your computer. Browsers can't limit extensions to one port or leave out subdomains, so it then also changes the YouTube requests of other web apps on other ports of that host name and on its subdomains.
 
 For the web app's development server, add `http://localhost` the same way, or `http://127.0.0.1` if you open it at that address.
 

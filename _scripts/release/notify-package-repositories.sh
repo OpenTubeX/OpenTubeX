@@ -24,6 +24,9 @@ declare -A assets=(
 )
 if [[ "$tag" == *-nightly-* ]]; then
   payload=(-f event_type=opentubex-nightly -f "client_payload[version]=${tag#v}")
+  # Builds nightly.opentubex.org/app/ from the tag. Users of that web app need
+  # the nightly's extension.
+  assets[nightly]='-local-api-extension[.]zip$ 1'
 else
   payload=(-f event_type=opentubex-release)
   assets[nix]='([.]deb|-mac-(x64|arm64)[.]zip)$ 4'

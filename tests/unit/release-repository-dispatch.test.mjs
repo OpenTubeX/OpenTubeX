@@ -26,6 +26,7 @@ async function notify (t, tag, env = {}) {
       ? `org.opentubex.app-${version}${lite}${arch === 'universal' ? '' : `-${arch}`}.apk`
       : `opentubex-${version}-android${lite}-${arch}.apk`)),
     `opentubex-${version.replace(/-beta$/, '')}-ios-unsigned.ipa`,
+    ...(stable ? [] : ['opentubex-local-api-extension.zip']),
   ]
   // Fakes that record their arguments. RELEASE_FAIL_ONCE fails the first
   // request for each download, and leaves the IPA out of the first release metadata.
@@ -90,7 +91,7 @@ test('a missing file holds back only the repositories that use it and fails the 
   const { result, dispatches } = await notify(t, tag, { RELEASE_MISSING: '.ipa' })
   assert.equal(result.status, 1)
   assert.match(result.stdout, /::error::Could not notify sidestore\.\n[^]*did not become available before dispatch/)
-  assert.deepEqual(dispatches, repositories.filter(repository => repository !== 'sidestore').map(repository => [
+  assert.deepEqual(dispatches, [...repositories, 'nightly'].filter(repository => repository !== 'sidestore').sort().map(repository => [
     'gh', 'dispatch', 'api', `repos/OpenTubeX/${repository}/dispatches`, '--method', 'POST',
     '-f', 'event_type=opentubex-nightly', '-f', 'client_payload[version]=0.35.2-nightly-1758', '-f', `client_payload[tag]=${tag}`,
   ]))
