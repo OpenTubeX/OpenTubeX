@@ -129,7 +129,7 @@
           <button
             class="unskipButton"
             :title="getSponsorBlockToastActionLabel(unskipped, uuid)"
-            @click.stop.prevent="unskipped ? redoSkipSponsorBlockSegment(uuid) : unskipSponsorBlockSegment(uuid)"
+            @click.stop.prevent="unskipped ? redoSkip(uuid, $event) : unskipSponsorBlockSegment(uuid)"
           >
             <ft-icon
               :icon="getSponsorBlockActionIcon(unskipped ? 'unskipped' : 'skipped', uuid)"
@@ -234,6 +234,17 @@ const {
 } = props.sponsorBlock
 
 const { upNextPromptVisible, dismissUpNextPrompt, upNextPromptTitle } = props.upNextPrompt
+
+/**
+ * Skipping again restarts the countdown, but the mouse or the keyboard focus is
+ * still on the button and enters the notice only once. A tap leaves nothing behind.
+ * @param {string} uuid
+ * @param {PointerEvent} event
+ */
+function redoSkip(uuid, event) {
+  redoSkipSponsorBlockSegment(uuid)
+  if (event.pointerType === 'mouse' || event.currentTarget.matches(':focus-visible')) pauseSponsorBlockToastCountdown(uuid)
+}
 </script>
 
 <style scoped src="./SponsorBlockNotices.css" />
