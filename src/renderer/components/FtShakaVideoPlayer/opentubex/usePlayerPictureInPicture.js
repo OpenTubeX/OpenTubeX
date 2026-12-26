@@ -1,5 +1,5 @@
 import { keepControlsShown } from '../../../helpers/player/keepControlsShown'
-import { watch } from 'vue'
+import { ref, watch } from 'vue'
 import { tabMediaCoordinator } from '../../../tabs/TabMediaCoordinator'
 
 /**
@@ -15,6 +15,7 @@ import { tabMediaCoordinator } from '../../../tabs/TabMediaCoordinator'
  */
 export function usePlayerPictureInPicture({
   mediaTabId,
+  isActiveTab,
   getUi,
   autoPictureInPicture,
   controlIcons,
@@ -23,6 +24,15 @@ export function usePlayerPictureInPicture({
   pictureInPictureActive,
   pictureInPictureStartPending,
 }) {
+  // Firefox closes the window when the video moves in the page. So a mini player
+  // over another page stays where it is, hidden, instead of returning to its page.
+  const heldInMiniPlayerLayer = ref(false)
+
+  // The page shows the player again and needs it back.
+  watch(isActiveTab, active => {
+    if (active) heldInMiniPlayerLayer.value = false
+  })
+
   /**
    * @param {PictureInPictureEvent} event
    */
@@ -34,6 +44,7 @@ export function usePlayerPictureInPicture({
     videoGeometry.handlePictureInPictureResize()
     videoGeometry.getPipWindow().addEventListener('resize', videoGeometry.handlePictureInPictureResize)
 
+    heldInMiniPlayerLayer.value = !process.env.IS_NATIVE && scrollMiniPlayer.scrollMiniPlayerDetached.value
     if (scrollMiniPlayer.scrollMiniPlayerActive.value) {
       scrollMiniPlayer.deactivateScrollMiniPlayer()
     }
@@ -44,6 +55,7 @@ export function usePlayerPictureInPicture({
 
   function handleLeavePictureInPicture() {
     pictureInPictureActive.value = false
+    heldInMiniPlayerLayer.value = false
     tabMediaCoordinator.setPictureInPicture(mediaTabId, false)
 
     if (videoGeometry.getPipWindow()) {
@@ -70,5 +82,5 @@ export function usePlayerPictureInPicture({
     controls.showUI()
   })
 
-  return { handleEnterPictureInPicture, handleLeavePictureInPicture }
+  return { heldInMiniPlayerLayer, handleEnterPictureInPicture, handleLeavePictureInPicture }
 }

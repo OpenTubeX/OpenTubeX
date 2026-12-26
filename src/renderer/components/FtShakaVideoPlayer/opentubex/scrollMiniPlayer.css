@@ -67,6 +67,11 @@
   pointer-events: none;
 }
 
+.ftVideoPlayer.heldInMiniPlayerLayer {
+  position: fixed;
+  visibility: hidden;
+}
+
 .ftVideoPlayer.scrollMiniPlayerAnimating {
   position: relative;
   z-index: 150;
