@@ -529,10 +529,9 @@ export class TabManager {
     this._closeCount = 0
     /** @type {Map<string, number>} */
     this._deferredCloseOrder = new Map()
-    // Reopening a closing tab cancels its unloads that started before then
-    this._unloadRevision = 0
-    /** @type {Map<string, number>} */
-    this._unloadCancelledRevisions = new Map()
+    // Unloads that still capture their tab's preview. Removing one cancels it.
+    /** @type {Map<string, symbol>} */
+    this._capturingUnloads = new Map()
     // Keep restored background tabs from competing with the selected video
     // until it starts playing, is deliberately paused, or fails.
     this._deferredStartupTabIds = new Set()
@@ -982,8 +981,6 @@ export class TabManager {
     for (const tab of hidden.values()) {
       // The selected tab replaces one still shown while it mounts
       this._forgetTab(tab)
-      // An unload that still captures the tab's preview must not unload it once it is back
-      this._unloadCancelledRevisions.set(tab.id, this._unloadRevision++)
       // Shown again unloaded, so they load once selected
       tab.loadState = 'unloaded'
       tab.automaticallyUnloaded = false
@@ -1503,7 +1500,7 @@ export class TabManager {
     this._deferredCloseTabIds.delete(id)
     this._deferredCloseOrder.delete(id)
     this._deferredUnloadTabIds.delete(id)
-    this._unloadCancelledRevisions.delete(id)
+    this._capturingUnloads.delete(id)
     this._deferredStartupTabIds.delete(id)
     this._startupMountQueue.delete(id)
     this._resolveTabMountWaiters(id, Number.MAX_SAFE_INTEGER, false)
@@ -1696,7 +1693,7 @@ export class TabManager {
       this._deferredCloseOrder.delete(closingTabId)
       // Reopening also keeps a tab whose unload was deferred with its close, or is still starting
       this._deferredUnloadTabIds.delete(closingTabId)
-      this._unloadCancelledRevisions.set(closingTabId, this._unloadRevision++)
+      this._capturingUnloads.delete(closingTabId)
       this.activateTab(closingTabId)
       return this.tabs.get(closingTabId) ?? null
     }
@@ -2111,14 +2108,14 @@ export class TabManager {
         return true
       }
 
-      const unloadRevision = this._unloadRevision
+      const unload = Symbol(tabId)
+      this._capturingUnloads.set(tabId, unload)
       await this.previews.refresh(tab).catch(error => {
         console.error('Failed to refresh preview before unloading tab:', error)
       })
-      // Reopening the tab while its preview was captured cancels the unload
-      if ((this._unloadCancelledRevisions.get(tabId) ?? -1) >= unloadRevision) {
-        return false
-      }
+      // The tab was reopened, or left this window, while its preview was captured
+      if (this._capturingUnloads.get(tabId) !== unload) return false
+      this._capturingUnloads.delete(tabId)
 
       // A bulk unload may have already activated and presented the replacement
       // while the preview refresh was in flight. Only defer when this tab is
