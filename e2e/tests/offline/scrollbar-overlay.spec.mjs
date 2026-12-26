@@ -780,9 +780,14 @@ test.describe('overlay scrollbars', () => {
 
         await setContentHeight(300)
         await expect(viewport).toHaveCSS('overscroll-behavior-y', 'contain')
+        // At its end, only the containment keeps the wheel from the page.
+        await viewport.evaluate(element => { element.scrollTop = element.scrollHeight })
         await wheel()
-        await expect.poll(() => viewport.evaluate(element => element.scrollTop)).toBeGreaterThan(50)
-        expect(await page.evaluate(() => window.scrollY)).toBe(0)
+        // The page would start to scroll within a few frames of the event.
+        expect(await page.evaluate(async () => {
+          for (let frame = 0; frame < 30 && window.scrollY === 0; frame++) await new Promise(requestAnimationFrame)
+          return window.scrollY
+        })).toBe(0)
 
         await setContentHeight(50)
         await expect(viewport).toHaveCSS('overscroll-behavior-y', 'auto')

@@ -31,7 +31,7 @@ html[data-overlayscrollbars-initialize]::-webkit-scrollbar,
 /* Since Chromium 144, `overscroll-behavior: contain` also keeps the wheel and
    swipes from the page in containers with nothing to scroll. Pass them on along
    the axes that fit. A surface that must hold the page still regardless, such as
-   the Settings window, contains them itself with `overflow: hidden`. */
+   the Settings window, sets both `overflow: hidden` and the containment itself. */
 [data-overlayscrollbars-viewport]:not([data-scrollbar-axes~='y'], [data-scrollbar-keep-contained]) {
   overscroll-behavior-block: auto !important;
 }
