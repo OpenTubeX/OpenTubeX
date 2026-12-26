@@ -25,7 +25,7 @@ const scheduledVideoIds = new Set()
  * @param {object} download
  */
 export function releaseAutomaticDownloadSchedule(download) {
-  if (download?.automatic === true && ['failed', 'cancelled'].includes(download.status)) {
+  if (isAutomaticDownload(download) && ['failed', 'cancelled'].includes(download.status)) {
     scheduledVideoIds.delete(download.videoId)
   }
 }
@@ -203,10 +203,11 @@ export async function startAutomaticDownloadsForChannel(channel, videos, source,
       result = { error }
     }
 
+    // Nothing would release one without a download of its own, such as one that the user is retrying
+    if (!result?.id) scheduledVideoIds.delete(video.videoId)
     if (result == null || 'error' in result) {
       // The main process logged why it refused the download
       if (result) console.error('Automatic download could not start', result.error)
-      scheduledVideoIds.delete(video.videoId)
       const message = t('Downloads.Automatic Download Could Not Start', { title })
       showToastOnAllTabs(message, 5000, ['fas', 'circle-exclamation'])
       recordNotification({
