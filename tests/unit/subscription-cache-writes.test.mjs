@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { reactive } from 'vue'
 import { selectSubscriptionCollaborationChecks } from '../../src/renderer/helpers/subscriptionCollaborationChecks.js'
 import * as seenData from '../../src/subscriptionSeenVideos.js'
+import { SEEN_POST_MARKS } from '../../src/subscriptionSeenPosts.js'
 import * as feedState from '../../src/subscriptionFeedState.js'
 import { applySubscriptionSeenVideosToCache } from '../../src/renderer/helpers/subscription-seen-videos.js'
+import { seenMarksState } from '../../src/renderer/helpers/seenMarksState.js'
 import { DBActions } from '../../src/constants.js'
 import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
 import { loadElectronDatastoreHandlers } from '../helpers/electron-datastore-handlers.mjs'
@@ -42,16 +45,20 @@ for (const [tab, field, cacheKey, update, mark] of [
       ]
       await Cache[update]('channel', [old], new Date(1000))
       const readNotifications = []
-      const { actions, mutations, state } = await cacheStore({
+      const { actions, mutations, state: initialState } = await cacheStore({
         withDataScope: (_scope, operation) => operation(),
         markFeedNotificationsRead: seen => { readNotifications.push(seen) },
         DBSubscriptionCacheHandlers: Cache,
       })
+      const state = reactive(initialState)
       state[cacheKey].channel = { [entriesKey]: [old], timestamp: new Date(1000) }
       let marks = []
       const actionContext = {
         state,
-        rootGetters: { getSubscriptionSeenVideos: [] },
+        rootGetters: {
+          getSubscriptionSeenVideos: seenMarksState(seenData.SEEN_VIDEO_MARKS, []),
+          getSubscriptionSeenPosts: seenMarksState(SEEN_POST_MARKS, []),
+        },
         commit: (type, payload) => mutations[type](state, payload),
         dispatch: async (type, payload) => {
           if (type === 'mergeSubscriptionSeenPosts') {
@@ -87,7 +94,8 @@ for (const [tab, field, cacheKey, update, mark] of [
       assert.deepEqual(state[cacheKey].channel[entriesKey].map(entry => entry.isNewInSubscriptionFeed), [false, true])
       if (tab !== 'posts') {
         // Replay the uploaded marks on another device with its own stale feed.
-        const remote = applySubscriptionSeenVideosToCache({ channel: { videos: fresh } }, marks)
+        const remote = applySubscriptionSeenVideosToCache(
+          reactive({ channel: { videos: fresh } }), seenMarksState(seenData.SEEN_VIDEO_MARKS, marks))
         assert.deepEqual(remote.channel.videos.map(entry => entry.isNewInSubscriptionFeed), [false, true])
       }
       // A response already computed before the click can arrive after it too.

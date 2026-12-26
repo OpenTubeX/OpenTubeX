@@ -16,7 +16,7 @@ import { markFeedNotificationsRead } from '../../helpers/notificationHistory'
 import { mergeSubscriptionCollaborations } from '../../helpers/subscriptionCollaborationChecks'
 import { saveIndexedFeedEntries } from '../../helpers/channelIndex'
 import { afterPageGestures, isPageGestureActive } from '../../helpers/pageGestures'
-import { isSeenMarksState } from '../../../seenMarks'
+import { isUnseenMark } from '../../../seenMarks'
 
 /**
  * Electron datastore payloads are converted to plain JSON before crossing IPC,
@@ -362,16 +362,57 @@ function writtenFeed(entries, written) {
 }
 
 /**
- * A Videos, Shorts or Live feed as the datastore stored it. Other windows
- * receive the entries it stored, and the window that wrote them keeps the
- * same older uploads. The raw entries keep proxies out of the new list.
- * @param {{ videos: object[] | null, timestamp?: Date } | undefined} existingObject
- * @param {object[]} entries
- * @param {boolean} stored whether `entries` are the stored ones
+ * Updates a channel in the Videos, Shorts or Live cache to what the datastore
+ * stored. Other windows receive the entries it stored, and the window that
+ * wrote them keeps the same older uploads.
+ * @param {Record<string, any>} cache
+ * @param {object} payload
+ * @param {string} payload.channelId
+ * @param {object[]} [payload.entries]
+ * @param {Date} [payload.timestamp]
+ * @param {number | null} [payload.collaborationsCheckedAt]
+ * @param {boolean} [payload.stored] whether `entries` are the stored ones
  */
-function feedUploadsAsStored(existingObject, entries, stored) {
-  const seen = preserveSubscriptionSeenEntries(entries, existingObject?.videos)
-  return stored ? seen : keepOlderSubscriptionUploads(seen, toRaw(existingObject?.videos), existingObject?.timestamp)
+function updateUploadsCache(cache, { channelId, entries, timestamp = new Date(), collaborationsCheckedAt, stored = false }) {
+  const existingObject = cache[channelId]
+  if (toDate(existingObject?.timestamp).getTime() > toDate(timestamp).getTime()) return
+  const newObject = existingObject ?? { videos: null }
+  if (entries != null) {
+    const seen = preserveSubscriptionSeenEntries(entries, existingObject?.videos)
+    // The raw entries keep proxies out of the new list
+    newObject.videos = stored ? seen : keepOlderSubscriptionUploads(seen, toRaw(existingObject?.videos), existingObject?.timestamp)
+  }
+  newObject.timestamp = toDate(timestamp)
+  if (collaborationsCheckedAt !== undefined) newObject.collaborationsCheckedAt = collaborationsCheckedAt
+  cache[channelId] = newObject
+}
+
+/**
+ * Stores seen marks in the listed feeds and with the profile's synced ones.
+ * One write stores every channel in one transaction, and one mutation gives
+ * Vue one render, so all cards leave together regardless of feed size.
+ * @param {{ commit: Function, dispatch: Function, state: object }} context
+ * @param {string | null} scope the profile the marks belong to
+ * @param {{ tab: string, channelId: string, entries: object[] }[]} marks
+ * @param {{ videos?: { videoId: string, isMembersOnly: boolean }[], posts?: { postId: string }[] }} seen
+ */
+async function storeSeenMarks({ commit, dispatch, state }, scope, marks, { videos = [], posts = [] }) {
+  if (marks.length === 0) return
+  try {
+    await DBSubscriptionCacheHandlers.markEntriesAsSeenMany(marks)
+  } catch (errMessage) {
+    console.error(errMessage)
+    return
+  }
+  commit('markSubscriptionEntriesAsSeenInCache', marks)
+  scheduleStartupSnapshotSave(state)
+  markFeedNotificationsRead({ videoIds: videos.map(video => video.videoId), postIds: posts.map(post => post.postId) })
+  if (videos.length > 0) {
+    await withDataScope(scope, () => dispatch('mergeSubscriptionSeenVideos', { videos })).catch(error => console.error(error))
+  }
+  if (posts.length > 0) {
+    await withDataScope(scope, () => dispatch('mergeSubscriptionSeenPosts', { posts })).catch(error => console.error(error))
+  }
 }
 
 let fullSubscriptionCacheLoadPromise = null
@@ -400,13 +441,22 @@ function isSubscriptionRefreshOrImportActive(state) {
   return state.subscriptionFeedRefreshInProgress || state.subscriptionFeedImportTab !== null
 }
 
-function scheduleStartupSnapshotSave(state) {
-  if (typeof DBSubscriptionCacheHandlers.saveStartupSnapshot !== 'function' || state.subscriptionCachePartial || snapshotSavesHeld > 0) return
+/** Whether the startup snapshot can be saved now. During a refresh or an import it is saved afterwards. */
+function canSaveStartupSnapshot(state) {
+  if (state.subscriptionCachePartial || snapshotSavesHeld > 0) return false
   // Rebuilding and serializing the full-cache startup snapshot mid-refresh
   // stalls gestures and tab navigation; save it once the refresh/import ends.
   if (isSubscriptionRefreshOrImportActive(state)) {
     snapshotSavePending = true
-    cancelPendingSnapshotSave()
+    return false
+  }
+  return true
+}
+
+function scheduleStartupSnapshotSave(state) {
+  if (typeof DBSubscriptionCacheHandlers.saveStartupSnapshot !== 'function') return
+  if (!canSaveStartupSnapshot(state)) {
+    if (snapshotSavePending) cancelPendingSnapshotSave()
     return
   }
   snapshotSavePending = false
@@ -414,117 +464,70 @@ function scheduleStartupSnapshotSave(state) {
   const generation = snapshotSaveGeneration
   // Waits until page gestures end, then for an idle moment
   const queueSave = () => afterPageGestures(() => {
-    if (generation !== snapshotSaveGeneration || state.subscriptionCachePartial || snapshotSavesHeld > 0) return
-    if (isSubscriptionRefreshOrImportActive(state)) {
-      snapshotSavePending = true
-      return
-    }
+    if (generation !== snapshotSaveGeneration || !canSaveStartupSnapshot(state)) return
     snapshotSaveIdleId = typeof globalThis.requestIdleCallback === 'function'
       ? globalThis.requestIdleCallback(runSave, { timeout: 2000 })
       : setTimeout(runSave, 0)
   })
   const runSave = () => {
     snapshotSaveIdleId = null
-    if (state.subscriptionCachePartial || snapshotSavesHeld > 0) return
-    if (isSubscriptionRefreshOrImportActive(state)) {
-      snapshotSavePending = true
-      return
-    }
+    if (!canSaveStartupSnapshot(state)) return
     // The idle timeout can expire during a gesture that started meanwhile
     if (isPageGestureActive.value) {
       queueSave()
       return
     }
-    const records = []
-    const ids = new Set([
-      ...Object.keys(toRaw(state.videoCache)),
-      ...Object.keys(toRaw(state.shortsCache)),
-      ...Object.keys(toRaw(state.liveCache)),
-      ...Object.keys(toRaw(state.postsCache)),
-    ])
-    const rawVideos = toRaw(state.videoCache)
-    const rawShorts = toRaw(state.shortsCache)
-    const rawLive = toRaw(state.liveCache)
-    const rawPosts = toRaw(state.postsCache)
-    for (const id of ids) {
-      const record = { _id: id }
-      const v = toRaw(rawVideos[id])
-      if (v && Array.isArray(v.videos)) {
-        record.videos = toRaw(v.videos)
-        record.videosTimestamp = v.timestamp
-        if (typeof v.collaborationsCheckedAt === 'number') record.collaborationsCheckedAt = v.collaborationsCheckedAt
+    const records = new Map()
+    for (const [cache, entriesKey, field] of [
+      [state.videoCache, 'videos', 'videos'],
+      [state.shortsCache, 'videos', 'shorts'],
+      [state.liveCache, 'videos', 'liveStreams'],
+      [state.postsCache, 'posts', 'communityPosts'],
+    ]) {
+      for (const [id, cached] of Object.entries(toRaw(cache))) {
+        if (!records.has(id)) records.set(id, { _id: id })
+        const entry = toRaw(cached)
+        if (!Array.isArray(entry[entriesKey])) continue
+        const record = records.get(id)
+        record[field] = toRaw(entry[entriesKey])
+        record[`${field}Timestamp`] = entry.timestamp
+        if (typeof entry.collaborationsCheckedAt === 'number') record.collaborationsCheckedAt = entry.collaborationsCheckedAt
       }
-      const s = toRaw(rawShorts[id])
-      if (s && Array.isArray(s.videos)) {
-        record.shorts = toRaw(s.videos)
-        record.shortsTimestamp = s.timestamp
-      }
-      const l = toRaw(rawLive[id])
-      if (l && Array.isArray(l.videos)) {
-        record.liveStreams = toRaw(l.videos)
-        record.liveStreamsTimestamp = l.timestamp
-      }
-      const p = toRaw(rawPosts[id])
-      if (p && Array.isArray(p.posts)) {
-        record.communityPosts = toRaw(p.posts)
-        record.communityPostsTimestamp = p.timestamp
-      }
-      records.push(record)
     }
-    DBSubscriptionCacheHandlers.saveStartupSnapshot(records).catch(error => {
+    DBSubscriptionCacheHandlers.saveStartupSnapshot([...records.values()]).catch(error => {
       console.error('Failed to save subscription startup snapshot:', error)
     })
   }
   snapshotSaveTimer = setTimeout(() => {
     snapshotSaveTimer = null
-    if (state.subscriptionCachePartial || snapshotSavesHeld > 0) return
-    if (isSubscriptionRefreshOrImportActive(state)) {
-      snapshotSavePending = true
-      return
-    }
-    queueSave()
+    if (canSaveStartupSnapshot(state)) queueSave()
   }, 1500)
 }
 
+function getUnseenIds(marks) {
+  const ids = new Set()
+  if (!marks || marks.unseenCount === 0) return ids
+  for (const [id, entry] of marks.byId) {
+    if (isUnseenMark(entry)) ids.add(id)
+  }
+  return ids
+}
+
 function hasMissingUnseenOverride(snapshotRecords, rootGetters) {
-  const seenVideosState = rootGetters?.getSubscriptionSeenVideos
-  const seenPostsState = rootGetters?.getSubscriptionSeenPosts
-  const seenVideos = seenVideosState?.unseenCount === 0 ? null : seenVideosState?.byId
-  const seenPosts = seenPostsState?.unseenCount === 0 ? null : seenPostsState?.byId
-  let unseenVideoIds = null
-  if (seenVideos && seenVideos.size > 0) {
-    for (const [id, entry] of seenVideos) {
-      if (entry.unseenAt >= entry.seenAt) {
-        unseenVideoIds ??= new Set()
-        unseenVideoIds.add(id)
-      }
-    }
-  }
-  let unseenPostIds = null
-  if (seenPosts && seenPosts.size > 0) {
-    for (const [id, entry] of seenPosts) {
-      if (entry.unseenAt >= entry.seenAt) {
-        unseenPostIds ??= new Set()
-        unseenPostIds.add(id)
-      }
-    }
-  }
-  if (!unseenVideoIds && !unseenPostIds) return false
-  for (let i = 0; i < snapshotRecords.length; i++) {
-    const rec = snapshotRecords[i]
-    if (unseenVideoIds) {
+  const videoIds = getUnseenIds(rootGetters?.getSubscriptionSeenVideos)
+  const postIds = getUnseenIds(rootGetters?.getSubscriptionSeenPosts)
+  for (const record of snapshotRecords) {
+    if (videoIds.size > 0) {
       for (const field of ['videos', 'shorts', 'liveStreams']) {
-        const list = rec[field]
-        if (!Array.isArray(list)) continue
-        for (let j = 0; j < list.length; j++) unseenVideoIds.delete(list[j].videoId)
+        for (const video of record[field] ?? []) videoIds.delete(video.videoId)
       }
     }
-    if (unseenPostIds && Array.isArray(rec.communityPosts)) {
-      for (let j = 0; j < rec.communityPosts.length; j++) unseenPostIds.delete(rec.communityPosts[j].postId)
+    if (postIds.size > 0) {
+      for (const post of record.communityPosts ?? []) postIds.delete(post.postId)
     }
-    if ((!unseenVideoIds || unseenVideoIds.size === 0) && (!unseenPostIds || unseenPostIds.size === 0)) return false
+    if (videoIds.size === 0 && postIds.size === 0) return false
   }
-  return (unseenVideoIds != null && unseenVideoIds.size > 0) || (unseenPostIds != null && unseenPostIds.size > 0)
+  return videoIds.size > 0 || postIds.size > 0
 }
 
 /** Whether the store shows the startup snapshot, or no cache after a failed read. */
@@ -769,13 +772,14 @@ const actions = {
     }
   },
 
-  async markSubscriptionEntriesAsSeen({ commit, dispatch, state, rootGetters }, {
+  async markSubscriptionEntriesAsSeen(context, {
     tab,
     tabs = [tab],
     channelIds = [],
     channelIdsByTab = {},
     entriesByTab
   }) {
+    const { dispatch, state, rootGetters } = context
     // Separate profiles mark entries seen in their own feeds. Read the profile
     // before waiting for the cache, as a profile switch can complete meanwhile.
     const scope = rootGetters?.getActiveDataScope ?? null
@@ -844,31 +848,16 @@ const actions = {
       }
     }
 
-    if (marks.length === 0) return
-    // One write stores every channel in one transaction, and one mutation
-    // gives Vue one render, so all cards leave together regardless of feed size.
-    try {
-      await DBSubscriptionCacheHandlers.markEntriesAsSeenMany(marks)
-    } catch (errMessage) {
-      console.error(errMessage)
-      return
-    }
-    commit('markSubscriptionEntriesAsSeenInCache', marks)
-    scheduleStartupSnapshotSave(state)
-    markFeedNotificationsRead({ videoIds: seenVideos.map(video => video.videoId), postIds: seenPosts.map(post => post.postId) })
-    if (seenVideos.length > 0) {
-      await withDataScope(scope, () => dispatch('mergeSubscriptionSeenVideos', { videos: seenVideos })).catch(error => console.error(error))
-    }
-    if (seenPosts.length > 0) {
-      await withDataScope(scope, () => dispatch('mergeSubscriptionSeenPosts', { posts: seenPosts })).catch(error => console.error(error))
-    }
+    await storeSeenMarks(context, scope, marks, { videos: seenVideos, posts: seenPosts })
   },
 
   /**
+   * @param {object} context
    * @param {string | { videoId: string, channelIds?: string[], isMembersOnly?: boolean }} payload
    * The video's channels, once known, also mark a video the feeds don't list yet.
    */
-  async markSubscriptionVideoAsSeen({ commit, dispatch, state, rootGetters }, payload) {
+  async markSubscriptionVideoAsSeen(context, payload) {
+    const { dispatch, state, rootGetters } = context
     const { videoId, channelIds = [], isMembersOnly = false } = typeof payload === 'string' ? { videoId: payload } : payload
     // Read the profile before waiting for the cache, see markSubscriptionEntriesAsSeen.
     const scope = rootGetters?.getActiveDataScope ?? null
@@ -881,7 +870,7 @@ const actions = {
       // before the feeds had it, such as one sent from another device, as new.
       // Its seen mark keeps it seen then, like one synced from another device.
       // A seen mark needs no update unless it was made while the video was members-only.
-      const mark = isSeenMarksState(seenVideosState) ? seenVideosState.byId.get(videoId) : undefined
+      const mark = seenVideosState.byId.get(videoId)
       if (channelIds.some(channelId => subscribedChannelIds?.has(channelId)) &&
           !(mark && mark.seenAt > (mark.unseenAt ?? 0) && (mark.isMembersOnly !== true || isMembersOnly))) {
         await withDataScope(scope, () => dispatch('mergeSubscriptionSeenVideos', { videos: [{ videoId, isMembersOnly }] }))
@@ -902,17 +891,7 @@ const actions = {
       marks.push({ tab, channelId, entries: seenEntries })
       seenVideos.push({ videoId, isMembersOnly: seenEntries[0].isMembersOnly })
     }
-    if (marks.length === 0) return
-    try {
-      await DBSubscriptionCacheHandlers.markEntriesAsSeenMany(marks)
-    } catch (errMessage) {
-      console.error(errMessage)
-      return
-    }
-    commit('markSubscriptionEntriesAsSeenInCache', marks)
-    scheduleStartupSnapshotSave(state)
-    markFeedNotificationsRead({ videoIds: [videoId] })
-    await withDataScope(scope, () => dispatch('mergeSubscriptionSeenVideos', { videos: seenVideos })).catch(error => console.error(error))
+    await storeSeenMarks(context, scope, marks, { videos: seenVideos })
   },
 
   async markSubscriptionVideoAsUnseen({ dispatch, state, rootGetters }, videoId) {
@@ -930,10 +909,12 @@ const actions = {
   },
 
   /**
+   * @param {object} context
    * @param {string | { postId: string, channelIds?: string[] }} payload see
    * {@link markSubscriptionVideoAsSeen}
    */
-  async markSubscriptionPostAsSeen({ commit, dispatch, state, rootGetters }, payload) {
+  async markSubscriptionPostAsSeen(context, payload) {
+    const { dispatch, state, rootGetters } = context
     const { postId, channelIds = [] } = typeof payload === 'string' ? { postId: payload } : payload
     // Read the profile before waiting for the cache, see markSubscriptionEntriesAsSeen.
     const scope = rootGetters?.getActiveDataScope ?? null
@@ -946,7 +927,7 @@ const actions = {
       .map(([channelId]) => channelId)
     if (listed.length === 0) {
       // See markSubscriptionVideoAsSeen
-      const mark = isSeenMarksState(seenPostsState) ? seenPostsState.byId.get(postId) : undefined
+      const mark = seenPostsState.byId.get(postId)
       if (channelIds.some(channelId => subscribedChannelIds?.has(channelId)) &&
           !(mark && mark.seenAt > (mark.unseenAt ?? 0))) {
         await withDataScope(scope, () => dispatch('mergeSubscriptionSeenPosts', { posts: [{ postId }] }))
@@ -964,17 +945,7 @@ const actions = {
 
       marks.push({ tab: 'posts', channelId, entries: [seenFeedEntryMark({ postId }, scope)] })
     }
-    if (marks.length === 0) return
-    try {
-      await DBSubscriptionCacheHandlers.markEntriesAsSeenMany(marks)
-    } catch (errMessage) {
-      console.error(errMessage)
-      return
-    }
-    commit('markSubscriptionEntriesAsSeenInCache', marks)
-    scheduleStartupSnapshotSave(state)
-    markFeedNotificationsRead({ postIds: [postId] })
-    await withDataScope(scope, () => dispatch('mergeSubscriptionSeenPosts', { posts: [{ postId }] })).catch(error => console.error(error))
+    await storeSeenMarks(context, scope, marks, { posts: [{ postId }] })
   },
 
   async clearSubscriptionsCacheForManyChannels({ commit, state }, channelIds) {
@@ -1042,27 +1013,8 @@ const mutations = {
     }
   },
 
-  updateVideoCacheByChannel(state, { channelId, entries, timestamp = new Date(), collaborationsCheckedAt, stored = false }) {
-    const existingObject = state.videoCache[channelId]
-    if (toDate(existingObject?.timestamp).getTime() > toDate(timestamp).getTime()) return
-    const newObject = existingObject ?? { videos: null }
-    if (entries != null) {
-      newObject.videos = feedUploadsAsStored(existingObject, entries, stored)
-    }
-    newObject.timestamp = toDate(timestamp)
-    if (collaborationsCheckedAt !== undefined) newObject.collaborationsCheckedAt = collaborationsCheckedAt
-    state.videoCache[channelId] = newObject
-  },
-  updateShortsCacheByChannel(state, { channelId, entries, timestamp = new Date(), stored = false }) {
-    const existingObject = state.shortsCache[channelId]
-    if (toDate(existingObject?.timestamp).getTime() > toDate(timestamp).getTime()) return
-    const newObject = existingObject ?? { videos: null }
-    if (entries != null) {
-      newObject.videos = feedUploadsAsStored(existingObject, entries, stored)
-    }
-    newObject.timestamp = toDate(timestamp)
-    state.shortsCache[channelId] = newObject
-  },
+  updateVideoCacheByChannel: (state, payload) => updateUploadsCache(state.videoCache, payload),
+  updateShortsCacheByChannel: (state, payload) => updateUploadsCache(state.shortsCache, payload),
   updateShortsCacheWithChannelPageShorts(state, { channelId, entries }) {
     const cachedObject = state.shortsCache[channelId]
 
@@ -1105,16 +1057,7 @@ const mutations = {
       }
     }
   },
-  updateLiveCacheByChannel(state, { channelId, entries, timestamp = new Date(), stored = false }) {
-    const existingObject = state.liveCache[channelId]
-    if (toDate(existingObject?.timestamp).getTime() > toDate(timestamp).getTime()) return
-    const newObject = existingObject ?? { videos: null }
-    if (entries != null) {
-      newObject.videos = feedUploadsAsStored(existingObject, entries, stored)
-    }
-    newObject.timestamp = toDate(timestamp)
-    state.liveCache[channelId] = newObject
-  },
+  updateLiveCacheByChannel: (state, payload) => updateUploadsCache(state.liveCache, payload),
   updatePostsCacheByChannel(state, { channelId, entries, timestamp = new Date() }) {
     const existingObject = state.postsCache[channelId]
     if (toDate(existingObject?.timestamp).getTime() > toDate(timestamp).getTime()) return
