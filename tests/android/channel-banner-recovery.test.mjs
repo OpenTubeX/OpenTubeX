@@ -4,8 +4,7 @@ import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { connectAndroidApp } from '../helpers/android-webview.mjs'
 
-// Run against a current debug APK on a locked emulator with its WebView socket
-// forwarded to ANDROID_CDP_URL. Only the native transport response is mocked.
+// Only the native transport response is mocked.
 test('Android Invidious banners recover through the selected proxy after WebView failure', {
   skip: !process.env.ANDROID_CDP_URL,
 }, async () => {

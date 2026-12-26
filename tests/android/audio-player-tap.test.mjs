@@ -5,8 +5,6 @@ import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
 import { blockAppNetwork, connectAndroidApp, tapOnInputClock } from '../helpers/android-webview.mjs'
 import { demoAudio, leaveWatchFixture, openWatchFixture, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
-// Run against a current debug APK on a locked emulator with its WebView
-// socket forwarded to ANDROID_CDP_URL.
 test('audio surface taps toggle controls without interrupting playback', {
   skip: !process.env.ANDROID_CDP_URL,
 }, async () => {

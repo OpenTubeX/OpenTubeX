@@ -5,8 +5,6 @@ import { SWIPE_VIDEO } from '../../e2e/helpers/thumbnail-swipe.mjs'
 import { fulfillVisualFixture } from '../../e2e/helpers/visual-fixtures.mjs'
 import { connectAndroidApp } from '../helpers/android-webview.mjs'
 
-// Install the current debug APK on a locked emulator and forward its WebView
-// socket before setting ANDROID_CDP_URL.
 test('Android confirms opening a background tab while keeping the current page', {
   skip: !process.env.ANDROID_CDP_URL,
 }, async () => {

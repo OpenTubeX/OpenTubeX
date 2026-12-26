@@ -6,9 +6,8 @@ import { findWatchComponent } from '../../e2e/helpers/player.mjs'
 import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
 import { leaveWatchFixture, openWatchFixture } from '../helpers/android-watch.mjs'
 
-// Run against a current debug APK on a locked emulator, with its WebView
-// socket forwarded to ANDROID_CDP_URL. ANDROID_OFFLINE_MEDIA_PATH must select
-// an MP3 accessible to the app so the real downloaded-file loader is exercised.
+// ANDROID_OFFLINE_MEDIA_PATH must select an MP3 accessible to the app so the
+// real downloaded-file loader is exercised.
 test('downloaded audio stays pinned on scroll and docks on navigation and swipe without an online countdown', {
   skip: !process.env.ANDROID_CDP_URL,
 }, async t => {

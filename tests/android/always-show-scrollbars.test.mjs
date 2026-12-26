@@ -4,8 +4,6 @@ import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { connectAndroidApp } from '../helpers/android-webview.mjs'
 
-// Install a current debug APK and hold the emulator's lab lock. Forward its
-// WebView socket to ANDROID_CDP_URL and set ANDROID_SERIAL to its ADB serial.
 // Needs ffmpeg to decode the device's screenshots.
 test('Always show scrollbars keeps the native page scrollbar when enabled while it is about to fade', {
   skip: !process.env.ANDROID_CDP_URL || !process.env.ANDROID_SERIAL,

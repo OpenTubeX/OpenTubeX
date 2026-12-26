@@ -16,9 +16,7 @@ const expect = baseExpect.configure({ timeout: 30000 })
 const serial = process.env.ANDROID_SERIAL
 const sdk = serial?.startsWith('emulator-') ? Number(execFileSync('adb', ['-s', serial, 'shell', 'getprop', 'ro.build.version.sdk'], { encoding: 'utf8' })) : 0
 
-// Run against a current debug APK on an Android 17 emulator with
-// `_scripts/android/scriptTests.mjs api37`, or forward its WebView socket and
-// set ANDROID_CDP_URL=http://127.0.0.1:<forwarded-port> and ANDROID_SERIAL.
+// Needs an Android 17 emulator, see the `api37` list of _scripts/android/scriptTests.mjs.
 test('Android 17 fullscreen and playback survive large-screen resizing at fractional UI scales', {
   skip: !process.env.ANDROID_CDP_URL || sdk < 37,
   timeout: 180000,

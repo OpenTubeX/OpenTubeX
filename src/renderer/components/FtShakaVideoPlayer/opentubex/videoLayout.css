@@ -9,6 +9,7 @@
 */
 .ftVideoPlayer.presentationModeChanging .player,
 .ftVideoPlayer.presentationModeChanging .countdownPoster,
+.ftVideoPlayer.presentationModeChanging :deep(.countdownOverlay),
 .ftVideoPlayer.presentationModeChanging :deep(.shaka-text-container) {
   transition: none !important;
 }
