@@ -14,24 +14,17 @@ const MULTIPLE_TABS_CONFIRMATION_SETTING_KEYS = {
 
 /**
  * @param {string} settingKey
- * @param {string} description
  * @returns {Promise<boolean>}
  */
-async function readConfirmationSetting(settingKey, description) {
+async function readConfirmationSetting(settingKey) {
   try {
     const value = await readSetting(settingKey)
     return typeof value === 'boolean' ? value : settingDefault(settingKey)
   } catch (error) {
-    console.error(`Failed to load ${description}:`, error)
+    console.error(`Failed to load the ${settingKey} preference:`, error)
     return settingDefault(settingKey)
   }
 }
-
-const getConfirmCloseApp = () => readConfirmationSetting('confirmCloseApp', 'close confirmation preference')
-const getConfirmQuitWithRunningDownloads = () =>
-  readConfirmationSetting('confirmQuitWithRunningDownloads', 'running downloads quit confirmation preference')
-const getConfirmCloseWindowWithMultipleTabs = () =>
-  readConfirmationSetting('confirmCloseWindowWithMultipleTabs', 'window close confirmation preference')
 
 /**
  * @param {'close' | 'load' | 'unload'} action
@@ -41,15 +34,9 @@ const getConfirmCloseWindowWithMultipleTabs = () =>
  */
 async function getConfirmMultipleTabsAction(action, profileSettings) {
   const settingKey = MULTIPLE_TABS_CONFIRMATION_SETTING_KEYS[action]
-  try {
-    const value = profileSettings && Object.hasOwn(profileSettings, settingKey)
-      ? profileSettings[settingKey]
-      : await readSetting(settingKey)
-    return typeof value === 'boolean' ? value : settingDefault(settingKey)
-  } catch (error) {
-    console.error(`Failed to load ${action} tabs confirmation preference:`, error)
-    return settingDefault(settingKey)
-  }
+  if (!profileSettings || !Object.hasOwn(profileSettings, settingKey)) return readConfirmationSetting(settingKey)
+  const value = profileSettings[settingKey]
+  return typeof value === 'boolean' ? value : settingDefault(settingKey)
 }
 
 /**
@@ -68,6 +55,15 @@ export function createConfirmations({ isQuitting, isQuitConfirmed, confirmQuit, 
   const windowClosePromptsInProgress = new Map()
   let multipleTabsActionRequestCount = 0
 
+  /** @param {string} settingKey */
+  async function stopAsking(settingKey) {
+    try {
+      await updateSettingFromMain(settingKey, false)
+    } catch (error) {
+      console.error(`Failed to disable the ${settingKey} confirmation:`, error)
+    }
+  }
+
   /**
    * @param {import('electron').BrowserWindow | null | undefined} browserWindow
    * @param {boolean} [allowHideWindow]
@@ -83,14 +79,14 @@ export function createConfirmations({ isQuitting, isQuitConfirmed, confirmQuit, 
       return quitPromptInProgress
     }
 
-    const confirmClose = await getConfirmCloseApp()
+    const confirmClose = await readConfirmationSetting('confirmCloseApp')
     // Hiding the window keeps downloads running, so only quitting asks about them
     if (!confirmClose && hideWithoutPrompt) {
       hideWindowToTray(browserWindow)
       return false
     }
     const runningDownloadCount = getRunningDownloadCount()
-    const confirmDownloads = runningDownloadCount > 0 && await getConfirmQuitWithRunningDownloads()
+    const confirmDownloads = runningDownloadCount > 0 && await readConfirmationSetting('confirmQuitWithRunningDownloads')
     if (!confirmClose && !confirmDownloads) return true
 
     // Another close may have opened the prompt while the preferences loaded
@@ -138,11 +134,7 @@ export function createConfirmations({ isQuitting, isQuitConfirmed, confirmQuit, 
       if (response === (allowHideWindow ? 3 : 2)) {
         // Stops the question this prompt asked, so the other one still applies
         const settingKey = confirmDownloads ? 'confirmQuitWithRunningDownloads' : 'confirmCloseApp'
-        try {
-          await updateSettingFromMain(settingKey, false)
-        } catch (error) {
-          console.error(`Failed to disable the ${settingKey} confirmation:`, error)
-        }
+        await stopAsking(settingKey)
         if (hideWithoutPrompt) {
           hideWindowToTray(browserWindow)
           return false
@@ -173,7 +165,7 @@ export function createConfirmations({ isQuitting, isQuitConfirmed, confirmQuit, 
    */
   async function confirmRestartWithRunningDownloads(browserWindow) {
     const runningDownloadCount = getRunningDownloadCount()
-    if (runningDownloadCount === 0 || !await getConfirmQuitWithRunningDownloads()) return true
+    if (runningDownloadCount === 0 || !await readConfirmationSetting('confirmQuitWithRunningDownloads')) return true
 
     const t = await getMainTranslator()
     const { response } = await dialog.showMessageBox(browserWindow ?? undefined, {
@@ -187,13 +179,7 @@ export function createConfirmations({ isQuitting, isQuitConfirmed, confirmQuit, 
       noLink: true
     })
 
-    if (response === 2) {
-      try {
-        await updateSettingFromMain('confirmQuitWithRunningDownloads', false)
-      } catch (error) {
-        console.error('Failed to disable the running downloads quit confirmation:', error)
-      }
-    }
+    if (response === 2) await stopAsking('confirmQuitWithRunningDownloads')
     return response !== 1
   }
 
@@ -203,7 +189,7 @@ export function createConfirmations({ isQuitting, isQuitConfirmed, confirmQuit, 
    * @returns {Promise<boolean>}
    */
   async function confirmCloseWindowWithMultipleTabs(browserWindow, count) {
-    if (isQuitting() || !await getConfirmCloseWindowWithMultipleTabs()) {
+    if (isQuitting() || !await readConfirmationSetting('confirmCloseWindowWithMultipleTabs')) {
       return true
     }
 
@@ -228,11 +214,7 @@ export function createConfirmations({ isQuitting, isQuitConfirmed, confirmQuit, 
       })
 
       if (response === 2) {
-        try {
-          await updateSettingFromMain('confirmCloseWindowWithMultipleTabs', false)
-        } catch (error) {
-          console.error('Failed to disable the multi-tab window close confirmation:', error)
-        }
+        await stopAsking('confirmCloseWindowWithMultipleTabs')
         return true
       }
 

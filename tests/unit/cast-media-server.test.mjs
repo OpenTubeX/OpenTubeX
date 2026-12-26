@@ -5,7 +5,8 @@ import { gzipSync } from 'node:zlib'
 import { EventEmitter } from 'node:events'
 import { networkInterfaces } from 'node:os'
 import { Readable } from 'node:stream'
-import { createCastMediaServer as createMediaServer, fetchCastMedia, MAX_CAST_SUBTITLE_BYTES, resolveCastMediaAddresses, rewriteCastDash, rewriteCastHls } from '../../src/main/castMediaServer.js'
+import { createCastMediaServer as createMediaServer, fetchCastMedia, resolveCastMediaAddresses } from '../../src/main/castMediaServer.js'
+import { MAX_CAST_SUBTITLE_BYTES, rewriteCastDash, rewriteCastHls } from '../../src/castManifestRewrite.js'
 import { isInvidiousInstanceUrl } from '../../src/main/invidiousAuthorization.js'
 
 // Trust only the loopback HTTP fixtures in these unit tests.

@@ -4,7 +4,6 @@ import { YT_DLP_UTF8_OUTPUT_ARGUMENTS, extractWithRateLimitFallback, isRateLimit
 import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_WITH_COOKIES_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, toFiniteNumber, toNonEmptyString, mapPlaybackFormat, mapPlaybackCaptions, mapDownloadSubtitleLanguages, getOriginalAudioLanguage, mapExternalPlaybackMetadata, getExternalStreamRequests, toReusableStreamRequests } from '../ytDlpMetadata'
 import { completeYtDlpCreator, getCreatorUrl, resolveYtDlpCreatorAvatarUrl } from './ytDlpCreatorAvatar'
 import { execFile } from 'node:child_process'
-import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
@@ -14,7 +13,7 @@ import { buildYtDlpStoryboardVtt } from './ytDlpStoryboard'
 import { downloadYtDlpSubtitle } from './ytDlpSubtitle'
 import { isYouTubeSubtitleUrl } from '../youtubeSubtitle'
 import { buildYtDlpSearchArguments, normalizeYtDlpSearchResults, completeYtDlpSearchPlaylists } from '../ytDlpSearch'
-import { downloadManagedYtDlp, getYtDlpVersion, pushProxyArgument, resolveExecutable, ytDlpEnvironment } from './ytDlpBinaries'
+import { ensureYtDlp, getYtDlpVersion, pushProxyArgument, ytDlpEnvironment } from './ytDlpBinaries'
 import { registerExternalStreamCookies, registerExternalStreamHeaders } from './ytDlpExternalStreams'
 import { withYtDlpCookies } from './ytDlpCookieFile'
 import { usesYtDlpCookiesFor } from '../ytDlpCookieUses'
@@ -29,12 +28,11 @@ const senderControllers = new WeakMap()
  * Aborts the yt-dlp runs a renderer started once it is closed or crashes, which
  * otherwise kept extracting for up to a minute each, holding their output.
  * @param {import('electron').WebContents} sender
- * @returns {AbortSignal | undefined}
+ * @returns {AbortSignal}
  */
 function senderSignal(sender) {
-  if (typeof sender?.once !== 'function') return undefined
   // Its listeners would never fire.
-  if (sender.isDestroyed?.() || sender.isCrashed?.()) return AbortSignal.abort()
+  if (sender.isDestroyed() || sender.isCrashed()) return AbortSignal.abort()
   let controller = senderControllers.get(sender)
   if (controller) return controller.signal
   controller = new AbortController()
@@ -145,6 +143,22 @@ function senderSignal(sender) {
 // Post-Live-DVR info dump hundreds of megabytes for long broadcasts.
 const PLAYBACK_INFO_MAX_BUFFER = 32 * 1024 * 1024
 const PLAYBACK_INFO_TIMEOUT = 60_000
+
+/**
+ * @param {string} executable
+ * @param {string[]} args
+ * @param {AbortSignal} signal
+ */
+function runYtDlp(executable, args, signal) {
+  return withYtDlpCookies(args, cookieArgs => execFileAsync(executable, cookieArgs, {
+    signal,
+    timeout: PLAYBACK_INFO_TIMEOUT,
+    maxBuffer: PLAYBACK_INFO_MAX_BUFFER,
+    windowsHide: true,
+    env: ytDlpEnvironment()
+  }))
+}
+
 /**
  * Adds the configured cookie source only when the caller explicitly opts in.
  * @param {string[]} args
@@ -193,16 +207,13 @@ export async function handleYtDlpGetSubtitle(event, url) {
   if (await pushYtDlpPlaybackAuthenticationArguments(args) !== null) return null
   await pushProxyArgument(args)
 
-  const { source, executable } = await resolveExecutable('ytDlpSource', 'ytDlpPath', 'yt-dlp')
-  if (source === 'managed' && !existsSync(executable)) {
-    const result = await downloadManagedYtDlp()
-    if ('error' in result) return { error: result.error }
-  }
+  const ytDlp = await ensureYtDlp()
+  if ('error' in ytDlp) return ytDlp
 
-  const key = JSON.stringify([executable, args, url])
+  const key = JSON.stringify([ytDlp.executable, args, url])
   let request = subtitleRequests.get(key)
   if (!request) {
-    request = withYtDlpCookies(args, cookieArgs => downloadYtDlpSubtitle(executable, cookieArgs, url, app.getPath('temp')))
+    request = withYtDlpCookies(args, cookieArgs => downloadYtDlpSubtitle(ytDlp.executable, cookieArgs, url, app.getPath('temp')))
     subtitleRequests.set(key, request)
   }
   try {
@@ -298,15 +309,8 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
     return null
   }
 
-  const { source, executable } = await resolveExecutable('ytDlpSource', 'ytDlpPath', 'yt-dlp')
-
-  if (source === 'managed' && !existsSync(executable)) {
-    const result = await downloadManagedYtDlp()
-
-    if ('error' in result) {
-      return { error: result.error }
-    }
-  }
+  const ytDlp = await ensureYtDlp()
+  if ('error' in ytDlp) return ytDlp
 
   const args = [
     '--ignore-config',
@@ -359,19 +363,12 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
 
   // Unlike --dump-single-json, yt-dlp's projected output does not expose its
   // own version in the template context. The probe is cached per binary.
-  const version = await getYtDlpVersion(executable)
+  const version = await getYtDlpVersion(ytDlp.executable)
   args.push(...jsRuntimeArguments(version, process.execPath), isYouTubeVideo ? mediaUrl : ytDlpMediaInput(mediaUrl))
 
   /** @param {string[]} clientArguments */
-  const extract = clientArguments => withYtDlpCookies(
-    [...args.slice(0, clientArgumentsIndex), ...clientArguments, ...args.slice(clientArgumentsIndex)],
-    cookieArgs => execFileAsync(executable, cookieArgs, {
-      signal,
-      timeout: PLAYBACK_INFO_TIMEOUT,
-      maxBuffer: PLAYBACK_INFO_MAX_BUFFER,
-      windowsHide: true,
-      env: ytDlpEnvironment()
-    })
+  const extract = clientArguments => runYtDlp(
+    ytDlp.executable, [...args.slice(0, clientArgumentsIndex), ...clientArguments, ...args.slice(clientArgumentsIndex)], signal
   )
   /** @param {{ stdout?: unknown, stderr?: unknown, killed?: boolean }} result a result or the error of a failed run */
   const isRateLimited = (result) => {
@@ -518,23 +515,15 @@ export async function handleYtDlpGetHistoryMetadata(event, videoId) {
   requests.add(controller)
   historyMetadataRequests.set(senderId, requests)
   try {
-    const { source, executable } = await resolveExecutable('ytDlpSource', 'ytDlpPath', 'yt-dlp')
-    if (source === 'managed' && !existsSync(executable)) {
-      const result = await downloadManagedYtDlp()
-      if ('error' in result) return { error: result.error }
-    }
+    const ytDlp = await ensureYtDlp()
+    if ('error' in ytDlp) return ytDlp
     const args = ['--ignore-config', ...historyRepairYtDlpArguments()]
     const authenticationError = await pushYtDlpPlaybackAuthenticationArguments(args)
     if (authenticationError !== null) return { error: authenticationError }
     await pushProxyArgument(args)
     args.push(`https://www.youtube.com/watch?v=${videoId}`)
     controller.signal.throwIfAborted()
-    const { stdout } = await withYtDlpCookies(args, cookieArgs => execFileAsync(executable, cookieArgs, {
-      signal: closed ? AbortSignal.any([controller.signal, closed]) : controller.signal,
-      timeout: PLAYBACK_INFO_TIMEOUT,
-      maxBuffer: PLAYBACK_INFO_MAX_BUFFER,
-      windowsHide: true
-    }))
+    const { stdout } = await runYtDlp(ytDlp.executable, args, AbortSignal.any([controller.signal, closed]))
     return JSON.parse(stdout)
   } catch (error) {
     return historyRepairYtDlpError(error.stderr)
@@ -551,19 +540,11 @@ export async function handleYtDlpSearch(event, query, params, page) {
     const target = args.splice(-2)
     const authenticationError = await pushYtDlpPlaybackAuthenticationArguments(args)
     if (authenticationError !== null) return { error: authenticationError }
-    const { source, executable } = await resolveExecutable('ytDlpSource', 'ytDlpPath', 'yt-dlp')
-    if (source === 'managed' && !existsSync(executable)) {
-      const result = await downloadManagedYtDlp()
-      if ('error' in result) return { error: result.error }
-    }
+    const ytDlp = await ensureYtDlp()
+    if ('error' in ytDlp) return ytDlp
     await pushProxyArgument(args)
     args.push(...target)
-    const { stdout } = await withYtDlpCookies(args, cookieArgs => execFileAsync(executable, cookieArgs, {
-      signal: closed,
-      timeout: PLAYBACK_INFO_TIMEOUT,
-      maxBuffer: PLAYBACK_INFO_MAX_BUFFER,
-      windowsHide: true
-    }))
+    const { stdout } = await runYtDlp(ytDlp.executable, args, closed)
     const response = normalizeYtDlpSearchResults(JSON.parse(stdout), page)
     response.results = await completeYtDlpSearchPlaylists(response.results, async (playlistId, signal) => {
       // Reuse the search authentication and proxy options, fetching only one
@@ -572,12 +553,7 @@ export async function handleYtDlpSearch(event, query, params, page) {
       playlistArgs[playlistArgs.indexOf('--playlist-start') + 1] = '1'
       playlistArgs[playlistArgs.indexOf('--playlist-end') + 1] = '1'
       playlistArgs.push('--', `https://www.youtube.com/playlist?list=${playlistId}`)
-      const { stdout } = await withYtDlpCookies(playlistArgs, cookieArgs => execFileAsync(executable, cookieArgs, {
-        timeout: PLAYBACK_INFO_TIMEOUT,
-        maxBuffer: PLAYBACK_INFO_MAX_BUFFER,
-        windowsHide: true,
-        signal: closed ? AbortSignal.any([signal, closed]) : signal
-      }))
+      const { stdout } = await runYtDlp(ytDlp.executable, playlistArgs, AbortSignal.any([signal, closed]))
       return JSON.parse(stdout)
     })
     return response
@@ -600,12 +576,8 @@ export async function handleYtDlpGetRecommendations(event, currentVideoId) {
   }
   const closed = senderSignal(event.sender)
 
-  const { source, executable } = await resolveExecutable('ytDlpSource', 'ytDlpPath', 'yt-dlp')
-
-  if (source === 'managed' && !existsSync(executable)) {
-    const result = await downloadManagedYtDlp()
-    if ('error' in result) return { error: result.error }
-  }
+  const ytDlp = await ensureYtDlp()
+  if ('error' in ytDlp) return ytDlp
 
   const args = [
     '--ignore-config',
@@ -628,12 +600,7 @@ export async function handleYtDlpGetRecommendations(event, currentVideoId) {
 
   let stdout
   try {
-    ({ stdout } = await withYtDlpCookies(args, cookieArgs => execFileAsync(executable, cookieArgs, {
-      signal: closed,
-      timeout: PLAYBACK_INFO_TIMEOUT,
-      maxBuffer: PLAYBACK_INFO_MAX_BUFFER,
-      windowsHide: true
-    })))
+    ({ stdout } = await runYtDlp(ytDlp.executable, args, closed))
   } catch (error) {
     if (error.code === 'ENOENT') return { error: 'ENOENT' }
 

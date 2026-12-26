@@ -264,7 +264,3 @@ export async function encryptSyncDocument(data, exportedKey, salt, context, { pa
     ciphertext: bytesToBase64(new Uint8Array(ciphertext)),
   })
 }
-
-export function getPrivacySalt(payload) {
-  return parseEnvelope(payload).kdf.salt
-}

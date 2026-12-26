@@ -10,7 +10,6 @@ export const PRIVACY_KEY_FORMAT = privacy.PRIVACY_KEY_FORMAT
 export const SYNC_EVENT_CONTEXT = privacy.SYNC_EVENT_CONTEXT
 export const SYNC_LEGACY_DOCUMENT_CONTEXT = privacy.SYNC_LEGACY_DOCUMENT_CONTEXT
 export const syncCollectionContext = privacy.syncCollectionContext
-export const getPrivacySalt = privacy.getPrivacySalt
 export const preparePrivacyKey = privacy.preparePrivacyKey
 export const verifyPrivacyKey = privacy.verifyPrivacyKey
 

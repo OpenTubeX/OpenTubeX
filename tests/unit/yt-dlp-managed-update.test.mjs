@@ -156,8 +156,7 @@ async function downloadPinnedFfmpeg({ platform, arch, pins, installed, archives 
       installs.push(...binaries.map(({ path, data }) => `${path}=${data}`))
       return validate()
     },
-    getFfmpegVersion: async () => '9.0',
-    getFfprobeVersion: async () => '9.0',
+    getFfmpegToolVersion: async () => '9.0',
     writeFile: async () => {},
     process: { platform, arch, env: {} }
   })
