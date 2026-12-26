@@ -1,5 +1,5 @@
 diff --git a/lib/index.js b/lib/index.js
-index cd01bb1f1563571946c1470dfdea9d009655d9cd..ba5b52d52d9c864a7d3e263728c45a9c7c05979e 100644
+index cd01bb1f1563571946c1470dfdea9d009655d9cd..c8f0a8467540587344b7b98f504953ee2d795f8a 100644
 --- a/lib/index.js
 +++ b/lib/index.js
 @@ -305,12 +305,12 @@ const TIME_BEFORE_UNMOUNT = 200;
@@ -17,22 +17,42 @@ index cd01bb1f1563571946c1470dfdea9d009655d9cd..ba5b52d52d9c864a7d3e263728c45a9c
  	});
  	return { isDocumentHidden };
  }
-@@ -496,10 +496,22 @@ var Toast_vue_vue_type_script_setup_true_lang_default = /* @__PURE__ */ defineCo
+@@ -440,8 +440,8 @@ var Toast_vue_vue_type_script_setup_true_lang_default = /* @__PURE__ */ defineCo
+ 		defaultRichColors: { type: Boolean }
+ 	},
+ 	emits: [
+-		"update:heights",
+ 		"update:height",
++		"removeHeight",
+ 		"removeToast"
+ 	],
+ 	setup(__props, { emit: __emit }) {
+@@ -496,10 +496,32 @@ var Toast_vue_vue_type_script_setup_true_lang_default = /* @__PURE__ */ defineCo
  			mounted.value = true;
  			remainingTime.value = duration.value;
  		});
-+		// OpenTubeX: the message wraps differently once the window's width changes.
++		// OpenTubeX: the message wraps differently once the window's width changes,
++		// and a message can change while its toast is open.
 +		const rowWidth = ref(0);
++		const contentChanges = ref(0);
 +		watchEffect((onInvalidate) => {
 +			if (!mounted.value || !toastRef.value) return;
 +			const observer = new ResizeObserver(([entry]) => {
 +				rowWidth.value = entry.contentRect.width;
 +			});
 +			observer.observe(toastRef.value);
-+			onInvalidate(() => observer.disconnect());
++			const contentObserver = new MutationObserver(() => {
++				contentChanges.value++;
++			});
++			contentObserver.observe(toastRef.value, { characterData: true, childList: true, subtree: true });
++			onInvalidate(() => {
++				observer.disconnect();
++				contentObserver.disconnect();
++			});
 +		});
  		watchEffect(async () => {
 +			rowWidth.value;
++			contentChanges.value;
  			if (!mounted.value || !toastRef.value) return;
  			await nextTick();
  			const toastNode = toastRef.value;
@@ -40,15 +60,53 @@ index cd01bb1f1563571946c1470dfdea9d009655d9cd..ba5b52d52d9c864a7d3e263728c45a9c
  			const originalHeight = toastNode.style.height;
  			toastNode.style.height = "auto";
  			const newHeight = toastNode.getBoundingClientRect().height;
-@@ -514,6 +526,7 @@ var Toast_vue_vue_type_script_setup_true_lang_default = /* @__PURE__ */ defineCo
+@@ -514,6 +536,7 @@ var Toast_vue_vue_type_script_setup_true_lang_default = /* @__PURE__ */ defineCo
  		function deleteToast() {
  			removed.value = true;
  			offsetBeforeRemove.value = offset.value;
-+			emit("update:heights", props.heights.filter((height) => height.toastId !== props.toast.id));
++			emit("removeHeight", props.toast.id);
  			setTimeout(() => {
  				emit("removeToast", props.toast);
  			}, TIME_BEFORE_UNMOUNT);
-@@ -980,6 +993,9 @@ var Toaster_vue_vue_type_script_setup_true_lang_default = /* @__PURE__ */ define
+@@ -598,12 +621,11 @@ var Toast_vue_vue_type_script_setup_true_lang_default = /* @__PURE__ */ defineCo
+ 			if (!toastRef.value) return;
+ 			const height = toastRef.value.getBoundingClientRect().height;
+ 			initialHeight.value = height;
+-			const newHeights = [{
++			emit("update:height", {
+ 				toastId: props.toast.id,
+ 				height,
+ 				position: props.toast.position
+-			}, ...props.heights];
+-			emit("update:heights", newHeights);
++			});
+ 		});
+ 		onBeforeUnmount(() => {
+ 			if (toastRef.value) emit("removeToast", props.toast);
+@@ -643,6 +665,14 @@ var Toast_vue_vue_type_script_setup_true_lang_default = /* @__PURE__ */ defineCo
+ 			swipeDirection.value = null;
+ 			pointerStartRef.value = null;
+ 		}
++		// OpenTubeX: a touch the system takes over ends without a pointerup.
++		function onPointerCancel() {
++			if (swipeOut.value) return;
++			handleDragEnd();
++			swiped.value = false;
++			toastRef.value?.style.setProperty("--swipe-amount-x", `0px`);
++			toastRef.value?.style.setProperty("--swipe-amount-y", `0px`);
++		}
+ 		return (_ctx, _cache) => {
+ 			return openBlock(), createElementBlock("li", {
+ 				tabindex: "0",
+@@ -681,6 +711,7 @@ var Toast_vue_vue_type_script_setup_true_lang_default = /* @__PURE__ */ defineCo
+ 				onDragend: handleDragEnd,
+ 				onPointerdown: onPointerDown,
+ 				onPointerup: onPointerUp,
++				onPointercancel: onPointerCancel,
+ 				onPointermove: onPointerMove
+ 			}, [closeButton.value && !_ctx.toast.component && toastType.value !== "loading" ? (openBlock(), createElementBlock("button", {
+ 				key: 0,
+@@ -980,6 +1011,9 @@ var Toaster_vue_vue_type_script_setup_true_lang_default = /* @__PURE__ */ define
  		const hotkeyLabel = props.hotkey.join("+").replace(/Key/g, "").replace(/Digit/g, "");
  		function removeToast(toastToRemove) {
  			if (!toasts.value.find((toast$1) => toast$1.id === toastToRemove.id)?.delete) ToastState.dismiss(toastToRemove.id);
@@ -58,28 +116,112 @@ index cd01bb1f1563571946c1470dfdea9d009655d9cd..ba5b52d52d9c864a7d3e263728c45a9c
  			toasts.value = toasts.value.filter(({ id }) => id !== toastToRemove.id);
  			setTimeout(() => {
  				if (!toasts.value.find((t) => t.id === toastToRemove.id)) heights.value = heights.value.filter((h) => h.toastId !== toastToRemove.id);
+@@ -1134,18 +1168,16 @@ var Toaster_vue_vue_type_script_setup_true_lang_default = /* @__PURE__ */ define
+ 		function handlePointerUp() {
+ 			interacting.value = false;
+ 		}
+-		function updateHeights(h) {
+-			heights.value = h;
+-		}
++		// OpenTubeX: several toasts can open or close in one render, so each one
++		// only reports its own height. The offsets need them in the toasts' order.
+ 		function updateHeight(h) {
+-			const index = heights.value.findIndex((item) => item.toastId === h.toastId);
+-			if (index !== -1) heights.value[index] = h;
+-			else {
+-				const samePositionIndex = heights.value.findIndex((item) => item.position === h.position);
+-				if (samePositionIndex !== -1) heights.value.splice(samePositionIndex, 0, h);
+-				else heights.value.unshift(h);
+-			}
++			heights.value = toasts.value.map(({ id }) => id === h.toastId ? h : heights.value.find((item) => item.toastId === id)).filter((item) => item !== void 0);
++		}
++		function removeHeight(toastId) {
++			heights.value = heights.value.filter((item) => item.toastId !== toastId);
+ 		}
++		// OpenTubeX: the height of the visible toasts once they are fanned out.
++		const stackHeight = computed(() => heights.value.slice(0, props.visibleToasts).reduce((total, { height }) => total + height + props.gap, -props.gap));
+ 		return (_ctx, _cache) => {
+ 			return openBlock(), createElementBlock(Fragment, null, [createCommentVNode(" Remove item from normal navigation flow, only available via hotkey "), createElementVNode("section", {
+ 				"aria-label": `${_ctx.containerAriaLabel} ${unref(hotkeyLabel)}`,
+@@ -1170,6 +1202,8 @@ var Toaster_vue_vue_type_script_setup_true_lang_default = /* @__PURE__ */ define
+ 					"data-x-position": pos.split("-")[1],
+ 					style: {
+ 						"--front-toast-height": `${heights.value[0]?.height || 0}px`,
++						"--second-toast-height": `${(heights.value[1] ?? heights.value[0])?.height || 0}px`,
++						"--stack-height": `${Math.max(0, stackHeight.value)}px`,
+ 						"--width": `${unref(TOAST_WIDTH)}px`,
+ 						"--gap": `${_ctx.gap}px`,
+ 						..._ctx.style,
+@@ -1184,7 +1218,8 @@ var Toaster_vue_vue_type_script_setup_true_lang_default = /* @__PURE__ */ define
+ 					onMouseleave: handleMouseLeave,
+ 					onDragend: handleDragEnd,
+ 					onPointerdown: onPointerDown,
+-					onPointerup: handlePointerUp
++					onPointerup: handlePointerUp,
++					onPointercancel: handlePointerUp
+ 				}), [(openBlock(true), createElementBlock(Fragment, null, renderList(filteredToasts(pos, index), (toast$1, idx) => {
+ 					return openBlock(), createBlock(Toast_default, {
+ 						key: toast$1.id,
+@@ -1213,8 +1248,8 @@ var Toaster_vue_vue_type_script_setup_true_lang_default = /* @__PURE__ */ define
+ 						gap: _ctx.gap,
+ 						expanded: expanded.value[pos] || false,
+ 						swipeDirections: props.swipeDirections,
+-						"onUpdate:heights": updateHeights,
+ 						"onUpdate:height": updateHeight,
++						onRemoveHeight: removeHeight,
+ 						onRemoveToast: removeToast
+ 					}, {
+ 						"close-icon": withCtx(() => [renderSlot(_ctx.$slots, "close-icon", {}, () => [createVNode(CloseIcon_default)])]),
 diff --git a/src/packages/Toast.vue b/src/packages/Toast.vue
-index 5e41b595804cc82560fd1cb0b1b56b0a7fe2e883..52380605dddfc55060ab1137f9c1bf62594cab03 100644
+index 5e41b595804cc82560fd1cb0b1b56b0a7fe2e883..64dd4d260cd3b419db487c218e91a6feefc810f7 100644
 --- a/src/packages/Toast.vue
 +++ b/src/packages/Toast.vue
-@@ -251,14 +251,27 @@ onMounted(() => {
+@@ -46,6 +46,7 @@
+     @dragend="handleDragEnd"
+     @pointerdown="onPointerDown"
+     @pointerup="onPointerUp"
++    @pointercancel="onPointerCancel"
+     @pointermove="onPointerMove"
+   >
+     <template v-if="closeButton && !toast.component && toastType !== 'loading'">
+@@ -177,8 +178,8 @@ import { SWIPE_THRESHOLD, TIME_BEFORE_UNMOUNT, TOAST_LIFETIME } from './constant
+ const props = defineProps<ToastProps>()
+ 
+ const emit = defineEmits<{
+-  (e: 'update:heights', heights: HeightT[]): void
+   (e: 'update:height', height: HeightT): void
++  (e: 'removeHeight', toastId: HeightT['toastId']): void
+   (e: 'removeToast', toast: ToastT): void
+ }>()
+ 
+@@ -251,14 +252,37 @@ onMounted(() => {
    remainingTime.value = duration.value
  })
  
-+// OpenTubeX: the message wraps differently once the window's width changes.
++// OpenTubeX: the message wraps differently once the window's width changes,
++// and a message can change while its toast is open.
 +const rowWidth = ref(0)
++const contentChanges = ref(0)
 +watchEffect((onInvalidate) => {
 +  if (!mounted.value || !toastRef.value) return
 +  const observer = new ResizeObserver(([entry]) => {
 +    rowWidth.value = entry.contentRect.width
 +  })
 +  observer.observe(toastRef.value)
-+  onInvalidate(() => observer.disconnect())
++  const contentObserver = new MutationObserver(() => {
++    contentChanges.value++
++  })
++  contentObserver.observe(toastRef.value, { characterData: true, childList: true, subtree: true })
++  onInvalidate(() => {
++    observer.disconnect()
++    contentObserver.disconnect()
++  })
 +})
 +
  // Use watchEffect to monitor mounted state changes and ensure height calculation after DOM rendering
  watchEffect(async () => {
 +  rowWidth.value
++  contentChanges.value
    if (!mounted.value || !toastRef.value) return
  
    // Wait for DOM update to complete
@@ -90,11 +232,74 @@ index 5e41b595804cc82560fd1cb0b1b56b0a7fe2e883..52380605dddfc55060ab1137f9c1bf62
    const originalHeight = toastNode.style.height
    toastNode.style.height = 'auto'
    const newHeight = toastNode.getBoundingClientRect().height
+@@ -279,7 +303,7 @@ function deleteToast() {
+   removed.value = true
+   offsetBeforeRemove.value = offset.value
+   
+-  // No longer directly manipulate heights array, let Toaster component handle it uniformly after receiving removeToast event
++  emit('removeHeight', props.toast.id)
+   setTimeout(() => {
+     emit('removeToast', props.toast)
+   }, TIME_BEFORE_UNMOUNT)
+@@ -412,11 +436,7 @@ onMounted(() => {
+   const height = toastRef.value.getBoundingClientRect().height
+   initialHeight.value = height
+ 
+-  const newHeights = [
+-    { toastId: props.toast.id, height, position: props.toast.position! },
+-    ...props.heights
+-  ]
+-  emit('update:heights', newHeights)
++  emit('update:height', { toastId: props.toast.id, height, position: props.toast.position! })
+ })
+ 
+ onBeforeUnmount(() => {
+@@ -486,4 +506,13 @@ function handleDragEnd() {
+   swipeDirection.value = null;
+   pointerStartRef.value = null;
+ }
++
++// OpenTubeX: a touch the system takes over ends without a pointerup.
++function onPointerCancel() {
++  if (swipeOut.value) return
++  handleDragEnd()
++  swiped.value = false
++  toastRef.value?.style.setProperty('--swipe-amount-x', `0px`)
++  toastRef.value?.style.setProperty('--swipe-amount-y', `0px`)
++}
+ </script>
 diff --git a/src/packages/Toaster.vue b/src/packages/Toaster.vue
-index 17b20dae0474c466515bd92bde01b26a814bd86f..fdcadae6373e1b46904d226ead8be1048d361849 100644
+index 17b20dae0474c466515bd92bde01b26a814bd86f..36cbdb0ccd645cdc025ce4e9d6a72f0ab6758416 100644
 --- a/src/packages/Toaster.vue
 +++ b/src/packages/Toaster.vue
-@@ -249,6 +249,10 @@ function removeToast(toastToRemove: ToastT) {
+@@ -21,6 +21,8 @@
+         :data-x-position="pos.split('-')[1]"
+         :style="{
+           '--front-toast-height': `${heights[0]?.height || 0}px`,
++          '--second-toast-height': `${(heights[1] ?? heights[0])?.height || 0}px`,
++          '--stack-height': `${Math.max(0, stackHeight)}px`,
+           '--width': `${TOAST_WIDTH}px`,
+           '--gap': `${gap}px`,
+           ...style,
+@@ -36,6 +38,7 @@
+         @dragend="handleDragEnd"
+         @pointerdown="onPointerDown"
+         @pointerup="handlePointerUp"
++        @pointercancel="handlePointerUp"
+       >
+         <template v-for="(toast, idx) in filteredToasts(pos, index)" :key="toast.id">
+           <Toast
+@@ -64,8 +67,8 @@
+             :gap="gap"
+             :expanded="expanded[pos] || false"
+             :swipeDirections="props.swipeDirections"
+-            @update:heights="updateHeights"
+             @update:height="updateHeight"
++            @removeHeight="removeHeight"
+             @removeToast="removeToast"
+           >
+             <template #close-icon>
+@@ -249,6 +252,10 @@ function removeToast(toastToRemove: ToastT) {
      ToastState.dismiss(toastToRemove.id)
    }
  
@@ -105,6 +310,40 @@ index 17b20dae0474c466515bd92bde01b26a814bd86f..fdcadae6373e1b46904d226ead8be104
    // First remove toast
    toasts.value = toasts.value.filter(({ id }) => id !== toastToRemove.id)
  
+@@ -463,23 +470,18 @@ function handleDragEnd() {
+   })
+ }
+ function handlePointerUp() { interacting.value = false }
+-function updateHeights(h: HeightT[]) { heights.value = h }
++// OpenTubeX: several toasts can open or close in one render, so each one
++// only reports its own height. The offsets need them in the toasts' order.
+ function updateHeight(h: HeightT) {
+-  const index = heights.value.findIndex(item => item.toastId === h.toastId)
+-  if (index !== -1) {
+-    heights.value[index] = h
+-  } else {
+-    // Insert by position grouping, keeping toasts of the same position contiguous
+-    const samePositionIndex = heights.value.findIndex(item => item.position === h.position)
+-    if (samePositionIndex !== -1) {
+-      // Insert at the first position of the same position
+-      heights.value.splice(samePositionIndex, 0, h)
+-    } else {
+-      // If no same position exists, add to the beginning
+-      heights.value.unshift(h)
+-    }
+-  }
++  heights.value = toasts.value
++    .map(({ id }) => id === h.toastId ? h : heights.value.find(item => item.toastId === id))
++    .filter((item): item is HeightT => item !== undefined)
++}
++function removeHeight(toastId: HeightT['toastId']) {
++  heights.value = heights.value.filter(item => item.toastId !== toastId)
+ }
++// OpenTubeX: the height of the visible toasts once they are fanned out.
++const stackHeight = computed(() => heights.value.slice(0, props.visibleToasts).reduce((total, { height }) => total + height + props.gap, -props.gap))
+ </script>
+ 
+ <style>
 diff --git a/src/packages/hooks.ts b/src/packages/hooks.ts
 index 9b618b688f339f76e73efca151b095b35d59e6ef..e8d21a26ef2c40b069f0238a09c8a48dd6db970d 100644
 --- a/src/packages/hooks.ts
