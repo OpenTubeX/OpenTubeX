@@ -1,13 +1,6 @@
 <template>
   <div>
-    <FtLoader
-      v-if="isLoading"
-      :fullscreen="true"
-    />
-    <FtCard
-      v-else
-      class="card"
-    >
+    <FtCard class="card">
       <div class="titleRow">
         <h2 class="pageTitle">
           <FtIcon
@@ -59,6 +52,30 @@
           />
         </div>
       </div>
+      <ul
+        v-if="activeFilters.length > 0"
+        class="activeFilters"
+        :aria-label="t('Search Filters.Search Filters')"
+      >
+        <li
+          v-for="(filter, index) in activeFilters"
+          :key="`${filter.name}:${filter.value}`"
+        >
+          <button
+            type="button"
+            class="activeFilter"
+            :aria-label="`${t('Search Bar.Remove')} ${filter.label}`"
+            :title="`${t('Search Bar.Remove')} ${filter.label}`"
+            @click="removeFilter(filter, index)"
+          >
+            <span>{{ filter.label }}</span>
+            <FtIcon
+              class="activeFilterIcon"
+              :icon="['fas', 'xmark']"
+            />
+          </button>
+        </li>
+      </ul>
       <AllPlatformsSearchResults
         v-if="searchPlatform === ALL_PLATFORMS"
         :query="processedQuery"
@@ -71,6 +88,7 @@
         :type="pageSettings.type"
         :filters="pageSettings"
       />
+      <FtLoader v-else-if="isLoading" />
       <template v-else>
         <div
           v-if="searchCorrection"
@@ -224,7 +242,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, onBeforeUnmount, onMounted, provide, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { Translation as I18nT, useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useOwnRoute } from '../../composables/useOwnRoute'
@@ -259,10 +277,11 @@ import {
 } from '../../helpers/api/local'
 import { applyVideoMetadata } from '../../helpers/api/missing-video-metadata'
 import { withoutWatchedDiscoveryVideos } from '../../helpers/history'
+import { isRendered } from '../../helpers/rendered'
 import { withoutLowViewSearchResults } from '../../helpers/search-minimum-views'
 import { getInvidiousSearchResults } from '../../helpers/api/invidious'
 import { SEARCH_CHAR_LIMIT } from '../../../constants'
-import { ALL_PLATFORMS, fitSearchSettings, getSearchRouteQuery, getSearchSettingsFromRouteQuery, hasSearchFilters, YOUTUBE } from '../../../searchSettings.js'
+import { ALL_PLATFORMS, defaultSearchSettings, fitSearchSettings, getSearchRouteQuery, getSearchSettingsFromRouteQuery, hasSearchFilters, YOUTUBE } from '../../../searchSettings.js'
 import { useIncognitoTab, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { ytDlp } from '../../helpers/ytDlp'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
@@ -271,12 +290,13 @@ import { getCurrentYouTubeAccount, searchWithYouTubeAccount } from '../../helper
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { getPlatform } from '../../../platforms/index'
 import { getAvailableSearchSettings, getSearchPlatformIcon, getSearchPlatformName, getSearchPlatforms } from '../../helpers/searchPlatforms'
+import { getActiveSearchFilters, getSearchFilterLabels } from '../../helpers/searchFilterLabels'
 import { subscribedBadgesKey } from '../../helpers/subscribedBadges'
 import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 import { useSortMenu } from '../../composables/useSortMenu'
 import { useSwappedSelectFocus } from '../../composables/useSwappedSelectFocus'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const isOwnRoute = useOwnRoute(route)
 const router = useRouter()
@@ -316,6 +336,44 @@ function changeSearchPlatform(platform) {
     state: { preserveScroll: true }
   })
 }
+
+const filterLabels = computed(() => getSearchFilterLabels(t))
+const activeFilters = computed(() => getActiveSearchFilters(pageSettings.value, filterLabels.value, t, locale.value))
+let removingFilter = false
+
+/**
+ * Searches again without a filter. Back returns to the search with it, like
+ * after changing the filters in their dialog.
+ * @param {{ name: string, value: string }} filter
+ * @param {number} index
+ */
+async function removeFilter({ name, value }, index) {
+  // Until the address changes, another removal would bring this filter back
+  if (removingFilter) return
+  removingFilter = true
+  const settings = pageSettings.value
+  const removed = name === 'features'
+    ? settings.features.filter(feature => feature !== value)
+    : defaultSearchSettings(settings.platform)[name]
+  try {
+    await router.push({
+      path: route.path,
+      query: { ...route.query, ...getSearchRouteQuery(fitSearchSettings({ ...settings, [name]: removed })) }
+    })
+  } finally {
+    removingFilter = false
+  }
+  await nextTick()
+  // The focused chip is gone, or hidden on Android, which opens another page
+  // and keeps this one for Back. So look for the next one on screen.
+  const focused = document.activeElement
+  if (focused !== document.body && isRendered(focused)) return
+  const visible = selector => [...document.querySelectorAll(selector)].filter(element => isRendered(element))
+  const chips = visible('.activeFilter')
+  const target = chips[Math.min(index, chips.length - 1)] ?? visible('.searchFiltersButton button, .navFilterButton')[0]
+  target?.focus({ preventScroll: true })
+}
+
 const { tabId: injectedTabId } = useTabContext()
 const tabId = injectedTabId ?? 'web'
 const setTabTitle = useTabTitle()

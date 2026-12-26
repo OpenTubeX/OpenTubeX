@@ -387,9 +387,9 @@ import { getConfiguredKeyboardShortcuts, SEARCH_RESULTS_DISPLAY_LIMIT } from '..
 import { isTypingTarget, matchesKeyboardShortcut } from '../../helpers/keyboardShortcuts'
 import { getDataScope } from '../../../datastores/handlers/index'
 import { getSearchFilterTabId, getSearchHistoryEntryQuery } from '../../../search-history'
-import { ALL_PLATFORMS, defaultSearchSettings, getSearchRouteQuery, getSearchSettingsFromRouteQuery, getSearchTypes, hasSearchFilters, YOUTUBE } from '../../../searchSettings.js'
+import { ALL_PLATFORMS, defaultSearchSettings, getSearchRouteQuery, getSearchSettingsFromRouteQuery, hasSearchFilters, YOUTUBE } from '../../../searchSettings.js'
 import { CHANNEL_HANDLE_REGEX, formatDurationAsTimestamp, formatSubscriberCount, isUnloadedBackgroundTabClick, localizeAndAddKeyboardShortcutToActionTitle, openInternalPath, searchFiltersMatch, showInvidiousFallbackToast } from '../../helpers/utils'
-import { getSearchDurationLabel, getSearchFilterLabels } from '../../helpers/searchFilterLabels'
+import { getActiveSearchFilters, getSearchFilterLabels } from '../../helpers/searchFilterLabels'
 import { getAvailableSearchSettings, getSearchPlatformName, getSearchPlatforms } from '../../helpers/searchPlatforms'
 import { translateWindowTitle } from '../../helpers/strings'
 import { getChannelHandleFromUrl } from '../../helpers/feed-metadata'
@@ -820,15 +820,8 @@ function getSearchHistoryEntryDisplayText(entry) {
 
   const settings = entry.searchSettings
   const platform = settings.platform ?? YOUTUBE
-  const labels = searchFilterLabels.value
-  const filterLabels = [
-    platform !== YOUTUBE && getSearchPlatformName(platform, t),
-    settings.prioritize !== 'relevance' && labels.prioritize[settings.prioritize],
-    labels.time[settings.time],
-    settings.type !== getSearchTypes(platform)[0] && labels.type[settings.type],
-    settings.duration !== '' && getSearchDurationLabel(settings.duration, t, locale.value),
-    ...settings.features.map(feature => labels.features[feature] ?? feature),
-  ].filter(Boolean)
+  const filterLabels = getActiveSearchFilters({ ...settings, platform }, searchFilterLabels.value, t, locale.value).map(({ label }) => label)
+  if (platform !== YOUTUBE) filterLabels.unshift(getSearchPlatformName(platform, t))
 
   return filterLabels.length === 0
     ? entry.query

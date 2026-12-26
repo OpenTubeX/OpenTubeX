@@ -141,9 +141,38 @@ test('changing filters on a search page re-runs the search', async ({ page }) =>
   await expect(page.getByText('Search result 2')).toBeVisible()
   await expect(filterButton).toHaveClass(/filterChanged/)
 
+  // The results list their filters, which can be removed one by one
+  const activeFilters = page.locator('.activeFilter')
+  await expect(activeFilters).toHaveText(['Popularity', 'Videos'])
+  await activeFilters.first().focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Search result 3')).toBeVisible()
+  await expect(activeFilters).toHaveText(['Videos'])
+  await expect(activeFilters).toBeFocused()
+  // Sorted by relevance, with only the type left
+  expect(requests[2].params).toBe('CAASAhAB')
+  await expect(page).toHaveURL(/\?prioritize=relevance&.*type=video/)
+  await page.locator(sel.backButton).click()
+  await expect(page.getByText('Search result 2')).toBeVisible()
+  await expect(activeFilters).toHaveText(['Popularity', 'Videos'])
+
+  // After the last one, the focus goes to the filter button in sight
+  await activeFilters.first().press('Enter')
+  await expect(activeFilters).toHaveText(['Videos'])
+  await activeFilters.press('Enter')
+  await expect(page.getByText('Search result 1')).toBeVisible()
+  await expect(filterButton).toBeFocused()
+  // Its tooltip takes the title that the other selector looks for
+  const back = page.getByRole('button', { name: /^Back/ })
+  await back.click()
+  await expect(activeFilters).toHaveText(['Videos'])
+  await back.click()
+  await expect(activeFilters).toHaveText(['Popularity', 'Videos'])
+
   // Clearing the filters from the button applies them too
   await filterButton.click({ button: 'right' })
   await expect(page.getByText('Search result 1')).toBeVisible()
   await expect(page).toHaveURL(/#\/search\/filter%20rerun\?prioritize=relevance&/)
-  expect(requests).toHaveLength(2)
+  await expect(activeFilters).toHaveCount(0)
+  expect(requests).toHaveLength(3)
 })
