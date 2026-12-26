@@ -9,8 +9,6 @@
         :description="t('Tooltips.Distraction Free Settings.Grayscale')"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Grayscale')"
         :icon="['fas', 'circle-half-stroke']"
-        :select-names="grayscaleModeNames"
-        :select-values="GRAYSCALE_MODES"
         :option-icons="GRAYSCALE_MODE_ICONS"
       />
       <FtSettingSelectRow
@@ -19,8 +17,6 @@
         :tooltip="t('Tooltips.Distraction Free Settings.Apply Grayscale To')"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Apply Grayscale To')"
         :icon="['fas', 'images']"
-        :select-names="grayscaleScopeNames"
-        :select-values="GRAYSCALE_SCOPES"
       />
       <FtSettingSelectRow
         setting="dailyWatchTimeLimit"
@@ -36,8 +32,6 @@
         :description="t('Tooltips.Distraction Free Settings.Count Watch Time From')"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Count Watch Time From')"
         :icon="['fas', 'devices']"
-        :select-names="[t('Stats.All devices'), t('Settings.Sync Settings.This Device')]"
-        :select-values="LIMIT_DEVICES"
       />
       <FtSettingSelectRow
         setting="dailyShortsLimit"
@@ -53,8 +47,6 @@
         :tooltip="t('Tooltips.Distraction Free Settings.When a Limit Is Reached')"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.When a Limit Is Reached')"
         :icon="['fas', 'pause']"
-        :select-names="[...reminderActionNames, t('Settings.Distraction Free Settings.Digital Wellbeing.Only Play Videos That Fit')]"
-        :select-values="DAILY_LIMIT_ACTIONS"
         :option-icons="DAILY_LIMIT_ACTION_ICONS"
       />
       <FtSettingSelectRow
@@ -70,8 +62,6 @@
         setting="breakReminderAction"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Break Reminder Action')"
         :icon="['fas', 'pause']"
-        :select-names="reminderActionNames"
-        :select-values="BREAK_REMINDER_ACTIONS"
         :option-icons="BREAK_REMINDER_ACTION_ICONS"
       />
       <FtSettingSwitchRow
@@ -142,32 +132,12 @@ const uploadNotificationsAvailable = computed(() => uploadNotificationsSupported
 
 const { locale, t } = useI18n()
 
-const GRAYSCALE_MODES = ['off', 'always', 'bedtime', 'limit']
-const GRAYSCALE_SCOPES = ['app', 'content', 'notDownloaded']
 const GRAYSCALE_MODE_ICONS = [['fas', 'xmark'], ['fas', 'circle-half-stroke'], ['fas', 'moon'], ['fas', 'clock']]
-const BREAK_REMINDER_ACTIONS = ['remind', 'pause']
 const BREAK_REMINDER_ACTION_ICONS = [['fas', 'bell'], ['fas', 'pause']]
-const DAILY_LIMIT_ACTIONS = [...BREAK_REMINDER_ACTIONS, 'fit']
 const DAILY_LIMIT_ACTION_ICONS = [...BREAK_REMINDER_ACTION_ICONS, ['fas', 'hourglass-end']]
-const LIMIT_DEVICES = ['all', 'local']
 const BEDTIME_TIMES = Array.from({ length: 48 }, (_, index) =>
   `${String(Math.floor(index / 2)).padStart(2, '0')}:${index % 2 === 0 ? '00' : '30'}`)
 
-const grayscaleModeNames = computed(() => [
-  t('Settings.Distraction Free Settings.Digital Wellbeing.Off'),
-  t('Settings.Distraction Free Settings.Digital Wellbeing.Always'),
-  t('Settings.Distraction Free Settings.Digital Wellbeing.During Bedtime'),
-  t('Settings.Distraction Free Settings.Digital Wellbeing.After the Daily Limit'),
-])
-const grayscaleScopeNames = computed(() => [
-  t('Settings.Distraction Free Settings.Digital Wellbeing.Whole App'),
-  t('Settings.Distraction Free Settings.Digital Wellbeing.Videos and Images'),
-  t('Settings.Distraction Free Settings.Digital Wellbeing.Videos and Images Not Downloaded'),
-])
-const reminderActionNames = computed(() => [
-  t('Settings.Distraction Free Settings.Digital Wellbeing.Remind Me'),
-  t('Settings.Distraction Free Settings.Digital Wellbeing.Pause Playback'),
-])
 const bedtimeTimeNames = computed(() => BEDTIME_TIMES.map(time => {
   const [hours, minutes] = time.split(':').map(Number)
   return formatTime(new Date(2000, 0, 1, hours, minutes), locale.value, store.getters.getTimeFormat, { timeStyle: 'short' })
