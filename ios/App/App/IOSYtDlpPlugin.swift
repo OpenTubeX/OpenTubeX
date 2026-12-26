@@ -964,13 +964,15 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
                 && records[id]?["output"] as? String == progress["output"] as? String
                 // A finished part lowers the combined speed of a split playlist.
                 && max(1, progress["activeParts"] as? Int ?? 1) >= (slots[id] ?? 1) { continue }
+            // An interrupted download names the video it stopped at, so the next video of a playlist is saved at once.
+            let isNextVideo = records[id]?["currentVideoId"] as? String != progress["currentVideoId"] as? String
             records[id]?["status"] = progress["status"] ?? "downloading"
             records[id]?["percent"] = percent
             records[id]?["speed"] = progress["speed"] ?? NSNull()
             records[id]?["eta"] = progress["eta"] ?? NSNull()
             for key in Self.currentVideoKeys + Self.activityKeys { records[id]?[key] = progress[key] }
-            publish(id, saving: false)
             hasUnsavedProgress = true
+            publish(id, saving: isNextVideo)
         }
         // Saving rewrites every download, so an interrupted one may lose its last seconds of progress.
         if hasUnsavedProgress && ProcessInfo.processInfo.systemUptime - savedAt >= 10 { persist() }

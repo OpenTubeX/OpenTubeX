@@ -197,7 +197,7 @@ test('opens a database in order, keeps infinite keys and saves only committed wr
   const write = database.transaction('values', 'readwrite')
   write.objectStore('values').put('largest', Infinity)
   const bytes = new Uint8Array([1, 2, 3, 4])
-  const record = { added: new Date(5), removed: undefined, bytes: bytes.subarray(1, 3), list: [undefined, { until: Infinity }], v: bytes.buffer, ['__proto__']: { tag: 'own' } }
+  const record = { added: new Date(5), removed: undefined, bytes: bytes.subarray(1, 3), list: [undefined, { until: Infinity }], sparse: Object.assign([], { 0: 1, 2: 3 }), v: bytes.buffer, ['__proto__']: { tag: 'own' } }
   write.objectStore('values').put(record, 'record')
   assert.throws(() => write.objectStore('values').put({ count: 1n }, 'record'), { name: 'DataCloneError' })
   record.list.push('later')
@@ -216,7 +216,7 @@ test('opens a database in order, keeps infinite keys and saves only committed wr
   const reopened = await settle(reloaded.open('ordered test', 1))
   assert.deepEqual(await settle(reopened.transaction('values').objectStore('values').getAllKeys()), [Infinity, 'record'])
   // Records in memory and those read back from the file are the same copies of what was written.
-  const kept = { added: new Date(5), bytes: new Uint8Array([2, 3]), list: [null, { until: Infinity }], v: new Uint8Array([1, 2, 3, 4]).buffer, ['__proto__']: { tag: 'own' } }
+  const kept = { added: new Date(5), bytes: new Uint8Array([2, 3]), list: [null, { until: Infinity }], sparse: [1, null, 3], v: new Uint8Array([1, 2, 3, 4]).buffer, ['__proto__']: { tag: 'own' } }
   for (const source of [database, reopened]) {
     const read = () => settle(source.transaction('values').objectStore('values').get('record'))
     const value = await read()

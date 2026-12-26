@@ -62,7 +62,7 @@ function clone(value) {
   if (typeof value === 'function' || typeof value === 'symbol') return undefined
   if (typeof value === 'bigint') throw new DOMException('The value could not be cloned.', 'DataCloneError')
   if (value === null || typeof value !== 'object') return value
-  if (Array.isArray(value)) return value.map(item => clone(item) ?? null)
+  if (Array.isArray(value)) return Array.from(value, item => clone(item) ?? null)
   if (value instanceof Date) return new Date(value.getTime())
   if (value instanceof ArrayBuffer) return value.slice(0)
   if (value instanceof Uint8Array) return new Uint8Array(value)
