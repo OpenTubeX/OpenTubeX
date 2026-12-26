@@ -11,6 +11,7 @@ import {
   setWindowSize,
   waitForAppReady,
   readDatastore,
+  settleAnimations,
 } from '../../helpers/app.mjs'
 import { DEMO_MEDIA_LENGTH, DEMO_MEDIA_PATH } from '../../helpers/media.mjs'
 import { READ_YT_DLP_LINE_PREFIXES, installFakeYtDlp } from '../../helpers/fake-yt-dlp.mjs'
@@ -1310,9 +1311,10 @@ test.describe('list video actions', () => {
     await video.locator('.addToPlaylistIcon .iconButton').click()
     const thumbnailDropdown = video.locator('.addToPlaylistIcon .iconDropdown')
     await expect(thumbnailDropdown).toBeVisible()
-    // A mid-flight opacity fade on the icon would make it a stacking context and
-    // trap the dropdown below the tab bar, so let the hover transition settle first
-    await expect(video.locator('.addToPlaylistIcon')).toHaveCSS('opacity', '1')
+    // A mid-flight opacity fade on the icon makes it a stacking context and traps
+    // the dropdown below the tab bar. Its opacity rounds to 1 a frame before it
+    // ends, so wait for the end itself.
+    await settleAnimations(video.locator('.addToPlaylistIcon'))
     const dropdownCoversVerticalTabs = await thumbnailDropdown.evaluate((dropdown) => {
       // Stretch the (fixed, so reflow-free) tab bar over the dropdown instead of
       // moving the dropdown: its inline transform belongs to FtIconButton's
