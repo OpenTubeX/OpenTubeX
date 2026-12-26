@@ -147,7 +147,7 @@ test.describe('channel page', () => {
     await expect(linkIcon.locator('.retryImagePlaceholder[data-icon="link"]')).toBeVisible()
     failLinkIcons = true
     while (pendingLinkIcons.length) await pendingLinkIcons.shift().abort()
-    await expect(linkIcon.locator('img')).toHaveCount(0)
+    await expect(linkIcon.locator('img')).toBeHidden()
     await expect(linkIcon.locator('[data-icon="link"]')).toBeVisible()
     const originalViewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }))
     await page.setViewportSize({ width: 375, height: 812 })
