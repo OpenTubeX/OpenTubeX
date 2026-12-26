@@ -11,7 +11,7 @@ export function webUrl(value) {
 }
 
 /** @param {unknown} value yt-dlp's `YYYYMMDD` date */
-function ytDlpDate(value) {
+export function ytDlpDate(value) {
   if (typeof value !== 'string' || !/^\d{8}$/.test(value)) return null
   const time = Date.parse(`${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6)}T00:00:00Z`)
   return Number.isFinite(time) ? time : null

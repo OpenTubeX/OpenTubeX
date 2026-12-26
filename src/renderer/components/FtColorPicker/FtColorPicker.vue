@@ -21,9 +21,7 @@
             :style="{ backgroundColor: modelValue }"
           />
         </span>
-        <span class="colorFieldLabel">
-          <slot name="label">{{ label }}</slot>
-        </span>
+        <span class="colorFieldLabel">{{ label }}</span>
         <code dir="ltr">{{ modelValue }}</code>
       </slot>
     </button>
@@ -150,33 +148,31 @@
               >
             </label>
 
-            <div class="valueRow">
-              <label class="hexField">
-                <span>{{ t('Color Picker.Hex Color') }}</span>
-                <span class="hexInputControl">
-                  <input
-                    v-model="hexInput"
-                    dir="ltr"
-                    :placeholder="allowAlpha ? '#336699ff' : '#336699'"
-                    type="text"
-                    :maxlength="allowAlpha ? 9 : 7"
-                    spellcheck="false"
-                    @focus="$event.target.select()"
-                    @blur="commitHexInput"
-                    @keydown.enter.prevent="commitHexInput"
-                  >
-                  <button
-                    type="button"
-                    class="copyColorButton"
-                    :title="copyButtonLabel"
-                    :aria-label="copyButtonLabel"
-                    @click="copyColor"
-                  >
-                    <FtIcon :icon="['fas', copied ? 'check' : 'copy']" />
-                  </button>
-                </span>
-              </label>
-            </div>
+            <label class="hexField">
+              <span>{{ t('Color Picker.Hex Color') }}</span>
+              <span class="hexInputControl">
+                <input
+                  v-model="hexInput"
+                  dir="ltr"
+                  :placeholder="allowAlpha ? '#336699ff' : '#336699'"
+                  type="text"
+                  :maxlength="allowAlpha ? 9 : 7"
+                  spellcheck="false"
+                  @focus="$event.target.select()"
+                  @blur="commitHexInput"
+                  @keydown.enter.prevent="commitHexInput"
+                >
+                <button
+                  type="button"
+                  class="copyColorButton"
+                  :title="copyButtonLabel"
+                  :aria-label="copyButtonLabel"
+                  @click="copyColor"
+                >
+                  <FtIcon :icon="['fas', copied ? 'check' : 'copy']" />
+                </button>
+              </span>
+            </label>
             <div
               v-if="otherColors.length > 0"
               class="copyFromControl"
@@ -312,9 +308,7 @@ const supportsBlur = computed(() => props.blurValue !== null)
 const isTransparent = computed(() => alpha.value < 255)
 const opacityLabel = computed(() => `${Math.round(alpha.value / 255 * 100)}%`)
 const blurLabel = computed(() => `${blurStrength.value} px`)
-const copyColorLabel = computed(() => t('Color Picker.Copy Color'))
-const colorCopiedLabel = computed(() => t('Color Picker.Color Copied'))
-const copyButtonLabel = computed(() => copied.value ? colorCopiedLabel.value : copyColorLabel.value)
+const copyButtonLabel = computed(() => copied.value ? t('Color Picker.Color Copied') : t('Color Picker.Copy Color'))
 const resetDisabled = computed(() =>
   normalizedColor(props.modelValue) === normalizedColor(colorWhenOpened.value) &&
   (!supportsBlur.value || blurStrength.value === blurWhenOpened.value))
@@ -502,18 +496,22 @@ function adjustSaturationValue(event) {
   emit('change')
 }
 
+/** @returns {boolean} whether the input is a color */
+function setColor(input) {
+  if (parseHex(input) === null) return false
+  const color = normalizedColor(input)
+  emit('update:modelValue', color)
+  syncFromModel(color)
+  return true
+}
+
 function commitHexInput() {
-  const parsed = parseHex(hexInput.value)
-  if (parsed === null) {
+  if (setColor(hexInput.value)) {
+    emit('change')
+  } else {
     hexInput.value = props.modelValue
     showStatus(t('Color Picker.Invalid Color'))
-    return
   }
-  if (!props.allowAlpha) parsed.a = 255
-  const color = formatHex(parsed, parsed.a)
-  emit('update:modelValue', color)
-  emit('change')
-  syncFromModel(color)
 }
 
 async function copyColor() {
@@ -532,12 +530,7 @@ async function copyColor() {
 }
 
 function resetColor() {
-  const parsed = parseHex(colorWhenOpened.value)
-  if (parsed === null) return
-  if (!props.allowAlpha) parsed.a = 255
-  const color = formatHex(parsed, parsed.a)
-  emit('update:modelValue', color)
-  syncFromModel(color)
+  if (!setColor(colorWhenOpened.value)) return
   if (supportsBlur.value) {
     blurStrength.value = blurWhenOpened.value
     emit('update:blurValue', blurStrength.value)
@@ -553,13 +546,8 @@ function normalizedColor(color) {
 }
 
 function copyFromColor(color) {
-  const parsed = parseHex(color)
-  if (parsed === null) return
-  if (!props.allowAlpha) parsed.a = 255
-  const normalized = formatHex(parsed, parsed.a)
-  emit('update:modelValue', normalized)
+  if (!setColor(color)) return
   emit('change')
-  syncFromModel(normalized)
   showColorSources.value = false
 }
 
@@ -1050,15 +1038,7 @@ onBeforeUnmount(() => {
   margin-block-start: -3px;
 }
 
-.valueRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: end;
-  gap: 6px;
-}
-
 .hexField {
-  grid-column: 1 / -1;
   display: grid;
   gap: 4px;
   min-inline-size: 0;
@@ -1066,7 +1046,7 @@ onBeforeUnmount(() => {
 }
 
 .hexField input,
-.valueRow button {
+.hexField button {
   box-sizing: border-box;
   min-block-size: 34px;
   border: 1px solid var(--border-color);

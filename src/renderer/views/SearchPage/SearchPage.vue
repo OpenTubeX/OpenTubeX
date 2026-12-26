@@ -158,7 +158,7 @@
         <!-- Recheck visibility when results are appended or replaced. -->
         <FtAutoLoadNextPageWrapper
           v-if="hasMoreResults && searchSucceeded"
-          :key="autoLoadMore ? paginationRevision : 0"
+          :key="autoLoadRevision"
           :loading="isLoadingMore"
           :paused="nextPageFailed"
           @load-next-page="nextPage"
@@ -272,6 +272,7 @@ import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { getPlatform } from '../../../platforms/index'
 import { getAvailableSearchSettings, getSearchPlatformIcon, getSearchPlatformName, getSearchPlatforms } from '../../helpers/searchPlatforms'
 import { subscribedBadgesKey } from '../../helpers/subscribedBadges'
+import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 import { useSortMenu } from '../../composables/useSortMenu'
 import { useSwappedSelectFocus } from '../../composables/useSwappedSelectFocus'
 
@@ -326,7 +327,6 @@ const nextPageFailed = ref(false)
 // A failed search keeps showing the previous one's results, which must not
 // continue as the new query.
 const searchSucceeded = ref(true)
-const autoLoadMore = computed(() => store.getters.getGeneralAutoLoadMorePaginatedItemsEnabled)
 const hasMoreResults = ref(true)
 const apiUsed = ref('local')
 const localSearchCompleted = ref(false)
@@ -335,7 +335,7 @@ const searchPage = ref(1)
 /** @type {import('vue').ShallowRef<import('youtubei.js').YT.Search | string | null>} */
 const nextPageRef = shallowRef(null)
 const shownResults = shallowRef([])
-const paginationRevision = ref(0)
+const autoLoadRevision = useAutoLoadRevision(() => shownResults.value)
 const searchNotice = shallowRef(null)
 /** @type {import('vue').ShallowRef<import('../../helpers/search-correction').SearchCorrection | null>} */
 const searchCorrection = shallowRef(null)
@@ -422,10 +422,6 @@ function getSearchRoute(searchQuery, useSpellCorrection) {
     query: useSpellCorrection ? filters : { ...filters, spellCorrection: 'false' }
   }
 }
-
-watch(shownResults, () => {
-  paginationRevision.value++
-})
 
 watch(minimumViews, () => loadMoreIfFewVisible())
 
@@ -681,81 +677,56 @@ async function retryAuthenticatedSearch(method) {
     isLoadingMore.value = false
   }
   const requestId = searchRequestId
-  if (method === 'account') {
-    await performSearchWithAccount(continues ? nextPageRef.value : null)
-  } else {
-    if (!continues) searchPage.value = 1
-    await performSearchWithCookies()
-  }
+  if (method === 'cookies' && !continues) searchPage.value = 1
+  await performAuthenticatedSearch(method, method === 'account' && continues ? nextPageRef.value : null)
   if (requestId === searchRequestId) loadMoreIfFewVisible()
 }
 
 /**
- * @param {string | null} continuation the next page of earlier results from the account
+ * @param {'account' | 'cookies'} method
+ * @param {string | null} [continuation] the next page of earlier results from the account
  */
-async function performSearchWithAccount(continuation) {
+async function performAuthenticatedSearch(method, continuation = null) {
   if (showFamilyFriendlyOnly.value) return
   const requestId = searchRequestId
-  retryingWith.value = 'account'
-  failedRetry.value = null
+  const usesAccount = method === 'account'
   const account = continuation ? resultsAccount : getCurrentYouTubeAccount()
+  const page = searchPage.value
+  const firstPage = usesAccount ? !continuation : page === 1
+  retryingWith.value = method
+  failedRetry.value = null
   try {
-    const response = await searchWithYouTubeAccount(processedQuery.value, searchParams.value, continuation, account)
+    const response = usesAccount
+      ? await searchWithYouTubeAccount(processedQuery.value, searchParams.value, continuation, account)
+      : await ytDlp.ytDlpSearch(processedQuery.value, searchParams.value, page)
     if (requestId !== searchRequestId || showFamilyFriendlyOnly.value) return
-    if (!continuation && response.results.length === 0) {
-      throw new Error('The YouTube account search returned no results')
+    if (!response || response.error || (firstPage && response.results.length === 0)) {
+      throw new Error(response?.error ?? `The ${usesAccount ? 'YouTube account' : 'cookie'} search returned no results`)
     }
     searchNotice.value = null
     // A failed page of the replaced results no longer pauses loading more
-    if (!continuation) nextPageFailed.value = false
-    shownResults.value = continuation ? shownResults.value.concat(response.results) : response.results
+    if (firstPage) nextPageFailed.value = false
+    shownResults.value = firstPage ? response.results : shownResults.value.concat(response.results)
     searchSucceeded.value = true
-    apiUsed.value = 'youtube-account'
-    resultsAccount = account
-    nextPageRef.value = response.continuation
-    hasMoreResults.value = response.results.length > 0 && response.continuation !== null
+    if (usesAccount) {
+      apiUsed.value = 'youtube-account'
+      resultsAccount = account
+      nextPageRef.value = response.continuation
+      hasMoreResults.value = response.results.length > 0 && response.continuation !== null
+    } else {
+      apiUsed.value = 'yt-dlp'
+      nextPageRef.value = null
+      hasMoreResults.value = response.hasMoreResults
+      searchPage.value++
+    }
     // Account-derived results stay in this tab and do not enter the shared cache.
     updateSubscriptionDetails(response.results)
     fillMissingMetadata(processedQuery.value, response.results)
   } catch (error) {
     if (requestId === searchRequestId) {
       console.error(error)
-      failedRetry.value = 'account'
-      if (continuation) hasMoreResults.value = false
-    }
-  } finally {
-    if (requestId === searchRequestId) retryingWith.value = null
-  }
-}
-
-async function performSearchWithCookies() {
-  if (showFamilyFriendlyOnly.value) return
-  const requestId = searchRequestId
-  const page = searchPage.value
-  retryingWith.value = 'cookies'
-  failedRetry.value = null
-  try {
-    const response = await ytDlp.ytDlpSearch(processedQuery.value, searchParams.value, page)
-    if (requestId !== searchRequestId || showFamilyFriendlyOnly.value) return
-    if (!response || response.error || (page === 1 && response.results.length === 0)) {
-      throw new Error(response?.error ?? 'The cookie search returned no results')
-    }
-    searchNotice.value = null
-    if (page === 1) nextPageFailed.value = false
-    shownResults.value = page === 1 ? response.results : shownResults.value.concat(response.results)
-    searchSucceeded.value = true
-    apiUsed.value = 'yt-dlp'
-    hasMoreResults.value = response.hasMoreResults
-    nextPageRef.value = null
-    searchPage.value++
-    // Account-derived results stay in this tab and do not enter the shared cache.
-    updateSubscriptionDetails(response.results)
-    fillMissingMetadata(processedQuery.value, response.results)
-  } catch (error) {
-    if (requestId === searchRequestId) {
-      console.error(error)
-      failedRetry.value = 'cookies'
-      if (page > 1) hasMoreResults.value = false
+      failedRetry.value = method
+      if (!firstPage) hasMoreResults.value = false
     }
   } finally {
     if (requestId === searchRequestId) retryingWith.value = null
@@ -926,9 +897,9 @@ async function loadNextPage() {
   }
 
   if (apiUsed.value === 'yt-dlp') {
-    await performSearchWithCookies()
+    await performAuthenticatedSearch('cookies')
   } else if (apiUsed.value === 'youtube-account') {
-    await performSearchWithAccount(nextPageRef.value)
+    await performAuthenticatedSearch('account', nextPageRef.value)
   } else if (apiUsed.value === 'local') {
     if (nextPageRef.value !== null) {
       await getNextpageLocal(payload)

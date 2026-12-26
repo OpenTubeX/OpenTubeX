@@ -136,7 +136,7 @@ export function parseTwitchRoomState(line) {
 }
 
 /**
- * @param {string} value
+ * @param {string | undefined} value
  * @param {number} fallback
  */
 function parseCount(value, fallback) {
@@ -275,18 +275,14 @@ export function parseTwitchIrcMessage(line) {
   // The emote positions of an action count from its text.
   const text = action ? action[1] : match[3]
   const reply = parseReply(tags)
-  const bits = /^\d{1,9}$/.test(tags.bits ?? '') ? Number(tags.bits) : 0
+  const bits = parseCount(tags.bits, 0)
   const effect = tags['msg-id']
   const rewardId = /^[\w-]{1,64}$/.test(tags['custom-reward-id'] ?? '') ? tags['custom-reward-id'] : null
-  const { id, name, ...sender } = parseSender(tags, login, text)
   return {
-    id,
-    login,
-    name,
+    ...parseSender(tags, login, text),
     text,
     ...(action ? { action: true } : {}),
     ...(reply ? { reply } : {}),
-    ...sender,
     // Like on Twitch, a viewer's first message in the channel, and the messages they made stand out.
     ...(tags['first-msg'] === '1' ? { first: true } : {}),
     ...(effect === 'highlighted-message' ? { highlighted: true } : {}),
@@ -324,13 +320,6 @@ function parseSubTier(plan) {
   return plan === '2000' ? '2' : plan === '3000' ? '3' : '1'
 }
 
-/**
- * @param {string | undefined} value
- */
-function parseNoticeCount(value) {
-  return /^\d{1,9}$/.test(value ?? '') ? Number(value) : 0
-}
-
 const ANNOUNCEMENT_COLORS = new Set(['PRIMARY', 'BLUE', 'GREEN', 'ORANGE', 'PURPLE'])
 
 /**
@@ -343,7 +332,7 @@ function parseNoticeEvent(type, tags) {
   switch (type) {
     case 'sub':
     case 'resub':
-      return { type: 'sub', tier, months: parseNoticeCount(tags['msg-param-cumulative-months']) }
+      return { type: 'sub', tier, months: parseCount(tags['msg-param-cumulative-months'], 0) }
     case 'subgift':
     case 'anonsubgift':
       return {
@@ -354,9 +343,9 @@ function parseNoticeEvent(type, tags) {
       }
     case 'submysterygift':
     case 'anonsubmysterygift':
-      return { type: 'submysterygift', tier, count: parseNoticeCount(tags['msg-param-mass-gift-count']), giftId: tags['msg-param-community-gift-id'] ?? '' }
+      return { type: 'submysterygift', tier, count: parseCount(tags['msg-param-mass-gift-count'], 0), giftId: tags['msg-param-community-gift-id'] ?? '' }
     case 'raid':
-      return { type: 'raid', viewers: parseNoticeCount(tags['msg-param-viewerCount']) }
+      return { type: 'raid', viewers: parseCount(tags['msg-param-viewerCount'], 0) }
     case 'announcement': {
       const color = tags['msg-param-color']
       return { type: 'announcement', color: ANNOUNCEMENT_COLORS.has(color) ? color.toLowerCase() : 'primary' }
@@ -364,9 +353,9 @@ function parseNoticeEvent(type, tags) {
     case 'ritual':
       return tags['msg-param-ritual-name'] === 'new_chatter' ? { type: 'newchatter' } : { type: 'other' }
     case 'viewermilestone':
-      return tags['msg-param-category'] === 'watch-streak' ? { type: 'watchstreak', count: parseNoticeCount(tags['msg-param-value']) } : { type: 'other' }
+      return tags['msg-param-category'] === 'watch-streak' ? { type: 'watchstreak', count: parseCount(tags['msg-param-value'], 0) } : { type: 'other' }
     case 'bitsbadgetier':
-      return { type: 'bitsbadge', bits: parseNoticeCount(tags['msg-param-threshold']) }
+      return { type: 'bitsbadge', bits: parseCount(tags['msg-param-threshold'], 0) }
     case 'giftpaidupgrade':
       return { type: 'giftupgrade', gifter: unescapeTwitchTag(tags['msg-param-sender-name']) || tags['msg-param-sender-login'] || '' }
     case 'anongiftpaidupgrade':

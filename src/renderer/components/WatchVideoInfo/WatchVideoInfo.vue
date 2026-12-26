@@ -377,7 +377,7 @@
       :can-change-playback-engine="canChangePlaybackEngine"
       :offline="offline"
       @change-format="changeFormat"
-      @change-playback-engine="changePlaybackEngine"
+      @change-playback-engine="emit('change-playback-engine', $event)"
       @use-local-source="emit('use-local-source', $event)"
       @use-online-source="emit('use-online-source')"
       @close="showFormatPrompt = false"
@@ -885,9 +885,7 @@ const liveChatToggleTitle = computed(() => {
 })
 
 watch(() => props.offline, offline => {
-  if (offline) {
-    if (props.localPlaybackDownloads.length === 0) showFormatPrompt.value = false
-  }
+  if (offline && props.localPlaybackDownloads.length === 0) showFormatPrompt.value = false
 })
 
 watch(() => props.metadataHistory, history => {
@@ -974,13 +972,6 @@ async function openFormatPrompt() {
     }
   }
   showFormatPrompt.value = true
-}
-
-/**
- * @param {'built-in' | 'yt-dlp'} value
- */
-function changePlaybackEngine(value) {
-  emit('change-playback-engine', value)
 }
 
 const watchedProgressSavingInSemiAutoMode = computed(() => {
