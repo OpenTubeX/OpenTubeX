@@ -1,6 +1,7 @@
 // @ts-check
 
 import { chapterTitle, normalizePlainText, orderChapters, parseNormalPlayTime, parsePodcastDuration, truncatePlainText } from './podcasts.js'
+import { normalizeHttpUrl } from '../../sharedUtils.js'
 
 /**
  * Feeds come from any server, so everything read from them is untrusted:
@@ -17,20 +18,6 @@ export const MAX_DETAILED_RSS_ITEMS = 100
 const ATOM_NAMESPACE = 'http://www.w3.org/2005/Atom'
 
 /** @typedef {import('./rssFeeds.js').RssFeedItem} RssFeedItem */
-
-/**
- * Feed items and images load from the user's own servers. Only plain web URLs
- * without embedded credentials are accepted.
- * @param {unknown} value
- * @param {string} [base]
- * @returns {string | null}
- */
-export function normalizeHttpUrl(value, base) {
-  if (typeof value !== 'string' || value.trim() === '') return null
-  const url = URL.parse(value.trim(), base)
-  if (!url || (url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) return null
-  return url.href
-}
 
 /**
  * @param {Element} parent

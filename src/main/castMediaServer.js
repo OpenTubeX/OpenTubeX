@@ -3,7 +3,7 @@ import { isIP } from 'node:net'
 import { networkInterfaces } from 'node:os'
 import { Readable, pipeline } from 'node:stream'
 import { createBrotliDecompress, createGunzip, createInflate } from 'node:zlib'
-import { rewriteCastDash, rewriteCastHls, hlsExtension, MAX_MANIFEST_SIZE, MAX_CAST_SUBTITLE_BYTES, MIN_RESOURCE_GRACE_MS, hlsResourceGrace, dashResourceGrace } from '../castManifestRewrite.js'
+import { rewriteCastDash, rewriteCastHls, hlsExtension, httpUrl, MAX_MANIFEST_SIZE, MAX_CAST_SUBTITLE_BYTES, MIN_RESOURCE_GRACE_MS, hlsResourceGrace, dashResourceGrace } from '../castManifestRewrite.js'
 import { isNonPublicNetworkAddress } from './utils.js'
 import { getInlineCastManifestType } from '../castManifest.js'
 import { srtToWebVtt } from '../youtubeSubtitle.js'
@@ -102,12 +102,6 @@ export function fetchCastMedia(network, url, { method, headers, signal, addresse
     if (signal.aborted) abort()
     else request.end()
   })
-}
-
-function httpUrl(value, base) {
-  const url = new URL(value, base)
-  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new Error('Unsupported Cast resource URL')
-  return url
 }
 
 function applyHlsReloadQuery(url, query) {

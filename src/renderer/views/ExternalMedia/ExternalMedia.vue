@@ -782,11 +782,12 @@ import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { isYtDlpMediaUrl } from '../../../ytDlpMediaUrl'
 import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { webUrl, ytDlpDate } from '../../helpers/sharedMediaEntry'
+import { normalizeHttpUrl } from '../../../sharedUtils'
 import { useMediaPagePlaylist } from '../../composables/useMediaPagePlaylist'
 import { useMediaPlaylistSaving } from '../../composables/useMediaPlaylistSaving'
 import { useAutoplayInterruption } from '../../composables/useAutoplayInterruption'
 import { fetchPodcastChapters, findSearchedPodcastEpisode, isMediaFileTitle, toMediaChapters, withMediaFileMetadata } from '../../helpers/podcasts'
-import { findRssFeedItem, isRssFeedMediaUrl, loadRssFeedCache, normalizeHttpUrl, rssFeedItems, setRssFeedItemsSeen } from '../../helpers/rssFeeds'
+import { findRssFeedItem, isRssFeedMediaUrl, loadRssFeedCache, rssFeedItems, setRssFeedItemsSeen } from '../../helpers/rssFeeds'
 import { findMediaFileFeedUrl, getRssFeedLinkAttributes } from '../../helpers/rssFeedLinks'
 import {
   HISTORY_MIN_PLAYBACK_SECONDS,

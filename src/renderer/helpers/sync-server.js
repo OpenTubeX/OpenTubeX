@@ -75,7 +75,7 @@ import {
   getPlaylistPreferencesForSync,
   applyPlaylistPreferencesSync
 } from './playlist-preferences-sync'
-import { isPlainObject } from '../../sharedUtils.js'
+import { isPlainObject, normalizeHttpUrl } from '../../sharedUtils.js'
 
 const LEGACY_HISTORY_PAGE_SIZE = 50
 const BULK_SYNC_CHUNK_SIZE = 100
@@ -270,13 +270,7 @@ export class SyncServerClient {
   }
 
   async getPrivacyPolicyUrl() {
-    const { privacy_policy_url: value } = await this.getServerInfo()
-    if (typeof value !== 'string') return null
-    const url = URL.parse(value)
-    if (!url) return null
-    return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password
-      ? url.href
-      : null
+    return normalizeHttpUrl((await this.getServerInfo()).privacy_policy_url)
   }
 
   /**

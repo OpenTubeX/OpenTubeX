@@ -10,6 +10,7 @@ import { downloadMenuItem } from './templateDownloads'
 import { copyToClipboard, openExternalLink, openInternalPath, showToast } from './utils'
 import { share } from '../platform/share'
 import { supportsYtDlp } from './ytDlpCapabilities'
+import { normalizeHttpUrl } from '../../sharedUtils'
 
 /**
  * @typedef ExternalMediaLink
@@ -117,7 +118,7 @@ async function withMedia(url, t, action) {
  */
 async function markFeedItemSeen(url) {
   if (!store.getters.getEnableRssFeeds) return
-  const { normalizeHttpUrl, rssFeedItems, setRssFeedItemsSeen } = await import('./rssFeeds')
+  const { rssFeedItems, setRssFeedItemsSeen } = await import('./rssFeeds')
   // Feeds save their addresses normalized, while links keep their spelling
   const href = normalizeHttpUrl(url)
   const newItems = rssFeedItems.value.filter(item => item.isNew === true && item.url === href)

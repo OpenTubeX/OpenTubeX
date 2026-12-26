@@ -270,7 +270,6 @@ import { buildOpml, getOpmlYouTubeChannelId, parseOpmlFeeds } from '../../../hel
 import { addChannelsToNamedGroups, formatExportedGroupNames, getGroupsByChannelId, normalizeSubscriptionGroups } from '../../../helpers/subscription-groups'
 import { checkYoutubeChannelId } from '../../../helpers/channels'
 import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
-import { normalizeHttpUrl } from '../../../helpers/rssFeeds'
 import { previewBackupImport, previewNewPipeImport, previewTakeoutImport } from '../../../helpers/import-preview'
 import FtImportPreview from '../../FtImportPreview/FtImportPreview.vue'
 import FtLoader from '../../FtLoader/FtLoader.vue'
@@ -287,7 +286,7 @@ import {
   normalizeSearchHistoryEntry,
   normalizeSearchSettings,
 } from '../../../../search-history'
-import { isRecord } from '../../../../sharedUtils.js'
+import { isRecord, normalizeHttpUrl } from '../../../../sharedUtils.js'
 
 defineProps({
   /** Leaves out exports, scheduled backups, and advanced imports, for onboarding */
