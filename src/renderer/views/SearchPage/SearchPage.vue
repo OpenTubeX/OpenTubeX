@@ -43,7 +43,6 @@
           </div>
           <!-- Where the filter button of the search bar is hidden -->
           <FtIconButton
-            ref="filtersButton"
             class="searchControlButton searchFiltersButton"
             :class="{ filterChanged: hasSearchFilters(pageSettings), alwaysShown: alwaysShowFiltersButton }"
             :title="t('Search Filters.Search Filters')"
@@ -55,7 +54,6 @@
       </div>
       <ul
         v-if="activeFilters.length > 0"
-        ref="activeFilterList"
         class="activeFilters"
         :aria-label="t('Search Filters.Search Filters')"
       >
@@ -279,6 +277,7 @@ import {
 } from '../../helpers/api/local'
 import { applyVideoMetadata } from '../../helpers/api/missing-video-metadata'
 import { withoutWatchedDiscoveryVideos } from '../../helpers/history'
+import { isRendered } from '../../helpers/rendered'
 import { withoutLowViewSearchResults } from '../../helpers/search-minimum-views'
 import { getInvidiousSearchResults } from '../../helpers/api/invidious'
 import { SEARCH_CHAR_LIMIT } from '../../../constants'
@@ -340,8 +339,7 @@ function changeSearchPlatform(platform) {
 
 const filterLabels = computed(() => getSearchFilterLabels(t))
 const activeFilters = computed(() => getActiveSearchFilters(pageSettings.value, filterLabels.value, t, locale.value))
-const activeFilterList = useTemplateRef('activeFilterList')
-const filtersButton = useTemplateRef('filtersButton')
+let removingFilter = false
 
 /**
  * Searches again without a filter. Back returns to the search with it, like
@@ -350,17 +348,29 @@ const filtersButton = useTemplateRef('filtersButton')
  * @param {number} index
  */
 async function removeFilter({ name, value }, index) {
+  // Until the address changes, another removal would bring this filter back
+  if (removingFilter) return
+  removingFilter = true
   const settings = pageSettings.value
   const removed = name === 'features'
     ? settings.features.filter(feature => feature !== value)
     : defaultSearchSettings(settings.platform)[name]
-  await router.push({ query: { ...route.query, ...getSearchRouteQuery(fitSearchSettings({ ...settings, [name]: removed })) } })
+  try {
+    await router.push({
+      path: route.path,
+      query: { ...route.query, ...getSearchRouteQuery(fitSearchSettings({ ...settings, [name]: removed })) }
+    })
+  } finally {
+    removingFilter = false
+  }
   await nextTick()
-  // Android opens another page and keeps this one for Back. Elsewhere the
-  // chip is gone, so its focus moves to the next one.
-  if (document.activeElement !== document.body) return
-  const chips = activeFilterList.value?.querySelectorAll('.activeFilter') ?? []
-  const target = chips[Math.min(index, chips.length - 1)] ?? filtersButton.value?.$el.querySelector('button')
+  // The focused chip is gone, or hidden on Android, which opens another page
+  // and keeps this one for Back. So look for the next one on screen.
+  const focused = document.activeElement
+  if (focused !== document.body && isRendered(focused)) return
+  const visible = selector => [...document.querySelectorAll(selector)].filter(element => isRendered(element))
+  const chips = visible('.activeFilter')
+  const target = chips[Math.min(index, chips.length - 1)] ?? visible('.searchFiltersButton button, .navFilterButton')[0]
   target?.focus({ preventScroll: true })
 }
 

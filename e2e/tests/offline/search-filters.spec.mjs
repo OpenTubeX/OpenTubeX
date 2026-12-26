@@ -149,9 +149,24 @@ test('changing filters on a search page re-runs the search', async ({ page }) =>
   await expect(page.getByText('Search result 3')).toBeVisible()
   await expect(activeFilters).toHaveText(['Videos'])
   await expect(activeFilters).toBeFocused()
+  // Sorted by relevance, with only the type left
+  expect(requests[2].params).toBe('CAASAhAB')
   await expect(page).toHaveURL(/\?prioritize=relevance&.*type=video/)
   await page.locator(sel.backButton).click()
   await expect(page.getByText('Search result 2')).toBeVisible()
+  await expect(activeFilters).toHaveText(['Popularity', 'Videos'])
+
+  // After the last one, the focus goes to the filter button in sight
+  await activeFilters.first().press('Enter')
+  await expect(activeFilters).toHaveText(['Videos'])
+  await activeFilters.press('Enter')
+  await expect(page.getByText('Search result 1')).toBeVisible()
+  await expect(filterButton).toBeFocused()
+  // Its tooltip takes the title that the other selector looks for
+  const back = page.getByRole('button', { name: /^Back/ })
+  await back.click()
+  await expect(activeFilters).toHaveText(['Videos'])
+  await back.click()
   await expect(activeFilters).toHaveText(['Popularity', 'Videos'])
 
   // Clearing the filters from the button applies them too
