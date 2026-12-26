@@ -313,17 +313,6 @@ const recorded = {
       calls: [['findSourceRead', ['p']]],
       reply: { playlistId: 'source', videoIds: ['a'], videoCount: 1, readAt: 1 },
     }],
-    updateSortOrder: [{
-      name: 'sends the saved order',
-      args: ['p', 'newest'],
-      result: true,
-      calls: [['updateSortOrder', ['p', 'newest']]],
-      broadcasts: [upsert({ _id: 'p', sortOrder: 'newest' })],
-    }, {
-      name: 'sends nothing for a missing playlist',
-      args: ['gone', 'newest'],
-      result: false,
-    }],
     repairMetadata: [{
       name: 'sends each repair as it is saved',
       args: [{ playlistIds: ['p'], metadata: {} }],
@@ -414,13 +403,6 @@ const recorded = {
   },
 
   subscriptionCache: {
-    markEntriesAsSeen: [{
-      name: 'sends the seen entries',
-      args: [channelId, 'videos', [{ videoId: 'v' }]],
-      calls: [['markEntriesAsSeen', [channelId, 'videos', [{ videoId: 'v' }]]]],
-      broadcasts: [{ event: 'markEntriesAsSeen', data: { channelId, tab: 'videos', entries: [{ videoId: 'v' }] } }],
-      reply: null,
-    }],
     markEntriesAsSeenMany: [{
       name: 'sends the seen entries of every channel',
       args: [[{ channelId, tab: 'videos', entries: [] }]],

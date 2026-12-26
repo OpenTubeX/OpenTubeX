@@ -187,7 +187,7 @@ test('playlist sort orders sync between devices and unknown values follow the de
   assert.equal(first.state.playlists.playlists[0].sortOrder, null)
 
   const legacy = new EncryptedSyncAdapter(createEmptySyncDocument())
-  legacy.supportsPlaylistSortOrder = undefined
+  legacy.supportsPlaylistDetails = undefined
   const local = createStore([{ _id: 'legacy', playlistName: 'Legacy server', sortOrder: 'author_ascending', videos: [] }])
   const previous = await context.syncPlaylists(legacy, local)
   assert.ok(!Object.hasOwn((await legacy.getPlaylist('legacy')).playlist, 'sort_order'))

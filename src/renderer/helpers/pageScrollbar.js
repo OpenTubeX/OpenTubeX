@@ -1,28 +1,4 @@
 /**
- * Initializes the document scrollbar for the current platform. Capacitor uses
- * Android's native page scrollbar, while desktop and web draw the themed
- * overlay scrollbar. Nested scroll containers are handled separately.
- *
- * @template T
- * @param {{ documentElement: HTMLElement, body: HTMLElement }} pageDocument
- * @param {boolean} useNativePageScrollbar
- * @param {(target: HTMLElement) => T} createOverlayScrollbar
- * @returns {T | null}
- */
-export function initializePageScrollbar(
-  pageDocument,
-  useNativePageScrollbar,
-  createOverlayScrollbar
-) {
-  if (useNativePageScrollbar) {
-    pageDocument.documentElement.removeAttribute('data-overlayscrollbars-initialize')
-    return null
-  }
-
-  return createOverlayScrollbar(pageDocument.body)
-}
-
-/**
  * Android draws its page scrollbar outside CSS, even when fullscreen hides
  * document overflow. Keep it hidden in the TV layout, for native fullscreen, full-window mode,
  * maximized settings, which draws its own nested scrollbar, and while a sheet

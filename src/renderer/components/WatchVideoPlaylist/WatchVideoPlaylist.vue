@@ -1831,29 +1831,20 @@ onBeforeUnmount(stopObservingPlaylistItems)
 
 // Load later pages before the end of the panel scrolls into view.
 function updatePlaylistPanelNearEnd() {
-  const container = playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value
+  const container = playlistScroller.value
   playlistPanelNearEnd.value = canLoadMorePlaylistVideos.value && container != null && isRendered(container) && container.clientHeight > 0 &&
     container.scrollHeight - container.scrollTop - container.clientHeight < container.clientHeight * 2
 }
 
 function getScrollTop() {
-  const container = playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value
-  return container?.scrollTop ?? 0
-}
-
-/** @param {number} scrollTop */
-function setScrollTop(scrollTop) {
-  const container = playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value
-  if (container != null) {
-    container.scrollTop = scrollTop
-  }
+  return playlistScroller.value?.scrollTop ?? 0
 }
 
 /** @param {number} scrollTop */
 function restoreScrollTop(scrollTop) {
   nextTick(() => {
     requestAnimationFrame(() => {
-      const container = playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value
+      const container = playlistScroller.value
       if (container != null) {
         restoreOverlayScrollTop(container, scrollTop)
       }
@@ -1870,7 +1861,7 @@ function restoreScrollTop(scrollTop) {
 let lastScrollPosition = null
 
 function rememberScrollPosition() {
-  const container = playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value
+  const container = playlistScroller.value
   // A stacked fullscreen panel can make the whole dock scroll instead of the list.
   if (container != null && getComputedStyle(container).overflowY !== 'visible') {
     lastScrollPosition = measureScrollPosition()
@@ -1889,7 +1880,7 @@ function getScrollPosition() {
 }
 
 function measureScrollPosition() {
-  const container = playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value
+  const container = playlistScroller.value
   const rows = rowElements()
   if (rows.length === 0) return null
   // Layout offsets ignore the transforms of rows that are moving into place.
@@ -1912,7 +1903,7 @@ function restoreScrollPosition(position) {
   renderRow(position.index)
   nextTick(() => {
     requestAnimationFrame(() => {
-      const container = playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value
+      const container = playlistScroller.value
       if (container == null) return
       applyScrollPosition(container, position)
       // Reordering the list in the other layout can leave a followed position
@@ -1943,7 +1934,7 @@ function applyScrollPosition(container, { index, offset }) {
  * without rendering it.
  */
 function scrollToVideo(index) {
-  const container = playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value
+  const container = playlistScroller.value
 
   if (container == null || !isRendered(container) || container.clientHeight === 0) {
     return false
@@ -2188,7 +2179,6 @@ defineExpose({
   centerCurrentVideo,
   getScrollPosition,
   restoreScrollPosition,
-  setScrollTop,
   playNextVideo,
   getNextVideoRoute,
   resetUnavailableSkipChain,

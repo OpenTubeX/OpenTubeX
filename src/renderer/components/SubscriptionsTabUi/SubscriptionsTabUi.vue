@@ -98,7 +98,6 @@ import store from '../../store/index'
 
 import { useFeedRefreshShortcut } from '../../composables/useFeedRefreshShortcut'
 import { useKeepAliveEffectScope } from '../../composables/useKeepAliveEffectScope'
-import { useSubscriptionEntryVersion } from '../../composables/useSubscriptionEntryVersion'
 import { isHistoryEntryWatched } from '../../helpers/history'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
@@ -195,7 +194,6 @@ const subscriptionLimitStorageKey = tabId
 const subscriptionLimit = sessionStorage.getItem(subscriptionLimitStorageKey)
 
 const dataLimit = ref(subscriptionLimit !== null ? parseInt(subscriptionLimit) : props.initialDataLimit)
-const subscriptionEntryVersion = useSubscriptionEntryVersion()
 
 const activeVideoList = computed(() => {
   let activeEntries
@@ -334,7 +332,7 @@ const filteredVideoList = computed(() => {
   // Seen marks change cached entries in place, which their cards observe
   // through their reactive data. Only the New feed filters by them, so other
   // feeds keep their list: rendering it again updates every card.
-  let videoList = props.onlyShowNew && subscriptionEntryVersion.value !== 0
+  let videoList = props.onlyShowNew && store.getters.getSubscriptionSeenRevision !== 0
     ? props.videoList.slice()
     : props.videoList
 
@@ -392,7 +390,7 @@ const filteredVideoList = computed(() => {
 const hasNewContent = computed(() => {
   // The entries' seen state changes in place, outside this computed's tracking,
   // and the feeds other than New show raw cache entries without the seen marks.
-  subscriptionEntryVersion.value // eslint-disable-line no-unused-expressions
+  store.getters.getSubscriptionSeenRevision // eslint-disable-line no-unused-expressions
   store.getters.getHistoryEntriesRevision // eslint-disable-line no-unused-expressions
   const historyCache = toRaw(historyCacheById.value)
   // Every merge replaces the marks object, so this tracks one dependency

@@ -306,10 +306,6 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
   }
 
   return {
-    markEntriesAsSeen(channelId, tab, entries) {
-      const snapshot = JSON.parse(JSON.stringify(entries))
-      return updateChannel(channelId, record => markRecordAsSeen(record, tab, snapshot))
-    },
     async markEntriesAsSeenMany(marks) {
       // One transaction for the whole feed. Marks are grouped by channel so
       // that each record is read and written once.
