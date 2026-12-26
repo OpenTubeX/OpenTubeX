@@ -179,7 +179,7 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  // For grid cards shorter than the row shells, see listFirstScreen.js.
+  // For grid cards shorter than video cards, see listFirstScreen.js.
   thumbnailRows: {
     type: Function,
     default: null,
@@ -212,6 +212,22 @@ const effectiveDisplayValue = computed(() => {
 const thumbnailSizeSetting = inject(thumbnailSizeSettingKey, 'thumbnailSize')
 const viewType = useViewType(thumbnailSizeSetting)
 
+/**
+ * Video cards add at least their paddings, one line of the title and one of
+ * the views and date to their thumbnail, as _ft-list-item.scss sizes them. The
+ * grid is at least this wide on every page, see getFeedGridRows.
+ * @type {import('../../helpers/listFirstScreen').ThumbnailRows}
+ */
+function getVideoGridRows({ contentWidth, viewportWidth, densityScale }) {
+  const fontScale = store.getters.getFontSize / 100
+  return {
+    minGridWidth: Math.min(contentWidth, viewportWidth) * 0.8 - 2 * 16 * densityScale,
+    thumbnailInset: 2 * 6 * densityScale,
+    textHeight: (6 + 12 + 8) * densityScale + 16 + (18 + 13) * fontScale,
+    mixed: true
+  }
+}
+
 // Rows mount right away while they can be on screen, later rows once they come
 // near it. Only rows that mount read this, so it is computed for each render
 // instead of re-rendering the whole list on resizes and setting changes.
@@ -225,7 +241,7 @@ function updateFirstScreenItemCount() {
         thumbnailSize: store.state.settings[thumbnailSizeSetting],
         columns: getGridColumns(thumbnailSizeSetting, viewType.value),
         densityScale: getUiDensityScale(store.state.settings.uiDensity),
-        thumbnailRows: props.thumbnailRows,
+        thumbnailRows: props.thumbnailRows ?? getVideoGridRows,
         itemSize: store.state.settings.tvLayout ? TV_GRID_ITEM_SIZE : undefined,
       })
 }

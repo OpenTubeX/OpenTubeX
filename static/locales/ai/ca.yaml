@@ -452,6 +452,8 @@ Feed:
   Feed Last Updated: 'Darrera actualització del canal {feedName}: {date}'
   Next Auto Refresh: 'Propera actualització automàtica: {date}'
   Refresh Feed: Actualitza {subscriptionName}
+  Not Updated Yet: 'Encara no s''ha actualitzat'
+  Refreshing: 'S''està actualitzant…'
 User Playlists:
   Playlist Groups:
     Ungrouped: "Sense grup"

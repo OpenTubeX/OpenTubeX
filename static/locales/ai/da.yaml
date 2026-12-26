@@ -366,6 +366,8 @@ Most Popular Load Error: "Feedet med det mest populære indhold kunne ikke indl�
 Feed:
   Cancel Refresh: Annuller opdatering
   Next Auto Refresh: 'Næste automatiske opdatering: {date}'
+  Not Updated Yet: Endnu ikke opdateret
+  Refreshing: Opdaterer…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Uden gruppe"

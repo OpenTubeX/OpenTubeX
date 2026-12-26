@@ -402,6 +402,8 @@ Feed:
   Feed Last Updated: 'Kanalas „{feedName}“ paskutinį kartą atnaujintas: {date}'
   Next Auto Refresh: 'Kitas automatinis atnaujinimas: {date}'
   Refresh Feed: Atnaujinti {subscriptionName}
+  Not Updated Yet: Dar neatnaujinta
+  Refreshing: Atnaujinama…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Be grupės"

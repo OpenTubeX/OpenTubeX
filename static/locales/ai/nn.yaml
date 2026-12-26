@@ -362,6 +362,8 @@ Most Popular Load Error: "Klarte ikkje å laste «Most Popular»-straumen."
 Feed:
   Cancel Refresh: Avbryt oppdateringa
   Next Auto Refresh: 'Neste automatiske oppdatering: {date}'
+  Not Updated Yet: Ikkje oppdatert enno
+  Refreshing: Oppdaterer…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Utan gruppe"

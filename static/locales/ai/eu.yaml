@@ -362,6 +362,8 @@ Most Popular Load Error: "Ezin izan da Ikusienak jarioa kargatu."
 Feed:
   Cancel Refresh: Utzi freskatzeari
   Next Auto Refresh: 'Hurrengo freskatze automatikoa: {date}'
+  Not Updated Yet: Oraindik eguneratu gabe
+  Refreshing: Freskatzen…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Talderik gabe"

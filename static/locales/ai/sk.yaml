@@ -362,6 +362,8 @@ Most Popular Load Error: "Sekciu Najpopulárnejšie sa nepodarilo načítať."
 Feed:
   Cancel Refresh: Zrušiť obnovenie
   Next Auto Refresh: 'Ďalšie automatické obnovenie: {date}'
+  Not Updated Yet: Zatiaľ neaktualizované
+  Refreshing: Obnovuje sa…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Bez skupiny"

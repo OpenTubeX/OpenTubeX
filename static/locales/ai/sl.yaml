@@ -408,6 +408,8 @@ Feed:
   Feed Last Updated: 'Vir {feedName} je bil nazadnje posodobljen: {date}'
   Next Auto Refresh: 'Naslednja samodejna osvežitev: {date}'
   Refresh Feed: Osveži {subscriptionName}
+  Not Updated Yet: Še ni posodobljeno
+  Refreshing: Osveževanje…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Brez skupine"

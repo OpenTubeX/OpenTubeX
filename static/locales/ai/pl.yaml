@@ -3415,3 +3415,6 @@ Restart Confirmation:
   Message: 'Pobieranie wciąż trwa. Mimo to uruchomić ponownie OpenTubeX? | Trwające pobierania: {count}. Mimo to uruchomić ponownie OpenTubeX? | Trwające pobierania: {count}. Mimo to uruchomić ponownie OpenTubeX?'
 Video Hidden From Lists: Film ukryty w wyszukiwaniu, rekomendacjach i subskrypcjach
 Video Shown In Lists Again: Film ponownie widoczny w wyszukiwaniu, rekomendacjach i subskrypcjach
+Feed:
+  Not Updated Yet: Jeszcze nie zaktualizowano
+  Refreshing: Odświeżanie…

@@ -7,8 +7,9 @@
     :class="{
       grid: layout === 'grid',
       list: layout === 'list',
-      thumbnailRow: finalDataType === 'video' || finalDataType === 'shortVideo' || finalDataType === 'playlist',
+      thumbnailRow: isThumbnailRow,
       channelRow: finalDataType === 'channel',
+      reservesHeight: !isThumbnailRow || (!visible && !shellHeight),
       draggable: isDraggable,
     }"
     :data-playlist-drag-item="isDraggable ? '' : null"
@@ -256,6 +257,8 @@ const isDraggable = computed(() => showGrabBar.value && (props.canMoveVideoUp ||
 const finalDataType = computed(() => {
   return props.data.type ?? props.dataType
 })
+
+const isThumbnailRow = computed(() => ['video', 'shortVideo', 'playlist'].includes(finalDataType.value))
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const hideLiveStreams = computed(() => {

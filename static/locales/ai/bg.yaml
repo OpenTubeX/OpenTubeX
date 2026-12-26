@@ -352,6 +352,8 @@ Most Popular Load Error: "Емисията „Най-популярни“ не 
 Feed:
   Cancel Refresh: Отмени обновяването
   Next Auto Refresh: 'Следващо автоматично обновяване: {date}'
+  Not Updated Yet: Все още не е обновявано
+  Refreshing: Обновяване…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Без група"

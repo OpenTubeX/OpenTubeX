@@ -362,6 +362,8 @@ Most Popular Load Error: "Suosituimmat-syötettä ei voitu ladata."
 Feed:
   Cancel Refresh: Peruuta päivitys
   Next Auto Refresh: 'Seuraava automaattinen päivitys: {date}'
+  Not Updated Yet: Ei vielä päivitetty
+  Refreshing: Päivitetään…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Ryhmättömät"

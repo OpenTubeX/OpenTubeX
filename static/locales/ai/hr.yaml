@@ -364,6 +364,8 @@ Most Popular Load Error: "Izvor Najpopularnije nije moguće učitati."
 Feed:
   Cancel Refresh: Otkaži osvježavanje
   Next Auto Refresh: 'Sljedeće automatsko osvježavanje: {date}'
+  Not Updated Yet: Još nije aktualizirano
+  Refreshing: Osvježavanje…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Bez grupe"

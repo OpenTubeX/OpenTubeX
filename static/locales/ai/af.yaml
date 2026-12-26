@@ -490,6 +490,8 @@ Feed:
   Feed Last Updated: '{feedName}-voer laas bygewerk: {date}'
   Next Auto Refresh: 'Volgende outomatiese verfrissing: {date}'
   Refresh Feed: Verfris {subscriptionName}
+  Not Updated Yet: Nog nie bygewerk nie
+  Refreshing: Verfris tans…
 Playlists: Afspeellyste
 User Playlists:
   Playlist Groups:

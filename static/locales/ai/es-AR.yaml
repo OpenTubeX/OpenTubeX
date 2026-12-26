@@ -384,6 +384,8 @@ Most Popular Load Error: "No se pudo cargar el canal de contenido más popular."
 Feed:
   Cancel Refresh: Cancelar actualización
   Next Auto Refresh: 'Próxima actualización automática: {date}'
+  Not Updated Yet: Todavía sin actualizar
+  Refreshing: Actualizando…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Sin grupo"

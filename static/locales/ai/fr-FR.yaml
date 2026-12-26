@@ -334,6 +334,8 @@ Most Popular Load Error: "Le flux « Les plus populaires » n’a pas pu être c
 Feed:
   Cancel Refresh: Annuler l’actualisation
   Next Auto Refresh: 'Prochaine actualisation automatique : {date}'
+  Not Updated Yet: Pas encore mis à jour
+  Refreshing: Actualisation…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Sans groupe"

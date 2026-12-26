@@ -362,6 +362,8 @@ Most Popular Load Error: "無法載入「最熱門」動態消息。"
 Feed:
   Cancel Refresh: 取消重新整理
   Next Auto Refresh: '下次自動重新整理：{date}'
+  Not Updated Yet: 尚未更新
+  Refreshing: 正在重新整理…
 User Playlists:
   Playlist Groups:
     Ungrouped: "未分組"

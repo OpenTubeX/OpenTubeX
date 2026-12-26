@@ -364,6 +364,8 @@ Most Popular Load Error: "De feed Populairst kan niet worden geladen."
 Feed:
   Cancel Refresh: Vernieuwen annuleren
   Next Auto Refresh: 'Volgende automatische vernieuwing: {date}'
+  Not Updated Yet: Nog niet bijgewerkt
+  Refreshing: Vernieuwen…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Zonder groep"

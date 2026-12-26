@@ -362,6 +362,8 @@ Most Popular Load Error: "Popüler Olanlar akışı yüklenemedi."
 Feed:
   Cancel Refresh: Yenilemeyi iptal et
   Next Auto Refresh: 'Sonraki otomatik yenileme: {date}'
+  Not Updated Yet: Henüz güncellenmedi
+  Refreshing: Yenileniyor…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Grupsuz"

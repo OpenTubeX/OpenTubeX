@@ -634,7 +634,6 @@ $grid-mode-grab-bar-padding: 1em;
   &.grid {
     display: flex;
     flex-direction: column;
-    min-block-size: 230px;
     padding-block-end: calc(#{$grid-mode-grab-bar-padding} * var(--ui-density));
     box-sizing: border-box;
     block-size: 100%;

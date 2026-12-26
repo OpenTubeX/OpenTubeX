@@ -362,6 +362,8 @@ Most Popular Load Error: "Nid oedd modd llwytho'r ffrwd Mwyaf Poblogaidd."
 Feed:
   Cancel Refresh: Canslo'r adnewyddiad
   Next Auto Refresh: 'Adnewyddiad awtomatig nesaf: {date}'
+  Not Updated Yet: Heb ei ddiweddaru eto
+  Refreshing: 'Wrthi''n adnewyddu…'
 User Playlists:
   Playlist Groups:
     Ungrouped: "Heb grŵp"
