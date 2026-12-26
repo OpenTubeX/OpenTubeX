@@ -171,15 +171,8 @@
 }
 
 .tab {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  box-sizing: border-box;
   flex: none;
-  gap: 6px;
-  padding-block: 15px;
-  padding-inline: 15px;
+  padding: 15px;
   font-size: 15px;
   cursor: pointer;
   align-self: flex-end;
@@ -287,13 +280,6 @@
     --material-tab-font-size: 0.9em;
     --material-tab-padding-inline: 12px;
     --material-tab-min-height: 48px;
-  }
-
-  .tab {
-    min-block-size: 48px;
-    padding-block: 4px;
-    padding-inline: 12px;
-    font-size: 0.9em;
   }
 }
 

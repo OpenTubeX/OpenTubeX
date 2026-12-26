@@ -119,10 +119,6 @@ const props = defineProps({
     type: Array,
     default: () => []
   },
-  active: {
-    type: Boolean,
-    default: true
-  },
   videoAspectRatio: {
     type: Number,
     default: null
@@ -140,16 +136,6 @@ const annotationsHidden = defineModel('hidden', { type: Boolean, default: false 
 const annotationRoot = useTemplateRef('annotationRoot')
 const containerWidth = ref(0)
 const containerHeight = ref(0)
-
-function measureAnnotationRoot() {
-  if (!annotationRoot.value) {
-    return
-  }
-
-  const { width, height } = annotationRoot.value.getBoundingClientRect()
-  containerWidth.value = width
-  containerHeight.value = height
-}
 
 const resizeObserver = new ResizeObserver((entries) => {
   const { width, height } = entries[0].contentRect
@@ -179,13 +165,6 @@ watch(annotationRoot, (newRoot, oldRoot) => {
   }
   if (newRoot) {
     resizeObserver.observe(newRoot)
-    measureAnnotationRoot()
-  }
-}, { flush: 'post' })
-
-watch(() => props.active, (active) => {
-  if (active) {
-    measureAnnotationRoot()
   }
 }, { flush: 'post' })
 

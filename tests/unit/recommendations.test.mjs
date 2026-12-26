@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { buildRecommendationProfile, buildRecommendationProfileAsync, rankRecommendationCandidatesAsync, recommendationFeatures, scoreRecommendationCandidates } from '../../src/renderer/helpers/recommendations.js'
+import { buildRecommendationProfileAsync, rankRecommendationCandidatesAsync, recommendationFeatures } from '../../src/renderer/helpers/recommendations.js'
 const DAY = 86400000
 const now = Date.UTC(2026, 8, 6)
 const watched = (videoId, extra = {}) => ({ videoId, title: 'Linux desktop customization', authorId: 'linux', author: 'Linux channel', lengthSeconds: 600, watchProgress: 500, timeWatched: now, type: 'video', ...extra })
 const video = (videoId, extra = {}) => ({ videoId, title: 'Linux desktop shortcuts', authorId: 'new-channel', type: 'video', ...extra })
 const options = { now }
-const profile = (history, extra = {}) => buildRecommendationProfile(history, { ...options, ...extra })
+const profile = (history, extra = {}) => buildRecommendationProfileAsync(history, { ...options, ...extra })
 // Ranks the way Home does
 const rank = async (candidates, history, extra = {}) => {
   const rankOptions = { ...options, ...extra }
@@ -17,13 +17,13 @@ const ids = list => list.map(video => video.videoId)
 
 test('empty or malformed history does not invent interests', async () => {
   for (const history of [null, [], [null, {}, false], 'invalid']) {
-    assert.deepEqual(profile(history).channels, [])
+    assert.deepEqual((await profile(history)).channels, [])
     assert.deepEqual(await rank([video('candidate')], history), [])
   }
 })
 test('uses at most 1000 recent history videos but excludes every history ID', async () => {
   const history = [watched('old', { authorId: 'old', timeWatched: now - DAY }), ...Array.from({ length: 1000 }, (_, i) => watched(`recent${i}`))]
-  assert.deepEqual(profile(history).channels, ['linux'])
+  assert.deepEqual((await profile(history)).channels, ['linux'])
   assert.deepEqual((await rank([video('old'), video('unseen')], history)).map(v => v.videoId), ['unseen'])
 })
 test('saved videos remain eligible to watch, while every history entry is excluded', async () => {
@@ -35,14 +35,14 @@ test('dismissal excludes the video and penalizes similar topics without blocking
   const linux = video('linux-new')
   const food = video('food-new', { title: 'Sourdough bread starter', authorId: 'baker' })
   const records = [{ ...video('dismissed'), feedback: 'dismiss', feedbackAt: now }]
-  const before = scoreRecommendationCandidates([linux], profile(history), options)[0].score
-  const after = scoreRecommendationCandidates([linux], profile(history, { records }), options)[0].score
+  const before = (await rankRecommendationCandidatesAsync([linux], await profile(history), options))[0].score
+  const after = (await rankRecommendationCandidatesAsync([linux], await profile(history, { records }), options))[0].score
   assert.ok(after < before / 2)
   assert.equal((await rank([linux, food, video('dismissed')], history, { records }))[0].videoId, 'food-new')
 })
 test('more-like-this feedback creates a persistent interest and a related seed', async () => {
   const records = [{ ...video('liked', { title: 'Sourdough bread baking' }), feedback: 'positive', feedbackAt: now }]
-  const p = profile([], { records })
+  const p = await profile([], { records })
   assert.ok(p.hasInterests)
   assert.equal(p.seeds[0].videoId, 'liked')
   assert.equal((await rank([video('bread', { title: 'Sourdough starter maintenance' })], [], { records })).length, 1)
@@ -79,17 +79,17 @@ test('invalid candidates and future dates cannot poison ranking; inputs are not 
   assert.equal((await rank([null, {}, { videoId: 7 }, { ...candidate, type: 'playlist' }, candidate], history))[0], candidate)
   assert.deepEqual(await rank([candidate], history, { limit: 0 }), [])
   assert.deepEqual({ history, candidate }, before)
-  assert.deepEqual(profile([watched('seed', { timeWatched: now + DAY })]).channelWeights, profile(history).channelWeights)
+  assert.deepEqual((await profile([watched('seed', { timeWatched: now + DAY })])).channelWeights, (await profile(history)).channelWeights)
 })
 
-test('handles a diverse thousand-video vocabulary without exceeding argument limits', () => {
+test('handles a diverse thousand-video vocabulary without exceeding argument limits', async () => {
   const word = n => `topic${n.toString(36).replace(/\d/g, digit => String.fromCharCode(103 + Number(digit)))}`
   const history = Array.from({ length: 1000 }, (_, i) => watched(`seed${i}`, {
     title: Array.from({ length: 80 }, (_, j) => word(i * 240 + j)).join(' '),
     description: Array.from({ length: 80 }, (_, j) => word(i * 240 + 80 + j)).join(' '),
     keywords: Array.from({ length: 80 }, (_, j) => word(i * 240 + 160 + j)),
   }))
-  assert.ok(profile(history).interests.size > 100000)
+  assert.ok((await profile(history)).interests.size > 100000)
 })
 
 test('description links and markup do not become topics', () => {
@@ -107,10 +107,10 @@ test('description links and markup do not become topics', () => {
   // Comparisons are not tags, and escaped query parameters stay part of their URL
   assert.deepEqual([...recommendationFeatures({ description: 'Rust: when x < 10, compile WebAssembly; when x > 20, stop. https://example.org/?id=1&amp;campaign=sponsor' }).keys()].sort(), ['compile', 'rust', 'stop', 'webassembly'])
 })
-test('ignores malformed subscriptions while retaining channel strings and objects', () => {
+test('ignores malformed subscriptions while retaining channel strings and objects', async () => {
   for (const subscriptions of [null, {}, 'channel']) {
-    assert.deepEqual([...profile([], { subscriptions }).subscriptions], [])
+    assert.deepEqual([...(await profile([], { subscriptions })).subscriptions], [])
   }
   const subscriptions = [null, undefined, {}, false, 42, { id: null }, '', 'string-channel', { id: 'object-channel' }]
-  assert.deepEqual([...profile([], { subscriptions }).subscriptions], ['string-channel', 'object-channel'])
+  assert.deepEqual([...(await profile([], { subscriptions })).subscriptions], ['string-channel', 'object-channel'])
 })

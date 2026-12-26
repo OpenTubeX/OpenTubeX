@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { buildRecommendationProfile } from '../../src/renderer/helpers/recommendations.js'
+import { buildRecommendationProfileAsync } from '../../src/renderer/helpers/recommendations.js'
 import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
 import { loadModules } from '../helpers/load-module.mjs'
 
@@ -62,9 +62,9 @@ const video = (videoId, timeWatched = Date.now()) => ({
   isWatched: true,
 })
 const evidenceIds = records => records.map(record => record.videoId).sort()
-const seeds = store => buildRecommendationProfile(store.getters.getHistoryCacheSorted, {
+const seeds = async store => (await buildRecommendationProfileAsync(store.getters.getHistoryCacheSorted, {
   records: store.getters.getRecommendationRecords,
-}).seeds.map(seed => seed.videoId)
+})).seeds.map(seed => seed.videoId)
 
 async function learn (store, record) {
   await store.dispatch('recordRecommendationEvent', { type: 'positive', video: record })
@@ -97,7 +97,7 @@ for (const origin of ['same-session', 'loaded']) {
       await learn(f.store, retained)
       await f.settle()
       const epoch = f.store.getters.getRecommendationEpoch
-      assert.ok(seeds(f.store).includes('removed'))
+      assert.ok((await seeds(f.store)).includes('removed'))
 
       await remove(f.store)
       await f.settle()
@@ -108,7 +108,7 @@ for (const origin of ['same-session', 'loaded']) {
       assert.deepEqual(evidenceIds(f.store.getters.getHistoryCacheSorted), ['retained'])
       assert.deepEqual(evidenceIds(f.store.getters.getRecommendationRecords), ['retained'])
       assert.equal(f.store.getters.getRecommendationEpoch, persisted.epoch)
-      assert.deepEqual(seeds(f.store), ['retained'])
+      assert.deepEqual(await seeds(f.store), ['retained'])
     })
   }
 }
@@ -120,7 +120,7 @@ test('clearing empty history also clears cold-start feedback and refreshes the e
   await f.settle()
   const epoch = f.store.getters.getRecommendationEpoch
   assert.deepEqual(f.store.getters.getHistoryCacheSorted, [])
-  assert.deepEqual(seeds(f.store), ['cold-start'])
+  assert.deepEqual(await seeds(f.store), ['cold-start'])
 
   assert.equal(await f.store.dispatch('removeAllHistory'), true)
   await f.settle()
@@ -130,7 +130,7 @@ test('clearing empty history also clears cold-start feedback and refreshes the e
   assert.notEqual(persisted.epoch, epoch)
   assert.deepEqual(f.store.getters.getRecommendationRecords, [])
   assert.equal(f.store.getters.getRecommendationEpoch, persisted.epoch)
-  assert.deepEqual(seeds(f.store), [])
+  assert.deepEqual(await seeds(f.store), [])
 })
 
 test('a sync deletion refreshes feedback even when its video is absent from renderer history', async t => {
@@ -147,7 +147,7 @@ test('a sync deletion refreshes feedback even when its video is absent from rend
   assert.deepEqual(f.store.getters.getRecommendationRecords, [])
   assert.equal(f.store.getters.getRecommendationEpoch, (await f.handlers.recommendations.find()).epoch)
   assert.deepEqual(evidenceIds(f.store.getters.getHistoryCacheSorted), ['inserted'])
-  assert.ok(!seeds(f.store).includes('removed'))
+  assert.ok(!(await seeds(f.store)).includes('removed'))
 })
 
 test('playback upserts, progress and sync additions preserve evidence without reloading', async t => {

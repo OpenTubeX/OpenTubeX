@@ -1,7 +1,7 @@
 const CHUNK_SIZE = 256
 
 /** Transfer large collections in bounded messages instead of one blocking clone. */
-export async function sendJobValue(postMessage, id, value, clone = value => value) {
+export async function sendJobValue(postMessage, id, value) {
   let deadline = performance.now() + 4
   async function send(path, value) {
     if (typeof value === 'string' && value.length > 65_536) {
@@ -13,11 +13,11 @@ export async function sendJobValue(postMessage, id, value, clone = value => valu
     } else if (Array.isArray(value)) {
       postMessage({ type: 'value', id, path, value: [] })
       for (let offset = 0; offset < value.length; offset += CHUNK_SIZE) {
-        postMessage({ type: 'chunk', id, path, items: clone(value.slice(offset, offset + CHUNK_SIZE)) })
+        postMessage({ type: 'chunk', id, path, items: value.slice(offset, offset + CHUNK_SIZE) })
         await yieldIfNeeded()
       }
     } else if (value instanceof Date || value instanceof Blob) {
-      postMessage({ type: 'value', id, path, value: clone(value) })
+      postMessage({ type: 'value', id, path, value })
     } else if (value !== null && typeof value === 'object') {
       const keys = Object.keys(value)
       postMessage({ type: 'value', id, path, value: {} })
@@ -26,7 +26,7 @@ export async function sendJobValue(postMessage, id, value, clone = value => valu
       } else {
         for (let offset = 0; offset < keys.length; offset += CHUNK_SIZE) {
           const entries = keys.slice(offset, offset + CHUNK_SIZE).map(key => [key, value[key]])
-          postMessage({ type: 'chunk', id, path, entries: clone(entries) })
+          postMessage({ type: 'chunk', id, path, entries })
           await yieldIfNeeded()
         }
       }

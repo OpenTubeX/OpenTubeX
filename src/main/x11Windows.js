@@ -34,10 +34,10 @@ export function parseDisplay(display) {
  * Finds the cookie for a display in an Xauthority file.
  * @param {Buffer} data
  * @param {number} displayNumber
- * @param {string} [localHost]
  * @returns {Buffer | null}
  */
-export function findXauthorityCookie(data, displayNumber, localHost = hostname()) {
+export function findXauthorityCookie(data, displayNumber) {
+  const localHost = hostname()
   let offset = 0
   const read = () => {
     const length = data.readUInt16BE(offset)
@@ -284,14 +284,13 @@ class X11Connection {
 /**
  * @template T
  * @param {(connection: X11Connection) => Promise<T>} operation
- * @param {NodeJS.ProcessEnv} environment
  * @returns {Promise<T>}
  */
-async function withX11Connection(operation, environment) {
-  const display = parseDisplay(environment.DISPLAY ?? '')
+async function withX11Connection(operation) {
+  const display = parseDisplay(process.env.DISPLAY ?? '')
   if (display === null) throw new Error('DISPLAY is not set')
   const local = display.host === '' || display.host === 'unix'
-  const authorityFile = environment.XAUTHORITY || path.join(homedir(), '.Xauthority')
+  const authorityFile = process.env.XAUTHORITY || path.join(homedir(), '.Xauthority')
   const cookie = await readFile(authorityFile).then(data => findXauthorityCookie(data, display.number), () => null)
   const socket = local ? net.connect(`/tmp/.X11-unix/X${display.number}`) : net.connect(6000 + display.number, display.host)
   const connection = new X11Connection(socket)
@@ -309,10 +308,9 @@ async function withX11Connection(operation, environment) {
  * Chromium's Picture-in-Picture window is this process's only window that
  * asks to stay above others, besides the excluded app windows.
  * @param {number[]} excluded the app's own windows
- * @param {NodeJS.ProcessEnv} [environment]
  * @returns {Promise<number | null>}
  */
-export function findX11PictureInPictureWindow(excluded, environment = process.env) {
+export function findX11PictureInPictureWindow(excluded) {
   return withX11Connection(async connection => {
     const [clientList, pidAtom, stateAtom, aboveAtom] = await Promise.all(
       ['_NET_CLIENT_LIST', '_NET_WM_PID', '_NET_WM_STATE', '_NET_WM_STATE_ABOVE'].map(name => connection.internAtom(name))
@@ -332,17 +330,16 @@ export function findX11PictureInPictureWindow(excluded, environment = process.en
       }
     }
     return null
-  }, environment)
+  })
 }
 
 /**
  * @param {number} window
  * @param {Electron.NativeImage} image
- * @param {NodeJS.ProcessEnv} [environment]
  */
-export function setX11WindowIcon(window, image, environment = process.env) {
+export function setX11WindowIcon(window, image) {
   return withX11Connection(async connection => {
     const iconAtom = await connection.internAtom('_NET_WM_ICON')
     await connection.changeProperty32(window, iconAtom, CARDINAL, encodeIcon(image, connection.maxRequestLength))
-  }, environment)
+  })
 }

@@ -9,10 +9,9 @@ export const PLAYBACK_START_GATE_MAX_DELAY_MS = 2500
 /**
  * Holds back work that would compete with a video's first media requests and
  * frames until the video plays, or until the delay passes.
- * @param {number} [maxDelayMs]
  * @returns {{ promise: Promise<void>, open: () => void, cancel: () => void, readonly isOpen: boolean }}
  */
-export function createPlaybackStartGate(maxDelayMs = PLAYBACK_START_GATE_MAX_DELAY_MS) {
+export function createPlaybackStartGate() {
   let isOpen = false
   /** @type {() => void} */
   let resolve = () => {}
@@ -24,7 +23,7 @@ export function createPlaybackStartGate(maxDelayMs = PLAYBACK_START_GATE_MAX_DEL
     clearTimeout(timer)
     resolve()
   }
-  const timer = setTimeout(open, maxDelayMs)
+  const timer = setTimeout(open, PLAYBACK_START_GATE_MAX_DELAY_MS)
   return {
     promise,
     open,

@@ -10,13 +10,8 @@ export function createSubscriptionRefreshStartController() {
       if (activeStart !== null) return null
 
       activeStart = { refreshId, start: null }
-      try {
-        activeStart.start = createStart()
-        return activeStart.start
-      } catch (error) {
-        activeStart = null
-        throw error
-      }
+      activeStart.start = createStart()
+      return activeStart.start
     },
     current(refreshId) {
       return activeStart?.refreshId === refreshId ? activeStart.start : null

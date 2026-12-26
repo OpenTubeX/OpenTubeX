@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Parser, YTNodes } from 'youtubei.js'
 import { createLocalFeedParsers } from '../../src/renderer/helpers/api/local-feed-parsers.js'
-import { COMMENT_SORT_TOP, FLAT_REPLY_RENDERING_PRIORITY, getCommentsContinuation, getTimedCommentPayloads, normalizeCommentFetchResponse, normalizeCommentResponse, parseLocalCommentImageAttachment } from '../../src/renderer/helpers/api/local-comment-response.js'
+import { COMMENT_SORT_TOP, FLAT_REPLY_RENDERING_PRIORITY, getCommentsContinuation, getTimedCommentPayloads, normalizeCommentFetchResponse, normalizeCommentTree, parseLocalCommentImageAttachment } from '../../src/renderer/helpers/api/local-comment-response.js'
 import { loadLocalApi } from '../helpers/local-api.mjs'
 
 const { parseLocalTextRuns } = createLocalFeedParsers(() => false)
@@ -39,7 +39,7 @@ test('loads flat YouTube replies and their next page through the real parser', a
       replies: { commentRepliesRenderer: { contents: [continuation('first')] } }
     }
   }
-  normalizeCommentResponse(data)
+  normalizeCommentTree(data)
   const thread = Parser.parseItem(data, YTNodes.CommentThread)
   const pages = [response([comment('reply-1'), continuation('second')]), response([comment('reply-2')])]
   const tokens = []
@@ -47,7 +47,7 @@ test('loads flat YouTube replies and their next page through the real parser', a
     execute: async (endpoint, args) => {
       tokens.push(args.continuation)
       const page = pages.shift()
-      normalizeCommentResponse(page)
+      normalizeCommentTree(page)
       return Parser.parseResponse(page)
     }
   })
@@ -81,7 +81,7 @@ test('preserves modern nested reply threads and unrelated response fields', () =
     frameworkUpdates: { entityBatchUpdate: { mutations: [] } }
   }
   const expected = structuredClone(data)
-  normalizeCommentResponse(data)
+  normalizeCommentTree(data)
   assert.deepEqual(data, expected)
 })
 
@@ -92,7 +92,7 @@ test('loads inline flat replies without making another request', async () => {
       replies: { commentRepliesRenderer: { contents: [comment('inline')] } }
     }
   }
-  normalizeCommentResponse(data)
+  normalizeCommentTree(data)
   const thread = Parser.parseItem(data, YTNodes.CommentThread)
   thread.setActions({ execute: () => assert.fail('inline replies must not fetch') })
   thread.processRepliesData()
@@ -123,7 +123,7 @@ test('preserves animated image attachments from comment surface mutations', () =
       }
     }
   })
-  normalizeCommentResponse(data)
+  normalizeCommentTree(data)
   const parsed = Parser.parseResponse(data)
   const thread = parsed.on_response_received_endpoints[0].contents[0]
   const image = thread.comment.image_attachment

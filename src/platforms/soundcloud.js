@@ -58,12 +58,6 @@ let clientId = ''
 /** @type {Promise<string> | null} */
 let pendingClientId = null
 
-/** Forgets the client ID, for tests. */
-export function resetSoundCloudClientId() {
-  clientId = ''
-  pendingClientId = null
-}
-
 /**
  * @param {unknown} value
  * @returns {Record<string, unknown>}
@@ -253,18 +247,7 @@ async function scrapeClientId(fetcher) {
  */
 async function getClientId(fetcher, rejected = '') {
   if (clientId && clientId !== rejected) return clientId
-  if (!pendingClientId) {
-    /** @type {Promise<string>} */
-    const pending = scrapeClientId(fetcher)
-      .then(id => {
-        if (pendingClientId === pending) clientId = id
-        return id
-      })
-      .finally(() => {
-        if (pendingClientId === pending) pendingClientId = null
-      })
-    pendingClientId = pending
-  }
+  pendingClientId ??= scrapeClientId(fetcher).then(id => (clientId = id)).finally(() => { pendingClientId = null })
   return pendingClientId
 }
 

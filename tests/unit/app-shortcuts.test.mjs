@@ -26,8 +26,6 @@ test('retained startup clicks and running-app clicks navigate and update localiz
   const wakeStates = []
   let settingsOpen = true
   let updateLocale
-  let stopped = false
-  let widgetSyncStopped = false
   const appWindow = new EventTarget()
   let searchFocusRequests = 0
   appWindow.addEventListener('opentubex:focus-search', () => { searchFocusRequests++ })
@@ -42,14 +40,12 @@ test('retained startup clicks and running-app clicks navigate and update localiz
     window: appWindow,
     document: { getElementById: () => null },
     console: { error: (...args) => linkErrors.push(args) },
-    syncHomeWidgets: () => () => { widgetSyncStopped = true },
     playDownloadFromHomeWidget: async id => { paths.push(`download:${id}`) },
     CapacitorApp: {
       addListener: async (name, callback) => {
         listeners.set(name, callback)
         // Native plugins also retain the launch URL until the renderer subscribes.
         if (name === 'appUrlOpen') callback({ url: startupLaunchUrl })
-        return { remove: () => listeners.delete(name) }
       },
       getState: async () => {
         if (newerStartupTap) listeners.get('appUrlOpen')({ url: newerStartupTap })
@@ -63,18 +59,16 @@ test('retained startup clicks and running-app clicks navigate and update localiz
         listeners.set(name, callback)
         // Native plugins retain shortcut clicks until the renderer subscribes.
         await callback({ shortcutId: 'subscriptions' })
-        return { remove: () => listeners.delete(name) }
       },
       set: async ({ shortcuts }) => { updates.push(shortcuts) },
     },
     playbackScreenWake: { setAppActive: active => wakeStates.push(active) },
     watch: (labels, callback, options) => {
-      if (typeof labels === 'function') return () => {}
+      if (typeof labels === 'function') return
       assert.equal(options.immediate, true)
       // The labels are watched rather than the locale, as messages can change without it.
       updateLocale = () => callback(labels.map(label => label()))
       updateLocale()
-      return () => { stopped = true }
     },
     requestSubscriptionFeedRefresh: () => { refreshRequests.push(paths.length) },
     openInternalPath: ({ path, query }) => {
@@ -103,8 +97,8 @@ test('retained startup clicks and running-app clicks navigate and update localiz
     isAnyPromptOpen: { value: false },
     handleYoutubeLink: url => { youtubeLinks.push(url) },
   }, stand)
-  const enable = integrations.registerCapacitorIntegrations
-  const cleanup = await enable(Promise.resolve())
+  const enable = integrations.enableCapacitorIntegrations
+  await enable(Promise.resolve())
   assert.deepEqual(wakeStates, [true])
   assert.deepEqual(paths, ['/subscriptions'])
   for (const page of pages.slice(1)) {
@@ -134,28 +128,23 @@ test('retained startup clicks and running-app clicks navigate and update localiz
   locale.value = 'de-DE'
   updateLocale()
   assert.equal(updates[1][2].title, 'de-DE:History.History')
-  cleanup()
-  assert.deepEqual(wakeStates, [true, false])
-  assert.equal(stopped, true)
-  assert.equal(widgetSyncStopped, true)
-  assert.equal(listeners.size, 0)
 
   // A newer link tapped during startup stays the destination instead of the launch URL.
   newerStartupTap = 'https://youtu.be/456'
   const openedBefore = youtubeLinks.length
-  ;(await enable(Promise.resolve()))()
+  await enable(Promise.resolve())
   assert.deepEqual(youtubeLinks.slice(openedBefore), ['https://youtu.be/456'])
 
   // A sign-in callback is not a destination, so a newer tap does not replace it.
   startupLaunchUrl = 'opentubex://oidc?token=a.b.c'
-  ;(await enable(Promise.resolve()))()
+  await enable(Promise.resolve())
   assert.deepEqual(oidcCallbacks, ['opentubex://oidc?token=a.b.c'])
 
   // Nor does a sign-in callback that arrives during startup replace the launch URL.
   startupLaunchUrl = 'https://youtu.be/789'
   newerStartupTap = 'opentubex://oidc?token=d.e.f'
   const openedBeforeCallback = youtubeLinks.length
-  ;(await enable(Promise.resolve()))()
+  await enable(Promise.resolve())
   assert.deepEqual(youtubeLinks.slice(openedBeforeCallback), ['https://youtu.be/789'])
   assert.deepEqual(oidcCallbacks, ['opentubex://oidc?token=a.b.c', 'opentubex://oidc?token=d.e.f'])
 
@@ -164,7 +153,7 @@ test('retained startup clicks and running-app clicks navigate and update localiz
   startupLaunchUrl = 'opentubex://open/download/7'
   newerStartupTap = null
   integrations.playDownloadFromHomeWidget = async () => { throw new Error('Could not list downloads') }
-  ;(await enable(Promise.resolve()))()
+  await enable(Promise.resolve())
   assert.equal(linkErrors.length, 1)
   assert.equal(linkErrors[0][1].message, 'Could not list downloads')
 })

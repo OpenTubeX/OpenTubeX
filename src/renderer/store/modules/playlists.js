@@ -79,7 +79,7 @@ async function whenPlaylistVideosRemovable(context) {
  * @returns {string[]}
  */
 function getVideoIdsToUnset(playlist, isRemoved, historyById) {
-  const videos = raw(playlist)?.videos ?? []
+  const videos = toRaw(playlist)?.videos ?? []
   const removed = videos.filter(isRemoved)
   const removedItemIds = new Set(removed.map(video => video.playlistItemId))
   const keptVideoIds = new Set(videos.filter(video => !isRemoved(video)).map(video => video.videoId))
@@ -237,8 +237,6 @@ const state = {
   ],
 }
 
-const raw = value => typeof toRaw === 'function' ? toRaw(value) : value
-
 /**
  * Per-store lazy incremental index of the active quick-bookmark playlist.
  * Rebuilt when the target playlist changes and otherwise updated in O(1) by
@@ -249,7 +247,7 @@ const raw = value => typeof toRaw === 'function' ? toRaw(value) : value
 const quickBookmarkIndices = new WeakMap()
 
 function updateQuickBookmarkCountsForPlaylist(state, playlistId, deltaFn, videos) {
-  const entry = quickBookmarkIndices.get(raw(state))
+  const entry = quickBookmarkIndices.get(toRaw(state))
   if (entry && entry.playlistId === playlistId) {
     deltaFn(entry.counts, videos)
   }
@@ -295,7 +293,7 @@ const getters = {
   // updates the single matching card.
   getQuickBookmarkVideoIds(state, getters) {
     const playlist = getters.getQuickBookmarkPlaylist ?? null
-    const rawState = raw(state)
+    const rawState = toRaw(state)
     let entry = quickBookmarkIndices.get(rawState)
     if (!entry) {
       entry = { playlist: null, playlistId: null, counts: shallowReactive(new Map()) }
@@ -305,7 +303,7 @@ const getters = {
       entry.playlist = playlist
       entry.playlistId = playlist?._id ?? null
       entry.counts.clear()
-      const videos = playlist ? raw(playlist.videos) : null
+      const videos = playlist ? toRaw(playlist.videos) : null
       if (videos?.length) {
         incrementPlaylistVideoCounts(entry.counts, videos)
       }
@@ -476,7 +474,7 @@ const actions = {
     const scope = getDataScope()
     // Only the shown playlists wait for their deferred read. Another profile's
     // are merged in its datastore directly.
-    if (scope === (rootGetters?.getActiveDataScope ?? null)) await whenPlaylistsWritable({ dispatch, state })
+    if (scope === (rootGetters.getActiveDataScope ?? null)) await whenPlaylistsWritable({ dispatch, state })
     const lastUpdatedAt = Date.now()
     try {
       for (const playlist of playlists) {
@@ -486,7 +484,7 @@ const actions = {
           ...(typeof playlist.description === 'string' ? { description: playlist.description.trim() } : {}),
           lastUpdatedAt,
         }))
-        if (scope === (rootGetters?.getActiveDataScope ?? null)) commit('upsertPlaylistToList', saved)
+        if (scope === (rootGetters.getActiveDataScope ?? null)) commit('upsertPlaylistToList', saved)
       }
       return true
     } catch (errMessage) {

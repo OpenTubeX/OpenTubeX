@@ -1,5 +1,6 @@
 // @ts-check
 import { getSearchHistoryEntryKeyFromEntry, normalizeSearchHistoryEntry } from '../../search-history.js'
+import { isRecord } from '../../sharedUtils.js'
 import { withLock } from './locks.js'
 
 /**
@@ -23,14 +24,6 @@ import { withLock } from './locks.js'
  * Removals and the last clear of this device that sync has not shared yet.
  * @typedef {{ removals: { key: string, at: number }[], clearedAt: number }} SearchHistorySyncMarks
  */
-
-/**
- * @param {unknown} value
- * @returns {value is Record<string, any>}
- */
-function isRecord(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
 
 /**
  * The collection as devices store it. Versions from before searches on other

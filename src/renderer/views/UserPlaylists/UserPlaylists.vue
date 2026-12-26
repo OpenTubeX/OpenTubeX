@@ -328,8 +328,8 @@ import { filterPlaylistsBySearchAsync, readPlaylistSearchFields } from '../../he
 import { playlistKey, sortUserPlaylists, USER_PLAYLISTS_SORT_BY_OPTIONS as SORT_BY_OPTIONS } from '../../helpers/playlists'
 import { filterPlaylistsByGroup, playlistGroupKey, UNGROUPED_PLAYLIST_GROUP_ID } from '../../helpers/playlist-groups'
 import { useTabContext, useTabLifecycle } from '../../tabs/TabContext'
-import { droppedIndex, useGridReorder } from '../../composables/useGridReorder'
-import { moveItemByVisibleOffset } from '../../../orderedItems'
+import { useGridReorder } from '../../composables/useGridReorder'
+import { droppedIndex, moveItemByVisibleOffset } from '../../../orderedItems'
 import { useFeedRefreshShortcut } from '../../composables/useFeedRefreshShortcut'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 

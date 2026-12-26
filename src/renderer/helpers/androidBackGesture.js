@@ -6,15 +6,6 @@
  * @typedef {(options: { back: () => Promise<void>, isAvailable: () => boolean }) => AndroidBackPreview} AndroidBackPageFactory
  */
 
-/** @type {Map<string, AndroidBackPreview>} */
-const players = new Map()
-/** @type {Map<string, AndroidBackPageFactory>} */
-const pages = new Map()
-/** @type {WeakMap<HTMLElement, AndroidBackPreview>} */
-const sheets = new WeakMap()
-/** @type {WeakMap<Element, AndroidBackPageFactory>} */
-const views = new WeakMap()
-
 /** Finish from the held position; reversing at zero would replay from the end.
  * @param {Animation} animation
  * @param {boolean} commit
@@ -27,69 +18,35 @@ export async function settleAndroidBackAnimation(animation, commit) {
 }
 
 /**
- * @param {HTMLElement} element
- * @param {AndroidBackPreview} preview
+ * @template K, V
+ * @param {{ get: (key: K) => V | undefined, set: (key: K, value: V) => unknown, delete: (key: K) => boolean }} entries
  */
-export function registerAndroidBackSheet(element, preview) {
-  sheets.set(element, preview)
-  return () => {
-    if (sheets.get(element) === preview) sheets.delete(element)
+function createRegistry(entries) {
+  return {
+    /** @param {K} key @param {V} value */
+    register(key, value) {
+      entries.set(key, value)
+      return () => {
+        if (entries.get(key) === value) entries.delete(key)
+      }
+    },
+    /** @param {K} key */
+    get: key => entries.get(key) ?? null
   }
 }
 
-/** @param {HTMLElement} element */
-export function getAndroidBackSheet(element) {
-  return sheets.get(element) ?? null
-}
+export const { register: registerAndroidBackSheet, get: getAndroidBackSheet } =
+  createRegistry(/** @type {WeakMap<HTMLElement, AndroidBackPreview>} */ (new WeakMap()))
 
-/**
- * @param {string} tabId
- * @param {AndroidBackPreview} preview
- */
-export function registerAndroidBackPlayer(tabId, preview) {
-  players.set(tabId, preview)
-  return () => {
-    if (players.get(tabId) === preview) players.delete(tabId)
-  }
-}
+export const { register: registerAndroidBackPlayer, get: getAndroidBackPlayer } =
+  createRegistry(/** @type {Map<string, AndroidBackPreview>} by tab ID */ (new Map()))
 
-/** @param {string} tabId */
-export function getAndroidBackPlayer(tabId) {
-  return players.get(tabId) ?? null
-}
+export const { register: registerAndroidBackPage, get: getAndroidBackPage } =
+  createRegistry(/** @type {Map<string, AndroidBackPageFactory>} by tab ID */ (new Map()))
 
-/**
- * @param {string} tabId
- * @param {AndroidBackPageFactory} createPreview
- */
-export function registerAndroidBackPage(tabId, createPreview) {
-  pages.set(tabId, createPreview)
-  return () => {
-    if (pages.get(tabId) === createPreview) pages.delete(tabId)
-  }
-}
-
-/** @param {string} tabId */
-export function getAndroidBackPage(tabId) {
-  return pages.get(tabId) ?? null
-}
-
-/**
- * Previews Back inside a dialog, from one of its views to the one it returns to.
- * @param {Element} element The dialog
- * @param {AndroidBackPageFactory} createPreview
- */
-export function registerAndroidBackView(element, createPreview) {
-  views.set(element, createPreview)
-  return () => {
-    if (views.get(element) === createPreview) views.delete(element)
-  }
-}
-
-/** @param {Element} element */
-export function getAndroidBackView(element) {
-  return views.get(element) ?? null
-}
+/** Previews Back inside a dialog, from one of its views to the one it returns to. */
+export const { register: registerAndroidBackView, get: getAndroidBackView } =
+  createRegistry(/** @type {WeakMap<Element, AndroidBackPageFactory>} by dialog */ (new WeakMap()))
 
 /**
  * Use the first preview that can begin; the rest keep their ordinary Back.

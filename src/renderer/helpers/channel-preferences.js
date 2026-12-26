@@ -253,10 +253,7 @@ const resolvedChannels = new Map()
 function cacheResolvedChannel(channelId, info) {
   resolvedChannels.delete(channelId)
   resolvedChannels.set(channelId, info)
-  if (resolvedChannels.size > RESOLVED_CHANNELS_LIMIT) {
-    const oldestKey = resolvedChannels.keys().next().value
-    if (oldestKey !== undefined) resolvedChannels.delete(oldestKey)
-  }
+  if (resolvedChannels.size > RESOLVED_CHANNELS_LIMIT) resolvedChannels.delete(resolvedChannels.keys().next().value)
 }
 
 /**

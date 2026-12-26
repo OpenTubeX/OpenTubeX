@@ -20,15 +20,13 @@ function parseSize(stored) {
 }
 
 // Other windows share local storage, so they follow its changes too.
-if (typeof window !== 'undefined') {
-  window.addEventListener('storage', (event) => {
-    if (event.key === null) {
-      for (const [key, size] of sizes) size.update(parseSize(localStorage.getItem(key)))
-    } else {
-      sizes.get(event.key)?.update(parseSize(event.newValue))
-    }
-  })
-}
+window.addEventListener('storage', (event) => {
+  if (event.key === null) {
+    for (const [key, size] of sizes) size.update(parseSize(localStorage.getItem(key)))
+  } else {
+    sizes.get(event.key)?.update(parseSize(event.newValue))
+  }
+})
 
 /**
  * The height a sidebar panel was resized to, or null while it keeps its

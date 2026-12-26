@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import soundcloud, { resetSoundCloudClientId } from '../../src/platforms/soundcloud.js'
-
 const API = 'https://api-v2.soundcloud.com'
 const CLIENT_A = 'A'.repeat(32)
 const CLIENT_B = 'B'.repeat(32)
@@ -68,7 +66,13 @@ function fakeSoundCloud(routes, state = { clientId: CLIENT_A }) {
   return { fetcher, requests, state }
 }
 
-test.beforeEach(() => resetSoundCloudClientId())
+let soundcloud
+let instance = 0
+
+// Each test starts without a client ID
+test.beforeEach(async () => {
+  ({ default: soundcloud } = await import(`../../src/platforms/soundcloud.js?instance=${instance++}`))
+})
 
 test('reads channels from SoundCloud addresses only', () => {
   assert.equal(soundcloud.parseChannelUrl('https://soundcloud.com/Artist'), 'artist')

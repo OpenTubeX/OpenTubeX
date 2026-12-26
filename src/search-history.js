@@ -1,3 +1,5 @@
+import { isRecord } from './sharedUtils.js'
+
 export const DEFAULT_SEARCH_SETTINGS = Object.freeze({
   prioritize: 'relevance',
   time: '',
@@ -144,22 +146,10 @@ export function normalizeSearchHistoryEntry(entry) {
  * @returns {ReturnType<typeof normalizeSearchHistoryEntry> | null} null for a record without the required fields
  */
 export function parseExportedSearchHistoryEntry(record) {
-  if (record === null || typeof record !== 'object' || Array.isArray(record) ||
-    typeof record._id !== 'string' || typeof record.lastUpdatedAt !== 'number') {
-    return null
-  }
+  if (!isRecord(record) || typeof record._id !== 'string' || typeof record.lastUpdatedAt !== 'number') return null
 
-  const { searchSettings } = record
-  return normalizeSearchHistoryEntry({
-    _id: record._id,
-    query: typeof record.query === 'string' ? record.query : record._id,
-    lastUpdatedAt: record.lastUpdatedAt,
-    searchSettings: searchSettings !== null && typeof searchSettings === 'object' && !Array.isArray(searchSettings)
-      ? searchSettings
-      : undefined,
-    linkType: record.linkType,
-    title: record.title,
-  })
+  const { _id, query, lastUpdatedAt, searchSettings, linkType, title } = record
+  return normalizeSearchHistoryEntry({ _id, query, lastUpdatedAt, searchSettings, linkType, title })
 }
 
 /**

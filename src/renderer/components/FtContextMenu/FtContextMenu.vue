@@ -33,7 +33,6 @@
               v-for="item in quickActions"
               :key="item.actionId ?? item.label"
               class="menuItem iconButton"
-              :class="{ disabled: !item.enabled }"
               type="button"
               role="menuitem"
               :aria-label="localizedLabel(item)"
@@ -103,7 +102,6 @@
               >
                 <button
                   class="menuItem"
-                  :class="{ disabled: !item.enabled }"
                   type="button"
                   role="menuitem"
                   :disabled="!item.enabled"
@@ -149,7 +147,6 @@
                         <button
                           v-else
                           class="menuItem"
-                          :class="{ disabled: !child.enabled }"
                           type="button"
                           :role="menuItemRole(child)"
                           :aria-checked="isCheckable(child) ? child.checked : undefined"
@@ -173,7 +170,6 @@
               <button
                 v-else
                 class="menuItem"
-                :class="{ disabled: !item.enabled }"
                 type="button"
                 :role="menuItemRole(item)"
                 :aria-checked="isCheckable(item) ? item.checked : undefined"
@@ -377,7 +373,6 @@ const itemIcons = {
   'Copy YouTube Links': ['fab', 'youtube'],
   Copy: ['fas', 'copy'],
   Cut: ['fas', 'scissors'],
-  Default: ['fas', 'circle'],
   'Duplicate Tab': ['fas', 'clone'],
   'Expand Group': ['fas', 'expand'],
   'Load Tab': ['fas', 'download'],
@@ -828,11 +823,7 @@ async function positionSubmenu(eventOrContainer) {
   const container = eventOrContainer instanceof HTMLElement
     ? eventOrContainer
     : eventOrContainer.currentTarget
-  if (!(container instanceof HTMLElement)) return
-
   const submenu = container.querySelector(':scope > .submenu')
-  if (!(submenu instanceof HTMLElement)) return
-
   const request = openRequest
   const opensAtStart = submenusOpenStart.value
   // Fly-outs follow the pointer's side, physically in both text directions.
@@ -847,10 +838,7 @@ async function positionSubmenu(eventOrContainer) {
     rtl: false
   })
   if (request !== openRequest || !submenu.isConnected) return
-  const top = placement.top
-  const submenuHeight = placement.height
-  const containerRect = placement.referenceRect
-
+  const { top, height, referenceRect } = placement
   const opensToStart = placement.side === 'left'
   container.classList.toggle('submenuOpenStart', opensToStart)
   container.classList.toggle('submenuOpenEnd', !opensToStart)
@@ -858,21 +846,18 @@ async function positionSubmenu(eventOrContainer) {
   container.style.setProperty('--submenu-top', `${top}px`)
 
   const rowIndex = Number(container.dataset.rowIndex)
-  if (!Number.isNaN(rowIndex)) {
-    const row = menuRows.value[rowIndex]
-    if (row?.submenu?.some(child => child.nearAnchor)) {
-      const nearBottom = containerRect.top + containerRect.height / 2 > top + submenuHeight / 2
-      if (submenuAnchorBottom.value.has(rowIndex) !== nearBottom) {
-        const next = new Set(submenuAnchorBottom.value)
-        if (nearBottom) next.add(rowIndex)
-        else next.delete(rowIndex)
-        submenuAnchorBottom.value = next
-        nextTick().then(() => {
-          if (request !== openRequest || !submenu.isConnected) return
-          const scroller = submenu.querySelector('.submenuScroll')
-          if (scroller) restoreOverlayScrollTop(scroller, nearBottom ? scroller.scrollHeight : 0)
-        })
-      }
+  if (menuRows.value[rowIndex]?.submenu?.some(child => child.nearAnchor)) {
+    const nearBottom = referenceRect.top + referenceRect.height / 2 > top + height / 2
+    if (submenuAnchorBottom.value.has(rowIndex) !== nearBottom) {
+      const next = new Set(submenuAnchorBottom.value)
+      if (nearBottom) next.add(rowIndex)
+      else next.delete(rowIndex)
+      submenuAnchorBottom.value = next
+      nextTick().then(() => {
+        if (request !== openRequest || !submenu.isConnected) return
+        const scroller = submenu.querySelector('.submenuScroll')
+        if (scroller) restoreOverlayScrollTop(scroller, nearBottom ? scroller.scrollHeight : 0)
+      })
     }
   }
 }
@@ -906,7 +891,6 @@ function openSubmenuOrRun(item, event) {
 }
 
 async function execute(item) {
-  if (!item.enabled) return
   if (item.run) {
     const run = item.run
     const sheet = menuOfLink ? modalSheet.value : null

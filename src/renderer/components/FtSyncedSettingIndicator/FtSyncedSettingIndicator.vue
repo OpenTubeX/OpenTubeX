@@ -60,6 +60,7 @@ import {
   settingSyncOption,
   settingSyncReason
 } from '../../store/modules/settings'
+import { areJsonValuesEqual } from '../../helpers/jsonValues'
 import store from '../../store/index'
 
 const props = defineProps({
@@ -123,7 +124,7 @@ const showReset = computed(() => {
   return canShowReset.value &&
     (props.isChanged ?? (
       Object.prototype.hasOwnProperty.call(DEFAULT_SETTINGS, props.settingKey) &&
-      JSON.stringify(store.state.settings[props.settingKey]) !== JSON.stringify(DEFAULT_SETTINGS[props.settingKey])
+      !areJsonValuesEqual(store.state.settings[props.settingKey], DEFAULT_SETTINGS[props.settingKey])
     ))
 })
 

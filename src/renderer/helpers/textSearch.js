@@ -227,22 +227,21 @@ function exceedsMissingBitBound(queryMask, mask, maxMissing) {
  * Early-exits on the first matching word and uses precomputed `queryMask` bit-bounds.
  * @param {string} query
  * @param {string} candidate
- * @param {number} [candidateMask]
- * @param {number} [queryMask]
- * @param {number} [compactQueryMask]
- * @param {string} [compactQuery]
+ * @param {number} candidateMask
+ * @param {number} queryMask
+ * @param {number} compactQueryMask
+ * @param {string} compactQuery
  * @returns {boolean}
  */
 export function hasFuzzyTextMatch(
   query,
   candidate,
   candidateMask,
-  queryMask = textCharacterMask(query),
-  compactQueryMask = undefined,
-  compactQuery = undefined
+  queryMask,
+  compactQueryMask,
+  compactQuery
 ) {
   if (query.length < 3) return false
-  candidateMask ??= textCharacterMask(candidate)
   const edits = allowedEdits(query)
   if (!exceedsMissingBitBound(queryMask, candidateMask, edits)) {
     const missing = (queryMask & ~candidateMask) === 0 ? 0 : missingCharacters(query, candidateMask, false)
@@ -270,10 +269,8 @@ export function hasFuzzyTextMatch(
     }
   }
 
-  const effectiveCompactQuery = compactQuery ?? (query.includes(' ') ? query.replaceAll(' ', '') : query)
-  const effectiveCompactMask = compactQueryMask ?? (effectiveCompactQuery === query ? queryMask : textCharacterMask(effectiveCompactQuery))
-  if ((effectiveCompactMask & ~candidateMask) !== 0) return false
-  return Number.isFinite(subsequenceScore(effectiveCompactQuery, candidate, 0, candidate.length, true))
+  if ((compactQueryMask & ~candidateMask) !== 0) return false
+  return Number.isFinite(subsequenceScore(compactQuery, candidate, 0, candidate.length, true))
 }
 
 /**

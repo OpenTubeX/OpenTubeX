@@ -12,13 +12,11 @@ export const ROUTE_PRELOAD_INTENT_DELAY_MS = 80
  * @param {object} options
  * @param {(path: string) => Promise<unknown>} options.preload loads the code for a route path
  * @param {EventTarget} [options.target]
- * @param {number} [options.delay]
  * @returns {() => void} removes the listeners
  */
 export function installRoutePreloadIntent({
   preload,
-  target = document,
-  delay = ROUTE_PRELOAD_INTENT_DELAY_MS
+  target = document
 }) {
   /** @type {Element | null} */
   let intentLink = null
@@ -46,7 +44,7 @@ export function installRoutePreloadIntent({
     timer = setTimeout(() => {
       timer = null
       preloadLink(link)
-    }, delay)
+    }, ROUTE_PRELOAD_INTENT_DELAY_MS)
   }
 
   /** @param {PointerEvent} event */

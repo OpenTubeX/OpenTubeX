@@ -27,12 +27,7 @@ test('page animation follows the pull and cleans up', async () => {
     animations.push(animation)
     return animation
   }
-  let pageGestureHolds = 0
   const [{ createOrganizerSwipeAnimation }] = await load({
-    holdPageGesture: () => {
-      pageGestureHolds++
-      return () => { pageGestureHolds-- }
-    },
     document: { documentElement: { dataset: { reducedMotion: 'off' } }, querySelector: () => null },
     window: { innerWidth: 375.5, innerHeight: 800 },
     matchMedia: () => ({ matches: false }),
@@ -53,7 +48,6 @@ test('page animation follows the pull and cleans up', async () => {
     getBoundingClientRect: () => ({ left: 16.25, top: 180.75, width: 160.5, height: 90.28125 })
   }
   const transition = createOrganizerSwipeAnimation(page, preview, { animate })
-  assert.equal(pageGestureHolds, 1, 'the moving page keeps its rows')
   transition.update(0.4)
   assert.ok(animations.every(animation => animation.currentTime === 400))
   await transition.finish(true)
@@ -62,7 +56,6 @@ test('page animation follows the pull and cleans up', async () => {
   assert.equal(field.style.properties.size + page.style.properties.size, 0, 'the page and its card fields lose the morph styles')
   assert.equal(previewClasses.size, 0, 'the cached image returns after settling or cancellation')
   assert.ok(animations.every(animation => animation.cancelled))
-  assert.equal(pageGestureHolds, 0, 'rows catch up once the page is in place')
   const currentTimesBefore = animations.map(animation => animation.currentTime)
   transition.update(0.1)
   assert.deepEqual(animations.map(animation => animation.currentTime), currentTimesBefore, 'cleanup cannot be undone by an asynchronous continuation')

@@ -1,4 +1,4 @@
-import { isProxy, toRaw } from 'vue'
+import { toRaw } from 'vue'
 import { DBActions } from '../../constants'
 import { newestUniqueHistoryRecords } from '../../history'
 import { runBackgroundJob } from '../../renderer/helpers/background-jobs.js'
@@ -23,8 +23,7 @@ function plainCopy(data) {
   if (data === null || typeof data !== 'object') {
     return typeof data === 'function' || typeof data === 'bigint' || typeof data === 'symbol' ? NOT_PLAIN : data
   }
-  // Unit tests run this module without Vue
-  const raw = typeof isProxy === 'function' && isProxy(data) ? toRaw(data) : data
+  const raw = toRaw(data)
   if (Array.isArray(raw)) {
     let copied = null
     for (let i = 0; i < raw.length; i++) {

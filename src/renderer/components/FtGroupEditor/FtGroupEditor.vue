@@ -82,13 +82,11 @@
       <summary class="iconPickerSummary">
         <FtIcon
           :icon="getGroupIconProp(icon) ?? ['fas', 'ban']"
-          aria-hidden="true"
         />
         <span>{{ t('Subscription Groups.Group Icon') }}</span>
         <FtIcon
           class="iconPickerChevron"
           :icon="['fas', 'angle-down']"
-          aria-hidden="true"
         />
       </summary>
       <div
@@ -108,7 +106,6 @@
         >
           <FtIcon
             :icon="['fas', option.icon ?? 'ban']"
-            aria-hidden="true"
           />
         </button>
       </div>
@@ -320,7 +317,6 @@ const picker = useTemplateRef('picker')
 
 const { page: itemPage, displayedItems: pagedItems, hasMore: hasMoreItems, loadMore: loadMoreItems } = useListPagination(displayedItems, {
   pageSize: 100,
-  append: true,
   resetOn: query,
   focusItem: index => picker.value?.querySelectorAll('[role="checkbox"], input[type="checkbox"]')[index]?.focus()
 })

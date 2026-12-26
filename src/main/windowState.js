@@ -46,11 +46,12 @@ export function createKdeWindowIdentity(window, enabled) {
  * @param {() => void} options.onKdeMinimized called when KWin reports the window minimized
  */
 export function forwardWindowState(window, { kdeBackend, identity, onKdeMinimized }) {
-  const sendMinimizedState = (minimized) => {
+  const send = (channel, value) => {
     if (!window.isDestroyed() && !window.webContents.isDestroyed()) {
-      window.webContents.send(IpcChannels.WINDOW_MINIMIZED_STATE, minimized)
+      window.webContents.send(channel, value)
     }
   }
+  const sendMinimizedState = minimized => send(IpcChannels.WINDOW_MINIMIZED_STATE, minimized)
   window.on('minimize', () => sendMinimizedState(true))
   window.on('restore', () => sendMinimizedState(false))
   // Cover minimize-to-tray (and app hide), where the window is hidden rather than minimized.
@@ -62,11 +63,7 @@ export function forwardWindowState(window, { kdeBackend, identity, onKdeMinimize
   // blur-triggered auto PiP can still re-embed the video. KDE Wayland checks
   // KWin first because desktop popups blur the Wayland surface without
   // switching away from the app's top-level window.
-  const sendFocusedState = (focused) => {
-    if (!window.isDestroyed() && !window.webContents.isDestroyed()) {
-      window.webContents.send(IpcChannels.WINDOW_FOCUSED_STATE, focused)
-    }
-  }
+  const sendFocusedState = focused => send(IpcChannels.WINDOW_FOCUSED_STATE, focused)
   if (kdeBackend !== null) {
     monitorKdeWaylandWindowState({
       browserWindow: window,

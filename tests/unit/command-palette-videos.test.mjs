@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createLibraryVideoIndex, createSubscriptionVideoIndex, hasDownloadSearchChanged, searchLocalVideos, searchLocalVideosAsync } from '../../src/renderer/helpers/commandPaletteVideos.js'
+import { createLibraryVideoIndex, createSubscriptionVideoIndex, hasDownloadSearchChanged, searchLocalVideosAsync } from '../../src/renderer/helpers/commandPaletteVideos.js'
 import { filterCommandPaletteCommands } from '../../src/renderer/helpers/commandPalette.js'
 
 const context = overrides => ({
@@ -14,7 +14,7 @@ const context = overrides => ({
   ...overrides,
 })
 
-function registry(overrides = {}) {
+async function registry(overrides = {}) {
   const navigations = []
   const removedItems = []
   const playedDownloads = []
@@ -31,26 +31,26 @@ function registry(overrides = {}) {
     removeQueuedVideo: id => removedItems.push(id),
     ...overrides,
   })
-  const search = query => searchLocalVideos([index], query, 'en-US')
+  const search = query => searchLocalVideosAsync([index], query, 'en-US')
   // Every video matches the group
-  return { commands: search('local videos'), search, navigations, removedItems, playedDownloads }
+  return { commands: await search('local videos'), search, navigations, removedItems, playedDownloads }
 }
 
-test('finds stored video titles, authors, IDs, and sources with fuzzy matching', () => {
-  const { commands, search } = registry({
+test('finds stored video titles, authors, IDs, and sources with fuzzy matching', async () => {
+  const { commands, search } = await registry({
     history: [{ videoId: 'local123456', title: 'Résumé of a journey', author: 'North Channel' }],
   })
   for (const query of ['resume journey', 'nrth chanel', 'local123456', 'journey history']) {
-    assert.equal(search(query).length, 1, query)
+    assert.equal((await search(query)).length, 1, query)
   }
-  assert.deepEqual(search('unrelated'), [])
+  assert.deepEqual(await search('unrelated'), [])
   assert.equal(commands[0].detail, 'History · North Channel')
   assert.equal(commands[0].searchOnly, true)
 })
 
-test('keeps duplicate videos in each source and preserves the selected playlist item', () => {
+test('keeps duplicate videos in each source and preserves the selected playlist item', async () => {
   const video = { videoId: 'local123456', title: 'Journey', isShort: false }
-  const { commands, navigations } = registry({
+  const { commands, navigations } = await registry({
     history: [video],
     playlists: [{
       _id: 'playlist-1',
@@ -72,7 +72,7 @@ test('keeps duplicate videos in each source and preserves the selected playlist 
   assert.deepEqual(navigations[1], { path: '/watch/local123456', query: { short: 'false' } })
 })
 
-test('history playback respects the saved-playlist setting and reads current context', () => {
+test('history playback respects the saved-playlist setting and reads current context', async () => {
   const video = {
     videoId: 'local123456',
     title: 'Journey',
@@ -82,7 +82,7 @@ test('history playback respects the saved-playlist setting and reads current con
     lastViewedPlaylistItemId: 'first',
   }
   for (const enabled of [true, false]) {
-    const { commands, navigations } = registry({ history: [video], saveVideoHistoryWithLastViewedPlaylist: enabled })
+    const { commands, navigations } = await registry({ history: [video], saveVideoHistoryWithLastViewedPlaylist: enabled })
     commands[0].run()
     assert.deepEqual(navigations[0], {
       path: '/watch/local123456',
@@ -102,8 +102,8 @@ test('history playback respects the saved-playlist setting and reads current con
   }
 })
 
-test('searches available download files and delegates playback of the selected file', () => {
-  const { commands, playedDownloads } = registry({
+test('searches available download files and delegates playback of the selected file', async () => {
+  const { commands, playedDownloads } = await registry({
     downloads: {
       42: {
         id: 42,
@@ -138,9 +138,9 @@ test('normalized-empty streaming queries never read library metadata', async () 
   assert.equal(reads, 0)
 })
 
-test('removes only the selected queue entry and retains its saved route', () => {
+test('removes only the selected queue entry and retains its saved route', async () => {
   const route = { path: '/watch/queued', query: { downloadId: '42', short: 'true' } }
-  const { commands, navigations, removedItems } = registry({
+  const { commands, navigations, removedItems } = await registry({
     queue: [{ videoId: 'queued', title: 'Queued journey', queueItemId: 7, route }],
   })
   commands[0].run()
@@ -148,17 +148,17 @@ test('removes only the selected queue entry and retains its saved route', () => 
   assert.deepEqual(navigations, [route])
 })
 
-test('offers downloaded files only once local playback accepts their status', () => {
+test('offers downloaded files only once local playback accepts their status', async () => {
   for (const status of ['downloading', 'completed']) {
-    const { commands } = registry({
+    const { commands } = await registry({
       downloads: { 42: { id: 42, status, mode: 'video', files: [{ videoId: 'saved', available: true }] } },
     })
     assert.equal(commands.length, status === 'completed' ? 1 : 0, status)
   }
 })
 
-test('offers external downloads under their address, which plays them on their media page', () => {
-  const { commands, playedDownloads } = registry({
+test('offers external downloads under their address, which plays them on their media page', async () => {
+  const { commands, playedDownloads } = await registry({
     downloads: {
       42: {
         id: 42,
@@ -180,11 +180,11 @@ test('offers external downloads under their address, which plays them on their m
   assert.equal(playedDownloads[0].file.path, '/downloads/external.mp4')
 })
 
-test('respects the existing iOS playable-file filter', () => {
+test('respects the existing iOS playable-file filter', async () => {
   const previous = process.env.IS_IOS
   process.env.IS_IOS = 'true'
   try {
-    const { commands } = registry({
+    const { commands } = await registry({
       downloads: {
         42: {
           id: 42,
@@ -204,11 +204,11 @@ test('respects the existing iOS playable-file filter', () => {
   }
 })
 
-test('iOS native downloads without YouTube IDs remain searchable by their titles', () => {
+test('iOS native downloads without YouTube IDs remain searchable by their titles', async () => {
   const previous = process.env.IS_IOS
   process.env.IS_IOS = 'true'
   try {
-    const { commands, playedDownloads } = registry({
+    const { commands, playedDownloads } = await registry({
       downloads: {
         42: {
           id: 42,
@@ -231,8 +231,8 @@ test('iOS native downloads without YouTube IDs remain searchable by their titles
   }
 })
 
-test('skips entries without video IDs and falls back to the ID when the title is missing', () => {
-  const { commands, navigations } = registry({
+test('skips entries without video IDs and falls back to the ID when the title is missing', async () => {
+  const { commands, navigations } = await registry({
     history: [{ title: 'Missing ID' }, { videoId: 'local123456' }],
     queue: [{ videoId: 'queue123456', queueItemId: 8 }],
   })
@@ -241,14 +241,14 @@ test('skips entries without video IDs and falls back to the ID when the title is
   assert.deepEqual(navigations[0], { path: '/watch/queue123456', query: {} })
 })
 
-test('limits broad local video matches after ranking the entire library, preserving actions', () => {
-  const { search } = registry({
+test('limits broad local video matches after ranking the entire library, preserving actions', async () => {
+  const { search } = await registry({
     history: Array.from({ length: 100 }, (_, index) => ({
       videoId: `video${index}`, title: index === 99 ? 'Journey' : `Journey ${index}`,
     })),
   })
   const action = { id: 'action', label: 'Journey', group: 'Navigation' }
-  const videos = search('journey')
+  const videos = await search('journey')
   assert.equal(videos.length, 50)
   // The palette ranks them again among its commands
   const matches = filterCommandPaletteCommands([...videos, action], 'journey', 'en-US')
@@ -256,10 +256,10 @@ test('limits broad local video matches after ranking the entire library, preserv
   assert.equal(matches[0], action)
   assert.equal(matches[1].label, 'Journey')
   assert.deepEqual(matches.slice(1), videos)
-  assert.equal(search('video98')[0].label, 'Journey 98')
+  assert.equal((await search('video98'))[0].label, 'Journey 98')
 })
 
-test('saved subscription videos rank after library videos that match as well', () => {
+test('saved subscription videos rank after library videos that match as well', async () => {
   const videoContext = context({
     history: [{ videoId: 'watched', title: 'Mountain journey' }],
     subscriptionGroup: 'Subscriptions',
@@ -273,15 +273,15 @@ test('saved subscription videos rank after library videos that match as well', (
       { videoId: 'unlisted', title: 'Mountain journey', unlisted: true },
     ]),
   ]
-  assert.deepEqual(searchLocalVideos(indexes, 'mountain journey', 'en-US').map(({ group, detail }) => `${group}: ${detail}`), [
+  assert.deepEqual((await searchLocalVideosAsync(indexes, 'mountain journey', 'en-US')).map(({ group, detail }) => `${group}: ${detail}`), [
     'Local videos: History', 'Subscriptions: ', 'Subscriptions: Unlisted',
   ])
 })
 
-test('a large history leaves room for subscription videos that match as well', () => {
+test('a large history leaves room for subscription videos that match as well', async () => {
   const videos = (prefix, count) => Array.from({ length: count }, (_, index) => ({ videoId: `${prefix}${index}`, title: `Mountain journey ${index}` }))
   const videoContext = context({ history: videos('watched', 60), subscriptionGroup: 'Subscriptions' })
-  const matches = filterCommandPaletteCommands(searchLocalVideos([
+  const matches = filterCommandPaletteCommands(await searchLocalVideosAsync([
     createLibraryVideoIndex(videoContext),
     createSubscriptionVideoIndex(videoContext, videos('saved', 60)),
   ], 'mountain journey', 'en-US'), 'mountain journey', 'en-US')
@@ -290,7 +290,7 @@ test('a large history leaves room for subscription videos that match as well', (
   assert.equal(countGroup('Subscriptions'), 50)
 })
 
-test('videos are found by the title their cards show and by the one YouTube sent', () => {
+test('videos are found by the title their cards show and by the one YouTube sent', async () => {
   const played = []
   const shownTitles = new Map()
   const videoContext = context({
@@ -302,11 +302,11 @@ test('videos are found by the title their cards show and by the one YouTube sent
     { videoId: 'other', title: 'Valley walk' },
     { videoId: 'translated', title: 'Autumn mountain hike' },
   ])
-  assert.equal(searchLocalVideos([index], 'bergwanderung im herbst', 'en-US').length, 0)
+  assert.equal((await searchLocalVideosAsync([index], 'bergwanderung im herbst', 'en-US')).length, 0)
   // Cards can load their titles after the first search
   shownTitles.set('translated', 'Bergwanderung im Herbst')
   for (const query of ['bergwanderung im herbst', 'autumn mountain hike']) {
-    const matches = filterCommandPaletteCommands(searchLocalVideos([index], query, 'en-US'), query, 'en-US')
+    const matches = filterCommandPaletteCommands(await searchLocalVideosAsync([index], query, 'en-US'), query, 'en-US')
     assert.deepEqual(matches.map(({ label }) => label), ['Bergwanderung im Herbst'], query)
     matches[0].run()
   }
@@ -325,13 +325,13 @@ test('cooperative search preserves ranking and allows a newer query to cancel ol
       return 'Journey through the mountains 0'
     },
   })
-  const { search } = registry({ history })
+  const { search } = await registry({ history })
   let yieldedToInput = false
   // Waits before the search starts, or a fast search could end after its first pause, before this runs
   setTimeout(() => { yieldedToInput = true }, 0)
   const pending = searchLocalVideosAsync([createLibraryVideoIndex(context({ history }))], 'jorney nrth', 'en-US')
   const labels = commands => commands.map(command => command.label)
-  assert.deepEqual(labels(await pending), labels(search('jorney nrth')))
+  assert.deepEqual(labels(await pending), labels(await search('jorney nrth')))
   assert.equal(yieldedToInput, true)
   let cancellationChecks = 0
   assert.equal(await searchLocalVideosAsync([createLibraryVideoIndex(context({ history }))], 'jorney', 'en-US', () => ++cancellationChecks > 2), null)
@@ -353,10 +353,10 @@ test('searches read each video once, keeping what cancelled ones read for the ne
   // Besides indexing, the command of each match reads its title
   assert.equal((await searchLocalVideosAsync([index], 'mountain', 'en-US')).length, 1)
   assert.equal(titleReads, 10001)
-  assert.equal(searchLocalVideos([index], 'mountain journey', 'en-US').length, 1)
+  assert.equal((await searchLocalVideosAsync([index], 'mountain journey', 'en-US')).length, 1)
   assert.equal(titleReads, 10002)
   // Titles are normalized for one language
-  assert.equal(searchLocalVideos([index], 'mountain', 'tr').length, 1)
+  assert.equal((await searchLocalVideosAsync([index], 'mountain', 'tr')).length, 1)
   assert.equal(titleReads, 20003)
 })
 

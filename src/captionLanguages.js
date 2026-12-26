@@ -6,14 +6,6 @@ function getBaseLanguage(language) {
 }
 
 /**
- * @param {string} languageA
- * @param {string} languageB
- */
-export function isSameBaseLanguage(languageA, languageB) {
-  return getBaseLanguage(languageA) === getBaseLanguage(languageB)
-}
-
-/**
  * YouTube adds an auto-generated caption track for every AI-dubbed audio track,
  * which transcribes the machine dub instead of the original speech.
  * Only call this for auto-generated tracks.
@@ -69,11 +61,9 @@ export function isSameLanguage(languageA, languageB) {
  * @returns {T | null}
  */
 export function findCaptionByLocale(captions, preferredLocale) {
-  const normalizedLocale = preferredLocale.replace('_', '-').toLowerCase()
-
-  return findExactCaption(captions, normalizedLocale) ??
-    captions.find(caption => isSameBaseLanguage(caption.language, normalizedLocale)) ??
-    captions.find(caption => isSameLanguage(caption.language, normalizedLocale)) ??
+  return findExactCaption(captions, preferredLocale) ??
+    captions.find(caption => getBaseLanguage(caption.language) === getBaseLanguage(preferredLocale)) ??
+    captions.find(caption => isSameLanguage(caption.language, preferredLocale)) ??
     null
 }
 

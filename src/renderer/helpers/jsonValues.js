@@ -1,3 +1,10 @@
+/**
+ * Compares parsed JSON, whatever the order of its keys, which can differ
+ * between devices.
+ * @param {unknown} left
+ * @param {unknown} right
+ * @returns {boolean}
+ */
 export function areJsonValuesEqual(left, right) {
   if (Object.is(left, right)) return true
   if (left === null || right === null || typeof left !== 'object' || typeof right !== 'object') {

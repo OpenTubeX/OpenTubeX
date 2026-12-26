@@ -1,19 +1,8 @@
 import store from '../store/index'
 import { capacitorHttpFetch } from './api/capacitor-http'
 
-/**
- * Hard-coded list of well-known Return YouTube Dislike API instances.
- * Returns the list of currently known public instances so that users can pick
- * one in the settings instead of having to remember/type the URL.
- *
- * @returns {string[]}
- */
-export function getRYDInstances() {
-  return [
-    'https://ryd-proxy.kavin.rocks',
-    'https://returnyoutubedislikeapi.com'
-  ]
-}
+/** Public Return YouTube Dislike instances, offered in the settings. */
+export const RYD_INSTANCES = ['https://ryd-proxy.kavin.rocks', 'https://returnyoutubedislikeapi.com']
 
 /**
  * Fetches the dislike count for a video using the Return YouTube Dislike API

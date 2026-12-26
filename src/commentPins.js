@@ -226,12 +226,8 @@ function combineSnapshots(left, right) {
  */
 export function normalizeCommentPins(value) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return {}
-  return Object.fromEntries(Object.entries(value).flatMap(([contentKey, pinState]) => {
-    const record = normalizeCommentPinRecord({ ...(pinState !== null && typeof pinState === 'object' ? pinState : {}), _id: contentKey })
-    if (record === null) return []
-    const { _id, ...state } = record
-    return [[contentKey, state]]
-  }).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))
+  const pins = commentPinsByKey(Object.entries(value).map(([_id, pinState]) => ({ ...pinState, _id })))
+  return Object.fromEntries(Object.entries(pins).sort(([a], [b]) => compareText(a, b)))
 }
 
 /**

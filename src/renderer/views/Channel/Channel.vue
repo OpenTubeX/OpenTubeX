@@ -1705,12 +1705,7 @@ async function getChannelVideosLocal() {
     }
 
     if (isSubscribedInAnyProfile.value && latestVideos.value.length > 0 && videoSortBy.value === 'newest') {
-      store.dispatch('updateSubscriptionVideosCacheByChannel', {
-        channelId: id.value,
-        // useChannelTabIndexing already saves the lists this page loads
-        indexed: false,
-        videos: latestVideos.value
-      })
+      cacheTab.videos()
     }
   } catch (err) {
     if (!isCurrentRequest()) {
@@ -1798,12 +1793,7 @@ async function channelInvidiousVideos(sortByChanged = false) {
     setElementListLoading('videos', false)
 
     if (isSubscribedInAnyProfile.value && !more && latestVideos.value.length > 0 && videoSortBy.value === 'newest') {
-      store.dispatch('updateSubscriptionVideosCacheByChannel', {
-        channelId: id.value,
-        // useChannelTabIndexing already saves the lists this page loads
-        indexed: false,
-        videos: latestVideos.value
-      })
+      cacheTab.videos()
     }
   } catch (err) {
     if (!isCurrentRequest()) {
@@ -2047,12 +2037,7 @@ async function getChannelLiveLocal() {
     setElementListLoading('live', false)
 
     if (isSubscribedInAnyProfile.value && latestLive.value.length > 0 && liveSortBy.value === 'newest') {
-      store.dispatch('updateSubscriptionLiveCacheByChannel', {
-        channelId: id.value,
-        // useChannelTabIndexing already saves the lists this page loads
-        indexed: false,
-        videos: latestLive.value
-      })
+      cacheTab.live()
     }
   } catch (err) {
     if (!isCurrentRequest()) return
@@ -2118,12 +2103,7 @@ async function channelInvidiousLive(sortByChanged) {
     setElementListLoading('live', false)
 
     if (isSubscribedInAnyProfile.value && !more && latestLive.value.length > 0 && liveSortBy.value === 'newest') {
-      store.dispatch('updateSubscriptionLiveCacheByChannel', {
-        channelId: id.value,
-        // useChannelTabIndexing already saves the lists this page loads
-        indexed: false,
-        videos: latestLive.value
-      })
+      cacheTab.live()
     }
   } catch (err) {
     if (!isCurrentRequest()) return
@@ -2740,12 +2720,7 @@ async function getCommunityPostsLocal() {
     setElementListLoading('community', false)
 
     if (isSubscribedInAnyProfile.value && latestCommunityPosts.value.length > 0) {
-      store.dispatch('updateSubscriptionPostsCacheByChannel', {
-        channelId: id.value,
-        // useChannelTabIndexing already saves the lists this page loads
-        indexed: false,
-        posts: latestCommunityPosts.value
-      })
+      cacheTab.community()
     }
   } catch (err) {
     if (!isCurrentRequest()) return
@@ -2814,12 +2789,7 @@ async function getCommunityPostsInvidious() {
     setElementListLoading('community', false)
 
     if (isSubscribedInAnyProfile.value && !more && latestCommunityPosts.value.length > 0) {
-      store.dispatch('updateSubscriptionPostsCacheByChannel', {
-        channelId: id.value,
-        // useChannelTabIndexing already saves the lists this page loads
-        indexed: false,
-        posts: latestCommunityPosts.value
-      })
+      cacheTab.community()
     }
   } catch (err) {
     if (!isCurrentRequest()) return
@@ -2854,47 +2824,17 @@ const filteredSearchResults = computed(() => {
 })
 
 const availableChannelSearchFilters = computed(() => {
-  const filters = [{
-    value: CHANNEL_SEARCH_FILTERS.ALL,
-    label: t('Channel.All Results'),
-  }]
-
-  if (channelTabs.value.includes('videos')) {
-    filters.push({
-      value: CHANNEL_SEARCH_FILTERS.VIDEOS,
-      label: t('Global.Videos'),
-    })
-  }
-
-  if (channelTabs.value.includes('shorts') && !hideChannelShorts.value) {
-    filters.push({
-      value: CHANNEL_SEARCH_FILTERS.SHORTS,
-      label: t('Global.Shorts'),
-    })
-  }
-
-  if (channelTabs.value.includes('live')) {
-    filters.push({
-      value: CHANNEL_SEARCH_FILTERS.LIVE,
-      label: t('Global.Live'),
-    })
-  }
-
-  if (channelTabs.value.includes('playlists') && !hideChannelPlaylists.value) {
-    filters.push({
-      value: CHANNEL_SEARCH_FILTERS.PLAYLISTS,
-      label: t('Channel.Playlists.Playlists'),
-    })
-  }
-
-  if (combinedSearchResults.value.some(result => result.channelSearchResultType === CHANNEL_SEARCH_FILTERS.UNLISTED)) {
-    filters.push({
-      value: CHANNEL_SEARCH_FILTERS.UNLISTED,
-      label: t('Video.Unlisted'),
-    })
-  }
-
-  return filters
+  const { ALL, VIDEOS, SHORTS, LIVE, PLAYLISTS, UNLISTED } = CHANNEL_SEARCH_FILTERS
+  const hasTab = tab => channelTabs.value.includes(tab)
+  return [
+    { value: ALL, label: t('Channel.All Results') },
+    hasTab('videos') && { value: VIDEOS, label: t('Global.Videos') },
+    hasTab('shorts') && !hideChannelShorts.value && { value: SHORTS, label: t('Global.Shorts') },
+    hasTab('live') && { value: LIVE, label: t('Global.Live') },
+    hasTab('playlists') && !hideChannelPlaylists.value && { value: PLAYLISTS, label: t('Channel.Playlists.Playlists') },
+    combinedSearchResults.value.some(result => result.channelSearchResultType === UNLISTED) &&
+      { value: UNLISTED, label: t('Video.Unlisted') },
+  ].filter(Boolean)
 })
 
 async function searchChannelLocal() {
@@ -3782,6 +3722,13 @@ function changeTab(tab, moveFocus = true) {
   }
 }
 
+/** Save a loaded list to the subscription cache. useChannelTabIndexing already indexes it. */
+const cacheTab = {
+  videos: () => store.dispatch('updateSubscriptionVideosCacheByChannel', { channelId: id.value, indexed: false, videos: latestVideos.value }),
+  live: () => store.dispatch('updateSubscriptionLiveCacheByChannel', { channelId: id.value, indexed: false, videos: latestLive.value }),
+  community: () => store.dispatch('updateSubscriptionPostsCacheByChannel', { channelId: id.value, indexed: false, posts: latestCommunityPosts.value }),
+}
+
 function handleSubscription() {
   // We can't cache the shorts data as YouTube doesn't return published dates on the shorts channel tab
 
@@ -3789,30 +3736,15 @@ function handleSubscription() {
   // cache. As in the tab loaders, an empty list (such as after a failed load)
   // never replaces the cached feed.
   if (videoSortBy.value === 'newest' && hasFetchedTab('videos') && latestVideos.value.length > 0) {
-    store.dispatch('updateSubscriptionVideosCacheByChannel', {
-      channelId: id.value,
-      // useChannelTabIndexing already saves the lists this page loads
-      indexed: false,
-      videos: latestVideos.value
-    })
+    cacheTab.videos()
   }
 
   if (liveSortBy.value === 'newest' && hasFetchedTab('live') && latestLive.value.length > 0) {
-    store.dispatch('updateSubscriptionLiveCacheByChannel', {
-      channelId: id.value,
-      // useChannelTabIndexing already saves the lists this page loads
-      indexed: false,
-      videos: latestLive.value
-    })
+    cacheTab.live()
   }
 
   if (hasFetchedTab('community') && latestCommunityPosts.value.length > 0) {
-    store.dispatch('updateSubscriptionPostsCacheByChannel', {
-      channelId: id.value,
-      // useChannelTabIndexing already saves the lists this page loads
-      indexed: false,
-      posts: latestCommunityPosts.value
-    })
+    cacheTab.community()
   }
 }
 

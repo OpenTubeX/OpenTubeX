@@ -1,7 +1,6 @@
 import { applyAnimationSpeed } from './animationSpeed'
 import { getCapacitorTabPreviewRegion } from './capacitorTabPreviewRegion'
 import { getFixedBackgroundContainment, getWindowFieldPlacement } from './fixedBackground'
-import { holdPageGesture } from './pageGestures'
 
 export function organizerSwipeProgress(distance, height) {
   return Math.max(0, Math.min(1, distance / Math.min(320, height * 0.45)))
@@ -26,10 +25,6 @@ export function createOrganizerSwipeAnimation(page, preview, overlay) {
   const fillsPreview = (from.height - top - bottom) * scale >= to.height
   const radius = Number.parseFloat(getComputedStyle(preview).borderTopLeftRadius) || 0
   const reduced = document.documentElement.dataset.reducedMotion === 'reduce'
-  // The shrinking page takes most of its rows out of the viewport. Evicting
-  // them, and mounting them again once the organizer covers the page or the
-  // page grows back, would rebuild them twice for every opening.
-  const releasePageGesture = holdPageGesture()
   const animations = []
   /** @type {{ element: HTMLElement, name: string }[]} */
   let pageStyles = []
@@ -127,7 +122,6 @@ export function createOrganizerSwipeAnimation(page, preview, overlay) {
     },
     dispose() {
       disposed = true
-      releasePageGesture()
       for (const animation of animations) animation.cancel()
       page.classList.remove('organizerSwipePage')
       for (const { element, name } of pageStyles) element.style.removeProperty(name)

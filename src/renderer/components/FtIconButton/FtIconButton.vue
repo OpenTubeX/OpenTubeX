@@ -76,30 +76,17 @@
               :key="index"
               role="option"
               :aria-selected="option.active"
-              :aria-disabled="option.disabled"
               tabindex="-1"
               :class="{
                 listItemDivider: option.type === 'divider',
                 listItem: option.type !== 'divider',
-                hasIcon: option.icon,
-                active: option.active,
-                disabled: option.disabled
+                active: option.active
               }"
-              @click="handleDropdownClick(option, $event)"
+              @click="handleDropdownClick(option)"
               @keydown.enter="handleDropdownClick(option)"
-              @keydown.space.prevent="handleDropdownClick(option)"
+              @keydown.space="handleDropdownClick(option)"
             >
-              <template v-if="option.type !== 'divider'">
-                <div
-                  v-if="option.icon || option.active"
-                  class="optionIconColumn"
-                >
-                  <FtIcon
-                    :icon="option.active ? ['fas', 'check'] : option.icon"
-                  />
-                </div>
-                <span :class="{ wrapLabel: option.wrapLabel }">{{ option.label }}</span>
-              </template>
+              {{ option.type === 'divider' ? '' : option.label }}
             </li>
           </ul>
         </slot>
@@ -647,15 +634,9 @@ function handleDropdownEscape() {
   if (settingsOverlayActive.value) ftIconButton.value?.firstElementChild?.focus()
 }
 
-function handleDropdownClick(option, event) {
+function handleDropdownClick(option) {
   if (!settingsOverlayActive.value) return
-  if (option.disabled) {
-    if (useModal()) {
-      event?.stopPropagation()
-    }
-
-    return
-  }
+  if (option.disabled) return
 
   emit('click', option.value)
 

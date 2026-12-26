@@ -3,6 +3,7 @@ import { getKickChannelUrl, isKickSlug, KICK_STREAM_ID_PATTERN, parseKickChannel
 import { channelResults, count, dateTimestamp, emptyPage, httpsUrl, text } from './normalize.js'
 import { platformFetch, readPlatformResponse } from './request.js'
 import { getPlatformMetadata } from './routes.js'
+import { sleep } from '../sharedUtils.js'
 
 /**
  * Kick's official API needs an account, so this module uses the APIs of its
@@ -44,25 +45,6 @@ let pausedUntil = 0
 let keepsRejecting = false
 
 /**
- * @param {number} ms
- * @param {AbortSignal} [signal]
- * @returns {Promise<void>}
- */
-function delay(ms, signal) {
-  return new Promise((resolve, reject) => {
-    const abort = () => {
-      clearTimeout(timer)
-      reject(signal?.reason)
-    }
-    const timer = setTimeout(() => {
-      signal?.removeEventListener('abort', abort)
-      resolve()
-    }, ms)
-    signal?.addEventListener('abort', abort, { once: true })
-  })
-}
-
-/**
  * Waits until a request in the background may start.
  * @param {RequestOptions} options
  */
@@ -81,7 +63,7 @@ async function takeTurn({ signal, perWindow }) {
       requestTimes.push(now)
       return
     }
-    await delay(wait, signal)
+    await sleep(wait, signal)
   }
 }
 

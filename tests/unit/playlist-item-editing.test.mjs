@@ -19,7 +19,7 @@ async function createHarness({ ids = ['a', 'b', 'c', 'd', 'e'], shown = null, re
   const items = ref(ids.map(video))
   const isLoading = ref(loading)
   const store = {
-    getters: {},
+    getters: { getPlaylist: () => undefined },
     dispatch(action, payload) {
       if (action === 'reorderPlaylistVideos') {
         return new Promise(resolve => saves.push({ playlistItemIds: payload.playlistItemIds, resolve }))

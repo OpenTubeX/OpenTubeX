@@ -7,7 +7,6 @@
       <FtIcon
         :icon="['fas', 'triangle-exclamation']"
         class="settingsNoticeIcon"
-        aria-hidden="true"
       />
       <span>{{ t('Settings.YouTube Account Settings.Unofficial App Warning') }}</span>
     </p>
@@ -52,7 +51,6 @@
             v-if="canSwitch && profile === selectedProfile"
             :icon="['fas', 'check']"
             class="profileCheck"
-            aria-hidden="true"
           />
         </component>
       </div>

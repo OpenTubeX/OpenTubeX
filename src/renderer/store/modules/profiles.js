@@ -608,7 +608,7 @@ const mutations = {
       const subscriptions = subscriptionsOf(profile)
       if (!subscriptions.some(subscription => subscription.id === channel.id)) {
         // A new list, see `subscriptionsOf`
-        profile.subscriptions = [...subscriptions, typeof toRaw === 'function' ? toRaw(channel) : channel]
+        profile.subscriptions = [...subscriptions, toRaw(channel)]
       }
     }
   },

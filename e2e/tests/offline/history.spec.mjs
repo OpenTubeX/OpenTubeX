@@ -1104,13 +1104,11 @@ test.describe('history date and channel browsing', () => {
     await goTo(page, 'history')
     await openHistoryFilters(page)
     const videos = page.locator('.tabContent[aria-hidden="false"] .autoGrid > *')
-    for (const [label, date] of [['From', '2026-10-13'], ['To', '2026-10-11']]) {
+    await exposeHistoryRouter(page)
+    for (const filter of ['fromDate=2026-10-13', 'toDate=2026-10-11']) {
       await scrollPageToEnd(page)
       // Change the date without scrolling the page back to the field.
-      await page.locator('.historyDateFilter').filter({ has: page.getByRole('button', { name: label, exact: true }) }).locator('input[type="date"]').evaluate((input, value) => {
-        input.value = value
-        input.dispatchEvent(new Event('change', { bubbles: true }))
-      }, date)
+      await page.evaluate(filter => window.__historyRouter.replace(`/history?${filter}`), filter)
       await expectPageScrollWithinRenderedRange(page)
       await page.getByRole('button', { name: 'Clear filters' }).click()
       await expect(videos).toHaveCount(100)

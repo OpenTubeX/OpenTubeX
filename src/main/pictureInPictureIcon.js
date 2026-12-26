@@ -11,11 +11,10 @@ const FIND_INTERVAL = 100
  * @template Handle
  * @param {{
  *   findWindow: () => Handle | null | Promise<Handle | null>,
- *   setIcon: (handle: Handle) => unknown,
- *   wait?: (ms: number) => Promise<void>
+ *   setIcon: (handle: Handle) => unknown
  * }} native
  */
-export function createPictureInPictureIcon({ findWindow, setIcon, wait = ms => new Promise(resolve => setTimeout(resolve, ms)) }) {
+export function createPictureInPictureIcon({ findWindow, setIcon }) {
   /** @type {Map<object, Handle>} */
   const visible = new Map()
   /** @type {Map<object, symbol>} the latest showing of each owner's window */
@@ -38,7 +37,7 @@ export function createPictureInPictureIcon({ findWindow, setIcon, wait = ms => n
       for (let attempt = 0; attempt < FIND_ATTEMPTS; attempt++) {
         // On X11, the window manager lists the window only once it handled
         // the window's mapping, which can come after the page hears about it.
-        if (attempt > 0) await wait(FIND_INTERVAL)
+        if (attempt > 0) await new Promise(resolve => setTimeout(resolve, FIND_INTERVAL))
         if (showings.get(owner) !== showing) return
         let handle
         try {

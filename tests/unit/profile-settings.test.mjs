@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { MAIN_PROFILE_ID } from '../../src/constants.js'
 import * as profileSettings from '../../src/profileSettings.js'
+import { areJsonValuesEqual } from '../../src/renderer/helpers/jsonValues.js'
 import { loadModule } from '../helpers/load-module.mjs'
 import { loadSyncServer } from '../helpers/sync-server.mjs'
 
@@ -17,7 +18,7 @@ test('profile settings IDs name exactly one profile, also when the server sends 
     assert.equal(profileIdFromSettingsId(key), null, key)
   }
   // Another device can save the keys of nested values in another order.
-  assert.ok(profileSettings.sameSettingValue({ a: { x: 1, y: [{ p: 1, q: 2 }] } }, { a: { y: [{ q: 2, p: 1 }], x: 1 } }))
+  assert.ok(areJsonValuesEqual({ a: { x: 1, y: [{ p: 1, q: 2 }] } }, { a: { y: [{ q: 2, p: 1 }], x: 1 } }))
   // Datastore records with other values hold no own settings.
   assert.deepEqual(collectProfileSettings([
     { _id: car, value: { hideComments: true } },

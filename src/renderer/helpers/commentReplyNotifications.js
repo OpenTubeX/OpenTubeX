@@ -620,8 +620,9 @@ export function startCommentReplyNotifications() {
   }
 
   let stopBackgroundChecks = null
+  // useCapacitorIntegrations opens the notifications
+  if (process.env.IS_CAPACITOR) document.addEventListener('visibilitychange', checkWhenVisible)
   if (isAndroid) {
-    document.addEventListener('visibilitychange', checkWhenVisible)
     stopBackgroundChecks = store.watch(checksWhileClosed, enabled => setPeriodicBackgroundTask('commentReplies', enabled), { immediate: true })
     // While the app is hidden, but not yet closed
     onPeriodicBackgroundTask(async () => {
@@ -629,9 +630,6 @@ export function startCommentReplyNotifications() {
       await migrateAndroidWatchedComments()
       await checkOnce()
     })
-  } else if (process.env.IS_CAPACITOR) {
-    // useCapacitorIntegrations opens the notifications
-    document.addEventListener('visibilitychange', checkWhenVisible)
   }
 
   return () => {
