@@ -5,7 +5,7 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { Worker } from 'node:worker_threads'
 import Datastore from '@seald-io/nedb'
 import storage from '@seald-io/nedb/lib/storage.js'
-import { legacyLinesWithout } from './legacyLines.js'
+import { legacyLinesWithout, legacyRecords } from './legacyLines.js'
 import { SqliteDatastore } from './sqlite.js'
 import { createNodeSqliteDriver } from './sqliteNodeDriver.js'
 
@@ -114,14 +114,7 @@ export function createNedbFileSource(filename) {
     async records() {
       const path = source()
       if (!path) return []
-      return readFileSync(path, 'utf8').split('\n').flatMap(line => {
-        try {
-          const record = JSON.parse(line)
-          return record !== null && typeof record === 'object' && '_id' in record ? [record] : []
-        } catch {
-          return []
-        }
-      })
+      return legacyRecords(readFileSync(path, 'utf8'))
     },
     async removeDocuments(ids) {
       const path = source()
