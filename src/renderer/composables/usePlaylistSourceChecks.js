@@ -6,7 +6,7 @@ import { storedTimestamp } from '../helpers/feedRefreshState'
 const CHECK_INTERVAL_MS = 60 * 60 * 1000
 
 /** The deadline is shared, so that only one window checks the playlists. */
-const nextCheck = storedTimestamp('playlistSourcesNextCheck', 'the next check of the source playlists')
+const nextCheck = storedTimestamp('playlistSourcesNextCheck')
 
 /**
  * Adds the new videos of their source to the playlists set to do so, every

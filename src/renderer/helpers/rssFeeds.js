@@ -249,9 +249,9 @@ function recordSeenHistory(history, feedUrl, items, previousItems) {
 }
 
 // Other windows refresh the feeds too
-const lastRefresh = storedTimestamp('rssFeedsLastRefresh', 'the last RSS feed refresh')
+const lastRefresh = storedTimestamp('rssFeedsLastRefresh')
 /** The deadline is shared, so that only one window refreshes the feeds. */
-const nextAutoRefresh = storedTimestamp('rssFeedsNextAutoRefresh', 'the next RSS feed refresh')
+const nextAutoRefresh = storedTimestamp('rssFeedsNextAutoRefresh')
 // Every window shows the refreshes of the others and can cancel them
 const crossWindowRefresh = createCrossWindowRefresh('rss-feeds')
 

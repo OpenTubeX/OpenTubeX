@@ -13,6 +13,7 @@ import { stampPlaylistPreferenceEdits } from '../../helpers/playlist-preferences
 import { deepCopy } from '../../helpers/utils'
 import { reportYouTubePlaylistChange } from '../../helpers/youtube-playlist-changes'
 import { playlistTakesVideo } from '../../helpers/externalMediaHistory'
+import { readStored, writeStored } from '../../helpers/deviceStorage'
 
 function generateRandomPlaylistId() {
   return `ft-playlist--${generateRandomUniqueId()}`
@@ -176,28 +177,6 @@ function processNewPlayist(playlist) {
 // A separate profile's quick bookmark target is a choice of this device, as
 // the synced setting names a playlist of the shared data.
 const QUICK_BOOKMARK_TARGET_STORAGE_PREFIX = 'quickBookmarkTarget/'
-
-/** @param {string} scope */
-function readScopedQuickBookmarkTarget(scope) {
-  try {
-    return localStorage.getItem(QUICK_BOOKMARK_TARGET_STORAGE_PREFIX + scope)
-  } catch (error) {
-    console.error('Failed to read the quick bookmark playlist', error)
-    return null
-  }
-}
-
-/**
- * @param {string} scope
- * @param {string} playlistId
- */
-function saveScopedQuickBookmarkTarget(scope, playlistId) {
-  try {
-    localStorage.setItem(QUICK_BOOKMARK_TARGET_STORAGE_PREFIX + scope, playlistId)
-  } catch (error) {
-    console.error('Failed to save the quick bookmark playlist', error)
-  }
-}
 
 const state = {
   /** The quick bookmark target while a separate profile is active */
@@ -388,7 +367,7 @@ const actions = {
     if (scope === null) {
       await dispatch('updateQuickBookmarkTargetPlaylistId', playlistId, { root: true })
     } else {
-      saveScopedQuickBookmarkTarget(scope, playlistId)
+      writeStored(QUICK_BOOKMARK_TARGET_STORAGE_PREFIX + scope, playlistId)
       if (scope === getDataScope()) commit('setScopedQuickBookmarkTarget', playlistId)
     }
   },
@@ -672,7 +651,7 @@ const actions = {
         const inScope = operation => withDataScope(scope, operation)
         const payload = (await DBPlaylistHandlers.find(true)).filter((e) => e != null)
         if (scope !== getDataScope()) return
-        commit('setScopedQuickBookmarkTarget', scope === null ? null : readScopedQuickBookmarkTarget(scope))
+        commit('setScopedQuickBookmarkTarget', scope === null ? null : readStored(QUICK_BOOKMARK_TARGET_STORAGE_PREFIX + scope))
         commit('setPlaylistsScope', scope)
         if (payload.length === 0) {
           // Another profile's playlists may be shown until now.

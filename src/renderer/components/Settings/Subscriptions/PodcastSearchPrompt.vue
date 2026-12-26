@@ -34,7 +34,6 @@
       >
         <FtIcon
           :icon="['fas', 'circle-exclamation']"
-          aria-hidden="true"
         />
         {{ t('Subscriptions.RSS Feeds.Podcasts.Search Failed') }}
       </p>
@@ -68,7 +67,6 @@
           >
             <FtIcon
               :icon="['fas', 'podcast']"
-              aria-hidden="true"
             />
           </span>
           <div class="resultText">
@@ -103,7 +101,6 @@
             <FtIcon
               v-else
               :icon="['fas', 'plus']"
-              aria-hidden="true"
             />
             {{ t('Subscriptions.Platforms.Follow') }}
           </FtButton>

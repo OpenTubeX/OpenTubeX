@@ -4,6 +4,7 @@ import {
   isUpcomingPremiere,
   updateVideoListAfterProcessing
 } from './subscriptionFilters'
+import { writeStored } from './deviceStorage'
 import { enrichShortPublicationDates } from './api/short-publication'
 import { parseSubscriptionRss, parseRssUpcomingInfo, isRssUpcomingPremiereCandidate } from './api/feed-rss'
 import {
@@ -301,11 +302,7 @@ export function requestSubscriptionRefreshCancellation() {
     return
   }
 
-  try {
-    localStorage.setItem(SUBSCRIPTION_REFRESH_CANCEL_STORAGE_KEY, `${Date.now()}-${cancelCount}`)
-  } catch {
-    // Only the refresh of this browser tab can be cancelled then.
-  }
+  writeStored(SUBSCRIPTION_REFRESH_CANCEL_STORAGE_KEY, `${Date.now()}-${cancelCount}`)
 }
 
 /**

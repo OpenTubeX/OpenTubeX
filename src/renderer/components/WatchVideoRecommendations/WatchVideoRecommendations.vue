@@ -12,7 +12,6 @@
         <FtIcon
           v-if="fullscreenOverlay"
           :icon="['fas', 'circle-play']"
-          aria-hidden="true"
         />
         {{ offline ? $t("Downloads.Available Offline") : $t("Up Next") }}
       </h3>

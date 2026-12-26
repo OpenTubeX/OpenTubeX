@@ -22,7 +22,6 @@
       >
         <FtIcon
           :icon="['fas', 'arrow-left']"
-          aria-hidden="true"
         />
         {{ t('Back') }}
       </button>
@@ -52,7 +51,6 @@
           >
             <FtIcon
               :icon="['fas', 'rectangle-xmark']"
-              aria-hidden="true"
             />
             {{ label }}
           </button>
@@ -67,7 +65,6 @@
           >
             <FtIcon
               :icon="device.icon"
-              aria-hidden="true"
             />
             {{ device.label }}
           </button>
@@ -80,7 +77,6 @@
           >
             <FtIcon
               :icon="['fas', 'check']"
-              aria-hidden="true"
             />
             {{ t('Context Menu.Select Tab') }}
           </button>
@@ -92,7 +88,6 @@
           >
             <FtIcon
               :icon="shareLink.isYouTube ? ['fab', 'youtube'] : ['fas', 'link']"
-              aria-hidden="true"
             />
             {{ shareLink.isYouTube ? t('Context Menu.Copy YouTube Link') : t('Context Menu.Copy Link') }}
           </button>
@@ -109,12 +104,10 @@
           >
             <FtIcon
               :icon="['fas', 'devices']"
-              aria-hidden="true"
             />
             <span>{{ t('Settings.Sync Settings.Open On Device') }}</span>
             <FtIcon
               :icon="['fas', 'chevron-right']"
-              aria-hidden="true"
             />
           </button>
           <button
@@ -124,7 +117,6 @@
           >
             <FtIcon
               :icon="tab.isPinned ? ['fas', 'thumbtack-slash'] : ['fas', 'thumbtack']"
-              aria-hidden="true"
             />
             {{ tab.isPinned ? t('Context Menu.Unpin Tab') : t('Context Menu.Pin Tab') }}
           </button>
@@ -135,7 +127,6 @@
           >
             <FtIcon
               :icon="['fas', 'clone']"
-              aria-hidden="true"
             />
             {{ t('Context Menu.Duplicate Tab') }}
           </button>
@@ -146,7 +137,6 @@
           >
             <FtIcon
               :icon="['fas', 'arrows-rotate']"
-              aria-hidden="true"
             />
             {{ t('Context Menu.Reload Tab') }}
           </button>
@@ -158,7 +148,6 @@
           >
             <FtIcon
               :icon="['fas', 'clock-rotate-left']"
-              aria-hidden="true"
             />
             {{ t('Tab Organizer.Tab History') }}
           </button>
@@ -170,7 +159,6 @@
           >
             <FtIcon
               :icon="tab.loadState === 'unloaded' ? ['fas', 'download'] : ['fas', 'right-from-bracket']"
-              aria-hidden="true"
             />
             {{ tab.loadState === 'unloaded' ? t('Context Menu.Load Tab') : t('Context Menu.Unload Tab') }}
           </button>
@@ -185,12 +173,10 @@
           >
             <FtIcon
               :icon="['fas', 'rectangle-xmark']"
-              aria-hidden="true"
             />
             <span>{{ t('Context Menu.Close Tabs') }}</span>
             <FtIcon
               :icon="['fas', 'chevron-right']"
-              aria-hidden="true"
             />
           </button>
           <button
@@ -201,7 +187,6 @@
           >
             <FtIcon
               :icon="['fas', 'xmark']"
-              aria-hidden="true"
             />
             {{ t('Close Tab') }}
           </button>

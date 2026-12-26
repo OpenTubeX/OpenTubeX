@@ -39,6 +39,7 @@ import {
   untrackComment,
   updateWatchedCommentText
 } from '../../commentReplyTracking.js'
+import { readStoredJson } from './deviceStorage'
 
 const STORAGE_KEY = 'commentReplyThreads'
 const LOCK_NAME = 'opentubex-comment-reply-check'
@@ -71,11 +72,7 @@ export const watchedComments = ref([])
  * @returns {TrackedCommentThread[]}
  */
 function loadThreads(now = Date.now()) {
-  try {
-    return normalizeTrackedCommentThreads(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]'), now)
-  } catch {
-    return []
-  }
+  return normalizeTrackedCommentThreads(readStoredJson(STORAGE_KEY), now)
 }
 
 /** @param {TrackedCommentThread[]} threads */

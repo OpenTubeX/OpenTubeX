@@ -40,7 +40,6 @@
             v-if="icon !== null"
             class="switch-label-leading-icon"
             :icon="icon"
-            aria-hidden="true"
           />
           <span class="switch-label-name">{{ labelParts.start }}</span>
           <span class="switch-label-end">

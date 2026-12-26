@@ -27,7 +27,6 @@
         <span class="previewSurface previewReturn">
           <FtIcon
             :icon="['fas', 'angle-up']"
-            aria-hidden="true"
           />
         </span>
         <span
@@ -49,7 +48,6 @@
             >
               <FtIcon
                 :icon="['fas', 'volume-high']"
-                aria-hidden="true"
               />
             </span>
             <span
@@ -62,7 +60,6 @@
             >
               <FtIcon
                 :icon="button.id === 'playPause' ? ['fas', 'pause'] : button.icon"
-                aria-hidden="true"
               />
             </span>
           </div>
@@ -95,7 +92,6 @@
           >
             <FtIcon
               :icon="button.id === 'playPause' ? ['fas', 'pause'] : button.icon"
-              aria-hidden="true"
             />
           </span>
         </div>

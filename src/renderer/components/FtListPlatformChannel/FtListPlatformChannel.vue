@@ -43,7 +43,6 @@
           <span class="platformName">
             <FtIcon
               :icon="PLATFORM_ICONS[channel.platform] ?? ['fas', 'globe']"
-              aria-hidden="true"
             />
             {{ getPlatformName(channel.platform) }}
           </span>

@@ -140,7 +140,6 @@
             >
               <ft-icon
                 :icon="['fas', 'trash']"
-                aria-hidden="true"
               />
               {{ $t('Delete') }}
             </button>
@@ -152,7 +151,6 @@
             >
               <ft-icon
                 :icon="['fas', 'play']"
-                aria-hidden="true"
               />
               {{ $t('Video.Player.SponsorBlock.PreviewSegment') }}
             </button>
@@ -163,7 +161,6 @@
             >
               <ft-icon
                 :icon="['fas', 'magnifying-glass']"
-                aria-hidden="true"
               />
               {{ $t('Video.Player.SponsorBlock.InspectSegment') }}
             </button>
@@ -175,7 +172,6 @@
             >
               <ft-icon
                 :icon="['fas', 'forward-step']"
-                aria-hidden="true"
               />
               {{ $t('Video.Player.SponsorBlock.EndActionLabel') }}
             </button>
@@ -185,7 +181,6 @@
             >
               <ft-icon
                 :icon="['fas', isSponsorBlockDraftEditing(segment.id) ? 'check' : 'pencil']"
-                aria-hidden="true"
               />
               {{
                 isSponsorBlockDraftEditing(segment.id)
@@ -203,7 +198,6 @@
         >
           <ft-icon
             :icon="['fas', 'book-open']"
-            aria-hidden="true"
           />
           {{ $t('Video.Player.SponsorBlock.Guidelines') }}
         </button>
@@ -214,7 +208,6 @@
         >
           <ft-icon
             :icon="['fas', 'share-nodes']"
-            aria-hidden="true"
           />
           {{ $t('Video.Player.SponsorBlock.SubmitSegments') }}
         </button>

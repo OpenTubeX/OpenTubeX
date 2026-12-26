@@ -21,7 +21,6 @@
             >
               <FtIcon
                 :icon="['fas', 'palette']"
-                aria-hidden="true"
               />
             </div>
             <div
@@ -94,7 +93,6 @@
               >
                 <FtIcon
                   :icon="['fas', 'user-lock']"
-                  aria-hidden="true"
                 />
                 {{ $t('Profile.Separate Profile Note') }}
               </p>

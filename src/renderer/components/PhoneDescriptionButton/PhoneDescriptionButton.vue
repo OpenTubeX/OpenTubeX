@@ -22,13 +22,11 @@
         <template v-else>
           <FtIcon
             :icon="['fas', 'file-lines']"
-            aria-hidden="true"
           />
           <span class="phoneDescriptionTitle">{{ t('Description.Title') }}</span>
         </template>
         <FtIcon
           :icon="['fas', 'angle-down']"
-          aria-hidden="true"
         />
       </span>
       <span
@@ -49,7 +47,6 @@
         >
           <FtIcon
             :icon="['fas', chip.icon]"
-            aria-hidden="true"
           />
           <bdi>{{ chip.label }}</bdi>
           <span
