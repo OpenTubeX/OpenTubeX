@@ -5,8 +5,6 @@ import { expect } from '@playwright/test'
 import { blockAppNetwork, connectAndroidApp, tapOnInputClock } from '../helpers/android-webview.mjs'
 import { demoAudio, demoVideo, leaveWatchFixture, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
-// Run on a locked emulator with a current debug APK, ANDROID_SERIAL, and
-// ANDROID_CDP_URL pointing to its forwarded WebView socket.
 const skip = !process.env.ANDROID_CDP_URL || !process.env.ANDROID_SERIAL
 const adb = (...args) => execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, 'shell', ...args], { encoding: 'utf8' }).trim()
 

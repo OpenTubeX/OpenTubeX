@@ -6,7 +6,6 @@ import { decryptSyncDocument, SYNC_EVENT_CONTEXT } from '../../src/renderer/help
 import { closeTabOrganizer, connectAndroidApp } from '../helpers/android-webview.mjs'
 import { demoVideo, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
-// Run on a locked emulator with a current debug APK and a forwarded WebView.
 // Playback uses local media; the encrypted device request crosses a fixture transport.
 test('Android sends live tab progress and receives it ahead of stale history', {
   skip: !process.env.ANDROID_CDP_URL,

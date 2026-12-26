@@ -4,7 +4,6 @@ import { expect } from '@playwright/test'
 import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
 import { connectAndroidApp, expectTabOrganizerClosed, tapOnInputClock } from '../helpers/android-webview.mjs'
 
-// Run against a current debug APK on an exclusively locked emulator.
 test('Android organizer button morphs into the active card and remains interactive during settlement', {
   skip: !process.env.ANDROID_CDP_URL,
 }, async t => {

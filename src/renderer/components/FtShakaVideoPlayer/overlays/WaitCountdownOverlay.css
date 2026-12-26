@@ -55,8 +55,3 @@
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 2px rgb(0 0 0 / 70%);
 }
-
-/* Suppressed during presentation mode switches; see videoLayout.css. */
-.ftVideoPlayer.presentationModeChanging .countdownOverlay {
-  transition: none !important;
-}

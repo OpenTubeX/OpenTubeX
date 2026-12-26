@@ -6,7 +6,6 @@ import { decryptSyncDocument, encryptSyncDocument, syncCollectionContext } from 
 import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
 import { connectAndroidApp } from '../helpers/android-webview.mjs'
 
-// Run against a current debug APK on a locked emulator with its WebView forwarded.
 // Only the native HTTP transport is replaced; pairing, encryption and the UI are real.
 test('Android repairs duplicate stats and reuses its identity when creating another pairing code', {
   skip: !process.env.ANDROID_CDP_URL,

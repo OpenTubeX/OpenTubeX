@@ -6,8 +6,6 @@ import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
 import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
 import { demoVideo, leaveWatchFixture, openWatchFixture, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
-// Run against a current debug APK on a locked emulator, forwarding its WebView
-// socket and setting ANDROID_CDP_URL=http://127.0.0.1:<forwarded-port> and ANDROID_SERIAL.
 test('fullscreen hides the status bar again after closing the notification shade', {
   skip: !process.env.ANDROID_CDP_URL || !process.env.ANDROID_SERIAL,
 }, async () => {

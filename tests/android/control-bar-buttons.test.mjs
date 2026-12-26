@@ -4,7 +4,6 @@ import { goTo, openInterfaceCustomizer } from '../../e2e/helpers/app.mjs'
 import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
 import { demoVideo, leaveWatchFixture, openWatchFixture, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
-// Use a current debug APK on a locked emulator with its WebView forwarded.
 test('Android places the compact controls on the control bar, in the player menu or nowhere', {
   skip: !process.env.ANDROID_CDP_URL,
 }, async () => {

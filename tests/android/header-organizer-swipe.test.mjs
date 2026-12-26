@@ -5,9 +5,6 @@ import { goTo } from '../../e2e/helpers/app.mjs'
 import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
 import { closeTabOrganizer, connectAndroidApp, expectTabOrganizerClosed, inputClockNow, tapOnInputClock } from '../helpers/android-webview.mjs'
 
-// Install the current debug APK on a locked emulator, forward its WebView
-// socket, and set ANDROID_CDP_URL to run these real touch regressions.
-
 // A busy or software-rendered emulator can take longer than Playwright's 5 s
 // default to capture a tab preview or settle an animation.
 const expect = baseExpect.configure({ timeout: 30000 })
