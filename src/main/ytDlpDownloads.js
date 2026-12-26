@@ -1392,12 +1392,13 @@ async function startYtDlpDownload(
    * Shows what a process does now, right away when the row's status or step changes.
    * @param {DownloadPart} part
    * @param {{ phase: DownloadPart['phase'], step?: string, percent?: number, speed?: string | null, eta?: string | null }} progress
+   * @param {boolean} [immediate] shows other changes right away too
    */
-  function setProgress(part, { phase, step, percent = 0, speed = null, eta = null }) {
+  function setProgress(part, { phase, step, percent = 0, speed = null, eta = null }, immediate = false) {
     const { status: previousStatus, step: previousStep } = status
     Object.assign(part, { phase, step, percent, speed, eta, output: undefined })
     showProgress()
-    sendStatus(previousStatus !== status.status || previousStep !== status.step)
+    sendStatus(immediate || previousStatus !== status.status || previousStep !== status.step)
   }
 
   /**
@@ -1498,7 +1499,7 @@ async function startYtDlpDownload(
             : null
         })
       } else if (key === 'progress' && value === 'end') {
-        setProgress(part, { phase: 'processing' })
+        setProgress(part, { phase: 'processing' }, true)
       }
       return
     }
@@ -1508,8 +1509,7 @@ async function startYtDlpDownload(
         phase: line.startsWith('__OPENTUBEX_PREPARING__:') ? 'preparing' : 'processing',
         step: POSTPROCESSOR_NAME_REGEX.test(postprocessor) ? postprocessor : undefined,
         percent: Math.min(100, Math.max(0, Number.parseFloat(percent) || 0))
-      })
-      sendStatus(true)
+      }, true)
       return
     }
     if (line.startsWith('__OPENTUBEX_DOWNLOAD__:downloading\t')) {

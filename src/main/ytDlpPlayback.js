@@ -142,6 +142,7 @@ function senderSignal(sender) {
 // output template below excludes repeated media-fragment URLs, which can make a
 // Post-Live-DVR info dump hundreds of megabytes for long broadcasts.
 const PLAYBACK_INFO_MAX_BUFFER = 32 * 1024 * 1024
+const PLAYBACK_INFO_TIMEOUT = 60_000
 
 /**
  * @param {string} executable
@@ -157,7 +158,7 @@ function runYtDlp(executable, args, signal) {
     env: ytDlpEnvironment()
   }))
 }
-const PLAYBACK_INFO_TIMEOUT = 60_000
+
 /**
  * Adds the configured cookie source only when the caller explicitly opts in.
  * @param {string[]} args
