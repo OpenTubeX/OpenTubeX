@@ -1,4 +1,4 @@
-import { test, expect, goToSettingsSection, latestSettings, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goToSettingsSection, readSettings } from '../../helpers/app.mjs'
 
 async function openYtDlpStreamingSettings(page) {
   const section = await goToSettingsSection(page, 'advanced')
@@ -29,7 +29,7 @@ test.describe('yt-dlp playback preloading', () => {
     await countSlider.fill('3')
 
     await expect.poll(() => {
-      const settings = latestSettings(readDatastore(app.userDataDir, 'settings'))
+      const settings = readSettings(app.userDataDir)
       return { count: settings.ytDlpPreloadCount, concurrency: settings.ytDlpPreloadConcurrency }
     }).toEqual({ count: 3, concurrency: 32 })
 

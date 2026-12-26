@@ -1,4 +1,4 @@
-import { test, expect } from '../../helpers/app.mjs'
+import { test, expect, keepAppClasses } from '../../helpers/app.mjs'
 import { findWatchComponent, openMockedVideo, openCaptionLanguages, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -13,14 +13,7 @@ test.use({
 })
 
 test('portrait mobile controls keep captions and PiP in settings when the row is crowded', async ({ app, page }) => {
-  await page.locator('.app').evaluate(element => {
-    const applyMobileClasses = () => {
-      if (!element.classList.contains('capacitorTabs')) element.classList.add('capacitorTabs')
-      if (!element.classList.contains('capacitorPhoneLayout')) element.classList.add('capacitorPhoneLayout')
-    }
-    new MutationObserver(applyMobileClasses).observe(element, { attributeFilter: ['class'] })
-    applyMobileClasses()
-  })
+  await keepAppClasses(page, 'capacitorTabs', 'capacitorPhoneLayout')
   await page.evaluate(() => window.$store.dispatch('updateUseQuickPlaybackSpeedBar', true))
   await mockPlayableWatchPage(app, page, { captionTranslations: true })
   const video = await openMockedVideo(page)

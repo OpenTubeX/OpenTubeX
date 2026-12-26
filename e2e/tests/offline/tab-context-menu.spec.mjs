@@ -92,10 +92,7 @@ test('compact bulk actions preserve the selection and mixed color state', async 
   await page.locator(sel.newTabButton).click()
   const ids = await page.locator(sel.tabs).evaluateAll(tabs => tabs.map(tab => tab.dataset.tabId))
   const open = async () => {
-    await page.evaluate(async ids => {
-      const store = window.$store
-      await store.dispatch('setTabSelection', ids)
-    }, ids.slice(0, 2))
+    await page.evaluate(async ids => { await window.$store.dispatch('setTabSelection', ids) }, ids.slice(0, 2))
     await page.locator(`.tab[data-tab-id="${ids[0]}"]`).click({ button: 'right' })
   }
   await page.evaluate(id => window.ftElectron.tabs.setColor(id, 'blue'), ids[0])

@@ -68,8 +68,7 @@ test.describe('Ctrl+Tab responsiveness', () => {
     try {
       await page.evaluate(() => {
         window.ftElectron.tabs.setPreviewCapturePaused(false)
-        const store = window.$store
-        window.__slowPreview = window.ftElectron.tabs.capturePreview(store.getters.getActiveTabId)
+        window.__slowPreview = window.ftElectron.tabs.capturePreview(window.$store.getters.getActiveTabId)
       })
       await expect.poll(() => app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.__delayedPreviewCapture.started)).toBe(true)
       await page.keyboard.down('Control')
@@ -213,6 +212,19 @@ test.describe('switching tabs with the mouse', () => {
   })
 })
 
+async function appendRows(content, rowCount) {
+  await content.evaluate((element, rowCount) => {
+    const rows = document.createElement('div')
+    for (let index = 0; index < rowCount; index++) {
+      const row = document.createElement('div')
+      row.className = 'ft-card'
+      row.append(document.createElement('span'), `Row ${index}`)
+      rows.append(row)
+    }
+    element.append(rows)
+  }, rowCount)
+}
+
 test.describe('switching back to a large page', () => {
   test.use({ seed: { settings: { reducedMotion: 'on', showTabPreviews: false, fetchSubscriptionsAutomatically: false } } })
 
@@ -223,16 +235,7 @@ test.describe('switching back to a large page', () => {
     const content = page.locator(`.tabContent[data-tab-id="${large.id}"] > .routerView`)
     await expect(content).toBeVisible()
     // Stands in for a long list, such as several thousand subscribed channels.
-    await content.evaluate((element, rowCount) => {
-      const rows = document.createElement('div')
-      for (let index = 0; index < rowCount; index++) {
-        const row = document.createElement('div')
-        row.className = 'ft-card'
-        row.append(document.createElement('span'), `Row ${index}`)
-        rows.append(row)
-      }
-      element.append(rows)
-    }, rowCount)
+    await appendRows(content, rowCount)
     const other = await page.evaluate(() => window.ftElectron.tabs.create({ route: '/stats', makeActive: true }))
     await expect(page.locator(`.tabContent[data-tab-id="${other.id}"]`)).toHaveAttribute('aria-hidden', 'false')
     await settlePageLayout(page)
@@ -264,16 +267,7 @@ test.describe('Watch over a large page', () => {
     const content = page.locator('.tabContent[aria-hidden="false"] > .routerView')
     await expect(content.getByText('Behind Watch test video')).toBeVisible()
     // Stands in for a long list, such as a long history.
-    await content.evaluate((element, rowCount) => {
-      const rows = document.createElement('div')
-      for (let index = 0; index < rowCount; index++) {
-        const row = document.createElement('div')
-        row.className = 'ft-card'
-        row.append(document.createElement('span'), `Row ${index}`)
-        rows.append(row)
-      }
-      element.append(rows)
-    }, rowCount)
+    await appendRows(content, rowCount)
     const openWatch = async () => {
       await content.getByText('Behind Watch test video').click()
       await expect(page).toHaveURL(/#\/watch\//)

@@ -2,6 +2,7 @@ import { test, expect } from '../../helpers/app.mjs'
 import { mockCapacitorPhoneLayout } from '../../helpers/mobile.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 test.use({
   seed: {
@@ -72,8 +73,8 @@ test('a finger on the seek bar lets the controls hide again before anything else
   const touch = await page.context().newCDPSession(page)
   await touch.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 })
   const tap = async point => {
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await sendTouch(touch, 'touchStart', point)
+    await sendTouch(touch, 'touchEnd')
   }
   await mockPlayableWatchPage(app, page)
   await mockCapacitorPhoneLayout(page)

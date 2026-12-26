@@ -1,4 +1,4 @@
-import { test, expect, chooseSelectOption, expectPageScrollWithinRenderedRange, goTo, latestSettings, readDatastore, scrollPageToEnd } from '../../helpers/app.mjs'
+import { test, expect, chooseSelectOption, expectPageScrollWithinRenderedRange, goTo, readSettings, scrollPageToEnd } from '../../helpers/app.mjs'
 import { openMockedVideo, seekAsViewer } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -36,7 +36,7 @@ test('saves timestamp notes and manages them on the Notes page', async ({ app, p
   await page.locator('.toast-holder').getByRole('button', { name: 'Show notes' }).last().click()
 
   // The notes persist with the settings
-  await expect.poll(() => (latestSettings(readDatastore(app.userDataDir, 'settings')).timestampNotes ?? []).map(note => note.text))
+  await expect.poll(() => (readSettings(app.userDataDir).timestampNotes ?? []).map(note => note.text))
     .toEqual(['First idea\nwith a second line', 'Other thought'])
   const notesPage = page.locator('.notesPage')
   const group = notesPage.locator('.noteGroup')
@@ -59,7 +59,7 @@ test('saves timestamp notes and manages them on the Notes page', async ({ app, p
   await notes.nth(1).getByRole('button', { name: 'Edit note' }).click()
   await editor.getByRole('textbox', { name: 'Note' }).fill('Draft to keep')
   const savedBefore = await page.evaluate(async () => {
-    const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+    const store = window.$store
     const before = JSON.parse(JSON.stringify(store.getters.getTimestampNotes))
     await store.dispatch('updateTimestampNotes', notes => notes.filter(note => note.text !== 'Edited thought'))
     store.commit('setTimestampNotes', before)
@@ -71,11 +71,8 @@ test('saves timestamp notes and manages them on the Notes page', async ({ app, p
   await editor.getByRole('button', { name: 'Cancel' }).click()
   await expect(editor).toBeHidden()
   // Restore the note for the steps below
-  await page.evaluate((notes) => {
-    const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-    return store.dispatch('updateTimestampNotes', notes)
-  }, savedBefore)
-  await expect.poll(() => (latestSettings(readDatastore(app.userDataDir, 'settings')).timestampNotes ?? []).map(note => note.text))
+  await page.evaluate((notes) => window.$store.dispatch('updateTimestampNotes', notes), savedBefore)
+  await expect.poll(() => (readSettings(app.userDataDir).timestampNotes ?? []).map(note => note.text))
     .toEqual(['First idea\nwith a second line', 'Edited thought'])
 
   // Searching note text shows only the matching notes
@@ -101,20 +98,19 @@ test('saves timestamp notes and manages them on the Notes page', async ({ app, p
   // Undo restores a note as it was deleted, with an edit another window saved
   // while the confirmation was open
   await page.evaluate(() => {
-    const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-    return store.dispatch('updateTimestampNotes', notes => notes.map(note =>
+    return window.$store.dispatch('updateTimestampNotes', notes => notes.map(note =>
       note.text === 'Edited thought' ? { ...note, text: 'Edited elsewhere', updatedAt: Date.now() } : note))
   })
   await page.getByRole('dialog', { name: 'Delete 2 notes?' }).getByRole('button', { name: 'Delete' }).click()
   await expect(notesPage.getByText(/^No notes yet/)).toBeVisible()
   await page.getByRole('button', { name: 'Undo' }).click()
-  await expect.poll(() => (latestSettings(readDatastore(app.userDataDir, 'settings')).timestampNotes ?? []).map(note => note.text).sort())
+  await expect.poll(() => (readSettings(app.userDataDir).timestampNotes ?? []).map(note => note.text).sort())
     .toEqual(['Edited elsewhere', 'First idea\nwith a second line'])
 
   await deleteSelection()
   await page.getByRole('dialog', { name: 'Delete 2 notes?' }).getByRole('button', { name: 'Delete' }).click()
   await expect(notesPage.getByText(/^No notes yet/)).toBeVisible()
-  await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).timestampNotes).toEqual([])
+  await expect.poll(() => readSettings(app.userDataDir).timestampNotes).toEqual([])
 })
 
 test.describe('without autoplay', () => {
@@ -133,8 +129,7 @@ test.describe('without autoplay', () => {
     test.setTimeout(120_000)
     await mockPlayableWatchPage(app, page)
     await page.evaluate(() => {
-      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      return store.dispatch('updateTimestampNotes', [{
+      return window.$store.dispatch('updateTimestampNotes', [{
         id: 'note',
         videoId: 'jNQXAC9IVRw',
         externalUrl: '',
@@ -165,7 +160,7 @@ test('adds markers without pausing and shows them on the seek bar and the Notes 
   await mockPlayableWatchPage(app, page)
   const video = await openMockedVideo(page)
   const player = page.locator('.ftVideoPlayer')
-  const savedNotes = () => latestSettings(readDatastore(app.userDataDir, 'settings')).timestampNotes ?? []
+  const savedNotes = () => readSettings(app.userDataDir).timestampNotes ?? []
 
   // A marker saves the moment and keeps playing
   await player.hover()
@@ -176,8 +171,7 @@ test('adds markers without pausing and shows them on the seek bar and the Notes 
 
   // Undo keeps a marker that another window added a note to meanwhile
   const setMarkerText = text => page.evaluate((text) => {
-    const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-    return store.dispatch('updateTimestampNotes', notes => notes.map(note => ({ ...note, text, updatedAt: note.updatedAt + 1 })))
+    return window.$store.dispatch('updateTimestampNotes', notes => notes.map(note => ({ ...note, text, updatedAt: note.updatedAt + 1 })))
   }, text)
   await setMarkerText('Added elsewhere')
   await page.locator('.toast-holder').getByRole('button', { name: 'Undo' }).click()

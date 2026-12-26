@@ -6,15 +6,7 @@ import {
   getSearchHistoryEntryKeyFromEntry,
 } from '../../src/search-history.js'
 import { createSearchHistorySyncMarks, mergeSearchHistorySync, syncSearchHistory } from '../../src/renderer/helpers/sync-search-history.js'
-
-function memoryStorage() {
-  const values = new Map()
-  return {
-    getItem: key => values.get(key) ?? null,
-    setItem: (key, value) => values.set(key, value),
-    removeItem: key => values.delete(key),
-  }
-}
+import { memoryStorage } from '../helpers/globals.mjs'
 
 /** A device with its own datastore and removal marks, syncing with `server` */
 async function createDevice(t, server) {

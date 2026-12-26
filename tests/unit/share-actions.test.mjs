@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const id = 'abcdefghijk'
 const video = { videoId: id, title: 'Shared video', author: 'Channel', authorId: 'UC-channel', lengthSeconds: 120, published: 100, type: 'video' }
@@ -39,26 +39,22 @@ const store = {
   },
 }
 
-const [{ runShareAction, shareActionScope }] = await importWithStubs([sourceUrl('src/renderer/helpers/shareActions.js')], {
-  [sourceUrl('src/renderer/store/index.js')]: { default: store },
-  [sourceUrl('src/renderer/i18n/index.js')]: {
-    default: { global: { t: (key, values) => values ? `${key} ${JSON.stringify(values)}` : key, locale: { value: 'en-US' } } },
+const { runShareAction, shareActionScope } = await loadModule('src/renderer/helpers/shareActions.js', {
+  store,
+  i18n: { global: { t: (key, values) => values ? `${key} ${JSON.stringify(values)}` : key, locale: { value: 'en-US' } } },
+  loadVideoMetadata: (...args) => loadMetadata(...args),
+  downloadWithTemplate: (...args) => {
+    calls.push(['download', ...args])
+    return download()
   },
-  [sourceUrl('src/renderer/helpers/videoMetadata.js')]: { loadVideoMetadata: (...args) => loadMetadata(...args) },
-  [sourceUrl('src/renderer/helpers/templateDownloads.js')]: {
-    downloadWithTemplate: (...args) => {
-      calls.push(['download', ...args])
-      return download()
-    },
-    findActiveDownload: (downloads, target) => Object.values(downloads)
-      .find(entry => entry.videoId === target.videoId && entry.status === 'downloading'),
-    claimDownloadStart: () => () => {},
-  },
-  [sourceUrl('src/renderer/helpers/ytDlpCapabilities.js')]: { supportsYtDlp: true },
+  findActiveDownload: (downloads, target) => Object.values(downloads)
+    .find(entry => entry.videoId === target.videoId && entry.status === 'downloading'),
+  claimDownloadStart: () => () => {},
+  supportsYtDlp: true,
   // As in the hidden renderer, whose store has no downloads
-  [sourceUrl('src/renderer/helpers/androidBackgroundSync.js')]: { isAndroidBackgroundRenderer: true },
-  [sourceUrl('src/renderer/helpers/ytDlp.js')]: { ytDlp: { ytDlpListDownloads: async () => nativeDownloads } },
-  [sourceUrl('src/renderer/helpers/sharedMediaEntry.js')]: { loadSharedMediaEntry: (...args) => loadMediaEntry(...args) },
+  isAndroidBackgroundRenderer: true,
+  ytDlp: { ytDlpListDownloads: async () => nativeDownloads },
+  loadSharedMediaEntry: (...args) => loadMediaEntry(...args),
 })
 
 const signal = new AbortController().signal
@@ -200,8 +196,8 @@ test('the share queue completes every action, also failed ones, and runs actions
   delete process.env.IS_IOS
   let queueModule
   try {
-    [queueModule] = await importWithStubs([sourceUrl('src/renderer/helpers/shareActionQueue.js')], {
-      '@capacitor/core': { registerPlugin: () => plugin },
+    queueModule = await loadModule('src/renderer/helpers/shareActionQueue.js', {
+      registerPlugin: () => plugin,
     })
   } finally {
     if (IS_CAPACITOR === undefined) delete process.env.IS_CAPACITOR

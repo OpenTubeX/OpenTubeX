@@ -5,39 +5,30 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
-import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
-
-// The handler reads the bundled player map relative to the Rspack output
-globalThis.__dirname = fileURLToPath(new URL('../../', import.meta.url))
+import { loadModule } from '../helpers/load-module.mjs'
 
 const settingValues = new Map()
 /** @type {object[]} */
 const messageBoxes = []
 let messageBoxResponse = 1
-const [{ handleOpenInExternalPlayer }] = await importWithStubs(
-  [sourceUrl('src/main/externalPlayer.js')],
-  {
-    electron: {
-      BrowserWindow: { fromWebContents: () => null },
-      dialog: {
-        showMessageBox: async (options) => {
-          messageBoxes.push(options)
-          return { response: messageBoxResponse }
-        }
-      },
-    },
-    [sourceUrl('src/datastores/handlers/base.js')]: {
-      settings: {
-        _findOne: async id => settingValues.has(id) ? { value: settingValues.get(id) } : null,
-        upsert: async (id, value) => { settingValues.set(id, value) },
-      }
-    },
-    [sourceUrl('src/main/mainTranslator.js')]: {
-      getMainTranslator: async () => (key, parameters) => parameters ? `${key} ${JSON.stringify(parameters)}` : key,
-    },
-    [sourceUrl('src/main/ipc.js')]: { isTrustedSender: () => true },
-  }
-)
+const settings = {
+  _findOne: async id => settingValues.has(id) ? { value: settingValues.get(id) } : null,
+  upsert: async (id, value) => { settingValues.set(id, value) },
+}
+const { handleOpenInExternalPlayer } = await loadModule('src/main/externalPlayer.js', {
+  // The handler reads the bundled player map relative to the Rspack output
+  __dirname: fileURLToPath(new URL('../../', import.meta.url)),
+  BrowserWindow: { fromWebContents: () => null },
+  dialog: {
+    showMessageBox: async (options) => {
+      messageBoxes.push(options)
+      return { response: messageBoxResponse }
+    }
+  },
+  baseHandlers: { settings },
+  settings,
+  getMainTranslator: async () => (key, parameters) => parameters ? `${key} ${JSON.stringify(parameters)}` : key,
+})
 
 function createEvent() {
   return {

@@ -118,8 +118,7 @@ test('checks again before removing a download that waited for its playback or do
 
 test('a page waits to know whether the cleanup is removing the media before playing its file', async () => {
   let releaseCleanup
-  let cleanupHolds
-  const cleanupHeld = new Promise(resolve => { cleanupHolds = resolve })
+  const { promise: cleanupHeld, resolve: cleanupHolds } = Promise.withResolvers()
   const cleanup = navigator.locks.request(`${MEDIA_LOCK_PREFIX}removed`, { mode: 'exclusive' }, () => {
     cleanupHolds()
     return new Promise(resolve => { releaseCleanup = resolve })

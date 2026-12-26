@@ -544,4 +544,4 @@ const authorSearchSegments = computed(() => {
 })
 </script>
 
-<style scoped src="./CommentSection.css" />
+<style scoped src="./Comment.css" />

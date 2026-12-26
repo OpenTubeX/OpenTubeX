@@ -1,34 +1,16 @@
+import { sel } from '../../helpers/app.mjs'
 import { test, expect } from '../../helpers/innertube.mjs'
-import { activeTab, openVideoOrSkip, waitForPlaybackOrSkip } from '../../helpers/player.mjs'
+import { activeTab, openVideoOrSkip, waitForPlaybackOrSkip, pictureInPictureActive, setFocused } from '../../helpers/player.mjs'
 
 // "Me at the zoo" - the oldest video on YouTube, short and stable.
 const VIDEO = { id: 'jNQXAC9IVRw', title: 'Me at the zoo', url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw' }
 
 test.use({ seed: { settings: { autoPictureInPictureTriggers: ['tab', 'minimize', 'blur'] } } })
 
-/**
- * The renderer initializes the focus part of the auto PiP triggers from
- * `document.hasFocus()`, which is not controllable from the test (and is
- * unreliable without a window manager), so the initial value is stubbed here.
- */
-async function stubFocus(page) {
-  await page.evaluate(() => {
-    window.__e2eFocused = true
-    document.hasFocus = () => window.__e2eFocused
-  })
-}
-
 async function emitFocusedState(app, focused) {
   await app.electronApp.evaluate(({ BrowserWindow }, event) => {
     BrowserWindow.getAllWindows()[0].emit(event)
   }, focused ? 'focus' : 'blur')
-}
-
-async function setFocused(app, page, focused) {
-  await page.evaluate((value) => {
-    window.__e2eFocused = value
-  }, focused)
-  await emitFocusedState(app, focused)
 }
 
 /**
@@ -42,10 +24,6 @@ async function setMinimized(app, minimized) {
   }, minimized ? 'minimize' : 'restore')
 }
 
-function pictureInPictureActive(page) {
-  return page.evaluate(() => document.pictureInPictureElement !== null)
-}
-
 function openVideo(page) {
   return openVideoOrSkip(test, page, VIDEO)
 }
@@ -56,7 +34,7 @@ test.describe('automatic Picture-in-Picture', () => {
     // hydrate a watch page or serve media streams.
     test.skip(innertube.replay, 'no recorded fixtures for this video')
 
-    await stubFocus(page)
+    await setFocused(app, page, true)
     await openVideo(page)
     await waitForPlaybackOrSkip(test, page)
     // The blur trigger would fire on its own if the harness window never
@@ -148,5 +126,33 @@ test.describe('automatic Picture-in-Picture', () => {
     await setMinimized(app, false)
     await page.waitForTimeout(2000)
     expect(await pictureInPictureActive(page)).toBe(true)
+  })
+})
+
+test.describe('automatic Picture-in-Picture of a video that stops when its tab is left', () => {
+  test.use({ seed: { settings: { autoPictureInPictureTriggers: ['tab', 'minimize', 'blur'], keepPlayingOnNavigation: false } } })
+
+  // Regression: play events from an inactive logical tab were rejected even
+  // when that tab's video was still presented in the native PiP window (#266).
+  test('resumes PiP playback from an inactive tab while minimized', async ({ app, page, innertube }) => {
+    test.skip(innertube.replay, 'no recorded fixtures for this video')
+    test.slow()
+
+    await setFocused(app, page, true)
+    await openVideo(page)
+    await waitForPlaybackOrSkip(test, page)
+    // Keep targeting the original player after another tab becomes active.
+    const video = page.locator('.tabContent').first().locator('video')
+
+    await page.locator(sel.newTabButton).click()
+    await expect(page.locator(sel.tabs)).toHaveCount(2)
+    await expect.poll(() => video.evaluate(element => document.pictureInPictureElement === element)).toBe(true)
+
+    await setMinimized(app, true)
+    await video.evaluate((element) => element.pause())
+    await expect.poll(() => video.evaluate((element) => element.paused)).toBe(true)
+
+    await video.evaluate((element) => element.play())
+    await expect.poll(() => video.evaluate((element) => element.paused)).toBe(false)
   })
 })

@@ -129,8 +129,7 @@ for (const category of ['videos', 'posts']) {
     }
     const expectedTypes = types.filter(type => type !== category)
     await expect.poll(() => page.evaluate(channelId => {
-      const store = window.$store
-      return store.getters.getProfileList.map(profile => profile.subscriptions.find(channel => channel.id === channelId).feedTypes)
+      return window.$store.getters.getProfileList.map(profile => profile.subscriptions.find(channel => channel.id === channelId).feedTypes)
     }, CHANNEL_A)).toEqual([expectedTypes, expectedTypes])
 
     ;({ page } = await app.relaunch())
@@ -198,8 +197,7 @@ test('keeps both types hidden when another hide is queued during a save', async 
   }
   await page.evaluate(() => window.releaseFirstFeedHide())
   await expect.poll(() => page.evaluate(channelId => {
-    const store = window.$store
-    return store.getters.getSubscribedChannelsById.get(channelId).feedTypes
+    return window.$store.getters.getSubscribedChannelsById.get(channelId).feedTypes
   }, CHANNEL_A)).toEqual(['live', 'posts'])
   await expect(card(page, 'shorts')).toHaveCount(0)
   await page.locator('[data-subscription-feed-tab="videos"]').click()
@@ -211,9 +209,7 @@ test.describe('de-DE menu labels', () => {
   test('shows readable hide action labels', { tag: '@scale' }, async ({ app, page }) => {
     await goTo(page, 'subscriptions')
     for (const width of [1600, 375]) {
-      await app.electronApp.evaluate(({ BrowserWindow }, width) => {
-        BrowserWindow.getAllWindows()[0].setContentSize(width, 900)
-      }, width)
+      await setWindowSize(app, page, { width, height: 900 })
       for (const category of ['videos', 'posts']) {
         await page.locator(`[data-subscription-feed-tab="${category}"]`).click()
         const menuButton = category === 'posts'

@@ -1,29 +1,18 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 
-/**
- * @param {string} path
- * @param {string} startText
- * @param {string} endText
- */
-async function extract(path, startText, endText) {
-  const source = await readFile(new URL(`../../src/${path}`, import.meta.url), 'utf8')
-  const start = source.indexOf(startText)
-  const end = source.indexOf(endText, start) + endText.length
-  assert.ok(start >= 0 && end > start, `Update the harness after changing ${path}`)
-  return source.slice(start, end)
+import { loadModule } from '../helpers/load-module.mjs'
+import { loadLocalApi } from '../helpers/local-api.mjs'
+
+/** The setting getters of the web build, with or without the local API */
+async function loadGetters(supportsLocalApi) {
+  const process = { env: { SUPPORTS_LOCAL_API: supportsLocalApi } }
+  return (await loadModule('src/renderer/store/modules/settings.js', { process })).default.getters
 }
-
-const localApiFetchSource = await extract('renderer/helpers/api/local.js', 'async function localApiFetch(', '\n}\n')
-const instancesFromFileSource = await extract('renderer/store/modules/invidious.js', 'async fetchInvidiousInstancesFromFile(', '\n  },\n')
 
 test('the web build requests YouTube without cookies or a script User-Agent', async () => {
   const requests = []
-  const localApiFetch = vm.runInNewContext(`${localApiFetchSource}; localApiFetch`, {
-    Headers,
-    Request,
+  const { localApiFetch } = await loadLocalApi({
     process: { env: { SUPPORTS_LOCAL_API: true } },
     warmLocalVisitorData: () => {},
     fetch: async (input, init) => {
@@ -48,42 +37,34 @@ test('the web build requests YouTube without cookies or a script User-Agent', as
 })
 
 test('the web build only offers Invidious instances that allow CORS, even with the local API', async () => {
-  const instances = await new Promise(resolve => {
-    const actions = vm.runInNewContext(`({ ${instancesFromFileSource} })`, {
-      process: { env: { SUPPORTS_LOCAL_API: true } },
-      createStaticDataURL: path => path,
-      fetch: async () => ({
-        json: async () => [
-          { url: 'https://cors.example', cors: true },
-          { url: 'https://no-cors.example', cors: false }
-        ]
-      })
+  const { default: invidious } = await loadModule('src/renderer/store/modules/invidious.js', {
+    process: { env: { SUPPORTS_LOCAL_API: true } },
+    fetch: async () => ({
+      json: async () => [
+        { url: 'https://cors.example', cors: true },
+        { url: 'https://no-cors.example', cors: false }
+      ]
     })
-    actions.fetchInvidiousInstancesFromFile({ commit: (_name, list) => resolve(list) })
-  })
+  }, { shallow: true })
+  let instances
+  await invidious.actions.fetchInvidiousInstancesFromFile({ commit: (_name, list) => { instances = list } })
 
-  assert.deepEqual([...instances], ['https://cors.example'])
+  assert.deepEqual(instances, ['https://cors.example'])
 })
 
 test('a saved local API preference falls back to Invidious while the web app has no local API', async () => {
-  const getterSource = await extract('renderer/store/modules/settings.js', 'getBackendPreference: (state) =>', 'state.backendPreference,\n')
-  const getBackendPreference = supportsLocalApi => vm.runInNewContext(`({ ${getterSource} })`, {
-    process: { env: { SUPPORTS_LOCAL_API: supportsLocalApi } }
-  }).getBackendPreference
+  const withoutLocalApi = await loadGetters(false)
+  const withLocalApi = await loadGetters(true)
 
-  assert.equal(getBackendPreference(false)({ backendPreference: 'local' }), 'invidious')
-  assert.equal(getBackendPreference(false)({ backendPreference: 'yattee' }), 'yattee')
-  assert.equal(getBackendPreference(true)({ backendPreference: 'local' }), 'local')
+  assert.equal(withoutLocalApi.getBackendPreference({ backendPreference: 'local' }), 'invidious')
+  assert.equal(withoutLocalApi.getBackendPreference({ backendPreference: 'yattee' }), 'yattee')
+  assert.equal(withLocalApi.getBackendPreference({ backendPreference: 'local' }), 'local')
 })
 
 test('original titles are not looked up from YouTube while only Invidious may be used', async () => {
-  const { getApiOrder } = await import('../../src/apiBackends.js')
-  const getterSource = await extract('renderer/store/modules/settings.js', 'getAvoidTranslation: (state, getters) =>', "'disabled',\n")
-  const getAvoidTranslation = supportsLocalApi => vm.runInNewContext(`({ ${getterSource} })`, {
-    getApiOrder: (backend, fallback) => getApiOrder(backend, fallback, supportsLocalApi)
-  }).getAvoidTranslation
+  const getters = { true: await loadGetters(true), false: await loadGetters(false) }
   const avoidTranslation = (supportsLocalApi, backendPreference, backendFallback) =>
-    getAvoidTranslation(supportsLocalApi)({ avoidTranslation: 'entire_app', backendFallback }, { getBackendPreference: backendPreference })
+    getters[supportsLocalApi].getAvoidTranslation({ avoidTranslation: 'entire_app', backendFallback }, { getBackendPreference: backendPreference })
 
   assert.equal(avoidTranslation(true, 'invidious', false), 'disabled')
   assert.equal(avoidTranslation(false, 'invidious', true), 'disabled')

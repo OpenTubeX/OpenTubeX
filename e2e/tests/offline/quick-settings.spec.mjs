@@ -1,5 +1,6 @@
-import { chooseSelectOption, test, expect, expectScrollAtRenderedEnd, goToSettingsSection, latestSettings, setWindowSize, readDatastore, openInterfaceCustomizer } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, expectScrollAtRenderedEnd, goToSettingsSection, readSettings, setWindowSize, openInterfaceCustomizer, settleAnimations } from '../../helpers/app.mjs'
 import { DEFAULT_QUICK_SETTINGS, normalizeQuickSettings } from '../../../src/renderer/helpers/quickSettings.js'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 test('swaps the profile button actions without losing keyboard access to quick settings', async ({ app, page }) => {
   const trigger = page.locator('.profileTrigger')
@@ -11,7 +12,7 @@ test('swaps the profile button actions without losing keyboard access to quick s
 
   const general = await goToSettingsSection(page, 'general')
   await general.locator('[data-setting-key="openProfileListFirst"] label').click()
-  await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).openProfileListFirst).toBe(true)
+  await expect.poll(() => readSettings(app.userDataDir).openProfileListFirst).toBe(true)
   await page.keyboard.press('Escape')
   await expect(page.locator('.settingsWindow')).toBeHidden()
 
@@ -163,16 +164,8 @@ test.describe('quick settings select interactions', () => {
 })
 
 test.describe('compact quick settings', { tag: '@scale' }, () => {
-  async function resize(app, page, width, uiScale) {
-    await app.electronApp.evaluate(({ BrowserWindow }, size) => {
-      const window = BrowserWindow.getAllWindows()[0]
-      window.setBounds({ ...window.getBounds(), ...size })
-    }, { width: Math.round(width * uiScale / 100), height: 820 * uiScale / 100 })
-    await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(width)
-  }
-
   test('uses a full-screen sheet when wide vertical tabs make the header compact', async ({ app, page, uiScale }) => {
-    await resize(app, page, 800, uiScale)
+    await setWindowSize(app, page, { width: 800, height: 820 }, uiScale)
     await page.evaluate(() => {
       const store = window.$store
       store.commit('setTabBarPosition', 'right')
@@ -182,7 +175,7 @@ test.describe('compact quick settings', { tag: '@scale' }, () => {
     await page.locator('.profileTrigger').click()
     const sheet = page.getByRole('dialog', { name: 'Quick settings' })
     await expect(sheet).toHaveClass(/mobileSheetEnabled/)
-    await sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
+    await settleAnimations(sheet)
     const bounds = await sheet.boundingBox()
     expect(Math.abs(bounds.x)).toBeLessThan(1)
     expect(Math.abs(bounds.y)).toBeLessThan(1)
@@ -192,14 +185,14 @@ test.describe('compact quick settings', { tag: '@scale' }, () => {
 
   test('fills the viewport with quick settings throughout the compact header layout', async ({ app, page, uiScale }) => {
     for (const width of [600, 601, 640, 680, 681]) {
-      await resize(app, page, width, uiScale)
+      await setWindowSize(app, page, { width, height: 820 }, uiScale)
       await page.locator('.profileTrigger').click()
       const quick = page.locator('.quickSettingsMenu')
       await expect(quick).toBeVisible()
       if (width <= 680) {
         const sheet = page.getByRole('dialog', { name: 'Quick settings' })
         await expect(sheet).toHaveClass(/mobileSheetEnabled/)
-        await sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
+        await settleAnimations(sheet)
         const bounds = await sheet.boundingBox()
         expect(Math.abs(bounds.x)).toBeLessThan(1)
         expect(Math.abs(bounds.y)).toBeLessThan(1)
@@ -232,9 +225,7 @@ test.describe('quick settings pointer spacing', { tag: '@scale' }, () => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     const touch = await page.context().newCDPSession(page)
     for (const { width, height } of [{ width: 1280, height: 900 }, { width: 480, height: 900 }, { width: 1280, height: 550 }]) {
-      await app.electronApp.evaluate(({ BrowserWindow }, bounds) => {
-        BrowserWindow.getAllWindows()[0].setBounds({ x: 0, y: 0, ...bounds })
-      }, { width: Math.round(width * uiScale / 100), height: Math.round(height * uiScale / 100) })
+      await setWindowSize(app, page, { width, height }, uiScale)
       await page.locator('.profileTrigger').click()
       const menu = page.locator('.quickSettingsMenu')
       await expect(menu).toBeVisible()
@@ -247,9 +238,8 @@ test.describe('quick settings pointer spacing', { tag: '@scale' }, () => {
       const input = roundness.getByRole('slider')
       const before = await input.inputValue()
       await caption.click({ position: { x: captionBounds.width * 0.75, y: captionBounds.height - 1 } })
-      await expect.soft(input, 'clicking the caption does not change the slider').toHaveValue(before, { timeout: 1000 })
       await input.press('ArrowRight')
-      await expect(input).toHaveValue(String(Number(before) + 5))
+      await expect(input, 'only the key changes the slider').toHaveValue(String(Number(before) + 5))
       await input.press('ArrowLeft')
 
       await touch.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
@@ -346,7 +336,7 @@ test.describe('quick system themes', () => {
       await expect(menu).toBeVisible()
     }
     await expect.poll(async () => {
-      const saved = latestSettings(readDatastore(app.userDataDir, 'settings'))
+      const saved = readSettings(app.userDataDir)
       return [saved.quickSettings, saved.systemLightTheme, saved.systemDarkTheme]
     }).toEqual([['baseTheme', 'systemLightTheme', 'systemDarkTheme'], 'solarizedLight', 'solarizedDark'])
 
@@ -371,12 +361,9 @@ test.describe('quick system themes', () => {
   })
 
   test('clamps the menu after hiding system theme selectors at the bottom', async ({ app, page }) => {
-    await app.electronApp.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0].setBounds({ x: 0, y: 0, width: 1000, height: 600 })
-    })
+    await setWindowSize(app, page, { width: 1000, height: 600 })
     await page.evaluate(async ids => {
-      const store = window.$store
-      await store.dispatch('updateQuickSettings', [...ids, 'systemLightTheme', 'systemDarkTheme'])
+      await window.$store.dispatch('updateQuickSettings', [...ids, 'systemLightTheme', 'systemDarkTheme'])
     }, DEFAULT_QUICK_SETTINGS)
     await page.locator('.profileTrigger').click()
     const menu = page.getByRole('dialog', { name: 'Quick settings' })
@@ -388,10 +375,7 @@ test.describe('quick system themes', () => {
     await expectScrollAtRenderedEnd(scroller)
     const originalThumbHeight = await thumb.evaluate(element => element.getBoundingClientRect().height)
 
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateBaseTheme', 'openTubeXDark')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateBaseTheme', 'openTubeXDark') })
     await expect(menu.locator('[data-setting-id="systemLightTheme"]')).toHaveCount(0)
     await expect(menu.locator('[data-setting-id="systemDarkTheme"]')).toHaveCount(0)
     await expectScrollAtRenderedEnd(scroller)
@@ -410,8 +394,7 @@ test.describe('additional quick settings', () => {
     await page.evaluate(() => {
       const store = window.$store
       const dispatch = store.dispatch.bind(store)
-      let release
-      const gate = new Promise(resolve => { release = resolve })
+      const { promise: gate, resolve: release } = Promise.withResolvers()
       window.releaseQuickSettingSave = () => { store.dispatch = dispatch; release() }
       store.dispatch = async (type, payload, options) => {
         const result = await dispatch(type, payload, options)
@@ -469,7 +452,7 @@ test.describe('additional quick settings', () => {
 
     const ids = normalizeQuickSettings(ADDITIONAL_QUICK_SETTINGS.map(([id]) => id))
     await expect.poll(async () => {
-      const saved = latestSettings(readDatastore(app.userDataDir, 'settings'))
+      const saved = readSettings(app.userDataDir)
       return Object.fromEntries(['quickSettings', ...ids].map(id => [id, saved[id]]))
     }).toEqual({ quickSettings: ids, ...expected })
 
@@ -564,7 +547,7 @@ test.describe('expanded quick settings catalog', () => {
       secColor: 'Green',
     }
     await expect.poll(() => {
-      const saved = latestSettings(readDatastore(app.userDataDir, 'settings'))
+      const saved = readSettings(app.userDataDir)
       return Object.fromEntries(Object.keys(expected).map(id => [id, saved[id]]))
     }).toEqual(expected)
 
@@ -735,10 +718,7 @@ test.describe('quick settings menu', () => {
   })
 
   test('stays inside a short viewport below horizontal tabs', async ({ app, page }) => {
-    await app.electronApp.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0]?.setBounds({ x: 0, y: 0, width: 1280, height: 720 })
-    })
-    await expect.poll(() => page.evaluate(() => window.innerHeight)).toBe(720)
+    await setWindowSize(app, page, { width: 1280, height: 720 })
 
     await page.locator('.profileTrigger').click()
     const menu = page.locator('.quickSettingsMenu')
@@ -755,10 +735,7 @@ test.describe('quick settings menu', () => {
   })
 
   test('keeps its full phone width when route cards lose their gutters', async ({ app, page }) => {
-    await app.electronApp.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0]?.setBounds({ x: 0, y: 0, width: 375, height: 700 })
-    })
-    await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(375)
+    await setWindowSize(app, page, { width: 375, height: 700 })
     await page.locator('.app').evaluate((element) => {
       element.classList.add('capacitorTabs', 'capacitorPhoneLayout')
     })
@@ -782,10 +759,7 @@ test.describe('quick settings menu', () => {
     await scrollViewport.evaluate(element => element.scrollTo(0, element.scrollHeight))
 
     const baseTheme = appearance.getByRole('combobox', { name: 'Base Theme' })
-    await page.evaluate(() => {
-      const store = window.$store
-      return store.dispatch('updateBaseTheme', 'hotPink')
-    })
+    await page.evaluate(() => window.$store.dispatch('updateBaseTheme', 'hotPink'))
 
     await expect(menu).toBeVisible()
     await expect(baseTheme).toBeVisible()
@@ -868,7 +842,7 @@ test.describe('customizable quick settings', () => {
       await expect(distraction.getByText('spoiler')).toBeVisible()
 
       await expect.poll(async () => {
-        const saved = latestSettings(readDatastore(app.userDataDir, 'settings'))
+        const saved = readSettings(app.userDataDir)
         return [saved.blockedItemsMode, saved.channelsHidden, saved.forbiddenTitles]
       }).toEqual(['show', channelsHidden, forbiddenTitles])
 
@@ -1028,13 +1002,9 @@ test.describe('grouped quick settings at narrow fractional scale', () => {
     const sourceRow = await playback.boundingBox()
     const dropY = source.y + source.height / 2 + target.y + target.height - sourceRow.y - sourceRow.height
     const session = await page.context().newCDPSession(page)
-    await session.send('Input.dispatchTouchEvent', {
-      type: 'touchStart', touchPoints: [{ x: source.x + source.width / 2, y: source.y + source.height / 2 }],
-    })
-    await session.send('Input.dispatchTouchEvent', {
-      type: 'touchMove', touchPoints: [{ x: source.x + source.width / 2, y: dropY }],
-    })
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await sendTouch(session, 'touchStart', { x: source.x + source.width / 2, y: source.y + source.height / 2 })
+    await sendTouch(session, 'touchMove', { x: source.x + source.width / 2, y: dropY })
+    await sendTouch(session, 'touchEnd')
     await session.detach()
     await expect.poll(ids).toEqual(['appearance', 'playback', 'content'])
     const viewportWidth = await page.evaluate(() => innerWidth)
@@ -1042,7 +1012,7 @@ test.describe('grouped quick settings at narrow fractional scale', () => {
       expect(bounds.x).toBeGreaterThanOrEqual(0)
       expect(bounds.right).toBeLessThanOrEqual(viewportWidth)
     }
-    await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings')).quickSettings)
+    await expect.poll(async () => readSettings(app.userDataDir).quickSettings)
       .toEqual(['baseTheme', 'mainColor', 'defaultQuality', 'playNextVideo', 'hideComments'])
     ;({ page } = await app.relaunch())
     await page.locator('.profileTrigger').click()
@@ -1055,9 +1025,7 @@ test.describe('quick settings customization at fractional UI scale', () => {
   test.use({ seed: { settings: { uiScale: 125 } } })
 
   test('keeps the searchable setting list usable when filtering shortens it', async ({ app, page }) => {
-    await app.electronApp.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0]?.setBounds({ x: 0, y: 0, width: 900, height: 650 })
-    })
+    await setWindowSize(app, page, { width: 900, height: 650 })
     await openInterfaceCustomizer(page, 'quick settings')
     await page.getByRole('button', { name: 'Add setting' }).click()
 

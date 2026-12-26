@@ -34,10 +34,3 @@ export async function mockMusicMediaType(app, page, musicVideoType) {
     })
   })
 }
-
-export async function setWindowWidth(app, width) {
-  await app.electronApp.evaluate(({ BrowserWindow }, targetWidth) => {
-    const browserWindow = BrowserWindow.getAllWindows()[0]
-    browserWindow.setBounds({ ...browserWindow.getBounds(), width: targetWidth })
-  }, width)
-}

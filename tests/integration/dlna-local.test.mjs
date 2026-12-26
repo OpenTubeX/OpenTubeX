@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import { createSocket } from 'node:dgram'
 import { createServer } from 'node:http'
 import test from 'node:test'
 
 import { discoverDlnaDevices, startDlnaCast, stopDlnaCast } from '../../src/main/dlnaCast.js'
 
-const DEVICE_NAME = 'OpenTubeX local DLNA test renderer'
+// Discovery also finds the renderers of other runs in this network
+const DEVICE_NAME = `OpenTubeX local DLNA test renderer ${randomUUID()}`
 const DESCRIPTION = `<?xml version="1.0"?>
 <root><device>
   <deviceType>urn:schemas-upnp-org:device:MediaRenderer:1</deviceType>
@@ -114,7 +116,7 @@ test('discovers a local renderer and plays a ranged MP4 through the proxy', { ti
     mediaUrl: `http://127.0.0.1:${upstreamPort}/video.mp4`,
     title: 'Local DLNA test',
     startSeconds: 5
-  }, {}, {}, allowLoopback)
+  }, undefined, {}, allowLoopback)
   assert.ok(cast.castId, JSON.stringify(cast))
   t.after(() => stopDlnaCast())
 
@@ -126,7 +128,7 @@ test('discovers a local renderer and plays a ranged MP4 through the proxy', { ti
     deviceId: device.id,
     mediaUrl: `http://127.0.0.1:${upstreamPort}/video.mp4`,
     title: 'Another window'
-  }, {}, {}, allowLoopback)
+  }, undefined, {}, allowLoopback)
   assert.match(secondCast.error ?? '', /already casting/i)
   assert.equal(await stopDlnaCast(42, cast.castId), true)
   assert.deepEqual(actions, ['SetAVTransportURI', 'Play', 'Seek', 'Stop'])
@@ -136,7 +138,7 @@ test('discovers a local renderer and plays a ranged MP4 through the proxy', { ti
     deviceId: device.id,
     mediaUrl: `http://127.0.0.1:${upstreamPort}/video.mp4`,
     title: 'Failed Play'
-  }, {}, {}, allowLoopback)
+  }, undefined, {}, allowLoopback)
   assert.match(failedCast.error ?? '', /Play failed with HTTP 500/)
   assert.deepEqual(actions.slice(-3), ['SetAVTransportURI', 'Play', 'Stop'])
 })

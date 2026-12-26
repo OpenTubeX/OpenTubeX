@@ -1,42 +1,20 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
-import { reactive, toRaw } from 'vue'
+import { reactive } from 'vue'
 import { strToU8, zipSync } from 'fflate'
 
-import { DEFAULT_CHANNEL_AVATAR, UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, normalizeChannelAvatar, enrichSyncVideo, mergeHistory, mergeIds as mergeSyncIds, videoToRemote as syncVideoToRemote } from '../../src/renderer/helpers/sync-history-merge.js'
+import { UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, mergeHistory, videoToRemote as syncVideoToRemote } from '../../src/renderer/helpers/sync-history-merge.js'
 import { createEmptySyncDocument, EncryptedSyncAdapter } from '../../src/renderer/helpers/sync-server-privacy.js'
 import { forEachSelectedTakeoutZipEntry, parseTakeoutPlaylistCsv } from '../../src/renderer/helpers/youtube-takeout-zip.js'
-import { isPlaylistSortOrder } from '../../src/renderer/helpers/playlists.js'
 import { historyToRemote as releasedHistoryToRemote, syncPlaylists as syncReleasedPlaylists } from '../helpers/released-sync-playlists.mjs'
-import { isExternalMediaHistoryId, isValidExternalMediaId } from '../../src/renderer/helpers/externalMediaHistory.js'
+import { loadSyncServer } from '../helpers/sync-server.mjs'
 
-const source = await readFile(new URL('../../src/renderer/helpers/sync-server.js', import.meta.url), 'utf8')
-const context = vm.createContext({
-  toRaw,
-  DEFAULT_CHANNEL_AVATAR,
-  UNKNOWN_SYNC_UPLOADER_ID,
-  uploaderToLocal,
-  normalizeChannelAvatar,
-  enrichSyncVideo,
-  mergeSyncIds,
-  syncVideoToRemote,
-  isPlaylistSortOrder,
-  isExternalMediaHistoryId,
-  isValidExternalMediaId,
-  generateRandomUniqueId: randomUUID,
-  deepCopy: value => JSON.parse(JSON.stringify(value)),
+const context = await loadSyncServer({
   normalizePlaylistThumbnail: async value => {
     if (['data:image/png;base64,AAAA', 'data:image/gif;base64,AAAA'].includes(value)) throw new Error('Invalid image')
     return value
   },
 })
-vm.runInContext(source
-  .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-  .replace(/^export \{[\s\S]*?\}\n/gm, '')
-  .replace(/^export (?=(async )?(function|class|const))/gm, ''), context)
 
 function createStore(playlists = []) {
   const state = reactive({ playlists: { playlists } })

@@ -4,9 +4,9 @@ import path from 'node:path'
 
 import { test, expect, repoRoot, crashDumpsDir } from '../../helpers/app.mjs'
 
-for (const { format, portableExecutable = null, failures = 0, rejectWithFalse = false, restartRequested = false } of [
+for (const { format, failures = 0, restartRequested = false } of [
   { format: 'ordinary executables' },
-  { format: 'a transient scheduling rejection', failures: 1, rejectWithFalse: true },
+  { format: 'a transient scheduling rejection', failures: 1 },
   { format: 'an already requested app restart', restartRequested: true }
 ]) {
   test(`reopening during shutdown queues one relaunch for ${format}`, async ({ app }) => {
@@ -14,9 +14,8 @@ for (const { format, portableExecutable = null, failures = 0, rejectWithFalse = 
       executablePath: process.execPath,
       startupArgs: process.argv.slice(1)
     }))
-    await app.electronApp.evaluate(({ app, BrowserWindow, ipcMain }, { portableExecutable, failures, rejectWithFalse, restartRequested }) => {
-      if (portableExecutable) process.env.PORTABLE_EXECUTABLE_FILE = portableExecutable
-      else delete process.env.PORTABLE_EXECUTABLE_FILE
+    await app.electronApp.evaluate(({ app, BrowserWindow, ipcMain }, { failures, restartRequested }) => {
+      delete process.env.PORTABLE_EXECUTABLE_FILE
       // Keep the real shutdown sequence alive after its windows close.
       globalThis.holdQuitForRelaunchTest = event => event.preventDefault()
       app.on('will-quit', globalThis.holdQuitForRelaunchTest)
@@ -31,17 +30,14 @@ for (const { format, portableExecutable = null, failures = 0, rejectWithFalse = 
       app.on('second-instance', globalThis.recordCommandLineForRelaunchTest)
       app.relaunch = options => {
         globalThis.relaunchAttempts++
-        if (globalThis.relaunchAttempts <= failures) {
-          if (rejectWithFalse) return false
-          throw new Error('Simulated relaunch scheduling failure')
-        }
+        if (globalThis.relaunchAttempts <= failures) return false
         globalThis.relaunchRequests.push(options)
         return true
       }
       // Only OpenTubeX pages may request a restart
       if (restartRequested) ipcMain.emit('relaunch-request', { senderFrame: BrowserWindow.getAllWindows()[0].webContents.mainFrame })
       else app.quit()
-    }, { portableExecutable, failures, rejectWithFalse, restartRequested })
+    }, { failures, restartRequested })
 
     try {
       await expect.poll(() => app.electronApp.evaluate(({ BrowserWindow }) => (
@@ -51,9 +47,7 @@ for (const { format, portableExecutable = null, failures = 0, rejectWithFalse = 
       const args = [path.join(repoRoot, 'dist-e2e', 'main.js'), '--new-window', 'opentubex://https://www.youtube.com/watch?v=test', '--ozone-platform=x11']
       // Match Playwright's Linux launch setup on runners restricting the sandbox.
       if (process.platform === 'linux') args.push('--no-sandbox')
-      const successfulLaunch = failures === 2 ? 1 : 0
-      const launchCount = successfulLaunch + 2
-      for (let attempt = 0; attempt < launchCount; attempt++) {
+      for (let attempt = 0; attempt < 2; attempt++) {
         const env = { ...process.env, OPENTUBEX_E2E_USER_DATA_DIR: app.userDataDir, OPENTUBEX_E2E_CRASH_DUMPS_DIR: crashDumpsDir() }
         delete env.ELECTRON_RUN_AS_NODE
         delete env.WAYLAND_DISPLAY
@@ -73,15 +67,13 @@ for (const { format, portableExecutable = null, failures = 0, rejectWithFalse = 
 
       await expect.poll(() => app.electronApp.evaluate(() => globalThis.relaunchRequests.length)).toBe(1)
       const commandLines = await app.electronApp.evaluate(() => globalThis.relaunchCommandLines)
-      expect(commandLines).toHaveLength(launchCount)
+      expect(commandLines).toHaveLength(2)
       // Electron may add switches; forward the received arguments exactly.
       expect(await app.electronApp.evaluate(() => globalThis.relaunchRequests[0])).toEqual({
-        args: restartRequested && failures === 0 ? startupArgs : commandLines[successfulLaunch].slice(1),
-        execPath: portableExecutable || executablePath
+        args: restartRequested && failures === 0 ? startupArgs : commandLines[0].slice(1),
+        execPath: executablePath
       })
-      expect(await app.electronApp.evaluate(() => globalThis.relaunchAttemptsPerLaunch)).toEqual(
-        failures === 2 ? [2, 3, 3] : [failures + 1, failures + 1]
-      )
+      expect(await app.electronApp.evaluate(() => globalThis.relaunchAttemptsPerLaunch)).toEqual([failures + 1, failures + 1])
       expect(await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(0)
     } finally {
       await app.electronApp.evaluate(({ app }) => {

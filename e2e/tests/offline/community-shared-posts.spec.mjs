@@ -1,4 +1,4 @@
-import { test, expect, goTo, latestSettings, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goTo, readSettings, mainProfile } from '../../helpers/app.mjs'
 
 const now = Date.now()
 const SHARER_ID = 'UCGg-UqjRgzhYDPJMr-9HXCg'
@@ -47,13 +47,7 @@ test.describe('shared community posts', () => {
         useRssFeeds: false,
         listType: 'list'
       },
-      profiles: [{
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [{ id: SHARER_ID, name: 'Creator Insider', thumbnail: '' }]
-      }],
+      profiles: [mainProfile([{ id: SHARER_ID, name: 'Creator Insider', thumbnail: '' }])],
       subscriptionCache: [{
         _id: SHARER_ID,
         communityPosts: [
@@ -72,7 +66,7 @@ test.describe('shared community posts', () => {
     await expect(original.locator('img.communityThumbnail')).toBeVisible()
     await original.locator('.authorNameLink').click({ button: 'right' })
     await page.getByRole('menuitem', { name: 'Pin to Navigation', exact: true }).click()
-    await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).pinnedChannels).toEqual([{
+    await expect.poll(() => readSettings(app.userDataDir).pinnedChannels).toEqual([{
       id: ORIGINAL_AUTHOR_ID,
       name: originalPost.author,
       thumbnail: originalPost.authorThumbnails[0].url

@@ -17,7 +17,7 @@ import {
   getPlaybackRatePresets,
 } from '../../../helpers/player/playbackRates'
 import { hasCoarsePointer, hasTouchScreen } from '../../../helpers/touchScreen'
-import { isMobilePlayer } from './useMobileFullscreenGestures'
+import { isMobilePlayer } from '../../../helpers/mobilePlayer'
 
 const TrackLabelFormat = shaka.ui.Overlay.TrackLabelFormat
 

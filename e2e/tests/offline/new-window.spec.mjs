@@ -147,10 +147,17 @@ test.describe('multi-tab window close confirmation', () => {
       BrowserWindow.fromId(id)?.close()
     }, windowId)
     await closed
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getConfirmCloseWindowWithMultipleTabs
-    })).toBe(false)
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getConfirmCloseWindowWithMultipleTabs)).toBe(false)
+  })
+
+  /** Holds the close confirmations, whose messages and resolvers the main process records. */
+  const holdCloseDialogs = app => app.electronApp.evaluate(({ dialog }) => {
+    globalThis.windowCloseDialogMessages = []
+    globalThis.windowCloseDialogResolvers = []
+    dialog.showMessageBox = async (_window, options) => new Promise(resolve => {
+      globalThis.windowCloseDialogMessages.push(options.message)
+      globalThis.windowCloseDialogResolvers.push(response => resolve({ response }))
+    })
   })
 
   test.describe('with app close confirmation enabled', () => {
@@ -166,14 +173,7 @@ test.describe('multi-tab window close confirmation', () => {
     test('preserves the session if the window becomes last while confirming', async ({ app, page }) => {
       const { newWindow, windowId, primaryWindowId } = await openSecondWindowWithTwoTabs(app, page)
 
-      await app.electronApp.evaluate(({ dialog }) => {
-        globalThis.windowCloseDialogMessages = []
-        globalThis.windowCloseDialogResolvers = []
-        dialog.showMessageBox = async (_window, options) => new Promise(resolve => {
-          globalThis.windowCloseDialogMessages.push(options.message)
-          globalThis.windowCloseDialogResolvers.push(response => resolve({ response }))
-        })
-      })
+      await holdCloseDialogs(app)
 
       await app.electronApp.evaluate(({ BrowserWindow }, id) => BrowserWindow.fromId(id)?.close(), windowId)
       await expect.poll(() => app.electronApp.evaluate(() => globalThis.windowCloseDialogMessages)).toEqual([
@@ -194,28 +194,13 @@ test.describe('multi-tab window close confirmation', () => {
       await app.electronApp.evaluate(() => globalThis.windowCloseDialogResolvers[1](0))
       await secondaryClosed
 
-      await expect.poll(async () => {
-        const contents = readDatastore(app.userDataDir, 'tab-session')
-        const sessions = new Map()
-        for (const record of contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))) {
-          if (record.$$deleted) sessions.delete(record._id)
-          else if (record.value) sessions.set(record._id, record.value)
-        }
-        return [...sessions.values()].some(session => session.tabs.length === 2)
-      }).toBe(true)
+      await expect.poll(() => readDatastore(app.userDataDir, 'tab-session').some(record => record.value?.tabs?.length === 2)).toBe(true)
     })
 
     for (const source of ['tab bar', 'context menu']) {
       test(`confirms quitting when a ${source} close becomes the last window while confirming`, async ({ app, page }) => {
         const { newWindow, primaryWindowId } = await openSecondWindowWithTwoTabs(app, page)
-        await app.electronApp.evaluate(({ dialog }) => {
-          globalThis.windowCloseDialogMessages = []
-          globalThis.windowCloseDialogResolvers = []
-          dialog.showMessageBox = async (_window, options) => new Promise(resolve => {
-            globalThis.windowCloseDialogMessages.push(options.message)
-            globalThis.windowCloseDialogResolvers.push(response => resolve({ response }))
-          })
-        })
+        await holdCloseDialogs(app)
 
         if (source === 'tab bar') {
           // The renderer's call stays pending while the confirmation is open.

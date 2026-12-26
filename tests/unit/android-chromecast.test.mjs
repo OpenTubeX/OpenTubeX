@@ -82,6 +82,17 @@ const handoff = {
   captionIndex: 0
 }
 
+/** Casts `handoff` with these changes until the test ends. */
+async function cast(t, changes) {
+  const fixture = nativeFixture()
+  const api = createMobileChromecast(fixture.native, { acquire() { return () => {} } })
+  await api.discover()
+  const result = await api.start(() => ({ ...handoff, ...changes }))
+  t.after(() => api.stop(result.castId))
+  assert.ok(result.castId, result.error)
+  return fixture
+}
+
 test('Android retains native authentication and receiver error codes', async () => {
   for (const code of ['CAST_UNTRUSTED_CERTIFICATE', 'CAST_INVALID_AUTHENTICATION', 'CAST_AUTHENTICATION_DECLINED', 'CAST_AUDIO_ONLY', 'CAST_LOAD_FAILED', 'CAST_TIMEOUT']) {
     const fixture = nativeFixture()
@@ -110,12 +121,7 @@ test('Automatic captions are cast as SRT, with WebVTT as the fallback', async ()
 })
 
 test('Android supplies playlist timing for blocking HLS reloads', async t => {
-  const fixture = nativeFixture()
-  const api = createMobileChromecast(fixture.native, { acquire() { return () => {} } })
-  await api.discover()
-  const result = await api.start(() => ({ ...handoff, captions: [], source: { url: 'https://media.test/live.m3u8', contentType: 'application/x-mpegurl' } }))
-  t.after(() => api.stop(result.castId))
-  assert.ok(result.castId, result.error)
+  const fixture = await cast(t, { captions: [], source: { url: 'https://media.test/live.m3u8', contentType: 'application/x-mpegurl' } })
   const resourceId = fixture.resources[0].id
   for (const [body, timeout] of [['#EXTM3U\nchild.m3u8', 0], ['#EXTM3U\n#EXT-X-TARGETDURATION:180\n#EXTINF:180,\nsegment.ts', 555_000]]) {
     await fixture.event('castManifest', { resourceId, requestId: 'timing', url: 'https://media.test/live.m3u8', contentType: 'application/x-mpegurl', body })
@@ -125,13 +131,8 @@ test('Android supplies playlist timing for blocking HLS reloads', async t => {
 
 test('Android registers signed HLS directory URLs directly', async t => {
   const contentType = 'application/vnd.apple.mpegurl'
-  const fixture = nativeFixture()
-  const api = createMobileChromecast(fixture.native, { acquire() { return () => {} } })
-  await api.discover()
   const url = 'https://media.test/live/?token=a%2Fb&dup=a&dup=b'
-  const result = await api.start(() => ({ ...handoff, captions: [], source: { url, contentType } }))
-  t.after(() => api.stop(result.castId))
-  assert.ok(result.castId, result.error)
+  const fixture = await cast(t, { captions: [], source: { url, contentType } })
   const root = fixture.resources[0]
   assert.equal(root.candidates[0].url, url, 'The native source must retain its signed query')
   assert.equal(root.candidates[0].template, false, 'HLS playlists must enter the native blocking-reload path')
@@ -194,11 +195,7 @@ test('Android uses the native sender and relay for handoff, captions, controls a
 })
 
 test('Android preserves DASH directory bases with queries and fragments', async t => {
-  const fixture = nativeFixture()
-  const api = createMobileChromecast(fixture.native, { acquire() { return () => {} } })
-  await api.discover()
-  const result = await api.start(() => handoff)
-  t.after(() => api.stop(result.castId))
+  const fixture = await cast(t)
   for (const base of ['https://media.test/vod/?token=a%2Fb', 'https://media.test/vod/#period']) {
     await fixture.event('castManifest', {
       requestId: 'directory',
@@ -217,11 +214,7 @@ test('Android preserves DASH directory bases with queries and fragments', async 
 })
 
 test('Android preserves DASH placeholders in segment query strings', async t => {
-  const fixture = nativeFixture()
-  const api = createMobileChromecast(fixture.native, { acquire() { return () => {} } })
-  await api.discover()
-  const result = await api.start(() => handoff)
-  t.after(() => api.stop(result.castId))
+  const fixture = await cast(t)
   await fixture.event('castManifest', {
     requestId: 'query-template',
     resourceId: 0,
@@ -238,11 +231,7 @@ for (const format of ['hls', 'dash']) {
   test(`Android retires obsolete ${format} resources after the playback window`, async t => {
     let now = 0
     t.mock.method(Date, 'now', () => now)
-    const fixture = nativeFixture()
-    const api = createMobileChromecast(fixture.native, { acquire() { return () => {} } })
-    await api.discover()
-    const result = await api.start(() => handoff)
-    t.after(() => api.stop(result.castId))
+    const fixture = await cast(t)
     const update = index => fixture.event('castManifest', {
       requestId: `refresh-${index}`,
       resourceId: 0,
@@ -276,11 +265,7 @@ for (const format of ['hls', 'dash']) {
 test('Android drops invalid atomic batches and retries their removals on a valid refresh', async t => {
   let now = 0
   t.mock.method(Date, 'now', () => now)
-  const fixture = nativeFixture()
-  const api = createMobileChromecast(fixture.native, { acquire() { return () => {} } })
-  await api.discover()
-  const result = await api.start(() => handoff)
-  t.after(() => api.stop(result.castId))
+  const fixture = await cast(t)
   const register = fixture.native.registerResources
   const attempts = []
   t.mock.method(fixture.native, 'registerResources', async options => {
@@ -317,11 +302,7 @@ test('Android drops invalid atomic batches and retries their removals on a valid
 
 for (const shared of [false, true]) {
   test(`Android queued manifests ${shared ? 'reject discarded references' : 'recover independently'} after an invalid write`, async t => {
-    const fixture = nativeFixture()
-    const api = createMobileChromecast(fixture.native, { acquire() { return () => {} } })
-    await api.discover()
-    const result = await api.start(() => handoff)
-    t.after(() => api.stop(result.castId))
+    const fixture = await cast(t)
     const register = fixture.native.registerResources
     const started = Promise.withResolvers()
     const release = Promise.withResolvers()
@@ -436,11 +417,7 @@ test('native disconnect and failed Android handoffs release relay listeners and 
 })
 
 test('Android rewrites DASH templates and HLS child playlists before replying to the native relay', async t => {
-  const fixture = nativeFixture()
-  const api = createMobileChromecast(fixture.native, { acquire() { return () => {} } })
-  await api.discover()
-  const result = await api.start(() => handoff)
-  t.after(() => api.stop(result.castId))
+  const fixture = await cast(t)
   const root = fixture.resources.find(resource => resource.contentType === 'application/dash+xml')
   await fixture.event('castManifest', {
     requestId: 'dash',

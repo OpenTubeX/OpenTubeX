@@ -1,4 +1,5 @@
 import { test, expect, goToSettingsSection, setWindowSize } from '../../helpers/app.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 test.use({ seed: { settings: { thumbnailSize: 100, fetchSubscriptionsAutomatically: false } } })
 
@@ -11,14 +12,16 @@ test('touch sliders allow scrolling without changing settings', { tag: '@scale' 
   await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true })
   async function gesture(dx, dy) {
     await slider.evaluate(element => element.scrollIntoView({ block: 'center' }))
+    // The scroll of the gesture before can still be running, so wait until the slider stays in place.
+    await slider.click({ trial: true })
     const bounds = await slider.boundingBox()
     const x = bounds.x + bounds.width * 0.2
     const y = bounds.y + bounds.height / 2
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+    await sendTouch(cdp, 'touchStart', { x, y })
     for (let i = 1; i <= 10; i++) {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + dx * i / 10, y: y + dy * i / 10 }] })
+      await sendTouch(cdp, 'touchMove', { x: x + dx * i / 10, y: y + dy * i / 10 })
     }
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await sendTouch(cdp, 'touchEnd')
   }
   const viewport = page.locator('.settingsContent')
   const before = await viewport.evaluate(element => element.scrollTop)

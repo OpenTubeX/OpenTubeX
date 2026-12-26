@@ -1,13 +1,10 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { DEFAULT_CUSTOM_THEME } from '../../../src/customTheme.js'
-import { test, expect, goToSettingsSection, latestSettings, setWindowSize, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goToSettingsSection, readSettings, setWindowSize } from '../../helpers/app.mjs'
 
 async function setSetting(page, name, value) {
-  await page.evaluate(async ({ name, value }) => {
-    const store = window.$store
-    await store.dispatch(`update${name}`, value)
-  }, { name, value })
+  await page.evaluate(async ({ name, value }) => { await window.$store.dispatch(`update${name}`, value) }, { name, value })
 }
 
 async function cachedIcon(app, fileName = 'tray-icon.png') {
@@ -34,7 +31,7 @@ test('tray icon choices persist and follow the active app palette', async ({ app
   await choices.locator('input[value="dracula"]').check()
   await expect.poll(() => cachedIcon(app)).not.toBeNull()
   const fixedIcon = await cachedIcon(app)
-  await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings')).trayIconPreset).toBe('dracula')
+  await expect.poll(async () => readSettings(app.userDataDir).trayIconPreset).toBe('dracula')
   // The default light theme, which the System Default mode shows again below.
   await setSetting(page, 'BaseTheme', 'openTubeXLight')
   await expect.poll(() => cachedIcon(app)).toBe(fixedIcon)
@@ -138,7 +135,7 @@ test('app icon choices persist and follow the active app palette', async ({ app,
   const darkIcon = await cachedIcon(app, 'app-icon.png')
   // Theme changes during startup must not reset the saved icon.
   ;({ page } = await app.relaunch())
-  await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings')).appIconPreset).toBe('theme')
+  await expect.poll(async () => readSettings(app.userDataDir).appIconPreset).toBe('theme')
   expect(await cachedIcon(app, 'app-icon.png')).toBe(darkIcon)
   await setSetting(page, 'AppIconPreset', 'default')
   await expect.poll(() => cachedIcon(app, 'app-icon.png')).toBeNull()

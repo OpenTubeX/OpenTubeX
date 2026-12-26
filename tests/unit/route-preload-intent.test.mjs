@@ -36,11 +36,10 @@ function setup(t, preload = async () => {}) {
     addEventListener: (type, listener, options) => {
       assert.deepEqual(options, { capture: true, passive: true })
       listeners.set(type, listener)
-    },
-    removeEventListener: type => listeners.delete(type)
+    }
   }
   const preloaded = []
-  const remove = installRoutePreloadIntent({
+  installRoutePreloadIntent({
     target,
     preload: (path) => {
       preloaded.push(path)
@@ -49,7 +48,7 @@ function setup(t, preload = async () => {}) {
   })
   const fire = (type, event = {}) => listeners.get(type)?.({ pointerType: 'mouse', ...event })
   const wait = (ms = ROUTE_PRELOAD_INTENT_DELAY_MS) => t.mock.timers.tick(ms)
-  return { listeners, preloaded, remove, fire, wait }
+  return { preloaded, fire, wait }
 }
 
 const videoLink = new FakeElement({ href: '#/watch/abc?timestamp=5' })

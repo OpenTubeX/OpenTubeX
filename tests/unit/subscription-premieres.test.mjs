@@ -214,8 +214,7 @@ test('polling uses the selected Invidious backend with a request timeout', async
 
 for (const change of ['cache', 'profile', 'inactive']) {
   test(`ignores a response after the ${change} changes while fetching`, async () => {
-    let finish
-    const response = new Promise(resolve => { finish = resolve })
+    const { promise: response, resolve: finish } = Promise.withResolvers()
     const { refresh, getters, writes } = await createRefresh(() => response)
     let active = true
     const pending = refresh(() => active)

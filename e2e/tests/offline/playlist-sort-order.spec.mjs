@@ -1,7 +1,8 @@
-import { chooseSelectOption, test, expect, goTo } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, goTo, YOUTUBE_ACCOUNT } from '../../helpers/app.mjs'
 import { waitForPlayback } from '../../helpers/player.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { invidiousVideo } from '../../helpers/invidious.mjs'
 
 const lastUpdatedAt = 1_700_000_000_000
 const video = (videoId, title, index) => ({
@@ -172,19 +173,7 @@ test.describe('a playlist synced from YouTube', () => {
         animationSpeed: 0,
         userPlaylistSortOrder: 'custom',
         playlistViewType: 'list',
-        youTubeAccount: {
-          credentials: {
-            access_token: 'test-access-token',
-            refresh_token: 'test-refresh-token',
-            // Far enough ahead that the sign-in is never refreshed.
-            expiry_date: '2999-01-01T00:00:00.000Z',
-            client: { client_id: 'test-client-id', client_secret: 'test-client-secret' },
-          },
-          profiles: [{ name: 'Test Channel', handle: '@testchannel', thumbnail: null, pageId: null }],
-          pageId: null,
-          channelId: 'UCtestchannel000000000000',
-          signInId: 'test-sign-in',
-        },
+        youTubeAccount: YOUTUBE_ACCOUNT,
         youTubeAccountSyncPlaylists: true,
       },
       playlists: [{
@@ -272,6 +261,18 @@ test.describe('duration fallback on watch page', () => {
   })
 })
 
+/** A video of an Invidious playlist response. */
+const playlistVideo = (index, overrides) => ({
+  type: 'video',
+  author: 'Playlist channel',
+  authorId: 'UCplaylistchannel',
+  authorUrl: '/channel/UCplaylistchannel',
+  videoThumbnails: [],
+  index,
+  liveNow: false,
+  ...overrides,
+})
+
 test.describe('a remote YouTube playlist', () => {
   test.use({
     seed: {
@@ -294,77 +295,28 @@ test.describe('a remote YouTube playlist', () => {
     await page.route('https://invidious.test/vi/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
     await page.route('https://invidious.test/ggpht/**', route => fulfillVisualFixture(route, 'avatar'))
     await page.route('https://invidious.test/api/v1/videos/**', route => route.fulfill({
-      json: {
+      json: invidiousVideo({
         title: 'Longest on page 2',
         videoId: 'remp2long00',
-        viewCount: 1,
-        paid: false,
-        subCountText: '1',
-        likeCount: 1,
-        dislikeCount: 0,
         genre: 'Education',
-        keywords: [],
         author: 'Playlist channel',
         authorId: 'UCplaylistchannel',
-        authorThumbnails: [],
-        description: '',
-        descriptionHtml: '',
-        published: 1_700_000_000,
-        recommendedVideos: [],
-        liveNow: false,
-        premiereTimestamp: 0,
-        isFamilyFriendly: true,
-        isPostLiveDvr: false,
-        isListed: true,
-        captions: [],
         lengthSeconds: 900,
-        formatStreams: [],
-        adaptiveFormats: [],
-        videoThumbnails: [],
-      },
+        videoThumbnails: []
+      }),
     }))
 
-    const page1Videos = Array.from({ length: 100 }, (_, index) => ({
-      type: 'video',
+    const page1Videos = Array.from({ length: 100 }, (_, index) => playlistVideo(index, {
       title: `Page 1 video ${String(index + 1).padStart(3, '0')}`,
       videoId: `remp1v${String(index).padStart(5, '0')}`,
-      author: 'Playlist channel',
-      authorId: 'UCplaylistchannel',
-      authorUrl: '/channel/UCplaylistchannel',
-      videoThumbnails: [],
-      index,
       lengthSeconds: 120 + index,
-      liveNow: false,
     }))
     const page2Videos = [
-      {
-        type: 'video',
-        title: 'Shortest on page 2',
-        videoId: 'remp2short0',
-        author: 'Playlist channel',
-        authorId: 'UCplaylistchannel',
-        authorUrl: '/channel/UCplaylistchannel',
-        videoThumbnails: [],
-        index: 100,
-        lengthSeconds: 30,
-        liveNow: false,
-      },
-      {
-        type: 'video',
-        title: 'Longest on page 2',
-        videoId: 'remp2long00',
-        author: 'Playlist channel',
-        authorId: 'UCplaylistchannel',
-        authorUrl: '/channel/UCplaylistchannel',
-        videoThumbnails: [],
-        index: 101,
-        lengthSeconds: 900,
-        liveNow: false,
-      },
+      playlistVideo(100, { title: 'Shortest on page 2', videoId: 'remp2short0', lengthSeconds: 30 }),
+      playlistVideo(101, { title: 'Longest on page 2', videoId: 'remp2long00', lengthSeconds: 900 }),
     ]
 
-    let releasePage2
-    const page2Released = new Promise(resolve => { releasePage2 = resolve })
+    const { promise: page2Released, resolve: releasePage2 } = Promise.withResolvers()
     await page.route(/\/api\/v1\/playlists\/remote-sort-test\?/, async route => {
       const pageNumber = Number(new URL(route.request().url()).searchParams.get('page') || 1)
       if (pageNumber !== 1) await page2Released
@@ -443,47 +395,19 @@ test.describe('a remote YouTube playlist', () => {
   test('carries the oldest first order of channel uploads to the watch page', async ({ page }) => {
     const playlistId = `UU${'u'.repeat(22)}`
     const newestFirstTitles = ['Newest upload', 'Newer upload', 'Older upload', 'Oldest upload']
-    const videos = newestFirstTitles.map((title, index) => ({
-      type: 'video',
-      title,
-      videoId: `uploads${String(index).padStart(4, '0')}`,
-      author: 'Playlist channel',
-      authorId: 'UCplaylistchannel',
-      authorUrl: '/channel/UCplaylistchannel',
-      videoThumbnails: [],
-      index,
-      lengthSeconds: 60,
-      liveNow: false,
+    const videos = newestFirstTitles.map((title, index) => playlistVideo(index, {
+      title, videoId: `uploads${String(index).padStart(4, '0')}`, lengthSeconds: 60,
     }))
     await page.route('https://invidious.test/api/v1/videos/**', route => route.fulfill({
-      json: {
+      json: invidiousVideo({
         title: 'Oldest upload',
         videoId: 'uploads0003',
-        viewCount: 1,
-        paid: false,
-        subCountText: '1',
-        likeCount: 1,
-        dislikeCount: 0,
         genre: 'Education',
-        keywords: [],
         author: 'Playlist channel',
         authorId: 'UCplaylistchannel',
-        authorThumbnails: [],
-        description: '',
-        descriptionHtml: '',
-        published: 1_700_000_000,
-        recommendedVideos: [],
-        liveNow: false,
-        premiereTimestamp: 0,
-        isFamilyFriendly: true,
-        isPostLiveDvr: false,
-        isListed: true,
-        captions: [],
         lengthSeconds: 60,
-        formatStreams: [],
-        adaptiveFormats: [],
-        videoThumbnails: [],
-      },
+        videoThumbnails: []
+      }),
     }))
     await page.route(new RegExp(`/api/v1/playlists/${playlistId}\\b`), route => route.fulfill({
       json: {

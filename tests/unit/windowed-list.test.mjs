@@ -7,18 +7,47 @@ function row(members) {
   return { checkVisibility: () => true, closest: () => null, ...members }
 }
 
+/** A list window whose observers and animation frames the test runs. */
+function createWindowing(options) {
+  const observers = {}
+  const observed = { intersection: [], resize: [] }
+  const frames = new Map()
+  let lastFrame = 0
+  const Observer = kind => class {
+    constructor(callback, init) { observers[kind] = { callback, init } }
+    observe(element) { observed[kind].push(element) }
+    unobserve() {}
+    disconnect() {}
+  }
+  const windowing = createListWindow({
+    IntersectionObserver: Observer('intersection'),
+    ResizeObserver: Observer('resize'),
+    requestAnimationFrame(callback) { frames.set(++lastFrame, callback); return lastFrame },
+    cancelAnimationFrame(id) { frames.delete(id) },
+  }, options)
+  const runFrame = () => {
+    const callbacks = [...frames.values()]
+    frames.clear()
+    for (const callback of callbacks) callback()
+  }
+  return {
+    windowing,
+    frames,
+    runFrame,
+    runFrames() { while (frames.size > 0) runFrame() },
+    observed,
+    overscan: () => observers.intersection.init,
+    intersect(entries) { observers.intersection.callback(entries) },
+    resize(entries) { observers.resize.callback(entries) },
+  }
+}
+
 function fixture() {
-  let intersect, resize, nextFrame
   let mounted = true
   let protectedState = false
   let reads = 0
   const element = row({ getBoundingClientRect() { reads++; return { height: 123.5 } } })
-  const windowing = createListWindow({
-    IntersectionObserver: class { constructor(fn) { intersect = fn } observe() {} unobserve() {} disconnect() {} },
-    ResizeObserver: class { constructor(fn) { resize = fn } observe() {} unobserve() {} disconnect() {} },
-    requestAnimationFrame(fn) { nextFrame = fn; return 1 },
-    cancelAnimationFrame() { nextFrame = null },
-  })
+  const { windowing, intersect, resize, runFrame } = createWindowing()
   windowing.observe(element, {
     mount() { mounted = true },
     unmount() { mounted = false },
@@ -32,7 +61,7 @@ function fixture() {
     protect() { protectedState = true },
     far() { intersect([{ target: element, isIntersecting: false }]) },
     resize(width, height) { resize([{ target: element, contentRect: { width, height } }]) },
-    frame() { const fn = nextFrame; nextFrame = null; fn?.() },
+    frame: runFrame,
   }
 }
 
@@ -48,17 +77,9 @@ test('eviction before the first resize measurement preserves height for a later 
 })
 
 test('remeasures distant cards in bounded batches after their width changes', () => {
-  let intersect, resize
-  let nextFrameId = 0
-  const frames = new Map()
   const mounted = new Set()
   let mounts = 0
-  const windowing = createListWindow({
-    IntersectionObserver: class { constructor(fn) { intersect = fn } observe() {} unobserve() {} disconnect() {} },
-    ResizeObserver: class { constructor(fn) { resize = fn } observe() {} unobserve() {} disconnect() {} },
-    requestAnimationFrame(fn) { frames.set(++nextFrameId, fn); return nextFrameId },
-    cancelAnimationFrame(id) { frames.delete(id) },
-  })
+  const { windowing, frames, intersect, resize, runFrame } = createWindowing()
   const elements = Array.from({ length: 100 }, () => row({ getBoundingClientRect: () => ({ height: 123.5 }) }))
   for (const element of elements) {
     mounted.add(element)
@@ -68,11 +89,6 @@ test('remeasures distant cards in bounded batches after their width changes', ()
       isMounted: () => mounted.has(element),
       isProtected: () => false,
     })
-  }
-  const runFrame = () => {
-    const callbacks = [...frames.values()]
-    frames.clear()
-    for (const callback of callbacks) callback()
   }
   const entries = width => elements.map(target => ({ target, contentRect: { width, height: 123.5 } }))
   resize(entries(300))
@@ -96,15 +112,7 @@ test('remeasures distant cards in bounded batches after their width changes', ()
 })
 
 test('remeasures restyled shells in bounded batches and leaves hidden rows waiting', () => {
-  let intersect, resize
-  const frames = []
-  const windowing = createListWindow({
-    IntersectionObserver: class { constructor(fn) { intersect = fn } observe() {} unobserve() {} disconnect() {} },
-    ResizeObserver: class { constructor(fn) { resize = fn } observe() {} unobserve() {} disconnect() {} },
-    requestAnimationFrame(fn) { frames.push(fn); return frames.length },
-    cancelAnimationFrame() {},
-  })
-  const runFrame = () => { for (const callback of frames.splice(0)) callback() }
+  const { windowing, frames, intersect, resize, runFrame, runFrames } = createWindowing()
 
   let rowHeight = 100
   let mounts = 0
@@ -136,7 +144,7 @@ test('remeasures restyled shells in bounded batches and leaves hidden rows waiti
   for (const handle of handles) handle.remeasure()
   assert.equal(mounts, 0, 'restyling must not remount the whole list synchronously')
   let frameCount = 0
-  while (frames.length > 0 && frameCount < 1000) {
+  while (frames.size > 0 && frameCount < 1000) {
     const before = mounts
     runFrame()
     frameCount++
@@ -147,21 +155,13 @@ test('remeasures restyled shells in bounded batches and leaves hidden rows waiti
   assert.ok(elements.slice(0, -1).every(element => shellHeights.get(element) === 60 && !mounted.get(element)))
 
   resize([{ target: hidden, contentRect: { width: 300, height: 60 } }])
-  while (frames.length > 0) runFrame()
+  runFrames()
   assert.equal(shellHeights.get(hidden), 60)
   windowing.disconnect()
 })
 
 test('remeasures every cell of a grid row in the same frame', () => {
-  let intersect, resize
-  const frames = []
-  const windowing = createListWindow({
-    IntersectionObserver: class { constructor(fn) { intersect = fn } observe() {} unobserve() {} disconnect() {} },
-    ResizeObserver: class { constructor(fn) { resize = fn } observe() {} unobserve() {} disconnect() {} },
-    requestAnimationFrame(fn) { frames.push(fn); return frames.length },
-    cancelAnimationFrame() {},
-  })
-  const runFrame = () => { for (const callback of frames.splice(0)) callback() }
+  const { windowing, frames, intersect, resize, runFrame } = createWindowing()
 
   const columns = 4
   let cardHeight = 100
@@ -194,22 +194,13 @@ test('remeasures every cell of a grid row in the same frame', () => {
   // A smaller font size shrinks every card without resizing the grid.
   cardHeight = 70
   for (const handle of handles) handle.remeasure()
-  for (let frameCount = 0; frames.length > 0 && frameCount < 1000; frameCount++) runFrame()
+  for (let frameCount = 0; frames.size > 0 && frameCount < 1000; frameCount++) runFrame()
   assert.ok(elements.every(element => shellHeights.get(element) === 70 && !mounted.get(element)))
   windowing.disconnect()
 })
 
 test('keeps remeasuring shells when the list hides during a remeasure', () => {
-  let intersect, resize
-  const frames = []
-  const windowing = createListWindow({
-    IntersectionObserver: class { constructor(fn) { intersect = fn } observe() {} unobserve() {} disconnect() {} },
-    ResizeObserver: class { constructor(fn) { resize = fn } observe() {} unobserve() {} disconnect() {} },
-    requestAnimationFrame(fn) { frames.push(fn); return frames.length },
-    cancelAnimationFrame() {},
-  })
-  const runFrame = () => { for (const callback of frames.splice(0)) callback() }
-  const runFrames = () => { while (frames.length) runFrame() }
+  const { windowing, intersect, resize, runFrame, runFrames } = createWindowing()
 
   let rowHeight = 100
   let hidden = false
@@ -285,30 +276,18 @@ function fakeViewport() {
 }
 
 test('extends the overscan into nested scrollers only for nested windows', () => {
-  const options = []
-  const create = nested => createListWindow({
-    IntersectionObserver: class { constructor(_fn, opts) { options.push(opts) } observe() {} unobserve() {} disconnect() {} },
-    ResizeObserver: class { observe() {} unobserve() {} disconnect() {} },
-    requestAnimationFrame: () => 1,
-    cancelAnimationFrame() {},
-  }, { nested, viewport: fakeViewport() })
-  create(false).disconnect()
-  create(true).disconnect()
-  assert.equal(options[0].scrollMargin, undefined)
-  assert.equal(options[1].scrollMargin, options[1].rootMargin)
+  const overscan = (nested) => {
+    const { windowing, overscan } = createWindowing({ nested, viewport: fakeViewport() })
+    windowing.disconnect()
+    return overscan()
+  }
+  assert.equal(overscan(false).scrollMargin, undefined)
+  assert.equal(overscan(true).scrollMargin, overscan(true).rootMargin)
 })
 
 test('remeasures nested shells only when a height-only resize restyles mounted rows', () => {
-  let intersect, resize
-  const frames = []
   const viewport = fakeViewport()
-  const windowing = createListWindow({
-    IntersectionObserver: class { constructor(fn) { intersect = fn } observe() {} unobserve() {} disconnect() {} },
-    ResizeObserver: class { constructor(fn) { resize = fn } observe() {} unobserve() {} disconnect() {} },
-    requestAnimationFrame(fn) { frames.push(fn); return frames.length },
-    cancelAnimationFrame() {},
-  }, { nested: true, viewport })
-  const runFrames = () => { while (frames.length) frames.shift()() }
+  const { windowing, intersect, resize, runFrames } = createWindowing({ nested: true, viewport })
 
   let rowHeight = 100
   const mounted = new Map()
@@ -347,16 +326,7 @@ test('remeasures nested shells only when a height-only resize restyles mounted r
 })
 
 test('suspended rows hold their content and catch up with fresh observations once resumed', () => {
-  let intersect, resize
-  const frames = []
-  const observed = { intersection: [], resize: [] }
-  const windowing = createListWindow({
-    IntersectionObserver: class { constructor(fn) { intersect = fn } observe(element) { observed.intersection.push(element) } unobserve() {} disconnect() {} },
-    ResizeObserver: class { constructor(fn) { resize = fn } observe(element) { observed.resize.push(element) } unobserve() {} disconnect() {} },
-    requestAnimationFrame(fn) { frames.push(fn); return frames.length },
-    cancelAnimationFrame() {},
-  })
-  const runFrames = () => { while (frames.length > 0) for (const callback of frames.splice(0)) callback() }
+  const { windowing, observed, intersect, resize, runFrames } = createWindowing()
   let mounts = 0
   let unmounts = 0
   const mounted = new Map()
@@ -427,16 +397,7 @@ test('suspended rows hold their content and catch up with fresh observations onc
 })
 
 test('held rows stay as they are while the page moves and catch up with fresh observations once released', () => {
-  let intersect, resize
-  const frames = []
-  const observed = []
-  const windowing = createListWindow({
-    IntersectionObserver: class { constructor(fn) { intersect = fn } observe(element) { observed.push(element) } unobserve() {} disconnect() {} },
-    ResizeObserver: class { constructor(fn) { resize = fn } observe() {} unobserve() {} disconnect() {} },
-    requestAnimationFrame(fn) { frames.push(fn); return frames.length },
-    cancelAnimationFrame() {},
-  })
-  const runFrames = () => { while (frames.length > 0) for (const callback of frames.splice(0)) callback() }
+  const { windowing, observed, intersect, resize, runFrames } = createWindowing()
   let mounts = 0
   let unmounts = 0
   const mounted = new Map()
@@ -468,10 +429,10 @@ test('held rows stay as they are while the page moves and catch up with fresh ob
 
   // The page is back in place: only the rows that changed meanwhile are
   // observed anew, and they report where the page left them.
-  observed.length = 0
+  observed.intersection.length = 0
   release()
   release()
-  assert.deepEqual(new Set(observed), new Set([near, far, released]))
+  assert.deepEqual(new Set(observed.intersection), new Set([near, far, released]))
   intersect([{ target: near, isIntersecting: true }, { target: far, isIntersecting: false }, { target: released, isIntersecting: true }])
   runFrames()
   assert.deepEqual({ mounts, unmounts }, { mounts: 0, unmounts: 0 })
@@ -499,10 +460,8 @@ test('held rows stay as they are while the page moves and catch up with fresh ob
 })
 
 test('caches hidden parent visibility across siblings in a release or intersection batch', () => {
-  let intersect
   let parentChecks = 0
   let childChecks = 0
-  const frames = []
   const parent = {
     closest: () => null,
     checkVisibility() {
@@ -518,12 +477,7 @@ test('caches hidden parent visibility across siblings in a release or intersecti
     },
     getBoundingClientRect: () => ({ height: 100 }),
   }))
-  const windowing = createListWindow({
-    IntersectionObserver: class { constructor(fn) { intersect = fn } observe() {} unobserve() {} disconnect() {} },
-    ResizeObserver: class { observe() {} unobserve() {} disconnect() {} },
-    requestAnimationFrame(fn) { frames.push(fn); return frames.length },
-    cancelAnimationFrame() {},
-  })
+  const { windowing, intersect } = createWindowing()
   for (const element of elements) {
     windowing.observe(element, {
       mount() {},

@@ -12,8 +12,7 @@ vm.runInNewContext(castSource, { shaka, goog: { provide() {}, require() {} } })
 
 async function createPlayer() {
   let finishPlayer
-  let beganDestroy
-  const destroying = new Promise(resolve => { beganDestroy = resolve })
+  const { promise: destroying, resolve: beganDestroy } = Promise.withResolvers()
   const calls = []
   const cast = Object.assign(Object.create(shaka.cast.CastProxy.prototype), {
     sender_: { isCasting: () => false, destroy: async () => {} },

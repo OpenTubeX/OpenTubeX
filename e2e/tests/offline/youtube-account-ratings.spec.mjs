@@ -1,9 +1,9 @@
-import { readDatastore, test, expect, waitForAppReady } from '../../helpers/app.mjs'
+import { readDatastore, test, expect, waitForAppReady, YOUTUBE_ACCOUNT } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { loadComments, mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
 
-const ACCESS_TOKEN = 'test-access-token'
+const ACCESS_TOKEN = YOUTUBE_ACCOUNT.credentials.access_token
 // The first comment of the watch page fixture
 const COMMENT_ID = 'UgzuC3zzpRZkjc5Qzsd4AaABAg'
 
@@ -12,19 +12,7 @@ test.use({
     settings: {
       ...WATCH_PAGE_SEED,
       autoLoadComments: false,
-      youTubeAccount: {
-        credentials: {
-          access_token: ACCESS_TOKEN,
-          refresh_token: 'test-refresh-token',
-          // Far enough ahead that the sign-in is never refreshed.
-          expiry_date: '2999-01-01T00:00:00.000Z',
-          client: { client_id: 'test-client-id', client_secret: 'test-client-secret' }
-        },
-        profiles: [{ name: 'Test Channel', handle: '@testchannel', thumbnail: null, pageId: null }],
-        pageId: null,
-        channelId: 'UCtestchannel000000000000',
-        signInId: 'test-sign-in'
-      }
+      youTubeAccount: YOUTUBE_ACCOUNT
     }
   }
 })
@@ -63,19 +51,13 @@ test('remembers video ratings made here and reads the account\'s ratings only af
     rated.push(new URL(route.request().url()).pathname.split('/').pop())
     return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' })
   })
-  const loadComments = async () => {
-    const button = page.locator('.getCommentsTitle')
-    await button.scrollIntoViewIfNeeded()
-    await button.click()
-    await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
-  }
 
   await openMockedVideo(page)
   const like = page.locator('.likeBarContainer .rateButton.likeCount')
   await like.click()
   await expect(like).toHaveAttribute('aria-pressed', 'true')
   await expect.poll(() => rated).toEqual(['like'])
-  const savedRatings = () => readDatastore(app.userDataDir, 'account-ratings').split('\n').filter(Boolean).map(line => JSON.parse(line))
+  const savedRatings = () => readDatastore(app.userDataDir, 'account-ratings')
   await expect.poll(savedRatings).toEqual([expect.objectContaining({ kind: 'video', rating: 'LIKE' })])
 
   // The like stays after the app starts again, and nothing is read from the account.
@@ -83,7 +65,7 @@ test('remembers video ratings made here and reads the account\'s ratings only af
   await waitForAppReady(page)
   await openMockedVideo(page)
   await expect(like).toHaveAttribute('aria-pressed', 'true')
-  await loadComments()
+  await loadComments(page)
   const commentDislike = page.locator('.commentAccountAction[aria-pressed]').nth(1)
   await expect(commentDislike).toHaveAttribute('aria-pressed', 'false')
   expect(reads).toEqual([])
@@ -94,7 +76,7 @@ test('remembers video ratings made here and reads the account\'s ratings only af
   await page.reload()
   await waitForAppReady(page)
   await openMockedVideo(page)
-  await loadComments()
+  await loadComments(page)
   await expect(commentDislike).toHaveAttribute('aria-pressed', 'true')
   expect(reads.toSorted()).toEqual(['comments', 'video', 'video'])
 

@@ -1,10 +1,11 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { sel, setPlayerFullscreen, setWindowSize, test, expect } from '../../helpers/app.mjs'
+import { sel, setPlayerFullscreen, setWindowSize, test, expect, submitSearch, settleAnimations } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, watchViewHandle, openVideoAtSize } from '../../helpers/watch.mjs'
 import { DEMO_MEDIA_PATH, demoPlayerResponse, routeDemoMedia } from '../../helpers/media.mjs'
-import { WATCH_PAGE_SEED, setWindowWidth } from '../../helpers/watch-page.mjs'
+import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 test.use({ seed: { settings: WATCH_PAGE_SEED } })
 
@@ -121,17 +122,13 @@ async function swipeVertically(session, locator, distance) {
     }
     throw new Error('The list is covered')
   })
-  await session.send('Input.dispatchTouchEvent', {
-    type: 'touchStart', touchPoints: [{ x, y }]
-  })
+  await sendTouch(session, 'touchStart', { x, y })
   for (let step = 1; step <= 10; step++) {
-    await session.send('Input.dispatchTouchEvent', {
-      type: 'touchMove', touchPoints: [{ x, y: y + distance * step / 10 }]
-    })
+    await sendTouch(session, 'touchMove', { x, y: y + distance * step / 10 })
   }
   // Hold before releasing so momentum cannot race the next boundary check.
   await new Promise(resolve => setTimeout(resolve, 200))
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await sendTouch(session, 'touchEnd')
 }
 
 test('touch scrolling chains from sidebar chapters to the page (30 chapters)', { tag: '@scale' }, async ({ app, page }) => {
@@ -203,13 +200,9 @@ test('keeps metadata errors visible in family-friendly-only mode', async ({ app,
       throw new Error('VM operation timed out')
     })
   })
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateShowFamilyFriendlyOnly', true)
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateShowFamilyFriendlyOnly', true) })
 
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=4FEzLc7iBY0')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/watch?v=4FEzLc7iBY0')
 
   await expect(page).toHaveURL(/#\/watch\/4FEzLc7iBY0/)
   await expect(page.locator('.errorMessage')).toContainText('VM operation timed out')
@@ -325,7 +318,7 @@ test.describe('with many playlists', () => {
     await expect(dropdown.getByRole('option')).toHaveCount(12)
     await list.evaluate((element) => { element.scrollTop = element.scrollHeight })
     await expect.poll(() => list.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-    await dropdown.evaluate(element => Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished.catch(() => {}))))
+    await settleAnimations(dropdown, { subtree: true })
     const before = await dropdown.boundingBox()
 
     // Playlists 1, 10 and 11 fit without scrolling
@@ -342,9 +335,7 @@ test.describe('with many playlists', () => {
 })
 
 test('keeps watch metadata and comment filters inside a narrow viewport', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowWidth(app, 520)
+  await openVideoAtSize(app, page, { width: 520 })
 
   // Phones show the views and date on the Description card below the video info
   const videoInfo = page.locator('.infoArea .watchVideoInfo')
@@ -793,10 +784,7 @@ test('a background watch tab stays loading until its cached avatar is ready', as
 
 test('keeps background comment loading local to the loaded watch page', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
-  await page.evaluate(() => {
-    const store = window.$store
-    store.commit('setAutoLoadComments', false)
-  })
+  await page.evaluate(() => { window.$store.commit('setAutoLoadComments', false) })
   await openMockedVideo(page)
 
   const watchTabId = await page.locator(sel.activeTab).getAttribute('data-tab-id')
@@ -806,8 +794,7 @@ test('keeps background comment loading local to the loaded watch page', async ({
   await expect(watchTab).not.toHaveClass(/loading/)
 
   let commentRequestStarted = false
-  let releaseComments = () => {}
-  const commentsReleased = new Promise(resolve => { releaseComments = resolve })
+  const { promise: commentsReleased, resolve: releaseComments } = Promise.withResolvers()
   await page.route(/\/youtubei\/v1\/next/, async (route, request) => {
     const body = JSON.parse(request.postData() ?? '{}')
     if (!body.continuation) return route.fallback()
@@ -820,10 +807,7 @@ test('keeps background comment loading local to the loaded watch page', async ({
   try {
     await page.locator(sel.newTabButton).click()
     await expect(watchContent).toHaveAttribute('aria-hidden', 'true')
-    await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setAutoLoadComments', true)
-    })
+    await page.evaluate(() => { window.$store.commit('setAutoLoadComments', true) })
     await expect.poll(() => commentRequestStarted).toBe(true)
     await expect(watchContent.locator('.commentsArea .commentLoader')).toHaveCount(1)
     await expect(watchContent.locator('.commentsArea [data-tab-loading-indicator]')).toHaveCount(0)
@@ -848,9 +832,7 @@ test('watch toolbar settles at every card width when actions move to its More me
     await window.$store.dispatch('updateUseSponsorBlock', true)
     await window.$store.dispatch('updateEnableDownloads', false)
   })
-  await mockPlayableWatchPage(app, page, { captionTranslations: true })
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 1100, height: 850 })
+  await openVideoAtSize(app, page, { width: 1100, height: 850 }, { captionTranslations: true })
   // Sweep across the widths where the toolbar starts moving actions to its
   // More menu. Each width has to settle instead of moving them back and forth.
   const unsettledWidths = await page.locator(`${activeTab} .watchVideoInfo`).evaluate(async card => {

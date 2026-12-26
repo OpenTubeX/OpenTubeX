@@ -1,15 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { compileFunction } from 'node:vm'
-import { decryptSyncDocument, encryptSyncDocument, readSyncCollection, syncCollectionContext } from '../../src/renderer/helpers/sync-server-privacy.js'
-import { createWatchStatsHelpers } from '../helpers/sync-watch-stats.mjs'
-import { areJsonValuesEqual } from '../../src/renderer/helpers/jsonValues.js'
-import { readScopedSnapshot, scopedSyncCollection, syncScopeKey, writeScopedSnapshot } from '../../src/renderer/helpers/sync-data-scope.js'
+import { decryptSyncDocument, encryptSyncDocument, syncCollectionContext } from '../../src/renderer/helpers/sync-server-privacy.js'
+import { loadModule } from '../helpers/load-module.mjs'
+import { loadSyncStore } from '../helpers/sync-server.mjs'
 
-const helpers = createWatchStatsHelpers()
-const storeSource = readFileSync(new URL('../../src/renderer/store/modules/sync-server.js', import.meta.url), 'utf8')
-const actionSource = storeSource.slice(storeSource.indexOf('  replaceSyncWatchStatsDevice('), storeSource.indexOf('  async completeSyncServerPairing('))
+const helpers = await loadModule('src/renderer/helpers/sync-watch-stats.js')
 
 async function fixture({ sourceChanged = false, localChanged = false, conflict = false, uploadFails = false, nested = false, rootChanged = false, resetChanged = false, snapshotSavedElsewhere = null, accountReplaced = false } = {}) {
   const key = Buffer.alloc(32, 1).toString('base64')
@@ -51,6 +46,8 @@ async function fixture({ sourceChanged = false, localChanged = false, conflict =
   if (sourceChanged) remote[0].days['2026-10-01'] = 70
   const records = [{ date: '2026-10-02', seconds: localChanged ? 130 : 120 }]
   class Client {
+    constructor(url, token) { this.token = token }
+
     async getEncryptedSyncCollection(collection) {
       assert.equal(collection, 'watchStats')
       return { revision, payload: await encryptSyncDocument(remote, key, salt, syncCollectionContext(collection)) }
@@ -70,47 +67,19 @@ async function fixture({ sourceChanged = false, localChanged = false, conflict =
       return { revision: ++revision }
     }
   }
-  const bindings = {
-    ...helpers,
-    SyncServerClient: Client,
-    areJsonValuesEqual,
-    decryptSyncDocument,
-    encryptSyncDocument,
-    readSyncCollection,
-    syncCollectionContext,
-    i18n: { global: { t: key => key } },
-    ENCRYPTED_SYNC_RETRIES: 3,
-    activityAccountKey: value => JSON.stringify([value.syncServerUrl, value.syncServerUsername, value.syncServerDeviceId]),
-    assertSyncEnabled: () => {},
-    SyncServerCancelledError: Error,
-    withSyncLock: callback => callback(),
-    trackBaselineWrite: (_token, write) => write(),
-    // Another window may have replaced the account by then.
-    adoptConfirmedChange: async (_token, write) => {
-      if (accountReplaced) return false
-      await write()
-      return true
+  const { default: { actions } } = await loadSyncStore({
+    DBSettingHandlers: {
+      // Another window may have replaced the account.
+      findValue: async id => id === 'syncServerToken' && accountReplaced ? 'other-token' : settings[id],
     },
-    readSavedSettingEditTimes: async () => ({}),
-    whenSyncServerSnapshotLoaded: async () => {},
+    DBWatchStatsHandlers: { find: async () => records },
+    SyncServerClient: Client,
     // Another window's last sync reaches this one only through the catch-up.
     catchUpSyncServerSnapshot: async () => {
       if (snapshotSavedElsewhere !== null) settings.syncServerSnapshot = snapshotSavedElsewhere
     },
-    whenSyncServerUnheld: async () => {},
-    trackSyncClient: value => value,
-    releaseSyncClient: () => {},
-    collectionCache: { put: () => {} },
-    parseSnapshot: JSON.parse,
-    DBWatchStatsHandlers: { find: async () => records },
-    shownDataScope: () => null,
-    syncScopeKey,
-    scopedSyncCollection,
-    readScopedSnapshot,
-    writeScopedSnapshot,
-    savedWatchStatsReset: helpers.savedWatchStatsReset,
-  }
-  const actions = compileFunction(`return ({${actionSource}})`, Object.keys(bindings))(...Object.values(bindings))
+    i18n: { global: { t: key => key } },
+  }, { reuse: true })
   const context = {
     rootState: { settings },
     rootGetters: {},

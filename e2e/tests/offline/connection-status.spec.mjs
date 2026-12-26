@@ -1,6 +1,6 @@
 import { createServer } from 'node:http'
 
-import { test, expect, goTo, goToSettingsSection, latestSettings, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, readSettings, setOnline } from '../../helpers/app.mjs'
 import { createInternetProbe, INTERNET_CHECK_URL } from '../../../src/renderer/helpers/internetConnectivity.js'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
@@ -90,8 +90,11 @@ test.describe('full-window connection banner', () => {
     }
     await toggleFullWindow()
     await page.route(INTERNET_CHECK_URL, route => route.fulfill({ status: 204 }))
+    // The status only shows for 3 s, which a busy machine can spend on the
+    // reconnect itself, so start waiting for it first.
+    const restored = expect(banner).toHaveText('Back online')
     await page.evaluate(() => window.dispatchEvent(new Event('online')))
-    await expect(banner).toHaveText('Back online')
+    await restored
     await expect(banner).toBeHidden()
     await expect.poll(() => player.evaluate(element => Math.abs(innerHeight - element.getBoundingClientRect().bottom))).toBeLessThan(1)
   })
@@ -130,10 +133,7 @@ test('internet probe works with browser web security enabled', async ({ app }) =
 test('connection banner follows navbar coverage', { tag: '@scale' }, async ({ page }) => {
   await page.setViewportSize({ width: 480, height: 800 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.evaluate(() => {
-    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false })
-    window.dispatchEvent(new Event('offline'))
-  })
+  await setOnline(page, false)
   const banner = page.locator('.connection-status-holder')
   await expect(banner).toBeVisible()
   const bottomGap = () => banner.evaluate(element => window.innerHeight - element.getBoundingClientRect().bottom)
@@ -227,13 +227,11 @@ test('connection banner pauses requests and confirms recovery', async ({ page })
   // Electron zoom can round the viewport below the fractional layout edges.
   expect(geometry.right).toBeLessThanOrEqual(geometry.width + 1)
   expect(geometry.bottom).toBeLessThanOrEqual(geometry.height - 59)
-  await page.evaluate(() => {
-    Object.defineProperty(navigator, 'onLine', { configurable: true, value: true })
-    window.dispatchEvent(new Event('online'))
-  })
+  const restored = expect(banner).toHaveText('Back online')
+  await setOnline(page, true)
   expect(await page.evaluate(() => window.connectionTestRequests)).toEqual(Array(8).fill('restored'))
   expect(requests).toBe(8)
-  await expect(banner).toHaveText('Back online')
+  await restored
   await expect(banner).toBeHidden({ timeout: 5000 })
 })
 
@@ -316,9 +314,10 @@ test('a connected router without internet pauses requests and recovers without a
   expect(await page.evaluate(() => navigator.onLine)).toBe(true)
   expect(requests).toBe(1)
   await expect(page.locator('.toast-slot:not(.persistent-slot)')).toHaveCount(0)
+  const restored = expect(banner).toHaveText('Back online')
   reachable = true
   expect(await page.evaluate(() => window.wanRequest)).toBe('recovered')
-  await expect(banner).toHaveText('Back online')
+  await restored
   expect(requests).toBe(2)
 })
 
@@ -340,7 +339,7 @@ test.describe('internet check privacy setting', () => {
     await label.click()
     await expect(toggle).toBeChecked()
     await expect.poll(() => requests).toBe(1)
-    const saved = async () => latestSettings(readDatastore(app.userDataDir, 'settings')).internetConnectivityChecks
+    const saved = async () => readSettings(app.userDataDir).internetConnectivityChecks
     await expect.poll(saved).toBe(true)
     await label.click()
     await expect(toggle).not.toBeChecked()
@@ -349,16 +348,11 @@ test.describe('internet check privacy setting', () => {
     await goToSettingsSection(page, 'privacy')
     await expect(toggle).not.toBeChecked()
     expect(requests).toBe(1)
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, 'onLine', { configurable: true, value: false })
-      window.dispatchEvent(new Event('offline'))
-    })
+    await setOnline(page, false)
     await expect(page.locator('.connectionStatus')).toHaveText('Offline')
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, 'onLine', { configurable: true, value: true })
-      window.dispatchEvent(new Event('online'))
-    })
-    await expect(page.locator('.connectionStatus')).toHaveText('Back online')
+    const restored = expect(page.locator('.connectionStatus')).toHaveText('Back online')
+    await setOnline(page, true)
+    await restored
     expect(requests).toBe(1)
   })
 })

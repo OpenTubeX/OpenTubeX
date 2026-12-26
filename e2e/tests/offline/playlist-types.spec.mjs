@@ -1,4 +1,5 @@
 import { test, expect } from '../../helpers/app.mjs'
+import { invidiousChannel } from '../../helpers/invidious.mjs'
 
 const channelId = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 const types = [
@@ -25,19 +26,10 @@ test('playlist types render in both icon packs and Invidious channel tabs', asyn
     const tab = new URL(route.request().url()).pathname.split('/').at(-1)
     const selected = types.filter(type => tab === 'playlists' || type.tab === tab)
     return route.fulfill({
-      json: {
+      json: invidiousChannel({
         author: 'Playlist types',
         authorId: channelId,
-        authorThumbnails: [],
-        authorBanners: [],
-        description: '',
-        subCount: 0,
-        totalViews: 0,
-        joined: 0,
         tabs: ['videos', 'playlists', 'releases', 'podcasts', 'courses', 'shows'],
-        relatedChannels: [],
-        videos: [],
-        latestVideos: [],
         playlists: selected.map(type => ({
           type: 'playlist',
           title: type.title,
@@ -48,7 +40,7 @@ test('playlist types render in both icon packs and Invidious channel tabs', asyn
           videoCount: 12,
           ...(tab === 'playlists' && type.flag ? { [type.flag]: true } : {})
         }))
-      }
+      })
     })
   })
   const tab = await page.evaluate(id => window.ftElectron.tabs.create({

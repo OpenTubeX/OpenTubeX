@@ -1,6 +1,7 @@
-import { test, expect, clickInFullscreen, sel, setPlayerFullscreen } from '../../helpers/app.mjs'
+import { test, expect, clickInFullscreen, setPlayerFullscreen, submitSearch } from '../../helpers/app.mjs'
 import { findWatchComponent } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 test.use({ seed: { settings: { uiScale: 125 } } })
 
@@ -12,13 +13,10 @@ async function longPressCard(card, menu) {
     await thumbnail.click({ trial: true })
     const bounds = await thumbnail.boundingBox()
     expect(bounds, 'recommendation thumbnail must be visible before long-pressing').not.toBeNull()
-    await session.send('Input.dispatchTouchEvent', {
-      type: 'touchStart',
-      touchPoints: [{ x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }],
-    })
+    await sendTouch(session, 'touchStart', { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 })
     await expect(menu).toBeVisible()
   } finally {
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await sendTouch(session, 'touchEnd')
     await session.send('Emulation.setTouchEmulationEnabled', { enabled: false })
     await session.detach()
   }
@@ -27,8 +25,7 @@ async function longPressCard(card, menu) {
 for (const input of ['touch', 'mouse']) {
   test(`fullscreen recommendations context menu accepts ${input} input`, async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await expect(page.locator('.ftVideoPlayer')).toBeVisible()
     const watch = await page.evaluateHandle(findWatchComponent)
     await watch.evaluate(component => {

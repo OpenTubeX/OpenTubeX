@@ -1,5 +1,5 @@
-import { test, expect, setPlayerFullscreen, setWindowSize } from '../../helpers/app.mjs'
-import { activeTab, openMockedVideo, openPlayerOptions } from '../../helpers/player.mjs'
+import { test, expect, setPlayerFullscreen, setWindowSize, expectOverlayScrollRange } from '../../helpers/app.mjs'
+import { activeTab, openMockedVideo, openPlayerOptions, setAudioTracks } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
 test.use({ seed: { settings: { videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } } })
@@ -25,22 +25,6 @@ function barButtons(player) {
 }
 
 const AUDIO_TRACK_LANGUAGES = Array.from({ length: 40 }, (_, index) => `l${String(index).padStart(2, '0')}`)
-
-/**
- * Replaces the player's audio tracks with one per language, the first active.
- * @param {import('@playwright/test').Locator} player
- * @param {string[]} languages
- */
-function mockAudioTracks(player, languages) {
-  return player.evaluate((element, languages) => {
-    const shakaPlayer = element.ui.getControls().getPlayer()
-    const tracks = languages.map((language, index) => ({
-      id: index, active: index === 0, language, label: `${language} audio`, channelsCount: 2, spatialAudio: false, roles: [],
-    }))
-    shakaPlayer.getAudioTracks = () => tracks
-    shakaPlayer.dispatchEvent({ type: 'trackschanged' })
-  }, languages)
-}
 
 /**
  * Opens the demo video with its controls kept visible.
@@ -147,7 +131,7 @@ test('scrolls a menu opened from the control bar below its fixed header', { tag:
   const player = await openPausedVideo({ app, page })
   await page.evaluate(() => window.$store.dispatch('updateControlBarButtons', ['audioTracks', 'menu', 'fullscreen']))
   // Enough tracks that the menu has to scroll.
-  await mockAudioTracks(player, AUDIO_TRACK_LANGUAGES)
+  await setAudioTracks(player, AUDIO_TRACK_LANGUAGES)
   await player.locator('.shaka-controls-button-panel .audio-track-button').click()
   const menu = player.locator('.shaka-controls-container > .shaka-settings-menu.audio-tracks')
   await expect(menu.getByRole('menuitemradio')).toHaveCount(AUDIO_TRACK_LANGUAGES.length)
@@ -171,28 +155,10 @@ test('scrolls a menu opened from the control bar below its fixed header', { tag:
 
 test('keeps a valid scroll range when a menu opened from the control bar shrinks', { tag: '@scale' }, async ({ app, page }) => {
   const languages = AUDIO_TRACK_LANGUAGES
-  /** @param {string[]} trackLanguages */
-  const setAudioTracks = trackLanguages => mockAudioTracks(player, trackLanguages)
-  const expectValidScrollRange = () => expect.poll(() => menu.evaluate((element) => {
-    const range = element.scrollHeight - element.clientHeight
-    const last = element.querySelector(':scope > button:last-of-type').getBoundingClientRect()
-    const bottom = element.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(element).paddingBottom)
-    const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-    const handle = scrollbar.querySelector('.os-scrollbar-handle').getBoundingClientRect()
-    const track = scrollbar.querySelector('.os-scrollbar-track').getBoundingClientRect()
-    const usable = !scrollbar.classList.contains('os-scrollbar-unusable')
-    return {
-      validOffset: element.scrollTop >= 0 && element.scrollTop <= range + 1,
-      noEmptySpace: range <= 0 || last.bottom >= bottom - 1,
-      scrollbarMatches: usable === (range > 1) && (!usable ||
-        Math.abs((handle.top - track.top) / (track.height - handle.height) - element.scrollTop / range) < 0.02),
-    }
-  })).toEqual({ validOffset: true, noEmptySpace: true, scrollbarMatches: true })
-
   await setWindowSize(app, page, { width: 1000, height: 560 })
   const player = await openPausedVideo({ app, page })
   await page.evaluate(() => window.$store.dispatch('updateControlBarButtons', ['audioTracks', 'menu', 'fullscreen']))
-  await setAudioTracks(languages)
+  await setAudioTracks(player, languages)
   const button = player.locator('.shaka-controls-button-panel .audio-track-button')
   await expect(button).toBeVisible()
   await button.click()
@@ -202,13 +168,13 @@ test('keeps a valid scroll range when a menu opened from the control bar shrinks
   // Rebuilding the options into a shorter list leaves a valid scroll range.
   await menu.evaluate(element => element.scrollTo({ top: element.scrollHeight }))
   await expect.poll(() => menu.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-  await setAudioTracks(languages.slice(0, 8))
+  await setAudioTracks(player, languages.slice(0, 8))
   await expect(menu.getByRole('menuitemradio')).toHaveCount(8)
-  await expectValidScrollRange()
+  await expectOverlayScrollRange(menu, ':scope > button:last-of-type')
 
   // Dragging the scrollbar leaves the menu open, also through an adaptation
   // that keeps the same audio tracks, as playback causes at any time.
-  await setAudioTracks(languages)
+  await setAudioTracks(player, languages)
   await expect(menu.getByRole('menuitemradio')).toHaveCount(languages.length)
   await menu.evaluate(element => element.scrollTo({ top: 0 }))
   const handle = menu.locator(':scope > .os-scrollbar-vertical .os-scrollbar-handle')
@@ -227,10 +193,10 @@ test('keeps a valid scroll range when a menu opened from the control bar shrinks
   await expect(menu).toBeVisible()
 
   // So does a window size that gives the menu more room.
-  await setAudioTracks(languages)
+  await setAudioTracks(player, languages)
   await expect(menu.getByRole('menuitemradio')).toHaveCount(languages.length)
   await menu.evaluate(element => element.scrollTo({ top: element.scrollHeight }))
   await expect.poll(() => menu.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
   await setWindowSize(app, page, { width: 1260, height: 820 })
-  await expectValidScrollRange()
+  await expectOverlayScrollRange(menu, ':scope > button:last-of-type')
 })

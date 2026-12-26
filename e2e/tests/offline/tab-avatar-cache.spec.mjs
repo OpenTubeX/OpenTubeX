@@ -5,6 +5,7 @@ import { gunzipSync } from 'node:zlib'
 
 import { abortUnmockedRequest, test, expect, goToSettingsSection } from '../../helpers/app.mjs'
 import { mockUnplayableWatchPage } from '../../helpers/watch.mjs'
+import { invidiousChannel } from '../../helpers/invidious.mjs'
 
 // A 1x1 PNG, small enough to stay well inside the avatar download limit
 const AVATAR_PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
@@ -77,8 +78,7 @@ test('does not restore a cached avatar when navigating away during decoding', as
   await expect(avatar).toBeVisible()
   await page.evaluate(tabId => {
     const route = { path: '/history', fullPath: '/history' }
-    const store = window.$store
-    store.commit('setTabNavigation', { tabId, route, history: [{ route }], historyIndex: 0 })
+    window.$store.commit('setTabNavigation', { tabId, route, history: [{ route }], historyIndex: 0 })
     window.ftElectron.tabs.updateRoute({ tabId, route })
   }, background.id)
   await expect(avatar).toHaveCount(0)
@@ -286,19 +286,12 @@ test.describe('loading missing tab icons', () => {
       metadataRequests++
       return route.fulfill({
         contentType: 'application/json',
-        body: JSON.stringify({
+        body: JSON.stringify(invidiousChannel({
           author: 'Foreground channel',
           authorId: 'UCforeground',
           authorThumbnails: [{ url: 'https://images.test/foreground-avatar.png' }],
-          authorBanners: [],
-          description: '',
-          subCount: 0,
-          totalViews: 0,
-          joined: 0,
-          tabs: [],
-          latestVideos: [],
-          relatedChannels: []
-        })
+          tabs: []
+        }))
       })
     })
     await page.route('https://images.test/foreground-avatar.png', route => {

@@ -239,4 +239,5 @@ function focusTrigger() {
 defineExpose({ focusTrigger })
 </script>
 
-<style scoped src="./CommentSection.css" />
+<style scoped src="./CommentHeaderAction.css" />
+<style scoped src="./CommentFilterMenu.css" />

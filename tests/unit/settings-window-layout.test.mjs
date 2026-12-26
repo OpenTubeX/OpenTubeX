@@ -1,47 +1,27 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
-import { computed, ref } from 'vue'
+import { shallowRef } from 'vue'
 
-const component = await readFile(new URL('../../src/renderer/views/Settings/Settings.vue', import.meta.url), 'utf8')
+import { setUpComponent } from '../helpers/mount-component.mjs'
 
-function componentFunction(name) {
-  const start = component.search(new RegExp(`(?:async )?function ${name}\\(`))
-  assert.notEqual(start, -1)
-  return component.slice(start, component.indexOf('\n}', start) + 2)
-}
+const setUpSettings = (stand, props) => setUpComponent('src/renderer/views/Settings/Settings.vue', {
+  props,
+  stand: { store: { getters: { getSettingsPassword: '', getSettingsWindowSection: null, getTvLayout: false } }, ...stand },
+})
 
-// Run the real window sizing and interaction logic without the settings pages'
-// browser-only imports. Vue refs keep viewport changes reactive in this harness.
-function settingsWindow(isCapacitor, width) {
+async function settingsWindow(isCapacitor, width) {
   const window = { innerWidth: width }
-  const initialState = component.slice(component.indexOf('const isMaximized ='), component.indexOf('const activeSection ='))
-  const windowState = component.slice(component.indexOf('const windowBounds ='), component.indexOf('const settingsWindowMorphing ='))
-  const functions = ['updateNarrowLayout', 'getWindowTranslate', 'toggleMaximized', 'handleHeaderDoubleClick', 'startDragging', 'startResizing']
-    .map(componentFunction).join('\n')
-  const api = vm.runInNewContext(`${initialState}\n${windowState}\n${functions}\n;({
-    isWindowMaximized, windowStyle, updateNarrowLayout,
-    toggleMaximized, handleHeaderDoubleClick, startDragging, startResizing
-  })`, {
-    computed,
-    ref,
-    window,
+  const settings = await setUpSettings({
+    process: { env: { IS_CAPACITOR: isCapacitor } },
     getViewportWidth: () => window.innerWidth,
-    IS_CAPACITOR: isCapacitor,
-    store: { getters: { getTvLayout: false } },
-    SETTINGS_DESKTOP_WIDTH_THRESHOLD: 760,
     getInitialBounds: () => ({ x: 24, y: 40, width: 720, height: 600 }),
-    t: key => key,
-    cancelBoundsAnimation: () => assert.fail('Forced maximization must reject window gestures')
+    cancelBoundsAnimation: () => assert.fail('Forced maximization must reject window gestures'),
   })
-  return {
-    ...api,
-    resize(width) {
-      window.innerWidth = width
-      api.updateNarrowLayout()
-    }
+  const resize = width => {
+    window.innerWidth = width
+    settings.updateNarrowLayout()
   }
+  return { settings, resize }
 }
 
 function assertMaximized(settings) {
@@ -52,16 +32,16 @@ function assertMaximized(settings) {
   assert.equal(settings.windowStyle.value.blockSize, 'calc(100dvh - var(--app-safe-area-inset-top, 0px))')
 }
 
-test('mobile settings stay maximized when rotating across the compact breakpoint', () => {
-  const settings = settingsWindow(true, 375)
+test('mobile settings stay maximized when rotating across the compact breakpoint', async () => {
+  const { settings, resize } = await settingsWindow(true, 375)
   for (const width of [844, 375, 1024, 1366]) {
-    settings.resize(width)
+    resize(width)
     assertMaximized(settings)
   }
 })
 
 test('mobile settings cannot be restored, dragged, or resized on tablets', async () => {
-  const settings = settingsWindow(true, 1024)
+  const { settings } = await settingsWindow(true, 1024)
   const event = { button: 0, target: { closest: () => null } }
   await settings.toggleMaximized()
   settings.handleHeaderDoubleClick(event)
@@ -70,26 +50,26 @@ test('mobile settings cannot be restored, dragged, or resized on tablets', async
   assertMaximized(settings)
 })
 
-test('desktop settings float at wide widths and maximize only at narrow widths', () => {
-  const settings = settingsWindow(false, 1280)
+test('desktop settings float at wide widths and maximize only at narrow widths', async () => {
+  const { settings, resize } = await settingsWindow(false, 1280)
   assert.equal(settings.isWindowMaximized.value, false)
   assert.equal(settings.windowStyle.value.inlineSize, '720px')
-  settings.resize(375)
+  resize(375)
   assertMaximized(settings)
-  settings.resize(1280)
+  resize(1280)
   assert.equal(settings.isWindowMaximized.value, false)
 })
 
 for (const [desktop, nested] of [[false, true], [true, true]]) {
-  test(`settings Escape ${desktop ? 'on desktop' : 'on mobile'} ${nested ? 'inside a page' : 'at the root'}`, () => {
+  test(`settings Escape ${desktop ? 'on desktop' : 'on mobile'} ${nested ? 'inside a page' : 'at the root'}`, async () => {
     const actions = []
-    const handle = vm.runInNewContext(`${componentFunction('handleSettingsEscape')}; handleSettingsEscape`, {
-      isInDesktopView: ref(desktop),
-      showBackButton: ref(nested),
+    const { handleSettingsEscape } = await setUpSettings({
+      isInDesktopView: shallowRef(desktop),
+      showBackButton: shallowRef(nested),
       goBack: () => actions.push('back'),
       closeSettings: () => actions.push('close'),
     })
-    handle({ target: { closest: () => null }, preventDefault() {}, stopPropagation() {} })
+    handleSettingsEscape({ target: { closest: () => null }, preventDefault() {}, stopPropagation() {} })
     assert.deepEqual(actions, [!desktop && nested ? 'back' : 'close'])
   })
 }
@@ -102,25 +82,18 @@ test('activity navigation focuses its new target even when a previous highlight 
   }))
   let nextTarget = 0
   let navigation
-  const start = component.indexOf('provide(settingsSearchNavigationKey, {')
-  const end = component.indexOf('\nconst settingsSearchMatches', start)
-  vm.runInNewContext(component.slice(start, end), {
-    settingsSearchNavigationKey: Symbol('settingsSearchNavigationKey'),
-    provide(_key, value) { navigation = value },
+  await setUpSettings({
+    settingsSearchNavigationKey: 'navigation',
+    provide(key, value) { if (key === 'navigation') navigation = value },
     openSearchResult: async () => targets[nextTarget++],
-    settingsWindowRef: {
-      value: {
-        querySelector: () => targets[0],
-        focus() {},
-      }
-    },
+    settingsWindowRef: shallowRef({ querySelector: () => targets[0], focus() {} }),
   })
   await navigation.open({ section: 'playback', match: { label: 'First setting' } })
   await navigation.open({ section: 'playback', match: { label: 'Second setting' } })
   assert.deepEqual(focused, ['first', 'second'])
 })
 
-test('opening touch settings focuses the close button without raising the software keyboard', () => {
+test('opening touch settings focuses the close button without raising the software keyboard', async () => {
   for (const [capacitor, keyboard, narrow, expected] of [
     [true, false, false, 'close'],
     [true, false, true, 'close'],
@@ -128,26 +101,16 @@ test('opening touch settings focuses the close button without raising the softwa
     [false, false, false, 'search']
   ]) {
     const focused = []
-    const focus = name => ({ value: { focus: () => focused.push(name) } })
-    vm.runInNewContext(`${componentFunction('handleMounted')}; handleMounted()`, {
-      IS_CAPACITOR: capacitor,
-      props: { hardwareKeyboardAttached: keyboard },
-      unlocked: ref(false),
-      store: { getters: { getSettingsPassword: '' } },
-      updateNarrowLayout() {},
-      handleResize() {},
-      setInitialSection() {},
+    const focus = name => shallowRef({ focus: () => focused.push(name) })
+    const settings = await setUpSettings({
+      process: { env: { IS_CAPACITOR: capacitor } },
       nextTick: callback => callback(),
-      observeProfileManager() {},
-      observeStandaloneContent() {},
-      settingsWindowRef: ref(null),
-      windowBounds: ref({ width: 1080 }),
-      isNarrowLayout: ref(narrow),
       settingsCloseButtonRef: focus('close'),
       settingsSearchInputRef: focus('search'),
-      settingsResizeObserver: {},
-      observationScheduled: false
-    })
+    }, { hardwareKeyboardAttached: keyboard })
+    settings.isNarrowLayout.value = narrow
+    settings.updateNarrowLayout = () => {}
+    settings.handleMounted()
     assert.deepEqual(focused, [expected])
   }
 })

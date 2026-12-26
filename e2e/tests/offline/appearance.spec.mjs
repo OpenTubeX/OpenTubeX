@@ -16,8 +16,7 @@ import {
   showThemeList,
   themeGalleryButton,
   sel,
-  readDatastore,
-  latestSettings,
+  readSettings
 } from '../../helpers/app.mjs'
 
 // Custom theme state colors are drawn opaque with relative color syntax, which
@@ -49,14 +48,6 @@ async function readSavedThemes (userDataDir) {
   const themes = await Promise.all(files.map(async file =>
     JSON.parse(await readFile(path.join(themeDirectory, file), 'utf8'))))
   return themes.sort((left, right) => left.name.localeCompare(right.name))
-}
-
-async function setWindowWidth (app, width) {
-  await app.electronApp.evaluate(({ BrowserWindow }, targetWidth) => {
-    const browserWindow = BrowserWindow.getAllWindows()[0]
-    const bounds = browserWindow.getBounds()
-    browserWindow.setBounds({ ...bounds, width: targetWidth })
-  }, width)
 }
 
 async function enableVerticalTabBar (page, width) {
@@ -443,10 +434,7 @@ test.describe('custom theme editor', () => {
     expect(new Set(importedAgain.map(({ id }) => id)).size).toBe(2)
     expect(importedAgain).toContainEqual(saved[0])
     const importedId = importedAgain.find(({ id }) => id !== saved[0].id).id
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getBaseTheme
-    })).toBe(`custom:${importedId}`)
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getBaseTheme)).toBe(`custom:${importedId}`)
   })
 
   test('keeps watched overlays visible when importing older transparent themes', async ({ app, page }) => {
@@ -469,7 +457,7 @@ test.describe('custom theme editor', () => {
     await goToSettingsSection(page, 'theme')
     await openCustomThemeEditor(page)
     for (const [width, scale] of [[1200, 1], [420, 1], [500, 1.25]]) {
-      await setWindowWidth(app, width)
+      await setWindowSize(app, page, { width })
       await page.evaluate(value => window.ftElectron.setZoomFactor(value), scale)
       const buttons = page.locator('.fileActions button')
       await expect(buttons).toHaveCount(4)
@@ -498,7 +486,7 @@ test.describe('custom theme editor', () => {
   })
 
   test('clamps the color-source list after a responsive reflow', async ({ app, page }) => {
-    await setWindowWidth(app, 420)
+    await setWindowSize(app, page, { width: 420 })
     await goToSettingsSection(page, 'theme')
     await openCustomThemeEditor(page)
     await page.getByRole('button', { name: 'Page background', exact: true }).click()
@@ -510,7 +498,7 @@ test.describe('custom theme editor', () => {
     await list.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expect.poll(() => list.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
 
-    await setWindowWidth(app, 1200)
+    await setWindowSize(app, page, { width: 1200 })
     await expect.poll(() => list.evaluate((element) => {
       const content = element.querySelector('.colorSourceContent')
       const contentEnd = content.offsetTop + content.offsetHeight +
@@ -911,10 +899,7 @@ test.describe('custom theme editor', () => {
     await expect.poll(async () => (await readSavedThemes(app.userDataDir)).map(({ name }) => name))
       .toEqual(['Paper'])
     await expect(page.locator('body')).toHaveClass(/dark/)
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getBaseTheme
-    })).toBe('dark')
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getBaseTheme)).toBe('dark')
   })
 })
 
@@ -967,7 +952,7 @@ test.describe('font size', () => {
     await expect(navLabel).toHaveCSS('font-size', '18px')
     await expect(navIcon).toHaveCSS('font-size', '24px')
     await expect(page.locator('.sectionBody > :not(h3, h4, p)').first()).toHaveCSS('padding', spacing)
-    await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).fontSize).toBe(150)
+    await expect.poll(() => readSettings(app.userDataDir).fontSize).toBe(150)
   })
 
   test.describe('saved at 150%', () => {
@@ -991,7 +976,7 @@ test.describe('top nav beside the vertical tab bar', () => {
     // Wide enough viewport for the 3-column grid, but the top nav itself (beside
     // the 220px tab column) is not — the profile selector on the inline-end must
     // not overflow off the right edge (the grid must fall back to the flex row).
-    await setWindowWidth(app, 1000)
+    await setWindowSize(app, page, { width: 1000 })
     const profiles = page.locator('.topNav .profiles')
     await expect.poll(async () => {
       const [tabBarBox, profilesBox] = await Promise.all([
@@ -1006,7 +991,7 @@ test.describe('top nav beside the vertical tab bar', () => {
     }).toBe(true)
 
     // Mobile layout: the fixed search bar opens beside the tab column, not behind it.
-    await setWindowWidth(app, 660)
+    await setWindowSize(app, page, { width: 660 })
     await page.locator('.topNav .navSearchButton').click()
     const searchContainer = page.locator('.topNav .searchContainer')
     await expect.poll(async () => {
@@ -1035,13 +1020,7 @@ test.describe('tab layout shortcut', () => {
       }
     })
 
-    await expect.poll(async () => {
-      const contents = readDatastore(appHandle.userDataDir, 'settings')
-      return Object.fromEntries(contents.trim().split('\n')
-        .map(line => JSON.parse(line))
-        .map(record => [record._id, record.value]))
-        .tabBarPosition
-    }).toBe('bottom')
+    await expect.poll(() => readSettings(appHandle.userDataDir).tabBarPosition).toBe('bottom')
     await expect(app).toHaveClass(/tabBar-bottom/)
   })
 })
@@ -1077,7 +1056,7 @@ test.describe('narrow layout top padding', () => {
     // On mobile widths the top nav is fixed and taller when a tab bar is
     // present; the page content must keep a gap below it instead of tucking
     // underneath (previously the content sat flush against the nav).
-    await setWindowWidth(app, 560)
+    await setWindowSize(app, page, { width: 560 })
     const routerView = page.locator('.app > .routerView').first()
     await expect.poll(async () => {
       const [topNavBox, routerBox] = await Promise.all([

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { memoryStorage, stubGlobals } from '../helpers/globals.mjs'
 import { loadWatch } from '../helpers/watch.mjs'
 import {
   VISIONOS_STREAMS_RETRY_DELAY_MS,
@@ -46,13 +47,7 @@ test('recognizes visionOS stream URLs', () => {
 })
 
 test('a refused video only plays itself through the WEB streams, until a second one turns them on for all', t => {
-  const items = new Map()
-  globalThis.sessionStorage = {
-    getItem: key => items.get(key) ?? null,
-    setItem: (key, value) => items.set(key, String(value)),
-    removeItem: key => items.delete(key)
-  }
-  t.after(() => { delete globalThis.sessionStorage })
+  stubGlobals(t, { sessionStorage: memoryStorage() })
   t.mock.method(console, 'warn', () => {})
   t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 })
 

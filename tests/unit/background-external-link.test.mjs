@@ -13,12 +13,7 @@ function fixture(platform) {
 }
 
 test('linux opens the link without activating the browser and without a foreground lock', async () => {
-  const calls = []
-  const open = createBackgroundExternalLinkOpener({
-    platform: 'linux',
-    openExternal: async (url, options) => { calls.push(['open', url, options]) },
-    loadWindowsNative: () => ({ lockForeground: locked => calls.push(['lock', locked]) })
-  })
+  const { open, calls } = fixture('linux')
   await open('https://example.org/')
   assert.deepEqual(calls, [['open', 'https://example.org/', { activate: false }]])
 })

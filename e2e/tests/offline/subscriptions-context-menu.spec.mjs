@@ -1,4 +1,5 @@
-import { abortUnmockedRequest, test, expect, goTo } from '../../helpers/app.mjs'
+import { abortUnmockedRequest, test, expect, goTo, mainProfile } from '../../helpers/app.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 
@@ -13,17 +14,7 @@ test.use({
       showNewSubscriptionFeed: true,
       useRssFeeds: false
     },
-    profiles: [
-      {
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [
-          { id: CHANNEL_ID, name: 'Channel A', thumbnail: '' }
-        ]
-      }
-    ]
+    profiles: [mainProfile([{ id: CHANNEL_ID, name: 'Channel A', thumbnail: '' }])]
   }
 })
 
@@ -79,13 +70,10 @@ test('holding a subscription tab opens its mobile bottom menu without selecting 
   const session = await page.context().newCDPSession(page)
   await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
   const bounds = await shorts.boundingBox()
-  await session.send('Input.dispatchTouchEvent', {
-    type: 'touchStart',
-    touchPoints: [{ x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }]
-  })
+  await sendTouch(session, 'touchStart', { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 })
   const menu = page.locator('.mobileLinkActions')
   await expect(menu).toBeVisible({ timeout: 3000 })
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await sendTouch(session, 'touchEnd')
   await expect(menu.getByRole('menuitem', { name: 'Reload Shorts', exact: true })).toBeVisible()
   await expect(videos).toHaveAttribute('aria-selected', 'true')
   await expect(shorts).toHaveAttribute('aria-selected', 'false')
@@ -95,9 +83,8 @@ test('holding a subscription tab opens its mobile bottom menu without selecting 
     bubbles: true, cancelable: true, pointerType: 'touch'
   })))
   await page.evaluate(() => {
-    const store = window.$store
     window.__mobileFeedRefreshStarted = false
-    store.watch(state => state.subscriptionCache.subscriptionFeedRefreshInProgress, refreshing => {
+    window.$store.watch(state => state.subscriptionCache.subscriptionFeedRefreshInProgress, refreshing => {
       if (refreshing) window.__mobileFeedRefreshStarted = true
     })
   })
@@ -111,10 +98,7 @@ test('holding a subscription tab opens its mobile bottom menu without selecting 
 test('a mobile Cancel Refresh action never reloads after the refresh finishes', async ({ app, page }) => {
   await goTo(page, 'subscriptions')
   await page.route(/^https?:\/\//, abortUnmockedRequest)
-  await page.evaluate(() => {
-    const store = window.$store
-    store.commit('setSubscriptionFeedRefreshInProgress', true)
-  })
+  await page.evaluate(() => { window.$store.commit('setSubscriptionFeedRefreshInProgress', true) })
   await app.electronApp.evaluate(({ ipcMain }) => {
     globalThis.__mobileCancelRequested = false
     ipcMain.on('subscription-auto-refresh-cancel', () => {

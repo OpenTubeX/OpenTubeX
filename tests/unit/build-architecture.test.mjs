@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
+import { withWindowsPortable } from '../../_scripts/windows/portable.mjs'
 
 const source = (await readFile('_scripts/build/build.mjs', 'utf8')).replace(/^import .*\n/gm, '')
 const { scripts } = JSON.parse(await readFile('package.json', 'utf8'))
@@ -32,7 +33,7 @@ async function runBuild(platform, hostArch, targetArch) {
     prepareWindowsInterposer: async () => { interposerPreparations++ },
     prepareLinuxPackageScripts: async version => linuxPackageScriptVersions.push(version),
     packageDetails: { version: '1.2.3' },
-    withWindowsPortable: (_config, arch) => ({ portableArch: arch }),
+    withWindowsPortable,
     build: async request => { requests.push(request); return [] },
     console: { log () {} }
   })
@@ -42,6 +43,7 @@ async function runBuild(platform, hostArch, targetArch) {
 
 for (const [platform, hostArch, buildScript] of [
   ['win32', 'arm64', 'build:x64'],
+  ['win32', 'x64', 'build:arm64'],
   ['linux', 'arm64', 'build'],
 ]) {
   const expectedArch = buildScript.split(':')[1] ?? hostArch
@@ -59,7 +61,13 @@ for (const [platform, hostArch, buildScript] of [
     if (platform === 'win32') {
       assert.deepEqual(result.shareArchitectures, [expectedArch])
       assert.equal(result.interposerPreparations, expectedArch === 'x64' ? 1 : 0)
-      assert.equal(result.requests[1].config.portableArch, expectedArch)
+      const [installer, portable] = result.requests
+      assert.deepEqual(installer.targets.formats, ['nsis'])
+      assert.deepEqual(portable.targets.formats, ['zip', '7z'])
+      assert.equal(installer.config.extraFiles, undefined)
+      const files = portable.config.extraFiles.map(file => file.to)
+      assert.ok(files.includes('portable.marker'))
+      assert.equal(files.includes('version.dll'), expectedArch === 'x64')
     }
   })
 }

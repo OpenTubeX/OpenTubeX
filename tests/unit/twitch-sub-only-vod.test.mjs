@@ -3,48 +3,51 @@ import test from 'node:test'
 
 import { fetchTwitchLiveVod, fetchTwitchSubOnlyVod } from '../../src/twitchSubOnlyVod.js'
 
-test('builds a playable HLS master from accessible Twitch VOD qualities', async () => {
+const ARCHIVE = 'https://example.cloudfront.net/archive-key'
+const PLAYLIST = '#EXTM3U\n#EXTINF:10,\nsegment-1.ts\n'
+
+/** A transport stream packet whose H.264 parameters give the codec. */
+function segment(header = 0x67, profile = 0x64, constraints = 0, level = 0x28) {
+  const bytes = Buffer.alloc(188)
+  bytes[0] = 0x47
+  Buffer.from([0, 0, 1, header, profile, constraints, level]).copy(bytes, 24)
+  return bytes
+}
+
+/**
+ * Answers the query for a video and requests for its files, and refuses all others.
+ * @param {object} video what Twitch tells about the video
+ * @param {Record<string, BodyInit | ((options: RequestInit) => Response | Promise<Response>)>} files by the end of their URL
+ */
+function vodFetcher(video, files) {
   const requests = []
-  const segment = Buffer.alloc(188)
-  segment[0] = 0x47
-  Buffer.from([0, 0, 1, 0x67, 0x64, 0, 0x28]).copy(segment, 24)
-  const fetcher = async (url) => {
+  const fetcher = async (url, options) => {
     requests.push(url)
     if (url === 'https://gql.twitch.tv/gql') {
-      return Response.json({
-        data: {
-          video: {
-            title: 'Subscriber archive',
-            lengthSeconds: 10,
-            broadcastType: 'ARCHIVE',
-            seekPreviewsURL: 'https://example.cloudfront.net/cf_vods/archive-key/storyboards/metadata.json',
-            owner: { login: 'example' }
-          }
-        }
-      })
+      return Response.json({ data: { video: { seekPreviewsURL: `${ARCHIVE}/storyboards/1.jpg`, ...video } } })
     }
-    if (url.endsWith('/storyboards/metadata.json')) {
-      return Response.json([{
-        width: 80,
-        height: 45,
-        rows: 2,
-        cols: 2,
-        count: 5,
-        images: ['low-0.jpg', 'low-1.jpg']
-      }, {
-        width: 160,
-        height: 90,
-        rows: 2,
-        cols: 2,
-        count: 5,
-        images: ['0.jpg', '1.jpg']
-      }])
-    }
-    if (url.endsWith('/720p60/segment-1.ts')) return new Response(segment)
-    return new Response(url.includes('/720p60/') ? '#EXTM3U\nsegment-1.ts\n' : '', {
-      status: url.includes('/720p60/') ? 200 : 404
-    })
+    const file = Object.entries(files).find(([name]) => url.endsWith(name))?.[1]
+    if (file === undefined) return new Response('', { status: 403 })
+    return typeof file === 'function' ? file(options) : new Response(file)
   }
+  return { fetcher, requests }
+}
+
+test('builds a playable HLS master from accessible Twitch VOD qualities', async () => {
+  const { fetcher, requests } = vodFetcher({
+    title: 'Subscriber archive',
+    lengthSeconds: 10,
+    broadcastType: 'ARCHIVE',
+    seekPreviewsURL: 'https://example.cloudfront.net/cf_vods/archive-key/storyboards/metadata.json',
+    owner: { login: 'example' },
+  }, {
+    '/storyboards/metadata.json': () => Response.json([
+      { width: 80, height: 45, rows: 2, cols: 2, count: 5, images: ['low-0.jpg', 'low-1.jpg'] },
+      { width: 160, height: 90, rows: 2, cols: 2, count: 5, images: ['0.jpg', '1.jpg'] },
+    ]),
+    '/720p60/index-dvr.m3u8': PLAYLIST,
+    '/720p60/segment-1.ts': segment(),
+  })
 
   const result = await fetchTwitchSubOnlyVod('12345', fetcher)
   assert.equal(result.video.title, 'Subscriber archive')
@@ -71,23 +74,11 @@ test('unavailable or invalid seekbar previews do not prevent Twitch VOD playback
   ]
   for (const [name, previewResponse] of scenarios) {
     await t.test(name, async () => {
-      const segment = Buffer.from([0, 0, 1, 0x67, 0x64, 0, 0x28])
-      const fetcher = async url => {
-        if (url === 'https://gql.twitch.tv/gql') {
-          return Response.json({
-            data: {
-              video: {
-                lengthSeconds: 10,
-                seekPreviewsURL: 'https://example.cloudfront.net/archive-key/storyboards/metadata.json'
-              }
-            }
-          })
-        }
-        if (url.endsWith('/storyboards/metadata.json')) return previewResponse()
-        if (url.endsWith('/720p60/index-dvr.m3u8')) return new Response('#EXTM3U\nsegment-1.ts\n')
-        if (url.endsWith('/720p60/segment-1.ts')) return new Response(segment)
-        return new Response('', { status: 404 })
-      }
+      const { fetcher } = vodFetcher({ lengthSeconds: 10, seekPreviewsURL: `${ARCHIVE}/storyboards/metadata.json` }, {
+        '/storyboards/metadata.json': previewResponse,
+        '/720p60/index-dvr.m3u8': PLAYLIST,
+        '/720p60/segment-1.ts': segment(),
+      })
       const result = await fetchTwitchSubOnlyVod('12345', fetcher)
       assert.equal(result.storyboardVtt, null)
       assert.match(result.playlist, /#EXT-X-STREAM-INF/)
@@ -106,29 +97,18 @@ test('stalled seekbar previews have a short deadline without preventing Twitch V
         return controller.signal
       })
       let previewSignal
-      const fetcher = async (url, options) => {
-        if (url === 'https://gql.twitch.tv/gql') {
-          return Response.json({
-            data: {
-              video: {
-                lengthSeconds: 10,
-                seekPreviewsURL: 'https://example.cloudfront.net/archive-key/storyboards/metadata.json'
-              }
-            }
-          })
-        }
-        if (url.endsWith('/storyboards/metadata.json')) {
+      const { fetcher } = vodFetcher({ lengthSeconds: 10, seekPreviewsURL: `${ARCHIVE}/storyboards/metadata.json` }, {
+        '/storyboards/metadata.json': options => {
           previewSignal = options.signal
           const stalled = () => new Promise((resolve, reject) => {
             previewSignal.addEventListener('abort', () => reject(previewSignal.reason), { once: true })
             deadlines.get(previewSignal).expire()
           })
           return stage === 'request' ? stalled() : { ok: true, json: stalled }
-        }
-        if (url.endsWith('/720p60/index-dvr.m3u8')) return new Response('#EXTM3U\nsegment-1.ts\n')
-        if (url.endsWith('/720p60/segment-1.ts')) return new Response(Buffer.from([0, 0, 1, 0x67, 0x64, 0, 0x28]))
-        return new Response('', { status: 404 })
-      }
+        },
+        '/720p60/index-dvr.m3u8': PLAYLIST,
+        '/720p60/segment-1.ts': segment(),
+      })
       const result = await fetchTwitchSubOnlyVod('12345', fetcher)
       assert.ok(deadlines.get(previewSignal).milliseconds < 2000, 'Optional previews may delay playback for two seconds')
       assert.equal(previewSignal.aborted, true)
@@ -139,35 +119,21 @@ test('stalled seekbar previews have a short deadline without preventing Twitch V
 })
 
 test('uses each Twitch transport stream quality’s declared H.264 codec', async () => {
-  const segment = (profile, constraints, level) => {
-    const bytes = Buffer.alloc(188)
-    bytes[0] = 0x47
-    Buffer.from([0, 0, 1, 0x67, profile, constraints, level]).copy(bytes, 24)
-    return bytes
+  const firstPart = bytes => options => {
+    assert.equal(options.headers.Range, 'bytes=0-65535')
+    return new Response(bytes)
   }
-  const fetcher = async (url, options) => {
-    if (url === 'https://gql.twitch.tv/gql') {
-      return Response.json({
-        data: {
-          video: {
-            seekPreviewsURL: 'https://example.cloudfront.net/archive-key/storyboards/1.jpg'
-          }
-        }
-      })
-    }
-    if (url.endsWith('/chunked/index-dvr.m3u8') || url.endsWith('/480p30/index-dvr.m3u8')) {
-      return new Response('#EXTM3U\n#EXTINF:10,\nsegment-1.ts\n')
-    }
-    if (url.endsWith('/chunked/segment-1.ts')) {
-      assert.equal(options.headers.Range, 'bytes=0-65535')
-      return new Response(segment(0x64, 0, 0x28))
-    }
-    if (url.endsWith('/480p30/segment-1.ts')) {
-      assert.equal(options.headers.Range, 'bytes=0-65535')
-      return new Response(segment(0x4d, 0x40, 0x1f))
-    }
-    return new Response('', { status: 404 })
-  }
+  // A start code can end a packet, right before the 0x47 that starts the next one
+  const packet = Buffer.alloc(188)
+  packet[0] = 0x47
+  packet[187] = 1
+  const { fetcher } = vodFetcher({}, {
+    '/chunked/index-dvr.m3u8': PLAYLIST,
+    '/480p30/index-dvr.m3u8': PLAYLIST,
+    // Encoders set the priority bits of the header differently
+    '/chunked/segment-1.ts': firstPart(segment(0x27, 0x64, 0, 0x28)),
+    '/480p30/segment-1.ts': firstPart(Buffer.concat([packet, segment(0x67, 0x4d, 0x40, 0x1f)])),
+  })
 
   const result = await fetchTwitchSubOnlyVod('12345', fetcher)
   assert.match(result.playlist, /CODECS="avc1\.640028,mp4a\.40\.2"/)
@@ -175,27 +141,10 @@ test('uses each Twitch transport stream quality’s declared H.264 codec', async
 })
 
 test('keeps a Twitch VOD quality playable when its first segment is muted', async () => {
-  const requests = []
-  const segment = Buffer.alloc(188)
-  segment[0] = 0x47
-  Buffer.from([0, 0, 1, 0x67, 0x64, 0, 0x28]).copy(segment, 24)
-  const fetcher = async url => {
-    requests.push(url)
-    if (url === 'https://gql.twitch.tv/gql') {
-      return Response.json({
-        data: {
-          video: {
-            seekPreviewsURL: 'https://example.cloudfront.net/archive-key/storyboards/1.jpg'
-          }
-        }
-      })
-    }
-    if (url.endsWith('/720p60/index-dvr.m3u8')) {
-      return new Response('#EXTM3U\n#EXTINF:10,\n0-unmuted.ts\n')
-    }
-    if (url.endsWith('/720p60/0-muted.ts')) return new Response(segment)
-    return new Response('', { status: 403 })
-  }
+  const { fetcher, requests } = vodFetcher({}, {
+    '/720p60/index-dvr.m3u8': '#EXTM3U\n#EXTINF:10,\n0-unmuted.ts\n',
+    '/720p60/0-muted.ts': segment(),
+  })
 
   const result = await fetchTwitchSubOnlyVod('12345', fetcher)
   assert.match(result.playlist, /CODECS="avc1\.640028,mp4a\.40\.2"/)
@@ -205,41 +154,21 @@ test('keeps a Twitch VOD quality playable when its first segment is muted', asyn
 })
 
 test('muted segment probing preserves directory names and signed query strings', async () => {
-  const requests = []
-  const segment = Buffer.alloc(188)
-  Buffer.from([0, 0, 1, 0x67, 0x64, 0, 0x28]).copy(segment, 24)
-  const expectedUrl = 'https://example.cloudfront.net/archive-key/720p60/parts-unmuted/0-muted.ts?token=keep-unmuted'
-  const fetcher = async url => {
-    requests.push(url)
-    if (url === 'https://gql.twitch.tv/gql') {
-      return Response.json({
-        data: {
-          video: {
-            seekPreviewsURL: 'https://example.cloudfront.net/archive-key/storyboards/1.jpg'
-          }
-        }
-      })
-    }
-    if (url.endsWith('/720p60/index-dvr.m3u8')) {
-      return new Response('#EXTM3U\n#EXTINF:10,\nparts-unmuted/0-unmuted.ts?token=keep-unmuted\n')
-    }
-    if (url === expectedUrl) return new Response(segment)
-    return new Response('', { status: 403 })
-  }
+  const path = '/720p60/parts-unmuted/0-muted.ts?token=keep-unmuted'
+  const { fetcher, requests } = vodFetcher({}, {
+    '/720p60/index-dvr.m3u8': '#EXTM3U\n#EXTINF:10,\nparts-unmuted/0-unmuted.ts?token=keep-unmuted\n',
+    [path]: segment(),
+  })
 
   const result = await fetchTwitchSubOnlyVod('12345', fetcher)
   assert.match(result.playlist, /CODECS="avc1\.640028,mp4a\.40\.2"/)
-  assert.ok(requests.includes(expectedUrl))
+  assert.ok(requests.includes(`${ARCHIVE}${path}`))
 })
 
 test('rejects an unsafe preview URL before fetching a quality', async () => {
-  let requests = 0
-  const fetcher = async () => {
-    requests++
-    return Response.json({ data: { video: { seekPreviewsURL: 'https://localhost/private/storyboards/1.jpg' } } })
-  }
+  const { fetcher, requests } = vodFetcher({ seekPreviewsURL: 'https://localhost/private/storyboards/1.jpg' }, {})
   await assert.rejects(fetchTwitchSubOnlyVod('12345', fetcher), /preview host is invalid/)
-  assert.equal(requests, 1)
+  assert.equal(requests.length, 1)
 })
 
 test('reads an MP4 highlight codec from its playlist init segment', async () => {
@@ -255,32 +184,19 @@ test('reads an MP4 highlight codec from its playlist init segment', async () => 
     const sample = box(type, Buffer.concat([Buffer.alloc(78), box('hvcC', config)]))
     return box('stsd', Buffer.concat([Buffer.alloc(4), Buffer.from([0, 0, 0, 1]), sample]))
   }
-  const requested = []
-  const fetcher = async url => {
-    requested.push(url)
-    if (url === 'https://gql.twitch.tv/gql') {
-      return Response.json({
-        data: {
-          video: {
-            broadcastType: 'HIGHLIGHT',
-            seekPreviewsURL: 'https://example.cloudfront.net/archive-key/storyboards/1.jpg'
-          }
-        }
-      })
-    }
-    if (url.endsWith('/360p30/highlight-12345.m3u8') || url.endsWith('/720p60/highlight-12345.m3u8')) {
-      return new Response('#EXTM3U\n#EXT-X-MAP:URI="init-0.mp4"\n#EXTINF:4,\nsegment-0.mp4\n')
-    }
-    if (url.endsWith('/360p30/init-0.mp4')) return new Response(init('hvc1', 1, 0x60, 93))
-    if (url.endsWith('/720p60/init-0.mp4')) return new Response(init('hev1', 2, 0x40, 120))
-    return new Response('', { status: 404 })
-  }
+  const playlist = '#EXTM3U\n#EXT-X-MAP:URI="init-0.mp4"\n#EXTINF:4,\nsegment-0.mp4\n'
+  const { fetcher, requests } = vodFetcher({ broadcastType: 'HIGHLIGHT' }, {
+    '/360p30/highlight-12345.m3u8': playlist,
+    '/720p60/highlight-12345.m3u8': playlist,
+    '/360p30/init-0.mp4': init('hvc1', 1, 0x60, 93),
+    '/720p60/init-0.mp4': init('hev1', 2, 0x40, 120),
+  })
 
   const result = await fetchTwitchSubOnlyVod('12345', fetcher)
   assert.match(result.playlist, /CODECS="hvc1\.1\.6\.L93\.B0,mp4a\.40\.2"/)
   assert.match(result.playlist, /CODECS="hev1\.2\.2\.L120\.B0,mp4a\.40\.2"/)
   assert.match(result.playlist, /\/360p30\/highlight-12345\.m3u8/)
-  assert.ok(requested.includes('https://example.cloudfront.net/archive-key/360p30/init-0.mp4'))
+  assert.ok(requests.includes(`${ARCHIVE}/360p30/init-0.mp4`))
 })
 
 test('finds the recording of an ongoing broadcast, which keeps every segment since its start', async () => {

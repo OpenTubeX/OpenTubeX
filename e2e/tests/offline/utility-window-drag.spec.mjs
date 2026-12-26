@@ -1,5 +1,16 @@
 import { test, expect } from '../../helpers/app.mjs'
 
+async function openSettingsWindow(page, width = 850) {
+  await page.evaluate(width => {
+    localStorage.setItem('opentubex-settings-window-bounds', JSON.stringify({ x: 100, y: 60, width, height: 520 }))
+    return window.$store.dispatch('showSettingsWindow')
+  }, width)
+  const dialog = page.locator('.settingsWindow')
+  await expect(dialog).toBeVisible()
+  await expect(dialog).not.toHaveClass(/settings-window-enter-active/)
+  return dialog
+}
+
 test.describe('utility window dragging', { tag: '@scale' }, () => {
   test.use({ seed: { settings: { currentLocale: 'en-US' } } })
 
@@ -57,13 +68,7 @@ test.describe('utility window dragging', { tag: '@scale' }, () => {
 
 test('preserves the rendered drag position on viewport resize and cleans up on cancellation', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 })
-  await page.evaluate(() => {
-    localStorage.setItem('opentubex-settings-window-bounds', JSON.stringify({ x: 100, y: 60, width: 850, height: 520 }))
-    return window.$store.dispatch('showSettingsWindow')
-  })
-  const dialog = page.locator('.settingsWindow')
-  await expect(dialog).toBeVisible()
-  await expect(dialog).not.toHaveClass(/settings-window-enter-active/)
+  const dialog = await openSettingsWindow(page)
   await dialog.evaluate(element => {
     element.querySelector('.settingsWindowHeader').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 7, clientX: 600, clientY: 80 }))
     window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 7, clientX: 800, clientY: 140 }))
@@ -86,13 +91,7 @@ for (const gesture of [
   { name: 'resizing', handle: '.resize-se', className: 'resizingSettingsWindow' }
 ]) {
   test(`stops ${gesture.name} when the viewport forces a maximized layout`, { tag: '@scale' }, async ({ page }) => {
-    await page.evaluate(() => {
-      localStorage.setItem('opentubex-settings-window-bounds', JSON.stringify({ x: 100, y: 60, width: 850, height: 520 }))
-      return window.$store.dispatch('showSettingsWindow')
-    })
-    const dialog = page.locator('.settingsWindow')
-    await expect(dialog).toBeVisible()
-    await expect(dialog).not.toHaveClass(/settings-window-enter-active/)
+    const dialog = await openSettingsWindow(page)
     await dialog.evaluate((element, handle) => {
       element.querySelector(handle).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 7, clientX: 600, clientY: 80 }))
       window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 7, clientX: 800, clientY: 140 }))
@@ -109,13 +108,7 @@ for (const gesture of [
 }
 
 test('keeps following the pointer when a resize crosses the narrow layout breakpoint', { tag: '@scale' }, async ({ page }) => {
-  await page.evaluate(() => {
-    localStorage.setItem('opentubex-settings-window-bounds', JSON.stringify({ x: 100, y: 60, width: 800, height: 520 }))
-    return window.$store.dispatch('showSettingsWindow')
-  })
-  const dialog = page.locator('.settingsWindow')
-  await expect(dialog).toBeVisible()
-  await expect(dialog).not.toHaveClass(/settings-window-enter-active/)
+  const dialog = await openSettingsWindow(page, 800)
   const handle = await dialog.locator('.resize-se').boundingBox()
   const pointer = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 }
   const before = await dialog.boundingBox()
@@ -129,13 +122,7 @@ test('keeps following the pointer when a resize crosses the narrow layout breakp
 })
 
 test('ignores a second pointer while a window gesture is active', async ({ page }) => {
-  await page.evaluate(() => {
-    localStorage.setItem('opentubex-settings-window-bounds', JSON.stringify({ x: 100, y: 60, width: 850, height: 520 }))
-    return window.$store.dispatch('showSettingsWindow')
-  })
-  const dialog = page.locator('.settingsWindow')
-  await expect(dialog).toBeVisible()
-  await expect(dialog).not.toHaveClass(/settings-window-enter-active/)
+  const dialog = await openSettingsWindow(page)
   const activeGestures = await dialog.evaluate(async element => {
     const header = element.querySelector('.settingsWindowHeader')
     const handle = element.querySelector('.resize-se')

@@ -60,8 +60,7 @@ test('opens background videos from a large subscriptions feed without rebuilding
   await expect(page.locator('.newTabMorph')).toHaveCount(0)
   await expect(page.locator('.feed-enter-active, .feed-enter-from, .feed-move')).toHaveCount(0)
   await expect.poll(() => page.evaluate(id => {
-    const store = window.$store
-    return [...store.getters.getSubscriptionSeenVideos.byId.values()]
+    return [...window.$store.getters.getSubscriptionSeenVideos.byId.values()]
       .some(entry => entry.videoId === id && entry.seenAt > (entry.unseenAt ?? 0))
   }, warmVideoId)).toBe(true)
   await page.evaluate(() => {
@@ -73,10 +72,7 @@ test('opens background videos from a large subscriptions feed without rebuilding
     }
   })
   for (const reducedMotion of ['off', 'on']) {
-    await page.evaluate(async value => {
-      const store = window.$store
-      await store.dispatch('updateReducedMotion', value)
-    }, reducedMotion)
+    await page.evaluate(async value => { await window.$store.dispatch('updateReducedMotion', value) }, reducedMotion)
     for (let index = 0; index < 3; index++) {
       const link = page.locator('#subscriptionsPanel .ft-list-video .title')
         .nth(index + (reducedMotion === 'on' ? 3 : 0) + 1)
@@ -93,8 +89,7 @@ test('opens background videos from a large subscriptions feed without rebuilding
       expect(await page.evaluate(() => window.__backgroundDocumentSnapshots)).toBe(0)
       await expect(page.locator('.newTabMorph')).toHaveCount(0)
       await expect.poll(() => page.evaluate(id => {
-        const store = window.$store
-        return [...store.getters.getSubscriptionSeenVideos.byId.values()]
+        return [...window.$store.getters.getSubscriptionSeenVideos.byId.values()]
           .some(entry => entry.videoId === id && entry.seenAt > (entry.unseenAt ?? 0))
       }, videoId)).toBe(true)
     }

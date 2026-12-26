@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 
-import { sel } from './app.mjs'
+import { submitSearch } from './app.mjs'
 
 export const activeTab = '.tabContent[aria-hidden="false"]'
 
@@ -42,8 +42,7 @@ export function mobileMiniPlayerReturnPoint(element, region) {
  * recommendations, only the player is missing.
  */
 export async function openVideoOrSkip(test, page, video) {
-  await page.locator(sel.searchInput).fill(video.url)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, video.url)
   await expect(page).toHaveURL(new RegExp(`#\\/watch\\/${video.id}`))
 
   const title = page.locator(`${activeTab} .videoTitle`)
@@ -182,8 +181,7 @@ export async function openMockedVideo(page, videoId = 'jNQXAC9IVRw', { waitForPl
     ? await player.elementHandle()
     : null
   try {
-    await page.locator(sel.searchInput).fill(`https://www.youtube.com/watch?v=${videoId}`)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, `https://www.youtube.com/watch?v=${videoId}`)
     await expect(page).toHaveURL(new RegExp(`#\\/watch\\/${videoId}`))
     if (previousPlayer) {
       await expect.poll(() => previousPlayer.evaluate(element => element.isConnected), { timeout: 30_000 }).toBe(false)
@@ -334,4 +332,81 @@ export async function openCaptionStyleMenu(player, button) {
   await openCaptionLanguages(player)
   await player.locator('.shaka-overflow-menu .ft-caption-options-button').click()
   await player.locator(`.shaka-overflow-menu ${button}`).click()
+}
+
+/**
+ * Opens the player's menu with its controls kept visible.
+ * @param {import('@playwright/test').Page} page
+ */
+export async function openOverflowMenu(page) {
+  const player = page.locator(`${activeTab} .ftVideoPlayer`)
+  await player.locator('.shaka-controls-container').evaluate(element => element.setAttribute('casting', 'true'))
+  await player.hover({ position: { x: 5, y: 5 } })
+  await openPlayerOptions(player)
+  return player
+}
+
+/**
+ * Replaces the player's audio tracks, which rebuilds the audio track menu.
+ * @param {import('@playwright/test').Locator} player
+ * @param {string[]} languages
+ * @param {string} [activeLanguage]
+ */
+export function setAudioTracks(player, languages, activeLanguage = languages[0]) {
+  return player.evaluate((element, { languages, activeLanguage }) => {
+    const shakaPlayer = element.ui.getControls().getPlayer()
+    const tracks = languages.map((language, index) => ({
+      id: index,
+      active: language === activeLanguage,
+      language,
+      label: `${language} audio`,
+      channelsCount: 2,
+      spatialAudio: false,
+      roles: [],
+    }))
+    shakaPlayer.getAudioTracks = () => tracks
+    shakaPlayer.dispatchEvent({ type: 'trackschanged' })
+  }, { languages, activeLanguage })
+}
+
+/**
+ * Emits the native window focus events. The renderer reads `document.hasFocus()`
+ * as well, which the test cannot control otherwise.
+ */
+export async function setFocused(app, page, focused) {
+  await page.evaluate((value) => {
+    window.__e2eFocused = value
+    document.hasFocus = () => window.__e2eFocused
+  }, focused)
+  await app.electronApp.evaluate(({ BrowserWindow }, value) => {
+    BrowserWindow.getAllWindows()[0].emit(value ? 'focus' : 'blur')
+  }, focused)
+}
+
+export function pictureInPictureActive(page) {
+  return page.evaluate(() => document.pictureInPictureElement !== null)
+}
+
+/**
+ * Opens the caption languages in the options of the active tab's player.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+export async function openCaptionsMenu(page) {
+  const player = page.locator(`${activeTab} .ftVideoPlayer`)
+  await player.hover()
+  // Keep the controls shown, they can fade out before the click on slow machines
+  await player.locator('.shaka-controls-container').evaluate(element => element.setAttribute('casting', 'true'))
+  await openPlayerOptions(player)
+  await openCaptionLanguages(player)
+  const captionsMenu = player.locator('.shaka-text-languages')
+  await expect(captionsMenu).toBeVisible()
+  return captionsMenu
+}
+
+/** @param {import('@playwright/test').Locator} locator */
+export async function getVisibleBounds(locator) {
+  const bounds = await locator.boundingBox()
+  expect(bounds, `Expected visible bounds for ${locator}`).not.toBeNull()
+  return bounds
 }

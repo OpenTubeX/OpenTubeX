@@ -1,28 +1,7 @@
-import { test, expect, goTo, sel, setPlayerFullscreen, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, goTo, sel, setPlayerFullscreen, setWindowSize, expectOverlayScrollRange, settleAnimations } from '../../helpers/app.mjs'
 import { clickFullscreenAction, waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
-
-async function expectValidScrollRange(scroller) {
-  await expect.poll(() => scroller.evaluate(element => {
-    const scrollbar = element.querySelector('.os-scrollbar-vertical')
-    const lastItem = [...element.querySelectorAll(':scope > .playlistItem')].at(-1)
-    const viewport = element.getBoundingClientRect()
-    const end = lastItem
-      ? lastItem.getBoundingClientRect().bottom + (Number.parseFloat(getComputedStyle(lastItem).marginBlockEnd) || 0)
-      : viewport.top
-    const scrollable = element.scrollHeight > element.clientHeight
-    return {
-      // scrollHeight and clientHeight are rounded, while the end offset at a
-      // fractional UI scale is not. Allow both roundings, in device pixels.
-      offsetValid: (element.scrollTop - Math.max(0, element.scrollHeight - element.clientHeight)) * devicePixelRatio <= 2,
-      contentEndValid: element.scrollTop === 0 || end >= viewport.bottom - 1,
-      scrollbarValid: !!scrollbar && (scrollable || !scrollbar.classList.contains('os-scrollbar-visible') || scrollbar.classList.contains('os-scrollbar-unusable')),
-      scrollTop: element.scrollTop,
-      contentEnd: end,
-      viewportEnd: viewport.bottom
-    }
-  })).toMatchObject({ offsetValid: true, contentEndValid: true, scrollbarValid: true })
-}
+import { sendTouch } from '../../helpers/touch.mjs'
 
 const videos = Array.from({ length: 12 }, (_, index) => ({
   videoId: index === 0 ? 'jNQXAC9IVRw' : `layoutvideo${index}`,
@@ -245,8 +224,8 @@ test('playlist thumbnails remove videos with one click or tap, and phones from t
   }
   const tap = async locator => {
     const point = await touchPoint(locator)
-    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await sendTouch(session, 'touchStart', point)
+    await sendTouch(session, 'touchEnd')
   }
   await page.mouse.move(0, 0)
   const touchRemove = removeButton(rowOf(panel, 'Playlist video 3'))
@@ -256,11 +235,10 @@ test('playlist thumbnails remove videos with one click or tap, and phones from t
   await expect.poll(storedTitles).not.toContain('Playlist video 3')
 
   // Phones keep every thumbnail action in the long-press menu instead (#1465).
-  await setWindowSize(app, page, { width: 480, height: 800 })
-  await page.setViewportSize({ width: Math.round(480 * uiScale / 100), height: Math.round(800 * uiScale / 100) })
+  await setWindowSize(app, page, { width: 480, height: 800 }, uiScale)
   await page.locator('.phonePlaylistButton').click()
   const sheet = page.locator('.dockedSheet[open]')
-  await sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
+  await settleAnimations(sheet)
   const phoneRow = rowOf(sheet, 'Playlist video 4')
   await expect(phoneRow.locator('.videoThumbnail')).toBeVisible()
   await expect(phoneRow.locator('.playlistIcons button').filter({ visible: true })).toHaveCount(0)
@@ -277,14 +255,14 @@ test('playlist thumbnails remove videos with one click or tap, and phones from t
   // the row, until they time out.
   await expect(page.getByRole('status').filter({ hasText: 'Video has been removed' })).toHaveCount(0)
   const holdPoint = await touchPoint(phoneRow.locator('.thumbnailLink'))
-  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [holdPoint] })
+  await sendTouch(session, 'touchStart', holdPoint)
   await expect(menu).toBeVisible()
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await sendTouch(session, 'touchEnd')
   await expect(menu).toHaveAttribute('aria-label', 'Playlist video 4')
   await expect(menu.getByRole('menuitem', { name: 'Save, Add to playlist', exact: true })).toBeVisible()
   const menuRemove = menu.getByRole('menuitem', { name: 'Remove from playlist', exact: true })
   await expect(menuRemove).toBeVisible()
-  await menu.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
+  await settleAnimations(menu)
   await tap(menuRemove)
   await expect(menu).toHaveCount(0)
   await expect(phoneRow).toHaveCount(0)
@@ -349,8 +327,7 @@ test('portrait playlist button opens the sheet with Space instead of toggling pl
 
 test('portrait playlist opens below the video and clamps after resize and removal', { tag: '@scale' }, async ({ app, page, uiScale }) => {
   const watch = await openPlaylist(app, page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
-  await page.setViewportSize({ width: Math.round(480 * uiScale / 100), height: Math.round(800 * uiScale / 100) })
+  await setWindowSize(app, page, { width: 480, height: 800 }, uiScale)
   await watch.evaluate(vm => { vm.videoDescription = 'Description line\n'.repeat(30); vm.videoDescriptionHtml = '' })
   const excerpt = page.locator('.phoneDescriptionExcerpt')
   await expect.poll(() => excerpt.evaluate(el =>
@@ -364,7 +341,7 @@ test('portrait playlist opens below the video and clamps after resize and remova
   await page.locator('.phonePlaylistButton').press('Enter')
   const sheet = page.locator('.dockedSheet[open]')
   await expect(sheet).toBeVisible()
-  await sheet.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => {}))))
+  await settleAnimations(sheet)
   await expect(sheet.locator('.mobileSheetHeader')).toContainText('Layout test playlist')
   await expect(sheet.locator('.playlistIndex')).toBeHidden()
   await expect(sheet.locator('.playlistProgressBarContainer')).toBeHidden()
@@ -410,9 +387,8 @@ test('portrait playlist opens below the video and clamps after resize and remova
     }
   })
   // A taller sheet increases the viewport while the list is at its old end.
-  await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setBounds({ width: 480, height: 950 }))
-  await page.setViewportSize({ width: Math.round(480 * uiScale / 100), height: Math.round(950 * uiScale / 100) })
-  await expectValidScrollRange(list)
+  await setWindowSize(app, page, { width: 480, height: 950 }, uiScale)
+  await expectOverlayScrollRange(list)
   await list.evaluate(el => { el.scrollTop = el.scrollHeight })
   await watch.evaluate(async vm => {
     for (const video of vm.$store.getters.getPlaylist('layout-playlist').videos.slice(1)) {
@@ -420,12 +396,11 @@ test('portrait playlist opens below the video and clamps after resize and remova
     }
   })
   await expect(list.locator('.playlistItem')).toHaveCount(1)
-  await expectValidScrollRange(list)
+  await expectOverlayScrollRange(list)
   await expect.poll(() => list.evaluate(el => el.scrollTop)).toBe(0)
   await sheet.press('Escape')
   await expect(sheet).toHaveCount(0)
-  await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setBounds({ width: 1280, height: 800 }))
-  await page.setViewportSize({ width: Math.round(1280 * uiScale / 100), height: Math.round(800 * uiScale / 100) })
+  await setWindowSize(app, page, { width: 1280, height: 800 }, uiScale)
   await expect(page.locator('.watchVideoPlaylist')).toBeVisible()
   await expect(page.locator('.watchVideoPlaylist .playlistTitle')).toContainText('Layout test playlist')
   await expect(page.locator('.watchVideoPlaylist .playlistHeader .playlistButtons')).toBeVisible()
@@ -509,7 +484,7 @@ test('quick watch playlist moves keep their order while earlier ones save, and a
 
 test('scrolls the watch playlist while a dragged video nears its edge', { tag: '@scale' }, async ({ app, page, uiScale }) => {
   // Keep the playlist beside the video at every UI scale, so the page itself does not scroll.
-  if (uiScale !== 100) await setWindowSize(app, page, { width: Math.round(1600 * uiScale / 100), height: Math.round(900 * uiScale / 100) })
+  await setWindowSize(app, page, { width: 1600, height: 900 }, uiScale)
   const watch = await openPlaylist(app, page)
   const panel = page.locator('.watchVideoPlaylist .playlistItemsWrapper')
   const rows = page.locator('.watchVideoPlaylist .playlistItem')
@@ -617,7 +592,7 @@ test('landscape fullscreen playlist shows more videos and keeps controls outside
   })).toBeGreaterThanOrEqual(4)
   const headerBefore = await dock.locator('.playlistHeader').boundingBox()
   await list.evaluate(el => { el.scrollTop = el.scrollHeight })
-  await expectValidScrollRange(list)
+  await expectOverlayScrollRange(list)
   const headerAfter = await dock.locator('.playlistHeader').boundingBox()
   expect(headerAfter.y).toBe(headerBefore.y)
   await dock.getByRole('button', { name: 'Reverse Playlist' }).click()
@@ -674,8 +649,7 @@ test.describe('long watch playlist', () => {
 
   test('jumps back to the current video after scrolling the playlist away from it', { tag: '@scale' }, async ({ app, page, uiScale }) => {
     // Tall enough to keep the playlist on screen at every UI scale.
-    await setWindowSize(app, page, { width: 1400, height: 1000 })
-    await page.setViewportSize({ width: Math.round(1400 * uiScale / 100), height: Math.round(1000 * uiScale / 100) })
+    await setWindowSize(app, page, { width: 1400, height: 1000 }, uiScale)
     await mockPlayableWatchPage(app, page)
     await goTo(page, 'userplaylists')
     await page.getByText('Long test playlist', { exact: true }).click()
@@ -706,7 +680,7 @@ test.describe('long watch playlist', () => {
     await jump.click()
     await expect(jump).toHaveCount(0)
     await expect(currentRow).toBeInViewport()
-    await expectValidScrollRange(list)
+    await expectOverlayScrollRange(list)
   })
 
   test('remeasures released rows when a height-only breakpoint restyles the fullscreen playlist', { tag: '@scale' }, async ({ app, page, uiScale }) => {
@@ -752,8 +726,6 @@ test.describe('long watch playlist', () => {
     let tallRow
     await expect.poll(async () => (tallRow = await rowHeight())).toBeGreaterThan(0)
 
-    // setWindowSize waits for both dimensions to change, so resize the height alone directly.
-    await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setBounds({ width: 1000, height: 440 }))
     await page.setViewportSize({ width: Math.round(1000 * uiScale / 100), height: Math.round(440 * uiScale / 100) })
     await expect.poll(rowHeight).toBeLessThan(tallRow - 1)
     // Distant shells are rebuilt two per frame. A loaded renderer can leave

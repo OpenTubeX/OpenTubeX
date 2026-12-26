@@ -1518,7 +1518,8 @@ const { startLibraryServices, startSubscriptionAutoRefresh, startBackgroundMonit
 const capacitorUiScale = isCapacitor ? createCapacitorUiScale(window, document) : null
 watch(() => store.getters.getUiScale, value => {
   capacitorUiScale?.setScale(value)
-  document.documentElement.style.setProperty('--phone-touch-target', `${Math.max(48, 4800 / value)}px`)
+  // The web build has no UI scale, so one that a backup brought must not enlarge the touch targets.
+  document.documentElement.style.setProperty('--phone-touch-target', `${process.env.IS_NATIVE ? Math.max(48, 4800 / value) : 48}px`)
 }, { immediate: true })
 onBeforeUnmount(setupPhoneViewport(window, document, isCapacitor && !process.env.IS_IOS))
 onBeforeUnmount(() => capacitorUiScale?.dispose())

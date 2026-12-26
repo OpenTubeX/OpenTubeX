@@ -1,5 +1,5 @@
 import { onBeforeUnmount } from 'vue'
-import { isMobilePlayer } from './useMobileFullscreenGestures'
+import { isMobilePlayer } from '../../../helpers/mobilePlayer'
 
 const TEMPORARY_PLAYBACK_RATE_POINTER_SOURCE = 'pointer'
 

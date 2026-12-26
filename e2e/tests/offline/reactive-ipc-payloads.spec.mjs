@@ -21,8 +21,5 @@ test('a reactive store object can be persisted over IPC', async ({ app, page }) 
   })
   expect(result).toBe('ok')
 
-  await expect(async () => {
-    const db = readDatastore(app.userDataDir, 'playlists')
-    expect(db).toContain('"description":"reactive roundtrip"')
-  }).toPass({ timeout: 10_000 })
+  await expect.poll(() => readDatastore(app.userDataDir, 'playlists').map(playlist => playlist.description)).toContain('reactive roundtrip')
 })

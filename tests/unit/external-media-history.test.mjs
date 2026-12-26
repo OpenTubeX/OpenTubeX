@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { afterEach, beforeEach, test } from 'node:test'
+import { beforeEach, test } from 'node:test'
 import {
   externalMediaPlaylistEntry,
   normalizeImportedPlaylistVideos,
@@ -8,25 +8,12 @@ import {
 } from '../../src/renderer/helpers/externalMediaHistory.js'
 import { mergeBackupPlaylist } from '../../src/renderer/helpers/unifiedBackup.js'
 import { mergeHistory } from '../../src/renderer/helpers/sync-history-merge.js'
+import { memoryStorage } from '../helpers/globals.mjs'
 
 let storage
-const originalStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
 beforeEach(() => {
   storage = new Map()
-  Object.defineProperty(globalThis, 'localStorage', {
-    configurable: true,
-    value: {
-      get length() { return storage.size },
-      key: index => [...storage.keys()][index] ?? null,
-      getItem: key => storage.get(key) ?? null,
-      setItem: (key, value) => storage.set(key, value),
-      removeItem: key => storage.delete(key),
-    }
-  })
-})
-afterEach(() => {
-  if (originalStorage) Object.defineProperty(globalThis, 'localStorage', originalStorage)
-  else delete globalThis.localStorage
+  globalThis.localStorage = memoryStorage(storage)
 })
 
 const position = (url, value) => storage.set(`externalMediaPosition:${url}`, typeof value === 'string' ? value : JSON.stringify(value))

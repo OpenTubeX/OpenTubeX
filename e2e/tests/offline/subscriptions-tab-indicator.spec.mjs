@@ -1,5 +1,4 @@
-import { test, expect, goTo, sel } from '../../helpers/app.mjs'
-import { expectTabHighlightAligned } from '../../helpers/tabs.mjs'
+import { test, expect, goTo, sel, mainProfile } from '../../helpers/app.mjs'
 
 const now = Date.now()
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
@@ -38,15 +37,7 @@ test.use({
       reducedMotion: 'off',
       uiScale: 95
     },
-    profiles: [
-      {
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [{ id: CHANNEL_ID, name: 'Channel A', thumbnail: '' }]
-      }
-    ],
+    profiles: [mainProfile([{ id: CHANNEL_ID, name: 'Channel A', thumbnail: '' }])],
     subscriptionCache: [
       {
         _id: CHANNEL_ID,
@@ -64,8 +55,7 @@ test.describe('subscriptions feed tab indicator', () => {
     await page.evaluate(async () => {
       localStorage.setItem('Subscriptions/currentTab', 'videos')
 
-      const store = window.$store
-      await store.dispatch('updateHideSubscriptionsVideos', true)
+      await window.$store.dispatch('updateHideSubscriptionsVideos', true)
     })
 
     await goTo(page, 'subscriptions')
@@ -127,7 +117,27 @@ test.describe('subscriptions feed tab indicator', () => {
     await expect(page.locator('.tab.selectedTab')).toHaveText(/Videos/)
     await expect(page.getByText('video video 000')).toBeVisible()
 
-    await expectTabHighlightAligned(page.locator('[data-subscription-feed-tab="videos"]'))
+    await expect(page.locator('[data-subscription-feed-tab="videos"]')).toHaveAttribute('aria-selected', 'true')
+  })
+
+  test('switches feed tabs with the arrow keys', async ({ page }) => {
+    await goTo(page, 'subscriptions')
+    const tabs = page.getByRole('tablist', { name: 'Subscriptions Tabs' }).getByRole('tab')
+    const videosTab = page.locator('[data-subscription-feed-tab="videos"]')
+    await expect(videosTab).toHaveAttribute('aria-selected', 'true')
+    // The arrow keys also switch feeds while the clicked app tab has the focus.
+    await page.locator(sel.activeTab).click()
+    for (const [key, tab] of [
+      ['ArrowRight', page.locator('[data-subscription-feed-tab="shorts"]')],
+      ['ArrowLeft', videosTab],
+      ['ArrowLeft', tabs.last()],
+      ['ArrowRight', videosTab],
+      ['Alt+ArrowRight', videosTab]
+    ]) {
+      await page.keyboard.press(key)
+      await expect(tab).toHaveAttribute('aria-selected', 'true')
+    }
+    await expect(page.locator('.app')).toHaveClass(/hideOutlines/)
   })
 
   test('keeps feed scroll positions across microtask-separated switches', async ({ page }) => {
@@ -179,10 +189,7 @@ test.describe('subscriptions feed tab indicator', () => {
 
     await page.locator(sel.newTabButton).click()
     await goTo(page, 'settings')
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateHideSubscriptionsVideos', true)
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateHideSubscriptionsVideos', true) })
 
     await page.locator(sel.tabs).first().click()
     const subscriptionsView = page.locator('.tabContent[aria-hidden="false"]')

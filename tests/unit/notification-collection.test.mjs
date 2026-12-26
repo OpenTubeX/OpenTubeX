@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
 process.env.IS_CAPACITOR = 'true'
 
@@ -15,30 +15,28 @@ const opened = []
 const committed = []
 const getters = { getNotificationMode: 'both' }
 let gate = null
-const [{ collectNotificationHistory, openNotificationEntry }] = await importWithStubs([sourceUrl('src/renderer/helpers/notificationHistory.js')], {
-  [sourceUrl('src/renderer/helpers/androidBackgroundSync.js')]: { isAndroidBackgroundRenderer: false },
-  [sourceUrl('src/renderer/helpers/androidSubscriptionRefresh.js')]: {
-    takeAndroidUploadNotifications: async () => {
-      const notifications = queues.shift() ?? []
-      const dismissed = dismissedQueues.shift() ?? []
-      await gate?.promise
-      return { notifications, dismissed }
+const { collectNotificationHistory, openNotificationEntry } = await loadModule('src/renderer/helpers/notificationHistory.js', {
+  isAndroidBackgroundRenderer: false,
+  takeAndroidUploadNotifications: async () => {
+    const notifications = queues.shift() ?? []
+    const dismissed = dismissedQueues.shift() ?? []
+    await gate?.promise
+    return { notifications, dismissed }
+  },
+  capacitorNotificationHistory: {
+    markRead: () => {},
+    markTargetsRead: targets => { markedRead.push(...targets) },
+    add: additions => {
+      added.push(...additions)
+      return additions.map((addition, index) => ({ ...addition, id: String(index), read: readElsewhere.has(addition.body) }))
     }
   },
-  [sourceUrl('src/renderer/helpers/capacitorNotificationHistory.js')]: {
-    capacitorNotificationHistory: {
-      markRead: () => {},
-      markTargetsRead: targets => { markedRead.push(...targets) },
-      add: additions => {
-        added.push(...additions)
-        return additions.map((addition, index) => ({ ...addition, id: String(index), read: readElsewhere.has(addition.body) }))
-      }
-    }
-  },
-  [sourceUrl('src/renderer/helpers/liveReminders.js')]: { collectFiredCapacitorReminders: () => {} },
-  [sourceUrl('src/renderer/helpers/utils.js')]: { getMediumVideoThumbnailUrl: () => null, openInternalPath: options => { opened.push(options.path) }, showToast: (...args) => { toasts.push(args) } },
-  [sourceUrl('src/renderer/i18n/index.js')]: { default: { global: { t: key => key } } },
-  [sourceUrl('src/renderer/store/index.js')]: { default: { getters, commit: (...args) => { committed.push(args) }, dispatch: action => { dispatched.push(action) } } }
+  collectFiredCapacitorReminders: () => {},
+  getMediumVideoThumbnailUrl: () => null,
+  openInternalPath: options => { opened.push(options.path) },
+  showToast: (...args) => { toasts.push(args) },
+  i18n: { global: { t: key => key } },
+  store: { getters, commit: (...args) => { committed.push(args) }, dispatch: action => { dispatched.push(action) } },
 })
 
 const upload = id => ({ feedType: 'videos', id, live: false, title: 'New video', body: id, createdAt: 1, inApp: true })

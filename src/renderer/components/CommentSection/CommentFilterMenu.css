@@ -1,0 +1,86 @@
+.commentCreatorFilterAvatar {
+  inline-size: var(--comment-creator-filter-avatar-size, 20px);
+  block-size: var(--comment-creator-filter-avatar-size, 20px);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.fullscreenCommentAction .commentCreatorFilterAvatar {
+  --comment-creator-filter-avatar-size: 24px;
+}
+
+.commentFilterMenuAnchor {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+}
+
+.commentFilterMenu {
+  position: absolute;
+  z-index: 5;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-end: 0;
+  inline-size: min(260px, calc(100vi - 32px));
+}
+
+.commentFilterOptionsContent {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Short phone layouts scroll the filters below the fixed sheet header. */
+.commentFilterSheet {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  padding-block: 4px 12px;
+}
+
+/* Rows match the other phone bottom sheets. */
+.commentFilterSheet button {
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  min-block-size: 56px;
+  gap: 16px;
+  padding-inline: 24px;
+  border-radius: 0;
+  font-size: 1rem;
+}
+
+.commentFilterSheet .panelMenuIcon {
+  font-size: 20px;
+}
+
+@container comments (inline-size <= 520px) {
+  .commentFilterMenu:not(.fullscreenCommentFilterMenu) {
+    inset-inline: 0 auto;
+  }
+}
+
+.phoneCommentHeader .commentFilterTrigger.active {
+  color: var(--on-selected-container-color);
+  background-color: var(--selected-container-color);
+}
+
+.phoneCommentHeader .commentFilterTrigger.active:is(:hover, :focus-visible) {
+  background-color: var(--selected-container-hover-color);
+}
+
+.phoneCommentHeader .commentFilterMenuAnchor {
+  position: static;
+}
+
+.phoneCommentHeader .commentFilterMenu {
+  inline-size: max-content;
+  max-inline-size: calc(100vi - 40px);
+  inset-inline-end: 0;
+}
+
+/* Docks clip their content, so their menus align to the header's end and
+   stay as wide as the header instead of hanging past its start. */
+.fullscreenCommentHeader:not(.phoneCommentHeader) .commentFilterMenuAnchor {
+  position: static;
+}
+
+.fullscreenCommentHeader:not(.phoneCommentHeader) .commentFilterMenu {
+  inset-inline-end: 8px;
+  max-inline-size: calc(100% - 16px);
+}

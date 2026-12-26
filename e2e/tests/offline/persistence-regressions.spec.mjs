@@ -1,4 +1,5 @@
-import { test, expect, latestSettings, readDatastore, openInterfaceCustomizer } from '../../helpers/app.mjs'
+import { test, expect, readSettings, readDatastore, openInterfaceCustomizer } from '../../helpers/app.mjs'
+import { DBActions } from '../../../src/constants.js'
 import { decryptSyncDocument, encryptSyncDocument, syncCollectionContext } from '../../../src/renderer/helpers/sync-server-privacy.js'
 
 test('encrypted subscription retries retain concurrent remote edits', async ({ page }) => {
@@ -80,8 +81,7 @@ test('encrypted subscription retries retain concurrent remote edits', async ({ p
   expect(conflicts).toBe(1)
   expect(remote.map(entry => entry.id).sort()).toEqual(['added-locally', 'added-remotely', 'base'])
   expect(await page.evaluate(() => {
-    const store = window.$store
-    return store.state.profiles.profileList.find(profile => profile._id === 'allChannels')
+    return window.$store.state.profiles.profileList.find(profile => profile._id === 'allChannels')
       .subscriptions.map(entry => entry.id).sort()
   })).toEqual(['added-locally', 'added-remotely', 'base'])
 })
@@ -105,10 +105,10 @@ test.describe('customizer removals', () => {
         elements[0].querySelector('button[aria-label^="Remove "]').click()
         elements[1].querySelector('button[aria-label^="Remove "]').click()
       })
-      await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings'))[setting]).toEqual(initial.slice(2))
+      await expect.poll(async () => readSettings(app.userDataDir)[setting]).toEqual(initial.slice(2))
       await expect(rows).toHaveCount(initial.length - 2)
       await app.relaunch()
-      expect(latestSettings(readDatastore(app.userDataDir, 'settings'))[setting]).toEqual(initial.slice(2))
+      expect(readSettings(app.userDataDir)[setting]).toEqual(initial.slice(2))
     })
   }
 })
@@ -128,9 +128,8 @@ test('subscription cache rejects stale results including overlapping writes', as
     return { afterStale, final: store.state.subscriptionCache.videoCache['audit-channel'].videos.map(video => video.videoId) }
   })
   expect(result).toEqual({ afterStale: ['old', 'new'], final: ['newest'] })
-  const records = (readDatastore(app.userDataDir, 'subscription-cache'))
-    .trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-  const persisted = records.filter(record => record._id === 'audit-channel').at(-1)
+  const records = readDatastore(app.userDataDir, 'subscription-cache')
+  const persisted = records.find(record => record._id === 'audit-channel')
   expect(persisted.videos.map(video => video.videoId)).toEqual(['newest'])
   expect(new Date(persisted.videosTimestamp).getTime()).toBe(4000)
 })
@@ -175,18 +174,18 @@ test('failed Home re-addition redirects when removal was already persisted', asy
   await page.locator('.sideNav .navOption[title="Home"]').click()
   await expect.poll(() => page.evaluate(() => window.$store.getters.getActiveTab.route.path)).toBe('/home')
   await openInterfaceCustomizer(page, 'navigation')
-  await app.electronApp.evaluate(({ ipcMain }) => {
+  await app.electronApp.evaluate(({ ipcMain }, upsert) => {
     const original = ipcMain._invokeHandlers.get('db-settings')
     let writes = 0
     ipcMain.removeHandler('db-settings')
     ipcMain.handle('db-settings', async (event, request) => {
-      if (request.action !== 2 || request.data._id !== 'navigationItems') return original(event, request)
+      if (request.action !== upsert || request.data._id !== 'navigationItems') return original(event, request)
       if (++writes === 2) throw new Error('Fixture disk failure')
       const result = await original(event, request)
       await new Promise(resolve => { globalThis.releaseNavigationWrite = resolve })
       return result
     })
-  })
+  }, DBActions.GENERAL.UPSERT)
   await page.locator('[data-navigation-item-id="home"]').getByRole('button', { name: 'Remove Home' }).click()
   await expect.poll(() => app.electronApp.evaluate(() => typeof globalThis.releaseNavigationWrite)).toBe('function')
   await page.getByRole('button', { name: 'Add item', exact: true }).click()
@@ -199,9 +198,8 @@ test('failed Home re-addition redirects when removal was already persisted', asy
 
 test('a bulk seen write and its final mutation keep feeds refreshed while it was pending', async ({ app, page }) => {
   await page.evaluate(async () => {
-    const store = window.$store
     for (let i = 0; i < 9; i++) {
-      await store.dispatch('updateSubscriptionVideosCacheByChannel', {
+      await window.$store.dispatch('updateSubscriptionVideosCacheByChannel', {
         channelId: `audit-bulk-${i}`,
         timestamp: new Date(1000),
         videos: [{ videoId: 'old', isNewInSubscriptionFeed: true }],
@@ -222,8 +220,7 @@ test('a bulk seen write and its final mutation keep feeds refreshed while it was
     })
   }, 'markEntriesAsSeenMany')
   await page.evaluate(() => {
-    const store = window.$store
-    window.bulkSeenWrite = store.dispatch('markSubscriptionEntriesAsSeen', {
+    window.bulkSeenWrite = window.$store.dispatch('markSubscriptionEntriesAsSeen', {
       tab: 'videos', channelIds: Array.from({ length: 9 }, (_, i) => `audit-bulk-${i}`),
     })
   })
@@ -242,11 +239,10 @@ test('a bulk seen write and its final mutation keep feeds refreshed while it was
   })
   await app.electronApp.evaluate(() => globalThis.releaseSeenWrite())
   await page.evaluate(() => Promise.all([window.bulkSeenWrite, window.pendingRefreshes]))
-  const records = (readDatastore(app.userDataDir, 'subscription-cache'))
-    .trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
+  const records = readDatastore(app.userDataDir, 'subscription-cache')
   for (const id of [0, 8]) {
     const expected = [{ videoId: 'new', isNewInSubscriptionFeed: true }]
-    expect(records.filter(record => record._id === `audit-bulk-${id}`).at(-1).videos).toEqual(expected)
+    expect(records.find(record => record._id === `audit-bulk-${id}`).videos).toEqual(expected)
     expect(await page.evaluate(id => window.$store.state.subscriptionCache.videoCache[`audit-bulk-${id}`].videos, id)).toEqual(expected)
   }
 })

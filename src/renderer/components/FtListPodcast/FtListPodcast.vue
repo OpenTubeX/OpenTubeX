@@ -20,7 +20,11 @@
         >
           {{ podcast.title }}
         </h3>
-        <div class="infoLine">
+        <div
+          ref="metadataLine"
+          class="infoLine"
+          :class="{ metadataWrapped }"
+        >
           <span class="platformName">
             <FtIcon
               :icon="['fas', 'podcast']"
@@ -47,7 +51,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
@@ -55,6 +59,7 @@ import FtButton from '../FtButton/FtButton.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 
 import store from '../../store/index'
+import { useMetadataWrapped } from '../../composables/useMetadataWrapped'
 import { followRssFeed, removeRssFeeds } from '../../helpers/rssFeedActions'
 
 const props = defineProps({
@@ -70,6 +75,7 @@ const props = defineProps({
 })
 
 const { t } = useI18n()
+const metadataWrapped = useMetadataWrapped(useTemplateRef('metadataLine'))
 
 const followed = computed(() => store.getters.getFollowedRssFeeds.some(feed => feed.url === props.podcast.feedUrl))
 const busy = ref(false)

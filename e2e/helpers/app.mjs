@@ -119,8 +119,10 @@ function projectBlocksUnmockedHosts() {
 
 /**
  * Exposes the renderer's Vuex store and router to `page.evaluate` callbacks as
- * `window.$store` and `window.$router`. Helpers shared with the Android CDP
- * tests in tests/android cannot rely on these accessors.
+ * `window.$store` and `window.$router`, and its mounted Vue components through
+ * `window.$component(target)`, where the target is a component's name or its
+ * root element. Helpers shared with the Android CDP tests in tests/android
+ * cannot rely on these accessors.
  */
 function installRendererAccessors() {
   for (const name of ['$store', '$router']) {
@@ -129,11 +131,20 @@ function installRendererAccessors() {
       get: () => document.querySelector('#app').__vue_app__.config.globalProperties[name]
     })
   }
+  const find = (vnode, target) => {
+    const component = vnode?.component
+    if (component && [component.type.name, component.type.__name, component.subTree?.el].includes(target)) return component
+    for (const child of [component?.subTree, ...(Array.isArray(vnode?.children) ? vnode.children : [])]) {
+      const match = child && find(child, target)
+      if (match) return match
+    }
+  }
+  window.$component = target => find(document.querySelector('#app')._vnode, target)
 }
 
 /**
- * Reads a desktop datastore as NeDB's line format, one document per line.
- * Before the app opens a store, this is its seeded legacy file.
+ * Reads the documents of a desktop datastore. Before the app opens a store,
+ * these come from its seeded legacy file.
  * @param {string} userDataDir
  * @param {string} name e.g. 'settings' or 'search-history'
  */
@@ -141,20 +152,48 @@ export function readDatastore(userDataDir, name) {
   const file = path.join(userDataDir, `${name}.sqlite`)
   if (!existsSync(file)) {
     const legacyFile = path.join(userDataDir, `${name}.db`)
-    return existsSync(legacyFile) ? readFileSync(legacyFile, 'utf8') : ''
+    if (!existsSync(legacyFile)) return []
+    return readFileSync(legacyFile, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line))
   }
   const db = new DatabaseSync(file, { readOnly: true })
   try {
     const members = db.prepare('SELECT data FROM children WHERE parent = ? ORDER BY pos')
     return db.prepare('SELECT id, data, has_children FROM docs').all().map(row => {
-      if (row.has_children !== 1) return `${row.data}\n`
       const doc = JSON.parse(row.data)
-      doc.videos = members.all(row.id).map(member => JSON.parse(member.data))
-      return `${JSON.stringify(doc)}\n`
-    }).join('')
+      if (row.has_children === 1) doc.videos = members.all(row.id).map(member => JSON.parse(member.data))
+      return doc
+    })
   } finally {
     db.close()
   }
+}
+
+/** Makes the page believe that the connection was lost or came back. */
+export async function setOnline(page, online) {
+  await page.evaluate(online => {
+    Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => online })
+    window.dispatchEvent(new Event(online ? 'online' : 'offline'))
+  }, online)
+}
+
+/** Settings value of a signed-in YouTube account. */
+export const YOUTUBE_ACCOUNT = {
+  credentials: {
+    access_token: 'test-access-token',
+    refresh_token: 'test-refresh-token',
+    // Far enough ahead that the sign-in is never refreshed.
+    expiry_date: '2999-01-01T00:00:00.000Z',
+    client: { client_id: 'test-client-id', client_secret: 'test-client-secret' }
+  },
+  profiles: [{ name: 'Test Channel', handle: '@testchannel', thumbnail: null, pageId: null }],
+  pageId: null,
+  channelId: 'UCtestchannel000000000000',
+  signInId: 'test-sign-in'
+}
+
+/** The main profile, which holds every subscription, for `seed.profiles`. */
+export function mainProfile(subscriptions) {
+  return { _id: 'allChannels', name: 'All Channels', bgColor: '#000000', textColor: '#FFFFFF', subscriptions }
 }
 
 /**
@@ -166,11 +205,9 @@ function toNedbFile(docs) {
   return docs.map((doc) => JSON.stringify(doc)).join('\n') + '\n'
 }
 
-export function latestSettings(contents) {
-  return Object.fromEntries(contents.trim().split('\n').filter(Boolean)
-    .map(line => JSON.parse(line))
-    .filter(record => record._id && !record.$$deleted)
-    .map(record => [record._id, record.value]))
+/** The settings a desktop profile saved, by ID. */
+export function readSettings(userDataDir) {
+  return Object.fromEntries(readDatastore(userDataDir, 'settings').map(({ _id, value }) => [_id, value]))
 }
 
 /**
@@ -181,7 +218,7 @@ export function latestSettings(contents) {
  * @returns {string | undefined}
  */
 export function readSyncSnapshot(userDataDir) {
-  const setting = latestSettings(readDatastore(userDataDir, 'settings')).syncServerSnapshot
+  const setting = readSettings(userDataDir).syncServerSnapshot
   const file = path.join(userDataDir, 'sync-snapshot.sqlite')
   if (setting !== undefined || !existsSync(file)) return setting
   const db = new DatabaseSync(file, { readOnly: true })
@@ -341,30 +378,38 @@ export async function expectPageScrollWithinRenderedRange(page) {
  * space past the content, and that its scrollbar matches the new range.
  *
  * @param {import('@playwright/test').Locator} scroller
+ * @param {string} [contentSelector] the element that ends the content, unless it is the last visible child
  */
-export async function expectOverlayScrollRange(scroller) {
-  await expect.poll(() => scroller.evaluate((element) => {
-    const content = Array.from(element.children).findLast(child => !child.classList.contains('os-scrollbar'))
+export async function expectOverlayScrollRange(scroller, contentSelector) {
+  await expect.poll(() => scroller.evaluate((element, contentSelector) => {
+    const content = contentSelector
+      ? element.querySelector(contentSelector)
+      : Array.from(element.children).findLast(child => !child.classList.contains('os-scrollbar') && child.checkVisibility())
     const contentEnd = content.getBoundingClientRect().bottom - element.getBoundingClientRect().top +
       element.scrollTop + Number.parseFloat(getComputedStyle(content).marginBottom) +
       Number.parseFloat(getComputedStyle(element).paddingBottom)
     const realMaximum = Math.max(0, contentEnd - element.clientHeight)
     const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-    const thumb = scrollbar?.querySelector('.os-scrollbar-handle')?.getBoundingClientRect()
+    const handle = scrollbar?.querySelector('.os-scrollbar-handle')
+    const thumb = handle?.getBoundingClientRect()
     const track = scrollbar?.querySelector('.os-scrollbar-track')?.getBoundingClientRect()
+    const unusable = scrollbar?.classList.contains('os-scrollbar-unusable')
     let scrollbarMatches
-    if (realMaximum <= 1) scrollbarMatches = scrollbar?.classList.contains('os-scrollbar-unusable')
-    else if (element.scrollTop >= realMaximum - 2) scrollbarMatches = thumb && track && Math.abs(thumb.bottom - track.bottom) <= 2
-    else if (thumb && track) {
-      const expectedOffset = element.scrollTop / realMaximum * (track.height - thumb.height)
-      scrollbarMatches = Math.abs(thumb.top - track.top - expectedOffset) <= 2
+    if (realMaximum <= 1) scrollbarMatches = unusable
+    else if (thumb && track && !unusable) {
+      const thumbOffset = element.scrollTop >= realMaximum - 2
+        ? thumb.bottom - track.bottom
+        : thumb.top - track.top - element.scrollTop / realMaximum * (track.height - thumb.height)
+      const thumbRatio = Math.max(element.clientHeight / element.scrollHeight,
+        (Number.parseFloat(getComputedStyle(handle).minHeight) || 0) / track.height)
+      scrollbarMatches = Math.abs(thumbOffset) <= 2 && Math.abs(thumb.height / track.height - thumbRatio) < 0.02
     }
     return {
       validOffset: element.scrollTop <= realMaximum + 2,
       noEmptySpace: element.scrollHeight - element.clientHeight <= realMaximum + 2,
       scrollbarMatches: Boolean(scrollbarMatches)
     }
-  })).toEqual({ validOffset: true, noEmptySpace: true, scrollbarMatches: true })
+  }, contentSelector)).toEqual({ validOffset: true, noEmptySpace: true, scrollbarMatches: true })
 }
 
 /**
@@ -728,8 +773,18 @@ export function getViewport(page) {
  * @param {import('@playwright/test').Page} page
  */
 export async function waitForBottomSheet(page) {
-  await page.locator('[data-bottom-sheet]').evaluate(sheet => Promise.all(sheet.getAnimations()
-    .map(animation => animation.finished.catch(() => {}))))
+  await settleAnimations(page.locator('[data-bottom-sheet]'))
+}
+
+/**
+ * Waits until an element's running animations and transitions end.
+ *
+ * @param {import('@playwright/test').Locator} locator
+ * @param {GetAnimationsOptions} [options]
+ */
+export async function settleAnimations(locator, options) {
+  await locator.evaluate((element, options) => Promise.all(element.getAnimations(options)
+    .map(animation => animation.finished.catch(() => {}))), options)
 }
 
 /**
@@ -748,26 +803,38 @@ export async function expectProfileDropdownSettled(dropdown) {
 
 /**
  * Resizes the window and waits until the renderer has laid out at the new
- * size, then returns the resulting viewport.
+ * size, then returns the resulting viewport. Leave out a side to keep it.
  *
  * @param {import('@playwright/test').ElectronApplication} electronApp
  * @param {import('@playwright/test').Page} page
- * @param {{ width: number, height: number }} size
+ * @param {{ width?: number, height?: number }} size
+ * @param {number} [uiScale] Takes the size in CSS pixels at this UI Scale
+ *   instead of in window pixels, and allows sizes below the app's minimum
  */
-export async function setWindowSize({ electronApp }, page, size) {
+export async function setWindowSize({ electronApp }, page, size, uiScale) {
   const before = await getViewport(page)
+  // Chromium rounds the CSS size to the nearest pixel when zoomed in, else down.
+  const round = uiScale > 100 ? Math.round : Math.ceil
+  const bounds = uiScale
+    ? Object.fromEntries(Object.entries(size).map(([side, value]) => [side, round(value * uiScale / 100)]))
+    : size
 
-  const changed = await electronApp.evaluate(({ BrowserWindow }, bounds) => {
+  const changed = await electronApp.evaluate(({ BrowserWindow }, { bounds, liftMinimum }) => {
     const browserWindow = BrowserWindow.getAllWindows()[0]
+    if (liftMinimum) browserWindow.setMinimumSize(1, 1)
     const before = browserWindow.getBounds()
     browserWindow.setBounds({ ...before, ...bounds })
     return ['width', 'height'].filter(side => bounds[side] !== undefined && bounds[side] !== before[side])
-  }, size)
+  }, { bounds, liftMinimum: Boolean(uiScale) })
 
-  await expect.poll(async () => {
-    const viewport = await getViewport(page)
-    return changed.every(side => viewport[side] !== before[side])
-  }).toBe(true)
+  if (uiScale) {
+    await expect.poll(() => getViewport(page)).toMatchObject(size)
+  } else {
+    await expect.poll(async () => {
+      const viewport = await getViewport(page)
+      return changed.every(side => viewport[side] !== before[side])
+    }).toBe(true)
+  }
   // The viewport size changes before the resize event is dispatched on a later frame.
   // Wait for it so its listeners cannot undo state the caller sets up next.
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
@@ -1967,6 +2034,12 @@ export async function recordAnchoredPopups(page) {
 }
 
 /** Common locators, kept in one place so selector changes only hit here. */
+/** Searches for text, or opens a link, from the header's search box. */
+export async function submitSearch(page, text) {
+  await page.locator(sel.searchInput).fill(text)
+  await page.locator(sel.searchInput).press('Enter')
+}
+
 export const sel = {
   searchInput: '.topNav .searchInput input.ft-input',
   sideNavLink: (route) => `:is(.sideNav, .moreOptionContainer) a[href="#/${route}"]:visible`,

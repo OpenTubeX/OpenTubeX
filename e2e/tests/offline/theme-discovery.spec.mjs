@@ -1,7 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { cloneDefaultCustomTheme } from '../../../src/customTheme.js'
-import { test, expect, goToSettingsSection, openThemeDiscovery } from '../../helpers/app.mjs'
+import { test, expect, goToSettingsSection, openThemeDiscovery, setWindowSize } from '../../helpers/app.mjs'
 
 test.use({ seed: { settings: { generalAutoLoadMorePaginatedItemsEnabled: false } } })
 
@@ -162,10 +162,9 @@ test('discovers, installs, persists and updates themes without overwriting local
   const initialHash = (await savedThemes(app)).find(theme => theme.id === 'discussion-1197').discussionThemeHash
 
   await page.evaluate(async () => {
-    const store = window.$store
     const theme = (await window.ftElectron.loadCustomTheme()).find(theme => theme.id === 'discussion-1197')
     theme.colors.background = '#abcdef'
-    await store.dispatch('updateCustomThemes', () => window.ftElectron.saveCustomTheme(theme))
+    await window.$store.dispatch('updateCustomThemes', () => window.ftElectron.saveCustomTheme(theme))
   })
   await gallery.getByRole('button', { name: 'Refresh', exact: true }).click()
   await expect(first.getByRole('button', { name: 'Apply theme', exact: true })).toBeVisible()
@@ -200,10 +199,7 @@ test('preserves local edits to older community themes and detects customized ove
   delete theme.colors.thumbnailBadgeBackground
   delete theme.blurs.thumbnailBadgeBackground
   theme.colors.primaryText = '#aabbcc'
-  await page.evaluate(async theme => {
-    const store = window.$store
-    await store.dispatch('updateCustomThemes', () => window.ftElectron.saveCustomTheme(theme))
-  }, theme)
+  await page.evaluate(async theme => { await window.$store.dispatch('updateCustomThemes', () => window.ftElectron.saveCustomTheme(theme)) }, theme)
   await mockScreenshots(page)
   const options = { legacy: true }
   await page.route(feedUrl, route => route.fulfill({
@@ -263,10 +259,7 @@ for (const scale of [85, 110]) {
     let count = 10
     await mockScreenshots(page)
     await page.route(feedUrl, route => route.fulfill({ contentType: 'application/atom+xml', body: feed(new URL(route.request().url()).searchParams.get('page') === '1' ? Array.from({ length: count }, (_, i) => entry(i + 1)) : []) }))
-    await page.evaluate(async value => {
-      const store = window.$store
-      await store.dispatch('updateUiScale', value)
-    }, scale)
+    await page.evaluate(async value => { await window.$store.dispatch('updateUiScale', value) }, scale)
     const gallery = await openDiscovery(page)
     await expect(gallery.locator('article')).toHaveCount(10)
     await gallery.locator('.themePreview button').first().click()
@@ -287,9 +280,7 @@ for (const scale of [85, 110]) {
     await expect(gallery.getByRole('button', { name: 'Load more', exact: true })).toHaveCount(0)
     await expect.poll(() => scroller.evaluate(element => Math.abs(element.scrollTop - Math.max(0, element.scrollHeight - element.clientHeight)))).toBeLessThanOrEqual(1)
     await expect(scroller.locator('.os-scrollbar-vertical')).not.toHaveClass(/os-scrollbar-unusable/)
-    await app.electronApp.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0].setBounds({ width: 1900, height: 1200 })
-    })
+    await setWindowSize(app, page, { width: 1900, height: 1200 })
     await expect.poll(() => scroller.evaluate(element => Math.abs(element.scrollTop - Math.max(0, element.scrollHeight - element.clientHeight)))).toBeLessThanOrEqual(1)
     count = 0
     // DOM activation preserves the obsolete bottom offset until the response.
@@ -306,8 +297,7 @@ for (const scale of [85, 110]) {
 test('automatically loads more at the bottom with a spinner and stops retrying on errors', async ({ page }) => {
   await mockScreenshots(page)
   const requests = []
-  let finishSecondPage
-  const secondPage = new Promise(resolve => { finishSecondPage = resolve })
+  const { promise: secondPage, resolve: finishSecondPage } = Promise.withResolvers()
   await page.route(feedUrl, async route => {
     const number = Number(new URL(route.request().url()).searchParams.get('page'))
     requests.push(number)
@@ -318,10 +308,7 @@ test('automatically loads more at the bottom with a spinner and stops retrying o
       body: feed(number === 1 ? Array.from({ length: 9 }, (_, i) => entry(i + 1)) : [entry(10)])
     })
   })
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateGeneralAutoLoadMorePaginatedItemsEnabled', true)
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateGeneralAutoLoadMorePaginatedItemsEnabled', true) })
   const gallery = await openDiscovery(page)
   await expect(gallery.locator('article')).toHaveCount(9)
   expect(requests).toEqual([1])

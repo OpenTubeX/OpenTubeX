@@ -26,9 +26,7 @@ const watchedOneHour = [{ _id: today, date: today, seconds: 3600 }, migrationDon
  * @param {unknown} [payload]
  */
 function commit(page, type, payload) {
-  return page.evaluate(([type, payload]) => {
-    document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit(type, payload)
-  }, [type, payload])
+  return page.evaluate(([type, payload]) => { window.$store.commit(type, payload) }, [type, payload])
 }
 
 /**
@@ -202,7 +200,7 @@ test.describe('break and bedtime reminders', () => {
     // Playback reports time while playing, which marks it as active.
     await commit(page, 'addWellbeingPlayback', { date: today, seconds: 1, isShort: false, recorded: true, now: Date.now() })
     await page.evaluate(([start, end]) => {
-      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+      const store = window.$store
       store.dispatch('updateBedtimeStart', start)
       store.dispatch('updateBedtimeEnd', end)
       store.dispatch('updateBedtimeReminder', true)
@@ -211,9 +209,7 @@ test.describe('break and bedtime reminders', () => {
     const stopsAutoplay = () => page.evaluate(() => window.$store.getters.getWellbeingStopsAutoplay)
 
     const prompt = page.getByRole('dialog', { name: 'It\'s time for bed' })
-    await expect.poll(() => page.evaluate(() => {
-      return document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getWellbeingBedtimeWaiting
-    })).toBe(true)
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getWellbeingBedtimeWaiting)).toBe(true)
     await expect(prompt).toBeHidden()
     expect(await video.evaluate(element => element.paused)).toBe(false)
 
@@ -271,9 +267,7 @@ test.describe('bedtime without the reminder', () => {
     expect(await watch.evaluate(vm => vm.autoplayCountdown)).toBeNull()
     expect(page.url()).toContain('jNQXAC9IVRw')
 
-    await page.evaluate(() => {
-      window.$store.commit('addVideoToWatchQueue', { video: { videoId: '7JV7yHNQjm4', title: 'Queued video', lengthSeconds: 60 } })
-    })
+    await page.evaluate(() => { window.$store.commit('addVideoToWatchQueue', { video: { videoId: '7JV7yHNQjm4', title: 'Queued video', lengthSeconds: 60 } }) })
     await watch.evaluate(vm => vm.handleVideoEnded())
     await expect(page).toHaveURL(/7JV7yHNQjm4/)
     expect(await page.evaluate(() => window.$store.getters.getNextQueuedVideo?.videoId)).toBeUndefined()

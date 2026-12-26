@@ -1,9 +1,10 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { expect, repoRoot, sel, test } from '../../helpers/app.mjs'
+import { expect, repoRoot, test, submitSearch } from '../../helpers/app.mjs'
 import { activeTab } from '../../helpers/player.mjs'
 import { mapExternalPlaybackMetadata } from '../../../src/ytDlpMetadata.js'
+import { mockPlaybackExtraction, playbackInfo } from '../../helpers/fake-yt-dlp.mjs'
 
 const ORIGIN = 'https://seek-prefetch.example.test'
 const SEGMENT_DURATION = 2
@@ -48,24 +49,15 @@ ${segments.join('\n')}
     }
     return route.fulfill({ contentType: 'video/mp4', body: segment })
   })
-  await app.electronApp.evaluate(({ ipcMain }, info) => {
-    ipcMain.removeHandler('yt-dlp-get-playback-info')
-    ipcMain.handle('yt-dlp-get-playback-info', () => info)
-  }, {
+  await mockPlaybackExtraction(app, playbackInfo({
     title: 'Example seek test',
-    isLive: false,
     liveStatus: 'was_live',
     hlsManifestUrl: `${ORIGIN}/media.m3u8`,
-    formats: [],
     duration: SEGMENT_COUNT * SEGMENT_DURATION,
-    storyboardVtt: null,
-    captions: [],
-    captionTranslations: [],
     externalMetadata: mapExternalPlaybackMetadata({})
-  })
+  }))
 
-  await page.locator(sel.searchInput).fill('https://www.twitch.tv/videos/123456789')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.twitch.tv/videos/123456789')
   const player = page.locator(`${activeTab} .ftVideoPlayer`)
   const video = player.locator('video')
   await expect.poll(() => video.evaluate(element => element.readyState)).toBeGreaterThanOrEqual(2)

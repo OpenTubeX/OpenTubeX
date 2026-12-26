@@ -1,43 +1,19 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { runInNewContext } from 'node:vm'
 import { Misc, YTNodes } from 'youtubei.js'
 
 import { createLocalFeedParsers } from '../../src/renderer/helpers/api/local-feed-parsers.js'
 import { mightContainAutolink } from '../../src/renderer/helpers/descriptionLinks.js'
+import { setUpComponent } from '../helpers/mount-component.mjs'
 
 const { parseLocalTextRuns } = createLocalFeedParsers(() => false)
 
-const source = readFileSync(new URL('../../src/renderer/components/WatchVideoLiveChat/WatchVideoLiveChat.vue', import.meta.url), 'utf8')
-function componentFunction(name, globals = {}) {
-  const start = source.indexOf(`function ${name}(`)
-  const functionSource = source.slice(start, source.indexOf('\n}\n', start) + 3)
-  return runInNewContext(`(${functionSource})`, {
-    YTNodes,
-    formatLiveChatTimestamp: () => '',
-    autolinker: { link: text => text },
-    mightContainAutolink,
-    parseLocalTextRuns,
-    ...globals
-  })
-}
+const loadLiveChat = stand => setUpComponent('src/renderer/components/WatchVideoLiveChat/WatchVideoLiveChat.vue', {
+  props: { channelId: 'channel-id' },
+  stand: { YTNodes, autolinker: { link: text => text }, mightContainAutolink, parseLocalTextRuns, ...stand },
+})
 
-const parseLiveChatMessage = componentFunction('parseLiveChatMessage')
-const isLiveChatAuthorVerified = componentFunction('isLiveChatAuthorVerified')
-const getLiveChatTranslationText = componentFunction('getLiveChatTranslationText')
-const parseLiveChatComment = componentFunction('parseLiveChatComment', {
-  getLiveChatTranslationText,
-  isLiveChatAuthorVerified,
-  parseLiveChatMessage,
-  props: { channelId: 'channel-id' }
-})
-const parseLiveChatSuperChat = componentFunction('parseLiveChatSuperChat', {
-  getRandomColorClass: () => 'color-class',
-  getLiveChatTranslationText,
-  isLiveChatAuthorVerified,
-  parseLiveChatMessage
-})
+const { parseLiveChatComment, parseLiveChatSuperChat } = await loadLiveChat()
 
 function simpleText(value) {
   return new Misc.Text({ simpleText: value })
@@ -94,9 +70,9 @@ test('preserves the donor handle from a paid-message node', () => {
   assert.equal(parsed.superChat.amount, '$10.00')
 })
 
-test('links endpoint runs even when their label has no punctuation', () => {
+test('links endpoint runs even when their label has no punctuation', async () => {
   const linked = []
-  const parseWithAutolinker = componentFunction('parseLiveChatMessage', {
+  const { parseLiveChatMessage } = await loadLiveChat({
     autolinker: {
       link: text => {
         linked.push(text)
@@ -105,7 +81,7 @@ test('links endpoint runs even when their label has no punctuation', () => {
     }
   })
 
-  const parsed = parseWithAutolinker({
+  const parsed = parseLiveChatMessage({
     runs: [{
       text: 'Watch',
       endpoint: {

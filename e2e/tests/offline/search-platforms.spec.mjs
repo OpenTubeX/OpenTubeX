@@ -1,4 +1,4 @@
-import { test, expect, sel, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, sel, setWindowSize, submitSearch } from '../../helpers/app.mjs'
 import { PLATFORM_METADATA } from '../../../src/platforms/routes.js'
 
 const USED = ['twitch', 'dailymotion']
@@ -6,7 +6,8 @@ const USED = ['twitch', 'dailymotion']
 const filters = page => page.locator('.prompt:not([inert]) .searchFiltersCard')
 const group = (page, title) => filters(page).locator('.searchFilterGroup').filter({ has: page.locator('legend', { hasText: title }) })
 const choose = (page, title, label) => group(page, title).getByText(label, { exact: true }).click()
-const titles = page => page.locator('.ft-list-item .h3Title')
+// Background tabs keep their results in the page, hidden
+const titles = page => page.locator('.ft-list-item .h3Title').filter({ visible: true })
 
 test.use({ seed: { settings: { disabledPlatforms: PLATFORM_METADATA.map(({ id }) => id).filter(id => !USED.includes(id)) } } })
 
@@ -58,8 +59,7 @@ async function mockSearches(page, failing = new Set()) {
 }
 
 async function search(page, query) {
-  await page.locator(sel.searchInput).fill(query)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, query)
 }
 
 test('the filters dialog searches the chosen platform with the filters it takes, and pages and the history keep them', async ({ app, page }) => {

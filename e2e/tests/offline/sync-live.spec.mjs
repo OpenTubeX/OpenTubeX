@@ -1,5 +1,5 @@
 import { rm } from 'node:fs/promises'
-import { test, expect, createUserDataDir, launchApp, abortUnmockedRequest, goTo, goToSettingsSection, latestSettings, openNewWindowFromTabBar, waitForAppReady, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, createUserDataDir, launchApp, abortUnmockedRequest, goTo, goToSettingsSection, readSettings, openNewWindowFromTabBar, waitForAppReady } from '../../helpers/app.mjs'
 import { encryptSyncDocument, decryptSyncDocument, SYNC_EVENT_CONTEXT, syncCollectionContext } from '../../../src/renderer/helpers/sync-server-privacy.js'
 import { encryptSyncServerDeviceInfo } from '../../../src/renderer/helpers/sync-server-sessions.js'
 
@@ -8,6 +8,59 @@ const salt = Buffer.alloc(16, 2).toString('base64')
 const device = Buffer.alloc(16, 3).toString('base64url')
 const phone = Buffer.alloc(16, 4).toString('base64url')
 const videoId = 'jNQXAC9IVRw'
+
+/**
+ * An in-memory sync server that holds each client's change request open until a collection changes.
+ * @param {object} [options]
+ * @param {object[]} [options.sessions] the account's devices, which it only serves when given
+ * @param {(request: { request: import('@playwright/test').Request, pathname: string, since: string | null }) => object | void} [options.onRequest]
+ *   sees each request first and can return its response
+ * @param {(write: { client?: string, collection: string, activity?: string }) => Promise<void> | void} [options.onWrite]
+ *   runs after a collection was saved, before its response
+ */
+function createLiveSyncServer({ sessions, onRequest, onWrite } = {}) {
+  const collections = new Map()
+  const waiting = new Map()
+  let cursor = 1
+  const wake = () => {
+    cursor++
+    for (const route of waiting.values()) route.fulfill({ json: { cursor: String(cursor) } }).catch(() => {})
+    waiting.clear()
+  }
+  const serve = client => async route => {
+    const request = route.request()
+    const { pathname, searchParams } = new URL(request.url())
+    const since = searchParams.get('since')
+    const response = onRequest?.({ request, pathname, since })
+    if (response) return route.fulfill(response)
+    if (pathname === '/health') return route.fulfill({ json: { capabilities: { encrypted_sync: 1, live_sync: 1, ...sessions && { account_sessions: 1 } } } })
+    if (pathname === '/v1/account/sessions') return route.fulfill({ json: { sessions: sessions ?? [] } })
+    if (pathname === '/v1/encrypted_sync/events') return route.fulfill({ json: [] })
+    if (pathname === '/v1/encrypted_sync/changes') {
+      if (since !== String(cursor)) return route.fulfill({ json: { cursor: String(cursor) } })
+      waiting.set(client ?? route, route)
+      return
+    }
+    if (pathname === '/v1/encrypted_sync') {
+      return route.fulfill({
+        json: { collections: [...collections].map(([collection, { revision }]) => ({ collection, revision })), legacy_data: false }
+      })
+    }
+    if (!pathname.startsWith('/v1/encrypted_sync/')) return route.fulfill({ status: 404 })
+    const collection = pathname.split('/').at(-1)
+    let saved = collections.get(collection)
+    if (request.method() === 'PUT') {
+      const { revision, payload, activity } = request.postDataJSON()
+      if (revision !== (saved?.revision ?? 0)) return route.fulfill({ status: 409 })
+      saved = { revision: revision + 1, payload }
+      collections.set(collection, saved)
+      wake()
+      await onWrite?.({ client, collection, activity })
+    }
+    return route.fulfill({ json: saved ?? { revision: 0, payload: null } })
+  }
+  return { collections, waiting, wake, serve }
+}
 
 test.describe('automatic sync efficiency', () => {
   test.use({
@@ -47,58 +100,21 @@ test.describe('automatic sync efficiency', () => {
   })
 
   test('ignores channel refreshes and coalesces upload checks without losing a peer edit', async ({ page }) => {
-    const collections = new Map()
-    const waiting = new Set()
     const requests = []
-    let cursor = 1
     let holdUploads = false
     let batchWrites = 0
-    let releaseUpload
-    let reachedUpload
-    const uploadBlocked = new Promise(resolve => { releaseUpload = resolve })
-    const uploadReached = new Promise(resolve => { reachedUpload = resolve })
-    const wake = () => {
-      cursor++
-      for (const route of waiting) route.fulfill({ json: { cursor: String(cursor) } }).catch(() => {})
-      waiting.clear()
-    }
-    await page.route('https://sync-efficiency.example/**', async route => {
-      const request = route.request()
-      const url = new URL(request.url())
-      const path = url.pathname
-      requests.push({ path, method: request.method() })
-      if (path === '/health') return route.fulfill({ json: { capabilities: { encrypted_sync: 1, live_sync: 1 } } })
-      if (path === '/v1/account/sessions') return route.fulfill({ json: { sessions: [] } })
-      if (path === '/v1/encrypted_sync/events') return route.fulfill({ json: [] })
-      if (path === '/v1/encrypted_sync/changes') {
-        if (url.searchParams.get('since') !== String(cursor)) return route.fulfill({ json: { cursor: String(cursor) } })
-        waiting.add(route)
-        return
-      }
-      if (path === '/v1/encrypted_sync') {
-        return route.fulfill({
-          json: {
-            collections: [...collections].map(([collection, value]) => ({ collection, revision: value.revision })),
-            legacy_data: false,
-          }
-        })
-      }
-      if (!path.startsWith('/v1/encrypted_sync/')) return route.fulfill({ status: 404 })
-      const collection = path.split('/').at(-1)
-      let saved
-      if (request.method() === 'PUT') {
-        const { revision, payload } = request.postDataJSON()
-        if (revision !== (collections.get(collection)?.revision ?? 0)) return route.fulfill({ status: 409 })
-        saved = { revision: revision + 1, payload }
-        collections.set(collection, saved)
-        wake()
+    const uploadBlocked = Promise.withResolvers()
+    const uploadReached = Promise.withResolvers()
+    const { collections, waiting, wake, serve } = createLiveSyncServer({
+      onRequest: ({ request, pathname }) => { requests.push({ path: pathname, method: request.method() }) },
+      onWrite: async () => {
         if (holdUploads && ++batchWrites === 2) {
-          reachedUpload()
-          await uploadBlocked
+          uploadReached.resolve()
+          await uploadBlocked.promise
         }
-      }
-      return route.fulfill({ json: saved ?? collections.get(collection) ?? { revision: 0, payload: null } })
+      },
     })
+    await page.route('https://sync-efficiency.example/**', serve())
     const advanceDebounce = async () => {
       await page.clock.fastForward(2000)
       // Timer callbacks can enqueue an async sync. Wait behind its lock so the
@@ -134,7 +150,7 @@ test.describe('automatic sync efficiency', () => {
         })
         await store.dispatch('syncWithSyncServer')
       })
-      await uploadReached
+      await uploadReached.promise
       // A peer edits the server after our upload committed but before its
       // response arrives. Coalescing must still compare the newest revisions.
       const saved = collections.get('settings')
@@ -144,7 +160,7 @@ test.describe('automatic sync efficiency', () => {
         .filter(entry => entry.key !== autoplay.key).concat(autoplay)
       collections.set('settings', { revision: saved.revision + 1, payload: await encryptSyncDocument(remote, key, salt, syncCollectionContext('settings')) })
       wake()
-      releaseUpload()
+      uploadBlocked.resolve()
       await syncing
       await expect.poll(() => waiting.size).toBe(1)
       await expect.poll(() => page.evaluate(() => window.$store.getters.getAutoplayVideos)).toBe(false)
@@ -161,8 +177,8 @@ test.describe('automatic sync efficiency', () => {
       expect(requests.filter(request => request.path === '/v1/encrypted_sync')).toHaveLength(2)
       expect(requests.filter(request => request.path === '/health')).toHaveLength(1)
     } finally {
-      releaseUpload()
-      for (const route of waiting) await route.abort().catch(() => {})
+      uploadBlocked.resolve()
+      for (const route of waiting.values()) await route.abort().catch(() => {})
     }
   })
 })
@@ -203,10 +219,8 @@ test.describe('live sync', () => {
   })
 
   test('finishes library sync while the encrypted activity download is still pending', async ({ page }) => {
-    let releaseActivity
-    const pending = new Promise(resolve => { releaseActivity = resolve })
-    let activityStarted
-    const started = new Promise(resolve => { activityStarted = resolve })
+    const pending = Promise.withResolvers()
+    const started = Promise.withResolvers()
     let eventRequests = 0
     const payload = await encryptSyncDocument({
       version: 1, type: 'activity', deviceName: 'Phone', changes: [{ key: 'baseTheme', value: 'openTubeXLight' }],
@@ -219,8 +233,8 @@ test.describe('live sync', () => {
       if (pathname === '/v1/encrypted_sync') return route.fulfill({ json: { collections: [], legacy_data: false } })
       if (pathname === '/v1/encrypted_sync/events') {
         eventRequests++
-        activityStarted()
-        await pending
+        started.resolve()
+        await pending.promise
         return route.fulfill({ json: [{ id: 'pending-activity', recipient: '', payload, created_at: Date.now(), expires_at: Date.now() + 60000 }] })
       }
       if (pathname.startsWith('/v1/encrypted_sync/')) {
@@ -235,7 +249,7 @@ test.describe('live sync', () => {
       return { status: store.getters.getSyncServerStatus, lastSync: store.state.settings.syncServerLastSyncAt }
     })
     try {
-      await started
+      await started.promise
       await expect.poll(() => page.evaluate(() =>
         window.$store.getters.getSyncServerStatus
       ), { timeout: 5000 }).toBe('success')
@@ -244,7 +258,7 @@ test.describe('live sync', () => {
       expect(eventRequests).toBe(1)
       expect(await page.evaluate(() => window.$store.getters.getSyncServerActivity.length)).toBe(0)
     } finally {
-      releaseActivity()
+      pending.resolve()
       await syncing
     }
     await expect.poll(() => page.evaluate(() =>
@@ -253,24 +267,11 @@ test.describe('live sync', () => {
   })
 
   test('receives live settings and activity, skips unchanged downloads, and sends and receives videos', async ({ page, app }) => {
-    const collections = new Map()
     const events = []
     const sent = []
     const downloads = []
     const eventCursors = []
-    const waiting = new Set()
-    page.context().on('requestfailed', request => {
-      for (const route of waiting) {
-        if (route.request() === request) waiting.delete(route)
-      }
-    })
-    let cursor = 1
     let acknowledgments = 0
-    const wake = () => {
-      cursor++
-      for (const route of waiting) route.fulfill({ json: { cursor: String(cursor) } }).catch(() => {})
-      waiting.clear()
-    }
     const sessions = await Promise.all([[device, 'Laptop'], [phone, 'Phone']].map(async ([id, name]) => ({
       id,
       device_id: id,
@@ -280,52 +281,37 @@ test.describe('live sync', () => {
       expires_at: Date.now() + 86400000,
       encrypted_device_info: await encryptSyncServerDeviceInfo({ name, platform: id === phone ? 'android' : 'linux', architecture: '', release: '' }, key, id),
     })))
-    const routeSync = async route => {
-      const request = route.request()
-      const url = new URL(request.url())
-      const pathname = url.pathname
-      if (pathname === '/health') return route.fulfill({ json: { capabilities: { encrypted_sync: 1, account_sessions: 1, live_sync: 1 } } })
-      if (pathname === '/v1/account/sessions') return route.fulfill({ json: { sessions } })
-      if (pathname.startsWith('/v1/account/sessions/') && request.method() === 'PATCH') return route.fulfill({ status: 204 })
-      if (pathname === '/v1/encrypted_sync/changes') {
-        if (url.searchParams.get('since') !== String(cursor)) return route.fulfill({ json: { cursor: String(cursor) } })
-        waiting.add(route)
-        return
-      }
-      if (pathname === '/v1/encrypted_sync/events') {
-        eventCursors.push(url.searchParams.get('since'))
-        if (request.method() === 'POST') {
-          sent.push(request.postDataJSON())
-          return route.fulfill({ status: 204 })
-        }
-        return route.fulfill({ json: events.filter(event => event.recipient || event.id > (url.searchParams.get('since') ?? '')) })
-      }
-      if (pathname.startsWith('/v1/encrypted_sync/events/')) {
-        if (++acknowledgments === 1) return route.fulfill({ status: 503 })
-        const index = events.findIndex(event => event.id === pathname.split('/').at(-1))
-        if (index !== -1) events.splice(index, 1)
-        return route.fulfill({ status: 204 })
-      }
-      if (pathname === '/v1/encrypted_sync') {
-        return route.fulfill({
-          json: {
-            collections: [...collections].map(([collection, value]) => ({ collection, revision: value.revision })), legacy_data: false,
+    const { collections, waiting, wake, serve } = createLiveSyncServer({
+      sessions,
+      onRequest({ request, pathname, since }) {
+        if (pathname.startsWith('/v1/account/sessions/') && request.method() === 'PATCH') return { status: 204 }
+        if (pathname === '/v1/encrypted_sync/events') {
+          eventCursors.push(since)
+          if (request.method() === 'POST') {
+            sent.push(request.postDataJSON())
+            return { status: 204 }
           }
-        })
-      }
-      if (!pathname.startsWith('/v1/encrypted_sync/')) return route.fulfill({ status: 404 })
-      const collection = pathname.split('/').at(-1)
-      if (request.method() === 'PUT') {
-        const { revision, payload, activity } = request.postDataJSON()
-        if (revision !== (collections.get(collection)?.revision ?? 0)) return route.fulfill({ status: 409 })
-        collections.set(collection, { revision: revision + 1, payload })
+          return { json: events.filter(event => event.recipient || event.id > (since ?? '')) }
+        }
+        if (pathname.startsWith('/v1/encrypted_sync/events/')) {
+          if (++acknowledgments === 1) return { status: 503 }
+          const index = events.findIndex(event => event.id === pathname.split('/').at(-1))
+          if (index !== -1) events.splice(index, 1)
+          return { status: 204 }
+        }
+        if (/^\/v1\/encrypted_sync\/(?!changes$)/.test(pathname) && request.method() === 'GET') downloads.push(pathname.split('/').at(-1))
+      },
+      onWrite({ activity }) {
         if (activity) events.push({ id: String(Date.now()), recipient: '', payload: activity, created_at: Date.now(), expires_at: Date.now() + 86400000 })
-        wake()
-      } else downloads.push(collection)
-      return route.fulfill({ json: collections.get(collection) ?? { revision: 0, payload: null } })
-    }
-    await page.context().route('https://sync.example/**', routeSync)
-    await page.route('https://sync.example/**', routeSync)
+      },
+    })
+    page.context().on('requestfailed', request => {
+      for (const route of waiting.values()) {
+        if (route.request() === request) waiting.delete(route)
+      }
+    })
+    await page.context().route('https://sync.example/**', serve())
+    await page.route('https://sync.example/**', serve())
     const sync = await goToSettingsSection(page, 'sync')
     await sync.getByRole('checkbox', { name: /^Enable sync/ }).press('Space')
     await expect(sync.locator('.syncActivity')).toBeVisible()
@@ -349,7 +335,7 @@ test.describe('live sync', () => {
       payload: await encryptSyncDocument({ version: 1, type: 'activity', deviceName: 'Phone', changes: [{ key: 'baseTheme', value: 'openTubeXLight' }, { key: 'autoUpdateChannelPlaybackSpeeds', value: true }, { key: 'subscriptionChannelSettings', value: null }] }, key, salt, SYNC_EVENT_CONTEXT)
     })
     wake()
-    await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings')).baseTheme).toBe('openTubeXLight')
+    await expect.poll(async () => readSettings(app.userDataDir).baseTheme).toBe('openTubeXLight')
     await expect(sync.locator('.activityList')).toContainText(/Phone changed Base theme to Tally Light/i)
     await expect.poll(() => waiting.size).toBeGreaterThan(0)
     expect(downloads.slice(baselineDownloads)).toEqual(['settings'])
@@ -417,22 +403,17 @@ test.describe('live sync', () => {
     expect(eventCursors).toContain('remote-activity')
     const states = await Promise.all([page, otherWindow].map(target => target.evaluate(() => window.ftElectron.tabs.getState())))
     expect(states.flatMap(state => state.tabs).filter(tab => tab.route?.fullPath?.includes(videoId) || tab.url?.includes?.(videoId))).toHaveLength(1)
-    for (const route of waiting) await route.abort().catch(() => {})
+    for (const route of waiting.values()) await route.abort().catch(() => {})
   })
 })
 
 test('two independent devices settle after live sync and propagate a real edit once', async () => {
   test.setTimeout(90000)
   const clients = []
-  const collections = new Map()
-  const waiting = new Map()
   const writes = []
-  let cursor = 1
-  const wake = () => {
-    cursor++
-    for (const route of waiting.values()) route.fulfill({ json: { cursor: String(cursor) } }).catch(() => {})
-    waiting.clear()
-  }
+  const { waiting, wake, serve } = createLiveSyncServer({
+    onWrite: ({ client, collection }) => { writes.push({ name: client, collection }) },
+  })
   try {
     for (const [name, id, excluded] of [['Desktop', device, []], ['Phone', phone, ['autoplayVideos']]]) {
       const userDataDir = await createUserDataDir({
@@ -469,37 +450,7 @@ test('two independent devices settle after live sync and propagate a real edit o
       const { page } = client
       await page.context().route(/^https?:\/\//, abortUnmockedRequest)
       await page.clock.install()
-      await page.route('https://two-devices.example/**', async route => {
-        const request = route.request()
-        const url = new URL(request.url())
-        const path = url.pathname
-        if (path === '/health') return route.fulfill({ json: { capabilities: { encrypted_sync: 1, live_sync: 1 } } })
-        if (path === '/v1/account/sessions') return route.fulfill({ json: { sessions: [] } })
-        if (path === '/v1/encrypted_sync/events') return route.fulfill({ json: [] })
-        if (path === '/v1/encrypted_sync/changes') {
-          if (url.searchParams.get('since') !== String(cursor)) return route.fulfill({ json: { cursor: String(cursor) } })
-          waiting.set(name, route)
-          return
-        }
-        if (path === '/v1/encrypted_sync') {
-          return route.fulfill({
-            json: {
-              collections: [...collections].map(([collection, value]) => ({ collection, revision: value.revision })),
-              legacy_data: false,
-            }
-          })
-        }
-        if (!path.startsWith('/v1/encrypted_sync/')) return route.fulfill({ status: 404 })
-        const collection = path.split('/').at(-1)
-        if (request.method() === 'PUT') {
-          const { revision, payload } = request.postDataJSON()
-          if (revision !== (collections.get(collection)?.revision ?? 0)) return route.fulfill({ status: 409 })
-          writes.push({ name, collection })
-          collections.set(collection, { revision: revision + 1, payload })
-          wake()
-        }
-        return route.fulfill({ json: collections.get(collection) ?? { revision: 0, payload: null } })
-      })
+      await page.route('https://two-devices.example/**', serve(name))
       const sync = await goToSettingsSection(page, 'sync')
       await sync.getByRole('checkbox', { name: /^Enable sync/ }).press('Space')
       await expect(sync.getByRole('checkbox', { name: /^Enable sync/ })).toBeChecked()

@@ -1,13 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 
-const source = (await readFile(new URL('../../src/datastores/sqliteWorker.js', import.meta.url), 'utf8'))
-  .replace(/^import .*\n/gm, '')
+import { loadModule } from '../helpers/load-module.mjs'
 
 // The OPFS pool holds a fixed number of files and never grows on its own.
-function createWorker({ getDirectory = async () => ({}) } = {}) {
+async function createWorker({ getDirectory = async () => ({}) } = {}) {
   const files = new Set()
   let capacity = 0
   const add = path => {
@@ -33,11 +30,9 @@ function createWorker({ getDirectory = async () => ({}) } = {}) {
     isSecureContext: true,
     postMessage: reply => replies.get(reply.id)(reply),
   }
-  vm.runInNewContext(source, {
+  await loadModule('src/datastores/sqliteWorker.js', {
     self,
     navigator: { locks: { request: (_name, _options, hold) => { hold(); return new Promise(() => {}) } }, storage: { getDirectory } },
-    AbortSignal,
-    SCHEMA_VERSION: 1,
     sqlite3InitModule: async () => ({ installOpfsSAHPoolVfs: async () => pool }),
   })
   let id = 0
@@ -48,7 +43,7 @@ function createWorker({ getDirectory = async () => ({}) } = {}) {
 }
 
 test('databases opened together keep room for the journals they create when they first write', async () => {
-  const request = createWorker()
+  const request = await createWorker()
   const names = ['history', 'profile-6b696473-history', 'profile-6b696473-playlists']
   // A first opening reads before it writes its schema.
   await Promise.all(names.map(name => request('execute', { name, statements: [['SELECT 1']] })))
@@ -58,7 +53,7 @@ test('databases opened together keep room for the journals they create when they
 
 test('a browser that refuses the site\'s storage is told apart from another tab holding the library', async () => {
   // Like Firefox once a crash or power loss damaged its index of the site's files
-  const request = createWorker({ getDirectory: () => Promise.reject(new DOMException('Could not create actor', 'UnknownError')) })
+  const request = await createWorker({ getDirectory: () => Promise.reject(new DOMException('Could not create actor', 'UnknownError')) })
   const reply = await request('execute', { name: 'history', statements: [['SELECT 1']] })
   assert.equal(reply.code, 'storage-unavailable')
   assert.match(reply.error, /Could not create actor/)

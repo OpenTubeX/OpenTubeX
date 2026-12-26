@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection, latestSettings, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, readSettings, setWindowSize } from '../../helpers/app.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 const videos = Array.from({ length: 30 }, (_, index) => ({
@@ -11,14 +11,6 @@ const videos = Array.from({ length: 30 }, (_, index) => ({
   timeAdded: 1700000000000 + index,
   type: 'video'
 }))
-
-async function resize(app, page, width, uiScale) {
-  await app.electronApp.evaluate(({ BrowserWindow }, { width, uiScale }) => {
-    const window = BrowserWindow.getAllWindows()[0]
-    window.setContentSize(Math.round(width * uiScale / 100), 900)
-  }, { width, uiScale })
-  await expect.poll(() => page.evaluate(width => Math.abs(window.innerWidth - width), width)).toBeLessThanOrEqual(1)
-}
 
 async function openPlaylist(page) {
   await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
@@ -48,7 +40,7 @@ for (const [thumbnailSize, playlistThumbnailSize] of [[150, undefined], [150, 80
       let appearance = await goToSettingsSection(page, 'content-appearance')
       await expect(appearance.getByRole('slider', { name: /^Playlist thumbnail size:/ })).toHaveValue(String(expectedSize))
       await page.evaluate(() => window.$store.dispatch('updateThumbnailSize', 60))
-      await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings')).playlistThumbnailSize).toBe(expectedSize)
+      await expect.poll(async () => readSettings(app.userDataDir).playlistThumbnailSize).toBe(expectedSize)
       const relaunched = await app.relaunch()
       appearance = await goToSettingsSection(relaunched.page, 'content-appearance')
       await expect(appearance.getByRole('slider', { name: /^Thumbnail size:/ })).toHaveValue('60')
@@ -97,7 +89,7 @@ test.describe('playlist thumbnail sizing', { tag: '@scale' }, () => {
     await expect(globalSlider).toHaveValue('60')
     await page.locator('.profileTrigger').click()
 
-    await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings')).playlistThumbnailSize).toBe(180)
+    await expect.poll(async () => readSettings(app.userDataDir).playlistThumbnailSize).toBe(180)
     const appearance = await goToSettingsSection(page, 'content-appearance')
     const setting = appearance.locator('.pure-material-slider').filter({ has: page.getByRole('slider', { name: /^Playlist thumbnail size:/ }) })
     await expect(setting.getByRole('slider')).toHaveValue('180')
@@ -111,8 +103,7 @@ test.describe('playlist thumbnail sizing', { tag: '@scale' }, () => {
     await openPlaylist(page)
     await page.emulateMedia({ reducedMotion: 'reduce' })
     const update = changes => page.evaluate(async changes => {
-      const store = window.$store
-      for (const [key, value] of Object.entries(changes)) await store.dispatch(key, value)
+      for (const [key, value] of Object.entries(changes)) await window.$store.dispatch(key, value)
     }, changes)
     const scrollToBottom = async () => {
       await expect.poll(async () => {
@@ -126,11 +117,11 @@ test.describe('playlist thumbnail sizing', { tag: '@scale' }, () => {
     }
 
     for (const trigger of ['smaller list thumbnails', 'wider viewport', 'grid layout', 'smaller grid thumbnails']) {
-      await resize(app, page, trigger === 'wider viewport' ? 812 : 1440, uiScale)
+      await setWindowSize(app, page, { width: trigger === 'wider viewport' ? 812 : 1440, height: 900 }, uiScale)
       await update({ updatePlaylistViewType: trigger === 'smaller grid thumbnails' ? 'grid' : 'list', updatePlaylistThumbnailSize: trigger === 'grid layout' ? 100 : 180 })
       await scrollToBottom()
       const previousHeight = await page.evaluate(() => document.documentElement.scrollHeight)
-      if (trigger === 'wider viewport') await resize(app, page, 1440, uiScale)
+      if (trigger === 'wider viewport') await setWindowSize(app, page, { width: 1440 }, uiScale)
       else if (trigger === 'grid layout') await update({ updatePlaylistViewType: 'grid' })
       else await update({ updatePlaylistThumbnailSize: 60 })
 

@@ -2,13 +2,24 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { tabMediaCoordinator } from '../../src/renderer/tabs/TabMediaCoordinator.js'
+import { stubGlobals } from '../helpers/globals.mjs'
+
+/** Unregisters the tabs after the test. */
+function releaseTabs(t, ...tabIds) {
+  t.after(() => {
+    for (const tabId of tabIds) {
+      tabMediaCoordinator.setMiniPlayer(tabId, false)
+      tabMediaCoordinator.unregister(tabId)
+    }
+    tabMediaCoordinator.setPresented(null)
+  })
+}
 
 test('video clock updates do not republish unchanged media controls', t => {
-  const descriptors = ['navigator', 'window'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)])
   const calls = { handlers: 0, metadata: 0, playback: 0, ipc: 0, positions: [] }
-  Object.defineProperty(globalThis, 'navigator', {
-    configurable: true,
-    value: {
+  releaseTabs(t, 'performance-player')
+  stubGlobals(t, {
+    navigator: {
       mediaSession: {
         set metadata(value) { calls.metadata++ },
         set playbackState(value) { calls.playback++ },
@@ -16,17 +27,7 @@ test('video clock updates do not republish unchanged media controls', t => {
         setPositionState(state) { calls.positions.push(state) },
       }
     },
-  })
-  Object.defineProperty(globalThis, 'window', {
-    configurable: true,
-    value: { ftElectron: { tabs: { setMediaSessionState() { calls.ipc++ } } } },
-  })
-  t.after(() => {
-    tabMediaCoordinator.unregister('performance-player')
-    for (const [key, descriptor] of descriptors) {
-      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
-      else delete globalThis[key]
-    }
+    window: { ftElectron: { tabs: { setMediaSessionState() { calls.ipc++ } } } },
   })
   tabMediaCoordinator.setPresented('performance-player')
   tabMediaCoordinator.setActionHandlers('performance-player', 'player', { pause() {} })
@@ -59,11 +60,7 @@ function enableCapacitorMode(t) {
 
 test('explicit tab actions restart the presented player without controlling a playing background tab', t => {
   const actions = []
-  t.after(() => {
-    tabMediaCoordinator.unregister('current-video')
-    tabMediaCoordinator.unregister('background-video')
-    tabMediaCoordinator.setPresented(null)
-  })
+  releaseTabs(t, 'current-video', 'background-video')
   tabMediaCoordinator.setPresented('current-video')
   tabMediaCoordinator.setActionHandlers('current-video', 'player', {
     seekto: details => actions.push(['current', details.seekTime]),
@@ -84,11 +81,7 @@ test('explicit tab actions restart the presented player without controlling a pl
 test('Android keeps the playing WebView tab as media owner while browsing another tab', t => {
   enableCapacitorMode(t)
   const actions = []
-  t.after(() => {
-    tabMediaCoordinator.unregister('playing-video')
-    tabMediaCoordinator.unregister('history-tab')
-    tabMediaCoordinator.setPresented(null)
-  })
+  releaseTabs(t, 'playing-video', 'history-tab')
   tabMediaCoordinator.setPresented('playing-video')
   tabMediaCoordinator.setActionHandlers('playing-video', 'player', { pause: () => actions.push('pause') })
   tabMediaCoordinator.setPlaybackState('playing-video', 'playing')
@@ -100,11 +93,7 @@ test('Android keeps the playing WebView tab as media owner while browsing anothe
 test('starting another Android video pauses the previous player', t => {
   enableCapacitorMode(t)
   const pauses = []
-  t.after(() => {
-    tabMediaCoordinator.unregister('first-video')
-    tabMediaCoordinator.unregister('second-video')
-    tabMediaCoordinator.setPresented(null)
-  })
+  releaseTabs(t, 'first-video', 'second-video')
   tabMediaCoordinator.setPresented('first-video')
   tabMediaCoordinator.setActionHandlers('first-video', 'player', { pause: () => pauses.push('first') })
   tabMediaCoordinator.setPlaybackState('first-video', 'playing')
@@ -116,12 +105,7 @@ test('starting another Android video pauses the previous player', t => {
 test('new Android playback takes media controls from an older mini player', t => {
   enableCapacitorMode(t)
   const actions = []
-  t.after(() => {
-    tabMediaCoordinator.setMiniPlayer('old-mini', false)
-    tabMediaCoordinator.unregister('old-mini')
-    tabMediaCoordinator.unregister('new-video')
-    tabMediaCoordinator.setPresented(null)
-  })
+  releaseTabs(t, 'old-mini', 'new-video')
 
   tabMediaCoordinator.setPresented('old-mini')
   tabMediaCoordinator.setActionHandlers('old-mini', 'player', {
@@ -142,28 +126,8 @@ test('new Android playback takes media controls from an older mini player', t =>
 test('keeps Android media controls on a detached cross-tab mini player', async (t) => {
   enableCapacitorMode(t)
   const actions = []
-  const navigatorDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
-  Object.defineProperty(globalThis, 'navigator', {
-    configurable: true,
-    value: {
-      mediaSession: {
-        metadata: null,
-        playbackState: 'none',
-        setActionHandler () {}
-      }
-    }
-  })
-  t.after(() => {
-    tabMediaCoordinator.setMiniPlayer('video-tab', false)
-    tabMediaCoordinator.unregister('video-tab')
-    tabMediaCoordinator.unregister('other-tab')
-    tabMediaCoordinator.setPresented(null)
-    if (navigatorDescriptor) {
-      Object.defineProperty(globalThis, 'navigator', navigatorDescriptor)
-    } else {
-      delete globalThis.navigator
-    }
-  })
+  releaseTabs(t, 'video-tab', 'other-tab')
+  stubGlobals(t, { navigator: { mediaSession: { setActionHandler() {} } } })
 
   tabMediaCoordinator.setPresented('video-tab')
   tabMediaCoordinator.setActionHandlers('video-tab', 'player', {
@@ -182,11 +146,7 @@ test('keeps Android media controls on a detached cross-tab mini player', async (
 test('releases Android media ownership when a mini player is torn down', async (t) => {
   enableCapacitorMode(t)
   const actions = []
-  t.after(() => {
-    tabMediaCoordinator.unregister('removed-mini-player')
-    tabMediaCoordinator.unregister('replacement-tab')
-    tabMediaCoordinator.setPresented(null)
-  })
+  releaseTabs(t, 'removed-mini-player', 'replacement-tab')
 
   tabMediaCoordinator.setPresented('removed-mini-player')
   tabMediaCoordinator.setActionHandlers('removed-mini-player', 'player', {
@@ -209,29 +169,8 @@ test('releases Android media ownership when a mini player is torn down', async (
 test('keeps media controls associated with a paused PiP video', (t) => {
   const handlers = new Map()
   const played = []
-  const navigatorDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
-
-  Object.defineProperty(globalThis, 'navigator', {
-    configurable: true,
-    value: {
-      mediaSession: {
-        metadata: null,
-        playbackState: 'none',
-        setActionHandler (action, handler) {
-          handlers.set(action, handler)
-        }
-      }
-    }
-  })
-  t.after(() => {
-    tabMediaCoordinator.unregister('pip-tab')
-    tabMediaCoordinator.unregister('active-tab')
-    if (navigatorDescriptor) {
-      Object.defineProperty(globalThis, 'navigator', navigatorDescriptor)
-    } else {
-      delete globalThis.navigator
-    }
-  })
+  releaseTabs(t, 'pip-tab', 'active-tab')
+  stubGlobals(t, { navigator: { mediaSession: { setActionHandler: (action, handler) => handlers.set(action, handler) } } })
 
   tabMediaCoordinator.setActionHandlers('pip-tab', 'player', {
     play: () => played.push('pip-tab')
@@ -265,26 +204,8 @@ test('keeps media controls associated with a paused PiP video', (t) => {
 
 test('dispatches native menu actions to the media session owner', (t) => {
   const dispatched = []
-  const navigatorDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
-
-  Object.defineProperty(globalThis, 'navigator', {
-    configurable: true,
-    value: {
-      mediaSession: {
-        metadata: null,
-        playbackState: 'none',
-        setActionHandler () {}
-      }
-    }
-  })
-  t.after(() => {
-    tabMediaCoordinator.unregister('dock-tab')
-    if (navigatorDescriptor) {
-      Object.defineProperty(globalThis, 'navigator', navigatorDescriptor)
-    } else {
-      delete globalThis.navigator
-    }
-  })
+  releaseTabs(t, 'dock-tab')
+  stubGlobals(t, { navigator: { mediaSession: { setActionHandler() {} } } })
 
   tabMediaCoordinator.setPresented('dock-tab')
   tabMediaCoordinator.setActionHandlers('dock-tab', 'player', {
@@ -309,9 +230,7 @@ test('dispatches native menu actions to the media session owner', (t) => {
 test('pauses every playing tab and asks paused tabs that may resume on their own', (t) => {
   const paused = []
   const tabs = { 'first-android-tab': 'playing', 'second-android-tab': 'playing', 'switching-android-tab': 'paused' }
-  t.after(() => {
-    for (const tabId of Object.keys(tabs)) tabMediaCoordinator.unregister(tabId)
-  })
+  releaseTabs(t, ...Object.keys(tabs))
 
   for (const [tabId, playbackState] of Object.entries(tabs)) {
     tabMediaCoordinator.setActionHandlers(tabId, 'player', {
@@ -326,21 +245,13 @@ test('pauses every playing tab and asks paused tabs that may resume on their own
 })
 
 test('reconciles playing state from the presented video clock', (t) => {
-  const navigatorDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  releaseTabs(t, 'clock-tab')
   const mediaSession = {
     playbackState: 'none',
     setActionHandler () {},
     setPositionState () {}
   }
-  Object.defineProperty(globalThis, 'navigator', {
-    configurable: true,
-    value: { mediaSession }
-  })
-  t.after(() => {
-    tabMediaCoordinator.unregister('clock-tab')
-    if (navigatorDescriptor) Object.defineProperty(globalThis, 'navigator', navigatorDescriptor)
-    else delete globalThis.navigator
-  })
+  stubGlobals(t, { navigator: { mediaSession } })
 
   tabMediaCoordinator.setPresented('clock-tab')
   tabMediaCoordinator.setMetadata('clock-tab', { title: 'Clock video' })
@@ -355,16 +266,8 @@ test('reconciles playing state from the presented video clock', (t) => {
 })
 
 test('clearing calls from unmounting children do not re-register a closed tab', t => {
-  const descriptors = ['navigator', 'window'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)])
-  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {} })
-  Object.defineProperty(globalThis, 'window', { configurable: true, value: {} })
-  t.after(() => {
-    for (const tabId of ['closed-tab', 'other-tab']) tabMediaCoordinator.unregister(tabId)
-    for (const [key, descriptor] of descriptors) {
-      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
-      else delete globalThis[key]
-    }
-  })
+  releaseTabs(t, 'closed-tab', 'other-tab')
+  stubGlobals(t, { navigator: {}, window: {} })
 
   tabMediaCoordinator.setPresented('closed-tab')
   tabMediaCoordinator.setActionHandlers('closed-tab', 'player', { pause() {} })
@@ -392,16 +295,8 @@ test('clearing calls from unmounting children do not re-register a closed tab', 
 })
 
 test('a player keeps its media actions when another player in the same tab reconfigures or closes', t => {
-  const descriptors = ['navigator', 'window'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)])
-  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {} })
-  Object.defineProperty(globalThis, 'window', { configurable: true, value: {} })
-  t.after(() => {
-    tabMediaCoordinator.unregister('two-player-tab')
-    for (const [key, descriptor] of descriptors) {
-      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
-      else delete globalThis[key]
-    }
-  })
+  releaseTabs(t, 'two-player-tab')
+  stubGlobals(t, { navigator: {}, window: {} })
 
   const pauses = []
   tabMediaCoordinator.setPresented('two-player-tab')

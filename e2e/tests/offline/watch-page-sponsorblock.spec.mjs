@@ -2,7 +2,7 @@ import crypto from 'node:crypto'
 
 import { chooseSelectOption, test, expect } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, mockSponsorSegments } from '../../helpers/watch.mjs'
 import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
 
 test.use({ seed: { settings: WATCH_PAGE_SEED } })
@@ -32,26 +32,8 @@ async function expectSponsorBlockContentClamp(content, previousScrollTop) {
 
 async function measureSponsorBlockSkipStartTime(app, page) {
   await mockPlayableWatchPage(app, page)
-  await page.route('**/api/skipSegments/**', route => route.fulfill({
-    body: JSON.stringify([{
-      videoID: 'jNQXAC9IVRw',
-      segments: [{
-        UUID: 'timed-skip-segment',
-        actionType: 'skip',
-        category: 'sponsor',
-        description: '',
-        locked: 0,
-        segment: [15, 20],
-        videoDuration: 30,
-        votes: 1
-      }]
-    }]),
-    contentType: 'application/json'
-  }))
-  await page.evaluate(() => {
-    const store = window.$store
-    store.commit('setUseSponsorBlock', true)
-  })
+  await mockSponsorSegments(page, [{ UUID: 'timed-skip-segment', category: 'sponsor', segment: [15, 20], videoDuration: 30 }])
+  await page.evaluate(() => { window.$store.commit('setUseSponsorBlock', true) })
 
   await openMockedVideo(page)
   await expect(page.locator('.sponsorBlockMarker')).toHaveCount(1)
@@ -182,16 +164,10 @@ test.describe('watch page', () => {
 
     await content.evaluate((element) => { element.scrollTop = element.scrollHeight })
     const enabledScrollTop = await content.evaluate(element => element.scrollTop)
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateSponsorBlockEnableSubmission', false)
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateSponsorBlockEnableSubmission', false) })
     await expect(stats).toHaveCount(0)
     await expectSponsorBlockContentClamp(content, enabledScrollTop)
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateSponsorBlockEnableSubmission', true)
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateSponsorBlockEnableSubmission', true) })
     await expect(stats).toBeVisible()
 
     await panel.getByRole('button', { name: 'Close' }).click()
@@ -242,26 +218,8 @@ test.describe('watch page', () => {
 
   test('hides SponsorBlock prompts for whitelisted channels and does not restore one when a skip remains inside the segment', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
-    await page.route('**/api/skipSegments/**', route => route.fulfill({
-      body: JSON.stringify([{
-        videoID: 'jNQXAC9IVRw',
-        segments: [{
-          UUID: 'terminal-outro',
-          actionType: 'skip',
-          category: 'outro',
-          description: '',
-          locked: 0,
-          segment: [15, 40],
-          videoDuration: 40,
-          votes: 1
-        }]
-      }]),
-      contentType: 'application/json'
-    }))
-    await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setUseSponsorBlock', true)
-    })
+    await mockSponsorSegments(page, [{ UUID: 'terminal-outro', category: 'outro', segment: [15, 40], videoDuration: 40 }])
+    await page.evaluate(() => { window.$store.commit('setUseSponsorBlock', true) })
     await openMockedVideo(page)
 
     const video = page.locator('.ftVideoPlayer video')
@@ -275,9 +233,7 @@ test.describe('watch page', () => {
     await expect(prompt).toBeVisible()
 
     // a whitelisted channel gets no skip prompts, including the one already shown
-    const setWhitelist = whitelist => page.evaluate(whitelist => {
-      return window.$store.dispatch('updateSponsorBlockChannelWhitelist', whitelist)
-    }, whitelist)
+    const setWhitelist = whitelist => page.evaluate(whitelist => window.$store.dispatch('updateSponsorBlockChannelWhitelist', whitelist), whitelist)
     await setWhitelist(['UC4QobU6STFB0P71PMvOGN5A'])
     await expect(prompt).toHaveCount(0)
     await setWhitelist([])
@@ -296,26 +252,8 @@ test.describe('watch page', () => {
   test('stops at a SponsorBlock segment end finer than the media clock', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     // Chromium stores positions in microseconds, so the skip lands at 20.123456
-    await page.route('**/api/skipSegments/**', route => route.fulfill({
-      body: JSON.stringify([{
-        videoID: 'jNQXAC9IVRw',
-        segments: [{
-          UUID: 'precise-sponsor',
-          actionType: 'skip',
-          category: 'sponsor',
-          description: '',
-          locked: 0,
-          segment: [15, 20.1234567],
-          videoDuration: 30,
-          votes: 1
-        }]
-      }]),
-      contentType: 'application/json'
-    }))
-    await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setUseSponsorBlock', true)
-    })
+    await mockSponsorSegments(page, [{ UUID: 'precise-sponsor', category: 'sponsor', segment: [15, 20.1234567], videoDuration: 30 }])
+    await page.evaluate(() => { window.$store.commit('setUseSponsorBlock', true) })
     await openMockedVideo(page)
     await expect(page.locator('.sponsorBlockMarker')).toHaveCount(1)
 
@@ -351,14 +289,8 @@ test.describe('watch page', () => {
       videoDuration: 30,
       votes: 1
     }))
-    await page.route('**/api/skipSegments/**', route => route.fulfill({
-      body: JSON.stringify([{ videoID: 'jNQXAC9IVRw', segments }]),
-      contentType: 'application/json'
-    }))
-    await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setUseSponsorBlock', true)
-    })
+    await mockSponsorSegments(page, segments)
+    await page.evaluate(() => { window.$store.commit('setUseSponsorBlock', true) })
     await openMockedVideo(page)
     await expect(page.locator('.sponsorBlockMarker')).toHaveCount(4)
 
@@ -394,10 +326,7 @@ test.describe('watch page', () => {
     // excluding the channel turns auto-skip off, which must not keep the unskipped toast after the segments
     await toast.getByRole('button', { name: 'Unskip' }).click()
     await expect(toast.getByRole('button', { name: 'Reskip' })).toBeVisible()
-    await page.evaluate(() => {
-      const store = window.$store
-      return store.dispatch('updateSponsorBlockChannelWhitelist', ['UC4QobU6STFB0P71PMvOGN5A'])
-    })
+    await page.evaluate(() => window.$store.dispatch('updateSponsorBlockChannelWhitelist', ['UC4QobU6STFB0P71PMvOGN5A']))
     await seekTo(21)
     await expect(toast).toHaveCount(0)
   })
@@ -516,13 +445,7 @@ test.describe('watch page', () => {
     }
     let submittedBody = null
 
-    await page.route('**/api/skipSegments/**', route => route.fulfill({
-      body: JSON.stringify([{
-        videoID: 'jNQXAC9IVRw',
-        segments: [fullVideoSegment]
-      }]),
-      contentType: 'application/json'
-    }))
+    await mockSponsorSegments(page, [fullVideoSegment])
     await page.route('**/api/skipSegments', async route => {
       submittedBody = route.request().postDataJSON()
       await route.fulfill({

@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection, latestSettings, openAdvancedSettings, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, readSettings, openAdvancedSettings } from '../../helpers/app.mjs'
 
 test('DLNA, Google Cast and FCast casting are opt in from Player Settings', async ({ app, page }) => {
   const playback = await goToSettingsSection(page, 'player')
@@ -12,7 +12,7 @@ test('DLNA, Google Cast and FCast casting are opt in from Player Settings', asyn
     await expect(option).toHaveAttribute('aria-selected', 'true')
   }
   await page.keyboard.press('Escape')
-  await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).castProtocols)
+  await expect.poll(() => readSettings(app.userDataDir).castProtocols)
     .toEqual(['googleCast', 'fcast', 'dlna'])
 })
 
@@ -49,10 +49,7 @@ test.describe('settings', () => {
     await expect(page.getByRole('option', { name: 'Collapsed', exact: true })).toBeVisible()
     await page.getByRole('option', { name: 'Expanded', exact: true }).click()
     await expect(summaryMode).toHaveText('Expanded')
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getAiVideoSummaryMode
-    })).toBe('expanded')
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getAiVideoSummaryMode)).toBe('expanded')
     const { page: relaunchedPage } = await app.relaunch()
     const relaunchedFocus = await goToSettingsSection(relaunchedPage, 'focus')
     await expect(relaunchedFocus.getByRole('combobox', { name: 'AI video summaries' })).toHaveText('Expanded')
@@ -71,10 +68,7 @@ test.describe('settings', () => {
     await expect(channels.locator('.name')).toHaveText(channelId)
     await channels.getByRole('button', { name: 'Remove' }).click()
     await expect(channels.locator('.name')).toHaveCount(0)
-    expect(await page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getSponsorBlockChannelWhitelist
-    })).toEqual([])
+    expect(await page.evaluate(() => window.$store.getters.getSponsorBlockChannelWhitelist)).toEqual([])
   })
 
   test('loads saved SponsorBlock channel details only while the control is visible', async ({ page }) => {
@@ -109,10 +103,7 @@ test.describe('settings', () => {
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     expect(lookups).toBe(0)
 
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateUseSponsorBlock', true)
-    })
+    await page.evaluate(() => window.$store.dispatch('updateUseSponsorBlock', true))
     await expect(channels.locator('.name')).toHaveText('Example Channel')
     expect(lookups).toBe(1)
 
@@ -249,9 +240,7 @@ test.describe('preferred caption language migration', () => {
 
   test('persists the equivalent YouTube language code for existing users', async ({ app, page }) => {
     await expect.poll(async () => {
-      const settings = latestSettings(
-        readDatastore(app.userDataDir, 'settings')
-      )
+      const settings = readSettings(app.userDataDir)
       return settings.preferredCaptionLocale
     }).toBe('zh-Hant')
 
@@ -274,7 +263,7 @@ test.describe('video description visibility migration', () => {
     await page.getByRole('option', { name: 'Expanded', exact: true }).click()
     await expect(descriptionMode).toHaveText('Expanded')
     await expect.poll(() => (
-      latestSettings(readDatastore(app.userDataDir, 'settings')).videoDescriptionMode
+      readSettings(app.userDataDir).videoDescriptionMode
     )).toBe('expanded')
 
     const { page: relaunchedPage } = await app.relaunch()
@@ -315,9 +304,7 @@ test.describe('SponsorBlock highlight settings', () => {
     await expect(highlightCategory.getByRole('radio', { name: 'Red', exact: true })).toBeChecked()
 
     await expect.poll(async () => {
-      const settings = latestSettings(
-        readDatastore(app.userDataDir, 'settings')
-      )
+      const settings = readSettings(app.userDataDir)
       return settings.sponsorBlockHighlight
     }).toEqual({
       color: 'Red',
@@ -334,7 +321,7 @@ test.describe('SponsorBlock category colors', () => {
     await addOns.getByRole('button', { name: 'Segment categories', exact: true }).click()
     const sponsor = page.locator('.sponsorBlockCategory')
       .filter({ has: page.getByText('Sponsor', { exact: true }) })
-    const storedSponsor = () => latestSettings(readDatastore(app.userDataDir, 'settings')).sponsorBlockSponsor
+    const storedSponsor = () => readSettings(app.userDataDir).sponsorBlockSponsor
 
     await expect(sponsor.getByRole('radio', { name: 'Green', exact: true })).toBeChecked()
     const palette = page.getByRole('combobox', { name: 'Color palette' })

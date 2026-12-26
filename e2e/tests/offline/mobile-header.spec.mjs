@@ -1,21 +1,4 @@
-import { test, expect, goTo, keepAppClasses, setWindowSize } from '../../helpers/app.mjs'
-
-// Fractional UI scales round innerWidth, so try neighbouring device widths
-// until the window reaches the requested CSS width.
-async function resizeToCssWidth(app, page, width, height, zoom) {
-  const base = Math.round(width * zoom)
-  for (const offset of [0, 1, -1, 2, -2]) {
-    await app.electronApp.evaluate(({ BrowserWindow }, size) => {
-      const window = BrowserWindow.getAllWindows()[0]
-      window.setBounds({ ...window.getBounds(), ...size })
-    }, { width: base + offset, ...height ? { height: Math.round(height * zoom) } : {} })
-    try {
-      await expect.poll(() => page.evaluate(() => window.innerWidth), { timeout: 2000 }).toBe(width)
-      return
-    } catch {}
-  }
-  await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(width)
-}
+import { test, expect, goTo, keepAppClasses, setWindowSize, expectOverlayScrollRange } from '../../helpers/app.mjs'
 
 test.describe('centered desktop header', { tag: '@scale' }, () => {
   test('centers search with space on both sides and removes logo text before collapsing search', async ({ app, page, uiScale }) => {
@@ -33,7 +16,7 @@ test.describe('centered desktop header', { tag: '@scale' }, () => {
         store.commit('setSyncServerStatus', extraActions ? 'syncing' : 'idle')
       }, { tabPosition, extraActions })
       for (const width of [1280, 735, 680]) {
-        await resizeToCssWidth(app, page, width, 820, uiScale / 100)
+        await setWindowSize(app, page, { width, height: 820 }, uiScale)
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
         const header = page.locator('.topNav')
         const search = header.locator('.searchContainer')
@@ -75,20 +58,15 @@ test.describe('centered desktop header', { tag: '@scale' }, () => {
 })
 
 async function enablePhoneHeader(page) {
-  await page.evaluate(() => {
-    document.querySelector('.app').classList.add('capacitorTabs')
-    const seen = new Set()
-    const visit = vnode => {
-      if (!vnode || typeof vnode !== 'object' || seen.has(vnode)) return
-      seen.add(vnode)
-      if (vnode.component) {
-        if (vnode.component.type?.__name === 'CapacitorPhoneTabSwitcher') vnode.component.props.enabled = true
-        visit(vnode.component.subTree)
-      }
-      if (Array.isArray(vnode.children)) vnode.children.forEach(visit)
-      if (Array.isArray(vnode.dynamicChildren)) vnode.dynamicChildren.forEach(visit)
-    }
-    visit(document.querySelector('#app')._vnode)
+  await keepAppClasses(page, 'capacitorTabs')
+  await page.evaluate(async () => {
+    window.$component('CapacitorPhoneTabSwitcher').props.enabled = true
+    // The header pins the search only in the phone apps and browsers, which it
+    // checks again once the setting changes.
+    const pinned = window.$store.getters.getAlwaysShowMobileSearchBar
+    window.$store.commit('setAlwaysShowMobileSearchBar', !pinned)
+    await new Promise(resolve => requestAnimationFrame(resolve))
+    window.$store.commit('setAlwaysShowMobileSearchBar', pinned)
   })
 }
 
@@ -107,11 +85,7 @@ test('phone header honors settings and downloads placement', async ({ app, page 
   // Reach the smaller phone viewport below Electron's minimum window width.
   await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(1.25))
   for (const width of [280, 390]) {
-    await app.electronApp.evaluate(({ BrowserWindow }, width) => {
-      const window = BrowserWindow.getAllWindows()[0]
-      window.setBounds({ ...window.getBounds(), width })
-    }, Math.round(width * 1.25))
-    await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(width)
+    await setWindowSize(app, page, { width }, 125)
     await expect(header.locator('.downloadsButton, .settingsButton')).toHaveCount(width === 280 ? 0 : 2)
   }
   await header.locator('.downloadsButton').click()
@@ -156,7 +130,7 @@ test('crowded phone header keeps actions reachable with pinned search', async ({
   const header = page.locator('.topNav')
   // The narrowest is a 411px phone at 150% UI scale.
   for (const width of [300, 274]) {
-    await resizeToCssWidth(app, page, width, 680, 1.25)
+    await setWindowSize(app, page, { width, height: 680 }, 125)
     await expect.poll(() => header.evaluate(element => {
       const controls = [...element.querySelectorAll('button, .logo')]
         .map(control => control.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0)
@@ -311,6 +285,11 @@ test('always-visible phone search returns to its pill and persists', { tag: '@sc
   await page.keyboard.press('Escape')
   await expect(pill).toBeVisible()
   await page.reload()
+  await expect(page.locator('.navSearchButton')).toBeVisible()
+  // Desktop windows ignore the setting, however narrow they are.
+  await expect.poll(() => page.evaluate(() => window.$store.getters.getAlwaysShowMobileSearchBar)).toBe(true)
+  await expect(pill).toHaveCount(0)
+  await enablePhoneHeader(page)
   await expect(pill).toBeVisible()
   await page.evaluate(() => window.$store.commit('setHideSearchBar', true))
   await expect(pill).toHaveCount(0)
@@ -401,21 +380,10 @@ test('phone tab history clamps its rendered scroll range after resize and fewer 
   await page.locator('.capacitorPhoneTabTarget[aria-selected="true"]').click({ button: 'right' })
   await page.getByRole('menuitem', { name: 'Tab history', exact: true }).click()
   const panel = page.locator('.capacitorPhoneTabHistory')
-  const checkRange = () => panel.evaluate(element => {
-    const content = element.querySelector('.capacitorPhoneTabHistoryContent')
-    const bottom = content.getBoundingClientRect().bottom + Number.parseFloat(getComputedStyle(element).paddingBottom)
-    const end = element.getBoundingClientRect().bottom
-    const maximum = Math.max(0, bottom - end + element.scrollTop)
-    const track = element.querySelector('.os-scrollbar-vertical .os-scrollbar-track')
-    const thumb = track.querySelector('.os-scrollbar-handle')
-    return element.scrollTop <= maximum + 1 && (maximum === 0
-      ? element.querySelector('.os-scrollbar-vertical').classList.contains('os-scrollbar-unusable')
-      : Math.abs(thumb.getBoundingClientRect().height / track.getBoundingClientRect().height - element.clientHeight / element.scrollHeight) < 0.02)
-  })
   await panel.evaluate(element => { element.scrollTop = element.scrollHeight })
   await expect.poll(() => panel.evaluate(element => element.scrollTop)).toBeGreaterThan(100)
   await setWindowSize(app, page, { width: 760, height: 850 })
-  await expect.poll(checkRange).toBe(true)
+  await expectOverlayScrollRange(panel, '.capacitorPhoneTabHistoryContent')
   await panel.evaluate(element => { element.scrollTop = element.scrollHeight })
   await page.evaluate(() => {
     const store = window.$store
@@ -423,7 +391,7 @@ test('phone tab history clamps its rendered scroll range after resize and fewer 
     store.commit('setTabNavigation', { tabId: tab.id, route: tab.route, history: tab.history.slice(0, 2), historyIndex: 1 })
   })
   await expect.poll(() => panel.evaluate(element => element.scrollTop)).toBe(0)
-  await expect.poll(checkRange).toBe(true)
+  await expectOverlayScrollRange(panel, '.capacitorPhoneTabHistoryContent')
 })
 
 test('cancels a mouse hold outside the button and preserves stationary holds and clicks', async ({ page }) => {

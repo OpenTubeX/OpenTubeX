@@ -1,4 +1,4 @@
-import { test, expect, goToSettingsSection, openAdvancedSettings } from '../../helpers/app.mjs'
+import { test, expect, goToSettingsSection, openAdvancedSettings, setWindowSize } from '../../helpers/app.mjs'
 
 async function openCategories(page) {
   const addOns = await goToSettingsSection(page, 'sponsor-block')
@@ -39,10 +39,7 @@ test.describe('SponsorBlock settings', () => {
         }
       }, value)
       for (const width of [1600, 375]) {
-        await app.electronApp.evaluate(({ BrowserWindow }, width) => {
-          const window = BrowserWindow.getAllWindows()[0]
-          window.setBounds({ ...window.getBounds(), width, height: 900 })
-        }, Math.round(width * uiScale / 100))
+        await setWindowSize(app, page, { width, height: 900 }, uiScale)
         await expect.poll(() => categories.locator('.selectedValue').evaluateAll(elements => elements.every(element =>
           element.scrollWidth <= element.clientWidth + 1 && element.scrollHeight <= element.clientHeight + 1
         ))).toBe(true)
@@ -92,10 +89,7 @@ test.describe('SponsorBlock settings', () => {
       button.style.left = '8px'
       button.style.top = '250px'
     })
-    await app.electronApp.evaluate(({ BrowserWindow }, scale) => {
-      const window = BrowserWindow.getAllWindows()[0]
-      window.setBounds({ ...window.getBounds(), width: Math.round(760 * scale / 100), height: Math.round(900 * scale / 100) })
-    }, uiScale)
+    await setWindowSize(app, page, { width: 760, height: 900 }, uiScale)
     // The artificial fixed anchor can overlap another category after resize.
     await select.focus()
     await select.press('Enter')
@@ -122,10 +116,7 @@ test.describe('SponsorBlock settings', () => {
       menu.querySelector('.selectOption:last-of-type').getBoundingClientRect().bottom + Number.parseFloat(getComputedStyle(menu).paddingBottom) - menu.getBoundingClientRect().bottom
     ) * devicePixelRatio)).toBeLessThanOrEqual(2)
     // Widening the viewport unwraps long labels and reduces the scroll range.
-    await app.electronApp.evaluate(({ BrowserWindow }, scale) => {
-      const window = BrowserWindow.getAllWindows()[0]
-      window.setBounds({ ...window.getBounds(), width: Math.round(1600 * scale / 100) })
-    }, uiScale)
+    await setWindowSize(app, page, { width: 1600 }, uiScale)
     await expect.poll(() => menu.evaluate(menu => {
       const bounds = menu.getBoundingClientRect()
       const contentEnd = menu.querySelector('.selectOption:last-of-type').getBoundingClientRect().bottom + Number.parseFloat(getComputedStyle(menu).paddingBottom)

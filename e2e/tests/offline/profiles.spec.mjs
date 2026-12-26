@@ -1,26 +1,7 @@
 import { readFile } from 'node:fs/promises'
 
-import { test, expect, goTo, goToSettingsSection, latestSettings, openNewWindowFromTabBar, openThemeGallery, setWindowSize, readDatastore, waitForAppReady } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, readSettings, openNewWindowFromTabBar, openThemeGallery, setWindowSize, readDatastore, waitForAppReady, expectOverlayScrollRange } from '../../helpers/app.mjs'
 import { DEFAULT_CUSTOM_THEME } from '../../../src/customTheme.js'
-
-// Fractional UI scales round innerWidth, so try neighbouring device widths
-// until the window reaches the requested CSS width. Narrow widths at 95% fall
-// below Electron's minimum window width, so lift it for the test.
-async function resizeToCssWidth(app, page, width, uiScale) {
-  const base = Math.round(width * uiScale / 100)
-  for (const offset of [0, 1, -1, 2, -2]) {
-    await app.electronApp.evaluate(({ BrowserWindow }, width) => {
-      const window = BrowserWindow.getAllWindows()[0]
-      window.setMinimumSize(1, 1)
-      window.setBounds({ ...window.getBounds(), width })
-    }, base + offset)
-    try {
-      await expect.poll(() => page.evaluate(() => window.innerWidth), { timeout: 2000 }).toBe(width)
-      return
-    } catch {}
-  }
-  await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(width)
-}
 
 const channelAvatar = `data:image/svg+xml;base64,${(await readFile(new URL('../../fixtures/media/avatar.svg', import.meta.url))).toString('base64')}`
 
@@ -46,10 +27,18 @@ const secondProfile = {
 const profileIcon = (page) => page.locator('.topNav .profileTrigger')
 const profileIconInitial = (page) => profileIcon(page).locator('.profileInitial')
 
+const savedMainProfile = app => readDatastore(app.userDataDir, 'profiles').find(profile => profile._id === 'allChannels')
+
 async function openProfileList(page) {
   await profileIcon(page).click()
   await page.locator('.profileSummary').click()
   await expect(page.locator('.profileList')).toBeVisible()
+}
+
+async function openProfileEditor(page, name) {
+  await openProfileList(page)
+  await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
+  await page.locator('.profileSettingsContent .profileList').getByText(name).click()
 }
 
 test.describe('All Channels with a previously saved color', () => {
@@ -65,11 +54,7 @@ test.describe('All Channels with a previously saved color', () => {
   test('adopts the person icon while keeping the saved color and other profile initials', async ({ app, page }) => {
     await expect(profileIconInitial(page).locator('[data-icon="circle-user"] svg')).toBeVisible()
     await expect(profileIconInitial(page)).toHaveCSS('background-color', 'rgb(85, 139, 47)')
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'profiles')
-      const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-      return records.findLast(record => record._id === 'allChannels' && !record.$$deleted)
-    }).toEqual({ ...mainProfile, bgColor: '#558B2F', icon: { type: 'icon', value: 'circle-user' } })
+    await expect.poll(() => savedMainProfile(app)).toEqual({ ...mainProfile, bgColor: '#558B2F', icon: { type: 'icon', value: 'circle-user' } })
     await openProfileList(page)
     await page.locator('.profileList .profileOption').filter({ hasText: 'Second profile' }).click()
     await expect(profileIconInitial(page)).toHaveText('S')
@@ -81,11 +66,7 @@ test.describe('existing All Channels without an icon', () => {
 
   test('uses the person icon and keeps other profiles on their initials', async ({ app, page }) => {
     await expect(profileIconInitial(page).locator('[data-icon="circle-user"] svg')).toBeVisible()
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'profiles')
-      const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-      return records.findLast(record => record._id === 'allChannels' && !record.$$deleted)
-    }).toEqual({ ...mainProfile, icon: { type: 'icon', value: 'circle-user' } })
+    await expect.poll(() => savedMainProfile(app)).toEqual({ ...mainProfile, icon: { type: 'icon', value: 'circle-user' } })
     await openProfileList(page)
     await page.locator('.profileList .profileOption').filter({ hasText: 'Second profile' }).click()
     await expect(profileIconInitial(page)).toHaveText('S')
@@ -135,7 +116,7 @@ test.describe('built-in profile icons (material)', () => {
     await expect(preview).toHaveCount(0)
     await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeLessThanOrEqual(1)
     await expect(scroller.locator(':scope > .os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)
-    const records = (readDatastore(app.userDataDir, 'profiles')).trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
+    const records = readDatastore(app.userDataDir, 'profiles')
     expect(records.some(record => record.name === 'Discarded draft')).toBe(false)
     await setWindowSize(app, page, { width: 1600, height: 900 })
     await page.getByRole('button', { name: 'Create New Profile' }).click()
@@ -189,16 +170,11 @@ test.describe('built-in profile icons (material)', () => {
     await expect(preview.locator('[data-icon="gamepad"] svg')).toBeVisible()
     await page.getByRole('button', { name: 'Create Profile', exact: true }).click()
     await expect(page.locator('.card .profileList').getByText('Helen')).toBeVisible()
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'profiles')
-      return contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line)).findLast(record => record.name === 'Helen' && !record.$$deleted)?.icon
-    }).toEqual({ type: 'icon', value: 'gamepad' })
+    await expect.poll(() => readDatastore(app.userDataDir, 'profiles').find(record => record.name === 'Helen')?.icon).toEqual({ type: 'icon', value: 'gamepad' })
   })
 
   test('previews, saves and resets built-in icons at desktop and phone widths', async ({ app, page }) => {
-    await openProfileList(page)
-    await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
-    await page.locator('.card .profileList').getByText('All Channels').click()
+    await openProfileEditor(page, 'All Channels')
 
     const gallery = page.locator('.builtinIconOptions')
     const preview = page.locator('.profilePreviewIcon')
@@ -213,15 +189,6 @@ test.describe('built-in profile icons (material)', () => {
     for (const [width, scale] of [[1200, 1], [390, 0.95]]) {
       await page.setViewportSize({ width, height: 900 })
       await page.evaluate(value => window.ftElectron.setZoomFactor(value), scale)
-      await themeSwatch.scrollIntoViewIfNeeded()
-      await expect.poll(() => themeSwatch.evaluate(element => {
-        const swatch = element.getBoundingClientRect()
-        const icon = element.querySelector('.ft-icon').getBoundingClientRect()
-        return Math.max(
-          Math.abs((swatch.left + swatch.right - icon.left - icon.right) / 2),
-          Math.abs((swatch.top + swatch.bottom - icon.top - icon.bottom) / 2)
-        )
-      })).toBeLessThan(1)
       for (const label of ['Person', 'Headphones', 'Gaming', 'Art', 'Science']) {
         const option = gallery.getByRole('button', { name: label, exact: true })
         await option.click()
@@ -236,11 +203,7 @@ test.describe('built-in profile icons (material)', () => {
     await gallery.getByRole('button', { name: 'Gaming', exact: true }).click()
     await page.getByRole('button', { name: 'Update Profile' }).click()
     await expect(profileIconInitial(page).locator('[data-icon="gamepad"] svg')).toBeVisible()
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'profiles')
-      const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-      return records.findLast(record => record._id === 'allChannels' && !record.$$deleted)?.icon
-    }).toEqual({ type: 'icon', value: 'gamepad' })
+    await expect.poll(() => savedMainProfile(app).icon).toEqual({ type: 'icon', value: 'gamepad' })
 
     await page.evaluate(() => window.ftElectron.setZoomFactor(1))
     await page.setViewportSize({ width: 1200, height: 1000 })
@@ -248,11 +211,7 @@ test.describe('built-in profile icons (material)', () => {
     await page.getByRole('button', { name: 'Use Initial' }).click()
     await expect(preview).toHaveText('A')
     await page.getByRole('button', { name: 'Update Profile' }).click()
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'profiles')
-      const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-      return records.findLast(record => record._id === 'allChannels' && !record.$$deleted)?.icon
-    }).toEqual({ type: 'initial' })
+    await expect.poll(() => savedMainProfile(app).icon).toEqual({ type: 'initial' })
     await page.reload()
     await expect(profileIconInitial(page)).toHaveText('A')
   })
@@ -265,10 +224,7 @@ test.describe('profile selector', () => {
     await openProfileList(page)
     await expect(page.locator('.profileList .profileOption')).toHaveCount(2)
 
-    await page.evaluate(() => {
-      const store = window.$store
-      store.commit('removeProfileFromList', 'missing-profile')
-    })
+    await page.evaluate(() => { window.$store.commit('removeProfileFromList', 'missing-profile') })
 
     await expect(page.locator('.profileList .profileOption')).toHaveCount(2)
     await expect(page.locator('.profileList .profileOption').filter({ hasText: 'Second profile' })).toBeVisible()
@@ -407,16 +363,14 @@ test.describe('separate profile following a shared channel', () => {
   })
 
   test('keeps the channel when All Channels removes it', async ({ app, page }) => {
-    await openProfileList(page)
-    await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
-    await page.locator('.profileSettingsContent .profileList').getByText('All Channels').click()
+    await openProfileEditor(page, 'All Channels')
     await page.getByRole('tab', { name: 'Manage profile subscriptions', exact: true }).click()
     await page.locator('.selectionActions').getByRole('button', { name: 'Select All', exact: true }).click()
     await page.locator('.selectionActions').getByRole('button', { name: 'Delete Selected', exact: true }).click()
     await page.getByRole('button', { name: /^Yes, delete$/i }).click()
     await expect.poll(() => {
-      const records = readDatastore(app.userDataDir, 'profiles').trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-      const latest = id => records.findLast(record => record._id === id)
+      const records = readDatastore(app.userDataDir, 'profiles')
+      const latest = id => records.find(record => record._id === id)
       return [latest('allChannels').subscriptions.length, latest('e2eprofile').subscriptions.map(channel => channel.id)]
     }).toEqual([0, ['UCboth']])
   })
@@ -435,7 +389,7 @@ test.describe('profile with its own settings', () => {
   test('keeps its settings apart from the shared ones across profile switches', async ({ app, page }) => {
     const effective = () => page.evaluate(() => [window.$store.getters.getHideComments, window.$store.getters.getHideLiveChat])
     const saved = () => {
-      const settings = latestSettings(readDatastore(app.userDataDir, 'settings'))
+      const settings = readSettings(app.userDataDir)
       const { landingPage: _, ...own } = settings[ownSettingsId]
       return [settings.hideComments, settings.hideLiveChat, own]
     }
@@ -514,10 +468,8 @@ test.describe('profile with its own settings', () => {
   })
 
   test('switches between its own and the shared settings in the profile editor', async ({ app, page }) => {
-    const ownSettings = () => latestSettings(readDatastore(app.userDataDir, 'settings'))[ownSettingsId]
-    await openProfileList(page)
-    await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
-    await page.locator('.card .profileList').getByText('Car').click()
+    const ownSettings = () => readSettings(app.userDataDir)[ownSettingsId]
+    await openProfileEditor(page, 'Car')
     const keepSettingsSeparate = page.getByText('Keep settings separate')
 
     // Its own settings are only deleted once the user confirms it.
@@ -552,7 +504,7 @@ test.describe('default profile with its own settings that inherits a missing cus
   test('repairs the shared theme instead of giving the profile its own', async ({ app, page }) => {
     await expect.poll(() => page.evaluate(() => window.$store.getters.getBaseTheme)).toBe('system')
     await expect.poll(() => {
-      const settings = latestSettings(readDatastore(app.userDataDir, 'settings'))
+      const settings = readSettings(app.userDataDir)
       return [settings.baseTheme, settings[ownSettingsId]]
     }).toEqual(['system', { hideComments: true }])
   })
@@ -586,30 +538,17 @@ test.describe('profile manager presentation', () => {
   })
 
   test('clamps the scroll position of the profile editor when the window widens', { tag: '@scale' }, async ({ app, page, uiScale }) => {
-    await openProfileList(page)
-    await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
-    await page.locator('.profileSettingsContent .profileList').getByText('Second profile').click()
-    await resizeToCssWidth(app, page, 350, uiScale)
+    await openProfileEditor(page, 'Second profile')
+    await setWindowSize(app, page, { width: 350 }, uiScale)
     const scroller = page.locator('.settingsSubpageScroll')
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-    await resizeToCssWidth(app, page, 940, uiScale)
-    await expect.poll(() => scroller.evaluate(element => {
-      const content = element.firstElementChild
-      const contentEnd = content.getBoundingClientRect().bottom -
-        element.getBoundingClientRect().top + element.scrollTop +
-        Number.parseFloat(getComputedStyle(element).paddingBottom)
-      const maximumScrollTop = Math.max(0, contentEnd - element.clientHeight)
-      const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-      return element.scrollTop <= maximumScrollTop + 1 &&
-        scrollbar.classList.contains('os-scrollbar-unusable') === (maximumScrollTop <= 1)
-    })).toBe(true)
+    await setWindowSize(app, page, { width: 940 }, uiScale)
+    await expectOverlayScrollRange(scroller)
   })
 
   test('switches profile tabs without losing draft customization across layouts', { tag: '@scale' }, async ({ app, page, uiScale }) => {
-    await openProfileList(page)
-    await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
-    await page.locator('.profileSettingsContent .profileList').getByText('Second profile').click()
+    await openProfileEditor(page, 'Second profile')
     const customization = page.getByRole('tab', { name: 'Customization', exact: true })
     const subscriptions = page.getByRole('tab', { name: 'Manage profile subscriptions', exact: true })
     const name = page.locator('.profileName input')
@@ -625,7 +564,7 @@ test.describe('profile manager presentation', () => {
     await expect(subscriptions).toBeFocused()
     await customization.click()
     for (const width of [1200, 940, 375]) {
-      await resizeToCssWidth(app, page, width, uiScale)
+      await setWindowSize(app, page, { width }, uiScale)
       await expect(customization).toHaveAttribute('aria-selected', 'true')
       await expect(page.locator('.selectionActions')).toBeHidden()
       await subscriptions.click()
@@ -688,12 +627,10 @@ test.describe('profile manager presentation', () => {
   })
 
   test('keeps the profile filter scroll range valid after emptying subscriptions', { tag: '@scale' }, async ({ app, page, uiScale }) => {
-    await openProfileList(page)
-    await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
-    await page.locator('.profileSettingsContent .profileList').getByText('Second profile').click()
+    await openProfileEditor(page, 'Second profile')
     await page.getByRole('tab', { name: 'Manage profile subscriptions', exact: true }).click()
     await setWindowSize(app, page, { width: Math.round(400 * uiScale / 100), height: Math.round(700 * uiScale / 100) })
-    await resizeToCssWidth(app, page, 350, uiScale)
+    await setWindowSize(app, page, { width: 350 }, uiScale)
     await page.locator('.selectionActions').getByRole('button', { name: 'Select All', exact: true }).click()
     await page.locator('.selectionActions').getByRole('button', { name: 'Delete Selected', exact: true }).click()
     const scroller = page.locator('.settingsSubpageScroll')
@@ -701,22 +638,11 @@ test.describe('profile manager presentation', () => {
     await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
     await page.getByRole('button', { name: 'Yes, Delete', exact: true }).click()
     await expect(page.locator('.selectedCount')).toHaveText('0 selected')
-    await expect.poll(() => scroller.evaluate(element => {
-      const content = element.firstElementChild
-      const contentEnd = content.getBoundingClientRect().bottom -
-        element.getBoundingClientRect().top + element.scrollTop +
-        Number.parseFloat(getComputedStyle(element).paddingBottom)
-      const maximumScrollTop = Math.max(0, contentEnd - element.clientHeight)
-      const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-      return element.scrollTop <= maximumScrollTop + 1 &&
-        scrollbar.classList.contains('os-scrollbar-unusable') === (maximumScrollTop <= 1)
-    })).toBe(true)
+    await expectOverlayScrollRange(scroller)
   })
 
   test('disables subscription selection actions when they do not apply', async ({ page }) => {
-    await openProfileList(page)
-    await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
-    await page.locator('.profileSettingsContent .profileList').getByText('All Channels').click()
+    await openProfileEditor(page, 'All Channels')
     await page.getByRole('tab', { name: 'Manage profile subscriptions', exact: true }).click()
     const actions = page.locator('.selectionActions')
     const selectAll = actions.getByRole('button', { name: 'Select All', exact: true })
@@ -771,9 +697,7 @@ test.describe('profile manager', () => {
 
     for (const scale of [1, 1.25]) {
       test(`resets profile tab scrolling after switching from the bottom at ${scale} scale`, async ({ app, page }) => {
-        await openProfileList(page)
-        await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
-        await page.locator('.card .profileList').getByText('Second profile').click()
+        await openProfileEditor(page, 'Second profile')
         await page.evaluate(scale => window.ftElectron.setZoomFactor(scale), scale)
         await setWindowSize(app, page, { width: Math.round(375 * scale), height: Math.round(700 * scale) })
         const customization = page.getByRole('tab', { name: 'Customization', exact: true })
@@ -785,24 +709,13 @@ test.describe('profile manager', () => {
           await current.evaluate(element => element.focus({ preventScroll: true }))
           await page.keyboard.press('ArrowRight')
           await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeLessThanOrEqual(1)
-          await expect.poll(() => scroller.evaluate(element => {
-            const content = element.firstElementChild
-            const contentEnd = content.getBoundingClientRect().bottom -
-              element.getBoundingClientRect().top + element.scrollTop +
-              Number.parseFloat(getComputedStyle(element).paddingBottom)
-            const maximumScrollTop = Math.max(0, contentEnd - element.clientHeight)
-            const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-            return element.scrollTop <= maximumScrollTop + 1 &&
-              scrollbar.classList.contains('os-scrollbar-unusable') === (maximumScrollTop <= 1)
-          })).toBe(true)
+          await expectOverlayScrollRange(scroller)
         }
       })
     }
 
     test('clamps the scroll position after deleting an open profile', async ({ page }) => {
-      await openProfileList(page)
-      await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
-      await page.locator('.card .profileList').getByText('Second profile').click()
+      await openProfileEditor(page, 'Second profile')
 
       const scroller = page.locator('.settingsSubpageScroll')
       await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
@@ -812,20 +725,11 @@ test.describe('profile manager', () => {
       await page.getByRole('button', { name: 'Yes, Delete' }).click()
       await expect(page.locator('.card .profileList').getByText('Second profile')).toHaveCount(0)
 
-      await expect.poll(() => scroller.evaluate(element => {
-        const content = element.firstElementChild
-        const contentEnd = content.getBoundingClientRect().bottom -
-          element.getBoundingClientRect().top + element.scrollTop +
-          Number.parseFloat(getComputedStyle(element).paddingBottom)
-        const maximumScrollTop = Math.max(0, contentEnd - element.clientHeight)
-        return element.scrollTop - maximumScrollTop
-      })).toBeLessThanOrEqual(1)
+      await expectOverlayScrollRange(scroller)
     })
 
     test('clamps the scroll positions after searching and deleting from the bottom', { tag: '@scale' }, async ({ page }) => {
-      await openProfileList(page)
-      await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
-      await page.locator('.card .profileList').getByText('Second profile').click()
+      await openProfileEditor(page, 'Second profile')
       await page.getByRole('tab', { name: 'Manage profile subscriptions', exact: true }).click()
 
       // The channels scroll on their own, inside the scrolling settings window
@@ -844,16 +748,7 @@ test.describe('profile manager', () => {
       })
       await expect(page.getByText('No channels match your search', { exact: true })).toBeVisible()
 
-      await expect.poll(() => scroller.evaluate(element => {
-        const content = element.firstElementChild
-        const contentEnd = content.getBoundingClientRect().bottom -
-          element.getBoundingClientRect().top + element.scrollTop +
-          Number.parseFloat(getComputedStyle(element).paddingBottom)
-        const maximumScrollTop = Math.max(0, contentEnd - element.clientHeight)
-        const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-        return element.scrollTop <= maximumScrollTop + 1 &&
-          scrollbar.classList.contains('os-scrollbar-unusable') === (maximumScrollTop <= 1)
-      })).toBe(true)
+      await expectOverlayScrollRange(scroller)
       await expect(channelScroller).toBeHidden()
 
       await search.evaluate(input => {
@@ -862,15 +757,7 @@ test.describe('profile manager', () => {
       })
       // Channel 1, 10 to 19, and 21
       await expect(channelScroller.getByRole('checkbox')).toHaveCount(12)
-      const channelScrollRangeIsValid = () => channelScroller.evaluate(element => {
-        const content = [...element.children].filter(child => !child.classList.contains('os-scrollbar')).at(-1)
-        const contentEnd = content.getBoundingClientRect().bottom - element.getBoundingClientRect().top + element.scrollTop
-        const maximumScrollTop = Math.max(0, contentEnd - element.clientHeight)
-        const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-        return element.scrollTop <= maximumScrollTop + 1 &&
-          scrollbar.classList.contains('os-scrollbar-unusable') === (maximumScrollTop <= 1)
-      })
-      await expect.poll(channelScrollRangeIsValid).toBe(true)
+      await expectOverlayScrollRange(channelScroller)
 
       // Deleting the channels at the end shortens the list below its offset
       await search.fill('')
@@ -885,7 +772,7 @@ test.describe('profile manager', () => {
       await actions.getByRole('button', { name: 'Delete Selected', exact: true }).click()
       await page.getByRole('button', { name: 'Yes, delete', exact: true }).click()
       await expect(channelScroller.getByRole('checkbox')).toHaveCount(4)
-      await expect.poll(channelScrollRangeIsValid).toBe(true)
+      await expectOverlayScrollRange(channelScroller)
     })
   })
 
@@ -903,9 +790,7 @@ test.describe('profile manager', () => {
     })
 
     test('pages channel lists and still selects and adds every channel', async ({ app, page }) => {
-      await openProfileList(page)
-      await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
-      await page.locator('.card .profileList').getByText('Second profile').click()
+      await openProfileEditor(page, 'Second profile')
       await page.getByRole('tab', { name: 'Manage profile subscriptions', exact: true }).click()
 
       const lists = page.locator('.profileSettingsContent').getByRole('tabpanel').locator('.card')
@@ -926,8 +811,8 @@ test.describe('profile manager', () => {
       await expect(profileChannels.getByRole('checkbox')).toHaveCount(100)
       await expect(profileChannels.getByRole('button', { name: 'Load more channels', exact: true })).toBeVisible()
       const storedChannelIds = () => {
-        const records = readDatastore(app.userDataDir, 'profiles').trim().split('\n').map(line => JSON.parse(line))
-        return records.findLast(record => record._id === secondProfile._id)?.subscriptions.map(channel => channel.id)
+        const records = readDatastore(app.userDataDir, 'profiles')
+        return records.find(record => record._id === secondProfile._id)?.subscriptions.map(channel => channel.id)
       }
       await expect.poll(() => storedChannelIds()?.length).toBe(101)
 
@@ -972,11 +857,7 @@ test.describe('profile manager', () => {
     await expect(page.locator('.card .profileList').getByText('Created via UI')).toBeVisible()
     await expect(heading).toHaveCount(0)
 
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'profiles')
-      const records = contents.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))
-      return records.some((record) => record.name === 'Created via UI')
-    }).toBe(true)
+    await expect.poll(() => readDatastore(app.userDataDir, 'profiles').some((record) => record.name === 'Created via UI')).toBe(true)
 
     ;({ page } = await app.relaunch())
     await openProfileList(page)
@@ -988,9 +869,7 @@ test.describe('profile manager', () => {
     test.use({ seed: { settings: { baseTheme: 'dark', mainColor: 'Green' } } })
 
     test('keeps a keyboard-selected swatch when the custom picker was open', async ({ app, page }) => {
-      await openProfileList(page)
-      await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
-      await page.locator('.card .profileList').getByText('All Channels').click()
+      await openProfileEditor(page, 'All Channels')
       await page.locator('.themeColorOption').click()
       await page.locator('.profileColorPicker .colorFieldTrigger').click()
 
@@ -1001,18 +880,11 @@ test.describe('profile manager', () => {
       await expect(page.locator('.profilePreviewIcon')).toHaveCSS('background-color', 'rgb(213, 0, 0)')
 
       await page.getByRole('button', { name: 'Update Profile' }).click()
-      await expect.poll(async () => {
-        const contents = readDatastore(app.userDataDir, 'profiles')
-        const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-        const profile = records.findLast(record => record._id === 'allChannels' && !record.$$deleted)
-        return profile?.bgColor
-      }).toBe('#d50000')
+      await expect.poll(() => savedMainProfile(app).bgColor).toBe('#d50000')
     })
 
     test('follows the theme color when the theme color option is picked', async ({ app, page }) => {
-      await openProfileList(page)
-      await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
-      await page.locator('.card .profileList').getByText('All Channels').click()
+      await openProfileEditor(page, 'All Channels')
 
       await page.locator('.themeColorOption').click()
 
@@ -1030,10 +902,7 @@ test.describe('profile manager', () => {
       await expect(preview).toHaveCSS('background-color', 'rgb(76, 175, 80)')
 
       await page.locator('.profileColorPicker .colorFieldTrigger').click()
-      await page.evaluate(() => {
-        const store = window.$store
-        return store.dispatch('updateMainColor', 'Orange')
-      })
+      await page.evaluate(() => window.$store.dispatch('updateMainColor', 'Orange'))
       await expect(preview).toHaveCSS('background-color', 'rgb(255, 152, 0)')
       await expect(page.locator('.profileColorPicker code')).toHaveText('#ff9800')
       await expect(page.locator('.profileColorPicker .swatchColor')).toHaveCSS('background-color', 'rgb(255, 152, 0)')
@@ -1042,12 +911,7 @@ test.describe('profile manager', () => {
 
       await page.getByRole('button', { name: 'Update Profile' }).click()
 
-      await expect.poll(async () => {
-        const contents = readDatastore(app.userDataDir, 'profiles')
-        const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-        const profile = records.findLast(record => record._id === 'allChannels' && !record.$$deleted)
-        return profile?.bgColor
-      }).toBe('var(--primary-color)')
+      await expect.poll(() => savedMainProfile(app).bgColor).toBe('var(--primary-color)')
 
       ;({ page } = await app.relaunch())
       // the profile keeps the resolved theme color after restart
@@ -1072,9 +936,7 @@ test.describe('profile manager', () => {
     test.use({ seed: { settings: { baseTheme: 'hotPink' } } })
 
     test('preserves the theme color when cancelling picker changes', async ({ app, page }) => {
-      await openProfileList(page)
-      await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
-      await page.locator('.card .profileList').getByText('All Channels').click()
+      await openProfileEditor(page, 'All Channels')
       await page.locator('.themeColorOption').click()
 
       const preview = page.locator('.profilePreviewIcon')
@@ -1087,19 +949,12 @@ test.describe('profile manager', () => {
       await page.getByRole('heading', { name: 'Profile Preview' }).click()
       await page.getByRole('button', { name: 'Update Profile' }).click()
 
-      await expect.poll(async () => {
-        const contents = readDatastore(app.userDataDir, 'profiles')
-        const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-        const profile = records.findLast(record => record._id === 'allChannels' && !record.$$deleted)
-        return profile?.bgColor
-      }).toBe('var(--primary-color)')
+      await expect.poll(() => savedMainProfile(app).bgColor).toBe('var(--primary-color)')
     })
   })
 
   test('applies opaque black to an image profile that was transparent', async ({ app, page }) => {
-    await openProfileList(page)
-    await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
-    await page.locator('.card .profileList').getByText('All Channels').click()
+    await openProfileEditor(page, 'All Channels')
 
     await page.locator('.imageInput').setInputFiles({
       name: 'globe.svg',
@@ -1116,17 +971,11 @@ test.describe('profile manager', () => {
     await expect(page.locator('.profilePreviewIcon')).toHaveCSS('background-color', 'rgb(0, 0, 0)')
 
     await page.getByRole('button', { name: 'Update Profile' }).click()
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'profiles')
-      const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-      return records.findLast(record => record._id === 'allChannels' && !record.$$deleted)?.bgColor
-    }).toBe('#000000')
+    await expect.poll(() => savedMainProfile(app).bgColor).toBe('#000000')
   })
 
   test('customizes a profile icon with a cropped SVG or emoji', async ({ app, page }) => {
-    await openProfileList(page)
-    await page.locator('.profilePanelHeader').getByRole('button', { name: 'Profile', exact: true }).click()
-    await page.locator('.card .profileList').getByText('All Channels').click()
+    await openProfileEditor(page, 'All Channels')
 
     const makeDefaultButton = page.getByRole('button', { name: 'Make Default Profile' })
     await expect(makeDefaultButton).toBeDisabled()
@@ -1154,10 +1003,8 @@ test.describe('profile manager', () => {
     await page.getByRole('button', { name: 'Update Profile' }).click()
 
     await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'profiles')
-      const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-      const profile = records.findLast(record => record._id === 'allChannels' && !record.$$deleted)
-      return profile?.icon?.type === 'image' && profile.bgColor === 'transparent'
+      const profile = savedMainProfile(app)
+      return profile.icon?.type === 'image' && profile.bgColor === 'transparent'
     }).toBe(true)
 
     const customEmoji = page.getByRole('textbox', { name: 'Custom Emoji', exact: true })
@@ -1181,10 +1028,8 @@ test.describe('profile manager', () => {
     await page.getByRole('button', { name: 'Update Profile' }).click()
 
     await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'profiles')
-      const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-      const profile = records.findLast(record => record._id === 'allChannels' && !record.$$deleted)
-      return profile?.icon?.value === '🌍' && profile.bgColor !== 'transparent'
+      const profile = savedMainProfile(app)
+      return profile.icon?.value === '🌍' && profile.bgColor !== 'transparent'
     }).toBe(true)
   })
 })

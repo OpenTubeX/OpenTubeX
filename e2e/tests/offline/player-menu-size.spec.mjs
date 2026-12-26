@@ -1,5 +1,5 @@
-import { test, expect, setWindowSize } from '../../helpers/app.mjs'
-import { activeTab, openMockedVideo, openCaptionLanguages, openPlayerOptions } from '../../helpers/player.mjs'
+import { test, expect, setWindowSize, expectOverlayScrollRange } from '../../helpers/app.mjs'
+import { openMockedVideo, openCaptionLanguages, openOverflowMenu } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
 
@@ -8,17 +8,6 @@ const extraCaptionTracks = [
   'hr', 'hu', 'id', 'it', 'ja', 'kn', 'ko', 'lt', 'lv', 'ml', 'mr', 'ms', 'nl', 'no', 'pa', 'pl', 'pt', 'ro',
   'ru', 'sk', 'sl', 'sr', 'sv', 'ta', 'te', 'th', 'tr', 'uk', 'ur', 'vi',
 ].map(languageCode => ({ languageCode, name: `${languageCode} subtitles` }))
-
-/**
- * @param {import('@playwright/test').Page} page
- */
-async function openOverflowMenu(page) {
-  const player = page.locator(`${activeTab} .ftVideoPlayer`)
-  await player.locator('.shaka-controls-container').evaluate(element => element.setAttribute('casting', 'true'))
-  await player.hover({ position: { x: 5, y: 5 } })
-  await openPlayerOptions(player)
-  return player
-}
 
 /**
  * Where the caption menu's header, options and footer are, relative to the menu around them.
@@ -38,28 +27,6 @@ function captionMenuLayout(player) {
       footerVisible: footer.top >= menuRect.top - 1 && footer.bottom <= menuRect.bottom + 1,
     }
   })
-}
-
-/**
- * Checks the scroll offset, the end of the content and the scrollbar against the options' current range.
- * @param {import('@playwright/test').Locator} options
- */
-async function expectValidScrollRange(options) {
-  await expect.poll(() => options.evaluate((element) => {
-    const range = element.scrollHeight - element.clientHeight
-    const last = element.querySelector(':scope > button:last-of-type').getBoundingClientRect()
-    const bottom = element.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(element).paddingBottom)
-    const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-    const handle = scrollbar.querySelector('.os-scrollbar-handle').getBoundingClientRect()
-    const track = scrollbar.querySelector('.os-scrollbar-track').getBoundingClientRect()
-    const usable = !scrollbar.classList.contains('os-scrollbar-unusable')
-    return {
-      validOffset: element.scrollTop >= 0 && element.scrollTop <= range + 1,
-      noEmptySpace: range <= 0 || last.bottom >= bottom - 1,
-      scrollbarMatches: usable === (range > 1) && (!usable ||
-        Math.abs((handle.top - track.top) / (track.height - handle.height) - element.scrollTop / range) < 0.02),
-    }
-  })).toEqual({ validOffset: true, noEmptySpace: true, scrollbarMatches: true })
 }
 
 test.describe('grid player menu', () => {
@@ -115,11 +82,11 @@ test.describe('grid player menu', () => {
       shakaPlayer.dispatchEvent({ type: 'trackschanged' })
     })
     await expect(options.locator(':scope > button')).toHaveCount(23)
-    await expectValidScrollRange(options)
+    await expectOverlayScrollRange(options, ':scope > button:last-of-type')
 
     // So does a window size that gives the menu more room.
     await options.evaluate(element => element.scrollTo({ top: element.scrollHeight }))
     await setWindowSize(app, page, { width: 1260, height: 820 })
-    await expectValidScrollRange(options)
+    await expectOverlayScrollRange(options, ':scope > button:last-of-type')
   })
 })

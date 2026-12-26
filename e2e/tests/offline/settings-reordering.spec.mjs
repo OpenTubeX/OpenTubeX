@@ -1,5 +1,5 @@
 import { IpcChannels } from '../../../src/constants.js'
-import { test, expect, setWindowSize, openInterfaceCustomizer } from '../../helpers/app.mjs'
+import { test, expect, setWindowSize, openInterfaceCustomizer, expectOverlayScrollRange } from '../../helpers/app.mjs'
 
 const editors = [
   { name: 'quick setting categories', tab: 'quick settings', row: '.selectedSection', attribute: 'data-section-id' },
@@ -12,45 +12,6 @@ async function visibleBox(locator) {
   const box = await locator.boundingBox()
   expect(box, `Expected visible geometry for ${locator}`).not.toBeNull()
   return box
-}
-
-async function expectQuickSettingScrollRange(scroller) {
-  let measurements
-  await expect.poll(async () => {
-    measurements = await scroller.evaluate(element => {
-      const content = element.querySelector('.selectedSettings, .emptyState')
-      const end = content.getBoundingClientRect().bottom - element.getBoundingClientRect().top +
-        element.scrollTop + Number.parseFloat(getComputedStyle(content).marginBottom) +
-        Number.parseFloat(getComputedStyle(element).paddingBottom)
-      const maximum = Math.max(0, end - element.clientHeight)
-      const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-      const track = scrollbar.querySelector('.os-scrollbar-track').getBoundingClientRect()
-      const handle = scrollbar.querySelector('.os-scrollbar-handle')
-      const thumb = handle.getBoundingClientRect()
-      const expectedRatio = Math.max(element.clientHeight / element.scrollHeight,
-        Number.parseFloat(getComputedStyle(handle).minHeight) / track.height)
-      const tolerance = 2 / devicePixelRatio
-      const validRange = element.scrollTop <= maximum + tolerance &&
-        element.scrollHeight - element.clientHeight <= maximum + tolerance
-      const validScrollbar = maximum <= 1
-        ? scrollbar.classList.contains('os-scrollbar-unusable')
-        : !scrollbar.classList.contains('os-scrollbar-unusable') &&
-          Math.abs(thumb.height / track.height - expectedRatio) < 0.02
-      return {
-        valid: validRange && validScrollbar,
-        maximum,
-        actualRange: element.scrollHeight - element.clientHeight,
-        scrollTop: element.scrollTop,
-        thumbRatio: thumb.height / track.height,
-        expectedRatio,
-        unusable: scrollbar.classList.contains('os-scrollbar-unusable')
-      }
-    })
-    return measurements.valid
-  }, { message: 'quick-settings viewport and scrollbar match the rendered content range' }).toBe(true).catch(error => {
-    error.message += `\nScroll measurements: ${JSON.stringify(measurements)}`
-    throw error
-  })
 }
 
 test.describe('quick-settings scroll range', { tag: '@scale' }, () => {
@@ -71,35 +32,35 @@ test.describe('quick-settings scroll range', { tag: '@scale' }, () => {
     const scrollToBottom = async () => {
       await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
       await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-      await expectQuickSettingScrollRange(scroller)
+      await expectOverlayScrollRange(scroller, '.selectedSettings, .emptyState')
     }
     for (const id of ['rememberHistory', 'hideComments', 'hideRecommendedVideos', 'listType']) {
       await scrollToBottom()
       const setting = page.locator(`[data-setting-id="${id}"]`)
       await setting.getByRole('button', { name: /^Remove / }).click()
       await expect(setting).toHaveCount(0)
-      await expectQuickSettingScrollRange(scroller)
+      await expectOverlayScrollRange(scroller, '.selectedSettings, .emptyState')
       if (id === 'rememberHistory') {
         await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
         await scrollToBottom()
         await page.getByRole('button', { name: /^Reset to defaults$/i }).evaluate(element => element.click())
         await expect(page.locator('[data-setting-id="animationSpeed"]')).toHaveCount(0)
-        await expectQuickSettingScrollRange(scroller)
+        await expectOverlayScrollRange(scroller, '.selectedSettings, .emptyState')
       }
     }
     await scrollToBottom()
     await setWindowSize(app, page, { width: 1000, height: 900 })
-    await expectQuickSettingScrollRange(scroller)
+    await expectOverlayScrollRange(scroller, '.selectedSettings, .emptyState')
     await setWindowSize(app, page, { width: 500, height: 600 })
     await scrollToBottom()
     const settings = page.locator('.selectedSetting')
     while (await settings.count() > 0) {
       await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
       await settings.last().getByRole('button', { name: /^Remove / }).click()
-      await expectQuickSettingScrollRange(scroller)
+      await expectOverlayScrollRange(scroller, '.selectedSettings, .emptyState')
     }
     await expect(page.locator('.emptyState')).toBeVisible()
-    await expectQuickSettingScrollRange(scroller)
+    await expectOverlayScrollRange(scroller, '.selectedSettings, .emptyState')
   })
 })
 

@@ -66,25 +66,29 @@ test('failed Shorts extraction is retried on the next request', async () => {
 
 /** The Watch view's methods. `stand` replaces what they import. */
 async function watchMethods (stand) {
-  return (await loadWatch({ usesInvidiousApi, ...stand })).methods
+  return (await loadWatch({ usesInvidiousApi, localFallbackSignal: () => undefined, ...stand })).methods
+}
+
+/** A Watch view that loads Shorts through the local API. `stand` replaces what it imports. */
+async function shortsWatch (stand, state) {
+  return {
+    ...await watchMethods(stand),
+    backendPreference: 'local',
+    isYtDlpPlaybackRequested: () => false,
+    shortsPlaybackCache: new ShortsPlaybackCache(),
+    $store: { getters: { getBuiltInStreams: 'auto' } },
+    ...state,
+  }
 }
 
 test('a SABR reload refreshes cached Shorts metadata with the server context', async () => {
   const requests = []
-  const methods = await watchMethods({
-    localFallbackSignal: () => undefined,
+  const watch = await shortsWatch({
     getLocalVideoInfo: async (_id, options) => {
       requests.push(options)
       return { info: { playability_status: { status: 'OK' } }, call: requests.length }
     },
   })
-  const watch = {
-    ...methods,
-    backendPreference: 'local',
-    isYtDlpPlaybackRequested: () => false,
-    shortsPlaybackCache: new ShortsPlaybackCache(),
-    $store: { getters: { getBuiltInStreams: 'auto' } },
-  }
   const original = await watch.getShortsVideoInformation('short')
   const reloadPlaybackContext = { reloadPlaybackParams: { token: 'reload-token' } }
   const reloaded = await watch.getShortsVideoInformation('short', 'local', reloadPlaybackContext)
@@ -103,22 +107,14 @@ test('opening a Short while its playback reload waits for YouTube does not wait 
   const requests = []
   let finishReload
   const failOver = new AbortController().signal
-  const methods = await watchMethods({
+  const watch = await shortsWatch({
     localFallbackSignal: () => failOver,
     getLocalVideoInfo: (_id, options) => {
       requests.push(options)
       const result = { info: { playability_status: { status: 'OK' } }, call: requests.length }
       return options.reloadPlaybackContext ? new Promise(resolve => { finishReload = () => resolve(result) }) : Promise.resolve(result)
     },
-  })
-  const watch = {
-    ...methods,
-    backendPreference: 'local',
-    backendFallback: true,
-    isYtDlpPlaybackRequested: () => false,
-    shortsPlaybackCache: new ShortsPlaybackCache(),
-    $store: { getters: { getBuiltInStreams: 'auto' } },
-  }
+  }, { backendFallback: true })
   const reload = watch.getShortsVideoInformation('short', 'local', { reloadPlaybackParams: { token: 'reload-token' } })
   await new Promise(setImmediate)
   const opened = await watch.getShortsVideoInformation('short')
@@ -150,8 +146,7 @@ test('opening a Short while its playback reload waits for YouTube does not wait 
 
 test('metadata from an IP-blocked watch page is not reused during recovery', async () => {
   let calls = 0
-  const methods = await watchMethods({
-    localFallbackSignal: () => undefined,
+  const watch = await shortsWatch({
     getLocalVideoInfo: async () => {
       calls++
       return calls === 1
@@ -159,13 +154,6 @@ test('metadata from an IP-blocked watch page is not reused during recovery', asy
         : { info: { playability_status: { status: 'OK' } } }
     },
   })
-  const watch = {
-    ...methods,
-    backendPreference: 'local',
-    isYtDlpPlaybackRequested: () => false,
-    shortsPlaybackCache: new ShortsPlaybackCache(),
-    $store: { getters: { getBuiltInStreams: 'auto' } },
-  }
   await watch.getShortsVideoInformation('short')
   const recovered = await watch.getShortsVideoInformation('short')
   assert.equal(calls, 2, 'opening or recovering a preloaded failure must fetch fresh metadata')
@@ -227,8 +215,7 @@ for (const shorts of [false, true]) {
 for (const backend of ['local', 'invidious']) {
   test(`Shorts ${backend} extraction shares requests and uses the matching backend`, async () => {
     const calls = []
-    const methods = await watchMethods({
-      localFallbackSignal: () => undefined,
+    const watch = await shortsWatch({
       getLocalVideoInfo: async (id, options) => {
         calls.push(['local', id, options.shouldGeneratePoToken()])
         return { id }
@@ -237,15 +224,11 @@ for (const backend of ['local', 'invidious']) {
         calls.push(['invidious', id])
         return { id }
       },
-    })
-    const watch = {
-      ...methods,
+    }, {
       backendPreference: backend,
       apiServerUrl: 'https://first.example',
       $store: { getters: { getYatteeProxyVideos: true } },
-      isYtDlpPlaybackRequested: () => false,
-      shortsPlaybackCache: new ShortsPlaybackCache(),
-    }
+    })
     const first = watch.getShortsVideoInformation('short')
     assert.equal(watch.getShortsVideoInformation('short'), first)
     assert.deepEqual(await first, { id: 'short' })
@@ -261,18 +244,14 @@ for (const backend of ['local', 'invidious']) {
 
 test('preloaded Yattee Shorts are fetched again after proxying is turned on', async () => {
   const calls = []
-  const methods = await watchMethods({
-    invidiousGetVideoInformation: async id => { calls.push(id); return { id } },
-  })
   const getters = { getYatteeProxyVideos: false }
-  const watch = {
-    ...methods,
+  const watch = await shortsWatch({
+    invidiousGetVideoInformation: async id => { calls.push(id); return { id } },
+  }, {
     backendPreference: 'yattee',
     apiServerUrl: 'https://yattee.example',
     $store: { getters },
-    isYtDlpPlaybackRequested: () => false,
-    shortsPlaybackCache: new ShortsPlaybackCache(),
-  }
+  })
   await watch.getShortsVideoInformation('short')
   getters.getYatteeProxyVideos = true
   await watch.getShortsVideoInformation('short')
@@ -281,16 +260,12 @@ test('preloaded Yattee Shorts are fetched again after proxying is turned on', as
 
 test('an Invidious preload error is retried when the Short is opened', async () => {
   let calls = 0
-  const methods = await watchMethods({
+  const watch = await shortsWatch({
     invidiousGetVideoInformation: async () => ++calls === 1 ? { error: 'unavailable' } : { ready: true },
-  })
-  const watch = {
-    ...methods,
+  }, {
     backendPreference: 'invidious',
     apiServerUrl: 'https://first.example',
-    isYtDlpPlaybackRequested: () => false,
-    shortsPlaybackCache: new ShortsPlaybackCache(),
-  }
+  })
   await assert.rejects(watch.getShortsVideoInformation('short'), /unavailable/)
   assert.deepEqual(await watch.getShortsVideoInformation('short'), { ready: true })
 })

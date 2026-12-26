@@ -26,6 +26,7 @@ async function fixture(platform = 'desktop') {
   f.context = await runPlayerComposables(['usePlaybackIntent', 'useWaitCountdown', 'usePlaybackSource', 'useMediaEvents', 'useMediaSession'], {
     process: { env: { IS_CAPACITOR: platform !== 'desktop', IS_IOS: platform === 'ios', IS_ANDROID: platform === 'android' } },
     console: { warn() {} },
+    document: inert,
     onMounted() {},
     retainIosMediaSources() {},
     video: f.video,

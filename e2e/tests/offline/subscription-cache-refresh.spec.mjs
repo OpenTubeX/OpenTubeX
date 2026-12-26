@@ -72,10 +72,7 @@ test('rechecks premiere history after the clock advances and the Home feed recom
   await page.clock.setFixedTime(new Date(published + 120_000))
   // An unrelated settings change recomputes the selector, but does not mutate
   // this channel's entries or history record.
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateOnlyShowLatestFromChannel', true)
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateOnlyShowLatestFromChannel', true) })
   await expect(page.getByText('Video 0-0', { exact: true })).toHaveCount(0)
 })
 

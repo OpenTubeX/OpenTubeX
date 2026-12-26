@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const elements = new Map()
 const bigElements = new Map()
@@ -10,10 +10,9 @@ const registry = {
   registerElement: (name, factory) => elements.set(name, factory),
   registerBigElement: (name, factory) => bigElements.set(name, factory),
 }
-const [{ createCustomControlRegistry }] = await importWithStubs(
-  [sourceUrl('src/renderer/components/FtShakaVideoPlayer/opentubex/customControlRegistry.js')],
-  { 'shaka-player': { default: { ui: { Controls: registry } } } }
-)
+const { createCustomControlRegistry } = await loadModule('src/renderer/components/FtShakaVideoPlayer/opentubex/customControlRegistry.js', {
+  shaka: { ui: { Controls: registry } },
+})
 
 function mountPlayer() {
   const controls = createCustomControlRegistry()

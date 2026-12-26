@@ -43,10 +43,8 @@ test('keeps streaming after a segment request times out', async ({ app, page }) 
     await fulfillDashDemoRange(route, [start, end])
   })
 
-  let releaseManifest
-  const manifestReady = new Promise(resolve => { releaseManifest = resolve })
-  let manifestRequested
-  const requested = new Promise(resolve => { manifestRequested = resolve })
+  const { promise: manifestReady, resolve: releaseManifest } = Promise.withResolvers()
+  const { promise: requested, resolve: manifestRequested } = Promise.withResolvers()
   await page.route(MANIFEST_URL, async route => {
     manifestRequested()
     await manifestReady
@@ -168,18 +166,15 @@ test.describe('redirected segments', () => {
     await video.evaluate(element => element.pause())
 
     const redirectUrl = 'https://media.test/redirected-segment.webm'
-    let redirectRequested
-    const redirected = new Promise(resolve => { redirectRequested = resolve })
+    const { promise: redirected, resolve: redirectRequested } = Promise.withResolvers()
     await page.route(redirectUrl, () => redirectRequested())
     await page.route(SEGMENT_URL, (route) => {
       const [start, end] = requestedDashDemoRange(route)
       if (start < DASH_DEMO_FIRST_CLUSTER) return fulfillDashDemoRange(route, [start, end])
       return route.fulfill({ contentType: 'text/plain', body: redirectUrl })
     })
-    let releaseManifest
-    const manifestReady = new Promise(resolve => { releaseManifest = resolve })
-    let manifestRequested
-    const requested = new Promise(resolve => { manifestRequested = resolve })
+    const { promise: manifestReady, resolve: releaseManifest } = Promise.withResolvers()
+    const { promise: requested, resolve: manifestRequested } = Promise.withResolvers()
     await page.route(MANIFEST_URL, async route => {
       manifestRequested()
       await manifestReady

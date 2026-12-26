@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { runInNewContext } from 'node:vm'
 import * as Vue from 'vue'
-import { compileScript, parse } from 'vue/compiler-sfc'
+import { loadModule } from '../helpers/load-module.mjs'
 
 import { vFirstVisible } from '../../src/renderer/helpers/firstVisible.js'
 
@@ -23,13 +21,9 @@ globalThis.IntersectionObserver = class {
   disconnect() { this.observed.clear() }
 }
 
-async function compileComponent(path, bindings) {
-  const { descriptor } = parse(await readFile(new URL(`../../src/renderer/components/${path}`, import.meta.url), 'utf8'))
-  const source = compileScript(descriptor, { id: path, inlineTemplate: true }).content
-    .replace(/import \{([^}]+)\} from ["']vue["'];?/g, (_, imports) => `const {${imports.replace(/ as /g, ': ')}} = Vue`)
-    .replace(/^import[\s\S]*?from ['"][^'"]+['"];?\n/gm, '')
-    .replace('export default', 'const component =')
-  return runInNewContext(`${source}; component`, { Vue, vFirstVisible, process: { env: {} }, ...bindings })
+async function loadList(path, stand) {
+  const { default: component } = await loadModule(`src/renderer/components/${path}`, { vFirstVisible, ...stand }, { shallow: true, templates: true })
+  return component
 }
 
 function mountList(Component, props) {
@@ -58,7 +52,7 @@ function mountList(Component, props) {
 }
 
 // Unblocked items render their slot without a wrapper.
-const blockedItemStub = { setup: (_props, { slots }) => () => slots.default?.() }
+const blockedItemStub = { inheritAttrs: false, setup: (_props, { slots }) => () => slots.default?.() }
 
 function videoStub(mounted) {
   return { props: ['data'], setup: props => { mounted.push(props.data.videoId); return () => Vue.h('video') } }
@@ -66,9 +60,7 @@ function videoStub(mounted) {
 
 test('500 lazy video rows share one IntersectionObserver and mount on their first sighting', async () => {
   const mounted = []
-  const Lazy = await compileComponent('FtListVideoLazy.vue', {
-    store: { getters: { getActiveForbiddenTitles: [] } },
-    isVideoHiddenByPreferences: () => false,
+  const Lazy = await loadList('FtListVideoLazy.vue', {
     FtBlockedItem: blockedItemStub,
     FtListVideo: videoStub(mounted),
   })
@@ -90,7 +82,7 @@ test('500 lazy video rows share one IntersectionObserver and mount on their firs
 test('Electron list cards wait for their first sighting on the shared observer', async () => {
   const mounted = []
   const windowed = []
-  const Wrapper = await compileComponent('FtListLazyWrapper/FtListLazyWrapper.vue', {
+  const Wrapper = await loadList('FtListLazyWrapper/FtListLazyWrapper.vue', {
     process: { env: { IS_ELECTRON: true, IS_NATIVE: true } },
     store: {
       getters: {
@@ -101,20 +93,8 @@ test('Electron list cards wait for their first sighting on the shared observer',
         getActiveForbiddenTitles: [],
       },
     },
-    isVideoHiddenByPreferences: () => false,
-    isOnAiSlopList: () => false,
     observeWindowedListItem: element => { windowed.push(element); return { dispose() {}, refresh() {} } },
-    WINDOWED_LIST_OVERSCAN_PX: 0,
-    useBrowsingSuspension: () => () => false,
-    FtBlockedItem: blockedItemStub,
     FtListVideo: videoStub(mounted),
-    FtListChannel: {},
-    FtListPlaylist: {},
-    FtCommunityPost: {},
-    FtListHashtag: {},
-    FtListFeedItem: {},
-    isExternalMediaHistoryId: () => false,
-    externalMediaHistoryItem: () => null,
   })
   const app = mountList(Wrapper, index => ({ data: { type: 'video', videoId: `video-${index}` }, appearance: 'result', firstScreen: false }))
 

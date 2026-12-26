@@ -31,8 +31,7 @@ for (const method of ['getVideoInformationLocal', 'getVideoInformationInvidious'
 
 for (const method of ['getVideoInformationLocal', 'getVideoInformationInvidious']) {
   test(`${method} does not apply an obsolete video load after waiting for connectivity`, async () => {
-    let ready
-    const pending = new Promise(resolve => { ready = resolve })
+    const { promise: pending, resolve: ready } = Promise.withResolvers()
     const { methods: { [method]: load } } = await loadWatch({ getConnectionState: () => 'offline', initializeNetworkRecovery: () => ({ ready: pending }) })
     const watch = {
       getAfterPlaybackStarts: () => async () => {},

@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from 'fflate'
-import { expect, goToSettingsSection, test } from '../../helpers/app.mjs'
+import { expect, goToSettingsSection, test, expectOverlayScrollRange } from '../../helpers/app.mjs'
 import { createUnifiedBackup } from '../../../src/renderer/helpers/unifiedBackup.js'
 
 async function chooseArchive(page, dataSection, archive, action, previewSelected = true) {
@@ -93,39 +93,26 @@ test('Takeout preview shows matching and new records and remains usable when its
   async function scrollToBottom() {
     await viewport.evaluate(element => { element.scrollTop = element.scrollHeight })
   }
-  async function validScroll() {
-    await expect.poll(() => viewport.evaluate(element => {
-      const content = element.querySelector('.settingsSubpageContent')
-      const style = getComputedStyle(element)
-      const bottom = content.getBoundingClientRect().bottom + Number.parseFloat(style.paddingBottom) - element.getBoundingClientRect().top
-      const validOffset = element.scrollTop >= 0 && (element.scrollTop <= 1 || bottom >= element.clientHeight - 1) && element.scrollTop <= Math.max(0, element.scrollHeight - element.clientHeight) + 1
-      const scrollbar = element.querySelector('.os-scrollbar-vertical')
-      if (element.scrollHeight <= element.clientHeight + 1) return validOffset && scrollbar.classList.contains('os-scrollbar-unusable')
-      const track = scrollbar.querySelector('.os-scrollbar-track').getBoundingClientRect()
-      const thumb = scrollbar.querySelector('.os-scrollbar-handle').getBoundingClientRect()
-      return validOffset && !scrollbar.classList.contains('os-scrollbar-unusable') && Math.abs(thumb.height / track.height - element.clientHeight / element.scrollHeight) < 0.02
-    })).toBe(true)
-  }
   await page.setViewportSize({ width: 375, height: 800 })
   await scrollToBottom()
   await page.setViewportSize({ width: 900, height: 600 })
-  await validScroll()
+  await expectOverlayScrollRange(viewport, '.settingsSubpageContent')
   await scrollToBottom()
   await page.setViewportSize({ width: 1600, height: 900 })
-  await validScroll()
+  await expectOverlayScrollRange(viewport, '.settingsSubpageContent')
   await page.setViewportSize({ width: 375, height: 800 })
   await expect.poll(() => choices.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
   await scrollToBottom()
   // Avoid pointer action auto-scrolling: shrink the content from the bottom position.
   await choices.getByRole('checkbox', { name: 'History', exact: true }).evaluate(element => element.nextElementSibling.click())
   await expect(preview.locator('[data-category="history"]')).toHaveCount(0)
-  await validScroll()
+  await expectOverlayScrollRange(viewport, '.settingsSubpageContent')
   await choices.getByRole('checkbox', { name: 'History', exact: true }).evaluate(element => element.nextElementSibling.click())
   await scrollToBottom()
   for (const checkbox of await choices.getByRole('checkbox').all()) await checkbox.evaluate(element => element.nextElementSibling.click())
   await expect(preview).toBeHidden()
   await expect(page.getByRole('button', { name: 'Import selected data', exact: true })).toHaveCount(0)
-  await validScroll()
+  await expectOverlayScrollRange(viewport, '.settingsSubpageContent')
   for (const checkbox of await choices.getByRole('checkbox').all()) await checkbox.evaluate(element => element.nextElementSibling.click())
   await page.setViewportSize({ width: 1600, height: 900 })
   await page.getByRole('button', { name: 'Import selected data', exact: true }).click()

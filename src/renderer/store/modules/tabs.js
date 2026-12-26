@@ -72,8 +72,9 @@ const state = {
 
 const getters = {
   // The TV layout has no tab bar to reach other tabs with. The setting keeps
-  // its mobile name, but desktop turns tabs off with it too.
-  getTabsEnabled: (_state, getters) => !getters.getTvLayout && getters.getEnableMobileTabs !== false,
+  // its mobile name, but desktop turns tabs off with it too. The web build uses
+  // the browser's tabs, so it ignores a setting that a backup brought.
+  getTabsEnabled: (_state, getters) => !getters.getTvLayout && (!process.env.IS_NATIVE || getters.getEnableMobileTabs !== false),
   // Where desktop shows its tab bar, or null without one
   getShownTabBarPosition: (_state, getters) => process.env.IS_ELECTRON && getters.getTabsEnabled
     ? normalizeTabBarPosition(getters.getTabBarPosition)

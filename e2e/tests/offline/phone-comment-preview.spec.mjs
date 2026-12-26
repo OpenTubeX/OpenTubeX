@@ -1,4 +1,4 @@
-import { test, expect, sel, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, setWindowSize, submitSearch } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
@@ -193,8 +193,7 @@ test('phone comment preview respects reduced motion and resets when comments rel
 test('a link to a comment opens the comments sheet on phones once', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   // Reply notifications and shared comment links lead here.
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw&lc=UgxExampleThreadId4AaABAg.ExampleReply')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw&lc=UgxExampleThreadId4AaABAg.ExampleReply')
   await expect(page.locator('.watchVideoInfo')).toBeVisible({ timeout: 30_000 })
   await setWindowSize(app, page, { width: 450, height: 850 })
 

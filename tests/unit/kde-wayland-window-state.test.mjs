@@ -16,6 +16,45 @@ import {
 } from '../../src/main/kdeWaylandWindowState.js'
 import { settleRunningTimers } from '../helpers/fake-timers.mjs'
 
+/**
+ * Puts a session bus with a fake KWin behind the backend. Each started script
+ * reports an active window right away.
+ * @param {import('node:test').TestContext} t
+ * @param {object} options
+ * @param {(message: { body: string[] }) => Promise<number>} options.invoke loads a script
+ * @param {(path: string) => object} [options.windows] windows by UUID
+ * @param {string} [options.resourceClass] of the reported window
+ * @param {() => void} [options.started] called after each start
+ */
+function fakeKwinBus(t, { invoke, windows = {}, resourceClass = 'electron', started }) {
+  const unloads = []
+  let reporter
+  const interfaces = {
+    '/KWin': { getWindowInfo: async uuid => windows[uuid] ?? null },
+    '/WindowsRunner': { Match: async () => Object.keys(windows).map(uuid => [`0_${uuid}`]) },
+    '/Scripting': {
+      unloadScript: async name => { unloads.push(name) },
+      start: async () => {
+        reporter.ReportActiveWindow('window', false, resourceClass)
+        started?.()
+      },
+    },
+  }
+  const bus = Object.assign(new EventEmitter(), {
+    name: ':1.10',
+    connection: new EventEmitter(),
+    // KWin can reuse an ID whose D-Bus object still belongs to an
+    // already-running script. Calling that object's run does nothing.
+    getService: () => ({ getInterface: async path => interfaces[path] ?? { run: async () => {} } }),
+    invoke,
+    exportInterface(implementation) { reporter = implementation },
+    unexportInterface() {},
+    close: async () => {},
+  })
+  t.mock.method(dbus, 'sessionBus', () => bus)
+  return { bus, unloads, get reporter() { return reporter } }
+}
+
 test('extracts KWin runner handles and validates D-Bus window state', () => {
   const matches = [
     [
@@ -63,51 +102,16 @@ test('starts the KWin reporter despite a reused script ID and reloads it after r
   // The fake KWin reports during start, so the initial-report deadline must not
   // race the real script file I/O on a busy host.
   t.mock.timers.enable({ apis: ['setTimeout'] })
-  const originalSessionBus = dbus.sessionBus
-  const bus = new EventEmitter()
-  bus.name = ':1.10'
-  bus.connection = new EventEmitter()
   const scripts = []
-  let reportInterface
-  let scriptRuns = 0
-  let resolveSecondRun
-  const secondRun = new Promise(resolve => {
-    resolveSecondRun = resolve
-  })
-  const scripting = {
-    unloadScript: async () => true,
-    start: async () => {
-      scriptRuns++
-      reportInterface.ReportActiveWindow('window', false, 'electron')
-      if (scriptRuns === 2) resolveSecondRun()
+  const secondRun = Promise.withResolvers()
+  const kwin = fakeKwinBus(t, {
+    invoke: async ({ body: [scriptPath] }) => {
+      scripts.push(await readFile(scriptPath, 'utf8'))
+      return scripts.length
     },
-  }
-  const service = {
-    getInterface: async path => {
-      if (path === '/KWin') return { getWindowInfo: async () => null }
-      if (path === '/WindowsRunner') return { Match: async () => [] }
-      if (path === '/Scripting') return scripting
-      return {
-        // KWin can reuse an ID whose D-Bus object still belongs to an
-        // already-running script. Calling that object's run does nothing.
-        run: async () => {},
-      }
-    },
-  }
-  bus.getService = () => service
-  bus.invoke = async ({ body: [scriptPath] }) => {
-    scripts.push(await readFile(scriptPath, 'utf8'))
-    return scripts.length
-  }
-  bus.exportInterface = implementation => {
-    reportInterface = implementation
-  }
-  bus.unexportInterface = () => {}
-  bus.close = async () => {}
-  dbus.sessionBus = () => bus
-  t.after(() => {
-    dbus.sessionBus = originalSessionBus
+    started: () => { if (scripts.length === 2) secondRun.resolve() },
   })
+  const { bus } = kwin
 
   const backend = await createKdeWaylandWindowStateBackend()
   assert.notEqual(backend, null)
@@ -117,7 +121,7 @@ test('starts the KWin reporter despite a reused script ID and reloads it after r
 
   bus.name = ':1.11'
   bus.emit('reconnected', { name: bus.name })
-  await secondRun
+  await secondRun.promise
 
   assert.equal(scripts.length, 2)
   assert.match(scripts[1], /":1\.11"/)
@@ -130,9 +134,9 @@ test('starts the KWin reporter despite a reused script ID and reloads it after r
   assert.match(scripts[1], /workspace\.windowAdded\.connect/)
   const minimizedReports = []
   const stopMinimizedWatch = backend.watchWindowMinimized((uuid, minimized) => minimizedReports.push([uuid, minimized]))
-  reportInterface.ReportWindowMinimized('window', true)
+  kwin.reporter.ReportWindowMinimized('window', true)
   stopMinimizedWatch()
-  reportInterface.ReportWindowMinimized('window', false)
+  kwin.reporter.ReportWindowMinimized('window', false)
   assert.deepEqual(minimizedReports, [['window', true]])
 
   // The reloaded script reports current states, so a restore while no script
@@ -339,10 +343,7 @@ test('preserves the window identity across title updates during detection', asyn
   browserWindow.getTitle = () => title
   browserWindow.isFocused = () => false
 
-  let resolveBackend
-  const backend = new Promise(resolve => {
-    resolveBackend = resolve
-  })
+  const { promise: backend, resolve: resolveBackend } = Promise.withResolvers()
   const identity = '\u2063\u200b'
   const minimized = windowInfo({ minimized: true, caption: `${title}${identity}` })
   const otherWindow = windowInfo({ uuid: 'other', minimized: true })
@@ -582,39 +583,17 @@ test('retries the restore check when its first query fails', async t => {
 })
 
 test('retries a reporter reload that fails after a reconnect', async t => {
-  const originalSessionBus = dbus.sessionBus
-  const bus = new EventEmitter()
-  bus.name = ':1.10'
-  bus.connection = new EventEmitter()
-  let reportInterface
   let loads = 0
-  let resolveRetried
-  const retried = new Promise(resolve => { resolveRetried = resolve })
-  const scripting = {
-    unloadScript: async () => true,
-    start: async () => { reportInterface.ReportActiveWindow('window', false, 'electron') },
-  }
-  const service = {
-    getInterface: async path => {
-      if (path === '/KWin') return { getWindowInfo: async () => null }
-      if (path === '/WindowsRunner') return { Match: async () => [] }
-      if (path === '/Scripting') return scripting
-      return { run: async () => {} }
+  const { promise: retried, resolve: resolveRetried } = Promise.withResolvers()
+  const { bus } = fakeKwinBus(t, {
+    invoke: async () => {
+      loads++
+      // The first reload after the reconnect fails
+      if (loads === 2) throw new Error('KWin is not ready yet')
+      if (loads === 3) resolveRetried()
+      return loads
     },
-  }
-  bus.getService = () => service
-  bus.invoke = async () => {
-    loads++
-    // The first reload after the reconnect fails
-    if (loads === 2) throw new Error('KWin is not ready yet')
-    if (loads === 3) resolveRetried()
-    return loads
-  }
-  bus.exportInterface = implementation => { reportInterface = implementation }
-  bus.unexportInterface = () => {}
-  bus.close = async () => {}
-  dbus.sessionBus = () => bus
-  t.after(() => { dbus.sessionBus = originalSessionBus })
+  })
 
   const backend = await createKdeWaylandWindowStateBackend()
   assert.notEqual(backend, null)
@@ -626,39 +605,17 @@ test('retries a reporter reload that fails after a reconnect', async t => {
 })
 
 test('closing ends a pending reporter reload retry without waiting for it', { timeout: 10_000 }, async t => {
-  const originalSessionBus = dbus.sessionBus
-  const bus = new EventEmitter()
-  bus.name = ':1.10'
-  bus.connection = new EventEmitter()
-  let reportInterface
   let loads = 0
-  let resolveFailed
-  const failed = new Promise(resolve => { resolveFailed = resolve })
-  const scripting = {
-    unloadScript: async () => true,
-    start: async () => { reportInterface.ReportActiveWindow('window', false, 'electron') },
-  }
-  const service = {
-    getInterface: async path => {
-      if (path === '/KWin') return { getWindowInfo: async () => null }
-      if (path === '/WindowsRunner') return { Match: async () => [] }
-      if (path === '/Scripting') return scripting
-      return { run: async () => {} }
+  const { promise: failed, resolve: resolveFailed } = Promise.withResolvers()
+  const { bus } = fakeKwinBus(t, {
+    invoke: async () => {
+      if (++loads > 1) {
+        resolveFailed()
+        throw new Error('KWin is not ready yet')
+      }
+      return loads
     },
-  }
-  bus.getService = () => service
-  bus.invoke = async () => {
-    if (++loads > 1) {
-      resolveFailed()
-      throw new Error('KWin is not ready yet')
-    }
-    return loads
-  }
-  bus.exportInterface = implementation => { reportInterface = implementation }
-  bus.unexportInterface = () => {}
-  bus.close = async () => {}
-  dbus.sessionBus = () => bus
-  t.after(() => { dbus.sessionBus = originalSessionBus })
+  })
 
   const backend = await createKdeWaylandWindowStateBackend()
   // The retry timer never fires on its own: if close waited for it, the test
@@ -676,39 +633,20 @@ test('inside Flatpak, the backend writes its script where KWin can read it and f
   t.after(() => rm(runtime, { force: true, recursive: true }))
   const shared = path.join(runtime, 'app', 'org.opentubex.OpenTubeX')
   await mkdir(shared, { recursive: true })
-  const originalSessionBus = dbus.sessionBus
-  const bus = new EventEmitter()
-  bus.name = ':1.10'
-  bus.connection = new EventEmitter()
-  let reportInterface
   const loads = []
-  const unloads = []
   const windows = {
     // KWin reports host PIDs, which the sandbox cannot see
     '{00000000-0000-0000-0000-000000000001}': windowInfo({ uuid: '{00000000-0000-0000-0000-000000000001}', pid: 9001, desktopFile: 'org.opentubex.OpenTubeX' }),
     '{00000000-0000-0000-0000-000000000002}': windowInfo({ uuid: '{00000000-0000-0000-0000-000000000002}', pid: 2, desktopFile: 'opentubex' }),
   }
-  const scripting = {
-    unloadScript: async name => { unloads.push(name) },
-    start: async () => { reportInterface.ReportActiveWindow('window', false, 'org.opentubex.OpenTubeX') },
-  }
-  const service = {
-    getInterface: async objectPath => {
-      if (objectPath === '/KWin') return { getWindowInfo: async uuid => windows[uuid] }
-      if (objectPath === '/WindowsRunner') return { Match: async () => Object.keys(windows).map(uuid => [`0_${uuid}`]) }
-      return scripting
+  const { unloads } = fakeKwinBus(t, {
+    windows,
+    resourceClass: 'org.opentubex.OpenTubeX',
+    invoke: async ({ body }) => {
+      loads.push(body)
+      return 1
     },
-  }
-  bus.getService = () => service
-  bus.invoke = async ({ body }) => {
-    loads.push(body)
-    return 1
-  }
-  bus.exportInterface = implementation => { reportInterface = implementation }
-  bus.unexportInterface = () => {}
-  bus.close = async () => {}
-  dbus.sessionBus = () => bus
-  t.after(() => { dbus.sessionBus = originalSessionBus })
+  })
 
   const environment = { FLATPAK_ID: 'org.opentubex.OpenTubeX', XDG_RUNTIME_DIR: runtime }
   const backend = await createKdeWaylandWindowStateBackend([], environment)

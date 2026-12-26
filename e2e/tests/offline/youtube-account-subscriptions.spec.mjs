@@ -1,6 +1,6 @@
-import { test, expect, goToSettingsSection, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goToSettingsSection, readDatastore, YOUTUBE_ACCOUNT } from '../../helpers/app.mjs'
 
-const ACCESS_TOKEN = 'test-access-token'
+const ACCESS_TOKEN = YOUTUBE_ACCOUNT.credentials.access_token
 const SYNC_KEY = 'test-sign-in\n'
 const [CHANNEL_A, CHANNEL_B, CHANNEL_C] = ['a', 'b', 'c'].map(letter => `UC${letter.repeat(22)}`)
 const channel = id => ({ id, name: `Channel ${id.at(-1).toUpperCase()}`, thumbnail: '' })
@@ -21,19 +21,7 @@ const channelTab = id => ({
 test.use({
   seed: {
     settings: {
-      youTubeAccount: {
-        credentials: {
-          access_token: ACCESS_TOKEN,
-          refresh_token: 'test-refresh-token',
-          // Far enough ahead that the sign-in is never refreshed.
-          expiry_date: '2999-01-01T00:00:00.000Z',
-          client: { client_id: 'test-client-id', client_secret: 'test-client-secret' }
-        },
-        profiles: [{ name: 'Test Channel', handle: '@testchannel', thumbnail: null, pageId: null }],
-        pageId: null,
-        channelId: 'UCtestchannel000000000000',
-        signInId: 'test-sign-in'
-      },
+      youTubeAccount: YOUTUBE_ACCOUNT,
       youTubeAccountSyncSubscriptions: true,
       // Synced just now, so the launch skips its sync.
       youTubeAccountSyncState: {
@@ -108,8 +96,5 @@ test('sends the unsubscribes that did not reach YouTube again with the next sync
   await expect(page.getByText('Synced with YouTube', { exact: true })).toBeVisible()
   expect(unsubscribes).toEqual(['a', 'b failed', 'b', 'c'])
   expect(await syncState()).toMatchObject({ subscriptions: [], pendingSubscriptions: [] })
-  await expect.poll(() => {
-    const records = readDatastore(app.userDataDir, 'profiles').trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-    return records.findLast(record => record._id === 'allChannels').subscriptions.length
-  }).toBe(0)
+  await expect.poll(() => readDatastore(app.userDataDir, 'profiles').find(record => record._id === 'allChannels').subscriptions.length).toBe(0)
 })

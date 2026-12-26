@@ -1,4 +1,4 @@
-import { test, expect, goTo, setWindowSize, expectScrollAtRenderedEnd } from '../../helpers/app.mjs'
+import { test, expect, goTo, setWindowSize, expectScrollAtRenderedEnd, expectOverlayScrollRange } from '../../helpers/app.mjs'
 
 test.beforeEach(async ({ page }) => {
   await goTo(page, 'settings')
@@ -66,19 +66,7 @@ test('keeps shortcut search above results and clamps filtering and resizing @sca
   for (const [width, height] of [[375, 850], [1000, 900], [1600, 950]]) {
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
     await setWindowSize(app, page, { width, height })
-    await expect.poll(() => scroller.evaluate(element => {
-      const content = element.querySelector('.shortcutColumnsContent')
-      const maximum = Math.max(0, content.getBoundingClientRect().bottom -
-        element.getBoundingClientRect().top + element.scrollTop +
-        Number.parseFloat(getComputedStyle(element).paddingBottom) - element.clientHeight)
-      const scrollbar = element.querySelector('.os-scrollbar-vertical')
-      const track = scrollbar.querySelector('.os-scrollbar-track').getBoundingClientRect()
-      const handle = scrollbar.querySelector('.os-scrollbar-handle')
-      const expectedRatio = Math.max(element.clientHeight / element.scrollHeight,
-        Number.parseFloat(getComputedStyle(handle).minHeight) / track.height)
-      return element.scrollTop <= maximum + 1 && element.scrollHeight - element.clientHeight <= maximum + 1 &&
-        Math.abs(handle.getBoundingClientRect().height / track.height - expectedRatio) < 0.02
-    })).toBe(true)
+    await expectOverlayScrollRange(scroller)
     await expect.poll(() => scroller.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
     await expect(search).toBeVisible()
     await expect(scroller.locator('.os-scrollbar-vertical')).not.toHaveClass(/os-scrollbar-unusable/)

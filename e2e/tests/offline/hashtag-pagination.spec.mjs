@@ -82,8 +82,7 @@ test('falls back to Invidious with the requested hashtag', async ({ page }) => {
 
 test('ignores hashtag responses that arrive after another hashtag was opened', async ({ page }) => {
   /** @type {(value?: unknown) => void} */
-  let releaseFirst
-  const firstReleased = new Promise(resolve => { releaseFirst = resolve })
+  const { promise: firstReleased, resolve: releaseFirst } = Promise.withResolvers()
   const firstRequested = page.waitForRequest('**/api/v1/hashtag/first**')
   await page.route('**/api/v1/hashtag/first**', async (route) => {
     await firstReleased

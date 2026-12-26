@@ -1,43 +1,28 @@
-import { toRaw } from 'vue'
-import { DEFAULT_CHANNEL_AVATAR, UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, normalizeChannelAvatar, enrichSyncVideo, mergeIds as mergeSyncIds, videoToRemote as syncVideoToRemote } from '../../src/renderer/helpers/sync-history-merge.js'
-import { executeBackgroundJob as runBackgroundJob } from '../../src/renderer/helpers/background-job-operations.js'
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
-import { randomUUID } from 'node:crypto'
 
 import { MAIN_PROFILE_ID } from '../../src/constants.js'
+import { executeBackgroundJob as runBackgroundJob } from '../../src/renderer/helpers/background-job-operations.js'
+import { videoToRemote as syncVideoToRemote } from '../../src/renderer/helpers/sync-history-merge.js'
 import * as errors from '../../src/renderer/helpers/sync-server-errors.js'
 import * as bookmarks from '../../src/renderer/helpers/playlist-bookmarks.js'
-import * as profileSync from '../../src/renderer/helpers/profile-sync.js'
 import { EncryptedSyncAdapter, createEmptySyncDocument } from '../../src/renderer/helpers/sync-server-privacy.js'
-import { isPlaylistSortOrder } from '../../src/renderer/helpers/playlists.js'
-import { createHistoryChangeTracker } from '../../src/renderer/helpers/sync-history-changes.js'
-import { isExternalMediaHistoryId, isValidExternalMediaId } from '../../src/renderer/helpers/externalMediaHistory.js'
+import { getPlaylistSyncStore, loadSyncServer } from '../helpers/sync-server.mjs'
 
-const source = await readFile(new URL('../../src/renderer/helpers/sync-server.js', import.meta.url), 'utf8')
-const storeSource = await readFile(new URL('../../src/renderer/store/modules/sync-server.js', import.meta.url), 'utf8')
-const baselineMethod = storeSource.slice(storeSource.indexOf('    persistPlaylistSyncBaseline('), storeSource.indexOf('    persistHistorySyncBaseline('))
-function playlistBaseline(previous = {}) {
+function playlistBaseline(previous = {}, onWrite = () => {}) {
   const settings = { syncServerSnapshot: JSON.stringify({ playlists: previous }) }
-  const persistPlaylistSyncBaseline = vm.runInNewContext(`({${baselineMethod}}).persistPlaylistSyncBaseline`, {
-    rootState: { settings },
-    encrypted: false,
-    isSameAccount: () => true,
-    parseSnapshot: JSON.parse,
-    writeBaselines: write => write(),
-    dispatch: async (action, value) => { assert.equal(action, 'updateSyncServerSnapshot'); settings.syncServerSnapshot = value },
+  const store = getPlaylistSyncStore(settings, (action, value) => {
+    assert.equal(action, 'updateSyncServerSnapshot')
+    settings.syncServerSnapshot = value
+    onWrite()
   })
-  return { persistPlaylistSyncBaseline, readBaseline: () => JSON.parse(settings.syncServerSnapshot).playlists }
+  return {
+    persistPlaylistSyncBaseline: async (...args) => (await store).persistPlaylistSyncBaseline(...args),
+    readBaseline: () => JSON.parse(settings.syncServerSnapshot).playlists,
+  }
 }
 
-const historyChanges = createHistoryChangeTracker()
-const context = vm.createContext({ historyChanges, DEFAULT_CHANNEL_AVATAR, UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, normalizeChannelAvatar, enrichSyncVideo, mergeSyncIds, syncVideoToRemote, runBackgroundJob, toRaw, MAIN_PROFILE_ID, deepCopy: structuredClone, generateRandomUniqueId: randomUUID, isPlaylistSortOrder, isExternalMediaHistoryId, isValidExternalMediaId, ...errors, ...bookmarks, ...profileSync })
-vm.runInContext(source
-  .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-  .replace(/^export \{[\s\S]*?\}\n/gm, '')
-  .replace(/^export (?=(async )?(function|class|const))/gm, ''), context)
+const context = await loadSyncServer({ runBackgroundJob })
 
 const video = { videoId: 'video-1', title: 'A video', authorId: 'channel-1' }
 const channel = { id: 'channel-1', name: 'A channel' }
@@ -136,7 +121,7 @@ for (const scenario of cases) {
       assert.equal(error.collection, scenario.collection)
       assert.equal(error.scope, scenario.scope ?? null)
       assert.equal(error.scopeName, scenario.scopeName ?? null)
-      assert.deepEqual(structuredClone(error.items), scenario.items ?? [scenario.item])
+      assert.deepEqual(error.items, scenario.items ?? [scenario.item])
       return true
     })
   })
@@ -146,10 +131,10 @@ test('deletion details fall back to IDs and exclude surviving and new items', ()
   const previous = Array.from({ length: 20 }, (_, index) => `item-${index}`)
   assert.throws(() => context.mergeIds(previous, [...previous.slice(10), 'new-item'], previous), error => {
     assert.equal(error.deleted, 10)
-    assert.deepEqual(structuredClone(error.items), previous.slice(0, 10).map(id => ({ id, name: id })))
+    assert.deepEqual(error.items, previous.slice(0, 10).map(id => ({ id, name: id })))
     return true
   })
-  assert.deepEqual(Array.from(context.mergeIds(previous, [], previous, { allowDataLoss: true })), [])
+  assert.deepEqual(context.mergeIds(previous, [], previous, { allowDataLoss: true }), new Set())
 })
 
 test('playlist sync enriches existing remote metadata without losing duplicates or populated values', async () => {
@@ -505,14 +490,7 @@ test('an unchanged playlist baseline does not rewrite the saved sync snapshot', 
   const metadata = { id: playlist._id, title: playlist.playlistName, description: '', thumbnail_url: null }
   const saved = { [playlist._id]: { remoteId: playlist._id, metadata, videos: [video.videoId] } }
   let writes = 0
-  const persist = vm.runInNewContext(`({${baselineMethod}}).persistPlaylistSyncBaseline`, {
-    rootState: { settings: { syncServerSnapshot: JSON.stringify({ playlists: saved }) } },
-    encrypted: false,
-    isSameAccount: () => true,
-    parseSnapshot: JSON.parse,
-    writeBaselines: write => write(),
-    dispatch: async () => { writes++ },
-  })
+  const { persistPlaylistSyncBaseline: persist } = playlistBaseline(saved, () => { writes++ })
   // Every completed playlist reports its baseline. Rewriting an identical
   // snapshot stores the whole sync state again for each playlist.
   await persist(playlist._id, { remoteId: playlist._id, metadata, applied: true, videos: [video.videoId] })

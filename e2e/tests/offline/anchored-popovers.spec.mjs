@@ -1,15 +1,9 @@
-import { test, expect, goTo, goToSettingsSection, setWindowSize, waitForAppReady, openCustomThemeEditor } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, setWindowSize, waitForAppReady, openCustomThemeEditor, mainProfile } from '../../helpers/app.mjs'
 
 test.use({
   seed: {
     settings: { currentLocale: 'en-US', fetchSubscriptionsAutomatically: false, enableHomeRecommendations: true },
-    profiles: [{
-      _id: 'allChannels',
-      name: 'All Channels',
-      bgColor: '#000000',
-      textColor: '#FFFFFF',
-      subscriptions: [{ id: `UC${'0'.repeat(22)}`, name: 'Alpha Channel', thumbnail: '' }]
-    }]
+    profiles: [mainProfile([{ id: `UC${'0'.repeat(22)}`, name: 'Alpha Channel', thumbnail: '' }])]
   }
 })
 

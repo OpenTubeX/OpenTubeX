@@ -7,7 +7,8 @@ import { getAnimationSpeedMultiplier } from '../../../helpers/animationSpeed'
 import { isReducedMotionEnabled } from '../../../helpers/reducedMotion'
 import { getDeviceMediaVolume } from '../../../helpers/androidMediaSession'
 import { createMobilePlayerAdjustments, SYSTEM_BRIGHTNESS } from '../../../helpers/mobilePlayerAdjustments'
-import { isMobilePlayer, useMobileFullscreenGestures } from './useMobileFullscreenGestures'
+import { isMobilePlayer } from '../../../helpers/mobilePlayer'
+import { useMobileFullscreenGestures } from './useMobileFullscreenGestures'
 import { holdPageGesture } from '../../../helpers/pageGestures'
 
 // Two-finger taps belong to chapter navigation even without chapters, so
@@ -195,7 +196,8 @@ export function useMobileGestures({
       // Set before entering, so the entry already requests portrait.
       const entering = !presentation.isNativeFullscreenActive()
       if (entering) {
-        fullscreenOrientation.swipePortraitFullscreen.value = store.getters.getFullscreenLandscapeRotation === 'button'
+        // Only the mobile apps rotate the screen, so elsewhere the fullscreen button exits.
+        fullscreenOrientation.swipePortraitFullscreen.value = !!process.env.IS_CAPACITOR && store.getters.getFullscreenLandscapeRotation === 'button'
         fullscreenOrientation.chosenFullscreenOrientation.value = null
       }
       try {

@@ -1,4 +1,4 @@
-import { chmod, copyFile, mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import {
@@ -13,7 +13,7 @@ import {
   readDatastore,
 } from '../../helpers/app.mjs'
 import { DEMO_MEDIA_LENGTH, DEMO_MEDIA_PATH } from '../../helpers/media.mjs'
-import { READ_YT_DLP_LINE_PREFIXES } from '../../helpers/fake-yt-dlp.mjs'
+import { READ_YT_DLP_LINE_PREFIXES, installFakeYtDlp } from '../../helpers/fake-yt-dlp.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
@@ -91,10 +91,8 @@ test('marks progress fully seen from the menu and the configurable thumbnail act
   await goTo(page, 'history')
   const video = page.locator('.ft-list-video').filter({ hasText: 'Bookmarkable video' })
   const persistedProgress = async () => {
-    const contents = readDatastore(app.userDataDir, 'history')
-    const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-    const latest = records.filter(record => record.videoId === 'eeeeeeeeeee').at(-1)
-    return { watchProgress: latest.watchProgress, isWatched: latest.isWatched }
+    const { watchProgress, isWatched } = readDatastore(app.userDataDir, 'history').find(record => record.videoId === 'eeeeeeeeeee')
+    return { watchProgress, isWatched }
   }
 
   await video.hover()
@@ -179,10 +177,7 @@ test('a zero size limit disables and clears the persistent yt-dlp playback cache
     return window.ftElectron.ytDlpPlaybackCacheSet('eeeeeeeeeee', 'settings', expiryTime, source)
   }, { expiryTime, source })).toBe(true)
 
-  await page.evaluate(() => {
-    const store = window.$store
-    return store.dispatch('updateYtDlpPlaybackCacheMaxEntrySize', 0)
-  })
+  await page.evaluate(() => window.$store.dispatch('updateYtDlpPlaybackCacheMaxEntrySize', 0))
 
   expect(await page.evaluate(({ expiryTime, source }) => Promise.all([
     window.ftElectron.ytDlpPlaybackCacheGet('eeeeeeeeeee', 'settings'),
@@ -193,9 +188,7 @@ test('a zero size limit disables and clears the persistent yt-dlp playback cache
 })
 
 async function readPlaylist(app, id) {
-  const contents = readDatastore(app.userDataDir, 'playlists')
-  const records = contents.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))
-  return records.filter((record) => record._id === id).at(-1)
+  return readDatastore(app.userDataDir, 'playlists').find(record => record._id === id)
 }
 
 test.describe('video downloads', () => {
@@ -222,15 +215,10 @@ test.describe('video downloads', () => {
     })
     // /bin/false does not exist on macOS and a missing binary takes the slow
     // "yt-dlp was not found" path, so use a stub that fails immediately.
-    const failingYtDlp = path.join(app.userDataDir, 'failing-yt-dlp.sh')
-    await writeFile(failingYtDlp, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
+    await installFakeYtDlp(app, page, [
       'echo "simulated download failure" >&2',
       'exit 1'
-    ].join('\n'))
-    await chmod(failingYtDlp, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: failingYtDlp })
+    ])
     await goTo(page, 'history')
 
     const video = page.locator('.ft-list-video').first()
@@ -272,21 +260,16 @@ test.describe('video downloads', () => {
 
   test('shortens overly long generated file names and warns when it happens', async ({ app, page }) => {
     const downloadedFile = path.join(app.userDataDir, 'shortened-title.webm')
-    const executable = path.join(app.userDataDir, 'long-title-yt-dlp.sh')
     const capturedArgs = path.join(app.userDataDir, 'long-title-yt-dlp-args.txt')
     const longTitle = '界'.repeat(80)
     const metadataLine = `${JSON.stringify('eeeeeeeeeee')}\t${JSON.stringify(longTitle)}\tnull\tnull\tnull`
     await writeFile(downloadedFile, '')
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
+    await installFakeYtDlp(app, page, [
       ...READ_YT_DLP_LINE_PREFIXES,
       `printf '%s\\n' "$@" > '${capturedArgs}'`,
       `printf '%s%s\\n' "$metadata_prefix" '${metadataLine}'`,
       `printf '%s"eeeeeeeeeee"\\t1\\t640\\t360\\t"${downloadedFile}"\\n' "$file_prefix"`
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: app.userDataDir })
+    ], { ytDlpDownloadFolderPath: app.userDataDir })
 
     await goTo(page, 'history')
     const video = page.locator('.ft-list-video').first()
@@ -308,18 +291,13 @@ test.describe('video downloads', () => {
 
   test('starts a template download from the context menu without the prompt', async ({ app, page }) => {
     const downloadedFile = path.join(app.userDataDir, 'template-download.mp3')
-    const executable = path.join(app.userDataDir, 'template-yt-dlp.sh')
     const capturedArgs = path.join(app.userDataDir, 'template-yt-dlp-args.txt')
     await writeFile(downloadedFile, '')
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
+    await installFakeYtDlp(app, page, [
       ...READ_YT_DLP_LINE_PREFIXES,
       `printf '%s\\n' "$@" > '${capturedArgs}'`,
       `printf '%s"eeeeeeeeeee"\\t1\\t0\\t0\\t"${downloadedFile}"\\n' "$file_prefix"`
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: app.userDataDir })
+    ], { ytDlpDownloadFolderPath: app.userDataDir })
 
     await goTo(page, 'history')
     const video = page.locator('.ft-list-video').first()
@@ -382,16 +360,11 @@ test.describe('video downloads', () => {
   })
 
   test('requests automatic subtitles only when needed and keeps yt-dlp\'s default clients', async ({ app, page }) => {
-    const executable = path.join(app.userDataDir, 'capture-yt-dlp-playback-args.sh')
     const capturedArgs = path.join(app.userDataDir, 'captured-yt-dlp-playback-args.txt')
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
+    await installFakeYtDlp(app, page, [
       `printf '%s\\n' "$@" > "${capturedArgs}"`,
       'printf \'%s\\n\' \'{"title":"Playback title","requested_subtitles":{"en":{"ext":"vtt","url":"https://example.invalid/subtitles.vtt?lang=en","name":"English"},"de":{"ext":"vtt","url":"https://example.invalid/subtitles.vtt?lang=en&tlang=de","name":"German from English"}},"formats":[{"format_id":"140","available_at":123,"target_duration":5,"fragments":[{"url":"first"},{"url":"second"}]}]}\''
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
+    ])
 
     await page.bringToFront()
     await page.evaluate(() => window.ftElectron.ytDlpGetPlaybackInfo('eeeeeeeeeee', false, false))
@@ -434,7 +407,6 @@ test.describe('video downloads', () => {
   })
 
   test('projects large yt-dlp metadata from segmented streams', async ({ app, page }) => {
-    const executable = path.join(app.userDataDir, 'large-yt-dlp-playback-response.sh')
     const capturedArgs = path.join(app.userDataDir, 'large-yt-dlp-playback-args.txt')
     const projectedInfo = JSON.stringify({
       title: 'Large playback response',
@@ -450,12 +422,7 @@ test.describe('video downloads', () => {
         fragments: [{ url: 'https://example.invalid/storyboard.jpg', duration: 10 }]
       }
     })
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then',
-      '  printf \'%s\\n\' \'2026.08.19\'',
-      '  exit',
-      'fi',
+    await installFakeYtDlp(app, page, [
       `printf '%s\\n' "$@" > "${capturedArgs}"`,
       'for argument in "$@"; do',
       '  if [ "$argument" = "--dump-single-json" ]; then',
@@ -466,9 +433,7 @@ test.describe('video downloads', () => {
       '  fi',
       'done',
       `printf '%s\\n' '${projectedInfo}'`
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
+    ])
 
     const info = await page.evaluate(() => window.ftElectron.ytDlpGetPlaybackInfo('eeeeeeeeeee'))
 
@@ -488,16 +453,11 @@ test.describe('video downloads', () => {
   })
 
   test('passes configured cookies only for explicit restricted playback retries', async ({ app, page }) => {
-    const executable = path.join(app.userDataDir, 'capture-yt-dlp-cookie-args.sh')
     const capturedArgs = path.join(app.userDataDir, 'captured-yt-dlp-cookie-args.txt')
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
+    await installFakeYtDlp(app, page, [
       `printf '%s\\n' "$@" > "${capturedArgs}"`,
       'printf \'%s\\n\' \'{"formats":[{"format_id":"140"}]}\''
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpPlaybackCookiesBrowserProfile: '/tmp/restricted-profile' })
+    ], { ytDlpPlaybackCookiesBrowserProfile: '/tmp/restricted-profile' })
     await page.evaluate(async () => {
       const store = window.$store
       await store.dispatch('updateYtDlpPlaybackAuthMode', 'browser')
@@ -527,10 +487,7 @@ test.describe('video downloads', () => {
       .toEqual(['--extractor-args', 'youtube:player_client=default,web_safari'])
 
     await choosePickerPaths(app, page, { ytDlpPlaybackCookiesPath: '/tmp/restricted-cookies.txt' })
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateYtDlpPlaybackAuthMode', 'file')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateYtDlpPlaybackAuthMode', 'file') })
     await page.evaluate(() => window.ftElectron.ytDlpGetPlaybackInfo('eeeeeeeeeee', true))
     passedArguments = (await readFile(capturedArgs, 'utf8')).trim().split('\n')
     cookiesIndex = passedArguments.indexOf('--cookies')
@@ -540,10 +497,7 @@ test.describe('video downloads', () => {
   })
 
   test('disables media download actions and rejects direct requests', async ({ page }) => {
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateExtraThumbnailAction', 'download')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateExtraThumbnailAction', 'download') })
 
     await goTo(page, 'history')
     const video = page.locator('.ft-list-video').first()
@@ -551,15 +505,9 @@ test.describe('video downloads', () => {
     await video.locator('.title').click({ button: 'right' })
     await page.getByRole('menuitem', { name: 'Download', exact: true }).click()
     await expect(page.locator('.downloadPromptCard')).toBeVisible()
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateEnableDownloads', false)
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateEnableDownloads', false) })
     await expect(page.locator('.downloadPromptCard')).toHaveCount(0)
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateEnableDownloads', true)
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateEnableDownloads', true) })
     await expect(page.locator('.downloadPromptCard')).toHaveCount(0)
 
     const downloadSection = await goToSettingsSection(page, 'download')
@@ -588,14 +536,10 @@ test.describe('video downloads', () => {
   })
 
   test('applies global custom arguments before download-specific arguments', async ({ app, page }) => {
-    const executable = path.join(app.userDataDir, 'capture-global-yt-dlp-args.sh')
     const capturedArgs = path.join(app.userDataDir, 'captured-global-yt-dlp-args.txt')
-    await writeFile(executable, `#!/bin/sh\nif [ "$1" = "--version" ]; then echo 2026.08.19; exit; fi\nprintf '%s\\n' "$@" > "${capturedArgs}"\n`)
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
+    await installFakeYtDlp(app, page, [`printf '%s\\n' "$@" > "${capturedArgs}"`])
     await page.evaluate(async (globalArgs) => {
-      const store = window.$store
-      await store.dispatch('updateYtDlpDownloadCustomArgs', globalArgs)
+      await window.$store.dispatch('updateYtDlpDownloadCustomArgs', globalArgs)
     }, '--cookies-from-browser "firefox:default-release" --merge-output-format webm --format webm')
 
     await page.bringToFront()
@@ -622,10 +566,7 @@ test.describe('video downloads', () => {
     expect(passedArguments[formatIndexes[1] + 1]).toBe('mp4')
     expect(formatIndexes[1]).toBeGreaterThan(formatIndexes[0])
 
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateYtDlpDownloadCustomArgs', '--exec "echo unsafe"')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateYtDlpDownloadCustomArgs', '--exec "echo unsafe"') })
     await page.bringToFront()
     expect(await page.evaluate(() => window.ftElectron.ytDlpDownload({
       videoId: 'eeeeeeeeeee',
@@ -656,20 +597,15 @@ test.describe('video downloads', () => {
 
   test('uses yt-dlp metadata for a completed single-video download', async ({ app, page }) => {
     const downloadedFile = path.join(app.userDataDir, 'metadata-demo.webm')
-    const executable = path.join(app.userDataDir, 'metadata-yt-dlp.sh')
     const currentTitle = 'Current video title'
     const currentThumbnail = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4='
     const metadataLine = `${JSON.stringify('eeeeeeeeeee')}\t${JSON.stringify(currentTitle)}\t${JSON.stringify(currentThumbnail)}\tnull\tnull`
     await writeFile(downloadedFile, '')
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
+    await installFakeYtDlp(app, page, [
       ...READ_YT_DLP_LINE_PREFIXES,
       `printf '%s%s\\n' "$metadata_prefix" '${metadataLine}'`,
       `printf '%s"eeeeeeeeeee"\\t1\\t640\\t360\\t"${downloadedFile}"\\n' "$file_prefix"`
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: app.userDataDir })
+    ], { ytDlpDownloadFolderPath: app.userDataDir })
 
     await page.bringToFront()
     await page.locator('body').click({ position: { x: 1, y: 1 } })
@@ -699,14 +635,11 @@ test.describe('video downloads', () => {
     const downloadedFile = path.join(downloadFolder, 'downloaded-demo.webm')
     const downloadedAudioFile = path.join(downloadFolder, 'downloaded-audio-alternative.wav')
     const downloadThumbnail = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="640" height="360"%3E%3Cpath fill="%23b00020" d="M0 0h640v360H0z"/%3E%3C/svg%3E'
-    const executable = path.join(app.userDataDir, 'fake-yt-dlp.sh')
     const argumentsFile = path.join(app.userDataDir, 'yt-dlp-arguments.txt')
     await mkdir(downloadFolder)
     await copyFile(DEMO_MEDIA_PATH, downloadedFile)
     await writeFile(downloadedAudioFile, silentWav(2))
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
+    await installFakeYtDlp(app, page, [
       ...READ_YT_DLP_LINE_PREFIXES,
       `printf '%s\\n' "$@" >> '${argumentsFile}'`,
       'if printf \'%s\\n\' "$@" | grep -q -- \'--extract-audio\'; then',
@@ -714,9 +647,7 @@ test.describe('video downloads', () => {
       'else',
       `  printf '%s"eeeeeeeeeee"\\t30\\t640\\t360\\t"${downloadedFile}"\\n' "$file_prefix"`,
       'fi'
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: downloadFolder })
+    ], { ytDlpDownloadFolderPath: downloadFolder })
 
     const result = await page.evaluate((thumbnail) => window.ftElectron.ytDlpDownload({
       videoId: 'eeeeeeeeeee',
@@ -783,21 +714,7 @@ test.describe('video downloads', () => {
     await expect.poll(() => page.locator('video.player').evaluate(video => video.duration)).toBeGreaterThan(30)
     await expect(page.locator('.legacy-quality-button')).toHaveAttribute('shaka-status', '640×360 • Local file')
     const sourceSwitchLoadGeneration = await page.evaluate(() => {
-      const findWatchView = (vnode) => {
-        if (vnode?.component?.type?.name === 'Watch') return vnode.component.proxy
-        if (vnode?.component?.subTree) {
-          const match = findWatchView(vnode.component.subTree)
-          if (match) return match
-        }
-        if (Array.isArray(vnode?.children)) {
-          for (const child of vnode.children) {
-            const match = findWatchView(child)
-            if (match) return match
-          }
-        }
-        return null
-      }
-      const watchView = findWatchView(document.querySelector('#app').__vue_app__._container._vnode)
+      const watchView = window.$component('Watch').proxy
       // This offline fixture cannot fetch an online source. Preserve a known
       // playable source so this test isolates in-place source routing instead
       // of exercising the separate unavailable-online fallback.
@@ -840,23 +757,7 @@ test.describe('video downloads', () => {
     await formatPrompt.getByRole('button', { name: /Online video/ }).click()
     await expect(page).not.toHaveURL(/downloadId=/)
     await expect(page).not.toHaveURL(/downloadFilePath=/)
-    expect(await page.evaluate(() => {
-      const findWatchView = (vnode) => {
-        if (vnode?.component?.type?.name === 'Watch') return vnode.component.proxy
-        if (vnode?.component?.subTree) {
-          const match = findWatchView(vnode.component.subTree)
-          if (match) return match
-        }
-        if (Array.isArray(vnode?.children)) {
-          for (const child of vnode.children) {
-            const match = findWatchView(child)
-            if (match) return match
-          }
-        }
-        return null
-      }
-      return findWatchView(document.querySelector('#app').__vue_app__._container._vnode).videoLoadGeneration
-    })).toBe(sourceSwitchLoadGeneration)
+    expect(await page.evaluate(() => window.$component('Watch').proxy.videoLoadGeneration)).toBe(sourceSwitchLoadGeneration)
     await expect(page.locator('.videoPlayerPlaceholder.ft-shimmer')).toHaveCount(0)
     await expect(page.locator('.tab.active .tabTitleText')).toHaveText('Downloaded demo')
 
@@ -880,18 +781,13 @@ test.describe('video downloads', () => {
   })
 
   test('tracks a download when its configured folder is unavailable', async ({ app, page }) => {
-    const executable = path.join(app.userDataDir, 'failing-yt-dlp.sh')
     const argumentsFile = path.join(app.userDataDir, 'failing-yt-dlp-arguments.txt')
     const unavailableDownloadFolder = path.join(app.userDataDir, 'missing', 'downloads')
     const fallbackDownloadFolder = await app.electronApp.evaluate(({ app }) => app.getPath('temp'))
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
+    await installFakeYtDlp(app, page, [
       `printf '%s\\n' "$@" > '${argumentsFile}'`,
       'exit 1'
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: unavailableDownloadFolder })
+    ], { ytDlpDownloadFolderPath: unavailableDownloadFolder })
 
     const result = await page.evaluate(() => window.ftElectron.ytDlpDownload({
       videoId: 'eeeeeeeeeee',
@@ -913,17 +809,12 @@ test.describe('video downloads', () => {
 
   test('plays an audio download in the normal player', async ({ app, page }) => {
     const downloadedFile = path.join(app.userDataDir, 'downloaded-audio.wav')
-    const executable = path.join(app.userDataDir, 'fake-audio-yt-dlp.sh')
     const duration = 2
     await writeFile(downloadedFile, silentWav(duration))
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
+    await installFakeYtDlp(app, page, [
       ...READ_YT_DLP_LINE_PREFIXES,
       `printf '%s"eeeeeeeeeee"\\t${duration}\\tNA\\tNA\\t"${downloadedFile}"\\n' "$file_prefix"`
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: app.userDataDir })
+    ], { ytDlpDownloadFolderPath: app.userDataDir })
 
     const result = await page.evaluate(() => window.ftElectron.ytDlpDownload({
       videoId: 'eeeeeeeeeee',
@@ -951,16 +842,11 @@ test.describe('video downloads', () => {
 
   test('rejects a downloaded media path that is not a file', async ({ app, page }) => {
     const downloadedDirectory = path.join(app.userDataDir, 'download-directory.webm')
-    const executable = path.join(app.userDataDir, 'fake-directory-yt-dlp.sh')
     await mkdir(downloadedDirectory)
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
+    await installFakeYtDlp(app, page, [
       ...READ_YT_DLP_LINE_PREFIXES,
       `printf '%s"eeeeeeeeeee"\\t1\\tNA\\tNA\\t"${downloadedDirectory}"\\n' "$file_prefix"`
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: app.userDataDir })
+    ], { ytDlpDownloadFolderPath: app.userDataDir })
 
     const result = await page.evaluate(() => window.ftElectron.ytDlpDownload({
       videoId: 'eeeeeeeeeee',
@@ -979,17 +865,12 @@ test.describe('video downloads', () => {
   test('maps playlist files to video IDs and reports partial availability', async ({ app, page }) => {
     const availableFile = path.join(app.userDataDir, 'available.webm')
     const missingFile = path.join(app.userDataDir, 'missing.webm')
-    const executable = path.join(app.userDataDir, 'fake-playlist-yt-dlp.sh')
     await copyFile(DEMO_MEDIA_PATH, availableFile)
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
+    await installFakeYtDlp(app, page, [
       ...READ_YT_DLP_LINE_PREFIXES,
       `printf '%s"eeeeeeeeeee"\\tNA\\tNA\\tNA\\t"${availableFile}"\\n' "$file_prefix"`,
       `printf '%s"fffffffffff"\\tNA\\tNA\\tNA\\t"${missingFile}"\\n' "$file_prefix"`
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: app.userDataDir })
+    ], { ytDlpDownloadFolderPath: app.userDataDir })
 
     const result = await page.evaluate(() => window.ftElectron.ytDlpDownload({
       playlistId: 'PL1234567890',
@@ -1021,10 +902,7 @@ test.describe('video downloads', () => {
   })
 
   test('broadcasts active downloads to other windows', async ({ app, page }) => {
-    const executable = path.join(app.userDataDir, 'fake-yt-dlp.sh')
-    await writeFile(executable, '#!/bin/sh\nif [ "$1" = "--version" ]; then echo 2026.08.19; exit; fi\nprintf "[download] 10.0%% at 1MiB/s ETA 00:10\\n"\nexec sleep 30\n')
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
+    await installFakeYtDlp(app, page, ['printf "[download] 10.0%% at 1MiB/s ETA 00:10\\n"', 'exec sleep 30'])
 
     const otherWindow = await openNewWindowFromTabBar(app, page)
     await waitForAppReady(otherWindow)
@@ -1079,10 +957,7 @@ test.describe('video downloads', () => {
   })
 
   test('flushes completed download history before quitting', async ({ app, page }) => {
-    const executable = path.join(app.userDataDir, 'fake-yt-dlp.sh')
-    await writeFile(executable, '#!/bin/sh\nif [ "$1" = "--version" ]; then echo 2026.08.19; exit; fi\nprintf "[download] 100.0%% at 1MiB/s ETA 00:00\\n"\nsleep 0.2\n')
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
+    await installFakeYtDlp(app, page, ['printf "[download] 100.0%% at 1MiB/s ETA 00:00\\n"', 'sleep 0.2'])
 
     await goTo(page, 'history')
     const video = page.locator('.ft-list-video').first()
@@ -1101,7 +976,6 @@ test.describe('video downloads', () => {
   })
 
   test('downloads the audio tracks picked from the video into one file', async ({ app, page }) => {
-    const executable = path.join(app.userDataDir, 'fake-yt-dlp.sh')
     const argumentsFile = path.join(app.userDataDir, 'yt-dlp-arguments.txt')
     const playbackInfo = path.join(app.userDataDir, 'yt-dlp-playback-info.json')
     const audio = (language, note) => ({ format_id: `251-${language}`, vcodec: 'none', acodec: 'opus', language, format_note: note, filesize: 1000000 })
@@ -1115,15 +989,11 @@ test.describe('video downloads', () => {
         { format_id: '303', vcodec: 'vp9', acodec: 'none', width: 1920, height: 1080, filesize: 10000000 }
       ]
     })}\n`)
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
+    await installFakeYtDlp(app, page, [
       // The prompt looks up the video's formats and subtitles
       `case " $* " in *" sb0/sb1/sb2/sb3 "*) cat "${playbackInfo}"; exit;; esac`,
       `printf '%s\\n' "$@" > ${argumentsFile}`
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: app.userDataDir })
+    ], { ytDlpDownloadFolderPath: app.userDataDir })
 
     await goTo(page, 'history')
     const video = page.locator('.ft-list-video').first()
@@ -1150,7 +1020,6 @@ test.describe('video downloads', () => {
   })
 
   test('downloads subtitles on their own in the languages picked from the video and lists the files they wrote', async ({ app, page }) => {
-    const executable = path.join(app.userDataDir, 'fake-yt-dlp.sh')
     const argumentsFile = path.join(app.userDataDir, 'yt-dlp-arguments.txt')
     const playbackInfo = path.join(app.userDataDir, 'yt-dlp-playback-info.json')
     const subtitleUrl = query => `https://www.youtube.com/api/timedtext?v=eeeeeeeeeee&${query}`
@@ -1166,17 +1035,13 @@ test.describe('video downloads', () => {
       }
     })}\n`)
     // yt-dlp announces subtitle files on stdout instead of the `--print` output
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
+    await installFakeYtDlp(app, page, [
       // The prompt looks up the video's formats and subtitles
       `case " $* " in *" sb0/sb1/sb2/sb3 "*) cat "${playbackInfo}"; exit;; esac`,
       `printf '%s\\n' "$@" > ${argumentsFile}`,
       `printf "[info] Writing video subtitles to: ${path.join(app.userDataDir, 'subtitles.en.srt')}\\n"`,
       `printf "[info] Writing video subtitles to: ${path.join(app.userDataDir, 'subtitles.de.srt')}\\n"`
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: app.userDataDir })
+    ], { ytDlpDownloadFolderPath: app.userDataDir })
 
     await goTo(page, 'history')
     const video = page.locator('.ft-list-video').first()
@@ -1237,11 +1102,8 @@ test.describe('video downloads', () => {
   })
 
   test('keeps the source subtitle destination when conversion fails', async ({ app, page }) => {
-    const executable = path.join(app.userDataDir, 'fake-yt-dlp.sh')
     const attemptMarker = path.join(app.userDataDir, 'subtitle-retry-attempted')
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
+    await installFakeYtDlp(app, page, [
       // The download dialog looks up the video's formats for size estimates
       'case " $* " in *" sb0/sb1/sb2/sb3 "*) exit 1;; esac',
       `printf "[info] Writing video subtitles to: ${path.join(app.userDataDir, 'subtitles.en.vtt')}\\n"`,
@@ -1250,9 +1112,7 @@ test.describe('video downloads', () => {
       'printf "Subtitle conversion failed\\n" >&2',
       'sleep 0.2',
       'exit 1'
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: app.userDataDir })
+    ], { ytDlpDownloadFolderPath: app.userDataDir })
 
     await goTo(page, 'history')
     const video = page.locator('.ft-list-video').first()
@@ -1282,17 +1142,12 @@ test.describe('video downloads', () => {
   })
 
   test('serializes retry requests in the main process', async ({ app, page }) => {
-    const executable = path.join(app.userDataDir, 'concurrent-retry-yt-dlp.sh')
     const attemptsFile = path.join(app.userDataDir, 'concurrent-retry-attempts.txt')
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
+    await installFakeYtDlp(app, page, [
       `printf 'retry\\n' >> '${attemptsFile}'`,
       'sleep 0.5',
       'exit 1'
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
+    ])
 
     const original = await page.evaluate(() => window.ftElectron.ytDlpDownload({
       videoId: 'ffffffffffg',
@@ -1324,8 +1179,7 @@ test('asks for confirmation before removing a downloaded file', async ({ page })
   await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
   await goTo(page, 'downloads')
   await page.evaluate(() => {
-    const store = window.$store
-    store.commit('upsertYtDlpDownload', {
+    window.$store.commit('upsertYtDlpDownload', {
       id: 42,
       title: 'Finished download',
       status: 'completed',
@@ -1353,8 +1207,7 @@ test.describe('list video actions', () => {
   test('does not attach to an unrelated active download with the same title', async ({ page }) => {
     await goTo(page, 'history')
     await page.evaluate(() => {
-      const store = window.$store
-      store.commit('upsertYtDlpDownload', {
+      window.$store.commit('upsertYtDlpDownload', {
         id: 41,
         videoId: 'differentId',
         title: 'Bookmarkable video',
@@ -1376,8 +1229,7 @@ test.describe('list video actions', () => {
     await goTo(page, 'userplaylists')
     await page.getByText('Saved videos', { exact: true }).click()
     await page.evaluate(() => {
-      const store = window.$store
-      store.commit('upsertYtDlpDownload', {
+      window.$store.commit('upsertYtDlpDownload', {
         id: 43,
         playlistKey: 'different-playlist',
         title: 'Saved videos',
@@ -1397,8 +1249,7 @@ test.describe('list video actions', () => {
     await goTo(page, 'userplaylists')
     await page.getByText('Saved videos', { exact: true }).click()
     await page.evaluate(() => {
-      const store = window.$store
-      store.commit('upsertYtDlpDownload', {
+      window.$store.commit('upsertYtDlpDownload', {
         id: 44,
         playlistKey: 'saved-videos',
         title: 'Old playlist title',
@@ -1448,10 +1299,7 @@ test.describe('list video actions', () => {
 
   test('the video context menu and playlist dropdown work with vertical tabs', async ({ page }) => {
     await goTo(page, 'history')
-    await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setTabBarPosition', 'left')
-    })
+    await page.evaluate(() => { window.$store.commit('setTabBarPosition', 'left') })
 
     const video = page.locator('.ft-list-video').first()
     await video.hover()
@@ -1658,12 +1506,8 @@ test.describe('list video actions', () => {
     await page.locator('.playlistNameInput input').fill('Cool clips')
     await page.getByRole('button', { name: 'Create', exact: true }).click()
 
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'playlists')
-      const records = contents.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))
-      const created = records.filter((record) => record.playlistName === 'Cool clips').at(-1)
-      return created?.videos?.map((entry) => entry.videoId)
-    }).toEqual(['eeeeeeeeeee'])
+    await expect.poll(() => readDatastore(app.userDataDir, 'playlists').find(record => record.playlistName === 'Cool clips')
+      ?.videos.map(entry => entry.videoId)).toEqual(['eeeeeeeeeee'])
   })
 
   test.describe('members-only quick bookmarks', () => {
@@ -1710,11 +1554,7 @@ test.describe('list video actions', () => {
     await page.getByRole('menuitem', { name: 'Unmark As Watched' }).click()
 
     await expect(page.getByText('Bookmarkable video')).toBeVisible()
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'history')
-      const records = contents.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))
-      return records.filter((record) => record._id === 'eeeeeeeeeee').at(-1)?.isWatched
-    }).toBe(false)
+    await expect.poll(() => readDatastore(app.userDataDir, 'history').find((record) => record._id === 'eeeeeeeeeee')?.isWatched).toBe(false)
 
     await video.hover()
     await video.locator('.title').click({ button: 'right' })
@@ -1723,10 +1563,6 @@ test.describe('list video actions', () => {
     await expect(page.getByText('Bookmarkable video')).toBeHidden()
     await expect(page.getByText('Your history list is currently empty.')).toBeVisible()
 
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'history')
-      const records = contents.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))
-      return records.some(record => record._id === 'eeeeeeeeeee')
-    }).toBe(false)
+    await expect.poll(() => readDatastore(app.userDataDir, 'history').some(record => record._id === 'eeeeeeeeeee')).toBe(false)
   })
 })

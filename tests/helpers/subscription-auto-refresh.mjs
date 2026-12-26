@@ -1,5 +1,5 @@
-import * as refreshData from '../../src/renderer/helpers/androidSubscriptionRefreshData.js'
-import { importWithStubs, sourceUrl } from './module-stubs.mjs'
+import { loadModule } from './load-module.mjs'
+import { memoryStorage } from './globals.mjs'
 
 /**
  * Stand-ins for the composable's platform and store dependencies. Tests
@@ -86,8 +86,6 @@ export const events = {
 export const PROGRESS_STORAGE_KEY = 'opentubex.subscriptionAutoRefresh.inProgress'
 export const deadlineKey = (profileId, tab) => `opentubex.subscriptionAutoRefresh.deadline.${encodeURIComponent(profileId)}/${tab}`
 
-let variant = 0
-
 /**
  * Imports the composable for one platform. Its platform checks run when the
  * module loads, so each platform gets its own module instance.
@@ -108,86 +106,65 @@ export async function loadSubscriptionAutoRefresh(env) {
   installBrowserGlobals()
   resetHooks()
   const call = name => (...args) => hooks[name](...args)
-  const [module] = await importWithStubs([`${sourceUrl('src/renderer/composables/useSubscriptionAutoRefresh.js')}?${variant++}`], {
-    [sourceUrl('src/renderer/store/index.js')]: {
-      default: new Proxy({}, { get: (_target, key) => hooks.store[key] }),
+  const module = await loadModule('src/renderer/composables/useSubscriptionAutoRefresh.js', {
+    store: new Proxy({}, { get: (_target, key) => hooks.store[key] }),
+    i18n: { global: { locale: { value: 'en-US' } } },
+    isAppHidden: call('isAppHidden'),
+    supportsYtDlp: false,
+    getInvidiousApiErrorMessage: () => 'Invidious API Error',
+    showApiErrorToast: () => {},
+    showToast: () => {},
+    openNotificationSettings: () => {},
+    automaticThumbnailSavingEnabled: () => false,
+    getThumbnailBaseUrl: () => 'https://i.ytimg.com',
+    // The hooks take one result at a time
+    acknowledgeAndroidSubscriptionRefreshResults: async (ids, skippedIds = []) => {
+      for (const id of ids) await hooks.acknowledge(id, skippedIds.includes(id))
     },
-    [sourceUrl('src/renderer/i18n/index.js')]: { default: { global: { locale: { value: 'en-US' } } } },
-    [sourceUrl('src/renderer/helpers/appVisibility.js')]: { isAppHidden: call('isAppHidden') },
-    [sourceUrl('src/renderer/helpers/ytDlpCapabilities.js')]: { supportsYtDlp: false },
-    [sourceUrl('src/renderer/helpers/utils.js')]: {
-      getInvidiousApiErrorMessage: () => 'Invidious API Error',
-      showApiErrorToast: () => {},
-      showToast: () => {},
+    addAndroidSubscriptionRefreshCancelledListener: call('addCancelledListener'),
+    configureAndroidSubscriptionRefresh: call('configureAndroid'),
+    getAndroidSubscriptionRefreshState: call('getAndroidState'),
+    getAndroidSubscriptionRefreshPayloadUrl: () => null,
+    getNextAndroidSubscriptionRefreshResults: async (...args) => {
+      if (hooks.getNextResults) return hooks.getNextResults(...args)
+      const result = await hooks.getNextResult(...args)
+      return result === null ? [] : [result]
     },
-    [sourceUrl('src/renderer/helpers/capacitorUi.js')]: { openNotificationSettings: () => {} },
-    [sourceUrl('src/renderer/helpers/thumbnailSaving.js')]: {
-      automaticThumbnailSavingEnabled: () => false,
-      getThumbnailBaseUrl: () => 'https://i.ytimg.com',
-    },
-    [sourceUrl('src/renderer/helpers/androidSubscriptionRefresh.js')]: {
-      // The hooks take one result at a time
-      acknowledgeAndroidSubscriptionRefreshResults: async (ids, skippedIds = []) => {
-        for (const id of ids) await hooks.acknowledge(id, skippedIds.includes(id))
-      },
-      addAndroidSubscriptionRefreshCancelledListener: call('addCancelledListener'),
-      configureAndroidSubscriptionRefresh: call('configureAndroid'),
-      getAndroidSubscriptionRefreshState: call('getAndroidState'),
-      getAndroidSubscriptionRefreshPayloadUrl: () => null,
-      getNextAndroidSubscriptionRefreshResults: async (...args) => {
-        if (hooks.getNextResults) return hooks.getNextResults(...args)
-        const result = await hooks.getNextResult(...args)
-        return result === null ? [] : [result]
-      },
-      requestAndroidSubscriptionRefreshNotificationPermission: call('requestNotificationPermission'),
-      startAndroidSubscriptionRefresh: call('startAndroid'),
-      updateAndroidSubscriptionRefresh: call('updateAndroid'),
-    },
-    [sourceUrl('src/renderer/helpers/uploadNotifications.js')]: { configureUploadNotifications: call('configureUploadNotifications') },
-    [sourceUrl('src/renderer/helpers/notificationHistory.js')]: { getNotificationThumbnailUrl: () => null },
-    [sourceUrl('src/renderer/helpers/androidSubscriptionRefreshData.js')]: {
-      ...refreshData,
-      // The configuration reads every subscription setting; these tests don't configure it.
-      createAndroidSubscriptionRefreshConfiguration: () => ({ intervals: {} }),
-    },
-    [sourceUrl('src/renderer/helpers/restricted-playback.js')]: {
-      hasConfiguredRestrictedPlaybackAuthentication: () => false,
-      shouldHideMembersOnlyContent: call('shouldHideMembersOnlyContent'),
-    },
-    [sourceUrl('src/renderer/helpers/api/local.js')]: { normalizeLocalSubscriptionFeed: () => [] },
-    [sourceUrl('src/renderer/helpers/api/invidious.js')]: {
-      invidiousGetVideoInformation: call('invidiousGetVideoInformation'),
-      normalizeInvidiousSubscriptionFeed: () => [],
-    },
-    [sourceUrl('src/renderer/helpers/subscription-entries.js')]: {
-      reconcileFetchedSubscriptionEntries: call('reconcileFetchedSubscriptionEntries'),
-    },
-    [sourceUrl('src/renderer/helpers/rssFeeds.js')]: { cancelRssFeedsRefresh: call('cancelRssFeedsRefresh') },
-    [sourceUrl('src/renderer/helpers/background-jobs.js')]: { runBackgroundJob: call('runBackgroundJob') },
-    [sourceUrl('src/renderer/helpers/subscriptionRefreshErrors.js')]: {
-      clearSubscriptionChannelErrors: call('clearSubscriptionChannelErrors'),
-      setSubscriptionChannelError: call('setSubscriptionChannelError'),
-    },
-    [sourceUrl('src/renderer/helpers/subscriptions.js')]: {
-      enrichSubscriptionRssEntries: call('enrichSubscriptionRssEntries'),
-      enrichScrapedPublicationDates: call('enrichScrapedPublicationDates'),
-      enrichSubscriptionShortDates: call('enrichSubscriptionShortDates'),
-      cancelSubscriptionRefresh: call('cancelSubscriptionRefresh'),
-      holdsSubscriptionRefreshLock: call('holdsSubscriptionRefreshLock'),
-      notifyNewSubscriptionChannelErrors: call('notifyNewSubscriptionChannelErrors'),
-      notifySubscriptionChannelRefreshed: call('notifySubscriptionChannelRefreshed'),
-      refreshSubscriptionLiveFromRemote: call('refresh'),
-      refreshSubscriptionPostsFromRemote: call('refresh'),
-      refreshSubscriptionShortsFromRemote: call('refresh'),
-      refreshSubscriptionVideosFromRemote: call('refresh'),
-      SUBSCRIPTION_REFRESH_CANCEL_STORAGE_KEY: 'opentubex.subscriptionAutoRefresh.cancel',
-      SUBSCRIPTION_REFRESH_CANCELLED_EVENT: events.cancelled,
-      SUBSCRIPTION_REFRESH_COMPLETED_EVENT: events.completed,
-      SUBSCRIPTION_REFRESH_FINISHED_EVENT: events.finished,
-      SUBSCRIPTION_REFRESH_LOCK_NAME: 'opentubex-subscription-refresh',
-      SUBSCRIPTION_REFRESH_PROGRESS_EVENT: events.progress,
-      SUBSCRIPTION_REFRESH_STARTED_EVENT: events.started,
-    },
+    requestAndroidSubscriptionRefreshNotificationPermission: call('requestNotificationPermission'),
+    startAndroidSubscriptionRefresh: call('startAndroid'),
+    updateAndroidSubscriptionRefresh: call('updateAndroid'),
+    configureUploadNotifications: call('configureUploadNotifications'),
+    getNotificationThumbnailUrl: () => null,
+    // The configuration reads every subscription setting; these tests don't configure it.
+    createAndroidSubscriptionRefreshConfiguration: () => ({ intervals: {} }),
+    hasConfiguredRestrictedPlaybackAuthentication: () => false,
+    shouldHideMembersOnlyContent: call('shouldHideMembersOnlyContent'),
+    normalizeLocalSubscriptionFeed: () => [],
+    invidiousGetVideoInformation: call('invidiousGetVideoInformation'),
+    normalizeInvidiousSubscriptionFeed: () => [],
+    reconcileFetchedSubscriptionEntries: call('reconcileFetchedSubscriptionEntries'),
+    cancelRssFeedsRefresh: call('cancelRssFeedsRefresh'),
+    runBackgroundJob: call('runBackgroundJob'),
+    clearSubscriptionChannelErrors: call('clearSubscriptionChannelErrors'),
+    setSubscriptionChannelError: call('setSubscriptionChannelError'),
+    enrichSubscriptionRssEntries: call('enrichSubscriptionRssEntries'),
+    enrichScrapedPublicationDates: call('enrichScrapedPublicationDates'),
+    enrichSubscriptionShortDates: call('enrichSubscriptionShortDates'),
+    cancelSubscriptionRefresh: call('cancelSubscriptionRefresh'),
+    holdsSubscriptionRefreshLock: call('holdsSubscriptionRefreshLock'),
+    notifyNewSubscriptionChannelErrors: call('notifyNewSubscriptionChannelErrors'),
+    notifySubscriptionChannelRefreshed: call('notifySubscriptionChannelRefreshed'),
+    refreshSubscriptionLiveFromRemote: call('refresh'),
+    refreshSubscriptionPostsFromRemote: call('refresh'),
+    refreshSubscriptionShortsFromRemote: call('refresh'),
+    refreshSubscriptionVideosFromRemote: call('refresh'),
+    SUBSCRIPTION_REFRESH_CANCEL_STORAGE_KEY: 'opentubex.subscriptionAutoRefresh.cancel',
+    SUBSCRIPTION_REFRESH_CANCELLED_EVENT: events.cancelled,
+    SUBSCRIPTION_REFRESH_COMPLETED_EVENT: events.completed,
+    SUBSCRIPTION_REFRESH_FINISHED_EVENT: events.finished,
+    SUBSCRIPTION_REFRESH_LOCK_NAME: 'opentubex-subscription-refresh',
+    SUBSCRIPTION_REFRESH_PROGRESS_EVENT: events.progress,
+    SUBSCRIPTION_REFRESH_STARTED_EVENT: events.started,
   })
   return module
 }
@@ -200,12 +177,7 @@ function installBrowserGlobals() {
   globalThis.window = window
   globalThis.document = new EventTarget()
   const storage = new Map()
-  globalThis.localStorage = {
-    getItem: key => storage.get(key) ?? null,
-    setItem: (key, value) => storage.set(key, String(value)),
-    removeItem: key => storage.delete(key),
-    clear: () => storage.clear(),
-  }
+  globalThis.localStorage = memoryStorage(storage)
   Object.defineProperty(globalThis, 'navigator', {
     value: { onLine: true, locks: null },
     configurable: true,

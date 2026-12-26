@@ -1,6 +1,6 @@
-import { chooseSelectOption, setPlayerFullscreen, setWindowSize, test, expect } from '../../helpers/app.mjs'
+import { chooseSelectOption, setPlayerFullscreen, setWindowSize, test, expect, expectOverlayScrollRange } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, mockSponsorSegments } from '../../helpers/watch.mjs'
 
 test.use({
   seed: {
@@ -28,10 +28,7 @@ const timedSegment = {
 
 async function openSegments(app, page, segments = [timedSegment]) {
   await mockPlayableWatchPage(app, page)
-  await page.route('**/api/skipSegments/**', route => route.fulfill({
-    body: JSON.stringify([{ videoID: 'jNQXAC9IVRw', segments }]),
-    contentType: 'application/json'
-  }))
+  await mockSponsorSegments(page, segments)
   await page.route('**/api/userInfo?*', route => route.fulfill({
     body: JSON.stringify({ segmentCount: 1, viewCount: 0, minutesSaved: 0 }),
     contentType: 'application/json'
@@ -119,8 +116,7 @@ test('copies bounds into a new persisted draft and submits only after editing an
   expect(votes[0]).toEqual({ UUID: 'original-segment', videoID: 'jNQXAC9IVRw', userID: 'test-contributor', type: '0' })
   expect(submission).toBeNull()
   await expect.poll(() => page.evaluate(() => {
-    const store = window.$store
-    return store.getters.getSponsorBlockDraftSegmentsByVideoId.jNQXAC9IVRw
+    return window.$store.getters.getSponsorBlockDraftSegmentsByVideoId.jNQXAC9IVRw
   })).toEqual([expect.objectContaining({ startTime: 11, endTime: 12, category: 'sponsor', actionType: 'skip', previewed: false })])
 
   await editor.getByRole('textbox', { name: 'Segment start time' }).fill('0:10.722')
@@ -174,10 +170,7 @@ test('keeps the editable copy when its downvote fails and never toggles an exist
 test('stops muting when a category correction disables the last playback segment', async ({ app, page }) => {
   const { panel, video } = await openSegments(app, page, [{ ...timedSegment, actionType: 'mute' }])
   await page.route('**/api/voteOnSponsorTime?*', route => route.fulfill({ status: 200 }))
-  await page.evaluate(() => {
-    const store = window.$store
-    store.commit('setSponsorBlockIntro', { color: '#00ffff', skip: 'doNothing' })
-  })
+  await page.evaluate(() => { window.$store.commit('setSponsorBlockIntro', { color: '#00ffff', skip: 'doNothing' }) })
   await video.evaluate(element => {
     element.muted = false
     element.currentTime = 11.2
@@ -201,10 +194,7 @@ test('keeps a grouped skip toast working after its first segment is disabled by 
     { ...timedSegment, UUID: 'adjacent-segment', segment: [11.5, 13] }
   ])
   await page.route('**/api/voteOnSponsorTime?*', route => route.fulfill({ status: 200 }))
-  await page.evaluate(() => {
-    const store = window.$store
-    store.commit('setSponsorBlockIntro', { color: '#00ffff', skip: 'doNothing' })
-  })
+  await page.evaluate(() => { window.$store.commit('setSponsorBlockIntro', { color: '#00ffff', skip: 'doNothing' }) })
   await panel.getByRole('button', { name: 'Close', exact: true }).click()
   await video.evaluate(element => {
     element.currentTime = 11.2
@@ -239,10 +229,7 @@ test('keeps a grouped skip toast working after its first segment is disabled by 
 test('closes an unskipped toast when a category correction disables its segment', async ({ app, page }) => {
   const { panel, video } = await openSegments(app, page)
   await page.route('**/api/voteOnSponsorTime?*', route => route.fulfill({ status: 200 }))
-  await page.evaluate(() => {
-    const store = window.$store
-    store.commit('setSponsorBlockIntro', { color: '#00ffff', skip: 'doNothing' })
-  })
+  await page.evaluate(() => { window.$store.commit('setSponsorBlockIntro', { color: '#00ffff', skip: 'doNothing' }) })
   await panel.getByRole('button', { name: 'Close', exact: true }).click()
   await video.evaluate(element => {
     element.currentTime = 11.2
@@ -279,10 +266,7 @@ test('shrinks an unskipped group to its remaining segments after a category corr
     { ...timedSegment, UUID: 'contained-segment', segment: [12, 14] }
   ])
   await page.route('**/api/voteOnSponsorTime?*', route => route.fulfill({ status: 200 }))
-  await page.evaluate(() => {
-    const store = window.$store
-    store.commit('setSponsorBlockIntro', { color: '#00ffff', skip: 'doNothing' })
-  })
+  await page.evaluate(() => { window.$store.commit('setSponsorBlockIntro', { color: '#00ffff', skip: 'doNothing' }) })
   await panel.getByRole('button', { name: 'Close', exact: true }).click()
   await video.evaluate(element => {
     element.currentTime = 11.2
@@ -367,36 +351,28 @@ test.describe('segment editor layout', { tag: '@scale' }, () => {
     await panel.getByRole('button', { name: 'Edit', exact: true }).click()
     await panel.getByRole('button', { name: 'Change category', exact: true }).click()
     const scrollToBottom = () => content.evaluate(element => { element.scrollTop = element.scrollHeight })
-    const expectValidScroll = () => expect.poll(() => content.evaluate(element => {
-      const viewport = element.getBoundingClientRect()
-      const end = element.querySelector('.sponsorBlockFooter').getBoundingClientRect().bottom
-      const maximum = Math.max(0, element.scrollTop + end - viewport.bottom)
-      const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-      return element.scrollTop <= maximum + 2 &&
-        scrollbar.classList.contains('os-scrollbar-visible') === (maximum > 1)
-    })).toBe(true)
     await scrollToBottom()
     await panel.getByRole('button', { name: 'Cancel', exact: true }).click()
-    await expectValidScroll()
+    await expectOverlayScrollRange(content, '.sponsorBlockFooter')
     await panel.getByRole('button', { name: 'Change category', exact: true }).click()
     await scrollToBottom()
     await panel.getByRole('button', { name: 'Edit', exact: true }).click()
-    await expectValidScroll()
+    await expectOverlayScrollRange(content, '.sponsorBlockFooter')
     await panel.getByRole('button', { name: 'Edit', exact: true }).click()
     await panel.getByRole('button', { name: 'Change category', exact: true }).click()
     await scrollToBottom()
     await lastSegment.click()
-    await expectValidScroll()
+    await expectOverlayScrollRange(content, '.sponsorBlockFooter')
     await lastSegment.click()
     await panel.getByRole('button', { name: 'Edit', exact: true }).click()
     await panel.getByRole('button', { name: 'Change category', exact: true }).click()
     await scrollToBottom()
     await setWindowSize(app, page, { width: 430, height: 820 })
-    await expectValidScroll()
+    await expectOverlayScrollRange(content, '.sponsorBlockFooter')
     await expect.poll(() => panel.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true)
     await scrollToBottom()
     await setWindowSize(app, page, { width: 1400, height: 940 })
-    await expectValidScroll()
+    await expectOverlayScrollRange(content, '.sponsorBlockFooter')
 
     await page.route('**/api/voteOnSponsorTime?*', route => route.fulfill({ status: 200 }))
     await setPlayerFullscreen(page, true)
@@ -456,15 +432,9 @@ test.describe('segment editor layout', { tag: '@scale' }, () => {
     const scroller = toast.locator('.sponsorBlockToastEditor')
     await expect(scroller).toHaveAttribute('data-overlayscrollbars-viewport')
     const scrollToBottom = () => scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
-    const expectValidScroll = () => expect.poll(() => scroller.evaluate(element => {
-      const end = element.querySelector('.sponsorBlockEditActions').getBoundingClientRect().bottom
-      const maximum = Math.max(0, element.scrollTop + end - element.getBoundingClientRect().bottom)
-      const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-      return element.scrollTop <= maximum + 2 && scrollbar.classList.contains('os-scrollbar-visible') === (maximum > 1)
-    })).toBe(true)
     await scrollToBottom()
     await setWindowSize(app, page, { width: 430, height: 820 })
-    await expectValidScroll()
+    await expectOverlayScrollRange(scroller, '.sponsorBlockEditActions')
     await expect.poll(() => toast.evaluate(element => {
       const player = element.closest('.ftVideoPlayer').getBoundingClientRect()
       const notice = element.getBoundingClientRect()
@@ -472,11 +442,11 @@ test.describe('segment editor layout', { tag: '@scale' }, () => {
     })).toBe(true)
     await scrollToBottom()
     await toast.getByRole('button', { name: 'Cancel', exact: true }).click()
-    await expectValidScroll()
+    await expectOverlayScrollRange(scroller, '.sponsorBlockEditActions')
     await toast.getByRole('button', { name: 'Change category', exact: true }).click()
     await scrollToBottom()
     await setWindowSize(app, page, { width: 1360, height: 940 })
-    await expectValidScroll()
+    await expectOverlayScrollRange(scroller, '.sponsorBlockEditActions')
     await toast.getByRole('button', { name: 'Edit', exact: true }).click()
     await expect(toast.getByRole('button', { name: 'Copy & downvote', exact: true })).toHaveCount(0)
     await toast.getByRole('button', { name: 'Edit', exact: true }).click()

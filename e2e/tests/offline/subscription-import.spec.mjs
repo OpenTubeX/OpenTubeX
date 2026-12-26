@@ -97,8 +97,7 @@ test('imports current OpenTubeX subscriptions without rejecting profile icons', 
   })).toBeVisible()
   await expect(page.locator('.toast', { hasText: 'Unknown data key' })).toHaveCount(0)
   await expect.poll(() => page.evaluate(() => {
-    const store = window.$store
-    const profiles = store.getters.getProfileList
+    const profiles = window.$store.getters.getProfileList
     const profile = profiles[0]
     const unrelatedProfile = profiles.find(({ _id }) => _id === 'unrelated-test-profile')
     const exactProfile = profiles.find(({ _id }) => _id === 'exact-test-profile')

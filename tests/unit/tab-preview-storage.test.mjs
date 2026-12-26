@@ -1,19 +1,12 @@
 import assert from 'node:assert/strict'
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
-import { registerHooks } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { createTabPreviewFileName } from '../../src/main/tabs/tabPreviewCache.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const hooks = registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier === 'electron') return { shortCircuit: true, url: 'data:text/javascript,export const app = {}' }
-    return nextResolve(specifier, context)
-  }
-})
-const { TabPreviewStorage } = await import('../../src/main/tabs/TabPreviewStorage.js')
-hooks.deregister()
+const { TabPreviewStorage } = await loadModule('src/main/tabs/TabPreviewStorage.js')
 
 async function storageFor(t) {
   const directory = await mkdtemp(join(tmpdir(), 'tab-preview-storage-'))

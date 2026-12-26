@@ -1,19 +1,18 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
-import { DBActions, IpcChannels } from '../../src/constants.js'
 
-const source = await readFile(new URL('../../src/main/datastoreIpc.js', import.meta.url), 'utf8')
-const start = source.indexOf('  // Recommendation learning')
-const handlerSource = source.slice(start, source.indexOf('  // Watch Stats', start))
+import * as constants from '../../src/constants.js'
+import * as protocol from '../../src/datastores/opentubex/protocol.js'
+import { loadModule } from '../helpers/load-module.mjs'
+
+const { DBActions, IpcChannels } = constants
 
 /**
  * The main process's recommendation request handler, with a store whose
  * reads the test controls: each read removes expired records or not, and
  * then returns its snapshot or fails.
  */
-function setup() {
+async function setup() {
   const sent = []
   const reads = []
   const recommendations = {
@@ -31,13 +30,12 @@ function setup() {
     reset: async () => ({ records: [], revision: 4 }),
   }
   let handler
-  vm.runInNewContext(`${handlerSource}`, {
-    DBActions,
-    IpcChannels,
-    handleDatastoreRequests: (channel, callback) => { handler = callback },
-    resolveScope: async () => ({ scope: null, handlers: { recommendations } }),
-    sendToOtherAppWindows: (_sender, channel, payload) => sent.push(payload),
-  })
+  const { setupDatastoreIpc } = await loadModule('src/main/datastoreIpc.js', {
+    baseHandlers: { scopedHandlers: () => ({ recommendations }) },
+    handleTrusted: (channel, callback) => { if (channel === IpcChannels.DB_RECOMMENDATIONS) handler = callback },
+    sendToOtherAppWindows: (_sender, _channel, payload) => sent.push(payload),
+  }, { shallow: true, reuse: true, modules: { 'src/constants.js': constants, 'src/datastores/opentubex/protocol.js': protocol } })
+  setupDatastoreIpc({ datastoreRequests: { track: reply => reply } })
   const request = (action, data) => handler({ sender: {} }, { action, data })
   return { sent, reads, request }
 }
@@ -45,7 +43,7 @@ function setup() {
 const settle = () => new Promise(resolve => setImmediate(resolve))
 
 test('reads send their snapshot only when they or a failed read removed expired records', async () => {
-  const { sent, reads, request } = setup()
+  const { sent, reads, request } = await setup()
   const unchanged = request(DBActions.GENERAL.FIND)
   await settle()
   reads[0].succeed()
@@ -56,7 +54,7 @@ test('reads send their snapshot only when they or a failed read removed expired 
   await settle()
   reads[1].expire()
   reads[1].fail()
-  await assert.rejects(failed)
+  assert.ok((await failed).error)
   assert.equal(sent.length, 0)
 
   const retry = request(DBActions.GENERAL.FIND)
@@ -73,25 +71,25 @@ test('reads send their snapshot only when they or a failed read removed expired 
 })
 
 test('a read that started before a failed read removed records still sends them', async () => {
-  const { sent, reads, request } = setup()
+  const { sent, reads, request } = await setup()
   const first = request(DBActions.GENERAL.FIND)
   const second = request(DBActions.GENERAL.FIND)
   await settle()
   reads[0].expire()
   reads[0].fail()
-  await assert.rejects(first)
+  assert.ok((await first).error)
   reads[1].succeed()
   await second
   assert.equal(sent.length, 1)
 })
 
 test('recorded events, which hold only their record, leave a pending removal to the next read', async () => {
-  const { sent, reads, request } = setup()
+  const { sent, reads, request } = await setup()
   const failed = request(DBActions.GENERAL.FIND)
   await settle()
   reads[0].expire()
   reads[0].fail()
-  await assert.rejects(failed)
+  assert.ok((await failed).error)
 
   await request(DBActions.GENERAL.UPSERT, {})
   assert.deepEqual(sent.map(payload => payload.revision), [2])

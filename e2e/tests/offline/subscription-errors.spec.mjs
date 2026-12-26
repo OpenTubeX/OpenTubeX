@@ -1,5 +1,5 @@
 import { DBActions, IpcChannels } from '../../../src/constants.js'
-import { test, expect, goTo } from '../../helpers/app.mjs'
+import { test, expect, goTo, mainProfile } from '../../helpers/app.mjs'
 
 const channel = index => ({ id: `UC${String(index).padStart(22, '0')}`, name: `Channel ${index + 1}`, thumbnail: '' })
 
@@ -16,13 +16,7 @@ function seed(channels, settings = {}) {
       hideSubscriptionsCommunity: true,
       ...settings
     },
-    profiles: [{
-      _id: 'allChannels',
-      name: 'All Channels',
-      bgColor: '#000000',
-      textColor: '#FFFFFF',
-      subscriptions: channels
-    }]
+    profiles: [mainProfile(channels)]
   }
 }
 
@@ -83,8 +77,7 @@ test.describe('channels that fail once', () => {
   test('are retried after the other channels and not listed when the retry loads', async ({ page }) => {
     const failingId = channels[0].id.slice(2)
     const requests = []
-    let releaseRetry
-    const retryReleased = new Promise(resolve => { releaseRetry = resolve })
+    const { promise: retryReleased, resolve: releaseRetry } = Promise.withResolvers()
     await page.route('https://feeds.example/**', async route => {
       const url = route.request().url()
       requests.push(url)
@@ -182,16 +175,10 @@ test.describe('failed subscription cache load', () => {
         useRssFeeds: true,
         subscriptionGroups: [{ id: 'group', name: 'Group', channelIds: [channelId] }]
       },
-      profiles: [{
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [
-          { id: channelId, name: 'Channel A', thumbnail: '' },
-          { id: 'UCbbbbbbbbbbbbbbbbbbbbbb', name: 'Channel B', thumbnail: '' }
-        ]
-      }],
+      profiles: [mainProfile([
+        { id: channelId, name: 'Channel A', thumbnail: '' },
+        { id: 'UCbbbbbbbbbbbbbbbbbbbbbb', name: 'Channel B', thumbnail: '' }
+      ])],
       subscriptionCache: [{
         _id: channelId,
         videos: [{
@@ -219,8 +206,7 @@ test.describe('failed subscription cache load', () => {
           return original(event, request)
         })
       }, { channel: IpcChannels.DB_SUBSCRIPTION_CACHE, find: DBActions.GENERAL.FIND })
-      let releaseRefresh
-      const refreshReleased = new Promise(resolve => { releaseRefresh = resolve })
+      const { promise: refreshReleased, resolve: releaseRefresh } = Promise.withResolvers()
       await page.route('https://feeds.example/**', async route => {
         if (outcome === 'is cancelled') await refreshReleased
         await route.fulfill({ status: 404, body: 'Not found' }).catch(() => {})

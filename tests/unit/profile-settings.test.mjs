@@ -1,16 +1,10 @@
-import { DEFAULT_CHANNEL_AVATAR, UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, normalizeChannelAvatar, enrichSyncVideo, mergeIds as mergeSyncIds, videoToRemote as syncVideoToRemote } from '../../src/renderer/helpers/sync-history-merge.js'
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 
 import { MAIN_PROFILE_ID } from '../../src/constants.js'
 import * as profileSettings from '../../src/profileSettings.js'
-import * as subscriptionSync from '../../src/renderer/helpers/subscription-settings-sync.js'
-import * as playlistPreferencesSync from '../../src/renderer/helpers/playlist-preferences-sync.js'
-import { areSyncSettingValuesEqual, isListSetting, mergeSettingEntry, mergeSettingItemsEntry, mergeSettingListEntry, mergeProfileSettingsEntry, migrateLegacySyncedSettings, profileSettingTimesOf, resolveMergedThemeEntry } from '../../src/renderer/helpers/sync-settings-conflict.js'
-import * as settingPlaylistIds from '../../src/renderer/helpers/sync-setting-playlist-ids.js'
-import { isPlainObject } from '../../src/sharedUtils.js'
+import { loadModule } from '../helpers/load-module.mjs'
+import { loadSyncServer } from '../helpers/sync-server.mjs'
 
 const { collectProfileSettings, planProfileSettingsOf, profileIdFromSettingsId, profileSettingsId, profileSettingEditTimeId } = profileSettings
 
@@ -79,44 +73,7 @@ test('switching profiles shows each profile\'s own values and brings back the sh
   assert.deepEqual(settings.profileSettingsState.shared, {})
 })
 
-const source = await readFile(new URL('../../src/renderer/helpers/sync-server.js', import.meta.url), 'utf8')
-const context = vm.createContext({
-  DEFAULT_CHANNEL_AVATAR,
-  UNKNOWN_SYNC_UPLOADER_ID,
-  uploaderToLocal,
-  normalizeChannelAvatar,
-  enrichSyncVideo,
-  mergeSyncIds,
-  syncVideoToRemote,
-  ...subscriptionSync,
-  ...playlistPreferencesSync,
-  ...profileSettings,
-  isPlainObject,
-  DEFAULT_SETTINGS: {},
-  areSyncSettingValuesEqual,
-  mergeSettingEntry,
-  mergeSettingItemsEntry,
-  isListSetting,
-  ...settingPlaylistIds,
-  mergeSettingListEntry,
-  mergeProfileSettingsEntry,
-  profileSettingTimesOf,
-  migrateLegacySyncedSettings,
-  resolveMergedThemeEntry,
-  CUSTOM_THEMES_SYNC_KEY: 'customThemes',
-  normalizeCustomThemes: value => value,
-  getSyncableSettingKeys: () => ['hideComments'],
-  isSettingSyncEnabled: (settings, settingKey) => !settings.syncServerSettingsExcluded.includes(settingKey),
-  settingWritesSettled: () => null,
-  // Objects the sync context creates have another prototype.
-  syncedProfileSettings: (settings, isSynced) => profileSettings.syncedProfileSettingsOf(structuredClone(settings), isSynced),
-  withSharedSettings: operation => operation(),
-  deepCopy: structuredClone,
-})
-vm.runInContext(source
-  .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-  .replace(/^export \{[\s\S]*?\}\n/gm, '')
-  .replace(/^export (?=(async )?(function|class|const))/gm, ''), context)
+const context = await loadSyncServer({ DEFAULT_SETTINGS: {}, getSyncableSettingKeys: () => ['hideComments'] })
 
 /** A device with the main profile and `car`, whose own settings are `overrides` */
 function createDevice(overrides) {
@@ -144,7 +101,7 @@ function createDevice(overrides) {
         // Settings this device doesn't sync keep their own value.
         overrides[profileId] = {
           ...profileSettings.profileSettingsOf(overrides[profileId], key => !isSynced(key)),
-          ...context.syncedProfileSettings(payload.settings, isSynced),
+          ...profileSettings.syncedProfileSettingsOf(payload.settings, isSynced),
         }
       }
       return true
@@ -302,9 +259,9 @@ test('a profile setting this device stopped syncing keeps newer values of other 
     // This device got all three values through sync and never edited them.
     const client = createClient([{
       key: car,
-      value: { hideComments: false, changed: 'old', removed: 'old' },
+      value: { hideComments: false, hideLiveChat: 'old', hidePlaylists: 'old' },
       updatedAt: 10,
-      settingsUpdatedAt: { hideComments: 10, changed: 10, removed: 10 },
+      settingsUpdatedAt: { hideComments: 10, hideLiveChat: 10, hidePlaylists: 10 },
     }])
     const device = createDevice({})
     const { settings } = device.state
@@ -312,23 +269,23 @@ test('a profile setting this device stopped syncing keeps newer values of other 
 
     // It goes back to a version that doesn't know two of them, and the car
     // profile hides comments there. Meanwhile, another device edits both.
-    settings.syncServerSettingsExcluded.push('changed', 'removed')
-    settings.profileSettingsState.overrides.car = { hideComments: true, changed: 'old', removed: 'old' }
+    settings.syncServerSettingsExcluded.push('hideLiveChat', 'hidePlaylists')
+    settings.profileSettingsState.overrides.car = { hideComments: true, hideLiveChat: 'old', hidePlaylists: 'old' }
     Object.assign(settings.syncServerSettingUpdatedAt, { [car]: 30, [profileSettingEditTimeId(car, 'hideComments')]: 30 })
     client.entries = client.entries.map(entry => entry.key !== car
       ? entry
-      : { ...entry, value: { hideComments: false, changed: 'new' }, updatedAt: 20, settingsUpdatedAt: { hideComments: 10, changed: 20, removed: 20 } })
+      : { ...entry, value: { hideComments: false, hideLiveChat: 'new' }, updatedAt: 20, settingsUpdatedAt: { hideComments: 10, hideLiveChat: 20, hidePlaylists: 20 } })
     snapshot = json(await context.syncSettings(client, device, snapshot))
     snapshot = json(await context.syncSettings(client, device, snapshot))
     if (!keepsBaseline) {
-      delete snapshot[car].value.changed
-      delete snapshot[car].value.removed
+      delete snapshot[car].value.hideLiveChat
+      delete snapshot[car].value.hidePlaylists
     }
 
     settings.syncServerSettingsExcluded.splice(-2)
     await context.syncSettings(client, device, snapshot)
-    assert.deepEqual(json(client.entries.find(entry => entry.key === car).value), { changed: 'new', hideComments: true })
-    assert.deepEqual(json(settings.profileSettingsState.overrides.car), { changed: 'new', hideComments: true })
+    assert.deepEqual(json(client.entries.find(entry => entry.key === car).value), { hideLiveChat: 'new', hideComments: true })
+    assert.deepEqual(json(settings.profileSettingsState.overrides.car), { hideLiveChat: 'new', hideComments: true })
   }
 })
 
@@ -454,41 +411,16 @@ test('sync keeps a shared setting that another window edited and this one hasn\'
   assert.deepEqual(applied, [])
 })
 
-const settingsSource = await readFile(new URL('../../src/renderer/store/modules/settings.js', import.meta.url), 'utf8')
-/** The source of settings.js from `start` up to `end`, which must both be in it */
-const between = (start, end) => {
-  const from = settingsSource.indexOf(start)
-  const to = settingsSource.indexOf(end, from)
-  assert.ok(from !== -1 && to !== -1, `settings.js no longer contains ${from === -1 ? start : end}`)
-  return settingsSource.slice(from, to)
-}
+const loadSettings = stand => loadModule('src/renderer/store/modules/settings.js', stand)
 
 test('a saved edit of a profile setting keeps the optimistic edits still saving', async () => {
-  const { createSettingUpdateQueue, createSettingWriteTracker } = await import('../../src/renderer/helpers/settingUpdateQueue.js')
   const id = profileSettingsId('car')
   const saved = new Map([[id, {}]])
   const releases = []
-  const overrides = { car: {} }
   const editedParts = []
   let unreadable = false
   let unwritable = false
-  // Objects from the other context have another prototype.
-  const isPlainObject = value => value !== null && typeof value === 'object' && !Array.isArray(value)
-  const mutations = vm.runInNewContext(`({${between('  setProfileOwnSettings: (state', '  // Takes a plan from')}})`, {
-    isPlainObject,
-    ownSettingsOf: profileSettings.ownSettingsOf,
-    withPendingProfileEdits: (...args) => region.withPendingProfileEdits(...args),
-  })
-  const state = { quickSettings: ['shared'], profileSettingsState: { overrides } }
-  const commit = (type, payload) => mutations[type](state, payload)
-  const settingWrites = createSettingWriteTracker(async key => structuredClone(saved.get(key)))
-  const region = vm.runInNewContext(`${between('function saveProfileSettingValue(', '/** Mutations that can change which settings show')}
-({ updateProfileSetting, withPendingProfileEdits })`, {
-    ...profileSettings,
-    state,
-    isPlainObject,
-    createSettingUpdateQueue,
-    settingWrites,
+  const settings = await loadSettings({
     withLock: (_name, run) => run(),
     saveSettingEdit: (_commit, _id, save, _editedAt, parts) => {
       editedParts.push(...parts)
@@ -508,8 +440,12 @@ test('a saved edit of a profile setting keeps the optimistic edits still saving'
         }))
       },
     },
-    console,
   })
+  const { settingWrites, state, updateProfileSetting } = settings
+  const overrides = { car: {} }
+  state.quickSettings = ['shared']
+  state.profileSettingsState = { overrides }
+  const commit = (type, payload) => settings.default.mutations[type](state, payload)
   // Waits until `edit` starts its save, and fails if it settles before.
   const untilSaving = async edit => {
     let settled = false
@@ -521,61 +457,61 @@ test('a saved edit of a profile setting keeps the optimistic edits still saving'
   }
 
   // Add A, then add B while A saves, like the quick settings customizer.
-  const first = region.updateProfileSetting(commit, 'car', 'quickSettings', ['a'], true)
+  const first = updateProfileSetting(commit, 'car', 'quickSettings', ['a'], true)
   await untilSaving(first)
-  const second = region.updateProfileSetting(commit, 'car', 'quickSettings', ['a', 'b'], true)
+  const second = updateProfileSetting(commit, 'car', 'quickSettings', ['a', 'b'], true)
   releases.shift()()
   await first
-  assert.deepEqual(JSON.parse(JSON.stringify(overrides.car.quickSettings)), ['a', 'b'])
+  assert.deepEqual(overrides.car.quickSettings, ['a', 'b'])
   await untilSaving(second)
   releases.shift()()
   await second
-  assert.deepEqual(JSON.parse(JSON.stringify([saved.get(id), overrides.car])), [{ quickSettings: ['a', 'b'] }, { quickSettings: ['a', 'b'] }])
+  assert.deepEqual([saved.get(id), overrides.car], [{ quickSettings: ['a', 'b'] }, { quickSettings: ['a', 'b'] }])
 
   // Setting the shared value saves no own value, so the profile follows later shared changes.
-  const third = region.updateProfileSetting(commit, 'car', 'quickSettings', ['shared'], true)
+  const third = updateProfileSetting(commit, 'car', 'quickSettings', ['shared'], true)
   await untilSaving(third)
   releases.shift()()
   assert.equal(await third, true)
-  assert.deepEqual(JSON.parse(JSON.stringify([saved.get(id), overrides.car])), [{}, {}])
+  assert.deepEqual([saved.get(id), overrides.car], [{}, {}])
   // Each edit, also back to the shared value, saves when it edited the setting, for sync.
   assert.deepEqual(editedParts, Array(3).fill(profileSettingEditTimeId(id, 'quickSettings')))
 
   // A failed edit shows the saved value again, also when the settings can't be read to restore it.
   unreadable = true
-  assert.equal(await region.updateProfileSetting(commit, 'car', 'quickSettings', ['c'], true), false)
-  assert.deepEqual(JSON.parse(JSON.stringify(overrides.car)), {})
+  assert.equal(await updateProfileSetting(commit, 'car', 'quickSettings', ['c'], true), false)
+  assert.deepEqual(overrides.car, {})
 
   // Another window saves the profile's settings right after this one's edit
   // saved. They show once the edit finishes.
   unreadable = false
-  const fourth = region.updateProfileSetting(commit, 'car', 'quickSettings', ['d'], true)
+  const fourth = updateProfileSetting(commit, 'car', 'quickSettings', ['d'], true)
   await untilSaving(fourth)
   settingWrites.savedElsewhere(id, settings => commit('setProfileOwnSettings', { profileId: 'car', settings }))
   releases.shift()()
   saved.set(id, { quickSettings: ['e'] })
   assert.equal(await fourth, true)
-  assert.deepEqual(JSON.parse(JSON.stringify(overrides.car)), { quickSettings: ['e'] })
+  assert.deepEqual(overrides.car, { quickSettings: ['e'] })
 
   // An edit the next one replaced before it saved confirms no value, so when
   // the next one fails, the last saved value shows again.
   unwritable = true
   unreadable = true
-  const skipped = region.updateProfileSetting(commit, 'car', 'quickSettings', ['f'], true)
-  const failed = region.updateProfileSetting(commit, 'car', 'quickSettings', ['g'], true)
+  const skipped = updateProfileSetting(commit, 'car', 'quickSettings', ['f'], true)
+  const failed = updateProfileSetting(commit, 'car', 'quickSettings', ['g'], true)
   assert.deepEqual(await Promise.all([skipped, failed]), [true, false])
-  assert.deepEqual(JSON.parse(JSON.stringify(overrides.car)), { quickSettings: ['e'] })
+  assert.deepEqual(overrides.car, { quickSettings: ['e'] })
 
   // Going back to the shared value of a list converted from a former setting
   // also removes that setting, so it doesn't bring the list back.
   unwritable = false
   unreadable = false
   saved.set(id, { compactMobileMiniPlayer: true })
-  const reset = region.updateProfileSetting(commit, 'car', 'phoneMiniPlayerControls', undefined)
+  const reset = updateProfileSetting(commit, 'car', 'phoneMiniPlayerControls', undefined)
   await untilSaving(reset)
   releases.shift()()
   assert.equal(await reset, true)
-  assert.deepEqual(JSON.parse(JSON.stringify(saved.get(id))), {})
+  assert.deepEqual(saved.get(id), {})
 })
 
 test('sync saves a profile\'s own settings only if none was edited since it read them', async () => {
@@ -585,13 +521,7 @@ test('sync saves a profile\'s own settings only if none was edited since it read
   // 35 and off again at 40 before the sync saved.
   const saved = new Map([[id, { hideLiveChat: false }], ['syncServerSettingUpdatedAt', { [id]: 40, [hideLiveChat]: 40 }]])
   const committed = []
-  const { saveSyncedProfileSettings } = vm.runInNewContext(`({${between('  saveSyncedProfileSettings: (', '  resetSettingToDefault:')}})`, {
-    ...profileSettings,
-    isPlainObject,
-    isProfileSpecificSetting: () => true,
-    syncedProfileSettings: profileSettings.syncedProfileSettingsOf,
-    settingWrites: { track: (_id, run) => run() },
-    runLockedSettingUpdate: (_id, run) => run().then(() => true),
+  const { default: { actions: { saveSyncedProfileSettings } } } = await loadSettings({
     profileExists: async () => true,
     readSavedSettingEditTimes: async () => structuredClone(saved.get('syncServerSettingUpdatedAt')),
     DBSettingHandlers: {
@@ -605,30 +535,20 @@ test('sync saves a profile\'s own settings only if none was edited since it read
   })
 
   assert.equal(await save({ [id]: 10, [hideLiveChat]: 10 }), false)
-  assert.deepEqual(JSON.parse(JSON.stringify(saved.get(id))), { hideLiveChat: false })
+  assert.deepEqual(saved.get(id), { hideLiveChat: false })
   assert.deepEqual(committed, [])
 
   assert.equal(await save({ [id]: 40, [hideLiveChat]: 40 }), true)
-  assert.deepEqual(JSON.parse(JSON.stringify(saved.get(id))), { hideLiveChat: true })
+  assert.deepEqual(saved.get(id), { hideLiveChat: true })
 })
 
 test('sync and restored backups keep a profile\'s saved settings that only a newer version knows', async () => {
   const id = profileSettingsId('car')
-  const original = { hideComments: false, uiScale: 150, newerSetting: 'car' }
+  const original = { hideComments: false, scrollSpeed: 150, newerSetting: 'car' }
   const saved = new Map([[id, original]])
   const committed = []
-  const isProfileSpecificSetting = key => key !== 'newerSetting'
   const isSynced = key => key === 'hideComments'
-  const actions = vm.runInNewContext(`({${between('  restoreProfileSettings: (', '  resetSettingToDefault:')}})`, {
-    ...profileSettings,
-    isPlainObject,
-    isProfileSpecificSetting,
-    sanitizeProfileSettings: settings => profileSettings.profileSettingsOf(settings, isProfileSpecificSetting),
-    syncedProfileSettings: (settings, isSynced) => (
-      profileSettings.syncedProfileSettingsOf(settings, key => isProfileSpecificSetting(key) && isSynced(key))
-    ),
-    settingWrites: { track: (_id, run) => run() },
-    runLockedSettingUpdate: (_id, run) => run().then(() => true),
+  const { default: { actions } } = await loadSettings({
     profileExists: async () => true,
     readSavedSettingEditTimes: async () => ({}),
     saveSettingEdit: (_commit, _id, save) => save(),
@@ -641,14 +561,14 @@ test('sync and restored backups keep a profile\'s saved settings that only a new
 
   // The synced settings also hold settings this device doesn't sync.
   assert.equal(await actions.saveSyncedProfileSettings({ commit }, {
-    profileId: 'car', settings: { hideComments: true, uiScale: 80, newerSetting: 'synced' }, previous: { hideComments: false }, updatedAt: {}, isSynced,
+    profileId: 'car', settings: { hideComments: true, scrollSpeed: 80, newerSetting: 'synced' }, previous: { hideComments: false }, updatedAt: {}, isSynced,
   }), true)
-  assert.deepEqual(JSON.parse(JSON.stringify(saved.get(id))), { hideComments: true, uiScale: 150, newerSetting: 'car' })
+  assert.deepEqual(saved.get(id), { hideComments: true, scrollSpeed: 150, newerSetting: 'car' })
 
   // A backup replaces every setting this version knows.
   assert.equal(await actions.restoreProfileSettings({ commit }, { profileId: 'car', settings: { hideLiveChat: true, newerSetting: 'backup' } }), true)
-  assert.deepEqual(JSON.parse(JSON.stringify(saved.get(id))), { hideLiveChat: true, newerSetting: 'car' })
-  assert.deepEqual(JSON.parse(JSON.stringify(committed.at(-1))), { hideLiveChat: true, newerSetting: 'car' })
+  assert.deepEqual(saved.get(id), { hideLiveChat: true, newerSetting: 'car' })
+  assert.deepEqual(committed.at(-1), { hideLiveChat: true, newerSetting: 'car' })
 
   // Turning the profile's own settings off on another device drops them all.
   assert.equal(await actions.saveSyncedProfileSettings({ commit }, {
@@ -658,39 +578,26 @@ test('sync and restored backups keep a profile\'s saved settings that only a new
 })
 
 test('a failed shared write of a setting the active profile replaces keeps the previous shared value', async () => {
-  const { createOptimisticSettingUpdater, createSettingWriteTracker } = await import('../../src/renderer/helpers/settingUpdateQueue.js')
   // The car profile shows its own order while the shared one is kept aside.
   const settings = { quickSettings: ['car'], profileSettingsState: { applied: 'car', shared: { quickSettings: ['shared'] } } }
-  const { updateOrderedSetting } = vm.runInNewContext(`${between('function updateOrderedSetting(', 'const editSavedSetting')}
-({ updateOrderedSetting })`, {
-    ...profileSettings,
-    isPlainObject,
+  const { updateOrderedSetting } = await loadSettings({
     // Sync and imports save the shared settings, see `withSharedSettings`.
     settingTarget: () => null,
-    updateOptimisticSetting: createOptimisticSettingUpdater(),
-    settingWrites: createSettingWriteTracker(async () => undefined),
-    defaultMutationId: settingId => `set${settingId}`,
     saveSettingEdit: async () => { throw new Error('The datastore is unavailable') },
     console: { error() {} },
   })
   // Like `set<Setting>` mutations, see `assignSharedSetting`.
   const commit = (_type, value) => { settings.profileSettingsState.shared.quickSettings = value }
   assert.equal(await updateOrderedSetting(commit, settings, 'quickSettings', ['synced']), false)
-  assert.deepEqual(JSON.parse(JSON.stringify(settings)), {
+  assert.deepEqual(settings, {
     quickSettings: ['car'], profileSettingsState: { applied: 'car', shared: { quickSettings: ['shared'] } },
   })
 })
 
-test('replacing the active profile\'s own settings with others of the same value tracks the new shared values', () => {
+test('replacing the active profile\'s own settings with others of the same value tracks the new shared values', async () => {
   const sideEffects = []
-  const { applyActiveProfileSettings } = vm.runInNewContext(`${between('function applyActiveProfileSettings(', '/**\n * Runs what a setting does')}
-({ applyActiveProfileSettings })`, {
-    ...profileSettings,
-    isPlainObject,
+  const { applyActiveProfileSettings } = await loadSettings({
     applySettingSideEffects: (_store, settingId) => sideEffects.push(settingId),
-    canHaveOwnSettings: () => true,
-    process: { env: {} },
-    planProfileSettings: (settings, target) => planProfileSettingsOf(settings, target, () => true),
   })
   const settings = { hideComments: false, hideLiveChat: false, profileSettingsState: { applied: null, shared: {}, overrides: { car: { hideComments: false } } } }
   const store = {

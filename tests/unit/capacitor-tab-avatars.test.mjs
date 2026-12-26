@@ -3,6 +3,7 @@ import test from 'node:test'
 import { Capacitor } from '@capacitor/core'
 import { reactive } from 'vue'
 import { createFilesystem, filesystemPluginHeader } from '../helpers/capacitor-filesystem.mjs'
+import { stubGlobals } from '../helpers/globals.mjs'
 
 globalThis.androidBridge = {}
 Capacitor.PluginHeaders = [filesystemPluginHeader]
@@ -28,7 +29,7 @@ function setup(t, filesystem = createFilesystem()) {
     return filesystem.call(method, options)
   })
   const drawImage = t.mock.fn()
-  const globals = {
+  stubGlobals(t, {
     Image: class {
       naturalWidth = 900
       naturalHeight = 900
@@ -40,12 +41,8 @@ function setup(t, filesystem = createFilesystem()) {
         toDataURL(type) { return `data:${type};base64,${this.width}x${this.height}` },
       }),
     },
-  }
-  for (const [name, value] of Object.entries(globals)) {
-    Object.defineProperty(globalThis, name, { configurable: true, value })
-  }
+  })
   t.after(() => {
-    for (const name of Object.keys(globals)) delete globalThis[name]
     if (originalNative === undefined) delete process.env.IS_CAPACITOR
     else process.env.IS_CAPACITOR = originalNative
   })

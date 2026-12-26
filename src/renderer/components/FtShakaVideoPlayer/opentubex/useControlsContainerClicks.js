@@ -1,5 +1,5 @@
 import { FULLSCREEN_DOCK_HEADER_SELECTOR } from './useFullscreenDocks'
-import { isMobilePlayer } from './useMobileFullscreenGestures'
+import { isMobilePlayer } from '../../../helpers/mobilePlayer'
 
 /**
  * Clicks and double clicks on the video and its controls: resetting the playback rate, and which of them may enter or leave full screen.

@@ -131,36 +131,6 @@ export function buildVTTFileLocally(storyboard, videoLengthSeconds) {
 }
 
 /**
- * @param {{ startSeconds: number, endSeconds: number, title: string }[]} chapters
- */
-export function buildChaptersVttFile(chapters) {
-  const blocks = ['WEBVTT']
-
-  for (const chapter of chapters) {
-    blocks.push(`\
-${secondsToVttTimestamp(chapter.startSeconds)} --> ${secondsToVttTimestamp(chapter.endSeconds)}
-${chapter.title.trim()}`)
-  }
-
-  return blocks.join('\n\n') + '\n'
-}
-
-/**
- * @param {number} seconds
- */
-function secondsToVttTimestamp(seconds) {
-  const formattedHours = Math.trunc(seconds / 3600).toFixed(0).padStart(2, '0')
-  seconds %= 3600
-
-  const formattedMinutes = Math.trunc(seconds / 60).toFixed(0).padStart(2, '0')
-  seconds %= 60
-
-  const formattedSeconds = seconds.toFixed(3).padStart(6, '0')
-
-  return `${formattedHours}:${formattedMinutes}:${formattedSeconds}`
-}
-
-/**
  * Builds a maximum-quality thumbnail URL for a video, honouring the current backend
  * and the user's thumbnail preference. Handy for toasts that reference a single
  * video by id. Returns null when thumbnails are hidden, so callers can omit the

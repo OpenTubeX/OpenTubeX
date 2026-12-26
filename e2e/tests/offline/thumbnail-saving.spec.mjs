@@ -3,7 +3,7 @@ import { readdir, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
-import { abortUnmockedRequest, test, expect, goTo } from '../../helpers/app.mjs'
+import { abortUnmockedRequest, test, expect, goTo, mainProfile } from '../../helpers/app.mjs'
 import { IpcChannels } from '../../../src/constants.js'
 
 const HOUR = 3_600_000
@@ -57,13 +57,7 @@ function createSeed(folder, settings = {}) {
         [CHANNEL_ID]: { template: 'none', saveThumbnail: true, includeVideos: true, enabledAt: now - 2 * HOUR }
       })
     },
-    profiles: [{
-      _id: 'allChannels',
-      name: 'All Channels',
-      bgColor: '#000000',
-      textColor: '#FFFFFF',
-      subscriptions: [{ id: CHANNEL_ID, name: 'Channel 0', thumbnail: '' }]
-    }],
+    profiles: [mainProfile([{ id: CHANNEL_ID, name: 'Channel 0', thumbnail: '' }])],
     subscriptionCache: [{
       _id: CHANNEL_ID,
       videos: [{

@@ -98,15 +98,6 @@ Improvements
 - Read the guide.`)
 })
 
-test('release note cleanup stays within the WinGet schema limit', () => {
-  const bullet = '- A complete release note.\n'
-  const notes = cleanReleaseNotes(`## Highlights\n\n${bullet.repeat(500)}`)
-
-  assert(notes.length <= 10_000)
-  assert.match(notes, /- A complete release note\.$/)
-  assert(!notes.includes(bullet.repeat(500).trimEnd()))
-})
-
 test('release note cleanup keeps long single lines well formed', () => {
   const notes = cleanReleaseNotes(`## Highlights\n\na${'🙂'.repeat(6_000)}`)
 
@@ -115,13 +106,14 @@ test('release note cleanup keeps long single lines well formed', () => {
   assert(notes.isWellFormed())
 })
 
-test('manifest preparation applies release metadata and validates installers', (context) => {
+/** Prepares the manifest of a release and returns the result and the written files. */
+function prepare(t, { installer = installerManifest(), body = '## Fixed bugs\n\n- Fixed a bug.', topics = ['privacy'] }) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'winget-manifest-test-'))
-  context.after(() => fs.rmSync(directory, { recursive: true }))
-
-  fs.writeFileSync(path.join(directory, 'OpenTubeX.OpenTubeX.installer.yaml'), installerManifest())
-  fs.writeFileSync(path.join(directory, 'OpenTubeX.OpenTubeX.locale.en-US.yaml'), localeManifest())
-  fs.writeFileSync(path.join(directory, 'OpenTubeX.OpenTubeX.yaml'), `PackageIdentifier: OpenTubeX.OpenTubeX
+  t.after(() => fs.rmSync(directory, { recursive: true }))
+  const file = name => path.join(directory, `OpenTubeX.OpenTubeX${name}.yaml`)
+  fs.writeFileSync(file('.installer'), installer)
+  fs.writeFileSync(file('.locale.en-US'), localeManifest())
+  fs.writeFileSync(file(''), `PackageIdentifier: OpenTubeX.OpenTubeX
 PackageVersion: ${VERSION}
 ManifestType: version
 ManifestVersion: 1.28.0
@@ -131,14 +123,20 @@ ManifestVersion: 1.28.0
     manifestDirectory: directory,
     release: {
       assets: [asset('x64', 'a'), asset('arm64', 'b')],
-      body: `## Fixed bugs\n\n- Fixed a bug.\n- Fixed the \`<video>\` element, <kbd>&lt;</kbd>, and <kbd>&gt;</kbd>.\n\n<img alt="image" src="bug.png">\n\n${'- Additional release note.\n'.repeat(700)}`,
+      body,
       html_url: `https://github.com/OpenTubeX/OpenTubeX/releases/tag/v${VERSION}-beta`,
       published_at: '2026-08-27T10:00:00Z',
       tag_name: `v${VERSION}-beta`,
     },
-    topics: {
-      names: ['youtube', 'privacy', 'electron'],
-    },
+    topics: { names: topics },
+  })
+  return { result, installer: fs.readFileSync(file('.installer'), 'utf8'), locale: fs.readFileSync(file('.locale.en-US'), 'utf8') }
+}
+
+test('manifest preparation applies release metadata and validates installers', t => {
+  const { result, installer, locale } = prepare(t, {
+    body: `## Fixed bugs\n\n- Fixed a bug.\n- Fixed the \`<video>\` element, <kbd>&lt;</kbd>, and <kbd>&gt;</kbd>.\n\n<img alt="image" src="bug.png">\n\n${'- Additional release note.\n'.repeat(700)}`,
+    topics: ['youtube', 'privacy', 'electron'],
   })
 
   assert.deepEqual(result.tags, ['electron', 'privacy', 'youtube'])
@@ -148,9 +146,6 @@ ManifestVersion: 1.28.0
   assert.match(result.releaseNotes, /- Additional release note\.$/)
   assert(!result.releaseNotes.includes('<img'))
 
-  const installer = fs.readFileSync(path.join(directory, 'OpenTubeX.OpenTubeX.installer.yaml'), 'utf8')
-  const locale = fs.readFileSync(path.join(directory, 'OpenTubeX.OpenTubeX.locale.en-US.yaml'), 'utf8')
-
   assert.match(installer, /^ReleaseDate: 2026-08-27$/m)
   assert.match(installer, /^- DisplayName: OpenTubeX 1\.2\.3$/m)
   assert(installer.includes(`\nInstallers:\n${scopedInstallers()}\nManifestType: installer\n`))
@@ -159,78 +154,32 @@ ManifestVersion: 1.28.0
   assert.match(locale, new RegExp(`ReleaseNotesUrl: https://github.com/OpenTubeX/OpenTubeX/releases/tag/v${VERSION}-beta`))
 })
 
-test('manifest preparation limits repository topics to sixteen unique tags', (context) => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'winget-manifest-test-'))
-  context.after(() => fs.rmSync(directory, { recursive: true }))
-
-  fs.writeFileSync(path.join(directory, 'OpenTubeX.OpenTubeX.installer.yaml'), installerManifest())
-  fs.writeFileSync(path.join(directory, 'OpenTubeX.OpenTubeX.locale.en-US.yaml'), localeManifest())
-  fs.writeFileSync(path.join(directory, 'OpenTubeX.OpenTubeX.yaml'), `PackageIdentifier: OpenTubeX.OpenTubeX
-PackageVersion: ${VERSION}
-`)
-
+test('manifest preparation limits repository topics to sixteen unique tags', t => {
   const topics = ['privacy', 'privacy', 'subscriptions', 'video', 'videos', 'youtube',
     'electron', 'private-youtube', 'sponsorblock', 'tabbed-browsing', 'tabs',
     'youtube-client', 'cross-platform', 'youtube-player', 'ad-free', 'android',
     'capacitor', 'ios', 'yt-dlp']
-  const result = prepareManifest({
-    manifestDirectory: directory,
-    release: {
-      assets: [asset('x64', 'a'), asset('arm64', 'b')],
-      body: '## Fixed bugs\n\n- Fixed a bug.',
-      html_url: `https://github.com/OpenTubeX/OpenTubeX/releases/tag/v${VERSION}-beta`,
-      published_at: '2026-08-27T10:00:00Z',
-      tag_name: `v${VERSION}-beta`,
-    },
-    topics: { names: topics },
-  })
+  const { result, locale } = prepare(t, { topics })
 
   assert.equal(result.tags.length, 16)
   assert(result.tags.includes('privacy'))
   assert(result.tags.includes('capacitor'))
   assert(!result.tags.includes('ios'))
   assert(!result.tags.includes('yt-dlp'))
-  const locale = fs.readFileSync(path.join(directory, 'OpenTubeX.OpenTubeX.locale.en-US.yaml'), 'utf8')
   const tagBlock = locale.split('Tags:\n')[1].split('\nReleaseNotes:')[0]
   assert.equal(tagBlock.split('\n').length, 16)
 })
 
-function prepareInstallerManifest (installer) {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'winget-manifest-test-'))
-
-  try {
-    fs.writeFileSync(path.join(directory, 'OpenTubeX.OpenTubeX.installer.yaml'), installer)
-    fs.writeFileSync(path.join(directory, 'OpenTubeX.OpenTubeX.locale.en-US.yaml'), localeManifest())
-    fs.writeFileSync(path.join(directory, 'OpenTubeX.OpenTubeX.yaml'), `PackageIdentifier: OpenTubeX.OpenTubeX
-PackageVersion: ${VERSION}
-`)
-
-    return prepareManifest({
-      manifestDirectory: directory,
-      release: {
-        assets: [asset('x64', 'a'), asset('arm64', 'b')],
-        body: '## Fixed bugs\n\n- Fixed a bug.',
-        html_url: `https://github.com/OpenTubeX/OpenTubeX/releases/tag/v${VERSION}-beta`,
-        published_at: '2026-08-27T10:00:00Z',
-        tag_name: `v${VERSION}-beta`,
-      },
-      topics: { names: ['privacy'] },
-    })
-  } finally {
-    fs.rmSync(directory, { recursive: true })
-  }
-}
-
-test('manifest preparation rejects a missing installer architecture', () => {
+test('manifest preparation rejects a missing installer architecture', t => {
   assert.throws(
-    () => prepareInstallerManifest(installerManifest().replace(/- Architecture: arm64\n[^]*?(?=\nManifestType:)/, '')),
+    () => prepare(t, { installer: installerManifest().replace(/- Architecture: arm64\n[^]*?(?=\nManifestType:)/, '') }),
     /Expected four installer entries/
   )
 })
 
-test('manifest preparation rejects installers that already have scopes', () => {
+test('manifest preparation rejects installers that already have scopes', t => {
   assert.throws(
-    () => prepareInstallerManifest(installerManifest().replace(/(?<=\nInstallers:\n)[^]*?(?=\nManifestType:)/, scopedInstallers())),
+    () => prepare(t, { installer: installerManifest().replace(/(?<=\nInstallers:\n)[^]*?(?=\nManifestType:)/, scopedInstallers()) }),
     /already have a scope or installer switches/
   )
 })

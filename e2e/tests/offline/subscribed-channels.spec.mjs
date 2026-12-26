@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { gunzipSync } from 'node:zlib'
 
-import { test, expect, expectProfileDropdownSettled, goTo, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, expectProfileDropdownSettled, goTo, readDatastore, mainProfile } from '../../helpers/app.mjs'
 import { mockUnplayableWatchPage } from '../../helpers/watch.mjs'
 
 test.use({
@@ -10,16 +10,10 @@ test.use({
       unsubscriptionPopupStatus: true
     },
     profiles: [
-      {
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [
-          { id: 'UCaaaaaaaaaaaaaaaaaaaaaa', name: 'Alpha Channel', thumbnail: '' },
-          { id: 'UCbbbbbbbbbbbbbbbbbbbbbb', name: 'Beta Channel', thumbnail: '' }
-        ]
-      },
+      mainProfile([
+        { id: 'UCaaaaaaaaaaaaaaaaaaaaaa', name: 'Alpha Channel', thumbnail: '' },
+        { id: 'UCbbbbbbbbbbbbbbbbbbbbbb', name: 'Beta Channel', thumbnail: '' }
+      ]),
       // Enough profiles for the settings popover's profile chips to scroll
       ...Array.from({ length: 30 }, (_, index) => ({
         _id: `profile-${index}`,
@@ -248,12 +242,10 @@ test.describe('subscribed channels', () => {
     await dropdown.getByRole('checkbox', { name: 'Profile 1', exact: true }).click()
 
     await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'profiles')
-      const records = contents.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))
-      const latestProfiles = new Map(records.map(record => [record._id, record]))
+      const records = readDatastore(app.userDataDir, 'profiles')
       return ['allChannels', 'profile-0', 'profile-1'].map(profileId => {
         // Keep polling until the channel is saved to the newly selected profile.
-        const subscription = latestProfiles.get(profileId)?.subscriptions
+        const subscription = records.find(profile => profile._id === profileId)?.subscriptions
           .find(channel => channel.id === 'UCaaaaaaaaaaaaaaaaaaaaaa')
         return {
           dailyVideoLimit: subscription?.dailyVideoLimit,
@@ -311,12 +303,8 @@ test.describe('subscribed channels', () => {
     await expect(alpha).toHaveCount(0)
     await expect(page.getByText('1 channel(s) found.')).toBeVisible()
 
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'profiles')
-      const records = contents.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))
-      const main = records.filter((record) => record._id === 'allChannels').at(-1)
-      return main.subscriptions.map((channel) => channel.name)
-    }).toEqual(['Beta Channel'])
+    await expect.poll(() => readDatastore(app.userDataDir, 'profiles').find(record => record._id === 'allChannels')
+      .subscriptions.map(channel => channel.name)).toEqual(['Beta Channel'])
 
     ;({ page } = await app.relaunch())
     await goTo(page, 'subscribedchannels')
@@ -340,10 +328,7 @@ test.describe('subscribed channels', () => {
     await input.press('ControlOrMeta+V')
     await expect(page.locator('#subscribedChannelsList .channelName')).toHaveText(['Alpha Channel', 'Beta Channel', 'GLITCH'])
     await expect(input).toHaveValue('')
-    await expect.poll(() => {
-      const records = readDatastore(app.userDataDir, 'profiles').trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-      return records.filter(record => record._id === 'allChannels').at(-1).subscriptions.map(channel => channel.id)
-    }).toContain('UCn_FAXem2-e3HQvmK-mOH4g')
+    await expect.poll(() => readDatastore(app.userDataDir, 'profiles').find(record => record._id === 'allChannels').subscriptions.map(channel => channel.id)).toContain('UCn_FAXem2-e3HQvmK-mOH4g')
 
     await input.fill('https://www.youtube.com/channel/UCn_FAXem2-e3HQvmK-mOH4g')
     await input.press('Enter')

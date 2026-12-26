@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { memoryStorage } from '../helpers/globals.mjs'
 import { loadModule } from '../helpers/load-module.mjs'
 
 const loadSyncServerActions = async stand => (await loadModule('src/renderer/store/modules/sync-server.js', stand, { shallow: true })).default.actions
 
 async function check(native, saved) {
   const storage = new Map(saved === undefined ? [] : [['opentubex-installation-marker', saved]])
-  const localStorage = { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) }
+  const localStorage = memoryStorage(storage)
   const { checkAndroidAppDataRestore } = await loadModule('src/renderer/helpers/androidStorage.js', {
     localStorage,
     AndroidStorage: { getInstallationMarker: async () => ({ marker: native }) },
@@ -81,8 +82,7 @@ test('restored sync settings sign out and leave the old installation its device 
 })
 
 test('live sync waits for the restored-data sign-out before it uses the token', async () => {
-  let releaseHold
-  const hold = new Promise(resolve => { releaseHold = resolve })
+  const { promise: hold, resolve: releaseHold } = Promise.withResolvers()
   const tokens = []
   const { startSyncServerLive } = await loadSyncServerActions({
     whenSyncServerUnheld: () => hold,

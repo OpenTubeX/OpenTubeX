@@ -2,6 +2,7 @@ import { test, expect, goTo, setWindowSize, expectScrollAtRenderedEnd, readDatas
 import { DEMO_MEDIA_URL, DEMO_MEDIA_MIME_TYPE } from '../../helpers/media.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { invidiousVideo } from '../../helpers/invidious.mjs'
 
 test.use({
   seed: {
@@ -263,9 +264,7 @@ test('phones pick casting protocols and devices from the context menu sheet', as
 test('FCast casts from the shared device list without subtitles and blocks the other protocols', async ({ app, page }) => {
   const watch = await openCastVideo(app, page)
   await mockDlna(app)
-  await page.evaluate(async () => {
-    await window.$store.dispatch('updateCastProtocols', ['googleCast', 'fcast', 'dlna'])
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateCastProtocols', ['googleCast', 'fcast', 'dlna']) })
   await selectLocalEnglishCaption(page, watch)
   await watch.evaluate(vm => { vm.$refs.player.setCurrentTime(5); vm.$refs.player.play() })
   const castButton = page.locator('.castControl > button')
@@ -300,9 +299,7 @@ test('FCast alone uses the casting button with FCast labels', async ({ app, page
     ipcMain.removeHandler('cast-discover')
     ipcMain.handle('cast-discover', () => [])
   })
-  await page.evaluate(async () => {
-    await window.$store.dispatch('updateCastProtocols', ['fcast'])
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateCastProtocols', ['fcast']) })
   const castButton = page.locator('.videoOptions .fcastControl > button')
   await expect(castButton).toHaveAttribute('title', 'Cast to an FCast receiver')
   await castButton.click()
@@ -530,34 +527,16 @@ test('casts from the current Invidious instance without a saved default', async 
   await mockPlayableWatchPage(app, page)
   const instanceUrl = 'https://invidious.test'
   await page.route(`${instanceUrl}/api/v1/videos/**`, route => route.fulfill({
-    json: {
+    json: invidiousVideo({
       title: 'Invidious Cast test',
-      author: 'Test Channel',
-      authorId: 'UC-test-channel-id',
-      authorThumbnails: [],
-      videoThumbnails: [{ url: '/vi/jNQXAC9IVRw/hqdefault.jpg', width: 480, height: 360 }],
-      description: '',
-      descriptionHtml: '',
-      viewCount: 1,
-      likeCount: 1,
-      dislikeCount: 0,
-      subCountText: '1',
-      published: 1700000000,
       genre: 'People & Blogs',
-      keywords: [],
-      recommendedVideos: [],
-      captions: [],
-      liveNow: false,
-      isPostLiveDvr: false,
-      isListed: true,
-      isFamilyFriendly: true,
       lengthSeconds: 30,
       formatStreams: [
         { itag: 43, type: DEMO_MEDIA_MIME_TYPE, url: DEMO_MEDIA_URL, size: '640x360', qualityLabel: '360p', fps: 30, bitrate: '200000' },
         { itag: 18, type: 'video/mp4; codecs="avc1, mp4a.40.2"', url: `${instanceUrl}/videoplayback`, size: '640x360', qualityLabel: '360p', fps: 30, bitrate: '200000' }
       ],
       adaptiveFormats: [{ itag: 140, url: `${DEMO_MEDIA_URL}&dur=30`, type: 'audio/mp4; codecs="mp4a.40.2"', bitrate: '128000', init: '0-700', index: '701-800', audioQuality: 'AUDIO_QUALITY_MEDIUM', audioSampleRate: '48000', audioChannels: 2 }]
-    }
+    })
   }))
   const defaultInstance = await page.evaluate(async url => {
     const store = window.$store
@@ -816,11 +795,7 @@ test('navigation persists the receiver position without a manual save', async ({
   await page.locator('.sideNav a[href="#/history"]').first().evaluate(link => link.click())
   await expect(page).toHaveURL(/#\/history/)
   await expect.poll(() => app.electronApp.evaluate(() => globalThis.castTest.stops)).toEqual(['session-id'])
-  await expect.poll(async () => {
-    const contents = readDatastore(app.userDataDir, 'history')
-    return contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-      .filter(record => record.videoId === 'jNQXAC9IVRw').at(-1)?.watchProgress
-  }).toBe(18)
+  await expect.poll(() => readDatastore(app.userDataDir, 'history').find(record => record.videoId === 'jNQXAC9IVRw')?.watchProgress).toBe(18)
 })
 
 for (const failStop of [false, true]) {
@@ -964,12 +939,7 @@ for (const selected of [false, true]) {
       vm.$refs.player.play()
     }, selected)
     if (selected) {
-      await page.locator('.ftVideoPlayer video').evaluate(async video => {
-        const player = video.ui.getControls().getPlayer()
-        const english = await player.addTextTrackAsync('https://cast-media.test/en.vtt', 'en', 'captions', 'text/vtt', undefined, 'English')
-        player.selectTextTrack(english)
-      })
-      await expect.poll(() => watch.evaluate(vm => vm.$refs.player.getActiveCaption()?.language)).toBe('en')
+      await selectLocalEnglishCaption(page, watch)
     }
     await choice(page, 'Test TV')
     await expect(page.locator('.chromecastControl > button')).toHaveAttribute('aria-pressed', 'true')
@@ -1000,12 +970,7 @@ test('Cast prepares selected authenticated captions and retains public optional 
     vm.currentSubtitlesState = true
     vm.$refs.player.play()
   })
-  await page.locator('.ftVideoPlayer video').evaluate(async video => {
-    const player = video.ui.getControls().getPlayer()
-    const english = await player.addTextTrackAsync('https://cast-media.test/en.vtt', 'en', 'captions', 'text/vtt', undefined, 'English')
-    player.selectTextTrack(english)
-  })
-  await expect.poll(() => watch.evaluate(vm => vm.$refs.player.getActiveCaption()?.language)).toBe('en')
+  await selectLocalEnglishCaption(page, watch)
   await choice(page, 'Test TV')
   await expect(page.locator('.chromecastControl > button')).toHaveAttribute('aria-pressed', 'true')
   const [started] = await app.electronApp.evaluate(() => globalThis.castTest.starts)
@@ -1057,12 +1022,7 @@ test('an active authenticated Cast caption failure leaves local playback running
     vm.currentSubtitlesState = true
     vm.$refs.player.play()
   })
-  await page.locator('.ftVideoPlayer video').evaluate(async video => {
-    const player = video.ui.getControls().getPlayer()
-    const english = await player.addTextTrackAsync('https://cast-media.test/en.vtt', 'en', 'captions', 'text/vtt', undefined, 'English')
-    player.selectTextTrack(english)
-  })
-  await expect.poll(() => watch.evaluate(vm => vm.$refs.player.getActiveCaption()?.language)).toBe('en')
+  await selectLocalEnglishCaption(page, watch)
   await expect.poll(() => page.locator('.ftVideoPlayer video').evaluate(video => video.paused)).toBe(false)
   await choice(page, 'Test TV')
   await expect(page.getByText('Could not cast the video: Unable to load subtitle with configured cookies', { exact: true })).toBeVisible()

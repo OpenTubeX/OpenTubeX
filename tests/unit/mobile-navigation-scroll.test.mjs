@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readFile } from 'node:fs/promises'
-import vm from 'node:vm'
-import { computed, effectScope, nextTick, reactive, ref, watch } from 'vue'
+import { nextTick, reactive, ref, watch } from 'vue'
 import { createMobileNavigationScroll } from '../../src/renderer/helpers/mobileNavigationScroll.js'
+import { setUpComponent } from '../helpers/mount-component.mjs'
 
 test('hides downward and reveals upward after a small accumulated movement', () => {
   const nav = createMobileNavigationScroll()
@@ -31,38 +30,30 @@ test('clamps overscroll, reveals at the top and resets after navigation', () => 
 })
 
 for (const hidden of [false, true]) {
-  test(`minimize holds ${hidden ? 'hidden' : 'visible'} navigation through history scroll restoration`, async t => {
-    const source = await readFile(new URL('../../src/renderer/components/SideNav/SideNav.vue', import.meta.url), 'utf8')
-    const scrollSection = source.slice(source.indexOf('// ===== Bottom navigation scroll visibility ====='), source.indexOf('watch([\n  () => activeProfile'))
-    const routeWatcherStart = scrollSection.indexOf('watch(() => route.fullPath')
-    const layout = scrollSection.slice(0, routeWatcherStart)
-    const watchers = scrollSection.slice(routeWatcherStart)
+  test(`minimize holds ${hidden ? 'hidden' : 'visible'} navigation through history scroll restoration`, async () => {
     const route = reactive({ fullPath: '/watch/video' })
     const preview = ref(null)
     const viewport = { scrollY: 0 }
     let lastScrollY = 0
     const nav = { querySelector: () => null }
     const frames = new Map()
-    const scope = effectScope()
-    t.after(() => scope.stop())
-    const api = scope.run(() => vm.runInNewContext(`${layout}\n${watchers}\n;({ updateScrollLayout, updateScrollVisibility, scrollHidden })`, {
-      requestAnimationFrame: callback => { frames.set(1, callback); return 1 },
-      cancelAnimationFrame: id => frames.delete(id),
-      computed,
-      ref,
-      watch,
-      nextTick,
-      route,
-      useTemplateRef: () => ref({ closest: () => nav }),
-      store: { getters: { getAlwaysShowNavigationBar: false } },
-      createMobileNavigationScroll,
-      readScrollPosition: () => (lastScrollY = viewport.scrollY),
-      lastScrollPosition: () => lastScrollY,
-      mobileNavigationMinimizePreview: preview,
-      window: viewport,
-      document: { scrollingElement: { scrollHeight: 3000, clientHeight: 800 } },
-      getComputedStyle: () => ({ getPropertyValue: () => '1' })
-    }))
+    const api = await setUpComponent('src/renderer/components/SideNav/SideNav.vue', {
+      stand: {
+        cancelAnimationFrame: id => frames.delete(id),
+        createMobileNavigationScroll,
+        document: { scrollingElement: { scrollHeight: 3000, clientHeight: 800 } },
+        getComputedStyle: () => ({ getPropertyValue: () => '1' }),
+        innerRef: ref({ closest: () => nav, querySelectorAll: () => [] }),
+        lastScrollPosition: () => lastScrollY,
+        mobileNavigationMinimizePreview: preview,
+        readScrollPosition: () => (lastScrollY = viewport.scrollY),
+        requestAnimationFrame: callback => { frames.set(1, callback); return 1 },
+        store: { getters: { getActiveProfile: { subscriptions: [] }, getHideActiveSubscriptions: true } },
+        useRoute: () => route,
+        watch,
+        window: { matchMedia: () => ({ matches: true }) },
+      },
+    })
     api.updateScrollLayout()
     if (hidden) { viewport.scrollY = 40; api.updateScrollVisibility() }
     preview.value = 'watch-tab'

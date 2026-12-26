@@ -1,31 +1,4 @@
-import { chooseSelectOption, test, expect, goToSettingsSection, setWindowSize, updateInputWithoutScrolling } from '../../helpers/app.mjs'
-
-async function expectValidScrollRange(content) {
-  await expect.poll(() => content.evaluate(element => {
-    const section = element.querySelector(':scope > .section, :scope > .settingsSearchResults')
-    const end = section.getBoundingClientRect().bottom - element.getBoundingClientRect().top + element.scrollTop +
-      Number.parseFloat(getComputedStyle(element).paddingBottom)
-    // Scroll offsets snap to device pixels, so fractional UI Scale can stop up to one short of `end`.
-    return (element.scrollTop - Math.max(0, end - element.clientHeight)) * devicePixelRatio
-  })).toBeLessThanOrEqual(2)
-  await content.evaluate(element => { element.scrollTop = element.scrollHeight })
-  await expect.poll(() => content.evaluate(element => {
-    const section = element.querySelector(':scope > .section, :scope > .settingsSearchResults')
-    const end = section.getBoundingClientRect().bottom - element.getBoundingClientRect().top + element.scrollTop +
-      Number.parseFloat(getComputedStyle(element).paddingBottom)
-    const maxScroll = Math.max(0, end - element.clientHeight)
-    const scrollbar = element.querySelector('.os-scrollbar-vertical')
-    if (maxScroll <= 1) return element.scrollTop <= 1 && scrollbar.classList.contains('os-scrollbar-unusable')
-    const track = scrollbar.querySelector('.os-scrollbar-track').getBoundingClientRect()
-    const handle = scrollbar.querySelector('.os-scrollbar-handle')
-    const thumb = handle.getBoundingClientRect()
-    const expectedHeight = Math.max(Number.parseFloat(getComputedStyle(handle).minHeight) || 0,
-      track.height * element.clientHeight / end)
-    return Math.abs(element.scrollTop - maxScroll) * devicePixelRatio <= 2 &&
-      !scrollbar.classList.contains('os-scrollbar-unusable') &&
-      Math.abs(track.bottom - thumb.bottom) <= 1 && Math.abs(thumb.height - expectedHeight) <= 1
-  })).toBe(true)
-}
+import { chooseSelectOption, test, expect, goToSettingsSection, setWindowSize, updateInputWithoutScrolling, expectOverlayScrollRange } from '../../helpers/app.mjs'
 
 test.describe('screenshot settings', { tag: '@scale' }, () => {
   test.use({ seed: { settings: { enableScreenshot: true, screenshotMode: 'prompt_folder' } } })
@@ -35,8 +8,7 @@ test.describe('screenshot settings', { tag: '@scale' }, () => {
     await goToSettingsSection(page, 'player-viewing')
     const content = page.locator('.settingsContent')
     const update = values => page.evaluate(async values => {
-      const store = window.$store
-      for (const [action, value] of Object.entries(values)) await store.dispatch(action, value)
+      for (const [action, value] of Object.entries(values)) await window.$store.dispatch(action, value)
     }, values)
     const scrollToBottom = async () => {
       await content.evaluate(element => { element.scrollTop = element.scrollHeight })
@@ -53,17 +25,17 @@ test.describe('screenshot settings', { tag: '@scale' }, () => {
       const previousHeight = await content.locator(':scope > .section').evaluate(element => element.getBoundingClientRect().height)
       await update(values)
       await expect.poll(() => content.locator(':scope > .section').evaluate(element => element.getBoundingClientRect().height)).toBeLessThan(previousHeight)
-      await expectValidScrollRange(content)
+      await expectOverlayScrollRange(content)
     }
     await update({ updateEnableScreenshot: true, updateScreenshotMode: 'default_folder' })
     await expect(content.locator('.screenshotFolderRow')).toBeVisible()
     await scrollToBottom()
     await setWindowSize(app, page, { width: 850, height: 900 })
-    await expectValidScrollRange(content)
+    await expectOverlayScrollRange(content)
     await scrollToBottom()
     await updateInputWithoutScrolling(page.getByLabel('Search settings'), 'Screenshot')
     await expect(content.locator('.settingsSearchResults')).toBeVisible()
-    await expectValidScrollRange(content)
+    await expectOverlayScrollRange(content)
   })
 
   test('keeps screenshot controls inside the settings viewport on narrow screens', async ({ app, page }) => {

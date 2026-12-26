@@ -1,8 +1,13 @@
-import { sel, setPlayerFullscreen, setWindowSize, test, expect } from '../../helpers/app.mjs'
+import { sel, setPlayerFullscreen, setWindowSize, test, expect, submitSearch, mainProfile, settleAnimations } from '../../helpers/app.mjs'
 import { seekAsViewer, waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
 import { mockTranslationModelCatalog } from '../../helpers/translation.mjs'
+
+/** Expects a Short that was opened from the subscriptions. */
+async function expectShort(page, videoId) {
+  await expect(page).toHaveURL(new RegExp(`#/watch/${videoId}\\?short=true&shortSource=subscriptions`))
+}
 
 test.use({ seed: { settings: WATCH_PAGE_SEED } })
 
@@ -45,17 +50,7 @@ test.describe('Shorts transcript navigation', () => {
       useQuickPlaybackSpeedBar: true,
       fetchSubscriptionsAutomatically: false
     },
-    profiles: [{
-      _id: 'allChannels',
-      name: 'All Channels',
-      bgColor: '#000000',
-      textColor: '#FFFFFF',
-      subscriptions: [{
-        id: SHORTS_CHANNEL_ID,
-        name: 'Transcript Shorts',
-        thumbnail: ''
-      }]
-    }],
+    profiles: [mainProfile([{ id: SHORTS_CHANNEL_ID, name: 'Transcript Shorts', thumbnail: '' }])],
     subscriptionCache: [{
       _id: SHORTS_CHANNEL_ID,
       shorts,
@@ -66,8 +61,7 @@ test.describe('Shorts transcript navigation', () => {
 
   test('pausing and seeking near the end does not complete a Short', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
-    await page.locator(sel.searchInput).fill(`https://www.youtube.com/shorts/${CAPTIONED_SHORT_IDS[0]}`)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, `https://www.youtube.com/shorts/${CAPTIONED_SHORT_IDS[0]}`)
     const video = await waitForPlayback(page)
     await video.evaluate(element => element.pause())
     await video.evaluate(seekAsViewer, await video.evaluate(element => element.duration - 0.25))
@@ -88,8 +82,7 @@ test.describe('Shorts transcript navigation', () => {
 
   test('offers subscription notifications and settings for Shorts channels', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
-    await page.locator(sel.searchInput).fill(`https://www.youtube.com/shorts/${CAPTIONED_SHORT_IDS[0]}`)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, `https://www.youtube.com/shorts/${CAPTIONED_SHORT_IDS[0]}`)
     const video = await waitForPlayback(page)
     await video.evaluate(element => element.pause())
     const channelRow = page.locator('.shortsChannelRow')
@@ -187,8 +180,7 @@ test.describe('Shorts transcript navigation', () => {
     test('translates the transcript left open for the next Short only once the user asks', async ({ app, page }) => {
       await mockPlayableWatchPage(app, page, { captionTranslations: true, captionVideoIds: CAPTIONED_SHORT_IDS })
       const { catalogRequests, downloads } = await mockTranslationModelCatalog(page)
-      await page.locator(sel.searchInput).fill(`https://www.youtube.com/shorts/${CAPTIONED_SHORT_IDS[0]}`)
-      await page.locator(sel.searchInput).press('Enter')
+      await submitSearch(page, `https://www.youtube.com/shorts/${CAPTIONED_SHORT_IDS[0]}`)
       await waitForPlayback(page)
       const transcript = page.locator('.shortsAuxPanelTarget .watchVideoTranscript')
 
@@ -235,7 +227,7 @@ test.describe('Shorts transcript navigation', () => {
     await expect(panel).toHaveClass(/shortsAuxPanelOpen/)
     await expect(list.locator('.transcriptSegment')).toHaveCount(41)
     // Measure after the panel's slide-in, which moves every bounding box.
-    await panel.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
+    await settleAnimations(panel)
     await expect.poll(() => list.evaluate(element => element.scrollHeight - element.clientHeight))
       .toBeGreaterThan(100)
 
@@ -502,17 +494,7 @@ test.describe('Shorts feed navigation', () => {
         playNextVideo: true,
         defaultInterval: 0
       },
-      profiles: [{
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [{
-          id: SHORTS_CHANNEL,
-          name: 'Shorts Channel',
-          thumbnail: ''
-        }]
-      }],
+      profiles: [mainProfile([{ id: SHORTS_CHANNEL, name: 'Shorts Channel', thumbnail: '' }])],
       subscriptionCache: [{
         _id: SHORTS_CHANNEL,
         shorts: [
@@ -552,9 +534,7 @@ test.describe('Shorts feed navigation', () => {
       .locator('[data-subscription-feed-tab="shorts"]')
     await shortsTab.click()
     await page.getByText('First seeded Short', { exact: true }).click()
-    await expect(page).toHaveURL(
-      /#\/watch\/jNQXAC9IVRw\?short=true&shortSource=subscriptions/
-    )
+    await expectShort(page, 'jNQXAC9IVRw')
 
     const player = page.locator('.ftVideoPlayer.shortsPlayer')
     await expect(player).toBeVisible({ timeout: 30_000 })
@@ -600,27 +580,19 @@ test.describe('Shorts feed navigation', () => {
     await page.mouse.wheel(0, 120)
     await expect.poll(() => commentsScroller.evaluate(element => element.scrollTop))
       .toBeGreaterThan(commentsScrollTop)
-    await expect(page).toHaveURL(
-      /#\/watch\/jNQXAC9IVRw\?short=true&shortSource=subscriptions/
-    )
+    await expectShort(page, 'jNQXAC9IVRw')
     await page.keyboard.press('ArrowDown')
-    await expect(page).toHaveURL(
-      /#\/watch\/jNQXAC9IVRw\?short=true&shortSource=subscriptions/
-    )
+    await expectShort(page, 'jNQXAC9IVRw')
 
     await page.evaluate(() => window.scrollTo({
       top: document.documentElement.scrollHeight
     }))
-    await expect(page).toHaveURL(
-      /#\/watch\/captioned-short-2\?short=true&shortSource=subscriptions/
-    )
+    await expectShort(page, 'captioned-short-2')
     await expect(commentsPanel).toHaveClass(/shortsCommentsPanelOpen/)
 
     await waitForShortsNavigationReady(page)
     await previous.click()
-    await expect(page).toHaveURL(
-      /#\/watch\/jNQXAC9IVRw\?short=true&shortSource=subscriptions/
-    )
+    await expectShort(page, 'jNQXAC9IVRw')
     await expect(commentsPanel).toHaveClass(/shortsCommentsPanelOpen/)
     await commentsPanel.getByRole('button', { name: 'Hide Comments' }).click()
 
@@ -634,25 +606,19 @@ test.describe('Shorts feed navigation', () => {
     const sponsorBlockBounds = await sponsorBlockContent.boundingBox()
     await page.mouse.move(sponsorBlockBounds.x + 20, sponsorBlockBounds.y + 20)
     await page.mouse.wheel(0, 2000)
-    await expect(page).toHaveURL(
-      /#\/watch\/jNQXAC9IVRw\?short=true&shortSource=subscriptions/
-    )
+    await expectShort(page, 'jNQXAC9IVRw')
 
     await waitForShortsNavigationReady(page)
     await page.evaluate(() => window.scrollTo({
       top: document.documentElement.scrollHeight
     }))
-    await expect(page).toHaveURL(
-      /#\/watch\/captioned-short-2\?short=true&shortSource=subscriptions/
-    )
+    await expectShort(page, 'captioned-short-2')
     await expect(auxPanel).toHaveClass(/shortsAuxPanelOpen/)
     await expect(sponsorBlockButton).toHaveAttribute('aria-pressed', 'true')
 
     await waitForShortsNavigationReady(page)
     await previous.click()
-    await expect(page).toHaveURL(
-      /#\/watch\/jNQXAC9IVRw\?short=true&shortSource=subscriptions/
-    )
+    await expectShort(page, 'jNQXAC9IVRw')
     await expect(auxPanel).toHaveClass(/shortsAuxPanelOpen/)
     await expect(sponsorBlockButton).toHaveAttribute('aria-pressed', 'true')
     await auxPanel.locator('.sponsorBlockHeader').getByRole('button', { name: 'Close' }).click()
@@ -675,17 +641,13 @@ test.describe('Shorts feed navigation', () => {
     const transcriptBounds = await transcriptTarget.boundingBox()
     await page.mouse.move(transcriptBounds.x + 20, transcriptBounds.y + 20)
     await page.mouse.wheel(0, 2000)
-    await expect(page).toHaveURL(
-      /#\/watch\/jNQXAC9IVRw\?short=true&shortSource=subscriptions/
-    )
+    await expectShort(page, 'jNQXAC9IVRw')
 
     await waitForShortsNavigationReady(page)
     await page.evaluate(() => window.scrollTo({
       top: document.documentElement.scrollHeight
     }))
-    await expect(page).toHaveURL(
-      /#\/watch\/captioned-short-2\?short=true&shortSource=subscriptions/
-    )
+    await expectShort(page, 'captioned-short-2')
     await expect(auxPanel).toHaveClass(/shortsAuxPanelOpen/)
     await expect(transcriptButton).toHaveAttribute('aria-pressed', 'true')
     await expect.poll(async () => {
@@ -698,9 +660,7 @@ test.describe('Shorts feed navigation', () => {
 
     await waitForShortsNavigationReady(page)
     await previous.click()
-    await expect(page).toHaveURL(
-      /#\/watch\/jNQXAC9IVRw\?short=true&shortSource=subscriptions/
-    )
+    await expectShort(page, 'jNQXAC9IVRw')
     await auxPanel.getByRole('button', { name: 'Close transcript' }).click()
   })
 
@@ -741,7 +701,7 @@ test.describe('Shorts feed navigation', () => {
     await page.mouse.move(railBounds.x + railBounds.width / 2, railBounds.y + railBounds.height / 2)
     await page.mouse.wheel(0, 120)
     await expect.poll(() => rail.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-    await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw\?short=true&shortSource=subscriptions/)
+    await expectShort(page, 'jNQXAC9IVRw')
 
     await page.setViewportSize({ width: 1280, height: 900 })
     await expect.poll(async () => {
@@ -765,16 +725,12 @@ test.describe('Shorts feed navigation', () => {
 
     await next.click()
     await expect(page.locator('.videoPlayerPlaceholder.ft-shimmer')).toHaveCount(0)
-    await expect(page).toHaveURL(
-      /#\/watch\/captioned-short-2\?short=true&shortSource=subscriptions/
-    )
+    await expectShort(page, 'captioned-short-2')
     expect(await page.evaluate(() => window.__shortsNavigationDisappeared)).toBe(false)
 
     await waitForShortsNavigationReady(page)
     await page.keyboard.press('ArrowUp')
-    await expect(page).toHaveURL(
-      /#\/watch\/jNQXAC9IVRw\?short=true&shortSource=subscriptions/
-    )
+    await expectShort(page, 'jNQXAC9IVRw')
 
     await waitForShortsNavigationReady(page)
     // Browser middle-button autoscroll moves the window instead of emitting a
@@ -782,15 +738,11 @@ test.describe('Shorts feed navigation', () => {
     await page.evaluate(() => window.scrollTo({
       top: document.documentElement.scrollHeight
     }))
-    await expect(page).toHaveURL(
-      /#\/watch\/captioned-short-2\?short=true&shortSource=subscriptions/
-    )
+    await expectShort(page, 'captioned-short-2')
 
     await waitForShortsNavigationReady(page)
     await page.keyboard.press('ArrowUp')
-    await expect(page).toHaveURL(
-      /#\/watch\/jNQXAC9IVRw\?short=true&shortSource=subscriptions/
-    )
+    await expectShort(page, 'jNQXAC9IVRw')
 
     await waitForShortsNavigationReady(page)
     const scrollbarHandle = page.locator(
@@ -809,9 +761,7 @@ test.describe('Shorts feed navigation', () => {
       handleBounds.y + handleBounds.height / 2 + 50
     )
     await page.mouse.up()
-    await expect(page).toHaveURL(
-      /#\/watch\/captioned-short-2\?short=true&shortSource=subscriptions/
-    )
+    await expectShort(page, 'captioned-short-2')
 
     // The feed takes one history entry, so Back leaves it at once.
     await page.locator('.topNav .navBackButton button').click()

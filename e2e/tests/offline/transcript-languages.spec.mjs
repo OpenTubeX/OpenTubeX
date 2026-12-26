@@ -79,8 +79,7 @@ test('transcript languages stay compact and scroll', { tag: '@scale' }, async ({
 })
 
 test('copying and saving wait for the transcript of another language', async ({ app, page }) => {
-  let releaseGerman
-  const germanReady = new Promise(resolve => { releaseGerman = resolve })
+  const { promise: germanReady, resolve: releaseGerman } = Promise.withResolvers()
   await mockPlayableWatchPage(app, page)
   await page.route('https://example.test/*.vtt', async route => {
     if (route.request().url().includes('/de.vtt')) await germanReady

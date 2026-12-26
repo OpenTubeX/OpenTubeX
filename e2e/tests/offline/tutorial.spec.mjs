@@ -116,9 +116,7 @@ test('blocks app shortcuts during the new-user tutorial and restores them after 
 test('keeps the tutorial actions reachable in a short window', async ({ app, page }) => {
   await page.evaluate(() => localStorage.setItem('opentubex.tutorial.audience', 'new'))
   await page.reload()
-  await app.electronApp.evaluate(({ BrowserWindow }) => {
-    BrowserWindow.getAllWindows()[0].setSize(800, 320)
-  })
+  await setWindowSize(app, page, { width: 800, height: 320 })
 
   const tutorial = page.getByRole('dialog', { name: 'Welcome to OpenTubeX' })
   await expect(tutorial.getByRole('button', { name: 'Start fresh' })).toBeVisible()
@@ -140,9 +138,7 @@ test.describe('translated welcome choices', () => {
   test.use({ seed: { settings: { currentLocale: 'de-DE' } } })
 
   test('fit inside the card in a narrow window', async ({ app, page }) => {
-    await app.electronApp.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0].setSize(340, 600)
-    })
+    await setWindowSize(app, page, { width: 340, height: 600 })
     await page.evaluate(() => localStorage.setItem('opentubex.tutorial.audience', 'new'))
     await page.reload()
     await page.evaluate(() => window.ftElectron.setZoomFactor(1.05))
@@ -182,9 +178,7 @@ test.describe('translated welcome choices', () => {
 })
 
 test('resets the managed content viewport after a shorter step replaces it', async ({ app, page }) => {
-  await app.electronApp.evaluate(({ BrowserWindow }) => {
-    BrowserWindow.getAllWindows()[0].setSize(800, 420)
-  })
+  await setWindowSize(app, page, { width: 800, height: 420 })
   await page.evaluate(() => localStorage.setItem('opentubex.tutorial.audience', 'new'))
   await page.reload()
 

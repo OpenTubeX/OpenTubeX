@@ -279,8 +279,7 @@ test('a window counts the attempt of a refresh it knows settled, also before it 
     resolve(channels.get('settled-waiting').held.find(({ data }) => data.type === 'started').data)
   }))
   // Holds the refresh's lock, so the waiting window only gets it after that
-  let releaseHold
-  const released = new Promise((resolve) => { releaseHold = resolve })
+  const { promise: released, resolve: releaseHold } = Promise.withResolvers()
   const held = new Promise(resolve => navigator.locks.request(lockName, () => {
     resolve()
     return released

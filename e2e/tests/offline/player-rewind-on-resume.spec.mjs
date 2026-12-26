@@ -1,6 +1,6 @@
 import { test, expect } from '../../helpers/app.mjs'
 import { activeTab, findWatchComponent, openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, mockSponsorSegments } from '../../helpers/watch.mjs'
 
 // yt-dlp isn't installed in the test environment, so skip its extraction attempt.
 test.use({
@@ -156,22 +156,7 @@ test('resuming does not rewind when the setting is 0', async ({ app, page }) => 
 
 test('resuming after an auto-skipped SponsorBlock segment stops the rewind at its end', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
-  await page.route('**/api/skipSegments/**', route => route.fulfill({
-    body: JSON.stringify([{
-      videoID: 'jNQXAC9IVRw',
-      segments: [{
-        UUID: 'rewind-sponsor',
-        actionType: 'skip',
-        category: 'sponsor',
-        description: '',
-        locked: 0,
-        segment: [16, 18],
-        videoDuration: 30,
-        votes: 1
-      }]
-    }]),
-    contentType: 'application/json'
-  }))
+  await mockSponsorSegments(page, [{ UUID: 'rewind-sponsor', category: 'sponsor', segment: [16, 18], videoDuration: 30 }])
   await page.evaluate(async () => {
     await window.$store.dispatch('updateRewindOnResume', 5)
     window.$store.commit('setUseSponsorBlock', true)

@@ -71,8 +71,7 @@ test('keeps input tasks responsive during a large New feed refresh on a slower C
   })
   await page.getByRole('button', { name: /Refresh New content/ }).click()
   await expect.poll(() => page.evaluate(() => {
-    const store = window.$store
-    return Object.values(store.getters.getVideoCache).filter(cache => cache.videos.length === 30).length
+    return Object.values(window.$store.getters.getVideoCache).filter(cache => cache.videos.length === 30).length
   }), { timeout: 30_000 }).toBe(channelCount)
   await expect(page.getByRole('button', { name: 'Cancel refresh' })).toHaveCount(0)
   await expect(page.locator('#subscriptionsPanel .ft-list-video').first()).toBeVisible()

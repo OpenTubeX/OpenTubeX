@@ -51,8 +51,7 @@ test.describe('channel settings incremental loading', { tag: '@scale' }, () => {
     await expect(toolbar).toContainText('2 selected')
     await page.locator('.bulkFeedTypeSettings').getByRole('group', { name: 'Show in subscription feed', exact: true }).getByRole('checkbox', { name: 'Videos', exact: true }).click()
     await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getProfileList[0].subscriptions
+      return window.$store.getters.getProfileList[0].subscriptions
         .filter(channel => channel.feedTypes && !channel.feedTypes.includes('videos'))
         .map(channel => channel.name)
     })).toEqual(['Channel 000', 'Channel 024'])
@@ -99,8 +98,7 @@ test.describe('channel settings incremental loading', { tag: '@scale' }, () => {
     await loadMore.click()
     await scrollToBottom()
     await page.evaluate(() => {
-      const store = window.$store
-      const profile = store.state.profiles.profileList[0]
+      const profile = window.$store.state.profiles.profileList[0]
       profile.subscriptions = profile.subscriptions.filter(channel => channel.name === 'Channel 000')
     })
     await expect(page.locator('.channelSettings')).toHaveCount(1)

@@ -335,8 +335,7 @@ test('native mux startup rejection retries a complete source with its scoped cre
 test('startup fallback keeps serialization and failed retries leave no active cast', async () => {
   const setup = fixture()
   await setup.cast.discover()
-  let release
-  const blocked = new Promise(resolve => { release = resolve })
+  const { promise: blocked, resolve: release } = Promise.withResolvers()
   const start = setup.native.startMediaServer
   setup.native.startMediaServer = async options => {
     await blocked

@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection, waitForAppReady } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, waitForAppReady, mainProfile } from '../../helpers/app.mjs'
 
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 async function openAppearance(page) {
@@ -22,13 +22,7 @@ const videos = ['max-quality', 'sd-quality', 'hq-quality'].map((videoId, index) 
 test.use({
   seed: {
     settings: { fetchSubscriptionsAutomatically: false, landingPage: 'history', hideSubscriptionsShorts: false },
-    profiles: [{
-      _id: 'allChannels',
-      name: 'All Channels',
-      bgColor: '#000000',
-      textColor: '#ffffff',
-      subscriptions: [{ id: CHANNEL_ID, name: 'Thumbnail channel', thumbnail: '' }]
-    }],
+    profiles: [mainProfile([{ id: CHANNEL_ID, name: 'Thumbnail channel', thumbnail: '' }])],
     subscriptionCache: [{
       _id: CHANNEL_ID,
       videos,

@@ -21,6 +21,7 @@
         {{ title }}
       </h3>
       <div
+        ref="liveChatActionsRef"
         class="liveChatDockActions"
         @keydown.esc="closeSettingsMenu"
       >
@@ -100,6 +101,7 @@
             />{{ title }}
           </h4>
           <div
+            ref="liveChatActionsRef"
             class="liveChatActions"
             @keydown.esc="closeSettingsMenu"
           >
@@ -680,6 +682,7 @@ import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
 import FtRetryImage from '../../components/FtRetryImage.vue'
 import { clampOverlayScrollTop, restoreOverlayScrollTop, scrollOverlayToEnd } from '../../helpers/overlayScrollbars'
 import { isComposingKey } from '../../helpers/imeComposition'
+import { listenForOutsidePress } from '../../helpers/outsidePress'
 import { formatTime } from '../../helpers/dateFormat'
 import { formatDurationAsTimestamp, formatNumber } from '../../helpers/utils'
 import store from '../../store/index'
@@ -769,6 +772,11 @@ function closeSettingsMenu(event) {
   event.preventDefault()
   settingsMenuOpen.value = false
 }
+const liveChatActionsRef = useTemplateRef('liveChatActionsRef')
+// Fullscreen docks stop pointer events from bubbling, so capture them first.
+const stopOutsidePress = listenForOutsidePress(event => {
+  if (!liveChatActionsRef.value?.contains(event.target)) settingsMenuOpen.value = false
+}, true)
 const scrollport = useTemplateRef('scrollport')
 const chatInner = useTemplateRef('chatInner')
 const commentList = useTemplateRef('commentList')
@@ -2918,6 +2926,7 @@ if (props.target.type === 'live') {
 
 onBeforeUnmount(() => {
   stopped = true
+  stopOutsidePress()
   document.removeEventListener('visibilitychange', handleVisibilityChange)
   window.removeEventListener('storage', handleStorage)
   themeObserver.disconnect()
@@ -2939,5 +2948,5 @@ watch([renderedMessages, autoTranslateChat], ([items, automatic]) => {
 })
 </script>
 
-<style scoped src="../../components/WatchVideoLiveChat/WatchVideoLiveChat.css" />
+<style scoped src="../../components/WatchVideoLiveChat/LiveChatBase.css" />
 <style scoped src="./TwitchChat.css" />

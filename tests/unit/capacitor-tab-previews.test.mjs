@@ -3,6 +3,7 @@ import test from 'node:test'
 import { Capacitor } from '@capacitor/core'
 import { reactive, ref, shallowRef } from 'vue'
 import { createFilesystem, filesystemPluginHeader } from '../helpers/capacitor-filesystem.mjs'
+import { stubGlobals } from '../helpers/globals.mjs'
 import { mountPhoneTabSwitcher } from '../helpers/phone-tab-switcher.mjs'
 
 // Register the plugins against a native bridge so their real proxies call our mocks.
@@ -53,7 +54,8 @@ function setup(t, { decodeError, videos = [], filesystem } = {}) {
       toDataURL: () => captureImage,
     }),
   })
-  const globals = {
+  t.after(() => dispose())
+  stubGlobals(t, {
     document,
     window: Object.assign(new EventTarget(), { innerWidth: 375, innerHeight: 700 }),
     matchMedia: query => ({ matches: query === '(width <= 680px)' && window.innerWidth <= 680 }),
@@ -62,16 +64,7 @@ function setup(t, { decodeError, videos = [], filesystem } = {}) {
       height = 1400
       async decode() { if (decodeError) throw decodeError }
     },
-  }
-  const restoreGlobals = []
-  for (const [name, value] of Object.entries(globals)) {
-    const original = Object.getOwnPropertyDescriptor(globalThis, name)
-    Object.defineProperty(globalThis, name, { configurable: true, value })
-    restoreGlobals.push(() => {
-      if (original) Object.defineProperty(globalThis, name, original)
-      else delete globalThis[name]
-    })
-  }
+  })
   const originalNative = process.env.IS_CAPACITOR
   process.env.IS_CAPACITOR = 'true'
   t.after(() => {
@@ -99,10 +92,6 @@ function setup(t, { decodeError, videos = [], filesystem } = {}) {
   const loadingTabs = new Set()
   const navigation = { isTabLoading: tabId => loadingTabs.has(tabId) }
   const dispose = initializeAppTabPreviews(store, { pageSwipe, organizerSwipeActive, organizerPrewarming }, Promise.resolve(), navigation)
-  t.after(() => {
-    dispose()
-    for (const restore of restoreGlobals) restore()
-  })
   overlayReads = 0
   return {
     document,

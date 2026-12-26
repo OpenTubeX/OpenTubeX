@@ -1,6 +1,6 @@
 import { test, expect, goTo } from '../../helpers/app.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
-import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, watchViewHandle, startFakeLiveChat } from '../../helpers/watch.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 
 const channelId = 'UCaaaaaaaaaaaaaaaaaaaaaa'
@@ -56,8 +56,7 @@ test('renders member comments and replies with missing, empty, and broken badge 
     })
   })
   await page.evaluate(() => {
-    const store = window.$store
-    store.commit('setBackendPreference', 'invidious')
+    window.$store.commit('setBackendPreference', 'invidious')
     return window.ftElectron.tabs.create({ route: '/post/member-post', query: { authorId: 'UCaaaaaaaaaaaaaaaaaaaaaa' } })
   })
   for (const [index, item] of cases.entries()) {
@@ -86,51 +85,14 @@ test('renders live chat members with empty badge thumbnails without image setup 
   })
   await openMockedVideo(page)
   const view = await watchViewHandle(page)
-  await view.evaluate(async view => {
-    const listeners = new Map()
-    const chat = {
-      is_replay: false,
-      on: (event, listener) => listeners.set(listener, event),
-      once: (event, listener) => listeners.set(listener, event),
-      off: (_event, listener) => listeners.delete(listener),
-      start() {},
-      stop() {},
-      emit(event, value) {
-        for (const [listener, listenerEvent] of listeners) if (listenerEvent === event) listener(value)
-      }
-    }
-    view.$store.commit('setHideLiveChat', false)
-    view.liveChat = chat
-    view.liveChatIsReplay = false
-    view.liveChatOpen = true
-    view.isLive = true
-    view.isUpcoming = false
-    await view.$nextTick()
-  })
+  await startFakeLiveChat(view)
   await expect(page.locator('.liveChatSkeleton')).toBeVisible()
-  await view.evaluate(view => {
-    view.liveChat.emit('start', {
-      actions: ['Empty', 'Broken'].map(name => {
-        let checks = 0
-        return {
-          is: () => ++checks === 2,
-          item: {
-            is: () => true,
-            id: `member-${name}`,
-            timestamp: Date.now(),
-            message: { runs: [{ text: `${name} badge message` }] },
-            author: {
-              id: `member-${name}`,
-              name: `${name} badge member`,
-              thumbnails: [{ url: 'data:image/png;base64,AAAA' }],
-              badges: [{ is: () => true, custom_thumbnail: name === 'Empty' ? [] : [{ url: 'data:image/png;base64,AAAA' }], tooltip: 'Member' }],
-              is_moderator: false
-            }
-          }
-        }
-      })
-    })
-  })
+  await view.evaluate(view => view.liveChat.start(['Empty', 'Broken'].map(name => ({
+    id: `member-${name}`,
+    text: `${name} badge message`,
+    avatar: 'data:image/png;base64,AAAA',
+    memberBadge: name === 'Empty' ? [] : [{ url: 'data:image/png;base64,AAAA' }]
+  }))))
   const empty = page.locator('.liveChatComments .comment', { hasText: 'Empty badge message' })
   await expect(empty).toBeVisible()
   await expect(empty.locator('.channelName.member')).toBeVisible()
@@ -150,8 +112,7 @@ test('slow missing-resolution thumbnails give the smaller source a full loading 
   const pending = []
   await page.route('https://i.ytimg.com/vi/deadline/**', route => { pending.push(route) })
   await page.evaluate(() => {
-    const store = window.$store
-    store.commit('addToSessionSearchHistory', {
+    window.$store.commit('addToSessionSearchHistory', {
       query: 'resolution-deadline',
       data: [{ type: 'playlist', dataSource: 'local', playlistId: 'resolution-deadline', title: 'Resolution fallback', thumbnail: 'https://i.ytimg.com/vi/deadline/maxresdefault.jpg', channelName: 'Example channel', channelId: '', videoCount: 1 }],
       searchSettings: { prioritize: 'relevance', time: '', type: 'all', duration: '', features: [] },
@@ -303,8 +264,7 @@ test('playlist cards with missing thumbnails use static fallbacks', async ({ pag
   const rendererErrors = []
   page.on('pageerror', error => rendererErrors.push(error.message))
   await page.evaluate(() => {
-    const store = window.$store
-    store.commit('addToSessionSearchHistory', {
+    window.$store.commit('addToSessionSearchHistory', {
       query: 'missing-playlist-images',
       data: [null, undefined, '', '   '].map((thumbnail, index) => ({ type: 'playlist', dataSource: 'local', playlistId: `missing-${index}`, title: `Empty playlist ${index}`, thumbnail, channelName: '', channelId: '', videoCount: 0 })),
       searchSettings: { prioritize: 'relevance', time: '', type: 'all', duration: '', features: [] },

@@ -1,31 +1,14 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
-import { capHistoryDescription, HISTORY_DESCRIPTION_MAX_LENGTH, migrateLegacyHistoryRecord } from '../../src/history.js'
-import * as seenVideos from '../../src/subscriptionSeenVideos.js'
-import * as seenMarks from '../../src/seenMarks.js'
-import { migrateStoredSettings } from '../../src/datastores/settingsMigrations.js'
-import * as secretSettings from '../../src/datastores/secretSettings.js'
-import { getSecretCipher } from '../../src/datastores/secretCipher.js'
-import * as seenMarkSettings from '../../src/subscriptionSeenMarkSettings.js'
-import { memoryDatastore } from '../helpers/memory-datastore.mjs'
-import { createSerialQueue } from '../../src/serialQueue.js'
 
-const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
+import { HISTORY_DESCRIPTION_MAX_LENGTH } from '../../src/history.js'
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
 
 async function fixture(marks = []) {
-  const db = {
-    settings: memoryDatastore('settings'),
-    history: memoryDatastore('history'),
-  }
+  const errors = []
+  const { db, Settings, History } = await loadDatastoreHandlers(test, { console: { ...console, error: error => errors.push(error) } })
   await db.settings.insertAsync({ _id: 'subscriptionSeenVideos', value: JSON.stringify(marks) })
   await db.history.insertAsync({ videoId: 'video', isWatched: false, watchProgress: 12, timeWatched: 1 })
-  const errors = []
-  const { Settings, History } = vm.runInNewContext(
-    source.slice(source.indexOf('class Settings {'), source.indexOf('\nclass WatchStats {')) + '\n({Settings, History})',
-    { db, createSerialQueue, ...seenVideos, ...seenMarks, ...seenMarkSettings, capHistoryDescription, migrateLegacyHistoryRecord, ...secretSettings, getSecretCipher, migrateStoredSettings, console: { error: error => errors.push(error) } }
-  )
   return { db, Settings, History, errors }
 }
 

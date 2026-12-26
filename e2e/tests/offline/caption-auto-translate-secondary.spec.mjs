@@ -1,5 +1,5 @@
 import { test, expect } from '../../helpers/app.mjs'
-import { openMockedVideo, openCaptionLanguages, openPlayerOptions, settleMenuZoom } from '../../helpers/player.mjs'
+import { openMockedVideo, settleMenuZoom, openCaptionsMenu } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { mockTranslationModelCatalog } from '../../helpers/translation.mjs'
 
@@ -32,21 +32,6 @@ function activeTextTrack(video) {
  */
 function storedSetting(page, setting) {
   return page.evaluate(getter => window.$store.getters[getter], `get${setting[0].toUpperCase()}${setting.slice(1)}`)
-}
-
-/**
- * @param {import('@playwright/test').Page} page
- */
-async function openCaptionsMenu(page) {
-  const player = page.locator('.ftVideoPlayer')
-  await player.hover()
-  // Keep the controls shown, they can fade out before the click on slow machines
-  await player.locator('.shaka-controls-container').evaluate(element => element.setAttribute('casting', 'true'))
-  await openPlayerOptions(player)
-  await openCaptionLanguages(player)
-  const captionsMenu = player.locator('.shaka-text-languages')
-  await expect(captionsMenu).toBeVisible()
-  return captionsMenu
 }
 
 test.describe('remembered auto-translation', () => {

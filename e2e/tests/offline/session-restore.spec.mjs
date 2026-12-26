@@ -1,6 +1,6 @@
 import { createServer } from 'node:http'
 
-import { test, expect, sel, goTo, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, sel, goTo, readDatastore, submitSearch } from '../../helpers/app.mjs'
 import { mockPlayableWatchPage, mockUnplayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 
 const SUBSCRIPTIONS_TAB_ID = 'e2e-subscriptions-tab'
@@ -66,14 +66,7 @@ test.use({
 })
 
 async function readSavedSession(userDataDir) {
-  const contents = readDatastore(userDataDir, 'tab-session')
-  const records = contents
-    .trim()
-    .split('\n')
-    .map((line) => JSON.parse(line))
-    .filter((record) => record._id === 'e2e-window-session' && record.value)
-
-  return records.at(-1)?.value
+  return readDatastore(userDataDir, 'tab-session').find(record => record._id === 'e2e-window-session')?.value
 }
 
 test.describe('skip silence session restore', () => {
@@ -125,10 +118,7 @@ test.describe('skip silence session restore', () => {
       [SAVED_TAB_ID]: true
     })
 
-    await page.evaluate(async (tabId) => {
-      const store = window.$store
-      await store.dispatch('updateTabSkipSilence', { tabId, value: false })
-    }, SAVED_TAB_ID)
+    await page.evaluate(async (tabId) => { await window.$store.dispatch('updateTabSkipSilence', { tabId, value: false }) }, SAVED_TAB_ID)
     await expect.poll(async () => {
       const session = await readSavedSession(app.userDataDir)
       return session?.tabs.find(tab => tab.id === SAVED_TAB_ID)?.skipSilence
@@ -269,8 +259,7 @@ test.describe('restored watch tab startup priority', () => {
   for (const autoplay of [true, false]) {
     test(`waits for real player readiness with autoplay ${autoplay}`, async ({ app, page }) => {
       await mockPlayableWatchPage(app, page)
-      let releaseMedia
-      const mediaGate = new Promise(resolve => { releaseMedia = resolve })
+      const { promise: mediaGate, resolve: releaseMedia } = Promise.withResolvers()
       await page.route('**/*.googlevideo.com/**', async route => {
         await mediaGate
         await route.fallback()
@@ -281,8 +270,7 @@ test.describe('restored watch tab startup priority', () => {
           await store.dispatch('updateBackendPreference', 'local')
           await store.dispatch('updateAutoplayVideos', autoplay)
         }, autoplay)
-        await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-        await page.locator(sel.searchInput).press('Enter')
+        await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
         await expect(page.locator('.tabContent[aria-hidden="false"] .videoTitle')).toHaveText(/\S/)
         const state = await page.evaluate(() => window.ftElectron.tabs.getState())
         expect(state.tabs.filter(tab => tab.id !== ACTIVE_WATCH_TAB_ID).every(tab => tab.loadState === 'unloaded')).toBe(true)
@@ -321,12 +309,8 @@ test.describe('restored watch tab startup priority', () => {
 
   test('releases queued tabs when the video is unavailable', async ({ app, page }) => {
     await mockUnplayableWatchPage(app, page)
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateBackendPreference', 'local')
-    })
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
+    await page.evaluate(async () => { await window.$store.dispatch('updateBackendPreference', 'local') })
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await expect.poll(async () => {
       const state = await page.evaluate(() => window.ftElectron.tabs.getState())
       return state.tabs.every(tab => tab.loadState === 'loaded')

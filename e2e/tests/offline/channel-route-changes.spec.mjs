@@ -1,4 +1,5 @@
-import { test, expect, sel } from '../../helpers/app.mjs'
+import { test, expect, submitSearch } from '../../helpers/app.mjs'
+import { invidiousChannel } from '../../helpers/invidious.mjs'
 
 const CHANNEL_ID = 'UCSMOQeBJ2RAnuFungnQOxLg'
 const CHANNEL_URL = `https://www.youtube.com/channel/${CHANNEL_ID}`
@@ -25,19 +26,7 @@ test('explains when channel videos cannot be displayed and more can be fetched',
       })
     }
     return route.fulfill({
-      json: {
-        author: 'Example channel',
-        authorId: CHANNEL_ID,
-        authorThumbnails: [],
-        authorBanners: [],
-        subCount: 0,
-        totalViews: 0,
-        joined: 0,
-        description: '',
-        relatedChannels: [],
-        isFamilyFriendly: true,
-        tabs: ['videos']
-      }
+      json: invidiousChannel({ author: 'Example channel', authorId: CHANNEL_ID })
     })
   })
   await page.route(/^https:\/\/invidious\.test\/api\/v1\/resolveurl/, route => route.fulfill({
@@ -48,8 +37,7 @@ test('explains when channel videos cannot be displayed and more can be fetched',
     store.commit('setCurrentInvidiousInstance', 'https://invidious.test')
     store.commit('setGeneralAutoLoadMorePaginatedItemsEnabled', false)
   })
-  await page.locator(sel.searchInput).fill(CHANNEL_URL)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, CHANNEL_URL)
 
   const message = page.getByText('This channel has videos but none could be displayed, try fetching more')
   await expect(message).toBeVisible()
@@ -74,27 +62,14 @@ test('keeps the latest sort loading when an older videos request finishes', asyn
 
   await page.route(/^https:\/\/invidious\.test\/api\/v1\/channels\//, async route => {
     return route.fulfill({
-      json: {
-        author: 'Alpha',
-        authorId: CHANNEL_ID,
-        authorThumbnails: [],
-        authorBanners: [],
-        subCount: 0,
-        totalViews: 0,
-        joined: 0,
-        description: '',
-        relatedChannels: [],
-        isFamilyFriendly: true,
-        tabs: ['videos']
-      }
+      json: invidiousChannel({ author: 'Alpha', authorId: CHANNEL_ID })
     })
   })
   await page.route(/^https:\/\/invidious\.test\/api\/v1\/resolveurl/, route => route.fulfill({
     json: { pageType: 'WEB_PAGE_TYPE_CHANNEL', ucid: CHANNEL_ID }
   }))
   await page.evaluate((videos) => {
-    const store = window.$store
-    store.commit('setCurrentInvidiousInstance', 'https://invidious.test')
+    window.$store.commit('setCurrentInvidiousInstance', 'https://invidious.test')
 
     // Resolve video fetches in the renderer so the two completions can be
     // ordered without Chromium queuing one intercepted network request.
@@ -114,8 +89,7 @@ test('keeps the latest sort loading when an older videos request finishes', asyn
   }, videos)
 
   try {
-    await page.locator(sel.searchInput).fill(CHANNEL_URL)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, CHANNEL_URL)
     await expect(page).toHaveURL(new RegExp(`#/channel/${CHANNEL_ID}/videos$`))
     await expect(page.locator('.select-container .select-text').first()).toBeVisible()
     await expect.poll(() => page.evaluate(() => typeof window.releaseChannelResponses.newest === 'function')).toBe(true)
@@ -152,19 +126,7 @@ for (const tab of ['videos', 'shorts']) {
       if (parts[5] === 'videos') return route.fulfill({ json: { videos: [] } })
 
       return route.fulfill({
-        json: {
-          author: channelId === firstId ? 'Alpha' : 'Beta',
-          authorId: channelId,
-          authorThumbnails: [],
-          authorBanners: [],
-          subCount: 0,
-          totalViews: 0,
-          joined: 0,
-          description: '',
-          relatedChannels: [],
-          isFamilyFriendly: true,
-          tabs: ['videos', 'shorts']
-        }
+        json: invidiousChannel({ author: channelId === firstId ? 'Alpha' : 'Beta', authorId: channelId, tabs: ['videos', 'shorts'] })
       })
     })
     await page.route(/^https:\/\/invidious\.test\/api\/v1\/resolveurl/, route => route.fulfill({
@@ -175,21 +137,18 @@ for (const tab of ['videos', 'shorts']) {
     }))
 
     await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setCurrentInvidiousInstance', 'https://invidious.test')
+      window.$store.commit('setCurrentInvidiousInstance', 'https://invidious.test')
     })
 
     try {
-      await page.locator(sel.searchInput).fill(CHANNEL_URL)
-      await page.locator(sel.searchInput).press('Enter')
+      await submitSearch(page, CHANNEL_URL)
       await expect(page).toHaveURL(/#\/channel\//)
       await expect(page.getByText('Alpha').first()).toBeVisible()
       if (tab === 'shorts') await page.getByRole('tab', { name: 'Shorts' }).click()
       await expect.poll(() => releaseVideos.has(firstId)).toBe(true)
       await expect(page).toHaveURL(new RegExp(`#/channel/${firstId}/${tab}$`))
 
-      await page.locator(sel.searchInput).fill(`https://www.youtube.com/channel/${secondId}`)
-      await page.locator(sel.searchInput).press('Enter')
+      await submitSearch(page, `https://www.youtube.com/channel/${secondId}`)
       await expect(page).toHaveURL(new RegExp(`#/channel/${secondId}`))
       await expect(page.getByText('Beta').first()).toBeVisible()
       if (tab === 'shorts') await page.getByRole('tab', { name: 'Shorts' }).click()
