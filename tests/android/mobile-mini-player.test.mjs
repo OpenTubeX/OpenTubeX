@@ -485,7 +485,7 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
       await page.evaluate(async () => {
         const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
         store.commit('setCurrentWatchTimestamp', { tabId: store.getters.getPresentedTabId, value: 12 })
-        await store.dispatch('reloadActiveTab')
+        await store.dispatch('reloadTab', store.getters.getActiveTabId)
       })
       await expect.poll(() => page.evaluate(() => {
         const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store

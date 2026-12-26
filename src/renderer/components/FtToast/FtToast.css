@@ -510,19 +510,10 @@
   /* Room around the line for its glow, which the clip must not cut off */
   --toast-indicator-glow: 8px;
 
-  /* The clip is physical, the line's insets are logical */
-  --toast-indicator-left: var(--toast-indicator-start-inset);
-  --toast-indicator-right: var(--toast-indicator-end-inset);
-
   position: absolute;
   inset: calc(-1 * var(--toast-indicator-glow));
   overflow: hidden;
   animation-name: var(--toast-drain, toast-timeout-left);
-}
-
-.toast-holder .timeout-indicator-clip:dir(rtl) {
-  --toast-indicator-left: var(--toast-indicator-end-inset);
-  --toast-indicator-right: var(--toast-indicator-start-inset);
 }
 
 .toast-holder .timeout-indicator-clip .timeout-indicator {
@@ -553,42 +544,42 @@
    the glow on both sides, and of the line's, which does not. */
 @keyframes toast-timeout-left {
   from {
-    transform: translateX(calc(-1 * (var(--toast-indicator-glow) + var(--toast-indicator-right))));
+    transform: translateX(calc(-1 * (var(--toast-indicator-glow) + var(--toast-indicator-inset))));
   }
 
   to {
-    transform: translateX(calc(var(--toast-indicator-glow) + var(--toast-indicator-left) - 100%));
+    transform: translateX(calc(var(--toast-indicator-glow) + var(--toast-indicator-inset) - 100%));
   }
 }
 
 @keyframes toast-timeout-left-line {
   from {
-    transform: translateX(calc(var(--toast-indicator-glow) + var(--toast-indicator-right)));
+    transform: translateX(calc(var(--toast-indicator-glow) + var(--toast-indicator-inset)));
   }
 
   to {
-    transform: translateX(calc(100% + var(--toast-indicator-glow) - var(--toast-indicator-left)));
+    transform: translateX(calc(100% + var(--toast-indicator-glow) - var(--toast-indicator-inset)));
   }
 }
 
 /* The same retraction towards the bottom right corner */
 @keyframes toast-timeout-right {
   from {
-    transform: translateX(calc(var(--toast-indicator-glow) + var(--toast-indicator-left)));
+    transform: translateX(calc(var(--toast-indicator-glow) + var(--toast-indicator-inset)));
   }
 
   to {
-    transform: translateX(calc(100% - var(--toast-indicator-glow) - var(--toast-indicator-right)));
+    transform: translateX(calc(100% - var(--toast-indicator-glow) - var(--toast-indicator-inset)));
   }
 }
 
 @keyframes toast-timeout-right-line {
   from {
-    transform: translateX(calc(-1 * (var(--toast-indicator-glow) + var(--toast-indicator-left))));
+    transform: translateX(calc(-1 * (var(--toast-indicator-glow) + var(--toast-indicator-inset))));
   }
 
   to {
-    transform: translateX(calc(var(--toast-indicator-right) - var(--toast-indicator-glow) - 100%));
+    transform: translateX(calc(var(--toast-indicator-inset) - var(--toast-indicator-glow) - 100%));
   }
 }
 

@@ -237,10 +237,8 @@ import FtPrompt from '../../FtPrompt/FtPrompt.vue'
 
 import { useRelativeTimeClock } from '../../../composables/useRelativeTimeClock'
 import { formatDateTime } from '../../../helpers/dateFormat'
-import {
-  SyncServerClient,
-  isSessionExpiredError,
-} from '../../../helpers/sync-server'
+import { SyncServerClient } from '../../../helpers/sync-server'
+import { isSessionExpiredError } from '../../../helpers/sync-server-errors'
 import {
   decryptSyncServerDeviceInfo,
   getSyncServerDeviceIcon,

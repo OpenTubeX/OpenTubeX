@@ -496,7 +496,8 @@ import {
   decryptSyncDocument,
   syncCollectionContext,
 } from '../../../helpers/sync-server-privacy'
-import { SyncServerClient, localizeSyncErrorMessage, normalizeSyncServerUrl } from '../../../helpers/sync-server'
+import { SyncServerClient, normalizeSyncServerUrl } from '../../../helpers/sync-server'
+import { localizeSyncErrorMessage } from '../../../helpers/sync-server-errors'
 import { isSyncServerOidcUsername } from '../../../helpers/sync-server-oidc'
 import {
   encryptSyncServerDeviceInfo,

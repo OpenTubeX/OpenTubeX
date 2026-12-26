@@ -33,7 +33,6 @@ const STARTUP_ICON_PACK_KEY = 'opentubex-startup-icon-pack'
  * @param {IconPackId} pack
  */
 export function rememberStartupIconPack(pack) {
-  if (!isIconPack(pack)) return
   try {
     localStorage.setItem(STARTUP_ICON_PACK_KEY, pack)
   } catch {
@@ -61,9 +60,6 @@ export function preloadStartupIconPack() {
  * could not load
  */
 export async function loadIconPack(pack) {
-  if (!isIconPack(pack)) {
-    return 'failed'
-  }
   const sequence = ++selectionSequence
   try {
     await registerMappedIcons(pack)

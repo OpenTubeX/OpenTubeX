@@ -407,7 +407,6 @@
           >
             <FtIcon
               :icon="['fas', 'triangle-exclamation']"
-              aria-hidden="true"
             />
             {{ t('Downloads.Some Videos Not Downloaded') }}
           </p>
@@ -423,7 +422,6 @@
           >
             <FtIcon
               :icon="['fas', 'triangle-exclamation']"
-              aria-hidden="true"
             />
             {{ t('Downloads.File Name Shortened') }}
           </p>
@@ -449,7 +447,6 @@
           >
             <FtIcon
               :icon="['fas', 'folder-open']"
-              aria-hidden="true"
             />
             {{ downloadFolderRequired ? t('Downloads.Select Folder') : t('Downloads.Choose Folder') }}
           </FtButton>
@@ -572,8 +569,8 @@ import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/res
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
 import { findActiveDownload, getRssEpisodeDownloadFields, getTwitchChatDownloadFields } from '../../helpers/templateDownloads'
 import { showToast } from '../../helpers/utils'
-import { canStopRecording, recordingStatusText } from '../../helpers/downloadRecording'
-import { downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadDetailLine, hasDownloadPercent } from '../../helpers/downloadActivity'
+import { recordingStatusText } from '../../helpers/downloadRecording'
+import { canStopRecording, downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadDetailLine, hasDownloadPercent } from '../../helpers/downloadActivity'
 import { downloadErrorMessage, downloadStartFailedMessage, suggestsYtDlpUpdate } from '../../helpers/downloadErrors'
 import { isSafeDownloadFilenameTemplate, MAX_AUDIO_LANGUAGES, MAX_LOCAL_PLAYLIST_VIDEOS } from '../../../ytDlpArguments'
 import { isVideoId } from '../../../sharedUtils.js'

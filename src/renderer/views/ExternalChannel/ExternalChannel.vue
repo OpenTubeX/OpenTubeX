@@ -191,7 +191,8 @@ import { rememberPlatformPageLink } from '../../helpers/platformPageLinks'
 import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 import { formatSubscriberCount, openExternalLink } from '../../helpers/utils'
 import { useTabAvatar, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
-import { getPlatform, getPlatformChannelKey, PLATFORM_ICONS } from '../../../platforms/index'
+import { getPlatform } from '../../../platforms/index'
+import { getPlatformChannelKey, PLATFORM_ICONS } from '../../../platforms/routes'
 import { appendPlatformResults } from '../../../platforms/results'
 
 const TAB_ICONS = {
