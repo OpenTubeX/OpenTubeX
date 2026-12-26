@@ -745,7 +745,7 @@ export function setupContextMenu(contextMenuOptions, { createWindow, closeTabs, 
           releaseForegroundLock()
           await shell.openExternal(buildSearchUrl(engine.url, selectionText))
         } catch (error) {
-          console.error(`Failed to search with ${engine.name}:`, error)
+          console.error('Failed to search with %s:', engine.name, error)
         }
       }
     }))

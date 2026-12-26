@@ -865,7 +865,7 @@ async function checkSubscriptionCollaborations(channels) {
       } catch (error) {
         if (!signal.aborted) {
           failedCollaborationChecks.set(channel.id, Date.now())
-          console.warn(`Failed to load the collaborations of ${channel.id}:`, error)
+          console.warn('Failed to load the collaborations of %s:', channel.id, error)
         }
         return
       }
@@ -1836,7 +1836,7 @@ async function getLocalShortThumbnailEntries(playlistId) {
   try {
     return await getLocalSubscriptionPlaylistVideos(playlistId, undefined, activeRefresh?.controller.signal)
   } catch (error) {
-    console.warn(`Failed to load selected Shorts thumbnails for ${playlistId}`, error)
+    console.warn('Failed to load selected Shorts thumbnails for %s', playlistId, error)
     return []
   }
 }

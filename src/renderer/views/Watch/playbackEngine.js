@@ -203,7 +203,7 @@ export const playbackEngineMethods = {
       this.legacyFormats = formats.map(mapLocalLegacyFormat)
       return this.legacyFormats.length > 0
     } catch (error) {
-      console.error(`Could not load the legacy formats of ${videoId}`, error)
+      console.error('Could not load the legacy formats of %s', videoId, error)
       return false
     }
   },

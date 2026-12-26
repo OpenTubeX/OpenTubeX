@@ -396,7 +396,7 @@ async function resolveChannelInfo(channelId, backendOptions, lookupKey) {
     cacheResolvedChannel(channelId, info)
     return info
   } catch (error) {
-    console.error(`Failed to fetch the channel info for ${channelId}:`, error)
+    console.error('Failed to fetch the channel info for %s:', channelId, error)
     return null
   }
 }
@@ -421,7 +421,7 @@ async function resolvePlatformChannelInfo(key, { platform, id }) {
     cacheResolvedChannel(key, info)
     return info
   } catch (error) {
-    console.error(`Failed to fetch the channel info for ${key}:`, error)
+    console.error('Failed to fetch the channel info for %s:', key, error)
     return null
   }
 }

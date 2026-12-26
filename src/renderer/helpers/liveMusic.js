@@ -32,7 +32,7 @@ export function isMusicCategory(videoId, getCategory) {
       .catch((error) => {
         // An unknown video counts as no music, and the next lookup asks again.
         lookups.delete(videoId)
-        console.warn(`Could not load the category of ${videoId}`, error)
+        console.warn('Could not load the category of %s', videoId, error)
         return false
       })
     lookups.set(videoId, lookup)

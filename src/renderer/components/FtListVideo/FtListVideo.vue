@@ -2502,7 +2502,7 @@ async function openChannelByline(event) {
     }
   } catch (error) {
     if (id.value === videoId) {
-      console.error(`Failed to fetch collaborators for ${videoId}`, error)
+      console.error('Failed to fetch collaborators for %s', videoId, error)
       showToast({ message: t('Video.Failed to load collaborators'), icon: ['fas', 'circle-exclamation'] })
     }
   } finally {

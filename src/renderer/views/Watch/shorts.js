@@ -308,7 +308,7 @@ export const shortsMethods = {
         try {
           await this.getShortsVideoInformation(videoId)
         } catch (error) {
-          console.warn(`Could not preload Short ${videoId}`, error)
+          console.warn('Could not preload Short %s', videoId, error)
         }
       }
     }
