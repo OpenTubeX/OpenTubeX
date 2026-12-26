@@ -132,8 +132,11 @@ test.describe('in-place settings reordering', { tag: '@scale' }, () => {
       const first = rows.first()
       const second = rows.nth(1)
       const handle = first.locator('.dragHandle').first()
-      // Leave the editor height below the preview for both rows.
-      await first.evaluate(element => element.scrollIntoView({ block: 'start' }))
+      // Leave the editor height below the preview for both rows, but start outside the edge auto-scroll zone.
+      await first.evaluate(element => {
+        element.style.scrollMarginTop = '80px'
+        element.scrollIntoView({ block: 'start' })
+      })
       const start = await visibleBox(handle)
       const source = await visibleBox(first)
       const target = await visibleBox(second)
@@ -141,28 +144,20 @@ test.describe('in-place settings reordering', { tag: '@scale' }, () => {
       const x = start.x + start.width / 2
       const y = start.y + start.height / 2
       const distance = target.y + target.height / 2 - source.y - source.height / 2 + 8
-      // The drag starts inside the edge auto-scroll zone, so a busy machine can scroll the list a little.
-      const scrollTop = () => first.evaluate(element => {
-        let scroller = element.parentElement
-        while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement
-        return scroller?.scrollTop ?? 0
-      })
-      const scrollStart = await scrollTop()
       await page.mouse.move(x, y)
       await page.mouse.down()
       await page.mouse.move(x, y + distance, { steps: 12 })
-      await expect(first).toHaveClass(/dragging/)
-      await expect.poll(() => second.evaluate(element => new DOMMatrixReadOnly(getComputedStyle(element).transform).m42)).toBeLessThan(-10)
+      await expect(first).toHaveClass(/reorderDragged/)
+      await expect.poll(() => second.evaluate(element => Number.parseFloat(getComputedStyle(element).translate.split(' ')[1]))).toBeLessThan(-10)
       await expect.poll(ids).toEqual(initial)
       const dragged = await visibleBox(first)
-      const scrolled = await scrollTop() - scrollStart
-      // The row follows the pointer until it reaches the end of the list, which moves with the scroll.
-      expect(dragged.y - source.y).toBeCloseTo(Math.min(distance, last.y + last.height - source.y - source.height - scrolled), 0)
+      // The row follows the pointer until it reaches the end of the list.
+      expect(dragged.y - source.y).toBeCloseTo(Math.min(distance, last.y + last.height - source.y - source.height), 0)
       await page.mouse.up()
       const reordered = [initial[1], initial[0], ...initial.slice(2)]
       await expect.poll(ids).toEqual(reordered)
-      await expect(rows.locator('[style*="translateY"]')).toHaveCount(0)
-      await expect.poll(() => rows.evaluateAll(elements => elements.every(element => getComputedStyle(element).transform === 'none'))).toBe(true)
+      await expect(rows.locator('[style*="translate"]')).toHaveCount(0)
+      await expect.poll(() => rows.evaluateAll(elements => elements.every(element => getComputedStyle(element).translate === 'none'))).toBe(true)
       await page.reload()
       await openInterfaceCustomizer(page, editor.tab)
       await expect.poll(ids).toEqual(reordered)
@@ -190,8 +185,8 @@ test.describe('in-place settings reordering', { tag: '@scale' }, () => {
   })
 })
 
-for (const cancellation of ['pointercancel', 'resize']) {
-  test(`cancels a navigation drag on ${cancellation}`, async ({ app, page }) => {
+for (const cancellation of ['pointercancel', 'blur']) {
+  test(`cancels a navigation drag on ${cancellation}`, async ({ page }) => {
     await openInterfaceCustomizer(page, 'navigation')
     const rows = page.locator('.selectedAction')
     const ids = () => rows.evaluateAll(elements => elements.map(element => element.dataset.navigationItemId))
@@ -205,19 +200,19 @@ for (const cancellation of ['pointercancel', 'resize']) {
     await page.mouse.move(source.x + source.width / 2, source.y + source.height / 2)
     await page.mouse.down()
     await page.mouse.move(source.x + source.width / 2, target.y + target.height / 2 + 8, { steps: 8 })
-    await expect(rows.first()).toHaveClass(/dragging/)
-    if (cancellation === 'resize') {
-      await setWindowSize(app, page, { width: 900, height: 700 })
+    await expect(rows.first()).toHaveClass(/reorderDragged/)
+    if (cancellation === 'blur') {
+      await page.evaluate(() => window.dispatchEvent(new Event('blur')))
     } else {
       await handle.evaluate(element => {
         const pointerId = Number(element.dataset.testPointerId)
-        element.dispatchEvent(new PointerEvent('pointercancel', { pointerId }))
+        element.dispatchEvent(new PointerEvent('pointercancel', { pointerId, bubbles: true }))
       })
     }
     await page.mouse.up()
     await expect.poll(ids).toEqual(original)
-    await expect(page.locator('.selectedAction.dragging')).toHaveCount(0)
-    await expect.poll(() => rows.evaluateAll(elements => elements.every(element => getComputedStyle(element).transform === 'none'))).toBe(true)
+    await expect(page.locator('.selectedAction.reorderDragged')).toHaveCount(0)
+    await expect.poll(() => rows.evaluateAll(elements => elements.every(element => getComputedStyle(element).translate === 'none'))).toBe(true)
   })
 }
 
@@ -267,7 +262,7 @@ test.describe('reorder edge scrolling', () => {
     expect(await scroller.evaluate(element => element.scrollHeight)).toBe(scrollHeight)
     await page.mouse.up()
     await expect.poll(() => rows.evaluateAll(elements => elements.map(element => element.dataset.navigationItemId))).not.toEqual(original)
-    await expect(page.locator('.selectedAction.dragging')).toHaveCount(0)
+    await expect(page.locator('.selectedAction.reorderDragged')).toHaveCount(0)
     expect(await scroller.evaluate(element => element.scrollHeight)).toBe(scrollHeight)
   })
 })

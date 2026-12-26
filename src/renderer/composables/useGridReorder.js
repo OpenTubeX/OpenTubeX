@@ -16,6 +16,22 @@ const SCROLL_EDGE = 64
 const SCROLL_SPEED = 0.9
 
 /**
+ * Saves a step of a row's move buttons. Vue can take the row out of the document to move it,
+ * which drops the button's focus, so this restores it for the next step.
+ *
+ * @template T
+ * @param {() => Promise<T>} save
+ * @returns {Promise<T>} the result of the save
+ */
+export async function saveMoveStep(save) {
+  const button = document.activeElement
+  const saved = await save()
+  await nextTick()
+  if (document.activeElement === document.body) button?.focus()
+  return saved
+}
+
+/**
  * Reorders the cards of a grid, or of a single-column list, by dragging their
  * handles with any pointer type. Cards keep their DOM order during the drag
  * and slide into the proposed order with `translate`. Targets are measured
@@ -30,7 +46,8 @@ const SCROLL_SPEED = 0.9
  * @param {string} options.itemSelector Matches the list's reorderable children
  * @param {string} options.handleSelector
  * @param {(item: HTMLElement) => string} options.getId
- * @param {(id: string, order: string[]) => void} options.commit Receives the rendered items' new order and must render it on the next tick
+ * @param {(id: string, order: string[], offset: number) => void} options.commit Receives the rendered items' new
+ *   order and how far the item moved in it, and must render the order on the next tick
  * @param {boolean} [options.clickableHandles] For handles that are links or buttons themselves: a press
  *   still focuses and clicks them, and the pointer is only captured once it moves. Touch scrolls as usual and
  *   picks a handle up after a still hold; bind the returned `onTouchMove` on the list so the hold can stop scrolling.
@@ -322,7 +339,7 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
     if (session !== active) return
     try {
       if (active.targetIndex !== active.sourceIndex) {
-        commit(active.ids[active.sourceIndex], proposedOrder())
+        commit(active.ids[active.sourceIndex], proposedOrder(), active.targetIndex - active.sourceIndex)
         await nextTick()
       }
     } finally {

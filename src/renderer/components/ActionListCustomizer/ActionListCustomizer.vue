@@ -71,24 +71,17 @@
   <ul
     v-if="selectedItems.length > 0"
     class="selectedActions"
+    @pointerdown.capture="startDrag"
   >
     <li
       v-for="(item, index) in selectedItems"
       :key="item.id"
       class="selectedAction reorderRow"
       v-bind="{ [itemIdAttribute]: item.id }"
-      :class="{ dragging: draggedItemId === item.id }"
-      :style="rowStyle(item.id)"
     >
       <span
         class="dragHandle"
         aria-hidden="true"
-        @dragstart.prevent
-        @pointerdown="startPointerDrag($event, item.id)"
-        @pointermove="movePointerDrag"
-        @pointerup="endPointerDrag"
-        @pointercancel="cancelPointerDrag"
-        @lostpointercapture="cancelPointerDrag"
       >
         <FtIcon :icon="['fas', 'grip']" />
       </span>
@@ -157,7 +150,7 @@ import FtButton from '../FtButton/FtButton.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 
 import { listenForOutsidePress } from '../../helpers/outsidePress'
-import { saveMoveStep, useOrderedItemReorder } from '../../composables/useOrderedItemReorder'
+import { saveMoveStep, useGridReorder } from '../../composables/useGridReorder'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import { moveItemByVisibleOffset } from '../../../orderedItems'
@@ -276,7 +269,7 @@ function closeItemPickerFromOutside(event) {
 }
 
 let stopOutsidePress = null
-onMounted(() => { stopOutsidePress = listenForOutsidePress(closeItemPickerFromOutside) })
+onMounted(() => { stopOutsidePress = listenForOutsidePress(closeItemPickerFromOutside, true) })
 onBeforeUnmount(() => stopOutsidePress?.())
 
 async function addItem(itemId) {
@@ -296,15 +289,6 @@ function removeItem(itemId) {
   return props.updateItems(items.value.filter(id => id !== itemId))
 }
 
-function announceItemMoved(itemId, position, total) {
-  const item = catalogById.value.get(itemId)
-  reorderStatus.value = t('Home Page.Section moved', {
-    section: item?.label ?? itemId,
-    position: position + 1,
-    total,
-  })
-}
-
 async function moveItem(itemId, offset) {
   const visibleItems = selectedItems.value.map(item => item.id)
   const targetIndex = visibleItems.indexOf(itemId) + offset
@@ -316,22 +300,19 @@ async function moveItem(itemId, offset) {
   )
   if (reordered === items.value) return
 
-  if (await saveMoveStep(() => props.updateItems(reordered))) announceItemMoved(itemId, targetIndex, visibleItems.length)
+  if (!await saveMoveStep(() => props.updateItems(reordered))) return
+  reorderStatus.value = t('Home Page.Section moved', {
+    section: catalogById.value.get(itemId).label,
+    position: targetIndex + 1,
+    total: visibleItems.length,
+  })
 }
 
-const {
-  draggedItemId,
-  rowStyle,
-  startPointerDrag,
-  movePointerDrag,
-  endPointerDrag,
-  cancelPointerDrag,
-} = useOrderedItemReorder({
-  items,
-  rowSelector: '.selectedAction',
-  itemIdAttribute: props.itemIdAttribute,
-  updateItems: props.updateItems,
-  announceMoved: announceItemMoved,
+const { onPointerDown: startDrag } = useGridReorder({
+  itemSelector: '.selectedAction',
+  handleSelector: '.dragHandle',
+  getId: row => row.getAttribute(props.itemIdAttribute),
+  commit: (itemId, _order, offset) => moveItem(itemId, offset),
 })
 
 function resetItems() {
@@ -407,7 +388,7 @@ function resetItems() {
   border-end-end-radius: var(--shape-corner-large-increased);
 }
 
-.selectedAction.dragging {
+.selectedAction.reorderDragged {
   border-radius: var(--shape-corner-large-increased);
 }
 

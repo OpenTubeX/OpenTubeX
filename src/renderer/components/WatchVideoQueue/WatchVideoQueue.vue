@@ -80,6 +80,7 @@
       :style="{ '--panel-resize-size': listSize ? `${listSize}px` : null }"
       data-scrollbar-keep-end
       @scroll.passive="updateScrollFade(queueItems)"
+      @pointerdown.capture="startQueueDrag"
     >
       <TransitionGroup
         ref="queueContent"
@@ -97,8 +98,6 @@
           :keep-mounted="draggedItemId === String(item.queueItemId)"
           :frozen="draggedItemId !== null"
           :data-queue-item-id="String(item.queueItemId)"
-          :class="{ dragging: draggedItemId === String(item.queueItemId) }"
-          :style="rowStyle(String(item.queueItemId))"
           :aria-posinset="index + 1"
           :aria-setsize="items.length"
         >
@@ -110,14 +109,8 @@
             :aria-describedby="reorderInstructionsId"
             aria-keyshortcuts="ArrowUp ArrowDown"
             :title="t('Video.Drag to Reorder Queue', { title: item.title })"
-            @dragstart.prevent
-            @pointerdown="startPointerDrag($event, String(item.queueItemId))"
-            @pointermove="movePointerDrag"
-            @pointerup="endPointerDrag"
-            @pointercancel="cancelPointerDrag"
-            @lostpointercapture="cancelPointerDrag"
-            @keydown.up.prevent="moveWithKeyboard(item.queueItemId, -1)"
-            @keydown.down.prevent="moveWithKeyboard(item.queueItemId, 1)"
+            @keydown.up.prevent="moveQueueItem(item.queueItemId, -1)"
+            @keydown.down.prevent="moveQueueItem(item.queueItemId, 1)"
           >
             <FtIcon :icon="['fas', 'bars']" />
           </button>
@@ -215,7 +208,7 @@ import { FtIcon } from '@opentubex/icons'
 import { inject, computed, nextTick, onBeforeUnmount, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { useOrderedItemReorder } from '../../composables/useOrderedItemReorder'
+import { useGridReorder } from '../../composables/useGridReorder'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useFittedHeader } from '../../composables/useFittedHeader'
 import { useScrollClamp } from '../../composables/useScrollClamp'
@@ -281,39 +274,12 @@ function restoreScrollTop(position) {
 
 defineExpose({ getScrollTop, restoreScrollTop })
 
-// Saved changes return as a new array; only a different order may cancel a drag.
-const queueItemIds = computed(previous => {
-  const ids = items.value.map(item => String(item.queueItemId))
-  return previous?.length === ids.length && previous.every((id, index) => id === ids[index]) ? previous : ids
-})
 // Suppress TransitionGroup moves while the drag owns the row transforms.
-const {
-  draggedItemId, rowStyle,
-  startPointerDrag, movePointerDrag, endPointerDrag, cancelPointerDrag,
-} = useOrderedItemReorder({
-  items: queueItemIds,
-  rowSelector: '.queueItem',
-  itemIdAttribute: 'data-queue-item-id',
-  // A drag moves one video: the one whose removal leaves both orders equal.
-  async updateItems(order, id) {
-    const position = order.indexOf(id)
-    const after = position > queueItemIds.value.indexOf(id)
-    const queueItemId = id => items.value.find(item => String(item.queueItemId) === id).queueItemId
-    store.commit('moveVideoInWatchQueue', {
-      queueItemId: queueItemId(id),
-      targetQueueItemId: queueItemId(order[position + (after ? -1 : 1)]),
-      after
-    })
-    return true
-  },
-  announceMoved(id, position) {
-    const item = items.value.find(item => String(item.queueItemId) === id)
-    if (item) {
-      announceQueueReorder(t('Video.Queue Item Moved', {
-        title: item.title, position: position + 1, total: items.value.length
-      }))
-    }
-  }
+const { draggedId: draggedItemId, onPointerDown: startQueueDrag } = useGridReorder({
+  itemSelector: '.queueItem',
+  handleSelector: '.queueDragHandle',
+  getId: row => row.dataset.queueItemId,
+  commit: (id, _order, offset) => moveQueueItem(items.value.find(item => String(item.queueItemId) === id)?.queueItemId, offset),
 })
 
 function isYoutubeVideo(item) {
@@ -377,8 +343,8 @@ function queueItemActions(queueItemId) {
           },
         }]
       : []),
-    { label: t('User Playlists.Move Video Up'), icon: ['fas', 'arrow-up'], enabled: index > 0, run: () => moveWithKeyboard(queueItemId, -1) },
-    { label: t('User Playlists.Move Video Down'), icon: ['fas', 'arrow-down'], enabled: index < items.value.length - 1, run: () => moveWithKeyboard(queueItemId, 1) },
+    { label: t('User Playlists.Move Video Up'), icon: ['fas', 'arrow-up'], enabled: index > 0, run: () => moveQueueItem(queueItemId, -1) },
+    { label: t('User Playlists.Move Video Down'), icon: ['fas', 'arrow-down'], enabled: index < items.value.length - 1, run: () => moveQueueItem(queueItemId, 1) },
     { label: t('Video.Remove Video from Queue'), icon: ['fas', 'trash'], enabled: true, run: () => remove(queueItemId) },
   ]
 }
@@ -438,7 +404,7 @@ async function announceQueueReorder(message) {
   }
 }
 
-async function moveWithKeyboard(queueItemId, offset) {
+async function moveQueueItem(queueItemId, offset) {
   const currentIndex = items.value.findIndex(item => item.queueItemId === queueItemId)
   if (currentIndex === -1) {
     return

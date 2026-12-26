@@ -141,13 +141,13 @@ test('a drag that scrolls through the queue keeps going as rows come into view',
   const bottomX = handleBox.x + handleBox.width / 2
   const bottomY = scrollerBox.y + scrollerBox.height - 4
   await page.mouse.move(bottomX, bottomY, { steps: 8 })
-  await expect(scroller.locator('.queueItem.dragging')).toHaveCount(1)
+  await expect(scroller.locator('.queueItem.reorderDragged')).toHaveCount(1)
   // Holding the pointer at the edge scrolls the queue past rows that never mounted.
   await expect.poll(async () => {
     await page.mouse.move(bottomX, bottomY + (Math.random() < 0.5 ? -1 : 0))
     return scroller.evaluate(element => element.scrollTop)
   }, { timeout: 30_000 }).toBeGreaterThan(scrollerBox.height * 3)
-  await expect(scroller.locator('.queueItem.dragging')).toHaveCount(1)
+  await expect(scroller.locator('.queueItem.reorderDragged')).toHaveCount(1)
   await page.mouse.up()
 
   await expect.poll(() => page.evaluate(id => window.$store.getters.getWatchQueue.findIndex(item => item.queueItemId === id), firstId))
