@@ -5,18 +5,20 @@ import { observeAndroidGamepadConnected } from './androidUi'
  * Reports whether a gamepad is connected while this window has the focus,
  * without which the app ignores gamepads.
  * @param {(usable: boolean) => void} onChange
+ * @param {AbortSignal} signal
  */
-async function observeDesktopGamepadUsable(onChange) {
+async function observeDesktopGamepadUsable(onChange, signal) {
   let connected = false
   let changed = false
   const report = () => onChange(connected && document.hasFocus())
-  window.addEventListener('focus', report)
-  window.addEventListener('blur', report)
-  window.ftElectron.handleGamepadConnectedChanged(value => {
+  window.addEventListener('focus', report, { signal })
+  window.addEventListener('blur', report, { signal })
+  const unsubscribe = window.ftElectron.handleGamepadConnectedChanged(value => {
     changed = true
     connected = value
     report()
   })
+  signal.addEventListener('abort', () => unsubscribe(), { once: true })
   const current = await window.ftElectron.getGamepadConnected()
   // A change that arrived in the meantime is newer than this reading.
   if (changed) return
@@ -38,10 +40,10 @@ export function whileGamepadUsable(start) {
 
   /** @type {(() => void) | null} */
   let stop = null
-  let disposed = false
+  const controller = new AbortController()
   /** @param {boolean} usable */
   const update = usable => {
-    if (usable && !disposed) {
+    if (usable && !controller.signal.aborted) {
       stop ??= start()
     } else {
       stop?.()
@@ -49,9 +51,9 @@ export function whileGamepadUsable(start) {
     }
   }
   const observe = process.env.IS_ANDROID ? observeAndroidGamepadConnected : observeDesktopGamepadUsable
-  observe(update).catch(error => console.warn('Could not check for game controllers', error))
+  observe(update, controller.signal).catch(error => console.warn('Could not check for game controllers', error))
   return () => {
-    disposed = true
+    controller.abort()
     update(false)
   }
 }

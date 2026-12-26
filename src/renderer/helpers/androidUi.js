@@ -367,14 +367,17 @@ export async function getAndroidHardwareKeyboardState() {
  * @param {string} eventName
  * @param {string} methodName
  * @param {(state: any) => void} callback
+ * @param {AbortSignal} [signal] stops reporting
  */
-async function observeSystemSetting(plugin, eventName, methodName, callback) {
+async function observeSystemSetting(plugin, eventName, methodName, callback, signal) {
   if (!plugin) return
   let changed = false
-  await plugin.addListener(eventName, state => {
+  const listener = await plugin.addListener(eventName, state => {
     changed = true
     callback(state)
   })
+  if (signal?.aborted) return listener.remove()
+  signal?.addEventListener('abort', () => listener.remove(), { once: true })
   const state = await plugin[methodName]()
   // A change that arrived in the meantime may be newer than this reading.
   if (!changed) callback(state)
@@ -424,9 +427,10 @@ export function observeAndroidNetworkState(onChange) {
 /**
  * Reports whether a game controller is connected, now and whenever that changes.
  * @param {(connected: boolean) => void} onChange
+ * @param {AbortSignal} signal stops reporting
  */
-export function observeAndroidGamepadConnected(onChange) {
-  return observeSystemSetting(AndroidUi, 'gamepadChange', 'getGamepadConnected', ({ connected }) => onChange(connected))
+export function observeAndroidGamepadConnected(onChange, signal) {
+  return observeSystemSetting(AndroidUi, 'gamepadChange', 'getGamepadConnected', ({ connected }) => onChange(connected), signal)
 }
 
 export function setAndroidPictureInPictureDocumentState(active, { transitioning = false, layout = null } = {}) {
