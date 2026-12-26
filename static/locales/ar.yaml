@@ -79,23 +79,45 @@ Older Version Changes:
 Library Format Changed:
   Title: تم نقل المكتبة إلى تنسيق جديد
   Message: تستخدم مكتبتك الآن تنسيق تخزين جديد.
+  Older Versions: الإصدارات القديمة من OpenTubeX يمكن فتح مكتبتك كما كانت قبل هذا التحديث حتى تبدأ هذا الإصدار مرة أخرى. ثم يتم حذف نسختهم لتحرير المساحة.
 Close Window Confirmation:
   Title: إغلاق النافذة؟
   Message: تحتوي هذه النافذة على علامات تبويب {count} . هل أنت متأكد من أنك تريد إغلاقها؟
   Close Window: إغلاق النافذة
 Confirmations:
   Never Ask Again: لا تسأل مرة أخرى
+  Settings Hint: يمكنك إعادة تفعيل هذا التأكيد في الإعدادات → العامة → تأكيد قبل…
+Close Multiple Tabs Confirmation:
+  Title: إغلاق علامات التبويب المتعددة؟
+  Message: سيؤدي هذا إلى إغلاق علامات التبويب {count}.
+  Close Tabs: إغلاق علامات التبويب {count}
+Load Multiple Tabs Confirmation:
+  Title: تحميل علامات تبويب متعددة؟
+  Message: سيؤدي هذا إلى تحميل علامات التبويب {count}.
+  Load Tabs: تحميل علامات التبويب {count}
+Unload Multiple Tabs Confirmation:
+  Title: إلغاء تحميل علامات تبويب متعددة؟
+  Message: سيؤدي هذا إلى إلغاء تحميل علامات التبويب {count}.
+  Unload Tabs: إلغاء تحميل {count} علامة تبويب
+Tabs Unloaded To Free Memory: تم إلغاء تحميل علامة التبويب {count} التي لم تستخدمها مؤخرا لتحرير الذاكرة | إلغاء تحميل علامات التبويب {count} التي لم تستخدمها مؤخرا لتحرير الذاكرة
 Back: 'رجوع'
 Forward: 'إلى الأمام'
 
 # Global
 # Anything shared among components / views should be put here
 Global:
+  Ambient Mode: الوضع المحيطي
+  Loading More: جاري تحميل المزيد
   Videos: 'الفيديوهات'
   Shorts: القصيرة
   Live: البث المباشر
   Posts: المنشورات
+  New: جديد
   Sort By: ترتيب حسب
+  Show Blocked Item: إظهار العنصر المحظور
+  Auto: تلقائي
+  "Off": إيقاف
+  None: لاشيء
 
 # Search Bar
   Counts:
@@ -109,6 +131,14 @@ Global:
 Search / Go to URL: 'ابحث / اذهب إلى رابط'
   # In Filter Button
 Search Filters:
+  Possible Age Restriction Hint: قد يكون لدى يوتيوب استعلام البحث هذا قيود العمر.
+  Cookie Search Failed: فشل البحث مع ملفات تعريف الارتباط التي تم تكوينها.
+  Account Search Failed: فشل البحث مع حسابك على اليوتيوب.
+  Showing results for: عرض النتائج ل {query}
+  Search instead for: البحث بدلاً من ذلك عن {query}
+  Including results for: تشمل النتائج ل {query}
+  Search only for: البحث فقط عن {query}
+  Did you mean: هل تقصد {query}؟
   Search Filters: 'فلاتر البحث'
   Prioritize:
     Most Relevant: 'الأكثر صلة'
@@ -152,6 +182,10 @@ Search Filters:
     Location: الموقع
     VR180: VR180
   Clear Filters: مسح المرشحات
+Stats:
+  Daily limit reached: تم بلوغ الحد اليومي من {limit}
+  Replace old device: استبدال الجهاز القديم
+  Replacement explanation: دمج {device} مع هذا الجهاز فقط إذا كانت كلا الإدخالين تنتمي إلى نفس الجهاز الفعلي.
 Subscriptions:
     # On Subscriptions Page
   Subscriptions: 'الاشتراكات'
@@ -1008,6 +1042,23 @@ The playlist has been reversed: تم عكس قائمة التشغيل
 Download From Site: تنزيل من الموقع
 Update With Package Manager: "التحديث باستخدام {packageManager}:"
 Update Command Copied: تم نسخ الأمر
+App Update:
+  Update: تحديث
+  Downloading: تحميل التحديث… {percent}%
+  Installing: تثبيت التحديث. يغلق OpenTubeX بينما يقوم Android بتثبيته.
+  Updated By App: "{app} تجعل OpenTubeX على أخر إصدار"
+  Open App: فتح {app}
+  Permission Denied: السماح لـOpenTubeX بتثبيت تطبيقات غير معروفة لتثبيت التحديث.
+  Not Enough Storage: لا يوجد مساحة تخزين كافية لتنزيل التحديث.
+  Download Failed: تعذر تحميل التحديث.
+  Verification Failed: التحديث الذي تم تنزيله لم ينجح في التحقق، لذلك لم يتم تثبيته.
+  Install Failed: "تعذر تثبيت التحديث: {error}"
+Intel Build on Apple Silicon: أنت تستخدم إصدار Intel على Mac مع أبل silicon، لذلك يعمل التطبيق بشكل أبطأ. قم بتثبيت إصدار silicon Apple بدلاً من ذلك.
+Download for Apple Silicon: تحميل ل silicon apple
+x64 Build on Windows on Arm: أنت تستخدم إصدار x64 على جهاز كمبيوتر ويندوز مع معالج Arm، لذلك يعمل التطبيق بشكل أبطأ. قم بتثبيت إصدار Arm64 بدلاً من ذلك.
+Download for Arm64: تنزيل ل arm64
+Outdated WebView: نظام Android System WebView {version} قديم جداً ل OpenTubeX، لذلك أجزاء من التطبيق قد تبدو معطلة أو لا تعمل. قم بتحديث نظام Android System WebView إلى الإصدار {minimum} أو الأحدث أو اختر تطبيق WebView أحدث في خيارات المطور.
+Update WebView: تحديث
 Version {versionNumber} is now available!  Click for more details: 'الإصدار {versionNumber} متاح الآن!  انقر لمزيد من التفاصيل'
 Tooltips:
   General Settings:
@@ -1047,11 +1098,19 @@ More: المزيد
 Playing Next Video Interval: سيتم تشغيل الفيديو التالي على الفور.| إضغط للإلغاء.| سيبدأ الفيديو التالي في {nextVideoInterval} ثانية.| إضغط للإلغاء.
 Unknown YouTube url type, cannot be opened in app: نوع URL غير معروف على YouTube، لا يمكن فتحه في التطبيق
 Open New Window: افتح نافذة جديدة
+Resize Tab Bar: تغيير حجم شريط التبويب
+Resize Panel: تغيير حجم اللوحة
 Default Invidious instance has been cleared: تم مسح مثيل Invidious الافتراضي
 Default Invidious instance has been set to {instance}: تم تعيين المثيل الافتراضي Invidious إلى {instance}
 Search Bar:
+  Use Suggestion: استخدام الاقتراح
   Clear Input: مسح المدخلات
   Remove: إزالة
+  Open Search Container: فتح حاوية البحث
+  Search: البحث
+  Video Link: "فيديو: {title}"
+  Channel Link: "القناة: {title}"
+  Open in New Tabs: فتح في علامات تبويب جديدة
 External link opening has been disabled in the general settings: تم تعطيل فتح الارتباط الخارجي في الإعدادات العامة
 Are you sure you want to open this link?: هل أنت متأكد أنك تريد فتح هذا الرابط؟
 Screenshot Success: تم حفظ لقطة الشاشة
@@ -1080,6 +1139,7 @@ Hashtag:
   Hashtag: هاشتاج
 Channel Hidden: تم إضافة {channel} إلى مرشح القناة
 Go to page: إذهب إلى {page}
+Find in page: البحث في الصفحة
 Channel Unhidden: تمت إزالة {channel} من مرشح القناة
 Trimmed input must be at least N characters long: يجب أن يكون طول الإدخال المقتطع حرفًا واحدًا على الأقل | يجب أن يبلغ طول الإدخال المقتطع {length} من الأحرف على الأقل
 Tag already exists: العلامة "{tagName}" موجودة بالفعل
@@ -1093,6 +1153,7 @@ Close find bar: غادر شريط البحث
 No matches: لا تطابق
 Version {versionNumber} is now available.: الإصدار رقم {versionNumber} متوفر الان
 See changes and update: شاهد التغيرات والتحديثات
+Dismiss: تجاهل
 Update to {version}: التحديث إلى {version}
 checkmark: ✓
 Display Label: '{label}: {value}'
@@ -1114,6 +1175,8 @@ Search Listing:
     VR180: VR180
     360 Video: 360°
     New: جديد
+    Members Only: للأعضاء فقط
+    Possibly AI-generated: ربما تم إنشاؤها AI
     3D: ثلاثي الابعاد
 Right-click or hold to see history: انقر زر الفارة الأيمن أو اضغط مطولا لعرض السجل
 KeyboardShortcutPrompt:
