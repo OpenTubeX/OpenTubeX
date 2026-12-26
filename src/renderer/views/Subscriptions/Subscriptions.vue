@@ -292,7 +292,6 @@
             role="tab"
             :aria-selected="currentPlatformFeedTab === tab.id"
             aria-controls="subscriptionsPanel"
-            :data-platform-feed-tab="tab.id"
             :tabindex="currentPlatformFeedTab === tab.id ? 0 : -1"
             @click="changePlatformFeedTab(tab.id)"
             @keydown.left.right.home.end="selectAdjacentTab"
