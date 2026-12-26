@@ -230,9 +230,7 @@ const toastPosition = computed(() => {
   return normalizeToastPosition(store.getters.getToastPosition)
 })
 const tabBarPosition = computed(() => store.getters.getShownTabBarPosition)
-const hasHorizontalTabBar = computed(() => ['top', 'bottom'].includes(tabBarPosition.value))
 const tabBarToastClasses = computed(() => ({
-  'horizontal-tabs': hasHorizontalTabBar.value,
   'top-tabs': tabBarPosition.value === 'top',
   'bottom-tabs': tabBarPosition.value === 'bottom'
 }))

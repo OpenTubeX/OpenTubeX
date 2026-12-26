@@ -25,7 +25,7 @@ export function useMouseScrollGestures({
     if (!(target instanceof Element)) return
 
     if (target.classList.contains('shaka-controls-container') || target.closest(
-      '.playerTouchSurface, .shaka-scrim-container, .shaka-fast-forward-container, .shaka-rewind-container, .shaka-play-button-container, .shaka-play-button, .shaka-spacer'
+      '.playerTouchSurface, .shaka-scrim-container, .shaka-fast-forward-container, .shaka-rewind-container, .shaka-play-button, .shaka-spacer'
     )) {
       if (event.ctrlKey || event.metaKey) {
         if (store.getters.getVideoPlaybackRateMouseScroll) {

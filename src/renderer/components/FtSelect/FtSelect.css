@@ -324,20 +324,6 @@
   --dropdown-item-hover-text-color: inherit;
 }
 
-.select-dropdown-enter-active {
-  transition: opacity var(--motion-fast-effects);
-}
-
-.select-dropdown-leave-active {
-  pointer-events: none;
-  transition: opacity var(--motion-fast-effects);
-}
-
-.select-dropdown-enter-from,
-.select-dropdown-leave-to {
-  opacity: 0;
-}
-
 .selectOption {
   box-sizing: border-box;
   min-block-size: calc(24px + 24px * var(--ui-density));
@@ -413,16 +399,10 @@
   transform: translateY(-50%);
   display: block;
   line-height: 0;
-  vertical-align: 0;
   padding: 0;
   pointer-events: none;
   color: var(--tertiary-text-color);
   transition: transform var(--motion-default-spatial);
-}
-
-.iconSelect.ft-icon,
-:deep(.iconSelect.ft-icon) {
-  vertical-align: 0;
 }
 
 .disabled,
@@ -671,15 +651,9 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  box-sizing: border-box;
   min-block-size: var(--phone-touch-target, 48px);
   padding-block: 12px;
   padding-inline: 16px;
-  white-space: normal;
-}
-
-.phonePicker .selectOption.selected::after {
-  display: none;
 }
 
 .phonePicker .selectOption.selected:not(:active, :focus-visible)::before {
