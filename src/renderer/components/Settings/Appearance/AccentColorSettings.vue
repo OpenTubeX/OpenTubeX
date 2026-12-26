@@ -29,7 +29,6 @@
           <FtIcon
             :icon="['fas', androidDynamicColors.supported ? 'wallpaper' : 'display']"
             class="accentSwatchCheck"
-            aria-hidden="true"
           />
         </span>
       </button>
@@ -52,7 +51,6 @@
             v-if="modelValue.toLowerCase() === preset.color"
             :icon="['fas', 'check']"
             class="accentSwatchCheck"
-            aria-hidden="true"
           />
         </span>
       </button>
@@ -76,7 +74,6 @@
             <FtIcon
               :icon="['fas', 'pencil']"
               class="accentSwatchEdit"
-              aria-hidden="true"
             />
           </span>
         </template>

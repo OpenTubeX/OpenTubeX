@@ -52,7 +52,6 @@
             <FtIcon
               class="thumbnailKind"
               :icon="NOTIFICATION_KIND_ICONS[entry.kind]"
-              aria-hidden="true"
             />
             <!-- Like on video cards, the thumbnail shows how far its video or episode was watched -->
             <FtEmbeddedProgress
@@ -67,7 +66,6 @@
             v-else
             class="notificationKind"
             :icon="NOTIFICATION_KIND_ICONS[entry.kind]"
-            aria-hidden="true"
           />
           <span class="notificationText">
             <strong dir="auto">{{ entry.title }}</strong>
@@ -93,7 +91,6 @@
         >
           <FtIcon
             :icon="['fas', 'check']"
-            aria-hidden="true"
           />
         </button>
         <button
@@ -106,7 +103,6 @@
         >
           <FtIcon
             :icon="['fas', 'xmark']"
-            aria-hidden="true"
           />
         </button>
       </li>

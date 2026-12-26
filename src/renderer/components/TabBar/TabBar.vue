@@ -105,7 +105,6 @@
                     <FtIcon
                       :icon="['fas', item.group.icon || 'layer-group']"
                       class="tabGroupIcon"
-                      aria-hidden="true"
                     />
                     <span class="tabGroupName">
                       {{ item.group.name }}
@@ -126,7 +125,6 @@
             <FtIcon
               :icon="['fas', 'plus']"
               class="newTabIcon"
-              aria-hidden="true"
             />
           </button>
         </div>
@@ -142,7 +140,6 @@
         <FtIcon
           :icon="['fas', 'layer-group']"
           class="newTabIcon"
-          aria-hidden="true"
         />
       </button>
       <button
@@ -155,7 +152,6 @@
         <FtIcon
           :icon="['fas', 'plus']"
           class="newTabIcon"
-          aria-hidden="true"
         />
       </button>
     </div>

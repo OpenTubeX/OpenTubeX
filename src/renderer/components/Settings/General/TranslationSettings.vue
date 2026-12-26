@@ -104,7 +104,6 @@
                 <FtIcon
                   class="translationModelArrow"
                   :icon="['fas', 'arrow-right']"
-                  aria-hidden="true"
                 />
                 <bdi :lang="model.targetLanguage">{{ getLanguageName(model.targetLanguage) }}</bdi>
               </span>

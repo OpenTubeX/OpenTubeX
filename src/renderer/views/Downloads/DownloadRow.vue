@@ -129,7 +129,6 @@
             >
               <FtIcon
                 :icon="['fas', 'triangle-exclamation']"
-                aria-hidden="true"
               />
               {{ t('Downloads.Some Videos Not Downloaded') }}
             </p>
@@ -139,7 +138,6 @@
             >
               <FtIcon
                 :icon="['fas', 'triangle-exclamation']"
-                aria-hidden="true"
               />
               {{ t('Downloads.Chat Not Saved') }}
             </p>
@@ -156,7 +154,6 @@
             >
               <FtIcon
                 :icon="['fas', 'triangle-exclamation']"
-                aria-hidden="true"
               />
               {{ t('Downloads.File Name Shortened') }}
             </p>
@@ -379,7 +376,6 @@
           >
             <FtIcon
               :icon="['fas', 'triangle-exclamation']"
-              aria-hidden="true"
             />
             {{ t('Downloads.File Name Shortened') }}
           </p>

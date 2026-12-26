@@ -407,7 +407,6 @@
           >
             <FtIcon
               :icon="['fas', 'triangle-exclamation']"
-              aria-hidden="true"
             />
             {{ t('Downloads.Some Videos Not Downloaded') }}
           </p>
@@ -423,7 +422,6 @@
           >
             <FtIcon
               :icon="['fas', 'triangle-exclamation']"
-              aria-hidden="true"
             />
             {{ t('Downloads.File Name Shortened') }}
           </p>
@@ -449,7 +447,6 @@
           >
             <FtIcon
               :icon="['fas', 'folder-open']"
-              aria-hidden="true"
             />
             {{ downloadFolderRequired ? t('Downloads.Select Folder') : t('Downloads.Choose Folder') }}
           </FtButton>
