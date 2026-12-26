@@ -1325,9 +1325,6 @@ export default {
      */
     recordOriginalTitles: (titles) => ipcRenderer.invoke(IpcChannels.VIDEO_METADATA_CACHE_RECORD_ORIGINAL_TITLES, titles),
 
-    /** @returns {Promise<number>} */
-    getSize: () => ipcRenderer.invoke(IpcChannels.VIDEO_METADATA_CACHE_GET_SIZE),
-
     /** @returns {Promise<boolean>} */
     clear: () => ipcRenderer.invoke(IpcChannels.VIDEO_METADATA_CACHE_CLEAR),
 

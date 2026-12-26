@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { ChromecastManager } from '../../src/main/chromecast.js'
-import { CAST_MEDIA, CastSender } from '../../src/main/castSender.js'
+import { CastSender } from '../../src/main/castSender.js'
+import { CAST_MEDIA } from '../../src/chromecastSession.js'
 import { EventEmitter } from 'node:events'
 
 test('macOS packaging declares every Bonjour service browsed by the Cast helper', async () => {

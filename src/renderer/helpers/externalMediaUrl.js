@@ -1,6 +1,6 @@
 import { findPlatformChannel, getPlatformChannelRoute } from '../../platforms/index.js'
 import { takeTimestamp } from './share.js'
-export { isExternalMediaUrl, isYouTubeMediaUrl, shouldOpenExternalMediaUrl } from './externalMediaUrlChecks.js'
+export { isExternalMediaUrl, shouldOpenExternalMediaUrl } from './externalMediaUrlChecks.js'
 
 /**
  * The in-app page of a URL from another site: the channel page for channels of

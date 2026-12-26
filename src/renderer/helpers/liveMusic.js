@@ -1,3 +1,4 @@
+import { withTimeoutFallback } from '../../sharedUtils.js'
 import { mapConcurrently } from './concurrent-map.js'
 
 const CACHE_SIZE = 500
@@ -50,13 +51,8 @@ function isMusicCategory(videoId, getCategory) {
  */
 export async function findLiveMusic(videos, getCategory) {
   const music = new Set()
-  let timeout
-  await Promise.race([
-    mapConcurrently(videos.filter(mayBeUnmarkedMusic), 3, async (video) => {
-      if (await isMusicCategory(video.videoId, getCategory)) music.add(video.videoId)
-    }),
-    new Promise(resolve => { timeout = setTimeout(resolve, WAIT_TIMEOUT_MS) }),
-  ])
-  clearTimeout(timeout)
+  await withTimeoutFallback(mapConcurrently(videos.filter(mayBeUnmarkedMusic), 3, async (video) => {
+    if (await isMusicCategory(video.videoId, getCategory)) music.add(video.videoId)
+  }), WAIT_TIMEOUT_MS)
   return new Set(music)
 }

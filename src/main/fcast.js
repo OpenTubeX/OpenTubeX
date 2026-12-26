@@ -4,8 +4,6 @@ import { createCastMediaServer } from './castMediaServer.js'
 import { discoverCastDevices } from './castSender.js'
 import { FcastSession } from '../fcastSession.js'
 
-export { FcastOpcode } from '../fcastSession.js'
-
 const MAX_SENT_PACKET_SIZE = 32_000
 // Receivers may relay large play messages from other senders.
 const MAX_RECEIVED_PACKET_SIZE = 512 * 1024

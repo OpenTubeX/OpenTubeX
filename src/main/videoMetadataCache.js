@@ -1,12 +1,10 @@
-import { app, net, session } from 'electron'
-import { stat } from 'node:fs/promises'
+import { net, session } from 'electron'
 import * as http from 'node:http'
 import * as https from 'node:https'
 
 import { getApiOrder } from '../apiBackends'
 import { IpcChannels } from '../constants'
 import { videoMetadataCache } from '../datastores'
-import { desktopDatastorePaths } from '../datastores/sqliteNode'
 import { fetchCastMedia, resolveCastMediaAddresses } from './castMediaServer'
 import { fetchOriginalTitle } from './originalTitle'
 import { createSerialQueue } from '../serialQueue.js'
@@ -568,21 +566,6 @@ export async function recordSubscriptionFeedTitles(updates) {
   }
 }
 
-export async function getVideoMetadataCacheSize() {
-  // A linked legacy file keeps the cache beside its target. The legacy file
-  // itself stays until the start after its import.
-  const { filename, legacy } = desktopDatastorePaths(app.getPath('userData'), 'video-metadata-cache')
-  const sizes = await Promise.all([filename, `${filename}-wal`, `${filename}-shm`, legacy].map(async path => {
-    try {
-      return (await stat(path)).size
-    } catch (error) {
-      if (error?.code === 'ENOENT') return 0
-      throw error
-    }
-  }))
-  return sizes.reduce((total, size) => total + size, 0)
-}
-
 export function clearVideoMetadataCache() {
   clearedAt = Date.now()
   cardTitles.clear()
@@ -731,6 +714,4 @@ export function setupVideoMetadataCacheIpc({ getConfiguredApiServerUrl }) {
     sendToAppWindows(IpcChannels.VIDEO_METADATA_CACHE_CLEARED)
     return true
   }, false)
-
-  handleTrusted(IpcChannels.VIDEO_METADATA_CACHE_GET_SIZE, () => getVideoMetadataCacheSize(), 0)
 }

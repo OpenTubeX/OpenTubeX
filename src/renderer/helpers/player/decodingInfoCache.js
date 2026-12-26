@@ -1,4 +1,5 @@
 // @ts-check
+import { withTimeoutFallback } from '../../../sharedUtils.js'
 
 /*
  * Shaka asks MediaCapabilities about every pairing of a manifest's video and
@@ -244,16 +245,7 @@ export function queryDecodingInfoCached(config) {
   }
   if (queryDecodingInfo === null) return Promise.resolve(null)
   // Some Android WebViews never answer, so the caller goes on without one
-  return new Promise(resolve => {
-    const timer = setTimeout(() => resolve(null), PENDING_QUERY_TIMEOUT_MS)
-    cachedDecodingInfo(config).then(info => {
-      clearTimeout(timer)
-      resolve(info)
-    }, () => {
-      clearTimeout(timer)
-      resolve(null)
-    })
-  })
+  return withTimeoutFallback(cachedDecodingInfo(config).catch(() => null), PENDING_QUERY_TIMEOUT_MS, null)
 }
 
 /**

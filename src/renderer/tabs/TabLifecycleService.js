@@ -50,5 +50,3 @@ export const tabLifecycleService = {
     hooksByTabId.delete(tabId)
   }
 }
-
-export default tabLifecycleService

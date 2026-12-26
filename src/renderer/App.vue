@@ -484,7 +484,7 @@ import { isPageCovered, leaveFullWindow } from './helpers/player/fullWindowPage'
 import { getTabsKeptLoaded } from './tabs/TabResidency'
 import { getWebViewHeapStatistics, startMemoryPressureMonitor } from './helpers/memoryPressure'
 import WatchVideoDownloadPrompt from './components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
-import { isVideoId } from '../sharedUtils.js'
+import { isVideoId, withTimeoutFallback } from '../sharedUtils.js'
 
 const loadTabBar = () => import('./components/TabBar/TabBar.vue')
 const TabBar = defineAsyncComponent(loadTabBar)
@@ -1461,24 +1461,15 @@ watch([
 ], async ([ready, presented, loadState, fullPath], _, onCleanup) => {
   if (!usesLogicalTabs || !ready || (!presented && loadState !== 'unloaded') || !isStartupRevealPending()) return
   let cancelled = false
-  let preloadTimeout
-  onCleanup(() => {
-    cancelled = true
-    clearTimeout(preloadTimeout)
-  })
+  onCleanup(() => { cancelled = true })
   if (presented && fullPath) {
     try {
       // Tab presentation acknowledges its container before an async route has
       // loaded. Wait for its content, but expose the shell if the chunk stalls.
-      await Promise.race([
-        preloadResolvedRoute(router.resolve(fullPath)),
-        new Promise(resolve => { preloadTimeout = setTimeout(resolve, STARTUP_PRELOAD_TIMEOUT_MS) })
-      ])
+      await withTimeoutFallback(preloadResolvedRoute(router.resolve(fullPath)), STARTUP_PRELOAD_TIMEOUT_MS)
     } catch (error) {
       // A failed route must still expose the shell so navigation can recover.
       console.error('Failed to load the startup route', error)
-    } finally {
-      clearTimeout(preloadTimeout)
     }
   }
   await nextTick()
