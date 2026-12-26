@@ -1171,6 +1171,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Lejátszás folytatása zárolt képernyőnél'
     Switch to Audio in Background: 'Váltás hangformátumokra a háttérben'
     Ignore Headphone Controls: 'Fejhallgató-vezérlők figyelmen kívül hagyása'
+    Seek With Headphone Controls: "Tekerés a fejhallgató gombjaival"
     Pause When Headphones Disconnect: 'Szüneteltetés a fejhallgató leválasztásakor'
     Music Visualizer: Zenevizualizáció
     Automatically Open Chapters: Fejezetek automatikus megnyitása
@@ -3146,6 +3147,7 @@ Tooltips:
     Picture in Picture Buttons: "A Lejátszás és a Szünet melletti gombok. Ha egy videónál nem érhetők el, helyettük a többi jelenik meg."
     Switch to Audio in Background: 'Hangformátumokat játszik le, amíg az alkalmazás a háttérben fut, vagy a képernyő ki van kapcsolva, így adatot és akkumulátort takarít meg. A kép a képben mód megtartja a videót. A videó visszatér, amikor újra megnyitod az alkalmazást. A lejátszás folytatása szükséges zárolt képernyőnél.'
     Ignore Headphone Controls: 'Figyelmen kívül hagyja a Bluetooth-eszközök, a vezetékes fejhallgatók és a billentyűzetek médiabillentyűinek lejátszás, szünet és ugrás parancsait, hogy a fülhallgató véletlen megérintése ne szakítsa meg a lejátszást. Az alkalmazás és a médiaértesítés vezérlői továbbra is működnek.'
+    Seek With Headphone Controls: "A Bluetooth-eszközök, a vezetékes fejhallgatók és a billentyűzetek következő és előző gombja előre- és visszaugrik a videóban, ahelyett hogy videót váltana. A médiaértesítés vezérlői változatlanok maradnak."
     Pause When Headphones Disconnect: 'Szünetelteti a lejátszást, ha a hangot lejátszó Bluetooth-eszköz vagy vezetékes fejhallgató leválik, ahelyett hogy a hangszórón folytatná.'
     Auto-select Translated Captions: Bekapcsolva a feliratok bekapcsolásakor az előnyben részesített feliratnyelvre automatikusan lefordított sáv lesz kiválasztva, ha a videóhoz nincs ezen a nyelven eredeti sáv. A lefordított sávok mindkét esetben elérhetők maradnak a feliratok menüjében.
     Use Quick Playback Speed Bar: Gyors lejátszásisebesség-sáv megjelenítése a lejátszó jobb oldali vezérlői között. Ha engedélyezett a lejátszási sebesség csatornánkénti kézi mentése, a sávon az aktuális csatorna sebességének mentésére szolgáló gomb is megjelenik.

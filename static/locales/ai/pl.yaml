@@ -828,6 +828,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Kontynuuj odtwarzanie przy zablokowanym ekranie'
     Switch to Audio in Background: 'Przełączaj na formaty audio w tle'
     Ignore Headphone Controls: 'Ignoruj sterowanie ze słuchawek'
+    Seek With Headphone Controls: "Przewijaj przyciskami słuchawek"
     Pause When Headphones Disconnect: 'Wstrzymaj po odłączeniu słuchawek'
     Music Visualizer: Wizualizator muzyki
     Keep Playing After Leaving Video: Kontynuuj odtwarzanie po opuszczeniu filmu
@@ -2350,6 +2351,7 @@ Tooltips:
     Picture in Picture Buttons: "Przyciski obok odtwarzania i pauzy. Jeśli nie są dostępne dla filmu, zamiast nich pojawiają się pozostałe."
     Switch to Audio in Background: 'Odtwarza formaty audio, gdy aplikacja działa w tle lub ekran jest wyłączony, co oszczędza dane i baterię. Obraz w obrazie zachowuje wideo. Wideo wraca po ponownym otwarciu aplikacji. Wymaga kontynuowania odtwarzania przy zablokowanym ekranie.'
     Ignore Headphone Controls: 'Ignoruje polecenia odtwarzania, wstrzymania i pomijania z urządzeń Bluetooth, słuchawek przewodowych i klawiszy multimedialnych na klawiaturach, aby przypadkowe dotknięcia słuchawek nie przerywały odtwarzania. Elementy sterujące w aplikacji i w powiadomieniu multimedialnym nadal działają.'
+    Seek With Headphone Controls: "Przyciski następny i poprzedni na urządzeniach Bluetooth, słuchawkach przewodowych i klawiaturach przewijają film do przodu i do tyłu zamiast zmieniać film. Elementy sterujące w powiadomieniu multimedialnym pozostają bez zmian."
     Pause When Headphones Disconnect: 'Wstrzymuje odtwarzanie, gdy urządzenie Bluetooth lub słuchawki przewodowe odtwarzające dźwięk zostaną odłączone, zamiast kontynuować przez głośnik.'
     Use YouTube-style Shorts: Wyświetla Shorts w pionowej siatce na stronach subskrypcji i kanałów oraz używa odtwarzacza Shorts w stylu YouTube.
     Loop Shorts: Po włączeniu Shorts są automatycznie odtwarzane od początku. Po wyłączeniu zatrzymują się na końcu i wyświetlają przycisk ponownego odtwarzania.

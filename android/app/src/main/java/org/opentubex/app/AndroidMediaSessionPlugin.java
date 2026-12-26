@@ -22,6 +22,7 @@ import java.lang.ref.WeakReference;
 public class AndroidMediaSessionPlugin extends Plugin {
     private static WeakReference<AndroidMediaSessionPlugin> activePlugin = new WeakReference<>(null);
     private static volatile boolean ignoreMediaButtons = false;
+    private static volatile boolean seekWithMediaButtons = false;
     // Android sends these system broadcasts without a public constant.
     private static final String VOLUME_CHANGED_ACTION = "android.media.VOLUME_CHANGED_ACTION";
     private static final String STREAM_DEVICES_CHANGED_ACTION = "android.media.STREAM_DEVICES_CHANGED_ACTION";
@@ -141,6 +142,16 @@ public class AndroidMediaSessionPlugin extends Plugin {
 
     static boolean ignoresMediaButtons() {
         return ignoreMediaButtons;
+    }
+
+    @PluginMethod
+    public void setSeekWithMediaButtons(PluginCall call) {
+        seekWithMediaButtons = Boolean.TRUE.equals(call.getBoolean("enabled", false));
+        call.resolve();
+    }
+
+    static boolean seeksWithMediaButtons() {
+        return seekWithMediaButtons;
     }
 
     static void emitAction(String action) {

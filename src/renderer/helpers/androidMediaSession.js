@@ -157,6 +157,14 @@ export function setAndroidMediaButtonsIgnored(ignored) {
   })
 }
 
+/** @param {boolean} enabled whether next and previous keys seek instead of changing videos */
+export function setAndroidMediaButtonsSeek(enabled) {
+  if (!AndroidMediaSession || process.env.IS_IOS) return
+  AndroidMediaSession.setSeekWithMediaButtons({ enabled }).catch(error => {
+    console.error('Failed to update Android media button seeking', error)
+  })
+}
+
 export async function addAndroidMediaSessionActionListener(listener) {
   if (!AndroidMediaSession) return () => {}
   const handle = await AndroidMediaSession.addListener('action', listener)

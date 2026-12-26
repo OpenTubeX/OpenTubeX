@@ -198,6 +198,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     continuePlaybackWhenScreenIsLocked: true,
     switchToAudioInBackground: false,
     ignoreHeadphoneControls: false,
+    seekWithHeadphoneControls: false,
     pauseWhenHeadphonesDisconnect: true,
     externalLinkHandling: '',
     externalPlayer: '',

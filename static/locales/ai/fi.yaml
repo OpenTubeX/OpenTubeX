@@ -1172,6 +1172,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Jatka toistoa näytön ollessa lukittuna'
     Switch to Audio in Background: 'Vaihda äänimuotoihin taustalla'
     Ignore Headphone Controls: 'Ohita kuulokkeiden ohjaimet'
+    Seek With Headphone Controls: "Kelaa kuulokkeiden painikkeilla"
     Pause When Headphones Disconnect: 'Keskeytä, kun kuulokkeiden yhteys katkeaa'
     Music Visualizer: Musiikkivisualisointi
     Automatically Open Chapters: Avaa luvut automaattisesti
@@ -3155,6 +3156,7 @@ Tooltips:
     Picture in Picture Buttons: "Painikkeet toiston ja tauon vieressä. Jos ne eivät ole videossa käytettävissä, toiset näkyvät niiden tilalla."
     Switch to Audio in Background: 'Toistaa äänimuotoja, kun sovellus on taustalla tai näyttö on sammuksissa, mikä säästää dataa ja akkua. Kuva kuvassa -tila säilyttää videon. Video palaa, kun avaat sovelluksen uudelleen. Edellyttää toiston jatkamista näytön ollessa lukittuna.'
     Ignore Headphone Controls: 'Ohittaa Bluetooth-laitteiden, langallisten kuulokkeiden ja näppäimistöjen medianäppäinten toisto-, tauko- ja ohituskomennot, jotta vahingossa tehdyt kuulokkeiden napautukset eivät keskeytä toistoa. Sovelluksen ja mediailmoituksen säätimet toimivat edelleen.'
+    Seek With Headphone Controls: "Bluetooth-laitteiden, langallisten kuulokkeiden ja näppäimistöjen seuraava- ja edellinen-painikkeet siirtyvät videossa eteen- ja taaksepäin videon vaihtamisen sijaan. Mediailmoituksen säätimet pysyvät ennallaan."
     Pause When Headphones Disconnect: 'Keskeyttää toiston, kun ääntä toistavan Bluetooth-laitteen tai langallisten kuulokkeiden yhteys katkeaa, sen sijaan että toisto jatkuisi kaiuttimesta.'
     Auto-select Translated Captions: Kun asetus on käytössä ja tekstitys otetaan käyttöön, suositaan automaattisesti käännettyä tekstitysraitaa ensisijaisella tekstityskielellä, jos videossa ei ole vastaavaa alkuperäistä raitaa. Käännetyt raidat ovat joka tapauksessa valittavissa tekstitysvalikossa.
     Use Quick Playback Speed Bar: Näyttää toistonopeuden pikapalkin soittimen säätimien oikeassa reunassa. Jos kanavakohtaisen toistonopeuden manuaalinen tallennus on käytössä, palkissa on myös painike nykyisen kanavan nopeuden tallentamiseen.

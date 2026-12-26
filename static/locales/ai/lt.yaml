@@ -1358,6 +1358,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Tęsti atkūrimą, kai ekranas užrakintas'
     Switch to Audio in Background: 'Fone perjungti į garso formatus'
     Ignore Headphone Controls: 'Nepaisyti ausinių valdiklių'
+    Seek With Headphone Controls: "Atsukti atgal ir prasukti pirmyn ausinių mygtukais"
     Pause When Headphones Disconnect: 'Pristabdyti atjungus ausines'
     Music Visualizer: Muzikos vizualizacija
     Automatically Open Chapters: Automatiškai atverti skyrius
@@ -3558,6 +3559,7 @@ Tooltips:
     Picture in Picture Buttons: "Mygtukai šalia leidimo ir pristabdymo. Jei vaizdo įrašui jie negalimi, vietoj jų rodomi kiti."
     Switch to Audio in Background: 'Leidžia garso formatus, kol programa veikia fone arba ekranas išjungtas, taip taupydama duomenis ir bateriją. Vaizdo vaizde režimas išlaiko vaizdo įrašą. Vaizdo įrašas grįžta, kai vėl atidarote programą. Reikia, kad atkūrimas tęstųsi užrakinus ekraną.'
     Ignore Headphone Controls: 'Ignoruoja leidimo, pristabdymo ir praleidimo komandas iš Bluetooth įrenginių, laidinių ausinių ir klaviatūrų medijos klavišų, kad atsitiktiniai ausinių palietimai nenutrauktų atkūrimo. Valdikliai programoje ir medijos pranešime toliau veikia.'
+    Seek With Headphone Controls: "„Bluetooth“ įrenginių, laidinių ausinių ir klaviatūrų mygtukai „Kitas“ ir „Ankstesnis“ persuka vaizdo įrašą pirmyn ir atgal, o ne perjungia vaizdo įrašus. Medijos pranešimo valdikliai lieka tokie patys."
     Pause When Headphones Disconnect: 'Pristabdo atkūrimą, kai atjungiamas garsą leidžiantis „Bluetooth“ įrenginys arba laidinės ausinės, užuot tęsus per garsiakalbį.'
     Auto-select Translated Captions: Jei ši parinktis įjungta, įjungus subtitrus pirmenybė teikiama automatiškai išverstam takeliui pageidaujama subtitrų kalba, kai vaizdo įraše nėra atitinkamo originalaus takelio. Bet kuriuo atveju išversti takeliai lieka pasiekiami subtitrų meniu.
     Use Quick Playback Speed Bar: Dešinėje leistuvo valdiklių pusėje rodo sparčiojo atkūrimo greičio juostą. Jei įjungtas rankinis atkūrimo greičio išsaugojimas kiekvienam kanalui, juostoje taip pat yra mygtukas dabartinio kanalo greičiui išsaugoti.
