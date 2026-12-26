@@ -78,16 +78,20 @@ test('iOS reports argument restoration failures and returns the updated native s
 
 test('retrying or clearing a canceled download waits until its run has stopped', async () => {
   const downloads = { 1: { status: 'cancelled' }, 2: { status: 'failed' }, 3: { status: 'cancelled' } }
-  const getters = { getEnableDownloads: true, getYtDlpDownloads: downloads, getYtDlpMaxConcurrentDownloads: 3 }
+  const getters = { getEnableDownloads: true, getYtDlpDownloads: downloads, getYtDlpMaxConcurrentDownloads: 3, getYtDlpDownloadCustomArgs: '--no-mtime' }
   const running = new Set([1, 3])
   const calls = []
+  let whileWaiting = () => {
+    getters.getYtDlpMaxConcurrentDownloads = 1
+    getters.getYtDlpDownloadCustomArgs = ''
+  }
   const ytDlp = await loadBridge({
-    download: async ({ retryDownloadId: id, configuration }) => {
-      calls.push(configuration.concurrency)
+    download: async ({ retryDownloadId: id, configuration, args }) => {
+      calls.push([configuration.concurrency, args.includes('--no-mtime')])
       if (running.has(id)) {
-        // The run stops, and the settings change, before the next attempt
+        // The run stops before the next attempt
         running.delete(id)
-        getters.getYtDlpMaxConcurrentDownloads = 1
+        setTimeout(whileWaiting)
         return { error: 'download-active' }
       }
       downloads[id] = { status: 'queued' }
@@ -105,10 +109,17 @@ test('retrying or clearing a canceled download waits until its run has stopped',
   const payload = { mode: 'video', videoId: 'abcdefghijk' }
 
   assert.deepEqual(await ytDlp.ytDlpDownload(payload, 1), { id: 1 })
-  assert.deepEqual(calls.splice(0), [3, 1], 'the retry must use the current settings')
+  assert.deepEqual(calls.splice(0), [[3, true], [1, false]], 'the retry must use the current settings')
 
   // A download that runs again is refused at once
   running.add(1)
+  assert.deepEqual(await ytDlp.ytDlpDownload(payload, 1), { error: 'download-active' })
+  assert.equal(calls.splice(0).length, 1)
+
+  // One that is cleared while its retry waits doesn't start again
+  downloads[1] = { status: 'cancelled' }
+  running.add(1)
+  whileWaiting = () => { delete downloads[1] }
   assert.deepEqual(await ytDlp.ytDlpDownload(payload, 1), { error: 'download-active' })
   assert.equal(calls.splice(0).length, 1)
 

@@ -99,8 +99,10 @@ function hasDownloadEnded(id) {
 async function onceStopped(action, isRefused) {
   const deadline = Date.now() + 30_000
   let result = await action()
-  while (isRefused(result) && Date.now() < deadline) {
+  while (isRefused(result)) {
     await new Promise(resolve => setTimeout(resolve, 250))
+    // The download can have been cleared or retried meanwhile, or the app suspended
+    if (!isRefused(result) || Date.now() >= deadline) break
     result = await action()
   }
   return result
@@ -132,16 +134,18 @@ const capacitor = {
         const permission = await LocalNotifications.checkPermissions()
         if (permission.display === 'prompt' || permission.display === 'prompt-with-rationale') await LocalNotifications.requestPermissions()
       }
-      const { args } = buildYtDlpDownloadArguments(payload, store.getters.getYtDlpDownloadCustomArgs)
-      // The queue allows at most 10 concurrent downloads
-      const partLimit = Math.min(10, playlistDownloadPartLimit(payload, args))
-      return await onceStopped(() => native.download({
-        payload: withGlobalSectionsFlag(payload, store.getters.getYtDlpDownloadCustomArgs),
-        args,
-        partLimit,
-        retryDownloadId,
-        configuration: configuration()
-      }), result => result.error === 'download-active' && hasDownloadEnded(retryDownloadId))
+      return await onceStopped(() => {
+        const customArgs = store.getters.getYtDlpDownloadCustomArgs
+        const { args } = buildYtDlpDownloadArguments(payload, customArgs)
+        return native.download({
+          payload: withGlobalSectionsFlag(payload, customArgs),
+          args,
+          // The queue allows at most 10 concurrent downloads
+          partLimit: Math.min(10, playlistDownloadPartLimit(payload, args)),
+          retryDownloadId,
+          configuration: configuration()
+        })
+      }, result => result.error === 'download-active' && hasDownloadEnded(retryDownloadId))
     } catch (error) {
       return { error: error.message }
     }
