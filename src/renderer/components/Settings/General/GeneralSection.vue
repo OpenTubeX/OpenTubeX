@@ -1,17 +1,15 @@
 <template>
   <div class="settingsCategory">
-    <div class="generalPanel">
-      <template v-if="activeTab === 'tabs'">
-        <TabSettings />
-        <TabUnloadingSettings v-if="USING_ELECTRON || IS_ANDROID" />
-      </template>
-      <NotificationSettings v-else-if="activeTab === 'notifications'" />
-      <template v-else>
-        <GeneralSettings :tab="activeTab" />
-        <TranslationSettings v-if="activeTab === 'language'" />
-        <ContextMenuSearchSettings v-if="activeTab === 'behavior' && !IS_CAPACITOR" />
-      </template>
-    </div>
+    <template v-if="activeTab === 'tabs'">
+      <TabSettings />
+      <TabUnloadingSettings v-if="USING_ELECTRON || IS_ANDROID" />
+    </template>
+    <NotificationSettings v-else-if="activeTab === 'notifications'" />
+    <template v-else>
+      <GeneralSettings :tab="activeTab" />
+      <TranslationSettings v-if="activeTab === 'language'" />
+      <ContextMenuSearchSettings v-if="activeTab === 'behavior' && !IS_CAPACITOR" />
+    </template>
   </div>
 </template>
 
@@ -35,11 +33,3 @@ defineProps({
   }
 })
 </script>
-
-<style scoped>
-/* The tab's sections join the category's grid, so they are spaced like the
-   sections of other categories. */
-.generalPanel {
-  display: contents;
-}
-</style>

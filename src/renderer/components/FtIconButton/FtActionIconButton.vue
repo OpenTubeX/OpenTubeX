@@ -61,14 +61,10 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['click', 'disabled-click'])
+const emit = defineEmits(['click'])
 
 function handleClick() {
-  if (props.disabled) {
-    emit('disabled-click')
-    return
-  }
-  emit('click')
+  if (!props.disabled) emit('click')
 }
 </script>
 

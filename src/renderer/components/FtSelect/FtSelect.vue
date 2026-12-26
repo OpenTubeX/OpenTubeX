@@ -1,9 +1,9 @@
 <template>
   <div
     ref="selectRoot"
-    class="select"
+    class="select outlined"
     :data-setting-key="settingKey || undefined"
-    :class="{ containsTooltip: tooltip !== '', open: dropdownShown, outlined: variant === 'outlined', contentSized: sizeToContent || inSettingsRow, labelHidden: hideLabel }"
+    :class="{ containsTooltip: tooltip !== '', open: dropdownShown, contentSized: sizeToContent || inSettingsRow, labelHidden: hideLabel }"
     @focusout="handleFocusOut"
   >
     <select
@@ -101,8 +101,6 @@
       :icon="['fas', 'angle-down']"
       class="iconSelect"
     />
-    <span class="select-highlight" />
-    <span class="select-bar" />
     <fieldset
       class="selectOutline"
       role="presentation"
@@ -145,7 +143,6 @@
         v-if="tooltip !== ''"
         class="selectTooltip"
         :tooltip="tooltip"
-        :allow-newlines="tooltipAllowNewlines"
       />
       <FtSyncedSettingIndicator
         :setting-key="settingKey"
@@ -375,11 +372,6 @@ import { getFullscreenLayer } from '../../helpers/fullscreenLayer'
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
 
 const props = defineProps({
-  variant: {
-    type: String,
-    default: 'outlined',
-    validator: value => ['filled', 'outlined'].includes(value)
-  },
   sizeToContent: {
     type: Boolean,
     default: false
@@ -454,10 +446,6 @@ const props = defineProps({
     type: String,
     default: ''
   },
-  tooltipAllowNewlines: {
-    type: Boolean,
-    default: false
-  },
   disabled: {
     type: Boolean,
     default: false
@@ -493,10 +481,6 @@ const props = defineProps({
   },
   isChanged: {
     type: Boolean,
-    default: null
-  },
-  dropdownZIndex: {
-    type: [Number, String],
     default: null
   },
   // Very long lists render rows on demand and keep only the selected value in
@@ -636,7 +620,7 @@ const settingsOverlayActive = useSettingsOverlay(() => {
   dropdownRendered.value = false
 })
 const activeIndex = ref(0)
-const dropdownStyle = ref({ zIndex: props.dropdownZIndex })
+const dropdownStyle = ref({})
 const dropdownTarget = shallowRef(getFullscreenLayer() ?? document.body)
 const dropdownPlacement = ref('below')
 let typeahead = ''
@@ -702,14 +686,12 @@ const selectedLocale = computed(() => {
   return props.value
 })
 
-watch(dropdownShown, (shown) => {
+watch(dropdownShown, (shown, _, onCleanup) => {
   if (shown) {
     dropdownRendered.value = true
-    stopOutsidePress?.()
-    stopOutsidePress = listenForOutsidePress(handleOutsidePointerDown, true)
-  } else {
-    if (!phoneLayout.value) dropdownRendered.value = false
-    removeDropdownListeners()
+    onCleanup(listenForOutsidePress(handleOutsidePointerDown, true))
+  } else if (!phoneLayout.value) {
+    dropdownRendered.value = false
   }
 })
 
@@ -791,12 +773,7 @@ watch([() => props.selectNames, () => props.selectValues], async (_, [, previous
   if (keptIndex < 0 || !findOptionElement(activeIndex.value)) scrollActiveOptionIntoView()
 }, { flush: 'post' })
 
-onBeforeUnmount(() => {
-  removeDropdownListeners()
-  if (typeaheadTimer !== null) {
-    clearTimeout(typeaheadTimer)
-  }
-})
+onBeforeUnmount(() => clearTimeout(typeaheadTimer))
 
 function toggleDropdown() {
   if (dropdownShown.value) {
@@ -883,8 +860,7 @@ async function updateDropdownPosition() {
   dropdownStyle.value = {
     inlineSize: `${placement.width}px`,
     ...placement.style,
-    maxBlockSize: naturalHeight > placement.height ? `${placement.height}px` : null,
-    zIndex: props.dropdownZIndex
+    maxBlockSize: naturalHeight > placement.height ? `${placement.height}px` : null
   }
 }
 
@@ -938,11 +914,7 @@ function handleButtonKeydown(event) {
   // Alt+Arrow is the platform shortcut for opening/closing a select
   if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && event.altKey) {
     event.preventDefault()
-    if (dropdownShown.value) {
-      closeDropdown()
-    } else {
-      openDropdown()
-    }
+    toggleDropdown()
     return
   }
 
@@ -1015,12 +987,9 @@ function handleButtonKeydown(event) {
 
 function handleTypeahead(character) {
   typeahead += character.toLocaleLowerCase()
-  if (typeaheadTimer !== null) {
-    clearTimeout(typeaheadTimer)
-  }
+  clearTimeout(typeaheadTimer)
   typeaheadTimer = setTimeout(() => {
     typeahead = ''
-    typeaheadTimer = null
   }, 700)
 
   const match = props.selectNames.findIndex(name => name.toLocaleLowerCase().startsWith(typeahead))
@@ -1094,7 +1063,6 @@ function selectOption(index) {
   if (settingsOverlayActive.value) selectButton.value?.focus()
 }
 
-let stopOutsidePress = null
 function handleOutsidePointerDown(event) {
   if (phoneLayout.value) return
   const target = event.target
@@ -1181,11 +1149,6 @@ function handleSearchKeydown(event) {
     closeDropdown()
     selectButton.value?.focus()
   }
-}
-
-function removeDropdownListeners() {
-  stopOutsidePress?.()
-  stopOutsidePress = null
 }
 
 /**

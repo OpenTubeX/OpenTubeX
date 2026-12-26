@@ -160,7 +160,6 @@ onBeforeUnmount(() => {
  * @param {'off' | 'ok' | 'warning' | 'reached' | undefined} previous
  */
 function handleLimitStatus(kind, status, previous) {
-  if (status === previous) return
   if (status === 'warning') {
     const warningDuration = formatWholeMinutes(t, LIMIT_WARNING_SECONDS / 60)
     showToast({

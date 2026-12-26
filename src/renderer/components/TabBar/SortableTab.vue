@@ -143,10 +143,6 @@ const props = defineProps({
     type: String,
     default: 'Close Tab'
   },
-  index: {
-    type: Number,
-    required: true
-  },
   offset: {
     type: Number,
     default: 0

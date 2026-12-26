@@ -1,28 +1,26 @@
 <template>
   <div class="settingsCategory">
-    <div class="subscriptionsPanel">
-      <template v-if="activeTab === 'channels'">
-        <FtSettingsSection
-          :title="t('Settings.Channel Settings.Sections.Feeds Per Channel')"
-          :icon="['fas', 'subscriptions']"
-        >
-          <p class="sectionDescription">
-            {{ t('Settings.Channel Settings.Sections.Feeds Per Channel Description') }}
-          </p>
-          <FtFlexBox>
-            <SubscriptionChannelSettings />
-          </FtFlexBox>
-        </FtSettingsSection>
-        <ChannelSettings />
-      </template>
-      <template v-else>
-        <SubscriptionSettings />
-        <!-- The platforms the user uses are chosen in General settings -->
-        <PlatformSettings v-if="enabledPlatforms.length > 0" />
-        <RssFeedSettings v-if="supportsYtDlp" />
-        <SubscriptionAdvancedSettings />
-      </template>
-    </div>
+    <template v-if="activeTab === 'channels'">
+      <FtSettingsSection
+        :title="t('Settings.Channel Settings.Sections.Feeds Per Channel')"
+        :icon="['fas', 'subscriptions']"
+      >
+        <p class="sectionDescription">
+          {{ t('Settings.Channel Settings.Sections.Feeds Per Channel Description') }}
+        </p>
+        <FtFlexBox>
+          <SubscriptionChannelSettings />
+        </FtFlexBox>
+      </FtSettingsSection>
+      <ChannelSettings />
+    </template>
+    <template v-else>
+      <SubscriptionSettings />
+      <!-- The platforms the user uses are chosen in General settings -->
+      <PlatformSettings v-if="enabledPlatforms.length > 0" />
+      <RssFeedSettings v-if="supportsYtDlp" />
+      <SubscriptionAdvancedSettings />
+    </template>
   </div>
 </template>
 
@@ -54,12 +52,6 @@ const { t } = useI18n()
 </script>
 
 <style scoped>
-/* The tab's sections join the category's grid, so they are spaced like the
-   sections of other categories. */
-.subscriptionsPanel {
-  display: contents;
-}
-
 /* Matches the description of Playback per channel */
 .sectionDescription {
   margin-block: 0 1em;

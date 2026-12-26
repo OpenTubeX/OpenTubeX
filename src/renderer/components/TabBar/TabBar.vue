@@ -45,7 +45,7 @@
             @leave="stripTransition.onLeave"
           >
             <div
-              v-for="(item, index) in stripItems"
+              v-for="item in stripItems"
               :key="item.id"
               class="tabStripItem"
             >
@@ -54,7 +54,6 @@
                 :tab="item.tab"
                 :group="getShownTabGroup(item)"
                 :is-group-end="groupEndTabIds.has(item.id)"
-                :index="index"
                 :vertical="vertical"
                 :tab-bar-position="tabBarPosition"
                 :offset="tabOffsets[item.id] || 0"
