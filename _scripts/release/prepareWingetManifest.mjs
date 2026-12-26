@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
-import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
 import { releaseNotesText } from './storeReleaseNotes.mjs'
@@ -226,6 +225,6 @@ async function main() {
   process.stdout.write(`Prepared and validated ${PACKAGE_IDENTIFIER} ${result.version}.\n`)
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+if (process.argv[1] && import.meta.filename === path.resolve(process.argv[1])) {
   await main()
 }

@@ -2,7 +2,6 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
-import { fileURLToPath } from 'node:url'
 
 import { DEFAULT_RELEASE_NOTE_PLATFORMS, formatPlatformLabel, RELEASE_NOTE_PLATFORMS } from '../../src/renderer/helpers/releaseNotePlatforms.js'
 import { decodeHtml } from './storeReleaseNotes.mjs'
@@ -157,13 +156,8 @@ export function parseReleaseImages(section) {
 }
 
 function validateImageUrl(value, allowedHosts = ALLOWED_IMAGE_HOSTS) {
-  let url
-
-  try {
-    url = new URL(value)
-  } catch {
-    throw new Error('The release note image has an invalid URL.')
-  }
+  const url = URL.parse(value)
+  if (url === null) throw new Error('The release note image has an invalid URL.')
 
   if (url.protocol !== 'https:' || !allowedHosts.has(url.hostname)) { throw new Error('Release note images must be hosted by GitHub.') }
 
@@ -769,7 +763,7 @@ async function main() {
 }
 
 const isMainModule = process.argv[1] &&
-  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+  path.resolve(process.argv[1]) === import.meta.filename
 
 if (isMainModule) {
   main().catch((error) => {

@@ -39,6 +39,7 @@ if (typeof Promise.withResolvers !== 'function') {
 if (typeof URL.parse !== 'function') {
   URL.parse = function parse(url, base) {
     try {
+      // eslint-disable-next-line no-restricted-syntax
       return new URL(url, base)
     } catch {
       return null

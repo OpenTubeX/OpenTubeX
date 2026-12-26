@@ -115,8 +115,9 @@ export function setupCastIpc({ chromecast, fcast, invidiousAuthorizations, getCo
     // Validate before the renderer requests media, so a refused source cannot start a cast
     // and a private instance's dialog cannot outlast the renderer's timeout.
     for (const sourceUrl of [payload?.mediaUrl, payload?.audioUrl]) {
-      let url
-      try { url = new URL(sourceUrl) } catch { continue /* startDlnaCast reports an invalid URL. */ }
+      const url = URL.parse(sourceUrl)
+      // startDlnaCast reports an invalid URL.
+      if (url === null) continue
       // Like Google Cast and FCast, the relay cannot pin DNS through a proxy, so it refuses one.
       if (await resolveProxy(url.href) !== 'DIRECT') return { error: 'Cast media requires a direct route for validated DNS' }
       if (!await resolveAddresses(url)) return { error: 'Media address is not allowed' }
