@@ -709,11 +709,9 @@ export function usePlaybackSource({
           useAutoQuality: oldFormat === 'dash' && !playedLowestVideo
             ? getPlayer().getConfiguration().abr.enabled
             : networkQuality.viewerPrefersAutoQuality(playedLowestVideo ? 'dash' : newFormat),
-          audioBandwidth: typeof activeVariant?.audioBandwidth === 'number'
-            ? activeVariant.audioBandwidth
-            : undefined,
-          label: activeVariant?.label || undefined,
-          language: activeVariant?.language || undefined,
+          audioBandwidth: activeVariant?.audioBandwidth,
+          label: activeVariant?.label,
+          language: activeVariant?.language,
           previousQuality: oldFormat === 'dash' && activeVariant && !playedLowestVideo
             ? (activeVariant.height > activeVariant.width ? activeVariant.width : activeVariant.height)
             : undefined,
@@ -765,22 +763,11 @@ export function usePlaybackSource({
 
       if (newFormat === 'audio' || newFormat === 'dash') {
         let dimension
-
-        if (sourceFormat === 'legacy' && newFormat === 'dash') {
-          if (!useAutoQuality) {
-            // Use the preferred quality instead of the active legacy format's dimensions, as the
-            // legacy formats top out at 360p and the user may never have chosen that themselves
-            dimension = networkQuality.preferredVideoQuality.value
-          }
-        }
-
-        if (sourceFormat === 'audio' && newFormat === 'dash' && !useAutoQuality) {
-          dimension = networkQuality.preferredVideoQuality.value
-        }
-
-        // A new source for the same format, such as refreshed streams
-        if (sourceFormat === 'dash' && newFormat === 'dash' && !useAutoQuality) {
-          dimension = dashQuality === null ? networkQuality.preferredVideoQuality.value : dashQuality
+        if (newFormat === 'dash' && !useAutoQuality) {
+          // A new source for the same format, such as refreshed streams, keeps its quality. Others use the
+          // preferred quality instead of the active legacy format's dimensions, as the legacy formats top
+          // out at 360p and the user may never have chosen that themselves.
+          dimension = sourceFormat === 'dash' && dashQuality !== null ? dashQuality : networkQuality.preferredVideoQuality.value
         }
 
         await unloadForFormatSwitch()

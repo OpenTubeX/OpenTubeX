@@ -1,9 +1,38 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { MANIFEST_TYPE_SABR } from '../../../helpers/player/SabrManifestParser'
 
-const SABR_BACKOFF_PREVIEW_REFRESH_DELAY_MS = 150
-
 const COUNTDOWN_RING_RADIUS = 38
+
+/** @param {() => void} [onEnd] runs once the time is up */
+function createCountdown(onEnd) {
+  const remainingMs = ref(0)
+  const durationMs = ref(0)
+  /** @type {number | null} */
+  let intervalId = null
+
+  function clear() {
+    clearInterval(intervalId)
+    remainingMs.value = 0
+    durationMs.value = 0
+  }
+
+  /** @param {number} delayMs */
+  function start(delayMs) {
+    clearInterval(intervalId)
+    const endsAt = Date.now() + delayMs
+    durationMs.value = delayMs
+    remainingMs.value = delayMs
+    intervalId = setInterval(() => {
+      remainingMs.value = Math.max(0, endsAt - Date.now())
+      if (remainingMs.value === 0) {
+        clear()
+        onEnd?.()
+      }
+    }, 100)
+  }
+
+  return { remainingMs, durationMs, start, clear }
+}
 
 /**
  * The countdown shown while YouTube makes the player wait, before a video's first segments or during a backoff.
@@ -13,18 +42,11 @@ const COUNTDOWN_RING_RADIUS = 38
  * }} options
  */
 export function useWaitCountdown({ props, t, tabId, video, playbackIntent, getIgnoreErrors }) {
-  const sabrBackoffRemainingMs = ref(0)
-  const sabrBackoffDurationMs = ref(0)
-  /** @type {number|null} */
-  let sabrBackoffIntervalId = null
+  const sabrBackoff = createCountdown(requestTabPreviewRefresh)
+  const preRoll = createCountdown()
 
-  const preRollRemainingMs = ref(0)
-  const preRollDurationMs = ref(0)
-  /** @type {number|null} */
-  let preRollIntervalId = null
-
-  const countdownRemainingMs = computed(() => sabrBackoffRemainingMs.value || preRollRemainingMs.value)
-  const countdownDurationMs = computed(() => sabrBackoffRemainingMs.value > 0 ? sabrBackoffDurationMs.value : preRollDurationMs.value)
+  const countdownRemainingMs = computed(() => sabrBackoff.remainingMs.value || preRoll.remainingMs.value)
+  const countdownDurationMs = computed(() => sabrBackoff.remainingMs.value > 0 ? sabrBackoff.durationMs.value : preRoll.durationMs.value)
   const showCountdownOverlay = computed(() => countdownRemainingMs.value > 0)
   // A countdown shows the wait itself and keeps the play button to cancel autoplay.
   const autoplayLoading = computed(() => playbackIntent.autoplayPending.value && !showCountdownOverlay.value)
@@ -33,7 +55,7 @@ export function useWaitCountdown({ props, t, tabId, video, playbackIntent, getIg
   const countdownAriaLabel = computed(() => {
     // Whole seconds, so the live region doesn't change on every 100 ms tick.
     const remindingTimeSeconds = Math.ceil(countdownRemainingMs.value / 1000)
-    if (sabrBackoffRemainingMs.value > 0) {
+    if (sabrBackoff.remainingMs.value > 0) {
       return t('Video.Watch.Remaining SABR backoff time: {remindingTimeSeconds}s', { remindingTimeSeconds })
     }
 
@@ -60,39 +82,13 @@ export function useWaitCountdown({ props, t, tabId, video, playbackIntent, getIg
     overlay?.querySelector('.countdownRingProgress')?.setAttribute('stroke-dashoffset', String(offset))
   }, { flush: 'post' })
 
-  function requestTabPreviewRefresh(delayMs = SABR_BACKOFF_PREVIEW_REFRESH_DELAY_MS) {
-    if (
-      !process.env.IS_ELECTRON ||
-      typeof window.ftElectron?.tabs?.requestPreviewRefresh !== 'function'
-    ) {
-      return
-    }
-
-    window.ftElectron.tabs.requestPreviewRefresh({ tabId, delayMs })
+  function requestTabPreviewRefresh() {
+    if (process.env.IS_ELECTRON) window.ftElectron.tabs.requestPreviewRefresh({ tabId, delayMs: 150 })
   }
 
   function clearSabrBackoffTimer({ refreshPreview = false } = {}) {
-    if (sabrBackoffIntervalId !== null) {
-      clearInterval(sabrBackoffIntervalId)
-      sabrBackoffIntervalId = null
-    }
-
-    sabrBackoffRemainingMs.value = 0
-    sabrBackoffDurationMs.value = 0
-
-    if (refreshPreview) {
-      requestTabPreviewRefresh()
-    }
-  }
-
-  function clearPreRollTimer() {
-    if (preRollIntervalId !== null) {
-      clearInterval(preRollIntervalId)
-      preRollIntervalId = null
-    }
-
-    preRollRemainingMs.value = 0
-    preRollDurationMs.value = 0
+    sabrBackoff.clear()
+    if (refreshPreview) requestTabPreviewRefresh()
   }
 
   function startSabrBackoffTimer(backoffMs) {
@@ -101,51 +97,8 @@ export function useWaitCountdown({ props, t, tabId, video, playbackIntent, getIg
       return
     }
 
-    const endsAt = Date.now() + backoffMs
-    sabrBackoffDurationMs.value = backoffMs
-
-    const updateRemainingMs = () => {
-      const remainingMs = Math.max(0, endsAt - Date.now())
-      sabrBackoffRemainingMs.value = remainingMs
-
-      if (remainingMs === 0) {
-        clearSabrBackoffTimer({ refreshPreview: true })
-      }
-    }
-
-    if (sabrBackoffIntervalId !== null) {
-      clearInterval(sabrBackoffIntervalId)
-    }
-
-    updateRemainingMs()
+    sabrBackoff.start(backoffMs)
     requestTabPreviewRefresh()
-    sabrBackoffIntervalId = setInterval(updateRemainingMs, 100)
-  }
-
-  function startPreRollTimer(delayMs) {
-    if (delayMs <= 0) {
-      clearPreRollTimer()
-      return
-    }
-
-    const endsAt = Date.now() + delayMs
-    preRollDurationMs.value = delayMs
-
-    const updateRemainingMs = () => {
-      const remainingMs = Math.max(0, endsAt - Date.now())
-      preRollRemainingMs.value = remainingMs
-
-      if (remainingMs === 0) {
-        clearPreRollTimer()
-      }
-    }
-
-    if (preRollIntervalId !== null) {
-      clearInterval(preRollIntervalId)
-    }
-
-    updateRemainingMs()
-    preRollIntervalId = setInterval(updateRemainingMs, 100)
   }
 
   return {
@@ -155,9 +108,9 @@ export function useWaitCountdown({ props, t, tabId, video, playbackIntent, getIg
     countdownRingCircumference,
     countdownOverlay,
     clearSabrBackoffTimer,
-    clearPreRollTimer,
+    clearPreRollTimer: preRoll.clear,
     startSabrBackoffTimer,
-    startPreRollTimer,
+    startPreRollTimer: preRoll.start,
   }
 }
 

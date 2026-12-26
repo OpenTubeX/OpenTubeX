@@ -819,15 +819,8 @@ function preparePrefetchCandidates(adaptiveFormats, defaultVideoFormat, audioLan
     ? channelTrackAudio
     : defaultTrackAudio.length > 0 ? defaultTrackAudio : audioPool
 
-  const opusAudio = mainAudio.filter(f => extractCodecs(f.mimeType).toLowerCase() === 'opus')
-  const orderedAudio = opusAudio.length > 0
-    ? [
-        ...opusAudio.sort((a, b) => (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0)),
-        ...mainAudio
-          .filter(f => extractCodecs(f.mimeType).toLowerCase() !== 'opus')
-          .sort((a, b) => (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0)),
-      ]
-    : [...mainAudio].sort((a, b) => (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0))
+  const isOpus = f => Number(extractCodecs(f.mimeType).toLowerCase() === 'opus')
+  const orderedAudio = [...mainAudio].sort((a, b) => isOpus(b) - isOpus(a) || (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0))
 
   return { orderedAudio, videoFormats }
 }

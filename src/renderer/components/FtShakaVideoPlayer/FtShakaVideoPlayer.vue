@@ -329,7 +329,7 @@
       <FtVideoAnnotations
         v-if="!hideAnnotations"
         v-model:hidden="annotationsHidden"
-        :active="isActiveTab"
+        :active="playerIsPresented"
         :annotations="shownAnnotations"
         :video-aspect-ratio="annotationVideoAspectRatio"
         :video-fit="annotationVideoFit"
@@ -1277,12 +1277,11 @@ const autoPictureInPicture = useAutoPictureInPicture({
   props,
   video,
   tabId,
-  isTabPresented: playerIsPresented,
+  isActiveTab: playerIsPresented,
   isCrossTabMiniPlayerPresented,
   isPictureInPictureRestorePending: () => startInPip,
   initialState: props.autoPictureInPictureState,
 })
-const { isActiveTab } = autoPictureInPicture
 
 // Mirroring and rotation only apply to the media they were chosen for. External media has no video ID.
 const mediaKey = computed(() => props.videoId || props.externalUrl)
@@ -1328,7 +1327,7 @@ const playerContext = definePlayerContext({
   events,
   container,
   video,
-  isActiveTab: autoPictureInPicture.isActiveTab,
+  isActiveTab: playerIsPresented,
   isLive,
   hasLoaded,
   hasPlaybackPosition,
@@ -1352,14 +1351,14 @@ const { pauseWhenMuted } = usePauseWhenMuted({
 const nextVideoCountdown = useAutoplayCountdown({ ...playerContext, autoplayCanceled })
 
 // The user returned to the Watch page before this player mounted.
-if (autoPictureInPicture.isActiveTab.value) {
+if (playerIsPresented.value) {
   miniPlayerStartPending.value = false
   pictureInPictureStartPending.value = false
 }
 
 const touchControlsUnlockButton = useTemplateRef('touchControlsUnlockButton')
 const touchControlsLock = useTouchControlsLock({
-  isAvailable: () => autoPictureInPicture.isActiveTab.value && (presentation.fullscreenOrFullWindow.value || presentation.androidFullscreenHostActive.value),
+  isAvailable: () => playerIsPresented.value && (presentation.fullscreenOrFullWindow.value || presentation.androidFullscreenHostActive.value),
   getUnlockButton: () => touchControlsUnlockButton.value,
   onLock() {
     gestures.cancelMobileFullscreenGesture()
@@ -1421,7 +1420,7 @@ const loopShorts = computed(() => {
   return store.getters.getLoopShorts
 })
 
-watch(autoPictureInPicture.isActiveTab, (active) => {
+watch(playerIsPresented, (active) => {
   if (active) {
     miniPlayerStartPending.value = false
     pictureInPictureStartPending.value = false
@@ -1890,7 +1889,7 @@ const scrollMiniPlayer = useScrollMiniPlayer({
   inlineSixteenByNine: computed(() => musicAudio.audioPlayerMode.value || (!props.shortsPlayer && !videoLayoutReady.value)),
   getUi: () => ui,
   getSeekRange: () => hasLoaded.value ? player?.seekRange() : null,
-  isActiveTab: autoPictureInPicture.isActiveTab,
+  isActiveTab: playerIsPresented,
   isPlayerSuspended: shortsNavigationSuspended,
   miniPlayerStartPending,
   pictureInPictureActive,
@@ -1926,7 +1925,7 @@ const controlBarWidth = useControlBarWidth({
 const controlPanelLayout = useAdaptiveControlPanelLayout({
   container,
   events,
-  isActiveTab: autoPictureInPicture.isActiveTab,
+  isActiveTab: playerIsPresented,
   scrollMiniPlayerEngaged: scrollMiniPlayer.scrollMiniPlayerEngaged,
 })
 
@@ -2495,7 +2494,7 @@ onMounted(async () => {
   fullWindow.registerFullWindowListener()
 
   screenWakeBinding = playbackScreenWake?.bindVideo(videoElement, () =>
-    !musicAudio.audioPlayerMode.value && !scrollMiniPlayer.scrollMiniPlayerDismissed.value && (autoPictureInPicture.isActiveTab.value || isCrossTabMiniPlayerPresented.value)
+    !musicAudio.audioPlayerMode.value && !scrollMiniPlayer.scrollMiniPlayerDismissed.value && (playerIsPresented.value || isCrossTabMiniPlayerPresented.value)
   )
 
   // iOS ignores the element volume, and the player applies no gains there.
@@ -2760,7 +2759,7 @@ onUnmounted(() => {
 // that the page it was opened from had.
 watch(hasLoaded, () => {
   const focused = document.activeElement
-  if (store.getters.getTelevision && autoPictureInPicture.isActiveTab.value &&
+  if (store.getters.getTelevision && playerIsPresented.value &&
     (!(focused instanceof HTMLElement) || focused === document.body || !isElementRendered(focused))) {
     container.value?.focus({ preventScroll: true, focusVisible: true })
   }

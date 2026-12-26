@@ -1,14 +1,5 @@
-export const SPONSORBLOCK_FULL_VIDEO_CATEGORIES = Object.freeze([
-  'sponsor',
-  'selfpromo',
-  'exclusive_access'
-])
-
-const SPONSORBLOCK_FULL_VIDEO_CATEGORY_PRIORITY = Object.freeze([
-  'sponsor',
-  'exclusive_access',
-  'selfpromo'
-])
+// The label of a video with several of them names the first
+const SPONSORBLOCK_FULL_VIDEO_CATEGORIES = ['sponsor', 'exclusive_access', 'selfpromo']
 
 export function isSponsorBlockFullVideoCategory(category) {
   return SPONSORBLOCK_FULL_VIDEO_CATEGORIES.includes(category)
@@ -46,7 +37,7 @@ export function getSponsorBlockSubmissionSegmentTimes(segment) {
 }
 
 export function selectSponsorBlockFullVideoLabel(segments) {
-  for (const category of SPONSORBLOCK_FULL_VIDEO_CATEGORY_PRIORITY) {
+  for (const category of SPONSORBLOCK_FULL_VIDEO_CATEGORIES) {
     const segment = segments.find(candidate => {
       return candidate.category === category &&
         isSponsorBlockFullVideoSegment(candidate)

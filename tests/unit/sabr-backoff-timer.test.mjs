@@ -269,8 +269,8 @@ test('ending playback clears an active SABR countdown and its interval', async (
   assert.equal(f.intervals.size, 1)
   f.video.value.ended = true
   f.context.handleEnded()
-  assert.equal(f.context.sabrBackoffRemainingMs.value, 0)
-  assert.equal(f.context.sabrBackoffDurationMs.value, 0)
+  assert.equal(f.context.sabrBackoff.remainingMs.value, 0)
+  assert.equal(f.context.sabrBackoff.durationMs.value, 0)
   assert.equal(f.intervals.size, 0)
 })
 
@@ -278,7 +278,7 @@ test('late SABR callbacks cannot start a countdown after playback ends', async (
   const f = await fixture()
   f.video.value.ended = true
   f.context.startSabrBackoffTimer(10000)
-  assert.equal(f.context.sabrBackoffRemainingMs.value, 0)
+  assert.equal(f.context.sabrBackoff.remainingMs.value, 0)
   assert.equal(f.intervals.size, 0)
 })
 
@@ -334,7 +334,7 @@ test('downloaded playback rejects late SABR backoff callbacks', async () => {
   const f = await fixture()
   f.props.localFilePlayback = true
   f.context.startSabrBackoffTimer(10000)
-  assert.equal(f.context.sabrBackoffRemainingMs.value, 0)
+  assert.equal(f.context.sabrBackoff.remainingMs.value, 0)
   assert.equal(f.intervals.size, 0)
 })
 
@@ -359,11 +359,11 @@ async function prerollLoadFixture() {
 test('switching to a download clears a waiting online preroll and prevents its stale load', async () => {
   const f = await prerollLoadFixture()
   const onlineLoad = f.load()
-  assert.equal(f.context.preRollRemainingMs.value, 10000)
+  assert.equal(f.context.preRoll.remainingMs.value, 10000)
   f.context.formatSwitchGeneration++
   f.context.props.localFilePlayback = true
   await f.load()
-  assert.equal(f.context.preRollRemainingMs.value, 0)
+  assert.equal(f.context.preRoll.remainingMs.value, 0)
   assert.equal(f.intervals.size, 0)
   assert.equal(f.loads.length, 1)
   f.waiters[0]()
@@ -379,12 +379,12 @@ test('a superseded preroll waiter cannot clear a newer countdown', async () => {
   const currentLoad = f.load()
   f.waiters[0]()
   await oldLoad
-  assert.equal(f.context.preRollRemainingMs.value, 20000)
+  assert.equal(f.context.preRoll.remainingMs.value, 20000)
   assert.equal(f.intervals.size, 1)
   assert.equal(f.loads.length, 0)
   f.waiters[1]()
   await currentLoad
-  assert.equal(f.context.preRollRemainingMs.value, 0)
+  assert.equal(f.context.preRoll.remainingMs.value, 0)
   assert.equal(f.intervals.size, 0)
   assert.equal(f.loads.length, 1)
 })

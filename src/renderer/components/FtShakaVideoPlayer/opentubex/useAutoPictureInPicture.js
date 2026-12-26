@@ -25,38 +25,26 @@ import {
  *   getUi: () => import('shaka-player').ui.Overlay | null,
  *   props: { format: string },
  *   video: import('vue').Ref<HTMLVideoElement | null>,
- *   tabId?: string | null,
- *   isTabPresented?: import('vue').ComputedRef<boolean> | null,
- *   isCrossTabMiniPlayerPresented?: import('vue').Ref<boolean> | null,
- *   isPictureInPictureRestorePending?: () => boolean,
- *   initialState?: {
- *     minimized?: boolean,
- *     focused?: boolean,
- *     autoPipActive?: boolean,
- *     pendingPipTarget?: boolean | null,
- *     blurTriggerArmed?: boolean,
- *     pictureInPictureDismissed?: boolean
- *   } | null
+ *   tabId: string | null,
+ *   isActiveTab: import('vue').ComputedRef<boolean>,
+ *   isCrossTabMiniPlayerPresented: import('vue').Ref<boolean>,
+ *   isPictureInPictureRestorePending: () => boolean,
+ *   initialState: import('./autoPictureInPictureState').AutoPictureInPictureState | null
  * }} options
  */
 export function useAutoPictureInPicture({
   getUi,
   props,
   video,
-  tabId = null,
-  isTabPresented = null,
-  isCrossTabMiniPlayerPresented = null,
-  isPictureInPictureRestorePending = () => false,
-  initialState = null
+  tabId,
+  isActiveTab,
+  isCrossTabMiniPlayerPresented,
+  isPictureInPictureRestorePending,
+  initialState
 }) {
   const watchNavigation = inject(watchNavigationKey, null)
-  const isActiveTab = computed(() => {
-    return isTabPresented?.value !== false
-  })
   const isPictureInPictureTabActive = computed(() => watchNavigation?.tabPresented.value ?? isActiveTab.value)
-  const isAndroidPictureInPictureTarget = computed(() => {
-    return isActiveTab.value || isCrossTabMiniPlayerPresented?.value === true
-  })
+  const isAndroidPictureInPictureTarget = computed(() => isActiveTab.value || isCrossTabMiniPlayerPresented.value)
   const autoPictureInPictureTriggers = computed(() => store.getters.getAutoPictureInPictureTriggers)
   const mobileAutoPictureInPicture = computed(() => store.getters.getMobileAutoPictureInPicture)
 
@@ -69,10 +57,9 @@ export function useAutoPictureInPicture({
   // because document visibility doesn't change on minimize on Wayland. Other
   // platforms use app visibility, which also covers browser-tab switches.
   const state = createAutoPictureInPictureState(initialState ?? {
-    minimized: process.env.IS_ELECTRON ? false : isAppHidden(),
-    focused: document.hasFocus()
+    windowMinimized: !process.env.IS_ELECTRON && isAppHidden(),
+    windowFocused: document.hasFocus()
   })
-  let stopActiveTabWatch = null
   let removeIosBackgroundListener = null
   let removeMinimizedListener = null
   let removeFocusedListener = null
@@ -179,22 +166,13 @@ export function useAutoPictureInPicture({
     updateAutoPip()
   }
 
-  function refreshVisibilityState() {
-    state.windowMinimized = isAppHidden()
-    applyFocusState(state, document.hasFocus())
-    updateAutoPip()
-  }
-
   function handleMinimizedState(minimized) {
     applyMinimizedState(state, minimized)
     if (!minimized) {
       // The blur trigger stays disarmed until the document is focused again. Re-check
       // shortly after in case the restore doesn't emit a focus event at all.
-      clearBlurTriggerRecheck()
-      blurTriggerRecheckTimeout = setTimeout(() => {
-        blurTriggerRecheckTimeout = null
-        refreshFocusState()
-      }, BLUR_TRIGGER_RECHECK_DELAY_MS)
+      clearTimeout(blurTriggerRecheckTimeout)
+      blurTriggerRecheckTimeout = setTimeout(refreshFocusState, BLUR_TRIGGER_RECHECK_DELAY_MS)
     }
     updateAutoPip()
   }
@@ -202,13 +180,6 @@ export function useAutoPictureInPicture({
   function handleFocusedState(focused) {
     applyFocusState(state, focused)
     updateAutoPip()
-  }
-
-  function clearBlurTriggerRecheck() {
-    if (blurTriggerRecheckTimeout != null) {
-      clearTimeout(blurTriggerRecheckTimeout)
-      blurTriggerRecheckTimeout = null
-    }
   }
 
   function initializeActiveTab() {
@@ -270,7 +241,6 @@ export function useAutoPictureInPicture({
   }
 
   function setupAutoPictureInPicture() {
-    autoPictureInPictureTornDown = false
     if (process.env.IS_IOS) {
       removeIosBackgroundListener = bindIosAutoPictureInPicture({
         getVideo: () => video.value,
@@ -283,14 +253,13 @@ export function useAutoPictureInPicture({
       video.value?.addEventListener('ended', updateAutoPip)
       updateAutoPip()
     } else if (process.env.IS_ELECTRON) {
-      removeMinimizedListener = window.ftElectron?.handleWindowMinimizedState?.(handleMinimizedState) ?? null
-      removeFocusedListener = window.ftElectron?.handleWindowFocusedState?.(handleFocusedState) ?? null
+      removeMinimizedListener = window.ftElectron.handleWindowMinimizedState(handleMinimizedState)
+      removeFocusedListener = window.ftElectron.handleWindowFocusedState(handleFocusedState)
     } else {
-      document.addEventListener('visibilitychange', refreshVisibilityState)
+      document.addEventListener('visibilitychange', initializeActiveTab)
       window.addEventListener('focus', refreshFocusState)
       window.addEventListener('blur', refreshFocusState)
     }
-    stopActiveTabWatch = watch([isActiveTab, isPictureInPictureTabActive], updateAutoPip)
     recoverStalePictureInPicture()
   }
 
@@ -318,22 +287,10 @@ export function useAutoPictureInPicture({
     }
   }
 
-  function getAutoPictureInPictureState() {
-    return {
-      minimized: state.windowMinimized,
-      focused: state.windowFocused,
-      autoPipActive: state.autoPipActive,
-      pendingPipTarget: state.pendingPipTarget,
-      blurTriggerArmed: state.blurTriggerArmed,
-      pictureInPictureDismissed: state.pictureInPictureDismissed
-    }
-  }
-
   function teardownAutoPictureInPicture() {
     autoPictureInPictureTornDown = true
     if (process.env.IS_IOS) {
       removeIosBackgroundListener?.()
-      removeIosBackgroundListener = null
     } else if (process.env.IS_CAPACITOR) {
       video.value?.removeEventListener('play', updateAutoPip)
       video.value?.removeEventListener('pause', updateAutoPip)
@@ -343,27 +300,27 @@ export function useAutoPictureInPicture({
       }
     } else if (process.env.IS_ELECTRON) {
       removeMinimizedListener?.()
-      removeMinimizedListener = null
       removeFocusedListener?.()
-      removeFocusedListener = null
     } else {
-      document.removeEventListener('visibilitychange', refreshVisibilityState)
+      document.removeEventListener('visibilitychange', initializeActiveTab)
       window.removeEventListener('focus', refreshFocusState)
       window.removeEventListener('blur', refreshFocusState)
     }
-    clearBlurTriggerRecheck()
-    stopActiveTabWatch?.()
-    stopActiveTabWatch = null
+    clearTimeout(blurTriggerRecheckTimeout)
   }
 
-  watch([autoPictureInPictureTriggers, triggerOnTabChange], updateAutoPip)
-  watch(mobileAutoPictureInPicture, updateAutoPip)
-  watch(isAndroidPictureInPictureTarget, updateAutoPip)
+  watch([
+    autoPictureInPictureTriggers,
+    triggerOnTabChange,
+    mobileAutoPictureInPicture,
+    isActiveTab,
+    isPictureInPictureTabActive,
+    isAndroidPictureInPictureTarget,
+  ], updateAutoPip)
 
   return {
-    getAutoPictureInPictureState,
+    getAutoPictureInPictureState: () => ({ ...state }),
     initializeActiveTab,
-    isActiveTab,
     notifyPictureInPictureState,
     restorePictureInPicture,
     setupAutoPictureInPicture,
