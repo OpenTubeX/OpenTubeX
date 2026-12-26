@@ -79,7 +79,7 @@ const isAndroid = () => process.env.IS_ANDROID
  * @param {'start' | 'end' | 'menu' | 'cancel' | 'clear'} type
  * @param {string} iconPath
  * @param {() => string} getLabel
- * @param {string} shortcut
+ * @param {keyof typeof KeyboardShortcuts.VIDEO_PLAYER.SPONSORBLOCK} shortcut
  * @returns {OwnElement}
  */
 function sponsorBlockButton(name, className, type, iconPath, getLabel, shortcut) {
@@ -89,7 +89,7 @@ function sponsorBlockButton(name, className, type, iconPath, getLabel, shortcut)
     create: ({ sponsorBlock }, rootElement, controls) => new ActionButton({
       classNames: [className, 'shaka-tooltip', 'ft-shaka-sponsorblock-button'],
       icon: { path: iconPath, viewBox: SPONSORBLOCK_ICON_VIEWBOX },
-      getLabel: () => localizeAndAddKeyboardShortcutToActionTitle(getLabel(), shortcut),
+      getLabel: () => localizeAndAddKeyboardShortcutToActionTitle(getLabel(), KeyboardShortcuts.VIDEO_PLAYER.SPONSORBLOCK[shortcut]),
       onClick: sponsorBlock.sponsorBlockSubmissionActions[type],
       isAvailable: () => sponsorBlock.sponsorBlockSubmissionVisibleButtons.value.includes(type),
     }, rootElement, controls),
@@ -518,15 +518,15 @@ const OWN_ELEMENTS = [
     }, rootElement, controls),
   },
   sponsorBlockButton('ft_sponsorblock_start', 'sponsorblock-start-button', 'start', PlayerIcons.SPONSORBLOCK_START,
-    () => t('Video.Player.SponsorBlock.StartSegmentNow'), KeyboardShortcuts.VIDEO_PLAYER.SPONSORBLOCK.START_SPONSORBLOCK_SEGMENT),
+    () => t('Video.Player.SponsorBlock.StartSegmentNow'), 'START_SPONSORBLOCK_SEGMENT'),
   sponsorBlockButton('ft_sponsorblock_end', 'sponsorblock-end-button', 'end', PlayerIcons.SPONSORBLOCK_STOP,
-    () => t('Video.Player.SponsorBlock.SetSegmentEndNow'), KeyboardShortcuts.VIDEO_PLAYER.SPONSORBLOCK.END_SPONSORBLOCK_SEGMENT),
+    () => t('Video.Player.SponsorBlock.SetSegmentEndNow'), 'END_SPONSORBLOCK_SEGMENT'),
   sponsorBlockButton('ft_sponsorblock_open_menu', 'sponsorblock-open-menu-button', 'menu', PlayerIcons.SPONSORBLOCK_UPLOAD,
-    () => t('Video.Player.SponsorBlock.OpenSubmissionMenu'), KeyboardShortcuts.VIDEO_PLAYER.SPONSORBLOCK.OPEN_SPONSORBLOCK_SUBMISSION_MENU),
+    () => t('Video.Player.SponsorBlock.OpenSubmissionMenu'), 'OPEN_SPONSORBLOCK_SUBMISSION_MENU'),
   sponsorBlockButton('ft_sponsorblock_cancel', 'sponsorblock-cancel-button', 'cancel', PlayerIcons.SPONSORBLOCK_CANCEL,
-    () => t('Video.Player.SponsorBlock.CancelCurrentSegment'), KeyboardShortcuts.VIDEO_PLAYER.SPONSORBLOCK.CANCEL_SPONSORBLOCK_SEGMENT),
+    () => t('Video.Player.SponsorBlock.CancelCurrentSegment'), 'CANCEL_SPONSORBLOCK_SEGMENT'),
   sponsorBlockButton('ft_sponsorblock_clear', 'sponsorblock-clear-button', 'clear', PlayerIcons.SPONSORBLOCK_DELETE,
-    () => t('Video.Player.SponsorBlock.ClearSegments'), KeyboardShortcuts.VIDEO_PLAYER.SPONSORBLOCK.CLEAR_SPONSORBLOCK_SEGMENTS),
+    () => t('Video.Player.SponsorBlock.ClearSegments'), 'CLEAR_SPONSORBLOCK_SEGMENTS'),
   {
     name: 'ft_sponsorblock_highlight',
     registries: ['controls'],

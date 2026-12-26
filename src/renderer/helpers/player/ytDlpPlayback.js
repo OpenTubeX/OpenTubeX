@@ -1308,6 +1308,9 @@ async function loadYtDlpPlaybackSource(
       if (entry !== null && extraction.generation === playbackSourceCache.generation) {
         const source = {
           ...entry.source,
+          captions: entry.source.captions ?? [],
+          captionTranslations: entry.source.captionTranslations ?? [],
+          subtitlesIncluded: entry.source.subtitlesIncluded ?? false,
           expiryDate: new Date(entry.expiryTime)
         }
         if (playbackSourceCache.set(videoId, effectiveCacheKey, source)) {
