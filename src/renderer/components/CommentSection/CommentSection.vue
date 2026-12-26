@@ -726,11 +726,6 @@ function getMentionCandidates(threadId) {
 }
 
 /**
- * YouTube can still return a comment as it was before it was deleted or
- * edited here, for example from a request that started before.
- * @param {Comment[]} comments
- */
-/**
  * Keeps the comments posted here that a first page replacing the list leaves
  * out, such as one posted while the list reloaded.
  * @param {Comment[]} comments
@@ -741,6 +736,11 @@ function withPostedComments(comments) {
   return posted.length > 0 ? [...posted, ...comments] : comments
 }
 
+/**
+ * YouTube can still return a comment as it was before it was deleted or
+ * edited here, for example from a request that started before.
+ * @param {Comment[]} comments
+ */
 function withLocalCommentChanges(comments) {
   if (deletedCommentIds.size === 0 && editedCommentTexts.size === 0) return comments
   return comments

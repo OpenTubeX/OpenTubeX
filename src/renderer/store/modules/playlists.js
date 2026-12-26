@@ -22,19 +22,11 @@ function generateRandomPlaylistId() {
 /**
  * In-flight `addVideo` writes, keyed by `playlistId:videoId`.
  *
- * The toggle style controls (add to playlist popover, quick bookmark button) all
- * derive their state from the store, which only updates once the write commits.
- * A second activation during that window - including from a different control
- * for the same video - would otherwise append a duplicate entry.
- *
- * Callers share the pending promise rather than getting an early result, so they
- * all report the outcome the write actually had.
- *
- * This only saves a redundant write within one window. Two windows racing is
- * caught by `upsertVideoByPlaylistId`, which refuses to add a video the playlist
- * already has and reports back whether it wrote anything.
- *
- * Bulk adds go through `addVideos`, which intentionally still allows duplicates.
+ * The store only updates once a write commits, so a second activation until then,
+ * also from another control, would append a duplicate. Callers share the pending
+ * promise, so they all report the outcome the write had. Two windows racing is
+ * caught by `upsertVideoByPlaylistId`. Bulk adds go through `addVideos`, which
+ * intentionally still allows duplicates.
  */
 const pendingVideoAdds = new Map()
 let playlistsLoadPromise = null

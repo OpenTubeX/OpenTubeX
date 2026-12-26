@@ -1,16 +1,9 @@
 import { toRaw } from 'vue'
 
 /**
- * How many playlists each video id appears in.
- *
- * Every list item asks "is this video saved anywhere?", so deriving the answer
- * by walking all playlists made a single playlist edit rescan every video the
- * user has ever saved and re-render every visible card. The map is kept up to
- * date by the playlist mutations instead, and `has()` on a reactive map only
- * subscribes to the one video id that was looked up.
- *
- * Counts rather than a plain set, because the same video can be in several
- * playlists and removing it from one must not forget the others.
+ * How many playlists each video id appears in, kept up to date by the playlist
+ * mutations. Every list item asks whether its video is saved, and `has()` on a
+ * reactive map only subscribes to the one video id that was looked up.
  *
  * @typedef {Map<string, number>} PlaylistVideoCounts
  */

@@ -1,6 +1,6 @@
 // Runs the tvOS core bundle (dist/tvos/core.js) in a Node.js `vm` context,
 // which like the app's JSContext has only the ECMAScript built-ins. The host
-// functions match tvos/OpenTubeX/Core/NativeBridge.swift, with Node.js APIs.
+// functions match tvos/OpenTubeX/Core/NativeHost.swift, with Node.js APIs.
 //
 //     node _scripts/tvos/harness.mjs [--data DIR] [script.mjs]
 //

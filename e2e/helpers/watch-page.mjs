@@ -2,10 +2,8 @@ import { mockPlayableWatchPage } from './watch.mjs'
 import { demoPlayerResponse } from './media.mjs'
 import { fulfillVisualFixture } from './visual-fixtures.mjs'
 
-// These used to live in the network suite, gated on the live API. They all use
-// "Me at the zoo", whose page and comment pages are recorded, so they run
-// against the mocked watch page and the local demo video instead. See
-// e2e/README.md, "Playing a video without YouTube".
+// "Me at the zoo" has a recorded page and comment pages. See e2e/README.md,
+// "Playing a video without YouTube".
 
 // yt-dlp isn't installed in the test environment, so its extraction attempt
 // only costs time and leaves a fallback toast over the page. The migration
