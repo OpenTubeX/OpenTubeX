@@ -439,7 +439,8 @@ test.describe('watch sidebar panels without recommendations', () => {
 test('theatre mode works until its responsive button cutoff', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   await setWindowSize(app, page, { width: 1500, height: 900 })
-  await openMockedVideo(page)
+  // The player hides its controls after a few seconds of playback.
+  await (await openMockedVideo(page)).evaluate(video => video.pause())
   const layout = page.locator(`${activeTab} .videoLayout`)
   const theatreButton = layout.locator('.theatre-button').first()
   const videoArea = layout.locator('.videoArea')
