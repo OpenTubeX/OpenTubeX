@@ -10,10 +10,10 @@ import {
   resolveSponsorBlockActionType,
 } from '../../../helpers/player/sponsorBlockFullVideo'
 import { translateSponsorBlockCategory } from '../../../helpers/player/utils'
+import { parseNormalPlayTime } from '../../../helpers/podcasts'
 import { openExternalLink, showToast } from '../../../helpers/utils'
 
 const SPONSORBLOCK_PREVIEW_SECONDS = 2
-const SPONSORBLOCK_TIMESTAMP_PRECISION_MS = 1
 const SPONSORBLOCK_PREVIEW_END_EPSILON_SECONDS = 0.01
 
 function createSponsorBlockDraftId() {
@@ -24,56 +24,13 @@ function createSponsorBlockDraftId() {
   return `sb-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
 }
 
-function formatSponsorBlockDraftTimestamp(seconds) {
-  const safeMilliseconds = Math.max(0, Math.round((Number.isFinite(seconds) ? seconds : 0) * 1000))
-  const wholeSeconds = Math.floor(safeMilliseconds / 1000)
-  const milliseconds = safeMilliseconds % 1000
-  const hours = Math.floor(wholeSeconds / 3600)
-  const minutes = Math.floor((wholeSeconds % 3600) / 60)
-  const remainingSeconds = wholeSeconds % 60
-
-  const formatted = `${minutes.toString().padStart(hours > 0 ? 2 : 1, '0')}:${remainingSeconds.toString().padStart(2, '0')}.${milliseconds.toString().padStart(3, '0')}`
-  return hours > 0 ? `${hours.toString().padStart(2, '0')}:${formatted}` : formatted
-}
-
-function parseSponsorBlockDraftTimestamp(value) {
-  if (typeof value !== 'string') {
-    return null
-  }
-
-  const trimmedValue = value.trim()
-  if (trimmedValue === '') {
-    return null
-  }
-
-  const parts = trimmedValue.split(':')
-  if (parts.length > 3 || parts.some(part => part === '')) {
-    return null
-  }
-
-  const secondsPart = parts.pop()
-  if (!/^\d+(?:\.\d{1,3})?$/.test(secondsPart)) {
-    return null
-  }
-
-  const [wholeSecondsPart, fractionalPart = ''] = secondsPart.split('.')
-  const seconds = Number.parseInt(wholeSecondsPart, 10)
-  const fractionalMilliseconds = Number.parseInt(fractionalPart.padEnd(3, '0'), 10)
-
-  let totalMilliseconds = (seconds * 1000) + fractionalMilliseconds
-  let multiplier = 60
-
-  while (parts.length > 0) {
-    const part = parts.pop()
-    if (!/^\d+$/.test(part)) {
-      return null
-    }
-
-    totalMilliseconds += Number.parseInt(part, 10) * multiplier * 1000
-    multiplier *= 60
-  }
-
-  return totalMilliseconds / 1000
+/** @param {number} seconds */
+export function formatSponsorBlockTimestamp(seconds) {
+  const milliseconds = Math.max(0, Math.round((Number.isFinite(seconds) ? seconds : 0) * 1000))
+  const hours = Math.floor(milliseconds / 3_600_000)
+  const minutes = String(Math.floor(milliseconds / 60_000) % 60)
+  const secondsPart = (milliseconds % 60_000 / 1000).toFixed(3).padStart(6, '0')
+  return hours > 0 ? `${hours}:${minutes.padStart(2, '0')}:${secondsPart}` : `${minutes}:${secondsPart}`
 }
 
 function normalizeSponsorBlockDraftTime(seconds) {
@@ -81,7 +38,7 @@ function normalizeSponsorBlockDraftTime(seconds) {
     return null
   }
 
-  return Math.max(0, Math.round(seconds * 1000 / SPONSORBLOCK_TIMESTAMP_PRECISION_MS) * SPONSORBLOCK_TIMESTAMP_PRECISION_MS / 1000)
+  return Math.max(0, Math.round(seconds * 1000) / 1000)
 }
 
 /**
@@ -183,31 +140,19 @@ export function useSponsorBlockSubmission({
     clear: clearSponsorBlockDrafts,
   }
 
-  function getSponsorBlockDraftEditValue(segmentId) {
-    if (!sponsorBlockDraftEditValues[segmentId]) {
-      sponsorBlockDraftEditValues[segmentId] = {
-        startTime: '',
-        endTime: '',
-        category: 'sponsor',
-        actionType: 'skip'
-      }
-    }
-
-    return sponsorBlockDraftEditValues[segmentId]
-  }
-
   function isSponsorBlockDraftEditing(segmentId) {
     return sponsorBlockDraftEditingStates[segmentId] !== false
   }
 
-  function setSponsorBlockDraftEditing(segmentId, isEditing) {
-    sponsorBlockDraftEditingStates[segmentId] = isEditing
+  function showSponsorBlockSubmissionError(message) {
+    sponsorBlockSubmissionError.value = message
+    showToast({ message, icon: ['fas', 'circle-exclamation'] })
   }
 
   function setSponsorBlockDraftEditValue(segment) {
     sponsorBlockDraftEditValues[segment.id] = {
-      startTime: formatSponsorBlockDraftTimestamp(segment.startTime),
-      endTime: segment.endTime == null ? '' : formatSponsorBlockDraftTimestamp(segment.endTime),
+      startTime: formatSponsorBlockTimestamp(segment.startTime),
+      endTime: segment.endTime == null ? '' : formatSponsorBlockTimestamp(segment.endTime),
       category: segment.category,
       actionType: segment.actionType
     }
@@ -216,30 +161,15 @@ export function useSponsorBlockSubmission({
   function pruneSponsorBlockDraftEditValues() {
     const validIds = new Set(sponsorBlockDraftSegments.value.map(segment => segment.id))
 
-    Object.keys(sponsorBlockDraftEditValues).forEach((id) => {
-      if (!validIds.has(id)) {
-        delete sponsorBlockDraftEditValues[id]
+    for (const state of [sponsorBlockDraftEditValues, sponsorBlockDraftEditingStates]) {
+      for (const id of Object.keys(state)) {
+        if (!validIds.has(id)) delete state[id]
       }
-    })
-
-    Object.keys(sponsorBlockDraftEditingStates).forEach((id) => {
-      if (!validIds.has(id)) {
-        delete sponsorBlockDraftEditingStates[id]
-      }
-    })
+    }
   }
 
-  function replaceSponsorBlockDraftSegment(segmentId, updateSegment) {
-    const segmentIndex = sponsorBlockDraftSegments.value.findIndex(segment => segment.id === segmentId)
-    if (segmentIndex === -1) {
-      return null
-    }
-
-    const nextSegment = updateSegment(sponsorBlockDraftSegments.value[segmentIndex])
-    sponsorBlockDraftSegments.value = sponsorBlockDraftSegments.value.map((segment, index) => {
-      return index === segmentIndex ? nextSegment : segment
-    })
-    return nextSegment
+  function findSponsorBlockDraft(segmentId) {
+    return sponsorBlockDraftSegments.value.find(segment => segment.id === segmentId)
   }
 
   function normalizeSponsorBlockDraftSegment(segment) {
@@ -265,19 +195,6 @@ export function useSponsorBlockSubmission({
     }
   }
 
-  function serializeSponsorBlockDraftSegment(segment) {
-    const normalizedSegment = normalizeSponsorBlockDraftSegment(segment)
-
-    return {
-      id: normalizedSegment.id,
-      startTime: normalizedSegment.startTime,
-      endTime: normalizedSegment.endTime,
-      category: normalizedSegment.category,
-      actionType: normalizedSegment.actionType,
-      previewed: normalizedSegment.previewed
-    }
-  }
-
   function loadSponsorBlockDrafts() {
     const persistedDrafts = sponsorBlockDraftSegmentsByVideoId.value[props.videoId] ?? []
     const previousDrafts = new Map(sponsorBlockDraftSegments.value.map(segment => [segment.id, segment]))
@@ -287,10 +204,6 @@ export function useSponsorBlockSubmission({
       const previous = previousDrafts.get(segment.id)
       if (['startTime', 'endTime', 'category', 'actionType'].some(key => segment[key] !== previous?.[key])) {
         setSponsorBlockDraftEditValue(segment)
-      }
-
-      if (!(segment.id in sponsorBlockDraftEditingStates)) {
-        sponsorBlockDraftEditingStates[segment.id] = true
       }
     })
     pruneSponsorBlockDraftEditValues()
@@ -305,20 +218,14 @@ export function useSponsorBlockSubmission({
     setSponsorBlockPreviewMuted(false)
     sponsorBlockPreviewSkipSegment.value = null
 
-    if (sponsorBlockPreviewSkipAnimationFrame !== null) {
-      cancelAnimationFrame(sponsorBlockPreviewSkipAnimationFrame)
-      sponsorBlockPreviewSkipAnimationFrame = null
-    }
+    cancelAnimationFrame(sponsorBlockPreviewSkipAnimationFrame)
   }
 
   function startSponsorBlockPreviewSkipMonitor() {
-    if (sponsorBlockPreviewSkipAnimationFrame !== null) {
-      cancelAnimationFrame(sponsorBlockPreviewSkipAnimationFrame)
-    }
+    cancelAnimationFrame(sponsorBlockPreviewSkipAnimationFrame)
 
     const step = () => {
       if (!sponsorBlockPreviewSkipSegment.value || !video.value || !getPlayer() || !canSeek()) {
-        sponsorBlockPreviewSkipAnimationFrame = null
         return
       }
 
@@ -326,8 +233,6 @@ export function useSponsorBlockSubmission({
 
       if (sponsorBlockPreviewSkipSegment.value) {
         sponsorBlockPreviewSkipAnimationFrame = requestAnimationFrame(step)
-      } else {
-        sponsorBlockPreviewSkipAnimationFrame = null
       }
     }
 
@@ -335,16 +240,12 @@ export function useSponsorBlockSubmission({
   }
 
   async function persistSponsorBlockDrafts() {
-    const persistedDrafts = Object.fromEntries(
-      Object.entries(sponsorBlockDraftSegmentsByVideoId.value).map(([videoId, segments]) => {
-        return [videoId, Array.isArray(segments) ? segments.map(serializeSponsorBlockDraftSegment) : []]
-      })
-    )
+    const persistedDrafts = { ...sponsorBlockDraftSegmentsByVideoId.value }
 
     if (sponsorBlockDraftSegments.value.length === 0) {
       delete persistedDrafts[props.videoId]
     } else {
-      persistedDrafts[props.videoId] = sponsorBlockDraftSegments.value.map(serializeSponsorBlockDraftSegment)
+      persistedDrafts[props.videoId] = sponsorBlockDraftSegments.value.map(normalizeSponsorBlockDraftSegment)
     }
 
     await store.dispatch('updateSponsorBlockDraftSegmentsByVideoId', persistedDrafts)
@@ -394,7 +295,6 @@ export function useSponsorBlockSubmission({
     const draft = normalizeSponsorBlockDraftSegment({ ...segment, id: createSponsorBlockDraftId(), previewed: false })
     sponsorBlockDraftSegments.value.push(draft)
     setSponsorBlockDraftEditValue(draft)
-    setSponsorBlockDraftEditing(draft.id, true)
     await persistSponsorBlockDrafts()
     if (props.videoId !== videoId) return false
     openSponsorBlockSubmissionMenu()
@@ -416,7 +316,6 @@ export function useSponsorBlockSubmission({
     }
     sponsorBlockDraftSegments.value.push(draft)
     setSponsorBlockDraftEditValue(draft)
-    setSponsorBlockDraftEditing(draft.id, true)
     sponsorBlockSubmissionError.value = ''
     await persistSponsorBlockDrafts()
   }
@@ -429,23 +328,13 @@ export function useSponsorBlockSubmission({
 
     const clampedEndTime = clampSponsorBlockDraftTime(normalizeSponsorBlockDraftTime(Math.max(video.value?.currentTime ?? 0, 0)) ?? 0)
     if (clampedEndTime <= draft.startTime) {
-      const errorMessage = t('Video.Player.SponsorBlock.EndTimeAfterStart')
-      sponsorBlockSubmissionError.value = errorMessage
-      showToast({ message: errorMessage, icon: ['fas', 'circle-exclamation'] })
+      showSponsorBlockSubmissionError(t('Video.Player.SponsorBlock.EndTimeAfterStart'))
       return
     }
 
-    const updatedDraft = replaceSponsorBlockDraftSegment(draft.id, (segment) => ({
-      ...segment,
-      endTime: clampedEndTime,
-      previewed: false
-    }))
-    if (!updatedDraft) {
-      return
-    }
-
-    setSponsorBlockDraftEditValue(updatedDraft)
-    setSponsorBlockDraftEditing(updatedDraft.id, true)
+    Object.assign(draft, { endTime: clampedEndTime, previewed: false })
+    setSponsorBlockDraftEditValue(draft)
+    sponsorBlockDraftEditingStates[draft.id] = true
     sponsorBlockSubmissionError.value = ''
     await persistSponsorBlockDrafts()
     openSponsorBlockSubmissionMenu()
@@ -472,11 +361,11 @@ export function useSponsorBlockSubmission({
   }
 
   function updateSponsorBlockDraftEditField(segmentId, field, value) {
-    getSponsorBlockDraftEditValue(segmentId)[field] = value
+    sponsorBlockDraftEditValues[segmentId][field] = value
   }
 
   async function updateSponsorBlockDraftCategory(segmentId, value) {
-    const editValue = getSponsorBlockDraftEditValue(segmentId)
+    const editValue = sponsorBlockDraftEditValues[segmentId]
     editValue.category = value
 
     if (value === 'exclusive_access') {
@@ -490,52 +379,43 @@ export function useSponsorBlockSubmission({
   }
 
   async function updateSponsorBlockDraftActionType(segmentId, value) {
-    const editValue = getSponsorBlockDraftEditValue(segmentId)
-    const segment = sponsorBlockDraftSegments.value.find(candidate => candidate.id === segmentId)
+    const editValue = sponsorBlockDraftEditValues[segmentId]
     editValue.actionType = value
-    if (segment?.actionType === 'full' && value !== 'full') {
+    if (findSponsorBlockDraft(segmentId)?.actionType === 'full' && value !== 'full') {
       editValue.endTime = ''
     }
     await saveSponsorBlockDraft(segmentId)
   }
 
   async function saveSponsorBlockDraft(segmentId) {
-    const segment = sponsorBlockDraftSegments.value.find(draft => draft.id === segmentId)
+    const segment = findSponsorBlockDraft(segmentId)
     if (!segment) {
       return false
     }
 
-    const editValue = getSponsorBlockDraftEditValue(segmentId)
+    const editValue = sponsorBlockDraftEditValues[segmentId]
     const category = SPONSORBLOCK_SUBMISSION_CATEGORIES.includes(editValue.category) ? editValue.category : 'sponsor'
     const actionType = resolveSponsorBlockActionType(category, editValue.actionType)
     const isPointCategory = actionType === 'poi'
     const isFullVideo = actionType === 'full'
-    const startTime = isFullVideo ? 0 : parseSponsorBlockDraftTimestamp(editValue.startTime)
+    const startTime = isFullVideo ? 0 : normalizeSponsorBlockDraftTime(parseNormalPlayTime(editValue.startTime))
     const endTime = isFullVideo
       ? 0
-      : isPointCategory || editValue.endTime.trim() === ''
-        ? null
-        : parseSponsorBlockDraftTimestamp(editValue.endTime)
+      : isPointCategory ? null : normalizeSponsorBlockDraftTime(parseNormalPlayTime(editValue.endTime))
 
     if (startTime == null) {
-      const errorMessage = t('Video.Player.SponsorBlock.InvalidStartTime')
-      sponsorBlockSubmissionError.value = errorMessage
-      showToast({ message: errorMessage, icon: ['fas', 'circle-exclamation'] })
+      showSponsorBlockSubmissionError(t('Video.Player.SponsorBlock.InvalidStartTime'))
       return false
     }
 
     if (!isPointCategory && !isFullVideo && endTime != null && endTime <= startTime) {
-      const errorMessage = t('Video.Player.SponsorBlock.EndTimeAfterStart')
-      sponsorBlockSubmissionError.value = errorMessage
-      showToast({ message: errorMessage, icon: ['fas', 'circle-exclamation'] })
+      showSponsorBlockSubmissionError(t('Video.Player.SponsorBlock.EndTimeAfterStart'))
       return false
     }
 
     const currentDuration = getSponsorBlockSubmissionVideoDuration()
     if (!isFullVideo && currentDuration != null && (isPointCategory ? startTime : endTime) > currentDuration) {
-      const errorMessage = t('Video.Player.SponsorBlock.EndTimeBeforeVideoEnd')
-      sponsorBlockSubmissionError.value = errorMessage
-      showToast({ message: errorMessage, icon: ['fas', 'circle-exclamation'] })
+      showSponsorBlockSubmissionError(t('Video.Player.SponsorBlock.EndTimeBeforeVideoEnd'))
       return false
     }
 
@@ -544,19 +424,14 @@ export function useSponsorBlockSubmission({
       segment.category !== category ||
       segment.actionType !== actionType
 
-    const updatedSegment = replaceSponsorBlockDraftSegment(segmentId, (draft) => ({
-      ...draft,
-      startTime: normalizeSponsorBlockDraftTime(startTime) ?? 0,
-      endTime: normalizeSponsorBlockDraftTime(endTime),
+    Object.assign(segment, {
+      startTime,
+      endTime,
       category,
       actionType,
-      previewed: isFullVideo || (hasChanged ? false : draft.previewed)
-    }))
-    if (!updatedSegment) {
-      return false
-    }
-
-    setSponsorBlockDraftEditValue(updatedSegment)
+      previewed: isFullVideo || (!hasChanged && segment.previewed)
+    })
+    setSponsorBlockDraftEditValue(segment)
     sponsorBlockSubmissionError.value = ''
     await persistSponsorBlockDrafts()
     return true
@@ -565,27 +440,27 @@ export function useSponsorBlockSubmission({
   async function toggleSponsorBlockDraftEditing(segmentId) {
     if (isSponsorBlockDraftEditing(segmentId)) {
       if (await saveSponsorBlockDraft(segmentId)) {
-        setSponsorBlockDraftEditing(segmentId, false)
+        sponsorBlockDraftEditingStates[segmentId] = false
       }
     } else {
-      const segment = sponsorBlockDraftSegments.value.find(draft => draft.id === segmentId)
+      const segment = findSponsorBlockDraft(segmentId)
       if (!segment) {
         return
       }
 
       setSponsorBlockDraftEditValue(segment)
-      setSponsorBlockDraftEditing(segmentId, true)
+      sponsorBlockDraftEditingStates[segmentId] = true
     }
   }
 
   async function setSponsorBlockDraftTime(segmentId, field, value) {
-    const editValue = getSponsorBlockDraftEditValue(segmentId)
-    editValue[field] = value == null ? '' : formatSponsorBlockDraftTimestamp(clampSponsorBlockDraftTime(value))
+    const editValue = sponsorBlockDraftEditValues[segmentId]
+    editValue[field] = value == null ? '' : formatSponsorBlockTimestamp(clampSponsorBlockDraftTime(value))
     await saveSponsorBlockDraft(segmentId)
   }
 
   async function previewSponsorBlockDraft(segmentId, mode = 'preview') {
-    if (!sponsorBlockDraftSegments.value.some(segment => segment.id === segmentId) || !canSeek()) {
+    if (!canSeek()) {
       return
     }
 
@@ -593,7 +468,7 @@ export function useSponsorBlockSubmission({
       return
     }
 
-    const draft = sponsorBlockDraftSegments.value.find(segment => segment.id === segmentId)
+    const draft = findSponsorBlockDraft(segmentId)
     if (!draft) {
       return
     }
@@ -625,19 +500,14 @@ export function useSponsorBlockSubmission({
     if (isSponsorBlockPointSegment(draft)) {
       setCurrentTime(draft.startTime, true)
       sponsorBlockCurrentTime.value = draft.startTime
-      replaceSponsorBlockDraftSegment(segmentId, (segment) => ({
-        ...segment,
-        previewed: true
-      }))
+      draft.previewed = true
       sponsorBlockSubmissionError.value = ''
       await persistSponsorBlockDrafts()
       showOverlayControls()
       return
     }
 
-    const previewStartTime = draft.startTime === 0
-      ? 0
-      : Math.max(draft.startTime - (SPONSORBLOCK_PREVIEW_SECONDS * video.value.playbackRate), 0)
+    const previewStartTime = Math.max(draft.startTime - (SPONSORBLOCK_PREVIEW_SECONDS * video.value.playbackRate), 0)
 
     setCurrentTime(previewStartTime, true)
     sponsorBlockCurrentTime.value = previewStartTime
@@ -648,10 +518,7 @@ export function useSponsorBlockSubmission({
       endTime: draft.endTime
     }
     startSponsorBlockPreviewSkipMonitor()
-    replaceSponsorBlockDraftSegment(segmentId, (segment) => ({
-      ...segment,
-      previewed: true
-    }))
+    draft.previewed = true
     sponsorBlockSubmissionError.value = ''
     await persistSponsorBlockDrafts()
 
@@ -750,18 +617,6 @@ export function useSponsorBlockSubmission({
     return !isSponsorBlockPointSegment(segment) && !isSponsorBlockFullVideoSegment(segment)
   }
 
-  function getSponsorBlockSubmissionActionType(segment) {
-    if (isSponsorBlockPointSegment(segment)) {
-      return 'poi'
-    }
-
-    if (isSponsorBlockFullVideoSegment(segment)) {
-      return 'full'
-    }
-
-    return segment.actionType === 'mute' ? 'mute' : 'skip'
-  }
-
   async function submitSponsorBlockDrafts() {
     if (!sponsorBlockSubmissionAvailable.value || sponsorBlockSubmissionPending.value) {
       return
@@ -773,8 +628,7 @@ export function useSponsorBlockSubmission({
     }
 
     if (sponsorBlockHasIncompleteDraft.value) {
-      sponsorBlockSubmissionError.value = t('Video.Player.SponsorBlock.CompleteSegmentsBeforeSubmitting')
-      showToast({ message: sponsorBlockSubmissionError.value, icon: ['fas', 'circle-exclamation'] })
+      showSponsorBlockSubmissionError(t('Video.Player.SponsorBlock.CompleteSegmentsBeforeSubmitting'))
       return
     }
 
@@ -785,8 +639,7 @@ export function useSponsorBlockSubmission({
     }
 
     if (sponsorBlockDraftSegments.value.some(segment => sponsorBlockDraftRequiresPreview(segment) && !segment.previewed)) {
-      sponsorBlockSubmissionError.value = t('Video.Player.SponsorBlock.PreviewRequired')
-      showToast({ message: sponsorBlockSubmissionError.value, icon: ['fas', 'circle-exclamation'] })
+      showSponsorBlockSubmissionError(t('Video.Player.SponsorBlock.PreviewRequired'))
       return
     }
 
@@ -794,8 +647,7 @@ export function useSponsorBlockSubmission({
     for (const segment of sponsorBlockDraftSegments.value) {
       const duplicateKey = `${segment.startTime}-${segment.endTime}-${segment.category}`
       if (duplicateKeySet.has(duplicateKey)) {
-        sponsorBlockSubmissionError.value = t('Video.Player.SponsorBlock.DuplicateSegments')
-        showToast({ message: sponsorBlockSubmissionError.value, icon: ['fas', 'circle-exclamation'] })
+        showSponsorBlockSubmissionError(t('Video.Player.SponsorBlock.DuplicateSegments'))
         return
       }
 
@@ -810,7 +662,7 @@ export function useSponsorBlockSubmission({
       const submissionSegments = sponsorBlockDraftSegments.value.map(segment => ({
         segment: getSponsorBlockSubmissionSegmentTimes(segment),
         category: segment.category,
-        actionType: getSponsorBlockSubmissionActionType(segment),
+        actionType: segment.actionType,
         description: ''
       }))
       const response = await submitSponsorBlockSegments(
@@ -886,12 +738,12 @@ export function useSponsorBlockSubmission({
     openSponsorBlockGuidelines,
     openSponsorBlockSubmissionMenu,
     previewSponsorBlockDraft,
-    saveSponsorBlockDraft,
     setSponsorBlockDraftTime,
     sponsorBlockCompleteDraftSegments,
     sponsorBlockDraftEditValues,
     sponsorBlockDraftSegments,
     sponsorBlockDraftSegmentsByVideoId,
+    sponsorBlockEnableSubmission,
     sponsorBlockSubmissionCategories: SPONSORBLOCK_SUBMISSION_CATEGORIES,
     sponsorBlockSubmissionCategoryNames,
     getSponsorBlockActionTypeSelectNames,

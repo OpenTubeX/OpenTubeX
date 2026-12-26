@@ -235,7 +235,6 @@ export function useSponsorBlockSegments({
     sponsorBlockCurrentTime,
     sponsorBlockDismissedPromptSegments,
     sponsorBlockDoNotSkipSegments,
-    sponsorBlockEnableSubmission,
     sponsorBlockInfoLoading,
     sponsorBlockInfoOpen,
     sponsorBlockInfoSegments,
@@ -252,6 +251,7 @@ export function useSponsorBlockSegments({
     loadSponsorBlockDrafts,
     sponsorBlockCompleteDraftSegments,
     sponsorBlockDraftSegmentsByVideoId,
+    sponsorBlockEnableSubmission,
   } = sponsorBlockSubmission
 
   async function setupSponsorBlock() {
