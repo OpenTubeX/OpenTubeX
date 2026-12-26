@@ -824,6 +824,7 @@ import { getPlatformChannelRoute } from '../../../platforms/routes'
 import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
 import { createWatchTimeTracker } from '../../helpers/watchTimeTracker'
 import { useTwitchLiveInfo } from '../../composables/useTwitchLiveInfo'
+import { routeWithoutQuery } from '../../tabs/routes'
 import { useIncognitoTab, useTabAvatar, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
 import { openDownloadFiles } from '../../helpers/downloadFiles'
@@ -2374,7 +2375,7 @@ function playNextQueuedItem({ autoplay = true } = {}) {
   }
   const plays = queued || autoplay
   if (restartsCurrentMedia) {
-    if (withoutTimestamp(fullPath) !== withoutTimestamp(route.fullPath)) router.push(location)
+    if (routeWithoutQuery(fullPath, 'timestamp') !== routeWithoutQuery(route.fullPath, 'timestamp')) router.push(location)
     seekTo(0)
     if (plays) player.value?.play()
   } else {
@@ -2384,13 +2385,6 @@ function playNextQueuedItem({ autoplay = true } = {}) {
   }
   showToast({ message: t('Playing Next Video'), icon: ['fas', 'forward-step'] })
   return true
-}
-
-/** @param {string} fullPath */
-function withoutTimestamp(fullPath) {
-  const url = new URL(fullPath, 'https://opentubex.invalid')
-  url.searchParams.delete('timestamp')
-  return `${url.pathname}${url.search}`
 }
 
 // The operating system's media controls offer the same skip as the player.

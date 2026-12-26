@@ -210,7 +210,6 @@ test('related settings links each open one setting on desktop', () => {
       getVideosHiddenParsed: [],
       getForbiddenTitlesParsed: [],
     },
-    systemUsesDarkTheme: true,
   })
 
   for (const [topic, links] of Object.entries(RELATED_SETTINGS)) {

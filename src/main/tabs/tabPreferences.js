@@ -13,7 +13,7 @@ import * as baseHandlers from '../../datastores/handlers/base.js'
 import { canHaveOwnSettings, profileSettingsId } from '../../profileSettings.js'
 import { isPlainObject } from '../../sharedUtils.js'
 import { normalizeRoutePath } from './tabRoutes.js'
-import { readSetting, readSettings, settingValue } from '../settings.js'
+import { readSetting, settingValue } from '../settings.js'
 
 export const DEFAULT_NEW_TAB_POSITION = 'afterCurrentInOrder'
 const VALID_NEW_TAB_POSITIONS = new Set(['end', 'afterCurrent', 'afterCurrentInOrder'])
@@ -62,17 +62,6 @@ export function getTabCloseFocus() {
 }
 
 /**
- * @returns {Promise<void>}
- */
-export async function refreshStoredTabCloseFocus() {
-  try {
-    setTabCloseFocus(await readSetting('tabCloseFocus'))
-  } catch (error) {
-    console.error('Failed to load tab close focus preference:', error)
-  }
-}
-
-/**
  * @param {unknown} value
  */
 export function setEnableSkipSilenceByDefault(value) {
@@ -91,19 +80,6 @@ export function setShowSkipSilenceButton(value) {
  */
 export function getNewTabSkipSilence() {
   return showSkipSilenceButton && enableSkipSilenceByDefault
-}
-
-/**
- * @returns {Promise<void>}
- */
-export async function refreshStoredSkipSilenceSettings() {
-  try {
-    const settings = await readSettings(['showSkipSilenceButton', 'enableSkipSilenceByDefault'])
-    setShowSkipSilenceButton(settings.showSkipSilenceButton)
-    setEnableSkipSilenceByDefault(settings.enableSkipSilenceByDefault)
-  } catch (error) {
-    console.error('Failed to load skip silence preferences:', error)
-  }
 }
 
 // Turning tabs off, or the TV layout, which has no tab bar, leaves each window
@@ -126,15 +102,28 @@ export function areTabsEnabled() {
 }
 
 /**
- * @returns {Promise<void>}
+ * Loads the preferences above, which closing and creating tabs read
+ * synchronously. One that can't be read keeps its default.
  */
-export async function refreshStoredTabsEnabled() {
+export async function loadTabPreferences() {
+  await Promise.all([
+    readPreference('tabCloseFocus').then(setTabCloseFocus),
+    readPreference('showSkipSilenceButton').then(setShowSkipSilenceButton),
+    readPreference('enableSkipSilenceByDefault').then(setEnableSkipSilenceByDefault),
+    readPreference('enableMobileTabs').then(value => setTabsSetting('enableMobileTabs', value)),
+    readPreference('tvLayout').then(value => setTabsSetting('tvLayout', value))
+  ])
+}
+
+/**
+ * @param {string} settingId
+ * @returns {Promise<any>} undefined when it can't be read
+ */
+async function readPreference(settingId) {
   try {
-    const settings = await readSettings(['enableMobileTabs', 'tvLayout'])
-    setTabsSetting('enableMobileTabs', settings.enableMobileTabs)
-    setTabsSetting('tvLayout', settings.tvLayout)
+    return await readSetting(settingId)
   } catch (error) {
-    console.error('Failed to load whether tabs are enabled:', error)
+    console.error(`Failed to load the ${settingId} preference:`, error)
   }
 }
 
@@ -142,12 +131,7 @@ export async function refreshStoredTabsEnabled() {
  * @returns {Promise<'end' | 'afterCurrent' | 'afterCurrentInOrder'>}
  */
 export async function getStoredNewTabPosition() {
-  try {
-    return normalizeNewTabPosition(await readSetting('newTabPosition'))
-  } catch (error) {
-    console.error('Failed to load new tab position preference:', error)
-    return DEFAULT_NEW_TAB_POSITION
-  }
+  return normalizeNewTabPosition(await readPreference('newTabPosition'))
 }
 
 /**
@@ -173,38 +157,26 @@ export async function getStoredStartupProfileSettings() {
  * @returns {Promise<string>}
  */
 export async function getStoredLandingRoute(profileSettings = {}) {
-  /** @param {string} settingId */
-  const findSetting = settingId => Object.hasOwn(profileSettings, settingId)
-    ? { value: profileSettings[settingId] }
-    : baseHandlers.settings._findOne(settingId)
   try {
     // Saved settings from older versions are converted on the first read.
     await baseHandlers.settings.migrate()
-    const [
-      landingPageSetting,
-      navigationItemsSetting,
-      hidePlaylistsSetting,
-      backendPreferenceSetting,
-      backendFallbackSetting,
-      rememberHistorySetting,
-      enableWatchStatsSetting,
-      enableTwitchPageSetting,
-      disabledPlatformsSetting,
-      enableTimestampNotesSetting,
-    ] = await Promise.all([
-      findSetting('landingPage'),
-      findSetting('navigationItems'),
-      findSetting('hidePlaylists'),
-      findSetting('backendPreference'),
-      findSetting('backendFallback'),
-      findSetting('rememberHistory'),
-      findSetting('enableWatchStats'),
-      findSetting('enableTwitchPage'),
-      findSetting('disabledPlatforms'),
-      findSetting('enableTimestampNotes'),
-    ])
+    /** @type {Record<string, { value: any } | null | undefined>} */
+    const saved = Object.fromEntries(await Promise.all([
+      'landingPage',
+      'navigationItems',
+      'hidePlaylists',
+      'backendPreference',
+      'backendFallback',
+      'rememberHistory',
+      'enableWatchStats',
+      'enableTwitchPage',
+      'disabledPlatforms',
+      'enableTimestampNotes',
+    ].map(async settingId => [settingId, Object.hasOwn(profileSettings, settingId)
+      ? { value: profileSettings[settingId] }
+      : await baseHandlers.settings._findOne(settingId)])))
 
-    let landingPage = landingPageSetting?.value
+    let landingPage = saved.landingPage?.value
     if (typeof landingPage !== 'string' || landingPage.length === 0) {
       const [settings, profiles] = await Promise.all([
         baseHandlers.settings.find(),
@@ -215,20 +187,20 @@ export async function getStoredLandingRoute(profileSettings = {}) {
         : DEFAULT_LANDING_PAGE
     }
 
-    const configuredPages = navigationItemsSetting == null
-      ? navigationItemsFromLegacySettings({ hidePlaylists: hidePlaylistsSetting?.value })
-      : normalizeNavigationItems(navigationItemsSetting.value)
+    const configuredPages = saved.navigationItems == null
+      ? navigationItemsFromLegacySettings({ hidePlaylists: saved.hidePlaylists?.value })
+      : normalizeNavigationItems(saved.navigationItems.value)
     const supportsLocalApi = !!process.env.SUPPORTS_LOCAL_API
     const availablePages = filterAvailableNavigationItems(configuredPages, {
       supportsLocalApi,
-      backendPreference: settingValue('backendPreference', backendPreferenceSetting),
-      backendFallback: settingValue('backendFallback', backendFallbackSetting) === true,
-      showWatchStats: settingValue('rememberHistory', rememberHistorySetting) &&
-        settingValue('enableWatchStats', enableWatchStatsSetting),
+      backendPreference: settingValue('backendPreference', saved.backendPreference),
+      backendFallback: settingValue('backendFallback', saved.backendFallback) === true,
+      showWatchStats: settingValue('rememberHistory', saved.rememberHistory) &&
+        settingValue('enableWatchStats', saved.enableWatchStats),
       // Electron always has yt-dlp
       supportsYtDlp: true,
-      enableTwitchPage: isTwitchPageEnabled(enableTwitchPageSetting?.value, disabledPlatformsSetting?.value),
-      enableTimestampNotes: enableTimestampNotesSetting?.value === true,
+      enableTwitchPage: isTwitchPageEnabled(saved.enableTwitchPage?.value, saved.disabledPlatforms?.value),
+      enableTimestampNotes: saved.enableTimestampNotes?.value === true,
     })
 
     return normalizeRoutePath(resolveLandingPage(landingPage, availablePages))
@@ -242,34 +214,19 @@ export async function getStoredLandingRoute(profileSettings = {}) {
  * @returns {Promise<boolean>} whether closing every tab of a window also closes the window
  */
 export async function getStoredCloseWindowWithLastTab() {
-  try {
-    return await readSetting('closeWindowWithLastTab') !== false
-  } catch (error) {
-    console.error('Failed to load last tab close preference:', error)
-    return true
-  }
+  return await readPreference('closeWindowWithLastTab') !== false
 }
 
 /**
  * @returns {Promise<boolean>} whether "Open in a New Tab" switches to the new tab
  */
 export async function getStoredSwitchToNewTabs() {
-  try {
-    return await readSetting('switchToNewTabs') === true
-  } catch (error) {
-    console.error('Failed to load new tab switch preference:', error)
-    return false
-  }
+  return await readPreference('switchToNewTabs') === true
 }
 
 /**
  * @returns {Promise<boolean>}
  */
 export async function getStoredRememberTabNavigationHistory() {
-  try {
-    return await readSetting('rememberTabNavigationHistory') === true
-  } catch (error) {
-    console.error('Failed to load tab navigation history preference:', error)
-    return false
-  }
+  return await readPreference('rememberTabNavigationHistory') === true
 }

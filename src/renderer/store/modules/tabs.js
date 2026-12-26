@@ -6,7 +6,8 @@ import { DEFAULT_VOLUME_BOOST } from '../../helpers/player/volumeBoost'
 import { reconcilePendingTabOrder } from '../../tabs/pendingTabOrder'
 import { isPlayerRoutePath } from '../../tabs/playerDockDestination'
 import { tabs as platformTabs } from '../../platform/tabs'
-import { cloneRoute, normalizeRoute } from '../../tabs/routes'
+import { parseAppUrl } from '../../../tabRouteParts'
+import { normalizeHistoryEntry, normalizeRoute, normalizeScroll } from '../../tabs/routes'
 import { normalizeTabBarPosition } from '../../constants/tabBarPosition'
 
 const MAX_LOGICAL_HISTORY_ENTRIES = 100
@@ -303,7 +304,7 @@ const mutations = {
     tab.pendingReloadRoute = normalizeRoute(route)
     const entry = tab.history[tab.historyIndex]
     if (entry) {
-      entry.route = cloneRoute(tab.pendingReloadRoute)
+      entry.route = normalizeRoute(tab.pendingReloadRoute)
     }
   },
 
@@ -661,7 +662,7 @@ function createRuntimeTab(incoming, route) {
 function restoredHistoryState(incoming, route, title) {
   if (!Array.isArray(incoming.history) || incoming.history.length === 0) {
     return {
-      history: [{ route: cloneRoute(route), title, scroll: { left: 0, top: 0 } }],
+      history: [{ route: normalizeRoute(route), title, scroll: { left: 0, top: 0 } }],
       historyIndex: 0
     }
   }
@@ -673,7 +674,7 @@ function restoredHistoryState(incoming, route, title) {
 
   const currentEntry = history[historyIndex]
   if (currentEntry.route.fullPath !== route.fullPath) {
-    currentEntry.route = cloneRoute(route)
+    currentEntry.route = normalizeRoute(route)
   }
   if (title) {
     currentEntry.title = title
@@ -682,47 +683,9 @@ function restoredHistoryState(incoming, route, title) {
   return { history, historyIndex }
 }
 
-function normalizeHistoryEntry(entry) {
-  return {
-    route: cloneRoute(entry?.route),
-    title: typeof entry?.title === 'string' ? entry.title : entry?.route?.fullPath || '/',
-    titlePending: entry?.titlePending === true,
-    scroll: normalizeScroll(entry?.scroll)
-  }
-}
-
-function normalizeScroll(scroll) {
-  return {
-    left: Number.isFinite(scroll?.left) ? scroll.left : 0,
-    top: Number.isFinite(scroll?.top) ? scroll.top : 0
-  }
-}
-
-function searchParamsToQuery(searchParams) {
-  const query = {}
-  for (const [key, value] of searchParams) {
-    if (key in query) {
-      const existing = query[key]
-      query[key] = Array.isArray(existing) ? [...existing, value] : [existing, value]
-    } else {
-      query[key] = value
-    }
-  }
-  return query
-}
-
 function routeFromUrl(url) {
   try {
-    const parsed = new URL(url)
-    const hashRoute = parsed.hash.startsWith('#') ? parsed.hash.slice(1) : parsed.hash
-    const routeUrl = new URL(hashRoute || '/', parsed.origin)
-    // Like Vue Router, leave out bare keys such as `a` in `?a&b=1`
-    const search = routeUrl.search.slice(1).split('&').filter(part => part.includes('=')).join('&')
-    return normalizeRoute({
-      path: routeUrl.pathname,
-      query: searchParamsToQuery(new URLSearchParams(search)),
-      hash: routeUrl.hash
-    })
+    return normalizeRoute(parseAppUrl(url))
   } catch {
     return normalizeRoute({ path: '/' })
   }

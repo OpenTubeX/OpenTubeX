@@ -65,16 +65,10 @@
 /* Only the top tab bar sits above the navigation. */
 .app.topTabs .topNav {
   inset-block-start: calc(var(--app-safe-area-inset-top, 0px) + var(--top-tab-bar-height, 32px));
-
-  @media only screen and (width <= 680px) {
-    inset-block-start: calc(var(--app-safe-area-inset-top, 0px) + var(--top-tab-bar-height, 32px));
-  }
 }
 
 /* The vertical tab bar sits beside the content instead of above it */
 .app.verticalTabs .topNav {
-  inset-block-start: var(--app-safe-area-inset-top, 0);
-
   @media only screen and (width <= 680px) {
     inline-size: calc(100% - var(--vertical-tab-bar-width, 220px));
   }
@@ -582,7 +576,6 @@
     .middle {
       display: block;
       max-inline-size: none;
-      min-inline-size: 0;
       margin-inline: 16px;
     }
 
@@ -605,7 +598,6 @@
     }
 
     .searchInput {
-      min-inline-size: 0;
       position: static;
 
       // Anchor suggestions to the whole search bar, including the close button.
@@ -651,8 +643,6 @@
 
     .middle {
       display: block;
-      flex: 1;
-      min-inline-size: 0;
       max-inline-size: none;
       margin: 0;
     }
@@ -726,13 +716,6 @@ body[data-custom-theme] .app.capacitorTabs .phoneLayout.phoneSearchOpen .searchC
     min-inline-size: 0;
     background-position: left center;
     background-size: contain;
-  }
-
-  .navButton {
-    flex: 0 0 48px;
-    inline-size: 48px;
-    block-size: 48px;
-    padding: 0;
   }
 
   &.phoneSearchOpen {

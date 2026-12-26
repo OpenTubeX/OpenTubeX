@@ -119,13 +119,13 @@
   user-select: none;
 }
 
-.settingsWindowIcon {
+.settingsWindowIcon,
+.settingsBreadcrumbCategoryIcon {
   display: block;
   flex: 0 0 auto;
   inline-size: 18px;
   block-size: 18px;
   color: var(--tertiary-text-color);
-  vertical-align: 0;
 }
 
 .settingsHeaderNavigation {
@@ -156,15 +156,6 @@
   flex: 0 0 auto;
   color: var(--tertiary-text-color);
   font-size: 13px;
-}
-
-.settingsBreadcrumbCategoryIcon {
-  display: block;
-  flex: 0 0 auto;
-  inline-size: 18px;
-  block-size: 18px;
-  color: var(--tertiary-text-color);
-  vertical-align: 0;
 }
 
 .settingsBreadcrumbRoot,
@@ -243,13 +234,7 @@
   min-inline-size: 150px;
 }
 
-.settingsHeaderActions {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: var(--settings-header-actions-gap);
-}
-
+.settingsHeaderActions,
 .settingsHeaderTools,
 .settingsWindowControls {
   flex: 0 0 auto;
@@ -632,8 +617,7 @@
   .select,
   .ft-input-component:not(:has(.ft-input[type='search'])),
   .pure-material-slider,
-  .pure-checkbox,
-  .inputTags
+  .pure-checkbox
 ):where(:not(.customizerPreview *))) {
   --select-outline-inline-start: 9px;
 
@@ -645,8 +629,7 @@
 :deep(.select:has(.changedSettingIndicator):where(:not(.customizerPreview *))),
 :deep(.ft-input-component:has(.changedSettingIndicator):where(:not(.customizerPreview *))),
 :deep(.pure-material-slider:has(.changedSettingIndicator):where(:not(.customizerPreview *))),
-:deep(.pure-checkbox:has(.changedSettingIndicator):where(:not(.customizerPreview *))),
-:deep(.inputTags:has(.changedSettingIndicator):where(:not(.customizerPreview *))) {
+:deep(.pure-checkbox:has(.changedSettingIndicator):where(:not(.customizerPreview *))) {
   --select-outline-inline-start: 9px;
 
   border-inline-start: 3px solid var(--settings-changed-color, var(--primary-color));

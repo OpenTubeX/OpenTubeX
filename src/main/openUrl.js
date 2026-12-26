@@ -317,9 +317,7 @@ export function createUrlOpener({ rootAppUrl, createWindow, confirmUrl }) {
     }
 
     const activeTab = tabManager.tabs.get(tabManager.activeTabId)
-    return activeTab && TabManager.getOpenTubeXRoute(activeTab.url) === '/'
-      ? activeTab
-      : null
+    return activeTab?.route.fullPath === '/' ? activeTab : null
   }
 
   /**
