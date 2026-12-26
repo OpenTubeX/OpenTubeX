@@ -1,12 +1,17 @@
 // QuickJS can abort its WASM module while it frees a runtime
 const RUNTIME_ABORT = /^RuntimeError: Aborted\(Assertion failed: list_empty\(&rt->gc_obj_list\), at: .*JS_FreeRuntime\)/
 
+// The interpreter keeps about 10 MiB, and only opening a video needs it.
+const IDLE_MS = 30_000
+
 export class PlayerScriptEvaluator {
   /** @type {Worker | null} */
   worker = null
   nextId = 0
   /** @type {Map<number, {resolve: (value: unknown) => void, reject: (error: Error) => void, timer: ReturnType<typeof setTimeout>}>} */
   requests = new Map()
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  idleTimer
 
   /** @param {() => Worker} createWorker */
   constructor(createWorker) {
@@ -39,6 +44,7 @@ export class PlayerScriptEvaluator {
       if (!this.worker) this.startWorker()
       const worker = this.worker
       const id = ++this.nextId
+      clearTimeout(this.idleTimer)
       const timer = setTimeout(() => this.fail(worker, new Error('Player-script evaluation timed out')), 30_000)
       this.requests.set(id, { resolve, reject, timer })
       worker.postMessage({ id, code })
@@ -47,10 +53,10 @@ export class PlayerScriptEvaluator {
 
   /**
    * Start the worker and load its interpreter while the caller is still waiting
-   * for the network, so the first script does not wait for both.
+   * for the network, so the first script does not wait for both. A running
+   * worker gets the script too, which keeps it from stopping before then.
    */
   prewarm() {
-    if (this.worker) return
     this.evaluate('return 0').catch(() => {})
   }
 
@@ -70,6 +76,9 @@ export class PlayerScriptEvaluator {
       clearTimeout(request.timer)
       if (typeof data.error === 'string') request.reject(new Error(data.error))
       else request.resolve(data.result)
+      if (this.requests.size === 0) {
+        this.idleTimer = setTimeout(() => this.fail(worker, new Error('The player-script worker stopped')), IDLE_MS)
+      }
     })
     worker.addEventListener('error', () => this.fail(worker, new Error('The player-script worker failed')))
     worker.addEventListener('messageerror', () => this.fail(worker, new Error('Invalid player-script worker response')))
@@ -81,6 +90,7 @@ export class PlayerScriptEvaluator {
    */
   fail(worker, error) {
     if (worker !== this.worker) return
+    clearTimeout(this.idleTimer)
     worker.terminate()
     this.worker = null
     for (const request of this.requests.values()) {

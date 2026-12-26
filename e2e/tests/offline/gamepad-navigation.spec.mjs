@@ -21,6 +21,16 @@ const GAMEPAD_BUTTON_INDEX = Object.freeze({
 
 test.use({ seed: { settings: PLAYER_SEED } })
 
+// On Linux, the app looks for gamepads only while the system has one. Windows
+// that asked before this runs get the message, and the others ask afterwards.
+test.beforeEach(async ({ app }) => {
+  await app.electronApp.evaluate(({ BrowserWindow, ipcMain }) => {
+    ipcMain.removeHandler('get-gamepad-connected')
+    ipcMain.handle('get-gamepad-connected', () => true)
+    for (const window of BrowserWindow.getAllWindows()) window.webContents.send('gamepad-connected-changed', true)
+  })
+})
+
 test('only shows focus feedback during keyboard or gamepad navigation', async ({ page }) => {
   const searchInput = page.locator('.topNav .searchInput input.ft-input')
   await expect(searchInput).not.toBeFocused()

@@ -422,9 +422,9 @@ import {
   getAndroidTelevision,
   getAndroidHardwareKeyboardState,
   setAndroidIncognitoKeyboard,
-  setAndroidPictureInPictureDocumentState,
-  whileAndroidGamepadConnected
+  setAndroidPictureInPictureDocumentState
 } from './helpers/androidUi'
+import { whileGamepadUsable } from './helpers/gamepadConnection'
 import { loadCustomThemes } from './helpers/customTheme'
 
 import packageDetails from '../../package.json'
@@ -918,9 +918,7 @@ function scheduleIdleStartupWork() {
         cleanup?.()
       }
     }
-    removeGamepadNavigation = process.env.IS_ANDROID
-      ? whileAndroidGamepadConnected(startGamepadNavigation)
-      : startGamepadNavigation()
+    removeGamepadNavigation = whileGamepadUsable(startGamepadNavigation)
   }
 
   if (typeof window.requestIdleCallback === 'function') {
