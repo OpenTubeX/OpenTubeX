@@ -41,16 +41,20 @@ function findSavedVideoTitles(videoIds) {
   const { videoCache, shortsCache, liveCache } = store.state.subscriptionCache
   for (const cache of [videoCache, shortsCache, liveCache]) {
     for (const entry of Object.values(cache)) {
-      if (missing.size === 0) return titles
-      for (const video of toRaw(entry?.videos) ?? []) addTitle(video.videoId, video.title)
+      for (const video of toRaw(entry?.videos) ?? []) {
+        addTitle(video.videoId, video.title)
+        if (missing.size === 0) return titles
+      }
     }
   }
 
   // Metadata repairs edit saved videos in place
   store.getters.getPlaylistMetadataVersion // eslint-disable-line no-unused-expressions
   for (const playlist of store.getters.getAllPlaylists) {
-    if (missing.size === 0) return titles
-    for (const video of toRaw(playlist.videos) ?? []) addTitle(video.videoId, video.title)
+    for (const video of toRaw(playlist.videos) ?? []) {
+      addTitle(video.videoId, video.title)
+      if (missing.size === 0) return titles
+    }
   }
   return titles
 }

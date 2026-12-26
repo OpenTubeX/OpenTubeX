@@ -2725,7 +2725,8 @@ function createWatchNextLookup(parse) {
   const cache = new Map()
 
   return (id, language = undefined, callerSignal = undefined) => {
-    const key = language ? `${id}\n${language}` : id
+    // A signal can end a lookup that callers without one would still wait for
+    const key = [id, language, callerSignal ? 'signal' : ''].join('\n')
     const cachedRequest = cache.get(key)
     if (cachedRequest) {
       return cachedRequest

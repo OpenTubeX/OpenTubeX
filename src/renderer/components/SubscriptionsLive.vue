@@ -34,6 +34,7 @@ import { useSubscriptionFeedStatus } from '../composables/useSubscriptionFeedSta
 import { getUpcomingPremiereTimestamp } from '../helpers/subscription-entries'
 import { updateVideoListAfterProcessing } from '../helpers/subscriptionFilters'
 import { getSubscriptionsForFeed } from '../helpers/subscription-channels'
+import { afterPageGestures } from '../helpers/pageGestures'
 import { useTabContext } from '../tabs/TabContext'
 
 const { t } = useI18n()
@@ -122,7 +123,7 @@ function scheduleScheduledStartUpdate() {
 
   scheduledStartTimer = setTimeout(() => {
     scheduledStartTimer = null
-    loadVideosFromCacheForAllActiveProfileChannels()
+    afterPageGestures(loadVideosFromCacheForAllActiveProfileChannels)
   }, Math.min(Math.max(nextScheduledStartTimestamp - Date.now(), 0), MAX_TIMEOUT_MS))
 }
 

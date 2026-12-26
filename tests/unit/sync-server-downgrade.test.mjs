@@ -3182,7 +3182,7 @@ test('a sync address without a scheme uses HTTPS, never HTTP', () => {
     ['localhost:8080/v1', 'https://localhost:8080'],
     ['http://192.168.1.5:8080', 'http://192.168.1.5:8080'],
   ]) assert.equal(normalizeSyncServerUrl(address), expected)
-  for (const address of ['', 'ftp://sync.example', 'https://']) assert.throws(() => normalizeSyncServerUrl(address))
+  for (const address of ['', 'ftp://sync.example', 'https://', 'sync.example:8080@other.example']) assert.throws(() => normalizeSyncServerUrl(address))
 })
 
 test('a pairing that cannot sign the earlier account out ends the session it was given', async () => {

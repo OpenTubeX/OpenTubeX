@@ -150,14 +150,12 @@ export function createSyncWriteId() {
 
 export function normalizeSyncServerUrl(value) {
   const address = String(value).trim()
-  let url
-  try {
-    // Without a scheme, credentials only go over HTTPS. A host and port, such
-    // as example.com:8080, would parse as a scheme and a path.
-    url = new URL(/^(?:https?:|[a-z][\w+.-]*:\/\/)/i.test(address) ? address : `https://${address}`)
-  } catch {
-    throw new SyncServerError('Invalid sync server URL')
-  }
+  const hasScheme = /^(?:https?:|[a-z][\w+.-]*:\/\/)/i.test(address)
+  // Without a scheme, credentials only go over HTTPS. A host and port, such
+  // as example.com:8080, would parse as a scheme and a path.
+  const url = URL.parse(hasScheme ? address : `https://${address}`)
+  // The server of example.com:8080@other.example is other.example
+  if (!url || (!hasScheme && url.username)) throw new SyncServerError('Invalid sync server URL')
 
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     throw new SyncServerError('Sync server URL must use HTTP or HTTPS')
