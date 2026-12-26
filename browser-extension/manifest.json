@@ -14,6 +14,7 @@
   ],
   "host_permissions": [
     "https://opentubex.org/*",
+    "https://nightly.opentubex.org/*",
     "https://*.youtube.com/*",
     "https://*.googlevideo.com/*",
     "https://*.ytimg.com/*",
@@ -28,7 +29,8 @@
   "content_scripts": [
     {
       "matches": [
-        "https://opentubex.org/*"
+        "https://opentubex.org/*",
+        "https://nightly.opentubex.org/*"
       ],
       "js": [
         "marker.js"
