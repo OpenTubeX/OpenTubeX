@@ -1,5 +1,6 @@
 import { getPlatformChannelKey, isKnownPlatform, parsePlatformChannelKey } from '../../platforms/routes.js'
 import { isHistoryEntryWatched } from '../../history.js'
+import { normalizeHttpUrl } from '../../sharedUtils.js'
 import { writeStored } from './deviceStorage.js'
 
 // Before media from other sites had history records, it saved only where it was left.
@@ -12,9 +13,7 @@ const LEGACY_POSITION_PREFIX = 'externalMediaPosition:'
  * @returns {string | null}
  */
 export function getExternalMediaHistoryId(url) {
-  const parsed = URL.parse(/** @type {string} */ (url))
-  if (!parsed || !['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) return null
-  return parsed.href
+  return normalizeHttpUrl(url)
 }
 
 /**

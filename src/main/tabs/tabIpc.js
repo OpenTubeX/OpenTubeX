@@ -4,7 +4,7 @@ import { handleTrusted, onTrusted } from '../ipc.js'
 import { TabManager } from './TabManager.js'
 import { getStoredRememberTabNavigationHistory, loadTabPreferences } from './tabPreferences.js'
 import { loadUnopenedSyncSessions, replaceAllTabSessions } from './TabSessionStore.js'
-import { isYtDlpMediaUrl } from '../../ytDlpArguments.js'
+import { isYtDlpMediaUrl } from '../../ytDlpMediaUrl.js'
 import { getSyncTabRoute } from '../../renderer/helpers/sync-sessions.js'
 
 /**

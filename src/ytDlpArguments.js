@@ -6,8 +6,6 @@ import { isVideoId } from './sharedUtils.js'
 import { parseTwitchVodId } from './twitchUrls.js'
 import splitArguments from 'string-argv'
 
-export { isYtDlpMediaUrl }
-
 export const PLAYLIST_ID_REGEX = /^[\w-]{10,128}$/
 export const DOWNLOAD_TITLE_FILENAME_BYTE_LIMIT = 200
 // Names the post-processor, such as Merger or EmbedThumbnail, its state, and how far it is, if it says so

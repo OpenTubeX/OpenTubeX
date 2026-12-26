@@ -2,7 +2,7 @@ import { registerPluginOnce } from '../capacitorPlugins.js'
 import { ensureAndroidLocalNetworkAccess } from '../androidLocalNetwork.js'
 import { ChromecastSession } from '../../../chromecastSession.js'
 import { FcastSession } from '../../../fcastSession.js'
-import { rewriteCastDash, rewriteCastHls, hlsExtension, MIN_RESOURCE_GRACE_MS, hlsResourceGrace, dashResourceGrace } from '../../../castManifestRewrite.js'
+import { rewriteCastDash, rewriteCastHls, hlsExtension, httpUrl, MIN_RESOURCE_GRACE_MS, hlsResourceGrace, dashResourceGrace } from '../../../castManifestRewrite.js'
 import { castScreenWake } from '../playbackScreenWake.js'
 
 /** The native relay streams media; manifests come back here for shared rewriting. */
@@ -48,8 +48,7 @@ function createMobileCastMedia(native, rewriteOptions = {}) {
         const id = nextId++
         const candidates = urls.map(url => {
           if (/^data:/i.test(url)) return { url, suffix: 'media' }
-          const parsed = new URL(url)
-          if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error('Unsupported Cast resource URL')
+          const parsed = httpUrl(url)
           const placeholder = parsed.pathname.indexOf('$')
           const end = parsed.pathname.lastIndexOf('/', placeholder < 0 ? parsed.pathname.length : placeholder) + 1
           const template = hlsVariables === undefined && !['application/x-mpegurl', 'application/vnd.apple.mpegurl'].includes(contentType) &&

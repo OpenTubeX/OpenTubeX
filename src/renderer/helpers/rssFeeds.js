@@ -18,12 +18,12 @@ import {
 import { unwatchExternalMediaMarkedUnseen } from './externalMediaHistory'
 import { holdAndroidBackgroundWork } from './androidBackgroundSync.js'
 import { waitForPageGestures } from './pageGestures'
-import { compareFeedItems, decodeRssFeed, normalizeHttpUrl, parseRssFeed } from './rssFeedParser.js'
+import { compareFeedItems, decodeRssFeed, parseRssFeed } from './rssFeedParser.js'
 import { createFeedCacheMirror, loadMigratedFeedCache } from './feedCacheStore.js'
 import { createCrossWindowRefresh, storedTimestamp } from './feedRefreshState.js'
 import { forEachConcurrently } from './forEachConcurrently.js'
 import { RSS_FEED_CACHE_PREFIX } from '../../feedCache.js'
-import { withRequestTimeout } from '../../sharedUtils.js'
+import { normalizeHttpUrl, withRequestTimeout } from '../../sharedUtils.js'
 import { isBrowserCheckResponse, PlatformBrowserCheckError } from '../../platforms/browserCheck.js'
 import { readLimitedBytes } from '../../platforms/request.js'
 import { findAnnouncedRssFeedItems, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
@@ -59,7 +59,7 @@ const FEED_CONCURRENCY = 12
  * }} RssFeedItem
  */
 
-export { normalizeHttpUrl, parseRssFeed }
+export { parseRssFeed }
 
 /**
  * The creator of an RSSHub feed, in the shape of yt-dlp metadata for the

@@ -273,10 +273,10 @@ import { usePhoneLayout } from '../../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { useSortMenu } from '../../../composables/useSortMenu'
 import { moveItemToRenderedOrder } from '../../../../orderedItems'
+import { normalizeHttpUrl } from '../../../../sharedUtils'
 import { AUTO_REFRESH_INTERVAL_VALUES, getAutoRefreshIntervalNames } from '../../../helpers/autoRefreshIntervals'
 import { defineSearchFields, filterBySearch } from '../../../helpers/localSearch'
 import {
-  normalizeHttpUrl,
   refreshRssFeedsIfNeeded,
   retryRssFeed,
   rssFeedErrors

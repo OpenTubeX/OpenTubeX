@@ -4,7 +4,7 @@ import store from '../store/index'
 import { findFollowedChannel } from './platformFeed'
 import { getTabShareLink } from './share'
 import { getPlatform } from '../../platforms/index'
-import { isYtDlpMediaUrl } from '../../ytDlpArguments.js'
+import { isYtDlpMediaUrl } from '../../ytDlpMediaUrl.js'
 
 const PLATFORM_PAGE_PATHS = ['/external-channel', '/external-playlist', '/external-category']
 // Far more pages than tabs stay open, so only long sessions forget the oldest
