@@ -164,7 +164,7 @@ export function usePresentationModes({
     try {
       const controls = getUi().getControls()
       // Exit fullscreen if enabled
-      if (controls && controls.isFullScreenEnabled && controls.isFullScreenEnabled()) {
+      if (controls.isFullScreenEnabled()) {
         const documentFullscreen = document.fullscreenElement !== null
         await controls.toggleFullScreen()
         // The exit promise can resolve before fullscreenchange closes the docks.
@@ -176,7 +176,7 @@ export function usePresentationModes({
       }
 
       // Exit fullwindow if enabled
-      if (presentation.fullWindowEnabled.value && events) {
+      if (presentation.fullWindowEnabled.value) {
         events.dispatchEvent(new CustomEvent('setFullWindow', {
           detail: false
         }))

@@ -258,7 +258,7 @@ test('PiP opened by the user is not closed on restore', () => {
 })
 
 test('window minimize and blur only trigger for the presented tab', () => {
-  const state = createAutoPictureInPictureState({ minimized: true, focused: false })
+  const state = createAutoPictureInPictureState({ windowMinimized: true, windowFocused: false })
   const options = { ...ALL_TRIGGERS, isActiveTab: false, triggerOnTabChange: false }
 
   assert.equal(shouldAutoPictureInPicture(state, options), false)

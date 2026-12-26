@@ -2,8 +2,8 @@ import { toRaw } from 'vue'
 
 import { getPlatformChannelKey } from '../../platforms/routes'
 import { getIndexedChannels } from './channelIndex'
-import { platformFeed, platformFeedCacheLoaded } from './platformFeed'
-import { rssFeedCacheLoaded, rssFeedItems } from './rssFeeds'
+import { loadPlatformFeedCache, platformFeed } from './platformFeed'
+import { loadRssFeedCache, rssFeedItems } from './rssFeeds'
 import store from '../store/index'
 
 /**
@@ -64,7 +64,7 @@ export async function loadYouTubeLastUploads(channelIds, now = Date.now()) {
 export function getPlatformLastUploads(now = Date.now()) {
   // Startup reads the cached items only for the pages that show them. A
   // computed that calls this updates once they are read.
-  platformFeedCacheLoaded.then(() => {}, () => {})
+  loadPlatformFeedCache().then(() => {}, () => {})
   const latest = new Map()
   // A running stream counts, since its recording is not among the videos yet
   const { live, videos, clips } = platformFeed.value
@@ -81,7 +81,7 @@ export function getPlatformLastUploads(now = Date.now()) {
  */
 export function getRssFeedLastItems(now = Date.now()) {
   // See getPlatformLastUploads
-  rssFeedCacheLoaded.then(() => {}, () => {})
+  loadRssFeedCache().then(() => {}, () => {})
   const latest = new Map()
   for (const item of rssFeedItems.value) record(latest, item.feedUrl, item.published, now)
   return latest

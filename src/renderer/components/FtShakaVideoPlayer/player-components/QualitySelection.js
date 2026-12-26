@@ -1,8 +1,8 @@
 import shaka from 'shaka-player'
 
 import i18n from '../../../i18n/index'
-import { PlayerIcons } from '../../../../constants'
 import { getCodecFamily } from '../../../helpers/player/videoCodecPreference'
+import { createCheckmarkIcon } from './overflowMenu'
 
 /** Same order as the preferred video codec setting */
 const CODEC_ORDER = ['av01', 'vp09', 'avc1', 'hvc1']
@@ -39,11 +39,10 @@ function hasResolutionLabels(tracks) {
  */
 export class QualitySelection extends shaka.ui.ResolutionSelection {
   /**
-   * @param {EventTarget} events
    * @param {!HTMLElement} parent
    * @param {!shaka.ui.Controls} controls
    */
-  constructor(events, parent, controls) {
+  constructor(parent, controls) {
     super(parent, controls)
 
     /** @private @type {string | null} The codec whose resolutions are listed */
@@ -65,11 +64,6 @@ export class QualitySelection extends shaka.ui.ResolutionSelection {
       }
     })
 
-    this.eventManager.listen(events, 'localeChanged', () => {
-      this.codecSwitcher_.ariaLabel = i18n.global.t('Downloads.Video Codec')
-    })
-    this.codecSwitcher_.ariaLabel = i18n.global.t('Downloads.Video Codec')
-
     // Shaka dispatches this on the controls after rebuilding any resolution
     // menu, so it also arrives before this constructor finishes.
     this.eventManager.listen(controls, 'resolutionselectionupdated', () => {
@@ -81,6 +75,14 @@ export class QualitySelection extends shaka.ui.ResolutionSelection {
       this.updateCodecTiles_()
     })
     this.updateCodecTiles_()
+    this.updateLocalizedStrings()
+  }
+
+  /** @override */
+  updateLocalizedStrings() {
+    super.updateLocalizedStrings()
+    // Shaka's constructor calls this before the switcher exists, ours calls it again
+    if (this.codecSwitcher_) this.codecSwitcher_.ariaLabel = i18n.global.t('Downloads.Video Codec')
   }
 
   /** @private */
@@ -147,10 +149,7 @@ export class QualitySelection extends shaka.ui.ResolutionSelection {
 
       if (track === selectedTrack) {
         span.classList.add('shaka-chosen-item')
-        const checkmark = new shaka.ui.Icon(null, PlayerIcons.DONE_FILLED).getSvgElement()
-        checkmark.classList.add('shaka-chosen-item')
-        checkmark.ariaHidden = 'true'
-        button.appendChild(checkmark)
+        button.appendChild(createCheckmarkIcon())
       }
 
       this.menu.insertBefore(button, autoButton)

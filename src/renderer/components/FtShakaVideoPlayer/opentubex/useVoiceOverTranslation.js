@@ -79,13 +79,6 @@ export function useVoiceOverTranslation({
     setOutputGain(enabled.value ? originalVolume.value : 1)
   }
 
-  function clearPollTimeout() {
-    if (pollTimeout !== null) {
-      clearTimeout(pollTimeout)
-      pollTimeout = null
-    }
-  }
-
   function syncAudioPosition(force = false) {
     const videoElement = video.value
     if (!audio || !videoElement || !Number.isFinite(videoElement.currentTime)) {
@@ -115,7 +108,6 @@ export function useVoiceOverTranslation({
       return
     }
 
-    audio.playbackRate = video.value.playbackRate
     syncAudioPosition()
     audio.volume = Math.min(1, video.value.volume * voiceVolume.value)
     audio.muted = video.value.muted
@@ -130,7 +122,7 @@ export function useVoiceOverTranslation({
   function handleAudioError() {
     requestGeneration++
     pollAttempts = 0
-    clearPollTimeout()
+    clearTimeout(pollTimeout)
     enabled.value = false
     state.value = 'error'
     onError(new Error('The translated audio track could not be played'))
@@ -161,10 +153,10 @@ export function useVoiceOverTranslation({
     syncAudioPlayback()
   }
 
-  function schedulePoll(result, generation, preserveReadyTrack = false, enableWhenReady = true) {
+  function schedulePoll(result, generation, preserveReadyTrack = false) {
     if (pollAttempts >= MAX_POLL_ATTEMPTS) {
       requestGeneration++
-      clearPollTimeout()
+      clearTimeout(pollTimeout)
       enabled.value = false
       syncAudioPlayback()
       state.value = 'error'
@@ -176,13 +168,13 @@ export function useVoiceOverTranslation({
     const remainingTime = Number.isFinite(result.remainingTime) ? result.remainingTime : MIN_POLL_DELAY_SECONDS
     const delaySeconds = Math.min(MAX_POLL_DELAY_SECONDS, Math.max(MIN_POLL_DELAY_SECONDS, remainingTime))
 
-    clearPollTimeout()
+    clearTimeout(pollTimeout)
     pollTimeout = setTimeout(() => {
-      requestTranslation(generation, preserveReadyTrack, enableWhenReady)
+      requestTranslation(generation, preserveReadyTrack)
     }, delaySeconds * 1000)
   }
 
-  async function requestTranslation(generation, preserveReadyTrack = false, enableWhenReady = true) {
+  async function requestTranslation(generation, preserveReadyTrack = false) {
     if (generation === undefined) {
       generation = ++requestGeneration
       pollAttempts = 0
@@ -195,7 +187,7 @@ export function useVoiceOverTranslation({
 
     const duration = videoElement.duration
     if (!Number.isFinite(duration)) {
-      if (enableWhenReady || enableOnReady) {
+      if (enableOnReady) {
         state.value = 'loading'
       }
       return
@@ -225,15 +217,15 @@ export function useVoiceOverTranslation({
       if (result?.translated && typeof result.url === 'string') {
         setAudioSource(
           result.url,
-          preserveReadyTrack ? enabled.value : (enableWhenReady || enableOnReady)
+          preserveReadyTrack ? enabled.value : enableOnReady
         )
         enableOnReady = false
 
         if (result.status === PARTIAL_CONTENT_STATUS) {
-          schedulePoll(result, generation, true, enableWhenReady)
+          schedulePoll(result, generation, true)
         }
       } else {
-        schedulePoll(result ?? {}, generation, preserveReadyTrack, enableWhenReady)
+        schedulePoll(result ?? {}, generation, preserveReadyTrack)
       }
     } catch (error) {
       if (generation !== requestGeneration) {
@@ -241,18 +233,16 @@ export function useVoiceOverTranslation({
       }
 
       if (preserveReadyTrack) {
-        schedulePoll({}, generation, true, enableWhenReady)
+        schedulePoll({}, generation, true)
         return
       }
 
-      if (!preserveReadyTrack) {
-        enabled.value = false
-        if (enableWhenReady || enableOnReady) {
-          state.value = 'error'
-          onError(error)
-        } else {
-          state.value = 'idle'
-        }
+      enabled.value = false
+      if (enableOnReady) {
+        state.value = 'error'
+        onError(error)
+      } else {
+        state.value = 'idle'
       }
     }
   }
@@ -263,7 +253,7 @@ export function useVoiceOverTranslation({
         requestGeneration++
         enableOnReady = false
         preparationRequested.value = false
-        clearPollTimeout()
+        clearTimeout(pollTimeout)
         state.value = 'idle'
         return
       }
@@ -296,7 +286,7 @@ export function useVoiceOverTranslation({
     const duration = video.value?.duration
     if (state.value === 'idle' && !audio && Number.isFinite(duration) &&
         duration > 0 && duration <= MAX_VIDEO_DURATION_SECONDS) {
-      requestTranslation(undefined, false, false)
+      requestTranslation()
     }
   }
 
@@ -305,35 +295,14 @@ export function useVoiceOverTranslation({
     pollAttempts = 0
     enableOnReady = false
     preparationRequested.value = false
-    clearPollTimeout()
+    clearTimeout(pollTimeout)
     enabled.value = false
     state.value = 'idle'
     discardAudio()
   }
 
-  function handlePlay() {
-    syncAudioPlayback()
-  }
-
-  function handlePause() {
+  function pauseAudio() {
     audio?.pause()
-  }
-
-  function handleSeeking() {
-    syncAudioPosition(true)
-  }
-
-  function handleTimeUpdate() {
-    if (enabled.value) {
-      syncAudioPosition()
-    }
-  }
-
-  function handleRateChange() {
-    if (audio && video.value) {
-      audio.playbackRate = video.value.playbackRate
-      syncAudioPosition()
-    }
   }
 
   function handleVolumeChange() {
@@ -351,35 +320,27 @@ export function useVoiceOverTranslation({
     }
   }
 
-  function attach(videoElement) {
-    videoElement.addEventListener('play', handlePlay)
-    videoElement.addEventListener('playing', handlePlay)
-    videoElement.addEventListener('pause', handlePause)
-    videoElement.addEventListener('waiting', handlePause)
-    videoElement.addEventListener('seeking', handleSeeking)
-    videoElement.addEventListener('timeupdate', handleTimeUpdate)
-    videoElement.addEventListener('ratechange', handleRateChange)
-    videoElement.addEventListener('volumechange', handleVolumeChange)
-    videoElement.addEventListener('loadedmetadata', handleLoadedMetadata)
-  }
+  const videoListeners = new AbortController()
 
-  function detach(videoElement) {
-    videoElement.removeEventListener('play', handlePlay)
-    videoElement.removeEventListener('playing', handlePlay)
-    videoElement.removeEventListener('pause', handlePause)
-    videoElement.removeEventListener('waiting', handlePause)
-    videoElement.removeEventListener('seeking', handleSeeking)
-    videoElement.removeEventListener('timeupdate', handleTimeUpdate)
-    videoElement.removeEventListener('ratechange', handleRateChange)
-    videoElement.removeEventListener('volumechange', handleVolumeChange)
-    videoElement.removeEventListener('loadedmetadata', handleLoadedMetadata)
+  function attach(videoElement) {
+    for (const [type, listener] of Object.entries({
+      play: syncAudioPlayback,
+      playing: syncAudioPlayback,
+      pause: pauseAudio,
+      waiting: pauseAudio,
+      seeking: () => syncAudioPosition(true),
+      timeupdate: () => { if (enabled.value) syncAudioPosition() },
+      ratechange: () => syncAudioPosition(),
+      volumechange: handleVolumeChange,
+      loadedmetadata: handleLoadedMetadata,
+    })) {
+      videoElement.addEventListener(type, listener, { signal: videoListeners.signal })
+    }
   }
 
   onBeforeUnmount(() => {
     reset()
-    if (video.value) {
-      detach(video.value)
-    }
+    videoListeners.abort()
   })
 
   watch([enabled, originalVolume], updateOriginalVolume)

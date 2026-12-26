@@ -30,7 +30,6 @@ import {
 import i18n from '../../i18n/index'
 
 const {
-  normalizeInvidiousSubscriptionFeed,
   parseInvidiousCommunityData,
   youtubeImageUrlToInvidious,
   getCurrentInstanceUrl,
@@ -40,7 +39,7 @@ const {
   setMultiplePublishedTimestamps,
   setPublishedTimestamp
 } = createInvidiousFeedParsers(() => store.getters.getApiServerUrl, () => !isYatteeBackend())
-export { normalizeInvidiousSubscriptionFeed, youtubeImageUrlToInvidious }
+export { youtubeImageUrlToInvidious }
 
 function isYatteeBackend() {
   return store.getters.getBackendPreference === 'yattee'

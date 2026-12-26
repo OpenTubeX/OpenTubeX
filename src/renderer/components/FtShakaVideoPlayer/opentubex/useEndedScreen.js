@@ -125,7 +125,6 @@ export function useEndedScreen({
   }, { flush: 'post' })
 
   const endScreenImages = createImagePreloader(() => store.getters.getUseDataSaverThumbnails)
-  watch([() => props.videoId, () => props.externalUrl], endScreenImages.clear)
   onBeforeUnmount(endScreenImages.clear)
 
   /** @param {number} time */

@@ -176,9 +176,10 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func removeFromPlaylist(_ playlistId: String, _ videoId: String) {
+    func removeFromPlaylist(_ playlistId: String, _ video: Video) {
         perform {
-            _ = try await self.core.invoke("removeFromPlaylist", ["playlistId": playlistId, "videoId": videoId])
+            struct Input: Encodable { let playlistId: String; let videoId: String; let playlistItemId: String? }
+            _ = try await self.core.invoke("removeFromPlaylist", Input(playlistId: playlistId, videoId: video.id, playlistItemId: video.playlistItemId))
             await self.reloadLibrary()
         }
     }

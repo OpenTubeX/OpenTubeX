@@ -9,7 +9,7 @@ import { localizeAndAddKeyboardShortcutToActionTitle } from '../../../helpers/ut
  *   syncFullscreenButtonState: () => void,
  * }} options
  */
-export function usePlayerLocale({ locale, events, getUi, syncFullscreenButtonState }) {
+export function usePlayerLocale({ locale, getUi, syncFullscreenButtonState }) {
   // shaka-player ships with some locales prebundled and already loaded
   const loadedLocales = new Set(process.env.SHAKA_LOCALES_PREBUNDLED)
   const originalShakaControlLocalizations = new Map()
@@ -71,8 +71,6 @@ export function usePlayerLocale({ locale, events, getUi, syncFullscreenButtonSta
 
     localization.insert(shakaLocale, shakaControlKeysToShortcutLocalizations)
     syncFullscreenButtonState()
-
-    events.dispatchEvent(new CustomEvent('localeChanged'))
   }
 
   watch(locale, setLocale)

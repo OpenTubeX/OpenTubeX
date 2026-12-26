@@ -1,4 +1,4 @@
-import { reactive } from 'vue'
+import { reactive, toRaw } from 'vue'
 
 import store from '../store/index'
 import i18n from '../i18n/index'
@@ -121,6 +121,7 @@ export async function addNewSourceVideosToPlaylist(playlistId, { ifOlderThan = 0
 
   const { sourcePlaylistId } = playlist
   const scope = getDataScope()
+  const videoIdsBefore = toRaw(playlist.videos).map(video => video.videoId)
   checkingSources.add(playlistId)
   try {
     const lastRead = getPlaylistSourceRead(playlist)
@@ -144,10 +145,13 @@ export async function addNewSourceVideosToPlaylist(playlistId, { ifOlderThan = 0
       // A copy whose videos are about to be saved would get them twice.
       if (store.getters.getShowAddToPlaylistPrompt) return
 
-      const newVideos = getNewSourceVideos(read, videos)
+      // The first check knows no videos yet, so it would bring back those removed while the source loaded.
+      const videoIdsNow = new Set(toRaw(current.videos).map(video => video.videoId))
+      const removedVideoIds = new Set(videoIdsBefore.filter(videoId => !videoIdsNow.has(videoId)))
+      const newVideos = getNewSourceVideos(read, videos).filter(video => !removedVideoIds.has(video.videoId))
       if (newVideos.length > 0 && !await store.dispatch('addVideos', { _id: playlistId, videos: newVideos, deduplicate: true })) return
-      // Without new videos, only the size and time of a source with more pages matter to the next check.
-      if ((newVideos.length > 0 || snapshot.pageCount > 1) && getDataScope() === scope) {
+      // Without new or removed videos, only the size and time of a source with more pages matter to the next check.
+      if ((newVideos.length > 0 || removedVideoIds.size > 0 || snapshot.pageCount > 1) && getDataScope() === scope) {
         await store.dispatch('updatePlaylistSourceRead', {
           _id: playlistId,
           sourceRead: extendSourceRead(read, { playlistId: sourcePlaylistId, videos, videoCount }),

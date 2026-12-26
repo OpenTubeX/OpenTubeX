@@ -2779,6 +2779,49 @@ a:any-link {
   animation-play-state: paused;
 }
 
+/* Fading a modal backdrop's opacity would crossfade a sharp and a blurred copy
+   of the page, which flickers on Android. Fade the dim layer and animate the
+   blur instead. */
+@keyframes prompt-backdrop-enter {
+  from {
+    backdrop-filter: var(--modal-backdrop-enter-filter, blur(0));
+  }
+
+  to {
+    backdrop-filter: var(--modal-backdrop-blur);
+  }
+}
+
+@keyframes prompt-dim-enter {
+  from {
+    opacity: var(--modal-backdrop-enter-opacity, 0);
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes prompt-backdrop-leave {
+  from {
+    backdrop-filter: var(--modal-backdrop-blur);
+  }
+
+  to {
+    backdrop-filter: blur(0);
+  }
+}
+
+@keyframes prompt-dim-leave {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes ft-shimmer {
   from {
     transform: translateX(-75%);
@@ -2965,8 +3008,7 @@ a:any-link {
 .openTubeXDark .title.active .titleIcon,
 .openTubeXDark .tutorialIcon,
 .openTubeXDark .summaryCard .summaryIcon,
-.openTubeXDark .activityTitle .activityIcon,
-.openTubeXDark .managementIcon,
+.openTubeXDark .syncCardIcon,
 .openTubeXDark .currentSession .sessionDeviceIcon,
 .openTubeXDark .currentBadge,
 .openTubeXDark .accentSwatchEdit,

@@ -1,6 +1,11 @@
 import { computed, nextTick, onBeforeUnmount, shallowRef } from 'vue'
 
-import { createFrameWrite } from '../helpers/frameWrite.js'
+import store from '../store/index'
+
+import { getAnimationSpeedMultiplier } from '../helpers/animationSpeed'
+import { createFrameWrite } from '../helpers/frameWrite'
+import { lightHaptic } from '../helpers/mobileHaptics'
+import { isReducedMotionEnabled } from '../helpers/reducedMotion'
 
 /** The card a swipe moves, inside the element that handles its pointer events. */
 const CARD_SELECTOR = ':scope > .ft-list-video, :scope > .downloadRow'
@@ -13,7 +18,7 @@ const FEEDBACK_SELECTOR = ':scope > .thumbnailSwipeFeedback'
  * so the card renders a few times per gesture. The card and its feedback follow
  * the finger through style writes once per frame instead.
  */
-export function useThumbnailSwipe({ getAction, isEnabled, cancelHold, suppressClick, onCommit, getSettleDuration = () => 200 }) {
+export function useThumbnailSwipe({ getAction, isEnabled, cancelHold, suppressClick }) {
   /** @type {import('vue').ShallowRef<{ direction: 'left' | 'right', action: object, ready: boolean, settling: boolean } | null>} */
   const swipe = shallowRef(null)
   let pointer = null
@@ -57,13 +62,12 @@ export function useThumbnailSwipe({ getAction, isEnabled, cancelHold, suppressCl
   function settleSwipe() {
     swipeWrite.cancel()
     pointer = null
-    const duration = getSettleDuration()
-    if (!swipe.value || duration === 0) {
+    if (!swipe.value || isReducedMotionEnabled()) {
       cancelSwipe()
       return
     }
     render({ ...swipe.value, ready: false, settling: true }, 0, 0)
-    settleTimer = setTimeout(cancelSwipe, duration + 32)
+    settleTimer = setTimeout(cancelSwipe, 200 / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed) + 32)
   }
 
   function abortSwipe(event) {
@@ -142,7 +146,9 @@ export function useThumbnailSwipe({ getAction, isEnabled, cancelHold, suppressCl
     }
     if (finished?.ready) {
       const action = getAction(finished.direction)
-      if (action) onCommit(action)
+      if (!action) return
+      lightHaptic()
+      action.run()
     }
   }
 

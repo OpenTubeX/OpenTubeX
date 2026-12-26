@@ -4,6 +4,7 @@ import { FtIcon } from '@opentubex/icons'
 
 import i18n from '../../../i18n/index'
 import { CaptionTiming } from './CaptionTiming'
+import { createCheckmarkIcon } from './overflowMenu'
 import {
   addOverlayScrollbars,
   clampOverlayScrollTop,
@@ -158,16 +159,6 @@ export class CaptionSelection extends shaka.ui.TextSelection {
       ['loading', 'loaded', 'unloading', 'textchanged', 'trackschanged'],
       () => this.updateButtonDisplay_()
     )
-    this.eventManager.listenMulti(
-      this.localization,
-      [shaka.ui.Localization.LOCALE_UPDATED, shaka.ui.Localization.LOCALE_CHANGED],
-      () => this.updateButtonDisplay_()
-    )
-
-    this.eventManager.listen(events, 'localeChanged', () => {
-      this.updateLocalisedStrings_()
-      this.addCaptionActions_()
-    })
 
     // Shaka rebuilds the language menu whenever tracks or caption state change.
     this.eventManager.listen(this.controls, 'captionselectionupdated', () => {
@@ -179,9 +170,7 @@ export class CaptionSelection extends shaka.ui.TextSelection {
       this.setMenuDisplay_(this.secondaryMenu_.menu, false)
     })
 
-    this.updateLocalisedStrings_()
-    this.addCaptionActions_()
-    this.updateButtonDisplay_()
+    this.updateCustomStrings_()
   }
 
   release() {
@@ -333,19 +322,20 @@ export class CaptionSelection extends shaka.ui.TextSelection {
       button.ariaChecked = String(selected)
       button.querySelector(':scope > .shaka-ui-icon.shaka-chosen-item')?.remove()
       if (selected) {
-        const checkmark = new shaka.ui.Icon(
-          null,
-          shaka.ui.Enums.MaterialDesignSVGIcons.CHECKMARK
-        ).getSvgElement()
-        checkmark.classList.add('shaka-chosen-item')
-        checkmark.ariaHidden = 'true'
-        button.prepend(checkmark)
+        button.prepend(createCheckmarkIcon())
       }
     }
   }
 
+  /** @override */
+  updateLocalizedStrings() {
+    super.updateLocalizedStrings()
+    // Shaka's constructor calls this before ours has created anything
+    if (this.optionsButton_) this.updateCustomStrings_()
+  }
+
   /** @private */
-  updateLocalisedStrings_() {
+  updateCustomStrings_() {
     this.optionsButton_.textContent = i18n.global.t('Video.Player.Caption Appearance.Options')
     this.loadFileLabel_.textContent = i18n.global.t('Video.Player.Subtitle File.Load')
     for (const [optionsMenu, label] of [
@@ -357,6 +347,8 @@ export class CaptionSelection extends shaka.ui.TextSelection {
       optionsMenu.backButton.ariaLabel = this.localization.resolve('BACK')
       optionsMenu.backLabel.textContent = label
     }
+    this.addCaptionActions_()
+    this.updateButtonDisplay_()
   }
 
   /**

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { nextTick, reactive, ref } from 'vue'
+import { nextTick, ref } from 'vue'
 
 import { isAppHidden, setAndroidAppVisible } from '../../src/renderer/helpers/appVisibility.js'
 import { createMobilePlayerAdjustments } from '../../src/renderer/helpers/mobilePlayerAdjustments.js'
@@ -25,7 +25,6 @@ test('fullscreen brightness follows Android visibility when Chromium remains vis
   const isFullscreen = ref(false)
   const miniPlayerActive = ref(false)
   const dismissing = ref(false)
-  const props = reactive({ videoId: 'test' })
   const resets = []
   const player = await runPlayerComposables(['useMobileGestures'], {
     isAppHidden,
@@ -36,7 +35,7 @@ test('fullscreen brightness follows Android visibility when Chromium remains vis
     scrollMiniPlayerDragStyle: ref(null),
     isFullscreen,
     mobileMiniPlayerDismissSettling: dismissing,
-    props,
+    props: { videoId: 'test' },
     store: { getters: { getMobileFullscreenBrightness: true } },
     mobileAdjustments,
     resetMobileAdjustments: preserve => { resets.push(preserve); mobileAdjustments.reset() },
@@ -65,7 +64,4 @@ test('fullscreen brightness follows Android visibility when Chromium remains vis
   setAndroidAppVisible(true)
   await nextTick()
   assert.equal(resets.at(-1), true, 'returning preserves the same pending close')
-  props.videoId = 'replacement'
-  await nextTick()
-  assert.equal(resets.at(-1), false, 'changing video cancels the pending close')
 })

@@ -180,7 +180,7 @@ patchedDependencies:
   '@material/material-color-utilities@0.4.0': b1ce5dea9a31733ac3ddd4b236a80185e050df5f98e48bb7fd93f8ccf3f58378
   '@vue/runtime-dom@3.5.47': c11499c5818b597097473fcaf1e7e2caa13fcca21f9a4a10cbc0b1158c70ea8a
   shaka-player@5.4.0: 1fafea3bcfce980466712d0f22e5c85f9d458eeff7a3981755b374d86fd87746
-  vue-sonner@2.0.9: 4ebc9759b55a90012cb7b92df08587b69938ee10e28dea0db8cf6f031d5a784f
+  vue-sonner@2.0.9: f67d6f4944f0a3921d7cd4299194e84895c141fdec42e05e96b57145175e4214
   youtubei.js@18.3.0: a9fe40e42a52bffaa3e3b835cf47769ab183a32ecb37f15c930588ccca3a05b8
 
 importers:
@@ -372,7 +372,7 @@ importers:
         version: 5.7.1(@rspack/core@2.3.7)(@vue/compiler-sfc@3.5.47)(vue@3.5.47)
       vue-sonner:
         specifier: ^2.0.9
-        version: 2.0.9(patch_hash=4ebc9759b55a90012cb7b92df08587b69938ee10e28dea0db8cf6f031d5a784f)
+        version: 2.0.9(patch_hash=f67d6f4944f0a3921d7cd4299194e84895c141fdec42e05e96b57145175e4214)
       vuex:
         specifier: ^4.1.0
         version: 4.1.0(vue@3.5.47)
@@ -9088,7 +9088,7 @@ snapshots:
       - unloader
       - webpack
 
-  vue-sonner@2.0.9(patch_hash=4ebc9759b55a90012cb7b92df08587b69938ee10e28dea0db8cf6f031d5a784f): {}
+  vue-sonner@2.0.9(patch_hash=f67d6f4944f0a3921d7cd4299194e84895c141fdec42e05e96b57145175e4214): {}
 
   vue@3.5.47(typescript@7.1.2):
     dependencies:

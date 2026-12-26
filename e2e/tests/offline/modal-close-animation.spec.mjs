@@ -9,7 +9,6 @@ const modals = [
       videos: [{ videoId: 'jNQXAC9IVRw', title: 'Me at the zoo', author: 'jawed', lengthSeconds: 19 }]
     })),
     selector: '.prompt',
-    animations: ['prompt-backdrop-leave', 'prompt-card-leave'],
   },
 ]
 

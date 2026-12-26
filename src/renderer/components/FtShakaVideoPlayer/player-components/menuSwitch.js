@@ -1,14 +1,7 @@
-import { defineComponent, h, render } from 'vue'
-import { Icon } from '@iconify/vue/offline'
-import { resolveIconifyId } from '../../../icons/resolveIconifyId'
+import { drawMappedIcon } from './mappedIcon'
 
-/** The thumb icons of the app's switches (`FtToggleSwitch`), in the current icon pack. */
-const MenuSwitchIcons = defineComponent({
-  render: () => [
-    h(Icon, { class: 'ft-menu-switch-on-icon', icon: resolveIconifyId(['fas', 'check']) }),
-    h(Icon, { class: 'ft-menu-switch-off-icon', icon: resolveIconifyId(['fas', 'minus']) }),
-  ],
-})
+/** The thumb icons of the app's switches (`FtToggleSwitch`) */
+const THUMB_ICONS = { 'ft-menu-switch-on-icon': 'check', 'ft-menu-switch-off-icon': 'minus' }
 
 /**
  * Adds the switch that the player menu's list shows for a toggle, after its
@@ -29,7 +22,12 @@ export function appendMenuSwitch(button) {
   const thumb = document.createElement('span')
   thumb.classList.add('ft-menu-switch-thumb')
   element.appendChild(thumb)
-  render(h(MenuSwitchIcons), thumb)
+  const stopIcons = Object.entries(THUMB_ICONS).map(([className, icon]) => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    svg.classList.add(className)
+    thumb.appendChild(svg)
+    return drawMappedIcon(svg, () => icon)
+  })
 
   button.appendChild(element)
   button.classList.add('ft-menu-switch-shown')
@@ -39,6 +37,6 @@ export function appendMenuSwitch(button) {
       element.hidden = !shown
       button.classList.toggle('ft-menu-switch-shown', shown)
     },
-    release: () => render(null, thumb),
+    release: () => stopIcons.forEach(stop => stop()),
   }
 }

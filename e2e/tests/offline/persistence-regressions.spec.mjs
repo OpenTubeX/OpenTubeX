@@ -159,13 +159,13 @@ test('persistent playback cache preserves thumbnails and duration after restart'
 test('stale refresh completion cannot rewind feed refresh timing', async ({ page }) => {
   const result = await page.evaluate(() => {
     const store = window.$store
-    const latest = Math.max(Date.now(), store.getters.getSubscriptionFeedLastRefreshTimestamp) + 1000
+    const latest = Math.max(Date.now(), store.getters.getSubscriptionRefreshTimestamps.videos.last) + 1000
     for (const timestamp of [latest, latest - 1000]) {
       window.dispatchEvent(new CustomEvent('opentubex-subscription-refresh-completed', {
         detail: { tab: 'videos', profileId: store.getters.getActiveProfile._id, timestamp },
       }))
     }
-    return { actual: store.getters.getSubscriptionFeedLastRefreshTimestamp, expected: latest }
+    return { actual: store.getters.getSubscriptionRefreshTimestamps.videos.last, expected: latest }
   })
   expect(result.actual).toBe(result.expected)
 })

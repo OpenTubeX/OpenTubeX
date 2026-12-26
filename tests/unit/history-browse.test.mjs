@@ -69,7 +69,7 @@ test('date, channel and existing text search compose', () => {
 })
 
 test('route dates reject arrays, impossible dates and malformed values', () => {
-  for (const value of [undefined, ['2026-10-13'], '', '2026-2-1', '2026-02-30', '2026-13-01', 'invalid']) {
+  for (const value of [undefined, ['2026-10-13'], '', '2026-2-1', '2026-02-30', '2026-13-01', '0099-01-15', '9999-12-31', 'invalid']) {
     assert.equal(parseHistoryDate(value), null)
   }
   assert.equal(parseHistoryDate('2024-02-29').getDate(), 29)

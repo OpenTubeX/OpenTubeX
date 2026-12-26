@@ -48,7 +48,7 @@ test('reads and saves a channel setting automatically only while channel setting
   assert.equal(saved, '{"channel":"1080"}')
 })
 
-const { QuickPlaybackRateBar, setQuickPlaybackRateBarContext } = await loadModule('src/renderer/components/FtShakaVideoPlayer/player-components/QuickPlaybackRateBar.js', {
+const { QuickPlaybackRateBar } = await loadModule('src/renderer/components/FtShakaVideoPlayer/player-components/QuickPlaybackRateBar.js', {
   shaka: { ui: { Element: class {} } },
   i18n: { global: { t: key => key } },
   render() {},
@@ -58,14 +58,9 @@ test('quick speed action switches between saving and removal as current and save
   let savedRate = 1.5
   let currentRate = 1.5
   const bar = Object.create(QuickPlaybackRateBar.prototype)
-  bar.controls = {}
-  bar.player = { getPlaybackRate: () => currentRate }
-  bar.saveButton_ = { dataset: {}, classList: { add() {}, remove() {} } }
+  bar.saveButton_ = { dataset: {}, classList: { toggle() {} } }
   bar.rateButtons_ = []
-  setQuickPlaybackRateBarContext(bar.controls, {
-    getSavedChannelPlaybackRate: () => savedRate,
-    getCanSaveChannelPlaybackSpeed: () => true
-  })
+  bar.rates_ = { getCurrent: () => currentRate, getSavedForChannel: () => savedRate, canSaveForChannel: () => true }
   bar.updateButtonStates_()
   assert.equal(bar.saveButton_.dataset.remove, 'true')
   assert.equal(bar.saveButton_.ariaLabel, 'Settings.Channel Settings.Forget Value')

@@ -62,7 +62,7 @@ public class SubscriptionRefreshUiTest {
                 store.commit('setSubscriptionFeedAutoRefreshInterval', '60000');
                 """.replace("%s", STORE));
             // Let setting watchers finish before setting the cancellation deadline.
-            await(view, STORE + ".getters.getSubscriptionFeedNextAutoRefreshTimestamp > Date.now()");
+            await(view, STORE + ".getters.getSubscriptionRefreshTimestamps.videos.next > Date.now()");
             evaluate(view, "window.__cancelStarted = Date.now(); window.__cancelExpectedDeadline = Date.now() + " +
                 (futureDeadline ? "120000" : "-1000") + "; localStorage.setItem(window.__cancelDeadlineKey, String(window.__cancelExpectedDeadline))");
             // ActivityScenario.moveToState waits for UI idle, which an animated
@@ -83,7 +83,7 @@ public class SubscriptionRefreshUiTest {
             SubscriptionRefreshCoordinator.finish(token);
             evaluate(view, "document.dispatchEvent(new Event('visibilitychange'))");
             await(view, "!" + STORE + ".getters.getSubscriptionFeedRefreshInProgress && " +
-                STORE + ".getters.getSubscriptionFeedNextAutoRefreshTimestamp > Date.now()");
+                STORE + ".getters.getSubscriptionRefreshTimestamps.videos.next > Date.now()");
             assertFalse("foreground reconciliation must not restart cancelled work", SubscriptionRefreshCoordinator.isActive());
         } finally {
             SubscriptionRefreshCoordinator.finish(token);

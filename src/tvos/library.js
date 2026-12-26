@@ -319,13 +319,14 @@ export function playlists() {
 const USER_PLAYLIST_PAGE = 100
 
 /**
- * @param {{ videoId: string }[]} videos
+ * @param {{ videoId: string, playlistItemId?: string }[]} videos
  * @param {number} start
  * @param {number} end
  */
 function userPlaylistPage(videos, start, end) {
   return {
-    items: videos.slice(start, end).map(toVideo),
+    // The entry tells which copy of a repeated video to remove
+    items: videos.slice(start, end).map(video => ({ ...toVideo(video), playlistItemId: video.playlistItemId })),
     continuation: videos.length > end
       ? rememberContinuation('userPlaylist', { videos, scope: store.getters.getActiveDataScope }, end)
       : null,
@@ -373,9 +374,9 @@ export async function addToPlaylist({ playlistId, video }) {
   })
 }
 
-/** @param {{ playlistId: string, videoId: string }} input */
-export async function removeFromPlaylist({ playlistId, videoId }) {
-  await store.dispatch('removeVideo', { _id: playlistId, videoId })
+/** @param {{ playlistId: string, videoId: string, playlistItemId?: string }} input */
+export async function removeFromPlaylist({ playlistId, videoId, playlistItemId }) {
+  await store.dispatch('removeVideo', { _id: playlistId, videoId, playlistItemId })
 }
 
 /** @param {{ videoId: string }} input */

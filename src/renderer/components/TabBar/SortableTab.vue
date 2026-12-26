@@ -355,17 +355,6 @@ function handleAuxClick(event) {
   inline-size: calc(100% - 1px);
   min-inline-size: 0;
   max-inline-size: none;
-  border-radius: var(--shape-corner-large);
-  border-block-end: 1px solid transparent;
-}
-
-.tab.bottom {
-  border-radius: var(--shape-corner-large);
-  border-block-end: 1px solid transparent;
-}
-
-.tab.vertical.active {
-  border-color: var(--tab-border-color, var(--border-color));
 }
 
 .tab.vertical.pinned {
@@ -638,12 +627,7 @@ function handleAuxClick(event) {
   opacity: 0.8;
 }
 
-.incognitoIcon {
-  font-size: 12px;
-  color: var(--primary-text-color);
-  flex-shrink: 0;
-}
-
+.incognitoIcon,
 .autoUnloadIcon {
   font-size: 12px;
   color: var(--primary-text-color);

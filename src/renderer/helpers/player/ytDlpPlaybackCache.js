@@ -161,16 +161,15 @@ export class YtDlpPlaybackSourceCache {
   }
 
   /**
-   * Returns when a cached source stops being safely reusable without changing
-   * its LRU position.
+   * Returns when a cached source with subtitles stops being safely reusable
+   * without changing its LRU position.
    * @param {string} videoId
    * @param {string} cacheKey
-   * @param {boolean} [requireSubtitles]
    * @returns {number | null}
    */
-  getUsableUntil(videoId, cacheKey, requireSubtitles = false) {
+  getUsableUntil(videoId, cacheKey) {
     const entry = this.getUsableEntry(videoId, cacheKey)
-    if (entry === null || (requireSubtitles && !entry.source.subtitlesIncluded)) return null
+    if (!entry?.source.subtitlesIncluded) return null
 
     return entry.source.expiryDate.getTime() - this.expiryMarginMs
   }

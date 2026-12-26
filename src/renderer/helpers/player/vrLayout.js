@@ -141,7 +141,7 @@ function readMp4VideoLayout(bytes) {
  * @param {string} type
  * @returns {{ start: number, end: number } | null} the payload of the first box of the type
  */
-function findBox(bytes, start, end, type) {
+export function findBox(bytes, start, end, type) {
   return findBoxes(bytes, start, end, type).next().value ?? null
 }
 

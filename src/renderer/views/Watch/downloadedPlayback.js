@@ -10,6 +10,7 @@ import {
   isSectionDownload,
 } from '../../helpers/downloadPlayback'
 import { usesInvidiousApi } from '../../../apiBackends'
+import { routeWithoutQuery } from '../../tabs/routes'
 import { MANIFEST_TYPE_SABR } from '../../helpers/player/SabrManifestParser'
 
 // Network recovery retries unreachable YouTube metadata indefinitely while the
@@ -261,16 +262,11 @@ export const downloadedPlaybackMethods = {
   },
 
   playbackSourceRouteBase: function (fullPath) {
-    const url = new URL(fullPath, 'https://opentubex.invalid')
-    url.searchParams.delete('downloadId')
-    url.searchParams.delete('downloadFilePath')
-    return `${url.pathname}${url.search}${url.hash}`
+    return routeWithoutQuery(fullPath, 'downloadId', 'downloadFilePath')
   },
 
   watchRouteWithoutTimestamp: function (fullPath) {
-    const url = new URL(fullPath, 'https://opentubex.invalid')
-    url.searchParams.delete('timestamp')
-    return `${url.pathname}${url.search}${url.hash}`
+    return routeWithoutQuery(fullPath, 'timestamp')
   },
 
   replacePlaybackSourceRoute: async function (downloadId = null) {

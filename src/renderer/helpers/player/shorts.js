@@ -363,7 +363,6 @@ export function buildSubscriptionShortsFeed({
       !hideWatched ||
       !isWatched(video)
     )
-    .slice()
     .sort((a, b) => Number(b.published ?? 0) - Number(a.published ?? 0))
 
   const videoIds = new Set()

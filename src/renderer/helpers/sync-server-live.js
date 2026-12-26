@@ -135,8 +135,7 @@ function describeCollectionChanges(collection, activity, before, after, changes,
         if (!oldVideos.has(videoId)) add('added', activityText(video?.title), parent)
       }
       if (previous.playlist?.description !== current.playlist?.description || sameItemsReordered(oldVideos, newVideos)) {
-        if (newTitle) changes.push({ collection, action: 'updated', item: newTitle })
-        else addSummary(changes, 'collection', collection)
+        add('updated', newTitle)
       }
     } else if (collection === 'profiles') {
       const parent = newTitle
@@ -151,8 +150,7 @@ function describeCollectionChanges(collection, activity, before, after, changes,
       if (previous.group?.bg_color !== current.group?.bg_color ||
           previous.group?.text_color !== current.group?.text_color ||
           sameItemsReordered(oldChannels, newChannels)) {
-        if (newTitle) changes.push({ collection, action: 'updated', item: newTitle })
-        else addSummary(changes, 'collection', collection)
+        add('updated', newTitle)
       }
     }
   })
