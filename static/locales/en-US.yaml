@@ -4354,7 +4354,7 @@ Tooltips:
     Picture in Picture Buttons: "The buttons beside Play and Pause. If a video doesn't offer them, the others appear instead."
     Switch to Audio in Background: Plays audio formats while the app is in the background or the screen is off, which saves data and battery. Picture-in-Picture keeps the video. The video returns when you open the app again. Requires continuing playback when the screen is locked.
     Ignore Headphone Controls: Ignores play, pause, and skip commands from Bluetooth devices, wired headphones, and keyboard media keys, so accidental earbud taps don't interrupt playback. Controls in the app and in the media notification keep working.
-    Seek With Headphone Controls: "Next and previous on Bluetooth devices, wired headphones, and keyboards skip forward and back in the video instead of changing videos. Controls in the media notification stay the same."
+    Seek With Headphone Controls: "Next and previous on Bluetooth devices, wired headphones, and keyboards skip forward and back in the video instead of changing videos. If a video can't seek, such as some live streams, they still change videos. Controls in the media notification stay the same."
     Pause When Headphones Disconnect: Pauses playback when the Bluetooth device or wired headphones playing the audio disconnect, instead of continuing on the speaker.
     Voice-over Translation: "Sends the video ID, duration, and chosen language to the unofficial Yandex voice-over service when you request a translation."
     Hold to Speed Up: Press and hold the player, or hold the Spacebar, to temporarily multiply the current playback speed by the selected amount.

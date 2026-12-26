@@ -83,7 +83,7 @@ public class AndroidMediaSessionService extends Service {
                 // notification buttons use this service's PendingIntents, so
                 // neither passes through here.
                 if (AndroidMediaSessionPlugin.ignoresMediaButtons()) return true;
-                if (AndroidMediaSessionPlugin.seeksWithMediaButtons() && seekWithMediaButton(mediaButtonIntent)) return true;
+                if (seekWithMediaButton(mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT))) return true;
                 return super.onMediaButtonEvent(mediaButtonIntent);
             }
 
@@ -178,9 +178,15 @@ public class AndroidMediaSessionService extends Service {
      * @return whether the key was handled. A video that can't seek, such as a
      *     live stream, keeps previous and next.
      */
-    private boolean seekWithMediaButton(Intent intent) {
-        KeyEvent event = intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
-        if (event == null || event.getAction() != KeyEvent.ACTION_DOWN || currentState == null) return false;
+    private boolean seekWithMediaButton(KeyEvent event) {
+        if (event == null || event.getAction() != KeyEvent.ACTION_DOWN) return false;
+        // A press that waits for a second one must not undo a key that follows it, such as pause.
+        boolean secondPress = headsetPressPending;
+        if (event.getRepeatCount() == 0) {
+            mainHandler.removeCallbacks(toggleAfterSinglePress);
+            headsetPressPending = false;
+        }
+        if (!AndroidMediaSessionPlugin.seeksWithMediaButtons() || currentState == null) return false;
         Set<String> actions = readActions(currentState.optJSONArray("actions"));
         if (!actions.contains(AndroidMediaActions.SEEK_FORWARD) ||
             !actions.contains(AndroidMediaActions.SEEK_BACKWARD)) return false;
@@ -192,9 +198,7 @@ public class AndroidMediaSessionService extends Service {
             // press. Android detects it, but drops it when there is no next video.
             case KeyEvent.KEYCODE_HEADSETHOOK, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
                 if (event.getRepeatCount() > 0) return true;
-                if (headsetPressPending) {
-                    mainHandler.removeCallbacks(toggleAfterSinglePress);
-                    headsetPressPending = false;
+                if (secondPress) {
                     AndroidMediaSessionPlugin.emitAction(AndroidMediaActions.SEEK_FORWARD);
                 } else {
                     headsetPressPending = true;
@@ -210,7 +214,7 @@ public class AndroidMediaSessionService extends Service {
 
     private void toggleAfterSinglePress() {
         headsetPressPending = false;
-        if (currentState == null) return;
+        if (currentState == null || AndroidMediaSessionPlugin.ignoresMediaButtons()) return;
         if ("playing".equals(currentState.optString("playbackState"))) {
             AndroidMediaSessionPlugin.emitAction(AndroidMediaActions.PAUSE);
         } else {
