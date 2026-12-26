@@ -113,7 +113,7 @@
       @close="showBackupExport = false"
     >
       <div
-        class="takeoutSelection takeoutSelectionCentered"
+        class="takeoutSelectionCentered"
         :aria-busy="backupBusy"
       >
         <p>{{ t('Settings.Data Settings.Select export data') }}</p>
@@ -139,7 +139,7 @@
     >
       <div
         ref="backupImportContent"
-        class="takeoutSelection takeoutSelectionCentered takeoutSelectionImport"
+        class="takeoutSelectionCentered takeoutSelectionImport"
         :aria-busy="backupBusy"
       >
         <p>{{ backupFilename }}</p>
@@ -178,7 +178,7 @@
     >
       <div
         ref="takeoutImportContent"
-        class="takeoutSelection takeoutSelectionCentered takeoutSelectionImport"
+        class="takeoutSelectionCentered takeoutSelectionImport"
         :aria-busy="takeoutBusy"
       >
         <p>{{ takeoutFilename }}</p>

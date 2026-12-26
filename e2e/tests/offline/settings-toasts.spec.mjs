@@ -260,7 +260,7 @@ test.describe('settings', () => {
       // base inset. Keep that desktop tab on the edge opposite the one under
       // test so it cannot affect the toast's horizontal alignment.
       await page.evaluate((tabBarPosition) => { window.$store.commit('setTabBarPosition', tabBarPosition) }, edge === 'bottom' ? 'right' : 'left')
-      await expect(holder).not.toHaveClass(/horizontal-tabs/)
+      await expect(holder).not.toHaveClass(/(top|bottom)-tabs/)
       // Updating the desktop tab position also refreshes `.app`'s responsive
       // classes. Reapply the Capacitor fixture after that update has landed.
       await page.locator('.app').evaluate((element) => {

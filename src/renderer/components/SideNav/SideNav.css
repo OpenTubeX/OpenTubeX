@@ -45,15 +45,6 @@
   -webkit-user-drag: none;
 }
 
-.navOptionButton {
-  inline-size: 100%;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  text-align: inherit;
-  cursor: pointer;
-}
-
 .channelLink {
   display: block;
   color: inherit;
@@ -226,7 +217,6 @@
     flex-wrap: nowrap;
     gap: 4px;
     padding-inline: 4px;
-    background-color: var(--side-nav-color);
     box-shadow: none;
     box-sizing: border-box;
     inset-inline-start: 0;

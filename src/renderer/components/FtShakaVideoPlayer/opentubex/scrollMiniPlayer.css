@@ -98,13 +98,9 @@
   transition: none;
 }
 
-.ftVideoPlayer.scrollMiniPlayer :deep(.shaka-bottom-controls),
-.ftVideoPlayer.scrollMiniPlayer :deep(.shaka-controls-button-panel),
 .ftVideoPlayer.scrollMiniPlayer :deep(.shaka-spinner-container),
-.ftVideoPlayer.scrollMiniPlayer :deep(.shaka-big-buttons-container),
 .ftVideoPlayer.scrollMiniPlayer :deep(.shaka-controls-container) {
   display: none !important;
-  pointer-events: none !important;
 }
 
 /* The mini player's pointer layer covers these panels, so their buttons and
