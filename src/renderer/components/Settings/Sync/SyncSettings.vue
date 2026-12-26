@@ -44,7 +44,6 @@
         >
           <FtIcon
             :icon="mode.icon"
-            aria-hidden="true"
           />
           {{ mode.label }}
         </button>

@@ -271,7 +271,6 @@
                   <FtIcon
                     class="chatTranslationIcon"
                     :icon="['fas', 'language']"
-                    aria-hidden="true"
                   />{{ chatTranslations.get(comment.id).text }}
                 </p>
               </template>
@@ -356,7 +355,6 @@
                   <FtIcon
                     class="chatTranslationIcon"
                     :icon="['fas', 'language']"
-                    aria-hidden="true"
                   />{{ chatTranslations.get(comment.id).text }}
                 </p>
               </template>
@@ -376,7 +374,6 @@
               >
                 <FtIcon
                   :icon="['fas', 'language']"
-                  aria-hidden="true"
                 />
               </button>
             </Teleport>

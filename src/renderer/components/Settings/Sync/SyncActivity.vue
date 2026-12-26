@@ -139,7 +139,6 @@
       <span>{{ showAll ? t('Description.Collapse Description') : t('Settings.Sync Settings.Show More') }}</span>
       <FtIcon
         :icon="['fas', 'angle-down']"
-        aria-hidden="true"
       />
     </button>
     <FtPrompt

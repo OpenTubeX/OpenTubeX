@@ -216,7 +216,6 @@
           <FtIcon
             :icon="['fas', 'picture-in-picture']"
             class="pictureInPictureIcon"
-            aria-hidden="true"
           />
           <span class="pictureInPictureText">
             {{ $t('Video.Player.Playing in Picture-in-Picture') }}
@@ -385,7 +384,6 @@
         <ft-icon
           class="offlineIcon"
           :icon="['fas', 'wifi-slash']"
-          aria-hidden="true"
         />
         <p class="offlineMessage">
           <span class="offlineMessageTitle">
@@ -433,7 +431,6 @@
       >
         <FtIcon
           :icon="['fas', 'lock']"
-          aria-hidden="true"
         />
         {{ $t('Video.Player.Lock Controls.Hold to Unlock') }}
       </button>

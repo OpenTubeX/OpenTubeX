@@ -69,7 +69,6 @@
               <dt>
                 <FtIcon
                   :icon="['fas', 'display']"
-                  aria-hidden="true"
                 />
                 {{ t('Settings.Sync Settings.Operating System') }}
               </dt>
@@ -79,7 +78,6 @@
               <dt>
                 <FtIcon
                   :icon="['fas', 'calendar-days']"
-                  aria-hidden="true"
                 />
                 {{ t('Settings.Sync Settings.Session Created') }}
               </dt>
@@ -89,7 +87,6 @@
               <dt>
                 <FtIcon
                   :icon="['fas', 'clock']"
-                  aria-hidden="true"
                 />
                 {{ t('Settings.Sync Settings.Last Active') }}
               </dt>
@@ -104,7 +101,6 @@
               <dt>
                 <FtIcon
                   :icon="['fas', 'clock-rotate-left']"
-                  aria-hidden="true"
                 />
                 {{ t('Settings.Sync Settings.Session Expires') }}
               </dt>

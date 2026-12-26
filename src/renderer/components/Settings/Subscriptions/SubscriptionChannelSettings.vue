@@ -46,7 +46,6 @@
               <FtIcon
                 class="channelSelectionActionIcon"
                 :icon="['fas', 'check']"
-                aria-hidden="true"
               />
             </FtButton>
             <FtButton
@@ -57,7 +56,6 @@
               <FtIcon
                 class="channelSelectionActionIcon"
                 :icon="['fas', 'xmark']"
-                aria-hidden="true"
               />
             </FtButton>
           </div>

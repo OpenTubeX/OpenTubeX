@@ -63,7 +63,6 @@
               >
                 <FtIcon
                   :icon="['fas', 'xmark']"
-                  aria-hidden="true"
                 />
               </button>
               <button
@@ -75,7 +74,6 @@
               >
                 <FtIcon
                   :icon="['fas', 'arrow-left']"
-                  aria-hidden="true"
                 />
               </button>
               <div class="capacitorPhoneTabHeading">
@@ -102,7 +100,6 @@
               >
                 <FtIcon
                   :icon="['fas', 'check-double']"
-                  aria-hidden="true"
                 />
               </button>
               <button
@@ -116,7 +113,6 @@
               >
                 <FtIcon
                   :icon="['fas', 'magnifying-glass']"
-                  aria-hidden="true"
                 />
               </button>
               <button
@@ -129,7 +125,6 @@
               >
                 <FtIcon
                   :icon="['fas', 'xmark']"
-                  aria-hidden="true"
                 />
               </button>
             </header>
@@ -172,7 +167,6 @@
             >
               <FtIcon
                 :icon="['fas', 'magnifying-glass']"
-                aria-hidden="true"
               />
               <input
                 ref="searchInputRef"
@@ -254,19 +248,16 @@
                         v-if="tab.isIncognito"
                         :icon="['fas', 'user-secret']"
                         class="capacitorPhoneTabIncognitoIcon"
-                        aria-hidden="true"
                       />
                       <FtIcon
                         v-if="isTabPlaying(tab)"
                         :icon="['fas', 'play']"
                         class="capacitorPhoneTabStateIcon"
-                        aria-hidden="true"
                       />
                       <FtIcon
                         v-else-if="tab.isUnloaded && tab.automaticallyUnloaded"
                         :icon="['fas', 'memory']"
                         class="capacitorPhoneTabStateIcon"
-                        aria-hidden="true"
                       />
                       <span dir="auto">{{ tabTitle(tab) }}</span>
                     </span>
@@ -299,7 +290,6 @@
                   >
                     <FtIcon
                       :icon="['fas', 'xmark']"
-                      aria-hidden="true"
                     />
                   </button>
                 </div>
@@ -339,7 +329,6 @@
                     >
                       <FtIcon
                         :icon="session.syncPlatform === 'mobile' ? ['fas', 'smartphone'] : ['fas', 'display']"
-                        aria-hidden="true"
                       />
                       <strong>{{ formatDeviceSessionLabel(session, t) }}</strong>
                     </button>
@@ -368,7 +357,6 @@
                         >
                           <FtIcon
                             :icon="['fas', 'folder-open']"
-                            aria-hidden="true"
                           />
                           {{ t('Settings.Sync Settings.Open All Tabs') }}
                         </button>
@@ -381,7 +369,6 @@
                         >
                           <FtIcon
                             :icon="['fas', 'trash']"
-                            aria-hidden="true"
                           />
                           {{ t('Delete') }}
                         </button>
@@ -432,7 +419,6 @@
                   >
                     <FtIcon
                       :icon="['fas', 'trash']"
-                      aria-hidden="true"
                     />
                     {{ t('Tab Organizer.Clear') }}
                   </button>
@@ -455,7 +441,6 @@
                   >{{ tab.title || tab.route.fullPath }}</span>
                   <FtIcon
                     :icon="['fas', 'clock-rotate-left']"
-                    aria-hidden="true"
                   />
                 </button>
               </div>
@@ -480,7 +465,6 @@
                 >
                   <FtIcon
                     :icon="entry.icon"
-                    aria-hidden="true"
                   />
                   <span
                     class="historyEntryLabel"
@@ -493,7 +477,6 @@
                   <FtIcon
                     v-else
                     :icon="['fas', entry.offset < 0 ? 'arrow-left' : 'arrow-right']"
-                    aria-hidden="true"
                   />
                 </button>
               </div>
@@ -526,7 +509,6 @@
                 >
                   <FtIcon
                     :icon="['fas', 'user-secret']"
-                    aria-hidden="true"
                   />
                   <span class="phoneTabActionLabel">{{ t('Tab Organizer.Incognito') }}</span>
                 </button>
@@ -548,7 +530,6 @@
                 >
                   <FtIcon
                     :icon="['fas', 'clock-rotate-left']"
-                    aria-hidden="true"
                   />
                   <span class="phoneTabActionLabel">{{ t('Tab Organizer.Reopen') }}</span>
                 </button>
@@ -560,7 +541,6 @@
               >
                 <FtIcon
                   :icon="['fas', 'plus']"
-                  aria-hidden="true"
                 />
                 <span class="phoneTabActionLabel">{{ t('New Tab') }}</span>
               </button>
