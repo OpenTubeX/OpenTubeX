@@ -17,11 +17,10 @@ function memoryDirectory(entries = {}) {
   }
 }
 
-/** Writes like the worker, failing once for the given name */
-function writer(failing) {
+/** Writes like the worker, failing for the given names, also on later attempts */
+function writer(failing = new Set()) {
   return async (directory, name, contents) => {
-    if (name === failing) {
-      failing = undefined
+    if (failing.has(name)) {
       // A write that fails after truncating the file
       directory.files.set(name, new Uint8Array())
       throw new Error('The file could not be written completely')
@@ -43,9 +42,31 @@ test('an update replaces the stored version and its files', async () => {
   assert.deepEqual([...directory.files.keys()].sort(), [INFO_FILE, 'model-3.1'])
 })
 
-test('an update whose description could not be written keeps the stored version', async () => {
+test('an update whose description and its restore both fail keeps the stored version readable', async () => {
   const directory = stored()
-  await assert.rejects(writeFiles(directory, ...update, writer(INFO_FILE)))
+  await assert.rejects(writeFiles(directory, ...update, writer(new Set([INFO_FILE]))))
+  const info = await readInfo(directory)
+  assert.equal(info.version, '3.0')
+  assert.equal(new TextDecoder().decode(directory.files.get(info.files.model.file)), 'old')
+  assert.equal(directory.files.has('model-3.1'), false)
+})
+
+test('an update whose copy of the stored description fails keeps the stored version readable', async () => {
+  const directory = stored()
+  await assert.rejects(writeFiles(directory, ...update, writer(new Set(['info.previous.json', INFO_FILE]))))
   assert.equal((await readInfo(directory)).version, '3.0')
-  assert.deepEqual([...directory.files.keys()].sort(), [INFO_FILE, 'model-3.0'])
+  assert.equal(directory.files.has('model-3.0'), true)
+})
+
+test('a retry after an update that failed keeps the readable copy of the stored description', async () => {
+  const directory = stored()
+  const failing = writer(new Set([INFO_FILE]))
+  await assert.rejects(writeFiles(directory, ...update, failing))
+  await assert.rejects(writeFiles(directory, ...update, failing))
+  assert.equal((await readInfo(directory)).version, '3.0')
+  assert.equal(directory.files.has('model-3.0'), true)
+  // Once writing works again, the update completes.
+  await writeFiles(directory, ...update, writer())
+  assert.equal((await readInfo(directory)).version, '3.1')
+  assert.deepEqual([...directory.files.keys()].sort(), [INFO_FILE, 'model-3.1'])
 })
