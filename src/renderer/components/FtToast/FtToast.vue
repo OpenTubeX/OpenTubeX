@@ -105,7 +105,6 @@ import { hidesConnectionStatus, ipBlockRecoveryRunEvents } from '../../helpers/i
 const connectionState = ref(getConnectionState())
 const connectionHolder = useTemplateRef('connectionHolder')
 const connectionHeight = ref(0)
-let connectionResizeObserver = null
 // The IP block recovery script may take the connection down on purpose.
 const connectionStatusHidden = ref(hidesConnectionStatus(connectionState.value))
 const updateConnectionState = event => {
@@ -117,8 +116,6 @@ const updateIpBlockRecoveryRunning = () => { connectionStatusHidden.value = hide
 ipBlockRecoveryRunEvents.addEventListener('change', updateIpBlockRecoveryRunning)
 /** @type {import('vue').Ref<HTMLElement|null>} */
 const persistentHolder = useTemplateRef('persistentHolder')
-/** @type {ResizeObserver|null} */
-let persistentHolderResizeObserver = null
 
 const { t } = useI18n()
 
@@ -623,34 +620,28 @@ function clearMessageInterval(id) {
 
 // Measure the banner independently of toast placement so it stays full width
 // while bottom-positioned notifications and progress stay above it.
-watch(connectionHolder, element => {
-  connectionResizeObserver?.disconnect()
-  if (!element) {
-    connectionHeight.value = 0
-    return
-  }
-  connectionResizeObserver ??= new ResizeObserver(([entry]) => {
-    connectionHeight.value = entry.contentRect.height
-  })
-  connectionResizeObserver.observe(element)
-})
+trackHeight(connectionHolder, connectionHeight)
 
 watch(connectionHeight, height => {
   document.body.style.setProperty('--connection-status-height', `${height}px`)
 }, { immediate: true })
 
 // Keep ordinary toasts clear of the progress message.
-watch(persistentHolder, element => {
-  persistentHolderResizeObserver?.disconnect()
-  if (!element) {
-    persistentContentHeight.value = 0
-    return
-  }
-  persistentHolderResizeObserver ??= new ResizeObserver(([entry]) => {
-    persistentContentHeight.value = entry.contentRect.height
+trackHeight(persistentHolder, persistentContentHeight)
+
+function trackHeight(elementRef, height) {
+  watch(elementRef, (element, _, onCleanup) => {
+    if (!element) {
+      height.value = 0
+      return
+    }
+    const observer = new ResizeObserver(([entry]) => {
+      height.value = entry.contentRect.height
+    })
+    observer.observe(element)
+    onCleanup(() => observer.disconnect())
   })
-  persistentHolderResizeObserver.observe(element)
-})
+}
 
 watch(progressToastStack, (element) => {
   stopProgressToastPointerTracking()
@@ -693,8 +684,6 @@ onBeforeUnmount(() => {
   ToastEventBus.removeEventListener('toast-open', open)
   removeFullscreenListener?.()
   stopProgressToastPointerTracking()
-  persistentHolderResizeObserver?.disconnect()
-  connectionResizeObserver?.disconnect()
   document.body.style.removeProperty('--connection-status-height')
   connectionEvents.removeEventListener('change', updateConnectionState)
   ipBlockRecoveryRunEvents.removeEventListener('change', updateIpBlockRecoveryRunning)

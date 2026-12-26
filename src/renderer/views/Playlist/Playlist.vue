@@ -120,7 +120,7 @@
           :select-values="seasonSelectValues"
           :placeholder="t('Playlist.Season')"
           :icon="['fas', 'tv']"
-          @change="updateSelectedSeason"
+          @change="replaceRouteParameter('season', $event)"
         />
         <div
           v-if="loadingPagesForSort"
@@ -661,13 +661,7 @@ const seasonSelectValues = computed(() => ['', ...showSeasons.value.map(season =
 
 const seasonSelectNames = computed(() => [t('Playlist.All Seasons'), ...showSeasons.value.map(season => season.title)])
 
-const playlistPreloadHasUnknownVideos = computed(() =>
-  !isUserPlaylistRequested.value && (
-    infoSource.value === 'invidious'
-      ? nextInvidiousPlaylistPage.value !== null
-      : continuationData.value !== null
-  )
-)
+const playlistPreloadHasUnknownVideos = computed(() => !isUserPlaylistRequested.value && moreVideoDataAvailable.value)
 
 watch(
   [
@@ -691,9 +685,8 @@ function remotePlaylistUpdatedAt() {
 
 let bookmarkMetadataSave = Promise.resolve()
 
-function refreshPlaylistBookmarkMetadata() {
-  const id = playlistId.value
-  const metadata = {
+function playlistBookmarkMetadata() {
+  return {
     title: playlistTitle.value,
     description: playlistDescription.value,
     thumbnailUrl: playlistThumbnail.value || (firstVideoId.value
@@ -706,6 +699,11 @@ function refreshPlaylistBookmarkMetadata() {
     updatedAt: remotePlaylistUpdatedAt(),
     isShow: isShowRequested.value,
   }
+}
+
+function refreshPlaylistBookmarkMetadata() {
+  const id = playlistId.value
+  const metadata = playlistBookmarkMetadata()
 
   // The original owner name can arrive while an earlier save is still running.
   // Saving in order compares each refresh against what the previous one saved.
@@ -725,21 +723,13 @@ async function togglePlaylistBookmark() {
 
   playlistBookmarkPending.value = true
   try {
+    const metadata = playlistBookmarkMetadata()
     const saved = isPlaylistBookmarked.value
       ? await store.dispatch('removePlaylistBookmark', playlistId.value)
       : await store.dispatch('savePlaylistBookmark', createPlaylistBookmark({
+          ...metadata,
           id: playlistId.value,
-          title: playlistTitle.value,
-          description: playlistDescription.value,
-          thumbnailUrl: linkedPlaylistThumbnail.value || playlistThumbnail.value || (firstVideoId.value
-            ? `https://i.ytimg.com/vi/${firstVideoId.value}/mqdefault.jpg`
-            : null),
-          videoCount: videoCount.value,
-          uploaderId: channelId.value || playlistId.value,
-          uploaderName: channelName.value || playlistTitle.value,
-          uploaderAvatar: channelThumbnail.value,
-          updatedAt: remotePlaylistUpdatedAt(),
-          isShow: isShowRequested.value,
+          thumbnailUrl: linkedPlaylistThumbnail.value || metadata.thumbnailUrl,
         }))
 
     if (!saved) {
@@ -1364,26 +1354,6 @@ async function listSelectedSeason() {
   }
 }
 
-/**
- * @param {string} season
- */
-async function updateSelectedSeason(season) {
-  const routeQuery = { ...route.query }
-  delete routeQuery.season
-  if (season !== '') routeQuery.season = season
-
-  try {
-    // Like the search, choosing a season keeps the scroll position
-    await router.replace({
-      path: `/playlist/${playlistId.value}`,
-      query: routeQuery,
-      state: { preserveScroll: true },
-    })
-  } catch (failure) {
-    if (!isNavigationFailure(failure, NavigationFailureType.duplicated)) throw failure
-  }
-}
-
 function showUnviewablePlaylistError() {
   updatePageTitle()
   isLoading.value = false
@@ -1750,23 +1720,24 @@ watch(playlistError, error => {
 function handleVideoSearchQueryChange(value) {
   videoSearchQuery.value = value
 
-  saveStateInRouter(value)
+  replaceRouteParameter('searchQueryText', value)
 }
 
 /**
- * @param {string} query
+ * @param {'season' | 'searchQueryText'} name
+ * @param {string} value
  */
-async function saveStateInRouter(query) {
+async function replaceRouteParameter(name, value) {
   // Keep the other parameters, such as the linked thumbnail of YouTube playlists
   const routeQuery = { ...route.query }
-  delete routeQuery.searchQueryText
+  delete routeQuery[name]
 
-  if (query !== '') {
-    routeQuery.searchQueryText = query
+  if (value !== '') {
+    routeQuery[name] = value
   }
 
   try {
-    // Searching keeps the scroll position like other filters instead of jumping to the top
+    // Searching and choosing a season keep the scroll position like other filters instead of jumping to the top
     await router.replace({
       path: `/playlist/${playlistId.value}`,
       query: routeQuery,

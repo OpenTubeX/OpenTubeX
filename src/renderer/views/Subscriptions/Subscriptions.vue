@@ -845,17 +845,27 @@ useTabLifecycle({
     const value = currentTab.value
     // The page's offset belonged to the feed shown before, so don't restore it as this feed renders.
     getTabNavigationService().cancelPendingScrollRestore()
-    const targetScroll = value === null ? 0 : tabScrollPositions[value]
-    window.scrollTo(0, targetScroll)
-    anchorHeaderScroll(setLastScrollPosition(targetScroll))
-    if (targetScroll > 0 && pinHeader.value && mobileHeaderLayout.matches) {
-      requestAnimationFrame(() => {
-        if (isMounted && currentTab.value === value) anchorHeaderScroll(readScrollPosition())
-      })
-    }
-    scrollPositionOwnerTab = value
+    restoreTabScroll(value)
   }
 })
+
+/**
+ * @param {typeof currentTab.value} value
+ * @param {number | null} [previousScroll]
+ */
+function restoreTabScroll(value, previousScroll) {
+  const targetScroll = value === null ? 0 : tabScrollPositions[value]
+  if (targetScroll !== 0 || previousScroll !== 0) {
+    window.scrollTo(0, targetScroll)
+  }
+  anchorHeaderScroll(setLastScrollPosition(targetScroll))
+  if (targetScroll > 0 && pinHeader.value && mobileHeaderLayout.matches) {
+    requestAnimationFrame(() => {
+      if (isMounted && currentTab.value === value) anchorHeaderScroll(readScrollPosition())
+    })
+  }
+  scrollPositionOwnerTab = value
+}
 
 function nextAnimationFrame() {
   return new Promise(resolve => window.requestAnimationFrame(() => resolve()))
@@ -953,17 +963,7 @@ watch(currentTab, async (value) => {
     return
   }
 
-  const targetScroll = value === null ? 0 : tabScrollPositions[value]
-  if (targetScroll !== 0 || previousScroll !== 0) {
-    window.scrollTo(0, targetScroll)
-  }
-  anchorHeaderScroll(setLastScrollPosition(targetScroll))
-  if (targetScroll > 0 && pinHeader.value && mobileHeaderLayout.matches) {
-    requestAnimationFrame(() => {
-      if (isMounted && currentTab.value === value) anchorHeaderScroll(readScrollPosition())
-    })
-  }
-  scrollPositionOwnerTab = value
+  restoreTabScroll(value, previousScroll)
 })
 
 const visibleTabs = useVisibleSubscriptionTabs()
@@ -1667,17 +1667,22 @@ let headerResizeObserver = null
 /**
  * How much inline space the children of a flex container need next to each
  * other, which isn't the same as the container's own width when it stretches or
- * its content wraps.
+ * its content wraps. A select that fills a row of its own counts with its flex
+ * basis instead, and a child without a box of its own, such as the group bar's
+ * tab list, with its children.
  * @param {HTMLElement} container
- * @param {(child: Element) => number} [childWidth]
  */
-function singleLineWidth(container, childWidth = child => child.getBoundingClientRect().width) {
-  const children = Array.from(container.children)
-    .filter(child => child.getClientRects().length > 0 && getComputedStyle(child).position !== 'absolute')
+function singleLineWidth(container) {
+  const items = Array.from(container.children)
+    .flatMap(child => getComputedStyle(child).display === 'contents' ? Array.from(child.children) : [child])
+    .filter(child => child.getClientRects().length > 0 && !['absolute', 'fixed'].includes(getComputedStyle(child).position))
   const columnGap = Number.parseFloat(getComputedStyle(container).columnGap) || 0
 
-  return children.reduce((total, child) => total + childWidth(child), 0) +
-    columnGap * Math.max(children.length - 1, 0)
+  return items.reduce((total, item) => {
+    const style = getComputedStyle(item)
+    const basis = Number.parseFloat(style.flexBasis)
+    return total + (Number.parseFloat(style.flexGrow) > 0 && Number.isFinite(basis) ? basis : item.getBoundingClientRect().width)
+  }, 0) + columnGap * Math.max(items.length - 1, 0)
 }
 
 /**
@@ -1748,31 +1753,13 @@ function updateHeaderFitsOneRow() {
 }
 
 /**
- * How wide the actions are at their natural sizes. A select that fills a row
- * of its own counts with its flex basis instead.
- * @param {HTMLElement} actions
- */
-function actionsNaturalWidth(actions) {
-  const items = Array.from(actions.children)
-    .flatMap(child => getComputedStyle(child).display === 'contents' ? Array.from(child.children) : [child])
-    .filter(child => child.getClientRects().length > 0 && getComputedStyle(child).position !== 'absolute')
-  const columnGap = Number.parseFloat(getComputedStyle(actions).columnGap) || 0
-
-  return items.reduce((total, item) => {
-    const style = getComputedStyle(item)
-    const basis = Number.parseFloat(style.flexBasis)
-    return total + (Number.parseFloat(style.flexGrow) > 0 && Number.isFinite(basis) ? basis : item.getBoundingClientRect().width)
-  }, 0) + columnGap * Math.max(items.length - 1, 0)
-}
-
-/**
  * The natural width of the actions with Mark all as seen, wherever it is.
  * @param {HTMLElement} row
  * @param {HTMLElement} actions
  */
 function actionsWidthWithMarkAllSeen(row, actions) {
   const markAllSeen = row.querySelector('.markAllSeenButton')
-  const width = actionsNaturalWidth(actions)
+  const width = singleLineWidth(actions)
   if (markAllSeen === null || actions.contains(markAllSeen)) return width
   return width + markAllSeen.getBoundingClientRect().width + (Number.parseFloat(getComputedStyle(actions).columnGap) || 0)
 }
@@ -1828,7 +1815,7 @@ function updateMarkAllSeenBesideTitle(row) {
   let freeWidth = titleWraps ? -1 : contentBoxWidth(row) - titleContent.getBoundingClientRect().width - columnGap
   // The view controls of phones, whose filter can shrink to its icon
   const controls = row.querySelector('.titleControls > .headerControls')
-  if (controls !== null) freeWidth -= actionsNaturalWidth(controls) + columnGap
+  if (controls !== null) freeWidth -= singleLineWidth(controls) + columnGap
 
   const fits = () => button.getBoundingClientRect().width <= freeWidth
   markAllSeenBesideTitle.value = fits()
@@ -1842,17 +1829,6 @@ const newFeedTabsRef = useTemplateRef('newFeedTabsRef')
 const subscriptionGroupsRef = useTemplateRef('subscriptionGroupsRef')
 /** @type {import('vue').Ref<boolean>} */
 const groupsBesideNewFeedTabs = ref(false)
-
-/**
- * The group chips and actions, which the group bar wraps as one row. Its tab
- * list doesn't generate a box of its own.
- * @param {HTMLElement} bar
- */
-function groupBarItems(bar) {
-  return Array.from(bar.children)
-    .flatMap(child => getComputedStyle(child).display === 'contents' ? Array.from(child.children) : [child])
-    .filter(child => child.getClientRects().length > 0 && !['absolute', 'fixed'].includes(getComputedStyle(child).position))
-}
 
 /**
  * The groups share the row of the New feed's tabs while they fit onto one line
@@ -1873,13 +1849,9 @@ function updateGroupsBesideNewFeedTabs() {
   }
   if (header.getClientRects().length === 0) return
 
-  const items = groupBarItems(bar)
-  const itemGap = Number.parseFloat(getComputedStyle(bar).columnGap) || 0
-  const groupsWidth = items.reduce((total, item) => total + item.getBoundingClientRect().width, 0) +
-    itemGap * Math.max(items.length - 1, 0)
   const columnGap = Number.parseFloat(getComputedStyle(header).getPropertyValue('--new-feed-groups-gap')) || 0
 
-  groupsBesideNewFeedTabs.value = groupsWidth + columnGap <= (contentBoxWidth(header) - singleLineWidth(tabs)) / 2
+  groupsBesideNewFeedTabs.value = singleLineWidth(bar) + columnGap <= (contentBoxWidth(header) - singleLineWidth(tabs)) / 2
 }
 
 /**
@@ -2171,7 +2143,7 @@ function observeHeaderRow() {
     // For the space beside the New feed's tabs
     headerRef.value,
     ...newFeedTabsRef.value?.$el?.children ?? [],
-    // Every candidate for groupBarItems, as filtering them would lay out the page
+    // Every candidate for singleLineWidth, as filtering them would lay out the page
     ...[...subscriptionGroupsRef.value?.$el?.children ?? []].flatMap(child => [child, ...child.children])
   ]) headerResizeObserver.observe(element)
 }

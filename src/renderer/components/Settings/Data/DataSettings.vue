@@ -323,7 +323,7 @@ const dataItems = computed(() => [{
   description: t('Settings.Data Settings.Import history formats'),
   importLabel: t('Settings.Data Settings.Import History'),
   exportLabel: t('Settings.Data Settings.Export History'),
-  import: importWatchHistory,
+  import: () => importHistoryKind('history'),
   export: () => { exportOptions.value = getHistoryExportOptions(exportFreeTubeWatchHistory, exportYouTubeWatchHistory) },
 }, {
   id: 'playlists',
@@ -341,7 +341,7 @@ const dataItems = computed(() => [{
   description: t('Settings.Data Settings.Import search history formats'),
   importLabel: t('Settings.Data Settings.Import search history'),
   exportLabel: t('Settings.Data Settings.Export search history'),
-  import: importSearchHistory,
+  import: () => importHistoryKind('searchHistory'),
   export: () => { exportOptions.value = getHistoryExportOptions(exportFreeTubeSearchHistory, exportYouTubeSearchHistory) },
 }, {
   id: 'settings',
@@ -511,12 +511,7 @@ async function selectUnifiedBackup() {
   if (backupBusy.value) return
   backupBusy.value = true
   try {
-    const file = await platformFiles.pickFile({
-      description: t('Settings.Data Settings.Complete backup'),
-      acceptedTypes: { 'application/zip': '.zip' },
-      rememberDirectoryId: IMPORT_DIRECTORY_ID,
-      startIn: START_IN_DIRECTORY,
-    })
+    const file = await pickImportFile(t('Settings.Data Settings.Complete backup'), { 'application/zip': '.zip' })
     if (file === null) return
     let backup
     try {
@@ -676,12 +671,7 @@ async function selectTakeoutZip() {
   if (takeoutBusy.value) return
   takeoutBusy.value = true
   try {
-    const file = await platformFiles.pickFile({
-      description: t('Settings.Data Settings.Import YouTube Takeout ZIP'),
-      acceptedTypes: { 'application/zip': '.zip' },
-      rememberDirectoryId: IMPORT_DIRECTORY_ID,
-      startIn: START_IN_DIRECTORY,
-    })
+    const file = await pickImportFile(t('Settings.Data Settings.Import YouTube Takeout ZIP'), { 'application/zip': '.zip' })
     if (file === null) { return }
     // Offer the readable data, and say why other files in the ZIP were skipped.
     const entries = await listYouTubeTakeoutZipEntries(file, error => {
@@ -910,6 +900,8 @@ const NEWPIPE_HISTORY_RULE = 'takeout'
 /** How `runImport` saves each kind of data */
 const IMPORT_KINDS = {
   history: {
+    file: () => t('Settings.Data Settings.History File'),
+    newPipeRule: NEWPIPE_HISTORY_RULE,
     invalid: () => t('Settings.Data Settings.Invalid history file'),
     skipped: () => t('Settings.Data Settings.History object has insufficient data, skipping item'),
     async save(records, rule) {
@@ -921,6 +913,7 @@ const IMPORT_KINDS = {
     },
   },
   searchHistory: {
+    file: () => t('Settings.Data Settings.Search history file'),
     invalid: () => t('Settings.Data Settings.Invalid history file'),
     skipped: () => t('Settings.Data Settings.History object has insufficient data, skipping item'),
     async save(entries, rule) {
@@ -976,6 +969,35 @@ async function importDetectedFormat(kind, file) {
     return
   }
   await runImport(kind, format.convert(parsed.data), format.rule)
+}
+
+/**
+ * The converters of each format are in helpers/import, see HISTORY_IMPORT_FORMATS
+ * and SEARCH_HISTORY_IMPORT_FORMATS. Upstream's importFreeTube(Watch|Search)History
+ * and importYouTube(Watch|Search)History are convertFreeTube(Watch|Search)History
+ * and parseTakeout(Watch|Search)History there.
+ * @param {'history' | 'searchHistory'} kind
+ */
+async function importHistoryKind(kind) {
+  const file = await pickImportFile(IMPORT_KINDS[kind].file(), {
+    'application/x-freetube-db': '.db',
+    'application/json': '.json',
+    'application/zip': '.zip',
+  })
+  if (file === null) {
+    return
+  }
+
+  try {
+    if (file.name.toLowerCase().endsWith('.zip')) {
+      const records = await readNewPipeBackupSection(file, kind)
+      if (records !== null) await runImport(kind, importResult(records), IMPORT_KINDS[kind].newPipeRule)
+      return
+    }
+    await importDetectedFormat(kind, file)
+  } catch (error) {
+    showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
+  }
 }
 
 const subscriptionsExportOptions = computed(() => {
@@ -1560,31 +1582,6 @@ const historyCacheSorted = computed(() => {
   return store.getters.getHistoryCacheSorted
 })
 
-// The converters of each format are in helpers/import, see HISTORY_IMPORT_FORMATS.
-// Upstream's importFreeTubeWatchHistory and importYouTubeWatchHistory are
-// convertFreeTubeWatchHistory and parseTakeoutWatchHistory there.
-async function importWatchHistory() {
-  const file = await pickImportFile(t('Settings.Data Settings.History File'), {
-    'application/x-freetube-db': '.db',
-    'application/json': '.json',
-    'application/zip': '.zip',
-  })
-  if (file === null) {
-    return
-  }
-
-  try {
-    if (file.name.toLowerCase().endsWith('.zip')) {
-      const records = await readNewPipeBackupSection(file, 'history')
-      if (records !== null) await runImport('history', importResult(records), NEWPIPE_HISTORY_RULE)
-      return
-    }
-    await importDetectedFormat('history', file)
-  } catch (error) {
-    showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
-  }
-}
-
 async function exportFreeTubeWatchHistory() {
   const historyDb = historyCacheSorted.value.map((historyEntry) => {
     return JSON.stringify(historyEntry)
@@ -2068,31 +2065,6 @@ async function exportPlaylists() {
 const searchHistoryEntries = computed(() => {
   return store.getters.getSearchHistoryEntries
 })
-
-// The converters of each format are in helpers/import, see SEARCH_HISTORY_IMPORT_FORMATS.
-// Upstream's importFreeTubeSearchHistory and importYouTubeSearchHistory are
-// convertFreeTubeSearchHistory and parseTakeoutSearchHistory there.
-async function importSearchHistory() {
-  const file = await pickImportFile(t('Settings.Data Settings.Search history file'), {
-    'application/x-freetube-db': '.db',
-    'application/json': '.json',
-    'application/zip': '.zip',
-  })
-  if (file === null) {
-    return
-  }
-
-  try {
-    if (file.name.toLowerCase().endsWith('.zip')) {
-      const entries = await readNewPipeBackupSection(file, 'searchHistory')
-      if (entries !== null) await runImport('searchHistory', importResult(entries))
-      return
-    }
-    await importDetectedFormat('searchHistory', file)
-  } catch (error) {
-    showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
-  }
-}
 
 async function exportFreeTubeSearchHistory() {
   const historyDb = searchHistoryEntries.value.map((entry) => {
