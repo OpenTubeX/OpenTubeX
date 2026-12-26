@@ -21,7 +21,6 @@
         <FtIcon
           class="linkTimestampIcon"
           :icon="['fas', 'clock']"
-          aria-hidden="true"
         />
         <FtToggleSwitch
           :label="t('Share.Include Timestamp')"
@@ -78,7 +77,6 @@
               >
                 <FtIcon
                   :icon="action.icon"
-                  aria-hidden="true"
                 />
                 <span>{{ action.label }}</span>
               </button>

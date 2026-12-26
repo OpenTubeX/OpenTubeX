@@ -163,7 +163,6 @@
                     ><FtIcon
                       class="channelPlatformIcon"
                       :icon="channel.platform.icon"
-                      aria-hidden="true"
                     />{{ channel.platform.name }}</span>
                   </p>
                 </component>
@@ -348,13 +347,11 @@
                   ><FtIcon
                     class="channelPlatformIcon"
                     :icon="channel.platform.icon"
-                    aria-hidden="true"
                   />{{ channel.platform.name }}</span>
                 </span>
                 <FtIcon
                   class="addSubscribedChannelIcon"
                   :icon="['fas', 'plus']"
-                  aria-hidden="true"
                 />
               </button>
             </li>

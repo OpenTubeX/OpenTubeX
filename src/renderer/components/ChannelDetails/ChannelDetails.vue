@@ -146,7 +146,6 @@
               <FtIcon
                 :icon="['fas', tab.icon]"
                 class="channelTabIcon"
-                aria-hidden="true"
               />
               <span
                 class="tabLabel"
@@ -183,7 +182,6 @@
               <FtIcon
                 :icon="['fas', 'angle-down']"
                 class="moreTabIcon"
-                aria-hidden="true"
               />
             </div>
           </FtTabs>

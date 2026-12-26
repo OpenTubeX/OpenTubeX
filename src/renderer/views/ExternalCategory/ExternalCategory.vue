@@ -34,7 +34,6 @@
               <span>
                 <FtIcon
                   :icon="PLATFORM_ICONS[platform.id]"
-                  aria-hidden="true"
                 />
                 {{ platform.name }}
               </span>
@@ -92,7 +91,6 @@
             {{ descriptionExpanded ? t('Description.Collapse Description') : t('Description.Expand Description') }}
             <FtIcon
               :icon="['fas', descriptionExpanded ? 'angle-up' : 'angle-down']"
-              aria-hidden="true"
             />
           </button>
         </template>

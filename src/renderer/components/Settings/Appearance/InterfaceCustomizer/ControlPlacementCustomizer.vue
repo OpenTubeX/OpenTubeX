@@ -51,7 +51,6 @@
             <FtIcon
               class="reorderIcon"
               :icon="item.icon"
-              aria-hidden="true"
             />
             <span>{{ item.label }}</span>
             <div class="itemActions">

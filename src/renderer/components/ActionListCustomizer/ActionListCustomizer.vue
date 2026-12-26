@@ -51,7 +51,6 @@
                 <FtIcon
                   class="itemPickerIcon"
                   :icon="item.icon"
-                  aria-hidden="true"
                 />
                 <bdi>{{ item.label }}</bdi>
               </button>
@@ -96,7 +95,6 @@
       <FtIcon
         class="reorderIcon"
         :icon="item.icon"
-        aria-hidden="true"
       />
       <span class="selectedActionLabel">
         <bdi>{{ item.label }}</bdi>

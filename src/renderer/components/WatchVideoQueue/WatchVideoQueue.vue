@@ -19,7 +19,6 @@
               v-if="fullscreenOverlay || phonePanelHeader"
               class="queueTitleIcon phonePanelTitleIcon"
               :icon="['fas', 'queue']"
-              aria-hidden="true"
             />
             <span
               ref="queueLabel"
@@ -40,7 +39,6 @@
         >
           <FtIcon
             :icon="['fas', 'playlist-add']"
-            aria-hidden="true"
           />
         </button>
         <button
@@ -53,7 +51,6 @@
           <FtIcon
             class="clearQueueIcon"
             :icon="['fas', 'trash']"
-            aria-hidden="true"
           />
           <span class="clearQueueLabel">{{ t('Video.Clear Queue') }}</span>
         </button>

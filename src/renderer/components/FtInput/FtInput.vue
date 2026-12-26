@@ -56,7 +56,6 @@
         v-if="showLeadingIcon"
         :icon="icon"
         class="leadingIcon"
-        aria-hidden="true"
       />
       <!-- Draws the text with its highlights, as the textarea cannot color
            parts of it. Its text is transparent instead. Only for multiline. -->
@@ -92,7 +91,6 @@
               v-if="icon !== null"
               :icon="icon"
               class="selectLabelIcon"
-              aria-hidden="true"
             />
             <span
               class="selectLabelText"
@@ -116,7 +114,6 @@
       >
         <FtIcon
           :icon="['fas', 'xmark']"
-          aria-hidden="true"
         />
       </button>
       <slot name="extraAction" />
@@ -158,7 +155,6 @@
         <FtIcon
           class="buttonIcon"
           :icon="['fas', passwordVisible ? 'eye-slash' : 'eye']"
-          aria-hidden="true"
         />
       </button>
       <button
@@ -178,7 +174,6 @@
         <FtIcon
           class="buttonIcon"
           :icon="actionButtonIconName"
-          aria-hidden="true"
         />
       </button>
       <span
@@ -280,7 +275,6 @@
           >
             <FtIcon
               :icon="['fas', 'arrow-up-left']"
-              aria-hidden="true"
             />
           </button>
           <a

@@ -76,7 +76,6 @@
         <FtIcon
           class="selectedSettingIcon reorderIcon"
           :icon="section.icon"
-          aria-hidden="true"
         />
         <h3>{{ section.label }}</h3>
         <div class="itemActions">
@@ -120,7 +119,6 @@
           <FtIcon
             class="selectedSettingIcon reorderIcon"
             :icon="setting.icon"
-            aria-hidden="true"
           />
           <span class="selectedSettingLabel">{{ setting.label }}</span>
           <div class="itemActions">

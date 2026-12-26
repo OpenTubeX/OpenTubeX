@@ -24,7 +24,6 @@
         >
           <FtIcon
             :icon="['fas', 'arrow-left']"
-            aria-hidden="true"
           />
           {{ t('Back') }}
         </button>
@@ -71,7 +70,6 @@
                   <FtIcon
                     class="mobileLinkQuickActionIcon"
                     :icon="action.icon"
-                    aria-hidden="true"
                   />
                   <span class="mobileLinkQuickActionLabel">{{ action.shortLabel ?? action.label }}</span>
                 </button>
@@ -111,7 +109,6 @@
               <FtIcon
                 v-else-if="action.icon"
                 :icon="action.icon"
-                aria-hidden="true"
               />
               <span
                 v-else
@@ -134,7 +131,6 @@
                 v-else-if="action.checked && action.icon?.[1] !== 'check'"
                 class="mobileLinkActionCheck"
                 :icon="['fas', 'check']"
-                aria-hidden="true"
               />
             </button>
           </template>

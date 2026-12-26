@@ -38,7 +38,6 @@
             >
               <FtIcon
                 :icon="['fas', 'eye-slash']"
-                aria-hidden="true"
               />
               {{ t('Video.Unlisted') }}
             </div>
@@ -48,7 +47,6 @@
             >
               <FtIcon
                 :icon="['fas', 'user-lock']"
-                aria-hidden="true"
               />
               {{ t('Video.Age Restricted Badge') }}
             </div>

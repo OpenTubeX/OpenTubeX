@@ -53,7 +53,6 @@
       >
         <FtIcon
           :icon="view === 'channels' ? ['fas', 'users'] : ['fas', 'layer-group']"
-          aria-hidden="true"
         />
         {{ view === 'channels' ? t('Stats.Channels') : t('Stats.Groups') }}
       </button>

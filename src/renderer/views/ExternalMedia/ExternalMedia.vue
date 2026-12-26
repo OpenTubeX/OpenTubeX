@@ -46,7 +46,6 @@
                 <FtIcon
                   :icon="['fas', 'circle-exclamation']"
                   class="externalMediaErrorIcon"
-                  aria-hidden="true"
                 />
                 <h1>{{ info?.title || hostname || mediaUrl || t('Change Format.Stream Source') }}</h1>
                 <span
@@ -235,7 +234,6 @@
                   ><FtIcon
                     :icon="['fas', 'globe']"
                     class="statIcon"
-                    aria-hidden="true"
                   />{{ hostname }}</a>
                   <time
                     v-if="publishedDate"
@@ -259,7 +257,6 @@
                   ><FtIcon
                     :icon="['fas', 'clock']"
                     class="statIcon"
-                    aria-hidden="true"
                   />{{ publishedTimeAgo }}</span>
                   <span
                     v-if="formattedViewCount"
@@ -267,7 +264,6 @@
                   ><FtIcon
                     :icon="['fas', 'eye']"
                     class="statIcon"
-                    aria-hidden="true"
                   />{{ formattedViewCount }}</span>
                   <!-- Like on Twitch, the viewers of a stream with other channels count them all, and list each one's
                        on hover or when pressed -->
@@ -280,17 +276,14 @@
                     <FtIcon
                       :icon="['fas', 'users']"
                       class="statIcon"
-                      aria-hidden="true"
                     />{{ t('Global.Counts.Watching Count', { count: formattedConcurrentViewCount }, concurrentViewCount) }}<FtIcon
                       :icon="['fas', 'angle-down']"
                       class="streamTogetherViewersChevron"
-                      aria-hidden="true"
                     />
                   </button>
                   <span v-else-if="concurrentViewCount !== null"><FtIcon
                     :icon="['fas', 'users']"
                     class="statIcon"
-                    aria-hidden="true"
                   />{{ t('Global.Counts.Watching Count', { count: formattedConcurrentViewCount }, concurrentViewCount) }}</span>
                   <!-- With hidden view counts, the label lists the channels instead -->
                   <button
@@ -302,11 +295,9 @@
                     <FtIcon
                       :icon="['fas', 'tower-broadcast']"
                       class="statIcon"
-                      aria-hidden="true"
                     />{{ t('Video.Stream Together.Title') }}<FtIcon
                       :icon="['fas', 'angle-down']"
                       class="streamTogetherViewersChevron"
-                      aria-hidden="true"
                     />
                   </button>
                   <span
@@ -315,7 +306,6 @@
                   ><FtIcon
                     :icon="['fas', 'tower-broadcast']"
                     class="statIcon"
-                    aria-hidden="true"
                   />{{ t('Video.Stream Together.Title') }}</span>
                   <span
                     v-if="liveCategory"
@@ -353,7 +343,6 @@
                   ><FtIcon
                     :icon="item.icon"
                     class="statIcon"
-                    aria-hidden="true"
                   />{{ item.text }}</span>
                 </FtInlineMetadata>
               </div>

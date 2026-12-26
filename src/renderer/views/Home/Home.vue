@@ -120,7 +120,6 @@
         >
           <FtIcon
             :icon="tab.icon"
-            aria-hidden="true"
           />
           <span class="materialTabLabel">{{ tab.label }}</span>
         </button>
@@ -537,7 +536,6 @@
                         <span class="newContentType">
                           <FtIcon
                             :icon="newSubscriptionCategoryIcon(item.category)"
-                            aria-hidden="true"
                           />
                           {{ newSubscriptionCategoryLabel(item.category) }}
                         </span>

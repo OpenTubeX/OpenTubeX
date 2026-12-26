@@ -31,7 +31,6 @@
     <FtIcon
       :icon="['fas', 'angle-down']"
       class="iconSelect"
-      aria-hidden="true"
     />
     <fieldset
       class="selectOutline"
@@ -49,7 +48,6 @@
             v-if="icon !== null"
             :icon="icon"
             class="select-icon"
-            aria-hidden="true"
           />
           <span class="select-label-text">
             <span class="select-placeholder">{{ label }}</span>
@@ -99,7 +97,6 @@
               <FtIcon
                 :icon="['fas', 'angle-down']"
                 class="calendarTitleArrow"
-                aria-hidden="true"
               />
             </button>
             <button
@@ -113,7 +110,6 @@
               <FtIcon
                 :icon="['fas', 'angle-left']"
                 class="calendarStepIcon"
-                aria-hidden="true"
               />
             </button>
             <button
@@ -127,7 +123,6 @@
               <FtIcon
                 :icon="['fas', 'angle-right']"
                 class="calendarStepIcon"
-                aria-hidden="true"
               />
             </button>
           </div>
