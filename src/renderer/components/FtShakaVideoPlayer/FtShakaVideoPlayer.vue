@@ -1822,7 +1822,6 @@ watch(() => props.videoId, () => {
   sponsorBlock.resetSponsorBlockHighlightLabel()
   sponsorBlock.loadSponsorBlockDrafts()
   sponsorBlock.sponsorBlockSubmissionError.value = ''
-  sponsorBlock.updateSponsorBlockSubmissionState()
 }, { immediate: true })
 
 const upNextPrompt = useUpNextPrompt({
@@ -2124,6 +2123,7 @@ const playerControls = usePlayerControls({
   videoLoop,
   videoZoomGestures,
   voiceOver,
+  activeLegacyFormat,
   addTimestampMarker: (...args) => timestampNotes.addTimestampMarker(...args),
   chaptersAvailable,
   hideVideo,
@@ -2277,7 +2277,6 @@ const fullWindow = useFullWindow({
   chaptersOverlay,
   fullscreenPanels,
   gestures,
-  playerControls,
   presentation,
   rotationFullscreen,
   shortsControls,
@@ -2294,7 +2293,6 @@ const qualitySelection = useQualitySelection({
   playbackIntent,
   playbackSpeed,
   playerConfig,
-  playerControls,
   activeLegacyFormat,
   getFormatSwitchGeneration: () => playbackSource.getFormatSwitchGeneration(),
   getCurrentTime,
@@ -2306,7 +2304,6 @@ const qualitySelection = useQualitySelection({
 const screenshots = useScreenshots({
   ...playerContext,
   playbackState,
-  playerControls,
   timestampNotes,
 })
 
@@ -2329,7 +2326,6 @@ const keyboard = useKeyboardShortcuts({
   musicAudio,
   playbackSpeed,
   playerConfig,
-  playerControls,
   playerInterface,
   playerStats,
   playerVolume,
@@ -2704,13 +2700,8 @@ onMounted(async () => {
 
   videoGeometry.videoResizeObserver.observe(videoElement)
 
-  screenshots.registerScreenshotButton()
-  playerControls.registerAudioTrackSelection()
-  playerControls.registerAutoplayToggle()
   playerControls.registerOwnControls()
-
-  playerControls.registerTheatreModeButton()
-  fullWindow.registerFullWindowButton()
+  presentationModes.applyPendingPresentationModes()
 
   if (
     props.autoOpenChapters &&
@@ -2720,12 +2711,6 @@ onMounted(async () => {
   ) {
     emit('chapters-overlay-change', true)
   }
-
-  qualitySelection.registerLegacyQualityControls()
-  playerControls.registerStatsButton()
-  playerControls.registerSkipButtons()
-
-  playerControls.activateOwnControls()
 
   controlBarWidth.trackControlBarWidth()
 
@@ -2928,7 +2913,7 @@ onBeforeUnmount(() => {
     videoGeometry.videoResizeObserver.disconnect()
   }
 
-  playerControls.cleanUpCustomPlayerControls()
+  playerControls.releaseOwnControls()
 
   if (!shortsNavigationSuspended.value) {
     mediaSession.releaseTabMedia()

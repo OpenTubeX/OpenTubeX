@@ -7,11 +7,10 @@ export const CLOSED_CAPTIONS_OUTLINED = 'M200-160q-33 0-56.5-23.5T120-240v-480q0
 export class CaptionToggleButton extends shaka.ui.Element {
   /**
    * @param {() => void} toggleCaptions
-   * @param {EventTarget} events
    * @param {HTMLElement} parent
    * @param {shaka.ui.Controls} controls
    */
-  constructor(toggleCaptions, events, parent, controls) {
+  constructor(toggleCaptions, parent, controls) {
     super(parent, controls)
 
     /** @private */
@@ -35,18 +34,17 @@ export class CaptionToggleButton extends shaka.ui.Element {
     this.parent.appendChild(this.button_)
 
     this.eventManager.listen(this.button_, 'click', toggleCaptions)
-    this.eventManager.listen(events, 'localeChanged', () => this.update_())
     this.eventManager.listenMulti(
       this.player,
       ['loading', 'loaded', 'unloading', 'textchanged', 'trackschanged'],
-      () => this.update_()
+      () => this.updateLocalizedStrings()
     )
 
-    this.update_()
+    this.updateLocalizedStrings()
   }
 
-  /** @private */
-  update_() {
+  /** @override */
+  updateLocalizedStrings() {
     const tracks = this.player.getTextTracks() ?? []
     const captionsEnabled = tracks.some(track => track.active)
 

@@ -194,7 +194,6 @@ export function useControlsSetup({
       sponsorBlockMarkers.refreshSponsorBlockMarkers()
     }
 
-    sponsorBlock.updateSponsorBlockSubmissionState()
     controlPanelLayout.setupAdaptiveControlPanelLayout()
     overflowMenuLayout.setupOverflowMenuLayout(controlsContainer)
     endedScreen.controlsRebuilds.value++

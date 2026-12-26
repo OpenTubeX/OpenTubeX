@@ -2,20 +2,19 @@ import shaka from 'shaka-player'
 import { watch } from 'vue'
 
 import i18n from '../../../i18n/index'
-import { PlayerIcons } from '../../../../constants'
 import { formatDurationAsTimestamp, getRelativeTimeFromDate } from '../../../helpers/utils'
 import { drawMappedIcon } from './mappedIcon'
-import { scheduleOverflowMenuScrollClamp } from './overflowMenu'
+import { createCheckmarkIcon, scheduleOverflowMenuScrollClamp } from './overflowMenu'
 
 export class SeekHistoryMenu extends shaka.ui.SettingsMenu {
   /**
    * @param {import('vue').Ref<import('../../../helpers/player/seekHistory').SeekHistory>} history
    * @param {import('vue').Ref<{ title: string, startSeconds: number }[]>} chapters
-   * @param {EventTarget} events
+   * @param {(position: number) => void} selectPosition
    * @param {HTMLElement} parent
    * @param {shaka.ui.Controls} controls
    */
-  constructor(history, chapters, events, parent, controls) {
+  constructor(history, chapters, selectPosition, parent, controls) {
     super(parent, controls)
 
     /** @private Follows the selected icon pack */
@@ -28,22 +27,13 @@ export class SeekHistoryMenu extends shaka.ui.SettingsMenu {
     this.history_ = history
     /** @private */
     this.chapters_ = chapters
-    /** @private */
-    this.events_ = events
-
-    /** @type {SVGElement} */
-    const checkmarkIcon = new shaka.ui.Icon(null, PlayerIcons.DONE_FILLED).getSvgElement()
-    checkmarkIcon.classList.add('shaka-chosen-item')
-    checkmarkIcon.ariaHidden = 'true'
 
     /** @private */
-    this.checkmarkIcon_ = checkmarkIcon
+    this.checkmarkIcon_ = createCheckmarkIcon()
 
     this.eventManager.listen(this.menu, 'click', (/** @type {MouseEvent} */ event) => {
       const entry = /** @type {HTMLElement} */ (event.target).closest('.seek-history-entry')
-      if (entry) {
-        this.events_.dispatchEvent(new CustomEvent('seekHistorySelect', { detail: Number(entry.dataset.position) }))
-      }
+      if (entry) selectPosition(Number(entry.dataset.position))
     })
 
     // Shaka opens the menu first, so only the text changes under the focus it moves.
@@ -51,14 +41,10 @@ export class SeekHistoryMenu extends shaka.ui.SettingsMenu {
       this.updateLeftAtLabels_()
     })
 
-    this.eventManager.listen(events, 'localeChanged', () => {
-      this.updateLocalisedStrings_()
-    })
-
     /** @private */
     this.stopHistoryWatch_ = watch([history, chapters], () => this.updateEntries_())
 
-    this.updateLocalisedStrings_()
+    this.updateLocalizedStrings()
   }
 
   release() {
@@ -67,8 +53,8 @@ export class SeekHistoryMenu extends shaka.ui.SettingsMenu {
     super.release()
   }
 
-  /** @private */
-  updateLocalisedStrings_() {
+  /** @override */
+  updateLocalizedStrings() {
     const label = i18n.global.t('Video.Player.Seek History.Seek History')
     this.button.ariaLabel = label
     this.nameSpan.textContent = label
@@ -123,7 +109,7 @@ export class SeekHistoryMenu extends shaka.ui.SettingsMenu {
       scheduleOverflowMenuScrollClamp(this.parent, this.menu.lastElementChild)
     }
 
-    this.updateVisibility_()
+    this.checkAvailability()
   }
 
   /** @private */
@@ -145,8 +131,8 @@ export class SeekHistoryMenu extends shaka.ui.SettingsMenu {
     return chapter?.title ? `${timestamp} · ${chapter.title}` : timestamp
   }
 
-  /** @private */
-  updateVisibility_() {
+  /** @override */
+  checkAvailability() {
     const wasHidden = this.button.classList.contains('shaka-hidden')
     const hidden = this.history_.value.entries.length === 0 || this.isSubMenuOpened
     this.button.classList.toggle('shaka-hidden', hidden)
@@ -155,10 +141,5 @@ export class SeekHistoryMenu extends shaka.ui.SettingsMenu {
     if (hidden && !wasHidden && !this.isSubMenuOpened) {
       scheduleOverflowMenuScrollClamp(this.parent)
     }
-  }
-
-  /** @override */
-  checkAvailability() {
-    this.updateVisibility_()
   }
 }

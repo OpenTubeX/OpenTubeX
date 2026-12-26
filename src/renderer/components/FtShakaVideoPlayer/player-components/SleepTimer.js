@@ -10,29 +10,20 @@ import {
   SLEEP_TIMER_PRESET_MINUTES,
   SLEEP_TIMER_STEP_MINUTES,
 } from '../opentubex/useSleepTimer'
-import { scheduleOverflowMenuScrollClamp } from './overflowMenu'
-import { addSliderMenu, choosePreset, fillSlider } from './sliderMenu'
+import { createCheckmarkIcon, scheduleOverflowMenuScrollClamp } from './overflowMenu'
+import { addSliderMenu, choosePreset, fillSlider, snapToStep } from './sliderMenu'
 
-/**
- * Keeps a duration within the range of the slider and snaps it to its step.
- * @param {number} minutes
- * @returns {number}
- */
-function normalizeMinutes(minutes) {
-  const stepped = Math.round(minutes / SLEEP_TIMER_STEP_MINUTES) * SLEEP_TIMER_STEP_MINUTES
-  return Math.min(MAX_SLEEP_TIMER_MINUTES, Math.max(MIN_SLEEP_TIMER_MINUTES, stepped))
-}
+const RANGE = { min: MIN_SLEEP_TIMER_MINUTES, max: MAX_SLEEP_TIMER_MINUTES, step: SLEEP_TIMER_STEP_MINUTES }
 
 export class SleepTimer extends shaka.ui.SettingsMenu {
   /**
-   * @param {{ durationMinutes: import('vue').Ref<number | null>, mode: import('vue').Ref<'duration' | 'end-of-video' | 'end-of-chapter' | null>, remainingMs: import('vue').Ref<number> }} timer
+   * @param {ReturnType<typeof import('../opentubex/useSleepTimer').useSleepTimer>} timer
    * @param {boolean} canEndCurrentVideo
    * @param {import('vue').Ref<number | null>} chapterEndSeconds
-   * @param {EventTarget} events
    * @param {HTMLElement} parent
    * @param {shaka.ui.Controls} controls
    */
-  constructor(timer, canEndCurrentVideo, chapterEndSeconds, events, parent, controls) {
+  constructor(timer, canEndCurrentVideo, chapterEndSeconds, parent, controls) {
     super(parent, controls, PlayerIcons.TIMER_FILLED)
 
     this.button.classList.add('sleep-timer-button', 'shaka-tooltip-status')
@@ -43,32 +34,16 @@ export class SleepTimer extends shaka.ui.SettingsMenu {
     /** @private */
     this.chapterEndSeconds_ = chapterEndSeconds
     /** @private */
-    this.events_ = events
-
-    /** @type {SVGElement} */
-    const checkmarkIcon = new shaka.ui.Icon(null, PlayerIcons.DONE_FILLED).getSvgElement()
-    checkmarkIcon.classList.add('shaka-chosen-item')
-    checkmarkIcon.ariaHidden = 'true'
+    this.checkmarkIcon_ = createCheckmarkIcon()
 
     /** @private */
-    this.checkmarkIcon_ = checkmarkIcon
-
-    const { value, slider, decreaseButton, increaseButton, presetButtons } = addSliderMenu(this, {
+    this.sliderMenu_ = addSliderMenu(this, {
       step: SLEEP_TIMER_STEP_MINUTES,
       presets: SLEEP_TIMER_PRESET_MINUTES,
-      onStep: delta => this.startDuration_(normalizeMinutes(this.getSliderMinutes_() + delta)),
+      onStep: delta => this.startDuration_(snapToStep(this.getSliderMinutes_() + delta, RANGE)),
       onPreset: minutes => this.startDuration_(minutes),
     })
-    /** @private */
-    this.value_ = value
-    /** @private */
-    this.slider_ = slider
-    /** @private */
-    this.decreaseButton_ = decreaseButton
-    /** @private */
-    this.increaseButton_ = increaseButton
-    /** @private */
-    this.presetButtons_ = presetButtons
+    const { slider } = this.sliderMenu_
 
     // Setting a duration starts the timer, so the slider only sets it once the drag ends, like the caption size slider
     slider.setRange(MIN_SLEEP_TIMER_MINUTES, MAX_SLEEP_TIMER_MINUTES)
@@ -77,7 +52,7 @@ export class SleepTimer extends shaka.ui.SettingsMenu {
       window.clearTimeout(this.wheelCommit_)
       this.wheelCommit_ = null
     }
-    slider.onChange = () => this.showSliderMinutes_(normalizeMinutes(slider.getValue()))
+    slider.onChange = () => this.showSliderMinutes_(snapToStep(slider.getValue(), RANGE))
     slider.onChangeEnd = () => this.applySlider_()
     // The arrow keys change the range natively, which only ends with a change event
     this.eventManager.listen(slider.bar, 'change', () => this.applySlider_())
@@ -92,7 +67,7 @@ export class SleepTimer extends shaka.ui.SettingsMenu {
       if (event.ctrlKey || event.metaKey) return
       event.preventDefault()
       const delta = event.deltaY > 0 ? -SLEEP_TIMER_STEP_MINUTES : SLEEP_TIMER_STEP_MINUTES
-      const minutes = normalizeMinutes(slider.getValue() + delta)
+      const minutes = snapToStep(slider.getValue() + delta, RANGE)
       slider.setValue(minutes)
       this.showSliderMinutes_(minutes)
       window.clearTimeout(this.wheelCommit_)
@@ -103,28 +78,20 @@ export class SleepTimer extends shaka.ui.SettingsMenu {
     })
 
     /** @private */
-    this.endOfVideoButton_ = this.createOption_(() => i18n.global.t('Video.Player.Sleep Timer.End of video'), () => {
-      this.events_.dispatchEvent(new CustomEvent('setSleepTimerEndOfVideo'))
-    })
+    this.endOfVideoButton_ = this.createOption_(() => i18n.global.t('Video.Player.Sleep Timer.End of video'), timer.startEndOfVideo)
     this.endOfVideoButton_.classList.toggle('shaka-hidden', !canEndCurrentVideo)
 
     /** @private */
     this.endOfChapterButton_ = this.createOption_(() => i18n.global.t('Video.Player.Sleep Timer.End of current chapter'), () => {
       if (this.chapterEndSeconds_.value !== null) {
-        this.events_.dispatchEvent(new CustomEvent('setSleepTimerEndOfChapter', { detail: this.chapterEndSeconds_.value }))
+        timer.startEndOfChapter(this.chapterEndSeconds_.value)
       }
     })
 
     /** @private */
-    this.cancelButton_ = this.createOption_(() => i18n.global.t('Video.Player.Sleep Timer.Cancel timer'), () => {
-      this.events_.dispatchEvent(new CustomEvent('cancelSleepTimer'))
-    })
+    this.cancelButton_ = this.createOption_(() => i18n.global.t('Video.Player.Sleep Timer.Cancel timer'), timer.cancel)
     this.cancelButton_.role = 'menuitem'
     this.cancelButton_.classList.add('sleep-timer-cancel')
-
-    this.eventManager.listen(events, 'localeChanged', () => {
-      this.updateLocalisedStrings_()
-    })
 
     /** @private */
     this.stopTimerWatch_ = watch(
@@ -135,14 +102,14 @@ export class SleepTimer extends shaka.ui.SettingsMenu {
     /** @private */
     this.stopSliderWatch_ = watch([timer.mode, timer.durationMinutes], () => this.updateSlider_())
 
-    this.updateLocalisedStrings_()
+    this.updateLocalizedStrings()
   }
 
   release() {
     window.clearTimeout(this.wheelCommit_)
     this.stopTimerWatch_()
     this.stopSliderWatch_()
-    this.slider_.release()
+    this.sliderMenu_.slider.release()
     super.release()
   }
 
@@ -152,7 +119,7 @@ export class SleepTimer extends shaka.ui.SettingsMenu {
    */
   startDuration_(minutes) {
     this.cancelWheelCommit_()
-    this.events_.dispatchEvent(new CustomEvent('setSleepTimerDuration', { detail: minutes }))
+    this.timer_.startDuration(minutes)
   }
 
   /**
@@ -173,7 +140,7 @@ export class SleepTimer extends shaka.ui.SettingsMenu {
    * @private
    */
   applySlider_() {
-    const minutes = normalizeMinutes(this.slider_.getValue())
+    const minutes = snapToStep(this.sliderMenu_.slider.getValue(), RANGE)
     if (minutes === this.getSliderMinutes_() && this.timer_.mode.value === 'duration') {
       this.updateSlider_()
     } else {
@@ -198,9 +165,9 @@ export class SleepTimer extends shaka.ui.SettingsMenu {
    */
   showSliderMinutes_(minutes) {
     const label = i18n.global.t('Video.Player.Sleep Timer.Minutes', { minutes })
-    this.value_.textContent = label
-    this.slider_.bar.ariaValueText = label
-    fillSlider(this.slider_, this.controls, minutes)
+    this.sliderMenu_.value.textContent = label
+    this.sliderMenu_.slider.bar.ariaValueText = label
+    fillSlider(this.sliderMenu_.slider, this.controls, minutes)
   }
 
   /** @private */
@@ -210,12 +177,13 @@ export class SleepTimer extends shaka.ui.SettingsMenu {
     this.wheelCommit_ = null
     const { durationMinutes, mode } = this.timer_
     const minutes = this.getSliderMinutes_()
-    this.slider_.setValue(minutes)
+    const { slider, decreaseButton, increaseButton, presetButtons } = this.sliderMenu_
+    slider.setValue(minutes)
     this.showSliderMinutes_(minutes)
     // Without a timer, the slider starts at the shortest duration, which − starts too
-    this.decreaseButton_.disabled = mode.value === 'duration' && minutes <= MIN_SLEEP_TIMER_MINUTES
-    this.increaseButton_.disabled = minutes >= MAX_SLEEP_TIMER_MINUTES
-    choosePreset(this.presetButtons_, mode.value === 'duration' ? durationMinutes.value : Number.NaN)
+    decreaseButton.disabled = mode.value === 'duration' && minutes <= MIN_SLEEP_TIMER_MINUTES
+    increaseButton.disabled = minutes >= MAX_SLEEP_TIMER_MINUTES
+    choosePreset(presetButtons, mode.value === 'duration' ? durationMinutes.value : Number.NaN)
   }
 
   /**
@@ -239,18 +207,18 @@ export class SleepTimer extends shaka.ui.SettingsMenu {
     return button
   }
 
-  /** @private */
-  updateLocalisedStrings_() {
+  /** @override */
+  updateLocalizedStrings() {
     const label = i18n.global.t('Video.Player.Sleep Timer.Sleep Timer')
     this.button.ariaLabel = label
     this.nameSpan.textContent = label
     this.backSpan.textContent = label
     this.backButton.ariaLabel = this.localization.resolve('BACK')
-    this.slider_.bar.ariaLabel = label
+    this.sliderMenu_.slider.bar.ariaLabel = label
 
     // The presets are short, so that more of them fit on a row
     const format = new Intl.NumberFormat(i18n.global.locale.value, { style: 'unit', unit: 'minute', unitDisplay: 'short' })
-    for (const button of this.presetButtons_) {
+    for (const button of this.sliderMenu_.presetButtons) {
       button.textContent = format.format(Number(button.dataset.value))
     }
 

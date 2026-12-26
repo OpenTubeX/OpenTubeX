@@ -1,4 +1,4 @@
-import { computed, nextTick, onUnmounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onUnmounted, reactive, ref, shallowRef, watch } from 'vue'
 
 import store from '../../../store/index'
 import { resolveColorValue } from '../../../helpers/colors'
@@ -60,7 +60,6 @@ export const SPONSORBLOCK_PLAYBACK_ACTION_TYPES = Object.freeze(['skip', 'mute',
  *   cancelFullscreenSponsorBlockRestore: () => void,
  *   container: import('vue').Ref<HTMLElement | null>,
  *   emit: (event: string, ...args: unknown[]) => void,
- *   events: EventTarget,
  *   getPlayer: () => import('shaka-player').Player | null,
  *   getRequestGeneration: () => number,
  *   getSegments: () => Array<{ uuid: string, category: SponsorBlockCategory, actionType?: 'skip' | 'mute' | 'full' | 'poi', startTime: number, endTime: number }>,
@@ -90,7 +89,6 @@ export function useSponsorBlockPlayback({
   cancelFullscreenSponsorBlockRestore,
   container,
   emit,
-  events,
   getPlayer,
   getRequestGeneration,
   getSegments,
@@ -168,7 +166,6 @@ export function useSponsorBlockPlayback({
   const sponsorBlockSubmission = useSponsorBlockSubmission({
     canSeek,
     setCurrentTime,
-    events,
     getPlayer,
     isLive,
     onSubmittedSegments: (submittedSegments) => {
@@ -1136,12 +1133,8 @@ export function useSponsorBlockPlayback({
       .forEach(segment => removePromptSponsorBlockToast(segment.uuid))
   }
 
-  /**
-   * Last state sent to the highlight button. Timeupdates only dispatch when
-   * it changes; rebuilt buttons start from it.
-   * @type {{ visible: boolean, labelVisible: boolean, shortcutAvailable: boolean } | null}
-   */
-  let sponsorBlockHighlightState = null
+  /** What the highlight button shows. Timeupdates only replace it when it changes. */
+  const sponsorBlockHighlightState = shallowRef({ visible: false, labelVisible: true, shortcutAvailable: true })
 
   /**
    * @param {number} currentTime
@@ -1166,15 +1159,9 @@ export function useSponsorBlockPlayback({
         nextHighlightSegment !== null
       ) === 'highlight'
     }
-    if (
-      sponsorBlockHighlightState?.visible === state.visible &&
-      sponsorBlockHighlightState.labelVisible === state.labelVisible &&
-      sponsorBlockHighlightState.shortcutAvailable === state.shortcutAvailable
-    ) {
-      return
+    if (Object.keys(state).some(key => state[key] !== sponsorBlockHighlightState.value[key])) {
+      sponsorBlockHighlightState.value = state
     }
-    sponsorBlockHighlightState = state
-    events.dispatchEvent(new CustomEvent('sponsorBlockHighlightStateChanged', { detail: state }))
   }
 
   // the highlight button only advertises the Enter shortcut while no toast is claiming it
@@ -1659,7 +1646,7 @@ export function useSponsorBlockPlayback({
     emitSponsorBlockInfoState,
     emitTerminalSponsorBlockOutroStarted,
     formatSponsorBlockToastCategories,
-    getSponsorBlockHighlightState: () => sponsorBlockHighlightState,
+    sponsorBlockHighlightState,
     getSponsorBlockPromptActionLabel,
     getSponsorBlockPromptLabel,
     getSponsorBlockPromptTimeLabel,

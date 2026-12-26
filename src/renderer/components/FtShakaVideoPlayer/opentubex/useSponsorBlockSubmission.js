@@ -90,7 +90,6 @@ function normalizeSponsorBlockDraftTime(seconds) {
  * @param {{
  *   canSeek: () => boolean,
  *   setCurrentTime: (time: number, recordSeekHistory?: boolean) => void,
- *   events: EventTarget,
  *   getPlayer: () => import('shaka-player').Player | null,
  *   isLive: import('vue').Ref<boolean>,
  *   onSubmittedSegments: (segments: Array<object>) => void,
@@ -106,7 +105,6 @@ function normalizeSponsorBlockDraftTime(seconds) {
 export function useSponsorBlockSubmission({
   canSeek,
   setCurrentTime,
-  events,
   getPlayer,
   isLive,
   onSubmittedSegments,
@@ -173,12 +171,16 @@ export function useSponsorBlockSubmission({
     return visibleButtons
   })
 
-  function updateSponsorBlockSubmissionState() {
-    events.dispatchEvent(new CustomEvent('sponsorBlockSubmissionStateChanged', {
-      detail: {
-        visibleButtons: sponsorBlockSubmissionVisibleButtons.value
-      }
-    }))
+  /** What the submission buttons and their keyboard shortcuts do. */
+  const sponsorBlockSubmissionActions = {
+    start: startSponsorBlockDraft,
+    end: endSponsorBlockDraft,
+    menu: () => {
+      if (sponsorBlockSubmissionMenuOpen.value) closeSponsorBlockSubmissionMenu()
+      else openSponsorBlockSubmissionMenu()
+    },
+    cancel: cancelCurrentSponsorBlockDraft,
+    clear: clearSponsorBlockDrafts,
   }
 
   function getSponsorBlockDraftEditValue(segmentId) {
@@ -557,7 +559,6 @@ export function useSponsorBlockSubmission({
     setSponsorBlockDraftEditValue(updatedSegment)
     sponsorBlockSubmissionError.value = ''
     await persistSponsorBlockDrafts()
-    updateSponsorBlockSubmissionState()
     return true
   }
 
@@ -898,6 +899,7 @@ export function useSponsorBlockSubmission({
     sponsorBlockSubmissionError,
     sponsorBlockSubmissionMenuOpen,
     sponsorBlockSubmissionPending,
+    sponsorBlockSubmissionActions,
     sponsorBlockSubmissionVisibleButtons,
     startSponsorBlockDraft,
     submitSponsorBlockDrafts,
@@ -905,6 +907,5 @@ export function useSponsorBlockSubmission({
     updateSponsorBlockDraftCategory,
     updateSponsorBlockDraftActionType,
     updateSponsorBlockDraftEditField,
-    updateSponsorBlockSubmissionState,
   }
 }

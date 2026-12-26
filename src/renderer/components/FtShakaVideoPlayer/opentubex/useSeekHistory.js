@@ -100,12 +100,12 @@ export function useSeekHistory({
     valueChangePopup.showValueChange(formatDurationAsTimestamp(step.target), icon, { invertContentOrder: !back })
   }
 
-  /** @param {CustomEvent<number>} event */
-  function selectSeekHistoryEntry(event) {
+  /** @param {number} position */
+  function selectSeekHistoryEntry(position) {
     if (!seeking.canSeek()) return
     // Returning to an entry is a jump of its own, so it can be undone.
     seekHistoryJump = null
-    seeking.setCurrentTime(event.detail, true)
+    seeking.setCurrentTime(position, true)
   }
 
   return {

@@ -30,7 +30,6 @@ export function useSponsorBlockSegments({
   emit,
   t,
   locale,
-  events,
   container,
   video,
   isLive,
@@ -187,7 +186,6 @@ export function useSponsorBlockSegments({
     },
     container,
     emit,
-    events,
     getPlayer: () => getPlayer(),
     getRequestGeneration: () => sponsorBlockRequestGeneration,
     getSegments: () => sponsorBlockSegments,
@@ -254,8 +252,6 @@ export function useSponsorBlockSegments({
     loadSponsorBlockDrafts,
     sponsorBlockCompleteDraftSegments,
     sponsorBlockDraftSegmentsByVideoId,
-    sponsorBlockSubmissionVisibleButtons,
-    updateSponsorBlockSubmissionState,
   } = sponsorBlockSubmission
 
   async function setupSponsorBlock() {
@@ -433,10 +429,6 @@ export function useSponsorBlockSegments({
     // A live window that moved past the paused position puts the target ahead, which stays.
     return Math.max(targetTime, Math.min(clampedTime, currentTime))
   }
-
-  watch(sponsorBlockSubmissionVisibleButtons, () => {
-    updateSponsorBlockSubmissionState()
-  }, { immediate: true })
 
   watch(useSponsorBlock, enabled => {
     if (!enabled) {

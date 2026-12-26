@@ -1,21 +1,18 @@
 import { folders } from '../../../platform/folders'
 import { computed } from 'vue'
 import store from '../../../store/index'
-import { ScreenshotButton } from '../player-components/ScreenshotButton'
 import { showToast, writeFileWithPicker, copyToClipboard } from '../../../helpers/utils'
 import { encodeJxl } from '../../../helpers/jxl-encoder'
 import { playMedia } from './playMedia'
-import { shakaControls, shakaOverflowMenu } from './usePlayerControls'
 
 /**
  * Takes a screenshot of the video and copies or saves it.
  * @param {import('./playerContext').PlayerContext & {
  *   playbackState: import('./playbackState').PlaybackState,
- *   playerControls: import('./usePlayerControls').PlayerControls,
  *   timestampNotes: import('./useTimestampNotes').TimestampNotes,
  * }} options
  */
-export function useScreenshots({ props, t, events, video, playbackState, playerControls, timestampNotes }) {
+export function useScreenshots({ props, t, events, video, playbackState, timestampNotes }) {
   /** @type {import('vue').ComputedRef<string>} */
   const screenshotMode = computed(() => {
     const mode = store.getters.getScreenshotMode
@@ -138,27 +135,10 @@ export function useScreenshots({ props, t, events, video, playbackState, playerC
     }
   }
 
-  function registerScreenshotButton() {
-    events.addEventListener('takeScreenshot', () => {
-      takeScreenshot()
-    })
+  // From FreeTube's screenshot button
+  events.addEventListener('takeScreenshot', takeScreenshot)
 
-    /**
-     * @implements {shaka.extern.IUIElement.Factory}
-     */
-    class ScreenshotButtonFactory {
-      create(rootElement, controls) {
-        return new ScreenshotButton(events, rootElement, controls)
-      }
-    }
-
-    const screenshotButtonFactory = new ScreenshotButtonFactory()
-
-    playerControls.registerOwnElement(shakaControls, 'ft_screenshot', screenshotButtonFactory)
-    playerControls.registerOwnElement(shakaOverflowMenu, 'ft_screenshot', screenshotButtonFactory)
-  }
-
-  return { takeScreenshot, registerScreenshotButton }
+  return { takeScreenshot }
 }
 
 /** @typedef {ReturnType<typeof useScreenshots>} Screenshots */
